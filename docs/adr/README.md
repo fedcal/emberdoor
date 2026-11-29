@@ -1,0 +1,77 @@
+# Architecture decision records
+
+This directory is memory tier **T3** (`AUTHORING.md` §3): decisions that are permanent, public and
+tracked by git. Each file records one decision at the moment it was taken. After acceptance a record
+is never edited except for its status line; changing a decision means writing a new record that
+supersedes the old one.
+
+## Index
+
+| # | Title | Status | Date | Supersedes |
+|---|-------|--------|------|------------|
+| [0001](0001-lockstep-versioning.md) | Version every plugin in lockstep, a patch per milestone and a minor per phase | accepted | 2026-11-29 | — |
+| [0002](0002-plugin-map-coherence.md) | Draw the plugin map by owner: one plugin per recognisable department, no renames, no merges | accepted | 2026-11-29 | — |
+| [0003](0003-pack-v2.md) | Add pack.v2 as a new format and keep pack.v1 frozen and loadable | accepted | 2026-11-29 | — |
+| [0004](0004-engagement-gate.md) | Never let overrides bypass the engagement gate; allow disabling only by one explicit, reasoned, recorded key | accepted | 2026-11-29 | — |
+
+## Status values
+
+These are the five values of the `status` enum in `adr.v1`. No other value is valid.
+
+| Status | Meaning |
+|---|---|
+| `proposed` | Written and argued, but not yet decided by the named deciders. Nothing may rely on it. |
+| `accepted` | Decided. Work proceeds on it, and its fitness function must pass. |
+| `rejected` | Considered and turned down. Kept so the reasoning is not repeated. |
+| `deprecated` | No longer applies, and nothing replaces it. |
+| `superseded` | Replaced by a newer record, named in the status line as `superseded by ADR-NNNN`. |
+
+## How a file maps to `adr.v1`
+
+Each record is the Markdown rendering of one `adr.v1` artifact
+(`plugins/foundry-core/schemas/adr.v1.schema.json`). The layout is the `write-adr` template
+(`plugins/foundry-dev/skills/write-adr/references/template.md`), and each heading carries an
+`<!-- adr.v1: … -->` comment naming its field.
+
+| `adr.v1` field | Where it is in the file |
+|---|---|
+| `schema` | implicit: always `adr.v1` |
+| `producedBy` | implicit: the agent that wrote the record; these four were written by `solution-architect` |
+| `number` | the number before the dot in the `#` title, as an integer (`0003` → `3`) |
+| `title` | the `#` title after the number (at most 120 characters) |
+| `status` | the **Status** line |
+| `date` | the **Date** line (`YYYY-MM-DD`) |
+| `deciders[]` | the **Deciders** line, comma separated |
+| `context` | the `## Context` section, including its fixed constraints |
+| `drivers[]` | one string per row of the `## Decision drivers` table |
+| `options[]` | one entry per `### Option` heading: `name` is the heading, `pros[]` and `cons[]` are the bullets, `cost` is the **Cost** line |
+| `decision` | the "We will …" sentence of `## Decision outcome` |
+| `consequences.positive[]`, `.negative[]` | the bullets under **Positive** and **Negative** |
+| `consequences.risks[]` | one string per row of the **Risks** table |
+| `supersedes` | the **Supersedes** line: an ADR number as an integer, or `null` for `—` |
+
+Four parts of the file have no `adr.v1` field and exist only in Markdown: the **Decision class**,
+**Review by** and **Superseded by** lines, the `## Scoring` table, and the `## Fitness function`.
+The fitness function is the command that fails when the decision is violated; every accepted record
+must have one that exits 0 on the current tree.
+
+To check a record against the contract, transcribe it to JSON with the mapping above and run the
+`foundry` MCP tool `contract_validate` with `schema: "adr.v1"` and `agent: "solution-architect"`.
+The four records here were validated that way on 2026-11-29.
+
+## How to add a record
+
+1. Make the decision first. Option generation and scoring belong to `solution-architect` (or
+   `integration-architect`, `domain-modeler`); a record documents a decision, it does not make one.
+2. Use the `write-adr` skill (`plugins/foundry-dev/skills/write-adr/SKILL.md`). It reserves the
+   next number atomically, copies the template and lists the quality gate.
+3. Name the file `NNNN-<slug>.md`: four digits, zero-padded, never reused or renumbered; the slug is
+   kebab-case ASCII.
+4. Fill every section. At least two options that differ structurally, one of them "keep what
+   exists"; at least one negative consequence naming the quality attribute given up; a fitness
+   function that is a runnable command.
+5. Validate the `adr.v1` form with `contract_validate`, and run `node scripts/validate-assets.mjs`.
+6. Add a row to the index above.
+7. To supersede a record, write the new one with its **Supersedes** line set, then change only the
+   old record's status line to `superseded by [ADR-NNNN](NNNN-<slug>.md)`. Leave every other
+   character of the old record as it was.
