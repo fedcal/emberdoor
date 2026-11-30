@@ -504,3 +504,265 @@ prompt, che nessun test controlla. Se un nome di strumento cambiasse nel kernel,
 controllo automatico segnalerebbe i prompt rimasti indietro.
 
 ---
+
+## 3. Come sarà strutturato
+
+Questa sezione descrive la struttura futura secondo `ROADMAP.md` §3–§5, come letta a
+`f195983`, integrata dalla revisione 2b (milestone M68–M70) e dagli esiti di M01 e M02. Dove
+una cifra cambia per effetto di M68–M70, il testo lo dice. Dove il rapporto originale non
+fornisce il dettaglio (per esempio il contenuto esatto di M68–M70 oltre al loro titolo), il
+testo non lo inventa e lo segnala.
+
+### 3.1 Che cosa cambia
+
+**La mappa dei plugin** (§3 della roadmap). La roadmap porta i plugin da 13 a **24**.
+
+- **Plugin esistenti.** Tutti e 13 sono dichiarati `stable` a partire da M11 e mantengono il
+  proprio nome (§3.1 della roadmap). Diversi assorbono nuovi domini:
+  - dev assorbe React/Next, Node/TS, Go, .NET, la JVM più ampia e le lacune di Python;
+  - business assorbe gli OKR e il registro delle SOP (procedure operative standard);
+  - economics assorbe il controllo di gestione (controlling);
+  - legal assorbe i registri dei contratti e i controlli sul diritto dei consumatori e sul
+    Data Act.
+- **Plugin nuovi.** Se ne aggiungono undici, tutti `incubating` e `defaultEnabled:false`:
+  accounting, marketing, sales, support, people, procurement, security, infra, mobile,
+  standards e office. Il conto torna: 13 + 11 = 24.
+- **Marcatore di stato.** `metadata.foundry.status`, fatto rispettare da `validate-assets`
+  (§2.5 della roadmap). Distingue ciò che è dentro il congelamento (`stable`) da ciò che ne è
+  fuori (`incubating`).
+
+**Lavoro sul kernel** (§4 della roadmap). Tutto viene implementato una volta sola, in
+`foundry-core` o in `scripts/`:
+
+- il protocollo laterale, `strike.v1`, come M13, M14 e M67;
+- `signal.v1` e `change-impact.v1` (M15);
+- il registro di installazione `.foundry/install-state.json` con disinstallazione e riparazione
+  (M06);
+- un manifest di integrità degli hook `hooks/integrity.json` e, nel doctor, il rilevamento della
+  coesistenza e la salute dell'MCP (M07);
+- un gate di lettura-prima-di-scrittura (M08);
+- candidati di correzione (M09);
+- la matrice SO × Node, guidata da `scripts/data/node-lts.json` (M04);
+- un gate PowerShell e una copertura più ampia dell'action-ledger (M05);
+- `engagement.v1` con un gate di autorizzazione *fail-closed* (che nega per difetto) **nel
+  kernel** (M34);
+- `pack.v2`, un caricatore di pack nel kernel e un esecutore di controlli che produce
+  `check-result.v1` (M11, M12);
+- `lib/parse/`: CSV, INI, properties, un sottoinsieme di YAML, un tokenizzatore XML/plist,
+  pbxproj, la semantica di sshd, CIDR e un calendario d'impresa (M10);
+- un asse `--scale solo|sme|enterprise` (M16);
+- connettori di livello 0/1/2, con `data/outward-tools.json` e un gate `PreToolUse` su
+  `mcp__.*` (M17);
+- `scripts/task-coverage.mjs` con un `references/tasks.json` per plugin (§2.2 della roadmap).
+
+**Aggiornamento, revisione 2b: tre milestone in più nella Fase 1.**
+
+- **M68, registro dei modelli e instradamento** (versione 0.2.19): un registro dei modelli e un
+  criterio per scegliere quale modello serve quale lavoro.
+- **M69, contabilità misurata dei token e budget** (versione 0.2.20): passare dalla stima a
+  circa 4 caratteri per token (`estimateTokens`, §2.3) a una contabilità misurata, con budget.
+- **M70, catalogo dei connettori** (versione 0.2.21): Search Console, GA4, Play Console, App
+  Store Connect.
+
+Di queste tre voci la roadmap fornisce titoli e numeri di versione; il rapporto non ne
+descrive i file né i contratti. È **un'inferenza, da verificare nella `ROADMAP.md`
+revisione 2b**, che il catalogo di M70 poggi sul modello dei connettori a livelli di M17
+(connettori di livello 0/1/2 e gate `mcp__.*`).
+
+**Nuovi contratti** (§4.11 della roadmap): `check-result.v1`, `pack.v2`, `strike.v1`,
+`signal.v1`, `change-impact.v1` ed `engagement.v1`, più gli 8 verdetti v2 di M63. Il totale
+passa da 12 schemi pubblicati a circa 18–26 superfici dentro il congelamento. Resta valida la
+regola di oggi: non si modifica mai uno schema pubblicato, si aggiunge `vN+1`.
+
+**Le fasi** (§5.1 della roadmap). I titoli delle milestone sono stati contati con
+`grep -n '^#### ' ROADMAP.md`, con M68–M70 esclusi dal conteggio originale e aggiunti qui:
+
+| Fase | Termina in | Milestone | Numero |
+|---|---|---|---|
+| 1. Foundation | 0.3.0 | M01–M17 + M67 (+ M68, M69, M70 dalla rev. 2b) | 18 → **21** |
+| 2. Business departments | 0.4.0 | M66, M18–M33 | 17 |
+| 3. Security and infrastructure | 0.5.0 | M34–M43 | 10 |
+| 4. Stacks and mobile | 0.6.0 | M44–M54 | 11 |
+| 5. Standards | 0.7.0 | M55–M62 | 8 |
+| 6. Stabilisation | 1.0.0 | M63–M65 | 3 |
+| Track E | condiziona ogni promozione a stable e la 1.0 | E1–E9 | 9 voci |
+
+Il totale originale era 67 milestone numerate (18 + 17 + 10 + 11 + 8 + 3), 9 voci di evidenza e
+6 gate. **Con M68–M70 le milestone numerate sono 70** (21 + 17 + 10 + 11 + 8 + 3). Il
+versionamento è una patch per milestone, quindi prima della 1.0 escono circa 70 o più
+release patch, ciascuna attraverso il runbook manuale `publish-release`. I numeri di versione
+0.2.19–0.2.21 collocano le tre nuove milestone *prima* della 0.3.0, dentro la Fase 1.
+
+**Nuove superfici a runtime:**
+
+- `foundry-office` (M66) è il **primo listener di rete**: un server `node:http` su 127.0.0.1
+  che spinge via SSE, alimentato da hook di sola registrazione su ogni chiamata di strumento
+  (R14). Finora il kernel non apriva alcuna porta.
+- Gli strumenti offensivi arrivano dietro `engagement.v1` (M34–M36).
+- Le azioni dei connettori di livello 2 arrivano dietro il gate di M17.
+
+### 3.2 Che cosa cambia, fase per fase
+
+La roadmap raggruppa le milestone per fase; il rapporto originale elenca per ciascuna solo gli
+intervalli. Qui si ricostruisce, dalle voci sopra, che cosa ciascuna fase porta. Dove
+l'intervallo non basta a stabilire il contenuto, lo si dice.
+
+**Fase 1, Foundation (fino alla 0.3.0; ora 21 milestone).**
+
+- *Che cosa entra:* quasi tutto il lavoro sul kernel elencato in §3.1. Le milestone da M04 a
+  M17 coprono la matrice SO × Node (M04), il gate PowerShell (M05), il registro di
+  installazione (M06), il manifest di integrità degli hook (M07), il gate di
+  lettura-prima-di-scrittura (M08), i candidati di correzione (M09), i parser di `lib/parse/`
+  (M10), il caricatore di pack e l'esecutore di controlli (M11, M12), il protocollo `strike`
+  (M13, M14, M67), `signal.v1` e `change-impact.v1` (M15), l'asse `--scale` (M16) e i
+  connettori a livelli (M17).
+- *Già chiuso:* M01 (0.2.2, 2026-11-30) ha corretto il floor di Node nel README; M02 (0.2.3)
+  aggiunge `docs/adr/0001`–`0004`, il counts gate, `last_reviewed` sul sito, le voci di
+  CODEOWNERS e rimuove `bypassPermissions` dal file committato.
+- *Novità della rev. 2b:* M68, M69 e M70, tutte prima della 0.3.0.
+- *Che cosa cambia nella struttura:* il kernel diventa il punto unico di ogni gate e di ogni
+  contratto, e tutti i 13 plugin esistenti passano a `stable` da M11.
+
+**Fase 2, Business departments (fino alla 0.4.0; 17 milestone).**
+
+- *Che cosa entra:* M66 (`foundry-office`, il primo listener di rete) e le milestone M18–M33,
+  che portano i reparti d'impresa dell'elenco dei plugin nuovi (accounting, marketing, sales,
+  support, people, procurement), più l'assorbimento di OKR e SOP in business, del controlling
+  in economics e dei registri di contratti in legal.
+- *Che cosa cambia nella struttura:* arrivano i primi plugin `incubating`, e con M66 il
+  repository smette di essere solo prompt e script a riga di comando e diventa anche un
+  processo in ascolto.
+- *Limite del rapporto:* l'elenco esatto di quali milestone da M18 a M33 creano quale plugin
+  non è nel rapporto; l'assegnazione di plugin a fasi qui sopra segue i loro nomi e va
+  verificata nella `ROADMAP.md`.
+
+**Fase 3, Security and infrastructure (fino alla 0.5.0; 10 milestone).**
+
+- *Che cosa entra:* M34–M43. M34 introduce `engagement.v1` con il gate di autorizzazione
+  fail-closed nel kernel; M34–M36 portano gli strumenti offensivi, che funzionano solo dietro
+  quel gate. I plugin `security` e `infra` appartengono a questa fase per nome.
+- *Che cosa cambia nella struttura:* per la prima volta il kernel custodisce un'autorizzazione
+  che *nega per difetto*: senza un contratto di ingaggio valido, l'azione non parte.
+
+**Fase 4, Stacks and mobile (fino alla 0.6.0; 11 milestone).**
+
+- *Che cosa entra:* M44–M54. Per nome appartengono a questa fase il plugin `mobile` e
+  l'espansione degli stack di dev (React/Next, Node/TS, Go, .NET, JVM più ampia, Python).
+- *Che cosa cambia nella struttura:* cresce soprattutto `foundry-dev`, già oggi il plugin più
+  grande (19 agenti, 17 skill, ≈4,1k token sempre caricati). Il rischio R13 (un plugin su più
+  proprietari) diventa qui più acuto.
+
+**Fase 5, Standards (fino alla 0.7.0; 8 milestone).**
+
+- *Che cosa entra:* M55–M62. Il plugin `standards` appartiene a questa fase per nome.
+- *Che cosa cambia nella struttura:* si appoggia ai pack (`pack.v1`/`pack.v2`), al caricatore
+  del kernel e all'esecutore di controlli che produce `check-result.v1`.
+
+**Fase 6, Stabilisation (fino alla 1.0.0; 3 milestone).**
+
+- *Che cosa entra:* M63–M65. M63 scioglie gli 8 verdetti v2 aperti (5 candidati v2: `adr`,
+  `estimate`, `requirement`, `risk`, `tracker-item`; 3 aggiunte non rompenti: `finding`,
+  `review`, `plan`).
+- *Che cosa cambia nella struttura:* il congelamento. Dalla 1.0.0 i 13 plugin `stable` hanno
+  contratti fissi; i plugin `incubating` restano fuori dal congelamento.
+
+**Track E (E1–E9), trasversale.** Condiziona ogni promozione a `stable` e la 1.0. Il numero 9
+(voci di evidenza) e il numero 6 (gate) sono quelli del rapporto originale; la revisione 2b non
+li modifica.
+
+### 3.3 Diagramma dello stato futuro
+
+```
+ ┌───────────────────────────────────────────────────────────────────────────────────────┐
+ │ STABLE (13, frozen at 1.0)                │ INCUBATING (11, outside freeze, off by default)│
+ │ dev pmo quality ops legal research        │ accounting marketing sales support people     │
+ │ economics oss ai data business growth core│ procurement security infra mobile standards   │
+ │   each: references/tasks.json + checks    │ office (viewer: 127.0.0.1 HTTP+SSE, mod pane) │
+ └──────────┬───────────────────────┬────────┴──────────────┬────────────────────────────────┘
+            │ packs/ (pack.v1/v2)   │ scripts/*.mjs checks   │ signal.v1 / change-impact.v1
+            ▼                       ▼                        ▼
+ ┌───────────────────────────────────────────────────────────────────────────────────────┐
+ │ foundry-core KERNEL (grows)                                                           │
+ │  gates: guard-bash · guard-pwsh(M05) · guard-write+read-before-write(M08)             │
+ │         engagement gate(M34, fail-closed) · connector tier-2 gate mcp__.* (M17)        │
+ │         firewall · stop-verify · integrity manifest(M07)                              │
+ │  lib/: foundry.mjs · parse/ (9 parsers, M10) · pack loader + check runner (M11/12)    │
+ │  data/: outward-tools.json · (node-lts.json in scripts/data)                          │
+ │  schemas/: 12 + check-result strike signal change-impact engagement (+pack.v2) (+v2s) │
+ │  config: scale profile (M16) · install-state.json (M06)                               │
+ └───────────────────────────────────────────────────────────────────────────────────────┘
+ CI: OS{ubuntu,windows,macos} × Node{22,24,26} matrix (M04) · task-coverage · status lint
+```
+
+**Spiegazione del diagramma.**
+
+1. **Fascia alta, due colonne.** A sinistra i **13 plugin STABLE**, congelati alla 1.0: dev,
+   pmo, quality, ops, legal, research, economics, oss, ai, data, business, growth e core.
+   Ciascuno porta un `references/tasks.json` e dei controlli. A destra gli **11 plugin
+   INCUBATING**, fuori dal congelamento e spenti per difetto: accounting, marketing, sales,
+   support, people, procurement, security, infra, mobile, standards e office. Office è
+   l'unico con un visualizzatore: HTTP più SSE su 127.0.0.1, con un pannello mod.
+2. **Le tre frecce** che scendono verso il kernel sono canali strutturati: i pack (`packs/`,
+   in formato `pack.v1`/`pack.v2`), i controlli in `scripts/*.mjs` e i contratti di segnale
+   `signal.v1` / `change-impact.v1`. Rispetto a oggi, in cui l'accoppiamento è testo nei
+   prompt, compaiono canali dichiarati e verificabili.
+3. **Il kernel «cresce».** Le guardie: `guard-bash`, `guard-pwsh` (M05), `guard-write` con
+   lettura-prima-di-scrittura (M08), il gate di ingaggio fail-closed (M34), il gate dei
+   connettori di livello 2 su `mcp__.*` (M17), più `firewall`, `stop-verify` e il manifest di
+   integrità (M07). In `lib/`, oltre a `foundry.mjs`, ci sono 9 parser (M10), il caricatore di
+   pack e l'esecutore di controlli (M11/M12). In `data/`, `outward-tools.json`; `node-lts.json`
+   sta invece in `scripts/data`. Gli schemi passano da 12 a 12 più `check-result`, `strike`,
+   `signal`, `change-impact`, `engagement` (più `pack.v2` e le v2 di M63). La configurazione
+   acquista il profilo di scala (M16) e `install-state.json` (M06).
+4. **Riga in basso, la CI.** Una matrice SO{ubuntu,windows,macos} × Node{22,24,26} (M04), più
+   `task-coverage` (che verifica i `tasks.json`) e un lint di stato (che verifica
+   `metadata.foundry.status`).
+
+### 3.4 Diagramma dello stato futuro, con la revisione 2b
+
+Il diagramma originale non contiene M68–M70. La variante seguente le aggiunge. Il *dove*
+esatto, dentro il kernel o dentro `scripts/`, **non è confermato dal rapporto**: è un'ipotesi
+di lavoro da verificare nella `ROADMAP.md` rev. 2b.
+
+```
+ ┌───────────────────────────────────────────────────────────────────────────────────────┐
+ │ foundry-core KERNEL (grows) -- Phase 1 additions from ROADMAP rev. 2b                  │
+ │  M68 (0.2.19)  model registry + routing                  [placement to be confirmed]  │
+ │  M69 (0.2.20)  measured token accounting + budgets       [replaces ~4 chars/token]    │
+ │  M70 (0.2.21)  connector catalogue:                      [builds on M17 tiers?]       │
+ │                Search Console · GA4 · Play Console · App Store Connect                │
+ └───────────────────────────────────────────────────────────────────────────────────────┘
+```
+
+**Spiegazione del diagramma.** Le tre righe sono, in ordine di versione: M68 (0.2.19), il
+registro dei modelli e l'instradamento; M69 (0.2.20), la contabilità misurata dei token con i
+budget, che sostituisce la stima di `estimateTokens` a circa 4 caratteri per token (§2.3); M70
+(0.2.21), il catalogo dei connettori verso Search Console, GA4, Play Console e App Store
+Connect. Le parentesi quadre dicono che cosa è deduzione e non misura: la collocazione di M68
+e il rapporto di M70 con i livelli di M17 sono domande aperte, non fatti.
+
+### 3.5 Direzione strutturale
+
+I verticali restano **sottili e dichiarativi**, e il kernel diventa il **punto unico di ogni
+applicazione di regole e di ogni contratto**. È coerente: un gate non deve sparire quando un
+verticale viene disabilitato (§3.4 della roadmap). Il costo è che il tasso di cambiamento del
+kernel e il suo raggio d'azione (blast radius) crescono con ogni dominio (§3.2 e §3.3 del
+rapporto originale, rischio 4).
+
+In numeri, il passaggio dallo stato di oggi a quello finale è questo:
+
+| Misura | Oggi (0.2.1, misurato) | Futuro (da roadmap) |
+|---|---|---|
+| Plugin | 13 | 24 (13 stable + 11 incubating) |
+| Contratti pubblicati | 12 | circa 18–26 superfici nel congelamento |
+| Milestone numerate | — | 70 (67 originali + M68–M70) |
+| Fasi | — | 6, più il Track E |
+| Release patch prima della 1.0 | 3 tag (0.1.0, 0.2.0, 0.2.1) | circa 70 o più, tramite il runbook `publish-release` manuale |
+| Listener di rete | 0 | 1 (`foundry-office`, 127.0.0.1) |
+| Matrice di CI | solo ubuntu, Node 22 | {ubuntu, windows, macos} × {22, 24, 26} |
+
+I tre cambiamenti che pesano di più sono il passaggio da zero a un listener di rete, l'arrivo
+di strumenti offensivi dietro un gate che nega per difetto, e le circa 70 release manuali che
+precedono la 1.0. Tutti e tre aumentano la superficie che il kernel deve sorvegliare, mentre
+oggi `validate-assets.mjs`, lo script che dovrebbe garantire la coerenza di tutto, non è
+caricato da alcun test.
