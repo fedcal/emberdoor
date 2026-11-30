@@ -273,3 +273,136 @@ La piattaforma è promessa e mai esercitata, e PowerShell non è coperto da gate
 
 ---
 
+## 8. Open source impeccabile: checklist OpenSSF
+
+Questa sezione valuta il progetto rispetto a due riferimenti OpenSSF: i check di Scorecard e i criteri del badge Best Practices (livello passing). Ogni voce riporta l'esito (pass, fail, could-not-measure o intermedio), l'evidenza e la correzione concreta.
+
+### 8.1 OpenSSF Scorecard, check per check
+
+L'elenco dei check e i livelli di rischio sono stati recuperati nella sessione da `raw.githubusercontent.com/ossf/scorecard/main/docs/checks.md`. Scorecard stesso **non è stato eseguito** (`which scorecard` → not found), quindi **non si dichiara alcun punteggio**. La colonna "Esito" è ciò che è stato misurato.
+
+| Check (rischio) | Esito | Evidenza | Correzione concreta |
+|---|---|---|---|
+| Binary-Artifacts (High) | probabile pass | `git ls-files`: estensioni binarie = 0 | nessuna |
+| Branch-Protection (High) | **fail** | `branches/main/protection` → 404; nessun ruleset | un ruleset con check richiesti, senza force-push e senza cancellazione |
+| CI-Tests (Low) | parziale | Validate gira su `pull_request`, ma non esistono PR umane da campionare | flusso basato su PR sotto protezione |
+| CII-Best-Practices (Low) | **fail** | nessun badge | registrarsi su bestpractices.dev (§8.2) |
+| Code-Review (High) | **fail** | autore unico; push diretti su `main` | protezione più un secondo revisore |
+| Contributors (Low) | **fail** | 1 contributor, 1 organizzazione | nessuna correzione immediata: richiede una comunità |
+| Dangerous-Workflow (Critical) | pass | nessun `pull_request_target`; nessuna interpolazione di input non fidato in `validate.yml`/`docs.yml` | nessuna |
+| Dependency-Update-Tool (High) | pass | `.github/dependabot.yml` (action, npm in `/site`) | abilitare anche gli aggiornamenti di sicurezza di Dependabot (API: disabilitati) e fare il triage delle PR #14–#17 |
+| Fuzzing (Medium) | **fail** | nessuno | un test property o fuzz per il tokenizzatore di `guard-bash`, i pattern di `guard-write` e `validate()` |
+| License (Low) | pass | Apache-2.0 (API) | nessuna |
+| Maintained (High) | could-not-measure | il repository è giovane; 41 commit in 2 giorni | nessuna: si misura col tempo |
+| Packaging (Medium) | fail / n/a | nessun workflow di pubblicazione di pacchetti; la distribuzione è una sorgente git del marketplace | un workflow di release, se si vuole il packaging |
+| Pinned-Dependencies (Medium) | prevalentemente pass | tutti gli `uses:` fissati per SHA; `npm install -g @anthropic-ai/claude-code@2.1.332` è fissato per versione ma non per hash (job manifests di `validate.yml`) | installare da un lockfile committato, oppure accettare il finding |
+| SAST (Medium) | **fail** | nessun workflow CodeQL/Sonar | CodeQL per JavaScript, fissato per SHA |
+| SBOM (Medium) | **fail** | nessuno nei sorgenti né nelle release | un SBOM CycloneDX per release (banale per un kernel a zero dipendenze) |
+| Security-Policy (Medium) | pass solo sulla carta | `SECURITY.md` esiste | il canale che indica è disabilitato (W8); abilitare la segnalazione privata |
+| Signed-Releases (High) | **fail** | 0 asset su tutte e 3 le release; tag non firmati | tarball, checksum e attestazione di provenienza o firma sigstore |
+| Token-Permissions (High) | pass | `contents: read` al livello superiore; default del repository `read`; `pages`/`id-token` limitati al deploy | nessuna |
+| Vulnerabilities (High) | could-not-measure | il kernel non ha dipendenze; `site/` non è stato interrogato su OSV | `npm audit` / osv-scanner nel job del sito |
+| Webhooks (Critical) | could-not-measure | richiede l'API admin degli hook | nessuna da qui: richiede un controllo con permessi admin |
+
+**Totale:** 6 pass, 1 prevalentemente pass, 1 parziale, 8 fail (uno dei quali potrebbe essere n/a), 3 could-not-measure, 1 pass solo sulla carta.
+
+> **Aggiornamento verificato (2026-11-29/30).** Tre righe cambiano con le azioni del maintainer, ma nessuna passa a pass senza una nuova misura:
+>
+> - **Branch-Protection:** la protezione di `main` è in corso di aggiunta (senza review obbligatorie). Dopo l'applicazione il check va rimisurato con `gh api …/branches/main/protection` o `…/rulesets`; il risultato atteso è un miglioramento parziale, non un pass pieno.
+> - **Code-Review:** resta **fail**. Non è prevista alcuna review obbligatoria, perché il maintainer è unico.
+> - **Security-Policy:** la segnalazione privata GHSA è in corso di abilitazione. Il check passerà da "pass solo sulla carta" a pass effettivo quando l'API riporterà `enabled:true`.
+
+### 8.2 Badge OpenSSF Best Practices (livello passing), criterio per criterio
+
+Gli ID dei criteri e i livelli MUST/SHOULD/SUGGESTED sono stati recuperati nella sessione da `bestpractices.dev/en/criteria/0`. La formulazione qui sotto è una parafrasi di quella pagina.
+
+| ID | Livello | Esito | Evidenza / lacuna |
+|---|---|---|---|
+| description_good | MUST | met | README §"The problem it solves", sito Pages |
+| interact | MUST | met | installazione nel README, template delle issue |
+| contribution | MUST | met | `CONTRIBUTING.md` |
+| contribution_requirements | SHOULD | met | "quality bar" in CONTRIBUTING, template PR |
+| floss_license | MUST | met | Apache-2.0 |
+| floss_license_osi | SUGGESTED | met | Apache-2.0 è approvata OSI |
+| license_location | MUST | met | `LICENSE` nella radice |
+| documentation_basics | MUST | met | sito `start/`, `concepts/` |
+| documentation_interface | MUST | met | sito `reference/`; contratti in `schemas/` |
+| sites_https | MUST | probabilmente met | GitHub e GitHub Pages; non sondato |
+| discussion | MUST | met (issue) | issue di GitHub; Discussions disattivate |
+| english | SHOULD | met | asset in inglese (`CLAUDE.md`) |
+| maintained | MUST | met | attività del 2026-11-29 |
+| repo_public / repo_track / repo_interim | MUST | met | git pubblico con storia completa |
+| repo_distributed | SUGGESTED | met | git |
+| version_unique | MUST | met | tag lockstep v0.1.0–v0.2.1 |
+| version_semver / version_tags | SUGGESTED | met | SemVer (`ROADMAP.md` §2.4), tag git |
+| release_notes | MUST | met | sezioni di `CHANGELOG.md`; le release sono tagliate da esse |
+| release_notes_vulns | MUST | met (n/a finora) | nessuna correzione con CVE identificato |
+| report_process | MUST | met | template delle issue |
+| report_tracker | SHOULD | met | issue di GitHub |
+| report_responses | MUST | could-not-measure | non esistono segnalazioni esterne |
+| enhancement_responses | SHOULD | could-not-measure | nessuna richiesta esterna |
+| report_archive | MUST | met | issue pubbliche |
+| vulnerability_report_process | MUST | met sulla carta | `SECURITY.md` |
+| vulnerability_report_private | MUST | **a rischio** | le istruzioni indicano la segnalazione privata GHSA, **disabilitata**; l'unica alternativa funzionante è un contatto via sito web |
+| vulnerability_report_response | MUST | could-not-measure / n/a | nessuna segnalazione in 6 mesi |
+| build | MUST | met | `node --test`, build del sito |
+| build_common_tools / build_floss_tools | SUGGESTED / SHOULD | met | Node, npm |
+| test | MUST | met | 998 test, eseguiti come documentato in `CLAUDE.md` e CONTRIBUTING |
+| test_invocation | SHOULD | met | `node --test` |
+| test_most | SUGGESTED | met per il codice (97,21% righe / 83,43% branch); non met per gli asset prompt | W4 |
+| test_continuous_integration | SUGGESTED | met | `validate.yml` |
+| test_policy | MUST | met (kernel) | CONTRIBUTING:38 "add a test that fails without your change" |
+| tests_are_added | MUST | met | 0.2.0/0.2.1 hanno aggiunto test (`ROADMAP.md` §5.0) |
+| tests_documented_added | SUGGESTED | met | casella nel template PR |
+| warnings | MUST | **non met / debole** | solo `node --check`; nessun linter (ESLint è FLOSS e adatto) |
+| warnings_fixed | MUST | n/a finché non esiste un linter | nessuna |
+| warnings_strict | SUGGESTED | non met | nessuna |
+| know_secure_design / know_common_errors | MUST | met | design dei gate, ambito di `SECURITY.md`, note fail-open negli hook |
+| crypto_published / crypto_call / crypto_floss / crypto_keylength / crypto_working / crypto_weaknesses / crypto_pfs / crypto_password_storage / crypto_random | MUST/SHOULD | n/a | nessuna funzione crittografica oltre l'hashing di `node:crypto` per le impronte |
+| delivery_mitm | MUST | met | GitHub su HTTPS/SSH |
+| delivery_unsigned | MUST | met | nessun hash recuperato via HTTP |
+| vulnerabilities_fixed_60_days | MUST | could-not-measure | dipendenze di `site/` non verificate qui; il kernel non ne ha |
+| vulnerabilities_critical_fixed | SHOULD | could-not-measure | nessuna |
+| no_leaked_credentials | MUST | met | job `secrets` in CI, push protection attiva |
+| static_analysis | MUST | **non met** | nessun SAST; giustificare come n/a oppure aggiungere CodeQL |
+| static_analysis_common_vulnerabilities / _often | SUGGESTED | non met | nessuna |
+| static_analysis_fixed | MUST (n/a ammesso) | n/a | nessuna |
+| dynamic_analysis / _enable_assertions | SUGGESTED | non met | nessun fuzzing |
+| dynamic_analysis_unsafe | SUGGESTED | n/a | linguaggio memory-safe |
+| dynamic_analysis_fixed | MUST (n/a ammesso) | n/a | nessuna |
+
+**MUST bloccanti per il badge passing** (secondo questa lettura):
+
+- `warnings`: aggiungere un linter (ESLint).
+- `static_analysis`: aggiungere CodeQL, oppure presentare una giustificazione n/a.
+- `vulnerability_report_private`: abilitare la segnalazione privata GHSA così che le istruzioni pubblicate funzionino.
+
+Tutto il resto è met, n/a o could-not-measure. Questa è una valutazione, non un risultato certificato.
+
+> **Aggiornamento verificato (2026-11-29/30).** `vulnerability_report_private` è il solo MUST bloccante che il maintainer sta già chiudendo: la segnalazione privata è in corso di abilitazione. Resta da rivalutare dopo la conferma `enabled:true`. `warnings` e `static_analysis` non risultano toccati dalle azioni confermate e restano bloccanti.
+
+### 8.3 Checklist di ciò che manca
+
+Ogni voce è una casella da spuntare. Lo stato dopo le verifiche del maintainer del 2026-11-29/30 è indicato dove cambia.
+
+- [ ] **Segnalazione privata delle vulnerabilità abilitata.** Era disabilitata e `SECURITY.md` ne dipende. *Stato: in corso di abilitazione.*
+- [ ] **Un ruleset su `main`**: i cinque check Validate richiesti, nessun force-push e nessuna cancellazione, così che CODEOWNERS abbia effetto. *Stato: protezione in corso di aggiunta, senza review obbligatorie (maintainer unico).*
+- [ ] **Aggiornamenti di sicurezza di Dependabot abilitati**, e triage delle PR Dependabot aperte #14–#17.
+- [ ] **Un workflow OpenSSF Scorecard fissato per SHA**, con il badge nel README.
+- [ ] **SAST** (CodeQL per JS) e un passo di linter.
+- [ ] **Un test fuzz o property** per il tokenizzatore di `guard-bash`, i pattern dei segreti in `guard-write` e `validate()`.
+- [ ] **Tag firmati** (SSH o GPG) e, idealmente, commit firmati.
+- [ ] **Un workflow di release** che alleghi un tarball dei sorgenti, un checksum SHA-256, un SBOM CycloneDX e un'attestazione di provenienza della build.
+- [ ] **`GOVERNANCE.md`, `MAINTAINERS.md` e `SUPPORT.md`**, generati dai `foundry-oss/templates/` del progetto stesso, con una regola di successione e di archiviazione.
+- [ ] **Una decisione DCO o CLA** registrata. Oggi non esiste, e un progetto Apache-2.0 senza di essa si affida alla convenzione inbound=outbound.
+- [ ] **Una matrice di CI su Windows, Linux e macOS** (M04), oppure una dichiarazione nel README che Windows non è supportato per le garanzie dei gate fino ad allora.
+- [ ] **La versione del server MCP legata alla versione lockstep** (`server.mjs:25`), con un test che asserisca l'uguaglianza con `version` di `plugin.json`. *Stato: ancora aperta.*
+- [ ] **La soglia minima di Node aggiornata** in `README.md:159` e `AUTHORING.md:28`. *Stato: README corretto nella v0.2.2; `AUTHORING.md:28` da riverificare.*
+- [ ] **Il `.claude/settings.json` committato non più con default `bypassPermissions` per i contributor.** Spostare le impostazioni personali in `settings.local.json`. *Stato: `"defaultMode": "bypassPermissions"` rimosso nella v0.2.3.*
+- [ ] **Test per `scripts/validate-assets.mjs` e `workflows/*.js`.**
+- [ ] **Un test di integrità dei riferimenti** che copra i tool MCP e gli id di contratto citati nei prompt, più la migrazione dei prompt dei vertical a `handoff.v2`.
+- [ ] **Un budget della superficie di descrizioni** imposto in `validate-assets.mjs`.
+- [ ] **`docs/adr/`** con l'ADR `0004` e gli ADR sui nomi congelati richiesti da §2.5. Foundry distribuisce `write-adr` ma non ha ADR propri. *Stato: ADR `0004` ora esiste (v0.2.3); restano gli ADR sui nomi congelati.*
+- [ ] **Una promessa di compatibilità** in `CHANGELOG.md` (issue #13, M64).
+- [ ] **Discussions o un altro canale di supporto**, così che le domande d'uso non finiscano nelle issue.
+- [ ] **Registrazione del badge OpenSSF Best Practices** (could-not-measure finché non viene presentata).
