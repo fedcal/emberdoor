@@ -412,3 +412,205 @@ L'offerta first-party si articola in tre repository: claude-plugins-official, kn
 - **Onboarding:** zero passi.
 - **Meccanismi:** quello che costruisce l'utente.
 - **Perché conta:** è il vero concorrente per la maggior parte degli utenti. Foundry deve battere "CLAUDE.md + superpowers + claude-security" su un esito misurato, non sul numero di asset.
+
+### 6.3 Matrice funzione per funzione (letta il 2026-11-29)
+
+Legenda: Y = presente e verificato nell'albero; P = parziale; N = assente nell'albero; ? = non verificato.
+
+#### 6.3.1 Applicazione a runtime e macchinario di qualità
+
+| Funzione | Foundry | superpowers | ECC | wshobson | Anthropic 1P | BMAD | spec-kit | AGENTS.md / cursorrules | VoltAgent | davila7 | Baseline |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Hook di runtime attivi all'installazione | Y (9 eventi) | P (solo SessionStart) | Y (28 voci [PRIOR]) | P (2 plugin) | Y (security-guidance, claude-security) | N | P (hook delle estensioni) | N | N | N (catalogo) | costruiti dall'utente |
+| Gate bloccante di completamento o verifica | Y (Stop) | N (prompt della skill) | P [PRIOR] | N | P (revisione del diff allo stop) | N | N | N | N | N | N |
+| Gate su segreti / comandi distruttivi | Y | N | Y [PRIOR] | P (protect-mcp) | Y (avvisi a pattern) | N | N | N | N | catalogo | permessi |
+| Contratti di handoff versionati | Y (12) | N | N (schemi di configurazione) | N | N | N | P (template) | N | N | N | N |
+| Memoria governata | Y (MCP, budget dell'indice) | N | P (instincts) | N | N | P (record condivisi) | P (file di specifica) | N | N | N | N |
+| Validatore di asset in CI | Y (validate-assets) | ? | Y | Y (STRICT) | Y (vero validatore CC) | Y (pre-commit) | Y | P (igiene) | P (version bump) | Y | n/a |
+| Test unitari/di integrazione | Y (998 pass oggi) | Y (locali) | Y (642 file) | Y (70) | Y (100) | Y (73) | Y (400) | P (9) | N | Y (149) | n/a |
+| **Eval di esito dei task con intervalli** | **N** | P (repository di eval esterno) | ? | **Y (Wilson, giudice deterministico)** | ? | ? | N | N | N | N | N |
+| Scansione di sicurezza degli asset contribuiti in CI | N | N | Y (npmscan, supply-chain) | N | Y (scan-plugins) | P (CodeRabbit) | Y (CodeQL) | Y (repo-security) | N | Y (skillspector) | n/a |
+| Matrice di SO in CI | ubuntu | nessuna su main | ubuntu, win, mac | ubuntu | ? | ubuntu, win | ubuntu, win, mac | ? | ? | ? | n/a |
+
+#### 6.3.2 Distribuzione, superficie e igiene del progetto
+
+| Funzione | Foundry | superpowers | ECC | wshobson | Anthropic 1P | BMAD | spec-kit | AGENTS.md / cursorrules | VoltAgent | davila7 | Baseline |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Harness | 1 | 16 | circa 10 | 7 | Claude Code + Cowork | Agent Skills (molti) | circa 40 | tutti | 1 | 1 | 1 |
+| Presente nella directory ufficiale | N | Y | ? | ? | Y | ? | n/a | n/a | ? | ? | n/a |
+| Dipendenze runtime | 0 | ? (node index.js) | 5 [PRIOR] | tooling Python (dev) | bootstrap SDK Python | npm/uv (dev) | circa 11 Python | 0 | 0 | 13 npm | 0 |
+| Token di descrizione, installazione minima | circa 1,0k (+ circa 0,8k all'avvio, + circa 0,55k per prompt) | circa 1,5k | dipende dal profilo, fino a circa 82k | circa 0,5–2k per plugin [NON VERIFICATO] | per plugin | circa 3,6k | circa 0,9k | file dell'utente | per agent | per voce | 0 |
+| Sito di documentazione | Y (bilingue, 66 pagine) | README + docs/ | ? | docs/ | documentazione di prodotto | Y | Y (Pages, 4 README) | sito | README | aitmpl.com | documentazione di prodotto |
+| LICENSE (SPDX, dal file) | Apache-2.0 | MIT | MIT | MIT | Apache-2.0 / per skill | MIT + marchio | MIT | MIT / CC0-1.0 | MIT | MIT | n/a |
+| SECURITY.md | Y | N | Y | N | N (repo) | Y | Y | N | N | Y | n/a |
+| CONTRIBUTING | Y | solo README | Y | Y | N (PR chiuse) | Y | Y | N / Y | Y | Y | n/a |
+| Release con tag | 3 | 39 | 20 | 0 | 0 | 170 | 250 | 0 | 0 | 43 | n/a |
+| Bus factor umano (12 mesi) | **1** | **1** | 2 | **1** | 3 / 2 | 2 | **5** | 2 / 2 | 2 | **1** | n/a |
+| Autori umani (12 mesi) | 1 | 38 | 585 | 77 | 64 / 37 | 101 | 293 | 11 / 26 | 45 | 202 | n/a |
+| Copertura di business / dipartimenti | P (legal, economics, pmo, growth, business; accounting e altri in roadmap) | N | P | P | **Y (finanza, HR, legale, vendite, marketing, ops, supporto)** | P (modulo founder) | N | N | P (categoria business) | P | N |
+| Telemetria | N | Y (attiva di default, opt-out) | ? | ? | di prodotto | ? | ? | N | N | ? (dashboard di analytics) | di prodotto |
+
+### 6.4 Punteggi (0–5; un punteggio di 4 o 5 reca un riferimento di evidenza, tutti recuperati il 2026-11-29)
+
+Pesi: Mechanism 20 · Depth 15 · Onboarding 15 · Breadth 10 · Hygiene 10 · Adoption 10 · Token 10 · Cross-platform 10.
+
+| Opzione | Mech | Depth | Onbd | Brdth | Hyg | Adopt | Token | XPlat | **Totale pesato (max 500)** |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| github/spec-kit | 3 | 3u | 5 | 2 | 5 | 5 | 5 | 5 | **400** |
+| Anthropic first-party | 4 | 3u | 5 | 5 | 3 | 5 | 3 | 3 | **390** |
+| ECC | 4 | 3u | 4 | 5 | 4 | 5 | 1 | 5 | **385** |
+| wshobson/agents | 4 | 2 | 4 | 5 | 3 | 4 | 3 | 5 | **370** |
+| superpowers | 2 | 4 | 5 | 1 | 2 | 4 | 5 | 5 | **345** |
+| BMAD-METHOD | 2 | 3u | 4 | 4 | 4 | 4 | 4 | 4 | **345** |
+| **Foundry** | **5** | **4** | **3** | **3** | **4** | **1** | **3** | **2** | **335** |
+| claude-code-templates | 3 | 2 | 4 | 5 | 4 | 4 | 3 | 2 | **330** |
+| Baseline (non fare nulla) | 1 | 2 | 5 | 1 | 3u | 3u | 5 | 4 | **285** |
+| AGENTS.md / cursorrules | 0 | 1 | 4 | 2 | 2 | 4 | 5 | 5 | **255** |
+| VoltAgent subagents | 0 | 2 | 3 | 4 | 2 | 3 | 3 | 1 | **205** |
+
+Una `u` marca un 3 privo di evidenza, che l'attacco di decurtazione per evidenza (sezione 6.5) riduce di un punto.
+
+#### 6.4.1 Giustificazione cella per cella
+
+##### Foundry
+
+| Dimensione | Punteggio | Giustificazione |
+|---|---:|---|
+| Mech | 5 | Gate bloccanti su 9 eventi di hook (`plugins/foundry-core/hooks/hooks.json`), 12 schemi validati in scrittura, validate-assets in CI, 998 test che passano oggi. Non perde nulla per l'assenza di eval di esito, perché quella è valutata come rischio più avanti. Anche così, è l'unica opzione che combina gate di runtime, contratti e memoria. |
+| Depth | 4 | Gli asset appsec-reviewer e security-review sono stati letti accanto al security-auditor di wshobson e al security-reviewer di ECC. Quelli di Foundry richiedono un `failureScenario` (imposto dallo schema), una mappatura ASVS 5.0 / CWE e un gate di verifica (`plugins/foundry-dev/skills/security-review/SKILL.md`). Non 5, perché manca la misura di esito e diversi domini di business sono sottili o solo in roadmap. |
+| Onbd | 3 | Installazione in due passi, ma ogni verticale richiede un `/plugin enable` aggiuntivo (README L29-31). Non presente nella directory ufficiale. Nessun primo successo misurato. Il sito bilingue è un punto a favore. |
+| Brdth | 3 | 13 plugin e 165 asset su dev, quality, ops, legal, economics, pmo, growth, oss, ai, data, business e research. Accounting, HR, sales, support, marketing, security, mobile e standard esistono solo in ROADMAP §3.3. |
+| Hyg | 4 | LICENSE, NOTICE, SECURITY, CONTRIBUTING, CoC, CODEOWNERS, CHANGELOG, template, dependabot, runbook di release, action pinnate per SHA (regola di CLAUDE.md). Meno un punto per il bus factor 1, l'assenza di GOVERNANCE.md e solo 3 tag. |
+| Adopt | 1 | 0 stelle e 0 fork (API), 1 autore. Nessuna evidenza di un utente esterno. |
+| Token | 3 | L'installazione minima del kernel è circa 1,0k token di descrizione più circa 0,8k all'avvio. Ma il richiamo inietta circa 550–600 token a ogni prompt, inclusi quelli irrilevanti (il test del refuso), e le descrizioni sono da 2 a 3 volte più lunghe di quelle di superpowers o ECC. |
+| XPlat | 2 | Gli hook `node` in forma exec sono portabili in linea di principio, ma la CI è solo ubuntu (`validate.yml`) e Foundry gira in un solo harness. |
+
+##### spec-kit
+
+| Dimensione | Punteggio | Giustificazione |
+|---|---:|---|
+| Mech | 3 | I gate sono passi di processo e hook delle estensioni, non blocchi a runtime. 400 file di test e una CI su 3 SO sono documentati, ma testano la CLI, non il comportamento dell'agent. |
+| Depth | 3u | I corpi degli asset non sono stati confrontati. |
+| Onbd | 5 | Matrice a 3 SO in `test.yml`, README in 4 lingue, documentazione su Pages. |
+| Brdth | 2 | Solo SDD, correzione di bug e valutazione di idee. |
+| Hyg | 5 | SECURITY, CONTRIBUTING, CoC, CODEOWNERS, CHANGELOG, RELEASE-PROCESS.md, CodeQL, 250 tag. |
+| Adopt | 5 | Bus factor 5, 293 autori. |
+| Token | 5 | Circa 0,9k. |
+| XPlat | 5 | Circa 40 integrazioni in `src/specify_cli/integrations/`, CI su 3 SO. |
+
+##### Anthropic first-party
+
+| Dimensione | Punteggio | Giustificazione |
+|---|---:|---|
+| Mech | 4 | Hook di security-guidance più circa 80 test (`plugins/security-guidance/tests/`), workflow con verificatore di claude-security, gate di policy scan-plugins. I plugin knowledge-work sono solo prompt. |
+| Depth | 3u | Misto: reconciliation è metodologia solida senza controlli. Non confrontato sistematicamente. |
+| Onbd | 5 | Integrato in `/plugin > Discover` e in Cowork (README). |
+| Brdth | 5 | 43 plugin interni più 17 plugin knowledge-work che coprono ogni dipartimento aziendale (elenco della directory). |
+| Hyg | 3 | Apache-2.0, ma nessun CONTRIBUTING né SECURITY nei repository, PR esterne chiuse, nessun tag, e skills non ha LICENSE in radice. |
+| Adopt | 5 | 64 autori più distribuzione nel prodotto. |
+| Token | 3 | Installazione per plugin. L'intero insieme knowledge-work pesa circa 26k. |
+| XPlat | 3 | Solo prodotti Claude, con casi di test Windows e macOS in security-guidance. |
+
+##### ECC
+
+| Dimensione | Punteggio | Giustificazione |
+|---|---:|---|
+| Mech | 4 | Hook, profili, 642 file di test, workflow SLSA3 (`.github/workflows/`). Nessun contratto di handoff [PRIOR]. |
+| Depth | 3u | Non confrontato in questa esecuzione. |
+| Onbd | 4 | Installer, wizard e doctor [PRIOR]; la grande superficie costa un punto. |
+| Brdth | 5 | 72 agent, 328 skill e 99 comandi, riconteggiati oggi. |
+| Hyg | 4 | Set completo di file più SLSA, ma bus factor 2 e un intervallo di release di 59 giorni. |
+| Adopt | 5 | 585 autori. |
+| Token | 1 | Fino a circa 82k se tutto è caricato; il profilo lean è solo "Proposed" [PRIOR]. |
+| XPlat | 5 | Matrice a 3 SO in `ci.yml:36-40` più circa 10 harness. |
+
+##### wshobson/agents
+
+| Dimensione | Punteggio | Giustificazione |
+|---|---:|---|
+| Mech | 4 | Giudice deterministico di esito con intervalli di Wilson (`docs/verified/README.md`) più generatori validati contro CLI reali. Pochi hook di runtime. |
+| Depth | 2 | security-auditor è un catalogo di parole chiave senza gate di verifica e cita OWASP Top 10 (2021). |
+| Onbd | 4 | Marketplace granulare, tabella di quick-start (README L64-90). |
+| Brdth | 5 | 93 plugin, 199 agent, 185 skill (README L11). |
+| Hyg | 3 | Nessun SECURITY.md, nessun tag. |
+| Adopt | 4 | 77 autori, ma bus factor 1. |
+| Token | 3 | Installazione per plugin. |
+| XPlat | 5 | 7 harness, adattatori eseguiti in CI (README L13-27). |
+
+##### superpowers
+
+| Dimensione | Punteggio | Giustificazione |
+|---|---:|---|
+| Mech | 2 | L'unico hook SessionStart è un bootstrap, non un gate. I test sono locali e non c'è CI su `main`. |
+| Depth | 4 | Esistono test con scenari di pressione e test di attivazione delle skill (`tests/systematic-debugging/pressure-scenarios/`, `tests/explicit-skill-requests/`), e Foundry ha scelto di dipenderne invece di reimplementarlo (fact-0004). |
+| Onbd | 5 | Installazione con un solo comando dal marketplace ufficiale; 16 guide per harness (README L40-120). |
+| Brdth | 1 | Solo una metodologia di sviluppo. |
+| Hyg | 2 | Nessun file SECURITY né CONTRIBUTING, nessuna CI, telemetria attiva di default, bus factor 1. |
+| Adopt | 4 | 38 autori più presenza nell'elenco ufficiale; il bus factor 1 costa un punto. |
+| Token | 5 | Circa 1,5k, misurato. |
+| XPlat | 5 | `run-hook.cmd` più test Windows, 16 harness. |
+
+##### BMAD
+
+| Dimensione | Punteggio | Giustificazione |
+|---|---:|---|
+| Mech | 2 | Nessun hook. Esistono test e CI; BMad Loop è esterno. |
+| Depth | 3u | Non confrontato. |
+| Onbd | 4 | `npx skills add`, agent di setup, sito di documentazione. |
+| Brdth | 4 | Method, founder, creative, TEA, game dev. |
+| Hyg | 4 | SECURITY, CONTRIBUTING, CoC, CHANGELOG, 170 tag; l'avviso di marchio costa un punto. |
+| Adopt | 4 | 101 autori, bus factor 2. |
+| Token | 4 | Circa 3,6k, misurato. |
+| XPlat | 4 | Standard Agent Skills più matrice ubuntu/windows (`quality.yaml:22`). |
+
+##### claude-code-templates
+
+| Dimensione | Punteggio | Giustificazione |
+|---|---:|---|
+| Mech | 3 | Scansioni di sicurezza dei componenti in CI, ma gli hook sono voci di catalogo opt-in. |
+| Depth | 2 | Un'accozzaglia di provenienza mista. |
+| Onbd | 4 | CLI `npx` più catalogo web. |
+| Brdth | 5 | Circa 5,8k file di skill. |
+| Hyg | 4 | Set completo di file, 43 tag; il bus factor 1 costa un punto. |
+| Adopt | 4 | 202 autori. |
+| Token | 3 | Per voce. |
+| XPlat | 2 | Centrato su Claude Code. |
+
+##### Baseline
+
+| Dimensione | Punteggio | Giustificazione |
+|---|---:|---|
+| Mech | 1 | Solo ciò che costruisce l'utente. |
+| Depth | 2 | Un modello generico senza procedure di dominio. |
+| Onbd | 5 | Nulla da installare. |
+| Brdth | 1 | — |
+| Hyg | 3u | Non applicabile. |
+| Adopt | 3u | Non applicabile. |
+| Token | 5 | Zero. |
+| XPlat | 4 | Claude Code gira su 3 sistemi operativi. |
+
+##### AGENTS.md / cursorrules
+
+| Dimensione | Punteggio | Giustificazione |
+|---|---:|---|
+| Mech | 0 | Un formato di file non può imporre nulla. |
+| Depth | 1 | — |
+| Onbd | 4 | Un solo file. |
+| Brdth | 2 | — |
+| Hyg | 2 | Nessun SECURITY o CONTRIBUTING per agents.md. |
+| Adopt | 4 | Stewardship della Linux Foundation più 11 / 26 autori. |
+| Token | 5 | Solo il file dell'utente. |
+| XPlat | 5 | Neutrale rispetto agli strumenti per costruzione. |
+
+##### VoltAgent
+
+| Dimensione | Punteggio | Giustificazione |
+|---|---:|---|
+| Mech | 0 | Nessun test; un workflow di version bump. |
+| Depth | 2 | — |
+| Onbd | 3 | — |
+| Brdth | 4 | 161 agent. |
+| Hyg | 2 | — |
+| Adopt | 3 | 45 autori. |
+| Token | 3 | — |
+| XPlat | 1 | Solo Claude Code. |
