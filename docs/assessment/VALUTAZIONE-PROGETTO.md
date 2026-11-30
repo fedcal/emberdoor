@@ -1895,3 +1895,116 @@ Ogni voce è una casella da spuntare. Lo stato dopo le verifiche del maintainer 
 - [ ] **Una promessa di compatibilità** in `CHANGELOG.md` (issue #13, M64).
 - [ ] **Discussions o un altro canale di supporto**, così che le domande d'uso non finiscano nelle issue.
 - [ ] **Registrazione del badge OpenSSF Best Practices** (could-not-measure finché non viene presentata).
+
+---
+
+## 9. Piano d'azione proposto
+
+Il piano si basa solo sulle sezioni 2–8 e su `ROADMAP.md` (revisione 2b). Non aggiunge fatti nuovi. Le azioni sono divise in tre gruppi e ordinate dentro ciascun gruppo: il gruppo (a) è già fatto, il gruppo (b) è già in roadmap e va solo eseguito o anticipato, il gruppo (c) non è in roadmap e richiede una decisione. L'ordine dentro (b) e (c) segue la graduatoria dei rischi della §7.2 e delle raccomandazioni della §6.8; non è una stima di sforzo, che le parti non forniscono.
+
+### 9.1 (a) Già fatto il 2026-11-30
+
+| Azione | Che cosa chiude | Resta aperto |
+|---|---|---|
+| **v0.2.2 (M01) rilasciata.** Il floor di Node nel README dice 22 | W10, in parte (§5.10) | `AUTHORING.md:28` va riverificato |
+| **v0.2.3 (M02) rilasciata:** counts gate in `validate-assets`, `last_reviewed` su ogni pagina del sito, ADR `0001`–`0004`, voci in CODEOWNERS | W10, in parte (ADR `0004` citato ma assente); parte della checklist §8.3 | gli ADR sui nomi congelati richiesti dalla §2.5 della roadmap; il disaccordo «78 agents and 80 skills» contro 81 e 84 non è citato tra le correzioni confermate |
+| **Rimosso `defaultMode: bypassPermissions` dal `.claude/settings.json` committato** (in v0.2.3) | W11, gravità alta | chi ha clonato una versione precedente ha ereditato il default; gli ampi permessi `npm`, `npx` e `git` non sono citati tra le correzioni confermate |
+| **Segnalazione privata delle vulnerabilità abilitata** | W8, gravità alta; il MUST `vulnerability_report_private` del badge (§8.2) | rivalutare il criterio dopo la conferma `enabled:true` dell'API |
+| **`main` protetto da ruleset:** niente force-push né cancellazione; i check Validate sono richiesti, con bypass per gli amministratori; nessuna review obbligatoria | W7, in parte: i check richiesti e il blocco di force-push diventano effettivi | il check Scorecard Code-Review resta insoddisfatto finché non esiste un secondo maintainer; il bypass per gli amministratori significa che il maintainer può aggirare i check richiesti |
+
+### 9.2 (b) Azioni che corrispondono a milestone già in roadmap
+
+| # | Azione | Milestone | Perché, secondo le parti |
+|---|---|---|---|
+| 1 | Matrice di CI su Windows, Linux e macOS, su Node 22, 24 e 26 | **M04** (0.2.5) | Ogni job è oggi su `ubuntu-latest` (§5.5). La §6.8 chiede di anticipare la corsia `windows-latest` e `macos-latest`; la §7.2 (rischio 6) chiede di tenerla per prima sul percorso critico. Onboarding e multipiattaforma sono dove Foundry perde punti (§6.5) |
+| 2 | Gate per PowerShell sugli stessi eventi di `Bash` | **M05** (0.2.6) | I comandi PowerShell non sono coperti da gate, quindi i gate falliscono in modalità fail-open su Windows (W5) |
+| 3 | Pagina «Why Foundry», quickstart cronometrato su tre sistemi, affermazioni «Ten minutes» e «Foundry fixes it» riportate a un fatto misurato | **M03** (0.2.4, in corso) | Onboarding è 3 su 5 (§6.4) e il deficit di Foundry sta anche lì (§6.5) |
+| 4 | Risolvere il conflitto tra i parser centralizzati e la regola «nessun import dal kernel» prima di iniziare M10 | **M10** (0.2.11) | Due tokenizzatori di shell indipendenti oggi (W12); il conflitto non è deciso (§7.2, rischio 5) |
+| 5 | Dataset congelato, split di tenuta e intervalli di confidenza appaiati per il protocollo «Scan wide, strike narrow»; poi il default su `true` solo su dati reali | **M13** (0.2.14), **M67** | È l'unica infrastruttura di eval in roadmap, ma misura il protocollo laterale, non l'esito complessivo di Foundry (ROADMAP: «Today there is no eval»). Vedi la proposta C1 |
+| 6 | Almeno tre progetti reali su almeno due stack, con la sorgente di ogni riga registrata; poi la chiamata ai tester su GitHub dopo il gate 0.3.0 | **Track E, E1** (decisione D6) | Adozione è 1 su 5 e l'evidenza da practitioner oggi non esiste (§7.1). Nessun codice può sostituirla |
+| 7 | Promessa di compatibilità in `CHANGELOG.md` (issue #13); ADR sui nomi congelati | **M64** (0.7.2); §2.5 della roadmap | È una casella della checklist §8.3. La finestra è lontana: il rischio 4 (§7.2) dice che la 1.0 congelerebbe comportamenti non testati |
+| 8 | Registro dei modelli, contabilità misurata dei token con budget, catalogo dei connettori | **M68**, **M69**, **M70** (0.2.19–0.2.21) | Già pianificate dalla revisione 2b, nessuna azione nuova. Attenzione: aggiungono superficie al kernel (§3.1) e M69 misura il consumo di Foundry, non impone un tetto alle descrizioni (vedi C6) |
+
+La roadmap contiene anche un'allerta sul bus factor (rischio R1 e trigger T6: bus factor ancora 1 al gate `0.5.0`, oppure maintainer inattivo per più di 30 giorni, congela i nuovi plugin). Rileva il problema ma non lo mitiga: la mitigazione è la proposta C8.
+
+### 9.3 (c) Proposte non presenti in roadmap
+
+Ognuna è **proposta, da decidere**. Nessuna è stata approvata dal maintainer.
+
+| # | Proposta | Fonte | Stato |
+|---|---|---|---|
+| C1 | **Eval d'esito su task prima di altra ampiezza.** Fixture per file protetti, trappola di cancellazione dei test, rilevamento di `--no-verify`, test nascosti, caso stop-and-ask; Foundry contro baseline contro solo superpowers; 5 esecuzioni per caso con intervalli di Wilson. Riusa l'infrastruttura di M13. Aggiunge un fixture golden-task per ogni agent stabile | §6.8 (1); §5.4 (W4); §7.2 (rischio 4) | proposta, da decidere |
+| C2 | **Inviare Foundry alla directory ufficiale dei plugin** (`claude.ai/directory/manage`), perché le voci `marketplace.json` di terze parti vengono eliminate gradualmente | §6.8 (2) | proposta, da decidere |
+| C3 | **Workflow OpenSSF Scorecard fissato per SHA**, con badge nel README, per misurare la postura a ogni push | §7.2 (rischio 2); §8.3 | proposta, da decidere |
+| C4 | **Linter (ESLint) e SAST (CodeQL per JS)**, i due MUST del badge OpenSSF Best Practices che nessuna azione confermata tocca | §8.2 (`warnings`, `static_analysis`); §8.3 | proposta, da decidere |
+| C5 | **Correggere la versione del server MCP `0.1.0`** (`server.mjs:25`) legandola alla versione lockstep, con un test di uguaglianza con `plugin.json`. Riverificare `AUTHORING.md:28` e il conteggio «78 agents and 80 skills» | §5.10 (W10); §8.3 | proposta, da decidere |
+| C6 | **Budget di descrizioni in `validate-assets.mjs`** (tetto per asset, per plugin e per il profilo `full`) con CI che fallisce al superamento; soglia di rilevanza del richiamo più alta; `foundry tokens` che riporta l'insieme abilitato | §7.2 (rischio 3); §6.8 (5); §5.3 (W3) | proposta, da decidere |
+| C7 | **Tag firmati** e un workflow di release che allega tarball dei sorgenti, checksum SHA-256, SBOM CycloneDX e attestazione di provenienza | §5.9 (W9); §8.3 | proposta, da decidere |
+| C8 | **Secondo maintainer**, con `GOVERNANCE.md`, `MAINTAINERS.md` e `SUPPORT.md` generati dai template di `foundry-oss`, regola di successione e recupero degli accessi; segnale di rilevamento `git log --since=30.days --pretty=%an \| sort -u \| wc -l` ≥ 2 al gate 0.3.0 | §7.2 (rischio 1); §6.8 (8); §8.3 | proposta, da decidere |
+| C9 | **Ridimensionare la 1.0** a kernel più i 13 plugin esistenti con i check, spostando le fasi 2–5 in tracce incubating dopo la 1.0; **ridimensionare la Fase 2** ai controlli deterministici e ai contratti, dichiarandolo in ROADMAP §3.3 | §7.1 e §7.2 (rischio 1); §6.8 (4) | proposta, da decidere |
+| C10 | **Test di integrità dei riferimenti** (ogni tool MCP e ogni `<contract>.v<n>` citato nei prompt deve esistere), **test per `validate-assets.mjs` e `workflows/*.js`**, e spezzare `lib/foundry.mjs` dietro un'unica API pubblica con controllo dei confini di import | §7.2 (rischi 4 e 5); §5.1, §5.2, §5.4 | proposta, da decidere |
+| C11 | **Dependabot security updates** abilitati e triage delle PR aperte #14–#17 | §8.3 | proposta, da decidere |
+| C12 | **Dichiarazione nel README** che Windows non è supportato per le garanzie dei gate fino alla consegna di M05 | §7.2 (rischio 6) | proposta, da decidere |
+| C13 | **Export `AGENTS.md`** per la portata tra strumenti e un costo di uscita vicino a 0,5 giorni | §6.8 (6); §6.7 | proposta, da decidere |
+| C14 | **Scansione di sicurezza in CI degli asset di Foundry** (`audit-agent-surface` o un controllo di classe skillspector sulle PR) | §6.8 (7) | proposta, da decidere |
+| C15 | **Decisione DCO o CLA**, canale di supporto (Discussions), test fuzz o property per il tokenizzatore di `guard-bash`, i pattern dei segreti di `guard-write` e `validate()` | §8.3 | proposta, da decidere |
+
+Le prime quattro proposte (C1–C4) sono quelle che le parti collegano al divario con i leader: la C1 perché senza una misura d'esito il differenziatore resta un'affermazione, le C2–C4 perché agiscono su distribuzione e igiene a costo basso.
+
+---
+
+## 10. Limiti dell'analisi
+
+### 10.1 Elementi [NON VERIFICATO] e non misurati
+
+La parte C (§6.9 e le note nel testo) marca questi elementi come non verificati o non misurati:
+
+- Per nessun repository sono stati misurati l'andamento di apertura e chiusura delle issue, il tempo di triage, il tempo di risposta agli advisory e il punteggio OpenSSF Scorecard; manca l'inventario transitivo delle licenze.
+- Chi abbia aperto le 7 issue aperte di Foundry.
+- La CI del ramo `dev` di superpowers; la licenza di superpowers-evals (l'API risponde 404, letta come «nessuna licenza rilevata»); i singoli `LICENSE.txt` di anthropics/skills; le policy SECURITY a livello di organizzazione per gli account anthropics e wshobson.
+- Il peso in token per plugin di wshobson/agents.
+- L'idoneità di Foundry al programma «Claude for Open Source».
+- Se Claude Code tronchi le descrizioni lunghe delle skill nel proprio elenco: se lo facesse, cambierebbero le celle del costo in token.
+- I siti di documentazione dei concorrenti (docs.bmad-method.org, github.github.io/spec-kit, aitmpl.com, agents.md), che non sono stati scaricati.
+- La profondità di ECC, BMAD e spec-kit: il punteggio 3u è un 3 privo di evidenza.
+- I dati ripresi dal rapporto precedente sull'ECC (dipendenze runtime, profili, harness, profilo di token), marcati [PRIOR].
+- Due lavori non eseguiti per esaurimento del budget di turni: il JSON `adr.v1` per la blackboard e i vincoli di licenza `fact.v1`.
+
+### 10.2 Che cosa ogni parte dichiara di avere dedotto o non misurato
+
+**Parte A (struttura).**
+- Tutte le cifre sono misurate sul commit `f195983` (release 0.2.1); le correzioni successive sono segnalate come «Aggiornamento» e non sono state rimisurate.
+- I token sono stime a circa 4 caratteri per token (`estimateTokens`), non misure del tokenizzatore.
+- Come il runtime tratti un `bypassPermissions` a livello di progetto è **could-not-measure**.
+- La sezione 3 (stato futuro) deriva dalla roadmap, non da misure. La collocazione di M68–M70 nel diagramma 3.4 è «un'ipotesi di lavoro da verificare nella `ROADMAP.md` rev. 2b», non confermata dal rapporto.
+
+**Parte B (forze, debolezze, rischi, igiene OSS).**
+- Scorecard **non è stato eseguito** (`which scorecard` non lo trova): la sezione 8.1 non dichiara alcun punteggio, ma una valutazione manuale per check (6 pass, 1 prevalentemente pass, 1 parziale, 8 fail, 3 could-not-measure, 1 pass solo sulla carta). I criteri del badge Best Practices sono una valutazione, non un risultato certificato.
+- Il comportamento reale su Windows, `Maintained`, `Vulnerabilities` e `Webhooks` sono **could-not-measure**.
+- La proiezione di circa 39k token per 24 plugin è etichettata come proiezione.
+- L'osservazione delle 52 skill elencate solo per nome viene da una sola sessione, e il budget dell'elenco è condiviso con altri plugin installati: la causa non è solo Foundry.
+- Gli stati «Aggiornamento verificato» vengono dalla sessione del maintainer del 2026-11-29/30.
+
+**Parte C (concorrenti).**
+- La verifica è stata autogestita: `superpowers:verification-before-completion` non è stato invocato e non è stato eseguito alcun passaggio di `evidence-verifier`.
+- I pesi sono stati fissati prima dei punteggi (marca temporale 2026-11-29T21:11:57Z), ma il mandato del committente aveva già indicato dimensioni e diversi candidati. I punteggi sono giudizi di un solo autore, con una `u` dove manca l'evidenza.
+- Le cifre dei concorrenti sono state lette il 2026-11-29 da fonti vive e possono essere cambiate.
+- Non sono stati scritti né l'`adr.v1` né i `fact.v1`, per esaurimento del budget di turni.
+
+**Incongruenze tra le parti, da non leggere come errori.**
+- Le milestone sono 67 nelle sezioni scritte prima della revisione 2b (§5.10, §7.1) e 70 dopo (§3.5).
+- Il peso in token con tutti i plugin abilitati compare come circa 20,6k (§6.1, 13 plugin), circa 21,2k (§5.3, 13 plugin, misura di scratch) e circa 19,65k (§5.3, 12 plugin, `foundry tokens`). I metodi sono diversi e le cifre non vanno confrontate tra loro senza verificarlo.
+
+### 10.3 Distorsione da autovalutazione di un maintainer unico
+
+Questa valutazione è stata prodotta da agent del progetto stesso (`foundry-dev:solution-architect` per le parti A e B, `foundry-research:tech-scout` per la parte C), su incarico del maintainer unico, sul suo repository, con strumenti e vocabolario di Foundry. Tre meccanismi possono distorcere il risultato, in una direzione che non è misurabile da qui:
+
+- **Pesi derivati dalla tesi del progetto.** La parte C fonda i pesi sui due pilastri della propria roadmap («mechanisms over prompts» ed «evidence over claims»), e la dimensione con peso massimo (20) è quella in cui Foundry prende 5. Una griglia scritta fuori dal progetto potrebbe pesare diversamente. Il test di inversione dei pesi (§6.5) attenua il rischio ma non lo elimina.
+- **Evidenza raccolta da chi ha scritto il codice.** Gli stati «verificato» delle correzioni del 2026-11-29/30 vengono dalla sessione del maintainer, non da un controllo esterno.
+- **Autocritica non è indipendenza.** Il rapporto è severo con Foundry (settimo su undici, bus factor 1, nessuna prova d'esito), e la roadmap stessa è autocritica. Questo rende meno probabile una lode di comodo, ma non sostituisce un lettore che non abbia interessi nel progetto.
+
+### 10.4 Assenza di un verificatore indipendente
+
+Nessuna affermazione portante è stata sottoposta a `evidence-verifier` né a una revisione esterna. Non esiste alcun utente esterno misurato, e il Track E (E1, E4–E6), che richiede persone che non hanno scritto Foundry, non è ancora avviato. L'assemblaggio di questo documento ha unito e ordinato le tre parti e scritto le sezioni 1, 9 e 10: non ha rieseguito `node scripts/validate-assets.mjs`, la suite di test, le chiamate `gh api` né alcuna delle misure citate, e non ha ricontrollato gli stati del 2026-11-30 riportati nella sezione 9.1.
+
+Una verifica indipendente, che questo documento non ha eseguito, dovrebbe almeno rieseguire le misure da cui dipendono le conclusioni: il conteggio degli asset, i 998 test, il punteggio 335 su 500 e i token delle descrizioni, e fare passare dall'`evidence-verifier` le affermazioni portanti. **Proposta, da decidere.**
