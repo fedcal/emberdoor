@@ -181,3 +181,95 @@ Il `.claude/settings.json` committato usava `bypassPermissions` insieme ad ampi 
 
 ---
 
+## 7. Rischi principali e mitigazioni
+
+### 7.1 La scala della roadmap come rischio in sé
+
+| Grandezza | Valore | Fonte |
+|---|---|---|
+| Milestone numerate | 67 (M01–M67), più E1–E9 e 6 gate | `grep '^#### ' ROADMAP.md` |
+| Dimensione di ROADMAP | 3.400 righe, 189 KB | `wc` |
+| Nuovi plugin | 11 (da 13 a 24) | §3.3 |
+| Nuovi contratti | 6, più 8 decisioni v2 | §4.11, M63 |
+| Maintainer | 1 | `git shortlog` |
+| Storico di consegna osservato | 41 commit in 2 giorni di calendario; 3 tag | `git log`, `git tag` |
+| Stima di throughput | nessuna: la roadmap rifiuta di inventarne una (§5.11), ed è corretto | §5.11 |
+
+**Perché la scala stessa è un rischio**
+
+- **Capacità di review.** Ogni milestone richiede che la stessa persona riveda il suo gate. §5.11 riconosce che il vincolo di risorse serializza il lavoro.
+- **Evidenza da practitioner.** Il Track E richiede revisori (un commercialista, un responsabile di pentest, un lead auditor) e progetti esterni che oggi non esistono.
+- **Ampiezza prima della profondità.** Il piano allarga di 11 plugin l'ampiezza solo-prompt (W4) prima che i 10 plugin solo-prompt esistenti abbiano un singolo controllo comportamentale.
+- **Orizzonte illimitato.** La 1.0 dipende da ogni fase. Le fasi 3–5 dipendono tecnicamente solo dalla fase 1 (§5.1), eppure stanno sul percorso verso la 1.0 per un ordinamento dettato dalla priorità degli sponsor.
+
+L'alternativa strutturale è tagliare la 1.0 a "kernel più i 13 plugin esistenti, con i check" e rilasciare i dipartimenti come incubating dopo la 1.0. Non è nella roadmap (vedi §7.2, rischio 1).
+
+### 7.2 I cinque rischi principali, ordinati, con una mitigazione concreta ciascuno
+
+L'ordinamento è per probabilità × impatto sulla sopravvivenza del progetto fino a una 1.0 affidabile.
+
+#### Rischio 1. Bus factor 1 combinato con una roadmap di 67 milestone
+
+Il progetto si ferma, oppure la 1.0 non arriva mai.
+
+- **Evidenza:** W6, §7.1, R1.
+- **Mitigazione concreta:**
+  - **Ridimensionare la 1.0** alla fase 1, a M63–M65 e al Track E sui 13 plugin esistenti, spostando le fasi 2–5 in tracce incubating post-1.0.
+  - Aggiungere `GOVERNANCE.md` e `MAINTAINERS.md` da `foundry-oss/templates/`, con un successore designato o una regola di archiviazione e il recupero documentato degli accessi a repository e Pages.
+  - Reclutare un secondo maintainer prima che arrivi qualsiasi nuovo plugin.
+- **Segnale di rilevamento:** `git log --since=30.days --pretty=%an | sort -u | wc -l` < 2 entro il gate 0.3.0.
+
+#### Rischio 2. Canale di segnalazione rotto e review non imposta
+
+Una vulnerabilità segnalata va persa, oppure una modifica sbagliata arriva non rivista.
+
+- **Evidenza:** W7, W8.
+- **Mitigazione concreta:**
+  - Oggi, in pochi minuti: `gh api -X PUT repos/fedcal/foundry/private-vulnerability-reporting`.
+  - Aggiungere un ruleset su `main` che richieda i cinque job Validate e blocchi force-push e cancellazione.
+  - Abilitare gli aggiornamenti di sicurezza di Dependabot.
+  - Aggiungere un workflow OpenSSF Scorecard (fissato per SHA) così la postura viene misurata a ogni push.
+- **Segnale di rilevamento:** `gh api …/private-vulnerability-reporting` → `enabled:true`; `gh api …/rulesets` non vuoto.
+
+> **Aggiornamento verificato (2026-11-29/30).** Entrambe le mitigazioni di base sono in corso: la segnalazione privata è in abilitazione e la protezione di `main` è in aggiunta, senza review obbligatorie (maintainer unico). Il rischio 2 resta aperto finché i due segnali di rilevamento sopra non risultano soddisfatti.
+
+#### Rischio 3. La superficie sempre caricata supera il budget dell'elenco
+
+Già oggi 52 skill sono elencate solo per nome. Le skill smettono di attivarsi automaticamente e abilitare tutto diventa inutilizzabile.
+
+- **Evidenza:** W3.
+- **Mitigazione concreta:**
+  - Aggiungere a `validate-assets.mjs` un **budget di descrizioni**: un tetto per asset e un tetto di token per plugin (per esempio ≤ 1,5k token, con il valore fissato dalla distribuzione misurata), più un budget totale per il profilo `full`. Far fallire la CI al superamento.
+  - Far riportare a `foundry tokens` l'insieme abilitato rispetto all'insieme del validatore.
+  - Fare dei profili il percorso di installazione primario.
+  - Valutare di fondere in skill gli agenti poco usati.
+- **Segnale di rilevamento:** job di CI sul budget e `foundry tokens` per profilo.
+
+#### Rischio 4. Congelare alla 1.0 comportamenti di prompt non testati e un accoppiamento testuale invisibile
+
+- **Evidenza:** W1, W4.
+- **Mitigazione concreta:**
+  - Aggiungere un **test di integrità dei riferimenti**: ogni nome `mcp__plugin_foundry-core_foundry__*` e ogni `<contract>.v<n>` citato in qualsiasi prompt deve esistere in `mcp/server.mjs` e in `schemas/`. È una fitness function economica.
+  - Aggiungere test per `validate-assets.mjs` e `workflows/*.js`.
+  - Richiedere un fixture golden-task per ogni agente stabile (con `foundry-ai:build-eval-suite`) come casella di promozione di §2.5 anche per i 13 esistenti, non solo per i nuovi plugin.
+  - Migrare i prompt dei vertical a `handoff.v2`.
+- **Segnale di rilevamento:** numero di riferimenti nei prompt a id sconosciuti = 0; la tabella di copertura elenca `validate-assets.mjs` e i workflow.
+
+#### Rischio 5. Accrescimento del kernel
+
+Ogni modifica di dominio diventa una modifica del kernel: il raggio d'azione e il churn lockstep crescono e il `lib` di 943 righe diventa il collo di bottiglia.
+
+- **Evidenza:** W2, W12, `fact-0015`.
+- **Mitigazione concreta:**
+  - Spezzare `lib/foundry.mjs` in moduli (`config`, `memory`, `contracts`, `hookio`, `metrics`, `overrides`) dietro un'unica API pubblica `index.mjs`.
+  - Aggiungere un controllo dei confini di import, così che hook, mcp e bin importino solo `lib/index.mjs`.
+  - Decidere con un ADR se un vertical possa possedere contratti con namespace nella propria cartella `schemas/` che il kernel valida. L'enforcement resterebbe nel kernel e la proprietà uscirebbe.
+  - Risolvere il conflitto tra i parser di M10 e "nessun import dal kernel" prima che M10 inizi.
+- **Segnale di rilevamento:** `wc -l plugins/foundry-core/lib/*.mjs` sotto 400 righe ciascuno; controllo dei confini in CI.
+
+#### Rischio 6, appena sotto i primi cinque: Windows
+
+La piattaforma è promessa e mai esercitata, e PowerShell non è coperto da gate, quindi i gate falliscono in modalità fail-open lì (W5). La mitigazione è già pianificata come M04 e M05. Va tenuta per prima sul percorso critico, e fino alla consegna di M05 il README deve dichiarare che Windows non è supportato per le garanzie dei gate.
+
+---
+
