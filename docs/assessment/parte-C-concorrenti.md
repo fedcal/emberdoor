@@ -614,3 +614,120 @@ Una `u` marca un 3 privo di evidenza, che l'attacco di decurtazione per evidenza
 | Adopt | 3 | 45 autori. |
 | Token | 3 | — |
 | XPlat | 1 | Solo Claude Code. |
+
+### 6.5 Attacchi al risultato
+
+#### Decurtazione per evidenza (ogni 3 privo di evidenza perde un punto)
+
+| Opzione | Prima | Dopo |
+|---|---:|---:|
+| spec-kit | 400 | 385 |
+| Anthropic | 390 | 375 |
+| ECC | 385 | 370 |
+| wshobson | 370 | 370 |
+| superpowers | 345 | 345 |
+| Foundry | 335 | 335 (non ha 3 privi di evidenza) |
+| BMAD | 345 | 330 |
+| baseline | 285 | 265 |
+
+L'ordine in testa regge e Foundry resta a metà classifica. **La classifica è supportata dall'evidenza.**
+
+#### Inversione dei pesi
+
+Mechanism (20) è il peso più alto; Depth e Onboarding sono a pari merito a 15.
+
+| Scambio | Foundry | spec-kit | Effetto |
+|---|---:|---:|---|
+| Mechanism ↔ Depth | 330 | 400 | Classifica invariata |
+| Mechanism ↔ Onboarding | 325 | 410 | Foundry scende ulteriormente |
+
+Il risultato non è un artefatto dei valori scelti: **il deficit di Foundry sta in onboarding, adozione e multipiattaforma, non in quanto peso si dia alla qualità.**
+
+#### Sensibilità
+
+Eliminando le due dimensioni che Foundry non può correggere in fretta (adozione e multipiattaforma, 20 di peso insieme) resta:
+
+| Opzione | Totale sui 80 di peso rimanenti (max 400) |
+|---|---:|
+| Foundry | 305 |
+| spec-kit | 300 |
+| ECC | 285 |
+| Anthropic | 310 |
+
+Sul prodotto in sé, Foundry è già alla pari con i leader. Il divario sta nella distribuzione e nella portata.
+
+#### Regola dei pareggi
+
+spec-kit (400) e Anthropic (390) sono entro il 10%. Questa è una valutazione di posizionamento, non la scelta di una singola opzione, quindi il pareggio viene registrato e non risolto.
+
+#### Rafforzamento (steel-man) del secondo classificato
+
+Anthropic first-party, come lo presenterebbe il suo sostenitore:
+
+- Si installa dall'interno del prodotto, senza marketplace add.
+- Copre già ogni dipartimento aziendale che Foundry pianifica per la Fase 2: chiusura finanziaria, riconciliazione, test SOX, HR, legale, vendite, marketing, ops e supporto, con connettori attivi.
+- I suoi plugin di sicurezza eseguono già hook, revisione del diff allo stop, scansioni multi-agent in sandbox con verificatore indipendente e circa 80 test attenti alla piattaforma.
+- Seguirà lo schema dei plugin di Claude Code dal giorno zero, perché la stessa azienda distribuisce entrambi.
+- Un utente che installa `claude-security`, `security-guidance`, `feature-dev`, `pr-review-toolkit` e `superpowers` dalla directory ufficiale ottiene la maggior parte del valore lato sviluppo di Foundry con zero fiducia in terze parti, più un unico team di maintainer con bus factor 3 o superiore.
+
+### 6.6 L'argomento più forte contro Foundry
+
+**L'argomento più forte contro:** il differenziatore di Foundry, "i meccanismi al posto dei prompt fanno produrre agli agent un lavoro migliore", **non è mai stato misurato su un esito di task**. Nel frattempo, la sua roadmap di ampiezza corre contro un fornitore che ha la distribuzione nel prodotto.
+
+- **Nessuna misura di esito.** Foundry ha 998 test superati sul proprio macchinario. Ha zero esecuzioni che mostrino che una sessione equipaggiata con Foundry consegni meno test cancellati, meno dichiarazioni di completamento false o meno finding non verificati di "CLAUDE.md + superpowers + claude-security". wshobson pubblica già esattamente quel tipo di giudice deterministico con intervalli di Wilson (2026-11-23).
+- **La Fase 2 è già distribuita da Anthropic.** knowledge-work-plugins (Apache-2.0, in Cowork e in `/plugin Discover`) distribuisce già plugin per finanza, HR, legale, vendite, marketing, operations e supporto. È la maggior parte della Fase 2 di ROADMAP (`foundry-accounting`, `-marketing`, `-sales`, `-support`, `-people`, `-procurement`).
+- **Bus factor 1.** Foundry è mantenuto da una persona e non ha alcun utente esterno misurato. Pianificare 24 plugin in queste condizioni moltiplica la superficie che va mantenuta corretta rispetto alle oscillazioni dello schema 2.1.x di Claude Code. fact-0014 registra già che AUTHORING.md è in ritardo rispetto al runtime.
+
+Se l'eval di esito non avviene mai, Foundry è un'alternativa ben progettata ma con superficie maggiore a plugin first-party gratuiti. Gli utenti non hanno allora alcun motivo per accollarsi la fiducia in una terza parte e il costo in token.
+
+### 6.7 Costo di uscita
+
+Questa sezione riguarda un utente che rimuove Foundry dopo un anno in produzione.
+
+| Voce | Stima |
+|---|---|
+| Disinstallare i plugin | Minuti |
+| Hook | Scompaiono con i plugin |
+| `.foundry/memory/facts/*` | Markdown/JSON portabile, circa 0,5 giorni per riversarlo in CLAUDE.md o AGENTS.md |
+| `docs/adr/` | Markdown semplice, resta |
+| Artefatti della blackboard | JSON validato contro schemi pubblicati; leggibile senza Foundry |
+| CI o script che chiamano `foundry.mjs` | 0,5–1 giorno per rimuoverli |
+| **Totale** | **circa 1–2 giorni-ingegnere** |
+
+- **Test di isolamento: superato.** Foundry non impone il modello di programmazione, il modello dei dati né la topologia di deploy.
+- **Lock-in comportamentale:** si perderebbero i gate e il richiamo della memoria, senza un equivalente sostitutivo diretto. I sostituti più vicini sono security-guidance first-party più un CLAUDE.md scritto a mano.
+- **Ridurre ulteriormente il costo di uscita:** un export `AGENTS.md` (sezione 6.2.7) lo porterebbe vicino a 0,5 giorni.
+
+### 6.8 Raccomandazioni per Foundry, ordinate per effetto atteso sul divario pesato
+
+1. **Costruire un eval di esito prima di espandere l'ampiezza** (giudice deterministico in stile wshobson).
+   - Fixture: file protetti, una trappola di cancellazione dei test, rilevamento di `--no-verify`, test nascosti e un caso stop-and-ask.
+   - Confrontare Foundry contro la baseline contro il solo superpowers. Eseguire 5 volte per caso e riportare intervalli di Wilson.
+   - È l'evidenza che ROADMAP D3 e Track E già richiedono, e trasforma i "meccanismi" da affermazione a numero.
+2. **Inviare a claude.ai/directory/manage.** È il percorso ufficiale (README di claude-plugins-official); le voci marketplace.json di terze parti vengono eliminate gradualmente. Migliora anche l'onboarding.
+3. **Anticipare M04: una corsia CI windows-latest e macos-latest.** spec-kit, ECC e BMAD eseguono già CI su Windows. La missione di Foundry nomina Windows e non può dichiararlo senza averlo testato.
+4. **Ridimensionare la Fase 2** ai soli controlli deterministici e contratti: blocco di periodo, aritmetica dell'IVA, orologio SLA, rassegna dei rinnovi. La knowledge-work di Anthropic copre già la metodologia in prosa. Dichiararlo esplicitamente in ROADMAP §3.3 e citarlo.
+5. **Ridurre il costo sempre caricato:**
+   - Alzare la soglia di rilevanza del richiamo. Il prompt del refuso ha estratto 5 fatti non pertinenti, circa 550 token per prompt.
+   - Limitare la lunghezza delle descrizioni (media attuale degli agent circa 540 caratteri).
+   - Riportare entrambi tramite `foundry.mjs tokens`.
+6. **Emettere un AGENTS.md** (export o generatore) per la portata tra strumenti e un costo di uscita più basso.
+7. **Aggiungere una scansione di sicurezza in CI degli asset di Foundry.** Eseguire audit-agent-surface o un controllo di classe skillspector sulle PR, come fanno davila7 e Anthropic.
+8. **Affrontare il bus factor 1:** un GOVERNANCE.md con una clausola di successione e un secondo maintainer nominato come obiettivo (foundry-oss:governance-architect).
+
+### 6.9 Lacune ed elementi [NON VERIFICATO]
+
+- **Non misurato per nessun candidato:** andamento di apertura/chiusura delle issue, tempo di triage, tempo di risposta agli advisory, OpenSSF Scorecard, inventario transitivo delle licenze.
+- **Non eseguito:** nessun sito di documentazione è stato scaricato (docs.bmad-method.org, github.github.io/spec-kit, aitmpl.com, agents.md).
+- **Non controllato nei repository:**
+  - CI del ramo `dev` di superpowers;
+  - licenza di superpowers-evals (API 404, letta come "nessuna licenza rilevata");
+  - testi LICENSE.txt per singola skill di anthropics/skills;
+  - policy SECURITY a livello di organizzazione per gli account anthropics e wshobson.
+- **Non confrontato:** la profondità per ECC, BMAD e spec-kit (punteggio 3u).
+- **Preso dal rapporto precedente [PRIOR]:** dipendenze runtime di ECC, dettagli dei profili, elenco degli harness e profilo di token.
+- **Non controllato:** chi ha aperto le 7 issue aperte di Foundry.
+- **Non verificato:** se Claude Code tronchi le descrizioni lunghe delle skill nel proprio elenco. Ciò cambierebbe le celle del costo in token.
+- **Non scritto, perché il budget di turni si è esaurito:**
+  - il JSON `adr.v1` per la blackboard;
+  - i vincoli di licenza `fact.v1`. Tutti i candidati sono permissivi (MIT / Apache-2.0 / CC0-1.0); BMAD aggiunge una restrizione di marchio sui nomi; superpowers-evals non ha alcuna licenza rilevata e non va copiato.
