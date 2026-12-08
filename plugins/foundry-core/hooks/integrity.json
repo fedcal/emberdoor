@@ -3,8 +3,8 @@
   "normalisation": "CRLF to LF before hashing; bytes otherwise exact",
   "files": {
     "hooks/connector-gate.mjs": "42f514a3a0719b2ed6c0253fda3808616978139299f24daaec53ba631f61010b",
-    "hooks/guard-bash.mjs": "2465d91e18de7a21dc020e0731308da359e5cae22ef8d7b2e098ee41080db219",
-    "hooks/guard-write.mjs": "7f062a1f4e4086cdcc5028703311c87975ee8c22b1c1592523ec6038897549d7",
+    "hooks/guard-bash.mjs": "f1da24f5ffe5a85409e622f274fa19b6ce7bbcf7eb72f42df8e8508c994f982e",
+    "hooks/guard-write.mjs": "156c5c1cb764a136cbc092c965e5eda56aa79a730871d2ea9fa232b0cb6c26fe",
     "hooks/hooks.json": "0bbebac2faf01f7acbc7df601f910ed8836df945b063068bdc28b3bfa55950f5",
     "hooks/lateral-inject.mjs": "4fca5d4358a5c242d51144b3639954720d5420b075b5ab97fe31860ef7882770",
     "hooks/model-switch.mjs": "872b4f8304b72921a26a697f458918f520c1c679d605b5910a8758ecc8bbfe5d",
@@ -20,6 +20,7 @@
     "lib/check-kinds.mjs": "682caea468f1e32361b33f9e0bc7e724f748b66e655ec42d7a8d9e3b82080784",
     "lib/checks.mjs": "957fa68185e245c980fe19d483a0a4b5d8f53fd03696d251be5ace71db058577",
     "lib/coexistence.mjs": "3bf6c618f13faadb764356a7eb78c4a189d41a379e586687983ca3caf80f9742",
+    "lib/config-layers.mjs": "2e3786b190bb307c69a38d60c1bde9f77d5515b85cd2c2b2acb38d3fb8dad41b",
     "lib/connector-tiers.mjs": "22b8a6239c58190e6ed6be22cf5985c365f33cac475620e4d91491c48bc3628c",
     "lib/corrections.mjs": "ad491ed2400c52065e247ba59cddebf3e473ffc08060783758c24382852b3a93",
     "lib/doctor-checks.mjs": "6552cc9900df7c4510b848aa74d02054fd957b4ffe2d32b8525e2101e3f68975",
@@ -41,10 +42,10 @@
     "lib/shell-pwsh.mjs": "4f200b74bdd05c21349562f86a9da776dc593686d86f35bc4da9089813ff8011",
     "lib/shell-writes.mjs": "821ccf2cd07dba8446959272dcf6f9fe1a01dacd094a596a0ff358af086be7e3",
     "lib/strike.mjs": "46114c2c380c0c143d5decff349ca81f9ecf086077330c7febca2e67c3756411",
-    "lib/switchboard-write.mjs": "0d05372187de670ee53f84174b4f20210d64fe630f2d03839ff0379a40185930",
+    "lib/switchboard-write.mjs": "4f5b37092aee15280d003487c488cd9f5e35490f68928f1b1859d4b9b55f3094",
     "lib/token-budgets.mjs": "2d3ca8874c9c953056168d1bab5b0192db759f73b5437e621c66aea01b5979fe",
     "lib/usage.mjs": "2699a77d626bb3d8d09061021666bf90f8d1c2b5dfa46b304f8cf0dc4bd4f8bb",
-    "lib/write-rules.mjs": "cba14edd21e58bae09da80992ab5230300b87bf8ecb493e7d10d6643ecaddf2c",
+    "lib/write-rules.mjs": "8c8e32245747739b6c2d108ce940bab4e69c0a385bb57ef7d5235606f1229834",
     "scripts/win-spawn.mjs": "a7ffc3997513da4efca99db2b7ed7a0447ac2945ec9a00ec93cfbbd56f6ad80f"
   },
   "entries": {

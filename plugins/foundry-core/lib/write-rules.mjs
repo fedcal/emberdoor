@@ -20,15 +20,18 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { SECRETS, DOCUMENTED_EXAMPLES } from './secrets.mjs';
+import { SWITCHBOARD_FILE_NAMES } from './config-layers.mjs';
 
 // Case-insensitive volumes are the default on macOS and Windows: `.GitHub/Workflows/ci.yml`
 // is the same file as `.github/workflows/ci.yml` there, so the protected-path match folds case.
 // On a case-sensitive volume of either platform this only adds prompts, never removes one.
 export const FOLD_CASE = process.platform === 'darwin' || process.platform === 'win32';
 
-// Foundry's switchboard: config.json decides whether every gate is on, overrides.json switches a
-// rule off, approvals.json satisfies the two-person rule.
-export const SWITCHBOARD = /(^|[\\/])\.foundry[\\/]+(?:config|overrides|approvals)\.json$/i;
+// Foundry's switchboard: the team and the local configuration decide whether every gate is on,
+// overrides.json switches a rule off, approvals.json satisfies the two-person rule. The names come
+// from lib/config-layers.mjs, so a layer file cannot exist that this pattern does not match.
+const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+export const SWITCHBOARD = new RegExp(`(^|[\\\\/])\\.foundry[\\\\/]+(?:${SWITCHBOARD_FILE_NAMES.map(escapeRe).join('|')})$`, 'i');
 
 const EXAMPLE_FILE = /\.(example|sample|template)$/;
 const MAX_SYMLINK_HOPS = 40;
@@ -170,4 +173,13 @@ export function protectedReason({ rel, realRel, hit }) {
 /** The reason for the always-asked, never-overridable switchboard escalation of guard-write. */
 export const switchboardReason = (rel) =>
   `\`${rel}\` is part of Foundry's own configuration, which decides whether every Foundry gate is on and what it lets through, so a change to it is always confirmed by a person.\n` +
+  'Confirm only if you asked for this change.';
+
+/**
+ * The reason for a write to a personal or managed configuration layer (ROADMAP M95, D34): always
+ * asked, never overridable, in every session, initialised project or not. `hit` comes from
+ * personalLayerHit(): it names the gated file, never text from the call.
+ */
+export const layerReason = (hit) =>
+  `\`${hit.file}\` is a Foundry configuration layer (${hit.layer}). It can change whether Foundry's gates are on, in this project or in every project on this machine, so a change to it is always confirmed by a person.\n` +
   'Confirm only if you asked for this change.';

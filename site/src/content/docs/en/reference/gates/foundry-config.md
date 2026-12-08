@@ -1,12 +1,12 @@
 ---
 title: foundry-config
-description: "Always asks before a Write, Edit or NotebookEdit touches .foundry/config.json, overrides.json or approvals.json."
+description: "Always asks before a Write, Edit or NotebookEdit touches a Foundry configuration file, in .foundry/ or outside the project."
 sidebar:
   order: 17
 last_reviewed: "2026-12-08"
 ---
 
-Always asks before a Write, Edit or NotebookEdit touches `.foundry/config.json`, `overrides.json` or `approvals.json`.
+Always asks before a Write, Edit or NotebookEdit touches a Foundry configuration file, in `.foundry/` or outside the project.
 
 ## At a glance
 
@@ -16,11 +16,10 @@ Always asks before a Write, Edit or NotebookEdit touches `.foundry/config.json`,
 | Registered on | `PreToolUse` (matcher `Write\|Edit\|NotebookEdit`, 15 s) |
 | Decision | ask at `gate` and at `warn` |
 | Override id | none |
-| Config switch | `enforcement: "off"` |
 
 ## When it fires
 
-The path matches `**/.foundry/(config|overrides|approvals).json`, checked on its own so a project's custom `protectedPaths` cannot drop it and a `protected-path` override cannot silence it.
+The path is `.foundry/config.json`, the local layer file beside it, `overrides.json` or `approvals.json` in any `.foundry/` directory, or it is the global or the managed configuration file, matched as written, through symbolic links and by device and inode (a hard link). It is checked on its own, so a project's custom `protectedPaths` cannot drop it and a `protected-path` override cannot silence it. It stays on under `enforcement: "off"`, whichever layer set it, and a write to the local, the global or the managed file is asked in every session, also in a project that never ran `foundry init`. See [the configuration layers and their gate](/foundry/en/concepts/gates/#configuration-layer-files-are-always-gated).
 
 ## Example
 
@@ -38,4 +37,4 @@ Result (exit 0, stdout):
 
 ## Does not catch
 
-It asks; it does not deny. In headless mode (`claude -p`) the ask cannot be answered. Bash writes to the same files are denied by `foundry-config-write`. No override and no config key switches it off other than `enforcement: "off"`.
+It asks; it does not deny. In headless mode (`claude -p`) the ask cannot be answered. Bash writes to the same files are denied by `foundry-config-write`. No override and no config key switches it off, `enforcement: "off"` included. It does not see a write made outside a Claude Code session (another terminal, an editor, another program), nor one made through a tool other than Write, Edit and NotebookEdit. In a project that never ran `foundry init` nothing is recorded for the question it asks: recording would create `.foundry/`.

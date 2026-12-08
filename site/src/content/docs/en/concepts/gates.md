@@ -107,7 +107,7 @@ would: `rm package-lock.json`, `touch yarn.lock`, `git checkout -- package-lock.
 
 ## Fail closed, and when a gate stays silent
 
-A gate is silent (no opinion) until the project ran `foundry init`, and under `enforcement: "off"`. Past those switches, a payload the gate cannot read is a deny, not a pass, and a gate that throws is a deny: [unreadable-input](/foundry/en/reference/gates/unreadable-input/). Nested `.git` directories and planted `.foundry/` directories cannot weaken a gate: every governing `.foundry/` votes and the strictest setting wins.
+A gate is silent (no opinion) until the project ran `foundry init`, and under `enforcement: "off"`, with one exception: a write to a configuration layer file is judged ahead of both switches ([below](#configuration-layer-files-are-always-gated)). Past those switches, a payload the gate cannot read is a deny, not a pass, and a gate that throws is a deny: [unreadable-input](/foundry/en/reference/gates/unreadable-input/). Nested `.git` directories and planted `.foundry/` directories cannot weaken a gate: every governing `.foundry/` votes and the strictest setting wins.
 
 ## What each enforcement level does
 
@@ -117,13 +117,43 @@ A gate is silent (no opinion) until the project ran `foundry init`, and under `e
 |---|---|---|---|
 | Bash rules | deny | ask (skill-injected: deny) | no opinion |
 | Secret detectors | deny | deny | no opinion |
-| Protected paths, `foundry-config`, `read-before-write` | ask | ask | no opinion |
+| `foundry-config-write` (a shell write to a configuration file) | deny | ask (skill-injected: deny) | deny |
+| `foundry-config` (a Write or Edit of a configuration file) | ask | ask | ask |
+| Protected paths, `read-before-write` | ask | ask | no opinion |
 | Connector gate | ask | ask | no opinion (also off with `connectors.gate: false`) |
 | `verify-before-claiming` | block | block (needs `verifyOnStop`) | not run |
 | Subagent firewall | block | block | not run |
 | `strike-check` | by `lateralStrike` | by `lateralStrike` | not run |
 
 At `warn` the secret detectors still deny, because a leaked credential has to be rotated, not retried. A skill-injected command cannot be asked about: Claude Code treats `ask` on `PreSkillShellCommand` as deny, and the message says so.
+
+## Configuration layer files are always gated
+
+Foundry's configuration is planned as layers: a global file for one person across every project, the team file tracked in the project, a local file for one person in one project, and a managed file an administrator installs. A personal layer is allowed to switch gates off, so the gate on writes to these files is the only thing between an agent and switched-off gates. That gate therefore ships first: **this version gates every layer file and reads only the team file, `.foundry/config.json`.** Nothing reads the global, the local or the managed file yet.
+
+| Layer | File | Who writes it |
+|---|---|---|
+| global | `$XDG_CONFIG_HOME/foundry/config.json` when that variable holds an absolute path, otherwise `~/.config/foundry/config.json`; on Windows `%APPDATA%\foundry\config.json`, otherwise `%USERPROFILE%\AppData\Roaming\foundry\config.json` | you, for every project on the machine |
+| team | `.foundry/config.json`, with `overrides.json` and `approvals.json` | the team, in a reviewed commit |
+| local | `.foundry/config.local.json` | you, for one project; never tracked |
+| managed | macOS `/Library/Application Support/Foundry/managed-config.json`; Linux and WSL `/etc/foundry/managed-config.json`; Windows `C:\Program Files\Foundry\managed-config.json` | an administrator |
+
+The managed path follows Claude Code's managed settings, which live in the sibling directories `/Library/Application Support/ClaudeCode/`, `/etc/claude-code/` and `C:\Program Files\ClaudeCode\`. No environment variable moves it, and the Windows path is the literal drive `C:`, because a session able to point it elsewhere could remove the one layer nobody is meant to override. The global file is gated at the location the environment names and at the default location under the home directory, both of them, so setting `XDG_CONFIG_HOME` or `HOME` in a session does not leave the other location writable unseen.
+
+What the gate does, in every session:
+
+- A Write, Edit or NotebookEdit of any of these files is asked ([foundry-config](/foundry/en/reference/gates/foundry-config/)); a shell command that writes one is denied ([foundry-config-write](/foundry/en/reference/gates/foundry-config-write/)). Neither has an override.
+- `enforcement: "off"` does not silence it, whichever layer set it. Everything else that `off` silences stays silent.
+- The global, the local and the managed file are gated also in a project that never ran `foundry init`. Nothing is recorded there, because recording would create `.foundry/`. The team files of such a project are not gated: there is no Foundry project to protect yet.
+- A symbolic link to one of these files, a link in its place, a hard link, and the directory that holds only the global or the managed file are the file.
+
+What it cannot do:
+
+- **It sees only what a Claude Code session does.** A file changed from another terminal, in an editor, by a script run outside a session or by another program is not seen by any hook. The managed file is protected from that by the operating system's permissions on its directory, the global and the local file by nothing but your account.
+- It does not see a tool that is neither a shell nor Write, Edit or NotebookEdit, such as an MCP server's file tool.
+- A shell form outside the measured corpus can pass: a path assembled inside a program, a script file that writes the file itself, a variable set in an earlier command.
+- A directory above the configuration directory can be moved or replaced without naming the file (`mv ~/.config ~/.config.old`).
+- On WSL `/etc/foundry` may be writable by the user, as Claude Code's documentation notes for `/etc/claude-code`; an administrator of the machine can always edit the managed file.
 
 ## Overrides
 

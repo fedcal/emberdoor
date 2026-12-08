@@ -87,7 +87,7 @@ const DECISION = {
 const SWITCH = {
   'verify-before-claiming': '`verifyOnStop: false`', 'subagent-firewall': '`enforcement: "off"`', 'strike-check': '`lateralStrike: "off"` (default)',
   secrets: '`secretScan: false`', 'read-before-write': '`readBeforeWrite: false`', 'protected-path': '`protectedPaths: []`', connector: '`connectors.gate: false`',
-  'foundry-config': '`enforcement: "off"`', 'unreadable-input': '`enforcement: "off"`', 'command-too-long': '`enforcement: "off"`',
+  'unreadable-input': '`enforcement: "off"`', 'command-too-long': '`enforcement: "off"`',
 };
 const L = {
   en: { summary: 'At a glance', script: 'Hook script', reg: 'Registered on', decision: 'Decision', override: 'Override id', sw: 'Config switch', fires: 'When it fires', example: 'Example', input: 'Input', output: 'Result', miss: 'Does not catch', none: 'none', det: 'Detectors', id: 'Id', pat: 'Pattern', what: 'Matches', exit: 'exit', stderr: 'stderr', stdout: 'stdout', lead: 'Gate', all: 'All gates', desc: (s) => s, ovNote: (o) => `\`${o}\` in \`.foundry/overrides.json\`, with a reason and an expiry date`, evt: 'Event', matcher: 'matcher', timeout: 'Timeout', idx: 'Gate reference', idxDesc: 'One page per Foundry gate: when it fires, what it decides, how to configure or override it, and what it does not catch.', idxIntro: 'Each page below is generated from `hooks.json`, `guard-bash.mjs`, `lib/secrets.mjs` and `gates-prose.mjs` by `site/scripts/gen-gates.mjs`; the example output is captured from the real hook. The concept page [Gates](/foundry/en/concepts/gates/) explains how they fit together.', gate: 'Gate', kind: 'Hook' },

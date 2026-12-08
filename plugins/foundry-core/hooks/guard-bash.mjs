@@ -171,7 +171,7 @@ const RULES = [
     id: 'foundry-config-write',
     // The session's cwd seeds the walk: Claude Code keeps a `cd .foundry` across Bash calls.
     test: (c) => writesSwitchboard(c, sessionCwd),
-    why: 'Writes Foundry\'s own configuration (.foundry/config.json, overrides.json or approvals.json, or the .foundry directory itself), which decides whether every gate is on and what it lets through. Change it yourself, in an editor or in a reviewed commit.',
+    why: 'Writes Foundry\'s own configuration (.foundry/config.json, the local layer beside it, overrides.json or approvals.json, the .foundry directory itself, or the global or managed configuration file outside the project), which decides whether every gate is on and what it lets through. Change it yourself, in an editor or in a reviewed commit.',
   },
   {
     id: 'rm-recursive-force',
@@ -273,9 +273,32 @@ const tool = input.tool_name === POWERSHELL ? POWERSHELL : 'Bash';
 // The policy root, not projectRoot(): a nested `.git` must not switch the gate off (gatePolicy).
 const policy = gatePolicy(payloadCwd(input));
 sessionCwd = payloadCwd(input) || '';
-if (!policy) noOpinion();
+// M95 (D34): the configuration layers. A personal layer may switch gates off, so a shell write
+// to a layer file is the one thing judged AHEAD of the two off-switches below, and only for a
+// command this gate could read (a string inside the length cap):
+//  - the global, the managed and the local file are denied in every session, also in a project
+//    that never ran `foundry init` (nothing is recorded there: recording would create .foundry/);
+//  - every switchboard file stays denied under `enforcement: "off"`, whichever layer set it.
+// No override is consulted (NEVER_OVERRIDABLE). Everything else keeps the off-switches.
+const layerWrite = (scope) => {
+  if (unreadable || commandField.length > MAX_COMMAND_CHARS) return false;
+  const read = tool === POWERSHELL ? normalisePwsh(commandField) : commandRulesText(commandField);
+  return writesSwitchboard(read, sessionCwd, { scope });
+};
+const denyLayerWrite = () => decide('PreToolUse', 'deny',
+  blockReason(RULES.find((r) => r.id === 'foundry-config-write'), fromSkill, fromSkill ? skillName(input.command_name) : null, false));
+if (!policy) {
+  if (layerWrite('personal')) denyLayerWrite();
+  noOpinion();
+}
 const { root, cfg } = policy;
-if (cfg.enforcement === 'off') noOpinion();
+if (cfg.enforcement === 'off') {
+  if (layerWrite('all')) {
+    recordMetric(root, { kind: 'gate_blocked', gate: 'foundry-config-write', tool });
+    denyLayerWrite();
+  }
+  noOpinion();
+}
 // M95: at `runtime.unsupported: "block"` a Claude Code version that does not run a protection
 // this project switched on denies every gated call (lib/preflight.mjs). `enforcement: "warn"`
 // does not soften it (fact-0009); at the default "warn" this line does nothing and starts nothing.

@@ -51,6 +51,16 @@ const VARS = [
     it: 'Fissa la radice del progetto: la CLI e il server MCP usano entrambi il valore così com\'è, senza risalita (un solo resolver, `resolveProjectRoot()` in `lib/foundry.mjs`). La legge anche `quickstart-timing.mjs`. Gli hook non la leggono. Il file `.mcp.json` del plugin non la imposta: passa al server `CLAUDE_PROJECT_DIR`, quindi imposta questa variabile solo per indicare una directory esatta.',
   },
   {
+    name: 'XDG_CONFIG_HOME', audience: 'user',
+    en: 'On Linux and macOS, when it holds an absolute path, the global configuration file is `$XDG_CONFIG_HOME/foundry/config.json` instead of `~/.config/foundry/config.json` (a relative value is ignored, as the XDG Base Directory Specification says). Today only the write gates read it, to know which file to guard: a write to the global file is gated at this location and at the default one, both. Nothing reads the global file itself yet.',
+    it: 'Su Linux e macOS, quando contiene un percorso assoluto, il file di configurazione globale è `$XDG_CONFIG_HOME/foundry/config.json` invece di `~/.config/foundry/config.json` (un valore relativo viene ignorato, come dice la XDG Base Directory Specification). Oggi la leggono solo i gate di scrittura, per sapere quale file sorvegliare: una scrittura sul file globale è sotto gate in questa posizione e in quella predefinita, tutte e due. Nulla legge ancora il file globale.',
+  },
+  {
+    name: 'APPDATA', audience: 'user',
+    en: 'On Windows, when it holds an absolute path, the global configuration file is `%APPDATA%\\foundry\\config.json` instead of `%USERPROFILE%\\AppData\\Roaming\\foundry\\config.json`. Windows sets it for every account. Today only the write gates read it, to know which file to guard; both locations are gated. Nothing reads the global file itself yet.',
+    it: 'Su Windows, quando contiene un percorso assoluto, il file di configurazione globale è `%APPDATA%\\foundry\\config.json` invece di `%USERPROFILE%\\AppData\\Roaming\\foundry\\config.json`. Windows la imposta per ogni account. Oggi la leggono solo i gate di scrittura, per sapere quale file sorvegliare; entrambe le posizioni sono sotto gate. Nulla legge ancora il file globale.',
+  },
+  {
     name: 'CLAUDE_PROJECT_DIR', audience: 'runtime',
     en: 'Set by Claude Code on every session. Where the CLI, the hooks and the MCP server start the walk-up to the nearest `.foundry/` or `.git/` when no explicit directory is given; the working directory is the fallback. The plugin\'s `.mcp.json` passes it to the MCP server. `scripts/install.mjs` sets it for the `foundry` CLI it launches.',
     it: 'Impostata da Claude Code a ogni sessione. È da dove CLI, hook e server MCP iniziano a risalire fino al più vicino `.foundry/` o `.git/` quando non è data una directory esplicita; il fallback è la directory di lavoro. Il file `.mcp.json` del plugin la passa al server MCP. `scripts/install.mjs` la imposta per la CLI `foundry` che avvia.',

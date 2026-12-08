@@ -73,7 +73,7 @@ The block message reads `Foundry gate \`<id>\` blocked this command.`, then the 
 
 | Rule id | Message | Fix |
 |---|---|---|
-| `foundry-config-write` | `Writes Foundry's own configuration (.foundry/config.json, overrides.json or approvals.json, or the .foundry directory itself), which decides whether every gate is on and what it lets through. Change it yourself, in an editor or in a reviewed commit.` | Edit the three `.foundry` settings files yourself, in an editor or a reviewed commit. The rule has no override: an entry naming it in `overrides.json` has no effect. |
+| `foundry-config-write` | `Writes Foundry's own configuration (.foundry/config.json, the local layer beside it, overrides.json or approvals.json, the .foundry directory itself, or the global or managed configuration file outside the project), which decides whether every gate is on and what it lets through. Change it yourself, in an editor or in a reviewed commit.` | Edit the three `.foundry` settings files yourself, in an editor or a reviewed commit. The rule has no override: an entry naming it in `overrides.json` has no effect. |
 | `rm-recursive-force` | `Recursive forced delete. Delete specific paths, or move them to a scratch directory first.` | Delete named paths, or move them aside first. |
 | `git-push-force` | `Force push rewrites shared history. Use --force-with-lease, and never on the default branch.` | Use `git push --force-with-lease`; the rule still matches `-f` and `+refspec` forms. |
 | `git-reset-hard-remote` | `Discards every local commit and working change down to that ref. Stash or branch first.` | Only refs that discard commits (`origin/…`, `upstream/…`, `HEAD~n`, `@{u}`) match; a bare `git reset --hard` does not. |

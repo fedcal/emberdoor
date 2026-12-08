@@ -1,12 +1,12 @@
 ---
 title: foundry-config
-description: "Chiede sempre conferma prima che una Write, Edit o NotebookEdit tocchi .foundry/config.json, overrides.json o approvals.json."
+description: "Chiede sempre conferma prima che una Write, Edit o NotebookEdit tocchi un file di configurazione di Foundry, in .foundry/ o fuori dal progetto."
 sidebar:
   order: 17
 last_reviewed: "2026-12-08"
 ---
 
-Chiede sempre conferma prima che una Write, Edit o NotebookEdit tocchi `.foundry/config.json`, `overrides.json` o `approvals.json`.
+Chiede sempre conferma prima che una Write, Edit o NotebookEdit tocchi un file di configurazione di Foundry, in `.foundry/` o fuori dal progetto.
 
 ## In breve
 
@@ -16,11 +16,10 @@ Chiede sempre conferma prima che una Write, Edit o NotebookEdit tocchi `.foundry
 | Registrato su | `PreToolUse` (matcher `Write\|Edit\|NotebookEdit`, 15 s) |
 | Decisione | ask con `gate` e con `warn` |
 | Id di override | nessuno |
-| Chiave di configurazione | `enforcement: "off"` |
 
 ## Quando scatta
 
-Il percorso corrisponde a `**/.foundry/(config|overrides|approvals).json`, verificato a parte: un `protectedPaths` personalizzato non può toglierlo e un override di `protected-path` non può silenziarlo.
+Il percorso è `.foundry/config.json`, il file del livello locale accanto, `overrides.json` o `approvals.json` in una qualunque cartella `.foundry/`, oppure è il file di configurazione globale o quello gestito, riconosciuto come scritto, attraverso i link simbolici e per device e inode (un hard link). È verificato a parte: un `protectedPaths` personalizzato non può toglierlo e un override di `protected-path` non può silenziarlo. Resta attivo con `enforcement: "off"`, qualunque livello lo imposti, e una scrittura sul file locale, globale o gestito riceve la richiesta in ogni sessione, anche in un progetto che non ha mai eseguito `foundry init`. Vedi [i livelli di configurazione e il loro gate](/foundry/it/concepts/gates/#i-file-dei-livelli-di-configurazione-sono-sempre-sotto-gate).
 
 ## Esempio
 
@@ -38,4 +37,4 @@ Risultato (exit 0, stdout):
 
 ## Cosa non intercetta
 
-Chiede, non nega. In modalità headless (`claude -p`) la richiesta non può essere confermata. Le scritture Bash sugli stessi file sono negate da `foundry-config-write`. Nessun override né chiave di configurazione lo spegne, tranne `enforcement: "off"`.
+Chiede, non nega. In modalità headless (`claude -p`) la richiesta non può essere confermata. Le scritture Bash sugli stessi file sono negate da `foundry-config-write`. Nessun override né chiave di configurazione lo spegne, nemmeno `enforcement: "off"`. Non vede una scrittura fatta fuori da una sessione di Claude Code (un altro terminale, un editor, un altro programma), né una fatta con uno strumento diverso da Write, Edit e NotebookEdit. In un progetto che non ha mai eseguito `foundry init` non viene registrato nulla per la domanda che pone: registrarla creerebbe `.foundry/`.

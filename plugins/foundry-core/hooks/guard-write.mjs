@@ -20,8 +20,9 @@ import {
 import { gateRuntimeBlock } from '../lib/preflight.mjs';
 import { isKnown, sessionDirName } from '../lib/read-ledger.mjs';
 import {
-  SWITCHBOARD, writeNames, secretExempt, findSecret, secretReason, protectedGlob, protectedReason, switchboardReason,
+  SWITCHBOARD, writeNames, secretExempt, findSecret, secretReason, protectedGlob, protectedReason, switchboardReason, layerReason,
 } from '../lib/write-rules.mjs';
+import { personalLayerHit } from '../lib/config-layers.mjs';
 
 failClosedOnCrash('guard-write');
 const { input, problem } = await readGateInput();
@@ -64,9 +65,30 @@ const content = texts.join('\n');
 // ledger stays where track-read.mjs writes it, under projectRoot().
 const stateRoot = projectRoot(payloadCwd(input));
 const policy = gatePolicy(payloadCwd(input));
-if (!policy) noOpinion();
+// M95 (D34): the configuration layers. A personal layer may switch gates off, so a write to a
+// layer file is the one thing judged AHEAD of the two off-switches below, and only for a call
+// this gate could read:
+//  - the global, the managed and the local file are asked in every session, also in a project
+//    that never ran `foundry init` (nothing is recorded there: recording would create .foundry/);
+//  - every switchboard file stays asked under `enforcement: "off"`, whichever layer set it.
+// No override and no approval is consulted. Everything else keeps the off-switches.
+const layerCwd = payloadCwd(input) || stateRoot;
+const personalLayer = !unreadable && file ? personalLayerHit(path.resolve(layerCwd, file)) : null;
+if (!policy) {
+  if (personalLayer) decide('PreToolUse', 'ask', layerReason(personalLayer));
+  noOpinion();
+}
 const { root, cfg } = policy;
-if (cfg.enforcement === 'off') noOpinion();
+if (cfg.enforcement === 'off') {
+  if (!unreadable && file) {
+    const off = writeNames({ policy, stateRoot, cwd: layerCwd, file });
+    if (personalLayer || off.names.some((n) => SWITCHBOARD.test(n)) || SWITCHBOARD.test(file)) {
+      recordMetric(root, { kind: 'gate_escalated', gate: 'foundry-config', file: off.rel });
+      decide('PreToolUse', 'ask', personalLayer ? layerReason(personalLayer) : switchboardReason(off.rel));
+    }
+  }
+  noOpinion();
+}
 // M95: at `runtime.unsupported: "block"` a Claude Code version that does not run a protection
 // this project switched on denies every gated call (lib/preflight.mjs). `enforcement: "warn"`
 // does not soften it (fact-0009); at the default "warn" this line does nothing and starts nothing.
@@ -98,9 +120,9 @@ if (cfg.secretScan && content && !secretExempt(where)) {
 // rule off, approvals.json satisfies the two-person rule. Each is in DEFAULT_PROTECTED_PATHS, but a
 // project's own protectedPaths replaces that list and an override for `protected-path` would
 // silence it, so they are checked here on their own: always asked, never overridable.
-if (names.some((n) => SWITCHBOARD.test(n)) || SWITCHBOARD.test(file)) {
+if (personalLayer || names.some((n) => SWITCHBOARD.test(n)) || SWITCHBOARD.test(file)) {
   recordMetric(root, { kind: 'gate_escalated', gate: 'foundry-config', file: rel });
-  decide('PreToolUse', 'ask', switchboardReason(rel));
+  decide('PreToolUse', 'ask', personalLayer ? layerReason(personalLayer) : switchboardReason(rel));
 }
 
 const hit = protectedGlob(cfg.protectedPaths, names);

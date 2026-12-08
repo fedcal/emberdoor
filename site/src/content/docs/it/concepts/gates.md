@@ -112,7 +112,7 @@ override `protected-path` con scadenza le silenzia.
 
 ## Fail closed, e quando un gate tace
 
-Un gate non dà parere finché il progetto non ha eseguito `foundry init`, e con `enforcement: "off"`. Superati questi interruttori, un payload che il gate non sa leggere è un deny, non un via libera, e un gate che lancia un'eccezione è un deny: [unreadable-input](/foundry/it/reference/gates/unreadable-input/). Cartelle `.git` annidate e `.foundry/` piantate non possono indebolire un gate: ogni `.foundry/` che governa vota e vince l'impostazione più severa.
+Un gate non dà parere finché il progetto non ha eseguito `foundry init`, e con `enforcement: "off"`, con un'eccezione: una scrittura su un file dei livelli di configurazione viene giudicata prima di entrambi gli interruttori ([più sotto](#i-file-dei-livelli-di-configurazione-sono-sempre-sotto-gate)). Superati questi interruttori, un payload che il gate non sa leggere è un deny, non un via libera, e un gate che lancia un'eccezione è un deny: [unreadable-input](/foundry/it/reference/gates/unreadable-input/). Cartelle `.git` annidate e `.foundry/` piantate non possono indebolire un gate: ogni `.foundry/` che governa vota e vince l'impostazione più severa.
 
 ## Cosa fa ogni livello di enforcement
 
@@ -122,13 +122,43 @@ Un gate non dà parere finché il progetto non ha eseguito `foundry init`, e con
 |---|---|---|---|
 | Regole Bash | deny | ask (iniettato da skill: deny) | nessun parere |
 | Rilevatori di segreti | deny | deny | nessun parere |
-| Percorsi protetti, `foundry-config`, `read-before-write` | ask | ask | nessun parere |
+| `foundry-config-write` (una scrittura da shell su un file di configurazione) | deny | ask (iniettato da skill: deny) | deny |
+| `foundry-config` (una Write o Edit di un file di configurazione) | ask | ask | ask |
+| Percorsi protetti, `read-before-write` | ask | ask | nessun parere |
 | Gate dei connettori | ask | ask | nessun parere (spento anche con `connectors.gate: false`) |
 | `verify-before-claiming` | block | block (serve `verifyOnStop`) | non eseguito |
 | Firewall dei subagenti | block | block | non eseguito |
 | `strike-check` | secondo `lateralStrike` | secondo `lateralStrike` | non eseguito |
 
 Con `warn` i rilevatori di segreti continuano a negare, perché una credenziale trapelata va ruotata, non ritentata. Su un comando iniettato da una skill non si può chiedere conferma: Claude Code tratta `ask` su `PreSkillShellCommand` come deny, e il messaggio lo dice.
+
+## I file dei livelli di configurazione sono sempre sotto gate
+
+La configurazione di Foundry è pensata a livelli: un file globale per una persona su tutti i progetti, il file del team tracciato nel progetto, un file locale per una persona in un progetto, e un file gestito che installa un amministratore. Un livello personale può spegnere i gate, quindi il gate sulle scritture di questi file è l'unica cosa che separa un agente dai gate spenti. Per questo quel gate arriva per primo: **questa versione mette sotto gate ogni file dei livelli e legge soltanto il file del team, `.foundry/config.json`.** Nulla legge ancora il file globale, quello locale o quello gestito.
+
+| Livello | File | Chi lo scrive |
+|---|---|---|
+| globale | `$XDG_CONFIG_HOME/foundry/config.json` quando la variabile contiene un percorso assoluto, altrimenti `~/.config/foundry/config.json`; su Windows `%APPDATA%\foundry\config.json`, altrimenti `%USERPROFILE%\AppData\Roaming\foundry\config.json` | tu, per ogni progetto sulla macchina |
+| team | `.foundry/config.json`, con `overrides.json` e `approvals.json` | il team, in un commit rivisto |
+| locale | `.foundry/config.local.json` | tu, per un solo progetto; mai tracciato |
+| gestito | macOS `/Library/Application Support/Foundry/managed-config.json`; Linux e WSL `/etc/foundry/managed-config.json`; Windows `C:\Program Files\Foundry\managed-config.json` | un amministratore |
+
+Il percorso gestito segue le impostazioni gestite di Claude Code, che stanno nelle cartelle sorelle `/Library/Application Support/ClaudeCode/`, `/etc/claude-code/` e `C:\Program Files\ClaudeCode\`. Nessuna variabile d'ambiente lo sposta, e il percorso Windows è il disco `C:` letterale, perché una sessione capace di puntarlo altrove potrebbe togliere l'unico livello che nessuno deve poter scavalcare. Il file globale è sotto gate sia nella posizione indicata dall'ambiente sia in quella predefinita sotto la home, tutte e due: impostare `XDG_CONFIG_HOME` o `HOME` in una sessione non lascia l'altra posizione scrivibile senza che nessuno la veda.
+
+Cosa fa il gate, in ogni sessione:
+
+- Una Write, Edit o NotebookEdit su uno di questi file riceve la richiesta di conferma ([foundry-config](/foundry/it/reference/gates/foundry-config/)); un comando di shell che ne scrive uno viene negato ([foundry-config-write](/foundry/it/reference/gates/foundry-config-write/)). Nessuno dei due ha un override.
+- `enforcement: "off"` non lo silenzia, qualunque livello lo imposti. Tutto il resto che `off` silenzia resta silenzioso.
+- Il file globale, quello locale e quello gestito sono sotto gate anche in un progetto che non ha mai eseguito `foundry init`. Lì non viene registrato nulla, perché registrare creerebbe `.foundry/`. I file del team di un progetto così non sono sotto gate: non c'è ancora un progetto Foundry da proteggere.
+- Un link simbolico a uno di questi file, un link al suo posto, un hard link, e la cartella che contiene solo il file globale o quello gestito sono il file.
+
+Cosa non può fare:
+
+- **Vede solo ciò che fa una sessione di Claude Code.** Un file modificato da un altro terminale, in un editor, da uno script eseguito fuori da una sessione o da un altro programma non è visto da nessun hook. Il file gestito è protetto da questo dai permessi del sistema operativo sulla sua cartella; il file globale e quello locale soltanto dal tuo account.
+- Non vede uno strumento che non è né una shell né Write, Edit o NotebookEdit, come lo strumento per i file di un server MCP.
+- Una forma di shell fuori dal corpus misurato può passare: un percorso costruito dentro un programma, un file di script che scrive il file da sé, una variabile impostata in un comando precedente.
+- Una cartella sopra la cartella di configurazione può essere spostata o sostituita senza nominare il file (`mv ~/.config ~/.config.old`).
+- Su WSL `/etc/foundry` può essere scrivibile dall'utente, come la documentazione di Claude Code segnala per `/etc/claude-code`; un amministratore della macchina può sempre modificare il file gestito.
 
 ## Override
 

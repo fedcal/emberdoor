@@ -41,6 +41,9 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import {
+  SWITCHBOARD_FILE_NAMES, LOCAL_FILE, gatedLayerFiles, homeDirs, personalLayerHit, comparable, landing,
+} from './config-layers.mjs';
 
 export const CD = new Set(['cd', 'pushd', 'chdir', 'set-location', 'sl', 'push-location']);
 const PREFIX = new Set(['sudo', 'command', 'builtin', 'exec', 'nohup', 'time', 'env', 'doas',
@@ -59,7 +62,14 @@ const INTERPRETERS = new Set(['python', 'python3', 'python2', 'node', 'nodejs', 
   'sh', 'bash', 'zsh', 'dash', 'ksh', 'fish', 'pwsh', 'powershell', 'cmd', 'invoke-expression', 'iex', 'start-process']);
 const WRITERS = new Set([...DEST_LAST, ...ALL_OPERANDS, ...IN_PLACE, ...INTERPRETERS, ...Object.keys(OUTPUT_OPTION),
   'dd', 'uniq', 'split', 'cpio', 'tar', 'unzip', 'git']);
-const SWITCHBOARD_FILES = ['config.json', 'overrides.json', 'approvals.json'];
+// The names come from lib/config-layers.mjs: the team and the local configuration, overrides.json
+// and approvals.json.
+const SWITCHBOARD_FILES = SWITCHBOARD_FILE_NAMES;
+// What isSwitchboardPath matches. Every switchboard file and the directory itself, except while
+// writesSwitchboard runs with scope "personal" (a project that never ran `foundry init`): there
+// only the local layer is a configuration write, and the team files stay ungated as before.
+const EVERYTHING = Object.freeze({ files: SWITCHBOARD_FILES, dir: true });
+let ACTIVE = EVERYTHING;
 const SWITCHBOARD_WORD = /config|overrides|approvals/i;
 const MAX_CWD = 1024;
 const MAX_REALPATH = 64;
@@ -284,9 +294,9 @@ function isSwitchboardPath(p) {
   const n = parts.length;
   if (!n) return false;
   const last = parts[n - 1];
-  if (!pureSubst(last) && componentCouldBe(last, '.foundry')) return true;
+  if (ACTIVE.dir && !pureSubst(last) && componentCouldBe(last, '.foundry')) return true;
   return n >= 2 && componentCouldBe(parts[n - 2], '.foundry')
-    && SWITCHBOARD_FILES.some((f) => componentCouldBe(last, f));
+    && ACTIVE.files.some((f) => componentCouldBe(last, f));
 }
 
 /** Substitutions (`$X`, `${X}`, `$(`, backticks) become SUBST, so a path made of them is judged. */
@@ -377,9 +387,122 @@ export function resolveAgainst(cwd, t) {
   return path.posix.normalize(path.posix.join(cwd || '.', t));
 }
 
+/* ------------------------------------------------------------------ layers outside the project */
+
+// The global and the managed configuration file live outside every project (lib/config-layers.mjs),
+// so no `.foundry` component marks them. A command reaches them by an absolute path, by `~`, by a
+// variable the shell expands (`$HOME`, `${XDG_CONFIG_HOME}`, `$env:APPDATA`, `%APPDATA%`), or by
+// a `cd` followed by a relative name. Those are expanded with the values this process holds, the
+// same ones the reader of the layers will use, and the result is compared with the gated paths:
+// as written, through links, and by device and inode. Not covered, as for the switchboard: a name
+// assembled inside an interpreter, a script file, an archive, a variable set elsewhere, and a
+// directory ABOVE the configuration directory moved or replaced (issue #183).
+const KNOWN_VARS = 'HOME|USERPROFILE|XDG_CONFIG_HOME|APPDATA';
+const KNOWN_VAR = new RegExp(String.raw`\$\{(?:env:)?(${KNOWN_VARS})\}|\$(?:env:)?(${KNOWN_VARS})(?![A-Za-z0-9_])|%(${KNOWN_VARS})%`, 'gi');
+const MAX_WILDCARDS = 4;
+const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const FOLDS_CASE = process.platform === 'darwin' || process.platform === 'win32';
+
+/** Every reading of `word` with `~` and the known variables replaced: one per home directory. */
+function expandKnown(word, values, anywhere = false) {
+  const out = new Set();
+  for (let i = 0; i < Math.max(1, values.HOME.length); i += 1) {
+    const pick = (name) => { const list = values[name.toUpperCase()] || []; return list[Math.min(i, list.length - 1)] ?? ''; };
+    const home = pick('HOME');
+    const expanded = String(word).replace(KNOWN_VAR, (_m, a, b, c) => pick(a || b || c));
+    out.add(anywhere
+      ? expanded.replace(/(^|[\s'"=:(,;|&<>])~(?=$|[\\/\s'"])/g, (_m, lead) => lead + home)
+      : expanded.replace(/^~(?=$|[\\/])/, home));
+  }
+  return [...out];
+}
+
+/** What a command is judged against, computed once per command. */
+function personalContext() {
+  const gated = gatedLayerFiles();
+  const absolute = (v) => (typeof v === 'string' && path.isAbsolute(v) ? [toPosix(v)] : []);
+  const homes = homeDirs().map(toPosix);
+  const values = { HOME: homes, USERPROFILE: homes, XDG_CONFIG_HOME: absolute(process.env.XDG_CONFIG_HOME), APPDATA: absolute(process.env.APPDATA) };
+  const places = [...gated.files.map((f) => f.file), ...gated.dirs];
+  const names = [...new Set(places.flatMap((f) => [comparable(f), comparable(landing(f))]))];
+  // `.config/foundry` and the like: how code that builds the path from the home directory spells it.
+  const tails = names.flatMap((n) => homes.map(comparable).filter((h) => n.startsWith(`${h}/`)).map((h) => n.slice(h.length + 1)));
+  const mention = [...new Set([...names, ...tails])].map((s) => new RegExp(`${escapeRe(s)}(?![\\w.-])`, FOLDS_CASE ? 'i' : ''));
+  const leaves = [...new Set(gated.files.map((f) => toPosix(f.file).split('/').pop()))];
+  const leaf = new RegExp(`^(?:${leaves.map(escapeRe).join('|')})$`, 'i');
+  return { gated, values, names, mention, leaf, lookups: 0 };
+}
+
+/** Does free text name a personal or managed layer file, or the directory that holds it? */
+function mentionsPersonal(text, personal) {
+  const forms = new Set([String(text), String(text).replace(/\\(.)/g, '$1')]);
+  for (const form of forms) {
+    for (const reading of [form, ...expandKnown(form, personal.values, true)]) {
+      const posix = toPosix(reading);
+      if (personal.mention.some((re) => re.test(posix))) return true;
+    }
+  }
+  return false;
+}
+
+/** Could a path holding a glob or an unknown substitution be the gated path `name`? */
+function patternCouldBe(pattern, name) {
+  const expansions = expandBraces(pattern);
+  if (expansions === null) return true;
+  return expansions.some((p) => {
+    const text = comparable(path.posix.normalize(p)).replace(/\[[^\]/]*\]/g, '?').replace(new RegExp(`${SUBST}+`, 'g'), SUBST);
+    // What stands before the first wildcard is literal: a gated path that does not start with it
+    // cannot match, however many wildcards follow.
+    const literal = text.search(new RegExp(`[${SUBST}*?]`));
+    if (!name.startsWith(literal === -1 ? text : text.slice(0, literal))) return false;
+    if ([...text].filter((ch) => ch === SUBST || ch === '*').length > MAX_WILDCARDS) return true;
+    let re = '';
+    for (const ch of text) re += ch === SUBST ? '.*' : ch === '*' ? '[^/]*' : ch === '?' ? '[^/]' : escapeRe(ch);
+    return new RegExp(`^${re}$`).test(name);
+  });
+}
+
+/** Is the write target a personal or managed layer file, read from directory `cwd` (null: unknown)? */
+function personalTarget(target, state, cwd) {
+  const personal = state.personal;
+  for (const spelled of new Set([toPosix(target), String(target).replace(/\\(.)/g, '$1')])) {
+    for (const reading of expandKnown(spelled, personal.values)) {
+      const t = withSubst(reading);
+      const abs = isAbsolute(t) ? path.posix.normalize(t) : (cwd && isAbsolute(cwd) ? path.posix.normalize(path.posix.join(cwd, t)) : null);
+      if (abs === null) {
+        // Relative, from a directory the walk could not follow: only the rest of the command can tell.
+        if (state.mentionsPersonal && (personal.leaf.test(t.split('/').pop()) || /[*?[{]/.test(t) || t.includes(SUBST))) return true;
+        continue;
+      }
+      if (new RegExp(`[${SUBST}*?[{]`).test(abs)) {
+        if (personal.names.some((name) => patternCouldBe(abs, name))) return true;
+        continue;
+      }
+      if (personal.names.includes(comparable(abs))) return true;
+      // Past the cap a target is not resolved on disk: it counts as a layer file when the command names one.
+      if (personal.lookups >= MAX_REALPATH) { if (state.mentionsPersonal) return true; continue; }
+      personal.lookups += 1;
+      if (personalLayerHit(abs, personal.gated)) return true;
+    }
+  }
+  return false;
+}
+
+/** The working directory as the personal check follows it: `~` and the known variables expanded. */
+function changePersonalDir(arg, state) {
+  const { values } = state.personal;
+  if (arg === undefined || arg === '') { state.pcwd = values.HOME[0] ?? null; return; } // `cd` alone goes home
+  const [reading] = expandKnown(toPosix(String(arg).replace(/\\(?=[^\\/])/g, '')), values);
+  if (reading === '-' || /[$`~]/.test(reading) || reading.includes(SUBST)) { state.pcwd = null; return; }
+  if (!isAbsolute(reading) && !state.pcwd) return;
+  const next = resolveAgainst(state.pcwd, reading);
+  state.pcwd = next.length > MAX_CWD ? null : next;
+}
+
 /** Is the write target `target`, from directory `cwd` (or the tracked one), the switchboard? */
 function isProtected(target, state, cwd = state.cwd) {
   if (!target || target === '/dev/null' || /^nul$/i.test(target)) return false;
+  if (personalTarget(target, state, cwd === state.cwd ? state.pcwd : cwd)) return true;
   return spellings(target).some((t) => {
     // Built only from a substitution (`$OUT`, `$(…)`): nothing to read but the rest of the command.
     if (pureSubst(t.replace(/\/+$/, ''))) return state.mentionsSwitchboard;
@@ -559,6 +682,9 @@ function opaqueWrite(seg, state) {
     const fromStdin = !operands.length || operands[0] === '-';
     if (fromStdin && state.mentionsSwitchboard) return true;
     if (args.some((a) => namesSwitchboard(SHELL_PROGRAMS.has(name) ? a : withoutPropertyAccess(a)))) return true;
+    if (args.some((a) => mentionsPersonal(a, state.personal))) return true;
+    // Run from inside the global or managed directory, with an argument naming a configuration file.
+    if (state.pcwd && state.personal.names.includes(comparable(state.pcwd)) && args.some((a) => SWITCHBOARD_WORD.test(a))) return true;
     const place = cwdPlace(state);
     return (place === 'at' || place === 'below') && args.some((a) => SWITCHBOARD_WORD.test(a) || (place === 'at' && /[*?]/.test(a) && !isOption(a)));
   }
@@ -604,27 +730,42 @@ function clearsClaudeCodeForFoundryCli(text) {
  * @param {string} cmd   the command as the tool received it
  * @param {string} [cwd] the session's working directory (absolute), so a session that already
  *                       ran `cd .foundry` in an earlier call is judged from there
+ * @param {{scope?: 'all'|'personal'}} [options] "all": every configuration file, in and outside
+ *                       the project. "personal": only the layers one person owns (the local, the
+ *                       global and the managed file), for a project that never ran `foundry init`,
+ *                       whose team files stay ungated.
  */
-export function writesSwitchboard(cmd, cwd = '') {
+export function writesSwitchboard(cmd, cwd = '', { scope = 'all' } = {}) {
   const text = String(cmd);
-  if (clearsClaudeCodeForFoundryCli(text)) return true;
-  // Either reading of the quotes that finds a write is a write.
-  return quoteReadings(text).some((reading) => readingWritesSwitchboard(text, cwd, reading));
+  ACTIVE = scope === 'personal' ? { files: [LOCAL_FILE], dir: false } : EVERYTHING;
+  try {
+    if (scope !== 'personal' && clearsClaudeCodeForFoundryCli(text)) return true;
+    const personal = personalContext();
+    // Either reading of the quotes that finds a write is a write.
+    return quoteReadings(text).some((reading) => readingWritesSwitchboard(text, cwd, reading, personal));
+  } finally {
+    ACTIVE = EVERYTHING;
+  }
 }
 
-function readingWritesSwitchboard(text, cwd, reading) {
+function readingWritesSwitchboard(text, cwd, reading, personal) {
   const start = cwd ? toPosix(cwd) : '';
   const { segments, dqSubst } = tokenize(text, reading);
+  const mentionsPersonalFile = mentionsPersonal(text, personal) || segments.some((ws) => ws.some((w) => mentionsPersonal(w, personal)));
   const state = {
     cwd: start.length > MAX_CWD ? null : start,
+    // The same walk with `~` and the known variables expanded, for the layers outside the project.
+    pcwd: start && start.length <= MAX_CWD && isAbsolute(start) ? start : null,
     cdMentionedFoundry: false,
     real: new Map(),
-    mentionsSwitchboard: namesSwitchboard(text) || segments.some((ws) => ws.some(namesSwitchboard)),
+    personal,
+    mentionsPersonal: mentionsPersonalFile,
+    mentionsSwitchboard: mentionsPersonalFile || namesSwitchboard(text) || segments.some((ws) => ws.some(namesSwitchboard)),
   };
   if (dqSubst && state.mentionsSwitchboard) return true;
   for (const ws of segments) {
     const seg = parse(ws);
-    if (CD.has(seg.name)) changeDirectory(seg.operands[0], state);
+    if (CD.has(seg.name)) { changeDirectory(seg.operands[0], state); changePersonalDir(seg.operands[0], state); }
     if (writeTargets(seg, state).some(([t, c]) => isProtected(t, state, c === undefined ? state.cwd : c))) return true;
     if (linksSwitchboard(seg, state)) return true;
     if (opaqueWrite(seg, state)) return true;
