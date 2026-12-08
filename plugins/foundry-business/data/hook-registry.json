@@ -1,0 +1,36 @@
+{
+  "_comment": "The hooks this plugin registers in hooks/hooks.json: what each is for, the configuration keys that change it, and what it does when it crashes or cannot read its input. The kernel loads this file from enabled plugins (foundry-core/lib/hook-registry.mjs); `foundry hooks list` prints it with the effective state of each hook, and a test proves every failure policy against the real script.",
+  "hooks": {
+    "action-ledger.mjs": {
+      "id": "action-ledger",
+      "class": "record",
+      "summary": "Appends outward and irreversible actions to the append-only action ledger; never blocks.",
+      "requiresInit": true,
+      "switches": [
+        {
+          "key": "enforcement",
+          "off": [
+            "off"
+          ]
+        },
+        {
+          "key": "business.actionLedger",
+          "off": [
+            false
+          ]
+        }
+      ],
+      "keys": [
+        "enforcement",
+        "business.actionLedger",
+        "business.actionClasses",
+        "business.authorisation",
+        "connectors.toolClasses"
+      ],
+      "failure": {
+        "crash": "no-opinion",
+        "unreadableInput": "no-opinion"
+      }
+    }
+  }
+}

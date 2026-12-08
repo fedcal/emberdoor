@@ -48,6 +48,10 @@ foundry — Foundry for Claude Code
   foundry gates report          count blocked, escalated and overridden gate events per built-in gate id
                                 from the local metrics log: counts and ids only, nothing is transmitted
                                 (exit 0 measured, 2 could-not-measure) [--json]
+  foundry hooks list            every hook the enabled plugins register, from one registry: class, state in
+                                this project, the key that switches it off and what a crash does (exit 0
+                                every hook is declared, 1 one is not, 2 could-not-measure) [--json]
+                                [--plugins-dir <dir>]
   foundry packs [list]          every pack the kernel loader reads from enabled plugins
   foundry packs show <ref>      one resolved pack as JSON [--profile <file>] [--control <id>]
   foundry packs check <ref>     run its checks[] into check-result.v1 (exit 0 clean, 1 failed,

@@ -169,3 +169,44 @@ Exit `0` when measured, `2` when the log cannot be read. A gate that fires const
 | `precompact-persist.mjs` | `PreCompact` | Asks for unrecorded decisions to be written to memory |
 | `model-switch.mjs` | `PostModelSwitch` | Records a `model_switch` metric |
 | `session-end.mjs` | `SessionEnd` | Records one telemetry line (budget 1.5 s) |
+
+## Every registered hook
+
+One row per entry of every plugin's `hooks.json`. Each plugin declares its hooks in `data/hook-registry.json`; the table below is generated from those declarations, and `foundry hooks list` prints the same rows with each hook's state in your project (`on`, `off` with the key and value that switched it off, or `inactive` before `foundry init`). A test fails when a `hooks.json` entry has no declaration.
+
+The class says what a hook can do, and what it does when it cannot do its job:
+
+- `gate`: decides before a call runs. A crash and unreadable input both deny the call.
+- `stop-gate`: can send a turn back (`Stop`, `SubagentStop`). A crash and unreadable input give no opinion, so the turn ends.
+- `context`: adds text to the session. Never an opinion.
+- `record`: writes a ledger or a metric. Never an opinion.
+
+The last two columns are proved by one test per hook against the real script.
+
+<!-- gen:hook-registry -->
+| Hook | Plugin | Class | Registered on | Switch key | On a crash | On unreadable input |
+|---|---|---|---|---|---|---|
+| `action-ledger` | `foundry-business` | `record` | `PostToolUse`, `Bash\|Write\|Edit\|WebFetch` | `enforcement`, `business.actionLedger` | `no-opinion` | `no-opinion` |
+| `action-ledger` | `foundry-business` | `record` | `PostToolUse`, `mcp__.*` | `enforcement`, `business.actionLedger` | `no-opinion` | `no-opinion` |
+| `action-ledger` | `foundry-business` | `record` | `PostToolUseFailure`, `Bash\|Write\|Edit\|WebFetch` | `enforcement`, `business.actionLedger` | `no-opinion` | `no-opinion` |
+| `action-ledger` | `foundry-business` | `record` | `PostToolUseFailure`, `mcp__.*` | `enforcement`, `business.actionLedger` | `no-opinion` | `no-opinion` |
+| `action-ledger` | `foundry-business` | `record` | `PreSkillShellCommand`, `Bash\|PowerShell` | `enforcement`, `business.actionLedger` | `no-opinion` | `no-opinion` |
+| `session-start` | `foundry-core` | `context` | `SessionStart`, `startup\|resume\|clear\|compact\|fork` | none | `no-opinion` | `no-opinion` |
+| `prompt-context` | `foundry-core` | `context` | `UserPromptSubmit`, every call | none | `no-opinion` | `no-opinion` |
+| `guard-bash` | `foundry-core` | `gate` | `PreToolUse`, `Bash` | `enforcement` | `deny` | `deny` |
+| `guard-bash` | `foundry-core` | `gate` | `PreToolUse`, `PowerShell` | `enforcement` | `deny` | `deny` |
+| `guard-write` | `foundry-core` | `gate` | `PreToolUse`, `Write\|Edit\|NotebookEdit` | `enforcement` | `deny` | `deny` |
+| `connector-gate` | `foundry-core` | `gate` | `PreToolUse`, `mcp__.*` | `enforcement`, `connectors.gate` | `deny` | `deny` |
+| `guard-bash` | `foundry-core` | `gate` | `PreSkillShellCommand`, `Bash` | `enforcement` | `deny` | `deny` |
+| `guard-bash` | `foundry-core` | `gate` | `PreSkillShellCommand`, `PowerShell` | `enforcement` | `deny` | `deny` |
+| `validate-contract` | `foundry-core` | `context` | `PostToolUse`, `Write\|Edit` | none | `no-opinion` | `no-opinion` |
+| `track-read` | `foundry-core` | `record` | `PostToolUse`, `Read\|Grep\|Write\|Edit\|NotebookEdit` | none | `no-opinion` | `no-opinion` |
+| `lateral-inject` | `foundry-core` | `context` | `SubagentStart`, every call | `lateral.enabled` | `no-opinion` | `no-opinion` |
+| `subagent-firewall` | `foundry-core` | `stop-gate` | `SubagentStop`, every call | `enforcement` | `no-opinion` | `no-opinion` |
+| `strike-check` | `foundry-core` | `stop-gate` | `SubagentStop`, every call | `lateralStrike`, `lateral.enabled` | `no-opinion` | `no-opinion` |
+| `stop-verify` | `foundry-core` | `stop-gate` | `Stop`, every call | `enforcement`, `verifyOnStop` | `no-opinion` | `no-opinion` |
+| `precompact-persist` | `foundry-core` | `context` | `PreCompact`, every call | none | `no-opinion` | `no-opinion` |
+| `session-end` | `foundry-core` | `record` | `SessionEnd`, every call | none | `no-opinion` | `no-opinion` |
+| `model-switch` | `foundry-core` | `record` | `PostModelSwitch`, every call | none | `no-opinion` | `no-opinion` |
+| `guard-claims` | `foundry-growth` | `gate` | `PreToolUse`, `Write\|Edit` | `enforcement`, `growth.claimGuard` | `deny` | `deny` |
+<!-- /gen:hook-registry -->

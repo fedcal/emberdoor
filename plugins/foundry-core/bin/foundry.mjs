@@ -34,6 +34,7 @@ import { ingestUsageFile, readEvents, summarizeUsage } from '../lib/usage.mjs';
 import { enabledPluginNames as enabledPluginsIn } from '../lib/plugins.mjs';
 import { packsCommand } from '../lib/packs-cli.mjs';
 import { gatesCommand } from '../lib/gates-report.mjs';
+import { hooksCommand } from '../lib/hook-registry.mjs';
 import {
   loadRegistry, loadClasses, readAgentDirs, defaultAgentDirs, readSettings, auditModels, isoToday, REGISTRY_FILE, CLASSES_FILE,
   ADVERSARIAL_CLASS,
@@ -72,6 +73,7 @@ const commands = {
   runbooks,
   packs: async (args) => { process.exitCode = await packsCommand(args, { root: ROOT }); },
   gates: (args) => { process.exitCode = gatesCommand(args, { root: ROOT }); },
+  hooks: (args) => { process.exitCode = hooksCommand(args, hooksContext()); },
   validateCmd,
   profile,
   uninstall: () => installRecord('uninstall'),
@@ -135,6 +137,17 @@ function init() {
   buildIndex(ROOT);
   console.log(`${created ? 'Initialised' : 'Repaired'} Foundry state in ${path.relative(process.cwd(), P.base) || '.foundry'}`);
   console.log('Next: seed memory with the `foundry-init` skill, then run `foundry doctor`.');
+}
+
+/**
+ * What `foundry hooks list` needs to say whether a hook is on here: the configuration the gates
+ * read (every governing `.foundry/`, lib/foundry.mjs gatePolicy), whether the project has run
+ * `foundry init`, and which plugins are enabled.
+ */
+function hooksContext() {
+  let policy = null;
+  try { policy = gatePolicy(ROOT); } catch { /* the nearest configuration then */ }
+  return { cfg: policy?.cfg ?? config(ROOT), initialised: Boolean(policy) || fs.existsSync(P.base), enabled: enabledPluginNames() };
 }
 
 /**
@@ -1060,6 +1073,10 @@ function help() {
   foundry gates report          count blocked, escalated and overridden gate events per built-in gate id
                                 from the local metrics log: counts and ids only, nothing is transmitted
                                 (exit 0 measured, 2 could-not-measure) [--json]
+  foundry hooks list            every hook the enabled plugins register, from one registry: class, state in
+                                this project, the key that switches it off and what a crash does (exit 0
+                                every hook is declared, 1 one is not, 2 could-not-measure) [--json]
+                                [--plugins-dir <dir>]
   foundry packs [list]          every pack the kernel loader reads from enabled plugins
   foundry packs show <ref>      one resolved pack as JSON [--profile <file>] [--control <id>]
   foundry packs check <ref>     run its checks[] into check-result.v1 (exit 0 clean, 1 failed,
