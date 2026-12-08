@@ -27,6 +27,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { paths } from './foundry.mjs';
 import { SECRETS } from './secrets.mjs';
+import { readLabelFile, renderLabelReport } from './gate-labels.mjs';
 
 /** The closed set of event kinds that are reported, and the column each one fills. */
 export const EVENT_COLUMNS = Object.freeze({
@@ -215,14 +216,34 @@ function renderCouldNotMeasure(reason, json) {
 
 /* ------------------------------------------------------------------- command */
 
-/** `{ json }` for `report [--json]`, or null for anything else. No argument is ever echoed. */
+/** `{ json, labels }` for `report [--json]` or `report --labels <file> [--labels <file>]`, else null. */
 function parseArgs(args) {
-  const [sub, ...flags] = Array.isArray(args) ? args : [];
-  if (sub !== 'report' || flags.some((f) => f !== '--json')) return null;
-  return { json: flags.includes('--json') };
+  const [sub, ...rest] = Array.isArray(args) ? args : [];
+  if (sub !== 'report') return null;
+  const labels = [];
+  let json = false;
+  for (let i = 0; i < rest.length; i += 1) {
+    if (rest[i] === '--json') json = true;
+    else if (rest[i] === '--labels' && typeof rest[i + 1] === 'string' && labels.length < 2) { labels.push(rest[i + 1]); i += 1; }
+    else return null;
+  }
+  if (labels.length && json) return null;
+  return { json, labels };
+}
+
+/** Label mode reads only the named files; the metrics log is not needed. 2 when a file cannot be read. */
+function labelReport(files, out) {
+  const sets = [];
+  for (const f of files) {
+    try { sets.push(readLabelFile(f)); } catch { out('could-not-measure: a label file could not be read as a regular file, so nothing was computed.'); return 2; }
+  }
+  if (!sets[0].labels.length) { out('could-not-measure: the label file holds no valid label.'); return 2; }
+  out(renderLabelReport(sets));
+  return 0;
 }
 
 function report(opt, { root, out, maxBytes }) {
+  if (opt.labels.length) return labelReport(opt.labels, out);
   const log = readGateLog(root, { maxBytes });
   if (!log.ok) { out(renderCouldNotMeasure(log.reason, opt.json)); return 2; }
   out(renderMeasured(summarise(log.lines.map(classifyLine)), opt.json));

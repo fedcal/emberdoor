@@ -6937,11 +6937,11 @@ options: the hook latency budget per operating system (Q51); `foundry bench` sam
 - [ ] The seven non-executed cases of the measurement benchmark (§1.3) are in
       `shell-readonly.jsonl` with 0 blocks, and the four pattern-correct ones still block.
 - [ ] An approved escalation writes `gate_decision … approved` and a denied one writes `denied`.
-- [ ] `foundry gates report --labels <file>` **(new flag)** reproduces the benchmark's §1.4 table
+- [x] `foundry gates report --labels <file>` **(new flag)** reproduces the benchmark's §1.4 table
       from its 23 labels, and prints "single labeller: not a kappa" when there is one.
 - [ ] Fixtures replaying the two definite `read-before-write` misses yield 0 escalations, and an
       unread whole-file Write still escalates.
-- [ ] After one `guard-bash` run, the metrics log holds one `hook_timing` event with a numeric
+- [x] After one `guard-bash` run, the metrics log holds one `hook_timing` event with a numeric
       `duration_ms`, and it carries no command text and no path (the M87 allowlist test extended).
 - [ ] `foundry bench hooks --n 50 --budget` **(new)** runs on every leg of the M04 matrix and
       exits 1 over budget; the budget values are recorded as a `decision` fact before the first
