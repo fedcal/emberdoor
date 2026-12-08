@@ -55,6 +55,8 @@ foundry — Foundry for Claude Code
                                 [--agents <dir>]... [--registry <file>] [--classes <file>] [--scales <file>]
                                 [--today YYYY-MM-DD] [--json]
   foundry gates report          count blocked, escalated and overridden gate events per built-in gate id
+  foundry gates report --labels <file> [--labels <file2>]
+                                precision per gate with Wilson intervals from human labels; kappa with two labellers
                                 from the local metrics log: counts and ids only, nothing is transmitted
                                 (exit 0 measured, 2 could-not-measure) [--json]
   foundry packs [list]          every pack the kernel loader reads from enabled plugins
