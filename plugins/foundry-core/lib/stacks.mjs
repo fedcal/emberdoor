@@ -18,7 +18,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { tokenize, parse, writeTargets, commandName, toPosix, isAbsolute, CD } from './switchboard-write.mjs';
+import { tokenize, parse, writeTargets, commandName, toPosix, isAbsolute, CD, QUOTED_GT } from './switchboard-write.mjs';
 
 export const KINDS = Object.freeze(['test', 'build', 'lint', 'typecheck']);
 /** What a command in a receipt can be: a KIND, or `check` — a check the project defines whose kind nothing names. */
@@ -161,7 +161,7 @@ export function projectChecks(root, data = loadStacks()) {
         seen.add(command);
         const tokens = new Set(command.toLowerCase().split(/[^a-z0-9-]+/).flatMap((t) => [t, ...t.split('-')]));
         const kind = KINDS.find((k) => (words[k] ?? []).some((w) => tokens.has(w))) ?? 'check';
-        checks.push({ name: seg.name, args: seg.args, kind, command, source });
+        checks.push({ name: seg.name, raw: headOf(ws).raw, args: seg.args, kind, command, source });
       }
     }
   }
@@ -260,12 +260,29 @@ const isOptionToken = (t) => t.startsWith('-');
 function matches(pattern, name, args) {
   if (pattern.name !== name) return false;
   const operands = args.filter((a) => !isOptionToken(a));
+  return matchesOperands(pattern, args, operands);
+}
+
+/** `args` without the options of `name` that take a value, and without those values. */
+function withoutValued(name, args, data) {
+  const valued = data.valueOptions?.[name];
+  if (!valued) return args;
+  const out = [];
+  for (let i = 0; i < args.length; i += 1) {
+    if (valued.includes(args[i])) { i += 1; continue; }
+    out.push(args[i]);
+  }
+  return out;
+}
+
+function matchesOperands(pattern, args, operands) {
   let at = 0;
   let free = false;
   for (const token of pattern.rest) {
     if (token === '*') { free = true; continue; }
     if (isOptionToken(token)) { if (!args.includes(token)) return false; continue; }
-    const hit = (a) => a === token || a.startsWith(`${token}:`);
+    // `test:unit` (a script family) and `:app:test` (a Gradle task of a subproject).
+    const hit = (a) => a === token || a.startsWith(`${token}:`) || (a.startsWith(':') && a.endsWith(`:${token}`));
     if (free) {
       const found = operands.findIndex((a, i) => i >= at && hit(a));
       if (found < 0) return false;
@@ -279,36 +296,150 @@ function matches(pattern, name, args) {
   return true;
 }
 
-function unwrap(name, args, wrappers) {
-  let tokens = [name, ...args];
+/** `timeout 300 cmd`, `nice -n 5 cmd`: utilities that run the command they are given and return its status. */
+function stripRunners(tokens) {
+  for (let depth = 0; depth < 4; depth += 1) {
+    const head = commandName(tokens[0] ?? '');
+    let i = 1;
+    if (head === 'timeout' || head === 'gtimeout') {
+      while (i < tokens.length && isOptionToken(tokens[i])) i += /^(?:-s|-k|--signal|--kill-after)$/.test(tokens[i]) ? 2 : 1;
+      tokens = tokens.slice(i + 1); // the duration
+    } else if (head === 'nice' || head === 'ionice' || head === 'stdbuf' || head === 'caffeinate' || head === 'chronic') {
+      while (i < tokens.length && isOptionToken(tokens[i])) i += /^(?:-n|--adjustment|-c|-p)$/.test(tokens[i]) ? 2 : 1;
+      tokens = tokens.slice(i);
+    } else break;
+  }
+  return tokens;
+}
+
+function unwrap(name, args, data) {
+  let tokens = stripRunners([name, ...args]);
   for (let depth = 0; depth < 3; depth += 1) {
-    const w = wrappers.find((wr) => wr.every((t, i) => (i === 0 ? commandName(tokens[0] ?? '') : (tokens[i] ?? '').toLowerCase()) === t));
+    const w = data.wrappers.find((wr) => wr.every((t, i) => (i === 0 ? commandName(tokens[0] ?? '') === t : t === '<arg>' ? tokens[i] !== undefined && !isOptionToken(tokens[i]) : (tokens[i] ?? '').toLowerCase() === t)));
     if (!w) break;
     tokens = tokens.slice(w.length);
-    // A wrapper's own options come before the command it runs: `npx --yes jest`.
+    // A wrapper's own options come before the command it runs: `npx --yes jest`, `npm exec -- jest`.
     while (tokens.length && isOptionToken(tokens[0])) tokens = tokens.slice(1);
+    tokens = stripRunners(tokens);
   }
+  // `yarn workspace web test` is `yarn test` in one workspace.
+  if (commandName(tokens[0] ?? '') === 'yarn' && tokens[1] === 'workspace' && tokens.length > 3) tokens = [tokens[0], ...tokens.slice(3)];
   return tokens.length ? [commandName(tokens[0]), tokens.slice(1)] : ['', []];
 }
+
+/** Does the command carry an option that makes it run no check (data: neutralisers)? */
+function neutralised(name, args, data) {
+  const n = data.neutralisers ?? {};
+  const own = n.by?.[name] ?? [];
+  const before = args.indexOf('--') < 0 ? args : args.slice(0, args.indexOf('--')).concat(args.slice(args.indexOf('--') + 1));
+  const base = (a) => (a.startsWith('-') ? a.split('=')[0] : a);
+  for (let i = 0; i < before.length; i += 1) {
+    const a = base(before[i]);
+    if ((n.any ?? []).includes(a) || (n.any ?? []).includes(before[i])) return true;
+    for (const entry of own) {
+      if (typeof entry === 'string' ? entry === a : entry[0] === a && before[i + 1] === entry[1]) return true;
+    }
+  }
+  return false;
+}
+
+/**
+ * A recognised name proves nothing when the word is a path to somewhere else: `/x/fake/jest`.
+ * A bare name, `./name` and the places a project keeps its own tools are taken as the tool.
+ */
+const trustedPath = (raw) => {
+  const w = toPosix(String(raw ?? ''));
+  return !w.includes('/') || /^(?:\.\/)?(?:(?:node_modules\/\.bin|vendor\/bin|bin)\/)?[\w.@+-]+$/.test(w);
+};
+const samePath = (a, b) => toPosix(String(a ?? '')).replace(/^\.\//, '') === toPosix(String(b ?? '')).replace(/^\.\//, '');
 
 function classify(seg, data, profiles, checks) {
   if (!seg.name) return null;
   for (const kind of KINDS) {
     for (const configured of profiles?.[kind] ?? []) {
-      const c = parse(tokenize(String(configured)).segments[0] ?? []);
-      if (c.name && c.name === seg.name && c.args.every((a, i) => seg.args[i] === a)) return { kind, runner: runnerOf(seg, data), stack: null };
+      const ws = tokenize(String(configured)).segments[0] ?? [];
+      const c = parse(ws);
+      // A declared command is matched on the word as written, not on its basename.
+      if (c.name && samePath(headOf(ws).raw, seg.raw) && c.args.every((a, i) => seg.args[i] === a)) return { kind, runner: runnerOf(seg, data), stack: null, neutral: neutralised(seg.name, seg.args.slice(c.args.length), data) };
     }
   }
-  const [name, args] = unwrap(seg.name, seg.args, data.wrappers);
-  const hit = data.patterns.find((p) => matches(p, seg.name, seg.args)) ?? data.patterns.find((p) => matches(p, name, args));
-  if (hit) return { kind: hit.kind, runner: hit.runner, stack: hit.stack };
-  const own = (checks ?? []).find((c) => c.name === seg.name && c.args.every((x, i) => seg.args[i] === x));
-  return own ? { kind: own.kind, runner: null, stack: null } : null;
+  const own = (checks ?? []).find((c) => samePath(c.raw ?? c.name, seg.raw) && c.args.every((x, i) => seg.args[i] === x));
+  if (own) return { kind: own.kind, runner: null, stack: null, neutral: neutralised(seg.name, seg.args.slice(own.args.length), data) };
+  if (!trustedPath(seg.raw)) return null;
+  const direct = withoutValued(seg.name, seg.args, data);
+  const [name, rest] = unwrap(seg.name, seg.args, data);
+  const args = withoutValued(name, rest, data);
+  const hit = data.patterns.find((p) => matches(p, seg.name, direct)) ?? data.patterns.find((p) => matches(p, name, args));
+  if (!hit) return null;
+  return { kind: hit.kind, runner: hit.runner, stack: hit.stack, neutral: neutralised(seg.name, seg.args, data) || neutralised(name, rest, data) };
 }
 
 function runnerOf(seg, data) {
-  const [name, args] = unwrap(seg.name, seg.args, data.wrappers);
+  const [name, args] = unwrap(seg.name, seg.args, data);
   return data.patterns.find((p) => p.runner && (matches(p, seg.name, seg.args) || matches(p, name, args)))?.runner ?? null;
+}
+
+/* ------------------------------------------------------------------ what a line really ran */
+
+const RUN_PREFIX = new Set(['sudo', 'command', 'builtin', 'exec', 'nohup', 'time', 'env', 'doas']);
+// Words that put a command under a condition, a loop, a negation or a group: whether it ran, and
+// whether its failure reaches the line's exit status, is then not readable from the words alone.
+const COMPOUND = new Set(['!', 'if', 'then', 'else', 'elif', 'fi', 'while', 'until', 'do', 'done', 'for', 'case', 'esac', '{', '}', 'function', 'select', 'coproc']);
+// Commands that change what a later word means or what the line's exit status is.
+const REWIRES = new Set(['trap', 'alias', 'unalias', 'eval', 'source', '.', 'shopt', 'enable', 'hash', 'exit', 'return']);
+const SHELLS = new Set(['sh', 'bash', 'zsh', 'dash', 'ksh']);
+
+/** The word that names the command of a segment, and whether a compound word comes before it. */
+function headOf(ws) {
+  let compound = false;
+  for (const w of ws) {
+    if (COMPOUND.has(w)) { compound = true; continue; }
+    if (/^[A-Za-z_]\w*=/.test(w) || RUN_PREFIX.has(commandName(w)) || /^\d*[<>]/.test(w)) continue;
+    return { raw: w, compound };
+  }
+  return { raw: '', compound };
+}
+
+/**
+ * What in a shell line the tokenizer cannot see through: a comment, a here-document, a
+ * substitution, a subshell or a function. One pass, no backtracking. null when the line has none.
+ */
+function lineHazard(line) {
+  let quote = null;
+  let wordStart = true;
+  for (let i = 0; i < line.length; i += 1) {
+    const ch = line[i];
+    if (quote) {
+      if (ch === '\\' && quote === '"') i += 1;
+      else if (ch === quote) quote = null;
+      wordStart = false;
+      continue;
+    }
+    if (ch === '\\') { i += 1; wordStart = false; continue; }
+    if (ch === '"' || ch === "'") { quote = ch; wordStart = false; continue; }
+    if (ch === '#' && wordStart) return 'a comment';
+    if (ch === '<' && line[i + 1] === '<') return 'a here-document';
+    if (ch === '`' || (ch === '$' && line[i + 1] === '(')) return 'a command substitution';
+    if (ch === '(' || ch === ')') return 'a subshell or a function';
+    wordStart = /\s/.test(ch) || ch === ';' || ch === '&' || ch === '|';
+  }
+  return quote ? 'an unterminated quote' : null;
+}
+
+const SECRET_OPTION = /^(--?[\w.-]*(?:key|token|passw(?:or)?d|secret|credential|auth)[\w.-]*)=(.+)$/i;
+/** A command as a receipt shows it: no leading NAME=value, no secret-looking option value, one line. */
+function shownCommand(ws) {
+  let k = 0;
+  while (k < ws.length - 1 && /^[A-Za-z_]\w*=/.test(ws[k])) k += 1;
+  const out = [];
+  for (let i = k; i < ws.length; i += 1) {
+    const m = SECRET_OPTION.exec(ws[i]);
+    if (m) { out.push(`${m[1]}=***`); continue; }
+    out.push(ws[i]);
+    if (/^--?[\w.-]*(?:key|token|passw(?:or)?d|secret|credential)[\w.-]*$/i.test(ws[i]) && i + 1 < ws.length) { out.push('***'); i += 1; }
+  }
+  // eslint-disable-next-line no-control-regex
+  return out.join(' ').replace(/[\u0000-\u001f\u007f\u2028\u2029]+/g, ' ').slice(0, MAX_COMMAND);
 }
 
 const SAFE_AFTER = new Set(['&&']);
@@ -316,7 +447,7 @@ const SAFE_AFTER = new Set(['&&']);
 /**
  * What a shell line ran, in order.
  *
- * @returns {Array<{type:'verify', kind:string, runner:string|null, command:string, masked:boolean}
+ * @returns {Array<{type:'verify', kind:string, runner:string|null, command:string, masked:boolean, maskedBy:string|null}
  *                 |{type:'write', file:string}>}
  * `masked`: the line's exit code does not prove this command's — it is piped into another
  * command without `pipefail`, followed by `;`, `||` or a newline without `set -e`, or sent to the
@@ -357,11 +488,17 @@ function powershellTarget(seg) {
   return target;
 }
 
-export function commandEvents(line, { data = loadStacks(), profiles = null, checks = null } = {}) {
+export function commandEvents(line, { data = loadStacks(), profiles = null, checks = null, root = null, depth = 0 } = {}) {
   let tokenised;
   try { tokenised = tokenize(String(line ?? '')); } catch { return []; }
   const { segments, meta } = tokenised;
-  const segs = segments.map((ws) => parse(ws));
+  const heads = segments.map((ws) => headOf(ws));
+  const segs = segments.map((ws, k) => ({ ...parse(ws), raw: heads[k].raw }));
+  // Default deny: unless the line is plain commands, nothing in it has a visible exit status.
+  const opaque = lineHazard(String(line ?? '')) !== null || heads.some((h) => h.compound)
+    || segs.some((sg) => REWIRES.has(sg.name) || COMPOUND.has(sg.name)) || meta.some((m) => m.pre || m.end === '(' || m.end === ')' || m.end === '`');
+  const inside = (t) => !root || (isAbsolute(t) ? `${toPosix(t)}/`.startsWith(`${toPosix(root).replace(/\/+$/, '')}/`) : !/^\.\.(?:\/|$)/.test(path.posix.normalize(t)));
+  let elsewhere = false;
   const state = { cwd: '' };
   const here = (t) => (state.cwd && !isAbsolute(t) ? path.posix.join(state.cwd, t) : t);
   let pipefail = false;
@@ -375,12 +512,41 @@ export function commandEvents(line, { data = loadStacks(), profiles = null, chec
     for (let j = i; j <= end; j += 1) {
       const seg = segs[j];
       if (seg.name === 'set') {
-        if (seg.args.includes('pipefail')) pipefail = true;
-        if (seg.args.some((a) => a === 'errexit' || /^-[a-z]*e/.test(a))) errexit = true;
+        for (let a = 0; a < seg.args.length; a += 1) {
+          const t = seg.args[a];
+          if (/^-[A-Za-z]*e/.test(t)) errexit = true;
+          else if (/^\+[A-Za-z]*e/.test(t)) errexit = false;
+          if (/^[-+][A-Za-z]*o$/.test(t)) { // `-o pipefail`, `-euo pipefail`
+            if (seg.args[a + 1] === 'pipefail') pipefail = t[0] === '-';
+            if (seg.args[a + 1] === 'errexit') errexit = t[0] === '-';
+            a += 1;
+          }
+        }
+      }
+      // `bash -c "npm test"`: the argument is a line of its own.
+      if (SHELLS.has(seg.name) && depth < 2) {
+        const at = seg.args.findIndex((a) => /^-[A-Za-z]*c$/.test(a));
+        if (at >= 0 && typeof seg.args[at + 1] === 'string') {
+          for (const e of commandEvents(seg.args[at + 1].replace(new RegExp(QUOTED_GT, 'g'), '>'), { data, profiles, checks, root, depth: depth + 1 })) {
+            if (e.type === 'verify') verifies.push({ kind: e.kind, runner: e.runner, at: j, hidden: e.masked ? e.maskedBy : null, command: e.command });
+            else written = e.file;
+          }
+          continue;
+        }
       }
       const v = classify(seg, data, profiles, checks);
-      if (v) { verifies.push({ ...v, at: j }); continue; }
+      if (v) {
+        // A run pointed at another directory says nothing about this project.
+        const away = seg.args.some((a, n) => {
+          const m = /^(?:--prefix|--cwd|--dir|--directory|--project-dir|--manifest-path|-C)(?:=(.*))?$/.exec(a);
+          const value = m ? m[1] ?? seg.args[n + 1] : null;
+          return typeof value === 'string' && !inside(value);
+        });
+        verifies.push({ ...v, at: j, hidden: v.neutral ? 'neutral' : away ? 'elsewhere' : null, command: shownCommand(segments[j]) });
+        continue;
+      }
       // Enough of `cd` to name the file of `Set-Location src; Set-Content a.ps1 …`.
+      if (CD.has(seg.name) && seg.operands.length === 1 && !inside(here(toPosix(seg.operands[0])))) elsewhere = true;
       if (CD.has(seg.name) && seg.operands.length === 1 && !/[$()`*?~-]/.test(seg.operands[0][0] ?? '$')) {
         const to = toPosix(seg.operands[0]);
         state.cwd = isAbsolute(to) ? to : path.posix.join(state.cwd, to);
@@ -398,16 +564,20 @@ export function commandEvents(line, { data = loadStacks(), profiles = null, chec
       if (file) written = here(file);
     }
     if (verifies.length) {
-      let masked = meta[segs.length - 1].end === '&';
-      if (end > i && !pipefail && verifies.some((v) => v.at < end)) masked = true;
-      for (let j = end; j < segs.length - 1 && !masked; j += 1) {
+      // Why the line's exit status is not this command's: null when it is.
+      let hidden = opaque ? 'construct' : elsewhere ? 'elsewhere' : meta[segs.length - 1].end === '&' ? 'background' : null;
+      // Before it: only commands joined by `&&`, `;` or a newline. After `a || b`, b may never run.
+      for (let k = 0; k < i && !hidden; k += 1) if (!['&&', ';', '\n'].includes(meta[k].end)) hidden = 'list';
+      if (!hidden && end > i && !pipefail && verifies.some((v) => v.at < end)) hidden = 'list';
+      for (let j = end; j < segs.length - 1 && !hidden; j += 1) {
         const sep = meta[j].end;
-        if (SAFE_AFTER.has(sep) || (sep === '|' && j > end)) continue;
+        if (SAFE_AFTER.has(sep) || (sep === '|' && j > end && pipefail)) continue;
         if ((sep === ';' || sep === '\n') && errexit) continue;
-        masked = true;
+        hidden = 'list';
       }
       for (const v of verifies) {
-        events.push({ type: 'verify', kind: v.kind, runner: v.runner, command: segments[v.at].join(' ').slice(0, MAX_COMMAND), masked });
+        const by = v.hidden ?? hidden;
+        events.push({ type: 'verify', kind: v.kind, runner: v.runner, command: v.command, masked: by !== null, maskedBy: by });
       }
     } else if (written) {
       events.push({ type: 'write', file: written === UNKNOWN_FILE ? null : written });

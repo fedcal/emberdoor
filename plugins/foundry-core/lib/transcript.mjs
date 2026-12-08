@@ -75,7 +75,7 @@ function outcome(result) {
  * events: `{type:'edit', tool, file, at}` and
  *         `{type:'run', kind, runner, command, exitCode, masked, at, tests, failed}`.
  */
-export function turnEvents(lines, { data, profiles = null, checks = null } = {}) {
+export function turnEvents(lines, { data, profiles = null, checks = null, root = null } = {}) {
   const results = new Map();
   const calls = [];
   let reachedTurnStart = false;
@@ -125,15 +125,19 @@ export function turnEvents(lines, { data, profiles = null, checks = null } = {})
       continue;
     }
     if (!SHELL_TOOLS.has(call.name) || end.ran === false) continue;
-    const parts = commandEvents(call.input?.command ?? '', { data, profiles, checks });
+    const parts = commandEvents(call.input?.command ?? '', { data, profiles, checks, root });
+    // A command sent to the background — by the call, or by the runtime when it outlives the
+    // limit — has only a launch notice for a result: not an error, and not an exit code either.
+    const background = call.input?.run_in_background === true || /^\s*Command (?:running in background|was moved to the background)/.test(end.output);
+    if (background) { end.exitCode = null; }
     // A shell call that neither verifies nor writes is still a fact the gate can use without
     // knowing the stack: something ran, and its result was or was not an error.
     if (!parts.length) events.push({ type: 'shell', exitCode: end.exitCode, at });
     for (const part of parts) {
       if (part.type === 'write') { events.push({ type: 'edit', tool: call.name, file: part.file, at }); continue; }
       events.push({
-        type: 'run', kind: part.kind, runner: part.runner, command: part.command, masked: part.masked, at,
-        exitCode: part.masked ? null : end.exitCode,
+        type: 'run', kind: part.kind, runner: part.runner, command: part.command, masked: part.masked || background, maskedBy: background ? 'background' : part.maskedBy ?? null, at,
+        exitCode: part.masked || background ? null : end.exitCode,
         tests: parseTestCounts(part.runner, end.output, data),
         failed: failedTestIds(part.runner, end.output, data),
       });

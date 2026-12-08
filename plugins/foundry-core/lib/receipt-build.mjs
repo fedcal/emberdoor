@@ -65,6 +65,14 @@ export function gitState(root) {
   return out;
 }
 
+const MASKED = {
+  list: 'ran in a pipeline or a command list that hides its exit code (run it on its own, or after `set -o pipefail`)',
+  construct: 'ran inside something the gate cannot follow — a comment, a substitution, a subshell, a condition, a loop, a here-document, a trap or an alias (run it as a command of its own)',
+  background: 'was sent to the background, which hides its exit code (run it in the foreground and wait for it)',
+  neutral: 'was told not to run its checks — a skip, dry-run, list, help or version option',
+  elsewhere: 'ran in another directory, outside this project',
+};
+
 function why(kind, requires, runs, lastEdit) {
   const mine = runs.filter((r) => requires.includes(r.kind));
   const stale = mine.find((r) => r.exitCode === 0 && !r.startedAfterLastEdit);
@@ -72,7 +80,7 @@ function why(kind, requires, runs, lastEdit) {
   const failed = mine.find((r) => Number.isInteger(r.exitCode) && r.exitCode !== 0);
   if (failed) return `\`${failed.command}\` exited ${failed.exitCode}`;
   const masked = mine.find((r) => r.masked);
-  if (masked) return `\`${masked.command}\` ran in a pipeline or a command list that hides its exit code (run it on its own, or after \`set -o pipefail\`)`;
+  if (masked) return `\`${masked.command}\` ${MASKED[masked.maskedBy] ?? MASKED.list}`;
   if (mine.length) return `\`${mine[0].command}\` has no recorded result`;
   const others = runs.filter((r) => r.exitCode === 0);
   return `no ${requires.join(' or ')} command ran in this turn${others.length ? ` (\`${others[0].command}\` is a ${others[0].kind} command)` : ''}`;
@@ -104,7 +112,7 @@ export function evaluate({ input, root, cfg, now = new Date(), git = true, tddLe
   }
   const profile = verifyProfile(root, cfg, data);
   data = profile.data; // with the project's own stacks (verify.stacks) ahead of the shipped ones
-  const read = (t) => turnEvents(t.lines, { data, profiles: profile.commands, checks: profile.checks });
+  const read = (t) => turnEvents(t.lines, { data, profiles: profile.commands, checks: profile.checks, root });
   const settings = cfg.verify ?? {};
   const requiresOf = { ...DEFAULT_CLAIM_REQUIRES, ...(settings.claims ?? {}) };
   /** The claim of a turn and what backs it, from its events alone. */
