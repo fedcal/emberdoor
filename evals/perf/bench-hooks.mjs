@@ -55,7 +55,13 @@ fs.writeFileSync(bbFile, JSON.stringify({ schema: 'finding.v1', producedBy: 'age
 const floor = path.join(proj, 'empty.mjs');
 fs.writeFileSync(floor, '');
 
-const line = (cmd) => JSON.stringify({ message: { content: [{ type: 'tool_use', name: 'Bash', input: { command: cmd } }] } });
+// A call and its result, as Claude Code writes them: the receipt gate (M94) reads how a command
+// ended, so a transcript of calls with no results would measure its blocking path instead.
+let lineSeq = 0;
+const line = (cmd) => {
+  const id = `tu-${(lineSeq += 1)}`;
+  return `${JSON.stringify({ message: { role: 'assistant', content: [{ type: 'tool_use', id, name: 'Bash', input: { command: cmd } }] } })}\n${JSON.stringify({ message: { role: 'user', content: [{ type: 'tool_result', tool_use_id: id, is_error: false, content: '' }] } })}`;
+};
 const smallT = path.join(proj, 'transcript-small.jsonl');
 fs.writeFileSync(smallT, Array.from({ length: 50 }, (_, i) => line(i === 49 ? 'npm test' : `ls ${i}`)).join('\n'));
 const bigT = path.join(proj, 'transcript-20mb.jsonl');
