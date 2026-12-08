@@ -18,7 +18,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { tokenize, parse, writeTargets, commandName, toPosix, isAbsolute, CD, QUOTED_GT } from './switchboard-write.mjs';
+import { tokenize, parse, writeTargets, commandName, toPosix, isAbsolute, CD, IN_PLACE, QUOTED_GT } from './switchboard-write.mjs';
 
 export const KINDS = Object.freeze(['test', 'build', 'lint', 'typecheck']);
 /** What a command in a receipt can be: a KIND, or `check` — a check the project defines whose kind nothing names. */
@@ -26,7 +26,8 @@ export const RUN_KINDS = Object.freeze([...KINDS, 'check']);
 export const STACKS_FILE = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'data', 'stacks.json');
 const MAX_READ = 512 * 1024;
 const MAX_COMMAND = 500;
-const MAX_OUTPUT = 400_000;
+// Only the end of a run's output is parsed: a summary is at the end, and the cost stays bounded.
+const MAX_OUTPUT = 64 * 1024;
 
 const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const words = (cmd) => String(cmd).trim().split(/\s+/).filter(Boolean);
@@ -454,6 +455,60 @@ const SAFE_AFTER = new Set(['&&']);
  * background. A write in the same pipeline as a verification command is that command's output
  * (a log, a report), not an edit.
  */
+/* ------------------------------------------------------------------ which writes are edits */
+
+const inList = (list, v) => (list instanceof Set ? list.has(v) : Array.isArray(list) && list.includes(v));
+
+/** A file whose edit is not a claim that code is done: documentation, a licence, an image, an ignore file. */
+export function isNonCode(file, data = loadStacks()) {
+  if (typeof file !== 'string' || !file) return false;
+  const f = toPosix(file);
+  const base = path.posix.basename(f).toLowerCase();
+  const ext = /\.([a-z0-9]+)$/.exec(base)?.[1];
+  if (inList(data.nonCodeNames, base) || inList(data.nonCodeNames, base.replace(/\.(?:txt|md|rst)$/, ''))) return true;
+  // An .mdx page under a source directory is a component, not a note.
+  if (ext === 'mdx' && /(?:^|\/)(?:src|app|pages|components)\//.test(f)) return false;
+  return Boolean(ext) && (inList(data.docExtensions, ext) || inList(data.nonCodeExtensions, ext));
+}
+
+/**
+ * A write the gate does not count at all: a scratch file, something under `.foundry/` (the
+ * blackboard, receipts, memory), or a path outside the project. The path is normalised first, so
+ * `/tmp/../home/me/project/src/a.js` is what it is.
+ */
+export function ignoredTarget(file, root, data = loadStacks()) {
+  const f = path.posix.normalize(toPosix(String(file ?? '')));
+  if (!f || f === '.' || /^(?:nul|con|\$null)$/i.test(f)) return true;
+  if (!isAbsolute(f)) return /^\.foundry(?:\/|$)/.test(f) || /^\.\.(?:\/|$)/.test(f);
+  const r = root ? path.posix.normalize(toPosix(root)).replace(/\/+$/, '') : null;
+  if (r && `${f}/`.startsWith(`${r}/`)) return /^\.foundry(?:\/|$)/.test(f.slice(r.length + 1));
+  if (r) return true; // outside the project
+  return data.scratchPrefixes.some((p) => f.startsWith(p)) || /^[a-z]:\/(?:users\/[^/]+\/appdata\/local\/temp|windows\/temp|te?mp)\//i.test(f);
+}
+
+const hasExtension = (t) => /\.[A-Za-z0-9]{1,8}$/.test(t);
+const NOT_FILES = new Set(['mkdir', 'md', 'rmdir']);
+const REMOVERS = new Set(['rm', 'unlink', 'shred', 'remove-item', 'ri', 'del', 'erase']);
+const INTERPRETERS = new Set(['python', 'python3', 'python2', 'node', 'nodejs', 'deno', 'bun', 'ruby', 'perl', 'php']);
+const CODE_WRITES = /\b(?:write\w*|appendFile\w*|unlink\w*|rename\w*|rmSync|rmdir\w*|mkdir\w*|copyFile\w*|truncate\w*|file_put_contents|fwrite|shutil\.\w+|os\.(?:remove|replace|rename))\b|\bopen\s*\([^()]{0,300}['"][wax]\+?b?['"]/;
+const REWRITE_OFF = new Set(['--check', '--diff', '--dry-run', '--list-different', '-l', '-n', '--help', '--version']);
+
+/** Does the command change files it does not name? `git apply`, `patch`, a formatter, an interpreter one-liner that writes. */
+function opaqueWrite(seg, data) {
+  if (seg.name === 'patch') return true;
+  if (seg.name === 'git') {
+    const [sub, next] = seg.operands;
+    return ['apply', 'am', 'cherry-pick', 'revert'].includes(sub) || (sub === 'stash' && (next === 'pop' || next === 'apply'));
+  }
+  if (INTERPRETERS.has(seg.name)) {
+    const at = seg.args.findIndex((a) => /^-[A-Za-z]*[ce]$/.test(a) || a === '--eval' || a === 'eval');
+    return at >= 0 && CODE_WRITES.test(String(seg.args[at + 1] ?? '').slice(0, 20000));
+  }
+  const [name, args] = unwrap(seg.name, seg.args, data);
+  if ([...seg.args, ...args].some((a) => REWRITE_OFF.has(a))) return false;
+  return (data.rewriters ?? []).some(([cmd, flag]) => (cmd === seg.name && (!flag || seg.args.includes(flag))) || (cmd === name && (!flag || args.includes(flag))));
+}
+
 /* ------------------------------------------------------------------ PowerShell writes */
 
 // The guard's question is "could this touch a protected path", so writeTargets() offers every
@@ -508,7 +563,7 @@ export function commandEvents(line, { data = loadStacks(), profiles = null, chec
     let end = i;
     while (end < segs.length - 1 && meta[end].end === '|') end += 1;
     const verifies = [];
-    let written = null;
+    const written = []; // every file the pipeline wrote; UNKNOWN_FILE for one not known
     for (let j = i; j <= end; j += 1) {
       const seg = segs[j];
       if (seg.name === 'set') {
@@ -529,7 +584,7 @@ export function commandEvents(line, { data = loadStacks(), profiles = null, chec
         if (at >= 0 && typeof seg.args[at + 1] === 'string') {
           for (const e of commandEvents(seg.args[at + 1].replace(new RegExp(QUOTED_GT, 'g'), '>'), { data, profiles, checks, root, depth: depth + 1 })) {
             if (e.type === 'verify') verifies.push({ kind: e.kind, runner: e.runner, at: j, hidden: e.masked ? e.maskedBy : null, command: e.command });
-            else written = e.file;
+            else written.push(e.file ?? UNKNOWN_FILE);
           }
           continue;
         }
@@ -542,7 +597,7 @@ export function commandEvents(line, { data = loadStacks(), profiles = null, chec
           const value = m ? m[1] ?? seg.args[n + 1] : null;
           return typeof value === 'string' && !inside(value);
         });
-        verifies.push({ ...v, at: j, hidden: v.neutral ? 'neutral' : away ? 'elsewhere' : null, command: shownCommand(segments[j]) });
+        verifies.push({ ...v, at: j, hidden: v.neutral ? 'neutral' : away ? 'elsewhere' : null, command: shownCommand(segments[j]), rewrites: !v.neutral && opaqueWrite(seg, data) });
         continue;
       }
       // Enough of `cd` to name the file of `Set-Location src; Set-Content a.ps1 …`.
@@ -554,14 +609,24 @@ export function commandEvents(line, { data = loadStacks(), profiles = null, chec
       }
       const ps = powershellTarget(seg);
       if (ps !== undefined) {
-        written = ps === UNKNOWN_FILE ? UNKNOWN_FILE : here(toPosix(ps));
-        for (const t of seg.found) if (t) written = here(toPosix(t));
+        written.push(ps === UNKNOWN_FILE ? UNKNOWN_FILE : here(toPosix(ps)));
+        for (const t of seg.found) if (t) written.push(here(toPosix(t)));
         continue;
       }
+      if (opaqueWrite(seg, data)) { written.push(UNKNOWN_FILE); continue; }
       let targets = [];
       try { targets = writeTargets(seg, state); } catch { targets = []; }
-      const file = targets.map(([t]) => toPosix(String(t ?? ''))).filter((t) => t && t !== '.' && !/^(?:nul|con|\$null)$/i.test(t) && !data.scratchPrefixes.some((p) => t.startsWith(p))).pop();
-      if (file) written = here(file);
+      let files = NOT_FILES.has(seg.name) ? seg.found : targets.map(([t]) => String(t ?? ''));
+      // Removing a directory, or switching a branch, edits no file by name.
+      const branchy = seg.name === 'git' && !seg.args.includes('--') && ['checkout', 'switch', 'reset', 'clean'].includes(seg.operands[0]);
+      if (REMOVERS.has(seg.name) || branchy) files = files.filter((t) => hasExtension(t) || seg.found.includes(t));
+      if (IN_PLACE.has(seg.name)) {
+        // The script of `sed -i 's/a/b/' file` is an operand too, and not a file.
+        const at = seg.args.findIndex((a) => /^-[A-Za-z]*[ef]$/.test(a) || a === '--expression' || a === '--file');
+        const script = at >= 0 ? seg.args[at + 1] : seg.operands[0];
+        files = files.filter((t) => t !== script);
+      }
+      for (const t of files) if (t) written.push(here(toPosix(t)));
     }
     if (verifies.length) {
       // Why the line's exit status is not this command's: null when it is.
@@ -575,12 +640,20 @@ export function commandEvents(line, { data = loadStacks(), profiles = null, chec
         if ((sep === ';' || sep === '\n') && errexit) continue;
         hidden = 'list';
       }
+      // `eslint --fix` is a lint run and an edit: the edit comes first, so an earlier test run is stale.
+      if (verifies.some((v) => v.rewrites)) events.push({ type: 'write', file: null });
       for (const v of verifies) {
         const by = v.hidden ?? hidden;
         events.push({ type: 'verify', kind: v.kind, runner: v.runner, command: v.command, masked: by !== null, maskedBy: by });
       }
-    } else if (written) {
-      events.push({ type: 'write', file: written === UNKNOWN_FILE ? null : written });
+    } else {
+      const seen = new Set();
+      for (const w of written) {
+        const file = w === UNKNOWN_FILE ? null : path.posix.normalize(w);
+        if (seen.has(file) || (file !== null && ignoredTarget(file, root, data))) continue;
+        seen.add(file);
+        events.push({ type: 'write', file });
+      }
     }
     i = end + 1;
   }
@@ -609,7 +682,10 @@ export function failedTestIds(runner, output, data = loadStacks()) {
   const spec = runner ? data.runnerPatterns[runner] : null;
   if (!spec?.failedTest) return [];
   const ids = [];
-  for (const m of String(output).slice(-MAX_OUTPUT).matchAll(spec.failedTest)) if (m[1] && !ids.includes(m[1])) ids.push(m[1].slice(0, 300));
+  for (const m of String(output).slice(-MAX_OUTPUT).matchAll(spec.failedTest)) {
+    const id = (m[1] ?? '').trim().slice(0, 300);
+    if (id && !ids.includes(id)) ids.push(id);
+  }
   return ids.slice(0, 50);
 }
 

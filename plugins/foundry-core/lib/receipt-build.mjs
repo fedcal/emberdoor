@@ -18,7 +18,7 @@
  */
 import { spawnSync } from 'node:child_process';
 import { readTail, turnEvents, TAIL_BYTES, TAIL_BYTES_WIDE } from './transcript.mjs';
-import { loadStacks, verifyProfile, KINDS } from './stacks.mjs';
+import { loadStacks, verifyProfile, isNonCode, KINDS } from './stacks.mjs';
 import { detectClaim, DEFAULT_CLAIM_REQUIRES } from './claims.mjs';
 import { testOrder, failFirst, tddDecision, looksLikeBugFix, defectRecords } from './test-order.mjs';
 
@@ -27,10 +27,7 @@ export const PRODUCED_BY = 'foundry-core/lib/receipt-build.mjs';
 const MAX_CHANGED = 200;
 
 const posix = (f) => String(f ?? '').replace(/\\/g, '/');
-const isDoc = (file, data) => {
-  const ext = /\.([A-Za-z0-9]+)$/.exec(posix(file))?.[1]?.toLowerCase();
-  return Boolean(ext) && data.docExtensions.has(ext);
-};
+const isDoc = (file, data) => isNonCode(file, data);
 
 /** Commit, base commit and changed files, or nulls with the reason git could not say. */
 export function gitState(root) {
@@ -99,7 +96,9 @@ export function evaluate({ input, root, cfg, now = new Date(), git = true, tddLe
   // (observed, Claude Code 2.1.339): what it reported is then read from its transcript.
   const fromTranscript = message.trim() === '';
   const quiet = (outcome) => ({ outcome, receipt: null, reason: null, advice: null, tdd: 'allow' });
-  const unmeasured = () => quiet(lexical.explicit ? 'could-not-measure' : 'silent');
+  // With no transcript the gate cannot know whether code was edited: that is could-not-measure,
+  // whatever the wording — unless only listed wording is checked and this is none of it.
+  const unmeasured = () => quiet(lexical.explicit || cfg.verify?.unrecognised !== 'silent' ? 'could-not-measure' : 'silent');
   const transcript = event === 'SubagentStop' ? input.agent_transcript_path || input.transcript_path : input.transcript_path;
 
   let data;
@@ -120,14 +119,18 @@ export function evaluate({ input, root, cfg, now = new Date(), git = true, tddLe
     let lastEditAt = -1;
     events.forEach((e, i) => { if (e.type === 'edit') lastEditAt = i; });
     const editedCode = events.some((e) => e.type === 'edit' && !isDoc(e.file, data));
-    const claim = lexical.explicit ? { kinds: lexical.kinds, source: 'lexicon' }
-      : editedCode && settings.unrecognised !== 'silent' ? { kinds: ['done'], source: 'edits' }
+    // The edit makes its own claim; wording adds to it and never replaces it ("Lint is clean."
+    // after an edit still claims the edit is done).
+    const fromEdits = editedCode && settings.unrecognised !== 'silent';
+    const claim = lexical.explicit ? { kinds: fromEdits ? [...new Set([...lexical.kinds, 'done'])] : lexical.kinds, source: 'lexicon' }
+      : fromEdits ? { kinds: ['done'], source: 'edits' }
         : null;
     const runs = events.map((e, i) => (e.type === 'run' ? { ...e, startedAfterLastEdit: i > lastEditAt } : null)).filter(Boolean);
     // `check`: a check the project defines whose kind nothing names (the stack-neutral rule). It backs any claim.
     const backs = (kind) => runs.some((r) => (r.kind === 'check' || requiresOf[kind].includes(r.kind)) && r.exitCode === 0 && r.startedAfterLastEdit);
     // Stack-neutral: did any command at all end without an error after the last edit?
-    const ranClean = events.some((e, i) => i > lastEditAt && (e.type === 'shell' || e.type === 'run') && e.exitCode === 0);
+    // Only a command the gate could not classify: one it knows to be a lint run is not a maybe-test.
+    const ranClean = events.some((e, i) => i > lastEditAt && e.type === 'shell' && e.exitCode === 0);
     return { claim, runs, ranClean, lastEdit: lastEditAt >= 0 ? events[lastEditAt] : null, unbacked: claim ? claim.kinds.filter((k) => !backs(k)) : [] };
   };
 
@@ -148,7 +151,8 @@ export function evaluate({ input, root, cfg, now = new Date(), git = true, tddLe
   const complete = turn.reachedTurnStart || !tail.truncated;
   const { events } = turn;
   const { claim, runs, ranClean, lastEdit, unbacked } = judged;
-  if (!claim) return quiet('silent');
+  // No claim in a window that does not reach the start of the turn is not "no claim".
+  if (!claim) return quiet(!complete && settings.unrecognised !== 'silent' ? 'could-not-measure' : 'silent');
   const requires = KINDS.filter((k) => claim.kinds.some((c) => requiresOf[c].includes(k)));
 
   const level = tddLevel ?? cfg.tdd?.level ?? 'warn';
@@ -173,7 +177,10 @@ export function evaluate({ input, root, cfg, now = new Date(), git = true, tddLe
   let reason = null;
   let advice = null;
   if (unbacked.length) {
-    if (profile.status === 'not-detected' && (claim.source === 'edits' || ranClean)) {
+    const needed = KINDS.filter((k) => unbacked.some((c) => requiresOf[c].includes(k)));
+    // Nothing is known that could back this claim: no stack, or a stack with no command of the kind.
+    const noKnown = profile.status === 'not-detected' || (!profile.checks.length && needed.every((k) => !profile.commands[k].length));
+    if (noKnown && (claim.source === 'edits' || ranClean)) {
       // Nothing says what a check is in this project. An explicit claim after which no command at
       // all ended cleanly is still blocked below — "nothing ran" needs no knowledge of the stack.
       // Past that the gate cannot tell a check from any other command: it warns, it does not block.

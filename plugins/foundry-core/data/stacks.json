@@ -1,5 +1,5 @@
 {
-  "_": "Stack detection as data (ROADMAP M94). markers: file names at the project root, or *.ext. profile: per kind, the first entry whose `when` holds is the project's verify command; a kind with no entry that holds is absent, never guessed. recognise: per kind, the shell commands that count as that kind when they appear in a transcript. A pattern is the command name followed by its first operands in order; an option token (--test) may sit anywhere; `*` stands for any operands; an operand also matches with a `:suffix` (test:unit). An entry is a string, or {cmd, runner} when the runner's output can be parsed (runners). wrappers are stripped before matching. lib/stacks.mjs reads this file. This file is optional precision, not a requirement: a project declares its own commands in verify.profiles, or a whole stack in verify.stacks (.foundry/config.json, same shape as an entry of `stacks`), and both come before this data. neutral: the rule for a project with no recognised stack and nothing declared — a step a CI workflow runs is a check the project itself defines; `ignore` lists the set-up commands that are not checks, `kindWords` the words that tell a test from a lint or a build, and a step no word names is of kind `check`, which backs any claim. A CI step that only asks a tool for its version or its help, or installs something, is set-up too. neutralisers: options that make a recognised command run no check (help, version, dry run, collect only, skip tests) — `any` for every command, `by` per command name, a pair meaning two consecutive words; a run that carries one never counts. valueOptions: per command, the options that take a value, so `pnpm --filter web test` is read as `pnpm test`.",
+  "_": "Stack detection as data (ROADMAP M94). markers: file names at the project root, or *.ext. profile: per kind, the first entry whose `when` holds is the project's verify command; a kind with no entry that holds is absent, never guessed. recognise: per kind, the shell commands that count as that kind when they appear in a transcript. A pattern is the command name followed by its first operands in order; an option token (--test) may sit anywhere; `*` stands for any operands; an operand also matches with a `:suffix` (test:unit). An entry is a string, or {cmd, runner} when the runner's output can be parsed (runners). wrappers are stripped before matching. lib/stacks.mjs reads this file. This file is optional precision, not a requirement: a project declares its own commands in verify.profiles, or a whole stack in verify.stacks (.foundry/config.json, same shape as an entry of `stacks`), and both come before this data. neutral: the rule for a project with no recognised stack and nothing declared — a step a CI workflow runs is a check the project itself defines; `ignore` lists the set-up commands that are not checks, `kindWords` the words that tell a test from a lint or a build, and a step no word names is of kind `check`, which backs any claim. A CI step that only asks a tool for its version or its help, or installs something, is set-up too. neutralisers: options that make a recognised command run no check (help, version, dry run, collect only, skip tests) — `any` for every command, `by` per command name, a pair meaning two consecutive words; a run that carries one never counts. valueOptions: per command, the options that take a value, so `pnpm --filter web test` is read as `pnpm test`. docExtensions, nonCodeExtensions, nonCodeNames: files whose edit is not a claim that code is done. rewriters: commands that rewrite files they are not given by name (formatters, fixers); such a run is an edit of files not known, unless it carries --check, --diff or a dry-run option. Runner patterns are written to run in linear time: bounded digit runs, no \\s after ^, no lazy dot.",
   "version": 1,
   "kinds": [
     "test",
@@ -11,7 +11,6 @@
     "md",
     "mdx",
     "markdown",
-    "txt",
     "rst",
     "adoc"
   ],
@@ -984,43 +983,43 @@
   ],
   "runners": {
     "node-test": {
-      "passed": "^# pass (\\d+)",
-      "failed": "^# fail (\\d+)",
-      "skipped": "^# skipped (\\d+)",
-      "failedTest": "^\\s*not ok \\d+ - (.+?)\\s*$"
+      "passed": "^# pass (\\d{1,9})",
+      "failed": "^# fail (\\d{1,9})",
+      "skipped": "^# skipped (\\d{1,9})",
+      "failedTest": "^[ \\t]*not ok \\d{1,9} - (\\S[^\\n]*)[ \\t]*$"
     },
     "pytest": {
-      "passed": "(\\d+) passed",
-      "failed": "(\\d+) failed",
-      "skipped": "(\\d+) skipped",
+      "passed": "(\\d{1,9}) passed",
+      "failed": "(\\d{1,9}) failed",
+      "skipped": "(\\d{1,9}) skipped",
       "failedTest": "^FAILED (\\S+)"
     },
     "jest": {
-      "passed": "^Tests:.*?(\\d+) passed",
-      "failed": "^Tests:.*?(\\d+) failed",
-      "skipped": "^Tests:.*?(\\d+) skipped",
-      "failedTest": "^\\s*● (.+?)\\s*$"
+      "passed": "^Tests:[^\\n]*?(\\d{1,9}) passed",
+      "failed": "^Tests:[^\\n]*?(\\d{1,9}) failed",
+      "skipped": "^Tests:[^\\n]*?(\\d{1,9}) skipped",
+      "failedTest": "^[ \\t]*● (\\S[^\\n]*)[ \\t]*$"
     },
     "vitest": {
-      "passed": "^\\s*Tests\\s.*?(\\d+) passed",
-      "failed": "^\\s*Tests\\s.*?(\\d+) failed",
-      "skipped": "^\\s*Tests\\s.*?(\\d+) skipped",
-      "failedTest": "^\\s*(?:FAIL|×)\\s+(.+?)\\s*$"
+      "passed": "^[ \\t]*Tests[ \\t][^\\n]*?(\\d{1,9}) passed",
+      "failed": "^[ \\t]*Tests[ \\t][^\\n]*?(\\d{1,9}) failed",
+      "skipped": "^[ \\t]*Tests[ \\t][^\\n]*?(\\d{1,9}) skipped",
+      "failedTest": "^[ \\t]*(?:FAIL|×)[ \\t]+(\\S[^\\n]*)[ \\t]*$"
     },
     "mocha": {
-      "passed": "(\\d+) passing",
-      "failed": "(\\d+) failing",
-      "skipped": "(\\d+) pending",
-      "failedTest": "^\\s*\\d+\\) (.+?)\\s*$"
+      "passed": "(\\d{1,9}) passing",
+      "failed": "(\\d{1,9}) failing",
+      "skipped": "(\\d{1,9}) pending",
+      "failedTest": "^[ \\t]*\\d{1,9}\\) (\\S[^\\n]*)[ \\t]*$"
     },
     "cargo-test": {
-      "passed": "^test result: .*?(\\d+) passed",
-      "failed": "^test result: .*?(\\d+) failed",
-      "skipped": "^test result: .*?(\\d+) ignored",
+      "passed": "^test result: [^\\n]*?(\\d{1,9}) passed",
+      "failed": "^test result: [^\\n]*?(\\d{1,9}) failed",
+      "skipped": "^test result: [^\\n]*?(\\d{1,9}) ignored",
       "failedTest": "^test (\\S+) \\.\\.\\. FAILED"
     },
     "go-test": {
-      "failedTest": "^\\s*--- FAIL: (\\S+)"
+      "failedTest": "^[ \\t]*--- FAIL: (\\S+)"
     },
     "rspec": {
       "failedTest": "^rspec (\\S+)"
@@ -1374,5 +1373,113 @@
       "--config",
       "-c"
     ]
-  }
+  },
+  "nonCodeExtensions": [
+    "svg",
+    "png",
+    "jpg",
+    "jpeg",
+    "gif",
+    "webp",
+    "ico",
+    "pdf",
+    "drawio",
+    "excalidraw",
+    "log"
+  ],
+  "nonCodeNames": [
+    "readme",
+    "license",
+    "licence",
+    "copying",
+    "notice",
+    "authors",
+    "contributors",
+    "changelog",
+    "history",
+    "news",
+    ".gitignore",
+    ".gitattributes",
+    ".gitkeep",
+    ".editorconfig",
+    ".dockerignore",
+    ".npmignore",
+    ".prettierignore",
+    ".eslintignore"
+  ],
+  "rewriters": [
+    [
+      "prettier",
+      "--write"
+    ],
+    [
+      "prettier",
+      "-w"
+    ],
+    [
+      "eslint",
+      "--fix"
+    ],
+    [
+      "biome",
+      "--write"
+    ],
+    [
+      "standard",
+      "--fix"
+    ],
+    [
+      "ruff",
+      "--fix"
+    ],
+    [
+      "ruff",
+      "format"
+    ],
+    [
+      "black"
+    ],
+    [
+      "isort"
+    ],
+    [
+      "autopep8",
+      "-i"
+    ],
+    [
+      "autopep8",
+      "--in-place"
+    ],
+    [
+      "gofmt",
+      "-w"
+    ],
+    [
+      "go",
+      "fmt"
+    ],
+    [
+      "cargo",
+      "fmt"
+    ],
+    [
+      "rustfmt"
+    ],
+    [
+      "dotnet",
+      "format"
+    ],
+    [
+      "rubocop",
+      "-a"
+    ],
+    [
+      "rubocop",
+      "-A"
+    ],
+    [
+      "mix",
+      "format"
+    ]
+  ]
 }

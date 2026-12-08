@@ -12,7 +12,7 @@
  * (null), and null is never read as 0. Node standard library only.
  */
 import fs from 'node:fs';
-import { commandEvents, parseTestCounts, failedTestIds } from './stacks.mjs';
+import { commandEvents, ignoredTarget, parseTestCounts, failedTestIds } from './stacks.mjs';
 
 // Small on purpose: a claim that the window already backs is decided from it alone, and anything
 // else is re-read from TAIL_BYTES_WIDE before it is judged (lib/receipt-build.mjs).
@@ -20,6 +20,9 @@ export const TAIL_BYTES = 64 * 1024;
 export const TAIL_BYTES_WIDE = 4 * 1024 * 1024;
 const EDIT_TOOLS = new Set(['Write', 'Edit', 'MultiEdit', 'NotebookEdit']);
 const SHELL_TOOLS = new Set(['Bash', 'PowerShell']);
+// A file written through an MCP server: mcp__filesystem__write_file, …__edit_file, …__create_text_file.
+const MCP_FILE_WRITE = /^mcp__[\w-]+__(?:(?:write|edit|create|append|patch|update|save|replace)_?(?:text_?)?(?:file|notebook)s?|str_replace\w*|apply_patch)$/i;
+const isEditTool = (name) => EDIT_TOOLS.has(name) || MCP_FILE_WRITE.test(name);
 
 /**
  * @returns {{lines: string[], truncated: boolean, bytesRead: number, size: number}}
@@ -91,6 +94,8 @@ export function turnEvents(lines, { data, profiles = null, checks = null, root =
     // conversation (`api-request-blob` carries role "user" and the same tool results; observed in
     // Claude Code 2.1.339). Only user and assistant entries are read; one with no type is, too.
     if (typeof entry.type === 'string' && entry.type !== 'user' && entry.type !== 'assistant') continue;
+    // A compaction summary is written in the middle of a turn; it is not the prompt that opened it.
+    if (entry.isCompactSummary === true || entry.isVisibleInTranscriptOnly === true) continue;
     const role = entry.message?.role ?? entry.role;
     const content = entry.message?.content ?? entry.content ?? '';
     const blocks = Array.isArray(content) ? content : [];
@@ -98,7 +103,8 @@ export function turnEvents(lines, { data, profiles = null, checks = null, root =
     for (const c of blocks) {
       if (c?.type === 'tool_result' && c.tool_use_id) { results.set(c.tool_use_id, c); carriesResult = true; }
     }
-    if (role === 'user' && !carriesResult && entry.isMeta !== true) { reachedTurnStart = true; userText = textOf(content); break; }
+    const reminder = typeof content === 'string' && /^\s*<system-reminder[\s>]/.test(content);
+    if (role === 'user' && !carriesResult && entry.isMeta !== true && !reminder) { reachedTurnStart = true; userText = textOf(content); break; }
     // What the turn ends on: its last text, or the report a subagent hands back through a tool.
     if (finalText === null && role === 'assistant') {
       for (let b = blocks.length - 1; b >= 0 && finalText === null; b -= 1) {
@@ -116,11 +122,13 @@ export function turnEvents(lines, { data, profiles = null, checks = null, root =
   const events = [];
   for (const { call, at, result } of calls.reverse()) {
     const end = outcome(result);
-    if (EDIT_TOOLS.has(call.name)) {
+    if (isEditTool(call.name)) {
       // A rejected or failed edit changed nothing. One with no recorded result is counted: the
       // conservative reading of a file that may have changed.
       if (result?.is_error === true) continue;
-      const file = call.input?.file_path ?? call.input?.notebook_path ?? null;
+      const file = call.input?.file_path ?? call.input?.notebook_path ?? call.input?.path ?? call.input?.filePath ?? call.input?.filename ?? null;
+      // A scratch file, a blackboard artifact or a file of another project is not this project's code.
+      if (typeof file === 'string' && ignoredTarget(file, root, data)) continue;
       events.push({ type: 'edit', tool: call.name, file: typeof file === 'string' ? file : null, at });
       continue;
     }

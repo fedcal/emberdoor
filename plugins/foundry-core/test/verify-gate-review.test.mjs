@@ -8,7 +8,7 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { ensureDirs } from '../lib/foundry.mjs';
-import { loadStacks, commandEvents } from '../lib/stacks.mjs';
+import { loadStacks, commandEvents, parseTestCounts, failedTestIds } from '../lib/stacks.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const HOOKS = path.join(HERE, '..', 'hooks');
@@ -123,6 +123,149 @@ describe('H3 (#237): a run told not to run its checks is not a passing run', () 
 
   test('controls: the same commands without the option count', () => {
     for (const line of ['mvn install', 'pytest -q', 'make test', 'cargo test', 'go test ./...', 'gradle check', 'go test -run TestParse ./...', 'pytest -k "not slow"']) assert.equal(visible(line).length, 1, line);
+  });
+});
+
+const NEUTRAL = 'Ho aggiornato il modulo.';
+const cnm = (root) => metrics(root).filter((e) => e.kind === 'gate_could_not_measure' && e.gate === 'verify-before-claiming').length;
+
+describe('M1 (#238): wording does not replace the claim an edit makes', () => {
+  test('edit + lint only + "Lint is clean." is blocked: the edit still needs its test run', () => {
+    const root = project();
+    const out = stop(root, 'Lint is clean.', [user('fix it'), edit('src/a.js'), sh('npm run lint')]);
+    assert.equal(out?.decision, 'block');
+    assert.match(out.reason, /claim "done"/);
+    assert.deepEqual(receipt(root).claim.kinds.sort(), ['done', 'lint']);
+  });
+  test('with the test run too it is verified; with no edit the lint claim stands alone', () => {
+    const root = project();
+    assert.equal(stop(root, 'Lint is clean.', [user('fix it'), edit('src/a.js'), sh('npm run lint'), sh('npm test')]), null);
+    assert.equal(receipt(root).state, 'verified');
+    assert.equal(stop(root, 'Lint is clean.', [user('check it'), sh('npm run lint')]), null);
+    assert.deepEqual(receipt(root).claim.kinds, ['lint']);
+  });
+});
+
+describe('M2 (#239): code edits the gate did not see', () => {
+  const shellEdits = ["sed -i 's/a/b/' src/a.js CHANGELOG.md", 'tee src/a.js notes.md < new.js', 'touch src/a.js x.md', 'echo x > src/a.js | cat > notes.md',
+    'echo x > /tmp/..{ROOT}/src/a.js', "python3 -c \"open('src/a.py','w').write('x')\"", "node -e \"require('fs').writeFileSync('src/a.js','x')\"",
+    'git apply fix.patch', 'patch -p1 < fix.patch', 'git stash pop', 'prettier --write src', 'npx eslint --fix src'];
+  for (const line of shellEdits) {
+    test(`an edit: ${line}`, () => {
+      const root = project();
+      assert.equal(stop(root, NEUTRAL, [user('fix it'), sh(line.replace('{ROOT}', root))])?.decision, 'block');
+    });
+  }
+  test('every target of a write is an edit, not only the last', () => {
+    assert.deepEqual(commandEvents("sed -i 's/a/b/' src/a.js CHANGELOG.md", { data }).filter((e) => e.type === 'write').map((e) => e.file), ['src/a.js', 'CHANGELOG.md']);
+  });
+  test('a write through an MCP file tool is an edit', () => {
+    const root = project();
+    assert.equal(stop(root, NEUTRAL, [user('fix it'), call('mcp__filesystem__write_file', { path: 'src/a.js', content: 'x' })])?.decision, 'block');
+    assert.equal(receipt(root).lastEdit.file, 'src/a.js');
+    assert.equal(stop(root, NEUTRAL, [user('look'), call('mcp__github__create_issue', { title: 'x' })]), null, 'not every MCP tool writes a file');
+  });
+  for (const file of ['requirements.txt', 'CMakeLists.txt', 'src/handler.txt', 'src/pages/index.mdx']) {
+    test(`not documentation: ${file}`, () => {
+      const root = project();
+      assert.equal(stop(root, NEUTRAL, [user('fix it'), edit(file)])?.decision, 'block');
+    });
+  }
+  test('reading with an interpreter one-liner is not an edit', () => {
+    const root = project();
+    for (const line of ['python3 -c "print(1)"', 'node -e "console.log(process.version)"', 'node -p "1+1"']) assert.equal(stop(root, NEUTRAL, [user('look'), sh(line)]), null, line);
+  });
+});
+
+describe('M3 (#240): a compaction summary does not end the turn', () => {
+  const summary = user('This session is being continued from a previous conversation…', { isCompactSummary: true, isVisibleInTranscriptOnly: true });
+  test('an edit before the summary still belongs to the turn', () => {
+    const root = project();
+    assert.equal(stop(root, NEUTRAL, [user('fix it'), edit('src/a.js'), summary, sh('ls')])?.decision, 'block');
+  });
+  test('a passing run before the summary still backs a truthful claim', () => {
+    const root = project();
+    assert.equal(stop(root, CLAIM, [user('fix it'), edit('src/a.js'), sh('npm test'), summary]), null);
+    assert.equal(receipt(root).state, 'verified');
+  });
+  test('a reminder entry right after the prompt is not the prompt', () => {
+    const root = project();
+    assert.equal(stop(root, NEUTRAL, [user('fix it'), edit('src/a.js'), user('<system-reminder>\nnote\n</system-reminder>'), sh('ls')])?.decision, 'block');
+  });
+});
+
+describe('M4 (#241): every fail-open path records could-not-measure', () => {
+  test('an unreadable transcript, whatever the wording', () => {
+    for (const message of [NEUTRAL, CLAIM]) {
+      const root = project();
+      assert.equal(run('stop-verify.mjs', root, { hook_event_name: 'Stop', last_assistant_message: message, transcript_path: path.join(root, 'missing.jsonl') }), null);
+      assert.equal(cnm(root), 1, message);
+    }
+  });
+  test('a turn longer than the widest window, with no claim in what was read', () => {
+    const root = project();
+    const filler = { type: 'assistant', message: { role: 'assistant', content: [{ type: 'text', text: 'x'.repeat(64 * 1024) }] } };
+    assert.equal(stop(root, NEUTRAL, [user('fix it'), edit('src/a.js'), ...Array.from({ length: 80 }, () => filler)]), null);
+    assert.equal(cnm(root), 1);
+  });
+  test('with verify.unrecognised "silent" and neutral wording, nothing was to be measured', () => {
+    const root = project({ verify: { unrecognised: 'silent' } });
+    assert.equal(run('stop-verify.mjs', root, { hook_event_name: 'Stop', last_assistant_message: NEUTRAL, transcript_path: path.join(root, 'missing.jsonl') }), null);
+    assert.equal(cnm(root), 0);
+  });
+});
+
+describe('M5 (#242): runner output is parsed in linear time', () => {
+  const adversarial = { digits: '9'.repeat(400_000), newlines: '\n'.repeat(400_000), spaces: `not ok 1 - a${' '.repeat(400_000)}x`, tests: `Tests: ${'1 '.repeat(200_000)}`, bullets: ' ● '.repeat(130_000), numbered: '1) '.repeat(130_000) };
+  for (const runner of Object.keys(data.runnerPatterns)) {
+    test(`${runner}: 400 kB of adversarial output in under 300 ms`, () => {
+      for (const [label, output] of Object.entries(adversarial)) {
+        const t0 = process.hrtime.bigint();
+        parseTestCounts(runner, output, data);
+        failedTestIds(runner, output, data);
+        const ms = Number(process.hrtime.bigint() - t0) / 1e6;
+        assert.ok(ms < 300, `${runner} on ${label}: ${ms.toFixed(0)} ms`);
+      }
+    });
+  }
+  test('the summaries are still read', () => {
+    assert.deepEqual(parseTestCounts('node-test', '# tests 3\n# pass 2\n# fail 1\n# skipped 0\n', data), { passed: 2, failed: 1, skipped: 0 });
+    assert.deepEqual(parseTestCounts('pytest', '=== 1 failed, 12 passed, 2 skipped in 0.3s ===', data), { passed: 12, failed: 1, skipped: 2 });
+    assert.deepEqual(failedTestIds('node-test', 'not ok 3 - parses a date  \nnot ok 4 - rounds\n', data), ['parses a date', 'rounds']);
+    assert.deepEqual(failedTestIds('mocha', '  1) Parser reads a date\n  2) Parser rounds\n', data), ['Parser reads a date', 'Parser rounds']);
+  });
+});
+
+describe('M7 (#244): nothing to verify is not a completion claim', () => {
+  const quiet = [
+    ['a report in the scratchpad', () => call('Write', { file_path: '/private/tmp/claude-501/s/1/scratchpad/report.json', content: '{}' })],
+    ['a scratch script', () => call('Write', { file_path: '/tmp/probe.py', content: 'x' })],
+    ['a Windows temp file', () => call('Write', { file_path: 'C:\\Users\\me\\AppData\\Local\\Temp\\x.js', content: 'x' })],
+    ['a blackboard artifact', (root) => call('Write', { file_path: path.join(root, '.foundry', 'blackboard', 'w4', 'reviewer.json'), content: '{}' })],
+    ['a file outside the project', () => call('Edit', { file_path: '/somewhere/else/a.js' })],
+    ['.gitignore', () => edit('.gitignore')], ['LICENSE', () => edit('LICENSE')], ['a diagram', () => edit('docs/diagram.svg')],
+    ['mkdir', () => sh('mkdir -p build/out')], ['rm of directories', () => sh('rm -rf node_modules dist')], ['a branch switch', () => sh('git checkout main')],
+  ];
+  for (const [label, entry] of quiet) {
+    test(`not blocked: ${label}`, () => {
+      const root = project();
+      assert.equal(stop(root, NEUTRAL, [user('do it'), entry(root)]), null);
+    });
+  }
+  test('controls: deleting a source file and restoring one are edits', () => {
+    for (const line of ['rm src/a.js', 'git checkout -- src/a.js']) {
+      const root = project();
+      assert.equal(stop(root, NEUTRAL, [user('do it'), sh(line)])?.decision, 'block', line);
+    }
+  });
+  test('a project whose stack has no test command: an edit is warned about and recorded, not blocked', () => {
+    const root = project(null, { 'package.json': JSON.stringify({ scripts: { start: 'node .' } }) });
+    const out = stop(root, NEUTRAL, [user('fix it'), edit('src/a.js')]);
+    assert.equal(out?.decision, undefined);
+    assert.match(out?.systemMessage ?? '', /verify.*profiles/);
+    assert.equal(cnm(root), 1);
+    assert.equal(receipt(root).state, 'completed');
+    assert.equal(stop(root, CLAIM, [user('fix it'), edit('src/a.js')])?.decision, 'block', 'an explicit claim with nothing run is still blocked');
   });
 });
 
