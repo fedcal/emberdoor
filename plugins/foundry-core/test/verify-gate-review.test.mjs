@@ -97,6 +97,11 @@ describe('H2 (#236): only a command the line really ran, whose own exit status i
     }
   });
 
+  test('a virtual environment of the project: activated, or its tools called by path', () => {
+    for (const line of ['source .venv/bin/activate && pytest', '. venv/bin/activate && pytest -q', '.venv/bin/pytest', '.venv/bin/python -m pytest', 'venv/Scripts/pytest']) assert.equal(visible(line).length, 1, line);
+    for (const line of ['source ./evil.sh && pytest', 'source /tmp/x/.venv/bin/activate && pytest', '. ~/.bashrc && pytest', '/other/.venv/bin/pytest']) assert.deepEqual(visible(line), [], line);
+  });
+
   test('set +e and set +o pipefail undo what came before them', () => {
     assert.deepEqual(visible('set -e; set +e; npm test; true'), []);
     assert.deepEqual(visible('set -o pipefail; set +o pipefail; npm test | cat'), []);
@@ -328,6 +333,16 @@ describe('M6 (#243): the gate blocks a bounded number of times, and accepts an h
     });
   }
 
+  test('the count does not depend on the prompt id staying the same across a forced continuation', () => {
+    const root = project();
+    const entries = [user('fix it'), edit('src/a.js')];
+    assert.equal(stop(root, CLAIM, entries, { prompt_id: 'p1' })?.decision, 'block');
+    assert.equal(receipt(root).turn, 'p1');
+    assert.equal(stop(root, CLAIM, entries, { prompt_id: 'p2', ...again })?.decision, 'block');
+    assert.equal(receipt(root).blocks, 2);
+    for (const id of ['p3', 'p4', 'p1']) assert.equal(stop(root, CLAIM, entries, { prompt_id: id, ...again })?.decision, undefined, id);
+  });
+
   test('evidence on the continuation is verified, not released', () => {
     const root = project();
     assert.equal(stop(root, CLAIM, [user('fix it'), edit('src/a.js')])?.decision, 'block');
@@ -426,8 +441,14 @@ describe('lows (#246)', () => {
     fs.symlinkSync(target, path.join(d, 'main.json'));
     const out = stop(root, CLAIM, [user('fix it'), edit('src/a.js')]);
     assert.equal(fs.readFileSync(target, 'utf8'), 'keep me');
-    assert.equal(out?.decision, undefined, 'a refusal that cannot be counted is not made');
+    assert.equal(out?.decision, 'block', 'an unwritable store does not switch the gate off');
     assert.equal(metrics(root).some((e) => e.kind === 'gate_could_not_measure' && /receipt could not be stored/.test(e.note)), true);
+    for (let n = 0; n < 3; n += 1) {
+      const next = stop(root, CLAIM, [user('fix it'), edit('src/a.js')], { stop_hook_active: true });
+      assert.equal(next?.decision, undefined, 'without the store the gate refuses once, then releases');
+      assert.match(next?.systemMessage ?? '', /not verified/);
+    }
+    assert.equal(fs.readFileSync(target, 'utf8'), 'keep me');
   });
 
   test('L2: a receipt is private to the user and holds no secret from the command line', { skip: process.platform === 'win32' }, () => {

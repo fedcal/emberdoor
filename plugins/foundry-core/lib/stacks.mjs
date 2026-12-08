@@ -350,7 +350,7 @@ function neutralised(name, args, data) {
  */
 const trustedPath = (raw) => {
   const w = toPosix(String(raw ?? ''));
-  return !w.includes('/') || /^(?:\.\/)?(?:(?:node_modules\/\.bin|vendor\/bin|bin)\/)?[\w.@+-]+$/.test(w);
+  return !w.includes('/') || /^(?:\.\/)?(?:(?:node_modules\/\.bin|vendor\/bin|bin|\.?venv\/(?:bin|Scripts))\/)?[\w.@+-]+$/.test(w);
 };
 const samePath = (a, b) => toPosix(String(a ?? '')).replace(/^\.\//, '') === toPosix(String(b ?? '')).replace(/^\.\//, '');
 
@@ -389,6 +389,10 @@ const COMPOUND = new Set(['!', 'if', 'then', 'else', 'elif', 'fi', 'while', 'unt
 // Commands that change what a later word means or what the line's exit status is.
 const REWIRES = new Set(['trap', 'alias', 'unalias', 'eval', 'source', '.', 'shopt', 'enable', 'hash', 'exit', 'return']);
 const SHELLS = new Set(['sh', 'bash', 'zsh', 'dash', 'ksh']);
+
+/** `source .venv/bin/activate`: sourcing a virtual environment of the project is how its tools are reached. */
+const activates = (sg) => (sg.name === 'source' || sg.name === '.') && sg.args.length === 1
+  && /^(?:\.\/)?(?:[\w.-]+\/)?\.?venv\/(?:bin|Scripts)\/activate(?:\.(?:sh|fish|csh|ps1))?$/.test(toPosix(sg.args[0]));
 
 /** The word that names the command of a segment, and whether a compound word comes before it. */
 function headOf(ws) {
@@ -551,7 +555,7 @@ export function commandEvents(line, { data = loadStacks(), profiles = null, chec
   const segs = segments.map((ws, k) => ({ ...parse(ws), raw: heads[k].raw }));
   // Default deny: unless the line is plain commands, nothing in it has a visible exit status.
   const opaque = lineHazard(String(line ?? '')) !== null || heads.some((h) => h.compound)
-    || segs.some((sg) => REWIRES.has(sg.name) || COMPOUND.has(sg.name)) || meta.some((m) => m.pre || m.end === '(' || m.end === ')' || m.end === '`');
+    || segs.some((sg) => (REWIRES.has(sg.name) && !activates(sg)) || COMPOUND.has(sg.name)) || meta.some((m) => m.pre || m.end === '(' || m.end === ')' || m.end === '`');
   const inside = (t) => !root || (isAbsolute(t) ? `${toPosix(t)}/`.startsWith(`${toPosix(root).replace(/\/+$/, '')}/`) : !/^\.\.(?:\/|$)/.test(path.posix.normalize(t)));
   let elsewhere = false;
   const state = { cwd: '' };

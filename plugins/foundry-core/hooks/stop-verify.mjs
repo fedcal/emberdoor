@@ -54,8 +54,10 @@ const slot = event === 'SubagentStop' ? String(input.agent_id || anonymous()) : 
 let priorBlocks = 0;
 if (input.stop_hook_active === true) {
   const previous = readReceipts(root, input.session_id).find((r) => r.slot === slot)?.receipt;
-  const sameTurn = typeof previous?.turn === 'string' && typeof input.prompt_id === 'string' ? previous.turn === input.prompt_id : true;
-  if (previous && sameTurn && Number.isInteger(previous.blocks)) priorBlocks = previous.blocks;
+  // The stored count is taken whatever prompt id the receipt carries: whether the runtime keeps
+  // the id across a forced continuation has not been observed, and a count that reset on a new
+  // id would let the gate refuse without end. `turn` in the receipt is a record, not a key.
+  if (previous && Number.isInteger(previous.blocks)) priorBlocks = previous.blocks;
 }
 let result;
 try {
@@ -93,9 +95,13 @@ if (result.outcome === 'released') {
   emit({ systemMessage: `Foundry gate \`${GATE}\`: this turn ended without verification. The gate refused the stop ${MAX_BLOCKS} times and no passing check followed; the work is recorded as reported, not verified.` });
 }
 if (result.outcome !== 'blocked') noOpinion();
-// The count of refusals lives in the stored receipt. A refusal that cannot be counted could
-// repeat without bound, so it is not made.
-if (!stored) noOpinion();
+// The count of refusals lives in the stored receipt. When it cannot be stored the first stop is
+// still refused — an unwritable store must not switch the gate off — and a forced continuation
+// is released with a warning: one refusal, and no more, without the store.
+if (!stored && input.stop_hook_active === true) {
+  recordMetric(root, { kind: 'gate_blocks_exhausted', gate: GATE, note: 'the receipt store is not writable: refusals cannot be counted' });
+  emit({ systemMessage: `Foundry gate \`${GATE}\`: this turn ended without verification. The gate could not store its receipt under .foundry/scratch/receipts, so it refused the stop once and released it; the work is not verified.` });
+}
 
 recordMetric(root, { kind: 'gate_blocked', gate: GATE, ...(event === 'SubagentStop' ? { agent: input.agent_type } : {}) });
 const subject = result.receipt.claim.source === 'lexicon'
