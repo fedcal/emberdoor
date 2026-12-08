@@ -158,6 +158,7 @@ Cosa non può fare:
 - Non vede uno strumento che non è né una shell né Write, Edit o NotebookEdit, come lo strumento per i file di un server MCP.
 - Una forma di shell fuori dal corpus misurato può passare: un percorso costruito dentro un programma, un file di script che scrive il file da sé, una variabile impostata in un comando precedente.
 - Una cartella sopra la cartella di configurazione può essere spostata o sostituita senza nominare il file (`mv ~/.config ~/.config.old`).
+- Un comando di shell più lungo di 100.000 caratteri non viene letto. In un progetto inizializzato con l'enforcement attivo viene negato senza essere letto ([command-too-long](/foundry/it/reference/gates/command-too-long/)); in un progetto che non ha mai eseguito `foundry init`, o con `enforcement: "off"`, passa senza essere letto, anche se contiene un file dei livelli.
 - Su WSL `/etc/foundry` può essere scrivibile dall'utente, come la documentazione di Claude Code segnala per `/etc/claude-code`; un amministratore della macchina può sempre modificare il file gestito.
 
 ## Override

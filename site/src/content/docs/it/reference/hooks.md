@@ -39,7 +39,9 @@ Cinque di essi possono bloccare. Gli altri iniettano contesto o registrano una m
 <!-- /gen:events -->
 
 Ogni guardia legge `.foundry/config.json`. Quando `enforcement` è `off`, ogni guardia restituisce
-subito nessuna opinione. Quando è `warn`, `guard-bash` degrada il diniego a un `ask` su
+subito nessuna opinione, tranne che per una scrittura su un file di configurazione di Foundry, su
+cui `guard-write` chiede ancora conferma e che `guard-bash` nega ancora
+([perché](/foundry/it/concepts/gates/#i-file-dei-livelli-di-configurazione-sono-sempre-sotto-gate)). Quando è `warn`, `guard-bash` degrada il diniego a un `ask` su
 `PreToolUse`, ma non su `PreSkillShellCommand`: un comando iniettato non può chiedere conferma e
 Claude Code tratta `ask` come un diniego, quindi nega e spiega perché. I rilevatori di segreti
 continuano a negare. `subagent-firewall` e `stop-verify` sono governati dalle proprie
@@ -415,7 +417,7 @@ scrittura di una metrica non fa mai fallire un hook.
 | `session-end.mjs` | gli eventi d'uso in `.foundry/metrics/`, `tokenBudgets` | metrica `session_end`, con `budgetWarnings` se un budget è superato; lo stesso avviso su stderr |
 | `model-switch.mjs` | il payload di `PostModelSwitch` | metrica `model_switch` |
 
-Con `enforcement: "off"`, o prima di `foundry init`, gli hook bloccanti non esprimono alcun parere e non scrivono nulla.
+Con `enforcement: "off"`, o prima di `foundry init`, gli hook bloccanti non esprimono alcun parere e non scrivono nulla, tranne che per una scrittura su un file di configurazione di Foundry ([Gate](/foundry/it/concepts/gates/#i-file-dei-livelli-di-configurazione-sono-sempre-sotto-gate)).
 
 ## Override
 
@@ -457,7 +459,8 @@ firewall di contesto (alza `handoffSummaryTokenBudget`) e `verify-before-claimin
 | Percorsi protetti diversi | sostituisci `protectedPaths` |
 | Ritorni dei subagent più grandi | alza `handoffSummaryTokenBudget` |
 
-`enforcement: off` disattiva tutte e quattro le guardie. `warn` addolcisce solo le regole Bash, e
+`enforcement: off` disattiva tutte e quattro le guardie, tranne che per le scritture sui file di
+configurazione di Foundry, che restano con richiesta di conferma (Write, Edit) e negate (shell). `warn` addolcisce solo le regole Bash, e
 solo per le chiamate allo strumento Bash (un comando iniettato da una skill non può chiedere
 conferma, quindi resta negato): non
 spegne il controllo di completamento né il context firewall, perché quelli hanno impostazioni

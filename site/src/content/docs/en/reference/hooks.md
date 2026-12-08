@@ -39,7 +39,9 @@ Five of them can block. The rest inject context or record a metric.
 <!-- /gen:events -->
 
 Every guard reads `.foundry/config.json`. When `enforcement` is `off`, every guard returns no
-opinion immediately. When it is `warn`, `guard-bash` downgrades a denial to an `ask` on
+opinion immediately, except for a write to a Foundry configuration file, which `guard-write` still
+asks about and `guard-bash` still denies
+([why](/foundry/en/concepts/gates/#configuration-layer-files-are-always-gated)). When it is `warn`, `guard-bash` downgrades a denial to an `ask` on
 `PreToolUse` — but not on `PreSkillShellCommand`, where an injected command cannot prompt and
 Claude Code treats `ask` as deny, so it denies and says why. The secret detectors still deny. `subagent-firewall` and `stop-verify` are governed by their own settings —
 `handoffSummaryTokenBudget` and `verifyOnStop` — and are switched off only by `enforcement: off`.
@@ -410,7 +412,7 @@ Paths are relative to the project root. "Metric" means one line appended to `.fo
 | `session-end.mjs` | `.foundry/metrics/` usage events, `tokenBudgets` | metric `session_end`, with `budgetWarnings` when a budget is exceeded; the same warning on stderr |
 | `model-switch.mjs` | the `PostModelSwitch` payload | metric `model_switch` |
 
-Under `enforcement: "off"`, or before `foundry init`, the blocking hooks return no opinion and write nothing.
+Under `enforcement: "off"`, or before `foundry init`, the blocking hooks return no opinion and write nothing, except for a write to a Foundry configuration file ([Gates](/foundry/en/concepts/gates/#configuration-layer-files-are-always-gated)).
 
 ## Overrides
 
@@ -451,7 +453,8 @@ Not overridable per rule: credential detection (fix the value instead), the cont
 | Different protected paths | replace `protectedPaths` |
 | Larger subagent returns | raise `handoffSummaryTokenBudget` |
 
-`enforcement: off` disables all four guards. `warn` softens only the Bash rules, and only for
+`enforcement: off` disables all four guards, except for writes to Foundry's own configuration
+files, which stay asked (Write, Edit) and denied (shell). `warn` softens only the Bash rules, and only for
 Bash tool calls — a skill-injected command cannot prompt, so it is still denied; it does not
 switch off the completion check or the context firewall, because those have their own settings and
 a level called "warn" should not silently disable a gate whose own flag says it is on. Context
