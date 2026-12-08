@@ -15,10 +15,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {
-  readGateInput, failClosedOnCrash, setGateCwd, toolInputOf, payloadCwd, failClosed, gatePolicy, projectRoot, policyOverride, decide, noOpinion, recordMetric,
+  readGateInput, addContext, failClosedOnCrash, setGateCwd, toolInputOf, payloadCwd, failClosed, gatePolicy, projectRoot, policyOverride, decide, noOpinion, recordMetric,
 } from '../lib/foundry.mjs';
 import { gateRuntimeBlock } from '../lib/preflight.mjs';
-import { isKnown, sessionDirName } from '../lib/read-ledger.mjs';
+import { isKnownAnywhere, sessionDirName } from '../lib/read-ledger.mjs';
 import {
   SWITCHBOARD, writeNames, secretExempt, findSecret, secretReason, protectedGlob, protectedReason, switchboardReason,
 } from '../lib/write-rules.mjs';
@@ -114,7 +114,14 @@ if (cfg.readBeforeWrite !== false && sessionDirName(input.session_id)) {
   const target = path.resolve(sessionCwd, file);
   let exists = false;
   try { exists = fs.statSync(target).isFile(); } catch { /* a new file is never gated */ }
-  if (exists && !isKnown(stateRoot, input.session_id, target) && !policyOverride(policy, 'read-before-write')) {
+  if (exists && !isKnownAnywhere(stateRoot, input.session_id, target) && !policyOverride(policy, 'read-before-write')) {
+    // M100: an Edit replaces only an exact `old_string` the agent supplied, so content it never
+    // saw cannot be overwritten by it; the question is worth asking only for a whole-file Write.
+    // An Edit is a warning in the model's context, recorded as `gate_warned`, never an `ask`.
+    if (tool === 'Edit') {
+      recordMetric(root, { kind: 'gate_warned', gate: 'read-before-write', file: rel });
+      addContext('PreToolUse', `Foundry gate \`read-before-write\`: \`${rel}\` was not read in this session. This Edit replaces only the exact text it names, so it proceeds; read the file first if you are unsure of its content.`);
+    }
     recordMetric(root, { kind: 'gate_escalated', gate: 'read-before-write', file: rel });
     decide('PreToolUse', 'ask',
       `\`${rel}\` already exists and has not been read in this session, so this write would replace content that was never seen.\n` +
