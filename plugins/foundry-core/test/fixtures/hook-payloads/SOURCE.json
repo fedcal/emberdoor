@@ -1,0 +1,13 @@
+{
+  "capturedWith": "Claude Code 2.1.339, headless (claude -p), model alias haiku, one prompt that launches one general-purpose subagent",
+  "capturedOn": "2026-12-08",
+  "how": "a command hook on Stop, SubagentStop and PostToolUse (matcher Agent|Task) wrote its stdin to a file; SubagentStop fired first, then PostToolUse, then Stop",
+  "scrubbed": "session, prompt, agent and tool-use ids are replaced by stable placeholders; paths by /work/project and /home/user/.claude/projects/-work-project; usage figures and hashes removed; transcript entries keep only type, isMeta, isSidechain, toolEndsTurn, timestamp, ids and message role/content, with text over 40 characters and every system reminder replaced by the word scrubbed; entries of other types keep their type only",
+  "files": {
+    "stop.json": "the Stop payload",
+    "subagent-stop.json": "the SubagentStop payload \u2014 note: no last_assistant_message",
+    "post-tool-use-agent.json": "the PostToolUse payload of the Agent tool",
+    "parent-transcript.jsonl": "the main session transcript (transcript_path)",
+    "agent-transcript.jsonl": "the subagent transcript (agent_transcript_path)"
+  }
+}

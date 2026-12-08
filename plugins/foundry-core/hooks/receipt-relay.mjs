@@ -23,9 +23,14 @@ const pending = readReceipts(root, input.session_id).filter(({ receipt, file }) 
   && !['verified', 'accepted'].includes(receipt.state) && !fs.existsSync(`${file}.relayed`));
 if (!pending.length) noOpinion();
 
+// PostToolUse of the Agent tool names the agent that returned (tool_response.agentId, observed in
+// Claude Code 2.1.339); its receipt slot is that id. A receipt left by a background agent that
+// stopped earlier is relayed with it rather than never.
+const returned = typeof input.tool_response?.agentId === 'string' ? input.tool_response.agentId : null;
+pending.sort((a, b) => Number(b.slot === returned) - Number(a.slot === returned));
 const lines = pending.map(({ receipt, slot }) => {
   const what = receipt.state === 'blocked' ? receipt.reason : 'it stopped without running a verification command after its last edit';
-  return `- ${receipt.agent ?? 'subagent'} (${slot}): ${receipt.state} — ${what}`;
+  return `- ${receipt.agent ?? 'subagent'} (${slot}${slot === returned ? ', the agent that just returned' : ''}): ${receipt.state} — ${what}`;
 });
 for (const { file } of pending) {
   try { fs.writeFileSync(`${file}.relayed`, ''); } catch { /* told again next time rather than never */ }

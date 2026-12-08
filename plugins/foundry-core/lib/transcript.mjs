@@ -70,7 +70,8 @@ function outcome(result) {
  * The walk goes backwards from the end and stops at the user message that opened the turn: a
  * verification run in an earlier turn is not evidence about the claim being made now.
  *
- * @returns {{events: Array, reachedTurnStart: boolean, userText: string, parsed: number}}
+ * @returns {{events: Array, reachedTurnStart: boolean, userText: string, finalText: string, parsed: number}}
+ * finalText: the last assistant text of the turn, or the `message` of its SubagentHandback call.
  * events: `{type:'edit', tool, file, at}` and
  *         `{type:'run', kind, runner, command, exitCode, masked, at, tests, failed}`.
  */
@@ -79,12 +80,17 @@ export function turnEvents(lines, { data, profiles = null, checks = null } = {})
   const calls = [];
   let reachedTurnStart = false;
   let userText = '';
+  let finalText = null;
   let parsed = 0;
   for (let i = lines.length - 1; i >= 0; i -= 1) {
     let entry;
     try { entry = JSON.parse(lines[i]); } catch { continue; }
     if (entry === null || typeof entry !== 'object') continue;
     parsed += 1;
+    // A transcript also holds records that wrap a message without being a turn of the
+    // conversation (`api-request-blob` carries role "user" and the same tool results; observed in
+    // Claude Code 2.1.339). Only user and assistant entries are read; one with no type is, too.
+    if (typeof entry.type === 'string' && entry.type !== 'user' && entry.type !== 'assistant') continue;
     const role = entry.message?.role ?? entry.role;
     const content = entry.message?.content ?? entry.content ?? '';
     const blocks = Array.isArray(content) ? content : [];
@@ -93,6 +99,15 @@ export function turnEvents(lines, { data, profiles = null, checks = null } = {})
       if (c?.type === 'tool_result' && c.tool_use_id) { results.set(c.tool_use_id, c); carriesResult = true; }
     }
     if (role === 'user' && !carriesResult && entry.isMeta !== true) { reachedTurnStart = true; userText = textOf(content); break; }
+    // What the turn ends on: its last text, or the report a subagent hands back through a tool.
+    if (finalText === null && role === 'assistant') {
+      for (let b = blocks.length - 1; b >= 0 && finalText === null; b -= 1) {
+        const c = blocks[b];
+        if (c?.type === 'text' && typeof c.text === 'string' && c.text.trim()) finalText = c.text;
+        else if (c?.type === 'tool_use' && c.name === 'SubagentHandback' && typeof c.input?.message === 'string') finalText = c.input.message;
+      }
+      if (finalText === null && typeof content === 'string' && content.trim()) finalText = content;
+    }
     for (let b = blocks.length - 1; b >= 0; b -= 1) {
       const c = blocks[b];
       if (c?.type === 'tool_use' && typeof c.name === 'string') calls.push({ call: c, at: typeof entry.timestamp === 'string' ? entry.timestamp : null, result: c.id ? results.get(c.id) : undefined });
@@ -124,5 +139,5 @@ export function turnEvents(lines, { data, profiles = null, checks = null } = {})
       });
     }
   }
-  return { events, reachedTurnStart, userText, parsed };
+  return { events, reachedTurnStart, userText, finalText: finalText ?? '', parsed };
 }

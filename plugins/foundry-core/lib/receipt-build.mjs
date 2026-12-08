@@ -85,8 +85,11 @@ function why(kind, requires, runs, lastEdit) {
  */
 export function evaluate({ input, root, cfg, now = new Date(), git = true, tddLevel = null }) {
   const event = input.hook_event_name === 'SubagentStop' ? 'SubagentStop' : input.hook_event_name === 'replay' ? 'replay' : 'Stop';
-  const message = String(input.last_assistant_message || '');
-  const lexical = detectClaim(message);
+  let message = String(input.last_assistant_message || '');
+  let lexical = detectClaim(message);
+  // SubagentStop carries no last_assistant_message when the agent ends on a SubagentHandback call
+  // (observed, Claude Code 2.1.339): what it reported is then read from its transcript.
+  const fromTranscript = message.trim() === '';
   const quiet = (outcome) => ({ outcome, receipt: null, reason: null, advice: null, tdd: 'allow' });
   const unmeasured = () => quiet(lexical.explicit ? 'could-not-measure' : 'silent');
   const transcript = event === 'SubagentStop' ? input.agent_transcript_path || input.transcript_path : input.transcript_path;
@@ -120,7 +123,9 @@ export function evaluate({ input, root, cfg, now = new Date(), git = true, tddLe
     return { claim, runs, ranClean, lastEdit: lastEditAt >= 0 ? events[lastEditAt] : null, unbacked: claim ? claim.kinds.filter((k) => !backs(k)) : [] };
   };
 
+  const adopt = (t) => { if (fromTranscript) { message = t.finalText; lexical = detectClaim(message); } };
   let turn = read(tail);
+  adopt(turn);
   let judged = judge(turn);
   // A claim the small window already backs is settled: whatever is older came before the passing
   // run. Anything else — a block, or a turn that seems to claim nothing — is decided only after
@@ -128,6 +133,7 @@ export function evaluate({ input, root, cfg, now = new Date(), git = true, tddLe
   if (!turn.reachedTurnStart && tail.truncated && !(judged.claim && !judged.unbacked.length)) {
     try { tail = readTail(transcript, { maxBytes: TAIL_BYTES_WIDE }); } catch { return unmeasured(); }
     turn = read(tail);
+    adopt(turn);
     judged = judge(turn);
   }
   if (!turn.parsed) return unmeasured();
