@@ -119,6 +119,7 @@ un'impostazione sconosciuta, e lo è anche una chiave dichiarata il cui plugin �
 | `business.actionLedger` | `boolean` | `foundry-business` | `hooks/action-ledger.mjs` | `config.json: "business.actionLedger" must be true or false, got null — declared by foundry-business` |
 | `business.actionClasses` | `object` | `foundry-business` | `hooks/action-ledger.mjs` | `config.json: "business.actionClasses" must be an object, got null — declared by foundry-business` |
 | `business.authorisation` | `string or object` | `foundry-business` | `hooks/action-ledger.mjs` | `config.json: "business.authorisation" must be a string or an object, got null — declared by foundry-business` |
+| `business.fleetLint` | `object` | `foundry-business` | `scripts/fleet-lint.mjs` | `config.json: "business.fleetLint" must be an object, got null — declared by foundry-business` |
 | `growth.claimGuard` | `boolean` | `foundry-growth` | `hooks/guard-claims.mjs` | `config.json: "growth.claimGuard" must be true or false, got null — declared by foundry-growth` |
 <!-- /gen:pluginKeys -->
 
@@ -221,7 +222,7 @@ db/migrations/**
 }
 ```
 
-- `"locked"` tiene la chiave al valore del team, o a quello predefinito quando il file del team non la imposta. Per una chiave che accende una protezione è un minimo: un livello personale può essere più severo, mai più permissivo. Una `protectedPaths`, `connectors.toolClasses.outward` o `.irreversible` bloccata può solo crescere (le voci del team più quelle personali); una `connectors.toolClasses.read` o `.local` bloccata, e ogni chiave senza un ordine come `indexTokenBudget`, resta quella del team.
+- `"locked"` tiene la chiave al valore del team, o a quello predefinito quando il file del team non la imposta. Per una chiave che accende una protezione è un minimo: un livello personale può essere più severo, mai più permissivo. Una `protectedPaths`, `connectors.toolClasses.outward` o `connectors.toolClasses.irreversible` bloccata può solo crescere (le voci del team più quelle personali); una `connectors.toolClasses.read` o `connectors.toolClasses.local` bloccata, e ogni chiave senza un ordine come `indexTokenBudget`, resta quella del team.
 - `{ "min": VALORE }` vale per `enforcement`, `lateralStrike`, `runtime.unsupported`, `handoffSummaryTokenBudget` e `scale`: un livello personale può scendere fino a `VALORE` e non oltre.
 - Un blocco che Foundry non sa leggere (un valore sconosciuto, un `min` su una chiave senza ordine) viene segnalato e vale come `"locked"`. `locks` in un livello personale non blocca nulla e viene segnalato.
 

@@ -115,6 +115,7 @@ unknown setting, and so is a declared key whose plugin is disabled.
 | `business.actionLedger` | `boolean` | `foundry-business` | `hooks/action-ledger.mjs` | `config.json: "business.actionLedger" must be true or false, got null — declared by foundry-business` |
 | `business.actionClasses` | `object` | `foundry-business` | `hooks/action-ledger.mjs` | `config.json: "business.actionClasses" must be an object, got null — declared by foundry-business` |
 | `business.authorisation` | `string or object` | `foundry-business` | `hooks/action-ledger.mjs` | `config.json: "business.authorisation" must be a string or an object, got null — declared by foundry-business` |
+| `business.fleetLint` | `object` | `foundry-business` | `scripts/fleet-lint.mjs` | `config.json: "business.fleetLint" must be an object, got null — declared by foundry-business` |
 | `growth.claimGuard` | `boolean` | `foundry-growth` | `hooks/guard-claims.mjs` | `config.json: "growth.claimGuard" must be true or false, got null — declared by foundry-growth` |
 <!-- /gen:pluginKeys -->
 
@@ -217,7 +218,7 @@ db/migrations/**
 }
 ```
 
-- `"locked"` holds the key at the team's value, or at the default when the team file sets none. For a key that switches a protection that is a floor: a personal layer may be stricter, never looser. A locked `protectedPaths`, `connectors.toolClasses.outward` or `.irreversible` only grows (the team's entries plus the personal ones); a locked `connectors.toolClasses.read` or `.local`, and any key without an order such as `indexTokenBudget`, stays the team's.
+- `"locked"` holds the key at the team's value, or at the default when the team file sets none. For a key that switches a protection that is a floor: a personal layer may be stricter, never looser. A locked `protectedPaths`, `connectors.toolClasses.outward` or `connectors.toolClasses.irreversible` only grows (the team's entries plus the personal ones); a locked `connectors.toolClasses.read` or `connectors.toolClasses.local`, and any key without an order such as `indexTokenBudget`, stays the team's.
 - `{ "min": VALUE }` is for `enforcement`, `lateralStrike`, `runtime.unsupported`, `handoffSummaryTokenBudget` and `scale`: a personal layer may go down to `VALUE` and no further.
 - A lock Foundry cannot read (an unknown value, a `min` on a key that has no order) is reported and reads as `"locked"`. `locks` in a personal layer locks nothing and is reported.
 

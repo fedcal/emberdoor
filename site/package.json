@@ -13,6 +13,7 @@
     "postbuild": "node scripts/check-meta.mjs",
     "refresh:tests": "node scripts/refresh-test-count.mjs",
     "check:links": "node scripts/check-links.mjs",
+    "check:keys": "node scripts/check-config-keys.mjs",
     "preview": "astro preview",
     "check": "astro check"
   },

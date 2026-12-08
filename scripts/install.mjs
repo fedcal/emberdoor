@@ -70,13 +70,16 @@ console.log(`  mode:    ${mode}`);
 console.log(`  profile: ${profile ? profile.id : '(none)'}`);
 console.log(`  plugins: ${plugins.join(', ')}\n`);
 
-if (args['dry-run']) {
-  console.log('Dry run: nothing was written.');
-  process.exit(0);
-}
+// --dry-run runs the whole install with every write replaced by a line that names it (ROADMAP
+// M95): each file it would create, copy or rewrite, each hook and each settings edit. The same
+// code decides what to print and what to write, so the two cannot drift; the only writers are
+// mkdir(), writeJson(), writeText(), copyFile() and `foundry init`, and each checks DRY.
+const DRY = Boolean(args['dry-run']);
+const did = (verb) => (DRY ? `would ${verb}` : verb === 'write' ? 'wrote' : verb === 'copy' ? 'copied' : `${verb}d`);
+if (DRY) console.log('Dry run: every line below is something a real run would do. Nothing is written.\n');
 
 const claudeDir = path.join(target, '.claude');
-fs.mkdirSync(claudeDir, { recursive: true });
+mkdir(claudeDir);
 const settingsPath = path.join(claudeDir, 'settings.json');
 merged.settings.created = !fs.existsSync(settingsPath);
 const settings = readJson(settingsPath) || {};
@@ -110,10 +113,19 @@ if (profile) {
 }
 
 writeJson(settingsPath, settings);
-console.log(`  wrote ${path.relative(target, settingsPath)}`);
+console.log(`  ${did('write')} ${toPosix(path.relative(target, settingsPath))}`);
+if (DRY) {
+  // Every edit to a file the project owns, one per line.
+  if (merged.settings.marketplace) console.log('    + extraKnownMarketplaces.foundry (github: fedcal/foundry)');
+  for (const k of merged.settings.enabledPlugins) console.log(`    + enabledPlugins: ${k}`);
+  for (const h of merged.settings.hooks) {
+    const [, command, hookArgs] = JSON.parse(h.key);
+    console.log(`    + hook on ${h.event}: ${[command, ...hookArgs].join(' ')}`);
+  }
+}
 
 // Foundry project state
-runFoundry(['init']);
+if (DRY) describeInit(); else runFoundry(['init']);
 if (profile?.foundryConfig) {
   const cfgPath = path.join(target, '.foundry', 'config.json');
   const currentCfg = readJson(cfgPath) || {};
@@ -121,7 +133,8 @@ if (profile?.foundryConfig) {
   withheld.push(...gc.withheld);
   edits = withheldEdits({ applied: gc.config, wanted: profile.foundryConfig, current: currentCfg, perms: profile.permissions, currentPerms: settings.permissions });
   writeJson(cfgPath, gc.config);
-  console.log(`  wrote ${path.relative(target, cfgPath)}`);
+  console.log(`  ${did('write')} ${toPosix(path.relative(target, cfgPath))}`);
+  if (DRY) for (const [key, value] of Object.entries(gc.config)) if (JSON.stringify(currentCfg[key]) !== JSON.stringify(value)) console.log(`    + ${key}: ${JSON.stringify(value)}`);
 }
 
 if (withheld.length) {
@@ -142,7 +155,7 @@ if (failed) {
   console.error('\nInstall finished with errors — see above. State may be incomplete.');
   process.exitCode = 1;
 } else {
-  console.log('\nDone.');
+  console.log(DRY ? '\nDry run: nothing was written.' : '\nDone.');
 }
 if (mode === 'marketplace') {
   console.log('\nIn Claude Code, run:');
@@ -162,8 +175,8 @@ if (profile?.notes?.length) {
 function installLocally() {
   const agentsDir = path.join(claudeDir, 'agents');
   const skillsDir = path.join(claudeDir, 'skills');
-  fs.mkdirSync(agentsDir, { recursive: true });
-  fs.mkdirSync(skillsDir, { recursive: true });
+  mkdir(agentsDir);
+  mkdir(skillsDir);
 
   let agents = 0;
   let skills = 0;
@@ -209,7 +222,10 @@ function installLocally() {
       // is redirected to a project-local directory rather than left as an unresolved literal.
       const raw = fs.readFileSync(mcpFile, 'utf8');
       const dataDir = path.join(target, '.foundry', 'plugin-data', plugin);
-      if (raw.includes('${CLAUDE_PLUGIN_DATA}')) fs.mkdirSync(dataDir, { recursive: true });
+      if (raw.includes('${CLAUDE_PLUGIN_DATA}')) {
+        mkdir(dataDir);
+        if (DRY && !fs.existsSync(dataDir)) console.log(`  would create the directory ${toPosix(path.relative(target, dataDir))}/`);
+      }
       const parsed = resolveMacros(JSON.parse(raw), { CLAUDE_PLUGIN_ROOT: root, CLAUDE_PLUGIN_DATA: dataDir });
       Object.assign(mcpServers, parsed.mcpServers || {});
     }
@@ -222,10 +238,11 @@ function installLocally() {
     const existing = readJson(mcpPath) || {};
     merged.mcp.servers = Object.keys(mcpServers).filter((name) => !(name in (existing.mcpServers || {})));
     writeJson(mcpPath, { ...existing, mcpServers: { ...(existing.mcpServers || {}), ...mcpServers } });
-    console.log(`  wrote ${path.relative(target, mcpPath)}`);
+    console.log(`  ${did('write')} ${toPosix(path.relative(target, mcpPath))}`);
+    if (DRY) for (const name of Object.keys(mcpServers)) console.log(`    + mcpServers.${name}${merged.mcp.servers.includes(name) ? '' : ' (replaces the entry of the same name)'}`);
   }
 
-  console.log(`  copied ${agents} agents and ${skills} skills into ${path.relative(target, claudeDir)}`);
+  console.log(`  ${did('copy')} ${agents} agents and ${skills} skills into ${path.relative(target, claudeDir)}`);
   console.log('  note: local mode pins this copy. Re-run the installer to update.');
 }
 
@@ -288,9 +305,29 @@ function wireClaudeMd() {
     console.log('  CLAUDE.md already references Foundry, left unchanged');
     return;
   }
-  fs.writeFileSync(file, current ? `${current.trimEnd()}\n\n${block}\n` : `${block}\n`);
+  writeText(file, current ? `${current.trimEnd()}\n\n${block}\n` : `${block}\n`);
   merged.claudeMd = true;
-  console.log(`  ${current ? 'updated' : 'created'} ${path.relative(target, file)}`);
+  console.log(`  ${did(current ? 'update' : 'create')} ${path.relative(target, file)}${DRY ? ' (a "## Foundry" section of 6 lines)' : ''}`);
+}
+
+/**
+ * What `foundry init` would do, read from the target without running it: the dry run of the one
+ * step this script delegates. The list is init's own (bin/foundry.mjs, init): the state
+ * directories, the two files it creates when missing, the index it rebuilds and its .gitignore
+ * entries; test/install-dry-run.test.mjs compares it with what a real run leaves behind.
+ */
+function describeInit() {
+  const base = path.join(target, '.foundry');
+  console.log(`  would run \`foundry init\` in ${target}:`);
+  for (const dir of ['', 'scratch', 'memory', 'memory/facts', 'runbooks', 'blackboard', 'metrics']) {
+    if (!fs.existsSync(path.join(base, dir))) console.log(`    would create the directory .foundry/${dir}${dir ? '/' : ''}`);
+  }
+  for (const file of ['config.json', 'overrides.json']) {
+    console.log(`    would ${fs.existsSync(path.join(base, file)) ? 'keep' : 'create'} .foundry/${file}`);
+  }
+  console.log('    would write .foundry/memory/INDEX.md (rebuilt from the facts)');
+  const gitignore = path.join(target, '.gitignore');
+  console.log(`    would ${fs.existsSync(gitignore) ? 'append to' : 'create'} .gitignore (Foundry's session-local entries, when missing)`);
 }
 
 function runFoundry(cliArgs) {
@@ -311,7 +348,7 @@ function runFoundry(cliArgs) {
 }
 
 function copyTree(from, to, plugin, rel) {
-  fs.mkdirSync(to, { recursive: true });
+  mkdir(to);
   for (const entry of fs.readdirSync(from, { withFileTypes: true })) {
     const src = path.join(from, entry.name);
     const dst = path.join(to, entry.name);
@@ -336,10 +373,11 @@ function copyRecorded(src, dst, plugin, rel) {
   }
   const before = previous?.files?.find((f) => f.path === recordedPath);
   const preexisting = before ? Boolean(before.preexisting) : fs.existsSync(dst);
-  fs.copyFileSync(src, dst);
+  if (DRY) console.log(`  would copy ${recordedPath}${fs.existsSync(dst) ? ' (overwrites the file there)' : ''}`);
+  else fs.copyFileSync(src, dst);
   recordedFiles.set(recordedPath, {
     path: recordedPath,
-    sha256: sha256(fs.readFileSync(dst)),
+    sha256: sha256(fs.readFileSync(DRY ? src : dst)),
     source: { plugin, rel },
     ...(preexisting ? { preexisting: true } : {}),
   });
@@ -385,7 +423,7 @@ function writeInstallState() {
     return;
   }
   writeJson(stateFile, state);
-  console.log(`  wrote ${toPosix(STATE_REL)} (${state.files.length} files recorded)`);
+  console.log(`  ${did('write')} ${toPosix(STATE_REL)} (${state.files.length} files recorded)`);
 }
 
 /** Context profile ids. profiles/scales.json is the scale axis (M16), not a profile. */
@@ -439,9 +477,16 @@ function mergePermissions(current, add) {
 
 function unique(list) { return [...new Set(list)]; }
 function readJson(file) { try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return null; } }
+// The only writers. Each does nothing in a dry run; its caller prints the line.
+function mkdir(dir) {
+  if (!DRY) fs.mkdirSync(dir, { recursive: true });
+}
+function writeText(file, text) {
+  if (!DRY) fs.writeFileSync(file, text);
+}
 function writeJson(file, data) {
-  fs.mkdirSync(path.dirname(file), { recursive: true });
-  fs.writeFileSync(file, JSON.stringify(data, null, 2) + '\n');
+  mkdir(path.dirname(file));
+  writeText(file, JSON.stringify(data, null, 2) + '\n');
 }
 function parseArgs(argv) {
   const out = {};
@@ -464,7 +509,7 @@ function usage(code, message) {
   --mode <mode>       marketplace (default) or local
   --profile <id>      Apply a profile: ${contextProfileIds().join(', ')}
   --plugins <list>    Comma-separated plugin names (overrides the profile's list)
-  --dry-run           Show what would happen, write nothing
+  --dry-run           Print every file, hook and settings edit a real run would make; write nothing
   --help`);
   process.exit(code);
 }

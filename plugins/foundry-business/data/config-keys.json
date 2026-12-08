@@ -16,6 +16,11 @@
       "type": ["string", "object"],
       "readBy": ["hooks/action-ledger.mjs"],
       "description": "The authorisation reference written on a ledger row: one string for every class, or an object with one string per class."
+    },
+    "fleetLint": {
+      "type": "object",
+      "readBy": ["scripts/fleet-lint.mjs"],
+      "description": "Rules of the fleet lint for a fleet not written in English: dormantMarker, dormantPrefix, whenPattern, triggerLabel and verifyLabel replace the built-in values, strictDescriptions: true turns the description check on."
     }
   }
 }
