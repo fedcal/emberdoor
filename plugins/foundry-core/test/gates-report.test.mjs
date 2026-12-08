@@ -10,6 +10,7 @@
  * Control bytes are written as escapes (AUTHORING 1.7), and the secret-shaped string is built by
  * concatenation so this file is not itself a finding for the credential scan.
  */
+import * as gatesReport from '../lib/gates-report.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -154,7 +155,7 @@ const EXPECTED = {
   other: { blocked: 16, escalated: 2, overrideUsed: 1 },
   totals: { blocked: 20, escalated: 6, overrideUsed: 2 },
   gateEvents: 28,
-  malformedLines: 7,
+  malformedLines: 7, couldNotMeasure: 0
 };
 
 /* --------------------------------------------------------------- assertions */
@@ -222,7 +223,7 @@ describe('foundry gates report: nothing but counts and built-in rule ids leaves 
   test('every word of the text output is a fixed label, a built-in gate id or a count', () => {
     const { stdout } = runCli(project({ log: FIXTURE }), ['gates', 'report']);
     const fixed = new Set(('Foundry gates report Counts and rule ids only Nothing is transmitted this reads the local metrics log and prints here '
-      + 'rule blocked escalated override-used other total gate events malformed lines whose id is not a built-in The never printed').split(' '));
+      + 'rule blocked escalated override-used other total gate events malformed lines whose id is not a built-in The never printed gates that could check times a stop crashed or read its input the transcript They are in table').split(' '));
     for (const word of stdout.split(/[\s.,]+/).filter(Boolean)) {
       const bare = word.replace(/:$/, '');
       assert.ok(fixed.has(bare) || BUILT_IN_GATES.includes(bare) || /^\d+$/.test(bare), `unexpected word in the output: ${JSON.stringify(word)}`);
@@ -269,7 +270,7 @@ describe('foundry gates report: counts', () => {
     assert.deepEqual(JSON.parse(r.stdout), {
       report: 'foundry-gates-report', version: 1, status: 'measured', rules: [],
       other: { blocked: 0, escalated: 0, overrideUsed: 0 }, totals: { blocked: 0, escalated: 0, overrideUsed: 0 },
-      gateEvents: 0, malformedLines: 0,
+      gateEvents: 0, malformedLines: 0, couldNotMeasure: 0
     });
     assertNothingLeaks(r.stdout, dir, 'non-gate kinds');
   });
@@ -512,5 +513,21 @@ describe('foundry gates report: command line', () => {
     assert.equal(r.status, 0, r.stderr);
     assert.equal(JSON.parse(r.stdout).totals.blocked, count);
     assert.ok(ms < BUDGET_MS, `${ms.toFixed(0)} ms`);
+  });
+});
+
+describe('gates that could not check (#247)', () => {
+  test('gate_could_not_measure events are one count, outside the table and outside gate events', () => {
+    const { classifyLine, summarise } = { classifyLine: gatesReport.classifyLine, summarise: gatesReport.summarise };
+    const lines = [
+      JSON.stringify({ kind: 'gate_could_not_measure', gate: 'stop-verify', cause: 'crash', outcome: 'blocked-once' }),
+      JSON.stringify({ kind: 'gate_could_not_measure', gate: 'a gate id never printed', cause: 'x', outcome: 'passed', why: 'stale-marker' }),
+      JSON.stringify({ kind: 'gate_blocked', gate: 'chmod-777' }),
+    ];
+    const summary = summarise(lines.map(classifyLine));
+    assert.equal(summary.couldNotMeasure, 2);
+    assert.equal(summary.gateEvents, 1);
+    assert.deepEqual(summary.rules.map((r) => r.id), ['chmod-777']);
+    assert.deepEqual(summary.other, { blocked: 0, escalated: 0, overrideUsed: 0 });
   });
 });

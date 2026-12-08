@@ -7,8 +7,9 @@
  *
  *   - exactly two fields of an event are ever read: `kind` and `gate`. `ts`, `file`, `tool`,
  *     `reason`, `skill`, `query`, `agent` and anything else an event carries have no path out;
- *   - `kind` must be one of the three gate kinds (EVENT_COLUMNS). Every other event is skipped
- *     and not reported, not even as a count;
+ *   - `kind` must be one of the three gate kinds (EVENT_COLUMNS), or `gate_could_not_measure`,
+ *     which is counted as one integer and of which no other field is read. Every other event is
+ *     skipped and not reported, not even as a count;
  *   - `gate` must match RULE_ID and be a member of BUILT_IN_GATES, the ids the shipped hooks can
  *     record. Any other value, well-formed or not, is counted under OTHER_BUCKET and never echoed;
  *   - a line that is not a JSON object is counted as malformed and never printed.
@@ -73,6 +74,8 @@ const HEADER = Object.freeze([
   'Counts and rule ids only. Nothing is transmitted: this reads the local metrics log and prints here.',
 ]);
 const LEGEND = `${OTHER_BUCKET}: gate events whose id is not a built-in Foundry gate id. The id is never printed.`;
+// Not the words could-not-measure: on this command they mean the report itself has no numbers.
+const CNM_LEGEND = 'gates that could not check: times a stop gate crashed or could not read its input or the transcript. They are not in the table.';
 const COLUMN_LABELS = Object.freeze({ blocked: 'blocked', escalated: 'escalated', overrideUsed: 'override-used' });
 
 /** Fixed sentences, one per reason. No reason carries a path, a figure or an error message. */
@@ -90,6 +93,9 @@ const JSON_GRAMMAR = /^[A-Za-z0-9 :,"{}[\]\n-]*$/;
 
 const MALFORMED = Object.freeze({ type: 'malformed' });
 const NOT_A_GATE_EVENT = Object.freeze({ type: 'other' });
+/** A gate that crashed or could not read what it needed (lib/stop-gate.mjs): counted, nothing of it read. */
+export const COULD_NOT_MEASURE_KIND = 'gate_could_not_measure';
+const COULD_NOT_MEASURE = Object.freeze({ type: 'could-not-measure' });
 
 function parseJson(line) {
   try { return JSON.parse(line); } catch { return undefined; }
@@ -114,6 +120,7 @@ function ruleOf(gate) {
 export function classifyLine(line) {
   const event = parseJson(line);
   if (!isRecord(event)) return MALFORMED;
+  if (event.kind === COULD_NOT_MEASURE_KIND) return COULD_NOT_MEASURE;
   const column = columnOf(event.kind);
   if (!column) return NOT_A_GATE_EVENT;
   return { type: 'gate', column, rule: ruleOf(event.gate) };
@@ -131,15 +138,17 @@ export function summarise(classified) {
   let other = zero();
   let totals = zero();
   let malformedLines = 0;
+  let couldNotMeasure = 0;
   for (const c of classified) {
     if (c.type === 'malformed') { malformedLines += 1; continue; }
+    if (c.type === 'could-not-measure') { couldNotMeasure += 1; continue; }
     if (c.type !== 'gate') continue;
     totals = bump(totals, c.column);
     if (c.rule === null) other = bump(other, c.column);
     else byRule.set(c.rule, bump(byRule.get(c.rule) ?? zero(), c.column));
   }
   const rules = [...byRule.keys()].sort().map((id) => ({ id, ...byRule.get(id) }));
-  return { rules, other, totals, gateEvents: eventsIn(totals), malformedLines };
+  return { rules, other, totals, gateEvents: eventsIn(totals), malformedLines, couldNotMeasure };
 }
 
 /* ------------------------------------------------------------------- reading */
@@ -195,7 +204,9 @@ function renderText(summary) {
     '',
     `gate events: ${summary.gateEvents}`,
     `malformed lines: ${summary.malformedLines}`,
+    `gates that could not check: ${summary.couldNotMeasure}`,
     LEGEND,
+    CNM_LEGEND,
   ].join('\n');
 }
 

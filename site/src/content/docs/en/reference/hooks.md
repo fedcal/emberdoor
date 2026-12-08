@@ -78,6 +78,18 @@ A project that never ran `foundry init` inside a repository that did is therefor
 crashes or times out blocks the call instead of letting it through (Claude Code 2.1.295 or later).
 Before `foundry init` or under `enforcement: "off"` a crashing gate still gives no opinion.
 
+**When a stop gate fails.** `stop-verify`, `subagent-firewall` and `strike-check` cannot deny a call: they can only
+send a turn back. When one of them crashes or cannot read its payload it blocks once, with a reason
+that says the check did not run and where to look, and passes the next time (`block-once`). It blocks
+only after creating a marker in `.foundry/scratch/`, named after the gate, the session and, when the
+runtime names it, the subagent; a marker already there is removed and the call passes. For failures
+whose payload it can read, a gate therefore never sends the same session back twice in a row. A
+payload that cannot be read names no session and has one marker per gate and project, so one gate can
+send a session back at most twice in a row. It never blocks a continuation marked `stop_hook_active`, a
+project that never ran `foundry init`, or a gate that is switched off. Each failure is a
+`gate_could_not_measure` event in the metrics log with its cause, and `foundry gates report` prints
+their count. A payload at a stdin limit gives no opinion and is recorded the same way.
+
 :::caution[If `node` cannot start, every gated call is blocked]
 The gates run `node` from your `PATH`. If it is missing, broken or too old to start, the hook
 itself fails before any Foundry code runs, and `onFailure: "block"` then blocks **every Bash, Write,
@@ -294,7 +306,8 @@ the claim as unverified.
 ```
 
 If the transcript cannot be read, the hook returns no opinion. It never blocks on missing evidence
-of evidence.
+of evidence. The unreadable transcript is recorded as
+`gate_could_not_measure` whenever the gate is on, whether or not the turn made a claim.
 
 Disable with `"verifyOnStop": false` in `.foundry/config.json`.
 

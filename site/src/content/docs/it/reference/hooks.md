@@ -83,6 +83,20 @@ quindi una guardia che va in errore o in timeout blocca la chiamata invece di la
 (Claude Code 2.1.295 o successivo). Prima di `foundry init` o con `enforcement: "off"` una guardia
 che va in errore non esprime comunque alcuna opinione.
 
+**Quando uno stop gate fallisce.** `stop-verify`, `subagent-firewall` e `strike-check` non possono negare una
+chiamata: possono solo rimandare indietro un turno. Quando uno di loro va in crash o non riesce a
+leggere il payload, blocca una volta, con un motivo che dice che il controllo non è stato eseguito e
+dove guardare, e la volta successiva lascia passare (`block-once`). Blocca solo dopo aver creato un
+marcatore in `.foundry/scratch/`, che porta il nome del gate, della sessione e, quando il runtime lo
+nomina, del subagente; un marcatore già presente viene rimosso e la chiamata passa. Per i fallimenti
+di cui riesce a leggere il payload, un gate non rimanda quindi mai indietro la stessa sessione due
+volte di seguito. Un payload illeggibile non nomina alcuna sessione e ha un solo marcatore per gate e
+progetto: un gate può rimandare indietro una sessione al massimo due volte di seguito. Non blocca
+mai una continuazione segnata `stop_hook_active`, un progetto che non ha mai eseguito `foundry init`,
+né un gate spento. Ogni fallimento è un evento `gate_could_not_measure` nel log delle metriche, con
+la sua causa, e `foundry gates report` ne stampa il conteggio. Un payload a un limite di stdin non
+dà alcun parere ed è registrato allo stesso modo.
+
 :::caution[Se `node` non parte, ogni chiamata sorvegliata è bloccata]
 Le guardie eseguono `node` dal tuo `PATH`. Se manca, è rotto o è troppo vecchio per avviarsi, l'hook
 fallisce prima che parta qualunque codice di Foundry, e `onFailure: "block"` blocca allora **ogni
@@ -298,7 +312,8 @@ the claim as unverified.
 ```
 
 Se il trascritto non è leggibile, l'hook non esprime opinione. Non blocca mai per mancanza di prova
-della prova.
+della prova. La trascrizione illeggibile è registrata come
+`gate_could_not_measure` ogni volta che il gate è acceso, che il turno contenga o no un'affermazione.
 
 Si disattiva con `"verifyOnStop": false` in `.foundry/config.json`.
 

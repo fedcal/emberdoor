@@ -172,13 +172,19 @@ describe('a stop gate blocks once on a failure and can never loop (#231)', () =>
     ['unreadable input', 'unreadable-input', '{"last_assistant_message": "All te', []],
     ['a crash', 'crash', payload(), ['--import', CRASH_PRELOAD]],
   ];
-  const metricsOf = (dir, id) => {
+  // The payloads below name no transcript, which stop-verify records on its own: left out unless asked for.
+  const metricsOf = (dir, id, { transcript = false } = {}) => {
     const folder = path.join(dir, '.foundry', 'metrics');
     if (!fs.existsSync(folder)) return [];
     return fs.readdirSync(folder).filter((f) => f.endsWith('.jsonl'))
       .flatMap((f) => fs.readFileSync(path.join(folder, f), 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l)))
-      .filter((e) => e.kind === 'gate_could_not_measure' && e.gate === id);
+      .filter((e) => e.kind === 'gate_could_not_measure' && e.gate === id && (transcript || e.cause !== 'unreadable-transcript'));
   };
+  const markersIn = (dir) => {
+    const scratch = path.join(dir, '.foundry', 'scratch');
+    return fs.existsSync(scratch) ? fs.readdirSync(scratch).filter((f) => f.startsWith('stop-gate-')) : [];
+  };
+  const crashAs = (file, dir, extra) => opinionOf(spawnHook(file, payload(extra), dir, ['--import', CRASH_PRELOAD]));
   const setConfig = (dir, cfg) => fs.writeFileSync(path.join(dir, '.foundry', 'config.json'), JSON.stringify(cfg));
 
   test('the three kernel stop gates are covered', () => {
@@ -203,14 +209,18 @@ describe('a stop gate blocks once on a failure and can never loop (#231)', () =>
       const dir = project();
       const seen = [];
       for (let i = 0; i < RUNS; i += 1) { const [, , stdin, nodeArgs] = CAUSES[(i >> 1) % 2 === 0 ? i % 2 : 1 - (i % 2)]; seen.push(opinionOf(spawnHook(file, stdin, dir, nodeArgs))); }
-      for (let i = 1; i < seen.length; i += 1) assert.ok(!(seen[i] === 'block' && seen[i - 1] === 'block'), `two blocks in a row at ${i}: ${seen.join(',')}`);
+      // An unreadable payload names no session and has its own marker, so the bound for mixed
+      // causes is two blocks in a row, never three.
+      for (let i = 2; i < seen.length; i += 1) assert.ok(!(seen[i] === 'block' && seen[i - 1] === 'block' && seen[i - 2] === 'block'), `three blocks in a row at ${i}: ${seen.join(',')}`);
       assert.equal(seen.filter((o) => o === 'block').length, RUNS / 2);
+      const whys = metricsOf(dir, hook.id).filter((e) => e.outcome === 'passed').map((e) => e.why);
+      assert.deepEqual([...new Set(whys)], ['already-blocked']);
     });
 
     test(`${hook.script}: a crash on a continuation the runtime marks stop_hook_active never blocks`, () => {
       const dir = project();
       for (let i = 0; i < 6; i += 1) assertNoOpinion(spawnHook(file, payload({ stop_hook_active: true }), dir, ['--import', CRASH_PRELOAD]), `${hook.script} run ${i}`);
-      assert.ok(!fs.existsSync(path.join(dir, '.foundry', 'scratch', `stop-gate-${hook.id}.blocked`)), 'no marker is left behind');
+      assert.deepEqual(markersIn(dir), [], 'no marker is left behind');
     });
 
     test(`${hook.script}: when the marker cannot be created the gate passes every time`, () => {
@@ -239,6 +249,72 @@ describe('a stop gate blocks once on a failure and can never loop (#231)', () =>
       assert.deepEqual(metricsOf(dir, hook.id), []);
     });
   }
+
+  for (const [file, hook] of stopGates) {
+    test(`${hook.script}: two sessions failing in turn do not take each other's pass (#247)`, () => {
+      const dir = project();
+      const a = { session_id: 'session-a' };
+      const b = { session_id: 'session-b' };
+      // A blocks, B fails in between, A's continuation fails again: A must pass, not block twice.
+      assert.deepEqual([crashAs(file, dir, a), crashAs(file, dir, b), crashAs(file, dir, a), crashAs(file, dir, b)],
+        ['block', 'block', 'none', 'none']);
+      // And for eight more rounds each session alternates on its own, whatever the other does.
+      const seen = { a: [], b: [] };
+      for (let i = 0; i < 8; i += 1) { seen.a.push(crashAs(file, dir, a)); seen.b.push(crashAs(file, dir, b)); seen.b.push(crashAs(file, dir, b)); }
+      assert.deepEqual(seen.a, ['block', 'none', 'block', 'none', 'block', 'none', 'block', 'none']);
+      assert.deepEqual(seen.b, Array.from({ length: 16 }, (_, i) => (i % 2 === 0 ? 'block' : 'none')));
+    });
+
+    test(`${hook.script}: two subagents the runtime names, in one session, have a marker each`, () => {
+      const dir = project();
+      const one = { session_id: 'session-a', agent_id: 'agent-1' };
+      const two = { session_id: 'session-a', agent_id: 'agent-2' };
+      assert.deepEqual([crashAs(file, dir, one), crashAs(file, dir, two), crashAs(file, dir, one), crashAs(file, dir, two)],
+        ['block', 'block', 'none', 'none']);
+    });
+
+    test(`${hook.script}: a session id that is not a plain name cannot place the marker elsewhere`, () => {
+      const dir = project();
+      const odd = { session_id: '../../../outside/of scratch\\x', agent_id: '..' };
+      assert.equal(crashAs(file, dir, odd), 'block');
+      const markers = markersIn(dir);
+      assert.equal(markers.length, 1);
+      assert.match(markers[0], new RegExp(`^stop-gate-${hook.id}\\.h[0-9a-f]{32}\\.h[0-9a-f]{32}\\.blocked$`));
+      assert.ok(!fs.existsSync(path.join(dir, 'outside')) && !fs.existsSync(path.join(dir, '..', 'outside')));
+      assert.equal(crashAs(file, dir, odd), 'none');
+      assert.deepEqual(markersIn(dir), []);
+    });
+
+    test(`${hook.script}: a marker left by a block whose continuation never came back is recorded as stale`, () => {
+      const dir = project();
+      assert.equal(crashAs(file, dir, { session_id: 'session-a' }), 'block');
+      const marker = path.join(dir, '.foundry', 'scratch', markersIn(dir)[0]);
+      const old = new Date(Date.now() - 60 * 60 * 1000);
+      fs.utimesSync(marker, old, old);
+      assert.equal(crashAs(file, dir, { session_id: 'session-a' }), 'none');
+      assert.deepEqual(metricsOf(dir, hook.id).map((e) => [e.outcome, e.why ?? null]), [['blocked-once', null], ['passed', 'stale-marker']]);
+    });
+  }
+
+  test('stop-verify: a transcript it cannot read is recorded as could-not-measure, and still gives no opinion', () => {
+    const [file] = stopGates.find(([, h]) => h.id === 'stop-verify');
+    const dir = project();
+    const stdin = JSON.stringify({ cwd: dir, hook_event_name: 'Stop', session_id: 'session-a', last_assistant_message: 'All tests pass and the work is complete.', transcript_path: path.join(dir, 'no-such-transcript.jsonl') });
+    assertNoOpinion(spawnHook(file, stdin, dir), 'stop-verify without a transcript');
+    assert.deepEqual(metricsOf(dir, 'stop-verify', { transcript: true }).map((e) => [e.cause, e.outcome]), [['unreadable-transcript', 'passed']]);
+    // Switched off, nothing is recorded.
+    const off = project();
+    setConfig(off, { enforcement: 'off' });
+    assertNoOpinion(spawnHook(file, stdin.split(dir).join(off), off), 'stop-verify switched off');
+    assert.deepEqual(metricsOf(off, 'stop-verify', { transcript: true }), []);
+  });
+
+  test('the reason of a block says where to look', () => {
+    const [file] = stopGates.find(([, h]) => h.id === 'stop-verify');
+    const r = spawnHook(file, 'not json', project());
+    assert.match(JSON.parse(r.stdout).reason, /foundry gates report/);
+    assert.match(JSON.parse(r.stdout).reason, /gate_could_not_measure/);
+  });
 
   test('strike-check in warn mode cannot block, so its failure does not block either', () => {
     const [file] = stopGates.find(([, h]) => h.id === 'strike-check');
