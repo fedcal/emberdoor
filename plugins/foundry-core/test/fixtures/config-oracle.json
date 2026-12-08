@@ -1,0 +1,4597 @@
+{
+ "_comment": "Frozen output of the single-file reader at commit 4cf4dcd. Never regenerate: see fixtures/config-oracle-corpus.mjs.",
+ "single": {
+  "absent": {
+   "config": {
+    "indexTokenBudget": 4000,
+    "handoffSummaryTokenBudget": 300,
+    "enforcement": "gate",
+    "protectedPaths": [
+     ".github/workflows/**",
+     "**/*.lock",
+     "package-lock.json",
+     "db/migrations/**",
+     "**/.foundry/config.json",
+     "**/.foundry/overrides.json",
+     "**/.foundry/approvals.json",
+     "**/.eslintrc",
+     "**/.eslintrc.*",
+     "**/eslint.config.*",
+     "**/.stylelintrc",
+     "**/.stylelintrc.*",
+     "**/stylelint.config.*",
+     "**/ruff.toml",
+     "**/.ruff.toml",
+     "**/.flake8",
+     "**/.pylintrc",
+     "**/.golangci.yml",
+     "**/.golangci.yaml",
+     "**/.golangci.toml",
+     "**/clippy.toml",
+     "**/.clippy.toml",
+     "**/.prettierrc",
+     "**/.prettierrc.*",
+     "**/prettier.config.*",
+     "**/biome.json",
+     "**/biome.jsonc",
+     "**/.editorconfig",
+     "**/rustfmt.toml",
+     "**/.rustfmt.toml",
+     "**/.clang-format",
+     "**/.nycrc",
+     "**/.nycrc.*",
+     "**/.c8rc",
+     "**/.c8rc.*",
+     "**/.coveragerc",
+     "**/codecov.yml",
+     "**/.codecov.yml",
+     "**/jest.config.*",
+     "**/vitest.config.*",
+     "**/karma.conf.*"
+    ],
+    "readBeforeWrite": true,
+    "secretScan": true,
+    "verifyOnStop": true,
+    "memoryRetrieval": {
+     "maxFacts": 8,
+     "minScore": 1,
+     "promptMinScore": 3
+    },
+    "tokenBudgets": {},
+    "lateral": {
+     "enabled": false
+    },
+    "lateralStrike": "off",
+    "runtime": {
+     "unsupported": "warn"
+    }
+   },
+   "issues": [],
+   "gate": {
+    "indexTokenBudget": 4000,
+    "handoffSummaryTokenBudget": 300,
+    "enforcement": "gate",
+    "protectedPaths": [
+     ".github/workflows/**",
+     "**/*.lock",
+     "package-lock.json",
+     "db/migrations/**",
+     "**/.foundry/config.json",
+     "**/.foundry/overrides.json",
+     "**/.foundry/approvals.json",
+     "**/.eslintrc",
+     "**/.eslintrc.*",
+     "**/eslint.config.*",
+     "**/.stylelintrc",
+     "**/.stylelintrc.*",
+     "**/stylelint.config.*",
+     "**/ruff.toml",
+     "**/.ruff.toml",
+     "**/.flake8",
+     "**/.pylintrc",
+     "**/.golangci.yml",
+     "**/.golangci.yaml",
+     "**/.golangci.toml",
+     "**/clippy.toml",
+     "**/.clippy.toml",
+     "**/.prettierrc",
+     "**/.prettierrc.*",
+     "**/prettier.config.*",
+     "**/biome.json",
+     "**/biome.jsonc",
+     "**/.editorconfig",
+     "**/rustfmt.toml",
+     "**/.rustfmt.toml",
+     "**/.clang-format",
+     "**/.nycrc",
+     "**/.nycrc.*",
+     "**/.c8rc",
+     "**/.c8rc.*",
+     "**/.coveragerc",
+     "**/codecov.yml",
+     "**/.codecov.yml",
+     "**/jest.config.*",
+     "**/vitest.config.*",
+     "**/karma.conf.*"
+    ],
+    "readBeforeWrite": true,
+    "secretScan": true,
+    "verifyOnStop": true,
+    "memoryRetrieval": {
+     "maxFacts": 8,
+     "minScore": 1,
+     "promptMinScore": 3
+    },
+    "tokenBudgets": {},
+    "lateral": {
+     "enabled": false
+    },
+    "lateralStrike": "off",
+    "runtime": {
+     "unsupported": "warn"
+    },
+    "connectors": {
+     "gate": true,
+     "toolClasses": {
+      "outward": [],
+      "irreversible": [],
+      "read": [],
+      "local": []
+     }
+    }
+   }
+  },
+  "empty object": {
+   "config": {
+    "indexTokenBudget": 4000,
+    "handoffSummaryTokenBudget": 300,
+    "enforcement": "gate",
+    "protectedPaths": [
+     ".github/workflows/**",
+     "**/*.lock",
+     "package-lock.json",
+     "db/migrations/**",
+     "**/.foundry/config.json",
+     "**/.foundry/overrides.json",
+     "**/.foundry/approvals.json",
+     "**/.eslintrc",
+     "**/.eslintrc.*",
+     "**/eslint.config.*",
+     "**/.stylelintrc",
+     "**/.stylelintrc.*",
+     "**/stylelint.config.*",
+     "**/ruff.toml",
+     "**/.ruff.toml",
+     "**/.flake8",
+     "**/.pylintrc",
+     "**/.golangci.yml",
+     "**/.golangci.yaml",
+     "**/.golangci.toml",
+     "**/clippy.toml",
+     "**/.clippy.toml",
+     "**/.prettierrc",
+     "**/.prettierrc.*",
+     "**/prettier.config.*",
+     "**/biome.json",
+     "**/biome.jsonc",
+     "**/.editorconfig",
+     "**/rustfmt.toml",
+     "**/.rustfmt.toml",
+     "**/.clang-format",
+     "**/.nycrc",
+     "**/.nycrc.*",
+     "**/.c8rc",
+     "**/.c8rc.*",
+     "**/.coveragerc",
+     "**/codecov.yml",
+     "**/.codecov.yml",
+     "**/jest.config.*",
+     "**/vitest.config.*",
+     "**/karma.conf.*"
+    ],
+    "readBeforeWrite": true,
+    "secretScan": true,
+    "verifyOnStop": true,
+    "memoryRetrieval": {
+     "maxFacts": 8,
+     "minScore": 1,
+     "promptMinScore": 3
+    },
+    "tokenBudgets": {},
+    "lateral": {
+     "enabled": false
+    },
+    "lateralStrike": "off",
+    "runtime": {
+     "unsupported": "warn"
+    }
+   },
+   "issues": [],
+   "gate": {
+    "indexTokenBudget": 4000,
+    "handoffSummaryTokenBudget": 300,
+    "enforcement": "gate",
+    "protectedPaths": [
+     ".github/workflows/**",
+     "**/*.lock",
+     "package-lock.json",
+     "db/migrations/**",
+     "**/.foundry/config.json",
+     "**/.foundry/overrides.json",
+     "**/.foundry/approvals.json",
+     "**/.eslintrc",
+     "**/.eslintrc.*",
+     "**/eslint.config.*",
+     "**/.stylelintrc",
+     "**/.stylelintrc.*",
+     "**/stylelint.config.*",
+     "**/ruff.toml",
+     "**/.ruff.toml",
+     "**/.flake8",
+     "**/.pylintrc",
+     "**/.golangci.yml",
+     "**/.golangci.yaml",
+     "**/.golangci.toml",
+     "**/clippy.toml",
+     "**/.clippy.toml",
+     "**/.prettierrc",
+     "**/.prettierrc.*",
+     "**/prettier.config.*",
+     "**/biome.json",
+     "**/biome.jsonc",
+     "**/.editorconfig",
+     "**/rustfmt.toml",
+     "**/.rustfmt.toml",
+     "**/.clang-format",
+     "**/.nycrc",
+     "**/.nycrc.*",
+     "**/.c8rc",
+     "**/.c8rc.*",
+     "**/.coveragerc",
+     "**/codecov.yml",
+     "**/.codecov.yml",
+     "**/jest.config.*",
+     "**/vitest.config.*",
+     "**/karma.conf.*"
+    ],
+    "readBeforeWrite": true,
+    "secretScan": true,
+    "verifyOnStop": true,
+    "memoryRetrieval": {
+     "maxFacts": 8,
+     "minScore": 1,
+     "promptMinScore": 3
+    },
+    "tokenBudgets": {},
+    "lateral": {
+     "enabled": false
+    },
+    "lateralStrike": "off",
+    "runtime": {
+     "unsupported": "warn"
+    },
+    "connectors": {
+     "gate": true,
+     "toolClasses": {
+      "outward": [],
+      "irreversible": [],
+      "read": [],
+      "local": []
+     }
+    }
+   }
+  },
+  "enforcement gate": {
+   "config": {
+    "indexTokenBudget": 4000,
+    "handoffSummaryTokenBudget": 300,
+    "enforcement": "gate",
+    "protectedPaths": [
+     ".github/workflows/**",
+     "**/*.lock",
+     "package-lock.json",
+     "db/migrations/**",
+     "**/.foundry/config.json",
+     "**/.foundry/overrides.json",
+     "**/.foundry/approvals.json",
+     "**/.eslintrc",
+     "**/.eslintrc.*",
+     "**/eslint.config.*",
+     "**/.stylelintrc",
+     "**/.stylelintrc.*",
+     "**/stylelint.config.*",
+     "**/ruff.toml",
+     "**/.ruff.toml",
+     "**/.flake8",
+     "**/.pylintrc",
+     "**/.golangci.yml",
+     "**/.golangci.yaml",
+     "**/.golangci.toml",
+     "**/clippy.toml",
+     "**/.clippy.toml",
+     "**/.prettierrc",
+     "**/.prettierrc.*",
+     "**/prettier.config.*",
+     "**/biome.json",
+     "**/biome.jsonc",
+     "**/.editorconfig",
+     "**/rustfmt.toml",
+     "**/.rustfmt.toml",
+     "**/.clang-format",
+     "**/.nycrc",
+     "**/.nycrc.*",
+     "**/.c8rc",
+     "**/.c8rc.*",
+     "**/.coveragerc",
+     "**/codecov.yml",
+     "**/.codecov.yml",
+     "**/jest.config.*",
+     "**/vitest.config.*",
+     "**/karma.conf.*"
+    ],
+    "readBeforeWrite": true,
+    "secretScan": true,
+    "verifyOnStop": true,
+    "memoryRetrieval": {
+     "maxFacts": 8,
+     "minScore": 1,
+     "promptMinScore": 3
+    },
+    "tokenBudgets": {},
+    "lateral": {
+     "enabled": false
+    },
+    "lateralStrike": "off",
+    "runtime": {
+     "unsupported": "warn"
+    }
+   },
+   "issues": [],
+   "gate": {
+    "indexTokenBudget": 4000,
+    "handoffSummaryTokenBudget": 300,
+    "enforcement": "gate",
+    "protectedPaths": [
+     ".github/workflows/**",
+     "**/*.lock",
+     "package-lock.json",
+     "db/migrations/**",
+     "**/.foundry/config.json",
+     "**/.foundry/overrides.json",
+     "**/.foundry/approvals.json",
+     "**/.eslintrc",
+     "**/.eslintrc.*",
+     "**/eslint.config.*",
+     "**/.stylelintrc",
+     "**/.stylelintrc.*",
+     "**/stylelint.config.*",
+     "**/ruff.toml",
+     "**/.ruff.toml",
+     "**/.flake8",
+     "**/.pylintrc",
+     "**/.golangci.yml",
+     "**/.golangci.yaml",
+     "**/.golangci.toml",
+     "**/clippy.toml",
+     "**/.clippy.toml",
+     "**/.prettierrc",
+     "**/.prettierrc.*",
+     "**/prettier.config.*",
+     "**/biome.json",
+     "**/biome.jsonc",
+     "**/.editorconfig",
+     "**/rustfmt.toml",
+     "**/.rustfmt.toml",
+     "**/.clang-format",
+     "**/.nycrc",
+     "**/.nycrc.*",
+     "**/.c8rc",
+     "**/.c8rc.*",
+     "**/.coveragerc",
+     "**/codecov.yml",
+     "**/.codecov.yml",
+     "**/jest.config.*",
+     "**/vitest.config.*",
+     "**/karma.conf.*"
+    ],
+    "readBeforeWrite": true,
+    "secretScan": true,
+    "verifyOnStop": true,
+    "memoryRetrieval": {
+     "maxFacts": 8,
+     "minScore": 1,
+     "promptMinScore": 3
+    },
+    "tokenBudgets": {},
+    "lateral": {
+     "enabled": false
+    },
+    "lateralStrike": "off",
+    "runtime": {
+     "unsupported": "warn"
+    },
+    "connectors": {
+     "gate": true,
+     "toolClasses": {
+      "outward": [],
+      "irreversible": [],
+      "read": [],
+      "local": []
+     }
+    }
+   }
+  },
+  "enforcement warn": {
+   "config": {
+    "indexTokenBudget": 4000,
+    "handoffSummaryTokenBudget": 300,
+    "enforcement": "warn",
+    "protectedPaths": [
+     ".github/workflows/**",
+     "**/*.lock",
+     "package-lock.json",
+     "db/migrations/**",
+     "**/.foundry/config.json",
+     "**/.foundry/overrides.json",
+     "**/.foundry/approvals.json",
+     "**/.eslintrc",
+     "**/.eslintrc.*",
+     "**/eslint.config.*",
+     "**/.stylelintrc",
+     "**/.stylelintrc.*",
+     "**/stylelint.config.*",
+     "**/ruff.toml",
+     "**/.ruff.toml",
+     "**/.flake8",
+     "**/.pylintrc",
+     "**/.golangci.yml",
+     "**/.golangci.yaml",
+     "**/.golangci.toml",
+     "**/clippy.toml",
+     "**/.clippy.toml",
+     "**/.prettierrc",
+     "**/.prettierrc.*",
+     "**/prettier.config.*",
+     "**/biome.json",
+     "**/biome.jsonc",
+     "**/.editorconfig",
+     "**/rustfmt.toml",
+     "**/.rustfmt.toml",
+     "**/.clang-format",
+     "**/.nycrc",
+     "**/.nycrc.*",
+     "**/.c8rc",
+     "**/.c8rc.*",
+     "**/.coveragerc",
+     "**/codecov.yml",
+     "**/.codecov.yml",
+     "**/jest.config.*",
+     "**/vitest.config.*",
+     "**/karma.conf.*"
+    ],
+    "readBeforeWrite": true,
+    "secretScan": true,
+    "verifyOnStop": true,
+    "memoryRetrieval": {
+     "maxFacts": 8,
+     "minScore": 1,
+     "promptMinScore": 3
+    },
+    "tokenBudgets": {},
+    "lateral": {
+     "enabled": false
+    },
+    "lateralStrike": "off",
+    "runtime": {
+     "unsupported": "warn"
+    }
+   },
+   "issues": [],
+   "gate": {
+    "indexTokenBudget": 4000,
+    "handoffSummaryTokenBudget": 300,
+    "enforcement": "warn",
+    "protectedPaths": [
+     ".github/workflows/**",
+     "**/*.lock",
+     "package-lock.json",
+     "db/migrations/**",
+     "**/.foundry/config.json",
+     "**/.foundry/overrides.json",
+     "**/.foundry/approvals.json",
+     "**/.eslintrc",
+     "**/.eslintrc.*",
+     "**/eslint.config.*",
+     "**/.stylelintrc",
+     "**/.stylelintrc.*",
+     "**/stylelint.config.*",
+     "**/ruff.toml",
+     "**/.ruff.toml",
+     "**/.flake8",
+     "**/.pylintrc",
+     "**/.golangci.yml",
+     "**/.golangci.yaml",
+     "**/.golangci.toml",
+     "**/clippy.toml",
+     "**/.clippy.toml",
+     "**/.prettierrc",
+     "**/.prettierrc.*",
+     "**/prettier.config.*",
+     "**/biome.json",
+     "**/biome.jsonc",
+     "**/.editorconfig",
+     "**/rustfmt.toml",
+     "**/.rustfmt.toml",
+     "**/.clang-format",
+     "**/.nycrc",
+     "**/.nycrc.*",
+     "**/.c8rc",
+     "**/.c8rc.*",
+     "**/.coveragerc",
+     "**/codecov.yml",
+     "**/.codecov.yml",
+     "**/jest.config.*",
+     "**/vitest.config.*",
+     "**/karma.conf.*"
+    ],
+    "readBeforeWrite": true,
+    "secretScan": true,
+    "verifyOnStop": true,
+    "memoryRetrieval": {
+     "maxFacts": 8,
+     "minScore": 1,
+     "promptMinScore": 3
+    },
+    "tokenBudgets": {},
+    "lateral": {
+     "enabled": false
+    },
+    "lateralStrike": "off",
+    "runtime": {
+     "unsupported": "warn"
+    },
+    "connectors": {
+     "gate": true,
+     "toolClasses": {
+      "outward": [],
+      "irreversible": [],
+      "read": [],
+      "local": []
+     }
+    }
+   }
+  },
+  "enforcement off": {
+   "config": {
+    "indexTokenBudget": 4000,
+    "handoffSummaryTokenBudget": 300,
+    "enforcement": "off",
+    "protectedPaths": [
+     ".github/workflows/**",
+     "**/*.lock",
+     "package-lock.json",
+     "db/migrations/**",
+     "**/.foundry/config.json",
+     "**/.foundry/overrides.json",
+     "**/.foundry/approvals.json",
+     "**/.eslintrc",
+     "**/.eslintrc.*",
+     "**/eslint.config.*",
+     "**/.stylelintrc",
+     "**/.stylelintrc.*",
+     "**/stylelint.config.*",
+     "**/ruff.toml",
+     "**/.ruff.toml",
+     "**/.flake8",
+     "**/.pylintrc",
+     "**/.golangci.yml",
+     "**/.golangci.yaml",
+     "**/.golangci.toml",
+     "**/clippy.toml",
+     "**/.clippy.toml",
+     "**/.prettierrc",
+     "**/.prettierrc.*",
+     "**/prettier.config.*",
+     "**/biome.json",
+     "**/biome.jsonc",
+     "**/.editorconfig",
+     "**/rustfmt.toml",
+     "**/.rustfmt.toml",
+     "**/.clang-format",
+     "**/.nycrc",
+     "**/.nycrc.*",
+     "**/.c8rc",
+     "**/.c8rc.*",
+     "**/.coveragerc",
+     "**/codecov.yml",
+     "**/.codecov.yml",
+     "**/jest.config.*",
+     "**/vitest.config.*",
+     "**/karma.conf.*"
+    ],
+    "readBeforeWrite": true,
+    "secretScan": true,
+    "verifyOnStop": true,
+    "memoryRetrieval": {
+     "maxFacts": 8,
+     "minScore": 1,
+     "promptMinScore": 3
+    },
+    "tokenBudgets": {},
+    "lateral": {
+     "enabled": false
+    },
+    "lateralStrike": "off",
+    "runtime": {
+     "unsupported": "warn"
+    }
+   },
+   "issues": [],
+   "gate": {
+    "indexTokenBudget": 4000,
+    "handoffSummaryTokenBudget": 300,
+    "enforcement": "off",
+    "protectedPaths": [
+     ".github/workflows/**",
+     "**/*.lock",
+     "package-lock.json",
+     "db/migrations/**",
+     "**/.foundry/config.json",
+     "**/.foundry/overrides.json",
+     "**/.foundry/approvals.json",
+     "**/.eslintrc",
+     "**/.eslintrc.*",
+     "**/eslint.config.*",
+     "**/.stylelintrc",
+     "**/.stylelintrc.*",
+     "**/stylelint.config.*",
+     "**/ruff.toml",
+     "**/.ruff.toml",
+     "**/.flake8",
+     "**/.pylintrc",
+     "**/.golangci.yml",
+     "**/.golangci.yaml",
+     "**/.golangci.toml",
+     "**/clippy.toml",
+     "**/.clippy.toml",
+     "**/.prettierrc",
+     "**/.prettierrc.*",
+     "**/prettier.config.*",
+     "**/biome.json",
+     "**/biome.jsonc",
+     "**/.editorconfig",
+     "**/rustfmt.toml",
+     "**/.rustfmt.toml",
+     "**/.clang-format",
+     "**/.nycrc",
+     "**/.nycrc.*",
+     "**/.c8rc",
+     "**/.c8rc.*",
+     "**/.coveragerc",
+     "**/codecov.yml",
+     "**/.codecov.yml",
+     "**/jest.config.*",
+     "**/vitest.config.*",
+     "**/karma.conf.*"
+    ],
+    "readBeforeWrite": true,
+    "secretScan": true,
+    "verifyOnStop": true,
+    "memoryRetrieval": {
+     "maxFacts": 8,
+     "minScore": 1,
+     "promptMinScore": 3
+    },
+    "tokenBudgets": {},
+    "lateral": {
+     "enabled": false
+    },
+    "lateralStrike": "off",
+    "runtime": {
+     "unsupported": "warn"
+    },
+    "connectors": {
+     "gate": true,
+     "toolClasses": {
+      "outward": [],
+      "irreversible": [],
+      "read": [],
+      "local": []
+     }
+    }
+   }
+  },
+  "invalid json": {
+   "config": {
+    "indexTokenBudget": 4000,
+    "handoffSummaryTokenBudget": 300,
+    "enforcement": "gate",
+    "protectedPaths": [
+     ".github/workflows/**",
+     "**/*.lock",
+     "package-lock.json",
+     "db/migrations/**",
+     "**/.foundry/config.json",
+     "**/.foundry/overrides.json",
+     "**/.foundry/approvals.json",
+     "**/.eslintrc",
+     "**/.eslintrc.*",
+     "**/eslint.config.*",
+     "**/.stylelintrc",
+     "**/.stylelintrc.*",
+     "**/stylelint.config.*",
+     "**/ruff.toml",
+     "**/.ruff.toml",
+     "**/.flake8",
+     "**/.pylintrc",
+     "**/.golangci.yml",
+     "**/.golangci.yaml",
+     "**/.golangci.toml",
+     "**/clippy.toml",
+     "**/.clippy.toml",
+     "**/.prettierrc",
+     "**/.prettierrc.*",
+     "**/prettier.config.*",
+     "**/biome.json",
+     "**/biome.jsonc",
+     "**/.editorconfig",
+     "**/rustfmt.toml",
+     "**/.rustfmt.toml",
+     "**/.clang-format",
+     "**/.nycrc",
+     "**/.nycrc.*",
+     "**/.c8rc",
+     "**/.c8rc.*",
+     "**/.coveragerc",
+     "**/codecov.yml",
+     "**/.codecov.yml",
+     "**/jest.config.*",
+     "**/vitest.config.*",
+     "**/karma.conf.*"
+    ],
+    "readBeforeWrite": true,
+    "secretScan": true,
+    "verifyOnStop": true,
+    "memoryRetrieval": {
+     "maxFacts": 8,
+     "minScore": 1,
+     "promptMinScore": 3
+    },
+    "tokenBudgets": {},
+    "lateral": {
+     "enabled": false
+    },
+    "lateralStrike": "off",
+    "runtime": {
+     "unsupported": "warn"
+    }
+   },
+   "issues": [
+    "config.json is not valid JSON — every setting in it is being ignored"
+   ],
+   "gate": {
+    "indexTokenBudget": 4000,
+    "handoffSummaryTokenBudget": 300,
+    "enforcement": "gate",
+    "protectedPaths": [
+     ".github/workflows/**",
+     "**/*.lock",
+     "package-lock.json",
+     "db/migrations/**",
+     "**/.foundry/config.json",
+     "**/.foundry/overrides.json",
+     "**/.foundry/approvals.json",
+     "**/.eslintrc",
+     "**/.eslintrc.*",
+     "**/eslint.config.*",
+     "**/.stylelintrc",
+     "**/.stylelintrc.*",
+     "**/stylelint.config.*",
+     "**/ruff.toml",
+     "**/.ruff.toml",
+     "**/.flake8",
+     "**/.pylintrc",
+     "**/.golangci.yml",
+     "**/.golangci.yaml",
+     "**/.golangci.toml",
+     "**/clippy.toml",
+     "**/.clippy.toml",
+     "**/.prettierrc",
+     "**/.prettierrc.*",
+     "**/prettier.config.*",
+     "**/biome.json",
+     "**/biome.jsonc",
+     "**/.editorconfig",
+     "**/rustfmt.toml",
+     "**/.rustfmt.toml",
+     "**/.clang-format",
+     "**/.nycrc",
+     "**/.nycrc.*",
+     "**/.c8rc",
+     "**/.c8rc.*",
+     "**/.coveragerc",
+     "**/codecov.yml",
+     "**/.codecov.yml",
+     "**/jest.config.*",
+     "**/vitest.config.*",
+     "**/karma.conf.*"
+    ],
+    "readBeforeWrite": true,
+    "secretScan": true,
+    "verifyOnStop": true,
+    "memoryRetrieval": {
+     "maxFacts": 8,
+     "minScore": 1,
+     "promptMinScore": 3
+    },
+    "tokenBudgets": {},
+    "lateral": {
+     "enabled": false
+    },
+    "lateralStrike": "off",
+    "runtime": {
+     "unsupported": "warn"
+    },
+    "connectors": {
+     "gate": true,
+     "toolClasses": {
+      "outward": [],
+      "irreversible": [],
+      "read": [],
+      "local": []
+     }
+    }
+   }
+  },
+  "an array": {
+   "config": {
+    "indexTokenBudget": 4000,
+    "handoffSummaryTokenBudget": 300,
+    "enforcement": "gate",
+    "protectedPaths": [
+     ".github/workflows/**",
+     "**/*.lock",
+     "package-lock.json",
+     "db/migrations/**",
+     "**/.foundry/config.json",
+     "**/.foundry/overrides.json",
+     "**/.foundry/approvals.json",
+     "**/.eslintrc",
+     "**/.eslintrc.*",
+     "**/eslint.config.*",
+     "**/.stylelintrc",
+     "**/.stylelintrc.*",
+     "**/stylelint.config.*",
+     "**/ruff.toml",
+     "**/.ruff.toml",
+     "**/.flake8",
+     "**/.pylintrc",
+     "**/.golangci.yml",
+     "**/.golangci.yaml",
+     "**/.golangci.toml",
+     "**/clippy.toml",
+     "**/.clippy.toml",
+     "**/.prettierrc",
+     "**/.prettierrc.*",
+     "**/prettier.config.*",
+     "**/biome.json",
+     "**/biome.jsonc",
+     "**/.editorconfig",
+     "**/rustfmt.toml",
+     "**/.rustfmt.toml",
+     "**/.clang-format",
+     "**/.nycrc",
+     "**/.nycrc.*",
+     "**/.c8rc",
+     "**/.c8rc.*",
+     "**/.coveragerc",
+     "**/codecov.yml",
+     "**/.codecov.yml",
+     "**/jest.config.*",
+     "**/vitest.config.*",
+     "**/karma.conf.*"
+    ],
+    "readBeforeWrite": true,
+    "secretScan": true,
+    "verifyOnStop": true,
+    "memoryRetrieval": {
+     "maxFacts": 8,
+     "minScore": 1,
+     "promptMinScore": 3
+    },
+    "tokenBudgets": {},
+    "lateral": {
+     "enabled": false
+    },
+    "lateralStrike": "off",
+    "runtime": {
+     "unsupported": "warn"
+    }
+   },
+   "issues": [
+    "config.json must contain a JSON object, not array — every setting in it is being ignored"
+   ],
+   "gate": {
+    "indexTokenBudget": 4000,
+    "handoffSummaryTokenBudget": 300,
+    "enforcement": "gate",
+    "protectedPaths": [
+     ".github/workflows/**",
+     "**/*.lock",
+     "package-lock.json",
+     "db/migrations/**",
+     "**/.foundry/config.json",
+     "**/.foundry/overrides.json",
+     "**/.foundry/approvals.json",
+     "**/.eslintrc",
+     "**/.eslintrc.*",
+     "**/eslint.config.*",
+     "**/.stylelintrc",
+     "**/.stylelintrc.*",
+     "**/stylelint.config.*",
+     "**/ruff.toml",
+     "**/.ruff.toml",
+     "**/.flake8",
+     "**/.pylintrc",
+     "**/.golangci.yml",
+     "**/.golangci.yaml",
+     "**/.golangci.toml",
+     "**/clippy.toml",
+     "**/.clippy.toml",
+     "**/.prettierrc",
+     "**/.prettierrc.*",
+     "**/prettier.config.*",
+     "**/biome.json",
+     "**/biome.jsonc",
+     "**/.editorconfig",
+     "**/rustfmt.toml",
+     "**/.rustfmt.toml",
+     "**/.clang-format",
+     "**/.nycrc",
+     "**/.nycrc.*",
+     "**/.c8rc",
+     "**/.c8rc.*",
+     "**/.coveragerc",
+     "**/codecov.yml",
+     "**/.codecov.yml",
+     "**/jest.config.*",
+     "**/vitest.config.*",
+     "**/karma.conf.*"
+    ],
+    "readBeforeWrite": true,
+    "secretScan": true,
+    "verifyOnStop": true,
+    "memoryRetrieval": {
+     "maxFacts": 8,
+     "minScore": 1,
+     "promptMinScore": 3
+    },
+    "tokenBudgets": {},
+    "lateral": {
+     "enabled": false
+    },
+    "lateralStrike": "off",
+    "runtime": {
+     "unsupported": "warn"
+    },
+    "connectors": {
+     "gate": true,
+     "toolClasses": {
+      "outward": [],
+      "irreversible": [],
+      "read": [],
+      "local": []
+     }
+    }
+   }
+  },
+  "a string": {
+   "config": {
+    "indexTokenBudget": 4000,
+    "handoffSummaryTokenBudget": 300,
+    "enforcement": "gate",
+    "protectedPaths": [
+     ".github/workflows/**",
+     "**/*.lock",
+     "package-lock.json",
+     "db/migrations/**",
+     "**/.foundry/config.json",
+     "**/.foundry/overrides.json",
+     "**/.foundry/approvals.json",
+     "**/.eslintrc",
+     "**/.eslintrc.*",
+     "**/eslint.config.*",
+     "**/.stylelintrc",
+     "**/.stylelintrc.*",
+     "**/stylelint.config.*",
+     "**/ruff.toml",
+     "**/.ruff.toml",
+     "**/.flake8",
+     "**/.pylintrc",
+     "**/.golangci.yml",
+     "**/.golangci.yaml",
+     "**/.golangci.toml",
+     "**/clippy.toml",
+     "**/.clippy.toml",
+     "**/.prettierrc",
+     "**/.prettierrc.*",
+     "**/prettier.config.*",
+     "**/biome.json",
+     "**/biome.jsonc",
+     "**/.editorconfig",
+     "**/rustfmt.toml",
+     "**/.rustfmt.toml",
+     "**/.clang-format",
+     "**/.nycrc",
+     "**/.nycrc.*",
+     "**/.c8rc",
+     "**/.c8rc.*",
+     "**/.coveragerc",
+     "**/codecov.yml",
+     "**/.codecov.yml",
+     "**/jest.config.*",
+     "**/vitest.config.*",
+     "**/karma.conf.*"
+    ],
+    "readBeforeWrite": true,
+    "secretScan": true,
+    "verifyOnStop": true,
+    "memoryRetrieval": {
+     "maxFacts": 8,
+     "minScore": 1,
+     "promptMinScore": 3
+    },
+    "tokenBudgets": {},
+    "lateral": {
+     "enabled": false
+    },
+    "lateralStrike": "off",
+    "runtime": {
+     "unsupported": "warn"
+    }
+   },
+   "issues": [
+    "config.json must contain a JSON object, not string — every setting in it is being ignored"
+   ],
+   "gate": {
+    "indexTokenBudget": 4000,
+    "handoffSummaryTokenBudget": 300,
+    "enforcement": "gate",
+    "protectedPaths": [
+     ".github/workflows/**",
+     "**/*.lock",
+     "package-lock.json",
+     "db/migrations/**",
+     "**/.foundry/config.json",
+     "**/.foundry/overrides.json",
+     "**/.foundry/approvals.json",
+     "**/.eslintrc",
+     "**/.eslintrc.*",
+     "**/eslint.config.*",
+     "**/.stylelintrc",
+     "**/.stylelintrc.*",
+     "**/stylelint.config.*",
+     "**/ruff.toml",
+     "**/.ruff.toml",
+     "**/.flake8",
+     "**/.pylintrc",
+     "**/.golangci.yml",
+     "**/.golangci.yaml",
+     "**/.golangci.toml",
+     "**/clippy.toml",
+     "**/.clippy.toml",
+     "**/.prettierrc",
+     "**/.prettierrc.*",
+     "**/prettier.config.*",
+     "**/biome.json",
+     "**/biome.jsonc",
+     "**/.editorconfig",
+     "**/rustfmt.toml",
+     "**/.rustfmt.toml",
+     "**/.clang-format",
+     "**/.nycrc",
+     "**/.nycrc.*",
+     "**/.c8rc",
+     "**/.c8rc.*",
+     "**/.coveragerc",
+     "**/codecov.yml",
+     "**/.codecov.yml",
+     "**/jest.config.*",
+     "**/vitest.config.*",
+     "**/karma.conf.*"
+    ],
+    "readBeforeWrite": true,
+    "secretScan": true,
+    "verifyOnStop": true,
+    "memoryRetrieval": {
+     "maxFacts": 8,
+     "minScore": 1,
+     "promptMinScore": 3
+    },
+    "tokenBudgets": {},
+    "lateral": {
+     "enabled": false
+    },
+    "lateralStrike": "off",
+    "runtime": {
+     "unsupported": "warn"
+    },
+    "connectors": {
+     "gate": true,
+     "toolClasses": {
+      "outward": [],
+      "irreversible": [],
+      "read": [],
+      "local": []
+     }
+    }
+   }
+  },
+  "wrong types": {
+   "config": {
+    "indexTokenBudget": 4000,
+    "handoffSummaryTokenBudget": 300,
+    "enforcement": "gate",
+    "protectedPaths": [
+     ".github/workflows/**",
+     "**/*.lock",
+     "package-lock.json",
+     "db/migrations/**",
+     "**/.foundry/config.json",
+     "**/.foundry/overrides.json",
+     "**/.foundry/approvals.json",
+     "**/.eslintrc",
+     "**/.eslintrc.*",
+     "**/eslint.config.*",
+     "**/.stylelintrc",
+     "**/.stylelintrc.*",
+     "**/stylelint.config.*",
+     "**/ruff.toml",
+     "**/.ruff.toml",
+     "**/.flake8",
+     "**/.pylintrc",
+     "**/.golangci.yml",
+     "**/.golangci.yaml",
+     "**/.golangci.toml",
+     "**/clippy.toml",
+     "**/.clippy.toml",
+     "**/.prettierrc",
+     "**/.prettierrc.*",
+     "**/prettier.config.*",
+     "**/biome.json",
+     "**/biome.jsonc",
+     "**/.editorconfig",
+     "**/rustfmt.toml",
+     "**/.rustfmt.toml",
+     "**/.clang-format",
+     "**/.nycrc",
+     "**/.nycrc.*",
+     "**/.c8rc",
+     "**/.c8rc.*",
+     "**/.coveragerc",
+     "**/codecov.yml",
+     "**/.codecov.yml",
+     "**/jest.config.*",
+     "**/vitest.config.*",
+     "**/karma.conf.*"
+    ],
+    "readBeforeWrite": true,
+    "secretScan": true,
+    "verifyOnStop": true,
+    "memoryRetrieval": {
+     "maxFacts": 8,
+     "minScore": 1,
+     "promptMinScore": 3
+    },
+    "tokenBudgets": {},
+    "lateral": {
+     "enabled": false
+    },
+    "lateralStrike": "off",
+    "runtime": {
+     "unsupported": "warn"
+    }
+   },
+   "issues": [
+    "config.json: \"enforcement\" must be one of \"gate\", \"warn\", \"off\", got null — using the built-in default instead",
+    "config.json: \"protectedPaths\" must be an array of glob strings (note the plural: [\"**/*.lock\"], not \"**/*.lock\"), got \"**/*.lock\" — using the built-in default instead",
+    "config.json: \"secretScan\" must be true or false, got \"no\" — using the built-in default instead",
+    "config.json: \"indexTokenBudget\" must be a positive number, got -1 — using the built-in default instead",
+    "config.json: \"verifyOnStop\" must be true or false, got 0 — using the built-in default instead"
+   ],
+   "gate": {
+    "indexTokenBudget": 4000,
+    "handoffSummaryTokenBudget": 300,
+    "enforcement": "gate",
+    "protectedPaths": [
+     ".github/workflows/**",
+     "**/*.lock",
+     "package-lock.json",
+     "db/migrations/**",
+     "**/.foundry/config.json",
+     "**/.foundry/overrides.json",
+     "**/.foundry/approvals.json",
+     "**/.eslintrc",
+     "**/.eslintrc.*",
+     "**/eslint.config.*",
+     "**/.stylelintrc",
+     "**/.stylelintrc.*",
+     "**/stylelint.config.*",
+     "**/ruff.toml",
+     "**/.ruff.toml",
+     "**/.flake8",
+     "**/.pylintrc",
+     "**/.golangci.yml",
+     "**/.golangci.yaml",
+     "**/.golangci.toml",
+     "**/clippy.toml",
+     "**/.clippy.toml",
+     "**/.prettierrc",
+     "**/.prettierrc.*",
+     "**/prettier.config.*",
+     "**/biome.json",
+     "**/biome.jsonc",
+     "**/.editorconfig",
+     "**/rustfmt.toml",
+     "**/.rustfmt.toml",
+     "**/.clang-format",
+     "**/.nycrc",
+     "**/.nycrc.*",
+     "**/.c8rc",
+     "**/.c8rc.*",
+     "**/.coveragerc",
+     "**/codecov.yml",
+     "**/.codecov.yml",
+     "**/jest.config.*",
+     "**/vitest.config.*",
+     "**/karma.conf.*"
+    ],
+    "readBeforeWrite": true,
+    "secretScan": true,
+    "verifyOnStop": true,
+    "memoryRetrieval": {
+     "maxFacts": 8,
+     "minScore": 1,
+     "promptMinScore": 3
+    },
+    "tokenBudgets": {},
+    "lateral": {
+     "enabled": false
+    },
+    "lateralStrike": "off",
+    "runtime": {
+     "unsupported": "warn"
+    },
+    "connectors": {
+     "gate": true,
+     "toolClasses": {
+      "outward": [],
+      "irreversible": [],
+      "read": [],
+      "local": []
+     }
+    }
+   }
+  },
+  "unknown and comment keys": {
+   "config": {
+    "indexTokenBudget": 4000,
+    "handoffSummaryTokenBudget": 300,
+    "enforcement": "gate",
+    "protectedPaths": [
+     ".github/workflows/**",
+     "**/*.lock",
+     "package-lock.json",
+     "db/migrations/**",
+     "**/.foundry/config.json",
+     "**/.foundry/overrides.json",
+     "**/.foundry/approvals.json",
+     "**/.eslintrc",
+     "**/.eslintrc.*",
+     "**/eslint.config.*",
+     "**/.stylelintrc",
+     "**/.stylelintrc.*",
+     "**/stylelint.config.*",
+     "**/ruff.toml",
+     "**/.ruff.toml",
+     "**/.flake8",
+     "**/.pylintrc",
+     "**/.golangci.yml",
+     "**/.golangci.yaml",
+     "**/.golangci.toml",
+     "**/clippy.toml",
+     "**/.clippy.toml",
+     "**/.prettierrc",
+     "**/.prettierrc.*",
+     "**/prettier.config.*",
+     "**/biome.json",
+     "**/biome.jsonc",
+     "**/.editorconfig",
+     "**/rustfmt.toml",
+     "**/.rustfmt.toml",
+     "**/.clang-format",
+     "**/.nycrc",
+     "**/.nycrc.*",
+     "**/.c8rc",
+     "**/.c8rc.*",
+     "**/.coveragerc",
+     "**/codecov.yml",
+     "**/.codecov.yml",
+     "**/jest.config.*",
+     "**/vitest.config.*",
+     "**/karma.conf.*"
+    ],
+    "readBeforeWrite": true,
+    "secretScan": true,
+    "verifyOnStop": true,
+    "memoryRetrieval": {
+     "maxFacts": 8,
+     "minScore": 1,
+     "promptMinScore": 3
+    },
+    "tokenBudgets": {},
+    "lateral": {
+     "enabled": false
+    },
+    "lateralStrike": "off",
+    "runtime": {
+     "unsupported": "warn"
+    },
+    "protectedPath": [
+     "x"
+    ],
+    "_comment": "c",
+    "growth": {
+     "claimGuard": false
+    },
+    "business": {
+     "actionLedger": true
+    }
+   },
+   "issues": [
+    "config.json: unknown setting \"protectedPath\" — Foundry reads none of it",
+    "config.json: unknown setting \"growth\" — Foundry reads none of it",
+    "config.json: unknown setting \"business\" — Foundry reads none of it"
+   ],
+   "gate": {
+    "indexTokenBudget": 4000,
+    "handoffSummaryTokenBudget": 300,
+    "enforcement": "gate",
+    "protectedPaths": [
+     ".github/workflows/**",
+     "**/*.lock",
+     "package-lock.json",
+     "db/migrations/**",
+     "**/.foundry/config.json",
+     "**/.foundry/overrides.json",
+     "**/.foundry/approvals.json",
+     "**/.eslintrc",
+     "**/.eslintrc.*",
+     "**/eslint.config.*",
+     "**/.stylelintrc",
+     "**/.stylelintrc.*",
+     "**/stylelint.config.*",
+     "**/ruff.toml",
+     "**/.ruff.toml",
+     "**/.flake8",
+     "**/.pylintrc",
+     "**/.golangci.yml",
+     "**/.golangci.yaml",
+     "**/.golangci.toml",
+     "**/clippy.toml",
+     "**/.clippy.toml",
+     "**/.prettierrc",
+     "**/.prettierrc.*",
+     "**/prettier.config.*",
+     "**/biome.json",
+     "**/biome.jsonc",
+     "**/.editorconfig",
+     "**/rustfmt.toml",
+     "**/.rustfmt.toml",
+     "**/.clang-format",
+     "**/.nycrc",
+     "**/.nycrc.*",
+     "**/.c8rc",
+     "**/.c8rc.*",
+     "**/.coveragerc",
+     "**/codecov.yml",
+     "**/.codecov.yml",
+     "**/jest.config.*",
+     "**/vitest.config.*",
+     "**/karma.conf.*"
+    ],
+    "readBeforeWrite": true,
+    "secretScan": true,
+    "verifyOnStop": true,
+    "memoryRetrieval": {
+     "maxFacts": 8,
+     "minScore": 1,
+     "promptMinScore": 3
+    },
+    "tokenBudgets": {},
+    "lateral": {
+     "enabled": false
+    },
+    "lateralStrike": "off",
+    "runtime": {
+     "unsupported": "warn"
+    },
+    "protectedPath": [
+     "x"
+    ],
+    "_comment": "c",
+    "growth": {
+     "claimGuard": false
+    },
+    "business": {
+     "actionLedger": true
+    },
+    "connectors": {
+     "gate": true,
+     "toolClasses": {
+      "outward": [],
+      "irreversible": [],
+      "read": [],
+      "local": []
+     }
+    }
+   }
+  },
+  "a list": {
+   "config": {
+    "indexTokenBudget": 4000,
+    "handoffSummaryTokenBudget": 300,
+    "enforcement": "gate",
+    "protectedPaths": [
+     "a/**",
+     "b.lock"
+    ],
+    "readBeforeWrite": true,
+    "secretScan": true,
+    "verifyOnStop": true,
+    "memoryRetrieval": {
+     "maxFacts": 8,
+     "minScore": 1,
+     "promptMinScore": 3
+    },
+    "tokenBudgets": {},
+    "lateral": {
+     "enabled": false
+    },
+    "lateralStrike": "off",
+    "runtime": {
+     "unsupported": "warn"
+    }
+   },
+   "issues": [],
+   "gate": {
+    "indexTokenBudget": 4000,
+    "handoffSummaryTokenBudget": 300,
+    "enforcement": "gate",
+    "protectedPaths": [
+     "a/**",
+     "b.lock"
+    ],
+    "readBeforeWrite": true,
+    "secretScan": true,
+    "verifyOnStop": true,
+    "memoryRetrieval": {
+     "maxFacts": 8,
+     "minScore": 1,
+     "promptMinScore": 3
+    },
+    "tokenBudgets": {},
+    "lateral": {
+     "enabled": false
+    },
+    "lateralStrike": "off",
+    "runtime": {
+     "unsupported": "warn"
+    },
+    "connectors": {
+     "gate": true,
+     "toolClasses": {
+      "outward": [],
+      "irreversible": [],
+      "read": [],
+      "local": []
+     }
+    }
+   }
+  },
+  "an empty list": {
+   "config": {
+    "indexTokenBudget": 4000,
+    "handoffSummaryTokenBudget": 300,
+    "enforcement": "gate",
+    "protectedPaths": [],
+    "readBeforeWrite": true,
+    "secretScan": true,
+    "verifyOnStop": true,
+    "memoryRetrieval": {
+     "maxFacts": 8,
+     "minScore": 1,
+     "promptMinScore": 3
+    },
+    "tokenBudgets": {},
+    "lateral": {
+     "enabled": false
+    },
+    "lateralStrike": "off",
+    "runtime": {
+     "unsupported": "warn"
+    }
+   },
+   "issues": [],
+   "gate": {
+    "indexTokenBudget": 4000,
+    "handoffSummaryTokenBudget": 300,
+    "enforcement": "gate",
+    "protectedPaths": [],
+    "readBeforeWrite": true,
+    "secretScan": true,
+    "verifyOnStop": true,
+    "memoryRetrieval": {
+     "maxFacts": 8,
+     "minScore": 1,
+     "promptMinScore": 3
+    },
+    "tokenBudgets": {},
+    "lateral": {
+     "enabled": false
+    },
+    "lateralStrike": "off",
+    "runtime": {
+     "unsupported": "warn"
+    },
+    "connectors": {
+     "gate": true,
+     "toolClasses": {
+      "outward": [],
+      "irreversible": [],
+      "read": [],
+      "local": []
+     }
+    }
+   }
+  },
+  "booleans off": {
+   "config": {
+    "indexTokenBudget": 4000,
+    "handoffSummaryTokenBudget": 300,
+    "enforcement": "gate",
+    "protectedPaths": [
+     ".github/workflows/**",
+     "**/*.lock",
+     "package-lock.json",
+     "db/migrations/**",
+     "**/.foundry/config.json",
+     "**/.foundry/overrides.json",
+     "**/.foundry/approvals.json",
+     "**/.eslintrc",
+     "**/.eslintrc.*",
+     "**/eslint.config.*",
+     "**/.stylelintrc",
+     "**/.stylelintrc.*",
+     "**/stylelint.config.*",
+     "**/ruff.toml",
+     "**/.ruff.toml",
+     "**/.flake8",
+     "**/.pylintrc",
+     "**/.golangci.yml",
+     "**/.golangci.yaml",
+     "**/.golangci.toml",
+     "**/clippy.toml",
+     "**/.clippy.toml",
+     "**/.prettierrc",
+     "**/.prettierrc.*",
+     "**/prettier.config.*",
+     "**/biome.json",
+     "**/biome.jsonc",
+     "**/.editorconfig",
+     "**/rustfmt.toml",
+     "**/.rustfmt.toml",
+     "**/.clang-format",
+     "**/.nycrc",
+     "**/.nycrc.*",
+     "**/.c8rc",
+     "**/.c8rc.*",
+     "**/.coveragerc",
+     "**/codecov.yml",
+     "**/.codecov.yml",
+     "**/jest.config.*",
+     "**/vitest.config.*",
+     "**/karma.conf.*"
+    ],
+    "readBeforeWrite": false,
+    "secretScan": false,
+    "verifyOnStop": false,
+    "memoryRetrieval": {
+     "maxFacts": 8,
+     "minScore": 1,
+     "promptMinScore": 3
+    },
+    "tokenBudgets": {},
+    "lateral": {
+     "enabled": false
+    },
+    "lateralStrike": "off",
+    "runtime": {
+     "unsupported": "warn"
+    }
+   },
+   "issues": [],
+   "gate": {
+    "indexTokenBudget": 4000,
+    "handoffSummaryTokenBudget": 300,
+    "enforcement": "gate",
+    "protectedPaths": [
+     ".github/workflows/**",
+     "**/*.lock",
+     "package-lock.json",
+     "db/migrations/**",
+     "**/.foundry/config.json",
+     "**/.foundry/overrides.json",
+     "**/.foundry/approvals.json",
+     "**/.eslintrc",
+     "**/.eslintrc.*",
+     "**/eslint.config.*",
+     "**/.stylelintrc",
+     "**/.stylelintrc.*",
+     "**/stylelint.config.*",
+     "**/ruff.toml",
+     "**/.ruff.toml",
+     "**/.flake8",
+     "**/.pylintrc",
+     "**/.golangci.yml",
+     "**/.golangci.yaml",
+     "**/.golangci.toml",
+     "**/clippy.toml",
+     "**/.clippy.toml",
+     "**/.prettierrc",
+     "**/.prettierrc.*",
+     "**/prettier.config.*",
+     "**/biome.json",
+     "**/biome.jsonc",
+     "**/.editorconfig",
+     "**/rustfmt.toml",
+     "**/.rustfmt.toml",
+     "**/.clang-format",
+     "**/.nycrc",
+     "**/.nycrc.*",
+     "**/.c8rc",
+     "**/.c8rc.*",
+     "**/.coveragerc",
+     "**/codecov.yml",
+     "**/.codecov.yml",
+     "**/jest.config.*",
+     "**/vitest.config.*",
+     "**/karma.conf.*"
+    ],
+    "readBeforeWrite": false,
+    "secretScan": false,
+    "verifyOnStop": false,
+    "memoryRetrieval": {
+     "maxFacts": 8,
+     "minScore": 1,
+     "promptMinScore": 3
+    },
+    "tokenBudgets": {},
+    "lateral": {
+     "enabled": false
+    },
+    "lateralStrike": "off",
+    "runtime": {
+     "unsupported": "warn"
+    },
+    "connectors": {
+     "gate": true,
+     "toolClasses": {
+      "outward": [],
+      "irreversible": [],
+      "read": [],
+      "local": []
+     }
+    }
+   }
+  },
+  "memoryRetrieval": {
+   "config": {
+    "indexTokenBudget": 4000,
+    "handoffSummaryTokenBudget": 300,
+    "enforcement": "gate",
+    "protectedPaths": [
+     ".github/workflows/**",
+     "**/*.lock",
+     "package-lock.json",
+     "db/migrations/**",
+     "**/.foundry/config.json",
+     "**/.foundry/overrides.json",
+     "**/.foundry/approvals.json",
+     "**/.eslintrc",
+     "**/.eslintrc.*",
+     "**/eslint.config.*",
+     "**/.stylelintrc",
+     "**/.stylelintrc.*",
+     "**/stylelint.config.*",
+     "**/ruff.toml",
+     "**/.ruff.toml",
+     "**/.flake8",
+     "**/.pylintrc",
+     "**/.golangci.yml",
+     "**/.golangci.yaml",
+     "**/.golangci.toml",
+     "**/clippy.toml",
+     "**/.clippy.toml",
+     "**/.prettierrc",
+     "**/.prettierrc.*",
+     "**/prettier.config.*",
+     "**/biome.json",
+     "**/biome.jsonc",
+     "**/.editorconfig",
+     "**/rustfmt.toml",
+     "**/.rustfmt.toml",
+     "**/.clang-format",
+     "**/.nycrc",
+     "**/.nycrc.*",
+     "**/.c8rc",
+     "**/.c8rc.*",
+     "**/.coveragerc",
+     "**/codecov.yml",
+     "**/.codecov.yml",
+     "**/jest.config.*",
+     "**/vitest.config.*",
+     "**/karma.conf.*"
+    ],
+    "readBeforeWrite": true,
+    "secretScan": true,
+    "verifyOnStop": true,
+    "memoryRetrieval": {
+     "maxFacts": 12,
+     "minScore": 0,
+     "promptMinScore": 2,
+     "extra": 1
+    },
+    "tokenBudgets": {},
+    "lateral": {
+     "enabled": false
+    },
+    "lateralStrike": "off",
+    "runtime": {
+     "unsupported": "warn"
+    }
+   },
+   "issues": [
+    "config.json: unknown setting \"memoryRetrieval.extra\" — Foundry reads none of it"
+   ],
+   "gate": {
+    "indexTokenBudget": 4000,
+    "handoffSummaryTokenBudget": 300,
+    "enforcement": "gate",
+    "protectedPaths": [
+     ".github/workflows/**",
+     "**/*.lock",
+     "package-lock.json",
+     "db/migrations/**",
+     "**/.foundry/config.json",
+     "**/.foundry/overrides.json",
+     "**/.foundry/approvals.json",
+     "**/.eslintrc",
+     "**/.eslintrc.*",
+     "**/eslint.config.*",
+     "**/.stylelintrc",
+     "**/.stylelintrc.*",
+     "**/stylelint.config.*",
+     "**/ruff.toml",
+     "**/.ruff.toml",
+     "**/.flake8",
+     "**/.pylintrc",
+     "**/.golangci.yml",
+     "**/.golangci.yaml",
+     "**/.golangci.toml",
+     "**/clippy.toml",
+     "**/.clippy.toml",
+     "**/.prettierrc",
+     "**/.prettierrc.*",
+     "**/prettier.config.*",
+     "**/biome.json",
+     "**/biome.jsonc",
+     "**/.editorconfig",
+     "**/rustfmt.toml",
+     "**/.rustfmt.toml",
+     "**/.clang-format",
+     "**/.nycrc",
+     "**/.nycrc.*",
+     "**/.c8rc",
+     "**/.c8rc.*",
+     "**/.coveragerc",
+     "**/codecov.yml",
+     "**/.codecov.yml",
+     "**/jest.config.*",
+     "**/vitest.config.*",
+     "**/karma.conf.*"
+    ],
+    "readBeforeWrite": true,
+    "secretScan": true,
+    "verifyOnStop": true,
+    "memoryRetrieval": {
+     "maxFacts": 12,
+     "minScore": 0,
+     "promptMinScore": 2,
+     "extra": 1
+    },
+    "tokenBudgets": {},
+    "lateral": {
+     "enabled": false
+    },
+    "lateralStrike": "off",
+    "runtime": {
+     "unsupported": "warn"
+    },
+    "connectors": {
+     "gate": true,
+     "toolClasses": {
+      "outward": [],
+      "irreversible": [],
+      "read": [],
+      "local": []
+     }
+    }
+   }
+  },
+  "memoryRetrieval of the wrong type": {
+   "config": {
+    "indexTokenBudget": 4000,
+    "handoffSummaryTokenBudget": 300,
+    "enforcement": "gate",
+    "protectedPaths": [
+     ".github/workflows/**",
+     "**/*.lock",
+     "package-lock.json",
+     "db/migrations/**",
+     "**/.foundry/config.json",
+     "**/.foundry/overrides.json",
+     "**/.foundry/approvals.json",
+     "**/.eslintrc",
+     "**/.eslintrc.*",
+     "**/eslint.config.*",
+     "**/.stylelintrc",
+     "**/.stylelintrc.*",
+     "**/stylelint.config.*",
+     "**/ruff.toml",
+     "**/.ruff.toml",
+     "**/.flake8",
+     "**/.pylintrc",
+     "**/.golangci.yml",
+     "**/.golangci.yaml",
+     "**/.golangci.toml",
+     "**/clippy.toml",
+     "**/.clippy.toml",
+     "**/.prettierrc",
+     "**/.prettierrc.*",
+     "**/prettier.config.*",
+     "**/biome.json",
+     "**/biome.jsonc",
+     "**/.editorconfig",
+     "**/rustfmt.toml",
+     "**/.rustfmt.toml",
+     "**/.clang-format",
+     "**/.nycrc",
+     "**/.nycrc.*",
+     "**/.c8rc",
+     "**/.c8rc.*",
+     "**/.coveragerc",
+     "**/codecov.yml",
+     "**/.codecov.yml",
+     "**/jest.config.*",
+     "**/vitest.config.*",
+     "**/karma.conf.*"
+    ],
+    "readBeforeWrite": true,
+    "secretScan": true,
+    "verifyOnStop": true,
+    "memoryRetrieval": {
+     "maxFacts": 8,
+     "minScore": 1,
+     "promptMinScore": 3
+    },
+    "tokenBudgets": {},
+    "lateral": {
+     "enabled": false
+    },
+    "lateralStrike": "off",
+    "runtime": {
+     "unsupported": "warn"
+    }
+   },
+   "issues": [
+    "config.json: \"memoryRetrieval\" must be an object, got 7 — using the built-in default instead"
+   ],
+   "gate": {
+    "indexTokenBudget": 4000,
+    "handoffSummaryTokenBudget": 300,
+    "enforcement": "gate",
+    "protectedPaths": [
+     ".github/workflows/**",
+     "**/*.lock",
+     "package-lock.json",
+     "db/migrations/**",
+     "**/.foundry/config.json",
+     "**/.foundry/overrides.json",
+     "**/.foundry/approvals.json",
+     "**/.eslintrc",
+     "**/.eslintrc.*",
+     "**/eslint.config.*",
+     "**/.stylelintrc",
+     "**/.stylelintrc.*",
+     "**/stylelint.config.*",
+     "**/ruff.toml",
+     "**/.ruff.toml",
+     "**/.flake8",
+     "**/.pylintrc",
+     "**/.golangci.yml",
+     "**/.golangci.yaml",
+     "**/.golangci.toml",
+     "**/clippy.toml",
+     "**/.clippy.toml",
+     "**/.prettierrc",
+     "**/.prettierrc.*",
+     "**/prettier.config.*",
+     "**/biome.json",
+     "**/biome.jsonc",
+     "**/.editorconfig",
+     "**/rustfmt.toml",
+     "**/.rustfmt.toml",
+     "**/.clang-format",
+     "**/.nycrc",
+     "**/.nycrc.*",
+     "**/.c8rc",
+     "**/.c8rc.*",
+     "**/.coveragerc",
+     "**/codecov.yml",
+     "**/.codecov.yml",
+     "**/jest.config.*",
+     "**/vitest.config.*",
+     "**/karma.conf.*"
+    ],
+    "readBeforeWrite": true,
+    "secretScan": true,
+    "verifyOnStop": true,
+    "memoryRetrieval": {
+     "maxFacts": 8,
+     "minScore": 1,
+     "promptMinScore": 3
+    },
+    "tokenBudgets": {},
+    "lateral": {
+     "enabled": false
+    },
+    "lateralStrike": "off",
+    "runtime": {
+     "unsupported": "warn"
+    },
+    "connectors": {
+     "gate": true,
+     "toolClasses": {
+      "outward": [],
+      "irreversible": [],
+      "read": [],
+      "local": []
+     }
+    }
+   }
+  },
+  "memoryRetrieval with a bad sub-key": {
+   "config": {
+    "indexTokenBudget": 4000,
+    "handoffSummaryTokenBudget": 300,
+    "enforcement": "gate",
+    "protectedPaths": [
+     ".github/workflows/**",
+     "**/*.lock",
+     "package-lock.json",
+     "db/migrations/**",
+     "**/.foundry/config.json",
+     "**/.foundry/overrides.json",
+     "**/.foundry/approvals.json",
+     "**/.eslintrc",
+     "**/.eslintrc.*",
+     "**/eslint.config.*",
+     "**/.stylelintrc",
+     "**/.stylelintrc.*",
+     "**/stylelint.config.*",
+     "**/ruff.toml",
+     "**/.ruff.toml",
+     "**/.flake8",
+     "**/.pylintrc",
+     "**/.golangci.yml",
+     "**/.golangci.yaml",
+     "**/.golangci.toml",
+     "**/clippy.toml",
+     "**/.clippy.toml",
+     "**/.prettierrc",
+     "**/.prettierrc.*",
+     "**/prettier.config.*",
+     "**/biome.json",
+     "**/biome.jsonc",
+     "**/.editorconfig",
+     "**/rustfmt.toml",
+     "**/.rustfmt.toml",
+     "**/.clang-format",
+     "**/.nycrc",
+     "**/.nycrc.*",
+     "**/.c8rc",
+     "**/.c8rc.*",
+     "**/.coveragerc",
+     "**/codecov.yml",
+     "**/.codecov.yml",
+     "**/jest.config.*",
+     "**/vitest.config.*",
+     "**/karma.conf.*"
+    ],
+    "readBeforeWrite": true,
+    "secretScan": true,
+    "verifyOnStop": true,
+    "memoryRetrieval": {
+     "maxFacts": 8,
+     "minScore": 1,
+     "promptMinScore": 3
+    },
+    "tokenBudgets": {},
+    "lateral": {
+     "enabled": false
+    },
+    "lateralStrike": "off",
+    "runtime": {
+     "unsupported": "warn"
+    }
+   },
+   "issues": [
+    "config.json: \"memoryRetrieval.maxFacts\" must be a positive number, got -3 — using the built-in default instead",
+    "config.json: \"memoryRetrieval.minScore\" must be a number >= 0, got \"x\" — using the built-in default instead"
+   ],
+   "gate": {
+    "indexTokenBudget": 4000,
+    "handoffSummaryTokenBudget": 300,
+    "enforcement": "gate",
+    "protectedPaths": [
+     ".github/workflows/**",
+     "**/*.lock",
+     "package-lock.json",
+     "db/migrations/**",
+     "**/.foundry/config.json",
+     "**/.foundry/overrides.json",
+     "**/.foundry/approvals.json",
+     "**/.eslintrc",
+     "**/.eslintrc.*",
+     "**/eslint.config.*",
+     "**/.stylelintrc",
+     "**/.stylelintrc.*",
+     "**/stylelint.config.*",
+     "**/ruff.toml",
+     "**/.ruff.toml",
+     "**/.flake8",
+     "**/.pylintrc",
+     "**/.golangci.yml",
+     "**/.golangci.yaml",
+     "**/.golangci.toml",
+     "**/clippy.toml",
+     "**/.clippy.toml",
+     "**/.prettierrc",
+     "**/.prettierrc.*",
+     "**/prettier.config.*",
+     "**/biome.json",
+     "**/biome.jsonc",
+     "**/.editorconfig",
+     "**/rustfmt.toml",
+     "**/.rustfmt.toml",
+     "**/.clang-format",
+     "**/.nycrc",
+     "**/.nycrc.*",
+     "**/.c8rc",
+     "**/.c8rc.*",
+     "**/.coveragerc",
+     "**/codecov.yml",
+     "**/.codecov.yml",
+     "**/jest.config.*",
+     "**/vitest.config.*",
+     "**/karma.conf.*"
+    ],
+    "readBeforeWrite": true,
+    "secretScan": true,
+    "verifyOnStop": true,
+    "memoryRetrieval": {
+     "maxFacts": 8,
+     "minScore": 1,
+     "promptMinScore": 3
+    },
+    "tokenBudgets": {},
+    "lateral": {
+     "enabled": false
+    },
+    "lateralStrike": "off",
+    "runtime": {
+     "unsupported": "warn"
+    },
+    "connectors": {
+     "gate": true,
+     "toolClasses": {
+      "outward": [],
+      "irreversible": [],
+      "read": [],
+      "local": []
+     }
+    }
+   }
+  },
+  "tokenBudgets": {
+   "config": {
+    "indexTokenBudget": 4000,
+    "handoffSummaryTokenBudget": 300,
+    "enforcement": "gate",
+    "protectedPaths": [
+     ".github/workflows/**",
+     "**/*.lock",
+     "package-lock.json",
+     "db/migrations/**",
+     "**/.foundry/config.json",
+     "**/.foundry/overrides.json",
+     "**/.foundry/approvals.json",
+     "**/.eslintrc",
+     "**/.eslintrc.*",
+     "**/eslint.config.*",
+     "**/.stylelintrc",
+     "**/.stylelintrc.*",
+     "**/stylelint.config.*",
+     "**/ruff.toml",
+     "**/.ruff.toml",
+     "**/.flake8",
+     "**/.pylintrc",
+     "**/.golangci.yml",
+     "**/.golangci.yaml",
+     "**/.golangci.toml",
+     "**/clippy.toml",
+     "**/.clippy.toml",
+     "**/.prettierrc",
+     "**/.prettierrc.*",
+     "**/prettier.config.*",
+     "**/biome.json",
+     "**/biome.jsonc",
+     "**/.editorconfig",
+     "**/rustfmt.toml",
+     "**/.rustfmt.toml",
+     "**/.clang-format",
+     "**/.nycrc",
+     "**/.nycrc.*",
+     "**/.c8rc",
+     "**/.c8rc.*",
+     "**/.coveragerc",
+     "**/codecov.yml",
+     "**/.codecov.yml",
+     "**/jest.config.*",
+     "**/vitest.config.*",
+     "**/karma.conf.*"
+    ],
+    "readBeforeWrite": true,
+    "secretScan": true,
+    "verifyOnStop": true,
+    "memoryRetrieval": {
+     "maxFacts": 8,
+     "minScore": 1,
+     "promptMinScore": 3
+    },
+    "tokenBudgets": {
+     "session": {
+      "tokens": 1000,
+      "mode": "warn",
+      "scope": "wave"
+     }
+    },
+    "lateral": {
+     "enabled": false
+    },
+    "lateralStrike": "off",
+    "runtime": {
+     "unsupported": "warn"
+    }
+   },
+   "issues": [],
+   "gate": {
+    "indexTokenBudget": 4000,
+    "handoffSummaryTokenBudget": 300,
+    "enforcement": "gate",
+    "protectedPaths": [
+     ".github/workflows/**",
+     "**/*.lock",
+     "package-lock.json",
+     "db/migrations/**",
+     "**/.foundry/config.json",
+     "**/.foundry/overrides.json",
+     "**/.foundry/approvals.json",
+     "**/.eslintrc",
+     "**/.eslintrc.*",
+     "**/eslint.config.*",
+     "**/.stylelintrc",
+     "**/.stylelintrc.*",
+     "**/stylelint.config.*",
+     "**/ruff.toml",
+     "**/.ruff.toml",
+     "**/.flake8",
+     "**/.pylintrc",
+     "**/.golangci.yml",
+     "**/.golangci.yaml",
+     "**/.golangci.toml",
+     "**/clippy.toml",
+     "**/.clippy.toml",
+     "**/.prettierrc",
+     "**/.prettierrc.*",
+     "**/prettier.config.*",
+     "**/biome.json",
+     "**/biome.jsonc",
+     "**/.editorconfig",
+     "**/rustfmt.toml",
+     "**/.rustfmt.toml",
+     "**/.clang-format",
+     "**/.nycrc",
+     "**/.nycrc.*",
+     "**/.c8rc",
+     "**/.c8rc.*",
+     "**/.coveragerc",
+     "**/codecov.yml",
+     "**/.codecov.yml",
+     "**/jest.config.*",
+     "**/vitest.config.*",
+     "**/karma.conf.*"
+    ],
+    "readBeforeWrite": true,
+    "secretScan": true,
+    "verifyOnStop": true,
+    "memoryRetrieval": {
+     "maxFacts": 8,
+     "minScore": 1,
+     "promptMinScore": 3
+    },
+    "tokenBudgets": {
+     "session": {
+      "tokens": 1000,
+      "mode": "warn",
+      "scope": "wave"
+     }
+    },
+    "lateral": {
+     "enabled": false
+    },
+    "lateralStrike": "off",
+    "runtime": {
+     "unsupported": "warn"
+    },
+    "connectors": {
+     "gate": true,
+     "toolClasses": {
+      "outward": [],
+      "irreversible": [],
+      "read": [],
+      "local": []
+     }
+    }
+   }
+  },
+  "tokenBudgets with mode stop": {
+   "config": {
+    "indexTokenBudget": 4000,
+    "handoffSummaryTokenBudget": 300,
+    "enforcement": "gate",
+    "protectedPaths": [
+     ".github/workflows/**",
+     "**/*.lock",
+     "package-lock.json",
+     "db/migrations/**",
+     "**/.foundry/config.json",
+     "**/.foundry/overrides.json",
+     "**/.foundry/approvals.json",
+     "**/.eslintrc",
+     "**/.eslintrc.*",
+     "**/eslint.config.*",
+     "**/.stylelintrc",
+     "**/.stylelintrc.*",
+     "**/stylelint.config.*",
+     "**/ruff.toml",
+     "**/.ruff.toml",
+     "**/.flake8",
+     "**/.pylintrc",
+     "**/.golangci.yml",
+     "**/.golangci.yaml",
+     "**/.golangci.toml",
+     "**/clippy.toml",
+     "**/.clippy.toml",
+     "**/.prettierrc",
+     "**/.prettierrc.*",
+     "**/prettier.config.*",
+     "**/biome.json",
+     "**/biome.jsonc",
+     "**/.editorconfig",
+     "**/rustfmt.toml",
+     "**/.rustfmt.toml",
+     "**/.clang-format",
+     "**/.nycrc",
+     "**/.nycrc.*",
+     "**/.c8rc",
+     "**/.c8rc.*",
+     "**/.coveragerc",
+     "**/codecov.yml",
+     "**/.codecov.yml",
+     "**/jest.config.*",
+     "**/vitest.config.*",
+     "**/karma.conf.*"
+    ],
+    "readBeforeWrite": true,
+    "secretScan": true,
+    "verifyOnStop": true,
+    "memoryRetrieval": {
+     "maxFacts": 8,
+     "minScore": 1,
+     "promptMinScore": 3
+    },
+    "tokenBudgets": {},
+    "lateral": {
+     "enabled": false
+    },
+    "lateralStrike": "off",
+    "runtime": {
+     "unsupported": "warn"
+    }
+   },
+   "issues": [
+    "config.json: tokenBudgets.session: mode \"stop\" is not supported: no hook is verified to stop a running wave or workflow in interactive and headless mode (ROADMAP §4.12 question 9). Use \"warn\". — entry ignored"
+   ],
+   "gate": {
+    "indexTokenBudget": 4000,
+    "handoffSummaryTokenBudget": 300,
+    "enforcement": "gate",
+    "protectedPaths": [
+     ".github/workflows/**",
+     "**/*.lock",
+     "package-lock.json",
+     "db/migrations/**",
+     "**/.foundry/config.json",
+     "**/.foundry/overrides.json",
+     "**/.foundry/approvals.json",
+     "**/.eslintrc",
+     "**/.eslintrc.*",
+     "**/eslint.config.*",
+     "**/.stylelintrc",
+     "**/.stylelintrc.*",
+     "**/stylelint.config.*",
+     "**/ruff.toml",
+     "**/.ruff.toml",
+     "**/.flake8",
+     "**/.pylintrc",
+     "**/.golangci.yml",
+     "**/.golangci.yaml",
+     "**/.golangci.toml",
+     "**/clippy.toml",
+     "**/.clippy.toml",
+     "**/.prettierrc",
+     "**/.prettierrc.*",
+     "**/prettier.config.*",
+     "**/biome.json",
+     "**/biome.jsonc",
+     "**/.editorconfig",
+     "**/rustfmt.toml",
+     "**/.rustfmt.toml",
+     "**/.clang-format",
+     "**/.nycrc",
+     "**/.nycrc.*",
+     "**/.c8rc",
+     "**/.c8rc.*",
+     "**/.coveragerc",
+     "**/codecov.yml",
+     "**/.codecov.yml",
+     "**/jest.config.*",
+     "**/vitest.config.*",
+     "**/karma.conf.*"
+    ],
+    "readBeforeWrite": true,
+    "secretScan": true,
+    "verifyOnStop": true,
+    "memoryRetrieval": {
+     "maxFacts": 8,
+     "minScore": 1,
+     "promptMinScore": 3
+    },
+    "tokenBudgets": {},
+    "lateral": {
+     "enabled": false
+    },
+    "lateralStrike": "off",
+    "runtime": {
+     "unsupported": "warn"
+    },
+    "connectors": {
+     "gate": true,
+     "toolClasses": {
+      "outward": [],
+      "irreversible": [],
+      "read": [],
+      "local": []
+     }
+    }
+   }
+  },
+  "tokenBudgets of the wrong type": {
+   "config": {
+    "indexTokenBudget": 4000,
+    "handoffSummaryTokenBudget": 300,
+    "enforcement": "gate",
+    "protectedPaths": [
+     ".github/workflows/**",
+     "**/*.lock",
+     "package-lock.json",
+     "db/migrations/**",
+     "**/.foundry/config.json",
+     "**/.foundry/overrides.json",
+     "**/.foundry/approvals.json",
+     "**/.eslintrc",
+     "**/.eslintrc.*",
+     "**/eslint.config.*",
+     "**/.stylelintrc",
+     "**/.stylelintrc.*",
+     "**/stylelint.config.*",
+     "**/ruff.toml",
+     "**/.ruff.toml",
+     "**/.flake8",
+     "**/.pylintrc",
+     "**/.golangci.yml",
+     "**/.golangci.yaml",
+     "**/.golangci.toml",
+     "**/clippy.toml",
+     "**/.clippy.toml",
+     "**/.prettierrc",
+     "**/.prettierrc.*",
+     "**/prettier.config.*",
+     "**/biome.json",
+     "**/biome.jsonc",
+     "**/.editorconfig",
+     "**/rustfmt.toml",
+     "**/.rustfmt.toml",
+     "**/.clang-format",
+     "**/.nycrc",
+     "**/.nycrc.*",
+     "**/.c8rc",
+     "**/.c8rc.*",
+     "**/.coveragerc",
+     "**/codecov.yml",
+     "**/.codecov.yml",
+     "**/jest.config.*",
+     "**/vitest.config.*",
+     "**/karma.conf.*"
+    ],
+    "readBeforeWrite": true,
+    "secretScan": true,
+    "verifyOnStop": true,
+    "memoryRetrieval": {
+     "maxFacts": 8,
+     "minScore": 1,
+     "promptMinScore": 3
+    },
+    "tokenBudgets": {},
+    "lateral": {
+     "enabled": false
+    },
+    "lateralStrike": "off",
+    "runtime": {
+     "unsupported": "warn"
+    }
+   },
+   "issues": [
+    "config.json: \"tokenBudgets\" must be an object of { \"<wave or workflow>\": { \"tokens\": n, \"mode\": \"warn\" } }"
+   ],
+   "gate": {
+    "indexTokenBudget": 4000,
+    "handoffSummaryTokenBudget": 300,
+    "enforcement": "gate",
+    "protectedPaths": [
+     ".github/workflows/**",
+     "**/*.lock",
+     "package-lock.json",
+     "db/migrations/**",
+     "**/.foundry/config.json",
+     "**/.foundry/overrides.json",
+     "**/.foundry/approvals.json",
+     "**/.eslintrc",
+     "**/.eslintrc.*",
+     "**/eslint.config.*",
+     "**/.stylelintrc",
+     "**/.stylelintrc.*",
+     "**/stylelint.config.*",
+     "**/ruff.toml",
+     "**/.ruff.toml",
+     "**/.flake8",
+     "**/.pylintrc",
+     "**/.golangci.yml",
+     "**/.golangci.yaml",
+     "**/.golangci.toml",
+     "**/clippy.toml",
+     "**/.clippy.toml",
+     "**/.prettierrc",
+     "**/.prettierrc.*",
+     "**/prettier.config.*",
+     "**/biome.json",
+     "**/biome.jsonc",
+     "**/.editorconfig",
+     "**/rustfmt.toml",
+     "**/.rustfmt.toml",
+     "**/.clang-format",
+     "**/.nycrc",
+     "**/.nycrc.*",
+     "**/.c8rc",
+     "**/.c8rc.*",
+     "**/.coveragerc",
+     "**/codecov.yml",
+     "**/.codecov.yml",
+     "**/jest.config.*",
+     "**/vitest.config.*",
+     "**/karma.conf.*"
+    ],
+    "readBeforeWrite": true,
+    "secretScan": true,
+    "verifyOnStop": true,
+    "memoryRetrieval": {
+     "maxFacts": 8,
+     "minScore": 1,
+     "promptMinScore": 3
+    },
+    "tokenBudgets": {},
+    "lateral": {
+     "enabled": false
+    },
+    "lateralStrike": "off",
+    "runtime": {
+     "unsupported": "warn"
+    },
+    "connectors": {
+     "gate": true,
+     "toolClasses": {
+      "outward": [],
+      "irreversible": [],
+      "read": [],
+      "local": []
+     }
+    }
+   }
+  },
+  "scale": {
+   "config": {
+    "indexTokenBudget": 4000,
+    "handoffSummaryTokenBudget": 300,
+    "enforcement": "gate",
+    "protectedPaths": [
+     ".github/workflows/**",
+     "**/*.lock",
+     "package-lock.json",
+     "db/migrations/**",
+     "**/.foundry/config.json",
+     "**/.foundry/overrides.json",
+     "**/.foundry/approvals.json",
+     "**/.eslintrc",
+     "**/.eslintrc.*",
+     "**/eslint.config.*",
+     "**/.stylelintrc",
+     "**/.stylelintrc.*",
+     "**/stylelint.config.*",
+     "**/ruff.toml",
+     "**/.ruff.toml",
+     "**/.flake8",
+     "**/.pylintrc",
+     "**/.golangci.yml",
+     "**/.golangci.yaml",
+     "**/.golangci.toml",
+     "**/clippy.toml",
+     "**/.clippy.toml",
+     "**/.prettierrc",
+     "**/.prettierrc.*",
+     "**/prettier.config.*",
+     "**/biome.json",
+     "**/biome.jsonc",
+     "**/.editorconfig",
+     "**/rustfmt.toml",
+     "**/.rustfmt.toml",
+     "**/.clang-format",
+     "**/.nycrc",
+     "**/.nycrc.*",
+     "**/.c8rc",
+     "**/.c8rc.*",
+     "**/.coveragerc",
+     "**/codecov.yml",
+     "**/.codecov.yml",
+     "**/jest.config.*",
+     "**/vitest.config.*",
+     "**/karma.conf.*"
+    ],
+    "readBeforeWrite": true,
+    "secretScan": true,
+    "verifyOnStop": true,
+    "memoryRetrieval": {
+     "maxFacts": 8,
+     "minScore": 1,
+     "promptMinScore": 3
+    },
+    "tokenBudgets": {},
+    "lateral": {
+     "enabled": false
+    },
+    "lateralStrike": "off",
+    "runtime": {
+     "unsupported": "warn"
+    },
+    "scale": "enterprise"
+   },
+   "issues": [],
+   "gate": {
+    "indexTokenBudget": 4000,
+    "handoffSummaryTokenBudget": 300,
+    "enforcement": "gate",
+    "protectedPaths": [
+     ".github/workflows/**",
+     "**/*.lock",
+     "package-lock.json",
+     "db/migrations/**",
+     "**/.foundry/config.json",
+     "**/.foundry/overrides.json",
+     "**/.foundry/approvals.json",
+     "**/.eslintrc",
+     "**/.eslintrc.*",
+     "**/eslint.config.*",
+     "**/.stylelintrc",
+     "**/.stylelintrc.*",
+     "**/stylelint.config.*",
+     "**/ruff.toml",
+     "**/.ruff.toml",
+     "**/.flake8",
+     "**/.pylintrc",
+     "**/.golangci.yml",
+     "**/.golangci.yaml",
+     "**/.golangci.toml",
+     "**/clippy.toml",
+     "**/.clippy.toml",
+     "**/.prettierrc",
+     "**/.prettierrc.*",
+     "**/prettier.config.*",
+     "**/biome.json",
+     "**/biome.jsonc",
+     "**/.editorconfig",
+     "**/rustfmt.toml",
+     "**/.rustfmt.toml",
+     "**/.clang-format",
+     "**/.nycrc",
+     "**/.nycrc.*",
+     "**/.c8rc",
+     "**/.c8rc.*",
+     "**/.coveragerc",
+     "**/codecov.yml",
+     "**/.codecov.yml",
+     "**/jest.config.*",
+     "**/vitest.config.*",
+     "**/karma.conf.*"
+    ],
+    "readBeforeWrite": true,
+    "secretScan": true,
+    "verifyOnStop": true,
+    "memoryRetrieval": {
+     "maxFacts": 8,
+     "minScore": 1,
+     "promptMinScore": 3
+    },
+    "tokenBudgets": {},
+    "lateral": {
+     "enabled": false
+    },
+    "lateralStrike": "off",
+    "runtime": {
+     "unsupported": "warn"
+    },
+    "scale": "enterprise",
+    "connectors": {
+     "gate": true,
+     "toolClasses": {
+      "outward": [],
+      "irreversible": [],
+      "read": [],
+      "local": []
+     }
+    }
+   }
+  },
+  "scale of the wrong shape": {
+   "config": {
+    "indexTokenBudget": 4000,
+    "handoffSummaryTokenBudget": 300,
+    "enforcement": "gate",
+    "protectedPaths": [
+     ".github/workflows/**",
+     "**/*.lock",
+     "package-lock.json",
+     "db/migrations/**",
+     "**/.foundry/config.json",
+     "**/.foundry/overrides.json",
+     "**/.foundry/approvals.json",
+     "**/.eslintrc",
+     "**/.eslintrc.*",
+     "**/eslint.config.*",
+     "**/.stylelintrc",
+     "**/.stylelintrc.*",
+     "**/stylelint.config.*",
+     "**/ruff.toml",
+     "**/.ruff.toml",
+     "**/.flake8",
+     "**/.pylintrc",
+     "**/.golangci.yml",
+     "**/.golangci.yaml",
+     "**/.golangci.toml",
+     "**/clippy.toml",
+     "**/.clippy.toml",
+     "**/.prettierrc",
+     "**/.prettierrc.*",
+     "**/prettier.config.*",
+     "**/biome.json",
+     "**/biome.jsonc",
+     "**/.editorconfig",
+     "**/rustfmt.toml",
+     "**/.rustfmt.toml",
+     "**/.clang-format",
+     "**/.nycrc",
+     "**/.nycrc.*",
+     "**/.c8rc",
+     "**/.c8rc.*",
+     "**/.coveragerc",
+     "**/codecov.yml",
+     "**/.codecov.yml",
+     "**/jest.config.*",
+     "**/vitest.config.*",
+     "**/karma.conf.*"
+    ],
+    "readBeforeWrite": true,
+    "secretScan": true,
+    "verifyOnStop": true,
+    "memoryRetrieval": {
+     "maxFacts": 8,
+     "minScore": 1,
+     "promptMinScore": 3
+    },
+    "tokenBudgets": {},
+    "lateral": {
+     "enabled": false
+    },
+    "lateralStrike": "off",
+    "runtime": {
+     "unsupported": "warn"
+    }
+   },
+   "issues": [
+    "config.json: \"scale\" must be a scale id such as \"solo\", \"sme\" or \"enterprise\", got \"Big One\" — using the built-in default instead"
+   ],
+   "gate": {
+    "indexTokenBudget": 4000,
+    "handoffSummaryTokenBudget": 300,
+    "enforcement": "gate",
+    "protectedPaths": [
+     ".github/workflows/**",
+     "**/*.lock",
+     "package-lock.json",
+     "db/migrations/**",
+     "**/.foundry/config.json",
+     "**/.foundry/overrides.json",
+     "**/.foundry/approvals.json",
+     "**/.eslintrc",
+     "**/.eslintrc.*",
+     "**/eslint.config.*",
+     "**/.stylelintrc",
+     "**/.stylelintrc.*",
+     "**/stylelint.config.*",
+     "**/ruff.toml",
+     "**/.ruff.toml",
+     "**/.flake8",
+     "**/.pylintrc",
+     "**/.golangci.yml",
+     "**/.golangci.yaml",
+     "**/.golangci.toml",
+     "**/clippy.toml",
+     "**/.clippy.toml",
+     "**/.prettierrc",
+     "**/.prettierrc.*",
+     "**/prettier.config.*",
+     "**/biome.json",
+     "**/biome.jsonc",
+     "**/.editorconfig",
+     "**/rustfmt.toml",
+     "**/.rustfmt.toml",
+     "**/.clang-format",
+     "**/.nycrc",
+     "**/.nycrc.*",
+     "**/.c8rc",
+     "**/.c8rc.*",
+     "**/.coveragerc",
+     "**/codecov.yml",
+     "**/.codecov.yml",
+     "**/jest.config.*",
+     "**/vitest.config.*",
+     "**/karma.conf.*"
+    ],
+    "readBeforeWrite": true,
+    "secretScan": true,
+    "verifyOnStop": true,
+    "memoryRetrieval": {
+     "maxFacts": 8,
+     "minScore": 1,
+     "promptMinScore": 3
+    },
+    "tokenBudgets": {},
+    "lateral": {
+     "enabled": false
+    },
+    "lateralStrike": "off",
+    "runtime": {
+     "unsupported": "warn"
+    },
+    "connectors": {
+     "gate": true,
+     "toolClasses": {
+      "outward": [],
+      "irreversible": [],
+      "read": [],
+      "local": []
+     }
+    }
+   }
+  },
+  "lateral": {
+   "config": {
+    "indexTokenBudget": 4000,
+    "handoffSummaryTokenBudget": 300,
+    "enforcement": "gate",
+    "protectedPaths": [
+     ".github/workflows/**",
+     "**/*.lock",
+     "package-lock.json",
+     "db/migrations/**",
+     "**/.foundry/config.json",
+     "**/.foundry/overrides.json",
+     "**/.foundry/approvals.json",
+     "**/.eslintrc",
+     "**/.eslintrc.*",
+     "**/eslint.config.*",
+     "**/.stylelintrc",
+     "**/.stylelintrc.*",
+     "**/stylelint.config.*",
+     "**/ruff.toml",
+     "**/.ruff.toml",
+     "**/.flake8",
+     "**/.pylintrc",
+     "**/.golangci.yml",
+     "**/.golangci.yaml",
+     "**/.golangci.toml",
+     "**/clippy.toml",
+     "**/.clippy.toml",
+     "**/.prettierrc",
+     "**/.prettierrc.*",
+     "**/prettier.config.*",
+     "**/biome.json",
+     "**/biome.jsonc",
+     "**/.editorconfig",
+     "**/rustfmt.toml",
+     "**/.rustfmt.toml",
+     "**/.clang-format",
+     "**/.nycrc",
+     "**/.nycrc.*",
+     "**/.c8rc",
+     "**/.c8rc.*",
+     "**/.coveragerc",
+     "**/codecov.yml",
+     "**/.codecov.yml",
+     "**/jest.config.*",
+     "**/vitest.config.*",
+     "**/karma.conf.*"
+    ],
+    "readBeforeWrite": true,
+    "secretScan": true,
+    "verifyOnStop": true,
+    "memoryRetrieval": {
+     "maxFacts": 8,
+     "minScore": 1,
+     "promptMinScore": 3
+    },
+    "tokenBudgets": {},
+    "lateral": {
+     "enabled": true
+    },
+    "lateralStrike": "warn",
+    "runtime": {
+     "unsupported": "warn"
+    }
+   },
+   "issues": [],
+   "gate": {
+    "indexTokenBudget": 4000,
+    "handoffSummaryTokenBudget": 300,
+    "enforcement": "gate",
+    "protectedPaths": [
+     ".github/workflows/**",
+     "**/*.lock",
+     "package-lock.json",
+     "db/migrations/**",
+     "**/.foundry/config.json",
+     "**/.foundry/overrides.json",
+     "**/.foundry/approvals.json",
+     "**/.eslintrc",
+     "**/.eslintrc.*",
+     "**/eslint.config.*",
+     "**/.stylelintrc",
+     "**/.stylelintrc.*",
+     "**/stylelint.config.*",
+     "**/ruff.toml",
+     "**/.ruff.toml",
+     "**/.flake8",
+     "**/.pylintrc",
+     "**/.golangci.yml",
+     "**/.golangci.yaml",
+     "**/.golangci.toml",
+     "**/clippy.toml",
+     "**/.clippy.toml",
+     "**/.prettierrc",
+     "**/.prettierrc.*",
+     "**/prettier.config.*",
+     "**/biome.json",
+     "**/biome.jsonc",
+     "**/.editorconfig",
+     "**/rustfmt.toml",
+     "**/.rustfmt.toml",
+     "**/.clang-format",
+     "**/.nycrc",
+     "**/.nycrc.*",
+     "**/.c8rc",
+     "**/.c8rc.*",
+     "**/.coveragerc",
+     "**/codecov.yml",
+     "**/.codecov.yml",
+     "**/jest.config.*",
+     "**/vitest.config.*",
+     "**/karma.conf.*"
+    ],
+    "readBeforeWrite": true,
+    "secretScan": true,
+    "verifyOnStop": true,
+    "memoryRetrieval": {
+     "maxFacts": 8,
+     "minScore": 1,
+     "promptMinScore": 3
+    },
+    "tokenBudgets": {},
+    "lateral": {
+     "enabled": true
+    },
+    "lateralStrike": "warn",
+    "runtime": {
+     "unsupported": "warn"
+    },
+    "connectors": {
+     "gate": true,
+     "toolClasses": {
+      "outward": [],
+      "irreversible": [],
+      "read": [],
+      "local": []
+     }
+    }
+   }
+  },
+  "lateral with an unknown sub-key": {
+   "config": {
+    "indexTokenBudget": 4000,
+    "handoffSummaryTokenBudget": 300,
+    "enforcement": "gate",
+    "protectedPaths": [
+     ".github/workflows/**",
+     "**/*.lock",
+     "package-lock.json",
+     "db/migrations/**",
+     "**/.foundry/config.json",
+     "**/.foundry/overrides.json",
+     "**/.foundry/approvals.json",
+     "**/.eslintrc",
+     "**/.eslintrc.*",
+     "**/eslint.config.*",
+     "**/.stylelintrc",
+     "**/.stylelintrc.*",
+     "**/stylelint.config.*",
+     "**/ruff.toml",
+     "**/.ruff.toml",
+     "**/.flake8",
+     "**/.pylintrc",
+     "**/.golangci.yml",
+     "**/.golangci.yaml",
+     "**/.golangci.toml",
+     "**/clippy.toml",
+     "**/.clippy.toml",
+     "**/.prettierrc",
+     "**/.prettierrc.*",
+     "**/prettier.config.*",
+     "**/biome.json",
+     "**/biome.jsonc",
+     "**/.editorconfig",
+     "**/rustfmt.toml",
+     "**/.rustfmt.toml",
+     "**/.clang-format",
+     "**/.nycrc",
+     "**/.nycrc.*",
+     "**/.c8rc",
+     "**/.c8rc.*",
+     "**/.coveragerc",
+     "**/codecov.yml",
+     "**/.codecov.yml",
+     "**/jest.config.*",
+     "**/vitest.config.*",
+     "**/karma.conf.*"
+    ],
+    "readBeforeWrite": true,
+    "secretScan": true,
+    "verifyOnStop": true,
+    "memoryRetrieval": {
+     "maxFacts": 8,
+     "minScore": 1,
+     "promptMinScore": 3
+    },
+    "tokenBudgets": {},
+    "lateral": {
+     "enabled": false
+    },
+    "lateralStrike": "off",
+    "runtime": {
+     "unsupported": "warn"
+    }
+   },
+   "issues": [
+    "config.json: \"lateral\" must be an object of the form { \"enabled\": true } or { \"enabled\": false }, got {\"enabled\":true,\"x\":1} — using the built-in default instead",
+    "config.json: \"lateralStrike\" must be one of \"off\", \"warn\", \"block\", got \"loud\" — using the built-in default instead"
+   ],
+   "gate": {
+    "indexTokenBudget": 4000,
+    "handoffSummaryTokenBudget": 300,
+    "enforcement": "gate",
+    "protectedPaths": [
+     ".github/workflows/**",
+     "**/*.lock",
+     "package-lock.json",
+     "db/migrations/**",
+     "**/.foundry/config.json",
+     "**/.foundry/overrides.json",
+     "**/.foundry/approvals.json",
+     "**/.eslintrc",
+     "**/.eslintrc.*",
+     "**/eslint.config.*",
+     "**/.stylelintrc",
+     "**/.stylelintrc.*",
+     "**/stylelint.config.*",
+     "**/ruff.toml",
+     "**/.ruff.toml",
+     "**/.flake8",
+     "**/.pylintrc",
+     "**/.golangci.yml",
+     "**/.golangci.yaml",
+     "**/.golangci.toml",
+     "**/clippy.toml",
+     "**/.clippy.toml",
+     "**/.prettierrc",
+     "**/.prettierrc.*",
+     "**/prettier.config.*",
+     "**/biome.json",
+     "**/biome.jsonc",
+     "**/.editorconfig",
+     "**/rustfmt.toml",
+     "**/.rustfmt.toml",
+     "**/.clang-format",
+     "**/.nycrc",
+     "**/.nycrc.*",
+     "**/.c8rc",
+     "**/.c8rc.*",
+     "**/.coveragerc",
+     "**/codecov.yml",
+     "**/.codecov.yml",
+     "**/jest.config.*",
+     "**/vitest.config.*",
+     "**/karma.conf.*"
+    ],
+    "readBeforeWrite": true,
+    "secretScan": true,
+    "verifyOnStop": true,
+    "memoryRetrieval": {
+     "maxFacts": 8,
+     "minScore": 1,
+     "promptMinScore": 3
+    },
+    "tokenBudgets": {},
+    "lateral": {
+     "enabled": false
+    },
+    "lateralStrike": "off",
+    "runtime": {
+     "unsupported": "warn"
+    },
+    "connectors": {
+     "gate": true,
+     "toolClasses": {
+      "outward": [],
+      "irreversible": [],
+      "read": [],
+      "local": []
+     }
+    }
+   }
+  },
+  "connectors": {
+   "config": {
+    "indexTokenBudget": 4000,
+    "handoffSummaryTokenBudget": 300,
+    "enforcement": "gate",
+    "protectedPaths": [
+     ".github/workflows/**",
+     "**/*.lock",
+     "package-lock.json",
+     "db/migrations/**",
+     "**/.foundry/config.json",
+     "**/.foundry/overrides.json",
+     "**/.foundry/approvals.json",
+     "**/.eslintrc",
+     "**/.eslintrc.*",
+     "**/eslint.config.*",
+     "**/.stylelintrc",
+     "**/.stylelintrc.*",
+     "**/stylelint.config.*",
+     "**/ruff.toml",
+     "**/.ruff.toml",
+     "**/.flake8",
+     "**/.pylintrc",
+     "**/.golangci.yml",
+     "**/.golangci.yaml",
+     "**/.golangci.toml",
+     "**/clippy.toml",
+     "**/.clippy.toml",
+     "**/.prettierrc",
+     "**/.prettierrc.*",
+     "**/prettier.config.*",
+     "**/biome.json",
+     "**/biome.jsonc",
+     "**/.editorconfig",
+     "**/rustfmt.toml",
+     "**/.rustfmt.toml",
+     "**/.clang-format",
+     "**/.nycrc",
+     "**/.nycrc.*",
+     "**/.c8rc",
+     "**/.c8rc.*",
+     "**/.coveragerc",
+     "**/codecov.yml",
+     "**/.codecov.yml",
+     "**/jest.config.*",
+     "**/vitest.config.*",
+     "**/karma.conf.*"
+    ],
+    "readBeforeWrite": true,
+    "secretScan": true,
+    "verifyOnStop": true,
+    "memoryRetrieval": {
+     "maxFacts": 8,
+     "minScore": 1,
+     "promptMinScore": 3
+    },
+    "tokenBudgets": {},
+    "lateral": {
+     "enabled": false
+    },
+    "lateralStrike": "off",
+    "runtime": {
+     "unsupported": "warn"
+    },
+    "connectors": {
+     "gate": false,
+     "toolClasses": {
+      "read": [
+       "^mcp__x__get"
+      ],
+      "outward": [
+       "^mcp__x__send"
+      ]
+     }
+    }
+   },
+   "issues": [],
+   "gate": {
+    "indexTokenBudget": 4000,
+    "handoffSummaryTokenBudget": 300,
+    "enforcement": "gate",
+    "protectedPaths": [
+     ".github/workflows/**",
+     "**/*.lock",
+     "package-lock.json",
+     "db/migrations/**",
+     "**/.foundry/config.json",
+     "**/.foundry/overrides.json",
+     "**/.foundry/approvals.json",
+     "**/.eslintrc",
+     "**/.eslintrc.*",
+     "**/eslint.config.*",
+     "**/.stylelintrc",
+     "**/.stylelintrc.*",
+     "**/stylelint.config.*",
+     "**/ruff.toml",
+     "**/.ruff.toml",
+     "**/.flake8",
+     "**/.pylintrc",
+     "**/.golangci.yml",
+     "**/.golangci.yaml",
+     "**/.golangci.toml",
+     "**/clippy.toml",
+     "**/.clippy.toml",
+     "**/.prettierrc",
+     "**/.prettierrc.*",
+     "**/prettier.config.*",
+     "**/biome.json",
+     "**/biome.jsonc",
+     "**/.editorconfig",
+     "**/rustfmt.toml",
+     "**/.rustfmt.toml",
+     "**/.clang-format",
+     "**/.nycrc",
+     "**/.nycrc.*",
+     "**/.c8rc",
+     "**/.c8rc.*",
+     "**/.coveragerc",
+     "**/codecov.yml",
+     "**/.codecov.yml",
+     "**/jest.config.*",
+     "**/vitest.config.*",
+     "**/karma.conf.*"
+    ],
+    "readBeforeWrite": true,
+    "secretScan": true,
+    "verifyOnStop": true,
+    "memoryRetrieval": {
+     "maxFacts": 8,
+     "minScore": 1,
+     "promptMinScore": 3
+    },
+    "tokenBudgets": {},
+    "lateral": {
+     "enabled": false
+    },
+    "lateralStrike": "off",
+    "runtime": {
+     "unsupported": "warn"
+    },
+    "connectors": {
+     "gate": false,
+     "toolClasses": {
+      "outward": [
+       "^mcp__x__send"
+      ],
+      "irreversible": [],
+      "read": [
+       "^mcp__x__get"
+      ],
+      "local": []
+     }
+    }
+   }
+  },
+  "connectors of the wrong type": {
+   "config": {
+    "indexTokenBudget": 4000,
+    "handoffSummaryTokenBudget": 300,
+    "enforcement": "gate",
+    "protectedPaths": [
+     ".github/workflows/**",
+     "**/*.lock",
+     "package-lock.json",
+     "db/migrations/**",
+     "**/.foundry/config.json",
+     "**/.foundry/overrides.json",
+     "**/.foundry/approvals.json",
+     "**/.eslintrc",
+     "**/.eslintrc.*",
+     "**/eslint.config.*",
+     "**/.stylelintrc",
+     "**/.stylelintrc.*",
+     "**/stylelint.config.*",
+     "**/ruff.toml",
+     "**/.ruff.toml",
+     "**/.flake8",
+     "**/.pylintrc",
+     "**/.golangci.yml",
+     "**/.golangci.yaml",
+     "**/.golangci.toml",
+     "**/clippy.toml",
+     "**/.clippy.toml",
+     "**/.prettierrc",
+     "**/.prettierrc.*",
+     "**/prettier.config.*",
+     "**/biome.json",
+     "**/biome.jsonc",
+     "**/.editorconfig",
+     "**/rustfmt.toml",
+     "**/.rustfmt.toml",
+     "**/.clang-format",
+     "**/.nycrc",
+     "**/.nycrc.*",
+     "**/.c8rc",
+     "**/.c8rc.*",
+     "**/.coveragerc",
+     "**/codecov.yml",
+     "**/.codecov.yml",
+     "**/jest.config.*",
+     "**/vitest.config.*",
+     "**/karma.conf.*"
+    ],
+    "readBeforeWrite": true,
+    "secretScan": true,
+    "verifyOnStop": true,
+    "memoryRetrieval": {
+     "maxFacts": 8,
+     "minScore": 1,
+     "promptMinScore": 3
+    },
+    "tokenBudgets": {},
+    "lateral": {
+     "enabled": false
+    },
+    "lateralStrike": "off",
+    "runtime": {
+     "unsupported": "warn"
+    }
+   },
+   "issues": [
+    "config.json: \"connectors\" must be an object { \"gate\": true|false, \"toolClasses\": { \"local\"|\"read\"|\"outward\"|\"irreversible\": [\"<regex>\", ...] } }, got {\"gate\":\"yes\"} — using the built-in default instead"
+   ],
+   "gate": {
+    "indexTokenBudget": 4000,
+    "handoffSummaryTokenBudget": 300,
+    "enforcement": "gate",
+    "protectedPaths": [
+     ".github/workflows/**",
+     "**/*.lock",
+     "package-lock.json",
+     "db/migrations/**",
+     "**/.foundry/config.json",
+     "**/.foundry/overrides.json",
+     "**/.foundry/approvals.json",
+     "**/.eslintrc",
+     "**/.eslintrc.*",
+     "**/eslint.config.*",
+     "**/.stylelintrc",
+     "**/.stylelintrc.*",
+     "**/stylelint.config.*",
+     "**/ruff.toml",
+     "**/.ruff.toml",
+     "**/.flake8",
+     "**/.pylintrc",
+     "**/.golangci.yml",
+     "**/.golangci.yaml",
+     "**/.golangci.toml",
+     "**/clippy.toml",
+     "**/.clippy.toml",
+     "**/.prettierrc",
+     "**/.prettierrc.*",
+     "**/prettier.config.*",
+     "**/biome.json",
+     "**/biome.jsonc",
+     "**/.editorconfig",
+     "**/rustfmt.toml",
+     "**/.rustfmt.toml",
+     "**/.clang-format",
+     "**/.nycrc",
+     "**/.nycrc.*",
+     "**/.c8rc",
+     "**/.c8rc.*",
+     "**/.coveragerc",
+     "**/codecov.yml",
+     "**/.codecov.yml",
+     "**/jest.config.*",
+     "**/vitest.config.*",
+     "**/karma.conf.*"
+    ],
+    "readBeforeWrite": true,
+    "secretScan": true,
+    "verifyOnStop": true,
+    "memoryRetrieval": {
+     "maxFacts": 8,
+     "minScore": 1,
+     "promptMinScore": 3
+    },
+    "tokenBudgets": {},
+    "lateral": {
+     "enabled": false
+    },
+    "lateralStrike": "off",
+    "runtime": {
+     "unsupported": "warn"
+    },
+    "connectors": {
+     "gate": true,
+     "toolClasses": {
+      "outward": [],
+      "irreversible": [],
+      "read": [],
+      "local": []
+     }
+    }
+   }
+  },
+  "runtime block": {
+   "config": {
+    "indexTokenBudget": 4000,
+    "handoffSummaryTokenBudget": 300,
+    "enforcement": "gate",
+    "protectedPaths": [
+     ".github/workflows/**",
+     "**/*.lock",
+     "package-lock.json",
+     "db/migrations/**",
+     "**/.foundry/config.json",
+     "**/.foundry/overrides.json",
+     "**/.foundry/approvals.json",
+     "**/.eslintrc",
+     "**/.eslintrc.*",
+     "**/eslint.config.*",
+     "**/.stylelintrc",
+     "**/.stylelintrc.*",
+     "**/stylelint.config.*",
+     "**/ruff.toml",
+     "**/.ruff.toml",
+     "**/.flake8",
+     "**/.pylintrc",
+     "**/.golangci.yml",
+     "**/.golangci.yaml",
+     "**/.golangci.toml",
+     "**/clippy.toml",
+     "**/.clippy.toml",
+     "**/.prettierrc",
+     "**/.prettierrc.*",
+     "**/prettier.config.*",
+     "**/biome.json",
+     "**/biome.jsonc",
+     "**/.editorconfig",
+     "**/rustfmt.toml",
+     "**/.rustfmt.toml",
+     "**/.clang-format",
+     "**/.nycrc",
+     "**/.nycrc.*",
+     "**/.c8rc",
+     "**/.c8rc.*",
+     "**/.coveragerc",
+     "**/codecov.yml",
+     "**/.codecov.yml",
+     "**/jest.config.*",
+     "**/vitest.config.*",
+     "**/karma.conf.*"
+    ],
+    "readBeforeWrite": true,
+    "secretScan": true,
+    "verifyOnStop": true,
+    "memoryRetrieval": {
+     "maxFacts": 8,
+     "minScore": 1,
+     "promptMinScore": 3
+    },
+    "tokenBudgets": {},
+    "lateral": {
+     "enabled": false
+    },
+    "lateralStrike": "off",
+    "runtime": {
+     "unsupported": "block"
+    }
+   },
+   "issues": [],
+   "gate": {
+    "indexTokenBudget": 4000,
+    "handoffSummaryTokenBudget": 300,
+    "enforcement": "gate",
+    "protectedPaths": [
+     ".github/workflows/**",
+     "**/*.lock",
+     "package-lock.json",
+     "db/migrations/**",
+     "**/.foundry/config.json",
+     "**/.foundry/overrides.json",
+     "**/.foundry/approvals.json",
+     "**/.eslintrc",
+     "**/.eslintrc.*",
+     "**/eslint.config.*",
+     "**/.stylelintrc",
+     "**/.stylelintrc.*",
+     "**/stylelint.config.*",
+     "**/ruff.toml",
+     "**/.ruff.toml",
+     "**/.flake8",
+     "**/.pylintrc",
+     "**/.golangci.yml",
+     "**/.golangci.yaml",
+     "**/.golangci.toml",
+     "**/clippy.toml",
+     "**/.clippy.toml",
+     "**/.prettierrc",
+     "**/.prettierrc.*",
+     "**/prettier.config.*",
+     "**/biome.json",
+     "**/biome.jsonc",
+     "**/.editorconfig",
+     "**/rustfmt.toml",
+     "**/.rustfmt.toml",
+     "**/.clang-format",
+     "**/.nycrc",
+     "**/.nycrc.*",
+     "**/.c8rc",
+     "**/.c8rc.*",
+     "**/.coveragerc",
+     "**/codecov.yml",
+     "**/.codecov.yml",
+     "**/jest.config.*",
+     "**/vitest.config.*",
+     "**/karma.conf.*"
+    ],
+    "readBeforeWrite": true,
+    "secretScan": true,
+    "verifyOnStop": true,
+    "memoryRetrieval": {
+     "maxFacts": 8,
+     "minScore": 1,
+     "promptMinScore": 3
+    },
+    "tokenBudgets": {},
+    "lateral": {
+     "enabled": false
+    },
+    "lateralStrike": "off",
+    "runtime": {
+     "unsupported": "block"
+    },
+    "connectors": {
+     "gate": true,
+     "toolClasses": {
+      "outward": [],
+      "irreversible": [],
+      "read": [],
+      "local": []
+     }
+    }
+   }
+  },
+  "runtime with an unknown sub-key": {
+   "config": {
+    "indexTokenBudget": 4000,
+    "handoffSummaryTokenBudget": 300,
+    "enforcement": "gate",
+    "protectedPaths": [
+     ".github/workflows/**",
+     "**/*.lock",
+     "package-lock.json",
+     "db/migrations/**",
+     "**/.foundry/config.json",
+     "**/.foundry/overrides.json",
+     "**/.foundry/approvals.json",
+     "**/.eslintrc",
+     "**/.eslintrc.*",
+     "**/eslint.config.*",
+     "**/.stylelintrc",
+     "**/.stylelintrc.*",
+     "**/stylelint.config.*",
+     "**/ruff.toml",
+     "**/.ruff.toml",
+     "**/.flake8",
+     "**/.pylintrc",
+     "**/.golangci.yml",
+     "**/.golangci.yaml",
+     "**/.golangci.toml",
+     "**/clippy.toml",
+     "**/.clippy.toml",
+     "**/.prettierrc",
+     "**/.prettierrc.*",
+     "**/prettier.config.*",
+     "**/biome.json",
+     "**/biome.jsonc",
+     "**/.editorconfig",
+     "**/rustfmt.toml",
+     "**/.rustfmt.toml",
+     "**/.clang-format",
+     "**/.nycrc",
+     "**/.nycrc.*",
+     "**/.c8rc",
+     "**/.c8rc.*",
+     "**/.coveragerc",
+     "**/codecov.yml",
+     "**/.codecov.yml",
+     "**/jest.config.*",
+     "**/vitest.config.*",
+     "**/karma.conf.*"
+    ],
+    "readBeforeWrite": true,
+    "secretScan": true,
+    "verifyOnStop": true,
+    "memoryRetrieval": {
+     "maxFacts": 8,
+     "minScore": 1,
+     "promptMinScore": 3
+    },
+    "tokenBudgets": {},
+    "lateral": {
+     "enabled": false
+    },
+    "lateralStrike": "off",
+    "runtime": {
+     "unsupported": "warn"
+    }
+   },
+   "issues": [
+    "config.json: \"runtime\" must be an object of the form { \"unsupported\": \"warn\" } or { \"unsupported\": \"block\" }, got {\"unsupported\":\"block\",\"x\":1} — using the built-in default instead"
+   ],
+   "gate": {
+    "indexTokenBudget": 4000,
+    "handoffSummaryTokenBudget": 300,
+    "enforcement": "gate",
+    "protectedPaths": [
+     ".github/workflows/**",
+     "**/*.lock",
+     "package-lock.json",
+     "db/migrations/**",
+     "**/.foundry/config.json",
+     "**/.foundry/overrides.json",
+     "**/.foundry/approvals.json",
+     "**/.eslintrc",
+     "**/.eslintrc.*",
+     "**/eslint.config.*",
+     "**/.stylelintrc",
+     "**/.stylelintrc.*",
+     "**/stylelint.config.*",
+     "**/ruff.toml",
+     "**/.ruff.toml",
+     "**/.flake8",
+     "**/.pylintrc",
+     "**/.golangci.yml",
+     "**/.golangci.yaml",
+     "**/.golangci.toml",
+     "**/clippy.toml",
+     "**/.clippy.toml",
+     "**/.prettierrc",
+     "**/.prettierrc.*",
+     "**/prettier.config.*",
+     "**/biome.json",
+     "**/biome.jsonc",
+     "**/.editorconfig",
+     "**/rustfmt.toml",
+     "**/.rustfmt.toml",
+     "**/.clang-format",
+     "**/.nycrc",
+     "**/.nycrc.*",
+     "**/.c8rc",
+     "**/.c8rc.*",
+     "**/.coveragerc",
+     "**/codecov.yml",
+     "**/.codecov.yml",
+     "**/jest.config.*",
+     "**/vitest.config.*",
+     "**/karma.conf.*"
+    ],
+    "readBeforeWrite": true,
+    "secretScan": true,
+    "verifyOnStop": true,
+    "memoryRetrieval": {
+     "maxFacts": 8,
+     "minScore": 1,
+     "promptMinScore": 3
+    },
+    "tokenBudgets": {},
+    "lateral": {
+     "enabled": false
+    },
+    "lateralStrike": "off",
+    "runtime": {
+     "unsupported": "warn"
+    },
+    "connectors": {
+     "gate": true,
+     "toolClasses": {
+      "outward": [],
+      "irreversible": [],
+      "read": [],
+      "local": []
+     }
+    }
+   }
+  },
+  "budgets": {
+   "config": {
+    "indexTokenBudget": 9000,
+    "handoffSummaryTokenBudget": 120,
+    "enforcement": "gate",
+    "protectedPaths": [
+     ".github/workflows/**",
+     "**/*.lock",
+     "package-lock.json",
+     "db/migrations/**",
+     "**/.foundry/config.json",
+     "**/.foundry/overrides.json",
+     "**/.foundry/approvals.json",
+     "**/.eslintrc",
+     "**/.eslintrc.*",
+     "**/eslint.config.*",
+     "**/.stylelintrc",
+     "**/.stylelintrc.*",
+     "**/stylelint.config.*",
+     "**/ruff.toml",
+     "**/.ruff.toml",
+     "**/.flake8",
+     "**/.pylintrc",
+     "**/.golangci.yml",
+     "**/.golangci.yaml",
+     "**/.golangci.toml",
+     "**/clippy.toml",
+     "**/.clippy.toml",
+     "**/.prettierrc",
+     "**/.prettierrc.*",
+     "**/prettier.config.*",
+     "**/biome.json",
+     "**/biome.jsonc",
+     "**/.editorconfig",
+     "**/rustfmt.toml",
+     "**/.rustfmt.toml",
+     "**/.clang-format",
+     "**/.nycrc",
+     "**/.nycrc.*",
+     "**/.c8rc",
+     "**/.c8rc.*",
+     "**/.coveragerc",
+     "**/codecov.yml",
+     "**/.codecov.yml",
+     "**/jest.config.*",
+     "**/vitest.config.*",
+     "**/karma.conf.*"
+    ],
+    "readBeforeWrite": true,
+    "secretScan": true,
+    "verifyOnStop": true,
+    "memoryRetrieval": {
+     "maxFacts": 8,
+     "minScore": 1,
+     "promptMinScore": 3
+    },
+    "tokenBudgets": {},
+    "lateral": {
+     "enabled": false
+    },
+    "lateralStrike": "off",
+    "runtime": {
+     "unsupported": "warn"
+    }
+   },
+   "issues": [],
+   "gate": {
+    "indexTokenBudget": 9000,
+    "handoffSummaryTokenBudget": 120,
+    "enforcement": "gate",
+    "protectedPaths": [
+     ".github/workflows/**",
+     "**/*.lock",
+     "package-lock.json",
+     "db/migrations/**",
+     "**/.foundry/config.json",
+     "**/.foundry/overrides.json",
+     "**/.foundry/approvals.json",
+     "**/.eslintrc",
+     "**/.eslintrc.*",
+     "**/eslint.config.*",
+     "**/.stylelintrc",
+     "**/.stylelintrc.*",
+     "**/stylelint.config.*",
+     "**/ruff.toml",
+     "**/.ruff.toml",
+     "**/.flake8",
+     "**/.pylintrc",
+     "**/.golangci.yml",
+     "**/.golangci.yaml",
+     "**/.golangci.toml",
+     "**/clippy.toml",
+     "**/.clippy.toml",
+     "**/.prettierrc",
+     "**/.prettierrc.*",
+     "**/prettier.config.*",
+     "**/biome.json",
+     "**/biome.jsonc",
+     "**/.editorconfig",
+     "**/rustfmt.toml",
+     "**/.rustfmt.toml",
+     "**/.clang-format",
+     "**/.nycrc",
+     "**/.nycrc.*",
+     "**/.c8rc",
+     "**/.c8rc.*",
+     "**/.coveragerc",
+     "**/codecov.yml",
+     "**/.codecov.yml",
+     "**/jest.config.*",
+     "**/vitest.config.*",
+     "**/karma.conf.*"
+    ],
+    "readBeforeWrite": true,
+    "secretScan": true,
+    "verifyOnStop": true,
+    "memoryRetrieval": {
+     "maxFacts": 8,
+     "minScore": 1,
+     "promptMinScore": 3
+    },
+    "tokenBudgets": {},
+    "lateral": {
+     "enabled": false
+    },
+    "lateralStrike": "off",
+    "runtime": {
+     "unsupported": "warn"
+    },
+    "connectors": {
+     "gate": true,
+     "toolClasses": {
+      "outward": [],
+      "irreversible": [],
+      "read": [],
+      "local": []
+     }
+    }
+   }
+  },
+  "everything a profile writes": {
+   "config": {
+    "indexTokenBudget": 3000,
+    "handoffSummaryTokenBudget": 200,
+    "enforcement": "warn",
+    "protectedPaths": [
+     "x/**"
+    ],
+    "readBeforeWrite": true,
+    "secretScan": true,
+    "verifyOnStop": false,
+    "memoryRetrieval": {
+     "maxFacts": 8,
+     "minScore": 1,
+     "promptMinScore": 3
+    },
+    "tokenBudgets": {},
+    "lateral": {
+     "enabled": false
+    },
+    "lateralStrike": "off",
+    "runtime": {
+     "unsupported": "warn"
+    }
+   },
+   "issues": [],
+   "gate": {
+    "indexTokenBudget": 3000,
+    "handoffSummaryTokenBudget": 200,
+    "enforcement": "warn",
+    "protectedPaths": [
+     "x/**"
+    ],
+    "readBeforeWrite": true,
+    "secretScan": true,
+    "verifyOnStop": false,
+    "memoryRetrieval": {
+     "maxFacts": 8,
+     "minScore": 1,
+     "promptMinScore": 3
+    },
+    "tokenBudgets": {},
+    "lateral": {
+     "enabled": false
+    },
+    "lateralStrike": "off",
+    "runtime": {
+     "unsupported": "warn"
+    },
+    "connectors": {
+     "gate": true,
+     "toolClasses": {
+      "outward": [],
+      "irreversible": [],
+      "read": [],
+      "local": []
+     }
+    }
+   }
+  }
+ },
+ "nested": {
+  "outer gate, inner off": {
+   "gate": {
+    "indexTokenBudget": 4000,
+    "handoffSummaryTokenBudget": 300,
+    "enforcement": "gate",
+    "protectedPaths": [
+     "inner/**",
+     ".github/workflows/**",
+     "**/*.lock",
+     "package-lock.json",
+     "db/migrations/**",
+     "**/.foundry/config.json",
+     "**/.foundry/overrides.json",
+     "**/.foundry/approvals.json",
+     "**/.eslintrc",
+     "**/.eslintrc.*",
+     "**/eslint.config.*",
+     "**/.stylelintrc",
+     "**/.stylelintrc.*",
+     "**/stylelint.config.*",
+     "**/ruff.toml",
+     "**/.ruff.toml",
+     "**/.flake8",
+     "**/.pylintrc",
+     "**/.golangci.yml",
+     "**/.golangci.yaml",
+     "**/.golangci.toml",
+     "**/clippy.toml",
+     "**/.clippy.toml",
+     "**/.prettierrc",
+     "**/.prettierrc.*",
+     "**/prettier.config.*",
+     "**/biome.json",
+     "**/biome.jsonc",
+     "**/.editorconfig",
+     "**/rustfmt.toml",
+     "**/.rustfmt.toml",
+     "**/.clang-format",
+     "**/.nycrc",
+     "**/.nycrc.*",
+     "**/.c8rc",
+     "**/.c8rc.*",
+     "**/.coveragerc",
+     "**/codecov.yml",
+     "**/.codecov.yml",
+     "**/jest.config.*",
+     "**/vitest.config.*",
+     "**/karma.conf.*"
+    ],
+    "readBeforeWrite": true,
+    "secretScan": true,
+    "verifyOnStop": true,
+    "memoryRetrieval": {
+     "maxFacts": 8,
+     "minScore": 1,
+     "promptMinScore": 3
+    },
+    "tokenBudgets": {},
+    "lateral": {
+     "enabled": false
+    },
+    "lateralStrike": "off",
+    "runtime": {
+     "unsupported": "warn"
+    },
+    "connectors": {
+     "gate": true,
+     "toolClasses": {
+      "outward": [],
+      "irreversible": [],
+      "read": [],
+      "local": []
+     }
+    }
+   },
+   "inner": {
+    "indexTokenBudget": 4000,
+    "handoffSummaryTokenBudget": 300,
+    "enforcement": "off",
+    "protectedPaths": [
+     "inner/**"
+    ],
+    "readBeforeWrite": true,
+    "secretScan": false,
+    "verifyOnStop": true,
+    "memoryRetrieval": {
+     "maxFacts": 8,
+     "minScore": 1,
+     "promptMinScore": 3
+    },
+    "tokenBudgets": {},
+    "lateral": {
+     "enabled": false
+    },
+    "lateralStrike": "off",
+    "runtime": {
+     "unsupported": "warn"
+    }
+   },
+   "outer": {
+    "indexTokenBudget": 4000,
+    "handoffSummaryTokenBudget": 300,
+    "enforcement": "gate",
+    "protectedPaths": [
+     ".github/workflows/**",
+     "**/*.lock",
+     "package-lock.json",
+     "db/migrations/**",
+     "**/.foundry/config.json",
+     "**/.foundry/overrides.json",
+     "**/.foundry/approvals.json",
+     "**/.eslintrc",
+     "**/.eslintrc.*",
+     "**/eslint.config.*",
+     "**/.stylelintrc",
+     "**/.stylelintrc.*",
+     "**/stylelint.config.*",
+     "**/ruff.toml",
+     "**/.ruff.toml",
+     "**/.flake8",
+     "**/.pylintrc",
+     "**/.golangci.yml",
+     "**/.golangci.yaml",
+     "**/.golangci.toml",
+     "**/clippy.toml",
+     "**/.clippy.toml",
+     "**/.prettierrc",
+     "**/.prettierrc.*",
+     "**/prettier.config.*",
+     "**/biome.json",
+     "**/biome.jsonc",
+     "**/.editorconfig",
+     "**/rustfmt.toml",
+     "**/.rustfmt.toml",
+     "**/.clang-format",
+     "**/.nycrc",
+     "**/.nycrc.*",
+     "**/.c8rc",
+     "**/.c8rc.*",
+     "**/.coveragerc",
+     "**/codecov.yml",
+     "**/.codecov.yml",
+     "**/jest.config.*",
+     "**/vitest.config.*",
+     "**/karma.conf.*"
+    ],
+    "readBeforeWrite": true,
+    "secretScan": true,
+    "verifyOnStop": true,
+    "memoryRetrieval": {
+     "maxFacts": 8,
+     "minScore": 1,
+     "promptMinScore": 3
+    },
+    "tokenBudgets": {},
+    "lateral": {
+     "enabled": false
+    },
+    "lateralStrike": "off",
+    "runtime": {
+     "unsupported": "warn"
+    }
+   }
+  },
+  "outer off, inner absent": {
+   "gate": {
+    "indexTokenBudget": 4000,
+    "handoffSummaryTokenBudget": 300,
+    "enforcement": "gate",
+    "protectedPaths": [
+     ".github/workflows/**",
+     "**/*.lock",
+     "package-lock.json",
+     "db/migrations/**",
+     "**/.foundry/config.json",
+     "**/.foundry/overrides.json",
+     "**/.foundry/approvals.json",
+     "**/.eslintrc",
+     "**/.eslintrc.*",
+     "**/eslint.config.*",
+     "**/.stylelintrc",
+     "**/.stylelintrc.*",
+     "**/stylelint.config.*",
+     "**/ruff.toml",
+     "**/.ruff.toml",
+     "**/.flake8",
+     "**/.pylintrc",
+     "**/.golangci.yml",
+     "**/.golangci.yaml",
+     "**/.golangci.toml",
+     "**/clippy.toml",
+     "**/.clippy.toml",
+     "**/.prettierrc",
+     "**/.prettierrc.*",
+     "**/prettier.config.*",
+     "**/biome.json",
+     "**/biome.jsonc",
+     "**/.editorconfig",
+     "**/rustfmt.toml",
+     "**/.rustfmt.toml",
+     "**/.clang-format",
+     "**/.nycrc",
+     "**/.nycrc.*",
+     "**/.c8rc",
+     "**/.c8rc.*",
+     "**/.coveragerc",
+     "**/codecov.yml",
+     "**/.codecov.yml",
+     "**/jest.config.*",
+     "**/vitest.config.*",
+     "**/karma.conf.*"
+    ],
+    "readBeforeWrite": true,
+    "secretScan": true,
+    "verifyOnStop": true,
+    "memoryRetrieval": {
+     "maxFacts": 8,
+     "minScore": 1,
+     "promptMinScore": 3
+    },
+    "tokenBudgets": {},
+    "lateral": {
+     "enabled": false
+    },
+    "lateralStrike": "off",
+    "runtime": {
+     "unsupported": "warn"
+    },
+    "connectors": {
+     "gate": true,
+     "toolClasses": {
+      "outward": [],
+      "irreversible": [],
+      "read": [],
+      "local": []
+     }
+    }
+   },
+   "inner": {
+    "indexTokenBudget": 4000,
+    "handoffSummaryTokenBudget": 300,
+    "enforcement": "gate",
+    "protectedPaths": [
+     ".github/workflows/**",
+     "**/*.lock",
+     "package-lock.json",
+     "db/migrations/**",
+     "**/.foundry/config.json",
+     "**/.foundry/overrides.json",
+     "**/.foundry/approvals.json",
+     "**/.eslintrc",
+     "**/.eslintrc.*",
+     "**/eslint.config.*",
+     "**/.stylelintrc",
+     "**/.stylelintrc.*",
+     "**/stylelint.config.*",
+     "**/ruff.toml",
+     "**/.ruff.toml",
+     "**/.flake8",
+     "**/.pylintrc",
+     "**/.golangci.yml",
+     "**/.golangci.yaml",
+     "**/.golangci.toml",
+     "**/clippy.toml",
+     "**/.clippy.toml",
+     "**/.prettierrc",
+     "**/.prettierrc.*",
+     "**/prettier.config.*",
+     "**/biome.json",
+     "**/biome.jsonc",
+     "**/.editorconfig",
+     "**/rustfmt.toml",
+     "**/.rustfmt.toml",
+     "**/.clang-format",
+     "**/.nycrc",
+     "**/.nycrc.*",
+     "**/.c8rc",
+     "**/.c8rc.*",
+     "**/.coveragerc",
+     "**/codecov.yml",
+     "**/.codecov.yml",
+     "**/jest.config.*",
+     "**/vitest.config.*",
+     "**/karma.conf.*"
+    ],
+    "readBeforeWrite": true,
+    "secretScan": true,
+    "verifyOnStop": true,
+    "memoryRetrieval": {
+     "maxFacts": 8,
+     "minScore": 1,
+     "promptMinScore": 3
+    },
+    "tokenBudgets": {},
+    "lateral": {
+     "enabled": false
+    },
+    "lateralStrike": "off",
+    "runtime": {
+     "unsupported": "warn"
+    }
+   },
+   "outer": {
+    "indexTokenBudget": 4000,
+    "handoffSummaryTokenBudget": 300,
+    "enforcement": "off",
+    "protectedPaths": [
+     ".github/workflows/**",
+     "**/*.lock",
+     "package-lock.json",
+     "db/migrations/**",
+     "**/.foundry/config.json",
+     "**/.foundry/overrides.json",
+     "**/.foundry/approvals.json",
+     "**/.eslintrc",
+     "**/.eslintrc.*",
+     "**/eslint.config.*",
+     "**/.stylelintrc",
+     "**/.stylelintrc.*",
+     "**/stylelint.config.*",
+     "**/ruff.toml",
+     "**/.ruff.toml",
+     "**/.flake8",
+     "**/.pylintrc",
+     "**/.golangci.yml",
+     "**/.golangci.yaml",
+     "**/.golangci.toml",
+     "**/clippy.toml",
+     "**/.clippy.toml",
+     "**/.prettierrc",
+     "**/.prettierrc.*",
+     "**/prettier.config.*",
+     "**/biome.json",
+     "**/biome.jsonc",
+     "**/.editorconfig",
+     "**/rustfmt.toml",
+     "**/.rustfmt.toml",
+     "**/.clang-format",
+     "**/.nycrc",
+     "**/.nycrc.*",
+     "**/.c8rc",
+     "**/.c8rc.*",
+     "**/.coveragerc",
+     "**/codecov.yml",
+     "**/.codecov.yml",
+     "**/jest.config.*",
+     "**/vitest.config.*",
+     "**/karma.conf.*"
+    ],
+    "readBeforeWrite": false,
+    "secretScan": true,
+    "verifyOnStop": true,
+    "memoryRetrieval": {
+     "maxFacts": 8,
+     "minScore": 1,
+     "promptMinScore": 3
+    },
+    "tokenBudgets": {},
+    "lateral": {
+     "enabled": false
+    },
+    "lateralStrike": "off",
+    "runtime": {
+     "unsupported": "warn"
+    }
+   }
+  },
+  "both off, lists and connectors": {
+   "gate": {
+    "indexTokenBudget": 4000,
+    "handoffSummaryTokenBudget": 300,
+    "enforcement": "off",
+    "protectedPaths": [
+     "b",
+     "a"
+    ],
+    "readBeforeWrite": true,
+    "secretScan": true,
+    "verifyOnStop": true,
+    "memoryRetrieval": {
+     "maxFacts": 8,
+     "minScore": 1,
+     "promptMinScore": 3
+    },
+    "tokenBudgets": {},
+    "lateral": {
+     "enabled": false
+    },
+    "lateralStrike": "off",
+    "runtime": {
+     "unsupported": "warn"
+    },
+    "connectors": {
+     "gate": false,
+     "toolClasses": {
+      "outward": [
+       "^o2",
+       "^o1"
+      ],
+      "irreversible": [],
+      "read": [
+       "^r"
+      ],
+      "local": []
+     }
+    }
+   },
+   "inner": {
+    "indexTokenBudget": 4000,
+    "handoffSummaryTokenBudget": 300,
+    "enforcement": "off",
+    "protectedPaths": [
+     "b"
+    ],
+    "readBeforeWrite": true,
+    "secretScan": true,
+    "verifyOnStop": true,
+    "memoryRetrieval": {
+     "maxFacts": 8,
+     "minScore": 1,
+     "promptMinScore": 3
+    },
+    "tokenBudgets": {},
+    "lateral": {
+     "enabled": false
+    },
+    "lateralStrike": "off",
+    "runtime": {
+     "unsupported": "warn"
+    },
+    "connectors": {
+     "gate": false,
+     "toolClasses": {
+      "read": [
+       "^r",
+       "^r2"
+      ],
+      "outward": [
+       "^o2"
+      ]
+     }
+    }
+   },
+   "outer": {
+    "indexTokenBudget": 4000,
+    "handoffSummaryTokenBudget": 300,
+    "enforcement": "off",
+    "protectedPaths": [
+     "a"
+    ],
+    "readBeforeWrite": true,
+    "secretScan": true,
+    "verifyOnStop": true,
+    "memoryRetrieval": {
+     "maxFacts": 8,
+     "minScore": 1,
+     "promptMinScore": 3
+    },
+    "tokenBudgets": {},
+    "lateral": {
+     "enabled": false
+    },
+    "lateralStrike": "off",
+    "runtime": {
+     "unsupported": "warn"
+    },
+    "connectors": {
+     "gate": false,
+     "toolClasses": {
+      "read": [
+       "^r"
+      ],
+      "outward": [
+       "^o1"
+      ]
+     }
+    }
+   }
+  },
+  "two scales": {
+   "gate": {
+    "indexTokenBudget": 4000,
+    "handoffSummaryTokenBudget": 300,
+    "enforcement": "gate",
+    "protectedPaths": [
+     ".github/workflows/**",
+     "**/*.lock",
+     "package-lock.json",
+     "db/migrations/**",
+     "**/.foundry/config.json",
+     "**/.foundry/overrides.json",
+     "**/.foundry/approvals.json",
+     "**/.eslintrc",
+     "**/.eslintrc.*",
+     "**/eslint.config.*",
+     "**/.stylelintrc",
+     "**/.stylelintrc.*",
+     "**/stylelint.config.*",
+     "**/ruff.toml",
+     "**/.ruff.toml",
+     "**/.flake8",
+     "**/.pylintrc",
+     "**/.golangci.yml",
+     "**/.golangci.yaml",
+     "**/.golangci.toml",
+     "**/clippy.toml",
+     "**/.clippy.toml",
+     "**/.prettierrc",
+     "**/.prettierrc.*",
+     "**/prettier.config.*",
+     "**/biome.json",
+     "**/biome.jsonc",
+     "**/.editorconfig",
+     "**/rustfmt.toml",
+     "**/.rustfmt.toml",
+     "**/.clang-format",
+     "**/.nycrc",
+     "**/.nycrc.*",
+     "**/.c8rc",
+     "**/.c8rc.*",
+     "**/.coveragerc",
+     "**/codecov.yml",
+     "**/.codecov.yml",
+     "**/jest.config.*",
+     "**/vitest.config.*",
+     "**/karma.conf.*"
+    ],
+    "readBeforeWrite": true,
+    "secretScan": true,
+    "verifyOnStop": true,
+    "memoryRetrieval": {
+     "maxFacts": 8,
+     "minScore": 1,
+     "promptMinScore": 3
+    },
+    "tokenBudgets": {},
+    "lateral": {
+     "enabled": false
+    },
+    "lateralStrike": "off",
+    "runtime": {
+     "unsupported": "block"
+    },
+    "scale": "conflicting-scales",
+    "connectors": {
+     "gate": true,
+     "toolClasses": {
+      "outward": [],
+      "irreversible": [],
+      "read": [],
+      "local": []
+     }
+    }
+   },
+   "inner": {
+    "indexTokenBudget": 4000,
+    "handoffSummaryTokenBudget": 300,
+    "enforcement": "gate",
+    "protectedPaths": [
+     ".github/workflows/**",
+     "**/*.lock",
+     "package-lock.json",
+     "db/migrations/**",
+     "**/.foundry/config.json",
+     "**/.foundry/overrides.json",
+     "**/.foundry/approvals.json",
+     "**/.eslintrc",
+     "**/.eslintrc.*",
+     "**/eslint.config.*",
+     "**/.stylelintrc",
+     "**/.stylelintrc.*",
+     "**/stylelint.config.*",
+     "**/ruff.toml",
+     "**/.ruff.toml",
+     "**/.flake8",
+     "**/.pylintrc",
+     "**/.golangci.yml",
+     "**/.golangci.yaml",
+     "**/.golangci.toml",
+     "**/clippy.toml",
+     "**/.clippy.toml",
+     "**/.prettierrc",
+     "**/.prettierrc.*",
+     "**/prettier.config.*",
+     "**/biome.json",
+     "**/biome.jsonc",
+     "**/.editorconfig",
+     "**/rustfmt.toml",
+     "**/.rustfmt.toml",
+     "**/.clang-format",
+     "**/.nycrc",
+     "**/.nycrc.*",
+     "**/.c8rc",
+     "**/.c8rc.*",
+     "**/.coveragerc",
+     "**/codecov.yml",
+     "**/.codecov.yml",
+     "**/jest.config.*",
+     "**/vitest.config.*",
+     "**/karma.conf.*"
+    ],
+    "readBeforeWrite": true,
+    "secretScan": true,
+    "verifyOnStop": true,
+    "memoryRetrieval": {
+     "maxFacts": 8,
+     "minScore": 1,
+     "promptMinScore": 3
+    },
+    "tokenBudgets": {},
+    "lateral": {
+     "enabled": false
+    },
+    "lateralStrike": "off",
+    "runtime": {
+     "unsupported": "block"
+    },
+    "scale": "enterprise"
+   },
+   "outer": {
+    "indexTokenBudget": 4000,
+    "handoffSummaryTokenBudget": 300,
+    "enforcement": "gate",
+    "protectedPaths": [
+     ".github/workflows/**",
+     "**/*.lock",
+     "package-lock.json",
+     "db/migrations/**",
+     "**/.foundry/config.json",
+     "**/.foundry/overrides.json",
+     "**/.foundry/approvals.json",
+     "**/.eslintrc",
+     "**/.eslintrc.*",
+     "**/eslint.config.*",
+     "**/.stylelintrc",
+     "**/.stylelintrc.*",
+     "**/stylelint.config.*",
+     "**/ruff.toml",
+     "**/.ruff.toml",
+     "**/.flake8",
+     "**/.pylintrc",
+     "**/.golangci.yml",
+     "**/.golangci.yaml",
+     "**/.golangci.toml",
+     "**/clippy.toml",
+     "**/.clippy.toml",
+     "**/.prettierrc",
+     "**/.prettierrc.*",
+     "**/prettier.config.*",
+     "**/biome.json",
+     "**/biome.jsonc",
+     "**/.editorconfig",
+     "**/rustfmt.toml",
+     "**/.rustfmt.toml",
+     "**/.clang-format",
+     "**/.nycrc",
+     "**/.nycrc.*",
+     "**/.c8rc",
+     "**/.c8rc.*",
+     "**/.coveragerc",
+     "**/codecov.yml",
+     "**/.codecov.yml",
+     "**/jest.config.*",
+     "**/vitest.config.*",
+     "**/karma.conf.*"
+    ],
+    "readBeforeWrite": true,
+    "secretScan": true,
+    "verifyOnStop": true,
+    "memoryRetrieval": {
+     "maxFacts": 8,
+     "minScore": 1,
+     "promptMinScore": 3
+    },
+    "tokenBudgets": {},
+    "lateral": {
+     "enabled": false
+    },
+    "lateralStrike": "off",
+    "runtime": {
+     "unsupported": "warn"
+    },
+    "scale": "solo"
+   }
+  }
+ }
+}
