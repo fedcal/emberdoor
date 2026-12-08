@@ -39,6 +39,9 @@ export function receiptProblems(r) {
     if (!backed) problems.push(`#/commands: a ${r.state} receipt needs a command of a required kind (${requires.join(', ') || 'any'}) that exited 0 after the last edit`);
     if (list(acceptance.unmet).length) problems.push(`#/acceptance/unmet: a ${r.state} receipt has no unmet criterion (${list(acceptance.unmet).join(', ')})`);
   }
+  if (r.acceptance !== undefined && !(typeof acceptance.requirement === 'string' && acceptance.requirement)) {
+    problems.push('#/acceptance/requirement: an acceptance block names the requirement.v1 it was attached from; a receipt with none attached has no acceptance block');
+  }
   if (list(acceptance.unverified).length && !limitations.length) {
     problems.push(`#/limitations: must not be empty while an acceptance criterion is unverified (${list(acceptance.unverified).join(', ')})`);
   }
@@ -60,6 +63,7 @@ export function receiptProblems(r) {
  * takes a verified or accepted receipt back to `completed`. Returns a new receipt.
  */
 export function linkRequirement(receipt, requirement, { met = [], unmet = [] } = {}) {
+  if (typeof requirement?.id !== 'string' || !requirement.id) throw new TypeError('linkRequirement: the requirement has no id — acceptance criteria are attached from a requirement.v1, not asserted');
   const ids = list(requirement?.acceptanceCriteria).map((_, i) => `AC-${i + 1}`);
   const isMet = ids.filter((id) => met.includes(id) && !unmet.includes(id));
   const isUnmet = ids.filter((id) => unmet.includes(id));

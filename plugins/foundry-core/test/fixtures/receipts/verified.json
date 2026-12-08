@@ -44,12 +44,6 @@
       }
     }
   ],
-  "acceptance": {
-    "requirement": null,
-    "met": [],
-    "unmet": [],
-    "unverified": []
-  },
   "testOrder": {
     "level": "warn",
     "verdict": "not-applicable",

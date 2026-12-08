@@ -19,7 +19,6 @@
     "git",
     "lastEdit",
     "commands",
-    "acceptance",
     "testOrder",
     "failFirst",
     "defects",
@@ -301,13 +300,12 @@
         "unmet",
         "unverified"
       ],
-      "description": "acceptance criteria of a requirement.v1, by id AC-<n> in document order",
+      "description": "Present only when a requirement.v1 was attached with linkRequirement(): the hook that builds a receipt knows no requirement and writes no acceptance block, so an empty one never reads as 'nothing unmet'.",
       "properties": {
         "requirement": {
-          "type": [
-            "string",
-            "null"
-          ]
+          "type": "string",
+          "minLength": 1,
+          "description": "id of the requirement.v1 whose acceptance criteria these are"
         },
         "met": {
           "type": "array",

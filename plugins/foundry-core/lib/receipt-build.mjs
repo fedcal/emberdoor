@@ -202,7 +202,6 @@ export function evaluate({ input, root, cfg, now = new Date(), git = true, tddLe
     git: { commit: tree.commit, baseCommit: tree.baseCommit, changedFiles: tree.changedFiles },
     lastEdit: lastEdit ? { tool: lastEdit.tool, file: lastEdit.file === null ? null : posix(lastEdit.file).slice(0, 1000), at: lastEdit.at } : null,
     commands: runs.map((r) => ({ command: r.command, kind: r.kind, runner: r.runner, exitCode: r.exitCode, startedAt: r.at, startedAfterLastEdit: r.startedAfterLastEdit, tests: r.runner ? r.tests : null })),
-    acceptance: { requirement: null, met: [], unmet: [], unverified: [] },
     testOrder: { level, verdict: order.verdict, detail: order.detail },
     failFirst: proof,
     defects: defectRecords(`${turn.userText}\n${message}`, proof),

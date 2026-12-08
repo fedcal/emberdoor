@@ -111,3 +111,33 @@ describe('receipt.v1: acceptance criteria from requirement.v1', () => {
     assert.deepEqual(before, copy);
   });
 });
+
+describe('receipt.v1: the acceptance block is attached, never assumed (#218)', () => {
+  const requirement = { id: 'REQ-1', acceptanceCriteria: [{ given: 'a', when: 'b', then: 'c' }] };
+
+  test('a receipt with no requirement attached has no acceptance block, and is valid', () => {
+    for (const state of RECEIPT_STATES.filter((s) => s !== 'accepted')) {
+      const doc = fixture(state);
+      assert.equal('acceptance' in doc, false, state);
+      assert.deepEqual(receiptProblems(doc), [], state);
+    }
+  });
+
+  test('an acceptance block that names no requirement is rejected: an empty one would read as "nothing unmet"', () => {
+    for (const requirementId of [null, '', undefined]) {
+      const doc = { ...fixture('verified'), acceptance: { requirement: requirementId, met: [], unmet: [], unverified: [] } };
+      assert.ok(receiptProblems(doc).some((p) => p.startsWith('#/acceptance/requirement')), String(requirementId));
+    }
+  });
+
+  test('linkRequirement refuses a requirement with no id', () => {
+    assert.throws(() => linkRequirement(fixture('verified'), { acceptanceCriteria: requirement.acceptanceCriteria }, { met: ['AC-1'] }), /has no id/);
+    assert.throws(() => linkRequirement(fixture('verified'), null, {}), /has no id/);
+  });
+
+  test('linked, the block names the requirement and passes the rules', () => {
+    const linked = linkRequirement(fixture('verified'), requirement, { met: ['AC-1'], unmet: [] });
+    assert.equal(linked.acceptance.requirement, 'REQ-1');
+    assert.deepEqual(receiptProblems(linked), []);
+  });
+});

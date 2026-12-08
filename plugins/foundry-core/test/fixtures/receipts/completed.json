@@ -30,12 +30,6 @@
     "at": "2026-12-08T09:58:00.000Z"
   },
   "commands": [],
-  "acceptance": {
-    "requirement": null,
-    "met": [],
-    "unmet": [],
-    "unverified": []
-  },
   "testOrder": {
     "level": "warn",
     "verdict": "not-applicable",

@@ -294,6 +294,15 @@ describe('switches and failure modes', () => {
   });
 });
 
+test('a receipt the hook builds carries no acceptance block: it knows no requirement (#218)', () => {
+  const root = initRoot();
+  assert.equal(stop(root, 'Done — all tests pass.', [user('fix it'), edit('src/a.ts'), sh('npm test')]), null);
+  const receipt = receiptOf(root);
+  assert.equal(receipt.state, 'verified');
+  assert.equal('acceptance' in receipt, false);
+  assertConforms(receipt);
+});
+
 describe('PowerShell writes count as edits (#214)', () => {
   const ps = (command, exit = 0) => sh(command, exit).map((e) => (e.message.content[0].type === 'tool_use' ? { ...e, message: { ...e.message, content: [{ ...e.message.content[0], name: 'PowerShell' }] } } : e));
 
