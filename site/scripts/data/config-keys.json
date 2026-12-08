@@ -31,8 +31,8 @@
   },
   "verifyOnStop": {
     "type": "boolean",
-    "en": "Enables the `verify-before-claiming` gate on `Stop`.",
-    "it": "Abilita il gate `verify-before-claiming` su `Stop`."
+    "en": "Enables the `verify-before-claiming` gate on `Stop` and `SubagentStop`.",
+    "it": "Abilita il gate `verify-before-claiming` su `Stop` e `SubagentStop`."
   },
   "memoryRetrieval": {
     "type": "object { maxFacts, minScore, promptMinScore }",
@@ -68,5 +68,15 @@
     "type": "object { unsupported: \"warn\" | \"block\" }",
     "en": "What happens when the running Claude Code version does not run a protection this project has switched on (the [compatibility preflight](/foundry/en/reference/compatibility/#the-preflight)). `warn`, the default, tells you once per session and in `foundry doctor`. `block` also denies every Bash, PowerShell, file-write and MCP call until Claude Code is upgraded or a person records a dated override for `runtime-unsupported`; it also denies when the version cannot be read. `enforcement: \"warn\"` does not soften it; `enforcement: \"off\"` switches it off with every other gate. Across governing `.foundry/` directories one `block` wins.",
     "it": "Cosa succede quando la versione di Claude Code in esecuzione non esegue una protezione che il progetto ha attivato (il [preflight di compatibilità](/foundry/it/reference/compatibility/#il-preflight)). `warn`, il valore predefinito, lo dice una volta per sessione e in `foundry doctor`. `block` in più nega ogni chiamata Bash, PowerShell, di scrittura file e MCP finché Claude Code non viene aggiornato o una persona non registra un override con scadenza per `runtime-unsupported`; nega anche quando la versione non può essere letta. `enforcement: \"warn\"` non lo attenua; `enforcement: \"off\"` lo spegne insieme a ogni altro gate. Tra più directory `.foundry/` che governano, un solo `block` vince."
+  },
+  "verify": {
+    "type": "object { gate, profiles, claims, unrecognised, subagents }",
+    "en": "The completion gate. `gate`: `receipt` (default) asks for a verification receipt rebuilt by the hook; `phrase` selects the phrase-matching gate it replaced, kept so both can be measured. `profiles`: the project's own `test`, `build`, `lint` and `typecheck` commands, each a list; a kind named here replaces what stack detection found (`foundry doctor` prints the result as `verify profile`). `claims`: which command kinds back which claim kind (`test`, `build`, `lint`, `typecheck`, `done`); by default each claim needs its own kind and `done` needs `test`. `unrecognised`: `claim` (default) treats a turn that edited a file other than documentation as a completion claim whatever its wording; `silent` checks only wording the gate recognises. `subagents`: `false` leaves `SubagentStop` uncovered.",
+    "it": "Il gate di completamento. `gate`: `receipt` (predefinito) richiede una ricevuta di verifica ricostruita dall'hook; `phrase` seleziona il gate a corrispondenza di frasi che ha sostituito, mantenuto per poterli misurare entrambi. `profiles`: i comandi `test`, `build`, `lint` e `typecheck` del progetto, ciascuno una lista; un tipo indicato qui sostituisce ciò che il rilevamento dello stack ha trovato (`foundry doctor` stampa il risultato come `verify profile`). `claims`: quali tipi di comando sostengono quale tipo di dichiarazione (`test`, `build`, `lint`, `typecheck`, `done`); per impostazione predefinita ogni dichiarazione richiede il proprio tipo e `done` richiede `test`. `unrecognised`: `claim` (predefinito) tratta come dichiarazione di completamento un turno che ha modificato un file diverso dalla documentazione, qualunque sia la sua formulazione; `silent` controlla solo le formulazioni che il gate riconosce. `subagents`: `false` lascia `SubagentStop` scoperto."
+  },
+  "tdd": {
+    "type": "object { level, failFirst }",
+    "en": "Test-order evidence read from the transcript. `level`: `warn` (default) records in the receipt and as a `tdd_order_warning` metric when source was written before any failing test run; `off` records the verdict only. It never blocks: `gate` is refused. `failFirst`: `true` (default) looks, on a bug fix, for a test that failed before the fix and a run that passed after it, and records `no fail-first proof` when there is none.",
+    "it": "Evidenza dell'ordine dei test letta dal transcript. `level`: `warn` (predefinito) registra nella ricevuta e come metrica `tdd_order_warning` quando il sorgente è stato scritto prima di qualsiasi esecuzione di test fallita; `off` registra solo il verdetto. Non blocca mai: `gate` viene rifiutato. `failFirst`: `true` (predefinito) cerca, in una correzione di bug, un test fallito prima della correzione e un'esecuzione passata dopo, e registra `no fail-first proof` quando manca."
   }
 }

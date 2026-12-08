@@ -1,0 +1,106 @@
+/**
+ * receipt.v1 (ROADMAP M94): the rules the schema subset cannot express, where receipts are kept,
+ * and how acceptance criteria of a requirement.v1 are attached.
+ *
+ *   receiptProblems(receipt)        cross-field rules, as checkResultProblems() is for check-result.v1
+ *   reportableAsDone(receipt)       only `verified` and `accepted` may be reported as done
+ *   linkRequirement(receipt, requirement, judgement)   a new receipt with met / unmet / unverified
+ *   receiptFile / writeReceipt / readReceipts          `.foundry/scratch/receipts/<session>/<slot>.json`
+ *
+ * A receipt is rebuilt by a hook (lib/receipt-build.mjs); nothing here lets an agent assert one.
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import { paths } from './foundry.mjs';
+
+export const RECEIPT_STATES = Object.freeze(['completed', 'verified', 'accepted', 'blocked']);
+const DONE = new Set(['verified', 'accepted']);
+const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+const list = (v) => (Array.isArray(v) ? v : []);
+
+export const reportableAsDone = (receipt) => DONE.has(receipt?.state) && receiptProblems(receipt).length === 0;
+
+/** Problems with a receipt that validates against the schema; [] when there are none. Never throws. */
+export function receiptProblems(r) {
+  if (!isObject(r)) return ['#: a receipt is a JSON object'];
+  const problems = [];
+  const commands = list(r.commands).filter(isObject);
+  const acceptance = isObject(r.acceptance) ? r.acceptance : {};
+  const limitations = list(r.limitations);
+  const requires = list(r.claim?.requires);
+  const hasReason = typeof r.reason === 'string' && r.reason.trim() !== '';
+  if (r.state === 'blocked' && !hasReason) problems.push('#/reason: a blocked receipt says why it was blocked');
+  if (r.state !== 'blocked' && r.reason !== null && r.reason !== undefined) problems.push('#/reason: only a blocked receipt carries a reason');
+  const named = typeof r.acceptedBy === 'string' && r.acceptedBy.trim() !== '';
+  if (r.state === 'accepted' && !named) problems.push('#/acceptedBy: an accepted receipt names who accepted it');
+  if (r.state !== 'accepted' && r.acceptedBy !== null && r.acceptedBy !== undefined) problems.push('#/acceptedBy: only an accepted receipt names an acceptor');
+  if (DONE.has(r.state)) {
+    const backed = commands.some((c) => c.exitCode === 0 && c.startedAfterLastEdit === true && (!requires.length || requires.includes(c.kind)));
+    if (!backed) problems.push(`#/commands: a ${r.state} receipt needs a command of a required kind (${requires.join(', ') || 'any'}) that exited 0 after the last edit`);
+    if (list(acceptance.unmet).length) problems.push(`#/acceptance/unmet: a ${r.state} receipt has no unmet criterion (${list(acceptance.unmet).join(', ')})`);
+  }
+  if (list(acceptance.unverified).length && !limitations.length) {
+    problems.push(`#/limitations: must not be empty while an acceptance criterion is unverified (${list(acceptance.unverified).join(', ')})`);
+  }
+  commands.forEach((c, i) => {
+    if (c.tests !== null && c.tests !== undefined && !c.runner) problems.push(`#/commands/${i}/tests: counts need a known runner; for an unknown runner they are null`);
+  });
+  const ff = isObject(r.failFirst) ? r.failFirst : {};
+  if (ff.applies === false && ff.proof !== 'not-applicable') problems.push('#/failFirst/proof: must be "not-applicable" when fail-first does not apply');
+  if (ff.applies === true && ff.proof === 'not-applicable') problems.push('#/failFirst/proof: must be "proved" or "no fail-first proof" when fail-first applies');
+  if (ff.proof === 'proved' && !ff.testId && !limitations.some((l) => /test id/i.test(String(l)))) {
+    problems.push('#/failFirst/testId: a proved fail-first names the test id, or a limitation says the test id could not be read');
+  }
+  return problems;
+}
+
+/**
+ * Attach the acceptance criteria of a requirement.v1. Criteria are AC-1..n in document order;
+ * one nobody judged is `unverified`, and that is written into `limitations`. An unmet criterion
+ * takes a verified or accepted receipt back to `completed`. Returns a new receipt.
+ */
+export function linkRequirement(receipt, requirement, { met = [], unmet = [] } = {}) {
+  const ids = list(requirement?.acceptanceCriteria).map((_, i) => `AC-${i + 1}`);
+  const isMet = ids.filter((id) => met.includes(id) && !unmet.includes(id));
+  const isUnmet = ids.filter((id) => unmet.includes(id));
+  const unverified = ids.filter((id) => !isMet.includes(id) && !isUnmet.includes(id));
+  const limitations = [...list(receipt.limitations)];
+  if (unverified.length) limitations.push(`Acceptance criteria not verified by this receipt: ${unverified.join(', ')}.`);
+  const demoted = isUnmet.length > 0 && DONE.has(receipt.state);
+  return {
+    ...receipt,
+    state: demoted ? 'completed' : receipt.state,
+    acceptedBy: demoted ? null : receipt.acceptedBy,
+    acceptance: { requirement: typeof requirement?.id === 'string' ? requirement.id : null, met: isMet, unmet: isUnmet, unverified },
+    limitations,
+  };
+}
+
+/* ------------------------------------------------------------------ storage */
+
+const safe = (s, fallback) => String(s ?? '').replace(/[^A-Za-z0-9._-]/g, '_').replace(/^\.+/, '_').slice(0, 80) || fallback;
+
+export const receiptsDir = (root, session) => path.join(paths(root).scratch, 'receipts', safe(session, 'unknown-session'));
+/** `slot` is "main" for the session itself, or the subagent id. */
+export const receiptFile = (root, session, slot = 'main') => path.join(receiptsDir(root, session), `${safe(slot, 'main')}.json`);
+
+export function writeReceipt(root, receipt, { session, slot = 'main' } = {}) {
+  const file = receiptFile(root, session, slot);
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, `${JSON.stringify(receipt, null, 2)}\n`);
+  // A new verdict for the slot has not been relayed yet (hooks/receipt-relay.mjs).
+  fs.rmSync(`${file}.relayed`, { force: true });
+  return file;
+}
+
+/** Every readable receipt of a session, with its file. A file that does not parse is skipped. */
+export function readReceipts(root, session) {
+  const dir = receiptsDir(root, session);
+  let names;
+  try { names = fs.readdirSync(dir); } catch { return []; }
+  const out = [];
+  for (const name of names.filter((n) => n.endsWith('.json')).sort()) {
+    try { out.push({ file: path.join(dir, name), slot: name.slice(0, -5), receipt: JSON.parse(fs.readFileSync(path.join(dir, name), 'utf8')) }); } catch { /* unreadable: not a receipt */ }
+  }
+  return out;
+}

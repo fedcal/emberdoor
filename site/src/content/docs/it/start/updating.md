@@ -178,7 +178,9 @@ Foundry uninstall (dry run: nothing is changed; pass --apply to act), 15 recorde
   edit settings.json: remove PreSkillShellCommand hook
   edit settings.json: remove PostToolUse hook
   edit settings.json: remove PostToolUse hook
+  edit settings.json: remove PostToolUse hook
   edit settings.json: remove SubagentStart hook
+  edit settings.json: remove SubagentStop hook
   edit settings.json: remove SubagentStop hook
   edit settings.json: remove SubagentStop hook
   edit settings.json: remove Stop hook

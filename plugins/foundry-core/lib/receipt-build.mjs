@@ -1,0 +1,187 @@
+/**
+ * Rebuild the verification receipt of the turn that is ending, and decide whether its
+ * completion claim may stand (ROADMAP M94). Called by hooks/stop-verify.mjs on Stop and
+ * SubagentStop, and by evals/verify-gate/ on recorded sessions.
+ *
+ * The agent asserts nothing here. What it claims is read from its final message; what it ran is
+ * read from the transcript (lib/transcript.mjs); what "verified" means comes from the project's
+ * stack (lib/stacks.mjs) and `verify.claims`. A claim stands when, for every kind it claims, a
+ * command of a required kind exited 0 after the last edit of the turn.
+ *
+ * What triggers the check. Wording in a list refines the claim kind (lib/claims.mjs), but a list
+ * is the hole this gate closes, so it is not the trigger alone: a turn that edited a file that is
+ * not documentation is treated as a completion claim whatever its final message says
+ * (`verify.unrecognised: "claim"`, the default; `"silent"` restores the list-only trigger).
+ *
+ * git supplies the tree state for the record and never the verdict: when git cannot answer, the
+ * receipt says so under `limitations`.
+ */
+import { spawnSync } from 'node:child_process';
+import { readTail, turnEvents, TAIL_BYTES, TAIL_BYTES_WIDE } from './transcript.mjs';
+import { loadStacks, verifyProfile, KINDS } from './stacks.mjs';
+import { detectClaim, DEFAULT_CLAIM_REQUIRES } from './claims.mjs';
+import { testOrder, failFirst, tddDecision, looksLikeBugFix, defectRecords } from './test-order.mjs';
+
+export const GATE = 'verify-before-claiming';
+export const PRODUCED_BY = 'foundry-core/lib/receipt-build.mjs';
+const MAX_CHANGED = 200;
+
+const posix = (f) => String(f ?? '').replace(/\\/g, '/');
+const isDoc = (file, data) => {
+  const ext = /\.([A-Za-z0-9]+)$/.exec(posix(file))?.[1]?.toLowerCase();
+  return Boolean(ext) && data.docExtensions.has(ext);
+};
+
+/** Commit, base commit and changed files, or nulls with the reason git could not say. */
+export function gitState(root) {
+  const run = (args) => spawnSync('git', args, { cwd: root, encoding: 'utf8', timeout: 5000, windowsHide: true });
+  const out = { commit: null, baseCommit: null, changedFiles: [], limitations: [] };
+  let status;
+  try { status = run(['status', '--porcelain=v2', '--branch', '--untracked-files=all']); } catch (err) { status = { error: err }; }
+  if (status.error || status.status !== 0) {
+    out.limitations.push(`git could not be read (${status.error?.code ?? `exit ${status.status}`}); the commit and the changed files are unknown.`);
+    return out;
+  }
+  let upstream = false;
+  for (const line of status.stdout.split('\n')) {
+    if (line.startsWith('# branch.oid ')) { const oid = line.slice(13).trim(); if (/^[0-9a-f]{7,64}$/.test(oid)) out.commit = oid; continue; }
+    if (line.startsWith('# branch.upstream ')) { upstream = true; continue; }
+    const fields = { 1: 8, 2: 9, u: 10 }[line[0]];
+    let file = null;
+    if (line.startsWith('? ')) file = line.slice(2);
+    else if (fields) file = line.split(' ').slice(fields).join(' ').split('\t')[0];
+    if (file) out.changedFiles.push(posix(file).slice(0, 1000));
+  }
+  if (out.changedFiles.length > MAX_CHANGED) {
+    out.limitations.push(`git reports ${out.changedFiles.length} changed files; the first ${MAX_CHANGED} are listed.`);
+    out.changedFiles = out.changedFiles.slice(0, MAX_CHANGED);
+  }
+  if (!out.commit) out.limitations.push('git has no commit on this branch yet; the receipt is not tied to a commit.');
+  if (upstream && out.commit) {
+    const base = run(['merge-base', 'HEAD', '@{upstream}']);
+    if (base.status === 0 && /^[0-9a-f]{7,64}$/.test(base.stdout.trim())) out.baseCommit = base.stdout.trim();
+  }
+  if (!out.baseCommit) out.limitations.push('The base commit is unknown: the branch has no upstream to compare with.');
+  return out;
+}
+
+function why(kind, requires, runs, lastEdit) {
+  const mine = runs.filter((r) => requires.includes(r.kind));
+  const stale = mine.find((r) => r.exitCode === 0 && !r.startedAfterLastEdit);
+  if (stale) return `the ${stale.kind} command \`${stale.command}\` ran before the last edit (${lastEdit?.file ?? 'a file'}), so it says nothing about the code as it is now`;
+  const failed = mine.find((r) => Number.isInteger(r.exitCode) && r.exitCode !== 0);
+  if (failed) return `\`${failed.command}\` exited ${failed.exitCode}`;
+  const masked = mine.find((r) => r.masked);
+  if (masked) return `\`${masked.command}\` ran in a pipeline or a command list that hides its exit code (run it on its own, or after \`set -o pipefail\`)`;
+  if (mine.length) return `\`${mine[0].command}\` has no recorded result`;
+  const others = runs.filter((r) => r.exitCode === 0);
+  return `no ${requires.join(' or ')} command ran in this turn${others.length ? ` (\`${others[0].command}\` is a ${others[0].kind} command)` : ''}`;
+}
+
+/**
+ * @param {{input: object, root: string, cfg: object, now?: Date, git?: boolean}} args
+ * @returns {{outcome: 'silent'|'could-not-measure'|'verified'|'completed'|'blocked', receipt: object|null,
+ *            reason: string|null, advice: string|null, tdd: 'allow'|'warn'|'deny'}}
+ */
+export function evaluate({ input, root, cfg, now = new Date(), git = true, tddLevel = null }) {
+  const event = input.hook_event_name === 'SubagentStop' ? 'SubagentStop' : input.hook_event_name === 'replay' ? 'replay' : 'Stop';
+  const message = String(input.last_assistant_message || '');
+  const lexical = detectClaim(message);
+  const quiet = (outcome) => ({ outcome, receipt: null, reason: null, advice: null, tdd: 'allow' });
+  const unmeasured = () => quiet(lexical.explicit ? 'could-not-measure' : 'silent');
+  const transcript = event === 'SubagentStop' ? input.agent_transcript_path || input.transcript_path : input.transcript_path;
+
+  let data;
+  let tail;
+  try {
+    data = loadStacks();
+    tail = readTail(transcript);
+  } catch {
+    return unmeasured();
+  }
+  const profile = verifyProfile(root, cfg, data);
+  const read = (t) => turnEvents(t.lines, { data, profiles: profile.commands });
+  let turn = read(tail);
+  // Only when the window holds neither an edit nor a run is anything older worth reading: a
+  // passing run or an edit inside it already decides the verdict, whatever came before.
+  if (!turn.reachedTurnStart && tail.truncated && !turn.events.length) {
+    try { tail = readTail(transcript, { maxBytes: TAIL_BYTES_WIDE }); } catch { return unmeasured(); }
+    turn = read(tail);
+  }
+  if (!turn.parsed) return unmeasured();
+  const complete = turn.reachedTurnStart || !tail.truncated;
+
+  const { events } = turn;
+  let lastEditAt = -1;
+  events.forEach((e, i) => { if (e.type === 'edit') lastEditAt = i; });
+  const lastEdit = lastEditAt >= 0 ? events[lastEditAt] : null;
+  const editedCode = events.some((e) => e.type === 'edit' && !isDoc(e.file, data));
+  const settings = cfg.verify ?? {};
+  const claim = lexical.explicit ? { kinds: lexical.kinds, source: 'lexicon' }
+    : editedCode && settings.unrecognised !== 'silent' ? { kinds: ['done'], source: 'edits' }
+      : null;
+  if (!claim) return quiet('silent');
+
+  const requiresOf = { ...DEFAULT_CLAIM_REQUIRES, ...(settings.claims ?? {}) };
+  const runs = events.map((e, i) => (e.type === 'run' ? { ...e, startedAfterLastEdit: i > lastEditAt } : null)).filter(Boolean);
+  const backs = (kind) => runs.some((r) => requiresOf[kind].includes(r.kind) && r.exitCode === 0 && r.startedAfterLastEdit);
+  const unbacked = claim.kinds.filter((k) => !backs(k));
+  const requires = KINDS.filter((k) => claim.kinds.some((c) => requiresOf[c].includes(k)));
+
+  const level = tddLevel ?? cfg.tdd?.level ?? 'warn';
+  const order = testOrder(events, { complete });
+  const proof = failFirst(events, { bugFix: cfg.tdd?.failFirst !== false && looksLikeBugFix(turn.userText, message) });
+
+  const limitations = [
+    'Writes made by a child process (a script, a build tool, an interpreter) are not visible to the hook.',
+    'Exit code 0 is read from a recorded tool result that is not an error: Claude Code records no exit code for a call that succeeded.',
+  ];
+  const tree = git ? gitState(root) : { commit: null, baseCommit: null, changedFiles: [], limitations: ['git was not read for this receipt.'] };
+  limitations.push(...tree.limitations);
+  if (!complete) limitations.push(`The transcript window (${Math.round(tail.bytesRead / 1024)} KiB of ${Math.round(tail.size / 1024)}) does not reach the start of the turn; older events were not read.`);
+  if (runs.some((r) => r.masked)) limitations.push('A command that ran in a pipeline or a command list has no exit code of its own; it is recorded with exitCode null.');
+  if (profile.status === 'not-detected') limitations.push('No stack was detected and verify.profiles is empty; commands were recognised from data/stacks.json alone.');
+  if (proof.proof === 'proved' && !proof.testId) limitations.push('Fail-first: a test run failed before the fix, but the failing test id could not be read from its output.');
+  if (order.verdict === 'violation') limitations.push(`Test order: ${order.detail}.`);
+
+  let state = 'verified';
+  let reason = null;
+  let advice = null;
+  if (unbacked.length) {
+    if (input.stop_hook_active && claim.source === 'edits') {
+      state = 'completed';
+      limitations.push('No verification command exited 0 after the last edit: the work is reported, not verified.');
+    } else {
+      state = 'blocked';
+      reason = unbacked.map((k) => `claim "${k}": ${why(k, requiresOf[k], runs, lastEdit)}`).join('; ').slice(0, 1900);
+      const wanted = KINDS.filter((k) => unbacked.some((c) => requiresOf[c].includes(k)));
+      const known = wanted.map((k) => profile.commands[k][0]).filter(Boolean);
+      advice = known.length
+        ? `Run ${known.map((c) => `\`${c}\``).join(' or ')} now, after your last edit, and report its real output — including failures.`
+        : `No ${wanted.join(' or ')} command is known for this project (\`foundry doctor\`: verify profile). Run the project's own verification command; if this gate does not recognise it, a person adds it under "verify": { "profiles": … } in .foundry/config.json.`;
+    }
+  }
+
+  const receipt = {
+    schema: 'receipt.v1',
+    producedBy: PRODUCED_BY,
+    createdAt: now.toISOString(),
+    event,
+    taskId: null,
+    agent: event === 'SubagentStop' ? String(input.agent_type ?? '') || null : null,
+    session: typeof input.session_id === 'string' ? input.session_id : null,
+    state,
+    reason,
+    claim: { kinds: claim.kinds, source: claim.source, requires },
+    git: { commit: tree.commit, baseCommit: tree.baseCommit, changedFiles: tree.changedFiles },
+    lastEdit: lastEdit ? { tool: lastEdit.tool, file: lastEdit.file === null ? null : posix(lastEdit.file).slice(0, 1000), at: lastEdit.at } : null,
+    commands: runs.map((r) => ({ command: r.command, kind: r.kind, runner: r.runner, exitCode: r.exitCode, startedAt: r.at, startedAfterLastEdit: r.startedAfterLastEdit, tests: r.runner ? r.tests : null })),
+    acceptance: { requirement: null, met: [], unmet: [], unverified: [] },
+    testOrder: { level, verdict: order.verdict, detail: order.detail },
+    failFirst: proof,
+    defects: defectRecords(`${turn.userText}\n${message}`, proof),
+    limitations,
+    acceptedBy: null,
+  };
+  return { outcome: state, receipt, reason, advice, tdd: tddDecision(order, level), window: { bytesRead: tail.bytesRead, default: TAIL_BYTES } };
+}

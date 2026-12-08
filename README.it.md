@@ -51,11 +51,11 @@ Regole applicate, non suggerite: così è garantito il lavoro dei reparti. I gat
 
 | Gate | Scatta quando | Non rileva |
 |---|---|---|
-| [`verify-before-claiming`](https://fedcal.github.io/foundry/it/reference/gates/verify-before-claiming/) | Un messaggio finale contiene una frase di un elenco fisso di dichiarazioni in inglese («all tests pass», «ready to ship») e nel turno nessun comando di test, build o lint è andato a buon fine | Se i test eseguiti coprono la modifica; un semplice «Done.»; dichiarazioni in altre lingue; runner come `bazel` o `rspec` |
+| [`verify-before-claiming`](https://fedcal.github.io/foundry/it/reference/gates/verify-before-claiming/) | Un turno dichiara il lavoro finito o riuscito, con una formulazione nota o chiudendosi dopo aver modificato il codice, e la ricevuta che l'hook ricostruisce dalla trascrizione non mostra alcun comando del tipo dichiarato terminato con 0 dopo l'ultima modifica | Se i test eseguiti coprono la modifica; una scrittura fatta da un processo figlio; una dichiarazione con formulazione non in elenco in un turno che non ha modificato nulla |
 | Le nove regole Bash, da [`rm-recursive-force`](https://fedcal.github.io/foundry/it/reference/gates/rm-recursive-force/) a [`git-push-force`](https://fedcal.github.io/foundry/it/reference/gates/git-push-force/) | Un comando Bash o PowerShell corrisponde nel testo a un pattern distruttivo | Indirezione tramite variabile, alias o heredoc; ciò che fa un processo figlio |
 | [`secrets`](https://fedcal.github.io/foundry/it/reference/gates/secrets/) | Il contenuto di Write, Edit o NotebookEdit, o il contenuto che un comando di shell scrive in linea (`echo`, `printf`, un heredoc, uno script di `sed -i`), corrisponde a uno di dieci formati di segreto | Un segreto in un altro formato; il contenuto che un comando di shell prende da una variabile, da un file o da un processo figlio |
 | [`subagent-firewall`](https://fedcal.github.io/foundry/it/reference/gates/subagent-firewall/) | La risposta di un subagente supera 900 token stimati (tre volte `handoffSummaryTokenBudget`, predefinito 300) | Una risposta sotto quella soglia, per quanto lunga sembri |
-| [Validazione dei contratti](https://fedcal.github.io/foundry/it/concepts/contracts/) | `blackboard_write` riceve un artefatto che non rispetta il suo JSON Schema versionato (quindici schemi) | Se un artefatto valido è vero |
+| [Validazione dei contratti](https://fedcal.github.io/foundry/it/concepts/contracts/) | `blackboard_write` riceve un artefatto che non rispetta il suo JSON Schema versionato (sedici schemi) | Se un artefatto valido è vero |
 
 Tutti i 20 gate sono elencati in [Gate](https://fedcal.github.io/foundry/it/reference/gates/). Leggi i [Limiti](https://fedcal.github.io/foundry/it/start/limits/) prima di affidarti a uno di essi: le regole Bash cercano nel testo grezzo del comando, e le modalità auto e bypassPermissions di Claude Code instradano molte modifiche tramite Bash ([anthropics/claude-code#89251](https://github.com/anthropics/claude-code/issues/89251), aperta). Un file scritto tramite la shell è giudicato dalle regole dei segreti e dei percorsi protetti solo quando il comando stesso nomina la destinazione e il contenuto (`sed -i`, un heredoc, `tee`, una redirezione, `cp`, `mv`); una scrittura fatta da un processo figlio (`npm install`, uno script, `make`), dal codice in linea di un altro programma o tramite una variabile non è giudicata.
 
@@ -116,7 +116,7 @@ Senza nome elenca i cinque profili. Il comando rifiuta di girare fuori da un rep
 
 ## Che cosa c'è nel repository
 
-Tredici plugin, 81 agenti, 84 skill e quindici schemi di contratto. La vetrina è `foundry-core` (kernel: gate, contratti, memoria governata, server MCP, CLI), `foundry-dev` e `foundry-quality`. Ogni altro plugin è un'estensione, elencata nella [pagina Estensioni](https://fedcal.github.io/foundry/it/plugins/extensions/). Ogni plugin dichiara `dependencies: [foundry-core]`.
+Tredici plugin, 81 agenti, 84 skill e sedici schemi di contratto. La vetrina è `foundry-core` (kernel: gate, contratti, memoria governata, server MCP, CLI), `foundry-dev` e `foundry-quality`. Ogni altro plugin è un'estensione, elencata nella [pagina Estensioni](https://fedcal.github.io/foundry/it/plugins/extensions/). Ogni plugin dichiara `dependencies: [foundry-core]`.
 
 Dalla radice del repository, ogni comando produce il numero accanto:
 
@@ -124,7 +124,7 @@ Dalla radice del repository, ogni comando produce il numero accanto:
 ls plugins | wc -l                      # 13 plugins
 ls -d plugins/*/agents/* | wc -l        # 81 agents
 ls -d plugins/*/skills/* | wc -l        # 84 skills
-ls plugins/foundry-core/schemas | wc -l # 15 schemas
+ls plugins/foundry-core/schemas | wc -l # 16 schemas
 node --test 'plugins/*/test/*.test.mjs' # 2657 tests, 0 failures
 ```
 

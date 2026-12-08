@@ -30,7 +30,7 @@ shell che li scrive. Modifica il file nel tuo editor o in un commit rivisto.
 | `protectedPaths` | `string[]` | 41 globs, [elenco sotto](#percorsi-protetti-predefiniti) | an array of glob strings (note the plural: ["**/*.lock"], not "**/*.lock") | hook guard-write (gate protected-path) |
 | `readBeforeWrite` | `boolean` | `true` | true or false | hook guard-write (gate read-before-write) |
 | `secretScan` | `boolean` | `true` | true or false | hook guard-write (scansione dei segreti nel testo scritto). Non letta da guard-bash |
-| `verifyOnStop` | `boolean` | `true` | true or false | hook stop-verify |
+| `verifyOnStop` | `boolean` | `true` | true or false | hook stop-verify e receipt-relay |
 | `memoryRetrieval` | `object` | `{"maxFacts":8,"minScore":1,"promptMinScore":3}` | an object; sub-keys `maxFacts` (a positive number), `minScore` (a number >= 0), `promptMinScore` (a number >= 0) | `maxFacts`: hook prompt-context, `memory_search`. `minScore`: solo `memory_search`. `promptMinScore`: solo hook prompt-context |
 | `tokenBudgets` | `object` | `{}` | `{ "<wave or workflow>": { "tokens": <positive number>, "mode": "warn", "scope": "wave"|"workflow" } }` | hook session-end (solo avviso) |
 | `scale` | `string` | non impostata (si risolve in `solo`) | a scale id such as "solo", "sme" or "enterprise" | hook connector-gate; `foundry doctor`, `foundry profile --scale` |
@@ -38,6 +38,8 @@ shell che li scrive. Modifica il file nel tuo editor o in un commit rivisto.
 | `lateralStrike` | `string` | `"off"` | one of "off", "warn", "block" | hook strike-check |
 | `connectors` | `object` | non impostata (gate attivo, nessuna classe di strumenti) | an object { "gate": true|false, "toolClasses": { "local"|"read"|"outward"|"irreversible": ["<regex>", ...] } } | hook connector-gate |
 | `runtime` | `object` | `{"unsupported":"warn"}` | an object of the form { "unsupported": "warn" } or { "unsupported": "block" } | hook session-start (il messaggio del preflight); hook guard-bash, guard-write e connector-gate (il blocco); `foundry doctor` |
+| `verify` | `object` | `{"gate":"receipt","profiles":{},"claims":{},"unrecognised":"claim","subagents":true}` | an object { "gate": "receipt"|"phrase", "profiles": { "test"|"build"|"lint"|"typecheck": ["<command>", ...] }, "claims": { "test"|"build"|"lint"|"typecheck"|"done": ["test"|"build"|"lint"|"typecheck", ...] }, "unrecognised": "claim"|"silent", "subagents": true|false } | hook stop-verify (`gate`, `claims`, `unrecognised`, `subagents`) e hook receipt-relay; `foundry doctor` (`profiles`, la riga `verify profile`) |
+| `tdd` | `object` | `{"level":"warn","failFirst":true}` | an object { "level": "off"|"warn", "failFirst": true|false } ("gate" is not accepted: test-order evidence warns, it never blocks) | hook stop-verify, tramite `lib/receipt-build.mjs` (registrato nella ricevuta; non blocca mai) |
 <!-- /gen:keys -->
 
 `handoffSummaryTokenBudget` limita il testo che un subagente può restituire; `indexTokenBudget` limita
@@ -236,6 +238,8 @@ un messaggio per ogni errore. Il valore di prova è quello che il generatore ha 
 | `lateralStrike` ha il tipo sbagliato (valore di prova: `null`) | `config.json: "lateralStrike" must be one of "off", "warn", "block", got null — using the built-in default instead` |
 | `connectors` ha il tipo sbagliato (valore di prova: `null`) | `config.json: "connectors" must be an object { "gate": true|false, "toolClasses": { "local"|"read"|"outward"|"irreversible": ["<regex>", ...] } }, got null — using the built-in default instead` |
 | `runtime` ha il tipo sbagliato (valore di prova: `null`) | `config.json: "runtime" must be an object of the form { "unsupported": "warn" } or { "unsupported": "block" }, got null — using the built-in default instead` |
+| `verify` ha il tipo sbagliato (valore di prova: `null`) | `config.json: "verify" must be an object { "gate": "receipt"|"phrase", "profiles": { "test"|"build"|"lint"|"typecheck": ["<command>", ...] }, "claims": { "test"|"build"|"lint"|"typecheck"|"done": ["test"|"build"|"lint"|"typecheck", ...] }, "unrecognised": "claim"|"silent", "subagents": true|false }, got null — using the built-in default instead` |
+| `tdd` ha il tipo sbagliato (valore di prova: `null`) | `config.json: "tdd" must be an object { "level": "off"|"warn", "failFirst": true|false } ("gate" is not accepted: test-order evidence warns, it never blocks), got null — using the built-in default instead` |
 | una chiave sconosciuta sotto `memoryRetrieval` | `config.json: unknown setting "memoryRetrieval.maxFact" — Foundry reads none of it` |
 | `memoryRetrieval.maxFacts` fuori intervallo (valore di prova: `-1`) | `config.json: "memoryRetrieval.maxFacts" must be a positive number, got -1 — using the built-in default instead` |
 | `memoryRetrieval.minScore` fuori intervallo (valore di prova: `-1`) | `config.json: "memoryRetrieval.minScore" must be a number >= 0, got -1 — using the built-in default instead` |

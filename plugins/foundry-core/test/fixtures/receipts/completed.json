@@ -1,0 +1,55 @@
+{
+  "schema": "receipt.v1",
+  "producedBy": "foundry-core/hooks/stop-verify.mjs",
+  "createdAt": "2026-12-08T10:00:00.000Z",
+  "event": "Stop",
+  "taskId": null,
+  "agent": null,
+  "session": "session-1",
+  "state": "completed",
+  "reason": null,
+  "claim": {
+    "kinds": [
+      "done"
+    ],
+    "source": "edits",
+    "requires": [
+      "test"
+    ]
+  },
+  "git": {
+    "commit": "5050c03aa1b2c3d4e5f60718293a4b5c6d7e8f90",
+    "baseCommit": null,
+    "changedFiles": [
+      "src/a.js"
+    ]
+  },
+  "lastEdit": {
+    "tool": "Edit",
+    "file": "src/a.js",
+    "at": "2026-12-08T09:58:00.000Z"
+  },
+  "commands": [],
+  "acceptance": {
+    "requirement": null,
+    "met": [],
+    "unmet": [],
+    "unverified": []
+  },
+  "testOrder": {
+    "level": "warn",
+    "verdict": "not-applicable",
+    "detail": null
+  },
+  "failFirst": {
+    "applies": false,
+    "proof": "not-applicable",
+    "testId": null
+  },
+  "defects": [],
+  "limitations": [
+    "Writes made by a child process are not visible to the hook.",
+    "No verification command ran after the last edit; the work is reported as unverified."
+  ],
+  "acceptedBy": null
+}

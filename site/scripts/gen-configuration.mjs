@@ -45,7 +45,7 @@ const KEYS = ruleKeys();
 const TYPE = {
   indexTokenBudget: 'number', handoffSummaryTokenBudget: 'number', enforcement: 'string', protectedPaths: 'string[]',
   readBeforeWrite: 'boolean', secretScan: 'boolean', verifyOnStop: 'boolean', memoryRetrieval: 'object',
-  tokenBudgets: 'object', scale: 'string', lateral: 'object', lateralStrike: 'string', connectors: 'object', runtime: 'object',
+  tokenBudgets: 'object', scale: 'string', lateral: 'object', lateralStrike: 'string', connectors: 'object', runtime: 'object', verify: 'object', tdd: 'object',
 };
 for (const k of KEYS) if (!TYPE[k]) throw new Error(`gen-configuration: add a type for new config key "${k}"`);
 
@@ -57,7 +57,9 @@ const READERS = {
   protectedPaths: { files: ['hooks/guard-write.mjs'], en: 'guard-write hook (protected-path gate)', it: 'hook guard-write (gate protected-path)' },
   readBeforeWrite: { files: ['hooks/guard-write.mjs'], en: 'guard-write hook (read-before-write gate)', it: 'hook guard-write (gate read-before-write)' },
   secretScan: { files: ['hooks/guard-write.mjs'], en: 'guard-write hook (secret scan of written text). Not read by guard-bash', it: 'hook guard-write (scansione dei segreti nel testo scritto). Non letta da guard-bash' },
-  verifyOnStop: { files: ['hooks/stop-verify.mjs'], en: 'stop-verify hook', it: 'hook stop-verify' },
+  verifyOnStop: { files: ['hooks/stop-verify.mjs', 'hooks/receipt-relay.mjs'], en: 'stop-verify and receipt-relay hooks', it: 'hook stop-verify e receipt-relay' },
+  verify: { files: ['hooks/stop-verify.mjs', 'hooks/receipt-relay.mjs', 'lib/receipt-build.mjs', 'lib/stacks.mjs'], en: 'stop-verify hook (`gate`, `claims`, `unrecognised`, `subagents`) and receipt-relay hook; `foundry doctor` (`profiles`, the `verify profile` line)', it: 'hook stop-verify (`gate`, `claims`, `unrecognised`, `subagents`) e hook receipt-relay; `foundry doctor` (`profiles`, la riga `verify profile`)' },
+  tdd: { files: ['lib/receipt-build.mjs'], en: 'stop-verify hook, through `lib/receipt-build.mjs` (recorded in the receipt; never blocks)', it: 'hook stop-verify, tramite `lib/receipt-build.mjs` (registrato nella ricevuta; non blocca mai)' },
   memoryRetrieval: { files: ['hooks/prompt-context.mjs', 'mcp/server.mjs'], en: '`maxFacts`: prompt-context hook, `memory_search`. `minScore`: `memory_search` only. `promptMinScore`: prompt-context hook only', it: '`maxFacts`: hook prompt-context, `memory_search`. `minScore`: solo `memory_search`. `promptMinScore`: solo hook prompt-context' },
   tokenBudgets: { files: ['hooks/session-end.mjs'], en: 'session-end hook (warn only)', it: 'hook session-end (solo avviso)' },
   scale: { files: ['hooks/connector-gate.mjs', 'bin/foundry.mjs'], en: 'connector-gate hook; `foundry doctor`, `foundry profile --scale`', it: 'hook connector-gate; `foundry doctor`, `foundry profile --scale`' },
@@ -92,6 +94,8 @@ const ALLOWED = {
   lateralStrike: () => expectedOf('lateralStrike'),
   connectors: () => expectedOf('connectors'),
   runtime: () => expectedOf('runtime'),
+  verify: () => expectedOf('verify'),
+  tdd: () => expectedOf('tdd'),
 };
 function memExpected(sub) {
   const m = /must be (.*?), got/.exec(issuesFor({ memoryRetrieval: { [sub]: -1 } }).find((x) => x.includes(`memoryRetrieval.${sub}`)) ?? '');

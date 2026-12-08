@@ -51,11 +51,11 @@ Rules applied, not suggested: this is how the work of the departments is guarant
 
 | Gate | Fires when | Does not catch |
 |---|---|---|
-| [`verify-before-claiming`](https://fedcal.github.io/foundry/en/reference/gates/verify-before-claiming/) | A final message contains one of a fixed list of English claim phrases ("all tests pass", "ready to ship") and no test, build or lint command succeeded in that turn | Whether the tests that ran cover the change; a bare "Done."; claims in other languages; runners such as `bazel` or `rspec` |
+| [`verify-before-claiming`](https://fedcal.github.io/foundry/en/reference/gates/verify-before-claiming/) | A turn claims the work is done or passing, in a known wording or by ending after it edited code, and the receipt the hook rebuilds from the transcript shows no command of the claimed kind that exited 0 after the last edit | Whether the tests that ran cover the change; a write made by a child process; a claim in unlisted wording in a turn that edited nothing |
 | The nine Bash rules, from [`rm-recursive-force`](https://fedcal.github.io/foundry/en/reference/gates/rm-recursive-force/) to [`git-push-force`](https://fedcal.github.io/foundry/en/reference/gates/git-push-force/) | A Bash or PowerShell command matches a destructive pattern on its text | Indirection through a variable, an alias or a heredoc; what a child process does |
 | [`secrets`](https://fedcal.github.io/foundry/en/reference/gates/secrets/) | Write, Edit or NotebookEdit content, or content a shell command writes inline (`echo`, `printf`, a heredoc, a `sed -i` script), matches one of ten secret formats | A secret in another format; content a shell command takes from a variable, a file or a child process |
 | [`subagent-firewall`](https://fedcal.github.io/foundry/en/reference/gates/subagent-firewall/) | A subagent reply exceeds 900 estimated tokens (three times `handoffSummaryTokenBudget`, default 300) | A reply under that line, however long it feels |
-| [Contract validation](https://fedcal.github.io/foundry/en/concepts/contracts/) | `blackboard_write` receives an artifact that fails its versioned JSON Schema (fifteen schemas) | Whether a valid artifact is true |
+| [Contract validation](https://fedcal.github.io/foundry/en/concepts/contracts/) | `blackboard_write` receives an artifact that fails its versioned JSON Schema (sixteen schemas) | Whether a valid artifact is true |
 
 All 20 gates are listed under [Gates](https://fedcal.github.io/foundry/en/reference/gates/). Read the [Limits](https://fedcal.github.io/foundry/en/start/limits/) before you rely on one: the Bash rules match raw command text, and Claude Code's auto and bypassPermissions modes route many edits through Bash ([anthropics/claude-code#89251](https://github.com/anthropics/claude-code/issues/89251), open). A file written through the shell is judged by the secret and protected-path rules only when the command itself names the target and the content (`sed -i`, a heredoc, `tee`, a redirection, `cp`, `mv`); a write made by a child process (`npm install`, a script, `make`), by another program's inline code or through a variable is not judged.
 
@@ -116,7 +116,7 @@ Without a name it lists the five profiles. The command refuses to run outside a 
 
 ## What is in the repository
 
-Thirteen plugins, 81 agents, 84 skills and fifteen contract schemas. The showcase is `foundry-core` (kernel: gates, contracts, governed memory, MCP server, CLI), `foundry-dev` and `foundry-quality`. Every other plugin is an extension, listed on the [Extensions page](https://fedcal.github.io/foundry/en/plugins/extensions/). Every plugin declares `dependencies: [foundry-core]`.
+Thirteen plugins, 81 agents, 84 skills and sixteen contract schemas. The showcase is `foundry-core` (kernel: gates, contracts, governed memory, MCP server, CLI), `foundry-dev` and `foundry-quality`. Every other plugin is an extension, listed on the [Extensions page](https://fedcal.github.io/foundry/en/plugins/extensions/). Every plugin declares `dependencies: [foundry-core]`.
 
 Run from the repository root, each command produces the number beside it:
 
@@ -124,7 +124,7 @@ Run from the repository root, each command produces the number beside it:
 ls plugins | wc -l                      # 13 plugins
 ls -d plugins/*/agents/* | wc -l        # 81 agents
 ls -d plugins/*/skills/* | wc -l        # 84 skills
-ls plugins/foundry-core/schemas | wc -l # 15 schemas
+ls plugins/foundry-core/schemas | wc -l # 16 schemas
 node --test 'plugins/*/test/*.test.mjs' # 2657 tests, 0 failures
 ```
 

@@ -17,6 +17,7 @@ import {
   searchFacts, writeFact, buildIndex, activeFacts,
   listRunbooks, recordMetric, validate, loadSchema, estimateTokens,
 } from '../lib/foundry.mjs';
+import { contractProblems } from '../lib/contract-rules.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SCHEMA_DIR = path.join(HERE, '..', 'schemas');
@@ -432,9 +433,10 @@ function envelope(data, schema, agent) {
 }
 /** Validate one artifact, or each item of a list artifact with its index in the pointer. */
 function validateArtifact(loaded, payload) {
-  if (!Array.isArray(payload)) return validate(loaded.schema, payload, { schemaDir: loaded.dir });
+  const check = (doc) => [...validate(loaded.schema, doc, { schemaDir: loaded.dir }), ...contractProblems(doc?.schema, doc)];
+  if (!Array.isArray(payload)) return check(payload);
   return payload.flatMap((item, i) =>
-    validate(loaded.schema, item, { schemaDir: loaded.dir }).map((e) => e.replace(/^#/, `#/${i}`)));
+    check(item).map((e) => e.replace(/^#/, `#/${i}`)));
 }
 /** One summary line for a blackboard file. Never throws, never echoes file bytes. */
 function summarizeArtifact(file, raw) {

@@ -22,6 +22,8 @@ const base = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'foundry-cli-
 const proj = path.join(base, 'proj');
 const home = path.join(base, 'home');
 fs.mkdirSync(proj);
+// A stack marker: an empty directory has no stack, and `foundry doctor` then exits 2 on its verify-profile line (M94).
+fs.writeFileSync(path.join(proj, 'package.json'), `${JSON.stringify({ name: 'acme-api', private: true, scripts: { test: 'node --test' } }, null, 2)}\n`);
 fs.mkdirSync(home);
 
 const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^(CLAUDE|FOUNDRY_)/.test(k)));

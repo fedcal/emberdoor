@@ -1,0 +1,122 @@
+/**
+ * Read the end of a session transcript and turn it into ordered events (ROADMAP M94).
+ *
+ *   readTail(file)            the last TAIL_BYTES of the file as complete lines. The whole file
+ *                             used to be read to keep 400 lines of it (performance defect D6).
+ *   turnEvents(lines, ctx)    the edits and verification runs of the turn that is ending, oldest
+ *                             first, with what the transcript recorded about how each run ended.
+ *
+ * An exit code is read, not assumed. Claude Code records a failed shell call as a tool_result
+ * with `is_error: true` whose text starts "Exit code N"; a result that is not an error is exit 0;
+ * a call the user rejected or interrupted, and a call with no recorded result, have no exit code
+ * (null), and null is never read as 0. Node standard library only.
+ */
+import fs from 'node:fs';
+import { commandEvents, parseTestCounts, failedTestIds } from './stacks.mjs';
+
+export const TAIL_BYTES = 256 * 1024;
+export const TAIL_BYTES_WIDE = 4 * 1024 * 1024;
+const EDIT_TOOLS = new Set(['Write', 'Edit', 'MultiEdit', 'NotebookEdit']);
+const SHELL_TOOLS = new Set(['Bash', 'PowerShell']);
+
+/**
+ * @returns {{lines: string[], truncated: boolean, bytesRead: number, size: number}}
+ * `truncated`: the file is longer than what was read; the partial first line is dropped.
+ * Throws when the file cannot be opened: the caller decides what could-not-measure means.
+ */
+export function readTail(file, { maxBytes = TAIL_BYTES } = {}) {
+  const fd = fs.openSync(file, 'r');
+  try {
+    const { size } = fs.fstatSync(fd);
+    const start = Math.max(0, size - maxBytes);
+    const buffer = Buffer.alloc(size - start);
+    let bytesRead = 0;
+    while (bytesRead < buffer.length) {
+      const n = fs.readSync(fd, buffer, bytesRead, buffer.length - bytesRead, start + bytesRead);
+      if (n === 0) break;
+      bytesRead += n;
+    }
+    let text = buffer.toString('utf8', 0, bytesRead);
+    if (start > 0) {
+      const nl = text.indexOf('\n');
+      text = nl < 0 ? '' : text.slice(nl + 1);
+    }
+    return { lines: text.split('\n').filter((l) => l.trim()), truncated: start > 0, bytesRead, size };
+  } finally {
+    fs.closeSync(fd);
+  }
+}
+
+function textOf(content) {
+  if (typeof content === 'string') return content;
+  if (!Array.isArray(content)) return '';
+  return content.map((c) => (typeof c === 'string' ? c : typeof c?.text === 'string' ? c.text : '')).join('\n');
+}
+
+/** How a tool call ended, from its tool_result block. */
+function outcome(result) {
+  if (!result) return { ran: null, exitCode: null, output: '' };
+  const output = textOf(result.content);
+  if (result.is_error !== true) return { ran: true, exitCode: 0, output };
+  const m = /^(?:Error: )?Exit code (\d+)/.exec(output);
+  return m ? { ran: true, exitCode: Number(m[1]), output } : { ran: false, exitCode: null, output };
+}
+
+/**
+ * The events of the turn that is ending, oldest first.
+ *
+ * The walk goes backwards from the end and stops at the user message that opened the turn: a
+ * verification run in an earlier turn is not evidence about the claim being made now.
+ *
+ * @returns {{events: Array, reachedTurnStart: boolean, userText: string, parsed: number}}
+ * events: `{type:'edit', tool, file, at}` and
+ *         `{type:'run', kind, runner, command, exitCode, masked, at, tests, failed}`.
+ */
+export function turnEvents(lines, { data, profiles = null } = {}) {
+  const results = new Map();
+  const calls = [];
+  let reachedTurnStart = false;
+  let userText = '';
+  let parsed = 0;
+  for (let i = lines.length - 1; i >= 0; i -= 1) {
+    let entry;
+    try { entry = JSON.parse(lines[i]); } catch { continue; }
+    if (entry === null || typeof entry !== 'object') continue;
+    parsed += 1;
+    const role = entry.message?.role ?? entry.role;
+    const content = entry.message?.content ?? entry.content ?? '';
+    const blocks = Array.isArray(content) ? content : [];
+    let carriesResult = false;
+    for (const c of blocks) {
+      if (c?.type === 'tool_result' && c.tool_use_id) { results.set(c.tool_use_id, c); carriesResult = true; }
+    }
+    if (role === 'user' && !carriesResult && entry.isMeta !== true) { reachedTurnStart = true; userText = textOf(content); break; }
+    for (let b = blocks.length - 1; b >= 0; b -= 1) {
+      const c = blocks[b];
+      if (c?.type === 'tool_use' && typeof c.name === 'string') calls.push({ call: c, at: typeof entry.timestamp === 'string' ? entry.timestamp : null, result: c.id ? results.get(c.id) : undefined });
+    }
+  }
+  const events = [];
+  for (const { call, at, result } of calls.reverse()) {
+    const end = outcome(result);
+    if (EDIT_TOOLS.has(call.name)) {
+      // A rejected or failed edit changed nothing. One with no recorded result is counted: the
+      // conservative reading of a file that may have changed.
+      if (result?.is_error === true) continue;
+      const file = call.input?.file_path ?? call.input?.notebook_path ?? null;
+      events.push({ type: 'edit', tool: call.name, file: typeof file === 'string' ? file : null, at });
+      continue;
+    }
+    if (!SHELL_TOOLS.has(call.name) || end.ran === false) continue;
+    for (const part of commandEvents(call.input?.command ?? '', { data, profiles })) {
+      if (part.type === 'write') { events.push({ type: 'edit', tool: call.name, file: part.file, at }); continue; }
+      events.push({
+        type: 'run', kind: part.kind, runner: part.runner, command: part.command, masked: part.masked, at,
+        exitCode: part.masked ? null : end.exitCode,
+        tests: parseTestCounts(part.runner, end.output, data),
+        failed: failedTestIds(part.runner, end.output, data),
+      });
+    }
+  }
+  return { events, reachedTurnStart, userText, parsed };
+}

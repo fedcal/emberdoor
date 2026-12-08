@@ -7,7 +7,7 @@ last_reviewed: "2026-12-08"
 ---
 
 <!-- gen:summary -->
-`foundry-core` registra 14 script di hook su 11 eventi in `plugins/foundry-core/hooks/hooks.json`, in 17 voci (`guard-bash.mjs` è registrato quattro volte: `Bash` e `PowerShell`, ciascuno su `PreToolUse` e `PreSkillShellCommand`). Ogni voce che imposta `onFailure: "block"` è un gate: `guard-bash.mjs`, `guard-write.mjs`, `connector-gate.mjs`.
+`foundry-core` registra 15 script di hook su 11 eventi in `plugins/foundry-core/hooks/hooks.json`, in 19 voci (`guard-bash.mjs` è registrato quattro volte: `Bash` e `PowerShell`, ciascuno su `PreToolUse` e `PreSkillShellCommand`). Ogni voce che imposta `onFailure: "block"` è un gate: `guard-bash.mjs`, `guard-write.mjs`, `connector-gate.mjs`.
 <!-- /gen:summary -->
 
 Tutte le voci usano la *forma exec* degli hook (`command` + `args`, mai una pipeline di shell), così girano senza modifiche su Linux, macOS e Windows.
@@ -29,9 +29,11 @@ Cinque di essi possono bloccare. Gli altri iniettano contesto o registrano una m
 | `PreSkillShellCommand` | `PowerShell` | `guard-bash.mjs` | 15 s | `block` |
 | `PostToolUse` | `Write\|Edit` | `validate-contract.mjs` | 20 s | — |
 | `PostToolUse` | `Read\|Grep\|Write\|Edit\|NotebookEdit` | `track-read.mjs` | 10 s | — |
+| `PostToolUse` | `Agent\|Task` | `receipt-relay.mjs` | 10 s | — |
 | `SubagentStart` | tutti | `lateral-inject.mjs` | 10 s | — |
 | `SubagentStop` | tutti | `subagent-firewall.mjs` | 15 s | — |
 | `SubagentStop` | tutti | `strike-check.mjs` | 10 s | — |
+| `SubagentStop` | tutti | `stop-verify.mjs` | 25 s | — |
 | `Stop` | tutti | `stop-verify.mjs` | 25 s | — |
 | `PreCompact` | tutti | `precompact-persist.mjs` | 20 s | — |
 | `SessionEnd` | tutti | `session-end.mjs` | 5 s | — |

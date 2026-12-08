@@ -52,6 +52,8 @@ function envFor({ agent = null, stub = FAILING_CLAUDE, extra = {} } = {}) {
 function project(config = null, { overrides = null } = {}) {
   const dir = tmp('foundry-pf-');
   fs.mkdirSync(path.join(dir, '.git'));
+  // A stack marker: with none, doctor's verify-profile line is could-not-measure and the run exits 2 (M94).
+  fs.writeFileSync(path.join(dir, 'go.mod'), 'module example.test\n');
   const r = spawnSync(process.execPath, [CLI, 'init'], { cwd: dir, env: envFor({ agent: '2.1.337' }), encoding: 'utf8', timeout: BUDGET * 5 });
   assert.equal(r.status, 0, r.stderr);
   if (config) {

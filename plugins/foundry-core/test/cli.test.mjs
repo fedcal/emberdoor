@@ -63,6 +63,8 @@ function makeProject() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'foundry-cli-'));
   tempDirs.push(dir);
   execFileSync('git', ['init', '-q'], { cwd: dir });
+  // A stack marker: with none, doctor's verify-profile line is could-not-measure and the run exits 2 (M94).
+  fs.writeFileSync(path.join(dir, 'go.mod'), 'module example.test\n');
   return dir;
 }
 

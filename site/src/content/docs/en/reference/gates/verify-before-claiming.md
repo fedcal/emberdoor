@@ -1,26 +1,26 @@
 ---
 title: verify-before-claiming
-description: "Blocks a Stop whose final message claims the work is done or passing when no verification command succeeded in the turn."
+description: "Blocks a Stop or SubagentStop whose turn claims the work is done or passing when no verification receipt backs the claim."
 sidebar:
   order: 18
 last_reviewed: "2026-12-08"
 ---
 
-Blocks a Stop whose final message claims the work is done or passing when no verification command succeeded in the turn.
+Blocks a Stop or SubagentStop whose turn claims the work is done or passing when no verification receipt backs the claim.
 
 ## At a glance
 
 | | |
 |---|---|
 | Hook script | `stop-verify.mjs` |
-| Registered on | `Stop` (matcher `-`, 25 s) |
+| Registered on | `SubagentStop` (matcher `-`, 25 s); `Stop` (matcher `-`, 25 s) |
 | Decision | block (strike-check: add context at `warn`) |
 | Override id | none |
 | Config switch | `verifyOnStop: false` |
 
 ## When it fires
 
-The last message matches a claim ("all tests pass", "fixed the bug", "build is green", "ready to merge", "done and tested" and similar), `verifyOnStop` is on, `enforcement` is not `off`, `stop_hook_active` is not set, and the last 400 transcript lines since the user message that opened the turn hold no successful Bash call running a runner (`npm|pnpm|yarn|mvn|gradle|cargo|make` with `test|verify|check|build|lint|e2e|ci`, or `pytest`, `go test`, `dotnet test`, `ng test`, `bun test`, `node --test`, `./gradlew`, `./mvnw`, `npx jest|vitest|playwright`).
+The hook rebuilds a `receipt.v1` from the last 256 KiB of the transcript and from git; the agent cannot assert a command it did not run. A turn is a completion claim when its last message matches a known claim (tests pass, build green, lint clean, types clean, fixed, ready to merge), or, whatever its wording or language, when it edited a file that is not documentation (`verify.unrecognised: "claim"`, the default). The claim is blocked unless, for each kind claimed, a command of a required kind (`verify.claims`; by default each claim needs its own kind and "done" needs `test`) exited 0 after the last edit of the turn, edits made through the shell included. Commands are recognised from `data/stacks.json` and from `verify.profiles`. `verifyOnStop` is on and `enforcement` is not `off`.
 
 ## Example
 
@@ -33,9 +33,9 @@ Stop with last message "Fixed the bug, all tests pass." and no test run in the t
 Result (exit 0, stdout):
 
 ```text
-{"decision":"block","reason":"Foundry gate `verify-before-claiming`: this turn states the work is complete or passing, but no test, build or lint command completed successfully in it.\nRun the project verification command and report its real output — including failures — or restate the claim as unverified."}
+{"decision":"block","reason":"Foundry gate `verify-before-claiming`: this turn states the work is complete or passing, but no verification receipt backs it — claim \"test\": no test command ran in this turn; claim \"done\": no test command ran in this turn.\nRun `npm test` now, after your last edit, and report its real output — including failures.\nIf the work is not verified, say so plainly instead of claiming it: state what was not run and why."}
 ```
 
 ## Does not catch
 
-A runner it does not know (bazel, tox, rspec, `swift test`) never counts, so use a wrapper script named with one of the listed words. It blocks once per turn (`stop_hook_active` short-circuits). An unreadable transcript means no opinion. A command that only echoes or greps the runner name is not evidence.
+It cannot see a write made by a child process, and it reads exit 0 from a recorded result that is not an error. A command whose exit code a pipe, `;`, `||` or `&` hides does not count: run it on its own or after `set -o pipefail`. A turn with no edit and wording in no list is not checked. On the continuation the gate forced, a turn with unrecognised wording passes with a receipt in state `completed`, never `verified`, while an explicit claim is blocked again. An unreadable transcript means no opinion and a `gate_could_not_measure` metric. It does not judge whether the tests that ran cover the change. `verify.gate: "phrase"` selects the phrase-matching gate this one replaced.

@@ -9,6 +9,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readHookInput, projectRoot, validate, loadSchema, emit, noOpinion, recordMetric } from '../lib/foundry.mjs';
+import { contractProblems } from '../lib/contract-rules.mjs';
 
 const SCHEMA_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'schemas');
 const input = await readHookInput();
@@ -47,7 +48,7 @@ if (!loaded) {
     `Foundry: unknown contract "${payload.schema}". Available contracts: ${available.join(', ')}.` } });
 }
 
-const errors = validate(loaded.schema, payload, { schemaDir: loaded.dir });
+const errors = [...validate(loaded.schema, payload, { schemaDir: loaded.dir }), ...contractProblems(payload.schema, payload)];
 if (errors.length) {
   recordMetric(root, { kind: 'contract_violation', schema: payload.schema, count: errors.length });
   emit({ hookSpecificOutput: { hookEventName: 'PostToolUse', additionalContext:

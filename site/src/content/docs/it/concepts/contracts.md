@@ -1,6 +1,6 @@
 ---
 title: Contratti tra agenti
-description: "I quindici schemi versionati che gli agenti si passano, come un errore di validazione raggiunge chi lo ha causato, come leggere un JSON pointer."
+description: "I sedici schemi versionati che gli agenti si passano, come un errore di validazione raggiunge chi lo ha causato, come leggere un JSON pointer."
 sidebar:
   order: 4
 last_reviewed: "2026-12-08"
@@ -43,7 +43,7 @@ distribuisce, quindi richiede solo `schema`. Tutti e quindici impostano
 `additionalProperties: false`. Un campo inatteso è un errore invece di essere ignorato in silenzio,
 quindi un refuso nel nome di una proprietà viene intercettato invece che scartato.
 
-## I quindici contratti
+## I sedici contratti
 
 Vivono in `plugins/foundry-core/schemas/` come JSON Schema 2020-12, con nome
 `<sostantivo>.v<major>.schema.json`.
@@ -149,7 +149,7 @@ posizione in un array.
 | `#/probability: above maximum 1` | Il campo `probability` | Un limite numerico |
 | `#/schema: must equal "finding.v1"` | Il campo `schema` | L'artefatto dichiara un contratto diverso da quello contro cui viene verificato |
 
-Il validatore copre il sottoinsieme di parole chiave usato dai quindici contratti: `const`, `enum`,
+Il validatore copre il sottoinsieme di parole chiave usato dai sedici contratti: `const`, `enum`,
 `type`, `required`, `properties`, `additionalProperties: false`,
 `minLength`/`maxLength`/`pattern`/`format` (`date`, `date-time`, `uri`), `minimum`/`maximum`,
 `minItems`/`maxItems`/`items` e `$ref` risolto per nome di file nella stessa directory di schemi.

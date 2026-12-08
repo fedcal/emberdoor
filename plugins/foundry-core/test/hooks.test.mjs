@@ -144,7 +144,16 @@ describe('subagent-firewall', () => {
   });
 });
 
-describe('stop-verify', () => {
+describe('stop-verify, phrase gate (verify.gate: "phrase")', () => {
+  // The gate M94 replaced, still selectable; the receipt gate is in stop-verify-receipt.test.mjs.
+  const cfgFile = () => path.join(root, '.foundry', 'config.json');
+  let saved = null;
+  before(() => {
+    saved = fs.existsSync(cfgFile()) ? fs.readFileSync(cfgFile(), 'utf8') : null;
+    fs.writeFileSync(cfgFile(), JSON.stringify({ verify: { gate: 'phrase' } }));
+  });
+  after(() => { if (saved === null) fs.rmSync(cfgFile(), { force: true }); else fs.writeFileSync(cfgFile(), saved); });
+
   test('blocks a completion claim when the transcript shows no verification', () => {
     const transcript = path.join(root, 'no-verify.jsonl');
     fs.writeFileSync(transcript, [
@@ -166,7 +175,7 @@ describe('stop-verify', () => {
     const cfgFile = path.join(root, '.foundry', 'config.json');
     const previous = fs.existsSync(cfgFile) ? fs.readFileSync(cfgFile, 'utf8') : null;
     fs.mkdirSync(path.dirname(cfgFile), { recursive: true });
-    fs.writeFileSync(cfgFile, JSON.stringify({ enforcement: 'warn', verifyOnStop: true }));
+    fs.writeFileSync(cfgFile, JSON.stringify({ enforcement: 'warn', verifyOnStop: true, verify: { gate: 'phrase' } }));
 
     const transcript = path.join(root, 'warn-no-verify.jsonl');
     fs.writeFileSync(transcript, JSON.stringify({ message: { content: [{ type: 'tool_use', name: 'Edit', input: { file_path: 'src/a.ts' } }] } }));

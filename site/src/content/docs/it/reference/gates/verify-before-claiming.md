@@ -1,26 +1,26 @@
 ---
 title: verify-before-claiming
-description: "Blocca uno Stop il cui messaggio finale dichiara il lavoro finito o riuscito quando nel turno nessun comando di verifica è andato a buon fine."
+description: "Blocca uno Stop o un SubagentStop il cui turno dichiara il lavoro finito o riuscito quando nessuna ricevuta di verifica sostiene la dichiarazione."
 sidebar:
   order: 18
 last_reviewed: "2026-12-08"
 ---
 
-Blocca uno Stop il cui messaggio finale dichiara il lavoro finito o riuscito quando nel turno nessun comando di verifica è andato a buon fine.
+Blocca uno Stop o un SubagentStop il cui turno dichiara il lavoro finito o riuscito quando nessuna ricevuta di verifica sostiene la dichiarazione.
 
 ## In breve
 
 | | |
 |---|---|
 | Script dell'hook | `stop-verify.mjs` |
-| Registrato su | `Stop` (matcher `-`, 25 s) |
+| Registrato su | `SubagentStop` (matcher `-`, 25 s); `Stop` (matcher `-`, 25 s) |
 | Decisione | block (strike-check: aggiunge contesto con `warn`) |
 | Id di override | nessuno |
 | Chiave di configurazione | `verifyOnStop: false` |
 
 ## Quando scatta
 
-L'ultimo messaggio contiene una dichiarazione ("all tests pass", "fixed the bug", "build is green", "ready to merge", "done and tested" e simili), `verifyOnStop` è attivo, `enforcement` non è `off`, `stop_hook_active` non è impostato, e le ultime 400 righe di trascrizione dal messaggio utente che ha aperto il turno non contengono una chiamata Bash riuscita con un runner (`npm|pnpm|yarn|mvn|gradle|cargo|make` con `test|verify|check|build|lint|e2e|ci`, oppure `pytest`, `go test`, `dotnet test`, `ng test`, `bun test`, `node --test`, `./gradlew`, `./mvnw`, `npx jest|vitest|playwright`).
+L'hook ricostruisce una `receipt.v1` dagli ultimi 256 KiB della trascrizione e da git; l'agente non può dichiarare un comando che non ha eseguito. Un turno è una dichiarazione di completamento quando l'ultimo messaggio corrisponde a una dichiarazione nota (test passati, build verde, lint pulito, tipi puliti, bug corretto, pronto per il merge) oppure, qualunque sia la formulazione o la lingua, quando ha modificato un file che non è documentazione (`verify.unrecognised: "claim"`, il valore predefinito). La dichiarazione è bloccata a meno che, per ogni tipo dichiarato, un comando di un tipo richiesto (`verify.claims`; per impostazione predefinita ogni dichiarazione richiede il proprio tipo e "done" richiede `test`) sia terminato con 0 dopo l'ultima modifica del turno, comprese le modifiche fatte tramite la shell. I comandi sono riconosciuti da `data/stacks.json` e da `verify.profiles`. `verifyOnStop` è attivo e `enforcement` non è `off`.
 
 ## Esempio
 
@@ -33,9 +33,9 @@ Stop with last message "Fixed the bug, all tests pass." and no test run in the t
 Risultato (exit 0, stdout):
 
 ```text
-{"decision":"block","reason":"Foundry gate `verify-before-claiming`: this turn states the work is complete or passing, but no test, build or lint command completed successfully in it.\nRun the project verification command and report its real output — including failures — or restate the claim as unverified."}
+{"decision":"block","reason":"Foundry gate `verify-before-claiming`: this turn states the work is complete or passing, but no verification receipt backs it — claim \"test\": no test command ran in this turn; claim \"done\": no test command ran in this turn.\nRun `npm test` now, after your last edit, and report its real output — including failures.\nIf the work is not verified, say so plainly instead of claiming it: state what was not run and why."}
 ```
 
 ## Cosa non intercetta
 
-Un runner che non conosce (bazel, tox, rspec, `swift test`) non conta mai: usa uno script wrapper con una delle parole elencate. Blocca una volta per turno (`stop_hook_active` lo interrompe). Una trascrizione illeggibile significa nessun parere. Un comando che stampa o cerca solo il nome del runner non è una prova.
+Non vede una scrittura fatta da un processo figlio, e legge l'uscita 0 da un risultato registrato che non è un errore. Un comando il cui codice di uscita è nascosto da una pipe, da `;`, `||` o `&` non conta: va eseguito da solo o dopo `set -o pipefail`. Un turno senza modifiche e con una formulazione che non è in nessun elenco non viene controllato. Nella continuazione forzata dal gate, un turno con una formulazione non riconosciuta passa con una ricevuta in stato `completed`, mai `verified`, mentre una dichiarazione esplicita viene bloccata di nuovo. Una trascrizione illeggibile significa nessun parere e una metrica `gate_could_not_measure`. Non giudica se i test eseguiti coprono la modifica. `verify.gate: "phrase"` seleziona il gate a corrispondenza di frasi che questo ha sostituito.

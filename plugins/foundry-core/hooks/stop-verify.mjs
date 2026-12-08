@@ -1,87 +1,70 @@
 #!/usr/bin/env node
 /**
- * Stop — evidence before assertions.
+ * Stop and SubagentStop — a completion claim needs a `verified` receipt (ROADMAP M94).
  *
- * Blocks a turn that claims work is done, fixed or passing when no verification
- * command was run in it. Reads the transcript rather than trusting the claim.
+ * The receipt is rebuilt here, from the transcript and git (lib/receipt-build.mjs): which
+ * verification commands ran in this turn, how each ended, and whether it ran after the last
+ * edit. The agent cannot assert a command it did not run. A claim with no receipt in state
+ * `verified` is blocked, and the reason says what is missing and which command would supply it.
+ * On SubagentStop the receipt is kept so that hooks/receipt-relay.mjs can tell the parent.
+ *
+ * `"verify": { "gate": "phrase" }` selects the phrase-matching gate this one replaced
+ * (lib/verify-phrase.mjs), so its rate can be measured beside this one's (ROADMAP 5.14.2).
+ *
+ * A transcript that cannot be read is could-not-measure: the turn is not blocked, and a
+ * `gate_could_not_measure` metric records that nothing was checked.
  */
-import fs from 'node:fs';
 import { readHookInput, projectRoot, config, decide, noOpinion, recordMetric, foundryInitialised } from '../lib/foundry.mjs';
+import { phraseGate } from '../lib/verify-phrase.mjs';
+import { evaluate } from '../lib/receipt-build.mjs';
+import { writeReceipt } from '../lib/receipt.mjs';
 
-// `verified` on its own fired on truthful, hedged prose — "I verified the file exists, I have
-// not run anything yet" was blocked — so it is anchored to an actual completion claim.
-const CLAIM = /\b(all tests pass|tests are passing|everything works|it works now|fixed the (bug|issue)|build (is )?(green|passing)|verified (and (working|passing)|that (it|they|everything) (works|pass(es)?))|ready to (merge|ship|deploy)|fully working|done and tested)\b/i;
-// Two independent alternatives. The old single form required a runner AND a later
-// keyword, so every runner whose name already contains the keyword (pytest, go test,
-// dotnet test, ng test, node --test) could never match — including the very command
-// this repository's CLAUDE.md mandates. The bounded {0,200} replaces [^\n]* to keep
-// backtracking linear on long transcript blobs.
-const VERIFY = /\b(?:npm|pnpm|yarn|mvn|gradle|cargo|make)\b[^\n]{0,200}?\b(?:test|verify|check|build|lint|e2e|ci)\b|(?:^|[\s"'`])(?:pytest|go test|dotnet test|ng test|bun test|node --test|\.\/gradlew|\.\/mvnw|npx? (?:jest|vitest|playwright))\b/i;
-// A command that only prints, reads or records the name of a runner has run nothing.
-// `echo skipping npm test for now` and `git commit -m "npm test green"` satisfied the
-// old check, which tested the runner pattern against the whole serialised tool input.
-const MENTIONS_ONLY = /^\s*(?:sudo\s+)?(?:echo|printf|grep|rg|ag|cat|less|more|head|tail|sed|awk|ls|find|git\s+(?:commit|tag|grep|log|show|add|diff|status))\b/;
+const GATE = 'verify-before-claiming';
 
 const input = await readHookInput();
-// Set on a turn that is already a continuation forced by a previous Stop-hook block. The
-// runtime asks hooks to short-circuit on it and overrides the hook after 8 consecutive
-// blocks anyway; blocking twice only burns turns on a project whose runner this gate
-// cannot recognise (bazel, tox, rspec, swift test).
-if (input.stop_hook_active) noOpinion();
-
-const claim = String(input.last_assistant_message || '');
-if (!CLAIM.test(claim)) noOpinion();
-
+const event = input.hook_event_name === 'SubagentStop' ? 'SubagentStop' : 'Stop';
 const root = projectRoot(input.cwd);
 if (!foundryInitialised(root)) noOpinion();
 const cfg = config(root);
 if (!cfg.verifyOnStop || cfg.enforcement === 'off') noOpinion();
 
-let ranVerification = false;
-try {
-  // Walk backwards and stop at the user message that opened this turn: a verification
-  // run 300 messages ago is not evidence about the claim being made now. Only a real
-  // Bash tool_use counts — prose that merely mentions "npm test" is not a test run.
-  const lines = fs.readFileSync(input.transcript_path, 'utf8').split('\n').slice(-400);
-  // tool_result blocks follow their tool_use in the file, so walking backwards sees the
-  // result first and can pair it by tool_use_id. The result is what turns a command into
-  // evidence: the old check read only the input, so a run that failed still counted.
-  const results = new Map();
-  for (let i = lines.length - 1; i >= 0; i -= 1) {
-    const line = lines[i];
-    if (!line.trim()) continue;
-    let entry;
-    try {
-      entry = JSON.parse(line);
-    } catch {
-      continue;
-    }
-    const role = entry.message?.role ?? entry.role;
-    const content = entry.message?.content ?? entry.content ?? '';
-    const blocks = Array.isArray(content) ? content : [];
-    for (const c of blocks) {
-      if (c?.type === 'tool_result' && c.tool_use_id) results.set(c.tool_use_id, c);
-    }
-    const isToolResult = blocks.some((c) => c?.type === 'tool_result');
-    if (role === 'user' && !isToolResult) break;
-    const ranBash = blocks.some((c) => {
-      if (c?.type !== 'tool_use' || c?.name !== 'Bash') return false;
-      const command = String(c.input?.command ?? '');
-      if (!VERIFY.test(command) || MENTIONS_ONLY.test(command)) return false;
-      // A failed run is not a passing build, and a call the user rejected at the permission
-      // prompt never ran at all — both arrive as a tool_result with is_error:true. A silent
-      // success (eslint, say) is legitimate evidence, so the result text is not inspected.
-      return results.get(c.id)?.is_error !== true;
-    });
-    if (ranBash) { ranVerification = true; break; }
-  }
-} catch {
-  noOpinion(); // no transcript to check: never block on missing evidence of evidence
+if (cfg.verify.gate === 'phrase') {
+  // The replaced gate, as it shipped: Stop only, and it never blocks the continuation it forced.
+  if (event !== 'Stop' || input.stop_hook_active) noOpinion();
+  if (phraseGate({ message: input.last_assistant_message, transcriptPath: input.transcript_path }) !== 'unverified') noOpinion();
+  recordMetric(root, { kind: 'gate_blocked', gate: GATE, variant: 'phrase' });
+  decide('Stop', 'deny',
+    'Foundry gate `verify-before-claiming`: this turn states the work is complete or passing, but no test, build or lint command completed successfully in it.\n' +
+    'Run the project verification command and report its real output — including failures — or restate the claim as unverified.');
 }
 
-if (ranVerification) noOpinion();
+if (event === 'SubagentStop' && cfg.verify.subagents === false) noOpinion();
 
-recordMetric(root, { kind: 'gate_blocked', gate: 'verify-before-claiming' });
-decide('Stop', 'deny',
-  'Foundry gate `verify-before-claiming`: this turn states the work is complete or passing, but no test, build or lint command completed successfully in it.\n' +
-  'Run the project verification command and report its real output — including failures — or restate the claim as unverified.');
+let result;
+try {
+  result = evaluate({ input, root, cfg });
+} catch (err) {
+  recordMetric(root, { kind: 'gate_could_not_measure', gate: GATE, note: String(err?.message ?? err).slice(0, 200) });
+  noOpinion();
+}
+if (result.outcome === 'silent') noOpinion();
+if (result.outcome === 'could-not-measure') {
+  recordMetric(root, { kind: 'gate_could_not_measure', gate: GATE, note: 'the transcript could not be read' });
+  noOpinion();
+}
+
+const slot = event === 'SubagentStop' ? String(input.agent_id || input.agent_type || 'subagent') : 'main';
+try {
+  writeReceipt(root, result.receipt, { session: input.session_id, slot });
+} catch { /* a receipt that cannot be stored still decides this turn */ }
+if (result.tdd === 'warn') recordMetric(root, { kind: 'tdd_order_warning', gate: GATE, note: result.receipt.testOrder.detail });
+if (result.outcome !== 'blocked') noOpinion();
+
+recordMetric(root, { kind: 'gate_blocked', gate: GATE, ...(event === 'SubagentStop' ? { agent: input.agent_type } : {}) });
+const subject = result.receipt.claim.source === 'lexicon'
+  ? 'this turn states the work is complete or passing'
+  : 'this turn edited the code and is ending as if the work were complete';
+decide(event, 'deny',
+  `Foundry gate \`${GATE}\`: ${subject}, but no verification receipt backs it — ${result.reason}.\n` +
+  `${result.advice}\n` +
+  'If the work is not verified, say so plainly instead of claiming it: state what was not run and why.');
