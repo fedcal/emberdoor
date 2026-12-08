@@ -28,6 +28,7 @@ import path from 'node:path';
 import { paths } from './foundry.mjs';
 import { SECRETS } from './secrets.mjs';
 import { readLabelFile, renderLabelReport } from './gate-labels.mjs';
+import { corpusCommand } from './gate-corpus.mjs';
 
 /** The closed set of event kinds that are reported, and the column each one fills. */
 export const EVENT_COLUMNS = Object.freeze({
@@ -256,6 +257,7 @@ function report(opt, { root, out, maxBytes }) {
  * stack names absolute paths, so neither is ever printed.
  */
 export function gatesCommand(args, { root, out = console.log, errOut = console.error, maxBytes = MAX_LOG_BYTES } = {}) {
+  if (Array.isArray(args) && args[0] === 'corpus') return corpusCommand(args.slice(1), { out, errOut });
   const opt = parseArgs(args);
   if (!opt) { errOut(USAGE); return 1; }
   try {

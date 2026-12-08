@@ -1058,6 +1058,7 @@ function help() {
                                 [--agents <dir>]... [--registry <file>] [--classes <file>] [--scales <file>]
                                 [--today YYYY-MM-DD] [--json]
   foundry gates report          count blocked, escalated and overridden gate events per built-in gate id
+  foundry gates corpus          run the benign corpus through guard-bash: false-block rate per gate, with its denominator
   foundry gates report --labels <file> [--labels <file2>]
                                 precision per gate with Wilson intervals from human labels; kappa with two labellers
                                 from the local metrics log: counts and ids only, nothing is transmitted
