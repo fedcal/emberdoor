@@ -17,7 +17,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readHookInput, projectRoot, config, decide, addContext, noOpinion, recordMetric, foundryInitialised } from '../lib/foundry.mjs';
+import { projectRoot, config, decide, addContext, noOpinion, recordMetric, foundryInitialised } from '../lib/foundry.mjs';
+import { runStopGate } from '../lib/stop-gate.mjs';
 import { parseStrikeLine } from '../lib/strike.mjs';
 
 const PILOT_FILE = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'data', 'lateral-pilot.json');
@@ -31,32 +32,34 @@ function pilotAgents() {
   }
 }
 
-const input = await readHookInput();
-if (input.stop_hook_active === true) noOpinion();
+// A crash below, or a payload that cannot be read, blocks once and then passes (lib/stop-gate.mjs).
+await runStopGate({ id: 'strike-check', event: 'SubagentStop', armed: (cfg) => cfg.lateralStrike === 'block' && cfg.lateral?.enabled === true, defaultArmed: false }, (input) => {
+  if (input.stop_hook_active === true) noOpinion();
 
-const root = projectRoot(input.cwd);
-if (!foundryInitialised(root)) noOpinion();
-const cfg = config(root);
-const mode = cfg.lateralStrike;
-if (mode === 'off' || cfg.lateral?.enabled !== true) noOpinion();
+  const root = projectRoot(input.cwd);
+  if (!foundryInitialised(root)) noOpinion();
+  const cfg = config(root);
+  const mode = cfg.lateralStrike;
+  if (mode === 'off' || cfg.lateral?.enabled !== true) noOpinion();
 
-// agent_type arrives plugin-qualified for plugin agents ("foundry-dev:solution-architect").
-const agent = String(input.agent_type || '').split(':').pop();
-if (!pilotAgents().has(agent)) noOpinion();
+  // agent_type arrives plugin-qualified for plugin agents ("foundry-dev:solution-architect").
+  const agent = String(input.agent_type || '').split(':').pop();
+  if (!pilotAgents().has(agent)) noOpinion();
 
-const message = String(input.last_assistant_message || '');
-if (!message) noOpinion();
+  const message = String(input.last_assistant_message || '');
+  if (!message) noOpinion();
 
-const trace = parseStrikeLine(message);
-recordMetric(root, { kind: 'strike_trace', agent, mode: trace?.mode ?? 'missing' });
-if (trace) noOpinion();
+  const trace = parseStrikeLine(message);
+  recordMetric(root, { kind: 'strike_trace', agent, mode: trace?.mode ?? 'missing' });
+  if (trace) noOpinion();
 
-const reason =
-  'Foundry lateral protocol: this reply has no `STRIKE:` line. End it with ' +
-  '`STRIKE: skip (clear) - <why, 15 words or fewer>` if the task was clear, or ' +
-  '`STRIKE: scan - <path>` after writing the strike.v1 record with blackboard_write under the agent name ' +
-  `"${agent}.strike". See foundry-core references/lateral-strike.md.`;
+  const reason =
+    'Foundry lateral protocol: this reply has no `STRIKE:` line. End it with ' +
+    '`STRIKE: skip (clear) - <why, 15 words or fewer>` if the task was clear, or ' +
+    '`STRIKE: scan - <path>` after writing the strike.v1 record with blackboard_write under the agent name ' +
+    `"${agent}.strike". See foundry-core references/lateral-strike.md.`;
 
-if (mode === 'warn') addContext('SubagentStop', reason);
-else if (mode === 'block') decide('SubagentStop', 'deny', reason);
-else noOpinion();
+  if (mode === 'warn') addContext('SubagentStop', reason);
+  else if (mode === 'block') decide('SubagentStop', 'deny', reason);
+  else noOpinion();
+});

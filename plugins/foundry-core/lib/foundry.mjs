@@ -1224,8 +1224,8 @@ function readStdinText({ idleMs, maxBytes } = stdinLimits()) {
 }
 
 /**
- * The payload for a hook that must never block: context injection, ledgers, telemetry, Stop
- * and SubagentStop. Anything unreadable becomes `{}` and the hook degrades to no opinion; so does
+ * The payload for a hook that must never block: context injection, ledgers and telemetry (a
+ * stop gate uses readStopGateInput() below). Anything unreadable becomes `{}` and the hook degrades to no opinion; so does
  * a pipe that is never closed and a payload over the hook's cap (stdinLimits above).
  * A GATE must not use this — see readGateInput().
  */
@@ -1245,6 +1245,28 @@ export async function readHookInput() {
   } catch {
     return {};
   }
+}
+
+/**
+ * The payload for a stop gate (Stop, SubagentStop): `{ input, problem, atLimit }`. Unlike
+ * readHookInput() it says when the payload could not be read, so lib/stop-gate.mjs can block once
+ * instead of passing unseen; `atLimit` separates the stdin limits (stdinLimits above), which
+ * follow the hook's declared `stdin.onLimit`.
+ */
+export async function readStopGateInput() {
+  let raw;
+  try {
+    raw = await readStdinText();
+  } catch (err) {
+    const atLimit = Boolean(err && (err.code === 'STDIN_IDLE' || err.code === 'STDIN_TOO_LARGE'));
+    return { input: {}, problem: atLimit ? 'stdin reached a limit' : 'stdin could not be read', atLimit };
+  }
+  if (!raw) return { input: {}, problem: 'stdin was empty', atLimit: false };
+  try {
+    const parsed = JSON.parse(raw);
+    if (isPlainObject(parsed)) return { input: parsed, problem: null, atLimit: false };
+  } catch { /* reported below */ }
+  return { input: {}, problem: 'stdin is not a JSON object', atLimit: false };
 }
 
 /**

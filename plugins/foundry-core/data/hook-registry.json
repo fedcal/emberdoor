@@ -213,8 +213,8 @@
         "handoffSummaryTokenBudget"
       ],
       "failure": {
-        "crash": "no-opinion",
-        "unreadableInput": "no-opinion"
+        "crash": "block-once",
+        "unreadableInput": "block-once"
       },
       "stdin": {
         "idleMs": 2000,
@@ -246,8 +246,8 @@
         "lateral.enabled"
       ],
       "failure": {
-        "crash": "no-opinion",
-        "unreadableInput": "no-opinion"
+        "crash": "block-once",
+        "unreadableInput": "block-once"
       },
       "stdin": {
         "idleMs": 2000,
@@ -279,8 +279,8 @@
         "verifyOnStop"
       ],
       "failure": {
-        "crash": "no-opinion",
-        "unreadableInput": "no-opinion"
+        "crash": "block-once",
+        "unreadableInput": "block-once"
       },
       "stdin": {
         "idleMs": 2000,

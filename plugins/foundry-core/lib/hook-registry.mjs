@@ -26,7 +26,8 @@
  *   }
  *
  * Classes: `gate` decides before a call runs and fails closed; `stop-gate` can send a turn back
- * (Stop, SubagentStop) and gives no opinion when it cannot read its input; `context` adds text to
+ * (Stop, SubagentStop) and, on a crash or unreadable input, blocks once and then passes
+ * (`block-once`, lib/stop-gate.mjs); `context` adds text to
  * the session; `record` only writes a ledger or a metric. The failure policy is a declaration that
  * `test/hook-failure-policy.test.mjs` proves against the real script, one test per hook.
  *
@@ -46,7 +47,9 @@ import { defaultPluginsDir, pluginRoots } from './plugins.mjs';
 export const HOOK_REGISTRY_FILE = path.join('data', 'hook-registry.json');
 export const HOOKS_FILE = path.join('hooks', 'hooks.json');
 export const HOOK_CLASSES = Object.freeze(['gate', 'stop-gate', 'context', 'record']);
-export const FAILURE_POLICIES = Object.freeze(['deny', 'no-opinion']);
+export const FAILURE_POLICIES = Object.freeze(['deny', 'block-once', 'no-opinion']);
+/** What a payload at a stdin limit may do: never `block-once`, which needs a payload or a crash. */
+export const LIMIT_POLICIES = Object.freeze(['deny', 'no-opinion']);
 /** The version of the `--json` output. A CLI output with a format number, not a contract schema. */
 export const HOOKS_LIST_FORMAT = 1;
 
@@ -85,8 +88,8 @@ function parseDeclaration(decl) {
   let stdin = null;
   if (decl.stdin !== undefined) {
     const s = decl.stdin;
-    if (!isObject(s) || !positiveInt(s.idleMs) || !positiveInt(s.maxBytes) || !FAILURE_POLICIES.includes(s.onLimit)) {
-      return { error: `"stdin" must be { "idleMs", "maxBytes" } as positive integers and "onLimit" one of ${FAILURE_POLICIES.join(', ')}` };
+    if (!isObject(s) || !positiveInt(s.idleMs) || !positiveInt(s.maxBytes) || !LIMIT_POLICIES.includes(s.onLimit)) {
+      return { error: `"stdin" must be { "idleMs", "maxBytes" } as positive integers and "onLimit" one of ${LIMIT_POLICIES.join(', ')}` };
     }
     stdin = { idleMs: s.idleMs, maxBytes: s.maxBytes, onLimit: s.onLimit };
   }

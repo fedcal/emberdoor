@@ -217,8 +217,7 @@ describe('readable Claude payloads behave as before', () => {
 
 describe('non-gate hooks stay fail-safe on unreadable input', () => {
   const NON_GATES = ['session-start.mjs', 'prompt-context.mjs', 'track-read.mjs', 'validate-contract.mjs',
-    'lateral-inject.mjs', 'subagent-firewall.mjs', 'strike-check.mjs', 'stop-verify.mjs', 'precompact-persist.mjs',
-    'session-end.mjs', 'model-switch.mjs'];
+    'lateral-inject.mjs', 'precompact-persist.mjs', 'session-end.mjs', 'model-switch.mjs'];
   for (const hook of NON_GATES) {
     test(`${hook} never blocks on empty, invalid or foreign input`, () => {
       const cwd = root();
@@ -230,4 +229,42 @@ describe('non-gate hooks stay fail-safe on unreadable input', () => {
       }
     });
   }
+});
+
+// Issue #231: a stop gate is no longer in the list above. Input it cannot read sends the turn
+// back once and then passes (lib/stop-gate.mjs; the bound is proved in
+// hook-failure-policy.test.mjs). A readable payload of another shape is still no opinion.
+describe('stop gates block once on unreadable input, and never on a readable foreign payload', () => {
+  // strike-check ships switched off, so in a default project it has nothing to fail closed for.
+  for (const hook of ['subagent-firewall.mjs', 'stop-verify.mjs']) {
+    test(`${hook}: empty, invalid or non-object input blocks once, then passes`, () => {
+      for (const stdin of ['', 'not json', 'null']) {
+        const cwd = root();
+        const first = spawn(hook, stdin, cwd);
+        assert.equal(first.status, 0, `${hook} exited ${first.status} on ${JSON.stringify(stdin)}: ${first.stderr}`);
+        assert.equal(first.stderr, '');
+        assert.equal(JSON.parse(first.stdout).decision, 'block');
+        const second = spawn(hook, stdin, cwd);
+        assert.equal(second.status, 0);
+        assert.doesNotMatch(second.stdout, /"decision":"block"/);
+      }
+    });
+  }
+  for (const hook of ['subagent-firewall.mjs', 'strike-check.mjs', 'stop-verify.mjs']) {
+    test(`${hook}: a readable payload of another shape gives no opinion`, () => {
+      const cwd = root();
+      const r = spawn(hook, JSON.stringify({ cwd, toolName: 'bash' }), cwd);
+      assert.equal(r.status, 0, r.stderr);
+      assert.equal(r.stderr, '');
+      assert.doesNotMatch(r.stdout, /"decision":"block"|"permissionDecision":"deny"/);
+    });
+  }
+  test('strike-check.mjs: switched off as shipped, unreadable input gives no opinion', () => {
+    const cwd = root();
+    for (const stdin of ['', 'not json', 'null']) {
+      const r = spawn('strike-check.mjs', stdin, cwd);
+      assert.equal(r.status, 0, r.stderr);
+      assert.doesNotMatch(r.stdout, /"decision":"block"/);
+    }
+  });
 });

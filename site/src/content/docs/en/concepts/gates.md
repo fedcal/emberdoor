@@ -208,7 +208,7 @@ One row per entry of every plugin's `hooks.json`. Each plugin declares its hooks
 The class says what a hook can do, and what it does when it cannot do its job:
 
 - `gate`: decides before a call runs. A crash and unreadable input both deny the call.
-- `stop-gate`: can send a turn back (`Stop`, `SubagentStop`). A crash and unreadable input give no opinion, so the turn ends.
+- `stop-gate`: can send a turn back (`Stop`, `SubagentStop`). On a crash or unreadable input it blocks once, saying that the check did not run, and passes the next time (`block-once`). It blocks only after it has created a marker in `.foundry/scratch/`, and a marker already there makes it pass, so the same gate never blocks twice in a row and cannot hold a session in a loop. It blocks only in an initialised project in which the gate is switched on, never on a continuation the runtime marks `stop_hook_active`; each failure is recorded as `gate_could_not_measure`. A payload at a stdin limit gives no opinion.
 - `context`: adds text to the session. Never an opinion.
 - `record`: writes a ledger or a metric. Never an opinion.
 
@@ -235,9 +235,9 @@ Every hook also stops reading its input at two limits, declared per hook in the 
 | `validate-contract` | `foundry-core` | `context` | `PostToolUse`, `Write\|Edit` | none | 2000 ms, 32 MiB | `no-opinion` | `no-opinion` |
 | `track-read` | `foundry-core` | `record` | `PostToolUse`, `Read\|Grep\|Write\|Edit\|NotebookEdit` | none | 2000 ms, 32 MiB | `no-opinion` | `no-opinion` |
 | `lateral-inject` | `foundry-core` | `context` | `SubagentStart`, every call | `lateral.enabled` | 2000 ms, 32 MiB | `no-opinion` | `no-opinion` |
-| `subagent-firewall` | `foundry-core` | `stop-gate` | `SubagentStop`, every call | `enforcement` | 2000 ms, 32 MiB | `no-opinion` | `no-opinion` |
-| `strike-check` | `foundry-core` | `stop-gate` | `SubagentStop`, every call | `lateralStrike`, `lateral.enabled` | 2000 ms, 32 MiB | `no-opinion` | `no-opinion` |
-| `stop-verify` | `foundry-core` | `stop-gate` | `Stop`, every call | `enforcement`, `verifyOnStop` | 2000 ms, 32 MiB | `no-opinion` | `no-opinion` |
+| `subagent-firewall` | `foundry-core` | `stop-gate` | `SubagentStop`, every call | `enforcement` | 2000 ms, 32 MiB | `block-once` | `block-once` |
+| `strike-check` | `foundry-core` | `stop-gate` | `SubagentStop`, every call | `lateralStrike`, `lateral.enabled` | 2000 ms, 32 MiB | `block-once` | `block-once` |
+| `stop-verify` | `foundry-core` | `stop-gate` | `Stop`, every call | `enforcement`, `verifyOnStop` | 2000 ms, 32 MiB | `block-once` | `block-once` |
 | `precompact-persist` | `foundry-core` | `context` | `PreCompact`, every call | none | 2000 ms, 32 MiB | `no-opinion` | `no-opinion` |
 | `session-end` | `foundry-core` | `record` | `SessionEnd`, every call | none | 2000 ms, 32 MiB | `no-opinion` | `no-opinion` |
 | `model-switch` | `foundry-core` | `record` | `PostModelSwitch`, every call | none | 2000 ms, 32 MiB | `no-opinion` | `no-opinion` |
