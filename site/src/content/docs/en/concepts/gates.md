@@ -153,7 +153,9 @@ What it cannot do:
 - It does not see a tool that is neither a shell nor Write, Edit or NotebookEdit, such as an MCP server's file tool.
 - A shell form outside the measured corpus can pass: a path assembled inside a program, a script file that writes the file itself, a variable set in an earlier command.
 - A directory above the configuration directory can be moved or replaced without naming the file (`mv ~/.config ~/.config.old`).
-- A shell command longer than 100,000 characters is not read. In an initialised project with enforcement on it is denied unread ([command-too-long](/foundry/en/reference/gates/command-too-long/)); in a project that never ran `foundry init`, or under `enforcement: "off"`, it passes unread, a layer file in it included.
+- A shell command longer than 100,000 characters is not read, so it is denied unread ([command-too-long](/foundry/en/reference/gates/command-too-long/)): nothing shows that it leaves a layer file alone. This holds in every project, also one that never ran `foundry init`, and under `enforcement: "off"`.
+- Removing or renaming a directory that holds a layer file counts as a write to that file: the project directory that holds the governing `.foundry/` and every directory above it, and every directory above a global or managed file that exists (`rm -r`, `mv`, `find DIR -delete`, `Remove-Item -Recurse`, `Move-Item`). What is not followed: a path held in a shell variable other than `$HOME`, `$PWD` and the configuration variables, `rsync --delete`, `git clean`, and a script.
+- A command substitution inside double quotes (`"$(…)"`) is read as a command of its own. A command that only reads a layer file through one (`cat "$(echo FILE)"`) passes; one whose write target, command word or executed text comes from a substitution is denied when the command names a layer file, and so is one nested more than two levels deep.
 - On WSL `/etc/foundry` may be writable by the user, as Claude Code's documentation notes for `/etc/claude-code`; an administrator of the machine can always edit the managed file.
 
 ## Overrides

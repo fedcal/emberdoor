@@ -164,13 +164,15 @@ const downloadPipedToShell = (cmd) => cmd.split('\n').some((line) => {
 // A write to Foundry's switchboard (.foundry/ itself, config.json, overrides.json, approvals.json)
 // is found by resolving each command's write targets, `cd` included: lib/switchboard-write.mjs.
 
+// The governing project directories, for the rule on removing a directory above a layer file (#183).
+let governing = [];
 let sessionCwd = '';
 
 const RULES = [
   {
     id: 'foundry-config-write',
     // The session's cwd seeds the walk: Claude Code keeps a `cd .foundry` across Bash calls.
-    test: (c) => writesSwitchboard(c, sessionCwd),
+    test: (c) => writesSwitchboard(c, sessionCwd, { governing }),
     why: 'Writes Foundry\'s own configuration (.foundry/config.json, the local layer beside it, overrides.json or approvals.json, the .foundry directory itself, or the global or managed configuration file outside the project), which decides whether every gate is on and what it lets through. Change it yourself, in an editor or in a reviewed commit.',
   },
   {
@@ -274,26 +276,44 @@ const tool = input.tool_name === POWERSHELL ? POWERSHELL : 'Bash';
 const policy = gatePolicy(payloadCwd(input));
 sessionCwd = payloadCwd(input) || '';
 // M95 (D34): the configuration layers. A personal layer may switch gates off, so a shell write
-// to a layer file is the one thing judged AHEAD of the two off-switches below, and only for a
-// command this gate could read (a string inside the length cap):
+// to a layer file is the one thing judged AHEAD of the two off-switches below:
 //  - the global, the managed and the local file are denied in every session, also in a project
 //    that never ran `foundry init` (nothing is recorded there: recording would create .foundry/);
 //  - every switchboard file stays denied under `enforcement: "off"`, whichever layer set it.
 // No override is consulted (NEVER_OVERRIDABLE). Everything else keeps the off-switches.
+// A command over the length cap is not read, so it cannot be shown not to write a layer file:
+// it is denied here too (issue #229), in a project that never ran `foundry init` and under
+// `enforcement: "off"` alike. An unreadable payload keeps the off-switches (failClosed below).
+const UNREAD = 'unread';
+governing = policy ? policy.chain : [];
 const layerWrite = (scope) => {
-  if (unreadable || commandField.length > MAX_COMMAND_CHARS) return false;
+  if (unreadable) return false;
+  if (commandField.length > MAX_COMMAND_CHARS) return UNREAD;
   const read = tool === POWERSHELL ? normalisePwsh(commandField) : commandRulesText(commandField);
-  return writesSwitchboard(read, sessionCwd, { scope });
+  return writesSwitchboard(read, sessionCwd, { scope, governing });
 };
+const denyUnreadLayerWrite = () => decide('PreToolUse', 'deny',
+  `Foundry gate \`guard-bash\` denied this command without checking it: it is ${commandField.length} characters long, ` +
+  `above the ${MAX_COMMAND_CHARS}-character limit a gate can check inside its timeout, so nothing shows that it leaves ` +
+  'the Foundry configuration files alone.\n' +
+  'Write the commands to a script file, read it, and run the script instead.\n' +
+  'This limit has no override and does not depend on `enforcement` or on `foundry init`.');
 const denyLayerWrite = () => decide('PreToolUse', 'deny',
   blockReason(RULES.find((r) => r.id === 'foundry-config-write'), fromSkill, fromSkill ? skillName(input.command_name) : null, false));
 if (!policy) {
-  if (layerWrite('personal')) denyLayerWrite();
+  const write = layerWrite('personal');
+  if (write === UNREAD) denyUnreadLayerWrite();
+  if (write) denyLayerWrite();
   noOpinion();
 }
 const { root, cfg } = policy;
 if (cfg.enforcement === 'off') {
-  if (layerWrite('all')) {
+  const write = layerWrite('all');
+  if (write === UNREAD) {
+    recordMetric(root, { kind: 'gate_blocked', gate: 'command-too-long', tool });
+    denyUnreadLayerWrite();
+  }
+  if (write) {
     recordMetric(root, { kind: 'gate_blocked', gate: 'foundry-config-write', tool });
     denyLayerWrite();
   }

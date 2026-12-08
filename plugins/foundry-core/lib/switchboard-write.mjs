@@ -60,6 +60,8 @@ const OUTPUT_OPTION = {
 };
 const INTERPRETERS = new Set(['python', 'python3', 'python2', 'node', 'nodejs', 'deno', 'bun', 'ruby', 'php', 'perl',
   'sh', 'bash', 'zsh', 'dash', 'ksh', 'fish', 'pwsh', 'powershell', 'cmd', 'invoke-expression', 'iex', 'start-process']);
+// What runs its arguments, or its input, as a program.
+const EXECUTES = new Set([...INTERPRETERS, 'eval', 'source', '.', 'xargs', 'exec', 'env']);
 const WRITERS = new Set([...DEST_LAST, ...ALL_OPERANDS, ...IN_PLACE, ...INTERPRETERS, ...Object.keys(OUTPUT_OPTION),
   'dd', 'uniq', 'split', 'cpio', 'tar', 'unzip', 'git']);
 // The names come from lib/config-layers.mjs: the team and the local configuration, overrides.json
@@ -72,6 +74,9 @@ const EVERYTHING = Object.freeze({ files: SWITCHBOARD_FILES, dir: true });
 let ACTIVE = EVERYTHING;
 const SWITCHBOARD_WORD = /config|overrides|approvals/i;
 const MAX_CWD = 1024;
+// Substitutions nested deeper than this inside double quotes are not read: the command is a write.
+const MAX_SUBST_DEPTH = 2;
+const HAS_SUBSTITUTION = /\$\(|`/;
 const MAX_REALPATH = 64;
 const MAX_BRACE_GROUPS = 8;
 const MAX_BRACE_EXPANSIONS = 256;
@@ -735,20 +740,157 @@ function clearsClaudeCodeForFoundryCli(text) {
  *                       global and the managed file), for a project that never ran `foundry init`,
  *                       whose team files stay ungated.
  */
-export function writesSwitchboard(cmd, cwd = '', { scope = 'all' } = {}) {
+/**
+ * `governing`: the project directories whose `.foundry/` governs the session (gatePolicy's chain).
+ * Removing or renaming one of them, or a directory above it, is a write (removesContainer).
+ */
+export function writesSwitchboard(cmd, cwd = '', { scope = 'all', governing = [] } = {}) {
   const text = String(cmd);
   ACTIVE = scope === 'personal' ? { files: [LOCAL_FILE], dir: false } : EVERYTHING;
   try {
     if (scope !== 'personal' && clearsClaudeCodeForFoundryCli(text)) return true;
     const personal = personalContext();
     // Either reading of the quotes that finds a write is a write.
-    return quoteReadings(text).some((reading) => readingWritesSwitchboard(text, cwd, reading, personal));
+    const outer = { governing: scope === 'personal' ? [] : governing.filter((d) => typeof d === 'string' && d) };
+    return quoteReadings(text).some((reading) => readingWritesSwitchboard(text, cwd, reading, personal, outer));
   } finally {
     ACTIVE = EVERYTHING;
   }
 }
 
-function readingWritesSwitchboard(text, cwd, reading, personal) {
+/** The bodies of the `$(…)` and backtick substitutions inside double quotes, or null when they cannot be delimited. */
+export function quotedSubstitutions(text) {
+  const s = String(text);
+  const out = [];
+  let dq = false;
+  let i = 0;
+  const closing = (from) => {
+    let depth = 1;
+    let q = null;
+    for (let k = from; k < s.length; k += 1) {
+      const c = s[k];
+      if (c === '\\') { k += 1; continue; }
+      if (q) { if (c === q) q = null; continue; }
+      if (c === "'" || c === '"') { q = c; continue; }
+      if (c === '(') depth += 1;
+      else if (c === ')') { depth -= 1; if (depth === 0) return k; }
+    }
+    return -1;
+  };
+  while (i < s.length) {
+    const c = s[i];
+    if (c === '\\') { i += 2; continue; }
+    if (!dq && c === "'") { const j = s.indexOf("'", i + 1); if (j === -1) return null; i = j + 1; continue; }
+    if (c === '"') { dq = !dq; i += 1; continue; }
+    if (dq && c === '$' && s[i + 1] === '(') {
+      if (s[i + 2] === '(') return null; // arithmetic, or a subshell inside a substitution
+      const end = closing(i + 2);
+      if (end === -1) return null;
+      out.push(s.slice(i + 2, end));
+      i = end + 1;
+      continue;
+    }
+    if (dq && c === '`') {
+      let j = i + 1;
+      while (j < s.length && s[j] !== '`') j += s[j] === '\\' ? 2 : 1;
+      if (j >= s.length) return null;
+      out.push(s.slice(i + 1, j).replace(/\\([`\\$])/g, '$1'));
+      i = j + 1;
+      continue;
+    }
+    i += 1;
+  }
+  return dq ? null : out;
+}
+
+/* --------------------------------------------------- directories above a layer file (#183) */
+
+const REMOVES = new Set(['rm', 'rmdir', 'rd', 'remove-item', 'ri', 'del', 'erase']);
+const MOVES = new Set(['mv', 'move-item', 'mi', 'move', 'rename-item', 'ren', 'rni']);
+const RECURSIVE = /^-[A-Za-z]*[rR]|^--recursive$|^-rec|^\/s$/i;
+const FIND_REMOVES_ALL = new Set(['-delete', '-depth', '-d']);
+
+/** A path without its trailing slashes, `/` staying `/`. */
+const trimmed = (p) => p.replace(/\/+$/, '') || '/';
+
+/**
+ * The directories whose removal or renaming takes a layer file with it: each governing project
+ * directory (the one that holds `.foundry/`) and every directory above it, and every directory
+ * above a global or managed file that exists. Removing `.foundry/` or the global `foundry/`
+ * directory itself is already a write to the file (isProtected); this is the level above, which
+ * issue #183 found open: `rm -rf ~/.config`, `mv ../project ../gone`.
+ */
+function containerDirs(state) {
+  if (state.personal.containers) return state.personal.containers;
+  const out = new Set();
+  const add = (dir) => {
+    out.add(comparable(dir));
+    try { out.add(comparable(toPosix(fs.realpathSync.native(dir)))); } catch { /* not there: the spelling alone */ }
+  };
+  const above = (p) => {
+    for (let d = path.posix.dirname(trimmed(toPosix(p))); d && d !== '.'; d = path.posix.dirname(d)) {
+      add(d);
+      if (d === '/' || !d.includes('/') || /^[A-Za-z]:\/?$/.test(d)) break;
+    }
+  };
+  for (const f of state.personal.gated.files) {
+    let there = false;
+    try { there = fs.existsSync(f.file); } catch { there = false; }
+    if (there) above(f.file);
+  }
+  for (const dir of state.governing) { add(trimmed(toPosix(dir))); above(dir); }
+  state.personal.containers = out;
+  return out;
+}
+
+/** The operands a command removes or renames as whole directories. */
+function removedOperands(seg) {
+  const { name, args, operands } = seg;
+  if (REMOVES.has(name)) return args.some((a) => RECURSIVE.test(a)) ? operands : [];
+  if (MOVES.has(name)) {
+    const dirs = optionValues(args, ['-t', '--target-directory']);
+    return dirs.length ? operands.filter((o) => !dirs.includes(o)) : operands.slice(0, -1);
+  }
+  if (name === 'find') {
+    // Only `find DIR… -delete` with nothing that selects: with a test, the directory itself stays.
+    const start = [];
+    let k = 0;
+    while (k < args.length && !args[k].startsWith('-')) { start.push(args[k]); k += 1; }
+    const rest = args.slice(k);
+    return rest.includes('-delete') && rest.every((a) => FIND_REMOVES_ALL.has(a)) ? start : [];
+  }
+  return [];
+}
+
+function removesContainer(seg, state) {
+  const operands = removedOperands(seg);
+  if (!operands.length) return false;
+  const containers = containerDirs(state);
+  if (!containers.size) return false;
+  const base = state.pcwd ?? state.cwd;
+  for (const operand of operands) {
+    // `$PWD` and `$(pwd)` are the directory the walk is in; any other variable is not followed.
+    const word = toPosix(String(operand)).replace(/\$\{PWD\}|\$PWD(?![A-Za-z0-9_])|\$\(pwd\)|`pwd`/g, () => base ?? SUBST);
+    for (const reading of expandKnown(word, state.personal.values)) {
+      const t = withSubst(reading);
+      if (t.includes(SUBST) || /[$`]/.test(t)) continue;
+      const abs = isAbsolute(t) ? path.posix.normalize(t) : (base && isAbsolute(base) ? path.posix.normalize(path.posix.join(base, t)) : null);
+      if (abs === null) continue;
+      const place = trimmed(abs);
+      if (/[*?[{]/.test(place)) {
+        const leaf = place.split('/').pop();
+        // An unquoted `*` does not match a name that starts with a dot.
+        for (const c of containers) if (!(c.split('/').pop().startsWith('.') && !leaf.startsWith('.')) && patternCouldBe(place, c)) return true;
+        continue;
+      }
+      if (containers.has(comparable(place))) return true;
+      try { if (containers.has(comparable(toPosix(fs.realpathSync.native(place))))) return true; } catch { /* not there */ }
+    }
+  }
+  return false;
+}
+
+function readingWritesSwitchboard(text, cwd, reading, personal, outer = null) {
   const start = cwd ? toPosix(cwd) : '';
   const { segments, dqSubst } = tokenize(text, reading);
   const mentionsPersonalFile = mentionsPersonal(text, personal) || segments.some((ws) => ws.some((w) => mentionsPersonal(w, personal)));
@@ -759,12 +901,36 @@ function readingWritesSwitchboard(text, cwd, reading, personal) {
     cdMentionedFoundry: false,
     real: new Map(),
     personal,
-    mentionsPersonal: mentionsPersonalFile,
-    mentionsSwitchboard: mentionsPersonalFile || namesSwitchboard(text) || segments.some((ws) => ws.some(namesSwitchboard)),
+    governing: outer?.governing ?? [],
+    mentionsPersonal: mentionsPersonalFile || Boolean(outer?.mentionsPersonal),
+    mentionsSwitchboard: mentionsPersonalFile || Boolean(outer?.mentionsSwitchboard) || namesSwitchboard(text) || segments.some((ws) => ws.some(namesSwitchboard)),
   };
-  if (dqSubst && state.mentionsSwitchboard) return true;
+  // A command substitution inside double quotes is one word to the tokenizer. It used to make
+  // any command that names a configuration file a write (issue #230: `cat "$(echo FILE)"` was
+  // denied). Its body is now read as a command of its own, and the outer command is read with
+  // the substitution as an unknown: a target made of it is still a write, and so is a command
+  // word made of it, or text handed to something that executes it. What cannot be read stays a write.
+  let quoted = null;
+  if (dqSubst && state.mentionsSwitchboard) {
+    const depth = outer?.depth ?? 0;
+    quoted = depth >= MAX_SUBST_DEPTH ? null : quotedSubstitutions(text);
+    if (quoted === null) return true;
+    const inner = { mentionsPersonal: state.mentionsPersonal, mentionsSwitchboard: state.mentionsSwitchboard, depth: depth + 1, governing: state.governing };
+    if (quoted.some((body) => quoteReadings(body).some((r) => readingWritesSwitchboard(body, cwd, r, personal, inner)))) return true;
+  }
   for (const ws of segments) {
     const seg = parse(ws);
+    if (quoted) {
+      // The body ran from the directory the command started in: after a `cd` that is not known.
+      if (CD.has(seg.name)) return true;
+      // The command word itself comes from a substitution (`"$(echo tee)" FILE`). A lone `)` is
+      // what the tokenizer leaves of a substitution nested in another one's quotes, not a command.
+      if (/[$`]/.test(seg.name) || (seg.name.length > 1 && seg.name.endsWith(')')) || seg.name.includes(SUBST)) return true;
+      // A write target that is, or holds, a substitution: where it lands cannot be read.
+      if (writeTargets(seg, state).some(([t]) => HAS_SUBSTITUTION.test(String(t)))) return true;
+      if (EXECUTES.has(seg.name) && seg.args.some((a) => HAS_SUBSTITUTION.test(a))) return true;
+    }
+    if (removesContainer(seg, state)) return true;
     if (CD.has(seg.name)) { changeDirectory(seg.operands[0], state); changePersonalDir(seg.operands[0], state); }
     if (writeTargets(seg, state).some(([t, c]) => isProtected(t, state, c === undefined ? state.cwd : c))) return true;
     if (linksSwitchboard(seg, state)) return true;
