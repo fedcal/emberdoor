@@ -46,6 +46,9 @@ foundry — Foundry for Claude Code
                                 [--agents <dir>]... [--registry <file>] [--classes <file>] [--scales <file>]
                                 [--today YYYY-MM-DD] [--json]
   foundry gates report          count blocked, escalated and overridden gate events per built-in gate id
+  foundry bench hooks [--n 50] [--out f]  time every hook, print p50/p95/max (measured and published, no budget)
+  foundry bench compare <a> <b>   exit 1 when a hook's p95 grew past the threshold (local tool, not a CI gate)
+  foundry bench noise <runs...>   spread across runs of the same code; rejects a tighter --threshold
   foundry gates corpus          run the benign corpus through guard-bash: false-block rate per gate, with its denominator
   foundry gates report --labels <file> [--labels <file2>]
                                 precision per gate with Wilson intervals from human labels; kappa with two labellers

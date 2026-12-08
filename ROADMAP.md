@@ -91,7 +91,7 @@ follows; recount with the same rule at each release). No tick state changed in r
 | Released (`0.2.0`, `0.2.1`, §5.0) | 5 of 5 | 100% | |
 | Phase 1 · Foundation | 66 of 109 | 61% | `0.2.4`–`0.2.10` and `0.3.0` were released on `main` (see `CHANGELOG.md` for what each carried); an unticked box is not met |
 | **Track V · Market validation** (§5.13) | 8 of 89 | 9% | current work. Since D39 it gates the launch (M91) and every claim about outcomes, not the phases. Two ticked boxes are M87's; the other six are M82's, ticked when M82 merged. 54 boxes at revision 2d; 27 added by 2e; 8 more in 2f: seven pilot-readiness boxes on M84 (D35), and M90 has 7 boxes where it had 6 (three superseded by D30 and kept as text, four written for D30) |
-| **Revision 2e milestones** (§5.14, M92–M110) | 7 of 168 | 4% | M92–M104, M106, M107 and M110 are current work (D26, D31, D39; the start-now table, §5.14.1); M108 follows M107's token measurement; M105 (pilot harness) stays behind the Track V gate until Q131 is answered; M109's order is Q121; 140 boxes at revision 2e; 2 added to M95 (D34) and 18 on M109 (D32) in 2f Revision 2g filled M110 with 8 boxes. |
+| **Revision 2e milestones** (§5.14, M92–M110) | 8 of 168 | 5% | M92–M104, M106, M107 and M110 are current work (D26, D31, D39; the start-now table, §5.14.1); M108 follows M107's token measurement; M105 (pilot harness) stays behind the Track V gate until Q131 is answered; M109's order is Q121; 140 boxes at revision 2e; 2 added to M95 (D34) and 18 on M109 (D32) in 2f Revision 2g filled M110 with 8 boxes. |
 | **Revision 2g milestones** (§5.15, M111–M134) | 0 of 136 | 0% | the firm layer (M111–M114) and the departments (M115–M134), all current work (D38, D39); every department depends on the firm layer, and the firm layer on M82, M93, M94, M95, M101 and M103 |
 | Phase 2 · Business departments | 0 of 76 | 0% | current work since D39 (revision 2f); until then it waited on the Track V gate (D24) |
 | Phase 3 · Security and infrastructure | 0 of 38 | 0% | current work since D39 (revision 2f) |
@@ -100,7 +100,7 @@ follows; recount with the same rule at each release). No tick state changed in r
 | Phase 6 · Stabilisation | 0 of 5 | 0% | |
 | Track E · Real-world evidence | 1 of 9 | 11% | E3 met |
 | `1.0.0` | 0 of 6 | 0% | |
-| **All of §5** | 87 of 730 | 12% | 74 of 374 at revision 2d; 74 of 558 at revision 2e; 81 of 586 once the M95 version-preflight box and M82's six boxes were ticked, recounted on 2026-12-08 81 of 730 after revision 2g added 144 boxes (8 on M110, 136 in §5.15). |
+| **All of §5** | 88 of 730 | 12% | 74 of 374 at revision 2d; 74 of 558 at revision 2e; 81 of 586 once the M95 version-preflight box and M82's six boxes were ticked, recounted on 2026-12-08 81 of 730 after revision 2g added 144 boxes (8 on M110, 136 in §5.15). |
 
 
 ---
@@ -6943,10 +6943,13 @@ options: the hook latency budget per operating system (Q51); `foundry bench` sam
       unread whole-file Write still escalates.
 - [x] After one `guard-bash` run, the metrics log holds one `hook_timing` event with a numeric
       `duration_ms`, and it carries no command text and no path (the M87 allowlist test extended).
-- [ ] `foundry bench hooks --n 50 --budget` **(new)** runs on every leg of the M04 matrix and
-      exits 1 over budget; the budget values are recorded as a `decision` fact before the first
-      gated run (Q51).
-- [ ] `foundry bench compare` **(new)** exits 1 on a p95 regression above the threshold, and
+- [ ] `foundry bench hooks --n 50` **(new)** measures every hook on every leg of the M04 matrix and
+      prints and publishes p50, p95 and max per hook. There is **no latency budget and no gate**:
+      the maintainer decided on 2026-12-08 (revision 2i) that hook latency is measured and
+      published, never failed on, so the earlier `--budget` flag, the exit 1 over budget and the
+      `decision` fact for the budget values (Q51) are dropped. Open until the first recorded run
+      exists on each of the three operating systems; only a local macOS run exists so far.
+- [x] `foundry bench compare` **(new)** exits 1 on a p95 regression above the threshold, and
       `foundry bench noise` rejects a threshold tighter than the measured spread.
 - [x] Each blocking gate has a benign corpus and a printed false-block rate with its denominator,
       and no gate default is raised to `block` without that figure.

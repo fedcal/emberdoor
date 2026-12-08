@@ -34,6 +34,7 @@ import { ingestUsageFile, readEvents, summarizeUsage } from '../lib/usage.mjs';
 import { enabledPluginNames as enabledPluginsIn } from '../lib/plugins.mjs';
 import { packsCommand } from '../lib/packs-cli.mjs';
 import { gatesCommand } from '../lib/gates-report.mjs';
+import { benchCommand } from '../lib/bench-hooks.mjs';
 import {
   loadRegistry, loadClasses, readAgentDirs, defaultAgentDirs, readSettings, auditModels, isoToday, REGISTRY_FILE, CLASSES_FILE,
   ADVERSARIAL_CLASS,
@@ -72,6 +73,7 @@ const commands = {
   runbooks,
   packs: async (args) => { process.exitCode = await packsCommand(args, { root: ROOT }); },
   gates: (args) => { process.exitCode = gatesCommand(args, { root: ROOT }); },
+  bench: (args) => { process.exitCode = benchCommand(args); },
   validateCmd,
   profile,
   uninstall: () => installRecord('uninstall'),
@@ -1058,6 +1060,9 @@ function help() {
                                 [--agents <dir>]... [--registry <file>] [--classes <file>] [--scales <file>]
                                 [--today YYYY-MM-DD] [--json]
   foundry gates report          count blocked, escalated and overridden gate events per built-in gate id
+  foundry bench hooks [--n 50] [--out f]  time every hook, print p50/p95/max (measured and published, no budget)
+  foundry bench compare <a> <b>   exit 1 when a hook's p95 grew past the threshold (local tool, not a CI gate)
+  foundry bench noise <runs...>   spread across runs of the same code; rejects a tighter --threshold
   foundry gates corpus          run the benign corpus through guard-bash: false-block rate per gate, with its denominator
   foundry gates report --labels <file> [--labels <file2>]
                                 precision per gate with Wilson intervals from human labels; kappa with two labellers
