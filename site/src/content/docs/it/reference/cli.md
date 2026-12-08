@@ -48,6 +48,11 @@ foundry — Foundry for Claude Code
   foundry gates report          count blocked, escalated and overridden gate events per built-in gate id
                                 from the local metrics log: counts and ids only, nothing is transmitted
                                 (exit 0 measured, 2 could-not-measure) [--json]
+  foundry config show           the configuration in effect, one line per key (exit 0 every layer file that
+                                exists was read and no personal value was refused, 1 a value was refused or
+                                a tracked local file is ignored, 2 a layer file could not be read)
+                                [--origin] adds where each value comes from, its lock and what a personal
+                                layer did to it  [--strict] exits 1 when a key is loosened  [--json]
   foundry hooks list            every hook the enabled plugins register, from one registry: class, state in
                                 this project, the key that switches it off and what a crash does (exit 0
                                 every hook is declared, 1 one is not, 2 could-not-measure) [--json]

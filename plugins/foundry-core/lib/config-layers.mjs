@@ -13,16 +13,20 @@
  *   managed   installed by an administrator, above everything: one fixed system path per OS, on
  *             the model of Claude Code's managed settings (managedConfigFile below)
  *
- * THIS MODULE DOES NOT READ A LAYER YET. Decision D34 orders the work: a personal layer may switch
- * gates off, so the gate on writes to the layer files is the only barrier between an agent and
- * switched-off gates, and it ships before the first line that reads one. What is here is what
- * that gate needs: the names, the paths, and the test "is this path a layer file". The guards
- * (hooks/guard-write.mjs, hooks/guard-bash.mjs through lib/switchboard-write.mjs) import them, so
- * the reader that follows cannot read a file the guards do not gate. This is also the only module
- * that spells the local file's name: every other one imports it.
+ * Decision D34 ordered the work: a personal layer may switch gates off, so the gate on writes to
+ * the layer files is the only barrier between an agent and switched-off gates, and it shipped
+ * before the first line that reads one (commit 9577414; test/config-layer-writes.test.mjs holds
+ * the order). Three parts, in that order below:
  *
- * Reads the disk (realpath, lstat, stat, readlink) to follow links; never the content of a file.
+ *   1. the names, the paths and the test "is this path a layer file", which the guards import
+ *      (hooks/guard-write.mjs, hooks/guard-bash.mjs through lib/switchboard-write.mjs);
+ *   2. loadPersonalLayers(), the one place that reads a personal or managed layer file, from the
+ *      same paths, so no file is read that the guards do not gate;
+ *   3. resolveLayers(), the pure function that turns the layers into one configuration.
+ *
+ * This is the only module that spells the local file's name: every other one imports it.
  */
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -162,6 +166,79 @@ export function personalLayerHit(abs, gated = gatedLayerFiles()) {
     if (dirs.includes(written) || dirs.includes(lands)) return entry;
   }
   return null;
+}
+
+/* ------------------------------------------------------------------ reading the layer files */
+
+const hasGitAbove = (dir) => {
+  for (let cur = path.resolve(dir); ; cur = path.dirname(cur)) {
+    if (fs.existsSync(path.join(cur, '.git'))) return true;
+    if (path.dirname(cur) === cur) return false;
+  }
+};
+
+/**
+ * Is the local file of `projectDir` tracked by git? "tracked", "untracked" or "unknown". A local
+ * file is one person's, so a tracked one arrived with a clone or a commit and is not read
+ * (maintainer decision 2026-12-08). git is started only when the file exists. Outside a
+ * repository nothing can be tracked; inside one, an answer git could not give is "unknown", and
+ * the file is not read either.
+ */
+export function localFileTracked(projectDir) {
+  const rel = `${STATE_DIR}/${LOCAL_FILE}`;
+  const run = (args) => spawnSync('git', ['-C', projectDir, ...args], { encoding: 'utf8', timeout: 5000, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] });
+  const r = run(['ls-files', '--error-unmatch', '--', rel]);
+  if (!r.error && r.status === 0) return 'tracked';
+  if (!r.error && r.status === 1) return 'untracked';
+  // Any other answer: either this is not a repository at all (a bare `.git` directory, an
+  // exported tree), where nothing is tracked, or git failed inside one. The message is localised,
+  // so git is asked instead of read.
+  if (!r.error && run(['rev-parse', '--git-dir']).status !== 0) return 'untracked';
+  return hasGitAbove(projectDir) ? 'unknown' : 'untracked';
+}
+
+function readLayerFile(file, { followLinks }) {
+  let stat;
+  try { stat = fs.lstatSync(file); } catch (err) {
+    return err.code === 'ENOENT' || err.code === 'ENOTDIR' ? { state: 'absent' } : { state: 'unreadable', reason: `cannot be read (${err.code})` };
+  }
+  // A linked local file is not read: its target is a path the write gate would have to know.
+  if (stat.isSymbolicLink() && !followLinks) return { state: 'unreadable', reason: 'is a symbolic link, which is not followed for this layer' };
+  let raw;
+  try { raw = JSON.parse(fs.readFileSync(file, 'utf8')); } catch (err) {
+    if (err.code === 'ENOENT') return { state: stat.isSymbolicLink() ? 'unreadable' : 'absent', reason: 'is a link to a file that does not exist' };
+    return { state: 'unreadable', reason: err instanceof SyntaxError ? 'is not valid JSON' : `cannot be read (${err.code})` };
+  }
+  if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) return { state: 'unreadable', reason: 'must contain a JSON object' };
+  return { state: 'ok', raw };
+}
+
+/**
+ * Read the managed, the global and the local layer file: one entry each, in that order,
+ * `{ layer, label, file, state, reason?, raw? }`. `state` is "absent", "ok", "unreadable" (the
+ * file exists and contributes nothing) or "ignored" (a local file git tracks, or one git could
+ * not answer for). Nothing is type-checked here: the caller applies the rules of the team file.
+ *
+ * The files read are exactly the ones the write gates guard: the paths come from the functions
+ * above. `projectDir` is the OUTERMOST governing directory; no other local file is read.
+ * The options exist for tests and for `foundry config show`; no hook passes any.
+ */
+export function loadPersonalLayers({ projectDir = null, env = process.env, platform = process.platform, home = os.homedir(), managedFile = managedConfigFile(platform), tracked = localFileTracked } = {}) {
+  const out = [];
+  out.push({ layer: 'managed', label: path.basename(managedFile), file: managedFile, ...readLayerFile(managedFile, { followLinks: true }) });
+  const globalFile = globalConfigFile({ env, platform, home });
+  out.push({ layer: 'global', label: `global ${GLOBAL_FILE}`, file: globalFile, ...readLayerFile(globalFile, { followLinks: true }) });
+  if (projectDir) {
+    const file = path.join(projectDir, STATE_DIR, LOCAL_FILE);
+    let entry = { layer: 'local', label: LOCAL_FILE, file, ...readLayerFile(file, { followLinks: false }) };
+    if (entry.state !== 'absent') {
+      const answer = tracked(projectDir);
+      if (answer === 'tracked') entry = { layer: 'local', label: LOCAL_FILE, file, state: 'ignored', tracked: true, reason: `is tracked by git, so it is not read: a local file belongs to one person. Run \`git rm --cached ${STATE_DIR}/${LOCAL_FILE}\`` };
+      else if (answer === 'unknown') entry = { layer: 'local', label: LOCAL_FILE, file, state: 'ignored', tracked: null, reason: 'is not read: git could not say whether it is tracked' };
+    }
+    out.push(entry);
+  }
+  return out;
 }
 
 /* ------------------------------------------------------------------ resolution (pure) */

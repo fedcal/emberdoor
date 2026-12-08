@@ -134,7 +134,7 @@ Con `warn` i rilevatori di segreti continuano a negare, perché una credenziale 
 
 ## I file dei livelli di configurazione sono sempre sotto gate
 
-La configurazione di Foundry è pensata a livelli: un file globale per una persona su tutti i progetti, il file del team tracciato nel progetto, un file locale per una persona in un progetto, e un file gestito che installa un amministratore. Un livello personale può spegnere i gate, quindi il gate sulle scritture di questi file è l'unica cosa che separa un agente dai gate spenti. Per questo quel gate arriva per primo: **questa versione mette sotto gate ogni file dei livelli e legge soltanto il file del team, `.foundry/config.json`.** Nulla legge ancora il file globale, quello locale o quello gestito.
+La configurazione di Foundry ha più livelli: un file globale per una persona su tutti i progetti, il file del team tracciato nel progetto, un file locale per una persona in un progetto, e un file gestito che installa un amministratore. Per ogni chiave il valore in vigore viene dal livello più vicino che la imposta (locale, poi team, poi globale, poi il predefinito), un blocco del team limita ciò che un livello personale può fare, e il file gestito sta sopra tutto: [Livelli di configurazione](/foundry/it/reference/configuration/#livelli). Un livello personale può spegnere i gate, `enforcement: "off"` compreso, a meno che il team non blocchi la chiave. Quindi il gate sulle scritture di questi file è l'unica cosa che separa un agente dai gate spenti, e non dipende da nessuno di essi.
 
 | Livello | File | Chi lo scrive |
 |---|---|---|

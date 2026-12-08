@@ -52,13 +52,13 @@ const VARS = [
   },
   {
     name: 'XDG_CONFIG_HOME', audience: 'user',
-    en: 'On Linux and macOS, when it holds an absolute path, the global configuration file is `$XDG_CONFIG_HOME/foundry/config.json` instead of `~/.config/foundry/config.json` (a relative value is ignored, as the XDG Base Directory Specification says). Today only the write gates read it, to know which file to guard: a write to the global file is gated at this location and at the default one, both. Nothing reads the global file itself yet.',
-    it: 'Su Linux e macOS, quando contiene un percorso assoluto, il file di configurazione globale è `$XDG_CONFIG_HOME/foundry/config.json` invece di `~/.config/foundry/config.json` (un valore relativo viene ignorato, come dice la XDG Base Directory Specification). Oggi la leggono solo i gate di scrittura, per sapere quale file sorvegliare: una scrittura sul file globale è sotto gate in questa posizione e in quella predefinita, tutte e due. Nulla legge ancora il file globale.',
+    en: 'On Linux and macOS, when it holds an absolute path, the global configuration file is `$XDG_CONFIG_HOME/foundry/config.json` instead of `~/.config/foundry/config.json` (a relative value is ignored, as the XDG Base Directory Specification says). The reader of the configuration layers and the write gates both use it; a write to the global file is gated at this location and at the default one, both.',
+    it: 'Su Linux e macOS, quando contiene un percorso assoluto, il file di configurazione globale è `$XDG_CONFIG_HOME/foundry/config.json` invece di `~/.config/foundry/config.json` (un valore relativo viene ignorato, come dice la XDG Base Directory Specification). La usano sia il lettore dei livelli di configurazione sia i gate di scrittura; una scrittura sul file globale è sotto gate in questa posizione e in quella predefinita, tutte e due.',
   },
   {
     name: 'APPDATA', audience: 'user',
-    en: 'On Windows, when it holds an absolute path, the global configuration file is `%APPDATA%\\foundry\\config.json` instead of `%USERPROFILE%\\AppData\\Roaming\\foundry\\config.json`. Windows sets it for every account. Today only the write gates read it, to know which file to guard; both locations are gated. Nothing reads the global file itself yet.',
-    it: 'Su Windows, quando contiene un percorso assoluto, il file di configurazione globale è `%APPDATA%\\foundry\\config.json` invece di `%USERPROFILE%\\AppData\\Roaming\\foundry\\config.json`. Windows la imposta per ogni account. Oggi la leggono solo i gate di scrittura, per sapere quale file sorvegliare; entrambe le posizioni sono sotto gate. Nulla legge ancora il file globale.',
+    en: 'On Windows, when it holds an absolute path, the global configuration file is `%APPDATA%\\foundry\\config.json` instead of `%USERPROFILE%\\AppData\\Roaming\\foundry\\config.json`. Windows sets it for every account. The reader of the configuration layers and the write gates both use it; both locations are gated.',
+    it: 'Su Windows, quando contiene un percorso assoluto, il file di configurazione globale è `%APPDATA%\\foundry\\config.json` invece di `%USERPROFILE%\\AppData\\Roaming\\foundry\\config.json`. Windows la imposta per ogni account. La usano sia il lettore dei livelli di configurazione sia i gate di scrittura; entrambe le posizioni sono sotto gate.',
   },
   {
     name: 'CLAUDE_PROJECT_DIR', audience: 'runtime',

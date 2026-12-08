@@ -192,6 +192,72 @@ db/migrations/**
 ```
 <!-- /gen:init -->
 
+## Livelli
+
+`.foundry/config.json` è il livello del team. Altri tre file possono impostare le stesse chiavi:
+
+| Livello | File | Tracciato | Chi lo scrive |
+|---|---|---|---|
+| gestito | macOS `/Library/Application Support/Foundry/managed-config.json`; Linux e WSL `/etc/foundry/managed-config.json`; Windows `C:\Program Files\Foundry\managed-config.json` | n/a | un amministratore |
+| locale | `.foundry/config.local.json` | mai (`foundry init` lo aggiunge a `.gitignore`) | tu, per questo progetto |
+| team | `.foundry/config.json` | sì | il team, in un commit rivisto |
+| globale | `~/.config/foundry/config.json` (`$XDG_CONFIG_HOME/foundry/config.json` quando la variabile contiene un percorso assoluto); su Windows `%APPDATA%\foundry\config.json` | no | tu, per ogni progetto |
+
+**Precedenza.** Per ogni chiave, fino a una sottochiave come `connectors.gate` o `memoryRetrieval.maxFacts`, il valore in vigore è quello del livello più vicino che la imposta: locale, altrimenti team, altrimenti globale, altrimenti il valore predefinito. Una lista viene presa intera da quel livello, esattamente come una lista del team sostituisce quella predefinita. Il livello globale sta sotto quello del team, quindi un valore globale vale solo per una chiave che nessun file del team imposta. Una chiave impostata dal file gestito ha quel valore, qualunque cosa dicano gli altri livelli o i blocchi.
+
+**Una chiave che il team non blocca è libera.** Un livello personale può allentarla, `enforcement: "off"` compreso: il file locale spegne i gate in un progetto, e un file globale li spegne in ogni progetto il cui file del team non imposta `enforcement`. Ciò che è allentato viene detto a ogni esecuzione di `foundry doctor` e di `foundry config show`. Le scritture sui file di configurazione restano sotto gate con l'`off` di qualunque livello ([Gate](/foundry/it/concepts/gates/#i-file-dei-livelli-di-configurazione-sono-sempre-sotto-gate)).
+
+**Blocchi.** La chiave riservata `locks`, letta solo dal file del team, tiene una chiave alla posizione del team:
+
+```json
+{
+  "enforcement": "gate",
+  "secretScan": true,
+  "locks": {
+    "enforcement": { "min": "warn" },
+    "secretScan": "locked",
+    "indexTokenBudget": "locked"
+  }
+}
+```
+
+- `"locked"` tiene la chiave al valore del team, o a quello predefinito quando il file del team non la imposta. Per una chiave che accende una protezione è un minimo: un livello personale può essere più severo, mai più permissivo. Una `protectedPaths`, `connectors.toolClasses.outward` o `.irreversible` bloccata può solo crescere (le voci del team più quelle personali); una `connectors.toolClasses.read` o `.local` bloccata, e ogni chiave senza un ordine come `indexTokenBudget`, resta quella del team.
+- `{ "min": VALORE }` vale per `enforcement`, `lateralStrike`, `runtime.unsupported`, `handoffSummaryTokenBudget` e `scale`: un livello personale può scendere fino a `VALORE` e non oltre.
+- Un blocco che Foundry non sa leggere (un valore sconosciuto, un `min` su una chiave senza ordine) viene segnalato e vale come `"locked"`. `locks` in un livello personale non blocca nulla e viene segnalato.
+
+**Il file locale.** Con più directory `.foundry/` che governano, viene letto un solo file locale: quello della directory più esterna. Un file locale più in basso potrebbe essere arrivato con un clone o un archivio. Un file locale che è un link simbolico non viene letto. Nemmeno un file locale tracciato da git viene letto, e `foundry doctor` fallisce nominandolo, con il rimedio `git rm --cached .foundry/config.local.json`; git viene interrogato solo quando il file esiste. `overrides.json` e `approvals.json` non hanno una variante personale.
+
+**Chi legge cosa.** I gate, gli altri hook del kernel, il server MCP e la CLI leggono i livelli. `foundry profile` e `foundry uninstall` leggono e scrivono solo il file del team, quindi un valore personale non viene mai copiato nel file tracciato, e nessun comando scrive un livello personale. Gli hook di `foundry-growth` e `foundry-business` leggono solo il file del team.
+
+### `foundry config show`
+
+```text
+$ foundry config show --origin
+layers
+  managed /etc/foundry/managed-config.json   absent
+  global  /home/ada/.config/foundry/config.json   ok
+  local   .foundry/config.local.json   ok
+  team    .foundry/config.json   ok
+governing directories: 1
+
+key                       value   origin   lock        note
+enforcement               "warn"  local    min "warn"  loosened: team "gate"
+secretScan                true    team     locked      refused: local false (locked by the team file)
+indexTokenBudget          4000    team     free        shadowed: global 9000
+...
+loosened: 1   refused: 1   shadowed: 1   unreadable layers: 0   tracked local file ignored: 0
+```
+
+Una riga per chiave. **loosened**: una chiave che accende una protezione è meno severa della posizione del team perché l'ha impostata un livello personale; permesso per una chiave non bloccata, sempre stampato. **refused**: un valore personale che non viene applicato (sotto un blocco, del tipo sbagliato, una chiave sconosciuta, scavalcato dal file gestito). **shadowed**: un valore che perde per precedenza e non richiede alcuna azione. `--json` stampa lo stesso contenuto con `"format": 1`.
+
+| Codice di uscita | Significato |
+|---|---|
+| 0 | ogni file dei livelli che esiste è stato letto e nessun valore personale è stato rifiutato |
+| 1 | un valore personale è stato rifiutato, oppure un file locale tracciato viene ignorato, oppure `--strict` e almeno una chiave è allentata |
+| 2 | un file dei livelli esiste e non si è potuto leggere (JSON non valido, non un oggetto, un file locale che è un link, git non ha saputo dire se il file locale è tracciato); 2 prevale su 1 |
+
+`foundry doctor` stampa una nota per ogni chiave allentata, fallisce per ogni valore rifiutato e per un file locale tracciato, e segnala un livello illeggibile come could-not-measure.
+
 ## Quando si applicano più directory `.foundry/`
 
 Un gate non legge un solo file di configurazione. Legge ogni `.foundry/` dalla directory di lavoro fino alla

@@ -11,7 +11,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  resolveProjectRoot, paths, ensureDirs, config, configIssues,
+  resolveProjectRoot, paths, ensureDirs, config, teamConfig, configIssues,
   activeFacts, listFacts, searchFacts, buildIndex, listRunbooks,
   estimateTokens, validate, loadSchema, mergePermissions,
   configState, DEFAULT_PROTECTED_PATHS, gatePolicy, KERNEL_CONFIG_KEYS,
@@ -35,6 +35,8 @@ import { enabledPluginNames as enabledPluginsIn } from '../lib/plugins.mjs';
 import { packsCommand } from '../lib/packs-cli.mjs';
 import { gatesCommand } from '../lib/gates-report.mjs';
 import { hooksCommand } from '../lib/hook-registry.mjs';
+import { configCommand, layerReport, doctorLayerChecks } from '../lib/config-show.mjs';
+import { STATE_DIR, LOCAL_FILE } from '../lib/config-layers.mjs';
 import {
   loadRegistry, loadClasses, readAgentDirs, defaultAgentDirs, readSettings, auditModels, isoToday, REGISTRY_FILE, CLASSES_FILE,
   ADVERSARIAL_CLASS,
@@ -74,6 +76,7 @@ const commands = {
   packs: async (args) => { process.exitCode = await packsCommand(args, { root: ROOT }); },
   gates: (args) => { process.exitCode = gatesCommand(args, { root: ROOT }); },
   hooks: (args) => { process.exitCode = hooksCommand(args, hooksContext()); },
+  config: (args) => { process.exitCode = configCommand(args, { root: ROOT, enabled: enabledPluginNames() }); },
   validateCmd,
   profile,
   uninstall: () => installRecord('uninstall'),
@@ -127,7 +130,9 @@ function init() {
   // Wave artefacts hold intermediate output — code excerpts, security findings —
   // and were committed by default. The install record is machine-local, and a committed one is
   // an input someone else wrote that `foundry uninstall` and `repair` would act on.
-  const entries = ['.foundry/scratch/', '.foundry/metrics/', '.foundry/blackboard/', '.foundry/install-state.json'];
+  // The local configuration layer is one person's: it is ignored here, in the tracked file, so every
+  // clone is covered. init never creates it.
+  const entries = ['.foundry/scratch/', '.foundry/metrics/', '.foundry/blackboard/', '.foundry/install-state.json', `${STATE_DIR}/${LOCAL_FILE}`];
   const current = fs.existsSync(gitignore) ? fs.readFileSync(gitignore, 'utf8') : '';
   const missing = entries.filter((e) => !current.includes(e));
   if (missing.length) {
@@ -210,6 +215,15 @@ async function doctor() {
 
   const cfg = config(ROOT);
   add(['gate', 'warn', 'off'].includes(cfg.enforcement), `enforcement level is valid ("${cfg.enforcement}")`);
+
+  // M95: the configuration layers. One line per layer file read, per key a personal layer
+  // loosened (a note, on every run), per personal value that is not applied (a failure), a
+  // failure naming a local file git tracks, and could-not-measure for a layer that cannot be read.
+  try {
+    checks.push(...doctorLayerChecks(layerReport(ROOT, { enabled: enabledPluginNames() })));
+  } catch (err) {
+    checks.push({ status: 'cnm', label: `configuration layers: could-not-measure — ${err.code || err.message}`, detail: '' });
+  }
 
   // M95: the compatibility preflight. One line per protection: active, INACTIVE on this Claude
   // Code version (exit 1), or could-not-measure (exit 2). The flags are the merged ones the gates
@@ -843,7 +857,8 @@ function profile(args) {
   // the shipped profiles (never a caller's), whether it comes from --scale or the profile.
   const rankScales = loadScales(path.join(profilesDir({ allowOverride: false }), SCALES_FILENAME)).scales;
   const wanted = { ...(prof.foundryConfig || {}), ...(scale !== undefined ? { scale } : {}) };
-  const currentCfg = config(ROOT);
+  // The team layer alone: what is written back must never carry a personal value (ADR-0006 R7).
+  const currentCfg = teamConfig(ROOT);
   const guardedCfg = guardConfig(currentCfg, wanted, { protectedDefault: DEFAULT_PROTECTED_PATHS, scaleOrder: rankScales ? rankScales.order : null,
   });
   const cfg = guardedCfg.config;
@@ -887,7 +902,7 @@ function gatesStillArmed(root) {
   if (!policy) return [];
   const lines = [];
   for (const dir of policy.chain) {
-    const c = config(dir);
+    const c = teamConfig(dir); // the files themselves must say off: a personal layer does not stand in for them
     const file = toPosix(path.relative(root, paths(dir).config) || paths(dir).config);
     if (c.enforcement !== 'off') lines.push(`${file}: enforcement is "${c.enforcement}"${fs.existsSync(paths(dir).config) ? '' : ' (the default: the file does not exist)'}`);
     if (c.lateralStrike !== undefined && c.lateralStrike !== 'off') lines.push(`${file}: lateralStrike is "${c.lateralStrike}"`);
@@ -1073,6 +1088,11 @@ function help() {
   foundry gates report          count blocked, escalated and overridden gate events per built-in gate id
                                 from the local metrics log: counts and ids only, nothing is transmitted
                                 (exit 0 measured, 2 could-not-measure) [--json]
+  foundry config show           the configuration in effect, one line per key (exit 0 every layer file that
+                                exists was read and no personal value was refused, 1 a value was refused or
+                                a tracked local file is ignored, 2 a layer file could not be read)
+                                [--origin] adds where each value comes from, its lock and what a personal
+                                layer did to it  [--strict] exits 1 when a key is loosened  [--json]
   foundry hooks list            every hook the enabled plugins register, from one registry: class, state in
                                 this project, the key that switches it off and what a crash does (exit 0
                                 every hook is declared, 1 one is not, 2 could-not-measure) [--json]

@@ -188,6 +188,72 @@ db/migrations/**
 ```
 <!-- /gen:init -->
 
+## Layers
+
+`.foundry/config.json` is the team layer. Three more files can set the same keys:
+
+| Layer | File | Tracked | Who writes it |
+|---|---|---|---|
+| managed | macOS `/Library/Application Support/Foundry/managed-config.json`; Linux and WSL `/etc/foundry/managed-config.json`; Windows `C:\Program Files\Foundry\managed-config.json` | n/a | an administrator |
+| local | `.foundry/config.local.json` | never (`foundry init` adds it to `.gitignore`) | you, for this project |
+| team | `.foundry/config.json` | yes | the team, in a reviewed commit |
+| global | `~/.config/foundry/config.json` (`$XDG_CONFIG_HOME/foundry/config.json` when that variable holds an absolute path); on Windows `%APPDATA%\foundry\config.json` | no | you, for every project |
+
+**Precedence.** For each key, down to a sub-key such as `connectors.gate` or `memoryRetrieval.maxFacts`, the value in effect is the one from the nearest layer that sets it: local, else team, else global, else the built-in default. A list is taken whole from that layer, exactly as a team list replaces the default list. The global layer is below the team layer, so a global value applies only to a key no governing team file sets. A key the managed file sets has that value, whatever any other layer or lock says.
+
+**A key the team does not lock is free.** A personal layer may loosen it, `enforcement: "off"` included: the local file switches the gates off in one project, and a global file does so in every project whose team file does not set `enforcement`. What is loosened is said on every run of `foundry doctor` and `foundry config show`. Writes to the configuration files themselves stay gated under any layer's `off` ([Gates](/foundry/en/concepts/gates/#configuration-layer-files-are-always-gated)).
+
+**Locks.** The reserved key `locks`, read from the team file only, holds a key at the team's position:
+
+```json
+{
+  "enforcement": "gate",
+  "secretScan": true,
+  "locks": {
+    "enforcement": { "min": "warn" },
+    "secretScan": "locked",
+    "indexTokenBudget": "locked"
+  }
+}
+```
+
+- `"locked"` holds the key at the team's value, or at the default when the team file sets none. For a key that switches a protection that is a floor: a personal layer may be stricter, never looser. A locked `protectedPaths`, `connectors.toolClasses.outward` or `.irreversible` only grows (the team's entries plus the personal ones); a locked `connectors.toolClasses.read` or `.local`, and any key without an order such as `indexTokenBudget`, stays the team's.
+- `{ "min": VALUE }` is for `enforcement`, `lateralStrike`, `runtime.unsupported`, `handoffSummaryTokenBudget` and `scale`: a personal layer may go down to `VALUE` and no further.
+- A lock Foundry cannot read (an unknown value, a `min` on a key that has no order) is reported and reads as `"locked"`. `locks` in a personal layer locks nothing and is reported.
+
+**The local file.** With several governing `.foundry/` directories, one local file is read: the outermost directory's. A local file further down could have arrived with a clone or an archive. A local file that is a symbolic link is not read. A local file that git tracks is not read either, and `foundry doctor` fails naming it, with the fix `git rm --cached .foundry/config.local.json`; git is asked only when the file exists. `overrides.json` and `approvals.json` have no personal variant.
+
+**Who reads what.** The gates, the other kernel hooks, the MCP server and the CLI read the layers. `foundry profile` and `foundry uninstall` read and write the team file alone, so a personal value is never copied into the tracked file, and no command writes a personal layer. The hooks of `foundry-growth` and `foundry-business` read the team file only.
+
+### `foundry config show`
+
+```text
+$ foundry config show --origin
+layers
+  managed /etc/foundry/managed-config.json   absent
+  global  /home/ada/.config/foundry/config.json   ok
+  local   .foundry/config.local.json   ok
+  team    .foundry/config.json   ok
+governing directories: 1
+
+key                       value   origin   lock        note
+enforcement               "warn"  local    min "warn"  loosened: team "gate"
+secretScan                true    team     locked      refused: local false (locked by the team file)
+indexTokenBudget          4000    team     free        shadowed: global 9000
+...
+loosened: 1   refused: 1   shadowed: 1   unreadable layers: 0   tracked local file ignored: 0
+```
+
+One line per key. **loosened**: a key that switches a protection is less strict than the team's position because a personal layer set it; allowed for an unlocked key, always printed. **refused**: a personal value that is not applied (below a lock, of the wrong type, an unknown key, overridden by the managed file). **shadowed**: a value that loses by precedence and needs no action. `--json` prints the same with `"format": 1`.
+
+| Exit code | Meaning |
+|---|---|
+| 0 | every layer file that exists was read and no personal value was refused |
+| 1 | a personal value was refused, or a tracked local file is being ignored, or `--strict` and at least one key is loosened |
+| 2 | a layer file exists and could not be read (invalid JSON, not an object, a linked local file, git could not say whether the local file is tracked); 2 wins over 1 |
+
+`foundry doctor` prints one note per loosened key, fails on every refused value and on a tracked local file, and reports an unreadable layer as could-not-measure.
+
 ## When several `.foundry/` directories apply
 
 A gate does not read one config file. It reads every `.foundry/` from the working directory up to the

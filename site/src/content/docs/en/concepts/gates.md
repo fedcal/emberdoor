@@ -129,7 +129,7 @@ At `warn` the secret detectors still deny, because a leaked credential has to be
 
 ## Configuration layer files are always gated
 
-Foundry's configuration is planned as layers: a global file for one person across every project, the team file tracked in the project, a local file for one person in one project, and a managed file an administrator installs. A personal layer is allowed to switch gates off, so the gate on writes to these files is the only thing between an agent and switched-off gates. That gate therefore ships first: **this version gates every layer file and reads only the team file, `.foundry/config.json`.** Nothing reads the global, the local or the managed file yet.
+Foundry's configuration has layers: a global file for one person across every project, the team file tracked in the project, a local file for one person in one project, and a managed file an administrator installs. For each key the value in effect comes from the nearest layer that sets it (local, then team, then global, then the default), a team lock bounds what a personal layer may do, and the managed file is above everything: [Configuration layers](/foundry/en/reference/configuration/#layers). A personal layer is allowed to switch gates off, `enforcement: "off"` included, unless the team locks the key. So the gate on writes to these files is the only thing between an agent and switched-off gates, and it does not depend on any of them.
 
 | Layer | File | Who writes it |
 |---|---|---|

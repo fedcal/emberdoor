@@ -30,7 +30,8 @@
     { "match": "hook event", "en": "Note, not a failure: other plugins or settings register hooks on the same event and matcher. Each runs; check they agree.", "it": "Nota, non un fallimento: altri plugin o impostazioni registrano hook sullo stesso evento e matcher. Girano tutti; verifica che siano d'accordo." },
     { "match": "no rule files found", "en": "Informational.", "it": "Informativa." },
     { "match": "rule files name agents that are not installed", "en": "Note: a `rules/*.md` file routes work to agents that no installed plugin provides. Install the plugin that has them, or edit the rule.", "it": "Nota: un file `rules/*.md` indirizza il lavoro ad agenti che nessun plugin installato fornisce. Installa il plugin che li ha o modifica la regola." },
-    { "match": "rule file", "en": "Informational.", "it": "Informativa." }
+    { "match": "rule file", "en": "Informational.", "it": "Informativa." },
+    { "match": "configuration layers: could-not-measure", "en": "The configuration layers could not be resolved; the text after the dash is the error. Run `foundry config show --origin` to see which layer file fails, then fix or remove that file.", "it": "I livelli di configurazione non si sono potuti risolvere; il testo dopo il trattino è l'errore. Esegui `foundry config show --origin` per vedere quale file dei livelli fallisce, poi correggi o rimuovi quel file." }
   ],
   "config": [
     { "match": "must contain a JSON object", "en": "The top level of `config.json` must be `{ ... }`. Wrap the settings in an object.", "it": "Il livello superiore di `config.json` deve essere `{ ... }`. Racchiudi le impostazioni in un oggetto." },
@@ -40,7 +41,8 @@
     { "match": "unknown setting \"memoryRetrieval.", "en": "Only `maxFacts`, `minScore` and `promptMinScore` are read.", "it": "Vengono lette solo `maxFacts`, `minScore` e `promptMinScore`." },
     { "match": "\"memoryRetrieval.${key}\" must be", "en": "Wrong type for a memoryRetrieval key; the default is used.", "it": "Tipo sbagliato per una chiave di memoryRetrieval; si usa il default." },
     { "match": "is not valid JSON", "en": "Same fix as the doctor line of the same text.", "it": "Stessa correzione della riga doctor con lo stesso testo." },
-    { "match": "cannot be read", "en": "A permissions or filesystem error; the code in parentheses is the Node error code (for example `EACCES`).", "it": "Un errore di permessi o filesystem; il codice tra parentesi è il codice di errore Node (per esempio `EACCES`)." }
+    { "match": "cannot be read", "en": "A permissions or filesystem error; the code in parentheses is the Node error code (for example `EACCES`).", "it": "Un errore di permessi o filesystem; il codice tra parentesi è il codice di errore Node (per esempio `EACCES`)." },
+    { "match": "is read from the team file only", "en": "Remove `locks` from the personal file. Only the team file can lock a key; a lock in the global or the local file locks nothing.", "it": "Togli `locks` dal file personale. Solo il file del team può bloccare una chiave; un blocco nel file globale o in quello locale non blocca nulla." }
   ],
   "bash": {
     "foundry-config-write": { "en": "Edit the three `.foundry` settings files yourself, in an editor or a reviewed commit. The rule has no override: an entry naming it in `overrides.json` has no effect.", "it": "Modifica tu stesso i tre file di impostazioni in `.foundry`, in un editor o in un commit rivisto. La regola non ha override: una voce che la nomina in `overrides.json` non ha alcun effetto." },
