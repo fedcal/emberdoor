@@ -91,16 +91,28 @@ export const receiptsDir = (root, session) => path.join(paths(root).scratch, 're
 /** `slot` is "main" for the session itself, or the subagent id. */
 export const receiptFile = (root, session, slot = 'main') => path.join(receiptsDir(root, session), `${safe(slot, 'main')}.json`);
 
+const isLink = (p) => { try { return fs.lstatSync(p).isSymbolicLink(); } catch { return false; } };
+
+/**
+ * Store a receipt. The store is inside the project and an agent can write there, so the write
+ * refuses a link in place of the file or of its directory (it would be written through), keeps
+ * the file private to the user, and clears the relay marker whatever was put in its place.
+ * @throws when the receipt cannot be stored where it belongs
+ */
 export function writeReceipt(root, receipt, { session, slot = 'main' } = {}) {
   const file = receiptFile(root, session, slot);
-  fs.mkdirSync(path.dirname(file), { recursive: true });
-  fs.writeFileSync(file, `${JSON.stringify(receipt, null, 2)}\n`);
+  const dir = path.dirname(file);
+  const scratch = path.join(paths(root).foundry ?? path.join(root, '.foundry'), 'scratch');
+  for (const p of [scratch, path.dirname(dir), dir]) if (isLink(p)) throw new Error(`the receipt store is a link: ${path.basename(p)}`);
+  fs.mkdirSync(dir, { recursive: true });
+  if (isLink(file)) throw new Error('the receipt file is a link');
+  fs.writeFileSync(file, `${JSON.stringify(receipt, null, 2)}\n`, { mode: 0o600 });
+  try { fs.chmodSync(file, 0o600); } catch { /* a file system without modes */ }
   // A new verdict for the slot has not been relayed yet (hooks/receipt-relay.mjs).
-  fs.rmSync(`${file}.relayed`, { force: true });
+  fs.rmSync(`${file}.relayed`, { recursive: true, force: true });
   return file;
 }
 
-/** Every readable receipt of a session, with its file. A file that does not parse is skipped. */
 export function readReceipts(root, session) {
   const dir = receiptsDir(root, session);
   let names;

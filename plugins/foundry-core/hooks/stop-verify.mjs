@@ -18,6 +18,7 @@
  * A transcript that cannot be read is could-not-measure: the turn is not blocked, and a
  * `gate_could_not_measure` metric records that nothing was checked.
  */
+import { createHash } from 'node:crypto';
 import { readHookInput, projectRoot, config, decide, emit, noOpinion, recordMetric, foundryInitialised } from '../lib/foundry.mjs';
 import { phraseGate } from '../lib/verify-phrase.mjs';
 import { evaluate } from '../lib/receipt-build.mjs';
@@ -44,7 +45,10 @@ if (cfg.verify.gate === 'phrase') {
 
 if (event === 'SubagentStop' && cfg.verify.subagents === false) noOpinion();
 
-const slot = event === 'SubagentStop' ? String(input.agent_id || input.agent_type || 'subagent') : 'main';
+// One slot per subagent. With no agent id (never seen missing in a capture; the runtime decides)
+// the transcript path tells two agents of one type apart.
+const anonymous = () => `${input.agent_type || 'subagent'}-${createHash('sha256').update(String(input.agent_transcript_path ?? '')).digest('hex').slice(0, 8)}`;
+const slot = event === 'SubagentStop' ? String(input.agent_id || anonymous()) : 'main';
 // How often this stop was already refused in this turn. The count lives in the receipt the last
 // refusal wrote; a first stop (not a forced continuation) starts at zero.
 let priorBlocks = 0;

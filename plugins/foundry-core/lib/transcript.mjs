@@ -22,6 +22,9 @@ const EDIT_TOOLS = new Set(['Write', 'Edit', 'MultiEdit', 'NotebookEdit']);
 const SHELL_TOOLS = new Set(['Bash', 'PowerShell']);
 // A file written through an MCP server: mcp__filesystem__write_file, …__edit_file, …__create_text_file.
 const MCP_FILE_WRITE = /^mcp__[\w-]+__(?:(?:write|edit|create|append|patch|update|save|replace)_?(?:text_?)?(?:file|notebook)s?|str_replace\w*|apply_patch)$/i;
+// A file name reaches a receipt, a refusal and the parent's context: one line, bounded.
+// eslint-disable-next-line no-control-regex
+const fileName = (f) => String(f).replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]+/g, ' ').slice(0, 300);
 const isEditTool = (name) => EDIT_TOOLS.has(name) || MCP_FILE_WRITE.test(name);
 
 /**
@@ -129,7 +132,7 @@ export function turnEvents(lines, { data, profiles = null, checks = null, root =
       const file = call.input?.file_path ?? call.input?.notebook_path ?? call.input?.path ?? call.input?.filePath ?? call.input?.filename ?? null;
       // A scratch file, a blackboard artifact or a file of another project is not this project's code.
       if (typeof file === 'string' && ignoredTarget(file, root, data)) continue;
-      events.push({ type: 'edit', tool: call.name, file: typeof file === 'string' ? file : null, at });
+      events.push({ type: 'edit', tool: call.name, file: typeof file === 'string' ? fileName(file) : null, at });
       continue;
     }
     if (!SHELL_TOOLS.has(call.name) || end.ran === false) continue;
@@ -142,7 +145,7 @@ export function turnEvents(lines, { data, profiles = null, checks = null, root =
     // knowing the stack: something ran, and its result was or was not an error.
     if (!parts.length) events.push({ type: 'shell', exitCode: end.exitCode, at });
     for (const part of parts) {
-      if (part.type === 'write') { events.push({ type: 'edit', tool: call.name, file: part.file, at }); continue; }
+      if (part.type === 'write') { events.push({ type: 'edit', tool: call.name, file: part.file === null ? null : fileName(part.file), at }); continue; }
       events.push({
         type: 'run', kind: part.kind, runner: part.runner, command: part.command, masked: part.masked || background, maskedBy: background ? 'background' : part.maskedBy ?? null, at,
         exitCode: part.masked || background ? null : end.exitCode,

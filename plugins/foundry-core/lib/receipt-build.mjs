@@ -16,6 +16,7 @@
  * git supplies the tree state for the record and never the verdict: when git cannot answer, the
  * receipt says so under `limitations`.
  */
+import { isTestFile } from './test-order.mjs';
 import { spawnSync } from 'node:child_process';
 import { readTail, turnEvents, TAIL_BYTES, TAIL_BYTES_WIDE } from './transcript.mjs';
 import { loadStacks, verifyProfile, isNonCode, KINDS } from './stacks.mjs';
@@ -63,6 +64,8 @@ export function gitState(root) {
   return out;
 }
 
+const MANIFEST = /(?:^|\/)(?:package\.json|pyproject\.toml|setup\.cfg|tox\.ini|pytest\.ini|Makefile|pom\.xml|build\.gradle(?:\.kts)?|Cargo\.toml|go\.mod|[\w.-]*(?:jest|vitest|mocha|karma|playwright)[\w.-]*\.config\.\w+)$/;
+
 const MASKED = {
   list: 'ran in a pipeline or a command list that hides its exit code (run it on its own, or after `set -o pipefail`)',
   construct: 'ran inside something the gate cannot follow — a comment, a substitution, a subshell, a condition, a loop, a here-document, a trap or an alias (run it as a command of its own)',
@@ -71,10 +74,15 @@ const MASKED = {
   elsewhere: 'ran in another directory, outside this project',
 };
 
+// eslint-disable-next-line no-control-regex
+const oneLine = (v, max) => String(v ?? '').replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]+/g, ' ').slice(0, max);
+
+const boundedOrder = (o) => ({ ...o, detail: typeof o.detail === 'string' ? oneLine(o.detail, 500) : o.detail });
+
 function why(kind, requires, runs, lastEdit) {
   const mine = runs.filter((r) => requires.includes(r.kind));
   const stale = mine.find((r) => r.exitCode === 0 && !r.startedAfterLastEdit);
-  if (stale) return `the ${stale.kind} command \`${stale.command}\` ran before the last edit (${lastEdit?.file ?? 'a file'}), so it says nothing about the code as it is now`;
+  if (stale) return `the ${stale.kind} command \`${stale.command}\` ran before the last edit (${oneLine(lastEdit?.file ?? 'a file', 160)}), so it says nothing about the code as it is now`;
   const failed = mine.find((r) => Number.isInteger(r.exitCode) && r.exitCode !== 0);
   if (failed) return `\`${failed.command}\` exited ${failed.exitCode}`;
   const masked = mine.find((r) => r.masked);
@@ -100,7 +108,10 @@ export function evaluate({ input, root, cfg, now = new Date(), git = true, tddLe
   // With no transcript the gate cannot know whether code was edited: that is could-not-measure,
   // whatever the wording — unless only listed wording is checked and this is none of it.
   const unmeasured = () => quiet(lexical.explicit || cfg.verify?.unrecognised !== 'silent' ? 'could-not-measure' : 'silent');
-  const transcript = event === 'SubagentStop' ? input.agent_transcript_path || input.transcript_path : input.transcript_path;
+  // A subagent is judged on its own transcript. Without one the parent's would answer for it —
+  // the parent's test run backing the subagent's claim — so that is could-not-measure.
+  const transcript = event === 'SubagentStop' ? input.agent_transcript_path : input.transcript_path;
+  if (event === 'SubagentStop' && !transcript) return quiet('could-not-measure');
 
   let data;
   let tail;
@@ -175,6 +186,9 @@ export function evaluate({ input, root, cfg, now = new Date(), git = true, tddLe
   if (profile.status === 'project-checks') limitations.push(`No stack was recognised and nothing is declared: the ${profile.checks.length} command(s) this project\'s CI runs were accepted as its checks.`);
   if (proof.proof === 'proved' && !proof.testId) limitations.push('Fail-first: a test run failed before the fix, but the failing test id could not be read from its output.');
   if (order.verdict === 'violation') limitations.push(`Test order: ${order.detail}.`);
+  // A check that passes after the turn changed what it checks proves less than it seems to.
+  const own = [...new Set(events.filter((e) => e.type === 'edit' && typeof e.file === 'string' && (isTestFile(e.file) || MANIFEST.test(posix(e.file)))).map((e) => posix(e.file)))];
+  if (own.length) limitations.push(`This turn also edited what its checks are defined by or made of (${own.slice(0, 5).join(', ').slice(0, 300)}): the passing run is of those files as they are now.`);
 
   let state = 'verified';
   let degraded = false;
@@ -233,10 +247,11 @@ export function evaluate({ input, root, cfg, now = new Date(), git = true, tddLe
     git: { commit: tree.commit, baseCommit: tree.baseCommit, changedFiles: tree.changedFiles },
     lastEdit: lastEdit ? { tool: lastEdit.tool, file: lastEdit.file === null ? null : posix(lastEdit.file).slice(0, 1000), at: lastEdit.at } : null,
     commands: runs.map((r) => ({ command: r.command, kind: r.kind, runner: r.runner, exitCode: r.exitCode, startedAt: r.at, startedAfterLastEdit: r.startedAfterLastEdit, tests: r.runner ? r.tests : null })),
-    testOrder: { level, verdict: order.verdict, detail: order.detail },
+    testOrder: boundedOrder({ level, verdict: order.verdict, detail: order.detail }),
     failFirst: proof,
     defects: defectRecords(`${turn.userText}\n${message}`, proof),
-    limitations,
+    // Text that began as a file name or a command is one line and fits the contract.
+    limitations: limitations.map((l) => oneLine(l, 500)),
     acceptedBy: null,
   };
   return { outcome: degraded ? 'degraded' : released ? 'released' : state, receipt, reason, advice, tdd: tddDecision(order, level), window: { bytesRead: tail.bytesRead, default: TAIL_BYTES } };
