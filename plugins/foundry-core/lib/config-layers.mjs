@@ -26,6 +26,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { LOCKS_KEY, getKey, hasKey, withKey, compareStrictness, looser } from './config-keys.mjs';
 
 export const STATE_DIR = '.foundry';
 export const TEAM_FILE = 'config.json';
@@ -161,4 +162,139 @@ export function personalLayerHit(abs, gated = gatedLayerFiles()) {
     if (dirs.includes(written) || dirs.includes(lands)) return entry;
   }
   return null;
+}
+
+/* ------------------------------------------------------------------ resolution (pure) */
+
+/** The layers a value can come from, lowest first. `managed` is above everything, locks included. */
+export const LAYER_ORIGINS = Object.freeze(['default', 'global', 'team', 'local', 'managed']);
+const PERSONAL = ['local', 'global'];
+const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const union = (a, b) => [...new Set([...(Array.isArray(a) ? a : []), ...(Array.isArray(b) ? b : [])])];
+
+/**
+ * The locks of the governing team files, per dotted key (ADR-0006 K3). `raw` is the value of the
+ * reserved `locks` key of one team file. A lock is `"locked"` or `{ "min": VALUE }`; anything else,
+ * and a `min` on a key that has no scalar order or names a value outside it, is reported and reads
+ * as `"locked"`: a lock is never misread open.
+ * @returns {{ locks: Array<{key: string, type: 'locked'|'min', value?: unknown}>, issues: string[] }}
+ */
+export function parseLocks(raw, registry, label = 'config.json') {
+  const locks = [];
+  const issues = [];
+  if (raw === undefined) return { locks, issues };
+  if (!isObject(raw)) {
+    issues.push(`${label}: "${LOCKS_KEY}" must be an object mapping a key to "locked" or { "min": VALUE }, got ${JSON.stringify(raw)}: no key is locked by it`);
+    return { locks, issues };
+  }
+  const byKey = new Map(registry.map((e) => [e.key, e]));
+  for (const [key, value] of Object.entries(raw)) {
+    if (key.startsWith('_')) continue;
+    const entry = byKey.get(key);
+    if (!entry) issues.push(`${label}: "${LOCKS_KEY}" names "${key}", which is not a setting Foundry knows: it is held at the team's value`);
+    if (value === 'locked') { locks.push({ key, type: 'locked' }); continue; }
+    const min = isObject(value) && Object.keys(value).length === 1 && Object.hasOwn(value, 'min') ? value.min : undefined;
+    const scalarOrder = entry && entry.kind === 'gate' && (Array.isArray(entry.order) || entry.order === 'smaller' || entry.order === 'scale');
+    const validMin = min !== undefined && scalarOrder
+      && (Array.isArray(entry.order) ? entry.order.includes(min) : entry.order === 'smaller' ? typeof min === 'number' && Number.isFinite(min) : typeof min === 'string');
+    if (validMin) { locks.push({ key, type: 'min', value: min }); continue; }
+    issues.push(`${label}: the lock on "${key}" must be "locked"${scalarOrder ? ' or { "min": VALUE } with a value the key accepts' : ''}, got ${JSON.stringify(value)}: it reads as "locked"`);
+    locks.push({ key, type: 'locked' });
+  }
+  return { locks, issues };
+}
+
+/** The leaves a layer object sets outside the registry: `ns.key` for an object, else the top-level key. */
+function extraLeaves(layer, covered) {
+  const out = [];
+  if (!isObject(layer)) return out;
+  for (const [top, value] of Object.entries(layer)) {
+    if (top.startsWith('_') || top === LOCKS_KEY || covered.has(top)) continue;
+    if (isObject(value)) for (const sub of Object.keys(value)) out.push(`${top}.${sub}`);
+    else out.push(top);
+  }
+  return out;
+}
+
+/**
+ * Resolve the layers into one configuration (ADR-0006 K2 to K5, with the maintainer's decisions of
+ * 2026-12-08). Pure: objects in, objects out; it reads no file.
+ *
+ * For every key the value in effect is the one from the nearest layer that sets it: local, else
+ * team, else global, else the default. A team lock bounds a personal value: a gate key may be
+ * stricter than the floor, never looser; a restricting list only grows; an exempting list and a
+ * preference stay the team's. A key the team does not lock is free, `enforcement: "off"` included.
+ * The managed layer is above all of it: a key it sets has that value, whatever anyone else says.
+ *
+ * @param {object} input
+ * @param {ReadonlyArray<object>} input.registry   entries of lib/config-keys.mjs (kernel, plus plugin keys)
+ * @param {object} input.team        the team position: a whole configuration, defaults included
+ * @param {(key: string) => boolean} input.teamSets  does any governing team file set this key?
+ * @param {Array<{key: string, type: string, value?: unknown}>} [input.locks]
+ * @param {object|null} [input.global]   the values the global file sets, already type-checked
+ * @param {object|null} [input.local]
+ * @param {object|null} [input.managed]
+ * @param {{scaleOrder?: string[]}} [input.ctx]
+ * @returns {{ config: object, keys: Array<object> }} `keys` has one row per key: value, origin
+ *   (one of LAYER_ORIGINS), lock ("free", "locked", "min"), loosened, refused[] and shadowed[].
+ */
+export function resolveLayers({ registry, team, teamSets, locks = [], global = null, local = null, managed = null, ctx = {} }) {
+  const layers = { local: isObject(local) ? local : null, global: isObject(global) ? global : null };
+  const top = isObject(managed) ? managed : null;
+  const covered = new Set(registry.map((e) => e.key.split('.')[0]));
+  const extras = [...new Set([layers.local, layers.global, top].flatMap((l) => extraLeaves(l, covered)))]
+    .map((key) => ({ key, kind: 'preference', order: null, unknown: true }));
+  let config = team;
+  const keys = [];
+
+  for (const entry of [...registry, ...extras]) {
+    const { key } = entry;
+    const teamValue = getKey(team, key);
+    const sets = { local: hasKey(layers.local, key), global: hasKey(layers.global, key), team: Boolean(teamSets(key)) };
+    const origin = sets.local ? 'local' : sets.team ? 'team' : sets.global ? 'global' : 'default';
+    const candidate = PERSONAL.includes(origin) ? getKey(layers[origin], key) : teamValue;
+    const row = { key, kind: entry.kind, value: candidate, origin, lock: 'free', team: teamValue, loosened: false, refused: [], shadowed: [] };
+    if (entry.unknown) row.unknown = true;
+    if (sets.global && origin !== 'global') row.shadowed.push({ layer: 'global', value: getKey(layers.global, key) });
+
+    const mine = locks.filter((l) => l.key === key);
+    if (mine.length) {
+      // Several locks on one key (nested governing directories): the strictest floor binds.
+      const floors = mine.map((l) => (l.type === 'min' ? l.value : teamValue));
+      const floor = floors.reduce((a, b) => (compareStrictness(entry, b, a, ctx) === 1 ? b : a));
+      const onlyMin = mine.every((l) => l.type === 'min');
+      row.lock = onlyMin ? 'min' : 'locked';
+      row.floor = floor;
+      if (PERSONAL.includes(origin)) {
+        const refuse = (reason) => { row.refused.push({ layer: origin, value: candidate, reason }); };
+        if (entry.order === 'more-entries') {
+          row.value = union(teamValue, candidate);
+          if (looser(entry, candidate, teamValue, ctx)) refuse('the team file locks this list: its entries stay, the personal ones are added');
+          row.origin = same(row.value, teamValue) ? 'team' : origin;
+        } else if (entry.kind !== 'gate' || entry.order === 'fewer-entries') {
+          if (!same(candidate, teamValue)) { refuse('locked by the team file'); row.value = teamValue; row.origin = 'team'; }
+        } else if (looser(entry, candidate, floor, ctx)) {
+          refuse(row.lock === 'min' ? `the team file locks it at a minimum of ${JSON.stringify(floor)}` : 'locked by the team file');
+          row.value = floor;
+          row.origin = 'team';
+        }
+      }
+    }
+    if (PERSONAL.includes(row.origin) && looser(entry, row.value, teamValue, ctx)) row.loosened = true;
+
+    if (top && hasKey(top, key)) {
+      const forced = getKey(top, key);
+      if (PERSONAL.includes(row.origin) && !same(row.value, forced)) row.refused.push({ layer: row.origin, value: row.value, reason: 'set by the managed file' });
+      else if (row.origin === 'team' && sets.team && !same(row.value, forced)) row.shadowed.push({ layer: 'team', value: row.value });
+      row.value = forced;
+      row.origin = 'managed';
+      row.lock = 'managed';
+      row.loosened = false;
+    }
+
+    if (!same(row.value, teamValue)) config = withKey(config, key, row.value);
+    keys.push(row);
+  }
+  return { config, keys };
 }
