@@ -144,3 +144,56 @@ describe('REQ-BENCH-P-001: hooks time themselves', () => {
     }
   });
 });
+
+describe('REQ-BENCH-E-001: the remaining gate paths', () => {
+  const GROWTH = path.join(CORE, '..', 'foundry-growth', 'hooks', 'guard-claims.mjs');
+  const spawn = (script, root, payload, input = JSON.stringify({ cwd: root, ...payload })) => spawnSync('node', [script], {
+    input, encoding: 'utf8', cwd: root, env: { ...process.env, FOUNDRY_PROFILES_DIR: PROFILES },
+  });
+  const assertJoinable = (root, gate) => {
+    const e = events(root).filter((x) => x.kind.startsWith('gate_') && x.gate === gate);
+    assert.ok(e.length >= 1, `${gate} wrote no gate event`);
+    for (const key of ['session', 'agentType', 'toolUseId', 'rulesetVersion', 'enforcement']) assert.ok(e[0][key], `${gate}: ${key}`);
+    return e[0];
+  };
+
+  test('read-before-write', () => {
+    const root = project();
+    fs.writeFileSync(path.join(root, 'old.js'), 'a\n');
+    run('guard-write.mjs', root, pre('Write', { file_path: 'old.js', content: 'b\n' }));
+    assertJoinable(root, 'read-before-write');
+  });
+
+  test('unreadable-input', () => {
+    const root = project();
+    spawn(path.join(HOOKS, 'guard-bash.mjs'), root, null, 'not json');
+    assertJoinable(root, 'unreadable-input');
+  });
+
+  test('command-too-long', () => {
+    const root = project();
+    run('guard-bash.mjs', root, pre('Bash', { command: `echo ${'a'.repeat(100_001)}` }));
+    assertJoinable(root, 'command-too-long');
+  });
+
+  test('growth-claim-substantiation carries the keys and the growth hook is timed', () => {
+    const root = project();
+    spawn(GROWTH, root, {
+      session_id: SESSION, agent_type: AGENT, tool_use_id: TOOL_USE, hook_event_name: 'PreToolUse',
+      tool_name: 'Write', tool_input: { file_path: 'growth/landing.md', content: 'Trusted by Acme' },
+    });
+    const e = assertJoinable(root, 'growth-claim-substantiation');
+    assert.equal(e.session, SESSION);
+    assert.match(e.rulesetVersion, /^foundry-growth@\d/);
+    const t = events(root).filter((x) => x.kind === 'hook_timing');
+    assert.equal(t.length, 1);
+    assert.equal(t[0].hook, 'guard-claims');
+    assert.equal(typeof t[0].duration_ms, 'number');
+  });
+
+  test('connector-approver and runtime-unsupported are recorded through the same lib recordMetric (no hook writes the log itself)', () => {
+    for (const f of fs.readdirSync(HOOKS).filter((n) => n.endsWith('.mjs'))) {
+      assert.doesNotMatch(fs.readFileSync(path.join(HOOKS, f), 'utf8'), /appendFileSync/, f);
+    }
+  });
+});

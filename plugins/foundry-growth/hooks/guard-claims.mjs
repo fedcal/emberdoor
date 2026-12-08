@@ -476,6 +476,23 @@ function joinKeys(root) {
   };
 }
 
+// M100: this hook times itself as foundry-core's hooks do (lib/foundry.mjs installHookTimer):
+// one `hook_timing` event, hook name, tool name, exit code and duration only.
+let timedRoot = '';
+process.once('exit', (code) => {
+  try {
+    if (!timedRoot) return;
+    let cfg = {};
+    try { cfg = JSON.parse(fs.readFileSync(path.join(timedRoot, '.foundry', 'config.json'), 'utf8')); } catch { /* defaults */ }
+    if (cfg.hookTiming === false) return;
+    recordMetric(timedRoot, {
+      kind: 'hook_timing', hook: 'guard-claims', event: joinText(joinContext.hook_event_name) || 'unknown',
+      tool: joinText(joinContext.tool_name) || 'none', exit: typeof code === 'number' ? code : 0,
+      duration_ms: Math.round(performance.now() * 10) / 10,
+    });
+  } catch { /* telemetry must never break a session */ }
+});
+
 function recordMetric(root, event) {
   try {
     const dir = path.join(root, '.foundry', 'metrics');
@@ -539,6 +556,7 @@ try {
   const policy = claimPolicy(typeof input.cwd === 'string' ? input.cwd : '');
   if (!policy || policy.off) silent();
   const { root } = policy;
+  timedRoot = root;
   // An override counts only when every governing .foundry/ has it: a planted nested
   // overrides.json must not suspend the gate on its own (review of c50b36c).
   if (policy.chain.every((d) => overridden(d, GATE))) silent();
