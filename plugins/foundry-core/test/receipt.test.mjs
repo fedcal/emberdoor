@@ -22,11 +22,11 @@ const all = (doc) => {
 };
 
 describe('receipt.v1: a fixture per state', () => {
-  test('the states are completed, verified, accepted and blocked', () => {
-    assert.deepEqual([...RECEIPT_STATES].sort(), ['accepted', 'blocked', 'completed', 'verified']);
+  test('the states are completed, verified, accepted, blocked and not-verified', () => {
+    assert.deepEqual([...RECEIPT_STATES].sort(), ['accepted', 'blocked', 'completed', 'not-verified', 'verified']);
   });
 
-  for (const state of ['completed', 'verified', 'accepted', 'blocked']) {
+  for (const state of ['completed', 'verified', 'accepted', 'blocked', 'not-verified']) {
     test(`${state}.json validates against the schema and the cross-field rules`, () => {
       const doc = fixture(state);
       assert.equal(doc.state, state);
@@ -139,5 +139,14 @@ describe('receipt.v1: the acceptance block is attached, never assumed (#218)', (
     const linked = linkRequirement(fixture('verified'), requirement, { met: ['AC-1'], unmet: [] });
     assert.equal(linked.acceptance.requirement, 'REQ-1');
     assert.deepEqual(receiptProblems(linked), []);
+  });
+});
+
+describe('receipt.v1: not-verified (M94 review M6)', () => {
+  test('a not-verified receipt says what was not verified, and is never reportable as done', () => {
+    const doc = fixture('not-verified');
+    assert.deepEqual(receiptProblems(doc), []);
+    assert.equal(reportableAsDone(doc), false);
+    assert.ok(receiptProblems({ ...doc, limitations: [] }).some((p) => p.startsWith('#/limitations')));
   });
 });

@@ -633,7 +633,7 @@ tutti gli schemi della directory; `handoff.v1` resta valido accanto a `handoff.v
 | `handoff.v2` | `schemas/handoff.v2.schema.json` | `schema`, `producedBy`, `to`, `wave`, `status`, `artifacts`, `summary` | 17 |
 | `pack.v2` | `schemas/pack.v2.schema.json` | `schema`, `pack`, `controls` | 7 |
 | `plan.v1` | `schemas/plan.v1.schema.json` | `schema`, `producedBy`, `goal`, `waves` | 6 |
-| `receipt.v1` | `schemas/receipt.v1.schema.json` | `schema`, `producedBy`, `createdAt`, `event`, `taskId`, `agent`, `session`, `state`, `reason`, `claim`, `git`, `lastEdit`, `commands`, `testOrder`, `failFirst`, `defects`, `limitations`, `acceptedBy` | 19 |
+| `receipt.v1` | `schemas/receipt.v1.schema.json` | `schema`, `producedBy`, `createdAt`, `event`, `taskId`, `agent`, `session`, `state`, `reason`, `claim`, `git`, `lastEdit`, `commands`, `testOrder`, `failFirst`, `defects`, `limitations`, `acceptedBy` | 21 |
 | `requirement.v1` | `schemas/requirement.v1.schema.json` | `schema`, `producedBy`, `id`, `kind`, `title`, `acceptanceCriteria`, `priority` | 10 |
 | `review.v1` | `schemas/review.v1.schema.json` | `schema`, `producedBy`, `target`, `dimension`, `verdict`, `findings`, `summary` | 8 |
 | `risk.v1` | `schemas/risk.v1.schema.json` | `schema`, `producedBy`, `id`, `title`, `category`, `probability`, `impactEur`, `mitigation`, `owner`, `status` | 14 |
@@ -848,7 +848,7 @@ proprietà aggiuntive rifiutate.
 | `taskId` | `string\|null` | sì | — |
 | `agent` | `string\|null` | sì | — |
 | `session` | `string\|null` | sì | — |
-| `state` | `string` | sì | `completed` \| `verified` \| `accepted` \| `blocked` |
+| `state` | `string` | sì | `completed` \| `verified` \| `accepted` \| `blocked` \| `not-verified` |
 | `reason` | `string\|null` | sì | length 0–2000 |
 | `claim` | `object` | sì | — |
 | `git` | `object` | sì | — |
@@ -860,6 +860,8 @@ proprietà aggiuntive rifiutate.
 | `defects` | `array<object>` | sì | — |
 | `limitations` | `array<string>` | sì | — |
 | `acceptedBy` | `string\|null` | sì | — |
+| `blocks` | `integer` | no | 0–∞ |
+| `turn` | `string\|null` | no | — |
 
 ### `requirement.v1` campi
 

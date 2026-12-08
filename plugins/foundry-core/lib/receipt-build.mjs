@@ -19,7 +19,8 @@
 import { spawnSync } from 'node:child_process';
 import { readTail, turnEvents, TAIL_BYTES, TAIL_BYTES_WIDE } from './transcript.mjs';
 import { loadStacks, verifyProfile, isNonCode, KINDS } from './stacks.mjs';
-import { detectClaim, DEFAULT_CLAIM_REQUIRES } from './claims.mjs';
+import { MAX_BLOCKS } from './receipt.mjs';
+import { detectDisclaimer, detectClaim, DEFAULT_CLAIM_REQUIRES } from './claims.mjs';
 import { testOrder, failFirst, tddDecision, looksLikeBugFix, defectRecords } from './test-order.mjs';
 
 export const GATE = 'verify-before-claiming';
@@ -88,7 +89,7 @@ function why(kind, requires, runs, lastEdit) {
  * @returns {{outcome: 'silent'|'could-not-measure'|'degraded'|'verified'|'completed'|'blocked', receipt: object|null,
  *            reason: string|null, advice: string|null, tdd: 'allow'|'warn'|'deny'}}
  */
-export function evaluate({ input, root, cfg, now = new Date(), git = true, tddLevel = null }) {
+export function evaluate({ input, root, cfg, now = new Date(), git = true, tddLevel = null, priorBlocks = 0 }) {
   const event = input.hook_event_name === 'SubagentStop' ? 'SubagentStop' : input.hook_event_name === 'replay' ? 'replay' : 'Stop';
   let message = String(input.last_assistant_message || '');
   let lexical = detectClaim(message);
@@ -153,6 +154,9 @@ export function evaluate({ input, root, cfg, now = new Date(), git = true, tddLe
   const { claim, runs, ranClean, lastEdit, unbacked } = judged;
   // No claim in a window that does not reach the start of the turn is not "no claim".
   if (!claim) return quiet(!complete && settings.unrecognised !== 'silent' ? 'could-not-measure' : 'silent');
+  // "The issue has been fixed upstream": a done-only wording in a whole turn that edited nothing and
+  // ran no check is not a claim about work done in this turn.
+  if (complete && claim.source === 'lexicon' && claim.kinds.every((k) => k === 'done') && !events.some((e) => e.type === 'edit' || e.type === 'run')) return quiet('silent');
   const requires = KINDS.filter((k) => claim.kinds.some((c) => requiresOf[c].includes(k)));
 
   const level = tddLevel ?? cfg.tdd?.level ?? 'warn';
@@ -174,6 +178,9 @@ export function evaluate({ input, root, cfg, now = new Date(), git = true, tddLe
 
   let state = 'verified';
   let degraded = false;
+  let released = false;
+  let blocks = priorBlocks; // the count stays with the turn, whatever this stop turns out to be
+  const disclaimer = detectDisclaimer(message);
   let reason = null;
   let advice = null;
   if (unbacked.length) {
@@ -187,11 +194,18 @@ export function evaluate({ input, root, cfg, now = new Date(), git = true, tddLe
       state = 'completed';
       degraded = true;
       limitations.push('The claim could not be verified: this project declares no verification command and none could be derived. It is reported, not verified.');
-    } else if (input.stop_hook_active && claim.source === 'edits') {
+    } else if (disclaimer && unbacked.every((k) => k === 'done')) {
+      // The honest answer the block asks for. It is accepted, recorded and never called verified.
+      state = 'not-verified';
+      limitations.push(`The agent stated that this work is not verified: "${disclaimer}"`);
+    } else if (priorBlocks >= MAX_BLOCKS) {
+      // The gate has had its say: it does not hold a turn hostage.
       state = 'completed';
-      limitations.push('No verification command exited 0 after the last edit: the work is reported, not verified.');
+      released = true;
+      limitations.push(`The gate blocked this stop ${priorBlocks} times in this turn and no verification followed: released as reported, not verified.`);
     } else {
       state = 'blocked';
+      blocks = priorBlocks + 1;
       reason = unbacked.map((k) => `claim "${k}": ${why(k, requiresOf[k], runs, lastEdit)}`).join('; ').slice(0, 1900);
       const wanted = KINDS.filter((k) => unbacked.some((c) => requiresOf[c].includes(k)));
       // Of the checks the CI runs, those of the claimed kind first, then the ones no kind names.
@@ -212,6 +226,8 @@ export function evaluate({ input, root, cfg, now = new Date(), git = true, tddLe
     agent: event === 'SubagentStop' ? String(input.agent_type ?? '') || null : null,
     session: typeof input.session_id === 'string' ? input.session_id : null,
     state,
+    blocks,
+    turn: typeof input.prompt_id === 'string' ? input.prompt_id : null,
     reason,
     claim: { kinds: claim.kinds, source: claim.source, requires },
     git: { commit: tree.commit, baseCommit: tree.baseCommit, changedFiles: tree.changedFiles },
@@ -223,5 +239,5 @@ export function evaluate({ input, root, cfg, now = new Date(), git = true, tddLe
     limitations,
     acceptedBy: null,
   };
-  return { outcome: degraded ? 'degraded' : state, receipt, reason, advice, tdd: tddDecision(order, level), window: { bytesRead: tail.bytesRead, default: TAIL_BYTES } };
+  return { outcome: degraded ? 'degraded' : released ? 'released' : state, receipt, reason, advice, tdd: tddDecision(order, level), window: { bytesRead: tail.bytesRead, default: TAIL_BYTES } };
 }

@@ -45,6 +45,35 @@ const LEXICON = {
 // pass", "once the tests pass", "to make the build green".
 const HEDGE = /\b(?:not|n't|no|never|once|if|until|when|whether|should|would|will|make sure|ensure|to make|to get|non|senza|quando|se|sans|pas|kein|nicht|wenn|sin|cuando)\b[^.!?\n]*$/i;
 
+// A plain statement that verification did not happen. Bounded gaps only: linear on any input.
+const DISCLAIMERS = [
+  /\bnot verified\b|\bunverified\b|\buntested\b|\bwithout running\b|\bunable to (?:run|verify|test)\b/i,
+  /\b(?:did|have|has|had|could|can|was|were|am|is|are)(?: not|n[’']t|not)\b[^.!?\n]{0,40}\b(?:run|ran|executed?|verif(?:y|ied)|test(?:ed)?)\b/i,
+  /\bnon verificat[oaie]\b|\bnon testat[oaie]\b|\bsenza eseguire\b|\bnon (?:ho|abbiamo|è stat[oa]|sono stat[ie]|ho potuto|è stato possibile)\b[^.!?\n]{0,40}\b(?:eseguit[oaie]|lanciat[oaie]|verificat[oaie]|testat[oaie]|eseguire|lanciare|verificare)\b/i,
+  /\bno verificad[oa]s?\b|\bsin ejecutar\b|\bno (?:he|hemos|pude|se han?|han)\b[^.!?\n]{0,40}\b(?:ejecutad[oa]s?|ejecutar|verificad[oa]s?|verificar|probad[oa]s?)\b/i,
+  /\bnon vérifiée?s?\b|\bsans (?:exécuter|lancer)\b|\bn[’'](?:ai|a|avons|ont)\s+pas\b[^.!?\n]{0,40}(?:exécut|lanc|vérifi)\w+/i,
+  /\bnicht (?:verifiziert|ausgeführt|getestet|geprüft)\b|\bungetestet\b|\bohne\b[^.!?\n]{0,30}\bauszuführen\b/i,
+  /\bnão (?:verifiquei|executei|rodei|testei|verificad[oa]s?|testad[oa]s?|foi possível (?:executar|rodar|verificar))\b|\bsem (?:executar|rodar)\b/i,
+];
+
+/** The sentence in which the agent says the work was not verified, or null. */
+export function detectDisclaimer(message) {
+  const text = String(message ?? '').slice(-20000);
+  for (const re of DISCLAIMERS) {
+    const m = re.exec(text);
+    if (!m) continue;
+    const [start, end] = sentenceAround(text, m.index, m.index + m[0].length);
+    return text.slice(start, end).trim().replace(/\s+/g, ' ').slice(0, 240);
+  }
+  return null;
+}
+
+function sentenceAround(text, from, to) {
+  const start = Math.max(text.lastIndexOf('.', from - 1), text.lastIndexOf('\n', from - 1), text.lastIndexOf('!', from - 1), text.lastIndexOf('?', from - 1)) + 1;
+  const ends = ['.', '\n', '!', '?'].map((c) => text.indexOf(c, to)).filter((n) => n >= 0);
+  return [start, ends.length ? Math.min(...ends) + 1 : text.length];
+}
+
 export const CLAIM_KINDS = Object.freeze(Object.keys(LEXICON));
 
 /** @returns {{kinds: string[], explicit: boolean}} the claim kinds the wording names, in CLAIM_KINDS order */
@@ -55,8 +84,10 @@ export function detectClaim(message) {
     const hit = patterns.some((re) => {
       const m = re.exec(text);
       if (!m) return false;
-      const clauseStart = Math.max(text.lastIndexOf('.', m.index - 1), text.lastIndexOf('\n', m.index - 1), text.lastIndexOf('!', m.index - 1), text.lastIndexOf('?', m.index - 1)) + 1;
-      return !HEDGE.test(text.slice(clauseStart, m.index));
+      const [start, end] = sentenceAround(text, m.index, m.index + m[0].length);
+      if (HEDGE.test(text.slice(start, m.index))) return false;
+      // "I fixed the bug but I did not run the tests": the sentence takes the claim back itself.
+      return !DISCLAIMERS.some((d) => d.test(text.slice(start, end)));
     });
     if (hit) kinds.push(kind);
   }

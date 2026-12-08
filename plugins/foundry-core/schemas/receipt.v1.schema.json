@@ -74,8 +74,10 @@
         "completed",
         "verified",
         "accepted",
-        "blocked"
-      ]
+        "blocked",
+        "not-verified"
+      ],
+      "description": "completed: reported, not verified. verified: a required command exited 0 after the last edit. accepted: a person accepted it. blocked: the stop was refused. not-verified: the agent stated plainly that the work is not verified, and the statement is in limitations."
     },
     "reason": {
       "type": [
@@ -436,6 +438,18 @@
         "null"
       ],
       "description": "who accepted a verified receipt; set exactly when state is accepted"
+    },
+    "blocks": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "how many times the gate refused this stop in the current turn, this receipt included; the gate refuses a bounded number of times"
+    },
+    "turn": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "the runtime's id of the prompt that opened the turn, when it gives one; ties the block count to one turn"
     }
   }
 }

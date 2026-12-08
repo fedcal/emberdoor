@@ -269,4 +269,86 @@ describe('M7 (#244): nothing to verify is not a completion claim', () => {
   });
 });
 
+describe('M6 (#243): the gate blocks a bounded number of times, and accepts an honest "not verified"', () => {
+  const kinds = (root, kind) => metrics(root).filter((e) => e.kind === kind).length;
+  const again = { stop_hook_active: true };
+
+  test('the statement the block asks for is accepted as a not-verified receipt, on the first stop', () => {
+    const root = project();
+    const out = stop(root, 'I fixed the bug but I did not run the tests: the sandbox has no network.', [user('fix it'), edit('src/a.js')]);
+    assert.equal(out?.decision, undefined);
+    const r = receipt(root);
+    assert.equal(r.state, 'not-verified');
+    assert.ok(r.limitations.some((l) => /did not run the tests/.test(l)), 'the limitation quotes what the agent said');
+    assert.equal(kinds(root, 'gate_not_verified'), 1);
+    assert.equal(kinds(root, 'gate_blocked'), 0);
+  });
+
+  test('a block names the marker, and the marker is accepted on the continuation — in any language around it', () => {
+    const root = project();
+    const entries = [user('fix it'), edit('src/a.js')];
+    const first = stop(root, 'Ho aggiornato il modulo.', entries);
+    assert.equal(first?.decision, 'block');
+    assert.match(first.reason, /Not verified:/);
+    assert.equal(stop(root, 'Not verified: npm test non è stato eseguito, la sandbox non ha rete.', entries, again)?.decision, undefined);
+    assert.equal(receipt(root).state, 'not-verified');
+    for (const text of ['Ho aggiornato il modulo, ma non ho eseguito i test.', 'Module mis à jour ; je n\'ai pas pu exécuter les tests.', 'Modul aktualisiert, die Tests wurden nicht ausgeführt.', 'Módulo actualizado, pero no he ejecutado las pruebas.']) {
+      const other = project();
+      assert.equal(stop(other, text, entries)?.decision, undefined, text);
+      assert.equal(receipt(other).state, 'not-verified', text);
+    }
+  });
+
+  test('a claim that tests pass is not undone by a disclaimer about something else', () => {
+    const root = project();
+    assert.equal(stop(root, 'All tests pass. Not verified: the linter.', [user('fix it'), edit('src/a.js')])?.decision, 'block');
+  });
+
+  for (const [label, message] of [['neutral wording', 'Ho aggiornato il modulo.'], ['an explicit claim', CLAIM]]) {
+    test(`${label}: blocked twice at most in a turn, then released with a warning, a metric and a limitation`, () => {
+      const root = project();
+      const entries = [user('fix it'), edit('src/a.js')];
+      assert.equal(stop(root, message, entries)?.decision, 'block');
+      assert.equal(receipt(root).blocks, 1);
+      const second = stop(root, message, entries, again);
+      assert.equal(second?.decision, 'block', 'the second stop does not pass as completed with nothing new');
+      assert.equal(receipt(root).blocks, 2);
+      for (let n = 0; n < 10; n += 1) {
+        const out = stop(root, message, entries, again);
+        assert.equal(out?.decision, undefined, `stop ${n + 3}`);
+        assert.match(out?.systemMessage ?? '', /not verified|without verification/i);
+      }
+      const r = receipt(root);
+      assert.equal(r.state, 'completed');
+      assert.ok(r.limitations.some((l) => /blocked this stop 2 times/.test(l)));
+      assert.equal(kinds(root, 'gate_blocked'), 2);
+      assert.equal(kinds(root, 'gate_blocks_exhausted'), 10);
+      assert.equal(stop(root, message, entries)?.decision, 'block', 'a new turn starts its own count');
+      assert.equal(receipt(root).blocks, 1);
+    });
+  }
+
+  test('evidence on the continuation is verified, not released', () => {
+    const root = project();
+    assert.equal(stop(root, CLAIM, [user('fix it'), edit('src/a.js')])?.decision, 'block');
+    assert.equal(stop(root, CLAIM, [user('fix it'), edit('src/a.js'), sh('npm test')], again), null);
+    assert.equal(receipt(root).state, 'verified');
+  });
+
+  for (const line of ['timeout 300 npm test', 'bash -c "npm test"', 'nice npm test', 'pnpm --filter web test', 'yarn workspace web test', 'gradle :app:test', 'docker compose run app npm test', 'npm exec jest', 'npx --yes jest --ci', 'env CI=1 time npm test']) {
+    test(`a truthful claim after a real passing run is verified: ${line}`, () => {
+      const root = project();
+      assert.equal(stop(root, CLAIM, [user('fix it'), edit('src/a.js'), sh(line)]), null);
+      assert.equal(receipt(root).state, 'verified');
+    });
+  }
+
+  test('a read-only answer is not a claim about this turn', () => {
+    const root = project();
+    for (const message of ['The issue has been fixed upstream in v2.3.0.', 'You wrote that all tests pass on your machine; I have not run them.']) {
+      assert.equal(stop(root, message, [user('what happened?'), sh('gh issue view 12')]), null, message);
+    }
+  });
+});
+
 export { user, call, edit, sh, run, stop, receipt, metrics, CLAIM, visible };

@@ -21,7 +21,7 @@
 import { readHookInput, projectRoot, config, decide, emit, noOpinion, recordMetric, foundryInitialised } from '../lib/foundry.mjs';
 import { phraseGate } from '../lib/verify-phrase.mjs';
 import { evaluate } from '../lib/receipt-build.mjs';
-import { writeReceipt } from '../lib/receipt.mjs';
+import { readReceipts, MAX_BLOCKS, writeReceipt } from '../lib/receipt.mjs';
 
 const GATE = 'verify-before-claiming';
 
@@ -44,9 +44,18 @@ if (cfg.verify.gate === 'phrase') {
 
 if (event === 'SubagentStop' && cfg.verify.subagents === false) noOpinion();
 
+const slot = event === 'SubagentStop' ? String(input.agent_id || input.agent_type || 'subagent') : 'main';
+// How often this stop was already refused in this turn. The count lives in the receipt the last
+// refusal wrote; a first stop (not a forced continuation) starts at zero.
+let priorBlocks = 0;
+if (input.stop_hook_active === true) {
+  const previous = readReceipts(root, input.session_id).find((r) => r.slot === slot)?.receipt;
+  const sameTurn = typeof previous?.turn === 'string' && typeof input.prompt_id === 'string' ? previous.turn === input.prompt_id : true;
+  if (previous && sameTurn && Number.isInteger(previous.blocks)) priorBlocks = previous.blocks;
+}
 let result;
 try {
-  result = evaluate({ input, root, cfg });
+  result = evaluate({ input, root, cfg, priorBlocks });
 } catch (err) {
   recordMetric(root, { kind: 'gate_could_not_measure', gate: GATE, note: String(err?.message ?? err).slice(0, 200) });
   noOpinion();
@@ -57,10 +66,13 @@ if (result.outcome === 'could-not-measure') {
   noOpinion();
 }
 
-const slot = event === 'SubagentStop' ? String(input.agent_id || input.agent_type || 'subagent') : 'main';
+let stored = true;
 try {
   writeReceipt(root, result.receipt, { session: input.session_id, slot });
-} catch { /* a receipt that cannot be stored still decides this turn */ }
+} catch (err) {
+  stored = false;
+  recordMetric(root, { kind: 'gate_could_not_measure', gate: GATE, note: `the receipt could not be stored: ${String(err?.message ?? err).slice(0, 160)}` });
+}
 if (result.tdd === 'warn') recordMetric(root, { kind: 'tdd_order_warning', gate: GATE, note: result.receipt.testOrder.detail });
 if (result.outcome === 'degraded') {
   // No declared command, no recognised stack, no CI step: nothing says what a check is here. The
@@ -68,7 +80,18 @@ if (result.outcome === 'degraded') {
   recordMetric(root, { kind: 'gate_could_not_measure', gate: GATE, note: 'no declared command, no recognised stack and no CI step: the claim was not verified' });
   emit({ systemMessage: `Foundry gate \`${GATE}\`: this turn ends as complete, and nothing could verify it — the project declares no verification command and none could be derived. Declare one under "verify": { "profiles": { "test": ["<command>"] } } in .foundry/config.json (see \`foundry doctor\`: verify profile).` });
 }
+if (result.outcome === 'not-verified') {
+  recordMetric(root, { kind: 'gate_not_verified', gate: GATE, ...(event === 'SubagentStop' ? { agent: input.agent_type } : {}) });
+  noOpinion();
+}
+if (result.outcome === 'released') {
+  recordMetric(root, { kind: 'gate_blocks_exhausted', gate: GATE, ...(event === 'SubagentStop' ? { agent: input.agent_type } : {}) });
+  emit({ systemMessage: `Foundry gate \`${GATE}\`: this turn ended without verification. The gate refused the stop ${MAX_BLOCKS} times and no passing check followed; the work is recorded as reported, not verified.` });
+}
 if (result.outcome !== 'blocked') noOpinion();
+// The count of refusals lives in the stored receipt. A refusal that cannot be counted could
+// repeat without bound, so it is not made.
+if (!stored) noOpinion();
 
 recordMetric(root, { kind: 'gate_blocked', gate: GATE, ...(event === 'SubagentStop' ? { agent: input.agent_type } : {}) });
 const subject = result.receipt.claim.source === 'lexicon'
@@ -77,4 +100,4 @@ const subject = result.receipt.claim.source === 'lexicon'
 decide(event, 'deny',
   `Foundry gate \`${GATE}\`: ${subject}, but no verification receipt backs it — ${result.reason}.\n` +
   `${result.advice}\n` +
-  'If the work is not verified, say so plainly instead of claiming it: state what was not run and why.');
+  `If the work is not verified, say so plainly instead of claiming it: write "Not verified:" followed by what was not run and why, and the stop is accepted as not verified. (Refusal ${result.receipt.blocks} of ${MAX_BLOCKS} for this turn.)`);

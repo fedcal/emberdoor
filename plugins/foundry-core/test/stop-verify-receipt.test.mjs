@@ -225,13 +225,20 @@ describe('a claim in wording no list contains', () => {
     assert.equal(stop(root, POLISH, [user('napraw to'), edit('src/a.js')]), null);
   });
 
-  test('on the continuation the gate forced, an unrecognised message passes as `completed`, an explicit claim does not', () => {
+  // M94 review M6 and I1 changed this on the maintainer's instruction: a turn with unrecognised
+  // wording no longer passes its second stop as `completed` with nothing new. It is refused
+  // twice at most, then released — still `completed`, never `verified`.
+  test('on the continuation the gate forced, an unrecognised message is refused again, then released as `completed`; an explicit claim is refused too', () => {
     const root = initRoot();
-    assert.equal(stop(root, POLISH, [user('napraw to'), edit('src/a.js')], { stop_hook_active: true }), null);
+    const entries = [user('napraw to'), edit('src/a.js')];
+    assert.equal(stop(root, POLISH, entries)?.decision, 'block');
+    assert.equal(stop(root, POLISH, entries, { stop_hook_active: true })?.decision, 'block');
+    assert.equal(stop(root, POLISH, entries, { stop_hook_active: true })?.decision, undefined);
     const receipt = receiptOf(root);
     assert.equal(receipt.state, 'completed', 'not verified: nothing may report it as done');
     assertConforms(receipt);
-    assert.equal(stop(root, 'Done — all tests pass.', [user('fix it'), edit('src/a.js')], { stop_hook_active: true })?.decision, 'block');
+    // In a turn of its own (the count above belongs to the turn that used it up).
+    assert.equal(stop(initRoot(), 'Done — all tests pass.', [user('fix it'), edit('src/a.js')], { stop_hook_active: true })?.decision, 'block');
   });
 });
 
