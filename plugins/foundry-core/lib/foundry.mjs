@@ -1050,15 +1050,69 @@ export function loadSchema(id, schemaDir) {
 
 /* ------------------------------------------------------------ hook plumbing */
 
-async function readStdinText() {
-  const chunks = [];
-  for await (const chunk of process.stdin) chunks.push(chunk);
-  return Buffer.concat(chunks).toString('utf8').trim();
+/**
+ * How long a hook waits for more stdin and how much it reads, when its declaration names nothing
+ * else. The deadline is an IDLE one: it restarts with every chunk that arrives. It stays well
+ * below the shortest timeout in hooks.json (5 s), because a hook Claude Code kills gives no
+ * answer, and for a gate no answer lets the call through.
+ */
+export const STDIN_DEFAULTS = Object.freeze({ idleMs: 2000, maxBytes: 32 * 1024 * 1024 });
+
+/**
+ * The limits the running hook declared under `stdin` in data/hook-registry.json (ROADMAP M95),
+ * found by the script's file name. A missing or malformed declaration reads as the defaults, so
+ * no hook is ever without a limit. No environment variable and no project file moves them.
+ */
+export function stdinLimits(script = process.argv[1]) {
+  try {
+    const file = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'data', 'hook-registry.json');
+    const declared = JSON.parse(fs.readFileSync(file, 'utf8')).hooks[path.basename(String(script))].stdin;
+    const ok = (v) => Number.isInteger(v) && v > 0;
+    if (ok(declared.idleMs) && ok(declared.maxBytes)) return { idleMs: declared.idleMs, maxBytes: declared.maxBytes };
+  } catch { /* the defaults then */ }
+  return { ...STDIN_DEFAULTS };
+}
+
+/**
+ * Read stdin to its end, inside the hook's limits. Rejects with `code: "STDIN_IDLE"` when no
+ * byte arrives for `idleMs` and the pipe is still open, and with `code: "STDIN_TOO_LARGE"` on the
+ * first byte past `maxBytes`; in both cases stdin is destroyed, so a hook that simply returns
+ * afterwards is not kept alive by the open pipe. The message of a limit error is safe to show:
+ * it holds numbers only, never payload text.
+ */
+function readStdinText({ idleMs, maxBytes } = stdinLimits()) {
+  return new Promise((resolve, reject) => {
+    const stdin = process.stdin;
+    const chunks = [];
+    let size = 0;
+    let settled = false;
+    let timer = null;
+    const settle = (err, text) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      if (!err) { resolve(text); return; }
+      try { stdin.destroy(); } catch { /* already closed */ }
+      reject(err);
+    };
+    const limit = (code, message) => Object.assign(new Error(message), { code });
+    timer = setTimeout(() => settle(limit('STDIN_IDLE', `stdin was not closed within ${idleMs} ms`)), idleMs);
+    stdin.on('data', (chunk) => {
+      if (settled) return;
+      size += chunk.length;
+      if (size > maxBytes) { settle(limit('STDIN_TOO_LARGE', `stdin is larger than the ${maxBytes}-byte limit this hook reads`)); return; }
+      chunks.push(typeof chunk === 'string' ? Buffer.from(chunk) : chunk);
+      timer.refresh();
+    });
+    stdin.on('end', () => settle(null, Buffer.concat(chunks).toString('utf8').trim()));
+    stdin.on('error', (err) => settle(err));
+  });
 }
 
 /**
  * The payload for a hook that must never block: context injection, ledgers, telemetry, Stop
- * and SubagentStop. Anything unreadable becomes `{}` and the hook degrades to no opinion.
+ * and SubagentStop. Anything unreadable becomes `{}` and the hook degrades to no opinion; so does
+ * a pipe that is never closed and a payload over the hook's cap (stdinLimits above).
  * A GATE must not use this — see readGateInput().
  */
 export async function readHookInput() {
@@ -1091,8 +1145,10 @@ export async function readGateInput() {
   let raw;
   try {
     raw = await readStdinText();
-  } catch {
-    return { input: {}, problem: 'stdin could not be read' };
+  } catch (err) {
+    // A pipe nobody closed, or a payload past the cap (M95): the gate did not see the call.
+    const atLimit = err && (err.code === 'STDIN_IDLE' || err.code === 'STDIN_TOO_LARGE');
+    return { input: {}, problem: atLimit ? err.message : 'stdin could not be read' };
   }
   if (!raw) return { input: {}, problem: 'stdin was empty' };
   let parsed;

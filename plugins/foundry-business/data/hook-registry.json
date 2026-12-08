@@ -30,6 +30,11 @@
       "failure": {
         "crash": "no-opinion",
         "unreadableInput": "no-opinion"
+      },
+      "stdin": {
+        "idleMs": 2000,
+        "maxBytes": 33554432,
+        "onLimit": "no-opinion"
       }
     }
   }

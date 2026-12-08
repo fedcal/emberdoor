@@ -27,6 +27,11 @@
       "failure": {
         "crash": "deny",
         "unreadableInput": "deny"
+      },
+      "stdin": {
+        "idleMs": 2000,
+        "maxBytes": 33554432,
+        "onLimit": "deny"
       }
     }
   }

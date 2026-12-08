@@ -21,8 +21,8 @@ if (problems.length) {
 const rows = registryRows(loaded.registrations);
 
 const T = {
-  en: { h: ['Hook', 'Plugin', 'Class', 'Registered on', 'Switch key', 'On a crash', 'On unreadable input'], none: 'none', all: 'every call' },
-  it: { h: ['Hook', 'Plugin', 'Classe', 'Registrato su', 'Chiave che lo spegne', 'In caso di crash', 'Con input illeggibile'], none: 'nessuna', all: 'ogni chiamata' },
+  en: { h: ['Hook', 'Plugin', 'Class', 'Registered on', 'Switch key', 'Input deadline and cap', 'On a crash', 'On unreadable input'], none: 'none', all: 'every call' },
+  it: { h: ['Hook', 'Plugin', 'Classe', 'Registrato su', 'Chiave che lo spegne', 'Scadenza e limite dell\'input', 'In caso di crash', 'Con input illeggibile'], none: 'nessuna', all: 'ogni chiamata' },
 };
 
 run({
@@ -33,6 +33,7 @@ run({
         code(r.id), code(r.plugin), code(r.class),
         `${code(r.event)}, ${r.matcher ? code(r.matcher) : t.all}`,
         r.keys.length ? r.keys.map(code).join(', ') : t.none,
+        r.stdin ? `${r.stdin.idleMs} ms, ${r.stdin.maxBytes / (1024 * 1024)} MiB` : t.none,
         code(r.crash), code(r.unreadableInput),
       ])),
     };

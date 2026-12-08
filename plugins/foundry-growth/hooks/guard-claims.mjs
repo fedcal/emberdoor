@@ -87,6 +87,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const GATE = 'growth-claim-substantiation';
 const MAX_SCAN = 200_000;   // chars actually pattern-matched; bounds worst-case work
@@ -278,21 +279,54 @@ function excerpt(text, at, len) {
 /* -------------------------------------------------------------- hook plumbing */
 
 /**
- * Read stdin completely. readFileSync(0) is synchronous and reliable on POSIX pipes; the
- * async iterator is the Windows-safe fallback. Either way, failure yields '' rather than throwing.
+ * How long this hook waits for more stdin and how much it reads (ROADMAP M95): the `stdin` limits
+ * it declares in data/hook-registry.json, or the defaults. Self-contained twin of foundry-core's
+ * stdinLimits(), because this plugin imports nothing from foundry-core.
  */
-async function readStdin() {
+const STDIN_DEFAULTS = Object.freeze({ idleMs: 2000, maxBytes: 32 * 1024 * 1024 });
+function stdinLimits() {
   try {
-    return fs.readFileSync(0, 'utf8');
-  } catch {
-    try {
-      const chunks = [];
-      for await (const chunk of process.stdin) chunks.push(chunk);
-      return Buffer.concat(chunks).toString('utf8');
-    } catch {
-      return '';
-    }
-  }
+    const self = fileURLToPath(import.meta.url);
+    const file = path.join(path.dirname(self), '..', 'data', 'hook-registry.json');
+    const declared = JSON.parse(fs.readFileSync(file, 'utf8')).hooks[path.basename(self)].stdin;
+    const ok = (v) => Number.isInteger(v) && v > 0;
+    if (ok(declared.idleMs) && ok(declared.maxBytes)) return { idleMs: declared.idleMs, maxBytes: declared.maxBytes };
+  } catch { /* the defaults then */ }
+  return { ...STDIN_DEFAULTS };
+}
+
+/**
+ * Read stdin to its end, inside the limits: `{ text, problem }`. `problem` is null unless the
+ * pipe stayed open with no byte arriving for `idleMs`, or the payload passed `maxBytes`; stdin is
+ * then destroyed so the open pipe cannot keep this process alive. A read error yields an empty
+ * text rather than throwing. The earlier readFileSync(0) blocked for as long as the pipe was open.
+ */
+function readStdin() {
+  const { idleMs, maxBytes } = stdinLimits();
+  return new Promise((resolve) => {
+    const stdin = process.stdin;
+    const chunks = [];
+    let size = 0;
+    let settled = false;
+    let timer = null;
+    const settle = (text, problem) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      if (problem) { try { stdin.destroy(); } catch { /* already closed */ } }
+      resolve({ text, problem });
+    };
+    timer = setTimeout(() => settle('', `stdin was not closed within ${idleMs} ms`), idleMs);
+    stdin.on('data', (chunk) => {
+      if (settled) return;
+      size += chunk.length;
+      if (size > maxBytes) { settle('', `stdin is larger than the ${maxBytes}-byte limit this hook reads`); return; }
+      chunks.push(typeof chunk === 'string' ? Buffer.from(chunk) : chunk);
+      timer.refresh();
+    });
+    stdin.on('end', () => settle(Buffer.concat(chunks).toString('utf8'), null));
+    stdin.on('error', () => settle('', null));
+  });
 }
 
 /**
@@ -354,7 +388,9 @@ const safeName = (v) => String(v).replace(/[^\w.-]/g, '').slice(0, 40);
  * be read as one. Self-contained twin of foundry-core's readGateInput().
  */
 async function readPayload() {
-  const raw = (await readStdin()).trim();
+  const { text, problem } = await readStdin();
+  if (problem) return { input: {}, problem };
+  const raw = text.trim();
   if (!raw) return { input: {}, problem: 'stdin was empty' };
   let parsed;
   try {

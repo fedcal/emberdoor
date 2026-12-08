@@ -188,30 +188,32 @@ La classe dice cosa può fare un hook, e cosa fa quando non riesce a fare il suo
 
 Le ultime due colonne sono provate da un test per ogni hook, eseguito sullo script reale.
 
+Ogni hook smette inoltre di leggere il proprio input a due limiti, dichiarati per hook nello stesso file: una scadenza di inattività (non arriva alcun byte per quel tempo e la pipe è ancora aperta) e un limite di dimensione. A uno dei due limiti un `gate` nega la chiamata, con un motivo che dice che l'input era illeggibile, e ogni altro hook non dà alcun parere. La scadenza è al massimo metà del timeout che `hooks.json` assegna all'hook, così un hook risponde prima che Claude Code lo fermi. Questi limiti sono fissi nel plugin: nessuna chiave di configurazione li modifica per ora, quindi non puoi abbassarli per il tuo progetto.
+
 <!-- gen:hook-registry -->
-| Hook | Plugin | Classe | Registrato su | Chiave che lo spegne | In caso di crash | Con input illeggibile |
-|---|---|---|---|---|---|---|
-| `action-ledger` | `foundry-business` | `record` | `PostToolUse`, `Bash\|Write\|Edit\|WebFetch` | `enforcement`, `business.actionLedger` | `no-opinion` | `no-opinion` |
-| `action-ledger` | `foundry-business` | `record` | `PostToolUse`, `mcp__.*` | `enforcement`, `business.actionLedger` | `no-opinion` | `no-opinion` |
-| `action-ledger` | `foundry-business` | `record` | `PostToolUseFailure`, `Bash\|Write\|Edit\|WebFetch` | `enforcement`, `business.actionLedger` | `no-opinion` | `no-opinion` |
-| `action-ledger` | `foundry-business` | `record` | `PostToolUseFailure`, `mcp__.*` | `enforcement`, `business.actionLedger` | `no-opinion` | `no-opinion` |
-| `action-ledger` | `foundry-business` | `record` | `PreSkillShellCommand`, `Bash\|PowerShell` | `enforcement`, `business.actionLedger` | `no-opinion` | `no-opinion` |
-| `session-start` | `foundry-core` | `context` | `SessionStart`, `startup\|resume\|clear\|compact\|fork` | nessuna | `no-opinion` | `no-opinion` |
-| `prompt-context` | `foundry-core` | `context` | `UserPromptSubmit`, ogni chiamata | nessuna | `no-opinion` | `no-opinion` |
-| `guard-bash` | `foundry-core` | `gate` | `PreToolUse`, `Bash` | `enforcement` | `deny` | `deny` |
-| `guard-bash` | `foundry-core` | `gate` | `PreToolUse`, `PowerShell` | `enforcement` | `deny` | `deny` |
-| `guard-write` | `foundry-core` | `gate` | `PreToolUse`, `Write\|Edit\|NotebookEdit` | `enforcement` | `deny` | `deny` |
-| `connector-gate` | `foundry-core` | `gate` | `PreToolUse`, `mcp__.*` | `enforcement`, `connectors.gate` | `deny` | `deny` |
-| `guard-bash` | `foundry-core` | `gate` | `PreSkillShellCommand`, `Bash` | `enforcement` | `deny` | `deny` |
-| `guard-bash` | `foundry-core` | `gate` | `PreSkillShellCommand`, `PowerShell` | `enforcement` | `deny` | `deny` |
-| `validate-contract` | `foundry-core` | `context` | `PostToolUse`, `Write\|Edit` | nessuna | `no-opinion` | `no-opinion` |
-| `track-read` | `foundry-core` | `record` | `PostToolUse`, `Read\|Grep\|Write\|Edit\|NotebookEdit` | nessuna | `no-opinion` | `no-opinion` |
-| `lateral-inject` | `foundry-core` | `context` | `SubagentStart`, ogni chiamata | `lateral.enabled` | `no-opinion` | `no-opinion` |
-| `subagent-firewall` | `foundry-core` | `stop-gate` | `SubagentStop`, ogni chiamata | `enforcement` | `no-opinion` | `no-opinion` |
-| `strike-check` | `foundry-core` | `stop-gate` | `SubagentStop`, ogni chiamata | `lateralStrike`, `lateral.enabled` | `no-opinion` | `no-opinion` |
-| `stop-verify` | `foundry-core` | `stop-gate` | `Stop`, ogni chiamata | `enforcement`, `verifyOnStop` | `no-opinion` | `no-opinion` |
-| `precompact-persist` | `foundry-core` | `context` | `PreCompact`, ogni chiamata | nessuna | `no-opinion` | `no-opinion` |
-| `session-end` | `foundry-core` | `record` | `SessionEnd`, ogni chiamata | nessuna | `no-opinion` | `no-opinion` |
-| `model-switch` | `foundry-core` | `record` | `PostModelSwitch`, ogni chiamata | nessuna | `no-opinion` | `no-opinion` |
-| `guard-claims` | `foundry-growth` | `gate` | `PreToolUse`, `Write\|Edit` | `enforcement`, `growth.claimGuard` | `deny` | `deny` |
+| Hook | Plugin | Classe | Registrato su | Chiave che lo spegne | Scadenza e limite dell'input | In caso di crash | Con input illeggibile |
+|---|---|---|---|---|---|---|---|
+| `action-ledger` | `foundry-business` | `record` | `PostToolUse`, `Bash\|Write\|Edit\|WebFetch` | `enforcement`, `business.actionLedger` | 2000 ms, 32 MiB | `no-opinion` | `no-opinion` |
+| `action-ledger` | `foundry-business` | `record` | `PostToolUse`, `mcp__.*` | `enforcement`, `business.actionLedger` | 2000 ms, 32 MiB | `no-opinion` | `no-opinion` |
+| `action-ledger` | `foundry-business` | `record` | `PostToolUseFailure`, `Bash\|Write\|Edit\|WebFetch` | `enforcement`, `business.actionLedger` | 2000 ms, 32 MiB | `no-opinion` | `no-opinion` |
+| `action-ledger` | `foundry-business` | `record` | `PostToolUseFailure`, `mcp__.*` | `enforcement`, `business.actionLedger` | 2000 ms, 32 MiB | `no-opinion` | `no-opinion` |
+| `action-ledger` | `foundry-business` | `record` | `PreSkillShellCommand`, `Bash\|PowerShell` | `enforcement`, `business.actionLedger` | 2000 ms, 32 MiB | `no-opinion` | `no-opinion` |
+| `session-start` | `foundry-core` | `context` | `SessionStart`, `startup\|resume\|clear\|compact\|fork` | nessuna | 2000 ms, 32 MiB | `no-opinion` | `no-opinion` |
+| `prompt-context` | `foundry-core` | `context` | `UserPromptSubmit`, ogni chiamata | nessuna | 2000 ms, 32 MiB | `no-opinion` | `no-opinion` |
+| `guard-bash` | `foundry-core` | `gate` | `PreToolUse`, `Bash` | `enforcement` | 2000 ms, 4 MiB | `deny` | `deny` |
+| `guard-bash` | `foundry-core` | `gate` | `PreToolUse`, `PowerShell` | `enforcement` | 2000 ms, 4 MiB | `deny` | `deny` |
+| `guard-write` | `foundry-core` | `gate` | `PreToolUse`, `Write\|Edit\|NotebookEdit` | `enforcement` | 2000 ms, 32 MiB | `deny` | `deny` |
+| `connector-gate` | `foundry-core` | `gate` | `PreToolUse`, `mcp__.*` | `enforcement`, `connectors.gate` | 2000 ms, 32 MiB | `deny` | `deny` |
+| `guard-bash` | `foundry-core` | `gate` | `PreSkillShellCommand`, `Bash` | `enforcement` | 2000 ms, 4 MiB | `deny` | `deny` |
+| `guard-bash` | `foundry-core` | `gate` | `PreSkillShellCommand`, `PowerShell` | `enforcement` | 2000 ms, 4 MiB | `deny` | `deny` |
+| `validate-contract` | `foundry-core` | `context` | `PostToolUse`, `Write\|Edit` | nessuna | 2000 ms, 32 MiB | `no-opinion` | `no-opinion` |
+| `track-read` | `foundry-core` | `record` | `PostToolUse`, `Read\|Grep\|Write\|Edit\|NotebookEdit` | nessuna | 2000 ms, 32 MiB | `no-opinion` | `no-opinion` |
+| `lateral-inject` | `foundry-core` | `context` | `SubagentStart`, ogni chiamata | `lateral.enabled` | 2000 ms, 32 MiB | `no-opinion` | `no-opinion` |
+| `subagent-firewall` | `foundry-core` | `stop-gate` | `SubagentStop`, ogni chiamata | `enforcement` | 2000 ms, 32 MiB | `no-opinion` | `no-opinion` |
+| `strike-check` | `foundry-core` | `stop-gate` | `SubagentStop`, ogni chiamata | `lateralStrike`, `lateral.enabled` | 2000 ms, 32 MiB | `no-opinion` | `no-opinion` |
+| `stop-verify` | `foundry-core` | `stop-gate` | `Stop`, ogni chiamata | `enforcement`, `verifyOnStop` | 2000 ms, 32 MiB | `no-opinion` | `no-opinion` |
+| `precompact-persist` | `foundry-core` | `context` | `PreCompact`, ogni chiamata | nessuna | 2000 ms, 32 MiB | `no-opinion` | `no-opinion` |
+| `session-end` | `foundry-core` | `record` | `SessionEnd`, ogni chiamata | nessuna | 2000 ms, 32 MiB | `no-opinion` | `no-opinion` |
+| `model-switch` | `foundry-core` | `record` | `PostModelSwitch`, ogni chiamata | nessuna | 2000 ms, 32 MiB | `no-opinion` | `no-opinion` |
+| `guard-claims` | `foundry-growth` | `gate` | `PreToolUse`, `Write\|Edit` | `enforcement`, `growth.claimGuard` | 2000 ms, 32 MiB | `deny` | `deny` |
 <!-- /gen:hook-registry -->
