@@ -18,7 +18,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { tokenize, parse, writeTargets, commandName, toPosix } from './switchboard-write.mjs';
+import { tokenize, parse, writeTargets, commandName, toPosix, isAbsolute, CD } from './switchboard-write.mjs';
 
 export const KINDS = Object.freeze(['test', 'build', 'lint', 'typecheck']);
 /** What a command in a receipt can be: a KIND, or `check` — a check the project defines whose kind nothing names. */
@@ -323,12 +323,47 @@ const SAFE_AFTER = new Set(['&&']);
  * background. A write in the same pipeline as a verification command is that command's output
  * (a log, a report), not an edit.
  */
+/* ------------------------------------------------------------------ PowerShell writes */
+
+// The guard's question is "could this touch a protected path", so writeTargets() offers every
+// operand of a write cmdlet. The gate's question is "which file was edited", and for a cmdlet the
+// content is an operand too: `Set-Content notes.md 'hello'` edits notes.md, not hello.
+const PS_WRITES = new Set(['set-content', 'sc', 'add-content', 'ac', 'out-file', 'new-item', 'ni', 'tee-object', 'clear-content', 'clc']);
+const PS_COPIES = new Set(['copy-item', 'cpi', 'move-item', 'mi']);
+const PS_PATH = ['-path', '-literalpath', '-filepath', '-pspath', '-lp'];
+const PS_VALUED = new Set([...PS_PATH, '-destination', '-name', '-value', '-itemtype', '-type', '-encoding', '-inputobject', '-filter', '-include', '-exclude', '-width', '-stream', '-credential', '-variable']);
+/** A path the command line does not spell out: a variable, an expression, a substitution. */
+const UNKNOWN_FILE = Symbol('unknown file');
+
+/**
+ * The file a PowerShell write cmdlet writes. undefined: not such a cmdlet. UNKNOWN_FILE: it is
+ * one, and the path is a variable or an expression — an edit all the same, of a file not known.
+ */
+function powershellTarget(seg) {
+  const copies = PS_COPIES.has(seg.name);
+  if (!copies && !PS_WRITES.has(seg.name)) return undefined;
+  const named = {};
+  const positional = [];
+  for (let i = 0; i < seg.args.length; i += 1) {
+    const key = seg.args[i].toLowerCase();
+    if (PS_VALUED.has(key)) { named[key] = seg.args[i + 1]; i += 1; continue; }
+    if (/^-[a-z]/.test(key)) continue; // a switch: -Force, -NoNewline, -Append
+    positional.push(seg.args[i]);
+  }
+  const source = PS_PATH.map((o) => named[o]).find((v) => v !== undefined);
+  let target = copies ? named['-destination'] ?? positional[source === undefined ? 1 : 0] : source ?? positional[0];
+  if (!copies && named['-name'] !== undefined) target = `${String(source ?? positional[0] ?? '.').replace(/[\\/]+$/, '')}/${named['-name']}`;
+  if (typeof target !== 'string' || target === '' || /[$()`{}*?]|^@|￾|￿/.test(target)) return UNKNOWN_FILE;
+  return target;
+}
+
 export function commandEvents(line, { data = loadStacks(), profiles = null, checks = null } = {}) {
   let tokenised;
   try { tokenised = tokenize(String(line ?? '')); } catch { return []; }
   const { segments, meta } = tokenised;
   const segs = segments.map((ws) => parse(ws));
   const state = { cwd: '' };
+  const here = (t) => (state.cwd && !isAbsolute(t) ? path.posix.join(state.cwd, t) : t);
   let pipefail = false;
   let errexit = false;
   const events = [];
@@ -345,10 +380,22 @@ export function commandEvents(line, { data = loadStacks(), profiles = null, chec
       }
       const v = classify(seg, data, profiles, checks);
       if (v) { verifies.push({ ...v, at: j }); continue; }
+      // Enough of `cd` to name the file of `Set-Location src; Set-Content a.ps1 …`.
+      if (CD.has(seg.name) && seg.operands.length === 1 && !/[$()`*?~-]/.test(seg.operands[0][0] ?? '$')) {
+        const to = toPosix(seg.operands[0]);
+        state.cwd = isAbsolute(to) ? to : path.posix.join(state.cwd, to);
+        continue;
+      }
+      const ps = powershellTarget(seg);
+      if (ps !== undefined) {
+        written = ps === UNKNOWN_FILE ? UNKNOWN_FILE : here(toPosix(ps));
+        for (const t of seg.found) if (t) written = here(toPosix(t));
+        continue;
+      }
       let targets = [];
       try { targets = writeTargets(seg, state); } catch { targets = []; }
       const file = targets.map(([t]) => toPosix(String(t ?? ''))).filter((t) => t && t !== '.' && !/^(?:nul|con|\$null)$/i.test(t) && !data.scratchPrefixes.some((p) => t.startsWith(p))).pop();
-      if (file) written = file;
+      if (file) written = here(file);
     }
     if (verifies.length) {
       let masked = meta[segs.length - 1].end === '&';
@@ -363,7 +410,7 @@ export function commandEvents(line, { data = loadStacks(), profiles = null, chec
         events.push({ type: 'verify', kind: v.kind, runner: v.runner, command: segments[v.at].join(' ').slice(0, MAX_COMMAND), masked });
       }
     } else if (written) {
-      events.push({ type: 'write', file: written });
+      events.push({ type: 'write', file: written === UNKNOWN_FILE ? null : written });
     }
     i = end + 1;
   }

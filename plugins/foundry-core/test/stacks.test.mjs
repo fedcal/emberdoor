@@ -287,3 +287,45 @@ describe('foundry doctor: verify profile reports a state, it does not fail on an
     assert.match(check.detail, /node scripts\/validate-assets\.mjs/);
   });
 });
+
+describe('PowerShell writes are edits of the file they name (#214)', () => {
+  const CORPUS = path.join(HERE, 'fixtures', 'shell-writes.jsonl');
+  const rows = fs.readFileSync(CORPUS, 'utf8').trim().split('\n').map((l) => JSON.parse(l)).filter((r) => r.shell === 'powershell');
+  const writes = (line) => commandEvents(line, { data }).filter((e) => e.type === 'write').map((e) => e.file);
+
+  test('the M82 shell-write corpus has PowerShell forms to go by', () => {
+    assert.ok(rows.filter((r) => r.label === 'judgeable').length >= 16);
+  });
+
+  for (const row of rows.filter((r) => r.label === 'judgeable')) {
+    test(`${row.id} ${row.form}: the edit is of ${row.target}`, () => {
+      assert.deepEqual(writes(row.command), [row.target]);
+    });
+  }
+
+  test('a write whose path is a variable or an expression is an edit of a file not known, never of the content', () => {
+    for (const id of ['sw-502', 'sw-503']) {
+      const row = rows.find((r) => r.id === id);
+      const got = writes(row.command);
+      assert.ok(got.length <= 1, id);
+      for (const f of got) assert.equal(f, null, `${id}: ${row.command}`);
+    }
+    assert.deepEqual(writes("Set-Content $target 'x'"), [null]);
+    const known = rows.find((r) => r.id === 'sw-508'); // the content is a variable, the path is literal
+    assert.deepEqual(writes(known.command), [known.target]);
+  });
+
+  test('more forms: options in any case, aliases, switches, a named file under a directory', () => {
+    assert.deepEqual(writes("set-content -LITERALPATH src\\app.ps1 -value 'x' -NoNewline"), ['src/app.ps1']);
+    assert.deepEqual(writes("Add-Content -Value 'x' -Path docs/notes.md"), ['docs/notes.md']);
+    assert.deepEqual(writes("ac CHANGELOG.md '- fixed'"), ['CHANGELOG.md']);
+    assert.deepEqual(writes("ni src/new.ts -ItemType File -Force"), ['src/new.ts']);
+    assert.deepEqual(writes("New-Item -Path src -Name util.ts -ItemType File"), ['src/util.ts']);
+    assert.deepEqual(writes("Get-Content a.txt | Out-File -FilePath out/b.txt -Encoding utf8"), ['out/b.txt']);
+    assert.deepEqual(writes("Copy-Item -Path tpl/a.ts -Destination src/a.ts"), ['src/a.ts']);
+    assert.deepEqual(writes("mi old.ts src/new.ts"), ['src/new.ts']);
+    assert.deepEqual(writes("Clear-Content src/a.ts"), ['src/a.ts']);
+    assert.deepEqual(writes("Set-Location src; Set-Content a.ts 'x'; Set-Location ..; Set-Content b.ts 'y'"), ['src/a.ts', 'b.ts']);
+    assert.deepEqual(writes("Get-Content src/a.ts"), [], 'a read is not an edit');
+  });
+});

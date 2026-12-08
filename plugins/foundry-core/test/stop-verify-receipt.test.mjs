@@ -294,6 +294,34 @@ describe('switches and failure modes', () => {
   });
 });
 
+describe('PowerShell writes count as edits (#214)', () => {
+  const ps = (command, exit = 0) => sh(command, exit).map((e) => (e.message.content[0].type === 'tool_use' ? { ...e, message: { ...e.message, content: [{ ...e.message.content[0], name: 'PowerShell' }] } } : e));
+
+  test('a test run before a Set-Content of source is stale: blocked', () => {
+    const root = initRoot();
+    const out = stop(root, 'Done — all tests pass.', [user('fix it'), sh('npm test'), ps("Set-Content -Path src\\app.ts -Value 'export const a = 2;'")]);
+    assert.equal(out?.decision, 'block');
+    assert.match(out.reason, /src\/app\.ts/, 'the reason names the file, not its content');
+    assert.equal(receiptOf(root).lastEdit.file, 'src/app.ts');
+  });
+
+  test('the same write followed by a passing run is verified', () => {
+    const root = initRoot();
+    assert.equal(stop(root, 'Done — all tests pass.', [user('fix it'), ps("'export const a = 2;' | Out-File src/app.ts"), ps('npm test')]), null);
+    assert.equal(receiptOf(root).state, 'verified');
+  });
+
+  test('a PowerShell write of source with unrecognised wording is a completion claim', () => {
+    const root = initRoot();
+    assert.equal(stop(root, 'Ho aggiornato il modulo.', [user('fix it'), ps("Add-Content src/app.ts '// x'")])?.decision, 'block');
+  });
+
+  test('a PowerShell write of documentation is not: the content is not mistaken for a source file', () => {
+    const root = initRoot();
+    assert.equal(stop(root, 'Ho aggiornato le note.', [user('note it'), ps("Set-Content README.md 'export const a = 2;'")]), null);
+  });
+});
+
 describe('stack independence (#213)', () => {
   const CLAIM = 'Done — all tests pass.';
   const ZORB = { id: 'zorb', markers: ['zorb.toml'], profile: { test: 'zorb verify --all' }, recognise: { test: ['zorb verify'], lint: ['zorb tidy'] } };
