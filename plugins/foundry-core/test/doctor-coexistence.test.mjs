@@ -33,8 +33,6 @@ function write(file, body) {
 function setup(cli = CLI) {
   const project = tmp('doctor-proj-');
   execFileSync('git', ['init', '-q'], { cwd: project });
-  // A stack marker: with none, doctor's verify-profile line is could-not-measure and the run exits 2 (M94).
-  fs.writeFileSync(path.join(project, 'go.mod'), 'module example.test\n');
   const home = tmp('doctor-home-');
   const env = { HOME: home, USERPROFILE: home };
   run(cli, project, ['init'], env);

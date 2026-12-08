@@ -215,10 +215,11 @@ function configDefaults() {
     // 'block' also denies every gated call. The default is 'warn'.
     runtime: { unsupported: 'warn' }, // 'warn' | 'block'
     // M94: the completion gate. `gate` selects the receipt gate or the phrase gate it replaced;
-    // `profiles` corrects the detected verify commands by hand; `claims` says which command kinds
+    // `profiles` declares the project's verify commands and comes before any detection; `stacks`
+    // adds a stack without touching a plugin file; `claims` says which command kinds
     // back which claim kind; `unrecognised` is what a turn that edited code means when its final
     // message matches no known claim; `subagents` covers SubagentStop.
-    verify: { gate: 'receipt', profiles: {}, claims: {}, unrecognised: 'claim', subagents: true },
+    verify: { gate: 'receipt', profiles: {}, stacks: [], claims: {}, unrecognised: 'claim', subagents: true },
     // M94: test-order evidence. It warns and never blocks (maintainer decision, 2026-12-08).
     tdd: { level: 'warn', failFirst: true },
   };
@@ -229,10 +230,19 @@ const CLAIM_KINDS = [...VERIFY_KINDS, 'done'];
 const stringList = (v) => Array.isArray(v) && v.every((x) => typeof x === 'string' && x.trim() !== '');
 function validVerify(v) {
   if (!isPlainObject(v)) return false;
-  const known = { gate: (x) => ['receipt', 'phrase'].includes(x), unrecognised: (x) => ['claim', 'silent'].includes(x), subagents: (x) => typeof x === 'boolean',
+  const known = { stacks: (x) => Array.isArray(x) && x.every(validStack), gate: (x) => ['receipt', 'phrase'].includes(x), unrecognised: (x) => ['claim', 'silent'].includes(x), subagents: (x) => typeof x === 'boolean',
     profiles: (x) => isPlainObject(x) && Object.entries(x).every(([k, list]) => VERIFY_KINDS.includes(k) && stringList(list)),
     claims: (x) => isPlainObject(x) && Object.entries(x).every(([k, list]) => CLAIM_KINDS.includes(k) && stringList(list) && list.length > 0 && list.every((kind) => VERIFY_KINDS.includes(kind))) };
   return Object.entries(v).every(([k, x]) => known[k]?.(x) === true);
+}
+/** One entry of `verify.stacks`: the shape of an entry of data/stacks.json; `profile.<kind>` may be a plain command. */
+function validStack(st) {
+  const cmd = (e) => (typeof e === 'string' ? e.trim() !== '' : isPlainObject(e) && typeof e.cmd === 'string' && e.cmd.trim() !== '');
+  const byKind = (o, ok) => o === undefined || (isPlainObject(o) && Object.entries(o).every(([k, x]) => VERIFY_KINDS.includes(k) && ok(x)));
+  return isPlainObject(st) && typeof st.id === 'string' && /^[a-z][a-z0-9-]*$/.test(st.id)
+    && stringList(st.markers) && st.markers.length > 0
+    && byKind(st.recognise, (x) => Array.isArray(x) && x.every(cmd))
+    && byKind(st.profile, (x) => cmd(x) || (Array.isArray(x) && x.every(cmd)));
 }
 function validTdd(v) {
   if (!isPlainObject(v)) return false;
@@ -288,7 +298,7 @@ const CONFIG_RULES = {
   // M94. A sub-key this list does not name is refused, as for `lateral`.
   verify: {
     check: validVerify,
-    expected: 'an object { "gate": "receipt"|"phrase", "profiles": { "test"|"build"|"lint"|"typecheck": ["<command>", ...] }, "claims": { "test"|"build"|"lint"|"typecheck"|"done": ["test"|"build"|"lint"|"typecheck", ...] }, "unrecognised": "claim"|"silent", "subagents": true|false }',
+    expected: 'an object { "gate": "receipt"|"phrase", "stacks": [{ "id": "<id>", "markers": ["<file>"], "profile": { "<kind>": "<command>" }, "recognise": { "<kind>": ["<command>"] } }], "profiles": { "test"|"build"|"lint"|"typecheck": ["<command>", ...] }, "claims": { "test"|"build"|"lint"|"typecheck"|"done": ["test"|"build"|"lint"|"typecheck", ...] }, "unrecognised": "claim"|"silent", "subagents": true|false }',
   },
   tdd: {
     check: validTdd,

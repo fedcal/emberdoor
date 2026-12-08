@@ -36,8 +36,6 @@ const norm = (proj) => (s) => s
 function project(name) {
   const proj = path.join(base, name);
   fs.mkdirSync(proj);
-  // A stack marker: an empty directory has no stack, and `foundry doctor` then exits 2 on its verify-profile line (M94).
-  fs.writeFileSync(path.join(proj, 'package.json'), `${JSON.stringify({ name: 'acme-api', private: true, scripts: { test: 'node --test' } }, null, 2)}\n`);
   const n = norm(proj);
   const spawn = (file, args, input) => {
     const r = spawnSync(process.execPath, [file, ...args], { cwd: proj, env: env(proj), encoding: 'utf8', input, timeout: 60000 });

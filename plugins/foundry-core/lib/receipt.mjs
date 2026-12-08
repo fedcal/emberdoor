@@ -35,7 +35,7 @@ export function receiptProblems(r) {
   if (r.state === 'accepted' && !named) problems.push('#/acceptedBy: an accepted receipt names who accepted it');
   if (r.state !== 'accepted' && r.acceptedBy !== null && r.acceptedBy !== undefined) problems.push('#/acceptedBy: only an accepted receipt names an acceptor');
   if (DONE.has(r.state)) {
-    const backed = commands.some((c) => c.exitCode === 0 && c.startedAfterLastEdit === true && (!requires.length || requires.includes(c.kind)));
+    const backed = commands.some((c) => c.exitCode === 0 && c.startedAfterLastEdit === true && (!requires.length || c.kind === 'check' || requires.includes(c.kind)));
     if (!backed) problems.push(`#/commands: a ${r.state} receipt needs a command of a required kind (${requires.join(', ') || 'any'}) that exited 0 after the last edit`);
     if (list(acceptance.unmet).length) problems.push(`#/acceptance/unmet: a ${r.state} receipt has no unmet criterion (${list(acceptance.unmet).join(', ')})`);
   }

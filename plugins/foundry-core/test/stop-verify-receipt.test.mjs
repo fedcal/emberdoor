@@ -294,6 +294,83 @@ describe('switches and failure modes', () => {
   });
 });
 
+describe('stack independence (#213)', () => {
+  const CLAIM = 'Done — all tests pass.';
+  const ZORB = { id: 'zorb', markers: ['zorb.toml'], profile: { test: 'zorb verify --all' }, recognise: { test: ['zorb verify'], lint: ['zorb tidy'] } };
+  const metrics = (root) => fs.readFileSync(path.join(root, '.foundry', 'metrics', 'events.jsonl'), 'utf8').trim().split('\n').map((l) => JSON.parse(l));
+
+  test('an invented stack declared in verify.stacks: its test command backs the claim, its lint does not', () => {
+    const root = initRoot({ verify: { stacks: [ZORB] } }, { 'zorb.toml': 'name = "x"\n' });
+    assert.equal(stop(root, CLAIM, [user('fix it'), edit('src/a.zb'), sh('zorb verify --all')]), null);
+    assert.equal(receiptOf(root).state, 'verified');
+    const out = stop(root, CLAIM, [user('fix it'), edit('src/a.zb'), sh('zorb tidy')]);
+    assert.equal(out?.decision, 'block');
+    assert.match(out.reason, /zorb verify --all/, 'the reason names the command the project declared');
+  });
+
+  test('declared commands (verify.profiles) are honoured first, for any stack', () => {
+    const root = initRoot({ verify: { profiles: { test: ['./prove.sh --all'] } } }, { 'notes.txt': 'x' });
+    assert.equal(stop(root, CLAIM, [user('fix it'), edit('src/a.zb'), sh('./prove.sh --all')]), null);
+    assert.equal(stop(root, CLAIM, [user('fix it'), edit('src/a.zb'), sh('./prove.sh')])?.decision, 'block', 'not the declared command');
+  });
+
+  test('no stack, nothing declared: a command the CI runs, exit 0, after the last edit, backs the claim', () => {
+    const root = initRoot(null, { 'notes.txt': 'x' });
+    fs.mkdirSync(path.join(root, '.github', 'workflows'), { recursive: true });
+    fs.writeFileSync(path.join(root, '.github', 'workflows', 'ci.yml'), 'jobs:\n  a:\n    steps:\n      - run: ./quux glorp --strict\n');
+    assert.equal(stop(root, CLAIM, [user('fix it'), edit('src/a.zb'), sh('./quux glorp --strict')]), null);
+    const receipt = receiptOf(root);
+    assert.equal(receipt.state, 'verified');
+    assert.equal(receipt.commands[0].kind, 'check');
+    assert.ok(receipt.limitations.some((l) => /CI runs/.test(l)), 'the receipt says which rule accepted the command');
+    assertConforms(receipt);
+    for (const entries of [[user('fix it'), sh('./quux glorp --strict'), edit('src/a.zb')], [user('fix it'), edit('src/a.zb'), sh('./quux glorp --strict', 3)], [user('fix it'), edit('src/a.zb'), sh('./quux other')]]) {
+      const out = stop(root, CLAIM, entries);
+      assert.equal(out?.decision, 'block');
+      assert.match(out.reason, /quux glorp --strict/);
+    }
+  });
+
+  describe('no stack, nothing declared, no CI: what can still be measured decides', () => {
+    const warned = (root, out) => {
+      assert.equal(out?.decision, undefined, 'not blocked');
+      assert.match(out?.systemMessage ?? '', /verify-before-claiming/);
+      assert.match(out.systemMessage, /verify.*profiles/);
+      assert.equal(metrics(root).filter((e) => e.kind === 'gate_could_not_measure' && e.gate === 'verify-before-claiming').length, 1);
+      assert.equal(metrics(root).some((e) => e.kind === 'gate_blocked'), false);
+      const receipt = receiptOf(root);
+      assert.equal(receipt.state, 'completed', 'recorded as reported, never as verified');
+      assertConforms(receipt);
+    };
+
+    test('an explicit claim and no command at all after the last edit: blocked — "nothing ran" needs no stack', () => {
+      for (const entries of [[user('fix it'), edit('src/a.zb')], [user('fix it'), sh('./prove.sh'), edit('src/a.zb')], [user('fix it'), edit('src/a.zb'), sh('./prove.sh', 1)]]) {
+        const root = initRoot(null, { 'notes.txt': 'x' });
+        const out = stop(root, CLAIM, entries);
+        assert.equal(out?.decision, 'block', JSON.stringify(entries).slice(0, 200));
+        assert.match(out.reason, /verify.*profiles/, 'the advice names the configuration, not a stack');
+        assert.equal(stop(root, CLAIM, entries, { stop_hook_active: true })?.decision, 'block', 'and again on the continuation');
+      }
+    });
+
+    test('an explicit claim after a command the gate cannot classify ended cleanly: warned, could-not-measure', () => {
+      const root = initRoot(null, { 'notes.txt': 'x' });
+      warned(root, stop(root, CLAIM, [user('fix it'), edit('src/a.zb'), sh('./prove.sh --all')]));
+    });
+
+    test('an edit and wording in no list: warned, could-not-measure — neither a block nor silence', () => {
+      const root = initRoot(null, { 'notes.txt': 'x' });
+      warned(root, stop(root, 'Ho sistemato il parser.', [user('fix it'), edit('src/a.zb')]));
+    });
+  });
+
+  test('in that mode a command the shipped data recognises still verifies', () => {
+    const root = initRoot(null, { 'notes.txt': 'x' });
+    assert.equal(stop(root, CLAIM, [user('fix it'), edit('src/a.rs'), sh('cargo test')]), null);
+    assert.equal(receiptOf(root).state, 'verified');
+  });
+});
+
 describe('SubagentStop: a completion claim without a verified receipt', () => {
   const sub = (root, message, entries, extra = {}) => runHook('stop-verify.mjs', {
     hook_event_name: 'SubagentStop', agent_id: 'agent-7', agent_type: 'foundry-dev:spring-engineer',

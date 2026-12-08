@@ -56,9 +56,6 @@ export function runOnce({ steps = STEPS, execPath = process.execPath } = {}) {
   // realpath: macOS reports the temp directory as /var/... for /private/var/...; Windows can hand back an
   // 8.3 short name. The CLI canonicalises its root, so the directory we pin must be the canonical one.
   const dir = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'foundry-quickstart-')));
-  // The quickstart is followed inside a project. An empty directory has no stack, and `foundry doctor`
-  // then exits 2 on its verify-profile line (M94): this is the smallest project that has one.
-  fs.writeFileSync(path.join(dir, 'package.json'), `${JSON.stringify({ name: 'quickstart', private: true, scripts: { test: 'node --test' } }, null, 2)}\n`);
   try {
     // `foundry doctor` exits 2 when it cannot read the Claude Code version (M95 preflight). A person
     // following the quickstart runs it inside Claude Code, which sets AI_AGENT; a CI runner has no

@@ -21,6 +21,8 @@ import { fileURLToPath } from 'node:url';
 import { tokenize, parse, writeTargets, commandName, toPosix } from './switchboard-write.mjs';
 
 export const KINDS = Object.freeze(['test', 'build', 'lint', 'typecheck']);
+/** What a command in a receipt can be: a KIND, or `check` — a check the project defines whose kind nothing names. */
+export const RUN_KINDS = Object.freeze([...KINDS, 'check']);
 export const STACKS_FILE = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'data', 'stacks.json');
 const MAX_READ = 512 * 1024;
 const MAX_COMMAND = 500;
@@ -63,6 +65,107 @@ export function loadStacks(file = STACKS_FILE) {
   };
   if (file === STACKS_FILE) cached = data;
   return data;
+}
+
+/**
+ * The data with the project's own stacks ahead of it. `verify.stacks` in .foundry/config.json is
+ * a list of entries shaped like those of data/stacks.json (`profile.<kind>` may also be a plain
+ * command string): a stack is added without touching a plugin file, and one with the id of a
+ * shipped stack replaces it. The configuration file is write-gated, so an agent cannot declare
+ * `true` to be the project's test command.
+ */
+export function stacksFor(cfg = {}, data = loadStacks()) {
+  const own = Array.isArray(cfg?.verify?.stacks) ? cfg.verify.stacks.filter((x) => isObject(x) && typeof x.id === 'string') : [];
+  if (!own.length) return data;
+  const stacks = own.map((stack) => ({
+    ...stack,
+    markers: Array.isArray(stack.markers) ? stack.markers : [],
+    recognise: isObject(stack.recognise) ? stack.recognise : {},
+    profile: Object.fromEntries(Object.entries(isObject(stack.profile) ? stack.profile : {}).map(([kind, v]) => [kind,
+      (Array.isArray(v) ? v : [v]).map((e) => (typeof e === 'string' ? { cmd: e } : e)).filter((e) => typeof e?.cmd === 'string')])),
+  }));
+  const ids = new Set(stacks.map((x) => x.id));
+  const patterns = [];
+  for (const stack of stacks) {
+    for (const [kind, entries] of Object.entries(stack.recognise)) {
+      if (!KINDS.includes(kind) || !Array.isArray(entries)) continue;
+      for (const entry of entries) if (typeof entry === 'string' || typeof entry?.cmd === 'string') patterns.push(compile(entry, kind, stack.id));
+    }
+    // What a stack proposes it also recognises: declaring the command once is enough.
+    for (const [kind, entries] of Object.entries(stack.profile)) {
+      if (KINDS.includes(kind)) for (const e of entries) patterns.push(compile(e.cmd, kind, stack.id));
+    }
+  }
+  patterns.sort((x, y) => y.rest.length - x.rest.length);
+  return { ...data, stacks: [...stacks, ...data.stacks.filter((x) => !ids.has(x.id))], patterns: [...patterns, ...data.patterns.filter((x) => !ids.has(x.stack))] };
+}
+
+/* ------------------------------------------------------------------ the stack-neutral rule */
+
+const MAX_WORKFLOWS = 20;
+const MAX_CHECKS = 200;
+
+/** The shell text of every `run:` step of a GitHub workflow and every `script:` item of a GitLab pipeline. */
+function ciCommands(text, gitlab) {
+  const lines = text.split(/\r?\n/);
+  const out = [];
+  const indentOf = (l) => l.length - l.trimStart().length;
+  for (let i = 0; i < lines.length; i += 1) {
+    const m = gitlab ? /^(\s*)script:\s*$/.exec(lines[i]) : /^(\s*)(?:-\s+)?run:\s*(.*)$/.exec(lines[i]);
+    if (!m) continue;
+    const base = indentOf(lines[i]) + (/^\s*-\s/.test(lines[i]) ? 2 : 0);
+    const value = gitlab ? '|' : m[2].trim();
+    if (value && !/^[|>][+-]?\d*$/.test(value)) { out.push(value.replace(/^(['"])(.*)\1$/, '$2')); continue; }
+    if (!value) continue; // `run:` as a mapping key (defaults.run), not a step
+    const block = [];
+    for (i += 1; i < lines.length && (!lines[i].trim() || indentOf(lines[i]) > base - (gitlab ? 1 : 0)); i += 1) {
+      if (gitlab && indentOf(lines[i]) <= base && !/^\s*-\s/.test(lines[i])) break;
+      const text = gitlab ? lines[i].replace(/^\s*-\s+/, '').replace(/^(['"])(.*)\1$/, '$2') : lines[i].trim();
+      if (!text.startsWith('#')) block.push(text); // a shell comment is not a step
+    }
+    i -= 1;
+    out.push(value.startsWith('>') ? block.join(' ') : block.join('\n'));
+  }
+  return out;
+}
+
+/**
+ * The checks a project with no recognised stack defines for itself: the commands its CI runs.
+ * Set-up commands (`neutral.ignore` in the data) are not checks. Each is `{name, args, kind,
+ * command, source}`; kind is told from the words of the command, or is `check`.
+ */
+export function projectChecks(root, data = loadStacks()) {
+  const files = [];
+  try {
+    const dir = path.join(root, '.github', 'workflows');
+    for (const name of fs.readdirSync(dir).filter((n) => /\.ya?ml$/.test(n)).sort().slice(0, MAX_WORKFLOWS)) files.push([path.join(dir, name), `.github/workflows/${name}`, false]);
+  } catch { /* no workflows */ }
+  files.push([path.join(root, '.gitlab-ci.yml'), '.gitlab-ci.yml', true]);
+  const ignore = new Set(data.neutral?.ignore ?? []);
+  const words = data.neutral?.kindWords ?? {};
+  const checks = [];
+  const seen = new Set();
+  for (const [file, source, gitlab] of files) {
+    const text = readSmall(file);
+    if (text === null) continue;
+    for (const shell of ciCommands(text, gitlab)) {
+      let segments;
+      try { ({ segments } = tokenize(shell)); } catch { continue; }
+      for (const ws of segments) {
+        const seg = parse(ws);
+        // A step that cannot run outside the pipeline is not something a session can run to verify.
+        if (!/^[A-Za-z][A-Za-z0-9_.-]*$/.test(seg.name) || !/^(?:\.{0,2}\/)?[A-Za-z0-9_.\/-]+$/.test(ws.find((w) => commandName(w) === seg.name) ?? '') || ws.some((w) => /[`$()]/.test(w) || /^[?:+<>=!]+$/.test(w)) || ignore.has(seg.name) || ignore.has(`${seg.name} ${seg.operands[0] ?? ''}`.trim()) || ignore.has(`${seg.name} ${seg.args.slice(0, 2).join(' ')}`)) continue;
+        if (seg.args.some((x) => x === '--version' || x === '--help' || x === 'install' || x === 'login')) continue;
+        const command = [seg.name, ...seg.args].join(' ').slice(0, MAX_COMMAND);
+        if (seen.has(command) || checks.length >= MAX_CHECKS) continue;
+        seen.add(command);
+        const tokens = new Set(command.toLowerCase().split(/[^a-z0-9-]+/).flatMap((t) => [t, ...t.split('-')]));
+        const kind = KINDS.find((k) => (words[k] ?? []).some((w) => tokens.has(w))) ?? 'check';
+        checks.push({ name: seg.name, args: seg.args, kind, command, source });
+      }
+    }
+  }
+  return checks;
 }
 
 /* ------------------------------------------------------------------ detection */
@@ -123,23 +226,30 @@ function stackCommands(root, stack) {
 }
 
 /**
- * The project's verify commands. `verify.profiles.<kind>` replaces what was detected for that
- * kind. status: "detected" (a stack was recognised), "configured" (none was, the commands come
- * from the configuration only) or "not-detected".
+ * What "verified" means in this project, in the order it is decided:
+ *   1. `verify.profiles.<kind>`: the commands the project declares. They replace anything detected.
+ *   2. a recognised stack: one of `verify.stacks`, then one of data/stacks.json.
+ *   3. neither ("project-checks"): the commands the project's CI runs (projectChecks).
+ *   4. none of those ("not-detected"): the gate cannot say what a check is here. It warns and
+ *      records could-not-measure; it does not block and it does not pass in silence.
+ * status: "detected" | "configured" | "project-checks" | "not-detected".
  */
-export function verifyProfile(root, cfg = {}, data = loadStacks()) {
+export function verifyProfile(root, cfg = {}, base = loadStacks()) {
+  const data = stacksFor(cfg, base);
   const stacks = detectStacks(root, data);
   const commands = Object.fromEntries(KINDS.map((k) => [k, []]));
   for (const stack of stacks) {
-    for (const [kind, cmd] of Object.entries(stackCommands(root, stack))) if (!commands[kind].includes(cmd)) commands[kind].push(cmd);
+    for (const [kind, cmd] of Object.entries(stackCommands(root, stack))) if (KINDS.includes(kind) && !commands[kind].includes(cmd)) commands[kind].push(cmd);
   }
   const configured = [];
   const profiles = isObject(cfg?.verify?.profiles) ? cfg.verify.profiles : {};
   for (const kind of KINDS) {
     if (Array.isArray(profiles[kind]) && profiles[kind].length) { commands[kind] = [...profiles[kind]]; configured.push(kind); }
   }
-  const status = stacks.length ? 'detected' : configured.length ? 'configured' : 'not-detected';
-  return { status, stacks: stacks.map((s) => s.id), commands, configured };
+  // The stack-neutral rule applies only where nothing else says what a check is.
+  const checks = !stacks.length && !configured.length ? projectChecks(root, data) : [];
+  const status = stacks.length ? 'detected' : configured.length ? 'configured' : checks.length ? 'project-checks' : 'not-detected';
+  return { status, stacks: stacks.map((s) => s.id), commands, configured, checks, data };
 }
 
 /* ------------------------------------------------------------------ classification */
@@ -181,7 +291,7 @@ function unwrap(name, args, wrappers) {
   return tokens.length ? [commandName(tokens[0]), tokens.slice(1)] : ['', []];
 }
 
-function classify(seg, data, profiles) {
+function classify(seg, data, profiles, checks) {
   if (!seg.name) return null;
   for (const kind of KINDS) {
     for (const configured of profiles?.[kind] ?? []) {
@@ -191,7 +301,9 @@ function classify(seg, data, profiles) {
   }
   const [name, args] = unwrap(seg.name, seg.args, data.wrappers);
   const hit = data.patterns.find((p) => matches(p, seg.name, seg.args)) ?? data.patterns.find((p) => matches(p, name, args));
-  return hit ? { kind: hit.kind, runner: hit.runner, stack: hit.stack } : null;
+  if (hit) return { kind: hit.kind, runner: hit.runner, stack: hit.stack };
+  const own = (checks ?? []).find((c) => c.name === seg.name && c.args.every((x, i) => seg.args[i] === x));
+  return own ? { kind: own.kind, runner: null, stack: null } : null;
 }
 
 function runnerOf(seg, data) {
@@ -211,7 +323,7 @@ const SAFE_AFTER = new Set(['&&']);
  * background. A write in the same pipeline as a verification command is that command's output
  * (a log, a report), not an edit.
  */
-export function commandEvents(line, { data = loadStacks(), profiles = null } = {}) {
+export function commandEvents(line, { data = loadStacks(), profiles = null, checks = null } = {}) {
   let tokenised;
   try { tokenised = tokenize(String(line ?? '')); } catch { return []; }
   const { segments, meta } = tokenised;
@@ -231,7 +343,7 @@ export function commandEvents(line, { data = loadStacks(), profiles = null } = {
         if (seg.args.includes('pipefail')) pipefail = true;
         if (seg.args.some((a) => a === 'errexit' || /^-[a-z]*e/.test(a))) errexit = true;
       }
-      const v = classify(seg, data, profiles);
+      const v = classify(seg, data, profiles, checks);
       if (v) { verifies.push({ ...v, at: j }); continue; }
       let targets = [];
       try { targets = writeTargets(seg, state); } catch { targets = []; }
@@ -286,7 +398,11 @@ export function failedTestIds(runner, output, data = loadStacks()) {
 
 /* ------------------------------------------------------------------ doctor */
 
-/** The `foundry doctor` line: ok, or could-not-measure when "verified" has no meaning here. */
+/**
+ * The `foundry doctor` line: what the completion gate accepts as verification here. An unknown
+ * stack is a state to report, not a failure to measure: the line is could-not-measure only when
+ * the data itself cannot be read.
+ */
 export function verifyProfileCheck(root, cfg = {}) {
   let profile;
   try {
@@ -294,17 +410,18 @@ export function verifyProfileCheck(root, cfg = {}) {
   } catch (err) {
     return { status: 'cnm', label: `verify profile: could-not-measure — data/stacks.json cannot be read (${err.message})` };
   }
-  // With the gate switched off nothing reads the profile, so its absence blocks nothing.
-  const gateOff = cfg.verifyOnStop === false || cfg.enforcement === 'off';
-  const unmeasured = gateOff ? 'note' : 'cnm';
-  const how = 'set "verify": { "profiles": { "test": ["<command>"] } } in .foundry/config.json';
-  if (profile.status === 'not-detected') {
-    return { status: unmeasured, label: `verify profile: not detected — no known stack at the project root and no verify.profiles; a completion claim cannot be verified here${gateOff ? ' (the gate is off)' : ''}`, detail: how };
-  }
+  const how = 'declare the commands: "verify": { "profiles": { "test": ["<command>"] } } in .foundry/config.json (or a whole stack under "verify": { "stacks": [...] })';
   const lines = KINDS.filter((k) => profile.commands[k].length).map((k) => `${k}: ${profile.commands[k].join(' | ')}${profile.configured.includes(k) ? ' (verify.profiles)' : ''}`);
-  const name = profile.stacks.length ? profile.stacks.join(', ') : 'configured';
+  if (profile.status === 'not-detected') {
+    return { status: 'note', label: 'verify profile: not detected — no declared command, no known stack and no CI step to go by; a completion claim is warned about and recorded as could-not-measure, not blocked', detail: how };
+  }
+  if (profile.status === 'project-checks') {
+    const shown = profile.checks.slice(0, 8).map((c) => `${c.kind}: ${c.command} (${c.source})`);
+    return { status: 'ok', label: `verify profile: no known stack; accepts the ${profile.checks.length} check(s) this project's CI runs`, detail: [...shown, profile.checks.length > 8 ? `… and ${profile.checks.length - 8} more` : '', `to be exact, ${how}`].filter(Boolean).join('\n') };
+  }
+  const name = profile.stacks.length ? profile.stacks.join(', ') : 'declared';
   if (!profile.commands.test.length) {
-    return { status: unmeasured, label: `verify profile: ${name} — no test command; "done" cannot be verified here`, detail: [...lines, how].join('\n') };
+    return { status: 'note', label: `verify profile: ${name} — no test command; a "done" claim needs one`, detail: [...lines, how].join('\n') };
   }
   return { status: 'ok', label: `verify profile: ${name} (${KINDS.filter((k) => profile.commands[k].length).join(', ')})`, detail: lines.join('\n') };
 }

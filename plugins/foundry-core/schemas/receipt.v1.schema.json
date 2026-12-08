@@ -225,8 +225,10 @@
               "test",
               "build",
               "lint",
-              "typecheck"
-            ]
+              "typecheck",
+              "check"
+            ],
+            "description": "check: a check the project itself defines (a step its CI runs) whose kind nothing names; it backs any claim, and is used only where no stack is recognised and no command is declared"
           },
           "runner": {
             "type": [

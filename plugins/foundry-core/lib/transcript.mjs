@@ -74,7 +74,7 @@ function outcome(result) {
  * events: `{type:'edit', tool, file, at}` and
  *         `{type:'run', kind, runner, command, exitCode, masked, at, tests, failed}`.
  */
-export function turnEvents(lines, { data, profiles = null } = {}) {
+export function turnEvents(lines, { data, profiles = null, checks = null } = {}) {
   const results = new Map();
   const calls = [];
   let reachedTurnStart = false;
@@ -110,7 +110,11 @@ export function turnEvents(lines, { data, profiles = null } = {}) {
       continue;
     }
     if (!SHELL_TOOLS.has(call.name) || end.ran === false) continue;
-    for (const part of commandEvents(call.input?.command ?? '', { data, profiles })) {
+    const parts = commandEvents(call.input?.command ?? '', { data, profiles, checks });
+    // A shell call that neither verifies nor writes is still a fact the gate can use without
+    // knowing the stack: something ran, and its result was or was not an error.
+    if (!parts.length) events.push({ type: 'shell', exitCode: end.exitCode, at });
+    for (const part of parts) {
       if (part.type === 'write') { events.push({ type: 'edit', tool: call.name, file: part.file, at }); continue; }
       events.push({
         type: 'run', kind: part.kind, runner: part.runner, command: part.command, masked: part.masked, at,

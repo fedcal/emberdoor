@@ -80,7 +80,7 @@ function why(kind, requires, runs, lastEdit) {
 
 /**
  * @param {{input: object, root: string, cfg: object, now?: Date, git?: boolean}} args
- * @returns {{outcome: 'silent'|'could-not-measure'|'verified'|'completed'|'blocked', receipt: object|null,
+ * @returns {{outcome: 'silent'|'could-not-measure'|'degraded'|'verified'|'completed'|'blocked', receipt: object|null,
  *            reason: string|null, advice: string|null, tdd: 'allow'|'warn'|'deny'}}
  */
 export function evaluate({ input, root, cfg, now = new Date(), git = true, tddLevel = null }) {
@@ -100,7 +100,8 @@ export function evaluate({ input, root, cfg, now = new Date(), git = true, tddLe
     return unmeasured();
   }
   const profile = verifyProfile(root, cfg, data);
-  const read = (t) => turnEvents(t.lines, { data, profiles: profile.commands });
+  data = profile.data; // with the project's own stacks (verify.stacks) ahead of the shipped ones
+  const read = (t) => turnEvents(t.lines, { data, profiles: profile.commands, checks: profile.checks });
   const settings = cfg.verify ?? {};
   const requiresOf = { ...DEFAULT_CLAIM_REQUIRES, ...(settings.claims ?? {}) };
   /** The claim of a turn and what backs it, from its events alone. */
@@ -112,8 +113,11 @@ export function evaluate({ input, root, cfg, now = new Date(), git = true, tddLe
       : editedCode && settings.unrecognised !== 'silent' ? { kinds: ['done'], source: 'edits' }
         : null;
     const runs = events.map((e, i) => (e.type === 'run' ? { ...e, startedAfterLastEdit: i > lastEditAt } : null)).filter(Boolean);
-    const backs = (kind) => runs.some((r) => requiresOf[kind].includes(r.kind) && r.exitCode === 0 && r.startedAfterLastEdit);
-    return { claim, runs, lastEdit: lastEditAt >= 0 ? events[lastEditAt] : null, unbacked: claim ? claim.kinds.filter((k) => !backs(k)) : [] };
+    // `check`: a check the project defines whose kind nothing names (the stack-neutral rule). It backs any claim.
+    const backs = (kind) => runs.some((r) => (r.kind === 'check' || requiresOf[kind].includes(r.kind)) && r.exitCode === 0 && r.startedAfterLastEdit);
+    // Stack-neutral: did any command at all end without an error after the last edit?
+    const ranClean = events.some((e, i) => i > lastEditAt && (e.type === 'shell' || e.type === 'run') && e.exitCode === 0);
+    return { claim, runs, ranClean, lastEdit: lastEditAt >= 0 ? events[lastEditAt] : null, unbacked: claim ? claim.kinds.filter((k) => !backs(k)) : [] };
   };
 
   let turn = read(tail);
@@ -129,7 +133,7 @@ export function evaluate({ input, root, cfg, now = new Date(), git = true, tddLe
   if (!turn.parsed) return unmeasured();
   const complete = turn.reachedTurnStart || !tail.truncated;
   const { events } = turn;
-  const { claim, runs, lastEdit, unbacked } = judged;
+  const { claim, runs, ranClean, lastEdit, unbacked } = judged;
   if (!claim) return quiet('silent');
   const requires = KINDS.filter((k) => claim.kinds.some((c) => requiresOf[c].includes(k)));
 
@@ -145,22 +149,33 @@ export function evaluate({ input, root, cfg, now = new Date(), git = true, tddLe
   limitations.push(...tree.limitations);
   if (!complete) limitations.push(`The transcript window (${Math.round(tail.bytesRead / 1024)} KiB of ${Math.round(tail.size / 1024)}) does not reach the start of the turn; older events were not read.`);
   if (runs.some((r) => r.masked)) limitations.push('A command that ran in a pipeline or a command list has no exit code of its own; it is recorded with exitCode null.');
-  if (profile.status === 'not-detected') limitations.push('No stack was detected and verify.profiles is empty; commands were recognised from data/stacks.json alone.');
+  if (profile.status === 'not-detected') limitations.push('No command is declared (verify.profiles), no stack was recognised and no CI step defines a check: commands were recognised from the shipped data alone.');
+  if (profile.status === 'project-checks') limitations.push(`No stack was recognised and nothing is declared: the ${profile.checks.length} command(s) this project\'s CI runs were accepted as its checks.`);
   if (proof.proof === 'proved' && !proof.testId) limitations.push('Fail-first: a test run failed before the fix, but the failing test id could not be read from its output.');
   if (order.verdict === 'violation') limitations.push(`Test order: ${order.detail}.`);
 
   let state = 'verified';
+  let degraded = false;
   let reason = null;
   let advice = null;
   if (unbacked.length) {
-    if (input.stop_hook_active && claim.source === 'edits') {
+    if (profile.status === 'not-detected' && (claim.source === 'edits' || ranClean)) {
+      // Nothing says what a check is in this project. An explicit claim after which no command at
+      // all ended cleanly is still blocked below — "nothing ran" needs no knowledge of the stack.
+      // Past that the gate cannot tell a check from any other command: it warns, it does not block.
+      state = 'completed';
+      degraded = true;
+      limitations.push('The claim could not be verified: this project declares no verification command and none could be derived. It is reported, not verified.');
+    } else if (input.stop_hook_active && claim.source === 'edits') {
       state = 'completed';
       limitations.push('No verification command exited 0 after the last edit: the work is reported, not verified.');
     } else {
       state = 'blocked';
       reason = unbacked.map((k) => `claim "${k}": ${why(k, requiresOf[k], runs, lastEdit)}`).join('; ').slice(0, 1900);
       const wanted = KINDS.filter((k) => unbacked.some((c) => requiresOf[c].includes(k)));
-      const known = wanted.map((k) => profile.commands[k][0]).filter(Boolean);
+      // Of the checks the CI runs, those of the claimed kind first, then the ones no kind names.
+      const own = [...profile.checks.filter((c) => wanted.includes(c.kind)), ...profile.checks.filter((c) => c.kind === 'check')].slice(0, 3).map((c) => c.command);
+      const known = profile.status === 'project-checks' ? own : wanted.map((k) => profile.commands[k][0]).filter(Boolean);
       advice = known.length
         ? `Run ${known.map((c) => `\`${c}\``).join(' or ')} now, after your last edit, and report its real output — including failures.`
         : `No ${wanted.join(' or ')} command is known for this project (\`foundry doctor\`: verify profile). Run the project's own verification command; if this gate does not recognise it, a person adds it under "verify": { "profiles": … } in .foundry/config.json.`;
@@ -188,5 +203,5 @@ export function evaluate({ input, root, cfg, now = new Date(), git = true, tddLe
     limitations,
     acceptedBy: null,
   };
-  return { outcome: state, receipt, reason, advice, tdd: tddDecision(order, level), window: { bytesRead: tail.bytesRead, default: TAIL_BYTES } };
+  return { outcome: degraded ? 'degraded' : state, receipt, reason, advice, tdd: tddDecision(order, level), window: { bytesRead: tail.bytesRead, default: TAIL_BYTES } };
 }

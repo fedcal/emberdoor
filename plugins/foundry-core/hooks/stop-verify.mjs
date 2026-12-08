@@ -11,10 +11,14 @@
  * `"verify": { "gate": "phrase" }` selects the phrase-matching gate this one replaced
  * (lib/verify-phrase.mjs), so its rate can be measured beside this one's (ROADMAP 5.14.2).
  *
+ * What a verification command is: the commands the project declares (`verify.profiles`), then a
+ * recognised stack (`verify.stacks`, data/stacks.json), then the commands the project's CI runs.
+ * With none of the three the gate warns and records could-not-measure instead of blocking.
+ *
  * A transcript that cannot be read is could-not-measure: the turn is not blocked, and a
  * `gate_could_not_measure` metric records that nothing was checked.
  */
-import { readHookInput, projectRoot, config, decide, noOpinion, recordMetric, foundryInitialised } from '../lib/foundry.mjs';
+import { readHookInput, projectRoot, config, decide, emit, noOpinion, recordMetric, foundryInitialised } from '../lib/foundry.mjs';
 import { phraseGate } from '../lib/verify-phrase.mjs';
 import { evaluate } from '../lib/receipt-build.mjs';
 import { writeReceipt } from '../lib/receipt.mjs';
@@ -58,6 +62,12 @@ try {
   writeReceipt(root, result.receipt, { session: input.session_id, slot });
 } catch { /* a receipt that cannot be stored still decides this turn */ }
 if (result.tdd === 'warn') recordMetric(root, { kind: 'tdd_order_warning', gate: GATE, note: result.receipt.testOrder.detail });
+if (result.outcome === 'degraded') {
+  // No declared command, no recognised stack, no CI step: nothing says what a check is here. The
+  // claim is neither blocked nor waved through in silence.
+  recordMetric(root, { kind: 'gate_could_not_measure', gate: GATE, note: 'no declared command, no recognised stack and no CI step: the claim was not verified' });
+  emit({ systemMessage: `Foundry gate \`${GATE}\`: this turn ends as complete, and nothing could verify it — the project declares no verification command and none could be derived. Declare one under "verify": { "profiles": { "test": ["<command>"] } } in .foundry/config.json (see \`foundry doctor\`: verify profile).` });
+}
 if (result.outcome !== 'blocked') noOpinion();
 
 recordMetric(root, { kind: 'gate_blocked', gate: GATE, ...(event === 'SubagentStop' ? { agent: input.agent_type } : {}) });

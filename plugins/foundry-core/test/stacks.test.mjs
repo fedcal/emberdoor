@@ -9,8 +9,8 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
-import { ensureDirs } from '../lib/foundry.mjs';
-import { loadStacks, detectStacks, verifyProfile, commandEvents, parseTestCounts, failedTestIds, verifyProfileCheck, KINDS } from '../lib/stacks.mjs';
+import { readConfig } from '../lib/foundry.mjs';
+import { loadStacks, stacksFor, projectChecks, detectStacks, verifyProfile, commandEvents, parseTestCounts, failedTestIds, verifyProfileCheck, KINDS } from '../lib/stacks.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const CLI = path.join(HERE, '..', 'bin', 'foundry.mjs');
@@ -142,44 +142,148 @@ describe('test counts are parsed for a known runner and null otherwise', () => {
   });
 });
 
-describe('foundry doctor: verify profile', () => {
+const ZORB = { id: 'zorb', markers: ['zorb.toml'], profile: { test: 'zorb verify --all', build: [{ cmd: 'zorb forge' }] }, recognise: { test: ['zorb verify'], lint: ['zorb tidy'] } };
+
+describe('stack independence: an invented stack, declared by the project (#213)', () => {
+  const cfg = { verify: { stacks: [ZORB] } };
+
+  test('verify.stacks adds a stack without touching a plugin file', () => {
+    const dir = project({ 'zorb.toml': 'name = "x"\n' });
+    assert.equal(verifyProfile(dir, {}, data).status, 'not-detected', 'the shipped data knows nothing of it');
+    const profile = verifyProfile(dir, cfg, data);
+    assert.equal(profile.status, 'detected');
+    assert.deepEqual(profile.stacks, ['zorb']);
+    assert.deepEqual(profile.commands.test, ['zorb verify --all']);
+    assert.deepEqual(profile.commands.build, ['zorb forge']);
+  });
+
+  test('its commands are classified by kind, and the ones it only proposes are recognised too', () => {
+    const own = stacksFor(cfg, data);
+    const kinds = (line) => commandEvents(line, { data: own }).map((e) => e.kind);
+    assert.deepEqual(kinds('zorb verify --all'), ['test']);
+    assert.deepEqual(kinds('zorb tidy'), ['lint']);
+    assert.deepEqual(kinds('zorb forge'), ['build']);
+    assert.deepEqual(kinds('zorb unknown-subcommand'), []);
+    assert.deepEqual(commandEvents('zorb verify', { data }).length, 0, 'and the shipped data is not changed by it');
+  });
+
+  test('a declared stack with the id of a shipped one replaces it', () => {
+    const own = stacksFor({ verify: { stacks: [{ id: 'go', markers: ['go.mod'], profile: { test: 'gotestsum ./...' }, recognise: { test: ['gotestsum'] } }] } }, data);
+    assert.deepEqual(verifyProfile(project({ 'go.mod': 'module x\n' }), { verify: { stacks: own.stacks.slice(0, 1) } }, data).commands.test, ['gotestsum ./...']);
+    assert.deepEqual(commandEvents('go test ./...', { data: own }), [], 'the shipped go patterns went with the shipped entry');
+  });
+
+  test('verify.profiles comes first, over a declared stack and over a shipped one', () => {
+    const dir = project({ 'zorb.toml': '', 'go.mod': 'module x\n' });
+    const profile = verifyProfile(dir, { verify: { stacks: [ZORB], profiles: { test: ['./prove.sh'] } } }, data);
+    assert.deepEqual(profile.commands.test, ['./prove.sh']);
+    assert.deepEqual(profile.configured, ['test']);
+  });
+
+  test('the configuration accepts a declared stack and refuses a malformed one', () => {
+    const dir = project({});
+    fs.mkdirSync(path.join(dir, '.foundry'));
+    const write = (verify) => fs.writeFileSync(path.join(dir, '.foundry', 'config.json'), JSON.stringify({ verify }));
+    write({ stacks: [ZORB] });
+    assert.deepEqual(readConfig(dir).issues, []);
+    assert.equal(readConfig(dir).config.verify.stacks[0].id, 'zorb');
+    for (const bad of [{ id: 'Zorb', markers: ['z'] }, { id: 'zorb' }, { id: 'zorb', markers: [] }, { id: 'zorb', markers: ['z'], recognise: { smoke: ['zorb smoke'] } }, 'zorb']) {
+      write({ stacks: [bad] });
+      assert.ok(readConfig(dir).issues.some((i) => /"verify"/.test(i)), JSON.stringify(bad));
+      assert.deepEqual(readConfig(dir).config.verify.stacks, []);
+    }
+  });
+});
+
+describe('the stack-neutral rule: no known stack, nothing declared (#213)', () => {
+  const WORKFLOW = [
+    'name: ci', 'on: [push]', 'jobs:', '  check:', '    runs-on: ubuntu-latest', '    defaults:', '      run:', '        working-directory: .', '    steps:',
+    '      - uses: actions/checkout@v4', '      - run: ./quux install-deps', '      - name: Prove', '        run: ./quux glorp --strict',
+    '      - name: Many', '        run: |', '          # a comment is not a step', '          echo "starting"', '          cd tools && ./quux tidy', '          ./quux spec-run', '      - run: quux --version',
+    '      - run: ./deploy.sh ${{ secrets.TOKEN }}', '',
+  ].join('\n');
+
+  test('the commands the CI runs are the checks the project defines; set-up is not', () => {
+    const checks = projectChecks(project({ '.github/workflows/ci.yml': WORKFLOW }), data);
+    assert.deepEqual(checks.map((c) => [c.kind, c.command]), [['check', 'quux install-deps'], ['check', 'quux glorp --strict'], ['lint', 'quux tidy'], ['test', 'quux spec-run']]);
+    assert.equal(checks[0].source, '.github/workflows/ci.yml');
+  });
+
+  test('a GitLab pipeline is read the same way', () => {
+    const checks = projectChecks(project({ '.gitlab-ci.yml': 'prove:\n  before_script:\n    - ./quux warm-up\n  script:\n    - echo go\n    - ./quux glorp\n  only:\n    - main\n' }), data);
+    assert.deepEqual(checks.map((c) => c.command), ['quux glorp']);
+  });
+
+  test('the profile is "project-checks", and a session command is matched against them', () => {
+    const dir = project({ '.github/workflows/ci.yml': WORKFLOW });
+    const profile = verifyProfile(dir, {}, data);
+    assert.equal(profile.status, 'project-checks');
+    const kinds = (line) => commandEvents(line, { data, checks: profile.checks }).map((e) => e.kind);
+    assert.deepEqual(kinds('./quux glorp --strict'), ['check']);
+    assert.deepEqual(kinds('./quux glorp'), [], 'fewer arguments than the CI step is another command');
+    assert.deepEqual(kinds('./quux tidy --fix'), ['lint']);
+    assert.deepEqual(kinds('echo ./quux glorp --strict'), []);
+  });
+
+  test('the rule is not consulted where a stack is known or a command is declared', () => {
+    assert.deepEqual(verifyProfile(project({ '.github/workflows/ci.yml': WORKFLOW, 'go.mod': 'module x\n' }), {}, data).checks, []);
+    assert.deepEqual(verifyProfile(project({ '.github/workflows/ci.yml': WORKFLOW }), { verify: { profiles: { test: ['./quux glorp'] } } }, data).checks, []);
+  });
+
+  test('with nothing at all the status is "not-detected"', () => {
+    assert.equal(verifyProfile(project({ 'notes.txt': 'x\n' }), {}, data).status, 'not-detected');
+  });
+});
+
+describe('foundry doctor: verify profile reports a state, it does not fail on an unknown stack (#213)', () => {
   const run = (dir) => spawnSync('node', [CLI, 'doctor'], { cwd: dir, encoding: 'utf8', timeout: 60000, env: { ...process.env, FOUNDRY_PROJECT_DIR: dir, CLAUDE_PROJECT_DIR: '' } });
+  const line = (r) => r.stdout.split('\n').find((l) => l.includes('verify profile')) ?? '';
 
-  test('the check is could-not-measure when no stack is recognised', () => {
-    const dir = project({ 'notes.txt': 'no manifest here\n' });
-    const check = verifyProfileCheck(dir, {});
-    assert.equal(check.status, 'cnm');
+  test('no stack, nothing declared, no CI: a note that says what the gate will do and how to declare a command', () => {
+    const check = verifyProfileCheck(project({ 'notes.txt': 'no manifest here\n' }), {});
+    assert.equal(check.status, 'note');
     assert.match(check.label, /^verify profile: not detected/);
+    assert.match(check.label, /not blocked/);
+    assert.match(check.detail, /verify.*profiles/);
   });
 
-  test('the check is ok and names the commands when a stack is detected', () => {
-    const check = verifyProfileCheck(project(PROJECTS.go.files), {});
+  test('no stack but CI steps: ok, and the accepted checks are listed', () => {
+    const check = verifyProfileCheck(project({ '.github/workflows/ci.yml': 'jobs:\n  a:\n    steps:\n      - run: ./quux glorp\n' }), {});
     assert.equal(check.status, 'ok');
-    assert.match(check.label, /^verify profile: go/);
-    assert.match(check.detail, /go test \.\/\.\.\./);
+    assert.match(check.label, /no known stack; accepts the 1 check/);
+    assert.match(check.detail, /quux glorp/);
   });
 
-  test('a detected stack with no test command is could-not-measure too: "done" could not be verified', () => {
+  test('a detected stack: ok and its commands; a declared one is named as declared', () => {
+    const go = verifyProfileCheck(project(PROJECTS.go.files), {});
+    assert.equal(go.status, 'ok');
+    assert.match(go.label, /^verify profile: go/);
+    assert.match(go.detail, /go test \.\/\.\.\./);
+    const declared = verifyProfileCheck(project({}), { verify: { profiles: { test: ['./prove.sh'] } } });
+    assert.equal(declared.status, 'ok');
+    assert.match(declared.detail, /\.\/prove\.sh \(verify\.profiles\)/);
+    assert.equal(verifyProfileCheck(project({ 'zorb.toml': '' }), { verify: { stacks: [ZORB] } }).label, 'verify profile: zorb (test, build)');
+  });
+
+  test('a stack with no test command is a note, not a failure', () => {
     const check = verifyProfileCheck(project({ 'package.json': '{"scripts":{}}' }), {});
-    assert.equal(check.status, 'cnm');
+    assert.equal(check.status, 'note');
     assert.match(check.label, /no test command/);
   });
 
-  test('an initialised project with no recognised stack: doctor prints the line and exits 2, not 0', () => {
+  test('a freshly initialised empty project: the line is printed and doctor does not exit 2 for it', () => {
     const dir = project({ 'notes.txt': 'no manifest here\n' });
     spawnSync('git', ['init', '-q'], { cwd: dir });
-    const init = spawnSync('node', [CLI, 'init'], { cwd: dir, encoding: 'utf8', env: { ...process.env, FOUNDRY_PROJECT_DIR: dir, CLAUDE_PROJECT_DIR: '' } });
-    assert.equal(init.status, 0, init.stderr);
+    const env = { ...process.env, FOUNDRY_PROJECT_DIR: dir, CLAUDE_PROJECT_DIR: '' };
+    assert.equal(spawnSync('node', [CLI, 'init'], { cwd: dir, encoding: 'utf8', env }).status, 0);
     const r = run(dir);
-    assert.match(r.stdout, /CNM\s+verify profile: not detected/);
-    assert.notEqual(r.status, 0, 'a profile that could not be detected must never read as clean');
-    if (!/ FAIL /.test(r.stdout)) assert.equal(r.status, 2, r.stdout);
+    assert.match(line(r), /note\s+verify profile: not detected/);
+    assert.doesNotMatch(r.stdout, /CNM\s+verify profile/);
   });
 
-  test('the same project with a stack: the line is ok', () => {
-    const dir = project(PROJECTS.rust.files);
-    ensureDirs(dir);
-    const r = run(dir);
-    assert.match(r.stdout, /ok\s+verify profile: rust/);
+  test('this repository, which has no manifest at its root, gets an ok line from its CI steps', () => {
+    const check = verifyProfileCheck(path.join(HERE, '..', '..', '..'), {});
+    assert.equal(check.status, 'ok', check.label);
+    assert.match(check.detail, /node scripts\/validate-assets\.mjs/);
   });
 });
