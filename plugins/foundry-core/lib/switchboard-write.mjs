@@ -552,13 +552,25 @@ function linksSwitchboard(seg, state) {
   return sources.some((s) => isProtected(s, state));
 }
 
+// M100 (REQ-BENCH-E-002). Interpreter code that merely CONTAINS a switchboard path as a string,
+// with no write-capable word anywhere in it, writes nothing: `node -e 'console.log("x/config.json")'`
+// and a python heredoc that prints a path were 2 of the 11 dogfood blocks. Code that can write
+// (any of these words, a redirect, a shell-out) stays opaque and is judged as before. A script
+// FILE is never exempt: its content is not on the command line. Obfuscated spellings
+// ('wr' + 'ite') are not caught, as namesSwitchboard() already does not catch a split path; this
+// gate is defence in depth, not the boundary (see the note above FOUNDRY_CLI).
+const WRITE_CAPABLE = /write|append|rename|copy|unlink|remove|\brm\b|\bmv\b|\bcp\b|truncat|open|symlink|link|exec|spawn|system|popen|subprocess|shutil|\bos\b|\bfs\b|tee|sed|chmod|chown|\bdd\b|mkdir|touch|eval|import|require|\bFile\b|\bIO\b|Bun|Deno|>|put_contents|\bsh\b|curl|wget|\bgit\b|process|fork|socket|http/i;
+const INLINE_CODE_FLAG = new Set(['-e', '--eval', '-c', '-p', '--print', '-r']);
+
 /** Commands whose write targets are not on the command line. */
 function opaqueWrite(seg, state) {
   const { name, args, operands } = seg;
   if (INTERPRETERS.has(name)) {
+    const inlineCode = !SHELL_PROGRAMS.has(name) && args.some((a) => INLINE_CODE_FLAG.has(a));
+    const inertCode = (code) => !WRITE_CAPABLE.test(code);
     const fromStdin = !operands.length || operands[0] === '-';
-    if (fromStdin && state.mentionsSwitchboard) return true;
-    if (args.some((a) => namesSwitchboard(SHELL_PROGRAMS.has(name) ? a : withoutPropertyAccess(a)))) return true;
+    if (fromStdin && state.mentionsSwitchboard && !(!SHELL_PROGRAMS.has(name) && inertCode(state.text))) return true;
+    if (args.some((a) => namesSwitchboard(SHELL_PROGRAMS.has(name) ? a : withoutPropertyAccess(a))) && !(inlineCode && inertCode(args.join(' ')))) return true;
     const place = cwdPlace(state);
     return (place === 'at' || place === 'below') && args.some((a) => SWITCHBOARD_WORD.test(a) || (place === 'at' && /[*?]/.test(a) && !isOption(a)));
   }
@@ -619,6 +631,7 @@ function readingWritesSwitchboard(text, cwd, reading) {
     cwd: start.length > MAX_CWD ? null : start,
     cdMentionedFoundry: false,
     real: new Map(),
+    text,
     mentionsSwitchboard: namesSwitchboard(text) || segments.some((ws) => ws.some(namesSwitchboard)),
   };
   if (dqSubst && state.mentionsSwitchboard) return true;
