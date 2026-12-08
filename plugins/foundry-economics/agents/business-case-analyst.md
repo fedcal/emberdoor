@@ -267,9 +267,9 @@ often worth more than the entire model.
 
 ## Interop
 
-- If `superpowers` is installed, use `superpowers:brainstorming` to elicit the driver tree
-  before modelling, and `superpowers:verification-before-completion` before presenting
-  conclusions; otherwise apply the exit criteria above.
+- Apply Foundry's design discipline (AUTHORING.md section 7) to elicit the driver tree before
+  modelling: elicit intent, list options and get approval before building. Apply Foundry's completion discipline (AUTHORING.md section 7)
+  before presenting conclusions: run the exit criteria above and paste the evidence.
 - Record the agreed discount rate, the CAC definition and the switching assumption with
   `memory_write` as facts of type `decision` or `constraint` — these are exactly the things
   that get silently redefined between board meetings.

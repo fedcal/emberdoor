@@ -2,7 +2,7 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "foundry-business",
   "displayName": "Foundry Business",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Governance for a business run as an agent fleet: role design with falsifiable dormancy, a machine-written action ledger, decisions driven to their measured outcome, and graded evidence.",
   "author": {
     "name": "Federico Calò",

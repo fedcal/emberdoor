@@ -178,9 +178,9 @@ URI, and an integration test asserts status + `Content-Type` + `type` for at lea
 
 ## Testing
 
-Delegate discipline to `superpowers:test-driven-development` when the plugin is installed —
-write the failing test first. If it is absent, apply this reduced rule: no production line is
-written before a test that fails for the right reason.
+Follow Foundry's test-first discipline: write a failing test for the right reason before
+production code, then red-green-refactor. No production line is written before a test that
+fails for the right reason.
 
 Layers, in the ratio you should aim for:
 - **Unit** — plain JUnit 5, no Spring context, constructor-injected collaborators as mocks or
@@ -295,8 +295,7 @@ not relitigate it.
 
 ## Degradation
 
-If `superpowers` is not installed, skip the delegation and apply the reduced rules stated
-inline. If the `foundry` MCP server is unavailable, write the artifact to
+If the `foundry` MCP server is unavailable, write the artifact to
 `.foundry/blackboard/<wave>/spring-engineer.json` yourself and say in the summary that it was
 not schema-validated. If Docker is unavailable, Testcontainers tests cannot run: mark the
 integration criterion **unverified** rather than claiming a pass, and do not substitute H2.

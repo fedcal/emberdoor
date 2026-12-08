@@ -171,8 +171,8 @@ advisory publication.
 - [ ] Changelog contains no raw commit subject and no internal identifier.
 - [ ] Migration guide has a detection command, a verification command and a rollback statement.
 - [ ] `review.v1` validates via `mcp__plugin_foundry-core_foundry__contract_validate`.
-- [ ] If `superpowers` is installed, `superpowers:verification-before-completion` was run;
-      otherwise this list was walked manually and the report says so.
+- [ ] Foundry's completion discipline (AUTHORING.md section 7) was
+      applied: this list was walked, the output read and the evidence pasted in the report.
 
 ## What this skill deliberately does not cover
 

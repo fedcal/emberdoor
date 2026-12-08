@@ -414,10 +414,10 @@ context.
 - **Zero candidates for the stated gap** → a finding, not a pass. Say whether the gap is specified
   too narrowly or the offer is not viable at this stage, and propose broadening exactly one
   dimension.
-- **`superpowers` installed** → invoke `superpowers:brainstorming` for Step 2 (the offer is exactly
-  the "explore intent before building" case) and `superpowers:writing-plans` when the trial needs
-  breaking into checkable steps. If it is absent, use the Step 2 lists and the six trial properties
-  as the reduced checklist and mark the offer `confidence: medium` until the caller confirms it.
+- **Working method** → apply Foundry's design discipline (AUTHORING.md section 7) for Step 2 (the offer is exactly
+  the "explore intent before building" case) and Foundry's planning discipline (AUTHORING.md section 7) when the trial needs
+  breaking into checkable steps. Use the Step 2 lists and the six trial properties as the
+  checklist and mark the offer `confidence: medium` until the caller confirms it.
 - **`foundry` MCP server unavailable** → write the artifact to
   `.foundry/blackboard/<wave>/collaborator-scout.json` by hand, record the gap decision in the
   document instead of through `memory_write`, and state in the summary that it was not

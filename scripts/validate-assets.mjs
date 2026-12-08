@@ -19,6 +19,7 @@ import { checkNodeFloor } from './lib/node-lts.mjs';
 import { checkStatusMarkers } from './lib/status-markers.mjs';
 import { checkPacks } from './lib/pack-gate.mjs';
 import { checkLateral } from './lib/lateral-gate.mjs';
+import { checkDisciplines } from './lib/discipline-gate.mjs';
 import { loadPluginConfigKeys } from '../plugins/foundry-core/lib/plugin-config.mjs';
 import { KERNEL_CONFIG_KEYS } from '../plugins/foundry-core/lib/foundry.mjs';
 import { loadModelRules, checkModelDeclaration } from './lib/model-gate.mjs';
@@ -646,6 +647,8 @@ const driftGates = [
   ['status markers', checkStatusMarkers({ root: ROOT })],
   // ROADMAP M14 (decision D3): no static lateral block in an agent; exemptions carry a reason.
   ['lateral protocol', checkLateral({ root: ROOT })],
+  // ROADMAP M92 (D28, D33): no asset names another plugin; every foundry-<plugin>:<id> resolves.
+  ['disciplines', checkDisciplines({ root: ROOT })],
 ];
 // Issue #164: a plugin's data/config-keys.json must load, or doctor refuses it at the user's desk.
 for (const p of loadPluginConfigKeys({ pluginsDir: PLUGINS, enabled: null, reserved: KERNEL_CONFIG_KEYS }).problems) {
@@ -693,7 +696,8 @@ for (const [name, r] of driftGates) {
   const measured = r.figuresChecked !== undefined ? `${r.figuresChecked} figures in ${r.filesScanned} files`
     : r.claimsChecked !== undefined ? `${r.claimsChecked} statements, floor Node ${r.floor}`
       : r.pluginsChecked !== undefined ? `${r.counts.stable} stable, ${r.counts.incubating} incubating`
-        : r.agentsChecked !== undefined ? `${r.agentsChecked} agents` : `${r.pagesChecked} pages`;
+        : r.agentsChecked !== undefined ? `${r.agentsChecked} agents`
+          : r.sitesAllowed !== undefined ? `allowed sites: ${r.sitesAllowed}, ${r.filesScanned} files` : `${r.pagesChecked} pages`;
   console.log(`  ${name}: ${r.status} (${measured})`);
 }
 console.log('');

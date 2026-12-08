@@ -20,7 +20,7 @@ Foundry è un framework costruito su Claude. Riproduce i reparti tecnici, econom
 </div>
 
 
-Versione 0.3.0, pre-1.0, un solo maintainer. Foundry non è [foundry-rs](https://github.com/foundry-rs/foundry), il toolkit per Ethereum.
+Versione 0.3.1, pre-1.0, un solo maintainer. Foundry non è [foundry-rs](https://github.com/foundry-rs/foundry), il toolkit per Ethereum.
 
 ## I reparti
 
@@ -125,7 +125,7 @@ ls plugins | wc -l                      # 13 plugins
 ls -d plugins/*/agents/* | wc -l        # 81 agents
 ls -d plugins/*/skills/* | wc -l        # 84 skills
 ls plugins/foundry-core/schemas | wc -l # 15 schemas
-node --test 'plugins/*/test/*.test.mjs' # 2657 tests, 0 failures
+node --test 'plugins/*/test/*.test.mjs' # 2669 tests, 0 failures
 ```
 
 Il conteggio dei test è stato misurato il 2026-12-08 (macOS, Node v26.13.1, 19 s). La CI gira su Linux, Windows e macOS. I test che passano mostrano che i gate fanno ciò per cui sono scritti. Non mostrano che i gate migliorino gli esiti: non esiste alcuna esecuzione sugli esiti.
@@ -134,7 +134,7 @@ Il conteggio dei test è stato misurato il 2026-12-08 (macOS, Node v26.13.1, 19 
 
 - Claude Code **2.1.332**, il runtime rispetto a cui Foundry è verificato. Sono state controllate solo le versioni 2.1.247, 2.1.250, 2.1.330, 2.1.332, 2.1.337 e 2.1.339, quindi non si dichiara alcuna versione minima. I comandi che le skill iniettano durante il caricamento (`PreSkillShellCommand`) richiedono la 2.1.332 o successiva; le versioni precedenti li eseguono senza gate, e `foundry doctor` e l'avvio della sessione lo dicono (il preflight di compatibilità).
 - Node.js **22+**. Il kernel non ha dipendenze a runtime e `npm install` non serve mai per usare Foundry.
-- Nessun altro plugin è richiesto. Oggi alcune skill affidano sviluppo guidato dai test, debugging sistematico e verifica del completamento a un plugin esterno quando è installato, e usano una checklist ridotta in sua assenza. Foundry sta facendo proprie quelle discipline (milestone M92 e M93): vedi [Foundry e superpowers](https://fedcal.github.io/foundry/it/project/foundry-and-superpowers/).
+- Nessun altro plugin è richiesto. Foundry è autosufficiente: sviluppo guidato dai test, debugging, progettazione, pianificazione, revisione e verifica del completamento sono discipline proprie, e nulla viene rilevato o installato accanto a Foundry.
 
 ## Dove andare dopo
 

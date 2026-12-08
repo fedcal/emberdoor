@@ -344,11 +344,10 @@ is complete.
   known gap. Applying with acknowledged gaps is legitimate; applying with invented figures is not.
 - **`foundry-economics` not installed** → the ask amount and any projection stay marked
   `UNMODELLED` in `narrative.md` and `deck-outline.md`. Do not improvise a financial model here.
-- **`superpowers` installed** → use `superpowers:brainstorming` to pressure-test the step 1 verdict
-  and the narrative's framing, and `superpowers:verification-before-completion` before any file in
-  `docs/growth/fundraising/` is shown to a funder. If it is absent, apply the same discipline by
-  hand: state the claim, name the artifact that proves it, and reread the exit criteria list above
-  before declaring the pack ready.
+- **Working method** → apply Foundry's design discipline (AUTHORING.md section 7) to pressure-test the step 1 verdict
+  and the narrative's framing, and Foundry's completion discipline (AUTHORING.md section 7) before any file in
+  `docs/growth/fundraising/` is shown to a funder: state the claim, name the artifact that proves
+  it, and reread the exit criteria list above before declaring the pack ready.
 
 ## Deliberately not covered
 

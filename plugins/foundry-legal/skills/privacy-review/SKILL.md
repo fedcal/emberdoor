@@ -154,7 +154,6 @@ worst gaps, the disclaimer.
 | Production log sample | state that leakage could not be empirically verified; do not assert redaction works |
 | Vendor contracts | assess technical flow only; contract adequacy stays `undetermined` |
 | `foundry` MCP server | write artifacts directly and validate against `foundry-core/schemas/` |
-| `superpowers` | run exit criteria manually instead of `verification-before-completion` |
 
 ## Deliberately not covered
 

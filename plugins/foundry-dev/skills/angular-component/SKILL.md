@@ -163,10 +163,9 @@ Non-negotiable properties of anything you generate:
 
 ## Step 5 — Tests first when the component has behaviour
 
-If `superpowers` is installed, invoke `superpowers:test-driven-development` and follow it:
-the spec is written and failing before the component exists. If it is absent, apply the
-reduced loop in `references/testing-recipes.md`: write the spec, run it, confirm it fails for
-the right reason, implement, re-run.
+Follow Foundry's test-first discipline: the spec is written and failing before the component
+exists. The loop in `references/testing-recipes.md` is: write the spec, run it, confirm it
+fails for the right reason, implement, re-run.
 
 Minimum spec content for a presentational component:
 
@@ -187,8 +186,8 @@ npx ng build --configuration development
 ```
 
 Substitute the project's actual commands if it is an Nx workspace or uses a custom builder
-(read `project.json` / `nx.json`). If `superpowers` is installed, finish with
-`superpowers:verification-before-completion`.
+(read `project.json` / `nx.json`). Finish with Foundry's completion discipline: run the
+commands, read the output, paste the evidence.
 
 ## Exit criteria
 
@@ -209,7 +208,6 @@ Substitute the project's actual commands if it is an Nx workspace or uses a cust
 - `node_modules` absent → stop, report, propose `npm ci`. Do not scaffold blind.
 - Conflicting conventions → ask, with counts, then persist the answer as a T1 fact.
 - Nx or custom builder → translate every `ng` command to the project's real target.
-- No `superpowers` → use the reduced loops referenced above and say so in your summary.
 - No test framework installed at all → generate the component, skip the spec, and report it
   as a blocking gap rather than installing one.
 

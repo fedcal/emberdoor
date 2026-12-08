@@ -217,8 +217,8 @@ a table.
 
 - The recommendation's load-bearing claims go to `evidence-verifier` before `status` moves to
   `accepted`.
-- If `superpowers` is installed, invoke `superpowers:verification-before-completion` before
-  reporting done; otherwise say verification was self-administered.
+- Before reporting done, follow Foundry's completion discipline: run the verification commands,
+  read the output, paste the evidence.
 - If the `foundry` MCP server is unavailable: keep the comparison in
   `.foundry/scratch/<session>/`, report the blocker, and do not hand-write memory or blackboard
   files.

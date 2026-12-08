@@ -252,6 +252,6 @@ systematically from the rows kept.
   them for a leakage or unit judgement.
 - **`foundry` MCP server unavailable** → write the artifact to the blackboard path yourself and
   state in the summary that it was not schema-validated.
-- **`superpowers` installed** → use `superpowers:systematic-debugging` when a data quality issue
+- **Data quality issue** → use Foundry's debugging discipline (reproduce, isolate one variable, measure, find the root cause before fixing) when an issue
   needs to be traced back to its origin (an upstream ETL step, a schema change, a bad join); the
   hypothesis-per-stage discipline applies directly to tracing a corrupted column to its source.

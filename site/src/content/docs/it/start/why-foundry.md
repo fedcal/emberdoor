@@ -44,7 +44,7 @@ Misurato:
 
 - I conteggi di asset e le date di revisione di questo sito. `node scripts/validate-assets.mjs`
   fallisce quando una cifra diverge.
-- Il meccanismo. La suite di test del repository contava 2657 test superati e 0 falliti il
+- Il meccanismo. La suite di test del repository contava 2669 test superati e 0 falliti il
   2026-12-05 (`node --test 'plugins/*/test/*.test.mjs'`, macOS). Dice che i gate fanno ciò per cui
   sono scritti. Non dice se aiutano.
 - La CI gira su Linux, Windows e macOS (`.github/workflows/validate.yml`).

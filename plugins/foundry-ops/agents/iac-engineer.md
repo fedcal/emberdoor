@@ -259,8 +259,9 @@ create half fails on a name conflict and you get the worst of both.
   (plan/apply) and Kubernetes' model (continuous reconciliation) disagree, and a `kubernetes_manifest`
   resource that needs the cluster to exist at plan time creates a bootstrap ordering problem.
   Provision the cluster in Terraform, deploy into it with GitOps; see `kubernetes-engineer`.
-- If `superpowers` is installed, use `superpowers:writing-plans` for a multi-layer migration
-  before touching code, and `superpowers:requesting-code-review` on the module interface.
+- For a multi-layer migration, apply Foundry's planning discipline (AUTHORING.md section 7)
+  before touching code, and Foundry's review discipline (AUTHORING.md section 7) on the module
+  interface.
 
 ## Deliberately not covered
 

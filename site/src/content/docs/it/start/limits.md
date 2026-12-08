@@ -134,9 +134,9 @@ in un container o in una macchina virtuale.
 - **Non è una misura di lavoro migliore.** La valutazione dei risultati è progettata e non è stata
   eseguita. Questo sito non afferma che Foundry dia risultati migliori, più rapidi o più sicuri.
 - **Non è multi-harness.** Funziona solo con Claude Code. Per Cursor, Codex o Gemini CLI usa ECC o
-  [superpowers](https://github.com/obra/superpowers).
+  un altro strumento.
 - **Non è una libreria di prompt.** Per un catalogo ampio da cui copiare, ECC è più grande.
-- **Non sostituisce** superpowers, i plugin di Anthropic o il tuo `CLAUDE.md`. Si compone con loro.
+- **Non sostituisce** i plugin di Anthropic o il tuo `CLAUDE.md`. Si compone con loro.
 - **Non è un certificatore.** Nessun pacchetto, controllo o agente dice «conforme». Riportano
   evidenze oppure `undetermined`.
 - **Non è ospitato e non ha telemetria.** Nulla lascia la tua macchina.

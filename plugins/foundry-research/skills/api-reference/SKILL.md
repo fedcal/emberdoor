@@ -190,10 +190,9 @@ syntax highlighting, and it will be wrong about exactly the fields that matter.
   `adr.v1`. Do not choose on familiarity.
 - A claimed behaviour you cannot confirm from code or from a real call: `evidence-verifier`
   rather than a hedged sentence.
-- If `superpowers` is installed, invoke `superpowers:test-driven-development` when adding
-  contract tests — the tests are the gate, and writing them after the fact reproduces the
-  drift you are removing. If it is absent, write the failing conformance test first anyway and
-  record that the discipline was unassisted.
+- Follow Foundry's test-first discipline when adding contract tests — the tests are the gate,
+  and writing them after the fact reproduces the drift you are removing. Write the failing
+  conformance test first.
 - If no generator exists for the language or the ecosystem, do **not** fall back to
   hand-writing reference. Fall back to publishing the type definitions or the `--help` output
   verbatim as generated artifacts, and record the gap as a finding with a remediation.

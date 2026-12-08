@@ -31,7 +31,7 @@ const warnings = checks.length - errors;
 const RULES = [
   ['1', 'English only', 'warning only', 'A heuristic warning when an asset body looks Italian (`ITALIAN_MARKERS`). Nothing checks other languages.'],
   ['2', 'No vendored third-party content', 'no', 'Not checked. Only the manifest field `license` must equal `Apache-2.0`.'],
-  ['3', 'Never duplicate superpowers', 'no', 'Not checked.'],
+  ['3', 'Foundry is self-contained', 'yes', 'Fails on any asset under `plugins/` that names another plugin, and on a `foundry-<plugin>:<id>` that does not resolve (`scripts/lib/discipline-gate.mjs`).'],
   ['4', 'No GSD', 'no', 'Not checked.'],
   ['5', 'Zero runtime dependencies', 'no', 'Not checked by this script; `CLAUDE.md` makes it a repository rule.'],
   ['6', 'Cross-platform', 'partly', 'Command hooks must use exec form (`command` + `args`). Cross-platform behaviour is checked by the tests, not here.'],
@@ -40,7 +40,7 @@ const RULES = [
 const RULES_IT = {
   1: 'Solo un avviso euristico quando il corpo di un asset sembra italiano (`ITALIAN_MARKERS`). Nessun controllo su altre lingue.',
   2: 'Non verificata. Solo il campo `license` del manifest deve valere `Apache-2.0`.',
-  3: 'Non verificata.', 4: 'Non verificata.',
+  3: 'Fallisce su ogni asset sotto `plugins/` che nomina un altro plugin e su un `foundry-<plugin>:<id>` che non si risolve (`scripts/lib/discipline-gate.mjs`).', 4: 'Non verificata.',
   5: 'Non verificata da questo script; `CLAUDE.md` ne fa una regola del repository.',
   6: 'Gli hook di tipo command devono usare la forma exec (`command` + `args`). Il comportamento cross-platform è verificato dai test, non qui.',
   7: 'Non verificata.',
@@ -62,7 +62,7 @@ const T = {
   },
 };
 const SEV = { error: { en: 'error', it: 'errore' }, warning: { en: 'warning', it: 'avviso' } };
-const YES = { no: { en: 'no', it: 'no' }, partly: { en: 'partly', it: 'in parte' }, 'warning only': { en: 'warning only', it: 'solo avviso' } };
+const YES = { yes: { en: 'yes', it: 'sì' }, no: { en: 'no', it: 'no' }, partly: { en: 'partly', it: 'in parte' }, 'warning only': { en: 'warning only', it: 'solo avviso' } };
 
 let inFence = false;
 const demoted = authoring.replace(/^# .*\n/, "").replace(/\]\(\.\/([^)]+)\)/g, "](https://github.com/fedcal/foundry/blob/main/$1)").split("\n").map((l) => {

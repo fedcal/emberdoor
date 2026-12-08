@@ -80,7 +80,7 @@
  *     false, or an unexpired override; still firing under an expired or expiry-less override.
  *
  * DEGRADATION: there is nothing to degrade to. The hook has no dependency on foundry-core,
- * on an MCP server, on `gh`, on network access or on the superpowers plugin. Unreadable config
+ * on an MCP server, on `gh` or on network access. Unreadable config
  * and unwritable metrics resolve to the defaults and to silence; an unreadable PAYLOAD is the
  * one failure that denies (item 2), because silence there is the gate failing open.
  */

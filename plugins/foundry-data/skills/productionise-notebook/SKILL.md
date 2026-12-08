@@ -55,8 +55,9 @@ is currently checked in.
   execution, a manually edited output cell, or a dependency on a file that changed on disk are the
   common causes, and each one will resurface as a mysterious bug in the extracted module if carried
   forward unexamined.
-- If `superpowers` is installed, treat an unreproducible notebook as a debugging problem and use
-  `superpowers:systematic-debugging` — one hypothesis at a time (cell order, external file state,
+- Treat an unreproducible notebook as a debugging problem and apply Foundry's debugging
+  discipline (reproduce, isolate one variable, measure, find the root cause before fixing) —
+  one hypothesis at a time (cell order, external file state,
   library version drift), each falsified with a rerun before moving to the next.
 
 ## Step 3 — extract into modules, not a single script
@@ -92,10 +93,8 @@ Checklist for what typically hides in a notebook and needs a deliberate decision
   `build.gradle` with fixed versions (not ranges) plus a `dependency:tree` snapshot, `renv.lock` for
   R. State which mechanism was used and confirm it resolves from a clean checkout.
 
-If `superpowers` is installed, apply `superpowers:test-driven-development` while writing this
-layer — write the reproducibility test and the feature-parity test before finishing the extraction,
-not after. If it is not installed, write them in that order anyway; the discipline, not the tool, is
-what matters. Full reproducibility checklist: `references/reproducibility-and-packaging.md`.
+Apply Foundry's test-first discipline while writing this layer — write the reproducibility
+test and the feature-parity test before finishing the extraction, not after. Full reproducibility checklist: `references/reproducibility-and-packaging.md`.
 
 ## Step 5 — package for the actual deployment target
 
@@ -177,10 +176,9 @@ with a multi-month delay).
 - **Java target with no existing test framework in the module** → use the ecosystem's standard
   (JUnit) rather than inventing a bespoke harness; a data-mining module gets exactly the same
   reproducibility-test and seed-pinning treatment as a Python one.
-- **`superpowers` installed** → `superpowers:systematic-debugging` for step 2's reproducibility
-  investigation, `superpowers:test-driven-development` for step 4, and
-  `superpowers:verification-before-completion` before declaring the packaging shipped. If absent,
-  apply the same order of operations by hand: reproduce and diagnose first, tests before or
+- **Order of operations** → Foundry's debugging discipline for step 2's reproducibility
+  investigation, Foundry's test-first discipline for step 4, and Foundry's completion discipline
+  before declaring the packaging shipped: reproduce and diagnose first, tests before or
   alongside the extraction, and a final rerun-from-clean-checkout check before calling it done.
 
 ## Deliberately not covered

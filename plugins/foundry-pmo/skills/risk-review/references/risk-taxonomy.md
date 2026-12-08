@@ -123,6 +123,5 @@ a named owner, not an observation.
 - **What are we not looking at?** Which category has had no new risk in three reviews? Either it
   is genuinely stable, or nobody is looking there. Say which.
 
-If `superpowers` is installed, invoke `superpowers:brainstorming` for the pre-mortem — it is
-better at divergent generation than a checklist. If it is not, run the pre-mortem manually and
-note that ideation was unassisted.
+For the pre-mortem, apply Foundry's design discipline (AUTHORING.md section 7): elicit intent and list options
+divergently before converging, rather than working down a checklist.

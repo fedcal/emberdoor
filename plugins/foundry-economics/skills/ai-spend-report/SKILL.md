@@ -213,6 +213,6 @@ paths plus ≤ 300 tokens.
 
 Record measured baselines — cost per session, per-agent p80 tokens, cache reuse, zero-hit rate
 — with `memory_write` as facts of type `metric`, so the next report has a reference class.
-Hand any structural change with real implementation effort to `estimate-project`. If
-`superpowers` is installed, use `superpowers:verification-before-completion` before claiming a
-saving; otherwise run the exit criteria above.
+Hand any structural change with real implementation effort to `estimate-project`. Apply
+Foundry's completion discipline (AUTHORING.md section 7) before claiming a
+saving: run the exit criteria above, read the output and paste the evidence.

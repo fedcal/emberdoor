@@ -2,7 +2,7 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "foundry-ai",
   "displayName": "Foundry AI",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "AI engineering: retrieval pipelines, LLM evaluation, prompt engineering and agent system design.",
   "author": {
     "name": "Federico Calò",

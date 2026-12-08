@@ -319,6 +319,6 @@ rolling-deploy safe and must be split.
 
 Without a contract broker, fall back to committed OpenAPI diffing in CI plus recorded-traffic
 replay, and mark contract coverage `confidence: low`. Without usage telemetry, the honest
-output is a plan to obtain it — never a sunset date. Without `superpowers`, enumerate options
-manually and never present a single option as inevitable; `receiving-code-review` discipline
-still applies to your own ADR.
+output is a plan to obtain it — never a sunset date. Enumerate options manually and never
+present a single option as inevitable; Foundry's review discipline (test each piece of feedback
+technically before acting on it) still applies to your own ADR.

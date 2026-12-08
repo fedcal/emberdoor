@@ -217,5 +217,5 @@ tally is a common, silent defect in academic code that has never been unit-teste
   width stated, and flag that the sample size itself is a limitation of the evaluation.
 - **`foundry` MCP server unavailable** → write the artifact to the blackboard path yourself and
   state in the summary that it was not schema-validated.
-- **`superpowers` installed** → use `superpowers:systematic-debugging` when a subgroup error gap
+- **Subgroup error gap** → use Foundry's debugging discipline (reproduce, isolate one variable, measure, find the root cause before fixing) when a gap
   needs to be traced to a specific feature or data-collection cause.

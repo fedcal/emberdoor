@@ -109,7 +109,7 @@ Output: `docs/data/orders.profile.md` (ecosystem, provenance, per-column table, 
 `--target` is one of `batch`, `service`, `scheduled` or `jar`; the skill runs in `mlops-engineer`. Steps:
 
 1. Detect the ecosystem and confirm the deployment target.
-2. Run the notebook top to bottom in a clean kernel (or `jupyter nbconvert --to notebook --execute`) and diff against the checked-in output. If it does not reproduce, find out why before extracting anything. With superpowers installed this uses `superpowers:systematic-debugging`; that dependency is being removed.
+2. Run the notebook top to bottom in a clean kernel (or `jupyter nbconvert --to notebook --execute`) and diff against the checked-in output. If it does not reproduce, find out why before extracting anything. If it does not reproduce, apply Foundry's debugging discipline: isolate one variable at a time and measure.
 3. Extract into modules, not one script.
 4. Add tests, fixed seeds and pinned versions.
 5. Package for the chosen target; a service validates input at the boundary.

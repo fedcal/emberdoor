@@ -235,8 +235,9 @@ walk from a test failure back to the business rule. Set `priority` with MoSCoW; 
 
 ## Interop
 
-- Elicitation from a vague brief: `superpowers:brainstorming` if installed; otherwise run Phase 1
-  as a written question list and record every unanswered question as a hotspot.
+- Elicitation from a vague brief: Foundry's design discipline (elicit intent, list options, get
+  approval before building); run Phase 1 as a written question list and record every
+  unanswered question as a hotspot.
 - Should this context become its own deployable: `decompose-service` skill.
 - Boundary as an expensive decision: `solution-architect`, which will demand ≥ 2 options.
 - Events crossing a boundary: `integration-architect`.

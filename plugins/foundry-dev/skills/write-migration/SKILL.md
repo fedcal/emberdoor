@@ -247,9 +247,9 @@ Put this in `plan.v1.rollback` as prose. If it is irreversible, the field says s
 
 ## Step 8 — Review and record
 
-If `superpowers` is installed, invoke `superpowers:requesting-code-review` and put the
-migration through it — this is exactly the class of change where a second reader pays. If it
-is absent, apply the checklist in `references/review-checklist.md` yourself, line by line.
+Put the migration through Foundry's review discipline — this is exactly the class of change
+where a second reader pays. Apply the checklist in `references/review-checklist.md` line by
+line.
 
 Then write `plan.v1` to `.foundry/blackboard/<wave>/write-migration.json` via
 `blackboard_write`: one wave per phase, each with a machine-checkable `gate`, and an honest
@@ -289,5 +289,5 @@ No Docker → the migration is **unrehearsed**; set `status: partial` in the han
 the gate. Do not rehearse on H2. No access to a production schema dump → rehearse from empty
 only, and state that drift between environments is unverified. No `pg_stat_replication`
 (single node) → note that the backfill throttle is untested against replication. No
-`superpowers` → use the inline review checklist. No `foundry` MCP server → write the plan file
+`foundry` MCP server → write the plan file
 directly and note it was not schema-validated.

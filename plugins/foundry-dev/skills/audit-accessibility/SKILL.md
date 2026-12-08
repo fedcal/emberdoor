@@ -280,9 +280,11 @@ console.log("ok", r.findings.length, "findings");'
 - **No axe installed.** Do not install it. Use Lighthouse's accessibility category if
   available, and file a `tooling` finding that CI has no accessibility gate.
 - **No screen reader.** Per step 6: declare it, do not fabricate.
-- **`superpowers` installed.** Use `superpowers:verification-before-completion` before
-  emitting the verdict, and `superpowers:systematic-debugging` when a failure's cause is
-  unclear (for example, an announcement that works in one browser and not another).
+- **Verdict and unclear failures.** Follow Foundry's completion discipline (run the checks,
+  read the output, paste the evidence) before emitting the verdict, and Foundry's debugging
+  discipline (reproduce, isolate one variable, measure, find the root cause before fixing) when
+  a failure's cause is unclear (for example, an announcement that works in one browser and not
+  another).
 
 ## References
 

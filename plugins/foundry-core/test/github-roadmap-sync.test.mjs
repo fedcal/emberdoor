@@ -442,6 +442,12 @@ describe('R3 workflow and R4/R5', () => {
     assert.equal((wf.match(/timeout-minutes: 15/g) ?? []).length, 2);
     assert.match(wf, /--max-writes/);
   });
+  test('the workflow ceiling is 300, and a dispatch input above 300 is refused before the script runs', () => {
+    assert.match(wf, /MAX_WRITES: \$\{\{ inputs\.max_writes \|\| '300' \}\}/);
+    assert.match(wf, /default: '300'/);
+    assert.match(wf, /\[ "\$MAX_WRITES" -gt 300 \]/);
+    assert.ok(wf.indexOf('-gt 300') < wf.indexOf('--apply --max-writes'));
+  });
   test('the job summary fence is longer than any backtick run in the text', () => {
     assert.match(wf, /fence=/);
     assert.ok(!/echo '```text'/.test(wf));

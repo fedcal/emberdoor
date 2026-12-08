@@ -97,7 +97,7 @@ La skill usa gli strumenti `Read Grep Glob Bash Write Edit` con il modello `sonn
 6. Definire il contratto di generazione: ogni affermazione cita un id di chunk e gli id citati sono validati contro quelli effettivamente recuperati.
 7. Aggiungere un job CI che fallisce se `recall@10` scende sotto la baseline registrata meno la tolleranza dichiarata, se uno strato regredisce oltre la tolleranza anche quando l'aggregato migliora, se l'indice contiene più di un `embedding_model`, o se un test di leak tra tenant restituisce una riga.
 
-Output: `docs/rag/<index>.md` (verifica del corpus con date, versione dell'insieme di query, baseline, ogni configurazione provata con le sue metriche, hash della configurazione rilasciata, data di revisione entro 90 giorni) e un `plan.v1` in `.foundry/blackboard/<wave>/build-rag-pipeline.json` con `outOfScope` non vuoto. Con superpowers installato, il percorso `--diagnose` delega a `superpowers:systematic-debugging`; quella dipendenza è in corso di rimozione.
+Output: `docs/rag/<index>.md` (verifica del corpus con date, versione dell'insieme di query, baseline, ogni configurazione provata con le sue metriche, hash della configurazione rilasciata, data di revisione entro 90 giorni) e un `plan.v1` in `.foundry/blackboard/<wave>/build-rag-pipeline.json` con `outOfScope` non vuoto. Il percorso `--diagnose` applica la disciplina di debugging di Foundry.
 
 ## Esempio 2: una suite di valutazione dalle tracce del supporto
 

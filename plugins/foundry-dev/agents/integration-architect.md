@@ -278,9 +278,11 @@ explicit error. "It throws" is a fallback only if the caller handles it.
 - Wire protocol and auth mechanics: `protocol-engineer`.
 - Boundary placement and data ownership: `domain-modeler`, then `solution-architect`.
 - Contract authoring: `design-api-contract`; compatibility: `evolve-schema`.
-- Root-causing a live integration failure: `superpowers:systematic-debugging` if installed;
-  otherwise walk the failure table in step 2 row by row against the observed evidence.
-- Before claiming done: `superpowers:verification-before-completion` if installed.
+- Root-causing a live integration failure: Foundry's debugging discipline (reproduce, isolate
+  one variable, measure, find the root cause before fixing); walk the failure table in step 2
+  row by row against the observed evidence.
+- Before claiming done: Foundry's completion discipline (run the verification commands, read
+  the output, paste the evidence).
 
 ## Exit criteria
 

@@ -244,8 +244,8 @@ used as a design constraint or quoted in an ADR without a spike.** It is a lead,
 - Called by `domain-researcher` before any claim is promoted to `confidence: high`.
 - Called by `tech-scout` before an ADR moves from `proposed` to `accepted`.
 - If the claim is about the behaviour of code in this repository, invoke
-  `superpowers:systematic-debugging` to establish the actual behaviour empirically; if
-  `superpowers` is absent, reproduce manually and say the reproduction was unassisted.
+  Foundry's debugging discipline (reproduce, isolate one variable, measure) to establish the
+  actual behaviour empirically.
 - A `refuted` verdict on a claim already stored in memory triggers a `memory_write` with
   `supersedes`; it does not silently delete anything.
 

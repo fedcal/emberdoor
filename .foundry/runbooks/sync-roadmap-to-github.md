@@ -74,8 +74,9 @@ node scripts/github-roadmap-sync.mjs ROADMAP.md --apply
 closes). Above `--max-writes` (default 25) it prints the count, writes nothing and exits 2. A roadmap
 merge that changes many issues at once, such as a new body template or a new revision, is legitimate:
 read the dry run, then raise the ceiling on purpose with `--max-writes N` or `--allow-bulk`. The workflow
-passes 60; a manual run takes another ceiling from its `max_writes` input (Actions, Roadmap sync, Run
-workflow). After three consecutive failed writes the run stops and exits 1; re-run to resume. A manual
+passes 300 (raised from 60 on 2026-12-08, by the maintainer); a manual run takes a lower ceiling from its
+`max_writes` input (Actions, Roadmap sync, Run workflow), and the workflow rejects a value above 300 or
+one that is not a whole number before the script runs. After three consecutive failed writes the run stops and exits 1; re-run to resume. A manual
 run is applied only on `main`; on any other ref the apply job is skipped.
 
 Order: milestones (create, retitle), labels (`--force`), issues (create, edit, close), the §5.12 close

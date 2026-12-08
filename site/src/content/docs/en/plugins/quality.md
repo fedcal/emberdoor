@@ -8,7 +8,7 @@ last_reviewed: "2026-12-08"
 
 `foundry-quality` is for engineers who own a test suite, a pipeline or an on-call rota and need to decide what to test and what to leave untested, keep suites green for real reasons, fail the build on a performance regression, and turn user journeys into SLOs with an error-budget policy that has consequences. It ships 6 agents and 5 skills.
 
-Today some skills delegate TDD, debugging and verification discipline to the superpowers plugin when it is installed, and use the reduced checklist in `references/tdd-fallback.md` when it is not. The maintainer decided on 2026-12-08 to remove that dependency; this page describes the code as it is now.
+Test-first, debugging and completion discipline are Foundry's own: skills state the rule inline, and `references/tdd-fallback.md` holds the reduced test-first checklist they share. No other plugin is needed.
 
 ## Enable it
 
@@ -142,7 +142,7 @@ No key is specific to this plugin. It follows `enforcement`, `protectedPaths` an
 
 ## What else it ships
 
-`references/tdd-fallback.md` is the reduced checklist used only when superpowers is not installed. It names the superpowers skill each item would otherwise delegate to, so the degradation is visible.
+`references/tdd-fallback.md` is the reduced test-first checklist that skills in this plugin share. Nothing in it depends on another plugin.
 
 ## Limits
 

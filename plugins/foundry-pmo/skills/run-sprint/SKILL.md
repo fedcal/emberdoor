@@ -151,8 +151,6 @@ Then hand off:
 - **No tracker.** Runs entirely from team input; everything is labelled `self-reported`.
 - **No Definition of Done.** `--plan` and `--review` both fail their gate. Drafting one from what
   the team already checks before merging becomes the first task.
-- **`superpowers` absent.** Retrospective discipline falls back to the rules in
-  `run-retrospective` rather than the shared skill; announce which path was used.
 
 ## Progressive disclosure
 

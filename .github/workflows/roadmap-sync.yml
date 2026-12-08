@@ -25,9 +25,9 @@ on:
   workflow_dispatch:
     inputs:
       max_writes:
-        description: 'Ceiling on writes in one run (the apply refuses a larger plan; read the dry run first)'
+        description: 'Ceiling on writes in one run, a whole number from 0 to 300 (the apply refuses a larger plan; read the dry run first)'
         required: false
-        default: '60'
+        default: '300'
 
 permissions:
   contents: read
@@ -98,6 +98,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          # A push uses the default ceiling; a dispatch can pass another. Over it, the run refuses and writes nothing (exit 2).
-          MAX_WRITES: ${{ inputs.max_writes || '60' }}
-        run: node scripts/github-roadmap-sync.mjs ROADMAP.md --repo "$GITHUB_REPOSITORY" --apply --max-writes "$MAX_WRITES"
+          # A push uses the default ceiling (300); a dispatch can pass a lower one, never above 300. Over it, the run refuses and writes nothing (exit 2).
+          MAX_WRITES: ${{ inputs.max_writes || '300' }}
+        run: |
+          case "$MAX_WRITES" in ''|*[!0-9]*) echo "max_writes must be a whole number, got: $MAX_WRITES" >&2; exit 2 ;; esac
+          if [ "$MAX_WRITES" -gt 300 ]; then echo "max_writes $MAX_WRITES exceeds the hard maximum of 300" >&2; exit 2; fi
+          node scripts/github-roadmap-sync.mjs ROADMAP.md --repo "$GITHUB_REPOSITORY" --apply --max-writes "$MAX_WRITES"

@@ -168,8 +168,8 @@ grep -c "^## " docs/adr/NNNN-*.md         # all template sections present
 node -e 'JSON.parse(require("fs").readFileSync(".foundry/blackboard/<wave>/<agent>.json","utf8"))'
 ```
 
-If `superpowers` is installed, run `superpowers:verification-before-completion`. If it is not,
-run the checklist below manually and say in your reply that verification was unassisted.
+Follow Foundry's completion discipline: run the checklist below, read the output and state
+the evidence in your reply.
 
 ## Quality gate
 
@@ -201,7 +201,7 @@ Refuse to report done unless all hold:
 - **RFC/design-doc writing.** An ADR is one decision on one page. Multi-decision design documents
   belong in `docs/design/` and are out of scope here.
 - **Requirements.** Use `requirement.v1` and `domain-modeler`.
-- **Plans and sequencing.** Use `superpowers:writing-plans` and `plan.v1`.
+- **Plans and sequencing.** Use Foundry's planning discipline and `plan.v1`.
 - **Retro-documenting an entire legacy system.** Batch archaeology needs a dedicated sweep with a
   context firewall; this skill writes one ADR at a time.
 - **Approval workflow.** Foundry does not model sign-off; `status: proposed` + `deciders[]` is

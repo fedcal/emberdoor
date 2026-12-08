@@ -222,8 +222,8 @@ numbers · `blackboard_write` returned VALID.
 
 ## Interop
 
-If `superpowers` is installed, use `superpowers:verification-before-completion` before
-declaring a period green; otherwise run the exit criteria manually. Record threshold decisions
+Apply Foundry's completion discipline (AUTHORING.md section 7) before
+declaring a period green: run the exit criteria, read the output and paste the evidence. Record threshold decisions
 and re-baselines with `memory_write` as facts of type `decision`; a re-baseline that is not in
 project memory will be forgotten by the next review, which is exactly how a budget quietly
 stops existing.

@@ -20,7 +20,7 @@ Foundry is a framework built on Claude. It reproduces the technical, economic, s
 </div>
 
 
-Version 0.3.0, pre-1.0, one maintainer. Foundry is not [foundry-rs](https://github.com/foundry-rs/foundry), the Ethereum toolkit.
+Version 0.3.1, pre-1.0, one maintainer. Foundry is not [foundry-rs](https://github.com/foundry-rs/foundry), the Ethereum toolkit.
 
 ## The departments
 
@@ -125,7 +125,7 @@ ls plugins | wc -l                      # 13 plugins
 ls -d plugins/*/agents/* | wc -l        # 81 agents
 ls -d plugins/*/skills/* | wc -l        # 84 skills
 ls plugins/foundry-core/schemas | wc -l # 15 schemas
-node --test 'plugins/*/test/*.test.mjs' # 2657 tests, 0 failures
+node --test 'plugins/*/test/*.test.mjs' # 2669 tests, 0 failures
 ```
 
 The test count was measured on 2026-12-08 (macOS, Node v26.13.1, 19 s). CI runs on Linux, Windows and macOS. Passing tests show that the gates do what they are coded to do. They do not show that the gates improve outcomes: no outcome run exists.
@@ -134,7 +134,7 @@ The test count was measured on 2026-12-08 (macOS, Node v26.13.1, 19 s). CI runs 
 
 - Claude Code **2.1.332**, the runtime Foundry is verified against. Only 2.1.247, 2.1.250, 2.1.330, 2.1.332, 2.1.337 and 2.1.339 were ever checked, so no minimum version is claimed. Gating commands that skills inject while they load (`PreSkillShellCommand`) needs 2.1.332 or later; older versions run them ungated, and `foundry doctor` and the session start say so (the compatibility preflight).
 - Node.js **22+**. The kernel has no runtime dependencies, and `npm install` is never required to use Foundry.
-- No other plugin is required. Today, some skills hand test-driven development, systematic debugging and completion verification to an external plugin when it is installed, and use a reduced checklist when it is absent. Foundry is taking those disciplines in as its own (milestones M92 and M93): see [Foundry and superpowers](https://fedcal.github.io/foundry/en/project/foundry-and-superpowers/).
+- No other plugin is required. Foundry is self-contained: test-first, debugging, design, planning, review and completion are its own disciplines, and nothing is detected or installed alongside it.
 
 ## Where to go next
 

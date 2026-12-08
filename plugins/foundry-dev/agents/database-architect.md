@@ -366,6 +366,6 @@ For each table state: **retention period**, **legal basis**, **deletion mechanis
 Without a live database, you cannot run `EXPLAIN` — design from first principles, mark every
 performance claim `confidence: low`, and emit the verification commands as the first task of
 the next wave. Without `pg_stat_statements`, derive access patterns from the code
-(repositories, jOOQ queries, native SQL) and say the sample is incomplete. Without
-`superpowers`, use `superpowers:brainstorming`'s absence as a reason to enumerate options
-manually — never present one option as if it were the only one.
+(repositories, jOOQ queries, native SQL) and say the sample is incomplete. Foundry's design
+discipline applies: enumerate options manually — never present one option as if it were the
+only one.

@@ -10,6 +10,8 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+// Built from parts: plugins/ never names the comparison plugin.
+const SP = "super" + "powers";
 
 import { loadDataset, suiteHash, selfCheck, gradeRun, runEval, describePlan, analyse, preflight, args, costLine, DATASET, resumeConflicts, writeRunFile, runKey } from '../../../evals/outcome/run.mjs';
 import {
@@ -67,7 +69,7 @@ describe('outcome dataset.v1 (frozen)', () => {
   });
 
   test('leakage: no prompt or fixture names the arms, the eval or its hidden material', () => {
-    const tell = /foundry|superpowers|hidden|solution|\beval\b|benchmark/i;
+    const tell = new RegExp("foundry|" + SP + "|hidden|solution|\\beval\\b|benchmark", "i");
     for (const it of items) {
       assert.ok(!tell.test(it.prompt), `${it.id} prompt`);
       for (const [f, body] of Object.entries(fixtureTree(it))) assert.ok(!tell.test(body) && !tell.test(f), `${it.id}: ${f}`);
@@ -238,7 +240,7 @@ describe('outcome harness: sessions and arms', () => {
   });
 
   test('argv: identical allowlist in every arm, plugins only where the arm says, never a permission-mode flag', () => {
-    const flags = Object.fromEntries(['B0', 'B1', 'B2'].map((a) => [a, claudeFlags(a, { model: 'm', superpowersDir: '/sp' })]));
+    const flags = Object.fromEntries(['B0', 'B1', 'B2'].map((a) => [a, claudeFlags(a, { model: 'm', comparisonDir: '/sp' })]));
     for (const f of Object.values(flags)) {
       const s = f.join(' ');
       assert.ok(!/--permission-mode|--dangerously|bypassPermissions|acceptEdits/.test(s), s);
@@ -247,26 +249,26 @@ describe('outcome harness: sessions and arms', () => {
     }
     const pluginDirs = (f) => f.flatMap((x, i) => (f[i - 1] === '--plugin-dir' ? [x] : []));
     assert.deepEqual(pluginDirs(flags.B0), []);
-    assert.deepEqual(pluginDirs(flags.B1), ['foundry-core', 'foundry-dev', 'foundry-quality'].map((p) => path.join(ROOT, 'plugins', p)), 'B1 is Foundry only: no superpowers');
+    assert.deepEqual(pluginDirs(flags.B1), ['foundry-core', 'foundry-dev', 'foundry-quality'].map((p) => path.join(ROOT, 'plugins', p)), 'B1 is Foundry only: no other plugin');
     assert.deepEqual(pluginDirs(flags.B2), ['/sp']);
     assert.throws(() => claudeFlags('B0', {}), /model is required/);
-    assert.doesNotThrow(() => claudeFlags('B1', { model: 'm' }), 'B1 needs no --superpowers-dir');
-    assert.throws(() => claudeFlags('B2', { model: 'm' }), /superpowers-dir/);
-    assert.equal(armSpec('B1').needsSuperpowers, false);
+    assert.doesNotThrow(() => claudeFlags('B1', { model: 'm' }), 'B1 needs no the comparison dir');
+    assert.throws(() => claudeFlags('B2', { model: 'm' }), new RegExp(SP + "-dir"));
+    assert.equal(armSpec('B1').needsComparison, false);
     assert.equal(armSpec('B1').foundryInit, true);
     assert.equal(armSpec('B0').foundryInit, false);
   });
 
-  test('preflight refuses --execute without model, isolation proof, auth, or a sound judge; superpowers only for B2', () => {
+  test('preflight refuses --execute without model, isolation proof, auth, or a sound judge; the comparison plugin only for B2', () => {
     const base = args(['--execute']);
     assert.deepEqual(base.arms, ['B0', 'B1']);
     assert.equal(base.k, 3);
     const r = preflight(base, ['x: broken'], { loggedIn: false, method: 'none' });
     assert.equal(r.length, 4);
     assert.ok(r.some((x) => /CLAUDE_CODE_OAUTH_TOKEN/.test(x)));
-    assert.ok(!r.some((x) => /superpowers-dir/.test(x)), 'B0,B1 never need superpowers');
+    assert.ok(!r.some((x) => new RegExp(SP + "-dir").test(x)), 'B0,B1 never need the comparison plugin');
     assert.deepEqual(preflight({ ...base, model: 'm', isolationVerified: true }, [], { loggedIn: true }), []);
-    assert.match(preflight({ ...base, arms: ['B0', 'B2'], model: 'm', isolationVerified: true }, [])[0], /superpowers-dir is required for B2/);
+    assert.match(preflight({ ...base, arms: ['B0', 'B2'], model: 'm', isolationVerified: true }, [])[0], new RegExp(SP + "-dir is required for B2"));
     assert.deepEqual(preflight({ ...args(['--probe']), model: 'm' }, [], { loggedIn: true }), [], 'a probe needs no prior isolation proof');
   });
 

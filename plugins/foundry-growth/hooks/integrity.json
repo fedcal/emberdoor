@@ -2,7 +2,7 @@
   "algorithm": "sha256",
   "normalisation": "CRLF to LF before hashing; bytes otherwise exact",
   "files": {
-    "hooks/guard-claims.mjs": "205c4f99b603bc066a483640ab0c28da09f661b319c6de04e298c39020adb5f3",
+    "hooks/guard-claims.mjs": "2b06173405468c1614b9f4e662ebd252e19a24e6e9b1e8c191d9ad6f6a2018ae",
     "hooks/hooks.json": "7fabdc8ae06568ecdcf6188d503c8d5cec0f7276a7945d587254c8bcbdda38c8"
   },
   "entries": {

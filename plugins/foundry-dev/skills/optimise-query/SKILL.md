@@ -58,9 +58,9 @@ plans that flip the moment they meet reality.
 Reproduce deterministically before anything else. If you cannot reproduce it, you cannot prove
 you fixed it.
 
-If `superpowers` is installed, invoke `superpowers:systematic-debugging` and follow its
-reproduction discipline. If absent, apply the reduced rule: a failing, repeatable measurement
-first; no change before it exists.
+Follow Foundry's debugging discipline: reproduce, isolate one variable, measure, find the root
+cause before fixing, and stop and re-think after a failed fix. Concretely: a failing,
+repeatable measurement first; no change before it exists.
 
 Localise: is the time in the database at all?
 
@@ -270,5 +270,4 @@ No production-shaped dataset → say so explicitly and mark every conclusion `co
 plans flip with volume. No `pg_stat_statements` → use application-side statement counting and
 timing, and note the sample is request-scoped only. No Docker → measure against whatever
 instance exists and record which. No `foundry` MCP server → write the fact and the artifact
-files directly, and note they were not deduplicated or schema-validated. No `superpowers` →
-apply the reduced reproduction rule stated in step 1.
+files directly, and note they were not deduplicated or schema-validated.

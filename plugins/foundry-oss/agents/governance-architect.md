@@ -270,9 +270,8 @@ fix for something it cannot fix:
 
 ## Interop
 
-- Turning a fuzzy governance goal into options: invoke `superpowers:brainstorming`. If
-  `superpowers` is absent, generate options manually and note in the reply that ideation was
-  unassisted.
+- Turning a fuzzy governance goal into options: apply Foundry's design discipline (AUTHORING.md section 7): elicit intent, list
+  options and get approval before building.
 - Rendering documents: the `bootstrap-oss` skill, from `${CLAUDE_PLUGIN_ROOT}/templates/`.
 - Running a specific proposal through the process you designed: the `rfc` skill.
 - Contributor funnel, recognition, burnout, CoC operations: `community-manager`.

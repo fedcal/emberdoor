@@ -195,9 +195,9 @@ character. That last check finds more defects than every lint above combined.
 - If no container runtime is available to test install on a clean machine, say so explicitly in
   the README audit ("install verified on the author's machine only") rather than implying a
   clean-room test happened.
-- If `superpowers` is installed, run `superpowers:verification-before-completion` before
-  declaring the README done; otherwise re-run the install and first-success blocks a second
-  time from a fresh shell and record both results.
+- Before declaring the README done, follow Foundry's completion discipline (run the
+  verification commands, read the output, paste the evidence): re-run the install and
+  first-success blocks a second time from a fresh shell and record both results.
 
 ## Deliberately not covered
 

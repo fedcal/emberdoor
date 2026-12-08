@@ -50,7 +50,7 @@ to that exposure.
 - **The gates being bypassable by the user.** `enforcement: off` and `.foundry/overrides.json`
   exist deliberately. A user disabling their own gates is the documented behaviour, not a
   vulnerability.
-- **Third-party plugins**, including `superpowers`. Report those upstream.
+- **Third-party plugins.** Report those upstream.
 
 ## Design decisions relevant to security
 
@@ -70,7 +70,7 @@ be about whether the trade-off is right, rather than about whether it exists.
 
 ## Current release and response targets
 
-The current release is 0.3.0 (`version` in `plugins/foundry-core/.claude-plugin/plugin.json`; all thirteen plugins share it). `SECURITY.md` states no list of supported versions: fixes land on the current release only. It states these targets, which it calls honest targets and not a contractual SLA:
+The current release is 0.3.1 (`version` in `plugins/foundry-core/.claude-plugin/plugin.json`; all thirteen plugins share it). `SECURITY.md` states no list of supported versions: fixes land on the current release only. It states these targets, which it calls honest targets and not a contractual SLA:
 
 | Stage | Target |
 |---|---|

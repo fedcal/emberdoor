@@ -211,7 +211,7 @@ naming every document class and question class deliberately excluded.
   assuming a catalogue, measure ingestion throughput first (it, not query latency, will be the
   constraint), and record the chosen model as a `decision` fact.
 - **Store cannot pre-filter** → over-fetch, measure the recall loss, record it as a finding.
-- **`superpowers` installed** → use `superpowers:systematic-debugging` for the `--diagnose` path:
+- **`--diagnose` path** → use Foundry's debugging discipline (reproduce, isolate one variable, measure, find the root cause before fixing):
   one hypothesis per stage (parse → chunk → embed → retrieve → fuse → rerank → generate), each
   falsified with a measurement before moving on.
 

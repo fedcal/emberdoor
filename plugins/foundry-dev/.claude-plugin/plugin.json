@@ -2,7 +2,7 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "foundry-dev",
   "displayName": "Foundry Development",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Engineering: architecture, functional design, protocols, security, integrations, UX/a11y, Angular, Spring Boot, databases, API and service versioning.",
   "author": {
     "name": "Federico Calò",

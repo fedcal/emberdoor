@@ -8,7 +8,7 @@ last_reviewed: "2026-12-08"
 
 ## Is Foundry ready for production?
 
-Not yet. Foundry is at 0.3.0, which is pre-1.0, and its interfaces can change between releases. One maintainer builds it, no external users are evidenced, and the outcome evaluation has not run, so nothing shows that it improves the work. The gates are a seatbelt, not a sandbox or a certified control. Read [Limits](/foundry/en/start/limits/) and [About Foundry](/foundry/en/project/) before you rely on it.
+Not yet. Foundry is at 0.3.1, which is pre-1.0, and its interfaces can change between releases. One maintainer builds it, no external users are evidenced, and the outcome evaluation has not run, so nothing shows that it improves the work. The gates are a seatbelt, not a sandbox or a certified control. Read [Limits](/foundry/en/start/limits/) and [About Foundry](/foundry/en/project/) before you rely on it.
 
 ## What happens if the maintainer stops?
 
@@ -22,9 +22,9 @@ No. Foundry has no telemetry. On 2026-12-08 a search of the hooks, CLI, MCP serv
 
 No paid version exists and none is planned.
 
-## How does Foundry relate to superpowers?
+## Does Foundry need another plugin?
 
-The comparison, requirement by requirement, is on [Foundry and superpowers](/foundry/en/project/foundry-and-superpowers/).
+No. Foundry is self-contained: test-first, debugging, design, planning, review and completion are its own disciplines. How it differs from similar tools is on [Why Foundry](/foundry/en/start/why-foundry/).
 
 ## Why are the assets in English when the docs are bilingual?
 

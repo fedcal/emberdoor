@@ -240,9 +240,10 @@ Migration checklist:
   An undated "we will rotate later" is a permanent leak.
 - Repository history is enormous: scan incrementally by date range with `--log-opts`, and
   prioritise branches that were ever pushed to a public or third-party remote.
-- `superpowers` present: use `superpowers:systematic-debugging` when a rotation breaks a
-  consumer and the failing component is not obvious, and
-  `superpowers:verification-before-completion` before closing.
+- Use Foundry's debugging discipline (reproduce, isolate one variable, measure, find the root
+  cause before fixing) when a rotation breaks a consumer and the failing component is not
+  obvious, and Foundry's completion discipline (run the verification commands, read the output,
+  paste the evidence) before closing.
 
 ## References
 

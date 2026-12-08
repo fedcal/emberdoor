@@ -281,6 +281,6 @@ and two mental models of the same schema. Do not adopt it for one slow endpoint.
 
 Without Docker, Testcontainers verification is impossible — report the measurement as
 **unverified** rather than substituting H2, whose planner and locking differ. Without
-`pg_stat_statements`, fall back to application-side statement counting. Without `superpowers`,
-apply systematic debugging manually: reproduce, isolate one variable, measure, revert if the
-measurement does not move.
+`pg_stat_statements`, fall back to application-side statement counting. Foundry's debugging
+discipline applies: reproduce, isolate one variable, measure, revert if the measurement does
+not move.

@@ -186,8 +186,8 @@ and not fixed.
   instructions survive truncation.
 - **Third-party prompt you cannot edit** → wrap it: validate its output, constrain its inputs,
   and record the uncontrolled surface as a finding.
-- **`superpowers` installed** → `superpowers:requesting-code-review` on the prompt diff; a
-  reviewer catches contradictory constraints that the author has stopped seeing.
+- **Prompt diff** → Foundry's review discipline on the prompt diff; a reviewer catches
+  contradictory constraints that the author has stopped seeing.
 
 ## Deliberately not covered
 
