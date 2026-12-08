@@ -1,7 +1,7 @@
 /**
  * Read the end of a session transcript and turn it into ordered events (ROADMAP M94).
  *
- *   readTail(file)            the last TAIL_BYTES of the file as complete lines. The whole file
+ *   readTail(file)            the last TAIL_BYTES (64 KiB) of the file as complete lines. The whole file
  *                             used to be read to keep 400 lines of it (performance defect D6).
  *   turnEvents(lines, ctx)    the edits and verification runs of the turn that is ending, oldest
  *                             first, with what the transcript recorded about how each run ended.
@@ -14,7 +14,9 @@
 import fs from 'node:fs';
 import { commandEvents, parseTestCounts, failedTestIds } from './stacks.mjs';
 
-export const TAIL_BYTES = 256 * 1024;
+// Small on purpose: a claim that the window already backs is decided from it alone, and anything
+// else is re-read from TAIL_BYTES_WIDE before it is judged (lib/receipt-build.mjs).
+export const TAIL_BYTES = 64 * 1024;
 export const TAIL_BYTES_WIDE = 4 * 1024 * 1024;
 const EDIT_TOOLS = new Set(['Write', 'Edit', 'MultiEdit', 'NotebookEdit']);
 const SHELL_TOOLS = new Set(['Bash', 'PowerShell']);

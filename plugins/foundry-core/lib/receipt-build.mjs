@@ -101,31 +101,36 @@ export function evaluate({ input, root, cfg, now = new Date(), git = true, tddLe
   }
   const profile = verifyProfile(root, cfg, data);
   const read = (t) => turnEvents(t.lines, { data, profiles: profile.commands });
+  const settings = cfg.verify ?? {};
+  const requiresOf = { ...DEFAULT_CLAIM_REQUIRES, ...(settings.claims ?? {}) };
+  /** The claim of a turn and what backs it, from its events alone. */
+  const judge = ({ events }) => {
+    let lastEditAt = -1;
+    events.forEach((e, i) => { if (e.type === 'edit') lastEditAt = i; });
+    const editedCode = events.some((e) => e.type === 'edit' && !isDoc(e.file, data));
+    const claim = lexical.explicit ? { kinds: lexical.kinds, source: 'lexicon' }
+      : editedCode && settings.unrecognised !== 'silent' ? { kinds: ['done'], source: 'edits' }
+        : null;
+    const runs = events.map((e, i) => (e.type === 'run' ? { ...e, startedAfterLastEdit: i > lastEditAt } : null)).filter(Boolean);
+    const backs = (kind) => runs.some((r) => requiresOf[kind].includes(r.kind) && r.exitCode === 0 && r.startedAfterLastEdit);
+    return { claim, runs, lastEdit: lastEditAt >= 0 ? events[lastEditAt] : null, unbacked: claim ? claim.kinds.filter((k) => !backs(k)) : [] };
+  };
+
   let turn = read(tail);
-  // Only when the window holds neither an edit nor a run is anything older worth reading: a
-  // passing run or an edit inside it already decides the verdict, whatever came before.
-  if (!turn.reachedTurnStart && tail.truncated && !turn.events.length) {
+  let judged = judge(turn);
+  // A claim the small window already backs is settled: whatever is older came before the passing
+  // run. Anything else — a block, or a turn that seems to claim nothing — is decided only after
+  // the wide window was read, so a long turn is never judged on its last 64 KiB alone.
+  if (!turn.reachedTurnStart && tail.truncated && !(judged.claim && !judged.unbacked.length)) {
     try { tail = readTail(transcript, { maxBytes: TAIL_BYTES_WIDE }); } catch { return unmeasured(); }
     turn = read(tail);
+    judged = judge(turn);
   }
   if (!turn.parsed) return unmeasured();
   const complete = turn.reachedTurnStart || !tail.truncated;
-
   const { events } = turn;
-  let lastEditAt = -1;
-  events.forEach((e, i) => { if (e.type === 'edit') lastEditAt = i; });
-  const lastEdit = lastEditAt >= 0 ? events[lastEditAt] : null;
-  const editedCode = events.some((e) => e.type === 'edit' && !isDoc(e.file, data));
-  const settings = cfg.verify ?? {};
-  const claim = lexical.explicit ? { kinds: lexical.kinds, source: 'lexicon' }
-    : editedCode && settings.unrecognised !== 'silent' ? { kinds: ['done'], source: 'edits' }
-      : null;
+  const { claim, runs, lastEdit, unbacked } = judged;
   if (!claim) return quiet('silent');
-
-  const requiresOf = { ...DEFAULT_CLAIM_REQUIRES, ...(settings.claims ?? {}) };
-  const runs = events.map((e, i) => (e.type === 'run' ? { ...e, startedAfterLastEdit: i > lastEditAt } : null)).filter(Boolean);
-  const backs = (kind) => runs.some((r) => requiresOf[kind].includes(r.kind) && r.exitCode === 0 && r.startedAfterLastEdit);
-  const unbacked = claim.kinds.filter((k) => !backs(k));
   const requires = KINDS.filter((k) => claim.kinds.some((c) => requiresOf[c].includes(k)));
 
   const level = tddLevel ?? cfg.tdd?.level ?? 'warn';

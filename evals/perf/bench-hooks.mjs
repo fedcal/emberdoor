@@ -110,6 +110,8 @@ const CASES = [
   C('strike-check', 'foundry-core', 'strike-check.mjs', 'SubagentStop', '', { hook_event_name: 'SubagentStop', agent_type: 'foundry-dev:solution-architect', last_assistant_message: 'Here is the ADR.', session_id: SESSION }),
   C('stop-verify:transcript-50-lines', 'foundry-core', 'stop-verify.mjs', 'Stop', '', { hook_event_name: 'Stop', last_assistant_message: 'Done - all tests pass.', transcript_path: smallT, session_id: SESSION }),
   C('stop-verify:transcript-20MB', 'foundry-core', 'stop-verify.mjs', 'Stop', '', { hook_event_name: 'Stop', last_assistant_message: 'Done - all tests pass.', transcript_path: bigT, session_id: SESSION }),
+  C('stop-verify:subagent', 'foundry-core', 'stop-verify.mjs', 'SubagentStop', '', { hook_event_name: 'SubagentStop', agent_id: 'agent-1', agent_type: 'foundry-dev:solution-architect', last_assistant_message: 'Done - all tests pass.', agent_transcript_path: smallT, session_id: SESSION }),
+  C('receipt-relay', 'foundry-core', 'receipt-relay.mjs', 'PostToolUse', 'Agent', post('Agent', { subagent_type: 'foundry-dev:solution-architect', prompt: 'x' })),
   C('precompact-persist', 'foundry-core', 'precompact-persist.mjs', 'PreCompact', '', { hook_event_name: 'PreCompact', trigger: 'auto', session_id: SESSION }),
   C('session-end', 'foundry-core', 'session-end.mjs', 'SessionEnd', '', { hook_event_name: 'SessionEnd', reason: 'other', session_id: SESSION }),
   C('model-switch', 'foundry-core', 'model-switch.mjs', 'PostModelSwitch', '', { hook_event_name: 'PostModelSwitch', session_id: SESSION }),

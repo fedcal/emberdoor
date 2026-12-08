@@ -20,7 +20,7 @@ Blocks a Stop or SubagentStop whose turn claims the work is done or passing when
 
 ## When it fires
 
-The hook rebuilds a `receipt.v1` from the last 256 KiB of the transcript and from git; the agent cannot assert a command it did not run. A turn is a completion claim when its last message matches a known claim (tests pass, build green, lint clean, types clean, fixed, ready to merge), or, whatever its wording or language, when it edited a file that is not documentation (`verify.unrecognised: "claim"`, the default). The claim is blocked unless, for each kind claimed, a command of a required kind (`verify.claims`; by default each claim needs its own kind and "done" needs `test`) exited 0 after the last edit of the turn, edits made through the shell included. Commands are recognised from `data/stacks.json` and from `verify.profiles`. `verifyOnStop` is on and `enforcement` is not `off`.
+The hook rebuilds a `receipt.v1` from the end of the transcript (the last 64 KiB, and up to 4 MiB before it blocks) and from git; the agent cannot assert a command it did not run. A turn is a completion claim when its last message matches a known claim (tests pass, build green, lint clean, types clean, fixed, ready to merge), or, whatever its wording or language, when it edited a file that is not documentation (`verify.unrecognised: "claim"`, the default). The claim is blocked unless, for each kind claimed, a command of a required kind (`verify.claims`; by default each claim needs its own kind and "done" needs `test`) exited 0 after the last edit of the turn, edits made through the shell included. Commands are recognised from `data/stacks.json` and from `verify.profiles`. `verifyOnStop` is on and `enforcement` is not `off`.
 
 ## Example
 
