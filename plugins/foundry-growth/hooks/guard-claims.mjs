@@ -366,6 +366,7 @@ async function readPayload() {
     const kind = parsed === null ? 'null' : Array.isArray(parsed) ? 'an array' : `a ${typeof parsed}`;
     return { input: {}, problem: `stdin is JSON ${kind}, not an object` };
   }
+  joinContext = parsed;
   return { input: parsed, problem: null };
 }
 
@@ -458,11 +459,29 @@ function claimPolicy(cwd) {
   return { root, chain, off };
 }
 
+// M100 join keys, as foundry-core's recordMetric adds them (REQ-BENCH-E-001); self-contained twin.
+let joinContext = {};
+const joinText = (v) => (typeof v === 'string' ? v.replace(/[^\w:.\-@/ ]/g, '').slice(0, 120) : '');
+function joinKeys(root) {
+  let enforcement = 'unknown';
+  let version = 'unknown';
+  try { enforcement = JSON.parse(fs.readFileSync(path.join(root, '.foundry', 'config.json'), 'utf8')).enforcement || 'gate'; } catch { enforcement = 'gate'; }
+  try { version = JSON.parse(fs.readFileSync(new URL('../.claude-plugin/plugin.json', import.meta.url), 'utf8')).version; } catch { /* unknown */ }
+  return {
+    session: joinText(joinContext.session_id) || 'none',
+    agentType: joinText(joinContext.agent_type) || 'main',
+    toolUseId: joinText(joinContext.tool_use_id) || 'none',
+    rulesetVersion: `foundry-growth@${version}`,
+    enforcement,
+  };
+}
+
 function recordMetric(root, event) {
   try {
     const dir = path.join(root, '.foundry', 'metrics');
     fs.mkdirSync(dir, { recursive: true });
-    fs.appendFileSync(path.join(dir, 'events.jsonl'), `${JSON.stringify({ ts: new Date().toISOString(), ...event })}\n`);
+    const keys = typeof event.kind === 'string' && event.kind.startsWith('gate_') ? joinKeys(root) : {};
+    fs.appendFileSync(path.join(dir, 'events.jsonl'), `${JSON.stringify({ ts: new Date().toISOString(), ...keys, ...event })}\n`);
   } catch {
     /* telemetry must never break a session */
   }

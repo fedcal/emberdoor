@@ -214,6 +214,8 @@ function configDefaults() {
     // switched on (lib/preflight.mjs). 'warn' tells the user at session start and in doctor;
     // 'block' also denies every gated call. The default is 'warn'.
     runtime: { unsupported: 'warn' }, // 'warn' | 'block'
+    // M100: write a `hook_timing` event (duration only, no command, no path) per hook run.
+    hookTiming: true,
   };
 }
 
@@ -240,6 +242,7 @@ const CONFIG_RULES = {
     expected: 'an array of glob strings (note the plural: ["**/*.lock"], not "**/*.lock")',
   },
   readBeforeWrite: bool,
+  hookTiming: bool,
   secretScan: bool,
   verifyOnStop: bool,
   memoryRetrieval: { check: isPlainObject, expected: 'an object' },
@@ -808,19 +811,96 @@ export function metricsFiles(root) {
     .filter((f) => fs.existsSync(f));
 }
 
+/* ------------------------------------------------------------ M100 event context */
+
+/**
+ * The join keys of the hook run in progress, set when the payload is read. A gate event carries
+ * them so it can be joined to a transcript line without guessing from timestamps. Strings only,
+ * bounded: a payload field is third-party text. Never a prompt, never a command.
+ */
+let eventContext = { session: '', agentType: '', toolUseId: '', hookEvent: '', tool: '', cwd: '' };
+let lastMetricsRoot = '';
+const CONTEXT_MAX = 120;
+const ctxText = (v) => (typeof v === 'string' ? v.replace(/[^\w:.\-@/ ]/g, '').slice(0, CONTEXT_MAX) : '');
+
+export function setEventContext(input) {
+  if (!isPlainObject(input)) return;
+  eventContext = {
+    session: ctxText(input.session_id),
+    agentType: ctxText(input.agent_type),
+    toolUseId: ctxText(input.tool_use_id),
+    hookEvent: ctxText(input.hook_event_name),
+    tool: ctxText(input.tool_name),
+    cwd: typeof input.cwd === 'string' ? input.cwd : '',
+  };
+}
+
+let rulesetVersionCache = '';
+/** `foundry-core@<manifest version>`: gate events across a release are not comparable otherwise. */
+export function rulesetVersion() {
+  if (rulesetVersionCache) return rulesetVersionCache;
+  try {
+    const manifest = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '.claude-plugin', 'plugin.json');
+    rulesetVersionCache = `foundry-core@${JSON.parse(fs.readFileSync(manifest, 'utf8')).version}`;
+  } catch {
+    rulesetVersionCache = 'foundry-core@unknown';
+  }
+  return rulesetVersionCache;
+}
+
+/** The five join keys of REQ-BENCH-E-001, each non-empty. `none` means the payload had no value. */
+function joinKeys(root) {
+  let enforcement = 'unknown';
+  try { enforcement = config(root).enforcement; } catch { /* keep unknown */ }
+  return {
+    session: eventContext.session || 'none',
+    agentType: eventContext.agentType || 'main',
+    toolUseId: eventContext.toolUseId || 'none',
+    rulesetVersion: rulesetVersion(),
+    enforcement,
+  };
+}
+
 export function recordMetric(root, event) {
   try {
     const p = ensureDirs(root);
+    lastMetricsRoot = root;
     const file = path.join(p.metrics, 'events.jsonl');
     try {
       if (fs.statSync(file).size >= METRICS_MAX_BYTES) fs.renameSync(file, path.join(p.metrics, 'events.1.jsonl'));
     } catch { /* no log yet, or another process rolled it first */ }
-    const line = JSON.stringify({ ts: new Date().toISOString(), ...event });
+    const keys = typeof event.kind === 'string' && event.kind.startsWith('gate_') ? joinKeys(root) : {};
+    const line = JSON.stringify({ ts: new Date().toISOString(), ...keys, ...event });
     fs.appendFileSync(file, line + '\n');
   } catch {
     /* telemetry must never break a session */
   }
 }
+
+/**
+ * Hook runtime cost (M100): every hook script that imports this module times itself, from
+ * process start (Node start-up included, which is what a tool call pays) to exit, and writes one
+ * `hook_timing` event: `{ hook, event, tool, exit, duration_ms }`. The event holds a hook name
+ * (the script's file name) and a tool NAME; it never holds a command, a path or text. Silent
+ * before `foundry init` and when `hookTiming` is false.
+ */
+function installHookTimer() {
+  const script = process.argv[1];
+  if (!script || path.basename(path.dirname(script)) !== 'hooks') return;
+  const hook = path.basename(script).replace(/\.mjs$/, '');
+  process.once('exit', (code) => {
+    try {
+      const duration = Math.round(performance.now() * 10) / 10;
+      const root = lastMetricsRoot || projectRoot(eventContext.cwd || undefined);
+      if (!foundryInitialised(root) || config(root).hookTiming === false) return;
+      recordMetric(root, {
+        kind: 'hook_timing', hook, event: eventContext.hookEvent || 'unknown', tool: eventContext.tool || 'none',
+        exit: typeof code === 'number' ? code : 0, duration_ms: duration,
+      });
+    } catch { /* telemetry must never break a session */ }
+  });
+}
+installHookTimer();
 
 /* ------------------------------------------------------ schema validation */
 
@@ -1073,6 +1153,7 @@ export async function readHookInput() {
     // `null`, an array or a scalar parse fine and then crash the first `input.cwd`: exit 1 with
     // a stack trace on stderr. A non-object is as unreadable as invalid JSON.
     const parsed = JSON.parse(raw);
+    setEventContext(parsed);
     return isPlainObject(parsed) ? parsed : {};
   } catch {
     return {};
@@ -1105,6 +1186,7 @@ export async function readGateInput() {
     const kind = parsed === null ? 'null' : Array.isArray(parsed) ? 'an array' : `a ${typeof parsed}`;
     return { input: {}, problem: `stdin is JSON ${kind}, not an object` };
   }
+  setEventContext(parsed);
   return { input: parsed, problem: null };
 }
 

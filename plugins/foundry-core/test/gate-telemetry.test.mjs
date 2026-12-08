@@ -1,0 +1,146 @@
+/**
+ * M100 · Gate telemetry: every gate event is joinable (REQ-BENCH-E-001) and every hook records
+ * how long it ran (REQ-BENCH-P-001). Each hook is spawned as a real process; the metrics log is
+ * the only thing read back.
+ */
+import { test, describe, after } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const CORE = path.join(HERE, '..');
+const HOOKS = path.join(CORE, 'hooks');
+const PROFILES = path.join(CORE, '..', '..', 'profiles');
+const SESSION = 'sess-0001';
+const TOOL_USE = 'toolu_01TEST';
+const AGENT = 'foundry-dev:code-reviewer';
+const SECRET_FREE_COMMAND = 'rm -rf build-output-never-logged';
+
+const EMPTY_TRANSCRIPT = path.join(os.tmpdir(), 'foundry-telemetry-empty-transcript.jsonl');
+fs.writeFileSync(EMPTY_TRANSCRIPT, '');
+const roots = [];
+after(() => { fs.rmSync(EMPTY_TRANSCRIPT, { force: true }); for (const r of roots) fs.rmSync(r, { recursive: true, force: true }); });
+
+function project(cfg = {}) {
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'foundry-telemetry-')));
+  roots.push(root);
+  fs.mkdirSync(path.join(root, '.git'));
+  fs.mkdirSync(path.join(root, '.foundry'));
+  fs.writeFileSync(path.join(root, '.foundry', 'config.json'), JSON.stringify(cfg));
+  return root;
+}
+
+function run(hook, root, input) {
+  const env = { ...process.env, FOUNDRY_PROFILES_DIR: PROFILES };
+  delete env.FOUNDRY_PROJECT_DIR;
+  delete env.CLAUDE_PROJECT_DIR;
+  const r = spawnSync('node', [path.join(HOOKS, hook)], {
+    input: JSON.stringify({ cwd: root, session_id: SESSION, agent_type: AGENT, tool_use_id: TOOL_USE, ...input }),
+    encoding: 'utf8', cwd: root, env,
+  });
+  assert.equal(r.error, undefined);
+  return r;
+}
+
+function events(root) {
+  const file = path.join(root, '.foundry', 'metrics', 'events.jsonl');
+  return fs.existsSync(file) ? fs.readFileSync(file, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l)) : [];
+}
+
+const pre = (tool, tool_input) => ({ hook_event_name: 'PreToolUse', tool_name: tool, tool_input });
+
+/** One invocation per built-in gate that can be fired from a process with no other setup. */
+const FIRES = [
+  ['rm-recursive-force', 'guard-bash.mjs', pre('Bash', { command: SECRET_FREE_COMMAND })],
+  ['git-push-force', 'guard-bash.mjs', pre('Bash', { command: 'git push --force origin main' })],
+  ['db-drop', 'guard-bash.mjs', pre('Bash', { command: 'psql -c "DROP TABLE users"' })],
+  ['foundry-config-write', 'guard-bash.mjs', pre('Bash', { command: 'echo {} > .foundry/config.json' })],
+  ['protected-path', 'guard-bash.mjs', pre('Bash', { command: 'echo x > package-lock.json' })],
+  ['secret:*', 'guard-write.mjs', pre('Write', { file_path: 'a.js', content: `const k = "${['AKIA', 'Z7QX4M2N8P5R3T6V'].join('')}";` })],
+  ['foundry-config', 'guard-write.mjs', pre('Write', { file_path: '.foundry/config.json', content: '{}' })],
+  ['protected-path', 'guard-write.mjs', pre('Write', { file_path: 'yarn.lock', content: 'x' })],
+  ['connector', 'connector-gate.mjs', pre('mcp__acme__send_invoice', { to: 'x' })],
+  ['verify-before-claiming', 'stop-verify.mjs', {
+    hook_event_name: 'Stop', last_assistant_message: 'All tests pass and the build is green.', transcript_path: EMPTY_TRANSCRIPT,
+  }],
+];
+
+describe('REQ-BENCH-E-001: gate events are joinable', () => {
+  for (const [gate, hook, input] of FIRES) {
+    test(`${hook} · ${gate}: session, agentType, toolUseId, rulesetVersion, enforcement are non-empty`, () => {
+      const root = project();
+      run(hook, root, input);
+      const gateEvents = events(root).filter((e) => /^gate_/.test(e.kind));
+      assert.ok(gateEvents.length >= 1, `${gate} wrote no gate event`);
+      for (const e of gateEvents) {
+        for (const key of ['session', 'agentType', 'toolUseId', 'rulesetVersion', 'enforcement']) {
+          assert.ok(typeof e[key] === 'string' && e[key], `${gate}: ${key} is empty`);
+        }
+        assert.match(e.rulesetVersion, /^foundry-core@\d+\.\d+\.\d+/);
+        assert.ok(['gate', 'warn', 'off'].includes(e.enforcement));
+      }
+      if (hook !== 'stop-verify.mjs') {
+        const [e] = gateEvents;
+        assert.equal(e.session, SESSION);
+        assert.equal(e.agentType, AGENT);
+        assert.equal(e.toolUseId, TOOL_USE);
+      }
+    });
+  }
+
+  test('a payload with no agent_type is the main agent, and no id is the literal "none"', () => {
+    const root = project();
+    run('guard-bash.mjs', root, { ...pre('Bash', { command: SECRET_FREE_COMMAND }), agent_type: undefined, tool_use_id: undefined });
+    const [e] = events(root).filter((x) => x.kind === 'gate_blocked');
+    assert.equal(e.agentType, 'main');
+    assert.equal(e.toolUseId, 'none');
+  });
+});
+
+describe('REQ-BENCH-P-001: hooks time themselves', () => {
+  test('after one guard-bash run the log holds one hook_timing event with a numeric duration_ms and no command or path', () => {
+    const root = project();
+    run('guard-bash.mjs', root, pre('Bash', { command: 'ls -la /secret/path/never-logged' }));
+    const timing = events(root).filter((e) => e.kind === 'hook_timing');
+    assert.equal(timing.length, 1);
+    const [t] = timing;
+    assert.equal(typeof t.duration_ms, 'number');
+    assert.ok(t.duration_ms > 0 && Number.isFinite(t.duration_ms));
+    assert.deepEqual(Object.keys(t).sort(), ['duration_ms', 'event', 'exit', 'hook', 'kind', 'tool', 'ts']);
+    assert.equal(t.hook, 'guard-bash');
+    assert.equal(t.tool, 'Bash');
+    const raw = JSON.stringify(t);
+    assert.ok(!raw.includes('never-logged') && !raw.includes('ls -la') && !raw.includes(root));
+  });
+
+  test('a blocking run is timed too, with its exit code', () => {
+    const root = project();
+    run('guard-bash.mjs', root, pre('Bash', { command: SECRET_FREE_COMMAND }));
+    const [t] = events(root).filter((e) => e.kind === 'hook_timing');
+    assert.equal(t.exit, 2);
+  });
+
+  test('hookTiming:false writes none, and a project that never ran init writes none', () => {
+    const off = project({ hookTiming: false });
+    run('guard-bash.mjs', off, pre('Bash', { command: 'ls' }));
+    assert.equal(events(off).filter((e) => e.kind === 'hook_timing').length, 0);
+    const bare = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'foundry-telemetry-bare-')));
+    roots.push(bare);
+    fs.mkdirSync(path.join(bare, '.git'));
+    run('guard-bash.mjs', bare, pre('Bash', { command: 'ls' }));
+    assert.equal(fs.existsSync(path.join(bare, '.foundry')), false);
+  });
+
+  test('every hook script registered in hooks.json imports lib/foundry.mjs, so each one is timed', () => {
+    const registered = new Set(JSON.stringify(JSON.parse(fs.readFileSync(path.join(HOOKS, 'hooks.json'), 'utf8')))
+      .match(/hooks\/([\w-]+\.mjs)/g).map((m) => m.slice('hooks/'.length)));
+    assert.ok(registered.size >= 10);
+    for (const file of registered) {
+      assert.match(fs.readFileSync(path.join(HOOKS, file), 'utf8'), /from '\.\.\/lib\/foundry\.mjs'/, file);
+    }
+  });
+});

@@ -156,7 +156,7 @@ describe('tokenBudgets', () => {
     assert.deepEqual(Object.keys(r.config.tokenBudgets), ['w2']);
     assert.ok(r.issues.some((i) => /stop/.test(i)));
   });
-  test('a wave over budget warns once on session_end, with its basis, and adds no event kind', () => {
+  test('a wave over budget warns once on session_end, with its basis, and adds no event kind but the hook timing', () => {
     const d = project();
     fs.writeFileSync(path.join(d, '.foundry', 'config.json'), JSON.stringify({ tokenBudgets: { w1: { tokens: 100 } } }));
     cli(d, ['usage', 'ingest', path.join(FX, 'otlp.jsonl'), '--wave', 'w1']);
@@ -167,7 +167,7 @@ describe('tokenBudgets', () => {
     const end = events(d).filter((e) => e.kind === 'session_end');
     assert.equal(end.length, 1);
     assert.equal(end[0].budgetWarnings[0].basis, 'measured');
-    assert.deepEqual([...new Set(events(d).map((e) => e.kind))].sort(), [...before, 'session_end'].sort());
+    assert.deepEqual([...new Set(events(d).map((e) => e.kind))].sort(), [...before, 'hook_timing', 'session_end'].sort());
   });
   test('with no measured usage the warning compares an estimate and says so', () => {
     const w = budgetWarnings({ w1: { tokens: 10, mode: 'warn', scope: 'wave' } }, summarizeUsage([]), () => 50);
