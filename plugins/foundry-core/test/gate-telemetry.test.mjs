@@ -191,6 +191,30 @@ describe('REQ-BENCH-E-001: the remaining gate paths', () => {
     assert.equal(typeof t[0].duration_ms, 'number');
   });
 
+  test('connector-approver (issue #223): the two-person rule denies and the event is joinable', () => {
+    const root = project({ scale: 'enterprise' });
+    const r = run('connector-gate.mjs', root, pre('mcp__acme__send_invoice', { to: 'x' }));
+    assert.equal(r.status, 2);
+    const e = assertJoinable(root, 'connector-approver');
+    assert.equal(e.toolUseId, TOOL_USE);
+  });
+
+  test('runtime-unsupported (issue #223): a Claude Code below the floor at runtime.unsupported "block", all three PreToolUse gates', () => {
+    for (const [hook, input] of [
+      ['guard-bash.mjs', pre('Bash', { command: 'ls' })],
+      ['guard-write.mjs', pre('Write', { file_path: 'n.txt', content: 'x' })],
+      ['connector-gate.mjs', pre('mcp__acme__list_things', {})],
+    ]) {
+      const root = project({ runtime: { unsupported: 'block' } });
+      const env = { ...process.env, FOUNDRY_PROFILES_DIR: PROFILES, AI_AGENT: 'claude-code_2-1-330_harness' };
+      const r = spawnSync('node', [path.join(HOOKS, hook)], {
+        input: JSON.stringify({ cwd: root, session_id: SESSION, agent_type: AGENT, tool_use_id: TOOL_USE, ...input }), encoding: 'utf8', cwd: root, env,
+      });
+      assert.equal(r.status, 2, `${hook}: ${r.stderr}`);
+      assertJoinable(root, 'runtime-unsupported');
+    }
+  });
+
   test('connector-approver and runtime-unsupported are recorded through the same lib recordMetric (no hook writes the log itself)', () => {
     for (const f of fs.readdirSync(HOOKS).filter((n) => n.endsWith('.mjs'))) {
       assert.doesNotMatch(fs.readFileSync(path.join(HOOKS, f), 'utf8'), /appendFileSync/, f);
