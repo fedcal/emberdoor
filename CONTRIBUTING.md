@@ -73,14 +73,27 @@ documentation issue.
 - **A new contract version** — never edit a published `vN` schema. Add `vN+1` and migrate consumers.
 - **Translations** — the documentation site is English and Italian. Assets themselves stay English.
 
+## Pull requests written by an agent
+
+A pull request drafted or opened by an AI agent is held to the same bar as any other, and the
+contributor who submits it is accountable for it.
+
+- State in the description that an agent wrote or substantially edited the change, and name the
+  contributor who reviewed it line by line before opening it.
+- Run the three local checks in "Before you open a pull request" and paste their real output. An agent's claim that they pass
+  is not evidence.
+- Keep the change to one milestone or one defect. An agent that finds an unrelated problem opens
+  an issue instead of widening the pull request.
+- Generated text must be original (rule 2 of `AUTHORING.md`); the agent must not paste content
+  from other repositories.
+- A pull request that cannot be explained by the contributor who opened it is closed.
+
 ## What will not be merged
 
 - Vendored or copied content from other projects, in any form. Everything here is original and
   Apache-2.0.
-- Anything reimplementing what [`superpowers`](https://github.com/obra/superpowers) already does
-  well. Today Foundry delegates to it when it is installed (`AUTHORING.md` §0 rule 3). Changing: the
-  maintainer decided on 2026-12-08 to remove that dependency and absorb those disciplines; that is
-  not implemented, so until it is, follow rule 3.
+- Assets that require, invoke or detect another plugin. Foundry is self-contained: its
+  engineering disciplines are its own requirements (`AUTHORING.md` §0 rule 3 and §7).
 - References to `gsd-*`, the command and agent prefix of a separate third-party tool family. The
   repository does not record why `AUTHORING.md` §0 rule 4 excludes it; it is a standing rule.
 - Runtime dependencies. The kernel is Node standard library only, and stays that way.

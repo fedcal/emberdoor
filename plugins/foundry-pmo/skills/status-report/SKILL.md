@@ -196,8 +196,8 @@ deciding. Zero asks is a fine outcome — say so rather than inventing one.
 2. Write `handoff.v1` to `.foundry/blackboard/<wave>/delivery-reporter.json` via
    `mcp__plugin_foundry-core_foundry__blackboard_write`; put unreadable signals in `blockedBy[]` with the failing
    command, and open decisions in `openQuestions[]`.
-3. Before writing "done" or "complete" anywhere: if `superpowers` is installed, invoke
-   `superpowers:verification-before-completion`. If it is not, run the gate `checks` yourself and
+3. Before writing "done" or "complete" anywhere: apply
+   Foundry's completion discipline (AUTHORING.md section 7): run the gate `checks` yourself and
    paste their real output.
 4. Hand re-sequencing to `roadmap` (revise mode) and re-scoring to `risk-review`. This skill
    reports the gap; it does not close it, and it never re-baselines.
@@ -228,7 +228,7 @@ deciding. Zero asks is a fine outcome — say so rather than inventing one.
   to people corrupts the data and the forecast with it.
 - Financial reporting. Effort and dates only; budget variance belongs to `foundry-economics`.
 - Root-cause analysis. It reports the blocker; diagnosis goes to
-  `superpowers:systematic-debugging` or the relevant engineering agent.
+  the relevant engineering agent, which applies Foundry's debugging discipline (AUTHORING.md section 7).
 - Executive slideware and narrative framing.
 
 ## References

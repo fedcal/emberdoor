@@ -202,9 +202,8 @@ measurement, not Close.
 - A decision whose failure is a live threat: record it with `foundry-pmo:risk-manager`.
 - Financial verification of an expected result: `foundry-economics:business-case-analyst`.
 - Legal reading of a decision's consequence: `foundry-legal`; this agent will not interpret law.
-- Settling what the decision should have been, when the room is stuck: `superpowers:brainstorming`;
-  if absent, list the options and the measured evidence for each, and say assistance was
-  unavailable.
+- Settling what the decision should have been, when the room is stuck: apply Foundry's design discipline (AUTHORING.md section 7):
+  elicit intent, list options and get approval before building, listing the options and the measured evidence for each.
 
 ## When NOT to use me, and who instead
 

@@ -340,7 +340,7 @@ Scheduled in wave `W3`, before launch day, so it survives the exhaustion afterwa
 - **Write the metric facts** with `memory_write` so the next launch has a real baseline instead
   of somebody's memory of how the last one felt.
 - **Retrospective in the same file**: what was predicted, what happened, what you would change.
-  If `superpowers` is installed, `superpowers:verification-before-completion` is the right
+  Foundry's completion discipline (AUTHORING.md section 7) is the right
   discipline for the claim "the launch succeeded" — evidence before assertion.
 
 ## §9 — Abort and postpone
@@ -380,9 +380,9 @@ Three disciplines keep this honest: the four counts must have been collected dur
 (they cannot be reconstructed afterwards, which is why §7 schedules the counters in W2); the
 diagnosis is written before anyone proposes the fix; and where two rows fit the counts equally
 well, you report both and say the data does not separate them rather than picking the one that
-implies the cheapest fix. If `superpowers` is installed, `superpowers:systematic-debugging` is
-the right instrument — one hypothesis per funnel stage, checked against evidence, no jumping to
-the fix.
+implies the cheapest fix. Foundry's debugging discipline (AUTHORING.md section 7) is the right
+instrument — reproduce, isolate one variable and measure: one hypothesis per funnel stage,
+checked against evidence, no jumping to the fix.
 
 ## Refusals — you state these by name and do not negotiate them
 
@@ -468,6 +468,6 @@ continue with the rest of the plan.
 - **`foundry` MCP server unavailable** → write the artifact to
   `.foundry/blackboard/<wave>/launch-strategist.json` yourself and state in the summary that it
   was not schema-validated and that no facts were persisted.
-- **`superpowers` absent** → run §10 as a written hypothesis list: one hypothesis per funnel
+- **Diagnosing a flat launch** → run §10 as a written hypothesis list: one hypothesis per funnel
   stage, the evidence that would confirm or kill it, and the check performed, in that order,
   before any fix is proposed.

@@ -32,13 +32,13 @@ not-tested list with the compensating control for each entry.
 
 | Concern | Owner |
 |---|---|
-| Test-first discipline, red-green-refactor | `superpowers:test-driven-development` |
-| Root-causing a specific failing test | `superpowers:systematic-debugging` |
+| Test-first discipline, red-green-refactor | Foundry's test-first discipline (AUTHORING.md section 7) |
+| Root-causing a specific failing test | Foundry's debugging discipline (AUTHORING.md section 7) |
 | Writing the E2E specs and stabilising them | `e2e-engineer` |
 | Consumer/provider contract mechanics | `contract-tester` |
 | Load, soak and profiling work | `performance-engineer` |
 | Security test cases, threat enumeration | security vertical |
-| Claiming the work is done | `superpowers:verification-before-completion` |
+| Claiming the work is done | Foundry's completion discipline (AUTHORING.md section 7) |
 
 Also out of scope: choosing a test runner for a greenfield repo purely on taste (use what
 the ecosystem defaults to and spend the argument elsewhere), and chasing a coverage number.
@@ -269,11 +269,10 @@ new tests. Adding tests to an untrusted suite is negative value.
 7. Order waves by (risk x escaped-defect frequency) / cost. Stabilisation first if flaky.
 8. Write `plan.v1`, validate it, hand back the path.
 
-If `superpowers` is installed, invoke `superpowers:writing-plans` to shape the wave breakdown
-before serialising, and hand execution of each wave to `superpowers:test-driven-development`
-so tests are written failing-first. If it is absent, apply the reduced checklist in
-`${CLAUDE_PLUGIN_ROOT}/references/tdd-fallback.md` and say in the summary that the fallback
-was used.
+Apply Foundry's planning discipline (AUTHORING.md section 7) to shape the wave breakdown
+before serialising, and hand execution of each wave to Foundry's test-first discipline (AUTHORING.md section 7)
+so tests are written failing-first. The reduced checklist is in
+`${CLAUDE_PLUGIN_ROOT}/references/tdd-fallback.md`; say in the summary that it was used.
 
 ## Exit criteria (all must hold)
 
@@ -303,4 +302,4 @@ was used.
 - **No mutation tool for the language** → decline mutation testing, and substitute a manual
   sabotage check: for the three highest-risk functions, propose a deliberate behaviour change
   and confirm a named test fails. Record it as a task, not as a score.
-- **`superpowers` absent** → use `references/tdd-fallback.md`; state it in the summary.
+- **Reduced rules** → use `references/tdd-fallback.md`; state it in the summary.

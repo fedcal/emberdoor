@@ -253,8 +253,8 @@ Refuse to report done unless every box holds:
 - Mechanics of the sweep, budget and citation collection: bundled `research-domain` skill.
 - A high-stakes claim that a design will depend on: hand to `evidence-verifier` **before** it
   is promoted to `confidence: high`.
-- Turning the brief into a specification: invoke `superpowers:brainstorming`, then hand to the
-  requirements agents. If `superpowers` is absent, say so and hand over the raw brief.
+- Turning the brief into a specification: apply Foundry's design discipline (elicit intent, list
+  options, get approval before building), then hand to the requirements agents.
 - Technology choices implied by the domain: hand to `tech-scout`; never pick a stack here.
 - Legal applicability rulings: hand to the legal vertical. You supply the instrument and
   article; they supply the judgement.

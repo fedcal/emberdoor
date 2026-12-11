@@ -124,8 +124,6 @@ themes raised, the previous action's status, and the single committed action wit
 
 - **No tracker data.** Run on team recollection, label the evidence section `self-reported`, and
   make "get the board readable" a candidate action.
-- **`superpowers` present.** Its blameless-analysis and verification discipline take precedence;
-  invoke rather than duplicate.
 - **Remote or asynchronous team.** Collect input in writing before the call, anonymously where
   trust is low, and timebox the live portion to convergence only.
 

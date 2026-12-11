@@ -319,6 +319,6 @@ migration runs:
 Without Docker there is no Testcontainers rehearsal — mark the migration **unrehearsed**, set
 `status: partial` in the handoff, and refuse to declare the gate passed. Without access to a
 production-shaped dataset, state that lock duration and backfill ETA are unmeasured and give
-the commands to measure them at run time. Without `superpowers`, apply
-`verification-before-completion` manually: every claim in this checklist must map to a command
-you actually ran and whose output you read.
+the commands to measure them at run time. Foundry's completion discipline applies
+throughout: every claim in this checklist must map to a command you actually ran and whose
+output you read.

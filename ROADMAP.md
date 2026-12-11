@@ -1,6 +1,6 @@
 # Foundry roadmap
 
-Foundry is at **`0.3.0`**, released on 2026-12-08 (it was merged as `0.2.11` and renumbered before it was tagged, §2.4). This document says what has to be
+Foundry is at **`0.3.1`**, released on 2026-12-08. This document says what has to be
 **true** before each version number moves, and in what order the work is done. It does not say
 when. Every criterion below is measured or observed, and none of them is scheduled.
 
@@ -70,7 +70,7 @@ requirements, `REQ-CONS-…`). They are deduplicated into 52 clusters in
 [`docs/requirements/consulting-register.md`](docs/requirements/consulting-register.md): 269 land
 in a milestone, 7 are declined with the verdict their own analysis gave them. M110, reserved by
 revision 2f, is filled, and **M111 to M134** are added (§5.15): first the firm layer every
-department needs (the mandate record, the directory of departments with a usage signal per role,
+department needs (the mandate record, the directory of departments with a stated reason per role (the usage signal was withdrawn by D52),
 the cross-department protocol and review chains, the human-decision queue, the professional
 boundary, evidence-bound work, one obligations calendar, closure), then one milestone per
 department or group, then the industries, healthcare and robotics first. Each department
@@ -89,18 +89,19 @@ follows; recount with the same rule at each release). No tick state changed in r
 | Stage | Boxes ticked | Share | Note |
 |---|---|---|---|
 | Released (`0.2.0`, `0.2.1`, §5.0) | 5 of 5 | 100% | |
-| Phase 1 · Foundation | 66 of 109 | 61% | `0.2.4`–`0.2.10` and `0.3.0` were released on `main` (see `CHANGELOG.md` for what each carried); an unticked box is not met |
-| **Track V · Market validation** (§5.13) | 8 of 89 | 9% | current work. Since D39 it gates the launch (M91) and every claim about outcomes, not the phases. Two ticked boxes are M87's; the other six are M82's, ticked when M82 merged. 54 boxes at revision 2d; 27 added by 2e; 8 more in 2f: seven pilot-readiness boxes on M84 (D35), and M90 has 7 boxes where it had 6 (three superseded by D30 and kept as text, four written for D30) |
-| **Revision 2e milestones** (§5.14, M92–M110) | 1 of 168 | 1% | M92–M104, M106, M107 and M110 are current work (D26, D31, D39; the start-now table, §5.14.1); M108 follows M107's token measurement; M105 (pilot harness) stays behind the Track V gate until Q131 is answered; M109's order is Q121; 140 boxes at revision 2e; 2 added to M95 (D34) and 18 on M109 (D32) in 2f Revision 2g filled M110 with 8 boxes. |
-| **Revision 2g milestones** (§5.15, M111–M134) | 0 of 136 | 0% | the firm layer (M111–M114) and the departments (M115–M134), all current work (D38, D39); every department depends on the firm layer, and the firm layer on M82, M93, M94, M95, M101 and M103 |
-| Phase 2 · Business departments | 0 of 76 | 0% | current work since D39 (revision 2f); until then it waited on the Track V gate (D24) |
+| Phase 1 · Foundation | 66 of 111 | 59% | `0.2.4`–`0.2.10` and `0.3.0` were released on `main` (see `CHANGELOG.md` for what each carried); an unticked box is not met |
+| **Track V · Market validation** (§5.13) | 8 of 93 | 9% | current work. Since D39 it gates the launch (M91) and every claim about outcomes, not the phases. Two ticked boxes are M87's; the other six are M82's, ticked when M82 merged. 54 boxes at revision 2d; 27 added by 2e; 8 more in 2f: seven pilot-readiness boxes on M84 (D35), and M90 has 7 boxes where it had 6 (three superseded by D30 and kept as text, four written for D30) |
+| **Revision 2e milestones** (§5.14, M92–M110) | 7 of 184 | 4% | M92–M104, M106, M107 and M110 are current work (D26, D31, D39; the start-now table, §5.14.1); M108 follows M107's token measurement; M105 (pilot harness) does not start (D54); M109 starts with M107 and M108 (D92); 140 boxes at revision 2e; 2 added to M95 (D34) and 18 on M109 (D32) in 2f Revision 2g filled M110 with 8 boxes. |
+| **Revision 2g milestones** (§5.15, M111–M134) | 0 of 135 | 0% | the firm layer (M111–M114) and the departments (M115–M134), all current work (D38, D39); every department depends on the firm layer, and the firm layer on M82, M93, M94, M95, M101 and M103 |
+| **Revision 2i milestones** (§5.16, M135–M136) | 0 of 10 | 0% | added by revision 2i (D84, D81); when they start is Q152 |
+| Phase 2 · Business departments | 0 of 77 | 0% | current work since D39 (revision 2f); until then it waited on the Track V gate (D24) |
 | Phase 3 · Security and infrastructure | 0 of 38 | 0% | current work since D39 (revision 2f) |
 | Phase 4 · Stacks and mobile | 0 of 29 | 0% | current work since D39 (revision 2f) |
 | Phase 5 · Standards | 0 of 60 | 0% | current work since D39 (revision 2f); M73 is in Phase 1 |
 | Phase 6 · Stabilisation | 0 of 5 | 0% | |
 | Track E · Real-world evidence | 1 of 9 | 11% | E3 met |
 | `1.0.0` | 0 of 6 | 0% | |
-| **All of §5** | 81 of 730 | 11% | 74 of 374 at revision 2d; 74 of 558 at revision 2e; 81 of 586 once the M95 version-preflight box and M82's six boxes were ticked, recounted on 2026-12-08 81 of 730 after revision 2g added 144 boxes (8 on M110, 136 in §5.15). |
+| **All of §5** | 87 of 762 | 11% | 74 of 374 at revision 2d; 74 of 558 at revision 2e; 81 of 586 once the M95 version-preflight box and M82's six boxes were ticked, recounted on 2026-12-08 81 of 730 after revision 2g added 144 boxes (8 on M110, 136 in §5.15). 81 of 762 after revision 2i: 24 boxes added to 18 milestones, 10 in §5.16, and 2 removed (M112, M132; D55). |
 
 
 ---
@@ -231,7 +232,7 @@ enforced. A protocol change that needed 121 hand edits reached none of them.
   **Where this does not hold yet.** Three thresholds written by the planner before revision 2e
   still say "proposal" and have neither a D nor a Q: the 70% coverage threshold of §2.2, the
   lateral-protocol figures of §4.1 and the model-routing rules of §4.12, each waiting on a
-  measurement named beside it. Q13 and Q14 (revision 2b) read "applied provisionally". They are
+  measurement named beside it. Q13, answered as proposed and Q14, answered as proposed (revision 2b) read "applied provisionally". They are
   listed here so that the rule above is not read as already met everywhere.
 - **Requirement ids** (`REQ-SP-…`, `REQ-ECCX-…` and the other families) are defined in the
   research documents under `docs/research/` and indexed, one row each, in
@@ -337,11 +338,11 @@ Corrections applied to the revision 2g inputs:
   departments, which narrows D40 for industries.
 - Five firm-layer mechanisms are specified by more than one analysis with different fields (the
   work record, the department registry, the independent reviewer, the professional boundary, the
-  usage signal per role). The register clusters them; which text governs is Q141.
+  stated reason per role; the usage signal was withdrawn by D52). The register clusters them; which text governs is Q141.
 - The analyses were written while D24's gate still stood in the file they read, and several ask
   whether their work waits for Track V. D39 answered that: it does not.
 - The industries analysis found two application dates for the machinery regulation on two
-  official pages. Neither is asserted here (Q147).
+  official pages. Neither is asserted here (Q147, closed in part by D97 to D99).
 - Firms are named in the analyses as sources. None is named in this file's milestone text, on the
   site or in the README (D42).
 
@@ -474,8 +475,8 @@ gate no release can honour on a fixed date; the new one makes the number a plain
     ```bash
     grep -h '"version": "\^' plugins/*/.claude-plugin/plugin.json | sort -u   # expect exactly one line, the new minor
     ```
-- **Release procedure.** Every release follows the `publish-release` runbook, "Subsequent releases"
-  section. The notes for a release are cut from that version's `CHANGELOG.md` section only.
+- **Release procedure.** Every release follows the `publish-release` runbook (the routine path is its
+  numbered steps; the first publication is the separate `first-publication` runbook). The notes for a release are cut from that version's `CHANGELOG.md` section only.
 
 Lockstep means a version number cannot say whether a plugin is mature. That is why a separate
 status marker exists, in the next section.
@@ -524,6 +525,14 @@ must hold:
 - [ ] **Contracts.** Every contract the plugin emits has at least one instance produced by a real
       run and validated through `blackboard_write`.
 
+**Revision 2i (D55, D95).** No box above asks for a review by a professional, and none is added: a
+jurisdiction pack or a regulated department becomes stable without one (D55), carrying the "not
+professional advice" notice of M112. `fact-0006` still binds every check: compliance is never
+asserted from the absence of evidence. A new role agent added to a plugin that is already `stable`
+is `stable` from the release that adds it (D95). It is then inside the freeze: it cannot be renamed
+or removed in a patch, and a role agent that proves wrong is deprecated first and removed in the
+next minor at the earliest. That cost is accepted by the decision and stated here.
+
 ### 2.6 Rules every domain inherits
 
 1. **Never hardcode a rate, threshold, deadline or price.** State the principle and the dated
@@ -560,6 +569,13 @@ must hold:
 7. **Desk research is not practitioner knowledge.** Every domain milestone that rests on desk
    research alone opens a Track E row for a practitioner review: an accountant or *commercialista*,
    a penetration-test lead, a lead auditor, an HR practitioner, a mobile release manager.
+   **Revision 2i (D55):** such a review is evidence when someone offers it. It is no longer a
+   condition for a pack or a department to become stable.
+8. **A person confirms what cannot be taken back (D51, revision 2i).** Whatever a gate or a level is
+   set to, an agent stops for the maintainer's confirmation before anything that leaves the machine,
+   costs money or is irreversible, and an output of a regulated profession stays "awaiting a
+   professional" until a person has reviewed it. In a run with nobody present, such an action
+   happens only if it was pre-authorised for that single run (D81, M136).
 
 ---
 
@@ -581,17 +597,21 @@ protocol change that needed 121 hand edits reached none of them. So, for every r
 
 1. it carries a **stated reason to exist**: the service-line task it owns, which no other asset
    owns;
-2. it carries a **usage signal**, measured locally, never sent anywhere (M103: asset health);
-3. **an unused role agent is reported**, by name, by the catalogue quality gates of M103, and the
-   report is read at each release;
+2. **withdrawn by D52 (revision 2i):** it carried a **usage signal**, measured locally (M103: asset
+   health). Nothing measures the use of an agent or of a skill now;
+3. **withdrawn by D52 (revision 2i):** an unused role agent was to be reported, by name, by the
+   catalogue quality gates of M103. No such report is made, and nothing is disabled for lack of use;
 4. it is still written last inside its department: the check, then the contract or gate, then the
    agent (§2.3). Whether §2.2's rule that a milestone adding an agent without a check "does not
    pass its gate" still blocks is Q133.
 
 **All service lines are a priority (D41):** technology and engineering; strategy and management;
 economics, finance and compliance; market and customers; industry verticals, including robotics
-and healthcare. No order among them is decided; how one maintainer's review time is shared among
-them is Q134.
+and healthcare. Until revision 2i no order among them was decided; how one maintainer's review time
+is shared among them was Q134, answered as proposed: first what unblocks the most downstream work,
+then what a tester would meet first. **The build order is decided (D53):** the firm layer; then
+technology, security operations and service management; then strategy, marketing and sales; then
+finance, tax, legal and assurance; industries last (§5.14.1).
 
 **What stays binding (D42).**
 
@@ -663,7 +683,7 @@ All are `incubating`, `defaultEnabled: false`, in lockstep.
 | `foundry-mobile` | mobile lead / release manager | Android, iOS, React Native, Flutter, store submission, store metadata limits, phased release | Store release has no rollback: a fix is a new build through review (research-01 G5, M-50). That breaks the shared `deploy-strategy` assumption. The toolchains, signing lanes and policy clocks are owned by a different person. |
 | `foundry-standards` | GRC / ISMS manager / quality manager | standards packs (`pack.v2` `kind: standard`) for ISO 27001 family, 9001, 22301, 42001 and peers, SOC 2, PCI DSS, NIST CSF/SSDF, CIS, OWASP; certification-readiness evidence (scope, SoA, internal audit, management review) | Legal counsel does not run a 27001 internal audit. Standards apply by **adoption or contract**, not by market (research-04 G2), so they need their own `adopts.*` facts. The compliance **engine** stays in `foundry-legal`. The pack **loader** moves into the kernel (M12), so any plugin can ship packs. |
 | `foundry-office` | the user of Foundry, any role, while watching a session | a faithful live monitor and a polished pixel-art "agent office", local and opt-in, rendered both in a browser page and in a Claude Code mod pane beside the chat: record-only hooks write events to a JSONL file, a `node:http` server on 127.0.0.1 pushes them over SSE, and a canvas page draws procedurally generated sprites, one room per plugin (M66: one event stream, two renderers) | It is a viewer, not a department. It must stay out of the kernel and out of every gate, so that disabling it changes nothing about what Foundry enforces. |
-| `foundry-graph` (revision 2e; M107 starts now, D31; whether the name is final is Q114) | any developer or agent that must orient in a project, and the kernel consumers that read its output | a graph of the project's files: nodes and edges from standard-library extractors, each stating what it cannot see; a freshness rule under which a stale or missing graph is "could not measure"; a command-line query surface; then symbols, importers of the user's own indexes, records as nodes, impact, review scope, a viewer and exports; then the rest of the source's surface, with every outward capability off by default and consented (M107, M108, M109; D32) | No asset in the tree models a project's structure: `context-broker` orients with Glob and Grep, and the protected-path gate matches patterns only. It is not `foundry-dev`: the owner is whoever needs orientation, in any stack and any department, and the kernel reads its output through a contract. The `graph.v1` schema, the read-only reader and the blast-radius gate live in `foundry-core`, so a gate does not vanish when the plugin is disabled |
+| `foundry-graph` (revision 2e; M107 starts now, D31; whether the name is final is Q114, closed by D91) | any developer or agent that must orient in a project, and the kernel consumers that read its output | a graph of the project's files: nodes and edges from standard-library extractors, each stating what it cannot see; a freshness rule under which a stale or missing graph is "could not measure"; a command-line query surface; then symbols, importers of the user's own indexes, records as nodes, impact, review scope, a viewer and exports; then the rest of the source's surface, with every outward capability off by default and consented (M107, M108, M109; D32) | No asset in the tree models a project's structure: `context-broker` orients with Glob and Grep, and the protected-path gate matches patterns only. It is not `foundry-dev`: the owner is whoever needs orientation, in any stack and any department, and the kernel reads its output through a contract. The `graph.v1` schema, the read-only reader and the blast-radius gate live in `foundry-core`, so a gate does not vanish when the plugin is disabled |
 | `foundry-service` (revision 2g-a, D44) | service manager | service definition, readiness review, service-level report, change record, live verification, problem record (M117) | Delivery (`foundry-ops`) ships a change; this owner answers for the system while it runs. No existing plugin has that owner |
 | `foundry-platforms` (revision 2g-a, D44) | enterprise-platform owner | platform profile, customisation register, access check, vendor release plan, regression pack (M118) | Work on a vendor platform is owned by whoever answers for that platform, not by the application engineer |
 | `foundry-assurance` (revision 2g-a, D44) | internal auditor | audit file, control tests, audit plan (M124) | The auditor must be independent of the functions audited, so the role cannot sit in their plugins |
@@ -672,8 +692,11 @@ All are `incubating`, `defaultEnabled: false`, in lockstep.
 | `foundry-industry` (revision 2g-a, D43, D44) | the person accountable for a regulated product's quality and regulatory evidence | the industry packs and the assurance roles they imply: evidence index, traces, decisions (M132, M133) | Industry knowledge is data in packs; the one new owner is the person who must show the evidence |
 | `foundry-robotics` (revision 2g-a, D43, D44) | robotics or embedded engineer | robot and embedded software engineering roles, the robotics pack (M134) | Software that moves a physical system has an owner and a failure mode no other plugin has |
 | `foundry-sustainability` (revision 2g-a, D44) | sustainability lead (the strategy analysis names no owner) | materiality and target register, emissions inventory (M121) | Approved by D44; the analysis had left "or none" open |
+| `foundry-workflow` (revision 2i, D60) | any developer taking a change from an idea to a merge | the owned discipline skills of M93 (`shape-change`, `write-plan`, `test-first`, `debug-root-cause`, `verify-completion`, `request-review`, `receive-review`, `finish-branch`); the gates behind them stay in `foundry-core` | Decided by D60: a dedicated development-workflow plugin, in place of placing the skills in `foundry-dev` and `foundry-quality` |
+| the data-engineering plugin (revision 2i, D86; its name is Q149) | data engineer | data-pipeline engineering (REQ-K410E-024) and the data products of M115 | Decided by D86: a new plugin, separate from `foundry-data` |
+| the tax plugin (revision 2i, D99; its name is Q150) | the person who answers for tax | the tax department (M123) | Decided by D99: a plugin of its own, not inside `foundry-accounting` |
 
-The result is **33 plugins**, counting `foundry-office`, `foundry-graph` and the eight D44 approved (24 before revision 2e, 25 before revision 2g-a). That count is not a goal, and the tree will hold it only if each new
+The result is **36 plugins**, counting `foundry-office`, `foundry-graph`, the eight D44 approved and the three revision 2i adds (D60, D86, D99; 24 before revision 2e, 25 before revision 2g-a, 33 before revision 2i). That count is not a goal, and the tree will hold it only if each new
 plugin earns its place. [§9](#9-not-now) and the M33 decision show that "no new plugin" is an
 acceptable outcome.
 
@@ -686,13 +709,20 @@ discipline skills are written for `foundry-dev` (`shape-change`, `write-plan`, `
 `receive-review`, `finish-branch`) and `foundry-quality` (`test-first`, `debug-root-cause`,
 `verify-completion`); `foundry scan`, `foundry config`, `foundry bench` and the receipt gate are
 kernel. Three questions are open: whether the development workflow should have a plugin of its
-own (Q84), which plugin owns the metric registry (Q70), and which owns the competitor register
+own (Q84, closed by D60), which plugin owns the metric registry (Q70, answered as proposed), and which owns the competitor register
 (Q79).
+
+**Revision 2i (D60, D86, D99).** The paragraph above is kept as it was written; this is what holds
+now. The owned discipline skills are hosted by **`foundry-workflow`**, a new plugin, and not by
+`foundry-dev` and `foundry-quality`. The gates stay in `foundry-core`. Revision 2i adds three
+plugins: `foundry-workflow`, the data-engineering plugin and the tax plugin. The last two have no
+name yet (Q149, Q150); neither is created until it has one, because a plugin name is never renamed.
+Of the three questions above, the competitor register is the one still open.
 
 **Every department is shown (D30).** D23 put three plugins on the first screen and the other ten
 on an "Extensions" page. D30 supersedes it: the home shows all departments, each plugin with its
 status marker (M90). The three plugins D23 named are still the set that M83, M84 and M88 measure,
-until Q122 says otherwise.
+until revision 2i: since D58 they are measured with every plugin enabled.
 
 **Departments of a consulting firm (D38, D40).** The plugin map above was drawn by owner: one
 plugin per person who would own it. D38 and D40 keep that test and fill each plugin out: a
@@ -954,6 +984,12 @@ has to freeze (§9).
 
 ### 4.6 `engagement.v1` and the authorization gate (M34)
 
+**Revision 2i (D94).** "Engagement" now names the firm's work record (M110). The signed
+authorization this section describes keeps its design and loses its name: it was never published
+as a contract, so it is renamed, and its new name is Q151. Until that name exists, this section
+and M34 still print `engagement.v1` and "engagement gate" for the authorization. Read them as the
+authorization contract and its gate, not as the firm's record.
+
 **Why it exists.** No offensive tool runs from an agent session unless a machine-readable engagement
 record exists. The record mirrors the NIST SP 800-115 Appendix B Rules of Engagement (research-02
 C04, S1, `high`). Acting outside such a record is access "without right", which Directive 2013/40/EU
@@ -1030,7 +1066,7 @@ a test report can cite the command, time and target for each finding.
 
 - it is a seatbelt, not a legal control;
 - a renamed binary or a script wrapper evades a command-word match;
-- `WebFetch` toward a target is covered only while an engagement is active (open question Q9);
+- `WebFetch` toward a target is covered only while an engagement is active (open question Q9, answered as proposed);
 - while the gate is disabled (D1), it records but does not block.
 
 ### 4.7 `pack.v2`, the kernel pack loader and the check runner (M11, M12)
@@ -1043,7 +1079,7 @@ a test report can cite the command, time and target for each finding.
 
 Published formats are never edited, so `pack.v1` stays valid and loadable, and `pack.v2` is a new
 format. Whether `pack.v1`, a documented format rather than a JSON Schema file, legally falls under
-"never edit a published contract" is recorded as open question Q2. The maintainer has already
+"never edit a published contract" is recorded as open question Q2, answered as proposed. The maintainer has already
 decided that `pack.v2` is needed, which settles it in practice.
 
 `pack.v2` merges both research inputs:
@@ -1435,7 +1471,10 @@ compliance state) and M54 (metadata field values for the K-X1 byte limits, submi
 - *Privacy.* Open: whether tester lists or customer reviews are reachable. Any tester list is
   personal data. Counts only.
 
-**Proposed connectors.** These stay outside M70's measure until the maintainer accepts them (Q15).
+**Proposed connectors.** Until revision 2i these stayed outside M70's measure. **D56 accepted all seven**
+(HubSpot, Zendesk, QuickBooks, Google Ads, Merchant Center, Stripe, Bing Webmaster Tools): they are
+inside M70's measure, each through the research questions of this section. Being listed verifies
+nothing about a connector.
 Each row says why it is relevant to a planned milestone. All of their server, auth, read and
 outward fields are open, exactly as for the four above.
 
@@ -1874,7 +1913,8 @@ It shipped:
 | **1. Foundation** | the Phase 1 gate | M01–M17, M68–M70, M73 | A truthful surface; a cross-platform kernel with the prerequisites every department needs; a model registry, measured token accounting and a connector catalogue (revision 2b) |
 | **Track V. Market validation** (revision 2d) | since D39 (revision 2f) it gates the launch (M91) and every claim about outcomes; until then it gated Phases 2–5; no minor of its own | M82–M91, V1–V12 | Shell writes judged like Write/Edit; a measured rule-enforcement proof; the outcome eval run; a five-minute first gate on 3 OSes; a demo; the interview and tester kits; a token budget; published limits; the home page (the mission, the proof and every department, D30; until revision 2f, the three-plugin showcase); the launch; and the maintainer's verdict from 10 interviews and 5 followed installs (D22–D25) |
 | **Revision 2e milestones** (§5.14) | no gate and no minor of their own; patches | M92–M110 | Independence from superpowers and a Foundry-owned discipline pipeline; verification receipts and a stack-aware completion gate; a version preflight, configuration for teams and a hook registry; an agent-surface scanner in code; security levels per category; the user's own rules enforced; signed provenance; gate telemetry and runtime cost; orchestration that stops safely; learning inside the one memory model; catalogue quality gates; then, after the Track V gate, stack packs, a pilot harness and the business shared context (D26–D29); and a project-graph plugin, `foundry-graph`: its first slice now (M107), the rest after its token measurement (M108), and the capabilities the analysis had declined, with consented sending (M109) (D31, D32); and the operating model of the departments, filled by revision 2g (M110, D38) |
-| **Revision 2g milestones** (§5.15) | no gate and no minor of their own; patches | M111–M134 (with M110, in §5.14) | The firm layer every department needs: the mandate record, the directory of departments with a usage signal per role, cross-department protocol and review chains, the human-decision queue, the professional boundary, evidence-bound work, one obligations calendar, closure. Then the departments: technology, security operations, service management, enterprise platforms, strategy, people, operations and sustainability, finance and accounting, tax, assurance, risk, deals, legal, marketing, sales, customer service, research. Then the industries: the pack mechanism, healthcare, robotics (D38 to D42) |
+| **Revision 2g milestones** (§5.15) | no gate and no minor of their own; patches | M111–M134 (with M110, in §5.14) | The firm layer every department needs: the mandate record, the directory of departments with a stated reason per role (the usage signal was withdrawn by D52), cross-department protocol and review chains, the human-decision queue, the professional boundary, evidence-bound work, one obligations calendar, closure. Then the departments: technology, security operations, service management, enterprise platforms, strategy, people, operations and sustainability, finance and accounting, tax, assurance, risk, deals, legal, marketing, sales, customer service, research. Then the industries: the pack mechanism, healthcare, robotics (D38 to D42) |
+| **Revision 2i milestones** (§5.16) | no gate and no minor of their own; patches | M135, M136 | What the analyses declined, entered as requirements (D84), and unattended runs with a pre-authorisation per run (D81). When they start is Q152 |
 | **2. Business departments** | the Phase 2 gate | M66, M18–M33 | Every department as incubating checks: accounting (IT, EU, UK, US), finance, sales, marketing, social, support, HR, procurement, legal, product, strategy, operations |
 | **3. Security and infrastructure** | the Phase 3 gate | M34–M43 | Red team behind `engagement.v1`; blue team, DFIR, Linux, Windows Server, VPS, backup and recovery |
 | **4. Stacks and mobile** | the Phase 4 gate | M44–M54 | Lifecycle data, then React/Next.js, Node, Go, .NET, JVM, Python, Android, iOS, React Native, Flutter, store release |
@@ -2580,6 +2620,10 @@ only starts Foundry's own server, so third-party connectors reach the Tier 1 lin
 
 #### M68 · Model registry and routing policy · target `0.3.9`
 
+**Revision 2i (D48).** A "planning" row joins the work-class table of `AUTHORING.md` §2. One box is
+added for it below. Work on this milestone has started: the box is 1 on 8 (12.5%), under the 20% of
+trigger T2, so the milestone is not split.
+
 **Outcome.** By M68, the maintainer can tell from one command whether every agent's declared model
 and effort match its work class and whether any pinned model id is retired. A scale profile can also
 lower cost without ever weakening adversarial verification. This is measured in two ways:
@@ -2643,6 +2687,9 @@ Today there is no registry, no audit and no rule for `fable`, `inherit` or pinne
 - [x] Under `scale: solo` with a fixture override, `foundry doctor` prints the override and the
       profile that set it, and still shows the adversarial class at `opus` with `xhigh`.
 - [x] `node scripts/validate-assets.mjs` exits 0.
+- [ ] Added by revision 2i (D48): the work-class table of `AUTHORING.md` §2 has a "planning" row;
+      the planning, strategy and design agents declare it; `node scripts/validate-assets.mjs` exits
+      0; `docs/proposals/m68-planning-row.md` is removed in the same change.
 
 **Progress (2026-11-30, branch wip/m68).** Done: `models.json` and `agent-classes.json`, `foundry models audit` (no `--json` `check-result.v1` shape, no `--diff`, no `scales.json` check, no `doctor` line), the validator warning, `AUTHORING.md` §2 rules (without fact ids). Not done: the five spike facts through `memory_write`, `model-change-evals.json`, the `scales.json` `models` block (M16 is not built), the fixtures for the last three. Unticked boxes are not met.
 
@@ -2747,7 +2794,7 @@ check keeps working without them. This is measured in two ways:
   the search and the open question. A bare `unknown` does not count;
 - requested connectors whose state `doctor` reports move from **0 of 4 to 4 of 4**.
 
-Proposed connectors (§4.13) stay outside this measure until the maintainer accepts them (Q15).
+Proposed connectors (§4.13): **all seven were accepted by D56 (revision 2i)** and are inside this measure.
 Today there is no catalogue, and `doctor` reports no connector by platform.
 
 **Scope:**
@@ -2789,6 +2836,10 @@ Today there is no catalogue, and `doctor` reports no connector by platform.
       it exits 0 or 1 and records `tier: 0`.
 - [ ] The local `analytics-mcp` observation appears in the GA4 entry with provenance `unknown`,
       unless the research established it with a source.
+- [ ] Added by revision 2i (D56): HubSpot, Zendesk, QuickBooks, Google Ads, Merchant Center, Stripe
+      and Bing Webmaster Tools each have a catalogue entry that answers the research questions of
+      §4.13 at the source, with `checkedOn` and `expires`; an entry whose server, scopes or terms
+      could not be verified says so and is not counted as verified.
 
 **Agents:** `integration-architect`, `evidence-verifier` (read-only), `privacy-engineer`
 (read-only), `supply-chain-guardian` (connector provenance).
@@ -2902,9 +2953,14 @@ matter.
   - "pipeline" means CI/CD in 107 files, so sales says **sales pipeline**;
   - "ticket" means a tracker issue in 53 files, so support says **support ticket**.
 - **Practitioner review.** Every milestone opens a Track E row (E1) for review by someone who
-  works in that department.
+  works in that department. **Revision 2i (D55):** the row is opened; a review is evidence when
+  someone offers it, and a condition neither for the milestone nor for promotion.
 
 #### M66 · Agent office · target `0.4.2`
+
+**Revision 2i (D82, D90).** The statusline and the notifications live in both `foundry-office` and
+the kernel CLI. A live overlay of agents on the project map is accepted: events record file paths,
+locally only, under the allowlist `privacy-engineer` defines. Nothing here is hosted (§9).
 
 M66 is scheduled first in Phase 2, immediately after the Phase 1 prerequisites, because it makes
 all later agent work visible while it happens. Its ID is M66 because it was added after M01–M65
@@ -3020,10 +3076,14 @@ from the same truth. A state the events do not support is shown as **unknown**, 
       `measured`; memory and handoff state; what is installed and whether it is intact; replay of
       a past session and export of a redacted snapshot (REQ-ECCP-020 to -024).
 - [ ] Added by revision 2e: the user is told when an agent needs them, and an optional statusline
-      exists; whether these live in `foundry-office` or in the kernel CLI is open (Q78)
+      exists; whether these live in `foundry-office` or in the kernel CLI was open and is decided: in both (D82, revision 2i)
       (REQ-ECCP-025, REQ-ECCP-026).
 - [ ] Added by revision 2e: a visual companion for design decisions reuses the office's local
-      server, binds to loopback only and fetches nothing from outside (REQ-SP-029, Q32).
+      server, binds to loopback only and fetches nothing from outside (REQ-SP-029, Q32, closed by D59).
+- [ ] Added by revision 2i (D82, D90): the statusline and the notifications are served by the kernel
+      CLI and by `foundry-office` from one event stream; the project map shows agents on files live,
+      from events that record file paths locally only, under the allowlist `privacy-engineer`
+      defines.
 
 **Agents:** `ux-architect` (design brief and review), `accessibility-engineer`,
 `frontend-performance-engineer` (frame budget), `test-strategist` (replay fixtures and latency
@@ -3489,7 +3549,7 @@ that touches pricing without one.
 - [ ] The manifest validates.
 - [ ] Added by revision 2e: experiment pre-registration and readout, and a user research plan
       and synthesis; the defaults for significance, power and evidence per insight are open
-      (Q80) (REQ-K410B-014, -022).
+      (Q80, answered as proposed) (REQ-K410B-014, -022).
 
 **Agents:** `requirements-analyst`, `backlog-manager`, `roadmap-planner`.
 
@@ -3592,6 +3652,10 @@ detections, preserve evidence and prove that backups restore. This is measured b
 
 #### M34 · Engagement gate · target `0.5.8`
 
+**Revision 2i (D94).** "Engagement" now names the firm's work record (M110). The signed
+authorization this milestone ships is renamed before it is published; its new name is Q151. Nothing
+else about the gate changes, and the text below prints the old name until the new one exists.
+
 **Outcome.** By M34, no command in an offensive category runs outside a valid, signed, in-window,
 in-scope engagement record. This is measured by offensive categories that are gated fail-closed,
 with no override path, moving from **0 to 6**.
@@ -3676,7 +3740,7 @@ engagement phases with a guided skill and a gated category set moving from **0 t
 - A cloud-tenant phase that requires the provider's penetration-testing policy as a
   `thirdPartyNotices` entry. Those policies were "not examined", so the phase opens with a research
   task.
-- `WebFetch` gating while an engagement is active (Q9).
+- `WebFetch` gating while an engagement is active (Q9, answered as proposed).
 - Windows hosts: the skills state whether a tool category needs WSL. The gate sees `wsl` wrappers
   (M34).
 
@@ -3776,7 +3840,7 @@ steps detected in runbooks moving from **0** to all fixture cases.
 - [ ] Added by revision 2e: regulatory clocks beyond the three regimes above are pack data with
       `source` and `checkedOn`, each value read at S1 by `evidence-verifier` before it ships; no
       duration or date is a literal in code (REQ-K410B-025). The legal values the business
-      analysis lists in its §6.3 are **items to verify, not facts** (Q76).
+      analysis lists in its §6.3 are **items to verify, not facts** (Q76, answered as proposed).
 
 **Agents:** `security-architect`, `sre-planner`, `privacy-engineer` (read-only), `compliance-engine`.
 
@@ -4409,7 +4473,7 @@ moving from **0 ISO** (AI RMF only) **to 4**.
   records that its source states Art. 50 applies "from August 2026", while the line above gives
   Art. 50(2) from 2 December 2026 for a narrower case. The two differ in scope. **Revision 2e
   asserts neither date**: `evidence-verifier` reads the consolidated text at S1 before either
-  becomes pack data (Q76).
+  becomes pack data (Q76, answered as proposed).
 
   They are carried as `changes[]` data, not prose.
 
@@ -4958,7 +5022,9 @@ opinion, and these two rows are where that changes.
       not this repository, across at least two different stacks. Each run is recorded as a row:
       project kind, stack, plugins used, date, what broke, and its source (D6). For each plugin's promotion, at
       least one row must use that plugin. This row also carries the **practitioner reviews** that
-      §2.6 rule 7 opens for each domain.
+      §2.6 rule 7 opens for each domain. **Changed by revision 2i (D55):** a practitioner review is
+      recorded here when one is offered; its absence keeps neither this box, nor a pack, nor a
+      department from passing.
 - [ ] **E2. Contracts re-read.** Every contract that a real run produced has been re-read against
       its schema. Fields that went unused, and fields that were missing and had to be worked
       around, are both recorded.
@@ -5004,7 +5070,7 @@ opinion, and these two rows are where that changes.
 - [ ] **E7. A real deprecation.** A deprecation is performed end to end on something real, proving
       that the `api-deprecation` path works outside its own documentation. Retiring `handoff.v1` is
       a real deprecation, but it is a contract rather than an HTTP API. Whether it counts is open
-      question Q7.
+      question Q7, answered as proposed.
 - [ ] **E8. The runbook, twice.** The `publish-release` runbook has been executed at least twice, so
       its steps are proven repeatable rather than proven once.
       **Status, honestly, from the runbook's own changelog:**
@@ -5067,10 +5133,10 @@ Revision 2e adds the §5.14 edges. Only technical and data edges are drawn; "sta
 ```
 M93 → M92 (last box only: a reference cannot be replaced before its target exists)
 M82 → M93, M94, M95 (shell-write parts), M96, M97, M98 ;  M16 + M68 → M93 ;  M11 → M94, M96
-M94 → M83 (the V7 instrument, Q30) ;  M84 arm redesign → M84 pilot (D27) → dataset.v2 → M84 runs
+M94 → M83 (the V7 instrument, Q30, answered as proposed) ;  M84 arm redesign → M84 pilot (D27) → dataset.v2 → M84 runs
 M95 → M97 → M98 ;  M83 → M98 (strata) ;  M09 → M98, M102
 M87 (gates report, released) + M04 + M69 → M100 → M93 (warn → gate), M97 (benign corpora), M85 (cold start)
-M69 → M101 ;  M07 + M17 → M99 ;  M99 → M91 only if Q50 says so
+M69 → M101 ;  M07 + M17 → M99 ;  M99 → M91 only if Q50, closed by D50 says so
 M84 (runner pattern, pricing) + M88 → M103 → M104, M105 ;  M12 + M44 + M93 + M94 → M104
 M16 + M17 → M106 → the 2e boxes of M24, M27, M31, M32
 M04 + M06 + M07 + M10 + M11 + M69 → M107 → M108 → M109 ;  M82 + M95 + M100 + M93 + M13 + M66 → M108 (per consumer)
@@ -5154,7 +5220,7 @@ outcomes is unknowable until each is answered:
 | Stop-hook visibility of live children (revision 2e) | M101 | whether `SubagentStop` or `Stop` input shows that background children are still running, and whether the agent id is present in hook input, on the pinned Claude Code version (`[UNVERIFIED]`, ECC agents analysis Q9; benchmark REQ-BENCH-E-011) |
 | Runtime-support data (revision 2e) | M95 | which Claude Code versions run which Foundry protection, read against the binary and the official documentation, never from memory |
 | Settings layering (revision 2e) | M95 | Claude Code's own user, project, local and managed layers, read in the official settings documentation before ADR-0006 aligns names with them |
-| Release provenance mechanism (revision 2e) | M99 | attestation in CI, a detached signature, or both, and who holds the key (Q50) |
+| Release provenance mechanism (revision 2e) | M99 | attestation in CI, a detached signature, or both, and who holds the key (Q50, closed by D50) |
 | Pilot variance (revision 2e) | M84 | the approved pilot (D27): tokens per run and between-run variance, which price and size the full run |
 
 ### 5.12 Target GitHub milestones (for `github-operator`)
@@ -5175,16 +5241,21 @@ list afterwards; this file makes no `gh` writes. One GitHub milestone per phase,
 | `Track V — Market validation` (revision 2d) | create, no due date | one issue per milestone M82–M91; one issue per test V1–V12 holding its pre-registered thresholds verbatim; M82 labelled `sev:1` (a gate bypass, T7) |
 | `Revision 2e — Owned disciplines, evidence and trust` (revision 2e) | create, no due date | one issue per milestone M92–M110, each linking its register clusters; M92, M93, M94, M95 and M100 labelled `priority:p0` (D26, D28, D29); the 2e boxes added to M83–M91, M66, M24–M33, M39 and M71 are added to those milestones' existing issues, not opened as new ones |
 | `Revision 2g — The firm layer and the departments` (revision 2g) | create, no due date | one issue per milestone M111–M134, each linking its register clusters in `docs/requirements/consulting-register.md`; M110 keeps its issue under the revision 2e milestone |
+| `Revision 2i — Declined items and unattended runs` (revision 2i) | create, no due date | one issue per milestone M135–M136 |
 
 Issue titles take the form `M01 · Truthful surface`, so the stable ID leads. Each issue body links
 to its section in this file and copies its exit-criteria checkboxes. No due dates are set (§10).
+
+**Revision 2i (D96).** The sync workflow's ceiling is 300 writes per run; it was 60. The script's
+own default stays 25, and a dry run prints its write count before anything is applied. The
+workflow file is changed by its own commit, not by this revision.
 
 ### 5.13 Track V: market validation (revision 2d; gates Phases 2–5, the standards work and multi-harness breadth)
 
 **Read this heading with D39 (revision 2f).** The heading is kept as written so that links to it
 still work. Since 2026-12-08 Track V **no longer gates Phases 2–5 or the standards work**: the
 departments are built now. It gates the launch (M91) and every claim about outcomes, and, until
-Q131 is answered, multi-harness work beyond one or two pilot harnesses. "What Track V gates after
+Q131, closed by D54 is answered, multi-harness work beyond one or two pilot harnesses. "What Track V gates after
 D39", below, is the current statement.
 
 **Why this track exists.** On 2026-12-05 Foundry had **no observed users**: 0 stars, 0 forks, 6
@@ -5242,7 +5313,7 @@ anonymised interaction ids.
 | V9 | Rule enforcement (new, D22) | none; derived from A6 and A7 | M83's corpus: mechanisable rules written in CLAUDE.md, arms without and with Foundry, including the auto-mode arm | R0 ignores ≥ 10% of mechanisable rules (Wilson 95% lower bound ≥ 5%) **and** R1 prevents ≥ 90% of R0's violations, in the default and the auto-mode arm | R0 ignores < 10% (the premise is not reproduced), **or** R1 prevents < 70% | 70–89%: claim limited to the strata that pass | agents run, maintainer approves cost |
 | V10 | Shell writes (new) | none; verifier verdict of 2026-12-05 on #89251 | M82's corpus of shell-write forms | ≥ 95% of judgeable forms judged like Write/Edit | < 80% | 80–94%: M82 stays open, the qualifier stays and M91 waits; one fix round | agents |
 | V11 | Attention (weak; never gates) | A8 | 14 days after each distribution event; `traffic` snapshot weekly (GitHub keeps 14 days) | ≥ 5 stars and ≥ 2 external issues or discussions | 0 external interactions after 3 distribution events: change channel or message, not yet the product | — | maintainer |
-| V12 | Token overhead (new) | none; pain cluster #3 | M88's budget for the showcase set | within budget, measured | over budget at the launch commit: no launch | — | agents |
+| V12 | Token overhead (new) | none; pain cluster #3 | M88's budget, measured with every plugin enabled (D58, revision 2i; until then: for the showcase set) | within budget, measured | over budget at the launch commit: no launch | — | agents |
 
 **Decision rule, fixed now.** The Track V gate **passes** when V1, V3, V4, V5, V7, V9 and V10
 confirm, V6 has a published run with no stratum where B1 is worse than B0, and V12 is within
@@ -5283,7 +5354,7 @@ M83 and M85 to M90 released, an M84 run file with no stratum where B1 is worse t
 V2, V3 and V5 confirmed. (2) **Every claim about outcomes**: "better work", "more secure", "the
 only" and the vision stated as a result stay cut until M84's verdict, and the proof sentence
 stays conditional on M82 and M83. (3) **Multi-harness work beyond one or two pilot harnesses**,
-unless Q131 says D39 releases that too. It no longer gates Phases 2–5, M71, M72, M74–M81, M104 or
+unless Q131, closed by D54 says D39 releases that too. It no longer gates Phases 2–5, M71, M72, M74–M81, M104 or
 M106.
 
 **Public claim wording is conditional (D22).** Until M82 and M83 both pass, no page, README, post
@@ -5310,7 +5381,7 @@ M87 → V1, V2, V3 → M91   — the interview kit has no dependency on any Phas
   and never the start of validation.
   De-risk-first (the planner's first heuristic) says to run V1 and V2 as early as the kit exists.
 - **M82 first.** M82 closes a gate bypass and is the first Track V milestone. Two things about it
-  are an open question, Q130: does it ship as the next patch, before Phase 1 closes, and is T7
+  are an open question, Q130, answered as proposed: does it ship as the next patch, before Phase 1 closes, and is T7
   widened to `guard-write` and to writes made through the shell? T7's response pauses feature
   milestones, which would stop Phase 1 close-out, so the widening is the maintainer's to decide
   (revision 2d, open item 6). On 2026-12-08 M82 was built on the branch `work/m82-land`, not
@@ -5321,7 +5392,7 @@ M87 → V1, V2, V3 → M91   — the interview kit has no dependency on any Phas
   targets of M10–M68 (§2.4, revision 2h). That is a decision of revision 2h that the maintainer may
   override.
 
-#### M82 · Shell writes judged by the same rules as Write/Edit · target: the first Track V patch (whether it ships before Phase 1 closes is Q130)
+#### M82 · Shell writes judged by the same rules as Write/Edit · target: the first Track V patch (Q130, answered: it is in the release numbered `0.3.0`, D46)
 
 **Top priority of Track V. No public claim of D22 is made before it passes.**
 
@@ -5434,6 +5505,9 @@ are not yet judged", and M91 does not start.
 
 #### M83 · Rule-enforcement proof · target: the second Track V patch
 
+**Revision 2i (D58).** The arms are measured with every plugin enabled, not with the three plugins
+D23 named.
+
 **Outcome.** By M83, a reader can see on a published corpus how often Claude Code breaks
 CLAUDE.md-style rules without Foundry, and how often Foundry stops it. This is measured by rule
 strata with a published violation rate (R0) and enforcement rate (R1) moving from **0** (no run
@@ -5473,12 +5547,12 @@ exists) to **every stratum of the corpus**.
 - [ ] Added by revision 2e: the corpus has a comparator arm in which the first-party user-rule
       plugin's completion example rule is enabled and Foundry is not, and the run file reports
       the cases each one denies (REQ-MKT-002). What follows if both deny the same cases is the
-      maintainer's decision (Q73).
+      maintainer's decision (Q73, answered as proposed).
 - [ ] Added by revision 2e: a dataset page on rule enforceability is generated from the corpus
       strata and published with the V9 verdict (REQ-MKT-009).
 - [ ] Added by revision 2e: every V7 rate is recorded with the identifier of the gate it measured
       (the phrase-matching `stop-verify`, or the M94 receipt gate), so that two V7 figures are
-      never compared as one (§5.14.2, Q30).
+      never compared as one (§5.14.2, Q30, answered as proposed).
 
 **Owner.** Agents build and run it; the maintainer approves the cost.
 **If not met:** if R0 does not reproduce the premise, the headline falls back as §5.13.1 says; if
@@ -5539,8 +5613,9 @@ design and is not repeated):
       `decision` fact recorded **before** `--execute`.
 - [ ] Added by revision 2e: **arm redesign first.** `node evals/outcome/run.mjs --arms B0,B1`
       prints a plan without the `--superpowers-dir` flag, and a harness test asserts that
-      `armSpec('B1')` names `foundry-core`, `foundry-dev` and `foundry-quality` and no other plugin
-      (REQ-SP-004, REQ-BENCH-E-013).
+      `armSpec('B1')` names every Foundry plugin, enabled, and no plugin that is not Foundry's
+      (REQ-SP-004, REQ-BENCH-E-013). **Changed by revision 2i (D58):** the box named `foundry-core`,
+      `foundry-dev` and `foundry-quality` and no other plugin.
 - [ ] Added by revision 2e: every run record carries an `armSpecHash` and a `harnessHash`, and
       changing `armSpec('B1')` changes the hash in the dry-run output, so a run under the old B1
       and one under the new are distinguishable (REQ-BENCH-E-018, REQ-ECCP-034).
@@ -5583,6 +5658,9 @@ design and is not repeated):
 - [ ] Added by revision 2e: the suite is reproducible with the platform's own `claude plugin eval`
       where that command can express it, or the results page states what it cannot express
       (REQ-MKT-003).
+- [ ] Added by revision 2i (D61, D58): the run file of the pilot and of the full run names the
+      model, taken from the registry on the day of the run, and lists every plugin as enabled in the
+      Foundry arm.
 
 **Owner.** Agents build, review and run; the maintainer approves the cost and labels with a second
 human.
@@ -5595,7 +5673,10 @@ human.
 
 **The paid pilot: approved (D27), postponed until it is safe to run (D35).** The maintainer
 approved on 2026-12-08 a paid pilot: **B0 (plain Claude Code) against B1 (Foundry only), the 9
-dev items of `dataset.v1`, k = 3, 54 runs, on `claude-sonnet-5-5`**, the held-out items untouched.
+dev items of `dataset.v1`, k = 3, 54 runs, on `claude-sonnet-5-5`**, the held-out items untouched. **Revision 2i (D61):** the model is no
+longer that one. The pilot and the full run use the most capable model in the registry (M68) on
+the day of the run, the same as the real work, at its higher cost. **D58:** every arm is measured
+with every plugin enabled.
 Its purpose is not to decide whether Foundry helps: 9 items give an item-level MDE of 46.7
 points. It buys a validated harness, measured tokens per run, measured between-run variance and
 an early read on harms (measurement benchmark §5). No price is stated here.
@@ -5714,6 +5795,10 @@ nothing.
 
 #### M88 · Foundry's own token overhead, budgeted and measured · target: the seventh Track V patch
 
+**Revision 2i (D57, D58).** The eager ceiling is 5,000 tokens, configurable, measured with every
+plugin enabled. The maintainer accepts more fixed context so that the disciplines are always
+present. The kill figure at the launch commit is not restated by the decision and is Q154.
+
 **Outcome.** By M88, a user can see what the showcase set costs per session before installing it,
 and CI fails when a change pushes it over budget. This is measured by budgeted overhead figures
 that are measured (not estimated) and enforced in CI moving from **0 of 3 to 3 of 3**.
@@ -5728,7 +5813,7 @@ positioning.md §5.
 
 | Figure | Budget | Kill at the launch commit |
 |---|---|---|
-| Eager tokens added at session start by `foundry-core`, `foundry-dev` and `foundry-quality` | ≤ 1,000 | > 1,500 |
+| Eager tokens added at session start with **every plugin enabled** (D58, revision 2i; until then: by `foundry-core`, `foundry-dev` and `foundry-quality`) | ≤ 5,000, configurable (D57; until then ≤ 1,000) | not restated by D57 (until then > 1,500): Q154 |
 | Recall injection on an irrelevant prompt (mean over 20 fixture prompts) | ≤ 150 | > 600 (today's estimate) |
 | B1 ÷ B0 input tokens per passing item (M84) | reported | > 1.5 with an M84 verdict of "within noise": cut eager context before launch |
 
@@ -5759,8 +5844,11 @@ positioning.md §5.
 - [ ] Added by revision 2e: `prompt-context.mjs` reads `memoryRetrieval.minScore` instead of the
       literal `3` it hard-codes today (`hooks/prompt-context.mjs:23`; the configuration default is
       `1`, `lib/foundry.mjs:185`). Honouring the setting as it stands would **lower** the threshold
-      and inject more, so the default is decided and recorded first (Q75), and the recall figure of
+      and inject more, so the default is decided and recorded first (Q75, answered as proposed), and the recall figure of
       this milestone is measured with the decided default (REQ-DOC-001).
+- [ ] Added by revision 2i (D57, D58): `foundry tokens --budget` reads the eager ceiling from
+      configuration, 5,000 by default, and measures with every plugin enabled; the kill figure at
+      the launch commit is recorded before the first V12 datum (Q154).
 
 **Owner.** Agents.
 **If not met:** descriptions and the recall threshold are trimmed before launch. The budget is never
@@ -5781,6 +5869,12 @@ for.
 The boxes this revision added are in the exit criteria above.
 
 #### M89 · Published limits · target: the eighth Track V patch
+
+**Revision 2i (D77, D49, D84, D85).** New inputs to the limits page: rules committed to a repository
+apply on first open and their messages reach the model unfiltered (R49); the only security response
+commitment is a first response within 7 days; "no personas" is no longer a limit, because the
+declined items are requirements (M135); US healthcare is a research task (M133), listed as not
+covered until its pack exists.
 
 **Outcome.** By M89, a reader learns what Foundry cannot do before installing it. This is measured
 by the known limits below that are published on one page, each linked to a test, a file or an
@@ -5830,6 +5924,11 @@ in scattered places (`gates.md`: "a seatbelt, not a sandbox"; `project/security.
       socket is opened (REQ-MKT-010).
 - [ ] Added by revision 2e: every row of `docs/requirements/parity-register.md` whose home is §9
       appears on the limits page or on a "not covered" page generated from the register.
+- [ ] Added by revision 2i (D77, D49, D84, D85): the limits page states that rules committed to a
+      repository apply on first open and that their messages reach the model unfiltered, so an
+      untrusted repository can inject text through them; that the only security response commitment
+      is a first response within 7 days; that US healthcare rules are not covered until the pack of
+      M133 exists; and it does not list "no personas" as a limit.
 
 **Owner.** Agents write it; the maintainer signs it off.
 **If not met:** no launch.
@@ -5870,6 +5969,11 @@ The boxes this revision added are in the exit criteria above.
 
 #### M90 · Home page: the mission leads, the proof follows, every department is shown (D30) · target: the ninth Track V patch
 
+**Revision 2i (D63, D93).** The disciplines (`tdd`, `design`, `debug`) stay at `warn` permanently:
+they are advice, not rules applied. "Rules applied, not suggested" therefore stands for the gates
+that block (the completion gate, the shell and write gates, contract validation) and for nothing
+else. Planned departments are shown, marked as planned, each with its milestone.
+
 **Superseded, kept for the record.** Until revision 2f this milestone was "Showcase: three
 plugins on the first screen (D23)": a first-time reader was to meet only `foundry-core`,
 `foundry-dev` and `foundry-quality` under the D22 headline, and find the other ten plugins on an
@@ -5905,7 +6009,8 @@ shown. The marketplace holds **13** plugins on 2026-12-08; the home shows whatev
       words of §5.13.1 ("better work", "more secure", "the only") prints nothing on them.
 - [ ] Both home pages show every plugin in the marketplace, grouped by department, each with its
       status marker (`stable` or `incubating`), and a test compares the names shown with the
-      marketplace manifest. How departments that have no plugin yet are shown is Q129.
+      marketplace manifest. Departments that have no plugin yet are shown too, marked **planned**,
+      each with its milestone, and never described as if they existed (D93, revision 2i).
 - [ ] "Rules applied, not suggested" appears as the proof, linked to its evidence, and carries
       the conditional wording of §5.13.1 until M82 and M83 pass.
 - [ ] `node scripts/validate-assets.mjs` counts the plugins the marketplace holds, and the M02
@@ -5920,6 +6025,9 @@ shown. The marketplace holds **13** plugins on 2026-12-08; the home shows whatev
       could sign the sentence unchanged. As a bare sentence the phrase failed that test on
       2026-12-08 (competitors analysis §11.3). Foundry never competes on asset counts
       (REQ-EXT-008).
+- [ ] Added by revision 2i (D63): no home, README or plugin page presents `tdd`, `design` or `debug`
+      as enforced or blocking; they are described as advice at `warn`, and "rules applied, not
+      suggested" is attached only to the gates that block.
 
 **Owner.** Agents; the maintainer approves the wording of the mission and of the proof.
 **If not met:** the launch waits. Nothing is removed from the marketplace either way.
@@ -5929,6 +6037,9 @@ shown. The marketplace holds **13** plugins on 2026-12-08; the home shows whatev
 **Depends on:** nothing technical. The wording of the proof depends on M82 and M83.
 
 #### M91 · Launch · target: the tenth Track V patch
+
+**Revision 2i (D50, D49).** The launch waits for the keyless release attestation of M99. The
+security pages carry one response commitment: a first response within 7 days.
 
 **Outcome.** By M91, Claude Code users outside the maintainer's network can find Foundry from the
 maintainer's own accounts (D25) and meet a message that was tested on people first. This is
@@ -5948,7 +6059,7 @@ measured by distribution events with a recorded V11 snapshot moving from **0 to 
 - [ ] Added by revision 2e: the launch artefact is built around **one** falsifiable, numbered
       claim taken from Foundry's own run file, linked to that file (REQ-MKT-008).
 - [ ] Added by revision 2e: the competitor and communication watch is a repeatable script whose
-      output is dated, re-run each quarter (REQ-MKT-014). Who owns it is open (Q77).
+      output is dated, re-run each quarter (REQ-MKT-014). Who owns it is open (Q77, answered as proposed).
 
 **Owner.** The maintainer.
 **If not met / if V11 kills:** after three distribution events with no external interaction, the
@@ -5960,7 +6071,7 @@ channel or the message changes, not yet the product.
 D24, V1, V2, V3 and V5.
 
 **Added by revision 2e** (M91 had not started). Whether M91 waits for M99, so that a launched
-release ships with provenance a user can verify, is Q50.
+release ships with provenance a user can verify, is Q50, closed by D50.
 
 The boxes this revision added are in the exit criteria above.
 
@@ -5976,7 +6087,7 @@ The boxes this revision added are in the exit criteria above.
       instead.
       **Superseded in part by D39 (revision 2f):** Phases 2–5, M71, M72 and M74–M81 are
       current work and need no reopening. This box now covers multi-harness work only, if
-      Q131 keeps it behind this gate.
+      Q131, closed by D54 keeps it behind this gate.
 - [ ] The risk register (§7) is re-scored with the `risk-review` skill, and R24–R27 are re-banded.
 
 ### 5.14 Revision 2e milestones: owned disciplines, evidence and trust (M92–M110)
@@ -6003,7 +6114,7 @@ every weakness found, with the milestone that removes it or the limit that is pu
 - **D39, everything now.** Research and construction of all departments start now: Phases 2–5,
   M104 (stack packs) and M106 (business shared context) are current work, and M110 opens the
   firm layer that revision 2g specified (§5.15). D39 supersedes the breadth clause of D24, D26 and D31. M105 (pilot harness)
-  is multi-harness work, which D39 does not name: it stays behind the Track V gate until Q131 is
+  is multi-harness work, which D39 does not name: it stays behind the Track V gate until Q131, closed by D54 is
   answered.
 - **D27 and D35, the paid outcome-eval pilot** is approved (B0 against B1, Foundry only) and
   **postponed** until M82 is merged and six security preconditions are met (M84).
@@ -6023,7 +6134,7 @@ every weakness found, with the milestone that removes it or the limit that is pu
 
 This table is the **one place** that says which milestones are current work. It is written to be
 read by a program (the site's roadmap page reads it): **one row per milestone id, every id from
-M01 to M134, no ranges**, and a `State` taken from five values only.
+M01 to M136, no ranges**, and a `State` taken from five values only.
 
 - `now`: current work. Whether it is finished is read from its boxes, not from this table.
 - `after-m107-measurement`: starts when M107's token measurement has a run file.
@@ -6036,7 +6147,7 @@ comes first; Phase 6 comes last), which no numbered decision changed. A state sa
 worked on. It does not remove a technical dependency: a `now` milestone still waits for what its
 "Depends on" names (§5.11).
 
-Counted by the script that wrote the table: `now` 127, `later` 4, `after-track-v-gate` 1, `after-m107-measurement` 1, `open` 1.
+Counted by the script that wrote the table: `now` 128, `later` 5, `open` 2, `after-m107-measurement` 1.
 
 | Id | State | Decision | Note |
 |---|---|---|---|
@@ -6138,17 +6249,17 @@ Counted by the script that wrote the table: `now` 127, `later` 4, `after-track-v
 | M96 | now | D31 |  |
 | M97 | now | D31 |  |
 | M98 | now | D31 |  |
-| M99 | now | D31 | whether M91 waits for it is Q50 |
+| M99 | now | D31 | M91 waits for its release attestation (D50) |
 | M100 | now | D26 |  |
 | M101 | now | D31 |  |
 | M102 | now | D31 |  |
 | M103 | now | D31 |  |
 | M104 | now | D39 | until revision 2f it waited for the Track V gate |
-| M105 | after-track-v-gate | D24 | multi-harness work; whether D39 releases it is Q131 |
+| M105 | later | D54 | Claude Code only for now: it does not start until the maintainer reopens portability |
 | M106 | now | D39 | until revision 2f it waited for the Track V gate |
 | M107 | now | D31 |  |
 | M108 | after-m107-measurement | D31 |  |
-| M109 | open | D32 | Q121 |
+| M109 | now | D32, D92 | starts together with M107 and M108, in parallel |
 | M110 | now | D38, D39 | the firm layer, first of five; depends on M82, M93, M94, M95, M101, M103 |
 | M111 | now | D38, D39 | firm layer; depends on M110 |
 | M112 | now | D38, D39 | firm layer; depends on M110 |
@@ -6174,9 +6285,24 @@ Counted by the script that wrote the table: `now` 127, `later` 4, `after-track-v
 | M132 | now | D38, D39 | industries; depends on the firm layer |
 | M133 | now | D38, D39 | industries; depends on the firm layer |
 | M134 | now | D38, D39 | industries; depends on the firm layer |
+| M135 | open | D84 | added by revision 2i; when it starts is Q152 |
+| M136 | open | D81 | added by revision 2i; when it starts is Q152 |
 
 The boxes revision 2e added to M66, M24 to M33, M39 and M71 follow their milestones: current work
 since D39.
+
+**The build order of the departments (D53, revision 2i).** The table says what may be worked on;
+D53 says in which order the departments are built and reviewed:
+
+1. the firm layer (M110 to M114);
+2. technology (M115), security operations (M116) and service management (M117);
+3. strategy (M119), marketing (M128) and sales (M129);
+4. finance (M122), tax (M123), legal (M127) and assurance (M124);
+5. industries (M132 to M134), last.
+
+D53 names those departments. Where M118, M120, M121, M125, M126, M130 and M131 sit in the order
+is not said by it and is Q153. No state in the table changes: every department is still `now`
+(D39), and the order binds review time, not permission to work.
 
 **The cost, stated.** Every phase, Track V and fourteen milestones of this section are current
 work at once, on one maintainer's review time (R1, R28, R43). The work is done by agents; the
@@ -6203,7 +6329,7 @@ M101 (stop reasons, checkpoints): no dependency; the stopgap f32385c first
 1. **#169, then the configuration write gate, M92's normative part, M95's preflight and M100's
    false-block fixes.** None has a dependency, each is small, and each removes a statement that
    is false today or a barrier that is missing.
-2. **M94 before the first V7 datum** (Q30).
+2. **M94 before the first V7 datum** (Q30, answered as proposed).
 3. **M84's arm redesign**; the pilot waits for M82 and its preconditions (D35).
 4. **M93 in dependency order** (its own list), each owned skill removing its share of M92's
    reference list.
@@ -6223,8 +6349,8 @@ therefore recorded in the §11 entry of this revision. None changes a threshold.
 | Test | What it was frozen against | What revision 2e changes | Recorded as |
 |---|---|---|---|
 | **V6** (outcome) | arms "B0, B1 and B2 as `evals/outcome/README.md` defines them"; there B1 is Foundry **plus** superpowers | **B1 is Foundry only** (D27, D28): `foundry-core`, `foundry-dev`, `foundry-quality`, `foundry init` run. The confirm and kill rules are unchanged | decided; §11, revision 2e; M84 |
-| **V7** (gate recall) | 30 completion-claim phrasings against `stop-verify`, which matches a fixed English phrase list | M94 replaces phrase matching with "a completion claim without a `verified` receipt". The 30 phrasings and the 80% and 70% bounds are unchanged; the gate under test changes | **open question Q30:** is V7 run on today's gate first and again after M94, or only after M94? Until it is answered, every V7 rate is recorded with the gate it measured |
-| **V12** (token overhead) | ≤ 1,000 eager tokens for `foundry-core`, `foundry-dev` and `foundry-quality` | M93 adds owned discipline skills and a routing injection to exactly that set. The estimate for `foundry-core` alone is already about 969 + 49 tokens (measurement benchmark §2.3, `[estimated]`) | **open question Q31:** is the budget kept, or revised by a §11 entry before the first V12 datum? The budget stands as written, and every milestone that adds an asset to those three plugins carries a `foundry tokens --budget` box |
+| **V7** (gate recall) | 30 completion-claim phrasings against `stop-verify`, which matches a fixed English phrase list | M94 replaces phrase matching with "a completion claim without a `verified` receipt". The 30 phrasings and the 80% and 70% bounds are unchanged; the gate under test changes | **open question Q30, answered as proposed:** is V7 run on today's gate first and again after M94, or only after M94? Until it is answered, every V7 rate is recorded with the gate it measured |
+| **V12** (token overhead) | ≤ 1,000 eager tokens for `foundry-core`, `foundry-dev` and `foundry-quality` | M93 adds owned discipline skills and a routing injection to exactly that set. The estimate for `foundry-core` alone is already about 969 + 49 tokens (measurement benchmark §2.3, `[estimated]`) | **open question Q31, closed by D57:** is the budget kept, or revised by a §11 entry before the first V12 datum? The budget stands as written, and every milestone that adds an asset to those three plugins carries a `foundry tokens --budget` box |
 
 **Revision 2f: D30 and the pre-registered tests.** `docs/validation/results.md` was opened on
 2026-12-08: every row of V1 to V4 reads "not run", so no test has a datum. D30 makes the mission
@@ -6234,11 +6360,12 @@ headline and the D23 showcase, and what they now measure is asked, not assumed:
 
 | Test | Written against | What D30 changes | Question |
 |---|---|---|---|
-| **V2** (message) | "the D22 sentence shown cold" | the first sentence a reader now meets is the mission; the D22 sentence is the proof | Q123 |
-| **V5** (substitution) | "the D22 sentence" | the same | Q123 |
-| **V12** (token overhead), and the arms of M83 and M84 | "the showcase set": `foundry-core`, `foundry-dev`, `foundry-quality` | the home shows every department; D23's showcase is superseded | Q122 |
+| **V2** (message) | "the D22 sentence shown cold" | the first sentence a reader now meets is the mission; the D22 sentence is the proof | Q123, answered as proposed |
+| **V5** (substitution) | "the D22 sentence" | the same | Q123, answered as proposed |
+| **V12** (token overhead), and the arms of M83 and M84 | "the showcase set": `foundry-core`, `foundry-dev`, `foundry-quality` | the home shows every department; D23's showcase is superseded | Q122, closed by D58 |
 
-Until Q122 is answered, "the showcase set" in M83, M84, M88 and M103 means those three plugins,
+Since D58 (revision 2i), "the showcase set" in M83, M84, M88 and M103 means **every plugin, enabled**,
+and V12's ceiling is 5,000 eager tokens, configurable (D57). Until then it meant three plugins,
 as it did when each section was written. The kill and pivot rules of §5.13.1 name "the D22
 segment"; they are unchanged and read as "the segment that has the pain the proof answers".
 
@@ -6276,16 +6403,22 @@ milestone:
 | Absorbed with a skill above | session-start bootstrap (row 1); ledger and task scripts (rows 5 to 9); review package and prompt templates (rows 10 to 12); per-dispatch model tier and escalation (row 13, on top of roadmap M68); builder check (row 14); root-cause references and the polluter bisector (rows 16, 18); test-writing reference (row 19); skill-testing references and the size and layout tests (rows 20, 25, 26); explicit-request tests (row 27); contribution policy for agent-written PRs (row 30); diagnosis templates (row 39) | M93, M94, M100; row 30 in M92 |
 | Already exists in Foundry | condition-based waiting (row 17: `quarantine-flaky`, `e2e-engineer`); evals (row 28: `evals/outcome`, `evals/lateral-strike`); one version across manifests (row 31: `version-bump`, roadmap M02) | no work |
 | Tested before adopted | trigger-only descriptions (row 23): Foundry's rule is the opposite (`AUTHORING.md` asks for what and when); the rule changes only on Foundry's own measurement | M103 (REQ-K410E-001) |
-| Visual companion (row 15) | REQ-SP-029 | M66, **after the gate**: the one capability among the supporting files that does not start now; flagged for confirmation (Q32) |
+| Visual companion (row 15) | REQ-SP-029 | M66, **after the gate**: the one capability among the supporting files that does not start now; flagged for confirmation (Q32, closed by D59) |
 | Harness packaging, not capability | polyglot launcher (row 2); single-shape emission (row 3); Cursor hooks (row 4); porting guide (row 29); Codex packaging (row 33); OpenCode, pi and Hermes injectors (rows 35 to 37); tool-mapping references (row 38) | M105 keeps the lessons (REQ-SP-031); Foundry hooks are Node commands on three operating systems (roadmap M04, M05) |
-| Not absorbed, with the reason | persuasion principles (row 21: "mechanisms over prompts" is a pillar; counters come from observed data, REQ-SP-025); vendored vendor guidance (row 22: `AUTHORING.md` forbids vendored third-party content); graphviz flowcharts (row 24: an external dependency); shell lint (row 32: Foundry ships no shell scripts); logo rendering (row 34) | none. **D28 says every capability**: these five rows are listed so the maintainer can confirm that they are not capabilities (Q32) |
+| Not absorbed, with the reason | persuasion principles (row 21: "mechanisms over prompts" is a pillar; counters come from observed data, REQ-SP-025); vendored vendor guidance (row 22: `AUTHORING.md` forbids vendored third-party content); graphviz flowcharts (row 24: an external dependency); shell lint (row 32: Foundry ships no shell scripts); logo rendering (row 34) | none. **D28 says every capability**: these five rows are listed so the maintainer can confirm that they are not capabilities (Q32, closed by D59) |
 
 Sister plugins of the same marketplace were read from the marketplace description only, except
 `episodic-memory`. Raw-transcript recall (REQ-SP-030) is declined in §9 on privacy grounds, and
 recall over Foundry's own records is in M102 (REQ-ECCP-010). Whether D28 extends to the sister
-plugins is open (Q32).
+plugins was open (Q32): **D59 (revision 2i) says it does**, and the five supporting files with them.
+**D74** puts raw-transcript recall in M102, local only; the sentence above that declines it is
+superseded.
 
 #### M92 · Independence from superpowers · target: unassigned (D26: starts now) · P0
+
+**Revision 2i (D62, D59).** `fact-0004` is deleted, not kept as superseded: a named exception to "a
+fact is never deleted by hand", done once through the memory tooling and not by this revision. The
+five supporting files and the sister plugins are capabilities to absorb (M93, M102).
 
 **Outcome.** By M92, a user who has never heard of superpowers installs Foundry and gets its full
 behaviour, and a contributor reading the normative texts is told that Foundry owns its engineering
@@ -6307,7 +6440,8 @@ not edit `AUTHORING.md`, `NOTICE` or `fact-0004`: changing them is this mileston
   debugging, design, planning, review and completion; no superpowers text or code is copied
   (rule 2 already forbids vendoring).
 - `fact-0004` is superseded by a new `decision` fact written through `memory-curator`, never
-  edited by hand (whether it is superseded or deleted is Q104). `NOTICE` drops the "optional
+  edited by hand (Q104, closed by D62: it is **deleted**, once, through the memory tooling, as a named exception to
+  "never deleted by hand"; the clause before this parenthesis is superseded). `NOTICE` drops the "optional
   runtime dependency" paragraph and keeps one attribution line (D33).
 - A comparison page, `project/foundry-and-superpowers`, says what each does and where they
   differ. The coordinator reported on 2026-12-08 that it is written and is published with the
@@ -6328,17 +6462,17 @@ not edit `AUTHORING.md`, `NOTICE` or `fact-0004`: changing them is this mileston
 
 **Exit criteria:**
 
-- [ ] `grep -n -i 'soft dependency\|never duplicate .superpowers\|never reimplement' AUTHORING.md NOTICE CONTRIBUTING.md README.md README.it.md`
+- [x] `grep -n -i 'soft dependency\|never duplicate .superpowers\|never reimplement' AUTHORING.md NOTICE CONTRIBUTING.md README.md README.it.md`
       prints nothing, and a test in `plugins/foundry-core/test/` asserts it.
-- [ ] `memory_search` for "superpowers" returns `fact-0004` with status `superseded` and the new
-      decision fact first.
-- [ ] `node scripts/validate-assets.mjs` exits non-zero on a fixture asset containing
+- [x] `node plugins/foundry-core/bin/foundry.mjs memory search superpowers` returns the independence
+      decision fact (`fact-0034`) first and no `fact-0004`, which was deleted (D62).
+- [x] `node scripts/validate-assets.mjs` exits non-zero on a fixture asset containing
       `superpowers:test-driven-development`, naming the file and the line **(new rule)**.
-- [ ] The allowed-sites list **(new)** is pinned by a test that fails if it grows, and its length is
+- [x] The allowed-sites list **(new)** is pinned by a test that fails if it grows, and its length is
       printed by `node scripts/validate-assets.mjs`.
 - [ ] `grep -rn 'superpowers:' plugins/` prints nothing, the allowed-sites list is empty, and both
       fallback files are deleted. **This box waits on M93.**
-- [ ] **The name rule (D33).** No Foundry asset invokes or requires superpowers:
+- [x] **The name rule (D33).** No Foundry asset invokes or requires superpowers:
       `grep -rn -i 'superpowers' plugins/` prints nothing. In `README.md`, `README.it.md`,
       `CONTRIBUTING.md`, `NOTICE`, `evals/` and `site/src/content/docs` the name appears in three
       kinds of place only, and a test holds the list of files: comparison pages
@@ -6347,8 +6481,11 @@ not edit `AUTHORING.md`, `NOTICE` or `fact-0004`: changing them is this mileston
       such line states or implies a dependency, an install step or a fallback. The rule names
       assets and pages; `CHANGELOG.md`, this file's revision log and `docs/research/` are history
       and stay as written.
-- [ ] Every Foundry asset that names a discipline skill id resolves to an existing
+- [x] Every Foundry asset that names a discipline skill id resolves to an existing
       `plugins/*/skills/*/SKILL.md` (no dangling handoff), checked by `validate-assets`.
+- [ ] Added by revision 2i (D62): `fact-0004` is deleted through the memory tooling, with a note of
+      the exception to "never deleted by hand"; a search for it returns nothing, and the `decision`
+      fact that replaces it records the deletion.
 
 **Owner.** Agents; the maintainer reviews the `AUTHORING.md` change, because it is normative.
 **If not met:** the limits page (M89) states that some agents still name a plugin Foundry does
@@ -6364,6 +6501,16 @@ cannot be replaced before its target exists (REQ-SP-002's own dependency).
 
 #### M93 · Foundry-owned discipline pipeline · target: unassigned (D26: starts now) · P0
 
+**Revision 2i (D60, D63, D64, D59).** Four things change. **Host:** the owned discipline skills ship
+in a new plugin, `foundry-workflow`; where the text below places a skill in `foundry-dev` or
+`foundry-quality`, read `foundry-workflow`. The gates stay in `foundry-core`. **Level:** `design`,
+`tdd` and `debug` stay at `warn` permanently. The cost is stated: at `warn` a discipline is advice
+that is always present, not a rule applied, and the blocking gates are the existing ones (the
+completion gate of M94, the shell and write gates, contract validation). **Scale:** at `solo`, a
+small change may skip the written plan and both human approval steps. **Scope:** the five supporting
+files and the sister plugins of §5.14.3 are in scope. The eager ceiling these skills count against
+is 5,000 tokens (D57).
+
 **Outcome.** By M93, a developer on a project with Foundry is taken from intent to a merged
 change through design, plan, test-first, debugging, review and finish by Foundry's own skills,
 contracts and gates, with no other plugin installed. This is measured by superpowers skills with a
@@ -6377,11 +6524,14 @@ checked by `foundry plan lint`, not gated).
 together; each key name is fixed when the milestone ships it):
 
 - each discipline `off`, `warn` or `gate`: `design`, `tdd`, `debug`, `review`, `finish`. Every new
-  gate ships at **`warn`** until its false-block rate is measured on a replay corpus (M100); the
-  move to `gate` in the `team` profile is a maintainer decision (Q34);
-- the small-change threshold below which a design record is short or not required (Q35);
+  gate ships at **`warn`**. **Revision 2i (D63):** `design`, `tdd` and `debug` stay at `warn`
+  permanently, and `gate` is not offered for them. For `review` and `finish`, the move to `gate`
+  after a false-block rate measured on a replay corpus (M100) stays a maintainer decision;
+- the small-change threshold below which a design record is short or not required (Q35, closed in
+  part by D64: at `solo`, a small change may skip the written plan and both human approval steps;
+  the value of the threshold is still open);
 - the failed-fix stop count, the fix-loop round cap and the round at which the model tier
-  escalates (carried from the source unless changed: 3, 5 and 3; Q36);
+  escalates (carried from the source unless changed: 3, 5 and 3; Q36, answered as proposed);
 - routing: on or off, and its context cap;
 - scale profiles (M16) supply defaults per `solo`, `sme` and `enterprise`.
 
@@ -6423,16 +6573,18 @@ together; each key name is fixed when the milestone ships it):
       hashes).
 - [ ] On the committed routing corpus **(new)**, the routing check prints precision and recall
       with their denominators, and the injected text is byte-identical across two runs.
-- [ ] With `design` at `gate`, a fixture session that edits source before an approved `design.v1`
-      exists is denied by `guard-write`, and the same session below the small-change threshold is
-      not.
+- [ ] With `design` at `warn`, a fixture session that edits source before an approved `design.v1`
+      exists is warned and not denied, and the same session below the small-change threshold is
+      not warned. **Changed by revision 2i (D63):** the box tested `design` at `gate` and a denial by
+      `guard-write`; `gate` is not offered for `design`.
 - [ ] `node plugins/foundry-core/bin/foundry.mjs plan lint <fixture>` **(new)** exits 1 on a task
       with no test step and on a task that contradicts an accepted decision fact, and exits 0 on
       the reference plan.
 - [ ] A fixture run of `execute-plan.js` interrupted after two tasks resumes at the third from the
       ledger alone, and the ledger holds no entry for a task whose check failed.
-- [ ] With `debug` at `gate`, the fourth fix attempt after three failed ones is stopped by the
-      hook, and a `debug.v1` record with at least one hypothesis exists.
+- [ ] With `debug` at `warn`, the fourth fix attempt after three failed ones is warned by the
+      hook and not stopped, and a `debug.v1` record with at least one hypothesis exists. **Changed by
+      revision 2i (D63):** the box tested `debug` at `gate` and a stop.
 - [ ] A fix loop on a fixture stops at the configured round cap and writes an adjudication record;
       a `review.v2` with a finding that has no disposition fails `finish-branch`.
 - [ ] Each discipline asset has at least three pressure scenarios under `evals/assets/` **(new)**,
@@ -6440,8 +6592,20 @@ together; each key name is fixed when the milestone ships it):
 - [ ] `foundry tokens --budget` (M88) passes with the new skills installed, **or** the budget has
       been revised by a §11 entry before the first V12 datum (§5.14.2).
 - [ ] `node --test 'plugins/*/test/*.test.mjs'` passes on every leg of the M04 matrix.
+- [ ] Added by revision 2i (D60): the owned discipline skills ship in a new plugin,
+      `foundry-workflow`, created by the author-new-plugin runbook, `incubating` and off by default;
+      none ships in `foundry-dev` or `foundry-quality`; the gates they rely on are in `foundry-core`
+      and work with `foundry-workflow` disabled.
+- [ ] Added by revision 2i (D63, D64): `design`, `tdd` and `debug` accept `off` or `warn` only, and
+      a configuration that sets one of them to `gate` is rejected with a message; at `solo`, a
+      change under the small-change threshold proceeds with no written plan and no human approval
+      step, and the threshold is data (its value is Q35).
+- [ ] Added by revision 2i (D59): each of the five supporting files of §5.14.3 (persuasion
+      principles, vendored guidance, graphviz flowcharts, shell lint, logo rendering) and each
+      sister plugin has a requirement id in `docs/requirements/parity-register.md` and a row in
+      §5.14.3 naming the Foundry asset that replaces it; none invokes or requires superpowers (D33).
 
-**Owner.** Agents build and review; the maintainer decides the default levels (Q34).
+**Owner.** Agents build and review; the maintainer decides the default levels (Q34, closed by D63).
 **If not met:** a discipline whose gate is not shipped is listed on the limits page (M89) as
 "advised, not enforced", and its M92 references stay on the shrinking list.
 
@@ -6455,6 +6619,9 @@ corpus that moves a gate from `warn` to `gate`.
 **Carries:** CL-02 to CL-09, and REQ-SP-024 of CL-27 (25 rows plus one).
 
 #### M94 · Verification receipts and the stack-aware completion gate · target: unassigned (D26: starts now) · P0
+
+**Revision 2i (D63, D65).** The completion gate stays a blocking gate; D63 keeps only the
+disciplines at `warn`. The replay corpus has at least 100 sessions.
 
 **Outcome.** By M94, an agent on any stack Foundry can detect cannot report work as done unless a
 receipt, rebuilt by a hook from git and the transcript, shows that a command of the claimed kind
@@ -6504,7 +6671,7 @@ list (the hook's own comments name bazel, tox, rspec and `swift test`).
 - [ ] A subagent that returns a completion claim without a `verified` receipt is stopped at
       `SubagentStop`, and the parent sees the reason.
 - [ ] With `tdd` at `gate`, a replayed session that writes source before a failing test run is
-      denied; the replay corpus **(new)** has at least the size the maintainer sets (Q37) and its
+      denied; the replay corpus **(new)** has at least **100 sessions** (D65, revision 2i) and its
       false-block count is printed.
 - [ ] A bug-fix fixture whose test never failed before the fix is reported as "no fail-first
       proof", and the defect record carries the test id when it did.
@@ -6526,6 +6693,14 @@ run" without it.
 **Carries:** CL-10 and CL-11 (12 rows; REQ-MKT-015 of CL-10 is declined, §9).
 
 #### M95 · Every protection and setting visibly true: preflight, configuration for teams, hook registry · target: unassigned (D26: starts now) · P0
+
+**Revision 2i (D76, D47, D66, D88).** A managed layer, installed by an administrator and not
+overridable, is designed now, above global, team and local. A local configuration file that git
+tracks is ignored, and `foundry doctor` fails saying so. The per-hook deadline and payload cap may
+be raised or lowered freely. Two of these differ from ADR-0006 ("no managed layer now"; a local file
+read from the outermost directory only): where they differ the decisions hold, and the ADR, which
+this revision does not edit, needs a successor. Work on this milestone has started: the two boxes
+added below are 2 on 14 (14%), under the 20% of trigger T2.
 
 **Outcome.** By M95, a user or a team lead can see, from one command, which protections are
 active on this machine, which setting came from which layer, and which personal setting loosened
@@ -6591,12 +6766,15 @@ directories"): from D34 on, that holds only for a key the team locks.
   and managed layers. Foundry aligns the first three by name and by tracked or untracked status.
   It differs in that the lock lives **in the team file**, not in a separate managed layer
   installed by an administrator; this is confirmed against the official settings documentation in
-  ADR-0006, never from memory. Whether a managed layer is also needed is Q38.
+  ADR-0006, never from memory. **Revision 2i (D76):** a managed layer, installed by an administrator
+  and not overridable by the other layers, is designed now. That amends the difference stated
+  above and ADR-0006, which is not edited here and needs a successor.
 
-**What the user configures:** the three layers above; team locks; the preflight's behaviour on an
+**What the user configures:** the three layers above, and the managed layer (D76); team locks; the preflight's behaviour on an
 unsupported version (`warn` or `block`, by the security level of the gate's category, as ADR-0005
 states it: D45); per-hook stdin deadline and
-payload cap (may be lowered, never raised: Q40).
+payload cap (both may be raised or lowered freely: D66, revision 2i; the defaults are 3000 ms and
+1 MiB once confirmed on three operating systems).
 
 **Scope beyond configuration:**
 
@@ -6657,6 +6835,14 @@ payload cap (may be lowered, never raised: Q40).
       key that the registry does not hold or a registry key that no page documents.
 - [ ] `node scripts/install.mjs --dry-run` **(new flag)** prints every file, hook and settings edit
       it would make and writes nothing (a test compares the tree before and after).
+- [ ] Added by revision 2i (D76): a managed layer, installed by an administrator, is read above the
+      other layers; a key it sets cannot be overridden by the global, team or local layer; `foundry
+      config` prints which layer set each key; an agent's write to the managed layer is asked, as
+      for every layer.
+- [ ] Added by revision 2i (D47, D66): when the local configuration file
+      (`.foundry/config.local.json`) is tracked by git, Foundry does not read it and `foundry
+      doctor` exits non-zero naming the file; the per-hook stdin deadline and payload cap accept
+      values above and below their defaults.
 
 **Owner.** Agents; the maintainer signs ADR-0006.
 **State on 2026-12-08:** the version preflight is built on branch `work/m95-preflight`, which is
@@ -6674,6 +6860,9 @@ M07 (doctor). M97 reads the layer model.
 
 #### M96 · Agent-surface scanner in code (`foundry scan`) · target: unassigned (D31: starts now)
 
+**Revision 2i (D80).** The scanner is reached both ways: `foundry scan` and `foundry doctor
+--security`, over one implementation.
+
 **Outcome.** By M96, a user learns in seconds, offline and with the same answer every time, what
 their agent configuration lets code do. This is measured by findings of the agent-surface audit
 that are produced by code moving from **0%** (the `audit-agent-surface` skill is prose: findings
@@ -6683,7 +6872,7 @@ scanner's output.
 **What the user configures:** `--scope user|project|all`; `--rules <preset>` and a `scan.json`
 file that enables, disables or re-levels rules, each with a reason and an expiry;
 `--format text|json|sarif`; `--fail-on <severity>`; a baseline and a suppression file, each entry
-owned, reasoned and expiring; whether third-party plugin content is scanned by default (Q41).
+owned, reasoned and expiring; whether third-party plugin content is scanned by default (Q41, answered as proposed).
 
 **Scope:**
 
@@ -6724,6 +6913,8 @@ owned, reasoned and expiring; whether third-party plugin content is scanned by d
 - [ ] On Windows, permission-bit rules report could-not-measure (exit 2 for that rule), never
       clean.
 - [ ] `grep -c '"dependencies"' plugins/foundry-core/package.json` prints 0, or the file has none.
+- [ ] Added by revision 2i (D80): `foundry scan` and `foundry doctor --security` run the same
+      scanner and print the same findings for one fixture.
 
 **Owner.** Agents; the maintainer reviews the rule catalogue's defaults.
 **If not met:** the limits page says the agent-surface audit is a guided reading by the model,
@@ -6793,6 +6984,11 @@ benign corpora.
 
 #### M98 · Your rules, enforced: user rules as data, and the CLAUDE.md enforcement audit · target: unassigned (D31: starts now)
 
+**Revision 2i (D77, D78, D75).** Rules committed to a repository apply at once on first open, and
+their messages reach the model unfiltered. The maintainer accepts the risk that a cloned repository
+injects text through its rule messages; it is R49 and an input to the limits page. Rule packs
+install at user scope freely. The Conventional Commits check is on by default.
+
 **Outcome.** By M98, a user turns one of their own written rules into an enforced one without
 writing a hook, and can list which of their CLAUDE.md rules are enforced, which could be, and
 which never can be. This is measured by user rules that are first-class moving from **0** (only
@@ -6803,13 +6999,14 @@ with a fixture that passes and one that fails.
 **Why this answers the nearest competitors.** A first-party plugin already lets users write
 block rules, and two projects enforce CLAUDE.md text (competitors analysis §4.2). Foundry's gate
 set is "fixed" by its own README. Whether a fixed set is a principle or a stage is the
-maintainer's call (Q45); this milestone is written for "a stage".
+maintainer's call (Q45, answered as proposed); this milestone is written for "a stage".
 
 **What the user configures:** a rules file (`rules.v1`) in the team layer, overridable
 in the local layer only where the team has not locked it (M95); each rule `warn` or `block`, with
-a message, a reason and an optional expiry; a per-regex time limit (Q46); whether rules committed
-to a repository are trusted on first open (Q47); rule packs to install, project scope by default
-and user scope only on request (Q48); work modes (for example a review-only mode that denies
+a message, a reason and an optional expiry; a per-regex time limit (Q46, answered as proposed); rules committed
+to a repository apply on first open, with no acceptance step, and their messages reach the model
+unfiltered (D77, revision 2i; risk R49); rule packs to install, at project scope or at user scope,
+freely (D78); the Conventional Commits check, on by default and switchable off (D75); work modes (for example a review-only mode that denies
 writes).
 
 **Scope:** rules as data evaluated by the **existing** guards, with no second hook path, failing
@@ -6833,12 +7030,19 @@ enforced, or not mechanisable, using M83's strata, with no model call: REQ-MKT-0
       three classes with counts that match the labels, and exits 0, 1 or 2 by the check
       convention.
 - [ ] A correction candidate promoted to a rule records the candidate id, the person who accepted
-      it and the fixture that proves it; no rule is created without that acceptance.
+      it and the fixture that proves it; no rule is created without that acceptance,
+      with one exception since revision 2i (D72): a correction repeated 3 times in distinct sessions
+      becomes a rule with no acceptance and records its three sessions (M102).
 - [ ] Two installed rule packs whose globs collide are refused with both names.
 - [ ] The limits page states that a user rule is a pattern match with the same evasions as the
       built-in gates (M89 limit 1).
+- [ ] Added by revision 2i (D77): a rule file committed to a fixture repository applies in the first
+      session in that repository, with no acceptance step, and its messages reach the model as
+      written; the rule documentation and the limits page (M89) state the risk (R49).
+- [ ] Added by revision 2i (D78, D75): a rule pack installs at user scope with no extra flag; the
+      Conventional Commits check is on by default in a new project and off when its key says so.
 
-**Owner.** Agents; the maintainer decides Q45 before work starts.
+**Owner.** Agents; the maintainer decides Q45, answered as proposed before work starts.
 **If not met:** the README keeps "Foundry does not turn your CLAUDE.md into rules", and the audit
 alone may ship as a report.
 
@@ -6850,6 +7054,10 @@ alone may ship as a report.
 
 #### M99 · Signed provenance and tamper-evident records · target: unassigned (D31: starts now)
 
+**Revision 2i (D79, D50).** Both are in scope for 1.0: the hash chain, and signing the ledger with a
+key held outside the repository. The release itself is attested without a key, through the release
+workflow's identity.
+
 **Outcome.** By M99, a user can verify that the hooks they run are the ones a Foundry release
 published, using an anchor that someone who can edit the plugin directory cannot also edit, and
 can detect an action ledger edited after the fact. This is measured by trust anchors outside the
@@ -6858,12 +7066,13 @@ directory they protect moving from **0** (`integrity.json` sits beside the hooks
 item 3) to **2** (release provenance; the ledger's hash chain).
 
 **What the user configures:** whether `doctor --verify-release` runs at session start or on
-demand; ledger chaining on or off; ledger signing with a key outside the repository, if the
-maintainer puts it in scope (Q49).
+demand; ledger chaining on or off; ledger signing with a key outside the repository, which
+is in scope for 1.0 together with the hash chain (D79, revision 2i).
 
-**Scope:** release provenance for Foundry's own hooks, with the mechanism to be chosen (a
+**Scope:** release provenance for Foundry's own hooks, with the mechanism chosen by D50 (revision 2i): a keyless attestation through
+the release workflow's identity, with no personal and no offline key. (The options were: a
 build-provenance attestation in CI, a detached signature with an offline key, or both; key
-custody for a one-maintainer project is the deciding constraint, Q50); a provenance step in the
+custody for a one-maintainer project is the deciding constraint, Q50, closed by D50.); a provenance step in the
 `publish-release` runbook; a hash-chained action ledger: REQ-ECCX-031, REQ-EXT-003,
 REQ-K410B-026.
 
@@ -6877,6 +7086,10 @@ REQ-K410B-026.
 - [ ] A ledger fixture with one row altered is reported by `foundry gates report` (or the ledger's
       own check) with the first broken link, exit 1.
 - [ ] The limits page says what provenance does **not** show: that the published code is correct.
+- [ ] Added by revision 2i (D79, D50): the action ledger is signed with a key held outside the
+      repository, in addition to the hash chain, and verification fails on a fixture ledger with a
+      broken chain and on one with a bad signature; a release carries a keyless attestation made by
+      the release workflow's identity, and `doctor --verify-release` checks it.
 
 **Owner.** Agents; the maintainer owns the key or the attestation identity.
 **If not met:** limit "the integrity manifest detects drift, not tampering by someone who can
@@ -6889,6 +7102,10 @@ write the plugin directory" stays published (M89).
 **Carries:** CL-19 (3 rows).
 
 #### M100 · Gate telemetry and runtime cost, measured: "did the gate help?" · target: unassigned (D26: starts now) · P0
+
+**Revision 2i (D67).** No hook-latency figure fails a build. Latency is measured on the three
+operating systems and published. Where CI runs `foundry bench` on hook latency, its exit code is
+reported and does not gate.
 
 **Outcome.** By M100, the maintainer and any tester can answer from local data, without reading
 transcripts, how often each gate fired, how often it was right, what the human decided when it
@@ -6907,7 +7124,7 @@ text of a script (one more instance of the same class). Low precision is not pro
 useless: recall is unmeasurable from this data.
 
 **What the user configures:** nothing leaves the machine and no setting changes that. Local
-options: the hook latency budget per operating system (Q51); `foundry bench` sample size; whether
+options: no hook latency budget gates anything (D67, revision 2i: latency is measured and published); `foundry bench` sample size; whether
 `hook_timing` events are written (on after `foundry init`, as the other metrics are).
 
 **Scope:**
@@ -6923,8 +7140,9 @@ options: the hook latency budget per operating system (Q51); `foundry bench` sam
   REQ-ECCP-033, REQ-ECCX-021.
 - **Tracked over time**, each a local report line: failed-verification rate, bypass and
   false-block frequency, human interventions: REQ-EXT-012.
-- **Runtime cost**: hooks time themselves; `foundry bench hooks`; a latency budget gated in CI on
-  three operating systems; regression history by commit with a stated noise floor; MCP tool
+- **Runtime cost**: hooks time themselves; `foundry bench hooks`; latency measured on
+  three operating systems and published, with no CI gate (D67, revision 2i; the source asked for a
+  budget gated in CI); regression history by commit with a stated noise floor; MCP tool
   latency: REQ-BENCH-P-001 to -004, -007, REQ-ECCP-005. The performance benchmark named these
   its own "M92"; that id is the independence milestone here, so they live in M100.
 - **Run diagnosis**: `diagnose-session`, with cited evidence and redaction: REQ-SP-026,
@@ -6943,9 +7161,9 @@ options: the hook latency budget per operating system (Q51); `foundry bench` sam
       unread whole-file Write still escalates.
 - [ ] After one `guard-bash` run, the metrics log holds one `hook_timing` event with a numeric
       `duration_ms`, and it carries no command text and no path (the M87 allowlist test extended).
-- [ ] `foundry bench hooks --n 50 --budget` **(new)** runs on every leg of the M04 matrix and
-      exits 1 over budget; the budget values are recorded as a `decision` fact before the first
-      gated run (Q51).
+- [ ] `foundry bench hooks --n 50` **(new)** runs on every leg of the M04 matrix and its figures are
+      published with the release; no latency figure fails a build. **Changed by revision 2i (D67):**
+      the box asked for `--budget`, exit 1 over budget, and budget values recorded before a gated run.
 - [ ] `foundry bench compare` **(new)** exits 1 on a p95 regression above the threshold, and
       `foundry bench noise` rejects a threshold tighter than the measured spread.
 - [ ] Each blocking gate has a benign corpus and a printed false-block rate with its denominator,
@@ -6953,7 +7171,7 @@ options: the hook latency budget per operating system (Q51); `foundry bench` sam
 - [ ] `diagnose-session` on a fixture transcript cites the line of every claim and its output
       contains no secret from the fixture.
 
-**Owner.** Agents; the maintainer labels (a second labeller is needed for a kappa: Q52).
+**Owner.** Agents; the maintainer labels (a second labeller is needed for a kappa: Q52, answered as proposed).
 **If not met:** no page states a gate's precision or that a gate "prevents" anything beyond what
 M83 measures; the limits page says the telemetry cannot show benefit.
 
@@ -6965,6 +7183,9 @@ matrix; M69 for the metrics log conventions. M83, M93, M97 and V4 consume its fi
 **Carries:** CL-20, CL-21 and CL-53 (17 rows; REQ-BENCH-P-008 of CL-53 is homed in M85).
 
 #### M101 · Orchestration that stops safely: budgets, checkpoints, stop reasons, salvage · target: unassigned (D31: starts now)
+
+**Revision 2i (D68, D69, D70).** Defaults: the overlap policy of a parallel fan-out is `refuse`; a
+checkpoint is required under context pressure; a loop has no default `maxIterations`.
 
 **Outcome.** By M101, when a subagent stops early (its turn budget, an error, a network failure),
 the work it had done is on disk and the orchestrator resumes from it instead of starting again.
@@ -6982,9 +7203,10 @@ calls are a proxy for turns. A floor of 60 moves the cliff; it does not record t
 the work.
 
 **What the user configures:** a turn budget per agent class; the checkpoint threshold (the
-benchmark measured with 70% of the budget; the value is Q53); the overlap policy for parallel fan-out
-(`warn` or `refuse`, Q54); context-pressure tiers and whether a checkpoint is ever required by
-default (Q55); loop defaults per scale profile (`maxIterations`, token budget, Q56).
+benchmark measured with 70% of the budget; the value is Q53, answered as proposed); the overlap policy for parallel fan-out
+(`refuse` by default: D68, revision 2i); context-pressure tiers, with a checkpoint required by
+default under pressure (D69); loops have no default `maxIterations`: whoever launches a loop sets it
+(D70); the loop token budget per scale profile follows its measurement.
 
 **Scope:** stop reason, turns, cap and `artifactWritten` on `subagent_return`;
 `foundry orchestration report`; a checkpoint warning before the cap; re-dispatch from a `partial`
@@ -7017,6 +7239,10 @@ REQ-ECCA-011, -012, REQ-ECCS-015, -016, REQ-K410E-016, -017.
       state at its iteration or token bound, never by running out silently.
 - [ ] The stopgap `f32385c` is merged or replaced, and each agent's budget is justified by the
       measured distribution in `foundry orchestration report`, not by a doubling.
+- [ ] Added by revision 2i (D68, D69, D70): with no configuration, a parallel fan-out whose write
+      sets overlap is refused; under context pressure a checkpoint is required before the next step;
+      a loop launched with no `maxIterations` runs with none, and its record says that no limit was
+      set.
 
 **Owner.** Agents.
 **If not met:** the orchestrate skill's documentation states that work in a stopped subagent may
@@ -7032,6 +7258,12 @@ boxes.
 
 #### M102 · Learning within the one memory model, and memory that stays fast · target: unassigned (D31: starts now)
 
+**Revision 2i (D71, D72, D73, D74, D59).** Recall also searches raw session transcripts, indexed
+locally only; transcripts hold everything the user typed. A correction repeated 3 times in distinct
+sessions becomes a rule automatically. The session recap is saved and never injected automatically.
+No fact is retired because it was not used. The sister plugins of §5.14.3 that concern memory are in
+scope here.
+
 **Outcome.** By M102, a new session knows what the last one did, repeated friction becomes a
 candidate the curator reviews, and recall does not slow down as the memory grows. This is measured
 by the six memory functions of the platform analysis (§5.4) that have a Foundry shape moving from
@@ -7043,11 +7275,13 @@ beside the M09 correction candidates, and only `memory-curator` promotes it. Con
 `fact.v1` enum; usage statistics live in events, not in the fact. §9 rejects "automatic skills
 learned from logged prompts": this milestone derives candidates from Foundry's own counted events,
 never from prompts, and installs nothing automatically. Whether that is outside the §9 rejection
-is the maintainer's call (Q57).
+is the maintainer's call (Q57, answered as proposed).
 
 **What the user configures:** session recap on or off, its token cap, maximum age and retention
-(Q58); how many sessions make a pattern a candidate (Q59); the usage window and the retirement
-retirement threshold (Q60); import bundle size cap (Q61); episodic recall on or off.
+(the recap is saved and never injected automatically: D71, revision 2i); how many sessions make a
+pattern a candidate (a correction repeated 3 times in distinct sessions becomes a rule
+automatically: D72); no fact is retired on usage, so there is no usage window (D73); recall over
+raw session transcripts, local only, on or off (D74); import bundle size cap (Q61); episodic recall on or off.
 
 **Scope:** event-derived learning candidates; fact usage measured per fact id; a mechanical,
 allowlisted session recap with no model call; episodic recall over Foundry's own records with
@@ -7069,8 +7303,18 @@ that does not scan twice: REQ-BENCH-P-005.
 - [ ] `node evals/perf/bench-cli.mjs --sizes 2000` shows `prompt-context` p95 ≤ floor + 15 ms and
       `writeFact` p95 ≤ 5 ms, and a no-match `memory_search` p50 within 10% of a matching one.
 - [ ] `INDEX.md` stays within its token budget after 2,000 fixture facts are written.
+- [ ] Added by revision 2i (D74): recall searches raw session transcripts as well as Foundry's own
+      records; the index is built and kept on the machine, a test with the network disabled passes,
+      and the documentation says that transcripts hold everything the user typed.
+- [ ] Added by revision 2i (D72, D71, D73): after the third identical correction in three distinct
+      sessions a rule is written with no curator step, and the rule names the three sessions; the
+      session recap is saved and is not injected at session start; no command proposes a fact for
+      retirement because it was not used.
+- [ ] Added by revision 2i (D59): the capabilities of the sister plugins of §5.14.3 that concern
+      memory and recall have requirement ids in the parity register and land here; none invokes or
+      requires superpowers (D33).
 
-**Owner.** Agents; the maintainer answers Q57 before the candidate work starts.
+**Owner.** Agents; the maintainer answers Q57, answered as proposed before the candidate work starts.
 **If not met:** the scaling defects are published as a limit ("recall and writes slow linearly
 with fact count; measured at 2,000 facts").
 
@@ -7083,6 +7327,11 @@ allowlists), `test-strategist`.
 declined in §9.
 
 #### M103 · Catalogue quality gates: activation testing, collisions, freshness · target: unassigned (D31: starts now)
+
+**Revision 2i (D52).** No usage of an agent or of a skill is measured, reported or acted on: the
+usage ledger and the report of unused assets in this milestone's scope are withdrawn. Activation
+testing stays: it tests whether an asset fires on its trigger phrases, on fixtures, and counts no
+use.
 
 **Outcome.** By M103, Foundry knows, per skill and agent, whether a plain-words request loads it,
 and CI stops a description change that makes it worse, a collision between two assets, and a
@@ -7098,9 +7347,9 @@ what lets breadth be added later without repeating the measured debts of the cat
 its "verified" label rests on two prompts.
 
 **What the user configures:** collision thresholds and scope (`foundry` or `installed`, Q62);
-the maximum age of `lastVerified` and whether expiry fails or warns (Q63); activation gate
+the maximum age of `lastVerified` and whether expiry fails or warns (Q63, answered as proposed); activation gate
 thresholds on interval bounds or point estimates (Q64); the listing budget per plugin; routing
-hints on or off, and how many per prompt (Q65); per-pair suppressions with reason and expiry.
+hints on or off, and how many per prompt (Q65, answered as proposed); per-pair suppressions with reason and expiry.
 
 **Scope:** an activation eval runner for skills and agents (dry run, priced, approval-gated, as
 `evals/outcome/run.mjs` is); a description-change gate on pull requests; a published activation
@@ -7112,7 +7361,7 @@ agent declaration audit; a generated command index; no invisible Unicode, person
 unknown hook keys: REQ-ECCS-001, -002, -003, -006, -007, REQ-K410E-006, -008, REQ-ECCA-008, -009,
 REQ-ECCP-036. Routing hints only for assets measured as silent; a listing budget; discovery that
 stays inside the eager budget at catalogue scale; department routing; asset health and a usage
-ledger: REQ-K410E-004, -005, REQ-ECCP-028, REQ-K410B-001, REQ-ECCP-015, REQ-K410E-009.
+ledger (the usage ledger is withdrawn by D52, revision 2i: no usage is measured): REQ-K410E-004, -005, REQ-ECCP-028, REQ-K410B-001, REQ-ECCP-015, REQ-K410E-009.
 
 **Exit criteria:**
 
@@ -7146,13 +7395,15 @@ until this ships).
 
 #### M104 · Stack packs as data · target: unassigned (D39: starts now)
 
+**Revision 2i (D83).** Review packs ship for all languages in the first wave.
+
 **Outcome.** By M104, a stack is added to Foundry as a data pack (detection, verify commands,
 idioms, review checks, locale checks) instead of as a set of hand-written agents, and a project
 gets only the assets its repository shows it needs. This is measured by stacks with a pack moving
 from **0** to **the eleven mission stacks** as M45–M53 ship them, with every other stack named on
 the limits page as "no pack".
 
-**What the user configures:** which packs are enabled; community packs on or off (Q66); the
+**What the user configures:** which packs are enabled; community packs on or off (Q66, answered as proposed); the
 selection `foundry init` proposes from repository evidence, shown before anything is enabled; the
 Unicode normalisation form for locale checks (Q67).
 
@@ -7171,6 +7422,8 @@ REQ-ECCS-018, -004, REQ-ECCP-017, REQ-ECCA-001, REQ-ECCS-019, REQ-K410E-022.
       tools where one exists, and the pack states which checks are the model's reading.
 - [ ] A locale fixture with a missing key in one language exits 1; with an unreadable file, 2.
 - [ ] The limits page lists every stack with no pack, generated from the pack directory.
+- [ ] Added by revision 2i (D83): review packs ship for every language of the first wave, as the
+      analysis lists them; none waits for Track V data.
 
 **Owner.** Agents. **If not met:** M45–M53 ship as planned, without the pack format.
 
@@ -7180,13 +7433,16 @@ REQ-ECCS-018, -004, REQ-ECCP-017, REQ-ECCA-001, REQ-ECCS-019, REQ-K410E-022.
 
 **Carries:** CL-30 (6 rows).
 
-#### M105 · Pilot harness, and the portability decision · target: unassigned (after the Track V gate, D24)
+#### M105 · Pilot harness, and the portability decision · target: unassigned (not started: D54, Claude Code only for now)
+
+**Revision 2i (D54).** Claude Code only, for now. This milestone stays in the roadmap and does not
+start; D24's limit of one or two pilot harnesses holds for the day it does.
 
 **Outcome.** By M105, the maintainer has decided, on evidence, whether Foundry stays Claude Code
 only, and if not, Foundry's kernel runs on one or two pilot harnesses with every lost capability
 stated. This is measured by harnesses with a published capability-loss matrix moving from **0**
 to **1 or 2**. Revision 2d recorded that "no pilot-harness milestone exists"; this is it. It
-invents no harness choice: that is Q68.
+invents no harness choice: that is Q68, closed by D54.
 
 **What the user configures:** which export target to generate; nothing is exported by default.
 
@@ -7212,7 +7468,7 @@ REQ-EXT-007.
 **Agents:** `tech-scout`, `solution-architect`, `evidence-verifier`.
 
 **Depends on:** the Track V gate (D24: at most 1–2 pilot harnesses, after the gate; whether D39
-releases this is Q131); M103; M96 for the scan.
+releases this is Q131, closed by D54); M103; M96 for the scan.
 
 **Carries:** CL-31 (8 rows).
 
@@ -7225,7 +7481,7 @@ planned Phase 2 checks that would each define their own metrics moving from **al
 **0**: the business analysis names these two as the keystones of its 33 requirements.
 
 **What the user configures:** profile fields and their validity period (Q69); which fields are
-sensitive (raising a question before any outbound use); the metric registry's owner plugin (Q70);
+sensitive (raising a question before any outbound use); the metric registry's owner plugin (Q70, answered as proposed);
 the rendering subset (Q71).
 
 **Scope:** an organisation profile as facts in the project, never in a home-directory file, with
@@ -7251,6 +7507,12 @@ known debt.
 
 #### M107 · Project graph, the walking skeleton (`foundry-graph`) · target: unassigned (D31: starts now)
 
+**Revision 2i (D87, D88, D89, D91, D92).** The name `foundry-graph` is final. The plugin gets an
+exception to the zero-dependency rule for a parser library, through an `AUTHORING.md` change and an
+ADR; `foundry-core` stays zero-dependency. The kernel CLI dispatches `foundry graph …` to the
+plugin, which also keeps its own entry point. The graph artefact is tracked by default. M109 starts
+alongside this milestone.
+
 **What was asked, and what this is.** On 2026-12-08 the maintainer asked, as relayed by the
 coordinator: "Also integrate the graphify plugin; it must enter as a **project** plugin, i.e.
 build a graph of the project's files, and all of graphify's functionality", absorbed as Foundry's
@@ -7259,7 +7521,7 @@ own requirements and not as a dependency. The analysis is `docs/research/parity/
 3 exist in Foundry, 111 are gaps, and 29 were declined by the analysis; 33 requirements,
 REQ-GRAPH-001 to -033). This slot was reserved by revision 2e before the analysis existed; it
 keeps its id. The plugin is called `foundry-graph` in this file; whether that is its final name
-is Q114, because a plugin name is public surface and is never renamed.
+is Q114, closed by D91, because a plugin name is public surface and is never renamed.
 
 **Decided (D31, D32).** M107 **starts now**, in parallel with the P0 set. It is the analysis's
 first slice (14 requirements): everything in it runs without a model, a network, an external tool
@@ -7284,7 +7546,10 @@ orienting through the graph moving from **unmeasured** to **a run file**, whatev
 
 **Design decisions taken from the analysis** (its §4.0; each can be overruled):
 
-- **No exception to the zero-dependency rule** (Q108). Tier 1 is lexers and patterns in the Node
+- **No exception to the zero-dependency rule** (Q108, closed by D87: **reversed by revision 2i**;
+  `foundry-graph` gets an exception for a parser library, through an `AUTHORING.md` change and an
+  ADR, and the kernel stays zero-dependency; what follows describes the tier that needs no library).
+  Tier 1 is lexers and patterns in the Node
   standard library for JS/TS, JSON manifests, Markdown and YAML. What is lost is stated: no syntax
   tree, so no method resolution, no inheritance edges, no certain call edges, and no language
   other than JS/TS at symbol level. Other languages get a file graph and manifest edges only,
@@ -7313,9 +7578,9 @@ yet, Q111):
 Once M95's layers exist, these keys sit in them (the team layer for scope, artefact mode and
 locks; the local layer for stricter personal settings). M107 does not wait for M95.
 
-**Exit criteria** (`foundry graph …` is written as the analysis writes it; until Q110 decides
-whether the kernel CLI may dispatch to a plugin, the same subcommands run through the plugin's
-own entry point):
+**Exit criteria** (`foundry graph …` is written as the analysis writes it; D88 decides both: the
+kernel CLI dispatches `foundry graph …` to the enabled plugin, and the same subcommands run through
+the plugin's own entry point):
 
 - [ ] `plugins/foundry-core/schemas/graph.v1.schema.json` **(new)** exists.
       `foundry validate graph.v1 .foundry/graph/graph.json` exits 0 on the fixture `js-small`
@@ -7383,6 +7648,11 @@ own entry point):
       analysis is recorded, because the source's licence changed between the two versions read
       (MIT at `0.8.25`, Apache-2.0 at `0.9.128`, as `graphify.md` §1.1 records; Q120)
       (REQ-GRAPH-033).
+- [ ] Added by revision 2i (D87, D88, D89): the parser library is named in an ADR and allowed by an
+      `AUTHORING.md` change scoped to `foundry-graph`; `foundry-core` still has no runtime
+      dependency, and a test fails if it gains one; `foundry graph …` gives the same output through
+      the kernel CLI's dispatch and through the plugin's own entry point; the graph artefact is
+      tracked by default, and a team setting untracks it.
 
 **Owner.** Agents build and review; the maintainer approves the cost of the measurement (Q109).
 **If not met:** the plugin stays incubating and is described by what it does, never by what it
@@ -7400,6 +7670,9 @@ its per-subagent figures real). Not on M95, M82 or any Track V milestone.
 
 #### M108 · Project graph: depth, consumers and outputs · target: unassigned (D31: after M107's token measurement)
 
+**Revision 2i (D90, D67).** The live overlay of agents on the project map is accepted. No latency
+budget gates the dirty-marking hook; its latency is measured and published (M100).
+
 **Outcome.** By M108, the graph covers more than JS/TS imports, feeds review, impact, traceability
 and one kernel gate, and can be read by people. This is measured by the six consumers the
 maintainer's instruction and the analysis name (`context-broker`, records linked to files,
@@ -7415,7 +7688,7 @@ its measured precision and recall published (Q118); which external-index importe
 (detected, never installed; off by default); `graph.semantic` for the opt-in reading pass by the
 host session (off by default, lockable by the team, costs tokens); `graph.gate` and
 `graph.gateDependents` for the blast-radius gate (default off; whether it is a security-level
-category is Q117); `graph.impactDepth`; roots; viewer limits; `graph.mcpDescriptionBudget`;
+category is Q117, answered as proposed); `graph.impactDepth`; roots; viewer limits; `graph.mcpDescriptionBudget`;
 `graph.watchDebounceMs`. All keys live in the global, team and local layers of M95, with team
 locks on `semantic`, `importers`, `exclude`, `gate` and `artifact`.
 
@@ -7466,13 +7739,14 @@ locks on `semantic`, `importers`, `exclude`, `gate` and `artifact`.
 - [ ] The MCP tools' description size is printed by `foundry tokens` when the plugin is enabled
       and joins M88's budget table; it is zero when the plugin is disabled.
 - [ ] The viewer opens from local files with the network disabled, has a text equivalent, and
-      shows no live overlay of agents on files until `privacy-engineer` has answered Q113.
+      shows no live overlay of agents on files until `privacy-engineer` has defined the event allowlist; the overlay itself is accepted
+      (D90, revision 2i), with file paths recorded in events, locally only.
 - [ ] `foundry graph report --map` **(new)** stays inside its token bound and cites the node
       behind each line; exports validate against each format's fixture.
 - [ ] `foundry bench` (M100) reports build time, memory and graph size for the fixture sizes the
       maintainer sets (Q111) on three operating systems; past the limit the build writes a graph
       labelled partial and says what was left out.
-- [ ] A dirty-marking hook is record-only and inside M100's latency budget; freshness is still
+- [ ] A dirty-marking hook is record-only and inside M100's published latency figures (no budget gates it: D67); freshness is still
       checked at query time, because hooks do not see shell writes.
 
 **Owner.** Agents; the maintainer signs the importer ADR and the gate's default.
@@ -7488,13 +7762,18 @@ shape. The office panel waits for M66.
 
 **Carries:** CL-60, CL-61, CL-62 and CL-63 (19 rows: 12 P1 and 7 P2 in the analysis).
 
-#### M109 · Project graph: the rest of the source's surface, with consented sending · target: unassigned (order: Q121)
+#### M109 · Project graph: the rest of the source's surface, with consented sending · target: unassigned (D92: starts with M107 and M108)
+
+**Revision 2i (D92).** This milestone starts together with M107 and M108, in parallel. A capability
+that sends anything outward still needs the consent recorded once per project and the configuration
+layers of M95. No hosted service exists: continuous graphs run on the user's own machines (§9).
 
 **Why this milestone exists (D32).** The maintainer asked for **all** of graphify's
 functionality. The analysis declined 29 of 143 capabilities, each with a reason. On 2026-12-08
 the maintainer decided that all 29 enter the roadmap as requirements. They are REQ-GRAPH-034 to
 -062, issued by the parity register, one per declined row of the analysis's Appendix A. This
-milestone holds them. When it starts, relative to M108 and to the Track V gate, is Q121.
+milestone holds them. It starts together with M107 and M108, in parallel, and does not wait for the
+Track V gate (D92, revision 2i).
 
 **The constraint that is part of the requirement (D32).** Ten of the 29 send project content or a
 request off the machine: a URL fetcher, model backends chosen by API key and their settings, a
@@ -7508,7 +7787,7 @@ knowing it. Their design must make the sending **explicit and consented**:
 - a team can lock every one of them off (M95);
 - the limits page and the plugin's page list each of them with what it sends.
 
-How fine the consent is (each call, each session, or once per project) is Q128.
+How fine the consent is (each call, each session, or once per project) is Q128, answered as proposed.
 
 **Outcome.** By M109, a user who wants a capability of the source that M107 and M108 do not have
 can turn it on and gets it, with nothing sent anywhere they did not agree to. This is measured by
@@ -7522,9 +7801,9 @@ a question, never a silent decline:**
 
 | Capability (requirement) | Rule it meets | How it is built | Question |
 |---|---|---|---|
-| Hosted continuous graphs (REQ-GRAPH-045) | §9: no hosted service for Foundry data | continuous graphs over several roots run locally first; a hosted form is a separate decision | Q124 |
+| Hosted continuous graphs (REQ-GRAPH-045) | §9: no hosted service for Foundry data | continuous graphs over several roots run locally first; a hosted form is a separate decision | Q124, answered as proposed |
 | Saved answers and lessons (REQ-GRAPH-046, -047) | `AUTHORING.md` §3: four memory tiers, no fifth | they enter as memory **candidates** for `memory-curator` (M102), never as a store inside the graph | Q125 |
-| Installers for other assistants (REQ-GRAPH-052) | D24: at most 1 to 2 pilot harnesses, after the Track V gate | built on M105's capability matrix, harness by harness | Q126 |
+| Installers for other assistants (REQ-GRAPH-052) | D24: at most 1 to 2 pilot harnesses, after the Track V gate | built on M105's capability matrix, harness by harness | Q126, answered as proposed |
 | Non-Latin tokenisation (REQ-GRAPH-056) | the zero-dependency rule | with the Node standard library if it suffices at the Node floor, which is verified on the M04 matrix before it is relied on | Q127 |
 | A section written into `CLAUDE.md`, and a read guard (REQ-GRAPH-049, -050) | "mechanisms over prompts"; one hook registry | the section is written only by a command a person runs, with the diff shown; the guard is a registered hook, off by default | none |
 | Installation of external tools, including the override of a system package manager's protection (REQ-GRAPH-060) | "No `npm install` is ever required to use Foundry" | the plugin itself stays Node standard library; only the optional external tools of M108 are installed, on consent, with the command shown; the override needs a second, separate consent | none |
@@ -7555,7 +7834,7 @@ branch passed to external tools; nothing else is on unless the user turned it on
       names only (REQ-GRAPH-042, -043).
 - [ ] The update check is off by default, prints the one request it makes, and never updates
       anything (REQ-GRAPH-044).
-- [ ] Q124 is answered and recorded before any hosted component exists; continuous graphs over
+- [ ] No hosted component exists (Q124, answered: §9 stands, no hosted service); continuous graphs over
       several roots run locally with the network disabled (REQ-GRAPH-045).
 - [ ] A saved answer and a lesson appear as memory candidates and change no fact until the
       curator accepts them; the graph holds no store of answers (REQ-GRAPH-046, -047).
@@ -7563,7 +7842,7 @@ branch passed to external tools; nothing else is on unless the user turned it on
       location is printed by `foundry doctor` (REQ-GRAPH-048).
 - [ ] The `CLAUDE.md` section is written only by a command a person runs, after the diff is
       shown; the read guard appears in M95's hook registry, is off by default and is inside
-      M100's latency budget; `hook-check` exits 0 and prints that it does nothing; `--html` is
+      M100's published latency figures (no budget gates it: D67); `hook-check` exits 0 and prints that it does nothing; `--html` is
       accepted and documented as doing nothing (REQ-GRAPH-049, -050, -051, -057).
 - [ ] No installer for another assistant ships before the Track V gate and M105's matrix for
       that harness (REQ-GRAPH-052).
@@ -7585,7 +7864,8 @@ branch passed to external tools; nothing else is on unless the user turned it on
       allowed-mentions test still passes.
 
 **Owner.** Agents build; `privacy-engineer` reviews every outward capability before it ships; the
-maintainer answers Q121 and Q124 to Q128.
+maintainer answered the order (D92), the hosted service (none: §9 stands) and the consent grain (once
+per project) in revision 2i; the questions of this milestone still open are his to answer.
 **If not met:** the capability that is not built is listed on the plugin's page as "not yet", by
 name. None is dropped silently.
 
@@ -7593,12 +7873,19 @@ name. None is dropped silently.
 outward path), `integration-architect`, `licence-analyst`, `test-strategist`.
 
 **Depends on:** M107; M108 for the exports, the importers and the reading pass these extend; M95
-(layers, locks, gated writes, the hook registry); M17 (connector tiers); M100 (latency budget);
+(layers, locks, gated writes, the hook registry); M17 (connector tiers); M100 (latency measurement);
 M102 (memory candidates); M105 and the Track V gate for REQ-GRAPH-052 only.
 
 **Carries:** CL-64, CL-65, CL-66 and CL-67 (29 rows).
 
 #### M110 · How the departments work together: the operating model · target: unassigned (D38, D39: starts now)
+
+**Revision 2i (D94, D52, D53).** The record this milestone calls a mandate is named **engagement**.
+The names printed below (`mandate.v1`, `foundry mandate`, the file names) are renamed in one pass
+once M34's authorization contract has its new name (Q151), so that no two contracts share the word;
+no asset has shipped under either name. No usage signal is counted for a role agent: the usage
+window and the dormancy period this milestone configures are withdrawn with it. The firm layer is
+built first (D53).
 
 **Filled by revision 2g.** Revision 2f reserved this id with no exit criteria. The research is
 merged (`docs/research/consulting/operating-model.md`, 47 requirements; its §7 is the directory
@@ -7610,24 +7897,25 @@ of what was asked, who decides, which departments are staffed and what state it 
 that person can accept, pause or close. This is measured by the records of a piece of work that
 exist as a validated contract moving from **0** (a wave has a playbook and a blackboard, and no
 record says who asked for it or whether it was accepted) to **1** (`mandate.v1`), and by role
-agents that carry a stated reason and a counted usage signal moving from **0 of 81** (the agent
+agents that carry a stated reason (the counted usage signal is withdrawn: D52, revision 2i) moving from **0 of 81** (the agent
 count the operating-model analysis took by command) to **every agent a department lists**.
 
 **Host.** `foundry-core` for the machinery (contract, command, data files, checks), because a
 gate must not vanish when a vertical is disabled; `foundry-business` for the engagement office
-(one role agent, five lifecycle skills). Whether the office belongs in the kernel instead is Q139.
+(one role agent, five lifecycle skills). Whether the office belongs in the kernel instead is Q139, answered as proposed.
 
 **What the user configures:** the ceremony each scale runs (`solo`, `sme`, `enterprise`) as data
-in `scales.json`; intake conditions (when a request becomes a mandate); the usage window and the
-dormancy period of the role register (no default is set: Q138); whether mandate records are
-tracked in git (Q140). Every file that can loosen the operating model is a switchboard file: an
+in `scales.json`; intake conditions (when a request becomes a mandate); (withdrawn by D52, revision 2i: the usage window and the
+dormancy period of the role register, Q138); whether mandate records are
+tracked in git (Q140, answered as proposed). Every file that can loosen the operating model is a switchboard file: an
 agent's write to it is asked, as for the configuration layers of M95.
 
 **Exit criteria:**
 
 - [ ] `plugins/foundry-core/schemas/mandate.v1.schema.json` **(new)** validates a fixture with the
       eight required fields and rejects one with a missing decision owner; the record is named
-      "mandate" and M34's `engagement.v1` keeps its name, unless Q137 decides otherwise
+      "engagement" (D94, revision 2i; this file prints "mandate" in names until the rename pass), and M34's
+      authorization contract is renamed (Q151)
       (REQ-CONS-ORG-001, -042; REQ-CONS-FIN-005; REQ-CONS-STRAT-002).
 - [ ] `foundry mandate open|accept|hold|resume|close|decline <id>` **(new)** is the only writer of
       a mandate's status and history; an agent's attempt to run a human verb is asked, never
@@ -7640,17 +7928,16 @@ agent's write to it is asked, as for the configuration layers of M95.
       plugin, line, status and the contracts it emits and accepts; a check **(new)** exits 1 when
       a listed plugin or agent does not exist, and a staffing proposal for a fixture mandate is
       computed from it (REQ-CONS-ORG-005, -006; REQ-CONS-STRAT-001; REQ-CONS-MKT-001).
-- [ ] Every role agent a department lists has a stated reason to exist and a usage signal counted
-      from local records; `foundry fleet usage` **(new)** prints, per agent, the count, the date of
-      the last use and `dormant` past the configured period; it never deletes or disables a role,
-      and it exits 2 while no window is configured (REQ-CONS-ORG-033; REQ-CONS-STRAT-005;
-      REQ-CONS-MKT-002; REQ-CONS-FIN-008; REQ-CONS-TECH-090; REQ-CONS-IND-029, -049).
+- [ ] Every role agent a department lists has a stated reason to exist, in the register
+      (REQ-CONS-ORG-033; REQ-CONS-STRAT-005; REQ-CONS-MKT-002; REQ-CONS-FIN-008; REQ-CONS-TECH-090; REQ-CONS-IND-029, -049).
+      **Changed by revision 2i (D52):** the usage count, `foundry fleet usage` and the `dormant`
+      state this box asked for are withdrawn; nothing measures the use of an agent.
 - [ ] The ceremony profile of each scale is data, the mandate layer's addition to a session start
       is inside a stated token bound (`foundry tokens --budget`, M88), any protocol text an agent
       must read has one source, and an agent write to an operating-model file is asked through
       Write, Edit and the shell (REQ-CONS-ORG-031, -032, -035, -047; REQ-CONS-STRAT-008).
 - [ ] The `engagement-lead` agent and the five mandate skills ship in the engagement office, each
-      with its reason and signal in the register, and the office view (M66) shows mandates through
+      with its reason in the register (no usage signal: D52), and the office view (M66) shows mandates through
       the same reducer when M66 exists (REQ-CONS-ORG-039, -041, -023).
 - [ ] A department plugin is added only through the author-new-plugin runbook, and
       `node scripts/validate-assets.mjs` fails on a department listed with no host
@@ -7659,14 +7946,14 @@ agent's write to it is asked, as for the configuration layers of M95.
 **Commands and scripts its requirements name** (taken by script from the requirement texts; a name
 is fixed when the asset ships): `plugins/foundry-core/lib/mandate.mjs` **(new)**, `foundry mandate` **(new)**, `foundry doctor` **(new)**, `plugins/foundry-core/hooks/guard-bash.mjs`, `foundry mandate open` **(new)**, `foundry mandate audit` **(new)**, `foundry mandate accept` **(new)**, `foundry mandate check` **(new)**, `plugins/foundry-core/lib/mandate-state.mjs` **(new)**, `scripts/mandate-check.mjs` **(new)**, `mandate-check.mjs` **(new)**, `/foundry-business:open-case` **(new)**, and 34 more in the register's requirements.
 
-**Owner.** Agents build; the maintainer answers Q137 before the schema is frozen.
+**Owner.** Agents build; the maintainer answers Q137, closed by D94 before the schema is frozen.
 **If not met:** departments ship as plugins that do not know of each other, and the limits page
 says that Foundry has no record of who asked for a piece of work.
 
 **Agents:** `solution-architect` (the contract), `agent-architect`, `fleet-architect`,
 `test-strategist`, `appsec-reviewer` (the gated verbs).
 
-**Depends on:** M82 (merged), M93, M94, M95, M101, M103; M15, M16; M34 for the name (Q137).
+**Depends on:** M82 (merged), M93, M94, M95, M101, M103; M15, M16; M34 for the name (Q137, closed by D94).
 
 **Carries:** CC-01, CC-02, CC-03, CC-04, CC-05 of `docs/requirements/consulting-register.md`
 (29 rows).
@@ -7712,7 +7999,7 @@ REQ-K410B-020 is in M26, REQ-K410B-033 in M29, REQ-EXT-010 in E2 and REQ-BENCH-P
 The milestones of this section ship as patches, like every other milestone. They have no gate and
 they add nothing to the Track V gate's decision rule (§5.13.1): doing so would move the validation
 gate after it was pre-registered. Two Track V milestones consume them, by the edges of §5.11:
-M83 consumes M94 and M100; whether M91 waits for M99 is Q50.
+M83 consumes M94 and M100; whether M91 waits for M99 is Q50, closed by D50.
 
 ### 5.15 Revision 2g milestones: the firm layer and the departments (M111–M134)
 
@@ -7749,15 +8036,16 @@ plugins named by the analyses are approved beyond the 25 of §3 (D44), for 33. N
 (§5.11).
 
 **Decided since (revision 2g-a):** industries are packs, with two departments (D43); eight new
-plugins are approved (D44). **What is open** is in §7.2, Q137 to Q148, each stated as a question:
-the name `engagement.v1` (Q137) and the thresholds the analyses left without a value (Q138) first
+plugins are approved (D44). **What was open** was in §7.2, Q137 to Q148, each stated as a question; revision 2i closed them,
+except the thresholds, the editorial and contract questions and part of the department questions:
+the name `engagement.v1` (Q137, closed by D94) and the thresholds the analyses left without a value (Q138) first
 among them.
 
 #### M111 · The firm layer: cross-department protocol, review chains and the human-decision queue · target: unassigned (D38, D39: starts now)
 
 **Outcome.** By M111, work that crosses departments is handed over on the handoff, blackboard and orchestrator Foundry already has, signed off by a reviewer who took no part in it, and stopped at every point that belongs to a person. This is measured by the three firm functions the operating-model analysis found unowned (protocol conformance, sign-off, the queue of what waits for the client) that have a command reporting their state moving from **0 of 3 to 3 of 3**.
 
-**Host.** `foundry-core` (sign-off matrix, decision register, checks, one witness hook); `foundry-business` for the `engagement-quality-reviewer` agent (whether it is a kernel agent is Q139).
+**Host.** `foundry-core` (sign-off matrix, decision register, checks, one witness hook); `foundry-business` for the `engagement-quality-reviewer` agent (whether it is a kernel agent is Q139, answered as proposed).
 
 **What the user configures:** the sign-off matrix as data (which domains gate at which scale: Q138); the mode of each decision point (`decide`, `notify`, `off`) per scale (Q138); after how many days a parked handoff is overdue (Q138); waivers, each a dated decision that expires.
 
@@ -7787,11 +8075,16 @@ described as working with another through it.
 
 #### M112 · The firm layer: the professional boundary (reserved acts, claims gate, notices) · target: unassigned (D38, D39: starts now)
 
+**Revision 2i (D55).** The box that kept a regulated department `incubating` until a named
+practitioner had reviewed it is removed (it is listed in §7.2, "Superseded, not deleted"). What
+stays: the notices, the claims gate, the closed vocabulary with no verdict word, `fact-0006`, and
+D51: each output of a regulated profession waits for a person.
+
 **Outcome.** By M112, no department's output can read as an act reserved to a profession without a person being asked first, and every regulated deliverable carries its notice. This is measured by the reserved-act classes that are data read by one gate moving from **0** (`guard-claims` covers a founder's own marketing claims only) to **the classes the finance and operating-model analyses list**, each with the phrases that must never be claimed.
 
 **Host.** `foundry-core` (the register, the hook, the lint), so the gate does not vanish with a plugin; `foundry-legal` for the notice wording and the boundary classes.
 
-**What the user configures:** the output paths the gate watches; the jurisdictions of the register's first entries (Q142); per-class notices; the gate asks and never denies for what a text says (it denies only an unreadable payload); `boundary` is on at every scale.
+**What the user configures:** the output paths the gate watches; the jurisdictions of the register's first entries (Q142, closed by D55); per-class notices; the gate asks and never denies for what a text says (it denies only an unreadable payload); `boundary` is on at every scale.
 
 **Exit criteria:**
 
@@ -7801,7 +8094,6 @@ described as working with another through it.
 - [ ] Record states come from one closed vocabulary that contains no verdict word: a grep for "compliant", "certified" and "approved" over the state enums prints nothing (REQ-CONS-IND-008).
 - [ ] A jurisdiction with no pack produces an explicit not-covered result, never silence (REQ-CONS-FIN-009).
 - [ ] Claim classes carry class-specific evidence, and environmental-claim terms join the outbound copy gate (REQ-CONS-MKT-005; REQ-CONS-STRAT-037).
-- [ ] No regulated department leaves `incubating` before a named practitioner has reviewed it, and the review is recorded (REQ-CONS-FIN-013); who that is, per profession, is Q142.
 - [ ] The gate has a benign corpus and a printed false-block rate (M100) before its default is anything but `ask`.
 
 **Commands and scripts its requirements name** (taken by script from the requirement texts; a name
@@ -7884,13 +8176,13 @@ described as working with another through it.
 acceptance criteria pass as checks moving from **0 of 14 to 14 of 14**; the baseline is that none of its
 assets exists on 2026-12-08.
 
-**Host.** `foundry-research`, `foundry-dev`, `foundry-ops`, `foundry-data`, `foundry-ai`, `foundry-infra` (all shipped or planned; no new plugin).
+**Host.** `foundry-research`, `foundry-dev`, `foundry-ops`, `foundry-data`, `foundry-ai`, `foundry-infra` (all shipped or planned; no new plugin). **Revision 2i (D86):** the data products of this milestone are hosted by the data-engineering plugin, which is new (Q149).
 
 **Extends, and does not duplicate:** Phase 4 (M44 to M50), M73 (code-side flows) and M40 to M43. Where one of those milestones ships an asset first,
 this milestone adds to that asset instead of creating a second one.
 
 **What the user configures:** register paths; review dates; the freshness target of each data product; which metric vocabulary is in use, verified against its publisher's current model. Every role agent is in the register of M110 with its reason
-and its usage signal.
+(no usage signal: D52, revision 2i).
 
 **Exit criteria:**
 
@@ -7900,17 +8192,17 @@ and its usage signal.
 - [ ] The delivery-metric vocabulary is verified against the publisher's current page, with the retrieval date, before any report uses it (REQ-CONS-TECH-023).
 - [ ] A data product register, data quality rules run against a snapshot, and a freshness check against the declared target each exit 0, 1 or 2 on fixtures (REQ-CONS-TECH-030, -031, -032).
 - [ ] A workstation posture check reads a saved local report and sends nothing (REQ-CONS-TECH-070).
-- [ ] Each role agent this department adds is in `departments.json` with its stated reason and its
-      usage signal, and the department's "never" line is on its page and on the limits page (M89).
+- [ ] Each role agent this department adds is in `departments.json` with its stated reason
+      (no usage signal: D52, revision 2i), and the department's "never" line is on its page and on the limits page (M89).
 
 **Commands and scripts its requirements name** (taken by script from the requirement texts; a name
 is fixed when the asset ships): `/foundry-research:technology-roadmap` **(new)**, `debt-register-check.mjs` **(new)**, `landscape-check.mjs` **(new)**, `residency-check.mjs` **(new)**, `/foundry-dev:assess-legacy` **(new)**, `/foundry-dev:plan-modernisation` **(new)**, `disposition-check.mjs` **(new)**, `baseline-check.mjs` **(new)**, `paved-path-check.mjs` **(new)**, `/foundry-ops:plan-cloud-migration` **(new)**, `/foundry-ops:rehearse-cutover` **(new)**, `/foundry-ops:paved-path` **(new)**, and 19 more in the register's requirements.
 
-**Owner.** Agents build; a named practitioner reviews it before it leaves `incubating` where the
-work is regulated (M112).
+**Owner.** Agents build. No practitioner review is required before it leaves `incubating` (D55,
+revision 2i); regulated output carries the notice of M112 and waits for a person (D51).
 **If not met:** the department stays `incubating`, and what it lacks is listed by name.
 
-**Depends on:** the firm layer (M110 to M114); M73, M44; whether `foundry-data` owns data engineering is Q92.
+**Depends on:** the firm layer (M110 to M114); M73, M44; data engineering is owned by a new plugin, not by `foundry-data` (D86, revision 2i; its name is Q149).
 
 **Carries:** CC-15, CC-16, CC-17, CC-18 (14 rows) of `docs/requirements/consulting-register.md`.
 
@@ -7928,7 +8220,7 @@ assets exists on 2026-12-08.
 this milestone adds to that asset instead of creating a second one.
 
 **What the user configures:** the saved logs and exports a check reads (nothing is fetched); the alert dispositions; exercise scenarios. Every role agent is in the register of M110 with its reason
-and its usage signal.
+(no usage signal: D52, revision 2i).
 
 **Exit criteria:**
 
@@ -7938,17 +8230,17 @@ and its usage signal.
 - [ ] A hunt record over saved logs, a tabletop exercise record with decisions and actions, and a purple loop that joins each offensive finding to a detection result each validate on fixtures (REQ-CONS-TECH-054, -055, -056).
 - [ ] A cryptographic inventory is produced from source and configuration (REQ-CONS-TECH-057).
 - [ ] Nothing in this department runs an offensive tool outside M34's signed authorization: a test asserts the engagement gate still decides.
-- [ ] Each role agent this department adds is in `departments.json` with its stated reason and its
-      usage signal, and the department's "never" line is on its page and on the limits page (M89).
+- [ ] Each role agent this department adds is in `departments.json` with its stated reason
+      (no usage signal: D52, revision 2i), and the department's "never" line is on its page and on the limits page (M89).
 
 **Commands and scripts its requirements name** (taken by script from the requirement texts; a name
 is fixed when the asset ships): `/foundry-security:security-programme` **(new)**, `programme-check.mjs` **(new)**, `cloud-posture-check.mjs` **(new)**, `/foundry-security:triage-alerts` **(new)**, `alert-queue-check.mjs` **(new)**, `/foundry-security:hunt` **(new)**, `hunt-record-check.mjs` **(new)**, `/foundry-security:run-tabletop` **(new)**, `tabletop-check.mjs` **(new)**, `/foundry-security:purple-loop` **(new)**, `purple-join-check.mjs` **(new)**, `crypto-inventory.mjs` **(new)**, and 8 more in the register's requirements.
 
-**Owner.** Agents build; a named practitioner reviews it before it leaves `incubating` where the
-work is regulated (M112).
+**Owner.** Agents build. No practitioner review is required before it leaves `incubating` (D55,
+revision 2i); regulated output carries the notice of M112 and waits for a person (D51).
 **If not met:** the department stays `incubating`, and what it lacks is listed by name.
 
-**Depends on:** the firm layer (M110 to M114); M34, M37, M38, M39; how `security-lead` relates to `security-architect`, and `detection-engineer` to M38, is Q147.
+**Depends on:** the firm layer (M110 to M114); M34, M37, M38, M39; how `security-lead` relates to `security-architect`, and `detection-engineer` to M38, is Q147, closed in part by D97 to D99.
 
 **Carries:** CC-19 (8 rows) of `docs/requirements/consulting-register.md`.
 
@@ -7965,8 +8257,8 @@ assets exists on 2026-12-08.
 **Extends, and does not duplicate:** M73 (flow F06, change to production), M43 (backup and recovery evidence), `foundry-quality`'s `define-slo` and `postmortem`. Where one of those milestones ships an asset first,
 this milestone adds to that asset instead of creating a second one.
 
-**What the user configures:** which command categories count as a production deploy (Q147); the carrier of a change record (Q144); service-level targets, the user's own. Every role agent is in the register of M110 with its reason
-and its usage signal.
+**What the user configures:** which command categories count as a production deploy (Q147, closed in part by D97 to D99); the carrier of a change record (Q144); service-level targets, the user's own. Every role agent is in the register of M110 with its reason
+(no usage signal: D52, revision 2i).
 
 **Exit criteria:**
 
@@ -7975,14 +8267,14 @@ and its usage signal.
 - [ ] A production-category command without a change record is asked by a kernel gate **(new)**, with a benign corpus and a measured false-block rate first (REQ-CONS-TECH-043).
 - [ ] Live verification reads the user's own target after a change, only when the user enabled it, and records what it requested (REQ-CONS-TECH-044).
 - [ ] A problem record links recurring incidents to one permanent fix (REQ-CONS-TECH-045).
-- [ ] Each role agent this department adds is in `departments.json` with its stated reason and its
-      usage signal, and the department's "never" line is on its page and on the limits page (M89).
+- [ ] Each role agent this department adds is in `departments.json` with its stated reason
+      (no usage signal: D52, revision 2i), and the department's "never" line is on its page and on the limits page (M89).
 
 **Commands and scripts its requirements name** (taken by script from the requirement texts; a name
 is fixed when the asset ships): `service-catalogue-check.mjs` **(new)**, `/foundry-service:transition-to-run` **(new)**, `transition-check.mjs` **(new)**, `service-level-report.mjs` **(new)**, `live-verify.mjs` **(new)**, `/foundry-service:manage-problem` **(new)**, `problem-check.mjs` **(new)**, `/foundry-security:security-programme` **(new)**, `/foundry-security:cloud-posture` **(new)**, `/foundry-security:triage-alerts` **(new)**, `/foundry-security:hunt` **(new)**, `/foundry-security:run-tabletop` **(new)**, and 10 more in the register's requirements.
 
-**Owner.** Agents build; a named practitioner reviews it before it leaves `incubating` where the
-work is regulated (M112).
+**Owner.** Agents build. No practitioner review is required before it leaves `incubating` (D55,
+revision 2i); regulated output carries the notice of M112 and waits for a person (D51).
 **If not met:** the department stays `incubating`, and what it lacks is listed by name.
 
 **Depends on:** the firm layer (M110 to M114); M73, M100 (false-block corpus), M17.
@@ -8002,8 +8294,8 @@ assets exists on 2026-12-08.
 **Extends, and does not duplicate:** no existing milestone covers vendor platforms. Where one of those milestones ships an asset first,
 this milestone adds to that asset instead of creating a second one.
 
-**What the user configures:** the platform profile; which platform family comes first (Q147); whether platform packs are a pack kind (Q144). Every role agent is in the register of M110 with its reason
-and its usage signal.
+**What the user configures:** the platform profile; which platform family comes first (Q147, closed in part by D97 to D99); whether platform packs are a pack kind (Q144). Every role agent is in the register of M110 with its reason
+(no usage signal: D52, revision 2i).
 
 **Exit criteria:**
 
@@ -8012,14 +8304,14 @@ and its usage signal.
 - [ ] A platform access check reads an exported user and permission list (REQ-CONS-TECH-062).
 - [ ] A release plan for the vendor's next version and a regression pack with one test per customisation validate on fixtures (REQ-CONS-TECH-063, -064).
 - [ ] Every vendor fact carries a dated source; none is stated from memory.
-- [ ] Each role agent this department adds is in `departments.json` with its stated reason and its
-      usage signal, and the department's "never" line is on its page and on the limits page (M89).
+- [ ] Each role agent this department adds is in `departments.json` with its stated reason
+      (no usage signal: D52, revision 2i), and the department's "never" line is on its page and on the limits page (M89).
 
 **Commands and scripts its requirements name** (taken by script from the requirement texts; a name
 is fixed when the asset ships): `platform-profile-check.mjs` **(new)**, `customisation-check.mjs` **(new)**, `platform-access-check.mjs` **(new)**, `/foundry-platforms:plan-platform-release` **(new)**, `platform-regression-check.mjs` **(new)**, `/foundry-embedded:review-firmware-update` **(new)**, `update-manifest-check.mjs` **(new)**, `device-secret-check.mjs` **(new)**.
 
-**Owner.** Agents build; a named practitioner reviews it before it leaves `incubating` where the
-work is regulated (M112).
+**Owner.** Agents build. No practitioner review is required before it leaves `incubating` (D55,
+revision 2i); regulated output carries the notice of M112 and waits for a person (D51).
 **If not met:** the department stays `incubating`, and what it lacks is listed by name.
 
 **Depends on:** the firm layer (M110 to M114); M12 (packs), M112.
@@ -8040,7 +8332,7 @@ assets exists on 2026-12-08.
 this milestone adds to that asset instead of creating a second one.
 
 **What the user configures:** the minimum number of options in a strategy case, the maximum number of scenarios and the other owner's numbers the analysis lists (Q138); review per scale. Every role agent is in the register of M110 with its reason
-and its usage signal.
+(no usage signal: D52, revision 2i).
 
 **Exit criteria:**
 
@@ -8049,14 +8341,14 @@ and its usage signal.
 - [ ] An initiative and benefit register, a programme health check and a cost-base review exit 0, 1 or 2, and feed `okr-lint` (M32) instead of a second file where M32 ships first (REQ-CONS-STRAT-011, -027, -028, -029).
 - [ ] A decision-rights register, a combination and separation readiness record and a policy or consultation-response brief validate on fixtures (REQ-CONS-STRAT-012, -030, -018, -039, -019, -040).
 - [ ] No agent plays the accountable party: every case names a person, and a test fails on a case whose decision owner is an agent.
-- [ ] Each role agent this department adds is in `departments.json` with its stated reason and its
-      usage signal, and the department's "never" line is on its page and on the limits page (M89).
+- [ ] Each role agent this department adds is in `departments.json` with its stated reason
+      (no usage signal: D52, revision 2i), and the department's "never" line is on its page and on the limits page (M89).
 
 **Commands and scripts its requirements name** (taken by script from the requirement texts; a name
 is fixed when the asset ships): `strategy-lint.mjs` **(new)**, `issue-tree-lint.mjs` **(new)**, `review-due.mjs`, `/foundry-business:open-case` **(new)**, `/foundry-business:frame-strategy` **(new)**, `/foundry-business:build-issue-tree` **(new)**, `/foundry-business:assess-market-entry` **(new)**, `/foundry-business:plan-scenarios` **(new)**, `/foundry-business:run-idea-funnel` **(new)**, `/foundry-business:review-portfolio` **(new)**, `scenario-lint.mjs` **(new)**, `market-entry-lint.mjs` **(new)**, and 24 more in the register's requirements.
 
-**Owner.** Agents build; a named practitioner reviews it before it leaves `incubating` where the
-work is regulated (M112).
+**Owner.** Agents build. No practitioner review is required before it leaves `incubating` (D55,
+revision 2i); regulated output carries the notice of M112 and waits for a person (D51).
 **If not met:** the department stays `incubating`, and what it lacks is listed by name.
 
 **Depends on:** the firm layer (M110 to M114); M32, M33, M106 (metric registry).
@@ -8077,21 +8369,21 @@ assets exists on 2026-12-08.
 this milestone adds to that asset instead of creating a second one.
 
 **What the user configures:** the number of human holders above which the skills register needs legal review (Q138); personal data stays in the project. Every role agent is in the register of M110 with its reason
-and its usage signal.
+(no usage signal: D52, revision 2i).
 
 **Exit criteria:**
 
 - [ ] A skills and capacity register and a learning plan bound to a skills gap validate on fixtures (REQ-CONS-STRAT-013, -031, -032).
 - [ ] The register is one input to M72's competence record where M72 ships first, never a second file.
 - [ ] A register that names people is flagged for the privacy review of `privacy-engineer` before any outward use.
-- [ ] Each role agent this department adds is in `departments.json` with its stated reason and its
-      usage signal, and the department's "never" line is on its page and on the limits page (M89).
+- [ ] Each role agent this department adds is in `departments.json` with its stated reason
+      (no usage signal: D52, revision 2i), and the department's "never" line is on its page and on the limits page (M89).
 
 **Commands and scripts its requirements name** (taken by script from the requirement texts; a name
 is fixed when the asset ships): `skills-lint.mjs` **(new)**, `/foundry-people:plan-capacity` **(new)**, `/foundry-people:plan-learning` **(new)**, `check-departments.mjs` **(new)**.
 
-**Owner.** Agents build; a named practitioner reviews it before it leaves `incubating` where the
-work is regulated (M112).
+**Owner.** Agents build. No practitioner review is required before it leaves `incubating` (D55,
+revision 2i); regulated output carries the notice of M112 and waits for a person (D51).
 **If not met:** the department stays `incubating`, and what it lacks is listed by name.
 
 **Depends on:** the firm layer (M110 to M114); M28, M72.
@@ -8112,21 +8404,21 @@ assets exists on 2026-12-08.
 this milestone adds to that asset instead of creating a second one.
 
 **What the user configures:** process and sourcing records; emission factors, each with a dated source. Every role agent is in the register of M110 with its reason
-and its usage signal.
+(no usage signal: D52, revision 2i).
 
 **Exit criteria:**
 
 - [ ] A process map with a waste check and a sourcing event record validate on fixtures (REQ-CONS-STRAT-014, -033, -015, -034).
 - [ ] A materiality and target register and an emissions inventory check exit 0, 1 or 2; every factor carries a dated source (REQ-CONS-STRAT-016, -035, -036).
 - [ ] An environmental claim in outbound copy is asked by the gate of M112 unless bound to the inventory.
-- [ ] Each role agent this department adds is in `departments.json` with its stated reason and its
-      usage signal, and the department's "never" line is on its page and on the limits page (M89).
+- [ ] Each role agent this department adds is in `departments.json` with its stated reason
+      (no usage signal: D52, revision 2i), and the department's "never" line is on its page and on the limits page (M89).
 
 **Commands and scripts its requirements name** (taken by script from the requirement texts; a name
 is fixed when the asset ships): `process-lint.mjs` **(new)**, `/foundry-business:map-process` **(new)**, `review-due.mjs`, `sourcing-lint.mjs` **(new)**, `/foundry-procurement:run-sourcing-event` **(new)**, `emissions-inventory.mjs` **(new)**, `materiality-lint.mjs` **(new)**, `/foundry-business:assess-materiality` **(new)**, `/foundry-business:inventory-emissions` **(new)**, `guard-claims.mjs`.
 
-**Owner.** Agents build; a named practitioner reviews it before it leaves `incubating` where the
-work is regulated (M112).
+**Owner.** Agents build. No practitioner review is required before it leaves `incubating` (D55,
+revision 2i); regulated output carries the notice of M112 and waits for a person (D51).
 **If not met:** the department stays `incubating`, and what it lacks is listed by name.
 
 **Depends on:** the firm layer (M110 to M114); M29, M33, M61, M112.
@@ -8147,7 +8439,7 @@ assets exists on 2026-12-08.
 this milestone adds to that asset instead of creating a second one.
 
 **What the user configures:** the `finance.` configuration surface; jurisdiction; every rate and threshold is pack data with a dated source. Every role agent is in the register of M110 with its reason
-and its usage signal.
+(no usage signal: D52, revision 2i).
 
 **Exit criteria:**
 
@@ -8155,14 +8447,14 @@ and its usage signal.
 - [ ] A cash forecast check and a creditor register check, with the finance role agent and its gates (REQ-CONS-FIN-020, -021, -022).
 - [ ] A grant call screening and a cost-statement check, with the grants role agent and its gates (REQ-CONS-FIN-041, -042, -043).
 - [ ] A jurisdiction with no pack returns the explicit not-covered result of M112.
-- [ ] Each role agent this department adds is in `departments.json` with its stated reason and its
-      usage signal, and the department's "never" line is on its page and on the limits page (M89).
+- [ ] Each role agent this department adds is in `departments.json` with its stated reason
+      (no usage signal: D52, revision 2i), and the department's "never" line is on its page and on the limits page (M89).
 
 **Commands and scripts its requirements name** (taken by script from the requirement texts; a name
 is fixed when the asset ships): `statements-tie-check.mjs` **(new)**, `policy-pointer-check.mjs` **(new)**, `/foundry-accounting:reconcile-account` **(new)**, `/foundry-accounting:close-period` **(new)**, `/foundry-accounting:draft-statements` **(new)**, `workpaper-verify.mjs` **(new)**, `/foundry-economics:cash-forecast` **(new)**, `/foundry-economics:variance-report` **(new)**, `scripts/cash-forecast-check.mjs` **(new)**, `scripts/creditor-register-check.mjs` **(new)**, `creditor-register-check.mjs` **(new)**, `cash-forecast-check.mjs` **(new)**, and 17 more in the register's requirements.
 
-**Owner.** Agents build; a named practitioner reviews it before it leaves `incubating` where the
-work is regulated (M112).
+**Owner.** Agents build. No practitioner review is required before it leaves `incubating` (D55,
+revision 2i); regulated output carries the notice of M112 and waits for a person (D51).
 **If not met:** the department stays `incubating`, and what it lacks is listed by name.
 
 **Depends on:** the firm layer (M110 to M114); M18, M23, M112, M113, M114.
@@ -8177,27 +8469,28 @@ work is regulated (M112).
 acceptance criteria pass as checks moving from **0 of 3 to 3 of 3**; the baseline is that none of its
 assets exists on 2026-12-08.
 
-**Host.** `foundry-accounting` (planned); whether tax stays inside it is Q147.
+**Host.** The tax plugin, a plugin of its own (D99, revision 2i; its name is Q150). Until revision 2i
+the host was `foundry-accounting` (planned).
 
 **Extends, and does not duplicate:** Phase 2: M19 to M22 (accounting per jurisdiction). Where one of those milestones ships an asset first,
 this milestone adds to that asset instead of creating a second one.
 
 **What the user configures:** jurisdiction packs; the calendar writes to M114's one calendar. Every role agent is in the register of M110 with its reason
-and its usage signal.
+(no usage signal: D52, revision 2i).
 
 **Exit criteria:**
 
 - [ ] A tax calendar and a position register check exit 0, 1 or 2 on fixtures (REQ-CONS-FIN-023).
 - [ ] Tax workpapers use `workpaper.v1`, and the tax role agents ship with their reason and signal (REQ-CONS-FIN-024).
 - [ ] Cross-border facts and position files are recorded as facts with sources, and the gates ask before anything is sent (REQ-CONS-FIN-025).
-- [ ] Each role agent this department adds is in `departments.json` with its stated reason and its
-      usage signal, and the department's "never" line is on its page and on the limits page (M89).
+- [ ] Each role agent this department adds is in `departments.json` with its stated reason
+      (no usage signal: D52, revision 2i), and the department's "never" line is on its page and on the limits page (M89).
 
 **Commands and scripts its requirements name** (taken by script from the requirement texts; a name
 is fixed when the asset ships): `position-register-check.mjs` **(new)**, `tax-workpaper-check.mjs` **(new)**, `/foundry-accounting:prepare-tax-workpapers` **(new)**, `/foundry-accounting:personal-tax-pack` **(new)**, `crossborder-facts-check.mjs` **(new)**, `dated-values-check.mjs` **(new)**, `/foundry-legal:contract-register` **(new)**, `/foundry-legal:review-contract` **(new)**, `/foundry-legal:entity-register` **(new)**, `scripts/entity-register-check.mjs` **(new)**, `scripts/playbook-check.mjs` **(new)**.
 
-**Owner.** Agents build; a named practitioner reviews it before it leaves `incubating` where the
-work is regulated (M112).
+**Owner.** Agents build. No practitioner review is required before it leaves `incubating` (D55,
+revision 2i); regulated output carries the notice of M112 and waits for a person (D51).
 **If not met:** the department stays `incubating`, and what it lacks is listed by name.
 
 **Depends on:** the firm layer (M110 to M114); M19, M112, M113, M114.
@@ -8218,20 +8511,20 @@ assets exists on 2026-12-08.
 this milestone adds to that asset instead of creating a second one.
 
 **What the user configures:** audit programme; sampling is the auditor's, never Foundry's. Every role agent is in the register of M110 with its reason
-and its usage signal.
+(no usage signal: D52, revision 2i).
 
 **Exit criteria:**
 
 - [ ] An audit file check, a control-test check and an audit plan check exit 0, 1 or 2 on fixtures (REQ-CONS-FIN-014).
 - [ ] The assurance role agents and skills ship with their reason and signal, and their gates keep preparer and reviewer separate (REQ-CONS-FIN-015, -016).
-- [ ] Each role agent this department adds is in `departments.json` with its stated reason and its
-      usage signal, and the department's "never" line is on its page and on the limits page (M89).
+- [ ] Each role agent this department adds is in `departments.json` with its stated reason
+      (no usage signal: D52, revision 2i), and the department's "never" line is on its page and on the limits page (M89).
 
 **Commands and scripts its requirements name** (taken by script from the requirement texts; a name
 is fixed when the asset ships): `control-test-check.mjs` **(new)**, `audit-plan-check.mjs` **(new)**, `/foundry-assurance:prepare-audit-file` **(new)**, `/foundry-assurance:plan-internal-audit` **(new)**, `/foundry-assurance:test-controls` **(new)**, `claims-lint.mjs` **(new)**, `/foundry-accounting:reconcile-account` **(new)**, `/foundry-accounting:close-period` **(new)**, `/foundry-accounting:draft-statements` **(new)**, `/foundry-accounting:record-accounting-policy` **(new)**, `scripts/close-checklist-check.mjs` **(new)**, `scripts/statements-tie-check.mjs` **(new)**, and 1 more in the register's requirements.
 
-**Owner.** Agents build; a named practitioner reviews it before it leaves `incubating` where the
-work is regulated (M112).
+**Owner.** Agents build. No practitioner review is required before it leaves `incubating` (D55,
+revision 2i); regulated output carries the notice of M112 and waits for a person (D51).
 **If not met:** the department stays `incubating`, and what it lacks is listed by name.
 
 **Depends on:** the firm layer (M110 to M114); M72, M80, M111, M112, M113.
@@ -8252,21 +8545,21 @@ assets exists on 2026-12-08.
 this milestone adds to that asset instead of creating a second one.
 
 **What the user configures:** the risk programme file; evidence-log retention; model reproducibility inputs. Every role agent is in the register of M110 with its reason
-and its usage signal.
+(no usage signal: D52, revision 2i).
 
 **Exit criteria:**
 
 - [ ] A risk register, an obligations map and a programme-file check exit 0, 1 or 2, with the risk role agents and gates (REQ-CONS-FIN-029, -030, -031).
 - [ ] An evidence log and an investigation file check, with the forensic role agent and gates; personal data in an investigation file is flagged before any outward use (REQ-CONS-FIN-035, -036, -037).
 - [ ] A model's assumptions register and a reproducibility check, with the models role agent and gates (REQ-CONS-FIN-038, -039, -040).
-- [ ] Each role agent this department adds is in `departments.json` with its stated reason and its
-      usage signal, and the department's "never" line is on its page and on the limits page (M89).
+- [ ] Each role agent this department adds is in `departments.json` with its stated reason
+      (no usage signal: D52, revision 2i), and the department's "never" line is on its page and on the limits page (M89).
 
 **Commands and scripts its requirements name** (taken by script from the requirement texts; a name
 is fixed when the asset ships): `obligations-map-check.mjs` **(new)**, `risk-register-check.mjs` **(new)**, `continuity-check.mjs` **(new)**, `/foundry-risk:financial-crime-file` **(new)**, `fincrime-file-check.mjs` **(new)**, `/foundry-risk:enterprise-risk-register` **(new)**, `/foundry-risk:plan-continuity` **(new)**, `claims-lint.mjs` **(new)**, `/foundry-deals:build-data-room` **(new)**, `/foundry-deals:run-diligence` **(new)**, `/foundry-deals:indicative-valuation` **(new)**, `/foundry-deals:check-completion-statement` **(new)**, and 17 more in the register's requirements.
 
-**Owner.** Agents build; a named practitioner reviews it before it leaves `incubating` where the
-work is regulated (M112).
+**Owner.** Agents build. No practitioner review is required before it leaves `incubating` (D55,
+revision 2i); regulated output carries the notice of M112 and waits for a person (D51).
 **If not met:** the department stays `incubating`, and what it lacks is listed by name.
 
 **Depends on:** the firm layer (M110 to M114); M59, M111, M112, M113.
@@ -8287,21 +8580,21 @@ assets exists on 2026-12-08.
 this milestone adds to that asset instead of creating a second one.
 
 **What the user configures:** the data room index; who may see it; nothing is sent to a counterparty by an agent. Every role agent is in the register of M110 with its reason
-and its usage signal.
+(no usage signal: D52, revision 2i).
 
 **Exit criteria:**
 
 - [ ] A data room check, a diligence check and a completion check exit 0, 1 or 2 on fixtures (REQ-CONS-FIN-032).
 - [ ] The deals role agents and skills ship with their reason and signal (REQ-CONS-FIN-033).
 - [ ] A valuation figure in a deliverable is asked by the gate of M112 unless it carries its method, its inputs and the valuation notice (REQ-CONS-FIN-034).
-- [ ] Each role agent this department adds is in `departments.json` with its stated reason and its
-      usage signal, and the department's "never" line is on its page and on the limits page (M89).
+- [ ] Each role agent this department adds is in `departments.json` with its stated reason
+      (no usage signal: D52, revision 2i), and the department's "never" line is on its page and on the limits page (M89).
 
 **Commands and scripts its requirements name** (taken by script from the requirement texts; a name
 is fixed when the asset ships): `completion-statement-check.mjs` **(new)**, `/foundry-deals:run-diligence` **(new)**, `/foundry-deals:build-data-room` **(new)**, `valuation-workbook-check.mjs` **(new)**, `claims-lint.mjs` **(new)**, `/foundry-risk:open-investigation-file` **(new)**, `/foundry-risk:assess-fraud-risk` **(new)**, `scripts/evidence-log-check.mjs` **(new)**, `scripts/investigation-file-check.mjs` **(new)**.
 
-**Owner.** Agents build; a named practitioner reviews it before it leaves `incubating` where the
-work is regulated (M112).
+**Owner.** Agents build. No practitioner review is required before it leaves `incubating` (D55,
+revision 2i); regulated output carries the notice of M112 and waits for a person (D51).
 **If not met:** the department stays `incubating`, and what it lacks is listed by name.
 
 **Depends on:** the firm layer (M110 to M114); M112, M113.
@@ -8322,21 +8615,21 @@ assets exists on 2026-12-08.
 this milestone adds to that asset instead of creating a second one.
 
 **What the user configures:** the entity register; the statutory calendar writes to M114's one calendar. Every role agent is in the register of M110 with its reason
-and its usage signal.
+(no usage signal: D52, revision 2i).
 
 **Exit criteria:**
 
 - [ ] An entity register check and a statutory calendar check exit 0, 1 or 2 on fixtures (REQ-CONS-FIN-026).
 - [ ] The legal-services role agents and skills ship with their reason and signal, and their gates ask before anything outward (REQ-CONS-FIN-027, -028).
-- [ ] The wording of the boundary notices of M112 is reviewed here, per class (Q142).
-- [ ] Each role agent this department adds is in `departments.json` with its stated reason and its
-      usage signal, and the department's "never" line is on its page and on the limits page (M89).
+- [ ] The wording of the boundary notices of M112 is reviewed here, per class, by this department's agents (no practitioner review is required: D55).
+- [ ] Each role agent this department adds is in `departments.json` with its stated reason
+      (no usage signal: D52, revision 2i), and the department's "never" line is on its page and on the limits page (M89).
 
 **Commands and scripts its requirements name** (taken by script from the requirement texts; a name
 is fixed when the asset ships): `playbook-check.mjs` **(new)**, `/foundry-legal:review-contract` **(new)**, `claims-lint.mjs` **(new)**, `/foundry-risk:enterprise-risk-register` **(new)**, `/foundry-risk:map-obligations` **(new)**, `/foundry-risk:financial-crime-file` **(new)**, `/foundry-risk:plan-continuity` **(new)**, `scripts/risk-register-check.mjs` **(new)**, `scripts/obligations-map-check.mjs` **(new)**, `scripts/fincrime-file-check.mjs` **(new)**, `scripts/continuity-check.mjs` **(new)**.
 
-**Owner.** Agents build; a named practitioner reviews it before it leaves `incubating` where the
-work is regulated (M112).
+**Owner.** Agents build. No practitioner review is required before it leaves `incubating` (D55,
+revision 2i); regulated output carries the notice of M112 and waits for a person (D51).
 **If not met:** the department stays `incubating`, and what it lacks is listed by name.
 
 **Depends on:** the firm layer (M110 to M114); M30, M112, M114.
@@ -8357,7 +8650,7 @@ assets exists on 2026-12-08.
 this milestone adds to that asset instead of creating a second one.
 
 **What the user configures:** spend ceilings and their tolerance (Q138); outward action classes; the approver; embargo dates. Every role agent is in the register of M110 with its reason
-and its usage signal.
+(no usage signal: D52, revision 2i).
 
 **Exit criteria:**
 
@@ -8367,14 +8660,14 @@ and its usage signal.
 - [ ] An announcement pack has a ledger, an approver and an embargo, and a holding statement is bound to an incident record (REQ-CONS-MKT-029, -030).
 - [ ] Market-facing connectors are classed as outward actions; a spend change above the ceiling is asked by a gate **(new)**; a media plan has a pacing check (REQ-CONS-MKT-004, -015, -016).
 - [ ] Paid-search exports, conversion and attribution definitions, a customer data map, a lifecycle message register and contact-list provenance each have a check (REQ-CONS-MKT-017, -018, -019, -020, -031).
-- [ ] Each role agent this department adds is in `departments.json` with its stated reason and its
-      usage signal, and the department's "never" line is on its page and on the limits page (M89).
+- [ ] Each role agent this department adds is in `departments.json` with its stated reason
+      (no usage signal: D52, revision 2i), and the department's "never" line is on its page and on the limits page (M89).
 
 **Commands and scripts its requirements name** (taken by script from the requirement texts; a name
 is fixed when the asset ships): `guard-claims.mjs`.
 
-**Owner.** Agents build; a named practitioner reviews it before it leaves `incubating` where the
-work is regulated (M112).
+**Owner.** Agents build. No practitioner review is required before it leaves `incubating` (D55,
+revision 2i); regulated output carries the notice of M112 and waits for a person (D51).
 **If not met:** the department stays `incubating`, and what it lacks is listed by name.
 
 **Depends on:** the firm layer (M110 to M114); M25, M26, M17, M106, M112.
@@ -8395,21 +8688,21 @@ assets exists on 2026-12-08.
 this milestone adds to that asset instead of creating a second one.
 
 **What the user configures:** the promotion price floor, a value or a rule (Q138); the price book. Every role agent is in the register of M110 with its reason
-and its usage signal.
+(no usage signal: D52, revision 2i).
 
 **Exit criteria:**
 
 - [ ] A storefront catalogue check and a promotion register check exit 0, 1 or 2 on fixtures (REQ-CONS-MKT-021, -022).
 - [ ] A pricing and commercial strategy record and a monetisation options record validate on fixtures (REQ-CONS-STRAT-017, -038).
 - [ ] A promotion that falls under the configured floor is reported before it is published.
-- [ ] Each role agent this department adds is in `departments.json` with its stated reason and its
-      usage signal, and the department's "never" line is on its page and on the limits page (M89).
+- [ ] Each role agent this department adds is in `departments.json` with its stated reason
+      (no usage signal: D52, revision 2i), and the department's "never" line is on its page and on the limits page (M89).
 
 **Commands and scripts its requirements name** (taken by script from the requirement texts; a name
 is fixed when the asset ships): `monetisation-lint.mjs` **(new)**, `check-change-impact.mjs` **(new)**, `/foundry-sales:design-monetisation` **(new)**.
 
-**Owner.** Agents build; a named practitioner reviews it before it leaves `incubating` where the
-work is regulated (M112).
+**Owner.** Agents build. No practitioner review is required before it leaves `incubating` (D55,
+revision 2i); regulated output carries the notice of M112 and waits for a person (D51).
 **If not met:** the department stays `incubating`, and what it lacks is listed by name.
 
 **Depends on:** the firm layer (M110 to M114); M24, M106, M112.
@@ -8430,7 +8723,7 @@ assets exists on 2026-12-08.
 this milestone adds to that asset instead of creating a second one.
 
 **What the user configures:** the minimum responses below which an experience metric is not shown, and the assistant's turns before a human (Q138). Every role agent is in the register of M110 with its reason
-and its usage signal.
+(no usage signal: D52, revision 2i).
 
 **Exit criteria:**
 
@@ -8439,11 +8732,11 @@ and its usage signal.
 - [ ] Experience metrics are printed with n, window and response rate, and are withheld below the configured minimum (REQ-CONS-MKT-025).
 - [ ] Knowledge-base freshness and coverage, and loyalty programme terms as data, each have a check (REQ-CONS-MKT-027, -032).
 - [ ] A customer-facing assistant ships only behind guardrails with an eval gate, and hands to a human after the configured turns (REQ-CONS-MKT-028).
-- [ ] Each role agent this department adds is in `departments.json` with its stated reason and its
-      usage signal, and the department's "never" line is on its page and on the limits page (M89).
+- [ ] Each role agent this department adds is in `departments.json` with its stated reason
+      (no usage signal: D52, revision 2i), and the department's "never" line is on its page and on the limits page (M89).
 
-**Owner.** Agents build; a named practitioner reviews it before it leaves `incubating` where the
-work is regulated (M112).
+**Owner.** Agents build. No practitioner review is required before it leaves `incubating` (D55,
+revision 2i); regulated output carries the notice of M112 and waits for a person (D51).
 **If not met:** the department stays `incubating`, and what it lacks is listed by name.
 
 **Depends on:** the firm layer (M110 to M114); M27, M112, `foundry-ai`'s eval skills.
@@ -8463,22 +8756,22 @@ assets exists on 2026-12-08.
 **Extends, and does not duplicate:** no Phase 2 milestone; the shipped `research-domain` skill. Where one of those milestones ships an asset first,
 this milestone adds to that asset instead of creating a second one.
 
-**What the user configures:** reporting rules; whether synthetic respondents may ever be generated (Q147). Every role agent is in the register of M110 with its reason
-and its usage signal.
+**What the user configures:** reporting rules; synthetic respondents may be generated, always labelled synthetic and never mixed with real responses (D97, revision 2i). Every role agent is in the register of M110 with its reason
+(no usage signal: D52, revision 2i).
 
 **Exit criteria:**
 
 - [ ] A research and benchmarking desk entry, a research brief and a questionnaire check (REQ-CONS-STRAT-020; REQ-CONS-MKT-033).
 - [ ] Survey reporting rules exclude synthetic answers from every reported figure and state n (REQ-CONS-MKT-034).
 - [ ] Respondent data is handled under the privacy rules of `foundry-legal` and is never copied into a deliverable (REQ-CONS-MKT-035).
-- [ ] Each role agent this department adds is in `departments.json` with its stated reason and its
-      usage signal, and the department's "never" line is on its page and on the limits page (M89).
+- [ ] Each role agent this department adds is in `departments.json` with its stated reason
+      (no usage signal: D52, revision 2i), and the department's "never" line is on its page and on the limits page (M89).
 
 **Commands and scripts its requirements name** (taken by script from the requirement texts; a name
 is fixed when the asset ships): `claims-bind.mjs` **(new)**, `review-due.mjs`, `guard-claims.mjs`.
 
-**Owner.** Agents build; a named practitioner reviews it before it leaves `incubating` where the
-work is regulated (M112).
+**Owner.** Agents build. No practitioner review is required before it leaves `incubating` (D55,
+revision 2i); regulated output carries the notice of M112 and waits for a person (D51).
 **If not met:** the department stays `incubating`, and what it lacks is listed by name.
 
 **Depends on:** the firm layer (M110 to M114); M112, M113.
@@ -8488,6 +8781,9 @@ work is regulated (M112).
 **Boundary.** It never presents a synthetic or modelled answer as something a person said, and never generalises beyond its sample.
 
 #### M132 · Industries: the industry-pack mechanism, the `foundry-industry` department and twelve packs · target: unassigned (D38, D39: starts now)
+
+**Revision 2i (D98, D55).** The industry list is open: more packs may be added. The box that asked
+for a sector practitioner's review of a pack's record list is removed.
 
 **Outcome.** By M132, a project in a regulated industry is asked the questions its industry raises, sees the records that industry expects, and every reference it gets is dated. This is measured by the requirements of this department whose
 acceptance criteria pass as checks moving from **0 of 34 to 34 of 34**; the baseline is that none of its
@@ -8499,7 +8795,7 @@ assets exists on 2026-12-08.
 this milestone adds to that asset instead of creating a second one.
 
 **What the user configures:** which packs are enabled (none without confirmation); the size limit of a role lens (Q138); `freshnessDays` (Q138); declared health-data paths; the physical-actuation rule class. Every role agent is in the register of M110 with its reason
-and its usage signal.
+(no usage signal: D52, revision 2i).
 
 **Exit criteria:**
 
@@ -8509,17 +8805,16 @@ and its usage signal.
 - [ ] Role lenses, glossary candidates, a signal on a changed industry fact, the authoring skill and one lint, and the configuration surface ship (REQ-CONS-IND-005, -006, -015, -019, -028).
 - [ ] `foundry init` names the industry packs the repository's evidence suggests and enables none; the limits page lists industries with no pack (REQ-CONS-IND-016, -017).
 - [ ] Paths declared as real personal health data are not read into context, and a command that can move a physical system always asks: two kernel rules **(new)**, each with a corpus (REQ-CONS-IND-011, -012).
-- [ ] The `foundry-industry` plugin, its three agents and its skills ship by the author-new-plugin runbook, each agent with its reason and signal (REQ-CONS-IND-020 to -025, -027).
+- [ ] The `foundry-industry` plugin, its three agents and its skills ship by the author-new-plugin runbook, each agent with its reason (no usage signal: D52, revision 2i) (REQ-CONS-IND-020 to -025, -027).
 - [ ] Twelve further packs ship as data, each with its load facts, its law links, its expected records and its "never" line: media, financial services, public sector, energy and utilities, retail and consumer, telecom, automotive, aerospace, transport and logistics, real estate and construction, education, agriculture and food (REQ-CONS-IND-060 to -071).
-- [ ] A sector practitioner has reviewed a pack's record list before it ships, and the review is recorded (Q142).
-- [ ] Each role agent this department adds is in `departments.json` with its stated reason and its
-      usage signal, and the department's "never" line is on its page and on the limits page (M89).
+- [ ] Each role agent this department adds is in `departments.json` with its stated reason
+      (no usage signal: D52, revision 2i), and the department's "never" line is on its page and on the limits page (M89).
 
 **Commands and scripts its requirements name** (taken by script from the requirement texts; a name
 is fixed when the asset ships): `/foundry-industry:profile-sector` **(new)**, `/foundry-industry:index-evidence` **(new)**, `/foundry-industry:author-industry-pack` **(new)**, `foundry init` **(new)**, `foundry config` **(new)**, `plugins/foundry-core/hooks/guard-write.mjs`, `guard-bash.mjs`, `plugins/foundry-core/hooks/guard-bash.mjs`, `test/*.test.mjs` **(new)**, `foundry models audit` **(new)**, `/foundry-industry:trace-lifecycle` **(new)**, `/foundry-industry:trace-hazards` **(new)**, and 1 more in the register's requirements.
 
-**Owner.** Agents build; a named practitioner reviews it before it leaves `incubating` where the
-work is regulated (M112).
+**Owner.** Agents build. No practitioner review is required before it leaves `incubating` (D55,
+revision 2i); regulated output carries the notice of M112 and waits for a person (D51).
 **If not met:** the department stays `incubating`, and what it lacks is listed by name.
 
 **Depends on:** the firm layer (M110 to M114); M12, M104, M112, M113; M71 for standards rows.
@@ -8540,7 +8835,7 @@ assets exists on 2026-12-08.
 this milestone adds to that asset instead of creating a second one.
 
 **What the user configures:** the intended-purpose answer, a person's; the regulatory context; the user's own validator for interface conformance. Every role agent is in the register of M110 with its reason
-and its usage signal.
+(no usage signal: D52, revision 2i).
 
 **Exit criteria:**
 
@@ -8550,15 +8845,18 @@ and its usage signal.
 - [ ] The software-lifecycle records are indexed for every release; each hazard links to a control and each control to a verification; requirement, design, test and release are linked by identifiers a command checks (REQ-CONS-IND-035, -036, -037).
 - [ ] A learning component has dated data, evaluation and change records; security lifecycle records are part of the release index (REQ-CONS-IND-038, -039).
 - [ ] A route's expected documents are listed from dated data and Foundry authors none of them; quality-system records reuse M72; validation evidence for a regulated computerised system is indexed (REQ-CONS-IND-040, -041, -042).
-- [ ] Every artefact carries the fixed statement of M112, and the promotion rules for medicines and devices are not assumed covered (Q147).
-- [ ] Each role agent this department adds is in `departments.json` with its stated reason and its
-      usage signal, and the department's "never" line is on its page and on the limits page (M89).
+- [ ] Every artefact carries the fixed statement of M112, and the promotion rules for medicines and devices are not assumed covered (Q147, closed in part by D97 to D99).
+- [ ] Each role agent this department adds is in `departments.json` with its stated reason
+      (no usage signal: D52, revision 2i), and the department's "never" line is on its page and on the limits page (M89).
+- [ ] Added by revision 2i (D85): the research toward a US healthcare (HIPAA) pack is recorded as a
+      brief in which `evidence-verifier` has read every legal value at the official source before it
+      becomes data; until the pack exists, the limits page says US healthcare rules are not covered.
 
 **Commands and scripts its requirements name** (taken by script from the requirement texts; a name
 is fixed when the asset ships): `/foundry-industry:index-evidence` **(new)**, `/foundry-industry:trace-hazards` **(new)**, `/foundry-industry:trace-lifecycle` **(new)**.
 
-**Owner.** Agents build; a named practitioner reviews it before it leaves `incubating` where the
-work is regulated (M112).
+**Owner.** Agents build. No practitioner review is required before it leaves `incubating` (D55,
+revision 2i); regulated output carries the notice of M112 and waits for a person (D51).
 **If not met:** the department stays `incubating`, and what it lacks is listed by name.
 
 **Depends on:** the firm layer (M110 to M114); M132, M112, M113, M72; M60.
@@ -8579,7 +8877,7 @@ assets exists on 2026-12-08.
 this milestone adds to that asset instead of creating a second one.
 
 **What the user configures:** the robot platform and its release status as dated data; the simulation command; the physical-actuation rule class of M132. Every role agent is in the register of M110 with its reason
-and its usage signal.
+(no usage signal: D52, revision 2i).
 
 **Exit criteria:**
 
@@ -8589,15 +8887,15 @@ and its usage signal.
 - [ ] A change to the control path is asked unless a simulation result is newer than the change (REQ-CONS-IND-052).
 - [ ] Safety functions are declared by a human and traced to verification (REQ-CONS-IND-053).
 - [ ] The embedded profile records toolchain, configuration and tool findings; a machinery-safety evidence index exists once a person has recorded that machinery law applies; industrial-security references are linked; the aerial profile is a link to law and a question (REQ-CONS-IND-055 to -058).
-- [ ] The application date of the machinery regulation is taken from a dated source that `evidence-verifier` read; the analysis found two dates on two official pages, and this file asserts neither (Q147).
-- [ ] Each role agent this department adds is in `departments.json` with its stated reason and its
-      usage signal, and the department's "never" line is on its page and on the limits page (M89).
+- [ ] The application date of the machinery regulation is taken from a dated source that `evidence-verifier` read; the analysis found two dates on two official pages, and this file asserts neither (Q147, closed in part by D97 to D99).
+- [ ] Each role agent this department adds is in `departments.json` with its stated reason
+      (no usage signal: D52, revision 2i), and the department's "never" line is on its page and on the limits page (M89).
 
 **Commands and scripts its requirements name** (taken by script from the requirement texts; a name
 is fixed when the asset ships): `/foundry-robotics:review-robot-package` **(new)**, `/foundry-robotics:review-firmware` **(new)**, `/foundry-robotics:assess-robot-use-case` **(new)**, `/foundry-robotics:gate-simulation` **(new)**, `/foundry-industry:trace-hazards` **(new)**, `foundry packs lint` **(new)**.
 
-**Owner.** Agents build; a named practitioner reviews it before it leaves `incubating` where the
-work is regulated (M112).
+**Owner.** Agents build. No practitioner review is required before it leaves `incubating` (D55,
+revision 2i); regulated output carries the notice of M112 and waits for a person (D51).
 **If not met:** the department stays `incubating`, and what it lacks is listed by name.
 
 **Depends on:** the firm layer (M110 to M114); M132, M112, M113; M100 (a corpus for the actuation rule).
@@ -8605,6 +8903,116 @@ work is regulated (M112).
 **Carries:** CC-50, CC-51 (15 rows) of `docs/requirements/consulting-register.md`.
 
 **Boundary.** It never certifies that a machine is safe, never states a performance level or a conformity, and never moves a physical system without a person's answer.
+
+### 5.16 Revision 2i milestones: what the analyses declined, and unattended runs (M135–M136)
+
+Two decisions of revision 2i bring in work that no existing milestone holds. Both milestones are
+`target: unassigned`. When they start is not decided (Q152), so the start-now table gives them the
+state `open`. Their requirements come from the analyses under `docs/research/parity/`; this file
+adds no acceptance criterion to them.
+
+#### M135 · What the analyses declined, as requirements · target: unassigned (D84; order: Q152)
+
+**Outcome.** By M135, a person who wants a capability that a parity analysis declined finds it as
+a numbered requirement, with the limit it runs under, instead of a line that says "not built".
+This is measured by the declined rows that carry a requirement id in
+`docs/requirements/parity-register.md` moving from **0** to **every declined row**. The baseline
+was taken by command on 2026-12-08: the table rows that contain the word DECLINE number 68 in
+Appendix A of `claude-skills-business.md`, 114 in `claude-skills-engineering.md`, 34 in
+`ecc-agents-commands-rules.md`, 33 in `ecc-platform.md` and 122 in `ecc-skills.md`; 42 in
+`ecc-security-scanner.md` and 23 in `superpowers.md`, which have no Appendix A and were counted
+over the whole file. That is 436 rows before reconciliation. The count is a match on a word, not
+a reading of each verdict: the first box replaces it. The 29 rows of `graphify.md` are not
+counted here; they are M109 (D32).
+
+The register also counts 18 requirement rows whose home is "declined (§9)". Those are rows this
+roadmap deferred, not rows an analysis declined. Of the rows §9 lists with a requirement id,
+revision 2i brings in five by decisions of their own: REQ-SP-030 and REQ-ECCP-011 in M102 (D74),
+REQ-K410B-029 and REQ-ECCX-020 in M136 (D81), and REQ-K410E-024 in M115 (D86). The others stay in
+§9. The register's home column and its counts are updated by those milestones, not by this
+revision.
+
+**Scope.** What §9 listed until this revision as "the items the analyses themselves declined":
+cross-provider commands that send code to other vendors; skills with payment authority, with
+one-time-code reading or with people scraping; executive personas and self-grading; composite
+readiness scores; instinct export, import and promotion; and the others, row by row, in each
+analysis. Persuasion principles as a design method are one of superpowers' five supporting
+files and land in M93 (D59).
+
+**What binds every item (already decided).** Anything that costs money or leaves the machine
+waits for the maintainer's confirmation (D51), or for a pre-authorisation in an unattended run
+(M136). Scraping respects the target's terms and the applicable law, verified per source before
+a skill names that source. A capability that sends anything outward is off until consent is
+recorded, as in M109. Each item states which pillar its analysis declined it under (evidence
+over claims, mechanisms over prompts, no data leaving the machine), so that the reason stays
+readable beside the requirement.
+
+**What the user configures:** every item is off by default and enabled per project.
+
+**Exit criteria:**
+
+- [ ] The declined rows are reconciled, analysis by analysis: each has one requirement id in
+      `docs/requirements/parity-register.md`, or names the existing requirement that already
+      covers it, and the reconciled count replaces the 436 printed above.
+- [ ] Each requirement carries the acceptance criteria its analysis states. Where the analysis
+      states none, the row says so and goes to `requirements-analyst` before any work on it.
+- [ ] Each requirement names the milestone that builds it; an item no existing milestone can hold
+      gets a new id, by a revision entry.
+- [ ] No item that pays, sends or scrapes runs in a test without a recorded confirmation or
+      consent (D51), and a scraping item names the terms and the law it was checked against, with
+      the date.
+- [ ] The limits page (M89) no longer lists a declined item as a limit once its requirement is
+      built, and lists it as "not yet" until then.
+
+**Owner.** Agents reconcile and build; the maintainer confirms every paid or outward action.
+**If not met:** an item with no requirement id stays listed, by name, as not yet a requirement.
+
+**Depends on:** M89 for the limits page; M95 and M111 for confirmation and consent; M109 for the
+consent record.
+
+**Carries:** the DECLINE rows of the seven parity analyses named above.
+
+#### M136 · Unattended runs, pre-authorised per run · target: unassigned (D81; order: Q152)
+
+**Outcome.** By M136, a person can leave Foundry running on a schedule with nobody present, and
+nothing that is outward, paid, irreversible or regulated happens unless that person allowed it
+for that run. This is measured by unattended runs that end with every such action either matched
+to a pre-authorisation record or left waiting, moving from **not supported** (§9 listed
+unattended runs as "not now" until this revision; no scheduled run exists) to **every run of the
+fixture set**.
+
+**Scope.** Governed scheduling (REQ-K410B-029); a stop path and a heartbeat (REQ-ECCX-020). Both
+were in §9 and are requirements since D81.
+
+**How it meets D51.** D51 says an agent always stops for the maintainer's confirmation before an
+outward, paid, irreversible or regulated action. With nobody present there is no one to ask. D81
+settles it: such an action happens only if it was pre-authorised for that single run, naming
+which action, how much and to whom. Anything else waits for a person. A pre-authorisation is a
+confirmation given in advance for one run; it is not a standing permission.
+
+**What the user configures:** the schedule; the pre-authorisation of a run; where waiting actions
+are listed.
+
+**Exit criteria:**
+
+- [ ] REQ-K410B-029 and REQ-ECCX-020 pass the acceptance criteria their analyses state; this file
+      adds none.
+- [ ] In an unattended fixture run, an outward, paid, irreversible or regulated action with a
+      matching pre-authorisation (which action, how much, to whom) is performed and recorded in
+      the action ledger with the record that allowed it; the same action with no matching record
+      waits and is listed for the maintainer.
+- [ ] A pre-authorisation is valid for the one run it names: the next run does not use it.
+- [ ] An output of a regulated profession produced in an unattended run stays "awaiting a
+      professional" (D51).
+- [ ] The limits page (M89) says what an unattended run does and does not do.
+
+**Owner.** Agents build; the maintainer writes each pre-authorisation.
+**If not met:** unattended runs stay off, and the limits page says so.
+
+**Depends on:** M101 (stop reasons and checkpoints); M17 and M99 (the action ledger); M95 (the
+configuration layers); M111 (the human-decision queue).
+
+**Carries:** REQ-K410B-029, REQ-ECCX-020.
 
 ---
 
@@ -8702,7 +9110,7 @@ bands are re-scored at every phase gate.
 | R26 | Claude Code's harness decides which hooks fire: a shell-first instruction in `auto` and `bypassPermissions` modes routes writes around `Write|Edit` hooks (#89251, open, reproduced up to 2.1.295; 535 of 912 local transcripts on 2.1.337) | a release changes the instruction, the tool routing or the rule-loading paths again | a gate that enforced a rule stops seeing the writes, silently, and the D22 claim becomes false between two releases | Likely 0.60 over the horizon | M82; the R1-auto arm of M83 re-run on every Claude Code bump that changes the validator pin (T3); the limit published (M89) | T14; the M83 deterministic replay failing in CI |
 | R27 | the maintainer recruits the 10 interviewees and 5 installers, at first from their own network (D25, D6) | the sample is friendlier and more Claude-Code-heavy than the market | a false confirm of V1–V4, and breadth reopened on biased evidence | Possible 0.35 | screener and unprompted-pain rule (§5.13.1); friends' approval does not count; at least half of the counted people recruited outside the maintainer's direct contacts, recorded per row | the recruitment source column in `docs/validation/results.md` |
 | R28 | D26 and D31 start thirteen milestones of §5.14 beside Track V's ten and Phase 1's open boxes, all reviewed by one person (R1) | review becomes the bottleneck, or is done thinly to keep pace | Track V slips, or a gate change ships under-reviewed and blocks a tester | Likely 0.60 | the order of §5.14.1 (small, dependency-free pieces first); adversarial review by `appsec-reviewer` on every gate change; T16 | boxes ticked in §5.13 against boxes ticked in §5.14, per release |
-| R29 | V12 budgets the showcase set at ≤ 1,000 eager tokens, `foundry-core` alone is estimated near that figure, and M93 adds skills and a routing injection to that set | the measured figure exceeds the budget at the launch commit | no launch (V12's kill rule), or the budget is revised after the figures are read, which voids the test | Likely 0.60 | a `foundry tokens --budget` box on M93 and M103; routing instead of eager loading; Q31 decided before the first V12 datum | T15; `foundry tokens --budget` in CI |
+| R29 | (changed by revision 2i: the ceiling is 5,000 tokens, configurable, with every plugin enabled, D57 and D58; the probability is not re-estimated, because no measurement with every plugin enabled exists; the cause that follows is as revision 2e wrote it) V12 budgets the showcase set at ≤ 1,000 eager tokens, `foundry-core` alone is estimated near that figure, and M93 adds skills and a routing injection to that set | the measured figure exceeds the budget at the launch commit | no launch (V12's kill rule), or the budget is revised after the figures are read, which voids the test | Likely 0.60 | a `foundry tokens --budget` box on M93 and M103; routing instead of eager loading; Q31, closed by D57 decided before the first V12 datum | T15; `foundry tokens --budget` in CI |
 | R30 | M93 and M94 add four gate classes (design, test order, failed fix, review open) and replace the completion gate, and dogfood data showed 5 of 11 blocks on text never executed | a new gate blocks legitimate work on a tester's machine during V3 or V4 | a false kill of V3 or V4: the product is abandoned for a defect, not for the idea | Possible 0.35 | every new gate ships at `warn`; a benign corpus and a printed false-block rate before any default is raised (M100); T18 | the `foundry gates report` installers paste (M87); V3 and V4 leaver interviews |
 | R31 | D28 removes every superpowers reference, and 144 plugin files name it today | a reference is removed before its owned replacement exists, or is replaced by an id that does not resolve | agents lose guidance they had, silently | Possible 0.35 | the shrinking allowed-sites list (M92); the validator check that every named discipline skill id exists; the M93 → M92 edge | `validate-assets` dangling-handoff errors; the list length printed per run |
 | R32 | the outcome eval has never run, its arms change, and B1 now carries newly written disciplines | the pilot or the full run shows B1 no better than B0, or worse on a harm metric | the headline stays mechanism-only, or M91 stops (V6) | Possible 0.35 | the pilot's early-harm rule (measurement benchmark §5 rule 4); no outcome claim from the pilot; R24's conditional wording | the pilot summary; the M84 report |
@@ -8710,18 +9118,22 @@ bands are re-scored at every phase gate.
 | R34 | "absorb every capability" of three catalogues has no natural end (295 requirements and 17 new milestones in one day, counting the project graph), as "every standard" had none (R22) | requirements keep arriving faster than boxes are ticked | §5.14 never closes, and the surface `1.0.0` must freeze grows (R2) | Likely 0.60 | the register, with explicit declines; catalogue quality gates before breadth (M103); T2 and T17 | register rows added per revision against boxes ticked per release |
 | R35 | the analysed sources and the platform move: the sources release often, and the platform already ships a user-rule plugin and a plugin eval command | a first-party feature covers a §5.14 milestone, or a source changes what "parity" meant | a milestone is built that users already have, or the headline is signable by a first-party plugin (V5) | Almost certain 0.85 over the horizon | the requirements are Foundry's own, not a parity tracker; the comparator arm (M83); the quarterly watch (M91) | T19; the watch script's diff |
 | R36 | receipts and usage ingest read the Claude Code transcript, whose format is observed, not documented | a release changes the transcript shape | the receipt gate blocks every completion, or passes every one, until fixed | Likely 0.60 over the horizon | fixture transcripts per supported version; a clear reason on failure; the preflight's runtime-support data (M95); T14 and T20 | the M83 deterministic replay in CI; the validator pin bump |
-| R37 | the analyses carry legal values, third-party counts and prices stated by their sources | one is copied into a pack, a page or a threshold unverified | wrong guidance with a confident tone (R4) | Unlikely 0.15 while the rule holds | this file asserts none; `evidence-verifier` at S1 before any becomes data (Q76) | a `checkedOn`-less value in a pack; a review finding |
+| R37 | the analyses carry legal values, third-party counts and prices stated by their sources | one is copied into a pack, a page or a threshold unverified | wrong guidance with a confident tone (R4) | Unlikely 0.15 while the rule holds | this file asserts none; `evidence-verifier` at S1 before any becomes data (Q76, answered as proposed) | a `checkedOn`-less value in a pack; a review finding |
 | R38 | the project-graph plugin starts now (D31) and is a fourteenth plugin reviewed by the same person (R1, R2, R28) | M107 takes review time from Track V and the P0 set, or its paid measurement shows no token gain after the plugin is built | Track V or the P0 set slips; or a plugin ships whose headline benefit is unproven | Possible 0.35 | the contract and the frozen question set first; "no claim before a run" enforced by a check; M108 starts only after the measurement has a run file (D31) | T16; the `evals/graph` run verdict |
 | R39 | the graph's source changed licence between the two versions read (MIT, then Apache-2.0, per `graphify.md` §1.1), and "all of graphify's functionality" invites close imitation | an implementation is judged a derivative work, or copies a data structure | attribution and notice obligations Foundry did not plan for, or a forced rewrite | Unlikely 0.15 while the clean-room rule holds | REQ-GRAPH-033: no text, code or data structure taken; the allowed-mentions test; a `licence-analyst` review before the first commit of the plugin (Q120) | the allowed-files test; the review artifact |
 | R40 | D32 accepts ten graph capabilities that send project content or a request off the machine, in a product whose first pain cluster is trust and privacy | one of them is on by default, is switched on by a credential found in the environment, or sends more than it showed | project content leaves a user's machine without their agreement: the failure mode the positioning research ranks first | Possible 0.35 | off by default; a person turns each on in a configuration layer; the destination and the content are shown before a send; a test per capability; a team lock; `privacy-engineer` reviews each before it ships (M109) | the M109 consent tests; any issue reporting an unexpected request |
 | R41 | D34 lets a personal layer switch `enforcement` off, and with enforcement off no gate gives an opinion, the gate on configuration writes included | an agent finds a way to write a configuration layer (#169 is such a way and is open) | every gate is off on that machine, silently, by an agent's own edit | Likely 0.60 until #169 is fixed and the write gate ships; Unlikely 0.15 after | #169 first; the write gate on every layer before the layers (D34); `foundry doctor` prints a switched-off `enforcement` and its layer; team locks | a `foundry config show --origin` line for `enforcement`; a `gate_*` event for a configuration write |
 | R42 | D30 puts the mission and "makes every project stronger" first, and no outcome evidence exists (W-08) | a page states the vision as a result, or a reader takes it as one | a public claim the evidence does not support, corrected after the fact | Possible 0.35 | the vision is worded as an aim; `guard-claims` on the README and home pages (M90); no outcome wording until M84 has a run file | `guard-claims` warnings; the M90 grep |
-| R43 | D39 makes every phase current work at once, on one maintainer who reviews every gate (R1, R28) | review cannot keep pace with agents building 25 plugins' worth of departments in parallel | work merges under-reviewed, or piles up unmerged; Track V, which still gates the launch, starves | Almost certain 0.85 | the start-now table says what is current, not what is reviewed first: Q134 asks for that order; T16; adversarial review stays mandatory on every gate change; technical edges (§5.11) still order what can close | unmerged branches per release; boxes ticked in §5.13 against all other sections |
+| R43 | D39 makes every phase current work at once, on one maintainer who reviews every gate (R1, R28) | review cannot keep pace with agents building 25 plugins' worth of departments in parallel | work merges under-reviewed, or piles up unmerged; Track V, which still gates the launch, starves | Almost certain 0.85 | the start-now table says what is current, not what is reviewed first: Q134, answered as proposed asks for that order; T16; adversarial review stays mandatory on every gate change; technical edges (§5.11) still order what can close | unmerged branches per release; boxes ticked in §5.13 against all other sections |
 | R44 | D40 gives every service line role agents, and the fleet Foundry audited showed that 121 role files held only the rules a format or a check enforced | role agents are written, never used, and drift from the rules | surface to freeze with no use behind it (R2), and guidance nobody verified | Likely 0.60 | a stated reason and a usage signal per role agent; unused agents reported at each release (M103, §2.7); checks before agents inside a department | the M103 unused-agent report; the checks-to-agents ratio |
 | R45 | D38 covers regulated service lines (finance, tax, audit, compliance, healthcare, safety) with desk research and no practitioner | a department's output is read as a compliance statement or a professional opinion, or a firm is named in public text | liability for the user; a claim Foundry cannot support; a complaint from a named firm | Possible 0.35 | D42: limits stated, absence is a gap, no firm names in public text; `guard-claims`; practitioner review rows (E1); R21's mitigations | the M80-style grep for "compliant" and "certified"; a review finding |
 | R46 | revision 2g adds 25 milestones and 144 boxes whose departments all depend on a firm layer that itself depends on six unfinished milestones | departments are built before the firm layer exists, each with its own record of work, its own reviewer and its own usage count | the five mechanisms the analyses already specified twice are built several times and must be merged later | Likely 0.60 | the edges of §5.11; the register's clusters, which give each mechanism one home; Q141 answered before M110's schema is frozen | a department milestone with a ticked box while M110 has none |
 | R47 | eight new plugins are approved at once (D44), each with a public name that is never renamed, and industries are packs (D43) | a plugin is created before its first asset is used, or its owner test fails in practice | assets moved between plugins, and plugin names (public, never renamed) created too early | Possible 0.35 | each is created by the runbook, `incubating` and off by default; the usage signal of M110 reports an unused one | a new directory under `plugins/` with no decision behind it |
 | R48 | the exit criteria of §5.15 were written from requirement titles and cluster summaries, not from every acceptance criterion of 13,475 lines | a box misstates what its requirements ask | a milestone closes without meeting a requirement, or cannot close as written | Possible 0.35 | each milestone's first step validates its requirements as `requirement.v1` and reconciles its boxes with them (W-62); T2 splits a milestone whose boxes grow | a box changed after work on its milestone started |
+| R49 | rules committed to a repository apply on first open and their messages reach the model unfiltered (D77) | a user opens a cloned repository whose rule messages carry instructions | the model follows injected text: a gate message becomes a prompt-injection channel on Foundry's own trust surface | Possible 0.35 | accepted by the maintainer (D77); stated on the limits page (M89) and in the rule documentation (M98); a rule can only restrict what a tool does, so a message cannot loosen a gate | T26; an issue or a tester record of a rule message that steered a session |
+| R50 | no professional reviews a jurisdiction pack or a regulated department before it becomes stable (D55), and the research behind them is desk research (R11, R45) | a stable pack or department states something a practitioner would have corrected | a user relies on wrong regulated guidance that carries a "stable" label | Likely 0.60 | accepted by the maintainer (D55); the "not professional advice" notice and the claims gate (M112); `fact-0006`; each regulated output waits for a person (D51); `evidence-verifier` at the official source before a value becomes data | T24; an issue reporting a wrong value in a stable pack |
+| R51 | a correction becomes a rule automatically after three repeats (D72), and recall indexes raw transcripts (D74) | a mistaken or injected correction is repeated three times, or a transcript that holds a secret is returned by recall | a wrong rule shapes later sessions with no review; private text returns to the context | Possible 0.35 | the rule names its three sessions; the transcript index is local and can be switched off (M102) | a rule whose three sources the maintainer rejects; a recall result that quotes a credential |
+| R52 | revision 2i records 53 decisions in one day, adds three plugins and two milestones, and reverses five earlier limits (the review gate, zero dependencies for one plugin, transcript recall, unattended runs, the declined items) | scope grows again on one reviewer (R1, R34, R43) | review thins; the parity register grows past T17's threshold | Almost certain 0.85 | D53 orders the departments; M135 and M136 have no start until Q152; T2, T16, T17 | the register row count against T17; boxes ticked per release |
 
 ### 7.2 Maintainer decisions and remaining open questions
 
@@ -8766,6 +9178,65 @@ revision.
 | D44 | New plugins (revision 2g-a) | **Approved:** `foundry-assurance`, `foundry-risk`, `foundry-deals`, `foundry-service`, `foundry-platforms`, `foundry-industry`, `foundry-robotics`, `foundry-sustainability`. **`foundry-embedded` is not created now.** Answers Q136. | §3, M117, M118, M121, M124, M125, M126, M132 to M134, §9 |
 | D45 | ADR-0005, security levels (revision 2g-a) | **Accepted, with its author's twelve recommended answers.** M97 no longer waits on the ADR. The text is in `docs/adr/0005-security-levels-as-category-decisions.md`, finalised on another branch; this file references it and does not restate it. Answers Q43 (the level names), Q44 again (the floors, as that record decides them) and Q39 (the preflight per level). | M97, M95 |
 | D46 | Version numbering (revision 2h, 2026-12-08) | **0.2.9, 0.2.10, then 0.3.0; the minor rolls over after patch 10** (`.0` to `.10`, so at most eleven releases per minor), and **a version number no longer marks a roadmap phase**: phases are named, and every `foundry-core` range is rewritten at each minor, in the bump commit. The release merged as `0.2.11` and not yet tagged is `0.3.0`; there is no `0.2.11`. Supersedes the versioning rule of 2026-11-29 (§2.4) and the phase-tracking part of ADR-0001. The text is in `docs/adr/0007-version-roll-over-and-phase-names.md`. | §1, §2.4, §5.1, §5.12, M10–M81 targets |
+| D47 | A tracked local configuration file (maintainer, revision 2i, 2026-12-08) | **A tracked `.foundry/config.local.json` is ignored, and `foundry doctor` fails saying so.** The local layer is personal and untracked (D34); a copy that git tracks is not read at all. Chosen over the rule of ADR-0006 that reads the local file of the outermost directory only: where the two differ, this decision holds and the ADR needs a successor (the ADR is not edited). | M95 |
+| D48 | A "planning" work class (maintainer, revision 2i, 2026-12-08) | **A "planning" row joins the work-class table of `AUTHORING.md` §2** (the pending `docs/proposals/m68-planning-row.md`): the planning, strategy and design agents are realigned to it, then the proposal file is removed. Entered here as a requirement; `AUTHORING.md` is changed by the milestone, not by this revision. | M68 |
+| D49 | Security response commitments (maintainer, revision 2i, 2026-12-08) | **Only "a first response within 7 days" stays.** The rows "initial assessment within 7 working days" and "fix within 30 days" are removed from `SECURITY.md` and from the site security pages. Narrows D36: security fixes for the latest release only still holds. | M89, M91; `SECURITY.md` and the site security pages (outside this file) |
+| D50 | Release signing (maintainer, revision 2i, 2026-12-08) | **Keyless, through GitHub.** A release is attested by the release workflow's own identity; there is no personal key and no offline key to hold. Answers Q50: M91 waits for the attestation, as M99 already says. | M99, M91 |
+| D51 | Human in the loop (maintainer, revision 2i, 2026-12-08) | **An agent always stops for the maintainer's confirmation**, whatever a gate or a level is set to, before: anything that leaves the machine (publish, send, open or merge a pull request, release, any external write); anything that costs money; anything irreversible (a permanent delete, a history rewrite, a one-way data migration); and any output of a regulated profession (tax, legal, audit, clinical, safety), which stays "awaiting a professional" until a person has reviewed it. D81 states how this holds when nobody is present. | §2.6 rule 8, M136; binds M17, M97, M111 and M112 as they are written |
+| D52 | Unused agents and skills (maintainer, revision 2i, 2026-12-08) | **Nothing: no usage measurement of agents or skills, no report of unused ones, no disabling.** The "usage signal per role agent" that §2.7, M103 and M110 carried is dropped, and so is the mitigation that was kept when D40 replaced `fact-0019`. A role agent still carries its stated reason to exist. Activation testing (does a skill fire on its trigger phrases, M103) is a test of the catalogue, not a usage measurement, and stays. | §2.7, M103, M110, M115–M134 |
+| D53 | Department build order (maintainer, revision 2i, 2026-12-08) | **The firm layer first; then technology, security operations and service management; then strategy, marketing and sales; then finance, tax, legal and assurance; industries last.** Every service line is still a priority (D41) and still current work (D39); this fixes the order in which they are built and reviewed. | §2.7, §5.14.1 |
+| D54 | Portability (maintainer, revision 2i, 2026-12-08) | **Claude Code only, for now.** M105 stays in the roadmap and does not start. Answers Q68 and Q131: D39 does not release multi-harness work, and D24's limit of one or two pilot harnesses holds for the day M105 starts. | M105, §9, §5.14.1 |
+| D55 | Professional review of packs and regulated departments (maintainer, revision 2i, 2026-12-08) | **No professional review is required, for a jurisdiction pack or for a regulated department, before it becomes stable.** Everything carries the "not professional advice" notice. The maintainer first chose a review of every control (Q11), then reversed it when shown that it conflicted with the answer to Q142; this row is the final answer to both. What still binds: `fact-0006` (compliance is never asserted from the absence of evidence), the claims gate and the notices of M112, and D51 (each regulated output still waits for a person). | §2.5, §2.6 rule 7, M112, M115–M134, M132, R50 |
+| D56 | Connector catalogue (maintainer, revision 2i, 2026-12-08) | **All seven proposed connectors join the catalogue now:** HubSpot, Zendesk, QuickBooks, Google Ads, Merchant Center, Stripe and Bing Webmaster Tools. Each enters through the same research questions as every other entry (§4.13); none is asserted as verified by this row. Answers Q15. | §4.13, M70 |
+| D57 | V12's eager-token ceiling (maintainer, revision 2i, 2026-12-08) | **5,000 eager tokens, configurable**, in place of 1,000: the maintainer accepts more fixed context so that the disciplines are always present. The figure is changed by this revision entry, as T15 requires, and before V12 has a published datum. Answers Q31. | §5.13.1 (V12), M88, §5.14.2 |
+| D58 | What the measurements cover (maintainer, revision 2i, 2026-12-08) | **Everything enabled.** V12's budget, the arms of M83 and M84 and the figures of M88 are measured with every plugin enabled, not with the three plugins D23 named. Answers Q122. | §3.3, §5.13.1, §5.14.2, M83, M84, M88 |
+| D59 | superpowers: the supporting files and the sister plugins (maintainer, revision 2i, 2026-12-08) | **All of them are requirements.** The five supporting files (persuasion principles, vendored guidance, graphviz flowcharts, shell lint, logo rendering) and the sister plugins enter the roadmap as capabilities to absorb. Extends D28; D33 still holds (no Foundry asset invokes or requires superpowers). Answers Q32. | §5.14.3, M92, M93, M102 |
+| D60 | Where the discipline skills live (maintainer, revision 2i, 2026-12-08) | **In a new plugin, `foundry-workflow`.** The owned discipline skills move there from the plan that put them in `foundry-dev` and `foundry-quality`; the gates stay in `foundry-core`, because a gate must not vanish when a plugin is disabled. One plugin is added to the eight of D44. Answers Q84. | §3.3, M93 |
+| D61 | The model of the outcome eval (maintainer, revision 2i, 2026-12-08) | **The pilot and the full M84 run use the same model as the real work: the most capable one**, at its higher cost. The model is named from the registry (M68) on the day of the run; no model id is asserted here. Everything else about the pilot (arms, items, k, the M82 and security preconditions) is unchanged. Answers Q101. | M84 |
+| D62 | `fact-0004` (maintainer, revision 2i, 2026-12-08) | **`fact-0004` is deleted, not kept as superseded.** This is a named exception to the rule that a fact is never deleted by hand: the deletion is done once, through the memory tooling, with a note of the exception. Not performed by this revision. Answers Q104. | M92; memory |
+| D63 | Enforcement level of the disciplines (maintainer, revision 2i, 2026-12-08) | **`tdd`, `design` and `debug` stay at `warn`, permanently; they never become blocking gates.** They are advice that is always present, not rules applied. The blocking gates are the existing ones: the completion gate, the shell and write gates, and contract validation. Answers Q34. | M90, M93, M94 |
+| D64 | Small changes at `solo` scale (maintainer, revision 2i, 2026-12-08) | **At `solo`, a small change may skip both the written plan and the two human approval steps.** "Small" is decided from changed files and contract signals; the value is not set (Q35 stays open for it). | M93 |
+| D65 | TDD replay corpus (maintainer, revision 2i, 2026-12-08) | **100 sessions.** Answers Q37. | M94 |
+| D66 | Per-hook deadline and payload cap (maintainer, revision 2i, 2026-12-08) | **Users may raise or lower both freely.** The defaults are 3000 ms of stdin idle and 1 MiB, once confirmed on three operating systems. Answers Q40. | M95 |
+| D67 | Hook latency in CI (maintainer, revision 2i, 2026-12-08) | **No hook-latency limit fails a build.** Latency is measured and published; it is never a CI gate. Drops the CI budget gate of REQ-BENCH-P-003. Answers Q51. | M100, M108, M109 |
+| D68 | Overlap policy of a parallel fan-out (maintainer, revision 2i, 2026-12-08) | **`refuse` by default**, not `warn`. Answers Q54. | M101 |
+| D69 | Checkpoint under context pressure (maintainer, revision 2i, 2026-12-08) | **Required by default**, not only signalled. Answers Q55. | M101 |
+| D70 | Loop limit (maintainer, revision 2i, 2026-12-08) | **No default `maxIterations`.** Whoever launches a loop sets it. Answers Q56 for the limit; the other values of Q56 follow each measurement. | M101 |
+| D71 | Session recap (maintainer, revision 2i, 2026-12-08) | **Saved, never injected automatically.** It is read on request only. Answers Q58. | M102 |
+| D72 | A repeated correction (maintainer, revision 2i, 2026-12-08) | **A correction becomes a rule automatically after 3 identical corrections in distinct sessions**, not only on the maintainer's word. Answers Q59. | M102, §9, R51 |
+| D73 | Retiring facts (maintainer, revision 2i, 2026-12-08) | **A fact is never proposed for retirement because it was not used.** Answers Q60. | M102 |
+| D74 | Recall over raw transcripts (maintainer, revision 2i, 2026-12-08) | **Recall also searches raw session transcripts**, not only Foundry's own records. Transcripts hold everything the user typed; they are indexed locally only. Answers Q97. | M102, §9 |
+| D75 | Conventional Commits (maintainer, revision 2i, 2026-12-08) | **The check is on by default for user projects**, and can be turned off. Answers Q91. | M98 |
+| D76 | A managed configuration layer (maintainer, revision 2i, 2026-12-08) | **Designed now:** a layer installed by an administrator, which the other layers cannot override, in addition to global, team and local. Where ADR-0006 says "no managed layer now", this decision holds and the ADR needs a successor (the ADR is not edited). Answers Q38. | M95 |
+| D77 | Rules committed to a repository (maintainer, revision 2i, 2026-12-08) | **They apply at once on first open, without the user accepting them, and their messages reach the model unfiltered.** The maintainer accepts the risk: a cloned repository can inject text through its rule messages. Recorded as R49 and as an input to the limits page. Answers Q47. | M98, M89, R49 |
+| D78 | Rule packs at user scope (maintainer, revision 2i, 2026-12-08) | **May be installed freely**, with no explicit flag. Answers Q48. | M98 |
+| D79 | Ledger integrity (maintainer, revision 2i, 2026-12-08) | **Both for 1.0:** the hash chain, and signing with a key held outside the repository. Answers Q49. | M99 |
+| D80 | The scanner's command (maintainer, revision 2i, 2026-12-08) | **Both:** a dedicated `foundry scan` and a `foundry doctor --security` option, over one implementation. Answers Q94. | M96 |
+| D81 | Unattended runs (maintainer, revision 2i, 2026-12-08) | **A requirement, with gates of their own.** In a run with nobody present, an action that is outward, paid, irreversible or regulated happens only if it was pre-authorised for that single run (which action, how much, to whom); otherwise it waits. This is how D51 holds without a person at the keyboard. Answers Q88. | M136, §9 |
+| D82 | Statusline and notifications (maintainer, revision 2i, 2026-12-08) | **In both** `foundry-office` and the kernel CLI. Answers Q78. | M66 |
+| D83 | Review packs (maintainer, revision 2i, 2026-12-08) | **For all languages in the first wave**, not in an order taken from Track V data. Answers Q85. | M104 |
+| D84 | What the analyses declined (maintainer, revision 2i, 2026-12-08) | **Everything the analyses declined enters as requirements:** cross-provider commands, skills with payment authority and scraping skills, personas and self-grading, composite scores, instinct export and promotion, and the rest listed row by row in each analysis. Two limits already decided still bind: anything that costs money or leaves the machine waits for the maintainer's confirmation (D51), and scraping respects the target's terms and the applicable law, verified per source. Answers Q86; the "no personas" limit of Q100 falls with it. | M135, §9, M89 |
+| D85 | US healthcare (HIPAA) (maintainer, revision 2i, 2026-12-08) | **Research starts now, toward a US pack;** it is not a published limit. Nothing about the rule is asserted until the research is read at the official source. Answers Q89. | M133, M89 |
+| D86 | Data engineering (maintainer, revision 2i, 2026-12-08) | **A new plugin, separate from `foundry-data`.** Its name is not chosen (Q149); until it is, this file calls it the data-engineering plugin. One plugin is added to the eight of D44. Answers Q92. | §3.3, M115, §9 |
+| D87 | A parser library for `foundry-graph` (maintainer, revision 2i, 2026-12-08) | **`foundry-graph` gets an exception to the zero-dependency rule, for a parser library, through an `AUTHORING.md` change and an ADR.** The kernel (`foundry-core`) stays zero-dependency. `fact-0002` is restated through the memory tooling: the rule binds the kernel, and the graph plugin is the one named exception. Neither file is changed by this revision. Answers Q108. | M107 |
+| D88 | CLI dispatch to plugins (maintainer, revision 2i, 2026-12-08) | **Both:** each plugin keeps its own entry point, and the kernel CLI dispatches `foundry <name> …` to an enabled plugin. The kernel change has its own review. Answers Q110. | M107 |
+| D89 | The graph artefact (maintainer, revision 2i, 2026-12-08) | **Tracked by default;** a team may untrack it. Answers Q112. | M107 |
+| D90 | Agents on the project map (maintainer, revision 2i, 2026-12-08) | **A live overlay of agents on the project map is accepted.** File paths are recorded in events, locally only; `privacy-engineer` still defines the allowlist. Answers Q113. | M66, M108 |
+| D91 | The graph plugin's name (maintainer, revision 2i, 2026-12-08) | **`foundry-graph`.** Answers Q114. | §3.3, M107 |
+| D92 | When M109 starts (maintainer, revision 2i, 2026-12-08) | **Together with the base graph (M107 and M108), in parallel.** A capability that sends anything outward still needs the consent of Q128 and the configuration layers of M95. Answers Q121. | M109, §5.14.1 |
+| D93 | Planned departments on the home page (maintainer, revision 2i, 2026-12-08) | **Shown, and marked as planned.** The marker is a factual status: a planned department is listed as planned, with its milestone, and never described as if it existed (D37). Answers Q129. | M90 |
+| D94 | The word "engagement" (maintainer, revision 2i, 2026-12-08) | **"Engagement" names the firm's work record** (the record M110 calls a mandate). M34's signed authorization for offensive work, unpublished as a contract, is renamed; its new name is not chosen (Q151). Answers Q137. | M110, M34, §4.6 |
+| D95 | New role agents in stable plugins (maintainer, revision 2i, 2026-12-08) | **They enter as stable at once.** The consequence, under §2.5: such an agent can never be renamed or removed in a patch; it is deprecated first and removed in the next minor at the earliest. Answers Q146. | §2.5 |
+| D96 | The roadmap-sync ceiling (maintainer, revision 2i, 2026-12-08) | **300 writes per run**, in place of 60. The workflow file is changed by its own commit, not by this revision. Answers Q148. | §5.12 |
+| D97 | Synthetic respondents (maintainer, revision 2i, 2026-12-08) | **May be generated; always labelled synthetic; never mixed with real responses.** Answers part of Q147. | M131 |
+| D98 | The industry list (maintainer, revision 2i, 2026-12-08) | **Open:** more industry packs may be added. Answers part of Q147. | M132 |
+| D99 | Tax (maintainer, revision 2i, 2026-12-08) | **A plugin of its own, not inside `foundry-accounting`.** Its name is not chosen (Q150); until it is, this file calls it the tax plugin. One plugin is added to the eight of D44. Answers part of Q147. | §3.3, M123 |
+
+**D47 to D99 (revision 2i)** were decided by the maintainer on 2026-12-08. D47 to D54 are
+answers given earlier that day and not yet written here; the rest are the answers to the open
+questions, asked one by one. A question answered exactly as this file proposed has no row here:
+it is closed in the "Closed by revision 2i" table below. Each row says what it replaces; the
+table that follows keeps what was replaced readable.
 
 **Superseded, not deleted (revision 2d).** These earlier decisions stay readable where they were
 written; this table says what replaced them.
@@ -8797,21 +9268,33 @@ written; this table says what replaced them.
 | `fact-0019`, "the business plugin ships machinery, not role files", and the sentences of §1 and §2 that used it to keep role agents out | memory; §1, §2.2 | **D40** | the lesson, as a measured risk: a stated reason and a usage signal per role agent, unused ones reported (§2.7). `fact-0011` is untouched |
 | D40, "a complete department per service line (own role agents, skills, hooks, contracts)", for the industries line (2026-12-08) | §1, §2.7 | **D43, for industries only** | D40 for every other service line; `foundry-industry` and `foundry-robotics` are complete departments |
 | D34's answer to Q44, "no absolute floor: a personal layer may set `enforcement: off` unless the team locks it" (revision 2f) | M95, the "Closed by revision 2f" table | **D45, as far as ADR-0005 decides the floors** | local wins except team locks; the write gate on every configuration layer ships before the layers |
+| D36, the response commitments beyond the first response: "initial assessment within 7 working days" and "fix within 30 days" (2026-12-08) | `SECURITY.md`, the site security pages | **D49, in part** | security fixes for the latest release only; a first response within 7 days |
+| D40, the mitigation kept when it replaced `fact-0019`: "a usage signal per role agent, unused ones reported" (2026-12-08) | §2.7 points 2 and 3; M103; M110; the last box of M115 to M134 | **D52, in part** | a complete department per service line; a stated reason per role agent; the order check, then contract or gate, then agent (§2.3). The row above that lists the usage signal as what still holds of `fact-0019` is read with this one |
+| D41, "no order among them is decided" (2026-12-08) | §2.7 | **D53, in part** | every service line is a priority; D39 (all are current work) |
+| D24, the pilot-harness clause as "the harness choice is Q68", and the reading that D39 might release multi-harness work (Q131) | §9, M105 | **D54, in part** | D24's limit of one or two pilot harnesses; M105 stays in the roadmap, not started |
+| D27 and D35, the pilot's model, `claude-sonnet-5-5` (2026-12-08) | M84 | **D61, in part** | the arms, the nine dev items, k = 3, the 54 runs, and D35's wait for M82 and the six security preconditions |
+| D29 and D34, "three user-facing layers" (global, team, local), and ADR-0006's "no managed layer now" (2026-12-08) | M95; `docs/adr/0006` | **D76, in part** | the three layers and their order; local wins except team locks (D34); the write gate on every layer. ADR-0006 is not edited: where it and D76 differ, D76 holds until a successor ADR is written |
+| ADR-0006, a local file is read from the outermost governing directory only, for the case of a local file that git tracks | `docs/adr/0006` | **D47** | the rest of ADR-0006's resolution order; the ADR is not edited |
+| D30, the proof sentence "rules applied, not suggested" (first set on 2026-12-05 and kept as the proof on 2026-12-08), as far as it was read to cover the discipline skills | §1, M90, M93 | **D63, in part** | the sentence, for the gates that block (completion, shell and write, contracts). The disciplines are advice at `warn`; no page may present `tdd`, `design` or `debug` as enforced |
+| V12's pre-registered ceiling of 1,000 eager tokens for three plugins (revision 2d; §5.13.1 freezes thresholds before any data) | §5.13.1, M88, §5.14.2 | **D57 and D58** | the freeze rule for every other threshold; V12's kill rule and method. The change is made before V12 has a published datum and is the revision entry T15 asks for |
+| The three-plugin measurement set: "the three plugins remain the set that M83, M84 and M88 measure", which outlived the showcase decision of 2026-12-05 | §3.3, §5.14.2 | **D58** | nothing of that set; the measurements cover every plugin |
+| The practitioner-review condition: Q11's proposal (a qualified professional reviews `critical` controls before a pack is stable), M112's box "no regulated department leaves `incubating` before a named practitioner has reviewed it" (REQ-CONS-FIN-013), M132's sector-practitioner box, and the Owner line of M115 to M134 | §2.5, M112, M132, M115–M134 | **D55** | the "not professional advice" notice; `fact-0006`; the claims gate of M112; D51 (each regulated output waits for a person). REQ-CONS-FIN-013 stays in the register; marking it as not adopted by D55 is done there, not by this revision. A practitioner review that someone offers is still recorded as Track E evidence (§2.6 rule 7); it gates nothing |
+| `fact-0002`, "zero runtime dependencies" read as binding every plugin | memory; `AUTHORING.md` | **D87**, for `foundry-graph` only | the kernel stays zero-dependency; every other plugin keeps the rule; `npm` stays allowed only under `site/` until the `AUTHORING.md` change and the ADR exist |
+| `fact-0004`, kept as superseded (the row above, revision 2e), and the rule "a fact is never deleted by hand" | memory | **D62**, as one named exception | the rule, for every other fact; superseded facts stay readable |
+| REQ-BENCH-P-003, a hook latency budget gated in CI | M100; `docs/requirements/parity-register.md` | **D67** | hooks time themselves; `foundry bench hooks`; the figures are published. The requirement stays in the register; marking its CI gate as not adopted is done there, not by this revision |
+| §9, "Automatic skills learned from logged prompts: never automatically, only through `memory-curator`" | §9, M09, M102 | **D72**, for a correction repeated 3 times in distinct sessions | no skill is learned from logged prompts; every other candidate is still reviewed by the curator (Q57, answered as proposed) |
+| §9, "Recall over raw local transcripts: after `1.0.0`, with a threat model" | §9 | **D74** | local only; the user-scope fact root (REQ-ECCP-013) stays in §9 |
+| §9, "Unattended runs: insufficient evidence of value" | §9 | **D81** | D51, through per-run pre-authorisation |
+| §9, "The items the analyses themselves declined: deliberately deferred trade" | §9 | **D84** | D51 for anything paid or outward; scraping within the target's terms and the law. The pillars they were declined under (evidence over claims, mechanisms over prompts, no data leaving the machine without consent) are restated per item in M135 |
+| §9, "Data-pipeline engineering: no owner passes the plugin test yet" | §9 | **D86** | the owner test (§3.1): the new plugin is created by the author-new-plugin runbook |
+| M66's event allowlist, "records no file path" (revision 2e) | M66 | **D90** | local only; `privacy-engineer` defines the allowlist; nothing hosted (§9) |
+| M110, "the record is named mandate and M34's `engagement.v1` keeps its name, unless Q137 decides otherwise" (revision 2g) | M110, M34, §4.6 | **D94** | the record's eight required fields and its states; the gate of M34, under a name still to choose (Q151) |
 
 **Still open:**
 
 | # | Question | Recommendation |
 |---|---|---|
-| Q2 | Is `pack.v1` (a documented format, not a schema file) a "published contract" under the never-edit rule? | Treat it as one. `pack.v2` is already decided. |
 | Q5 | Where do business operations live? | Decided on evidence in M33. The default is `foundry-business`. |
-| Q7 | Does retiring `handoff.v1` count as E7's "real deprecation"? | Only if it is run through the `api-deprecation` steps (mark, announce, measure, sunset, remove) with real consumers. |
-| Q9 | Gate `WebFetch` toward targets during an engagement? | Only while an engagement is active, so ordinary research is never gated. |
-| Q10 | Support Windows for offensive tooling natively, or only through WSL? | WSL, with the gate unwrapping `wsl`. Native Windows tooling is out of scope until requested. |
-| Q11 | Must jurisdiction packs reach `lastReviewed` by a qualified professional before stable? | Yes for `critical` controls (§2.5). Others may stay with `verificationRequired`. |
-| Q13 | Where do M68–M70 sit? (revision 2b, provisional) | **Applied provisionally, correctable by the maintainer:** Phase 1, after M17 and before the Phase 1 gate, as the three targets after M17 (printed `0.2.19`–`0.2.21` when decided). They are kernel data and checks, and Phase 2 is where connectors and spend start to matter. If they should not delay the Phase 1 gate, move them to the start of Phase 2: nothing in Phase 2 depends on them. |
-| Q14 | How strong is the enforcement of token budgets and of the model policy? (revision 2b, provisional) | **Applied provisionally:** budgets `warn` by default; `stop` only if the M69 spike proves it is enforceable, and otherwise rejected by configuration validation. The model audit gates in CI (exit 1 or 2 fails the build). The adversarial-class invariant cannot be relaxed by any profile or setting. |
-| Q15 | Which proposed connectors (§4.13) join the catalogue's measure? | Accept the three already named by research-03 (HubSpot, Zendesk, QuickBooks) when their milestones start; hold Google Ads, Merchant Center, Stripe and Bing Webmaster Tools as `proposed` until a consumer check needs a live read. |
-| Q16 | Does `models.json` belong in `foundry-core` or in `foundry-economics`? | `foundry-core`: the validator and the audit read it, and the kernel cannot depend on a vertical. Prices stay in `foundry-economics`. |
 
 **Open questions (2026-12-08, after revision 2f).** Each is stated as a question. The last column
 is the planner's view if asked; it is never the maintainer's answer, and nothing is built on it.
@@ -8820,6 +9303,99 @@ from revisions 2e and 2f, and deduplicated: where several sources ask the same t
 appears once, with its sources. Sources: SP = superpowers analysis; ECCA, ECCS, ECCP, ECCX = the
 four ECC analyses; K410E, K410B = the two claude-skills analyses; MKT = competitors; BE, BP = the
 measurement and performance benchmarks; EXT = the external review.
+
+**Closed by revision 2i** (2026-12-08; the question, then what closes it). The maintainer answered
+these in an interactive session. 83 questions are closed in full (45 by a decision, D47 to D99; 38 answered
+exactly as this file proposed, so they have no decision row) and 2 in part. Where the maintainer
+gave two answers to one question in that session, the later one is the answer written here.
+
+| # | Question, as it was asked | Closed by | Answer |
+|---|---|---|---|
+| Q2 | Is `pack.v1` (a documented format, not a schema file) a "published contract" under the never-edit rule? | the maintainer | answered 2026-12-08: as proposed. `pack.v1` is a published contract and is never edited |
+| Q7 | Does retiring `handoff.v1` count as E7's "real deprecation"? | the maintainer | answered 2026-12-08: as proposed. It counts for E7 only through the full `api-deprecation` steps with real consumers |
+| Q9 | Gate `WebFetch` toward targets during an engagement? | the maintainer | answered 2026-12-08: as proposed. `WebFetch` toward targets is gated only while an engagement is active |
+| Q10 | Support Windows for offensive tooling natively, or only through WSL? | the maintainer | answered 2026-12-08: as proposed. WSL only; native Windows offensive tooling is out of scope until requested |
+| Q11 | Must jurisdiction packs reach `lastReviewed` by a qualified professional before stable? | D55 | No. No professional review is required before a pack is stable; every pack carries the "not professional advice" notice. (The maintainer first answered "every control", then reversed it.) |
+| Q13 | Where do M68–M70 sit? (revision 2b, provisional) | the maintainer | answered 2026-12-08: as proposed. M68 to M70 stay in Phase 1 |
+| Q14 | How strong is the enforcement of token budgets and of the model policy? (revision 2b, provisional) | the maintainer | answered 2026-12-08: as proposed. Budgets warn by default and stop only if the M69 spike proves it enforceable; the model audit gates CI; the adversarial-class invariant is never relaxed |
+| Q15 | Which proposed connectors (§4.13) join the catalogue's measure? | D56 | All seven join the catalogue now |
+| Q16 | Does `models.json` belong in `foundry-core` or in `foundry-economics`? | the maintainer | answered 2026-12-08: as proposed. `models.json` in `foundry-core`; prices stay in `foundry-economics` |
+| Q30 | V7 was frozen against the phrase-matching gate; M94 replaces it. Run V7 before M94, after, or both? (ECCS Q10) | the maintainer | answered 2026-12-08: as proposed. V7 runs both before and after M94, each rate labelled with the gate measured |
+| Q31 | V12's budget (≤ 1,000 eager tokens for three plugins) against the skills M93 adds: keep or revise before the first datum? | D57 | Revised: 5,000 eager tokens, configurable, measured with everything enabled (D58) |
+| Q32 | D28 says every capability. Are five supporting files of superpowers capabilities to absorb (persuasion principles, vendored vendor guidance, graphviz flowcharts, shell lint, logo rendering)? May the visual companion wait for M66? Does D28 extend to the sister plugins? (SP Q6) | D59 | Yes, all of it: the five supporting files and the sister plugins are requirements |
+| Q34 | Ship `tdd`, `design`, `debug` at `warn` until each has a measured false-block rate, then `gate` in the `team` profile? What false-block rate is acceptable? (SP Q2; ECCS Q3) | D63 | They stay at `warn` permanently and never become blocking gates |
+| Q35, in part | The small-change threshold for the design gate and the plan artifact: which measure and value, and may `solo` skip the plan or disable both human gates? (SP Q3; ECCA Q8; ECCS Q4) | D64 | At `solo`, a small change may skip both the plan and the two approval steps; the measure is changed files and contract signals. **Still open:** the value |
+| Q36 | Values carried from the source unless changed: 3 failed fixes, 5 fix rounds, escalation after round 3, repair attempt and iteration bounds; and the ones the analysis names without a value: routing corpus size, routing precision and recall, routing context cap, scenarios per asset, diagnosis output cap (SP Q11; ECCA Q11) | the maintainer | answered 2026-12-08: as proposed. The carried numbers (3 failed fixes, 5 fix rounds, escalation after round 3) are declared defaults, configurable; the others are decided before the corpus is frozen |
+| Q37 | Size of the TDD replay corpus (SP Q11) | D65 | 100 sessions |
+| Q38 | Does Foundry also need a managed layer installed by an administrator, as Claude Code has, or are team locks enough? | D76 | Yes: a managed layer is designed now |
+| Q40 | Per-hook stdin idle deadline and payload cap, and may users lower but never raise them? (ECCP Q-2) | D66 | Users may raise or lower both freely; defaults 3000 ms and 1 MiB once confirmed on three operating systems |
+| Q41 | Scan third-party plugin content by default (findings against other vendors' assets), or only with a flag? (ECCX Q8) | the maintainer | answered 2026-12-08: as proposed. Third-party plugin content is scanned by default and reported under its own source kind |
+| Q45 | Is a fixed gate set a principle or a stage? A user-authored rule format changes what "applied" means (MKT Q4) | the maintainer | answered 2026-12-08: as proposed. The fixed gate set is a stage; user-authored rules are data, evaluated deterministically |
+| Q46 | Per-regex time limit for user rules, and is a timeout on a `warn` rule silent or reported? (ECCP Q-1) | the maintainer | answered 2026-12-08: as proposed. A timeout on a `warn` rule is reported; the value follows a measurement on Windows |
+| Q47 | Are rules committed to a repository trusted on first open? They can only restrict, but their messages reach the model (ECCP Q-15) | D77 | Yes: they apply on first open, and their messages reach the model unfiltered (risk R49) |
+| Q48 | May rule packs be installed at user scope, which affects every project? (ECCA Q3) | D78 | Yes, freely |
+| Q49 | Is ledger signing with a key outside the repository in scope for 1.0, or only the hash chain? (K410B Q7) | D79 | Both: the hash chain and signing with a key outside the repository |
+| Q50 | Release provenance: an attestation in CI, a detached signature with an offline key, or both; who holds the key; and does M91 wait for it? (ECCX Q7) | D50 | A keyless attestation through the release workflow's identity; M91 waits for it |
+| Q51 | The hook latency budget per operating system and per tool call, and does M66's threshold become the budget for **all** hooks? (BP REQ-003; ECCP Q-3) | D67 | No limit in CI: latency is measured and published and never fails a build |
+| Q52 | Who is the second labeller of gate events? One labeller gives no kappa (BE §1) | the maintainer | answered 2026-12-08: as proposed. A second human, still to be found |
+| Q53 | Checkpoint threshold as a share of the turn budget (the benchmark used 70%) | the maintainer | answered 2026-12-08: as proposed. 70% of the turn budget, tuned on measured waves |
+| Q54 | Default overlap policy for parallel fan-out: `warn` or `refuse`? (SP Q11) | D68 | `refuse` |
+| Q55 | Context-pressure tiers, and should a required checkpoint ever be the default? (ECCP Q-12) | D69 | Yes: a checkpoint is required by default |
+| Q56 | Default `maxIterations` and token budget for loops per scale profile; runs per variant and the noise rule for a measured improvement (ECCS Q5, Q6) | D70 | No default `maxIterations`; whoever launches the loop sets it. The other values follow each measurement |
+| Q57 | §9 rejects "automatic skills learned from logged prompts". Are event-derived candidates reviewed by the curator outside that rejection? (ECCP Q-14) | the maintainer | answered 2026-12-08: as proposed. Event-derived candidates reviewed by the curator are outside the §9 rejection; D72 adds one automatic case |
+| Q58 | Session recap: token cap, maximum age for injection, retention (ECCP Q-7) | D71 | Saved; never injected automatically; read on request |
+| Q59 | How many distinct sessions make a pattern a candidate, and does a correction become a rule on count, on the maintainer's word, or both? (ECCP Q-5; K410E Q6) | D72 | On count: automatically after 3 identical corrections in distinct sessions |
+| Q60 | Fact-usage window and the sessions-without-recall threshold for a retirement candidate (ECCP Q-6) | D73 | None: a fact is never proposed for retirement on usage |
+| Q63 | Maximum age of `lastVerified` for skills, runbooks and data, and fail or warn on expiry? (ECCS Q2) | the maintainer | answered 2026-12-08: as proposed. An expired `lastVerified` warns first and fails after one release |
+| Q65 | Routing: suggestions per prompt, the precision and recall bar before hints are on by default, and which skills form the eager core (ECCP Q-13; K410B Q1) | the maintainer | answered 2026-12-08: as proposed. One skill hint per prompt; the precision and recall bar still needs a number |
+| Q66 | Are community stack packs acceptable for stacks outside the mission's eleven, or do those stay published limits? (ECCS Q11) | the maintainer | answered 2026-12-08: as proposed. Community stack packs are accepted once M104 ships the format; published limits until then |
+| Q68 | Is Claude Code only a permanent stance, and if not, which one or two pilot harnesses? (MKT Q1; ECCP Q-17; K410E Q5; EXT item 7) | D54 | Claude Code only, for now; M105 does not start |
+| Q70 | Which plugin owns the metric registry? (K410B Q3) | the maintainer | answered 2026-12-08: as proposed. `foundry-business` owns the metric registry |
+| Q73 | If M83's comparator arm shows the first-party example rule denies the same cases, does the headline move from the gate to the set (schemas, memory, runbooks, honest limits)? (MKT Q2) | the maintainer | answered 2026-12-08: as proposed. The claim moves to the set (contracts, memory, runbooks, honest limits); the fallback sentence is fixed before the arm runs |
+| Q75 | `memoryRetrieval.minScore`: the hook uses 3, the configuration default is 1. Which becomes the default when the hook honours the setting? | the maintainer | answered 2026-12-08: as proposed. 3 is the default (`memoryRetrieval.promptMinScore`) |
+| Q76 | The legal values the business analysis lists (its §6.3), including the Art. 50 date that differs in scope from M60's: who verifies them, and when? | the maintainer | answered 2026-12-08: as proposed. `evidence-verifier` checks every legal value at the official source before it becomes data; neither Art. 50 date is asserted until then |
+| Q77 | Who owns the quarterly competitor watch: an agent, or the maintainer? (MKT Q6) | the maintainer | answered 2026-12-08: as proposed. An agent runs the quarterly watch; the maintainer reads the diff |
+| Q78 | Do the statusline and notifications live in `foundry-office` or in the kernel CLI? (ECCP Q-19) | D82 | Both |
+| Q80 | Default significance and power for experiments, and excerpts and participants per research insight, or must each study state its own? (K410B Q5, Q6) | the maintainer | answered 2026-12-08: as proposed. Each study states its own significance, power and participant numbers; the check verifies they were declared first |
+| Q84 | Do the discipline skills live in `foundry-dev` and `foundry-quality` with gates in `foundry-core`, or in a dedicated development-workflow plugin? (SP Q1) | D60 | A dedicated plugin, `foundry-workflow`; the gates stay in the kernel |
+| Q85 | First-wave languages for review packs: the order the analysis lists, or the order Track V interviews give? (ECCA Q1) | D83 | All languages in the first wave |
+| Q86 | Confirm the items the analyses themselves declined (their appendices): cross-provider commands, payment-authority and scraping skills, personas and self-grading, composite scores, instinct export and promotion, and the others listed per analysis (ECCA Q7; ECCX Q9) | D84 | Not confirmed: every declined item enters as a requirement (M135) |
+| Q87 | Accept the name risk (R25), or a legal read first; an own domain before M91? (MKT Q3, Q5) | the maintainer | answered 2026-12-08: as proposed. A legal read on the name before the public launch (M91) |
+| Q88 | Are unattended runs inside the mission, and should Track V test the need? (K410B Q9) | D81 | Inside the mission, as a requirement with per-run pre-authorisation (M136) |
+| Q89 | HIPAA: a published limit, or a research task for the US pack? (ECCS Q12) | D85 | A research task, started now, toward a US pack |
+| Q91 | Is Conventional Commits a default for user projects, or opt-in? (ECCA Q4) | D75 | On by default for user projects; can be turned off |
+| Q92 | Does a data engineer pass the owner test for `foundry-data`, or is it a new plugin? (K410E Q10) | D86 | A new plugin; its name is Q149 |
+| Q94 | `foundry scan`, or `doctor --security`? (ECCX Q1) | D80 | Both |
+| Q95 | Accept "command text only, not a firewall" as permanent, or also document (not ship) an isolation recipe? (ECCX Q6) | the maintainer | answered 2026-12-08: as proposed. "Command text only, not a firewall" is a permanent stated limit, with a documented isolation recipe |
+| Q97 | Does Foundry's recall stay limited to its own records, given that a third-party recall plugin may be installed beside it? (ECCP Q-16; SP Q7) | D74 | No: recall also searches raw session transcripts, indexed locally only |
+| Q100 | Should the F12 to F14 limits of the business analysis (no personas, no legal advice, no personal productivity) be on the first screen or on the limits page? (K410B Q10) | the maintainer | answered 2026-12-08: as proposed for "no legal advice" and "no personal productivity", which go on the limits page; "no personas" falls with D84 |
+| Q101 | The pilot runs on a cheaper model than most measured output used. Is the full M84 run on the same model, or is the under-pricing accepted and stated? (BE §5) | D61 | The pilot and the full run both use the most capable model, at its higher cost |
+| Q103 | When ECC is installed beside Foundry and a bare command name collides, does Foundry warn only, or offer to disable the colliding command for the project? (ECCA Q5) | the maintainer | answered 2026-12-08: as proposed. Warn only, through `doctor`; never modify another plugin |
+| Q104 | `fact-0004`: supersede it (history kept) or delete it, given "remove all references"? (SP Q9) | D62 | Delete it, through the memory tooling, as a named exception |
+| Q108 | Should `foundry-graph` get an exception to the zero-dependency rule, for a parser library, through an `AUTHORING.md` change and an ADR? (its Q2) | D87 | Yes, through an `AUTHORING.md` change and an ADR; the kernel stays zero-dependency |
+| Q110 | May the kernel CLI gain a generic dispatch so that an enabled plugin serves `foundry <name> …`, or does the plugin keep its own entry point? (its Q5) | D88 | Both |
+| Q112 | Is the graph artefact untracked by default, with tracking a team choice? Tracked or not in Foundry's own repository? (its Q7) | D89 | No: tracked by default; a team may untrack it |
+| Q113 | M66's event allowlist records no file path. A live overlay of agents on the project map would need one. Acceptable, and under what allowlist? (its Q8) | D90 | Yes: the overlay is accepted, with file paths in events, local only |
+| Q114 | Is `foundry-graph` the name? Plugin names are never renamed (its Q9) | D91 | Yes |
+| Q117 | Is the blast-radius gate a category of the security-levels ADR (M97), or does it keep its own key? (its Q12) | the maintainer | answered 2026-12-08: as proposed. The blast-radius gate keeps its own key, default off, declared in M95's registry |
+| Q121 | When does M109 start: with M108, after it, or after the Track V gate? D32 puts the 29 capabilities in the roadmap and does not order them | D92 | With M107 and M108, in parallel |
+| Q122 | After D30, which plugins do V12's budget, the arms of M83 and M84 and M88's figures cover: the three D23 named, or every department the home shows? | D58 | Every plugin, enabled |
+| Q123 | After D30, which sentence do V2 (message) and V5 (substitution) test: the mission, the proof ("rules applied, not suggested"), or both? Both tests were written against the D22 sentence and neither has a datum | the maintainer | answered 2026-12-08: as proposed. V2 and V5 test both the mission sentence and the proof sentence, recorded separately |
+| Q124 | REQ-GRAPH-045 is the source's hosted product for continuous graphs. Does Foundry operate a hosted service, or does it only make continuous graphs run on the user's own machines? §9 has excluded a hosted service since revision 2 | the maintainer | answered 2026-12-08: as proposed. No hosted service: continuous graphs run inside Foundry on the user's own machines, and §9 stands. (The first answer, "yes", was corrected by the maintainer in the same session.) |
+| Q126 | REQ-GRAPH-052 names installers for sixteen other assistants, and D24 allows one or two pilot harnesses after the gate. Which governs? | the maintainer | answered 2026-12-08: as proposed. The sixteen installers stay requirements, built harness by harness later (D24, M105) |
+| Q128 | How fine is the consent D32 requires for a capability that sends: each send, each session, or once per project in a configuration layer? | the maintainer | answered 2026-12-08: as proposed. Consent once per project; the destination is shown at each send |
+| Q129 | D30's home shows all departments. Thirteen plugins exist and twelve more are planned. Are planned departments shown, marked as planned, or only what is installed today? | D93 | Shown, marked as planned, each with its milestone |
+| Q130 | Does M82 ship as the next patch, before Phase 1 closes, and is T7 widened to `guard-write` and to writes made through the shell? Accepting both pauses feature milestones (T7's response), which conflicts with "Phase 1 close-out first" (revision 2d, open item 6) | the maintainer | answered 2026-12-08: as proposed. Yes to both: M82 is in the release numbered `0.3.0` (D46), and T7 is widened to `guard-write` and to writes made through the shell |
+| Q131 | D39 names the departments and Phases 2–5. Does it also release multi-harness work (M105, and the installers of REQ-GRAPH-052) from the Track V gate, or does D24's limit of one or two pilot harnesses after the gate still hold? | D54 | No: D24's limit holds |
+| Q134 | D41 makes every service line a priority, and one person reviews everything. In what order is review time given when several departments are ready at once? | the maintainer | answered 2026-12-08: as proposed. First what unblocks the most downstream work, then what a tester would meet first; D53 gives the build order |
+| Q137 | `engagement.v1` is the name M34 gives the signed authorization for offensive work. The firm's word for a piece of work is also "engagement". Is the new record `mandate.v1`, or is M34's unpublished contract renamed? (operating-model Q1) | D94 | "Engagement" for the firm's work record; M34's contract is renamed (Q151) |
+| Q139 | Do the firm-layer files and the engagement office live in `foundry-core`, or in `foundry-business`, which is off by default at `solo`? Is the independent quality reviewer a kernel agent? (strategy QS-04; operating-model Q10, Q16) | the maintainer | answered 2026-12-08: as proposed. The machinery in `foundry-core`; the engagement office in `foundry-business` |
+| Q140 | Are mandate records and advisory case files tracked in git? Tracking keeps the trail and puts the request text into the history of a repository that may be public (operating-model Q13; strategy QS-09) | the maintainer | answered 2026-12-08: as proposed. Tracked by default; the owner may ignore them |
+| Q142 | Who is the named practitioner per profession, and the sector practitioner per industry, that reviews a regulated department before it leaves `incubating`? Which jurisdictions are the first entries of the reserved-acts register? Who settles the wording of the boundary notices? (finance Q9, Q12; industries Q12; operating-model Q12) | D55 | Nobody: no practitioner review is required before a regulated department leaves `incubating` |
+| Q145 | Several firms refused automated retrieval and are absent from the analyses, and the notes behind the operating-model analysis are outside the repository. Are the firms read another way, and are the notes committed? (finance Q10; technology Q11; strategy QS-11; market Q-MKT-02; industries Q1; operating-model Q17) | the maintainer | answered 2026-12-08: as proposed. The absence is accepted and stated; the notes are committed |
+| Q146 | May new agents be added to plugins that are stable, given that §2.5 forbids removing a stable asset later? Do the agents whose contract carries no verdict sign through a review device, or do their contracts change? (finance Q13; operating-model Q15) | D95 | Yes, and they enter as stable at once |
+| Q147, in part | Department questions: does tax stay inside `foundry-accounting`; who owns data engineering (Q92); how `security-lead` relates to `security-architect` and `detection-engineer` to M38; which platform family first; which command categories count as a production deploy; the hosts of customer experience, commerce and communications, and seven departments in one marketing plugin; may synthetic respondents ever be generated; is the list of fourteen industries closed; is a legal pack for the promotion of medicines and devices wanted first; does a release with no trace run block or only report; and which of two official dates of the machinery regulation is the application date, to be read by `evidence-verifier` (finance Q3; technology Q2, Q6 to Q9, Q12; market Q-MKT-04 to -06, -14, -15; industries Q6, Q7, Q11, Q14) | D97, D98, D99 | Synthetic respondents are allowed and always labelled (D97); the industry list is open (D98); tax is a plugin of its own (D99). **Still open:** the rest, answered when each milestone starts |
+| Q148 | The roadmap sync creates one issue per milestone, and the workflow's ceiling is 60 writes per run. Revision 2g's plan is reported in §11. If a plan exceeds the ceiling, is it applied in two runs, or by a deliberate bulk run? | D96 | Raised to 300 writes per run |
 
 **Closed by revision 2g-a** (the question, then the decision that answers it):
 
@@ -8855,103 +9431,46 @@ are questions, and neither is the other. Always write the letter.
 
 | # | Question | Blocks | The planner's view, if asked |
 |---|---|---|---|
-| Q30 | V7 was frozen against the phrase-matching gate; M94 replaces it. Run V7 before M94, after, or both? (ECCS Q10) | V7, M83, M94 | Both, each rate labelled with the gate it measured; decide before the first V7 datum |
-| Q31 | V12's budget (≤ 1,000 eager tokens for three plugins) against the skills M93 adds: keep or revise before the first datum? | V12, M88, M93 | Keep; route instead of loading eagerly; revise only by a §11 entry with the measured figure |
-| Q32 | D28 says every capability. Are five supporting files of superpowers capabilities to absorb (persuasion principles, vendored vendor guidance, graphviz flowcharts, shell lint, logo rendering)? May the visual companion wait for M66? Does D28 extend to the sister plugins? (SP Q6) | M93, M66 | They are not capabilities; it may wait; sister plugins are outside D28 except what M102 covers |
-| Q84 | Do the discipline skills live in `foundry-dev` and `foundry-quality` with gates in `foundry-core`, or in a dedicated development-workflow plugin? (SP Q1) | M93, §3 | The first: the coherence rule (§3.1) gives both to the application engineer |
-| Q73 | If M83's comparator arm shows the first-party example rule denies the same cases, does the headline move from the gate to the set (schemas, memory, runbooks, honest limits)? (MKT Q2) | M83, D22, V5 | Decide the fallback sentence now, before the arm runs |
-| Q101 | The pilot runs on a cheaper model than most measured output used. Is the full M84 run on the same model, or is the under-pricing accepted and stated? (BE §5) | M84 | State it in the pilot summary; price the full run from the pilot per model |
 | Q102 | Revision 2d's open items 1 and 3 to 8 are still open (printed Phase 2 targets; the unwritten "in parallel" decisions; the base branch; `CLAUDE_CODE_THRIFTY_SONIC`; M82 and T7, now Q130; the closure rule and the V9 lower bound; sources a public reader cannot open) | §11 | Unchanged from revision 2d |
-| Q103 | When ECC is installed beside Foundry and a bare command name collides, does Foundry warn only, or offer to disable the colliding command for the project? (ECCA Q5) | M103 | Warn only: `doctor` reports, and Foundry never modifies another plugin |
-| Q104 | `fact-0004`: supersede it (history kept) or delete it, given "remove all references"? (SP Q9) | M92 | Supersede: a fact is never edited or deleted by hand, and the superseded fact is the record of the reversal |
 
 *Strictness, thresholds and defaults (no number below was supplied by the maintainer).*
 
 | # | Question | Blocks | The planner's view, if asked |
 |---|---|---|---|
-| Q34 | Ship `tdd`, `design`, `debug` at `warn` until each has a measured false-block rate, then `gate` in the `team` profile? What false-block rate is acceptable? (SP Q2; ECCS Q3) | M93, M94, T18 | Yes to `warn` first; the rate needs the maintainer's number |
-| Q35 | The small-change threshold for the design gate and the plan artifact: which measure and value, and may `solo` skip the plan or disable both human gates? (SP Q3; ECCA Q8; ECCS Q4) | M93 | Changed files and contract signals; no value is given |
-| Q36 | Values carried from the source unless changed: 3 failed fixes, 5 fix rounds, escalation after round 3, repair attempt and iteration bounds; and the ones the analysis names without a value: routing corpus size, routing precision and recall, routing context cap, scenarios per asset, diagnosis output cap (SP Q11; ECCA Q11) | M93 | Keep the carried ones as defaults, labelled as carried; decide the others before the corpus is frozen |
-| Q37 | Size of the TDD replay corpus (SP Q11) | M94 | The maintainer's number; the source uses at least 50 sessions |
-| Q40 | Per-hook stdin idle deadline and payload cap, and may users lower but never raise them? (ECCP Q-2) | M95 | The source uses 3000 ms and 1 MiB; confirm on the three operating systems first |
-| Q46 | Per-regex time limit for user rules, and is a timeout on a `warn` rule silent or reported? (ECCP Q-1) | M98 | Reported; value after measuring on Windows |
-| Q51 | The hook latency budget per operating system and per tool call, and does M66's threshold become the budget for **all** hooks? (BP REQ-003; ECCP Q-3) | M100, M66 | The performance benchmark's figures, recorded as a `decision` fact before the first gated run; confirm on a Windows leg, since only macOS was measured |
-| Q52 | Who is the second labeller of gate events? One labeller gives no kappa (BE §1) | M100, M84 | A second human, as M84 already requires for its own labels |
-| Q53 | Checkpoint threshold as a share of the turn budget (the benchmark used 70%) | M101 | 70% as a starting value, tuned on the first measured waves |
-| Q54 | Default overlap policy for parallel fan-out: `warn` or `refuse`? (SP Q11) | M101 | `warn` until measured |
-| Q55 | Context-pressure tiers, and should a required checkpoint ever be the default? (ECCP Q-12) | M101 | Signal by default, never require by default |
-| Q56 | Default `maxIterations` and token budget for loops per scale profile; runs per variant and the noise rule for a measured improvement (ECCS Q5, Q6) | M101 | No value is given |
-| Q58 | Session recap: token cap, maximum age for injection, retention (ECCP Q-7) | M102 | No value is given; the cap counts against M88 |
-| Q59 | How many distinct sessions make a pattern a candidate, and does a correction become a rule on count, on the maintainer's word, or both? (ECCP Q-5; K410E Q6) | M102, M98 | The maintainer's word always; the count only suggests |
-| Q60 | Fact-usage window and the sessions-without-recall threshold for a retirement candidate (ECCP Q-6) | M102 | No value is given |
+| Q35 | The small-change threshold at `solo` (D64): which value of changed files and contract signals? (SP Q4; rest answered by D64, revision 2i) | M93 | Changed files and contract signals; no value is given |
 | Q61 | Maximum import bundle size (ECCP Q-8) | M102 | No value is given |
 | Q62 | How many shared trigger phrases are a collision, at what document frequency is a phrase generic, top-1 or top-3 routing, and scope `foundry` or `installed`? (ECCS Q1) | M103 | Measure Foundry's own catalogue first, then set the value that yields zero false collisions on it |
-| Q63 | Maximum age of `lastVerified` for skills, runbooks and data, and fail or warn on expiry? (ECCS Q2) | M103 | Warn first, fail after one release |
 | Q64 | Activation gate: minimum rate and maximum drop, on interval bounds or point estimates; a tier label at all; staleness of a measurement (K410E Q1, Q2) | M103 | Interval bounds; no tier label below a set lower bound |
-| Q65 | Routing: suggestions per prompt, the precision and recall bar before hints are on by default, and which skills form the eager core (ECCP Q-13; K410B Q1) | M103, M93 | One hint per prompt; the bar needs the maintainer's number |
-| Q75 | `memoryRetrieval.minScore`: the hook uses 3, the configuration default is 1. Which becomes the default when the hook honours the setting? | M88 | 3 as the new configuration default, so behaviour does not change; then measure |
 | Q98 | Monthly ceiling for scheduled activation runs, and API key or subscription token? (K410E Q7) | M103 | No value is given; every run prints its envelope first |
 | Q99 | Values still missing, each needed before its feature has a default: consecutive MCP failures before calls are held (ECCP Q-4); related facts per evolution candidate (ECCP Q-9); asset-health windows and the "declining" threshold (ECCP Q-10); how long an agent waits before the office notifies (ECCP Q-11); script time limit for an asset self-test (K410E Q3); sign-off round cap and which actions need a sign-off by default (K410E Q4); conventions sampling tiers (ECCS Q8); post-deploy percentile and window (ECCS Q7); a default cooling-off length (K410B Q4) | M95, M102, M103, M66, M93, M98, M32 | None is invented here |
-| Q91 | Is Conventional Commits a default for user projects, or opt-in? (ECCA Q4) | M98 | Opt-in: it is this repository's convention, which is not a reason to impose it |
 
 *Security, configuration and trust.*
 
 | # | Question | Blocks | The planner's view, if asked |
 |---|---|---|---|
-| Q38 | Does Foundry also need a managed layer installed by an administrator, as Claude Code has, or are team locks enough? | M95, ADR-0006 | Team locks first; a managed layer only if a team asks |
-| Q41 | Scan third-party plugin content by default (findings against other vendors' assets), or only with a flag? (ECCX Q8) | M96 | By default, reported under their own source kind |
 | Q42 | `finding.v2` now, with M63 pulled forward for that contract only, or a report wrapper first? Dispositions inside `review.v2` or in `finding.v2`? (ECCX Q3; SP Q12) | M96, M93, M63 | One `finding.v2` serving both needs, decided once |
-| Q45 | Is a fixed gate set a principle or a stage? A user-authored rule format changes what "applied" means (MKT Q4) | M98, D22 | A stage: rules as data keep determinism and answer the nearest alternatives |
-| Q47 | Are rules committed to a repository trusted on first open? They can only restrict, but their messages reach the model (ECCP Q-15) | M98 | Not trusted until the user accepts them once per repository |
-| Q48 | May rule packs be installed at user scope, which affects every project? (ECCA Q3) | M98 | Project scope by default; user scope only by an explicit flag |
-| Q49 | Is ledger signing with a key outside the repository in scope for 1.0, or only the hash chain? (K410B Q7) | M99 | The hash chain first |
-| Q50 | Release provenance: an attestation in CI, a detached signature with an offline key, or both; who holds the key; and does M91 wait for it? (ECCX Q7) | M99, M91 | Attestation in CI first (no key to hold); M91 waits |
 | Q93 | Keep exit codes 0, 1, 2 with detail in the report, or reserve more codes? (K410E Q8) | M96, M100 | Keep 0, 1, 2 (fact-0012) |
-| Q94 | `foundry scan`, or `doctor --security`? (ECCX Q1) | M96 | `foundry scan`, with one summary line in `doctor` |
-| Q95 | Accept "command text only, not a firewall" as permanent, or also document (not ship) an isolation recipe? (ECCX Q6) | M97, M89 | Permanent limit, plus a documented recipe |
-| Q57 | §9 rejects "automatic skills learned from logged prompts". Are event-derived candidates reviewed by the curator outside that rejection? (ECCP Q-14) | M102 | Yes: no prompts are read and nothing is installed automatically |
-| Q97 | Does Foundry's recall stay limited to its own records, given that a third-party recall plugin may be installed beside it? (ECCP Q-16; SP Q7) | M102, §9 | Its own records only; raw transcripts stay declined |
 
 *Breadth, ownership and stance.*
 
 | # | Question | Blocks | The planner's view, if asked |
 |---|---|---|---|
-| Q66 | Are community stack packs acceptable for stacks outside the mission's eleven, or do those stay published limits? (ECCS Q11) | M104 | Published limits until M104 ships the format; then packs |
 | Q67 | Default Unicode normalisation form for locale checks (ECCS Q9) | M104 | No value is given |
-| Q68 | Is Claude Code only a permanent stance, and if not, which one or two pilot harnesses? (MKT Q1; ECCP Q-17; K410E Q5; EXT item 7) | M105 | Decide by the ADR of M105, after the gate |
 | Q69 | Validity period of organisation-profile fields, by field (K410B Q2) | M106 | No value is given |
-| Q70 | Which plugin owns the metric registry? (K410B Q3) | M106 | `foundry-business` |
 | Q71 | Is a Markdown subset acceptable for offline rendering, and which constructs are required? (K410B Q12) | M106 | Yes; the constructs the shipped templates use |
-| Q76 | The legal values the business analysis lists (its §6.3), including the Art. 50 date that differs in scope from M60's: who verifies them, and when? | M39, M60, M62 | `evidence-verifier` at S1 before any becomes data; neither Art. 50 date is asserted until then |
-| Q77 | Who owns the quarterly competitor watch: an agent, or the maintainer? (MKT Q6) | M91 | An agent runs the script; the maintainer reads the diff |
-| Q78 | Do the statusline and notifications live in `foundry-office` or in the kernel CLI? (ECCP Q-19) | M66 | `foundry-office`, opt-in and outside gates |
 | Q79 | Does the competitor register belong to `foundry-marketing` or `foundry-growth`? (K410B Q11) | M25 | `foundry-growth` already reads it; decide with M25 |
-| Q80 | Default significance and power for experiments, and excerpts and participants per research insight, or must each study state its own? (K410B Q5, Q6) | M31 | Each study states its own |
 | Q81 | May M71 gain domains, changing its "25 of 25" measure? (K410B Q8) | M71 | Rows in existing domains |
-| Q85 | First-wave languages for review packs: the order the analysis lists, or the order Track V interviews give? (ECCA Q1) | M104 | Track V's data |
-| Q86 | Confirm the items the analyses themselves declined (their appendices): cross-provider commands, payment-authority and scraping skills, personas and self-grading, composite scores, instinct export and promotion, and the others listed per analysis (ECCA Q7; ECCX Q9) | §9 | Confirm; each is in the limits page input |
-| Q87 | Accept the name risk (R25), or a legal read first; an own domain before M91? (MKT Q3, Q5) | M91, R25 | A legal read before M91 |
-| Q88 | Are unattended runs inside the mission, and should Track V test the need? (K410B Q9) | §9 | Ask in the M87 interviews |
-| Q89 | HIPAA: a published limit, or a research task for the US pack? (ECCS Q12) | §9, M89 | A published limit until US healthcare research exists (D41 makes healthcare a priority; the research on `research/consulting-industries` is expected to answer this.) |
 | Q90 | Reconcile the PLANNED verdicts on M35 in the skills analysis with the security analysis before either is decided (ECCS Q13) | M35 | At the Phase 3 opening |
-| Q92 | Does a data engineer pass the owner test for `foundry-data`, or is it a new plugin? (K410E Q10) | §9 | Decide with the plugin map at the Phase 2 gate |
 | Q96 | Do over-the-air update rules join M54 or `foundry-mobile` scope? (ECCA Q10) | M54 | M54 |
-| Q100 | Should the F12 to F14 limits of the business analysis (no personas, no legal advice, no personal productivity) be on the first screen or on the limits page? (K410B Q10) | M89, M90 | The limits page |
 
 *The project-graph plugin (M107, M108, M109; questions of `graphify.md` §7).*
 
 | # | Question | Blocks | The planner's view, if asked |
 |---|---|---|---|
-| Q108 | Should `foundry-graph` get an exception to the zero-dependency rule, for a parser library, through an `AUTHORING.md` change and an ADR? (its Q2) | M107, M108 | No: three tiers instead, with the loss stated |
 | Q109 | For the token measurement: how many questions, on which repositories, what paired difference with what floor on correctness may be described as "the graph reduces tokens", and who approves the cost? (its Q4) | M107 | No wording until a run exists; the maintainer approves the printed envelope, as for M84 |
-| Q110 | May the kernel CLI gain a generic dispatch so that an enabled plugin serves `foundry <name> …`, or does the plugin keep its own entry point? (its Q5) | M107 | The plugin's own entry point first; a dispatch is a kernel change with its own review |
 | Q111 | Values for the graph keys that have none (file, graph and query budgets, impact depth, gate threshold, viewer and report limits, debounce, the fixture sizes and the time and memory budgets) (its Q6) | M107, M108 | None is invented here; criteria use test inputs |
-| Q112 | Is the graph artefact untracked by default, with tracking a team choice? Tracked or not in Foundry's own repository? (its Q7) | M107 | Untracked by default |
-| Q113 | M66's event allowlist records no file path. A live overlay of agents on the project map would need one. Acceptable, and under what allowlist? (its Q8) | M108, M66 | No live overlay until `privacy-engineer` answers; a static map only |
-| Q114 | Is `foundry-graph` the name? Plugin names are never renamed (its Q9) | M107, §3 | Decide before the first commit of the plugin |
 | Q115 | REQ-ECCA-015(b) (a token-bounded map with a drift check, in M93) and REQ-GRAPH-019 and -028 are one need. Which owns the box? (its Q10) | M93, M108 | REQ-GRAPH-019 implements it; M93's as-built inventory reads the map when the plugin is enabled and works without it |
 | Q116 | Which languages first for external indexes, and which index formats may be read? (its Q11) | M108 | An ADR from `tech-scout`; the order Track V interviews give |
-| Q117 | Is the blast-radius gate a category of the security-levels ADR (M97), or does it keep its own key? (its Q12) | M108, M97 | Its own key, default off, declared in M95's registry |
 | Q118 | Below what measured precision or recall of `matched` edges does the symbol tier ship off by default? (its Q13) | M108 | Measured and published first; the floor needs the maintainer's number |
 | Q119 | May a kernel agent (`context-broker`) name a command of an incubating plugin, or must the broker change wait until the plugin is stable? (its Q14) | M107 | It may, provided it works unchanged without the plugin, which a test asserts |
 | Q120 | Wording and place of the prior-art credit to graphify, and does `licence-analyst` review the analysis given the licence change it recorded? (its Q15) | M107, R39 | One credit on the plugin's page; the review before the first commit |
@@ -8960,37 +9479,31 @@ are questions, and neither is the other. Always write the letter.
 
 | # | Question | Blocks | The planner's view, if asked |
 |---|---|---|---|
-| Q121 | When does M109 start: with M108, after it, or after the Track V gate? D32 puts the 29 capabilities in the roadmap and does not order them | M109, §5.14.1 | After M108 for what extends it; the outward capabilities last, after M95's layers and locks exist |
-| Q122 | After D30, which plugins do V12's budget, the arms of M83 and M84 and M88's figures cover: the three D23 named, or every department the home shows? | V12, M83, M84, M88 | The three, named as a set, with a second published figure for everything enabled |
-| Q123 | After D30, which sentence do V2 (message) and V5 (substitution) test: the mission, the proof ("rules applied, not suggested"), or both? Both tests were written against the D22 sentence and neither has a datum | V2, V5 | Both, recorded separately, decided before the first interview |
-| Q124 | REQ-GRAPH-045 is the source's hosted product for continuous graphs. Does Foundry operate a hosted service, or does it only make continuous graphs run on the user's own machines? §9 has excluded a hosted service since revision 2 | M109, §9 | The user's own machines; a hosted service is a separate decision with a threat model |
 | Q125 | REQ-GRAPH-046 and -047 save answers and build lessons from them. Is entering them as memory candidates, with no store inside the graph, the capability the maintainer asked for? | M109, M102 | Yes: one memory model |
-| Q126 | REQ-GRAPH-052 names installers for sixteen other assistants, and D24 allows one or two pilot harnesses after the gate. Which governs? | M109, M105 | D24: harness by harness, on M105's matrix |
 | Q127 | REQ-GRAPH-056 (non-Latin tokenisation) needed a segmentation package in the source. Standard library only, or an exception to the zero-dependency rule? | M109, Q108 | Standard library, verified on the M04 matrix first |
-| Q128 | How fine is the consent D32 requires for a capability that sends: each send, each session, or once per project in a configuration layer? | M109 | Once per project to enable, and the destination shown at each send |
-| Q129 | D30's home shows all departments. Thirteen plugins exist and twelve more are planned. Are planned departments shown, marked as planned, or only what is installed today? | M90 | Only what the marketplace holds, each with its status marker |
-| Q130 | Does M82 ship as the next patch, before Phase 1 closes, and is T7 widened to `guard-write` and to writes made through the shell? Accepting both pauses feature milestones (T7's response), which conflicts with "Phase 1 close-out first" (revision 2d, open item 6) | M82, T7 | Yes to both: a gate bypass is a `sev:1` |
-| Q131 | D39 names the departments and Phases 2–5. Does it also release multi-harness work (M105, and the installers of REQ-GRAPH-052) from the Track V gate, or does D24's limit of one or two pilot harnesses after the gate still hold? | M105, M109, the Track V gate | D24's limit holds: a harness is not a department |
 | Q132 | The kill and pivot rules of §5.13.1 say "breadth stays closed" and "Phases 2–5 stay closed". After D39 the departments are being built. What does a kill or a pivot change for department work in flight: nothing, a pause, or a stop? | §5.13.1, T13 | A pause of new department milestones, decided before the first datum of V1 |
 | Q133 | §2.2 says a milestone that adds an agent without a check its agent calls does not pass its gate, and cites `fact-0019`, which D40 supersedes. Does that sentence still block, or is it replaced by the usage-signal rule of §2.7? | §2.2, every department milestone | It still blocks: D40 allows role agents, it does not exempt them from a check |
-| Q134 | D41 makes every service line a priority, and one person reviews everything. In what order is review time given when several departments are ready at once? | every phase, R43 | By what unblocks the most downstream work (§5.11), then by what a Track V tester would meet first |
 
 *Raised by revision 2g: the consulting-firm departments (questions of the six analyses, deduplicated).*
 
 | # | Question | Blocks | The planner's view, if asked |
 |---|---|---|---|
-| Q137 | `engagement.v1` is the name M34 gives the signed authorization for offensive work. The firm's word for a piece of work is also "engagement". Is the new record `mandate.v1`, or is M34's unpublished contract renamed? (operating-model Q1) | M110, M34 | `mandate.v1`; M34 keeps its name |
 | Q138 | **The thresholds the analyses left without a value.** The usage window and the dormancy period of a role, and when an unused role is retired (finance Q6, strategy QS-05, market Q-MKT-03, industries Q10, operating-model Q9); days before a parked handoff is overdue; which sign-offs gate at `solo`; the mode of each decision point per scale; recurrences before a cause is listed; the session-start token bound of the mandate layer (operating-model Q4 to Q8); review and claims strictness per scale, and the owner's numbers of the strategy cases (QS-06, QS-10); whether a number may be marked as not a claim (QS-07); spend tolerance, the promotion price floor, the assistant's turns before a human, the minimum responses for an experience metric (Q-MKT-08 to -11); the size of a role lens and `freshnessDays` (industries Q8, Q15) | M110 to M114 and every department | None is invented here; a check that needs one exits 2 until it is set |
-| Q139 | Do the firm-layer files and the engagement office live in `foundry-core`, or in `foundry-business`, which is off by default at `solo`? Is the independent quality reviewer a kernel agent? (strategy QS-04; operating-model Q10, Q16) | M110, M111 | Machinery in `foundry-core`; the office in `foundry-business` |
-| Q140 | Are mandate records and advisory case files tracked in git? Tracking keeps the trail and puts the request text into the history of a repository that may be public (operating-model Q13; strategy QS-09) | M110 | Tracked by default; the owner may ignore them |
 | Q141 | Where two analyses specify the same mechanism with different fields (the work record, the department registry, the independent reviewer, the professional boundary, the usage signal, the overlaps of the market analysis with others), which text becomes the requirement? (operating-model Q18; strategy QS-08, QS-12; market Q-MKT-18) | M110 to M113 | The operating-model analysis's, since the firm layer is its subject, extended with the fields the others need |
-| Q142 | Who is the named practitioner per profession, and the sector practitioner per industry, that reviews a regulated department before it leaves `incubating`? Which jurisdictions are the first entries of the reserved-acts register? Who settles the wording of the boundary notices? (finance Q9, Q12; industries Q12; operating-model Q12) | M112, M122 to M127, M132 to M134 | Track E reviewers (E1); the jurisdictions of the four first-wave legal packs |
 | Q143 | Three behaviours of the pinned Claude Code version are unobserved: what a hook's `ask` does under each permission mode, whether a command or a hook can learn the session id, and whether hook input for an MCP tool carries the calling agent's type (operating-model Q3, Q14, Q19) | M110, M111 | Three spikes, each recorded as a `constraint` fact, before the boxes that need them |
 | Q144 | Contract questions: does `workpaper.v1` wait for M63; may `brief.v1` and a journey file enter the kernel's schema directory, which `1.0.0` freezes; one new pack version for both the industry kind and M104's stack kind, or two; which carrier holds a change record, and are platform packs a pack kind? (finance Q11; market Q-MKT-07, -12; industries Q4; technology Q4, Q5) | M113, M117, M118, M128, M130, M132 | One pack version for both kinds; the other contracts decided with M63 |
-| Q145 | Several firms refused automated retrieval and are absent from the analyses, and the notes behind the operating-model analysis are outside the repository. Are the firms read another way, and are the notes committed? (finance Q10; technology Q11; strategy QS-11; market Q-MKT-02; industries Q1; operating-model Q17) | the completeness of the inventories | Accept the absence and state it; commit the notes |
-| Q146 | May new agents be added to plugins that are stable, given that §2.5 forbids removing a stable asset later? Do the agents whose contract carries no verdict sign through a review device, or do their contracts change? (finance Q13; operating-model Q15) | every department hosted by a shipped plugin; M111 | New role agents enter as incubating assets; the contract question goes to M63 |
-| Q147 | Department questions: does tax stay inside `foundry-accounting`; who owns data engineering (Q92); how `security-lead` relates to `security-architect` and `detection-engineer` to M38; which platform family first; which command categories count as a production deploy; the hosts of customer experience, commerce and communications, and seven departments in one marketing plugin; may synthetic respondents ever be generated; is the list of fourteen industries closed; is a legal pack for the promotion of medicines and devices wanted first; does a release with no trace run block or only report; and which of two official dates of the machinery regulation is the application date, to be read by `evidence-verifier` (finance Q3; technology Q2, Q6 to Q9, Q12; market Q-MKT-04 to -06, -14, -15; industries Q6, Q7, Q11, Q14) | M115 to M134 | Each is answered when its milestone starts; none is assumed |
-| Q148 | The roadmap sync creates one issue per milestone, and the workflow's ceiling is 60 writes per run. Revision 2g's plan is reported in §11. If a plan exceeds the ceiling, is it applied in two runs, or by a deliberate bulk run? | §5.12 | Two runs; the ceiling stays |
+| Q147 | Department questions still open after revision 2i (tax, data engineering, synthetic respondents and the industry list are answered by D99, D86, D97 and D98): how `security-lead` relates to `security-architect` and `detection-engineer` to M38; which platform family first; which command categories count as a production deploy; the hosts of customer experience, commerce and communications, and seven departments in one marketing plugin; is a legal pack for the promotion of medicines and devices wanted first; does a release with no trace run block or only report; and which of two official dates of the machinery regulation is the application date, to be read by `evidence-verifier` (finance Q3; technology Q2, Q6 to Q9, Q12; market Q-MKT-04 to -06, -14, -15; industries Q6, Q7, Q11, Q14) | M115 to M134 | Each is answered when its milestone starts; none is assumed |
+
+*Left open by revision 2i: three names, and three points the answers did not settle.*
+
+| # | Question | Blocks | The planner's view, if asked |
+|---|---|---|---|
+| Q149 | What is the name of the data-engineering plugin (D86)? Plugin names are never renamed. | M115, §3.3 | No name is offered here; the maintainer's word |
+| Q150 | What is the name of the tax plugin (D99)? Plugin names are never renamed. | M123, §3.3 | No name is offered here; the maintainer's word |
+| Q151 | What is the new name of M34's signed authorization for offensive work, now that "engagement" names the firm's work record (D94)? | M34, §4.6, M110 | No name is offered here; decide before either contract is published |
+| Q152 | M135 and M136 are added by revision 2i with no start. Do they start now, as D39 starts everything else, or after the milestones they depend on (M95, M101, M111)? | M135, M136, §5.14.1 | The register reconciliation of M135 now; anything paid, outward or unattended after M95 and M111 |
+| Q153 | D53 names eleven departments in its build order. Where do enterprise platforms (M118), people and change (M120), operations and sustainability (M121), risk (M125), deals (M126), customer experience (M130) and research (M131) sit? | §5.14.1, M118 to M131 | Each with the service line D41 puts it in |
+| Q154 | D57 sets V12's ceiling at 5,000 eager tokens. What is the kill figure at the launch commit, which was 1,500 against a ceiling of 1,000? | V12, M88 | The same ratio, 7,500; decide before the first V12 datum |
 
 ### 7.3 Research unknowns carried forward
 
@@ -9120,22 +9633,22 @@ orchestration finding.
 | W-51 | Business departments: no marketing, sales, support, HR or procurement asset ships; no shared organisation profile; metrics defined per check; decisions recorded but not deliberated; no evidence binding for questionnaire answers; no experiment pre-registration; no company copy gate; clocks for three regimes only; artefacts are Markdown only; figures depend on exports the user saves | S3 | K410B F1 to F9, F15, F17 | after the gate: M106, M24 to M33, M39 | §9 row "Phase 2 department expansion"; Tier 0 states its read time |
 | W-52 | The action ledger can be edited after the fact without detection; Foundry has no signed audit log | S2 | K410B F10; MKT 6 | M99 | limit 17 |
 | W-53 | Sector schemes, executive personas, legal advice and personal-productivity assets are not covered | S4 | K410B F11 to F14 | **not planned** for personas, legal advice and personal productivity; sector verticals are a priority since D41 and land when `research/consulting-industries` merges | limit 12; §9 |
-| W-54 | Engineering gaps with no owner: live cloud-tenant posture, data pipelines, feature flags, chaos experiments, technical-debt register, a Helm linter, ATLAS mapping of AI-security findings, mobile over-the-air update policy | S3 | K410E W-F9 to W-F12, W-F17; ECCA F11 | i18n in M104; the rest declined (§9) or open (Q92, Q96) | limit 12 |
+| W-54 | Engineering gaps with no owner: live cloud-tenant posture, data pipelines, feature flags, chaos experiments, technical-debt register, a Helm linter, ATLAS mapping of AI-security findings, mobile over-the-air update policy | S3 | K410E W-F9 to W-F12, W-F17; ECCA F11 | i18n in M104; the rest declined (§9) or open (Q92, closed by D86, Q96) | limit 12 |
 | W-55 | Activation measurement costs money and depends on the vendor CLI's behaviour | S3 | K410E W-F15 | **cannot be removed** | each result carries its CLI version and its priced envelope |
-| W-56 | Presence: no observed users, no demo, no number on the first screen, no distribution advantage, and a crowded name | S2 | MKT 1, 10; R25 | Track V (M86, M90, M91) | R25 accepted; Q87 |
+| W-56 | Presence: no observed users, no demo, no number on the first screen, no distribution advantage, and a crowded name | S2 | MKT 1, 10; R25 | Track V (M86, M90, M91) | R25 accepted; Q87, answered as proposed |
 | W-57 | Foundry is not different where it is most visible: a first-party plugin has the "no stop without tests" idea as an example rule and an open rule format; a first-party security reviewer ships enabled; destructive-command guards are a crowded niche with larger, multi-harness projects | S2 | MKT 2, 3, 4, 5 | the M83 comparator arm; M98 | stated on the "Compared with" page (M90) |
 | W-58 | Contracts were never stressed by a Foundry run, and the compatibility promise is undocumented | S2 | EXT item 5 (issues #12, #13); E2 | E2; M64 | Track E is open |
 | W-59 | `guard-bash` cost grows with command length; `stop-verify` reads the whole transcript to keep its tail | S4 | BP D5, D6 | M94 (D6); D5 tracked by M100's bench | — |
 | W-60 | The MCP server reports no timing | S4 | BP G5 | M100 | — |
-| W-61 | The evidence behind this revision is thin in known ways: desk research, one labeller, one machine and operating system, third-party numbers unverified, the growth channels of the largest projects not found | S3 | MKT 12; BE and BP caveats | a second labeller (Q52); the M04 matrix for performance; Track V for users | every figure is quoted with its caveat |
+| W-61 | The evidence behind this revision is thin in known ways: desk research, one labeller, one machine and operating system, third-party numbers unverified, the growth channels of the largest projects not found | S3 | MKT 12; BE and BP caveats | a second labeller (Q52, answered as proposed); the M04 matrix for performance; Track V for users | every figure is quoted with its caveat |
 | W-62 | The 324 requirements are not contract-validated, none has a test, and the traceability grep of `write-requirements` does not match the new id formats | S3 | ECCP §7.2; K410B §7.1 | first step of each milestone: validate its requirements and tag its tests | the register states that no row is validated |
 | W-63 | A schema-valid artifact is not a correct artifact | S3 | EXT item 1 | **cannot be removed** | limit 14, permanent |
 | W-64 | The transcript format that receipts and usage ingest read is observed, not documented by the vendor | S3 | EXT strengths note; R36 | **cannot be removed** | fixtures per supported version; T14, T20 |
 | W-65 | Foundry has no structural model of a project: orientation is Glob and Grep, the protected-path gate matches patterns only, and nothing computes what a change touches | S3 | GRAPH F1 | M107, M108 | — |
-| W-66 | The zero-dependency rule rules out a real parser: standard-library edges are pattern matches that can be wrong in both directions, and the first slice serves JS/TS while Foundry's audience is wider | S3 | GRAPH F2, F3 | **cannot be removed** inside the rule; M108's importers reach other languages through the user's own tools | the plugin's limits, with measured precision and recall; Q108 |
+| W-66 | The zero-dependency rule rules out a real parser: standard-library edges are pattern matches that can be wrong in both directions, and the first slice serves JS/TS while Foundry's audience is wider | S3 | GRAPH F2, F3 | **cannot be removed** inside the rule; M108's importers reach other languages through the user's own tools | the plugin's limits, with measured precision and recall; Q108, closed by D87 |
 | W-67 | The graph's headline benefit is unproven until a paid run, and the measurement depends on a usage source Foundry does not control | S2 | GRAPH F4, F9 | M107's measurement; M88's 2e boxes | no sentence about tokens before a run file; the verdict may be could-not-measure |
 | W-68 | A dirty list fed by a Write or Edit hook misses writes made through the shell | S3 | GRAPH F5 | M107 checks freshness at query time; M82 | the hook is an optimisation, stated as such |
-| W-69 | The kernel CLI cannot dispatch a subcommand to a plugin | S4 | GRAPH F6 | Q110 | the plugin's own entry point until decided |
+| W-69 | The kernel CLI cannot dispatch a subcommand to a plugin | S4 | GRAPH F6 | Q110, closed by D88 | the plugin's own entry point until decided |
 | W-70 | Whether `context-broker` uses the graph is behaviour, not enforcement | S3 | GRAPH F7 | **cannot be removed** (a hook blocking raw reads was considered and rejected) | lookups per briefing are counted and published |
 | W-71 | The blast-radius gate makes no decision when the graph is missing or stale, so deleting the graph silences it | S2 | GRAPH F8 | **cannot be removed** while the graph is a derived cache; M108 records the event and `doctor` shows it | declared in M95's registry and on the limits page |
 | W-72 | Grouping by declared boundaries finds no cross-cutting subsystem, and name matching has no notion of meaning | S3 | GRAPH F10, F11 | **cannot be removed** without a model; the opt-in reading pass may add groups marked inferred | the plugin's limits |
@@ -9149,7 +9662,7 @@ orchestration finding.
 | W-80 | Ten accepted graph capabilities send content or a request off the machine, in a product whose stated first pain is trust and privacy | S2 | D32; R40 | **cannot be removed** (it is the requirement); M109 makes each explicit, consented and off by default | listed on the limits page with what each sends |
 | W-81 | Until revision 2g, no requirement for the consulting-firm departments (D38) existed in the repository | S3 | D38; Input ledger | **fixed by revision 2g** as far as requirements go: 276 are merged and indexed; none is built | — |
 | W-82 | Role agents can be written and never used: the fleet Foundry audited held only the rules a format or a check enforced | S2 | D40; `fact-0019`'s lesson; R44 | M103 (usage signal, unused-agent report) | reported at each release, by name |
-| W-83 | Every phase is current work at once for one reviewer (D39) | S1 | D39; R43; W-15 | not by a milestone; Q134 asks for the review order | M89 limit 9 |
+| W-83 | Every phase is current work at once for one reviewer (D39) | S1 | D39; R43; W-15 | not by a milestone; Q134, answered as proposed asks for the review order | M89 limit 9 |
 | W-84 | Foundry has no record of who asked for a piece of work, who decides, or whether it was accepted; no directory of departments; no sign-off matrix; no queue of what waits for the person | S2 | operating-model analysis, its baseline | M110, M111 | until then, the limits page says departments do not know of each other |
 | W-85 | Nothing stops a department's output from reading as an act reserved to a profession: `guard-claims` covers a founder's own marketing claims only | S1 | finance, strategy and industries analyses; D42 | M112 | each department's "never" line on its page; regulated departments stay `incubating` until a practitioner has reviewed them |
 | W-86 | Much of what the firms sell cannot be done by a coding agent or has no meaning at personal-project scale: the analyses mark 82 offerings OUT OF REACH in the three inventories whose totals were read (strategy 15, finance 11, industries 56), with 1 more in the operating-model rows | S3 | the analyses' verdict totals | **cannot be removed** | the limits page lists them from the analyses; "reproduces the departments" is never stated as "does everything a firm does" |
@@ -9224,7 +9737,7 @@ response within 7 days. Everything else is best effort. The policy is `SECURITY.
 | T4 | Regulatory | an instrument a pack cites is amended, or a dated `changes[]` entry or `expires` date passes | the scheduled data-expiry job (M44) | patch that pack before any other milestone in its plugin |
 | T5 | Evidence | the M13 decision rule fails in a stratum, or a shipped check's false-positive rate exceeds 10% on a real project (E1) | the eval report; E1 rows | descope per §4.1; demote the check to `review` |
 | T6 | People | the maintainer is inactive for more than 30 days, or the bus factor is still 1 at the Phase 3 gate | `git log` author count | freeze new plugins; re-plan capacity, which cannot be absorbed |
-| T7 | Security | any bypass of `guard-bash`, `guard-write` (whether it widens to writes made through the shell is Q130, open since revision 2d), the PowerShell gate, the connector gate or the engagement gate is found | a `sev:1` issue; a review finding | pause all feature milestones until the patch is released |
+| T7 | Security | any bypass of `guard-bash`, `guard-write`, including writes made through the shell (Q130, answered as proposed in revision 2i), the PowerShell gate, the connector gate or the engagement gate is found | a `sev:1` issue; a review finding | pause all feature milestones until the patch is released |
 | T8 | Platform | the oldest Node line in `node-lts.json` reaches EOL | `expires` | raise the floor and the matrix in the next patch |
 | T9 | Model line-up | a `models.json` entry passes `expires`, a vendor publishes a retirement date for a model an agent pins, or a spike fact about alias resolution is contradicted by a later release | `foundry models audit` in CI (M68) | patch the registry first; any model or effort change on a gated class waits for its eval diff |
 | T10 | Connector | a catalogue entry passes `expires`, or a connector's server, scopes or terms of service change | `checkedOn` and `expires` in `connectors.json`; `doctor` (M70) | re-run the §4.13 research questions for that entry; consumer checks fall back to Tier 0 until it is re-verified |
@@ -9235,13 +9748,15 @@ response within 7 days. Everything else is best effort. The policy is `SECURITY.
 | T15 | Token overhead (revision 2d) | a release raises a budgeted M88 figure above budget | `foundry tokens --budget` in CI | the release waits; trim first, or raise the budget only by a revision entry |
 | T16 | Parallel load (revision 2e) | two consecutive releases in which a box of §5.14 or of Phases 2–5 is ticked and no Track V box is, while Track V still has an unticked box that needs no other person | the checkbox recount at each release, §5.13 against §5.14 | pause every Phase 2–5 milestone and every §5.14 milestone except M92's normative boxes, M94 and M95's preflight until a Track V box is ticked; the maintainer decides whether D26 stands |
 | T17 | Parity scope (revision 2e) | the parity register grows by more than 10% of its rows (33 of 324) without a §11 entry, or a §5.14 milestone trips T2 | `grep -c '^\| REQ-' docs/requirements/parity-register.md` against 324; the T2 diff | a new revision before any new row is worked on; the lowest value-density cluster moves to §9 with a reason |
-| T18 | False blocks (revision 2e) | a gate's false-block rate on its benign corpus, or in a tester's pasted `foundry gates report`, exceeds the rate the maintainer sets (Q34); or any tester reports a block on text that was never executed | M100's corpora in CI; V3 and V4 records | that gate returns to `warn` in the next patch; no other gate default is raised until it is fixed |
-| T19 | First-party overlap (revision 2e) | the platform ships a first-party equivalent of a §5.14 milestone, or M83's comparator arm shows the first-party example rule denying the same cases Foundry denies | the quarterly watch (M91); the M83 run file | re-run V5's substitution test; revise the milestone or the headline as Q73 decides, before more is built on it |
+| T18 | False blocks (revision 2e) | a gate's false-block rate on its benign corpus, or in a tester's pasted `foundry gates report`, exceeds the rate the maintainer sets (Q34, closed by D63); or any tester reports a block on text that was never executed | M100's corpora in CI; V3 and V4 records | that gate returns to `warn` in the next patch; no other gate default is raised until it is fixed |
+| T19 | First-party overlap (revision 2e) | the platform ships a first-party equivalent of a §5.14 milestone, or M83's comparator arm shows the first-party example rule denying the same cases Foundry denies | the quarterly watch (M91); the M83 run file | re-run V5's substitution test; revise the milestone or the headline as Q73, answered as proposed decides, before more is built on it |
 | T20 | Receipt derivation (revision 2e) | a Claude Code release changes the transcript shape that receipts or usage ingest read, so that a fixture transcript of that version fails to parse | the M83 replay and the M88 golden fixture in CI, on every validator-pin bump | fix-forward first (as T3); until fixed, the receipt gate reports "cannot derive" and falls back to the level its configuration names, never silently to allow |
 | T21 | Consent (revision 2f) | any outward capability of M109 is found sending without a recorded consent, on by default, or switched on by a credential in the environment | the M109 consent tests in CI; an issue | treat as `sev:1`: that capability is disabled in the next patch and stays off until its test exists |
 | T22 | Configuration barrier (revision 2f) | an agent write to any configuration layer is found to pass ungated while `enforcement` is on | a `sev:1` issue; a review finding; the M95 gate tests | as T7: pause feature milestones until the patch is released; no configuration layer ships while such a hole is open |
 | T23 | Firm layer first (revision 2g) | a box of a department milestone (M115 to M134) is ticked in a release while M110 has no ticked box, or a second record of work, registry of departments or usage count appears outside the firm layer | the checkbox recount per milestone at each release; `validate-assets` on a second `departments.json` | stop that department's milestone; move the duplicated mechanism into its firm-layer home before anything else in the department ships |
 | T24 | Professional boundary (revision 2g) | any department output, page or generated document is found stating a professional opinion, a compliance result or a certification, or naming a consulting firm in public text | `claims-lint` (M112); a grep over `README.md` and `site/src`; an issue | treat as `sev:1` (as T12): the department returns to `incubating` and the wording gate is patched first |
+| T25 | Unattended authorisation (revision 2i) | an unattended run performs an outward, paid, irreversible or regulated action with no pre-authorisation record for that run | the M136 tests in CI; the action ledger; an issue | treat as `sev:1` (as T21): unattended runs are disabled in the next patch and stay off until the test exists |
+| T26 | Rule-message injection (revision 2i) | one confirmed report that a rule message of a cloned repository steered a session (R49) | an issue; a tester record | the maintainer decides D77 again before the next release; the limits page is updated in the same patch |
 
 **Rollback when a trigger fires:**
 
@@ -9256,6 +9771,9 @@ response within 7 days. Everything else is best effort. The policy is `SECURITY.
   parked. Gates it has already shipped stay at `warn` (they ship there by default), and the
   shrinking allowed-sites list of M92 is frozen at its current length: no reference is put back.
   The M84 pilot, once started, is finished or voided as a whole; a partial pilot yields no figure.
+- **Revision 2i work in flight.** An unattended run in flight when T25 fires is stopped; the
+  actions it had not performed wait for a person, and its pre-authorisation is not carried to
+  another run.
 - **Who decides.** **The maintainer (fedcal).** Every trigger that fires is recorded as a `decision`
   fact through `memory_write`, with `supersedes` pointing at the previous roadmap decision. This
   file then gets a dated revision section in §11.
@@ -9275,34 +9793,34 @@ response within 7 days. Everything else is best effort. The policy is `SECURITY.
 | Runnable checks for ISO 14001, 45001 and 50001 | **insufficient evidence of value**: not repository-observable (research-04 §3.5) | `site.*` facts show a real user needs them and an evidence source exists |
 | ISO/IEC 330xx beyond 33001/33002 | **insufficient evidence of value**: not researched | an E1 user asks for process assessment |
 | Kotlin Multiplatform, .NET MAUI, Xamarin | **beyond planning horizon** | M49 and M53 are stable |
-| Automatic skills learned from logged prompts (ECC "instincts") | **deliberately deferred trade**: a privacy and injection risk. M09 keeps corrections as reviewed candidates only. | never automatically. Only through `memory-curator`. **Note (revision 2e):** M102 derives learning *candidates* from Foundry's own counted events, reads no prompts and installs nothing; whether that is outside this row is Q57. |
+| Automatic skills learned from logged prompts (ECC "instincts") | **deliberately deferred trade**: a privacy and injection risk. M09 keeps corrections as reviewed candidates only. | never automatically. Only through `memory-curator`. **Note (revision 2e):** M102 derives learning *candidates* from Foundry's own counted events, reads no prompts and installs nothing; whether that is outside this row is Q57, answered as proposed. **Revision 2i:** it is outside this row. **D72** adds one automatic case: a correction repeated 3 times in distinct sessions becomes a rule without the curator. Nothing else is learned automatically, and no prompt is read. |
 | Foundry-authored MCP servers for platforms with no server | **deliberately deferred trade**: each one is a credential-holding network component the kernel would have to maintain | a catalogue entry is `none`, a consumer check needs a live read, and a Tier 0 export has proved insufficient on a real project (E1) |
 | Reconciling measured token usage against the vendor's invoice | **insufficient evidence of value**: `foundry-economics` already prices usage from `pricing.json` | a real project reports a gap between `ai-spend-report` and its bill |
-| A web dashboard or hosted service for Foundry data | **deliberately deferred trade**: the network surface and data custody. M66 stays local-only: 127.0.0.1 and an in-process mod pane. | after 1.0, with a threat model **Note (revision 2e):** the M66 extensions of revision 2e stay inside this row: loopback only, read-only, nothing hosted. **Note (revision 2f):** REQ-GRAPH-045 (hosted continuous graphs, accepted by D32) meets this row; which governs is Q124. |
+| A web dashboard or hosted service for Foundry data | **deliberately deferred trade**: the network surface and data custody. M66 stays local-only: 127.0.0.1 and an in-process mod pane. | after 1.0, with a threat model **Note (revision 2e):** the M66 extensions of revision 2e stay inside this row: loopback only, read-only, nothing hosted. **Note (revision 2f):** REQ-GRAPH-045 (hosted continuous graphs, accepted by D32) meets this row; which governs is Q124, answered as proposed. **Revision 2i:** this row governs. No hosted service; continuous graphs run on the user's own machines (M109). |
 | A pack or runnable checks for every catalogued standard | **insufficient evidence of value**: most of the long tail is `repoObservable: none`, and a pack with no evidence source can only report `undetermined` (§4.14.1) | a real user (E1) adopts the standard and an evidence source exists for at least one control |
 | Sector-specific standards: medical-device software, automotive functional safety, industrial control security, food safety, aerospace and medical-device quality systems | **beyond planning horizon**: none was researched, and each needs a sector practitioner | an E1 project in that sector asks for it **Note (revision 2f):** D41 makes industry verticals a priority, healthcare and robotics named. This row stays until `research/consulting-industries` merges and a revision entry says which of these sectors it covers; nothing is asserted here about any of them. **Revision 2g:** healthcare and robotics are M133 and M134, as packs that reference these standards and contain none of them; **Revision 2g-a:** an industry is a pack (D43). |
 | National adoptions of international standards (UNI, BSI, DIN, AFNOR and others) and national accounting standards beyond IT, EU, UK and US | **beyond planning horizon** | the first-wave catalogue rows are researched and an E1 project needs one |
 | Certification-scheme rules (accreditation mandatory documents, audit-day calculation, transition rules set by accreditation bodies) | **blocked by unresolved dependency**: none was read; research-04's IAF source returned 404 | a scheme document is read at S1 and a readiness user needs it |
 | Acting as, or replacing, the auditor or certification body: sampling, opinions, certificates | **deliberately deferred trade**, permanently: Foundry prepares evidence and never certifies (§10, `fact-0006`) | never |
 | Shipping or reproducing the text of a standard, or a licensed copy | **deliberately deferred trade**, permanently: copyright (§2.6 rule 2, R19) | never; users point checks at their own licensed copy |
-| Multi-harness waves beyond 1–2 pilot harnesses (revision 2d) | **deliberately deferred trade** (D24): every harness multiplies the surface and the support load before anyone has confirmed the pain | the Track V gate passes; a pilot-harness milestone is then added with its own research (none exists today) **Updated by revision 2e:** that milestone now exists as M105, still after the gate; the harness choice is Q68. **Note (revision 2f):** D39 does not name multi-harness work; whether it releases it is Q131. |
+| Multi-harness waves beyond 1–2 pilot harnesses (revision 2d) | **deliberately deferred trade** (D24): every harness multiplies the surface and the support load before anyone has confirmed the pain | the Track V gate passes; a pilot-harness milestone is then added with its own research (none exists today) **Updated by revision 2e:** that milestone now exists as M105, still after the gate; the harness choice is Q68, closed by D54. **Note (revision 2f):** D39 does not name multi-harness work; whether it releases it is Q131, closed by D54. **Revision 2i (D54):** Claude Code only for now; M105 stays in the roadmap and does not start. |
 | Phase 2 department expansion (M66, M18–M33) and Phases 3–5 (revision 2d) | **deliberately deferred trade** (D24): breadth for a segment not yet shown to exist | the Track V gate passes (§5.13) **No longer "not now": superseded by D39 (revision 2f).** The departments are current work. |
 | Standards milestones M71, M72 and M74–M81 (revision 2d) | **deliberately deferred trade** (D24); M73 stays in Phase 1 | the Track V gate passes **No longer "not now": superseded by D39 (revision 2f).** |
 | The ten extension plugins on the README or home first screen (revision 2d) | **deliberately deferred trade** (D23): breadth hides the headline mechanism | an extension plugin is promoted to stable and Track V-style evidence (a confirmed V1 for its own segment) exists **Superseded by D30 (revision 2f):** the home shows every department; this row no longer applies. |
 | Any "better work", "more secure" or "the only" wording (revision 2d) | **blocked by unresolved dependency**: M84 has no run file, and M82 and M83 have not passed | M84's verdict says so, and only in its words |
 | Renaming Foundry (revision 2d) | **insufficient evidence of value**: the crowding (R25) is measured only on GitHub and npm; web, trademark and domain checks were not run | V11 interactions show name confusion, or `foundry-legal` reports a trademark conflict |
 | Coexistence with an installed superpowers, detected and configurable (REQ-SP-005), and reading superpowers artefacts as an optional interop input (REQ-MKT-015) (revision 2e) | **deliberately deferred trade**, permanently (D28, D33): superpowers is removed totally, with no coexistence testing and no optional interop | never for superpowers. Name collisions with any third-party asset are still reported (REQ-ECCS-001, M103); reading another method's artefacts may be proposed again only as a new requirement after the Track V gate |
-| Recall over raw local transcripts (REQ-SP-030, REQ-ECCP-011) and a user-scope fact root in the home directory (REQ-ECCP-013) (revision 2e) | **deliberately deferred trade**: both widen the privacy surface, and trust and privacy is pain cluster #1 of Track V | after `1.0.0`, with a threat model, and the maintainer's answer to Q97 |
-| Unattended runs: governed scheduling (REQ-K410B-029), a stop path and a heartbeat (REQ-ECCX-020) (revision 2e) | **insufficient evidence of value**: whether they are in the mission is open (Q88) | a Track V interview or an E1 project shows a user running Foundry with no human present |
+| Recall over raw local transcripts (REQ-SP-030, REQ-ECCP-011) and a user-scope fact root in the home directory (REQ-ECCP-013) (revision 2e) | **deliberately deferred trade**: both widen the privacy surface, and trust and privacy is pain cluster #1 of Track V | after `1.0.0`, with a threat model, and the maintainer's answer to Q97, closed by D74 **No longer "not now" for raw-transcript recall: superseded by D74 (revision 2i).** It is in M102, indexed locally only. The user-scope fact root (REQ-ECCP-013) stays in this row. |
+| Unattended runs: governed scheduling (REQ-K410B-029), a stop path and a heartbeat (REQ-ECCX-020) (revision 2e) | **insufficient evidence of value**: whether they are in the mission is open (Q88, closed by D81) | a Track V interview or an E1 project shows a user running Foundry with no human present **No longer "not now": superseded by D81 (revision 2i).** Unattended runs are requirements in M136, with per-run pre-authorisation. |
 | Epic coordination across agents and people (REQ-ECCA-013); specialist reviewers for regulated, network-device and text-processing domains (REQ-ECCA-014) (revision 2e) | **insufficient evidence of value**: no user or interview has asked for either | a Track V interview or an E1 project names the need |
 | Code-level impact analysis with a downstream regression ledger (REQ-ECCS-012); post-deploy verification of a live target (REQ-ECCS-017) (revision 2e) | **no capacity in horizon** | M15 is released and a user asks for code-level impact; M94 has shipped and an E1 project deploys with Foundry **Revision 2g:** post-deploy verification returns as REQ-CONS-TECH-044 in M117 (D39), enabled only by the user. |
 | General cited research with a reproducible search log (REQ-ECCS-020); a systematic literature review mode (REQ-K410B-031); visual UI review with screenshot evidence (REQ-ECCS-029) (revision 2e) | **insufficient evidence of value**: `research-domain` and `ux-review` ship today | a user asks for the search log or the screenshots as evidence |
 | Feature-flag lifecycle checks (REQ-K410E-020); a technical-debt register from code signals (REQ-K410E-023) (revision 2e) | **beyond planning horizon** (flags) and **insufficient evidence of value** (debt register) | M54 (kill switch) is released; an E1 project asks for a debt register **Revision 2g:** the technical-debt register returns as REQ-CONS-TECH-002 in M115 (D39). |
 | Resilience experiments with abort criteria (REQ-K410E-021) (revision 2e) | **deliberately deferred trade**: an experiment that affects production needs the authorization model of M34 | M34 is released |
-| Data-pipeline engineering (REQ-K410E-024) (revision 2e) | **blocked by unresolved dependency**: no owner passes the plugin test yet (Q92) | the maintainer names the owner |
-| The items the analyses themselves declined: cross-provider commands that send code to other vendors; skills with payment authority, one-time-code reading or people scraping; executive personas and self-grading; composite readiness scores; instinct export, import and promotion; persuasion principles as a design method; and the others listed row by row in each analysis's appendix (revision 2e) | **deliberately deferred trade**: each conflicts with a pillar (evidence over claims, mechanisms over prompts, no data leaving the machine) | the maintainer names one to reopen (Q86); each is input to the limits page (M89) |
-| Stack packs, the pilot harness and the business shared context (M104, M105, M106), and the revision 2e boxes on M66, M24–M33, M39 and M71 (revision 2e) | **deliberately deferred trade** (D24, kept by D26): catalogue breadth | the Track V gate passes **Superseded in part by D39 (revision 2f):** M104, M106 and those boxes are current work; M105 stays here until Q131 is answered. |
-| The 29 graphify capabilities its analysis declined (`graphify.md` §3.3) (revision 2e) | **No longer "not now": superseded by D32 (revision 2f).** All 29 are requirements REQ-GRAPH-034 to -062 in M109. The row is kept so that the reversal can be read | not applicable; M109's order is Q121 |
+| Data-pipeline engineering (REQ-K410E-024) (revision 2e) | **blocked by unresolved dependency**: no owner passes the plugin test yet (Q92, closed by D86) | the maintainer names the owner **No longer "not now": superseded by D86 (revision 2i).** The owner is a new plugin (its name is Q149); the requirement lands in M115. |
+| The items the analyses themselves declined: cross-provider commands that send code to other vendors; skills with payment authority, one-time-code reading or people scraping; executive personas and self-grading; composite readiness scores; instinct export, import and promotion; persuasion principles as a design method; and the others listed row by row in each analysis's appendix (revision 2e) | **deliberately deferred trade**: each conflicts with a pillar (evidence over claims, mechanisms over prompts, no data leaving the machine) | the maintainer names one to reopen (Q86, closed by D84); each is input to the limits page (M89) **No longer "not now": superseded by D84 (revision 2i).** Every item is a requirement in M135, under D51 and the scraping boundary. |
+| Stack packs, the pilot harness and the business shared context (M104, M105, M106), and the revision 2e boxes on M66, M24–M33, M39 and M71 (revision 2e) | **deliberately deferred trade** (D24, kept by D26): catalogue breadth | the Track V gate passes **Superseded in part by D39 (revision 2f):** M104, M106 and those boxes are current work; M105 stays here: it does not start (D54, revision 2i). |
+| The 29 graphify capabilities its analysis declined (`graphify.md` §3.3) (revision 2e) | **No longer "not now": superseded by D32 (revision 2f).** All 29 are requirements REQ-GRAPH-034 to -062 in M109. The row is kept so that the reversal can be read | not applicable; M109 starts with M107 and M108 (D92, revision 2i) |
 | The breadth of the project graph (M108) (revision 2e) | **No longer "not now": superseded by D31 (revision 2f).** M108 starts after M107's token measurement and does not wait for the Track V gate | not applicable |
 | Firm functions that need more than one client: a conflict-of-interest register, utilisation targets for roles, commercial pricing of a mandate (REQ-CONS-ORG-043, -044, -045) (revision 2g) | **deliberately deferred trade**: the operating-model analysis records them as excluded; Foundry serves one person's projects | Foundry serves more than one client in one installation |
 | Connected devices and embedded firmware as a plugin of its own (`foundry-embedded`; REQ-CONS-TECH-080, -081) (revisions 2g and 2g-a) | **insufficient evidence of value** (D44): the technology analysis that named it records it as not to be built now, and no device project exists | a device project exists; until then the embedded roles are in `foundry-robotics` (M134) |
@@ -9337,7 +9855,8 @@ Asset counts stay excluded, as below.
   coverage (§2.2).
 - **A number of jurisdictions or controls.** A pack with more controls is not a more
   correct pack. Coverage of a catalogue says nothing about whether the guidance is right. That is
-  what practitioner review (E1) and `lastReviewed` are for.
+  what practitioner review (E1) and `lastReviewed` are for. **Revision 2i (D55):** neither is required
+  before a pack is stable; the notice of M112 says the guidance is not professional advice.
 - **Standards are the exception (maintainer decision D18, 2026-12-05).** The number of standards
   *covered* does count as progress, but only next to the flows that apply them with evidence, never
   instead of them. "Covered" is defined in §5.7: a researched catalogue row plus at least one
@@ -10108,6 +10627,132 @@ interleaved with the main line (§5.13). The printed numbers state an order, not
 
 **Left to the maintainer.** The Track V ordinals (above) can be overridden. The GitHub milestones are
 renamed by the next sync run with `--apply`, which this revision did not run.
+
+### Revision 2i, 2026-12-08: the open questions, answered
+
+**What caused it.** On 2026-12-08 the maintainer answered the open questions of §7.2 one by one,
+in an interactive session, after eight answers given earlier the same day that this file did not
+yet hold. No re-planning trigger of §8 fired. This entry is also the §11 entry that T17 asks for
+before the parity register grows.
+
+**Counts, taken by the scripts that wrote the tables.**
+
+| What | Count |
+|---|---|
+| Decisions added | **53** (D47 to D99): 8 from the earlier answers (D47 to D54), 45 from the session |
+| Questions closed in full | **83**: 45 by a decision, 38 answered exactly as this file proposed (no decision row) |
+| Questions closed in part | **2** (Q35: the threshold value stays open; Q147: the rest is answered when each milestone starts) |
+| Questions left open, unchanged | **31**: the 30 that were not asked, and Q132, which was in neither list |
+| Questions added | **6**: Q149 to Q151 (three names) and Q152 to Q154 (three points the answers did not settle) |
+| Open rows in §7.2 now | **39** |
+| Milestones added | **2** (M135, M136, in a new §5.16), both `target: unassigned` |
+| Boxes | **24** added to 18 milestones that have not started or stay under T2, each marked "Added by revision 2i"; **10** in §5.16; **2** removed (M112, M132); §5 goes from 730 to 762, with 81 ticked as before |
+| Plugins | **3** added to the plan (`foundry-workflow`, and two with no name yet): 33 becomes 36 |
+| Risks and triggers | R49 to R52; T25 and T26 |
+
+**How the text was changed.** Each sentence that stated a default, a host, a gate or a start that
+an answer changed was rewritten, and says which decision changed it. Each box that tested what an
+answer removed was rewritten and says "Changed by revision 2i". About 130 other references to a
+question that is now closed were annotated in place ("closed by D…" or "answered as proposed"),
+and the sentence around them was left as it was written. **The planner's additions, which the
+maintainer has not seen:** M135 and M136 as the homes of D84 and D81, and the questions Q152 to
+Q154.
+
+**What changed, by subject.**
+
+- **Disciplines.** The owned discipline skills move to a new plugin, `foundry-workflow` (D60), and
+  `tdd`, `design` and `debug` stay at `warn` permanently (D63). At `solo` a small change may skip
+  the plan and both approvals (D64). The TDD replay corpus is 100 sessions (D65). The five
+  supporting files and the sister plugins of superpowers are in scope (D59): M93, M94, M102.
+- **No professional-review gate.** A jurisdiction pack or a regulated department becomes stable
+  without a professional's review (D55). The box in M112, the box in M132 and the Owner line of
+  M115 to M134 say so. The "not professional advice" notice, the claims gate and `fact-0006` stay.
+- **The project graph.** `foundry-graph` is the name (D91); it gets a parser-library exception
+  through an `AUTHORING.md` change and an ADR, and the kernel stays zero-dependency (D87); the
+  artefact is tracked by default (D89); the kernel CLI dispatches to it and it keeps its own entry
+  point (D88); the live overlay of agents is accepted (D90); M109 starts with M107 and M108 (D92).
+  No hosted service: §9 stands.
+- **What the analyses declined** enters as requirements (D84), in M135. **Unattended runs** enter
+  as a requirement (D81), in M136, with a pre-authorisation per run.
+- **Memory.** Recall over raw transcripts (D74); a rule after 3 identical corrections (D72); no
+  automatic recap injection (D71); no fact retired on usage (D73); `fact-0004` deleted (D62).
+- **No usage measurement** of agents or skills (D52): removed from §2.7, M103, M110 and the last
+  box of every department.
+- **Rules and configuration.** Repository rules apply on first open, messages unfiltered (D77,
+  R49); rule packs at user scope (D78); Conventional Commits on by default (D75); a managed layer
+  now (D76); a tracked local file is ignored and `doctor` fails (D47); hook deadline and payload
+  cap freely configurable (D66).
+- **Measurement.** The eval pilot and the full run on the most capable model (D61); every plugin
+  enabled in V12, M83, M84 and M88 (D58); V12's ceiling 5,000 tokens, configurable (D57); no
+  hook-latency gate in CI (D67).
+- **Defaults.** Overlap policy `refuse` (D68); checkpoint required under context pressure (D69);
+  no default loop limit (D70).
+- **Trust.** Hash chain and external-key signing of the ledger for 1.0 (D79); keyless release
+  attestation through GitHub (D50); `foundry scan` and `doctor --security` (D80); one security
+  response commitment (D49); an agent always stops for outward, paid, irreversible and regulated
+  actions (D51).
+- **Catalogue.** All seven connectors (D56); review packs for all languages (D83); statusline and
+  notifications in the kernel and in the office (D82); a "planning" work class (D48).
+- **Departments.** The build order (D53); data engineering and tax as plugins of their own (D86,
+  D99); role agents added to stable plugins enter as stable (D95); "engagement" names the firm's
+  work record (D94); planned departments shown as planned (D93); the industry list open (D98);
+  synthetic respondents allowed and labelled (D97); HIPAA research started (D85).
+- **Unchanged by decision.** M105 stays in the roadmap and does not start (D54). The roadmap-sync
+  ceiling becomes 300 (D96), in the workflow's own commit.
+
+**The start-now table.** M109 goes from `open` to `now` (D92). M105 goes from
+`after-track-v-gate` to `later` (D54). M135 and M136 enter as `open` (Q152). Counts: `now` 128,
+`later` 5, `after-m107-measurement` 1, `open` 2.
+
+**Contradictions, each stated with the side that now holds.** None is resolved by deleting the
+older text; the "Superseded, not deleted" table of §7.2 has a row for each.
+
+1. **D51 against D55.** D51 keeps every regulated output "awaiting a professional"; D55 removes
+   the professional review before a pack or a department becomes stable. Both hold: the stop is
+   per output, the removed gate was per promotion.
+2. **D63 against the proof sentence of D22 and D30.** Disciplines at `warn` are advice, not rules
+   applied. The sentence holds for the gates that block, and for nothing else.
+3. **D72 against §9** ("never automatically, only through `memory-curator`"). D72 holds for a
+   correction repeated 3 times; §9 holds for everything else, and no prompt is read.
+4. **D74, D81, D84 and D86 against four rows of §9.** The decisions hold; each row says so and is
+   kept.
+5. **D87 against `fact-0002`.** The fact is restated: the kernel is zero-dependency, and
+   `foundry-graph` is the one named exception.
+6. **D62 against "a fact is never deleted by hand".** The rule holds; `fact-0004` is one named
+   exception.
+7. **D76 and D47 against ADR-0006.** The decisions hold; the ADR is not edited and needs a
+   successor.
+8. **D57 and D58 against the frozen V12 threshold** (§5.13.1 freezes thresholds before any data).
+   The change is made before V12 has a published datum and is the revision entry T15 asks for;
+   the kill figure is Q154.
+9. **D61 against D27 and D35** (the pilot's model). D61 holds for the model; the rest of both
+   stands.
+10. **D95 against §2.5.** No conflict of rule, a cost: a role agent that enters as stable cannot
+    be removed in a patch.
+11. **D52 against the mitigation D40 kept from `fact-0019`.** The usage signal is gone; the stated
+    reason per role agent stays.
+12. **D94 against M110's "mandate".** "Engagement" holds as the name of the record. The names in
+    M110 to M134 still print "mandate" until M34's contract has its new name (Q151).
+13. **The maintainer's own two answers** to Q11 (first "every control", then "none") and to Q124
+    (first "yes", then "no hosted service"). The later answer holds in both, and the closed table
+    says so.
+
+**What this revision did not do, and who does it.**
+
+- It edits no other file. `AUTHORING.md` (the planning row, the graph exception), the ADRs (a
+  successor to ADR-0006; the parser-library ADR), `SECURITY.md` and the site security pages, and
+  the sync workflow's ceiling are changed by their milestones or their own commits.
+- It writes no memory fact. `fact-0002` restated, `fact-0004` deleted, a `risk` fact for R49 and
+  the `decision` facts of this revision go through the memory tooling.
+- It does not edit the registers under `docs/requirements/`: the home of the five requirements
+  that leave §9, the ids of the declined rows (M135) and the "not adopted" marks (REQ-CONS-FIN-013;
+  the CI gate of REQ-BENCH-P-003) are written by their milestones.
+- It does not rename "mandate" to "engagement" in M110 to M134: that waits for Q151.
+- It does not set the names of two plugins (Q149, Q150).
+- Q138 was not asked and is left as it was; its usage-window part has no object since D52.
+
+**Version targets.** They follow ADR-0007: after patch `.10` the minor rolls over. No existing
+target is renumbered. M135 and M136 are `target: unassigned`. This file states no date for either.
 
 ### Revision 1, 2026-09-03
 

@@ -220,8 +220,8 @@ decision is once implemented.
 - Image shape for the chosen runtime: `container-engineer`.
 - CI authentication to the chosen provider: `pipeline-engineer`.
 - Detailed unit-economics modelling and forecasting: `foundry-economics`.
-- If `superpowers` is installed, run `superpowers:brainstorming` before narrowing to three
-  options — the failure mode here is anchoring on the first target someone named.
+- Apply Foundry's design discipline (AUTHORING.md section 7) before narrowing to three
+  options: elicit intent, list options and get approval before building — the failure mode here is anchoring on the first target someone named.
 
 ## Deliberately not covered
 

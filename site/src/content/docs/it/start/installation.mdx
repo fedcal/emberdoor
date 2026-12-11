@@ -18,7 +18,6 @@ richiede mai `npm install`: il kernel usa soltanto la libreria standard di Node.
 | Claude Code | **2.1.332** consigliata | Foundry usa `dependencies` in `plugin.json`, `workflows/`, la forma exec degli hook (`command` + `args`) con `statusMessage`, e gli eventi `SubagentStop` e `PreCompact`. Sono state controllate solo la 2.1.247, la 2.1.250, la 2.1.330 e la 2.1.332; vedi [Compatibilità](/foundry/it/reference/compatibility/). |
 | Node.js | **22+** | La CLI, il server MCP e tutti e dieci gli hook sono moduli ES che usano `node:fs`, `node:path`, `node:crypto` e `await` a livello di modulo. |
 | git | facoltativo | L'hook `SessionStart` riporta branch, numero di file modificati e ultimo commit. Senza git salta quel blocco senza segnalare nulla. |
-| [superpowers](https://github.com/obra/superpowers) | facoltativo | Foundry gli delega disciplina TDD, debugging sistematico e verifica del completamento invece di reimplementarli, e ripiega su una checklist ridotta quando non è presente. |
 
 <Aside type="caution" title="Node 22 è il limite verificato">
 La CI esegue i test unitari su ogni linea LTS di Node supportata, su Linux, macOS e Windows. Node 22 è la più vecchia. Le versioni precedenti non sono state provate. Se la CLI

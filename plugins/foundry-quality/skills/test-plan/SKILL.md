@@ -21,8 +21,8 @@ A plan whose `outOfScope` is empty has not been thought about. Reject it, includ
 
 ## When not to use this
 
-- You are about to write one test for one function → just write it (with
-  `superpowers:test-driven-development` if available).
+- You are about to write one test for one function → just write it (following
+  Foundry's test-first discipline (AUTHORING.md section 7)).
 - The suite is above a 1% flake rate → run `quarantine-flaky` first. Planning new tests onto
   an untrusted suite adds cost and no confidence.
 - You need load or soak coverage → that is `performance-engineer`, not this skill.
@@ -44,7 +44,7 @@ A plan whose `outOfScope` is empty has not been thought about. Reject it, includ
 | `risk.v1` with `impactEur` | optional | risk register |
 
 If there are no requirements, stop and produce them first — a test plan derived from code
-tests what the code does, not what it should do. Use `superpowers:brainstorming` if present.
+tests what the code does, not what it should do. Apply Foundry's design discipline (AUTHORING.md section 7): elicit intent, list options and get approval before building.
 
 ## Procedure
 
@@ -198,8 +198,8 @@ process.exit(missing.length?1:0);
 
 ## Degradation
 
-- **`superpowers` absent** → use `references/tdd-fallback.md` at the plugin root for the
-  reduced test-first checklist; state in the plan that the fallback was used.
+- **Reduced rules** → use `references/tdd-fallback.md` at the plugin root for the
+  reduced test-first checklist; state in the plan that it was used.
 - **No git history** → churn and fix-commit ranking unavailable; fall back to requirement
   priority and `risk.v1`, and mark the level allocation `confidence: low` in `goal`.
 - **Cannot run the suite** → record runtime as a target with `"measured": false` in the gate.

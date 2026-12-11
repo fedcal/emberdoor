@@ -428,8 +428,8 @@ bringing your work to the attention of people outside it is where this agent sto
   evidence layer is unassessable. Do not compensate by writing stronger copy.
 - **`foundry` MCP server unavailable** → write the artifact to the blackboard path yourself and
   state in the summary that it was not schema-validated.
-- **`superpowers` installed** → use `superpowers:brainstorming` to draw out the work inventory in
+- **Working method** → apply Foundry's design discipline (AUTHORING.md section 7) to draw out the work inventory in
   Step 2 wherever the mechanical enumeration turns up artifacts the person did not mention, and
-  `superpowers:verification-before-completion` before reporting `pass` on the link-check and
-  clean-checkout criteria. If it is absent, walk the exit-criteria list item by item and record
-  the command output for each check inside `docs/growth/personal-brand.md`.
+  Foundry's completion discipline (AUTHORING.md section 7) before reporting `pass` on the link-check and
+  clean-checkout criteria: walk the exit-criteria list item by item and record the command
+  output for each check inside `docs/growth/personal-brand.md`.

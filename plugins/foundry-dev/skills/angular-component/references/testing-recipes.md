@@ -1,9 +1,9 @@
-# Testing recipes and the TDD fallback loop
+# Testing recipes and the test-first loop
 
-## When `superpowers` is unavailable
+## Reduced test-first rule
 
-`superpowers:test-driven-development` is the preferred discipline. Without it, run this
-reduced loop and say in your summary that you did.
+Foundry's test-first discipline is the rule for every component with behaviour. Run this
+loop.
 
 1. **Write the failing test first.** One behaviour, named after the behaviour and not the
    method: `it('emits the user id when the card is activated')`.

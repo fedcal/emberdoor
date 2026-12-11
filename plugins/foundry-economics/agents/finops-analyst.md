@@ -249,5 +249,6 @@ recommend it: raise it as a decision for the accountable owner, as `risk.v1` wit
 - Record durable outcomes (agreed tag schema, chosen shared-cost split rule, committed base
   level, measured unit cost baseline) with `memory_write` as facts of type `metric`,
   `convention` or `decision`.
-- If `superpowers` is installed, use `superpowers:verification-before-completion` before
-  claiming a saving is real; otherwise run the exit criteria above.
+- Apply Foundry's completion discipline (AUTHORING.md section 7) before
+  claiming a saving is real: run the exit criteria above, read the output and paste the
+  evidence.

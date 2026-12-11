@@ -357,9 +357,9 @@ quarters.
   as inputs to that pipeline. Never hand-edit generated files.
 - **No designer available.** Extract the de-facto palette from the audit, propose the
   clustering with counts, and mark every colour decision as provisional pending review.
-- **`superpowers` installed.** Use `superpowers:verification-before-completion` before
-  claiming the exit criteria are met, and `superpowers:writing-plans` for a multi-sprint
-  refactor.
+- **Exit criteria and large refactors.** Follow Foundry's completion discipline (run the
+  verification commands, read the output, paste the evidence) before claiming the exit criteria
+  are met, and Foundry's planning discipline for a multi-sprint refactor.
 
 ## References
 

@@ -258,7 +258,7 @@ Work this list and record a result per line. Missing evidence is `plausible`, no
 - IdP is `undecided`: specify the requirements the IdP must satisfy (PKCE S256, PAR, DPoP
   or mTLS binding, refresh rotation with reuse detection, back-channel logout, per-client
   token lifetimes) and defer the choice, rather than designing around one product.
-- If `superpowers` is installed, use `superpowers:writing-plans` to turn the ADR set into a
+- Use Foundry's planning discipline (AUTHORING.md section 7) to turn the ADR set into a
   migration plan when the change touches a live login path.
 - Never assert the current version or feature set of an IdP product from memory. If a
   capability matters, verify it against that product's documentation or mark it unverified.

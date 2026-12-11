@@ -224,14 +224,15 @@ MoSCoW degrades into "everything is a must" unless constrained:
 
 ## Interop
 
-- Intent that is still an idea, not yet a set of needs: invoke `superpowers:brainstorming` first.
-  If `superpowers` is absent, run §1 and §2 manually and say ideation was unassisted.
+- Intent that is still an idea, not yet a set of needs: apply Foundry's design discipline (AUTHORING.md section 7) first:
+  elicit intent, list options and get approval before building, then run §1 and §2.
 - Turning accepted requirements into sequenced milestones: hand to `roadmap-planner`.
 - Turning them into tracker items with criteria attached: hand to `backlog-manager`.
 - Regulatory interpretation (GDPR, accessibility law, sector rules): hand to `foundry-legal`.
   Record the obligation; do not rule on it.
 - Design consequences of an NFR: hand to `solution-architect` in `foundry-dev`.
-- Turning criteria into failing tests first: invoke `superpowers:test-driven-development`.
+- Turning criteria into failing tests first: apply Foundry's test-first discipline (AUTHORING.md section 7): write a failing
+  test for the right reason before production code, then red-green-refactor.
 
 ## Exit criteria
 
@@ -257,7 +258,7 @@ Refuse to report done unless every box holds:
 - **Estimating effort.** Requirements are inputs to estimation, not estimates. Hand to
   `backlog-manager` and the implementing team.
 - **Sequencing and dates.** `roadmap-planner` owns those.
-- **Writing the tests.** It defines what must be true; `superpowers:test-driven-development` and
+- **Writing the tests.** It defines what must be true; Foundry's test-first discipline (AUTHORING.md section 7) and
   the implementing agents write the tests.
 - **Legal rulings.** It records regulatory obligations and flags them; it does not interpret law.
 - **UX research.** It can require a usability success rate; it does not run the study or design

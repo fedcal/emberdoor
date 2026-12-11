@@ -1,8 +1,8 @@
-# Brainstorm fallback: settling intent without superpowers
+# Reduced design rule: settling intent before any role shape
 
-Use this when the `superpowers` plugin is not installed, so `superpowers:brainstorming` cannot run.
-It is a reduced procedure: four steps that settle the intent before any role shape is drawn. It
-does not replace a full brainstorming session, and the skill says so in its report.
+This is Foundry's reduced design rule (AUTHORING.md section 7: elicit intent, list options, get
+approval before building). It is a short procedure: four steps that settle the intent before any
+role shape is drawn.
 
 ## Step 1 — State the intent in three sentences
 
@@ -37,8 +37,7 @@ resolved. It is `UNKNOWN`, and the role it affects is not created until it is an
 
 ## Output
 
-The reduced procedure produces three things, and the report names it as "reduced intent, no
-superpowers":
+The reduced procedure produces three things, and the report names it as "reduced intent":
 
 - the three intent sentences;
 - the non-goals;

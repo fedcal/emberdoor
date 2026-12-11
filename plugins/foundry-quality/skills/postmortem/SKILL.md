@@ -39,7 +39,7 @@ did not exist.
 - You want to determine accountability for a person → wrong instrument. This process is void the
   moment its output can be used against an individual, because the information stops flowing and
   you lose every future postmortem too.
-- You need to root-cause a failing test → `superpowers:systematic-debugging`.
+- You need to root-cause a failing test → Foundry's debugging discipline (AUTHORING.md section 7).
 
 ## Step 1 — Collect facts before opinions (within 24 hours)
 
@@ -161,10 +161,10 @@ fixes, how to escalate and to whom, and how to verify recovery.
 The runbook is linked from the alert that fires for this symptom. An alert without a runbook is a
 `finding.v1` against `observability-engineer`'s exit criteria.
 
-If `superpowers` is installed, use `superpowers:systematic-debugging` for the causal analysis in
+Apply Foundry's debugging discipline (AUTHORING.md section 7) for the causal analysis in
 step 3 — it is stronger than an ad-hoc five-whys and it produces the evidence trail this document
-needs. If absent, use `${CLAUDE_PLUGIN_ROOT}/references/tdd-fallback.md`
-§"Debugging without superpowers".
+needs. The reduced rule is in `${CLAUDE_PLUGIN_ROOT}/references/tdd-fallback.md`
+§"Reduced debugging rule".
 
 ## Step 6 — Review meeting
 

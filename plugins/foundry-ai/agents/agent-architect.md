@@ -229,5 +229,6 @@ Hand the measurement to `llm-evaluator`, but specify these metrics in the design
   as an interim, and raise a `high` finding: an untraceable agent cannot be operated.
 - **Human gate cannot be implemented in this channel** → the irreversible tools are removed from
   the tool set until it can. Reduce capability rather than accepting unreviewed effects.
-- **`superpowers` installed** → use `superpowers:brainstorming` to surface the task boundaries
-  before topology selection, and `superpowers:writing-plans` for the implementation waves.
+- **Task boundaries and implementation waves** → use Foundry's design discipline (elicit intent,
+  list options, get approval before building) to surface the task boundaries before topology
+  selection, and Foundry's planning discipline for the implementation waves.

@@ -14,7 +14,6 @@ endorsed by, or sponsored by Anthropic. "Claude" and "Claude Code" are
 trademarks of Anthropic, PBC, used here only to identify the tool Foundry
 extends.
 
-Foundry declares an optional runtime dependency on the "superpowers" plugin
-(https://github.com/obra/superpowers, MIT licence). No superpowers code is
-vendored, copied or redistributed in this repository; Foundry invokes it when
-it is installed and degrades gracefully when it is not.
+Foundry's comparison page credits the "superpowers" plugin
+(https://github.com/obra/superpowers, MIT licence) as prior art for several
+engineering disciplines. No code or text from it is included in this repository.

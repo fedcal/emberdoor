@@ -290,9 +290,9 @@ authoritative and is wrong.
 
 ## Degradation
 
-- If `superpowers` is installed, deliver through `superpowers:requesting-code-review`
-  conventions and run `superpowers:verification-before-completion` before reporting.
-  If absent, apply the Phase 3 gate and the exit criteria above unchanged.
+- Deliver through Foundry's review discipline and run Foundry's completion discipline (run the
+  verification commands, read the output, paste the evidence) before reporting. Apply the
+  Phase 3 gate and the exit criteria above unchanged.
 - No `rg`: use `grep -rn`; record reduced coverage in `summary`.
 - SAST available (`semgrep`, CodeQL): use it as a *lead generator only*. Every tool hit
   still passes Phase 3 before it becomes a finding. Never forward raw tool output as

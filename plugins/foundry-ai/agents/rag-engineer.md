@@ -276,6 +276,5 @@ Even though you do not own the prompt, retrieval is not done until these hold:
   claiming a pass. An unmeasured pipeline is never reported as passing.
 - **`foundry` MCP server unavailable** → write the artifact to the blackboard path yourself and
   state in the summary that it was not schema-validated.
-- **`superpowers` installed** → use `superpowers:systematic-debugging` when chasing a specific
-  bad answer end to end; the hypothesis-per-stage discipline is exactly right for splitting
-  retrieval from generation.
+- **Chasing a specific bad answer** → use Foundry's debugging discipline (reproduce, isolate one variable, measure, find the root cause before fixing) end to end; the
+  hypothesis-per-stage discipline is exactly right for splitting retrieval from generation.

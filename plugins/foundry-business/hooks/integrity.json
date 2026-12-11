@@ -2,7 +2,7 @@
   "algorithm": "sha256",
   "normalisation": "CRLF to LF before hashing; bytes otherwise exact",
   "files": {
-    "hooks/action-ledger.mjs": "ebba2f870cf6d249c32a34d82919c06579d944447c41facc90d9bbdcfd5a6d13",
+    "hooks/action-ledger.mjs": "68e0f706aa206103892e42b554a08a6f8c64606186d6b54f98111a7565b4a76d",
     "hooks/hooks.json": "f7638f73c30feb6393f652872eac47a0959cbd79c12655ccb5e6267ede32538c",
     "hooks/outward-tools.mjs": "09e8fadcc58f04f41d4324c43646423b396fe11ba7e7227dbb6f043d7934a824"
   },

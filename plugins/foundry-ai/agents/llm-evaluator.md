@@ -246,6 +246,6 @@ Worked method: `references/sampling-and-significance.md` in the `build-eval-suit
   and record the unjudged properties as a `risk.v1` with an owner.
 - **Judge model version cannot be pinned by the provider** → the suite is monitoring, not a gate.
   Say so in every report rather than pretending the number is stable.
-- **`superpowers` installed** → use `superpowers:verification-before-completion` before claiming
-  any improvement, and `superpowers:test-driven-development` when turning a reported failure into
-  a regression item: write the failing eval case first.
+- **Claiming an improvement or adding a regression item** → use Foundry's completion discipline (run the verification commands, read the output, paste the evidence) before
+  claiming any improvement, and Foundry's test-first discipline when turning a reported failure
+  into a regression item: write the failing eval case first.

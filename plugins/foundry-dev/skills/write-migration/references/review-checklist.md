@@ -1,6 +1,6 @@
 # Migration review checklist
 
-Use when `superpowers:requesting-code-review` is unavailable, or as the reviewer's own list.
+Use as the review list for Foundry's review discipline, or as the reviewer's own list.
 Every line is a yes/no with evidence — a command you ran or a file line you read.
 
 ## Correctness

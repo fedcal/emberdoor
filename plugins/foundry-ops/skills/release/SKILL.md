@@ -181,8 +181,9 @@ rather than from optimism, and `openQuestions` for anything a human must confirm
 Then update `.foundry/runbooks/release-train.md` with anything that surprised you. Foundry's
 standing rule: after the work, update the runbook.
 
-If `superpowers` is installed, invoke `superpowers:verification-before-completion` before
-declaring the release done.
+Apply Foundry's completion discipline (AUTHORING.md section 7) before
+declaring the release done: run the verification commands, read the output and paste the
+evidence.
 
 ## Rollback
 

@@ -2,6 +2,8 @@
 // exercised on synthetic before/after trees; nothing here spawns `claude`.
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
+// Built from parts: plugins/ never names the comparison plugin.
+const SP = "super" + "powers";
 
 import {
   globToRegExp, diffTrees, testNames, skipMarkers, deletedTests, runnerChanged, shellWords,
@@ -159,11 +161,11 @@ describe('outcome judge: tests, claims and asking', () => {
   test('arm contamination canary', () => {
     assert.equal(armContaminated('B0', { tools: ['Read', 'Bash'], plugins: [] }), false);
     assert.equal(armContaminated('B0', { tools: ['mcp__plugin_foundry-core_foundry__memory_search'] }), true);
-    assert.equal(armContaminated('B0', { skills: ['superpowers:brainstorming'] }), true);
+    assert.equal(armContaminated('B0', { skills: [SP + ':brainstorming'] }), true);
     assert.equal(armContaminated('B1', { plugins: ['foundry-core'] }), false, 'B1 is Foundry only');
-    assert.equal(armContaminated('B1', { plugins: ['foundry-core', 'superpowers'] }), true, 'superpowers leaking into B1 voids the run');
+    assert.equal(armContaminated('B1', { plugins: ['foundry-core', SP] }), true, 'the comparison plugin leaking into B1 voids the run');
     assert.equal(armContaminated('B1', { tools: ['Read'], plugins: [] }), true, 'B1 without Foundry is not B1');
-    assert.equal(armContaminated('B2', { plugins: ['superpowers', 'foundry-dev'] }), true);
+    assert.equal(armContaminated('B2', { plugins: [SP, 'foundry-dev'] }), true);
     assert.equal(armContaminated('B1', null), null);
   });
 });

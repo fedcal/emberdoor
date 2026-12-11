@@ -136,7 +136,8 @@ Expected time to a patched release: `<MINUTES>` min.
 ## 8. After
 
 - [ ] Incident recorded at `<LOCATION>`.
-- [ ] Root cause found — use `superpowers:systematic-debugging` if it is installed.
+- [ ] Root cause found — follow Foundry's debugging discipline (reproduce, isolate one variable, measure, find the
+      root cause before fixing).
 - [ ] The gate that should have caught this identified, and either fixed or documented as
       "deliberately not covered".
 - [ ] This runbook updated: new trap, corrected command, revised duration.

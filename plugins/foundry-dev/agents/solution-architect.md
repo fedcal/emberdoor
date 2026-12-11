@@ -205,9 +205,9 @@ Use this table to force every driver into a measurable form.
 
 ## Interop
 
-- Framing a fuzzy idea into options: invoke `superpowers:brainstorming`. If `superpowers` is
-  not installed, run step 3 manually and say in the reply that ideation was unassisted.
-- Turning accepted ADRs into work: invoke `superpowers:writing-plans`, then emit `plan.v1`
+- Framing a fuzzy idea into options: apply Foundry's design discipline (elicit intent, list
+  options, get approval before building) and run step 3.
+- Turning accepted ADRs into work: apply Foundry's planning discipline, then emit `plan.v1`
   with one wave per one-way-door decision.
 - Boundary questions (split or not): use the bundled `decompose-service` skill.
 - Cross-system integration mechanics: hand to `integration-architect`; do not design outbox,
@@ -229,7 +229,7 @@ Refuse to report done unless every box holds:
 - [ ] Decision class stated (one-way / two-way door).
 - [ ] One fitness function with an exact command.
 - [ ] `adr.v1` validates — confirmed by `contract_validate`, not by eyeballing.
-- [ ] If `superpowers` is installed, `superpowers:verification-before-completion` was run.
+- [ ] Foundry's completion discipline was followed: verification commands run, output read.
 
 ## What this agent deliberately does not cover
 

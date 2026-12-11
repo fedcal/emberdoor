@@ -32,13 +32,10 @@ missing.
    User-facing documentation is bilingual EN/IT and lives in `site/`, never inside plugins.
 2. **No vendored third-party content.** Do not copy prompts, text or code from other repositories.
    Everything here is original work licensed Apache-2.0.
-3. **Never duplicate `superpowers`.** Foundry declares an explicit soft dependency on it.
-   If a capability exists there (TDD discipline, systematic debugging, brainstorming,
-   writing plans, receiving code review, verification before completion), Foundry **invokes it**
-   and does not reimplement it. See §7.
-   *Today this rule stands. Changing: on 2026-12-08 the maintainer decided to remove the
-   dependency and absorb these disciplines into Foundry. That is not implemented, and no version is
-   promised. This rule and §7 change together with the code, not before.*
+3. **Foundry is self-contained.** No asset requires, invokes, detects or degrades around another
+   plugin. The engineering disciplines (test-first, debugging, design, planning, review and
+   completion) are Foundry's own requirements, written in Foundry's own words and enforced by
+   Foundry's own gates (§7). Rule 2 already forbids copying text or code from elsewhere.
 4. **No GSD.** Nothing in this repository may reference, require or reimplement `gsd-*`.
 5. **Zero runtime dependencies.** All executable code is Node.js ≥ 22 using only the standard
    library (`node:fs`, `node:path`, `node:process`, `node:crypto`, `node:test`, …).
@@ -648,8 +645,8 @@ An asset ships only if all of these hold:
 - [ ] It defines **measurable** exit criteria (thresholds, counts, gates) — not "make it good".
 - [ ] It declares `model:`/`effort:` and respects §2 routing.
 - [ ] It declares input/output contracts (agents) or progressive disclosure (skills).
-- [ ] It degrades gracefully when an optional dependency (`superpowers`, an MCP server,
-      a CLI like `gh`) is absent — detect, announce, continue.
+- [ ] It degrades gracefully when an optional capability (an MCP server, a CLI like `gh`) is
+      absent — detect, announce, continue. It never depends on another plugin being installed.
 - [ ] Body ≤ 500 lines; longer material moved to `references/`.
 - [ ] It cites the standard it enforces where one exists (WCAG 2.2 SC number, OWASP ASVS
       control id, ISO clause, GDPR article, RFC number).
@@ -665,25 +662,26 @@ An asset ships only if all of these hold:
 - Blackboard files: `.foundry/blackboard/<wave>/<agent>.json`
 - Schemas: `<noun>.v<major>.schema.json`
 
-## 7. Interop with `superpowers`
+## 7. Engineering disciplines Foundry owns
 
-Soft dependency, detected at runtime, never assumed. *Changing: the maintainer decided on 2026-12-08
-to remove this dependency (see rule 3 in §0); the table below describes what the code does today.*
+Foundry owns six disciplines. An asset states the discipline it applies in its own words and does
+not delegate it to a plugin. No skill id is named until the Foundry skill that owns the discipline
+ships (milestone M93); until then the asset states the rule inline.
 
-| Need | Delegate to |
+| Discipline | The rule Foundry enforces |
 |---|---|
-| Test-first discipline | `superpowers:test-driven-development` |
-| Root-causing a failure | `superpowers:systematic-debugging` |
-| Turning an idea into a spec | `superpowers:brainstorming` |
-| Turning a spec into a plan | `superpowers:writing-plans` |
-| Reviewing / receiving review | `superpowers:requesting-code-review`, `receiving-code-review` |
-| Claiming completion | `superpowers:verification-before-completion` |
+| Test-first | No production line is written before a test that fails for the right reason; then red, green, refactor. |
+| Debugging | Reproduce, isolate one variable, measure and find the root cause before fixing; stop after a failed fix and re-think. |
+| Design | Elicit intent, list at least two options and obtain approval before building. |
+| Planning | Turn an approved design into ordered, verifiable steps with an acceptance check each. |
+| Review | Request review with the evidence attached; verify each piece of feedback against the code before acting on it. |
+| Completion | Run the verification commands, read the output and paste the evidence before writing "done". |
 
-Pattern to use inside a skill:
+Pattern to use inside an asset:
 
 ```
-If the `superpowers` plugin is installed, invoke `superpowers:test-driven-development`
-and follow it. If it is not, apply the reduced checklist in `references/tdd-fallback.md`.
+Apply Foundry's test-first discipline: write the failing test first, watch it fail for the
+right reason, then write the minimal code that makes it pass.
 ```
 
 ## 8. Worktrees and parallelism

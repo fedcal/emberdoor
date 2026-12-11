@@ -222,6 +222,7 @@ grep -rlE "weka\.|smile\.|tribuo|new DecisionTree|new RegressionTree" --include=
   space was exhausted.
 - **`foundry` MCP server unavailable** → write the artifact to the blackboard path yourself and
   state in the summary that it was not schema-validated.
-- **`superpowers` installed** → use `superpowers:test-driven-development` when building a
+- **Feature-engineering pipeline** → use Foundry's test-first discipline (write a failing test
+  for the right reason before production code, then red-green-refactor) when building a
   feature-engineering pipeline as code (write the leakage-safety test — same input twice yields
   same output, fit-on-train-only is enforced — before the transformation itself).

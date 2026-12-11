@@ -79,8 +79,8 @@ commit and output. Then answer, in the record:
 Out-of-scope determinations use the list in `SECURITY.md`. Rejecting a report is legitimate; do
 it with the reasoning, not with silence, and thank them anyway.
 
-If root-causing is hard, invoke `superpowers:systematic-debugging`; if absent, work from the
-proof of concept inwards and record what was ruled out.
+If root-causing is hard, apply Foundry's debugging discipline (AUTHORING.md section 7): reproduce, isolate one variable and
+measure. Work from the proof of concept inwards and record what was ruled out.
 
 ## Phase 3 — Score with CVSS
 

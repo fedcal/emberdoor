@@ -6,7 +6,7 @@
   },
   "metadata": {
     "description": "Foundry for Claude Code — Claude Code plugins that enforce a fixed set of gates: kernel, development and quality, plus extensions for research, AI, data, ops, PMO, business governance, economics, legal, growth and OSS governance.",
-    "version": "0.3.0"
+    "version": "0.3.1"
   },
   "plugins": [
     {

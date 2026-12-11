@@ -15,6 +15,32 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
 
 ## [Unreleased]
 
+## [0.3.1] — 2026-12-08
+
+### Changed
+
+- **The `Roadmap sync` workflow's write ceiling is 300, up from 60** (maintainer decision, 2026-12-08), so
+  a roadmap revision that rewrites every issue body fits in one run. The `max_writes` input of a manual run
+  defaults to 300 and the workflow now rejects a value above 300 or a non-number before the script runs.
+  The run still refuses a larger plan with exit 2 and writes nothing, apply is still limited to
+  `refs/heads/main`, and the local `--max-writes` default stays 25.
+- **Foundry no longer names or depends on the superpowers plugin (M92, decision D28).** A new gate in
+  `node scripts/validate-assets.mjs` fails on any asset that names the superpowers plugin or cites a
+  `foundry-<plugin>:<id>` that does not resolve to an existing agent or skill; a test with fixtures
+  covers both failures. 148 files under `plugins/` were reworded to remove the plugin-name references,
+  and `AUTHORING.md`, `NOTICE`, `CONTRIBUTING.md`, both READMEs and the site now state that Foundry is
+  self-contained. `fact-0004` (the old "depend on superpowers" decision) was deleted, as the one named
+  exception D62 allows, and `memory search superpowers` returns the independence decision first. One
+  broken agent reference was fixed: `observability-engineer` is cited as `foundry-quality:`, not
+  `foundry-ops:`. Six of the seven M92 exit boxes are met; the seventh waits for M93.
+- **Roadmap revision 2i records the maintainer's answers of 2026-12-08.** 53 decisions (D47 to D99) are
+  added, 83 open questions are closed in full and 2 in part, and milestones M135 and M136 are added
+  (both `target: unassigned`, ten boxes between them). `ROADMAP.md` and the generated roadmap and
+  decisions pages on the site follow. No plugin behaviour changes.
+- **The `publish-release` runbook is restructured around the routine release, and the one-off first
+  publication moves to a new `first-publication` runbook.** Steps that were not exercised on 0.3.0 are
+  marked as such.
+
 ## [0.3.0] — 2026-12-08
 
 ### Added

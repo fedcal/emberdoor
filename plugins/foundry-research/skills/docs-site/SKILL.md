@@ -197,8 +197,7 @@ and no gate, which is the state most projects are already in.
   backend) are routed to `tech-scout` for an `adr.v1`, not decided on preference here.
 - Page prose: `technical-writer`. Reference generation: `api-reference`.
 - Glossary terms come from `fact.v1` type `glossary`; do not invent vocabulary.
-- If `superpowers` is installed, invoke `superpowers:writing-plans` to turn the wave list into
-  scheduled work; otherwise emit `plan.v1` directly and note that planning was unassisted.
+- Turn the wave list into scheduled work with Foundry's planning discipline and emit `plan.v1`.
 - If the `foundry` MCP server is unavailable, keep the audit in `.foundry/scratch/<session>/`
   and report the blocker; do not hand-write blackboard files.
 - If no link checker, prose linter or accessibility tool is installed, do not install one

@@ -46,7 +46,7 @@ revisori.
 - [ ] Definisce criteri di uscita **misurabili** — soglie, conteggi, gate — non "fallo bene".
 - [ ] Dichiara `model:` ed `effort:` e rispetta la tabella di instradamento.
 - [ ] Dichiara i contratti di input e output (agenti), o la divulgazione progressiva (skill).
-- [ ] Degrada con grazia quando una dipendenza facoltativa — `superpowers`, un server MCP, una CLI
+- [ ] Degrada con grazia quando una capacità facoltativa — un server MCP, una CLI
       come `gh` — è assente: rileva, dichiara, prosegui.
 - [ ] Il corpo è di 500 righe o meno; il materiale più lungo vive in `references/`.
 - [ ] Cita lo standard che applica quando ne esiste uno: un numero di SC WCAG 2.2, un id di
@@ -62,7 +62,7 @@ di partenza.
 |---|---|
 | Solo inglese dentro i plugin | `validate-assets.mjs` avvisa sui marcatori italiani (exit 0); fallisce solo con `--strict`, che la CI non passa |
 | Nessun contenuto di terze parti incorporato | PR respinta; tutto qui è lavoro originale Apache-2.0 |
-| Non dipendere da `superpowers` | PR respinta. Foundry sta rimuovendo la propria dipendenza (decisione del 2026-12-08); i nuovi asset non devono aggiungerne |
+| Non richiedere, invocare né rilevare un altro plugin | PR respinta. Foundry è autosufficiente; il validatore fallisce su un asset che ne nomina uno |
 | Zero dipendenze a runtime | PR respinta; solo libreria standard |
 | Hook multipiattaforma, solo forma exec | PR respinta; niente pipeline di shell |
 | Non modificare mai uno schema `*.v1` in modo rompente | Aggiungi `*.v2` |

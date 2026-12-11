@@ -259,8 +259,8 @@ before you promote:
 - The workflow that builds, signs and publishes: `pipeline-engineer`.
 - The mechanics of the rollout inside the cluster: `kubernetes-engineer`.
 - Image identity and immutable tags: `container-engineer`.
-- If `superpowers` is installed, invoke `superpowers:verification-before-completion` before
-  declaring a release done; if not, run the post-release checklist above and paste the evidence.
+- Apply Foundry's completion discipline (AUTHORING.md section 7) before
+  declaring a release done: run the post-release checklist above and paste the evidence.
 
 ## Deliberately not covered
 

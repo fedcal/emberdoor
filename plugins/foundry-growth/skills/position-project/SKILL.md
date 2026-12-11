@@ -30,8 +30,8 @@ evidence audit before the claim exists gives it nothing to audit.
   affected by the change — a new competitor is step 4, a pivot is step 1 onward. Regenerating from
   scratch throws away the record of what was previously rejected and why.
 - **The project has no working artifact yet**, only an idea. There is nothing in the repository to
-  read, so step 1 has no input and every claim would be aspiration. Use
-  `superpowers:brainstorming` to shape the idea first, come back when something runs.
+  read, so step 1 has no input and every claim would be aspiration. Apply
+  Foundry's design discipline (AUTHORING.md section 7) to shape the idea first, come back when something runs.
 - **You need the launch itself** — channels, sequencing, timing, the asset set → `plan-launch`.
   Positioning is its input, not its replacement.
 - **You need sustained attention rather than a definition** → `build-audience`.
@@ -317,11 +317,10 @@ fundraising work inherits it instead of re-deriving a different one.
 - **Solo project, nobody to disagree with** → run the "who is this for" question against the last
   five issues or conversations instead of against a team, and mark the consensus check as not
   performed.
-- **`superpowers` installed** → use `superpowers:brainstorming` before step 5 when more than one
-  credible claim survives step 4, and `superpowers:verification-before-completion` before the
-  document is called done, so the exit criteria are checked against output rather than intent. If
-  it is not installed, walk the numbered exit criteria above by hand and record pass/fail per item
-  in the document — the discipline is what matters, not the plugin.
+- **Working method** → apply Foundry's design discipline (AUTHORING.md section 7) before step 5 when more than one
+  credible claim survives step 4, and Foundry's completion discipline (AUTHORING.md section 7) before the
+  document is called done, so the exit criteria are checked against output rather than intent.
+  Walk the numbered exit criteria above and record pass/fail per item in the document.
 
 ## Deliberately not covered
 

@@ -44,7 +44,7 @@ An asset ships only if all of these hold. This is the checklist reviewers work f
 - [ ] It defines **measurable** exit criteria — thresholds, counts, gates — not "make it good".
 - [ ] It declares `model:` and `effort:` and respects the routing table.
 - [ ] It declares input and output contracts (agents), or progressive disclosure (skills).
-- [ ] It degrades gracefully when an optional dependency — `superpowers`, an MCP server, a CLI such
+- [ ] It degrades gracefully when an optional capability — an MCP server, a CLI such
       as `gh` — is absent: detect, announce, continue.
 - [ ] The body is 500 lines or fewer; longer material lives in `references/`.
 - [ ] It cites the standard it enforces where one exists: a WCAG 2.2 SC number, an OWASP ASVS
@@ -59,7 +59,7 @@ unchanged to any project is a defect, not a starting point.
 |---|---|
 | English only inside plugins | `validate-assets.mjs` warns on Italian markers (exit 0); it fails only with `--strict`, which CI does not pass |
 | No vendored third-party content | PR rejected; everything here is original Apache-2.0 work |
-| Do not depend on `superpowers` | PR rejected. Foundry is removing its own dependency on it (decision of 2026-12-08); new assets must not add one |
+| Do not require, invoke or detect another plugin | PR rejected. Foundry is self-contained; the validator fails on an asset that names one |
 | Zero runtime dependencies | PR rejected; standard library only |
 | Cross-platform hooks, exec form only | PR rejected; no shell pipelines |
 | Never edit a `*.v1` schema in a breaking way | Add `*.v2` instead |

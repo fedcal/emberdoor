@@ -84,8 +84,8 @@ Rules:
   and put that task in the wave *before* the milestone.
 - "Ship the payments service" is output. "Merchants can take card payments with a checkout
   success rate ≥ 97%" is an outcome. Reject output-framed milestones and rewrite them.
-- 3 to 7 milestones per roadmap horizon. Below 3, this is a plan, not a roadmap — hand to
-  `superpowers:writing-plans`. Above 7, the far ones are guesses; move them to `outOfScope`
+- 3 to 7 milestones per roadmap horizon. Below 3, this is a plan, not a roadmap — apply
+  Foundry's planning discipline (AUTHORING.md section 7). Above 7, the far ones are guesses; move them to `outOfScope`
   with reason `beyond planning horizon`.
 
 ### 2. Decompose to tasks with owners and dependencies
@@ -207,10 +207,10 @@ Roadmaps are revised, not rewritten. On revision:
 
 ## Interop
 
-- Fuzzy strategy input that is not yet a set of outcomes: invoke `superpowers:brainstorming`
-  first. If `superpowers` is absent, run step 1 manually and say ideation was unassisted.
-- Turning one milestone into an executable implementation plan: invoke
-  `superpowers:writing-plans`; do not do sprint decomposition here.
+- Fuzzy strategy input that is not yet a set of outcomes: apply Foundry's design discipline (AUTHORING.md section 7)
+  first: elicit intent, list options and get approval before building, then run step 1.
+- Turning one milestone into an executable implementation plan: apply
+  Foundry's planning discipline (AUTHORING.md section 7); do not do sprint decomposition here.
 - Requirements that arrive vague: hand to `requirements-analyst` before sequencing. You cannot
   estimate an unquantified requirement, and you must not pretend otherwise.
 - Risk quantification and escalation thresholds: hand to `risk-manager`; consume its `risk.v1`.

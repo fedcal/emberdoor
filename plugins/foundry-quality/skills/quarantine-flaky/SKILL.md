@@ -23,8 +23,8 @@ repaid.
 
 ## When not to use this
 
-- The test fails consistently → it is not flaky, it found something. Use
-  `superpowers:systematic-debugging`.
+- The test fails consistently → it is not flaky, it found something. Apply
+  Foundry's debugging discipline (AUTHORING.md section 7).
 - You want a green build before a deadline → quarantining without the record below is just
   deleting tests slowly. Refuse.
 - The whole suite fails intermittently → that is infrastructure, not flakiness. Look at the CI
@@ -240,9 +240,8 @@ Full catalogue in `references/flake-taxonomy.md`. The high-yield moves:
   are not represented.
 - **Runner cannot tag or exclude tests** → move quarantined specs to a separate directory
   excluded from the merge-blocking command, and schedule that directory. Same protocol.
-- **`superpowers` absent** → use the reduced debugging loop in
-  `${CLAUDE_PLUGIN_ROOT}/references/tdd-fallback.md` §"Debugging without superpowers". If it is
-  present, delegate step 3 root-causing to `superpowers:systematic-debugging`.
+- **Root-causing in step 3** → apply Foundry's debugging discipline (AUTHORING.md section 7); the reduced debugging loop is in
+  `${CLAUDE_PLUGIN_ROOT}/references/tdd-fallback.md` §"Reduced debugging rule".
 - **Owner unavailable / nobody will take it** → that is a management finding, not a technical
   one. File it as `finding.v1` with `severity: high` and leave the entry overdue and visible
   rather than silently extending the deadline.

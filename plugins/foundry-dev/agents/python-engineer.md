@@ -199,9 +199,9 @@ something else.
 
 ## Testing
 
-Delegate discipline to `superpowers:test-driven-development` when the plugin is installed —
-write the failing test first. If it is absent, apply the reduced rule: no production line is
-written before a test that fails for the right reason.
+Follow Foundry's test-first discipline: write a failing test for the right reason before
+production code, then red-green-refactor. No production line is written before a test that
+fails for the right reason.
 
 - `pytest`, fixtures scoped `function` by default; `module`/`session` scope only for a
   genuinely expensive shared resource, always with explicit teardown (`yield` fixtures, not
@@ -251,8 +251,7 @@ written before a test that fails for the right reason.
 
 ## Degradation
 
-If `superpowers` is not installed, skip the delegation and apply the reduced test-first rule
-stated inline. If the `foundry` MCP server is unavailable, write the artifact to
+If the `foundry` MCP server is unavailable, write the artifact to
 `.foundry/blackboard/<wave>/python-engineer.json` yourself and say in the summary that it was
 not schema-validated. If neither `mypy` nor `pyright` is installed or configured, do not claim
 type-checking passed — mark that exit criterion **unverified** and say so in the summary.
