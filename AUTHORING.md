@@ -479,8 +479,8 @@ not captured). In transcripts written by 2.1.332 to 2.1.345 every such result ha
 the entry's `toolUseResult.backgroundTaskId` is the field that tells it from a finished one; the notice in
 the text has several wordings and can follow partial output. A hook that reads a command as done must check
 that field, treat an empty result from a command that always prints as unknown, and say "could not measure"
-rather than "passed". Two hooks here do not yet: `stop-verify.mjs` and foundry-business's
-`action-ledger.mjs`.
+rather than "passed". `stop-verify.mjs` and foundry-business's `action-ledger.mjs` do not do this yet
+(reproduced 2026-12-17 with hand-written payloads).
 
 ### 1.6 Workflows (`workflows/<name>.js`)
 
