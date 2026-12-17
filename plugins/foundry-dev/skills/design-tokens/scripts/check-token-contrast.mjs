@@ -214,18 +214,21 @@ function stripComments(css, lineComments) {
   return out;
 }
 
+/** Custom properties with where they were declared. */
+export const extractTokens = (css, opts) => extractDeclarations(css, opts).filter((d) => d.name.startsWith('--'));
+
 /**
- * Custom properties with where they were declared.
+ * Every declaration with the selector and the at-rule conditions around it.
  * @returns {{selector:string, conditions:string[], name:string, value:string}[]}
  */
-export function extractTokens(css, { lineComments = false } = {}) {
+export function extractDeclarations(css, { lineComments = false } = {}) {
   const out = [];
   const stack = []; // preludes of the open blocks
   let buf = '';
   let depth = 0; // parentheses, so that `;` inside url(data:...) does not end a declaration
   let quote = null;
   const declare = () => {
-    const m = /^\s*(--[a-zA-Z0-9_-]+)\s*:\s*([\s\S]+?)\s*$/.exec(buf);
+    const m = /^\s*(-{0,2}[a-zA-Z_][a-zA-Z0-9_-]*)\s*:\s*([\s\S]+?)\s*$/.exec(buf);
     if (m) {
       const conditions = [];
       let selector = '';
@@ -389,7 +392,12 @@ function parseArgs(args) {
 
 /** Themes of one or more stylesheets, merged in the order given. */
 export function readThemes(files) {
-  return buildThemes(files.flatMap((f) => extractTokens(readFileSync(f, 'utf8'), { lineComments: ['.scss', '.less', '.sass'].includes(extname(f)) })));
+  return buildThemes(readDeclarations(files).filter((d) => d.name.startsWith('--')));
+}
+
+/** Every declaration of one or more stylesheets, in the order given. */
+export function readDeclarations(files) {
+  return files.flatMap((f) => extractDeclarations(readFileSync(f, 'utf8'), { lineComments: ['.scss', '.less', '.sass'].includes(extname(f)) }));
 }
 
 function load(opts) {
