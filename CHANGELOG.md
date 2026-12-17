@@ -28,6 +28,12 @@ lockstep: one release number, one tag `vX.Y.Z`.
   documentation into one format. The 25 requirements are in
   `docs/requirements/repository-adoption.md`. Nothing of it is built yet.
 
+- **Second comparison with other projects** (roadmap revision 2l, `docs/research/parity/2026-12-17-refresh.md`):
+  14 requirements added, 4 of them in the new milestone M140. Nothing of it is built yet.
+- **Where agents can look things up.** `docs/research/context-sources.md` lists 82 sources, says what each
+  licence allows, and has a 28-term English and Italian pilot glossary. Its 14 requirements are in
+  `docs/requirements/context-and-sources.md`. Nothing of it is built yet.
+
 ### Changed
 
 - **Checked on Claude Code 2.1.352** (2026-12-17). CI validates manifests with it. `AUTHORING.md` and the
