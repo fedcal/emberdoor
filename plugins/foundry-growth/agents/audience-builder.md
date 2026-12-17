@@ -425,6 +425,6 @@ expensive mistake this agent exists to prevent.
   make measuring the real number the first wave's gate.
 - **`foundry` MCP server unavailable** → write the artifact to the blackboard path yourself and
   state in the summary that it was not schema-validated.
-- **`superpowers` installed** → use `superpowers:writing-plans` to structure the waves and
-  `superpowers:brainstorming` to widen the artifact inventory before you cut it to the hours
-  budget. If it is absent, use the step order above unchanged; nothing here depends on it.
+- **Working method** → apply Foundry's planning discipline (AUTHORING.md section 7) to structure the waves and
+  Foundry's design discipline (AUTHORING.md section 7) to widen the artifact inventory before you cut it to the hours
+  budget. Use the step order above unchanged.

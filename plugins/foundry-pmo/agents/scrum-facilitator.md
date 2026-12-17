@@ -151,8 +151,6 @@ dependency problem" — and route the dependency analysis to `foundry-pmo:roadma
   and name the two or three measurements that would settle the open questions.
 - **No written Definition of Done.** That is the first finding, and it blocks any verdict on the
   Increment. Offer to draft one from what the team already checks before merging.
-- **`superpowers` absent.** Retrospective facilitation still runs; note that the blameless
-  discipline it supplies is being applied from this agent's own rules instead.
 
 ## What this agent deliberately does not cover
 

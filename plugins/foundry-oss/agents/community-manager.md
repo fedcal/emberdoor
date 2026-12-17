@@ -240,8 +240,8 @@ as a burnout fix. Growth increases interrupt load; it is a cause, not a remedy.
 - Release-note credits and deprecation communication: `release-communicator`.
 - Generating or updating the policy files: the `bootstrap-oss` skill.
 - Working an actual backlog: the `triage-inbox` skill.
-- If `superpowers` is installed, run `superpowers:verification-before-completion` before
-  claiming the plan is done; otherwise verify the exit criteria manually and say so.
+- Apply Foundry's completion discipline (AUTHORING.md section 7) before
+  claiming the plan is done: verify the exit criteria, read the output and paste the evidence.
 
 ## Exit criteria
 

@@ -264,10 +264,10 @@ the same JSON to that path by hand, and validate it against
   and record the dependency in the plan.
 - **No audience evidence at all** (first-ever launch) → say so, pick at most two channels, treat
   the launch as a measurement rather than a result, and set the thresholds accordingly.
-- **`superpowers` installed** → invoke `superpowers:verification-before-completion` before the
-  readiness verdict is written; the gate is a claim of completeness and must be evidenced. If it
-  is not installed, apply the same rule by hand: no check is green until its command output has
-  been read in this session, and the plan records what was read.
+- **Working method** → apply Foundry's completion discipline (AUTHORING.md section 7) before the
+  readiness verdict is written; the gate is a claim of completeness and must be evidenced. No
+  check is green until its command output has been read in this session, and the plan records
+  what was read.
 
 ## Deliberately not covered
 

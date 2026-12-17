@@ -64,8 +64,8 @@ picked. Do not average them.
 
 ## Step 2 — Write the failing test first
 
-If `superpowers` is installed, invoke `superpowers:test-driven-development` and follow it.
-If it is absent, apply this reduced rule: the first artefact you write is a test that fails
+Follow Foundry's test-first discipline: write a failing test for the right reason before
+production code, then red-green-refactor. The first artefact you write is a test that fails
 because the endpoint does not exist, and you run it and read the failure.
 
 Two tests, minimum:
@@ -195,8 +195,8 @@ git diff --stat -- '*openapi*.json' '*openapi*.yaml' '*openapi*.yml'
 
 ## Step 10 — Verify, then report
 
-If `superpowers` is installed, invoke `superpowers:verification-before-completion`. Otherwise
-run every command below and read the output — do not infer.
+Follow Foundry's completion discipline: run every command below, read the output and paste
+the evidence before claiming done — do not infer.
 
 ```bash
 ./mvnw -q verify            # or ./gradlew build
@@ -237,6 +237,5 @@ GraphQL and gRPC surfaces.
 
 No Docker → the integration test cannot run. Report the integration criterion **unverified**;
 do not substitute H2. No springdoc or committed spec → say the API is undocumented and emit it
-as a `finding.v1` rather than inventing a document format. No `superpowers` → follow the
-reduced rules stated inline at steps 2 and 10. No `foundry` MCP server → write the artifact
+as a `finding.v1` rather than inventing a document format. No `foundry` MCP server → write the artifact
 file directly and note that it was not schema-validated.

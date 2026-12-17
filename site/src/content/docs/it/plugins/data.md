@@ -109,7 +109,7 @@ Output: `docs/data/orders.profile.md` (ecosistema, provenienza, tabella per colo
 `--target` è uno tra `batch`, `service`, `scheduled` o `jar`; la skill gira in `mlops-engineer`. Passi:
 
 1. Rilevare l'ecosistema e confermare la destinazione di rilascio.
-2. Eseguire il notebook dall'inizio alla fine in un kernel pulito (oppure `jupyter nbconvert --to notebook --execute`) e confrontare con l'output salvato. Se non si riproduce, capire perché prima di estrarre qualsiasi cosa. Con superpowers installato si usa `superpowers:systematic-debugging`; quella dipendenza è in corso di rimozione.
+2. Eseguire il notebook dall'inizio alla fine in un kernel pulito (oppure `jupyter nbconvert --to notebook --execute`) e confrontare con l'output salvato. Se non si riproduce, capire perché prima di estrarre qualsiasi cosa. Se non si riproduce, si applica la disciplina di debugging di Foundry: isolare una variabile alla volta e misurare.
 3. Estrarre in moduli, non in un unico script.
 4. Aggiungere test, seed fissi e versioni bloccate.
 5. Impacchettare per la destinazione scelta; un servizio valida l'input al confine.

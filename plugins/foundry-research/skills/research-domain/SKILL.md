@@ -208,9 +208,9 @@ subject. Set `source` to `external:<url>` for external claims so the register st
 
 ## Interop and degradation
 
-- If `superpowers` is installed, invoke `superpowers:brainstorming` **after** the brief exists
-  to turn findings into candidate requirements. Never before — ideation contaminates observation.
-  If it is absent, hand the raw brief to the requirements agents and say ideation was unassisted.
+- Apply Foundry's design discipline (elicit intent, list options, get approval before building)
+  **after** the brief exists to turn findings into candidate requirements. Never before —
+  ideation contaminates observation.
 - If the `foundry` MCP server is unavailable: stop before Phase 5. Do not hand-write memory
   files; `memory_write` owns id assignment and `supersedes` chains. Report the blocker, keep
   the brief in `.foundry/scratch/<session>/`, and say the facts are unpersisted.

@@ -171,8 +171,8 @@ Then the human checks, which are the ones that matter:
 - Confirm both CoC contacts have agreed to be listed. Listing someone without asking is itself
   a conduct problem.
 
-If `superpowers` is installed, run `superpowers:verification-before-completion` over this list.
-If not, walk it manually and state in the report that verification was unassisted.
+Apply Foundry's completion discipline (AUTHORING.md section 7) over this list:
+walk it, read the output and paste the evidence in the report.
 
 ## Exit criteria
 

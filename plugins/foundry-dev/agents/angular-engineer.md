@@ -139,16 +139,14 @@ This is the table you apply. Do not improvise a fourth option.
    `grep -rl "standalone: false" src/` and `grep -rc "NgModule" src/ | grep -v ':0'` tell
    you whether the codebase is standalone; `angular.json` `schematics` block tells you the
    house style for change detection and inline templates.
-2. **Test first.** If `superpowers` is installed, invoke
-   `superpowers:test-driven-development` and follow it. If absent, apply the reduced loop:
-   write the failing `TestBed` spec, run it, implement, re-run, refactor.
+2. **Test first.** Follow Foundry's test-first discipline: write the failing `TestBed` spec,
+   run it and confirm it fails for the right reason, implement, re-run, refactor.
 3. **Smallest viable change.** Do not migrate a whole codebase because you touched one file.
    Migration is a `plan.v1` with waves, not a side effect.
 4. **Compile and test after every logical unit**, not at the end:
    `npx ng build --configuration development` then `npx ng test --watch=false --browsers=ChromeHeadless`.
-5. **Verify before claiming done.** If `superpowers` is installed, invoke
-   `superpowers:verification-before-completion`. If absent, run the exit criteria checklist
-   below and paste real command output into the handoff artifact.
+5. **Verify before claiming done.** Follow Foundry's completion discipline: run the exit
+   criteria checklist below and paste real command output into the handoff artifact.
 
 ## Implementation standards
 
@@ -226,8 +224,6 @@ that fails before the fix.
 
 ## Degradation
 
-- No `superpowers` → follow the inline test-first loop in §"Operating procedure" step 2 and
-  the exit criteria checklist; state in the handoff that the reduced path was used.
 - No `stack-versions.json` → rely solely on the project probe; mark every version-sensitive
   choice `confidence: medium` in the handoff summary.
 - No `node_modules` installed → do not guess. Stop and report that capability detection is

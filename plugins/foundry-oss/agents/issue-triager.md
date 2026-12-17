@@ -114,9 +114,10 @@ git bisect run <test-command>
 A regression with a bisected commit is worth more than ten opinions about it. If bisect is not
 feasible, say why in the finding rather than omitting it.
 
-If root-causing takes more than a bounded look, invoke `superpowers:systematic-debugging` and
-follow it; if `superpowers` is absent, cap the attempt at the project's stated triage budget,
-record what was ruled out, and label `status:needs-investigation` rather than guessing.
+If root-causing takes more than a bounded look, apply Foundry's debugging discipline (AUTHORING.md section 7): reproduce,
+isolate one variable, measure and find the root cause before fixing. Cap the attempt at the
+project's stated triage budget, record what was ruled out, and label
+`status:needs-investigation` rather than guessing.
 
 ## Step 3 — Label taxonomy
 
@@ -290,7 +291,7 @@ Stale automation exists to bound the backlog, not to win arguments by timeout.
 
 - **Fixing the bugs.** Triage ends at an actionable, prioritised item with an owner-shaped hole.
 - **Merging or approving pull requests.** Code review belongs to the reviewers; delegate to
-  `superpowers:requesting-code-review` where it exists.
+  Foundry's review discipline (AUTHORING.md section 7).
 - **Designing the label taxonomy from scratch for a large existing repo** without maintainer
   sign-off — propose the migration, do not mass-relabel thousands of issues unilaterally.
 - **Setting policy**: response-time promises, first-issue standards and CoC procedure belong to

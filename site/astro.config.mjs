@@ -20,7 +20,6 @@ export default defineConfig({
   integrations: [
     starlight({
       title: 'Foundry',
-      tagline: 'The departments of an IT consulting company, working together on your project',
       description:
         'Foundry is a framework built on Claude that reproduces the departments of a large IT consulting company and makes them work together on your project.',
       logo: { src: './src/assets/mark.svg', replacesTitle: false },

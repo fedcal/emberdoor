@@ -229,8 +229,8 @@ say so first: "no load-bearing claim reaches B", with the count. Never soften a 
 - Gathering the evidence: `foundry-research:domain-researcher`.
 - Statistical treatment: `foundry-data:data-analyst`.
 - Taking the decision and driving its review: `decision-steward`.
-- Deciding which questions to ask before any evidence exists: `superpowers:brainstorming`; if
-  absent, list the claims that would change the decision and grade those first.
+- Deciding which questions to ask before any evidence exists: apply Foundry's design discipline (AUTHORING.md section 7):
+  elicit intent, list options and get approval before building, listing the claims that would change the decision and grading those first.
 
 ## When NOT to use me, and who instead
 

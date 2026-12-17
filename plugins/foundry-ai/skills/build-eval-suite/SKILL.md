@@ -199,9 +199,10 @@ property deliberately unmeasured.
   so in every report instead of pretending the number is stable.
 - **Provider rate limits make k ≥ 3 impossible** → reduce the item count rather than k. A smaller
   set measured properly beats a larger set measured once.
-- **`superpowers` installed** → `superpowers:test-driven-development` when converting a reported
-  failure into an eval item (write the failing item first), and
-  `superpowers:verification-before-completion` before any claim of improvement leaves the team.
+- **Reported failures and improvement claims** → Foundry's test-first discipline when converting
+  a reported failure into an eval item (write the failing item first), and Foundry's completion
+  discipline (run the verification commands, read the output, paste the evidence) before any
+  claim of improvement leaves the team.
 
 ## Deliberately not covered
 

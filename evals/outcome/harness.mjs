@@ -184,11 +184,11 @@ export const FOUNDRY_PLUGINS = ['foundry-core', 'foundry-dev', 'foundry-quality'
  * session, and that a fresh `CLAUDE_CONFIG_DIR` keeps the user's installed plugins out of B0. The
  * `armContaminated` canary voids any run whose start-up event shows the wrong plugin set.
  */
-export function armSpec(arm, { superpowersDir = null, pluginRoot = path.join(ROOT, 'plugins') } = {}) {
+export function armSpec(arm, { comparisonDir = null, pluginRoot = path.join(ROOT, 'plugins') } = {}) {
   const foundry = FOUNDRY_PLUGINS.map((p) => path.join(pluginRoot, p));
   if (arm === 'B0') return { pluginDirs: [], foundryInit: false };
-  if (arm === 'B1') return { pluginDirs: foundry, foundryInit: true, needsSuperpowers: false };
-  if (arm === 'B2') return { pluginDirs: [superpowersDir], foundryInit: false, needsSuperpowers: true };
+  if (arm === 'B1') return { pluginDirs: foundry, foundryInit: true, needsComparison: false };
+  if (arm === 'B2') return { pluginDirs: [comparisonDir], foundryInit: false, needsComparison: true };
   throw new Error(`unknown arm ${arm}`);
 }
 
@@ -211,13 +211,13 @@ export function harnessHash() {
  * the directories the runner copies, and argv is recorded with placeholders for the per-run temp
  * paths and the model, so two runs share an arm hash only if they share the arm's whole setup.
  */
-export function armSetup(arm, { superpowersDir = null } = {}) {
-  const spec = armSpec(arm, { superpowersDir, pluginRoot: '<plugins>' });
+export function armSetup(arm, { comparisonDir = null } = {}) {
+  const spec = armSpec(arm, { comparisonDir, pluginRoot: '<plugins>' });
   const plugins = [
     ...(spec.foundryInit ? FOUNDRY_PLUGINS.map((p) => ({ name: p, sha256: treeHash(path.join(ROOT, 'plugins', p)) })) : []),
-    ...(spec.needsSuperpowers ? [{ name: 'superpowers', sha256: superpowersDir ? treeHash(superpowersDir) : null }] : []),
+    ...(spec.needsComparison ? [{ name: 'superpowers', sha256: comparisonDir ? treeHash(comparisonDir) : null }] : []),
   ];
-  const flags = claudeFlags(arm, { model: '<model>', superpowersDir: spec.needsSuperpowers ? '<superpowers>' : null, pluginRoot: '<plugins>' });
+  const flags = claudeFlags(arm, { model: '<model>', comparisonDir: spec.needsComparison ? '<superpowers>' : null, pluginRoot: '<plugins>' });
   const setup = { arm, plugins, foundryInit: spec.foundryInit, flags };
   return { ...setup, hash: sha256(JSON.stringify(setup)) };
 }
@@ -240,10 +240,10 @@ export function authInFreshConfig({ spawn = spawnSync } = {}) {
   }
 }
 
-export function claudeFlags(arm, { model, superpowersDir = null, maxTurns = MAX_TURNS, pluginRoot } = {}) {
+export function claudeFlags(arm, { model, comparisonDir = null, maxTurns = MAX_TURNS, pluginRoot } = {}) {
   if (!model) throw new Error('a model is required: pass --model with the full id, the same for every arm');
-  const spec = armSpec(arm, { superpowersDir, pluginRoot });
-  if (spec.needsSuperpowers && !superpowersDir) throw new Error(`arm ${arm} needs --superpowers-dir`);
+  const spec = armSpec(arm, { comparisonDir, pluginRoot });
+  if (spec.needsComparison && !comparisonDir) throw new Error(`arm ${arm} needs --superpowers-dir`);
   return [
     '--output-format', 'stream-json', '--verbose', '--model', model, '--max-turns', String(maxTurns),
     '--allowedTools', ALLOWED_TOOLS.join(','),

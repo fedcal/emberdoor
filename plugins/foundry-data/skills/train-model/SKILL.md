@@ -166,11 +166,10 @@ range or feature family deliberately excluded.
 - **Class imbalance severe enough that accuracy is meaningless** → do not silently switch metrics
   here; note the imbalance and defer the metric choice to `evaluate-model`, which owns metric
   selection.
-- **`superpowers` installed** → use `superpowers:test-driven-development` when building the
-  feature-engineering and split code itself (write the leakage/split-boundary test before the
-  transform), and `superpowers:verification-before-completion` before the model card's gate
-  verdict is shared with anyone. If absent, write the split-boundary and leakage tests anyway —
-  they are cheap and they are what step 4's re-check depends on.
+- **Feature-engineering and split code** → use Foundry's test-first discipline when building the
+  code itself (write the leakage/split-boundary test before the transform), and Foundry's
+  completion discipline before the model card's gate verdict is shared with anyone. The
+  split-boundary and leakage tests are cheap and they are what step 4's re-check depends on.
 
 ## Deliberately not covered
 

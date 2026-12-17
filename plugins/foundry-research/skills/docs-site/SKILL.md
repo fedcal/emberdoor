@@ -43,7 +43,8 @@ Then per page record: path, title, quadrant (inferred), last commit date, last a
 it appears in navigation, and whether anything links to it. Two derived lists matter most:
 
 - **Orphans** — pages in the tree but not in navigation and not linked. They are still indexed
-  by search engines and still wrong.
+  by search engines and still wrong. `node ${CLAUDE_SKILL_DIR}/scripts/doc-consistency.mjs docs`
+  lists them as `[orphan]`.
 - **Fossils** — pages untouched for longer than their subject's release cadence.
 
 ## The twelve checks
@@ -88,6 +89,16 @@ the exit code. Pass: exit 0, no warnings, no network.
 Internal links all resolve. External links are checked, and failures are allow-listed
 individually by URL with a reason — never suppressed wholesale. Measure: link checker exit
 code in CI. Pass: 0 broken internal links.
+
+On Markdown sources, with no site build, the bundled script measures it:
+
+```bash
+node ${CLAUDE_SKILL_DIR}/scripts/doc-consistency.mjs docs --json
+```
+
+It also reports ids defined twice, id ranges an index no longer covers and terms a decision
+retired, once `.foundry/doc-consistency.json` names them. Exit 2 means it could not measure:
+record the check as `unmeasured`, not as passed.
 
 ### 7. Executable examples — `high`
 Every fenced block a reader is expected to run is executed in CI, with its real output. Measure:
@@ -197,8 +208,7 @@ and no gate, which is the state most projects are already in.
   backend) are routed to `tech-scout` for an `adr.v1`, not decided on preference here.
 - Page prose: `technical-writer`. Reference generation: `api-reference`.
 - Glossary terms come from `fact.v1` type `glossary`; do not invent vocabulary.
-- If `superpowers` is installed, invoke `superpowers:writing-plans` to turn the wave list into
-  scheduled work; otherwise emit `plan.v1` directly and note that planning was unassisted.
+- Turn the wave list into scheduled work with Foundry's planning discipline and emit `plan.v1`.
 - If the `foundry` MCP server is unavailable, keep the audit in `.foundry/scratch/<session>/`
   and report the blocker; do not hand-write blackboard files.
 - If no link checker, prose linter or accessibility tool is installed, do not install one
@@ -221,3 +231,5 @@ and no gate, which is the state most projects are already in.
   pass conditions.
 - `references/ci-pipeline.md` — the eight CI stages, their failure conditions, and the
   generator-agnostic wiring.
+- `references/doc-consistency.md` — what `scripts/doc-consistency.mjs` checks, its configuration
+  and its limits.

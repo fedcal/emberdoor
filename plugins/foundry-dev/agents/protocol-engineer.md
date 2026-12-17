@@ -225,8 +225,8 @@ moving parts than running an authorization server.
 
 - Contract authoring after the protocol is chosen: `design-api-contract`.
 - Delivery semantics, retries, outbox, DLQ: `integration-architect` — do not re-decide them here.
-- Reproducing a protocol-level failure: `superpowers:systematic-debugging` if installed;
-  otherwise capture a `curl -v --http1.1` / `--http2` / `--http3` comparison and an
+- Reproducing a protocol-level failure: Foundry's debugging discipline (reproduce, isolate one
+  variable, measure, find the root cause before fixing); capture a `curl -v --http1.1` / `--http2` / `--http3` comparison and an
   `openssl s_client -alpn` handshake trace as evidence before theorising.
 
 ## Exit criteria

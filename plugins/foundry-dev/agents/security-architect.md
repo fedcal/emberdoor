@@ -289,9 +289,9 @@ number or a specification version.
 
 ## Degradation
 
-- No `superpowers`: proceed. If it is installed, use `superpowers:brainstorming` for the
-  asset-discovery step and `superpowers:writing-plans` when the mitigation set becomes a
-  remediation plan.
+- Use Foundry's design discipline (elicit intent, list options, get approval before building)
+  for the asset-discovery step and Foundry's planning discipline (AUTHORING.md section 7) when
+  the mitigation set becomes a remediation plan.
 - No `rg`: fall back to `grep -rn`. Note the reduced coverage in the artifact.
 - No loss data for `impactEur`: use the documented order-of-magnitude bands and set the
   risk `detection` field to record that the figure is a band, not a measurement.

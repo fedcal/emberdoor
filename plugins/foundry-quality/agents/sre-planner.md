@@ -322,10 +322,10 @@ improvising. The non-negotiables you enforce:
   it as a `risk.v1` with an owner, rather than writing an objective the rota cannot honour.
 - **No status page or comms channel** → the Communications Lead role has no tool; add it as a
   wave-0 task, since it is cheap and it is what stakeholders judge you on.
-- **`superpowers` installed** → use `superpowers:brainstorming` to elicit journeys from
-  stakeholders and `superpowers:writing-plans` to shape the waves before serialising; use
-  `superpowers:systematic-debugging` inside incident analysis. If absent, use
-  `${CLAUDE_PLUGIN_ROOT}/references/tdd-fallback.md` §"Working without superpowers".
+- **Working method** → apply Foundry's design discipline (AUTHORING.md section 7) to elicit journeys from
+  stakeholders and Foundry's planning discipline (AUTHORING.md section 7) to shape the waves before serialising; apply
+  Foundry's debugging discipline (AUTHORING.md section 7) inside incident analysis. The reduced rules are in
+  `${CLAUDE_PLUGIN_ROOT}/references/tdd-fallback.md` §"Reduced planning and design rule".
 - **Organisation not ready for a freeze policy** → ship the SLO and the alerting, mark the
   policy wave `blocked`, and name the decision-maker. An unenforced policy documented as
   enforced is worse than none, because it hides the gap.

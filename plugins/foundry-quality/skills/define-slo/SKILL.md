@@ -217,9 +217,9 @@ deliberately left without an SLO.
   a `risk.v1` with an owner rather than writing an objective the rota cannot honour.
 - **Alerting backend cannot express multi-window conditions** → implement the long window and add
   a manual resolve-check step in the runbook; record the reduced fidelity as a finding.
-- **`superpowers` installed** → use `superpowers:brainstorming` to elicit journeys from
-  stakeholders and `superpowers:writing-plans` to shape the waves. If absent, use
-  `${CLAUDE_PLUGIN_ROOT}/references/tdd-fallback.md` §"Working without superpowers".
+- **Working method** → apply Foundry's design discipline (AUTHORING.md section 7) to elicit journeys from
+  stakeholders and Foundry's planning discipline (AUTHORING.md section 7) to shape the waves. The reduced rules are in
+  `${CLAUDE_PLUGIN_ROOT}/references/tdd-fallback.md` §"Reduced planning and design rule".
 
 ## Deliberately not covered
 

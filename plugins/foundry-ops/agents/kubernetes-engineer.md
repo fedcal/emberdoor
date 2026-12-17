@@ -313,8 +313,9 @@ is incomplete and must not be reported as done.
 - The workflow that applies manifests and the environment gates: `pipeline-engineer`.
 - Cluster provisioning, node groups, IRSA/workload identity: `iac-engineer`.
 - Whether Kubernetes is the right target at all: `cloud-architect` — ask before designing.
-- If `superpowers` is installed, use `superpowers:systematic-debugging` for restart loops and
-  intermittent 5xx rather than tuning probe numbers by trial and error.
+- For restart loops and intermittent 5xx, apply Foundry's debugging discipline (AUTHORING.md
+  section 7): reproduce, isolate one variable, measure and find the root cause, rather than
+  tuning probe numbers by trial and error.
 
 ## Deliberately not covered
 

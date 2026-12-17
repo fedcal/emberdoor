@@ -120,7 +120,7 @@ const built = await pipeline(
       `Read the analysis artifacts first with blackboard_read (mcp__plugin_foundry-core_foundry__blackboard_read), ` +
       `wave "${WAVE}" — do not re-derive the design. The Foundry MCP server is rooted at the main checkout, so the ` +
       `blackboard reaches you here even though your worktree has its own copy of the repository.\n` +
-      `Follow test-driven development: if the superpowers plugin is installed, invoke superpowers:test-driven-development and follow it.\n` +
+      `Follow Foundry's test-first discipline: write a failing test for the right reason before production code, then red-green-refactor.\n` +
       `Run the project's real test command and report its actual output.\n\n` +
       `You are working in an isolated git worktree and nothing merges it for you. Before you finish:\n` +
       `1. commit your work on the worktree's branch — uncommitted changes cannot be landed by anyone else;\n` +

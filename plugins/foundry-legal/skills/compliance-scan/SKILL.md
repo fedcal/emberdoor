@@ -148,7 +148,6 @@ To the caller: artifact paths, status counts, top three gaps, disclaimer. Nothin
 | Missing | Behaviour |
 |---|---|
 | `foundry` MCP server | write artifacts to `.foundry/blackboard/<wave>/` directly and validate against the schema files under `foundry-core/schemas/`; announce the degradation |
-| `superpowers` | skip `verification-before-completion` and run the exit criteria manually; say so in the reply |
 | A CLI an `evidenceHints` entry needs (`syft`, `npm`, `mvn`) | record the attempt, mark the control `undetermined`, name the missing tool |
 | Network access | no external verification is attempted at any point; the scan is offline by design |
 

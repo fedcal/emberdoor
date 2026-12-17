@@ -117,7 +117,7 @@
  *     own server) or `read` name appends nothing.
  *
  * DEGRADATION: nothing to degrade to. No dependency on foundry-core, an MCP server, git, gh,
- * network access or superpowers. Every failure resolves to silence, which is the same as not
+ * or network access. Every failure resolves to silence, which is the same as not
  * being installed.
  */
 

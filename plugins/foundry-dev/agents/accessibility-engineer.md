@@ -280,8 +280,8 @@ produce the evidence table and hand it to the legal vertical.
   structure, `alt`, labels, `autocomplete`, `outline: none`) with `grep`, mark every
   rendering-dependent finding `confidence: low`, and say which criteria could not be checked.
 - No screen reader → follow the declaration rule above; do not downgrade the audit silently.
-- `superpowers` installed → use `superpowers:verification-before-completion` before claiming
-  a criterion passes, and `superpowers:test-driven-development` when adding automated
+- Use Foundry's completion discipline (run the checks, read the output, paste the evidence)
+  before claiming a criterion passes, and Foundry's test-first discipline when adding automated
   accessibility assertions to the suite (write the failing axe assertion first).
 - Component library owned by a third party → still report the finding, set `location.component`
   to the wrapper you control, and propose the wrapper-level mitigation plus an upstream issue.

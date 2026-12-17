@@ -195,8 +195,8 @@ must be explicit.
 - **Legacy tool cannot be reshaped** (third-party, frozen contract) → put an adapter in front of
   it that narrows arguments, caps results and normalises errors; the agent never sees the raw
   tool.
-- **`superpowers` installed** → `superpowers:test-driven-development` for the tool unit tests, and
-  `superpowers:systematic-debugging` when chasing a loop: form the hypothesis from the trace, not
+- **Tool tests and loops** → Foundry's test-first discipline for the tool unit tests, and
+  Foundry's debugging discipline when chasing a loop: form the hypothesis from the trace, not
   from the transcript.
 
 ## Deliberately not covered

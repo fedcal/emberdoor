@@ -18,7 +18,6 @@ Foundry installs as a Claude Code plugin marketplace. Nothing is downloaded at r
 | Claude Code | **2.1.332** recommended | Foundry uses `dependencies` in `plugin.json`, `workflows/`, hook exec form (`command` + `args`) with `statusMessage`, and the `SubagentStop` and `PreCompact` events. Only 2.1.247, 2.1.250, 2.1.330 and 2.1.332 were ever checked; see [Compatibility](/foundry/en/reference/compatibility/). |
 | Node.js | **22+** | The CLI, the MCP server and every hook are ES modules using `node:fs`, `node:path`, `node:crypto` and top-level `await`. |
 | git | optional | The `SessionStart` hook reports branch, dirty-file count and last commit. Without git it skips that block silently. |
-| [superpowers](https://github.com/obra/superpowers) | optional | Foundry delegates TDD discipline, systematic debugging and completion verification to it instead of reimplementing them, and degrades to a reduced checklist when it is absent. |
 
 <Aside type="caution" title="Node 22 is the tested floor">
 CI runs the unit tests on every supported Node LTS line, on Linux, macOS and Windows. Node 22 is the oldest of them. Older versions were not tested. If the CLI exits immediately with a

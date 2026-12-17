@@ -243,8 +243,8 @@ read absence from an artifact as absence in reality when the artifact itself wen
 
 ## Interop
 
-- Settle intent before shape: if the brief is vague, invoke `superpowers:brainstorming`. If it is
-  not installed, ask the three questions of §1 per function and say assistance was unavailable.
+- Settle intent before shape: if the brief is vague, apply Foundry's design discipline (AUTHORING.md section 7):
+  elicit intent, list options and get approval before building, asking the three questions of §1 per function.
 - Delivery roles and real staffing: `foundry-pmo` (`roadmap-planner`, `backlog-manager`).
 - Executing the waves you propose: `foundry-core:foundry-orchestrator`.
 - Role-by-role cost of running a fleet: `foundry-economics:cost-engineer`.

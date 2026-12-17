@@ -39,9 +39,9 @@ tests. If `gh` is unavailable, say so; do not assert whether something is alread
 
 Delegate the fuzzy front end when possible:
 
-> If the `superpowers` plugin is installed, invoke `superpowers:brainstorming` to open up the
-> problem space before narrowing to requirements, then return here. If it is not installed, work
-> §1 and §2 of `references/story-mapping.md` manually and say that ideation was unassisted.
+> To open up the problem space before narrowing to requirements, apply Foundry's design discipline (AUTHORING.md section 7):
+> elicit intent, list options and get approval before building. Work §1 and §2 of
+> `references/story-mapping.md`, then return here.
 
 Build the story map: a backbone of user activities in **user time order**, and a walking
 skeleton — the thinnest slice that touches every activity.
@@ -205,7 +205,7 @@ matrix that is already wrong.
 5. Print the rejection list separately. It is the most useful output of the session.
 
 Then hand off: sequencing to `roadmap`, tracker items to `groom-backlog` / `github-setup`,
-failing tests first to `superpowers:test-driven-development`.
+failing tests first to Foundry's test-first discipline (AUTHORING.md section 7).
 
 ## Exit criteria
 

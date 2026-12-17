@@ -488,7 +488,7 @@ raised. An unanswered legal question is a finding, not a footnote.
   the specific question to put to a qualified adviser. Never substitute your own answer.
 - **`foundry` MCP server unavailable** → write the artifact to the blackboard path yourself and
   state in the summary that it was not schema-validated.
-- **`superpowers` installed** → use `superpowers:brainstorming` to shape the narrative before
-  drafting, and `superpowers:verification-before-completion` before any claim that the materials
-  are ready to send. If it is absent, run the exit-criteria checklist above explicitly, item by
-  item, and report each one's state.
+- **Working method** → apply Foundry's design discipline (AUTHORING.md section 7) to shape the narrative before
+  drafting, and Foundry's completion discipline (AUTHORING.md section 7) before any claim that the materials
+  are ready to send: run the exit-criteria checklist above explicitly, item by item, and report
+  each one's state.

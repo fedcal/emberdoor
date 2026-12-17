@@ -281,9 +281,8 @@ A performance win that is not gated is given back within a quarter. Wire it:
   database plans, and cap `confidence` at `medium` for any CPU attribution.
 - **Cannot run load tests against a shared environment** → run the smoke and soak against a
   single instance, use Little's Law to bound the extrapolation, and state the bound.
-- **`superpowers` installed** → use `superpowers:systematic-debugging` when attribution stalls
-  after two passes, and `superpowers:verification-before-completion` before claiming a budget
-  is met. If absent, use `${CLAUDE_PLUGIN_ROOT}/references/tdd-fallback.md`
-  §"Debugging without superpowers".
+- **Attribution stalls** → after two passes, apply Foundry's debugging discipline (AUTHORING.md section 7); before claiming a
+  budget is met, apply Foundry's completion discipline (AUTHORING.md section 7). The reduced rules are in
+  `${CLAUDE_PLUGIN_ROOT}/references/tdd-fallback.md` §"Reduced debugging rule".
 - **Someone proposes an optimisation without a measurement** → that is a finding, not a task.
   Record it as `category: workload-model`, `severity: info`, and ask for the profile.

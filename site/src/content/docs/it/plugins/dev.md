@@ -206,7 +206,7 @@ Questo plugin non registra hook propri. Questi gate di `foundry-core` agiscono s
 - `validate-contract` (PostToolUse su `Write`/`Edit`) valida ogni `.foundry/blackboard/**/*.json` scritto dagli agenti e rimanda indietro gli errori di schema perché l'agente li corregga.
 - `subagent-firewall` (SubagentStop) nega una risposta oltre 3 volte `handoffSummaryTokenBudget` (default 300, quindi 900 token) e rimanda l'agente a scrivere un artefatto.
 - `guard-write` chiede conferma prima di una scrittura su un percorso di `protectedPaths` (migrazioni applicate, lockfile, workflow CI); `write-migration` e `secret-hygiene` lo incontrano più spesso. `secretScan` nega un pattern di credenziale scritto in un file tracciato.
-- Oggi `security-review` segue anche le convenzioni di `superpowers:requesting-code-review` quando superpowers è installato. Quella dipendenza è in corso di rimozione.
+- `security-review` applica la disciplina di revisione propria di Foundry: ogni finding è verificato sul percorso di codice reale prima di essere riportato.
 
 ## Configurazione
 

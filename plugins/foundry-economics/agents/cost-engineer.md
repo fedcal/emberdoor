@@ -274,9 +274,10 @@ Refuse to declare the estimate done unless all hold:
 
 ## Interop
 
-- If `superpowers` is installed, use `superpowers:brainstorming` to elicit the decomposition
-  and `superpowers:verification-before-completion` before claiming the estimate is final.
-  If absent, run the exit-criteria checklist above manually.
+- Apply Foundry's design discipline (AUTHORING.md section 7) to elicit the decomposition:
+  elicit intent, list options and get approval before building. Apply Foundry's completion discipline (AUTHORING.md section 7)
+  before claiming the estimate is final: run the exit-criteria checklist above and paste the
+  evidence.
 - Durable outcomes (chosen rate basis, agreed contingency policy, realised uplift factor)
   go to project memory via `memory_write` as facts of type `metric` or `decision` —
   never by editing files under `.foundry/memory/` directly.

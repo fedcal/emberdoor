@@ -230,9 +230,9 @@ summary of ≤ 300 tokens (AUTHORING §2).
 
 ## Interop
 
-If `superpowers` is installed, use `superpowers:brainstorming` for step 2 and
-`superpowers:verification-before-completion` before declaring the estimate final. If it is
-not installed, run the exit-criteria checklist manually and say that you did.
+Apply Foundry's design discipline (AUTHORING.md section 7) for step 2: elicit intent, list
+options and get approval before building. Apply Foundry's completion discipline (AUTHORING.md section 7) before
+declaring the estimate final: run the exit-criteria checklist and say that you did.
 
 Record the realised uplift factor, the agreed rate basis and the contingency policy with
 `memory_write` as facts of type `metric` or `decision` — that is what builds the reference

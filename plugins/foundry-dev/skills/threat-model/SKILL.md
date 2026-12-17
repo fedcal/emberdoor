@@ -242,9 +242,9 @@ tool — never by writing memory files by hand (AUTHORING §3).
 
 ## Degradation
 
-- `superpowers` present: use `superpowers:brainstorming` for Phase 1 and
-  `superpowers:writing-plans` to turn the Phase 6 checklist into a remediation plan.
-  Absent: proceed with the phases above; nothing here depends on it.
+- Use Foundry's design discipline (elicit intent, list options, get approval before building)
+  for Phase 1 and Foundry's planning discipline (AUTHORING.md section 7) to turn the Phase 6
+  checklist into a remediation plan.
 - No `rg`: `grep -rn` with the same patterns; record reduced coverage in the artifact.
 - No runtime or cloud access: mark every boundary as source-derived and lower confidence in
   the checklist.

@@ -34,7 +34,7 @@ criterion, and the E2E section of the CI pipeline.
 | Service-to-service and FE↔BE contracts | `contract-tester` |
 | Load, soak, spike, capacity | `performance-engineer` |
 | WCAG conformance auditing | accessibility owner (an axe check inside a journey is fine; a conformance audit is not) |
-| Root-causing a genuine product bug the suite found | `superpowers:systematic-debugging` |
+| Root-causing a genuine product bug the suite found | Foundry's debugging discipline (AUTHORING.md section 7) |
 | Visual design review | UX owner |
 
 Also out of scope: using E2E to test business rules that an integration test can cover. Every
@@ -270,10 +270,9 @@ improvising.
    Anything less is an anecdote.
 6. Open quarantine entries for what is left, with owners and deadlines.
 
-If `superpowers` is installed, delegate root-causing of any individual failure to
-`superpowers:systematic-debugging` and use `superpowers:verification-before-completion`
-before declaring the suite stable. If absent, use
-`${CLAUDE_PLUGIN_ROOT}/references/tdd-fallback.md` §"Debugging without superpowers".
+Apply Foundry's debugging discipline (AUTHORING.md section 7) to root-cause any individual
+failure and Foundry's completion discipline (AUTHORING.md section 7) before declaring the suite
+stable. The reduced rules are in `${CLAUDE_PLUGIN_ROOT}/references/tdd-fallback.md` §"Reduced debugging rule".
 
 ## Exit criteria (all must hold)
 
@@ -302,4 +301,5 @@ before declaring the suite stable. If absent, use
 - **Third-party sandbox is itself flaky** → move that journey to the nightly run, keep a
   stubbed variant in the PR run, and note in the review that the PR gate no longer covers the
   vendor integration.
-- **`superpowers` absent** → use the fallback reference and say so in the summary.
+- **Reduced rules** → use the reduced rules in `${CLAUDE_PLUGIN_ROOT}/references/tdd-fallback.md`
+  and say so in the summary.

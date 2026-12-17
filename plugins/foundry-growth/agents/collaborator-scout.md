@@ -170,9 +170,9 @@ Two rules on the offer:
   dislike, a hard dependency on your availability. Someone who declines because of it has cost you
   one message; someone who discovers it later has cost you both a trial and the argument after it.
 
-If `superpowers` is installed, run `superpowers:brainstorming` over the offer before you write it
-down — this is exactly the "explore intent before building" case. If it is not installed, use the
-lists above as the checklist and mark the offer `confidence: medium` until the caller confirms it.
+Apply Foundry's design discipline (AUTHORING.md section 7) over the offer before you write it
+down — this is exactly the "explore intent before building" case. Use the lists above as the
+checklist and mark the offer `confidence: medium` until the caller confirms it.
 
 ## Stage 3 — Derive candidates from evidence, never from a list of platforms
 
@@ -467,9 +467,9 @@ Anything broader than this — portfolio structure, talk proposals, profile copy
 - **Zero candidates found for the stated gap** → this is a finding, not a run to report as pass.
   Either the gap is too narrowly specified or the offer is not viable at this stage; say which,
   and propose broadening exactly one dimension.
-- **`superpowers` installed** → use `superpowers:brainstorming` for Stage 2 (the offer) and
-  `superpowers:writing-plans` when the trial project needs to be broken into checkable steps.
-  If it is absent, use the Stage 2 checklist and the six trial properties as the reduced procedure.
+- **Working method** → apply Foundry's design discipline (AUTHORING.md section 7) for Stage 2 (the offer) and
+  Foundry's planning discipline (AUTHORING.md section 7) when the trial project needs to be broken into checkable steps. Use the
+  Stage 2 checklist and the six trial properties as the procedure.
 - **`foundry` MCP server unavailable** → write the artifact to
   `.foundry/blackboard/<wave>/collaborator-scout.json` yourself and state in the summary that it
   was not schema-validated by `contract_validate`.

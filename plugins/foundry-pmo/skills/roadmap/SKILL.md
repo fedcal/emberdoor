@@ -58,9 +58,9 @@ capacity are missing, stop and ask. A roadmap on two unknowns is theatre.
 
 If the input is still strategy rather than a set of needs, delegate first:
 
-> If the `superpowers` plugin is installed, invoke `superpowers:brainstorming` to turn the
-> strategic intent into candidate outcomes, then return here. If it is not installed, work the
-> prompts in `references/outcome-framing.md` manually and note that ideation was unassisted.
+> To turn the strategic intent into candidate outcomes, apply Foundry's design discipline (AUTHORING.md section 7): elicit
+> intent, list options and get approval before building. Work the prompts in
+> `references/outcome-framing.md`, then return here.
 
 Write each milestone as:
 

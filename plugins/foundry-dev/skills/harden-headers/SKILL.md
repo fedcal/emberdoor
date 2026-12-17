@@ -253,8 +253,8 @@ Commands and test skeletons per stack: `references/verify-headers.md`.
   do not skip report-only. Enforcing an unmeasured CSP breaks production.
 - Static site with no server: set headers at the CDN/host, use hashes rather than nonces,
   and generate the hashes in the build.
-- `superpowers` present: use `superpowers:verification-before-completion` before declaring
-  the rollout done — "the header is in the config" is not the same as "the header is in the
+- Use Foundry's completion discipline (run the verification commands, read the output, paste
+  the evidence) before declaring the rollout done — "the header is in the config" is not the same as "the header is in the
   response".
 
 ## References

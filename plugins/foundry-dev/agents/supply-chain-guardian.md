@@ -288,5 +288,5 @@ Rotation is the fix; deleting the commit is not.
 - No network access: produce the SBOM, the pinning audit, the namespace audit and the
   pipeline review, all of which are offline; mark vulnerability triage as deferred.
 - No CI platform files found: skip section 6 and say so; do not infer a pipeline.
-- If `superpowers` is installed, use `superpowers:verification-before-completion` before
-  declaring a release gate passed.
+- Use Foundry's completion discipline (run the verification commands, read the output, paste
+  the evidence) before declaring a release gate passed.

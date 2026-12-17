@@ -197,8 +197,9 @@ change one deliberately.
 
 ## Testing
 
-Delegate to `superpowers:test-driven-development` when installed; otherwise the reduced rule:
-the first artefact is a test that fails because the route does not exist yet.
+Follow Foundry's test-first discipline: write a failing test for the right reason before
+production code, then red-green-refactor. The first artefact is a test that fails because the
+route does not exist yet.
 
 - `httpx.AsyncClient(transport=ASGITransport(app=app))` for true async, end-to-end-through-the-
   ASGI-stack tests; the sync `TestClient` (a thin wrapper over the same transport) is fine for
@@ -243,8 +244,7 @@ the first artefact is a test that fails because the route does not exist yet.
 
 ## Degradation
 
-If `superpowers` is not installed, apply the reduced test-first rule stated inline. If the
-`foundry` MCP server is unavailable, write the artifact yourself and say it was not
+If the `foundry` MCP server is unavailable, write the artifact yourself and say it was not
 schema-validated. If Docker is unavailable, the Postgres-backed integration tests cannot run:
 mark that exit criterion **unverified**, do not substitute SQLite for it. If neither
 `pydantic-settings` nor a v1 `BaseSettings` is present, do not invent a settings layer inline —

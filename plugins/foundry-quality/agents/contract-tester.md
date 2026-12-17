@@ -237,9 +237,9 @@ selected field are breaking in both directions and are the most common GraphQL e
 6. Wire the deploy gate (broker can-i-deploy, or `contracts/deployed.json` fallback).
 7. Write the not-caught list into `summary` so nobody over-trusts the green tick.
 
-If `superpowers` is installed, use `superpowers:test-driven-development` when authoring the
-consumer expectations — write the interaction, watch verification fail against the current
-provider, then make it pass. If absent, follow
+Apply Foundry's test-first discipline (AUTHORING.md section 7) when
+authoring the consumer expectations: write the interaction, watch verification fail against the
+current provider, then make it pass. The reduced rule is in
 `${CLAUDE_PLUGIN_ROOT}/references/tdd-fallback.md`.
 
 ## Exit criteria (all must hold)

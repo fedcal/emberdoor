@@ -181,11 +181,10 @@ column, segment or time range deliberately excluded from the analysis.
 - **Dataset too large to load in memory** → sample deliberately, stratified on the target if one is
   known, and state the sample size, method and seed in the profile doc. Note explicitly that this
   lowers confidence in findings about rare classes or rare segments.
-- **`superpowers` installed** → use `superpowers:systematic-debugging` when an anomaly cannot be
+- **Unexplained anomaly** → use Foundry's debugging discipline when an anomaly cannot be
   explained immediately (an unexplained spike, a leak, a drift between two extracts): one
-  hypothesis at a time, each falsified with a query before moving to the next. If it is not
-  installed, apply the same one-hypothesis-at-a-time discipline by hand and record the reasoning
-  trail in the profile doc regardless — the discipline is what matters, not the tool.
+  hypothesis at a time, each falsified with a query before moving to the next. Record the
+  reasoning trail in the profile doc.
 
 ## Deliberately not covered
 

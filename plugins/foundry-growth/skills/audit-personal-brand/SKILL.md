@@ -373,12 +373,12 @@ Write the audience statement and the audit date as a `domain` fact via `memory_w
   compensate with stronger copy.
 - **`foundry` MCP server unavailable** → write the blackboard file at the path yourself and say in
   the summary that it was not schema-validated.
-- **`superpowers` installed** → use `superpowers:brainstorming` for step 5 wherever the mechanical
+- **Working method** → apply Foundry's design discipline (AUTHORING.md section 7) for step 5 wherever the mechanical
   sweep turns up artifacts the person did not mention, since that gap is the signal that a
   structured interrogation will find more than one question did, and
-  `superpowers:verification-before-completion` before reporting any criterion above as met. If
-  it is absent, walk the exit-criteria list item by item and paste the command output for each
-  check into `docs/growth/personal-brand.md`.
+  Foundry's completion discipline (AUTHORING.md section 7) before reporting any criterion above as met: walk the
+  exit-criteria list item by item and paste the command output for each check into
+  `docs/growth/personal-brand.md`.
 
 ## Deliberately not covered
 

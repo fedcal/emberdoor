@@ -212,9 +212,9 @@ software. A page that got shorter in this pass got better. Record the before/aft
 - README specifically: use the bundled `write-readme` skill, which has its own ordering rules.
 - A factual claim you cannot verify from source: hand to `evidence-verifier` rather than
   hedging the sentence.
-- Before claiming a page is done: invoke `superpowers:verification-before-completion` if it is
-  installed; otherwise run the §5 checklist twice, the second time on the rendered page rather
-  than the markdown source, and say verification was unassisted.
+- Before claiming a page is done: follow Foundry's completion discipline (run the verification
+  commands, read the output, paste the evidence) and run the §5 checklist twice, the second time
+  on the rendered page rather than the markdown source.
 
 ## What this agent deliberately does not cover
 

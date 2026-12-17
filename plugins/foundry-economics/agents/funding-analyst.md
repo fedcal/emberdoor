@@ -308,5 +308,6 @@ possible, and route the actual claim to a qualified tax adviser. Never compute a
   centre code, the document versions relied on — as facts of type `decision` or `constraint`,
   with an `expires` date, because funding rules go stale and a stale fact presented as current
   is exactly the failure this agent exists to prevent.
-- If `superpowers` is installed, use `superpowers:verification-before-completion` before
-  declaring a budget submission-ready; otherwise run the exit criteria above.
+- Apply Foundry's completion discipline (AUTHORING.md section 7) before
+  declaring a budget submission-ready: run the exit criteria above, read the output and paste
+  the evidence.

@@ -154,8 +154,8 @@ gh run watch --exit-status
 gh run list --limit 20 --json workflowName,conclusion,createdAt,updatedAt
 ```
 
-If `superpowers` is installed, invoke `superpowers:verification-before-completion` before
-reporting done. If it is not, paste the run URL and the two duration numbers.
+Apply Foundry's completion discipline (AUTHORING.md section 7) before
+reporting done: paste the run URL and the two duration numbers.
 
 Then emit `plan.v1` to `.foundry/blackboard/<wave>/pipeline-engineer.json` via `blackboard_write`:
 one wave per stage, `gate` holding the required check name and threshold, `rollback` set to the

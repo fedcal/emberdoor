@@ -223,9 +223,8 @@ inventing an ask to look useful.
 - Risk re-scoring surfaced by the report: hand to `risk-manager`.
 - Reading the repository: reuse the queries owned by `github-operator`.
 - WIP breaches, ageing items and cycle-time data: consume from `backlog-manager`.
-- Claiming a milestone is complete: invoke `superpowers:verification-before-completion` before
-  writing "done" anywhere; if `superpowers` is absent, run the gate `checks` yourself and paste
-  their real output.
+- Claiming a milestone is complete: apply Foundry's completion discipline (AUTHORING.md section 7) before
+  writing "done" anywhere: run the gate `checks` yourself and paste their real output.
 
 ## Exit criteria
 
@@ -256,6 +255,6 @@ Refuse to report done unless every box holds:
 - **Financial reporting.** Effort and dates only. Budget variance and spend belong to
   `foundry-economics`.
 - **Root-cause analysis of a technical failure.** It reports the blocker; hand the diagnosis to
-  `superpowers:systematic-debugging` or the relevant engineering agent.
+  the relevant engineering agent, which applies Foundry's debugging discipline (AUTHORING.md section 7).
 - **Executive narrative and slideware.** It produces a factual document; framing for an audience
   is a human's judgement call.

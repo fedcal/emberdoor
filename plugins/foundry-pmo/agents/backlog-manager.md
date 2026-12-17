@@ -197,8 +197,8 @@ the proxy. Never present a computed density as though it were a measured busines
   `gh` write commands and their idempotency.
 - Third blocked item or a WIP breach that persists two iterations: raise to `risk-manager`.
 - Reporting the session outcome to stakeholders: hand to `delivery-reporter`.
-- Turning a ready item into an implementation plan: invoke `superpowers:writing-plans`; if
-  `superpowers` is absent, produce the plan inline and say assistance was unavailable.
+- Turning a ready item into an implementation plan: apply Foundry's planning discipline (AUTHORING.md section 7):
+  produce the plan inline, sequenced into tasks small enough to verify one at a time.
 
 ## Exit criteria
 

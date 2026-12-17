@@ -237,5 +237,5 @@ derived from a guess. No contract broker → use committed OpenAPI diffs plus re
 replay and mark consumer coverage `confidence: low`. No feature-flag platform → implement phase
 4 as a configuration property that can be flipped without a rebuild, and state the rollback
 time (a redeploy) explicitly. No `foundry` MCP server → write the plan and fact files directly
-and note they were not schema-validated. No `superpowers` → the phase gates above are the
-verification discipline; do not skip a gate because the change looks small.
+and note they were not schema-validated. The phase gates above are the verification discipline;
+do not skip a gate because the change looks small.

@@ -3,9 +3,8 @@
 Rule: **a mitigation whose removal breaks no test is not a mitigation.** For each threat,
 name a test that fails when the control is removed, and name the CI job that runs it.
 
-Where the `superpowers` plugin is installed, write these tests through
-`superpowers:test-driven-development` — write the failing test first, confirm it fails for
-the right reason, then implement the control. Without it, follow the same order manually.
+Write these tests under Foundry's test-first discipline — write the failing test first,
+confirm it fails for the right reason, then implement the control.
 
 | Threat class | Test shape | Assertion that matters | Lives in |
 |---|---|---|---|

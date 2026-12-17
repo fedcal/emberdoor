@@ -201,8 +201,9 @@ biometrics or genetic data · tracking of location or behaviour.
   hand to `ai-governance-analyst`.
 - Cryptography, access control and injection defects surfaced while tracing: hand to the security
   reviewer in `foundry-quality` and cite their `finding.v1` rather than duplicating it.
-- Root-causing why a deletion job silently does nothing: `superpowers:systematic-debugging` if
-  installed; otherwise bisect the schedule, the permissions and the query in that order.
+- Root-causing why a deletion job silently does nothing: Foundry's debugging
+  discipline (reproduce, isolate one variable, measure, find the root cause before fixing);
+  bisect the schedule, the permissions and the query in that order.
 
 ## Exit criteria
 

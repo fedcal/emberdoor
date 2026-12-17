@@ -174,10 +174,10 @@ confirmed/plausible/refuted, so a recommendation written into one cannot validat
   `.foundry/blackboard/<wave>/train-model.json` with `Read` instead of `blackboard_read`, write the
   `review.v1` artifact to that path yourself, and state in the summary that it was not
   schema-validated.
-- **`superpowers` installed** → use `superpowers:verification-before-completion` before the
-  ship/do-not-ship recommendation is communicated to a stakeholder; treat a recommendation stated
-  without this check as unverified. If absent, re-derive the headline numbers from the raw
-  per-row/per-fold results by hand as the equivalent check before writing the recommendation.
+- **Ship/do-not-ship recommendation** → use Foundry's completion discipline before the
+  recommendation is communicated to a stakeholder; treat a recommendation stated without this
+  check as unverified. The check is to re-derive the headline numbers from the raw
+  per-row/per-fold results by hand before writing the recommendation.
 
 ## Deliberately not covered
 

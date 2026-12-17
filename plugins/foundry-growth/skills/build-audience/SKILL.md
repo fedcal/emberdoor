@@ -392,10 +392,9 @@ observed baselines, `type: risk` for what nearly went wrong). Never write memory
 - **`foundry` MCP server unavailable** → runbook and memory mining are skipped and recorded as
   skipped; write the artifact to the blackboard path directly and state in the summary that it was
   not schema-validated.
-- **`superpowers` installed** → use `superpowers:writing-plans` to structure the waves and
-  `superpowers:brainstorming` to widen the inventory **before** cutting it to the hours budget. If
-  absent, use the step order above unchanged and cut with the step 3 gates; nothing here depends on
-  it.
+- **Working method** → apply Foundry's planning discipline (AUTHORING.md section 7) to structure the waves and
+  Foundry's design discipline (AUTHORING.md section 7) to widen the inventory **before** cutting it to the hours budget. Use
+  the step order above unchanged and cut with the step 3 gates.
 
 ## Deliberately not covered
 

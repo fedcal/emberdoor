@@ -86,9 +86,9 @@ actual current versions with the packaging tool's own resolver (`uv add fastapi`
 
 ## Step 5 — Write the failing test first
 
-If `superpowers` is installed, invoke `superpowers:test-driven-development` and follow it. If
-absent: the first thing you write for the template route is a test that fails because the
-route does not exist, then you make it pass. Templates for both the slice test and the
+Follow Foundry's test-first discipline: write a failing test for the right reason before
+production code, then red-green-refactor. The first thing you write for the template route is
+a test that fails because the route does not exist, then you make it pass. Templates for both the slice test and the
 integration test are in `references/testing-recipes.md`.
 
 ## Step 6 — The template vertical slice
@@ -149,8 +149,8 @@ it returns.
 
 ## Step 11 — Verify, then report
 
-If `superpowers` is installed, invoke `superpowers:verification-before-completion`. Otherwise
-run every command below and read the output — do not infer.
+Follow Foundry's completion discipline: run every command below, read the output and paste
+the evidence before claiming done — do not infer.
 
 ```bash
 pytest
@@ -187,8 +187,7 @@ data pipelines and ML serving.
 ## Degradation
 
 No Docker → skip the container smoke test and the Postgres-backed integration test; mark both
-**unverified**, do not substitute SQLite for the latter. No `superpowers` → follow the reduced
-rules stated inline at Steps 5 and 11. No `foundry` MCP server → write the artifact file
+**unverified**, do not substitute SQLite for the latter. No `foundry` MCP server → write the artifact file
 directly and note it was not schema-validated. Existing service with no discoverable packaging
 tool (no lockfile, no `[build-system]`) → stop and report before Step 2; do not silently pick
 one.

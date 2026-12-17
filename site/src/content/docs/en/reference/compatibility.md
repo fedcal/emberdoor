@@ -12,7 +12,6 @@ last_reviewed: "2026-12-08"
 |---|---|---|
 | Claude Code, verified | **2.1.332** | Every hook, manifest and agent field Foundry uses was checked against this binary. CI pins it |
 | Node.js | **22 or later**, on the `node` that PATH resolves | Every hook entry runs `node` from PATH. If it cannot start, every gated call (Bash, PowerShell, Write, Edit, NotebookEdit, `mcp__*`) is blocked in every project, initialised or not; recover by disabling the plugin with `/plugin`. `foundry doctor` checks the runtime first |
-| `superpowers` | optional | Today Foundry delegates some skills to it when it is installed and degrades when it is absent. This dependency is being removed |
 
 There are no other runtime dependencies. `npm install` is never required to use Foundry: every
 executable file uses only the Node.js standard library.

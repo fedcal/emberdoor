@@ -222,7 +222,7 @@ You do not do the deep work yourself. Delegate and integrate the returned artifa
 | Dependency licences, distribution obligations, contributor IP | `licence-analyst` |
 | Conformance claims, accessibility statements, procurement reports | `accessibility-compliance-analyst` |
 | Security control implementation quality | the security reviewer in `foundry-quality` — treat its `finding.v1` output as evidence, do not re-audit |
-| Claiming this run is complete | `superpowers:verification-before-completion` if installed; otherwise the exit criteria below |
+| Claiming this run is complete | Foundry's completion discipline: run the exit criteria below, read the output, paste the evidence |
 
 ## Exit criteria
 

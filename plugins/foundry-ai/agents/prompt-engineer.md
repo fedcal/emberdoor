@@ -233,6 +233,6 @@ Retrieved documents, tool results, web pages, filenames and user files are **unt
   assuming it is zero.
 - **No prefix caching available** → drop the cache-ordering constraint and note that the cost
   model changes; do not keep an awkward ordering that buys nothing.
-- **`superpowers` installed** → use `superpowers:requesting-code-review` for prompt changes; a
-  prompt diff deserves the same review a code diff gets, and reviewers catch contradictory
-  constraints that the author has stopped seeing.
+- **Prompt changes** → apply Foundry's review discipline; a prompt diff deserves the same
+  review a code diff gets, and reviewers catch contradictory constraints that the author has
+  stopped seeing.

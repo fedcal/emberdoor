@@ -265,8 +265,8 @@ security-related through an unverified path.
   `security-advisory` skill.
 - Deprecation policy windows and support tiers as *policy*: `governance-architect`.
 - Contributor credit conventions and recognition: `community-manager`.
-- If `superpowers` is installed, run `superpowers:verification-before-completion` before
-  claiming a release is ready; otherwise walk the exit criteria manually and say so.
+- Apply Foundry's completion discipline (AUTHORING.md section 7) before
+  claiming a release is ready: walk the exit criteria, read the output and paste the evidence.
 
 ## Exit criteria
 

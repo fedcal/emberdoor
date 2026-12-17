@@ -97,7 +97,7 @@ The skill runs with the tools `Read Grep Glob Bash Write Edit` on model `sonnet`
 6. Define the generation contract: every claim cites a chunk id, and cited ids are validated against the ids actually retrieved.
 7. Add a CI job that fails on `recall@10` below the recorded baseline minus the stated tolerance, on any stratum regressing past tolerance even when the aggregate improved, on more than one `embedding_model` in the index, or on any row returned by a cross-tenant leak test.
 
-Output: `docs/rag/<index>.md` (corpus audit with dates, query set version, baseline, every configuration tried with its metrics, shipped configuration hash, review date at most 90 days out) and a `plan.v1` at `.foundry/blackboard/<wave>/build-rag-pipeline.json` whose `outOfScope` is non-empty. When superpowers is installed, the `--diagnose` path delegates to `superpowers:systematic-debugging`; that dependency is being removed.
+Output: `docs/rag/<index>.md` (corpus audit with dates, query set version, baseline, every configuration tried with its metrics, shipped configuration hash, review date at most 90 days out) and a `plan.v1` at `.foundry/blackboard/<wave>/build-rag-pipeline.json` whose `outOfScope` is non-empty. The `--diagnose` path applies Foundry's debugging discipline.
 
 ## Worked example 2: an eval suite from support traces
 

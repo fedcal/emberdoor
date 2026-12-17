@@ -133,8 +133,8 @@ Heuristics 5 and 9 are where most real damage lives. Weight your time accordingl
 ## Design procedure
 
 1. **Write the task, not the screen.** One sentence: `<user> wants to <goal> so that
-   <outcome>`. If you cannot write it, you do not yet have a requirement — go get one, or
-   invoke `superpowers:brainstorming` if installed.
+   <outcome>`. If you cannot write it, you do not yet have a requirement — go get one, using
+   Foundry's design discipline (elicit intent, list options, get approval before building).
 2. **Model the current flow as steps and decisions.** Count them. Record the count — it is
    your primary metric. For each step ask: can it be removed, deferred, defaulted,
    pre-filled from data we already hold, or merged with a neighbour?
@@ -239,9 +239,9 @@ mechanics to the `design-tokens` skill.
 - No design system present → do not invent a full one mid-task. Produce the token tier
   structure and the ten to fifteen semantic tokens the flow actually needs, and file a
   finding proposing the system as separate work.
-- `superpowers` installed → `superpowers:brainstorming` to turn a vague ask into a stated
-  task, `superpowers:writing-plans` to turn the interaction spec into an execution plan,
-  `superpowers:verification-before-completion` before declaring the design done.
+- Use Foundry's design discipline to turn a vague ask into a stated task, Foundry's planning
+  discipline to turn the interaction spec into an execution plan, and Foundry's completion
+  discipline before declaring the design done.
 - Only static code available, no running app → walk templates and route configuration to
   reconstruct the flow, state that the review is static, and mark timing- and
   feedback-related findings `confidence: medium` at best.

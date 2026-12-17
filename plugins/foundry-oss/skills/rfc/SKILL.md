@@ -73,9 +73,9 @@ Quality bar for the draft — check each before opening the PR:
    prevent it.
 7. It is readable in **15 minutes**. Longer means the change should be split.
 
-If turning the idea into a specification is still fuzzy, invoke `superpowers:brainstorming`
-first; if `superpowers` is absent, do the divergence manually and note it in the RFC's
-*Prior art* section.
+If turning the idea into a specification is still fuzzy, apply Foundry's design discipline (AUTHORING.md section 7)
+first: elicit intent, list options and get approval before building. Note the options
+considered in the RFC's *Prior art* section.
 
 Open it as a pull request that adds only the RFC file, with status `draft`, and label
 `type:feature` + `status:needs-decision`.
@@ -178,7 +178,7 @@ version rather than an intention.
   named there. Never record a decision no human made.
 - **Setting the threshold or the decision rules** — `governance-architect`.
 - **Implementing the accepted proposal**, or estimating it beyond the RFC's cost section.
-- **Code review of the eventual PR** — delegate to `superpowers:requesting-code-review`.
+- **Code review of the eventual PR** — delegate to Foundry's review discipline (AUTHORING.md section 7).
 - **Vulnerabilities.** A security change with an undisclosed flaw behind it does not go through
   a public RFC; use `security-advisory` and RFC the design afterwards.
 - **Marketing an accepted RFC**, or negotiating with a downstream project that dislikes it.

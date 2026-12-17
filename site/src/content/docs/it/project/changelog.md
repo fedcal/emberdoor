@@ -3,7 +3,7 @@ title: Changelog
 description: Storico dei rilasci del marketplace Foundry e dei suoi plugin, generato da CHANGELOG.md a ogni build.
 sidebar:
   order: 3
-last_reviewed: "2026-12-08"
+last_reviewed: "2026-12-17"
 ---
 
 <!-- Generated from CHANGELOG.md by site/scripts/gen-changelog.mjs. Do not edit; edit CHANGELOG.md. -->
@@ -18,6 +18,49 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
 <div lang="en">
 
 ## [Unreleased]
+
+## [0.3.2] — 2026-12-17
+
+### Added
+
+- **`/foundry-research:docs-site` ships a document consistency check.**
+  `scripts/doc-consistency.mjs` reads a tree of Markdown sources and reports broken relative links
+  and anchors, files no index reaches, ids defined twice in a family, id ranges an index no longer
+  covers and terms a decision retired. The last three are configured in
+  `.foundry/doc-consistency.json`. It exits 0 when clean, 1 on an error and 2 when it could not
+  measure, has `--json`, and has no dependencies.
+
+### Changed
+
+- **Site dependencies:** Astro 7.5.1 and Starlight 0.43.3. Starlight no longer accepts the `tagline`
+  key, so it is removed from `site/astro.config.mjs`; the home page keeps its own tagline.
+- **CI:** `actions/setup-node` is pinned to v7.2.0.
+
+## [0.3.1] — 2026-12-08
+
+### Changed
+
+- **The `Roadmap sync` workflow's write ceiling is 300, up from 60** (maintainer decision, 2026-12-08), so
+  a roadmap revision that rewrites every issue body fits in one run. The `max_writes` input of a manual run
+  defaults to 300 and the workflow now rejects a value above 300 or a non-number before the script runs.
+  The run still refuses a larger plan with exit 2 and writes nothing, apply is still limited to
+  `refs/heads/main`, and the local `--max-writes` default stays 25.
+- **Foundry no longer names or depends on the superpowers plugin (M92, decision D28).** A new gate in
+  `node scripts/validate-assets.mjs` fails on any asset that names the superpowers plugin or cites a
+  `foundry-<plugin>:<id>` that does not resolve to an existing agent or skill; a test with fixtures
+  covers both failures. 148 files under `plugins/` were reworded to remove the plugin-name references,
+  and `AUTHORING.md`, `NOTICE`, `CONTRIBUTING.md`, both READMEs and the site now state that Foundry is
+  self-contained. `fact-0004` (the old "depend on superpowers" decision) was deleted, as the one named
+  exception D62 allows, and `memory search superpowers` returns the independence decision first. One
+  broken agent reference was fixed: `observability-engineer` is cited as `foundry-quality:`, not
+  `foundry-ops:`. Six of the seven M92 exit boxes are met; the seventh waits for M93.
+- **Roadmap revision 2i records the maintainer's answers of 2026-12-08.** 53 decisions (D47 to D99) are
+  added, 83 open questions are closed in full and 2 in part, and milestones M135 and M136 are added
+  (both `target: unassigned`, ten boxes between them). `ROADMAP.md` and the generated roadmap and
+  decisions pages on the site follow. No plugin behaviour changes.
+- **The `publish-release` runbook is restructured around the routine release, and the one-off first
+  publication moves to a new `first-publication` runbook.** Steps that were not exercised on 0.3.0 are
+  marked as such.
 
 ## [0.3.0] — 2026-12-08
 

@@ -256,8 +256,7 @@ Refuse to report done unless all hold:
   `adr.v1`; do not decide it on preference.
 - Vocabulary: consume `fact.v1` of `type: glossary` from `domain-researcher`; do not invent
   terms.
-- Turning the plan into scheduled work: invoke `superpowers:writing-plans` if installed;
-  otherwise emit `plan.v1` directly and note that planning was unassisted.
+- Turning the plan into scheduled work: apply Foundry's planning discipline and emit `plan.v1`.
 
 ## What this agent deliberately does not cover
 

@@ -226,8 +226,9 @@ Write `.foundry/runbooks/provision-<env>.md` (frontmatter `title` and `trigger`)
 command sequence, the bootstrap order, and the traps you hit. Foundry's standing rule: after the
 work, update the runbook.
 
-If `superpowers` is installed, invoke `superpowers:writing-plans` before a multi-layer change and
-`superpowers:verification-before-completion` before claiming done.
+Apply Foundry's planning discipline (AUTHORING.md section 7) before a multi-layer change and
+Foundry's completion discipline (AUTHORING.md section 7) before
+claiming done: run the verification commands, read the output and paste the evidence.
 
 ## Rollback
 

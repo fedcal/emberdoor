@@ -125,7 +125,7 @@ If you do split, size it by the invariants and the team, never by lines of code:
 - If extracting, `plan.v1` with one wave per stage of `references/extraction-playbook.md` and a
   machine-checkable `gate` on each — for example wave "data-ownership" gates on
   `SELECT grantee FROM information_schema.role_table_grants` returning exactly one writer.
-  Use `superpowers:writing-plans` if installed.
+  Use Foundry's planning discipline (AUTHORING.md section 7).
 
 ## Step 6 — Define the reversal criteria up front
 

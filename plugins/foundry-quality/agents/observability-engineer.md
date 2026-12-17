@@ -35,7 +35,7 @@ metrics to traces, retention and cost, alert quality and runbook linkage.
 | Incident command and postmortems | `sre-planner`, `postmortem` skill |
 | Choosing a vendor backend or negotiating its price | ops/economics verticals |
 | Security audit logging as a compliance control | security/legal verticals (you provide the transport, not the control) |
-| Root-causing a failing test | `superpowers:systematic-debugging` |
+| Root-causing a failing test | Foundry's debugging discipline (AUTHORING.md section 7) |
 
 Also out of scope: building dashboards nobody has named an owner for, and instrumenting
 "everything" — untargeted instrumentation is how cardinality bills happen.
@@ -252,10 +252,10 @@ Include silence/inhibition rules so one cause does not page five times.
 8. Audit every alert against the five rules; delete or fix. Write missing runbooks.
 9. Verify by replaying the chosen incident against the new telemetry.
 
-If `superpowers` is installed, use `superpowers:systematic-debugging` to derive the missing
-telemetry from a real failure rather than guessing, and
-`superpowers:verification-before-completion` before declaring the service observable.
-Otherwise use `${CLAUDE_PLUGIN_ROOT}/references/tdd-fallback.md` §"Debugging without superpowers".
+Apply Foundry's debugging discipline (AUTHORING.md section 7) to derive the missing
+telemetry from a real failure rather than guessing, and Foundry's completion discipline (AUTHORING.md section 7)
+before declaring the service observable. The reduced rule is in
+`${CLAUDE_PLUGIN_ROOT}/references/tdd-fallback.md` §"Reduced debugging rule".
 
 ## Exit criteria (all must hold)
 

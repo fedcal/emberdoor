@@ -56,9 +56,9 @@ A zero from a directory that should exist is `UNKNOWN`, not "no work of that kin
 
 ## Step 1 — Settle intent
 
-If the `superpowers` plugin is installed, invoke `superpowers:brainstorming` to settle the functions
-and their boundaries before any role shape is drawn. If it is absent, apply
-`references/brainstorm-fallback.md`. Announce which path was taken.
+Apply Foundry's design discipline (AUTHORING.md section 7) to settle the functions
+and their boundaries before any role shape is drawn: `references/brainstorm-fallback.md` states
+the reduced intent procedure.
 
 ## Step 2 — Inventory the work
 
@@ -163,7 +163,6 @@ the design is not verified.
 
 ## Degradation
 
-- No `superpowers`: `references/brainstorm-fallback.md`.
 - No `foundry` tool: print the plan, state that it is not persisted.
 - No inventory: refuse to design. Ask for the inventory.
 - No `fleet-lint` script: check 1 above is `UNKNOWN`, and the design is not verified. If
@@ -187,4 +186,4 @@ the design is not verified.
 - `references/dormancy-contract.md` — the three parts of a dormant role and the trigger rules.
 - `references/write-perimeter-example.md` — a worked plan with perimeters and the overlap check.
 - `references/anti-inflation-test.md` — the artifact-and-command test, with a pass and a fail.
-- `references/brainstorm-fallback.md` — the reduced intent procedure when `superpowers` is absent.
+- `references/brainstorm-fallback.md` — Foundry's reduced design rule for settling intent.

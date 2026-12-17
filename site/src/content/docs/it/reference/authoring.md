@@ -14,7 +14,7 @@ Questa pagina è generata da `site/scripts/gen-authoring.mjs`. La sezione [Il co
 |---|---|---|---|
 | 1 | English only | solo avviso | Solo un avviso euristico quando il corpo di un asset sembra italiano (`ITALIAN_MARKERS`). Nessun controllo su altre lingue. |
 | 2 | No vendored third-party content | no | Non verificata. Solo il campo `license` del manifest deve valere `Apache-2.0`. |
-| 3 | Never duplicate superpowers | no | Non verificata. |
+| 3 | Foundry is self-contained | sì | Fallisce su ogni asset sotto `plugins/` che nomina un altro plugin e su un `foundry-<plugin>:<id>` che non si risolve (`scripts/lib/discipline-gate.mjs`). |
 | 4 | No GSD | no | Non verificata. |
 | 5 | Zero runtime dependencies | no | Non verificata da questo script; `CLAUDE.md` ne fa una regola del repository. |
 | 6 | Cross-platform | in parte | Gli hook di tipo command devono usare la forma exec (`command` + `args`). Il comportamento cross-platform è verificato dai test, non qui. |
@@ -26,80 +26,80 @@ Lo script ha 59 controlli di errore e 15 di avviso. I numeri di riga si riferisc
 
 | Riga | Gravità | Messaggio |
 |---|---|---|
-| 73 | errore | missing or unparseable |
-| 76 | errore | missing required field "${field}" |
-| 88 | errore | metadata.pluginRoot "${declaredRoot}" must be a relative path inside the marketplace (e.g. "./plugins") |
-| 91 | errore | plugin entry needs name and source |
-| 99 | errore | plugin "${entry.name}": bare source name "${entry.source}" requires metadata.pluginRoot. Use a "./relative/path" source, or set metadata.pluginRoot... |
-| 101 | errore | plugin "${entry.name}": source "${entry.source}" does not resolve (${rel(dir)}) |
-| 103 | errore | plugin "${entry.name}": ${rel(dir)} has no .claude-plugin/plugin.json |
-| 171 | errore | agent: "${ref}" is a bare name; a plugin agent is registered as "<plugin>:<agent>" and a bare name resolves elsewhere or not at all |
-| 174 | errore | agent: "${ref}" does not match any agent shipped by this marketplace |
-| 179 | errore | names the MCP tool prefix "mcp__foundry__", which does not exist; a plugin server is addressed as "mcp__plugin_foundry-core_foundry__<tool>" |
-| 217 | errore | body calls "${tool}" but "${field}" is an explicit allowlist that does not admit it (omit "${field}" to inherit every tool, or add "${tool}") |
-| 245 | errore | missing or unparseable plugin.json |
-| 248 | errore | name "${manifest.name}" does not match directory "${name}" |
-| 250 | errore | missing "${field}" |
-| 252 | errore | license must be Apache-2.0, found "${manifest.license}" |
-| 256 | errore | every vertical plugin must declare a dependency on foundry-core |
-| 259 | errore | plugin exists on disk but is not listed in marketplace.json |
-| 307 | errore | contains a raw NUL byte at offset ${nul} — write it as the escape \\x00 so the file stays text to git, grep and file(1) |
-| 325 | errore | no YAML frontmatter |
-| 326 | errore | missing required frontmatter field "name" |
-| 328 | errore | name "${data.name}" must be lowercase letters, digits and hyphens |
-| 329 | errore | name "${data.name}" does not match filename |
-| 331 | errore | missing required frontmatter field "description" |
-| 332 | avviso | description is very short; it is the routing key Claude uses to pick this agent |
-| 334 | errore | missing "model" — every Foundry agent declares its model (AUTHORING.md §2) |
-| 335 | errore | missing "effort" — every Foundry agent declares its effort (AUTHORING.md §2) |
-| 343 | errore | isolation "${data.isolation}" is not one of ${ISOLATIONS.join(', ')} |
-| 349 | errore | color "${data.color}" is not a subagent colour; Claude Code silently drops anything outside ${COLORS.join(', ')} |
-| 356 | errore | "${dead}" is ignored for plugin agents and makes the loader warn on every load; remove it (AUTHORING.md §1.3) |
-| 360 | errore | missing "## Input contract" section (AUTHORING.md §4) |
-| 361 | errore | missing "## Output contract" section (AUTHORING.md §4) |
-| 364 | avviso | does not state what it deliberately does NOT cover (AUTHORING.md §5) |
-| 366 | avviso | body is thin — likely generic filler rather than a specific agent |
-| 383 | errore | skill directory has no SKILL.md |
-| 388 | errore | no YAML frontmatter |
-| 389 | errore | missing "name" |
-| 390 | errore | name "${data.name}" does not match directory "${entry.name}" |
-| 391 | errore | missing "description" — it is how Claude decides to invoke the skill |
-| 393 | avviso | description says what the skill does but not WHEN to use it |
-| 401 | errore | ${lines} lines exceeds the ${SKILL_MAX_LINES}-line limit; move depth into references/ |
-| 402 | avviso | body is thin — likely filler |
-| 436 | errore | references "${ref}", which exists neither in the skill nor at the plugin root |
-| 454 | errore | unparseable hooks.json |
-| 468 | errore | "${event}" is not a Claude Code hook event |
-| 473 | errore | ${event}: command hooks must use exec form (command + args) for cross-platform safety |
-| 487 | avviso | SessionEnd timeout ${hook.timeout}s exceeds 60s; a plugin-declared timeout never raises the shared SessionEnd budget (1.5s unless CLAUDE_CODE_SESSI... |
-| 514 | avviso | hook integrity: manifest changed in working tree — ${cmp.changed.length} pin(s) differ from HEAD (${cmp.changed.join(', ')}); a match against a reg... |
-| 516 | avviso | hook integrity: manifest not committed at HEAD — nothing anchors it yet, so a match proves only that it was regenerated |
-| 518 | avviso | hook integrity: the manifest at HEAD or in the working tree does not parse; cannot compare them |
-| 520 | avviso | hook integrity: no git repository, so the manifest could not be compared with HEAD; a match is against the working-tree manifest only |
-| 541 | errore | ${event}: hook script "${arg}" must be written as "\${CLAUDE_PLUGIN_ROOT}/..."; a bare or relative path resolves against the user's working directo... |
-| 545 | errore | ${event}: hook script not found at ${rel(script)} |
-| 557 | errore | workflow must begin with `export const meta = {` |
-| 558 | errore | meta.name is required |
-| 559 | errore | meta.description is required |
-| 561 | errore | Date.now(), new Date() and Math.random() throw inside workflows; pass values through args instead |
-| 574 | errore | output style needs a "name" |
-| 575 | errore | output style needs a "description" |
-| 586 | errore | unparseable JSON |
-| 591 | errore | missing "pack" header |
-| 593 | errore | pack header missing "${field}" |
-| 595 | errore | pack header must carry "lastReviewed" (null until a human confirms it) |
-| 596 | errore | pack header must carry a "sources" array, even when empty |
-| 598 | errore | pack header must state that law changes and controls must be confirmed against the current official text |
-| 601 | errore | pack has no controls |
-| 605 | errore | ${where}: control missing "${field}" |
-| 607 | avviso | ${where}: no appliesWhen — the control will be assessed for every project |
-| 608 | avviso | ${where}: no evidenceHints — the engine has nothing to look for |
-| 613 | avviso | ${where}: cites a specific article, but the pack lists no official source. Add one to pack.sources, or set unverifiedCitation:true |
-| 624 | errore | unparseable JSON |
-| 632 | avviso | looks like it contains Italian; plugin assets must be English (AUTHORING.md §0) |
-| 652 | errore | plugin config keys: ${p.message} |
-| 664 | errore | foundry-core', 'data', 'models.json |
-| 667 | avviso | foundry-core', 'data', 'models.json |
+| 74 | errore | missing or unparseable |
+| 77 | errore | missing required field "${field}" |
+| 89 | errore | metadata.pluginRoot "${declaredRoot}" must be a relative path inside the marketplace (e.g. "./plugins") |
+| 92 | errore | plugin entry needs name and source |
+| 100 | errore | plugin "${entry.name}": bare source name "${entry.source}" requires metadata.pluginRoot. Use a "./relative/path" source, or set metadata.pluginRoot... |
+| 102 | errore | plugin "${entry.name}": source "${entry.source}" does not resolve (${rel(dir)}) |
+| 104 | errore | plugin "${entry.name}": ${rel(dir)} has no .claude-plugin/plugin.json |
+| 172 | errore | agent: "${ref}" is a bare name; a plugin agent is registered as "<plugin>:<agent>" and a bare name resolves elsewhere or not at all |
+| 175 | errore | agent: "${ref}" does not match any agent shipped by this marketplace |
+| 180 | errore | names the MCP tool prefix "mcp__foundry__", which does not exist; a plugin server is addressed as "mcp__plugin_foundry-core_foundry__<tool>" |
+| 218 | errore | body calls "${tool}" but "${field}" is an explicit allowlist that does not admit it (omit "${field}" to inherit every tool, or add "${tool}") |
+| 246 | errore | missing or unparseable plugin.json |
+| 249 | errore | name "${manifest.name}" does not match directory "${name}" |
+| 251 | errore | missing "${field}" |
+| 253 | errore | license must be Apache-2.0, found "${manifest.license}" |
+| 257 | errore | every vertical plugin must declare a dependency on foundry-core |
+| 260 | errore | plugin exists on disk but is not listed in marketplace.json |
+| 308 | errore | contains a raw NUL byte at offset ${nul} — write it as the escape \\x00 so the file stays text to git, grep and file(1) |
+| 326 | errore | no YAML frontmatter |
+| 327 | errore | missing required frontmatter field "name" |
+| 329 | errore | name "${data.name}" must be lowercase letters, digits and hyphens |
+| 330 | errore | name "${data.name}" does not match filename |
+| 332 | errore | missing required frontmatter field "description" |
+| 333 | avviso | description is very short; it is the routing key Claude uses to pick this agent |
+| 335 | errore | missing "model" — every Foundry agent declares its model (AUTHORING.md §2) |
+| 336 | errore | missing "effort" — every Foundry agent declares its effort (AUTHORING.md §2) |
+| 344 | errore | isolation "${data.isolation}" is not one of ${ISOLATIONS.join(', ')} |
+| 350 | errore | color "${data.color}" is not a subagent colour; Claude Code silently drops anything outside ${COLORS.join(', ')} |
+| 357 | errore | "${dead}" is ignored for plugin agents and makes the loader warn on every load; remove it (AUTHORING.md §1.3) |
+| 361 | errore | missing "## Input contract" section (AUTHORING.md §4) |
+| 362 | errore | missing "## Output contract" section (AUTHORING.md §4) |
+| 365 | avviso | does not state what it deliberately does NOT cover (AUTHORING.md §5) |
+| 367 | avviso | body is thin — likely generic filler rather than a specific agent |
+| 384 | errore | skill directory has no SKILL.md |
+| 389 | errore | no YAML frontmatter |
+| 390 | errore | missing "name" |
+| 391 | errore | name "${data.name}" does not match directory "${entry.name}" |
+| 392 | errore | missing "description" — it is how Claude decides to invoke the skill |
+| 394 | avviso | description says what the skill does but not WHEN to use it |
+| 402 | errore | ${lines} lines exceeds the ${SKILL_MAX_LINES}-line limit; move depth into references/ |
+| 403 | avviso | body is thin — likely filler |
+| 437 | errore | references "${ref}", which exists neither in the skill nor at the plugin root |
+| 455 | errore | unparseable hooks.json |
+| 469 | errore | "${event}" is not a Claude Code hook event |
+| 474 | errore | ${event}: command hooks must use exec form (command + args) for cross-platform safety |
+| 488 | avviso | SessionEnd timeout ${hook.timeout}s exceeds 60s; a plugin-declared timeout never raises the shared SessionEnd budget (1.5s unless CLAUDE_CODE_SESSI... |
+| 515 | avviso | hook integrity: manifest changed in working tree — ${cmp.changed.length} pin(s) differ from HEAD (${cmp.changed.join(', ')}); a match against a reg... |
+| 517 | avviso | hook integrity: manifest not committed at HEAD — nothing anchors it yet, so a match proves only that it was regenerated |
+| 519 | avviso | hook integrity: the manifest at HEAD or in the working tree does not parse; cannot compare them |
+| 521 | avviso | hook integrity: no git repository, so the manifest could not be compared with HEAD; a match is against the working-tree manifest only |
+| 542 | errore | ${event}: hook script "${arg}" must be written as "\${CLAUDE_PLUGIN_ROOT}/..."; a bare or relative path resolves against the user's working directo... |
+| 546 | errore | ${event}: hook script not found at ${rel(script)} |
+| 558 | errore | workflow must begin with `export const meta = {` |
+| 559 | errore | meta.name is required |
+| 560 | errore | meta.description is required |
+| 562 | errore | Date.now(), new Date() and Math.random() throw inside workflows; pass values through args instead |
+| 575 | errore | output style needs a "name" |
+| 576 | errore | output style needs a "description" |
+| 587 | errore | unparseable JSON |
+| 592 | errore | missing "pack" header |
+| 594 | errore | pack header missing "${field}" |
+| 596 | errore | pack header must carry "lastReviewed" (null until a human confirms it) |
+| 597 | errore | pack header must carry a "sources" array, even when empty |
+| 599 | errore | pack header must state that law changes and controls must be confirmed against the current official text |
+| 602 | errore | pack has no controls |
+| 606 | errore | ${where}: control missing "${field}" |
+| 608 | avviso | ${where}: no appliesWhen — the control will be assessed for every project |
+| 609 | avviso | ${where}: no evidenceHints — the engine has nothing to look for |
+| 614 | avviso | ${where}: cites a specific article, but the pack lists no official source. Add one to pack.sources, or set unverifiedCitation:true |
+| 625 | errore | unparseable JSON |
+| 633 | avviso | looks like it contains Italian; plugin assets must be English (AUTHORING.md §0) |
+| 655 | errore | plugin config keys: ${p.message} |
+| 667 | errore | foundry-core', 'data', 'models.json |
+| 670 | avviso | foundry-core', 'data', 'models.json |
 
 ## Il contratto
 
@@ -136,13 +136,10 @@ missing.
    User-facing documentation is bilingual EN/IT and lives in `site/`, never inside plugins.
 2. **No vendored third-party content.** Do not copy prompts, text or code from other repositories.
    Everything here is original work licensed Apache-2.0.
-3. **Never duplicate `superpowers`.** Foundry declares an explicit soft dependency on it.
-   If a capability exists there (TDD discipline, systematic debugging, brainstorming,
-   writing plans, receiving code review, verification before completion), Foundry **invokes it**
-   and does not reimplement it. See §7.
-   *Today this rule stands. Changing: on 2026-12-08 the maintainer decided to remove the
-   dependency and absorb these disciplines into Foundry. That is not implemented, and no version is
-   promised. This rule and §7 change together with the code, not before.*
+3. **Foundry is self-contained.** No asset requires, invokes, detects or degrades around another
+   plugin. The engineering disciplines (test-first, debugging, design, planning, review and
+   completion) are Foundry's own requirements, written in Foundry's own words and enforced by
+   Foundry's own gates (§7). Rule 2 already forbids copying text or code from elsewhere.
 4. **No GSD.** Nothing in this repository may reference, require or reimplement `gsd-*`.
 5. **Zero runtime dependencies.** All executable code is Node.js ≥ 22 using only the standard
    library (`node:fs`, `node:path`, `node:process`, `node:crypto`, `node:test`, …).
@@ -752,8 +749,8 @@ An asset ships only if all of these hold:
 - [ ] It defines **measurable** exit criteria (thresholds, counts, gates) — not "make it good".
 - [ ] It declares `model:`/`effort:` and respects §2 routing.
 - [ ] It declares input/output contracts (agents) or progressive disclosure (skills).
-- [ ] It degrades gracefully when an optional dependency (`superpowers`, an MCP server,
-      a CLI like `gh`) is absent — detect, announce, continue.
+- [ ] It degrades gracefully when an optional capability (an MCP server, a CLI like `gh`) is
+      absent — detect, announce, continue. It never depends on another plugin being installed.
 - [ ] Body ≤ 500 lines; longer material moved to `references/`.
 - [ ] It cites the standard it enforces where one exists (WCAG 2.2 SC number, OWASP ASVS
       control id, ISO clause, GDPR article, RFC number).
@@ -769,25 +766,26 @@ An asset ships only if all of these hold:
 - Blackboard files: `.foundry/blackboard/<wave>/<agent>.json`
 - Schemas: `<noun>.v<major>.schema.json`
 
-### 7. Interop with `superpowers`
+### 7. Engineering disciplines Foundry owns
 
-Soft dependency, detected at runtime, never assumed. *Changing: the maintainer decided on 2026-12-08
-to remove this dependency (see rule 3 in §0); the table below describes what the code does today.*
+Foundry owns six disciplines. An asset states the discipline it applies in its own words and does
+not delegate it to a plugin. No skill id is named until the Foundry skill that owns the discipline
+ships (milestone M93); until then the asset states the rule inline.
 
-| Need | Delegate to |
+| Discipline | The rule Foundry enforces |
 |---|---|
-| Test-first discipline | `superpowers:test-driven-development` |
-| Root-causing a failure | `superpowers:systematic-debugging` |
-| Turning an idea into a spec | `superpowers:brainstorming` |
-| Turning a spec into a plan | `superpowers:writing-plans` |
-| Reviewing / receiving review | `superpowers:requesting-code-review`, `receiving-code-review` |
-| Claiming completion | `superpowers:verification-before-completion` |
+| Test-first | No production line is written before a test that fails for the right reason; then red, green, refactor. |
+| Debugging | Reproduce, isolate one variable, measure and find the root cause before fixing; stop after a failed fix and re-think. |
+| Design | Elicit intent, list at least two options and obtain approval before building. |
+| Planning | Turn an approved design into ordered, verifiable steps with an acceptance check each. |
+| Review | Request review with the evidence attached; verify each piece of feedback against the code before acting on it. |
+| Completion | Run the verification commands, read the output and paste the evidence before writing "done". |
 
-Pattern to use inside a skill:
+Pattern to use inside an asset:
 
 ```
-If the `superpowers` plugin is installed, invoke `superpowers:test-driven-development`
-and follow it. If it is not, apply the reduced checklist in `references/tdd-fallback.md`.
+Apply Foundry's test-first discipline: write the failing test first, watch it fail for the
+right reason, then write the minimal code that makes it pass.
 ```
 
 ### 8. Worktrees and parallelism

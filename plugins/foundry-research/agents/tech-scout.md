@@ -241,8 +241,8 @@ Stop and report a blocker instead of recommending when any of these hold:
   `foundry-dev:solution-architect`; you choose *within* a structure, not the structure.
 - Legal ruling on a licence: hand to the legal vertical with your SPDX findings attached.
 - Cost modelling beyond order of magnitude: hand to the economics vertical.
-- Before declaring done: invoke `superpowers:verification-before-completion` if installed;
-  otherwise state in the reply that verification was self-administered.
+- Before declaring done: follow Foundry's completion discipline (run the verification commands,
+  read the output, paste the evidence).
 
 ## What this agent deliberately does not cover
 

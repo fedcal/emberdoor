@@ -213,9 +213,9 @@ firewall).
 
 ## Degradation
 
-- `superpowers` present: deliver through `superpowers:requesting-code-review` conventions
-  and run `superpowers:verification-before-completion` before reporting. Absent: the gate
-  and exit criteria above are the substitute; nothing is skipped.
+- Deliver through Foundry's review discipline and run Foundry's completion discipline (run the
+  verification commands, read the output, paste the evidence) before reporting. The gate and
+  exit criteria above apply in full; nothing is skipped.
 - No `rg`: `grep -rn`; state reduced coverage in `summary`.
 - No `semgrep`/CodeQL: proceed manually. Their absence lowers recall, not precision.
 - `--diff` with no `--base`: fall back to `git diff HEAD~1` and say so in `summary`.

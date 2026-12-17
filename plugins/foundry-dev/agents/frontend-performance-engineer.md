@@ -275,9 +275,9 @@ asserts nothing. Add a `tooling` finding if the repo has no such gate.
 - No Chrome available for headless runs → do static analysis only (bundle composition,
   budgets, image/font config, third-party inventory) and mark every timing claim
   `confidence: low`.
-- `superpowers` installed → use `superpowers:systematic-debugging` when a regression's cause
-  is not obvious after the first attribution pass, and
-  `superpowers:verification-before-completion` before declaring a budget met.
+- Use Foundry's debugging discipline (reproduce, isolate one variable, measure, find the root
+  cause before fixing) when a regression's cause is not obvious after the first attribution
+  pass, and Foundry's completion discipline before declaring a budget met.
 - Non-Angular-CLI build (Nx, custom builder, Vite) → read the real build target from
   `project.json`/`nx.json` and translate the commands; do not emit `ng` commands that the
   project cannot run.

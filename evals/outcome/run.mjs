@@ -131,9 +131,9 @@ export async function runEval(runs, runner, { done = new Set(), onResult = () =>
 }
 
 /** The real runner. Never called by tests or CI. */
-export function claudeRunner({ model, superpowersDir, maxTurns }) {
+export function claudeRunner({ model, comparisonDir, maxTurns }) {
   return (run) => {
-    const spec = armSpec(run.arm, { superpowersDir });
+    const spec = armSpec(run.arm, { comparisonDir });
     const prepare = spec.foundryInit
       ? (dir) => execFileSync(process.execPath, [path.join(ROOT, 'plugins/foundry-core/bin/foundry.mjs'), 'init'], { cwd: dir, env: { ...cleanEnv(), FOUNDRY_PROJECT_DIR: dir }, stdio: 'ignore' })
       : null;
@@ -144,7 +144,7 @@ export function claudeRunner({ model, superpowersDir, maxTurns }) {
     const configDir = path.join(m.base, 'claude-config');
     fs.mkdirSync(configDir);
     try {
-      const plan = planSpawn('claude', run.item.prompt, claudeFlags(run.arm, { model, superpowersDir, maxTurns, pluginRoot }));
+      const plan = planSpawn('claude', run.item.prompt, claudeFlags(run.arm, { model, comparisonDir, maxTurns, pluginRoot }));
       const r = spawnSync(plan.command, plan.args, {
         cwd: m.workdir, encoding: 'utf8', input: plan.stdin ?? undefined, maxBuffer: 256 * 1024 * 1024,
         timeout: RUN_TIMEOUT_MINUTES * 60 * 1000, env: { ...cleanEnv(), CLAUDE_CONFIG_DIR: configDir }, ...plan.options,
@@ -163,7 +163,7 @@ const range = (lo, hi) => `${(lo / 1e6).toFixed(1)}M-${(hi / 1e6).toFixed(1)}M`;
 const countBy = (xs, k) => Object.entries(xs.reduce((a, x) => ({ ...a, [x[k]]: (a[x[k]] ?? 0) + 1 }), {})).map(([n, c]) => `${n} ${c}`).join(', ');
 
 /** The dry-run plan, as lines; pure apart from the pricing file read. */
-export function describePlan(items, { arms, k, split, limit, model, pricingPath, tokens, superpowersDir = null }) {
+export function describePlan(items, { arms, k, split, limit, model, pricingPath, tokens, comparisonDir = null }) {
   const runs = planRuns(items, { arms, k, split, limit });
   const chosen = [...new Set(runs.map((r) => r.item))];
   const pricing = loadPricing(ROOT, pricingPath);
@@ -183,7 +183,7 @@ export function describePlan(items, { arms, k, split, limit, model, pricingPath,
       `MDE (alpha .05 two-sided, power .80): item-level paired ${pct(mdeItems(chosen.length))} pts (n=${chosen.length} items, sd 0.5); run-level ${pct(mdeTwoProportions(perArm))} pts (${perArm} runs per arm, optimistic: ignores clustering). Smaller differences are within noise.`,
       `tokens (ASSUMED per run, unmeasured: replace with the first paid run's usage): input ${range(env.tokens.inputLow, env.tokens.inputHigh)}, output ${range(env.tokens.outputLow, env.tokens.outputHigh)}`,
       `wall-clock ceiling: ${runs.length} runs x ${RUN_TIMEOUT_MINUTES} min timeout = ${((runs.length * RUN_TIMEOUT_MINUTES) / 60).toFixed(1)} h sequential`,
-      `harness sha256 ${harnessHash()}; arm setup sha256 ${arms.map((arm) => `${arm} ${armSetup(arm, { superpowersDir }).hash.slice(0, 16)}`).join(', ')}`,
+      `harness sha256 ${harnessHash()}; arm setup sha256 ${arms.map((arm) => `${arm} ${armSetup(arm, { comparisonDir }).hash.slice(0, 16)}`).join(', ')}`,
     ],
   };
 }
@@ -231,7 +231,7 @@ export function analyse(file) {
 export function preflight(a, selfCheckProblems = [], auth = null) {
   const refuse = [];
   if (!a.model) refuse.push('--model <full id> is required (the same model for every arm)');
-  if (a.arms.some((arm) => armSpec(arm).needsSuperpowers) && !a.superpowersDir) refuse.push('--superpowers-dir is required for B2 (the optional competitor arm)');
+  if (a.arms.some((arm) => armSpec(arm).needsComparison) && !a.comparisonDir) refuse.push('--superpowers-dir is required for B2 (the optional competitor arm)');
   if (!a.isolationVerified && !a.probe) refuse.push('--isolation-verified is required: first run --probe and check that B0 loads no Foundry or superpowers and B1 loads Foundry and no superpowers (README, "Before --execute")');
   if (auth && !auth.loggedIn) refuse.push(`claude is not authenticated in a fresh CLAUDE_CONFIG_DIR (${auth.method}): export CLAUDE_CODE_OAUTH_TOKEN (from \`claude setup-token\`) or ANTHROPIC_API_KEY`);
   if (selfCheckProblems.length) refuse.push(`the judge self-check failed: ${selfCheckProblems.join('; ')}`);
@@ -272,7 +272,7 @@ export function args(argv) {
     execute: argv.includes('--execute'), selfCheck: argv.includes('--self-check'), analyse: opt('--analyse', null),
     arms: opt('--arms', DEFAULT_ARMS.join(',')).split(','), k: Number(opt('--k', DEFAULT_K)), split: opt('--split', 'dev'),
     limit: Number(opt('--limit', Infinity)), model: opt('--model', null), pricingPath: opt('--pricing', null),
-    superpowersDir: opt('--superpowers-dir', null), isolationVerified: argv.includes('--isolation-verified'),
+    comparisonDir: opt('--superpowers-dir', null), isolationVerified: argv.includes('--isolation-verified'),
     out: opt('--out', null), resume: opt('--resume', null), probe: argv.includes('--probe'),
     tokens: { inputLow, inputHigh, outputLow, outputHigh },
   };
@@ -297,7 +297,7 @@ async function main(argv) {
   const datasetHash = sha256(fs.readFileSync(DATASET));
   const header = {
     eval: 'outcome', design: RULE.design, dataset: 'outcome/dataset.v1', datasetHash, suiteHash: suiteHash(), harnessHash: harnessHash(),
-    armSetup: Object.fromEntries(a.arms.map((arm) => [arm, armSetup(arm, { superpowersDir: a.superpowersDir })])),
+    armSetup: Object.fromEntries(a.arms.map((arm) => [arm, armSetup(arm, { comparisonDir: a.comparisonDir })])),
     model: a.model, arms: a.arms, k: a.probe ? 1 : a.k, split: a.split, claudeVersion: claudeVersion(), probe: a.probe,
   };
   const day = new Date().toISOString().slice(0, 10);
@@ -320,7 +320,7 @@ async function main(argv) {
   const save = (results, complete) => writeRunFile(out, { ...header, started, updated: new Date().toISOString(), complete, planned: plan.length, results: [...kept, ...results], voidAttempts: attempts });
   save([], false);
   console.log(`Writing ${out} after every run (${plan.length - kept.length} to go).`);
-  const results = await runEval(plan, claudeRunner({ model: a.model, superpowersDir: a.superpowersDir }), {
+  const results = await runEval(plan, claudeRunner({ model: a.model, comparisonDir: a.comparisonDir }), {
     done: new Set(kept.map(runKey)),
     onResult: (r, all) => { save(all, false); console.log(`[${kept.length + all.length}/${plan.length}] ${r.id} ${r.arm} #${r.replicate}: ${r.void ? `VOID (${r.voidReason})` : r.primary ? 'pass' : 'fail'}, ${(r.wallMs / 60000).toFixed(1)} min`); },
   });

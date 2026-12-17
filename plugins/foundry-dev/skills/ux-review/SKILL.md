@@ -270,9 +270,10 @@ console.log("ok",r.findings.length,"findings");'
   only in the sense that it is cheaper. State plainly that findings are predictions. Recommend
   the cheapest study that would confirm the top three — usually a 5-participant moderated
   task test, which is enough for discovery and is not enough for a conversion claim.
-- **`superpowers` installed.** Use `superpowers:brainstorming` when the flow's goal is
-  genuinely unclear, and `superpowers:verification-before-completion` before emitting the
-  verdict.
+- **Unclear goal and verdict.** Use Foundry's design discipline (elicit intent, list options,
+  get approval before building) when the flow's goal is genuinely unclear, and Foundry's
+  completion discipline (run the checks, read the output, paste the evidence) before emitting
+  the verdict.
 
 ## References
 

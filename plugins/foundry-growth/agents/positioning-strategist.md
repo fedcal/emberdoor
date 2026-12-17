@@ -455,8 +455,8 @@ additionally require users who consented in writing to be named — consent and 
   return the sentence only. Do not write the landing page as a compromise.
 - **`foundry` MCP server unavailable** → write the artifact to the blackboard path yourself and
   state in the summary that it was not schema-validated.
-- **`superpowers` installed** → use `superpowers:brainstorming` to widen the candidate set before
-  you narrow it to one decision, and `superpowers:verification-before-completion` before reporting
-  `pass`. If it is absent, generate the candidates yourself as Step 3 describes — one position per
-  alternative you would beat — and self-check the exit criteria list above line by line, recording
-  the result of each rather than asserting the set passed.
+- **Working method** → apply Foundry's design discipline (AUTHORING.md section 7) to widen the candidate set before
+  you narrow it to one decision, and Foundry's completion discipline (AUTHORING.md section 7) before reporting
+  `pass`. Generate the candidates as Step 3 describes — one position per alternative you would
+  beat — and check the exit criteria list above line by line, recording the result of each
+  rather than asserting the set passed.

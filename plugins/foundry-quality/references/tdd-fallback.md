@@ -1,29 +1,21 @@
-# Working without `superpowers`
+# Foundry's reduced test-first, debugging, completion and planning rules
 
-Foundry declares a **soft** dependency on the `superpowers` plugin. When it is installed, the
-assets in `foundry-quality` delegate to it and do not reimplement it:
+The assets in `foundry-quality` apply Foundry's own disciplines (AUTHORING.md section 7). This
+file states the reduced rule for each, in the same order the assets cite them:
 
-| Need | Delegate to |
-|---|---|
-| Test-first discipline | `superpowers:test-driven-development` |
-| Root-causing a failure | `superpowers:systematic-debugging` |
-| Turning an idea into a spec | `superpowers:brainstorming` |
-| Turning a spec into a plan | `superpowers:writing-plans` |
-| Review, giving and receiving | `superpowers:requesting-code-review`, `superpowers:receiving-code-review` |
-| Claiming completion | `superpowers:verification-before-completion` |
+| Need | Foundry discipline | Section in this file |
+|---|---|---|
+| Test-first work | test-first discipline | Reduced test-first rule |
+| Root-causing a failure | debugging discipline | Reduced debugging rule |
+| Claiming completion | completion discipline | Reduced completion rule |
+| Turning an idea into a spec, a spec into a plan | design and planning disciplines | Reduced planning and design rule |
 
-This file is the **reduced fallback** used only when `superpowers` is absent. It is deliberately
-thinner than the real thing. Detect first, announce which path you took, then continue:
-
-```bash
-ls -d ~/.claude/plugins/*/superpowers 2>/dev/null || echo "superpowers: not installed - using fallback"
-```
-
-Always say in your summary which path was used. Silent degradation hides a capability gap.
+Say in your summary that the reduced rule was applied, so a reader can tell which checklist the
+work was held to.
 
 ---
 
-## Test-first, reduced
+## Reduced test-first rule
 
 1. **Write the assertion before the implementation.** Start from the acceptance criterion, in its
    given/when/then form, and turn it into one failing test.
@@ -49,7 +41,7 @@ Checklist before calling a test done:
 
 ---
 
-## Debugging without `superpowers`
+## Reduced debugging rule
 
 A reduced version of a systematic loop. The discipline that matters is: **one variable at a
 time, and write it down.**
@@ -72,7 +64,7 @@ evidence too), the confirmed cause, and the test that now guards it.
 
 ---
 
-## Verification before claiming completion, reduced
+## Reduced completion rule
 
 Never claim done from intention. Run the checks and paste the observed output.
 
@@ -89,14 +81,14 @@ If any box cannot be ticked, report the work as **partial** with the blocking it
 
 ---
 
-## Working without `superpowers` for planning and elicitation
+## Reduced planning and design rule
 
-**In place of `brainstorming`** — to elicit requirements from a stakeholder:
+**Design** — to elicit requirements from a stakeholder:
 ask for a concrete recent example rather than a general rule; ask what happens when it goes
 wrong; ask who complains and how you find out; ask what they do today as a workaround. Write the
 answers as given/when/then acceptance criteria and read them back for confirmation before
 building anything on them.
 
-**In place of `writing-plans`** — shape work into waves where each wave has a gate that a
+**Planning** — shape work into waves where each wave has a gate that a
 reviewer can run as a command and a numeric threshold. A wave without a runnable gate is a wish.
 Order waves so that the cheapest thing that could invalidate the plan happens first.

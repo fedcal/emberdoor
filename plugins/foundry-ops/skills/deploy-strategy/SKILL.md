@@ -145,8 +145,8 @@ at least two options with honest `cons` and a `cost` line, the chosen strategy, 
 `consequences.risks` naming the **specific failure mode you are accepting**. Reference the
 runbook path from `context`.
 
-If `superpowers` is installed, invoke `superpowers:verification-before-completion` before
-reporting done; otherwise paste the rehearsal output and the measured duration.
+Apply Foundry's completion discipline (AUTHORING.md section 7) before
+reporting done: paste the rehearsal output and the measured duration.
 
 ## Rollback of this change itself
 
