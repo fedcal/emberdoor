@@ -23,7 +23,9 @@
    ],
    "adds": "regulator wording with a date, instead of a blog consensus",
    "checkedOn": "2026-12-17",
-   "expires": "2027-12-17"
+   "expires": "2027-12-17",
+   "agentAccess": "not-refused",
+   "agentAccessReason": null
   },
   {
    "id": "sec-non-gaap",
@@ -44,7 +46,9 @@
    ],
    "adds": "the rule that a changed EBITDA needs another name",
    "checkedOn": "2026-12-17",
-   "expires": "2027-12-17"
+   "expires": "2027-12-17",
+   "agentAccess": "not-refused",
+   "agentAccessReason": null
   },
   {
    "id": "sec-kpi-release",
@@ -67,7 +71,9 @@
    ],
    "adds": "a ready acceptance rule for any metric entry",
    "checkedOn": "2026-12-17",
-   "expires": "2027-12-17"
+   "expires": "2027-12-17",
+   "agentAccess": "not-refused",
+   "agentAccessReason": null
   },
   {
    "id": "investor-gov",
@@ -88,7 +94,9 @@
    ],
    "adds": "little beyond the SEC small-business glossary",
    "checkedOn": "2026-12-17",
-   "expires": "2027-12-17"
+   "expires": "2027-12-17",
+   "agentAccess": "not-refused",
+   "agentAccessReason": null
   },
   {
    "id": "normattiva",
@@ -112,7 +120,9 @@
    ],
    "adds": "current thresholds: the innovative start-up and SME tests changed on 2024-12-18",
    "checkedOn": "2026-12-17",
-   "expires": "2027-12-17"
+   "expires": "2027-12-17",
+   "agentAccess": "not-refused",
+   "agentAccessReason": null
   },
   {
    "id": "gazzetta-ufficiale",
@@ -133,7 +143,9 @@
    ],
    "adds": "the act as published, when Normattiva has no consolidated text yet",
    "checkedOn": "2026-12-17",
-   "expires": "2027-12-17"
+   "expires": "2027-12-17",
+   "agentAccess": "not-refused",
+   "agentAccessReason": null
   },
   {
    "id": "mimit",
@@ -156,7 +168,9 @@
    ],
    "adds": "the administrative reading of the start-up law",
    "checkedOn": "2026-12-17",
-   "expires": "2027-12-17"
+   "expires": "2027-12-17",
+   "agentAccess": "not-refused",
+   "agentAccessReason": null
   },
   {
    "id": "eur-lex",
@@ -180,7 +194,9 @@
    ],
    "adds": "the same defined term in English and Italian, from one act",
    "checkedOn": "2026-12-17",
-   "expires": "2027-12-17"
+   "expires": "2027-12-17",
+   "agentAccess": "not-refused",
+   "agentAccessReason": null
   },
   {
    "id": "eu-cellar",
@@ -201,7 +217,9 @@
    ],
    "adds": "works without a browser, where eur-lex.europa.eu answered a script with an empty 202",
    "checkedOn": "2026-12-17",
-   "expires": "2027-12-17"
+   "expires": "2027-12-17",
+   "agentAccess": "not-refused",
+   "agentAccessReason": null
   },
   {
    "id": "iate",
@@ -223,7 +241,9 @@
    ],
    "adds": "authorised Italian equivalents of English terms",
    "checkedOn": "2026-12-17",
-   "expires": "2027-12-17"
+   "expires": "2027-12-17",
+   "agentAccess": "not-refused",
+   "agentAccessReason": null
   },
   {
    "id": "eu-commission",
@@ -246,7 +266,9 @@
    ],
    "adds": "one licence for most EU guidance",
    "checkedOn": "2026-12-17",
-   "expires": "2027-12-17"
+   "expires": "2027-12-17",
+   "agentAccess": "not-refused",
+   "agentAccessReason": null
   },
   {
    "id": "eurostat",
@@ -269,7 +291,9 @@
    ],
    "adds": "definitions behind the published figures",
    "checkedOn": "2026-12-17",
-   "expires": "2027-12-17"
+   "expires": "2027-12-17",
+   "agentAccess": "not-refused",
+   "agentAccessReason": null
   },
   {
    "id": "istat",
@@ -291,7 +315,9 @@
    ],
    "adds": "Italian official terms and activity classifications",
    "checkedOn": "2026-12-17",
-   "expires": "2027-12-17"
+   "expires": "2027-12-17",
+   "agentAccess": "not-refused",
+   "agentAccessReason": null
   },
   {
    "id": "banca-ditalia",
@@ -313,7 +339,9 @@
    ],
    "adds": "Italian finance terms from the authority",
    "checkedOn": "2026-12-17",
-   "expires": "2027-12-17"
+   "expires": "2027-12-17",
+   "agentAccess": "not-refused",
+   "agentAccessReason": null
   },
   {
    "id": "ecb",
@@ -334,7 +362,9 @@
    ],
    "adds": "payments and banking terms",
    "checkedOn": "2026-12-17",
-   "expires": "2027-12-17"
+   "expires": "2027-12-17",
+   "agentAccess": "not-refused",
+   "agentAccessReason": null
   },
   {
    "id": "consob",
@@ -356,7 +386,9 @@
    ],
    "adds": "Italian rules on crowdfunding and offers",
    "checkedOn": "2026-12-17",
-   "expires": "2027-12-17"
+   "expires": "2027-12-17",
+   "agentAccess": "not-refused",
+   "agentAccessReason": null
   },
   {
    "id": "bdc",
@@ -377,7 +409,9 @@
    ],
    "adds": "a dated institutional source for cash runway",
    "checkedOn": "2026-12-17",
-   "expires": "2027-12-17"
+   "expires": "2027-12-17",
+   "agentAccess": "not-refused",
+   "agentAccessReason": null
   },
   {
    "id": "yc-safe",
@@ -399,7 +433,9 @@
    ],
    "adds": "the post-money ownership rule, from the author",
    "checkedOn": "2026-12-17",
-   "expires": "2027-12-17"
+   "expires": "2027-12-17",
+   "agentAccess": "not-refused",
+   "agentAccessReason": null
   },
   {
    "id": "wipo",
@@ -420,7 +456,9 @@
    ],
    "adds": "IP terms with a free licence",
    "checkedOn": "2026-12-17",
-   "expires": "2027-12-17"
+   "expires": "2027-12-17",
+   "agentAccess": "not-refused",
+   "agentAccessReason": null
   },
   {
    "id": "agid",
@@ -443,7 +481,9 @@
    ],
    "adds": "Italian accessibility and interoperability rules",
    "checkedOn": "2026-12-17",
-   "expires": "2027-12-17"
+   "expires": "2027-12-17",
+   "agentAccess": "not-refused",
+   "agentAccessReason": null
   },
   {
    "id": "schema-gov-it",
@@ -465,7 +505,9 @@
    ],
    "adds": "official code lists for Italian public-sector projects",
    "checkedOn": "2026-12-17",
-   "expires": "2027-12-17"
+   "expires": "2027-12-17",
+   "agentAccess": "not-refused",
+   "agentAccessReason": null
   },
   {
    "id": "designers-italia",
@@ -487,7 +529,9 @@
    ],
    "adds": "Italian public-service interface patterns and wording",
    "checkedOn": "2026-12-17",
-   "expires": "2027-12-17"
+   "expires": "2027-12-17",
+   "agentAccess": "not-refused",
+   "agentAccessReason": null
   },
   {
    "id": "posthog-contents",
@@ -510,7 +554,9 @@
    ],
    "adds": "openly licensed SaaS metric formulas, which are rare",
    "checkedOn": "2026-12-17",
-   "expires": "2027-12-17"
+   "expires": "2027-12-17",
+   "agentAccess": "not-refused",
+   "agentAccessReason": null
   },
   {
    "id": "gitlab-handbook",
@@ -534,7 +580,9 @@
    ],
    "adds": "a worked example of how a KPI must be defined",
    "checkedOn": "2026-12-17",
-   "expires": "2027-12-17"
+   "expires": "2027-12-17",
+   "agentAccess": "not-refused",
+   "agentAccessReason": null
   },
   {
    "id": "gov-uk-service-manual",
@@ -558,7 +606,9 @@
    ],
    "adds": "delivery-phase and service-metric guidance under a free licence",
    "checkedOn": "2026-12-17",
-   "expires": "2027-12-17"
+   "expires": "2027-12-17",
+   "agentAccess": "not-refused",
+   "agentAccessReason": null
   },
   {
    "id": "18f-methods",
@@ -581,7 +631,9 @@
    ],
    "adds": "method cards free to adapt",
    "checkedOn": "2026-12-17",
-   "expires": "2027-12-17"
+   "expires": "2027-12-17",
+   "agentAccess": "not-refused",
+   "agentAccessReason": null
   },
   {
    "id": "net-promoter",
@@ -602,7 +654,9 @@
    ],
    "adds": "the trade-mark notice",
    "checkedOn": "2026-12-17",
-   "expires": "2027-12-17"
+   "expires": "2027-12-17",
+   "agentAccess": "not-refused",
+   "agentAccessReason": null
   },
   {
    "id": "scrum-guide",
@@ -623,7 +677,9 @@
    ],
    "adds": "settles what is and is not Scrum",
    "checkedOn": "2026-12-17",
-   "expires": "2027-12-17"
+   "expires": "2027-12-17",
+   "agentAccess": "not-refused",
+   "agentAccessReason": null
   },
   {
    "id": "kanban-guide",
@@ -644,7 +700,9 @@
    ],
    "adds": "the 2025 edition",
    "checkedOn": "2026-12-17",
-   "expires": "2027-12-17"
+   "expires": "2027-12-17",
+   "agentAccess": "not-refused",
+   "agentAccessReason": null
   },
   {
    "id": "agile-manifesto",
@@ -665,7 +723,9 @@
    ],
    "adds": "nothing the model lacks; the licence limit matters",
    "checkedOn": "2026-12-17",
-   "expires": "2027-12-17"
+   "expires": "2027-12-17",
+   "agentAccess": "not-refused",
+   "agentAccessReason": null
   },
   {
    "id": "pm2",
@@ -686,7 +746,9 @@
    ],
    "adds": "a full project method that can be bundled, unlike the PMI, AXELOS and ISO texts",
    "checkedOn": "2026-12-17",
-   "expires": "2027-12-17"
+   "expires": "2027-12-17",
+   "agentAccess": "not-refused",
+   "agentAccessReason": null
   },
   {
    "id": "dora",
@@ -709,7 +771,9 @@
    ],
    "adds": "the model now has five metrics, and Foundry still says four keys",
    "checkedOn": "2026-12-17",
-   "expires": "2027-12-17"
+   "expires": "2027-12-17",
+   "agentAccess": "not-refused",
+   "agentAccessReason": null
   },
   {
    "id": "cncf-glossary",
@@ -731,7 +795,9 @@
    ],
    "adds": "ready English and Italian pairs",
    "checkedOn": "2026-12-17",
-   "expires": "2027-12-17"
+   "expires": "2027-12-17",
+   "agentAccess": "not-refused",
+   "agentAccessReason": null
   },
   {
    "id": "kubernetes-glossary",
@@ -752,7 +818,9 @@
    ],
    "adds": "current names for moved or removed concepts",
    "checkedOn": "2026-12-17",
-   "expires": "2027-12-17"
+   "expires": "2027-12-17",
+   "agentAccess": "not-refused",
+   "agentAccessReason": null
   },
   {
    "id": "opentelemetry",
@@ -774,7 +842,9 @@
    ],
    "adds": "current attribute names, which change often",
    "checkedOn": "2026-12-17",
-   "expires": "2027-12-17"
+   "expires": "2027-12-17",
+   "agentAccess": "not-refused",
+   "agentAccessReason": null
   },
   {
    "id": "ietf-rfc",
@@ -796,7 +866,9 @@
    ],
    "adds": "exact obligation wording",
    "checkedOn": "2026-12-17",
-   "expires": "2027-12-17"
+   "expires": "2027-12-17",
+   "agentAccess": "not-refused",
+   "agentAccessReason": null
   },
   {
    "id": "mdn",
@@ -817,7 +889,9 @@
    ],
    "adds": "browser-support status at the read date",
    "checkedOn": "2026-12-17",
-   "expires": "2027-12-17"
+   "expires": "2027-12-17",
+   "agentAccess": "not-refused",
+   "agentAccessReason": null
   },
   {
    "id": "semver",
@@ -839,7 +913,9 @@
    ],
    "adds": "the normative text",
    "checkedOn": "2026-12-17",
-   "expires": "2027-12-17"
+   "expires": "2027-12-17",
+   "agentAccess": "not-refused",
+   "agentAccessReason": null
   },
   {
    "id": "conventional-commits",
@@ -860,7 +936,9 @@
    ],
    "adds": "the normative text",
    "checkedOn": "2026-12-17",
-   "expires": "2027-12-17"
+   "expires": "2027-12-17",
+   "agentAccess": "not-refused",
+   "agentAccessReason": null
   },
   {
    "id": "c4-model",
@@ -881,7 +959,9 @@
    ],
    "adds": "the author's current definitions",
    "checkedOn": "2026-12-17",
-   "expires": "2027-12-17"
+   "expires": "2027-12-17",
+   "agentAccess": "not-refused",
+   "agentAccessReason": null
   },
   {
    "id": "arc42",
@@ -903,7 +983,9 @@
    ],
    "adds": "section list for architecture documents",
    "checkedOn": "2026-12-17",
-   "expires": "2027-12-17"
+   "expires": "2027-12-17",
+   "agentAccess": "not-refused",
+   "agentAccessReason": null
   },
   {
    "id": "google-eng-practices",
@@ -925,7 +1007,9 @@
    ],
    "adds": "review standards that can be adapted",
    "checkedOn": "2026-12-17",
-   "expires": "2027-12-17"
+   "expires": "2027-12-17",
+   "agentAccess": "not-refused",
+   "agentAccessReason": null
   },
   {
    "id": "nist-csrc-glossary",
@@ -948,7 +1032,9 @@
    ],
    "adds": "the source publication behind each definition",
    "checkedOn": "2026-12-17",
-   "expires": "2027-12-17"
+   "expires": "2027-12-17",
+   "agentAccess": "not-refused",
+   "agentAccessReason": null
   },
   {
    "id": "owasp",
@@ -970,7 +1056,9 @@
    ],
    "adds": "current requirement identifiers",
    "checkedOn": "2026-12-17",
-   "expires": "2027-12-17"
+   "expires": "2027-12-17",
+   "agentAccess": "not-refused",
+   "agentAccessReason": null
   },
   {
    "id": "mitre-cwe",
@@ -991,7 +1079,9 @@
    ],
    "adds": "stable weakness ids",
    "checkedOn": "2026-12-17",
-   "expires": "2027-12-17"
+   "expires": "2027-12-17",
+   "agentAccess": "not-refused",
+   "agentAccessReason": null
   },
   {
    "id": "mitre-attack",
@@ -1012,7 +1102,9 @@
    ],
    "adds": "current technique ids",
    "checkedOn": "2026-12-17",
-   "expires": "2027-12-17"
+   "expires": "2027-12-17",
+   "agentAccess": "not-refused",
+   "agentAccessReason": null
   },
   {
    "id": "first-cvss",
@@ -1033,7 +1125,9 @@
    ],
    "adds": "the scoring rules",
    "checkedOn": "2026-12-17",
-   "expires": "2027-12-17"
+   "expires": "2027-12-17",
+   "agentAccess": "not-refused",
+   "agentAccessReason": null
   },
   {
    "id": "edpb",
@@ -1054,7 +1148,9 @@
    ],
    "adds": "the regulators' reading of GDPR terms",
    "checkedOn": "2026-12-17",
-   "expires": "2027-12-17"
+   "expires": "2027-12-17",
+   "agentAccess": "not-refused",
+   "agentAccessReason": null
   },
   {
    "id": "dpv",
@@ -1077,7 +1173,9 @@
    ],
    "adds": "structured purposes, legal bases and rights",
    "checkedOn": "2026-12-17",
-   "expires": "2027-12-17"
+   "expires": "2027-12-17",
+   "agentAccess": "not-refused",
+   "agentAccessReason": null
   },
   {
    "id": "nist-ai-glossary",
@@ -1099,7 +1197,9 @@
    ],
    "adds": "several definitions per term, with citation",
    "checkedOn": "2026-12-17",
-   "expires": "2027-12-17"
+   "expires": "2027-12-17",
+   "agentAccess": "not-refused",
+   "agentAccessReason": null
   },
   {
    "id": "mit-ai-risk",
@@ -1121,7 +1221,9 @@
    ],
    "adds": "a risk list with the paper behind each row",
    "checkedOn": "2026-12-17",
-   "expires": "2027-12-17"
+   "expires": "2027-12-17",
+   "agentAccess": "not-refused",
+   "agentAccessReason": null
   },
   {
    "id": "w3c-wcag",
@@ -1144,7 +1246,9 @@
    ],
    "adds": "exact success-criterion wording",
    "checkedOn": "2026-12-17",
-   "expires": "2027-12-17"
+   "expires": "2027-12-17",
+   "agentAccess": "not-refused",
+   "agentAccessReason": null
   },
   {
    "id": "google-ml-glossary",
@@ -1167,7 +1271,9 @@
    ],
    "adds": "recent terms, with an Italian version",
    "checkedOn": "2026-12-17",
-   "expires": "2027-12-17"
+   "expires": "2027-12-17",
+   "agentAccess": "not-refused",
+   "agentAccessReason": null
   },
   {
    "id": "schema-org",
@@ -1189,7 +1295,9 @@
    ],
    "adds": "current type and property names",
    "checkedOn": "2026-12-17",
-   "expires": "2027-12-17"
+   "expires": "2027-12-17",
+   "agentAccess": "not-refused",
+   "agentAccessReason": null
   },
   {
    "id": "wikidata",
@@ -1211,7 +1319,9 @@
    ],
    "adds": "Italian labels, and other meanings of the same word",
    "checkedOn": "2026-12-17",
-   "expires": "2027-12-17"
+   "expires": "2027-12-17",
+   "agentAccess": "not-refused",
+   "agentAccessReason": null
   },
   {
    "id": "wikipedia-en",
@@ -1232,7 +1342,9 @@
    ],
    "adds": "a stop-gap until a better source is opened",
    "checkedOn": "2026-12-17",
-   "expires": "2027-12-17"
+   "expires": "2027-12-17",
+   "agentAccess": "not-refused",
+   "agentAccessReason": null
   },
   {
    "id": "esco",
@@ -1254,7 +1366,9 @@
    ],
    "adds": "the same occupation in English and Italian, with a stable id",
    "checkedOn": "2026-12-17",
-   "expires": "2027-12-17"
+   "expires": "2027-12-17",
+   "agentAccess": "not-refused",
+   "agentAccessReason": null
   },
   {
    "id": "onet",
@@ -1276,7 +1390,9 @@
    ],
    "adds": "task lists per occupation",
    "checkedOn": "2026-12-17",
-   "expires": "2027-12-17"
+   "expires": "2027-12-17",
+   "agentAccess": "not-refused",
+   "agentAccessReason": null
   },
   {
    "id": "ilo",
@@ -1298,7 +1414,9 @@
    ],
    "adds": "employment terms with a free licence",
    "checkedOn": "2026-12-17",
-   "expires": "2027-12-17"
+   "expires": "2027-12-17",
+   "agentAccess": "not-refused",
+   "agentAccessReason": null
   },
   {
    "id": "govuk-design-system",
@@ -1319,7 +1437,9 @@
    ],
    "adds": "when not to use each component",
    "checkedOn": "2026-12-17",
-   "expires": "2027-12-17"
+   "expires": "2027-12-17",
+   "agentAccess": "not-refused",
+   "agentAccessReason": null
   },
   {
    "id": "uswds",
@@ -1340,7 +1460,9 @@
    ],
    "adds": "token names and accessibility notes",
    "checkedOn": "2026-12-17",
-   "expires": "2027-12-17"
+   "expires": "2027-12-17",
+   "agentAccess": "not-refused",
+   "agentAccessReason": null
   },
   {
    "id": "ascensore",
@@ -1359,7 +1481,9 @@
    "departments": [],
    "adds": "nothing that may be taken",
    "checkedOn": "2026-12-17",
-   "expires": "2027-12-17"
+   "expires": "2027-12-17",
+   "agentAccess": "refused",
+   "agentAccessReason": "terms forbid automated extraction"
   },
   {
    "id": "openstax",
@@ -1378,7 +1502,9 @@
    "departments": [],
    "adds": "nothing that may be taken",
    "checkedOn": "2026-12-17",
-   "expires": "2027-12-17"
+   "expires": "2027-12-17",
+   "agentAccess": "refused",
+   "agentAccessReason": "terms forbid ingestion into language models"
   },
   {
    "id": "enisa",
@@ -1397,7 +1523,9 @@
    "departments": [],
    "adds": "nothing that may be taken",
    "checkedOn": "2026-12-17",
-   "expires": "2027-12-17"
+   "expires": "2027-12-17",
+   "agentAccess": "refused",
+   "agentAccessReason": "robots.txt refuses Claude agents"
   },
   {
    "id": "investopedia",
@@ -1416,7 +1544,9 @@
    "departments": [],
    "adds": "nothing that may be taken",
    "checkedOn": "2026-12-17",
-   "expires": "2027-12-17"
+   "expires": "2027-12-17",
+   "agentAccess": "refused",
+   "agentAccessReason": "robots.txt refuses Claude agents"
   },
   {
    "id": "iso-obp",
@@ -1435,7 +1565,9 @@
    "departments": [],
    "adds": "nothing that may be taken",
    "checkedOn": "2026-12-17",
-   "expires": "2027-12-17"
+   "expires": "2027-12-17",
+   "agentAccess": "not-refused",
+   "agentAccessReason": null
   },
   {
    "id": "cis",
@@ -1454,7 +1586,9 @@
    "departments": [],
    "adds": "nothing that may be taken",
    "checkedOn": "2026-12-17",
-   "expires": "2027-12-17"
+   "expires": "2027-12-17",
+   "agentAccess": "not-refused",
+   "agentAccessReason": null
   },
   {
    "id": "laws-of-ux",
@@ -1473,7 +1607,9 @@
    "departments": [],
    "adds": "nothing that may be taken",
    "checkedOn": "2026-12-17",
-   "expires": "2027-12-17"
+   "expires": "2027-12-17",
+   "agentAccess": "not-refused",
+   "agentAccessReason": null
   },
   {
    "id": "google-sre-book",
@@ -1492,7 +1628,9 @@
    "departments": [],
    "adds": "nothing that may be taken",
    "checkedOn": "2026-12-17",
-   "expires": "2027-12-17"
+   "expires": "2027-12-17",
+   "agentAccess": "not-refused",
+   "agentAccessReason": null
   },
   {
    "id": "swebok",
@@ -1511,7 +1649,9 @@
    "departments": [],
    "adds": "nothing that may be taken",
    "checkedOn": "2026-12-17",
-   "expires": "2027-12-17"
+   "expires": "2027-12-17",
+   "agentAccess": "not-refused",
+   "agentAccessReason": null
   },
   {
    "id": "ama",
@@ -1530,7 +1670,9 @@
    "departments": [],
    "adds": "nothing that may be taken",
    "checkedOn": "2026-12-17",
-   "expires": "2027-12-17"
+   "expires": "2027-12-17",
+   "agentAccess": "not-refused",
+   "agentAccessReason": null
   },
   {
    "id": "acn",
@@ -1549,7 +1691,9 @@
    "departments": [],
    "adds": "nothing that may be taken",
    "checkedOn": "2026-12-17",
-   "expires": "2027-12-17"
+   "expires": "2027-12-17",
+   "agentAccess": "not-refused",
+   "agentAccessReason": null
   },
   {
    "id": "shape-up",
@@ -1568,7 +1712,9 @@
    "departments": [],
    "adds": "nothing that may be taken",
    "checkedOn": "2026-12-17",
-   "expires": "2027-12-17"
+   "expires": "2027-12-17",
+   "agentAccess": "not-refused",
+   "agentAccessReason": null
   },
   {
    "id": "nngroup",
@@ -1587,7 +1733,9 @@
    "departments": [],
    "adds": "nothing that may be taken",
    "checkedOn": "2026-12-17",
-   "expires": "2027-12-17"
+   "expires": "2027-12-17",
+   "agentAccess": "not-refused",
+   "agentAccessReason": null
   },
   {
    "id": "ifrs",
@@ -1606,7 +1754,9 @@
    "departments": [],
    "adds": "nothing that may be taken",
    "checkedOn": "2026-12-17",
-   "expires": "2027-12-17"
+   "expires": "2027-12-17",
+   "agentAccess": "not-refused",
+   "agentAccessReason": null
   },
   {
    "id": "pmi",
@@ -1625,7 +1775,9 @@
    "departments": [],
    "adds": "nothing that may be taken",
    "checkedOn": "2026-12-17",
-   "expires": "2027-12-17"
+   "expires": "2027-12-17",
+   "agentAccess": "not-refused",
+   "agentAccessReason": null
   },
   {
    "id": "oecd",
@@ -1644,7 +1796,9 @@
    "departments": [],
    "adds": "nothing that may be taken",
    "checkedOn": "2026-12-17",
-   "expires": "2027-12-17"
+   "expires": "2027-12-17",
+   "agentAccess": "not-refused",
+   "agentAccessReason": null
   },
   {
    "id": "gartner",
@@ -1663,7 +1817,9 @@
    "departments": [],
    "adds": "nothing that may be taken",
    "checkedOn": "2026-12-17",
-   "expires": "2027-12-17"
+   "expires": "2027-12-17",
+   "agentAccess": "not-refused",
+   "agentAccessReason": null
   },
   {
    "id": "carta",
@@ -1682,7 +1838,9 @@
    "departments": [],
    "adds": "nothing that may be taken",
    "checkedOn": "2026-12-17",
-   "expires": "2027-12-17"
+   "expires": "2027-12-17",
+   "agentAccess": "not-refused",
+   "agentAccessReason": null
   },
   {
    "id": "nvca",
@@ -1701,7 +1859,9 @@
    "departments": [],
    "adds": "nothing that may be taken",
    "checkedOn": "2026-12-17",
-   "expires": "2027-12-17"
+   "expires": "2027-12-17",
+   "agentAccess": "not-refused",
+   "agentAccessReason": null
   },
   {
    "id": "aifi",
@@ -1720,7 +1880,9 @@
    "departments": [],
    "adds": "nothing that may be taken",
    "checkedOn": "2026-12-17",
-   "expires": "2027-12-17"
+   "expires": "2027-12-17",
+   "agentAccess": "not-refused",
+   "agentAccessReason": null
   },
   {
    "id": "garante-privacy",
@@ -1739,7 +1901,9 @@
    "departments": [],
    "adds": "nothing that may be taken",
    "checkedOn": "2026-12-17",
-   "expires": "2027-12-17"
+   "expires": "2027-12-17",
+   "agentAccess": "not-refused",
+   "agentAccessReason": null
   }
  ]
 }
