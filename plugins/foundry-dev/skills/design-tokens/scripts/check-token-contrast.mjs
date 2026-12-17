@@ -349,7 +349,8 @@ export function missingTokens({ own }, independent = []) {
     .map(([theme, names]) => ({ theme, missing: base.filter((n) => !names.has(n)) }));
 }
 
-function measureAll(themes, manifest) {
+/** Every pair of the manifest in every theme, as pass, fail or not-measured. */
+export function measureAll(themes, manifest) {
   const thresholds = { ...DEFAULT_THRESHOLDS, ...(manifest.thresholds ?? {}) };
   return [...themes].flatMap(([theme, tokens]) => manifest.pairs.map((pair) => {
     const kind = pair.kind ?? 'text';
@@ -361,6 +362,11 @@ function measureAll(themes, manifest) {
     return { ...row, ratio: m.ratio, min, status: m.ratio >= min ? 'pass' : 'fail', standard: SC[kind] ?? kind };
   }));
 }
+
+/** One line for a result that did not pass. */
+export const describeResult = (r) => (r.status === 'fail'
+  ? `FAIL  [${r.theme}] ${r.foreground} on ${r.background}: ${showRatio(r.ratio)}:1 is below ${r.min}:1  [${r.standard}]`
+  : `NOT MEASURED  [${r.theme}] ${r.foreground} on ${r.background}: ${r.reason}`);
 
 // ---------- main ----------
 
@@ -381,14 +387,18 @@ function parseArgs(args) {
   return opts;
 }
 
+/** Themes of one or more stylesheets, merged in the order given. */
+export function readThemes(files) {
+  return buildThemes(files.flatMap((f) => extractTokens(readFileSync(f, 'utf8'), { lineComments: ['.scss', '.less', '.sass'].includes(extname(f)) })));
+}
+
 function load(opts) {
-  const declarations = opts.files.flatMap((f) => extractTokens(readFileSync(f, 'utf8'), { lineComments: ['.scss', '.less', '.sass'].includes(extname(f)) }));
+  const built = readThemes(opts.files);
   const candidates = opts.manifest ? [opts.manifest] : opts.files.map((p) => join(dirname(p), 'tokens.manifest.json'));
   const found = candidates.find((c) => existsSync(c));
   if (!found) throw new Error('No manifest found. Create tokens.manifest.json next to your tokens file; see references/contrast-validation.md for the format.');
   const manifest = JSON.parse(readFileSync(found, 'utf8'));
   if (!Array.isArray(manifest.pairs) || manifest.pairs.length === 0) throw new Error(`${found} declares no pairs, so there is nothing to measure`);
-  const built = buildThemes(declarations);
   if (opts.theme && !built.themes.has(opts.theme)) throw new Error(`no theme "${opts.theme}"; found: ${[...built.themes.keys()].join(', ')}`);
   return { built, manifest };
 }
@@ -409,10 +419,7 @@ function main(argv) {
   const gaps = opts.complete ? missingTokens(built, manifest.themeIndependent) : [];
   const noThemes = opts.complete && gaps.length === 0;
 
-  for (const r of results) {
-    if (r.status === 'fail') console.error(`FAIL  [${r.theme}] ${r.foreground} on ${r.background}: ${showRatio(r.ratio)}:1 is below ${r.min}:1  [${r.standard}]`);
-    if (r.status === 'not-measured') console.error(`NOT MEASURED  [${r.theme}] ${r.foreground} on ${r.background}: ${r.reason}`);
-  }
+  for (const r of results) if (r.status !== 'pass') console.error(describeResult(r));
   for (const g of gaps) if (g.missing.length) console.error(`MISSING  [${g.theme}] does not set ${g.missing.join(' ')}`);
   if (noThemes) console.error('NOT MEASURED  --complete: there is only one theme, so there is nothing to compare');
 
