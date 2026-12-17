@@ -65,7 +65,7 @@ grep -cE '^\s{2}/' openapi.yaml 2>/dev/null            # paths declared
 
 # exported symbols vs. documented symbols (TypeScript)
 grep -rnoE '^export (class|function|const|interface|type|enum) [A-Za-z0-9_]+' src/ | wc -l
-grep -rc '/\*\*' src/ --include='*.ts' | awk -F: '{s+=$2} END {print s" doc comments"}'
+grep -rc '/\*\*' src/ --include='*.ts' | awk -F: '{s+=$(2)} END {print s" doc comments"}'
 
 # CLI surface
 <binary> --help | grep -cE '^\s+-'

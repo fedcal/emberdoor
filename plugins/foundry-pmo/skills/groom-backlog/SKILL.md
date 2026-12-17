@@ -190,7 +190,7 @@ Measure and report, each with its window:
 # cycle time (created -> merged) for the last 100 merged PRs, in days
 jq -r '.[] | ((.mergedAt|fromdate) - (.createdAt|fromdate)) / 86400 | floor' \
   .foundry/scratch/prs-merged.json | sort -n | awk '
-  {a[NR]=$1} END {printf "n=%d p50=%d p85=%d max=%d\n", NR, a[int(NR*0.5)], a[int(NR*0.85)], a[NR]}'
+  {a[NR]=$(1)} END {printf "n=%d p50=%d p85=%d max=%d\n", NR, a[int(NR*0.5)], a[int(NR*0.85)], a[NR]}'
 
 # age of the oldest open PR, in days
 jq -r 'min_by(.createdAt) | "\(.number) \(.createdAt[0:10])"' .foundry/scratch/prs-open.json
