@@ -151,8 +151,8 @@ function init() {
  */
 function hooksContext() {
   let policy = null;
-  try { policy = gatePolicy(ROOT); } catch { /* the nearest configuration then */ }
-  return { cfg: policy?.cfg ?? config(ROOT), initialised: Boolean(policy) || fs.existsSync(P.base), enabled: enabledPluginNames() };
+  try { policy = gatePolicy(ROOT, { asNewSession: true }); } catch { /* the nearest configuration then */ }
+  return { cfg: policy?.cfg ?? config(ROOT, { asNewSession: true }), initialised: Boolean(policy) || fs.existsSync(P.base), enabled: enabledPluginNames() };
 }
 
 /**
@@ -213,7 +213,8 @@ async function doctor() {
     add(issues.length === 0, 'every setting in config.json has the right type', issues.join('\n         '));
   }
 
-  const cfg = config(ROOT);
+  // As a session starting now would have it: a diagnostic belongs to no session.
+  const cfg = config(ROOT, { asNewSession: true });
   add(['gate', 'warn', 'off'].includes(cfg.enforcement), `enforcement level is valid ("${cfg.enforcement}")`);
 
   // M95: the configuration layers. One line per layer file read, per key a personal layer
@@ -229,7 +230,7 @@ async function doctor() {
   // Code version (exit 1), or could-not-measure (exit 2). The flags are the merged ones the gates
   // read, so a protection another governing `.foundry/` keeps on is reported as on.
   let gateCfg = cfg;
-  try { gateCfg = gatePolicy(ROOT)?.cfg ?? cfg; } catch { /* the nearest configuration then */ }
+  try { gateCfg = gatePolicy(ROOT, { asNewSession: true })?.cfg ?? cfg; } catch { /* the nearest configuration then */ }
   checks.push(...doctorPreflightChecks(runPreflight({ cfg: gateCfg })));
 
   // M16 / M68: the active scale, what it drives, and every model override in effect.

@@ -11,8 +11,9 @@ import { validateTokenBudgets } from './token-budgets.mjs';
 import path from 'node:path';
 import { validConnectors } from './outward-tools.mjs';
 import { KERNEL_KEYS, LOCKS_KEY, hasKey } from './config-keys.mjs';
-import { loadPersonalLayers, parseLocks, resolveLayers } from './config-layers.mjs';
-import { shippedProfilesDirs } from './profiles-dir.mjs';
+import { LOCAL_FILE, parseLocks, resolveLayers } from './config-layers.mjs';
+import { applyLayers as applyTo } from './layer-apply.mjs';
+import { holdNote, rememberHolds, setLayerSession } from './layer-session.mjs';
 import { fileURLToPath } from 'node:url';
 import crypto from 'node:crypto';
 
@@ -107,7 +108,7 @@ const stricter = (a, b) => ((STRICTNESS[a] ?? 2) >= (STRICTNESS[b] ?? 2) ? a : b
  * earlier merge read toolClasses and overrides from the nearest config alone, so a planted
  * `sub/.foundry/config.json` could exempt a Slack send or carry its own overrides.
  */
-export function gatePolicy(cwd) {
+export function gatePolicy(cwd, opts = {}) {
   const chain = policyChain(cwd);
   if (!chain.length) return null;
   // The team files of every governing directory are joined strictest-wins (below); the personal
@@ -115,7 +116,9 @@ export function gatePolicy(cwd) {
   // (applyLayers, ADR-0006 K5). A planted `.foundry/` can still only tighten: no local file but
   // the outermost directory's is read.
   const { root, merged } = teamPosition(chain);
-  return { root, top: chain[chain.length - 1], chain, cfg: applyLayers(merged, chain, { root }).config };
+  const applied = applyLayers(merged, chain, { root, ...opts });
+  rememberHolds(applied.held);
+  return { root, top: chain[chain.length - 1], chain, cfg: applied.config };
 }
 
 /** The team position of a chain of governing directories: `{ root, merged }` (fact-0026). */
@@ -195,7 +198,7 @@ function isPlainObject(v) {
 export const DEFAULT_PROTECTED_PATHS = Object.freeze([
   '.github/workflows/**', '**/*.lock', 'package-lock.json', 'db/migrations/**',
   // Foundry's own switchboard: an edit here can turn every gate off (always protected, see guard-write).
-  '**/.foundry/config.json', '**/.foundry/overrides.json', '**/.foundry/approvals.json',
+  '**/.foundry/config.json', `**/.foundry/${LOCAL_FILE}`, '**/.foundry/overrides.json', '**/.foundry/approvals.json',
   // lint
   '**/.eslintrc', '**/.eslintrc.*', '**/eslint.config.*', '**/.stylelintrc', '**/.stylelintrc.*',
   '**/stylelint.config.*', '**/ruff.toml', '**/.ruff.toml', '**/.flake8', '**/.pylintrc',
@@ -319,16 +322,16 @@ export function readConfig(root, { pluginIssues = null } = {}) {
     issues.push(err instanceof SyntaxError
       ? 'config.json is not valid JSON — every setting in it is being ignored'
       : `config.json cannot be read (${err.code}) — every setting in it is being ignored`);
-    return { config: defaults, issues, set: {}, locks: undefined };
+    return { config: defaults, issues, set: {}, locks: undefined, unreadable: true };
   }
   if (!isPlainObject(raw)) {
     issues.push(`config.json must contain a JSON object, not ${jsonType(raw)} — every setting in it is being ignored`);
-    return { config: defaults, issues, set: {}, locks: undefined };
+    return { config: defaults, issues, set: {}, locks: undefined, unreadable: true };
   }
   const checked = checkConfigObject(raw, { label: 'config.json', pluginIssues, team: true });
   const merged = { ...defaults };
   for (const key of Object.keys(raw)) {
-    if (key === 'memoryRetrieval') continue; // below, sub-key by sub-key
+    if (key === 'memoryRetrieval' || key === '__proto__') continue; // below, sub-key by sub-key
     // A `_` key is by convention a comment, as in overrides.json. The reserved `locks` key stays
     // in the object a writer puts back (`foundry profile` rewrites the team file and must never
     // drop a lock), but it is not a setting: no reader looks it up here. Its problems are reported
@@ -342,7 +345,8 @@ export function readConfig(root, { pluginIssues = null } = {}) {
 }
 
 /**
- * Type-check one layer's JSON object: `{ set, issues }`. `set` holds only what the object sets and
+ * Type-check one layer's JSON object: `{ set, issues, rejected, unknown }`, the last two the names
+ * of the top-level settings refused for their value and of those no rule covers. `set` holds only what the object sets and
  * Foundry accepts (an unknown key is kept, as it always was, and reported); nothing is merged
  * with the defaults here. The same rules apply to the team file and to a personal layer, so a
  * value of the wrong type is refused in every layer. `locks` is valid in the team file only.
@@ -350,8 +354,10 @@ export function readConfig(root, { pluginIssues = null } = {}) {
 function checkConfigObject(raw, { label, pluginIssues = null, team = false }) {
   const issues = [];
   const set = {};
+  const rejected = [];
+  const unknown = [];
   for (const [key, value] of Object.entries(raw)) {
-    if (key.startsWith('_')) continue;
+    if (key.startsWith('_')) continue; // a comment, and `__proto__`, which an assignment below would obey
     if (key === LOCKS_KEY) {
       if (!team) issues.push(`${label}: "${LOCKS_KEY}" is read from the team file only: a personal layer locks nothing`);
       continue;
@@ -362,11 +368,13 @@ function checkConfigObject(raw, { label, pluginIssues = null, team = false }) {
       const v = validateTokenBudgets(value);
       set.tokenBudgets = v.budgets;
       issues.push(...v.issues);
+      if (v.issues.length) rejected.push(key);
       continue;
     }
-    const rule = CONFIG_RULES[key];
+    const rule = Object.hasOwn(CONFIG_RULES, key) ? CONFIG_RULES[key] : null;
     if (!rule) {
       set[key] = value;
+      unknown.push(key);
       const owned = pluginIssues ? pluginIssues(key, value) : null;
       if (owned) issues.push(...owned);
       else issues.push(`${label}: unknown setting "${key}" — Foundry reads none of it`);
@@ -374,6 +382,7 @@ function checkConfigObject(raw, { label, pluginIssues = null, team = false }) {
     }
     if (!rule.check(value)) {
       issues.push(`${label}: "${key}" must be ${rule.expected}, got ${JSON.stringify(value)} — using the built-in default instead`);
+      rejected.push(key);
       continue;
     }
     set[key] = value;
@@ -385,7 +394,8 @@ function checkConfigObject(raw, { label, pluginIssues = null, team = false }) {
     } else {
       set.memoryRetrieval = {};
       for (const [key, value] of Object.entries(raw.memoryRetrieval)) {
-        const rule = MEMORY_RETRIEVAL_RULES[key];
+        if (key.startsWith('__')) continue;
+        const rule = Object.hasOwn(MEMORY_RETRIEVAL_RULES, key) ? MEMORY_RETRIEVAL_RULES[key] : null;
         if (!rule) {
           set.memoryRetrieval[key] = value;
           issues.push(`${label}: unknown setting "memoryRetrieval.${key}" — Foundry reads none of it`);
@@ -399,7 +409,7 @@ function checkConfigObject(raw, { label, pluginIssues = null, team = false }) {
       }
     }
   }
-  return { set, issues };
+  return { set, issues, rejected, unknown };
 }
 
 /**
@@ -411,56 +421,16 @@ export function teamConfig(root) {
   return readConfig(root).config;
 }
 
-/** The scale order of the shipped profiles, read only when a key needs it; null when it cannot be read. */
-function shippedScaleOrder() {
-  for (const dir of shippedProfilesDirs()) {
-    try {
-      const order = JSON.parse(fs.readFileSync(path.join(dir, 'scales.json'), 'utf8')).order;
-      if (Array.isArray(order)) return order;
-    } catch { /* the next directory */ }
-  }
-  return null;
-}
-
-/**
- * Apply the personal and the managed layer to a team position (ADR-0006 K5, steps 2 to 4, with
- * the managed layer on top). `chain` is the governing directories, nearest first: their team
- * files say which keys the team sets and which it locks; the one local file read is the OUTERMOST
- * directory's, because anything below an initialised project could have been planted.
- * @returns {{ config, keys, layers, issues }}
- */
-function applyLayers(position, chain, { root, registry = KERNEL_KEYS, pluginIssues = null, layerOptions = {} } = {}) {
-  const dirs = chain.length ? chain : [root];
-  const personal = loadPersonalLayers({ projectDir: dirs[dirs.length - 1], ...layerOptions });
-  const present = personal.filter((l) => l.state === 'ok');
-  // The fast path, and the single-file guarantee (K11): with no personal or managed file there is
-  // nothing to apply, so the position is returned as it is and no lock is even parsed.
-  if (!present.length) return { config: position, keys: null, layers: personal, issues: [], teams: null };
-  const teams = dirs.map((d) => readConfig(d));
-  const issues = [];
-  const locks = teams.flatMap((t) => parseLocks(t.locks, registry, 'config.json').locks);
-  const values = {};
-  for (const layer of present) {
-    const checked = checkConfigObject(layer.raw, { label: layer.label, pluginIssues });
-    values[layer.layer] = checked.set;
-    issues.push(...checked.issues.map((message) => ({ layer: layer.layer, message })));
-  }
-  const needsScales = locks.some((l) => l.key === 'scale') || present.some((l) => hasKey(values[l.layer], 'scale'));
-  const resolved = resolveLayers({
-    registry, team: position, teamSets: (key) => teams.some((t) => hasKey(t.set, key)), locks,
-    global: values.global ?? null, local: values.local ?? null, managed: values.managed ?? null,
-    ctx: { scaleOrder: needsScales ? shippedScaleOrder() : null },
-  });
-  return { config: resolved.config, keys: resolved.keys, layers: personal, issues, teams };
-}
+/** Apply the personal and the managed layer to a team position: lib/layer-apply.mjs, with this module's readers. */
+const applyLayers = (position, chain, opts) => applyTo(position, chain, { readConfig, checkConfigObject, ...opts });
 
 /**
  * Foundry configuration in effect for `root`: the defaults, then the global layer, then the team
  * file of `root`, then the local layer, with the team's locks applied and the managed layer on top
  * (lib/config-layers.mjs). A project with only its team file resolves exactly as it always did.
  */
-export function config(root) {
-  return applyLayers(readConfig(root).config, policyChain(root), { root }).config;
+export function config(root, opts = {}) {
+  return applyLayers(readConfig(root).config, policyChain(root), { root, ...opts }).config;
 }
 
 /** Every setting in `.foundry/config.json` that is being ignored, and why. */
@@ -484,7 +454,12 @@ export function configLayers(root, opts = {}) {
   const keys = out.keys ?? resolveLayers({ registry, team: position, teamSets: (key) => teams.some((t) => hasKey(t.set, key)) }).keys;
   const teamLayers = dirs.map((d) => ({ layer: 'team', file: paths(d).config, state: configState(d), dir: d }));
   const lockIssues = teams.flatMap((t) => parseLocks(t.locks, registry, 'config.json').issues);
-  return { config: out.config, keys, governing: chain, layers: [...out.layers, ...teamLayers], issues: out.issues, lockIssues };
+  // What made Foundry hold the stricter side, for doctor, `config show` and session start.
+  const uncertain = [
+    ...out.layers.filter((l) => l.note).map((l) => l.note),
+    ...teams.flatMap((t, i) => (t.unreadable ? [`${paths(dirs[i]).config} cannot be read, so no personal layer loosens a gate here`] : [])),
+  ];
+  return { config: out.config, keys, governing: chain, layers: [...out.layers, ...teamLayers], issues: out.issues, lockIssues, uncertain };
 }
 
 /**
@@ -1241,6 +1216,7 @@ export async function readHookInput() {
     // `null`, an array or a scalar parse fine and then crash the first `input.cwd`: exit 1 with
     // a stack trace on stderr. A non-object is as unreadable as invalid JSON.
     const parsed = JSON.parse(raw);
+    setLayerSession(parsed?.session_id);
     return isPlainObject(parsed) ? parsed : {};
   } catch {
     return {};
@@ -1264,6 +1240,7 @@ export async function readStopGateInput() {
   if (!raw) return { input: {}, problem: 'stdin was empty', atLimit: false };
   try {
     const parsed = JSON.parse(raw);
+    setLayerSession(parsed?.session_id);
     if (isPlainObject(parsed)) return { input: parsed, problem: null, atLimit: false };
   } catch { /* reported below */ }
   return { input: {}, problem: 'stdin is not a JSON object', atLimit: false };
@@ -1297,6 +1274,7 @@ export async function readGateInput() {
     const kind = parsed === null ? 'null' : Array.isArray(parsed) ? 'an array' : `a ${typeof parsed}`;
     return { input: {}, problem: `stdin is JSON ${kind}, not an object` };
   }
+  setLayerSession(parsed.session_id);
   return { input: parsed, problem: null };
 }
 
@@ -1437,7 +1415,8 @@ function denyByExit2(reason) {
   process.exit(2);
 }
 
-export function decide(hookEventName, permissionDecision, permissionDecisionReason, extra = {}) {
+export function decide(hookEventName, permissionDecision, reasonText, extra = {}) {
+  const permissionDecisionReason = permissionDecision === 'allow' || typeof reasonText !== 'string' ? reasonText : reasonText + holdNote();
   if (!BLOCK_VIA_DECISION.has(hookEventName) && permissionDecision === 'deny') {
     denyByExit2(permissionDecisionReason);
     return;

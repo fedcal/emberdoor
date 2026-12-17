@@ -59,8 +59,9 @@ export const registryTopLevelKeys = (registry = KERNEL_KEYS) => [...new Set(regi
 /**
  * Registry entries for the keys enabled plugins declare: `namespace.key`. A boolean key is a gate
  * whose strict value is true (`growth.claimGuard`, `business.actionLedger`: false switches a
- * protection off); every other type is a preference.
- * @param {Array<{namespace: string, keys: Record<string, {type: string|string[]}>}>} declarations
+ * protection off); every other type is a preference. `teamOnly`: the plugins read these keys from
+ * the team file alone, so a personal or a managed value for one is reported as not applied.
+ * @param {Array<{namespace: string, keys: Record<string, {types: string[]}>}>} declarations  from loadPluginConfigKeys()
  */
 export function pluginKeyEntries(declarations = []) {
   const out = [];
@@ -68,7 +69,8 @@ export function pluginKeyEntries(declarations = []) {
     if (!decl || typeof decl.namespace !== 'string' || !decl.keys || typeof decl.keys !== 'object') continue;
     for (const [name, spec] of Object.entries(decl.keys)) {
       const key = `${decl.namespace}.${name}`;
-      out.push(spec && spec.type === 'boolean' ? gate(key, 'true', { absent: true, plugin: decl.namespace }) : Object.freeze({ ...preference(key), plugin: decl.namespace }));
+      const owner = { plugin: decl.namespace, teamOnly: true };
+      out.push(spec && Array.isArray(spec.types) && spec.types.includes('boolean') ? gate(key, 'true', { absent: true, ...owner }) : Object.freeze({ ...preference(key), ...owner }));
     }
   }
   return out;

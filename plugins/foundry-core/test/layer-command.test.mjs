@@ -186,7 +186,7 @@ test('a session already inside .foundry/ is judged from there', { skip: WIN }, a
 });
 
 test('a command that names more paths than the gate can compare is denied unread, also when the gates are off', async () => {
-  const many = Array.from({ length: 9000 }, (_, i) => `wc f${i}`).join('; ');
+  const many = `wc ${Array.from({ length: 14000 }, (_, i) => `f${i}`).join(' ')}`;
   for (const state of STATES) assert.match(await guard(fixture(state), many), /deny by another rule: Foundry gate .guard-bash. denied this command without checking it/);
   assert.equal(await guard(fixture('gate'), `git add ${Array.from({ length: 2000 }, (_, i) => `src/f${i}.js`).join(' ')}`), 'pass');
 });

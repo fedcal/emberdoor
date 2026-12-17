@@ -17,6 +17,7 @@ import { fileURLToPath } from 'node:url';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const CLI = path.join(HERE, '..', 'bin', 'foundry.mjs');
 const GUARD_BASH = path.join(HERE, '..', 'hooks', 'guard-bash.mjs');
+const SESSION_START = path.join(HERE, '..', 'hooks', 'session-start.mjs');
 const TMP = fs.realpathSync.native(os.tmpdir());
 const BUDGET_MS = 60_000;
 
@@ -60,13 +61,20 @@ function fixture({ team = {}, local, global, repo = false } = {}) {
     return { code: r.status, out: r.stdout, err: r.stderr };
   };
   const show = (...args) => { const r = cli('config', 'show', '--json', ...args); return { ...r, json: r.out.trim().startsWith('{') ? JSON.parse(r.out) : null }; };
+  /** Start a session with the real hook: a personal value that loosens a gate needs one (lib/layer-session.mjs). */
+  let session = 0;
+  const start = () => {
+    session += 1;
+    const r = spawnSync(process.execPath, [SESSION_START], { cwd: root, env, encoding: 'utf8', timeout: BUDGET_MS, input: JSON.stringify({ hook_event_name: 'SessionStart', source: 'startup', session_id: `s${session}`, cwd: root }) });
+    assert.equal(r.status, 0, r.stderr);
+  };
   /** Run the real guard-bash on a command a Bash rule denies. "deny" or "silent". */
   const gate = (command = 'git push --force origin main') => {
-    const r = spawnSync(process.execPath, [GUARD_BASH], { cwd: root, env, encoding: 'utf8', timeout: BUDGET_MS, input: JSON.stringify({ hook_event_name: 'PreToolUse', tool_name: 'Bash', tool_input: { command }, cwd: root }) });
+    const r = spawnSync(process.execPath, [GUARD_BASH], { cwd: root, env, encoding: 'utf8', timeout: BUDGET_MS, input: JSON.stringify({ hook_event_name: 'PreToolUse', tool_name: 'Bash', tool_input: { command }, cwd: root, session_id: `s${session}` }) });
     return r.status === 2 ? 'deny' : r.status === 0 && !r.stdout.trim() ? 'silent' : `unexpected exit ${r.status}: ${r.stdout}${r.stderr}`;
   };
   const row = (json, key) => json.keys.find((k) => k.key === key);
-  return { root, home, env, globalFile, localFile, cli, show, gate, row };
+  return { root, home, env, globalFile, localFile, cli, show, gate, row, start };
 }
 
 describe('foundry config show --origin: where every value comes from', () => {
@@ -142,6 +150,7 @@ describe('the layers at the gate: the real guard-bash', () => {
     const f = fixture({ team: { enforcement: 'gate' } });
     assert.equal(f.gate(), 'deny', 'the team file alone gates the command');
     fs.writeFileSync(f.localFile, '{"enforcement":"off"}');
+    f.start();
     assert.equal(f.gate(), 'silent');
     assert.equal(f.gate(`echo x > ${STATE_DIR}/config.json`), 'deny', 'a configuration write stays denied under a personal off');
   });
@@ -160,6 +169,7 @@ describe('the layers at the gate: the real guard-bash', () => {
     const free = fixture({ team: {}, global: { enforcement: 'off' } });
     if (process.platform !== 'win32') assert.equal(free.globalFile, path.join(free.home, '.config', 'foundry', 'config.json'));
     else assert.equal(free.globalFile, path.join(free.home, 'AppData', 'Roaming', 'foundry', 'config.json'));
+    free.start();
     assert.equal(free.gate(), 'silent', 'no team file sets enforcement, so the global value is in effect');
     assert.equal(free.show().json.layers.find((l) => l.layer === 'global').file, free.globalFile);
     assert.equal(fixture({ team: { enforcement: 'gate' }, global: { enforcement: 'off' } }).gate(), 'deny', 'a team value shadows the global one');
@@ -172,6 +182,7 @@ describe('the layers at the gate: the real guard-bash', () => {
     fs.writeFileSync(path.join(xdg, 'foundry', 'config.json'), '{"enforcement":"off"}');
     assert.equal(f.gate(), 'deny');
     f.env.XDG_CONFIG_HOME = xdg;
+    f.start();
     assert.equal(f.gate(), 'silent');
     f.env.XDG_CONFIG_HOME = 'relative/path';
     assert.equal(f.gate(), 'deny', 'a relative value is ignored');
@@ -181,6 +192,7 @@ describe('the layers at the gate: the real guard-bash', () => {
 describe('a local file git tracks is ignored, and doctor fails naming it', { skip: !HAS_GIT && 'could-not-measure: git is not on PATH' }, () => {
   test('tracked: not read, config show exits 1, doctor prints a FAIL line with the file and the fix', () => {
     const f = fixture({ team: { enforcement: 'gate' }, local: { enforcement: 'off' }, repo: true });
+    f.start();
     assert.equal(f.gate(), 'silent', 'untracked, it is read');
     assert.equal(git(f.root, ['add', '-f', `${STATE_DIR}/${LOCAL_FILE}`]).status, 0);
     assert.equal(f.gate(), 'deny', 'tracked, it is ignored');
@@ -275,12 +287,13 @@ describe('the layer reader, in process', () => {
     assert.equal(gatePolicy(inner).cfg.secretScan, true);
     assert.equal(config(inner).enforcement, 'gate');
     fs.writeFileSync(f.localFile, '{"secretScan":false}');
-    assert.equal(gatePolicy(inner).cfg.secretScan, false, 'the outermost one is the person\'s own');
+    assert.equal(gatePolicy(inner).cfg.secretScan, true, 'no session has started with it');
+    assert.equal(gatePolicy(inner, { asNewSession: true }).cfg.secretScan, false, 'the outermost one is the person\'s own');
   });
 
   test('writers read the team layer alone: a personal value never reaches what is written back', () => {
     const f = fixture({ team: { enforcement: 'gate', indexTokenBudget: 4000, locks: { indexTokenBudget: 'locked' } }, local: { enforcement: 'off', readBeforeWrite: false } });
-    assert.equal(config(f.root).enforcement, 'off');
+    assert.equal(config(f.root, { asNewSession: true }).enforcement, 'off');
     const team = teamConfig(f.root);
     assert.equal(team.enforcement, 'gate');
     assert.equal(team.readBeforeWrite, true);

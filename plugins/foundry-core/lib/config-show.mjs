@@ -9,8 +9,12 @@
  *   shadowed   a value that loses by precedence and needs no action. Never a failure.
  *
  * Exit codes of `config show`: 0 every layer file that exists was read and nothing was refused;
- * 1 a personal value was refused, a tracked local file is being ignored, or `--strict` and a key
- * is loosened; 2 a layer file exists and could not be read. 2 wins over 1.
+ * 1 a value was refused, a lock is wrong, a tracked local file is being ignored, something made
+ * Foundry hold the stricter side, or `--strict` and a key is loosened; 2 a layer file exists and
+ * could not be read. 2 wins over 1.
+ *
+ * Both answer for a session that starts now. In a session already open, a personal value that
+ * appeared after its start is held back (lib/layer-session.mjs); no command can see that session.
  *
  * Read-only: no command here writes a layer (fact-0025).
  */
@@ -27,12 +31,12 @@ export function layerReport(root, { enabled = null, pluginsDir, layerOptions } =
   const owned = loadPluginConfigKeys({ enabled, reserved: KERNEL_CONFIG_KEYS, ...(pluginsDir ? { pluginsDir } : {}) });
   const declarations = Object.entries(owned.namespaces).map(([namespace, d]) => ({ namespace, keys: d.keys }));
   const registry = [...KERNEL_KEYS, ...pluginKeyEntries(declarations)];
-  const report = configLayers(root, { registry, pluginIssues: owned.issuesFor, layerOptions });
+  const report = configLayers(root, { registry, pluginIssues: owned.issuesFor, layerOptions, asNewSession: true });
   const refused = [
     ...report.keys.flatMap((k) => k.refused.map((r) => ({ key: k.key, ...r }))),
     // A personal key no registry entry covers is not applied by anything: the file is wrong.
-    ...report.keys.filter((k) => k.unknown && ['local', 'global'].includes(k.origin)).map((k) => ({ key: k.key, layer: k.origin, value: k.value, reason: 'not a setting Foundry or an enabled plugin reads' })),
-    ...report.issues.filter((i) => i.layer !== 'managed' && !/unknown setting/.test(i.message)).map((i) => ({ key: null, layer: i.layer, value: undefined, reason: i.message })),
+    ...report.keys.filter((k) => k.unknown && ['local', 'global', 'managed'].includes(k.origin)).map((k) => ({ key: k.key, layer: k.origin, value: k.value, reason: 'not a setting Foundry or an enabled plugin reads' })),
+    ...report.issues.filter((i) => !/unknown setting/.test(i.message)).map((i) => ({ key: null, layer: i.layer, value: undefined, reason: i.message })),
   ];
   const summary = {
     loosened: report.keys.filter((k) => k.loosened).length,
@@ -63,7 +67,7 @@ const lockOf = (row) => (row.lock === 'min' ? `min ${show(row.floor)}` : row.loc
 
 export function exitCodeOf(report, { strict = false } = {}) {
   if (report.summary.unreadable) return 2;
-  if (report.summary.refused || report.summary.tracked) return 1;
+  if (report.summary.refused || report.summary.tracked || report.lockIssues.length || report.uncertain.length) return 1;
   if (strict && report.summary.loosened) return 1;
   return 0;
 }
@@ -81,6 +85,7 @@ function printText(report, { origin }) {
   out.push(line(cols), ...cells.map(line), '');
   for (const r of report.refused.filter((x) => x.key === null)) out.push(`refused: ${r.layer}: ${r.reason}`);
   for (const issue of report.lockIssues) out.push(`lock: ${issue}`);
+  for (const why of report.uncertain) out.push(`held: ${why}`);
   const s = report.summary;
   out.push(`loosened: ${s.loosened}   refused: ${s.refused}   shadowed: ${s.shadowed}   unreadable layers: ${s.unreadable}   tracked local file ignored: ${s.tracked}`);
   return out.join('\n');
@@ -107,6 +112,8 @@ export function configCommand(args, { root, enabled = null, pluginsDir, log = co
       governing: report.governing,
       keys: report.keys.map((k) => ({ key: k.key, kind: k.kind, value: k.value ?? null, origin: k.origin, lock: k.lock, ...(k.lock === 'min' ? { floor: k.floor } : {}), loosened: k.loosened, refused: k.refused, shadowed: k.shadowed })),
       refused: report.refused.map((r) => ({ key: r.key, layer: r.layer, reason: r.reason })),
+      lockIssues: report.lockIssues,
+      uncertain: report.uncertain,
       summary: report.summary,
       exitCode: code,
     }, null, 2));
@@ -126,7 +133,7 @@ export function doctorLayerChecks(report) {
   for (const l of report.layers.filter((x) => x.layer !== 'team')) {
     if (l.state === 'ok') checks.push({ status: 'ok', label: `configuration layer ${l.layer}: read from ${l.file}`, detail: '' });
     else if (l.state === 'ignored' && l.tracked === true) checks.push({ status: 'fail', label: `configuration layer local: ${l.file} is tracked by git and is being ignored`, detail: l.reason });
-    else if (l.state === 'ignored' || l.state === 'unreadable') checks.push({ status: 'cnm', label: `configuration layer ${l.layer}: could-not-measure — ${l.file} ${l.reason}`, detail: 'the layer contributes nothing until the file can be read' });
+    else if (l.state === 'ignored' || l.state === 'unreadable') checks.push({ status: 'cnm', label: `configuration layer ${l.layer}: could-not-measure — ${l.file} ${l.reason}`, detail: l.layer === 'managed' ? 'every gate setting is held at its strictest value until the file can be read' : 'the layer contributes nothing until the file can be read' });
   }
   for (const k of report.keys.filter((x) => x.loosened)) {
     checks.push({ status: 'note', label: `configuration: "${k.key}" is ${show(k.value)} from the ${k.origin} layer, looser than the team's ${show(k.team)}`, detail: '' });
@@ -134,6 +141,6 @@ export function doctorLayerChecks(report) {
   for (const r of report.refused) {
     checks.push({ status: 'fail', label: r.key ? `configuration: the ${r.layer} layer sets "${r.key}" to ${show(r.value)}, which is not applied: ${r.reason}` : `configuration: ${r.reason}`, detail: '' });
   }
-  for (const issue of report.lockIssues) checks.push({ status: 'fail', label: `configuration: ${issue}`, detail: '' });
+  for (const issue of [...report.lockIssues, ...report.uncertain]) checks.push({ status: 'fail', label: `configuration: ${issue}`, detail: '' });
   return checks;
 }

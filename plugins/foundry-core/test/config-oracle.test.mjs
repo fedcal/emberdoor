@@ -2,7 +2,8 @@
  * The single-file oracle (ROADMAP M95, ADR-0006 K11): a project that holds only today's one
  * configuration file, on a machine with no global, local or managed file, resolves to exactly the
  * configuration and the issues it had before any layer was read. The expected values are frozen in
- * fixtures/config-oracle.json, produced by the reader of commit 4cf4dcd.
+ * fixtures/config-oracle.json, produced by the reader of commit 4cf4dcd. One difference since is
+ * deliberate and undone before the comparison: the default protected paths now name the local file.
  *
  * Also here: the key registry covers every setting the reader validates, and nothing else.
  */
@@ -26,7 +27,9 @@ for (const name of ['HOME', 'USERPROFILE', 'XDG_CONFIG_HOME', 'APPDATA']) {
   SAVED[name] = process.env[name];
   process.env[name] = EMPTY_HOME;
 }
-const { config, configIssues, gatePolicy, KERNEL_CONFIG_KEYS } = await import('../lib/foundry.mjs');
+const { config, configIssues, gatePolicy, DEFAULT_PROTECTED_PATHS, KERNEL_CONFIG_KEYS } = await import('../lib/foundry.mjs');
+const { loadPluginConfigKeys } = await import('../lib/plugin-config.mjs');
+const { LOCAL_FILE } = await import('../lib/config-layers.mjs');
 const { KERNEL_KEYS, registryTopLevelKeys, getKey, hasKey, withKey, compareStrictness, looser, pluginKeyEntries } = await import('../lib/config-keys.mjs');
 
 const made = [];
@@ -42,7 +45,11 @@ function project(content, innerContent) {
   if (innerContent !== null) fs.writeFileSync(path.join(inner, '.foundry', 'config.json'), innerContent);
   return { root, at: inner };
 }
-const plain = (v) => JSON.parse(JSON.stringify(v));
+const LOCAL_PATTERN = `**/.foundry/${LOCAL_FILE}`;
+const plain = (v) => {
+  const out = JSON.parse(JSON.stringify(v));
+  return Array.isArray(out.protectedPaths) ? { ...out, protectedPaths: out.protectedPaths.filter((p) => p !== LOCAL_PATTERN) } : out;
+};
 
 after(() => {
   for (const dir of [...made, EMPTY_HOME]) fs.rmSync(dir, { recursive: true, force: true });
@@ -74,6 +81,10 @@ describe('configuration oracle: one file, no personal layer', () => {
       assert.deepEqual(plain(config(root)), expected.outer, 'the outer directory read on its own');
     });
   }
+});
+
+test('the local file is a protected path by default (finding F2)', () => {
+  assert.ok(DEFAULT_PROTECTED_PATHS.includes(LOCAL_PATTERN));
 });
 
 describe('key registry', () => {
@@ -127,9 +138,16 @@ describe('key registry', () => {
     assert.equal(looser(entry('indexTokenBudget'), 9000, 4000), false);
   });
 
+  test('the keys the shipped plugins declare reach the registry with their kind (finding F12)', () => {
+    const { namespaces } = loadPluginConfigKeys({ reserved: KERNEL_CONFIG_KEYS });
+    const entries = pluginKeyEntries(Object.entries(namespaces).map(([namespace, d]) => ({ namespace, keys: d.keys })));
+    for (const key of ['growth.claimGuard', 'business.actionLedger']) assert.equal(entries.find((e) => e.key === key)?.kind, 'gate', key);
+  });
+
   test('a plugin boolean key is a gate whose strict value is true; other types are preferences', () => {
-    const entries = pluginKeyEntries([{ namespace: 'business', keys: { actionLedger: { type: 'boolean' }, authorisation: { type: ['string', 'object'] } } }]);
+    const entries = pluginKeyEntries([{ namespace: 'business', keys: { actionLedger: { types: ['boolean'] }, authorisation: { types: ['string', 'object'] } } }]);
     assert.deepEqual(entries.map((e) => [e.key, e.kind]), [['business.actionLedger', 'gate'], ['business.authorisation', 'preference']]);
     assert.equal(looser(entries[0], false, undefined), true);
+    assert.ok(entries.every((e) => e.teamOnly), 'the plugins read them from the team file only');
   });
 });

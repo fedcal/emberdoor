@@ -27,6 +27,7 @@
  * This is the only module that spells the local file's name: every other one imports it.
  */
 import { spawnSync } from 'node:child_process';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -178,18 +179,25 @@ export function personalLayerHit(abs, gated = gatedLayerFiles(), governing = [])
   const lands = comparable(landing(abs));
   const local = { layer: 'local', file: `${STATE_DIR}/${LOCAL_FILE}` };
   if (LOCAL_TAIL.test(written) || LOCAL_TAIL.test(lands)) return local;
-  const records = (gated.records ?? []).find((dir) => [comparable(dir), comparable(landing(dir))].some((d) => [written, lands].some((p) => p === d || p.startsWith(`${d}/`))));
-  if (records || RECORDS_TAIL.test(written) || RECORDS_TAIL.test(lands)) return { layer: 'record', file: records ?? `${GLOBAL_DIR}/${RECORDS_DIR}` };
+  const { records, entries } = spellingsOf(gated);
+  const record = records.find(({ names }) => names.some((d) => [written, lands].some((p) => p === d || p.startsWith(`${d}/`))));
+  if (record || RECORDS_TAIL.test(written) || RECORDS_TAIL.test(lands)) return { layer: 'record', file: record?.dir ?? `${GLOBAL_DIR}/${RECORDS_DIR}` };
   const id = identity(abs);
   if (id && governing.some((dir) => identity(path.join(dir, STATE_DIR, LOCAL_FILE)) === id)) return local;
-  for (const entry of gated.files) {
-    const names = [comparable(entry.file), comparable(landing(entry.file))];
-    if (names.includes(written) || names.includes(lands)) return entry;
-    if (id && id === identity(entry.file)) return entry;
-    const dirs = [comparable(path.dirname(entry.file)), comparable(landing(path.dirname(entry.file)))];
-    if (dirs.includes(written) || dirs.includes(lands)) return entry;
+  return entries.find(({ names, at }) => names.includes(written) || names.includes(lands) || (id && id === at))?.entry ?? null;
+}
+
+const SPELLINGS = new WeakMap();
+/** Every name of the gated files and directories, resolved on disk once per gatedLayerFiles() result. */
+function spellingsOf(gated) {
+  if (!SPELLINGS.has(gated)) {
+    const both = (p) => [comparable(p), comparable(landing(p))];
+    SPELLINGS.set(gated, {
+      records: (gated.records ?? []).map((dir) => ({ dir, names: both(dir) })),
+      entries: gated.files.map((entry) => ({ entry, names: [...both(entry.file), ...both(path.dirname(entry.file))], at: identity(entry.file) })),
+    });
   }
-  return null;
+  return SPELLINGS.get(gated);
 }
 
 /** A tool's path with a leading `~` or `$HOME` replaced: a file tool may expand it, so the gate reads it both ways. */
@@ -215,31 +223,47 @@ export function hardLinkedSwitchboard(abs, governing) {
 
 /* ------------------------------------------------------------------ reading the layer files */
 
-const hasGitAbove = (dir) => {
-  for (let cur = path.resolve(dir); ; cur = path.dirname(cur)) {
-    if (fs.existsSync(path.join(cur, '.git'))) return true;
-    if (path.dirname(cur) === cur) return false;
+const exists = (p) => { try { fs.lstatSync(p); return true; } catch { return false; } };
+/** The nearest directory at or above `dir` with a `.git` that is a repository: an empty `.git` directory is none, for git too. */
+function repositoryOf(dir) {
+  for (let cur = dir; ; cur = path.dirname(cur)) {
+    const at = path.join(cur, '.git');
+    let stat = null;
+    try { stat = fs.statSync(at); } catch { if (exists(at)) return cur; /* a link to nowhere: git is asked, and fails */ }
+    if (stat && (!stat.isDirectory() || ['HEAD', 'objects', 'config', 'index'].some((f) => exists(path.join(at, f))))) return cur;
+    if (path.dirname(cur) === cur) return null;
   }
-};
+}
+// A variable such as GIT_DIR or GIT_INDEX_FILE would make git answer about another repository.
+const gitEnv = () => Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^GIT_/i.test(k) || /^GIT_CONFIG_/i.test(k)));
 
 /**
  * Is the local file of `projectDir` tracked by git? "tracked", "untracked" or "unknown". A local
  * file is one person's, so a tracked one arrived with a clone or a commit and is not read
- * (maintainer decision 2026-12-08). git is started only when the file exists. Outside a
- * repository nothing can be tracked; inside one, an answer git could not give is "unknown", and
- * the file is not read either.
+ * (maintainer decision 2026-12-08). git is started only when the file exists.
+ *
+ * Tracked means in the index or in the last commit, so taking it out of the index alone changes
+ * nothing, and in any spelling that differs by case, which is the same file on macOS and Windows.
+ * The repository asked is the one around the real `.foundry/`, which for a submodule is the
+ * submodule. Everything that leaves a doubt is "unknown", and the file is not read: a `.foundry`
+ * that is a symbolic link, and any failure of git inside a repository. Outside one nothing can be
+ * tracked.
  */
 export function localFileTracked(projectDir) {
-  const rel = `${STATE_DIR}/${LOCAL_FILE}`;
-  const run = (args) => spawnSync('git', ['-C', projectDir, ...args], { encoding: 'utf8', timeout: 5000, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] });
-  const r = run(['ls-files', '--error-unmatch', '--', rel]);
-  if (!r.error && r.status === 0) return 'tracked';
-  if (!r.error && r.status === 1) return 'untracked';
-  // Any other answer: either this is not a repository at all (a bare `.git` directory, an
-  // exported tree), where nothing is tracked, or git failed inside one. The message is localised,
-  // so git is asked instead of read.
-  if (!r.error && run(['rev-parse', '--git-dir']).status !== 0) return 'untracked';
-  return hasGitAbove(projectDir) ? 'unknown' : 'untracked';
+  const base = path.join(projectDir, STATE_DIR);
+  let real;
+  try {
+    if (fs.lstatSync(base).isSymbolicLink()) return 'unknown';
+    real = fs.realpathSync.native(base);
+  } catch { return 'unknown'; }
+  const top = repositoryOf(real);
+  if (!top) return 'untracked';
+  const spec = `:(top,icase,literal)${path.relative(top, path.join(real, LOCAL_FILE)).split(path.sep).join('/')}`;
+  const ask = (...extra) => spawnSync('git', ['-C', top, 'ls-files', '-z', '--full-name', ...extra, '--', spec], { encoding: 'utf8', timeout: 5000, windowsHide: true, env: gitEnv(), stdio: ['ignore', 'pipe', 'ignore'] });
+  let r = ask('--with-tree=HEAD');
+  if (!r.error && r.status !== 0) r = ask(); // a repository with no commit yet has no HEAD
+  if (r.error || r.status !== 0) return 'unknown';
+  return r.stdout ? 'tracked' : 'untracked';
 }
 
 function readLayerFile(file, { followLinks }) {
@@ -250,17 +274,22 @@ function readLayerFile(file, { followLinks }) {
   // A linked local file is not read: its target is a path the write gate would have to know.
   if (stat.isSymbolicLink() && !followLinks) return { state: 'unreadable', reason: 'is a symbolic link, which is not followed for this layer' };
   let raw;
-  try { raw = JSON.parse(fs.readFileSync(file, 'utf8')); } catch (err) {
+  let digest;
+  try {
+    const bytes = fs.readFileSync(file);
+    digest = crypto.createHash('sha256').update(bytes).digest('hex');
+    raw = JSON.parse(bytes.toString('utf8'));
+  } catch (err) {
     if (err.code === 'ENOENT') return { state: stat.isSymbolicLink() ? 'unreadable' : 'absent', reason: 'is a link to a file that does not exist' };
     return { state: 'unreadable', reason: err instanceof SyntaxError ? 'is not valid JSON' : `cannot be read (${err.code})` };
   }
   if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) return { state: 'unreadable', reason: 'must contain a JSON object' };
-  return { state: 'ok', raw };
+  return { state: 'ok', raw, digest };
 }
 
 /**
  * Read the managed, the global and the local layer file: one entry each, in that order,
- * `{ layer, label, file, state, reason?, raw? }`. `state` is "absent", "ok", "unreadable" (the
+ * `{ layer, label, file, state, reason?, raw?, digest?, note? }`. `state` is "absent", "ok", "unreadable" (the
  * file exists and contributes nothing) or "ignored" (a local file git tracks, or one git could
  * not answer for). Nothing is type-checked here: the caller applies the rules of the team file.
  *
@@ -271,15 +300,19 @@ function readLayerFile(file, { followLinks }) {
 export function loadPersonalLayers({ projectDir = null, env = process.env, platform = process.platform, home = os.homedir(), managedFile = managedConfigFile(platform), tracked = localFileTracked } = {}) {
   const out = [];
   out.push({ layer: 'managed', label: path.basename(managedFile), file: managedFile, ...readLayerFile(managedFile, { followLinks: true }) });
-  const globalFile = globalConfigFile({ env, platform, home });
-  out.push({ layer: 'global', label: `global ${GLOBAL_FILE}`, file: globalFile, ...readLayerFile(globalFile, { followLinks: true }) });
+  // A variable that puts the global file inside the project would let the project be its own person.
+  const moved = globalConfigFile({ env, platform, home });
+  const inside = projectDir !== null && [moved, landing(moved)].some((f) => comparable(f).startsWith(`${comparable(landing(projectDir))}/`) || comparable(f).startsWith(`${comparable(projectDir)}/`));
+  const globalFile = inside ? globalConfigFile({ env: {}, platform, home }) : moved;
+  const note = inside && globalFile !== moved ? `${moved} is inside this project, so it is not read as the global file; ${globalFile} is` : null;
+  out.push({ layer: 'global', label: `global ${GLOBAL_FILE}`, file: globalFile, ...(note ? { note } : {}), ...readLayerFile(globalFile, { followLinks: true }) });
   if (projectDir) {
     const file = path.join(projectDir, STATE_DIR, LOCAL_FILE);
     let entry = { layer: 'local', label: LOCAL_FILE, file, ...readLayerFile(file, { followLinks: false }) };
     if (entry.state !== 'absent') {
       const answer = tracked(projectDir);
-      if (answer === 'tracked') entry = { layer: 'local', label: LOCAL_FILE, file, state: 'ignored', tracked: true, reason: `is tracked by git, so it is not read: a local file belongs to one person. Run \`git rm --cached ${STATE_DIR}/${LOCAL_FILE}\`` };
-      else if (answer === 'unknown') entry = { layer: 'local', label: LOCAL_FILE, file, state: 'ignored', tracked: null, reason: 'is not read: git could not say whether it is tracked' };
+      if (answer === 'tracked') entry = { layer: 'local', label: LOCAL_FILE, file, state: 'ignored', tracked: true, reason: `is tracked by git, so it is not read: a local file belongs to one person. Read it first: its values came with the repository. If they are yours, run \`git rm --cached ${STATE_DIR}/${LOCAL_FILE}\` and commit; if not, delete it` };
+      else if (answer === 'unknown') entry = { layer: 'local', label: LOCAL_FILE, file, state: 'ignored', tracked: null, reason: `is not read: git could not say whether it is tracked, or ${STATE_DIR} is a symbolic link` };
     }
     out.push(entry);
   }
@@ -295,11 +328,21 @@ const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v)
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const union = (a, b) => [...new Set([...(Array.isArray(a) ? a : []), ...(Array.isArray(b) ? b : [])])];
 
+/** An exempting list loosens the gate it belongs to, so a lock on the gate holds the list as well. */
+const HELD_WITH = Object.freeze({ 'connectors.gate': ['connectors.toolClasses.read', 'connectors.toolClasses.local'] });
+
+/** Every gate key locked at the team's value: what a team file that cannot be understood stands for. */
+export const lockEveryGate = (registry) => registry.filter((e) => e.kind === 'gate').map((e) => ({ key: e.key, type: 'locked' }));
+
 /**
  * The locks of the governing team files, per dotted key (ADR-0006 K3). `raw` is the value of the
  * reserved `locks` key of one team file. A lock is `"locked"` or `{ "min": VALUE }`; anything else,
  * and a `min` on a key that has no scalar order or names a value outside it, is reported and reads
- * as `"locked"`: a lock is never misread open.
+ * as `"locked"`: a lock is never misread open. So is a `locks` that is not an object: the team
+ * meant to lock something, and every gate key is held.
+ *
+ * A key is matched without regard to case, and `connectors` covers every key below it. A name that
+ * matches nothing is reported and locks nothing.
  * @returns {{ locks: Array<{key: string, type: 'locked'|'min', value?: unknown}>, issues: string[] }}
  */
 export function parseLocks(raw, registry, label = 'config.json') {
@@ -307,24 +350,44 @@ export function parseLocks(raw, registry, label = 'config.json') {
   const issues = [];
   if (raw === undefined) return { locks, issues };
   if (!isObject(raw)) {
-    issues.push(`${label}: "${LOCKS_KEY}" must be an object mapping a key to "locked" or { "min": VALUE }, got ${JSON.stringify(raw)}: no key is locked by it`);
-    return { locks, issues };
+    issues.push(`${label}: "${LOCKS_KEY}" must be an object mapping a key to "locked" or { "min": VALUE }, got ${JSON.stringify(raw)}: every gate setting is held at the team's value until it is corrected`);
+    return { locks: lockEveryGate(registry), issues };
   }
-  const byKey = new Map(registry.map((e) => [e.key, e]));
-  for (const [key, value] of Object.entries(raw)) {
-    if (key.startsWith('_')) continue;
-    const entry = byKey.get(key);
-    if (!entry) issues.push(`${label}: "${LOCKS_KEY}" names "${key}", which is not a setting Foundry knows: it is held at the team's value`);
-    if (value === 'locked') { locks.push({ key, type: 'locked' }); continue; }
+  for (const [written, value] of Object.entries(raw)) {
+    if (written.startsWith('_')) continue;
+    const folded = written.toLowerCase();
+    const entry = registry.find((e) => e.key.toLowerCase() === folded);
+    const keys = entry ? [entry.key, ...(HELD_WITH[entry.key] ?? [])] : registry.map((e) => e.key).filter((k) => k.toLowerCase().startsWith(`${folded}.`));
+    if (!keys.length) { issues.push(`${label}: "${LOCKS_KEY}" names "${written}", which is not a setting Foundry or an enabled plugin reads: it locks nothing`); continue; }
+    if (entry && entry.key !== written) issues.push(`${label}: "${LOCKS_KEY}" names "${written}"; the setting is "${entry.key}", which it locks`);
+    if (value === 'locked') { locks.push(...keys.map((key) => ({ key, type: 'locked' }))); continue; }
     const min = isObject(value) && Object.keys(value).length === 1 && Object.hasOwn(value, 'min') ? value.min : undefined;
     const scalarOrder = entry && entry.kind === 'gate' && (Array.isArray(entry.order) || entry.order === 'smaller' || entry.order === 'scale');
     const validMin = min !== undefined && scalarOrder
       && (Array.isArray(entry.order) ? entry.order.includes(min) : entry.order === 'smaller' ? typeof min === 'number' && Number.isFinite(min) : typeof min === 'string');
-    if (validMin) { locks.push({ key, type: 'min', value: min }); continue; }
-    issues.push(`${label}: the lock on "${key}" must be "locked"${scalarOrder ? ' or { "min": VALUE } with a value the key accepts' : ''}, got ${JSON.stringify(value)}: it reads as "locked"`);
-    locks.push({ key, type: 'locked' });
+    if (validMin) { locks.push({ key: entry.key, type: 'min', value: min }); continue; }
+    issues.push(`${label}: the lock on "${written}" must be "locked"${scalarOrder ? ' or { "min": VALUE } with a value the key accepts' : ''}, got ${JSON.stringify(value)}: it reads as "locked"`);
+    locks.push(...keys.map((key) => ({ key, type: 'locked' })));
   }
   return { locks, issues };
+}
+
+/**
+ * The strictest value of every gate key, for a managed file that exists and cannot be understood:
+ * an administrator meant to impose something, and nobody can say what. Two keys are left out,
+ * `lateral.enabled` and `lateralStrike`: they switch a way of working on, not a protection.
+ * `only` limits it to the keys under one top-level setting.
+ */
+export function strictestValues(registry, team, only = null) {
+  const lists = { 'more-entries': (v) => v, 'fewer-entries': () => [] };
+  let out = {};
+  for (const e of registry) {
+    if (e.kind !== 'gate' || e.teamOnly || /^lateral/.test(e.key) || (only && !only.includes(e.key.split('.')[0]))) continue;
+    const now = getKey(team, e.key);
+    const value = Array.isArray(e.order) ? e.order[e.order.length - 1] : e.order === 'true' ? true : e.order === 'scale' ? 'unreadable-managed-file' : lists[e.order] ? lists[e.order](now) : now;
+    if (value !== undefined) out = withKey(out, e.key, value);
+  }
+  return out;
 }
 
 /** The leaves a layer object sets outside the registry: `ns.key` for an object, else the top-level key. */
@@ -374,10 +437,17 @@ export function resolveLayers({ registry, team, teamSets, locks = [], global = n
     const { key } = entry;
     const teamValue = getKey(team, key);
     const sets = { local: hasKey(layers.local, key), global: hasKey(layers.global, key), team: Boolean(teamSets(key)) };
-    const origin = sets.local ? 'local' : sets.team ? 'team' : sets.global ? 'global' : 'default';
+    const origin = entry.teamOnly ? (sets.team ? 'team' : 'default') : sets.local ? 'local' : sets.team ? 'team' : sets.global ? 'global' : 'default';
     const candidate = PERSONAL.includes(origin) ? getKey(layers[origin], key) : teamValue;
     const row = { key, kind: entry.kind, value: candidate, origin, lock: 'free', team: teamValue, loosened: false, refused: [], shadowed: [] };
     if (entry.unknown) row.unknown = true;
+    if (entry.teamOnly) {
+      const reason = 'a plugin reads its settings from the team file only';
+      for (const layer of PERSONAL) if (sets[layer]) row.refused.push({ layer, value: getKey(layers[layer], key), reason });
+      if (top && hasKey(top, key)) row.refused.push({ layer: 'managed', value: getKey(top, key), reason });
+      keys.push(row);
+      continue;
+    }
     if (sets.global && origin !== 'global') row.shadowed.push({ layer: 'global', value: getKey(layers.global, key) });
 
     const mine = locks.filter((l) => l.key === key);
@@ -412,7 +482,7 @@ export function resolveLayers({ registry, team, teamSets, locks = [], global = n
       row.value = forced;
       row.origin = 'managed';
       row.lock = 'managed';
-      row.loosened = false;
+      row.loosened = looser(entry, forced, teamValue, ctx);
     }
 
     if (!same(row.value, teamValue)) config = withKey(config, key, row.value);

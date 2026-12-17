@@ -145,13 +145,28 @@ describe('layer resolver: team locks beat the personal layers', () => {
     assert.equal(out.config.enforcement, 'gate');
   });
 
-  test('a lock is never misread open: unknown values, unknown keys and a min on an unordered key read as locked', () => {
+  test('a lock is never misread open: an unknown value and a min on an unordered key read as locked', () => {
     const parsed = parseLocks({ enforcement: 'open', secretScan: { min: false }, lateralStrike: { min: 'loud' }, nonsense: 'locked', indexTokenBudget: { min: 1 }, _comment: 'x' }, KERNEL_KEYS);
-    assert.deepEqual(parsed.locks.map((l) => [l.key, l.type]), [['enforcement', 'locked'], ['secretScan', 'locked'], ['lateralStrike', 'locked'], ['nonsense', 'locked'], ['indexTokenBudget', 'locked']]);
+    assert.deepEqual(parsed.locks.map((l) => [l.key, l.type]), [['enforcement', 'locked'], ['secretScan', 'locked'], ['lateralStrike', 'locked'], ['indexTokenBudget', 'locked']]);
     assert.equal(parsed.issues.length, 5);
-    assert.deepEqual(parseLocks('all', KERNEL_KEYS).locks, []);
-    assert.equal(parseLocks('all', KERNEL_KEYS).issues.length, 1);
+    assert.match(parsed.issues.find((i) => i.includes('nonsense')), /it locks nothing$/, 'a name that matches no setting is said to lock nothing');
+    for (const wrong of ['all', ['enforcement'], true, null]) {
+      const all = parseLocks(wrong, KERNEL_KEYS);
+      assert.deepEqual(all.locks.map((l) => l.key), KERNEL_KEYS.filter((e) => e.kind === 'gate').map((e) => e.key), 'locks of the wrong type hold every gate key');
+      assert.equal(all.issues.length, 1);
+    }
     assert.deepEqual(parseLocks(undefined, KERNEL_KEYS), { locks: [], issues: [] });
+  });
+
+  test('a lock covers the keys below its name, is found in any case, and holds the lists that exempt from its gate (finding F8)', () => {
+    const keys = (raw) => parseLocks(raw, KERNEL_KEYS).locks.map((l) => l.key).sort();
+    assert.deepEqual(keys({ connectors: 'locked' }), KERNEL_KEYS.map((e) => e.key).filter((k) => k.startsWith('connectors.')).sort());
+    assert.deepEqual(keys({ Enforcement: 'locked' }), ['enforcement']);
+    assert.equal(parseLocks({ Enforcement: 'locked' }, KERNEL_KEYS).issues.length, 1);
+    assert.deepEqual(keys({ 'connectors.gate': 'locked' }), ['connectors.gate', 'connectors.toolClasses.local', 'connectors.toolClasses.read']);
+    const out = resolve({ teamFile: {}, locks: { 'connectors.gate': 'locked' }, local: { connectors: { toolClasses: { read: ['.*'] } } } });
+    assert.deepEqual(out.row('connectors.toolClasses.read').refused.length, 1);
+    assert.equal((out.config.connectors?.toolClasses?.read ?? []).includes('.*'), false);
   });
 });
 
@@ -176,11 +191,12 @@ describe('layer resolver: the managed layer is above everything', () => {
 });
 
 describe('layer resolver: keys outside the kernel registry', () => {
-  test('a plugin key follows the precedence and, declared, is a gate that can be reported as loosened', () => {
-    const registry = [...KERNEL_KEYS, ...pluginKeyEntries([{ namespace: 'business', keys: { actionLedger: { type: 'boolean' } } }])];
-    const out = resolve({ registry, local: { business: { actionLedger: false } } });
-    assert.equal(out.config.business.actionLedger, false);
-    assert.deepEqual([out.row('business.actionLedger').origin, out.row('business.actionLedger').loosened], ['local', true]);
+  test('a declared plugin key is read from the team file only: a personal or a managed value is reported as refused', () => {
+    const registry = [...KERNEL_KEYS, ...pluginKeyEntries([{ namespace: 'business', keys: { actionLedger: { types: ['boolean'] } } }])];
+    const out = resolve({ registry, local: { business: { actionLedger: false } }, managed: { business: { actionLedger: false } } });
+    assert.equal(out.config.business?.actionLedger, undefined);
+    assert.deepEqual(out.row('business.actionLedger').refused.map((r) => r.layer), ['local', 'managed']);
+    assert.equal(resolve({ registry, teamFile: { business: { actionLedger: false } } }).row('business.actionLedger').origin, 'team');
   });
 
   test('an undeclared personal key is carried by precedence and marked unknown', () => {
