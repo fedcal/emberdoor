@@ -60,6 +60,8 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
 - **The EU pack names two AI Act prohibitions that already apply.** `eu-aiact-prohibited` now covers
   Art. 5(1)(ba) and (bb), which Regulation (EU) 2026/1744 added and which apply from 2 December 2026:
   non-consensual intimate material of an identifiable person and child sexual abuse material.
+- **The release runbook fetches the per-plugin tags before updating a local install.** Without them the
+  kernel stayed one version behind the other plugins (#255).
 - **The roadmap sync runbook** says to retitle, not close, a real issue whose title starts with a roadmap id.
 
 ### Known issues
