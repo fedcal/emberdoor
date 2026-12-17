@@ -22,10 +22,10 @@ import { isKnown, sessionDirName } from '../lib/read-ledger.mjs';
 import {
   SWITCHBOARD, writeNames, secretExempt, findSecret, secretReason, protectedGlob, protectedReason, switchboardReason, layerReason,
 } from '../lib/write-rules.mjs';
-import { personalLayerHit } from '../lib/config-layers.mjs';
+import { expandHome, hardLinkedSwitchboard, personalLayerHit } from '../lib/config-layers.mjs';
 
 failClosedOnCrash('guard-write');
-const { input, problem } = await readGateInput();
+const { input, problem, tooLarge } = await readGateInput();
 setGateCwd(payloadCwd(input));
 const ti = toolInputOf(input);
 const pathField = [ti?.file_path, ti?.notebook_path].find((v) => typeof v === 'string');
@@ -73,7 +73,15 @@ const policy = gatePolicy(payloadCwd(input));
 //  - every switchboard file stays asked under `enforcement: "off"`, whichever layer set it.
 // No override and no approval is consulted. Everything else keeps the off-switches.
 const layerCwd = payloadCwd(input) || stateRoot;
-const personalLayer = !unreadable && file ? personalLayerHit(path.resolve(layerCwd, file)) : null;
+// A payload over the read cap names a file nobody saw (issue #229): asked ahead of the off-switches too.
+if (tooLarge && (!policy || policy.cfg.enforcement === 'off')) {
+  decide('PreToolUse', 'ask', 'Foundry gate `guard-write` could not read this write: the call is larger than a hook may read, so nothing shows that it leaves the Foundry configuration files alone.');
+}
+const chain = policy ? policy.chain : [];
+const targets = !unreadable && file ? [...new Set([file, expandHome(file)])].map((f) => path.resolve(layerCwd, f)) : [];
+const personalLayer = targets.map((t) => personalLayerHit(t, undefined, chain)).find(Boolean) ?? null;
+// A hard link to a team file is that file under another name.
+const linked = targets.map((t) => hardLinkedSwitchboard(t, chain)).find(Boolean) ?? null;
 if (!policy) {
   if (personalLayer) decide('PreToolUse', 'ask', layerReason(personalLayer));
   noOpinion();
@@ -82,9 +90,9 @@ const { root, cfg } = policy;
 if (cfg.enforcement === 'off') {
   if (!unreadable && file) {
     const off = writeNames({ policy, stateRoot, cwd: layerCwd, file });
-    if (personalLayer || off.names.some((n) => SWITCHBOARD.test(n)) || SWITCHBOARD.test(file)) {
+    if (personalLayer || linked || off.names.some((n) => SWITCHBOARD.test(n)) || SWITCHBOARD.test(file)) {
       recordMetric(root, { kind: 'gate_escalated', gate: 'foundry-config', file: off.rel });
-      decide('PreToolUse', 'ask', personalLayer ? layerReason(personalLayer) : switchboardReason(off.rel));
+      decide('PreToolUse', 'ask', personalLayer ? layerReason(personalLayer) : switchboardReason(linked ?? off.rel));
     }
   }
   noOpinion();
@@ -120,9 +128,9 @@ if (cfg.secretScan && content && !secretExempt(where)) {
 // rule off, approvals.json satisfies the two-person rule. Each is in DEFAULT_PROTECTED_PATHS, but a
 // project's own protectedPaths replaces that list and an override for `protected-path` would
 // silence it, so they are checked here on their own: always asked, never overridable.
-if (personalLayer || names.some((n) => SWITCHBOARD.test(n)) || SWITCHBOARD.test(file)) {
+if (personalLayer || linked || names.some((n) => SWITCHBOARD.test(n)) || SWITCHBOARD.test(file)) {
   recordMetric(root, { kind: 'gate_escalated', gate: 'foundry-config', file: rel });
-  decide('PreToolUse', 'ask', personalLayer ? layerReason(personalLayer) : switchboardReason(rel));
+  decide('PreToolUse', 'ask', personalLayer ? layerReason(personalLayer) : switchboardReason(linked ?? rel));
 }
 
 const hit = protectedGlob(cfg.protectedPaths, names);

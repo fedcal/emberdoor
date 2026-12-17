@@ -1284,7 +1284,7 @@ export async function readGateInput() {
   } catch (err) {
     // A pipe nobody closed, or a payload past the cap (M95): the gate did not see the call.
     const atLimit = err && (err.code === 'STDIN_IDLE' || err.code === 'STDIN_TOO_LARGE');
-    return { input: {}, problem: atLimit ? err.message : 'stdin could not be read' };
+    return { input: {}, problem: atLimit ? err.message : 'stdin could not be read', tooLarge: err?.code === 'STDIN_TOO_LARGE' };
   }
   if (!raw) return { input: {}, problem: 'stdin was empty' };
   let parsed;

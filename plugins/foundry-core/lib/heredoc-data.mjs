@@ -329,3 +329,92 @@ export function readHeredocs(command) {
 
 /** The text the command rules of guard-bash read: the command without its data heredoc bodies. */
 export const commandRulesText = (command) => readHeredocs(command).text;
+
+/** Stands for a heredoc body in the text splitHeredocs() returns, followed by its index. */
+export const BODY_MARK = '\uE0D0';
+
+/**
+ * The heredocs written outside quotes, taken out of the command: `{ text, bodies }`, where each
+ * `<<WORD` of `text` is now `<<< MARK<index>` and `bodies[index]` is `{ body, expands }`. Unlike
+ * readHeredocs() this says nothing about which bodies are data: the caller judges each one with the
+ * command it feeds (lib/layer-command.mjs). Where this reader and the shell could disagree on what
+ * opens a heredoc (a comment, arithmetic, `${…}`, a delimiter that is not one plain word, a body
+ * with no end) nothing is taken out, and the body is read as commands.
+ */
+export function splitHeredocs(command) {
+  const whole = { text: command, bodies: [] };
+  if (!command.includes('<<')) return whole;
+  const bodies = [];
+  let out = '';
+  let pending = [];
+  for (let i = 0; i < command.length; i += 1) {
+    const ch = command[i];
+    if (ch === '\\') { out += command.slice(i, i + 2); i += 1; continue; }
+    if (ch === "'" || ch === '"') {
+      let j = i + 1;
+      while (j < command.length && command[j] !== ch) j += ch === '"' && command[j] === '\\' ? 2 : 1;
+      out += command.slice(i, j + 1);
+      if (pending.length && command.slice(i, j).includes('\n')) return whole;
+      i = j;
+      continue;
+    }
+    if (ch === '\n' && pending.length) {
+      let at = i + 1;
+      for (const { tabs, word, index } of pending) {
+        const lines = [];
+        for (;;) {
+          if (at >= command.length) return whole;
+          const end = command.indexOf('\n', at);
+          const line = command.slice(at, end === -1 ? command.length : end);
+          at = end === -1 ? command.length : end + 1;
+          if ((tabs ? line.replace(/^\t+/, '') : line) === word) break;
+          lines.push(line);
+        }
+        bodies[index].body = lines.join('\n');
+      }
+      pending = [];
+      out += '\n';
+      i = at - 1;
+      continue;
+    }
+    if (ch === '<' && command[i + 1] === '<') {
+      if (command[i + 2] === '<') { out += '<<<'; i += 2; continue; }
+      const m = DELIMITER.exec(command.slice(i, i + OPERATOR_LOOKAHEAD));
+      const line = command.slice(command.lastIndexOf('\n', i) + 1, i);
+      if (!m || /(?:^|\s)#|\(\(|\$\[|\$\{[^}]*$/.test(line)) return whole;
+      const quoted = m[2] ?? m[3] ?? m[4];
+      pending.push({ tabs: m[1] === '-', word: quoted ?? m[5], index: bodies.length });
+      out += `<<< ${BODY_MARK}${bodies.length} `;
+      bodies.push({ body: '', expands: quoted === undefined });
+      i += m[0].length - 1;
+      continue;
+    }
+    out += ch;
+  }
+  return pending.length ? whole : { text: out, bodies };
+}
+
+const MESSAGE = /"\$\(cat <<-?[ \t]*'([A-Za-z0-9_]+)'\n([\s\S]*?)\n[ \t]*\1\n\s*\)"/;
+/** Text in which every quote closes and nothing is escaped, expanded, commented or defined. */
+const PLAIN_BEFORE = /^(?:[^'"\\#`(){}$]|"[^"\\$`]*"|'[^']*')*$/;
+const TAKES_MESSAGE = /^\s*(?:git\s+(?:commit|tag)|gh\s+(?:pr|issue|release))\s(?:[^'"]|"[^"]*"|'[^']*')*$/;
+const MAX_MESSAGES = 8;
+
+/**
+ * The command without the messages of `git commit -m "$(cat <<'EOF' … )"` and its `gh` forms: text
+ * git and GitHub store and nobody runs, where an apostrophe or a path would be read as shell. Taken
+ * out only where the words before it leave no doubt that the shell reads the quotes the same way.
+ */
+export function withoutMessages(command) {
+  let done = '';
+  let rest = command;
+  for (let i = 0; i < MAX_MESSAGES; i += 1) {
+    const m = MESSAGE.exec(rest);
+    if (!m) break;
+    const before = done + rest.slice(0, m.index);
+    if (!PLAIN_BEFORE.test(before) || !TAKES_MESSAGE.test(before.split(/&&|\|\||[;|&\n]/).pop())) break;
+    done = `${before}"message"`;
+    rest = rest.slice(m.index + m[0].length);
+  }
+  return done + rest;
+}

@@ -48,6 +48,7 @@ import {
   QUOTED_GT, SUBST, quoteReadings, tokenize, expandBraces, globCouldBe, withSubst, toPosix, isAbsolute, commandName, isOption,
   parse, optionValues, quotedSubstitutions,
 } from './shell-tokens.mjs';
+import { findReads, isJsonTool, onlyAsksAbout, onlyUnstages } from './read-only-commands.mjs';
 
 export const CD = new Set(['cd', 'pushd', 'chdir', 'set-location', 'sl', 'push-location']);
 export const DEST_LAST = new Set(['cp', 'install', 'ln', 'rsync', 'scp', 'ditto', 'copy-item', 'cpi', 'copy', 'cpp']);
@@ -60,7 +61,7 @@ const OUTPUT_OPTION = {
   sort: ['-o', '--output'], gsort: ['-o', '--output'], base64: ['-o', '--output'], gbase64: ['-o', '--output'],
   openssl: ['-out'], wget: ['-O', '--output-document'], curl: ['-o', '--output'], patch: ['-o', '--output'],
 };
-const INTERPRETERS = new Set(['python', 'python3', 'python2', 'node', 'nodejs', 'deno', 'bun', 'ruby', 'php', 'perl',
+export const INTERPRETERS = new Set(['python', 'python3', 'python2', 'node', 'nodejs', 'deno', 'bun', 'ruby', 'php', 'perl',
   'sh', 'bash', 'zsh', 'dash', 'ksh', 'fish', 'pwsh', 'powershell', 'cmd', 'invoke-expression', 'iex', 'start-process']);
 // What runs its arguments, or its input, as a program.
 const EXECUTES = new Set([...INTERPRETERS, 'eval', 'source', '.', 'xargs', 'exec', 'env']);
@@ -129,8 +130,8 @@ export function namesSwitchboard(text) {
  * never a `)` or a `]`. Only for programs that are not shells: in `sh -c "…"` the text is shell,
  * where `$(pwd).foundry` could be a path (issue #166).
  */
-const withoutPropertyAccess = (code) => String(code).replace(/([)\]]\??)\.(?=foundry)/gi, '$1 ');
-const SHELL_PROGRAMS = new Set(['sh', 'bash', 'zsh', 'dash', 'ksh', 'fish', 'pwsh', 'powershell', 'cmd', 'invoke-expression', 'iex', 'start-process']);
+export const withoutPropertyAccess = (code) => String(code).replace(/([)\]]\??)\.(?=foundry)/gi, '$1 ');
+export const SHELL_PROGRAMS = new Set(['sh', 'bash', 'zsh', 'dash', 'ksh', 'fish', 'pwsh', 'powershell', 'cmd', 'invoke-expression', 'iex', 'start-process']);
 
 /* ------------------------------------------------------------------ resolution */
 
@@ -215,12 +216,12 @@ function expandKnown(word, values, anywhere = false) {
 }
 
 /** What a command is judged against, computed once per command. */
-function personalContext() {
+export function personalContext() {
   const gated = gatedLayerFiles();
   const absolute = (v) => (typeof v === 'string' && path.isAbsolute(v) ? [toPosix(v)] : []);
   const homes = homeDirs().map(toPosix);
   const values = { HOME: homes, USERPROFILE: homes, XDG_CONFIG_HOME: absolute(process.env.XDG_CONFIG_HOME), APPDATA: absolute(process.env.APPDATA) };
-  const places = [...gated.files.map((f) => f.file), ...gated.dirs];
+  const places = [...gated.files.map((f) => f.file), ...gated.dirs, ...gated.records];
   const names = [...new Set(places.flatMap((f) => [comparable(f), comparable(landing(f))]))];
   // `.config/foundry` and the like: how code that builds the path from the home directory spells it.
   const tails = names.flatMap((n) => homes.map(comparable).filter((h) => n.startsWith(`${h}/`)).map((h) => n.slice(h.length + 1)));
@@ -231,7 +232,7 @@ function personalContext() {
 }
 
 /** Does free text name a personal or managed layer file, or the directory that holds it? */
-function mentionsPersonal(text, personal) {
+export function mentionsPersonal(text, personal) {
   const forms = new Set([String(text), String(text).replace(/\\(.)/g, '$1')]);
   for (const form of forms) {
     for (const reading of [form, ...expandKnown(form, personal.values, true)]) {
@@ -243,7 +244,7 @@ function mentionsPersonal(text, personal) {
 }
 
 /** Could a path holding a glob or an unknown substitution be the gated path `name`? */
-function patternCouldBe(pattern, name) {
+export function patternCouldBe(pattern, name) {
   const expansions = expandBraces(pattern);
   if (expansions === null) return true;
   return expansions.some((p) => {
@@ -302,7 +303,7 @@ function isProtected(target, state, cwd = state.cwd) {
   if (personalTarget(target, state, cwd === state.cwd ? state.pcwd : cwd)) return true;
   return spellings(target).some((t) => {
     // Built only from a substitution (`$OUT`, `$(…)`): nothing to read but the rest of the command.
-    if (pureSubst(t.replace(/\/+$/, ''))) return state.mentionsSwitchboard;
+    if (pureSubst(t.replace(/\//g, ''))) return state.mentionsSwitchboard;
     if (t.includes(SUBST) && state.mentionsSwitchboard) return true;
     if (isAbsolute(t)) return isSwitchboardPath(path.posix.normalize(t)) || realIsSwitchboard(t, state);
     if (cwd === null) {
@@ -404,7 +405,7 @@ export function writeTargets(seg, state) {
     if (g.sub === 'mv' && g.operands.length) add(g.operands[g.operands.length - 1], g.cwd);
     // `clean` deletes the untracked paths it is given: `git clean -fdx .foundry` (issue #169).
     const dryRun = g.sub === 'clean' && g.rest.some((a) => a === '--dry-run' || /^-[A-Za-z]*n/.test(a));
-    if (['checkout', 'restore', 'rm', 'reset', 'clean'].includes(g.sub) && !dryRun) for (const t of g.operands) add(t, g.cwd);
+    if (['checkout', 'restore', 'rm', 'reset', 'clean'].includes(g.sub) && !dryRun && !onlyUnstages(g)) for (const t of g.operands) add(t, g.cwd);
     // git apply writes the paths inside the patch, below --directory when given.
     if (g.sub === 'apply') {
       // The patch's paths land below the working directory (or --directory): run inside
@@ -428,6 +429,7 @@ function linksSwitchboard(seg, state) {
 function opaqueWrite(seg, state) {
   const { name, args, operands } = seg;
   if (INTERPRETERS.has(name)) {
+    if (isJsonTool(args) || onlyAsksAbout(args)) return false;
     const fromStdin = !operands.length || operands[0] === '-';
     if (fromStdin && state.mentionsSwitchboard) return true;
     if (args.some((a) => namesSwitchboard(SHELL_PROGRAMS.has(name) ? a : withoutPropertyAccess(a)))) return true;
@@ -438,7 +440,7 @@ function opaqueWrite(seg, state) {
     return (place === 'at' || place === 'below') && args.some((a) => SWITCHBOARD_WORD.test(a) || (place === 'at' && /[*?]/.test(a) && !isOption(a)));
   }
   if (!state.mentionsSwitchboard) return false;
-  if (name === 'find') return args.some((a) => /^-(exec|execdir|ok|okdir|delete|fprint|fprint0|fprintf|fls)$/.test(a));
+  if (name === 'find') return !findReads(args);
   if (name === 'awk' || name === 'gawk') return args.some((a) => a.includes(QUOTED_GT) || /system\s*\(|^-i$|inplace/.test(a));
   if (name === 'xargs') {
     const inner = args.find((a) => !isOption(a));
@@ -561,7 +563,7 @@ function removedOperands(seg) {
   return [];
 }
 
-function removesContainer(seg, state) {
+export function removesContainer(seg, state) {
   const operands = removedOperands(seg);
   if (!operands.length) return false;
   const containers = containerDirs(state);

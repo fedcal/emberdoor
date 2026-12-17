@@ -180,6 +180,7 @@ export const switchboardReason = (rel) =>
  * asked, never overridable, in every session, initialised project or not. `hit` comes from
  * personalLayerHit(): it names the gated file, never text from the call.
  */
-export const layerReason = (hit) =>
-  `\`${hit.file}\` is a Foundry configuration layer (${hit.layer}). It can change whether Foundry's gates are on, in this project or in every project on this machine, so a change to it is always confirmed by a person.\n` +
+export const layerReason = (hit) => (hit.layer === 'record'
+  ? `\`${hit.file}\` holds Foundry's session records, which say whether a personal configuration layer changed while a session ran. Foundry writes them itself, so a change to one is always confirmed by a person.\n`
+  : `\`${hit.file}\` is a Foundry configuration layer (${hit.layer}). It can change whether Foundry's gates are on, in this project or in every project on this machine, so a change to it is always confirmed by a person.\n`) +
   'Confirm only if you asked for this change.';

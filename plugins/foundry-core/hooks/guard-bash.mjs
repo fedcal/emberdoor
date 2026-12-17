@@ -44,7 +44,7 @@ import {
 } from '../lib/foundry.mjs';
 import { gateRuntimeBlock } from '../lib/preflight.mjs';
 import { PWSH_TWINS, normalisePwsh, isPwshMentionOnly } from '../lib/shell-pwsh.mjs';
-import { writesSwitchboard } from '../lib/switchboard-write.mjs';
+import { UNCHECKED, writesLayer } from '../lib/layer-command.mjs';
 import { judgeShellWrites } from '../lib/shell-writes.mjs';
 import { secretReason, protectedReason } from '../lib/write-rules.mjs';
 import { commandRulesText } from '../lib/heredoc-data.mjs';
@@ -162,7 +162,8 @@ const downloadPipedToShell = (cmd) => cmd.split('\n').some((line) => {
 });
 
 // A write to Foundry's switchboard (.foundry/ itself, config.json, overrides.json, approvals.json)
-// is found by resolving each command's write targets, `cd` included: lib/switchboard-write.mjs.
+// is found twice: the write targets of each command, `cd` included (lib/switchboard-write.mjs), and
+// any command that touches one of those files without being known to only read (lib/layer-command.mjs).
 
 // The governing project directories, for the rule on removing a directory above a layer file (#183).
 let governing = [];
@@ -172,8 +173,8 @@ const RULES = [
   {
     id: 'foundry-config-write',
     // The session's cwd seeds the walk: Claude Code keeps a `cd .foundry` across Bash calls.
-    test: (c) => writesSwitchboard(c, sessionCwd, { governing }),
-    why: 'Writes Foundry\'s own configuration (.foundry/config.json, the local layer beside it, overrides.json or approvals.json, the .foundry directory itself, or the global or managed configuration file outside the project), which decides whether every gate is on and what it lets through. Change it yourself, in an editor or in a reviewed commit.',
+    test: (c) => layerVerdict(c, 'all') === true,
+    why: 'Writes Foundry\'s own configuration (.foundry/config.json, the local layer beside it, overrides.json or approvals.json, the .foundry directory itself, or the global or managed configuration file outside the project), which decides whether every gate is on and what it lets through. Change it yourself, in an editor or in a reviewed commit. A command that names one of these files and is not known to only read counts as a write: to look at one, use cat, jq, grep, git diff or the Read tool.',
   },
   {
     id: 'rm-recursive-force',
@@ -264,7 +265,7 @@ const blockReason = (rule, fromSkill, skill, warn) => {
 // not soften this deny: warn turns the RULES below into ask (fact-0009), and an unreadable call
 // matched no rule; an `ask` also needs the JSON channel a foreign harness may not read.
 failClosedOnCrash('guard-bash');
-const { input, problem } = await readGateInput();
+const { input, problem, tooLarge } = await readGateInput();
 setGateCwd(payloadCwd(input));
 const commandField = toolInputOf(input)?.command;
 const unreadable = problem || (typeof commandField === 'string' ? null : 'tool_input.command is missing or not a string');
@@ -286,16 +287,26 @@ sessionCwd = payloadCwd(input) || '';
 // `enforcement: "off"` alike. An unreadable payload keeps the off-switches (failClosed below).
 const UNREAD = 'unread';
 governing = policy ? policy.chain : [];
+const layerVerdicts = new Map();
+function layerVerdict(text, scope) {
+  if (!layerVerdicts.has(text)) layerVerdicts.set(text, writesLayer(text, sessionCwd, { scope, governing, pwsh: tool === POWERSHELL }));
+  return layerVerdicts.get(text);
+}
 const layerWrite = (scope) => {
+  if (tooLarge) return UNREAD;
   if (unreadable) return false;
   if (commandField.length > MAX_COMMAND_CHARS) return UNREAD;
   const read = tool === POWERSHELL ? normalisePwsh(commandField) : commandRulesText(commandField);
-  return writesSwitchboard(read, sessionCwd, { scope, governing });
+  const verdict = layerVerdict(read, scope);
+  return verdict === UNCHECKED ? UNREAD : verdict;
 };
+const notChecked = () => (typeof commandField !== 'string' ? 'its hook payload is larger than a gate may read, '
+  : commandField.length > MAX_COMMAND_CHARS
+    ? `it is ${commandField.length} characters long, above the ${MAX_COMMAND_CHARS}-character limit a gate can check inside its timeout, `
+    : 'it names more paths than a gate can compare inside its timeout, ');
 const denyUnreadLayerWrite = () => decide('PreToolUse', 'deny',
-  `Foundry gate \`guard-bash\` denied this command without checking it: it is ${commandField.length} characters long, ` +
-  `above the ${MAX_COMMAND_CHARS}-character limit a gate can check inside its timeout, so nothing shows that it leaves ` +
-  'the Foundry configuration files alone.\n' +
+  `Foundry gate \`guard-bash\` denied this command without checking it: ${notChecked()}` +
+  'so nothing shows that it leaves the Foundry configuration files alone.\n' +
   'Write the commands to a script file, read it, and run the script instead.\n' +
   'This limit has no override and does not depend on `enforcement` or on `foundry init`.');
 const denyLayerWrite = () => decide('PreToolUse', 'deny',
@@ -384,7 +395,14 @@ function escalateProtectedWrite() {
   decide('PreToolUse', 'deny',
     `Foundry gate \`protected-path\` blocked a shell command that skill \`${skill}\` injected while loading.\n${why}\n${CANNOT_PROMPT}\n\n${PROTECTED_OVERRIDE}`);
 }
-const finish = () => { escalateProtectedWrite(); noOpinion(); };
+const finish = () => {
+  if (layerVerdict(text, 'all') === UNCHECKED) {
+    recordMetric(root, { kind: 'gate_blocked', gate: 'command-too-long', tool, ...skillFields });
+    denyUnreadLayerWrite();
+  }
+  escalateProtectedWrite();
+  noOpinion();
+};
 // A rule with no entry in the twin table still runs its Bash test on the normalised text;
 // test/powershell-gate.test.mjs fails until the twin is written.
 const pwshTwin = (rule) => Boolean(PWSH_TWINS[rule.id]?.(text));

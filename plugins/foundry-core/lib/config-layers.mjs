@@ -71,6 +71,17 @@ export function globalConfigFile({ env = process.env, platform = process.platfor
   return p.join(xdg, GLOBAL_DIR, GLOBAL_FILE);
 }
 
+/** The directory, below a home, that holds what each session found at its start (lib/layer-session.mjs). */
+export const RECORDS_DIR = 'layer-records';
+/**
+ * Where the session records live: `~/.local/state/foundry/layer-records`, on Windows
+ * `AppData\\Local\\foundry\\layer-records` under the home directory. Outside every project, which an
+ * agent writes freely, and moved by no variable but the home directory itself.
+ */
+export function sessionRecordsDir({ platform = process.platform, home = os.homedir() } = {}) {
+  return platform === 'win32' ? path.win32.join(home, 'AppData', 'Local', GLOBAL_DIR, RECORDS_DIR) : path.posix.join(home, '.local', 'state', GLOBAL_DIR, RECORDS_DIR);
+}
+
 /**
  * Every home directory this process could mean: the one the environment names (HOME or
  * USERPROFILE, which `os.homedir()` reads first) and the one the operating system records for the
@@ -89,7 +100,8 @@ export function homeDirs() {
  * the default location under every home directory, so a session that sets XDG_CONFIG_HOME or HOME
  * cannot make the other location writable unseen. `dirs` are the directories that hold only a
  * layer file (the global `foundry` directory, the managed directory): replacing one replaces the
- * file without naming it.
+ * file without naming it. `records` are the directories of the session records, which decide
+ * whether a personal layer is believed: everything below one is gated like a layer file.
  */
 export function gatedLayerFiles({ env = process.env, platform = process.platform, homes = homeDirs() } = {}) {
   const p = flavour(platform);
@@ -101,16 +113,23 @@ export function gatedLayerFiles({ env = process.env, platform = process.platform
   }
   add('managed', managedConfigFile(platform));
   const list = [...files.values()];
-  return { files: list, dirs: [...new Set(list.map((f) => p.dirname(f.file)))] };
+  return {
+    files: list,
+    dirs: [...new Set(list.map((f) => p.dirname(f.file)))],
+    records: [...new Set(homes.map((home) => sessionRecordsDir({ platform, home })))],
+  };
 }
 
 // Case-insensitive volumes are the default on macOS and Windows (lib/write-rules.mjs, FOLD_CASE).
-const FOLD = process.platform === 'darwin' || process.platform === 'win32';
+// Windows also drops the dots and spaces that end a name, and `name::$DATA` is the file `name`.
+const windowsName = (part) => (/^[A-Za-z]:$|^\.{1,2}$/.test(part) ? part : part.replace(/:.*$/, '').replace(/[. ]+$/, ''));
 /** A path as the gates compare it: forward slashes, no trailing slash, case folded where the volume folds. */
-export const comparable = (p) => {
+export const comparableOn = (platform) => (p) => {
   const s = String(p).replace(/\\/g, '/').replace(/\/+$/, '');
-  return FOLD ? s.toLowerCase() : s;
+  if (platform === 'win32') return s.split('/').map(windowsName).join('/').toLowerCase();
+  return platform === 'darwin' ? s.toLowerCase() : s;
 };
+export const comparable = comparableOn(process.platform);
 
 const MAX_LINK_HOPS = 40;
 
@@ -145,25 +164,51 @@ const identity = (file) => {
 
 const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const LOCAL_TAIL = new RegExp(`(^|/)${escapeRe(STATE_DIR)}/+${escapeRe(LOCAL_FILE)}$`, 'i');
+const RECORDS_TAIL = new RegExp(`(^|/)${escapeRe(GLOBAL_DIR)}/+${escapeRe(RECORDS_DIR)}(/|$)`, 'i');
 
 /**
  * Is the absolute path `abs` a personal or managed layer file, or the directory that holds one?
- * `{ layer: "global" | "managed" | "local", file }` or null. Matched three ways, because a link
+ * `{ layer: "global" | "managed" | "local" | "record", file }` or null. Matched three ways, because a link
  * to a layer file, or a link in its place, is the file: by the path as written, by where a write
- * to it lands, and by device and inode (a hard link). `file` is the gated path, never text from
- * the call, so it is safe to show in a reason.
+ * to it lands, and by device and inode (a hard link; the local file of the directories in
+ * `governing`). `file` is the gated path, never text from the call, so it is safe to show in a reason.
  */
-export function personalLayerHit(abs, gated = gatedLayerFiles()) {
+export function personalLayerHit(abs, gated = gatedLayerFiles(), governing = []) {
   const written = comparable(path.resolve(abs));
   const lands = comparable(landing(abs));
-  if (LOCAL_TAIL.test(written) || LOCAL_TAIL.test(lands)) return { layer: 'local', file: `${STATE_DIR}/${LOCAL_FILE}` };
+  const local = { layer: 'local', file: `${STATE_DIR}/${LOCAL_FILE}` };
+  if (LOCAL_TAIL.test(written) || LOCAL_TAIL.test(lands)) return local;
+  const records = (gated.records ?? []).find((dir) => [comparable(dir), comparable(landing(dir))].some((d) => [written, lands].some((p) => p === d || p.startsWith(`${d}/`))));
+  if (records || RECORDS_TAIL.test(written) || RECORDS_TAIL.test(lands)) return { layer: 'record', file: records ?? `${GLOBAL_DIR}/${RECORDS_DIR}` };
   const id = identity(abs);
+  if (id && governing.some((dir) => identity(path.join(dir, STATE_DIR, LOCAL_FILE)) === id)) return local;
   for (const entry of gated.files) {
     const names = [comparable(entry.file), comparable(landing(entry.file))];
     if (names.includes(written) || names.includes(lands)) return entry;
     if (id && id === identity(entry.file)) return entry;
     const dirs = [comparable(path.dirname(entry.file)), comparable(landing(path.dirname(entry.file)))];
     if (dirs.includes(written) || dirs.includes(lands)) return entry;
+  }
+  return null;
+}
+
+/** A tool's path with a leading `~` or `$HOME` replaced: a file tool may expand it, so the gate reads it both ways. */
+export const expandHome = (file, home = os.homedir()) => String(file).replace(/^(?:~|\$HOME|\$\{HOME\}|%USERPROFILE%)(?=$|[\\/])/, () => home);
+
+/**
+ * Is `abs` a hard link to one of the configuration files of a governing directory, under another
+ * name? The file's name when it is, else null. Only an existing file with more than one link is
+ * compared.
+ */
+export function hardLinkedSwitchboard(abs, governing) {
+  try {
+    const s = fs.statSync(abs);
+    if (!s.isFile() || s.nlink < 2) return null;
+  } catch { return null; }
+  const id = identity(abs);
+  for (const dir of id ? governing : []) {
+    const name = SWITCHBOARD_FILE_NAMES.find((f) => identity(path.join(dir, STATE_DIR, f)) === id);
+    if (name) return `${STATE_DIR}/${name}`;
   }
   return null;
 }

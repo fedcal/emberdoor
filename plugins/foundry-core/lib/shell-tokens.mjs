@@ -226,14 +226,29 @@ export const isAbsolute = (t) => path.posix.isAbsolute(t) || /^[A-Za-z]:\//.test
 export const commandName = (w) => path.posix.basename(toPosix(w)).toLowerCase().replace(/\.exe$/, '');
 export const isOption = (w) => /^-{1,2}[A-Za-z]/.test(w) || /^\/[A-Za-z]$/.test(w);
 
-/** A segment's words split into redirection targets and the command proper. */
+// The value of these options is a pattern the command leaves alone, not a file it works on.
+const LEFT_ALONE = new Set(['--exclude', '--exclude-dir', '--ignore', '--ignore-pattern', '--ignore-path', '--ignore-dir', '--ignore-glob', '--skip', '--skip-dirs']);
+/** The arguments without the options that name what to leave alone, and their values. */
+export function withoutExclusions(args) {
+  const end = args.indexOf('--');
+  const inOptions = (i) => i >= 0 && (end === -1 || i < end);
+  return args.filter((a, i) => !(inOptions(i) && (LEFT_ALONE.has(a) || LEFT_ALONE.has(a.split('=')[0]))) && !(inOptions(i - 1) && LEFT_ALONE.has(args[i - 1])));
+}
+
+/**
+ * A segment's words split into redirection targets (`found`), what it reads from (`inputs`: a
+ * file after `<`, the text of a here-string) and the command proper: `words` as typed, then
+ * `name`, `args` and `operands` past the assignments and the bare prefixes.
+ */
 export function parse(ws) {
   const found = [];
+  const inputs = [];
   const rest = [];
   for (let i = 0; i < ws.length; i += 1) {
     const w = ws[i];
-    if (w.startsWith('<>')) { const t = w.slice(2) || ws[(i += 1)]; if (t) found.push(t); continue; }
-    if (w.startsWith('<')) { if (/^<+-?$/.test(w)) i += 1; continue; }
+    const both = /^\d*<>(.*)$/.exec(w);
+    if (both) { const t = both[1] || ws[(i += 1)]; if (t) found.push(t); continue; }
+    if (w.startsWith('<')) { const t = w.replace(/^<+-?/, '') || ws[(i += 1)]; if (t) inputs.push(t); continue; }
     const m = /^(?:\d*|&)>{1,2}[|!]?(.*)$/.exec(w);
     if (m && w.includes('>')) {
       let t = m[1];
@@ -253,8 +268,8 @@ export function parse(ws) {
   while (k < rest.length && (/^[A-Za-z_][\w]*=/.test(rest[k]) || PREFIX.has(commandName(rest[k])))) k += 1;
   const name = commandName(rest[k] || '');
   const args = rest.slice(k + 1);
-  const operands = args.filter((a) => !isOption(a) && a !== '--');
-  return { name, args, operands, found };
+  const operands = withoutExclusions(args).filter((a) => !isOption(a) && a !== '--');
+  return { name, args, operands, found, inputs, words: rest };
 }
 
 /** Values of `opts` in args: `-o x`, `-ox`, `--output x`, `--output=x`. */

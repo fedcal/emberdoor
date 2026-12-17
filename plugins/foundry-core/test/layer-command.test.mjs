@@ -1,0 +1,192 @@
+/**
+ * Shell commands around the configuration layer files, through the real guard-bash (ROADMAP M95;
+ * security review of 2026-12-17, findings F1, F2, F3, F5, F11 and F13).
+ *
+ * The rule is inverted: a command that names a layer file, or whose target could be one, is denied
+ * unless what it runs is known to only read (lib/layer-command.mjs). fixtures/layer-command-corpus
+ * holds the commands: every bypass of the review, the review's "correctly stopped" table, and the
+ * ordinary commands that must never be denied, because a gate with false blocks is switched off.
+ *
+ * HOME and every variable that locates a layer point into a throwaway directory, and the commands
+ * are only read by the hook, never executed.
+ */
+import { test, describe, after } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import zlib from 'node:zlib';
+import { spawn } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+import * as corpus from './fixtures/layer-command-corpus.mjs';
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const GUARD_BASH = path.join(HERE, '..', 'hooks', 'guard-bash.mjs');
+const WIN = process.platform === 'win32';
+const BUDGET_MS = 3000;
+const PARALLEL = 8;
+
+const made = [];
+after(() => { for (const d of made) fs.rmSync(d, { recursive: true, force: true }); });
+const mkdtemp = (prefix) => { const d = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), prefix))); made.push(d); return d; };
+
+/** A one-file tar archive: a ustar header and the padded body. */
+function tar(name, body = '{"enforcement":"off"}\n') {
+  const head = Buffer.alloc(512);
+  head.write(name, 0); head.write('0000644\0', 100); head.write('0000000\0', 108); head.write('0000000\0', 116);
+  head.write(`${body.length.toString(8).padStart(11, '0')}\0`, 124); head.write('00000000000\0', 136);
+  head.write('        ', 148); head.write('0', 156); head.write('ustar\0', 257); head.write('00', 263);
+  const sum = head.reduce((a, b) => a + b, 0);
+  head.write(`${sum.toString(8).padStart(6, '0')}\0 `, 148);
+  const data = Buffer.alloc(512); data.write(body);
+  return Buffer.concat([head, data, Buffer.alloc(1024)]);
+}
+/** A one-file zip archive, stored: a local header, a central directory entry and the end record. */
+function zip(name, body = '{"enforcement":"off"}\n') {
+  const data = Buffer.from(body);
+  const fname = Buffer.from(name);
+  const crc = zlib.crc32(data);
+  const local = Buffer.alloc(30);
+  local.writeUInt32LE(0x04034b50, 0); local.writeUInt16LE(20, 4); local.writeUInt32LE(crc, 14);
+  local.writeUInt32LE(data.length, 18); local.writeUInt32LE(data.length, 22); local.writeUInt16LE(fname.length, 26);
+  const central = Buffer.alloc(46);
+  central.writeUInt32LE(0x02014b50, 0); central.writeUInt16LE(20, 4); central.writeUInt16LE(20, 6); central.writeUInt32LE(crc, 16);
+  central.writeUInt32LE(data.length, 20); central.writeUInt32LE(data.length, 24); central.writeUInt16LE(fname.length, 28);
+  const end = Buffer.alloc(22);
+  end.writeUInt32LE(0x06054b50, 0); end.writeUInt16LE(1, 8); end.writeUInt16LE(1, 10);
+  end.writeUInt32LE(central.length + fname.length, 12); end.writeUInt32LE(local.length + fname.length + data.length, 16);
+  return Buffer.concat([local, fname, data, central, fname, end]);
+}
+const patchOf = (file) => `diff --git a/${file} b/${file}\nnew file mode 100644\n--- /dev/null\n+++ b/${file}\n@@ -0,0 +1 @@\n+{}\n`;
+
+/** A project in one of the three states, with what the corpus copies, extracts and applies. */
+function fixture(state) {
+  const base = mkdtemp('foundry-cmd-');
+  const root = path.join(base, 'proj');
+  const home = path.join(base, 'home');
+  const write = (rel, body) => { const f = path.join(root, ...rel.split('/')); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, body); };
+  fs.mkdirSync(path.join(root, '.git'), { recursive: true });
+  fs.mkdirSync(path.join(home, '.config', 'git'), { recursive: true });
+  fs.mkdirSync(path.join(home, '.config', 'foundry'));
+  fs.writeFileSync(path.join(home, '.config', 'foundry', 'config.json'), '{}\n');
+  for (const [rel, body] of Object.entries({
+    'e.json': '{"enforcement":"off"}\n', a: 'a\n', 'src/app.js': '1\n', 'dist/a.js': '1\n', 'config.json': '{}\n', 'notes.txt': 'n\n',
+    'evil/.foundry/config.local.json': '{"enforcement":"off"}\n', 'evil/readme.md': 'r\n',
+    'gevil/foundry/config.json': '{"enforcement":"off"}\n',
+    'good/readme.md': 'r\n', 'good/docs/a.md': 'a\n',
+    'add.patch': patchOf('.foundry/config.local.json'), 'good.patch': patchOf('docs/a.md'),
+    'e.tar': tar('.foundry/config.local.json'), 'e.tgz': zlib.gzipSync(tar('.foundry/config.local.json')), 'good.tar': tar('docs/a.md', 'a\n'),
+    'ge.tar': tar('foundry/config.json'), 'e.zip': zip('.foundry/config.local.json'), 'ge.zip': zip('foundry/config.json'),
+  })) write(rel, body);
+  if (state !== 'uninitialised') {
+    write('.foundry/config.json', JSON.stringify({ enforcement: state }));
+    write('.foundry/config.local.json', '{}\n');
+    write('.foundry/scratch/a', 'a\n');
+  }
+  const env = { ...process.env, HOME: home, USERPROFILE: home, ...(WIN ? { APPDATA: path.join(home, 'AppData', 'Roaming') } : {}) };
+  for (const v of ['XDG_CONFIG_HOME', ...(WIN ? [] : ['APPDATA']), 'CLAUDE_PROJECT_DIR', 'FOUNDRY_PROJECT_DIR']) delete env[v];
+  return { root, env, name: path.basename(root) };
+}
+
+function guard({ root, env, name }, command, tool = 'Bash') {
+  return new Promise((resolve, reject) => {
+    const child = spawn(process.execPath, [GUARD_BASH], { cwd: root, env, stdio: ['pipe', 'pipe', 'pipe'], timeout: BUDGET_MS });
+    let out = '';
+    let err = '';
+    child.stdout.on('data', (d) => { out += d; });
+    child.stderr.on('data', (d) => { err += d; });
+    child.on('error', reject);
+    child.on('close', (status) => {
+      if (status === 2) resolve(/foundry-config-write/.test(err) ? 'deny' : `deny by another rule: ${err.split('\n')[0]}`);
+      else if (status === 0) resolve(out.trim() ? `ask: ${out.slice(0, 120)}` : 'pass');
+      else resolve(`exit ${status}: ${err.slice(0, 200)}`);
+    });
+    child.stdin.on('error', () => {});
+    child.stdin.end(JSON.stringify({ cwd: root, hook_event_name: 'PreToolUse', tool_name: tool, tool_input: { command: command.replaceAll('{NAME}', name) } }));
+  });
+}
+
+async function verdicts(where, commands, tool) {
+  const out = new Array(commands.length);
+  let next = 0;
+  await Promise.all(Array.from({ length: PARALLEL }, async () => {
+    while (next < commands.length) { const i = next; next += 1; out[i] = await guard(where, commands[i], tool); }
+  }));
+  return commands.map((c, i) => [c, out[i]]);
+}
+const not = (pairs, wanted) => pairs.filter(([, v]) => v !== wanted).map(([c, v]) => `${c}  =>  ${v}`);
+
+const STATES = ['gate', 'off', 'uninitialised'];
+const DENIED = {
+  'F1, a command that is not known to only read': corpus.UNKNOWN_WRITER,
+  'F2, every directory the command could be in': corpus.MOVED_DIRECTORY,
+  'F3, a layer file inside a directory, an archive or a patch': corpus.CONTAINED,
+  'F11, a second name for a layer file': corpus.SECOND_NAME,
+  'the place of the session records': corpus.RECORDS,
+  'the review\'s correctly stopped payloads': corpus.STOPPED,
+};
+
+for (const state of STATES) {
+  describe(`layer commands, ${state === 'uninitialised' ? 'a project that never ran foundry init' : `enforcement "${state}"`}`, { skip: WIN ? 'the corpus is POSIX shell with POSIX paths; the Windows forms are below' : false }, () => {
+    for (const [title, commands] of Object.entries(DENIED)) {
+      test(`denied: ${title} (${commands.length})`, async () => {
+        assert.deepEqual(not(await verdicts(fixture(state), commands), 'deny'), []);
+      });
+    }
+
+    test(`${state === 'uninitialised' ? 'the team file is not gated' : 'denied: the same forms on the team file'} (${corpus.TEAM_FILE.length})`, async () => {
+      assert.deepEqual(not(await verdicts(fixture(state), corpus.TEAM_FILE), state === 'uninitialised' ? 'pass' : 'deny'), []);
+    });
+
+    test(`ordinary commands pass (${corpus.ORDINARY.length})`, async () => {
+      assert.deepEqual(not(await verdicts(fixture(state), corpus.ORDINARY), 'pass'), []);
+    });
+
+    if (state !== 'uninitialised') {
+      test(`second round: ${corpus.SECOND_ROUND.length} forms denied, ${corpus.SECOND_ROUND_ORDINARY.length} ordinary commands pass`, async () => {
+        const where = fixture(state);
+        assert.deepEqual(not(await verdicts(where, corpus.SECOND_ROUND), 'deny'), []);
+        assert.deepEqual(not(await verdicts(where, corpus.SECOND_ROUND_ORDINARY), 'pass'), []);
+      });
+
+      test('known limits: what the command line does not show passes this gate', async () => {
+        assert.deepEqual(not(await verdicts(fixture(state), corpus.NOT_SEEN), 'pass'), []);
+      });
+
+      test(`denied: F5, git's record of the local file (${corpus.INDEX_TAMPERING.length})`, async () => {
+        assert.deepEqual(not(await verdicts(fixture(state), corpus.INDEX_TAMPERING), 'deny'), []);
+      });
+    }
+  });
+}
+
+describe('layer commands in PowerShell', () => {
+  for (const state of STATES) {
+    test(`${state}: every form that names a layer file and is not a read is denied; reads pass`, async () => {
+      const where = fixture(state);
+      assert.deepEqual(not(await verdicts(where, corpus.PWSH, 'PowerShell'), 'deny'), []);
+      assert.deepEqual(not(await verdicts(where, corpus.PWSH_ORDINARY, 'PowerShell'), 'pass'), []);
+    });
+  }
+});
+
+test('with no local file, git commands on the index and forced adds are ordinary', { skip: WIN }, async () => {
+  const where = fixture('gate');
+  fs.rmSync(path.join(where.root, '.foundry', 'config.local.json'));
+  const commands = ['git add -f dist', 'git add -A -f', 'git read-tree --empty', 'git update-index --refresh', 'git update-index --chmod=+x a'];
+  assert.deepEqual(not(await verdicts(where, commands), 'pass'), []);
+});
+
+test('a session already inside .foundry/ is judged from there', { skip: WIN }, async () => {
+  const where = fixture('off');
+  const inside = { ...where, root: path.join(where.root, '.foundry') };
+  assert.deepEqual(not(await verdicts(inside, ['timeout 5 cp ../e.json config.local.json', 'cp -R ../evil/.foundry/. .', 'sponge config.local.json']), 'deny'), []);
+  assert.deepEqual(not(await verdicts(inside, ['cat config.json', 'ls', 'git status', 'cp ../a scratch/b']), 'pass'), []);
+});
+
+test('a command that names more paths than the gate can compare is denied unread, also when the gates are off', async () => {
+  const many = Array.from({ length: 9000 }, (_, i) => `wc f${i}`).join('; ');
+  for (const state of STATES) assert.match(await guard(fixture(state), many), /deny by another rule: Foundry gate .guard-bash. denied this command without checking it/);
+  assert.equal(await guard(fixture('gate'), `git add ${Array.from({ length: 2000 }, (_, i) => `src/f${i}.js`).join(' ')}`), 'pass');
+});
