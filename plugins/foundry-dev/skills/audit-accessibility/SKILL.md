@@ -213,6 +213,19 @@ without a dependency: `references/manual-checks.md` §Contrast maths (WCAG relat
 luminance). Also verify no state is communicated by colour alone (SC 1.4.1): required
 fields, validation states, chart series, status chips.
 
+When the product has colour tokens, two commands measure this in every theme, not only in the one on
+screen:
+
+```bash
+node "${CLAUDE_SKILL_DIR}/../design-tokens/scripts/check-token-contrast.mjs" <tokens.css> --manifest <m.json>   # 1.4.3, 1.4.11
+node "${CLAUDE_SKILL_DIR}/../design-palette/scripts/check-palette.mjs" <tokens.css> --manifest <m.json>         # 1.4.1, states that merge
+```
+
+Exit 1 gives findings, with the ratio or the distance as `kind: "measurement"` evidence. Exit 2 means
+something was not measured: list it under what the audit did not cover. They read the tokens, not the
+page, so check in the page that the component uses them and that the declared icon is really there.
+`TOO CLOSE` is not a WCAG failure by itself when a cue is present: report it as advice.
+
 ## Step 8 — Write the `review.v1` artifact
 
 ```json
