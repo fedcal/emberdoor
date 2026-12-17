@@ -16,9 +16,10 @@
         "checkedOn": "2026-08-27"
       },
       {
-        "instrument": "Regulation (EU) 2026/1744 — amends the AI Act (Art. 4, Art. 111, Art. 113)",
+        "instrument": "Regulation (EU) 2026/1744 — amends the AI Act (among others Art. 4, Art. 5, Art. 111, Art. 113)",
         "url": "https://publications.europa.eu/resource/celex/32026R1744",
-        "note": "Published in the OJ on 2026-07-24 per a research sweep of 2026-11-29, which read the original text, not a consolidated one. Not re-read when this entry was added. No checkedOn: the URL was not re-checked."
+        "note": "Published in the OJ on 2026-07-24 per a research sweep of 2026-11-29, which read the original text, not a consolidated one. Art. 1(7), which amends Art. 5, and Art. 1(40), which amends Art. 113, were read in the original text on 2026-12-17; the rest was not re-read.",
+        "checkedOn": "2026-12-17"
       },
       {
         "instrument": "NIS2 — Directive (EU) 2022/2555",
@@ -489,7 +490,7 @@
       "controlId": "eu-aiact-prohibited",
       "theme": "ai",
       "instrument": "EU AI Act (Regulation (EU) 2024/1689 as amended by Regulation (EU) 2026/1744) Art. 5 — prohibited AI practices",
-      "requirement": "Certain practices are banned outright, including manipulative or exploitative techniques causing significant harm, social scoring, and specified uses of biometric categorisation and untargeted facial image scraping. Confirm the current list and its exceptions before relying on any of them.",
+      "requirement": "Certain practices are banned outright, including manipulative or exploitative techniques causing significant harm, social scoring, and specified uses of biometric categorisation and untargeted facial image scraping. Since 2 December 2026 they include, under conditions set out in Art. 5(1a) and (1b), AI systems that generate or manipulate realistic intimate or sexually explicit material of an identifiable person without that person's explicit consent (Art. 5(1)(ba)), and systems that generate or manipulate child sexual abuse material (Art. 5(1)(bb)). Placing a system on the market can be prohibited when such output is reasonably foreseeable and reproducible and the system lacks adequate safeguards, even if it is not the intended purpose. Confirm the current list and its exceptions before relying on any of them.",
       "appliesWhen": {
         "anyOf": [
           "product.ai-system",
@@ -500,7 +501,9 @@
       "evidenceHints": [
         "doc: the intended purpose statement, checked item by item against the prohibition list",
         "code: any scoring of individuals across unrelated contexts",
-        "code: any biometric inference of sensitive attributes"
+        "code: any biometric inference of sensitive attributes",
+        "code: for image, video or audio generation, the safeguards that prevent the output named in Art. 5(1)(ba) and (bb)",
+        "doc: how reported misuse of a generation feature is received and corrected"
       ],
       "severity": "critical",
       "unverifiedCitation": true

@@ -38,6 +38,9 @@ lockstep: one release number, one tag `vX.Y.Z`.
   `api-reference`, `design-tokens` and `groom-backlog`.
 - **The action ledger no longer calls an unfinished command done.** An outward command that Claude Code
   moved to the background is recorded as `pending`, not `ok`.
+- **The EU pack names two AI Act prohibitions that already apply.** `eu-aiact-prohibited` now covers
+  Art. 5(1)(ba) and (bb), which Regulation (EU) 2026/1744 added and which apply from 2 December 2026:
+  non-consensual intimate material of an identifiable person and child sexual abuse material.
 - **The roadmap sync runbook** says to retitle, not close, a real issue whose title starts with a roadmap id.
 
 ### Known issues
