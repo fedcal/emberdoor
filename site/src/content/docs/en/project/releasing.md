@@ -82,7 +82,7 @@ The job table above mirrors the four jobs in `.github/workflows/release.yml` (`v
 
 ## What the smoke install does and does not prove
 
-It was run locally on 2026-12-07, with Claude Code 2.1.332 (the version `validate.yml` pins) and an
+It was run locally on 2026-12-07, with Claude Code 2.1.332 (the version `validate.yml` pinned then) and an
 empty `CLAUDE_CONFIG_DIR`, with no login: `plugin marketplace add`, `plugin install` and
 `plugin list --json` all work unauthenticated. So the job needs no secret. It proves that the tag is
 a valid marketplace, that a kernel and a vertical install from it, and what version they report. It does **not**

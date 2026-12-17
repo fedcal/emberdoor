@@ -15,7 +15,7 @@ richiede mai `npm install`: il kernel usa soltanto la libreria standard di Node.
 
 | Requisito | Versione | Perché |
 |---|---|---|
-| Claude Code | **2.1.332** consigliata | Foundry usa `dependencies` in `plugin.json`, `workflows/`, la forma exec degli hook (`command` + `args`) con `statusMessage`, e gli eventi `SubagentStop` e `PreCompact`. Sono state controllate solo la 2.1.247, la 2.1.250, la 2.1.330 e la 2.1.332; vedi [Compatibilità](/foundry/it/reference/compatibility/). |
+| Claude Code | **2.1.352** consigliata | Foundry usa `dependencies` in `plugin.json`, `workflows/`, la forma exec degli hook (`command` + `args`) con `statusMessage`, e gli eventi `SubagentStop` e `PreCompact`. Sono state controllate solo le versioni elencate lì; vedi [Compatibilità](/foundry/it/reference/compatibility/). |
 | Node.js | **22+** | La CLI, il server MCP e tutti e dieci gli hook sono moduli ES che usano `node:fs`, `node:path`, `node:crypto` e `await` a livello di modulo. |
 | git | facoltativo | L'hook `SessionStart` riporta branch, numero di file modificati e ultimo commit. Senza git salta quel blocco senza segnalare nulla. |
 
@@ -105,6 +105,11 @@ Il comando scrive `.claude/settings.json` e `.foundry/config.json`. **Non** scar
 nulla: registra quali plugin vanno abilitati e aggiunge il marketplace `foundry` a
 `extraKnownMarketplaces`, quindi il marketplace deve restare raggiungibile perché i plugin
 abilitati si carichino.
+
+Dalla 2.1.349 di Claude Code una sessione interattiva non carica più un plugin che il progetto abilita e che
+tu non hai installato (changelog, qui non provato). Installa ogni plugin del profilo con
+`/plugin install <plugin>@foundry`, oppure esegui `/reload-plugins` nella sessione. Lo stesso vale per
+chiunque cloni un repository che contiene questo `settings.json`.
 
 ## Eseguire il comando `foundry`
 

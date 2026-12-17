@@ -509,6 +509,16 @@ describe('contract 8: outcome', () => {
   test('8: a response with a non-zero exit code is "failed"', () => {
     assert.equal(outcome({ hook_event_name: 'PostToolUse', tool_response: { exit_code: 1 } }), 'failed');
   });
+  test('8: a command moved to the background is "pending": it has not finished', () => {
+    const bg = (tool_response) => outcome({ hook_event_name: 'PostToolUse', tool_response });
+    assert.equal(bg({ stdout: '', stderr: '', interrupted: false, backgroundTaskId: 'b1' }), 'pending');
+    assert.equal(bg({ stdout: 'Command running in background with ID: b1.', stderr: '' }), 'pending');
+    assert.equal(bg({ stdout: 'partial output\nCommand did not complete within its 120s timeout and was moved to the background with ID: b1.', stderr: '' }), 'pending');
+    assert.equal(bg({ stdout: 'Command was manually backgrounded by user with ID: b1.', stderr: '' }), 'pending');
+  });
+  test('8: a finished command that only mentions the background stays "ok"', () => {
+    assert.equal(outcome({ hook_event_name: 'PostToolUse', tool_response: { stdout: 'docs: run the worker in the background', stderr: '', backgroundTaskId: '' } }), 'ok');
+  });
   test('8: an interrupted response is "failed"', () => {
     assert.equal(outcome({ hook_event_name: 'PostToolUse', tool_response: { interrupted: true } }), 'failed');
   });

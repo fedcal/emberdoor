@@ -96,9 +96,20 @@ describe('registry file', () => {
   });
 
   test('statusOn: a retirement date in the past wins over a stale status field', () => {
-    const e = registry.models.find((m) => m.id === 'claude-sonnet-4-5-20250929');
+    const e = { id: 'claude-x-1', status: 'deprecated', retires: '2026-11-30' };
     assert.equal(statusOn(e, '2026-11-29'), 'deprecated');
     assert.equal(statusOn(e, '2026-11-30'), 'retired');
+  });
+
+  test('the registry itself holds no status that its own dates contradict on the day it was checked', () => {
+    for (const m of registry.models) assert.equal(statusOn(m, registry.checkedOn), m.status, m.id);
+  });
+
+  test('a retired model that an alias still reaches on one provider says so', () => {
+    const e = registry.models.find((m) => m.id === 'claude-sonnet-4-5-20250929');
+    assert.equal(e.status, 'retired');
+    assert.match(e.caveats.join(' '), /bedrock-runtime/);
+    assert.match(registry.aliases.sonnet.caveat, /claude-sonnet-4-5-20250929/);
   });
 
   test('resolveModel: alias, pinned, alias-id, inherit and unknown', () => {

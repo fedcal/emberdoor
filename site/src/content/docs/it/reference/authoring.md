@@ -22,85 +22,86 @@ Questa pagina è generata da `site/scripts/gen-authoring.mjs`. La sezione [Il co
 
 ## Ogni controllo di validate-assets.mjs
 
-Lo script ha 60 controlli di errore e 15 di avviso. I numeri di riga si riferiscono a `scripts/validate-assets.mjs`; un messaggio con `${...}` è completato a runtime. Le skill sono limitate a 500 righe (errore).
+Lo script ha 61 controlli di errore e 15 di avviso. I numeri di riga si riferiscono a `scripts/validate-assets.mjs`; un messaggio con `${...}` è completato a runtime. Le skill sono limitate a 500 righe (errore).
 
 | Riga | Gravità | Messaggio |
 |---|---|---|
-| 75 | errore | missing or unparseable |
-| 78 | errore | missing required field "${field}" |
-| 90 | errore | metadata.pluginRoot "${declaredRoot}" must be a relative path inside the marketplace (e.g. "./plugins") |
-| 93 | errore | plugin entry needs name and source |
-| 101 | errore | plugin "${entry.name}": bare source name "${entry.source}" requires metadata.pluginRoot. Use a "./relative/path" source, or set metadata.pluginRoot... |
-| 103 | errore | plugin "${entry.name}": source "${entry.source}" does not resolve (${rel(dir)}) |
-| 105 | errore | plugin "${entry.name}": ${rel(dir)} has no .claude-plugin/plugin.json |
-| 173 | errore | agent: "${ref}" is a bare name; a plugin agent is registered as "<plugin>:<agent>" and a bare name resolves elsewhere or not at all |
-| 176 | errore | agent: "${ref}" does not match any agent shipped by this marketplace |
-| 181 | errore | names the MCP tool prefix "mcp__foundry__", which does not exist; a plugin server is addressed as "mcp__plugin_foundry-core_foundry__<tool>" |
-| 219 | errore | body calls "${tool}" but "${field}" is an explicit allowlist that does not admit it (omit "${field}" to inherit every tool, or add "${tool}") |
-| 247 | errore | missing or unparseable plugin.json |
-| 250 | errore | name "${manifest.name}" does not match directory "${name}" |
-| 252 | errore | missing "${field}" |
-| 254 | errore | license must be Apache-2.0, found "${manifest.license}" |
-| 258 | errore | every vertical plugin must declare a dependency on foundry-core |
-| 261 | errore | plugin exists on disk but is not listed in marketplace.json |
-| 309 | errore | contains a raw NUL byte at offset ${nul} — write it as the escape \\x00 so the file stays text to git, grep and file(1) |
-| 327 | errore | no YAML frontmatter |
-| 328 | errore | missing required frontmatter field "name" |
-| 330 | errore | name "${data.name}" must be lowercase letters, digits and hyphens |
-| 331 | errore | name "${data.name}" does not match filename |
-| 333 | errore | missing required frontmatter field "description" |
-| 334 | avviso | description is very short; it is the routing key Claude uses to pick this agent |
-| 336 | errore | missing "model" — every Foundry agent declares its model (AUTHORING.md §2) |
-| 337 | errore | missing "effort" — every Foundry agent declares its effort (AUTHORING.md §2) |
-| 341 | errore | no access to ${lostWeb.join(' and ')}: every agent can research and cite (AUTHORING.md §1.3); add to "tools" or drop from "disallowedTools" |
-| 348 | errore | isolation "${data.isolation}" is not one of ${ISOLATIONS.join(', ')} |
-| 354 | errore | color "${data.color}" is not a subagent colour; Claude Code silently drops anything outside ${COLORS.join(', ')} |
-| 361 | errore | "${dead}" is ignored for plugin agents and makes the loader warn on every load; remove it (AUTHORING.md §1.3) |
-| 365 | errore | missing "## Input contract" section (AUTHORING.md §4) |
-| 366 | errore | missing "## Output contract" section (AUTHORING.md §4) |
-| 369 | avviso | does not state what it deliberately does NOT cover (AUTHORING.md §5) |
-| 371 | avviso | body is thin — likely generic filler rather than a specific agent |
-| 388 | errore | skill directory has no SKILL.md |
-| 393 | errore | no YAML frontmatter |
-| 394 | errore | missing "name" |
-| 395 | errore | name "${data.name}" does not match directory "${entry.name}" |
-| 396 | errore | missing "description" — it is how Claude decides to invoke the skill |
-| 398 | avviso | description says what the skill does but not WHEN to use it |
-| 406 | errore | ${lines} lines exceeds the ${SKILL_MAX_LINES}-line limit; move depth into references/ |
-| 407 | avviso | body is thin — likely filler |
-| 441 | errore | references "${ref}", which exists neither in the skill nor at the plugin root |
-| 459 | errore | unparseable hooks.json |
-| 473 | errore | "${event}" is not a Claude Code hook event |
-| 478 | errore | ${event}: command hooks must use exec form (command + args) for cross-platform safety |
-| 492 | avviso | SessionEnd timeout ${hook.timeout}s exceeds 60s; a plugin-declared timeout never raises the shared SessionEnd budget (1.5s unless CLAUDE_CODE_SESSI... |
-| 519 | avviso | hook integrity: manifest changed in working tree — ${cmp.changed.length} pin(s) differ from HEAD (${cmp.changed.join(', ')}); a match against a reg... |
-| 521 | avviso | hook integrity: manifest not committed at HEAD — nothing anchors it yet, so a match proves only that it was regenerated |
-| 523 | avviso | hook integrity: the manifest at HEAD or in the working tree does not parse; cannot compare them |
-| 525 | avviso | hook integrity: no git repository, so the manifest could not be compared with HEAD; a match is against the working-tree manifest only |
-| 546 | errore | ${event}: hook script "${arg}" must be written as "\${CLAUDE_PLUGIN_ROOT}/..."; a bare or relative path resolves against the user's working directo... |
-| 550 | errore | ${event}: hook script not found at ${rel(script)} |
-| 562 | errore | workflow must begin with `export const meta = {` |
-| 563 | errore | meta.name is required |
-| 564 | errore | meta.description is required |
-| 566 | errore | Date.now(), new Date() and Math.random() throw inside workflows; pass values through args instead |
-| 579 | errore | output style needs a "name" |
-| 580 | errore | output style needs a "description" |
-| 591 | errore | unparseable JSON |
-| 596 | errore | missing "pack" header |
-| 598 | errore | pack header missing "${field}" |
-| 600 | errore | pack header must carry "lastReviewed" (null until a human confirms it) |
-| 601 | errore | pack header must carry a "sources" array, even when empty |
-| 603 | errore | pack header must state that law changes and controls must be confirmed against the current official text |
-| 606 | errore | pack has no controls |
-| 610 | errore | ${where}: control missing "${field}" |
-| 612 | avviso | ${where}: no appliesWhen — the control will be assessed for every project |
-| 613 | avviso | ${where}: no evidenceHints — the engine has nothing to look for |
-| 618 | avviso | ${where}: cites a specific article, but the pack lists no official source. Add one to pack.sources, or set unverifiedCitation:true |
-| 629 | errore | unparseable JSON |
-| 637 | avviso | looks like it contains Italian; plugin assets must be English (AUTHORING.md §0) |
-| 659 | errore | plugin config keys: ${p.message} |
-| 671 | errore | foundry-core', 'data', 'models.json |
-| 674 | avviso | foundry-core', 'data', 'models.json |
+| 77 | errore | missing or unparseable |
+| 80 | errore | missing required field "${field}" |
+| 92 | errore | metadata.pluginRoot "${declaredRoot}" must be a relative path inside the marketplace (e.g. "./plugins") |
+| 95 | errore | plugin entry needs name and source |
+| 103 | errore | plugin "${entry.name}": bare source name "${entry.source}" requires metadata.pluginRoot. Use a "./relative/path" source, or set metadata.pluginRoot... |
+| 105 | errore | plugin "${entry.name}": source "${entry.source}" does not resolve (${rel(dir)}) |
+| 107 | errore | plugin "${entry.name}": ${rel(dir)} has no .claude-plugin/plugin.json |
+| 175 | errore | agent: "${ref}" is a bare name; a plugin agent is registered as "<plugin>:<agent>" and a bare name resolves elsewhere or not at all |
+| 178 | errore | agent: "${ref}" does not match any agent shipped by this marketplace |
+| 183 | errore | names the MCP tool prefix "mcp__foundry__", which does not exist; a plugin server is addressed as "mcp__plugin_foundry-core_foundry__<tool>" |
+| 221 | errore | body calls "${tool}" but "${field}" is an explicit allowlist that does not admit it (omit "${field}" to inherit every tool, or add "${tool}") |
+| 249 | errore | missing or unparseable plugin.json |
+| 252 | errore | name "${manifest.name}" does not match directory "${name}" |
+| 254 | errore | missing "${field}" |
+| 256 | errore | license must be Apache-2.0, found "${manifest.license}" |
+| 260 | errore | every vertical plugin must declare a dependency on foundry-core |
+| 263 | errore | plugin exists on disk but is not listed in marketplace.json |
+| 311 | errore | contains a raw NUL byte at offset ${nul} — write it as the escape \\x00 so the file stays text to git, grep and file(1) |
+| 329 | errore | no YAML frontmatter |
+| 330 | errore | missing required frontmatter field "name" |
+| 332 | errore | name "${data.name}" must be lowercase letters, digits and hyphens |
+| 333 | errore | name "${data.name}" does not match filename |
+| 335 | errore | missing required frontmatter field "description" |
+| 336 | avviso | description is very short; it is the routing key Claude uses to pick this agent |
+| 338 | errore | missing "model" — every Foundry agent declares its model (AUTHORING.md §2) |
+| 339 | errore | missing "effort" — every Foundry agent declares its effort (AUTHORING.md §2) |
+| 343 | errore | no access to ${lostWeb.join(' and ')}: every agent can research and cite (AUTHORING.md §1.3); add to "tools" or drop from "disallowedTools" |
+| 350 | errore | isolation "${data.isolation}" is not one of ${ISOLATIONS.join(', ')} |
+| 356 | errore | color "${data.color}" is not a subagent colour; Claude Code silently drops anything outside ${COLORS.join(', ')} |
+| 363 | errore | "${dead}" is ignored for plugin agents and makes the loader warn on every load; remove it (AUTHORING.md §1.3) |
+| 367 | errore | missing "## Input contract" section (AUTHORING.md §4) |
+| 368 | errore | missing "## Output contract" section (AUTHORING.md §4) |
+| 371 | avviso | does not state what it deliberately does NOT cover (AUTHORING.md §5) |
+| 373 | avviso | body is thin — likely generic filler rather than a specific agent |
+| 390 | errore | skill directory has no SKILL.md |
+| 395 | errore | no YAML frontmatter |
+| 396 | errore | missing "name" |
+| 397 | errore | name "${data.name}" does not match directory "${entry.name}" |
+| 398 | errore | missing "description" — it is how Claude decides to invoke the skill |
+| 400 | avviso | description says what the skill does but not WHEN to use it |
+| 408 | errore | ${lines} lines exceeds the ${SKILL_MAX_LINES}-line limit; move depth into references/ |
+| 409 | avviso | body is thin — likely filler |
+| 414 | errore | line ${line}: ${token} is replaced by a skill argument; write \\${token}, or $(${token.slice(1)}) in awk, or $ARGUMENTS[${token.slice(1)}] if an ar... |
+| 446 | errore | references "${ref}", which exists neither in the skill nor at the plugin root |
+| 464 | errore | unparseable hooks.json |
+| 468 | errore | "${event}" is not a Claude Code hook event |
+| 473 | errore | ${event}: command hooks must use exec form (command + args) for cross-platform safety |
+| 487 | avviso | SessionEnd timeout ${hook.timeout}s exceeds 60s; a plugin-declared timeout never raises the shared SessionEnd budget (1.5s unless CLAUDE_CODE_SESSI... |
+| 514 | avviso | hook integrity: manifest changed in working tree — ${cmp.changed.length} pin(s) differ from HEAD (${cmp.changed.join(', ')}); a match against a reg... |
+| 516 | avviso | hook integrity: manifest not committed at HEAD — nothing anchors it yet, so a match proves only that it was regenerated |
+| 518 | avviso | hook integrity: the manifest at HEAD or in the working tree does not parse; cannot compare them |
+| 520 | avviso | hook integrity: no git repository, so the manifest could not be compared with HEAD; a match is against the working-tree manifest only |
+| 541 | errore | ${event}: hook script "${arg}" must be written as "\${CLAUDE_PLUGIN_ROOT}/..."; a bare or relative path resolves against the user's working directo... |
+| 545 | errore | ${event}: hook script not found at ${rel(script)} |
+| 557 | errore | workflow must begin with `export const meta = {` |
+| 558 | errore | meta.name is required |
+| 559 | errore | meta.description is required |
+| 561 | errore | Date.now(), new Date() and Math.random() throw inside workflows; pass values through args instead |
+| 574 | errore | output style needs a "name" |
+| 575 | errore | output style needs a "description" |
+| 586 | errore | unparseable JSON |
+| 591 | errore | missing "pack" header |
+| 593 | errore | pack header missing "${field}" |
+| 595 | errore | pack header must carry "lastReviewed" (null until a human confirms it) |
+| 596 | errore | pack header must carry a "sources" array, even when empty |
+| 598 | errore | pack header must state that law changes and controls must be confirmed against the current official text |
+| 601 | errore | pack has no controls |
+| 605 | errore | ${where}: control missing "${field}" |
+| 607 | avviso | ${where}: no appliesWhen — the control will be assessed for every project |
+| 608 | avviso | ${where}: no evidenceHints — the engine has nothing to look for |
+| 613 | avviso | ${where}: cites a specific article, but the pack lists no official source. Add one to pack.sources, or set unverifiedCitation:true |
+| 624 | errore | unparseable JSON |
+| 632 | avviso | looks like it contains Italian; plugin assets must be English (AUTHORING.md §0) |
+| 654 | errore | plugin config keys: ${p.message} |
+| 666 | errore | foundry-core', 'data', 'models.json |
+| 669 | avviso | foundry-core', 'data', 'models.json |
 
 ## Il contratto
 
@@ -116,14 +117,24 @@ and output contracts) and §5 (the quality bar). `node scripts/validate-assets.m
 mechanical parts and exits non-zero on an error. [`CONTRIBUTING.md`](https://github.com/fedcal/foundry/blob/main/CONTRIBUTING.md) explains the
 pull request process.
 
-Verified against the installed Claude Code binary — not against documentation, which lags — on
-**2026-11-30** for Claude Code **2.1.332** (§1, §1.8). Method: the hook event enum, the hook input and
-output schemas, the frontmatter and manifest schemas, the subagent tool deny-set and the
-`SessionEnd` budget function were read out of the 2.1.332 binary; `claude --help`,
-`claude plugin validate --help` and `claude plugin validate --strict` (every plugin and the
-marketplace: pass) were run; code.claude.com pages (hooks, sub-agents, skills, plugin manifest,
-monitoring, read 2026-11-30) were compared, and where they disagree with the binary both are stated
-and the safer rule is kept. The earlier baseline was 2.1.250 on 2026-08-28. §2 (model and effort
+Checked on **2026-12-17** against Claude Code **2.1.352**, and read out of the binary on **2026-11-30**
+for **2.1.332**. The two rounds prove different things, so the text below says which one a statement
+rests on:
+
+- **2.1.332, traced.** The hook event enum, the hook input and output schemas, the frontmatter and
+  manifest schemas, the subagent tool deny-set and the `SessionEnd` budget function were read out of
+  the binary. Where the documentation disagreed, both were stated and the safer rule was kept.
+- **2.1.352, run and read.** `claude plugin validate --strict` passes on every plugin and on the
+  marketplace; the same validator was given a plugin naming each of the 35 events below and one made-up
+  event, and reported only the made-up one; `claude --help` was run. The pages for hooks, sub-agents,
+  skills, environment variables, model configuration, the plugin manifest and plugin evals were read.
+  The 1,868 changelog entries from 2.1.333 to 2.1.352 were searched for what Foundry uses (hooks,
+  plugins, skills, subagents, permissions, background commands, models) and the matches read; not every
+  entry was. The 2.1.352 binary ships compiled
+  bytecode, so the traces above could **not** be repeated: a statement marked "traced" or "2.1.332
+  binary" has not been re-traced since, and one marked "changelog" or "docs" was read, not tested.
+
+The earlier baseline was 2.1.250 on 2026-08-28. §2 (model and effort
 routing) is maintained separately. Do not author against memory of older schemas, and do
 not add a field here without confirming the loader actually reads it: a key the loader discards is
 indistinguishable from a key that works, right up to the moment the behaviour it promised is
@@ -195,11 +206,18 @@ Path fields, and whether they **add to** or **replace** the default directory:
 | `experimental.monitors` | `monitors/monitors.json` | replaces |
 
 Other supported fields: `metadata` (free-form), `userConfig`, `channels`, `bin/` (added to PATH).
+
+**`bin/` keeps a plugin off claude.ai.** Claude Code loads a plugin with files in `bin/`; claude.ai refuses
+it. `claude plugin validate` 2.1.352 says so as a note, verbatim: *"Claude Code loads plugins with files in
+bin/, but claude.ai refuses them. To publish there, move the files elsewhere and run them by path."* The
+note does not fail `--strict` (checked on 2.1.352). `foundry-core` is the one plugin here with a file in
+`bin/`. Do not add a second: ship a script under `scripts/` and call it by path.
+
 Fields added since 2.1.250 (2.1.332 manifest schema; none is used by Foundry today):
 
 | Field | What it does (2.1.332) | Foundry |
 |---|---|---|
-| `engines` | `{ "claude-code": "<semver range>" }`, docs: 2.1.323+. Docs advise omitting it to keep older runtimes loading the plugin | not used: no minimum version was tested (see the site's compatibility page) |
+| `engines` | `{ "claude-code": "<semver range>" }`, docs: 2.1.323+. Docs advise omitting it to keep older runtimes loading the plugin | not used: no minimum version was tested (see the site's compatibility page); declaring one is a proposal in ROADMAP M139 |
 | `network` | the hosts the plugin reaches, as the author states them. The binary's own description: *"Shown only: it is not checked, allows no host and limits nothing"* | not used. Never present it as a network control |
 | `optionalDependencies` | plugins installed and enabled with this one by default (one with `defaultEnabled: false` is installed off); the user may remove them; no load order is promised; a plugin in both lists is required (changelog 2.1.331) | not used: verticals declare `foundry-core` as a hard `dependencies` entry |
 | `userConfig` | `{ KEY: option }`, KEY a valid identifier; option fields (docs): `type` (`string`, `number`, `boolean`, `directory`, `file`), `title`, `description`, `required`, `default`, `options`, `multiple`, `sensitive`, `min`/`max`. A strict object: an unknown key fails the plugin. Prompted at enable time; sensitive values go to secure storage; read as `${user_config.KEY}` and, in hooks, as `CLAUDE_PLUGIN_OPTION_<KEY>` | not used |
@@ -254,21 +272,34 @@ project names, code, secrets or personal data.
 
 **Subagents nest up to 3 levels** below the main conversation and communicate with `SendMessage`.
 At the depth limit the `Agent` tool is withheld. Cap it explicitly with
-`CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH`. Tools always withheld from subagents (the 2.1.332 binary's
-subagent deny-set, which matches the sub-agents page read 2026-11-30):
-`AskUserQuestion`, `EndConversation`, `EnterPlanMode`, `ExitPlanMode` (kept only under
+`CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH`. Tools always withheld from subagents (the sub-agents page read
+2026-12-17; all but `CodeHost` were also in the 2.1.332 binary's deny-set, and the changelog does not say
+which version added `CodeHost`):
+`AskUserQuestion`, `CodeHost`, `EndConversation`, `EnterPlanMode`, `ExitPlanMode` (kept only under
 `permissionMode: plan`, which plugin agents cannot set), `propose_skills`, `ScheduleWakeup`,
 `WaitForMcpServers`, `Workflow`. **Never write an agent that depends on those.** `TaskOutput` is
 no longer a tool at all: the 2.1.332 settings schema describes `taskOutputMaxChars` as *"no longer
 has any effect (the TaskOutput tool was removed)"*; read a background task's output file with
-`Read`. Background subagents are further limited to an allowlist (docs).
+`Read`.
+
+A **background** subagent keeps only these tools, whether it inherits them or lists them, and a removed
+tool raises no error (docs, read 2026-12-17): every MCP tool, `SubagentHandback`, `Read`, `Grep`, `Glob`,
+`LSP`, `Bash`, `PowerShell`, `Edit`, `Write`, `NotebookEdit`, `WebFetch`, `WebSearch`, `TodoWrite`, `Skill`,
+`ToolSearch`, `EnterWorktree`, `ExitWorktree`, `Monitor`, `TaskStop`, `SendMessage`, `Artifact`,
+`ListPlugins`, `ListSkills`, `SearchPlugins`, `SearchSkills` and `REPL`. `Agent` stays available below the
+depth limit.
+
+The default number of subagents running at once in a session went from 20 to 64, or 32 on a machine with
+4 GB of memory or less (changelog 2.1.349, not tested); `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS` sets another
+value. Size a wave for the work and the token budget, never for that ceiling.
 
 Agent fields added since 2.1.250 (2.1.332 schema), none used by Foundry: `initialPrompt`
 (auto-submitted first turn when the agent is the **main-thread** agent; ignored for plugin agents),
 `omitClaudeMd` (the subagent runs without user, project and local `CLAUDE.md`; managed policy
 files are kept — not used, because Foundry agents rely on the project `CLAUDE.md` for the memory
 index pointer), `autoCompactWindow` (tokens, at least 100000, or `"auto"`). Unknown agent keys
-are ignored silently; `claude --debug` logs them.
+are ignored silently; `claude --debug` logs them. A skill, command or agent whose frontmatter is larger
+than 64 KB is not loaded at all (changelog 2.1.340).
 
 #### 1.4 Skill frontmatter (`skills/<name>/SKILL.md`)
 
@@ -310,21 +341,29 @@ here, per docs) are valid keys. Foundry uses neither: `description` already carr
 key, and every Foundry gate lives in a plugin `hooks.json` where `validate-assets` and the
 integrity manifest can see it. Which events a skill `hooks` block accepts is [UNVERIFIED].
 
+**Never write a bare `$1` in a skill body.** `$N` is shorthand for `$ARGUMENTS[N]` and is replaced
+everywhere in the body, code blocks included (docs). `awk '{print $1}'` in a skill started with two
+arguments reaches Claude with the second argument where the field was; with fewer arguments the text stays
+as written, so the defect hides until somebody passes one. Write `$(1)` in awk (the same field, never a
+placeholder), `\$1` in prose, and `$ARGUMENTS[1]` when an argument is meant. `validate-assets` fails a
+skill that holds an unescaped `$` with one digit. A `$` with two or more digits, such as a `$20` price, is
+literal from 2.1.347 (changelog, not tested at run time); older versions replace it.
+
 `SKILL.md` body **must stay under 500 lines**. Anything longer goes in
 `references/*.md`, `scripts/`, `templates/` and is loaded only on demand (progressive disclosure).
 
 #### 1.5 Hooks (`hooks/hooks.json`)
 
-34 events are available in Claude Code 2.1.332 (binary enum re-read 2026-11-30; docs 2026-11-29);
-2.1.250 had 31. The three added since are `PreSkillShellCommand`, `PreModelSwitch` and
-`PostModelSwitch`. The full set: `SessionStart`, `Setup`, `UserPromptSubmit`,
+35 events are available in Claude Code 2.1.352 (hooks reference and `claude plugin validate`, both
+2026-12-17). 2.1.250 had 31; `PreSkillShellCommand`, `PreModelSwitch` and `PostModelSwitch` made 34 in
+2.1.332, and `Interrupt` (docs: 2.1.335 or later) is the 35th. The full set: `SessionStart`, `Setup`, `UserPromptSubmit`,
 `UserPromptExpansion`, `PreSkillShellCommand`, `PreToolUse`, `PermissionRequest`,
 `PermissionDenied`, `PostToolUse`, `PostToolUseFailure`, `PostToolBatch`, `Notification`,
 `MessageDisplay`, `SubagentStart`, `SubagentStop`, `TaskCreated`, `TaskCompleted`, `Stop`,
-`StopFailure`, `TeammateIdle`, `InstructionsLoaded`, `ConfigChange`, `CwdChanged`,
+`StopFailure`, `Interrupt`, `TeammateIdle`, `InstructionsLoaded`, `ConfigChange`, `CwdChanged`,
 `DirectoryAdded`, `FileChanged`, `WorktreeCreate`, `WorktreeRemove`, `PreCompact`,
 `PostCompact`, `PreModelSwitch`, `PostModelSwitch`, `Elicitation`, `ElicitationResult`,
-`SessionEnd` — the same list `scripts/validate-assets.mjs` accepts. The ones that matter here:
+`SessionEnd` — the same list `scripts/lib/hook-events.mjs` gives `validate-assets`. The ones that matter here:
 
 | Event | Blocking | Matcher target |
 |---|---|---|
@@ -340,6 +379,7 @@ integrity manifest can see it. Which events a skill `hooks` block accepts is [UN
 | `PermissionRequest` | via decision | tool name |
 | `SubagentStart` / `SubagentStop` | start: no; stop: yes | agent type |
 | `Stop` | yes | — |
+| `Interrupt` | no — output and exit code are ignored, `terminalSequence` aside | who stopped the turn: `user`,`session`,`system` |
 | `PreCompact` / `PostCompact` | pre: yes | `manual`,`auto` |
 | `TaskCreated` / `TaskCompleted` | yes | — |
 | `InstructionsLoaded` | no | load reason |
@@ -481,10 +521,9 @@ managed-policy `SessionEnd` hook exists, the managed value of that variable is u
 different user value can only raise it, capped at one hour). Only `SessionEnd` entries from
 settings files and the main-thread agent feed `largestTimeoutMs`; plugin hooks are registered
 elsewhere and are not in that list, so a **plugin**-declared `timeout` — Foundry's entry sets
-`"timeout": 5` — never enters the shared budget, which stays at 1.5 s. **Docs and binary
-disagree here:** the hooks reference (read 2026-11-30) says the 1.5 s budget is "raised up to 60 s
-by per-hook timeout" without distinguishing plugin hooks. This file keeps the binary-traced, safer
-rule. Keep `SessionEnd` hooks trivial: the budget is shared across every `SessionEnd` hook in the
+`"timeout": 5` — never enters the shared budget, which stays at 1.5 s. The documentation now says the same
+(hooks reference and environment-variable reference, read 2026-12-17: timeouts on plugin-provided hooks do
+not raise the budget); on 2026-11-30 it did not make that distinction. Keep `SessionEnd` hooks trivial: the budget is shared across every `SessionEnd` hook in the
 session, not per hook.
 
 Hook types and failure handling (2.1.332 schema). `command` is the only type Foundry ships
@@ -522,24 +561,40 @@ refuses a Code Mode script's call.
 `SessionStart` and a `UserPromptSubmit` hook in `claude -p` started from an emptied environment). The
 hook input has no version field, and neither the hooks reference nor the environment-variable
 reference names one. The hook environment does carry `AI_AGENT=claude-code_2-1-339_harness` (the
-Bash tool's has the suffix `_agent`): an **undocumented** variable, measured on that one version
-only. `lib/runtime-version.mjs` reads it first, then `claude --version` (3 s budget, labelled "the
+Bash tool's has the suffix `_agent`): an **undocumented** variable, measured in a hook on that one version
+only. On 2.1.352 the Bash tool's was read again, `claude-code_2-1-352_agent` (2026-12-17); the hook's was
+not. `lib/runtime-version.mjs` reads it first, then `claude --version` (3 s budget, labelled "the
 `claude` on PATH"), then reports could-not-measure. The version floors themselves live in
 `plugins/foundry-core/data/runtime-support.json`, which the preflight (`lib/preflight.mjs`) and the
 compatibility page read; `test/preflight.test.mjs` fails when a floor there differs from this
 section. `systemMessage` on `SessionStart` is documented as "Warning message shown to the user" and
 was not observed in an interactive terminal.
 
-Payload notes (2.1.332 input schemas). Fields Foundry gates read are unchanged: `Stop` and
+Payload notes (2.1.332 input schemas unless marked). Fields Foundry gates read are unchanged: `Stop` and
 `SubagentStop` carry `last_assistant_message` (and `agent_transcript_path` and `agent_type`
 on `SubagentStop`); `SessionEnd` carries `reason`; `WorktreeRemove` carries `worktree_path`;
 `PreCompact` carries `trigger` and `custom_instructions`. New since 2.1.250: `Stop` and
-`SubagentStop` add `background_tasks` (in-flight background work); `PreModelSwitch` and
+`SubagentStop` add `background_tasks` (in-flight background work) and `session_crons` (docs: scheduled
+wakeups; on `SubagentStop` both describe the parent session); `PreModelSwitch` and
 `PostModelSwitch` carry a switch source (`command`, `picker`, `sdk`, plus `auto` and
 `resume` on `PostModelSwitch`); `PostToolUse` hook output also accepts `classifierContext` for the
 auto-mode classifier. Docs (not traced): `additionalContext` is capped at 10,000 characters per
 field; a `Bash` matcher on `PreToolUse` also fires for `Monitor`, but its `allow` and
-`updatedInput` apply only when `Monitor` is named in the matcher.
+`updatedInput` apply only when `Monitor` is named in the matcher. Changelog, not traced: tool, permission
+and `Stop` hooks receive `model` and `context_window.context_window_size` (2.1.345), and `UserPromptSubmit`
+receives `attachments` (2.1.348). Whether `prompt_id` stays the same when a `Stop` hook makes Claude
+continue is not documented: [UNVERIFIED].
+
+**A `Bash` result without an error is not proof that the command finished.** A command can move to the
+background: because it was started there, at its timeout, when the user or a message moves it. The result
+Claude then gets is not an error. For a command moved to deliver a message, and for one with a long `sleep`,
+a `PostToolUse` hook sees an empty or nearly empty success (changelog 2.1.349 and 2.1.352; the payload was
+not captured). In transcripts written by 2.1.332 to 2.1.345 every such result has `is_error: false`, and
+the entry's `toolUseResult.backgroundTaskId` is the field that tells it from a finished one; the notice in
+the text has several wordings and can follow partial output. A hook that reads a command as done must check
+that field, treat an empty result from a command that always prints as unknown, and say "could not measure"
+rather than "passed". `stop-verify.mjs` and foundry-business's `action-ledger.mjs` do not do this yet
+(reproduced 2026-12-17 with hand-written payloads).
 
 #### 1.6 Workflows (`workflows/<name>.js`)
 
@@ -606,11 +661,12 @@ Requirements for a hook test:
 
 #### 1.8 Runtime features Foundry deliberately does not use
 
-| Feature | State in 2.1.332 | Why Foundry does not use it |
+| Feature | State, checked on 2.1.352 unless dated | Why Foundry does not use it |
 |---|---|---|
 | Fast mode (`/fast`, `fastMode` setting) | a session setting, not frontmatter. Docs (2026-11-30): Opus 4.8 fast mode was deprecated 2026-10-30 and removed 2026-11-30; Opus 4.7 fast mode was removed 2026-07-24 | an asset cannot request it, and a user setting must not be assumed by a gate or a cost estimate |
-| `claude plugin eval` | present in the 2.1.332 CLI (`claude plugin eval --help`) | not adopted yet; [UNVERIFIED] whether it suits CI without plan credentials |
-| `claude plugin validate --strict` | present; treats warnings as errors | run as a release gate; it passes on every plugin and the marketplace (2026-11-30) |
+| `claude plugin eval` | present (docs: 2.1.269+). Runs a plugin's `evals/` cases three times each by default, with and without the plugin. Every run is a paid model call on the caller's account, and a CI job needs credentials in its environment, such as `ANTHROPIC_API_KEY` (plugin-evals page, read 2026-12-17) | not adopted yet: ROADMAP M84 decides it. No eval was run here |
+| `claude plugin validate --strict` | present; treats warnings as errors | run as a release gate; it passes on every plugin and the marketplace (2026-12-17) |
+| `claude plugin validate --profile directory` | present; adds checks for Anthropic's plugin directory | not a gate yet: every plugin gets one warning, a missing `.claude-plugin/icon.png` (square, 512 to 2048 px, under 2 MB). The directory itself runs more checks than this command |
 
 ---
 
@@ -648,8 +704,8 @@ Rules beyond the table (a maintainer decision, 2026-11-30, correctable):
   warns on both and on an id with no entry. Prefer an alias: an alias follows the provider's
   current model, a pin does not.
 - **Effort per model.** Use only a level the resolved model accepts (registry `effort`). `haiku`
-  resolves to Haiku 5.5 on the Anthropic API but to Haiku 4.5 on Bedrock, Google Cloud and Microsoft
-  Foundry, where effort has no effect, so `effort: low` on a `haiku` agent saves tokens only on the
+  resolves to Haiku 5.5 on the Anthropic API but to Haiku 4.5 on every other provider (the registry lists
+  them), where effort has no effect, so `effort: low` on a `haiku` agent saves tokens only on the
   first. `max` is valid in agent frontmatter and `--effort`; the `effortLevel` **setting** does not
   accept it.
 - **Precedence for a subagent's model** (first that applies): the per-invocation `model` parameter

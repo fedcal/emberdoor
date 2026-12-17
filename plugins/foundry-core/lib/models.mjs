@@ -195,7 +195,7 @@ export function auditModels({ registry, classes, agents, today, settings = [] })
     if (!seen.has(name)) notes.push({ agent: name, rule: 'class-stale', message: 'is in agent-classes.json but no agent file was found' });
   }
   if (haikuAlias) {
-    notes.push({ agent: '*', rule: 'haiku-provider', message: `${haikuAlias} agent(s) use the "haiku" alias: Haiku 5.5 on the Anthropic API, Haiku 4.5 on Bedrock, Google Cloud and Microsoft Foundry, where effort has no effect (registry, ${registry.checkedOn})` });
+    notes.push({ agent: '*', rule: 'haiku-provider', message: `${haikuAlias} agent(s) use the "haiku" alias: Haiku 5.5 on the Anthropic API, Haiku 4.5 on every other provider, where effort has no effect (registry, ${registry.checkedOn})` });
   }
 
   for (const s of settings) {
