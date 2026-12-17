@@ -63,6 +63,12 @@ foundry — Foundry for Claude Code
                                 precision per gate with Wilson intervals from human labels; kappa with two labellers
                                 from the local metrics log: counts and ids only, nothing is transmitted
                                 (exit 0 measured, 2 could-not-measure) [--json]
+  foundry transcript stats <file>     measure a session transcript before reading it: counts and line numbers, <= 2000 characters
+  foundry transcript slice <file> <from> [<to>]
+                                print up to 50 records, redacted and bounded by diagnose.maxFieldChars
+  foundry transcript diagnose <file> [--json] [--out <file>]
+                                cited, redacted diagnosis of one session (review.v1 with --json); local only;
+                                --out needs "diagnose": { "export": true } (exit 0 produced, 2 could-not-measure)
   foundry packs [list]          every pack the kernel loader reads from enabled plugins
   foundry packs show <ref>      one resolved pack as JSON [--profile <file>] [--control <id>]
   foundry packs check <ref>     run its checks[] into check-result.v1 (exit 0 clean, 1 failed,
@@ -155,7 +161,7 @@ $ foundry doctor
   ok   0 runbooks, all mutating ones document rollback
   ok   no expired gate overrides still in the file
   ok   no blackboard artifacts to validate (0 checked — nothing was measured)
-  ok   hook integrity: match (foundry-core: 44 files, 17 entries)
+  ok   hook integrity: match (foundry-core: 45 files, 18 entries)
   ok   MCP server "foundry" answers: 9 tools
          memory_search, memory_write, memory_index, runbook_list, runbook_get, contract_validate, blackboard_write, blackboard_read, token_report
   ok   connector tiers: Tier 1 available through 1 healthy server(s); 0 Tier 2 tool(s), each gated with ask

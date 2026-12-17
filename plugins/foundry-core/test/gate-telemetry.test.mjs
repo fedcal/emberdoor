@@ -17,7 +17,7 @@ const HOOKS = path.join(CORE, 'hooks');
 const PROFILES = path.join(CORE, '..', '..', 'profiles');
 const SESSION = 'sess-0001';
 const TOOL_USE = 'toolu_01TEST';
-const AGENT = 'foundry-dev:code-reviewer';
+const AGENT = 'reviewer-agent-id';
 const SECRET_FREE_COMMAND = 'rm -rf build-output-never-logged';
 
 const EMPTY_TRANSCRIPT = path.join(os.tmpdir(), 'foundry-telemetry-empty-transcript.jsonl');

@@ -38,6 +38,7 @@ writes them. Edit the file in your editor or in a reviewed commit.
 | `lateral` | `object` | `{"enabled":false}` | an object of the form { "enabled": true } or { "enabled": false } | lateral-inject and strike-check hooks |
 | `lateralStrike` | `string` | `"off"` | one of "off", "warn", "block" | strike-check hook |
 | `connectors` | `object` | unset (gate on, no custom tool classes) | an object { "gate": true|false, "toolClasses": { "local"|"read"|"outward"|"irreversible": ["<regex>", ...] } } | connector-gate hook |
+| `diagnose` | `object` | unset (gate on, no custom tool classes) | an object of the form { "maxFieldChars": 500, "export": false } (maxFieldChars an integer from 100 to 2000) | `foundry transcript slice` and `foundry transcript diagnose` (`maxFieldChars` bounds every excerpt; `export` gates `--out`) |
 | `runtime` | `object` | `{"unsupported":"warn"}` | an object of the form { "unsupported": "warn" } or { "unsupported": "block" } | session-start hook (the preflight message); guard-bash, guard-write and connector-gate hooks (the block); `foundry doctor` |
 <!-- /gen:keys -->
 
@@ -233,6 +234,7 @@ one of these messages per mistake. The probe value is what the generator wrote t
 | `lateral` has the wrong type (probe value: `null`) | `config.json: "lateral" must be an object of the form { "enabled": true } or { "enabled": false }, got null — using the built-in default instead` |
 | `lateralStrike` has the wrong type (probe value: `null`) | `config.json: "lateralStrike" must be one of "off", "warn", "block", got null — using the built-in default instead` |
 | `connectors` has the wrong type (probe value: `null`) | `config.json: "connectors" must be an object { "gate": true|false, "toolClasses": { "local"|"read"|"outward"|"irreversible": ["<regex>", ...] } }, got null — using the built-in default instead` |
+| `diagnose` has the wrong type (probe value: `null`) | `config.json: "diagnose" must be an object of the form { "maxFieldChars": 500, "export": false } (maxFieldChars an integer from 100 to 2000), got null — using the built-in default instead` |
 | `runtime` has the wrong type (probe value: `null`) | `config.json: "runtime" must be an object of the form { "unsupported": "warn" } or { "unsupported": "block" }, got null — using the built-in default instead` |
 | an unknown key under `memoryRetrieval` | `config.json: unknown setting "memoryRetrieval.maxFact" — Foundry reads none of it` |
 | `memoryRetrieval.maxFacts` out of range (probe value: `-1`) | `config.json: "memoryRetrieval.maxFacts" must be a positive number, got -1 — using the built-in default instead` |

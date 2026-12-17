@@ -34,6 +34,7 @@ import { ingestUsageFile, readEvents, summarizeUsage } from '../lib/usage.mjs';
 import { enabledPluginNames as enabledPluginsIn } from '../lib/plugins.mjs';
 import { packsCommand } from '../lib/packs-cli.mjs';
 import { gatesCommand } from '../lib/gates-report.mjs';
+import { transcriptCommand } from '../lib/diagnose-session.mjs';
 import { benchCommand } from '../lib/bench-hooks.mjs';
 import {
   loadRegistry, loadClasses, readAgentDirs, defaultAgentDirs, readSettings, auditModels, isoToday, REGISTRY_FILE, CLASSES_FILE,
@@ -73,6 +74,7 @@ const commands = {
   runbooks,
   packs: async (args) => { process.exitCode = await packsCommand(args, { root: ROOT }); },
   gates: (args) => { process.exitCode = gatesCommand(args, { root: ROOT }); },
+  transcript: (args) => { process.exitCode = transcriptCommand(args, { root: ROOT }); },
   bench: (args) => { process.exitCode = benchCommand(args); },
   validateCmd,
   profile,
@@ -1068,6 +1070,12 @@ function help() {
                                 precision per gate with Wilson intervals from human labels; kappa with two labellers
                                 from the local metrics log: counts and ids only, nothing is transmitted
                                 (exit 0 measured, 2 could-not-measure) [--json]
+  foundry transcript stats <file>     measure a session transcript before reading it: counts and line numbers, <= 2000 characters
+  foundry transcript slice <file> <from> [<to>]
+                                print up to 50 records, redacted and bounded by diagnose.maxFieldChars
+  foundry transcript diagnose <file> [--json] [--out <file>]
+                                cited, redacted diagnosis of one session (review.v1 with --json); local only;
+                                --out needs "diagnose": { "export": true } (exit 0 produced, 2 could-not-measure)
   foundry packs [list]          every pack the kernel loader reads from enabled plugins
   foundry packs show <ref>      one resolved pack as JSON [--profile <file>] [--control <id>]
   foundry packs check <ref>     run its checks[] into check-result.v1 (exit 0 clean, 1 failed,

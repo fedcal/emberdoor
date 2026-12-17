@@ -3,17 +3,17 @@
   "releaseDate": "2026-12-08",
   "preRelease": true,
   "roadmap": {
-    "ticked": 94,
+    "ticked": 95,
     "total": 762,
     "revised": "2026-12-08"
   },
   "tests": {
-    "passed": 2669,
+    "passed": 2762,
     "failed": 0,
-    "date": "2026-12-08",
+    "date": "2026-12-17",
     "platform": "macOS",
     "node": "v26.13.1",
-    "seconds": 23
+    "seconds": 20
   },
   "gates": 20,
   "pluginCount": 13,
@@ -43,7 +43,7 @@
       "status": "stable",
       "defaultEnabled": true,
       "agents": 4,
-      "skills": 8
+      "skills": 9
     },
     {
       "id": "foundry-data",

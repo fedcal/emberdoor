@@ -45,7 +45,7 @@ const KEYS = ruleKeys();
 const TYPE = {
   indexTokenBudget: 'number', handoffSummaryTokenBudget: 'number', enforcement: 'string', protectedPaths: 'string[]',
   readBeforeWrite: 'boolean', hookTiming: 'boolean', secretScan: 'boolean', verifyOnStop: 'boolean', memoryRetrieval: 'object',
-  tokenBudgets: 'object', scale: 'string', lateral: 'object', lateralStrike: 'string', connectors: 'object', runtime: 'object',
+  tokenBudgets: 'object', scale: 'string', lateral: 'object', lateralStrike: 'string', connectors: 'object', runtime: 'object', diagnose: 'object',
 };
 for (const k of KEYS) if (!TYPE[k]) throw new Error(`gen-configuration: add a type for new config key "${k}"`);
 
@@ -65,6 +65,7 @@ const READERS = {
   lateral: { files: ['hooks/strike-check.mjs', 'hooks/lateral-inject.mjs'], en: 'lateral-inject and strike-check hooks', it: 'hook lateral-inject e strike-check' },
   lateralStrike: { files: ['hooks/strike-check.mjs'], en: 'strike-check hook', it: 'hook strike-check' },
   connectors: { files: ['hooks/connector-gate.mjs'], en: 'connector-gate hook', it: 'hook connector-gate' },
+  diagnose: { files: ['lib/diagnose-session.mjs'], en: '`foundry transcript slice` and `foundry transcript diagnose` (`maxFieldChars` bounds every excerpt; `export` gates `--out`)', it: '`foundry transcript slice` e `foundry transcript diagnose` (`maxFieldChars` limita ogni estratto; `export` abilita `--out`)' },
   runtime: { files: ['lib/preflight.mjs', 'hooks/guard-bash.mjs', 'hooks/guard-write.mjs', 'hooks/connector-gate.mjs'], en: 'session-start hook (the preflight message); guard-bash, guard-write and connector-gate hooks (the block); `foundry doctor`', it: 'hook session-start (il messaggio del preflight); hook guard-bash, guard-write e connector-gate (il blocco); `foundry doctor`' },
 };
 for (const [k, r] of Object.entries(READERS)) {
@@ -94,6 +95,7 @@ const ALLOWED = {
   lateralStrike: () => expectedOf('lateralStrike'),
   connectors: () => expectedOf('connectors'),
   runtime: () => expectedOf('runtime'),
+  diagnose: () => expectedOf('diagnose'),
 };
 function memExpected(sub) {
   const m = /must be (.*?), got/.exec(issuesFor({ memoryRetrieval: { [sub]: -1 } }).find((x) => x.includes(`memoryRetrieval.${sub}`)) ?? '');

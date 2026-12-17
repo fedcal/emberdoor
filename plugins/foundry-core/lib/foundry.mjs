@@ -259,6 +259,15 @@ const CONFIG_RULES = {
   // M17: the Tier 2 connector gate. Absent means on; only `gate: false` (or enforcement "off")
   // switches it off (fact-0009). toolClasses maps a class to expressions over full mcp__ names.
   connectors: { check: validConnectors, expected: 'an object { "gate": true|false, "toolClasses": { "local"|"read"|"outward"|"irreversible": ["<regex>", ...] } }' },
+  // M100: `foundry transcript`. `maxFieldChars` caps every excerpt it prints (and the whole of a
+  // `slice` line); `export` is false until the person switches it on, and only then may a
+  // diagnosis be written to a file. An unknown sub-key is refused, as for `lateral`.
+  diagnose: {
+    check: (v) => isPlainObject(v) && Object.keys(v).every((k) => k === 'maxFieldChars' || k === 'export')
+      && (v.maxFieldChars === undefined || (Number.isInteger(v.maxFieldChars) && v.maxFieldChars >= 100 && v.maxFieldChars <= 2000))
+      && (v.export === undefined || typeof v.export === 'boolean'),
+    expected: 'an object of the form { "maxFieldChars": 500, "export": false } (maxFieldChars an integer from 100 to 2000)',
+  },
   // M95: the compatibility preflight. An unknown sub-key is refused, as for `lateral`: a typo
   // beside `unsupported` must not look like a setting that is in force.
   runtime: {

@@ -62,6 +62,7 @@ Declared input → output: `session -> fact.v1`.
 |---|---|---|
 | `/foundry-core:audit-agent-surface [--scope user\|project\|all] [--fix] [--json]` | Audit the coding agent's own configuration as an attack surface — permission rules and mode, every hook command and the writability of the script it executes, MCP servers and what they expose, installed plugins and marketplace provenance, and credentials reachable from any of them. Treats settings.json, hooks.json and .mcp.json as executable configuration rather than preferences, because each one runs code the user did not type. | agent configuration -> finding.v1[] + review.v1 |
 | `/foundry-core:contracts list \| validate <schema> <path> \| new <name>` | Work with Foundry I/O contracts — validate an artifact, choose the right schema for a handoff, or add a new contract version. | artifact -> validation result |
+| `/foundry-core:diagnose-session <transcript.jsonl> [--json] [--out <file>]` | Diagnose one finished Claude Code session from its local transcript and Foundry's metrics log. Reports the first failing tool call, the last step that worked, gate decisions, measured cost, repeated calls and unverified completion claims, each citing a file:line; unmeasurable dimensions are listed as not measured, and credentials are redacted. | transcript.jsonl + metrics log -> review.v1 with file:line evidence |
 | `/foundry-core:foundry-init [profile]` | Bootstrap Foundry in a project — create the .foundry state directory, wire settings and CLAUDE.md, pick a profile, and seed memory from what already exists. | project -> .foundry state |
 | `/foundry-core:handoff` | Hand work from one agent or session to the next without dumping context — write the artifact, summarise inside budget, and state what is unresolved. | work -> handoff.v2 |
 | `/foundry-core:memory capture \| recall <query> \| prune \| index` | Capture, recall, curate and prune Foundry project memory. | session -> fact.v1 |
@@ -92,6 +93,7 @@ Declared input → output: `session -> fact.v1`.
 | `PreCompact` | (every occurrence) | `precompact-persist.mjs` | Steers the compaction summariser to keep what the session learned; does not block. |
 | `SessionEnd` | (every occurrence) | `session-end.mjs` | Records one telemetry line locally; no network. |
 | `PostModelSwitch` | (every occurrence) | `model-switch.mjs` | Records one `model_switch` metric; never blocks and never prints. |
+| `PermissionDenied` | (every occurrence) | `permission-denied.mjs` | Records that the auto-mode classifier denied a tool call as a `gate_decision` event (category only, never the command). Never prints and never blocks. |
 <!-- gen:hooks:end -->
 
 ## Configuration

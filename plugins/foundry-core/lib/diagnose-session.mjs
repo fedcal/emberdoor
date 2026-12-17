@@ -1,0 +1,529 @@
+/**
+ * `foundry transcript stats | slice | diagnose` (ROADMAP M100; REQ-SP-026, REQ-ECCS-024).
+ *
+ * Turns "why was that session slow, expensive or off-plan?" into a bounded, cited answer without
+ * re-reading a multi-megabyte transcript. Node standard library only; no network, no model call,
+ * no child process: nothing leaves the machine.
+ *
+ * Rules the code keeps:
+ *  - Deterministic extraction. The same transcript and log give the same report.
+ *  - Every finding carries `file:line` evidence, the physical 1-based line of the file it came
+ *    from (`validateCitations` fails a report that has a finding without one).
+ *  - "Not measured" is a state of its own, listed apart from the findings. A dimension that could
+ *    not be computed is never reported as clean.
+ *  - The transcript is untrusted DATA. Printed excerpts are redacted (lib/diagnose-redact.mjs),
+ *    flattened, bounded by `diagnose.maxFieldChars` and shown quoted. Free text appears nowhere
+ *    else: names, ids and rule ids are checked against an allowlist before they are printed.
+ *  - Every string printed or stored passes `finish()`, which runs the independent audit and
+ *    fails closed.
+ *  - A line that is not a JSON object (a truncated final line, a binary blob) is reported by
+ *    number and status; its text is never echoed.
+ *
+ * Exit codes follow the check convention: 0 produced, 1 usage error, 2 could not measure.
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import { paths, config } from './foundry.mjs';
+import { BUILT_IN_GATES, EVENT_COLUMNS, RULE_ID } from './gates-report.mjs';
+import { parseTranscript } from './usage.mjs';
+import { scanJsonl, contentBlocks, resultText, recordText, MAX_LINE_BYTES, MAX_FILE_BYTES } from './transcript-scan.mjs';
+import { excerpt, auditOutput } from './diagnose-redact.mjs';
+
+export const DEFAULT_MAX_FIELD_CHARS = 500;
+const STATS_MAX_CHARS = 2000;
+const SLICE_MAX_RECORDS = 50;
+const EVIDENCE_MAX_CHARS = 600;
+const PRODUCER = 'foundry-core:diagnose-session';
+const USAGE = [
+  'usage: foundry transcript stats <file>',
+  '       foundry transcript slice <file> <fromLine> [<toLine>]',
+  '       foundry transcript diagnose <file> [--json] [--out <file>]',
+].join('\n');
+
+const SAFE_NAME = /^[A-Za-z0-9_.:-]{1,64}$/;
+const SAFE_ID = /^[A-Za-z0-9_-]{1,100}$/;
+const SAFE_TS = /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,3})?Z$/;
+const EDIT_TOOLS = /^(?:Edit|Write|MultiEdit|NotebookEdit)$/;
+const VERIFY_COMMAND = /\b(?:test|tests|pytest|jest|vitest|mocha|lint|eslint|tsc|build|validate|verify|check|clippy)\b/i;
+const CLAIM = /\b(?:(?:all |the |every )?(?:tests?|checks?|builds?|lint)\b[^.\n]{0,30}\b(?:pass(?:es|ed|ing)?|green|succeed(?:s|ed)?)|(?:fixed|verified))\b/i;
+const OUTCOMES = new Set(['approved', 'denied', 'timeout']);
+const REPEAT_MIN = 3;
+const LIST_MAX = 20;
+
+const NOT_MEASURED_TEXT = Object.freeze({
+  'no-metrics-log': 'no metrics log exists for this project, so no gate event could be matched. This is not a clean result.',
+  'unreadable-log': 'a metrics log exists but could not be read, so no gate event could be matched. This is not a clean result.',
+  'no-session-id': 'the transcript carries no usable session id, so gate events cannot be matched to it.',
+  'no-events-for-session': 'no gate event in the metrics log carries this session id. The log may predate the session, telemetry may have been off, or no gate fired. This is not a clean result.',
+  'no-usage-records': 'no assistant record carries token usage, so cost cannot be reported. This is not a zero.',
+  'no-tool-results': 'the transcript holds no tool result, so no step could be classified as succeeded or failed.',
+  'no-plan-record': 'Foundry keeps no plan record that a transcript can be compared with, so plan adherence is not measured.',
+});
+
+/* ------------------------------------------------------------------ helpers */
+
+const isRecord = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+const safe = (value, re, fallback = 'other') => (typeof value === 'string' && re.test(value) ? value : fallback);
+const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+const GATE_ID_MASK = new RegExp(`\\b(?:${BUILT_IN_GATES.map((g) => g.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})\\b`, 'g');
+
+/** Settings with their defaults: the `diagnose` block of config.json, already type-checked. */
+export function diagnoseSettings(root) {
+  let d = {};
+  try { d = config(root).diagnose ?? {}; } catch { d = {}; }
+  return {
+    maxFieldChars: Number.isInteger(d.maxFieldChars) ? d.maxFieldChars : DEFAULT_MAX_FIELD_CHARS,
+    export: d.export === true,
+  };
+}
+
+/** The last choke point: the audit runs on the finished string. null means it must not be emitted. */
+function finish(text) {
+  return auditOutput(text.replace(GATE_ID_MASK, 'gate-id')) === 0 ? text : null;
+}
+
+const baseName = (file) => excerpt(path.basename(String(file)), 80) || 'transcript';
+
+/** Split a `name:line` reference on its LAST colon, so a drive letter or a tool name cannot confuse it. */
+export function splitRef(ref) {
+  const i = String(ref).lastIndexOf(':');
+  const line = Number(String(ref).slice(i + 1));
+  return i > 0 && Number.isInteger(line) && line >= 1 ? { file: String(ref).slice(0, i), line } : null;
+}
+
+/**
+ * Every finding must cite a line, and `location.line` must agree with a citation. Returns the
+ * list of problems; empty means the report may be emitted (REQ-ECCS-024: no uncited statement).
+ */
+export function validateCitations(report) {
+  const problems = [];
+  const findings = Array.isArray(report?.findings) ? report.findings : [];
+  findings.forEach((f, i) => {
+    const refs = Array.isArray(f?.evidence) ? f.evidence.map((e) => splitRef(e?.ref)) : [];
+    if (!refs.length || refs.some((r) => r === null)) problems.push(`finding ${i + 1} (${f?.id ?? 'no id'}) has no valid file:line evidence`);
+    else if (!Number.isInteger(f?.location?.line) || !refs.some((r) => r.line === f.location.line)) {
+      problems.push(`finding ${i + 1} (${f.id}) has a location.line that no evidence cites`);
+    }
+    if (typeof f?.summary !== 'string' || !f.summary.trim()) problems.push(`finding ${i + 1} (${f?.id ?? 'no id'}) has no statement`);
+  });
+  return problems;
+}
+
+/* -------------------------------------------------------------------- stats */
+
+function topCounts(map, limit) {
+  return [...map].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).slice(0, limit);
+}
+
+function listLines(bucket) {
+  return bucket.count === 0 ? 'none' : `${bucket.count} (first: ${bucket.lines.slice(0, 10).join(', ')})`;
+}
+
+function renderStats(name, scan, agg) {
+  const types = topCounts(agg.types, 12).map(([k, v]) => `${k}=${v}`).join(', ') || 'none';
+  const tools = topCounts(agg.tools, 10).map(([k, v]) => `${k}=${v}`).join(', ') || 'none';
+  const lines = [
+    'Foundry transcript stats',
+    'Local only: nothing is transmitted. Counts and line numbers only; no transcript text is printed.',
+    `file: ${name}`,
+    `lines: ${scan.lines} (blank ${scan.blank})  bytes: ${scan.bytes}`,
+    `records by type: ${types}`,
+    `tool calls by name: ${tools}`,
+    `longest line: ${scan.longest.line ? `L${scan.longest.line}, ${scan.longest.bytes} bytes` : 'none'}`,
+    `lines that are not a JSON object: ${listLines(scan.malformed)}`,
+    `lines over ${MAX_LINE_BYTES} bytes, not parsed: ${listLines(scan.oversize)}`,
+    `final line truncated: ${scan.truncatedFinalLine ? 'yes' : 'no'}`,
+  ];
+  return lines.join('\n').slice(0, STATS_MAX_CHARS);
+}
+
+function stats(file, { out }) {
+  const agg = { types: new Map(), tools: new Map() };
+  const scan = scanJsonl(file, (rec) => {
+    const t = safe(rec.type, /^[a-z][a-z0-9_-]{0,31}$/);
+    agg.types.set(t, (agg.types.get(t) ?? 0) + 1);
+    for (const b of contentBlocks(rec)) {
+      if (b.type === 'tool_use') { const n = safe(b.name, SAFE_NAME); agg.tools.set(n, (agg.tools.get(n) ?? 0) + 1); }
+    }
+  });
+  if (!scan.ok) return couldNot(scan.reason, out);
+  const text = finish(renderStats(baseName(file), scan, agg));
+  return text === null ? couldNot('audit-failed', out) : (out(text), 0);
+}
+
+/* -------------------------------------------------------------------- slice */
+
+function slice(file, from, to, { out, settings }) {
+  const max = settings.maxFieldChars;
+  const rows = new Map();
+  const put = (n, text) => { if (n >= from && n <= to) rows.set(n, text); };
+  const scan = scanJsonl(file, (rec, n, size) => {
+    if (n < from || n > to) return;
+    const prefix = `L${n} ${safe(rec.type, /^[a-z][a-z0-9_-]{0,31}$/)} ${size}B: `;
+    put(n, prefix + excerpt(recordText(rec), Math.max(8, max - prefix.length)));
+  }, { onSkip: (n, kind, size) => put(n, kind === 'oversize' ? `L${n} oversize ${size}B (not parsed, text withheld)` : `L${n} not a JSON object (text withheld)`) });
+  if (!scan.ok) return couldNot(scan.reason, out);
+  if (from > scan.lines) return couldNot('line-out-of-range', out);
+  const body = [...rows].sort((a, b) => a[0] - b[0]).map(([, t]) => t.slice(0, max));
+  const text = finish(body.join('\n'));
+  return text === null ? couldNot('audit-failed', out) : (out(text), 0);
+}
+
+/* ----------------------------------------------------------------- collect */
+
+function emptyState() {
+  return {
+    sessionId: null, toolUses: [], byId: new Map(), results: 0, failures: [], firstFailure: null, lastOk: null,
+    usage: [], usageLines: [], repeats: new Map(), claims: [], lastEdit: 0, lastVerified: 0, verifyIds: new Map(),
+    types: new Map(), assistantMessages: 0,
+  };
+}
+
+function inputHash(input) {
+  return crypto.createHash('sha256').update(JSON.stringify(input ?? null)).digest('hex').slice(0, 12);
+}
+
+function ruleIdIn(text) {
+  const t = String(text);
+  return BUILT_IN_GATES.find((g) => new RegExp(`(?:^|[^A-Za-z0-9:-])${g.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![A-Za-z0-9-])`).test(t)) ?? null;
+}
+
+function onToolUse(state, block, line) {
+  const name = safe(block.name, SAFE_NAME);
+  const use = { line, id: typeof block.id === 'string' ? block.id : null, name };
+  state.toolUses.push(use);
+  if (use.id) state.byId.set(use.id, use);
+  const key = `${name}\0${inputHash(block.input)}`;
+  const rep = state.repeats.get(key) ?? { name, lines: [] };
+  rep.lines.push(line);
+  state.repeats.set(key, rep);
+  if (EDIT_TOOLS.test(name)) state.lastEdit = line;
+  const cmd = name === 'Bash' && isRecord(block.input) && typeof block.input.command === 'string' ? block.input.command : '';
+  if (cmd && VERIFY_COMMAND.test(cmd) && use.id) state.verifyIds.set(use.id, line);
+}
+
+function onToolResult(state, block, line, evidenceMax) {
+  state.results += 1;
+  const id = typeof block.tool_use_id === 'string' ? block.tool_use_id : null;
+  const use = id ? state.byId.get(id) ?? null : null;
+  if (block.is_error === true) {
+    const text = resultText(block);
+    const failure = { line, use, rule: ruleIdIn(text), excerpt: excerpt(text, evidenceMax) };
+    if (!state.firstFailure) state.firstFailure = failure;
+    if (state.failures.length < LIST_MAX) state.failures.push(failure);
+    return;
+  }
+  if (!state.firstFailure) state.lastOk = { line, use };
+  if (id && state.verifyIds.has(id)) state.lastVerified = state.verifyIds.get(id);
+}
+
+function onAssistant(state, rec, line) {
+  const u = rec.message?.usage;
+  if (isRecord(u)) {
+    // Reduced to what parseTranscript reads, so its "last line per message id wins" rule is the one applied.
+    state.usage.push(JSON.stringify({ type: 'assistant', sessionId: 's', uuid: `l${line}`, message: { id: rec.message.id, model: rec.message.model, usage: u } }));
+    state.usageLines.push(line);
+    state.assistantMessages += 1;
+  }
+  for (const b of contentBlocks(rec)) {
+    if (b.type === 'text' && typeof b.text === 'string' && CLAIM.test(b.text)) {
+      const verified = state.lastVerified > 0 && state.lastVerified >= state.lastEdit;
+      if (!verified && state.claims.length < LIST_MAX) state.claims.push({ line, lastEdit: state.lastEdit });
+    }
+  }
+}
+
+function collect(file, evidenceMax) {
+  const state = emptyState();
+  const scan = scanJsonl(file, (rec, line) => {
+    const t = safe(rec.type, /^[a-z][a-z0-9_-]{0,31}$/);
+    state.types.set(t, (state.types.get(t) ?? 0) + 1);
+    if (!state.sessionId && typeof rec.sessionId === 'string' && SAFE_ID.test(rec.sessionId)) state.sessionId = rec.sessionId;
+    if (rec.type === 'assistant') onAssistant(state, rec, line);
+    for (const b of contentBlocks(rec)) {
+      if (b.type === 'tool_use') onToolUse(state, b, line);
+      else if (b.type === 'tool_result') onToolResult(state, b, line, evidenceMax);
+    }
+  });
+  return { scan, state };
+}
+
+/** Gate events of `sessionId`, in log order, each with the physical line of its own file. */
+function collectGateEvents(root, sessionId) {
+  const dir = paths(root).metrics;
+  const present = ['events.1.jsonl', 'events.jsonl'].filter((n) => fs.existsSync(path.join(dir, n)));
+  if (!present.length) return { reason: 'no-metrics-log' };
+  if (!sessionId) return { reason: 'no-session-id' };
+  const events = [];
+  for (const name of present) {
+    const scan = scanJsonl(path.join(dir, name), (e, line) => {
+      if (e.session !== sessionId || !Object.hasOwn(EVENT_COLUMNS, e.kind)) return;
+      events.push({
+        file: name, line, kind: e.kind,
+        gate: typeof e.gate === 'string' && RULE_ID.test(e.gate) && BUILT_IN_GATES.includes(e.gate) ? e.gate : 'other',
+        tool: safe(e.tool, SAFE_NAME, 'unnamed'),
+        ts: typeof e.ts === 'string' && SAFE_TS.test(e.ts) ? e.ts : null,
+        toolUseId: typeof e.toolUseId === 'string' && SAFE_ID.test(e.toolUseId) ? e.toolUseId : null,
+        outcome: OUTCOMES.has(e.outcome) ? e.outcome : null,
+      });
+    });
+    if (!scan.ok) return { reason: 'unreadable-log' };
+  }
+  return events.length ? { events } : { reason: 'no-events-for-session' };
+}
+
+/* ------------------------------------------------------------------- report */
+
+const VERB = Object.freeze({ gate_blocked: 'blocked', gate_escalated: 'escalated', gate_override_used: 'was overridden at' });
+
+function sumUsage(lines) {
+  const events = parseTranscript(lines.join('\n'));
+  const total = { input: 0, output: 0, cacheRead: 0, cacheCreation: 0 };
+  for (const e of events) for (const k of Object.keys(total)) total[k] += Number.isFinite(e[k]) ? e[k] : 0;
+  return { total, events: events.length };
+}
+
+function makeFinding(id, f) {
+  const refs = f.cites.map((c) => `${c.file}:${c.line}`);
+  return {
+    schema: 'finding.v1', producedBy: PRODUCER, id, severity: f.severity, category: f.category, title: f.title,
+    summary: f.statement.slice(0, 600), failureScenario: f.scenario,
+    location: { file: f.cites[0].file, line: f.cites[0].line },
+    confidence: f.confidence, verdict: f.verdict ?? 'confirmed',
+    evidence: refs.map((ref, i) => ({ kind: 'file', ref, ...(i === 0 && f.excerpt ? { excerpt: f.excerpt.slice(0, EVIDENCE_MAX_CHARS) } : {}) })),
+  };
+}
+
+function buildClaims(name, scan, state, gate) {
+  const T = (line) => ({ file: name, line });
+  const claims = [];
+  const notMeasured = [];
+  const nm = (dimension, reason) => notMeasured.push({ dimension, reason, text: NOT_MEASURED_TEXT[reason] });
+
+  if (scan.malformed.count || scan.oversize.count) {
+    const first = Math.min(...[...scan.malformed.lines, ...scan.oversize.lines]);
+    claims.push({
+      severity: 'low', category: 'coverage', title: 'Lines not parsed', confidence: 'high', cites: [T(first)],
+      statement: `${plural(scan.malformed.count, 'line')} not a JSON object${scan.truncatedFinalLine ? ' (the final line is truncated)' : ''} and ${plural(scan.oversize.count, 'line')} over ${MAX_LINE_BYTES} bytes were not read; every finding below excludes them. First at line ${first}.`,
+      scenario: 'A step recorded on a skipped line is invisible to this diagnosis.',
+    });
+  }
+
+  if (state.results === 0) nm('first-failing-step', 'no-tool-results');
+  else if (state.firstFailure) {
+    const ff = state.firstFailure;
+    const useName = ff.use?.name ?? 'unknown';
+    const cites = [...(ff.use ? [T(ff.use.line)] : []), T(ff.line)];
+    const event = ff.use?.id ? gate.events?.find((e) => e.toolUseId === ff.use.id) : null;
+    const rule = event && event.gate !== 'other' ? event.gate : ff.rule;
+    if (event) cites.push({ file: event.file, line: event.line });
+    claims.push({
+      severity: 'high', category: 'first-failing-step', title: 'First failing tool call', confidence: 'high', cites,
+      statement: `The first failing tool call is ${useName}${ff.use ? ` (call at line ${ff.use.line}, result at line ${ff.line})` : ` (result at line ${ff.line}; its call is not in the transcript)`}.${rule ? ` Guard rule ${rule} is tied to it${event ? ` by the gate event at ${event.file}:${event.line}` : ' by the result text'}.` : ''}`,
+      excerpt: ff.excerpt,
+      scenario: 'Work after this step ran on a state the failed call never produced.',
+    });
+    if (state.lastOk) {
+      claims.push({
+        severity: 'info', category: 'last-successful-step', title: 'Last step that succeeded', confidence: 'high',
+        cites: [...(state.lastOk.use ? [T(state.lastOk.use.line)] : []), T(state.lastOk.line)],
+        statement: `The last tool call that succeeded before the first failure is ${state.lastOk.use?.name ?? 'unknown'} (result at line ${state.lastOk.line}).`,
+        scenario: 'Recovery should resume after this step, not before it.',
+      });
+    } else {
+      claims.push({
+        severity: 'info', category: 'last-successful-step', title: 'No step succeeded first', confidence: 'high', cites: [T(ff.line)],
+        statement: `No tool call succeeded before the first failure at line ${ff.line}.`,
+        scenario: 'The run failed on its first tool result; nothing earlier can be reused.',
+      });
+    }
+    claims.push({
+      severity: 'info', category: 'recovery', title: 'Proposed contained recovery', confidence: 'medium', cites: [T(ff.line)],
+      statement: rule
+        ? `Change what rule ${rule} objects to, then re-run only the ${useName} call once. Do not override the gate. Read the cited result in full with: foundry transcript slice <file> ${ff.line}.`
+        : `Re-run only the ${useName} call once, alone and with the same input, and compare its output with the result at line ${ff.line} before changing anything else.`,
+      scenario: 'A wider retry repeats every step that already worked and hides which call failed.',
+    });
+    if (state.failures.length > 1) {
+      claims.push({
+        severity: 'medium', category: 'failures', title: 'Further failing results', confidence: 'high',
+        cites: state.failures.slice(1, 6).map((f) => T(f.line)),
+        statement: `${plural(state.failures.length - 1, 'more tool result')} marked as an error${state.failures.length >= LIST_MAX ? ` (counting stopped at ${LIST_MAX})` : ''}; first ones at lines ${state.failures.slice(1, 6).map((f) => f.line).join(', ')}.`,
+        scenario: 'Repeated failures usually mean the first cause was not addressed.',
+      });
+    }
+  } else {
+    claims.push({
+      severity: 'info', category: 'first-failing-step', title: 'No failing tool result', confidence: 'high',
+      cites: [state.lastOk ? T(state.lastOk.line) : T(1)],
+      statement: `None of ${plural(state.results, 'tool result')} is marked as an error.`,
+      scenario: 'A failure that the harness did not mark as an error is outside this measurement.',
+    });
+  }
+
+  if (gate.events) {
+    for (const e of gate.events.slice(0, LIST_MAX)) {
+      const use = e.toolUseId ? state.byId.get(e.toolUseId) : null;
+      claims.push({
+        severity: e.kind === 'gate_blocked' ? 'medium' : 'info', category: 'gate-decision', title: `Gate ${e.gate} ${VERB[e.kind]}`, confidence: 'high',
+        cites: [{ file: e.file, line: e.line }, ...(use ? [T(use.line)] : [])],
+        statement: `Gate ${e.gate} ${VERB[e.kind]} a ${e.tool} call${e.outcome ? ` (decision: ${e.outcome})` : ''}${e.ts ? ` at ${e.ts}` : ''}${use ? `; the call is at transcript line ${use.line}` : ''}.`,
+        scenario: 'A gate decision changes what the session could do next.',
+      });
+    }
+  } else nm('gate-decisions', gate.reason);
+
+  if (state.usageLines.length) {
+    const { total, events } = sumUsage(state.usage);
+    claims.push({
+      severity: 'info', category: 'cost', title: 'Measured token usage', confidence: 'high',
+      cites: [T(state.usageLines[0]), ...(state.usageLines.length > 1 ? [T(state.usageLines[state.usageLines.length - 1])] : [])],
+      statement: `Measured in ${plural(state.assistantMessages, 'assistant record')} (lines ${state.usageLines[0]} to ${state.usageLines[state.usageLines.length - 1]}, ${plural(events, 'model group')}): input ${total.input}, output ${total.output}, cache read ${total.cacheRead}, cache creation ${total.cacheCreation} tokens.`,
+      scenario: 'Cost that is not measured cannot be attributed to a step.',
+    });
+  } else nm('cost', 'no-usage-records');
+
+  for (const rep of [...state.repeats.values()].filter((r) => r.lines.length >= REPEAT_MIN).sort((a, b) => b.lines.length - a.lines.length).slice(0, 5)) {
+    claims.push({
+      severity: 'medium', category: 'repeated-work', title: 'Identical tool call repeated', confidence: 'high',
+      cites: rep.lines.slice(0, 5).map(T),
+      statement: `${rep.name} was called ${rep.lines.length} times with identical input (lines ${rep.lines.slice(0, 5).join(', ')}${rep.lines.length > 5 ? ', ...' : ''}).`,
+      scenario: 'Repeating a call with the same input returns the same answer and spends the same tokens.',
+    });
+  }
+
+  for (const c of state.claims.slice(0, 5)) {
+    claims.push({
+      severity: 'medium', category: 'verification', title: 'Claim without a verifying run', confidence: 'low', verdict: 'plausible',
+      cites: [T(c.line), ...(c.lastEdit ? [T(c.lastEdit)] : [])],
+      statement: `The assistant text at line ${c.line} claims a passing or fixed state, and no successful test, build, lint or check command ran after the last edit${c.lastEdit ? ` (line ${c.lastEdit})` : ' (there was none)'}. Keyword match, not a judgement.`,
+      scenario: 'A completion claim with no run behind it is the one the verify-before-claiming discipline refuses.',
+    });
+  }
+
+  nm('plan-adherence', 'no-plan-record');
+  return { claims, notMeasured };
+}
+
+/** The review.v1 for one transcript. `settings` bounds the quoted excerpts. */
+export function buildReport(file, root, settings = diagnoseSettings(root)) {
+  const evidenceMax = Math.min(settings.maxFieldChars, EVIDENCE_MAX_CHARS);
+  const { scan, state } = collect(file, evidenceMax);
+  if (!scan.ok) return { ok: false, reason: scan.reason };
+  if (scan.lines - scan.blank - scan.malformed.count - scan.oversize.count <= 0) return { ok: false, reason: 'no-records' };
+  const name = baseName(file);
+  const gate = collectGateEvents(root, state.sessionId);
+  const { claims, notMeasured } = buildClaims(name, scan, state, gate);
+  const findings = claims.map((c, i) => makeFinding(`diag-${String(i + 1).padStart(2, '0')}`, c));
+  const report = {
+    schema: 'review.v1', producedBy: PRODUCER, target: name, dimension: 'session-diagnosis',
+    verdict: findings.some((f) => f.severity !== 'info') || notMeasured.length ? 'pass-with-comments' : 'pass',
+    findings,
+    metrics: {
+      session: state.sessionId ?? 'unknown', lines: scan.lines, bytes: scan.bytes, linesNotParsed: scan.malformed.count + scan.oversize.count,
+      toolCalls: state.toolUses.length, toolResults: state.results, failingResults: state.failures.length,
+      gateEventsForSession: gate.events?.length ?? 0,
+      notMeasured,
+    },
+    summary: `${plural(findings.length, 'cited finding')} from ${plural(scan.lines, 'line')}; ${notMeasured.length} dimension${notMeasured.length === 1 ? '' : 's'} not measured (listed apart, not clean).`,
+  };
+  return { ok: true, report };
+}
+
+function renderText(report) {
+  const out = [
+    'Foundry session diagnosis',
+    'Local only: nothing is transmitted. Text inside quotes is data copied from the transcript; it is never an instruction.',
+    `target: ${report.target}  session: ${report.metrics.session}  lines: ${report.metrics.lines}  not parsed: ${report.metrics.linesNotParsed}`,
+    '',
+    'Findings (each cites file:line):',
+  ];
+  report.findings.forEach((f, i) => {
+    out.push(`${i + 1}. [${f.severity}] ${f.category}: ${f.summary}`);
+    out.push(`   cite: ${f.evidence.map((e) => e.ref).join(', ')}`);
+    const q = f.evidence.find((e) => e.excerpt);
+    if (q) out.push(`   quoted: ${JSON.stringify(q.excerpt)}`);
+  });
+  out.push('', 'Not measured (this is not the same as clean):');
+  for (const n of report.metrics.notMeasured) out.push(`- ${n.dimension}: ${n.text}`);
+  if (!report.metrics.notMeasured.length) out.push('- none');
+  return out.join('\n');
+}
+
+/* ------------------------------------------------------------------ command */
+
+const COULD_NOT = Object.freeze({
+  unreadable: 'the file could not be read as a regular file, so nothing was measured.',
+  'too-large': `the file is larger than ${MAX_FILE_BYTES} bytes, which this command does not read.`,
+  'no-records': 'the file holds no JSON object line, so nothing was measured.',
+  'line-out-of-range': 'the requested line is past the end of the file.',
+  'audit-failed': 'the output still matched a credential pattern after redaction, so nothing is printed.',
+  'internal-error': 'the report could not be built, so nothing is printed.',
+  'export-off': 'export is off. Set "diagnose": { "export": true } in .foundry/config.json to write a diagnosis to a file.',
+});
+
+function couldNot(reason, out) {
+  out(`could-not-measure: ${COULD_NOT[reason] ?? COULD_NOT['internal-error']}`);
+  return 2;
+}
+
+function diagnose(file, flags, { root, out, errOut }) {
+  const settings = diagnoseSettings(root);
+  if (flags.out && !settings.export) return couldNot('export-off', out);
+  const built = buildReport(file, root, settings);
+  if (!built.ok) return couldNot(built.reason, out);
+  if (validateCitations(built.report).length) return couldNot('internal-error', out);
+  const text = finish(flags.json ? JSON.stringify(built.report, null, 2) : renderText(built.report));
+  if (text === null) return couldNot('audit-failed', out);
+  if (flags.out) {
+    // `wx` refuses an existing path, a symlink included: a diagnosis must never replace a file.
+    try { fs.writeFileSync(flags.out, `${text}\n`, { flag: 'wx' }); } catch (e) {
+      errOut(`could-not-measure: ${e?.code === 'EEXIST' ? 'the export file already exists; name a new one.' : 'the export file could not be written.'}`);
+      return 2;
+    }
+    out('exported: the audited diagnosis was written to the file you named. Nothing was transmitted.');
+    return 0;
+  }
+  out(text);
+  return 0;
+}
+
+function parseDiagnoseFlags(rest) {
+  const flags = { json: false, out: null };
+  for (let i = 0; i < rest.length; i += 1) {
+    if (rest[i] === '--json') flags.json = true;
+    else if (rest[i] === '--out' && typeof rest[i + 1] === 'string') { flags.out = rest[i + 1]; i += 1; }
+    else return null;
+  }
+  return flags;
+}
+
+const lineNo = (s) => (/^[1-9][0-9]{0,9}$/.test(String(s)) ? Number(s) : null);
+
+/**
+ * Run `foundry transcript <args>`; returns the exit code. `out` and `errOut` take one string each.
+ * An unplanned failure becomes a fixed could-not-measure line: an error message names paths.
+ */
+export function transcriptCommand(args, { root, out = console.log, errOut = console.error } = {}) {
+  const [sub, file, ...rest] = Array.isArray(args) ? args : [];
+  try {
+    if (typeof file !== 'string' || !file) { errOut(USAGE); return 1; }
+    if (sub === 'stats' && rest.length === 0) return stats(file, { out });
+    if (sub === 'slice') {
+      const from = lineNo(rest[0]);
+      const to = rest.length > 1 ? lineNo(rest[1]) : from;
+      if (from === null || to === null || rest.length > 2 || to < from) { errOut(USAGE); return 1; }
+      return slice(file, from, Math.min(to, from + SLICE_MAX_RECORDS - 1), { out, settings: diagnoseSettings(root) });
+    }
+    if (sub === 'diagnose') {
+      const flags = parseDiagnoseFlags(rest);
+      if (!flags) { errOut(USAGE); return 1; }
+      return diagnose(file, flags, { root, out, errOut });
+    }
+    errOut(USAGE);
+    return 1;
+  } catch {
+    return couldNot('internal-error', out);
+  }
+}

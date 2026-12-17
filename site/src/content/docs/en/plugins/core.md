@@ -66,6 +66,7 @@ deliberately rather than installing `full`.
 |---|---|---|
 | `audit-agent-surface` | `/foundry-core:audit-agent-surface [--scope user\|project\|all] [--fix] [--json]` | `/foundry-core:audit-agent-surface --scope project --json` |
 | `contracts` | `/foundry-core:contracts list \| validate <schema> <path> \| new <name>` | `/foundry-core:contracts validate adr.v1 .foundry/blackboard/w1/solution-architect.json` |
+| `diagnose-session` | `/foundry-core:diagnose-session <transcript.jsonl> [--json] [--out <file>]` | `/foundry-core:diagnose-session ~/.claude/projects/my-project/session.jsonl --json` |
 | `foundry-init` | `/foundry-core:foundry-init [profile]` | `/foundry-core:foundry-init angular-spring-enterprise` |
 | `handoff` | `/foundry-core:handoff` (no arguments) | `/foundry-core:handoff` |
 | `memory` | `/foundry-core:memory capture \| recall <query> \| prune \| index` | `/foundry-core:memory recall retry policy` |
@@ -77,6 +78,7 @@ deliberately rather than installing `full`.
 |---|---|---|
 | `audit-agent-surface` | Use before trusting a machine with autonomous work, after installing a plugin or MCP server from anywhere, when permission mode has been loosened, or as a periodic check. Not for auditing application code, dependencies or infrastructure. | agent configuration -> finding.v1[] + review.v1 |
 | `contracts` | Use when writing to the blackboard, when a contract validation error appears, or when designing a new agent's output. | artifact -> validation result |
+| `diagnose-session` | Use when a session was slow, expensive, stuck or ignored its plan. Not for debugging code or billing; nothing leaves the machine. | transcript.jsonl + metrics log -> review.v1 with file:line evidence |
 | `foundry-init` | Use when a project has no .foundry directory yet, when `foundry doctor` reports missing state, or when the user asks to set up Foundry here. | project -> .foundry state |
 | `handoff` | Use when finishing a delegated task, ending a wave, or pausing work that someone else will resume. | work -> handoff.v2 |
 | `memory` | Use when a decision or constraint has just been established, when you need to know what was decided before, or when the memory index exceeds its token budget. | session -> fact.v1 |
@@ -88,6 +90,7 @@ deliberately rather than installing `full`.
 |---|---|---|---|---|---|---|
 | `audit-agent-surface` | `sonnet` | `medium` | you or Claude | all tools |  | no |
 | `contracts` | `haiku` | `low` | you or Claude | all tools |  | no |
+| `diagnose-session` | `sonnet` | `medium` | you or Claude | all tools |  | no |
 | `foundry-init` | inherited | inherited | you only | all tools |  | no |
 | `handoff` | `haiku` | `low` | you or Claude | all tools |  | no |
 | `memory` | inherited | inherited | you or Claude | all tools |  | no |
@@ -122,6 +125,7 @@ Claude Code reads `agent` together with `context: fork`. Where the Forks column 
 | `PreCompact` | (every occurrence) | `precompact-persist.mjs` | 20 s |  | Steers the compaction summariser to keep what the session learned; does not block. |
 | `SessionEnd` | (every occurrence) | `session-end.mjs` | 5 s |  | Records one telemetry line locally; no network. |
 | `PostModelSwitch` | (every occurrence) | `model-switch.mjs` | 5 s |  | Records one `model_switch` metric; never blocks and never prints. |
+| `PermissionDenied` | (every occurrence) | `permission-denied.mjs` | 10 s |  | Records that the auto-mode classifier denied a tool call as a `gate_decision` event (category only, never the command). Never prints and never blocks. |
 <!-- gen:hooks:end -->
 
 ## What else it ships

@@ -125,7 +125,7 @@ missing any of them will not run it correctly.
 | `dependencies` in `plugin.json` | every vertical | Each vertical declares `foundry-core`, so installing one pulls the kernel |
 | `bin/` added to PATH | `foundry-core` | Puts `bin/foundry.mjs` within reach. Claude Code adds the directory, not a shim, so the name on PATH is `foundry.mjs` — see [CLI](/foundry/en/reference/cli/) |
 | `mcpServers` merged from `.mcp.json` | `foundry-core` | Registers the `foundry` MCP server |
-| `hooks` merged from `hooks/hooks.json` | `foundry-core` | Registers the fourteen hook scripts |
+| `hooks` merged from `hooks/hooks.json` | `foundry-core` | Registers the fifteen hook scripts |
 | `workflows/` | `foundry-core` | Three dynamic workflows |
 | `outputStyles` from `output-styles/` | `foundry-core` | Three output styles |
 | `metadata` free-form object | every plugin | Carries `foundry.vertical` and `foundry.contracts` |

@@ -7,7 +7,7 @@ last_reviewed: "2026-12-08"
 ---
 
 <!-- gen:summary -->
-`foundry-core` registers 14 hook scripts on 11 events in `plugins/foundry-core/hooks/hooks.json`, in 17 entries (`guard-bash.mjs` is registered four times: `Bash` and `PowerShell`, each on `PreToolUse` and `PreSkillShellCommand`). Every entry that sets `onFailure: "block"` is a gate: `guard-bash.mjs`, `guard-write.mjs`, `connector-gate.mjs`.
+`foundry-core` registers 15 hook scripts on 12 events in `plugins/foundry-core/hooks/hooks.json`, in 18 entries (`guard-bash.mjs` is registered four times: `Bash` and `PowerShell`, each on `PreToolUse` and `PreSkillShellCommand`). Every entry that sets `onFailure: "block"` is a gate: `guard-bash.mjs`, `guard-write.mjs`, `connector-gate.mjs`.
 <!-- /gen:summary -->
 
 All entries use hook *exec form* (`command` + `args`, never a shell pipeline), so they run unmodified on Linux, macOS and Windows.
@@ -36,6 +36,7 @@ Five of them can block. The rest inject context or record a metric.
 | `PreCompact` | all | `precompact-persist.mjs` | 20 s | — |
 | `SessionEnd` | all | `session-end.mjs` | 5 s | — |
 | `PostModelSwitch` | all | `model-switch.mjs` | 5 s | — |
+| `PermissionDenied` | all | `permission-denied.mjs` | 10 s | — |
 <!-- /gen:events -->
 
 Every guard reads `.foundry/config.json`. When `enforcement` is `off`, every guard returns no

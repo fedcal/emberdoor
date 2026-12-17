@@ -116,16 +116,16 @@ Senza nome elenca i cinque profili. Il comando rifiuta di girare fuori da un rep
 
 ## Che cosa c'è nel repository
 
-Tredici plugin, 81 agenti, 84 skill e quindici schemi di contratto. La vetrina è `foundry-core` (kernel: gate, contratti, memoria governata, server MCP, CLI), `foundry-dev` e `foundry-quality`. Ogni altro plugin è un'estensione, elencata nella [pagina Estensioni](https://fedcal.github.io/foundry/it/plugins/extensions/). Ogni plugin dichiara `dependencies: [foundry-core]`.
+Tredici plugin, 81 agenti, 85 skill e quindici schemi di contratto. La vetrina è `foundry-core` (kernel: gate, contratti, memoria governata, server MCP, CLI), `foundry-dev` e `foundry-quality`. Ogni altro plugin è un'estensione, elencata nella [pagina Estensioni](https://fedcal.github.io/foundry/it/plugins/extensions/). Ogni plugin dichiara `dependencies: [foundry-core]`.
 
 Dalla radice del repository, ogni comando produce il numero accanto:
 
 ```bash
 ls plugins | wc -l                      # 13 plugins
 ls -d plugins/*/agents/* | wc -l        # 81 agents
-ls -d plugins/*/skills/* | wc -l        # 84 skills
+ls -d plugins/*/skills/* | wc -l        # 85 skills
 ls plugins/foundry-core/schemas | wc -l # 15 schemas
-node --test 'plugins/*/test/*.test.mjs' # 2669 tests, 0 failures
+node --test 'plugins/*/test/*.test.mjs' # 2762 tests, 0 failures
 ```
 
 Il conteggio dei test è stato misurato il 2026-12-08 (macOS, Node v26.13.1, 19 s). La CI gira su Linux, Windows e macOS. I test che passano mostrano che i gate fanno ciò per cui sono scritti. Non mostrano che i gate migliorino gli esiti: non esiste alcuna esecuzione sugli esiti.
