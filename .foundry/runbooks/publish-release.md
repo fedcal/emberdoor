@@ -351,6 +351,7 @@ release.
 
 ```bash
 git -C "$MAIN" merge --ff-only origin/main
+git -C "$MAIN" fetch --tags origin              # the per-plugin tags were made by the Release workflow
 claude plugin marketplace update foundry
 claude plugin update <plugin>@foundry          # once per installed plugin, e.g. foundry-core@foundry
 ```
@@ -358,6 +359,13 @@ claude plugin update <plugin>@foundry          # once per installed plugin, e.g.
 Expected: the fast-forward succeeds; the update prints the new version for each plugin (12 went
 0.2.10 to 0.3.0 on 2026-12-08). A plugin reported as "not installed" is not an error. Restart Claude
 Code to apply it.
+
+Trap (issue #255, cause found on 0.3.2): when the marketplace source is this checkout (a `directory`
+source), Claude Code resolves the verticals' `foundry-core` range against the checkout's **local** tags.
+The thirteen `<plugin>--vX.Y.Z` tags are created on GitHub by the Release workflow, after any earlier
+fetch, so without `fetch --tags` the kernel stays one version behind: `already at the latest version
+satisfying ^0.3.0 (0.3.1 …)`. Check with `claude plugin list --json`: the kernel's `installPath` must
+end in the new version.
 
 Local note, not a release step and not part of the product: on the maintainer's machine a turn-limit
 override is re-applied to the plugin cache after each update, with
