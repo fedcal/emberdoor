@@ -34,13 +34,11 @@ git ls-files docs/ | while read -r f; do
 done | sort | head -40
 ```
 
-### Orphans — files not referenced by any other file
+### Orphans, broken internal links and anchors (check 6)
 ```bash
-for f in $(git ls-files 'docs/**/*.md'); do
-  base=$(basename "$f" .md)
-  grep -rqlE "\(.*${base}(\.md)?[)#]" docs/ || echo "ORPHAN $f"
-done
+node ${CLAUDE_SKILL_DIR}/scripts/doc-consistency.mjs docs
 ```
+Configuration, exit codes and limits: `doc-consistency.md`.
 
 ### Hand-maintained reference tables (check 4)
 ```bash
