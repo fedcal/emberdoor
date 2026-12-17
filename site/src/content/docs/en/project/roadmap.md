@@ -12,7 +12,7 @@ This page is generated from [`ROADMAP.md`](https://github.com/fedcal/foundry/blo
 ## How to read this roadmap
 
 1. Foundry has one maintainer, and this page shows what the maintainer plans to build.
-2. A milestone is one deliverable with an id such as `M82`; phases and tracks group milestones (140 milestones today).
+2. A milestone is one deliverable with an id such as `M82`; phases and tracks group milestones (147 milestones today).
 3. A milestone lists its exit criteria as boxes. A box is ticked only when the work is merged on `main`.
 4. A milestone is done when every one of its boxes is ticked.
 5. A target such as `0.3.4` is the release a milestone is expected to ship in. It states an order, not a date.
@@ -20,14 +20,14 @@ This page is generated from [`ROADMAP.md`](https://github.com/fedcal/foundry/blo
 
 ### What ids, targets and boxes mean
 
-- **Milestone ids** (M01–M140) are stable: an id is never renumbered or reused. A milestone that dies moves to "Not now" with its reason. Ids that start with E and V name evidence items and validation tests, not milestones.
+- **Milestone ids** (M01–M140, M145–M151) are stable: an id is never renumbered or reused. A milestone that dies moves to "Not now" with its reason. Ids that start with E and V name evidence items and validation tests, not milestones.
 - **Targets** are version numbers (the minor rolls over after patch 10, and a version no longer marks a phase), an ordinal for Track V, or "unassigned" with the decision that orders the milestone. Each milestone reached is a patch release, so an unplanned fix shifts the targets after it. Cite a milestone by its id.
 - **Boxes** are lines that start with `- [x]` (met, with the figure or command output that met it) or `- [ ]` (not met). A partly met box says which part is done.
 - **Status** on this page comes only from a milestone's boxes and headings: done, in progress with the count, not started, or reserved while a milestone has no criteria yet.
 
 ## Progress
 
-87 of 814 exit-criteria boxes are ticked (11%).
+87 of 863 exit-criteria boxes are ticked (10%).
 
 The count follows the roadmap's own rule: every line that starts, after optional spaces, with `- [x]` or `- [ ]`, counted under the `### 5.n` heading it follows. Gate boxes belong to their section, so the milestone column is lower than the section column.
 
@@ -49,17 +49,18 @@ The count follows the roadmap's own rule: every line that starts, after optional
 | 5.17 Revision 2j milestones: adopting an existing repository (M137–M138) | 0 | 26 | 0% | 0 / 26 |
 | 5.18 Revision 2k milestone: adapting to a platform update (M139) | 0 | 10 | 0% | 0 / 10 |
 | 5.19 Revision 2l milestone: proof that a passing run means something (M140) | 0 | 5 | 0% | 0 / 5 |
-| **All of section 5** | **87** | **814** | **11%** | **81 / 757** |
+| 5.20 Revision 2n milestones: visual design and engineering craft (M145–M151) | 0 | 49 | 0% | 0 / 49 |
+| **All of section 5** | **87** | **863** | **10%** | **81 / 806** |
 
 ## Being worked on now
 
-128 of 140 milestones are current work. The start-now table of ROADMAP.md (section 5.14.1) is the one place that says so; whether a milestone is finished is read from its boxes, not from that table.
+128 of 147 milestones are current work. The start-now table of ROADMAP.md (section 5.14.1) is the one place that says so; whether a milestone is finished is read from its boxes, not from that table.
 
 | Order | Milestones | Count |
 | --- | --- | --- |
 | current work | M01–M62, M66, M68–M104, M106, M107, M109–M134 | 128 |
 | later, ordered by its own gate or trigger | M63–M65, M67, M105 | 5 |
-| order is an open question | M135–M140 | 6 |
+| order is an open question | M135–M140, M145–M151 | 13 |
 | after the token measurement of M107 | M108 | 1 |
 
 ### What orders the current work
@@ -81,7 +82,7 @@ The P0 set, marked in the milestone headings: M92–M95, M100.
 
 ## Milestones
 
-140 milestones (M01–M140), grouped by the section of ROADMAP.md that holds them. The issue link searches GitHub issues whose title starts with the id; a milestone with no match has not been synced yet. The section link opens the milestone in ROADMAP.md.
+147 milestones (M01–M140, M145–M151), grouped by the section of ROADMAP.md that holds them. The issue link searches GitHub issues whose title starts with the id; a milestone with no match has not been synced yet. The section link opens the milestone in ROADMAP.md.
 
 ### 5.3 Phase 1: Foundation
 
@@ -314,6 +315,20 @@ The P0 set, marked in the milestone headings: M92–M95, M100.
 | --- | --- | --- | --- | --- | --- | --- |
 | <a id="m140"></a>**M140** | Proof that a passing run means something | not started, 0 of 5 | order is an open question | unassigned (order: Q170) | [M94](#m94), [M95](#m95) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M140+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m140--proof-that-a-passing-run-means-something--target-unassigned-order-q170) |
 
+### 5.20 Revision 2n milestones: visual design and engineering craft (M145–M151)
+
+7 milestones; 0 of 49 milestone boxes ticked.
+
+| Id | Milestone | Status | Order | Target | Depends on | GitHub |
+| --- | --- | --- | --- | --- | --- | --- |
+| <a id="m145"></a>**M145** | Palettes and state colours, the first slice | not started, 0 of 8 | order is an open question | unassigned (D120, D121; order: Q180) | [M146](#m146), [M147](#m147), [M151](#m151) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M145+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m145--palettes-and-state-colours-the-first-slice--target-unassigned-d120-d121-order-q180) |
+| <a id="m146"></a>**M146** | The rest of colour: logos, briefs, chart series, domain states | not started, 0 of 8 | order is an open question | unassigned (D120; order: Q180) | [M145](#m145), [M94](#m94), [M128](#m128) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M146+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m146--the-rest-of-colour-logos-briefs-chart-series-domain-states--target-unassigned-d120-order-q180) |
+| <a id="m147"></a>**M147** | Visual styles as recipes, glassmorphism first | not started, 0 of 6 | order is an open question | unassigned (D120; order: Q180) | [M145](#m145) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M147+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m147--visual-styles-as-recipes-glassmorphism-first--target-unassigned-d120-order-q180) |
+| <a id="m148"></a>**M148** | Mobile first and responsive, checked on a page | not started, 0 of 6 | order is an open question | unassigned (D120; order: Q180) | [M94](#m94), [M151](#m151) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M148+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m148--mobile-first-and-responsive-checked-on-a-page--target-unassigned-d120-order-q180) |
+| <a id="m149"></a>**M149** | Reuse before writing | not started, 0 of 6 | order is an open question | unassigned (D120; order: Q180) | [M94](#m94), [M137](#m137), [M107](#m107) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M149+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m149--reuse-before-writing--target-unassigned-d120-order-q180) |
+| <a id="m150"></a>**M150** | Choosing a software pattern | not started, 0 of 7 | order is an open question | unassigned (D120; order: Q180) | [M149](#m149) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M150+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m150--choosing-a-software-pattern--target-unassigned-d120-order-q180) |
+| <a id="m151"></a>**M151** | The existing design and frontend assets, strengthened | not started, 0 of 8 | order is an open question | unassigned (D121; order: Q180) | [M147](#m147), [M150](#m150), [M94](#m94), [M104](#m104) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M151+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m151--the-existing-design-and-frontend-assets-strengthened--target-unassigned-d121-order-q180) |
+
 ## Not now
 
 41 items are deliberately not planned now, each with its reason and the condition that reopens it, as section 9 of ROADMAP.md records them. A row marked as superseded says so in its own text.
@@ -364,4 +379,4 @@ The P0 set, marked in the milestone headings: M92–M95, M100.
 
 ## Open questions
 
-61 questions are open. Each is stated as a question with the milestone it blocks; none is answered until the maintainer answers it. They are listed in [section 7.2 of ROADMAP.md](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#72-maintainer-decisions-and-remaining-open-questions).
+67 questions are open. Each is stated as a question with the milestone it blocks; none is answered until the maintainer answers it. They are listed in [section 7.2 of ROADMAP.md](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#72-maintainer-decisions-and-remaining-open-questions).
