@@ -8,14 +8,14 @@ last_reviewed: "2026-12-08"
 
 Foundry declares a `model:` and an `effort:` on every agent. The facts behind those two words live
 in one data file, `plugins/foundry-core/data/models.json`, read from the vendor pages on
-**2026-11-30** (Claude Code 2.1.332). It holds no price: prices live only in `pricing.json`, owned by
+**2026-12-17** (Claude Code 2.1.352); entries not re-read that day keep their own older date. It holds no price: prices live only in `pricing.json`, owned by
 `foundry-economics`. Where a source did not settle a fact, the file says `[UNVERIFIED]`.
 
 <!-- gen:models:start -->
 
 ## Registry contents
 
-Generated from `plugins/foundry-core/data/models.json` (schema `models.v1`, checked 2026-11-30, Claude Code 2.1.332). **The registry expires on 2027-02-28**: after that date `foundry models audit` reports it as expired and exits 2 until someone re-reads the sources and bumps both dates.
+Generated from `plugins/foundry-core/data/models.json` (schema `models.v1`, checked 2026-12-17, Claude Code 2.1.352). **The registry expires on 2027-02-28**: after that date `foundry models audit` reports it as expired and exits 2 until someone re-reads the sources and bumps both dates.
 
 ### Aliases
 
@@ -23,7 +23,7 @@ Generated from `plugins/foundry-core/data/models.json` (schema `models.v1`, chec
 |---|---|---|---|
 | `opus` | `claude-opus-5-5` | 2.1.280 | Opus 5.5 on all providers (model-config) |
 | `best` | `claude-opus-5-5` | 2.1.321 | same as opus |
-| `sonnet` | `claude-sonnet-5-5` | 2.1.284 | On bedrock-runtime `sonnet` is claude-sonnet-4-5-20250929, whose retirement date is 2026-11-30. Pin an id or set ANTHROPIC_DEFAULT_SONNET_MODEL there. |
+| `sonnet` | `claude-sonnet-5-5` | 2.1.284 | On bedrock-runtime `sonnet` is still claude-sonnet-4-5-20250929, which Anthropic retired on its own platforms on 2026-11-30 and which Bedrock serves as a deprecated model. Pin an id or set ANTHROPIC_DEFAULT_SONNET_MODEL there. |
 | `haiku` | `claude-haiku-5-5` | 2.1.293 | Haiku 4.5 has no effort parameter, so `effort: low` on a `haiku` agent takes effect only where haiku is Haiku 5.5 (Anthropic API). |
 | `fable` | `claude-fable-5-2` | 2.1.321 | Requires 30-day data retention; not available under Legacy zero data retention without Anthropic's express authorisation (S6). Returns 400 on forced tool use (tool_choice any or tool) (S6). |
 | `inherit` | - | - | Not a model: the agent takes its caller's model. A subagent started from a workflow resolves it against that workflow's model; this is not documented separately and is unverified. |
@@ -47,11 +47,10 @@ Generated from `plugins/foundry-core/data/models.json` (schema `models.v1`, chec
 | `claude-opus-4-6` | legacy | 1000000 | 128000 | low, medium, high, max | - | 2027-02-05 |
 | `claude-sonnet-4-6` | legacy | 1000000 | 128000 | low, medium, high, max | - | 2027-02-17 |
 | `claude-haiku-4-5-20251001` | legacy | 200000 | 64000 | - | - | 2026-10-15 |
-| `claude-opus-4-5-20251101` | deprecated | - | - | - | - | 2027-01-22 |
-| `claude-sonnet-4-5-20250929` | deprecated | - | - | - | - | 2026-11-30 |
+| `claude-opus-4-5-20251101` | deprecated | 200000 | 64000 | - | - | 2027-01-22 |
 | `claude-mythos-preview` | deprecated | - | - | - | - | - |
 
-Retired ids still listed (a pinned agent on one fails the audit): `claude-opus-4-1-20250805`, `claude-opus-4-20250514`, `claude-sonnet-4-20250514`, `claude-3-haiku-20240307`, `claude-3-5-haiku-20241022`, `claude-3-7-sonnet-20250219`, `claude-3-opus-20240229`, `claude-3-5-sonnet-20241022`, `claude-3-5-sonnet-20240620`, `claude-3-sonnet-20240229`.
+Retired ids still listed (a pinned agent on one fails the audit): `claude-sonnet-4-5-20250929`, `claude-opus-4-1-20250805`, `claude-opus-4-20250514`, `claude-sonnet-4-20250514`, `claude-3-haiku-20240307`, `claude-3-5-haiku-20241022`, `claude-3-7-sonnet-20250219`, `claude-3-opus-20240229`, `claude-3-5-sonnet-20241022`, `claude-3-5-sonnet-20240620`, `claude-3-sonnet-20240229`.
 
 Agent frontmatter `effort` accepts `low`, `medium`, `high`, `xhigh`, `max`; the `effortLevel` setting accepts `low`, `medium`, `high`, `xhigh`.
 
