@@ -88,8 +88,9 @@ function scanMarkup(file, raw) {
 function scanStyles(file, text) {
   const all = extractDeclarations(text, { lineComments: extname(file) !== '.css' });
   const removed = all.filter((d) => /^outline(-style|-width)?$/.test(d.name) && /^(none|0(px)?)$/.test(d.value.trim()));
+  // Another style replaces the outline only in a focus rule: a border that is always there shows no focus.
   return removed.filter((d) => !/:not\(:focus-visible\)/.test(d.selector))
-    .filter((d) => !all.some((o) => o.selector === d.selector && /^(box-shadow|border(-color|-width)?|background(-color)?|text-decoration)$/.test(o.name) && o.value !== 'none'))
+    .filter((d) => !/:focus(-visible|-within)?\b/.test(d.selector) || !all.some((o) => o.selector === d.selector && /^(box-shadow|border(-color|-width)?|background(-color)?|text-decoration)$/.test(o.name) && o.value !== 'none'))
     .map((d) => `${file}  "${d.selector}" removes the outline and sets nothing else  [SC 2.4.7 Focus Visible (AA)]`);
 }
 

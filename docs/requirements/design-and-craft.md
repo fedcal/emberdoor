@@ -17,15 +17,15 @@ The maintainer, 2026-12-17, relayed by the coordinator:
 
 ## Where each thing he named went
 
-| He named | Before this revision (searched on `release/0.3.2`) | Requirements | Milestone |
-|---|---|---|---|
-| Palettes for logos | none: `design-tokens` says it "structures decisions, it does not make them"; the brand kit of M128 is a file that references other files | 001 to 003, 007, 009, 011, 020 to 022, 026 | M145, M146 |
-| Colours for all the alerts, colour coding | contrast of declared pairs only; nothing compares two states with each other | 004 to 006, 010, 023 to 025, 027 | M145, M146 |
-| Glassmorphism and other styles | 0 files, 0 roadmap lines | 030 to 037 | M147 |
-| Accessible UI and UX | `audit-accessibility`, `accessibility-engineer`, `ux-review`, `ux-architect` | 100 to 127 | M151 |
-| Mobile first | the words, in four assets, with no check | 040 to 047 | M148 |
-| Reusable code | no asset looks for existing code before writing new code | 050 to 057 | M149 |
-| Very advanced software patterns | integration patterns in `integration-architect`; both architects exclude design inside one process | 060 to 068 | M150 |
+| He named | Before this revision (searched on `release/0.3.2`) | Requirements | Milestone | State on the branch of this revision |
+|---|---|---|---|---|
+| Palettes for logos | none: `design-tokens` says it "structures decisions, it does not make them"; the brand kit of M128 is a file that references other files | 001 to 003, 007, 009, 011, 020 to 022, 026 | M145, M146 | built: a palette from the logo colour; planned: logo variants (M146) |
+| Colours for all the alerts, colour coding | contrast of declared pairs only; nothing compares two states with each other | 004 to 006, 010, 023 to 025, 027 | M145, M146 | built: alert colours, their contrast and separation, the cue check; planned: domain states, one meaning per colour (M146) |
+| Glassmorphism and other styles | 0 files, 0 roadmap lines | 030 to 037 | M147 | built: the glass recipe and its check; planned: other styles, cost measured (M147) |
+| Accessible UI and UX | `audit-accessibility`, `accessibility-engineer`, `ux-review`, `ux-architect` | 100 to 127 | M151 | built: 16 of 28 audit rows; planned: the other 12 (M151) |
+| Mobile first | the words, in four assets, with no check | 040 to 047 | M148 | planned (M148) |
+| Reusable code | no asset looks for existing code before writing new code | 050 to 057 | M149 | planned (M149) |
+| Very advanced software patterns | integration patterns in `integration-architect`; both architects exclude design inside one process | 060 to 068 | M150 | planned (M150) |
 
 ## What is an assumption, and whose
 
@@ -81,9 +81,10 @@ where they are used.
 | [Design Tokens Format 2025.10](https://www.designtokens.org/tr/drafts/format/) | the JSON shape of the output. It is a Community Group report, not a W3C standard |
 | [Jonauskaite et al., Psychological Science, 2020](https://doi.org/10.1177/0956797620948810) | colour and emotion in 30 nations: mostly shared (r = .88), with local differences |
 | [Fowler, Beck design rules](https://martinfowler.com/bliki/BeckDesignRules.html); [Metz, "The Wrong Abstraction"](https://sandimetz.com/blog/2016/1/20/the-wrong-abstraction) | criteria for extracting code and for waiting |
-| [Fowler, Catalog of Patterns of Enterprise Application Architecture](https://martinfowler.com/eaaCatalog/); [Azure cloud design patterns](https://learn.microsoft.com/en-us/azure/architecture/patterns/); [Anthropic, "Building effective agents"](https://www.anthropic.com/engineering/building-effective-agents) | names of patterns, what each costs, and "the simplest solution possible" |
+| [Fowler, Catalog of Patterns of Enterprise Application Architecture](https://martinfowler.com/eaaCatalog/); [Azure cloud design patterns](https://learn.microsoft.com/en-us/azure/architecture/patterns/); [Anthropic, "Building effective agents"](https://www.anthropic.com/research/building-effective-agents) | names of patterns, what each costs, and "the simplest solution possible" |
 | [EN 301 549 V3.2.1](https://www.etsi.org/deliver/etsi_en/301500_301599/301549/03.02.01_60/en_301549v030201p.pdf) | the clause numbers corrected in REQ-CRAFT-121 |
-| [What is new in Lighthouse 13](https://developer.chrome.com/blog/lighthouse-13-0) | the audit ids corrected in REQ-CRAFT-124 |
+| [What is new in Lighthouse 13](https://developer.chrome.com/blog/lighthouse-13-0); [Lighthouse source at 13.9.0](https://github.com/GoogleChrome/lighthouse/tree/main/core) | the audit ids corrected in REQ-CRAFT-124 |
+| [`ng test`](https://angular.dev/cli/test) | the default test runner, corrected in REQ-CRAFT-118 |
 
 ## M145: palettes and state colours, the first slice
 
@@ -172,7 +173,7 @@ Priority: should · Milestone: M145 · State: built
 
 As a keyboard or pointer user, I want to see which control is hovered, pressed, selected, focused or disabled.
 
-- **Given** a generated palette, **when** it is read, **then** default, hover and active differ by at least the just-noticeable difference of 0.02, and the focus ring reaches 3:1 on every surface it is drawn on.
+- **Given** a generated palette, **when** it is read, **then** default, hover and active differ by at least 0.02 in OKLab, a value Foundry chose (CSS Color 4 uses 0.02 for gamut mapping, not as a limit of what people can see), and the focus ring reaches 3:1 on every surface it is drawn on.
 - **Given** the disabled pair, **when** it is checked, **then** its ratio is reported and not judged, because SC 1.4.3 and SC 1.4.11 exempt inactive controls.
 
 ### REQ-CRAFT-010 · The palette can be seen before it is chosen
@@ -820,13 +821,13 @@ before the change and passes after it, or, for wording, fails if the old wording
 | 115 | `ux-review: SKILL.md step 2` | Every command reads Angular routes, forms and dialogs under `src/app`. | `SKILL.md` lines 76 to 81, `task-based-protocol.md` lines 82 to 107 | Route and form detection for file-based routers, React, Vue and server templates, through the stack detector of M94 | the step table is filled for one fixture in each of three stacks | M151 | planned |
 | 116 | `ux-review: SKILL.md step 7` | The rule is "applied mechanically, no discretion" and the script checks only the length of one field. | the script in step 7 | Recompute the verdict from the findings and compare | a `pass` with a critical finding exits 1 | M151 | planned |
 | 117 | `angular-component: SKILL.md probe E` | The search has an unbalanced parenthesis, so `grep` fails and the count is always 0. A project that uses `input()` then gets decorators. | "parentheses not balanced", 0 for a file that has both | A correct expression, as in `detection-probes.md` | the command of the skill, run on a fixture, prints 1 | M151 | fixed here |
-| 118 | `angular-engineer` | It always runs Karma with `--browsers=ChromeHeadless`. Vitest is now the default runner of new projects, with Karma still supported. | angular.dev, "Testing" and "Migrating from Karma to Vitest", 2026-12-17 | Read the runner from the workspace file and use its command | the agent text holds no fixed browser flag outside the Karma case | M151 | fixed here |
+| 118 | `angular-engineer` | It always runs Karma with `--browsers=ChromeHeadless`. Vitest is now the default runner of new projects, with Karma still supported. | angular.dev/cli/test, the `runner` option (default `vitest`), read 2026-12-17 | Read the runner from the workspace file and use its command | the agent text holds no fixed browser flag outside the Karma case | M151 | fixed here |
 | 119 | `angular-engineer, frontend-performance-engineer, accessibility-engineer` | Three of the five frontend assets assume Angular. A React or Vue project gets Angular file names and `ng` commands. | descriptions and exit criteria | Split what holds for any stack from what is Angular; the stack parts come from the packs of M104 and the stack milestones of Phase 4 | a routing test: a React accessibility request gets no Angular instruction | M151 | planned |
 | 120 | `frontend-performance-engineer` | No budget for blur, layers or animation. | its budget tables | A frame budget, fed by REQ-CRAFT-034 | a page over the budget is a finding | M151 | planned |
 | 121 | `accessibility-engineer` | It says clause 9.2 covers "the Level AA set as a whole". In V3.2.1 clause 9.2 is "Operable"; the conformance requirements are 9.6. | EN 301 549 V3.2.1, contents and pp. 45 to 51 | Correct the sentence and name the version read | a test that fails if the old sentence returns | M151 | fixed here |
 | 122 | `frontend-performance-engineer` | On an empty or wrong directory it prints 0 kB and exits 0, and it ignores files in subdirectories. | run on an empty directory: exit 0 | Walk the tree; no JavaScript found is exit 2 | the gate, taken from the page and run: 0, 1 and 2 | M151 | fixed here |
 | 123 | `ux-architect` | It declares visual language "out of Foundry's scope", which is no longer true. | its scope table | Point to `design-palette` and `apply-visual-style`; model and effort unchanged | the table names both skills | M151 | fixed here |
-| 124 | `frontend-performance-engineer` | Its sample asserts `uses-responsive-images`, which Lighthouse 13 removed in favour of `image-delivery-insight`. The page itself warns that a wrong id asserts nothing. | "What is new in Lighthouse 13"; the file is gone from the 13.9.0 source, while `server-response-time` is still there | Assert the current ids, and say which belong to which major version | the sample holds no removed id without its version | M151 | fixed here |
+| 124 | `frontend-performance-engineer` | Its sample asserts `uses-responsive-images`, which Lighthouse 13 removed in favour of `image-delivery-insight`. The page itself warns that a wrong id asserts nothing. | "What is new in Lighthouse 13"; the file is gone from the 13.9.0 source, while `server-response-time` is still defined and run, hidden from the report | Assert the current ids, and say which belong to which major version | the sample holds no removed id without its version | M151 | fixed here |
 | 125 | `solution-architect, integration-architect` | Both say it is not theirs, and name nobody. | their "does not cover" lists | Point to the chooser of M150 when it ships; no change of model or effort | a routing test after M150 | M151 | planned |
 | 126 | `audit-accessibility, accessibility-engineer` | Both are done by hand with a console snippet; the result is typed in. | steps 4 and 5 | Use the page check of M148 when a browser exists | the audit record cites the check's output | M151 | planned |
 | 127 | `angular-component` | It creates a component without asking whether one exists. | steps 0 to 2 | Run the search of REQ-CRAFT-050 as the first probe | a fixture with the same component under another name is reported | M151 | planned |

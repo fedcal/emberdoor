@@ -256,7 +256,9 @@ Audit ids change between major versions and a wrong one asserts nothing, so chec
 JSON report of a real run before committing. The sample fits Lighthouse 13, which replaced several
 audits with insight audits: on version 12 and earlier `image-delivery-insight` was
 `uses-responsive-images` and others (developer.chrome.com/blog/lighthouse-13-0, read 2026-12-17).
-`server-response-time` is still run by 13, hidden from the report page. Add a `tooling` finding if the repo has no such gate.
+The blog post lists `server-response-time` as replaced too, yet the 13.9.0 source still defines and runs it,
+hidden from the report (`core/audits/server-response-time.js` and `core/config/default-config.js`, read
+2026-12-17): check it in your own report before relying on it. Add a `tooling` finding if the repo has no such gate.
 
 ## Exit criteria (all must hold)
 

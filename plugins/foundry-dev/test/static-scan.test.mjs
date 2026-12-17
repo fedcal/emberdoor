@@ -55,6 +55,8 @@ describe('the other two checks', () => {
     assert.equal(scan({ 'a.scss': 'button:focus { outline: none; }' }).code, 1);
     assert.equal(scan({ 'a.css': '.x:focus-visible { outline: 0; box-shadow: 0 0 0 3px blue; }' }).code, 0);
     assert.equal(scan({ 'a.css': '.x:focus:not(:focus-visible) { outline: none; }' }).code, 0);
+    // A border that is always there is not a focus style: the old search reported this line, and so does this scan.
+    assert.equal(scan({ 'a.css': 'button { outline: none; border: 1px solid #ccc; }' }).code, 1);
   });
 });
 

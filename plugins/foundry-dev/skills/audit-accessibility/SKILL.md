@@ -214,12 +214,13 @@ without a dependency: `references/manual-checks.md` §Contrast maths (WCAG relat
 luminance). Also verify no state is communicated by colour alone (SC 1.4.1): required
 fields, validation states, chart series, status chips.
 
-When the product has colour tokens, two commands measure this in every theme, not only in the one on
+When the product has colour tokens, three commands measure this in every theme, not only in the one on
 screen:
 
 ```bash
 node "${CLAUDE_SKILL_DIR}/../design-tokens/scripts/check-token-contrast.mjs" <tokens.css> --manifest <m.json>   # 1.4.3, 1.4.11
 node "${CLAUDE_SKILL_DIR}/../design-palette/scripts/check-palette.mjs" <tokens.css> --manifest <m.json>         # 1.4.1, states that merge
+node "${CLAUDE_SKILL_DIR}/../apply-visual-style/scripts/check-glass.mjs" <styles.css>                          # 1.4.3 on translucent surfaces
 ```
 
 Exit 1 gives findings, with the ratio or the distance as `kind: "measurement"` evidence. Exit 2 means

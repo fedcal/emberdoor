@@ -146,7 +146,7 @@ This is the table you apply. Do not improvise a fourth option.
 4. **Compile and test after every logical unit**, not at the end:
    `npx ng build --configuration development` then the project's own test command: read the
    `test` target of `angular.json` first. Vitest is the default runner of `ng test`
-   (angular.dev/cli/test, read 2026-12-17) and needs `npx ng test --watch=false`; a project
+   (the `runner` option at angular.dev/cli/test, read 2026-12-17) and needs `npx ng test --watch=false`; a project
    still on Karma adds `--browsers=ChromeHeadless`; Jest or Nx projects have their own script.
 5. **Verify before claiming done.** Follow Foundry's completion discipline: run the exit
    criteria checklist below and paste real command output into the handoff artifact.

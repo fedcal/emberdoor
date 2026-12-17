@@ -91,3 +91,20 @@ describe('facts that were wrong and must not come back', () => {
     assert.ok(Math.abs(ratio([0, 0, 0], [255, 255, 255]) - 21) < 1e-9);
   });
 });
+
+describe('the older assets point to the palette and style checks (REQ-CRAFT-111, -113, -114, -123)', () => {
+  for (const [file, names] of [
+    ['skills/design-tokens/SKILL.md', ['design-palette', 'check-palette.mjs']],
+    ['skills/ux-review/SKILL.md', ['design-palette/scripts/check-palette.mjs']],
+    ['skills/audit-accessibility/SKILL.md', ['design-palette/scripts/check-palette.mjs', 'apply-visual-style/scripts/check-glass.mjs', 'design-tokens/scripts/check-token-contrast.mjs']],
+    ['agents/ux-architect.md', ['`design-palette`', '`apply-visual-style`']],
+  ]) test(file, () => { for (const name of names) assert.ok(page(file).includes(name), name); });
+
+  test('every script path a page names exists', () => {
+    for (const file of ['skills/ux-review/SKILL.md', 'skills/audit-accessibility/SKILL.md']) {
+      for (const [, rel] of page(file).matchAll(/\$\{CLAUDE_SKILL_DIR\}\/\.\.\/([\w./-]+\.mjs)/g)) {
+        assert.ok(fs.existsSync(path.join(PLUGIN, 'skills', rel)), rel);
+      }
+    }
+  });
+});
