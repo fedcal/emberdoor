@@ -7,6 +7,8 @@ lockstep: one release number, one tag `vX.Y.Z`.
 
 ## [Unreleased]
 
+## [0.3.2] — 2026-12-17
+
 ### Added
 
 - **`/foundry-research:docs-site` ships a document consistency check.**
@@ -15,6 +17,12 @@ lockstep: one release number, one tag `vX.Y.Z`.
   covers and terms a decision retired. The last three are configured in
   `.foundry/doc-consistency.json`. It exits 0 when clean, 1 on an error and 2 when it could not
   measure, has `--json`, and has no dependencies.
+
+### Changed
+
+- **Site dependencies:** Astro 7.5.1 and Starlight 0.43.3. Starlight no longer accepts the `tagline`
+  key, so it is removed from `site/astro.config.mjs`; the home page keeps its own tagline.
+- **CI:** `actions/setup-node` is pinned to v7.2.0.
 
 ## [0.3.1] — 2026-12-08
 
