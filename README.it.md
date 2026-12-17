@@ -128,7 +128,7 @@ ls plugins/foundry-core/schemas | wc -l # 15 schemas
 node --test 'plugins/*/test/*.test.mjs' # 2882 tests, 0 failures
 ```
 
-Il conteggio dei test è stato misurato il 2026-12-18 (macOS, Node v26.13.1, 20 s). La CI gira su Linux, Windows e macOS. I test che passano mostrano che i gate fanno ciò per cui sono scritti. Non mostrano che i gate migliorino gli esiti: non esiste alcuna esecuzione sugli esiti.
+Il conteggio dei test è stato misurato il 2026-12-18 (macOS, Node v26.13.1, 31 s). La CI gira su Linux, Windows e macOS. I test che passano mostrano che i gate fanno ciò per cui sono scritti. Non mostrano che i gate migliorino gli esiti: non esiste alcuna esecuzione sugli esiti.
 
 ## Requisiti
 
