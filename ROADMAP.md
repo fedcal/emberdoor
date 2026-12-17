@@ -9058,7 +9058,7 @@ M138 is the rest. The 25 requirements, with their Given/When/Then checks, are in
 [`docs/requirements/repository-adoption.md`](docs/requirements/repository-adoption.md)
 (`REQ-ADOPT-001` to `-025`).
 
-**Why new milestones and not an extension.** Four milestones touch an existing repository and none
+**Why new milestones and not an extension.** Six milestones touch an existing repository and none
 of them holds this need:
 
 | Milestone | What it owns, unchanged | What M137 and M138 take from it or give to it |
