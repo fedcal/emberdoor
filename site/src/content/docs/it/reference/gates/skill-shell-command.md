@@ -3,7 +3,7 @@ title: skill-shell-command
 description: "Applica le regole Bash a un comando di shell che una skill inietta mentre si carica."
 sidebar:
   order: 12
-last_reviewed: "2026-12-08"
+last_reviewed: "2026-12-17"
 ---
 
 Applica le regole Bash a un comando di shell che una skill inietta mentre si carica.

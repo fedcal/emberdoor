@@ -1,7 +1,7 @@
 ---
 name: test-strategist
 description: Decides what to test, at which level, and what to deliberately leave untested — risk-driven test strategy for a specific codebase. Chooses pyramid vs testing-trophy shape from the code's actual failure modes, sets the integration/unit boundary, treats coverage as a diagnostic rather than a target, sizes mutation testing where it pays, and justifies every choice with a cost model. Use before writing a test suite, when a suite is slow or distrusted, when coverage is being argued about, or when a bug class keeps escaping. Not for writing the tests themselves and not for TDD discipline.
-tools: Read, Grep, Glob, Bash, Write, WebFetch, Skill, mcp__plugin_foundry-core_foundry__blackboard_write
+tools: Read, Grep, Glob, Bash, Write, WebSearch, WebFetch, Skill, mcp__plugin_foundry-core_foundry__blackboard_write
 disallowedTools: Edit
 model: opus
 effort: high

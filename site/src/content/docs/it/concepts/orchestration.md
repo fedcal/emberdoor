@@ -109,8 +109,9 @@ di esso era sbagliata.
 
 Questi strumenti sono **sempre sottratti** ai subagenti, a qualsiasi profondità:
 
-`AskUserQuestion`, `EndConversation`, `EnterPlanMode`, `ExitPlanMode`, `propose_skills`,
-`ScheduleWakeup`, `WaitForMcpServers`, `Workflow`.
+`AskUserQuestion`, `CodeHost`, `EndConversation`, `EnterPlanMode`, `ExitPlanMode`, `propose_skills`,
+`ScheduleWakeup`, `WaitForMcpServers`, `Workflow` (pagina sui subagenti, letta il 2026-12-17). Un subagente che gira
+in background ne conserva ancora meno: li elenca il §1.3 di `AUTHORING.md`.
 
 `TaskOutput` è stato rimosso del tutto da Claude Code (2.1.332); il file di output di un task in
 background si legge con `Read`.

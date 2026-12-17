@@ -15,7 +15,7 @@ Foundry installs as a Claude Code plugin marketplace. Nothing is downloaded at r
 
 | Requirement | Version | Why |
 |---|---|---|
-| Claude Code | **2.1.332** recommended | Foundry uses `dependencies` in `plugin.json`, `workflows/`, hook exec form (`command` + `args`) with `statusMessage`, and the `SubagentStop` and `PreCompact` events. Only 2.1.247, 2.1.250, 2.1.330 and 2.1.332 were ever checked; see [Compatibility](/foundry/en/reference/compatibility/). |
+| Claude Code | **2.1.352** recommended | Foundry uses `dependencies` in `plugin.json`, `workflows/`, hook exec form (`command` + `args`) with `statusMessage`, and the `SubagentStop` and `PreCompact` events. Only the versions listed there were ever checked; see [Compatibility](/foundry/en/reference/compatibility/). |
 | Node.js | **22+** | The CLI, the MCP server and every hook are ES modules using `node:fs`, `node:path`, `node:crypto` and top-level `await`. |
 | git | optional | The `SessionStart` hook reports branch, dirty-file count and last commit. Without git it skips that block silently. |
 
@@ -100,6 +100,11 @@ Restart Claude Code, or run /reload-plugins, for the change to take effect.
 The command writes `.claude/settings.json` and `.foundry/config.json`. It does **not** download or
 install anything — it records which plugins should be enabled and adds the `foundry` marketplace to
 `extraKnownMarketplaces`, so the marketplace must be reachable for the enabled plugins to load.
+
+From Claude Code 2.1.349 an interactive session no longer loads a plugin that the project enables and
+you have not installed (changelog, not tested here). Install each plugin of the profile with
+`/plugin install <plugin>@foundry`, or run `/reload-plugins` in the session. The same applies to everyone
+who clones a repository that carries this `settings.json`.
 
 ## Running the `foundry` command
 

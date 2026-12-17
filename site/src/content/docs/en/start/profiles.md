@@ -82,7 +82,9 @@ What a scale does today, and what it does not:
 **`.claude/settings.json`** — merged, never replaced:
 
 - `extraKnownMarketplaces.foundry` is set to the GitHub source `fedcal/foundry`.
-- `enabledPlugins` gains `<plugin>@foundry` for each plugin in the profile, as a set union.
+- `enabledPlugins` gains `<plugin>@foundry` for each plugin in the profile, as a set union. From
+  Claude Code 2.1.349 this enables a plugin but does not install it: see
+  [Installation](/foundry/en/start/installation/).
 - `permissions.ask` and `.deny` gain the profile's entries, as set unions.
 - `permissions.allow` is never changed, and `permissions.defaultMode` is set only when the profile's
   is strictly stricter than the one already there; the rest is printed for you to add yourself.

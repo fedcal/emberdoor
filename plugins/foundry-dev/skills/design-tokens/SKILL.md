@@ -313,7 +313,7 @@ Never a single big-bang commit — it is unreviewable and it will be reverted.
    `src/app/**`, with the current count as the ceiling. Lower the ceiling every sprint.
 7. Delete dead tokens. A token nothing references is a future misuse:
    `for t in $(grep -hoE "^\s*--[a-z0-9-]+" src/styles/_semantic.css | tr -d ' '); do
-      n=$(grep -rc "var($t)" src/app | awk -F: '{s+=$2} END {print s}');
+      n=$(grep -rc "var($t)" src/app | awk -F: '{s+=$(2)} END {print s}');
       [ "${n:-0}" -eq 0 ] && echo "UNUSED $t"; done`
 
 ---

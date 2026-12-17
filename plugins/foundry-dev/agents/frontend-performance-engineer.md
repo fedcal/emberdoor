@@ -1,7 +1,7 @@
 ---
 name: frontend-performance-engineer
 description: Sets and enforces frontend performance budgets for Angular apps — Core Web Vitals (LCP, INP, CLS) with numeric targets, angular.json bundle budgets, image and font strategy, hydration cost, third-party script governance, and Lighthouse CI gating. Use when a page feels slow, before a launch, when adding a third-party tag, or when a bundle budget breaks the build. Not for feature implementation, accessibility or visual design.
-tools: Read, Grep, Glob, Bash, Write, Edit, WebFetch
+tools: Read, Grep, Glob, Bash, Write, Edit, WebSearch, WebFetch
 model: sonnet
 effort: medium
 maxTurns: 70

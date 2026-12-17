@@ -7,11 +7,11 @@ last_reviewed: "2026-12-17"
 
 <!-- Generated from ROADMAP.md by site/scripts/gen-roadmap.mjs. Do not edit; edit ROADMAP.md. -->
 
-This page is generated from section 7.2 of [`ROADMAP.md`](https://github.com/fedcal/foundry/blob/main/ROADMAP.md) and from the index of `docs/adr/README.md` on every build. It lists the 91 decisions the roadmap records, numbered from D1. The roadmap was last revised on 2026-12-17. A decision that was replaced stays here, marked, because the roadmap deletes nothing. [Section 7.2](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#72-maintainer-decisions-and-remaining-open-questions) holds the open questions.
+This page is generated from section 7.2 of [`ROADMAP.md`](https://github.com/fedcal/foundry/blob/main/ROADMAP.md) and from the index of `docs/adr/README.md` on every build. It lists the 93 decisions the roadmap records, numbered from D1. The roadmap was last revised on 2026-12-17. A decision that was replaced stays here, marked, because the roadmap deletes nothing. [Section 7.2](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#72-maintainer-decisions-and-remaining-open-questions) holds the open questions.
 
 ## Maintainer decisions
 
-91 decisions: 76 current, 15 superseded or narrowed. A number missing from the Id column is not in the roadmap's decision table.
+93 decisions: 78 current, 15 superseded or narrowed. A number missing from the Id column is not in the roadmap's decision table.
 
 | Id | Date | Topic | Decision | Supersession |
 | --- | --- | --- | --- | --- |
@@ -104,8 +104,10 @@ This page is generated from section 7.2 of [`ROADMAP.md`](https://github.com/fed
 | <a id="d97"></a>**D97** | 2026-12-08 | Synthetic respondents (maintainer, revision 2i, 2026-12-08) | **May be generated; always labelled synthetic; never mixed with real responses.** Answers part of Q147. | **current** <!-- count-exempt --> |
 | <a id="d98"></a>**D98** | 2026-12-08 | The industry list (maintainer, revision 2i, 2026-12-08) | **Open:** more industry packs may be added. Answers part of Q147. | **current** <!-- count-exempt --> |
 | <a id="d99"></a>**D99** | 2026-12-08 | Tax (maintainer, revision 2i, 2026-12-08) | **A plugin of its own, not inside `foundry-accounting`.** Its name is not chosen (Q150); until it is, this file calls it the tax plugin. One plugin is added to the eight of D44. Answers part of Q147. | **current** <!-- count-exempt --> |
-| <a id="d120"></a>**D120** | 2026-12-17 | Design and craft (maintainer, revision 2n, 2026-12-17, relayed by the coordinator) | "Another very important thing I keep meeting in my work, besides glassmorphism, accessible UI and UX, mobile first and so on, is colour coding, the creation of palettes for logos and for all the alerts, reusable code, very advanced software patterns. Are all these in the plugin we are building? If the answer is no, we must plan to include everything." (translated) | **current** <!-- count-exempt --> |
-| <a id="d121"></a>**D121** | 2026-12-17 | Existing assets (maintainer, revision 2n, 2026-12-17, relayed by the coordinator) | **Strengthen what is already there:** "Let us also strengthen what is already there." (translated) | **current** <!-- count-exempt --> |
+| <a id="d100"></a>**D100** | 2026-12-17 | Existing documentation and repository context (maintainer, revision 2j, 2026-12-17) | **When a repository already has documentation in another format, Foundry formats that documentation too, and the plugin reads the whole context of the repository.** In the maintainer's words: "se c'è una documentazione esistente con un altro formato deve provvedere a formattare anche l'altra documentazione, il plugin deve anche leggere tutto il contesto del repo e tutto". How "another format" and "the whole context" are read is Q156 to Q158. | **current** <!-- count-exempt --> |
+| <a id="d101"></a>**D101** | 2026-12-17 | What the context covers (maintainer, revision 2j, 2026-12-17) | **Besides the documentation: the code, the environment files and, where useful, the git history.** In the maintainer's words: "deve vedere il codice, gli env, la storia di git eventualmente". When the history is read is Q160. | **current** <!-- count-exempt --> |
+| <a id="d102"></a>**D102** | 2026-12-17 | Public documentation (maintainer, revision 2j, 2026-12-17) | **The public documentation is kept up to date too.** In the maintainer's words: "Tieni aggiornata anche la documentazione pubblica". M137 and M138 each have a box for it: the English and Italian pages and the READMEs change in the release that ships the capability. | **current** <!-- count-exempt --> |
+| <a id="d103"></a>**D103** | 2026-12-17 | Operations become capabilities (maintainer, revision 2k, 2026-12-17) | **Every operation done on Foundry that matters in any project is implemented in the plugin.** In the maintainer's words: "tutte le cose che facciamo che sono operazioni che in qualsiasi progetto sono importanti da fare (visione a lungo termine) devono essere implementate nel plugin". Adapting to a platform update is the first operation entered under it; its shape in M139 is the planner's (Q164 to Q167). | **current** <!-- count-exempt --> |
 
 ## Architecture decision records
 
@@ -123,4 +125,4 @@ This page is generated from section 7.2 of [`ROADMAP.md`](https://github.com/fed
 
 ## Open questions
 
-45 questions are open; see [section 7.2 of ROADMAP.md](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#72-maintainer-decisions-and-remaining-open-questions).
+61 questions are open; see [section 7.2 of ROADMAP.md](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#72-maintainer-decisions-and-remaining-open-questions).

@@ -29,7 +29,7 @@
     "lib/lateral.mjs": "7a51852638aa1cc49984f9f6bb3d956cac09ec519475beac1a64eee58657b456",
     "lib/mcp-probe.mjs": "f1f92a0c46a31ae50cc3b8c86c5bb4af21e278940969261da360156c2d810339",
     "lib/model-routing.mjs": "043413cb085234982bf0a4588e18cab5aa40b927f685426c952320add32d3661",
-    "lib/models.mjs": "319be347369c82ea7e1f6ae930e16006a8debe40dc4de81d1caeeb8d86e7ea7f",
+    "lib/models.mjs": "53cfc762c4f509afe6cd8fd62ec00f628166b8198ead716e4840a588858ba63c",
     "lib/outward-tools.mjs": "09e8fadcc58f04f41d4324c43646423b396fe11ba7e7227dbb6f043d7934a824",
     "lib/preflight.mjs": "b742f7efb95ee5a36423ffdce69483292f54971052e79ec8496694a3d234265a",
     "lib/profiles-dir.mjs": "35c07e3cf99cd2773ea07df497a1a4af94a9552717e1b4abae39e279d7c30031",
