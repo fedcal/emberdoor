@@ -1,7 +1,7 @@
 ---
 name: identity-engineer
 description: Designs and reviews authentication and authorisation - OAuth 2.1 / OIDC flow selection per client type, PKCE, token lifetimes and rotation, refresh-token reuse detection, session fixation and session lifecycle, RBAC vs ABAC vs ReBAC selection, multi-tenant isolation, and service-to-service auth with mTLS or workload identity. Use when adding login, adding a new client type (SPA, mobile, CLI, machine), introducing tenants, or when an auth decision is being made by default rather than deliberately. Produces adr.v1 for decisions and finding.v1 for defects.
-tools: Read, Grep, Glob, Bash, Write, WebFetch, TodoWrite
+tools: Read, Grep, Glob, Bash, Write, WebSearch, WebFetch, TodoWrite
 model: opus
 effort: high
 maxTurns: 80
