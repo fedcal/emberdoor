@@ -8,8 +8,19 @@ node "${CLAUDE_SKILL_DIR}/scripts/check-token-contrast.mjs" \
   src/styles/tokens.css --manifest src/styles/tokens.manifest.json --json .foundry/scratch/contrast.json
 ```
 
-Exit code `0` = every declared pair passes on every theme. `1` = at least one failure or one
-unresolvable token. `2` = usage error (no CSS file, no manifest).
+| Exit code | Meaning |
+|---|---|
+| `0` | every declared pair was measured and passes on every theme |
+| `1` | at least one pair is below its threshold, or `--complete` found a theme that lacks a colour token |
+| `2` | nothing failed, but something could not be measured: no pairs in the manifest, an unknown `--theme`, a missing file, an undefined token, a colour the script cannot read or one outside sRGB |
+
+A run that both fails and has parts it could not measure exits `1` and prints both. Treat `2` as a
+red build: it is the code that tells "clean" from "nothing was looked at".
+
+**What is read as a theme.** `:root`, `html` and a Tailwind `@theme` block are the default theme.
+`[data-theme="dark"]` and similar attributes, `.dark`, `.theme-dark` and each `@media` condition are
+themes of their own, so a dark block inside `@media (prefers-color-scheme: dark)` never replaces the
+light values. Any other scope that sets a colour is printed as "not read as a theme".
 
 ## Manifest format
 
@@ -46,6 +57,8 @@ Place `tokens.manifest.json` next to the tokens file; the validator finds it aut
 }
 ```
 
+`over` names the opaque token under a translucent background. `themeIndependent` (a list at the top
+level, `*` allowed at the end of a name) holds the tokens `--complete` must not ask each theme for.
 `kind` selects the threshold; an explicit `min` on a pair overrides it.
 `themeThresholds` raises the bar for a specific theme (typically `hc`).
 
@@ -54,8 +67,9 @@ Place `tokens.manifest.json` next to the tokens file; the validator finds it aut
 - Text on **every** surface, not just the default one: raised, sunken, accent, and every
   `*-subtle` tinted background.
 - The focus ring against **each** surface it can appear on, including accent-filled buttons.
-  A focus ring that is invisible on the primary button fails SC 2.4.11 in effect and SC
-  1.4.11 by measurement.
+  A focus ring that cannot be seen on the primary button fails SC 2.4.7 (Focus Visible) and SC
+  1.4.11 (Non-text Contrast). SC 2.4.11 is another matter: it is about a focused element hidden
+  behind other content.
 - Placeholder text. It is text and it must reach 4.5:1, which most default greys do not.
 - `--color-text-on-accent` against every accent surface (`primary`, `danger`, `success`,
   `warning`). Warning surfaces are usually amber and white text on amber almost never passes.
@@ -95,10 +109,12 @@ Two consequences worth knowing:
 - The formula is **not** perceptually uniform. Some pairs that clear 4.5:1 still read poorly
   (notably saturated blues on black), and some that fail are legible. The threshold is the
   legal and testable line; passing it is necessary, not sufficient. Judge readability too.
-- **Alpha is not handled** by the formula. A semi-transparent foreground must be composited
-  against its actual backdrop before measuring. The validator treats `rgba()` by using the
-  RGB channels only — if a token uses alpha over a non-trivial backdrop, compute the
-  composited value yourself and declare that as the pair, or the report will be optimistic.
+- **The comparison is never rounded.** "The computed values should not be rounded (e.g., 4.499:1
+  would not meet the 4.5:1 threshold)", says Understanding SC 1.4.3 (read 2026-12-17). The script
+  compares the exact ratio and prints it cut to two decimals, so a failure never reads as 4.50.
+- **Alpha is composited.** A translucent foreground is laid over its background before measuring.
+  A translucent background has no contrast of its own: name what is under it as `over`, once for the
+  darkest and once for the lightest thing it can meet, or the pair is "not measured".
 
 ## Non-solid backgrounds
 
@@ -124,6 +140,8 @@ Or as an npm script the whole team can run locally:
 { "scripts": { "tokens:contrast": "node ./tools/check-token-contrast.mjs src/styles/tokens.css" } }
 ```
 
+The script is one file with no import outside Node, so copying it into `./tools/` is enough.
+
 Make it a **required** check. A contrast gate that can be merged past is a contrast gate that
 will be merged past, and the failures it catches are exactly the ones that are cheap now and
 expensive after an accessibility audit.
@@ -133,7 +151,8 @@ expensive after an accessibility audit.
 It validates declared pairs of solid token colours. It says nothing about:
 
 - text rendered over images, gradients or video (see above);
-- colour used as the only carrier of meaning (SC 1.4.1);
+- colour used as the only carrier of meaning (SC 1.4.1), and whether two state colours can be told
+  apart: `design-palette` ships `check-palette.mjs` for both;
 - whether the pair is actually used together in the product — a pair that passes on paper and
   is never used adds no value, and a pair used in the product but absent from the manifest is
   invisible to the gate;
