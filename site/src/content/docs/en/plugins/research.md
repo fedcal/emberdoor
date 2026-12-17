@@ -97,6 +97,8 @@ Claude Code reads `agent` together with `context: fork`. Where the Forks column 
 
 Output: a `review.v1` with `dimension: documentation-system` at `.foundry/blackboard/<wave>/docs-architect.json`, one `finding.v1` per failed check, each with a `failureScenario` describing a real reader hitting the gap. `verdict` is `block` if any `critical` check fails. The skill validates with `contract_validate` and replies in at most 300 tokens. `--bootstrap` instead emits a `plan.v1` ordered ownership and CI gates first, structure second, content last, with every `gate` a command and an expected exit code.
 
+To check only the Markdown sources, run the script the skill ships. `node ${CLAUDE_SKILL_DIR}/scripts/doc-consistency.mjs docs` reports broken relative links and anchors, files no index reaches, ids defined twice, id ranges an index no longer covers and terms a decision retired. The last three need `.foundry/doc-consistency.json`. It exits 0 when clean, 1 on an error and 2 when it could not measure.
+
 ## Worked example 2: choose a message queue
 
 ```text title="Claude Code prompt"

@@ -19,6 +19,15 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
 
 ## [Unreleased]
 
+### Added
+
+- **`/foundry-research:docs-site` ships a document consistency check.**
+  `scripts/doc-consistency.mjs` reads a tree of Markdown sources and reports broken relative links
+  and anchors, files no index reaches, ids defined twice in a family, id ranges an index no longer
+  covers and terms a decision retired. The last three are configured in
+  `.foundry/doc-consistency.json`. It exits 0 when clean, 1 on an error and 2 when it could not
+  measure, has `--json`, and has no dependencies.
+
 ## [0.3.1] — 2026-12-08
 
 ### Changed
