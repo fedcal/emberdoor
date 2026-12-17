@@ -97,6 +97,8 @@ Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice n
 
 Output: un `review.v1` con `dimension: documentation-system` in `.foundry/blackboard/<wave>/docs-architect.json`, un `finding.v1` per ogni controllo fallito, ciascuno con un `failureScenario` che descrive un lettore reale davanti alla lacuna. `verdict` è `block` se fallisce un controllo `critical`. La skill valida con `contract_validate` e risponde in al massimo 300 token. `--bootstrap` invece emette un `plan.v1` ordinato con responsabili e gate CI per primi, struttura per seconda, contenuto per ultimo, con ogni `gate` che è un comando con un exit code atteso.
 
+Per controllare soltanto i sorgenti Markdown, esegui lo script incluso nella skill. `node ${CLAUDE_SKILL_DIR}/scripts/doc-consistency.mjs docs` segnala link relativi e ancore interrotti, file che nessun indice raggiunge, ID definiti due volte, intervalli di ID che un indice non copre più e termini ritirati da una decisione. Gli ultimi tre controlli richiedono `.foundry/doc-consistency.json`. Esce con 0 se è tutto pulito, 1 se trova un errore e 2 se non ha potuto misurare.
+
 ## Esempio 2: scegliere una coda di messaggi
 
 ```text title="Prompt di Claude Code"

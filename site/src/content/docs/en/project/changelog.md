@@ -3,7 +3,7 @@ title: Changelog
 description: Release history for the Foundry marketplace and its plugins, rendered from CHANGELOG.md at build time.
 sidebar:
   order: 3
-last_reviewed: "2026-12-08"
+last_reviewed: "2026-12-17"
 ---
 
 <!-- Generated from CHANGELOG.md by site/scripts/gen-changelog.mjs. Do not edit; edit CHANGELOG.md. -->
@@ -14,6 +14,23 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
 `vX.Y.Z`. Contracts are versioned separately, by filename.
 
 ## [Unreleased]
+
+## [0.3.2] — 2026-12-17
+
+### Added
+
+- **`/foundry-research:docs-site` ships a document consistency check.**
+  `scripts/doc-consistency.mjs` reads a tree of Markdown sources and reports broken relative links
+  and anchors, files no index reaches, ids defined twice in a family, id ranges an index no longer
+  covers and terms a decision retired. The last three are configured in
+  `.foundry/doc-consistency.json`. It exits 0 when clean, 1 on an error and 2 when it could not
+  measure, has `--json`, and has no dependencies.
+
+### Changed
+
+- **Site dependencies:** Astro 7.5.1 and Starlight 0.43.3. Starlight no longer accepts the `tagline`
+  key, so it is removed from `site/astro.config.mjs`; the home page keeps its own tagline.
+- **CI:** `actions/setup-node` is pinned to v7.2.0.
 
 ## [0.3.1] — 2026-12-08
 
