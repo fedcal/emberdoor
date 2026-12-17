@@ -12,8 +12,8 @@ the work behind a market-validation track. Revision 2e (2026-12-08) makes the re
 three analysed catalogues, two benchmarks and an external review Foundry's own, and removes the
 dependency on `superpowers`. Revision 2g (2026-12-08) turns the six consulting-firm analyses into
 the firm layer and the department milestones M110 to M134. Revision 2f (2026-12-08) records the decisions the maintainer took on
-what 2e had left open. Revision 2k (2026-12-17) adds one milestone, M139: adapting a project to a platform
-update. Each is listed in §11.
+what 2e had left open. Revision 2j (2026-12-17) adds the adoption of an existing repository (M137, M138), and
+revision 2k (2026-12-17) adapting a project to a platform update (M139). Each is listed in §11.
 
 **Revision 2d, 2026-12-05: validation first, then breadth.** The maintainer's decisions D22–D25
 (§7.2) set the headline (**"rules applied, not suggested"**), put three plugins on the first
@@ -82,6 +82,13 @@ questions it raised (revision 2g-a): **industries are packs, with two department
 is not created now (D44); and **ADR-0005, security levels, is accepted** with its twelve answers,
 so M97 no longer waits on it (D45). What is still open is in §7.2.
 
+**Revision 2j, 2026-12-17: adopting an existing repository.** The maintainer asked that Foundry
+format the documentation a repository already has and read its whole context (D100), code,
+environment files and, where useful, git history included (D101), and that the public documentation
+be kept up to date (D102). M137 is the first slice and M138 the rest (§5.17); the 25 requirements are
+in [`docs/requirements/repository-adoption.md`](docs/requirements/repository-adoption.md). When they
+start, and how the maintainer's words are read, are questions Q155 to Q163.
+
 **Revision 2k, 2026-12-17: adapting to a platform update.** The maintainer asked that every operation done
 here that matters in any project become part of the plugin (D103). Bringing Foundry from Claude Code 2.1.332
 to 2.1.352 was such an operation, and it was done by hand. M139 (§5.18) makes it a capability that any
@@ -101,6 +108,7 @@ follows; recount with the same rule at each release). No tick state changed in r
 | **Revision 2e milestones** (§5.14, M92–M110) | 7 of 184 | 4% | M92–M104, M106, M107 and M110 are current work (D26, D31, D39; the start-now table, §5.14.1); M108 follows M107's token measurement; M105 (pilot harness) does not start (D54); M109 starts with M107 and M108 (D92); 140 boxes at revision 2e; 2 added to M95 (D34) and 18 on M109 (D32) in 2f Revision 2g filled M110 with 8 boxes. |
 | **Revision 2g milestones** (§5.15, M111–M134) | 0 of 135 | 0% | the firm layer (M111–M114) and the departments (M115–M134), all current work (D38, D39); every department depends on the firm layer, and the firm layer on M82, M93, M94, M95, M101 and M103 |
 | **Revision 2i milestones** (§5.16, M135–M136) | 0 of 10 | 0% | added by revision 2i (D84, D81); when they start is Q152 |
+| **Revision 2j milestones** (§5.17, M137–M138) | 0 of 26 | 0% | added by revision 2j (D100 to D102); when they start is Q155 |
 | **Revision 2k milestone** (§5.18, M139) | 0 of 10 | 0% | added by revision 2k (D103); when it starts is Q164 |
 | Phase 2 · Business departments | 0 of 77 | 0% | current work since D39 (revision 2f); until then it waited on the Track V gate (D24) |
 | Phase 3 · Security and infrastructure | 0 of 38 | 0% | current work since D39 (revision 2f) |
@@ -109,7 +117,7 @@ follows; recount with the same rule at each release). No tick state changed in r
 | Phase 6 · Stabilisation | 0 of 5 | 0% | |
 | Track E · Real-world evidence | 1 of 9 | 11% | E3 met |
 | `1.0.0` | 0 of 6 | 0% | |
-| **All of §5** | 87 of 772 | 11% | 74 of 374 at revision 2d; 74 of 558 at revision 2e; 81 of 586 once the M95 version-preflight box and M82's six boxes were ticked, recounted on 2026-12-08 81 of 730 after revision 2g added 144 boxes (8 on M110, 136 in §5.15). 81 of 762 after revision 2i: 24 boxes added to 18 milestones, 10 in §5.16, and 2 removed (M112, M132; D55). 87 of 772 after revision 2k added 10 boxes in §5.18. |
+| **All of §5** | 87 of 798 | 11% | 74 of 374 at revision 2d; 74 of 558 at revision 2e; 81 of 586 once the M95 version-preflight box and M82's six boxes were ticked, recounted on 2026-12-08 81 of 730 after revision 2g added 144 boxes (8 on M110, 136 in §5.15). 81 of 762 after revision 2i: 24 boxes added to 18 milestones, 10 in §5.16, and 2 removed (M112, M132; D55). 87 of 798 after revision 2j added 26 boxes in §5.17 and revision 2k 10 in §5.18. |
 
 
 ---
@@ -229,8 +237,9 @@ enforced. A protocol change that needed 121 hand edits reached none of them.
   it. Each ends with a **Boundary** line. Requirement ids of the form `REQ-CONS-…` are indexed in
   `docs/requirements/consulting-register.md`.
 
-- **§5.16 holds the milestones revision 2i added (M135–M136), and §5.18 the one revision 2k added (M139).**
-  M137, M138 and §5.17 belong to revision 2j, which is written on its own branch.
+- **§5.16 holds the milestones revision 2i added (M135–M136), §5.17 those of revision 2j (M137–M138) and
+  §5.18 the one of revision 2k (M139).** Requirement ids of the form `REQ-ADOPT-…` are in
+  `docs/requirements/repository-adoption.md`.
 
 - **§5.14 holds the milestones revisions 2e and 2f added (M92–M110).** They are not a track and
   have no gate and no minor of their own. Their targets read "unassigned" with the decision that
@@ -356,6 +365,15 @@ Corrections applied to the revision 2g inputs:
   official pages. Neither is asserted here (Q147, closed in part by D97 to D99).
 - Firms are named in the analyses as sources. None is named in this file's milestone text, on the
   site or in the README (D42).
+
+Inputs added by revision 2j (2026-12-17):
+
+| Input | Source read | Status |
+|---|---|---|
+| Requirements | three statements of the maintainer, relayed by the coordinator with their wording | recorded as D100 to D102; the 25 requirements drawn from them are in `docs/requirements/repository-adoption.md` |
+| Constraint | the coordinator's: no environment value in a model, an output or a file; git history redacted | in REQ-ADOPT-004 and -019; it is not the maintainer's statement (Q159) |
+| What exists | `foundry-init`, `context-broker`, `docs-site`, `lib/parse/`, `lib/secrets.mjs`, `hooks.json` on `main`; `lib/stacks.mjs` and `data/stacks.json` on `wave1/m94`; the document consistency check at `5cb1a23`, merged into `release/0.3.2`; M10, M93, M94, M98, M104, M107, M108 in this file | read on 2026-12-17. Neither branch was on `main` |
+| Capacity | unchanged: one maintainer with an agent fleet; no throughput baseline | **still missing as throughput**; no hours or dates are derived |
 
 
 
@@ -672,8 +690,8 @@ All of these are `stable` from M11.
 
 | Plugin | Owner / department | Absorbs from the expansion | Why it extends rather than splits |
 |---|---|---|---|
-| `foundry-core` | Foundry itself (kernel) | `strike.v1`, `signal.v1`, `change-impact.v1`, `check-result.v1`, `engagement.v1`, `pack.v2` loader, check runner, stdlib parsers, scale profiles, connector tiers, PowerShell and engagement gates, install state | Every plugin depends on these, and a gate must not disappear when a vertical is disabled. |
-| `foundry-research` | research / discovery | the research-first task of every under-researched domain (M22, M26, M33, M49) | `domain-researcher` and `evidence-verifier` already own the protocol. |
+| `foundry-core` | Foundry itself (kernel) | `strike.v1`, `signal.v1`, `change-impact.v1`, `check-result.v1`, `engagement.v1`, `pack.v2` loader, check runner, stdlib parsers, scale profiles, connector tiers, PowerShell and engagement gates, install state; the repository inventory (M137, revision 2j) | Every plugin depends on these, and a gate must not disappear when a vertical is disabled. |
+| `foundry-research` | research / discovery | the research-first task of every under-researched domain (M22, M26, M33, M49); bringing existing documentation into one format (M137, M138, revision 2j) | `domain-researcher` and `evidence-verifier` already own the protocol. |
 | `foundry-dev` | application engineer | React/Next.js, Node/TypeScript backend, Go, .NET/C#, JVM beyond Spring (Kotlin, Quarkus, Micronaut, Jakarta EE), Python gaps | The same engineer who uses `spring-engineer` and `angular-engineer` writes these. Application security (`appsec-reviewer`, `security-architect`, `supply-chain-guardian`) stays here because it reviews code. |
 | `foundry-quality` | QA / SRE | the `sre-planner` reconciliation with RFC 3227; restore-drill SLOs | Unchanged owner. Incident *forensics* moves to `foundry-security`. |
 | `foundry-ai` | AI engineer | the lateral-protocol eval (`llm-evaluator`) | Unchanged. |
@@ -1935,6 +1953,7 @@ It shipped:
 | **Revision 2e milestones** (§5.14) | no gate and no minor of their own; patches | M92–M110 | Independence from superpowers and a Foundry-owned discipline pipeline; verification receipts and a stack-aware completion gate; a version preflight, configuration for teams and a hook registry; an agent-surface scanner in code; security levels per category; the user's own rules enforced; signed provenance; gate telemetry and runtime cost; orchestration that stops safely; learning inside the one memory model; catalogue quality gates; then, after the Track V gate, stack packs, a pilot harness and the business shared context (D26–D29); and a project-graph plugin, `foundry-graph`: its first slice now (M107), the rest after its token measurement (M108), and the capabilities the analysis had declined, with consented sending (M109) (D31, D32); and the operating model of the departments, filled by revision 2g (M110, D38) |
 | **Revision 2g milestones** (§5.15) | no gate and no minor of their own; patches | M111–M134 (with M110, in §5.14) | The firm layer every department needs: the mandate record, the directory of departments with a stated reason per role (the usage signal was withdrawn by D52), cross-department protocol and review chains, the human-decision queue, the professional boundary, evidence-bound work, one obligations calendar, closure. Then the departments: technology, security operations, service management, enterprise platforms, strategy, people, operations and sustainability, finance and accounting, tax, assurance, risk, deals, legal, marketing, sales, customer service, research. Then the industries: the pack mechanism, healthcare, robotics (D38 to D42) |
 | **Revision 2i milestones** (§5.16) | no gate and no minor of their own; patches | M135, M136 | What the analyses declined, entered as requirements (D84), and unattended runs with a pre-authorisation per run (D81). When they start is Q152 |
+| **Revision 2j milestones** (§5.17) | no gate and no minor of their own; patches | M137, M138 | Adopting an existing repository: a record of every file, code and environment variable names included, then the git history; existing documentation brought into one format, with a preview and a measured proof that nothing was lost (D100, D101) |
 | **Revision 2k milestone** (§5.18) | no gate and no minor of its own; a patch | M139 | Adapting a project to a new version of a platform it depends on, proved first on Claude Code (D103). When it starts is Q164 |
 | **2. Business departments** | the Phase 2 gate | M66, M18–M33 | Every department as incubating checks: accounting (IT, EU, UK, US), finance, sales, marketing, social, support, HR, procurement, legal, product, strategy, operations |
 | **3. Security and infrastructure** | the Phase 3 gate | M34–M43 | Red team behind `engagement.v1`; blue team, DFIR, Linux, Windows Server, VPS, backup and recovery |
@@ -5182,6 +5201,12 @@ M72 + M80 → M124 ;  M59 → M125 ;  M30 → M127 ;  M25 + M26 → M128 ;  M24 
 M28 → M120 ;  M29 + M33 + M61 → M121 ;  M32 + M33 → M119 ;  M12 + M104 → M132 → M133, M134
 ```
 
+Revision 2j adds one line:
+
+```
+M94 (stack detector) → M137 → M138 ;  M100 (bench) → M138
+```
+
 Revision 2k adds one line:
 
 ```
@@ -5269,6 +5294,7 @@ list afterwards; this file makes no `gh` writes. One GitHub milestone per phase,
 | `Revision 2e — Owned disciplines, evidence and trust` (revision 2e) | create, no due date | one issue per milestone M92–M110, each linking its register clusters; M92, M93, M94, M95 and M100 labelled `priority:p0` (D26, D28, D29); the 2e boxes added to M83–M91, M66, M24–M33, M39 and M71 are added to those milestones' existing issues, not opened as new ones |
 | `Revision 2g — The firm layer and the departments` (revision 2g) | create, no due date | one issue per milestone M111–M134, each linking its register clusters in `docs/requirements/consulting-register.md`; M110 keeps its issue under the revision 2e milestone |
 | `Revision 2i — Declined items and unattended runs` (revision 2i) | create, no due date | one issue per milestone M135–M136 |
+| `Revision 2j — Adopting an existing repository` (revision 2j) | create, no due date | one issue per milestone M137–M138, each linking `docs/requirements/repository-adoption.md` |
 | `Revision 2k — Adapting to a platform update` (revision 2k) | create, no due date | one issue for M139 |
 
 Issue titles take the form `M01 · Truthful surface`, so the stable ID leads. Each issue body links
@@ -6162,7 +6188,7 @@ every weakness found, with the milestone that removes it or the limit that is pu
 
 This table is the **one place** that says which milestones are current work. It is written to be
 read by a program (the site's roadmap page reads it): **one row per milestone id, every id from
-M01 to M139, no ranges** (M137 and M138 come with revision 2j), and a `State` taken from five values only.
+M01 to M139, no ranges**, and a `State` taken from five values only.
 
 - `now`: current work. Whether it is finished is read from its boxes, not from this table.
 - `after-m107-measurement`: starts when M107's token measurement has a run file.
@@ -6175,7 +6201,7 @@ comes first; Phase 6 comes last), which no numbered decision changed. A state sa
 worked on. It does not remove a technical dependency: a `now` milestone still waits for what its
 "Depends on" names (§5.11).
 
-Counted by the script that wrote the table: `now` 128, `later` 5, `open` 3, `after-m107-measurement` 1.
+Counted by the script that wrote the table: `now` 128, `later` 5, `open` 5, `after-m107-measurement` 1.
 
 | Id | State | Decision | Note |
 |---|---|---|---|
@@ -6315,6 +6341,8 @@ Counted by the script that wrote the table: `now` 128, `later` 5, `open` 3, `aft
 | M134 | now | D38, D39 | industries; depends on the firm layer |
 | M135 | open | D84 | added by revision 2i; when it starts is Q152 |
 | M136 | open | D81 | added by revision 2i; when it starts is Q152 |
+| M137 | open | D100, D101 | added by revision 2j; when it starts is Q155 |
+| M138 | open | D100, D101 | added by revision 2j; after M137; when it starts is Q155 |
 | M139 | open | D103 | added by revision 2k; when it starts is Q164 |
 
 The boxes revision 2e added to M66, M24 to M33, M39 and M71 follow their milestones: current work
@@ -9045,9 +9073,238 @@ configuration layers); M111 (the human-decision queue).
 
 ---
 
+### 5.17 Revision 2j milestones: adopting an existing repository (M137–M138)
+
+On 2026-12-17 the maintainer asked for three things: that Foundry format the documentation a
+repository already has, and read the whole context of the repository (D100); that this context
+include the code, the environment files and, where useful, the git history (D101); and that the
+public documentation be kept up to date (D102). M137 is the first slice and ships in one release.
+M138 is the rest. The 25 requirements, with their Given/When/Then checks, are in
+[`docs/requirements/repository-adoption.md`](docs/requirements/repository-adoption.md)
+(`REQ-ADOPT-001` to `-025`).
+
+**Why new milestones and not an extension.** Six milestones touch an existing repository and none
+of them holds this need:
+
+| Milestone | What it owns, unchanged | What M137 and M138 take from it or give to it |
+|---|---|---|
+| M94 | stack detection as data, and the verify commands | M137 calls the detector for each module; it adds no second one |
+| M93 and M98 | the as-built behaviour inventory; project conventions as enforced rules | the inventory of M137 is their list of files; it states no intent and enforces no rule |
+| M104 | which packs `foundry init` offers | it may read the inventory instead of looking again |
+| M107 and M108 | the graph: what depends on what | the graph builder may take its file list from the inventory. M137 records files and facts, not edges, and works with `foundry-graph` disabled |
+
+No milestone converts an existing document. Two ids are used, as for M107 and M108, because a
+milestone is one patch release (§2.4) and the second part does not fit in the first.
+
+#### M137 · Adopting an existing repository, the first slice: the whole context, and the common conversion · target: unassigned (D100, D101, D102; order: Q155)
+
+**Outcome.** By M137, a developer who installs Foundry in a repository that already exists gets a
+record of every file in it, code and environment variable names included, and can bring its existing
+documents into one format after reading a preview. This is measured by two shares on the fixture
+repositories: files accounted for with a state and a reason, moving from **not measured** to
+**100%**; and existing documents that are either in the target format or listed with the reason
+they are not, moving from **0%** to **100%**. Baseline, read on 2026-12-17: step 1 of the
+`foundry-init` skill reads the first lines of three manifests, its step 4 reads the README,
+`docs/adr/`, `CONTRIBUTING.md` and the CI configuration, and no asset converts a document.
+
+**Scope, the context.** Two passes, so that "everything" and a token budget can both hold:
+
+1. **A program scans every file** and no model is involved. The list is what git tracks plus what is
+   untracked and not ignored; ignored paths are listed as ignored, and the environment files among
+   them are scanned for names only. Each file has one entry, a class (source, test, build, CI,
+   environment, document, decision record, changelog, agent instructions, issue template, licence,
+   data, other), and a state. A skip has a reason from a closed list. The facts extracted are the
+   languages, modules, entry points, public interfaces, tests, and build and run commands, each with
+   its `path:line`.
+2. **A model reads a bounded part.** The program makes the reading list in a written order
+   (instructions for agents, README, decision records, contribution rules, manifests, entry points,
+   then the rest), stops at the token budget, and prints what will be read and what will not, before
+   the reading starts. The coverage report follows it. A pass can be continued later.
+
+**Scope, the environment.** Names only: which files declare a variable, whether a value is present,
+which `path:line` reads it, and the two mismatches (used but undeclared, declared but unused). The
+sources are `.env*` files, their examples, compose files, CI workflows and deployment manifests.
+Values stay where they are. This binds the capability itself; that an agent can still open a
+`.env` file with its own tools is W-90 and Q159.
+
+**Scope, the documents.** Detect, decide the target, preview, apply, verify. The target is decided
+for each scope (a directory a documentation tool declares as its source, and the rest of the
+repository) and for each dimension, by the first step that gives an answer: the project's setting
+for Foundry; a declaration in a documentation tool's configuration; the value more than half of the
+documents in scope share; Foundry's format (Markdown, UTF-8, `.md`, headings written with `#`).
+The plan prints which step decided. Q157 asks whether this order is the one the maintainer wants
+when every document is in another format.
+
+**Which formats, and by what means.** A format counts as convertible when a program can measure that
+nothing was lost, in the source and in the output.
+
+| Format | Means | When |
+|---|---|---|
+| Markdown, heading style | Node standard library | M137 |
+| reStructuredText to Markdown, a published list of constructs | Node standard library | M137 |
+| AsciiDoc, HTML, Org, MediaWiki, each with its published list | Node standard library | M138 |
+| custom reStructuredText directives, AsciiDoc includes and conditionals, HTML laid out with scripts or nested tables | an external tool or a model pass, then the same measure of loss | M138 |
+| word-processor files, other wiki exports | an external tool the user already has; the ADR of M138 names it | M138 |
+| plain text with no markup | a model pass, because its structure has to be inferred | M138 |
+| PDF and scanned pages | reported, not converted | not planned |
+
+**What the user configures** (key names are fixed when the milestone ships them): the reading budget
+(no default value is given, Q158); paths to include and exclude; the size above which a file is not
+scanned; the target format for each scope; the documents never to touch. No key lets an environment
+value into an output, and none skips the preview.
+
+**What it extends:** in `foundry-core`, `bin/foundry.mjs` (a new `inventory` command, and one line in
+`doctor`), `lib/parse/` and `lib/secrets.mjs` (reused), `lib/stacks.mjs` and `data/stacks.json` (on
+`wave1/m94`, not merged on 2026-12-17), the `foundry-init` skill (its steps 1 and 4) and
+`agents/context-broker.md`; in `foundry-research`, the `docs-site` skill and its document
+consistency check (commit `5cb1a23`, merged into `release/0.3.2` and not on `main` when this was
+written), whose Markdown reader is
+the only one.
+
+**Exit criteria:**
+
+- [ ] `foundry inventory build` **(new)** on a git fixture writes one entry for each path
+      `git ls-files --cached --others --exclude-standard` prints, plus one for each ignored
+      environment file, each `scanned` or `skipped` with a reason from a closed list; other ignored
+      paths are a separate list, one line for a whole directory. A file it may not read makes it
+      exit 2 and name the file; a link that leaves the repository and a submodule are not followed;
+      with no git it walks the file system and reports what needs git as `not measured`
+      (REQ-ADOPT-001).
+- [ ] On a fixture workspace with two languages below the root, the inventory lists modules, entry
+      points, public interfaces, tests, and build and run commands, each with `path:line` and a basis
+      of `declared` or `matched`; a language with no interface extractor reads `not measured`, and an
+      unknown stack reads `not detected` with no command suggested (REQ-ADOPT-002).
+- [ ] On a fixture with variables in `.env`, an example file, a compose file and a CI workflow, the
+      inventory lists each name with its declaring files, whether a value is present, and each line
+      that reads it; the undeclared and the unused ones are listed; a name computed at run time is
+      listed as a dynamic read and marks both lists as possibly incomplete (REQ-ADOPT-003).
+- [ ] **No environment value leaves its file.** Fake secrets built while the test runs, with and
+      without a known credential shape, are planted in environment files, a compose file, a CI
+      workflow, a default in code and a malformed line. A search of stdout, stderr and every file
+      written by the build, status, show and doctor commands, and of the reading list, finds none. A
+      file that holds a value or a credential shape is not on the reading list (REQ-ADOPT-004).
+- [ ] The reading list stays inside the configured budget and names each file left out with the
+      reason; in the coverage report, scanned plus skipped equals the number of entries, and read plus
+      not read equals the number scanned; a pass stopped half way continues, and reads `partial` until it ends (REQ-ADOPT-005).
+- [ ] `foundry inventory status` **(new)** exits 0 when the inventory is fresh, 1 when a file changed,
+      naming it, and 2 when there is none. `context-broker` states that it used the inventory, and
+      works as it does today without one; `foundry-init` builds it, and each fact it seeds cites an
+      entry (REQ-ADOPT-006).
+- [ ] Detection lists every document of a fixture that holds nine formats, inside and outside
+      `docs/`, with the evidence for its format; a file whose extension and content disagree is
+      `ambiguous` and is not converted (REQ-ADOPT-007).
+- [ ] Four fixtures show each step of the target rule deciding, with its evidence printed; exactly
+      half of the documents in one format does not decide; two declarations that disagree exit 2 and
+      change nothing in that scope. A repository whose documents are all reStructuredText keeps them
+      with no setting, its plan prints the one setting that converts everything, and with that setting
+      every supported document becomes Markdown (REQ-ADOPT-008; which is the default is Q157).
+- [ ] The preview writes no document and prints each file's old and new format, path and diff.
+      `apply` without a plan, or with a document changed since the plan, exits 2 and writes nothing
+      (REQ-ADOPT-009).
+- [ ] **No content is lost.** For each converted document, every word read from the raw bytes of the
+      source is in the output as often as before or is on the printed list of consumed markup; no
+      other word is added; code blocks are byte-identical; links, images and table cells are equal in
+      number, and each link leads to the same file and section (targets are not counted as words). A converter changed by the test to drop one word makes `apply` exit 1, name the line,
+      and write nothing (REQ-ADOPT-010).
+- [ ] No relative link or anchor is broken after a conversion that was not broken before, measured by
+      the document consistency check; a document that a file of another kind names is left as it is
+      when its path would change, with the `path:line` printed (REQ-ADOPT-011).
+- [ ] Licences, notices, generated, vendored and third-party files, test fixtures and documents on a
+      protected path keep their hash, and the plan lists each with its reason (REQ-ADOPT-012).
+- [ ] Reverting the commit that holds a conversion gives back the original tree hash; `apply` makes
+      no commit, and refuses with exit 2 a document that is uncommitted or untracked
+      (REQ-ADOPT-013). A second plan on the converted repository lists no change (REQ-ADOPT-014).
+- [ ] The published list of reStructuredText constructs is generated from the converter's own table
+      and each has a fixture; a document with one construct outside it is left whole, with the
+      construct and its line printed; a format with no converter is listed and the exit code is 1; a
+      scope whose target is not Markdown is left as it is, and the plan says so (REQ-ADOPT-015, -016).
+- [ ] There is one walker of the repository, one stack detector and one Markdown reader: a test fails
+      if the normaliser lists files without the inventory, or if a second Markdown reader appears
+      under `plugins/`.
+- [ ] Run on this repository, the number of inventory entries equals the number git prints plus the
+      ignored environment files, and the plan lists every document; both outputs are kept in the milestone's review artefact.
+- [ ] **In the release that ships it** (D102), the English and Italian site pages, `README.md`,
+      `README.it.md` and the plugin READMEs describe the commands, exit codes, convertible formats
+      and limits of that release, and the limits page (M89) links them; `npm run gen:check` exits 1
+      if the list of formats in the pages differs from the code (REQ-ADOPT-017).
+
+**Owner.** Agents build and review; the maintainer answers Q155 to Q163 and approves each preview on
+a real repository. **If not met:** the inventory may ship first, with `apply` left out of the
+command list and the site saying that existing documents are listed and not converted; M137 stays
+open until the conversion passes.
+
+**Agents:** `solution-architect` (the inventory's format), `docs-architect` and `technical-writer`
+(the target rule, the pages), `appsec-reviewer` (the environment boundary, untrusted repository
+text), `privacy-engineer`, `test-strategist`.
+
+**Depends on:** M94 (the stack detector); M10 (the parsers, on `main`, with its matrix box still
+open) and M11 (the exit convention).
+
+It waits for none of the other milestones that touch an existing repository (table above).
+
+**Carries:** REQ-ADOPT-001 to -017.
+
+#### M138 · Adopting an existing repository, the rest: git history, more formats, structure · target: unassigned (D100, D101, D102; order: Q155)
+
+**Outcome.** By M138, the context includes what the git history shows, and the documents that the
+first slice could only list can be converted too. This is measured by the formats of the M137 table
+that have a means of conversion moving from **2** (Markdown, reStructuredText) to **6** by program,
+with the remaining ones served by an external tool or a model pass, or reported.
+
+**Scope.** The history: the files that change most, files that change together, the commit message
+convention, the interval between releases, documents older than the code they describe, and reasons
+recorded in commit messages. It is local and read-only; it holds no author name or address, and it
+quotes no diff. Then AsciiDoc, HTML, Org and MediaWiki; an external converter and a model pass, both
+off by default; front matter, file names and layout; and writing a new document in a project's own
+non-Markdown format.
+
+**What the user configures:** whether the history is read and how far back (Q160); which external
+tool may run (detected, never installed); the model pass and its budget; which structural dimensions
+are normalised. Windows and thresholds have no value yet (Q160, Q162).
+
+**Exit criteria:**
+
+- [ ] On a repository built by a script, the most changed files, co-changed files, commit convention
+      and release interval equal the planted values, each with the number of commits read; on a
+      shallow clone, or with no git, each reads `not measured` with the reason; no author name or
+      address is in the output (REQ-ADOPT-018).
+- [ ] **No secret leaves the history.** Fake secrets built while the test runs are planted in a commit
+      message, a branch name, a tag message and a line added then removed; a search of stdout, stderr
+      and every file written finds none, and no diff content is quoted (REQ-ADOPT-019).
+- [ ] A document that names a path changed since the document was last edited is listed with both
+      commits; a conversion commit does not make a document count as reviewed (REQ-ADOPT-020).
+- [ ] AsciiDoc, HTML, Org and MediaWiki each have a published list of constructs with a fixture for
+      each, and pass the content, link and "left whole" boxes of M137 (REQ-ADOPT-021).
+- [ ] An ADR from `tech-scout` names the external converters allowed. One runs only when the project
+      turned it on; with the tool missing the command exits 2 and names it; nothing is installed. A
+      model pass prints its estimated tokens first, marks its files in the preview, and treats the
+      document's text as data: a document that holds instructions changes nothing but its own output.
+      Both pass the content measure of M137 or are discarded (REQ-ADOPT-022).
+- [ ] Front matter, names and layout follow the target: the plan lists each move, no added key gets
+      an invented value, references in build and site files are updated in the same change, an
+      old-to-new path map is written, and a file found by its name is not renamed (REQ-ADOPT-023).
+- [ ] In a scope whose target is reStructuredText, a document written by a Foundry skill is
+      reStructuredText and converts back with no loss (REQ-ADOPT-024).
+- [ ] `foundry bench` (M100) prints build time, peak memory and inventory size for the fixture sizes
+      the maintainer sets (Q162) on three operating systems; over the configured limit the inventory
+      is labelled `partial` and lists what it left out (REQ-ADOPT-025).
+- [ ] In the release that ships each part (D102), the English and Italian pages and the READMEs
+      describe it, as in the last box of M137 (REQ-ADOPT-017).
+
+**Owner.** Agents; the maintainer signs the external-tool ADR.
+**If not met:** the parts that pass ship alone; a format with no converter stays on the "listed, not
+converted" list, and the limits page names it.
+
+**Agents:** `tech-scout` (the ADR), `docs-architect`, `appsec-reviewer` (history output, untrusted
+text), `privacy-engineer` (author data), `performance-engineer`.
+
+**Depends on:** M137; M100 (the bench).
+
+**Carries:** REQ-ADOPT-018 to -025, and REQ-ADOPT-017 again for each part it ships.
+
 ### 5.18 Revision 2k milestone: adapting to a platform update (M139)
 
-Section 5.17 belongs to revision 2j. On 2026-12-17 the maintainer asked that the operations done on Foundry
+On 2026-12-17 the maintainer asked that the operations done on Foundry
 that matter in any project be built into the plugin (D103). This section holds the first one entered under
 that decision.
 
@@ -9264,6 +9521,8 @@ bands are re-scored at every phase gate.
 | R50 | no professional reviews a jurisdiction pack or a regulated department before it becomes stable (D55), and the research behind them is desk research (R11, R45) | a stable pack or department states something a practitioner would have corrected | a user relies on wrong regulated guidance that carries a "stable" label | Likely 0.60 | accepted by the maintainer (D55); the "not professional advice" notice and the claims gate (M112); `fact-0006`; each regulated output waits for a person (D51); `evidence-verifier` at the official source before a value becomes data | T24; an issue reporting a wrong value in a stable pack |
 | R51 | a correction becomes a rule automatically after three repeats (D72), and recall indexes raw transcripts (D74) | a mistaken or injected correction is repeated three times, or a transcript that holds a secret is returned by recall | a wrong rule shapes later sessions with no review; private text returns to the context | Possible 0.35 | the rule names its three sessions; the transcript index is local and can be switched off (M102) | a rule whose three sources the maintainer rejects; a recall result that quotes a credential |
 | R52 | revision 2i records 53 decisions in one day, adds three plugins and two milestones, and reverses five earlier limits (the review gate, zero dependencies for one plugin, transcript recall, unattended runs, the declined items) | scope grows again on one reviewer (R1, R34, R43) | review thins; the parity register grows past T17's threshold | Almost certain 0.85 | D53 orders the departments; M135 and M136 have no start until Q152; T2, T16, T17 | the register row count against T17; boxes ticked per release |
+| R53 | the inventory reads environment files and, in M138, the git history | a parser error, a default value in code or a commit message carries a value into an output | a secret is printed, stored or sent to a model by a tool installed to prevent that | Possible 0.35 | names only, by construction; files that hold a value stay off the reading list; tests plant secrets with and without a known shape (REQ-ADOPT-004, -019) | T27; a value found in any output |
+| R54 | Foundry rewrites documents it did not write (D100) | a construct is misread, or a tool outside the repository depended on the old file | text is lost, or a published documentation site breaks | Possible 0.35 | a preview for each file; a measure of loss that does not use the converter; a document with an unsupported construct is left whole; the change is reverted with git (REQ-ADOPT-009 to -015) | T28; a conversion reverted by a user |
 | R55 | an update of the platform is read through a summary (revision 2k) | a model's summary of a changelog misreads an entry, or an entry that a later one reverses is acted on | a working check is removed, or a page states something the platform does not do | Likely 0.60 | the original text is the record and the class points at it; run and read are told apart (M139) | T29; a correction to a statement marked `read` |
 
 ### 7.2 Maintainer decisions and remaining open questions
@@ -9362,6 +9621,9 @@ revision.
 | D97 | Synthetic respondents (maintainer, revision 2i, 2026-12-08) | **May be generated; always labelled synthetic; never mixed with real responses.** Answers part of Q147. | M131 |
 | D98 | The industry list (maintainer, revision 2i, 2026-12-08) | **Open:** more industry packs may be added. Answers part of Q147. | M132 |
 | D99 | Tax (maintainer, revision 2i, 2026-12-08) | **A plugin of its own, not inside `foundry-accounting`.** Its name is not chosen (Q150); until it is, this file calls it the tax plugin. One plugin is added to the eight of D44. Answers part of Q147. | §3.3, M123 |
+| D100 | Existing documentation and repository context (maintainer, revision 2j, 2026-12-17) | **When a repository already has documentation in another format, Foundry formats that documentation too, and the plugin reads the whole context of the repository.** In the maintainer's words: "se c'è una documentazione esistente con un altro formato deve provvedere a formattare anche l'altra documentazione, il plugin deve anche leggere tutto il contesto del repo e tutto". How "another format" and "the whole context" are read is Q156 to Q158. | §5.17, M137, M138 |
+| D101 | What the context covers (maintainer, revision 2j, 2026-12-17) | **Besides the documentation: the code, the environment files and, where useful, the git history.** In the maintainer's words: "deve vedere il codice, gli env, la storia di git eventualmente". When the history is read is Q160. | M137 (code, environment), M138 (git history) |
+| D102 | Public documentation (maintainer, revision 2j, 2026-12-17) | **The public documentation is kept up to date too.** In the maintainer's words: "Tieni aggiornata anche la documentazione pubblica". M137 and M138 each have a box for it: the English and Italian pages and the READMEs change in the release that ships the capability. | M137, M138, the release runbook |
 | D103 | Operations become capabilities (maintainer, revision 2k, 2026-12-17) | **Every operation done on Foundry that matters in any project is implemented in the plugin.** In the maintainer's words: "tutte le cose che facciamo che sono operazioni che in qualsiasi progetto sono importanti da fare (visione a lungo termine) devono essere implementate nel plugin". Adapting to a platform update is the first operation entered under it; its shape in M139 is the planner's (Q164 to Q167). | §5.18, M139 |
 
 **D47 to D99 (revision 2i)** were decided by the maintainer on 2026-12-08. D47 to D54 are
@@ -9637,6 +9899,21 @@ are questions, and neither is the other. Always write the letter.
 | Q153 | D53 names eleven departments in its build order. Where do enterprise platforms (M118), people and change (M120), operations and sustainability (M121), risk (M125), deals (M126), customer experience (M130) and research (M131) sit? | §5.14.1, M118 to M131 | Each with the service line D41 puts it in |
 | Q154 | D57 sets V12's ceiling at 5,000 eager tokens. What is the kill figure at the launch commit, which was 1,500 against a ceiling of 1,000? | V12, M88 | The same ratio, 7,500; decide before the first V12 datum |
 
+*Raised by revision 2j: adopting an existing repository.* Each view below names a default that a
+setting or a later release can change.
+
+| # | Question | Blocks | The planner's view, if asked |
+|---|---|---|---|
+| Q155 | When do M137 and M138 start, and is the split right (code and environment first, git history second)? | M137, M138, §5.14.1 | M137 now, beside the P0 set, merged after `wave1/m94`; M138 after M137 is released |
+| Q156 | Does "another format" mean a different markup (reStructuredText, AsciiDoc, HTML, Org, wiki exports), a different structure or style (headings, front matter, file names, layout), or both? | M137, M138 | Both; markup and heading style in M137, the other structure in M138 |
+| Q157 | When every document of a project is in one other format, does Foundry keep that format as the project's convention, or convert everything to its own? And does "more than half" decide what a convention is? | M137 | Keep a format that a documentation tool declares, because converting it would break that tool's build. Where nothing declares it, also keep it by default, and have the preview print the one setting that converts everything. More than half, counted by document |
+| Q158 | Is "read the whole context" met when a program scans every file and a model reads a bounded part with its coverage reported? What is the default budget of that part? | M137 | Yes; the pass can be continued until every readable file is read. No value is given: until one is, the pass prints its estimate and asks for the budget |
+| Q159 | Is the rule that environment values never reach a model, an output or a file confirmed? And should a gate also stop an agent's own tools from opening a `.env` file, which nothing does today (W-90)? | M137, M97 | Yes to the rule, with no setting that loosens it. The gate as a category of M97, at `ask`, not part of M137 |
+| Q160 | "Eventualmente": is the git history always read, or only on request? Over what window, and from how many changes is a file listed as changing often? | M138 | Read by default when git is present and the clone is complete, because it is local; switchable off. No window or threshold is given |
+| Q161 | A document in another language than the rest: is it translated, or only reported? | M138 | Reported. Translation changes every word, so the proof that nothing was lost cannot hold |
+| Q162 | Which repository sizes are measured, with which limits of time, memory and file size? | M138 | No value is given |
+| Q163 | Is the inventory kept in git, as the graph is by default (D89), or ignored? | M137 | Ignored: it is rebuilt from the tree, and it lists variable names and paths a public repository may not want to collect in one file |
+
 *Raised by revision 2k: adapting to a platform update.*
 
 | # | Question | Blocks | The planner's view, if asked |
@@ -9810,11 +10087,13 @@ orchestration finding.
 | W-86 | Much of what the firms sell cannot be done by a coding agent or has no meaning at personal-project scale: the analyses mark 82 offerings OUT OF REACH in the three inventories whose totals were read (strategy 15, finance 11, industries 56), with 1 more in the operating-model rows | S3 | the analyses' verdict totals | **cannot be removed** | the limits page lists them from the analyses; "reproduces the departments" is never stated as "does everything a firm does" |
 | W-87 | Five firm-layer mechanisms are specified more than once with different fields, (the nine named plugins were decided by D44) | S2 | operating-model analysis §7.5; Q141 | the maintainer's answers, before M110's schema is frozen | the register's clusters give each mechanism one home meanwhile |
 | W-88 | The exit criteria of §5.15 were written from titles and cluster summaries of 13,475 lines of analysis, by one planner in one pass | S3 | revision 2g; R48 | each milestone's first step reconciles its boxes with its requirements | this row |
+| W-89 | Foundry does not know the repository it is installed in: `foundry-init` reads the first lines of three manifests, the README, the decision records, the contribution guide and the CI files; the document inventory of `docs-site` lists four extensions under three directories; no one is told what was not read, and existing documents in another format are left as they are | S2 | D100, D101; revision 2j | M137, M138 | the limits page (M89), until then |
+| W-90 | Nothing stops an agent from opening an environment file with its own tools: no `PreToolUse` gate in `hooks.json` matches `Read`, so the names-only rule of M137 binds M137's commands and not the session | S2 | `plugins/foundry-core/hooks/hooks.json`, read on 2026-12-17 | Q159 | stated on the capability's page and the limits page |
 | W-91 | A command that Claude Code moved to the background can pass for a finished one: `stop-verify.mjs` accepts a test run that reached its timeout as evidence that tests pass. The action ledger wrote `ok` for an outward command that had not finished: fixed in 0.3.3, it writes `pending` | S2 | both reproduced on 2026-12-17 with hand-written payloads; changelog 2.1.349 and 2.1.352 | M94 for the completion gate | the limits page says so |
 | W-92 | Foundry follows its own platform by hand: nothing tells a maintainer that the checked version is behind, and the update has no record that a program can verify | S3 | revision 2k; `fact-0032` | M139 | the compatibility page lists every version checked, and `foundry doctor` prints a note on a newer one |
 
-Counted by command on 2026-12-17 (`grep -c '^| W-[0-9]' ROADMAP.md`): 90 rows; severity S1 10,
-S2 31, S3 41, S4 8; 15 rows cannot be removed or are not planned, and are published as
+Counted by command on 2026-12-17 (`grep -c '^| W-[0-9]' ROADMAP.md`): 92 rows; severity S1 10,
+S2 33, S3 41, S4 8; 15 rows cannot be removed or are not planned, and are published as
 permanent limits; 3 rows are fixed (W-27, W-79, W-81).
 
 #### 7.4.2 Weaknesses of the sources: what Foundry must not copy
@@ -9901,6 +10180,8 @@ response within 7 days. Everything else is best effort. The policy is `SECURITY.
 | T24 | Professional boundary (revision 2g) | any department output, page or generated document is found stating a professional opinion, a compliance result or a certification, or naming a consulting firm in public text | `claims-lint` (M112); a grep over `README.md` and `site/src`; an issue | treat as `sev:1` (as T12): the department returns to `incubating` and the wording gate is patched first |
 | T25 | Unattended authorisation (revision 2i) | an unattended run performs an outward, paid, irreversible or regulated action with no pre-authorisation record for that run | the M136 tests in CI; the action ledger; an issue | treat as `sev:1` (as T21): unattended runs are disabled in the next patch and stay off until the test exists |
 | T26 | Rule-message injection (revision 2i) | one confirmed report that a rule message of a cloned repository steered a session (R49) | an issue; a tester record | the maintainer decides D77 again before the next release; the limits page is updated in the same patch |
+| T27 | Environment values (revision 2j) | one environment value, or one secret from the git history, is found in an output, a log, a file or a prompt made by M137 or M138 | the planted-secret tests in CI; an issue | treat as `sev:1` (as T7): the command is disabled in the next patch and stays off until a test reproduces the leak |
+| T28 | Lost content (revision 2j) | one confirmed report that an applied conversion lost or changed content its measure had passed | an issue; a tester record | `apply` is disabled in the next patch, and the preview stays; it returns when the measure catches the case |
 | T29 | The platform moved (revision 2k) | a release is prepared while the installed or the newest Claude Code is newer than the newest version in `runtime-support.json`, or a gate stops firing after an update | the runbook's comparison of `claude --version` with the CI pin; `foundry doctor`; an issue | follow the five steps of §5.18 before the release; a gate that stopped firing is treated as T3 |
 
 **Rollback when a trigger fires:**
@@ -10899,6 +11180,52 @@ older text; the "Superseded, not deleted" table of §7.2 has a row for each.
 **Version targets.** They follow ADR-0007: after patch `.10` the minor rolls over. No existing
 target is renumbered. M135 and M136 are `target: unassigned`. This file states no date for either.
 
+### Revision 2j, 2026-12-17: adopting an existing repository
+
+**What caused it.** Three statements by the maintainer on 2026-12-17: existing documentation in
+another format must be formatted too, and the plugin must read the whole context of the repository;
+that context includes the code, the environment files and, where useful, the git history; the public
+documentation is kept up to date. They are D100, D101 and D102. No re-planning trigger of §8 fired.
+
+**Counts, taken by command.**
+
+| What | Count |
+|---|---|
+| Decisions added | **3** (D100 to D102) |
+| Questions added | **9** (Q155 to Q163); none closed |
+| Milestones added | **2** (M137, M138, in a new §5.17), both `target: unassigned` |
+| Requirements added | **25** (`REQ-ADOPT-001` to `-025`): 17 in M137, 8 in M138; 9 `must`, 14 `should`, 2 `could`. Each validates against `requirement.v1`; none has a test yet |
+| Boxes | **26**: 17 on M137, 9 on M138; §5 goes from 762 to 788, with 87 ticked as before |
+| Risks, triggers, weaknesses | R53 and R54; T27 and T28; W-89 and W-90 |
+| Plugins | none added: the work extends `foundry-core` and `foundry-research` |
+
+**What the maintainer has not seen.** These are the planner's or the coordinator's, and each is a
+question:
+
+- that "another format" covers markup and structure (Q156);
+- the target rule, under which a project's own format wins over Foundry's (Q157). Read strictly, the
+  maintainer's sentence can mean the opposite: every document in another format becomes Foundry's;
+- that "read the whole context" is met by a program that scans every file and a model that reads a
+  bounded part (Q158);
+- the rule that environment values never reach a model, an output or a file, and the redaction of
+  git history (Q159);
+- the split into two milestones, with the code and the environment in the first and the git history
+  in the second, and when they start (Q155);
+- that "kept up to date" (D102) means in the same release that ships the capability.
+
+**The start-now table.** M137 and M138 enter as `open` (Q155). Counts: `now` 128, `later` 5,
+`after-m107-measurement` 1, `open` 4.
+
+**What this revision did not do, and who does it.** It edits no plugin asset. It writes no memory
+fact: D100 to D102 go through the memory tooling. It does not extend M94, M98, M104 or M107, whose
+owners read the table of §5.17. The requirements are not in the parity register, because no analysis
+raised them; T17's count is unchanged.
+
+**Corrected on the way.** "How to read this roadmap" still gave the milestone ids as M01 to M134; it
+now says M138.
+
+**Version targets.** Unchanged. This file states no date for M137 or M138.
+
 ### Revision 2k, 2026-12-17: adapting to a platform update
 
 **What caused it.** Claude Code moved from 2.1.332, the version Foundry had been verified against, to
@@ -10914,9 +11241,6 @@ target is renumbered. M135 and M136 are `target: unassigned`. This file states n
 | Boxes | **10**, all on M139; §5 goes from 762 to 772, with 87 ticked as before |
 | Risks, triggers, weaknesses | R55; T29; W-91 and W-92 |
 | Plugins | none added |
-
-**Ids left free on purpose.** M137, M138, §5.17, D100 to D102, Q155 to Q163, R53, R54, T27, T28, W-89 and W-90
-belong to revision 2j, written on another branch and not merged when this was written.
 
 **What the maintainer has not seen.** These are the planner's, and each is a question: the five steps and the
 five classes, and that the capability covers any platform (Q165); when it starts (Q164); how often Foundry

@@ -22,6 +22,11 @@ lockstep: one release number, one tag `vX.Y.Z`.
   events moves to `scripts/lib/hook-events.mjs`, and a test compares it with `AUTHORING.md`.
 - **Roadmap revision 2k adds M139,** adapting a project to a new version of a platform it depends on, with
   four scoped proposals and five open questions. No plugin behaviour changes with it.
+- **Roadmap revision 2j: adopting an existing repository.** Milestones M137 and M138 are added for a
+  maintainer requirement of 2026-12-17 (D100 to D102): read the whole context of a repository that
+  already exists, code, environment variable names and git history included, and bring its existing
+  documentation into one format. The 25 requirements are in
+  `docs/requirements/repository-adoption.md`. Nothing of it is built yet.
 
 ### Changed
 

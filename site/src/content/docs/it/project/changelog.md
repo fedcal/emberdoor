@@ -34,6 +34,11 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
   events moves to `scripts/lib/hook-events.mjs`, and a test compares it with `AUTHORING.md`.
 - **Roadmap revision 2k adds M139,** adapting a project to a new version of a platform it depends on, with
   four scoped proposals and five open questions. No plugin behaviour changes with it.
+- **Roadmap revision 2j: adopting an existing repository.** Milestones M137 and M138 are added for a
+  maintainer requirement of 2026-12-17 (D100 to D102): read the whole context of a repository that
+  already exists, code, environment variable names and git history included, and bring its existing
+  documentation into one format. The 25 requirements are in
+  `docs/requirements/repository-adoption.md`. Nothing of it is built yet.
 
 ### Changed
 
@@ -50,6 +55,9 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
   `api-reference`, `design-tokens` and `groom-backlog`.
 - **The action ledger no longer calls an unfinished command done.** An outward command that Claude Code
   moved to the background is recorded as `pending`, not `ok`.
+- **The EU pack names two AI Act prohibitions that already apply.** `eu-aiact-prohibited` now covers
+  Art. 5(1)(ba) and (bb), which Regulation (EU) 2026/1744 added and which apply from 2 December 2026:
+  non-consensual intimate material of an identifiable person and child sexual abuse material.
 - **The roadmap sync runbook** says to retitle, not close, a real issue whose title starts with a roadmap id.
 
 ### Known issues
