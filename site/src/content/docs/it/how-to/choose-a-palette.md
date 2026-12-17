@@ -1,6 +1,6 @@
 ---
 title: Scegliere e controllare una palette
-description: Da un colore del brand a una palette misurata, con più opzioni tra cui scegliere, e il controllo che gli avvisi restino leggibili e distinti per chi vede i colori in modo diverso.
+description: Da un colore del brand a una palette misurata, con più opzioni, e il controllo che gli avvisi restino distinti per chi vede i colori in modo diverso.
 sidebar:
   order: 3
 last_reviewed: "2026-12-17"
