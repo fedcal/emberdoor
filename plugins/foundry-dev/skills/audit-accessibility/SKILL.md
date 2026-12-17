@@ -118,16 +118,17 @@ For each page:
 5. Any action available by mouse but not by keyboard is **SC 2.1.1**, `critical`.
 6. `Tab` once from the very top: is there a skip link, and does pressing `Enter` actually
    move focus (not just scroll)? Missing or non-functional is **SC 2.4.1**.
-7. Grep for the cheap self-inflicted failures:
+7. Scan the source for the cheap self-inflicted failures:
 
 ```bash
-grep -rn "outline:\s*none\|outline:\s*0" src/ --include=*.scss --include=*.css | grep -v "focus-visible"
-grep -rn "tabindex=\"[1-9]" src/ --include=*.html          # positive tabindex: SC 2.4.3
-grep -rnE "\(click\)" src/ --include=*.html | grep -vE "<(button|a|input|select|textarea)" | head -40
+node "${CLAUDE_SKILL_DIR}/scripts/static-scan.mjs" src
 ```
 
-The third grep finds click handlers on non-interactive elements — the most common source of
-2.1.1 failures in Angular codebases. Each hit needs a manual verdict, not a blanket finding.
+It reads HTML, JSX, TSX, Vue, Svelte, Astro and Angular templates, and CSS, SCSS and Less, and lists
+click handlers on elements that are not controls (SC 2.1.1), positive `tabindex` values (SC 2.4.3)
+and outlines removed with nothing in their place (SC 2.4.7). Exit 1 means candidates: each needs a
+manual verdict, not a blanket finding. Exit 2 means it found no file it can read; name the folder that
+holds the templates, and never record it as clean. It does not see handlers added by script.
 
 ## Step 4 — Reflow and zoom (SC 1.4.10, 1.4.4, 1.4.12)
 
