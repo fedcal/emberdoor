@@ -359,6 +359,15 @@ Corrections applied to the revision 2g inputs:
 
 
 
+Inputs added by revision 2k (2026-12-17):
+
+| Input | Source read | Status |
+|---|---|---|
+| Requirement | one statement of the maintainer, relayed by the coordinator and recorded in the project's working notes | recorded as D103 with its wording. The maintainer has not read this revision |
+| The platform's changes | the Claude Code changelog, 1,868 entries from 2.1.333 to 2.1.352, and a report a model wrote from it | the entries were searched by topic and the matches read, not every entry. At least nine entries in the report were misread; each was corrected from the original line |
+| Documentation | the Claude Code pages on hooks, sub-agents, skills, environment variables, model configuration, the plugin manifest, plugin evals, monitoring and mods; the model overview and deprecations pages | read on 2026-12-17. What was only read is marked so |
+| Capacity | unchanged: one maintainer with an agent fleet; no throughput baseline | **still missing as throughput** |
+
 Corrections applied to those inputs before planning:
 
 - Agent and skill counts: research-05's "106 agents" is wrong. The validator counts **81 agents and

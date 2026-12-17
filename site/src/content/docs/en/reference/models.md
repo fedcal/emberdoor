@@ -3,7 +3,7 @@ title: Models and routing
 description: The model registry, the routing rules for each alias, the effort levels each model accepts, and the audit that checks every agent against them.
 sidebar:
   order: 9
-last_reviewed: "2026-12-08"
+last_reviewed: "2026-12-17"
 ---
 
 Foundry declares a `model:` and an `effort:` on every agent. The facts behind those two words live

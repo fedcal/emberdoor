@@ -3,7 +3,7 @@ title: Modelli e routing
 description: Il registro dei modelli, le regole di routing per ogni alias, i livelli di effort accettati da ciascun modello e l'audit che verifica ogni agente.
 sidebar:
   order: 9
-last_reviewed: "2026-12-08"
+last_reviewed: "2026-12-17"
 ---
 
 Foundry dichiara `model:` ed `effort:` su ogni agente. I fatti dietro queste due parole stanno in un

@@ -21,8 +21,10 @@ rests on:
 - **2.1.352, run and read.** `claude plugin validate --strict` passes on every plugin and on the
   marketplace; the same validator was given a plugin naming each of the 35 events below and one made-up
   event, and reported only the made-up one; `claude --help` was run. The pages for hooks, sub-agents,
-  skills, environment variables, model configuration, the plugin manifest and plugin evals were read,
-  and so were the changelog entries from 2.1.333 to 2.1.352. The 2.1.352 binary ships compiled
+  skills, environment variables, model configuration, the plugin manifest and plugin evals were read.
+  The 1,868 changelog entries from 2.1.333 to 2.1.352 were searched for what Foundry uses (hooks,
+  plugins, skills, subagents, permissions, background commands, models) and the matches read; not every
+  entry was. The 2.1.352 binary ships compiled
   bytecode, so the traces above could **not** be repeated: a statement marked "traced" or "2.1.332
   binary" has not been re-traced since, and one marked "changelog" or "docs" was read, not tested.
 

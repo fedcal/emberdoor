@@ -3,7 +3,7 @@ title: Compatibility
 description: Which Claude Code version Foundry targets, which plugin schema fields it depends on, and how to check your setup.
 sidebar:
   order: 6
-last_reviewed: "2026-12-08"
+last_reviewed: "2026-12-17"
 ---
 
 ## Requirements
@@ -108,7 +108,7 @@ These Claude Code versions were checked. The floors above come from the document
 | 2.1.337 | In headless mode (`claude -p`) a hook's `ask` becomes a denial; a regular-expression matcher on `PreToolUse` fires | 2026-12-05 |
 | 2.1.339 | What a hook is given: the `SessionStart` and `UserPromptSubmit` input has no version field; the hook environment carries `AI_AGENT=claude-code_2-1-339_harness` | 2026-12-08 |
 | 2.1.352 | `claude plugin validate --strict` passes on every plugin and on the marketplace; the same validator accepts every event `AUTHORING.md` §1.5 lists (35) and reports a made-up one; the `--effort` choices; the shape of `AI_AGENT` in a tool | 2026-12-17 |
-| 2.1.352, read only | The documentation pages that `AUTHORING.md` cites and the changelog from 2.1.333 to 2.1.352. Nothing read there was tested unless the row above says so. The binary ships compiled bytecode, so the traces made on 2.1.332 could not be repeated | 2026-12-17 |
+| 2.1.352, read only | The documentation pages that `AUTHORING.md` cites, and the entries of the changelog from 2.1.333 to 2.1.352 that concern what Foundry uses, found by search. Nothing read there was tested unless the row above says so. The binary ships compiled bytecode, so the traces made on 2.1.332 could not be repeated | 2026-12-17 |
 
 The header of `AUTHORING.md` states what was traced on 2.1.332 and what was run or read on 2.1.352; 2.1.250 is
 the earlier baseline. The versions not in this table were not checked.
