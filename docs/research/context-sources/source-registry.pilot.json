@@ -15,7 +15,7 @@
    "conditions": "no SEC seal, logo or trade marks; the page says it is the staff's view, not a rule",
    "updates": "page dated 2026-12-09",
    "quality": "regulator staff, dated, US law",
-   "tier": "S3",
+   "tier": "S4",
    "departments": [
     "growth",
     "economics",
@@ -40,7 +40,7 @@
    "conditions": "as above",
    "updates": "page dated 2022-12-13",
    "quality": "regulator staff interpretation, US",
-   "tier": "S3",
+   "tier": "S4",
    "departments": [
     "economics"
    ],
@@ -88,15 +88,15 @@
    "conditions": "treat as paraphrase and link until a notice is found",
    "updates": "not stated on the pages read",
    "quality": "regulator, aimed at the public",
-   "tier": "S3",
+   "tier": "S4",
    "departments": [
     "economics"
    ],
    "adds": "little beyond the SEC small-business glossary",
    "checkedOn": "2026-12-17",
    "expires": "2027-12-17",
-   "agentAccess": "not-refused",
-   "agentAccessReason": null
+   "agentAccess": "unknown",
+   "agentAccessReason": "terms not fully read"
   },
   {
    "id": "normattiva",
@@ -160,7 +160,7 @@
    "conditions": "attribution and, where possible, the page address",
    "updates": "not stated on the pages read",
    "quality": "competent ministry; a summary, so the statute wins",
-   "tier": "S3",
+   "tier": "S4",
    "departments": [
     "legal",
     "growth",
@@ -218,8 +218,8 @@
    "adds": "works without a browser, where eur-lex.europa.eu answered a script with an empty 202",
    "checkedOn": "2026-12-17",
    "expires": "2027-12-17",
-   "agentAccess": "not-refused",
-   "agentAccessReason": null
+   "agentAccess": "unknown",
+   "agentAccessReason": "terms not fully read"
   },
   {
    "id": "iate",
@@ -234,7 +234,7 @@
    "conditions": "only the file from \"Download IATE\", which needs a signed-in user; never the site, widget or API",
    "updates": "not stated on the pages read",
    "quality": "institutional terminologists",
-   "tier": "S3",
+   "tier": "S4",
    "departments": [
     "legal",
     "research"
@@ -258,7 +258,7 @@
    "conditions": "credit, state changes, third-party works and logos excluded",
    "updates": "not stated on the pages read",
    "quality": "institution",
-   "tier": "S3",
+   "tier": "S4",
    "departments": [
     "legal",
     "economics",
@@ -332,7 +332,7 @@
    "conditions": "accurate, source named and linked, derived wording marked and not attributed to the Bank; signed papers need permission; sold products must say it is free",
    "updates": "not stated on the pages read",
    "quality": "central bank",
-   "tier": "S3",
+   "tier": "S4",
    "departments": [
     "economics",
     "legal"
@@ -356,7 +356,7 @@
    "conditions": "accurate, ECB cited, changes stated; signed papers need permission; sold products must say it is free",
    "updates": "not stated on the pages read",
    "quality": "central bank",
-   "tier": "S3",
+   "tier": "S4",
    "departments": [
     "economics"
    ],
@@ -379,7 +379,7 @@
    "conditions": "purpose-limited, so it is not a free licence; no altered meaning",
    "updates": "not stated on the pages read",
    "quality": "regulator",
-   "tier": "S3",
+   "tier": "S4",
    "departments": [
     "legal",
     "growth"
@@ -410,8 +410,8 @@
    "adds": "a dated institutional source for cash runway",
    "checkedOn": "2026-12-17",
    "expires": "2027-12-17",
-   "agentAccess": "not-refused",
-   "agentAccessReason": null
+   "agentAccess": "unknown",
+   "agentAccessReason": "terms not fully read"
   },
   {
    "id": "yc-safe",
@@ -434,8 +434,8 @@
    "adds": "the post-money ownership rule, from the author",
    "checkedOn": "2026-12-17",
    "expires": "2027-12-17",
-   "agentAccess": "not-refused",
-   "agentAccessReason": null
+   "agentAccess": "unknown",
+   "agentAccessReason": "terms not fully read"
   },
   {
    "id": "wipo",
@@ -450,7 +450,7 @@
    "conditions": "check each publication",
    "updates": "not stated on the pages read",
    "quality": "UN agency",
-   "tier": "S3",
+   "tier": "S4",
    "departments": [
     "legal"
    ],
@@ -506,8 +506,8 @@
    "adds": "official code lists for Italian public-sector projects",
    "checkedOn": "2026-12-17",
    "expires": "2027-12-17",
-   "agentAccess": "not-refused",
-   "agentAccessReason": null
+   "agentAccess": "unknown",
+   "agentAccessReason": "terms not fully read"
   },
   {
    "id": "designers-italia",
@@ -545,8 +545,8 @@
    "allowed": "bundle",
    "conditions": "keep the copyright and permission notice; only /contents/",
    "updates": "frequent commits; articles are dated",
-   "quality": "vendor, writes about its own product",
-   "tier": "S3",
+   "quality": "vendor, writes about its own product; tier per page: posts S6, product docs S3",
+   "tier": "S6",
    "departments": [
     "growth",
     "economics",
@@ -581,8 +581,8 @@
    "adds": "a worked example of how a KPI must be defined",
    "checkedOn": "2026-12-17",
    "expires": "2027-12-17",
-   "agentAccess": "not-refused",
-   "agentAccessReason": null
+   "agentAccess": "unknown",
+   "agentAccessReason": "terms not fully read"
   },
   {
    "id": "gov-uk-service-manual",
@@ -597,7 +597,7 @@
    "conditions": "attribution statement; logos and third-party rights excluded",
    "updates": "per page",
    "quality": "public-sector practice",
-   "tier": "S3",
+   "tier": "S4",
    "departments": [
     "pmo",
     "dev",
@@ -623,7 +623,7 @@
    "conditions": "none",
    "updates": "the guides.18f.gov host did not resolve on 2026-12-17",
    "quality": "frozen: check age before use",
-   "tier": "S3",
+   "tier": "S4",
    "departments": [
     "dev",
     "research",
@@ -655,8 +655,8 @@
    "adds": "the trade-mark notice",
    "checkedOn": "2026-12-17",
    "expires": "2027-12-17",
-   "agentAccess": "not-refused",
-   "agentAccessReason": null
+   "agentAccess": "unknown",
+   "agentAccessReason": "terms not fully read"
   },
   {
    "id": "scrum-guide",
@@ -740,7 +740,7 @@
    "conditions": "credit, state changes",
    "updates": "not stated on the pages read",
    "quality": "institutional method",
-   "tier": "S3",
+   "tier": "S1",
    "departments": [
     "pmo"
    ],
@@ -763,7 +763,7 @@
    "conditions": "credit",
    "updates": "page dated 2026-01-05",
    "quality": "publisher of the metrics",
-   "tier": "S3",
+   "tier": "S4",
    "departments": [
     "pmo",
     "quality",
@@ -1024,7 +1024,7 @@
    "conditions": "an aggregation that includes non-NIST definitions; cite the source publication, as the page asks",
    "updates": "page dated 2026-11-03; a JSON file is updated daily",
    "quality": "authoritative, many definitions per term",
-   "tier": "S3",
+   "tier": "S4",
    "departments": [
     "dev",
     "legal",
@@ -1142,7 +1142,7 @@
    "conditions": "source acknowledged, meaning not distorted",
    "updates": "per document; check the version adopted after consultation",
    "quality": "EU authority",
-   "tier": "S3",
+   "tier": "S4",
    "departments": [
     "legal"
    ],
@@ -1190,7 +1190,7 @@
    "conditions": "many entries quote third parties",
    "updates": "released 2023",
    "quality": "collection of published definitions",
-   "tier": "S3",
+   "tier": "S4",
    "departments": [
     "ai",
     "legal"
@@ -1198,8 +1198,8 @@
    "adds": "several definitions per term, with citation",
    "checkedOn": "2026-12-17",
    "expires": "2027-12-17",
-   "agentAccess": "not-refused",
-   "agentAccessReason": null
+   "agentAccess": "unknown",
+   "agentAccessReason": "terms not fully read"
   },
   {
    "id": "mit-ai-risk",
@@ -1263,7 +1263,7 @@
    "conditions": "credit; brand features excluded",
    "updates": "frequent",
    "quality": "vendor education",
-   "tier": "S3",
+   "tier": "S6",
    "departments": [
     "data",
     "ai",
@@ -1343,8 +1343,8 @@
    "adds": "a stop-gap until a better source is opened",
    "checkedOn": "2026-12-17",
    "expires": "2027-12-17",
-   "agentAccess": "not-refused",
-   "agentAccessReason": null
+   "agentAccess": "unknown",
+   "agentAccessReason": "terms not fully read"
   },
   {
    "id": "esco",
@@ -1359,7 +1359,7 @@
    "conditions": "read the download conditions before bundling",
    "updates": "per version",
    "quality": "EU classification",
-   "tier": "S3",
+   "tier": "S4",
    "departments": [
     "pmo",
     "growth"
@@ -1367,8 +1367,8 @@
    "adds": "the same occupation in English and Italian, with a stable id",
    "checkedOn": "2026-12-17",
    "expires": "2027-12-17",
-   "agentAccess": "not-refused",
-   "agentAccessReason": null
+   "agentAccess": "unknown",
+   "agentAccessReason": "terms not fully read"
   },
   {
    "id": "onet",
@@ -1407,7 +1407,7 @@
    "conditions": "credit; older works differ",
    "updates": "not stated on the pages read",
    "quality": "UN agency",
-   "tier": "S3",
+   "tier": "S4",
    "departments": [
     "legal",
     "pmo"
@@ -1519,7 +1519,7 @@
    "conditions": "a person may read and quote it; an agent may not fetch it",
    "updates": "not stated on the pages read",
    "quality": "authoritative, not reusable here",
-   "tier": "S3",
+   "tier": "S4",
    "departments": [],
    "adds": "nothing that may be taken",
    "checkedOn": "2026-12-17",
@@ -1566,8 +1566,8 @@
    "adds": "nothing that may be taken",
    "checkedOn": "2026-12-17",
    "expires": "2027-12-17",
-   "agentAccess": "not-refused",
-   "agentAccessReason": null
+   "agentAccess": "unknown",
+   "agentAccessReason": "terms not fully read"
   },
   {
    "id": "cis",
@@ -1687,7 +1687,7 @@
    "conditions": "a public body, but not an open licence",
    "updates": "not stated on the pages read",
    "quality": "authoritative, not reusable here",
-   "tier": "S3",
+   "tier": "S4",
    "departments": [],
    "adds": "nothing that may be taken",
    "checkedOn": "2026-12-17",
@@ -1734,8 +1734,8 @@
    "adds": "nothing that may be taken",
    "checkedOn": "2026-12-17",
    "expires": "2027-12-17",
-   "agentAccess": "not-refused",
-   "agentAccessReason": null
+   "agentAccess": "unknown",
+   "agentAccessReason": "terms not fully read"
   },
   {
    "id": "ifrs",
@@ -1755,8 +1755,8 @@
    "adds": "nothing that may be taken",
    "checkedOn": "2026-12-17",
    "expires": "2027-12-17",
-   "agentAccess": "not-refused",
-   "agentAccessReason": null
+   "agentAccess": "unknown",
+   "agentAccessReason": "terms not fully read"
   },
   {
    "id": "pmi",
@@ -1776,8 +1776,8 @@
    "adds": "nothing that may be taken",
    "checkedOn": "2026-12-17",
    "expires": "2027-12-17",
-   "agentAccess": "not-refused",
-   "agentAccessReason": null
+   "agentAccess": "unknown",
+   "agentAccessReason": "terms not fully read"
   },
   {
    "id": "oecd",
@@ -1797,8 +1797,8 @@
    "adds": "nothing that may be taken",
    "checkedOn": "2026-12-17",
    "expires": "2027-12-17",
-   "agentAccess": "not-refused",
-   "agentAccessReason": null
+   "agentAccess": "unknown",
+   "agentAccessReason": "terms not fully read"
   },
   {
    "id": "gartner",
@@ -1818,8 +1818,8 @@
    "adds": "nothing that may be taken",
    "checkedOn": "2026-12-17",
    "expires": "2027-12-17",
-   "agentAccess": "not-refused",
-   "agentAccessReason": null
+   "agentAccess": "unknown",
+   "agentAccessReason": "terms not fully read"
   },
   {
    "id": "carta",
@@ -1839,8 +1839,8 @@
    "adds": "nothing that may be taken",
    "checkedOn": "2026-12-17",
    "expires": "2027-12-17",
-   "agentAccess": "not-refused",
-   "agentAccessReason": null
+   "agentAccess": "unknown",
+   "agentAccessReason": "terms not fully read"
   },
   {
    "id": "nvca",
@@ -1860,8 +1860,8 @@
    "adds": "nothing that may be taken",
    "checkedOn": "2026-12-17",
    "expires": "2027-12-17",
-   "agentAccess": "not-refused",
-   "agentAccessReason": null
+   "agentAccess": "unknown",
+   "agentAccessReason": "terms not fully read"
   },
   {
    "id": "aifi",
@@ -1881,8 +1881,8 @@
    "adds": "nothing that may be taken",
    "checkedOn": "2026-12-17",
    "expires": "2027-12-17",
-   "agentAccess": "not-refused",
-   "agentAccessReason": null
+   "agentAccess": "unknown",
+   "agentAccessReason": "terms not fully read"
   },
   {
    "id": "garante-privacy",
@@ -1897,13 +1897,13 @@
    "conditions": "own words and link; EUR-Lex and EDPB cover the GDPR text",
    "updates": "not stated on the pages read",
    "quality": "authoritative, not reusable here",
-   "tier": "S3",
+   "tier": "S4",
    "departments": [],
    "adds": "nothing that may be taken",
    "checkedOn": "2026-12-17",
    "expires": "2027-12-17",
-   "agentAccess": "not-refused",
-   "agentAccessReason": null
+   "agentAccess": "unknown",
+   "agentAccessReason": "terms not fully read"
   }
  ]
 }

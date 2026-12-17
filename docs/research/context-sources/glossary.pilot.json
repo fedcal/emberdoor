@@ -50,7 +50,7 @@
      "locator": "Burn Rate",
      "published": "2026-12-09",
      "retrieved": "2026-12-17",
-     "tier": "S3"
+     "tier": "S4"
     }
    ],
    "furtherReading": [
@@ -71,8 +71,21 @@
       "it": "nella gestione dei progetti, il ritmo con cui si usano le ore o il budget di un progetto"
      },
      "url": "https://www.wikidata.org/wiki/Q104889108",
+     "definedIn": null,
      "departments": [
       "pmo"
+     ]
+    },
+    {
+     "name": "error-budget burn rate",
+     "meaning": {
+      "en": "in reliability work, how fast a service uses up its error budget; at 1 the budget lasts exactly the window",
+      "it": "nell'affidabilità, quanto in fretta un servizio consuma il proprio error budget; a 1 il budget dura esattamente la finestra"
+     },
+     "url": null,
+     "definedIn": "plugins/foundry-quality/agents/sre-planner.md",
+     "departments": [
+      "quality"
      ]
     }
    ],
@@ -80,7 +93,7 @@
     "economics",
     "growth"
    ],
-   "confidence": "high",
+   "confidence": "medium",
    "checkedOn": "2026-12-17",
    "expires": "2027-12-17"
   },
@@ -198,7 +211,7 @@
      "locator": "Valuation",
      "published": "2026-12-09",
      "retrieved": "2026-12-17",
-     "tier": "S3"
+     "tier": "S4"
     }
    ],
    "furtherReading": [
@@ -219,7 +232,7 @@
     "growth",
     "legal"
    ],
-   "confidence": "high",
+   "confidence": "medium",
    "checkedOn": "2026-12-17",
    "expires": "2027-12-17"
   },
@@ -270,7 +283,7 @@
      "locator": "Capitalization Table; Fully-Diluted Shares",
      "published": "2026-12-09",
      "retrieved": "2026-12-17",
-     "tier": "S3"
+     "tier": "S4"
     }
    ],
    "furtherReading": [
@@ -290,7 +303,7 @@
     "growth",
     "legal"
    ],
-   "confidence": "high",
+   "confidence": "medium",
    "checkedOn": "2026-12-17",
    "expires": "2027-12-17"
   },
@@ -341,7 +354,7 @@
      "locator": "Dilution",
      "published": "2026-12-09",
      "retrieved": "2026-12-17",
-     "tier": "S3"
+     "tier": "S4"
     }
    ],
    "furtherReading": [
@@ -361,7 +374,7 @@
     "growth",
     "legal"
    ],
-   "confidence": "high",
+   "confidence": "medium",
    "checkedOn": "2026-12-17",
    "expires": "2027-12-17"
   },
@@ -409,7 +422,7 @@
      "locator": "Down Round",
      "published": "2026-12-09",
      "retrieved": "2026-12-17",
-     "tier": "S3"
+     "tier": "S4"
     }
    ],
    "furtherReading": [
@@ -429,7 +442,7 @@
     "growth",
     "legal"
    ],
-   "confidence": "high",
+   "confidence": "medium",
    "checkedOn": "2026-12-17",
    "expires": "2027-12-17"
   },
@@ -478,7 +491,7 @@
      "locator": "Liquidation Preference",
      "published": "2026-12-09",
      "retrieved": "2026-12-17",
-     "tier": "S3"
+     "tier": "S4"
     }
    ],
    "furtherReading": [
@@ -497,7 +510,7 @@
     "growth",
     "legal"
    ],
-   "confidence": "high",
+   "confidence": "medium",
    "checkedOn": "2026-12-17",
    "expires": "2027-12-17"
   },
@@ -545,7 +558,7 @@
      "locator": "Simple Agreement for Future Equity (SAFE)",
      "published": "2026-12-09",
      "retrieved": "2026-12-17",
-     "tier": "S3"
+     "tier": "S4"
     },
     {
      "source": "yc-safe",
@@ -567,13 +580,26 @@
     "convertible-note",
     "company-valuation"
    ],
-   "collidesWith": [],
+   "collidesWith": [
+    {
+     "name": "SAFe (Scaled Agile Framework)",
+     "meaning": {
+      "en": "a method for running agile work across many teams; the two names differ only in one capital letter",
+      "it": "un metodo per l'agile su molti team; i due nomi differiscono solo per una maiuscola"
+     },
+     "url": null,
+     "definedIn": "plugins/foundry-pmo/agents/scrum-facilitator.md",
+     "departments": [
+      "pmo"
+     ]
+    }
+   ],
    "departments": [
     "economics",
     "growth",
     "legal"
    ],
-   "confidence": "high",
+   "confidence": "medium",
    "checkedOn": "2026-12-17",
    "expires": "2027-12-17"
   },
@@ -626,7 +652,7 @@
      "locator": "Convertible Note",
      "published": "2026-12-09",
      "retrieved": "2026-12-17",
-     "tier": "S3"
+     "tier": "S4"
     }
    ],
    "furtherReading": [
@@ -645,7 +671,7 @@
     "growth",
     "legal"
    ],
-   "confidence": "high",
+   "confidence": "medium",
    "checkedOn": "2026-12-17",
    "expires": "2027-12-17"
   },
@@ -695,7 +721,7 @@
      "locator": "Option Pool; Fully-Diluted Shares",
      "published": "2026-12-09",
      "retrieved": "2026-12-17",
-     "tier": "S3"
+     "tier": "S4"
     }
    ],
    "furtherReading": [
@@ -715,7 +741,7 @@
     "growth",
     "legal"
    ],
-   "confidence": "high",
+   "confidence": "medium",
    "checkedOn": "2026-12-17",
    "expires": "2027-12-17"
   },
@@ -766,7 +792,7 @@
      "locator": "Stock Option",
      "published": "2026-12-09",
      "retrieved": "2026-12-17",
-     "tier": "S3"
+     "tier": "S4"
     }
    ],
    "furtherReading": [
@@ -787,7 +813,7 @@
     "legal",
     "pmo"
    ],
-   "confidence": "high",
+   "confidence": "medium",
    "checkedOn": "2026-12-17",
    "expires": "2027-12-17"
   },
@@ -838,7 +864,7 @@
      "locator": "Restricted Stock; Stock Option (vesting conditions)",
      "published": "2026-12-09",
      "retrieved": "2026-12-17",
-     "tier": "S3"
+     "tier": "S4"
     },
     {
      "source": "posthog-contents",
@@ -846,7 +872,7 @@
      "locator": "Vesting schedule and one-year cliff",
      "published": "2022-11-09",
      "retrieved": "2026-12-17",
-     "tier": "S3"
+     "tier": "S6"
     }
    ],
    "furtherReading": [
@@ -916,7 +942,7 @@
      "locator": "Participation Rights",
      "published": "2026-12-09",
      "retrieved": "2026-12-17",
-     "tier": "S3"
+     "tier": "S4"
     }
    ],
    "furtherReading": [],
@@ -930,7 +956,7 @@
     "growth",
     "legal"
    ],
-   "confidence": "high",
+   "confidence": "medium",
    "checkedOn": "2026-12-17",
    "expires": "2027-12-17"
   },
@@ -982,7 +1008,7 @@
      "locator": "Performance Fees; Management Fees",
      "published": "2026-12-09",
      "retrieved": "2026-12-17",
-     "tier": "S3"
+     "tier": "S4"
     }
    ],
    "furtherReading": [
@@ -1335,6 +1361,7 @@
       "it": "la fonte citata legge ARR come annual run rate, altre come annual recurring revenue; il primo può includere ricavi non ricorrenti"
      },
      "url": "https://github.com/PostHog/posthog.com/blob/master/contents/docs/revenue-analytics/revenue-metrics.mdx",
+     "definedIn": null,
      "departments": [
       "growth",
       "economics"
@@ -1397,7 +1424,7 @@
      "locator": "Churn rate formula",
      "published": "2023-05-09",
      "retrieved": "2026-12-17",
-     "tier": "S3"
+     "tier": "S6"
     }
    ],
    "furtherReading": [
@@ -1417,7 +1444,7 @@
     "economics",
     "data"
    ],
-   "confidence": "medium",
+   "confidence": "low",
    "checkedOn": "2026-12-17",
    "expires": "2027-12-17"
   },
@@ -1481,7 +1508,22 @@
    "related": [
     "customer-churn-rate"
    ],
-   "collidesWith": [],
+   "collidesWith": [
+    {
+     "name": "data retention",
+     "meaning": {
+      "en": "how long data is kept before it is deleted",
+      "it": "per quanto tempo i dati sono conservati prima della cancellazione"
+     },
+     "url": null,
+     "definedIn": "plugins/foundry-legal/agents/privacy-engineer.md",
+     "departments": [
+      "legal",
+      "dev",
+      "quality"
+     ]
+    }
+   ],
    "departments": [
     "growth",
     "economics",
@@ -1681,7 +1723,7 @@
      "locator": "Cost of Goods Sold; Revenue",
      "published": "2026-12-09",
      "retrieved": "2026-12-17",
-     "tier": "S3"
+     "tier": "S4"
     }
    ],
    "furtherReading": [
@@ -1752,7 +1794,7 @@
      "locator": "Question 103.01",
      "published": "2022-12-13",
      "retrieved": "2026-12-17",
-     "tier": "S3"
+     "tier": "S4"
     }
    ],
    "furtherReading": [
@@ -1817,7 +1859,7 @@
      "locator": "How to calculate NPS score",
      "published": "2023-11-29",
      "retrieved": "2026-12-17",
-     "tier": "S3"
+     "tier": "S6"
     },
     {
      "source": "net-promoter",
@@ -1841,7 +1883,7 @@
     "growth",
     "data"
    ],
-   "confidence": "medium",
+   "confidence": "low",
    "checkedOn": "2026-12-17",
    "expires": "2027-12-17"
   },
@@ -1891,7 +1933,7 @@
      "locator": "DAU/MAU ratio",
      "published": "2023-05-29",
      "retrieved": "2026-12-17",
-     "tier": "S3"
+     "tier": "S6"
     }
    ],
    "furtherReading": [
@@ -1909,7 +1951,7 @@
     "growth",
     "data"
    ],
-   "confidence": "medium",
+   "confidence": "low",
    "checkedOn": "2026-12-17",
    "expires": "2027-12-17"
   },
@@ -1961,7 +2003,7 @@
      "locator": "A/B testing",
      "published": "undated",
      "retrieved": "2026-12-17",
-     "tier": "S3"
+     "tier": "S6"
     }
    ],
    "furtherReading": [

@@ -41,22 +41,24 @@ The link check, the outbound-query gate and the site page come after it.
 
 ## 3. Rows
 
-| Id | Title | Kind | Priority | Slice | Extends |
-|---|---|---|---|---|---|
-| REQ-CTX-001 | Glossary entries as bilingual data | functional | must | 1 | REQ-CONS-IND-006, `fact.v1` |
-| REQ-CTX-002 | Source registry with permitted use | functional | must | 1 | `ROADMAP.md` §4.14.1 |
-| REQ-CTX-003 | No text enters beyond its licence | constraint | must | 1 | `ROADMAP.md` §2.6 rule 2, D20 |
-| REQ-CTX-004 | One-term lookup that costs few tokens | functional | must | 1 | `memory_search` |
-| REQ-CTX-005 | Project terms win, and collisions are named | functional | must | 1 | `ROADMAP.md` Phase 2 shared rules, REQ-K410E-014 |
-| REQ-CTX-006 | `memory_search` finds short terms | functional | must | 1 | `searchFacts` |
-| REQ-CTX-007 | Every external claim carries a source and a read date | functional | must | 1 | REQ-CONS-FIN-003 |
-| REQ-CTX-008 | One check for missing, dead and expired sources | functional | must | 1 and 2 | REQ-CONS-FIN-003, M112 |
-| REQ-CTX-009 | No project data leaves in a query or address | constraint | must | 2 | `AUTHORING.md` §1.3, `work/agent-web-access` |
-| REQ-CTX-010 | Refusals of a site are respected | constraint | must | 2 | none |
-| REQ-CTX-011 | Page text is data | constraint | must | 2 | REQ-ECCX-023 |
-| REQ-CTX-012 | Expired terms and sources come back for review | functional | should | 2 | `review-due.mjs`, M114, M81 |
-| REQ-CTX-013 | A glossary page in both languages on the site | functional | could | later | documentation site |
-| REQ-CTX-014 | DORA text matches DORA's current model | functional | should | any | REQ-CONS-TECH-023 |
+14 requirements: 11 must, 2 should, 1 could. 13 belong to the proposed milestone and 1 to M115.
+
+| Id | Title | Kind | Priority | Slice | Extends | Home |
+|---|---|---|---|---|---|---|
+| REQ-CTX-001 | Glossary entries as bilingual data | functional | must | 1 | REQ-CONS-IND-006, `fact.v1` | proposed milestone |
+| REQ-CTX-002 | Source registry with permitted use | functional | must | 1 | `ROADMAP.md` §4.14.1 | proposed milestone |
+| REQ-CTX-003 | No text enters beyond its licence | constraint | must | 1 | `ROADMAP.md` §2.6 rule 2, D20 | proposed milestone |
+| REQ-CTX-004 | One-term lookup that costs few tokens | functional | must | 1 | `memory_search` | proposed milestone |
+| REQ-CTX-005 | Project terms win, and collisions are named | functional | must | 1 | `ROADMAP.md` Phase 2 shared rules, REQ-K410E-014 | proposed milestone |
+| REQ-CTX-006 | `memory_search` finds short terms | functional | must | 1 | `searchFacts` | proposed milestone |
+| REQ-CTX-007 | Every external claim carries a source and a read date | functional | must | 1 | REQ-CONS-FIN-003 | proposed milestone |
+| REQ-CTX-008 | One check for missing, dead and expired sources | functional | must | 1 and 2 | REQ-CONS-FIN-003, M112 | proposed milestone |
+| REQ-CTX-009 | No project data leaves in a query or address | constraint | must | 2 | `AUTHORING.md` §1.3, `work/agent-web-access` | proposed milestone |
+| REQ-CTX-010 | Refusals of a site are respected | constraint | must | 2 | none | proposed milestone |
+| REQ-CTX-011 | Page text is data | constraint | must | 2 | REQ-ECCX-023 | proposed milestone |
+| REQ-CTX-012 | Expired terms and sources come back for review | functional | should | 2 | `review-due.mjs`, M114, M81 | proposed milestone |
+| REQ-CTX-013 | A glossary page in both languages on the site | functional | could | later | documentation site | proposed milestone |
+| REQ-CTX-014 | DORA text matches DORA's current model | functional | should | any | REQ-CONS-TECH-023 | M115, with REQ-CONS-TECH-023 |
 
 ## 4. Requirements
 
@@ -90,7 +92,7 @@ jurisdiction may be `null`.
 **Requirement.** A new contract, `source-registry.v1`, holds one row per source: publisher, address,
 subject, languages, licence, the page that proves it, `licenceBasis` (`read`, `partial`, `reported`,
 `not-found`, `not-retrieved`), `allowed` (`bundle`, `bundle-share-alike`, `paraphrase`, `link`,
-`none`), `agentAccess` (`refused` or `not-refused`, with the reason), conditions, update frequency, tier, departments, `checkedOn`, `expires`. A project may add
+`none`), `agentAccess` (`refused`, `not-refused` or `unknown`, with the reason), conditions, update frequency, tier, departments, `checkedOn`, `expires`. A project may add
 rows of its own. A project row may make `allowed` stricter than Foundry's row; making it looser needs
 a `reason` and the name of the person who decided.
 
@@ -100,7 +102,9 @@ a `reason` and the name of the person who decided.
 2. Given a row without `licenceUrl` or `checkedOn`, then validation fails.
 3. Given a project row that loosens a shared one without a reason and a name, then `foundry doctor`
    reports it and the shared value applies.
-4. Given an address in no registry row, when its use is asked, then the answer is `link only, licence
+4. Given a row whose `licenceBasis` is not `read`, then `agentAccess: not-refused` fails validation: it
+   is `refused` or `unknown`.
+5. Given an address in no registry row, when its use is asked, then the answer is `link only, licence
    not read`, never `bundle`.
 
 ### REQ-CTX-003 · No text enters beyond its licence
@@ -108,7 +112,9 @@ a `reason` and the name of the person who decided.
 **Requirement.** Shared definitions are written in Foundry's own words from a source somebody opened.
 A quotation follows D20 (25 words, quotation marks, attribution) and is allowed only when the source
 row says `bundle`, `bundle-share-alike` or `paraphrase`. Share-alike text ships only in its own file
-with its own licence. Bundled text adds a line to `NOTICE`. The Ascensore glossary is a link under
+with its own licence. Bundled text adds a line to `NOTICE`.
+`paraphrase` means our own words and a link; `link` means cite the page, never quote it. An entry that
+rests on a source whose terms nobody has read does not ship until `licence-analyst` has looked. The Ascensore glossary is a link under
 `furtherReading`; no agent or job fetches its pages, unless its publisher gives permission.
 
 **Acceptance.**
@@ -154,8 +160,9 @@ choose. `--department` chooses.
 
 1. Given a project fact tagged `term:customer-churn-rate`, then the lookup returns the project text
    and names the fact id; with the fact expired, it returns the shared text.
-2. `burn rate` returns `cash burn rate` and `project burn rate`; with `--department pmo` it returns
-   the second.
+2. `burn rate` returns `cash burn rate`, `project burn rate` and `error-budget burn rate`; with
+   `--department quality` it returns the third. `SAFe` and `SAFE` return both meanings, because
+   matching ignores case.
 3. Given two plugins that define one term with different text and no qualified name, then
    `validate-assets` fails and names both files.
 4. The three roadmap collisions (`ledger`, `pipeline`, `ticket`) exist as entries with qualified names.
@@ -243,7 +250,9 @@ tools. A search for a public subject is not slowed down by a question.
 
 **Requirement.** The same hook looks up the host in the source registry. For
 `agentAccess: refused` it denies, and says which row and why: a site may let people quote it and still
-refuse agents, as ENISA does. Scripts that Foundry ships identify themselves honestly, read
+refuse agents, as ENISA does. For `unknown`, or a host in no row, it lets a single page be read and
+tells the agent that the terms are unread: cite, do not quote. It does not ask each time, because
+most of the web is unknown. Scripts that Foundry ships identify themselves honestly, read
 `robots.txt` for their own name and for Claude's agent names, request single pages, and never retry
 with another identity after a refusal. A refusal is written down as `not retrieved`.
 
@@ -297,7 +306,17 @@ includes deployment rework rate. `foundry-pmo` still teaches four keys in `flow-
 **Acceptance.** The three files describe the current model with the page's address and read date, and
 the older name appears only as history.
 
-## 5. How an agent uses it
+## 5. Declined
+
+| Idea | Reason | Revisit when |
+|---|---|---|
+| Copy or summarise the Ascensore glossary | its terms forbid it | its publisher gives written permission |
+| Store shared terms as memory facts | they would fill the 4,000-token index, and `fact.v1` has no field for them | a new fact version exists |
+| Use Wikidata or Wikipedia as authority | for "burn rate", Wikidata's item is the project meaning | never for law or finance; Wikidata stays useful for labels |
+| A search index or embeddings for the lookup | 28 to a few hundred terms need an exact match, and the kernel has no dependencies | misses show that people search by meaning |
+| Read OpenStax, ENISA or Investopedia pages with agents | their terms or `robots.txt` refuse it | the publisher changes it |
+
+## 6. How an agent uses it
 
 1. It meets a word it must be exact about, and asks the lookup for that one term.
 2. A project term answers first. If the word has several meanings, it uses the qualified name.
@@ -306,7 +325,7 @@ the older name appears only as history.
 4. Before the work product is handed over, the citation check runs. What it could not check is listed
    as not checked.
 
-## 6. Open questions for the maintainer
+## 7. Open questions for the maintainer
 
 1. **Ascensore.** Keep the links only, or write to MAAS MEDIA S.R.L. for permission? Links work
    without an answer. To ship its text, permission would have to cover Apache-2.0 redistribution.
@@ -322,7 +341,7 @@ the older name appears only as history.
 6. **Review periods.** Are 3 months for law and 12 months for the rest acceptable?
 7. **Italian review.** Who checks the Italian finance and legal entries before they ship?
 
-## 7. Failure modes to test against
+## 8. Failure modes to test against
 
 This capability will fail if:
 
@@ -334,3 +353,11 @@ This capability will fail if:
 - agents cite the glossary instead of the source behind it, so nobody opens the source again.
 
 These are reasoned from the research, not taken from a published failure report.
+
+## 9. Re-checking
+
+```bash
+grep -c '^| REQ-CTX-' docs/requirements/context-and-sources.md     # 14 rows
+grep -c '^### REQ-CTX-' docs/requirements/context-and-sources.md   # 14 bodies
+node docs/research/context-sources/check-pilot.mjs                 # 28 entries, 82 sources, 0 problems
+```
