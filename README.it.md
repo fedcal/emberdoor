@@ -20,7 +20,7 @@ Foundry è un framework costruito su Claude. Riproduce i reparti tecnici, econom
 </div>
 
 
-Versione 0.3.3, pre-1.0, un solo maintainer. Foundry non è [foundry-rs](https://github.com/foundry-rs/foundry), il toolkit per Ethereum.
+Versione 0.3.4, pre-1.0, un solo maintainer. Foundry non è [foundry-rs](https://github.com/foundry-rs/foundry), il toolkit per Ethereum.
 
 ## I reparti
 
@@ -128,7 +128,7 @@ ls plugins/foundry-core/schemas | wc -l # 15 schemas
 node --test 'plugins/*/test/*.test.mjs' # 2882 tests, 0 failures
 ```
 
-Il conteggio dei test è stato misurato il 2026-12-17 (macOS, Node v26.13.1, 20 s). La CI gira su Linux, Windows e macOS. I test che passano mostrano che i gate fanno ciò per cui sono scritti. Non mostrano che i gate migliorino gli esiti: non esiste alcuna esecuzione sugli esiti.
+Il conteggio dei test è stato misurato il 2026-12-18 (macOS, Node v26.13.1, 20 s). La CI gira su Linux, Windows e macOS. I test che passano mostrano che i gate fanno ciò per cui sono scritti. Non mostrano che i gate migliorino gli esiti: non esiste alcuna esecuzione sugli esiti.
 
 ## Requisiti
 

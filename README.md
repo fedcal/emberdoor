@@ -20,7 +20,7 @@ Foundry is a framework built on Claude. It reproduces the technical, economic, s
 </div>
 
 
-Version 0.3.3, pre-1.0, one maintainer. Foundry is not [foundry-rs](https://github.com/foundry-rs/foundry), the Ethereum toolkit.
+Version 0.3.4, pre-1.0, one maintainer. Foundry is not [foundry-rs](https://github.com/foundry-rs/foundry), the Ethereum toolkit.
 
 ## The departments
 
@@ -128,7 +128,7 @@ ls plugins/foundry-core/schemas | wc -l # 15 schemas
 node --test 'plugins/*/test/*.test.mjs' # 2882 tests, 0 failures
 ```
 
-The test count was measured on 2026-12-17 (macOS, Node v26.13.1, 20 s). CI runs on Linux, Windows and macOS. Passing tests show that the gates do what they are coded to do. They do not show that the gates improve outcomes: no outcome run exists.
+The test count was measured on 2026-12-18 (macOS, Node v26.13.1, 20 s). CI runs on Linux, Windows and macOS. Passing tests show that the gates do what they are coded to do. They do not show that the gates improve outcomes: no outcome run exists.
 
 ## Requirements
 

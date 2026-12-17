@@ -7,6 +7,8 @@ lockstep: one release number, one tag `vX.Y.Z`.
 
 ## [Unreleased]
 
+## [0.3.4] — 2026-12-18
+
 ### Added
 
 - **`/foundry-dev:design-palette`** turns one brand or logo colour into a measured palette: scales,
