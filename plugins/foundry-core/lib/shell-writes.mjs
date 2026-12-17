@@ -43,10 +43,10 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { CD, DEST_LAST, IN_PLACE, writeTargets, gitParts, changeDirectory } from './switchboard-write.mjs';
 import {
-  CD, DEST_LAST, IN_PLACE, QUOTED_GT, SUBST, tokenize, parse, writeTargets, optionValues, gitParts, changeDirectory,
-  expandBraces, globCouldBe, withSubst, toPosix, isAbsolute, quoteReadings,
-} from './switchboard-write.mjs';
+  QUOTED_GT, SUBST, tokenize, parse, optionValues, expandBraces, globCouldBe, withSubst, toPosix, isAbsolute, quoteReadings,
+} from './shell-tokens.mjs';
 import { writeNames, secretExempt, findSecret, protectedGlob } from './write-rules.mjs';
 
 const SHELLS = new Set(['sh', 'bash', 'zsh', 'dash', 'ksh']);

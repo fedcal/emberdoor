@@ -1,0 +1,317 @@
+/**
+ * The text side of reading a shell command: the tokenizer, the splitting of one command into
+ * redirection targets and words, brace and glob matching, and the bodies of the substitutions
+ * inside double quotes. Pure functions over strings: nothing here reads the disk or decides
+ * anything. lib/switchboard-write.mjs, lib/layer-command.mjs and lib/shell-writes.mjs judge what
+ * it returns. Node standard library only.
+ */
+import path from 'node:path';
+
+const PREFIX = new Set(['sudo', 'command', 'builtin', 'exec', 'nohup', 'time', 'env', 'doas',
+  '{', '}', '!', 'then', 'do', 'else', 'elif', 'if', 'while', 'until']);
+
+const MAX_BRACE_GROUPS = 8;
+const MAX_BRACE_EXPANSIONS = 256;
+// Expanding 256 copies of a 99,000-character word is 25 MB of work for nothing: past this, judge
+// the word as a match.
+const MAX_EXPANDED_CHARS = 1_000_000;
+export const QUOTED_GT = '￿';
+// Stands for a substitution the parser cannot evaluate; matches any run of characters,
+// a leading dot included.
+export const SUBST = '￾';
+
+/* ------------------------------------------------------------------ tokenizer */
+
+// What a backslash escapes inside a double-quoted bash string.
+const DQ_ESCAPABLE = new Set(['"', '\\', '$', '`', '\n']);
+
+/**
+ * The tokenizer options to judge a command under: one reading when no backslash escape can
+ * change where a double-quoted string ends, otherwise both (see `tokenize`).
+ */
+export const quoteReadings = (cmd) => (/\\["\\$`\n]/.test(String(cmd)) ? [{ dqEscapes: false }, { dqEscapes: true }] : [{ dqEscapes: false }]);
+
+/** Decode the body of an ANSI-C `$'…'` string. */
+function decodeAnsiC(body) {
+  let out = '';
+  for (let i = 0; i < body.length; i += 1) {
+    const ch = body[i];
+    if (ch !== '\\' || i === body.length - 1) { out += ch; continue; }
+    const n = body[i + 1];
+    const simple = { a: '\x07', b: '\b', e: '\x1b', E: '\x1b', f: '\f', n: '\n', r: '\r', t: '\t', v: '\v', '\\': '\\', "'": "'", '"': '"', '?': '?' };
+    if (n in simple) { out += simple[n]; i += 1; continue; }
+    let m;
+    if ((m = /^x([0-9a-fA-F]{1,2})/.exec(body.slice(i + 1, i + 4)))) { out += String.fromCharCode(parseInt(m[1], 16)); i += m[0].length; continue; }
+    if ((m = /^u([0-9a-fA-F]{1,4})/.exec(body.slice(i + 1, i + 6)))) { out += String.fromCodePoint(parseInt(m[1], 16)); i += m[0].length; continue; }
+    if ((m = /^U([0-9a-fA-F]{1,8})/.exec(body.slice(i + 1, i + 10)))) {
+      const cp = parseInt(m[1], 16);
+      out += cp <= 0x10ffff ? String.fromCodePoint(cp) : SUBST; i += m[0].length; continue;
+    }
+    if ((m = /^[0-7]{1,3}/.exec(body.slice(i + 1, i + 4)))) { out += String.fromCharCode(parseInt(m[0], 8) & 0xff); i += m[0].length; continue; }
+    if (n === 'c' && i + 2 < body.length) { out += String.fromCharCode(body.charCodeAt(i + 2) & 0x1f); i += 2; continue; }
+    out += SUBST; i += 1; // an escape we do not know: it could be anything
+  }
+  return out;
+}
+
+/**
+ * Split a command into segments of words in ONE linear pass, quotes removed. A separator (`&&`,
+ * `||`, `;`, `|`, a newline, a lone `&`, `(`, `)`, a backtick) splits only outside quotes, so
+ * `python3 -c "import os; open(…)"` stays one segment, and `$(…)` / backtick contents are
+ * judged as commands of their own. `>|` is a redirection, not a pipe. A `>` inside quotes is
+ * text (a sentinel keeps it out of the redirection parser). `$'…'` is decoded, `$''` and `$""`
+ * are nothing. A `$(` or backtick inside double quotes is recorded: its command is not parsed.
+ * `meta` runs parallel to `segments` (ROADMAP M82): the separator that ended each one (`|` for
+ * a pipe), the `(` and `)` met since the segment before it, and whether it opens with a quoted
+ * string. writesSwitchboard() does not read it.
+ *
+ * `dqEscapes` reads a backslash inside double quotes as bash does: `\"`, `\\`, `\$`, `` \` `` and
+ * a backslash-newline are escapes, so `"\""` is one string holding a quote. Without it the
+ * string closed at the escaped quote and the next real quote opened another, which swallowed
+ * every redirection after it: `echo "\"" > .foundry/config.json` was read as an echo with no
+ * target. PowerShell has no such escape (`"\"` is a complete string there), and this function
+ * is not told the dialect, so callers judge BOTH readings and act on either (`quoteReadings`).
+ */
+export function tokenize(cmd, { dqEscapes = false } = {}) {
+  const out = [];
+  let ws = [];
+  let cur = '';
+  let quote = null;
+  let started = false;
+  let dqSubst = false;
+  const meta = [];
+  let pre = '';
+  let literal = false;
+  const endWord = () => { if (started || cur) ws.push(cur); cur = ''; started = false; };
+  const endSegment = (sep = '') => {
+    endWord();
+    if (ws.length) { out.push(ws); meta.push({ end: sep, pre, literal }); pre = ''; }
+    if (sep === '(' || sep === ')') pre += sep;
+    ws = [];
+    literal = false;
+  };
+  const openLiteral = () => { if (!ws.length && (cur === '' || cur === '@')) literal = true; };
+  for (let i = 0; i < cmd.length; i += 1) {
+    const ch = cmd[i];
+    if (quote) {
+      if (dqEscapes && quote === '"' && ch === '\\' && DQ_ESCAPABLE.has(cmd[i + 1])) {
+        if (cmd[i + 1] !== '\n') cur += cmd[i + 1];
+        i += 1;
+      } else if (ch === quote) quote = null;
+      else {
+        if (quote === '"' && (ch === '`' || (ch === '$' && cmd[i + 1] === '('))) dqSubst = true;
+        cur += ch === '>' ? QUOTED_GT : ch;
+      }
+    } else if (ch === '$' && cmd[i + 1] === "'") {
+      // ANSI-C quoting: `\'` does not close it; an unterminated one runs to the end.
+      let j = i + 2;
+      while (j < cmd.length && cmd[j] !== "'") j += cmd[j] === '\\' ? 2 : 1;
+      openLiteral();
+      cur += decodeAnsiC(cmd.slice(i + 2, Math.min(j, cmd.length))).replace(/>/g, QUOTED_GT);
+      started = true;
+      i = j;
+    } else if (ch === '$' && cmd[i + 1] === '"') {
+      openLiteral(); quote = '"'; started = true; i += 1;
+    } else if (ch === '"' || ch === "'") {
+      openLiteral(); quote = ch; started = true;
+    } else if (ch === '\\' && i + 1 < cmd.length) {
+      cur += ch + cmd[i + 1]; started = true; i += 1; // kept: spellings() reads it both ways
+    } else if (ch === ';' || ch === '\n' || ch === '(' || ch === ')' || ch === '`') {
+      if (ch === '(' && cur.endsWith('$')) cur += SUBST; // `> $(…)/x` keeps a target word
+      endSegment(ch);
+    } else if (ch === '|') {
+      if (cmd[i - 1] === '>') cur += ch;
+      else if (cmd[i + 1] === '|') { endSegment('||'); i += 1; } else endSegment('|');
+    } else if (ch === '&') {
+      if (cmd[i + 1] === '&') { endSegment('&&'); i += 1; }
+      else if (cmd[i - 1] === '>' || cmd[i - 1] === '<' || cmd[i + 1] === '>') cur += ch;
+      else endSegment('&');
+    } else if (/\s/.test(ch)) {
+      endWord();
+    } else {
+      cur += ch; started = true;
+    }
+  }
+  endSegment();
+  return { segments: out, dqSubst, meta };
+}
+
+/* ------------------------------------------------------------------ matching */
+
+function firstBraceGroup(s) {
+  let open = -1;
+  for (let i = 0; i < s.length; i += 1) {
+    if (s[i] === '{') open = i;
+    else if (s[i] === '}' && open !== -1) {
+      if (s.slice(open + 1, i).includes(',')) return [open, i];
+      open = -1;
+    }
+  }
+  return null;
+}
+
+/** Expand brace groups, or null when there are too many to judge (counts as a match). */
+export function expandBraces(component) {
+  if ((component.match(/\{/g) || []).length > MAX_BRACE_GROUPS) return null;
+  let list = [component];
+  for (let round = 0; round <= MAX_BRACE_GROUPS; round += 1) {
+    const next = [];
+    let changed = false;
+    for (const s of list) {
+      // The first `{…}` with a comma and no nested brace, found by index (linear: a regex with
+      // two `[^{}]*` around the comma backtracks quadratically on an unclosed `{a,a,a,…`).
+      const group = firstBraceGroup(s);
+      if (!group) { next.push(s); continue; }
+      changed = true;
+      const [open, close] = group;
+      for (const alt of s.slice(open + 1, close).split(',')) next.push(`${s.slice(0, open)}${alt}${s.slice(close + 1)}`);
+      if (next.length > MAX_BRACE_EXPANSIONS || next.length * s.length > MAX_EXPANDED_CHARS) return null;
+    }
+    list = next;
+    if (!changed) return list;
+  }
+  return null;
+}
+
+/**
+ * Could the shell word `pattern` (one path component) be `name`? `*`, `?`, `[…]` are globs (a
+ * leading dot must be literal, as in bash); SUBST matches anything; letters fold case (macOS and
+ * Windows file systems do). A DP over pattern x name: linear in the pattern, `name` is short.
+ */
+export function globCouldBe(pattern, name) {
+  const tokens = [];
+  let fixed = 0;
+  for (let i = 0; i < pattern.length; i += 1) {
+    // Each token but a star consumes one character of `name`: once there are more, it cannot match.
+    if (fixed > name.length) return false;
+    const ch = pattern[i];
+    if (ch === '[') {
+      const close = pattern.indexOf(']', i + 2);
+      if (close !== -1) { tokens.push({ any: 1 }); fixed += 1; i = close; continue; }
+    }
+    if (ch === '*' || ch === SUBST) {
+      const t = { star: true, dot: ch === SUBST };
+      const last = tokens[tokens.length - 1];
+      if (last && last.star) { last.dot = last.dot || t.dot; continue; }
+      tokens.push(t);
+    } else if (ch === '?') { tokens.push({ any: 1 }); fixed += 1; }
+    else if (ch === '\\' && i + 1 < pattern.length) { tokens.push({ lit: pattern[i + 1].toLowerCase() }); fixed += 1; i += 1; }
+    else { tokens.push({ lit: ch.toLowerCase() }); fixed += 1; }
+  }
+  const n = name.toLowerCase();
+  if (fixed > n.length) return false;
+  if (n.startsWith('.') && tokens.length && !tokens[0].lit && !tokens[0].dot) return false;
+  let row = new Array(n.length + 1).fill(false);
+  row[0] = true;
+  for (const t of tokens) {
+    const next = new Array(n.length + 1).fill(false);
+    for (let j = 0; j <= n.length; j += 1) {
+      if (t.star) next[j] = row[j] || (j > 0 && next[j - 1]);
+      else if (j > 0 && row[j - 1] && (t.any || t.lit === n[j - 1])) next[j] = true;
+    }
+    row = next;
+    if (!row.some(Boolean)) return false;
+  }
+  return row[n.length];
+}
+
+/** Substitutions (`$X`, `${X}`, `$(`, backticks) become SUBST, so a path made of them is judged. */
+export function withSubst(t) {
+  return t.replace(/\$\{[^{}$]*\}?|\$[A-Za-z_]\w*|\$[0-9@*#?$!-]|\$(?=￾)|`[^`]*`?/g, SUBST);
+}
+
+export const toPosix = (p) => String(p).replace(/\\/g, '/');
+export const isAbsolute = (t) => path.posix.isAbsolute(t) || /^[A-Za-z]:\//.test(t);
+
+export const commandName = (w) => path.posix.basename(toPosix(w)).toLowerCase().replace(/\.exe$/, '');
+export const isOption = (w) => /^-{1,2}[A-Za-z]/.test(w) || /^\/[A-Za-z]$/.test(w);
+
+/** A segment's words split into redirection targets and the command proper. */
+export function parse(ws) {
+  const found = [];
+  const rest = [];
+  for (let i = 0; i < ws.length; i += 1) {
+    const w = ws[i];
+    if (w.startsWith('<>')) { const t = w.slice(2) || ws[(i += 1)]; if (t) found.push(t); continue; }
+    if (w.startsWith('<')) { if (/^<+-?$/.test(w)) i += 1; continue; }
+    const m = /^(?:\d*|&)>{1,2}[|!]?(.*)$/.exec(w);
+    if (m && w.includes('>')) {
+      let t = m[1];
+      if (t === '' || t === '&') { t = (t === '&' ? '&' : '') + (ws[i + 1] ?? ''); i += 1; }
+      if (t.startsWith('&')) { t = t.slice(1); if (t === '' || /^\d+-?$|^-$/.test(t)) continue; }
+      found.push(t);
+      continue;
+    }
+    // A redirection glued to the end of a word: `echo x>file`, `x>|file`.
+    const glued = /^([^>]*[^>\d&])(>{1,2})[|!]?(.+)$/.exec(w);
+    if (glued && !/^&(\d+-?|-)?$/.test(glued[3])) {
+      rest.push(glued[1]); found.push(glued[3].replace(/^&/, '')); continue;
+    }
+    rest.push(w);
+  }
+  let k = 0;
+  while (k < rest.length && (/^[A-Za-z_][\w]*=/.test(rest[k]) || PREFIX.has(commandName(rest[k])))) k += 1;
+  const name = commandName(rest[k] || '');
+  const args = rest.slice(k + 1);
+  const operands = args.filter((a) => !isOption(a) && a !== '--');
+  return { name, args, operands, found };
+}
+
+/** Values of `opts` in args: `-o x`, `-ox`, `--output x`, `--output=x`. */
+export function optionValues(args, opts) {
+  const out = [];
+  for (let i = 0; i < args.length; i += 1) {
+    const a = args[i];
+    for (const o of opts) {
+      if (a === o && args[i + 1] !== undefined) out.push(args[i + 1]);
+      else if (o.startsWith('--') && a.startsWith(`${o}=`)) out.push(a.slice(o.length + 1));
+      else if (/^-[A-Za-z]$/.test(o) && a.startsWith(o) && a.length > 2 && !a.startsWith('--')) out.push(a.slice(2));
+    }
+  }
+  return out;
+}
+
+/** The bodies of the `$(…)` and backtick substitutions inside double quotes, or null when they cannot be delimited. */
+export function quotedSubstitutions(text) {
+  const s = String(text);
+  const out = [];
+  let dq = false;
+  let i = 0;
+  const closing = (from) => {
+    let depth = 1;
+    let q = null;
+    for (let k = from; k < s.length; k += 1) {
+      const c = s[k];
+      if (c === '\\') { k += 1; continue; }
+      if (q) { if (c === q) q = null; continue; }
+      if (c === "'" || c === '"') { q = c; continue; }
+      if (c === '(') depth += 1;
+      else if (c === ')') { depth -= 1; if (depth === 0) return k; }
+    }
+    return -1;
+  };
+  while (i < s.length) {
+    const c = s[i];
+    if (c === '\\') { i += 2; continue; }
+    if (!dq && c === "'") { const j = s.indexOf("'", i + 1); if (j === -1) return null; i = j + 1; continue; }
+    if (c === '"') { dq = !dq; i += 1; continue; }
+    if (dq && c === '$' && s[i + 1] === '(') {
+      if (s[i + 2] === '(') return null; // arithmetic, or a subshell inside a substitution
+      const end = closing(i + 2);
+      if (end === -1) return null;
+      out.push(s.slice(i + 2, end));
+      i = end + 1;
+      continue;
+    }
+    if (dq && c === '`') {
+      let j = i + 1;
+      while (j < s.length && s[j] !== '`') j += s[j] === '\\' ? 2 : 1;
+      if (j >= s.length) return null;
+      out.push(s.slice(i + 1, j).replace(/\\([`\\$])/g, '$1'));
+      i = j + 1;
+      continue;
+    }
+    i += 1;
+  }
+  return dq ? null : out;
+}

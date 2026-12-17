@@ -40,7 +40,8 @@ function useHome(dir) {
   delete process.env.XDG_CONFIG_HOME;
 }
 const { globalConfigFile } = await import('../lib/config-layers.mjs');
-const { writesSwitchboard, quotedSubstitutions } = await import('../lib/switchboard-write.mjs');
+const { writesSwitchboard } = await import('../lib/switchboard-write.mjs');
+const { quotedSubstitutions } = await import('../lib/shell-tokens.mjs');
 
 let GLOBAL; // the global file of HOME_WITH, in the shell's spelling
 let PROJECT; // an initialised project
