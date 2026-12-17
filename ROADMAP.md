@@ -91,7 +91,7 @@ follows; recount with the same rule at each release). No tick state changed in r
 | Released (`0.2.0`, `0.2.1`, §5.0) | 5 of 5 | 100% | |
 | Phase 1 · Foundation | 66 of 111 | 59% | `0.2.4`–`0.2.10` and `0.3.0` were released on `main` (see `CHANGELOG.md` for what each carried); an unticked box is not met |
 | **Track V · Market validation** (§5.13) | 8 of 93 | 9% | current work. Since D39 it gates the launch (M91) and every claim about outcomes, not the phases. Two ticked boxes are M87's; the other six are M82's, ticked when M82 merged. 54 boxes at revision 2d; 27 added by 2e; 8 more in 2f: seven pilot-readiness boxes on M84 (D35), and M90 has 7 boxes where it had 6 (three superseded by D30 and kept as text, four written for D30) |
-| **Revision 2e milestones** (§5.14, M92–M110) | 20 of 184 | 11% | M92–M104, M106, M107 and M110 are current work (D26, D31, D39; the start-now table, §5.14.1); M108 follows M107's token measurement; M105 (pilot harness) does not start (D54); M109 starts with M107 and M108 (D92); 140 boxes at revision 2e; 2 added to M95 (D34) and 18 on M109 (D32) in 2f Revision 2g filled M110 with 8 boxes. |
+| **Revision 2e milestones** (§5.14, M92–M110) | 21 of 184 | 11% | M92–M104, M106, M107 and M110 are current work (D26, D31, D39; the start-now table, §5.14.1); M108 follows M107's token measurement; M105 (pilot harness) does not start (D54); M109 starts with M107 and M108 (D92); 140 boxes at revision 2e; 2 added to M95 (D34) and 18 on M109 (D32) in 2f Revision 2g filled M110 with 8 boxes. |
 | **Revision 2g milestones** (§5.15, M111–M134) | 0 of 135 | 0% | the firm layer (M111–M114) and the departments (M115–M134), all current work (D38, D39); every department depends on the firm layer, and the firm layer on M82, M93, M94, M95, M101 and M103 |
 | **Revision 2i milestones** (§5.16, M135–M136) | 0 of 10 | 0% | added by revision 2i (D84, D81); when they start is Q152 |
 | Phase 2 · Business departments | 0 of 77 | 0% | current work since D39 (revision 2f); until then it waited on the Track V gate (D24) |
@@ -101,7 +101,7 @@ follows; recount with the same rule at each release). No tick state changed in r
 | Phase 6 · Stabilisation | 0 of 5 | 0% | |
 | Track E · Real-world evidence | 1 of 9 | 11% | E3 met |
 | `1.0.0` | 0 of 6 | 0% | |
-| **All of §5** | 100 of 762 | 13% | 74 of 374 at revision 2d; 74 of 558 at revision 2e; 81 of 586 once the M95 version-preflight box and M82's six boxes were ticked, recounted on 2026-12-08 81 of 730 after revision 2g added 144 boxes (8 on M110, 136 in §5.15). 81 of 762 after revision 2i: 24 boxes added to 18 milestones, 10 in §5.16, and 2 removed (M112, M132; D55). |
+| **All of §5** | 101 of 762 | 13% | 74 of 374 at revision 2d; 74 of 558 at revision 2e; 81 of 586 once the M95 version-preflight box and M82's six boxes were ticked, recounted on 2026-12-08 81 of 730 after revision 2g added 144 boxes (8 on M110, 136 in §5.15). 81 of 762 after revision 2i: 24 boxes added to 18 milestones, 10 in §5.16, and 2 removed (M112, M132; D55). |
 
 
 ---
@@ -6838,6 +6838,15 @@ payload cap (both may be raised or lowered freely: D66, revision 2i; the default
       too. The local, global and managed file are gated also in a project that never ran
       `foundry init` and under `enforcement: "off"`; the team file of an uninitialised project is
       not. The commit-order test compares git history and is skipped on a shallow clone.
+      Corrected 2026-12-17 after the M95 security review: the shell gate listed writers, and
+      dozens of writers outside M82's corpus reached a layer file. It is now inverted: a command
+      that touches a layer is denied unless it only reads, or is an understood writer whose
+      targets can be read. A personal layer that changes mid-session is held at the stricter of
+      its value now and at session start (ADR-0008 rule 6). Proved by `node --test
+      plugins/foundry-core/test/layer-command.test.mjs` (37 pass, including the review's payloads
+      and 199 ordinary commands that must not be denied) and `layer-session.test.mjs` (37 pass).
+      What no gate sees (a script or Makefile that writes the file, a program running as the
+      user) is listed in ADR-0008 and asserted by the `NOT_SEEN` cases.
 - [x] `foundry config show --origin` **(new)** on a fixture with all four layers prints the origin
       of every key; a local value overrides a team value for an unlocked gate key and the command
       exits 0; it exits 1 when a local or global value loosens a locked team key; exits 2 when a
@@ -6883,10 +6892,16 @@ payload cap (both may be raised or lowered freely: D66, revision 2i; the default
       Proved 2026-12-08 (commit 6cc4961): `node --test
       plugins/foundry-core/test/install-dry-run.test.mjs`, 7 pass, both modes; the printed lines
       are also compared with what a real run wrote.
-- [ ] Added by revision 2i (D76): a managed layer, installed by an administrator, is read above the
+- [x] Added by revision 2i (D76): a managed layer, installed by an administrator, is read above the
       other layers; a key it sets cannot be overridden by the global, team or local layer; `foundry
       config` prints which layer set each key; an agent's write to the managed layer is asked, as
       for every layer.
+      Proved 2026-12-17 on branch `wave1/m95`: `node --test
+      plugins/foundry-core/test/config-layers-resolve.test.mjs` (39 pass: a managed value wins over
+      local, team and a team lock), `config-layers-cli.test.mjs` (19 pass: `config show --origin`
+      names the managed layer) and `config-layer-writes.test.mjs` (23 pass: Write, Edit and the
+      shell are stopped on the managed file). A managed file that cannot be read imposes the
+      strictest gates (`layer-session.test.mjs`, F6).
 - [ ] Added by revision 2i (D47, D66): when the local configuration file
       (`.foundry/config.local.json`) is tracked by git, Foundry does not read it and `foundry
       doctor` exits non-zero naming the file; the per-hook stdin deadline and payload cap accept

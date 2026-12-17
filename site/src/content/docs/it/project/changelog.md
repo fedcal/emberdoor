@@ -19,6 +19,57 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
 
 ## [Unreleased]
 
+### Security
+
+These close the findings of the M95 security review of the configuration layers (ADR-0008,
+corrected 2026-12-17).
+
+- **The shell gate on the configuration files is inverted.** It used to deny a list of known
+  writers, and programs outside that list reached `config.local.json`, the global and the managed
+  file. A command that touches a layer file is now denied unless it only reads (`cat`, `jq`,
+  `grep`, `git diff` and a fixed list), or is an understood writer whose targets can all be read:
+  copies, moves, links, archives, patches and `git apply`. Variables, `cd` and wrappers such as
+  `sudo`, `env` and `timeout` are followed. Heredoc bodies are data unless a shell runs them, and
+  commit messages are not read. A command too long to compare within the budget is denied as
+  `command-too-long`. Two cases still pass and are named in the docs: a script or Makefile that
+  writes the file, and `git checkout <rev> -- .`.
+- **Moving a directory above a layer is stopped**, and a hard link to a team or local file is
+  treated as the file. Windows spellings with trailing dots, spaces or `:stream` count too.
+- **Commands that rewrite the git index while a local file exists are denied:** `git read-tree`,
+  `git update-index` with options that add or remove entries, `git add --force` of the whole tree
+  or of a layer, and a write to `.git/index`. They could make the local file look untracked.
+- **A session records its personal layers.** At startup, clear and fork, session start writes a
+  digest of the global, local and managed files once per session id under
+  `~/.local/state/foundry/layer-records/` (on Windows, `%LOCALAPPDATA%\foundry\layer-records`).
+  A personal layer that changes later in the session is held at the stricter of its value now and
+  its value at session start, and the denial says so. The record is gated like the layers. Session
+  start now says when a personal layer loosens a gate (#249).
+- **What cannot be read holds the strict side.** A managed file that cannot be read, or that holds
+  an unknown setting, imposes the strictest gates. A team file that cannot be parsed, or whose
+  locks have the wrong type, locks every gate key. Lock names are matched without regard to case
+  and namespace, and an unknown lock name locks nothing. `foundry config show` and `foundry doctor`
+  report each case and exit 1.
+- **A local file counts as tracked if git tracks it in the index or in `HEAD`, in any case.** Git
+  environment variables that redirect the repository are ignored, and a symbolic-link `.foundry`
+  is treated as unknown.
+- **The local file is a default protected path** (`**/.foundry/config.local.json`).
+- **Plugin keys are read from the team file only.** A personal or managed value is reported as
+  refused.
+- **A connector call that writes a configuration file is asked**, before the policy is read.
+- **A planted stop marker is moved aside.** A marker that is a directory or a link is renamed, not
+  followed.
+- **An oversized hook payload holds.** A command over the payload cap is denied unread, and a Write
+  over it is asked, also in a project with no policy or with enforcement off.
+- `__proto__` and other inherited keys in a configuration file are ignored.
+
+### Changed
+
+- The shell gate takes a few milliseconds more per command: a median of 30 to 37 ms per call for a
+  compound command, measured on macOS.
+- An unknown program that names a layer file, such as `npx prettier --check
+  .foundry/config.local.json`, is denied. To look at a layer, use `cat`, `jq`, `grep`, `git diff`
+  or the Read tool.
+
 ## [0.3.2] — 2026-12-17
 
 ### Added
