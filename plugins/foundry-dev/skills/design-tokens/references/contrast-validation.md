@@ -72,7 +72,8 @@ same form, holds the tokens `--complete` must not ask each theme for.
 **A limit can be raised by anyone and lowered only by a person.** A `min`, `thresholds` or
 `themeThresholds` value below the WCAG one for its `kind` (4.5, 3, 3 or 7) is not used unless the pair,
 or the manifest at the top level, carries the decision:
-`"loweredBy": { "person": "A. Designer", "date": "2026-12-17", "reason": "..." }`. Without it the pair is
+`"loweredBy": { "person": "A. Designer", "date": "2026-12-17", "reason": "..." }`: a name, a real date that is
+not in the future, and a reason of at least three words. Without a valid record the pair is
 not measured and the run exits 2. With it, every run prints a `LOWERED` line naming the person, so that
 a copied manifest cannot turn the gate off without anyone deciding it.
 

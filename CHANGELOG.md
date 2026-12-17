@@ -45,6 +45,9 @@ lockstep: one release number, one tag `vX.Y.Z`.
   holds for the separation limit of `check-palette.mjs` and for `check-glass.mjs --min`.
 - `accessibility-engineer` would write EN 301 549 clause numbers that do not exist: V3.2.1 has no clause for
   the criteria new in WCAG 2.2 (2.4.11 to 2.4.13, 2.5.7, 2.5.8, 3.2.6, 3.3.7 to 3.3.9).
+- The static scan also reads double-click, mouse, pointer and touch handlers, a bound literal `tabindex`, a key
+  handler that does nothing, and hex colours with zero alpha in focus styles; a `loweredBy` record needs a name, a
+  real past date and a reason in words.
 - The old `(click)` search exempted every tag starting with `<a`, `<button` or `<input`, so a link with no
   `href` and a host such as `<app-card>` were never listed.
 - The static scan of `audit-accessibility` read Angular templates only and passed on every other project. It is now

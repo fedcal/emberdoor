@@ -99,6 +99,20 @@ describe('M5: a minimum can be raised freely and lowered only by a recorded pers
     assert.match(r.out, /LOWERED {2}\[default\] --fg on --bg: 2\.5:1 instead of 4\.5:1, by A\. Designer on 2026-12-17/);
     assert.equal(contrast(css, { pairs: [{ foreground: '--fg', background: '--bg', min: 2.5, loweredBy: { person: 'x' } }] }).code, 2);
   });
+  test('N4: a record needs a real person, a valid past date and a reason in words', () => {
+    for (const loweredBy of [
+      { ...PERSON, person: 'x' },
+      { ...PERSON, person: 'TBD' },
+      { ...PERSON, date: '2026-13-45' },
+      { ...PERSON, date: '2999-01-01' },
+      { ...PERSON, date: 'yesterday' },
+      { ...PERSON, reason: 'ok' },
+      { ...PERSON, reason: '   ' },
+    ]) {
+      const r = contrast(css, { pairs: [{ foreground: '--fg', background: '--bg', min: 2.5, loweredBy }] });
+      assert.equal(r.code, 2, `${JSON.stringify(loweredBy)}\n${r.all}`);
+    }
+  });
   test('twin: raising needs no record', () => {
     assert.equal(contrast(':root { --bg: #fff; --fg: #595959 }', { pairs: [{ foreground: '--fg', background: '--bg', min: 7 }] }).code, 0);
     assert.equal(contrast(':root { --bg: #fff; --fg: #767676 }', { pairs: [{ foreground: '--fg', background: '--bg', min: 7 }] }).code, 1);

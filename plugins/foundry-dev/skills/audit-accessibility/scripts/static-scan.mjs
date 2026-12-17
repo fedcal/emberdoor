@@ -28,8 +28,16 @@ const SKIP = new Set(['node_modules', 'dist', 'build', 'coverage', 'vendor', 'ou
 const CONTROLS = new Set(['button', 'input', 'select', 'textarea', 'summary', 'option', 'label', 'details', 'dialog', 'video', 'audio']);
 const DESTINATION = ['href', 'routerlink', 'xlink:href'];
 const ROLES = new Set(['button', 'link', 'checkbox', 'menuitem', 'menuitemcheckbox', 'menuitemradio', 'option', 'radio', 'switch', 'tab', 'treeitem', 'slider', 'spinbutton', 'combobox', 'textbox', 'searchbox', 'gridcell']);
-const NAMED_FOR_CONTROL = /(button|link|anchor|tab|menu-?item|checkbox|radio|switch|toggle|option|chip|input|select|textarea)$/i;
-const CLICK = /^(\(click\)|(@|v-on:|on:)click([.|].*)?|onclick)$/i;
+const CONTROL_WORDS = new Set(['button', 'link', 'anchor', 'tab', 'menuitem', 'checkbox', 'radio', 'switch', 'toggle', 'option', 'input', 'select', 'textarea', 'combobox', 'slider', 'textbox']);
+const POINTER = 'click|dblclick|doubleclick|mousedown|mouseup|pointerdown|pointerup|touchstart|touchend';
+const CLICK = new RegExp(`^(\\((${POINTER})\\)|(@|v-on:|on:)(${POINTER})([.|].*)?|on(${POINTER}))$`, 'i');
+const NO_OP = /^\s*$|^(noop|void 0|null|undefined|false)(\(\))?;?\s*$|^\(\s*\)\s*=>\s*(\{\s*\}|undefined|null|void 0)\s*$|^function\s*\(\s*\)\s*\{\s*\}$/i;
+
+/** A component named for a control by a whole word at the end of its name: IconButton, app-menu-item; not app-hotlink. */
+export function namedForControl(name) {
+  const words = name.replace(/([a-z0-9])([A-Z])/g, '$1 $2').split(/[-_.:\s]+/).filter(Boolean).map((w) => w.toLowerCase());
+  return CONTROL_WORDS.has(words.at(-1)) || CONTROL_WORDS.has(words.slice(-2).join(''));
+}
 const MODIFIERS = new Set(['prevent', 'stop', 'self', 'capture', 'once', 'passive', 'exact', 'trusted', 'nonpassive', 'preventdefault', 'stoppropagation', 'ctrl', 'control', 'alt', 'shift', 'meta']);
 
 /** True when a key handler can answer Enter: no key named, or Enter among the keys named. */
@@ -99,13 +107,15 @@ function judgeTag(rawName, attributes, html) {
   const clicked = names.some((k) => CLICK.test(k));
   const role = find('role');
   const tabindex = find('tabindex');
-  const focusable = tabindex && (bound(tabindex[0]) || /^\d+$/.test(tabindex[1]));
+  const tabValue = tabindex?.[1]?.trim() ?? '';
+  // A literal value is judged as written, bound or not; only an expression is taken on trust.
+  const focusable = tabindex && (/^-?\d+$/.test(tabValue) ? Number(tabValue) >= 0 : bound(tabindex[0]));
   const interactiveRole = role && (bound(role[0]) || ROLES.has(role[1].trim().toLowerCase()));
-  const complete = interactiveRole && focusable && names.some(answersEnter);
+  const complete = interactiveRole && focusable && entries.some(([k, v]) => answersEnter(k) && !NO_OP.test(v));
   const component = !/^[a-z][a-z0-9]*$/.test(name);
   let kind = null;
   if (clicked && !complete) {
-    if (component) kind = NAMED_FOR_CONTROL.test(name) ? 'assumed' : 'component';
+    if (component) kind = namedForControl(name) ? 'assumed' : 'component';
     else if (name === 'a' || name === 'area') kind = DESTINATION.some((d) => find(d)) ? null : 'no-href';
     else if (!CONTROLS.has(name)) kind = 'element';
   }
@@ -113,14 +123,14 @@ function judgeTag(rawName, attributes, html) {
 }
 
 const MESSAGES = {
-  element: (n) => `<${n}> has a click handler and is not a control`,
-  'no-href': (n) => `<${n}> has a click handler and no href, so a keyboard cannot reach it`,
-  component: (n) => `<${n}> is a component with a click handler on its host: check that it renders a control, or give the host a role, tabindex="0" and an Enter handler`,
+  element: (n) => `<${n}> has a click or pointer handler and is not a control`,
+  'no-href': (n) => `<${n}> has a click or pointer handler and no href, so a keyboard cannot reach it`,
+  component: (n) => `<${n}> is a component with a click or pointer handler on its host: check that it renders a control, or give the host a role, tabindex="0" and an Enter handler`,
 };
 
 /** Angular host listeners: a click on the host needs a role, a tab stop and Enter on the same host. */
 function scanHostListeners(file, text) {
-  const clicks = [...text.matchAll(/@HostListener\(\s*['"]click['"]|['"]\(click\)['"]\s*:/g)];
+  const clicks = [...text.matchAll(new RegExp(`@HostListener\\(\\s*['"](${POINTER})['"]|['"]\\((${POINTER})\\)['"]\\s*:`, 'g'))];
   if (clicks.length === 0) return [];
   const role = /\brole['"]?\s*:\s*['"](\w+)['"]/.exec(text)?.[1];
   const complete = (role ? ROLES.has(role) : /HostBinding\(\s*['"]attr\.role['"]/.test(text))
@@ -133,11 +143,11 @@ function scanMarkup(file, raw) {
   const text = raw.replace(/<!--[\s\S]*?-->|\{\/\*[\s\S]*?\*\/\}/g, blank);
   const html = /\.html?$/.test(file);
   const found = [];
-  let assumed = 0;
+  const assumed = [];
   for (const m of text.matchAll(/<([A-Za-z][\w.:-]*)(?=[\s/>])/g)) {
     const judged = judgeTag(m[1], readTag(text, m.index + m[0].length), html);
     const at = `${file}:${lineAt(text, m.index)}`;
-    if (judged.kind === 'assumed') assumed += 1;
+    if (judged.kind === 'assumed') assumed.push(`assumed  <${judged.name}> at ${at}: named for a control, so taken to render one; check that it does`);
     else if (judged.kind) found.push(`${at}  ${MESSAGES[judged.kind](judged.name)}  [SC 2.1.1 Keyboard (A)]`);
     if (/^[1-9]\d*$/.test(judged.tabindex ?? '')) found.push(`${at}  tabindex="${judged.tabindex}" changes the focus order  [SC 2.4.3 Focus Order (A)]`);
   }
@@ -146,13 +156,13 @@ function scanMarkup(file, raw) {
 }
 
 function readAll(files, scan) {
-  const out = { found: [], assumed: 0, unreadable: [] };
+  const out = { found: [], assumed: [], unreadable: [] };
   for (const f of files) {
     let text;
     try { text = readFileSync(f, 'utf8'); } catch (e) { out.unreadable.push(`${f} (${e.code ?? e.message})`); continue; }
     const r = scan(f, text);
     out.found.push(...(Array.isArray(r) ? r : r.found));
-    out.assumed += r.assumed ?? 0;
+    out.assumed.push(...(r.assumed ?? []));
   }
   return out;
 }
@@ -178,7 +188,8 @@ function main(roots) {
   const unreadable = [...a.unreadable, ...b.unreadable];
   found.forEach((f) => console.log(f));
   unreadable.forEach((f) => console.error(`could not read: ${f}`));
-  const assumed = a.assumed ? `; ${a.assumed} component hosts named for a control were assumed to render one` : '';
+  a.assumed.forEach((line) => console.log(line));
+  const assumed = a.assumed.length ? `; ${a.assumed.length} component hosts named for a control were assumed to render one` : '';
   console.log(`read ${markup.length - a.unreadable.length} template or script files and ${styles.length - b.unreadable.length} stylesheets: ${found.length} candidates to judge${assumed}`);
   if (found.length) return 1;
   return unreadable.length ? 2 : 0;

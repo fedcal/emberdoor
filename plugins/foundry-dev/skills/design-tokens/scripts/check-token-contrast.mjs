@@ -379,10 +379,17 @@ export function missingTokens({ own }, independent = [], themeTokens = ['--color
  * A person's decision to lower a limit: who, when (YYYY-MM-DD) and why. Without it a lower limit is not used,
  * because a copied manifest with a leftover "min" would turn the gate off without anyone deciding it.
  */
-export function readLowering(record) {
-  const ok = record && typeof record === 'object' && ['person', 'reason'].every((k) => typeof record[k] === 'string' && record[k].trim())
-    && /^\d{4}-\d{2}-\d{2}$/.test(record.date ?? '');
-  return ok ? record : null;
+export function readLowering(record, today = new Date()) {
+  if (!record || typeof record !== 'object') return null;
+  const text = (v) => (typeof v === 'string' ? v.trim() : '');
+  const person = text(record.person);
+  const reason = text(record.reason);
+  const date = text(record.date);
+  const day = /^\d{4}-\d{2}-\d{2}$/.test(date) ? new Date(`${date}T00:00:00Z`) : null;
+  const realDay = day && !Number.isNaN(day.getTime()) && day.toISOString().slice(0, 10) === date && day <= today;
+  const realPerson = /\p{L}.*\p{L}/u.test(person) && !/^(tbd|todo|n\/?a|none|unknown|someone|me|xxx?)$/i.test(person);
+  const realReason = reason.split(/\s+/).filter((w) => /\p{L}/u.test(w)).length >= 3;
+  return realPerson && realDay && realReason ? { person, date, reason } : null;
 }
 
 export const describeLowering = (record) => `by ${record.person} on ${record.date}: ${record.reason}`;
@@ -398,7 +405,7 @@ export function measureAll(themes, manifest) {
     const standard = DEFAULT_THRESHOLDS[kind];
     const lowered = standard !== undefined && min < standard;
     const record = lowered ? readLowering(pair.loweredBy ?? manifest.loweredBy) : null;
-    if (lowered && !record) return { ...row, status: 'not-measured', reason: `the minimum ${min}:1 is below the ${standard}:1 of ${SC[kind]}; a lower minimum needs "loweredBy": { "person", "date", "reason" }` };
+    if (lowered && !record) return { ...row, status: 'not-measured', reason: `the minimum ${min}:1 is below the ${standard}:1 of ${SC[kind]}; a lower minimum needs "loweredBy": { "person": a name, "date": a past YYYY-MM-DD, "reason": at least three words }` };
     const m = measurePair(tokens, pair);
     if (m.error) return { ...row, status: 'not-measured', reason: m.error };
     return { ...row, ratio: m.ratio, min, status: m.ratio >= min ? 'pass' : 'fail', standard: SC[kind] ?? kind, ...(record ? { lowered: { from: standard, record } } : {}) };

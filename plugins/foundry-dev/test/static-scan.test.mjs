@@ -138,3 +138,55 @@ test('nothing to read is not a pass', () => {
 test('installed and built folders are skipped', () => {
   assert.equal(scan({ 'a.html': '<p>ok</p>', 'node_modules/x/a.html': '<div onclick="x()">y</div>', 'dist/a.html': '<div onclick="x()">y</div>' }).code, 0);
 });
+
+describe('re-verification N1 to N3', () => {
+  test('N1: a hex colour with zero alpha shows nothing', () => {
+    for (const css of [
+      '.a:focus { outline: none; box-shadow: 0 0 0 2px #0000 }',
+      '.a:focus { outline: none; background-color: #fff0 }',
+      '.a:focus { outline: none; border: 2px solid #0000 }',
+      '.a:focus { outline: none; box-shadow: 0 0 0 2px #00000000 }',
+      '.a:focus { outline: 2px solid #ffffff00 }',
+      '.a:focus { outline: none; border-width: 0; border-color: red }',
+    ]) assert.equal(scan({ 'a.css': css }).code, 1, css);
+  });
+  test('N1 twin: an opaque hex of four or eight digits shows', () => {
+    for (const css of [
+      '.a:focus { outline: none; box-shadow: 0 0 0 2px #000f }',
+      '.a:focus { outline: none; border: 2px solid #1a66ffff }',
+      '.a:focus { outline: none; background-color: #ffe }',
+    ]) assert.equal(scan({ 'a.css': css }).code, 0, css);
+  });
+  test('N2: a control word must be a whole segment of the name', () => {
+    for (const tag of ['app-hotlink', 'app-pill-chip', 'app-unlink', 'Hotlink', 'PillChip']) {
+      const r = scan({ 'a.html': `<${tag} (click)="go()">x</${tag}>` });
+      assert.equal(r.code, 1, `${tag}\n${r.all}`);
+    }
+  });
+  test('N2 twin: a host named for a control is assumed, and named in the output', () => {
+    const r = scan({ 'A.tsx': '<><IconButton onClick={a} /><StartTab onClick={a} /></>', 'a.html': '<app-menu-item (click)="a()">x</app-menu-item>' });
+    assert.equal(r.code, 0, r.all);
+    assert.match(r.all, /3 component hosts named for a control were assumed/);
+    assert.match(r.all, /assumed {2}<IconButton>/);
+  });
+  test('N3: a bound negative tabindex, a no-op key handler and other pointer handlers are candidates', () => {
+    for (const html of [
+      '<div role="button" [tabindex]="-1" (click)="a()" (keydown.enter)="a()">x</div>',
+      '<div role="button" tabindex="0" (click)="a()" (keydown)="noop()">x</div>',
+      '<div role="button" tabindex="0" (click)="a()" (keydown)="">x</div>',
+      '<div (dblclick)="a()">x</div>',
+      '<div (mousedown)="a()">x</div>',
+      '<div (pointerup)="a()">x</div>',
+    ]) assert.equal(scan({ 'a.html': html }).code, 1, html);
+    for (const jsx of ['<div onDoubleClick={a} />', '<div onMouseDown={a} />', '<div onPointerUp={a} />', '<div role="button" tabIndex={0} onClick={a} onKeyDown={() => {}} />']) {
+      assert.equal(scan({ 'A.jsx': jsx }).code, 1, jsx);
+    }
+  });
+  test('N3 twin: a bound tabindex of 0 or an expression, and a real key handler, pass', () => {
+    for (const html of [
+      '<div role="button" [tabindex]="0" (click)="a()" (keydown.enter)="a()">x</div>',
+      '<div role="button" [tabindex]="disabled ? -1 : 0" (click)="a()" (keydown)="onKey($event)">x</div>',
+      '<button (mousedown)="a()">x</button>',
+    ]) assert.equal(scan({ 'a.html': html }).code, 0, html);
+  });
+});

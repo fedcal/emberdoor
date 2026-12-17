@@ -8,16 +8,20 @@ const ZERO = /^[+-]?0*\.?0*(px|em|rem|%|pt|vw|vh|ch|ex)?$/;
 const LENGTH = /^[+-]?(\d+\.?\d*|\.\d+)(px|em|rem|%|pt|vw|vh|ch|ex)?$/;
 const RESET = /^(none|hidden|initial|unset|inherit|revert|revert-layer)$/;
 
-/** A colour no one can see: `transparent`, or an alpha of 0. */
+const CLEAR_HEX = /#(?:[0-9a-f]{3}0|[0-9a-f]{6}00)(?![0-9a-f])/i;
+
+/** A colour no one can see: `transparent`, or an alpha of 0, written in a function or in hex (`#0000`, `#fff0`, `#rrggbb00`). */
 export function invisibleColour(value) {
   return /\btransparent\b/i.test(value)
+    || CLEAR_HEX.test(value)
     || /\/\s*0*\.?0+%?\s*\)/.test(value)
     || /(rgba|hsla)\([^)]*,\s*0*\.?0+%?\s*\)/i.test(value);
 }
 
 /** Splits a value on spaces, with each function kept whole and marked as an invisible colour or not. */
 function tokens(value) {
-  return value.replace(/[\w-]+\([^()]*\)/g, (f) => (invisibleColour(f) ? 'transparent' : 'colour')).trim().toLowerCase().split(/\s+/);
+  return value.replace(/[\w-]+\([^()]*\)/g, (f) => (invisibleColour(f) ? 'transparent' : 'colour')).trim().toLowerCase().split(/\s+/)
+    .map((t) => (CLEAR_HEX.test(t) ? 'transparent' : t));
 }
 
 /** True when this declaration hides the outline. */
@@ -73,8 +77,12 @@ export function scanStyles(file, text) {
   return all.filter((d) => hidesOutline(d.name, d.value))
     .filter((d) => !/:not\(:focus-visible\)/.test(d.selector))
     // Another style replaces the outline only in a focus rule: a border that is always there shows no focus.
-    .filter((d) => !focusRule(d.selector) || !all.some((o) => o !== d && o.selector === d.selector && sameConditions(o, d) && showsFocus(o.name, o.value)))
+    .filter((d) => !focusRule(d.selector) || !all.some((o) => o !== d && o.selector === d.selector && sameConditions(o, d) && showsFocus(o.name, o.value)
+      && !(/^border.*-color$/.test(o.name) && hidesBorder(all.filter((x) => x.selector === d.selector && sameConditions(x, d))))))
     .map((d) => `${file}  "${d.selector}" removes the outline and shows nothing else  [SC 2.4.7 Focus Visible (AA)]`);
 }
+
+/** A border colour shows nothing when the same rule takes the border away. */
+const hidesBorder = (rule) => rule.some((x) => (/^border(-width|-style)?$/.test(x.name)) && !showsFocus(x.name, x.value));
 
 const sameConditions = (a, b) => a.conditions.join('|') === b.conditions.join('|');
