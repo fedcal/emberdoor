@@ -55,8 +55,11 @@ change documents without having looked.
 
 ## Counts
 
-25 requirements: 17 in M137, 8 in M138. By priority: 15 `must` (60%), 8 `should`, 2 `could`. The
-share is by number, not by effort: no effort was estimated. The owner of each one, the person who
+25 requirements: 17 in M137, 8 in M138. By priority: 9 `must` (36%), 14 `should`, 2 `could`; in
+M137, 8 of 17 are `must`. The share is by number, not by effort: no effort was estimated. `must`
+means that no release of M137 ships without it. The conversion (REQ-ADOPT-008 to -014, -016) is
+`should` because the inventory may ship first; M137 does not close without it, and `apply` is never
+shipped without REQ-ADOPT-009 to -013. The owner of each one, the person who
 says whether it is met, is the maintainer.
 
 ## M137: the context
@@ -68,7 +71,8 @@ Kind: functional · Priority: must · Milestone: M137
 As a developer who installs Foundry in an existing repository, I want each file to appear once in
 the inventory so that I know nothing was passed over in silence.
 
-- **Given** a git fixture with tracked, untracked and ignored files, **when** `foundry inventory build` runs, **then** the number of entries equals the number of paths `git ls-files --cached --others --exclude-standard` prints, and each entry has one state (`scanned` or `skipped`), a skip carries one reason from a closed list, and each ignored path git reports is listed as `ignored`.
+- **Given** a git fixture with tracked, untracked and ignored files, **when** `foundry inventory build` runs, **then** the number of entries equals the number of paths `git ls-files --cached --others --exclude-standard` prints plus the number of ignored environment files, and each entry has one state (`scanned` or `skipped`), and a skip carries one reason from a closed list.
+- **Given** an ignored directory with many files, **when** the build runs, **then** it is one line in a separate list of ignored paths, as git prints it when asked for directories, and it is not an entry.
 - **Given** a file the process may not read, **when** the build runs, **then** it exits 2, names the file, and still writes the other entries.
 - **Given** a directory with no git repository, **when** the build runs, **then** the file system is walked instead and everything that needs git is reported as `not measured`.
 - **Given** a symbolic link whose target is outside the repository, and a submodule, **when** the build runs, **then** each is one entry and neither is followed.
@@ -112,7 +116,7 @@ As a person who pays for tokens, I want to see what a model will read before it 
 it left out, so that a partial reading is never shown as a complete one.
 
 - **Given** a fixture larger than the configured token budget, **when** the reading list is made, **then** its estimated total is within the budget, its order follows a written rule, and each file left out is listed with the reason.
-- **Given** a finished reading pass, **when** the coverage is printed, **then** it states files scanned, read and skipped, by reason, and the sum equals the number of entries.
+- **Given** a finished reading pass, **when** the coverage is printed, **then** scanned plus skipped equals the number of entries, read plus not read equals the number scanned, and each skip and each file not read has its reason.
 - **Given** a reading pass that stopped half way, **when** it is started again, **then** it continues with the files not yet read, and until it ends every report says `partial`.
 
 ### REQ-ADOPT-006 · Later work uses the inventory, and says when it is out of date
@@ -137,10 +141,11 @@ forgotten.
 
 - **Given** a fixture with Markdown, reStructuredText, AsciiDoc, HTML, Org, MediaWiki, plain-text, word-processor and PDF documents inside and outside `docs/`, **when** detection runs, **then** each is listed with its format and the evidence for it.
 - **Given** a file whose extension and content disagree, **when** detection runs, **then** its format is `ambiguous` and it is not converted.
+- **Given** an empty document, and one with no extension, **when** detection runs, **then** each is listed, the second with the format its content shows or `unknown`.
 
 ### REQ-ADOPT-008 · The target format follows one written rule
 
-Kind: functional · Priority: must · Milestone: M137
+Kind: functional · Priority: should · Milestone: M137
 
 As a maintainer, I want to know which format was chosen and why so that I can change it.
 
@@ -151,12 +156,13 @@ half** of the in-scope documents share; (4) Foundry's format: Markdown in UTF-8,
 written with `#`.
 
 - **Given** four fixtures, one decided by each step, **when** the plan is made, **then** it prints the target, the number of the step that decided and its evidence.
+- **Given** a fixture whose documents are all reStructuredText, **when** the plan is made with no setting, **then** it keeps that format and prints the one setting that converts everything; **and** with that setting, every document in the supported set is converted to Markdown.
 - **Given** exactly half of the documents in one format, **when** the plan is made, **then** step 3 does not apply and step 4 decides.
 - **Given** two declarations that disagree for one scope, **when** the plan is made, **then** it exits 2, names both, and proposes no change for that scope.
 
 ### REQ-ADOPT-009 · Nothing is changed before a preview is approved
 
-Kind: functional · Priority: must · Milestone: M137
+Kind: functional · Priority: should · Milestone: M137
 
 As a maintainer, I want to read the exact change first so that I approve what happens to my text.
 
@@ -166,7 +172,7 @@ As a maintainer, I want to read the exact change first so that I approve what ha
 
 ### REQ-ADOPT-010 · A conversion loses no content
 
-Kind: functional · Priority: must · Milestone: M137
+Kind: functional · Priority: should · Milestone: M137
 
 As a maintainer, I want a measured proof that my text is all there so that I do not have to compare
 it by eye.
@@ -175,7 +181,9 @@ The measure, for each document: every word of the source (a run of letters or di
 raw bytes and not through the converter) is in the output as often as in the source, or is on the
 printed list of markup words the conversion consumed; no other word was added; code blocks are equal
 byte for byte after line endings are made equal; and the counts of links, images and table cells are
-equal.
+equal. Link targets are left out of the word count, because converting `foo.rst` changes every link
+to it; they are compared by the file and section they lead to, with the new path of a converted
+document counted as the same file.
 
 - **Given** the conversion fixtures, **when** `apply` runs, **then** it prints the measure for each document and exits 0.
 - **Given** a converter changed by the test to drop one word, **when** `apply` runs, **then** it exits 1, names the file, the line and the word, and writes nothing.
@@ -183,7 +191,7 @@ equal.
 
 ### REQ-ADOPT-011 · Links and anchors keep working
 
-Kind: functional · Priority: must · Milestone: M137
+Kind: functional · Priority: should · Milestone: M137
 
 As a reader, I want each link that worked before to work after so that a conversion breaks nothing.
 
@@ -192,7 +200,7 @@ As a reader, I want each link that worked before to work after so that a convers
 
 ### REQ-ADOPT-012 · Texts that are not the project's to rewrite are left as they are
 
-Kind: functional · Priority: must · Milestone: M137
+Kind: functional · Priority: should · Milestone: M137
 
 As a maintainer, I want generated, vendored, third-party and legal texts left alone so that a
 licence or a generator's output is never altered.
@@ -202,7 +210,7 @@ licence or a generator's output is never altered.
 
 ### REQ-ADOPT-013 · A conversion can be undone with git
 
-Kind: functional · Priority: must · Milestone: M137
+Kind: functional · Priority: should · Milestone: M137
 
 As a maintainer, I want to take the change back so that approving it is not final.
 
@@ -247,6 +255,8 @@ something that is missing, or miss something that is there.
 
 - **Given** the release commit, **when** the site is built, **then** the English and the Italian pages and both READMEs describe the commands, the exit codes, the convertible formats and the limits that this release has, and nothing it does not have.
 - **Given** a convertible format added to the code, **when** the generator check runs without the pages being regenerated, **then** it exits 1.
+- **Given** a page that names a format the release cannot convert, **when** the generator check runs, **then** it exits 1 and names the format.
+- **Given** a release that ships the inventory without the conversion, **when** the pages are built, **then** they say that existing documents are listed and not converted.
 
 ## M138: the rest
 
@@ -267,6 +277,8 @@ Kind: constraint (source: the coordinator's constraint of 2026-12-17, Q159) · P
 
 - **Given** fake secrets built while the test runs and planted in a commit message, a branch name, a tag message and a line added and later removed, **when** the history is read, **then** a search of stdout, stderr and every file written finds none of them.
 - **Given** a reason quoted from a commit message, **when** it is printed, **then** it went through the shared redaction, and no diff content is ever quoted.
+- **Given** a commit message with no secret in it, **when** it is quoted, **then** its text is unchanged.
+- **Given** a message the redaction cannot read, **when** the history is read, **then** the message is left out and counted as not quoted.
 
 ### REQ-ADOPT-020 · A document older than the code it describes is listed
 

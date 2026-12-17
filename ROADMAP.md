@@ -365,7 +365,7 @@ Inputs added by revision 2j (2026-12-17):
 |---|---|---|
 | Requirements | three statements of the maintainer, relayed by the coordinator with their wording | recorded as D100 to D102; the 25 requirements drawn from them are in `docs/requirements/repository-adoption.md` |
 | Constraint | the coordinator's: no environment value in a model, an output or a file; git history redacted | in REQ-ADOPT-004 and -019; it is not the maintainer's statement (Q159) |
-| What exists | `foundry-init`, `context-broker`, `docs-site`, `lib/parse/`, `lib/secrets.mjs`, `hooks.json` on `main`; `lib/stacks.mjs` and `data/stacks.json` on `wave1/m94`; the document consistency check at `5cb1a23`; M10, M93, M94, M98, M104, M107, M108 in this file | read on 2026-12-17. Neither branch was on `main` |
+| What exists | `foundry-init`, `context-broker`, `docs-site`, `lib/parse/`, `lib/secrets.mjs`, `hooks.json` on `main`; `lib/stacks.mjs` and `data/stacks.json` on `wave1/m94`; the document consistency check at `5cb1a23`, merged into `release/0.3.2`; M10, M93, M94, M98, M104, M107, M108 in this file | read on 2026-12-17. Neither branch was on `main` |
 | Capacity | unchanged: one maintainer with an agent fleet; no throughput baseline | **still missing as throughput**; no hours or dates are derived |
 
 
@@ -9132,14 +9132,16 @@ value into an output, and none skips the preview.
 `doctor`), `lib/parse/` and `lib/secrets.mjs` (reused), `lib/stacks.mjs` and `data/stacks.json` (on
 `wave1/m94`, not merged on 2026-12-17), the `foundry-init` skill (its steps 1 and 4) and
 `agents/context-broker.md`; in `foundry-research`, the `docs-site` skill and its document
-consistency check (commit `5cb1a23`, not on `main` when this was written), whose Markdown reader is
+consistency check (commit `5cb1a23`, merged into `release/0.3.2` and not on `main` when this was
+written), whose Markdown reader is
 the only one.
 
 **Exit criteria:**
 
 - [ ] `foundry inventory build` **(new)** on a git fixture writes one entry for each path
-      `git ls-files --cached --others --exclude-standard` prints, each `scanned` or `skipped` with a
-      reason from a closed list, and lists ignored paths as ignored. A file it may not read makes it
+      `git ls-files --cached --others --exclude-standard` prints, plus one for each ignored
+      environment file, each `scanned` or `skipped` with a reason from a closed list; other ignored
+      paths are a separate list, one line for a whole directory. A file it may not read makes it
       exit 2 and name the file; a link that leaves the repository and a submodule are not followed;
       with no git it walks the file system and reports what needs git as `not measured`
       (REQ-ADOPT-001).
@@ -9157,8 +9159,8 @@ the only one.
       written by the build, status, show and doctor commands, and of the reading list, finds none. A
       file that holds a value or a credential shape is not on the reading list (REQ-ADOPT-004).
 - [ ] The reading list stays inside the configured budget and names each file left out with the
-      reason; the coverage report prints scanned, read and skipped, and they add up to the number of
-      entries; a pass stopped half way continues, and reads `partial` until it ends (REQ-ADOPT-005).
+      reason; in the coverage report, scanned plus skipped equals the number of entries, and read plus
+      not read equals the number scanned; a pass stopped half way continues, and reads `partial` until it ends (REQ-ADOPT-005).
 - [ ] `foundry inventory status` **(new)** exits 0 when the inventory is fresh, 1 when a file changed,
       naming it, and 2 when there is none. `context-broker` states that it used the inventory, and
       works as it does today without one; `foundry-init` builds it, and each fact it seeds cites an
@@ -9168,14 +9170,16 @@ the only one.
       `ambiguous` and is not converted (REQ-ADOPT-007).
 - [ ] Four fixtures show each step of the target rule deciding, with its evidence printed; exactly
       half of the documents in one format does not decide; two declarations that disagree exit 2 and
-      change nothing in that scope (REQ-ADOPT-008).
+      change nothing in that scope. A repository whose documents are all reStructuredText keeps them
+      with no setting, its plan prints the one setting that converts everything, and with that setting
+      every supported document becomes Markdown (REQ-ADOPT-008; which is the default is Q157).
 - [ ] The preview writes no document and prints each file's old and new format, path and diff.
       `apply` without a plan, or with a document changed since the plan, exits 2 and writes nothing
       (REQ-ADOPT-009).
 - [ ] **No content is lost.** For each converted document, every word read from the raw bytes of the
       source is in the output as often as before or is on the printed list of consumed markup; no
       other word is added; code blocks are byte-identical; links, images and table cells are equal in
-      number. A converter changed by the test to drop one word makes `apply` exit 1, name the line,
+      number, and each link leads to the same file and section (targets are not counted as words). A converter changed by the test to drop one word makes `apply` exit 1, name the line,
       and write nothing (REQ-ADOPT-010).
 - [ ] No relative link or anchor is broken after a conversion that was not broken before, measured by
       the document consistency check; a document that a file of another kind names is left as it is
@@ -9192,23 +9196,24 @@ the only one.
 - [ ] There is one walker of the repository, one stack detector and one Markdown reader: a test fails
       if the normaliser lists files without the inventory, or if a second Markdown reader appears
       under `plugins/`.
-- [ ] Run on this repository, the number of inventory entries equals the number git prints, and the
-      plan lists every document; both outputs are kept in the milestone's review artefact.
+- [ ] Run on this repository, the number of inventory entries equals the number git prints plus the
+      ignored environment files, and the plan lists every document; both outputs are kept in the milestone's review artefact.
 - [ ] **In the release that ships it** (D102), the English and Italian site pages, `README.md`,
       `README.it.md` and the plugin READMEs describe the commands, exit codes, convertible formats
       and limits of that release, and the limits page (M89) links them; `npm run gen:check` exits 1
       if the list of formats in the pages differs from the code (REQ-ADOPT-017).
 
 **Owner.** Agents build and review; the maintainer answers Q155 to Q163 and approves each preview on
-a real repository. **If not met:** the inventory ships without the conversion, `apply` is left out of
-the command list, and the site says that existing documents are listed and not converted.
+a real repository. **If not met:** the inventory may ship first, with `apply` left out of the
+command list and the site saying that existing documents are listed and not converted; M137 stays
+open until the conversion passes.
 
 **Agents:** `solution-architect` (the inventory's format), `docs-architect` and `technical-writer`
 (the target rule, the pages), `appsec-reviewer` (the environment boundary, untrusted repository
 text), `privacy-engineer`, `test-strategist`.
 
-**Depends on:** M94 (the stack detector); M10 (the parsers) and M11 (the exit convention), both
-released. Not on M93, M95, M98, M104 or M107.
+**Depends on:** M94 (the stack detector); M10 (the parsers, on `main`, with its matrix box still
+open) and M11 (the exit convention). Not on M93, M95, M98, M104 or M107.
 
 **Carries:** REQ-ADOPT-001 to -017.
 
@@ -11048,7 +11053,7 @@ documentation is kept up to date. They are D100, D101 and D102. No re-planning t
 | Decisions added | **3** (D100 to D102) |
 | Questions added | **9** (Q155 to Q163); none closed |
 | Milestones added | **2** (M137, M138, in a new §5.17), both `target: unassigned` |
-| Requirements added | **25** (`REQ-ADOPT-001` to `-025`): 17 in M137, 8 in M138; 15 `must`, 8 `should`, 2 `could`. Each validates against `requirement.v1`; none has a test yet |
+| Requirements added | **25** (`REQ-ADOPT-001` to `-025`): 17 in M137, 8 in M138; 9 `must`, 14 `should`, 2 `could`. Each validates against `requirement.v1`; none has a test yet |
 | Boxes | **26**: 17 on M137, 9 on M138; §5 goes from 762 to 788, with 87 ticked as before |
 | Risks, triggers, weaknesses | R53 and R54; T27 and T28; W-89 and W-90 |
 | Plugins | none added: the work extends `foundry-core` and `foundry-research` |
@@ -11064,7 +11069,8 @@ question:
 - the rule that environment values never reach a model, an output or a file, and the redaction of
   git history (Q159);
 - the split into two milestones, with the code and the environment in the first and the git history
-  in the second, and when they start (Q155).
+  in the second, and when they start (Q155);
+- that "kept up to date" (D102) means in the same release that ships the capability.
 
 **The start-now table.** M137 and M138 enter as `open` (Q155). Counts: `now` 128, `later` 5,
 `after-m107-measurement` 1, `open` 4.
