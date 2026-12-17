@@ -33,12 +33,44 @@ describe('a click on something that is not a control (SC 2.1.1)', () => {
     assert.match(r.all, new RegExp(`${file.replace('.', '\\.')}:2\\b.*2\\.1\\.1`));
   });
 
-  test('controls, components and a full role pattern are not findings', () => {
-    const r = scan({ 'A.tsx': '<><button onClick={a}>x</button><Card onClick={a} /><a href="/" onClick={a}>x</a><div role="button" tabIndex={0} onClick={a} onKeyDown={b}>x</div></>' });
+  test('controls, components named for a control and a full role pattern are not findings', () => {
+    const r = scan({ 'A.tsx': '<><button onClick={a}>x</button><IconButton onClick={a} /><a href="/" onClick={a}>x</a><div role="button" tabIndex={0} onClick={a} onKeyDown={b}>x</div></>' });
     assert.equal(r.code, 0, r.all);
   });
   test('code that only looks like markup is left alone', () => {
     assert.equal(scan({ 'a.html': '<!-- <div onclick="x()"> --><p>ok</p>' }).code, 0);
+  });
+});
+
+describe('review findings H1 and H2: hosts, links without href, fake keyboard patterns', () => {
+  for (const [what, file, text] of [
+    ['an Angular component host', 'a.html', '<app-card (click)="open()">x</app-card>'],
+    ['a React component', 'B.tsx', 'const A = () => <Card onClick={go} />;'],
+    ['a Vue custom element', 'C.vue', '<template><router-view @click="go" /></template>'],
+    ['a Svelte component', 'D.svelte', '<Tile on:click={go} />'],
+    ['an upper-case HTML tag', 'e.html', '<DIV ONCLICK="go()">x</DIV>'],
+    ['a link with no href', 'f.html', '<a (click)="go()">x</a>'],
+    ['a React link with no href', 'G.jsx', '<a onClick={go}>x</a>'],
+    ['role presentation', 'h.html', '<div (click)="a()" role="presentation" tabindex="0" (keydown)="a()">x</div>'],
+    ['a key handler that misses Enter', 'i.html', '<div (click)="a()" role="button" tabindex="0" (keydown.space)="a()">x</div>'],
+    ['a role pattern that cannot take focus', 'j.html', '<div (click)="a()" role="button" tabindex="-1" (keydown)="a()">x</div>'],
+  ]) test(`${what} is a candidate`, () => {
+    const r = scan({ [file]: text });
+    assert.equal(r.code, 1, r.all);
+    assert.match(r.all, /2\.1\.1/);
+  });
+
+  test('a host click listener in a component class is a candidate', () => {
+    const r = scan({ 'card.component.ts': "@Component({ selector: 'app-card', template: '<p>x</p>' })\nexport class Card {\n  @HostListener('click') open() {}\n}" });
+    assert.equal(r.code, 1, r.all);
+    assert.match(r.all, /card\.component\.ts:3\b.*2\.1\.1/);
+  });
+
+  test('honest twins: real links, a host that is focusable and answers Enter, a complete Vue pattern', () => {
+    assert.equal(scan({ 'a.html': '<a href="/x" (click)="go()">x</a><a routerLink="/x" (click)="go()">x</a><a [href]="u" (click)="go()">x</a>' }).code, 0);
+    assert.equal(scan({ 'a.html': '<app-card role="button" tabindex="0" (click)="go()" (keydown.enter)="go()">x</app-card>' }).code, 0);
+    assert.equal(scan({ 'A.vue': '<template><div role="link" tabindex="0" @click="go" @keyup.enter="go">x</div></template>' }).code, 0);
+    assert.equal(scan({ 'card.component.ts': "@Component({ host: { role: 'button', tabindex: '0' } })\nexport class Card {\n  @HostListener('click') open() {}\n  @HostListener('keydown.enter') key() {}\n}" }).code, 0);
   });
 });
 
@@ -58,8 +90,46 @@ describe('the other two checks', () => {
     // A border that is always there is not a focus style: the old search reported this line, and so does this scan.
     assert.equal(scan({ 'a.css': 'button { outline: none; border: 1px solid #ccc; }' }).code, 1);
   });
+  test('review finding H3: replacements that show nothing are not replacements', () => {
+    for (const css of [
+      '.b:focus { outline: none; border: 0 }',
+      '.c:focus { outline: 0 solid transparent }',
+      '.d:focus { outline: none; box-shadow: 0 0 0 0 transparent }',
+      '.d2:focus { outline: none; box-shadow: 0 0 0 3px transparent }',
+      '.e { outline: 0 none }',
+      '.f:focus { outline: none; background-color: transparent }',
+      '.g:focus { outline-color: transparent }',
+      '.h:focus { outline: none; border: none }',
+    ]) assert.equal(scan({ 'a.css': css }).code, 1, css);
+  });
+  test('honest twins: a visible ring, shadow, border or background in the focus rule', () => {
+    for (const css of [
+      '.a:focus { outline: none; box-shadow: 0 0 0 3px #1a66ff }',
+      '.b:focus-visible { outline: 0; border: 2px solid currentColor }',
+      '.c:focus { outline: none; background-color: #ffe }',
+      '.d:focus { outline: 2px solid #000 }',
+      '.e:focus { outline: 2px solid transparent; box-shadow: 0 0 0 4px rgb(0 0 0 / 0.8) }',
+    ]) assert.equal(scan({ 'a.css': css }).code, 0, css);
+  });
 });
 
+test('review finding L1: a file that cannot be read is not a finding', { skip: process.platform === 'win32' || process.getuid?.() === 0 }, () => {
+  const base = path.join(dir, 'unreadable');
+  fs.mkdirSync(base);
+  fs.writeFileSync(path.join(base, 'a.html'), '<p>x</p>');
+  fs.chmodSync(path.join(base, 'a.html'), 0o000);
+  const r = spawnSync(process.execPath, [SCRIPT, base], { encoding: 'utf8' });
+  fs.chmodSync(path.join(base, 'a.html'), 0o644);
+  assert.equal(r.status, 2, r.stderr);
+  assert.match(r.stderr, /could not read/);
+});
+test('review finding L2: a linked file is read', { skip: process.platform === 'win32' }, () => {
+  const base = path.join(dir, 'linked');
+  fs.mkdirSync(base);
+  fs.writeFileSync(path.join(dir, 'outside.html'), '<div onclick="x()">y</div>');
+  fs.symlinkSync(path.join(dir, 'outside.html'), path.join(base, 'a.html'));
+  assert.equal(spawnSync(process.execPath, [SCRIPT, base]).status, 1);
+});
 test('nothing to read is not a pass', () => {
   assert.equal(scan({ 'a.py': 'x = 1' }).code, 2);
   assert.equal(spawnSync(process.execPath, [SCRIPT, path.join(dir, 'missing')]).status, 2);

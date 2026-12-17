@@ -124,11 +124,18 @@ For each page:
 node "${CLAUDE_SKILL_DIR}/scripts/static-scan.mjs" src
 ```
 
-It reads HTML, JSX, TSX, Vue, Svelte, Astro and Angular templates, and CSS, SCSS and Less, and lists
-click handlers on elements that are not controls (SC 2.1.1), positive `tabindex` values (SC 2.4.3)
-and outlines removed with nothing in their place (SC 2.4.7). Exit 1 means candidates: each needs a
-manual verdict, not a blanket finding. Exit 2 means it found no file it can read; name the folder that
-holds the templates, and never record it as clean. It does not see handlers added by script.
+It reads HTML, JSX, TSX, Vue, Svelte, Astro and Angular templates, and CSS, SCSS and Less. It lists
+click handlers that a keyboard cannot reach (SC 2.1.1): on an element that is not a control, on a link
+with no `href`, on a component host, in an Angular `@HostListener('click')`, or on a role pattern
+whose role is not interactive, whose `tabindex` is negative or whose key handler misses Enter. It also
+lists positive `tabindex` values (SC 2.4.3) and outlines removed with nothing visible in their place in
+the same focus rule (SC 2.4.7); `border: 0` or a transparent shadow is not a replacement.
+
+Exit 1 means candidates: each needs a manual verdict, not a blanket finding. Exit 2 means it found no
+file it can read, or a file could not be read; name the folder that holds the templates, and never
+record it as clean. A component named for a control (`IconButton`, `app-link`) is assumed to render
+one, and the summary line counts how many were assumed. It does not see handlers added by script, nor
+what a component renders inside.
 
 ## Step 4 — Reflow and zoom (SC 1.4.10, 1.4.4, 1.4.12)
 
