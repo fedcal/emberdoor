@@ -38,6 +38,15 @@ lockstep: one release number, one tag `vX.Y.Z`.
   transparency, let a dark block in a media query replace the light theme, read commented SCSS lines, and did
   nothing when run from a path with a space or through a symbolic link.
 - The theme completeness command in `design-tokens` never reported a missing token.
+- **A component scope could put white text on white and the contrast check passed.** A scope that is not a
+  theme (`.card { --fg: #fff }`) and sets a token of a pair is now measured as `scope .card`.
+- **A leftover `min` in a manifest turned the contrast gate off.** A limit below the WCAG one is now used only
+  with `loweredBy` (person, date, reason), and every run prints it; without it the run exits 2. The same rule
+  holds for the separation limit of `check-palette.mjs` and for `check-glass.mjs --min`.
+- `accessibility-engineer` would write EN 301 549 clause numbers that do not exist: V3.2.1 has no clause for
+  the criteria new in WCAG 2.2 (2.4.11 to 2.4.13, 2.5.7, 2.5.8, 3.2.6, 3.3.7 to 3.3.9).
+- The old `(click)` search exempted every tag starting with `<a`, `<button` or `<input`, so a link with no
+  `href` and a host such as `<app-card>` were never listed.
 - The static scan of `audit-accessibility` read Angular templates only and passed on every other project. It is now
   `static-scan.mjs`, which reads HTML, JSX, TSX, Vue, Svelte, Astro and Angular, and exits 2 with nothing to read.
 - `angular-component` always counted 0 components with signal inputs, so a project that uses them got
