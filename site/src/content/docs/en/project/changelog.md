@@ -15,6 +15,13 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
 
 ## [Unreleased]
 
+### Added
+
+- **Every agent can research the web and cite what it finds.** Eleven agents had an explicit `tools:`
+  list without `WebSearch`, two of them also without `WebFetch`; all now have both. The validator
+  fails an agent that lacks either, and `AUTHORING.md` §1.3 states how a web source is cited and what
+  must never appear in a query.
+
 ## [0.3.2] — 2026-12-17
 
 ### Added

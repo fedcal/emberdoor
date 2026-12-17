@@ -20,6 +20,7 @@ import { checkStatusMarkers } from './lib/status-markers.mjs';
 import { checkPacks } from './lib/pack-gate.mjs';
 import { checkLateral } from './lib/lateral-gate.mjs';
 import { checkDisciplines } from './lib/discipline-gate.mjs';
+import { missingWebTools } from './lib/agent-web-access.mjs';
 import { loadPluginConfigKeys } from '../plugins/foundry-core/lib/plugin-config.mjs';
 import { KERNEL_CONFIG_KEYS } from '../plugins/foundry-core/lib/foundry.mjs';
 import { loadModelRules, checkModelDeclaration } from './lib/model-gate.mjs';
@@ -335,6 +336,9 @@ function validateAgents(dir) {
     if (!data.model) err(full, 'missing "model" — every Foundry agent declares its model (AUTHORING.md §2)');
     if (!data.effort) err(full, 'missing "effort" — every Foundry agent declares its effort (AUTHORING.md §2)');
     checkModelFields(full, data);
+
+    const lostWeb = missingWebTools(data);
+    if (lostWeb.length) err(full, `no access to ${lostWeb.join(' and ')}: every agent can research and cite (AUTHORING.md §1.3); add to "tools" or drop from "disallowedTools"`);
 
     // The agent-definition frontmatter schema in 2.1.250 is `isolation:le(["worktree","remote"])`.
     // "remote" runs the agent in a remote cloud environment; its availability is gated, and when
