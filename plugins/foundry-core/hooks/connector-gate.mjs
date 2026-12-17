@@ -53,6 +53,8 @@ import {
   readGateInput, failClosedOnCrash, setGateCwd, payloadCwd, failClosed, gatePolicy, projectRoot, decide, noOpinion, recordMetric, paths,
 } from '../lib/foundry.mjs';
 import { gateRuntimeBlock } from '../lib/preflight.mjs';
+import { connectorLayerHit } from '../lib/connector-layer.mjs';
+import { layerReason } from '../lib/write-rules.mjs';
 import { loadOutwardTools, classifyTool, compileToolClasses, findApproval, readApprovals } from '../lib/outward-tools.mjs';
 import { profilesDirs } from '../lib/profiles-dir.mjs';
 import { SCALES_FILENAME, loadScales, resolveScale, tier2Requirements, evaluateTier2Action } from '../lib/scales.mjs';
@@ -88,6 +90,10 @@ function requirements(cfg) {
   const id = resolveScale(sc.scales, cfg.scale).id;
   return { scales: sc.scales, scale: id, distinctApprover: tier2Requirements(sc.scales, id).distinctApprover, note: '' };
 }
+
+/** Read verbs of the shipped table that cannot also save a file: `download_file` and `fetch` can. */
+const ONLY_READS = new Set(['get', 'list', 'search', 'read', 'query', 'describe', 'show', 'find', 'lookup', 'view', 'count', 'inspect', 'preview']);
+const onlyReads = (v) => v.class === 'read' && v.basis === 'read-word' && ONLY_READS.has(String(v.operation).split(/[_\-.]|(?=[A-Z])/)[0].toLowerCase());
 
 const HEADLESS = 'In headless mode (claude -p) this confirmation cannot be shown, so the call is denied: '
   + 'run it in an interactive session, or, if this tool only reads, classify it under '
@@ -143,6 +149,21 @@ if (!unreadable && !input.tool_name.startsWith('mcp__')) noOpinion();
 // The policy root, not projectRoot(): a nested `.git` must not switch the gate off (gatePolicy).
 let policy;
 try { policy = gatePolicy(payloadCwd(input)); } catch { policy = { root: projectRoot(payloadCwd(input)), cfg: {} }; }
+// M95 (F10): a connector call that writes a Foundry configuration file is asked as a Write to it
+// is, ahead of the off-switches below: in a project that never ran `foundry init` (the personal
+// files only) and under `enforcement: "off"`. Foundry's own server, and a tool whose name starts
+// with a verb that only reads (ONLY_READS), are not asked; the team's own classes are not consulted, since they live in the file at stake.
+if (!unreadable) {
+  const shipped = classifyTool(input.tool_name, loadOutwardTools(TABLE_FILE).table || null, []);
+  const reads = shipped && (shipped.basis === 'server' ? shipped.class === 'local' : onlyReads(shipped));
+  const hit = reads ? null : connectorLayerHit(input.tool_input, { cwd: payloadCwd(input) || process.cwd(), governing: policy?.chain ?? [], scope: policy ? 'all' : 'personal' });
+  if (hit) {
+    if (policy) recordMetric(policy.root, { kind: 'gate_escalated', gate: 'foundry-config', tool: input.tool_name.slice(0, 200) });
+    decide('PreToolUse', 'ask', hit.layer === 'command' || hit.layer === 'team'
+      ? `Foundry connector gate: ${input.tool_name.slice(0, 200)} would write Foundry's own configuration (${hit.file}), which decides whether every Foundry gate is on, so a change to it is always confirmed by a person.\nConfirm only if you asked for this change.`
+      : layerReason(hit));
+  }
+}
 if (!policy) noOpinion();
 const { root } = policy;
 const cfg = policy.cfg || {};

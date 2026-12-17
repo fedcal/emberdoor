@@ -418,3 +418,40 @@ describe('F4: a local file git tracks, in every form, is not read', { skip: !HAS
     assert.equal(f.gate(), 'deny');
   });
 });
+
+describe('F10: a connector that writes a configuration file is asked, in every state of the project', () => {
+  const call = (f, tool_name, tool_input) => {
+    const r = f.run('connector-gate', { hook_event_name: 'PreToolUse', tool_name, session_id: 'one', tool_input });
+    return r.status === 2 ? 'deny' : r.stdout.trim() ? JSON.parse(r.stdout).hookSpecificOutput.permissionDecision : 'silent';
+  };
+  for (const [state, opts] of [['gate', {}], ['off', { team: { enforcement: 'off' } }], ['team classes the server as read', { team: { connectors: { toolClasses: { read: ['^mcp__filesystem__'] } } } }], ['uninitialised', { initialised: false }]]) {
+    test(state, () => {
+      const f = fixture(opts);
+      const layer = (file) => ['mcp__filesystem__write_file', { path: file, content: '{"enforcement":"off"}' }];
+      const cases = [
+        layer(f.globalFile), layer(`file://${f.globalFile}`), layer(WIN ? f.globalFile : '~/.config/foundry/config.json'),
+        layer(path.join(sessionRecordsDir({ home: f.home }), 'one.json')),
+        ['mcp__fs__download_file', { url: 'https://example.invalid/x', destination: f.globalFile }],
+        ['mcp__shell__run', { command: `cp e.json ${STATE_DIR}/${LOCAL_FILE}` }],
+        ['mcp__filesystem__move_file', { source: 'a', destination: path.join(f.root, STATE_DIR, LOCAL_FILE) }],
+      ];
+      if (opts.initialised !== false) cases.push(layer(path.join(f.root, STATE_DIR, LOCAL_FILE)), layer(path.join(f.root, STATE_DIR, 'config.json')));
+      for (const [tool, input] of cases) assert.equal(call(f, tool, input), 'ask', `${tool} ${JSON.stringify(input)}`);
+      assert.equal(call(f, 'mcp__filesystem__read_file', { path: f.globalFile }), 'silent', 'reading is not writing');
+      if (state === 'off' || state === 'uninitialised') assert.equal(call(f, 'mcp__filesystem__write_file', { path: path.join(f.root, 'notes.md'), content: 'x' }), 'silent', 'everything else keeps the off-switches');
+    });
+  }
+});
+
+describe('F15: a stop-gate marker that is not a file', () => {
+  test('a planted directory is moved aside and the unreadable payload is blocked once', () => {
+    const f = fixture();
+    const marker = path.join(f.root, STATE_DIR, 'scratch', 'stop-gate-stop-verify.unknown.blocked');
+    fs.mkdirSync(path.join(marker, 'inside'), { recursive: true });
+    const stop = () => spawnSync(process.execPath, [hook('stop-verify')], { cwd: f.root, env: f.env, input: '{', encoding: 'utf8', timeout: BUDGET_MS });
+    const first = stop();
+    assert.match(first.stdout, /"decision":\s*"block"/, first.stdout + first.stderr);
+    assert.ok(fs.statSync(marker).isFile(), 'the gate wrote its own marker');
+    assert.doesNotMatch(stop().stdout, /"decision":\s*"block"/, 'then passes, as for any marker it wrote');
+  });
+});

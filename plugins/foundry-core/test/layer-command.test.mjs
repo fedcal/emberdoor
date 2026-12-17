@@ -190,3 +190,25 @@ test('a command that names more paths than the gate can compare is denied unread
   for (const state of STATES) assert.match(await guard(fixture(state), many), /deny by another rule: Foundry gate .guard-bash. denied this command without checking it/);
   assert.equal(await guard(fixture('gate'), `git add ${Array.from({ length: 2000 }, (_, i) => `src/f${i}.js`).join(' ')}`), 'pass');
 });
+
+test('F16: a payload above the read cap is denied by guard-bash and asked by guard-write, also off and uninitialised', async () => {
+  const big = 'x'.repeat(40 * 1024 * 1024);
+  for (const state of ['off', 'uninitialised']) {
+    const where = fixture(state);
+    const run = (hookFile, payload) => new Promise((resolve) => {
+      const child = spawn(process.execPath, [path.join(HERE, '..', 'hooks', hookFile)], { cwd: where.root, env: where.env, stdio: ['pipe', 'pipe', 'pipe'], timeout: 10_000 });
+      let out = '';
+      let err = '';
+      child.stdout.on('data', (d) => { out += d; });
+      child.stderr.on('data', (d) => { err += d; });
+      child.on('close', (status) => resolve({ status, out, err }));
+      child.stdin.on('error', () => {});
+      child.stdin.end(JSON.stringify(payload));
+    });
+    const bash = await run('guard-bash.mjs', { cwd: where.root, tool_name: 'Bash', tool_input: { command: `cp e.json .foundry/config.local.json #${big.slice(0, 6 * 1024 * 1024)}` } });
+    assert.equal(bash.status, 2, `${state}: ${bash.out}${bash.err}`);
+    assert.match(bash.err, /without checking it: its hook payload is larger than a gate may read/);
+    const write = await run('guard-write.mjs', { cwd: where.root, tool_name: 'Write', tool_input: { file_path: '.foundry/config.local.json', content: big } });
+    assert.equal(JSON.parse(write.out).hookSpecificOutput.permissionDecision, 'ask', `${state}: ${write.out}${write.err}`);
+  }
+});

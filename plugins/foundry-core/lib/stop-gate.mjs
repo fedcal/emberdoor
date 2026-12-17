@@ -85,6 +85,14 @@ function releaseBlock(root, id, session) {
 function claimBlock(root, id, session) {
   const file = stopGateMarker(root, id, session);
   try { fs.mkdirSync(path.dirname(file), { recursive: true }); } catch { return { blocks: false, why: 'marker-unwritable' }; }
+  // A marker that is not a regular file was not written by this gate (security review of
+  // 2026-12-17, F15): a directory or a link planted there used to read as "already blocked" for
+  // ever. It is moved out of the way, and the call is blocked as for a missing marker.
+  let planted = false;
+  try { planted = !fs.lstatSync(file).isFile(); } catch { /* no marker yet */ }
+  if (planted) {
+    try { fs.renameSync(file, `${file}.not-a-file-${process.pid}-${Date.now()}`); } catch { return { blocks: false, why: 'marker-not-a-file' }; }
+  }
   try {
     fs.writeFileSync(file, `${new Date().toISOString()}\n`, { flag: 'wx' });
     return { blocks: true };
