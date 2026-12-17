@@ -12,7 +12,8 @@ the work behind a market-validation track. Revision 2e (2026-12-08) makes the re
 three analysed catalogues, two benchmarks and an external review Foundry's own, and removes the
 dependency on `superpowers`. Revision 2g (2026-12-08) turns the six consulting-firm analyses into
 the firm layer and the department milestones M110 to M134. Revision 2f (2026-12-08) records the decisions the maintainer took on
-what 2e had left open. Each is listed in §11.
+what 2e had left open. Revision 2k (2026-12-17) adds one milestone, M139: adapting a project to a platform
+update. Each is listed in §11.
 
 **Revision 2d, 2026-12-05: validation first, then breadth.** The maintainer's decisions D22–D25
 (§7.2) set the headline (**"rules applied, not suggested"**), put three plugins on the first
@@ -81,6 +82,12 @@ questions it raised (revision 2g-a): **industries are packs, with two department
 is not created now (D44); and **ADR-0005, security levels, is accepted** with its twelve answers,
 so M97 no longer waits on it (D45). What is still open is in §7.2.
 
+**Revision 2k, 2026-12-17: adapting to a platform update.** The maintainer asked that every operation done
+here that matters in any project become part of the plugin (D103). Bringing Foundry from Claude Code 2.1.332
+to 2.1.352 was such an operation, and it was done by hand. M139 (§5.18) makes it a capability that any
+project can use and that Foundry uses on itself. It also records four proposals that came out of that work,
+each scoped and none decided (Q167), and one constraint on publishing to claude.ai (Q168).
+
 **Status by exit-criteria checkboxes** (recounted on 2026-12-08 by command over every `- [x]` and
 `- [ ]` in each §5 section, milestone boxes and gate boxes together; the rule is: a line that
 starts, after optional spaces, with `- [x]` or `- [ ]`, counted under the `### 5.n` heading it
@@ -94,6 +101,7 @@ follows; recount with the same rule at each release). No tick state changed in r
 | **Revision 2e milestones** (§5.14, M92–M110) | 7 of 184 | 4% | M92–M104, M106, M107 and M110 are current work (D26, D31, D39; the start-now table, §5.14.1); M108 follows M107's token measurement; M105 (pilot harness) does not start (D54); M109 starts with M107 and M108 (D92); 140 boxes at revision 2e; 2 added to M95 (D34) and 18 on M109 (D32) in 2f Revision 2g filled M110 with 8 boxes. |
 | **Revision 2g milestones** (§5.15, M111–M134) | 0 of 135 | 0% | the firm layer (M111–M114) and the departments (M115–M134), all current work (D38, D39); every department depends on the firm layer, and the firm layer on M82, M93, M94, M95, M101 and M103 |
 | **Revision 2i milestones** (§5.16, M135–M136) | 0 of 10 | 0% | added by revision 2i (D84, D81); when they start is Q152 |
+| **Revision 2k milestone** (§5.18, M139) | 0 of 10 | 0% | added by revision 2k (D103); when it starts is Q164 |
 | Phase 2 · Business departments | 0 of 77 | 0% | current work since D39 (revision 2f); until then it waited on the Track V gate (D24) |
 | Phase 3 · Security and infrastructure | 0 of 38 | 0% | current work since D39 (revision 2f) |
 | Phase 4 · Stacks and mobile | 0 of 29 | 0% | current work since D39 (revision 2f) |
@@ -101,7 +109,7 @@ follows; recount with the same rule at each release). No tick state changed in r
 | Phase 6 · Stabilisation | 0 of 5 | 0% | |
 | Track E · Real-world evidence | 1 of 9 | 11% | E3 met |
 | `1.0.0` | 0 of 6 | 0% | |
-| **All of §5** | 87 of 762 | 11% | 74 of 374 at revision 2d; 74 of 558 at revision 2e; 81 of 586 once the M95 version-preflight box and M82's six boxes were ticked, recounted on 2026-12-08 81 of 730 after revision 2g added 144 boxes (8 on M110, 136 in §5.15). 81 of 762 after revision 2i: 24 boxes added to 18 milestones, 10 in §5.16, and 2 removed (M112, M132; D55). |
+| **All of §5** | 87 of 772 | 11% | 74 of 374 at revision 2d; 74 of 558 at revision 2e; 81 of 586 once the M95 version-preflight box and M82's six boxes were ticked, recounted on 2026-12-08 81 of 730 after revision 2g added 144 boxes (8 on M110, 136 in §5.15). 81 of 762 after revision 2i: 24 boxes added to 18 milestones, 10 in §5.16, and 2 removed (M112, M132; D55). 87 of 772 after revision 2k added 10 boxes in §5.18. |
 
 
 ---
@@ -192,7 +200,7 @@ enforced. A protocol change that needed 121 hand edits reached none of them.
 
 ## How to read this roadmap
 
-- **Milestone IDs are stable.** `M01`–`M134`, `E1`–`E9` and `V1`–`V12` are never renumbered or reused. A
+- **Milestone IDs are stable.** `M01`–`M139`, `E1`–`E9` and `V1`–`V12` are never renumbered or reused. A
   milestone that dies moves to [§9 Not now](#9-not-now) with its reason. It is not deleted.
 - **Version numbers are targets, not identities.** Each milestone reached is a patch release, and
   so is every real, verified improvement that is not on this list. An unplanned fix therefore takes
@@ -220,6 +228,9 @@ enforced. A protocol change that needed 121 hand edits reached none of them.
   departments.** M110, the first firm-layer milestone, is in §5.14, where revision 2f reserved
   it. Each ends with a **Boundary** line. Requirement ids of the form `REQ-CONS-…` are indexed in
   `docs/requirements/consulting-register.md`.
+
+- **§5.16 holds the milestones revision 2i added (M135–M136), and §5.18 the one revision 2k added (M139).**
+  M137, M138 and §5.17 belong to revision 2j, which is written on its own branch.
 
 - **§5.14 holds the milestones revisions 2e and 2f added (M92–M110).** They are not a track and
   have no gate and no minor of their own. Their targets read "unassigned" with the decision that
@@ -1915,6 +1926,7 @@ It shipped:
 | **Revision 2e milestones** (§5.14) | no gate and no minor of their own; patches | M92–M110 | Independence from superpowers and a Foundry-owned discipline pipeline; verification receipts and a stack-aware completion gate; a version preflight, configuration for teams and a hook registry; an agent-surface scanner in code; security levels per category; the user's own rules enforced; signed provenance; gate telemetry and runtime cost; orchestration that stops safely; learning inside the one memory model; catalogue quality gates; then, after the Track V gate, stack packs, a pilot harness and the business shared context (D26–D29); and a project-graph plugin, `foundry-graph`: its first slice now (M107), the rest after its token measurement (M108), and the capabilities the analysis had declined, with consented sending (M109) (D31, D32); and the operating model of the departments, filled by revision 2g (M110, D38) |
 | **Revision 2g milestones** (§5.15) | no gate and no minor of their own; patches | M111–M134 (with M110, in §5.14) | The firm layer every department needs: the mandate record, the directory of departments with a stated reason per role (the usage signal was withdrawn by D52), cross-department protocol and review chains, the human-decision queue, the professional boundary, evidence-bound work, one obligations calendar, closure. Then the departments: technology, security operations, service management, enterprise platforms, strategy, people, operations and sustainability, finance and accounting, tax, assurance, risk, deals, legal, marketing, sales, customer service, research. Then the industries: the pack mechanism, healthcare, robotics (D38 to D42) |
 | **Revision 2i milestones** (§5.16) | no gate and no minor of their own; patches | M135, M136 | What the analyses declined, entered as requirements (D84), and unattended runs with a pre-authorisation per run (D81). When they start is Q152 |
+| **Revision 2k milestone** (§5.18) | no gate and no minor of its own; a patch | M139 | Adapting a project to a new version of a platform it depends on, proved first on Claude Code (D103). When it starts is Q164 |
 | **2. Business departments** | the Phase 2 gate | M66, M18–M33 | Every department as incubating checks: accounting (IT, EU, UK, US), finance, sales, marketing, social, support, HR, procurement, legal, product, strategy, operations |
 | **3. Security and infrastructure** | the Phase 3 gate | M34–M43 | Red team behind `engagement.v1`; blue team, DFIR, Linux, Windows Server, VPS, backup and recovery |
 | **4. Stacks and mobile** | the Phase 4 gate | M44–M54 | Lifecycle data, then React/Next.js, Node, Go, .NET, JVM, Python, Android, iOS, React Native, Flutter, store release |
@@ -5161,6 +5173,12 @@ M72 + M80 → M124 ;  M59 → M125 ;  M30 → M127 ;  M25 + M26 → M128 ;  M24 
 M28 → M120 ;  M29 + M33 + M61 → M121 ;  M32 + M33 → M119 ;  M12 + M104 → M132 → M133, M134
 ```
 
+Revision 2k adds one line:
+
+```
+M94 (stack detector) → M139
+```
+
 **The longest forced chain of revision 2g** runs through the firm layer: M82 → M93 (or M94, M95,
 M101, M103) → M110 → M111 → M114 → any department. **No department can close before the firm
 layer, and the firm layer cannot close before those six milestones**, none of which is finished
@@ -5242,6 +5260,7 @@ list afterwards; this file makes no `gh` writes. One GitHub milestone per phase,
 | `Revision 2e — Owned disciplines, evidence and trust` (revision 2e) | create, no due date | one issue per milestone M92–M110, each linking its register clusters; M92, M93, M94, M95 and M100 labelled `priority:p0` (D26, D28, D29); the 2e boxes added to M83–M91, M66, M24–M33, M39 and M71 are added to those milestones' existing issues, not opened as new ones |
 | `Revision 2g — The firm layer and the departments` (revision 2g) | create, no due date | one issue per milestone M111–M134, each linking its register clusters in `docs/requirements/consulting-register.md`; M110 keeps its issue under the revision 2e milestone |
 | `Revision 2i — Declined items and unattended runs` (revision 2i) | create, no due date | one issue per milestone M135–M136 |
+| `Revision 2k — Adapting to a platform update` (revision 2k) | create, no due date | one issue for M139 |
 
 Issue titles take the form `M01 · Truthful surface`, so the stable ID leads. Each issue body links
 to its section in this file and copies its exit-criteria checkboxes. No due dates are set (§10).
@@ -6134,7 +6153,7 @@ every weakness found, with the milestone that removes it or the limit that is pu
 
 This table is the **one place** that says which milestones are current work. It is written to be
 read by a program (the site's roadmap page reads it): **one row per milestone id, every id from
-M01 to M136, no ranges**, and a `State` taken from five values only.
+M01 to M139, no ranges** (M137 and M138 come with revision 2j), and a `State` taken from five values only.
 
 - `now`: current work. Whether it is finished is read from its boxes, not from this table.
 - `after-m107-measurement`: starts when M107's token measurement has a run file.
@@ -6147,7 +6166,7 @@ comes first; Phase 6 comes last), which no numbered decision changed. A state sa
 worked on. It does not remove a technical dependency: a `now` milestone still waits for what its
 "Depends on" names (§5.11).
 
-Counted by the script that wrote the table: `now` 128, `later` 5, `open` 2, `after-m107-measurement` 1.
+Counted by the script that wrote the table: `now` 128, `later` 5, `open` 3, `after-m107-measurement` 1.
 
 | Id | State | Decision | Note |
 |---|---|---|---|
@@ -6287,6 +6306,7 @@ Counted by the script that wrote the table: `now` 128, `later` 5, `open` 2, `aft
 | M134 | now | D38, D39 | industries; depends on the firm layer |
 | M135 | open | D84 | added by revision 2i; when it starts is Q152 |
 | M136 | open | D81 | added by revision 2i; when it starts is Q152 |
+| M139 | open | D103 | added by revision 2k; when it starts is Q164 |
 
 The boxes revision 2e added to M66, M24 to M33, M39 and M71 follow their milestones: current work
 since D39.
@@ -9016,6 +9036,107 @@ configuration layers); M111 (the human-decision queue).
 
 ---
 
+### 5.18 Revision 2k milestone: adapting to a platform update (M139)
+
+Section 5.17 belongs to revision 2j. On 2026-12-17 the maintainer asked that the operations done on Foundry
+that matter in any project be built into the plugin (D103). This section holds the first one entered under
+that decision.
+
+#### M139 · Adapting to a platform update · target: unassigned (D103; order: Q164)
+
+**Outcome.** By M139, a person whose project depends on a platform that has moved can see what changed
+between the version the project was checked on and the current one, what each change means for the project,
+and what was done about it. This is measured by the upstream entries of the interval that carry a class and
+the evidence for it, moving from **not measured** to **100%**. Baseline, 2026-12-17: Foundry went from
+Claude Code 2.1.332 to 2.1.352 by hand, 16 versions and 1,868 changelog entries. The report that prepared
+the work, written by a model from the same changelog, misread at least nine entries, and each was found only
+by opening the original line.
+
+**Scope, in five steps.** "Platform" means anything the project runs on and does not control: the agent
+runtime, a framework, a language runtime, a provider's API.
+
+1. **Detect the difference.** A program reads the version the project pins, the version installed, the
+   versions the project says it was checked on, and the newest one published.
+2. **Read the original entries.** The program copies every upstream entry of the interval, word for word,
+   with its version and its place in the source. A model works on that record and never on a summary of it.
+3. **Classify.** Each entry gets one class: it **breaks** something the project does; the platform now does
+   something **natively** and the project's own version can be dropped; it is an **opportunity**; it changes
+   **documentation only**; or it is **not relevant**.
+4. **Update** pins, data and documents. A dated statement about the past stays as it was written.
+5. **Prove it.** Each new statement says whether it was run or only read, on which version and on what
+   date. What could not be settled is listed, not asserted.
+
+**What the first run by hand taught.** These are requirements on the capability, not extra scope:
+
+- An entry that looks harmless can break a gate. "`PostToolUse` hooks see an empty success" for a command
+  moved to the background means a hook can record an unfinished command as done (W-91).
+- An entry can be reversed by a later one. 2.1.336 to 2.1.346 is one case: files in a plugin's `bin/` failed
+  `claude plugin validate --strict`, then became a note. Entries are read to the end of the interval before
+  any is acted on.
+- A method can stop working. The 2.1.332 binary could be read as text and the 2.1.352 one cannot, so
+  statements traced in the first were not traced again and say so.
+
+**Proposals that came out of it.** None is decided, and none is in code (Q167).
+
+| Proposal | What the platform offers (read 2026-12-17, not tested) | Scope if taken up | Home |
+|---|---|---|---|
+| Mods | a plugin component whose handlers run inside Claude Code: they can hold a tool call, draw a pane, add a command | an ADR comparing a mod with today's command hooks for one gate: latency, failure behaviour, trust, the surfaces where mods do not run. No gate moves before it | M66 has the mod pane; the gate comparison has no home |
+| `claude plugin eval` | runs a plugin's own cases with and without the plugin; every run is a paid model call | one suite of a few cases for one plugin, with a cost ceiling the maintainer sets | M84, which already has a box for it |
+| A record of human approvals | the hooks reference names no event that reports a person's answer to a permission prompt. The OpenTelemetry event `claude_code.tool_decision` does: it carries the decision, its source (`user_temporary`, `user_permanent`, `user_reject` and others) and the same `tool_use_id` hooks receive | read that event locally and join it to the action ledger by `tool_use_id`, which a ledger row does not record today and would have to. It comes through the logs exporter (`OTEL_LOGS_EXPORTER`), a second one beside the metrics of M69; "could not measure" when it is off | M69 for the telemetry setup, M99 for the ledger |
+| `engines` in `plugin.json` | a version range for Claude Code, from 2.1.323; versions 2.0.15 to 2.1.75 reject a manifest that has the field | decide the range from the floors in `runtime-support.json`, after testing what each side of it does | M139 |
+
+**A constraint on publishing.** claude.ai refuses a plugin that has files in `bin/` (changelog 2.1.336, and
+the note `claude plugin validate` 2.1.352 prints). `foundry-core` ships `bin/foundry.mjs`, and every other
+plugin depends on `foundry-core`. Claude Code itself loads it. Moving the file would break every command
+documented as `node "${CLAUDE_PLUGIN_ROOT}/bin/foundry.mjs"`, so it is not moved here: Q168 asks. The
+directory profile of the same validator also warns that no plugin has an icon
+(`.claude-plugin/icon.png`). Whether the directory refuses a plugin for either was not tested.
+
+**What the user configures:** the platforms the project depends on, and for each one where its pinned
+version is written, how the installed version is read, and where its changes are published.
+
+**Exit criteria:**
+
+- [ ] `foundry platform status` **(new)** prints, for each configured platform, the pinned, installed,
+      last-checked and newest versions, each with where it was read. It exits 0 when they agree, 1 when
+      they differ, and 2 when one could not be read or no platform is configured.
+- [ ] `foundry platform delta` **(new)** writes a record in which every upstream entry of the interval
+      appears once, word for word, with its version and its line or address. On a fixture changelog the
+      number of entries equals the number in the source; a source cut short, or one in which a version of
+      the interval is missing, exits 2 and names the gap.
+- [ ] Every entry has one class from the closed list of step 3. An entry classed as anything but "not
+      relevant" names the file of the project it touches. The check exits 1 on an entry with no class, and on a
+      quoted text that differs from the record.
+- [ ] On a fixture in which a later entry reverses an earlier one, both are shown together and the class
+      follows the later one.
+- [ ] Each statement the update writes carries its basis: `run`, with the command and its output; `read`,
+      with the address; or `not verified`, with what would settle it. Each has a version and a date. A
+      statement marked `run` with no output fails the check.
+- [ ] For an entry classed as native, the project's own version is removed only after its existing tests
+      pass against the native one; otherwise the record says which test failed and the project keeps its own.
+- [ ] The places in the project that state a version of the platform are found by a scan and listed. After
+      the update each one states the new version or is listed as a dated statement left as written.
+- [ ] Run on Foundry itself for a Claude Code version newer than 2.1.352, and on a fixture project whose
+      platform is not Claude Code. Both records are kept in the milestone's review artefact.
+- [ ] The `publish-release` runbook calls the status command before a release, and a runbook describes the
+      five steps for a project that does not use the command.
+- [ ] In the release that ships it, the English and Italian pages and the READMEs describe the commands,
+      the exit codes and the limits, and the limits page (M89) says that a class is a model's judgement.
+
+**Owner.** Agents build and review; the maintainer answers Q164 to Q168. **If not met:** the two commands
+may ship without the classification, and the page says that the entries are listed and not judged.
+
+**Agents:** `release-engineer`, `service-versioning-engineer`, `evidence-verifier` (the basis of each
+statement), `technical-writer`.
+
+**Depends on:** M94 (the stack detector, to propose the platforms); M11 (the exit convention). Not on M84 or
+M66: a proposal is recorded here and built in its own milestone.
+
+**Carries:** no requirement id yet. `requirements-analyst` writes them from the boxes above before the work
+starts.
+
+---
+
 ## 6. Cross-domain link map
 
 Each row is a change event, and each column is a department. **●** means that department must act,
@@ -9093,7 +9214,7 @@ bands are re-scored at every phase gate.
 | R9 | Node 22 reaches EOL on 2027-04-30 (B4) | the floor goes stale during the horizon | an EOL runtime is documented again | Almost certain 0.85 | `node-lts.json` with `expires`; T8 | `expires` passed |
 | R10 | vendor MCP scopes contradict themselves (K-02, K-03, K-04) | a "read-only" connector writes | an unconfirmed outward action | Unlikely 0.15 once M17 lands, because every write-class name is gated | M17 gate by tool-name class, not by vendor claim | a ledger row from an unclassified tool |
 | R11 | all five briefs are desk research with no practitioner | a workflow assumption is wrong | checks that test the wrong thing | Almost certain 0.85 | §2.6 rule 7; E1 practitioner rows; `medium` caps | practitioner review findings |
-| R12 | Claude Code changes hook events (31 → 34 between 2.1.250 and 2.1.332) | a gate's event or field changes | a gate silently stops firing | Likely 0.60 | pinned validator; M07 integrity; T3 | the CI validator pin fails on a bump |
+| R12 | Claude Code changes hook events (31 → 34 between 2.1.250 and 2.1.332; 35 from 2.1.335) | a gate's event or field changes | a gate silently stops firing | Likely 0.60 | pinned validator; M07 integrity; T3 | the CI validator pin fails on a bump |
 | R13 | `foundry-dev` grows from 19 agents | one plugin covers several owners in practice | the owner test fails inside a single plugin | Possible 0.35 | re-test at the Phase 4 gate | agent count, and whether a single owner uses them |
 | R14 | `foundry-office` hooks run on every tool call | event writing slows sessions or leaks arguments | user friction; privacy exposure in a log | Possible 0.35 | record-only hooks with a time budget and redaction (M66); opt-in only | hook duration in `doctor`; a redaction test |
 | R15 | the validator accepts aliases and `claude-…` ids whose resolution and retirement Foundry does not record (§4.12) | the model line-up changes: an alias is re-pointed, a pinned id is retired, or a model stops accepting an effort level | agents run on a model nobody chose, or an adversarial-verification agent runs weaker than its row says, with no signal | Likely 0.60 over the horizon | `models.json` with `expires`; `foundry models audit`; the eval-before-change rule (M68) | `models audit` exits 1 or 2 in CI; a registry entry past `expires` |
@@ -9134,6 +9255,7 @@ bands are re-scored at every phase gate.
 | R50 | no professional reviews a jurisdiction pack or a regulated department before it becomes stable (D55), and the research behind them is desk research (R11, R45) | a stable pack or department states something a practitioner would have corrected | a user relies on wrong regulated guidance that carries a "stable" label | Likely 0.60 | accepted by the maintainer (D55); the "not professional advice" notice and the claims gate (M112); `fact-0006`; each regulated output waits for a person (D51); `evidence-verifier` at the official source before a value becomes data | T24; an issue reporting a wrong value in a stable pack |
 | R51 | a correction becomes a rule automatically after three repeats (D72), and recall indexes raw transcripts (D74) | a mistaken or injected correction is repeated three times, or a transcript that holds a secret is returned by recall | a wrong rule shapes later sessions with no review; private text returns to the context | Possible 0.35 | the rule names its three sessions; the transcript index is local and can be switched off (M102) | a rule whose three sources the maintainer rejects; a recall result that quotes a credential |
 | R52 | revision 2i records 53 decisions in one day, adds three plugins and two milestones, and reverses five earlier limits (the review gate, zero dependencies for one plugin, transcript recall, unattended runs, the declined items) | scope grows again on one reviewer (R1, R34, R43) | review thins; the parity register grows past T17's threshold | Almost certain 0.85 | D53 orders the departments; M135 and M136 have no start until Q152; T2, T16, T17 | the register row count against T17; boxes ticked per release |
+| R55 | an update of the platform is read through a summary (revision 2k) | a model's summary of a changelog misreads an entry, or an entry that a later one reverses is acted on | a working check is removed, or a page states something the platform does not do | Likely 0.60 | the original text is the record and the class points at it; run and read are told apart (M139) | T29; a correction to a statement marked `read` |
 
 ### 7.2 Maintainer decisions and remaining open questions
 
@@ -9231,6 +9353,7 @@ revision.
 | D97 | Synthetic respondents (maintainer, revision 2i, 2026-12-08) | **May be generated; always labelled synthetic; never mixed with real responses.** Answers part of Q147. | M131 |
 | D98 | The industry list (maintainer, revision 2i, 2026-12-08) | **Open:** more industry packs may be added. Answers part of Q147. | M132 |
 | D99 | Tax (maintainer, revision 2i, 2026-12-08) | **A plugin of its own, not inside `foundry-accounting`.** Its name is not chosen (Q150); until it is, this file calls it the tax plugin. One plugin is added to the eight of D44. Answers part of Q147. | §3.3, M123 |
+| D103 | Operations become capabilities (maintainer, revision 2k, 2026-12-17) | **Every operation done on Foundry that matters in any project is implemented in the plugin.** In the maintainer's words: "tutte le cose che facciamo che sono operazioni che in qualsiasi progetto sono importanti da fare (visione a lungo termine) devono essere implementate nel plugin". Adapting to a platform update is the first operation entered under it; its shape in M139 is the planner's (Q164 to Q167). | §5.18, M139 |
 
 **D47 to D99 (revision 2i)** were decided by the maintainer on 2026-12-08. D47 to D54 are
 answers given earlier that day and not yet written here; the rest are the answers to the open
@@ -9505,6 +9628,16 @@ are questions, and neither is the other. Always write the letter.
 | Q153 | D53 names eleven departments in its build order. Where do enterprise platforms (M118), people and change (M120), operations and sustainability (M121), risk (M125), deals (M126), customer experience (M130) and research (M131) sit? | §5.14.1, M118 to M131 | Each with the service line D41 puts it in |
 | Q154 | D57 sets V12's ceiling at 5,000 eager tokens. What is the kill figure at the launch commit, which was 1,500 against a ceiling of 1,000? | V12, M88 | The same ratio, 7,500; decide before the first V12 datum |
 
+*Raised by revision 2k: adapting to a platform update.*
+
+| # | Question | Blocks | The planner's view, if asked |
+|---|---|---|---|
+| Q164 | When does M139 start? | M139, §5.14.1 | After M94 is merged, because it proposes the platforms from the detector. Until then the runbook in `publish-release` and this section are followed by hand |
+| Q165 | What does it cover, and where does it live: only the agent runtime, or any platform a project depends on? | M139, §3.2 | Any platform whose changes are published as text. The two commands in `foundry-core`, the skill in `foundry-ops` |
+| Q166 | How often does Foundry check itself against a new Claude Code version? | M139, T29 | Before each Foundry release, and at once when a gate stops firing. No other interval is given |
+| Q167 | Which of the four proposals of §5.18 are taken up, and in what order? | M66, M69, M84, M99, M139 | The record of human approvals first, because the action ledger cannot show one today; then `engines`; then `claude plugin eval` with the paid pilot of M84; mods last, after an ADR |
+| Q168 | Is claude.ai a target for `foundry-core`? If so, `bin/foundry.mjs` has to move, and every documented command with it | directory submission, M139 | Decide before a submission that includes claude.ai. If yes: the new path ships first, `bin/foundry.mjs` stays as a thin wrapper for one minor, and is then removed |
+
 ### 7.3 Research unknowns carried forward
 
 These were not answered by any brief. Each names what would settle it, and each is reopened by the
@@ -9668,9 +9801,11 @@ orchestration finding.
 | W-86 | Much of what the firms sell cannot be done by a coding agent or has no meaning at personal-project scale: the analyses mark 82 offerings OUT OF REACH in the three inventories whose totals were read (strategy 15, finance 11, industries 56), with 1 more in the operating-model rows | S3 | the analyses' verdict totals | **cannot be removed** | the limits page lists them from the analyses; "reproduces the departments" is never stated as "does everything a firm does" |
 | W-87 | Five firm-layer mechanisms are specified more than once with different fields, (the nine named plugins were decided by D44) | S2 | operating-model analysis §7.5; Q141 | the maintainer's answers, before M110's schema is frozen | the register's clusters give each mechanism one home meanwhile |
 | W-88 | The exit criteria of §5.15 were written from titles and cluster summaries of 13,475 lines of analysis, by one planner in one pass | S3 | revision 2g; R48 | each milestone's first step reconciles its boxes with its requirements | this row |
+| W-91 | A command that Claude Code moved to the background can pass for a finished one: `stop-verify.mjs` accepts a test run that reached its timeout as evidence that tests pass, and the action ledger writes `ok` for an outward command that has not finished | S2 | both reproduced on 2026-12-17 with hand-written payloads; changelog 2.1.349 and 2.1.352 | M94 for the completion gate; a fix of its own for the ledger | the limits page and the `foundry-business` page say so |
+| W-92 | Foundry follows its own platform by hand: nothing tells a maintainer that the checked version is behind, and the update has no record that a program can verify | S3 | revision 2k; `fact-0032` | M139 | the compatibility page lists every version checked, and `foundry doctor` prints a note on a newer one |
 
-Counted by command on 2026-12-08 (`grep -c '^| W-[0-9]' ROADMAP.md`): 88 rows; severity S1 10,
-S2 30, S3 40, S4 8; 15 rows cannot be removed or are not planned, and are published as
+Counted by command on 2026-12-17 (`grep -c '^| W-[0-9]' ROADMAP.md`): 90 rows; severity S1 10,
+S2 31, S3 41, S4 8; 15 rows cannot be removed or are not planned, and are published as
 permanent limits; 3 rows are fixed (W-27, W-79, W-81).
 
 #### 7.4.2 Weaknesses of the sources: what Foundry must not copy
@@ -9757,6 +9892,7 @@ response within 7 days. Everything else is best effort. The policy is `SECURITY.
 | T24 | Professional boundary (revision 2g) | any department output, page or generated document is found stating a professional opinion, a compliance result or a certification, or naming a consulting firm in public text | `claims-lint` (M112); a grep over `README.md` and `site/src`; an issue | treat as `sev:1` (as T12): the department returns to `incubating` and the wording gate is patched first |
 | T25 | Unattended authorisation (revision 2i) | an unattended run performs an outward, paid, irreversible or regulated action with no pre-authorisation record for that run | the M136 tests in CI; the action ledger; an issue | treat as `sev:1` (as T21): unattended runs are disabled in the next patch and stay off until the test exists |
 | T26 | Rule-message injection (revision 2i) | one confirmed report that a rule message of a cloned repository steered a session (R49) | an issue; a tester record | the maintainer decides D77 again before the next release; the limits page is updated in the same patch |
+| T29 | The platform moved (revision 2k) | a release is prepared while the installed or the newest Claude Code is newer than the newest version in `runtime-support.json`, or a gate stops firing after an update | the runbook's comparison of `claude --version` with the CI pin; `foundry doctor`; an issue | follow the five steps of §5.18 before the release; a gate that stopped firing is treated as T3 |
 
 **Rollback when a trigger fires:**
 
@@ -10753,6 +10889,38 @@ older text; the "Superseded, not deleted" table of §7.2 has a row for each.
 
 **Version targets.** They follow ADR-0007: after patch `.10` the minor rolls over. No existing
 target is renumbered. M135 and M136 are `target: unassigned`. This file states no date for either.
+
+### Revision 2k, 2026-12-17: adapting to a platform update
+
+**What caused it.** Claude Code moved from 2.1.332, the version Foundry had been verified against, to
+2.1.352, and the maintainer asked that operations any project needs be built into the plugin (D103).
+
+**Counts, taken by command.**
+
+| What | Count |
+|---|---|
+| Decisions added | **1** (D103) |
+| Questions added | **5** (Q164 to Q168); none closed |
+| Milestones added | **1** (M139, in a new §5.18), `target: unassigned` |
+| Boxes | **10**, all on M139; §5 goes from 762 to 772, with 87 ticked as before |
+| Risks, triggers, weaknesses | R55; T29; W-91 and W-92 |
+| Plugins | none added |
+
+**Ids left free on purpose.** M137, M138, §5.17, D100 to D102, Q155 to Q163, R53, R54, T27, T28, W-89 and W-90
+belong to revision 2j, written on another branch and not merged when this was written.
+
+**What the maintainer has not seen.** These are the planner's, and each is a question: the five steps and the
+five classes, and that the capability covers any platform (Q165); when it starts (Q164); how often Foundry
+checks itself (Q166); the order of the proposals (Q167); whether `bin/foundry.mjs` moves (Q168).
+
+**The start-now table.** M139 enters as `open`. Counts: `now` 128, `later` 5, `open` 3,
+`after-m107-measurement` 1.
+
+**What changed with it, outside this file.** The same branch moves the checked version to 2.1.352: the CI pin,
+`runtime-support.json`, `models.json`, `AUTHORING.md`, the validator and the site. `CHANGELOG.md` lists it.
+No gate changed: W-91 is recorded, not fixed here.
+
+**Version targets.** Unchanged. This file states no date for M139.
 
 ### Revision 1, 2026-09-03
 
