@@ -1,0 +1,1986 @@
+{
+ "_README": "PILOT, not loaded by any plugin. Definitions and examples are written by Foundry in its own words from the sources cited on each entry; no text is copied from the further-reading links. `source` is an id in source-registry.pilot.json. `published: undated` caps confidence at low. Figures in examples are invented. An entry about law or finance is a description, not advice. Check with: node docs/research/context-sources/check-pilot.mjs",
+ "schema": "glossary.pilot",
+ "checkedOn": "2026-12-17",
+ "entries": [
+  {
+   "id": "cash-burn-rate",
+   "qualifiedName": "cash burn rate",
+   "term": {
+    "en": "Burn rate",
+    "it": "Burn rate"
+   },
+   "acronym": null,
+   "synonyms": {
+    "en": [
+     "cash burn"
+    ],
+    "it": [
+     "consumo di cassa"
+    ]
+   },
+   "jurisdiction": "n/a",
+   "definition": {
+    "en": "How fast a company uses up its cash, normally stated per month. Net burn counts cash in and cash out; gross burn counts only cash out. Always say which one.",
+    "it": "La velocità con cui un'azienda consuma la propria cassa, di solito espressa al mese. Il burn netto considera entrate e uscite; il burn lordo solo le uscite. Va sempre detto quale dei due si usa."
+   },
+   "notThis": {
+    "en": "Not the accounting loss: depreciation lowers profit and uses no cash.",
+    "it": "Non è la perdita di bilancio: gli ammortamenti riducono l'utile ma non consumano cassa."
+   },
+   "formula": "net burn = (opening cash - closing cash) / months",
+   "example": {
+    "text": {
+     "en": "Cash falls from 600,000 to 420,000 in 6 months: 30,000 a month.",
+     "it": "La cassa scende da 600.000 a 420.000 in 6 mesi: 30.000 al mese."
+    },
+    "inputs": {
+     "openingCash": 600000,
+     "closingCash": 420000,
+     "months": 6
+    },
+    "expression": "(openingCash - closingCash) / months",
+    "result": 30000,
+    "unit": "currency per month"
+   },
+   "sources": [
+    {
+     "source": "sec-smallbiz-glossary",
+     "url": "https://www.sec.gov/resources-small-businesses/cutting-through-jargon-z",
+     "locator": "Burn Rate",
+     "published": "2026-12-09",
+     "retrieved": "2026-12-17",
+     "tier": "S3"
+    }
+   ],
+   "furtherReading": [
+    {
+     "source": "ascensore",
+     "url": "https://ascensore.media/glossario/burn-rate",
+     "language": "it"
+    }
+   ],
+   "related": [
+    "cash-runway"
+   ],
+   "collidesWith": [
+    {
+     "name": "project burn rate",
+     "meaning": {
+      "en": "in project management, the rate at which the hours or budget of a project are used",
+      "it": "nella gestione dei progetti, il ritmo con cui si usano le ore o il budget di un progetto"
+     },
+     "url": "https://www.wikidata.org/wiki/Q104889108",
+     "departments": [
+      "pmo"
+     ]
+    }
+   ],
+   "departments": [
+    "economics",
+    "growth"
+   ],
+   "confidence": "high",
+   "checkedOn": "2026-12-17",
+   "expires": "2027-12-17"
+  },
+  {
+   "id": "cash-runway",
+   "qualifiedName": null,
+   "term": {
+    "en": "Runway",
+    "it": "Runway"
+   },
+   "acronym": null,
+   "synonyms": {
+    "en": [
+     "cash runway"
+    ],
+    "it": [
+     "autonomia di cassa"
+    ]
+   },
+   "jurisdiction": "n/a",
+   "definition": {
+    "en": "How long a company can keep operating on the cash it has, if it keeps spending at today's net rate.",
+    "it": "Per quanto tempo un'azienda può andare avanti con la cassa disponibile, se continua a spendere al ritmo netto attuale."
+   },
+   "notThis": {
+    "en": "Not a forecast: it assumes a constant burn. Money that is promised and not received is not in it.",
+    "it": "Non è una previsione: presuppone un consumo costante. I fondi promessi e non incassati non ne fanno parte."
+   },
+   "formula": "runway = cash balance / net monthly burn",
+   "example": {
+    "text": {
+     "en": "420,000 of cash and 30,000 a month of net burn give 14 months.",
+     "it": "420.000 di cassa e 30.000 al mese di consumo netto danno 14 mesi."
+    },
+    "inputs": {
+     "cash": 420000,
+     "netBurn": 30000
+    },
+    "expression": "cash / netBurn",
+    "result": 14,
+    "unit": "months"
+   },
+   "sources": [
+    {
+     "source": "bdc",
+     "url": "https://www.bdc.ca/en/articles-tools/entrepreneur-toolkit/templates-business-guides/glossary/cash-runway",
+     "locator": "Cash runway",
+     "published": "2025-04-04",
+     "retrieved": "2026-12-17",
+     "tier": "S4"
+    }
+   ],
+   "furtherReading": [
+    {
+     "source": "ascensore",
+     "url": "https://ascensore.media/glossario/runway",
+     "language": "it"
+    }
+   ],
+   "related": [
+    "cash-burn-rate"
+   ],
+   "collidesWith": [],
+   "departments": [
+    "economics",
+    "growth"
+   ],
+   "confidence": "medium",
+   "checkedOn": "2026-12-17",
+   "expires": "2027-12-17"
+  },
+  {
+   "id": "company-valuation",
+   "qualifiedName": null,
+   "term": {
+    "en": "Pre-money and post-money valuation",
+    "it": "Valutazione pre-money e post-money"
+   },
+   "acronym": null,
+   "synonyms": {
+    "en": [
+     "valuation"
+    ],
+    "it": [
+     "valorizzazione"
+    ]
+   },
+   "jurisdiction": "n/a",
+   "definition": {
+    "en": "The value agreed for a company in a funding round. Pre-money is the value before the new money arrives, post-money is the same value plus the new money. The investor's share is measured on the post-money value.",
+    "it": "Il valore concordato per un'azienda in un round. Pre-money è il valore prima dei nuovi capitali, post-money è lo stesso valore più i nuovi capitali. La quota dell'investitore si misura sul post-money."
+   },
+   "notThis": {
+    "en": "A negotiated price for one round, not a market price and not the value an appraiser would state.",
+    "it": "È il prezzo negoziato in un round, non un prezzo di mercato né la stima di un perito."
+   },
+   "formula": "investor share = investment / (pre-money + investment)",
+   "example": {
+    "text": {
+     "en": "1,000,000 invested at 3,000,000 pre-money is 4,000,000 post-money: the investor holds 25%.",
+     "it": "1.000.000 investito a 3.000.000 pre-money porta a 4.000.000 post-money: l'investitore ha il 25%."
+    },
+    "inputs": {
+     "preMoney": 3000000,
+     "investment": 1000000
+    },
+    "expression": "investment / (preMoney + investment) * 100",
+    "result": 25,
+    "unit": "percent"
+   },
+   "sources": [
+    {
+     "source": "sec-smallbiz-glossary",
+     "url": "https://www.sec.gov/resources-small-businesses/cutting-through-jargon-z",
+     "locator": "Valuation",
+     "published": "2026-12-09",
+     "retrieved": "2026-12-17",
+     "tier": "S3"
+    }
+   ],
+   "furtherReading": [
+    {
+     "source": "ascensore",
+     "url": "https://ascensore.media/glossario/valuation",
+     "language": "it"
+    }
+   ],
+   "related": [
+    "equity-dilution",
+    "down-round",
+    "safe-agreement"
+   ],
+   "collidesWith": [],
+   "departments": [
+    "economics",
+    "growth",
+    "legal"
+   ],
+   "confidence": "high",
+   "checkedOn": "2026-12-17",
+   "expires": "2027-12-17"
+  },
+  {
+   "id": "cap-table",
+   "qualifiedName": null,
+   "term": {
+    "en": "Capitalization table",
+    "it": "Cap table"
+   },
+   "acronym": null,
+   "synonyms": {
+    "en": [
+     "cap table"
+    ],
+    "it": [
+     "tabella di capitalizzazione"
+    ]
+   },
+   "jurisdiction": "n/a",
+   "definition": {
+    "en": "The record of who holds which securities of a company: shares, options, warrants and convertible instruments, with quantities, prices and dates. Percentages are normally read on the fully diluted total.",
+    "it": "Il registro di chi possiede quali titoli di una società: azioni o quote, opzioni, warrant e strumenti convertibili, con quantità, prezzi e date. Le percentuali si leggono di norma sul totale fully diluted."
+   },
+   "notThis": {
+    "en": "Not the statutory register of members, which is a legal record with its own rules.",
+    "it": "Non sostituisce il libro soci o il registro delle imprese, che hanno regole proprie."
+   },
+   "formula": "holder share = securities of the holder / fully diluted total",
+   "example": {
+    "text": {
+     "en": "Founders hold 8,000,000 of 10,000,000 fully diluted shares: 80%.",
+     "it": "I fondatori hanno 8.000.000 su 10.000.000 di azioni fully diluted: 80%."
+    },
+    "inputs": {
+     "founders": 8000000,
+     "investors": 1500000,
+     "pool": 500000
+    },
+    "expression": "founders / (founders + investors + pool) * 100",
+    "result": 80,
+    "unit": "percent"
+   },
+   "sources": [
+    {
+     "source": "sec-smallbiz-glossary",
+     "url": "https://www.sec.gov/resources-small-businesses/cutting-through-jargon-z",
+     "locator": "Capitalization Table; Fully-Diluted Shares",
+     "published": "2026-12-09",
+     "retrieved": "2026-12-17",
+     "tier": "S3"
+    }
+   ],
+   "furtherReading": [
+    {
+     "source": "ascensore",
+     "url": "https://ascensore.media/glossario/cap-table",
+     "language": "it"
+    }
+   ],
+   "related": [
+    "equity-dilution",
+    "option-pool"
+   ],
+   "collidesWith": [],
+   "departments": [
+    "economics",
+    "growth",
+    "legal"
+   ],
+   "confidence": "high",
+   "checkedOn": "2026-12-17",
+   "expires": "2027-12-17"
+  },
+  {
+   "id": "equity-dilution",
+   "qualifiedName": null,
+   "term": {
+    "en": "Dilution",
+    "it": "Diluizione"
+   },
+   "acronym": null,
+   "synonyms": {
+    "en": [
+     "equity dilution"
+    ],
+    "it": [
+     "diluizione della quota"
+    ]
+   },
+   "jurisdiction": "n/a",
+   "definition": {
+    "en": "The fall in an existing holder's percentage when the company issues new shares. The number of shares held does not change; the total does.",
+    "it": "La riduzione della percentuale di chi è già socio quando la società emette nuove azioni. Il numero di azioni possedute non cambia, cambia il totale."
+   },
+   "notThis": {
+    "en": "Not automatically a loss of value: a smaller share of a company that is worth more can be worth more.",
+    "it": "Non è per forza una perdita di valore: una quota minore di una società che vale di più può valere di più."
+   },
+   "formula": "new share = shares held / (old total + new shares)",
+   "example": {
+    "text": {
+     "en": "800,000 of 1,000,000 shares is 80%; after 250,000 new shares it is 64%.",
+     "it": "800.000 azioni su 1.000.000 sono l'80%; dopo 250.000 nuove azioni sono il 64%."
+    },
+    "inputs": {
+     "held": 800000,
+     "oldTotal": 1000000,
+     "newShares": 250000
+    },
+    "expression": "held / (oldTotal + newShares) * 100",
+    "result": 64,
+    "unit": "percent"
+   },
+   "sources": [
+    {
+     "source": "sec-smallbiz-glossary",
+     "url": "https://www.sec.gov/resources-small-businesses/cutting-through-jargon-z",
+     "locator": "Dilution",
+     "published": "2026-12-09",
+     "retrieved": "2026-12-17",
+     "tier": "S3"
+    }
+   ],
+   "furtherReading": [
+    {
+     "source": "ascensore",
+     "url": "https://ascensore.media/glossario/diluizione",
+     "language": "it"
+    }
+   ],
+   "related": [
+    "cap-table",
+    "pro-rata-right"
+   ],
+   "collidesWith": [],
+   "departments": [
+    "economics",
+    "growth",
+    "legal"
+   ],
+   "confidence": "high",
+   "checkedOn": "2026-12-17",
+   "expires": "2027-12-17"
+  },
+  {
+   "id": "down-round",
+   "qualifiedName": null,
+   "term": {
+    "en": "Down round",
+    "it": "Down round"
+   },
+   "acronym": null,
+   "synonyms": {
+    "en": [],
+    "it": [
+     "round al ribasso"
+    ]
+   },
+   "jurisdiction": "n/a",
+   "definition": {
+    "en": "A funding round at a lower valuation and a lower price per share than the previous one.",
+    "it": "Un round di finanziamento a una valutazione e a un prezzo per azione inferiori a quelli del round precedente."
+   },
+   "notThis": {
+    "en": "A smaller round is not a down round: the price decides, not the amount raised.",
+    "it": "Un round più piccolo non è un down round: conta il prezzo, non l'importo raccolto."
+   },
+   "formula": "change = (new price - old price) / old price",
+   "example": {
+    "text": {
+     "en": "The price per share goes from 4.00 to 3.00: 25% lower.",
+     "it": "Il prezzo per azione passa da 4,00 a 3,00: il 25% in meno."
+    },
+    "inputs": {
+     "oldPrice": 4,
+     "newPrice": 3
+    },
+    "expression": "(newPrice - oldPrice) / oldPrice * 100",
+    "result": -25,
+    "unit": "percent"
+   },
+   "sources": [
+    {
+     "source": "sec-smallbiz-glossary",
+     "url": "https://www.sec.gov/resources-small-businesses/cutting-through-jargon-z",
+     "locator": "Down Round",
+     "published": "2026-12-09",
+     "retrieved": "2026-12-17",
+     "tier": "S3"
+    }
+   ],
+   "furtherReading": [
+    {
+     "source": "ascensore",
+     "url": "https://ascensore.media/glossario/down-round",
+     "language": "it"
+    }
+   ],
+   "related": [
+    "company-valuation",
+    "equity-dilution"
+   ],
+   "collidesWith": [],
+   "departments": [
+    "economics",
+    "growth",
+    "legal"
+   ],
+   "confidence": "high",
+   "checkedOn": "2026-12-17",
+   "expires": "2027-12-17"
+  },
+  {
+   "id": "liquidation-preference",
+   "qualifiedName": null,
+   "term": {
+    "en": "Liquidation preference",
+    "it": "Liquidation preference"
+   },
+   "acronym": null,
+   "synonyms": {
+    "en": [],
+    "it": [
+     "preferenza di liquidazione"
+    ]
+   },
+   "jurisdiction": "n/a",
+   "definition": {
+    "en": "The right of one class of shares to be paid before the others when the company is sold or wound up. In the participating form the holder first takes the agreed amount and then also shares what is left.",
+    "it": "Il diritto di una categoria di azioni di essere pagata prima delle altre quando la società è venduta o liquidata. Nella forma participating chi la possiede incassa prima l'importo concordato e poi partecipa anche a ciò che resta."
+   },
+   "notThis": {
+    "en": "Not a guarantee: if the sale brings in less than the preference, the holder gets only what there is.",
+    "it": "Non è una garanzia: se la vendita rende meno della preferenza, si incassa solo quello che c'è."
+   },
+   "formula": "participating payout = preference + share * (proceeds - preference)",
+   "example": {
+    "text": {
+     "en": "A 1x participating preference of 2,000,000 with a 20% share, on a 6,000,000 sale: 2,000,000 + 20% of 4,000,000 = 2,800,000, not the 1,200,000 that 20% suggests.",
+     "it": "Preferenza 1x participating di 2.000.000 con quota del 20%, su una vendita da 6.000.000: 2.000.000 + 20% di 4.000.000 = 2.800.000, non 1.200.000 come farebbe pensare il 20%."
+    },
+    "inputs": {
+     "preference": 2000000,
+     "share": 0.2,
+     "proceeds": 6000000
+    },
+    "expression": "preference + share * (proceeds - preference)",
+    "result": 2800000,
+    "unit": "currency"
+   },
+   "sources": [
+    {
+     "source": "sec-smallbiz-glossary",
+     "url": "https://www.sec.gov/resources-small-businesses/cutting-through-jargon-z",
+     "locator": "Liquidation Preference",
+     "published": "2026-12-09",
+     "retrieved": "2026-12-17",
+     "tier": "S3"
+    }
+   ],
+   "furtherReading": [
+    {
+     "source": "ascensore",
+     "url": "https://ascensore.media/glossario/liquidation-preference",
+     "language": "it"
+    }
+   ],
+   "related": [
+    "company-valuation"
+   ],
+   "collidesWith": [],
+   "departments": [
+    "economics",
+    "growth",
+    "legal"
+   ],
+   "confidence": "high",
+   "checkedOn": "2026-12-17",
+   "expires": "2027-12-17"
+  },
+  {
+   "id": "safe-agreement",
+   "qualifiedName": null,
+   "term": {
+    "en": "Simple agreement for future equity",
+    "it": "SAFE"
+   },
+   "acronym": "SAFE",
+   "synonyms": {
+    "en": [],
+    "it": [
+     "accordo semplice per capitale futuro"
+    ]
+   },
+   "jurisdiction": "US",
+   "definition": {
+    "en": "A contract in which an investor pays now and receives shares later, if a stated event such as a priced round happens. Until then the holder owns no shares. With a post-money cap, the ownership sold is the investment divided by the cap.",
+    "it": "Un contratto in cui l'investitore paga subito e riceve azioni più avanti, se accade un evento previsto, per esempio un round con prezzo definito. Fino ad allora non è socio. Con un cap post-money, la quota ceduta è l'investimento diviso per il cap."
+   },
+   "notThis": {
+    "en": "Not yet a share. The published forms are for companies in the US, Canada, the Cayman Islands and Singapore, not Italy: ask a lawyer.",
+    "it": "Non è ancora una quota. I modelli pubblicati sono per società di Stati Uniti, Canada, Isole Cayman e Singapore, non per l'Italia: serve un legale."
+   },
+   "formula": "ownership sold = investment / post-money valuation cap",
+   "example": {
+    "text": {
+     "en": "500,000 on a 5,000,000 post-money cap sells 10%, before the priced round dilutes it.",
+     "it": "500.000 con un cap post-money di 5.000.000 cedono il 10%, prima della diluizione del round successivo."
+    },
+    "inputs": {
+     "investment": 500000,
+     "cap": 5000000
+    },
+    "expression": "investment / cap * 100",
+    "result": 10,
+    "unit": "percent"
+   },
+   "sources": [
+    {
+     "source": "sec-smallbiz-glossary",
+     "url": "https://www.sec.gov/resources-small-businesses/cutting-through-jargon-z",
+     "locator": "Simple Agreement for Future Equity (SAFE)",
+     "published": "2026-12-09",
+     "retrieved": "2026-12-17",
+     "tier": "S3"
+    },
+    {
+     "source": "yc-safe",
+     "url": "https://www.ycombinator.com/safe",
+     "locator": "Valuation cap; Post-money SAFE",
+     "published": "undated",
+     "retrieved": "2026-12-17",
+     "tier": "S2"
+    }
+   ],
+   "furtherReading": [
+    {
+     "source": "ascensore",
+     "url": "https://ascensore.media/glossario/safe-simple-agreement-for-future-equity",
+     "language": "it"
+    }
+   ],
+   "related": [
+    "convertible-note",
+    "company-valuation"
+   ],
+   "collidesWith": [],
+   "departments": [
+    "economics",
+    "growth",
+    "legal"
+   ],
+   "confidence": "high",
+   "checkedOn": "2026-12-17",
+   "expires": "2027-12-17"
+  },
+  {
+   "id": "convertible-note",
+   "qualifiedName": null,
+   "term": {
+    "en": "Convertible note",
+    "it": "Convertible note"
+   },
+   "acronym": null,
+   "synonyms": {
+    "en": [
+     "convertible loan note"
+    ],
+    "it": [
+     "nota convertibile"
+    ]
+   },
+   "jurisdiction": "n/a",
+   "definition": {
+    "en": "A loan to a company that can turn into shares later, usually at the next funding round. Interest and a price discount are common terms and must be read in the contract.",
+    "it": "Un prestito a una società che può trasformarsi in azioni più avanti, di solito al round successivo. Interessi e sconto sul prezzo sono clausole frequenti e vanno letti nel contratto."
+   },
+   "notThis": {
+    "en": "Not a SAFE: a note is debt, with a maturity date and usually interest.",
+    "it": "Non è un SAFE: la nota è un debito, con una scadenza e di solito un interesse."
+   },
+   "formula": "shares = principal * (1 + rate * years) / (round price * (1 - discount))",
+   "example": {
+    "text": {
+     "en": "Assumed terms: 100,000 at 8% simple interest for 1.5 years is 112,000; at a 20% discount on a 2.00 price (1.60) it becomes 70,000 shares.",
+     "it": "Condizioni ipotizzate: 100.000 all'8% di interesse semplice per 1,5 anni diventano 112.000; con sconto del 20% su un prezzo di 2,00 (1,60) sono 70.000 azioni."
+    },
+    "inputs": {
+     "principal": 100000,
+     "rate": 0.08,
+     "years": 1.5,
+     "price": 2,
+     "discount": 0.2
+    },
+    "expression": "principal * (1 + rate * years) / (price * (1 - discount))",
+    "result": 70000,
+    "unit": "shares"
+   },
+   "sources": [
+    {
+     "source": "sec-smallbiz-glossary",
+     "url": "https://www.sec.gov/resources-small-businesses/cutting-through-jargon-z",
+     "locator": "Convertible Note",
+     "published": "2026-12-09",
+     "retrieved": "2026-12-17",
+     "tier": "S3"
+    }
+   ],
+   "furtherReading": [
+    {
+     "source": "ascensore",
+     "url": "https://ascensore.media/glossario/convertible-note",
+     "language": "it"
+    }
+   ],
+   "related": [
+    "safe-agreement"
+   ],
+   "collidesWith": [],
+   "departments": [
+    "economics",
+    "growth",
+    "legal"
+   ],
+   "confidence": "high",
+   "checkedOn": "2026-12-17",
+   "expires": "2027-12-17"
+  },
+  {
+   "id": "option-pool",
+   "qualifiedName": null,
+   "term": {
+    "en": "Option pool",
+    "it": "Option pool"
+   },
+   "acronym": null,
+   "synonyms": {
+    "en": [
+     "stock option pool"
+    ],
+    "it": [
+     "pool di opzioni"
+    ]
+   },
+   "jurisdiction": "n/a",
+   "definition": {
+    "en": "Shares set aside for future grants to employees and other people who work for the company. Investors and company agree its size, and whether it is created before or after the new money.",
+    "it": "Azioni riservate a future assegnazioni a dipendenti e collaboratori. Investitori e società ne concordano la dimensione, e se vada creato prima o dopo l'ingresso dei nuovi capitali."
+   },
+   "notThis": {
+    "en": "Not options already granted: the unallocated part belongs to nobody yet, but counts in the fully diluted total.",
+    "it": "Non sono opzioni già assegnate: la parte libera non è ancora di nessuno, ma conta nel totale fully diluted."
+   },
+   "formula": "pool share = pool / (other shares + pool)",
+   "example": {
+    "text": {
+     "en": "A pool of 1,000,000 beside 9,000,000 other shares is 10% of the fully diluted total.",
+     "it": "Un pool di 1.000.000 accanto a 9.000.000 di altre azioni è il 10% del totale fully diluted."
+    },
+    "inputs": {
+     "pool": 1000000,
+     "otherShares": 9000000
+    },
+    "expression": "pool / (otherShares + pool) * 100",
+    "result": 10,
+    "unit": "percent"
+   },
+   "sources": [
+    {
+     "source": "sec-smallbiz-glossary",
+     "url": "https://www.sec.gov/resources-small-businesses/cutting-through-jargon-z",
+     "locator": "Option Pool; Fully-Diluted Shares",
+     "published": "2026-12-09",
+     "retrieved": "2026-12-17",
+     "tier": "S3"
+    }
+   ],
+   "furtherReading": [
+    {
+     "source": "ascensore",
+     "url": "https://ascensore.media/glossario/esop-employee-stock-ownership-plan",
+     "language": "it"
+    }
+   ],
+   "related": [
+    "stock-option",
+    "cap-table"
+   ],
+   "collidesWith": [],
+   "departments": [
+    "economics",
+    "growth",
+    "legal"
+   ],
+   "confidence": "high",
+   "checkedOn": "2026-12-17",
+   "expires": "2027-12-17"
+  },
+  {
+   "id": "stock-option",
+   "qualifiedName": null,
+   "term": {
+    "en": "Stock option",
+    "it": "Stock option"
+   },
+   "acronym": null,
+   "synonyms": {
+    "en": [
+     "share option"
+    ],
+    "it": [
+     "opzione su azioni"
+    ]
+   },
+   "jurisdiction": "n/a",
+   "definition": {
+    "en": "The right, without the obligation, to buy a set number of shares at a fixed strike price, normally once a vesting period has passed.",
+    "it": "Il diritto, senza obbligo, di comprare un certo numero di azioni a un prezzo fissato, di norma dopo un periodo di maturazione."
+   },
+   "notThis": {
+    "en": "Not a share: until exercise the holder has no vote and no dividend. Tax treatment depends on the country.",
+    "it": "Non è un'azione: prima dell'esercizio non dà voto né dividendi. Il trattamento fiscale dipende dal Paese."
+   },
+   "formula": "gross gain = (share value - strike price) * options",
+   "example": {
+    "text": {
+     "en": "1,000 options at a strike price of 1.00 when a share is worth 5.00: 4,000 before tax.",
+     "it": "1.000 opzioni a prezzo di esercizio 1,00 quando l'azione vale 5,00: 4.000 al lordo delle imposte."
+    },
+    "inputs": {
+     "value": 5,
+     "strike": 1,
+     "options": 1000
+    },
+    "expression": "(value - strike) * options",
+    "result": 4000,
+    "unit": "currency, before tax"
+   },
+   "sources": [
+    {
+     "source": "sec-smallbiz-glossary",
+     "url": "https://www.sec.gov/resources-small-businesses/cutting-through-jargon-z",
+     "locator": "Stock Option",
+     "published": "2026-12-09",
+     "retrieved": "2026-12-17",
+     "tier": "S3"
+    }
+   ],
+   "furtherReading": [
+    {
+     "source": "ascensore",
+     "url": "https://ascensore.media/glossario/stock-option",
+     "language": "it"
+    }
+   ],
+   "related": [
+    "vesting-schedule",
+    "option-pool"
+   ],
+   "collidesWith": [],
+   "departments": [
+    "economics",
+    "growth",
+    "legal",
+    "pmo"
+   ],
+   "confidence": "high",
+   "checkedOn": "2026-12-17",
+   "expires": "2027-12-17"
+  },
+  {
+   "id": "vesting-schedule",
+   "qualifiedName": null,
+   "term": {
+    "en": "Vesting",
+    "it": "Vesting"
+   },
+   "acronym": null,
+   "synonyms": {
+    "en": [
+     "vesting schedule"
+    ],
+    "it": [
+     "maturazione"
+    ]
+   },
+   "jurisdiction": "n/a",
+   "definition": {
+    "en": "The conditions, usually time worked, that must be met before shares or options are fully earned. A cliff is a first period in which nothing vests.",
+    "it": "Le condizioni, di solito il tempo lavorato, da soddisfare perché azioni o opzioni siano davvero acquisite. Il cliff è un primo periodo in cui non matura nulla."
+   },
+   "notThis": {
+    "en": "Not exercise: vested options must still be exercised to become shares.",
+    "it": "Non è l'esercizio: le opzioni maturate vanno ancora esercitate per diventare azioni."
+   },
+   "formula": "vested = grant * months worked / vesting months, and 0 before the cliff",
+   "example": {
+    "text": {
+     "en": "48,000 options over 48 months with a 12-month cliff: after 18 months, 18,000 have vested.",
+     "it": "48.000 opzioni in 48 mesi con cliff di 12 mesi: dopo 18 mesi ne sono maturate 18.000."
+    },
+    "inputs": {
+     "grant": 48000,
+     "months": 18,
+     "vestingMonths": 48
+    },
+    "expression": "grant * months / vestingMonths",
+    "result": 18000,
+    "unit": "options"
+   },
+   "sources": [
+    {
+     "source": "sec-smallbiz-glossary",
+     "url": "https://www.sec.gov/resources-small-businesses/cutting-through-jargon-z",
+     "locator": "Restricted Stock; Stock Option (vesting conditions)",
+     "published": "2026-12-09",
+     "retrieved": "2026-12-17",
+     "tier": "S3"
+    },
+    {
+     "source": "posthog-contents",
+     "url": "https://github.com/PostHog/posthog.com/blob/master/contents/founders/equity-share-options-explained.md",
+     "locator": "Vesting schedule and one-year cliff",
+     "published": "2022-11-09",
+     "retrieved": "2026-12-17",
+     "tier": "S3"
+    }
+   ],
+   "furtherReading": [
+    {
+     "source": "ascensore",
+     "url": "https://ascensore.media/glossario/vesting",
+     "language": "it"
+    }
+   ],
+   "related": [
+    "stock-option"
+   ],
+   "collidesWith": [],
+   "departments": [
+    "economics",
+    "growth",
+    "legal",
+    "pmo"
+   ],
+   "confidence": "medium",
+   "checkedOn": "2026-12-17",
+   "expires": "2027-12-17"
+  },
+  {
+   "id": "pro-rata-right",
+   "qualifiedName": null,
+   "term": {
+    "en": "Pro rata participation right",
+    "it": "Diritto di partecipazione pro rata"
+   },
+   "acronym": null,
+   "synonyms": {
+    "en": [
+     "participation right"
+    ],
+    "it": [
+     "diritto pro quota"
+    ]
+   },
+   "jurisdiction": "n/a",
+   "definition": {
+    "en": "An investor's right to buy enough of a later round to keep the same percentage.",
+    "it": "Il diritto di un investitore di acquistare, in un round successivo, quanto basta per mantenere la propria percentuale."
+   },
+   "notThis": {
+    "en": "Not a participating liquidation preference: one is about buying new shares, the other about sharing sale proceeds.",
+    "it": "Non è la preferenza di liquidazione participating: una riguarda l'acquisto di nuove azioni, l'altra la divisione del ricavato."
+   },
+   "formula": "pro rata allocation = current share * new shares",
+   "example": {
+    "text": {
+     "en": "A 20% holder may buy 100,000 of 500,000 new shares.",
+     "it": "Chi ha il 20% può comprare 100.000 delle 500.000 nuove azioni."
+    },
+    "inputs": {
+     "share": 0.2,
+     "newShares": 500000
+    },
+    "expression": "share * newShares",
+    "result": 100000,
+    "unit": "shares"
+   },
+   "sources": [
+    {
+     "source": "sec-smallbiz-glossary",
+     "url": "https://www.sec.gov/resources-small-businesses/cutting-through-jargon-z",
+     "locator": "Participation Rights",
+     "published": "2026-12-09",
+     "retrieved": "2026-12-17",
+     "tier": "S3"
+    }
+   ],
+   "furtherReading": [],
+   "related": [
+    "equity-dilution",
+    "liquidation-preference"
+   ],
+   "collidesWith": [],
+   "departments": [
+    "economics",
+    "growth",
+    "legal"
+   ],
+   "confidence": "high",
+   "checkedOn": "2026-12-17",
+   "expires": "2027-12-17"
+  },
+  {
+   "id": "carried-interest",
+   "qualifiedName": null,
+   "term": {
+    "en": "Carried interest",
+    "it": "Carried interest"
+   },
+   "acronym": null,
+   "synonyms": {
+    "en": [
+     "carry",
+     "performance fee"
+    ],
+    "it": [
+     "commissione di performance"
+    ]
+   },
+   "jurisdiction": "n/a",
+   "definition": {
+    "en": "The share of a fund's profit that goes to its managers, normally after the investors have their capital back and, where agreed, a minimum return.",
+    "it": "La parte del profitto di un fondo che spetta ai gestori, di norma dopo che gli investitori hanno recuperato il capitale e, se previsto, un rendimento minimo."
+   },
+   "notThis": {
+    "en": "Not the management fee, which is paid every year on capital whatever the result.",
+    "it": "Non è la commissione di gestione, che si paga ogni anno sul capitale a prescindere dal risultato."
+   },
+   "formula": "carry = rate * (distributions - capital paid in), with no minimum return",
+   "example": {
+    "text": {
+     "en": "A 20% carry on 10,000,000 that returned 25,000,000: 20% of 15,000,000 = 3,000,000.",
+     "it": "Carry del 20% su 10.000.000 che hanno reso 25.000.000: 20% di 15.000.000 = 3.000.000."
+    },
+    "inputs": {
+     "rate": 0.2,
+     "distributions": 25000000,
+     "paidIn": 10000000
+    },
+    "expression": "rate * (distributions - paidIn)",
+    "result": 3000000,
+    "unit": "currency"
+   },
+   "sources": [
+    {
+     "source": "sec-smallbiz-glossary",
+     "url": "https://www.sec.gov/resources-small-businesses/cutting-through-jargon-z",
+     "locator": "Performance Fees; Management Fees",
+     "published": "2026-12-09",
+     "retrieved": "2026-12-17",
+     "tier": "S3"
+    }
+   ],
+   "furtherReading": [
+    {
+     "source": "ascensore",
+     "url": "https://ascensore.media/glossario/carried-interest",
+     "language": "it"
+    }
+   ],
+   "related": [],
+   "collidesWith": [],
+   "departments": [
+    "economics",
+    "growth",
+    "legal"
+   ],
+   "confidence": "medium",
+   "checkedOn": "2026-12-17",
+   "expires": "2027-12-17"
+  },
+  {
+   "id": "startup-innovativa",
+   "qualifiedName": null,
+   "term": {
+    "en": "Innovative start-up (Italian status)",
+    "it": "Start-up innovativa"
+   },
+   "acronym": null,
+   "synonyms": {
+    "en": [],
+    "it": [
+     "impresa start-up innovativa"
+    ]
+   },
+   "jurisdiction": "IT",
+   "definition": {
+    "en": "A legal status for a company limited by shares or quotas that meets every requirement of art. 25(2) of Decree-Law 179/2012, among them: it is a micro, small or medium enterprise, at most 60 months old, with annual production value not above 5 million euro from the second year, no profits distributed, and an innovative object that is not mainly agency or consultancy. It must also meet one of three innovation tests: R&D spending, qualified staff, or an industrial property right.",
+    "it": "Uno status giuridico per società di capitali che rispettano tutti i requisiti dell'art. 25, comma 2, del D.L. 179/2012, tra cui: essere una micro, piccola o media impresa, costituita da non più di 60 mesi, con valore della produzione annua non oltre 5 milioni di euro dal secondo anno, nessuna distribuzione di utili e un oggetto sociale innovativo che non sia in prevalenza agenzia o consulenza. Serve anche uno di tre criteri di innovazione: spese in ricerca e sviluppo, personale qualificato o una privativa industriale."
+   },
+   "notThis": {
+    "en": "Not every young technology company: without the requirements and the special section of the companies register, the status does not exist.",
+    "it": "Non è qualunque giovane azienda tecnologica: senza i requisiti e l'iscrizione nella sezione speciale del registro delle imprese lo status non c'è."
+   },
+   "formula": "R&D test: R&D spending / max(production cost, production value) >= 15%",
+   "example": {
+    "text": {
+     "en": "R&D of 90,000 on the higher of 500,000 cost and 400,000 value is 18%: this one test is met. The other requirements still have to be checked.",
+     "it": "90.000 di ricerca e sviluppo sul maggiore tra 500.000 di costo e 400.000 di valore sono il 18%: questo criterio è soddisfatto. Gli altri requisiti vanno comunque verificati."
+    },
+    "inputs": {
+     "rd": 90000,
+     "cost": 500000,
+     "value": 400000
+    },
+    "expression": "rd / max(cost, value) * 100",
+    "result": 18,
+    "unit": "percent"
+   },
+   "sources": [
+    {
+     "source": "normattiva",
+     "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legge:2012-10-18;179~art25",
+     "locator": "D.L. 179/2012, art. 25(2)(a-bis), (b), (d), (e), (f), (h); text in force from 18-12-2024",
+     "published": "2024-12-18",
+     "retrieved": "2026-12-17",
+     "tier": "S1"
+    }
+   ],
+   "furtherReading": [
+    {
+     "source": "ascensore",
+     "url": "https://ascensore.media/glossario/startup-innovativa",
+     "language": "it"
+    }
+   ],
+   "related": [
+    "pmi-innovativa"
+   ],
+   "collidesWith": [],
+   "departments": [
+    "economics",
+    "growth",
+    "legal"
+   ],
+   "confidence": "high",
+   "checkedOn": "2026-12-17",
+   "expires": "2027-03-17"
+  },
+  {
+   "id": "pmi-innovativa",
+   "qualifiedName": null,
+   "term": {
+    "en": "Innovative SME (Italian status)",
+    "it": "PMI innovativa"
+   },
+   "acronym": null,
+   "synonyms": {
+    "en": [],
+    "it": [
+     "piccola e media impresa innovativa"
+    ]
+   },
+   "jurisdiction": "IT",
+   "definition": {
+    "en": "A legal status for small and medium companies under art. 4 of Decree-Law 3/2015: audited accounts, shares not listed on a regulated market, no entry in the start-up register, and at least two of three tests on R&D and innovation spending, qualified staff and industrial property.",
+    "it": "Uno status giuridico per le piccole e medie imprese secondo l'art. 4 del D.L. 3/2015: bilancio certificato, azioni non quotate in un mercato regolamentato, nessuna iscrizione nel registro delle start-up innovative e almeno due di tre criteri su spese in ricerca, sviluppo e innovazione, personale qualificato e privative industriali."
+   },
+   "notThis": {
+    "en": "Not an innovative start-up that grew older by itself: the tests and the thresholds are different.",
+    "it": "Non è una start-up innovativa invecchiata: criteri e soglie sono diversi."
+   },
+   "formula": "spending test: R&D and innovation spending / max(production cost, production value) >= 3%",
+   "example": {
+    "text": {
+     "en": "120,000 on the higher of 3,000,000 and 2,500,000 is 4%: one test met, and a second one is still needed.",
+     "it": "120.000 sul maggiore tra 3.000.000 e 2.500.000 sono il 4%: un criterio soddisfatto, ne serve ancora un secondo."
+    },
+    "inputs": {
+     "rd": 120000,
+     "cost": 3000000,
+     "value": 2500000
+    },
+    "expression": "rd / max(cost, value) * 100",
+    "result": 4,
+    "unit": "percent"
+   },
+   "sources": [
+    {
+     "source": "normattiva",
+     "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legge:2015-01-24;3~art4",
+     "locator": "D.L. 3/2015, art. 4(1)(a)-(e); text in force from 18-12-2024",
+     "published": "2024-12-18",
+     "retrieved": "2026-12-17",
+     "tier": "S1"
+    }
+   ],
+   "furtherReading": [
+    {
+     "source": "ascensore",
+     "url": "https://ascensore.media/glossario/pmi-innovativa",
+     "language": "it"
+    }
+   ],
+   "related": [
+    "startup-innovativa"
+   ],
+   "collidesWith": [],
+   "departments": [
+    "economics",
+    "growth",
+    "legal"
+   ],
+   "confidence": "high",
+   "checkedOn": "2026-12-17",
+   "expires": "2027-03-17"
+  },
+  {
+   "id": "strumento-finanziario-partecipativo",
+   "qualifiedName": null,
+   "term": {
+    "en": "Participating financial instrument (Italian law)",
+    "it": "Strumento finanziario partecipativo"
+   },
+   "acronym": "SFP",
+   "synonyms": {
+    "en": [],
+    "it": []
+   },
+   "jurisdiction": "IT",
+   "definition": {
+    "en": "An instrument an Italian joint-stock company may issue in return for a contribution, including work or services. It carries economic rights and sometimes administrative rights, but no vote in the general meeting of shareholders. The articles of association set its terms.",
+    "it": "Uno strumento che una società per azioni può emettere a fronte di un apporto, anche di opera o servizi. Dà diritti patrimoniali e a volte amministrativi, ma non il voto nell'assemblea generale degli azionisti. Lo statuto ne fissa le condizioni."
+   },
+   "notThis": {
+    "en": "Not a share, and not share capital.",
+    "it": "Non è un'azione e non è capitale sociale."
+   },
+   "formula": "holder's amount = agreed share of profit * distributed profit",
+   "example": {
+    "text": {
+     "en": "An instrument that gives 5% of distributed profit, on 200,000 distributed, pays 10,000.",
+     "it": "Uno strumento che dà il 5% degli utili distribuiti, su 200.000 distribuiti, rende 10.000."
+    },
+    "inputs": {
+     "right": 0.05,
+     "profit": 200000
+    },
+    "expression": "right * profit",
+    "result": 10000,
+    "unit": "currency"
+   },
+   "sources": [
+    {
+     "source": "normattiva",
+     "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:regio.decreto:1942-03-16;262:2~art2346",
+     "locator": "Civil code, art. 2346, sixth paragraph; text in force from 14-1-2005",
+     "published": "2005-01-14",
+     "retrieved": "2026-12-17",
+     "tier": "S1"
+    }
+   ],
+   "furtherReading": [
+    {
+     "source": "ascensore",
+     "url": "https://ascensore.media/glossario/sfp-strumento-finanziario-partecipativo",
+     "language": "it"
+    }
+   ],
+   "related": [
+    "option-pool"
+   ],
+   "collidesWith": [],
+   "departments": [
+    "legal",
+    "economics",
+    "growth"
+   ],
+   "confidence": "high",
+   "checkedOn": "2026-12-17",
+   "expires": "2027-03-17"
+  },
+  {
+   "id": "monthly-recurring-revenue",
+   "qualifiedName": null,
+   "term": {
+    "en": "Monthly recurring revenue",
+    "it": "Ricavi ricorrenti mensili"
+   },
+   "acronym": "MRR",
+   "synonyms": {
+    "en": [],
+    "it": []
+   },
+   "jurisdiction": "n/a",
+   "definition": {
+    "en": "The subscription revenue that active customers generate in one month, with yearly contracts spread over twelve months. One-off sales stay out.",
+    "it": "I ricavi da abbonamento generati dai clienti attivi in un mese, con i contratti annuali divisi per dodici. Le vendite una tantum restano fuori."
+   },
+   "notThis": {
+    "en": "Not accounting revenue and not cash received.",
+    "it": "Non è il ricavo contabile e non è l'incasso."
+   },
+   "formula": "MRR = sum over plans of (active subscriptions * monthly price)",
+   "example": {
+    "text": {
+     "en": "120 subscriptions at 50 and 10 at 400: 10,000 a month.",
+     "it": "120 abbonamenti da 50 e 10 da 400: 10.000 al mese."
+    },
+    "inputs": {
+     "a": 120,
+     "priceA": 50,
+     "b": 10,
+     "priceB": 400
+    },
+    "expression": "a * priceA + b * priceB",
+    "result": 10000,
+    "unit": "currency per month"
+   },
+   "sources": [
+    {
+     "source": "posthog-contents",
+     "url": "https://github.com/PostHog/posthog.com/blob/master/contents/docs/revenue-analytics/revenue-metrics.mdx",
+     "locator": "MRR and ARR",
+     "published": "undated",
+     "retrieved": "2026-12-17",
+     "tier": "S3"
+    }
+   ],
+   "furtherReading": [
+    {
+     "source": "ascensore",
+     "url": "https://ascensore.media/glossario/mrr-monthly-recurring-revenue",
+     "language": "it"
+    }
+   ],
+   "related": [
+    "annual-recurring-revenue"
+   ],
+   "collidesWith": [],
+   "departments": [
+    "growth",
+    "economics",
+    "data"
+   ],
+   "confidence": "low",
+   "checkedOn": "2026-12-17",
+   "expires": "2027-12-17"
+  },
+  {
+   "id": "annual-recurring-revenue",
+   "qualifiedName": null,
+   "term": {
+    "en": "Annual recurring revenue",
+    "it": "Ricavi ricorrenti annuali"
+   },
+   "acronym": "ARR",
+   "synonyms": {
+    "en": [
+     "annual run rate"
+    ],
+    "it": []
+   },
+   "jurisdiction": "n/a",
+   "definition": {
+    "en": "Recurring revenue stated per year, commonly the current MRR times twelve. Some companies count contracted annual value instead, so the method must be stated next to the number.",
+    "it": "I ricavi ricorrenti espressi su base annua, di solito l'MRR attuale per dodici. Alcune aziende contano invece il valore annuo dei contratti: il metodo va scritto accanto al numero."
+   },
+   "notThis": {
+    "en": "Not a forecast: it assumes that today's customers stay and pay the same.",
+    "it": "Non è una previsione: presuppone che i clienti di oggi restino e paghino lo stesso."
+   },
+   "formula": "ARR = MRR * 12",
+   "example": {
+    "text": {
+     "en": "An MRR of 10,000 is an ARR of 120,000.",
+     "it": "Un MRR di 10.000 corrisponde a un ARR di 120.000."
+    },
+    "inputs": {
+     "mrr": 10000
+    },
+    "expression": "mrr * 12",
+    "result": 120000,
+    "unit": "currency per year"
+   },
+   "sources": [
+    {
+     "source": "posthog-contents",
+     "url": "https://github.com/PostHog/posthog.com/blob/master/contents/docs/revenue-analytics/revenue-metrics.mdx",
+     "locator": "MRR and ARR",
+     "published": "undated",
+     "retrieved": "2026-12-17",
+     "tier": "S3"
+    }
+   ],
+   "furtherReading": [
+    {
+     "source": "ascensore",
+     "url": "https://ascensore.media/glossario/arr-annual-recurring-revenue",
+     "language": "it"
+    }
+   ],
+   "related": [
+    "monthly-recurring-revenue"
+   ],
+   "collidesWith": [
+    {
+     "name": "annual run rate",
+     "meaning": {
+      "en": "the cited source expands ARR as annual run rate, others as annual recurring revenue; the first may include revenue that does not recur",
+      "it": "la fonte citata legge ARR come annual run rate, altre come annual recurring revenue; il primo può includere ricavi non ricorrenti"
+     },
+     "url": "https://github.com/PostHog/posthog.com/blob/master/contents/docs/revenue-analytics/revenue-metrics.mdx",
+     "departments": [
+      "growth",
+      "economics"
+     ]
+    }
+   ],
+   "departments": [
+    "growth",
+    "economics",
+    "data"
+   ],
+   "confidence": "low",
+   "checkedOn": "2026-12-17",
+   "expires": "2027-12-17"
+  },
+  {
+   "id": "customer-churn-rate",
+   "qualifiedName": "customer churn rate",
+   "term": {
+    "en": "Churn rate",
+    "it": "Tasso di abbandono"
+   },
+   "acronym": null,
+   "synonyms": {
+    "en": [
+     "customer churn",
+     "logo churn"
+    ],
+    "it": [
+     "churn rate"
+    ]
+   },
+   "jurisdiction": "n/a",
+   "definition": {
+    "en": "The share of the customers present at the start of a period who are gone by its end. New customers won in the period are not counted.",
+    "it": "La quota dei clienti presenti all'inizio di un periodo che a fine periodo non ci sono più. I nuovi clienti acquisiti nel periodo non si contano."
+   },
+   "notThis": {
+    "en": "Not revenue churn, which weighs each customer by what they paid.",
+    "it": "Non è il churn dei ricavi, che pesa ogni cliente per quanto pagava."
+   },
+   "formula": "churn = customers lost in the period / customers at the start",
+   "example": {
+    "text": {
+     "en": "12 of 400 customers leave in a month: 3% a month.",
+     "it": "In un mese se ne vanno 12 clienti su 400: 3% al mese."
+    },
+    "inputs": {
+     "lost": 12,
+     "start": 400
+    },
+    "expression": "lost / start * 100",
+    "result": 3,
+    "unit": "percent per period"
+   },
+   "sources": [
+    {
+     "source": "posthog-contents",
+     "url": "https://github.com/PostHog/posthog.com/blob/master/contents/product-engineers/churn-rate-vs-retention-rate.md",
+     "locator": "Churn rate formula",
+     "published": "2023-05-09",
+     "retrieved": "2026-12-17",
+     "tier": "S3"
+    }
+   ],
+   "furtherReading": [
+    {
+     "source": "ascensore",
+     "url": "https://ascensore.media/glossario/churn-rate",
+     "language": "it"
+    }
+   ],
+   "related": [
+    "net-revenue-retention",
+    "customer-lifetime-value"
+   ],
+   "collidesWith": [],
+   "departments": [
+    "growth",
+    "economics",
+    "data"
+   ],
+   "confidence": "medium",
+   "checkedOn": "2026-12-17",
+   "expires": "2027-12-17"
+  },
+  {
+   "id": "net-revenue-retention",
+   "qualifiedName": null,
+   "term": {
+    "en": "Net revenue retention",
+    "it": "Net revenue retention"
+   },
+   "acronym": "NRR",
+   "synonyms": {
+    "en": [
+     "net dollar retention",
+     "NDR"
+    ],
+    "it": [
+     "tasso di ritenzione netta dei ricavi"
+    ]
+   },
+   "jurisdiction": "n/a",
+   "definition": {
+    "en": "The recurring revenue that the customers of a past month generate now, divided by what they generated then. It includes upgrades, downgrades and cancellations, and excludes customers won since.",
+    "it": "I ricavi ricorrenti che i clienti di un mese passato generano oggi, divisi per quelli che generavano allora. Comprende aumenti, riduzioni e disdette, ed esclude i clienti acquisiti dopo."
+   },
+   "notThis": {
+    "en": "Not gross retention, which ignores upgrades and can never exceed 100%.",
+    "it": "Non è la ritenzione lorda, che ignora gli aumenti e non può superare il 100%."
+   },
+   "formula": "NRR = current MRR of the customers of the base month / their MRR in the base month",
+   "example": {
+    "text": {
+     "en": "Customers who paid 100,000 a month a year ago pay 108,000 now: 108%.",
+     "it": "Clienti che un anno fa pagavano 100.000 al mese oggi ne pagano 108.000: 108%."
+    },
+    "inputs": {
+     "current": 108000,
+     "base": 100000
+    },
+    "expression": "current / base * 100",
+    "result": 108,
+    "unit": "percent"
+   },
+   "sources": [
+    {
+     "source": "posthog-contents",
+     "url": "https://github.com/PostHog/posthog.com/blob/master/contents/handbook/growth/revops/retention-metrics.md",
+     "locator": "NDR; GDR",
+     "published": "undated",
+     "retrieved": "2026-12-17",
+     "tier": "S3"
+    }
+   ],
+   "furtherReading": [
+    {
+     "source": "ascensore",
+     "url": "https://ascensore.media/glossario/nrr-net-revenue-retention",
+     "language": "it"
+    }
+   ],
+   "related": [
+    "customer-churn-rate"
+   ],
+   "collidesWith": [],
+   "departments": [
+    "growth",
+    "economics",
+    "data"
+   ],
+   "confidence": "low",
+   "checkedOn": "2026-12-17",
+   "expires": "2027-12-17"
+  },
+  {
+   "id": "customer-lifetime-value",
+   "qualifiedName": null,
+   "term": {
+    "en": "Customer lifetime value",
+    "it": "Valore del cliente nel tempo"
+   },
+   "acronym": "LTV",
+   "synonyms": {
+    "en": [
+     "CLV"
+    ],
+    "it": [
+     "lifetime value"
+    ]
+   },
+   "jurisdiction": "n/a",
+   "definition": {
+    "en": "An estimate of what one customer brings in over the whole relationship. The simplest version divides average monthly revenue per customer by monthly churn. Check whether a quoted figure uses revenue or margin.",
+    "it": "Una stima di quanto porta un cliente in tutta la relazione. La versione più semplice divide il ricavo medio mensile per cliente per il churn mensile. Verificare se una cifra citata usa i ricavi o il margine."
+   },
+   "notThis": {
+    "en": "Not money earned: it extrapolates today's churn, and is unreliable with few customers or little history.",
+    "it": "Non è denaro incassato: estrapola il churn di oggi, ed è poco affidabile con pochi clienti o poca storia."
+   },
+   "formula": "LTV = average monthly revenue per customer / monthly churn rate",
+   "example": {
+    "text": {
+     "en": "50 a month with 4% monthly churn: 1,250 of revenue.",
+     "it": "50 al mese con il 4% di churn mensile: 1.250 di ricavi."
+    },
+    "inputs": {
+     "arpu": 50,
+     "churn": 0.04
+    },
+    "expression": "arpu / churn",
+    "result": 1250,
+    "unit": "currency"
+   },
+   "sources": [
+    {
+     "source": "posthog-contents",
+     "url": "https://github.com/PostHog/posthog.com/blob/master/contents/docs/revenue-analytics/revenue-metrics.mdx",
+     "locator": "LTV",
+     "published": "undated",
+     "retrieved": "2026-12-17",
+     "tier": "S3"
+    }
+   ],
+   "furtherReading": [
+    {
+     "source": "ascensore",
+     "url": "https://ascensore.media/glossario/ltv-lifetime-value",
+     "language": "it"
+    }
+   ],
+   "related": [
+    "customer-churn-rate",
+    "customer-acquisition-cost"
+   ],
+   "collidesWith": [],
+   "departments": [
+    "growth",
+    "economics",
+    "data"
+   ],
+   "confidence": "low",
+   "checkedOn": "2026-12-17",
+   "expires": "2027-12-17"
+  },
+  {
+   "id": "customer-acquisition-cost",
+   "qualifiedName": null,
+   "term": {
+    "en": "Customer acquisition cost",
+    "it": "Costo di acquisizione cliente"
+   },
+   "acronym": "CAC",
+   "synonyms": {
+    "en": [],
+    "it": []
+   },
+   "jurisdiction": "n/a",
+   "definition": {
+    "en": "What it costs, on average, to win one new customer in a period. The full version adds sales and marketing salaries, tools and agencies to the advertising spend.",
+    "it": "Quanto costa in media conquistare un nuovo cliente in un periodo. La versione completa aggiunge alla pubblicità anche stipendi di vendite e marketing, strumenti e agenzie."
+   },
+   "notThis": {
+    "en": "Not cost per lead or per sign-up: only customers count.",
+    "it": "Non è il costo per lead o per iscrizione: contano solo i clienti."
+   },
+   "formula": "CAC = acquisition spending / new customers",
+   "example": {
+    "text": {
+     "en": "18,000 of advertising and 12,000 of salaries for 60 new customers: 500 each.",
+     "it": "18.000 di pubblicità e 12.000 di stipendi per 60 nuovi clienti: 500 ciascuno."
+    },
+    "inputs": {
+     "advertising": 18000,
+     "salaries": 12000,
+     "customers": 60
+    },
+    "expression": "(advertising + salaries) / customers",
+    "result": 500,
+    "unit": "currency per customer"
+   },
+   "sources": [
+    {
+     "source": "wikipedia-en",
+     "url": "https://en.wikipedia.org/wiki/Customer_acquisition_cost",
+     "locator": "Calculating customer acquisition costs",
+     "published": "undated",
+     "retrieved": "2026-12-17",
+     "tier": "S6"
+    }
+   ],
+   "furtherReading": [
+    {
+     "source": "ascensore",
+     "url": "https://ascensore.media/glossario/cac-customer-acquisition-cost",
+     "language": "it"
+    }
+   ],
+   "related": [
+    "customer-lifetime-value"
+   ],
+   "collidesWith": [],
+   "departments": [
+    "growth",
+    "economics",
+    "data"
+   ],
+   "confidence": "low",
+   "checkedOn": "2026-12-17",
+   "expires": "2027-12-17"
+  },
+  {
+   "id": "gross-margin",
+   "qualifiedName": null,
+   "term": {
+    "en": "Gross margin",
+    "it": "Margine lordo"
+   },
+   "acronym": null,
+   "synonyms": {
+    "en": [
+     "gross profit margin"
+    ],
+    "it": [
+     "margine lordo percentuale"
+    ]
+   },
+   "jurisdiction": "n/a",
+   "definition": {
+    "en": "The share of revenue left after the direct cost of what was sold.",
+    "it": "La parte dei ricavi che resta dopo il costo diretto di ciò che è stato venduto."
+   },
+   "notThis": {
+    "en": "Not markup, which divides the same profit by cost and gives a larger number.",
+    "it": "Non è il ricarico, che divide lo stesso utile per il costo e dà un numero più alto."
+   },
+   "formula": "gross margin = (revenue - cost of goods sold) / revenue",
+   "example": {
+    "text": {
+     "en": "Revenue of 200,000 and direct cost of 60,000: 70%.",
+     "it": "Ricavi per 200.000 e costi diretti per 60.000: 70%."
+    },
+    "inputs": {
+     "revenue": 200000,
+     "cogs": 60000
+    },
+    "expression": "(revenue - cogs) / revenue * 100",
+    "result": 70,
+    "unit": "percent"
+   },
+   "sources": [
+    {
+     "source": "wikipedia-en",
+     "url": "https://en.wikipedia.org/wiki/Gross_margin",
+     "locator": "Gross margin",
+     "published": "undated",
+     "retrieved": "2026-12-17",
+     "tier": "S6"
+    },
+    {
+     "source": "sec-smallbiz-glossary",
+     "url": "https://www.sec.gov/resources-small-businesses/cutting-through-jargon-z",
+     "locator": "Cost of Goods Sold; Revenue",
+     "published": "2026-12-09",
+     "retrieved": "2026-12-17",
+     "tier": "S3"
+    }
+   ],
+   "furtherReading": [
+    {
+     "source": "ascensore",
+     "url": "https://ascensore.media/glossario/gross-margin-margine-lordo",
+     "language": "it"
+    }
+   ],
+   "related": [
+    "ebitda"
+   ],
+   "collidesWith": [],
+   "departments": [
+    "economics",
+    "growth"
+   ],
+   "confidence": "low",
+   "checkedOn": "2026-12-17",
+   "expires": "2027-12-17"
+  },
+  {
+   "id": "ebitda",
+   "qualifiedName": null,
+   "term": {
+    "en": "EBITDA",
+    "it": "EBITDA"
+   },
+   "acronym": "EBITDA",
+   "synonyms": {
+    "en": [
+     "earnings before interest, taxes, depreciation and amortisation"
+    ],
+    "it": [
+     "margine operativo lordo (verificare il calcolo)"
+    ]
+   },
+   "jurisdiction": "US",
+   "definition": {
+    "en": "Net income with interest, taxes, depreciation and amortisation added back. Under the US staff guidance, a figure that adds back anything else needs another name, such as adjusted EBITDA. Before treating an Italian margine operativo lordo as the same figure, check how it was calculated.",
+    "it": "Utile netto a cui si risommano interessi, imposte e ammortamenti di beni materiali e immateriali. Secondo le indicazioni statunitensi, una cifra che risomma altro deve avere un nome diverso, per esempio EBITDA adjusted. Prima di trattare un margine operativo lordo italiano come la stessa cifra, verificare come è stato calcolato."
+   },
+   "notThis": {
+    "en": "Not cash flow: it ignores investment, working capital and debt repayments.",
+    "it": "Non è il flusso di cassa: ignora investimenti, capitale circolante e rimborsi dei debiti."
+   },
+   "formula": "EBITDA = net income + interest + taxes + depreciation + amortisation",
+   "example": {
+    "text": {
+     "en": "100,000 + 10,000 + 20,000 + 25,000 + 5,000 = 160,000.",
+     "it": "100.000 + 10.000 + 20.000 + 25.000 + 5.000 = 160.000."
+    },
+    "inputs": {
+     "net": 100000,
+     "interest": 10000,
+     "taxes": 20000,
+     "depreciation": 25000,
+     "amortisation": 5000
+    },
+    "expression": "net + interest + taxes + depreciation + amortisation",
+    "result": 160000,
+    "unit": "currency"
+   },
+   "sources": [
+    {
+     "source": "sec-non-gaap",
+     "url": "https://www.sec.gov/corpfin/non-gaap-financial-measures.htm",
+     "locator": "Question 103.01",
+     "published": "2022-12-13",
+     "retrieved": "2026-12-17",
+     "tier": "S3"
+    }
+   ],
+   "furtherReading": [
+    {
+     "source": "ascensore",
+     "url": "https://ascensore.media/glossario/ebitda",
+     "language": "it"
+    }
+   ],
+   "related": [
+    "gross-margin"
+   ],
+   "collidesWith": [],
+   "departments": [
+    "economics",
+    "legal"
+   ],
+   "confidence": "medium",
+   "checkedOn": "2026-12-17",
+   "expires": "2027-12-17"
+  },
+  {
+   "id": "net-promoter-score",
+   "qualifiedName": null,
+   "term": {
+    "en": "Net Promoter Score",
+    "it": "Net Promoter Score"
+   },
+   "acronym": "NPS",
+   "synonyms": {
+    "en": [],
+    "it": []
+   },
+   "jurisdiction": "n/a",
+   "definition": {
+    "en": "A survey index built on one question, how likely the person is to recommend something from 0 to 10: the percentage answering 9 or 10 minus the percentage answering 0 to 6. It runs from -100 to 100. The name is a trade mark.",
+    "it": "Un indice da sondaggio costruito su una domanda, quanto è probabile consigliare qualcosa da 0 a 10: percentuale di risposte 9 o 10 meno percentuale di risposte da 0 a 6. Va da -100 a 100. Il nome è un marchio registrato."
+   },
+   "notThis": {
+    "en": "Not a percentage of satisfied customers, and not comparable between surveys with different samples.",
+    "it": "Non è una percentuale di clienti soddisfatti, e non si confronta tra sondaggi con campioni diversi."
+   },
+   "formula": "NPS = % promoters - % detractors",
+   "example": {
+    "text": {
+     "en": "120 promoters and 30 detractors among 200 answers: 60 - 15 = 45.",
+     "it": "120 promotori e 30 detrattori su 200 risposte: 60 - 15 = 45."
+    },
+    "inputs": {
+     "promoters": 120,
+     "detractors": 30,
+     "answers": 200
+    },
+    "expression": "(promoters - detractors) / answers * 100",
+    "result": 45,
+    "unit": "points"
+   },
+   "sources": [
+    {
+     "source": "posthog-contents",
+     "url": "https://github.com/PostHog/posthog.com/blob/master/contents/product-engineers/nps-vs-csat-vs-ces.md",
+     "locator": "How to calculate NPS score",
+     "published": "2023-11-29",
+     "retrieved": "2026-12-17",
+     "tier": "S3"
+    },
+    {
+     "source": "net-promoter",
+     "url": "https://www.netpromotersystem.com/about/",
+     "locator": "Trade-mark notice",
+     "published": "undated",
+     "retrieved": "2026-12-17",
+     "tier": "S2"
+    }
+   ],
+   "furtherReading": [
+    {
+     "source": "ascensore",
+     "url": "https://ascensore.media/glossario/nps-net-promoter-score",
+     "language": "it"
+    }
+   ],
+   "related": [],
+   "collidesWith": [],
+   "departments": [
+    "growth",
+    "data"
+   ],
+   "confidence": "medium",
+   "checkedOn": "2026-12-17",
+   "expires": "2027-12-17"
+  },
+  {
+   "id": "dau-mau-ratio",
+   "qualifiedName": null,
+   "term": {
+    "en": "DAU/MAU ratio",
+    "it": "Rapporto DAU/MAU"
+   },
+   "acronym": "DAU/MAU",
+   "synonyms": {
+    "en": [
+     "stickiness"
+    ],
+    "it": [
+     "frequenza d'uso"
+    ]
+   },
+   "jurisdiction": "n/a",
+   "definition": {
+    "en": "Average daily active users divided by monthly active users: how often a typical user of the month comes back. Say what counts as active before quoting it.",
+    "it": "Utenti attivi medi al giorno divisi per gli utenti attivi nel mese: quanto spesso torna un utente tipico del mese. Prima di citarlo va detto che cosa conta come attivo."
+   },
+   "notThis": {
+    "en": "Not retention: a product meant for monthly use has a low ratio and may keep every customer.",
+    "it": "Non è la ritenzione: un prodotto pensato per un uso mensile ha un rapporto basso e può non perdere clienti."
+   },
+   "formula": "ratio = average DAU / MAU",
+   "example": {
+    "text": {
+     "en": "250 daily and 1,000 monthly active users: 25%.",
+     "it": "250 utenti attivi al giorno e 1.000 al mese: 25%."
+    },
+    "inputs": {
+     "dau": 250,
+     "mau": 1000
+    },
+    "expression": "dau / mau * 100",
+    "result": 25,
+    "unit": "percent"
+   },
+   "sources": [
+    {
+     "source": "posthog-contents",
+     "url": "https://github.com/PostHog/posthog.com/blob/master/contents/tutorials/dau-mau-ratio.md",
+     "locator": "DAU/MAU ratio",
+     "published": "2023-05-29",
+     "retrieved": "2026-12-17",
+     "tier": "S3"
+    }
+   ],
+   "furtherReading": [
+    {
+     "source": "ascensore",
+     "url": "https://ascensore.media/glossario/dau-mau",
+     "language": "it"
+    }
+   ],
+   "related": [
+    "customer-churn-rate"
+   ],
+   "collidesWith": [],
+   "departments": [
+    "growth",
+    "data"
+   ],
+   "confidence": "medium",
+   "checkedOn": "2026-12-17",
+   "expires": "2027-12-17"
+  },
+  {
+   "id": "ab-test",
+   "qualifiedName": null,
+   "term": {
+    "en": "A/B test",
+    "it": "Test A/B"
+   },
+   "acronym": null,
+   "synonyms": {
+    "en": [
+     "split test"
+    ],
+    "it": [
+     "esperimento A/B"
+    ]
+   },
+   "jurisdiction": "n/a",
+   "definition": {
+    "en": "An experiment that gives two versions to comparable groups and checks whether the difference in one chosen metric is larger than chance would explain.",
+    "it": "Un esperimento che propone due versioni a gruppi comparabili e verifica se la differenza in una metrica scelta è maggiore di quella dovuta al caso."
+   },
+   "notThis": {
+    "en": "Not a before-and-after comparison: without groups running at the same time, other changes explain the result too.",
+    "it": "Non è un confronto prima e dopo: senza gruppi contemporanei, anche altri cambiamenti spiegano il risultato."
+   },
+   "formula": "relative lift = (rate B - rate A) / rate A",
+   "example": {
+    "text": {
+     "en": "5% against 6% conversion is a 20% relative lift and 1 percentage point. Whether it is significant is a separate calculation.",
+     "it": "5% contro 6% di conversione sono un +20% relativo e 1 punto percentuale. Se sia significativo è un calcolo a parte."
+    },
+    "inputs": {
+     "conversionsA": 200,
+     "usersA": 4000,
+     "conversionsB": 240,
+     "usersB": 4000
+    },
+    "expression": "(conversionsB / usersB - conversionsA / usersA) / (conversionsA / usersA) * 100",
+    "result": 20,
+    "unit": "percent"
+   },
+   "sources": [
+    {
+     "source": "google-ml-glossary",
+     "url": "https://developers.google.com/machine-learning/glossary",
+     "locator": "A/B testing",
+     "published": "undated",
+     "retrieved": "2026-12-17",
+     "tier": "S3"
+    }
+   ],
+   "furtherReading": [
+    {
+     "source": "ascensore",
+     "url": "https://ascensore.media/glossario/ab-test",
+     "language": "it"
+    }
+   ],
+   "related": [],
+   "collidesWith": [],
+   "departments": [
+    "growth",
+    "data",
+    "ai"
+   ],
+   "confidence": "low",
+   "checkedOn": "2026-12-17",
+   "expires": "2027-12-17"
+  }
+ ]
+}
