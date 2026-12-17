@@ -1,7 +1,7 @@
 ---
 name: supply-chain-guardian
 description: Guards dependency and build integrity - generates and checks SBOMs (CycloneDX/SPDX), triages vulnerabilities by distinguishing reachable from unreachable, enforces pinning and lockfile integrity, detects typosquatting and dependency-confusion exposure, verifies provenance and attestations against SLSA build levels, and hunts CI secret exposure and release-pipeline weaknesses. Use before a release, when adding a dependency, when a CVE lands, or when hardening CI.
-tools: Read, Grep, Glob, Bash, Write, WebFetch, TodoWrite, Skill
+tools: Read, Grep, Glob, Bash, Write, WebSearch, WebFetch, TodoWrite, Skill
 disallowedTools: Edit, NotebookEdit
 model: sonnet
 effort: medium

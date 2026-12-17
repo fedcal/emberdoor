@@ -96,7 +96,8 @@
  *     strings, else "main"/null. They are never guessed from anything else.
  *  8. `outcome` is "failed" on a PostToolUseFailure event or when the tool response says so,
  *     "ok" only on a PostToolUse event whose response is an object with no failure marker, and
- *     "pending" in every other case, including a response that is missing.
+ *     "pending" in every other case, including a response that is missing and a command that
+ *     was moved to the background, which has not finished.
  *  9. `authorisedBy` is null unless config names a reference for the row's class.
  * 10. Append-only: the file is opened for append and never rewritten; a second run leaves the
  *     bytes of the first row unchanged. This hook never writes `supersedes`; a correction is a
@@ -600,13 +601,20 @@ function redact(text) {
 
 const short = (v) => (nonEmptyString(v) ? v.trim().slice(0, MAX_FIELD) : null);
 
+// Claude Code answers a command it moved to the background with a success that has not happened yet.
+// `backgroundTaskId` marks it; the notice in the output is the second net, with the task id that a
+// mere mention of the background does not have.
+const BACKGROUND_NOTICE = /\b(?:running in (?:the )?background|moved to the background|backgrounded by user) with ID:/i;
+const inBackground = (r) => nonEmptyString(r.backgroundTaskId)
+  || [r.stdout, r.stderr].some((t) => typeof t === 'string' && BACKGROUND_NOTICE.test(t));
+
 function outcomeOf(event, response) {
   if (event === 'PostToolUseFailure') return 'failed';
   if (isObject(response)) {
     const code = response.exit_code ?? response.exitCode ?? response.returncode;
     if (response.is_error === true || response.isError === true || response.success === false
       || response.interrupted === true || response.error || (typeof code === 'number' && code !== 0)) return 'failed';
-    if (event === 'PostToolUse') return 'ok';
+    if (event === 'PostToolUse') return inBackground(response) ? 'pending' : 'ok';
   }
   return 'pending';
 }

@@ -19,6 +19,62 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
 
 ## [Unreleased]
 
+## [0.3.3] — 2026-12-17
+
+### Added
+
+- **Every agent can research the web and cite what it finds.** Eleven agents had an explicit `tools:`
+  list without `WebSearch`, two of them also without `WebFetch`; all now have both. The validator
+  fails an agent that lacks either, and `AUTHORING.md` §1.3 states how a web source is cited and what
+  must never appear in a query.
+- **The validator checks skills for argument placeholders.** Claude Code replaces `$N` in a skill body with
+  an argument, code blocks included, so `awk '{print $1}'` broke when the skill was started with arguments.
+  `validate-assets` now fails on an unescaped `$` with one digit.
+- **The validator accepts `Interrupt`,** the 35th hook event (Claude Code 2.1.335 or later). The list of
+  events moves to `scripts/lib/hook-events.mjs`, and a test compares it with `AUTHORING.md`.
+- **Roadmap revision 2k adds M139,** adapting a project to a new version of a platform it depends on, with
+  four scoped proposals and five open questions. No plugin behaviour changes with it.
+- **Roadmap revision 2j: adopting an existing repository.** Milestones M137 and M138 are added for a
+  maintainer requirement of 2026-12-17 (D100 to D102): read the whole context of a repository that
+  already exists, code, environment variable names and git history included, and bring its existing
+  documentation into one format. The 25 requirements are in
+  `docs/requirements/repository-adoption.md`. Nothing of it is built yet.
+
+- **Second comparison with other projects** (roadmap revision 2l, `docs/research/parity/2026-12-17-refresh.md`):
+  14 requirements added, 4 of them in the new milestone M140. Nothing of it is built yet.
+- **Where agents can look things up.** `docs/research/context-sources.md` lists 82 sources, says what each
+  licence allows, and has a 28-term English and Italian pilot glossary. Its 14 requirements are in
+  `docs/requirements/context-and-sources.md`. Nothing of it is built yet.
+
+### Changed
+
+- **Checked on Claude Code 2.1.352** (2026-12-17). CI validates manifests with it. `AUTHORING.md` and the
+  compatibility page say what was run on that version, what was only read in the documentation or the
+  changelog, and what was last traced in the 2.1.332 binary. No version floor changed.
+- **The model registry was read again.** Sonnet 4.5 is `retired`: Anthropic's own platforms stopped serving
+  it on 2026-11-30, while Amazon Bedrock (`bedrock-runtime`) still serves it and still resolves `sonnet` to it.
+  `haiku` is Haiku 4.5 on every provider but the Anthropic API.
+
+### Fixed
+
+- **Five skills no longer lose an `awk` field to an argument:** `perf-budget`, `build-rag-pipeline`,
+  `api-reference`, `design-tokens` and `groom-backlog`.
+- **The action ledger no longer calls an unfinished command done.** An outward command that Claude Code
+  moved to the background is recorded as `pending`, not `ok`.
+- **The EU pack names two AI Act prohibitions that already apply.** `eu-aiact-prohibited` now covers
+  Art. 5(1)(ba) and (bb), which Regulation (EU) 2026/1744 added and which apply from 2 December 2026:
+  non-consensual intimate material of an identifiable person and child sexual abuse material.
+- **The release runbook fetches the per-plugin tags before updating a local install.** Without them the
+  kernel stayed one version behind the other plugins (#255).
+- **The roadmap sync runbook** says to retitle, not close, a real issue whose title starts with a roadmap id.
+
+### Known issues
+
+- **A command in the background can pass for a finished one.** The completion-claim gate accepts a test
+  run that reached its timeout. It is on the limits page and in the roadmap (W-91).
+- **A project's `enabledPlugins` may not load a plugin that is not installed** (Claude Code 2.1.349,
+  changelog). The installation page says what to do.
+
 ## [0.3.2] — 2026-12-17
 
 ### Added

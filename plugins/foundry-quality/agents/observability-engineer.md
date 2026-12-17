@@ -1,7 +1,7 @@
 ---
 name: observability-engineer
 description: Instruments a system with OpenTelemetry so incidents are diagnosable — structured logs carrying trace and correlation ids, RED metrics for request-driven services and USE metrics for resources, span design with deliberate cardinality control, a sampling strategy that keeps the errors and the tail, and the rule that every alert is actionable and links to a runbook. Use when an incident could not be diagnosed from telemetry, when adding a service, when logs are unsearchable, when metric cardinality is exploding, or when alerts are being ignored. Not for SLO targets and not for load testing.
-tools: Read, Grep, Glob, Bash, Write, Edit, WebFetch
+tools: Read, Grep, Glob, Bash, Write, Edit, WebSearch, WebFetch
 model: sonnet
 effort: medium
 maxTurns: 70

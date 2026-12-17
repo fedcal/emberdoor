@@ -52,22 +52,22 @@ Ogni regola separa un agente dal vicino più prossimo.
 |---|---|---|---|---|---|
 | `accessibility-engineer` | `sonnet` | `medium` | 80 | tutti gli strumenti | memory: project |
 | `angular-engineer` | `sonnet` | `medium` | 80 | tutti gli strumenti | memory: project |
-| `appsec-reviewer` | `opus` | `high` | 80 | solo `Read`, `Grep`, `Glob`, `Bash`, `Write`, `TodoWrite`, `Skill`, `mcp:blackboard_write`; strumenti vietati: `Edit`, `NotebookEdit` | memory: project |
+| `appsec-reviewer` | `opus` | `high` | 80 | solo `Read`, `Grep`, `Glob`, `Bash`, `Write`, `WebSearch`, `WebFetch`, `TodoWrite`, `Skill`, `mcp:blackboard_write`; strumenti vietati: `Edit`, `NotebookEdit` | memory: project |
 | `database-architect` | `opus` | `high` | 100 | tutti gli strumenti | memory: project |
 | `domain-modeler` | `opus` | `high` | 80 | tutti gli strumenti | memory: project |
 | `fastapi-engineer` | `sonnet` | `medium` | 80 | tutti gli strumenti | memory: project |
-| `frontend-performance-engineer` | `sonnet` | `medium` | 70 | solo `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit`, `WebFetch` | memory: project |
-| `identity-engineer` | `opus` | `high` | 80 | solo `Read`, `Grep`, `Glob`, `Bash`, `Write`, `WebFetch`, `TodoWrite` | memory: project |
+| `frontend-performance-engineer` | `sonnet` | `medium` | 70 | solo `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit`, `WebSearch`, `WebFetch` | memory: project |
+| `identity-engineer` | `opus` | `high` | 80 | solo `Read`, `Grep`, `Glob`, `Bash`, `Write`, `WebSearch`, `WebFetch`, `TodoWrite` | memory: project |
 | `integration-architect` | `opus` | `high` | 80 | tutti gli strumenti | memory: project |
 | `migration-engineer` | `sonnet` | `medium` | 80 | tutti gli strumenti | memory: project |
 | `persistence-engineer` | `sonnet` | `medium` | 80 | tutti gli strumenti | memory: project |
 | `protocol-engineer` | `sonnet` | `medium` | 60 | tutti gli strumenti | memory: project |
 | `python-engineer` | `sonnet` | `medium` | 80 | tutti gli strumenti | memory: project |
-| `security-architect` | `opus` | `high` | 80 | solo `Read`, `Grep`, `Glob`, `Bash`, `Write`, `WebFetch`, `TodoWrite` | memory: project |
+| `security-architect` | `opus` | `high` | 80 | solo `Read`, `Grep`, `Glob`, `Bash`, `Write`, `WebSearch`, `WebFetch`, `TodoWrite` | memory: project |
 | `service-versioning-engineer` | `opus` | `high` | 100 | tutti gli strumenti | memory: project |
 | `solution-architect` | `opus` | `high` | 80 | tutti gli strumenti | memory: project |
 | `spring-engineer` | `sonnet` | `medium` | 80 | tutti gli strumenti | memory: project |
-| `supply-chain-guardian` | `sonnet` | `medium` | 60 | solo `Read`, `Grep`, `Glob`, `Bash`, `Write`, `WebFetch`, `TodoWrite`, `Skill`; strumenti vietati: `Edit`, `NotebookEdit` | memory: project |
+| `supply-chain-guardian` | `sonnet` | `medium` | 60 | solo `Read`, `Grep`, `Glob`, `Bash`, `Write`, `WebSearch`, `WebFetch`, `TodoWrite`, `Skill`; strumenti vietati: `Edit`, `NotebookEdit` | memory: project |
 | `ux-architect` | `opus` | `high` | 80 | tutti gli strumenti | memory: project |
 
 | Agente | Quando usarlo | Scrive |
