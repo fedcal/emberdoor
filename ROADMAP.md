@@ -9129,8 +9129,8 @@ may ship without the classification, and the page says that the entries are list
 **Agents:** `release-engineer`, `service-versioning-engineer`, `evidence-verifier` (the basis of each
 statement), `technical-writer`.
 
-**Depends on:** M94 (the stack detector, to propose the platforms); M11 (the exit convention). Not on M84 or
-M66: a proposal is recorded here and built in its own milestone.
+**Depends on:** M94 (the stack detector, to propose the platforms); M11 (the exit convention). A proposal
+of the table above is recorded here and built in its own milestone, so it blocks nothing in this one.
 
 **Carries:** no requirement id yet. `requirements-analyst` writes them from the boxes above before the work
 starts.
