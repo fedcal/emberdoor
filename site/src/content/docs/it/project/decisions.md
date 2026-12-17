@@ -7,11 +7,11 @@ last_reviewed: "2026-12-17"
 
 <!-- Generated from ROADMAP.md by site/scripts/gen-roadmap.mjs. Do not edit; edit ROADMAP.md. -->
 
-Questa pagina è generata dalla sezione 7.2 di [`ROADMAP.md`](https://github.com/fedcal/foundry/blob/main/ROADMAP.md) e dall'indice di `docs/adr/README.md` a ogni build. Elenca le 93 decisioni che la roadmap registra, numerate da D1. La roadmap è stata rivista l'ultima volta il 2026-12-17. Una decisione sostituita resta qui, segnata, perché la roadmap non cancella nulla. La [sezione 7.2](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#72-maintainer-decisions-and-remaining-open-questions) contiene le domande aperte.
+Questa pagina è generata dalla sezione 7.2 di [`ROADMAP.md`](https://github.com/fedcal/foundry/blob/main/ROADMAP.md) e dall'indice di `docs/adr/README.md` a ogni build. Elenca le 95 decisioni che la roadmap registra, numerate da D1. La roadmap è stata rivista l'ultima volta il 2026-12-17. Una decisione sostituita resta qui, segnata, perché la roadmap non cancella nulla. La [sezione 7.2](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#72-maintainer-decisions-and-remaining-open-questions) contiene le domande aperte.
 
 ## Decisioni del maintainer
 
-93 decisioni: 78 in vigore, 15 superate o ristrette. Un numero mancante nella colonna Id non è nella tabella delle decisioni della roadmap.
+95 decisioni: 80 in vigore, 15 superate o ristrette. Un numero mancante nella colonna Id non è nella tabella delle decisioni della roadmap.
 
 | Id | Data | Argomento | Decisione | Sostituzione |
 | --- | --- | --- | --- | --- |
@@ -108,6 +108,8 @@ Questa pagina è generata dalla sezione 7.2 di [`ROADMAP.md`](https://github.com
 | <a id="d101"></a>**D101** | 2026-12-17 | <span lang="en">What the context covers (maintainer, revision 2j, 2026-12-17)</span> | <span lang="en">**Besides the documentation: the code, the environment files and, where useful, the git history.** In the maintainer's words: "deve vedere il codice, gli env, la storia di git eventualmente". When the history is read is Q160.</span> | **in vigore** <!-- count-exempt --> |
 | <a id="d102"></a>**D102** | 2026-12-17 | <span lang="en">Public documentation (maintainer, revision 2j, 2026-12-17)</span> | <span lang="en">**The public documentation is kept up to date too.** In the maintainer's words: "Tieni aggiornata anche la documentazione pubblica". M137 and M138 each have a box for it: the English and Italian pages and the READMEs change in the release that ships the capability.</span> | **in vigore** <!-- count-exempt --> |
 | <a id="d103"></a>**D103** | 2026-12-17 | <span lang="en">Operations become capabilities (maintainer, revision 2k, 2026-12-17)</span> | <span lang="en">**Every operation done on Foundry that matters in any project is implemented in the plugin.** In the maintainer's words: "tutte le cose che facciamo che sono operazioni che in qualsiasi progetto sono importanti da fare (visione a lungo termine) devono essere implementate nel plugin". Adapting to a platform update is the first operation entered under it; its shape in M139 is the planner's (Q164 to Q167).</span> | **in vigore** <!-- count-exempt --> |
+| <a id="d120"></a>**D120** | 2026-12-17 | <span lang="en">Design and craft (maintainer, revision 2n, 2026-12-17, relayed by the coordinator)</span> | <span lang="en">"Another very important thing I keep meeting in my work, besides glassmorphism, accessible UI and UX, mobile first and so on, is colour coding, the creation of palettes for logos and for all the alerts, reusable code, very advanced software patterns. Are all these in the plugin we are building? If the answer is no, we must plan to include everything." (translated)</span> | **in vigore** <!-- count-exempt --> |
+| <a id="d121"></a>**D121** | 2026-12-17 | <span lang="en">Existing assets (maintainer, revision 2n, 2026-12-17, relayed by the coordinator)</span> | <span lang="en">**Strengthen what is already there:** "Let us also strengthen what is already there." (translated)</span> | **in vigore** <!-- count-exempt --> |
 
 ## Registri delle decisioni architetturali
 
@@ -125,4 +127,4 @@ Questa pagina è generata dalla sezione 7.2 di [`ROADMAP.md`](https://github.com
 
 ## Domande aperte
 
-61 domande sono aperte; vedi la [sezione 7.2 di ROADMAP.md](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#72-maintainer-decisions-and-remaining-open-questions).
+67 domande sono aperte; vedi la [sezione 7.2 di ROADMAP.md](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#72-maintainer-decisions-and-remaining-open-questions).

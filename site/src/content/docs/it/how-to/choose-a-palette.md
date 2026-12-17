@@ -1,0 +1,106 @@
+---
+title: Scegliere e controllare una palette
+description: Da un colore del brand a una palette misurata, con più opzioni, e il controllo che gli avvisi restino distinti per chi vede i colori in modo diverso.
+sidebar:
+  order: 3
+last_reviewed: "2026-12-17"
+---
+
+Usa questa pagina quando un prodotto ha il colore del brand o del logo e gli manca il resto: superfici,
+testo, pulsanti e i colori di ogni avviso, in tema chiaro, scuro e ad alto contrasto. La seconda metà
+serve quando la palette esiste già e vuoi sapere se funziona.
+
+Prerequisiti: il plugin `foundry-dev` e Node.js 22 o successivo. Non si installa nulla e nulla viene
+inviato in rete.
+
+## Creare una palette
+
+```text title="Prompt di Claude Code"
+/foundry-dev:design-palette --seed '#ffe600'
+```
+
+La skill esegue uno script e mostra fino a tre opzioni. Questa è una parte dell'output reale per un brand giallo:
+
+```text
+separated
+  fills [light]: success #006f61  warning #bf8000  error #be270c  information #3993e6  neutral #908f87
+  closest states: information and neutral, 0.118 (tritan vision, light theme; the limit is 0.08)
+  NOTE  the brand action colour is close to "warning" (0.064): a main button will look like that state, …
+
+  ADAPTED  [light] --color-action-primary: #ffe600 reaches 1.18:1 against the surfaces, needs 3:1;
+           nearest step that passes #a09000 (distance 0.275)
+```
+
+Leggilo in quest'ordine:
+
+1. **`ADAPTED`**: il tuo giallo resta nella palette come `--brand-seed`, senza modifiche. Non può fare da
+   pulsante su fondo bianco, quindi il pulsante usa un altro token, e la riga dice quanto è lontano dal tuo.
+2. **`NOTE`**: un pulsante giallo sembra un avviso di attenzione. La palette non può risolverlo. Dai
+   un'etichetta al pulsante e riserva quel colore ai messaggi.
+3. **closest states**: i due avvisi più facili da confondere, e per chi.
+
+| Opzione | Quando sceglierla |
+|---|---|
+| `conventional` | i colori devono essere riconosciuti subito; va bene per la maggior parte dei prodotti |
+| `harmonised` | la pagina è guidata dal brand e mostra pochi avvisi |
+| `separated` | gli avvisi si leggono a colpo d'occhio, uno accanto all'altro, come in una dashboard |
+
+Finché non scegli non viene scritto nulla. Poi la skill scrive tre file:
+
+| File | A cosa serve |
+|---|---|
+| `palette.css` | proprietà CSS per ogni tema, con le preferenze di sistema per il tema scuro e per più contrasto |
+| `palette.tokens.json` | gli stessi valori per app mobili, strumenti di design o una build, nel formato del Design Tokens Community Group, che non è uno standard W3C |
+| `tokens.manifest.json` | ciò che leggono i due controlli |
+
+Un colore di stato è già deciso? Passalo e gli altri vengono disposti attorno a esso: `--state error=#b3261e`.
+
+## Controllare una palette che esiste già
+
+Il controllo funziona su qualsiasi palette. Un prodotto senza CSS elenca i suoi valori nel manifest:
+
+```json title="tokens.manifest.json"
+{
+  "tokens": { "light": { "page": "#ffffff", "ink": "#1b1b1f", "ok": "#3f8f3c", "error": "#c14b42" } },
+  "pairs": [{ "foreground": "ink", "background": "page" }],
+  "states": {
+    "success": { "solid": "ok", "cue": { "icon": "check", "label": "Saved" } },
+    "error": { "solid": "error" }
+  }
+}
+```
+
+Chiedi a Claude di controllarla con `/foundry-dev:design-palette --check`, oppure esegui `check-palette.mjs`
+dalla cartella `scripts` della skill. L'output per quel file:
+
+```text
+TOO CLOSE  [light] success and error, simulated deutan vision: 0.004 is below 0.08
+COLOUR ALONE  error has no cue besides its colour  [WCAG 2.2 SC 1.4.1 Use of Color (A)]
+```
+
+Quel verde e quel rosso si distinguono bene per la maggior parte delle persone, e sono quasi lo stesso
+colore per una persona con deuteranopia. Cambia la luminosità di uno dei due, e dai all'errore un'icona e
+una parola.
+
+| Codice di uscita | Significato |
+|---|---|
+| 0 | tutto è stato misurato e passa |
+| 1 | almeno un problema |
+| 2 | nessun problema, ma qualcosa non è stato misurabile; in CI trattalo come un fallimento |
+
+## Mettere testo sul vetro
+
+Per una superficie traslucida e sfocata usa `/foundry-dev:apply-visual-style glassmorphism`. Il suo controllo
+misura il testo sopra lo sfondo più scuro e quello più chiaro che la superficie può incontrare, e stampa
+l'opacità minima che passa. La ricetta diventa opaca dove la sfocatura non è supportata e per chi chiede
+meno trasparenza, più contrasto o colori forzati.
+
+## Limiti
+
+- Il controllo sulla visione dei colori è un modello alla massima gravità (Machado, Oliveira e Fernandes,
+  2009). Il risultato per la visione tritan è un'approssimazione. Non sostituisce una prova con le persone.
+- Il limite di 0,08 è il valore predefinito di Foundry, scelto in base a misure. Nessuno standard ne fissa
+  uno, e un progetto può cambiarlo nel manifest.
+- I controlli leggono i token, non la pagina. Guarda la pagina per verificare che l'icona ci sia davvero.
+- Il costo della sfocatura su un dispositivo debole non è misurato.
+- Foundry per ora non disegna loghi e non ne crea le varianti di colore.

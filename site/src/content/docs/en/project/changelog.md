@@ -3,7 +3,7 @@ title: Changelog
 description: Release history for the Foundry marketplace and its plugins, rendered from CHANGELOG.md at build time.
 sidebar:
   order: 3
-last_reviewed: "2026-12-17"
+last_reviewed: "2026-12-18"
 ---
 
 <!-- Generated from CHANGELOG.md by site/scripts/gen-changelog.mjs. Do not edit; edit CHANGELOG.md. -->
@@ -15,6 +15,60 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
 
 ## [Unreleased]
 
+## [0.3.4] — 2026-12-18
+
+### Added
+
+- **`/foundry-dev:design-palette`** turns one brand or logo colour into a measured palette: scales,
+  surfaces, text, borders, control states and five message states, for light, dark and two high-contrast
+  themes. It shows up to three options with their numbers and writes CSS, design-token JSON and a manifest
+  only after a choice. The brand colour is kept as it is, and each role it cannot fill is reported.
+- **`check-palette.mjs`** checks any palette, with or without CSS: contrast by role, the distance between
+  alert colours as seen with simulated colour-vision deficiencies, and states that only colour tells
+  apart. It exits 0 when clean, 1 on a finding and 2 when it could not measure.
+- **`/foundry-dev:apply-visual-style`**, with a glassmorphism recipe in plain CSS and `check-glass.mjs`, which
+  measures text over the darkest and the lightest background a translucent surface can meet.
+- **Requirements and milestones for visual design and engineering craft**: M145 to M151 in `ROADMAP.md`, and
+  81 requirements in `docs/requirements/design-and-craft.md`.
+- A how-to page, "Choose and check a palette", in English and Italian.
+
+### Changed
+
+- **`check-token-contrast.mjs` exits 2 when it could not measure**: no pairs, an unknown theme, an undefined
+  token, a missing file or a colour it cannot read. Some of these exited 0 before, others 1. A build that
+  passed because nothing was measured now fails.
+- `check-token-contrast.mjs` reads `oklch()`, `oklab()`, named colours, `.dark` and other theme selectors, and
+  has `--complete`, which names the colour tokens a theme does not set.
+- `design-tokens`, `ux-review` and `audit-accessibility` run the palette checker; `ux-architect` says who owns
+  colour and style.
+
+### Fixed
+
+- **The contrast checker passed pairs it should have failed.** It rounded the ratio before comparing, ignored
+  transparency, let a dark block in a media query replace the light theme, read commented SCSS lines, and did
+  nothing when run from a path with a space or through a symbolic link.
+- The theme completeness command in `design-tokens` never reported a missing token.
+- **A component scope could put white text on white and the contrast check passed.** A scope that is not a
+  theme (`.card { --fg: #fff }`) and sets a token of a pair is now measured as `scope .card`.
+- **A leftover `min` in a manifest turned the contrast gate off.** A limit below the WCAG one is now used only
+  with `loweredBy` (person, date, reason), and every run prints it; without it the run exits 2. The same rule
+  holds for the separation limit of `check-palette.mjs` and for `check-glass.mjs --min`.
+- `accessibility-engineer` would write EN 301 549 clause numbers that do not exist: V3.2.1 has no clause for
+  the criteria new in WCAG 2.2 (2.4.11 to 2.4.13, 2.5.7, 2.5.8, 3.2.6, 3.3.7 to 3.3.9).
+- The static scan also reads double-click, mouse, pointer and touch handlers, a bound literal `tabindex`, a key
+  handler that does nothing, and hex colours with zero alpha in focus styles; a `loweredBy` record needs a name, a
+  real past date and a reason in words.
+- The old `(click)` search exempted every tag starting with `<a`, `<button` or `<input`, so a link with no
+  `href` and a host such as `<app-card>` were never listed.
+- The static scan of `audit-accessibility` read Angular templates only and passed on every other project. It is now
+  `static-scan.mjs`, which reads HTML, JSX, TSX, Vue, Svelte, Astro and Angular, and exits 2 with nothing to read.
+- `angular-component` always counted 0 components with signal inputs, so a project that uses them got
+  decorators.
+- The bundle size gate in `frontend-performance-engineer` passed on an empty folder and skipped subfolders, and
+  its Lighthouse sample named an audit that version 13 removed.
+- `angular-engineer` assumed Karma; it now reads the project's test runner.
+- `accessibility-engineer` described clause 9.2 of EN 301 549 wrongly, and two pages of `design-tokens` gave
+  wrong advice on forced colours and on the focus criterion.
 ## [0.3.3] — 2026-12-17
 
 ### Added
