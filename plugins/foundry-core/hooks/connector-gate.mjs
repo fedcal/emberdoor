@@ -158,7 +158,7 @@ if (!unreadable) {
   const reads = shipped && (shipped.basis === 'server' ? shipped.class === 'local' : onlyReads(shipped));
   const hit = reads ? null : connectorLayerHit(input.tool_input, { cwd: payloadCwd(input) || process.cwd(), governing: policy?.chain ?? [], scope: policy ? 'all' : 'personal' });
   if (hit) {
-    if (policy) recordMetric(policy.root, { kind: 'gate_escalated', gate: 'foundry-config', tool: input.tool_name.slice(0, 200) });
+    if (policy) { const at = policy.root; recordMetric(at, { kind: 'gate_escalated', gate: 'foundry-config', tool: input.tool_name.slice(0, 200) }); }
     decide('PreToolUse', 'ask', hit.layer === 'command' || hit.layer === 'team'
       ? `Foundry connector gate: ${input.tool_name.slice(0, 200)} would write Foundry's own configuration (${hit.file}), which decides whether every Foundry gate is on, so a change to it is always confirmed by a person.\nConfirm only if you asked for this change.`
       : layerReason(hit));

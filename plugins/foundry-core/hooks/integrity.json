@@ -2,7 +2,7 @@
   "algorithm": "sha256",
   "normalisation": "CRLF to LF before hashing; bytes otherwise exact",
   "files": {
-    "hooks/connector-gate.mjs": "27b4fe5718500c0a89c97d827913378c9987f069053f546dcf09841b00ab500d",
+    "hooks/connector-gate.mjs": "2f1d9d983cd20650ab52c2fee24997ff1cda982e223c1e4fccc8adfe008d6c68",
     "hooks/guard-bash.mjs": "c6c458705cfe187633579374c88fbdd1c06a80a97b9a5391c03c719c3f570c4a",
     "hooks/guard-write.mjs": "a81bf19bb700a6eae66ebf2cbd3bcd30d3b8d5f56728e61cf66307db8e412b0e",
     "hooks/hooks.json": "0bbebac2faf01f7acbc7df601f910ed8836df945b063068bdc28b3bfa55950f5",
