@@ -15,6 +15,8 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
 
 ## [Unreleased]
 
+## [0.3.3] — 2026-12-17
+
 ### Added
 
 - **Every agent can research the web and cite what it finds.** Eleven agents had an explicit `tools:`

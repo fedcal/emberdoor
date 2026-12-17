@@ -7,6 +7,8 @@ lockstep: one release number, one tag `vX.Y.Z`.
 
 ## [Unreleased]
 
+## [0.3.3] — 2026-12-17
+
 ### Added
 
 - **Every agent can research the web and cite what it finds.** Eleven agents had an explicit `tools:`
