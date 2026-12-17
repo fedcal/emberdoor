@@ -15,6 +15,14 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
 
 ## [Unreleased]
 
+### Documentation
+
+- **Roadmap revision 2j: adopting an existing repository.** Milestones M137 and M138 are added for a
+  maintainer requirement of 2026-12-17 (D100 to D102): read the whole context of a repository that
+  already exists, code, environment variable names and git history included, and bring its existing
+  documentation into one format. The 25 requirements are in
+  `docs/requirements/repository-adoption.md`. Nothing of it is built yet.
+
 ## [0.3.1] — 2026-12-08
 
 ### Changed

@@ -2,16 +2,16 @@
 title: "Registro delle decisioni"
 description: "Ogni decisione del maintainer registrata in ROADMAP.md, che cosa sostituisce, e i registri delle decisioni architetturali accettati."
 editUrl: "https://github.com/fedcal/foundry/edit/main/ROADMAP.md"
-last_reviewed: "2026-12-08"
+last_reviewed: "2026-12-17"
 ---
 
 <!-- Generated from ROADMAP.md by site/scripts/gen-roadmap.mjs. Do not edit; edit ROADMAP.md. -->
 
-Questa pagina è generata dalla sezione 7.2 di [`ROADMAP.md`](https://github.com/fedcal/foundry/blob/main/ROADMAP.md) e dall'indice di `docs/adr/README.md` a ogni build. Elenca le 89 decisioni che la roadmap registra, numerate da D1. La roadmap è stata rivista l'ultima volta il 2026-12-08. Una decisione sostituita resta qui, segnata, perché la roadmap non cancella nulla. La [sezione 7.2](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#72-maintainer-decisions-and-remaining-open-questions) contiene le domande aperte.
+Questa pagina è generata dalla sezione 7.2 di [`ROADMAP.md`](https://github.com/fedcal/foundry/blob/main/ROADMAP.md) e dall'indice di `docs/adr/README.md` a ogni build. Elenca le 92 decisioni che la roadmap registra, numerate da D1. La roadmap è stata rivista l'ultima volta il 2026-12-17. Una decisione sostituita resta qui, segnata, perché la roadmap non cancella nulla. La [sezione 7.2](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#72-maintainer-decisions-and-remaining-open-questions) contiene le domande aperte.
 
 ## Decisioni del maintainer
 
-89 decisioni: 74 in vigore, 15 superate o ristrette. Un numero mancante nella colonna Id non è nella tabella delle decisioni della roadmap.
+92 decisioni: 77 in vigore, 15 superate o ristrette. Un numero mancante nella colonna Id non è nella tabella delle decisioni della roadmap.
 
 | Id | Data | Argomento | Decisione | Sostituzione |
 | --- | --- | --- | --- | --- |
@@ -104,6 +104,9 @@ Questa pagina è generata dalla sezione 7.2 di [`ROADMAP.md`](https://github.com
 | <a id="d97"></a>**D97** | 2026-12-08 | <span lang="en">Synthetic respondents (maintainer, revision 2i, 2026-12-08)</span> | <span lang="en">**May be generated; always labelled synthetic; never mixed with real responses.** Answers part of Q147.</span> | **in vigore** <!-- count-exempt --> |
 | <a id="d98"></a>**D98** | 2026-12-08 | <span lang="en">The industry list (maintainer, revision 2i, 2026-12-08)</span> | <span lang="en">**Open:** more industry packs may be added. Answers part of Q147.</span> | **in vigore** <!-- count-exempt --> |
 | <a id="d99"></a>**D99** | 2026-12-08 | <span lang="en">Tax (maintainer, revision 2i, 2026-12-08)</span> | <span lang="en">**A plugin of its own, not inside `foundry-accounting`.** Its name is not chosen (Q150); until it is, this file calls it the tax plugin. One plugin is added to the eight of D44. Answers part of Q147.</span> | **in vigore** <!-- count-exempt --> |
+| <a id="d100"></a>**D100** | 2026-12-17 | <span lang="en">Existing documentation and repository context (maintainer, revision 2j, 2026-12-17)</span> | <span lang="en">**When a repository already has documentation in another format, Foundry formats that documentation too, and the plugin reads the whole context of the repository.** In the maintainer's words: "se c'è una documentazione esistente con un altro formato deve provvedere a formattare anche l'altra documentazione, il plugin deve anche leggere tutto il contesto del repo e tutto". How "another format" and "the whole context" are read is Q156 to Q158.</span> | **in vigore** <!-- count-exempt --> |
+| <a id="d101"></a>**D101** | 2026-12-17 | <span lang="en">What the context covers (maintainer, revision 2j, 2026-12-17)</span> | <span lang="en">**Besides the documentation: the code, the environment files and, where useful, the git history.** In the maintainer's words: "deve vedere il codice, gli env, la storia di git eventualmente". When the history is read is Q160.</span> | **in vigore** <!-- count-exempt --> |
+| <a id="d102"></a>**D102** | 2026-12-17 | <span lang="en">Public documentation (maintainer, revision 2j, 2026-12-17)</span> | <span lang="en">**The public documentation is kept up to date too.** In the maintainer's words: "Tieni aggiornata anche la documentazione pubblica". M137 and M138 each have a box for it: the English and Italian pages and the READMEs change in the release that ships the capability.</span> | **in vigore** <!-- count-exempt --> |
 
 ## Registri delle decisioni architetturali
 
@@ -121,4 +124,4 @@ Questa pagina è generata dalla sezione 7.2 di [`ROADMAP.md`](https://github.com
 
 ## Domande aperte
 
-39 domande sono aperte; vedi la [sezione 7.2 di ROADMAP.md](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#72-maintainer-decisions-and-remaining-open-questions).
+48 domande sono aperte; vedi la [sezione 7.2 di ROADMAP.md](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#72-maintainer-decisions-and-remaining-open-questions).
