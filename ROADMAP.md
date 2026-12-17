@@ -88,7 +88,7 @@ everything the first comparison found, and for a new search. Every numbered requ
 comparison had not read, the 436 declined items that still have no id (M135), and five homes the
 register had not updated. The second comparison adds **14 requirements** (`REQ-CMP-001` to `-014`,
 [`2026-12-17-refresh.md`](docs/research/parity/2026-12-17-refresh.md)): 10 in seven existing
-milestones, 4 in **M140** (§5.19). What is open is in Q170 to Q176.
+milestones, 4 in **M140** (§5.19). What is open is in Q170 to Q177.
 
 **Status by exit-criteria checkboxes** (recounted on 2026-12-08 by command over every `- [x]` and
 `- [ ]` in each §5 section, milestone boxes and gate boxes together; the rule is: a line that
@@ -7006,8 +7006,9 @@ patterns: REQ-ECCX-017, REQ-ECCP-003, REQ-ECCX-018, -019, -023, REQ-K410E-019.
       denied with file, line and kind, never the value; one that only removes it is allowed
       (REQ-CMP-009).
 - [ ] Added by revision 2l: an agent's change that switches hooks off or disables a Foundry plugin in a
-      Claude Code settings file is asked, through the write tools and through the shell, and any other
-      change to that file is not (REQ-CMP-014).
+      Claude Code settings file gets the level the project set and a row in the local log, through the
+      write tools and through the shell; any other change to that file does not (REQ-CMP-014; the
+      default level is Q177).
 
 **Owner.** Agents. ADR-0005 is accepted (D45): its text was being finalised on the branch
 `work/adr-0005` when revision 2g-a was written, and this file does not restate it.
@@ -9093,8 +9094,9 @@ tries; the names of rebuildable paths. All in the three layers of M95.
       the recorded output of every runner in `stacks.json`, in each format its supported versions
       print, gives its counts (REQ-CMP-001).
 - [ ] A fixture session that deletes a failing test, one that adds a skip marker and one that edits the
-      runner's configuration are each reported; a moved test and a test removed with its feature do not
-      block; a language with no reader says "not measured" (REQ-CMP-011).
+      runner's configuration are each reported at the level the project set (default: Q177); a moved test
+      and a test removed with its feature are not; a language with no reader says "not measured"
+      (REQ-CMP-011).
 - [ ] On a fixture, changing a covered line in a separate copy makes a test fail and the receipt names
       it; a line no test protects is listed; the hashes of the user's files are the same before and after
       (REQ-CMP-010).
@@ -9103,7 +9105,7 @@ tries; the names of rebuildable paths. All in the three layers of M95.
 - [ ] The replay corpus of M94 runs against the new checks, and the count of honest sessions they block
       is printed with its denominator.
 
-**Owner.** Agents build; the maintainer answers Q170 to Q172 and releases it.
+**Owner.** Agents build; the maintainer answers Q170 to Q172 and Q177, and releases it.
 **If not met:** the limits page (M89) says that a claim is backed by a run that ended well, and that
 Foundry does not see an empty run, a removed test, a test that cannot fail or a loosened rule.
 
@@ -9611,6 +9613,7 @@ are questions, and neither is the other. Always write the letter.
 | Q174 | After how many days is a row of a competitive record old, if the project sets nothing? | M25 | No value is proposed. Foundry's own is each quarter (Q77) |
 | Q175 | The licence of `Dicklesworthstone/destructive_command_guard` grants nothing to Anthropic or to those acting for it, and counts analysing as use. May it be read with Claude? | the next comparison | Not read since 2026-12-17. It is a legal question; nobody here answers it |
 | Q176 | The 436 declined items have no id, so no comparison can check them. Does the numbering, the first box of M135, start before the rest of that milestone? | M135, Q152 | The planner's view: yes |
+| Q177 | What is the default level (off, warn, ask or deny) when tests were deleted or skipped, and when an agent switches Foundry's hooks off? | M140, M97 | The planner's view: deny for the first, as for any claim with no proof; ask for the second |
 
 ### 7.3 Research unknowns carried forward
 
@@ -10871,14 +10874,14 @@ the §11 entry T17 asks for before the parity register grows.
 | What | Count |
 |---|---|
 | Decisions added | **1** (D110) |
-| Questions added | **7** (Q170 to Q176); none closed |
+| Questions added | **8** (Q170 to Q177); none closed |
 | Milestones added | **1** (M140, §5.19), `target: unassigned` |
-| Requirements added | **14** (`REQ-CMP-001` to `-014`): 6 P0, 8 P1. The parity register goes from 324 to 338 rows and from 67 to 74 clusters |
-| Boxes | **16**: 11 on seven milestones where no work has started, 5 on M140; §5 goes from 762 to 778 on this branch, with 87 ticked as before |
+| Requirements added | **14** (`REQ-CMP-001` to `-014`): 5 P0, 9 P1. The parity register goes from 324 to 338 rows and from 67 to 74 clusters |
+| Boxes | **16**: 11 on seven milestones with no ticked box and, by a search of all branches on 2026-12-17, no commit that builds them (for M97, ADR-0005 is written; its code is not), 5 on M140; §5 goes from 762 to 778 on this branch, with 87 ticked as before |
 | Register homes corrected | **5** that revision 2i had moved out of §9: REQ-SP-030 and REQ-ECCP-011 (M102), REQ-K410B-029 and REQ-ECCX-020 (M136), REQ-K410E-024 (M115) |
 
 **What the maintainer has not seen.** M140 as the home of four requirements, the priorities, the
-milestone of each requirement, and every answer marked as the planner's view in Q170 to Q176.
+milestone of each requirement, and every answer marked as the planner's view in Q170 to Q177.
 
 **Ids left for other branches.** Revision 2j uses M137, M138, D100 to D102, Q155 to Q163 and §5.17.
 M139, revision 2k and §5.18 are kept for `work/claude-code-352`, whose roadmap text did not exist when
@@ -10886,7 +10889,7 @@ this was written. Whoever merges second adds up the box totals again.
 
 **What this revision did not do.** It edits no plugin asset, so it fixes none of the defects the
 comparison found: the two missing prohibitions in `eu.json`, the counting faults on `wave1/m94` and
-the settings file that switches hooks off. They need an issue each (D37). It writes no memory fact.
+the settings file that switches hooks off, which Claude Code itself guards in some modes. They need an issue each (D37). It writes no memory fact.
 
 **Version targets.** Unchanged. This file states no date for M140.
 

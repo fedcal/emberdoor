@@ -81,7 +81,7 @@ Home types:
 - Requirement rows: **338** (14 from the second comparison of 2026-12-17 (revision 2l), and the 324 of revisions 2e and 2f: 234 from the eight parity and competitor documents and the measurement benchmark, 8 from the performance benchmark, 33 from the graphify analysis and 29 issued by this register for the capabilities that analysis declined and the maintainer accepted (D32), 14 REQ-EXT including REQ-EXT-CFG-001, 3 REQ-DOC and 3 REQ-ORCH).
 - Clusters after deduplication: **74**.
 - By home type: new milestone **251** (added since revision 2e), existing milestone extended **74**, declined (§9) **13**.
-- By priority: P0 60, P1 147, P2 131 (source priorities kept verbatim; "planner-assigned" marks the ones the roadmap revisions set).
+- By priority: P0 59, P1 148, P2 131 (source priorities kept verbatim; "planner-assigned" marks the ones the roadmap revisions set).
 - By id family: REQ-SP 31, REQ-ECCA 17, REQ-ECCS 25, REQ-ECCP 36, REQ-ECCX 32, REQ-K410E 27, REQ-K410B 33, REQ-MKT 15, REQ-BENCH-E 18, REQ-GRAPH 62, REQ-EXT 13, REQ-DOC 3, REQ-ORCH 3, REQ-BENCH-P 8, REQ-EXT-CFG 1, REQ-CMP 14.
 - By home: M109 29, M93 28, M103 20, M108 19, M96 19, M101 17, M100 16, M107 14, §9 13, M97 13, M94 12, M95 11, M25 10, M84 10, M102 9, M66 9, M105 8, M98 8, M88 7, M104 6, M89 6, M106 5, M92 5, M140 4, M24 4, M32 4, M90 3, M91 3, M99 3, M115 2, M136 2, M27 2, M28 2, M31 2, M83 2, M85 2, E1 1, E2 1, M112 1, M26 1, M29 1, M33 1, M39 1, M60 1, M71 1.
 
@@ -496,20 +496,20 @@ Source paths are under `docs/research/` unless stated. "§9" homes carry the all
 | REQ-GRAPH-060 | Installation of the external tools the plugin uses, on consent, with the command shown first (the source also overrides the system package manager's protection: a second, separate consent) | parity/graphify.md Appendix A row G110; declined there, accepted by the maintainer as a requirement (D32); id issued by this register | P2 (planner-assigned) | CL-67 | M109 |
 | REQ-GRAPH-061 | Discovery and persistence of the external interpreter and tools | parity/graphify.md Appendix A row G111; declined there, accepted by the maintainer as a requirement (D32); id issued by this register | P2 (planner-assigned) | CL-67 | M109 |
 | REQ-GRAPH-062 | A support link (the source appends a sponsorship link to the final message) | parity/graphify.md Appendix A row G114; declined there, accepted by the maintainer as a requirement (D32); id issued by this register | P2 (planner-assigned) | CL-67 | M109 |
-| REQ-CMP-001 | A run that executed no test backs no claim | parity/2026-12-17-refresh.md | P0 | CL-68 | M140 |
-| REQ-CMP-002 | A rewrite is compared with the old code on the same inputs | parity/2026-12-17-refresh.md | P1 | CL-73 | M115 |
-| REQ-CMP-003 | Files that were never committed survive the removal of a worktree | parity/2026-12-17-refresh.md | P1 | CL-69 | M93 |
-| REQ-CMP-004 | The agent does not commit on the default branch without being asked | parity/2026-12-17-refresh.md | P1 | CL-69 | M93 |
-| REQ-CMP-005 | Each prohibited AI practice is listed with the date it applies from | parity/2026-12-17-refresh.md | P0 | CL-74 | M60 |
-| REQ-CMP-006 | A connected account is matched to the organisation before it is read | parity/2026-12-17-refresh.md | P1 | CL-71 | M106 |
-| REQ-CMP-007 | A request to change who gets paid is held for a person | parity/2026-12-17-refresh.md | P0 | CL-72 | M112 |
-| REQ-CMP-008 | Missing business data is never read as zero, and a rate uses its own total | parity/2026-12-17-refresh.md | P1 | CL-71 | M106 |
-| REQ-CMP-009 | Lines a commit adds are searched for live keys before the commit | parity/2026-12-17-refresh.md | P1 | CL-70 | M97 |
-| REQ-CMP-010 | A test can be shown to fail | parity/2026-12-17-refresh.md | P1 | CL-68 | M140 |
-| REQ-CMP-011 | Tests that were deleted, skipped or loosened appear in the receipt | parity/2026-12-17-refresh.md | P0 | CL-68 | M140 |
-| REQ-CMP-012 | A change cannot loosen the rules that judge it | parity/2026-12-17-refresh.md | P0 | CL-68 | M140 |
-| REQ-CMP-013 | Competitive watch, for any project | parity/2026-12-17-refresh.md | P1 | CL-46 | M25 |
-| REQ-CMP-014 | Switching Foundry's hooks off is asked, and recorded | parity/2026-12-17-refresh.md | P0 | CL-70 | M97 |
+| REQ-CMP-001 | A run that executed no test backs no claim | parity/2026-12-17-refresh.md | P0 (planner-assigned) | CL-68 | M140 |
+| REQ-CMP-002 | A rewrite is compared with the old code on the same inputs | parity/2026-12-17-refresh.md | P1 (planner-assigned) | CL-73 | M115 |
+| REQ-CMP-003 | Files that were never committed survive the removal of a worktree | parity/2026-12-17-refresh.md | P1 (planner-assigned) | CL-69 | M93 |
+| REQ-CMP-004 | The agent does not commit on the default branch without being asked | parity/2026-12-17-refresh.md | P1 (planner-assigned) | CL-69 | M93 |
+| REQ-CMP-005 | Each prohibited AI practice is listed with the date it applies from | parity/2026-12-17-refresh.md | P0 (planner-assigned) | CL-74 | M60 |
+| REQ-CMP-006 | A connected account is matched to the organisation before it is read | parity/2026-12-17-refresh.md | P1 (planner-assigned) | CL-71 | M106 |
+| REQ-CMP-007 | A request to change who gets paid is held for a person | parity/2026-12-17-refresh.md | P0 (planner-assigned) | CL-72 | M112 |
+| REQ-CMP-008 | Missing business data is never read as zero, and a rate uses its own total | parity/2026-12-17-refresh.md | P1 (planner-assigned) | CL-71 | M106 |
+| REQ-CMP-009 | Lines a commit adds are searched for live keys before the commit | parity/2026-12-17-refresh.md | P1 (planner-assigned) | CL-70 | M97 |
+| REQ-CMP-010 | A test can be shown to fail | parity/2026-12-17-refresh.md | P1 (planner-assigned) | CL-68 | M140 |
+| REQ-CMP-011 | Tests that were deleted or skipped appear in the receipt | parity/2026-12-17-refresh.md | P0 (planner-assigned) | CL-68 | M140 |
+| REQ-CMP-012 | A change cannot loosen the rules that judge it | parity/2026-12-17-refresh.md | P0 (planner-assigned) | CL-68 | M140 |
+| REQ-CMP-013 | Competitive watch, for any project | parity/2026-12-17-refresh.md | P1 (planner-assigned) | CL-46 | M25 |
+| REQ-CMP-014 | An agent switching Foundry's hooks off is noticed and recorded | parity/2026-12-17-refresh.md | P1 (planner-assigned) | CL-70 | M97 |
 
 ## 4. Id gaps (not missing rows)
 
