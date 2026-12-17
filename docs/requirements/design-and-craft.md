@@ -11,9 +11,9 @@ The maintainer, 2026-12-17, relayed by the coordinator:
 1. "Another very important thing I keep meeting in my work, besides glassmorphism, accessible UI and
    UX, mobile first and so on, is colour coding, the creation of palettes for logos and for all the
    alerts, reusable code, very advanced software patterns. Are all these in the plugin we are
-   building? If the answer is no, we must plan to include everything." (**D110**)
+   building? If the answer is no, we must plan to include everything." (**D120**)
 2. "Let us also strengthen what is already there." In his words: "Potenziamo anche quello che c'è
-   già". (**D111**)
+   già". (**D121**)
 
 ## Where each thing he named went
 
@@ -57,7 +57,7 @@ with findings and parts it could not measure exits 1 and prints both.
 
 ## Counts
 
-81 requirements. By milestone: M145 11, M146 9, M147 8, M148 8, M149 8, M150 9, M151 28. By priority: 43 `must`, 36 `should`, 2 `could`. Built on the branch of this revision: 0; planned: 81. The counts are written by the script that wrote this file.
+81 requirements. By milestone: M145 11, M146 9, M147 8, M148 8, M149 8, M150 9, M151 28. By priority: 43 `must`, 36 `should`, 2 `could`. Built on the branch of this revision: 33; planned: 48. The counts are written by the script that wrote this file.
 
 ## Sources
 
@@ -89,7 +89,7 @@ where they are used.
 
 ### REQ-CRAFT-001 · Colours are converted by the published definitions
 
-Priority: must · Milestone: M145 · State: planned
+Priority: must · Milestone: M145 · State: built
 
 As a designer, I want lightness, chroma and hue computed in a perceptual space so that steps look even.
 
@@ -99,7 +99,7 @@ As a designer, I want lightness, chroma and hue computed in a perceptual space s
 
 ### REQ-CRAFT-002 · One seed gives a whole palette
 
-Priority: must · Milestone: M145 · State: planned
+Priority: must · Milestone: M145 · State: built
 
 As a developer with one brand colour, I want every colour an interface needs so that nobody invents the missing ones.
 
@@ -109,7 +109,7 @@ As a developer with one brand colour, I want every colour an interface needs so 
 
 ### REQ-CRAFT-003 · The brand colour is never changed in silence
 
-Priority: must · Milestone: M145 · State: planned
+Priority: must · Milestone: M145 · State: built
 
 As the owner of a brand, I want my colour kept exactly, and to be told where it does not work.
 
@@ -119,7 +119,7 @@ As the owner of a brand, I want my colour kept exactly, and to be told where it 
 
 ### REQ-CRAFT-004 · Contrast is checked for each role and theme, without rounding
 
-Priority: must · Milestone: M145 · State: planned
+Priority: must · Milestone: M145 · State: built
 
 As a person with low vision, I want text and controls I can see in every theme.
 
@@ -129,7 +129,7 @@ As a person with low vision, I want text and controls I can see in every theme.
 
 ### REQ-CRAFT-005 · States stay apart for people who see colour differently
 
-Priority: must · Milestone: M145 · State: planned
+Priority: must · Milestone: M145 · State: built
 
 As a person with a colour-vision deficiency, I want an error not to look like a success.
 
@@ -139,7 +139,7 @@ As a person with a colour-vision deficiency, I want an error not to look like a 
 
 ### REQ-CRAFT-006 · No state depends on colour alone
 
-Priority: must · Milestone: M145 · State: planned
+Priority: must · Milestone: M145 · State: built
 
 As any user, I want each state to carry a word, an icon or a shape, so that it survives a grey screen (SC 1.4.1).
 
@@ -149,7 +149,7 @@ As any user, I want each state to carry a word, an icon or a shape, so that it s
 
 ### REQ-CRAFT-007 · A person chooses among real options
 
-Priority: must · Milestone: M145 · State: planned
+Priority: must · Milestone: M145 · State: built
 
 As the person responsible for a product, I want two or three different palettes with what each costs, so that the choice is mine.
 
@@ -159,7 +159,7 @@ As the person responsible for a product, I want two or three different palettes 
 
 ### REQ-CRAFT-008 · A palette check never passes without measuring
 
-Priority: must · Milestone: M145 · State: planned
+Priority: must · Milestone: M145 · State: built
 
 As a reviewer, I want a green result to mean something was measured.
 
@@ -168,7 +168,7 @@ As a reviewer, I want a green result to mean something was measured.
 
 ### REQ-CRAFT-009 · Control states are told apart
 
-Priority: should · Milestone: M145 · State: planned
+Priority: should · Milestone: M145 · State: built
 
 As a keyboard or pointer user, I want to see which control is hovered, pressed, selected, focused or disabled.
 
@@ -177,7 +177,7 @@ As a keyboard or pointer user, I want to see which control is hovered, pressed, 
 
 ### REQ-CRAFT-010 · The palette can be seen before it is chosen
 
-Priority: should · Milestone: M145 · State: planned
+Priority: should · Milestone: M145 · State: built
 
 As a person choosing, I want to see alerts, buttons and text in each option, and each simulated vision.
 
@@ -185,7 +185,7 @@ As a person choosing, I want to see alerts, buttons and text in each option, and
 
 ### REQ-CRAFT-011 · A high-contrast theme
 
-Priority: should · Milestone: M145 · State: planned
+Priority: should · Milestone: M145 · State: built
 
 As a person who needs strong contrast, I want a theme made for it.
 
@@ -278,7 +278,7 @@ As a reviewer, I want the third simulation to rest on a method made for it.
 
 ### REQ-CRAFT-030 · A style is a recipe with limits
 
-Priority: must · Milestone: M147 · State: planned
+Priority: must · Milestone: M147 · State: built
 
 As a developer, I want a visual style as something I can apply and check.
 
@@ -287,7 +287,7 @@ As a developer, I want a visual style as something I can apply and check.
 
 ### REQ-CRAFT-031 · The glassmorphism recipe
 
-Priority: must · Milestone: M147 · State: planned
+Priority: must · Milestone: M147 · State: built
 
 As a designer who wants frosted glass, I want it readable over any content.
 
@@ -296,7 +296,7 @@ As a designer who wants frosted glass, I want it readable over any content.
 
 ### REQ-CRAFT-032 · Text on glass is checked against the worst background
 
-Priority: must · Milestone: M147 · State: planned
+Priority: must · Milestone: M147 · State: built
 
 As a reader, I want text on glass to pass whatever scrolls under it.
 
@@ -306,7 +306,7 @@ As a reader, I want text on glass to pass whatever scrolls under it.
 
 ### REQ-CRAFT-033 · A person who asked for less gets less
 
-Priority: must · Milestone: M147 · State: planned
+Priority: must · Milestone: M147 · State: built
 
 As a person who turned on reduced transparency, reduced motion or forced colours, I want the style to obey.
 
@@ -570,7 +570,7 @@ As a person who asks for design inside one program, I want an agent that answers
 
 ### REQ-CRAFT-100 · The ratio is compared before it is rounded
 
-Priority: must · Milestone: M151 · State: planned
+Priority: must · Milestone: M151 · State: built
 
 `design-tokens: check-token-contrast.mjs`. A pair just under the limit passes: the ratio is rounded to two decimals and then compared.
 
@@ -578,7 +578,7 @@ Priority: must · Milestone: M151 · State: planned
 
 ### REQ-CRAFT-101 · Transparency is measured, not ignored
 
-Priority: must · Milestone: M151 · State: planned
+Priority: must · Milestone: M151 · State: built
 
 `design-tokens: check-token-contrast.mjs`. The alpha of a colour is dropped, so faint text passes.
 
@@ -586,7 +586,7 @@ Priority: must · Milestone: M151 · State: planned
 
 ### REQ-CRAFT-102 · Nothing measured is never a pass
 
-Priority: must · Milestone: M151 · State: planned
+Priority: must · Milestone: M151 · State: built
 
 `design-tokens: check-token-contrast.mjs`. An empty pair list, or `--theme` with a misspelt name, checks nothing and exits 0.
 
@@ -594,7 +594,7 @@ Priority: must · Milestone: M151 · State: planned
 
 ### REQ-CRAFT-103 · The checker runs from any path
 
-Priority: must · Milestone: M151 · State: planned
+Priority: must · Milestone: M151 · State: built
 
 `design-tokens: check-token-contrast.mjs`. Copied to a path with a space, or reached through a symbolic link, the script does nothing, prints nothing and exits 0.
 
@@ -602,7 +602,7 @@ Priority: must · Milestone: M151 · State: planned
 
 ### REQ-CRAFT-104 · A dark block in a media query is the dark theme
 
-Priority: must · Milestone: M151 · State: planned
+Priority: must · Milestone: M151 · State: built
 
 `design-tokens: check-token-contrast.mjs`. Values inside `@media (prefers-color-scheme: dark)` overwrite the light ones, and `:root:not([data-theme='light'])`, the form the skill recommends, is read as the light theme. The light theme is then never measured.
 
@@ -610,7 +610,7 @@ Priority: must · Milestone: M151 · State: planned
 
 ### REQ-CRAFT-105 · A commented-out SCSS line is not a token
 
-Priority: must · Milestone: M151 · State: planned
+Priority: must · Milestone: M151 · State: built
 
 `design-tokens: check-token-contrast.mjs`. `// --fg: #000;` replaces the real value.
 
@@ -618,7 +618,7 @@ Priority: must · Milestone: M151 · State: planned
 
 ### REQ-CRAFT-106 · Theme completeness is a tested command
 
-Priority: must · Milestone: M151 · State: planned
+Priority: must · Milestone: M151 · State: built
 
 `design-tokens: references/theming.md`. The published one-liner never reports a missing token: the shell removes its inner quotes, so its base list is empty.
 
@@ -626,7 +626,7 @@ Priority: must · Milestone: M151 · State: planned
 
 ### REQ-CRAFT-107 · Current colour syntax is read
 
-Priority: should · Milestone: M151 · State: planned
+Priority: should · Milestone: M151 · State: built
 
 `design-tokens: check-token-contrast.mjs`. `oklch()`, `oklab()` and most named colours end as "unparseable".
 
@@ -634,7 +634,7 @@ Priority: should · Milestone: M151 · State: planned
 
 ### REQ-CRAFT-108 · Forced colours and focus advice follow the specifications
 
-Priority: should · Milestone: M151 · State: planned
+Priority: should · Milestone: M151 · State: built
 
 `design-tokens: references`. The forced-colours example opts the button out with `forced-color-adjust: none`, and the contrast page cites SC 2.4.11, which is about a focused element being hidden.
 
@@ -658,7 +658,7 @@ Priority: should · Milestone: M151 · State: planned
 
 ### REQ-CRAFT-111 · It hands colour choice to the palette skill
 
-Priority: must · Milestone: M151 · State: planned
+Priority: must · Milestone: M151 · State: built
 
 `design-tokens: SKILL.md`. It refuses to choose colours and names nobody who does.
 
@@ -674,7 +674,7 @@ Priority: must · Milestone: M151 · State: planned
 
 ### REQ-CRAFT-113 · The audit uses the colour checks
 
-Priority: must · Milestone: M151 · State: planned
+Priority: must · Milestone: M151 · State: built
 
 `audit-accessibility: SKILL.md step 7`. Contrast is computed by hand, with a snippet that rounds, and colour-only states are left to the eye.
 
@@ -682,7 +682,7 @@ Priority: must · Milestone: M151 · State: planned
 
 ### REQ-CRAFT-114 · The usability review uses the state check
 
-Priority: should · Milestone: M151 · State: planned
+Priority: should · Milestone: M151 · State: built
 
 `ux-review: SKILL.md step 3`. Consistency and system status are judged with no look at what the state colours say.
 
@@ -706,7 +706,7 @@ Priority: should · Milestone: M151 · State: planned
 
 ### REQ-CRAFT-117 · Signal inputs are detected
 
-Priority: must · Milestone: M151 · State: planned
+Priority: must · Milestone: M151 · State: built
 
 `angular-component: SKILL.md probe E`. The search has an unbalanced parenthesis, so `grep` fails and the count is always 0. A project that uses `input()` then gets decorators.
 
@@ -714,7 +714,7 @@ Priority: must · Milestone: M151 · State: planned
 
 ### REQ-CRAFT-118 · The test command follows the project
 
-Priority: should · Milestone: M151 · State: planned
+Priority: should · Milestone: M151 · State: built
 
 `angular-engineer`. It always runs Karma with `--browsers=ChromeHeadless`. Vitest is now the default runner of new projects, with Karma still supported.
 
@@ -738,7 +738,7 @@ Priority: should · Milestone: M151 · State: planned
 
 ### REQ-CRAFT-121 · The clause numbers of EN 301 549 are right
 
-Priority: must · Milestone: M151 · State: planned
+Priority: must · Milestone: M151 · State: built
 
 `accessibility-engineer`. It says clause 9.2 covers "the Level AA set as a whole". In V3.2.1 clause 9.2 is "Operable"; the conformance requirements are 9.6.
 
@@ -746,7 +746,7 @@ Priority: must · Milestone: M151 · State: planned
 
 ### REQ-CRAFT-122 · The size gate fails when there is nothing to weigh
 
-Priority: must · Milestone: M151 · State: planned
+Priority: must · Milestone: M151 · State: built
 
 `frontend-performance-engineer`. On an empty or wrong directory it prints 0 kB and exits 0, and it ignores files in subdirectories.
 
@@ -754,7 +754,7 @@ Priority: must · Milestone: M151 · State: planned
 
 ### REQ-CRAFT-123 · Colour and style requests reach someone
 
-Priority: should · Milestone: M151 · State: planned
+Priority: should · Milestone: M151 · State: built
 
 `ux-architect`. It declares visual language "out of Foundry's scope", which is no longer true.
 
@@ -762,9 +762,9 @@ Priority: should · Milestone: M151 · State: planned
 
 ### REQ-CRAFT-124 · The Lighthouse gate asserts audits that exist
 
-Priority: should · Milestone: M151 · State: planned
+Priority: should · Milestone: M151 · State: built
 
-`frontend-performance-engineer`. Its sample asserts `uses-responsive-images` and `server-response-time`, which Lighthouse 13 folded into insight audits. The page itself warns that a wrong id asserts nothing.
+`frontend-performance-engineer`. Its sample asserts `uses-responsive-images`, which Lighthouse 13 removed in favour of `image-delivery-insight`. The page itself warns that a wrong id asserts nothing.
 
 - **Check:** the sample holds no removed id without its version
 
@@ -802,31 +802,31 @@ before the change and passes after it, or, for wording, fails if the old wording
 
 | Req | Asset | What is weak | Evidence | Improvement | Acceptance check | Milestone | State |
 |---|---|---|---|---|---|---|---|
-| 100 | `design-tokens: check-token-contrast.mjs` | A pair just under the limit passes: the ratio is rounded to two decimals and then compared. | `#6c7b67` on white is 4.4999996:1 and was printed as 4.5 and "pass"; Understanding SC 1.4.3 forbids rounding | Compare the exact ratio; print enough decimals to show the failure | the pair fails and the printed value is below 4.5 | M151 | planned |
-| 101 | `design-tokens: check-token-contrast.mjs` | The alpha of a colour is dropped, so faint text passes. | `rgb(0 0 0 / .3)` on white: passed as 21:1; composited it is 2.13:1 | Composite the text over its background; a background that is itself transparent is "not measured" unless the pair names what is under it | the pair fails with its true ratio; a transparent background exits 2 | M151 | planned |
-| 102 | `design-tokens: check-token-contrast.mjs` | An empty pair list, or `--theme` with a misspelt name, checks nothing and exits 0. | two fixtures: "pairs checked: 0", exit 0 | Exit 2 and say what was not measured; also for a missing file and a colour that cannot be read | each fixture exits 2 | M151 | planned |
-| 103 | `design-tokens: check-token-contrast.mjs` | Copied to a path with a space, or reached through a symbolic link, the script does nothing, prints nothing and exits 0. | the same failing file: exit 0 from `with space/` and from a link | Compare real file paths | both paths report the failure and exit 1 | M151 | planned |
-| 104 | `design-tokens: check-token-contrast.mjs` | Values inside `@media (prefers-color-scheme: dark)` overwrite the light ones, and `:root:not([data-theme='light'])`, the form the skill recommends, is read as the light theme. The light theme is then never measured. | light text `#eeeeee` on white passed with both forms | Read nested blocks; give the media query a theme of its own; read `:not()` as an exclusion | both forms report the light failure | M151 | planned |
-| 105 | `design-tokens: check-token-contrast.mjs` | `// --fg: #000;` replaces the real value. | fixture: exit 0 on a failing pair | Drop line comments, without touching `//` inside `url()` | the fixture exits 1 | M151 | planned |
-| 106 | `design-tokens: references/theming.md` | The published one-liner never reports a missing token: the shell removes its inner quotes, so its base list is empty. | a theme lacking one of two tokens: "not overridden: 0", exit 0 | `--complete` on the checker, with exit codes; the one-liner is removed | the fixture names the missing token and exits 1 | M151 | planned |
-| 107 | `design-tokens: check-token-contrast.mjs` | `oklch()`, `oklab()` and most named colours end as "unparseable". | fixture with `oklch(0.6 0.1 250)` | Read `oklch()`, `oklab()` and the named colours of CSS Color 4; anything else is "not measured" | fixtures for each form | M151 | planned |
-| 108 | `design-tokens: references` | The forced-colours example opts the button out with `forced-color-adjust: none`, and the contrast page cites SC 2.4.11, which is about a focused element being hidden. | CSS Color Adjustment 1 §3.2; WCAG 2.2 SC 2.4.11 and 1.4.11 | Use system colours and leave the adjustment on; cite SC 1.4.11 and 2.4.7 | a test that fails if either sentence returns | M151 | planned |
+| 100 | `design-tokens: check-token-contrast.mjs` | A pair just under the limit passes: the ratio is rounded to two decimals and then compared. | `#6c7b67` on white is 4.4999996:1 and was printed as 4.5 and "pass"; Understanding SC 1.4.3 forbids rounding | Compare the exact ratio; print enough decimals to show the failure | the pair fails and the printed value is below 4.5 | M151 | fixed here |
+| 101 | `design-tokens: check-token-contrast.mjs` | The alpha of a colour is dropped, so faint text passes. | `rgb(0 0 0 / .3)` on white: passed as 21:1; composited it is 2.10:1 | Composite the text over its background; a background that is itself transparent is "not measured" unless the pair names what is under it | the pair fails with its true ratio; a transparent background exits 2 | M151 | fixed here |
+| 102 | `design-tokens: check-token-contrast.mjs` | An empty pair list, or `--theme` with a misspelt name, checks nothing and exits 0. | two fixtures: "pairs checked: 0", exit 0 | Exit 2 and say what was not measured; also for a missing file and a colour that cannot be read | each fixture exits 2 | M151 | fixed here |
+| 103 | `design-tokens: check-token-contrast.mjs` | Copied to a path with a space, or reached through a symbolic link, the script does nothing, prints nothing and exits 0. | the same failing file: exit 0 from `with space/` and from a link | Compare real file paths | both paths report the failure and exit 1 | M151 | fixed here |
+| 104 | `design-tokens: check-token-contrast.mjs` | Values inside `@media (prefers-color-scheme: dark)` overwrite the light ones, and `:root:not([data-theme='light'])`, the form the skill recommends, is read as the light theme. The light theme is then never measured. | light text `#eeeeee` on white passed with both forms | Read nested blocks; give the media query a theme of its own; read `:not()` as an exclusion | both forms report the light failure | M151 | fixed here |
+| 105 | `design-tokens: check-token-contrast.mjs` | `// --fg: #000;` replaces the real value. | fixture: exit 0 on a failing pair | Drop line comments, without touching `//` inside `url()` | the fixture exits 1 | M151 | fixed here |
+| 106 | `design-tokens: references/theming.md` | The published one-liner never reports a missing token: the shell removes its inner quotes, so its base list is empty. | a theme lacking one of two tokens: "not overridden: 0", exit 0 | `--complete` on the checker, with exit codes; the one-liner is removed | the fixture names the missing token and exits 1 | M151 | fixed here |
+| 107 | `design-tokens: check-token-contrast.mjs` | `oklch()`, `oklab()` and most named colours end as "unparseable". | fixture with `oklch(0.6 0.1 250)` | Read `oklch()`, `oklab()` and the named colours of CSS Color 4; anything else is "not measured" | fixtures for each form | M151 | fixed here |
+| 108 | `design-tokens: references` | The forced-colours example opts the button out with `forced-color-adjust: none`, and the contrast page cites SC 2.4.11, which is about a focused element being hidden. | CSS Color Adjustment 1 §3.2; WCAG 2.2 SC 2.4.11 and 1.4.11 | Use system colours and leave the adjustment on; cite SC 1.4.11 and 2.4.7 | a test that fails if either sentence returns | M151 | fixed here |
 | 109 | `design-tokens: SKILL.md` | The skill asks for five adoption rates; its commands give totals that cannot produce them, and read only `.css`, `.scss` and `.html`. | exit criterion 2 against Mode 1, read 2026-12-17 | A script that counts tokens and literals for colour, spacing, radius, shadow and motion, in CSS, SCSS, Less, Vue, Svelte, JSX and CSS-in-JS | five rates on a mixed fixture; exit 2 with no readable style | M151 | planned |
 | 110 | `design-tokens: SKILL.md` | It is written for Angular: `src/app` in four exit criteria, one wiring chapter. | search for `src/app` and `Angular` | Paths as a parameter; the Angular chapter stays as one of several | a fixture project without `src/app` completes each command | M151 | planned |
-| 111 | `design-tokens: SKILL.md` | It refuses to choose colours and names nobody who does. | "that is a design decision" | Point to `design-palette` and read its output | the link exists and the palette manifest passes the checker | M151 | planned |
+| 111 | `design-tokens: SKILL.md` | It refuses to choose colours and names nobody who does. | "that is a design decision" | Point to `design-palette` and read its output | the link exists and the palette manifest passes the checker | M151 | fixed here |
 | 112 | `audit-accessibility: SKILL.md step 3` | It searches `.html` for `(click)` only. On a React, Vue or Svelte project it finds nothing, which reads as clean. With no `src/` it prints an error and continues. | `<div onClick>` in a `.jsx` file: no line, exit 0 | One script for HTML, JSX, TSX, Vue, Svelte and Angular templates, with exit codes | the same defect in five syntaxes is found five times; no readable file exits 2 | M151 | planned |
-| 113 | `audit-accessibility: SKILL.md step 7` | Contrast is computed by hand, with a snippet that rounds, and colour-only states are left to the eye. | `references/manual-checks.md` §5 | Use the contrast checker, the palette checker and the glass checker when tokens exist; the snippet no longer rounds | the step names the three commands; the snippet gives 4.499 as a fail | M151 | planned |
-| 114 | `ux-review: SKILL.md step 3` | Consistency and system status are judged with no look at what the state colours say. | steps 2 and 3 | Heuristics 1 and 4 run the palette checker when a palette file exists | the step names the command and how a finding maps to severity | M151 | planned |
+| 113 | `audit-accessibility: SKILL.md step 7` | Contrast is computed by hand, with a snippet that rounds, and colour-only states are left to the eye. | `references/manual-checks.md` §5 | Use the contrast checker, the palette checker and the glass checker when tokens exist; the snippet no longer rounds | the step names the three commands; the snippet gives 4.499 as a fail | M151 | fixed here |
+| 114 | `ux-review: SKILL.md step 3` | Consistency and system status are judged with no look at what the state colours say. | steps 2 and 3 | Heuristics 1 and 4 run the palette checker when a palette file exists | the step names the command and how a finding maps to severity | M151 | fixed here |
 | 115 | `ux-review: SKILL.md step 2` | Every command reads Angular routes, forms and dialogs under `src/app`. | `SKILL.md` lines 76 to 81, `task-based-protocol.md` lines 82 to 107 | Route and form detection for file-based routers, React, Vue and server templates, through the stack detector of M94 | the step table is filled for one fixture in each of three stacks | M151 | planned |
 | 116 | `ux-review: SKILL.md step 7` | The rule is "applied mechanically, no discretion" and the script checks only the length of one field. | the script in step 7 | Recompute the verdict from the findings and compare | a `pass` with a critical finding exits 1 | M151 | planned |
-| 117 | `angular-component: SKILL.md probe E` | The search has an unbalanced parenthesis, so `grep` fails and the count is always 0. A project that uses `input()` then gets decorators. | "parentheses not balanced", 0 for a file that has both | A correct expression, as in `detection-probes.md` | the command of the skill, run on a fixture, prints 1 | M151 | planned |
-| 118 | `angular-engineer` | It always runs Karma with `--browsers=ChromeHeadless`. Vitest is now the default runner of new projects, with Karma still supported. | angular.dev, "Testing" and "Migrating from Karma to Vitest", 2026-12-17 | Read the runner from the workspace file and use its command | the agent text holds no fixed browser flag outside the Karma case | M151 | planned |
+| 117 | `angular-component: SKILL.md probe E` | The search has an unbalanced parenthesis, so `grep` fails and the count is always 0. A project that uses `input()` then gets decorators. | "parentheses not balanced", 0 for a file that has both | A correct expression, as in `detection-probes.md` | the command of the skill, run on a fixture, prints 1 | M151 | fixed here |
+| 118 | `angular-engineer` | It always runs Karma with `--browsers=ChromeHeadless`. Vitest is now the default runner of new projects, with Karma still supported. | angular.dev, "Testing" and "Migrating from Karma to Vitest", 2026-12-17 | Read the runner from the workspace file and use its command | the agent text holds no fixed browser flag outside the Karma case | M151 | fixed here |
 | 119 | `angular-engineer, frontend-performance-engineer, accessibility-engineer` | Three of the five frontend assets assume Angular. A React or Vue project gets Angular file names and `ng` commands. | descriptions and exit criteria | Split what holds for any stack from what is Angular; the stack parts come from the packs of M104 and the stack milestones of Phase 4 | a routing test: a React accessibility request gets no Angular instruction | M151 | planned |
 | 120 | `frontend-performance-engineer` | No budget for blur, layers or animation. | its budget tables | A frame budget, fed by REQ-CRAFT-034 | a page over the budget is a finding | M151 | planned |
-| 121 | `accessibility-engineer` | It says clause 9.2 covers "the Level AA set as a whole". In V3.2.1 clause 9.2 is "Operable"; the conformance requirements are 9.6. | EN 301 549 V3.2.1, contents and pp. 45 to 51 | Correct the sentence and name the version read | a test that fails if the old sentence returns | M151 | planned |
-| 122 | `frontend-performance-engineer` | On an empty or wrong directory it prints 0 kB and exits 0, and it ignores files in subdirectories. | run on an empty directory: exit 0 | Walk the tree; no JavaScript found is exit 2 | the gate, taken from the page and run: 0, 1 and 2 | M151 | planned |
-| 123 | `ux-architect` | It declares visual language "out of Foundry's scope", which is no longer true. | its scope table | Point to `design-palette` and `apply-visual-style`; model and effort unchanged | the table names both skills | M151 | planned |
-| 124 | `frontend-performance-engineer` | Its sample asserts `uses-responsive-images` and `server-response-time`, which Lighthouse 13 folded into insight audits. The page itself warns that a wrong id asserts nothing. | "What is new in Lighthouse 13" | Assert the current ids, and say which belong to which major version | the sample holds no removed id without its version | M151 | planned |
+| 121 | `accessibility-engineer` | It says clause 9.2 covers "the Level AA set as a whole". In V3.2.1 clause 9.2 is "Operable"; the conformance requirements are 9.6. | EN 301 549 V3.2.1, contents and pp. 45 to 51 | Correct the sentence and name the version read | a test that fails if the old sentence returns | M151 | fixed here |
+| 122 | `frontend-performance-engineer` | On an empty or wrong directory it prints 0 kB and exits 0, and it ignores files in subdirectories. | run on an empty directory: exit 0 | Walk the tree; no JavaScript found is exit 2 | the gate, taken from the page and run: 0, 1 and 2 | M151 | fixed here |
+| 123 | `ux-architect` | It declares visual language "out of Foundry's scope", which is no longer true. | its scope table | Point to `design-palette` and `apply-visual-style`; model and effort unchanged | the table names both skills | M151 | fixed here |
+| 124 | `frontend-performance-engineer` | Its sample asserts `uses-responsive-images`, which Lighthouse 13 removed in favour of `image-delivery-insight`. The page itself warns that a wrong id asserts nothing. | "What is new in Lighthouse 13"; the file is gone from the 13.9.0 source, while `server-response-time` is still there | Assert the current ids, and say which belong to which major version | the sample holds no removed id without its version | M151 | fixed here |
 | 125 | `solution-architect, integration-architect` | Both say it is not theirs, and name nobody. | their "does not cover" lists | Point to the chooser of M150 when it ships; no change of model or effort | a routing test after M150 | M151 | planned |
 | 126 | `audit-accessibility, accessibility-engineer` | Both are done by hand with a console snippet; the result is typed in. | steps 4 and 5 | Use the page check of M148 when a browser exists | the audit record cites the check's output | M151 | planned |
 | 127 | `angular-component` | It creates a component without asking whether one exists. | steps 0 to 2 | Run the search of REQ-CRAFT-050 as the first probe | a fixture with the same component under another name is reported | M151 | planned |

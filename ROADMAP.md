@@ -12,7 +12,8 @@ the work behind a market-validation track. Revision 2e (2026-12-08) makes the re
 three analysed catalogues, two benchmarks and an external review Foundry's own, and removes the
 dependency on `superpowers`. Revision 2g (2026-12-08) turns the six consulting-firm analyses into
 the firm layer and the department milestones M110 to M134. Revision 2f (2026-12-08) records the decisions the maintainer took on
-what 2e had left open. Each is listed in §11.
+what 2e had left open. Revision 2n (2026-12-17) adds visual design and engineering craft (M145 to M151).
+Each is listed in §11.
 
 **Revision 2d, 2026-12-05: validation first, then breadth.** The maintainer's decisions D22–D25
 (§7.2) set the headline (**"rules applied, not suggested"**), put three plugins on the first
@@ -81,6 +82,14 @@ questions it raised (revision 2g-a): **industries are packs, with two department
 is not created now (D44); and **ADR-0005, security levels, is accepted** with its twelve answers,
 so M97 no longer waits on it (D45). What is still open is in §7.2.
 
+**Revision 2n, 2026-12-17: visual design and engineering craft.** The maintainer named palettes for logos
+and alerts, colour coding, glassmorphism, mobile first, reusable code and advanced patterns (D120), and
+asked that the existing assets be strengthened (D121). Seven milestones, M145 to M151, hold them (§5.20),
+all inside `foundry-dev`; the 81 requirements are in
+[`docs/requirements/design-and-craft.md`](docs/requirements/design-and-craft.md). What the planner assumed
+is in questions Q180 to Q185. Ids M137 to M144 and revisions 2j to 2m are used or reserved by other
+branches of the same day.
+
 **Status by exit-criteria checkboxes** (recounted on 2026-12-08 by command over every `- [x]` and
 `- [ ]` in each §5 section, milestone boxes and gate boxes together; the rule is: a line that
 starts, after optional spaces, with `- [x]` or `- [ ]`, counted under the `### 5.n` heading it
@@ -94,6 +103,7 @@ follows; recount with the same rule at each release). No tick state changed in r
 | **Revision 2e milestones** (§5.14, M92–M110) | 7 of 184 | 4% | M92–M104, M106, M107 and M110 are current work (D26, D31, D39; the start-now table, §5.14.1); M108 follows M107's token measurement; M105 (pilot harness) does not start (D54); M109 starts with M107 and M108 (D92); 140 boxes at revision 2e; 2 added to M95 (D34) and 18 on M109 (D32) in 2f Revision 2g filled M110 with 8 boxes. |
 | **Revision 2g milestones** (§5.15, M111–M134) | 0 of 135 | 0% | the firm layer (M111–M114) and the departments (M115–M134), all current work (D38, D39); every department depends on the firm layer, and the firm layer on M82, M93, M94, M95, M101 and M103 |
 | **Revision 2i milestones** (§5.16, M135–M136) | 0 of 10 | 0% | added by revision 2i (D84, D81); when they start is Q152 |
+| **Revision 2n milestones** (§5.20, M145–M151) | 0 of 49 | 0% | added by revision 2n (D120, D121); part of M145, M147 and M151 is built on a branch; when the rest starts is Q180 |
 | Phase 2 · Business departments | 0 of 77 | 0% | current work since D39 (revision 2f); until then it waited on the Track V gate (D24) |
 | Phase 3 · Security and infrastructure | 0 of 38 | 0% | current work since D39 (revision 2f) |
 | Phase 4 · Stacks and mobile | 0 of 29 | 0% | current work since D39 (revision 2f) |
@@ -101,7 +111,7 @@ follows; recount with the same rule at each release). No tick state changed in r
 | Phase 6 · Stabilisation | 0 of 5 | 0% | |
 | Track E · Real-world evidence | 1 of 9 | 11% | E3 met |
 | `1.0.0` | 0 of 6 | 0% | |
-| **All of §5** | 87 of 762 | 11% | 74 of 374 at revision 2d; 74 of 558 at revision 2e; 81 of 586 once the M95 version-preflight box and M82's six boxes were ticked, recounted on 2026-12-08 81 of 730 after revision 2g added 144 boxes (8 on M110, 136 in §5.15). 81 of 762 after revision 2i: 24 boxes added to 18 milestones, 10 in §5.16, and 2 removed (M112, M132; D55). |
+| **All of §5** | 87 of 811 | 11% | 74 of 374 at revision 2d; 74 of 558 at revision 2e; 81 of 586 once the M95 version-preflight box and M82's six boxes were ticked, recounted on 2026-12-08 81 of 730 after revision 2g added 144 boxes (8 on M110, 136 in §5.15). 81 of 762 after revision 2i: 24 boxes added to 18 milestones, 10 in §5.16, and 2 removed (M112, M132; D55). 87 of 811 after revision 2n added 49 boxes in §5.20. |
 
 
 ---
@@ -192,7 +202,7 @@ enforced. A protocol change that needed 121 hand edits reached none of them.
 
 ## How to read this roadmap
 
-- **Milestone IDs are stable.** `M01`–`M134`, `E1`–`E9` and `V1`–`V12` are never renumbered or reused. A
+- **Milestone IDs are stable.** `M01`–`M151`, `E1`–`E9` and `V1`–`V12` are never renumbered or reused. A
   milestone that dies moves to [§9 Not now](#9-not-now) with its reason. It is not deleted.
 - **Version numbers are targets, not identities.** Each milestone reached is a patch release, and
   so is every real, verified improvement that is not on this list. An unplanned fix therefore takes
@@ -220,6 +230,9 @@ enforced. A protocol change that needed 121 hand edits reached none of them.
   departments.** M110, the first firm-layer milestone, is in §5.14, where revision 2f reserved
   it. Each ends with a **Boundary** line. Requirement ids of the form `REQ-CONS-…` are indexed in
   `docs/requirements/consulting-register.md`.
+
+- **§5.16 holds the milestones revision 2i added (M135–M136), and §5.20 those of revision 2n (M145–M151).**
+  Requirement ids of the form `REQ-CRAFT-…` are in `docs/requirements/design-and-craft.md`.
 
 - **§5.14 holds the milestones revisions 2e and 2f added (M92–M110).** They are not a track and
   have no gate and no minor of their own. Their targets read "unassigned" with the decision that
@@ -366,6 +379,16 @@ Corrections applied to those inputs before planning:
   `eu-aiact-literacy` uses the pre-Omnibus Art. 4 wording ("ensure a sufficient level"). The
   amended text reads "take measures to support … does not require … to guarantee any specific
   level" (research-04 R-OMNI, `high`).
+
+Inputs added by revision 2n (2026-12-17):
+
+| Input | Source read | Status |
+|---|---|---|
+| Requirements | two statements of the maintainer, relayed by the coordinator with their wording | recorded as D120 and D121; the 81 requirements drawn from them are in `docs/requirements/design-and-craft.md` |
+| What exists | ten assets of `foundry-dev`, their scripts run on fixtures; a search of `release/0.3.2` for each thing named; M94, M104, M107, M115, M128, M135, M136 and §9 in this file | read on 2026-12-17 |
+| Standards and sources | WCAG 2.2, CSS Color 4, Filter Effects 2, Media Queries 5, CSS Color Adjustment 1, the publication behind the colour-vision matrices, and the others listed with their links in the requirements file | opened on 2026-12-17 |
+| Capacity | unchanged: one maintainer with an agent fleet; no throughput baseline | **still missing as throughput**; no hours or dates are derived |
+
 
 ---
 
@@ -654,7 +677,7 @@ All of these are `stable` from M11.
 |---|---|---|---|
 | `foundry-core` | Foundry itself (kernel) | `strike.v1`, `signal.v1`, `change-impact.v1`, `check-result.v1`, `engagement.v1`, `pack.v2` loader, check runner, stdlib parsers, scale profiles, connector tiers, PowerShell and engagement gates, install state | Every plugin depends on these, and a gate must not disappear when a vertical is disabled. |
 | `foundry-research` | research / discovery | the research-first task of every under-researched domain (M22, M26, M33, M49) | `domain-researcher` and `evidence-verifier` already own the protocol. |
-| `foundry-dev` | application engineer | React/Next.js, Node/TypeScript backend, Go, .NET/C#, JVM beyond Spring (Kotlin, Quarkus, Micronaut, Jakarta EE), Python gaps | The same engineer who uses `spring-engineer` and `angular-engineer` writes these. Application security (`appsec-reviewer`, `security-architect`, `supply-chain-guardian`) stays here because it reviews code. |
+| `foundry-dev` | application engineer | React/Next.js, Node/TypeScript backend, Go, .NET/C#, JVM beyond Spring (Kotlin, Quarkus, Micronaut, Jakarta EE), Python gaps; palettes, visual styles, mobile-first checks, reuse and the choice of a software pattern (M145 to M151, revision 2n) | The same engineer who uses `spring-engineer` and `angular-engineer` writes these. Application security (`appsec-reviewer`, `security-architect`, `supply-chain-guardian`) stays here because it reviews code. |
 | `foundry-quality` | QA / SRE | the `sre-planner` reconciliation with RFC 3227; restore-drill SLOs | Unchanged owner. Incident *forensics* moves to `foundry-security`. |
 | `foundry-ai` | AI engineer | the lateral-protocol eval (`llm-evaluator`) | Unchanged. |
 | `foundry-data` | data scientist | — | Unchanged. |
@@ -1915,6 +1938,7 @@ It shipped:
 | **Revision 2e milestones** (§5.14) | no gate and no minor of their own; patches | M92–M110 | Independence from superpowers and a Foundry-owned discipline pipeline; verification receipts and a stack-aware completion gate; a version preflight, configuration for teams and a hook registry; an agent-surface scanner in code; security levels per category; the user's own rules enforced; signed provenance; gate telemetry and runtime cost; orchestration that stops safely; learning inside the one memory model; catalogue quality gates; then, after the Track V gate, stack packs, a pilot harness and the business shared context (D26–D29); and a project-graph plugin, `foundry-graph`: its first slice now (M107), the rest after its token measurement (M108), and the capabilities the analysis had declined, with consented sending (M109) (D31, D32); and the operating model of the departments, filled by revision 2g (M110, D38) |
 | **Revision 2g milestones** (§5.15) | no gate and no minor of their own; patches | M111–M134 (with M110, in §5.14) | The firm layer every department needs: the mandate record, the directory of departments with a stated reason per role (the usage signal was withdrawn by D52), cross-department protocol and review chains, the human-decision queue, the professional boundary, evidence-bound work, one obligations calendar, closure. Then the departments: technology, security operations, service management, enterprise platforms, strategy, people, operations and sustainability, finance and accounting, tax, assurance, risk, deals, legal, marketing, sales, customer service, research. Then the industries: the pack mechanism, healthcare, robotics (D38 to D42) |
 | **Revision 2i milestones** (§5.16) | no gate and no minor of their own; patches | M135, M136 | What the analyses declined, entered as requirements (D84), and unattended runs with a pre-authorisation per run (D81). When they start is Q152 |
+| **Revision 2n milestones** (§5.20) | no gate and no minor of their own; patches | M145 to M151 | Visual design and engineering craft: palettes and state colours, visual styles, mobile first, reuse, the choice of a pattern, and the existing frontend assets strengthened (D120, D121). When they start is Q180 |
 | **2. Business departments** | the Phase 2 gate | M66, M18–M33 | Every department as incubating checks: accounting (IT, EU, UK, US), finance, sales, marketing, social, support, HR, procurement, legal, product, strategy, operations |
 | **3. Security and infrastructure** | the Phase 3 gate | M34–M43 | Red team behind `engagement.v1`; blue team, DFIR, Linux, Windows Server, VPS, backup and recovery |
 | **4. Stacks and mobile** | the Phase 4 gate | M44–M54 | Lifecycle data, then React/Next.js, Node, Go, .NET, JVM, Python, Android, iOS, React Native, Flutter, store release |
@@ -5166,6 +5190,12 @@ M101, M103) → M110 → M111 → M114 → any department. **No department can c
 layer, and the firm layer cannot close before those six milestones**, none of which is finished
 on 2026-12-08. D39 lets the work start; it does not shorten this chain.
 
+Revision 2n adds one line:
+
+```
+M145 → M146, M147, M151 ;  M94 → M146, M148, M149 ;  M148 + M149 + M150 + M104 → M151 (last box)
+```
+
 **Size, said plainly.** Revision 2g adds 24 milestones and fills one: 25 in all, with 144 exit
 criteria, on top of the 586 the file already had (730 now, 81 ticked). The designs behind them,
 as the analyses count their own: at least 34 new role agents, 73 skills and 62 checks across the
@@ -5242,6 +5272,7 @@ list afterwards; this file makes no `gh` writes. One GitHub milestone per phase,
 | `Revision 2e — Owned disciplines, evidence and trust` (revision 2e) | create, no due date | one issue per milestone M92–M110, each linking its register clusters; M92, M93, M94, M95 and M100 labelled `priority:p0` (D26, D28, D29); the 2e boxes added to M83–M91, M66, M24–M33, M39 and M71 are added to those milestones' existing issues, not opened as new ones |
 | `Revision 2g — The firm layer and the departments` (revision 2g) | create, no due date | one issue per milestone M111–M134, each linking its register clusters in `docs/requirements/consulting-register.md`; M110 keeps its issue under the revision 2e milestone |
 | `Revision 2i — Declined items and unattended runs` (revision 2i) | create, no due date | one issue per milestone M135–M136 |
+| `Revision 2n — Visual design and engineering craft` (revision 2n) | create, no due date | one issue per milestone M145–M151, each linking `docs/requirements/design-and-craft.md` |
 
 Issue titles take the form `M01 · Truthful surface`, so the stable ID leads. Each issue body links
 to its section in this file and copies its exit-criteria checkboxes. No due dates are set (§10).
@@ -6134,7 +6165,7 @@ every weakness found, with the milestone that removes it or the limit that is pu
 
 This table is the **one place** that says which milestones are current work. It is written to be
 read by a program (the site's roadmap page reads it): **one row per milestone id, every id from
-M01 to M136, no ranges**, and a `State` taken from five values only.
+M01 to M136 and M145 to M151, no ranges**, and a `State` taken from five values only.
 
 - `now`: current work. Whether it is finished is read from its boxes, not from this table.
 - `after-m107-measurement`: starts when M107's token measurement has a run file.
@@ -6147,7 +6178,7 @@ comes first; Phase 6 comes last), which no numbered decision changed. A state sa
 worked on. It does not remove a technical dependency: a `now` milestone still waits for what its
 "Depends on" names (§5.11).
 
-Counted by the script that wrote the table: `now` 128, `later` 5, `open` 2, `after-m107-measurement` 1.
+Counted by the script that wrote the table: `now` 128, `later` 5, `open` 9, `after-m107-measurement` 1.
 
 | Id | State | Decision | Note |
 |---|---|---|---|
@@ -6287,6 +6318,13 @@ Counted by the script that wrote the table: `now` 128, `later` 5, `open` 2, `aft
 | M134 | now | D38, D39 | industries; depends on the firm layer |
 | M135 | open | D84 | added by revision 2i; when it starts is Q152 |
 | M136 | open | D81 | added by revision 2i; when it starts is Q152 |
+| M145 | open | D120, D121 | added by revision 2n; when it starts is Q180 |
+| M146 | open | D120 | added by revision 2n; when it starts is Q180; after M145 |
+| M147 | open | D120 | added by revision 2n; when it starts is Q180; after M145 |
+| M148 | open | D120 | added by revision 2n; when it starts is Q180 |
+| M149 | open | D120 | added by revision 2n; when it starts is Q180 |
+| M150 | open | D120 | added by revision 2n; when it starts is Q180 |
+| M151 | open | D121 | added by revision 2n; when it starts is Q180; its last boxes after M147 to M150 |
 
 The boxes revision 2e added to M66, M24 to M33, M39 and M71 follow their milestones: current work
 since D39.
@@ -9014,6 +9052,273 @@ configuration layers); M111 (the human-decision queue).
 
 **Carries:** REQ-K410B-029, REQ-ECCX-020.
 
+### 5.20 Revision 2n milestones: visual design and engineering craft (M145–M151)
+
+On 2026-12-17 the maintainer named what he keeps needing in his own work: glassmorphism, accessible
+interfaces, mobile first, colour coding, palettes for logos and for every alert, reusable code and
+advanced software patterns; and asked that anything missing be planned in full (D120). He then asked
+that what exists be strengthened too (D121). A search of `release/0.3.2` found that only accessibility
+had an owner. The 81 requirements, with their checks, the audit of ten existing assets and the sources,
+are in [`docs/requirements/design-and-craft.md`](docs/requirements/design-and-craft.md)
+(`REQ-CRAFT-001` to `-127`, with gaps between areas).
+
+**Why `foundry-dev` and not a new plugin.** The test of §3.1 asks whether the person who opens the plugin
+today would run the new check as part of the same job. The person who writes tokens, a component or an
+architecture decision with `foundry-dev` is the one who needs the palette, the recipe, the search and the
+pattern. A new plugin would also split the contrast code, which a plugin cannot import from another.
+`foundry-growth` and the marketing department read the result through the brand kit of M128.
+
+**What other milestones own.**
+
+| Milestone | What it owns, unchanged | What §5.20 takes from it or gives to it |
+|---|---|---|
+| M128 (brand and content) | the brand kit: one file that references the token file and the logos (REQ-CONS-MKT-008) | M145 writes the token file and M146 the logo variants it references; no second brand file and no second check |
+| M104 (stack packs), Phase 4 | what is specific to one framework | M151 splits the frontend assets into what holds everywhere and what moves into a pack |
+| M94 (stack detection) | which stack a project uses | M148, M149 and M151 ask it; they add no second detector |
+| M107 and M108 (the graph) | what depends on what | M149 reads it when it exists, and works without it |
+| M115 and §9 (visual review with screenshots, REQ-ECCS-029, REQ-K410E-023) | judging how a page looks | not brought forward: M148 measures sizes and overflow on a page and judges no picture |
+
+**Order.** M145, then M147 and the defects of M151, then M146, M148, M149 and M150. This is the planner's
+proposal: colour first because three milestones read it, defects early because a check that passes without
+measuring misleads every day. Q180 asks the maintainer.
+
+**Built, not merged.** On 2026-12-17 the branch `work/design-craft` holds the first slice of M145, the
+glass recipe of M147 and the defects and wiring of M151. No box is ticked until the branch is on `main`.
+
+**No asset of these milestones works for one framework only.** What is specific to a stack belongs to its
+pack (M104).
+
+#### M145 · Palettes and state colours, the first slice · target: unassigned (D120, D121; order: Q180)
+
+**Outcome.** By M145, a person with one brand or logo colour gets a complete palette for light, dark
+and high-contrast themes, chosen among measured options, and any existing palette can be checked.
+This is measured by two counts: state pairs compared under simulated colour-vision deficiencies,
+moving from **0** (no asset compared two colours with each other) to **every pair in every theme**; and
+seeds of the fixture sweep whose palette passes both checkers, moving from **not measured** to
+**100%** for each of the three options.
+
+**Scope.** The `design-palette` skill; `generate-palette.mjs`, which turns a seed and optional fixed
+state colours into CSS custom properties, design-token JSON and a manifest; `check-palette.mjs`, which
+measures contrast by role, the distance between states and dependence on colour alone, on this or any
+other palette, with or without CSS; a preview page with no script. It reuses the contrast code of
+`design-tokens`.
+
+**What the user configures:** the seed; state colours that are already fixed; the themes; the strategy; the separation limit (default 0.08, Foundry's own, Q181); the pairs, cues and exemptions in the manifest.
+
+**Exit criteria:**
+
+- [ ] The conversions return the published XYZ and OKLab pairs to three decimals, and 729 sRGB colours survive the round trip unchanged (REQ-CRAFT-001).
+- [ ] For at least 20 seeds, yellow, black, white and mid-grey included, each option passes both checkers in the light, dark and two high-contrast themes, and two runs write the same bytes (REQ-CRAFT-002, -004, -011).
+- [ ] The seed is in the output unchanged; for a yellow seed the report names the role, the ratio reached, the ratio needed and the nearest step that passes, and `--strict` exits 1 (REQ-CRAFT-003).
+- [ ] A red and a green of equal lightness are a finding for simulated deutan vision and not for typical vision; every report says that the simulation is a model and its tritan result an approximation (REQ-CRAFT-005).
+- [ ] A state with no icon, shape or word is a finding; a palette with no cue data exits 2 (REQ-CRAFT-006, -008).
+- [ ] With no choice made, nothing is written; the options differ, and the report gives the numbers to compare them (REQ-CRAFT-007, -010).
+- [ ] There is one implementation of the contrast ratio in the plugin: a test fails when a second appears (REQ-CRAFT-004).
+- [ ] The skill was used on one real project by the maintainer, and what it got wrong is an issue or a line in this milestone's review.
+
+**Owner.** Agents build and review; the maintainer answers the questions of §7.2 that name this milestone.
+**If not met:** the checker ships without the generator, and the skill says that it checks palettes and makes none.
+
+**Agents:** `ux-architect`, `accessibility-engineer`, `test-strategist`.
+
+**Depends on:** nothing outside `foundry-dev`. It comes first because M146, M147 and M151 read its output.
+
+**Carries:** REQ-CRAFT-001 to -011.
+
+#### M146 · The rest of colour: logos, briefs, chart series, domain states · target: unassigned (D120; order: Q180)
+
+**Outcome.** By M146, the colour work that starts from a logo file, from a description or from an
+existing product is covered, and one colour keeps one meaning across a product. This is measured by the
+starting points a palette can be made from, moving from **1** (a colour) to **4** (a colour, a logo
+file, a brief, the colours a product already uses).
+
+**Scope.** Logo variants for light, dark and single-colour use, in SVG; seeds proposed from a brief;
+extraction of the colours a repository uses, in any styling method the extractor lists; categorical,
+sequential and diverging chart series; a map from domain states to the state grammar, and a scan for
+places that break it; a simulation made for tritan vision.
+
+**What the user configures:** the number of chart series; the domain states and their labels; the surfaces a logo may stand on; what the scan reads.
+
+**Exit criteria:**
+
+- [ ] From an SVG logo four variants are written and the original keeps its hash; a raster or a gradient is named as not recoloured (REQ-CRAFT-020).
+- [ ] Each seed proposed from a brief quotes the sentence it answers; an empty brief gives a question, not a palette (REQ-CRAFT-021).
+- [ ] On fixtures in CSS, SCSS, a Tailwind theme and a JavaScript theme object, the extraction lists each distinct colour with its uses; a method it cannot read exits 2 and is named (REQ-CRAFT-022).
+- [ ] A categorical set passes contrast and separation for every pair, or the skill states the number of series it can reach and proposes labels or small multiples (REQ-CRAFT-023).
+- [ ] The scan lists, with `path:line`, a state that uses two tokens and a token that serves two states, on fixtures in two stacks (REQ-CRAFT-024, -025).
+- [ ] The brand kit of M128 points at the files of this work, and a search finds no second palette file (REQ-CRAFT-026).
+- [ ] No output states what a colour means in a culture without a source that was opened (REQ-CRAFT-027).
+- [ ] The tritan simulation reproduces published reference output before the word "approximation" is removed (REQ-CRAFT-028).
+
+**Owner.** Agents build and review; the maintainer answers the questions of §7.2 that name this milestone.
+**If not met:** each starting point ships on its own; the skill lists the ones that exist.
+
+**Agents:** `ux-architect`, `data-analyst` for chart series, `evidence-verifier` for cultural claims.
+
+**Depends on:** M145; M94 for the extraction; M128 for the brand kit, in either order.
+
+**Carries:** REQ-CRAFT-020 to -028.
+
+#### M147 · Visual styles as recipes, glassmorphism first · target: unassigned (D120; order: Q180)
+
+**Outcome.** By M147, a visual style is something a project can apply and check, not a picture to
+imitate. This is measured by recipes whose own code passes their own check, moving from **0** (the word
+glassmorphism was in no asset and no line of this file) to **every recipe listed**.
+
+**Scope.** The `apply-visual-style` skill; the glassmorphism recipe with `check-glass.mjs`, which measures
+text over the darkest and lightest background a translucent surface can meet; then the styles that have
+a real use (Q185), each with the same parts.
+
+**What the user configures:** the backgrounds a surface can meet; the contrast required; whether the product offers its own reduced-transparency setting.
+
+**Exit criteria:**
+
+- [ ] Each recipe has when, when not, tokens, code, fallbacks, cost and check, and its own code passes its check; both are tests (REQ-CRAFT-030, -031).
+- [ ] A tint too thin is a finding that names the smallest opacity that passes; a text colour that some background can match is reported as 1:1 (REQ-CRAFT-032).
+- [ ] A rule with no `@supports`, no reduced-transparency rule, no border or uncontrolled movement is a finding; the recipe says which browsers do not implement the preference (REQ-CRAFT-033).
+- [ ] Frame times with and without the blur are recorded on a throttled profile, and the recipe prints them; without a browser the cost reads "not measured" (REQ-CRAFT-034).
+- [ ] At least two more styles are recipes, and each style that was refused is listed with the reason (REQ-CRAFT-035).
+- [ ] The skill offers the plain version beside the style asked for, with the cost of each (REQ-CRAFT-036, -037).
+
+**Owner.** Agents build and review; the maintainer answers the questions of §7.2 that name this milestone.
+**If not met:** glassmorphism stays the only recipe and the skill says so.
+
+**Agents:** `ux-architect`, `accessibility-engineer`, `frontend-performance-engineer`.
+
+**Depends on:** M145 (surface and text tokens).
+
+**Carries:** REQ-CRAFT-030 to -037.
+
+#### M148 · Mobile first and responsive, checked on a page · target: unassigned (D120; order: Q180)
+
+**Outcome.** By M148, "mobile first" is a set of measurements. This is measured by the criteria that a
+command can measure on a rendered page, of the two that need one (target size, SC 2.5.8; reflow at 320
+CSS pixels, SC 1.4.10), moving from **0** (both are done by hand today) to **2**.
+
+**Scope.** A skill that orders content before layout; static checks for base styles undone by later
+queries, full-screen heights, safe areas and input types, in every template syntax; a page check that
+uses a browser the project already has and installs nothing; guidance on container queries.
+
+**What the user configures:** the widths to measure; the pages; claimed exceptions, each with a reason; whether the project declares another convention than small screens first.
+
+**Exit criteria:**
+
+- [ ] On a fixture page with one target of 20 CSS pixels and one covered by an exception, the first is a finding with its size and the second is listed as an exception (REQ-CRAFT-043).
+- [ ] On a fixture page that scrolls sideways at 320 CSS pixels, the element that causes it is named (REQ-CRAFT-044).
+- [ ] With no browser the static part runs, the rest reads "not measured", and the exit code is 2 (REQ-CRAFT-047).
+- [ ] An email field with no matching type or autofill token is found in HTML, JSX, Vue, Svelte and Angular fixtures (REQ-CRAFT-046).
+- [ ] The order of content is written with a reason for each item before any layout, and each item hidden on small screens says how a phone user reaches it (REQ-CRAFT-040).
+- [ ] Fixed bars without safe-area insets, `100vh` screens and base rules that later queries undo are reported with `path:line` (REQ-CRAFT-041, -042, -045).
+
+**Owner.** Agents build and review; the maintainer answers the questions of §7.2 that name this milestone.
+**If not met:** the static part ships and the page check reads "not measured".
+
+**Agents:** `ux-architect`, `accessibility-engineer`, `e2e-engineer`.
+
+**Depends on:** M94 (which browser tool a project has). It gives its page check to M151.
+
+**Carries:** REQ-CRAFT-040 to -047.
+
+#### M149 · Reuse before writing · target: unassigned (D120; order: Q180)
+
+**Outcome.** By M149, an agent about to write a component, a function or a token is first shown what
+already does the job. This is measured on fixture repositories by the share of planted equivalents that
+the search lists, moving from **0%** (no asset searches before writing) to a figure recorded with its
+misses. The target is set when the first measurement exists.
+
+**Scope.** A search by description or signature; an index built from the inventory of M137 or the graph
+of M107 when they exist; a duplicate detector that also finds copies with renamed identifiers; criteria
+for extracting and for waiting; the interface of a shared component; the path from a folder to a
+published package.
+
+**What the user configures:** the folders that hold shared code; the paths left out; the length under which a copy is not reported; whether the search advises or blocks (it advises until Q183 is answered).
+
+**Exit criteria:**
+
+- [ ] A date formatter planted under another name is in the list with `path:line`; with no match the output says what was searched; an unreadable language exits 2 (REQ-CRAFT-050, -051).
+- [ ] An exact copy and a copy with renamed identifiers are found, two unrelated functions are not, and generated and vendored files are counted apart (REQ-CRAFT-052).
+- [ ] On six written cases, three to extract and three to leave, the skill gives the expected answer with its reason (REQ-CRAFT-053, -054).
+- [ ] The interface template is filled for one component in two frameworks with no term from either (REQ-CRAFT-055).
+- [ ] The path to a shared library states versions, owner, changelog and deprecation at each step (REQ-CRAFT-056).
+- [ ] A change that adds a component names the candidates it found and why it used none (REQ-CRAFT-057).
+
+**Owner.** Agents build and review; the maintainer answers the questions of §7.2 that name this milestone.
+**If not met:** the detector ships alone and the search reads "not measured" for languages it lacks.
+
+**Agents:** `solution-architect`, `ux-architect` for components, `test-strategist`.
+
+**Depends on:** M94; M137 and M107 when they exist, neither of them required.
+
+**Carries:** REQ-CRAFT-050 to -057.
+
+#### M150 · Choosing a software pattern · target: unassigned (D120; order: Q180)
+
+**Outcome.** By M150, a person with a design problem inside or between programs gets the simplest design
+that meets their numbers, with its price, and a check that keeps it true. This is measured by pattern
+families with a complete entry, moving from **1** (integration, in `integration-architect`) to **8**.
+Both architects exclude design inside one process today, so nobody answers that question.
+
+**Scope.** A chooser that starts from forces and quality attributes; a catalogue for object, functional,
+concurrency, architectural, distributed-system, data, front-end state and AI-agent patterns, which
+points to the asset that already owns an entry; recognition of patterns already in the code; the record
+through `write-adr`, with a fitness check.
+
+**What the user configures:** the quality attributes and their numbers; the patterns a project has ruled out.
+
+**Exit criteria:**
+
+- [ ] Asked for a pattern with no forces, the chooser gives none and asks for them (REQ-CRAFT-060).
+- [ ] A catalogue check fails when a family is empty or an entry lacks its force, cost, when not to use it, simpler first step, warning signs or source (REQ-CRAFT-061, -062).
+- [ ] On a fixture in two languages, a repository, an observer and a state machine are listed with `path:line` and marked as a reading (REQ-CRAFT-063).
+- [ ] "No pattern" is among the options every time, and a pattern with one implementation and no second one named is refused (REQ-CRAFT-064).
+- [ ] An accepted choice that is hard to undo has an ADR and one command that was seen to fail when the code stops following it (REQ-CRAFT-065, -066).
+- [ ] The same forces in Python, Go and TypeScript fixtures get the idiom of each language (REQ-CRAFT-067).
+- [ ] A request for design inside one process reaches the chooser (REQ-CRAFT-068).
+
+**Owner.** Agents build and review; the maintainer answers the questions of §7.2 that name this milestone.
+**If not met:** the families that have complete entries ship, and the rest are listed as missing.
+
+**Agents:** `solution-architect`, `integration-architect`, `agent-architect`, `domain-modeler`.
+
+**Depends on:** M149 for the search of existing code. No other milestone.
+
+**Carries:** REQ-CRAFT-060 to -068.
+
+#### M151 · The existing design and frontend assets, strengthened · target: unassigned (D121; order: Q180)
+
+**Outcome.** By M151, no command in the ten audited assets passes without measuring, and what they say
+holds for any stack. This is measured by the open rows of the audit table in
+[`docs/requirements/design-and-craft.md`](docs/requirements/design-and-craft.md), moving from **28** to
+**0**. The audit ran each script on fixtures on 2026-12-17.
+
+**Scope.** Defects first: the contrast checker rounded before comparing, ignored transparency, let a dark
+block overwrite the light theme and exited 0 when it had measured nothing; a probe always counted 0; a
+size gate passed on an empty folder; three facts were wrong. Then gaps: assets that read only Angular
+templates, a usability verdict nobody recomputes, adoption rates that no command produces. No check was
+loosened, no name changed, and no model or effort of an agent changed: that needs an evaluation.
+
+**What the user configures:** the source folders, for the assets that assumed `src/app`.
+
+**Exit criteria:**
+
+- [ ] Each contrast defect of the audit has a test that failed before the fix, and the checker exits 0, 1 and 2 as documented (REQ-CRAFT-100 to -107).
+- [ ] The commands printed in the audited assets are taken out of the page and run by a test, and the corrected facts cannot return (REQ-CRAFT-108, -113, -117, -118, -121, -122, -124).
+- [ ] `design-tokens`, `ux-review`, `audit-accessibility` and `ux-architect` name the palette and style skills and run their checks (REQ-CRAFT-111, -113, -114, -123).
+- [ ] The static accessibility scan finds the same defect in HTML, JSX, Vue, Svelte and Angular fixtures and exits 2 with nothing to read (REQ-CRAFT-112).
+- [ ] Token adoption is measured for five categories on a mixed fixture, and the token and review skills run on a project with no `src/app` (REQ-CRAFT-109, -110, -115).
+- [ ] A usability review that says "pass" with a critical finding is rejected by a program (REQ-CRAFT-116).
+- [ ] A React accessibility request gets no Angular instruction, in a routing test (REQ-CRAFT-119).
+- [ ] Reflow and target size come from the check of M148, the paint budget from M147, the search from M149 and the chooser from M150 (REQ-CRAFT-120, -125, -126, -127).
+
+**Owner.** Agents build and review; the maintainer answers the questions of §7.2 that name this milestone.
+**If not met:** each row left open stays in the audit table and on the limits page (M89).
+
+**Agents:** the owners of each asset, with `test-strategist`.
+
+**Depends on:** the last box on M147 to M150; the stack split on M94 and M104. The rest on nothing.
+
+**Carries:** REQ-CRAFT-100 to -127.
+
 ---
 
 ## 6. Cross-domain link map
@@ -9134,6 +9439,8 @@ bands are re-scored at every phase gate.
 | R50 | no professional reviews a jurisdiction pack or a regulated department before it becomes stable (D55), and the research behind them is desk research (R11, R45) | a stable pack or department states something a practitioner would have corrected | a user relies on wrong regulated guidance that carries a "stable" label | Likely 0.60 | accepted by the maintainer (D55); the "not professional advice" notice and the claims gate (M112); `fact-0006`; each regulated output waits for a person (D51); `evidence-verifier` at the official source before a value becomes data | T24; an issue reporting a wrong value in a stable pack |
 | R51 | a correction becomes a rule automatically after three repeats (D72), and recall indexes raw transcripts (D74) | a mistaken or injected correction is repeated three times, or a transcript that holds a secret is returned by recall | a wrong rule shapes later sessions with no review; private text returns to the context | Possible 0.35 | the rule names its three sessions; the transcript index is local and can be switched off (M102) | a rule whose three sources the maintainer rejects; a recall result that quotes a credential |
 | R52 | revision 2i records 53 decisions in one day, adds three plugins and two milestones, and reverses five earlier limits (the review gate, zero dependencies for one plugin, transcript recall, unattended runs, the declined items) | scope grows again on one reviewer (R1, R34, R43) | review thins; the parity register grows past T17's threshold | Almost certain 0.85 | D53 orders the departments; M135 and M136 have no start until Q152; T2, T16, T17 | the register row count against T17; boxes ticked per release |
+| R60 | a palette that passes the checker is taken as proof that people can tell its states apart (M145) | a product drops the icons because "the colours are certified" | a person misses an error | Possible 0.35 | a state with no cue is a finding; every report says the simulation is a model and that the limit is Foundry's own | a page or an issue that calls a palette certified or accessible on the checker's word |
+| R61 | seven milestones of craft are added while one maintainer reviews everything (R1, R34, R43) | the assets grow faster than they are read | defects of the kind M151 found return | Likely 0.6 | defects come before additions (M151); no new role agent (Q184); each command printed in a page is run by a test | boxes of §5.20 ticked with no run on a real project |
 
 ### 7.2 Maintainer decisions and remaining open questions
 
@@ -9231,6 +9538,8 @@ revision.
 | D97 | Synthetic respondents (maintainer, revision 2i, 2026-12-08) | **May be generated; always labelled synthetic; never mixed with real responses.** Answers part of Q147. | M131 |
 | D98 | The industry list (maintainer, revision 2i, 2026-12-08) | **Open:** more industry packs may be added. Answers part of Q147. | M132 |
 | D99 | Tax (maintainer, revision 2i, 2026-12-08) | **A plugin of its own, not inside `foundry-accounting`.** Its name is not chosen (Q150); until it is, this file calls it the tax plugin. One plugin is added to the eight of D44. Answers part of Q147. | §3.3, M123 |
+| D120 | Design and craft (maintainer, revision 2n, 2026-12-17, relayed by the coordinator) | "Another very important thing I keep meeting in my work, besides glassmorphism, accessible UI and UX, mobile first and so on, is colour coding, the creation of palettes for logos and for all the alerts, reusable code, very advanced software patterns. Are all these in the plugin we are building? If the answer is no, we must plan to include everything." (translated) | M145 to M150, §5.20 |
+| D121 | Existing assets (maintainer, revision 2n, 2026-12-17, relayed by the coordinator) | **Strengthen what is already there:** "Let us also strengthen what is already there." (translated) | M151, §5.20 |
 
 **D47 to D99 (revision 2i)** were decided by the maintainer on 2026-12-08. D47 to D54 are
 answers given earlier that day and not yet written here; the rest are the answers to the open
@@ -9504,6 +9813,12 @@ are questions, and neither is the other. Always write the letter.
 | Q152 | M135 and M136 are added by revision 2i with no start. Do they start now, as D39 starts everything else, or after the milestones they depend on (M95, M101, M111)? | M135, M136, §5.14.1 | The register reconciliation of M135 now; anything paid, outward or unattended after M95 and M111 |
 | Q153 | D53 names eleven departments in its build order. Where do enterprise platforms (M118), people and change (M120), operations and sustainability (M121), risk (M125), deals (M126), customer experience (M130) and research (M131) sit? | §5.14.1, M118 to M131 | Each with the service line D41 puts it in |
 | Q154 | D57 sets V12's ceiling at 5,000 eager tokens. What is the kill figure at the launch commit, which was 1,500 against a ceiling of 1,000? | V12, M88 | The same ratio, 7,500; decide before the first V12 datum |
+| Q180 | In what order do M145 to M151 start, and do they start now? | M145 to M151, §5.14.1 | Now: M145, M147 and the defects of M151, which are partly built; then M146, M148, M149, M150 |
+| Q181 | Two state colours count as separate at a distance of 0.08 in OKLab, for typical and simulated vision. No standard sets a number. Is this default right? | M145 | 0.08: common red and green pairs measure about 0.05 for simulated deutan vision; a project can change it |
+| Q182 | Does "palettes for logos" mean colour variants of an existing logo, or also the design of a logo? | M146 | Variants of an existing logo; Foundry draws none |
+| Q183 | When new code duplicates something that exists, does Foundry advise or block? | M149 | Advise; block only where a project asks for it |
+| Q184 | Do palettes, styles and patterns need role agents of their own, or are skills enough? | M145, M147, M150 | Skills; an agent only when requests are seen to reach nobody, because a name in a stable plugin is frozen |
+| Q185 | Which styles after glassmorphism do you use in real projects? | M147 | Layered elevation and dark-first; the others wait for a named use |
 
 ### 7.3 Research unknowns carried forward
 
@@ -9668,10 +9983,12 @@ orchestration finding.
 | W-86 | Much of what the firms sell cannot be done by a coding agent or has no meaning at personal-project scale: the analyses mark 82 offerings OUT OF REACH in the three inventories whose totals were read (strategy 15, finance 11, industries 56), with 1 more in the operating-model rows | S3 | the analyses' verdict totals | **cannot be removed** | the limits page lists them from the analyses; "reproduces the departments" is never stated as "does everything a firm does" |
 | W-87 | Five firm-layer mechanisms are specified more than once with different fields, (the nine named plugins were decided by D44) | S2 | operating-model analysis §7.5; Q141 | the maintainer's answers, before M110's schema is frozen | the register's clusters give each mechanism one home meanwhile |
 | W-88 | The exit criteria of §5.15 were written from titles and cluster summaries of 13,475 lines of analysis, by one planner in one pass | S3 | revision 2g; R48 | each milestone's first step reconciles its boxes with its requirements | this row |
+| W-95 | Most frontend assets assume Angular: source paths, template syntax and commands | S2 | audit of 2026-12-17, `docs/requirements/design-and-craft.md` | M151, with M104 | the audit table names each asset; other stacks are covered by the general rules only |
+| W-96 | The colour-vision check is a model at full severity, its tritan result is an approximation, and no person with a deficiency has tested a palette made by it | S3 | M145; Machado et al. 2009 | REQ-CRAFT-028 replaces the tritan part; the rest stays | every report says so, and a cue besides colour is required |
 
 Counted by command on 2026-12-08 (`grep -c '^| W-[0-9]' ROADMAP.md`): 88 rows; severity S1 10,
 S2 30, S3 40, S4 8; 15 rows cannot be removed or are not planned, and are published as
-permanent limits; 3 rows are fixed (W-27, W-79, W-81).
+permanent limits; 3 rows are fixed (W-27, W-79, W-81). Revision 2n adds W-95 (S2) and W-96 (S3): 90 rows.
 
 #### 7.4.2 Weaknesses of the sources: what Foundry must not copy
 
@@ -9757,6 +10074,7 @@ response within 7 days. Everything else is best effort. The policy is `SECURITY.
 | T24 | Professional boundary (revision 2g) | any department output, page or generated document is found stating a professional opinion, a compliance result or a certification, or naming a consulting firm in public text | `claims-lint` (M112); a grep over `README.md` and `site/src`; an issue | treat as `sev:1` (as T12): the department returns to `incubating` and the wording gate is patched first |
 | T25 | Unattended authorisation (revision 2i) | an unattended run performs an outward, paid, irreversible or regulated action with no pre-authorisation record for that run | the M136 tests in CI; the action ledger; an issue | treat as `sev:1` (as T21): unattended runs are disabled in the next patch and stay off until the test exists |
 | T26 | Rule-message injection (revision 2i) | one confirmed report that a rule message of a cloned repository steered a session (R49) | an issue; a tester record | the maintainer decides D77 again before the next release; the limits page is updated in the same patch |
+| T35 | Separation limit wrong in practice (revision 2n) | one confirmed report that a person could not tell two states apart that the checker passed, or that a palette in real use was refused for no benefit (Q181) | an issue; a tester record | the default is measured again on that palette and changed in the next patch, with the case as a fixture |
 
 **Rollback when a trigger fires:**
 
@@ -10753,6 +11071,41 @@ older text; the "Superseded, not deleted" table of §7.2 has a row for each.
 
 **Version targets.** They follow ADR-0007: after patch `.10` the minor rolls over. No existing
 target is renumbered. M135 and M136 are `target: unassigned`. This file states no date for either.
+
+### Revision 2n, 2026-12-17: visual design and engineering craft
+
+**What caused it.** Two statements of the maintainer on 2026-12-17, relayed by the coordinator. They are
+D120 and D121. No re-planning trigger of §8 fired.
+
+**Counts, taken by command.**
+
+| What | Count |
+|---|---|
+| Decisions added | **2** (D120, D121) |
+| Questions added | **6** (Q180 to Q185); none closed |
+| Milestones added | **7** (M145 to M151, in a new §5.20), all `target: unassigned` |
+| Requirements added | **81** (`REQ-CRAFT-001` to `-127`, with gaps between areas): 11 in M145, 9 in M146, 8 in M147, 8 in M148, 8 in M149, 9 in M150, 28 in M151 |
+| Boxes | **49**; §5 goes from 762 to 811, with 87 ticked as before |
+| Risks, triggers, weaknesses | R60 and R61; T35; W-95 and W-96 |
+| Plugins | none added: the work extends `foundry-dev` (§5.20 says why) |
+
+**Ids.** M137 to M144, revisions 2j to 2m, D100 to D119, Q155 to Q179, R53 to R59, T27 to T34, W-89 to
+W-94 and §5.17 to §5.19 are used by, or left free for, other branches of the same day.
+
+**What the maintainer has not seen.** These are the planner's, and each is a question: the order (Q180);
+the separation limit (Q181); that logos get colour variants and are not drawn (Q182); that the reuse
+check advises (Q183); skills and no new agent (Q184); the styles after glassmorphism (Q185).
+
+**Built on the same branch, not merged:** the first slice of M145, the glass recipe of M147, and the
+defects and the wiring of M151. The state of each requirement is in its file.
+
+**The start-now table.** M145 to M151 enter as `open` (Q180). Counts: `now` 128, `later` 5,
+`after-m107-measurement` 1, `open` 9.
+
+**What this revision did not do.** It writes no memory fact: D120 and D121 go through the memory tooling.
+It changes no text of M94, M104, M107, M115 or M128, whose owners read the table of §5.20.
+
+**Version targets.** Unchanged. This file states no date for M145 to M151.
 
 ### Revision 1, 2026-09-03
 
