@@ -3,7 +3,7 @@ title: foundry-config
 description: "Chiede sempre conferma prima che una Write, Edit o NotebookEdit tocchi un file di configurazione di Foundry, in .foundry/ o fuori dal progetto."
 sidebar:
   order: 17
-last_reviewed: "2026-12-08"
+last_reviewed: "2026-12-17"
 ---
 
 Chiede sempre conferma prima che una Write, Edit o NotebookEdit tocchi un file di configurazione di Foundry, in `.foundry/` o fuori dal progetto.
@@ -37,4 +37,4 @@ Risultato (exit 0, stdout):
 
 ## Cosa non intercetta
 
-Chiede, non nega. In modalità headless (`claude -p`) la richiesta non può essere confermata. Le scritture Bash sugli stessi file sono negate da `foundry-config-write`. Nessun override né chiave di configurazione lo spegne, nemmeno `enforcement: "off"`. Non vede una scrittura fatta fuori da una sessione di Claude Code (un altro terminale, un editor, un altro programma), né una fatta con uno strumento diverso da Write, Edit e NotebookEdit. In un progetto che non ha mai eseguito `foundry init` non viene registrato nulla per la domanda che pone: registrarla creerebbe `.foundry/`.
+Chiede, non nega. In modalità headless (`claude -p`) la richiesta non può essere confermata. Le scritture Bash sugli stessi file sono negate da `foundry-config-write`. Nessun override né chiave di configurazione lo spegne, nemmeno `enforcement: "off"`. Non vede una scrittura fatta fuori da una sessione di Claude Code (un altro terminale, un editor, un altro programma). Una chiamata a un connettore che nomina uno di questi file riceve la richiesta di conferma dal gate dei connettori, con lo stesso motivo. In un progetto che non ha mai eseguito `foundry init` non viene registrato nulla per la domanda che pone: registrarla creerebbe `.foundry/`.

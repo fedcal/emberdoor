@@ -3,7 +3,7 @@ title: git-clean-force
 description: "Blocca git clean che cancella file non tracciati o ignorati."
 sidebar:
   order: 6
-last_reviewed: "2026-12-08"
+last_reviewed: "2026-12-17"
 ---
 
 Blocca `git clean` che cancella file non tracciati o ignorati.

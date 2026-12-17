@@ -27,7 +27,7 @@ shell che li scrive. Modifica il file nel tuo editor o in un commit rivisto.
 | `indexTokenBudget` | `number` | `4000` | a positive number | hook session-start (dimensione dell'indice); `foundry doctor`, `foundry tokens`; `token_report` |
 | `handoffSummaryTokenBudget` | `number` | `300` | a positive number | hook subagent-firewall (limite rigido); testo di risposta di `blackboard_write` |
 | `enforcement` | `string` | `"gate"` | one of "gate", "warn", "off" | ogni hook bloccante |
-| `protectedPaths` | `string[]` | 41 globs, [elenco sotto](#percorsi-protetti-predefiniti) | an array of glob strings (note the plural: ["**/*.lock"], not "**/*.lock") | hook guard-write (gate protected-path) |
+| `protectedPaths` | `string[]` | 42 globs, [elenco sotto](#percorsi-protetti-predefiniti) | an array of glob strings (note the plural: ["**/*.lock"], not "**/*.lock") | hook guard-write (gate protected-path) |
 | `readBeforeWrite` | `boolean` | `true` | true or false | hook guard-write (gate read-before-write) |
 | `secretScan` | `boolean` | `true` | true or false | hook guard-write (scansione dei segreti nel testo scritto). Non letta da guard-bash |
 | `verifyOnStop` | `boolean` | `true` | true or false | hook stop-verify |
@@ -125,8 +125,8 @@ un'impostazione sconosciuta, e lo è anche una chiave dichiarata il cui plugin �
 
 ## Percorsi protetti predefiniti
 
-`protectedPaths` sostituisce questo elenco quando lo imposti, quindi copia le voci da mantenere. I tre file
-`.foundry/` richiedono conferma a prescindere dall'elenco. I glob supportano `*` (dentro un segmento),
+`protectedPaths` sostituisce questo elenco quando lo imposti, quindi copia le voci da mantenere. I quattro file
+di configurazione in `.foundry/` richiedono conferma a prescindere dall'elenco. I glob supportano `*` (dentro un segmento),
 `**` (attraverso i segmenti) e `?`. Non c'è espansione delle graffe: scrivi un glob per riga. Su macOS e
 Windows il confronto ignora le maiuscole.
 
@@ -137,6 +137,7 @@ Windows il confronto ignora le maiuscole.
 package-lock.json
 db/migrations/**
 **/.foundry/config.json
+**/.foundry/config.local.json
 **/.foundry/overrides.json
 **/.foundry/approvals.json
 **/.eslintrc
@@ -206,7 +207,7 @@ db/migrations/**
 
 **Precedenza.** Per ogni chiave, fino a una sottochiave come `connectors.gate` o `memoryRetrieval.maxFacts`, il valore in vigore è quello del livello più vicino che la imposta: locale, altrimenti team, altrimenti globale, altrimenti il valore predefinito. Una lista viene presa intera da quel livello, esattamente come una lista del team sostituisce quella predefinita. Il livello globale sta sotto quello del team, quindi un valore globale vale solo per una chiave che nessun file del team imposta. Una chiave impostata dal file gestito ha quel valore, qualunque cosa dicano gli altri livelli o i blocchi.
 
-**Una chiave che il team non blocca è libera.** Un livello personale può allentarla, `enforcement: "off"` compreso: il file locale spegne i gate in un progetto, e un file globale li spegne in ogni progetto il cui file del team non imposta `enforcement`. Ciò che è allentato viene detto a ogni esecuzione di `foundry doctor` e di `foundry config show`. Le scritture sui file di configurazione restano sotto gate con l'`off` di qualunque livello ([Gate](/foundry/it/concepts/gates/#i-file-dei-livelli-di-configurazione-sono-sempre-sotto-gate)).
+**Una chiave che il team non blocca è libera.** Un livello personale può allentarla, `enforcement: "off"` compreso: il file locale spegne i gate in un progetto, e un file globale li spegne in ogni progetto il cui file del team non imposta `enforcement`. Ciò che è allentato viene detto a ogni esecuzione di `foundry doctor` e di `foundry config show`, e all'avvio di ogni sessione, con il file e il valore. Un file personale che cambia durante una sessione può irrigidire un gate subito, ma lo allenta solo dal prossimo avvio di sessione ([la registrazione della sessione](/foundry/it/concepts/gates/#i-file-dei-livelli-di-configurazione-sono-sempre-sotto-gate)). Le scritture sui file di configurazione restano sotto gate con l'`off` di qualunque livello.
 
 **Blocchi.** La chiave riservata `locks`, letta solo dal file del team, tiene una chiave alla posizione del team:
 
@@ -224,9 +225,14 @@ db/migrations/**
 
 - `"locked"` tiene la chiave al valore del team, o a quello predefinito quando il file del team non la imposta. Per una chiave che accende una protezione è un minimo: un livello personale può essere più severo, mai più permissivo. Una `protectedPaths`, `connectors.toolClasses.outward` o `connectors.toolClasses.irreversible` bloccata può solo crescere (le voci del team più quelle personali); una `connectors.toolClasses.read` o `connectors.toolClasses.local` bloccata, e ogni chiave senza un ordine come `indexTokenBudget`, resta quella del team.
 - `{ "min": VALORE }` vale per `enforcement`, `lateralStrike`, `runtime.unsupported`, `handoffSummaryTokenBudget` e `scale`: un livello personale può scendere fino a `VALORE` e non oltre.
-- Un blocco che Foundry non sa leggere (un valore sconosciuto, un `min` su una chiave senza ordine) viene segnalato e vale come `"locked"`. `locks` in un livello personale non blocca nulla e viene segnalato.
+- Un blocco nomina una chiave con qualunque combinazione di maiuscole (`Enforcement` blocca `enforcement`, e viene segnalato), e uno spazio dei nomi copre ogni chiave sotto di esso (`connectors` blocca tutte le `connectors.*`). Un blocco su `connectors.gate` tiene anche `connectors.toolClasses.read` e `connectors.toolClasses.local`, le liste che esentano uno strumento da quel gate.
+- Un blocco che Foundry non sa leggere (un valore sconosciuto, un `min` su una chiave senza ordine) viene segnalato e vale come `"locked"`. Un blocco su un nome che non è un'impostazione viene segnalato e non blocca nulla. Un `locks` che non è un oggetto, e un file del team che non si riesce a leggere, tengono ogni chiave di gate alla posizione del team. `locks` in un livello personale non blocca nulla e viene segnalato.
 
-**Il file locale.** Con più directory `.foundry/` che governano, viene letto un solo file locale: quello della directory più esterna. Un file locale più in basso potrebbe essere arrivato con un clone o un archivio. Un file locale che è un link simbolico non viene letto. Nemmeno un file locale tracciato da git viene letto, e `foundry doctor` fallisce nominandolo, con il rimedio `git rm --cached .foundry/config.local.json`; git viene interrogato solo quando il file esiste. `overrides.json` e `approvals.json` non hanno una variante personale.
+**Il file locale.** Con più directory `.foundry/` che governano, viene letto un solo file locale: quello della directory più esterna. Un file locale più in basso potrebbe essere arrivato con un clone o un archivio. Un file locale che è un link simbolico non viene letto. Nemmeno un file locale tracciato da git viene letto: nell'indice o nell'ultimo commit, con qualunque combinazione di maiuscole nel nome, o dentro un submodule che è la cartella `.foundry`. `foundry doctor` fallisce nominandolo. Leggilo prima di agire, perché i suoi valori sono arrivati con il repository; poi smetti di tracciarlo (`git rm --cached .foundry/config.local.json` e un commit) o cancellalo. Git viene interrogato solo quando il file esiste. Quando git non sa rispondere dentro un repository, o `.foundry` è un link simbolico, il file non viene letto.
+
+**Ciò che non si può leggere tiene il lato severo.** Un file gestito che non si riesce a leggere, o che nomina un'impostazione che Foundry non conosce, tiene ogni chiave di gate al valore più severo, tranne `lateral.enabled` e `lateralStrike`, che accendono un modo di lavorare; un valore gestito del tipo sbagliato tiene quell'impostazione al valore più severo. Un file globale che `XDG_CONFIG_HOME` o `APPDATA` metterebbero dentro il progetto non viene letto; al suo posto si legge la posizione predefinita. Ognuno di questi casi è un fallimento in `foundry doctor` e in `foundry config show`.
+
+**Chiavi dei plugin.** I plugin leggono le loro chiavi (come `growth.claimGuard` o `business.actionLedger`) solo dal file del team, quindi `foundry config show` segnala come rifiutato un valore personale o gestito per una di esse. `overrides.json` e `approvals.json` non hanno una variante personale.
 
 **Chi legge cosa.** I gate, gli altri hook del kernel, il server MCP e la CLI leggono i livelli. `foundry profile` e `foundry uninstall` leggono e scrivono solo il file del team, quindi un valore personale non viene mai copiato nel file tracciato, e nessun comando scrive un livello personale. Gli hook di `foundry-growth` e `foundry-business` leggono solo il file del team.
 
@@ -254,10 +260,10 @@ Una riga per chiave. **loosened**: una chiave che accende una protezione è meno
 | Codice di uscita | Significato |
 |---|---|
 | 0 | ogni file dei livelli che esiste è stato letto e nessun valore personale è stato rifiutato |
-| 1 | un valore personale è stato rifiutato, oppure un file locale tracciato viene ignorato, oppure `--strict` e almeno una chiave è allentata |
+| 1 | un valore è stato rifiutato, un blocco è sbagliato, un file locale tracciato viene ignorato, qualcosa ha fatto tenere a Foundry il lato severo (una riga `held:`), oppure `--strict` e almeno una chiave è allentata |
 | 2 | un file dei livelli esiste e non si è potuto leggere (JSON non valido, non un oggetto, un file locale che è un link, git non ha saputo dire se il file locale è tracciato); 2 prevale su 1 |
 
-`foundry doctor` stampa una nota per ogni chiave allentata, fallisce per ogni valore rifiutato e per un file locale tracciato, e segnala un livello illeggibile come could-not-measure.
+`foundry doctor` stampa una nota per ogni chiave allentata, fallisce per ogni valore rifiutato, blocco sbagliato, file locale tracciato e motivo per tenere il lato severo, e segnala un livello illeggibile come could-not-measure. Entrambi rispondono per una sessione che parte adesso: in una sessione già aperta, un valore personale comparso dopo il suo avvio viene trattenuto, e i motivi dei dinieghi di quella sessione lo dicono.
 
 ## Quando si applicano più directory `.foundry/`
 

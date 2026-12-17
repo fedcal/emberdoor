@@ -3,7 +3,7 @@ title: unreadable-input
 description: "Denies a tool call whose hook payload cannot be read."
 sidebar:
   order: 13
-last_reviewed: "2026-12-08"
+last_reviewed: "2026-12-17"
 ---
 
 Denies a tool call whose hook payload cannot be read.

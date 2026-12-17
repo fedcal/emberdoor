@@ -3,7 +3,7 @@ title: foundry-config
 description: "Always asks before a Write, Edit or NotebookEdit touches a Foundry configuration file, in .foundry/ or outside the project."
 sidebar:
   order: 17
-last_reviewed: "2026-12-08"
+last_reviewed: "2026-12-17"
 ---
 
 Always asks before a Write, Edit or NotebookEdit touches a Foundry configuration file, in `.foundry/` or outside the project.
@@ -37,4 +37,4 @@ Result (exit 0, stdout):
 
 ## Does not catch
 
-It asks; it does not deny. In headless mode (`claude -p`) the ask cannot be answered. Bash writes to the same files are denied by `foundry-config-write`. No override and no config key switches it off, `enforcement: "off"` included. It does not see a write made outside a Claude Code session (another terminal, an editor, another program), nor one made through a tool other than Write, Edit and NotebookEdit. In a project that never ran `foundry init` nothing is recorded for the question it asks: recording would create `.foundry/`.
+It asks; it does not deny. In headless mode (`claude -p`) the ask cannot be answered. Bash writes to the same files are denied by `foundry-config-write`. No override and no config key switches it off, `enforcement: "off"` included. It does not see a write made outside a Claude Code session (another terminal, an editor, another program). A connector call that names one of these files is asked by the connector gate, with the same reason. In a project that never ran `foundry init` nothing is recorded for the question it asks: recording would create `.foundry/`.

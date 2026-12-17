@@ -3,7 +3,7 @@ title: Skills
 description: "Every Foundry skill: the exact slash command with its argument hint, one concrete example, runtime settings and input to output, generated from the skill files."
 sidebar:
   order: 12
-last_reviewed: "2026-12-08"
+last_reviewed: "2026-12-17"
 ---
 
 84 skills ship in the thirteen plugins. This page is generated from the frontmatter of each `plugins/<plugin>/skills/<name>/SKILL.md` and from `site/scripts/data/skill-examples.json`; do not edit it by hand. Regenerate with `node site/scripts/gen-skills.mjs`; CI runs it with `--check`.

@@ -3,7 +3,7 @@ title: git-push-force
 description: "Blocks git push with a force flag or a + refspec."
 sidebar:
   order: 4
-last_reviewed: "2026-12-08"
+last_reviewed: "2026-12-17"
 ---
 
 Blocks `git push` with a force flag or a `+` refspec.

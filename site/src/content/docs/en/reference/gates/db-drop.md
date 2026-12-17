@@ -3,7 +3,7 @@ title: db-drop
 description: "Blocks SQL that drops a database, schema or table, or truncates a table."
 sidebar:
   order: 7
-last_reviewed: "2026-12-08"
+last_reviewed: "2026-12-17"
 ---
 
 Blocks SQL that drops a database, schema or table, or truncates a table.
