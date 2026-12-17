@@ -3,7 +3,7 @@ title: git-reset-hard-remote
 description: "Blocca git reset --hard verso un riferimento che scarta commit."
 sidebar:
   order: 5
-last_reviewed: "2026-12-08"
+last_reviewed: "2026-12-17"
 ---
 
 Blocca `git reset --hard` verso un riferimento che scarta commit.

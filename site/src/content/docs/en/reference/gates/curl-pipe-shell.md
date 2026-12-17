@@ -3,7 +3,7 @@ title: curl-pipe-shell
 description: "Blocks a download piped into a shell, and (PowerShell) an encoded command that cannot be decoded."
 sidebar:
   order: 9
-last_reviewed: "2026-12-08"
+last_reviewed: "2026-12-17"
 ---
 
 Blocks a download piped into a shell, and (PowerShell) an encoded command that cannot be decoded.
