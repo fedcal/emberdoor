@@ -198,7 +198,7 @@ the presentational child owns none of them.
 
 ---
 
-## 5. Spec — Karma + Jasmine (Angular CLI default harness)
+## 5. Spec — Karma + Jasmine (older workspaces; new ones default to Vitest)
 
 ```ts
 import { ComponentFixture, TestBed } from '@angular/core/testing';

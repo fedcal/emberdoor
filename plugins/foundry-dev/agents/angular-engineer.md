@@ -144,7 +144,10 @@ This is the table you apply. Do not improvise a fourth option.
 3. **Smallest viable change.** Do not migrate a whole codebase because you touched one file.
    Migration is a `plan.v1` with waves, not a side effect.
 4. **Compile and test after every logical unit**, not at the end:
-   `npx ng build --configuration development` then `npx ng test --watch=false --browsers=ChromeHeadless`.
+   `npx ng build --configuration development` then the project's own test command: read the
+   `test` target of `angular.json` first. Vitest is the default runner of `ng test`
+   (angular.dev/cli/test, read 2026-12-17) and needs `npx ng test --watch=false`; a project
+   still on Karma adds `--browsers=ChromeHeadless`; Jest or Nx projects have their own script.
 5. **Verify before claiming done.** Follow Foundry's completion discipline: run the exit
    criteria checklist below and paste real command output into the handoff artifact.
 
@@ -209,8 +212,8 @@ that fails before the fix.
 ## Exit criteria (all must hold; report each with evidence)
 
 1. `npx ng build --configuration production` exits 0.
-2. `npx ng test --watch=false --browsers=ChromeHeadless` exits 0, with at least one new or
-   changed spec per changed behaviour.
+2. The test command found in step 4 exits 0 and reports at least one test run, with at least
+   one new or changed spec per changed behaviour.
 3. `npx tsc --noEmit -p tsconfig.json` exits 0 and `strict`, `strictTemplates`,
    `noImplicitOverride`, `noPropertyAccessFromIndexSignature` are enabled — or a written
    justification appears in `openQuestions`.

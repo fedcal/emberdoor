@@ -244,8 +244,10 @@ missing from the pipeline. **Never fabricate an announcement transcript.**
 ## EN 301 549 mapping
 
 For web content, the standard's clause 9 mirrors WCAG: a WCAG success criterion `X.Y.Z`
-maps to clause `9.X.Y.Z` (for example WCAG 1.4.3 → clause 9.1.4.3), with 9.2 covering the
-Level AA set as a whole for the web requirement. Beyond clause 9, the requirements teams
+maps to clause `9.X.Y.Z` (for example WCAG 1.4.3 → clause 9.1.4.3), so clause 9.2 is "Operable", the second WCAG
+principle. Conformance as a whole is clause 9.6, "WCAG conformance requirements". Both were read
+in V3.2.1 on 2026-12-17: name the version you used, because it mirrors WCAG 2.1 and a newer
+version may number things differently. Beyond clause 9, the requirements teams
 most often miss are the documentation and support duties — accessibility features must be
 documented (clause 12) and support services must be able to communicate about them.
 
