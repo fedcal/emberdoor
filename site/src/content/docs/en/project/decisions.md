@@ -2,16 +2,16 @@
 title: "Decision log"
 description: "Every maintainer decision recorded in ROADMAP.md, what each supersedes, and the accepted architecture decision records."
 editUrl: "https://github.com/fedcal/foundry/edit/main/ROADMAP.md"
-last_reviewed: "2026-12-08"
+last_reviewed: "2026-12-17"
 ---
 
 <!-- Generated from ROADMAP.md by site/scripts/gen-roadmap.mjs. Do not edit; edit ROADMAP.md. -->
 
-This page is generated from section 7.2 of [`ROADMAP.md`](https://github.com/fedcal/foundry/blob/main/ROADMAP.md) and from the index of `docs/adr/README.md` on every build. It lists the 89 decisions the roadmap records, numbered from D1. The roadmap was last revised on 2026-12-08. A decision that was replaced stays here, marked, because the roadmap deletes nothing. [Section 7.2](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#72-maintainer-decisions-and-remaining-open-questions) holds the open questions.
+This page is generated from section 7.2 of [`ROADMAP.md`](https://github.com/fedcal/foundry/blob/main/ROADMAP.md) and from the index of `docs/adr/README.md` on every build. It lists the 91 decisions the roadmap records, numbered from D1. The roadmap was last revised on 2026-12-17. A decision that was replaced stays here, marked, because the roadmap deletes nothing. [Section 7.2](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#72-maintainer-decisions-and-remaining-open-questions) holds the open questions.
 
 ## Maintainer decisions
 
-89 decisions: 74 current, 15 superseded or narrowed. A number missing from the Id column is not in the roadmap's decision table.
+91 decisions: 76 current, 15 superseded or narrowed. A number missing from the Id column is not in the roadmap's decision table.
 
 | Id | Date | Topic | Decision | Supersession |
 | --- | --- | --- | --- | --- |
@@ -104,6 +104,8 @@ This page is generated from section 7.2 of [`ROADMAP.md`](https://github.com/fed
 | <a id="d97"></a>**D97** | 2026-12-08 | Synthetic respondents (maintainer, revision 2i, 2026-12-08) | **May be generated; always labelled synthetic; never mixed with real responses.** Answers part of Q147. | **current** <!-- count-exempt --> |
 | <a id="d98"></a>**D98** | 2026-12-08 | The industry list (maintainer, revision 2i, 2026-12-08) | **Open:** more industry packs may be added. Answers part of Q147. | **current** <!-- count-exempt --> |
 | <a id="d99"></a>**D99** | 2026-12-08 | Tax (maintainer, revision 2i, 2026-12-08) | **A plugin of its own, not inside `foundry-accounting`.** Its name is not chosen (Q150); until it is, this file calls it the tax plugin. One plugin is added to the eight of D44. Answers part of Q147. | **current** <!-- count-exempt --> |
+| <a id="d120"></a>**D120** | 2026-12-17 | Design and craft (maintainer, revision 2n, 2026-12-17, relayed by the coordinator) | "Another very important thing I keep meeting in my work, besides glassmorphism, accessible UI and UX, mobile first and so on, is colour coding, the creation of palettes for logos and for all the alerts, reusable code, very advanced software patterns. Are all these in the plugin we are building? If the answer is no, we must plan to include everything." (translated) | **current** <!-- count-exempt --> |
+| <a id="d121"></a>**D121** | 2026-12-17 | Existing assets (maintainer, revision 2n, 2026-12-17, relayed by the coordinator) | **Strengthen what is already there:** "Let us also strengthen what is already there." (translated) | **current** <!-- count-exempt --> |
 
 ## Architecture decision records
 
@@ -121,4 +123,4 @@ This page is generated from section 7.2 of [`ROADMAP.md`](https://github.com/fed
 
 ## Open questions
 
-39 questions are open; see [section 7.2 of ROADMAP.md](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#72-maintainer-decisions-and-remaining-open-questions).
+45 questions are open; see [section 7.2 of ROADMAP.md](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#72-maintainer-decisions-and-remaining-open-questions).

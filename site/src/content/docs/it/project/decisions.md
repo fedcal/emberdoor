@@ -2,16 +2,16 @@
 title: "Registro delle decisioni"
 description: "Ogni decisione del maintainer registrata in ROADMAP.md, che cosa sostituisce, e i registri delle decisioni architetturali accettati."
 editUrl: "https://github.com/fedcal/foundry/edit/main/ROADMAP.md"
-last_reviewed: "2026-12-08"
+last_reviewed: "2026-12-17"
 ---
 
 <!-- Generated from ROADMAP.md by site/scripts/gen-roadmap.mjs. Do not edit; edit ROADMAP.md. -->
 
-Questa pagina è generata dalla sezione 7.2 di [`ROADMAP.md`](https://github.com/fedcal/foundry/blob/main/ROADMAP.md) e dall'indice di `docs/adr/README.md` a ogni build. Elenca le 89 decisioni che la roadmap registra, numerate da D1. La roadmap è stata rivista l'ultima volta il 2026-12-08. Una decisione sostituita resta qui, segnata, perché la roadmap non cancella nulla. La [sezione 7.2](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#72-maintainer-decisions-and-remaining-open-questions) contiene le domande aperte.
+Questa pagina è generata dalla sezione 7.2 di [`ROADMAP.md`](https://github.com/fedcal/foundry/blob/main/ROADMAP.md) e dall'indice di `docs/adr/README.md` a ogni build. Elenca le 91 decisioni che la roadmap registra, numerate da D1. La roadmap è stata rivista l'ultima volta il 2026-12-17. Una decisione sostituita resta qui, segnata, perché la roadmap non cancella nulla. La [sezione 7.2](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#72-maintainer-decisions-and-remaining-open-questions) contiene le domande aperte.
 
 ## Decisioni del maintainer
 
-89 decisioni: 74 in vigore, 15 superate o ristrette. Un numero mancante nella colonna Id non è nella tabella delle decisioni della roadmap.
+91 decisioni: 76 in vigore, 15 superate o ristrette. Un numero mancante nella colonna Id non è nella tabella delle decisioni della roadmap.
 
 | Id | Data | Argomento | Decisione | Sostituzione |
 | --- | --- | --- | --- | --- |
@@ -104,6 +104,8 @@ Questa pagina è generata dalla sezione 7.2 di [`ROADMAP.md`](https://github.com
 | <a id="d97"></a>**D97** | 2026-12-08 | <span lang="en">Synthetic respondents (maintainer, revision 2i, 2026-12-08)</span> | <span lang="en">**May be generated; always labelled synthetic; never mixed with real responses.** Answers part of Q147.</span> | **in vigore** <!-- count-exempt --> |
 | <a id="d98"></a>**D98** | 2026-12-08 | <span lang="en">The industry list (maintainer, revision 2i, 2026-12-08)</span> | <span lang="en">**Open:** more industry packs may be added. Answers part of Q147.</span> | **in vigore** <!-- count-exempt --> |
 | <a id="d99"></a>**D99** | 2026-12-08 | <span lang="en">Tax (maintainer, revision 2i, 2026-12-08)</span> | <span lang="en">**A plugin of its own, not inside `foundry-accounting`.** Its name is not chosen (Q150); until it is, this file calls it the tax plugin. One plugin is added to the eight of D44. Answers part of Q147.</span> | **in vigore** <!-- count-exempt --> |
+| <a id="d120"></a>**D120** | 2026-12-17 | <span lang="en">Design and craft (maintainer, revision 2n, 2026-12-17, relayed by the coordinator)</span> | <span lang="en">"Another very important thing I keep meeting in my work, besides glassmorphism, accessible UI and UX, mobile first and so on, is colour coding, the creation of palettes for logos and for all the alerts, reusable code, very advanced software patterns. Are all these in the plugin we are building? If the answer is no, we must plan to include everything." (translated)</span> | **in vigore** <!-- count-exempt --> |
+| <a id="d121"></a>**D121** | 2026-12-17 | <span lang="en">Existing assets (maintainer, revision 2n, 2026-12-17, relayed by the coordinator)</span> | <span lang="en">**Strengthen what is already there:** "Let us also strengthen what is already there." (translated)</span> | **in vigore** <!-- count-exempt --> |
 
 ## Registri delle decisioni architetturali
 
@@ -121,4 +123,4 @@ Questa pagina è generata dalla sezione 7.2 di [`ROADMAP.md`](https://github.com
 
 ## Domande aperte
 
-39 domande sono aperte; vedi la [sezione 7.2 di ROADMAP.md](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#72-maintainer-decisions-and-remaining-open-questions).
+45 domande sono aperte; vedi la [sezione 7.2 di ROADMAP.md](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#72-maintainer-decisions-and-remaining-open-questions).

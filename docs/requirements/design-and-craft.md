@@ -57,7 +57,7 @@ with findings and parts it could not measure exits 1 and prints both.
 
 ## Counts
 
-81 requirements. By milestone: M145 11, M146 9, M147 8, M148 8, M149 8, M150 9, M151 28. By priority: 43 `must`, 36 `should`, 2 `could`. Built on the branch of this revision: 33; planned: 48. The counts are written by the script that wrote this file.
+81 requirements. By milestone: M145 11, M146 9, M147 8, M148 8, M149 8, M150 9, M151 28. By priority: 43 `must`, 36 `should`, 2 `could`. Built on the branch of this revision: 34; planned: 47. The counts are written by the script that wrote this file.
 
 ## Sources
 
@@ -666,11 +666,11 @@ Priority: must · Milestone: M151 · State: built
 
 ### REQ-CRAFT-112 · The static scan sees every stack
 
-Priority: must · Milestone: M151 · State: planned
+Priority: must · Milestone: M151 · State: built
 
 `audit-accessibility: SKILL.md step 3`. It searches `.html` for `(click)` only. On a React, Vue or Svelte project it finds nothing, which reads as clean. With no `src/` it prints an error and continues.
 
-- **Check:** the same defect in five syntaxes is found five times; no readable file exits 2
+- **Check:** the same defect in six syntaxes is found six times; no readable file exits 2
 
 ### REQ-CRAFT-113 · The audit uses the colour checks
 
@@ -814,7 +814,7 @@ before the change and passes after it, or, for wording, fails if the old wording
 | 109 | `design-tokens: SKILL.md` | The skill asks for five adoption rates; its commands give totals that cannot produce them, and read only `.css`, `.scss` and `.html`. | exit criterion 2 against Mode 1, read 2026-12-17 | A script that counts tokens and literals for colour, spacing, radius, shadow and motion, in CSS, SCSS, Less, Vue, Svelte, JSX and CSS-in-JS | five rates on a mixed fixture; exit 2 with no readable style | M151 | planned |
 | 110 | `design-tokens: SKILL.md` | It is written for Angular: `src/app` in four exit criteria, one wiring chapter. | search for `src/app` and `Angular` | Paths as a parameter; the Angular chapter stays as one of several | a fixture project without `src/app` completes each command | M151 | planned |
 | 111 | `design-tokens: SKILL.md` | It refuses to choose colours and names nobody who does. | "that is a design decision" | Point to `design-palette` and read its output | the link exists and the palette manifest passes the checker | M151 | fixed here |
-| 112 | `audit-accessibility: SKILL.md step 3` | It searches `.html` for `(click)` only. On a React, Vue or Svelte project it finds nothing, which reads as clean. With no `src/` it prints an error and continues. | `<div onClick>` in a `.jsx` file: no line, exit 0 | One script for HTML, JSX, TSX, Vue, Svelte and Angular templates, with exit codes | the same defect in five syntaxes is found five times; no readable file exits 2 | M151 | planned |
+| 112 | `audit-accessibility: SKILL.md step 3` | It searches `.html` for `(click)` only. On a React, Vue or Svelte project it finds nothing, which reads as clean. With no `src/` it prints an error and continues. | `<div onClick>` in a `.jsx` file: no line, exit 0 | One script for HTML, JSX, TSX, Vue, Svelte and Angular templates, with exit codes | the same defect in six syntaxes is found six times; no readable file exits 2 | M151 | fixed here |
 | 113 | `audit-accessibility: SKILL.md step 7` | Contrast is computed by hand, with a snippet that rounds, and colour-only states are left to the eye. | `references/manual-checks.md` §5 | Use the contrast checker, the palette checker and the glass checker when tokens exist; the snippet no longer rounds | the step names the three commands; the snippet gives 4.499 as a fail | M151 | fixed here |
 | 114 | `ux-review: SKILL.md step 3` | Consistency and system status are judged with no look at what the state colours say. | steps 2 and 3 | Heuristics 1 and 4 run the palette checker when a palette file exists | the step names the command and how a finding maps to severity | M151 | fixed here |
 | 115 | `ux-review: SKILL.md step 2` | Every command reads Angular routes, forms and dialogs under `src/app`. | `SKILL.md` lines 76 to 81, `task-based-protocol.md` lines 82 to 107 | Route and form detection for file-based routers, React, Vue and server templates, through the stack detector of M94 | the step table is filled for one fixture in each of three stacks | M151 | planned |

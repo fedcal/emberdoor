@@ -4,16 +4,16 @@
   "preRelease": true,
   "roadmap": {
     "ticked": 87,
-    "total": 762,
-    "revised": "2026-12-08"
+    "total": 811,
+    "revised": "2026-12-17"
   },
   "tests": {
-    "passed": 2693,
+    "passed": 2802,
     "failed": 0,
     "date": "2026-12-17",
     "platform": "macOS",
     "node": "v26.13.1",
-    "seconds": 21
+    "seconds": 46
   },
   "gates": 20,
   "pluginCount": 13,
@@ -61,7 +61,7 @@
       "status": "stable",
       "defaultEnabled": false,
       "agents": 19,
-      "skills": 17
+      "skills": 19
     },
     {
       "id": "foundry-economics",
