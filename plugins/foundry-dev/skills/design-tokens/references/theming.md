@@ -143,7 +143,9 @@ node "${CLAUDE_SKILL_DIR}/scripts/check-token-contrast.mjs" src/styles/tokens.cs
 ```
 
 It exits 1 and names each `--color-*` token the default theme sets and another theme does not. With
-one theme only it exits 2, because there is nothing to compare.
+one theme only it exits 2, because there is nothing to compare. Tokens named otherwise (`--bg`,
+`--surface`) are listed in the manifest as `"themeTokens": ["--bg", "--surface-*"]`; when no token
+matches, it exits 2 rather than pass.
 
 A colour token not overridden in the dark theme is not necessarily wrong — some are
 genuinely theme-independent. Write those in the manifest, so that each one is a decision:

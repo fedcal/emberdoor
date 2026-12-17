@@ -72,13 +72,13 @@ where they are used.
 | [CSS Color 4](https://www.w3.org/TR/css-color-4/), Candidate Recommendation Draft of 2026-12-17 | sRGB transfer function, OKLab and OKLCH matrices, colour difference, gamut mapping |
 | [Björn Ottosson, "A perceptual color space for image processing"](https://bottosson.github.io/posts/oklab/) | definition of OKLab and its published XYZ test pairs |
 | [Machado, Oliveira and Fernandes, IEEE TVCG 15(6), 2009, pp. 1291-1298](https://www.inf.ufrgs.br/~oliveira/pubs_files/CVD_Simulation/CVD_Simulation.html) | matrices that simulate protan, deutan and tritan vision |
-| [DaltonLens, review of simulation methods](https://daltonlens.org/opensource-cvd-simulation/) and [how they work](https://daltonlens.org/understanding-cvd-simulation/) | the matrices apply to linear RGB; they are an approximation for tritan vision, as the paper itself says |
+| [DaltonLens, review of simulation methods](https://daltonlens.org/opensource-cvd-simulation/) and [how they work](https://daltonlens.org/understanding-cvd-simulation/) | Foundry applies the matrices to linear RGB, which the authors' page does not state and the review thinks they did not; the paper, as quoted there, calls its tritan simulation an approximation; the review advises the model for milder forms rather than full dichromacy |
 | [Filter Effects 2](https://drafts.csswg.org/filter-effects-2/), Working Draft | `backdrop-filter` |
 | [Media Queries 5](https://www.w3.org/TR/mediaqueries-5/), Working Draft of 2026-02-19 | reduced motion, reduced transparency, contrast and forced-colours preferences |
 | [CSS Color Adjustment 1](https://www.w3.org/TR/css-color-adjust-1/) | what forced colours changes, and when `forced-color-adjust: none` is right |
 | [CSS Conditional 5](https://www.w3.org/TR/css-conditional-5/), [CSS Environment Variables 1](https://www.w3.org/TR/css-env-1/) | container queries, safe-area insets |
 | [MDN browser-compat-data](https://github.com/mdn/browser-compat-data) | support for `backdrop-filter` and for the preference queries |
-| [Design Tokens Format 2025.10](https://www.designtokens.org/tr/drafts/format/) | the JSON shape of the output. It is a Community Group report, not a W3C standard |
+| [Design Tokens Format 2025.10](https://www.designtokens.org/tr/2025.10/format/) | the JSON shape of the output. It is a Final Community Group Report, not a W3C standard |
 | [Jonauskaite et al., Psychological Science, 2020](https://doi.org/10.1177/0956797620948810) | colour and emotion in 30 nations: mostly shared (r = .88), with local differences |
 | [Fowler, Beck design rules](https://martinfowler.com/bliki/BeckDesignRules.html); [Metz, "The Wrong Abstraction"](https://sandimetz.com/blog/2016/1/20/the-wrong-abstraction) | criteria for extracting code and for waiting |
 | [Fowler, Catalog of Patterns of Enterprise Application Architecture](https://martinfowler.com/eaaCatalog/); [Azure cloud design patterns](https://learn.microsoft.com/en-us/azure/architecture/patterns/); [Anthropic, "Building effective agents"](https://www.anthropic.com/research/building-effective-agents) | names of patterns, what each costs, and "the simplest solution possible" |

@@ -14,7 +14,8 @@ license: Apache-2.0
 # A palette that was measured, and chosen by a person
 
 One colour goes in. Two or three palettes come out, each with numbers and a trade-off. A person
-picks one. Nothing is written before that.
+picks one. Nothing is written before that, and nothing is written when the chosen palette fails its
+own check (two states given the same colour, for example).
 
 Two rules decide everything below:
 

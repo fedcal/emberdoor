@@ -42,7 +42,8 @@ export function fromOklch(lch) {
 // G. M. Machado, M. M. Oliveira, L. A. F. Fernandes, "A Physiologically-based Model for Simulation of
 // Color Vision Deficiency", IEEE TVCG 15(6), 2009, pp. 1291-1298. Severity 1.0, from
 // https://www.inf.ufrgs.br/~oliveira/pubs_files/CVD_Simulation/CVD_Simulation.html (read 2026-12-17).
-// They apply to linear RGB. For tritan vision the authors call the result an approximation.
+// Foundry applies them to linear RGB; the authors' page does not say which encoding they used. For tritan
+// vision the paper calls its simulation an approximation (quoted by daltonlens.org, read 2026-12-17).
 const MACHADO = {
   protan: [[0.152286, 1.052583, -0.204868], [0.114503, 0.786281, 0.099216], [-0.003882, -0.048116, 1.051998]],
   deutan: [[0.367322, 0.860646, -0.227968], [0.280085, 0.672501, 0.047413], [-0.011820, 0.042940, 0.968881]],

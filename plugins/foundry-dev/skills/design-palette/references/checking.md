@@ -28,7 +28,11 @@ Fill `cue` from the component, not from intention: open the alert and write the 
 state whose component shows only a coloured border has no cue, and leaving it out is how it gets found.
 
 Themes are read as in `design-tokens`: `:root`, `[data-theme]` and similar attributes, `.dark`, and
-each media query. A scope that is not read as a theme is named by `check-token-contrast.mjs`.
+each media query. A scope that is not read as a theme is named by `check-token-contrast.mjs`, and
+measured on top of the default theme when it sets a token of a pair.
+
+A cue is checked as written in the manifest: an empty or blank value is no cue. The script cannot see
+the page, and every report says so; open the page to check that each declared cue is there.
 
 ## A product with no CSS
 

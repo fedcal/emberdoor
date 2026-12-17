@@ -146,9 +146,14 @@ describe('token contrast: how other stacks name a theme', () => {
     test(`${sel} is measured`, () => assert.equal(run(css(sel)).code, 1));
   }
   test('a scope that sets colour tokens and is not read as a theme is named', () => {
-    const r = run(':root{--bg:#fff;--fg:#000} .card{--bg:#111}');
+    const r = run(':root{--bg:#fff;--fg:#000} .card{--shade:#111}');
     assert.equal(r.code, 0);
     assert.match(r.out, /not read as a theme: \.card/);
+  });
+  test('a scope that sets a token of a pair is measured, not only named (review M3)', () => {
+    const r = run(':root{--bg:#fff;--fg:#000} .card{--bg:#111}');
+    assert.equal(r.code, 1, r.err);
+    assert.match(r.err, /\[scope \.card\]/);
   });
 });
 

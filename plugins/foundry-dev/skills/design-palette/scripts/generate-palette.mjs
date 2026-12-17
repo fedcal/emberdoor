@@ -97,14 +97,16 @@ function main(argv) {
   printAdaptations({ adaptations: given });
 
   if (opts.preview) { writeFileSync(opts.preview, toPreview(options, describe)); console.log(`\npreview written to ${opts.preview}`); }
-  if (opts.out) {
+  const failing = options.some((p) => p.summary.code !== 0);
+  if (opts.out && failing) console.error(`\nNothing was written to ${opts.out}: the palette does not pass its own check, so it would look like a finished one.`);
+  else if (opts.out) {
     const [p] = options;
     mkdirSync(opts.out, { recursive: true });
     const files = { 'palette.css': toCss(p), 'palette.tokens.json': `${JSON.stringify(toDesignTokens(p), null, 2)}\n`, 'tokens.manifest.json': `${JSON.stringify(toManifest(p), null, 2)}\n` };
     for (const [name, text] of Object.entries(files)) writeFileSync(join(opts.out, name), text);
     console.log(`\nwritten to ${opts.out}: ${Object.keys(files).join(', ')}`);
   } else console.log('\nNothing was written. Choose with --strategy <name> --out <folder>.');
-  if (options.some((p) => p.summary.code !== 0)) { console.error('FINDING  at least one option does not pass check-palette.mjs: the colours given leave no room for it'); return 1; }
+  if (failing) { console.error('FINDING  at least one option does not pass check-palette.mjs: the colours given leave no room for it'); return 1; }
   return opts.strict && given.length ? 1 : 0;
 }
 

@@ -80,7 +80,7 @@ utility; nothing in it needs a framework.
 |---|---|---|
 | No `backdrop-filter` | the opaque surface | the glass is added inside `@supports`, never removed outside it |
 | Safari before 18 | works with the `-webkit-` prefix | both lines are needed |
-| Reduced transparency asked | the opaque surface | Safari does not implement `prefers-reduced-transparency` and Firefox keeps it behind a flag, so those users are not heard: offer a setting in the product, here `data-transparency="reduced"` on the root |
+| Reduced transparency asked | the opaque surface | According to MDN browser-compat-data (read 2026-12-17), Chrome supports it from 118, Safari does not implement `prefers-reduced-transparency` and Firefox keeps it behind a flag, so those users are not heard: offer a setting in the product, here `data-transparency="reduced"` on the root |
 | More contrast asked | the opaque surface | `prefers-contrast: more` |
 | Forced colours | system colours, and the border stays | shadows and background images are removed in this mode, so a glow or a highlight cannot be the edge |
 | The layer moves in | no movement under `prefers-reduced-motion: reduce` | add that rule with the transition |

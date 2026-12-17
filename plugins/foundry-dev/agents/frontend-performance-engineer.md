@@ -144,10 +144,10 @@ const {existsSync,readdirSync,readFileSync}=require("node:fs");
 const {join}=require("node:path");
 const {brotliCompressSync}=require("node:zlib");
 const dir=process.argv[1];
-const files=existsSync(dir)?readdirSync(dir,{recursive:true}).filter(f=>/\.m?js$/.test(f)):[];
+const files=existsSync(dir)?readdirSync(dir,{recursive:true,withFileTypes:true}).filter(e=>e.isFile()&&/\.m?js$/.test(e.name)).map(e=>join(e.parentPath,e.name)):[];
 if (files.length===0) { console.error("could not measure: no JavaScript in "+dir); process.exit(2); }
 let raw=0,br=0;
-for (const f of files) { const b=readFileSync(join(dir,f)); raw+=b.length; br+=brotliCompressSync(b).length; }
+for (const f of files) { const b=readFileSync(f); raw+=b.length; br+=brotliCompressSync(b).length; }
 const kb=n=>Math.round(n/1024)+"kB";
 console.log(files.length+" files, raw",kb(raw),"brotli",kb(br));
 process.exit(br > 300*1024 ? 1 : 0);

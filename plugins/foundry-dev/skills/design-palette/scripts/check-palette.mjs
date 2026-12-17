@@ -18,7 +18,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import process from 'node:process';
 import {
-  readThemes, resolve, parseCssColor, measureAll, measurePair, describeResult, showRatio, isMain,
+  readThemes, resolve, parseCssColor, measureAll, measurePair, describeResult, showRatio, isMain, readLowering, describeLowering, describeLowered,
 } from '../../design-tokens/scripts/check-token-contrast.mjs';
 import { toHex, separation, VISIONS } from './palette-color.mjs';
 
@@ -59,9 +59,10 @@ export function measureSeparation(themes, states, { min = DEFAULT_SEPARATION, ro
 /** States that depend on colour alone (SC 1.4.1). */
 export function checkCues(states) {
   const entries = Object.entries(states).map(([name, s]) => ({ name, cue: s.cue ?? {} }));
-  const has = ({ cue }) => Boolean(cue.icon || cue.shape || cue.label);
+  const filled = (v) => typeof v === 'string' && v.trim() !== '';
+  const has = ({ cue }) => filled(cue.icon) || filled(cue.shape) || filled(cue.label);
   if (!entries.some(has)) return { notMeasured: 'no state declares a cue (icon, shape, label), so dependence on colour alone is unknown', findings: [] };
-  const key = ({ cue }) => [cue.icon, cue.shape, cue.label].map((v) => v ?? '').join('|');
+  const key = ({ cue }) => [cue.icon, cue.shape, cue.label].map((v) => (filled(v) ? v.trim().toLowerCase() : '')).join('|');
   return {
     findings: [
       ...entries.filter((e) => !has(e)).map((e) => `${e.name} has no cue besides its colour`),
@@ -79,8 +80,11 @@ export function checkPalette(themes, manifest) {
   if (themes.size === 0) unmeasured.push('there is no theme to read');
   if (!Array.isArray(manifest.pairs) || manifest.pairs.length === 0) unmeasured.push('contrast: the manifest declares no pairs');
   if (Object.keys(states).length < 2) unmeasured.push('separation: "states" in the manifest must name at least two states');
-  const limitOk = typeof min === 'number' && min > 0;
-  if (!limitOk) unmeasured.push('separation: "min" must be a number above 0');
+  const lowering = typeof min === 'number' && min < DEFAULT_SEPARATION ? readLowering(limits.loweredBy ?? manifest.loweredBy) : null;
+  const unrecorded = typeof min === 'number' && min < DEFAULT_SEPARATION && !lowering;
+  const limitOk = typeof min === 'number' && min > 0 && !unrecorded;
+  if (!(typeof min === 'number' && min > 0)) unmeasured.push('separation: "min" must be a number above 0');
+  else if (unrecorded) unmeasured.push(`separation: "min" ${min} is below Foundry's default ${DEFAULT_SEPARATION}; a lower limit needs "loweredBy": { "person", "date", "reason" }`);
   const contrast = unmeasured.some((u) => u.startsWith('contrast')) ? [] : measureAll(themes, manifest);
   const apart = limitOk ? measureSeparation(themes, states, { ...limits, min }) : [];
   const cues = Object.keys(states).length ? checkCues(states) : { findings: [] };
@@ -88,7 +92,11 @@ export function checkPalette(themes, manifest) {
   const exempt = [...themes].flatMap(([theme, tokens]) => (manifest.exempt ?? []).map((p) => ({ theme, ...p, ...measurePair(tokens, p) })));
   const findings = contrast.filter((r) => r.status === 'fail').length + apart.filter((r) => r.status === 'fail').length + cues.findings.length;
   const gaps = unmeasured.length + [...contrast, ...apart].filter((r) => r.status === 'not-measured').length;
-  return { contrast, separation: apart, cues: cues.findings, exempt, unmeasured, code: findings ? 1 : gaps ? 2 : 0 };
+  const lowered = [
+    ...contrast.filter((r) => r.lowered).map(describeLowered),
+    ...(lowering ? [`LOWERED  separation: ${min} instead of ${DEFAULT_SEPARATION}, ${describeLowering(lowering)}`] : []),
+  ];
+  return { contrast, separation: apart, cues: cues.findings, exempt, unmeasured, lowered, code: findings ? 1 : gaps ? 2 : 0 };
 }
 
 const smallest = (rows) => rows.filter((r) => r.distance !== undefined).reduce((m, r) => (!m || r.distance < m.distance ? r : m), null);
@@ -101,6 +109,7 @@ export function printReport(report, out = console.log, err = console.error) {
   }
   for (const c of report.cues) err(`COLOUR ALONE  ${c}  [WCAG 2.2 SC 1.4.1 Use of Color (A)]`);
   for (const u of report.unmeasured) err(`NOT MEASURED  ${u}`);
+  for (const l of report.lowered ?? []) out(l);
   for (const e of report.exempt) out(`exempt  [${e.theme}] ${e.foreground} on ${e.background}: ${e.error ?? `${showRatio(e.ratio)}:1`} (${e.why ?? 'no reason given'})`);
   for (const theme of new Set(report.separation.map((r) => r.theme))) {
     const line = VISIONS.map((v) => [v, smallest(report.separation.filter((r) => r.theme === theme && r.vision === v))])
@@ -109,6 +118,7 @@ export function printReport(report, out = console.log, err = console.error) {
   }
   const count = (rows, s) => rows.filter((r) => r.status === s).length;
   out(`contrast: ${count(report.contrast, 'pass')} of ${report.contrast.length} pass | separation: ${count(report.separation, 'pass')} of ${report.separation.length} pass | colour alone: ${report.cues.length} findings`);
+  out('Cues are declared in the manifest, not seen on the page: look at the page to check that each one is there.');
   out('The deficiencies are simulated with a model (Machado et al. 2009); its tritan result is an approximation. Distances are between solid fills and do not replace a test with people.');
 }
 

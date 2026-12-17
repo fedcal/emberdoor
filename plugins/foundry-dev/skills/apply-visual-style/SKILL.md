@@ -64,7 +64,9 @@ node "${CLAUDE_SKILL_DIR}/scripts/check-glass.mjs" src/styles/theme.css src/styl
 node "${CLAUDE_SKILL_DIR}/scripts/check-glass.mjs" --tint 'rgb(255 255 255 / .6)' --text '#18191b'
 ```
 
-Exit 0 clean, 1 findings, 2 could not measure. Then open the page with the darkest and with the
+Exit 0 clean, 1 findings, 2 could not measure. Text coloured by a rule inside the surface
+(`.glass p { color: ... }`) is measured too. `--min` can be raised; below 4.5 it needs
+`--lowered-by 'person, YYYY-MM-DD, reason'`, and the run prints that decision. Then open the page with the darkest and with the
 lightest content behind the surface, at 200% zoom, with the effect switched off, and in forced colours.
 
 ## Exit criteria

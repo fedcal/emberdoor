@@ -11,8 +11,8 @@ node "${CLAUDE_SKILL_DIR}/scripts/check-token-contrast.mjs" \
 | Exit code | Meaning |
 |---|---|
 | `0` | every declared pair was measured and passes on every theme |
-| `1` | at least one pair is below its threshold, or `--complete` found a theme that lacks a colour token |
-| `2` | nothing failed, but something could not be measured: no pairs in the manifest, an unknown `--theme`, a missing file, an undefined token, a colour the script cannot read or one outside sRGB |
+| `1` | at least one pair is below its threshold, or `--complete` found a theme that lacks a theme token |
+| `2` | nothing failed, but something could not be measured: no pairs in the manifest, an unknown `--theme`, a missing file, an undefined token, a colour the script cannot read or one outside sRGB, a minimum lowered with no `loweredBy`, or `--complete` with no token matching `themeTokens` |
 
 A run that both fails and has parts it could not measure exits `1` and prints both. Treat `2` as a
 red build: it is the code that tells "clean" from "nothing was looked at".
@@ -20,7 +20,12 @@ red build: it is the code that tells "clean" from "nothing was looked at".
 **What is read as a theme.** `:root`, `html` and a Tailwind `@theme` block are the default theme.
 `[data-theme="dark"]` and similar attributes, `.dark`, `.theme-dark` and each `@media` condition are
 themes of their own, so a dark block inside `@media (prefers-color-scheme: dark)` never replaces the
-light values. Any other scope that sets a colour is printed as "not read as a theme".
+light values. Any other scope that sets a colour is printed as "not read as a theme"; when it sets a
+token that a pair uses (`.card { --fg: #fff }`), it is also measured as `scope .card`, on top of the
+default theme, so that a component cannot put white text on white unseen.
+
+**What is measured.** A colour is measured as the 8-bit value a screen paints: `hsl()`, `oklch()` and
+percentages are rounded to whole channels first, so a grey that reaches 4.5:1 only as a fraction fails.
 
 ## Manifest format
 
@@ -57,10 +62,19 @@ Place `tokens.manifest.json` next to the tokens file; the validator finds it aut
 }
 ```
 
-`over` names the opaque token under a translucent background. `themeIndependent` (a list at the top
-level, `*` allowed at the end of a name) holds the tokens `--complete` must not ask each theme for.
+`over` names the opaque token under a translucent background. `themeTokens` (a list at the top level,
+`*` allowed at the end of a name, default `["--color-*"]`) names the tokens every theme must set when
+`--complete` runs; when no token matches, the run exits 2 instead of passing. `themeIndependent`, in the
+same form, holds the tokens `--complete` must not ask each theme for.
 `kind` selects the threshold; an explicit `min` on a pair overrides it.
 `themeThresholds` raises the bar for a specific theme (typically `hc`).
+
+**A limit can be raised by anyone and lowered only by a person.** A `min`, `thresholds` or
+`themeThresholds` value below the WCAG one for its `kind` (4.5, 3, 3 or 7) is not used unless the pair,
+or the manifest at the top level, carries the decision:
+`"loweredBy": { "person": "A. Designer", "date": "2026-12-17", "reason": "..." }`. Without it the pair is
+not measured and the run exits 2. With it, every run prints a `LOWERED` line naming the person, so that
+a copied manifest cannot turn the gate off without anyone deciding it.
 
 ### Pairs people forget, and that fail most often
 

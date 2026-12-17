@@ -91,9 +91,12 @@ describe('check-palette: separation', () => {
     assert.match(r.all, /success and error.*deutan.*0\.\d{3}/);
     assert.doesNotMatch(r.all, /TOO CLOSE.*success and error.*typical/);
   });
-  test('the limit is the project\'s to set, and a nonsense limit is not a limit', () => {
+  test('the limit is the project\'s to raise, a person\'s to lower, and a nonsense limit is not a limit', () => {
     const m = withSolids({ '--ok': '#3f8f3c', '--bad': '#c14b42' });
-    assert.equal(run({ ...m, separation: { min: 0.001 } }).code, 0);
+    // Raising needs nobody; lowering needs a person, a date and a reason (review M5).
+    assert.equal(run({ ...m, separation: { min: 0.001 } }).code, 2);
+    assert.equal(run({ ...m, separation: { min: 0.001, loweredBy: { person: 'A. Designer', date: '2026-12-17', reason: 'states always carry a word' } } }).code, 0);
+    assert.equal(run({ ...m, separation: { min: 0.5 } }).code, 1);
     assert.equal(run({ ...m, separation: { min: 'low' } }).code, 2);
     assert.equal(run({ ...m, separation: { min: 0 } }).code, 2);
   });

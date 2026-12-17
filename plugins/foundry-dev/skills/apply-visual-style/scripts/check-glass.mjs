@@ -6,6 +6,9 @@
 //   node check-glass.mjs --tint 'rgb(255 255 255 / .7)' --text '#111' [--over '#000,#fff'] [--min 4.5]
 //   node check-glass.mjs <styles.css> [more.css ...] [--over ...] [--min ...]
 //
+// --min may be raised freely. Below 4.5 it needs --lowered-by 'person, YYYY-MM-DD, reason', and every run
+// prints that decision. Text coloured by a rule inside the glass (`.glass p { color: ... }`) is measured too.
+//
 // The first form measures one tint. The second finds every rule with backdrop-filter and checks the
 // tint in every theme and the rules that let a person have less of it.
 //
@@ -16,7 +19,7 @@
 
 import process from 'node:process';
 import {
-  readDeclarations, readThemes, resolve, parseCssColor, luminance, contrastRatio, composite, showRatio, isMain,
+  readDeclarations, readThemes, resolve, parseCssColor, luminance, contrastRatio, composite, showRatio, isMain, readLowering, describeLowering,
 } from '../../design-tokens/scripts/check-token-contrast.mjs';
 
 const DEFAULT_OVER = ['#000000', '#ffffff'];
@@ -77,6 +80,9 @@ function colourIn(tokens, value) {
   return c && !c.outOfGamut ? c : null;
 }
 
+/** True when `inner` selects something inside what `outer` selects: `.glass p`, `.glass > .title`. */
+const isInside = (inner, outer) => inner.split(',').some((part) => part.trim().startsWith(`${outer} `) || part.trim().startsWith(`${outer}>`));
+
 function checkFiles(files, limits) {
   const findings = [];
   const unmeasured = [];
@@ -90,16 +96,19 @@ function checkFiles(files, limits) {
     findings.push(...missingRules(rules).map((m) => `${selector}: ${m}`));
     const glass = rules.filter((d) => !d.conditions.some((c) => !c.startsWith('@supports')));
     const tintValue = last(glass, (d) => /^background(-color)?$/.test(d.name));
-    const textValue = last(glass, (d) => d.name === 'color');
+    const inside = all.filter((d) => d.name === 'color' && !d.conditions.some((c) => !c.startsWith('@supports')) && isInside(d.selector, selector));
+    const texts = [[selector, last(glass, (d) => d.name === 'color')], ...[...new Map(inside.map((d) => [d.selector, d.value]))]];
     for (const [theme, tokens] of themes) {
-      const tint = colourIn(tokens, tintValue);
-      const text = colourIn(tokens, textValue);
-      if (!tint || !text || text.alpha < 1) {
-        unmeasured.push(`[${theme}] ${selector}: cannot read ${!tint ? `the background (${tintValue ?? 'none set'})` : `an opaque text colour (${textValue ?? 'none set on this rule'})`}`);
-        continue;
+      for (const [where, textValue] of texts) {
+        const tint = colourIn(tokens, tintValue);
+        const text = colourIn(tokens, textValue);
+        if (!tint || !text || text.alpha < 1) {
+          unmeasured.push(`[${theme}] ${where}: cannot read ${!tint ? `the background (${tintValue ?? 'none set'})` : `an opaque text colour (${textValue ?? 'none set on this rule'})`}`);
+          continue;
+        }
+        const m = measure(tint, text, limits);
+        (m.ok ? passed : findings).push(`[${theme}] ${where}: ${m.text}`);
       }
-      const m = measure(tint, text, limits);
-      (m.ok ? passed : findings).push(`[${theme}] ${selector}: ${m.text}`);
     }
   }
   return { findings, unmeasured, passed };
@@ -112,7 +121,7 @@ function parseArgs(args) {
   for (let i = 0; i < args.length; i += 1) {
     const a = args[i];
     if (!a.startsWith('--')) { opts.files.push(a); continue; }
-    if (!['--tint', '--text', '--over', '--min'].includes(a)) throw new Error(`unknown option ${a}`);
+    if (!['--tint', '--text', '--over', '--min', '--lowered-by'].includes(a)) throw new Error(`unknown option ${a}`);
     if (args[i + 1] === undefined) throw new Error(`${a} needs a value`);
     opts[a.slice(2)] = args[i += 1];
   }
@@ -123,7 +132,10 @@ function parseArgs(args) {
   };
   const min = Number(opts.min);
   if (!(min >= 1 && min <= 21)) throw new Error('--min must be a ratio between 1 and 21');
-  const limits = { min, over: opts.over.split(/,(?![^(]*\))/).map((o) => read(o, 'background', true).rgb) };
+  const [person, date, ...why] = (opts['lowered-by'] ?? '').split(',').map((x) => x.trim());
+  const lowering = min < 4.5 ? readLowering({ person, date, reason: why.join(', ') }) : null;
+  if (min < 4.5 && !lowering) throw new Error(`--min ${min} is below the 4.5:1 of WCAG 2.2 SC 1.4.3; a lower minimum needs --lowered-by 'person, YYYY-MM-DD, reason'`);
+  const limits = { min, lowering, over: opts.over.split(/,(?![^(]*\))/).map((o) => read(o, 'background', true).rgb) };
   if (opts.tint) return { limits, tint: read(opts.tint, 'tint', false), text: read(opts.text, 'text colour', true) };
   if (opts.files.length === 0) throw new Error("usage: check-glass.mjs <styles.css ...> | --tint 'rgb(255 255 255 / .7)' --text '#111' [--over '#000,#fff'] [--min 4.5]");
   return { limits, files: opts.files };
@@ -132,6 +144,7 @@ function parseArgs(args) {
 function main(argv) {
   try {
     const { limits, tint, text, files } = parseArgs(argv.slice(2));
+    if (limits.lowering) console.log(`LOWERED  ${limits.min}:1 instead of 4.5:1, ${describeLowering(limits.lowering)}`);
     if (tint) {
       const m = measure(tint, text, limits);
       console.log(`${m.ok ? 'pass' : 'FAIL'}  ${m.text}`);

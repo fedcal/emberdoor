@@ -182,10 +182,12 @@ export function parseCssColor(raw) {
       : (() => { const C = Math.max(0, number(parts[1], 0.4)); const H = (hue(parts[2]) * Math.PI) / 180; return [L, C * Math.cos(H), C * Math.sin(H)]; })();
     const lin = oklabToLinearSrgb(lab);
     if (![...lin, alpha].every(Number.isFinite)) return null;
-    rgb = lin.map((c) => clamp(fromLinear(c), 0, 255));
+    rgb = lin.map((c) => Math.round(clamp(fromLinear(c), 0, 255)));
     if (lin.some((c) => c < -0.001 || c > 1.001)) return { rgb, alpha, outOfGamut: true };
   }
-  return [...rgb, alpha].every(Number.isFinite) ? { rgb, alpha } : null;
+  if (![...rgb, alpha].every(Number.isFinite)) return null;
+  // A screen paints 8 bits a channel: measure what it paints, not the fraction written (hex is already whole).
+  return { rgb: rgb.map(Math.round), alpha: Math.round(alpha * 255) / 255 };
 }
 
 // ---------- CSS custom properties, per theme ----------
@@ -297,7 +299,23 @@ export function buildThemes(declarations) {
     themes.get(name).set(d.name, d.value);
     own.get(name).add(d.name);
   }
-  return { themes, own, ignored };
+  const scopes = new Map();
+  for (const d of declarations) {
+    if (d.conditions.length || splitTop(d.selector).some(themeOf)) continue;
+    if (!scopes.has(d.selector)) scopes.set(d.selector, new Map());
+    scopes.get(d.selector).set(d.name, d.value);
+  }
+  return { themes, own, ignored, scopes };
+}
+
+/**
+ * A scope that is not a theme (`.card { --fg: #fff }`) but sets a token of a pair, as one more theme built on
+ * the default one. Without it a component could put white text on white and the run would still pass.
+ */
+export function scopedThemes({ themes, scopes }, pairs) {
+  const used = new Set(pairs.flatMap((p) => [p.foreground, p.background, p.over].filter(Boolean)));
+  return [...(scopes ?? new Map())].filter(([, set]) => [...set.keys()].some((t) => used.has(t)))
+    .map(([selector, set]) => [`scope ${selector}`, new Map([...themes.get('default'), ...set])]);
 }
 
 /** Resolve var() chains within a theme. Depth-capped so cycles cannot hang the run. */
@@ -344,15 +362,32 @@ export function measurePair(tokens, pair) {
   return { ratio: contrastRatio(fg.alpha < 1 ? composite(fg.rgb, fg.alpha, under) : fg.rgb, under) };
 }
 
-/** Colour tokens the default theme sets and another theme does not. */
-export function missingTokens({ own }, independent = []) {
-  const free = (n) => independent.some((p) => (p.endsWith('*') ? n.startsWith(p.slice(0, -1)) : n === p));
-  const base = [...own.get('default')].filter((n) => n.startsWith('--color-') && !free(n));
+const matches = (patterns) => (n) => patterns.some((p) => (p.endsWith('*') ? n.startsWith(p.slice(0, -1)) : n === p));
+
+/**
+ * Theme tokens the default theme sets and another theme does not. Theme tokens are the names that match
+ * "themeTokens" in the manifest (default `--color-*`): primitives stay out, because a theme swaps roles.
+ */
+export function missingTokens({ own }, independent = [], themeTokens = ['--color-*']) {
+  const free = matches(independent);
+  const base = [...own.get('default')].filter((n) => matches(themeTokens)(n) && !free(n));
   return [...own].filter(([t]) => t !== 'default')
     .map(([theme, names]) => ({ theme, missing: base.filter((n) => !names.has(n)) }));
 }
 
-/** Every pair of the manifest in every theme, as pass, fail or not-measured. */
+/**
+ * A person's decision to lower a limit: who, when (YYYY-MM-DD) and why. Without it a lower limit is not used,
+ * because a copied manifest with a leftover "min" would turn the gate off without anyone deciding it.
+ */
+export function readLowering(record) {
+  const ok = record && typeof record === 'object' && ['person', 'reason'].every((k) => typeof record[k] === 'string' && record[k].trim())
+    && /^\d{4}-\d{2}-\d{2}$/.test(record.date ?? '');
+  return ok ? record : null;
+}
+
+export const describeLowering = (record) => `by ${record.person} on ${record.date}: ${record.reason}`;
+
+/** Every pair of the manifest in every theme, as pass, fail or not-measured. A limit may be raised freely. */
 export function measureAll(themes, manifest) {
   const thresholds = { ...DEFAULT_THRESHOLDS, ...(manifest.thresholds ?? {}) };
   return [...themes].flatMap(([theme, tokens]) => manifest.pairs.map((pair) => {
@@ -360,11 +395,18 @@ export function measureAll(themes, manifest) {
     const min = manifest.themeThresholds?.[theme]?.[kind] ?? pair.min ?? thresholds[kind];
     const row = { theme, foreground: pair.foreground, background: pair.background, kind };
     if (typeof min !== 'number') return { ...row, status: 'not-measured', reason: `unknown pair kind "${kind}"` };
+    const standard = DEFAULT_THRESHOLDS[kind];
+    const lowered = standard !== undefined && min < standard;
+    const record = lowered ? readLowering(pair.loweredBy ?? manifest.loweredBy) : null;
+    if (lowered && !record) return { ...row, status: 'not-measured', reason: `the minimum ${min}:1 is below the ${standard}:1 of ${SC[kind]}; a lower minimum needs "loweredBy": { "person", "date", "reason" }` };
     const m = measurePair(tokens, pair);
     if (m.error) return { ...row, status: 'not-measured', reason: m.error };
-    return { ...row, ratio: m.ratio, min, status: m.ratio >= min ? 'pass' : 'fail', standard: SC[kind] ?? kind };
+    return { ...row, ratio: m.ratio, min, status: m.ratio >= min ? 'pass' : 'fail', standard: SC[kind] ?? kind, ...(record ? { lowered: { from: standard, record } } : {}) };
   }));
 }
+
+/** The line that says a limit was lowered, printed on every run so that it stays visible. */
+export const describeLowered = (r) => `LOWERED  [${r.theme}] ${r.foreground} on ${r.background}: ${r.min}:1 instead of ${r.lowered.from}:1, ${describeLowering(r.lowered.record)}`;
 
 /** One line for a result that did not pass. */
 export const describeResult = (r) => (r.status === 'fail'
@@ -422,14 +464,18 @@ function main(argv) {
     return 2;
   }
   const { built, manifest } = input;
-  const themes = opts.theme ? new Map([[opts.theme, built.themes.get(opts.theme)]]) : built.themes;
+  const themes = opts.theme ? new Map([[opts.theme, built.themes.get(opts.theme)]]) : new Map([...built.themes, ...scopedThemes(built, manifest.pairs)]);
   const results = measureAll(themes, manifest);
-  const gaps = opts.complete ? missingTokens(built, manifest.themeIndependent) : [];
+  const themeTokens = manifest.themeTokens ?? ['--color-*'];
+  const gaps = opts.complete ? missingTokens(built, manifest.themeIndependent, themeTokens) : [];
   const noThemes = opts.complete && gaps.length === 0;
+  const noTokens = opts.complete && ![...built.own.get('default')].some(matches(themeTokens));
 
   for (const r of results) if (r.status !== 'pass') console.error(describeResult(r));
+  for (const r of results) if (r.lowered) console.log(describeLowered(r));
   for (const g of gaps) if (g.missing.length) console.error(`MISSING  [${g.theme}] does not set ${g.missing.join(' ')}`);
   if (noThemes) console.error('NOT MEASURED  --complete: there is only one theme, so there is nothing to compare');
+  if (noTokens) console.error(`NOT MEASURED  --complete: no token matches ${themeTokens.join(' ')}; name your theme tokens in "themeTokens" in the manifest`);
 
   const count = (s) => results.filter((r) => r.status === s).length;
   console.log(`themes: ${[...themes.keys()].join(', ')}`);
@@ -440,7 +486,7 @@ function main(argv) {
     console.log(`report written to ${opts.json}`);
   }
   if (count('fail') > 0 || gaps.some((g) => g.missing.length)) return 1;
-  return count('not-measured') > 0 || noThemes ? 2 : 0;
+  return count('not-measured') > 0 || noThemes || noTokens ? 2 : 0;
 }
 
 /** True when this file is the program being run, also through a link or from a path with spaces. */
