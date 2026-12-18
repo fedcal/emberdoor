@@ -37,8 +37,8 @@ whether anything they did afterwards helped.
 CORPUS="${1:-./data}"
 find "$CORPUS" -type f | wc -l
 find "$CORPUS" -type f | sed 's/.*\.//' | sort | uniq -c | sort -rn | head
-find "$CORPUS" -type f -printf '%s\n' | sort -n | awk '{a[NR]=$1} END {print "p50",a[int(NR*0.5)],"p95",a[int(NR*0.95)],"max",a[NR]}'
-find "$CORPUS" -type f -exec sha256sum {} + | awk '{print $1}' | sort | uniq -d | wc -l   # exact dupes
+find "$CORPUS" -type f -printf '%s\n' | sort -n | awk '{a[NR]=$(1)} END {print "p50",a[int(NR*0.5)],"p95",a[int(NR*0.95)],"max",a[NR]}'
+find "$CORPUS" -type f -exec sha256sum {} + | awk '{print $(1)}' | sort | uniq -d | wc -l   # exact dupes
 ```
 
 Then extract text from **three documents by hand** — the largest, one table-heavy, one that

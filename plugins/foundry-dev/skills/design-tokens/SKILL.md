@@ -26,8 +26,9 @@ incomplete. Everything below serves that test.
 - A one-off marketing page with no reuse. Tokens cost more than they return.
 - The project already uses a token pipeline (Style Dictionary, Theo, a Figma Tokens export).
   Work inside it; do not build a parallel system. Audit mode still applies.
-- You need to pick brand colours or a type scale. That is a design decision — this skill
-  structures decisions, it does not make them.
+- You need to choose the colours. `design-palette` turns a brand colour into options, a person
+  picks one, and its files use the role names and the manifest of this skill: come back here to wire
+  them in. A type scale is a design decision this skill structures and does not make.
 - Fewer than about 20 hard-coded values exist. Just fix them.
 
 ## Deliberately not covered
@@ -235,6 +236,10 @@ tokens; see `references/contrast-validation.md` for the manifest format and thre
 Wire it into CI alongside lint. A token system without a contrast gate reintroduces the
 failures the tokens were supposed to prevent, one merge at a time.
 
+Two state colours can each pass contrast and still look the same to a person who does not tell red
+from green. `check-palette.mjs` in `design-palette` reads this same manifest, with the states added,
+and measures that.
+
 Note: contrast is necessary, not sufficient. Colour must never be the only carrier of meaning
 (SC 1.4.1) — that is checked by `audit-accessibility`, not here.
 
@@ -308,7 +313,7 @@ Never a single big-bang commit — it is unreviewable and it will be reverted.
    `src/app/**`, with the current count as the ceiling. Lower the ceiling every sprint.
 7. Delete dead tokens. A token nothing references is a future misuse:
    `for t in $(grep -hoE "^\s*--[a-z0-9-]+" src/styles/_semantic.css | tr -d ' '); do
-      n=$(grep -rc "var($t)" src/app | awk -F: '{s+=$2} END {print s}');
+      n=$(grep -rc "var($t)" src/app | awk -F: '{s+=$(2)} END {print s}');
       [ "${n:-0}" -eq 0 ] && echo "UNUSED $t"; done`
 
 ---
@@ -339,7 +344,8 @@ quarters.
    audit commands, with before/after numbers recorded.
 3. Every theme defines every semantic token — no theme relies on inheriting a value that was
    only correct for the default theme. Verify by diffing the token name lists per theme.
-4. The contrast validator exits 0 for every theme, and runs in CI.
+4. The contrast validator exits 0 for every theme, with `--complete` when there is more than one,
+   and runs in CI. Exit 2 means something was not measured and counts as a failure.
 5. Reference depth ≤ 3 and no token is defined in two places.
 6. Zero unused tokens, verified by the dead-token loop above.
 7. Dark mode applies before first paint — no flash on load or on navigation, verified on an

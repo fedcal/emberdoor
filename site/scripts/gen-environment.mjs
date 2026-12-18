@@ -57,8 +57,8 @@ const VARS = [
   },
   {
     name: 'AI_AGENT', audience: 'runtime',
-    en: 'Set by Claude Code for the hooks and tools it starts, in the form `claude-code_2-1-339_harness` (measured on 2.1.339; the variable is not in the Claude Code documentation). The compatibility preflight reads the running version from it; when it is absent or has another shape, Foundry asks `claude --version` instead. `scripts/quickstart-timing.mjs` sets it for the `foundry doctor` step, because a CI runner has no Claude Code.',
-    it: 'Impostata da Claude Code per gli hook e gli strumenti che avvia, nella forma `claude-code_2-1-339_harness` (misurato sulla 2.1.339; la variabile non è nella documentazione di Claude Code). Il preflight di compatibilità legge da qui la versione in esecuzione; quando manca o ha un\'altra forma, Foundry interroga `claude --version`. `scripts/quickstart-timing.mjs` la imposta per il passo `foundry doctor`, perché un runner di CI non ha Claude Code.',
+    en: 'Set by Claude Code for the hooks and tools it starts, in the form `claude-code_2-1-339_harness` (measured in a hook on 2.1.339; a tool gets the suffix `_agent`, read again on 2.1.352; the variable is not in the Claude Code documentation). The compatibility preflight reads the running version from it; when it is absent or has another shape, Foundry asks `claude --version` instead. `scripts/quickstart-timing.mjs` sets it for the `foundry doctor` step, because a CI runner has no Claude Code.',
+    it: 'Impostata da Claude Code per gli hook e gli strumenti che avvia, nella forma `claude-code_2-1-339_harness` (misurato in un hook sulla 2.1.339; uno strumento riceve il suffisso `_agent`, riletto sulla 2.1.352; la variabile non è nella documentazione di Claude Code). Il preflight di compatibilità legge da qui la versione in esecuzione; quando manca o ha un\'altra forma, Foundry interroga `claude --version`. `scripts/quickstart-timing.mjs` la imposta per il passo `foundry doctor`, perché un runner di CI non ha Claude Code.',
   },
   {
     name: 'FOUNDRY_PROFILES_DIR', audience: 'user',

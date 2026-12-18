@@ -20,7 +20,7 @@ Foundry is a framework built on Claude. It reproduces the technical, economic, s
 </div>
 
 
-Version 0.3.2, pre-1.0, one maintainer. Foundry is not [foundry-rs](https://github.com/foundry-rs/foundry), the Ethereum toolkit.
+Version 0.3.4, pre-1.0, one maintainer. Foundry is not [foundry-rs](https://github.com/foundry-rs/foundry), the Ethereum toolkit.
 
 ## The departments
 
@@ -51,7 +51,7 @@ Rules applied, not suggested: this is how the work of the departments is guarant
 
 | Gate | Fires when | Does not catch |
 |---|---|---|
-| [`verify-before-claiming`](https://fedcal.github.io/foundry/en/reference/gates/verify-before-claiming/) | A turn claims the work is done or passing, in a known wording or by ending after it edited code, and the receipt the hook rebuilds from the transcript shows no command of the claimed kind that exited 0 after the last edit | Whether the tests that ran cover the change; a write made by a child process; a claim in unlisted wording in a turn that edited nothing |
+| [`verify-before-claiming`](https://fedcal.github.io/foundry/en/reference/gates/verify-before-claiming/) | A final message contains one of a fixed list of English claim phrases ("all tests pass", "ready to ship") and no test, build or lint command succeeded in that turn | Whether the tests that ran cover the change; a bare "Done."; claims in other languages; runners such as `bazel` or `rspec` |
 | The nine Bash rules, from [`rm-recursive-force`](https://fedcal.github.io/foundry/en/reference/gates/rm-recursive-force/) to [`git-push-force`](https://fedcal.github.io/foundry/en/reference/gates/git-push-force/) | A Bash or PowerShell command matches a destructive pattern on its text | Indirection through a variable, an alias or a heredoc; what a child process does |
 | [`secrets`](https://fedcal.github.io/foundry/en/reference/gates/secrets/) | Write, Edit or NotebookEdit content, or content a shell command writes inline (`echo`, `printf`, a heredoc, a `sed -i` script), matches one of ten secret formats | A secret in another format; content a shell command takes from a variable, a file or a child process |
 | [`subagent-firewall`](https://fedcal.github.io/foundry/en/reference/gates/subagent-firewall/) | A subagent reply exceeds 900 estimated tokens (three times `handoffSummaryTokenBudget`, default 300) | A reply under that line, however long it feels |
@@ -70,7 +70,7 @@ From inside a Claude Code session:
 /plugin enable  foundry-dev@foundry
 ```
 
-`foundry-core` is the kernel and is enabled on install. Every other plugin ships with `defaultEnabled: false`, so install it and then enable it, or none of its agents and skills load. Requirements: Node.js 22 or later, and Claude Code 2.1.332, the only version the documentation treats as verified (see [Requirements](#requirements)).
+`foundry-core` is the kernel and is enabled on install. Every other plugin ships with `defaultEnabled: false`, so install it and then enable it, or none of its agents and skills load. Requirements: Node.js 22 or later, and Claude Code 2.1.352, the newest version Foundry was checked on (see [Requirements](#requirements)).
 
 ## First success
 
@@ -116,23 +116,23 @@ Without a name it lists the five profiles. The command refuses to run outside a 
 
 ## What is in the repository
 
-Thirteen plugins, 81 agents, 84 skills and sixteen contract schemas. The showcase is `foundry-core` (kernel: gates, contracts, governed memory, MCP server, CLI), `foundry-dev` and `foundry-quality`. Every other plugin is an extension, listed on the [Extensions page](https://fedcal.github.io/foundry/en/plugins/extensions/). Every plugin declares `dependencies: [foundry-core]`.
+Thirteen plugins, 81 agents, 86 skills and sixteen contract schemas. The showcase is `foundry-core` (kernel: gates, contracts, governed memory, MCP server, CLI), `foundry-dev` and `foundry-quality`. Every other plugin is an extension, listed on the [Extensions page](https://fedcal.github.io/foundry/en/plugins/extensions/). Every plugin declares `dependencies: [foundry-core]`.
 
 Run from the repository root, each command produces the number beside it:
 
 ```bash
 ls plugins | wc -l                      # 13 plugins
 ls -d plugins/*/agents/* | wc -l        # 81 agents
-ls -d plugins/*/skills/* | wc -l        # 84 skills
+ls -d plugins/*/skills/* | wc -l        # 86 skills
 ls plugins/foundry-core/schemas | wc -l # 16 schemas
-node --test 'plugins/*/test/*.test.mjs' # 2693 tests, 0 failures
+node --test 'plugins/*/test/*.test.mjs' # 2882 tests, 0 failures
 ```
 
-The test count was measured on 2026-12-08 (macOS, Node v26.13.1, 19 s). CI runs on Linux, Windows and macOS. Passing tests show that the gates do what they are coded to do. They do not show that the gates improve outcomes: no outcome run exists.
+The test count was measured on 2026-12-17 (macOS, Node v26.13.1, 31 s). CI runs on Linux, Windows and macOS. Passing tests show that the gates do what they are coded to do. They do not show that the gates improve outcomes: no outcome run exists.
 
 ## Requirements
 
-- Claude Code **2.1.332**, the runtime Foundry is verified against. Only 2.1.247, 2.1.250, 2.1.330, 2.1.332, 2.1.337 and 2.1.339 were ever checked, so no minimum version is claimed. Gating commands that skills inject while they load (`PreSkillShellCommand`) needs 2.1.332 or later; older versions run them ungated, and `foundry doctor` and the session start say so (the compatibility preflight).
+- Claude Code **2.1.352**, the newest version Foundry was checked on (2026-12-17). Its hook contract was last read out of the binary on 2.1.332. Only 2.1.247, 2.1.250, 2.1.330, 2.1.332, 2.1.337, 2.1.339 and 2.1.352 were ever checked, so no minimum version is claimed. Gating commands that skills inject while they load (`PreSkillShellCommand`) needs 2.1.332 or later; older versions run them ungated, and `foundry doctor` and the session start say so (the compatibility preflight).
 - Node.js **22+**. The kernel has no runtime dependencies, and `npm install` is never required to use Foundry.
 - No other plugin is required. Foundry is self-contained: test-first, debugging, design, planning, review and completion are its own disciplines, and nothing is detected or installed alongside it.
 

@@ -3,7 +3,7 @@ title: verify-before-claiming
 description: "Blocca uno Stop o un SubagentStop il cui turno dichiara il lavoro finito o riuscito quando nessuna ricevuta di verifica sostiene la dichiarazione."
 sidebar:
   order: 18
-last_reviewed: "2026-12-08"
+last_reviewed: "2026-12-17"
 ---
 
 Blocca uno Stop o un SubagentStop il cui turno dichiara il lavoro finito o riuscito quando nessuna ricevuta di verifica sostiene la dichiarazione.

@@ -118,16 +118,26 @@ For each page:
 5. Any action available by mouse but not by keyboard is **SC 2.1.1**, `critical`.
 6. `Tab` once from the very top: is there a skip link, and does pressing `Enter` actually
    move focus (not just scroll)? Missing or non-functional is **SC 2.4.1**.
-7. Grep for the cheap self-inflicted failures:
+7. Scan the source for the cheap self-inflicted failures:
 
 ```bash
-grep -rn "outline:\s*none\|outline:\s*0" src/ --include=*.scss --include=*.css | grep -v "focus-visible"
-grep -rn "tabindex=\"[1-9]" src/ --include=*.html          # positive tabindex: SC 2.4.3
-grep -rnE "\(click\)" src/ --include=*.html | grep -vE "<(button|a|input|select|textarea)" | head -40
+node "${CLAUDE_SKILL_DIR}/scripts/static-scan.mjs" src
 ```
 
-The third grep finds click handlers on non-interactive elements — the most common source of
-2.1.1 failures in Angular codebases. Each hit needs a manual verdict, not a blanket finding.
+It reads HTML, JSX, TSX, Vue, Svelte, Astro and Angular templates, and CSS, SCSS and Less. It lists
+click, double-click, mouse, pointer and touch handlers that a keyboard cannot reach (SC 2.1.1): on an
+element that is not a control, on a link with no `href`, on a component host, in an Angular
+`@HostListener`, or on a role pattern whose role is not interactive, whose `tabindex` is negative
+(written or bound as a literal), or whose key handler misses Enter or does nothing. It also
+lists positive `tabindex` values (SC 2.4.3) and outlines removed with nothing visible in their place in
+the same focus rule (SC 2.4.7); `border: 0` or a transparent shadow is not a replacement.
+
+Exit 1 means candidates: each needs a manual verdict, not a blanket finding. Exit 2 means it found no
+file it can read, or a file could not be read; name the folder that holds the templates, and never
+record it as clean. A component whose name ends in a control word (`IconButton`, `app-link`, not
+`app-hotlink`) is assumed to render one: each is printed as an `assumed` line to check by hand, and
+the summary counts them. It does not see handlers added by script, nor
+what a component renders inside.
 
 ## Step 4 — Reflow and zoom (SC 1.4.10, 1.4.4, 1.4.12)
 
@@ -212,6 +222,20 @@ Record the computed ratio as a number in `evidence[kind="measurement"]`. Ratio c
 without a dependency: `references/manual-checks.md` §Contrast maths (WCAG relative
 luminance). Also verify no state is communicated by colour alone (SC 1.4.1): required
 fields, validation states, chart series, status chips.
+
+When the product has colour tokens, three commands measure this in every theme, not only in the one on
+screen:
+
+```bash
+node "${CLAUDE_SKILL_DIR}/../design-tokens/scripts/check-token-contrast.mjs" <tokens.css> --manifest <m.json>   # 1.4.3, 1.4.11
+node "${CLAUDE_SKILL_DIR}/../design-palette/scripts/check-palette.mjs" <tokens.css> --manifest <m.json>         # 1.4.1, states that merge
+node "${CLAUDE_SKILL_DIR}/../apply-visual-style/scripts/check-glass.mjs" <styles.css>                          # 1.4.3 on translucent surfaces
+```
+
+Exit 1 gives findings, with the ratio or the distance as `kind: "measurement"` evidence. Exit 2 means
+something was not measured: list it under what the audit did not cover. They read the tokens, not the
+page, so check in the page that the component uses them and that the declared icon is really there.
+`TOO CLOSE` is not a WCAG failure by itself when a cue is present: report it as advice.
 
 ## Step 8 — Write the `review.v1` artifact
 

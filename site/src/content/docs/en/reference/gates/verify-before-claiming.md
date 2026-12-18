@@ -3,7 +3,7 @@ title: verify-before-claiming
 description: "Blocks a Stop or SubagentStop whose turn claims the work is done or passing when no verification receipt backs the claim."
 sidebar:
   order: 18
-last_reviewed: "2026-12-08"
+last_reviewed: "2026-12-17"
 ---
 
 Blocks a Stop or SubagentStop whose turn claims the work is done or passing when no verification receipt backs the claim.

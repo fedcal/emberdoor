@@ -117,11 +117,17 @@ them adjacent and add a completeness check (below) so they cannot drift.
 - Separately, respect Windows/browser forced-colours mode:
 
 ```css
+.app-button { border: 1px solid transparent; }      /* becomes visible when the OS recolours it */
 @media (forced-colors: active) {
-  .app-button { border: 1px solid ButtonText; forced-color-adjust: none; }
-  .app-focus-ring { outline: 2px solid Highlight; }
+  .app-button { border-color: ButtonBorder; }
+  .app-focus-ring { outline: 2px solid Highlight; }  /* box-shadow rings disappear: use outline */
 }
 ```
+
+Leave `forced-color-adjust` alone. CSS Color Adjustment 1 §3.2 (read 2026-12-17) says authors should
+only use `none` when they adjust the colours themselves to support the person's needs; on a button it
+puts your colours back over the ones the person chose. In this mode `box-shadow` and gradients
+compute to `none` (§3.1), so a boundary or a focus ring drawn with a shadow is gone.
 
 In forced-colours mode the OS replaces your colours. Anything that conveyed meaning through
 background colour alone becomes invisible — which is another reason colour must never be the
@@ -133,27 +139,17 @@ Every theme must define every semantic token it needs to override, and no theme 
 inheriting a value that was only correct for the default theme.
 
 ```bash
-node -e '
-const fs=require("node:fs");
-const css=fs.readFileSync(process.argv[1],"utf8").replace(/\/\*[\s\S]*?\*\//g,"");
-const scopes={};
-for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
-  const sel=m[1].trim();
-  const names=[...m[2].matchAll(/(--[a-z0-9-]+)\s*:/g)].map(x=>x[1]);
-  if (names.length) (scopes[sel] ??= new Set()).forEach; scopes[sel]=new Set([...(scopes[sel]||[]),...names]);
-}
-const base=[...(scopes[":root"]||scopes[":root, [data-theme='light']"]||[])];
-for (const [sel,set] of Object.entries(scopes)) {
-  if (!/data-theme/.test(sel)) continue;
-  const missing=base.filter(n=>/^--color-/.test(n) && !set.has(n));
-  console.log(sel, "overrides", set.size, "| colour tokens not overridden:", missing.length);
-  if (missing.length) console.log("  ", missing.join(" "));
-}' src/styles/_semantic.css
+node "${CLAUDE_SKILL_DIR}/scripts/check-token-contrast.mjs" src/styles/tokens.css --complete
 ```
 
+It exits 1 and names each `--color-*` token the default theme sets and another theme does not. With
+one theme only it exits 2, because there is nothing to compare. Tokens named otherwise (`--bg`,
+`--surface`) are listed in the manifest as `"themeTokens": ["--bg", "--surface-*"]`; when no token
+matches, it exits 2 rather than pass.
+
 A colour token not overridden in the dark theme is not necessarily wrong — some are
-genuinely theme-independent — but every one should be a deliberate decision, so review the
-list rather than letting it grow silently.
+genuinely theme-independent. Write those in the manifest, so that each one is a decision:
+`"themeIndependent": ["--color-brand", "--color-chart-*"]`.
 
 ## Theme switching at runtime in Angular
 
