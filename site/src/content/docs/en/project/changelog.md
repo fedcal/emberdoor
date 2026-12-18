@@ -15,6 +15,63 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
 
 ## [Unreleased]
 
+### Added
+
+- **M100, gate telemetry and runtime cost.** Every `gate_*` event carries `session`, `agentType`,
+  `toolUseId`, `rulesetVersion` and `enforcement`. A new `PermissionDenied` hook records
+  `gate_decision denied` when the auto-mode classifier denies a call; the payload fixture is the
+  documentation example, not a live capture. Every hook times itself (`hook_timing`, on by default,
+  `hookTiming: false` switches it off).
+- **`foundry transcript stats | slice | diagnose`** and the `/foundry-core:diagnose-session` skill:
+  a cited diagnosis of one session (first failing call, last success, gate decisions, measured cost,
+  repeated calls, unverified claims), with the dimensions it could not measure listed apart.
+  `--out` writes a file only when `diagnose.export` is true.
+- **`foundry bench hooks | compare | noise`**: hook latency measured and published; there is no
+  latency budget and no CI gate on it.
+- **`foundry gates corpus`** and **`foundry gates report --labels`**: false-block rate of a benign
+  corpus with its Wilson interval, and gate precision from human labels.
+- `read-before-write` credits a file read in a sibling worktree, and an unread exact-span Edit is a
+  warning (`gate_warned`), not a question.
+
+### Security
+
+Fixes from the independent review of M100, before release:
+
+- **Transcript commands printed credentials** (F1, critical). Redaction ran on serialised text, so
+  JSON escaping hid values from the detectors (`"DB_PASSWORD=\"…\""`, a key after `\n`, JSON inside
+  JSON), and `--password v`, `curl -u`, short `Authorization` values and keys split by a zero-width
+  character had no detector. Redaction now walks the parsed record and redacts decoded values,
+  keys and nested JSON before anything is serialised, removes ANSI and invisible characters first,
+  covers every value under a credential-named key, and passes tool names and session ids through
+  the redactor. The final audit reads exactly what is printed or written, and its JSON-decoded view,
+  and refuses (exit 2, no file). A value with no credential shape and no credential name beside it
+  is still indistinguishable from ordinary text.
+- **Redaction could hang** (F2, high): three patterns were cubic or quadratic on hostile text; a
+  32 KB transcript did not finish in 60 s. Every pattern is now linear; 64 KiB of adversarial input
+  redacts and audits in under 500 ms.
+- **`foundry-config-write` let through commands 0.3.2 blocked** (F3, high), such as
+  `python3 patch.py -c .foundry/config.json`, `node -r ./x.cjs -e 1 …` and `ruby -i -p -e … `. Inline
+  code is exempt only as the interpreter's own code flag, first, with nothing after the code;
+  stdin code only as a heredoc in the command. Every command 0.3.2 blocked in the differential
+  sweep is blocked again.
+- The metrics log holds ids only (F4): paths become a hash, an override reason its length and hash,
+  names keep `[A-Za-z0-9_.:-]`. A FIFO or link in place of `events.jsonl` is skipped, never followed
+  and never waited on (F7). Hook timings have their own file, `timings.jsonl` (F15).
+- `bench compare` and `bench noise` exit 2 instead of reporting "no regression" or `NaN` when nothing
+  is comparable (F5); `bench hooks` and `gates corpus` exit 2 when a hook cannot load, and the corpus
+  runs a must-block control first (F6); `bench hooks --out` refuses an existing file or a link (F12).
+- `gates report` and `diagnose` count `gate_warned` and `gate_decision`, and `diagnose` says when it
+  shows part of a list (F8). `permission-denied` stores a fixed reason class and nothing for an
+  unreadable payload (F9). The recovery advice never says to repeat a denied call (F10). `slice`
+  quotes its excerpts, removes bidi and zero-width characters, and no cut splits `[REDACTED]` (F11).
+  The label report rejects duplicate ids and prints no kappa from fewer than 10 pairs (F13).
+  Verification means a test, build, lint or check runner, not a command containing "test" (F14).
+
+### Changed
+
+- ROADMAP: M100's box "each blocking gate has a benign corpus" is unticked. The corpus covers the
+  guard-bash rules only, and `foundry gates corpus` now says so.
+
 ## [0.3.4] — 2026-12-18
 
 ### Added
