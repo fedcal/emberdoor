@@ -47,3 +47,9 @@ describe('gate benign corpus', () => {
     assert.match(render({ rows: [], total: 0, blockedTotal: 0 }), /n\/a/);
   });
 });
+
+test('review F6: each rate prints its Wilson interval and the corpus states its coverage', () => {
+  const text = render({ rows: [{ gate: 'db-drop', blocked: 0, total: 4 }], total: 4, blockedTotal: 0 });
+  assert.match(text, /db-drop: 0\/4 blocked, false-block rate 0\.0% \(95% interval 0-49%\)/);
+  assert.match(text, /Coverage: the corpus holds commands for the guard-bash rules only/);
+});

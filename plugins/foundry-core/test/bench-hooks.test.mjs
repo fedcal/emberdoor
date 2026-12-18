@@ -72,3 +72,72 @@ describe('foundry bench hooks', () => {
     assert.notEqual(bench('hooks', '--budget').status, 0, 'there is no --budget flag');
   });
 });
+
+/* M100 review F5, F6, F12: nothing comparable is "could not measure", a hook that cannot load is not
+ * a timing, and --out never replaces a file or follows a link. */
+describe('review F5: compare and noise refuse what they cannot measure', () => {
+  const good = file('f5-good.json', run({ 'guard-bash': 30 }));
+  const none = file('f5-none.json', { format: 'foundry-bench-hooks', version: 1, hooks: {} });
+  const other = file('f5-other.json', run({ zzz: 900 }));
+  const noP95 = file('f5-nop95.json', { format: 'foundry-bench-hooks', version: 1, hooks: { 'guard-bash': { p50: 20 } } });
+  const text = file('f5-text.json', { format: 'foundry-bench-hooks', version: 1, hooks: { 'guard-bash': { p95: 'x' } } });
+  const zero = file('f5-zero.json', { format: 'foundry-bench-hooks', version: 1, hooks: { 'guard-bash': { p95: 0 } } });
+  for (const [a, b] of [[good, none], [none, good], [good, other], [good, noP95], [noP95, good], [good, text], [zero, good]]) {
+    test(`compare ${path.basename(a)} ${path.basename(b)} exits 2`, () => {
+      const r = bench('compare', a, b);
+      assert.equal(r.status, 2, r.stdout);
+      assert.match(r.stdout, /could-not-measure/);
+      assert.doesNotMatch(r.stdout, /NaN|no p95 regression/);
+    });
+  }
+  for (const set of [[good, noP95], [noP95, noP95], [zero, zero], [good, none], [good, text]]) {
+    test(`noise ${set.map((f) => path.basename(f)).join(' ')} exits 2 without NaN`, () => {
+      const r = bench('noise', ...set, '--threshold', '5');
+      assert.equal(r.status, 2, r.stdout);
+      assert.doesNotMatch(r.stdout, /NaN/);
+    });
+  }
+  test('twin: comparable files still compare (30 to 36 within, 36.1 over)', () => {
+    assert.equal(bench('compare', good, file('f5-36.json', run({ 'guard-bash': 36 }))).status, 0);
+    assert.equal(bench('compare', good, file('f5-361.json', run({ 'guard-bash': 36.1 }))).status, 1);
+  });
+  test('a hook present on one side only is named', () => {
+    const both = file('f5-both.json', run({ 'guard-bash': 30, 'guard-write': 20 }));
+    const r = bench('compare', both, good);
+    assert.equal(r.status, 0, r.stdout);
+    assert.match(r.stdout, /not compared: guard-write/);
+  });
+});
+
+describe('review F6 and F12: a broken hook, and --out', () => {
+  const broken = fs.mkdtempSync(path.join(os.tmpdir(), 'foundry-bench-broken-'));
+  after(() => fs.rmSync(broken, { recursive: true, force: true }));
+  fs.cpSync(path.join(HERE, '..'), broken, { recursive: true, filter: (s) => !s.includes(`${path.sep}test${path.sep}`) });
+  fs.writeFileSync(path.join(broken, 'hooks', 'guard-bash.mjs'), "import './does-not-exist.mjs';\n");
+  const brokenCli = (...args) => spawnSync('node', [path.join(broken, 'bin', 'foundry.mjs'), ...args], { encoding: 'utf8', cwd: dir, timeout: 120_000 });
+
+  test('bench hooks exits 2 when a hook cannot load', () => {
+    const r = brokenCli('bench', 'hooks', '--n', '1');
+    assert.equal(r.status, 2, r.stdout);
+    assert.match(r.stdout, /could-not-measure/);
+  });
+  test('gates corpus exits 2 when the gate hook cannot load', () => {
+    const r = brokenCli('gates', 'corpus');
+    assert.equal(r.status, 2, r.stdout);
+    assert.match(r.stdout, /could-not-measure/);
+  });
+  test('bench hooks --out refuses an existing file and a link, and writes a new one', () => {
+    const keep = path.join(dir, 'f12-keep.txt');
+    fs.writeFileSync(keep, 'precious\n');
+    const link = path.join(dir, 'f12-link.json');
+    fs.symlinkSync(keep, link);
+    for (const target of [keep, link]) {
+      const r = bench('hooks', '--n', '1', '--out', target);
+      assert.equal(r.status, 2, r.stdout);
+    }
+    assert.equal(fs.readFileSync(keep, 'utf8'), 'precious\n');
+    const fresh = path.join(dir, 'f12-new.json');
+    assert.equal(bench('hooks', '--n', '1', '--out', fresh).status, 0);
+    assert.equal(JSON.parse(fs.readFileSync(fresh, 'utf8')).format, 'foundry-bench-hooks');
+  });
+});

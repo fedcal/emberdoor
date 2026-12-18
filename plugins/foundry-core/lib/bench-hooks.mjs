@@ -48,7 +48,9 @@ function timeOnce(script, input, root) {
   const start = performance.now();
   const r = spawnSync(process.execPath, [script], { input: JSON.stringify({ cwd: root, ...input }), cwd: root, encoding: 'utf8', timeout: 30_000 });
   const ms = performance.now() - start;
-  if (r.error || r.status === null) throw new Error('hook did not run');
+  // Every payload here is an ordinary call each hook lets through (exit 0). Any other exit means
+  // the hook did not run as measured (it failed to load, crashed or blocked): not a timing (F6).
+  if (r.error || r.status !== 0) throw new Error('hook did not run');
   return ms;
 }
 
@@ -84,11 +86,22 @@ export function renderHooks(m) {
   ].join('\n');
 }
 
+const validP95 = (v) => v !== null && typeof v === 'object' && typeof v.p95 === 'number' && Number.isFinite(v.p95) && v.p95 > 0;
+
+/** A bench file, keeping only hooks with a finite positive p95 (M100 review F5: never NaN). */
 function readRun(file) {
   const m = JSON.parse(fs.readFileSync(file, 'utf8'));
   if (!m || m.format !== FORMAT || typeof m.hooks !== 'object' || m.hooks === null) throw new Error('not a bench file');
-  return m;
+  return { ...m, hooks: Object.fromEntries(Object.entries(m.hooks).filter(([, v]) => validP95(v))) };
 }
+
+/** Hook names measured in every run, and those present in only some. */
+function sharedHooks(runs) {
+  const all = [...new Set(runs.flatMap((r) => Object.keys(r.hooks)))].sort();
+  return { shared: all.filter((k) => runs.every((r) => r.hooks[k])), partial: all.filter((k) => !runs.every((r) => r.hooks[k])) };
+}
+
+const NOTHING_COMPARABLE = 'could-not-measure: the runs share no hook with a numeric p95, so nothing was compared.';
 
 /** Hooks whose candidate p95 exceeds the baseline's by more than `threshold` percent. */
 export function regressions(base, cand, threshold) {
@@ -105,6 +118,22 @@ export function spread(runs) {
     const p = runs.map((r) => r.hooks[k].p95);
     return ((Math.max(...p) - Math.min(...p)) / percentile(p, 50)) * 100;
   })));
+}
+
+/**
+ * Create `file` and write `text`; false when it exists (a link included, dangling or not). `wx` is
+ * O_CREAT|O_EXCL, which never follows a link; O_NOFOLLOW is added where the platform has it.
+ */
+function writeNew(file, text) {
+  let fd;
+  try {
+    fd = fs.openSync(file, fs.constants.O_WRONLY | fs.constants.O_CREAT | fs.constants.O_EXCL | (fs.constants.O_NOFOLLOW ?? 0), 0o644);
+  } catch (e) {
+    if (e?.code === 'EEXIST' || e?.code === 'ELOOP') return false;
+    throw e;
+  }
+  try { fs.writeSync(fd, text); } finally { fs.closeSync(fd); }
+  return true;
 }
 
 const intArg = (v, lo, hi) => (/^\d{1,6}$/.test(String(v)) && Number(v) >= lo && Number(v) <= hi ? Number(v) : null);
@@ -133,7 +162,10 @@ export function benchCommand(args, { out = console.log, errOut = console.error }
       const n = p.flags['--n'] === undefined ? DEFAULT_N : intArg(p.flags['--n'], 1, MAX_N);
       if (n === null) return usage();
       const m = measureHooks(n);
-      if (p.flags['--out']) fs.writeFileSync(p.flags['--out'], `${JSON.stringify(m, null, 2)}\n`);
+      if (p.flags['--out'] && !writeNew(p.flags['--out'], `${JSON.stringify(m, null, 2)}\n`)) {
+        out('could-not-measure: the --out file already exists or is a link; name a new file.');
+        return 2;
+      }
       out(renderHooks(m));
       return 0;
     }
@@ -141,7 +173,11 @@ export function benchCommand(args, { out = console.log, errOut = console.error }
       const p = split(more, ['--threshold']);
       const t = p && (p.flags['--threshold'] === undefined ? DEFAULT_THRESHOLD : intArg(p.flags['--threshold'], 1, 1000));
       if (!p || p.rest.length !== 2 || t === null) return usage();
-      const bad = regressions(readRun(p.rest[0]), readRun(p.rest[1]), t);
+      const runs = [readRun(p.rest[0]), readRun(p.rest[1])];
+      const { shared, partial } = sharedHooks(runs);
+      if (!shared.length) { out(NOTHING_COMPARABLE); return 2; }
+      if (partial.length) out(`not compared: ${partial.join(', ')} (absent or without a numeric p95 in one run)`);
+      const bad = regressions(runs[0], runs[1], t);
       for (const r of bad) out(`regression: ${r.hook} p95 ${r.base} ms -> ${r.cand} ms (+${r.pct}%, threshold ${t}%)`);
       out(bad.length ? `${bad.length} hook(s) regressed above ${t}%` : `no p95 regression above ${t}%`);
       return bad.length ? 1 : 0;
@@ -151,8 +187,11 @@ export function benchCommand(args, { out = console.log, errOut = console.error }
       const t = p && (p.flags['--threshold'] === undefined ? null : intArg(p.flags['--threshold'], 1, 1000));
       if (!p || p.rest.length < 2 || t === 0) return usage();
       if (p.flags['--threshold'] !== undefined && t === null) return usage();
-      const s = spread(p.rest.map(readRun));
-      if (s === null) { out('could-not-measure: the runs share no hook.'); return 2; }
+      const runs = p.rest.map(readRun);
+      const { shared, partial } = sharedHooks(runs);
+      const s = shared.length ? spread(runs) : null;
+      if (s === null || !Number.isFinite(s)) { out(NOTHING_COMPARABLE); return 2; }
+      if (partial.length) out(`not compared: ${partial.join(', ')} (absent or without a numeric p95 in one run)`);
       out(`measured p95 spread across ${p.rest.length} runs: ${s}%`);
       if (t !== null && t < s) { out(`rejected: a ${t}% threshold is tighter than the measured spread of ${s}%; use a threshold above it`); return 1; }
       return 0;

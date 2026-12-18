@@ -3,7 +3,7 @@ title: curl-pipe-shell
 description: "Blocca un download inviato in pipe a una shell e (PowerShell) un comando codificato che non si riesce a decodificare."
 sidebar:
   order: 9
-last_reviewed: "2026-12-17"
+last_reviewed: "2026-12-18"
 ---
 
 Blocca un download inviato in pipe a una shell e (PowerShell) un comando codificato che non si riesce a decodificare.

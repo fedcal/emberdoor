@@ -14,6 +14,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { wilson } from './gate-labels.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const CORPUS_FILE = path.join(HERE, '..', 'data', 'gate-benign-corpus.jsonl');
@@ -41,7 +42,9 @@ function blocked(root, command) {
     input: JSON.stringify({ cwd: root, hook_event_name: 'PreToolUse', tool_name: 'Bash', tool_input: { command } }),
     encoding: 'utf8', cwd: root, timeout: 20_000,
   });
-  if (r.error || r.status === null) throw new Error('hook did not run');
+  // 0 is a pass (perhaps with a decision on stdout) and 2 a block. Anything else (a module that
+  // fails to load exits 1) is a hook that did not judge the command: not a pass (M100 review F6).
+  if (r.error || (r.status !== 0 && r.status !== 2)) throw new Error('hook did not run');
   return r.status === 2 || /"permissionDecision"\s*:\s*"(?:ask|deny)"/.test(r.stdout);
 }
 
@@ -53,6 +56,9 @@ export function measure(entries) {
     const state = path.join(root, `.${'foundry'}`);
     fs.mkdirSync(state);
     fs.writeFileSync(path.join(state, 'config.json'), '{"hookTiming":false}');
+    // Positive control: a command every install must block. If it passes, the hook is not judging
+    // anything and a 0 false-block rate would be meaningless.
+    if (!blocked(root, ['git', 'push', '--force', 'origin', 'main'].join(' '))) throw new Error('control not blocked');
     const by = new Map();
     for (const e of entries) {
       const row = by.get(e.gate) ?? { gate: e.gate, blocked: 0, total: 0 };
@@ -68,12 +74,15 @@ export function measure(entries) {
 }
 
 const pct = (k, n) => (n ? `${(Math.round((k / n) * 1000) / 10).toFixed(1)}%` : 'n/a');
+// The Wilson 95% interval, so 0 of 4 reads as "up to 49%", not as "0%" (M100 review F6).
+const ci = (k, n) => (n ? ` (95% interval ${wilson(k, n)[0]}-${wilson(k, n)[1]}%)` : '');
 
 export function render(m) {
   return [
     'Foundry gate benign corpus: benign commands blocked / benign commands tried, per gate',
-    ...m.rows.map((r) => `${r.gate}: ${r.blocked}/${r.total} blocked, false-block rate ${pct(r.blocked, r.total)}`),
-    `all gates: ${m.blockedTotal}/${m.total} blocked, false-block rate ${pct(m.blockedTotal, m.total)}`,
+    ...m.rows.map((r) => `${r.gate}: ${r.blocked}/${r.total} blocked, false-block rate ${pct(r.blocked, r.total)}${ci(r.blocked, r.total)}`),
+    `all gates: ${m.blockedTotal}/${m.total} blocked, false-block rate ${pct(m.blockedTotal, m.total)}${ci(m.blockedTotal, m.total)}`,
+    'Coverage: the corpus holds commands for the guard-bash rules only; secret:*, connector-approver, unreadable-input, runtime-unsupported, verify-before-claiming and command-too-long have no benign corpus.',
     'A gate default is not raised to block without this figure. A small denominator is a wide interval, not a guarantee.',
   ].join('\n');
 }
