@@ -6793,7 +6793,10 @@ list (the hook's own comments name bazel, tox, rspec and `swift test`).
       "verify profile: not detected" as a `note` that states what the gate will do and what it
       accepts (`verify.profiles` in `.foundry/config.json`); that check does not fail `doctor`.
       Whether a project can be verified never depends on a closed list of stacks (#213, #263).
-      **Met:** `node --test plugins/foundry-core/test/stacks.test.mjs`.
+      **Met:** `node --test plugins/foundry-core/test/stacks.test.mjs` asserts the check is a `note`,
+      not `FAIL` or could-not-measure; in a fresh project with no stack, `foundry doctor` exited 0 on
+      macOS on 2026-12-18. Its overall status also depends on the machine (Claude Code version, hook
+      integrity, a missing `config.json`), which is why the reviewer's fixtures exited 1.
 - [x] A subagent that returns a completion claim without a `verified` receipt is stopped at
       `SubagentStop`, and the parent sees the reason. **Met:**
       `node --test plugins/foundry-core/test/hook-payloads.test.mjs`.
@@ -6817,7 +6820,10 @@ N10, M3, M4, M6, L2, L5, L6 and I2 are fixed, each with a test that failed befor
 (`test/verify-gate-review-2.test.mjs`, `test/verify-gate-review-3.test.mjs`). Declared, not fixed:
 an edit another agent makes through the Agent tool is unseen (#256); an agent that can edit a CI
 workflow or a manifest script can change what counts as a check (#261); Flutter, Dart and sbt have no
-stack data (#259); a large output is judged on the preview the transcript keeps.
+stack data (#259); a large output is judged on the preview the transcript keeps; a plain user message
+recorded in the middle of a turn is read as a new turn, so edits before it are not judged (#257, the
+task-notification case is fixed); an edit in a sibling worktree is another project's and is counted in
+the `gate_edits_outside_project` metric, not judged here (#262).
 
 **Owner.** Agents; the maintainer reviews the gate change and releases it.
 **If not met:** limit 4 of M89 stays as written, and no page says "no done without a passing test

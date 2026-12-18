@@ -53,6 +53,7 @@ Generated from the pages under [Gates](/foundry/en/reference/gates/). A rule wit
 - **That every requirement is covered.** It reads no ticket or diff; acceptance criteria count only when a `requirement.v1` is linked to the receipt.
 - **Writes it cannot see.** A child process that writes a file the command line does not name; an edit another agent made through the Agent tool, which the session's own transcript does not show; an MCP tool whose input names no path.
 - **What counts as a check, when the project does not declare it.** Without `verify.profiles`, the project's manifest scripts and CI workflows decide it, and an agent that can edit them can change it. `.foundry/config.json` is the only write-gated source.
+- **Turns split by a message.** A plain user message recorded in the middle of a turn is read as the start of a new turn, so edits made before it are not judged. A task notification does not split a turn.
 - **Large outputs.** It judges the preview the transcript keeps, not an output Claude Code saved to a file.
 - **Stacks with no data.** Flutter, Dart and sbt have no entry in `data/stacks.json`: declare their commands in `verify.profiles`, or their CI steps are what counts.
 - **Options with no rule.** Options that skip tests, filter them to nothing or ignore failures are read through a general pattern and a table. A runner option outside both is not recognised, and the output check is the only net.

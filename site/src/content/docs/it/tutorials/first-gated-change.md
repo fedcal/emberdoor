@@ -92,7 +92,7 @@ frase come `all tests pass` o `ready to merge`, l'hook `Stop` legge il trascritt
 test riuscito e risponde così. Claude viene rimandato al lavoro invece di chiudere il turno:
 
 ```json
-{"decision":"block","reason":"Foundry gate `verify-before-claiming`: this turn states the work is complete or passing, but no test, build or lint command completed successfully in it.\nRun the project verification command and report its real output — including failures — or restate the claim as unverified."}
+{"decision":"block","reason":"Foundry gate `verify-before-claiming`: this turn states the work is complete or passing, but no verification receipt backs it — claim \"test\": no test command ran in this turn; claim \"done\": no test command ran in this turn.\nRun `npm test` now, after your last edit, and report its real output — including failures.\nIf the work is not verified, say so plainly instead of claiming it: write \"Not verified:\" followed by what was not run and why, and the stop is accepted as not verified. (Refusal 1 of 2 for this turn.)"}
 ```
 
 Quel messaggio è l'output reale di `hooks/stop-verify.mjs`, riprodotto nel passo successivo.
@@ -138,7 +138,7 @@ node simulate-stop.mjs /path/to/plugins/foundry-core/hooks/stop-verify.mjs "$PWD
 ```
 
 ```text
-{"decision":"block","reason":"Foundry gate `verify-before-claiming`: this turn states the work is complete or passing, but no test, build or lint command completed successfully in it.\nRun the project verification command and report its real output — including failures — or restate the claim as unverified."}
+{"decision":"block","reason":"Foundry gate `verify-before-claiming`: this turn states the work is complete or passing, but no verification receipt backs it — claim \"test\": no test command ran in this turn; claim \"done\": no test command ran in this turn.\nRun `npm test` now, after your last edit, and report its real output — including failures.\nIf the work is not verified, say so plainly instead of claiming it: write \"Not verified:\" followed by what was not run and why, and the stop is accepted as not verified. (Refusal 1 of 2 for this turn.)"}
 [exit 0]
 ```
 
@@ -178,9 +178,9 @@ node simulate-stop.mjs /path/to/plugins/foundry-core/hooks/stop-verify.mjs "$PWD
 [exit 0]
 ```
 
-Il gate cerca nel turno corrente una chiamata `Bash` il cui comando corrisponde a un runner (`npm test`, `pytest`, `go test`,
-`cargo test` e simili) e il cui risultato non è un errore. Un comando che si limita a nominare un runner, come
-`echo npm test`, non conta.
+Il gate cerca nel turno corrente un comando di test di questo progetto (qui `npm test`, da `package.json`)
+eseguito dopo l'ultima modifica, terminato e uscito con 0 con un output che non contraddice il successo. Un
+comando che si limita a nominare un runner, come `echo npm test`, non conta.
 
 ## 6. Valida l'artefatto
 
