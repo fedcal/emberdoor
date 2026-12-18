@@ -205,7 +205,7 @@ describe('the stack-neutral rule: no known stack, nothing declared (#213)', () =
 
   test('the commands the CI runs are the checks the project defines; set-up is not', () => {
     const checks = projectChecks(project({ '.github/workflows/ci.yml': WORKFLOW }), data);
-    assert.deepEqual(checks.map((c) => [c.kind, c.command]), [['check', 'quux install-deps'], ['check', 'quux glorp --strict'], ['lint', 'quux tidy'], ['test', 'quux spec-run']]);
+    assert.deepEqual(checks.map((c) => [c.kind, c.command]), [['check', 'quux glorp --strict'], ['lint', 'quux tidy'], ['test', 'quux spec-run']], 'installing is set-up, not a check (review finding N5)');
     assert.equal(checks[0].source, '.github/workflows/ci.yml');
   });
 

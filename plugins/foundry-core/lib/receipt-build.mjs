@@ -6,7 +6,10 @@
  * The agent asserts nothing here. What it claims is read from its final message; what it ran is
  * read from the transcript (lib/transcript.mjs); what "verified" means comes from the project's
  * stack (lib/stacks.mjs) and `verify.claims`. A claim stands when, for every kind it claims, a
- * command of a required kind exited 0 after the last edit of the turn.
+ * command of a required kind exited 0 after the last edit of the turn, in a form whose exit status
+ * is its own, and its output does not contradict the pass. A step of the CI whose kind nothing
+ * names (`check`) is recorded and never verifies: what it proves is not known. An edit of
+ * documentation after a passing run does not make the run stale.
  *
  * What triggers the check. Wording in a list refines the claim kind (lib/claims.mjs), but a list
  * is the hole this gate closes, so it is not the trigger alone: a turn that edited a file that is
@@ -67,10 +70,15 @@ export function gitState(root) {
 const MANIFEST = /(?:^|\/)(?:package\.json|pyproject\.toml|setup\.cfg|tox\.ini|pytest\.ini|Makefile|pom\.xml|build\.gradle(?:\.kts)?|Cargo\.toml|go\.mod|[\w.-]*(?:jest|vitest|mocha|karma|playwright)[\w.-]*\.config\.\w+)$/;
 
 const MASKED = {
-  list: 'ran in a pipeline or a command list that hides its exit code (run it on its own, or after `set -o pipefail`)',
-  construct: 'ran inside something the gate cannot follow — a comment, a substitution, a subshell, a condition, a loop, a here-document, a trap or an alias (run it as a command of its own)',
-  background: 'was sent to the background, which hides its exit code (run it in the foreground and wait for it)',
-  neutral: 'was told not to run its checks — a skip, dry-run, list, help or version option',
+  list: 'ran in a pipeline or a command list that hides its exit code (run it on its own, or join what follows with &&; in a pipeline, after `set -o pipefail`)',
+  construct: 'ran inside something the gate cannot follow — a substitution, a subshell, a condition, a loop, a here-document fed to a shell, `set -n`, `exec`, a trap or an alias (run it as a command of its own)',
+  background: 'went to the background — sent there, or moved there when it outlived its time limit — so its exit code was never recorded (run it in the foreground and wait for it)',
+  interrupted: 'was interrupted before it ended',
+  nonzero: 'ended with a non-zero status that the runtime did not record as an error',
+  failure: 'is recorded by the runtime as a run with failing tests',
+  empty: 'has an empty result, which is not evidence of a pass',
+  neutral: 'was told not to run its checks or to ignore their failures — a skip, filter-to-nothing, dry-run, list, help, version or ignore-failures option',
+  rewired: 'ran with a variable or an option that can put another program in its place (PATH, a shell, a preload) the gate does not know',
   elsewhere: 'ran in another directory, outside this project',
 };
 
@@ -81,15 +89,15 @@ const boundedOrder = (o) => ({ ...o, detail: typeof o.detail === 'string' ? oneL
 
 function why(kind, requires, runs, lastEdit) {
   const mine = runs.filter((r) => requires.includes(r.kind));
-  const stale = mine.find((r) => r.exitCode === 0 && !r.startedAfterLastEdit);
+  const stale = mine.find((r) => r.exitCode === 0 && !r.masked && !r.startedAfterLastEdit);
   if (stale) return `the ${stale.kind} command \`${stale.command}\` ran before the last edit (${oneLine(lastEdit?.file ?? 'a file', 160)}), so it says nothing about the code as it is now`;
   const failed = mine.find((r) => Number.isInteger(r.exitCode) && r.exitCode !== 0);
   if (failed) return `\`${failed.command}\` exited ${failed.exitCode}`;
   const masked = mine.find((r) => r.masked);
-  if (masked) return `\`${masked.command}\` ${MASKED[masked.maskedBy] ?? MASKED.list}`;
+  if (masked) return masked.maskedBy === 'contradicted' ? `\`${masked.command}\` exited 0, but ${masked.contradiction}` : `\`${masked.command}\` ${MASKED[masked.maskedBy] ?? MASKED.list}`;
   if (mine.length) return `\`${mine[0].command}\` has no recorded result`;
-  const others = runs.filter((r) => r.exitCode === 0);
-  return `no ${requires.join(' or ')} command ran in this turn${others.length ? ` (\`${others[0].command}\` is a ${others[0].kind} command)` : ''}`;
+  const others = runs.filter((r) => r.exitCode === 0 && !r.masked);
+  return `no ${requires.join(' or ')} command ran in this turn${others.length ? ` (\`${others[0].command}\` is a ${others[0].kind === 'check' ? 'step of the CI whose kind is not known' : `${others[0].kind} command`})` : ''}`;
 }
 
 /**
@@ -97,14 +105,29 @@ function why(kind, requires, runs, lastEdit) {
  * @returns {{outcome: 'silent'|'could-not-measure'|'degraded'|'verified'|'completed'|'blocked', receipt: object|null,
  *            reason: string|null, advice: string|null, tdd: 'allow'|'warn'|'deny'}}
  */
-export function evaluate({ input, root, cfg, now = new Date(), git = true, tddLevel = null, priorBlocks = 0 }) {
+/**
+ * How often the gate already refused this stop in this turn. The runtime writes every refusal into
+ * the transcript as hook feedback, which no agent can write; the stored receipt keeps the count
+ * too, and counts only for the same turn (its `turnStart`). Only a forced continuation
+ * (`stop_hook_active`) carries a count: a first stop starts at zero.
+ */
+function refusalsSoFar(input, turn, previous, priorBlocks) {
+  if (previous === undefined) return priorBlocks;
+  if (input.stop_hook_active !== true) return 0;
+  const sameTurn = previous && (!turn.turnKey || !previous.turnStart || previous.turnStart === turn.turnKey);
+  const stored = sameTurn && Number.isInteger(previous.blocks) ? previous.blocks : 0;
+  return Math.max(turn.refusals ?? 0, stored);
+}
+
+export function evaluate({ input, root, cfg, now = new Date(), git = true, tddLevel = null, priorBlocks = 0, previous = undefined }) {
   const event = input.hook_event_name === 'SubagentStop' ? 'SubagentStop' : input.hook_event_name === 'replay' ? 'replay' : 'Stop';
   let message = String(input.last_assistant_message || '');
   let lexical = detectClaim(message);
   // SubagentStop carries no last_assistant_message when the agent ends on a SubagentHandback call
   // (observed, Claude Code 2.1.339): what it reported is then read from its transcript.
   const fromTranscript = message.trim() === '';
-  const quiet = (outcome) => ({ outcome, receipt: null, reason: null, advice: null, tdd: 'allow' });
+  let outside = 0;
+  const quiet = (outcome) => ({ outcome, receipt: null, reason: null, advice: null, tdd: 'allow', outside });
   // With no transcript the gate cannot know whether code was edited: that is could-not-measure,
   // whatever the wording — unless only listed wording is checked and this is none of it.
   const unmeasured = () => quiet(lexical.explicit || cfg.verify?.unrecognised !== 'silent' ? 'could-not-measure' : 'silent');
@@ -123,14 +146,16 @@ export function evaluate({ input, root, cfg, now = new Date(), git = true, tddLe
   }
   const profile = verifyProfile(root, cfg, data);
   data = profile.data; // with the project's own stacks (verify.stacks) ahead of the shipped ones
-  const read = (t) => turnEvents(t.lines, { data, profiles: profile.commands, checks: profile.checks, root });
+  const read = (t) => turnEvents(t.lines, { data, profiles: profile.commands, checks: profile.checks, root, cwd: typeof input.cwd === 'string' ? input.cwd : null });
   const settings = cfg.verify ?? {};
   const requiresOf = { ...DEFAULT_CLAIM_REQUIRES, ...(settings.claims ?? {}) };
   /** The claim of a turn and what backs it, from its events alone. */
   const judge = ({ events }) => {
+    // The last edit that can change what a check checks: code, or a branch switch. Documentation
+    // written after a passing run leaves the run standing (review finding N3).
     let lastEditAt = -1;
-    events.forEach((e, i) => { if (e.type === 'edit') lastEditAt = i; });
-    const editedCode = events.some((e) => e.type === 'edit' && !isDoc(e.file, data));
+    events.forEach((e, i) => { if (e.type === 'edit' && (e.soft || !isDoc(e.file, data))) lastEditAt = i; });
+    const editedCode = events.some((e) => e.type === 'edit' && !e.soft && !isDoc(e.file, data));
     // The edit makes its own claim; wording adds to it and never replaces it ("Lint is clean."
     // after an edit still claims the edit is done).
     const fromEdits = editedCode && settings.unrecognised !== 'silent';
@@ -138,12 +163,13 @@ export function evaluate({ input, root, cfg, now = new Date(), git = true, tddLe
       : fromEdits ? { kinds: ['done'], source: 'edits' }
         : null;
     const runs = events.map((e, i) => (e.type === 'run' ? { ...e, startedAfterLastEdit: i > lastEditAt } : null)).filter(Boolean);
-    // `check`: a check the project defines whose kind nothing names (the stack-neutral rule). It backs any claim.
-    const backs = (kind) => runs.some((r) => (r.kind === 'check' || requiresOf[kind].includes(r.kind)) && r.exitCode === 0 && r.startedAfterLastEdit);
+    // `check`: a step of the CI whose kind nothing names. It is recorded, and never backs a claim (review finding N5).
+    const backs = (kind) => runs.some((r) => requiresOf[kind].includes(r.kind) && r.exitCode === 0 && !r.masked && r.startedAfterLastEdit);
     // Stack-neutral: did any command at all end without an error after the last edit?
-    // Only a command the gate could not classify: one it knows to be a lint run is not a maybe-test.
-    const ranClean = events.some((e, i) => i > lastEditAt && e.type === 'shell' && e.exitCode === 0);
-    return { claim, runs, ranClean, lastEdit: lastEditAt >= 0 ? events[lastEditAt] : null, unbacked: claim ? claim.kinds.filter((k) => !backs(k)) : [] };
+    // Only a command the gate could not classify, or a CI step of no known kind: one it knows to be a lint run is not a maybe-test.
+    const ranClean = events.some((e, i) => i > lastEditAt && (e.type === 'shell' || (e.type === 'run' && e.kind === 'check' && !e.masked)) && e.exitCode === 0);
+    const failedAfter = runs.some((r) => r.startedAfterLastEdit && Number.isInteger(r.exitCode) && r.exitCode !== 0);
+    return { claim, runs, ranClean, failedAfter, lastEdit: lastEditAt >= 0 ? events[lastEditAt] : null, unbacked: claim ? claim.kinds.filter((k) => !backs(k)) : [] };
   };
 
   const adopt = (t) => { if (fromTranscript) { message = t.finalText; lexical = detectClaim(message); } };
@@ -160,9 +186,11 @@ export function evaluate({ input, root, cfg, now = new Date(), git = true, tddLe
     judged = judge(turn);
   }
   if (!turn.parsed) return unmeasured();
+  outside = turn.outside ?? 0;
   const complete = turn.reachedTurnStart || !tail.truncated;
   const { events } = turn;
-  const { claim, runs, ranClean, lastEdit, unbacked } = judged;
+  const { claim, runs, ranClean, failedAfter, lastEdit, unbacked } = judged;
+  priorBlocks = refusalsSoFar(input, turn, previous, priorBlocks);
   // No claim in a window that does not reach the start of the turn is not "no claim".
   if (!claim) return quiet(!complete && settings.unrecognised !== 'silent' ? 'could-not-measure' : 'silent');
   // "The issue has been fixed upstream": a done-only wording in a whole turn that edited nothing and
@@ -181,7 +209,11 @@ export function evaluate({ input, root, cfg, now = new Date(), git = true, tddLe
   const tree = git ? gitState(root) : { commit: null, baseCommit: null, changedFiles: [], limitations: ['git was not read for this receipt.'] };
   limitations.push(...tree.limitations);
   if (!complete) limitations.push(`The transcript window (${Math.round(tail.bytesRead / 1024)} KiB of ${Math.round(tail.size / 1024)}) does not reach the start of the turn; older events were not read.`);
-  if (runs.some((r) => r.masked)) limitations.push('A command that ran in a pipeline or a command list has no exit code of its own; it is recorded with exitCode null.');
+  if (runs.some((r) => r.masked && r.maskedBy !== 'contradicted')) limitations.push('A command whose exit status is not its own (a list, a pipeline, the background, an option that skips) is recorded with exitCode null.');
+  const envNames = [...new Set(runs.flatMap((r) => r.env ?? []))];
+  if (envNames.length) limitations.push(`A check ran with variables set for it (${envNames.slice(0, 10).join(', ')}); their values are not recorded.`);
+  const steps = runs.filter((r) => r.kind === 'check');
+  if (steps.length) limitations.push(`\`${steps[0].command}\` is a step of this project's CI whose kind is not known: it is recorded, and it does not verify a claim.`);
   if (profile.status === 'not-detected') limitations.push('No command is declared (verify.profiles), no stack was recognised and no CI step defines a check: commands were recognised from the shipped data alone.');
   if (profile.status === 'project-checks') limitations.push(`No stack was recognised and nothing is declared: the ${profile.checks.length} command(s) this project\'s CI runs were accepted as its checks.`);
   if (proof.proof === 'proved' && !proof.testId) limitations.push('Fail-first: a test run failed before the fix, but the failing test id could not be read from its output.');
@@ -197,17 +229,21 @@ export function evaluate({ input, root, cfg, now = new Date(), git = true, tddLe
   const disclaimer = detectDisclaimer(message);
   let reason = null;
   let advice = null;
+  let note = null;
   if (unbacked.length) {
     const needed = KINDS.filter((k) => unbacked.some((c) => requiresOf[c].includes(k)));
     // Nothing is known that could back this claim: no stack, or a stack with no command of the kind.
-    const noKnown = profile.status === 'not-detected' || (!profile.checks.length && needed.every((k) => !profile.commands[k].length));
-    if (noKnown && (claim.source === 'edits' || ranClean)) {
+    const noKnown = profile.status === 'not-detected' || (!profile.checks.some((c) => needed.includes(c.kind)) && needed.every((k) => !profile.commands[k].length));
+    if (noKnown && !failedAfter && (claim.source === 'edits' || ranClean)) {
       // Nothing says what a check is in this project. An explicit claim after which no command at
       // all ended cleanly is still blocked below — "nothing ran" needs no knowledge of the stack.
       // Past that the gate cannot tell a check from any other command: it warns, it does not block.
       state = 'completed';
       degraded = true;
-      limitations.push('The claim could not be verified: this project declares no verification command and none could be derived. It is reported, not verified.');
+      note = profile.status === 'not-detected'
+        ? 'the project declares no verification command and none could be derived'
+        : `nothing here is known to be a ${needed.join(' or ')} command — no stack was recognised, and no step of the CI names one`;
+      limitations.push(`The claim could not be verified: ${note}. It is reported, not verified.`);
     } else if (disclaimer && unbacked.every((k) => k === 'done')) {
       // The honest answer the block asks for. It is accepted, recorded and never called verified.
       state = 'not-verified';
@@ -242,6 +278,7 @@ export function evaluate({ input, root, cfg, now = new Date(), git = true, tddLe
     state,
     blocks,
     turn: typeof input.prompt_id === 'string' ? input.prompt_id : null,
+    turnStart: turn.turnKey ?? null,
     reason,
     claim: { kinds: claim.kinds, source: claim.source, requires },
     git: { commit: tree.commit, baseCommit: tree.baseCommit, changedFiles: tree.changedFiles },
@@ -254,5 +291,5 @@ export function evaluate({ input, root, cfg, now = new Date(), git = true, tddLe
     limitations: limitations.map((l) => oneLine(l, 500)),
     acceptedBy: null,
   };
-  return { outcome: degraded ? 'degraded' : released ? 'released' : state, receipt, reason, advice, tdd: tddDecision(order, level), window: { bytesRead: tail.bytesRead, default: TAIL_BYTES } };
+  return { outcome: degraded ? 'degraded' : released ? 'released' : state, receipt, reason, advice, note, outside, tdd: tddDecision(order, level), window: { bytesRead: tail.bytesRead, default: TAIL_BYTES } };
 }

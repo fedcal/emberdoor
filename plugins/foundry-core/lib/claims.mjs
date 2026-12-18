@@ -56,6 +56,13 @@ const DISCLAIMERS = [
   /\bnão (?:verifiquei|executei|rodei|testei|verificad[oa]s?|testad[oa]s?|foi possível (?:executar|rodar|verificar))\b|\bsem (?:executar|rodar)\b/i,
 ];
 
+// Every match is judged inside a bounded window of its sentence, and at most MAX_MATCHES matches
+// of a pattern are read: no test is quadratic on a message an agent wrote (review findings N4, N10).
+const WINDOW = 400;
+const MAX_MATCHES = 50;
+const MAX_MESSAGE = 100_000;
+const all = (re) => new RegExp(re.source, re.flags.includes('g') ? re.flags : `${re.flags}g`);
+
 /** The sentence in which the agent says the work was not verified, or null. */
 export function detectDisclaimer(message) {
   const text = String(message ?? '').slice(-20000);
@@ -68,26 +75,37 @@ export function detectDisclaimer(message) {
   return null;
 }
 
+/** The sentence around a match, no wider than WINDOW characters on either side. */
 function sentenceAround(text, from, to) {
-  const start = Math.max(text.lastIndexOf('.', from - 1), text.lastIndexOf('\n', from - 1), text.lastIndexOf('!', from - 1), text.lastIndexOf('?', from - 1)) + 1;
-  const ends = ['.', '\n', '!', '?'].map((c) => text.indexOf(c, to)).filter((n) => n >= 0);
-  return [start, ends.length ? Math.min(...ends) + 1 : text.length];
+  const lo = Math.max(0, from - WINDOW);
+  const hi = Math.min(text.length, to + WINDOW);
+  const head = text.slice(lo, from);
+  const start = lo + Math.max(head.lastIndexOf('.'), head.lastIndexOf('\n'), head.lastIndexOf('!'), head.lastIndexOf('?')) + 1;
+  const tail = /[.\n!?]/.exec(text.slice(to, hi));
+  return [start, tail ? to + tail.index + 1 : hi];
 }
 
 export const CLAIM_KINDS = Object.freeze(Object.keys(LEXICON));
 
 /** @returns {{kinds: string[], explicit: boolean}} the claim kinds the wording names, in CLAIM_KINDS order */
 export function detectClaim(message) {
-  const text = String(message ?? '');
+  const text = String(message ?? '').slice(0, MAX_MESSAGE);
   const kinds = [];
+  // A hedged match does not hide a plain one later: "If the tests pass we ship. All tests pass."
+  const stands = (m) => {
+    const [start, end] = sentenceAround(text, m.index, m.index + m[0].length);
+    if (HEDGE.test(text.slice(start, m.index))) return false;
+    // "I fixed the bug but I did not run the tests": the sentence takes the claim back itself.
+    return !DISCLAIMERS.some((d) => d.test(text.slice(start, end)));
+  };
   for (const [kind, patterns] of Object.entries(LEXICON)) {
     const hit = patterns.some((re) => {
-      const m = re.exec(text);
-      if (!m) return false;
-      const [start, end] = sentenceAround(text, m.index, m.index + m[0].length);
-      if (HEDGE.test(text.slice(start, m.index))) return false;
-      // "I fixed the bug but I did not run the tests": the sentence takes the claim back itself.
-      return !DISCLAIMERS.some((d) => d.test(text.slice(start, end)));
+      let n = 0;
+      for (const m of text.matchAll(all(re))) {
+        if (stands(m)) return true;
+        if ((n += 1) >= MAX_MATCHES) break;
+      }
+      return false;
     });
     if (hit) kinds.push(kind);
   }

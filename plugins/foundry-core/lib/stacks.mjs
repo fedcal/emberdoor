@@ -63,7 +63,8 @@ function ciCommands(text, gitlab) {
 
 /**
  * The checks a project with no recognised stack defines for itself: the commands its CI runs.
- * Set-up commands (`neutral.ignore` in the data) are not checks. Each is `{name, args, kind,
+ * Set-up commands (`neutral.ignore` in the data) and steps named by a word of `neutral.notChecks`
+ * (deploy, init, configure, apply…) are not checks. Each is `{name, args, kind,
  * command, source}`; kind is told from the words of the command, or is `check`.
  */
 export function projectChecks(root, data = loadStacks()) {
@@ -92,6 +93,8 @@ export function projectChecks(root, data = loadStacks()) {
         if (seen.has(command) || checks.length >= MAX_CHECKS) continue;
         seen.add(command);
         const tokens = new Set(command.toLowerCase().split(/[^a-z0-9-]+/).flatMap((t) => [t, ...t.split('-')]));
+        // A step proves what it does: `terraform init`, `./configure` or `kubectl apply -f test.yaml` is not a test (review finding N5).
+        if ([...tokens].some((w) => data.notChecks_?.has(w))) continue;
         const kind = KINDS.find((k) => (words[k] ?? []).some((w) => tokens.has(w))) ?? 'check';
         checks.push({ name: seg.name, raw: headOf(ws).raw, args: seg.args, kind, command, source });
       }

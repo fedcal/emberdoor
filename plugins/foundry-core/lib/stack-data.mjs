@@ -25,6 +25,37 @@ function compile(entry, kind, stack) {
   return { name: commandName(head), rest, kind, stack, runner: typeof entry === 'string' ? null : entry.runner ?? null, cmd };
 }
 
+const strings = (v) => (Array.isArray(v) ? v.filter((x) => typeof x === 'string') : []);
+
+/** One entry of `neutralisers.by`: an option or word, `{re}` on the whole word, `{option, value}`, or a legacy pair. */
+function compileEntry(e) {
+  if (typeof e === 'string') return { text: e };
+  if (Array.isArray(e) && e.length === 2) return { pair: e };
+  if (isObject(e) && typeof e.re === 'string') return { re: new RegExp(e.re) };
+  if (isObject(e) && Array.isArray(e.option) && typeof e.value === 'string') return { option: strings(e.option), value: new RegExp(e.value) };
+  throw new Error(`neutralisers.by: an entry that is not understood: ${JSON.stringify(e).slice(0, 80)}`);
+}
+
+function compileNeutralisers(n) {
+  return {
+    any: new Set(strings(n.any)),
+    maySkip: new Set(strings(n.maySkip)),
+    patterns: strings(n.patterns).map((s) => new RegExp(s, 'i')),
+    filterOption: new RegExp(n.filterOption ?? '(?!)'),
+    filterNothing: new RegExp(n.filterNothing ?? '(?!)'),
+    by: Object.fromEntries(Object.entries(isObject(n.by) ? n.by : {}).map(([name, list]) => [name, (Array.isArray(list) ? list : []).map(compileEntry)])),
+  };
+}
+
+function compileEnvironment(e) {
+  return {
+    program: new Set(strings(e.program)),
+    optionVariables: isObject(e.optionVariables) ? e.optionVariables : {},
+    optionName: new RegExp(e.optionName ?? '(?!)'),
+    toolDirs: strings(e.toolDirs).map((s) => new RegExp(s, 'i')),
+  };
+}
+
 let cached = null;
 /** Read and compile the data. Throws when the file cannot be read or is not the expected shape. */
 export function loadStacks(file = STACKS_FILE) {
@@ -40,8 +71,9 @@ export function loadStacks(file = STACKS_FILE) {
   }
   // Longest pattern first: `tsc --build` is a build, `tsc` alone is a typecheck.
   patterns.sort((a, b) => b.rest.length - a.rest.length);
+  // A runner's patterns are compiled; its flags (anchored, alwaysPrints, sum) are kept as they are.
   const runners = Object.fromEntries(Object.entries(raw.runners ?? {}).map(([id, spec]) => [id, Object.fromEntries(
-    Object.entries(spec).map(([k, source]) => [k, new RegExp(source, 'gm')]),
+    Object.entries(spec).map(([k, v]) => [k, typeof v === 'string' ? new RegExp(v, 'gm') : v]),
   )]));
   const data = {
     ...raw,
@@ -50,6 +82,10 @@ export function loadStacks(file = STACKS_FILE) {
     wrappers: (raw.wrappers ?? []).map((w) => w.map((t) => t.toLowerCase())).sort((a, b) => b.length - a.length),
     docExtensions: new Set(raw.docExtensions ?? []),
     scratchPrefixes: raw.scratchPrefixes ?? [],
+    neutral_: compileNeutralisers(raw.neutralisers ?? {}),
+    environment_: compileEnvironment(raw.environment ?? {}),
+    noTests_: (raw.noTests ?? []).map((s) => new RegExp(s, 'm')),
+    notChecks_: new Set(raw.neutral?.notChecks ?? []),
   };
   if (file === STACKS_FILE) cached = data;
   return data;

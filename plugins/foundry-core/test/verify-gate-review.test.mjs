@@ -52,7 +52,8 @@ function stop(root, message, entries, extra = {}) {
 const receipt = (root, slot = 'main') => { try { return JSON.parse(fs.readFileSync(path.join(root, '.foundry', 'scratch', 'receipts', 'sess-1', `${slot}.json`), 'utf8')); } catch { return null; } };
 const metrics = (root) => { try { return fs.readFileSync(path.join(root, '.foundry', 'metrics', 'events.jsonl'), 'utf8').trim().split('\n').map((l) => JSON.parse(l)); } catch { return []; } };
 const CLAIM = 'Done — all tests pass.';
-const visible = (line, opts = {}) => commandEvents(line, { data, ...opts }).filter((e) => e.type === 'verify' && !e.masked);
+// Credited on the line alone: not masked, and not allowed to run nothing (`--if-present` needs output that shows tests ran).
+const visible = (line, opts = {}) => commandEvents(line, { data, ...opts }).filter((e) => e.type === 'verify' && !e.masked && !e.flaw);
 
 describe('H1 (#235): a backgrounded run has no known exit code', () => {
   for (const [label, input, result] of [

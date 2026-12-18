@@ -6,6 +6,7 @@ import path from 'node:path';
 import { toPosix, isAbsolute } from './switchboard-write.mjs';
 import { loadStacks } from './stack-data.mjs';
 import { unwrap } from './shell-classify.mjs';
+import { projectPlaces } from './project-paths.mjs';
 
 const inList = (list, v) => (list instanceof Set ? list.has(v) : Array.isArray(list) && list.includes(v));
 
@@ -16,6 +17,8 @@ export function isNonCode(file, data = loadStacks()) {
   const base = path.posix.basename(f).toLowerCase();
   const ext = /\.([a-z0-9]+)$/.exec(base)?.[1];
   if (inList(data.nonCodeNames, base) || inList(data.nonCodeNames, base.replace(/\.(?:txt|md|rst)$/, ''))) return true;
+  // A .txt file is a note, except the ones a build reads: requirements.txt, CMakeLists.txt.
+  if (ext === 'txt' && (/(?:^|\/)(?:src|lib|app|pkg|internal|cmd)\//.test(f) || /^(?:requirements|constraints|cmakelists|dev-requirements|test-requirements)[\w.-]*\.txt$/i.test(base) || /(?:^|\/)requirements\/[^/]+$/i.test(f))) return false;
   // An .mdx page under a source directory is a component, not a note.
   if (ext === 'mdx' && /(?:^|\/)(?:src|app|pages|components)\//.test(f)) return false;
   return Boolean(ext) && (inList(data.docExtensions, ext) || inList(data.nonCodeExtensions, ext));
@@ -26,21 +29,24 @@ export function isNonCode(file, data = loadStacks()) {
  * blackboard, receipts, memory), or a path outside the project. The path is normalised first, so
  * `/tmp/../home/me/project/src/a.js` is what it is.
  */
-export function ignoredTarget(file, root, data = loadStacks()) {
+export function ignoredTarget(file, root, data = loadStacks(), { places = null, cwd = null } = {}) {
   const f = path.posix.normalize(toPosix(String(file ?? '')));
-  if (!f || f === '.' || /^(?:nul|con|\$null)$/i.test(f)) return true;
+  if (!f || f === '.' || /^(?:nul|con|\$null|\/dev\/null)$/i.test(f)) return true;
+  // The project, however the path is spelled: a link, another letter case, `/c/` for `C:\\` (lib/project-paths.mjs).
+  const where = places ?? (root ? projectPlaces(root) : null);
+  if (where) {
+    const at = where.place(f, cwd);
+    return !at.inside || at.foundry;
+  }
   if (!isAbsolute(f)) return /^\.foundry(?:\/|$)/.test(f) || /^\.\.(?:\/|$)/.test(f);
-  const r = root ? path.posix.normalize(toPosix(root)).replace(/\/+$/, '') : null;
-  if (r && `${f}/`.startsWith(`${r}/`)) return /^\.foundry(?:\/|$)/.test(f.slice(r.length + 1));
-  if (r) return true; // outside the project
   return data.scratchPrefixes.some((p) => f.startsWith(p)) || /^[a-z]:\/(?:users\/[^/]+\/appdata\/local\/temp|windows\/temp|te?mp)\//i.test(f);
 }
 
 export const hasExtension = (t) => /\.[A-Za-z0-9]{1,8}$/.test(t);
 export const NOT_FILES = new Set(['mkdir', 'md', 'rmdir']);
 export const REMOVERS = new Set(['rm', 'unlink', 'shred', 'remove-item', 'ri', 'del', 'erase']);
-const INTERPRETERS = new Set(['python', 'python3', 'python2', 'node', 'nodejs', 'deno', 'bun', 'ruby', 'perl', 'php']);
-const CODE_WRITES = /\b(?:write\w*|appendFile\w*|unlink\w*|rename\w*|rmSync|rmdir\w*|mkdir\w*|copyFile\w*|truncate\w*|file_put_contents|fwrite|shutil\.\w+|os\.(?:remove|replace|rename))\b|\bopen\s*\([^()]{0,300}['"][wax]\+?b?['"]/;
+export const INTERPRETERS = new Set(['python', 'python3', 'python2', 'node', 'nodejs', 'deno', 'bun', 'ruby', 'perl', 'php']);
+export const CODE_WRITES = /\b(?:write\w*|appendFile\w*|unlink\w*|rename\w*|rmSync|rmdir\w*|mkdir\w*|copyFile\w*|truncate\w*|file_put_contents|fwrite|shutil\.\w+|os\.(?:remove|replace|rename))\b|\bopen\s*\([^()]{0,300}['"][wax]\+?b?['"]/;
 const REWRITE_OFF = new Set(['--check', '--diff', '--dry-run', '--list-different', '-l', '-n', '--help', '--version']);
 
 /** Does the command change files it does not name? `git apply`, `patch`, a formatter, an interpreter one-liner that writes. */

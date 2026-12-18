@@ -9,10 +9,21 @@
  * An exit code is read, not assumed. Claude Code records a failed shell call as a tool_result
  * with `is_error: true` whose text starts "Exit code N"; a result that is not an error is exit 0;
  * a call the user rejected or interrupted, and a call with no recorded result, have no exit code
- * (null), and null is never read as 0. Node standard library only.
+ * (null), and null is never read as 0. The structured result of the entry (`toolUseResult`) is
+ * read before the text (review finding H1): `backgroundTaskId` marks a run that went to the
+ * background — by the call, by the user, or because it outlived its time limit — and such a run
+ * has no exit code, whatever its text says; `interrupted`, `timedOutAfterMs`,
+ * `returnCodeInterpretation` (a non-zero status the runtime did not call an error) and
+ * `hiddenRunFailure` take the credit away too. An empty result is never evidence of a pass.
+ *
+ * Every entry carries the directory the session was in (`cwd`): a command and a relative path are
+ * read from there. Node standard library only.
  */
 import fs from 'node:fs';
-import { commandEvents, ignoredTarget, parseTestCounts, failedTestIds } from './stacks.mjs';
+import { createHash } from 'node:crypto';
+import { commandEvents, ignoredTarget, failedTestIds } from './stacks.mjs';
+import { outputVerdict, NO_OUTPUT } from './run-output.mjs';
+import { projectPlaces } from './project-paths.mjs';
 
 // Small on purpose: a claim that the window already backs is decided from it alone, and anything
 // else is re-read from TAIL_BYTES_WIDE before it is judged (lib/receipt-build.mjs).
@@ -26,6 +37,7 @@ const MCP_FILE_WRITE = /^mcp__[\w-]+__(?:(?:write|edit|create|append|patch|updat
 // eslint-disable-next-line no-control-regex
 const fileName = (f) => String(f).replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]+/g, ' ').slice(0, 300);
 const isEditTool = (name) => EDIT_TOOLS.has(name) || MCP_FILE_WRITE.test(name);
+const scratch = (file, data) => data.scratchPrefixes.some((p) => String(file).replace(/\\/g, '/').startsWith(p));
 
 /**
  * @returns {{lines: string[], truncated: boolean, bytesRead: number, size: number}}
@@ -61,14 +73,37 @@ function textOf(content) {
   return content.map((c) => (typeof c === 'string' ? c : typeof c?.text === 'string' ? c.text : '')).join('\n');
 }
 
-/** How a tool call ended, from its tool_result block. */
-function outcome(result) {
-  if (!result) return { ran: null, exitCode: null, output: '' };
-  const output = textOf(result.content);
-  if (result.is_error !== true) return { ran: true, exitCode: 0, output };
+/** The notices of Claude Code for a command that went to the background (2.1.339 to 2.1.352), anywhere in the text. */
+const BACKGROUND = /^Command (?:running in background with ID: |was manually backgrounded by user with ID: |was moved to the background \(ID: |did not complete within its \d{1,7}(?:ms|s|m) timeout and was moved to the background \(ID: )/m;
+const MAX_OUTPUT = 256 * 1024;
+
+/**
+ * How a tool call ended, from its tool_result block and the entry's structured result.
+ * unproved: why an exit status of 0 is not evidence ('background', 'interrupted', 'nonzero',
+ * 'failure', 'empty'); null when it is.
+ */
+function outcome(result, structured, input) {
+  if (!result) return { ran: null, exitCode: null, output: '', unproved: null };
+  const output = textOf(result.content).slice(-MAX_OUTPUT);
+  const s = structured !== null && typeof structured === 'object' ? structured : {};
+  let unproved = null;
+  if (typeof s.backgroundTaskId === 'string' || s.backgroundedByUser === true || Number.isFinite(s.timedOutAfterMs) || input?.run_in_background === true || BACKGROUND.test(output)) unproved = 'background';
+  else if (s.interrupted === true) unproved = 'interrupted';
+  else if (typeof s.hiddenRunFailure === 'string' && s.hiddenRunFailure) unproved = 'failure';
+  else if (typeof s.returnCodeInterpretation === 'string' && s.returnCodeInterpretation) unproved = 'nonzero';
+  if (result.is_error !== true) {
+    if (!unproved && output.trim() === '') unproved = 'empty';
+    return { ran: true, exitCode: unproved ? null : 0, output, unproved, silent: NO_OUTPUT.test(output) };
+  }
   const m = /^(?:Error: )?Exit code (\d+)/.exec(output);
-  return m ? { ran: true, exitCode: Number(m[1]), output } : { ran: false, exitCode: null, output };
+  return m ? { ran: true, exitCode: Number(m[1]), output, unproved: null } : { ran: false, exitCode: null, output, unproved: null };
 }
+
+/** Hook feedback of this gate, written by the runtime (not by the agent) when it refused a stop. */
+const OWN_REFUSAL = /^Stop hook feedback:[\s\S]{0,400}?Foundry gate `verify-before-claiming`/;
+const isNotification = (entry, content) => entry.origin?.kind === 'task-notification' || (typeof content === 'string' && /^\s*<task-notification>/.test(content));
+/** Did the entry end a turn (the assistant stopped and waited)? */
+const endsTurn = (entry) => (entry?.message?.role ?? entry?.role) === 'assistant' && entry?.message?.stop_reason === 'end_turn';
 
 /**
  * The events of the turn that is ending, oldest first.
@@ -81,17 +116,28 @@ function outcome(result) {
  * events: `{type:'edit', tool, file, at}` and
  *         `{type:'run', kind, runner, command, exitCode, masked, at, tests, failed}`.
  */
-export function turnEvents(lines, { data, profiles = null, checks = null, root = null } = {}) {
+export function turnEvents(lines, { data, profiles = null, checks = null, root = null, cwd = null } = {}) {
   const results = new Map();
   const calls = [];
   let reachedTurnStart = false;
   let userText = '';
   let finalText = null;
   let parsed = 0;
+  let refusals = 0;
+  let turnKey = null;
+  const places = root ? projectPlaces(root) : null;
+  const entryAt = (i) => { try { const e = JSON.parse(lines[i]); return e !== null && typeof e === 'object' ? e : null; } catch { return null; } };
+  /** The entry before `i` that is a turn of the conversation. */
+  const before = (i) => {
+    for (let j = i - 1; j >= 0 && j >= i - 50; j -= 1) {
+      const e = entryAt(j);
+      if (e && (typeof e.type !== 'string' || e.type === 'user' || e.type === 'assistant') && e.isMeta !== true) return e;
+    }
+    return null;
+  };
   for (let i = lines.length - 1; i >= 0; i -= 1) {
-    let entry;
-    try { entry = JSON.parse(lines[i]); } catch { continue; }
-    if (entry === null || typeof entry !== 'object') continue;
+    const entry = entryAt(i);
+    if (entry === null) continue;
     parsed += 1;
     // A transcript also holds records that wrap a message without being a turn of the
     // conversation (`api-request-blob` carries role "user" and the same tool results; observed in
@@ -103,11 +149,19 @@ export function turnEvents(lines, { data, profiles = null, checks = null, root =
     const content = entry.message?.content ?? entry.content ?? '';
     const blocks = Array.isArray(content) ? content : [];
     let carriesResult = false;
-    for (const c of blocks) {
-      if (c?.type === 'tool_result' && c.tool_use_id) { results.set(c.tool_use_id, c); carriesResult = true; }
-    }
+    const own = blocks.filter((c) => c?.type === 'tool_result' && c.tool_use_id);
+    // The structured result belongs to the one tool result of its entry; with several it is nobody's.
+    for (const c of own) { results.set(c.tool_use_id, { block: c, structured: own.length === 1 ? entry.toolUseResult ?? null : null }); carriesResult = true; }
     const reminder = typeof content === 'string' && /^\s*<system-reminder[\s>]/.test(content);
-    if (role === 'user' && !carriesResult && entry.isMeta !== true && !reminder) { reachedTurnStart = true; userText = textOf(content); break; }
+    if (role === 'user' && entry.isMeta === true && typeof content === 'string' && OWN_REFUSAL.test(content)) refusals += 1;
+    // A task notification opens a turn only when the turn before it had ended; one that arrives while the
+    // agent works is not the prompt of the turn, and the walk goes on.
+    if (role === 'user' && !carriesResult && entry.isMeta !== true && !reminder && (!isNotification(entry, content) || endsTurn(before(i)))) {
+      reachedTurnStart = true;
+      userText = textOf(content);
+      turnKey = typeof entry.uuid === 'string' ? entry.uuid.slice(0, 100) : createHash('sha256').update(`${entry.timestamp ?? ''}\n${userText.slice(0, 4000)}`).digest('hex').slice(0, 32);
+      break;
+    }
     // What the turn ends on: its last text, or the report a subagent hands back through a tool.
     if (finalText === null && role === 'assistant') {
       for (let b = blocks.length - 1; b >= 0 && finalText === null; b -= 1) {
@@ -119,40 +173,48 @@ export function turnEvents(lines, { data, profiles = null, checks = null, root =
     }
     for (let b = blocks.length - 1; b >= 0; b -= 1) {
       const c = blocks[b];
-      if (c?.type === 'tool_use' && typeof c.name === 'string') calls.push({ call: c, at: typeof entry.timestamp === 'string' ? entry.timestamp : null, result: c.id ? results.get(c.id) : undefined });
+      if (c?.type === 'tool_use' && typeof c.name === 'string') calls.push({ call: c, at: typeof entry.timestamp === 'string' ? entry.timestamp : null, cwd: typeof entry.cwd === 'string' ? entry.cwd : cwd, result: c.id ? results.get(c.id) : undefined });
     }
   }
   const events = [];
-  for (const { call, at, result } of calls.reverse()) {
-    const end = outcome(result);
+  let outside = 0;
+  for (const { call, at, cwd: dir, result } of calls.reverse()) {
+    const end = outcome(result?.block, result?.structured, call.input);
     if (isEditTool(call.name)) {
       // A rejected or failed edit changed nothing. One with no recorded result is counted: the
       // conservative reading of a file that may have changed.
-      if (result?.is_error === true) continue;
+      if (result?.block?.is_error === true) continue;
       const file = call.input?.file_path ?? call.input?.notebook_path ?? call.input?.path ?? call.input?.filePath ?? call.input?.filename ?? null;
       // A scratch file, a blackboard artifact or a file of another project is not this project's code.
-      if (typeof file === 'string' && ignoredTarget(file, root, data)) continue;
+      if (typeof file === 'string' && ignoredTarget(file, root, data, { places, cwd: dir })) {
+        if (places && !places.place(file, dir).inside && !scratch(file, data)) outside += 1;
+        continue;
+      }
       events.push({ type: 'edit', tool: call.name, file: typeof file === 'string' ? fileName(file) : null, at });
       continue;
     }
+    // A call refused before it ran wrote nothing; one that was interrupted or timed out may have.
     if (!SHELL_TOOLS.has(call.name) || end.ran === false) continue;
-    const parts = commandEvents(call.input?.command ?? '', { data, profiles, checks, root });
-    // A command sent to the background — by the call, or by the runtime when it outlives the
-    // limit — has only a launch notice for a result: not an error, and not an exit code either.
-    const background = call.input?.run_in_background === true || /^\s*Command (?:running in background|was moved to the background)/.test(end.output);
-    if (background) { end.exitCode = null; }
+    const parts = commandEvents(call.input?.command ?? '', { data, profiles, checks, root, places, cwd: dir, shell: call.name === 'PowerShell' ? 'powershell' : 'bash' });
     // A shell call that neither verifies nor writes is still a fact the gate can use without
     // knowing the stack: something ran, and its result was or was not an error.
-    if (!parts.length) events.push({ type: 'shell', exitCode: end.exitCode, at });
+    if (!parts.some((p) => p.type === 'verify')) {
+      const writes = parts.filter((p) => p.type === 'write');
+      if (!writes.length) events.push({ type: 'shell', exitCode: end.exitCode, at });
+    }
     for (const part of parts) {
-      if (part.type === 'write') { events.push({ type: 'edit', tool: call.name, file: part.file === null ? null : fileName(part.file), at }); continue; }
+      if (part.type === 'write') { events.push({ type: 'edit', tool: call.name, file: part.file === null ? null : fileName(part.file), at, ...(part.soft ? { soft: true } : {}) }); continue; }
+      const verdict = part.masked || end.exitCode !== 0 ? { tests: null, problem: null } : outputVerdict(part, end.output, data);
+      const unproved = part.masked ? part.maskedBy : end.unproved ?? (verdict.problem ? 'contradicted' : null);
       events.push({
-        type: 'run', kind: part.kind, runner: part.runner, command: part.command, masked: part.masked || background, maskedBy: background ? 'background' : part.maskedBy ?? null, at,
-        exitCode: part.masked || background ? null : end.exitCode,
-        tests: parseTestCounts(part.runner, end.output, data),
+        type: 'run', kind: part.kind, runner: part.runner, command: part.command, masked: unproved !== null, maskedBy: unproved, at,
+        exitCode: part.masked || end.unproved ? null : end.exitCode,
+        contradiction: verdict.problem,
+        env: part.env ?? [],
+        tests: part.runner ? verdict.tests ?? null : null,
         failed: failedTestIds(part.runner, end.output, data),
       });
     }
   }
-  return { events, reachedTurnStart, userText, finalText: finalText ?? '', parsed };
+  return { events, reachedTurnStart, userText, finalText: finalText ?? '', parsed, refusals, turnKey, outside };
 }

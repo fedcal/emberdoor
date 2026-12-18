@@ -229,7 +229,7 @@
               "typecheck",
               "check"
             ],
-            "description": "check: a check the project itself defines (a step its CI runs) whose kind nothing names; it backs any claim, and is used only where no stack is recognised and no command is declared"
+            "description": "check: a step of the project's CI whose kind nothing names; it is recorded and never verifies a claim, because what it proves is not known (used only where no stack is recognised and no command is declared)"
           },
           "runner": {
             "type": [
@@ -450,6 +450,14 @@
         "null"
       ],
       "description": "the runtime's id of the prompt that opened the turn, when it gives one; ties the block count to one turn"
+    },
+    "turnStart": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 100,
+      "description": "the transcript entry that opened the turn (its uuid, or a digest of its time and text); the count of refusals in `blocks` is kept only for the same turn. null when the window read did not reach the start of the turn"
     }
   }
 }

@@ -1,5 +1,5 @@
 {
-  "_": "Stack detection as data (ROADMAP M94). markers: file names at the project root, or *.ext. profile: per kind, the first entry whose `when` holds is the project's verify command; a kind with no entry that holds is absent, never guessed. recognise: per kind, the shell commands that count as that kind when they appear in a transcript. A pattern is the command name followed by its first operands in order; an option token (--test) may sit anywhere; `*` stands for any operands; an operand also matches with a `:suffix` (test:unit). An entry is a string, or {cmd, runner} when the runner's output can be parsed (runners). wrappers are stripped before matching. lib/stacks.mjs reads this file. This file is optional precision, not a requirement: a project declares its own commands in verify.profiles, or a whole stack in verify.stacks (.foundry/config.json, same shape as an entry of `stacks`), and both come before this data. neutral: the rule for a project with no recognised stack and nothing declared — a step a CI workflow runs is a check the project itself defines; `ignore` lists the set-up commands that are not checks, `kindWords` the words that tell a test from a lint or a build, and a step no word names is of kind `check`, which backs any claim. A CI step that only asks a tool for its version or its help, or installs something, is set-up too. neutralisers: options that make a recognised command run no check (help, version, dry run, collect only, skip tests) — `any` for every command, `by` per command name, a pair meaning two consecutive words; a run that carries one never counts. valueOptions: per command, the options that take a value, so `pnpm --filter web test` is read as `pnpm test`. docExtensions, nonCodeExtensions, nonCodeNames: files whose edit is not a claim that code is done. rewriters: commands that rewrite files they are not given by name (formatters, fixers); such a run is an edit of files not known, unless it carries --check, --diff or a dry-run option. Runner patterns are written to run in linear time: bounded digit runs, no \\s after ^, no lazy dot.",
+  "_": "Stack detection as data (ROADMAP M94). markers: file names at the project root, or *.ext. profile: per kind, the first entry whose `when` holds is the project's verify command; a kind with no entry that holds is absent, never guessed. recognise: per kind, the shell commands that count as that kind when they appear in a transcript. A pattern is the command name followed by its first operands in order; an option token (--test) may sit anywhere; `*` stands for any operands; an operand also matches with a `:suffix` (test:unit). An entry is a string, or {cmd, runner} when the runner's output can be parsed (runners). wrappers are stripped before matching. lib/stacks.mjs reads this file. This file is optional precision, not a requirement: a project declares its own commands in verify.profiles, or a whole stack in verify.stacks (.foundry/config.json, same shape as an entry of `stacks`), and both come before this data. neutral: the rule for a project with no recognised stack and nothing declared — a step a CI workflow runs is a check the project itself defines; `ignore` lists the set-up commands that are not checks, `kindWords` the words that tell a test from a lint or a build, `notChecks` the words that make a step something other than a check (deploy, init, configure, apply…), and a step no word names is of kind `check`: it is recorded, and it never verifies a claim — what it proves is unknown, so a claim backed by nothing else is reported with a warning, not verified. A CI step that only asks a tool for its version or its help, or installs something, is set-up too. neutralisers: options that make a recognised command run no check or ignore its failures (help, version, dry run, collect only, skip tests, ignore failures) — `patterns` (regular expressions on the option name, for every tool: no list names every tool), `any` for every command, `by` per command name (a string is an option or a word, `{re}` a pattern on the whole word, `{option, value}` an option whose value says it, glued or not), `filterOption`/`filterNothing` a test filter that matches no test; a run that carries one never counts. `maySkip`: options that allow a run to execute no test; such a run counts only when its output is not empty. An option set to false, 0, no or off is not set. environment: variables that change which program runs (`program`), that hold options of a tool (`optionVariables`, and any name matching `optionName`), and the directories where tools are installed (`toolDirs`), so that `PATH=/opt/homebrew/bin:$PATH npm test` counts and `PATH=/tmp/x:$PATH npm test` does not. noTests: lines that say no test ran; they contradict a pass only when the output shows no test that ran. A runner may set `anchored` (its summary can be read when the runner is not known, as for `npm test`), `alwaysPrints` (an empty output is not a pass), `sum` (one summary per unit, added up), `summary` (one pattern with named groups total, failed, errors, skipped) and `ran` (a line that shows tests ran). valueOptions: per command, the options that take a value, so `pnpm --filter web test` is read as `pnpm test`. docExtensions, nonCodeExtensions, nonCodeNames: files whose edit is not a claim that code is done. rewriters: commands that rewrite files they are not given by name (formatters, fixers); such a run is an edit of files not known, unless it carries --check, --diff or a dry-run option. Runner patterns are written to run in linear time: bounded digit runs, no \\s after ^, no lazy dot.",
   "version": 1,
   "kinds": [
     "test",
@@ -110,6 +110,19 @@
       "docker-compose",
       "run",
       "<arg>"
+    ],
+    [
+      "yarn"
+    ],
+    [
+      "pnpm"
+    ],
+    [
+      "bun",
+      "run"
+    ],
+    [
+      "php"
     ]
   ],
   "stacks": [
@@ -293,7 +306,8 @@
       },
       "recognise": {
         "test": [
-          "deno test"
+          "deno test",
+          "deno task test"
         ],
         "lint": [
           "deno lint"
@@ -558,14 +572,38 @@
       },
       "recognise": {
         "test": [
-          "mvn * test",
-          "mvn * verify",
-          "mvn * install",
-          "mvnw * test",
-          "mvnw * verify",
-          "mvnw * install",
-          "mvnd * test",
-          "mvnd * verify"
+          {
+            "cmd": "mvn * test",
+            "runner": "maven"
+          },
+          {
+            "cmd": "mvn * verify",
+            "runner": "maven"
+          },
+          {
+            "cmd": "mvn * install",
+            "runner": "maven"
+          },
+          {
+            "cmd": "mvnw * test",
+            "runner": "maven"
+          },
+          {
+            "cmd": "mvnw * verify",
+            "runner": "maven"
+          },
+          {
+            "cmd": "mvnw * install",
+            "runner": "maven"
+          },
+          {
+            "cmd": "mvnd * test",
+            "runner": "maven"
+          },
+          {
+            "cmd": "mvnd * verify",
+            "runner": "maven"
+          }
         ],
         "build": [
           "mvn * package",
@@ -965,7 +1003,8 @@
           "make * check",
           "make * verify",
           "just test",
-          "task test"
+          "task test",
+          "ctest"
         ],
         "build": [
           "make * build",
@@ -983,46 +1022,68 @@
   ],
   "runners": {
     "node-test": {
-      "passed": "^# pass (\\d{1,9})",
-      "failed": "^# fail (\\d{1,9})",
-      "skipped": "^# skipped (\\d{1,9})",
-      "failedTest": "^[ \\t]*not ok \\d{1,9} - (\\S[^\\n]*)[ \\t]*$"
+      "passed": "^(?:#|ℹ) pass (\\d{1,9})",
+      "failed": "^(?:#|ℹ) fail (\\d{1,9})",
+      "skipped": "^(?:#|ℹ) skipped (\\d{1,9})",
+      "failedTest": "^[ \\t]*not ok \\d{1,9} - (\\S[^\\n]*)[ \\t]*$",
+      "anchored": true,
+      "alwaysPrints": true
     },
     "pytest": {
-      "passed": "(\\d{1,9}) passed",
-      "failed": "(\\d{1,9}) failed",
-      "skipped": "(\\d{1,9}) skipped",
-      "failedTest": "^FAILED (\\S+)"
+      "passed": "^(?:=+ )?(?:\\d{1,9} [a-z]{1,12}, ){0,8}(\\d{1,9}) passed(?:, \\d{1,9} [a-z]{1,12}){0,8} in [\\d.]{1,12}s",
+      "failed": "^(?:=+ )?(?:\\d{1,9} [a-z]{1,12}, ){0,8}(\\d{1,9}) failed(?:, \\d{1,9} [a-z]{1,12}){0,8} in [\\d.]{1,12}s",
+      "skipped": "^(?:=+ )?(?:\\d{1,9} [a-z]{1,12}, ){0,8}(\\d{1,9}) skipped(?:, \\d{1,9} [a-z]{1,12}){0,8} in [\\d.]{1,12}s",
+      "failedTest": "^FAILED (\\S+)",
+      "anchored": true,
+      "alwaysPrints": true
     },
     "jest": {
       "passed": "^Tests:[^\\n]*?(\\d{1,9}) passed",
       "failed": "^Tests:[^\\n]*?(\\d{1,9}) failed",
       "skipped": "^Tests:[^\\n]*?(\\d{1,9}) skipped",
-      "failedTest": "^[ \\t]*● (\\S[^\\n]*)[ \\t]*$"
+      "failedTest": "^[ \\t]*● (\\S[^\\n]*)[ \\t]*$",
+      "anchored": true,
+      "alwaysPrints": true
     },
     "vitest": {
       "passed": "^[ \\t]*Tests[ \\t][^\\n]*?(\\d{1,9}) passed",
       "failed": "^[ \\t]*Tests[ \\t][^\\n]*?(\\d{1,9}) failed",
       "skipped": "^[ \\t]*Tests[ \\t][^\\n]*?(\\d{1,9}) skipped",
-      "failedTest": "^[ \\t]*(?:FAIL|×)[ \\t]+(\\S[^\\n]*)[ \\t]*$"
+      "failedTest": "^[ \\t]*(?:FAIL|×)[ \\t]+(\\S[^\\n]*)[ \\t]*$",
+      "anchored": true,
+      "alwaysPrints": true
     },
     "mocha": {
       "passed": "(\\d{1,9}) passing",
       "failed": "(\\d{1,9}) failing",
       "skipped": "(\\d{1,9}) pending",
-      "failedTest": "^[ \\t]*\\d{1,9}\\) (\\S[^\\n]*)[ \\t]*$"
+      "failedTest": "^[ \\t]*\\d{1,9}\\) (\\S[^\\n]*)[ \\t]*$",
+      "alwaysPrints": true
     },
     "cargo-test": {
       "passed": "^test result: [^\\n]*?(\\d{1,9}) passed",
       "failed": "^test result: [^\\n]*?(\\d{1,9}) failed",
       "skipped": "^test result: [^\\n]*?(\\d{1,9}) ignored",
-      "failedTest": "^test (\\S+) \\.\\.\\. FAILED"
+      "failedTest": "^test (\\S+) \\.\\.\\. FAILED",
+      "sum": true,
+      "anchored": true,
+      "alwaysPrints": true
     },
     "go-test": {
-      "failedTest": "^[ \\t]*--- FAIL: (\\S+)"
+      "failedTest": "^[ \\t]*--- FAIL: (\\S+)",
+      "ran": "^ok[ \\t]+\\S{1,300}[ \\t]+(?:[\\d.]{1,12}s|\\(cached\\))(?:[ \\t]+coverage:[^\\n]{0,200})?[ \\t]*$",
+      "failedPackage": "^FAIL[ \\t]+\\S",
+      "alwaysPrints": true
     },
     "rspec": {
       "failedTest": "^rspec (\\S+)"
+    },
+    "maven": {
+      "summary": "^\\[(?:INFO|ERROR|WARNING)\\] Tests run: (?<total>\\d{1,9}), Failures: (?<failed>\\d{1,9}), Errors: (?<errors>\\d{1,9}), Skipped: (?<skipped>\\d{1,9})[ \\t]*$",
+      "sum": true,
+      "anchored": true,
+      "alwaysPrints": true,
+      "failedTest": "^\\[ERROR\\][ \\t]+(\\S+\\.\\S+:\\d+)"
     }
   },
   "neutral": {
@@ -1179,7 +1240,35 @@
         "types",
         "tsc"
       ]
-    }
+    },
+    "notChecks": [
+      "deploy",
+      "setup",
+      "install",
+      "init",
+      "clean",
+      "apply",
+      "upload",
+      "publish",
+      "configure",
+      "release",
+      "push",
+      "login",
+      "cache",
+      "bootstrap",
+      "provision",
+      "migrate",
+      "seed",
+      "destroy",
+      "teardown",
+      "download",
+      "fetch",
+      "restore",
+      "sign",
+      "tag",
+      "notify",
+      "comment"
+    ]
   },
   "neutralisers": {
     "any": [
@@ -1194,68 +1283,91 @@
       "--list",
       "--list-tests",
       "--listTests",
-      "--if-present",
-      "--passWithNoTests",
       "-DskipTests",
       "-Dmaven.test.skip",
-      "-DskipITs",
-      "--setup-plan"
+      "--setup-plan",
+      "--setup-only",
+      "--fail-never",
+      "--ignore-errors"
     ],
+    "maySkip": [
+      "--if-present",
+      "--passWithNoTests",
+      "--pass-with-no-tests",
+      "--allow-no-tests",
+      "--no-tests=pass"
+    ],
+    "patterns": [
+      "ignore[-_.]?(?:test[-_.]?)?(?:failures?|errors?)",
+      "failures?[-_.]?ignore",
+      "fail[-_.]?never",
+      "exit[-_.]?zero",
+      "allow[-_.]?fail",
+      "skip[-_.]?tests?(?![a-z])",
+      "test[-_.]?skip",
+      "^-{1,2}no[-_.]?tests?$",
+      "collect[-_.]?only",
+      "dry[-_.]?run",
+      "^-{1,2}list(?:[-_.]?(?:tests|files|envs|specs))?$",
+      "^-{1,2}(?:help|version)$"
+    ],
+    "filterOption": "^-{1,2}(?:run|bench|k|t|g|grep|filter|testNamePattern|test-name-pattern|tests|only|match|Dtest|Dit\\.test)$",
+    "filterNothing": "^(?:\\^\\${1,4}|\\$\\^|\\^\\(\\?!\\)|NONE|None|none|nothing)$",
     "by": {
       "make": [
-        "-n",
         "--just-print",
         "--recon",
-        "-q",
         "--question",
-        "-t",
-        "--touch"
+        "--touch",
+        {
+          "re": "^-[A-Za-z]{0,20}[inqt][A-Za-z]{0,20}$"
+        },
+        {
+          "re": "^(?:SHELL|MAKESHELL)="
+        }
       ],
       "gmake": [
-        "-n",
         "--just-print",
         "--recon",
-        "-q",
         "--question",
-        "-t",
-        "--touch"
+        "--touch",
+        {
+          "re": "^-[A-Za-z]{0,20}[inqt][A-Za-z]{0,20}$"
+        },
+        {
+          "re": "^(?:SHELL|MAKESHELL)="
+        }
       ],
       "gradle": [
-        [
-          "-x",
-          "test"
-        ],
-        [
-          "-x",
-          "check"
-        ],
-        [
-          "--exclude-task",
-          "test"
-        ],
-        "-m"
+        "-m",
+        {
+          "option": [
+            "-x",
+            "--exclude-task"
+          ],
+          "value": "^:?(?:[\\w-]{1,80}:){0,10}(?:test|check)$"
+        }
       ],
       "gradlew": [
-        [
-          "-x",
-          "test"
-        ],
-        [
-          "-x",
-          "check"
-        ],
-        [
-          "--exclude-task",
-          "test"
-        ],
-        "-m"
+        "-m",
+        {
+          "option": [
+            "-x",
+            "--exclude-task"
+          ],
+          "value": "^:?(?:[\\w-]{1,80}:){0,10}(?:test|check)$"
+        }
       ],
       "go": [
-        [
-          "-run",
-          "^$"
-        ],
-        "-list"
+        "-list",
+        "-c",
+        "-n",
+        {
+          "option": [
+            "-exec"
+          ],
+          "value": "."
+        }
       ],
       "tsc": [
         "-v",
@@ -1271,33 +1383,80 @@
         "--env-info"
       ],
       "jest": [
+        "-v",
         "--showConfig",
-        "--clearCache"
+        "--clearCache",
+        "--listTests"
       ],
       "vitest": [
-        "list"
+        "list",
+        "-v"
       ],
       "pytest": [
         "--fixtures",
         "--markers",
-        "--version",
         "-V"
       ],
       "dotnet": [
+        "-t",
         "--list-tests"
       ],
       "cargo": [
+        "-V",
         "--no-run"
       ],
       "mvn": [
         "-v",
+        "-fn",
         "-Dmaven.test.skip.exec"
       ],
       "mvnw": [
         "-v",
+        "-fn",
         "-Dmaven.test.skip.exec"
       ],
-      "npm": [],
+      "mvnd": [
+        "-v",
+        "-fn",
+        "-Dmaven.test.skip.exec"
+      ],
+      "npm": [
+        "-v",
+        "--script-shell"
+      ],
+      "pnpm": [
+        "-v"
+      ],
+      "yarn": [
+        "-v"
+      ],
+      "rspec": [
+        "-v"
+      ],
+      "tox": [
+        "-l",
+        "-a",
+        "--showconfig"
+      ],
+      "nox": [
+        "-l"
+      ],
+      "bazel": [
+        "--nobuild"
+      ],
+      "bazelisk": [
+        "--nobuild"
+      ],
+      "swift": [
+        {
+          "re": "^list$"
+        }
+      ],
+      "node": [
+        {
+          "re": "^--?(?:r|require|import|(?:experimental-)?loader)(?:=|$)"
+        }
+      ],
       "ruff": [
         "--show-settings"
       ],
@@ -1385,7 +1544,9 @@
     "pdf",
     "drawio",
     "excalidraw",
-    "log"
+    "log",
+    "csv",
+    "txt"
   ],
   "nonCodeNames": [
     "readme",
@@ -1481,5 +1642,78 @@
       "mix",
       "format"
     ]
+  ],
+  "environment": {
+    "program": [
+      "BASH_ENV",
+      "ENV",
+      "LD_PRELOAD",
+      "LD_LIBRARY_PATH",
+      "LD_AUDIT",
+      "DYLD_INSERT_LIBRARIES",
+      "DYLD_LIBRARY_PATH",
+      "DYLD_FRAMEWORK_PATH",
+      "PYTHONPATH",
+      "PYTHONSTARTUP",
+      "PYTHONHOME",
+      "PYTHONUSERBASE",
+      "PYTEST_PLUGINS",
+      "NODE_PATH",
+      "RUBYLIB",
+      "RUBYOPT",
+      "PERL5LIB",
+      "PERL5OPT",
+      "SHELL",
+      "SHELLOPTS",
+      "BASHOPTS",
+      "PROMPT_COMMAND",
+      "IFS",
+      "GIT_EXEC_PATH",
+      "JAVA_TOOL_OPTIONS",
+      "_JAVA_OPTIONS",
+      "JDK_JAVA_OPTIONS",
+      "RUSTC_WRAPPER",
+      "RUSTC",
+      "CARGO_BUILD_RUSTC_WRAPPER",
+      "GOROOT",
+      "GRADLE_USER_HOME",
+      "MAVEN_HOME",
+      "M2_HOME",
+      "MAKESHELL",
+      "npm_config_script_shell",
+      "NPM_CONFIG_SCRIPT_SHELL"
+    ],
+    "optionVariables": {
+      "MAKEFLAGS": "make",
+      "MFLAGS": "make",
+      "GNUMAKEFLAGS": "make",
+      "MAVEN_ARGS": "mvn",
+      "MAVEN_OPTS": "mvn",
+      "MAVEN_CONFIG": "mvn",
+      "GRADLE_OPTS": "gradle",
+      "PYTEST_ADDOPTS": "pytest",
+      "GOFLAGS": "go",
+      "NODE_OPTIONS": "node",
+      "JEST_OPTIONS": "jest"
+    },
+    "optionName": "(?:^|_)(?:OPTS|OPTIONS|ARGS|FLAGS|ADDOPTS)$",
+    "toolDirs": [
+      "^/(?:usr/(?:local/)?(?:s?bin|lib|libexec|share|opt)|s?bin|opt|nix|snap|Applications|Library/(?:Frameworks|Java)|usr/local)/",
+      "^/(?:Users|home)/[^/]{1,200}/(?:\\.[^/]{1,200}|go|sdk|bin|Library)/",
+      "^/root/\\.[^/]{1,200}/",
+      "^[a-z]:/(?:program files(?: \\(x86\\))?|programdata|tools|users/[^/]{1,200}/(?:\\.[^/]{1,200}|appdata|scoop|go))/"
+    ]
+  },
+  "noTests": [
+    "^No tests found",
+    "\\[no tests to run\\]",
+    "^=+ no tests ran",
+    "^collected 0 items",
+    "^No test files found",
+    "^0 passing",
+    "^No specs found",
+    "^Ran 0 tests",
+    "^Tests run: 0,",
+    "^No tests were executed"
   ]
 }

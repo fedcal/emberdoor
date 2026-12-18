@@ -22,7 +22,7 @@ import { createHash } from 'node:crypto';
 import { readHookInput, projectRoot, config, decide, emit, noOpinion, recordMetric, foundryInitialised } from '../lib/foundry.mjs';
 import { phraseGate } from '../lib/verify-phrase.mjs';
 import { evaluate } from '../lib/receipt-build.mjs';
-import { readReceipts, MAX_BLOCKS, writeReceipt } from '../lib/receipt.mjs';
+import { readReceipt, MAX_BLOCKS, writeReceipt } from '../lib/receipt.mjs';
 
 const GATE = 'verify-before-claiming';
 
@@ -49,23 +49,18 @@ if (event === 'SubagentStop' && cfg.verify.subagents === false) noOpinion();
 // the transcript path tells two agents of one type apart.
 const anonymous = () => `${input.agent_type || 'subagent'}-${createHash('sha256').update(String(input.agent_transcript_path ?? '')).digest('hex').slice(0, 8)}`;
 const slot = event === 'SubagentStop' ? String(input.agent_id || anonymous()) : 'main';
-// How often this stop was already refused in this turn. The count lives in the receipt the last
-// refusal wrote; a first stop (not a forced continuation) starts at zero.
-let priorBlocks = 0;
-if (input.stop_hook_active === true) {
-  const previous = readReceipts(root, input.session_id).find((r) => r.slot === slot)?.receipt;
-  // The stored count is taken whatever prompt id the receipt carries: whether the runtime keeps
-  // the id across a forced continuation has not been observed, and a count that reset on a new
-  // id would let the gate refuse without end. `turn` in the receipt is a record, not a key.
-  if (previous && Number.isInteger(previous.blocks)) priorBlocks = previous.blocks;
-}
+// How often this stop was already refused in this turn: lib/receipt-build.mjs counts the refusals the
+// transcript records and the one the stored receipt of this slot keeps for the same turn.
+const previous = readReceipt(root, input.session_id, slot);
 let result;
 try {
-  result = evaluate({ input, root, cfg, priorBlocks });
+  result = evaluate({ input, root, cfg, previous });
 } catch (err) {
   recordMetric(root, { kind: 'gate_could_not_measure', gate: GATE, note: String(err?.message ?? err).slice(0, 200) });
   noOpinion();
 }
+// Edits of files outside the project are left out of the verdict; the metric says how often.
+if (result.outside > 0) recordMetric(root, { kind: 'gate_edits_outside_project', gate: GATE, count: result.outside });
 if (result.outcome === 'silent') noOpinion();
 if (result.outcome === 'could-not-measure') {
   recordMetric(root, { kind: 'gate_could_not_measure', gate: GATE, note: 'the transcript could not be read' });
@@ -84,7 +79,7 @@ if (result.outcome === 'degraded') {
   // No declared command, no recognised stack, no CI step: nothing says what a check is here. The
   // claim is neither blocked nor waved through in silence.
   recordMetric(root, { kind: 'gate_could_not_measure', gate: GATE, note: 'no declared command, no recognised stack and no CI step: the claim was not verified' });
-  emit({ systemMessage: `Foundry gate \`${GATE}\`: this turn ends as complete, and nothing could verify it — the project declares no verification command and none could be derived. Declare one under "verify": { "profiles": { "test": ["<command>"] } } in .foundry/config.json (see \`foundry doctor\`: verify profile).` });
+  emit({ systemMessage: `Foundry gate \`${GATE}\`: this turn ends as complete, and nothing could verify it — ${result.note}. Declare the command under "verify": { "profiles": { "test": ["<command>"] } } in .foundry/config.json (see \`foundry doctor\`: verify profile).` });
 }
 if (result.outcome === 'not-verified') {
   recordMetric(root, { kind: 'gate_not_verified', gate: GATE, ...(event === 'SubagentStop' ? { agent: input.agent_type } : {}) });

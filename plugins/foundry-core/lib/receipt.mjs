@@ -11,6 +11,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { createHash } from 'node:crypto';
 import { paths } from './foundry.mjs';
 
 export const RECEIPT_STATES = Object.freeze(['completed', 'verified', 'accepted', 'blocked', 'not-verified']);
@@ -85,7 +86,16 @@ export function linkRequirement(receipt, requirement, { met = [], unmet = [] } =
 
 /* ------------------------------------------------------------------ storage */
 
-const safe = (s, fallback) => String(s ?? '').replace(/[^A-Za-z0-9._-]/g, '_').replace(/^\.+/, '_').slice(0, 80) || fallback;
+/**
+ * A file name for a session or a slot. Two ids never share one: when the id had to be changed to
+ * be a file name (`a@b` and `a_b`, a long id, `C:\\x`), a digest of the id is added (review finding N1).
+ */
+const safe = (s, fallback) => {
+  const id = String(s ?? '');
+  const name = id.replace(/[^A-Za-z0-9._-]/g, '_').replace(/^\.+/, '_').slice(0, 80);
+  if (!name) return fallback;
+  return name === id ? name : `${name.slice(0, 60)}-${createHash('sha256').update(id).digest('hex').slice(0, 16)}`;
+};
 
 export const receiptsDir = (root, session) => path.join(paths(root).scratch, 'receipts', safe(session, 'unknown-session'));
 /** `slot` is "main" for the session itself, or the subagent id. */
@@ -111,6 +121,13 @@ export function writeReceipt(root, receipt, { session, slot = 'main' } = {}) {
   // A new verdict for the slot has not been relayed yet (hooks/receipt-relay.mjs).
   fs.rmSync(`${file}.relayed`, { recursive: true, force: true });
   return file;
+}
+
+/** The receipt of one slot, read by its own file name (a directory that cannot be listed is no obstacle); null when there is none. */
+export function readReceipt(root, session, slot = 'main') {
+  const file = receiptFile(root, session, slot);
+  if (isLink(file)) return null;
+  try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return null; }
 }
 
 export function readReceipts(root, session) {
