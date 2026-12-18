@@ -98,8 +98,10 @@ describe('redaction', () => {
   });
 
   test('control characters and ANSI escapes cannot reach the output', () => {
+    // ANSI escapes are removed before redaction (M100 review F1: `pass<ESC>[0mword=` must read as
+    // one name), so the letters around one join; other control characters become one space.
     const out = excerpt('a\u001b[31mred\u001b[0m\u0007b\r\nc', 100);
-    assert.equal(out, 'a red b c');
+    assert.equal(out, 'ared b c');
   });
 });
 
@@ -326,7 +328,7 @@ describe('size, bounds and configuration', () => {
     const stats = cli(root, ['transcript', 'stats', file]);
     assert.match(stats.stdout, /not parsed: 1 \(first: 15\)/);
     const slice = cli(root, ['transcript', 'slice', file, '15']);
-    assert.match(slice.stdout.trim(), /^L15 oversize \d+B \(not parsed, text withheld\)$/);
+    assert.match(slice.stdout.trim().split('\n').at(-1), /^L15 oversize \d+B \(not parsed, text withheld\)$/);
     for (const r of [stats, slice, cli(root, ['transcript', 'diagnose', file])]) assertNoSecret('output', r.stdout + r.stderr);
   });
 
@@ -392,7 +394,8 @@ describe('nothing leaves the machine', () => {
       const src = fs.readFileSync(path.join(LIB, f), 'utf8');
       const imports = [...src.matchAll(/from\s+'([^']+)'/g)].map((m) => m[1]);
       for (const mod of imports) assert.ok(mod.startsWith('./') || ['node:fs', 'node:path', 'node:crypto'].includes(mod), `${f} imports ${mod}`);
-      assert.ok(!/\bfetch\s*\(|XMLHttpRequest|WebSocket|spawn|execFile|exec\(/.test(src.replace(/\/\*[\s\S]*?\*\//g, '')), `${f} reaches outside the process`);
+      // `(?<![.\w])exec(`: RegExp#exec is pattern matching, not a process.
+      assert.ok(!/\bfetch\s*\(|XMLHttpRequest|WebSocket|spawn|execFile|(?<![.\w])exec\(/.test(src.replace(/\/\*[\s\S]*?\*\//g, '')), `${f} reaches outside the process`);
     }
   });
 });

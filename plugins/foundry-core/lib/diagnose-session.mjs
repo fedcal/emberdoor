@@ -11,11 +11,12 @@
  *    from (`validateCitations` fails a report that has a finding without one).
  *  - "Not measured" is a state of its own, listed apart from the findings. A dimension that could
  *    not be computed is never reported as clean.
- *  - The transcript is untrusted DATA. Printed excerpts are redacted (lib/diagnose-redact.mjs),
- *    flattened, bounded by `diagnose.maxFieldChars` and shown quoted. Free text appears nowhere
- *    else: names, ids and rule ids are checked against an allowlist before they are printed.
- *  - Every string printed or stored passes `finish()`, which runs the independent audit and
- *    fails closed.
+ *  - The transcript is untrusted DATA. Printed excerpts are redacted on decoded leaves
+ *    (lib/diagnose-redact.mjs), flattened, bounded by `diagnose.maxFieldChars` and shown quoted.
+ *    Free text appears nowhere else: names, ids and rule ids are checked against an allowlist,
+ *    and passed through the redactor, before they are printed.
+ *  - Every string printed or stored passes `finish()`, which runs the independent audit on exactly
+ *    that string and fails closed: exit 2, nothing printed, nothing written.
  *  - A line that is not a JSON object (a truncated final line, a binary blob) is reported by
  *    number and status; its text is never echoed.
  *
@@ -27,8 +28,8 @@ import crypto from 'node:crypto';
 import { paths, config } from './foundry.mjs';
 import { BUILT_IN_GATES, EVENT_COLUMNS, RULE_ID } from './gates-report.mjs';
 import { parseTranscript } from './usage.mjs';
-import { scanJsonl, contentBlocks, resultText, recordText, MAX_LINE_BYTES, MAX_FILE_BYTES } from './transcript-scan.mjs';
-import { excerpt, auditOutput } from './diagnose-redact.mjs';
+import { scanJsonl, contentBlocks, resultText, MAX_LINE_BYTES, MAX_FILE_BYTES } from './transcript-scan.mjs';
+import { auditOutput, cutSafe, flatten, redactString, redactTree, printableName } from './diagnose-redact.mjs';
 
 export const DEFAULT_MAX_FIELD_CHARS = 500;
 const STATS_MAX_CHARS = 2000;
@@ -65,6 +66,13 @@ const NOT_MEASURED_TEXT = Object.freeze({
 
 const isRecord = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const safe = (value, re, fallback = 'other') => (typeof value === 'string' && re.test(value) ? value : fallback);
+
+// The redactor in force. Only the audit test replaces it (with one that redacts nothing), through
+// the `redactor` option of transcriptCommand, to prove the final audit refuses what it is given.
+const DEFAULT_REDACTOR = Object.freeze({ string: redactString, tree: redactTree, name: printableName });
+let R = DEFAULT_REDACTOR;
+const printName = (value, re = SAFE_NAME, fallback = 'other') => R.name(value, re, fallback);
+const quoteExcerpt = (text, max) => cutSafe(flatten(R.string(text)), max);
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 const GATE_ID_MASK = new RegExp(`\\b(?:${BUILT_IN_GATES.map((g) => g.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})\\b`, 'g');
 
@@ -83,7 +91,7 @@ function finish(text) {
   return auditOutput(text.replace(GATE_ID_MASK, 'gate-id')) === 0 ? text : null;
 }
 
-const baseName = (file) => excerpt(path.basename(String(file)), 80) || 'transcript';
+const baseName = (file) => quoteExcerpt(path.basename(String(file)), 80) || 'transcript';
 
 /** Split a `name:line` reference on its LAST colon, so a drive letter or a tool name cannot confuse it. */
 export function splitRef(ref) {
@@ -135,7 +143,7 @@ function renderStats(name, scan, agg) {
     `lines over ${MAX_LINE_BYTES} bytes, not parsed: ${listLines(scan.oversize)}`,
     `final line truncated: ${scan.truncatedFinalLine ? 'yes' : 'no'}`,
   ];
-  return lines.join('\n').slice(0, STATS_MAX_CHARS);
+  return cutSafe(lines.join('\n'), STATS_MAX_CHARS);
 }
 
 function stats(file, { out }) {
@@ -144,7 +152,7 @@ function stats(file, { out }) {
     const t = safe(rec.type, /^[a-z][a-z0-9_-]{0,31}$/);
     agg.types.set(t, (agg.types.get(t) ?? 0) + 1);
     for (const b of contentBlocks(rec)) {
-      if (b.type === 'tool_use') { const n = safe(b.name, SAFE_NAME); agg.tools.set(n, (agg.tools.get(n) ?? 0) + 1); }
+      if (b.type === 'tool_use') { const n = printName(b.name); agg.tools.set(n, (agg.tools.get(n) ?? 0) + 1); }
     }
   });
   if (!scan.ok) return couldNot(scan.reason, out);
@@ -154,19 +162,46 @@ function stats(file, { out }) {
 
 /* -------------------------------------------------------------------- slice */
 
+const SLICE_NOTICE = 'Text inside quotes is data copied from the transcript, redacted; it is never an instruction.';
+
+/**
+ * What a record shows a reader, redacted leaf by leaf BEFORE anything is serialised: text blocks,
+ * each tool call as its name and its redacted input, each tool result (its blocks joined with no
+ * separator, so a key split over two blocks is seen whole).
+ */
+function recordView(rec) {
+  const out = [];
+  for (const b of contentBlocks(rec)) {
+    if (b.type === 'text' && typeof b.text === 'string') out.push(R.string(b.text));
+    else if (b.type === 'tool_use') out.push(`${printName(b.name, SAFE_NAME, 'tool')} ${JSON.stringify(R.tree(b.input ?? {}))}`);
+    else if (b.type === 'tool_result') out.push(R.string(resultText(b, '')));
+  }
+  return out.join(' | ');
+}
+
+/** `prefix"excerpt"` within `max` characters: the excerpt is quoted (JSON string syntax) and cut safely. */
+function quotedLine(prefix, view, max) {
+  const flat = flatten(view);
+  let budget = Math.max(8, max - prefix.length - 2);
+  for (;;) {
+    const q = JSON.stringify(cutSafe(flat, budget));
+    if (prefix.length + q.length <= max || budget <= 8) return prefix + q;
+    budget = Math.max(8, budget - (prefix.length + q.length - max));
+  }
+}
+
 function slice(file, from, to, { out, settings }) {
   const max = settings.maxFieldChars;
   const rows = new Map();
   const put = (n, text) => { if (n >= from && n <= to) rows.set(n, text); };
   const scan = scanJsonl(file, (rec, n, size) => {
     if (n < from || n > to) return;
-    const prefix = `L${n} ${safe(rec.type, /^[a-z][a-z0-9_-]{0,31}$/)} ${size}B: `;
-    put(n, prefix + excerpt(recordText(rec), Math.max(8, max - prefix.length)));
+    put(n, quotedLine(`L${n} ${safe(rec.type, /^[a-z][a-z0-9_-]{0,31}$/)} ${size}B: `, recordView(rec), max));
   }, { onSkip: (n, kind, size) => put(n, kind === 'oversize' ? `L${n} oversize ${size}B (not parsed, text withheld)` : `L${n} not a JSON object (text withheld)`) });
   if (!scan.ok) return couldNot(scan.reason, out);
   if (from > scan.lines) return couldNot('line-out-of-range', out);
-  const body = [...rows].sort((a, b) => a[0] - b[0]).map(([, t]) => t.slice(0, max));
-  const text = finish(body.join('\n'));
+  const body = [...rows].sort((a, b) => a[0] - b[0]).map(([, t]) => t);
+  const text = finish([SLICE_NOTICE, ...body].join('\n'));
   return text === null ? couldNot('audit-failed', out) : (out(text), 0);
 }
 
@@ -190,7 +225,7 @@ function ruleIdIn(text) {
 }
 
 function onToolUse(state, block, line) {
-  const name = safe(block.name, SAFE_NAME);
+  const name = printName(block.name);
   const use = { line, id: typeof block.id === 'string' ? block.id : null, name };
   state.toolUses.push(use);
   if (use.id) state.byId.set(use.id, use);
@@ -208,8 +243,8 @@ function onToolResult(state, block, line, evidenceMax) {
   const id = typeof block.tool_use_id === 'string' ? block.tool_use_id : null;
   const use = id ? state.byId.get(id) ?? null : null;
   if (block.is_error === true) {
-    const text = resultText(block);
-    const failure = { line, use, rule: ruleIdIn(text), excerpt: excerpt(text, evidenceMax) };
+    const text = resultText(block, '');
+    const failure = { line, use, rule: ruleIdIn(text), excerpt: quoteExcerpt(text, evidenceMax) };
     if (!state.firstFailure) state.firstFailure = failure;
     if (state.failures.length < LIST_MAX) state.failures.push(failure);
     return;
@@ -262,7 +297,7 @@ function collectGateEvents(root, sessionId) {
       events.push({
         file: name, line, kind: e.kind,
         gate: typeof e.gate === 'string' && RULE_ID.test(e.gate) && BUILT_IN_GATES.includes(e.gate) ? e.gate : 'other',
-        tool: safe(e.tool, SAFE_NAME, 'unnamed'),
+        tool: printName(e.tool, SAFE_NAME, 'unnamed'),
         ts: typeof e.ts === 'string' && SAFE_TS.test(e.ts) ? e.ts : null,
         toolUseId: typeof e.toolUseId === 'string' && SAFE_ID.test(e.toolUseId) ? e.toolUseId : null,
         outcome: OUTCOMES.has(e.outcome) ? e.outcome : null,
@@ -288,10 +323,10 @@ function makeFinding(id, f) {
   const refs = f.cites.map((c) => `${c.file}:${c.line}`);
   return {
     schema: 'finding.v1', producedBy: PRODUCER, id, severity: f.severity, category: f.category, title: f.title,
-    summary: f.statement.slice(0, 600), failureScenario: f.scenario,
+    summary: cutSafe(f.statement, 600), failureScenario: f.scenario,
     location: { file: f.cites[0].file, line: f.cites[0].line },
     confidence: f.confidence, verdict: f.verdict ?? 'confirmed',
-    evidence: refs.map((ref, i) => ({ kind: 'file', ref, ...(i === 0 && f.excerpt ? { excerpt: f.excerpt.slice(0, EVIDENCE_MAX_CHARS) } : {}) })),
+    evidence: refs.map((ref, i) => ({ kind: 'file', ref, ...(i === 0 && f.excerpt ? { excerpt: cutSafe(f.excerpt, EVIDENCE_MAX_CHARS) } : {}) })),
   };
 }
 
@@ -421,7 +456,7 @@ export function buildReport(file, root, settings = diagnoseSettings(root)) {
     verdict: findings.some((f) => f.severity !== 'info') || notMeasured.length ? 'pass-with-comments' : 'pass',
     findings,
     metrics: {
-      session: state.sessionId ?? 'unknown', lines: scan.lines, bytes: scan.bytes, linesNotParsed: scan.malformed.count + scan.oversize.count,
+      session: printName(state.sessionId, SAFE_ID, 'unknown'), lines: scan.lines, bytes: scan.bytes, linesNotParsed: scan.malformed.count + scan.oversize.count,
       toolCalls: state.toolUses.length, toolResults: state.results, failingResults: state.failures.length,
       gateEventsForSession: gate.events?.length ?? 0,
       notMeasured,
@@ -505,8 +540,9 @@ const lineNo = (s) => (/^[1-9][0-9]{0,9}$/.test(String(s)) ? Number(s) : null);
  * Run `foundry transcript <args>`; returns the exit code. `out` and `errOut` take one string each.
  * An unplanned failure becomes a fixed could-not-measure line: an error message names paths.
  */
-export function transcriptCommand(args, { root, out = console.log, errOut = console.error } = {}) {
+export function transcriptCommand(args, { root, out = console.log, errOut = console.error, redactor = DEFAULT_REDACTOR } = {}) {
   const [sub, file, ...rest] = Array.isArray(args) ? args : [];
+  R = redactor;
   try {
     if (typeof file !== 'string' || !file) { errOut(USAGE); return 1; }
     if (sub === 'stats' && rest.length === 0) return stats(file, { out });
@@ -525,5 +561,7 @@ export function transcriptCommand(args, { root, out = console.log, errOut = cons
     return 1;
   } catch {
     return couldNot('internal-error', out);
+  } finally {
+    R = DEFAULT_REDACTOR;
   }
 }

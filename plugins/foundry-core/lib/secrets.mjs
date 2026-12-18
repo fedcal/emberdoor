@@ -36,7 +36,9 @@ export const REDACTED = '[REDACTED]';
 // `scheme://userinfo@` for any scheme. The userinfo runs to the last `@` before the host's path,
 // query or fragment, so a password containing a literal `@` is covered too, as are
 // `redis://:password@host` and token-only forms such as `https://TOKEN@host`.
-const URL_USERINFO = /\b([A-Za-z][A-Za-z0-9+.-]*:\/\/)[^\s/?#]*@(?=[^\s@/?#]*(?:[/?#\s]|$))/g;
+// The scheme starts where a run of scheme characters starts and is at most 32 long: a leading
+// `\b` let every `.` in `a.a.a…` start a new scan to the end of the run (quadratic; M100 review F2).
+const URL_USERINFO = /(?<![A-Za-z0-9+.-])([A-Za-z][A-Za-z0-9+.-]{0,31}:\/\/)[^\s/?#]*@(?=[^\s@/?#]*(?:[/?#\s]|$))/g;
 
 /**
  * Replace the userinfo of every URL in `text` with REDACTED, keeping the scheme and host so the
