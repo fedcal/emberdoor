@@ -49,7 +49,7 @@
     "lib/shell-edits.mjs": "3bcd87fb8b4b6794edf5d9d31434d81322120da41a4b72e3d549d79c376070da",
     "lib/shell-line.mjs": "d85c4f2e9b9c909712fe682495141997d14313eb927f479ae82a3cc0f9f0059e",
     "lib/shell-pwsh.mjs": "4f200b74bdd05c21349562f86a9da776dc593686d86f35bc4da9089813ff8011",
-    "lib/shell-run.mjs": "d1a8426d071902429aefe388116cc72da53b973231590d01e7a4a0328414f08a",
+    "lib/shell-run.mjs": "931b8f79f92b024efc1b91522414b3b36cac7e1163c583df97b3df996197e77d",
     "lib/shell-writes.mjs": "821ccf2cd07dba8446959272dcf6f9fe1a01dacd094a596a0ff358af086be7e3",
     "lib/shown-command.mjs": "43efc310e46f9448acb4a5839f2e7c5a134518c5f30c332b1529169b0bedcc28",
     "lib/stack-data.mjs": "c3cd38e1cd768218bb8cb5d472c812936de50d7138c6f0e5e003ba292f9c9285",

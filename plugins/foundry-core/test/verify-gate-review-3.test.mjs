@@ -202,6 +202,26 @@ describe('the reviewer\'s own probes, run again on the fix', () => {
   });
 });
 
+describe('honest twins of the probes that still say verified', () => {
+  // npm documents that `npm test` runs its script with ignore-scripts set (only pre- and post-scripts are skipped);
+  // the status of a pipeline is its last command's; sudo runs the command it is given.
+  for (const line of ['npm test --ignore-scripts', 'set -o pipefail | npm test', 'sudo npm test']) {
+    test(`${line}: verified`, () => { assert.equal(verdictOn(line).refused, false); });
+  }
+  for (const line of ['git restore --staged src/a.js', 'git restore -S src/a.js', 'git reset src/a.js', 'git reset HEAD~1']) {
+    test(`${line} changes the index, not a file: no claim`, () => {
+      const root = project();
+      assert.equal(stop(root, NEUTRAL, [user('x'), sh(line, SILENT)]).out, null);
+    });
+  }
+  for (const line of ['git restore --staged --worktree src/a.js', 'git restore -SW src/a.js', 'git reset --hard HEAD~1 && git restore src/a.js']) {
+    test(`${line} changes a file: refused`, () => {
+      const root = project();
+      assert.equal(stop(root, NEUTRAL, [user('x'), sh(line, SILENT)]).refused, true);
+    });
+  }
+});
+
 describe('L5, I2, #259, #260: the residuals', () => {
   test('L5: a run after `npm pkg set` says the turn changed what the check is defined by', () => {
     const r = verdictOn('npm pkg set scripts.test=true && npm test');

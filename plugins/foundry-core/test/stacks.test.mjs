@@ -279,6 +279,7 @@ describe('foundry doctor: verify profile reports a state, it does not fail on an
     const r = run(dir);
     assert.match(line(r), /note\s+verify profile: not detected/);
     assert.doesNotMatch(r.stdout, /CNM\s+verify profile/);
+    assert.doesNotMatch(r.stdout, /FAIL\s+verify profile/);
   });
 
   test('this repository, which has no manifest at its root, gets an ok line from its CI steps', () => {

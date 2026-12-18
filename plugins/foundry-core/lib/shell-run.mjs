@@ -130,6 +130,15 @@ function listReason(lists, l, p, seg, segs, state) {
   return 'list';
 }
 
+/** `git restore --staged f` and a reset that is not hard change the index and HEAD, not a file in the working tree. */
+function indexOnly(seg) {
+  if (seg.name !== 'git') return false;
+  const has = (long, short) => seg.args.some((x) => x === long || new RegExp(`^-[A-Za-z]*${short}`).test(x));
+  if (seg.operands[0] === 'restore') return has('--staged', 'S') && !has('--worktree', 'W');
+  if (seg.operands[0] === 'reset') return !seg.args.some((x) => /^--(?:hard|merge|keep)$/.test(x));
+  return false;
+}
+
 /** The directory a `cd` leads to: a path, or null when it cannot be known. */
 function changeTo(seg, cwd, home) {
   if (seg.name === 'popd' || cwd === null) return null;
@@ -154,6 +163,7 @@ function writesOf(seg, state, data) {
   files = files.filter((t) => !(seg.found.includes(t) && OUTPUT_FILE.test(t) && !BUILD_READS.test(toPosix(t))));
   let soft = false;
   if (seg.name === 'git' && ['merge', 'pull', 'rebase'].includes(seg.operands[0])) return { files: [UNKNOWN_FILE], soft: true };
+  if (indexOnly(seg)) return { files: [], soft: false };
   const branchy = seg.name === 'git' && !seg.args.includes('--') && ['checkout', 'switch', 'reset', 'clean', 'restore'].includes(seg.operands[0]);
   if (REMOVERS.has(seg.name) || branchy) {
     const named = new Set(seg.args.filter((a, i) => /^-[bBcC]$|^--orphan$/.test(seg.args[i - 1] ?? '')));
