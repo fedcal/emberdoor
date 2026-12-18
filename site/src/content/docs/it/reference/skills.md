@@ -3,10 +3,10 @@ title: Skill
 description: "Ogni skill Foundry: il comando slash con il suo argument hint, un esempio, impostazioni di esecuzione e input/output, generati dai file delle skill."
 sidebar:
   order: 12
-last_reviewed: "2026-12-08"
+last_reviewed: "2026-12-17"
 ---
 
-85 skill sono distribuite nei tredici plugin. Questa pagina è generata dal frontmatter di ogni `plugins/<plugin>/skills/<name>/SKILL.md` e da `site/scripts/data/skill-examples.json`; non modificarla a mano. Rigenerala con `node site/scripts/gen-skills.mjs`; la CI la esegue con `--check`.
+87 skill sono distribuite nei tredici plugin. Questa pagina è generata dal frontmatter di ogni `plugins/<plugin>/skills/<name>/SKILL.md` e da `site/scripts/data/skill-examples.json`; non modificarla a mano. Rigenerala con `node site/scripts/gen-skills.mjs`; la CI la esegue con `--check`.
 
 Una skill si invoca come `/<plugin>:<skill> <argomenti>`. Nella colonna Invocazione `<x>` è obbligatorio e `[x]` è opzionale. Le skill che non impostano `model` o `effort` li ereditano dalla sessione.
 
@@ -84,15 +84,17 @@ Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice n
 
 ## foundry-dev
 
-17 skill. [Pagina del plugin](/foundry/it/plugins/dev/)
+19 skill. [Pagina del plugin](/foundry/it/plugins/dev/)
 
 | Skill | Invocazione | Esempio |
 |---|---|---|
 | `angular-component` | `/foundry-dev:angular-component <ComponentName> [--path src/app/<feature>] [--kind presentational\|container] [--dry-run]` | `/foundry-dev:angular-component OrderCard --path src/app/orders --kind presentational` |
 | `api-deprecation` | `/foundry-dev:api-deprecation <endpoint \| field \| version> [--phase mark\|announce\|measure\|sunset\|remove]` | `/foundry-dev:api-deprecation "GET /v1/orders" --phase announce` |
+| `apply-visual-style` | `/foundry-dev:apply-visual-style [style \| --check styles.css]` | `/foundry-dev:apply-visual-style glassmorphism` |
 | `audit-accessibility` | `/foundry-dev:audit-accessibility <url-or-route> [--pages routes.txt] [--level AA] [--out .foundry/blackboard/<wave>]` | `/foundry-dev:audit-accessibility /checkout --level AA` |
 | `decompose-service` | `/foundry-dev:decompose-service <candidate-module> [--since 12.months]` | `/foundry-dev:decompose-service src/billing --since 12.months` |
 | `design-api-contract` | `/foundry-dev:design-api-contract [http\|async] <service-name> [--from contracts/<file>]` | `/foundry-dev:design-api-contract http orders-service --from contracts/orders.yaml` |
+| `design-palette` | `/foundry-dev:design-palette [--seed '#rrggbb'] [--check tokens.css] [--state error=#rrggbb]` | `/foundry-dev:design-palette --seed '#0b5fff'` |
 | `design-tokens` | `/foundry-dev:design-tokens [--audit \| --establish \| --refactor] [--themes light,dark,hc] [--src src/]` | `/foundry-dev:design-tokens --audit --themes light,dark --src src/` |
 | `evolve-schema` | `/foundry-dev:evolve-schema <contract-file> [--change "<what you want to change>"]` | `/foundry-dev:evolve-schema contracts/orders.yaml --change "add an optional currency field to Order"` |
 | `harden-headers` | `/foundry-dev:harden-headers <app path or URL> [--audit] [--rollout]` | `/foundry-dev:harden-headers https://staging.example.com --audit` |
@@ -110,9 +112,11 @@ Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice n
 |---|---|---|
 | `angular-component` | Use whenever creating a new Angular component, or when a component must be brought in line with house style. It detects; it never assumes. | component name + target path -> component, spec, optional story, matching project conventions |
 | `api-deprecation` | Use when an endpoint, field, parameter, status code or whole API version must be withdrawn. | adr.v1 -> plan.v1 + headers + telemetry |
+| `apply-visual-style` | Use when someone asks for frosted glass, blur, translucent panels or "a more modern look", or when text on a translucent surface is hard to read. | product, audience and devices -> chosen style -> tokens + CSS + check result |
 | `audit-accessibility` | Use before shipping UI, for a conformance evidence pack, or when an audit must be reproducible by someone else. | route list -> review.v1 with WCAG 2.2 SC-mapped findings |
 | `decompose-service` | Use before any "let's make it a microservice" conversation. | codebase + git history -> review.v1 + adr.v1 (+ plan.v1 if splitting) |
 | `design-api-contract` | Use before writing any handler, client or producer. Not for internal module interfaces or database schemas. | requirement.v1 -> contracts/**/*.yaml + review.v1 |
+| `design-palette` | Use when a product has a logo and no palette, when alert or status colours must be chosen, when dark mode needs its own colours, or when someone asks whether red and green can be told apart. | seed colour or existing tokens -> options -> chosen palette (CSS, JSON, manifest) + check report |
 | `design-tokens` | Use when colours and spacing are hard-coded, when dark mode is being added, when a design system is drifting, or when a rebrand must not become a find-and-replace. | stylesheets -> token layer + theme files + contrast report |
 | `evolve-schema` | Use before editing any published OpenAPI, AsyncAPI, JSON Schema, Avro, Protobuf or event-store schema. Not for internal DTOs nobody else consumes. | schema change -> review.v1 + expand-contract plan.v1 + deprecation entries |
 | `harden-headers` | Use when adding security headers, when a review flags a missing or weak header, or when a CSP has been stuck in report-only or weakened with unsafe-inline. | app config -> header policy + report-only rollout plan + tests |
@@ -130,9 +134,11 @@ Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice n
 |---|---|---|---|---|---|---|
 | `angular-component` | `sonnet` | `medium` | tu o Claude | tutti gli strumenti |  | no |
 | `api-deprecation` | `opus` | `high` | tu o Claude | tutti gli strumenti | `foundry-dev:service-versioning-engineer` | no |
+| `apply-visual-style` | `sonnet` | `medium` | tu o Claude | tutti gli strumenti |  | no |
 | `audit-accessibility` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit` |  | no |
 | `decompose-service` | ereditato | ereditato | tu o Claude | tutti gli strumenti |  | no |
 | `design-api-contract` | ereditato | ereditato | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Write`, `Edit`, `Bash` |  | no |
+| `design-palette` | `sonnet` | `medium` | tu o Claude | tutti gli strumenti |  | no |
 | `design-tokens` | `sonnet` | `medium` | tu o Claude | tutti gli strumenti |  | no |
 | `evolve-schema` | ereditato | ereditato | tu o Claude | tutti gli strumenti |  | no |
 | `harden-headers` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit`, `TodoWrite` |  | no |

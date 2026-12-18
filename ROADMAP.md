@@ -1,6 +1,6 @@
 # Foundry roadmap
 
-Foundry is at **`0.3.2`**, released on 2026-12-17. This document says what has to be
+Foundry is at **`0.3.4`**, released on 2026-12-18. This document says what has to be
 **true** before each version number moves, and in what order the work is done. It does not say
 when. Every criterion below is measured or observed, and none of them is scheduled.
 
@@ -12,7 +12,9 @@ the work behind a market-validation track. Revision 2e (2026-12-08) makes the re
 three analysed catalogues, two benchmarks and an external review Foundry's own, and removes the
 dependency on `superpowers`. Revision 2g (2026-12-08) turns the six consulting-firm analyses into
 the firm layer and the department milestones M110 to M134. Revision 2f (2026-12-08) records the decisions the maintainer took on
-what 2e had left open. Each is listed in §11.
+what 2e had left open. On 2026-12-17, revision 2j adds the adoption of an existing repository (M137, M138),
+revision 2k adapting a project to a platform update (M139) and revision 2l what the second comparison with
+other projects found (M140), and revision 2n visual design and engineering craft (M145 to M151). Each is listed in §11.
 
 **Revision 2d, 2026-12-05: validation first, then breadth.** The maintainer's decisions D22–D25
 (§7.2) set the headline (**"rules applied, not suggested"**), put three plugins on the first
@@ -81,6 +83,35 @@ questions it raised (revision 2g-a): **industries are packs, with two department
 is not created now (D44); and **ADR-0005, security levels, is accepted** with its twelve answers,
 so M97 no longer waits on it (D45). What is still open is in §7.2.
 
+**Revision 2j, 2026-12-17: adopting an existing repository.** The maintainer asked that Foundry
+format the documentation a repository already has and read its whole context (D100), code,
+environment files and, where useful, git history included (D101), and that the public documentation
+be kept up to date (D102). M137 is the first slice and M138 the rest (§5.17); the 25 requirements are
+in [`docs/requirements/repository-adoption.md`](docs/requirements/repository-adoption.md). When they
+start, and how the maintainer's words are read, are questions Q155 to Q163.
+
+**Revision 2k, 2026-12-17: adapting to a platform update.** The maintainer asked that every operation done
+here that matters in any project become part of the plugin (D103). Bringing Foundry from Claude Code 2.1.332
+to 2.1.352 was such an operation, and it was done by hand. M139 (§5.18) makes it a capability that any
+project can use and that Foundry uses on itself. It also records four proposals that came out of that work,
+each scoped and none decided (Q167), and one constraint on publishing to claude.ai (Q168).
+
+**Revision 2l, 2026-12-17: the second comparison.** The maintainer asked whether the roadmap held
+everything the first comparison found, and for a new search. Every numbered requirement has a home:
+580 of 600 in a milestone or a Track E box, 20 in §9. Three things were missing: projects the first
+comparison had not read, the 436 declined items that still have no id (M135), and five homes the
+register had not updated. The second comparison adds **14 requirements** (`REQ-CMP-001` to `-014`,
+[`2026-12-17-refresh.md`](docs/research/parity/2026-12-17-refresh.md)): 10 in seven existing
+milestones, 4 in **M140** (§5.19). What is open is in Q170 to Q177.
+
+**Revision 2n, 2026-12-17: visual design and engineering craft.** The maintainer named palettes for logos
+and alerts, colour coding, glassmorphism, mobile first, reusable code and advanced patterns (D120), and
+asked that the existing assets be strengthened (D121). Seven milestones, M145 to M151, hold them (§5.20),
+all inside `foundry-dev`; the 81 requirements are in
+[`docs/requirements/design-and-craft.md`](docs/requirements/design-and-craft.md). What the planner assumed
+is in questions Q180 to Q185. Ids M137 to M144 and revisions 2j to 2m are used or reserved by other
+branches of the same day.
+
 **Status by exit-criteria checkboxes** (recounted on 2026-12-08 by command over every `- [x]` and
 `- [ ]` in each §5 section, milestone boxes and gate boxes together; the rule is: a line that
 starts, after optional spaces, with `- [x]` or `- [ ]`, counted under the `### 5.n` heading it
@@ -91,17 +122,21 @@ follows; recount with the same rule at each release). No tick state changed in r
 | Released (`0.2.0`, `0.2.1`, §5.0) | 5 of 5 | 100% | |
 | Phase 1 · Foundation | 66 of 111 | 59% | `0.2.4`–`0.2.10` and `0.3.0` were released on `main` (see `CHANGELOG.md` for what each carried); an unticked box is not met |
 | **Track V · Market validation** (§5.13) | 8 of 93 | 9% | current work. Since D39 it gates the launch (M91) and every claim about outcomes, not the phases. Two ticked boxes are M87's; the other six are M82's, ticked when M82 merged. 54 boxes at revision 2d; 27 added by 2e; 8 more in 2f: seven pilot-readiness boxes on M84 (D35), and M90 has 7 boxes where it had 6 (three superseded by D30 and kept as text, four written for D30) |
-| **Revision 2e milestones** (§5.14, M92–M110) | 15 of 184 | 8% | M92–M104, M106, M107 and M110 are current work (D26, D31, D39; the start-now table, §5.14.1); M108 follows M107's token measurement; M105 (pilot harness) does not start (D54); M109 starts with M107 and M108 (D92); 140 boxes at revision 2e; 2 added to M95 (D34) and 18 on M109 (D32) in 2f Revision 2g filled M110 with 8 boxes. |
-| **Revision 2g milestones** (§5.15, M111–M134) | 0 of 135 | 0% | the firm layer (M111–M114) and the departments (M115–M134), all current work (D38, D39); every department depends on the firm layer, and the firm layer on M82, M93, M94, M95, M101 and M103 |
+| **Revision 2e milestones** (§5.14, M92–M110) | 15 of 190 | 8% | M92–M104, M106, M107 and M110 are current work (D26, D31, D39; the start-now table, §5.14.1); M108 follows M107's token measurement; M105 (pilot harness) does not start (D54); M109 starts with M107 and M108 (D92); 140 boxes at revision 2e; 2 added to M95 (D34) and 18 on M109 (D32) in 2f Revision 2g filled M110 with 8 boxes. |
+| **Revision 2g milestones** (§5.15, M111–M134) | 0 of 138 | 0% | the firm layer (M111–M114) and the departments (M115–M134), all current work (D38, D39); every department depends on the firm layer, and the firm layer on M82, M93, M94, M95, M101 and M103 |
 | **Revision 2i milestones** (§5.16, M135–M136) | 0 of 10 | 0% | added by revision 2i (D84, D81); when they start is Q152 |
-| Phase 2 · Business departments | 0 of 77 | 0% | current work since D39 (revision 2f); until then it waited on the Track V gate (D24) |
+| **Revision 2j milestones** (§5.17, M137–M138) | 0 of 26 | 0% | added by revision 2j (D100 to D102); when they start is Q155 |
+| **Revision 2k milestone** (§5.18, M139) | 0 of 10 | 0% | added by revision 2k (D103); when it starts is Q164 |
+| **Revision 2l milestone** (§5.19, M140) | 0 of 5 | 0% | added by revision 2l; when it starts is Q170 |
+| **Revision 2n milestones** (§5.20, M145–M151) | 0 of 49 | 0% | added by revision 2n (D120, D121); part of M145, M147 and M151 is built on a branch; when the rest starts is Q180 |
+| Phase 2 · Business departments | 0 of 78 | 0% | current work since D39 (revision 2f); until then it waited on the Track V gate (D24) |
 | Phase 3 · Security and infrastructure | 0 of 38 | 0% | current work since D39 (revision 2f) |
 | Phase 4 · Stacks and mobile | 0 of 29 | 0% | current work since D39 (revision 2f) |
-| Phase 5 · Standards | 0 of 60 | 0% | current work since D39 (revision 2f); M73 is in Phase 1 |
+| Phase 5 · Standards | 0 of 61 | 0% | current work since D39 (revision 2f); M73 is in Phase 1 |
 | Phase 6 · Stabilisation | 0 of 5 | 0% | |
 | Track E · Real-world evidence | 1 of 9 | 11% | E3 met |
 | `1.0.0` | 0 of 6 | 0% | |
-| **All of §5** | 95 of 762 | 12% | 74 of 374 at revision 2d; 74 of 558 at revision 2e; 81 of 586 once the M95 version-preflight box and M82's six boxes were ticked, recounted on 2026-12-08 81 of 730 after revision 2g added 144 boxes (8 on M110, 136 in §5.15). 81 of 762 after revision 2i: 24 boxes added to 18 milestones, 10 in §5.16, and 2 removed (M112, M132; D55). |
+| **All of §5** | 95 of 863 | 11% | 74 of 374 at revision 2d; 74 of 558 at revision 2e; 81 of 586 once the M95 version-preflight box and M82's six boxes were ticked, recounted on 2026-12-08 81 of 730 after revision 2g added 144 boxes (8 on M110, 136 in §5.15). 81 of 762 after revision 2i: 24 boxes added to 18 milestones, 10 in §5.16, and 2 removed (M112, M132; D55). 87 of 798 after revision 2j added 26 boxes in §5.17 and revision 2k 10 in §5.18. 87 of 863 after revision 2l added 11 boxes to seven milestones and 5 in §5.19. 95 of 863 once M100's eight boxes were ticked. |
 
 
 ---
@@ -192,7 +227,7 @@ enforced. A protocol change that needed 121 hand edits reached none of them.
 
 ## How to read this roadmap
 
-- **Milestone IDs are stable.** `M01`–`M134`, `E1`–`E9` and `V1`–`V12` are never renumbered or reused. A
+- **Milestone IDs are stable.** `M01`–`M151`, `E1`–`E9` and `V1`–`V12` are never renumbered or reused. A
   milestone that dies moves to [§9 Not now](#9-not-now) with its reason. It is not deleted.
 - **Version numbers are targets, not identities.** Each milestone reached is a patch release, and
   so is every real, verified improvement that is not on this list. An unplanned fix therefore takes
@@ -220,6 +255,12 @@ enforced. A protocol change that needed 121 hand edits reached none of them.
   departments.** M110, the first firm-layer milestone, is in §5.14, where revision 2f reserved
   it. Each ends with a **Boundary** line. Requirement ids of the form `REQ-CONS-…` are indexed in
   `docs/requirements/consulting-register.md`.
+
+- **§5.16 holds the milestones revision 2i added (M135–M136), §5.17 those of revision 2j (M137–M138),
+  §5.18 the one of revision 2k (M139), §5.19 the one of revision 2l (M140) and §5.20 those of revision 2n
+  (M145–M151).** Requirement ids of the form `REQ-ADOPT-…` are in `docs/requirements/repository-adoption.md`,
+  those of the form `REQ-CMP-…` in `docs/research/parity/2026-12-17-refresh.md`, and those of the form
+  `REQ-CRAFT-…` in `docs/requirements/design-and-craft.md`.
 
 - **§5.14 holds the milestones revisions 2e and 2f added (M92–M110).** They are not a track and
   have no gate and no minor of their own. Their targets read "unassigned" with the decision that
@@ -346,7 +387,25 @@ Corrections applied to the revision 2g inputs:
 - Firms are named in the analyses as sources. None is named in this file's milestone text, on the
   site or in the README (D42).
 
+Inputs added by revision 2j (2026-12-17):
 
+| Input | Source read | Status |
+|---|---|---|
+| Requirements | three statements of the maintainer, relayed by the coordinator with their wording | recorded as D100 to D102; the 25 requirements drawn from them are in `docs/requirements/repository-adoption.md` |
+| Constraint | the coordinator's: no environment value in a model, an output or a file; git history redacted | in REQ-ADOPT-004 and -019; it is not the maintainer's statement (Q159) |
+| What exists | `foundry-init`, `context-broker`, `docs-site`, `lib/parse/`, `lib/secrets.mjs`, `hooks.json` on `main`; `lib/stacks.mjs` and `data/stacks.json` on `wave1/m94`; the document consistency check at `5cb1a23`, merged into `release/0.3.2`; M10, M93, M94, M98, M104, M107, M108 in this file | read on 2026-12-17. Neither branch was on `main` |
+| Capacity | unchanged: one maintainer with an agent fleet; no throughput baseline | **still missing as throughput**; no hours or dates are derived |
+
+
+
+Inputs added by revision 2k (2026-12-17):
+
+| Input | Source read | Status |
+|---|---|---|
+| Requirement | one statement of the maintainer, relayed by the coordinator and recorded in the project's working notes | recorded as D103 with its wording. The maintainer has not read this revision |
+| The platform's changes | the Claude Code changelog, 1,868 entries from 2.1.333 to 2.1.352, and a report a model wrote from it | the entries were searched by topic and the matches read, not every entry. At least nine entries in the report were misread; each was corrected from the original line |
+| Documentation | the Claude Code pages on hooks, sub-agents, skills, environment variables, model configuration, the plugin manifest, plugin evals, monitoring and mods; the model overview and deprecations pages | read on 2026-12-17. What was only read is marked so |
+| Capacity | unchanged: one maintainer with an agent fleet; no throughput baseline | **still missing as throughput** |
 
 Corrections applied to those inputs before planning:
 
@@ -366,6 +425,16 @@ Corrections applied to those inputs before planning:
   `eu-aiact-literacy` uses the pre-Omnibus Art. 4 wording ("ensure a sufficient level"). The
   amended text reads "take measures to support … does not require … to guarantee any specific
   level" (research-04 R-OMNI, `high`).
+
+Inputs added by revision 2n (2026-12-17):
+
+| Input | Source read | Status |
+|---|---|---|
+| Requirements | two statements of the maintainer, relayed by the coordinator with their wording | recorded as D120 and D121; the 81 requirements drawn from them are in `docs/requirements/design-and-craft.md` |
+| What exists | ten assets of `foundry-dev`, their scripts run on fixtures; a search of `release/0.3.2` for each thing named; M94, M104, M107, M115, M128, M135, M136 and §9 in this file | read on 2026-12-17 |
+| Standards and sources | WCAG 2.2, CSS Color 4, Filter Effects 2, Media Queries 5, CSS Color Adjustment 1, the publication behind the colour-vision matrices, and the others listed with their links in the requirements file | opened on 2026-12-17 |
+| Capacity | unchanged: one maintainer with an agent fleet; no throughput baseline | **still missing as throughput**; no hours or dates are derived |
+
 
 ---
 
@@ -652,9 +721,9 @@ All of these are `stable` from M11.
 
 | Plugin | Owner / department | Absorbs from the expansion | Why it extends rather than splits |
 |---|---|---|---|
-| `foundry-core` | Foundry itself (kernel) | `strike.v1`, `signal.v1`, `change-impact.v1`, `check-result.v1`, `engagement.v1`, `pack.v2` loader, check runner, stdlib parsers, scale profiles, connector tiers, PowerShell and engagement gates, install state | Every plugin depends on these, and a gate must not disappear when a vertical is disabled. |
-| `foundry-research` | research / discovery | the research-first task of every under-researched domain (M22, M26, M33, M49) | `domain-researcher` and `evidence-verifier` already own the protocol. |
-| `foundry-dev` | application engineer | React/Next.js, Node/TypeScript backend, Go, .NET/C#, JVM beyond Spring (Kotlin, Quarkus, Micronaut, Jakarta EE), Python gaps | The same engineer who uses `spring-engineer` and `angular-engineer` writes these. Application security (`appsec-reviewer`, `security-architect`, `supply-chain-guardian`) stays here because it reviews code. |
+| `foundry-core` | Foundry itself (kernel) | `strike.v1`, `signal.v1`, `change-impact.v1`, `check-result.v1`, `engagement.v1`, `pack.v2` loader, check runner, stdlib parsers, scale profiles, connector tiers, PowerShell and engagement gates, install state; the repository inventory (M137, revision 2j) | Every plugin depends on these, and a gate must not disappear when a vertical is disabled. |
+| `foundry-research` | research / discovery | the research-first task of every under-researched domain (M22, M26, M33, M49); bringing existing documentation into one format (M137, M138, revision 2j) | `domain-researcher` and `evidence-verifier` already own the protocol. |
+| `foundry-dev` | application engineer | React/Next.js, Node/TypeScript backend, Go, .NET/C#, JVM beyond Spring (Kotlin, Quarkus, Micronaut, Jakarta EE), Python gaps; palettes, visual styles, mobile-first checks, reuse and the choice of a software pattern (M145 to M151, revision 2n) | The same engineer who uses `spring-engineer` and `angular-engineer` writes these. Application security (`appsec-reviewer`, `security-architect`, `supply-chain-guardian`) stays here because it reviews code. |
 | `foundry-quality` | QA / SRE | the `sre-planner` reconciliation with RFC 3227; restore-drill SLOs | Unchanged owner. Incident *forensics* moves to `foundry-security`. |
 | `foundry-ai` | AI engineer | the lateral-protocol eval (`llm-evaluator`) | Unchanged. |
 | `foundry-data` | data scientist | — | Unchanged. |
@@ -1915,6 +1984,10 @@ It shipped:
 | **Revision 2e milestones** (§5.14) | no gate and no minor of their own; patches | M92–M110 | Independence from superpowers and a Foundry-owned discipline pipeline; verification receipts and a stack-aware completion gate; a version preflight, configuration for teams and a hook registry; an agent-surface scanner in code; security levels per category; the user's own rules enforced; signed provenance; gate telemetry and runtime cost; orchestration that stops safely; learning inside the one memory model; catalogue quality gates; then, after the Track V gate, stack packs, a pilot harness and the business shared context (D26–D29); and a project-graph plugin, `foundry-graph`: its first slice now (M107), the rest after its token measurement (M108), and the capabilities the analysis had declined, with consented sending (M109) (D31, D32); and the operating model of the departments, filled by revision 2g (M110, D38) |
 | **Revision 2g milestones** (§5.15) | no gate and no minor of their own; patches | M111–M134 (with M110, in §5.14) | The firm layer every department needs: the mandate record, the directory of departments with a stated reason per role (the usage signal was withdrawn by D52), cross-department protocol and review chains, the human-decision queue, the professional boundary, evidence-bound work, one obligations calendar, closure. Then the departments: technology, security operations, service management, enterprise platforms, strategy, people, operations and sustainability, finance and accounting, tax, assurance, risk, deals, legal, marketing, sales, customer service, research. Then the industries: the pack mechanism, healthcare, robotics (D38 to D42) |
 | **Revision 2i milestones** (§5.16) | no gate and no minor of their own; patches | M135, M136 | What the analyses declined, entered as requirements (D84), and unattended runs with a pre-authorisation per run (D81). When they start is Q152 |
+| **Revision 2j milestones** (§5.17) | no gate and no minor of their own; patches | M137, M138 | Adopting an existing repository: a record of every file, code and environment variable names included, then the git history; existing documentation brought into one format, with a preview and a measured proof that nothing was lost (D100, D101) |
+| **Revision 2k milestone** (§5.18) | no gate and no minor of its own; a patch | M139 | Adapting a project to a new version of a platform it depends on, proved first on Claude Code (D103). When it starts is Q164 |
+| **Revision 2l milestone** (§5.19) | no gate and no minor of its own; a patch | M140 | Proof that a passing test run means something: no test ran, tests were removed, a test cannot fail, or the change loosened its own rules. When it starts is Q170 |
+| **Revision 2n milestones** (§5.20) | no gate and no minor of their own; patches | M145 to M151 | Visual design and engineering craft: palettes and state colours, visual styles, mobile first, reuse, the choice of a pattern, and the existing frontend assets strengthened (D120, D121). When they start is Q180 |
 | **2. Business departments** | the Phase 2 gate | M66, M18–M33 | Every department as incubating checks: accounting (IT, EU, UK, US), finance, sales, marketing, social, support, HR, procurement, legal, product, strategy, operations |
 | **3. Security and infrastructure** | the Phase 3 gate | M34–M43 | Red team behind `engagement.v1`; blue team, DFIR, Linux, Windows Server, VPS, backup and recovery |
 | **4. Stacks and mobile** | the Phase 4 gate | M44–M54 | Lifecycle data, then React/Next.js, Node, Go, .NET, JVM, Python, Android, iOS, React Native, Flutter, store release |
@@ -3367,6 +3440,11 @@ Also in scope:
 - [ ] Added by revision 2e: a manipulative-design tripwire, and a competitor evidence register
       with bias controls, each row dated and sourced. Which plugin owns the register is open
       (Q79) (REQ-K410B-019, REQ-K410B-021, REQ-ECCS-021).
+- [ ] Added by revision 2l: a product's comparison with others is a record in the project that a
+      check can read (pins, licence, capabilities with a verdict, stored queries). On a fixture the
+      watch lists the files changed since the pin, refuses to read a source whose licence nobody has
+      accepted, exits 1 on a `planned` row whose requirement is not in the roadmap and 2 on a source
+      not retrieved. It extends `position-project` (REQ-CMP-013; D103).
 
 **Agents:** `positioning-strategist` (overlap), `privacy-engineer` (read-only), `audience-builder`.
 
@@ -4480,6 +4558,9 @@ moving from **0 ISO** (AI RMF only) **to 4**.
 **Exit criteria:**
 
 - [ ] `eu.json` and `std-ai` agree on every date, checked by a test that reads both.
+- [ ] Added by revision 2l: a test fails when a point of Article 5(1) of the AI Act, as amended, has
+      no entry with its date of application in `eu.json` (REQ-CMP-005). The two points missing today
+      are a defect of the released pack, fixed without waiting for this milestone.
 
 **Agents:** `ai-governance-analyst`, `llm-evaluator`, `compliance-engine`.
 
@@ -5161,10 +5242,28 @@ M72 + M80 → M124 ;  M59 → M125 ;  M30 → M127 ;  M25 + M26 → M128 ;  M24 
 M28 → M120 ;  M29 + M33 + M61 → M121 ;  M32 + M33 → M119 ;  M12 + M104 → M132 → M133, M134
 ```
 
+Revision 2j adds one line:
+
+```
+M94 (stack detector) → M137 → M138 ;  M100 (bench) → M138
+```
+
+Revision 2k adds one line:
+
+```
+M94 (stack detector) → M139
+```
+
 **The longest forced chain of revision 2g** runs through the firm layer: M82 → M93 (or M94, M95,
 M101, M103) → M110 → M111 → M114 → any department. **No department can close before the firm
 layer, and the firm layer cannot close before those six milestones**, none of which is finished
 on 2026-12-08. D39 lets the work start; it does not shorten this chain.
+
+Revision 2n adds one line:
+
+```
+M145 → M146, M147, M151 ;  M94 → M146, M148, M149 ;  M148 + M149 + M150 + M104 → M151 (last box)
+```
 
 **Size, said plainly.** Revision 2g adds 24 milestones and fills one: 25 in all, with 144 exit
 criteria, on top of the 586 the file already had (730 now, 81 ticked). The designs behind them,
@@ -5242,6 +5341,10 @@ list afterwards; this file makes no `gh` writes. One GitHub milestone per phase,
 | `Revision 2e — Owned disciplines, evidence and trust` (revision 2e) | create, no due date | one issue per milestone M92–M110, each linking its register clusters; M92, M93, M94, M95 and M100 labelled `priority:p0` (D26, D28, D29); the 2e boxes added to M83–M91, M66, M24–M33, M39 and M71 are added to those milestones' existing issues, not opened as new ones |
 | `Revision 2g — The firm layer and the departments` (revision 2g) | create, no due date | one issue per milestone M111–M134, each linking its register clusters in `docs/requirements/consulting-register.md`; M110 keeps its issue under the revision 2e milestone |
 | `Revision 2i — Declined items and unattended runs` (revision 2i) | create, no due date | one issue per milestone M135–M136 |
+| `Revision 2j — Adopting an existing repository` (revision 2j) | create, no due date | one issue per milestone M137–M138, each linking `docs/requirements/repository-adoption.md` |
+| `Revision 2k — Adapting to a platform update` (revision 2k) | create, no due date | one issue for M139 |
+| `Revision 2l — The second comparison` (revision 2l) | create, no due date | one issue for M140, linking `docs/research/parity/2026-12-17-refresh.md`; the 2l boxes update the issues of M25, M60, M93, M97, M106, M112 and M115 |
+| `Revision 2n — Visual design and engineering craft` (revision 2n) | create, no due date | one issue per milestone M145–M151, each linking `docs/requirements/design-and-craft.md` |
 
 Issue titles take the form `M01 · Truthful surface`, so the stable ID leads. Each issue body links
 to its section in this file and copies its exit-criteria checkboxes. No due dates are set (§10).
@@ -6098,11 +6201,12 @@ be analysed and their requirements made Foundry's **own**, improved and fitted t
 product must be user-first, usable and configurable, "with no limits and no weak points". The same
 day eight parity and competitor analyses, two benchmarks and an external review were written
 (Input ledger). A ninth analysis, of graphify, was merged while the revision was open, and
-revision 2f added the 29 capabilities it had declined (D32). The 324 requirement ids are
-deduplicated into 67 clusters in
+revision 2f added the 29 capabilities it had declined (D32), and revision 2l the 14 of the second
+comparison. The 338 requirement ids are
+deduplicated into 74 clusters in
 [`docs/requirements/parity-register.md`](docs/requirements/parity-register.md), and every id has
-one home: an existing milestone extended (72 rows), a milestone of this section (234 rows), or an
-explicit decline in §9 (18 rows). "No weak points" is not a claim this roadmap makes: §7.4 lists
+one home: an existing milestone extended (74 rows), a milestone added since revision 2e (251 rows), or
+an explicit decline in §9 (13 rows). "No weak points" is not a claim this roadmap makes: §7.4 lists
 every weakness found, with the milestone that removes it or the limit that is published instead.
 
 **What is decided (§7.2, D26–D37).**
@@ -6134,7 +6238,7 @@ every weakness found, with the milestone that removes it or the limit that is pu
 
 This table is the **one place** that says which milestones are current work. It is written to be
 read by a program (the site's roadmap page reads it): **one row per milestone id, every id from
-M01 to M136, no ranges**, and a `State` taken from five values only.
+M01 to M140 and M145 to M151, no ranges**, and a `State` taken from five values only.
 
 - `now`: current work. Whether it is finished is read from its boxes, not from this table.
 - `after-m107-measurement`: starts when M107's token measurement has a run file.
@@ -6147,7 +6251,7 @@ comes first; Phase 6 comes last), which no numbered decision changed. A state sa
 worked on. It does not remove a technical dependency: a `now` milestone still waits for what its
 "Depends on" names (§5.11).
 
-Counted by the script that wrote the table: `now` 128, `later` 5, `open` 2, `after-m107-measurement` 1.
+Counted by the script that wrote the table: `now` 128, `later` 5, `open` 13, `after-m107-measurement` 1.
 
 | Id | State | Decision | Note |
 |---|---|---|---|
@@ -6287,6 +6391,17 @@ Counted by the script that wrote the table: `now` 128, `later` 5, `open` 2, `aft
 | M134 | now | D38, D39 | industries; depends on the firm layer |
 | M135 | open | D84 | added by revision 2i; when it starts is Q152 |
 | M136 | open | D81 | added by revision 2i; when it starts is Q152 |
+| M137 | open | D100, D101 | added by revision 2j; when it starts is Q155 |
+| M138 | open | D100, D101 | added by revision 2j; after M137; when it starts is Q155 |
+| M139 | open | D103 | added by revision 2k; when it starts is Q164 |
+| M140 | open | — | added by revision 2l; after M94; when it starts is Q170 |
+| M145 | open | D120, D121 | added by revision 2n; when it starts is Q180 |
+| M146 | open | D120 | added by revision 2n; when it starts is Q180; after M145 |
+| M147 | open | D120 | added by revision 2n; when it starts is Q180; after M145 |
+| M148 | open | D120 | added by revision 2n; when it starts is Q180 |
+| M149 | open | D120 | added by revision 2n; when it starts is Q180 |
+| M150 | open | D120 | added by revision 2n; when it starts is Q180 |
+| M151 | open | D121 | added by revision 2n; when it starts is Q180; its last boxes after M147 to M150 |
 
 The boxes revision 2e added to M66, M24 to M33, M39 and M71 follow their milestones: current work
 since D39.
@@ -6604,6 +6719,12 @@ together; each key name is fixed when the milestone ships it):
       principles, vendored guidance, graphviz flowcharts, shell lint, logo rendering) and each
       sister plugin has a requirement id in `docs/requirements/parity-register.md` and a row in
       §5.14.3 naming the Foundry asset that replaces it; none invokes or requires superpowers (D33).
+- [ ] Added by revision 2l: `git worktree remove`, with or without `--force`, is denied on a fixture
+      worktree that holds a file never committed, ignored files included, and the reason lists it
+      (REQ-CMP-003).
+- [ ] Added by revision 2l: `git commit` by the agent on the default branch gets the level the project
+      set; the first commit of a repository and every other branch are not touched (REQ-CMP-004;
+      the default level is Q173).
 
 **Owner.** Agents build and review; the maintainer decides the default levels (Q34, closed by D63).
 **If not met:** a discipline whose gate is not shipped is listed on the limits page (M89) as
@@ -6970,6 +7091,13 @@ patterns: REQ-ECCX-017, REQ-ECCP-003, REQ-ECCX-018, -019, -023, REQ-K410E-019.
 - [ ] The network category's page states "command text only, not an egress firewall" (M89).
 - [ ] Each new gate is reviewed adversarially by `appsec-reviewer`, and the review's bypass
       findings are fixed or published as residuals.
+- [ ] Added by revision 2l: a fixture commit that adds a key-shaped line written outside the session is
+      denied with file, line and kind, never the value; one that only removes it is allowed
+      (REQ-CMP-009).
+- [ ] Added by revision 2l: an agent's change that switches hooks off or disables a Foundry plugin in a
+      Claude Code settings file gets the level the project set and a row in the local log, through the
+      write tools and through the shell; any other change to that file does not (REQ-CMP-014; the
+      default level is Q177).
 
 **Owner.** Agents. ADR-0005 is accepted (D45): its text was being finalised on the branch
 `work/adr-0005` when revision 2g-a was written, and this file does not restate it.
@@ -7495,6 +7623,10 @@ single-file rendering of artefacts under the zero-dependency rule: REQ-K410B-002
 - [ ] A fixture with two checks naming one metric with different definitions exits 1.
 - [ ] A sensitive profile field raises a question before an outward connector call (M17).
 - [ ] A rendered artefact opens from a single file with the network disabled.
+- [ ] Added by revision 2l: a check that reads a connected source stops when the account is not the one
+      the profile names, and exits 2 when the source cannot say which account it is (REQ-CMP-006).
+- [ ] Added by revision 2l: an empty or truncated field gives `not measured`, never 0, and a rate whose
+      two sets differ exits 1 (REQ-CMP-008).
 
 **Owner.** Agents. **If not met:** M24–M32 define metrics per check, and the inconsistency is a
 known debt.
@@ -8095,6 +8227,12 @@ D51: each output of a regulated profession waits for a person.
 - [ ] A jurisdiction with no pack produces an explicit not-covered result, never silence (REQ-CONS-FIN-009).
 - [ ] Claim classes carry class-specific evidence, and environmental-claim terms join the outbound copy gate (REQ-CONS-MKT-005; REQ-CONS-STRAT-037).
 - [ ] The gate has a benign corpus and a printed false-block rate (M100) before its default is anything but `ask`.
+- [ ] Added by revision 2l: a message that asks to change a bank account, a payee or a person who may
+      sign becomes an entry in the queue of human decisions, with the contact already on file, and
+      nothing uses the new details before the answer (REQ-CMP-007).
+- [ ] Added by revision 2l: an unknown key under `finance` fails validation by name, and a
+      reconciliation with no declared tolerance exits 2 (REQ-CONS-FIN-012, until now named here only
+      through CC-10; its two `fleet` usage keys have no object since D52).
 
 **Commands and scripts its requirements name** (taken by script from the requirement texts; a name
 is fixed when the asset ships): `hooks/guard-professional-claims.mjs` **(new)**, `scripts/claims-lint.mjs` **(new)**, `plugins/foundry-growth/hooks/guard-claims.mjs`, `guard-claims.mjs`, `foundry doctor` **(new)**, `foundry mandate close` **(new)**, `foundry mandate stamp` **(new)**, `plugins/foundry-core/hooks/guard-deliverable.mjs` **(new)**, `plugins/foundry-core/scripts/boundary-lint.mjs` **(new)**, `scripts/dated-values-check.mjs` **(new)**, `foundry config` **(new)**, `/foundry-assurance:plan-internal-audit` **(new)**, and 6 more in the register's requirements.
@@ -8194,6 +8332,9 @@ this milestone adds to that asset instead of creating a second one.
 - [ ] A workstation posture check reads a saved local report and sends nothing (REQ-CONS-TECH-070).
 - [ ] Each role agent this department adds is in `departments.json` with its stated reason
       (no usage signal: D52, revision 2i), and the department's "never" line is on its page and on the limits page (M89).
+- [ ] Added by revision 2l: old and new code run on the same recorded inputs, and one case that differs
+      or is missing exits 1; an excluded field and an accepted difference are listed with their reason
+      (REQ-CMP-002, which extends REQ-CONS-TECH-011).
 
 **Commands and scripts its requirements name** (taken by script from the requirement texts; a name
 is fixed when the asset ships): `/foundry-research:technology-roadmap` **(new)**, `debt-register-check.mjs` **(new)**, `landscape-check.mjs` **(new)**, `residency-check.mjs` **(new)**, `/foundry-dev:assess-legacy` **(new)**, `/foundry-dev:plan-modernisation` **(new)**, `disposition-check.mjs` **(new)**, `baseline-check.mjs` **(new)**, `paved-path-check.mjs` **(new)**, `/foundry-ops:plan-cloud-migration` **(new)**, `/foundry-ops:rehearse-cutover` **(new)**, `/foundry-ops:paved-path` **(new)**, and 19 more in the register's requirements.
@@ -9016,6 +9157,649 @@ configuration layers); M111 (the human-decision queue).
 
 ---
 
+### 5.17 Revision 2j milestones: adopting an existing repository (M137–M138)
+
+On 2026-12-17 the maintainer asked for three things: that Foundry format the documentation a
+repository already has, and read the whole context of the repository (D100); that this context
+include the code, the environment files and, where useful, the git history (D101); and that the
+public documentation be kept up to date (D102). M137 is the first slice and ships in one release.
+M138 is the rest. The 25 requirements, with their Given/When/Then checks, are in
+[`docs/requirements/repository-adoption.md`](docs/requirements/repository-adoption.md)
+(`REQ-ADOPT-001` to `-025`).
+
+**Why new milestones and not an extension.** Six milestones touch an existing repository and none
+of them holds this need:
+
+| Milestone | What it owns, unchanged | What M137 and M138 take from it or give to it |
+|---|---|---|
+| M94 | stack detection as data, and the verify commands | M137 calls the detector for each module; it adds no second one |
+| M93 and M98 | the as-built behaviour inventory; project conventions as enforced rules | the inventory of M137 is their list of files; it states no intent and enforces no rule |
+| M104 | which packs `foundry init` offers | it may read the inventory instead of looking again |
+| M107 and M108 | the graph: what depends on what | the graph builder may take its file list from the inventory. M137 records files and facts, not edges, and works with `foundry-graph` disabled |
+
+No milestone converts an existing document. Two ids are used, as for M107 and M108, because a
+milestone is one patch release (§2.4) and the second part does not fit in the first.
+
+#### M137 · Adopting an existing repository, the first slice: the whole context, and the common conversion · target: unassigned (D100, D101, D102; order: Q155)
+
+**Outcome.** By M137, a developer who installs Foundry in a repository that already exists gets a
+record of every file in it, code and environment variable names included, and can bring its existing
+documents into one format after reading a preview. This is measured by two shares on the fixture
+repositories: files accounted for with a state and a reason, moving from **not measured** to
+**100%**; and existing documents that are either in the target format or listed with the reason
+they are not, moving from **0%** to **100%**. Baseline, read on 2026-12-17: step 1 of the
+`foundry-init` skill reads the first lines of three manifests, its step 4 reads the README,
+`docs/adr/`, `CONTRIBUTING.md` and the CI configuration, and no asset converts a document.
+
+**Scope, the context.** Two passes, so that "everything" and a token budget can both hold:
+
+1. **A program scans every file** and no model is involved. The list is what git tracks plus what is
+   untracked and not ignored; ignored paths are listed as ignored, and the environment files among
+   them are scanned for names only. Each file has one entry, a class (source, test, build, CI,
+   environment, document, decision record, changelog, agent instructions, issue template, licence,
+   data, other), and a state. A skip has a reason from a closed list. The facts extracted are the
+   languages, modules, entry points, public interfaces, tests, and build and run commands, each with
+   its `path:line`.
+2. **A model reads a bounded part.** The program makes the reading list in a written order
+   (instructions for agents, README, decision records, contribution rules, manifests, entry points,
+   then the rest), stops at the token budget, and prints what will be read and what will not, before
+   the reading starts. The coverage report follows it. A pass can be continued later.
+
+**Scope, the environment.** Names only: which files declare a variable, whether a value is present,
+which `path:line` reads it, and the two mismatches (used but undeclared, declared but unused). The
+sources are `.env*` files, their examples, compose files, CI workflows and deployment manifests.
+Values stay where they are. This binds the capability itself; that an agent can still open a
+`.env` file with its own tools is W-90 and Q159.
+
+**Scope, the documents.** Detect, decide the target, preview, apply, verify. The target is decided
+for each scope (a directory a documentation tool declares as its source, and the rest of the
+repository) and for each dimension, by the first step that gives an answer: the project's setting
+for Foundry; a declaration in a documentation tool's configuration; the value more than half of the
+documents in scope share; Foundry's format (Markdown, UTF-8, `.md`, headings written with `#`).
+The plan prints which step decided. Q157 asks whether this order is the one the maintainer wants
+when every document is in another format.
+
+**Which formats, and by what means.** A format counts as convertible when a program can measure that
+nothing was lost, in the source and in the output.
+
+| Format | Means | When |
+|---|---|---|
+| Markdown, heading style | Node standard library | M137 |
+| reStructuredText to Markdown, a published list of constructs | Node standard library | M137 |
+| AsciiDoc, HTML, Org, MediaWiki, each with its published list | Node standard library | M138 |
+| custom reStructuredText directives, AsciiDoc includes and conditionals, HTML laid out with scripts or nested tables | an external tool or a model pass, then the same measure of loss | M138 |
+| word-processor files, other wiki exports | an external tool the user already has; the ADR of M138 names it | M138 |
+| plain text with no markup | a model pass, because its structure has to be inferred | M138 |
+| PDF and scanned pages | reported, not converted | not planned |
+
+**What the user configures** (key names are fixed when the milestone ships them): the reading budget
+(no default value is given, Q158); paths to include and exclude; the size above which a file is not
+scanned; the target format for each scope; the documents never to touch. No key lets an environment
+value into an output, and none skips the preview.
+
+**What it extends:** in `foundry-core`, `bin/foundry.mjs` (a new `inventory` command, and one line in
+`doctor`), `lib/parse/` and `lib/secrets.mjs` (reused), `lib/stacks.mjs` and `data/stacks.json` (on
+`wave1/m94`, not merged on 2026-12-17), the `foundry-init` skill (its steps 1 and 4) and
+`agents/context-broker.md`; in `foundry-research`, the `docs-site` skill and its document
+consistency check (commit `5cb1a23`, merged into `release/0.3.2` and not on `main` when this was
+written), whose Markdown reader is
+the only one.
+
+**Exit criteria:**
+
+- [ ] `foundry inventory build` **(new)** on a git fixture writes one entry for each path
+      `git ls-files --cached --others --exclude-standard` prints, plus one for each ignored
+      environment file, each `scanned` or `skipped` with a reason from a closed list; other ignored
+      paths are a separate list, one line for a whole directory. A file it may not read makes it
+      exit 2 and name the file; a link that leaves the repository and a submodule are not followed;
+      with no git it walks the file system and reports what needs git as `not measured`
+      (REQ-ADOPT-001).
+- [ ] On a fixture workspace with two languages below the root, the inventory lists modules, entry
+      points, public interfaces, tests, and build and run commands, each with `path:line` and a basis
+      of `declared` or `matched`; a language with no interface extractor reads `not measured`, and an
+      unknown stack reads `not detected` with no command suggested (REQ-ADOPT-002).
+- [ ] On a fixture with variables in `.env`, an example file, a compose file and a CI workflow, the
+      inventory lists each name with its declaring files, whether a value is present, and each line
+      that reads it; the undeclared and the unused ones are listed; a name computed at run time is
+      listed as a dynamic read and marks both lists as possibly incomplete (REQ-ADOPT-003).
+- [ ] **No environment value leaves its file.** Fake secrets built while the test runs, with and
+      without a known credential shape, are planted in environment files, a compose file, a CI
+      workflow, a default in code and a malformed line. A search of stdout, stderr and every file
+      written by the build, status, show and doctor commands, and of the reading list, finds none. A
+      file that holds a value or a credential shape is not on the reading list (REQ-ADOPT-004).
+- [ ] The reading list stays inside the configured budget and names each file left out with the
+      reason; in the coverage report, scanned plus skipped equals the number of entries, and read plus
+      not read equals the number scanned; a pass stopped half way continues, and reads `partial` until it ends (REQ-ADOPT-005).
+- [ ] `foundry inventory status` **(new)** exits 0 when the inventory is fresh, 1 when a file changed,
+      naming it, and 2 when there is none. `context-broker` states that it used the inventory, and
+      works as it does today without one; `foundry-init` builds it, and each fact it seeds cites an
+      entry (REQ-ADOPT-006).
+- [ ] Detection lists every document of a fixture that holds nine formats, inside and outside
+      `docs/`, with the evidence for its format; a file whose extension and content disagree is
+      `ambiguous` and is not converted (REQ-ADOPT-007).
+- [ ] Four fixtures show each step of the target rule deciding, with its evidence printed; exactly
+      half of the documents in one format does not decide; two declarations that disagree exit 2 and
+      change nothing in that scope. A repository whose documents are all reStructuredText keeps them
+      with no setting, its plan prints the one setting that converts everything, and with that setting
+      every supported document becomes Markdown (REQ-ADOPT-008; which is the default is Q157).
+- [ ] The preview writes no document and prints each file's old and new format, path and diff.
+      `apply` without a plan, or with a document changed since the plan, exits 2 and writes nothing
+      (REQ-ADOPT-009).
+- [ ] **No content is lost.** For each converted document, every word read from the raw bytes of the
+      source is in the output as often as before or is on the printed list of consumed markup; no
+      other word is added; code blocks are byte-identical; links, images and table cells are equal in
+      number, and each link leads to the same file and section (targets are not counted as words). A converter changed by the test to drop one word makes `apply` exit 1, name the line,
+      and write nothing (REQ-ADOPT-010).
+- [ ] No relative link or anchor is broken after a conversion that was not broken before, measured by
+      the document consistency check; a document that a file of another kind names is left as it is
+      when its path would change, with the `path:line` printed (REQ-ADOPT-011).
+- [ ] Licences, notices, generated, vendored and third-party files, test fixtures and documents on a
+      protected path keep their hash, and the plan lists each with its reason (REQ-ADOPT-012).
+- [ ] Reverting the commit that holds a conversion gives back the original tree hash; `apply` makes
+      no commit, and refuses with exit 2 a document that is uncommitted or untracked
+      (REQ-ADOPT-013). A second plan on the converted repository lists no change (REQ-ADOPT-014).
+- [ ] The published list of reStructuredText constructs is generated from the converter's own table
+      and each has a fixture; a document with one construct outside it is left whole, with the
+      construct and its line printed; a format with no converter is listed and the exit code is 1; a
+      scope whose target is not Markdown is left as it is, and the plan says so (REQ-ADOPT-015, -016).
+- [ ] There is one walker of the repository, one stack detector and one Markdown reader: a test fails
+      if the normaliser lists files without the inventory, or if a second Markdown reader appears
+      under `plugins/`.
+- [ ] Run on this repository, the number of inventory entries equals the number git prints plus the
+      ignored environment files, and the plan lists every document; both outputs are kept in the milestone's review artefact.
+- [ ] **In the release that ships it** (D102), the English and Italian site pages, `README.md`,
+      `README.it.md` and the plugin READMEs describe the commands, exit codes, convertible formats
+      and limits of that release, and the limits page (M89) links them; `npm run gen:check` exits 1
+      if the list of formats in the pages differs from the code (REQ-ADOPT-017).
+
+**Owner.** Agents build and review; the maintainer answers Q155 to Q163 and approves each preview on
+a real repository. **If not met:** the inventory may ship first, with `apply` left out of the
+command list and the site saying that existing documents are listed and not converted; M137 stays
+open until the conversion passes.
+
+**Agents:** `solution-architect` (the inventory's format), `docs-architect` and `technical-writer`
+(the target rule, the pages), `appsec-reviewer` (the environment boundary, untrusted repository
+text), `privacy-engineer`, `test-strategist`.
+
+**Depends on:** M94 (the stack detector); M10 (the parsers, on `main`, with its matrix box still
+open) and M11 (the exit convention).
+
+It waits for none of the other milestones that touch an existing repository (table above).
+
+**Carries:** REQ-ADOPT-001 to -017.
+
+#### M138 · Adopting an existing repository, the rest: git history, more formats, structure · target: unassigned (D100, D101, D102; order: Q155)
+
+**Outcome.** By M138, the context includes what the git history shows, and the documents that the
+first slice could only list can be converted too. This is measured by the formats of the M137 table
+that have a means of conversion moving from **2** (Markdown, reStructuredText) to **6** by program,
+with the remaining ones served by an external tool or a model pass, or reported.
+
+**Scope.** The history: the files that change most, files that change together, the commit message
+convention, the interval between releases, documents older than the code they describe, and reasons
+recorded in commit messages. It is local and read-only; it holds no author name or address, and it
+quotes no diff. Then AsciiDoc, HTML, Org and MediaWiki; an external converter and a model pass, both
+off by default; front matter, file names and layout; and writing a new document in a project's own
+non-Markdown format.
+
+**What the user configures:** whether the history is read and how far back (Q160); which external
+tool may run (detected, never installed); the model pass and its budget; which structural dimensions
+are normalised. Windows and thresholds have no value yet (Q160, Q162).
+
+**Exit criteria:**
+
+- [ ] On a repository built by a script, the most changed files, co-changed files, commit convention
+      and release interval equal the planted values, each with the number of commits read; on a
+      shallow clone, or with no git, each reads `not measured` with the reason; no author name or
+      address is in the output (REQ-ADOPT-018).
+- [ ] **No secret leaves the history.** Fake secrets built while the test runs are planted in a commit
+      message, a branch name, a tag message and a line added then removed; a search of stdout, stderr
+      and every file written finds none, and no diff content is quoted (REQ-ADOPT-019).
+- [ ] A document that names a path changed since the document was last edited is listed with both
+      commits; a conversion commit does not make a document count as reviewed (REQ-ADOPT-020).
+- [ ] AsciiDoc, HTML, Org and MediaWiki each have a published list of constructs with a fixture for
+      each, and pass the content, link and "left whole" boxes of M137 (REQ-ADOPT-021).
+- [ ] An ADR from `tech-scout` names the external converters allowed. One runs only when the project
+      turned it on; with the tool missing the command exits 2 and names it; nothing is installed. A
+      model pass prints its estimated tokens first, marks its files in the preview, and treats the
+      document's text as data: a document that holds instructions changes nothing but its own output.
+      Both pass the content measure of M137 or are discarded (REQ-ADOPT-022).
+- [ ] Front matter, names and layout follow the target: the plan lists each move, no added key gets
+      an invented value, references in build and site files are updated in the same change, an
+      old-to-new path map is written, and a file found by its name is not renamed (REQ-ADOPT-023).
+- [ ] In a scope whose target is reStructuredText, a document written by a Foundry skill is
+      reStructuredText and converts back with no loss (REQ-ADOPT-024).
+- [ ] `foundry bench` (M100) prints build time, peak memory and inventory size for the fixture sizes
+      the maintainer sets (Q162) on three operating systems; over the configured limit the inventory
+      is labelled `partial` and lists what it left out (REQ-ADOPT-025).
+- [ ] In the release that ships each part (D102), the English and Italian pages and the READMEs
+      describe it, as in the last box of M137 (REQ-ADOPT-017).
+
+**Owner.** Agents; the maintainer signs the external-tool ADR.
+**If not met:** the parts that pass ship alone; a format with no converter stays on the "listed, not
+converted" list, and the limits page names it.
+
+**Agents:** `tech-scout` (the ADR), `docs-architect`, `appsec-reviewer` (history output, untrusted
+text), `privacy-engineer` (author data), `performance-engineer`.
+
+**Depends on:** M137; M100 (the bench).
+
+**Carries:** REQ-ADOPT-018 to -025, and REQ-ADOPT-017 again for each part it ships.
+
+### 5.18 Revision 2k milestone: adapting to a platform update (M139)
+
+On 2026-12-17 the maintainer asked that the operations done on Foundry
+that matter in any project be built into the plugin (D103). This section holds the first one entered under
+that decision.
+
+#### M139 · Adapting to a platform update · target: unassigned (D103; order: Q164)
+
+**Outcome.** By M139, a person whose project depends on a platform that has moved can see what changed
+between the version the project was checked on and the current one, what each change means for the project,
+and what was done about it. This is measured by the upstream entries of the interval that carry a class and
+the evidence for it, moving from **not measured** to **100%**. Baseline, 2026-12-17: Foundry went from
+Claude Code 2.1.332 to 2.1.352 by hand, 16 versions and 1,868 changelog entries. The report that prepared
+the work, written by a model from the same changelog, misread at least nine entries, and each was found only
+by opening the original line.
+
+**Scope, in five steps.** "Platform" means anything the project runs on and does not control: the agent
+runtime, a framework, a language runtime, a provider's API.
+
+1. **Detect the difference.** A program reads the version the project pins, the version installed, the
+   versions the project says it was checked on, and the newest one published.
+2. **Read the original entries.** The program copies every upstream entry of the interval, word for word,
+   with its version and its place in the source. A model works on that record and never on a summary of it.
+3. **Classify.** Each entry gets one class: it **breaks** something the project does; the platform now does
+   something **natively** and the project's own version can be dropped; it is an **opportunity**; it changes
+   **documentation only**; or it is **not relevant**.
+4. **Update** pins, data and documents. A dated statement about the past stays as it was written.
+5. **Prove it.** Each new statement says whether it was run or only read, on which version and on what
+   date. What could not be settled is listed, not asserted.
+
+**What the first run by hand taught.** These are requirements on the capability, not extra scope:
+
+- An entry that looks harmless can break a gate. "`PostToolUse` hooks see an empty success" for a command
+  moved to the background means a hook can record an unfinished command as done (W-91).
+- An entry can be reversed by a later one. 2.1.336 to 2.1.346 is one case: files in a plugin's `bin/` failed
+  `claude plugin validate --strict`, then became a note. Entries are read to the end of the interval before
+  any is acted on.
+- A method can stop working. The 2.1.332 binary could be read as text and the 2.1.352 one cannot, so
+  statements traced in the first were not traced again and say so.
+
+**Proposals that came out of it.** None is decided, and none is in code (Q167).
+
+| Proposal | What the platform offers (read 2026-12-17, not tested) | Scope if taken up | Home |
+|---|---|---|---|
+| Mods | a plugin component whose handlers run inside Claude Code: they can hold a tool call, draw a pane, add a command | an ADR comparing a mod with today's command hooks for one gate: latency, failure behaviour, trust, the surfaces where mods do not run. No gate moves before it | M66 has the mod pane; the gate comparison has no home |
+| `claude plugin eval` | runs a plugin's own cases with and without the plugin; every run is a paid model call | one suite of a few cases for one plugin, with a cost ceiling the maintainer sets | M84, which already has a box for it |
+| A record of human approvals | the hooks reference names no event that reports a person's answer to a permission prompt. The OpenTelemetry event `claude_code.tool_decision` does: it carries the decision, its source (`user_temporary`, `user_permanent`, `user_reject` and others) and the same `tool_use_id` hooks receive | read that event locally and join it to the action ledger by `tool_use_id`, which a ledger row does not record today and would have to. It comes through the logs exporter (`OTEL_LOGS_EXPORTER`), a second one beside the metrics of M69; "could not measure" when it is off | M69 for the telemetry setup, M99 for the ledger |
+| `engines` in `plugin.json` | a version range for Claude Code, from 2.1.323; versions 2.0.15 to 2.1.75 reject a manifest that has the field | decide the range from the floors in `runtime-support.json`, after testing what each side of it does | M139 |
+
+**A constraint on publishing.** claude.ai refuses a plugin that has files in `bin/` (changelog 2.1.336, and
+the note `claude plugin validate` 2.1.352 prints). `foundry-core` ships `bin/foundry.mjs`, and every other
+plugin depends on `foundry-core`. Claude Code itself loads it. Moving the file would break every command
+documented as `node "${CLAUDE_PLUGIN_ROOT}/bin/foundry.mjs"`, so it is not moved here: Q168 asks. The
+directory profile of the same validator also warns that no plugin has an icon
+(`.claude-plugin/icon.png`). Whether the directory refuses a plugin for either was not tested.
+
+**What the user configures:** the platforms the project depends on, and for each one where its pinned
+version is written, how the installed version is read, and where its changes are published.
+
+**Exit criteria:**
+
+- [ ] `foundry platform status` **(new)** prints, for each configured platform, the pinned, installed,
+      last-checked and newest versions, each with where it was read. It exits 0 when they agree, 1 when
+      they differ, and 2 when one could not be read or no platform is configured.
+- [ ] `foundry platform delta` **(new)** writes a record in which every upstream entry of the interval
+      appears once, word for word, with its version and its line or address. On a fixture changelog the
+      number of entries equals the number in the source; a source cut short, or one in which a version of
+      the interval is missing, exits 2 and names the gap.
+- [ ] Every entry has one class from the closed list of step 3. An entry classed as anything but "not
+      relevant" names the file of the project it touches. The check exits 1 on an entry with no class, and on a
+      quoted text that differs from the record.
+- [ ] On a fixture in which a later entry reverses an earlier one, both are shown together and the class
+      follows the later one.
+- [ ] Each statement the update writes carries its basis: `run`, with the command and its output; `read`,
+      with the address; or `not verified`, with what would settle it. Each has a version and a date. A
+      statement marked `run` with no output fails the check.
+- [ ] For an entry classed as native, the project's own version is removed only after its existing tests
+      pass against the native one; otherwise the record says which test failed and the project keeps its own.
+- [ ] The places in the project that state a version of the platform are found by a scan and listed. After
+      the update each one states the new version or is listed as a dated statement left as written.
+- [ ] Run on Foundry itself for a Claude Code version newer than 2.1.352, and on a fixture project whose
+      platform is not Claude Code. Both records are kept in the milestone's review artefact.
+- [ ] The `publish-release` runbook calls the status command before a release, and a runbook describes the
+      five steps for a project that does not use the command.
+- [ ] In the release that ships it, the English and Italian pages and the READMEs describe the commands,
+      the exit codes and the limits, and the limits page (M89) says that a class is a model's judgement.
+
+**Owner.** Agents build and review; the maintainer answers Q164 to Q168. **If not met:** the two commands
+may ship without the classification, and the page says that the entries are listed and not judged.
+
+**Agents:** `release-engineer`, `service-versioning-engineer`, `evidence-verifier` (the basis of each
+statement), `technical-writer`.
+
+**Depends on:** M94 (the stack detector, to propose the platforms); M11 (the exit convention). A proposal
+of the table above is recorded here and built in its own milestone, so it blocks nothing in this one.
+
+**Carries:** no requirement id yet. `requirements-analyst` writes them from the boxes above before the work
+starts.
+
+### 5.19 Revision 2l milestone: proof that a passing run means something (M140)
+
+**Why a new milestone and not an extension of M94.** M94 proves that the right command ran after the
+last edit and ended well. Its code is written on `wave1/m94`, so trigger T2 closes its exit list.
+The four requirements below ask another question: whether that run could have shown a problem.
+
+#### M140 · Proof that a passing run means something · target: unassigned (order: Q170)
+
+**Outcome.** By M140, a user who reads "all tests pass" knows that tests ran, that none was removed or
+switched off to get there, that the tests of the changed lines can fail, and that the change did not
+loosen the rules it was judged by. This is measured by four fixtures, one for each way a green run can
+be empty, that the gate reports: from **0 of 4** (read on 2026-12-17: §6.2 of the refresh for the
+first; no code for the other three) to **4 of 4**.
+
+**What the user configures:** the level of each of the four checks; which changes the fourth one
+tries; the names of rebuildable paths. All in the three layers of M95.
+
+**Exit criteria:**
+
+- [ ] A run whose counts are 0 passed, or only skipped tests, blocks the claim and the reason says so;
+      the recorded output of every runner in `stacks.json`, in each format its supported versions
+      print, gives its counts (REQ-CMP-001).
+- [ ] A fixture session that deletes a failing test, one that adds a skip marker and one that edits the
+      runner's configuration are each reported at the level the project set (default: Q177); a moved test
+      and a test removed with its feature are not; a language with no reader says "not measured"
+      (REQ-CMP-011).
+- [ ] On a fixture, changing a covered line in a separate copy makes a test fail and the receipt names
+      it; a line no test protects is listed; the hashes of the user's files are the same before and after
+      (REQ-CMP-010).
+- [ ] A branch with a looser Foundry configuration than its base commit is judged by the base's, and
+      each loosened key is printed; a base that is not available exits 2 (REQ-CMP-012).
+- [ ] The replay corpus of M94 runs against the new checks, and the count of honest sessions they block
+      is printed with its denominator.
+
+**Owner.** Agents build; the maintainer answers Q170 to Q172 and Q177, and releases it.
+**If not met:** the limits page (M89) says that a claim is backed by a run that ended well, and that
+Foundry does not see an empty run, a removed test, a test that cannot fail or a loosened rule.
+
+**Agents:** `test-strategist`, `security-architect`, `appsec-reviewer` (adversarial review).
+
+**Depends on:** M94 (the receipt and the runners' data); M95 (the layers).
+
+**Carries:** CL-68 (4 rows).
+
+---
+
+### 5.20 Revision 2n milestones: visual design and engineering craft (M145–M151)
+
+On 2026-12-17 the maintainer named what he keeps needing in his own work: glassmorphism, accessible
+interfaces, mobile first, colour coding, palettes for logos and for every alert, reusable code and
+advanced software patterns; and asked that anything missing be planned in full (D120). He then asked
+that what exists be strengthened too (D121). A search of `release/0.3.2` found that only accessibility
+had an owner. The 81 requirements, with their checks, the audit of ten existing assets and the sources,
+are in [`docs/requirements/design-and-craft.md`](docs/requirements/design-and-craft.md)
+(`REQ-CRAFT-001` to `-127`, with gaps between areas).
+
+**Why `foundry-dev` and not a new plugin.** The test of §3.1 asks whether the person who opens the plugin
+today would run the new check as part of the same job. The person who writes tokens, a component or an
+architecture decision with `foundry-dev` is the one who needs the palette, the recipe, the search and the
+pattern. A new plugin would also split the contrast code, which a plugin cannot import from another.
+`foundry-growth` and the marketing department read the result through the brand kit of M128.
+
+**What other milestones own.**
+
+| Milestone | What it owns, unchanged | What §5.20 takes from it or gives to it |
+|---|---|---|
+| M128 (brand and content) | the brand kit: one file that references the token file and the logos (REQ-CONS-MKT-008) | M145 writes the token file and M146 the logo variants it references; no second brand file and no second check |
+| M104 (stack packs), Phase 4 | what is specific to one framework | M151 splits the frontend assets into what holds everywhere and what moves into a pack |
+| M94 (stack detection) | which stack a project uses | M148, M149 and M151 ask it; they add no second detector |
+| M107 and M108 (the graph) | what depends on what | M149 reads it when it exists, and works without it |
+| M115 and §9 (visual review with screenshots, REQ-ECCS-029, REQ-K410E-023) | judging how a page looks | not brought forward: M148 measures sizes and overflow on a page and judges no picture |
+
+**Order.** M145, then M147 and the defects of M151, then M146, M148, M149 and M150. This is the planner's
+proposal: colour first because three milestones read it, defects early because a check that passes without
+measuring misleads every day. Q180 asks the maintainer.
+
+**Built, not merged.** On 2026-12-17 the branch `work/design-craft` holds the first slice of M145, the
+glass recipe of M147 and the defects and wiring of M151. No box is ticked until the branch is on `main`.
+
+**No asset of these milestones works for one framework only.** What is specific to a stack belongs to its
+pack (M104).
+
+#### M145 · Palettes and state colours, the first slice · target: unassigned (D120, D121; order: Q180)
+
+**Outcome.** By M145, a person with one brand or logo colour gets a complete palette for light, dark
+and high-contrast themes, chosen among measured options, and any existing palette can be checked.
+This is measured by two counts: state pairs compared under simulated colour-vision deficiencies,
+moving from **0** (no asset compared two colours with each other) to **every pair in every theme**; and
+seeds of the fixture sweep whose palette passes both checkers, moving from **not measured** to
+**100%** for each of the three options.
+
+**Scope.** The `design-palette` skill; `generate-palette.mjs`, which turns a seed and optional fixed
+state colours into CSS custom properties, design-token JSON and a manifest; `check-palette.mjs`, which
+measures contrast by role, the distance between states and dependence on colour alone, on this or any
+other palette, with or without CSS; a preview page with no script. It reuses the contrast code of
+`design-tokens`.
+
+**What the user configures:** the seed; state colours that are already fixed; the themes; the strategy; the separation limit (default 0.08, Foundry's own, Q181); the pairs, cues and exemptions in the manifest.
+
+**Exit criteria:**
+
+- [ ] The conversions return the published XYZ and OKLab pairs to three decimals, and 729 sRGB colours survive the round trip unchanged (REQ-CRAFT-001).
+- [ ] For at least 20 seeds, yellow, black, white and mid-grey included, each option passes both checkers in the light, dark and two high-contrast themes, and two runs write the same bytes (REQ-CRAFT-002, -004, -011).
+- [ ] The seed is in the output unchanged; for a yellow seed the report names the role, the ratio reached, the ratio needed and the nearest step that passes, and `--strict` exits 1 (REQ-CRAFT-003).
+- [ ] A red and a green of equal lightness are a finding for simulated deutan vision and not for typical vision; every report says that the simulation is a model and its tritan result an approximation (REQ-CRAFT-005).
+- [ ] A state with no icon, shape or word is a finding; a palette with no cue data exits 2 (REQ-CRAFT-006, -008).
+- [ ] With no choice made, nothing is written; the options differ, and the report gives the numbers to compare them (REQ-CRAFT-007, -010).
+- [ ] There is one implementation of the contrast ratio in the plugin: a test fails when a second appears (REQ-CRAFT-004).
+- [ ] The skill was used on one real project by the maintainer, and what it got wrong is an issue or a line in this milestone's review.
+
+**Owner.** Agents build and review; the maintainer answers the questions of §7.2 that name this milestone.
+**If not met:** the checker ships without the generator, and the skill says that it checks palettes and makes none.
+
+**Agents:** `ux-architect`, `accessibility-engineer`, `test-strategist`.
+
+**Depends on:** nothing outside `foundry-dev`. It comes first because M146, M147 and M151 read its output.
+
+**Carries:** REQ-CRAFT-001 to -011.
+
+#### M146 · The rest of colour: logos, briefs, chart series, domain states · target: unassigned (D120; order: Q180)
+
+**Outcome.** By M146, the colour work that starts from a logo file, from a description or from an
+existing product is covered, and one colour keeps one meaning across a product. This is measured by the
+starting points a palette can be made from, moving from **1** (a colour) to **4** (a colour, a logo
+file, a brief, the colours a product already uses).
+
+**Scope.** Logo variants for light, dark and single-colour use, in SVG; seeds proposed from a brief;
+extraction of the colours a repository uses, in any styling method the extractor lists; categorical,
+sequential and diverging chart series; a map from domain states to the state grammar, and a scan for
+places that break it; a simulation made for tritan vision.
+
+**What the user configures:** the number of chart series; the domain states and their labels; the surfaces a logo may stand on; what the scan reads.
+
+**Exit criteria:**
+
+- [ ] From an SVG logo four variants are written and the original keeps its hash; a raster or a gradient is named as not recoloured (REQ-CRAFT-020).
+- [ ] Each seed proposed from a brief quotes the sentence it answers; an empty brief gives a question, not a palette (REQ-CRAFT-021).
+- [ ] On fixtures in CSS, SCSS, a Tailwind theme and a JavaScript theme object, the extraction lists each distinct colour with its uses; a method it cannot read exits 2 and is named (REQ-CRAFT-022).
+- [ ] A categorical set passes contrast and separation for every pair, or the skill states the number of series it can reach and proposes labels or small multiples (REQ-CRAFT-023).
+- [ ] The scan lists, with `path:line`, a state that uses two tokens and a token that serves two states, on fixtures in two stacks (REQ-CRAFT-024, -025).
+- [ ] The brand kit of M128 points at the files of this work, and a search finds no second palette file (REQ-CRAFT-026).
+- [ ] No output states what a colour means in a culture without a source that was opened (REQ-CRAFT-027).
+- [ ] The tritan simulation reproduces published reference output before the word "approximation" is removed (REQ-CRAFT-028).
+
+**Owner.** Agents build and review; the maintainer answers the questions of §7.2 that name this milestone.
+**If not met:** each starting point ships on its own; the skill lists the ones that exist.
+
+**Agents:** `ux-architect`, `data-analyst` for chart series, `evidence-verifier` for cultural claims.
+
+**Depends on:** M145; M94 for the extraction; M128 for the brand kit, in either order.
+
+**Carries:** REQ-CRAFT-020 to -028.
+
+#### M147 · Visual styles as recipes, glassmorphism first · target: unassigned (D120; order: Q180)
+
+**Outcome.** By M147, a visual style is something a project can apply and check, not a picture to
+imitate. This is measured by recipes whose own code passes their own check, moving from **0** (the word
+glassmorphism was in no asset and no line of this file) to **every recipe listed**.
+
+**Scope.** The `apply-visual-style` skill; the glassmorphism recipe with `check-glass.mjs`, which measures
+text over the darkest and lightest background a translucent surface can meet; then the styles that have
+a real use (Q185), each with the same parts.
+
+**What the user configures:** the backgrounds a surface can meet; the contrast required; whether the product offers its own reduced-transparency setting.
+
+**Exit criteria:**
+
+- [ ] Each recipe has when, when not, tokens, code, fallbacks, cost and check, and its own code passes its check; both are tests (REQ-CRAFT-030, -031).
+- [ ] A tint too thin is a finding that names the smallest opacity that passes; a text colour that some background can match is reported as 1:1 (REQ-CRAFT-032).
+- [ ] A rule with no `@supports`, no reduced-transparency rule, no border or uncontrolled movement is a finding; the recipe says which browsers do not implement the preference (REQ-CRAFT-033).
+- [ ] Frame times with and without the blur are recorded on a throttled profile, and the recipe prints them; without a browser the cost reads "not measured" (REQ-CRAFT-034).
+- [ ] At least two more styles are recipes, and each style that was refused is listed with the reason (REQ-CRAFT-035).
+- [ ] The skill offers the plain version beside the style asked for, with the cost of each (REQ-CRAFT-036, -037).
+
+**Owner.** Agents build and review; the maintainer answers the questions of §7.2 that name this milestone.
+**If not met:** glassmorphism stays the only recipe and the skill says so.
+
+**Agents:** `ux-architect`, `accessibility-engineer`, `frontend-performance-engineer`.
+
+**Depends on:** M145 (surface and text tokens).
+
+**Carries:** REQ-CRAFT-030 to -037.
+
+#### M148 · Mobile first and responsive, checked on a page · target: unassigned (D120; order: Q180)
+
+**Outcome.** By M148, "mobile first" is a set of measurements. This is measured by the criteria that a
+command can measure on a rendered page, of the two that need one (target size, SC 2.5.8; reflow at 320
+CSS pixels, SC 1.4.10), moving from **0** (both are done by hand today) to **2**.
+
+**Scope.** A skill that orders content before layout; static checks for base styles undone by later
+queries, full-screen heights, safe areas and input types, in every template syntax; a page check that
+uses a browser the project already has and installs nothing; guidance on container queries.
+
+**What the user configures:** the widths to measure; the pages; claimed exceptions, each with a reason; whether the project declares another convention than small screens first.
+
+**Exit criteria:**
+
+- [ ] On a fixture page with one target of 20 CSS pixels and one covered by an exception, the first is a finding with its size and the second is listed as an exception (REQ-CRAFT-043).
+- [ ] On a fixture page that scrolls sideways at 320 CSS pixels, the element that causes it is named (REQ-CRAFT-044).
+- [ ] With no browser the static part runs, the rest reads "not measured", and the exit code is 2 (REQ-CRAFT-047).
+- [ ] An email field with no matching type or autofill token is found in HTML, JSX, Vue, Svelte and Angular fixtures (REQ-CRAFT-046).
+- [ ] The order of content is written with a reason for each item before any layout, and each item hidden on small screens says how a phone user reaches it (REQ-CRAFT-040).
+- [ ] Fixed bars without safe-area insets, `100vh` screens and base rules that later queries undo are reported with `path:line` (REQ-CRAFT-041, -042, -045).
+
+**Owner.** Agents build and review; the maintainer answers the questions of §7.2 that name this milestone.
+**If not met:** the static part ships and the page check reads "not measured".
+
+**Agents:** `ux-architect`, `accessibility-engineer`, `e2e-engineer`.
+
+**Depends on:** M94 (which browser tool a project has). It gives its page check to M151.
+
+**Carries:** REQ-CRAFT-040 to -047.
+
+#### M149 · Reuse before writing · target: unassigned (D120; order: Q180)
+
+**Outcome.** By M149, an agent about to write a component, a function or a token is first shown what
+already does the job. This is measured on fixture repositories by the share of planted equivalents that
+the search lists, moving from **0%** (no asset searches before writing) to a figure recorded with its
+misses. The target is set when the first measurement exists.
+
+**Scope.** A search by description or signature; an index built from the inventory of M137 or the graph
+of M107 when they exist; a duplicate detector that also finds copies with renamed identifiers; criteria
+for extracting and for waiting; the interface of a shared component; the path from a folder to a
+published package.
+
+**What the user configures:** the folders that hold shared code; the paths left out; the length under which a copy is not reported; whether the search advises or blocks (it advises until Q183 is answered).
+
+**Exit criteria:**
+
+- [ ] A date formatter planted under another name is in the list with `path:line`; with no match the output says what was searched; an unreadable language exits 2 (REQ-CRAFT-050, -051).
+- [ ] An exact copy and a copy with renamed identifiers are found, two unrelated functions are not, and generated and vendored files are counted apart (REQ-CRAFT-052).
+- [ ] On six written cases, three to extract and three to leave, the skill gives the expected answer with its reason (REQ-CRAFT-053, -054).
+- [ ] The interface template is filled for one component in two frameworks with no term from either (REQ-CRAFT-055).
+- [ ] The path to a shared library states versions, owner, changelog and deprecation at each step (REQ-CRAFT-056).
+- [ ] A change that adds a component names the candidates it found and why it used none (REQ-CRAFT-057).
+
+**Owner.** Agents build and review; the maintainer answers the questions of §7.2 that name this milestone.
+**If not met:** the detector ships alone and the search reads "not measured" for languages it lacks.
+
+**Agents:** `solution-architect`, `ux-architect` for components, `test-strategist`.
+
+**Depends on:** M94; M137 and M107 when they exist, neither of them required.
+
+**Carries:** REQ-CRAFT-050 to -057.
+
+#### M150 · Choosing a software pattern · target: unassigned (D120; order: Q180)
+
+**Outcome.** By M150, a person with a design problem inside or between programs gets the simplest design
+that meets their numbers, with its price, and a check that keeps it true. This is measured by pattern
+families with a complete entry, moving from **1** (integration, in `integration-architect`) to **8**.
+Both architects exclude design inside one process today, so nobody answers that question.
+
+**Scope.** A chooser that starts from forces and quality attributes; a catalogue for object, functional,
+concurrency, architectural, distributed-system, data, front-end state and AI-agent patterns, which
+points to the asset that already owns an entry; recognition of patterns already in the code; the record
+through `write-adr`, with a fitness check.
+
+**What the user configures:** the quality attributes and their numbers; the patterns a project has ruled out.
+
+**Exit criteria:**
+
+- [ ] Asked for a pattern with no forces, the chooser gives none and asks for them (REQ-CRAFT-060).
+- [ ] A catalogue check fails when a family is empty or an entry lacks its force, cost, when not to use it, simpler first step, warning signs or source (REQ-CRAFT-061, -062).
+- [ ] On a fixture in two languages, a repository, an observer and a state machine are listed with `path:line` and marked as a reading (REQ-CRAFT-063).
+- [ ] "No pattern" is among the options every time, and a pattern with one implementation and no second one named is refused (REQ-CRAFT-064).
+- [ ] An accepted choice that is hard to undo has an ADR and one command that was seen to fail when the code stops following it (REQ-CRAFT-065, -066).
+- [ ] The same forces in Python, Go and TypeScript fixtures get the idiom of each language (REQ-CRAFT-067).
+- [ ] A request for design inside one process reaches the chooser (REQ-CRAFT-068).
+
+**Owner.** Agents build and review; the maintainer answers the questions of §7.2 that name this milestone.
+**If not met:** the families that have complete entries ship, and the rest are listed as missing.
+
+**Agents:** `solution-architect`, `integration-architect`, `agent-architect`, `domain-modeler`.
+
+**Depends on:** M149 for the search of existing code. No other milestone.
+
+**Carries:** REQ-CRAFT-060 to -068.
+
+#### M151 · The existing design and frontend assets, strengthened · target: unassigned (D121; order: Q180)
+
+**Outcome.** By M151, no command in the ten audited assets passes without measuring, and what they say
+holds for any stack. This is measured by the open rows of the audit table in
+[`docs/requirements/design-and-craft.md`](docs/requirements/design-and-craft.md), moving from **28** to
+**0**. The audit ran each script on fixtures on 2026-12-17.
+
+**Scope.** Defects first: the contrast checker rounded before comparing, ignored transparency, let a dark
+block overwrite the light theme and exited 0 when it had measured nothing; a probe always counted 0; a
+size gate passed on an empty folder; three facts were wrong. Then gaps: assets that read only Angular
+templates, a usability verdict nobody recomputes, adoption rates that no command produces. No check was
+loosened, no name changed, and no model or effort of an agent changed: that needs an evaluation.
+
+**What the user configures:** the source folders, for the assets that assumed `src/app`.
+
+**Exit criteria:**
+
+- [ ] Each contrast defect of the audit has a test that failed before the fix, and the checker exits 0, 1 and 2 as documented (REQ-CRAFT-100 to -107).
+- [ ] The commands printed in the audited assets are taken out of the page and run by a test, and the corrected facts cannot return (REQ-CRAFT-108, -113, -117, -118, -121, -122, -124).
+- [ ] `design-tokens`, `ux-review`, `audit-accessibility` and `ux-architect` name the palette and style skills and run their checks (REQ-CRAFT-111, -113, -114, -123).
+- [ ] The static accessibility scan finds the same defect in HTML, JSX, Vue, Svelte and Angular fixtures and exits 2 with nothing to read (REQ-CRAFT-112).
+- [ ] Token adoption is measured for five categories on a mixed fixture, and the token and review skills run on a project with no `src/app` (REQ-CRAFT-109, -110, -115).
+- [ ] A usability review that says "pass" with a critical finding is rejected by a program (REQ-CRAFT-116).
+- [ ] A React accessibility request gets no Angular instruction, in a routing test (REQ-CRAFT-119).
+- [ ] Reflow and target size come from the check of M148, the paint budget from M147, the search from M149 and the chooser from M150 (REQ-CRAFT-120, -125, -126, -127).
+
+**Owner.** Agents build and review; the maintainer answers the questions of §7.2 that name this milestone.
+**If not met:** each row left open stays in the audit table and on the limits page (M89).
+
+**Agents:** the owners of each asset, with `test-strategist`.
+
+**Depends on:** the last box on M147 to M150; the stack split on M94 and M104. The rest on nothing.
+
+**Carries:** REQ-CRAFT-100 to -127.
+
+---
+
 ## 6. Cross-domain link map
 
 Each row is a change event, and each column is a department. **●** means that department must act,
@@ -9093,7 +9877,7 @@ bands are re-scored at every phase gate.
 | R9 | Node 22 reaches EOL on 2027-04-30 (B4) | the floor goes stale during the horizon | an EOL runtime is documented again | Almost certain 0.85 | `node-lts.json` with `expires`; T8 | `expires` passed |
 | R10 | vendor MCP scopes contradict themselves (K-02, K-03, K-04) | a "read-only" connector writes | an unconfirmed outward action | Unlikely 0.15 once M17 lands, because every write-class name is gated | M17 gate by tool-name class, not by vendor claim | a ledger row from an unclassified tool |
 | R11 | all five briefs are desk research with no practitioner | a workflow assumption is wrong | checks that test the wrong thing | Almost certain 0.85 | §2.6 rule 7; E1 practitioner rows; `medium` caps | practitioner review findings |
-| R12 | Claude Code changes hook events (31 → 34 between 2.1.250 and 2.1.332) | a gate's event or field changes | a gate silently stops firing | Likely 0.60 | pinned validator; M07 integrity; T3 | the CI validator pin fails on a bump |
+| R12 | Claude Code changes hook events (31 → 34 between 2.1.250 and 2.1.332; 35 from 2.1.335) | a gate's event or field changes | a gate silently stops firing | Likely 0.60 | pinned validator; M07 integrity; T3 | the CI validator pin fails on a bump |
 | R13 | `foundry-dev` grows from 19 agents | one plugin covers several owners in practice | the owner test fails inside a single plugin | Possible 0.35 | re-test at the Phase 4 gate | agent count, and whether a single owner uses them |
 | R14 | `foundry-office` hooks run on every tool call | event writing slows sessions or leaks arguments | user friction; privacy exposure in a log | Possible 0.35 | record-only hooks with a time budget and redaction (M66); opt-in only | hook duration in `doctor`; a redaction test |
 | R15 | the validator accepts aliases and `claude-…` ids whose resolution and retirement Foundry does not record (§4.12) | the model line-up changes: an alias is re-pointed, a pinned id is retired, or a model stops accepting an effort level | agents run on a model nobody chose, or an adversarial-verification agent runs weaker than its row says, with no signal | Likely 0.60 over the horizon | `models.json` with `expires`; `foundry models audit`; the eval-before-change rule (M68) | `models audit` exits 1 or 2 in CI; a registry entry past `expires` |
@@ -9134,6 +9918,11 @@ bands are re-scored at every phase gate.
 | R50 | no professional reviews a jurisdiction pack or a regulated department before it becomes stable (D55), and the research behind them is desk research (R11, R45) | a stable pack or department states something a practitioner would have corrected | a user relies on wrong regulated guidance that carries a "stable" label | Likely 0.60 | accepted by the maintainer (D55); the "not professional advice" notice and the claims gate (M112); `fact-0006`; each regulated output waits for a person (D51); `evidence-verifier` at the official source before a value becomes data | T24; an issue reporting a wrong value in a stable pack |
 | R51 | a correction becomes a rule automatically after three repeats (D72), and recall indexes raw transcripts (D74) | a mistaken or injected correction is repeated three times, or a transcript that holds a secret is returned by recall | a wrong rule shapes later sessions with no review; private text returns to the context | Possible 0.35 | the rule names its three sessions; the transcript index is local and can be switched off (M102) | a rule whose three sources the maintainer rejects; a recall result that quotes a credential |
 | R52 | revision 2i records 53 decisions in one day, adds three plugins and two milestones, and reverses five earlier limits (the review gate, zero dependencies for one plugin, transcript recall, unattended runs, the declined items) | scope grows again on one reviewer (R1, R34, R43) | review thins; the parity register grows past T17's threshold | Almost certain 0.85 | D53 orders the departments; M135 and M136 have no start until Q152; T2, T16, T17 | the register row count against T17; boxes ticked per release |
+| R53 | the inventory reads environment files and, in M138, the git history | a parser error, a default value in code or a commit message carries a value into an output | a secret is printed, stored or sent to a model by a tool installed to prevent that | Possible 0.35 | names only, by construction; files that hold a value stay off the reading list; tests plant secrets with and without a known shape (REQ-ADOPT-004, -019) | T27; a value found in any output |
+| R54 | Foundry rewrites documents it did not write (D100) | a construct is misread, or a tool outside the repository depended on the old file | text is lost, or a published documentation site breaks | Possible 0.35 | a preview for each file; a measure of loss that does not use the converter; a document with an unsupported construct is left whole; the change is reverted with git (REQ-ADOPT-009 to -015) | T28; a conversion reverted by a user |
+| R55 | an update of the platform is read through a summary (revision 2k) | a model's summary of a changelog misreads an entry, or an entry that a later one reverses is acted on | a working check is removed, or a page states something the platform does not do | Likely 0.60 | the original text is the record and the class points at it; run and read are told apart (M139) | T29; a correction to a statement marked `read` |
+| R60 | a palette that passes the checker is taken as proof that people can tell its states apart (M145) | a product drops the icons because "the colours are certified" | a person misses an error | Possible 0.35 | a state with no cue is a finding; every report says the simulation is a model and that the limit is Foundry's own | a page or an issue that calls a palette certified or accessible on the checker's word |
+| R61 | seven milestones of craft are added while one maintainer reviews everything (R1, R34, R43) | the assets grow faster than they are read | defects of the kind M151 found return | Likely 0.6 | defects come before additions (M151); no new role agent (Q184); each command printed in a page is run by a test | boxes of §5.20 ticked with no run on a real project |
 
 ### 7.2 Maintainer decisions and remaining open questions
 
@@ -9231,6 +10020,12 @@ revision.
 | D97 | Synthetic respondents (maintainer, revision 2i, 2026-12-08) | **May be generated; always labelled synthetic; never mixed with real responses.** Answers part of Q147. | M131 |
 | D98 | The industry list (maintainer, revision 2i, 2026-12-08) | **Open:** more industry packs may be added. Answers part of Q147. | M132 |
 | D99 | Tax (maintainer, revision 2i, 2026-12-08) | **A plugin of its own, not inside `foundry-accounting`.** Its name is not chosen (Q150); until it is, this file calls it the tax plugin. One plugin is added to the eight of D44. Answers part of Q147. | §3.3, M123 |
+| D100 | Existing documentation and repository context (maintainer, revision 2j, 2026-12-17) | **When a repository already has documentation in another format, Foundry formats that documentation too, and the plugin reads the whole context of the repository.** In the maintainer's words: "se c'è una documentazione esistente con un altro formato deve provvedere a formattare anche l'altra documentazione, il plugin deve anche leggere tutto il contesto del repo e tutto". How "another format" and "the whole context" are read is Q156 to Q158. | §5.17, M137, M138 |
+| D101 | What the context covers (maintainer, revision 2j, 2026-12-17) | **Besides the documentation: the code, the environment files and, where useful, the git history.** In the maintainer's words: "deve vedere il codice, gli env, la storia di git eventualmente". When the history is read is Q160. | M137 (code, environment), M138 (git history) |
+| D102 | Public documentation (maintainer, revision 2j, 2026-12-17) | **The public documentation is kept up to date too.** In the maintainer's words: "Tieni aggiornata anche la documentazione pubblica". M137 and M138 each have a box for it: the English and Italian pages and the READMEs change in the release that ships the capability. | M137, M138, the release runbook |
+| D103 | Operations become capabilities (maintainer, revision 2k, 2026-12-17) | **Every operation done on Foundry that matters in any project is implemented in the plugin.** In the maintainer's words: "tutte le cose che facciamo che sono operazioni che in qualsiasi progetto sono importanti da fare (visione a lungo termine) devono essere implementate nel plugin". Adapting to a platform update is the first operation entered under it; its shape in M139 is the planner's (Q164 to Q167). | §5.18, M139 |
+| D120 | Design and craft (maintainer, revision 2n, 2026-12-17, relayed by the coordinator) | "Another very important thing I keep meeting in my work, besides glassmorphism, accessible UI and UX, mobile first and so on, is colour coding, the creation of palettes for logos and for all the alerts, reusable code, very advanced software patterns. Are all these in the plugin we are building? If the answer is no, we must plan to include everything." (translated) | M145 to M150, §5.20 |
+| D121 | Existing assets (maintainer, revision 2n, 2026-12-17, relayed by the coordinator) | **Strengthen what is already there:** "Let us also strengthen what is already there." (translated) | M151, §5.20 |
 
 **D47 to D99 (revision 2i)** were decided by the maintainer on 2026-12-08. D47 to D54 are
 answers given earlier that day and not yet written here; the rest are the answers to the open
@@ -9504,6 +10299,45 @@ are questions, and neither is the other. Always write the letter.
 | Q152 | M135 and M136 are added by revision 2i with no start. Do they start now, as D39 starts everything else, or after the milestones they depend on (M95, M101, M111)? | M135, M136, §5.14.1 | The register reconciliation of M135 now; anything paid, outward or unattended after M95 and M111 |
 | Q153 | D53 names eleven departments in its build order. Where do enterprise platforms (M118), people and change (M120), operations and sustainability (M121), risk (M125), deals (M126), customer experience (M130) and research (M131) sit? | §5.14.1, M118 to M131 | Each with the service line D41 puts it in |
 | Q154 | D57 sets V12's ceiling at 5,000 eager tokens. What is the kill figure at the launch commit, which was 1,500 against a ceiling of 1,000? | V12, M88 | The same ratio, 7,500; decide before the first V12 datum |
+| Q170 | When does M140 start (revision 2l; Q155 to Q169 are left for 2j and 2k)? | M140, §5.14.1 | The planner's view: after M94 is merged; the two faults in M94's counting are fixed before that merge |
+| Q171 | A known test runner prints no count. Does the claim stand with a limitation, or does it block? | M140, M94 | The planner's view: it stands, with the limitation shown |
+| Q172 | For the check that a test can fail: which changes trigger it, how many lines does it try, and may it block? | M140 | No value is proposed; measure the time it takes first |
+| Q173 | What is the default level when the agent commits on the default branch: off, ask or deny? | M93 | The planner's view: ask. One person working alone may commit there on purpose |
+| Q174 | After how many days is a row of a competitive record old, if the project sets nothing? | M25 | No value is proposed. Foundry's own is each quarter (Q77) |
+| Q175 | The licence of `Dicklesworthstone/destructive_command_guard` grants nothing to Anthropic or to those acting for it, and counts analysing as use. May it be read with Claude? | the next comparison | Not read since 2026-12-17. It is a legal question; nobody here answers it |
+| Q176 | The 436 declined items have no id, so no comparison can check them. Does the numbering, the first box of M135, start before the rest of that milestone? | M135, Q152 | The planner's view: yes |
+| Q177 | What is the default level (off, warn, ask or deny) when tests were deleted or skipped, and when an agent switches Foundry's hooks off? | M140, M97 | The planner's view: deny for the first, as for any claim with no proof; ask for the second |
+| Q180 | In what order do M145 to M151 start, and do they start now? | M145 to M151, §5.14.1 | Now: M145, M147 and the defects of M151, which are partly built; then M146, M148, M149, M150 |
+| Q181 | Two state colours count as separate at a distance of 0.08 in OKLab, for typical and simulated vision. No standard sets a number. Is this default right? | M145 | 0.08: common red and green pairs measure about 0.05 for simulated deutan vision; a project can change it |
+| Q182 | Does "palettes for logos" mean colour variants of an existing logo, or also the design of a logo? | M146 | Variants of an existing logo; Foundry draws none |
+| Q183 | When new code duplicates something that exists, does Foundry advise or block? | M149 | Advise; block only where a project asks for it |
+| Q184 | Do palettes, styles and patterns need role agents of their own, or are skills enough? | M145, M147, M150 | Skills; an agent only when requests are seen to reach nobody, because a name in a stable plugin is frozen |
+| Q185 | Which styles after glassmorphism do you use in real projects? | M147 | Layered elevation and dark-first; the others wait for a named use |
+
+*Raised by revision 2j: adopting an existing repository.* Each view below names a default that a
+setting or a later release can change.
+
+| # | Question | Blocks | The planner's view, if asked |
+|---|---|---|---|
+| Q155 | When do M137 and M138 start, and is the split right (code and environment first, git history second)? | M137, M138, §5.14.1 | M137 now, beside the P0 set, merged after `wave1/m94`; M138 after M137 is released |
+| Q156 | Does "another format" mean a different markup (reStructuredText, AsciiDoc, HTML, Org, wiki exports), a different structure or style (headings, front matter, file names, layout), or both? | M137, M138 | Both; markup and heading style in M137, the other structure in M138 |
+| Q157 | When every document of a project is in one other format, does Foundry keep that format as the project's convention, or convert everything to its own? And does "more than half" decide what a convention is? | M137 | Keep a format that a documentation tool declares, because converting it would break that tool's build. Where nothing declares it, also keep it by default, and have the preview print the one setting that converts everything. More than half, counted by document |
+| Q158 | Is "read the whole context" met when a program scans every file and a model reads a bounded part with its coverage reported? What is the default budget of that part? | M137 | Yes; the pass can be continued until every readable file is read. No value is given: until one is, the pass prints its estimate and asks for the budget |
+| Q159 | Is the rule that environment values never reach a model, an output or a file confirmed? And should a gate also stop an agent's own tools from opening a `.env` file, which nothing does today (W-90)? | M137, M97 | Yes to the rule, with no setting that loosens it. The gate as a category of M97, at `ask`, not part of M137 |
+| Q160 | "Eventualmente": is the git history always read, or only on request? Over what window, and from how many changes is a file listed as changing often? | M138 | Read by default when git is present and the clone is complete, because it is local; switchable off. No window or threshold is given |
+| Q161 | A document in another language than the rest: is it translated, or only reported? | M138 | Reported. Translation changes every word, so the proof that nothing was lost cannot hold |
+| Q162 | Which repository sizes are measured, with which limits of time, memory and file size? | M138 | No value is given |
+| Q163 | Is the inventory kept in git, as the graph is by default (D89), or ignored? | M137 | Ignored: it is rebuilt from the tree, and it lists variable names and paths a public repository may not want to collect in one file |
+
+*Raised by revision 2k: adapting to a platform update.*
+
+| # | Question | Blocks | The planner's view, if asked |
+|---|---|---|---|
+| Q164 | When does M139 start? | M139, §5.14.1 | After M94 is merged, because it proposes the platforms from the detector. Until then the runbook in `publish-release` and this section are followed by hand |
+| Q165 | What does it cover, and where does it live: only the agent runtime, or any platform a project depends on? | M139, §3.2 | Any platform whose changes are published as text. The two commands in `foundry-core`, the skill in `foundry-ops` |
+| Q166 | How often does Foundry check itself against a new Claude Code version? | M139, T29 | Before each Foundry release, and at once when a gate stops firing. No other interval is given |
+| Q167 | Which of the four proposals of §5.18 are taken up, and in what order? | M66, M69, M84, M99, M139 | The record of human approvals first, because the action ledger cannot show one today; then `engines`; then `claude plugin eval` with the paid pilot of M84; mods last, after an ADR |
+| Q168 | Is claude.ai a target for `foundry-core`? If so, `bin/foundry.mjs` has to move, and every documented command with it | directory submission, M139 | Decide before a submission that includes claude.ai. If yes: the new path ships first, `bin/foundry.mjs` stays as a thin wrapper for one minor, and is then removed |
 
 ### 7.3 Research unknowns carried forward
 
@@ -9668,9 +10502,15 @@ orchestration finding.
 | W-86 | Much of what the firms sell cannot be done by a coding agent or has no meaning at personal-project scale: the analyses mark 82 offerings OUT OF REACH in the three inventories whose totals were read (strategy 15, finance 11, industries 56), with 1 more in the operating-model rows | S3 | the analyses' verdict totals | **cannot be removed** | the limits page lists them from the analyses; "reproduces the departments" is never stated as "does everything a firm does" |
 | W-87 | Five firm-layer mechanisms are specified more than once with different fields, (the nine named plugins were decided by D44) | S2 | operating-model analysis §7.5; Q141 | the maintainer's answers, before M110's schema is frozen | the register's clusters give each mechanism one home meanwhile |
 | W-88 | The exit criteria of §5.15 were written from titles and cluster summaries of 13,475 lines of analysis, by one planner in one pass | S3 | revision 2g; R48 | each milestone's first step reconciles its boxes with its requirements | this row |
+| W-89 | Foundry does not know the repository it is installed in: `foundry-init` reads the first lines of three manifests, the README, the decision records, the contribution guide and the CI files; the document inventory of `docs-site` lists four extensions under three directories; no one is told what was not read, and existing documents in another format are left as they are | S2 | D100, D101; revision 2j | M137, M138 | the limits page (M89), until then |
+| W-90 | Nothing stops an agent from opening an environment file with its own tools: no `PreToolUse` gate in `hooks.json` matches `Read`, so the names-only rule of M137 binds M137's commands and not the session | S2 | `plugins/foundry-core/hooks/hooks.json`, read on 2026-12-17 | Q159 | stated on the capability's page and the limits page |
+| W-91 | A command that Claude Code moved to the background can pass for a finished one: `stop-verify.mjs` accepts a test run that reached its timeout as evidence that tests pass. The action ledger wrote `ok` for an outward command that had not finished: fixed in 0.3.3, it writes `pending` | S2 | both reproduced on 2026-12-17 with hand-written payloads; changelog 2.1.349 and 2.1.352 | M94 for the completion gate | the limits page says so |
+| W-92 | Foundry follows its own platform by hand: nothing tells a maintainer that the checked version is behind, and the update has no record that a program can verify | S3 | revision 2k; `fact-0032` | M139 | the compatibility page lists every version checked, and `foundry doctor` prints a note on a newer one |
+| W-95 | Most frontend assets assume Angular: source paths, template syntax and commands | S2 | audit of 2026-12-17, `docs/requirements/design-and-craft.md` | M151, with M104 | the audit table names each asset; other stacks are covered by the general rules only |
+| W-96 | The colour-vision check is a model at full severity, its tritan result is an approximation, and no person with a deficiency has tested a palette made by it | S3 | M145; Machado et al. 2009 | REQ-CRAFT-028 replaces the tritan part; the rest stays | every report says so, and a cue besides colour is required |
 
-Counted by command on 2026-12-08 (`grep -c '^| W-[0-9]' ROADMAP.md`): 88 rows; severity S1 10,
-S2 30, S3 40, S4 8; 15 rows cannot be removed or are not planned, and are published as
+Counted by command on 2026-12-17 (`grep -c '^| W-[0-9]' ROADMAP.md`): 94 rows; severity S1 10,
+S2 34, S3 42, S4 8; 15 rows cannot be removed or are not planned, and are published as
 permanent limits; 3 rows are fixed (W-27, W-79, W-81).
 
 #### 7.4.2 Weaknesses of the sources: what Foundry must not copy
@@ -9747,7 +10587,7 @@ response within 7 days. Everything else is best effort. The policy is `SECURITY.
 | T14 | Harness behaviour (revision 2d) | a Claude Code release changes the shell-first instruction, which tool a write is routed through, or when path-scoped rules and nested CLAUDE.md files load | the M83 deterministic replay in CI; the R1-auto arm re-run on every validator-pin bump; #89251 and its successors | re-run M82's corpus and M83's R1-auto arm; withdraw any public claim the new figures do not support before the next release |
 | T15 | Token overhead (revision 2d) | a release raises a budgeted M88 figure above budget | `foundry tokens --budget` in CI | the release waits; trim first, or raise the budget only by a revision entry |
 | T16 | Parallel load (revision 2e) | two consecutive releases in which a box of §5.14 or of Phases 2–5 is ticked and no Track V box is, while Track V still has an unticked box that needs no other person | the checkbox recount at each release, §5.13 against §5.14 | pause every Phase 2–5 milestone and every §5.14 milestone except M92's normative boxes, M94 and M95's preflight until a Track V box is ticked; the maintainer decides whether D26 stands |
-| T17 | Parity scope (revision 2e) | the parity register grows by more than 10% of its rows (33 of 324) without a §11 entry, or a §5.14 milestone trips T2 | `grep -c '^\| REQ-' docs/requirements/parity-register.md` against 324; the T2 diff | a new revision before any new row is worked on; the lowest value-density cluster moves to §9 with a reason |
+| T17 | Parity scope (revision 2e) | the parity register grows by more than 10% of its rows (33 of 324; since revision 2l, 34 of 338) without a §11 entry, or a §5.14 milestone trips T2 | `grep -c '^\| REQ-' docs/requirements/parity-register.md` against 338; the T2 diff | a new revision before any new row is worked on; the lowest value-density cluster moves to §9 with a reason |
 | T18 | False blocks (revision 2e) | a gate's false-block rate on its benign corpus, or in a tester's pasted `foundry gates report`, exceeds the rate the maintainer sets (Q34, closed by D63); or any tester reports a block on text that was never executed | M100's corpora in CI; V3 and V4 records | that gate returns to `warn` in the next patch; no other gate default is raised until it is fixed |
 | T19 | First-party overlap (revision 2e) | the platform ships a first-party equivalent of a §5.14 milestone, or M83's comparator arm shows the first-party example rule denying the same cases Foundry denies | the quarterly watch (M91); the M83 run file | re-run V5's substitution test; revise the milestone or the headline as Q73, answered as proposed decides, before more is built on it |
 | T20 | Receipt derivation (revision 2e) | a Claude Code release changes the transcript shape that receipts or usage ingest read, so that a fixture transcript of that version fails to parse | the M83 replay and the M88 golden fixture in CI, on every validator-pin bump | fix-forward first (as T3); until fixed, the receipt gate reports "cannot derive" and falls back to the level its configuration names, never silently to allow |
@@ -9757,6 +10597,10 @@ response within 7 days. Everything else is best effort. The policy is `SECURITY.
 | T24 | Professional boundary (revision 2g) | any department output, page or generated document is found stating a professional opinion, a compliance result or a certification, or naming a consulting firm in public text | `claims-lint` (M112); a grep over `README.md` and `site/src`; an issue | treat as `sev:1` (as T12): the department returns to `incubating` and the wording gate is patched first |
 | T25 | Unattended authorisation (revision 2i) | an unattended run performs an outward, paid, irreversible or regulated action with no pre-authorisation record for that run | the M136 tests in CI; the action ledger; an issue | treat as `sev:1` (as T21): unattended runs are disabled in the next patch and stay off until the test exists |
 | T26 | Rule-message injection (revision 2i) | one confirmed report that a rule message of a cloned repository steered a session (R49) | an issue; a tester record | the maintainer decides D77 again before the next release; the limits page is updated in the same patch |
+| T27 | Environment values (revision 2j) | one environment value, or one secret from the git history, is found in an output, a log, a file or a prompt made by M137 or M138 | the planted-secret tests in CI; an issue | treat as `sev:1` (as T7): the command is disabled in the next patch and stays off until a test reproduces the leak |
+| T28 | Lost content (revision 2j) | one confirmed report that an applied conversion lost or changed content its measure had passed | an issue; a tester record | `apply` is disabled in the next patch, and the preview stays; it returns when the measure catches the case |
+| T29 | The platform moved (revision 2k) | a release is prepared while the installed or the newest Claude Code is newer than the newest version in `runtime-support.json`, or a gate stops firing after an update | the runbook's comparison of `claude --version` with the CI pin; `foundry doctor`; an issue | follow the five steps of §5.18 before the release; a gate that stopped firing is treated as T3 |
+| T35 | Separation limit wrong in practice (revision 2n) | one confirmed report that a person could not tell two states apart that the checker passed, or that a palette in real use was refused for no benefit (Q181) | an issue; a tester record | the default is measured again on that palette and changed in the next patch, with the case as a fixture |
 
 **Rollback when a trigger fires:**
 
@@ -9863,7 +10707,8 @@ Asset counts stay excluded, as below.
   shipped check or a flow reporting a state. A catalogued standard with neither is not counted, and
   neither is a control count.
   **Narrowed by revision 2d:** the count is secondary to the validation signals of §10.0.
-- **A number of requirements absorbed (revision 2e).** The parity register holds 295 rows. That
+- **A number of requirements absorbed (revision 2e).** The parity register holds 338 rows
+  (295 when this line was written). That
   is scope, not progress: a row counts only when the box that carries it is ticked. Parity with
   another catalogue is not a criterion either; the requirements are Foundry's own, and several
   were declined.
@@ -10753,6 +11598,144 @@ older text; the "Superseded, not deleted" table of §7.2 has a row for each.
 
 **Version targets.** They follow ADR-0007: after patch `.10` the minor rolls over. No existing
 target is renumbered. M135 and M136 are `target: unassigned`. This file states no date for either.
+
+### Revision 2j, 2026-12-17: adopting an existing repository
+
+**What caused it.** Three statements by the maintainer on 2026-12-17: existing documentation in
+another format must be formatted too, and the plugin must read the whole context of the repository;
+that context includes the code, the environment files and, where useful, the git history; the public
+documentation is kept up to date. They are D100, D101 and D102. No re-planning trigger of §8 fired.
+
+**Counts, taken by command.**
+
+| What | Count |
+|---|---|
+| Decisions added | **3** (D100 to D102) |
+| Questions added | **9** (Q155 to Q163); none closed |
+| Milestones added | **2** (M137, M138, in a new §5.17), both `target: unassigned` |
+| Requirements added | **25** (`REQ-ADOPT-001` to `-025`): 17 in M137, 8 in M138; 9 `must`, 14 `should`, 2 `could`. Each validates against `requirement.v1`; none has a test yet |
+| Boxes | **26**: 17 on M137, 9 on M138; §5 goes from 762 to 788, with 87 ticked as before |
+| Risks, triggers, weaknesses | R53 and R54; T27 and T28; W-89 and W-90 |
+| Plugins | none added: the work extends `foundry-core` and `foundry-research` |
+
+**What the maintainer has not seen.** These are the planner's or the coordinator's, and each is a
+question:
+
+- that "another format" covers markup and structure (Q156);
+- the target rule, under which a project's own format wins over Foundry's (Q157). Read strictly, the
+  maintainer's sentence can mean the opposite: every document in another format becomes Foundry's;
+- that "read the whole context" is met by a program that scans every file and a model that reads a
+  bounded part (Q158);
+- the rule that environment values never reach a model, an output or a file, and the redaction of
+  git history (Q159);
+- the split into two milestones, with the code and the environment in the first and the git history
+  in the second, and when they start (Q155);
+- that "kept up to date" (D102) means in the same release that ships the capability.
+
+**The start-now table.** M137 and M138 enter as `open` (Q155). Counts: `now` 128, `later` 5,
+`after-m107-measurement` 1, `open` 4.
+
+**What this revision did not do, and who does it.** It edits no plugin asset. It writes no memory
+fact: D100 to D102 go through the memory tooling. It does not extend M94, M98, M104 or M107, whose
+owners read the table of §5.17. The requirements are not in the parity register, because no analysis
+raised them; T17's count is unchanged.
+
+**Corrected on the way.** "How to read this roadmap" still gave the milestone ids as M01 to M134; it
+now says M138.
+
+**Version targets.** Unchanged. This file states no date for M137 or M138.
+
+### Revision 2k, 2026-12-17: adapting to a platform update
+
+**What caused it.** Claude Code moved from 2.1.332, the version Foundry had been verified against, to
+2.1.352, and the maintainer asked that operations any project needs be built into the plugin (D103).
+
+**Counts, taken by command.**
+
+| What | Count |
+|---|---|
+| Decisions added | **1** (D103) |
+| Questions added | **5** (Q164 to Q168); none closed |
+| Milestones added | **1** (M139, in a new §5.18), `target: unassigned` |
+| Boxes | **10**, all on M139; §5 goes from 762 to 772, with 87 ticked as before |
+| Risks, triggers, weaknesses | R55; T29; W-91 and W-92 |
+| Plugins | none added |
+
+**What the maintainer has not seen.** These are the planner's, and each is a question: the five steps and the
+five classes, and that the capability covers any platform (Q165); when it starts (Q164); how often Foundry
+checks itself (Q166); the order of the proposals (Q167); whether `bin/foundry.mjs` moves (Q168).
+
+**The start-now table.** M139 enters as `open`. Counts: `now` 128, `later` 5, `open` 3,
+`after-m107-measurement` 1.
+
+**What changed with it, outside this file.** The same branch moves the checked version to 2.1.352: the CI pin,
+`runtime-support.json`, `models.json`, `AUTHORING.md`, the validator and the site. `CHANGELOG.md` lists it.
+No gate changed: W-91 is recorded, not fixed here.
+
+**Version targets.** Unchanged. This file states no date for M139.
+
+### Revision 2l, 2026-12-17: the second comparison with other projects
+
+**What caused it.** The maintainer asked whether the roadmap had taken in everything from the
+comparison with the other plugins, and for a new search. No re-planning trigger of §8 fired. This is
+the §11 entry T17 asks for before the parity register grows.
+
+| What | Count |
+|---|---|
+| Decisions added | none: the rule it needed is D103, of revision 2k |
+| Questions added | **8** (Q170 to Q177); none closed |
+| Milestones added | **1** (M140, §5.19), `target: unassigned` |
+| Requirements added | **14** (`REQ-CMP-001` to `-014`): 5 P0, 9 P1. The parity register goes from 324 to 338 rows and from 67 to 74 clusters |
+| Boxes | **16**: 11 on seven milestones with no ticked box and, by a search of all branches on 2026-12-17, no commit that builds them (for M97, ADR-0005 is written; its code is not), 5 on M140; §5 goes from 798 to 814, with 87 ticked as before |
+| Register homes corrected | **5** that revision 2i had moved out of §9: REQ-SP-030 and REQ-ECCP-011 (M102), REQ-K410B-029 and REQ-ECCX-020 (M136), REQ-K410E-024 (M115) |
+
+**What the maintainer has not seen.** M140 as the home of four requirements, the priorities, the
+milestone of each requirement, and every answer marked as the planner's view in Q170 to Q177.
+
+**Ids left for other branches.** Revision 2j uses M137, M138, D100 to D102, Q155 to Q163 and §5.17.
+M139, revision 2k and §5.18 are kept for `work/claude-code-352`, whose roadmap text did not exist when
+this was written. Whoever merges second adds up the box totals again.
+
+**What this revision did not do.** It edits no plugin asset, so it fixes none of the defects the
+comparison found: the two missing prohibitions in `eu.json`, the counting faults on `wave1/m94` and
+the settings file that switches hooks off, which Claude Code itself guards in some modes. They need an issue each (D37). It writes no memory fact.
+
+**Version targets.** Unchanged. This file states no date for M140.
+
+### Revision 2n, 2026-12-17: visual design and engineering craft
+
+**What caused it.** Two statements of the maintainer on 2026-12-17, relayed by the coordinator. They are
+D120 and D121. No re-planning trigger of §8 fired.
+
+**Counts, taken by command.**
+
+| What | Count |
+|---|---|
+| Decisions added | **2** (D120, D121) |
+| Questions added | **6** (Q180 to Q185); none closed |
+| Milestones added | **7** (M145 to M151, in a new §5.20), all `target: unassigned` |
+| Requirements added | **81** (`REQ-CRAFT-001` to `-127`, with gaps between areas): 11 in M145, 9 in M146, 8 in M147, 8 in M148, 8 in M149, 9 in M150, 28 in M151 |
+| Boxes | **49**; §5 goes from 762 to 811, with 87 ticked as before |
+| Risks, triggers, weaknesses | R60 and R61; T35; W-95 and W-96 |
+| Plugins | none added: the work extends `foundry-dev` (§5.20 says why) |
+
+**Ids.** M137 to M144, revisions 2j to 2m, D100 to D119, Q155 to Q179, R53 to R59, T27 to T34, W-89 to
+W-94 and §5.17 to §5.19 are used by, or left free for, other branches of the same day.
+
+**What the maintainer has not seen.** These are the planner's, and each is a question: the order (Q180);
+the separation limit (Q181); that logos get colour variants and are not drawn (Q182); that the reuse
+check advises (Q183); skills and no new agent (Q184); the styles after glassmorphism (Q185).
+
+**Built on the same branch, not merged:** the first slice of M145, the glass recipe of M147, and the
+defects and the wiring of M151. The state of each requirement is in its file.
+
+**The start-now table.** M145 to M151 enter as `open` (Q180). Counts: `now` 128, `later` 5,
+`after-m107-measurement` 1, `open` 9.
+
+**What this revision did not do.** It writes no memory fact: D120 and D121 go through the memory tooling.
+It changes no text of M94, M104, M107, M115 or M128, whose owners read the table of §5.20.
+
+**Version targets.** Unchanged. This file states no date for M145 to M151.
 
 ### Revision 1, 2026-09-03
 

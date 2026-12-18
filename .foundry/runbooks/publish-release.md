@@ -351,6 +351,7 @@ release.
 
 ```bash
 git -C "$MAIN" merge --ff-only origin/main
+git -C "$MAIN" fetch --tags origin              # the per-plugin tags were made by the Release workflow
 claude plugin marketplace update foundry
 claude plugin update <plugin>@foundry          # once per installed plugin, e.g. foundry-core@foundry
 ```
@@ -358,6 +359,13 @@ claude plugin update <plugin>@foundry          # once per installed plugin, e.g.
 Expected: the fast-forward succeeds; the update prints the new version for each plugin (12 went
 0.2.10 to 0.3.0 on 2026-12-08). A plugin reported as "not installed" is not an error. Restart Claude
 Code to apply it.
+
+Trap (issue #255, cause found on 0.3.2): when the marketplace source is this checkout (a `directory`
+source), Claude Code resolves the verticals' `foundry-core` range against the checkout's **local** tags.
+The thirteen `<plugin>--vX.Y.Z` tags are created on GitHub by the Release workflow, after any earlier
+fetch, so without `fetch --tags` the kernel stays one version behind: `already at the latest version
+satisfying ^0.3.0 (0.3.1 …)`. Check with `claude plugin list --json`: the kernel's `installPath` must
+end in the new version.
 
 Local note, not a release step and not part of the product: on the maintainer's machine a turn-limit
 override is re-applied to the plugin cache after each update, with
@@ -495,7 +503,7 @@ Each: symptom, cause, remedy. The first group was met on 2026-12-08, the second 
     `claude plugin validate --strict` on the maintainer's 2.1.332 but failed `Validate` in CI, which
     pinned 2.1.259 and rejected `PreSkillShellCommand` as an unknown hook event. Compare
     `claude --version` with the pin in `.github/workflows/validate.yml` and move the pin when the tree
-    starts using something newer. A red `Validate` on `main` blocks tagging.
+    starts using something newer (2.1.352 since 2026-12-17). A red `Validate` on `main` blocks tagging.
 13. **Run the CI credential scan locally, with the workflow's exact patterns, and without a pipe.**
     `git grep` behind a pipe loses its exit code: `if git grep -q ... | head -5; then` always
     succeeds. `--cached` must come before the pattern, and before the first commit it reads the index.
@@ -598,7 +606,8 @@ A release is done when every box holds:
   against `fedcal/foundry#v0.2.9`. Not yet executed: the workflow itself (it first runs on the next
   `vX.Y.Z` tag). Traps: a short SHA makes `gh run list --commit` return nothing, so the workflow
   uses the full SHA; `claude plugin validate plugins/foundry-core --strict` fails on `bin/` (claude.ai
-  refuses it), which only matters for Anthropic's directory; no tag ruleset exists yet.
+  refuses it; from Claude Code 2.1.346 this is a note and `--strict` passes, checked on 2.1.352),
+  which only matters for Anthropic's directory; no tag ruleset exists yet.
 - 2026-08-27 — Written while preparing the 0.1.0 release. `lastVerified` stays `null` until the
   steps have actually been executed end to end.
 - 2026-08-27 — Added four traps found while writing the documentation site against the source:

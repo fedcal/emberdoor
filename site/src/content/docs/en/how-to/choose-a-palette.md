@@ -1,0 +1,105 @@
+---
+title: Choose and check a palette
+description: Turn one brand colour into a measured palette, choose among options, and check that alerts stay readable and distinct for people who see colour differently.
+sidebar:
+  order: 3
+last_reviewed: "2026-12-17"
+---
+
+Use this page when a product has a brand or logo colour and needs the rest: surfaces, text, buttons and
+the colours of every alert, in light, dark and high contrast. Use the second half when the palette
+already exists and you want to know whether it works.
+
+Prerequisites: the `foundry-dev` plugin, and Node.js 22 or later. Nothing is installed and nothing is
+sent over the network.
+
+## Make a palette
+
+```text title="Claude Code prompt"
+/foundry-dev:design-palette --seed '#ffe600'
+```
+
+The skill runs a script and shows up to three options. This is part of the real output for a yellow brand:
+
+```text
+separated
+  fills [light]: success #006f61  warning #bf8000  error #be270c  information #3993e6  neutral #908f87
+  closest states: information and neutral, 0.118 (tritan vision, light theme; the limit is 0.08)
+  NOTE  the brand action colour is close to "warning" (0.064): a main button will look like that state, …
+
+  ADAPTED  [light] --color-action-primary: #ffe600 reaches 1.18:1 against the surfaces, needs 3:1;
+           nearest step that passes #a09000 (distance 0.275)
+```
+
+Read it in this order:
+
+1. **`ADAPTED`**: your yellow stays in the palette as `--brand-seed`, unchanged. It cannot be a button on
+   white, so the button uses another token, and the line says how far that token is from yours.
+2. **`NOTE`**: a yellow button looks like a warning. The palette cannot solve that. Give the button a
+   label and keep warnings for messages.
+3. **closest states**: the two alerts most easily confused, and by whom.
+
+| Option | Choose it when |
+|---|---|
+| `conventional` | people should recognise the colours at once; this fits most products |
+| `harmonised` | the page is led by the brand and shows few alerts |
+| `separated` | alerts are read at a glance, side by side, such as on a dashboard |
+
+Nothing is written until you choose. Then the skill writes three files:
+
+| File | For |
+|---|---|
+| `palette.css` | CSS custom properties for each theme, with the system preferences for dark and for more contrast |
+| `palette.tokens.json` | the same values for mobile apps, design tools or a build, in the Design Tokens Community Group format, which is not a W3C standard |
+| `tokens.manifest.json` | what the two checkers read |
+
+Is a state colour already decided? Pass it and the others are placed around it: `--state error=#b3261e`.
+
+## Check a palette you already have
+
+The checker works on any palette. A product with no CSS lists its values in the manifest:
+
+```json title="tokens.manifest.json"
+{
+  "tokens": { "light": { "page": "#ffffff", "ink": "#1b1b1f", "ok": "#3f8f3c", "error": "#c14b42" } },
+  "pairs": [{ "foreground": "ink", "background": "page" }],
+  "states": {
+    "success": { "solid": "ok", "cue": { "icon": "check", "label": "Saved" } },
+    "error": { "solid": "error" }
+  }
+}
+```
+
+Ask Claude to check it with `/foundry-dev:design-palette --check`, or run `check-palette.mjs` from the
+skill's `scripts` folder. The output for that file:
+
+```text
+TOO CLOSE  [light] success and error, simulated deutan vision: 0.004 is below 0.08
+COLOUR ALONE  error has no cue besides its colour  [WCAG 2.2 SC 1.4.1 Use of Color (A)]
+```
+
+That green and that red are easy to tell apart for most people, and almost the same colour for a person
+with deuteranopia. Change the lightness of one of them, and give the error an icon and a word.
+
+| Exit code | Meaning |
+|---|---|
+| 0 | everything was measured and passes |
+| 1 | at least one finding |
+| 2 | no finding, but something could not be measured; treat it as a failure in CI |
+
+## Put text on glass
+
+For a translucent, blurred surface use `/foundry-dev:apply-visual-style glassmorphism`. Its checker measures
+the text over the darkest and the lightest background the surface can meet, and prints the smallest
+opacity that passes. The recipe becomes opaque where blur is not supported and for people who ask for less
+transparency, more contrast or forced colours.
+
+## Limits
+
+- The colour-vision check is a model at full severity (Machado, Oliveira and Fernandes, 2009). Its result
+  for tritan vision is an approximation. It does not replace a test with people.
+- The limit of 0.08 is Foundry's default, chosen from measurements. No standard sets one, and a project
+  can change it in the manifest.
+- The checkers read the tokens, not the page. Look at the page to see that the icon is really there.
+- The cost of blur on a weak device is not measured.
+- Foundry does not draw logos or make their colour variants yet.

@@ -45,12 +45,12 @@ Install and enable it with the three lines below. The plugin ships `defaultEnabl
 <!-- gen:agents:start -->
 | Agent | Model | Effort | Max turns | Tools | Notes |
 |---|---|---|---|---|---|
-| `contract-tester` | `sonnet` | `medium` | 70 | only `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit`, `WebFetch` | memory: project |
-| `e2e-engineer` | `sonnet` | `medium` | 70 | only `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit` | memory: project |
-| `observability-engineer` | `sonnet` | `medium` | 70 | only `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit`, `WebFetch` | memory: project |
-| `performance-engineer` | `opus` | `high` | 80 | only `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit`, `WebFetch`, `Skill` | memory: project |
-| `sre-planner` | `opus` | `high` | 80 | only `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit`, `WebFetch`, `Skill` | memory: project |
-| `test-strategist` | `opus` | `high` | 80 | only `Read`, `Grep`, `Glob`, `Bash`, `Write`, `WebFetch`, `Skill`, `mcp:blackboard_write`; disallowed tools: `Edit` | memory: project |
+| `contract-tester` | `sonnet` | `medium` | 70 | only `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit`, `WebSearch`, `WebFetch` | memory: project |
+| `e2e-engineer` | `sonnet` | `medium` | 70 | only `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit`, `WebSearch`, `WebFetch` | memory: project |
+| `observability-engineer` | `sonnet` | `medium` | 70 | only `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit`, `WebSearch`, `WebFetch` | memory: project |
+| `performance-engineer` | `opus` | `high` | 80 | only `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit`, `WebSearch`, `WebFetch`, `Skill` | memory: project |
+| `sre-planner` | `opus` | `high` | 80 | only `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit`, `WebSearch`, `WebFetch`, `Skill` | memory: project |
+| `test-strategist` | `opus` | `high` | 80 | only `Read`, `Grep`, `Glob`, `Bash`, `Write`, `WebSearch`, `WebFetch`, `Skill`, `mcp:blackboard_write`; disallowed tools: `Edit` | memory: project |
 
 | Agent | Use it when | Writes |
 |---|---|---|

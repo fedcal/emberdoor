@@ -165,10 +165,13 @@ recommend it, but never report a 30 px target as an AA failure.
 const srgb = c => { c /= 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
 const lum  = ([r, g, b]) => 0.2126 * srgb(r) + 0.7152 * srgb(g) + 0.0722 * srgb(b);
 const ratio = (fg, bg) => { const a = lum(fg), b = lum(bg);
-  return +(((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)).toFixed(2)); };
+  return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05); };   // never round before comparing
 
-ratio([117, 117, 117], [255, 255, 255]);   // 4.61 -> passes 4.5:1 body text
+ratio([117, 117, 117], [255, 255, 255]);   // 4.607... -> passes 4.5:1 body text
 ```
+
+"The computed values should not be rounded (e.g., 4.499:1 would not meet the 4.5:1 threshold)",
+says Understanding SC 1.4.3 (read 2026-12-17).
 
 Thresholds:
 

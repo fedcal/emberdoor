@@ -3,7 +3,7 @@ title: Compliance packs
 description: "Every compliance pack the kernel loader reads: scope, sources and every control with its theme, severity and applicability, generated from the pack JSON."
 sidebar:
   order: 13
-last_reviewed: "2026-12-08"
+last_reviewed: "2026-12-17"
 ---
 
 5 packs with 147 controls ship today, all in `foundry-legal`. This page is generated from `plugins/*/packs/*.json`; do not edit it by hand. Regenerate with `node site/scripts/gen-packs.mjs`; CI runs it with `--check`.

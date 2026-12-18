@@ -220,7 +220,8 @@ Ogni riga ha queste chiavi, in quest'ordine: `ts`, `agent`, `agentId`, `sessionI
   vengono mai dedotti da nient'altro.
 - `outcome` è `ok` solo su un evento `PostToolUse` la cui risposta è un oggetto senza alcun segno di
   errore. È `failed` quando scatta l'evento di fallimento o la risposta porta un segno di errore, e
-  `pending` in ogni altro caso, compresa una risposta mancante.
+  `pending` in ogni altro caso, compresi una risposta mancante e un comando che
+  Claude Code ha spostato in background, quindi non ancora finito.
 - L'hook non scrive mai `supersedes`. Una correzione è una riga nuova, scritta da chi la fa.
 
 ## Script e codici di uscita

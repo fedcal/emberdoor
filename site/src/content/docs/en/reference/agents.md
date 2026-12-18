@@ -3,7 +3,7 @@ title: Agents
 description: "Every Foundry agent: model, effort, turn limit, tool restrictions, output contract and blackboard path, generated from the agent files."
 sidebar:
   order: 11
-last_reviewed: "2026-12-08"
+last_reviewed: "2026-12-17"
 ---
 
 81 agents ship in the thirteen plugins. This page is generated from the frontmatter and the "Output contract" section of each `plugins/<plugin>/agents/*.md`; do not edit it by hand. Regenerate with `node site/scripts/gen-agents.mjs`; CI runs it with `--check`.
@@ -56,22 +56,22 @@ Agents write their artifact with the `blackboard_write` tool of the `foundry` MC
 |---|---|---|---|---|---|
 | `accessibility-engineer` | `sonnet` | `medium` | 80 | all tools | memory: project |
 | `angular-engineer` | `sonnet` | `medium` | 80 | all tools | memory: project |
-| `appsec-reviewer` | `opus` | `high` | 80 | only `Read`, `Grep`, `Glob`, `Bash`, `Write`, `TodoWrite`, `Skill`, `mcp:blackboard_write`; disallowed tools: `Edit`, `NotebookEdit` | memory: project |
+| `appsec-reviewer` | `opus` | `high` | 80 | only `Read`, `Grep`, `Glob`, `Bash`, `Write`, `WebSearch`, `WebFetch`, `TodoWrite`, `Skill`, `mcp:blackboard_write`; disallowed tools: `Edit`, `NotebookEdit` | memory: project |
 | `database-architect` | `opus` | `high` | 100 | all tools | memory: project |
 | `domain-modeler` | `opus` | `high` | 80 | all tools | memory: project |
 | `fastapi-engineer` | `sonnet` | `medium` | 80 | all tools | memory: project |
-| `frontend-performance-engineer` | `sonnet` | `medium` | 70 | only `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit`, `WebFetch` | memory: project |
-| `identity-engineer` | `opus` | `high` | 80 | only `Read`, `Grep`, `Glob`, `Bash`, `Write`, `WebFetch`, `TodoWrite` | memory: project |
+| `frontend-performance-engineer` | `sonnet` | `medium` | 70 | only `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit`, `WebSearch`, `WebFetch` | memory: project |
+| `identity-engineer` | `opus` | `high` | 80 | only `Read`, `Grep`, `Glob`, `Bash`, `Write`, `WebSearch`, `WebFetch`, `TodoWrite` | memory: project |
 | `integration-architect` | `opus` | `high` | 80 | all tools | memory: project |
 | `migration-engineer` | `sonnet` | `medium` | 80 | all tools | memory: project |
 | `persistence-engineer` | `sonnet` | `medium` | 80 | all tools | memory: project |
 | `protocol-engineer` | `sonnet` | `medium` | 60 | all tools | memory: project |
 | `python-engineer` | `sonnet` | `medium` | 80 | all tools | memory: project |
-| `security-architect` | `opus` | `high` | 80 | only `Read`, `Grep`, `Glob`, `Bash`, `Write`, `WebFetch`, `TodoWrite` | memory: project |
+| `security-architect` | `opus` | `high` | 80 | only `Read`, `Grep`, `Glob`, `Bash`, `Write`, `WebSearch`, `WebFetch`, `TodoWrite` | memory: project |
 | `service-versioning-engineer` | `opus` | `high` | 100 | all tools | memory: project |
 | `solution-architect` | `opus` | `high` | 80 | all tools | memory: project |
 | `spring-engineer` | `sonnet` | `medium` | 80 | all tools | memory: project |
-| `supply-chain-guardian` | `sonnet` | `medium` | 60 | only `Read`, `Grep`, `Glob`, `Bash`, `Write`, `WebFetch`, `TodoWrite`, `Skill`; disallowed tools: `Edit`, `NotebookEdit` | memory: project |
+| `supply-chain-guardian` | `sonnet` | `medium` | 60 | only `Read`, `Grep`, `Glob`, `Bash`, `Write`, `WebSearch`, `WebFetch`, `TodoWrite`, `Skill`; disallowed tools: `Edit`, `NotebookEdit` | memory: project |
 | `ux-architect` | `opus` | `high` | 80 | all tools | memory: project |
 
 | Agent | Use it when | Writes |
@@ -102,12 +102,12 @@ Agents write their artifact with the `blackboard_write` tool of the `foundry` MC
 
 | Agent | Model | Effort | Max turns | Tools | Notes |
 |---|---|---|---|---|---|
-| `contract-tester` | `sonnet` | `medium` | 70 | only `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit`, `WebFetch` | memory: project |
-| `e2e-engineer` | `sonnet` | `medium` | 70 | only `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit` | memory: project |
-| `observability-engineer` | `sonnet` | `medium` | 70 | only `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit`, `WebFetch` | memory: project |
-| `performance-engineer` | `opus` | `high` | 80 | only `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit`, `WebFetch`, `Skill` | memory: project |
-| `sre-planner` | `opus` | `high` | 80 | only `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit`, `WebFetch`, `Skill` | memory: project |
-| `test-strategist` | `opus` | `high` | 80 | only `Read`, `Grep`, `Glob`, `Bash`, `Write`, `WebFetch`, `Skill`, `mcp:blackboard_write`; disallowed tools: `Edit` | memory: project |
+| `contract-tester` | `sonnet` | `medium` | 70 | only `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit`, `WebSearch`, `WebFetch` | memory: project |
+| `e2e-engineer` | `sonnet` | `medium` | 70 | only `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit`, `WebSearch`, `WebFetch` | memory: project |
+| `observability-engineer` | `sonnet` | `medium` | 70 | only `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit`, `WebSearch`, `WebFetch` | memory: project |
+| `performance-engineer` | `opus` | `high` | 80 | only `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit`, `WebSearch`, `WebFetch`, `Skill` | memory: project |
+| `sre-planner` | `opus` | `high` | 80 | only `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit`, `WebSearch`, `WebFetch`, `Skill` | memory: project |
+| `test-strategist` | `opus` | `high` | 80 | only `Read`, `Grep`, `Glob`, `Bash`, `Write`, `WebSearch`, `WebFetch`, `Skill`, `mcp:blackboard_write`; disallowed tools: `Edit` | memory: project |
 
 | Agent | Use it when | Writes |
 |---|---|---|

@@ -3,7 +3,7 @@ title: Changelog
 description: Storico dei rilasci del marketplace Foundry e dei suoi plugin, generato da CHANGELOG.md a ogni build.
 sidebar:
   order: 3
-last_reviewed: "2026-12-17"
+last_reviewed: "2026-12-18"
 ---
 
 <!-- Generated from CHANGELOG.md by site/scripts/gen-changelog.mjs. Do not edit; edit CHANGELOG.md. -->
@@ -18,6 +18,116 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
 <div lang="en">
 
 ## [Unreleased]
+
+## [0.3.4] — 2026-12-18
+
+### Added
+
+- **`/foundry-dev:design-palette`** turns one brand or logo colour into a measured palette: scales,
+  surfaces, text, borders, control states and five message states, for light, dark and two high-contrast
+  themes. It shows up to three options with their numbers and writes CSS, design-token JSON and a manifest
+  only after a choice. The brand colour is kept as it is, and each role it cannot fill is reported.
+- **`check-palette.mjs`** checks any palette, with or without CSS: contrast by role, the distance between
+  alert colours as seen with simulated colour-vision deficiencies, and states that only colour tells
+  apart. It exits 0 when clean, 1 on a finding and 2 when it could not measure.
+- **`/foundry-dev:apply-visual-style`**, with a glassmorphism recipe in plain CSS and `check-glass.mjs`, which
+  measures text over the darkest and the lightest background a translucent surface can meet.
+- **Requirements and milestones for visual design and engineering craft**: M145 to M151 in `ROADMAP.md`, and
+  81 requirements in `docs/requirements/design-and-craft.md`.
+- A how-to page, "Choose and check a palette", in English and Italian.
+
+### Changed
+
+- **`check-token-contrast.mjs` exits 2 when it could not measure**: no pairs, an unknown theme, an undefined
+  token, a missing file or a colour it cannot read. Some of these exited 0 before, others 1. A build that
+  passed because nothing was measured now fails.
+- `check-token-contrast.mjs` reads `oklch()`, `oklab()`, named colours, `.dark` and other theme selectors, and
+  has `--complete`, which names the colour tokens a theme does not set.
+- `design-tokens`, `ux-review` and `audit-accessibility` run the palette checker; `ux-architect` says who owns
+  colour and style.
+
+### Fixed
+
+- **The contrast checker passed pairs it should have failed.** It rounded the ratio before comparing, ignored
+  transparency, let a dark block in a media query replace the light theme, read commented SCSS lines, and did
+  nothing when run from a path with a space or through a symbolic link.
+- The theme completeness command in `design-tokens` never reported a missing token.
+- **A component scope could put white text on white and the contrast check passed.** A scope that is not a
+  theme (`.card { --fg: #fff }`) and sets a token of a pair is now measured as `scope .card`.
+- **A leftover `min` in a manifest turned the contrast gate off.** A limit below the WCAG one is now used only
+  with `loweredBy` (person, date, reason), and every run prints it; without it the run exits 2. The same rule
+  holds for the separation limit of `check-palette.mjs` and for `check-glass.mjs --min`.
+- `accessibility-engineer` would write EN 301 549 clause numbers that do not exist: V3.2.1 has no clause for
+  the criteria new in WCAG 2.2 (2.4.11 to 2.4.13, 2.5.7, 2.5.8, 3.2.6, 3.3.7 to 3.3.9).
+- The static scan also reads double-click, mouse, pointer and touch handlers, a bound literal `tabindex`, a key
+  handler that does nothing, and hex colours with zero alpha in focus styles; a `loweredBy` record needs a name, a
+  real past date and a reason in words.
+- The old `(click)` search exempted every tag starting with `<a`, `<button` or `<input`, so a link with no
+  `href` and a host such as `<app-card>` were never listed.
+- The static scan of `audit-accessibility` read Angular templates only and passed on every other project. It is now
+  `static-scan.mjs`, which reads HTML, JSX, TSX, Vue, Svelte, Astro and Angular, and exits 2 with nothing to read.
+- `angular-component` always counted 0 components with signal inputs, so a project that uses them got
+  decorators.
+- The bundle size gate in `frontend-performance-engineer` passed on an empty folder and skipped subfolders, and
+  its Lighthouse sample named an audit that version 13 removed.
+- `angular-engineer` assumed Karma; it now reads the project's test runner.
+- `accessibility-engineer` described clause 9.2 of EN 301 549 wrongly, and two pages of `design-tokens` gave
+  wrong advice on forced colours and on the focus criterion.
+## [0.3.3] — 2026-12-17
+
+### Added
+
+- **Every agent can research the web and cite what it finds.** Eleven agents had an explicit `tools:`
+  list without `WebSearch`, two of them also without `WebFetch`; all now have both. The validator
+  fails an agent that lacks either, and `AUTHORING.md` §1.3 states how a web source is cited and what
+  must never appear in a query.
+- **The validator checks skills for argument placeholders.** Claude Code replaces `$N` in a skill body with
+  an argument, code blocks included, so `awk '{print $1}'` broke when the skill was started with arguments.
+  `validate-assets` now fails on an unescaped `$` with one digit.
+- **The validator accepts `Interrupt`,** the 35th hook event (Claude Code 2.1.335 or later). The list of
+  events moves to `scripts/lib/hook-events.mjs`, and a test compares it with `AUTHORING.md`.
+- **Roadmap revision 2k adds M139,** adapting a project to a new version of a platform it depends on, with
+  four scoped proposals and five open questions. No plugin behaviour changes with it.
+- **Roadmap revision 2j: adopting an existing repository.** Milestones M137 and M138 are added for a
+  maintainer requirement of 2026-12-17 (D100 to D102): read the whole context of a repository that
+  already exists, code, environment variable names and git history included, and bring its existing
+  documentation into one format. The 25 requirements are in
+  `docs/requirements/repository-adoption.md`. Nothing of it is built yet.
+
+- **Second comparison with other projects** (roadmap revision 2l, `docs/research/parity/2026-12-17-refresh.md`):
+  14 requirements added, 4 of them in the new milestone M140. Nothing of it is built yet.
+- **Where agents can look things up.** `docs/research/context-sources.md` lists 82 sources, says what each
+  licence allows, and has a 28-term English and Italian pilot glossary. Its 14 requirements are in
+  `docs/requirements/context-and-sources.md`. Nothing of it is built yet.
+
+### Changed
+
+- **Checked on Claude Code 2.1.352** (2026-12-17). CI validates manifests with it. `AUTHORING.md` and the
+  compatibility page say what was run on that version, what was only read in the documentation or the
+  changelog, and what was last traced in the 2.1.332 binary. No version floor changed.
+- **The model registry was read again.** Sonnet 4.5 is `retired`: Anthropic's own platforms stopped serving
+  it on 2026-11-30, while Amazon Bedrock (`bedrock-runtime`) still serves it and still resolves `sonnet` to it.
+  `haiku` is Haiku 4.5 on every provider but the Anthropic API.
+
+### Fixed
+
+- **Five skills no longer lose an `awk` field to an argument:** `perf-budget`, `build-rag-pipeline`,
+  `api-reference`, `design-tokens` and `groom-backlog`.
+- **The action ledger no longer calls an unfinished command done.** An outward command that Claude Code
+  moved to the background is recorded as `pending`, not `ok`.
+- **The EU pack names two AI Act prohibitions that already apply.** `eu-aiact-prohibited` now covers
+  Art. 5(1)(ba) and (bb), which Regulation (EU) 2026/1744 added and which apply from 2 December 2026:
+  non-consensual intimate material of an identifiable person and child sexual abuse material.
+- **The release runbook fetches the per-plugin tags before updating a local install.** Without them the
+  kernel stayed one version behind the other plugins (#255).
+- **The roadmap sync runbook** says to retitle, not close, a real issue whose title starts with a roadmap id.
+
+### Known issues
+
+- **A command in the background can pass for a finished one.** The completion-claim gate accepts a test
+  run that reached its timeout. It is on the limits page and in the roadmap (W-91).
+- **A project's `enabledPlugins` may not load a plugin that is not installed** (Claude Code 2.1.349,
+  changelog). The installation page says what to do.
 
 ## [0.3.2] — 2026-12-17
 
