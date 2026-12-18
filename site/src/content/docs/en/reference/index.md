@@ -3,7 +3,7 @@ title: "Reference"
 description: "Every reference page of the Foundry site with what it covers: gates, hooks, contracts, configuration, command line, agents and skills."
 sidebar:
   order: 0
-last_reviewed: "2026-12-17"
+last_reviewed: "2026-12-18"
 ---
 
 Reference pages describe what Foundry does and nothing else. Most are generated from the code, so they cannot drift from it; the tutorial and how-to pages are under [Docs](/foundry/en/start/).

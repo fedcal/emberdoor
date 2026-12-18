@@ -219,5 +219,5 @@ viene conservata ma segnalata come `unknown setting`. La tabella è generata da 
   Bastano per far rispettare i budget; per il consumo fatturato usa `/cost` e `/usage`.
 - `memory_search` è punteggio per parole chiave, non ricerca semantica. Un fatto il cui titolo usa
   parole diverse dalla tua query può non emergere.
-- Il gate `Stop` legge le ultime 400 righe del trascritto. Un comando di verifica eseguito molto
-  prima in un turno lunghissimo può non essere visto.
+- Il gate `Stop` legge gli ultimi 64 KiB del trascritto, e fino a 4 MiB prima di bloccare. Una
+  dichiarazione il cui comando di verifica sta più indietro viene registrata come non misurabile, non bloccata.

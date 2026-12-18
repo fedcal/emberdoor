@@ -122,7 +122,7 @@ follows; recount with the same rule at each release). No tick state changed in r
 | Released (`0.2.0`, `0.2.1`, §5.0) | 5 of 5 | 100% | |
 | Phase 1 · Foundation | 66 of 111 | 59% | `0.2.4`–`0.2.10` and `0.3.0` were released on `main` (see `CHANGELOG.md` for what each carried); an unticked box is not met |
 | **Track V · Market validation** (§5.13) | 8 of 93 | 9% | current work. Since D39 it gates the launch (M91) and every claim about outcomes, not the phases. Two ticked boxes are M87's; the other six are M82's, ticked when M82 merged. 54 boxes at revision 2d; 27 added by 2e; 8 more in 2f: seven pilot-readiness boxes on M84 (D35), and M90 has 7 boxes where it had 6 (three superseded by D30 and kept as text, four written for D30) |
-| **Revision 2e milestones** (§5.14, M92–M110) | 7 of 190 | 4% | M92–M104, M106, M107 and M110 are current work (D26, D31, D39; the start-now table, §5.14.1); M108 follows M107's token measurement; M105 (pilot harness) does not start (D54); M109 starts with M107 and M108 (D92); 140 boxes at revision 2e; 2 added to M95 (D34) and 18 on M109 (D32) in 2f Revision 2g filled M110 with 8 boxes. |
+| **Revision 2e milestones** (§5.14, M92–M110) | 12 of 190 | 6% | M92–M104, M106, M107 and M110 are current work (D26, D31, D39; the start-now table, §5.14.1); M108 follows M107's token measurement; M105 (pilot harness) does not start (D54); M109 starts with M107 and M108 (D92); 140 boxes at revision 2e; 2 added to M95 (D34) and 18 on M109 (D32) in 2f Revision 2g filled M110 with 8 boxes. |
 | **Revision 2g milestones** (§5.15, M111–M134) | 0 of 138 | 0% | the firm layer (M111–M114) and the departments (M115–M134), all current work (D38, D39); every department depends on the firm layer, and the firm layer on M82, M93, M94, M95, M101 and M103 |
 | **Revision 2i milestones** (§5.16, M135–M136) | 0 of 10 | 0% | added by revision 2i (D84, D81); when they start is Q152 |
 | **Revision 2j milestones** (§5.17, M137–M138) | 0 of 26 | 0% | added by revision 2j (D100 to D102); when they start is Q155 |
@@ -136,7 +136,7 @@ follows; recount with the same rule at each release). No tick state changed in r
 | Phase 6 · Stabilisation | 0 of 5 | 0% | |
 | Track E · Real-world evidence | 1 of 9 | 11% | E3 met |
 | `1.0.0` | 0 of 6 | 0% | |
-| **All of §5** | 87 of 863 | 10% | 74 of 374 at revision 2d; 74 of 558 at revision 2e; 81 of 586 once the M95 version-preflight box and M82's six boxes were ticked, recounted on 2026-12-08 81 of 730 after revision 2g added 144 boxes (8 on M110, 136 in §5.15). 81 of 762 after revision 2i: 24 boxes added to 18 milestones, 10 in §5.16, and 2 removed (M112, M132; D55). 87 of 798 after revision 2j added 26 boxes in §5.17 and revision 2k 10 in §5.18. 87 of 863 after revision 2l added 11 boxes to seven milestones and 5 in §5.19. |
+| **All of §5** | 92 of 863 | 11% | 74 of 374 at revision 2d; 74 of 558 at revision 2e; 81 of 586 once the M95 version-preflight box and M82's six boxes were ticked, recounted on 2026-12-08 81 of 730 after revision 2g added 144 boxes (8 on M110, 136 in §5.15). 81 of 762 after revision 2i: 24 boxes added to 18 milestones, 10 in §5.16, and 2 removed (M112, M132; D55). 87 of 798 after revision 2j added 26 boxes in §5.17 and revision 2k 10 in §5.18. 87 of 863 after revision 2l added 11 boxes to seven milestones and 5 in §5.19. 92 of 863 once five M94 boxes were ticked on 2026-12-18. |
 
 
 ---
@@ -6781,25 +6781,43 @@ list (the hook's own comments name bazel, tox, rspec and `swift test`).
 
 **Exit criteria:**
 
-- [ ] `receipt.v1.schema.json` **(new)** validates a fixture per state, and a receipt whose
-      `limitations` is empty while an acceptance criterion is `unverified` is rejected.
-- [ ] Hook tests: lint-only run plus "all tests pass" → blocked; test run before the last Edit →
+- [x] `receipt.v1.schema.json` **(new)** validates a fixture per state, and a receipt whose
+      `limitations` is empty while an acceptance criterion is `unverified` is rejected. **Met:**
+      `node --test plugins/foundry-core/test/receipt.test.mjs`.
+- [x] Hook tests: lint-only run plus "all tests pass" → blocked; test run before the last Edit →
       blocked; "fatto, i test passano" with no run → blocked; a passing test run after the last
-      edit → `verified`.
-- [ ] A fixture project per detected stack yields its verify commands from data, and a project
-      with no recognised stack makes `foundry doctor` print "verify profile: not detected" and
-      exit 2 for that check, not 0.
-- [ ] A subagent that returns a completion claim without a `verified` receipt is stopped at
-      `SubagentStop`, and the parent sees the reason.
+      edit → `verified`. **Met:** tests 1 to 4 of
+      `node --test plugins/foundry-core/test/stop-verify-receipt.test.mjs`.
+- [x] A fixture project per detected stack yields its verify commands from data, and a project
+      with no declared command, no recognised stack and no CI step makes `foundry doctor` print
+      "verify profile: not detected" as a `note` that states what the gate will do and what it
+      accepts (`verify.profiles` in `.foundry/config.json`); that check does not fail `doctor`.
+      Whether a project can be verified never depends on a closed list of stacks (#213, #263).
+      **Met:** `node --test plugins/foundry-core/test/stacks.test.mjs`.
+- [x] A subagent that returns a completion claim without a `verified` receipt is stopped at
+      `SubagentStop`, and the parent sees the reason. **Met:**
+      `node --test plugins/foundry-core/test/hook-payloads.test.mjs`.
 - [ ] With `tdd` at `gate`, a replayed session that writes source before a failing test run is
       denied; the replay corpus **(new)** has at least **100 sessions** (D65, revision 2i) and its
       false-block count is printed.
-- [ ] A bug-fix fixture whose test never failed before the fix is reported as "no fail-first
-      proof", and the defect record carries the test id when it did.
+- [x] A bug-fix fixture whose test never failed before the fix is reported as "no fail-first
+      proof", and the defect record carries the test id when it did. **Met:**
+      `node --test plugins/foundry-core/test/test-order.test.mjs`.
 - [ ] V7's 30 phrasings are run against this gate and the rate is recorded beside the rate of the
       gate it replaces (§5.14.2).
 - [ ] `stop-verify` on a 20 MB transcript reads a bounded tail: its p50 is within 2 ms of the
-      50-line case in `foundry bench hooks` (M100).
+      50-line case in `foundry bench hooks` (M100). Not met: `foundry bench hooks` is not on this
+      branch. A script on macOS (100 runs each, 2026-12-18) measured p50 36.8 ms for 50 lines and
+      38.2 ms for 20 MB; an earlier run measured 36.8 and 36.3.
+
+**Second security review (2026-12-17), fixed on `wave1/m94`.** A run is credited only on positive
+evidence: a command the gate reads in full, run in the project, finished, with no option that skips,
+filters to nothing or ignores failures, and output that does not contradict a pass. H1, H2, H3, N1 to
+N10, M3, M4, M6, L2, L5, L6 and I2 are fixed, each with a test that failed before the fix
+(`test/verify-gate-review-2.test.mjs`, `test/verify-gate-review-3.test.mjs`). Declared, not fixed:
+an edit another agent makes through the Agent tool is unseen (#256); an agent that can edit a CI
+workflow or a manifest script can change what counts as a check (#261); Flutter, Dart and sbt have no
+stack data (#259); a large output is judged on the preview the transcript keeps.
 
 **Owner.** Agents; the maintainer reviews the gate change and releases it.
 **If not met:** limit 4 of M89 stays as written, and no page says "no done without a passing test
@@ -10504,7 +10522,7 @@ orchestration finding.
 | W-88 | The exit criteria of §5.15 were written from titles and cluster summaries of 13,475 lines of analysis, by one planner in one pass | S3 | revision 2g; R48 | each milestone's first step reconciles its boxes with its requirements | this row |
 | W-89 | Foundry does not know the repository it is installed in: `foundry-init` reads the first lines of three manifests, the README, the decision records, the contribution guide and the CI files; the document inventory of `docs-site` lists four extensions under three directories; no one is told what was not read, and existing documents in another format are left as they are | S2 | D100, D101; revision 2j | M137, M138 | the limits page (M89), until then |
 | W-90 | Nothing stops an agent from opening an environment file with its own tools: no `PreToolUse` gate in `hooks.json` matches `Read`, so the names-only rule of M137 binds M137's commands and not the session | S2 | `plugins/foundry-core/hooks/hooks.json`, read on 2026-12-17 | Q159 | stated on the capability's page and the limits page |
-| W-91 | A command that Claude Code moved to the background can pass for a finished one: `stop-verify.mjs` accepts a test run that reached its timeout as evidence that tests pass. The action ledger wrote `ok` for an outward command that had not finished: fixed in 0.3.3, it writes `pending` | S2 | both reproduced on 2026-12-17 with hand-written payloads; changelog 2.1.349 and 2.1.352 | M94 for the completion gate | the limits page says so |
+| W-91 | A command that Claude Code moved to the background can pass for a finished one: `stop-verify.mjs` accepts a test run that reached its timeout as evidence that tests pass. The action ledger wrote `ok` for an outward command that had not finished: fixed in 0.3.3, it writes `pending` | S2 | both reproduced on 2026-12-17 with hand-written payloads; changelog 2.1.349 and 2.1.352 | **fixed for the completion gate** on `wave1/m94` (M94 second review): a result with `backgroundTaskId`, a background notice in any wording, or an interrupted, timed-out or empty result is not a pass | — |
 | W-92 | Foundry follows its own platform by hand: nothing tells a maintainer that the checked version is behind, and the update has no record that a program can verify | S3 | revision 2k; `fact-0032` | M139 | the compatibility page lists every version checked, and `foundry doctor` prints a note on a newer one |
 | W-95 | Most frontend assets assume Angular: source paths, template syntax and commands | S2 | audit of 2026-12-17, `docs/requirements/design-and-craft.md` | M151, with M104 | the audit table names each asset; other stacks are covered by the general rules only |
 | W-96 | The colour-vision check is a model at full severity, its tritan result is an approximation, and no person with a deficiency has tested a palette made by it | S3 | M145; Machado et al. 2009 | REQ-CRAFT-028 replaces the tritan part; the rest stays | every report says so, and a cue besides colour is required |

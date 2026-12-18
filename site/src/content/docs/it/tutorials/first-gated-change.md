@@ -227,10 +227,11 @@ Un progetto in cui una dichiarazione di completamento viene accettata solo dopo 
 
 ## Limiti di ciò che hai visto
 
-- Il gate confronta un elenco fisso di frasi di dichiarazione e le ultime 400 righe del trascritto. Non giudica se i test
-  coprono la modifica; una dichiarazione formulata diversamente passa senza controllo.
-- Un runner che non riconosce (`bazel`, `tox`, `rspec`) non lo soddisfa mai. Dopo un blocco nel turno si fa da parte
-  (`stop_hook_active`), quindi non blocca mai due volte di fila.
+- Il gate accetta un'esecuzione solo su una prova positiva: un comando che legge per intero, eseguito nel progetto
+  dopo l'ultima modifica, terminato, con un output che non contraddice il successo. Non giudica se i test coprono
+  la modifica.
+- Uno stack senza dati e senza comandi dichiarati viene segnalato, non indovinato: dichiara `verify.profiles`. Il gate
+  rifiuta uno stop al massimo due volte per turno, poi lo rilascia con un avviso.
 - Si spegne con `verifyOnStop: false` o `enforcement: "off"` nella configurazione del progetto, e tace finché non è stato
   eseguito `foundry init`.
 

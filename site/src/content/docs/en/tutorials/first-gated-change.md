@@ -230,10 +230,11 @@ validates and a local record of the one time the gate said no.
 
 ## Limits of what you just saw
 
-- The gate matches a fixed list of claim phrases and the last 400 lines of the transcript. It does not
-  judge whether the tests cover the change; a claim phrased differently passes unchecked.
-- A runner it does not recognise (`bazel`, `tox`, `rspec`) never satisfies it. After one block in a turn it
-  steps aside (`stop_hook_active`), so it never blocks twice in a row.
+- The gate credits a run only on positive evidence: a command it reads in full, run in the project after
+  the last edit, finished, with output that does not contradict a pass. It does not judge whether the tests
+  cover the change.
+- A stack with no data and no declared command is reported, not guessed: declare `verify.profiles`. The gate
+  refuses a stop at most twice in a turn, then releases it with a warning.
 - It is off with `verifyOnStop: false` or `enforcement: "off"` in the project configuration, and silent
   until `foundry init` has run.
 

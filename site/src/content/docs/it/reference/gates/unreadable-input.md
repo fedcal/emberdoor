@@ -3,7 +3,7 @@ title: unreadable-input
 description: "Nega una chiamata il cui payload dell'hook non si può leggere."
 sidebar:
   order: 13
-last_reviewed: "2026-12-17"
+last_reviewed: "2026-12-18"
 ---
 
 Nega una chiamata il cui payload dell'hook non si può leggere.

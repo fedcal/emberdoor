@@ -146,7 +146,7 @@ Each subsection says what the skill makes the agent do, when it triggers, what i
 
 **Planned.** M94: a `verify-completion` skill and a receipt gate. The exit criteria require that a lint-only run plus "all tests pass" is blocked, that a test run before the last edit is blocked, that a subagent returning a completion claim without a verified receipt is stopped at `SubagentStop`, and that a project with no recognised stack prints "verify profile: not detected".
 
-**Difference in mechanism.** This is the one difference that exists in code today: a hook denies the claim, where superpowers asks the model to follow a skill. The hook has limits. It matches a fixed list of completion phrases and runner names, it does not check that the command suits the claim or ran after the last edit, and it covers the main session only. M94 targets those limits.
+**Difference in mechanism.** This is the one difference that exists in code today: a hook denies the claim, where superpowers asks the model to follow a skill. The hook asks for a verification receipt: a command of the claimed kind, read in full, run in the project after the last edit, finished, with output that does not contradict a pass, on the main session and on subagents. It does not judge whether the tests cover the change.
 
 **Without superpowers today.** You keep the hook and the six-point checklist. You lose the claim-to-evidence table and the rationalisation list.
 

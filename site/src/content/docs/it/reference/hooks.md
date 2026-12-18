@@ -278,27 +278,21 @@ oppure porta `enforcement` a `off`.
 
 ## Gate: verifica prima di dichiarare
 
-`Stop`, senza matcher. Attivo quando `verifyOnStop` è `true` ed `enforcement` non è `off`.
+`Stop` e `SubagentStop`, senza matcher. Attivo quando `verifyOnStop` è `true` ed `enforcement` non è `off`. La [pagina del gate](/foundry/it/reference/gates/verify-before-claiming/) riporta la regola completa e i suoi limiti.
 
-L'hook non fa nulla a meno che l'ultimo messaggio dell'assistente non contenga una dichiarazione di
-completamento: *all tests pass*, *tests are passing*, *everything works*, *it works now*, *fixed the
-bug*, *fixed the issue*, *build is green*, *build passing*, *verified*, *ready to merge*, *ready to
-ship*, *ready to deploy*, *fully working*, *done and tested*.
+L'hook ricostruisce una `receipt.v1` dalla fine del trascritto e da git; l'agente non può dichiarare un comando che non ha eseguito. Un turno è una dichiarazione di completamento quando l'ultimo messaggio fa una dichiarazione nota (test passati, build verde, lint pulito, tipi puliti, bug corretto, pronto per il merge) oppure, qualunque sia la formulazione, quando il turno ha modificato un file che non è documentazione (`verify.unrecognised: "claim"`).
 
-Se la contiene, l'hook legge le ultime 400 righe del trascritto cercando una chiamata `Bash` che
-corrisponda a un pattern di verifica — `npm`, `pnpm`, `yarn`, `mvn`, `gradle`, `pytest`, `go test`,
-`cargo`, `jest`, `vitest`, `playwright`, `ng test`, `dotnet test` o `make` combinati con `test`,
-`verify`, `check`, `build`, `lint`, `e2e` o `ci`, oppure un semplice `npx jest|vitest|playwright`.
+La dichiarazione regge solo se, per ogni tipo dichiarato, un comando di un tipo richiesto (`verify.claims`) è stato eseguito con una prova positiva:
 
-```
-Foundry gate `verify-before-claiming`: this turn states the work is complete or passing, but no
-test, build or lint command was run in it.
-Run the project verification command and report its real output — including failures — or restate
-the claim as unverified.
-```
+- il gate legge il comando per intero: un comando semplice, o una lista il cui codice di uscita è quello del controllo;
+- è stato eseguito nel progetto, dopo l'ultima modifica del turno, comprese le modifiche fatte tramite la shell o uno strumento MCP;
+- è terminato: un risultato spostato in background, interrotto, scaduto o vuoto non è un successo;
+- non ha opzioni che saltano i test, li filtrano fino a nessuno o ignorano i fallimenti;
+- il suo output non contraddice il successo: nessun numero di fallimenti sopra 0, almeno un test eseguito e non saltato.
 
-Se il trascritto non è leggibile, l'hook non esprime opinione. Non blocca mai per mancanza di prova
-della prova.
+Tutto il resto non è verificato. Il rifiuto nomina il comando, dice perché non conta e che cosa conterebbe.
+
+Se il trascritto non è leggibile, l'hook non esprime parere e registra `gate_could_not_measure`.
 
 Si disattiva con `"verifyOnStop": false` in `.foundry/config.json`.
 
@@ -412,7 +406,7 @@ scrittura di una metrica non fa mai fallire un hook.
 | `lateral-inject.mjs` | `data/lateral-pilot.json`, la scheda del protocollo | contesto su stdout; nulla se `lateral.enabled` non è `true` |
 | `subagent-firewall.mjs` | l'ultimo messaggio del subagente | metrica `subagent_return` (agente, token stimati) |
 | `strike-check.mjs` | l'ultimo messaggio del subagente, `data/lateral-pilot.json` | metrica `strike_trace` |
-| `stop-verify.mjs` | le ultime 400 righe del trascritto | metrica `gate_blocked` (`verify-before-claiming`) |
+| `stop-verify.mjs` | gli ultimi 64 KiB del trascritto, fino a 4 MiB prima di bloccare | metrica `gate_blocked` (`verify-before-claiming`) |
 | `precompact-persist.mjs` | niente | testo semplice su stdout, passato al riassuntore della compattazione |
 | `session-end.mjs` | gli eventi d'uso in `.foundry/metrics/`, `tokenBudgets` | metrica `session_end`, con `budgetWarnings` se un budget è superato; lo stesso avviso su stderr |
 | `model-switch.mjs` | il payload di `PostModelSwitch` | metrica `model_switch` |

@@ -49,16 +49,18 @@ Generata dalle pagine sotto [Gate](/foundry/it/reference/gates/). Una regola con
 
 ## Che cosa il gate di completamento non dimostra
 
-`verify-before-claiming` (`hooks/stop-verify.mjs`) dimostra una cosa sola: un comando Bash con la forma di un test, di una build o di un lint è terminato senza risultato d'errore prima, nello stesso turno. Non dimostra:
+`verify-before-claiming` (`hooks/stop-verify.mjs`) dimostra una cosa sola: per ogni tipo di dichiarazione, un comando del tipo richiesto è stato eseguito nel progetto dopo l'ultima modifica del turno, in una forma che il gate legge per intero, è terminato ed è uscito con 0 con un output che non contraddice il successo. La [pagina del gate](/foundry/it/reference/gates/verify-before-claiming/) riporta la regola. Non dimostra:
 
-- **Che i test siano quelli pertinenti.** Conta qualunque comando corrispondente, quindi `npm run lint` soddisfa un'affermazione su una correzione. Non sa se i test coprono la modifica.
-- **Che la suite completa sia stata eseguita.** Conta anche l'esecuzione di un solo file.
-- **Che ogni requisito sia coperto.** Non legge requisiti, ticket o diff.
-- **Che l'esecuzione sia successiva all'ultima modifica.** Il gate risale fino al messaggio utente che ha aperto il turno e accetta qualunque comando di verifica riuscito in quel turno, anche eseguito prima di modifiche successive.
-- **Affermazioni in altre lingue.** Il pattern è un'espressione regolare inglese, senza distinzione tra maiuscole e minuscole, su queste frasi: `all tests pass`, `tests are passing`, `everything works`, `it works now`, `fixed the bug`, `fixed the issue`, `build is green`, `build green`, `build is passing`, `build passing`, `verified and working`, `verified and passing`, `verified that it works`, `verified that they pass`, `verified that everything works`, `ready to merge`, `ready to ship`, `ready to deploy`, `fully working` and `done and tested`. "Fatto." o un'affermazione in italiano non lo attivano.
-- **Runner non riconosciuti.** Riconosce `npm`, `pnpm`, `yarn`, `mvn`, `gradle`, `cargo` e `make` seguiti da `test`, `verify`, `check`, `build`, `lint`, `e2e` o `ci`, più `pytest`, `go test`, `dotnet test`, `ng test`, `bun test`, `node --test`, `./gradlew`, `./mvnw`, `jest`, `vitest` e `playwright`. Un'esecuzione di `bazel`, `tox`, `rspec` o `swift test` non conta. Un comando che inizia con `echo`, `grep`, `cat` o un sottocomando `git` di sola lettura non conta mai.
+- **Che i test siano quelli pertinenti.** Conta qualunque comando di test del progetto, anche l'esecuzione di un solo file. Non sa se i test coprono la modifica.
+- **Che ogni requisito sia coperto.** Non legge ticket né diff; i criteri di accettazione contano solo quando alla ricevuta è collegato un `requirement.v1`.
+- **Scritture che non vede.** Un processo figlio che scrive un file che la riga di comando non nomina; una modifica fatta da un altro agente tramite lo strumento Agent, che il trascritto della sessione non mostra; uno strumento MCP il cui input non nomina un percorso.
+- **Che cosa conta come controllo, quando il progetto non lo dichiara.** Senza `verify.profiles` lo decidono gli script del manifest e i workflow di CI del progetto, e un agente che può modificarli può cambiarlo. `.foundry/config.json` è l'unica fonte protetta in scrittura.
+- **Output grandi.** Giudica l'anteprima che il trascritto conserva, non un output che Claude Code ha salvato in un file.
+- **Stack senza dati.** Flutter, Dart e sbt non hanno una voce in `data/stacks.json`: dichiara i loro comandi in `verify.profiles`, altrimenti contano i loro passi di CI.
+- **Opzioni senza regola.** Le opzioni che saltano i test, li filtrano fino a nessuno o ignorano i fallimenti sono lette con un pattern generale e una tabella. Un'opzione di un runner fuori da entrambi non viene riconosciuta, e l'unica rete è il controllo dell'output.
+- **Una sessione dal vivo su Windows o con PowerShell.** Le regole sui percorsi (lettere di unità, maiuscole, entrambi i separatori) e quelle sulle scritture PowerShell sono provate con payload registrati, non in una sessione dal vivo.
 
-Legge le ultime 400 righe della trascrizione, si astiene se la trascrizione non è leggibile e si fa da parte in un turno che è già la continuazione di un blocco precedente.
+Legge gli ultimi 64 KiB del trascritto, e fino a 4 MiB prima di bloccare. Una dichiarazione la cui esecuzione sta più indietro viene registrata come non misurabile, non bloccata. Un trascritto illeggibile non dà alcun parere e registra una metrica `gate_could_not_measure`. Rifiuta uno stop al massimo due volte per turno, poi lo rilascia con una ricevuta `completed` e un avviso. `verify.gate: "phrase"` seleziona il gate che questo ha sostituito, che non ha nessuna di queste regole.
 
 ## Quando un hook non riesce a girare
 
@@ -111,16 +113,6 @@ Ogni limite indica dove il comportamento è documentato.
   indica le condizioni esatte. Vedi i [Gate](/foundry/it/concepts/gates/).
 - **Comandi iniettati dalle skill.** I comandi che una skill inietta al caricamento girano senza gate su Claude Code precedente alla 2.1.332. Dalla 2.1.332, `hooks.json` registra `PreSkillShellCommand` con un matcher `Bash` e uno `PowerShell`, e `PreToolUse` con gli stessi due matcher, tutti con `guard-bash.mjs`. Un comando eseguito dallo strumento PowerShell è giudicato dalle stesse nove regole Bash. Vedi [Hook](/foundry/it/reference/hooks/).
 - **Un Claude Code più vecchio viene segnalato, non corretto.** Foundry non può far eseguire una protezione a una versione vecchia. Te lo dice: `foundry doctor` stampa `protection INACTIVE on Claude Code <versione>` ed esce con 1, e l'hook session-start nomina la lacuna una volta per sessione. Per impostazione predefinita si limita a dirlo (`runtime.unsupported: "warn"`); nega le chiamate solo con `"block"`. La versione è letta da `AI_AGENT`, una variabile che Claude Code imposta ma non documenta, misurata in un hook solo sulla 2.1.339, e altrimenti da `claude --version`, che è il `claude` nel PATH e può non essere la sessione in esecuzione. Quando nessuna delle due risponde il risultato è could-not-measure, non una lacuna con un nome. Tra la 2.1.332 e la 2.1.336 `foundry doctor` esce con 2, perché il comportamento di `ask` in headless è stato misurato solo sulla 2.1.337. Vedi [Compatibilità](/foundry/it/reference/compatibility/#il-preflight).
-- **Un comando in background può passare per finito.** Claude Code sposta un comando in background quando
-  raggiunge il timeout, quando lo chiedi tu o per consegnare un messaggio, e il risultato non riporta errori.
-  Il gate sulle dichiarazioni di completamento accetta quell'esecuzione di test come se fosse riuscita: il
-  caso è stato riprodotto il 2026-12-17 con un payload scritto a mano. Se conta che i test passino davvero, guarda il loro
-  output.
-- **Il gate sulle dichiarazioni di completamento è stretto.** Scatta solo su un elenco fisso di
-  frasi, quindi un semplice «Done.» passa. Accetta qualsiasi comando di test, build o lint che nel
-  turno non abbia restituito un errore, quindi un lint riuscito lo soddisfa. Legge al massimo le
-  ultime 400 righe del trascritto e si astiene quando il trascritto non è leggibile. Non può sapere
-  se i test eseguiti coprono la modifica. Vedi i [Gate](/foundry/it/concepts/gates/).
 - **Il gate sui segreti copre dieci formati: `aws-access-key`, `aws-secret-key`, `github-token`, `anthropic-key`, `openai-key`, `stripe-key`, `slack-token`, `private-key`, `jwt` and `connection-string`.** I file che finiscono in `.example`, `.sample` o
   `.template` sono saltati, tre valori di documentazione AWS sono ammessi e `secretScan: false`
   spegne tutti i rilevatori. Un segreto in un altro formato passa.

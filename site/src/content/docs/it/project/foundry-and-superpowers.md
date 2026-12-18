@@ -146,7 +146,7 @@ Ogni sottosezione dice che cosa la skill fa fare all'agente, quando scatta, che 
 
 **Pianificato.** M94: una skill `verify-completion` e un gate a ricevute. I criteri di uscita richiedono che un'esecuzione di solo lint seguita da "tutti i test passano" sia bloccata, che un'esecuzione dei test prima dell'ultima modifica sia bloccata, che un subagent che restituisce un'affermazione di completamento senza ricevuta verificata sia fermato a `SubagentStop` e che un progetto senza stack riconosciuto stampi "verify profile: not detected".
 
-**Differenza di meccanismo.** È l'unica differenza che esiste oggi nel codice: un hook nega l'affermazione, mentre superpowers chiede al modello di seguire una skill. L'hook ha dei limiti. Confronta un elenco fisso di frasi di completamento e di nomi di runner, non controlla che il comando sia adatto all'affermazione né che sia stato eseguito dopo l'ultima modifica e copre solo la sessione principale. M94 punta a questi limiti.
+**Differenza di meccanismo.** È l'unica differenza che esiste oggi nel codice: un hook nega l'affermazione, mentre superpowers chiede al modello di seguire una skill. L'hook chiede una ricevuta di verifica: un comando del tipo dichiarato, letto per intero, eseguito nel progetto dopo l'ultima modifica, terminato, con un output che non contraddice il successo, sulla sessione principale e sui subagenti. Non giudica se i test coprono la modifica.
 
 **Senza superpowers oggi.** Tieni l'hook e la checklist in sei punti. Perdi la tabella affermazione-prova e l'elenco delle razionalizzazioni.
 

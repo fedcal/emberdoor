@@ -15,6 +15,37 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
 
 ## [Unreleased]
 
+### Changed
+
+- **The completion gate asks for a verification receipt** (M94). `stop-verify` rebuilds a `receipt.v1` from the
+  transcript and git on `Stop` and `SubagentStop`. A claim stands only when a command of the claimed kind
+  exited 0 after the last edit of the turn, edits made through the shell or an MCP tool included. A turn that
+  edits code claims completion whatever its wording. `verify.gate: "phrase"` keeps the old phrase match.
+- **Only positive evidence counts.** The command must be one the gate reads in full (one simple command, or a
+  list whose exit status is the check's), run in the project, finished, with no option that skips tests,
+  filters them to nothing or ignores failures. Output that contradicts a pass (a failed count above 0, no test
+  run, every test skipped, nothing from a runner that always prints) is not a pass. The refusal says why and
+  what would count.
+- **What a verification command is no longer depends on a list of known stacks.** Declared `verify.profiles`
+  come first, then a recognised stack, then the steps the project's CI runs. A CI step that is not a check
+  (`terraform init`, `./configure`) never backs a claim. `foundry doctor` reports an undetected profile as a
+  note saying what the gate will do and what it accepts.
+
+### Fixed
+
+- **A test run moved to the background passed for a finished one** (W-91). A result with `backgroundTaskId`, a
+  background notice in any wording, an interrupted, timed-out or empty result is no evidence.
+- Runs the gate credited without reading them: lists under `set -e`, escaped quotes, `bash -n`, `cd ~/other`,
+  here-documents fed to a shell, nested substitutions, `make -i`, `-Dmaven.test.failure.ignore`,
+  `go test -run=^$`, `pytest --collectonly`, a line ending in a backslash or a bare redirection.
+- Writes the gate did not see: `git restore <file>`, `npm run format`, `npm pkg set`, MCP tools that write a
+  path, PowerShell `[IO.File]::Write…`, a long interpreter script, and the writes of an interrupted call.
+- Honest work refused: a documentation edit after a passing run, a refusal bound that failed for some agent
+  ids, a sibling worktree or a planted `.git` taken for the project, paths compared without case or drive
+  letter.
+- A secret in a command or a "not verified" statement was stored in the receipt; values are now masked.
+- A claim and a long message no longer take quadratic time; every claim match in the message is read.
+
 ## [0.3.4] — 2026-12-18
 
 ### Added

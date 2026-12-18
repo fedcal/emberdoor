@@ -270,31 +270,21 @@ There is no per-rule override. Raise `handoffSummaryTokenBudget` in `.foundry/co
 
 ## Gate: verify before claiming
 
-`Stop`, no matcher. Active when `verifyOnStop` is `true` and `enforcement` is not `off`.
+`Stop` and `SubagentStop`, no matcher. Active when `verifyOnStop` is `true` and `enforcement` is not `off`. The [gate page](/foundry/en/reference/gates/verify-before-claiming/) states the full rule and its limits.
 
-The hook does nothing unless the last assistant message contains a completion claim: *all tests
-pass*, *tests are passing*, *everything works*, *it works now*, *fixed the bug*, *fixed the issue*,
-*build is green*, *build passing*, *verified*, *ready to merge*, *ready to ship*, *ready to
-deploy*, *fully working*, *done and tested*.
+The hook rebuilds a `receipt.v1` from the end of the transcript and from git; the agent cannot assert a command it did not run. A turn is a completion claim when its last message makes a known claim (tests pass, build green, lint clean, types clean, fixed, ready to merge), or, whatever the wording, when the turn edited a file that is not documentation (`verify.unrecognised: "claim"`).
 
-If it does, the hook reads at most the last 400 lines of the transcript — stopping at the user
-message that opened the turn — looking for a `Bash` call matching a verification pattern: `npm`,
-`pnpm`, `yarn`, `mvn`, `gradle`, `cargo` or `make` combined with `test`, `verify`, `check`, `build`,
-`lint`, `e2e` or `ci`; or `pytest`, `go test`, `dotnet test`, `ng test`, `bun test`, `node --test`,
-`./gradlew`, `./mvnw` or `npx jest|vitest|playwright` on its own. A command that merely echoes,
-greps or commits the name of a runner is excluded, and a call whose `tool_result` came back with
-`is_error: true` — a failed run, or one the user rejected at the permission prompt — is not
-evidence.
+The claim stands only when, for each kind claimed, a command of a required kind (`verify.claims`) ran with positive evidence:
 
-```
-Foundry gate `verify-before-claiming`: this turn states the work is complete or passing, but no
-test, build or lint command completed successfully in it.
-Run the project verification command and report its real output — including failures — or restate
-the claim as unverified.
-```
+- the gate reads the command in full: one simple command, or a list whose exit status is the check's;
+- it ran in the project, after the last edit of the turn, edits made through the shell or an MCP tool included;
+- it finished: a result moved to the background, interrupted, timed out or empty is not a pass;
+- it has no option that skips tests, filters them to nothing or ignores failures;
+- its output does not contradict a pass: no failed count above 0, a run of at least one test that was not skipped.
 
-If the transcript cannot be read, the hook returns no opinion. It never blocks on missing evidence
-of evidence.
+Anything else is not verified. The refusal names the command, says why it does not count, and what would.
+
+If the transcript cannot be read, the hook gives no opinion and records `gate_could_not_measure`.
 
 Disable with `"verifyOnStop": false` in `.foundry/config.json`.
 
@@ -407,7 +397,7 @@ Paths are relative to the project root. "Metric" means one line appended to `.fo
 | `lateral-inject.mjs` | `data/lateral-pilot.json`, the protocol card | context on stdout; nothing unless `lateral.enabled` is `true` |
 | `subagent-firewall.mjs` | the subagent's last message | metric `subagent_return` (agent, estimated tokens) |
 | `strike-check.mjs` | the subagent's last message, `data/lateral-pilot.json` | metric `strike_trace` |
-| `stop-verify.mjs` | the last 400 lines of the transcript | metric `gate_blocked` (`verify-before-claiming`) |
+| `stop-verify.mjs` | the last 64 KiB of the transcript, up to 4 MiB before it blocks | metric `gate_blocked` (`verify-before-claiming`) |
 | `precompact-persist.mjs` | nothing | plain text on stdout, handed to the compaction summariser |
 | `session-end.mjs` | `.foundry/metrics/` usage events, `tokenBudgets` | metric `session_end`, with `budgetWarnings` when a budget is exceeded; the same warning on stderr |
 | `model-switch.mjs` | the `PostModelSwitch` payload | metric `model_switch` |

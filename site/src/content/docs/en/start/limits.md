@@ -47,16 +47,18 @@ Generated from the pages under [Gates](/foundry/en/reference/gates/). A rule wit
 
 ## What the completion gate does not prove
 
-`verify-before-claiming` (`hooks/stop-verify.mjs`) proves one thing: a Bash command shaped like a test, build or lint run completed without an error result earlier in the same turn. It does not prove:
+`verify-before-claiming` (`hooks/stop-verify.mjs`) proves one thing: for each kind of claim, a command of the kind it needs ran in the project after the last edit of the turn, in a form the gate reads in full, finished, and exited 0 with output that does not contradict a pass. The [gate page](/foundry/en/reference/gates/verify-before-claiming/) states the rule. It does not prove:
 
-- **That the tests are the relevant ones.** Any matching command counts, so `npm run lint` satisfies a claim about a bug fix. It cannot tell whether the tests cover the change.
-- **That the full suite ran.** A single-file run counts.
-- **That every requirement is covered.** It reads no requirement, ticket or diff.
-- **That the run came after the last edit.** The gate walks back to the user message that opened the turn and accepts any successful verification command in it, including one that ran before later edits.
-- **Claims in other languages.** The claim pattern is an English regular expression, case-insensitive, over these phrases: `all tests pass`, `tests are passing`, `everything works`, `it works now`, `fixed the bug`, `fixed the issue`, `build is green`, `build green`, `build is passing`, `build passing`, `verified and working`, `verified and passing`, `verified that it works`, `verified that they pass`, `verified that everything works`, `ready to merge`, `ready to ship`, `ready to deploy`, `fully working` and `done and tested`. "Done." and a claim written in Italian do not trigger it.
-- **Runners it does not recognise.** It matches `npm`, `pnpm`, `yarn`, `mvn`, `gradle`, `cargo` and `make` followed by `test`, `verify`, `check`, `build`, `lint`, `e2e` or `ci`, plus `pytest`, `go test`, `dotnet test`, `ng test`, `bun test`, `node --test`, `./gradlew`, `./mvnw`, `jest`, `vitest` and `playwright`. A `bazel`, `tox`, `rspec` or `swift test` run does not count. A command that starts with `echo`, `grep`, `cat` or a read-only `git` subcommand never counts.
+- **That the tests are the relevant ones.** Any test command of the project counts, a single-file run included. It cannot tell whether the tests cover the change.
+- **That every requirement is covered.** It reads no ticket or diff; acceptance criteria count only when a `requirement.v1` is linked to the receipt.
+- **Writes it cannot see.** A child process that writes a file the command line does not name; an edit another agent made through the Agent tool, which the session's own transcript does not show; an MCP tool whose input names no path.
+- **What counts as a check, when the project does not declare it.** Without `verify.profiles`, the project's manifest scripts and CI workflows decide it, and an agent that can edit them can change it. `.foundry/config.json` is the only write-gated source.
+- **Large outputs.** It judges the preview the transcript keeps, not an output Claude Code saved to a file.
+- **Stacks with no data.** Flutter, Dart and sbt have no entry in `data/stacks.json`: declare their commands in `verify.profiles`, or their CI steps are what counts.
+- **Options with no rule.** Options that skip tests, filter them to nothing or ignore failures are read through a general pattern and a table. A runner option outside both is not recognised, and the output check is the only net.
+- **A live session on Windows or with PowerShell.** The path rules (drive letters, case, both separators) and the PowerShell write rules are tested with recorded payloads, not in a live session.
 
-It reads the last 400 transcript lines, abstains when the transcript cannot be read, and steps aside on a turn that is already a continuation of an earlier block.
+It reads the last 64 KiB of the transcript, and up to 4 MiB before it blocks. A claim whose run lies further back is recorded as could-not-measure, not blocked. An unreadable transcript gives no opinion and a `gate_could_not_measure` metric. It refuses a stop at most twice in a turn, then releases it with a `completed` receipt and a warning. `verify.gate: "phrase"` selects the gate this one replaced, which has none of these rules.
 
 ## When a hook cannot run
 
@@ -106,15 +108,6 @@ Each limit below names where the behaviour is documented.
   states the exact conditions. See [Gates](/foundry/en/concepts/gates/).
 - **Skill-injected commands.** Commands a skill injects while it loads run ungated on Claude Code older than 2.1.332. From 2.1.332, `hooks.json` registers `PreSkillShellCommand` with a `Bash` and a `PowerShell` matcher, and `PreToolUse` with the same two matchers, all running `guard-bash.mjs`. A command run through the PowerShell tool is judged by the same nine Bash rules. See [Hooks](/foundry/en/reference/hooks/).
 - **An older Claude Code is reported, not fixed.** Foundry cannot make an old version run a protection. It tells you: `foundry doctor` prints `protection INACTIVE on Claude Code <version>` and exits 1, and the session-start hook names the gap once per session. By default it only tells (`runtime.unsupported: "warn"`); it denies calls only at `"block"`. The version is read from `AI_AGENT`, a variable Claude Code sets but does not document, measured in a hook on 2.1.339 only, and otherwise from `claude --version`, which is the `claude` on PATH and may not be the running session. When neither answers the result is could-not-measure, not a named gap. Between 2.1.332 and 2.1.336 `foundry doctor` exits 2, because the headless behaviour of `ask` was measured on 2.1.337 only. See [Compatibility](/foundry/en/reference/compatibility/#the-preflight).
-- **A command in the background can pass for a finished one.** Claude Code moves a command to the background
-  when it reaches its timeout, when you ask, or to deliver a message, and the result carries no error.
-  The completion-claim gate accepts such a test run as if it had passed, as reproduced on 2026-12-17
-  with a hand-written payload. If a claim of passing tests matters, look at the test output itself.
-- **The completion-claim gate is narrow.** It fires only on a fixed list of claim phrases, so a
-  bare "Done." passes. It accepts any test, build or lint command that did not return an error in
-  that turn, so a passing lint satisfies it. It reads at most the last 400 transcript lines, and it
-  abstains when the transcript cannot be read. It cannot tell whether the tests that ran cover the
-  change. See [Gates](/foundry/en/concepts/gates/).
 - **The secret gate covers ten formats: `aws-access-key`, `aws-secret-key`, `github-token`, `anthropic-key`, `openai-key`, `stripe-key`, `slack-token`, `private-key`, `jwt` and `connection-string`.** Files ending `.example`, `.sample` or `.template` are
   skipped, three AWS documentation values are allowlisted, and `secretScan: false` turns every
   detector off. A secret in another format passes.
