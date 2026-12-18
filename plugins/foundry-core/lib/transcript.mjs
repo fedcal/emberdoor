@@ -80,7 +80,9 @@ function textOf(content) {
 }
 
 /** The notices of Claude Code for a command that went to the background (2.1.339 to 2.1.352), anywhere in the text. */
-const BACKGROUND = /^Command (?:running in background with ID: |was manually backgrounded by user with ID: |was moved to the background \(ID: |did not complete within its \d{1,7}(?:ms|s|m) timeout and was moved to the background \(ID: )/m;
+const BACKGROUND = /^Command (?:running in background|was manually backgrounded|was moved to the background|did not complete within its [^\n]{0,40}timeout)/m;
+/** An error result of a call that ran and was cut short: by the user, or by its time limit. */
+const CUT_SHORT = /^\s*(?:\[Request interrupted by user|Command timed out after )/;
 const MAX_OUTPUT = 256 * 1024;
 
 /**
@@ -103,7 +105,8 @@ function outcome(result, structured, input) {
   }
   const m = /^(?:Error: )?Exit code (\d+)/.exec(output);
   if (m) return { ran: true, exitCode: Number(m[1]), output, unproved: null };
-  // An error with no exit code was refused before it ran; one the runtime records as interrupted ran, and may have written.
+  // An error with no exit code was refused before it ran; one that was interrupted or timed out ran, and may have written.
+  if (!unproved && CUT_SHORT.test(output)) unproved = 'interrupted';
   return unproved ? { ran: true, exitCode: null, output, unproved } : { ran: false, exitCode: null, output, unproved: null };
 }
 

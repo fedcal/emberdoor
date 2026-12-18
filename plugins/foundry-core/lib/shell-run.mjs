@@ -158,7 +158,8 @@ function writesOf(seg, state, data) {
   if (REMOVERS.has(seg.name) || branchy) {
     const named = new Set(seg.args.filter((a, i) => /^-[bBcC]$|^--orphan$/.test(seg.args[i - 1] ?? '')));
     files = files.filter((t) => (hasExtension(t) && !VERSION_LIKE.test(t) && !named.has(t)) || seg.found.includes(t));
-    soft = branchy && !(named.size && seg.operands.length <= 2); // `git checkout -b x` makes a branch and changes no file
+    // A branch switch changes files without naming them (soft); `git restore src/a.js` names its file (an edit); `git checkout -b x` changes none.
+    soft = branchy && !files.length && !(named.size && seg.operands.length <= 2);
   }
   if (IN_PLACE.has(seg.name)) {
     // The script of `sed -i 's/a/b/' file` is an operand too, and not a file.
@@ -210,7 +211,9 @@ export function commandEvents(line, ctx = {}) {
     }
   }
   // Default deny: what the reader cannot follow makes every command of the line prove nothing.
-  let construct = plain.hazard !== null || start.construct === true || meta.some((m) => m.pre || ['(', ')', '`'].includes(m.end))
+  // A redirection with no target is a syntax error the shell reports however it is recorded.
+  const dangling = segments.some((ws) => /^(?:\d*|&)>{1,2}[|!]?$/.test(ws.at(-1) ?? ''));
+  let construct = plain.hazard !== null || dangling || start.construct === true || meta.some((m) => m.pre || ['(', ')', '`'].includes(m.end))
     || heads.some((h) => h.compound) || segs.some((sg, k) => (REWIRES.has(sg.name) && !activates(sg) && !(sg.name === 'exit' && failsLine(sg) && meta[k - 1]?.end === '||')) || COMPOUND.has(sg.name));
   const state = {
     errexit: start.errexit === true, pipefail: start.pipefail === true,

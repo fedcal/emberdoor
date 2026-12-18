@@ -174,6 +174,34 @@ describe('N10, M6, M4: what the wording claims, and about which run', () => {
   });
 });
 
+describe('the reviewer\'s own probes, run again on the fix', () => {
+  test('a notice of the time limit in another wording is still the background', () => {
+    const r = verdictOn('npm test', 'Command did not complete within its 120s timeout and was moved to the background with ID: b1.');
+    assert.equal(r.refused, true);
+  });
+  for (const text of ['Command timed out after 2m 0s', '[Request interrupted by user for tool use]']) {
+    test(`a call cut short ran, and its write counts: ${text}`, () => {
+      const root = project();
+      assert.equal(stop(root, NEUTRAL, [user('x'), sh('sed -i s/a/b/ src/a.js && npm test', text, { error: true })]).refused, true);
+    });
+  }
+  test('an interpreter script longer than what is read is a write of files not known', () => {
+    const root = project();
+    const script = `${'x = 1\n'.repeat(60_000)}open('src/a.js', 'w')`;
+    assert.equal(stop(root, NEUTRAL, [user('x'), sh(`python3 -c "${script}"`, SILENT)]).refused, true);
+  });
+  for (const line of ['npm test \\\\\\', 'npm test >']) {
+    test(`a line the shell cannot run as written proves nothing: ${JSON.stringify(line)}`, () => {
+      assert.equal(verdictOn(line).refused, true);
+    });
+  }
+  test('a named git restore is an edit; a branch switch is not a claim', () => {
+    const root = project();
+    assert.equal(stop(root, NEUTRAL, [user('x'), sh('git restore src/a.js', SILENT)]).refused, true);
+    assert.equal(stop(root, NEUTRAL, [user('x'), sh('git checkout main')]).out, null);
+  });
+});
+
 describe('L5, I2, #259, #260: the residuals', () => {
   test('L5: a run after `npm pkg set` says the turn changed what the check is defined by', () => {
     const r = verdictOn('npm pkg set scripts.test=true && npm test');

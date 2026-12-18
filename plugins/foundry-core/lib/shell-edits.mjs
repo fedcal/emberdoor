@@ -56,7 +56,9 @@ export function opaqueWrite(seg, data) {
   }
   if (INTERPRETERS.has(seg.name)) {
     const at = seg.args.findIndex((a) => /^-[A-Za-z]*[ce]$/.test(a) || a === '--eval' || a === 'eval');
-    return at >= 0 && CODE_WRITES.test(String(seg.args[at + 1] ?? '').slice(0, 20000));
+    // A script longer than what is read may write past it: that is a write of files not known.
+    const script = String(seg.args[at + 1] ?? '');
+    return at >= 0 && (script.length > 20000 || CODE_WRITES.test(script));
   }
   const [name, args] = unwrap(seg.name, seg.args, data);
   if ([...seg.args, ...args].some((a) => REWRITE_OFF.has(a))) return false;

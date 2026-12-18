@@ -66,7 +66,7 @@ export function plainLine(raw, { shell = 'bash' } = {}) {
     const here = stack[stack.length - 1];
     if (ch === escape) {
       if (s[i + 1] === '\n') { i += 1; continue; } // the line goes on
-      if (!posix && here.kind === 'top' && s[i + 1] === undefined) { problem('a line that ends in an escape'); break; }
+      if (here.kind === 'top' && s[i + 1] === undefined) { problem('a line that ends in an escape'); break; }
       // PowerShell: the escaped character is text, so it must not act as a quote or a separator below.
       put(posix ? ch + (s[i + 1] ?? '') : /[\w./:-]/.test(s[i + 1] ?? '') ? s[i + 1] : '_');
       i += 1;
