@@ -17,8 +17,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readHookInput, projectRoot, config, addContext, noOpinion, foundryInitialised, validate, loadSchema, recordMetric } from '../lib/foundry.mjs';
-import { readReceipts, receiptProblems } from '../lib/receipt.mjs';
+import { readHookInput, projectRoot, policyChain, config, addContext, noOpinion, foundryInitialised, validate, loadSchema, recordMetric } from '../lib/foundry.mjs';
+import { readReceipts, receiptProblems, receiptFile } from '../lib/receipt.mjs';
 import { evaluate } from '../lib/receipt-build.mjs';
 
 const GATE = 'verify-before-claiming';
@@ -29,7 +29,10 @@ const MAX_MESSAGE = 2000;
 const clean = (v, max = MAX_FIELD) => String(v ?? '').replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
 
 const input = await readHookInput();
-const root = projectRoot(input.cwd);
+// A directory with a `.git` of its own inside the project (`mkdir -p x/.git && cd x`) must not switch the
+// gate off: the nearest initialised project above it governs (review finding I2).
+const nearest = projectRoot(input.cwd);
+const root = foundryInitialised(nearest) ? nearest : policyChain(input.cwd).find((d) => foundryInitialised(d)) ?? nearest;
 if (!foundryInitialised(root)) noOpinion();
 const cfg = config(root);
 if (!cfg.verifyOnStop || cfg.enforcement === 'off' || cfg.verify.gate === 'phrase' || cfg.verify.subagents === false) noOpinion();
@@ -65,11 +68,14 @@ if (!derived) {
     && schema.schema && validate(schema.schema, receipt, { schemaDir: SCHEMAS }).length === 0 && receiptProblems(receipt).length === 0;
   // Only a regular file marks a receipt as relayed: a directory put in its place does not.
   const marked = (file) => { try { return fs.lstatSync(`${file}.relayed`).isFile(); } catch { return false; } };
-  const pending = readReceipts(root, input.session_id).filter((r) => genuine(r) && !['verified', 'accepted'].includes(r.receipt.state) && !marked(r.file));
-  pending.sort((a, b) => Number(b.slot === returned) - Number(a.slot === returned));
+  // The marker an agent could leave for itself does not hide the agent that just returned (#260).
+  const own = returned ? receiptFile(root, input.session_id, returned) : null;
+  const isOwn = (r) => own !== null && r.file === own;
+  const pending = readReceipts(root, input.session_id).filter((r) => genuine(r) && !['verified', 'accepted'].includes(r.receipt.state) && (isOwn(r) || !marked(r.file)));
+  pending.sort((a, b) => Number(isOwn(b)) - Number(isOwn(a)));
   for (const { receipt, slot, file } of pending.slice(0, 5)) {
     const what = receipt.state === 'blocked' ? receipt.reason : 'it stopped without running a verification command after its last edit';
-    lines.push(`> ${clean(receipt.agent ?? 'subagent', 80)} (${clean(slot, 80)}${slot === returned ? ', the agent that just returned' : ''}): ${clean(receipt.state, 20)} — ${clean(what)}`);
+    lines.push(`> ${clean(receipt.agent ?? 'subagent', 80)} (${clean(file === own ? returned : slot, 80)}${file === own ? ', the agent that just returned' : ''}): ${clean(receipt.state, 20)} — ${clean(what)}`);
     told.push(file);
   }
 }

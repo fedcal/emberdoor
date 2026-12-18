@@ -36,7 +36,13 @@ const MCP_FILE_WRITE = /^mcp__[\w-]+__(?:(?:write|edit|create|append|patch|updat
 // A file name reaches a receipt, a refusal and the parent's context: one line, bounded.
 // eslint-disable-next-line no-control-regex
 const fileName = (f) => String(f).replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]+/g, ' ').slice(0, 300);
-const isEditTool = (name) => EDIT_TOOLS.has(name) || MCP_FILE_WRITE.test(name);
+// Any other MCP tool whose name says it writes and whose input names a path (review finding N9);
+// a tool that also names an owner or a repository writes somewhere else (an issue, a pull request).
+const MCP_WRITE_VERB = /^mcp__[\w-]+__(?:[a-z]+_)*(?:write|edit|create|append|patch|update|save|replace|insert|move|rename|delete|remove)(?:_[a-z]+)*$/i;
+const PATH_KEYS = ['file_path', 'notebook_path', 'path', 'filePath', 'filename', 'relative_path', 'pathInProject', 'destination', 'source', 'file'];
+const pathOf = (input) => PATH_KEYS.map((k) => input?.[k]).find((v) => typeof v === 'string' && v) ?? null;
+const isEditTool = (name, input) => EDIT_TOOLS.has(name) || MCP_FILE_WRITE.test(name)
+  || (MCP_WRITE_VERB.test(name) && pathOf(input) !== null && !['owner', 'repo', 'repository'].some((k) => k in (input ?? {})));
 const scratch = (file, data) => data.scratchPrefixes.some((p) => String(file).replace(/\\/g, '/').startsWith(p));
 
 /**
@@ -96,7 +102,9 @@ function outcome(result, structured, input) {
     return { ran: true, exitCode: unproved ? null : 0, output, unproved, silent: NO_OUTPUT.test(output) };
   }
   const m = /^(?:Error: )?Exit code (\d+)/.exec(output);
-  return m ? { ran: true, exitCode: Number(m[1]), output, unproved: null } : { ran: false, exitCode: null, output, unproved: null };
+  if (m) return { ran: true, exitCode: Number(m[1]), output, unproved: null };
+  // An error with no exit code was refused before it ran; one the runtime records as interrupted ran, and may have written.
+  return unproved ? { ran: true, exitCode: null, output, unproved } : { ran: false, exitCode: null, output, unproved: null };
 }
 
 /** Hook feedback of this gate, written by the runtime (not by the agent) when it refused a stop. */
@@ -180,11 +188,11 @@ export function turnEvents(lines, { data, profiles = null, checks = null, root =
   let outside = 0;
   for (const { call, at, cwd: dir, result } of calls.reverse()) {
     const end = outcome(result?.block, result?.structured, call.input);
-    if (isEditTool(call.name)) {
+    if (isEditTool(call.name, call.input)) {
       // A rejected or failed edit changed nothing. One with no recorded result is counted: the
       // conservative reading of a file that may have changed.
       if (result?.block?.is_error === true) continue;
-      const file = call.input?.file_path ?? call.input?.notebook_path ?? call.input?.path ?? call.input?.filePath ?? call.input?.filename ?? null;
+      const file = pathOf(call.input);
       // A scratch file, a blackboard artifact or a file of another project is not this project's code.
       if (typeof file === 'string' && ignoredTarget(file, root, data, { places, cwd: dir })) {
         if (places && !places.place(file, dir).inside && !scratch(file, data)) outside += 1;
@@ -208,7 +216,7 @@ export function turnEvents(lines, { data, profiles = null, checks = null, root =
       const unproved = part.masked ? part.maskedBy : end.unproved ?? (verdict.problem ? 'contradicted' : null);
       events.push({
         type: 'run', kind: part.kind, runner: part.runner, command: part.command, masked: unproved !== null, maskedBy: unproved, at,
-        exitCode: part.masked || end.unproved ? null : end.exitCode,
+        exitCode: part.masked || end.unproved || verdict.unknown ? null : end.exitCode,
         contradiction: verdict.problem,
         env: part.env ?? [],
         tests: part.runner ? verdict.tests ?? null : null,

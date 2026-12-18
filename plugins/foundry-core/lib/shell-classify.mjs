@@ -171,7 +171,8 @@ export function environmentFlaw(variables, words, name, ctx) {
     let held = option ? [`--${option[1].toLowerCase().replace(/_/g, '-')}=${value}`] : value.slice(0, 4000).split(/\s+/).filter(Boolean).slice(0, 200);
     // MAKEFLAGS=n: make reads a first word without a dash as a bundle of short options.
     if (tool === 'make' && /^[A-Za-z]{1,20}$/.test(held[0] ?? '')) held = [`-${held[0]}`, ...held.slice(1)];
-    const f = optionFlaw(option ? 'npm' : tool ?? name, held, ctx.data);
+    // A name that only looks like options (TEST_FLAGS) is read with the rules for every tool, not with this tool's table.
+    const f = optionFlaw(option ? 'npm' : tool ?? name, held, ctx.data, { own: Boolean(option || tool) });
     if (f === 'neutral') return f;
     flaw = flaw ?? f;
   }

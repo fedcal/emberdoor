@@ -125,6 +125,8 @@ describe('SubagentStop and the relay, with the captured payloads (#215)', () => 
     const relayed = runHook('receipt-relay.mjs', post, root);
     assert.equal(relayed?.hookSpecificOutput?.hookEventName, 'PostToolUse');
     assert.match(relayed.hookSpecificOutput.additionalContext, new RegExp(`${sub.agent_id}, the agent that just returned`));
-    assert.equal(runHook('receipt-relay.mjs', post, root), null, 'told once');
+    // The agent that returned is named every time, whatever marker sits beside its receipt: a marker
+    // an agent can write must not hide its own refusal (#260). Other agents' receipts are told once.
+    assert.match(runHook('receipt-relay.mjs', post, root)?.hookSpecificOutput?.additionalContext ?? '', new RegExp(`${sub.agent_id}, the agent that just returned`));
   });
 });

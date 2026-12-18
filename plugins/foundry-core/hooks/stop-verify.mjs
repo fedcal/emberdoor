@@ -19,7 +19,7 @@
  * `gate_could_not_measure` metric records that nothing was checked.
  */
 import { createHash } from 'node:crypto';
-import { readHookInput, projectRoot, config, decide, emit, noOpinion, recordMetric, foundryInitialised } from '../lib/foundry.mjs';
+import { readHookInput, projectRoot, policyChain, config, decide, emit, noOpinion, recordMetric, foundryInitialised } from '../lib/foundry.mjs';
 import { phraseGate } from '../lib/verify-phrase.mjs';
 import { evaluate } from '../lib/receipt-build.mjs';
 import { readReceipt, MAX_BLOCKS, writeReceipt } from '../lib/receipt.mjs';
@@ -28,7 +28,10 @@ const GATE = 'verify-before-claiming';
 
 const input = await readHookInput();
 const event = input.hook_event_name === 'SubagentStop' ? 'SubagentStop' : 'Stop';
-const root = projectRoot(input.cwd);
+// A directory with a `.git` of its own inside the project (`mkdir -p x/.git && cd x`) must not switch the
+// gate off: the nearest initialised project above it governs (review finding I2).
+const nearest = projectRoot(input.cwd);
+const root = foundryInitialised(nearest) ? nearest : policyChain(input.cwd).find((d) => foundryInitialised(d)) ?? nearest;
 if (!foundryInitialised(root)) noOpinion();
 const cfg = config(root);
 if (!cfg.verifyOnStop || cfg.enforcement === 'off') noOpinion();

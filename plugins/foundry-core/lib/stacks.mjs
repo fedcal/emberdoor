@@ -94,7 +94,8 @@ export function projectChecks(root, data = loadStacks()) {
         seen.add(command);
         const tokens = new Set(command.toLowerCase().split(/[^a-z0-9-]+/).flatMap((t) => [t, ...t.split('-')]));
         // A step proves what it does: `terraform init`, `./configure` or `kubectl apply -f test.yaml` is not a test (review finding N5).
-        if ([...tokens].some((w) => data.notChecks_?.has(w))) continue;
+        const named = new Set([seg.name, ...seg.operands.slice(0, 2)].join(' ').toLowerCase().split(/[^a-z0-9-]+/).flatMap((w) => [w, ...w.split('-')]));
+        if ([...named].some((w) => data.notChecks_?.has(w))) continue;
         const kind = KINDS.find((k) => (words[k] ?? []).some((w) => tokens.has(w))) ?? 'check';
         checks.push({ name: seg.name, raw: headOf(ws).raw, args: seg.args, kind, command, source });
       }

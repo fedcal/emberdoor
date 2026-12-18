@@ -1320,7 +1320,7 @@
         "--question",
         "--touch",
         {
-          "re": "^-[A-Za-z]{0,20}[inqt][A-Za-z]{0,20}$"
+          "re": "^-[BdehikLnpqrRsStvw]{0,20}[inqt]"
         },
         {
           "re": "^(?:SHELL|MAKESHELL)="
@@ -1332,7 +1332,7 @@
         "--question",
         "--touch",
         {
-          "re": "^-[A-Za-z]{0,20}[inqt][A-Za-z]{0,20}$"
+          "re": "^-[BdehikLnpqrRsStvw]{0,20}[inqt]"
         },
         {
           "re": "^(?:SHELL|MAKESHELL)="
@@ -1545,8 +1545,7 @@
     "drawio",
     "excalidraw",
     "log",
-    "csv",
-    "txt"
+    "csv"
   ],
   "nonCodeNames": [
     "readme",
@@ -1566,7 +1565,8 @@
     ".dockerignore",
     ".npmignore",
     ".prettierignore",
-    ".eslintignore"
+    ".eslintignore",
+    "codeowners"
   ],
   "rewriters": [
     [
@@ -1640,6 +1640,22 @@
     ],
     [
       "mix",
+      "format"
+    ],
+    [
+      "npm",
+      "format"
+    ],
+    [
+      "pnpm",
+      "format"
+    ],
+    [
+      "yarn",
+      "format"
+    ],
+    [
+      "bun",
       "format"
     ]
   ],

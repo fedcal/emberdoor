@@ -18,10 +18,10 @@ const DELIMITER = /^<<(-?)[ \t]{0,64}(?:'(\w{1,64})'|"(\w{1,64})"|\\(\w{1,64})|(
 /**
  * @param {string} raw
  * @param {{shell?: 'bash'|'powershell'}} [options]
- * @returns {{text: string, bodies: string[], inner: string[], hazard: string|null}}
+ * @returns {{text: string, bodies: string[], quoted: boolean[], inner: string[], hazard: string|null}}
  * text: the line without comments, continuations, here-document bodies and substitutions (each
  * substitution leaves one SUBST character); with a hazard, the line as it was. bodies: the
- * here-documents, in order. inner: the text inside each outermost substitution, which can still
+ * here-documents, in order; quoted: whether each delimiter was quoted, so that no substitution in it runs. inner: the text inside each outermost substitution, which can still
  * write a file.
  */
 export function plainLine(raw, { shell = 'bash' } = {}) {
@@ -29,6 +29,7 @@ export function plainLine(raw, { shell = 'bash' } = {}) {
   const posix = shell !== 'powershell';
   const escape = posix ? '\\' : '`';
   const bodies = [];
+  const quoted = [];
   const inner = [];
   let out = '';
   let hazard = null;
@@ -38,7 +39,7 @@ export function plainLine(raw, { shell = 'bash' } = {}) {
   /** Skip the bodies that start after the newline at `i`; returns the index of the last character consumed. */
   const skipBodies = (i) => {
     let at = i;
-    for (const { word, dash } of waiting) {
+    for (const { word, dash, literal } of waiting) {
       const lines = [];
       for (;;) {
         if (at >= s.length) { problem('a here-document that never ends'); break; }
@@ -49,6 +50,7 @@ export function plainLine(raw, { shell = 'bash' } = {}) {
         lines.push(line);
       }
       bodies.push(lines.join('\n'));
+      quoted.push(literal);
     }
     waiting = [];
     return at;
@@ -102,7 +104,7 @@ export function plainLine(raw, { shell = 'bash' } = {}) {
       if (s[i + 2] === '<') { put('<<<'); i += 2; wordStart = true; continue; }
       const m = DELIMITER.exec(s.slice(i, i + 140));
       if (!m || !ENDS_WORD.has(s[i + m[0].length])) { problem('a here-document'); break; }
-      waiting.push({ word: m[2] ?? m[3] ?? m[4] ?? m[5], dash: m[1] === '-' });
+      waiting.push({ word: m[2] ?? m[3] ?? m[4] ?? m[5], dash: m[1] === '-', literal: m[5] === undefined });
       put('<<EOF');
       i += m[0].length - 1;
       wordStart = false;
@@ -128,5 +130,5 @@ export function plainLine(raw, { shell = 'bash' } = {}) {
   }
   if (!hazard && stack.length > 1) problem(stack.some((c) => c.kind === 'sub') ? 'a substitution that never ends' : 'a quote that never ends');
   if (waiting.length) problem('a here-document that never ends');
-  return { text: hazard ? s : out, bodies, inner, hazard };
+  return { text: hazard ? s : out, bodies, quoted, inner, hazard };
 }

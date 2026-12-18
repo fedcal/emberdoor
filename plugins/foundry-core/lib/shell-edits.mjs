@@ -17,8 +17,6 @@ export function isNonCode(file, data = loadStacks()) {
   const base = path.posix.basename(f).toLowerCase();
   const ext = /\.([a-z0-9]+)$/.exec(base)?.[1];
   if (inList(data.nonCodeNames, base) || inList(data.nonCodeNames, base.replace(/\.(?:txt|md|rst)$/, ''))) return true;
-  // A .txt file is a note, except the ones a build reads: requirements.txt, CMakeLists.txt.
-  if (ext === 'txt' && (/(?:^|\/)(?:src|lib|app|pkg|internal|cmd)\//.test(f) || /^(?:requirements|constraints|cmakelists|dev-requirements|test-requirements)[\w.-]*\.txt$/i.test(base) || /(?:^|\/)requirements\/[^/]+$/i.test(f))) return false;
   // An .mdx page under a source directory is a component, not a note.
   if (ext === 'mdx' && /(?:^|\/)(?:src|app|pages|components)\//.test(f)) return false;
   return Boolean(ext) && (inList(data.docExtensions, ext) || inList(data.nonCodeExtensions, ext));

@@ -375,11 +375,12 @@ describe('stack independence (#213)', () => {
     assert.ok(receipt.limitations.some((l) => /CI runs/.test(l)), 'the receipt says which rule accepted the command');
     assert.ok(receipt.limitations.some((l) => /does not verify a claim/.test(l)));
     assertConforms(receipt);
-    // An explicit claim with the step run before the edit, a failing step, or another command: blocked.
+    // An explicit claim with the step run before the edit, or a failing step: blocked, and the advice
+    // names the configuration — a step of no known kind is never offered as what would verify.
     for (const entries of [[user('fix it'), sh('./quux glorp --strict'), edit('src/a.zb')], [user('fix it'), edit('src/a.zb'), sh('./quux glorp --strict', 3)]]) {
       const blocked = stop(root, CLAIM, entries);
       assert.equal(blocked?.decision, 'block');
-      assert.match(blocked.reason, /quux glorp --strict/);
+      assert.match(blocked.reason, /verify.*profiles/);
     }
   });
 

@@ -89,7 +89,7 @@ export function outputVerdict({ runner, flaw = null, ownOutput = true }, output,
   const positive = (counts?.passed ?? 0) > 0 || ranLines;
   if (counts && !positive) return { tests, problem: counts.skipped > 0 ? 'its output reports that every test was skipped' : 'its output reports that no test ran' };
   if (!positive && data.noTests_.some((re) => re.test(tailOf(text)))) return { tests, problem: 'its output reports that no test ran' };
-  if (empty && spec?.alwaysPrints) return { tests, problem: 'it printed nothing, and this runner always prints a summary' };
+  if (empty && spec?.alwaysPrints) return { tests, problem: 'it printed nothing, and this runner always prints a summary', unknown: true };
   if (flaw === 'may-skip' && !positive) return { tests, problem: 'it was allowed to run no test, and its output does not show a test that ran' };
   return { tests, problem: null };
 }

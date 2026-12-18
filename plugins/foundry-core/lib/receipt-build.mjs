@@ -25,6 +25,7 @@ import { readTail, turnEvents, TAIL_BYTES, TAIL_BYTES_WIDE } from './transcript.
 import { loadStacks, verifyProfile, isNonCode, KINDS } from './stacks.mjs';
 import { MAX_BLOCKS } from './receipt.mjs';
 import { detectDisclaimer, detectClaim, DEFAULT_CLAIM_REQUIRES } from './claims.mjs';
+import { withoutSecrets } from './shown-command.mjs';
 import { testOrder, failFirst, tddDecision, looksLikeBugFix, defectRecords } from './test-order.mjs';
 
 export const GATE = 'verify-before-claiming';
@@ -67,6 +68,7 @@ export function gitState(root) {
   return out;
 }
 
+const ELSEWHERE = /\b(?:on|in) (?:the )?(?:main|master|ci|pipeline|upstream|github actions|the last (?:run|build))\b|\b(?:the )?last (?:ci )?(?:run|build|pipeline)\b|\bsu (?:main|master)\b|\bnella ci\b/i;
 const MANIFEST = /(?:^|\/)(?:package\.json|pyproject\.toml|setup\.cfg|tox\.ini|pytest\.ini|Makefile|pom\.xml|build\.gradle(?:\.kts)?|Cargo\.toml|go\.mod|[\w.-]*(?:jest|vitest|mocha|karma|playwright)[\w.-]*\.config\.\w+)$/;
 
 const MASKED = {
@@ -196,6 +198,11 @@ export function evaluate({ input, root, cfg, now = new Date(), git = true, tddLe
   // "The issue has been fixed upstream": a done-only wording in a whole turn that edited nothing and
   // ran no check is not a claim about work done in this turn.
   if (complete && claim.source === 'lexicon' && claim.kinds.every((k) => k === 'done') && !events.some((e) => e.type === 'edit' || e.type === 'run')) return quiet('silent');
+  // "The last run on main shows the build is green": a claim about another place, in a whole turn that
+  // edited nothing and ran no check, is a report of what someone else ran (review finding M6).
+  if (complete && claim.source === 'lexicon' && !events.some((e) => e.type === 'edit' || e.type === 'run') && ELSEWHERE.test(message.slice(0, 20000))) return quiet('silent');
+  // A claim whose run may lie before the window read, in a window with no edit: nothing here can say (review finding M4).
+  if (!complete && unbacked.length && !events.some((e) => e.type === 'edit') && !runs.length) return quiet('could-not-measure');
   const requires = KINDS.filter((k) => claim.kinds.some((c) => requiresOf[c].includes(k)));
 
   const level = tddLevel ?? cfg.tdd?.level ?? 'warn';
@@ -247,7 +254,7 @@ export function evaluate({ input, root, cfg, now = new Date(), git = true, tddLe
     } else if (disclaimer && unbacked.every((k) => k === 'done')) {
       // The honest answer the block asks for. It is accepted, recorded and never called verified.
       state = 'not-verified';
-      limitations.push(`The agent stated that this work is not verified: "${disclaimer}"`);
+      limitations.push(`The agent stated that this work is not verified: "${withoutSecrets(disclaimer, 300)}"`);
     } else if (priorBlocks >= MAX_BLOCKS) {
       // The gate has had its say: it does not hold a turn hostage.
       state = 'completed';
@@ -258,8 +265,8 @@ export function evaluate({ input, root, cfg, now = new Date(), git = true, tddLe
       blocks = priorBlocks + 1;
       reason = unbacked.map((k) => `claim "${k}": ${why(k, requiresOf[k], runs, lastEdit)}`).join('; ').slice(0, 1900);
       const wanted = KINDS.filter((k) => unbacked.some((c) => requiresOf[c].includes(k)));
-      // Of the checks the CI runs, those of the claimed kind first, then the ones no kind names.
-      const own = [...profile.checks.filter((c) => wanted.includes(c.kind)), ...profile.checks.filter((c) => c.kind === 'check')].slice(0, 3).map((c) => c.command);
+      // Of the checks the CI runs, those of the claimed kind: a step of no known kind cannot verify the claim.
+      const own = profile.checks.filter((c) => wanted.includes(c.kind)).slice(0, 3).map((c) => c.command);
       const known = profile.status === 'project-checks' ? own : wanted.map((k) => profile.commands[k][0]).filter(Boolean);
       advice = known.length
         ? `Run ${known.map((c) => `\`${c}\``).join(' or ')} now, after your last edit, and report its real output — including failures.`

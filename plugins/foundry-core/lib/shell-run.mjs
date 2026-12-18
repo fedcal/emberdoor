@@ -24,6 +24,15 @@ import { projectPlaces, expandPath } from './project-paths.mjs';
 import { shownCommand } from './shown-command.mjs';
 
 // Commands that change what a later word means or what the line's exit status is.
+/** How deep a substitution or a `bash -c` is followed; deeper, it is a write of files not known. */
+const MAX_DEPTH = 3;
+/** Builtins that set variables for every later command, as `export` does. */
+const SETTERS = new Set(['export', 'declare', 'typeset', 'readonly', 'local']);
+/** `[IO.File]::WriteAllText(…)` and the like: .NET writes PowerShell runs without a cmdlet. */
+const DOTNET_WRITE = /\[(?:System\.)?IO\.(?:File|Directory)\]::(?:Write|Append|Create|Copy|Move|Delete|Replace|Open)/i;
+/** Output a redirection writes, not code: a log, a report, a table. Not the files a build reads. */
+const OUTPUT_FILE = /\.(?:log|txt|out|csv|tsv|tap)$/i;
+const BUILD_READS = /(?:^|\/)(?:requirements|constraints|cmakelists|[\w-]*requirements)[\w.-]*\.txt$/i;
 const REWIRES = new Set(['trap', 'alias', 'unalias', 'eval', 'source', '.', 'shopt', 'enable', 'hash', 'exit', 'return', 'logout', 'function']);
 const SHELLS = new Set(['sh', 'bash', 'zsh', 'dash', 'ksh']);
 const SEPARATORS = new Set(['&&', '||', '|']);
@@ -141,6 +150,8 @@ function writesOf(seg, state, data) {
   let targets = [];
   try { targets = writeTargets(seg, { cwd: '' }); } catch { targets = []; }
   let files = NOT_FILES.has(seg.name) ? seg.found : targets.map(([t]) => String(t ?? ''));
+  // `grep … > out.txt`: what a redirection writes to a log or a table is output, not code.
+  files = files.filter((t) => !(seg.found.includes(t) && OUTPUT_FILE.test(t) && !BUILD_READS.test(toPosix(t))));
   let soft = false;
   if (seg.name === 'git' && ['merge', 'pull', 'rebase'].includes(seg.operands[0])) return { files: [UNKNOWN_FILE], soft: true };
   const branchy = seg.name === 'git' && !seg.args.includes('--') && ['checkout', 'switch', 'reset', 'clean', 'restore'].includes(seg.operands[0]);
@@ -177,6 +188,7 @@ export function commandEvents(line, ctx = {}) {
   const { data = loadStacks(), profiles = null, checks = null, root = null, shell = 'bash', depth = 0, start = {} } = ctx;
   const places = ctx.places ?? (root ? projectPlaces(root) : null);
   const home = ctx.home;
+  if (depth > MAX_DEPTH) return [{ type: 'write', file: null }];
   const plain = plainLine(String(line ?? '').slice(0, 200_000), { shell });
   let tokenised;
   try { tokenised = tokenize(plain.text, { dqEscapes: shell !== 'powershell' }); } catch { return []; }
@@ -190,7 +202,10 @@ export function commandEvents(line, ctx = {}) {
     const flat = (s) => String(s).trim().replace(/\s+/g, ' ');
     for (const [kind, commands] of Object.entries(profiles ?? {})) {
       for (const c of commands ?? []) {
-        if (tokenize(String(c)).segments.length > 1 && flat(c) === flat(plain.text)) return [{ type: 'verify', kind, runner: null, command: shownCommand(flat(c).split(' ')), masked: false, maskedBy: null, flaw: null, env: [], ownOutput: true }];
+        if (tokenize(String(c)).segments.length > 1 && flat(c) === flat(plain.text)) {
+          const away = places && !places.place(toPosix(ctx.cwd ?? root ?? '.'), null, { directory: true }).inside;
+          return [{ type: 'verify', kind, runner: null, command: shownCommand(flat(c).split(' ')), masked: Boolean(away), maskedBy: away ? 'elsewhere' : null, flaw: null, env: [], ownOutput: true }];
+        }
       }
     }
   }
@@ -231,13 +246,21 @@ export function commandEvents(line, ctx = {}) {
         const seg = segs[k];
         const ws = segments[k];
         const head = heads[k];
-        if (ws.some((w) => /^<<-?EOF$/.test(w))) {
+        for (const marker of ws) {
+          if (!/^<<-?EOF$/.test(marker)) continue;
           const text = plain.bodies[body] ?? '';
+          const literal = plain.quoted[body] !== false;
           body += 1;
-          // A here-document fed to a shell is a script; fed to an interpreter it may write files.
-          if (SHELLS.has(seg.name)) construct = true;
+          // A here-document fed to a shell is a script: it proves nothing, and what it writes is written.
+          if (SHELLS.has(seg.name)) {
+            construct = true;
+            for (const e of commandEvents(text, { ...ctx, places, depth: depth + 1, cwd: state.cwd })) if (e.type === 'write') written.push(e.file ?? UNKNOWN_FILE);
+          }
+          // Fed to an interpreter it may write files; an unquoted one runs its substitutions wherever it goes.
           if (INTERPRETERS.has(seg.name) && CODE_WRITES.test(text.slice(0, 20000))) written.push(UNKNOWN_FILE);
+          if (!literal && /\$\(|`/.test(text)) written.push(...substitutionWrites(text, { ...ctx, places, depth: depth + 1, cwd: state.cwd }));
         }
+        if (shell === 'powershell' && ws.some((w) => DOTNET_WRITE.test(w))) written.push(UNKNOWN_FILE);
         if (head.replaces) construct = true; // `exec cmd`: the shell ends with it
         if (seg.name === 'set') {
           const f = setFlags(seg.args);
@@ -248,8 +271,8 @@ export function commandEvents(line, ctx = {}) {
           continue;
         }
         // `export PATH=…`, `PATH=…` alone: the variables every later command runs with.
-        if (seg.name === 'export' || (!seg.name && head.variables.length)) {
-          const set = seg.name === 'export' ? seg.args.map((a) => [a.slice(0, a.indexOf('=')), a.slice(a.indexOf('=') + 1)]).filter(([n]) => n) : head.variables;
+        if (SETTERS.has(seg.name) || (!seg.name && head.variables.length)) {
+          const set = SETTERS.has(seg.name) ? seg.args.filter((a) => !a.startsWith('-')).map((a) => [a.slice(0, a.indexOf('=')), a.slice(a.indexOf('=') + 1)]).filter(([n]) => n) : head.variables;
           state.env = [...state.env, ...set];
           continue;
         }
@@ -303,12 +326,19 @@ export function commandEvents(line, ctx = {}) {
         events.push({ ...rest, type: 'verify', masked: by !== null, maskedBy: by });
       }
       // What the same pipeline wrote ran beside the check, so it comes after it; the check's own log is output, not an edit.
-      pushWrites(written.filter((w) => w === UNKNOWN_FILE || !isNonCode(w, data)), softWrite);
+      pushWrites(written.filter((w) => w === UNKNOWN_FILE || !(isNonCode(w, data) || (OUTPUT_FILE.test(w) && !BUILD_READS.test(toPosix(w))))), softWrite);
     }
   }
   // A substitution runs before its command; where that falls among the checks is not read, so its writes come last.
   for (const text of plain.inner) for (const e of commandEvents(text, { ...ctx, places, depth: depth + 1, cwd: state.cwd })) if (e.type === 'write') events.push(e);
   return events;
+}
+
+/** The writes of the substitutions in an unquoted here-document, which run before its command. */
+function substitutionWrites(text, ctx) {
+  const inQuotes = plainLine(`"${text.replace(/["\\]/g, (c) => `\\${c}`)}"`);
+  if (inQuotes.hazard) return [UNKNOWN_FILE];
+  return inQuotes.inner.flatMap((inner) => commandEvents(inner, ctx).filter((e) => e.type === 'write').map((e) => e.file ?? UNKNOWN_FILE));
 }
 
 export { optionFlaw };

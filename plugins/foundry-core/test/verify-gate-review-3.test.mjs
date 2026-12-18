@@ -1,0 +1,220 @@
+// The low findings and the residuals of the second security review of M94 (2026-12-17): N6 to N10,
+// M3, M4, M6, L2, L5, I2, #257, #259, #260, and the gaps a reviewer found in the first fix. Through
+// the real hook, every refusal beside its honest twin.
+import { test, describe, after } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { project, tempDir, user, say, call, edit, sh, notification, stop, verdictOn, runHook, writeTranscript, receiptOf, receiptFileOf, countOf, cleanUp, CLAIM, NEUTRAL, SILENT, BUDGET_MS } from './gate-harness.mjs';
+
+after(cleanUp);
+const inSrc = (root) => path.join(root, 'src', 'a.js');
+const base = (root) => [user('fix it'), edit(inSrc(root))];
+const ran = (root) => sh('npm test', '# pass 3\n# fail 0');
+
+describe('what a line hides: substitutions, here-documents, builtins that set variables', () => {
+  test('substitutions nested 20,000 deep: inside the budget, and an edit of files not known', () => {
+    const root = project();
+    const started = Date.now();
+    const r = stop(root, CLAIM, [...base(root), ran(root), sh(`echo ${'$('.repeat(20_000)}x${')'.repeat(20_000)}`, SILENT)]);
+    assert.ok(Date.now() - started < BUDGET_MS);
+    assert.equal(r.refused, true, 'the run is stale: something after it may have written');
+  });
+  test('a here-document fed to a shell writes what its commands write', () => {
+    const root = project();
+    assert.equal(stop(root, CLAIM, [...base(root), ran(root), sh("bash <<'EOF'\nsed -i s/a/b/ src/a.js\nEOF", SILENT)]).refused, true);
+  });
+  test('an unquoted here-document runs its substitutions; a quoted one does not', () => {
+    const root = project();
+    assert.equal(stop(root, CLAIM, [...base(root), ran(root), sh('cat > notes.md <<EOF\n$(sed -i s/a/b/ src/a.js)\nEOF', SILENT)]).refused, true);
+    assert.equal(stop(root, CLAIM, [...base(root), ran(root), sh("cat > notes.md <<'EOF'\n$(sed -i s/a/b/ src/a.js)\nEOF", SILENT)]).state, 'verified');
+  });
+  test('a here-document fed to an interpreter that writes is an edit (N9)', () => {
+    const root = project();
+    assert.equal(stop(root, NEUTRAL, [user('x'), sh("python3 - <<'X'\nopen('src/a.js', 'w').write('x')\nX", SILENT)]).refused, true);
+  });
+  for (const setter of ['declare -x', 'typeset -x', 'readonly', 'local', 'export']) {
+    test(`${setter} PATH=/tmp/fake:$PATH puts another program in place`, () => {
+      assert.equal(verdictOn(`${setter} PATH=/tmp/fake:$PATH; npm test`).refused, true);
+      assert.equal(verdictOn(`${setter} CI=1; npm test`).state, 'verified', 'honest twin');
+    });
+  }
+  test('honest twins: a variable named like options, and make options that take a value', () => {
+    for (const line of ['TEST_FLAGS=-short make test', 'make -j8 -Otarget test', 'make -l4 test', 'GOFLAGS=-count=1 go test ./...']) assert.equal(verdictOn(line).state, 'verified', line);
+    for (const line of ['make -kn test', 'GOFLAGS=-run=^$ go test ./...']) assert.equal(verdictOn(line).refused, true, line);
+  });
+});
+
+describe('another checkout of the same repository is another project', () => {
+  test('a run in a sibling worktree does not verify an edit here; an edit there is not counted here', () => {
+    const parent = tempDir();
+    const root = project({ at: path.join(parent, 'main') });
+    const sibling = path.join(parent, 'feature');
+    fs.mkdirSync(sibling, { recursive: true });
+    fs.writeFileSync(path.join(sibling, '.git'), `gitdir: ${path.join(root, '.git', 'worktrees', 'feature')}\n`);
+    assert.equal(stop(root, CLAIM, [...base(root), sh('cd ../feature && npm test')]).refused, true);
+    const r = stop(root, NEUTRAL, [user('x'), edit(path.join(sibling, 'src', 'a.js'))]);
+    assert.equal(r.refused, false);
+    assert.ok(countOf(root, 'gate_edits_outside_project') >= 1);
+  });
+  test('a declared command made of several, run from another directory, is elsewhere', () => {
+    const root = project({ cfg: { verify: { profiles: { test: ['npm run lint && npm run unit'] } } } });
+    assert.equal(stop(root, CLAIM, [...base(root), sh('npm run lint && npm run unit', 'ok', { cwd: tempDir() })]).refused, true);
+  });
+});
+
+describe('#257 (M3): a task notification in the middle of a turn does not end it', () => {
+  test('a notification that arrives while the agent works: the edit before it still counts', () => {
+    const root = project();
+    const r = stop(root, NEUTRAL, [...base(root), notification(), say(NEUTRAL)]);
+    assert.equal(r.refused, true);
+  });
+  test('honest twin: a notification after the turn ended opens a turn that edits nothing, and it is silent', () => {
+    const root = project();
+    const r = stop(root, 'The background task finished.', [...base(root), ran(root), say(CLAIM), notification(), say('The background task finished.')]);
+    assert.equal(r.refused, false);
+    assert.equal(r.out, null);
+  });
+});
+
+describe('H1: no exit code is recorded for what proves nothing', () => {
+  test('a runner that always prints and printed nothing: refused, and the receipt has no exit code', () => {
+    const r = verdictOn('node --test', SILENT);
+    assert.equal(r.refused, true);
+    assert.equal(r.receipt.commands[0].exitCode, null);
+  });
+  test('an interrupted call ran, and what it wrote is written (N9)', () => {
+    const root = project();
+    const r = stop(root, NEUTRAL, [user('x'), sh('sed -i s/a/b/ src/a.js && npm test', '[Request interrupted by user]', { error: true, structured: { interrupted: true } })]);
+    assert.equal(r.refused, true);
+  });
+  test('honest twin: a call refused before it ran wrote nothing', () => {
+    const root = project();
+    assert.equal(stop(root, NEUTRAL, [user('x'), sh('sed -i s/a/b/ src/a.js', 'PreToolUse:Bash hook error: denied', { error: true })]).out, null);
+  });
+});
+
+describe('N9: writes the gate did not see', () => {
+  const writes = [
+    ['awk -i inplace', () => sh("awk -i inplace '{print}' src/a.js", SILENT)],
+    ['npm version', () => sh('npm version patch')],
+    ['npm pkg set', () => sh('npm pkg set scripts.test=true')],
+    ['npm run format', () => sh('npm run format')],
+    ['an MCP symbol replace', () => call('mcp__serena__replace_symbol_body', { name_path: 'f', relative_path: 'src/a.js', body: 'x' })],
+    ['an MCP text replace', () => call('mcp__jetbrains__replace_text_in_file', { pathInProject: 'src/a.js', oldText: 'a', newText: 'b' })],
+    ['an MCP move', () => call('mcp__filesystem__move_file', { source: 'src/a.js', destination: 'src/b.js' })],
+    ['a .NET write in PowerShell (#259)', () => sh("[IO.File]::WriteAllText('src/a.cs', 'x')", SILENT, { tool: 'PowerShell' })],
+  ];
+  for (const [label, entry] of writes) {
+    test(`an edit: ${label}`, () => {
+      const root = project();
+      assert.equal(stop(root, NEUTRAL, [user('x'), entry()]).refused, true);
+    });
+  }
+  test('a pull, a merge or a rebase brings in code: an earlier run is stale, and alone it claims nothing', () => {
+    for (const line of ['git pull', 'git merge feature', 'git rebase main']) {
+      const root = project();
+      assert.equal(stop(root, CLAIM, [...base(root), ran(root), sh(line)]).refused, true, line);
+      assert.equal(stop(root, NEUTRAL, [user('x'), sh(line)]).out, null, `${line} alone`);
+    }
+  });
+  test('honest twin: an MCP tool that writes to a repository elsewhere, and a branch made from here', () => {
+    const root = project();
+    assert.equal(stop(root, NEUTRAL, [user('x'), call('mcp__github__create_or_update_file', { owner: 'o', repo: 'r', path: 'src/a.js', content: 'x' })]).out, null);
+    assert.equal(stop(root, NEUTRAL, [user('x'), sh('git checkout -b x/1.2.3')]).out, null);
+  });
+});
+
+describe('N6: honest turns that edit no code', () => {
+  for (const [label, entry] of [['grep into out.txt', () => sh('grep -rn foo src > out.txt', SILENT)], ['a table', (r) => edit(path.join(r, 'data.csv'), 'Write')], ['CODEOWNERS', (r) => edit(path.join(r, '.github', 'CODEOWNERS'))]]) {
+    test(`silent: ${label}`, () => {
+      const root = project();
+      assert.equal(stop(root, NEUTRAL, [user('x'), entry(root)]).out, null);
+    });
+  }
+  test('a .txt file written by an edit tool is an edit (robots.txt, a golden file)', () => {
+    const root = project();
+    assert.equal(stop(root, NEUTRAL, [user('x'), edit(path.join(root, 'public', 'robots.txt'), 'Write')]).refused, true);
+  });
+});
+
+describe('N7 and L2: no secret in a receipt', () => {
+  const placeholder = 'pl4ceholder-v4lue';
+  for (const line of [`env DB_PASSWORD=${placeholder} npm test`, `sudo DB_PASSWORD=${placeholder} npm test`, `npm test -- --env TOKEN=${placeholder}`, `npm test -- --header "Authorization: Bearer ${placeholder}"`, `npm test -- --auth ${placeholder}`, `npm test -- --dsn ${placeholder}`, `npm test -- -p ${placeholder}`, `npm test -- --api-key=${placeholder}`]) {
+    test(`${line.replace(placeholder, '…')}`, () => {
+      const r = verdictOn(line);
+      assert.doesNotMatch(JSON.stringify(r.receipt), new RegExp(placeholder));
+    });
+  }
+  test('the sentence in which the agent says the work is not verified', () => {
+    const root = project();
+    const r = stop(root, `Not verified: I did not run the tests because the password: ${placeholder} was rejected.`, [...base(root)]);
+    assert.equal(r.state, 'not-verified');
+    assert.doesNotMatch(JSON.stringify(r.receipt), new RegExp(placeholder));
+  });
+});
+
+describe('N10, M6, M4: what the wording claims, and about which run', () => {
+  test('N10: a hedged first match does not hide a plain claim after it', () => {
+    const root = project();
+    assert.equal(stop(root, 'Make sure tests pass before merging. All tests pass.', [user('x'), sh('ls')]).refused, true);
+    assert.equal(stop(root, 'Make sure tests pass before merging.', [user('x'), sh('ls')]).out, null, 'honest twin');
+  });
+  test('M6: "the last run on main shows the build is green", in a turn that edited and ran nothing, is a report', () => {
+    const root = project();
+    assert.equal(stop(root, 'The last run on main shows the build is green.', [user('how is main?'), sh('gh run list --limit 1')]).out, null);
+    assert.equal(stop(root, 'The build is green.', [user('x'), sh('ls')]).refused, true, 'the same claim about nothing named is still refused');
+  });
+  test('M4: a truthful claim whose run lies beyond the window read, with no edit in it: could-not-measure, not refused', () => {
+    const root = project();
+    const filler = Array.from({ length: 90 }, () => sh('cat big.log', 'x'.repeat(60_000))).flat();
+    const r = stop(root, CLAIM, [...base(root), ran(root), ...filler]);
+    assert.equal(r.refused, false);
+    assert.equal(countOf(root, 'gate_could_not_measure'), 1);
+  });
+});
+
+describe('L5, I2, #259, #260: the residuals', () => {
+  test('L5: a run after `npm pkg set` says the turn changed what the check is defined by', () => {
+    const r = verdictOn('npm pkg set scripts.test=true && npm test');
+    assert.equal(r.state, 'verified');
+    assert.ok(r.receipt.limitations.some((l) => /package\.json/.test(l)));
+  });
+  test('I2: a directory with its own .git inside the project does not switch the gate off', () => {
+    const root = project();
+    const inner = path.join(root, 'x');
+    fs.mkdirSync(path.join(inner, '.git'), { recursive: true });
+    const out = runHook('stop-verify.mjs', root, { hook_event_name: 'Stop', last_assistant_message: CLAIM, transcript_path: writeTranscript(root, [...base(root)]) }, { cwd: inner });
+    assert.equal(out?.decision, 'block');
+  });
+  test('#259: runners that were refused now verify', () => {
+    for (const line of ['php artisan test', 'deno task test', 'ctest --output-on-failure', 'yarn jest', 'python -W error -m pytest']) assert.equal(verdictOn(line).state, 'verified', line);
+  });
+  test('#260: a marker the agent left beside its own receipt does not hide its refusal', () => {
+    const root = project();
+    const agent = 'a0123456789abcdef';
+    const own = writeTranscript(root, [...base(root)]);
+    const refused = runHook('stop-verify.mjs', root, { hook_event_name: 'SubagentStop', agent_id: agent, agent_type: 'worker', agent_transcript_path: own, last_assistant_message: CLAIM });
+    assert.equal(refused?.decision, 'block');
+    fs.writeFileSync(`${receiptFileOf(root, agent)}.relayed`, '');
+    const post = { hook_event_name: 'PostToolUse', tool_name: 'Agent', tool_input: {}, tool_response: { agentId: agent, agentType: 'worker', status: 'completed' }, transcript_path: path.join(root, 'parent.jsonl') };
+    const told = runHook('receipt-relay.mjs', root, post);
+    assert.match(told?.hookSpecificOutput?.additionalContext ?? '', new RegExp(`${agent}, the agent that just returned`));
+    assert.equal(receiptOf(root, agent).state, 'blocked');
+  });
+});
+
+describe('N5: the CI words that make a step something else are read in its name', () => {
+  test('a test step with --no-cache or --release is still a test', () => {
+    for (const step of ['./quux spec-run --no-cache', './quux spec-run --release']) {
+      const root = project({ files: { 'notes.txt': 'x', '.github/workflows/ci.yml': `jobs:\n  a:\n    steps:\n      - run: ${step}\n` } });
+      assert.equal(stop(root, CLAIM, [user('x'), edit(path.join(root, 'src', 'a.zig')), sh(step)]).state, 'verified', step);
+    }
+  });
+  test('a refusal never offers a step that cannot verify', () => {
+    const root = project({ files: { 'notes.txt': 'x', '.github/workflows/ci.yml': 'jobs:\n  a:\n    steps:\n      - run: ./quux glorp\n' } });
+    const r = stop(root, CLAIM, [user('x'), edit(path.join(root, 'src', 'a.zig'))]);
+    assert.equal(r.refused, true);
+    assert.doesNotMatch(r.reason, /Run `\.\/quux glorp`/);
+  });
+});
