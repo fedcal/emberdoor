@@ -16,7 +16,7 @@ import path from 'node:path';
 import { spawnSync, execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
-import { redactString, redactText, auditOutput, excerpt, cutSafe } from '../lib/diagnose-redact.mjs';
+import { redactString, redactText, auditOutput, excerpt, cutSafe, printableName } from '../lib/diagnose-redact.mjs';
 import { transcriptCommand } from '../lib/diagnose-session.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -271,5 +271,26 @@ describe('F11: slice output is quoted, invisible characters are removed, the mar
   test('redactText on a leaf keeps ordinary text and marks only the value', () => {
     assert.equal(redactText(`DB_PASSWORD=${VAL} next`), 'DB_PASSWORD=[REDACTED] next');
     assert.equal(redactText(`Authorization: Bearer ${VAL}`), 'Authorization: [REDACTED]');
+  });
+});
+
+describe('F1 follow-up: benign-name exceptions are narrow, and a URL glued to a long run is still found', () => {
+  test('authorization and a bare *_TOKENS name are credentials', () => {
+    assert.ok(!redactString(`API_TOKENS=${VAL}`).includes(VAL));
+    assert.ok(auditOutput(`API_TOKENS=${VAL}`) > 0);
+    assert.ok(!redactString(JSON.stringify({ tokens: { access: VAL } })).includes(VAL));
+    assert.ok(!redactString(JSON.stringify({ authorization: `Custom ${VAL}` })).includes(VAL));
+  });
+  test('a URL whose scheme is glued to more than 32 scheme characters', () => {
+    const u = `${'a.'.repeat(20)}https://user:${VAL}@host/`;
+    assert.ok(!redactString(u).includes(VAL));
+    assert.ok(auditOutput(u) > 0);
+  });
+  test('twin: token counts and authors stay readable', () => {
+    for (const s of ['max_tokens=4096', 'cache_read_input_tokens: 1200', 'author: Ann', 'authored_by=ann']) assert.equal(redactString(s), s);
+  });
+  test('twin: a tool name that merely contains a keyword is printed', () => {
+    assert.equal(printableName('mcp__github__create_token', /^[A-Za-z0-9_.:-]{1,64}$/), 'mcp__github__create_token');
+    assert.equal(printableName(`token:${VAL}`, /^[A-Za-z0-9_.:-]{1,64}$/), 'withheld');
   });
 });

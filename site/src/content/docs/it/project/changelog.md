@@ -56,15 +56,17 @@ Fixes from the independent review of M100, before release:
 - **`foundry-config-write` let through commands 0.3.2 blocked** (F3, high), such as
   `python3 patch.py -c .foundry/config.json`, `node -r ./x.cjs -e 1 …` and `ruby -i -p -e … `. Inline
   code is exempt only as the interpreter's own code flag, first, with nothing after the code;
-  stdin code only as a heredoc in the command. Every command 0.3.2 blocked in the differential
-  sweep is blocked again.
+  stdin code only as a heredoc in the command, and never when the shell expands anything inside it.
+  In the differential sweep, the only commands 0.3.2 blocked that now pass are inline code that
+  only prints (`python3 -c 'print(…)'`, `node -e 'console.log(…)'` and the like), by design.
 - The metrics log holds ids only (F4): paths become a hash, an override reason its length and hash,
-  names keep `[A-Za-z0-9_.:-]`. A FIFO or link in place of `events.jsonl` is skipped, never followed
+  names keep `[A-Za-z0-9_.:-]`, in foundry-core and in foundry-growth's `guard-claims`. A FIFO or link in place of `events.jsonl` is skipped, never followed
   and never waited on (F7). Hook timings have their own file, `timings.jsonl` (F15).
 - `bench compare` and `bench noise` exit 2 instead of reporting "no regression" or `NaN` when nothing
   is comparable (F5); `bench hooks` and `gates corpus` exit 2 when a hook cannot load, and the corpus
-  runs a must-block control first (F6); `bench hooks --out` refuses an existing file or a link (F12).
-- `gates report` and `diagnose` count `gate_warned` and `gate_decision`, and `diagnose` says when it
+  runs a must-block control first (F6); `bench hooks --out` refuses an existing file unless `--force` is given, and always refuses a link (F12).
+- `gates report` and `diagnose` count `gate_warned` and `gate_decision` (`gates report --json` gains the
+  keys `warned` and `classifierDecisions`; its `version` stays 1), and `diagnose` says when it
   shows part of a list (F8). `permission-denied` stores a fixed reason class and nothing for an
   unreadable payload (F9). The recovery advice never says to repeat a denied call (F10). `slice`
   quotes its excerpts, removes bidi and zero-width characters, and no cut splits `[REDACTED]` (F11).

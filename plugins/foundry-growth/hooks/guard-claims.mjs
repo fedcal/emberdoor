@@ -87,6 +87,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import crypto from 'node:crypto';
 
 const GATE = 'growth-claim-substantiation';
 const MAX_SCAN = 200_000;   // chars actually pattern-matched; bounds worst-case work
@@ -461,7 +462,8 @@ function claimPolicy(cwd) {
 
 // M100 join keys, as foundry-core's recordMetric adds them (REQ-BENCH-E-001); self-contained twin.
 let joinContext = {};
-const joinText = (v) => (typeof v === 'string' ? v.replace(/[^\w:.\-@/ ]/g, '').slice(0, 120) : '');
+// Ids only: no space, slash or `@` (M100 review F4).
+const joinText = (v) => (typeof v === 'string' ? v.replace(/[^\w:.\-]/g, '').slice(0, 120) : '');
 function joinKeys(root) {
   let enforcement = 'unknown';
   let version = 'unknown';
@@ -498,6 +500,11 @@ function recordMetric(root, event) {
     const dir = path.join(root, '.foundry', 'metrics');
     fs.mkdirSync(dir, { recursive: true });
     const keys = typeof event.kind === 'string' && event.kind.startsWith('gate_') ? joinKeys(root) : {};
+    // Counts and ids only, as foundry-core's recordMetric (M100 review F4): a path becomes a hash.
+    if (typeof event.file === 'string') {
+      const { file: rel, ...rest } = event;
+      event = { ...rest, fileHash: crypto.createHash('sha256').update(rel).digest('hex').slice(0, 16) };
+    }
     // As foundry-core's recordMetric (M100 review F7, F15): timings in their own file, and a log
     // that is not a regular file (a FIFO, a link) is skipped, never followed or waited on.
     const file = path.join(dir, event.kind === 'hook_timing' ? 'timings.jsonl' : 'events.jsonl');

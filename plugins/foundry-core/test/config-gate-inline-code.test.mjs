@@ -63,6 +63,11 @@ const MUST_BLOCK = [
   `python3 -c 'print("${CFG}")' -i`,
   `node -r ./x.cjs -e 'console.log("${CFG}")'`,
   `python3 -I -c 'print("${CFG}")'`,
+  // Shell expansion inside the code runs before the interpreter does: never inert.
+  `python3 -c "print('$(printf x | ln -sf /dev/null ${CFG})')"`,
+  `python3 -c 'print(1)' && python3 -c "print('$(install /dev/null ${CFG})')"`,
+  `python3 - <<EOF\nprint("$(install /dev/null ${CFG})")\nEOF`,
+  `python3 - <<EOF\nprint("\`ln -sf /dev/null ${CFG}\`")\nEOF`,
   // Unchanged since 0.3.2.
   `perl -pi -e 's/gate/off/' ${CFG}`,
   `python3 - < patch.py ${CFG}`,

@@ -126,7 +126,20 @@ describe('review F6 and F12: a broken hook, and --out', () => {
     assert.equal(r.status, 2, r.stdout);
     assert.match(r.stdout, /could-not-measure/);
   });
-  test('bench hooks --out refuses an existing file and a link, and writes a new one', () => {
+  test('bench hooks --out --force replaces a regular file but never follows a link', { skip: process.platform === 'win32' }, () => {
+    const keep = path.join(dir, 'f12-force.txt');
+    fs.writeFileSync(keep, 'old\n');
+    assert.equal(bench('hooks', '--n', '1', '--out', keep, '--force').status, 0);
+    assert.equal(JSON.parse(fs.readFileSync(keep, 'utf8')).format, 'foundry-bench-hooks');
+    const target = path.join(dir, 'f12-target.txt');
+    fs.writeFileSync(target, 'precious\n');
+    const link = path.join(dir, 'f12-force-link.json');
+    fs.symlinkSync(target, link);
+    assert.equal(bench('hooks', '--n', '1', '--out', link, '--force').status, 2);
+    assert.equal(fs.readFileSync(target, 'utf8'), 'precious\n');
+  });
+
+  test('bench hooks --out refuses an existing file and a link, and writes a new one', { skip: process.platform === 'win32' }, () => {
     const keep = path.join(dir, 'f12-keep.txt');
     fs.writeFileSync(keep, 'precious\n');
     const link = path.join(dir, 'f12-link.json');

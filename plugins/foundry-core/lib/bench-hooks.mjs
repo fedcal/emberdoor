@@ -124,10 +124,13 @@ export function spread(runs) {
  * Create `file` and write `text`; false when it exists (a link included, dangling or not). `wx` is
  * O_CREAT|O_EXCL, which never follows a link; O_NOFOLLOW is added where the platform has it.
  */
-function writeNew(file, text) {
+function writeNew(file, text, force = false) {
   let fd;
   try {
-    fd = fs.openSync(file, fs.constants.O_WRONLY | fs.constants.O_CREAT | fs.constants.O_EXCL | (fs.constants.O_NOFOLLOW ?? 0), 0o644);
+    // --force replaces a regular file; a link is still refused (lstat, then O_NOFOLLOW on open).
+    if (force && fs.lstatSync(file, { throwIfNoEntry: false })?.isSymbolicLink()) return false;
+    const mode = force ? fs.constants.O_TRUNC : fs.constants.O_EXCL;
+    fd = fs.openSync(file, fs.constants.O_WRONLY | fs.constants.O_CREAT | mode | (fs.constants.O_NOFOLLOW ?? 0), 0o644);
   } catch (e) {
     if (e?.code === 'EEXIST' || e?.code === 'ELOOP') return false;
     throw e;
@@ -154,16 +157,17 @@ function split(args, names) {
 
 export function benchCommand(args, { out = console.log, errOut = console.error } = {}) {
   const [sub, ...more] = Array.isArray(args) ? args : [];
-  const usage = () => { errOut('usage: foundry bench hooks [--n <1-1000>] [--out <file>] | compare <base.json> <candidate.json> [--threshold <percent>] | noise <run.json> <run.json>... [--threshold <percent>]'); return 2; };
+  const usage = () => { errOut('usage: foundry bench hooks [--n <1-1000>] [--out <file> [--force]] | compare <base.json> <candidate.json> [--threshold <percent>] | noise <run.json> <run.json>... [--threshold <percent>]'); return 2; };
   try {
     if (sub === 'hooks') {
-      const p = split(more, ['--n', '--out']);
+      const force = more.includes('--force');
+      const p = split(more.filter((a) => a !== '--force'), ['--n', '--out']);
       if (!p || p.rest.length) return usage();
       const n = p.flags['--n'] === undefined ? DEFAULT_N : intArg(p.flags['--n'], 1, MAX_N);
       if (n === null) return usage();
       const m = measureHooks(n);
-      if (p.flags['--out'] && !writeNew(p.flags['--out'], `${JSON.stringify(m, null, 2)}\n`)) {
-        out('could-not-measure: the --out file already exists or is a link; name a new file.');
+      if (p.flags['--out'] && !writeNew(p.flags['--out'], `${JSON.stringify(m, null, 2)}\n`, force)) {
+        out('could-not-measure: the --out file already exists or is a link; name a new file, or pass --force to replace a regular file.');
         return 2;
       }
       out(renderHooks(m));

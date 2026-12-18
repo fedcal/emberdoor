@@ -629,7 +629,10 @@ describe('item 6 — at most 5 fragments, each ≤96 chars, each with a named re
       .trim().split('\n').map((l) => JSON.parse(l));
     const escalation = events.find((e) => e.kind === 'gate_escalated' && e.gate === GATE);
     assert.ok(escalation, 'an escalation the operator cannot see in the metrics is one they cannot tune');
-    assert.equal(escalation.file, 'growth/landing.md');
+    // M100 review F4: a path is stored as a hash, never as text.
+    assert.equal(escalation.file, undefined);
+    assert.match(escalation.fileHash, /^[0-9a-f]{16}$/);
+    assert.ok(!JSON.stringify(events).includes('landing.md'));
     assert.ok(escalation.findings.includes('borrowed-credibility'));
   });
 

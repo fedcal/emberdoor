@@ -382,7 +382,9 @@ function buildClaims(name, scan, state, gate) {
     const ff = state.firstFailure;
     const useName = ff.use?.name ?? 'unknown';
     const cites = [...(ff.use ? [T(ff.use.line)] : []), T(ff.line)];
-    const event = ff.use?.id ? gate.events?.find((e) => e.toolUseId === ff.use.id) : null;
+    // Only a refusal ties a gate to the failure: a warning or an override let the call run (F10).
+    const REFUSALS = ['gate_blocked', 'gate_escalated', 'gate_decision'];
+    const event = ff.use?.id ? gate.events?.find((e) => e.toolUseId === ff.use.id && REFUSALS.includes(e.kind)) : null;
     const rule = event && event.gate !== 'other' ? event.gate : ff.rule;
     const denied = Boolean(event) || ff.denied;
     if (event) cites.push({ file: event.file, line: event.line });
@@ -522,7 +524,7 @@ export function buildReport(file, root, settings = diagnoseSettings(root)) {
     verdict: findings.some((f) => f.severity !== 'info') || notMeasured.length ? 'pass-with-comments' : 'pass',
     findings,
     metrics: {
-      session: printName(state.sessionId, SAFE_ID, 'unknown'), lines: scan.lines, bytes: scan.bytes, linesNotParsed: scan.malformed.count + scan.oversize.count,
+      session: R.name(state.sessionId, SAFE_ID, 'unknown', true), lines: scan.lines, bytes: scan.bytes, linesNotParsed: scan.malformed.count + scan.oversize.count,
       toolCalls: state.toolUses.length, toolResults: state.results, failingResults: state.failures.length,
       gateEventsForSession: gate.events?.length ?? 0,
       notMeasured,

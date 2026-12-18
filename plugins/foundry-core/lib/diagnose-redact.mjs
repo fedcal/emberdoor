@@ -59,7 +59,8 @@ const KW = 'pass(?:word|wd|phrase)|pwd|secret|token|api[_-]?key|apikey|auth|cred
 const KW_RE = new RegExp(KW, 'i');
 const NAME_CHAR = /[A-Za-z0-9_.-]/;
 // Words that contain a keyword and name no credential: a token COUNT, an author, the working directory.
-const BENIGN_WORDS = /author(?:s|ed|ity|ities|ize|ise|ized|ised|ization|isation)?|(?:max|input|output|total|prompt|completion|cache|cached|read|creation|reasoning|thinking)?[_-]?tokens|tokeni[sz]\w*/gi;
+// Narrow on purpose: `authorization` and a bare `*_TOKENS` name stay credentials.
+const BENIGN_WORDS = /author(?:s|ed|ship|ity|ities)?(?![a-z])|(?:max|input|output|total|prompt|completion|cache|cached|read|creation|reasoning|thinking|num)[_-]?tokens(?![a-z])|tokeni[sz]\w*/gi;
 
 /** True when `name` says credential (after the benign words are taken out). */
 export function isCredentialName(name) {
@@ -329,12 +330,16 @@ export function redactString(text, depth = 0) {
   return redactText(s);
 }
 
-/** A tool name, agent type or session id for printing: the value, `withheld`, or `fallback`. */
-export function printableName(value, allowed, fallback = 'other') {
+/**
+ * A tool name, agent type or session id for printing: the value, `withheld`, or `fallback`. A name
+ * the redactor would change is withheld; with `strictKeywords` (session ids, which are never words)
+ * so is any id that merely contains a credential keyword.
+ */
+export function printableName(value, allowed, fallback = 'other', strictKeywords = false) {
   if (typeof value !== 'string') return fallback;
   const s = normalise(value);
   if (!allowed.test(s)) return fallback;
-  return isCredentialName(s) || redactText(s) !== s ? 'withheld' : s;
+  return (strictKeywords && isCredentialName(s)) || redactText(s) !== s ? 'withheld' : s;
 }
 
 /* ------------------------------------------------------------------- cutting */
@@ -369,7 +374,7 @@ const AUDIT_KW = 'pass(?:word|wd|phrase)|pwd|secret|token|api[_-]?key|apikey|aut
 const AUDIT = Object.freeze([
   ...LINEAR_SECRETS.map((s) => new RegExp(s.re.source, s.re.flags.replace('g', ''))),
   /-----BEGIN [A-Z0-9 ]{0,40}PRIVATE KEY/,
-  /(?<![A-Za-z0-9+.-])[A-Za-z][A-Za-z0-9+.-]{0,31}:\/\/[^\s/?#@:]{0,256}:(?!\[REDACTED)[^\s/?#@]{1,256}@/,
+  /[A-Za-z][A-Za-z0-9+.-]{0,31}:\/\/[^\s/?#@:]{0,256}:(?!\[REDACTED)[^\s/?#@]{1,256}@/,
   /(?<![A-Za-z0-9_-])(?:Bearer|Basic|Token)[ \t]{1,8}(?!\[REDACTED)(?=[A-Za-z._~+/=-]{0,64}[0-9])[A-Za-z0-9._~+/=-]{12,}/,
   /(?<![A-Za-z0-9_])AKIA[0-9A-Z]{16}(?![A-Za-z0-9])/,
   /(?<![A-Za-z0-9_])(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{20,}/,
