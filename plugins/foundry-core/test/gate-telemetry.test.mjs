@@ -46,9 +46,12 @@ function run(hook, root, input) {
   return r;
 }
 
+/** The metrics log: gate and other events, then `hook_timing` lines (their own file since review F15). */
 function events(root) {
-  const file = path.join(root, '.foundry', 'metrics', 'events.jsonl');
-  return fs.existsSync(file) ? fs.readFileSync(file, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l)) : [];
+  return ['events.jsonl', 'timings.jsonl'].flatMap((name) => {
+    const file = path.join(root, '.foundry', 'metrics', name);
+    return fs.existsSync(file) ? fs.readFileSync(file, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l)) : [];
+  });
 }
 
 const pre = (tool, tool_input) => ({ hook_event_name: 'PreToolUse', tool_name: tool, tool_input });

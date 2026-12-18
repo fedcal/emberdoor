@@ -1,0 +1,117 @@
+/**
+ * M100 review F4, F7 and F15: what the metrics log may hold, what it may be, and what may evict it.
+ *
+ *  - F4: gate events hold counts and ids only. A path becomes a hash, a tool or agent name keeps
+ *    `[A-Za-z0-9_.:-]` (80 at most), an override reason is stored as its length and hash.
+ *  - F7: a FIFO or a link in place of `events.jsonl` is never written through and never blocks a
+ *    hook; telemetry is skipped (POSIX only).
+ *  - F15: `hook_timing` goes to its own file, so timing lines never evict gate events.
+ */
+import { test, describe, after } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+import { recordMetric } from '../lib/foundry.mjs';
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const GUARD_BASH = path.join(HERE, '..', 'hooks', 'guard-bash.mjs');
+const F = `.${'foundry'}`;
+const dirs = [];
+after(() => { for (const d of dirs) fs.rmSync(d, { recursive: true, force: true }); });
+
+function project() {
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'foundry-tele-')));
+  dirs.push(root);
+  fs.mkdirSync(path.join(root, '.git'));
+  fs.mkdirSync(path.join(root, F, 'metrics'), { recursive: true });
+  fs.writeFileSync(path.join(root, F, 'config.json'), '{}');
+  return root;
+}
+const metric = (root, name) => path.join(root, F, 'metrics', name);
+const lines = (file) => (fs.existsSync(file) ? fs.readFileSync(file, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l)) : []);
+const runHook = (root, command) => spawnSync(process.execPath, [GUARD_BASH], {
+  input: JSON.stringify({ cwd: root, session_id: 's', hook_event_name: 'PreToolUse', tool_name: 'Bash', tool_input: { command } }),
+  cwd: root, encoding: 'utf8', timeout: 6000, env: { ...process.env, FOUNDRY_PROJECT_DIR: root },
+});
+
+describe('review F4: gate events hold counts and ids only', () => {
+  test('a path becomes a hash; a tool name loses spaces, slashes and @', () => {
+    const root = project();
+    recordMetric(root, { kind: 'gate_warned', gate: 'read-before-write', file: 'src/CANARYdir/x.ts', tool: 'CANARY-tool /etc/passwd password@x' });
+    recordMetric(root, { kind: 'gate_escalated', gate: 'protected-path', file: 'deploy/CANARYdir/prod.yml', agentType: 'a b/c@d' });
+    const text = fs.readFileSync(metric(root, 'events.jsonl'), 'utf8');
+    assert.ok(!text.includes('CANARYdir'));
+    assert.ok(!/ \/|\/etc|@/.test(text.replace(/"(?:ts|rulesetVersion)":"[^"]+"/g, '')), text);
+    const [w, e] = lines(metric(root, 'events.jsonl'));
+    assert.match(w.fileHash, /^[0-9a-f]{16}$/);
+    assert.equal(w.file, undefined);
+    assert.equal(w.tool, 'CANARY-tool/etc/passwdpasswordx'.replace(/\//g, ''));
+    assert.equal(e.agentType, 'abcd');
+  });
+
+  test('an override reason is stored as its length and a hash, never as text', () => {
+    const root = project();
+    recordMetric(root, { kind: 'gate_override_used', gate: 'db-drop', reason: 'CANARY-overridereason /Users/x' });
+    const [o] = lines(metric(root, 'events.jsonl'));
+    assert.equal(o.reason, undefined);
+    assert.equal(o.reasonLength, 'CANARY-overridereason /Users/x'.length);
+    assert.match(o.reasonHash, /^[0-9a-f]{16}$/);
+  });
+
+  test('twin: a plain tool name and an id are kept as they are', () => {
+    const root = project();
+    recordMetric(root, { kind: 'gate_blocked', gate: 'db-drop', tool: 'mcp__github__create_issue' });
+    assert.equal(lines(metric(root, 'events.jsonl'))[0].tool, 'mcp__github__create_issue');
+  });
+});
+
+describe('review F7: a FIFO or a link in place of the log', { skip: process.platform === 'win32' }, () => {
+  test('a FIFO: an allowed command passes quickly and a block still blocks', () => {
+    const root = project();
+    assert.equal(spawnSync('mkfifo', [metric(root, 'events.jsonl')]).status, 0);
+    const t = performance.now();
+    const ok = runHook(root, 'ls');
+    assert.equal(ok.status, 0, ok.error?.code ?? ok.stderr);
+    assert.ok(performance.now() - t < 5000);
+    const blocked = runHook(root, ['git', 'push', '--force', 'origin', 'main'].join(' '));
+    assert.equal(blocked.status, 2, blocked.error?.code ?? '');
+  });
+
+  test('a link: the target is never written', () => {
+    const root = project();
+    const outside = path.join(root, 'outside.txt');
+    fs.writeFileSync(outside, 'original\n');
+    fs.symlinkSync(outside, metric(root, 'events.jsonl'));
+    runHook(root, ['git', 'push', '--force', 'origin', 'main'].join(' '));
+    recordMetric(root, { kind: 'gate_blocked', gate: 'db-drop', tool: 'Bash' });
+    assert.equal(fs.readFileSync(outside, 'utf8'), 'original\n');
+  });
+
+  test('twin: a regular log is still written', () => {
+    const root = project();
+    recordMetric(root, { kind: 'gate_blocked', gate: 'db-drop', tool: 'Bash' });
+    assert.equal(lines(metric(root, 'events.jsonl')).length, 1);
+  });
+});
+
+describe('review F15: timings never evict gate events', () => {
+  test('hook_timing goes to timings.jsonl; events.jsonl keeps the gate event', () => {
+    const root = project();
+    recordMetric(root, { kind: 'gate_blocked', gate: 'db-drop', tool: 'Bash' });
+    for (let i = 0; i < 200; i += 1) recordMetric(root, { kind: 'hook_timing', hook: 'guard-bash', event: 'PreToolUse', tool: 'Bash', exit: 0, duration_ms: 20 });
+    const events = lines(metric(root, 'events.jsonl'));
+    assert.deepEqual(events.map((e) => e.kind), ['gate_blocked']);
+    assert.equal(lines(metric(root, 'timings.jsonl')).length, 200);
+  });
+
+  test('a guard-bash run writes its timing to timings.jsonl', () => {
+    const root = project();
+    assert.equal(runHook(root, 'ls').status, 0);
+    assert.equal(lines(metric(root, 'timings.jsonl')).filter((e) => e.kind === 'hook_timing').length, 1);
+    assert.equal(lines(metric(root, 'events.jsonl')).filter((e) => e.kind === 'hook_timing').length, 0);
+  });
+});

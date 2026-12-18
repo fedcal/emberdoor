@@ -498,7 +498,14 @@ function recordMetric(root, event) {
     const dir = path.join(root, '.foundry', 'metrics');
     fs.mkdirSync(dir, { recursive: true });
     const keys = typeof event.kind === 'string' && event.kind.startsWith('gate_') ? joinKeys(root) : {};
-    fs.appendFileSync(path.join(dir, 'events.jsonl'), `${JSON.stringify({ ts: new Date().toISOString(), ...keys, ...event })}\n`);
+    // As foundry-core's recordMetric (M100 review F7, F15): timings in their own file, and a log
+    // that is not a regular file (a FIFO, a link) is skipped, never followed or waited on.
+    const file = path.join(dir, event.kind === 'hook_timing' ? 'timings.jsonl' : 'events.jsonl');
+    const flags = fs.constants.O_WRONLY | fs.constants.O_APPEND | fs.constants.O_CREAT | (fs.constants.O_NOFOLLOW ?? 0) | (fs.constants.O_NONBLOCK ?? 0);
+    const fd = fs.openSync(file, flags, 0o644);
+    try {
+      if (fs.fstatSync(fd).isFile()) fs.writeSync(fd, `${JSON.stringify({ ts: new Date().toISOString(), ...keys, ...event })}\n`);
+    } finally { fs.closeSync(fd); }
   } catch {
     /* telemetry must never break a session */
   }

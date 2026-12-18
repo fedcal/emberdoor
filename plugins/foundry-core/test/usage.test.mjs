@@ -167,7 +167,8 @@ describe('tokenBudgets', () => {
     const end = events(d).filter((e) => e.kind === 'session_end');
     assert.equal(end.length, 1);
     assert.equal(end[0].budgetWarnings[0].basis, 'measured');
-    assert.deepEqual([...new Set(events(d).map((e) => e.kind))].sort(), [...before, 'hook_timing', 'session_end'].sort());
+    // hook_timing lines go to timings.jsonl since M100 review F15, so events.jsonl gains session_end only.
+    assert.deepEqual([...new Set(events(d).map((e) => e.kind))].sort(), [...before, 'session_end'].sort());
   });
   test('with no measured usage the warning compares an estimate and says so', () => {
     const w = budgetWarnings({ w1: { tokens: 10, mode: 'warn', scope: 'wave' } }, summarizeUsage([]), () => 50);

@@ -830,7 +830,8 @@ export function metricsFiles(root) {
 let eventContext = { session: '', agentType: '', toolUseId: '', hookEvent: '', tool: '', cwd: '' };
 let lastMetricsRoot = '';
 const CONTEXT_MAX = 120;
-const ctxText = (v) => (typeof v === 'string' ? v.replace(/[^\w:.\-@/ ]/g, '').slice(0, CONTEXT_MAX) : '');
+// Ids only: no space, slash or `@` (M100 review F4).
+const ctxText = (v) => (typeof v === 'string' ? v.replace(/[^\w:.\-]/g, '').slice(0, CONTEXT_MAX) : '');
 
 export function setEventContext(input) {
   if (!isPlainObject(input)) return;
@@ -870,17 +871,59 @@ function joinKeys(root) {
   };
 }
 
+// M100 review F15: `hook_timing` lines go to their own file, so a busy session's timings never
+// roll gate events out of `events.jsonl`. Both files keep one rolled generation.
+const TIMINGS_FILE = 'timings.jsonl';
+const NAME_FIELDS = ['tool', 'agentType', 'agent', 'hook', 'model'];
+const shortHash = (s) => crypto.createHash('sha256').update(String(s)).digest('hex').slice(0, 16);
+/** A tool, agent or hook name as an id: `[A-Za-z0-9_.:-]`, at most 80 characters (review F4). */
+export const idText = (v) => String(v).replace(/[^A-Za-z0-9_.:-]/g, '').slice(0, 80) || 'none';
+
+/**
+ * Counts and ids only (M100 review F4): name fields reduced to id characters; on a gate event a
+ * path becomes `fileHash`, and an override reason becomes its length and hash.
+ */
+function sanitiseEvent(event) {
+  const out = { ...event };
+  for (const k of NAME_FIELDS) if (typeof out[k] === 'string') out[k] = idText(out[k]);
+  if (typeof out.kind === 'string' && out.kind.startsWith('gate_')) {
+    if (typeof out.file === 'string') { out.fileHash = shortHash(out.file); delete out.file; }
+    if (typeof out.reason === 'string') { out.reasonLength = out.reason.length; out.reasonHash = shortHash(out.reason); delete out.reason; }
+  }
+  return out;
+}
+
+const APPEND_FLAGS = fs.constants.O_WRONLY | fs.constants.O_APPEND | fs.constants.O_CREAT
+  | (fs.constants.O_NOFOLLOW ?? 0) | (fs.constants.O_NONBLOCK ?? 0);
+
+/**
+ * Append one line to a metrics file that is, and stays, a regular file (M100 review F7). The file
+ * is rolled only when it is a regular file; it is opened without following a link and without
+ * blocking (a FIFO with no reader fails at once), and the descriptor is checked before writing. A
+ * FIFO, a link, a device or a directory is skipped: telemetry is lost, the hook never waits.
+ */
+function appendMetricLine(dir, name, line) {
+  const file = path.join(dir, name);
+  try {
+    const st = fs.lstatSync(file);
+    if (st.isFile() && st.size >= METRICS_MAX_BYTES) fs.renameSync(file, path.join(dir, name.replace(/\.jsonl$/, '.1.jsonl')));
+  } catch { /* no log yet, or another process rolled it first */ }
+  let fd;
+  try { fd = fs.openSync(file, APPEND_FLAGS, 0o644); } catch { return; }
+  try {
+    if (fs.fstatSync(fd).isFile()) fs.writeSync(fd, `${line}\n`);
+  } finally {
+    fs.closeSync(fd);
+  }
+}
+
 export function recordMetric(root, event) {
   try {
     const p = ensureDirs(root);
     lastMetricsRoot = root;
-    const file = path.join(p.metrics, 'events.jsonl');
-    try {
-      if (fs.statSync(file).size >= METRICS_MAX_BYTES) fs.renameSync(file, path.join(p.metrics, 'events.1.jsonl'));
-    } catch { /* no log yet, or another process rolled it first */ }
     const keys = typeof event.kind === 'string' && event.kind.startsWith('gate_') ? joinKeys(root) : {};
-    const line = JSON.stringify({ ts: new Date().toISOString(), ...keys, ...event });
-    fs.appendFileSync(file, line + '\n');
+    const line = JSON.stringify(sanitiseEvent({ ts: new Date().toISOString(), ...keys, ...event }));
+    appendMetricLine(p.metrics, event.kind === 'hook_timing' ? TIMINGS_FILE : 'events.jsonl', line);
   } catch {
     /* telemetry must never break a session */
   }
