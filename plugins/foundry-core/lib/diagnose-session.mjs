@@ -565,3 +565,5 @@ export function transcriptCommand(args, { root, out = console.log, errOut = cons
     R = DEFAULT_REDACTOR;
   }
 }
+
+export const isVerificationCommand = (c) => VERIFY_COMMAND.test(c);
