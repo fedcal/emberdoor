@@ -65,3 +65,42 @@ describe('gates report --labels', () => {
     assert.equal(run('--labels', a, '--json').status, 1);
   });
 });
+
+/* M100 review F13: duplicate ids, one reason per case, and no kappa from too few pairs. */
+describe('review F13: label report wording', () => {
+  const fs = process.getBuiltinModule('node:fs');
+  const os = process.getBuiltinModule('node:os');
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'foundry-labels-'));
+  const L = (id, pattern, labeller) => ({ id, gate: 'git-push-force', kind: 'blocked', pattern, harm: 'yes', labeller, date: '2026-12-17' });
+  const w = (name, rows) => { const f = path.join(tmp, name); fs.writeFileSync(f, `${rows.map((r) => (typeof r === 'string' ? r : JSON.stringify(r))).join('\n')}\n`); return f; };
+
+  test('the same id labelled three times counts once; the repeats are rejected', () => {
+    const p = parseLabels([L('g1', 'tp', 'anna'), L('g1', 'tp', 'anna'), L('g1', 'fp', 'anna')].map((x) => JSON.stringify(x)).join('\n'));
+    assert.equal(p.labels.length, 1);
+    assert.equal(p.rejected, 2);
+  });
+  test('an empty second file is named as such, not as the same labeller', () => {
+    const r = run('--labels', w('a.jsonl', [L('g1', 'tp', 'anna')]), '--labels', w('e.jsonl', ['junk']));
+    assert.match(r.stdout, /agreement not measured: file 2 holds no valid label/);
+    assert.doesNotMatch(r.stdout, /same labeller/);
+  });
+  test('a file with two labellers is named as such', () => {
+    const r = run('--labels', w('two.jsonl', [L('g1', 'tp', 'anna'), L('g2', 'fp', 'bruno')]), '--labels', w('c.jsonl', [L('g1', 'tp', 'carla'), L('g2', 'fp', 'carla')]));
+    assert.match(r.stdout, /agreement not measured: file 1 names more than one labeller/);
+  });
+  test('one shared event prints no kappa: too few pairs', () => {
+    const r = run('--labels', w('o1.jsonl', [L('g1', 'tp', 'anna')]), '--labels', w('o2.jsonl', [L('g1', 'fp', 'bruno')]));
+    assert.match(r.stdout, /agreement not measured: too few pairs \(1 event labelled by both; at least 10 needed\)/);
+    assert.doesNotMatch(r.stdout, /Cohen's kappa/);
+  });
+  test('unanimous labels say why kappa is undefined', () => {
+    const ids = Array.from({ length: 12 }, (_, i) => `g${i}`);
+    const r = run('--labels', w('u1.jsonl', ids.map((i) => L(i, 'tp', 'anna'))), '--labels', w('u2.jsonl', ids.map((i) => L(i, 'tp', 'bruno'))));
+    assert.match(r.stdout, /agreement not measured: kappa is undefined when every label is the same/);
+  });
+  test('twin: two labellers and enough pairs print a kappa', () => {
+    const ids = Array.from({ length: 12 }, (_, i) => `g${i}`);
+    const r = run('--labels', w('k1.jsonl', ids.map((i, n) => L(i, n % 2 ? 'tp' : 'fp', 'anna'))), '--labels', w('k2.jsonl', ids.map((i, n) => L(i, n % 3 ? 'tp' : 'fp', 'bruno'))));
+    assert.match(r.stdout, /Cohen's kappa \(pattern, 12 events labelled by both\): -?\d/);
+  });
+});

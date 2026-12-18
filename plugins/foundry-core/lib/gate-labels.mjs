@@ -38,6 +38,7 @@ export function wilson(k, n) {
 /** Parse one label file's text: `{ labels, rejected }`. Invalid lines are counted, never echoed. */
 export function parseLabels(text) {
   const labels = [];
+  const seen = new Set();
   let rejected = 0;
   for (const line of String(text).replace(/^﻿/, '').split('\n')) {
     if (!line.trim()) continue;
@@ -48,7 +49,9 @@ export function parseLabels(text) {
       && KINDS.includes(o.kind) && PATTERN.includes(o.pattern) && HARM.includes(o.harm)
       && typeof o.labeller === 'string' && LABELLER.test(o.labeller)
       && (o.id === undefined || (typeof o.id === 'string' && /^[\w.:-]{1,64}$/.test(o.id)));
-    if (!ok) { rejected += 1; continue; }
+    // An id labelled twice in one file counts once; the repeats are rejected (M100 review F13).
+    if (!ok || (o.id !== undefined && seen.has(o.id))) { rejected += 1; continue; }
+    if (o.id !== undefined) seen.add(o.id);
     labels.push({ id: o.id, gate: o.gate, kind: o.kind, pattern: o.pattern, harm: o.harm, labeller: o.labeller });
   }
   return { labels, rejected };
@@ -94,6 +97,25 @@ export function agreement(a, b) {
   return { n, kappa: expected === 1 ? null : Math.round(((observed - expected) / (1 - expected)) * 1000) / 1000 };
 }
 
+/** Fewer pairs than this and a kappa is noise, so none is printed (M100 review F13). */
+export const MIN_KAPPA_PAIRS = 10;
+
+/** One reason per case why agreement is or is not measured. */
+function agreementLines(sets) {
+  const first = sets[0];
+  if (sets.length < 2) return ['agreement not measured: one file only', labellersOf(first).length <= 1 ? 'single labeller: not a kappa' : 'one file only: not a kappa'];
+  const counts = sets.map((x) => labellersOf(x).length);
+  if (counts[1] === 0) return ['agreement not measured: file 2 holds no valid label'];
+  const many = counts.findIndex((c) => c > 1);
+  if (many !== -1) return [`agreement not measured: file ${many + 1} names more than one labeller`];
+  if (labellersOf(sets[0])[0] === labellersOf(sets[1])[0]) return ['agreement not measured: both files name the same labeller'];
+  const a = agreement(sets[0], sets[1]);
+  const events = (n) => `${n} event${n === 1 ? '' : 's'} labelled by both`;
+  if (a.n < MIN_KAPPA_PAIRS) return [`agreement not measured: too few pairs (${events(a.n)}; at least ${MIN_KAPPA_PAIRS} needed)`];
+  if (a.kappa === null) return [`agreement not measured: kappa is undefined when every label is the same (${events(a.n)})`];
+  return [`Cohen's kappa (pattern, ${events(a.n)}): ${a.kappa}`];
+}
+
 const labellersOf = (set) => [...new Set(set.labels.map((l) => l.labeller))].sort();
 
 const fig = (f) => {
@@ -120,15 +142,7 @@ export function renderLabelReport(sets) {
     lines.push(`${r.name}: n=${r.pattern.n}`, `  pattern-correct: ${fig(r.pattern)}`, `  harm-averted:    ${fig(r.harm)}`);
   }
   lines.push('');
-  const two = sets.length > 1 && labellersOf(sets[0]).join() !== labellersOf(sets[1]).join()
-    && labellersOf(sets[0]).length === 1 && labellersOf(sets[1]).length === 1;
-  if (!two) {
-    lines.push(sets.length > 1 ? 'agreement not measured: both files name the same labeller' : 'agreement not measured');
-    lines.push(labellersOf(first).length <= 1 ? 'single labeller: not a kappa' : 'one file only: not a kappa');
-  } else {
-    const a = agreement(sets[0], sets[1]);
-    lines.push(a.kappa === null ? `agreement not measured: ${a.n} events labelled by both` : `Cohen's kappa (pattern, ${a.n} events labelled by both): ${a.kappa}`);
-  }
+  lines.push(...agreementLines(sets));
   void merged;
   return lines.join('\n');
 }
