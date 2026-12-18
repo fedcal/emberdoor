@@ -46,7 +46,7 @@ import {
 } from './config-layers.mjs';
 import {
   QUOTED_GT, SUBST, quoteReadings, tokenize, expandBraces, globCouldBe, withSubst, toPosix, isAbsolute, commandName, isOption,
-  parse, optionValues, quotedSubstitutions,
+  parse, optionValues, quotedSubstitutions, GIT_EXCLUDE,
 } from './shell-tokens.mjs';
 import { findReads, isJsonTool, onlyAsksAbout, onlyUnstages } from './read-only-commands.mjs';
 
@@ -405,7 +405,7 @@ export function writeTargets(seg, state) {
     if (g.sub === 'mv' && g.operands.length) add(g.operands[g.operands.length - 1], g.cwd);
     // `clean` deletes the untracked paths it is given: `git clean -fdx .foundry` (issue #169).
     const dryRun = g.sub === 'clean' && g.rest.some((a) => a === '--dry-run' || /^-[A-Za-z]*n/.test(a));
-    if (['checkout', 'restore', 'rm', 'reset', 'clean'].includes(g.sub) && !dryRun && !onlyUnstages(g)) for (const t of g.operands) add(t, g.cwd);
+    if (['checkout', 'restore', 'rm', 'reset', 'clean'].includes(g.sub) && !dryRun && !onlyUnstages(g)) for (const t of g.operands.filter((o) => !GIT_EXCLUDE.test(o))) add(t, g.cwd);
     // git apply writes the paths inside the patch, below --directory when given.
     if (g.sub === 'apply') {
       // The patch's paths land below the working directory (or --directory): run inside

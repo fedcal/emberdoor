@@ -28,9 +28,17 @@ corrected 2026-12-17).
   `sudo`, `env` and `timeout` are followed. Heredoc bodies are data unless a shell runs them, and
   commit messages are not read. A command too long to compare within the budget is denied as
   `command-too-long`. Some commands still pass, and the gates page and ADR-0008 name each one:
-  a script, Makefile or setup command run by name; a copy or archive read through a pipe, such
-  as `tar c | tar x` or `cpio`; and git commands that rewrite the whole working tree (`git
-  checkout -- .`, `git restore .`, `git stash -u`, switching branches). A test asserts the list.
+  a script, Makefile or setup command run by name, and a copy or archive read through a pipe,
+  such as `tar c | tar x` or `cpio`. A test asserts the list.
+- **Git commands that rewrite the working tree are judged by what they would do to a layer.**
+  `git checkout` and `git restore` of paths, `git reset --hard`, `git checkout -f`, `git switch
+  --discard-changes`, `git stash` in every form that writes, `git clean -f`, `git rm` and `git
+  checkout-index` could put back or remove a layer file without naming it. When their paths can
+  cover a layer, the gate asks git what the layer would become, from the index, the commit or the
+  stash, and denies only a change: `git reset --hard` passes when no layer has an uncommitted
+  edit, and is denied when it would discard one. To keep a layer out, name the other paths or
+  exclude it with `':!.foundry'`. Switching branches without force, `git pull` and `git merge`
+  stay allowed.
 - **Moving a directory above a layer is stopped**, and a hard link to a team or local file is
   treated as the file. Windows spellings with trailing dots, spaces or `:stream` count too.
 - **Commands that rewrite the git index while a local file exists are denied:** `git read-tree`,

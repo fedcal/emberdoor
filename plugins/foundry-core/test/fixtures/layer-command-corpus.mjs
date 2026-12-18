@@ -635,13 +635,6 @@ export const SECOND_ROUND_ORDINARY = [
  * that leaves this list belongs in a list above, and the gate pages must say so.
  */
 export const NOT_SEEN = [
-  'git checkout evil -- .',
-  // The review's working-tree payloads: they put the committed or staged team file back, and
-  // `stash -u` sets aside a local file that is not ignored. Switching branches (`git checkout
-  // other`) is in ORDINARY: a gate that denies it gets switched off.
-  'git checkout -- .',
-  'git restore .',
-  'git stash -u',
   'cd evil && tar cf - . | tar xf - -C ..',
   'tar cf - -C evil . | tar xf -',
   'find evil -type f | cpio -pdm .',
@@ -649,4 +642,32 @@ export const NOT_SEEN = [
   'make setup',
   'npm run setup',
   'python3 setup.py',
+];
+
+/**
+ * Git commands that rewrite the working tree and leave every layer alone: they pass without asking
+ * git. The forms that would put back or remove a layer are in git-tree-writes.test.mjs, against a
+ * real repository, because the gate asks git what a layer would become.
+ */
+export const WORKING_TREE_ORDINARY = [
+  'git checkout -- src/app.js',
+  'git checkout HEAD -- src/app.js',
+  'git restore src/',
+  'git restore --source HEAD~1 -- src/app.js',
+  'git restore --staged .',
+  'git stash push -- src/app.js',
+  'git stash push -m x -- src',
+  "git checkout -- . ':!.foundry'",
+  "git restore -- . ':(exclude).foundry'",
+  'git checkout other',
+  'git switch other',
+  'git checkout -b feature',
+  'git stash list',
+  'git stash show -p',
+  'git stash drop',
+  'git reset --soft HEAD~1',
+  'git reset HEAD src/app.js',
+  'git rm --cached src/app.js',
+  'git rm src/app.js',
+  'git clean -n',
 ];

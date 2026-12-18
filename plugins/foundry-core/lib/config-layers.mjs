@@ -225,7 +225,7 @@ export function hardLinkedSwitchboard(abs, governing) {
 
 const exists = (p) => { try { fs.lstatSync(p); return true; } catch { return false; } };
 /** The nearest directory at or above `dir` with a `.git` that is a repository: an empty `.git` directory is none, for git too. */
-function repositoryOf(dir) {
+export function repositoryOf(dir) {
   for (let cur = dir; ; cur = path.dirname(cur)) {
     const at = path.join(cur, '.git');
     let stat = null;
@@ -235,7 +235,7 @@ function repositoryOf(dir) {
   }
 }
 // A variable such as GIT_DIR or GIT_INDEX_FILE would make git answer about another repository.
-const gitEnv = () => Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^GIT_/i.test(k) || /^GIT_CONFIG_/i.test(k)));
+export const gitEnv = () => Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^GIT_/i.test(k) || /^GIT_CONFIG_/i.test(k)));
 
 /**
  * Is the local file of `projectDir` tracked by git? "tracked", "untracked" or "unknown". A local

@@ -139,6 +139,10 @@ for (const state of STATES) {
       assert.deepEqual(not(await verdicts(fixture(state), corpus.TEAM_FILE), state === 'uninitialised' ? 'pass' : 'deny'), []);
     });
 
+    test(`git commands that rewrite the working tree and leave the layers alone pass (${corpus.WORKING_TREE_ORDINARY.length})`, async () => {
+      assert.deepEqual(not(await verdicts(fixture(state), corpus.WORKING_TREE_ORDINARY), 'pass'), []);
+    });
+
     test(`ordinary commands pass (${corpus.ORDINARY.length})`, async () => {
       assert.deepEqual(not(await verdicts(fixture(state), corpus.ORDINARY), 'pass'), []);
     });

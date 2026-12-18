@@ -6965,9 +6965,11 @@ payload cap (both may be raised or lowered freely: D66, revision 2i; the default
       its value now and at session start (ADR-0008 rule 6). Proved by `node --test
       plugins/foundry-core/test/layer-command.test.mjs` (37 pass, including the review's payloads
       and 199 ordinary commands that must not be denied) and `layer-session.test.mjs` (37 pass).
-      What no gate sees (a script or Makefile that writes the file, a copy through a pipe, git
-      commands that rewrite the whole working tree and so put back the team file, a program
-      running as the user) is listed in ADR-0008 rule 4 and asserted by the `NOT_SEEN` cases.
+      Git commands that rewrite the working tree are denied when git says a layer would change
+      (`node --test plugins/foundry-core/test/git-tree-writes.test.mjs`, 10 pass, against a real
+      repository). What no gate sees (a script or Makefile that writes the file, a copy through
+      a pipe, a program running as the user) is listed in ADR-0008 rule 4 and asserted by the
+      `NOT_SEEN` cases.
 - [x] `foundry config show --origin` **(new)** on a fixture with all four layers prints the origin
       of every key; a local value overrides a team value for an unlocked gate key and the command
       exits 0; it exits 1 when a local or global value loosens a locked team key; exits 2 when a

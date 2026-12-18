@@ -31,6 +31,7 @@ import path from 'node:path';
 import { LOCAL_FILE, STATE_DIR, SWITCHBOARD_FILE_NAMES, comparable, hardLinkedSwitchboard, landing, personalLayerHit } from './config-layers.mjs';
 import { archivePlaces, bulkOf, copyPlaces, patchPlaces } from './bulk-contents.mjs';
 import { BODY_MARK, splitHeredocs, withoutMessages } from './heredoc-data.mjs';
+import { rewritesLayerTree } from './git-tree-writes.mjs';
 import { onlyAsksAbout, producesNames, readsOnly } from './read-only-commands.mjs';
 import {
   SUBST, QUOTED_GT, commandName, isAbsolute, isOption, parse, quoteReadings, quotedSubstitutions, toPosix, tokenize, withSubst, withoutExclusions,
@@ -436,6 +437,7 @@ function judgeSegment(ws, dirs, env, { piped, pwsh, afterParen }) {
   const opaque = (w) => takesOutput(w, env) && formsOf(w, here, env).some((f) => f.includes(SUBST));
   if (env.nameFlow && raw.found.some(opaque)) return { deny: true };
   if (bulkHits(seg, git, here, env) || tampersWithIndex(seg, git, here, env)) return { deny: true };
+  if (name === 'git' && [...here].some((d) => rewritesLayerTree({ git: gitParts(args, { cwd: d }), args, prefix: inner.prefix, dir: d, lone: env.lone && here.size === 1, ctx }))) return { deny: true };
   for (const dir of here) {
     const expanded = { ...seg, operands: seg.operands.flatMap((o) => formsOf(o, here, env)), args: seg.args.flatMap((a) => formsOf(a, here, env)) };
     if (removesContainer(expanded, { personal: ctx.personal, governing: ctx.all ? ctx.governing : [], pcwd: isAbsolute(dir) ? dir : null, cwd: isAbsolute(dir) ? dir : null })) return { deny: true };
@@ -510,6 +512,9 @@ function judge(command, dirs, ctx, { pwsh, depth, vars = null }) {
     const places = walkDirectories(segments, meta, dirs, env, text, pwsh);
     if (bodiesWrite(heredocs, segments, env.visited, ctx, { depth, vars: env.vars })) return true;
     const bodies = dqSubst ? quotedSubstitutions(text) ?? [] : [];
+    // What git says about the tree holds when git runs only if nothing else of the text runs first.
+    env.lone = depth === 0 && !heredocs.length && !bodies.length && !dqSubst
+      && segments.filter((ws) => !CD.has(commandName(parse(ws).words[0] ?? ''))).length === 1;
     for (const body of bodies) if (judge(body, env.visited, ctx, { pwsh, depth: depth + 1, vars: env.vars })) return true;
     // A name handed on, by a variable or a substitution, reaches every command of the text.
     const flowsOut = (ws, at) => {

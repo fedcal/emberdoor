@@ -232,8 +232,11 @@ const LEFT_ALONE = new Set(['--exclude', '--exclude-dir', '--ignore', '--ignore-
 export function withoutExclusions(args) {
   const end = args.indexOf('--');
   const inOptions = (i) => i >= 0 && (end === -1 || i < end);
-  return args.filter((a, i) => !(inOptions(i) && (LEFT_ALONE.has(a) || LEFT_ALONE.has(a.split('=')[0]))) && !(inOptions(i - 1) && LEFT_ALONE.has(args[i - 1])));
+  return args.filter((a, i) => !(inOptions(i) && (LEFT_ALONE.has(a) || LEFT_ALONE.has(a.split('=')[0]))) && !(inOptions(i - 1) && LEFT_ALONE.has(args[i - 1])) && !GIT_EXCLUDE.test(a));
 }
+
+/** A git pathspec that takes paths out (`:!dir`, `:^dir`, `:(exclude)dir`): it names what is left alone. */
+export const GIT_EXCLUDE = /^:(?:[/]*[!^]|\([^)]*\bexclude\b[^)]*\))/;
 
 /**
  * A segment's words split into redirection targets (`found`), what it reads from (`inputs`: a

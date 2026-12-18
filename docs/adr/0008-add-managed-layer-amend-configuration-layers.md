@@ -227,18 +227,36 @@ naming more paths than it can compare in its time, is denied unread.
 
 What the gates cannot see, and what therefore rests on rule 6: a script file or a Makefile run
 by name, a program that builds the path itself, an archive or a copy whose content cannot be read
-when the command is judged (a pipe, a remote source, a format other than tar, gzip and zip), a
-`git checkout` of a tree that holds the file, and a write made outside a session, by a person or
-another program.
+when the command is judged (a pipe, a remote source, a format other than tar, gzip and zip), and a
+write made outside a session, by a person or another program.
 
-Git commands that rewrite the working tree as a whole also pass: `git checkout -- .`, `git
-restore .`, `git stash -u` and switching branches. They put back the team file as it is in the
-index or in a commit, and `git stash -u` sets aside a local file that `.gitignore` does not list.
-Rule 6 does not help here for the team file: the session record holds only the personal layers.
-The team file is reviewed in commits, and a change these commands make to it applies at once.
-Switching branches stays allowed on purpose, because a gate that denies it gets switched off. The
-`NOT_SEEN` list in `test/fixtures/layer-command-corpus.mjs` asserts that every case in this
-paragraph and the one above passes, so the list stays true.
+Git commands that rewrite files of the working tree are judged by what they would do to a layer
+(`lib/git-tree-writes.mjs`, corrected 2026-12-18): `git checkout` and `git restore` of paths,
+from the index or from a commit; `git reset --hard`, `--merge` and `--keep`; `git checkout -f`
+and `git switch --discard-changes`; `git stash` in every form that writes (`push`, `save`,
+`-u`, `-a`, `pop`, `apply`, `branch`); `git clean -f`; `git rm`; `git checkout-index`. When
+their pathspecs, read with git's rules (globs, `:/`, `:(top)`, `:(icase)`, exclusions), cannot
+cover a layer file, they pass without asking git. When they can, the gate asks git what the layer
+would become: the blob in the index, the commit or the stash against the file as it is now, and
+whether an untracked local file is ignored. It denies only a change. So `git reset --hard` and
+`git checkout -- .` pass when no layer has an uncommitted edit, and are denied when they would
+discard one; `git stash -a` and `git clean -fdx` are denied while a local file exists. To keep a
+layer out, name the other paths or exclude it: `git checkout -- . ':!.foundry'`.
+
+Git's answer holds only if nothing changes HEAD, the index or a stash before the command runs. So
+the gate denies a covered command, without asking, when another command of the same text could
+run first (`git reset --soft HEAD~1 && git reset --hard`), when the text or the environment points
+git elsewhere (`GIT_DIR`, `GIT_INDEX_FILE`, `--git-dir`, `--work-tree`, `-c`), when the
+directory cannot be known, and when git fails. A command run alone where there is no repository
+passes: git fails there and writes nothing.
+
+Switching branches without force stays allowed on purpose: git carries an uncommitted edit across
+the switch or refuses, and a gate that denies `git switch` gets switched off. The team file of the
+other branch then applies, as after `git pull` or `git merge`, which are not judged either: the
+team file is reviewed in commits. A local file that a switch or a merge brings is tracked by git,
+so rule 3 ignores it. `test/git-tree-writes.test.mjs` asserts every
+case of this rule against a real repository, and the `NOT_SEEN` list in
+`test/fixtures/layer-command-corpus.mjs` the cases of the paragraph above.
 
 **5. Stop gates block once (new; ADR-0006 does not cover it, the milestone text did).** The hook
 registry has a fourth class, `stop-gate`, for hooks on `Stop` and `SubagentStop`, and a third
@@ -282,7 +300,7 @@ text does not show what it writes.
 
 - D1: one file binds every project on a machine; 0 of its keys can be changed from a lower layer.
 - D2: 0 values reach a gate from a local file git tracks in the index or the last commit, in any case of its name or in a submodule, in a clone that never ran `doctor` too (`layer-session.test.mjs`, F4; `config-layers-cli.test.mjs`).
-- D3: in every state of the project, 0 of the review's bypass commands pass the shell gate except the working-tree git commands rule 4 names, Write, Edit and connector calls to a layer file are asked, and a loosening of a personal layer that arrives another way is not in force before the next session start, which names it (`layer-command.test.mjs`, `layer-session.test.mjs`, `config-layer-writes.test.mjs`). Not "0 ways": rule 4 lists what no gate sees, and rule 6 what an arbitrary program can still do.
+- D3: in every state of the project, 0 of the review's bypass commands pass the shell gate, Write, Edit and connector calls to a layer file are asked, and a loosening of a personal layer that arrives another way is not in force before the next session start, which names it (`layer-command.test.mjs`, `layer-session.test.mjs`, `config-layer-writes.test.mjs`). Not "0 ways": rule 4 lists what no gate sees, and rule 6 what an arbitrary program can still do.
 - D4: a failing stop gate is seen within 1 turn and blocks at most once per failure.
 - D5: the global file follows 3 of 3 platform conventions.
 - D6: 38 of 38 single-file cases are unchanged; a project with no personal or managed file takes the path it took before.
