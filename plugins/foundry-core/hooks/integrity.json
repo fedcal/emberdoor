@@ -8,7 +8,7 @@
     "hooks/hooks.json": "8f988f46693d2e24277750ac683962c8b8d977cb187975cd16c7739e8f586592",
     "hooks/lateral-inject.mjs": "4fca5d4358a5c242d51144b3639954720d5420b075b5ab97fe31860ef7882770",
     "hooks/model-switch.mjs": "872b4f8304b72921a26a697f458918f520c1c679d605b5910a8758ecc8bbfe5d",
-    "hooks/permission-denied.mjs": "bf9341a679af20539a9b5e2030e2593d93606c9e5e18e43a93ea4d768e0255bc",
+    "hooks/permission-denied.mjs": "fc4608e5a959d667e7f8b7256dd9950990c0bcb9fed19377dba67bc4ab7b0ab3",
     "hooks/precompact-persist.mjs": "d18833a97f62c82372e6c6f573f95c84729fd5fe79a95a43b5059f8703670183",
     "hooks/prompt-context.mjs": "59b56257f1d12ba30588b7e84da624a76c06cc3e26e028e127488888e5f11055",
     "hooks/session-end.mjs": "6a56458f015c0e3f469c8a22dc7e69ffc44be822e634f7dee41f5c6bec072ecc",

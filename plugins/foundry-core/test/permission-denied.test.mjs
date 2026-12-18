@@ -55,7 +55,7 @@ test('a classifier denial writes one joinable gate_decision denied', () => {
   assert.equal(d[0].session, 'abc123');
   for (const k of ['agentType', 'rulesetVersion', 'enforcement']) assert.ok(d[0][k], k);
   assert.equal(d[0].tool, 'Bash');
-  assert.equal(d[0].reasonClass, '[Irreversible Local Destruction]');
+  assert.equal(d[0].reasonClass, 'irreversible-local-destruction');
 });
 
 test('the command, the description and the path never reach the log', () => {
@@ -67,12 +67,12 @@ test('the command, the description and the path never reach the log', () => {
   assert.ok(!text.includes('transcript'));
 });
 
-test('free-text reason is not stored, only a bracketed category', () => {
+test('free-text reason is not stored: it is recorded as the fixed class "other"', () => {
   const root = project();
   run(root, { reason: 'denied because /home/me/secret-project looked odd' });
   const d = events(root).find((e) => e.kind === 'gate_decision');
   assert.ok(d);
-  assert.equal(d.reasonClass, undefined);
+  assert.equal(d.reasonClass, 'other');
 });
 
 test('silent before foundry init, and on a payload with no tool_use_id it still records', () => {
@@ -88,4 +88,32 @@ test('malformed stdin exits 0 without a log line', () => {
   const root = project();
   const r = spawnSync('node', [HOOK], { input: '{not json', encoding: 'utf8', cwd: root, timeout: 3000 });
   assert.equal(r.status, 0);
+});
+
+/* M100 review F9: a fixed category, nothing for an unreadable payload, no crash on a bad cwd. */
+test('review F9: reasonClass is a fixed enum, never text from the payload', () => {
+  const root = project();
+  const canary = ['CANARY', 'reason'].join('-');
+  run(root, { reason: `[rm -rf /Users/anna/${canary}]` });
+  run(root, { reason: `[${['AKIA', 'IOSFODNN7', 'EXAMPLE'].join('')}]` });
+  run(root, { reason: '[Irreversible Local Destruction] deletes files' });
+  const d = events(root).filter((e) => e.kind === 'gate_decision');
+  assert.deepEqual(d.map((e) => e.reasonClass), ['other', 'other', 'other']);
+  assert.ok(!fs.readFileSync(path.join(root, '.foundry', 'metrics', 'events.jsonl'), 'utf8').includes(canary));
+});
+
+test('review F9: an unreadable payload records nothing (the log is checked, not only the exit code)', () => {
+  const root = project();
+  for (const input of ['', 'null', '[]', '5', '{not json', '{}']) {
+    const r = spawnSync('node', [HOOK], { input, encoding: 'utf8', cwd: root, timeout: 3000, env: { ...process.env, FOUNDRY_PROJECT_DIR: root } });
+    assert.equal(r.status, 0, input);
+  }
+  assert.equal(events(root).filter((e) => e.kind === 'gate_decision').length, 0);
+});
+
+test('review F9: a non-string cwd does not crash the hook', () => {
+  const root = project();
+  const r = spawnSync('node', [HOOK], { input: JSON.stringify({ ...PAYLOAD, cwd: 5 }), encoding: 'utf8', cwd: root, timeout: 3000 });
+  assert.equal(r.status, 0, r.stderr);
+  assert.equal(r.stderr, '');
 });

@@ -10,21 +10,28 @@
  * recorded.
  *
  * Record-only: it prints nothing (no `retry`), never blocks, and never stores the command, the
- * description, a path or the free-text reason. Only a bracketed category such as
- * `[Irreversible Local Destruction]` is kept. Silent before `foundry init`.
+ * description, a path or the reason text. `reasonClass` is a fixed value (M100 review F9): a slug
+ * for a category this file knows, `other` for any other reason; the payload's text never reaches
+ * the log. A payload that is not a PermissionDenied event with a tool name (empty, invalid JSON,
+ * `null`, an array) records nothing. Silent before `foundry init`.
  */
 import { readHookInput, projectRoot, foundryInitialised, recordMetric, noOpinion } from '../lib/foundry.mjs';
 
+// The categories documented for the event (https://code.claude.com/docs/en/hooks, the
+// PermissionDenied example). Exact match only; extend from a live capture, never from input.
+const REASON_CLASSES = Object.freeze({ '[Irreversible Local Destruction]': 'irreversible-local-destruction' });
+
 const input = await readHookInput();
-const root = projectRoot(input.cwd);
+if (input.hook_event_name !== 'PermissionDenied' || typeof input.tool_name !== 'string' || !input.tool_name) noOpinion();
+const root = projectRoot(typeof input.cwd === 'string' && input.cwd ? input.cwd : undefined);
 if (!foundryInitialised(root)) noOpinion();
 
-const category = typeof input.reason === 'string' && /^\[[A-Za-z][\w ,/-]{0,59}\]$/.test(input.reason) ? input.reason : undefined;
+const reasonClass = typeof input.reason === 'string' ? (Object.hasOwn(REASON_CLASSES, input.reason) ? REASON_CLASSES[input.reason] : 'other') : undefined;
 recordMetric(root, {
   kind: 'gate_decision',
   decision: 'denied',
   decidedBy: 'auto-mode-classifier',
-  tool: typeof input.tool_name === 'string' ? input.tool_name.replace(/[^\w:.\-]/g, '').slice(0, 80) : 'none',
-  ...(category ? { reasonClass: category } : {}),
+  tool: input.tool_name.replace(/[^\w:.\-]/g, '').slice(0, 80) || 'none',
+  ...(reasonClass ? { reasonClass } : {}),
 });
 noOpinion();
