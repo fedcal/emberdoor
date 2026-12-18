@@ -19,8 +19,10 @@ corrected 2026-12-17).
   copies, moves, links, archives, patches and `git apply`. Variables, `cd` and wrappers such as
   `sudo`, `env` and `timeout` are followed. Heredoc bodies are data unless a shell runs them, and
   commit messages are not read. A command too long to compare within the budget is denied as
-  `command-too-long`. Two cases still pass and are named in the docs: a script or Makefile that
-  writes the file, and `git checkout <rev> -- .`.
+  `command-too-long`. Some commands still pass, and the gates page and ADR-0008 name each one:
+  a script, Makefile or setup command run by name; a copy or archive read through a pipe, such
+  as `tar c | tar x` or `cpio`; and git commands that rewrite the whole working tree (`git
+  checkout -- .`, `git restore .`, `git stash -u`, switching branches). A test asserts the list.
 - **Moving a directory above a layer is stopped**, and a hard link to a team or local file is
   treated as the file. Windows spellings with trailing dots, spaces or `:stream` count too.
 - **Commands that rewrite the git index while a local file exists are denied:** `git read-tree`,
@@ -52,8 +54,9 @@ corrected 2026-12-17).
 
 ### Changed
 
-- The shell gate takes a few milliseconds more per command: a median of 30 to 37 ms per call for a
-  compound command, measured on macOS.
+- The shell gate takes a few milliseconds more per command. Measured on macOS, the median per
+  call for a compound command goes from 30 to 37 ms, and from 31 to 40 ms when a local file is
+  present, because that costs one more git call.
 - An unknown program that names a layer file, such as `npx prettier --check
   .foundry/config.local.json`, is denied. To look at a layer, use `cat`, `jq`, `grep`, `git diff`
   or the Read tool.

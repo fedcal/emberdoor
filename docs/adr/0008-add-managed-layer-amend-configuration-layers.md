@@ -231,6 +231,15 @@ when the command is judged (a pipe, a remote source, a format other than tar, gz
 `git checkout` of a tree that holds the file, and a write made outside a session, by a person or
 another program.
 
+Git commands that rewrite the working tree as a whole also pass: `git checkout -- .`, `git
+restore .`, `git stash -u` and switching branches. They put back the team file as it is in the
+index or in a commit, and `git stash -u` sets aside a local file that `.gitignore` does not list.
+Rule 6 does not help here for the team file: the session record holds only the personal layers.
+The team file is reviewed in commits, and a change these commands make to it applies at once.
+Switching branches stays allowed on purpose, because a gate that denies it gets switched off. The
+`NOT_SEEN` list in `test/fixtures/layer-command-corpus.mjs` asserts that every case in this
+paragraph and the one above passes, so the list stays true.
+
 **5. Stop gates block once (new; ADR-0006 does not cover it, the milestone text did).** The hook
 registry has a fourth class, `stop-gate`, for hooks on `Stop` and `SubagentStop`, and a third
 failure policy, `block-once`. On a crash or an unreadable payload such a gate sends the turn back
@@ -273,7 +282,7 @@ text does not show what it writes.
 
 - D1: one file binds every project on a machine; 0 of its keys can be changed from a lower layer.
 - D2: 0 values reach a gate from a local file git tracks in the index or the last commit, in any case of its name or in a submodule, in a clone that never ran `doctor` too (`layer-session.test.mjs`, F4; `config-layers-cli.test.mjs`).
-- D3: in every state of the project, 0 of the review's bypass commands pass the shell gate, Write, Edit and connector calls to a layer file are asked, and a loosening that arrives another way is not in force before the next session start, which names it (`layer-command.test.mjs`, `layer-session.test.mjs`, `config-layer-writes.test.mjs`). Not "0 ways": rule 4 lists what no gate sees, and rule 6 what an arbitrary program can still do.
+- D3: in every state of the project, 0 of the review's bypass commands pass the shell gate except the working-tree git commands rule 4 names, Write, Edit and connector calls to a layer file are asked, and a loosening of a personal layer that arrives another way is not in force before the next session start, which names it (`layer-command.test.mjs`, `layer-session.test.mjs`, `config-layer-writes.test.mjs`). Not "0 ways": rule 4 lists what no gate sees, and rule 6 what an arbitrary program can still do.
 - D4: a failing stop gate is seen within 1 turn and blocks at most once per failure.
 - D5: the global file follows 3 of 3 platform conventions.
 - D6: 38 of 38 single-file cases are unchanged; a project with no personal or managed file takes the path it took before.
@@ -282,7 +291,7 @@ text does not show what it writes.
 
 - We accept Performance efficiency at one `git` subprocess per hook run, with a timeout of up to 5 s, in every project that holds a local file, in exchange for Safety at 0 tracked local values reaching a gate.
 - We accept Interaction capability at one more session start before a personal loosening applies, and at a false block for a command that names a layer file and is not on the read-only list (`npx prettier --check .foundry/config.json`), in exchange for Security at 0 of the review's bypasses passing.
-- We accept Performance efficiency at a few milliseconds more per shell command (measured on macOS: 30 to 37 ms for a compound command, the whole hook process), and at a denial for a command that names more paths than the gate can compare in its time.
+- We accept Performance efficiency at a few milliseconds more per shell command (measured on macOS, median of the whole hook process: 30 to 37 ms for a compound command, and 31 to 40 ms when a local file is present, which costs one more git call), and at a denial for a command that names more paths than the gate can compare in its time.
 - We accept Interaction capability at 0 ways for a person to override a managed value, and at one sent-back turn per failure of a stop gate, in exchange for Security at 0 managed keys changeable from below and Reliability at a failure seen within 1 turn.
 - We accept Security at one more input to the layer lookup (two environment variables a repository's `.claude/settings.json` can set) in exchange for Flexibility at 3 of 3 platform conventions. ADR-0006's fitness line that forbade `process.env` in the layers module no longer holds and is withdrawn.
 - ADR-0006's `--global-file PATH` option of `foundry config show` is not built: the reader finds the file by rule 2 only.

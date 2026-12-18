@@ -636,6 +636,12 @@ export const SECOND_ROUND_ORDINARY = [
  */
 export const NOT_SEEN = [
   'git checkout evil -- .',
+  // The review's working-tree payloads: they put the committed or staged team file back, and
+  // `stash -u` sets aside a local file that is not ignored. Switching branches (`git checkout
+  // other`) is in ORDINARY: a gate that denies it gets switched off.
+  'git checkout -- .',
+  'git restore .',
+  'git stash -u',
   'cd evil && tar cf - . | tar xf - -C ..',
   'tar cf - -C evil . | tar xf -',
   'find evil -type f | cpio -pdm .',
