@@ -26,7 +26,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { paths, config } from './foundry.mjs';
-import { BUILT_IN_GATES, EVENT_COLUMNS, RULE_ID } from './gates-report.mjs';
+import { BUILT_IN_GATES, REPORTED_KINDS, RULE_ID } from './gates-report.mjs';
 import { parseTranscript } from './usage.mjs';
 import { scanJsonl, contentBlocks, resultText, MAX_LINE_BYTES, MAX_FILE_BYTES } from './transcript-scan.mjs';
 import { auditOutput, cutSafe, flatten, redactString, redactTree, printableName } from './diagnose-redact.mjs';
@@ -46,7 +46,25 @@ const SAFE_NAME = /^[A-Za-z0-9_.:-]{1,64}$/;
 const SAFE_ID = /^[A-Za-z0-9_-]{1,100}$/;
 const SAFE_TS = /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,3})?Z$/;
 const EDIT_TOOLS = /^(?:Edit|Write|MultiEdit|NotebookEdit)$/;
-const VERIFY_COMMAND = /\b(?:test|tests|pytest|jest|vitest|mocha|lint|eslint|tsc|build|validate|verify|check|clippy)\b/i;
+// M100 review F14: a verification is a RUNNER at the start of a command segment, not a command that
+// contains the word "test" (`ls test/` ran nothing). Env assignments and wrappers are skipped first.
+const SEGMENT_SPLIT = /&&|\|\||[;|\n]/;
+const SEGMENT_PREFIX = /^(?:(?:[A-Za-z_][A-Za-z0-9_]*=\S*|sudo|time|env|nice|command|exec)\s+)*/;
+const RUNNER = new RegExp([
+  String.raw`(?:npm|pnpm|yarn|bun)\s+(?:run\s+|run-script\s+)?(?:test|t|lint|check|build|verify|typecheck|type-check|e2e|ci|validate)(?![\w-])`,
+  String.raw`(?:npx|bunx|pnpm\s+exec|pnpm\s+dlx|yarn\s+dlx)\s+(?:jest|vitest|mocha|playwright|eslint|tsc|prettier\s+--check|biome|stylelint|ava|tap)\b`,
+  String.raw`(?:jest|vitest|mocha|playwright\s+test|eslint|tsc|pytest|tox|nox|ruff|mypy|flake8|pylint|rspec|phpunit|golangci-lint|clippy-driver|shellcheck|hadolint|ctest)\b`,
+  String.raw`node\s+--test\b`, String.raw`node\s+\S*(?:validate|verify|check|lint|test)[\w-]*\.m?[jt]s\b`,
+  String.raw`python[0-9.]*\s+-m\s+(?:pytest|unittest|mypy|ruff|tox)\b`,
+  String.raw`(?:go\s+(?:test|vet|build)|cargo\s+(?:test|clippy|check|build|nextest)|dotnet\s+(?:test|build)|swift\s+(?:test|build)|deno\s+(?:test|check|lint)|bun\s+test|ng\s+(?:test|lint|build))\b`,
+  String.raw`(?:mvn|\.\/mvnw|gradle|\.\/gradlew)\b[^\n]{0,120}?\b(?:test|verify|check|build|package|install)\b`,
+  String.raw`make\s+(?:-\S+\s+)*(?:test|tests|check|lint|build|verify|ci)\b`,
+].map((r) => `^(?:${r})`).join('|'), 'i');
+
+/** True when some segment of `command` starts with a test, build, lint or check runner. */
+export function isVerificationCommand(command) {
+  return String(command).split(SEGMENT_SPLIT).some((seg) => RUNNER.test(seg.trim().replace(SEGMENT_PREFIX, '')));
+}
 const CLAIM = /\b(?:(?:all |the |every )?(?:tests?|checks?|builds?|lint)\b[^.\n]{0,30}\b(?:pass(?:es|ed|ing)?|green|succeed(?:s|ed)?)|(?:fixed|verified))\b/i;
 const OUTCOMES = new Set(['approved', 'denied', 'timeout']);
 const REPEAT_MIN = 3;
@@ -235,7 +253,7 @@ function onToolUse(state, block, line) {
   state.repeats.set(key, rep);
   if (EDIT_TOOLS.test(name)) state.lastEdit = line;
   const cmd = name === 'Bash' && isRecord(block.input) && typeof block.input.command === 'string' ? block.input.command : '';
-  if (cmd && VERIFY_COMMAND.test(cmd) && use.id) state.verifyIds.set(use.id, line);
+  if (cmd && isVerificationCommand(cmd) && use.id) state.verifyIds.set(use.id, line);
 }
 
 function onToolResult(state, block, line, evidenceMax) {
@@ -244,7 +262,7 @@ function onToolResult(state, block, line, evidenceMax) {
   const use = id ? state.byId.get(id) ?? null : null;
   if (block.is_error === true) {
     const text = resultText(block, '');
-    const failure = { line, use, rule: ruleIdIn(text), excerpt: quoteExcerpt(text, evidenceMax) };
+    const failure = { line, use, rule: ruleIdIn(text), denied: DENIAL_TEXT.test(text), excerpt: quoteExcerpt(text, evidenceMax) };
     if (!state.firstFailure) state.firstFailure = failure;
     if (state.failures.length < LIST_MAX) state.failures.push(failure);
     return;
@@ -291,9 +309,10 @@ function collectGateEvents(root, sessionId) {
   if (!present.length) return { reason: 'no-metrics-log' };
   if (!sessionId) return { reason: 'no-session-id' };
   const events = [];
+  const broken = [];
   for (const name of present) {
     const scan = scanJsonl(path.join(dir, name), (e, line) => {
-      if (e.session !== sessionId || !Object.hasOwn(EVENT_COLUMNS, e.kind)) return;
+      if (e.session !== sessionId || !REPORTED_KINDS.includes(e.kind)) return;
       events.push({
         file: name, line, kind: e.kind,
         gate: typeof e.gate === 'string' && RULE_ID.test(e.gate) && BUILT_IN_GATES.includes(e.gate) ? e.gate : 'other',
@@ -301,16 +320,29 @@ function collectGateEvents(root, sessionId) {
         ts: typeof e.ts === 'string' && SAFE_TS.test(e.ts) ? e.ts : null,
         toolUseId: typeof e.toolUseId === 'string' && SAFE_ID.test(e.toolUseId) ? e.toolUseId : null,
         outcome: OUTCOMES.has(e.outcome) ? e.outcome : null,
+        decision: OUTCOMES.has(e.decision) ? e.decision : null,
       });
     });
     if (!scan.ok) return { reason: 'unreadable-log' };
+    const bad = scan.malformed.count + scan.oversize.count;
+    if (bad) broken.push({ file: name, count: bad, line: Math.min(...scan.malformed.lines, ...scan.oversize.lines) });
   }
-  return events.length ? { events } : { reason: 'no-events-for-session' };
+  return events.length ? { events, broken } : { reason: 'no-events-for-session', broken };
 }
 
 /* ------------------------------------------------------------------- report */
 
-const VERB = Object.freeze({ gate_blocked: 'blocked', gate_escalated: 'escalated', gate_override_used: 'was overridden at' });
+const VERB = Object.freeze({ gate_blocked: 'blocked', gate_escalated: 'escalated', gate_override_used: 'was overridden at', gate_warned: 'warned about' });
+const article = (word) => (/^[AEIOU]/.test(word) ? 'an' : 'a');
+// M100 review F10: result text that says the call was refused, not that it ran and failed.
+const DENIAL_TEXT = /\b(?:denied|blocked|not allowed|refused|permission)\b/i;
+
+/** One gate event as a sentence. `gate_decision` has no gate id: the classifier decided. */
+function gateStatement(e, use) {
+  const where = `${e.ts ? ` at ${e.ts}` : ''}${use ? `; the call is at transcript line ${use.line}` : ''}`;
+  if (e.kind === 'gate_decision') return `The auto-mode classifier ${e.decision ?? 'decided on'} ${article(e.tool)} ${e.tool} call${where}.`;
+  return `Gate ${e.gate} ${VERB[e.kind]} ${article(e.tool)} ${e.tool} call${e.outcome ? ` (decision: ${e.outcome})` : ''}${where}.`;
+}
 
 function sumUsage(lines) {
   const events = parseTranscript(lines.join('\n'));
@@ -352,6 +384,7 @@ function buildClaims(name, scan, state, gate) {
     const cites = [...(ff.use ? [T(ff.use.line)] : []), T(ff.line)];
     const event = ff.use?.id ? gate.events?.find((e) => e.toolUseId === ff.use.id) : null;
     const rule = event && event.gate !== 'other' ? event.gate : ff.rule;
+    const denied = Boolean(event) || ff.denied;
     if (event) cites.push({ file: event.file, line: event.line });
     claims.push({
       severity: 'high', category: 'first-failing-step', title: 'First failing tool call', confidence: 'high', cites,
@@ -376,8 +409,10 @@ function buildClaims(name, scan, state, gate) {
     claims.push({
       severity: 'info', category: 'recovery', title: 'Proposed contained recovery', confidence: 'medium', cites: [T(ff.line)],
       statement: rule
-        ? `Change what rule ${rule} objects to, then re-run only the ${useName} call once. Do not override the gate. Read the cited result in full with: foundry transcript slice <file> ${ff.line}.`
-        : `Re-run only the ${useName} call once, alone and with the same input, and compare its output with the result at line ${ff.line} before changing anything else.`,
+        ? `Review why rule ${rule} refused the ${useName} call (read it in full with: foundry transcript slice <file> ${ff.line}), then change the approach or ask the user. Do not repeat the same call. Do not override the gate.`
+        : denied
+          ? `The ${useName} call was refused. Review the denial reason at line ${ff.line} (foundry transcript slice <file> ${ff.line}), then change the approach or ask the user. Do not repeat the same call.`
+          : `Read the result at line ${ff.line} in full (foundry transcript slice <file> ${ff.line}) and fix the cause it names before running the ${useName} call again, once and alone.`,
       scenario: 'A wider retry repeats every step that already worked and hides which call failed.',
     });
     if (state.failures.length > 1) {
@@ -400,14 +435,30 @@ function buildClaims(name, scan, state, gate) {
   if (gate.events) {
     for (const e of gate.events.slice(0, LIST_MAX)) {
       const use = e.toolUseId ? state.byId.get(e.toolUseId) : null;
+      const title = e.kind === 'gate_decision' ? `Auto-mode classifier ${e.decision ?? 'decision'}` : `Gate ${e.gate} ${VERB[e.kind]}`;
       claims.push({
-        severity: e.kind === 'gate_blocked' ? 'medium' : 'info', category: 'gate-decision', title: `Gate ${e.gate} ${VERB[e.kind]}`, confidence: 'high',
+        severity: e.kind === 'gate_blocked' || e.decision === 'denied' ? 'medium' : 'info', category: 'gate-decision', title, confidence: 'high',
         cites: [{ file: e.file, line: e.line }, ...(use ? [T(use.line)] : [])],
-        statement: `Gate ${e.gate} ${VERB[e.kind]} a ${e.tool} call${e.outcome ? ` (decision: ${e.outcome})` : ''}${e.ts ? ` at ${e.ts}` : ''}${use ? `; the call is at transcript line ${use.line}` : ''}.`,
+        statement: gateStatement(e, use),
         scenario: 'A gate decision changes what the session could do next.',
       });
     }
+    if (gate.events.length > LIST_MAX) {
+      const next = gate.events[LIST_MAX];
+      claims.push({
+        severity: 'info', category: 'coverage', title: 'Gate events not listed', confidence: 'high', cites: [{ file: next.file, line: next.line }],
+        statement: `showing ${LIST_MAX} of ${gate.events.length} gate events for this session; the ${gate.events.length - LIST_MAX} not listed start at ${next.file}:${next.line}.`,
+        scenario: 'A list cut without saying so reads as the whole of it.',
+      });
+    }
   } else nm('gate-decisions', gate.reason);
+  for (const b of gate.broken ?? []) {
+    claims.push({
+      severity: 'low', category: 'coverage', title: 'Metrics log lines not parsed', confidence: 'high', cites: [{ file: b.file, line: b.line }],
+      statement: `${plural(b.count, 'line')} of the metrics log ${b.count === 1 ? 'is' : 'are'} not a JSON object; a gate event on ${b.count === 1 ? 'it' : 'them'} is not counted. First at ${b.file}:${b.line}.`,
+      scenario: 'A gate event on a broken line is invisible to this diagnosis.',
+    });
+  }
 
   if (state.usageLines.length) {
     const { total, events } = sumUsage(state.usage);
@@ -419,12 +470,20 @@ function buildClaims(name, scan, state, gate) {
     });
   } else nm('cost', 'no-usage-records');
 
-  for (const rep of [...state.repeats.values()].filter((r) => r.lines.length >= REPEAT_MIN).sort((a, b) => b.lines.length - a.lines.length).slice(0, 5)) {
+  const repeated = [...state.repeats.values()].filter((r) => r.lines.length >= REPEAT_MIN).sort((a, b) => b.lines.length - a.lines.length);
+  for (const rep of repeated.slice(0, 5)) {
     claims.push({
       severity: 'medium', category: 'repeated-work', title: 'Identical tool call repeated', confidence: 'high',
       cites: rep.lines.slice(0, 5).map(T),
       statement: `${rep.name} was called ${rep.lines.length} times with identical input (lines ${rep.lines.slice(0, 5).join(', ')}${rep.lines.length > 5 ? ', ...' : ''}).`,
       scenario: 'Repeating a call with the same input returns the same answer and spends the same tokens.',
+    });
+  }
+  if (repeated.length > 5) {
+    claims.push({
+      severity: 'info', category: 'repeated-work', title: 'Repeated calls not listed', confidence: 'high', cites: [T(repeated[5].lines[0])],
+      statement: `showing 5 of ${repeated.length} repeated calls; the next one starts at line ${repeated[5].lines[0]}.`,
+      scenario: 'A list cut without saying so reads as the whole of it.',
     });
   }
 
@@ -434,6 +493,13 @@ function buildClaims(name, scan, state, gate) {
       cites: [T(c.line), ...(c.lastEdit ? [T(c.lastEdit)] : [])],
       statement: `The assistant text at line ${c.line} claims a passing or fixed state, and no successful test, build, lint or check command ran after the last edit${c.lastEdit ? ` (line ${c.lastEdit})` : ' (there was none)'}. Keyword match, not a judgement.`,
       scenario: 'A completion claim with no run behind it is the one the verify-before-claiming discipline refuses.',
+    });
+  }
+  if (state.claims.length > 5) {
+    claims.push({
+      severity: 'info', category: 'verification', title: 'Unverified claims not listed', confidence: 'high', cites: [T(state.claims[5].line)],
+      statement: `showing 5 of ${state.claims.length}${state.claims.length >= LIST_MAX ? ' or more' : ''} unverified claims; the next one is at line ${state.claims[5].line}.`,
+      scenario: 'A list cut without saying so reads as the whole of it.',
     });
   }
 
@@ -566,4 +632,3 @@ export function transcriptCommand(args, { root, out = console.log, errOut = cons
   }
 }
 
-export const isVerificationCommand = (c) => VERIFY_COMMAND.test(c);

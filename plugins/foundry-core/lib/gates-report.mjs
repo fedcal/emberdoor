@@ -7,8 +7,9 @@
  *
  *   - exactly two fields of an event are ever read: `kind` and `gate`. `ts`, `file`, `tool`,
  *     `reason`, `skill`, `query`, `agent` and anything else an event carries have no path out;
- *   - `kind` must be one of the three gate kinds (EVENT_COLUMNS). Every other event is skipped
- *     and not reported, not even as a count;
+ *   - `kind` must be one of the three gate kinds (EVENT_COLUMNS), or (M100) `gate_warned`, counted
+ *     per gate id, or `gate_decision`, counted per decision (denied, approved, timeout). Every
+ *     other event is skipped and not reported, not even as a count;
  *   - `gate` must match RULE_ID and be a member of BUILT_IN_GATES, the ids the shipped hooks can
  *     record. Any other value, well-formed or not, is counted under OTHER_BUCKET and never echoed;
  *   - a line that is not a JSON object is counted as malformed and never printed.
@@ -37,6 +38,11 @@ export const EVENT_COLUMNS = Object.freeze({
   gate_override_used: 'overrideUsed',
 });
 const COLUMNS = Object.freeze(Object.values(EVENT_COLUMNS));
+/** M100: a gate that warned and let the call through, and the auto-mode classifier's decision. */
+export const WARNED_KIND = 'gate_warned';
+export const DECISION_KIND = 'gate_decision';
+export const REPORTED_KINDS = Object.freeze([...Object.keys(EVENT_COLUMNS), WARNED_KIND, DECISION_KIND]);
+const DECISIONS = Object.freeze(['denied', 'approved', 'timeout']);
 
 /** A gate id: a lowercase slug, with at most one `prefix:` segment (`secret:<id>`). No flags. */
 export const RULE_ID = /^[a-z0-9][a-z0-9-]{0,63}(?::[a-z0-9][a-z0-9-]{0,63})?$/;
@@ -116,6 +122,8 @@ function ruleOf(gate) {
 export function classifyLine(line) {
   const event = parseJson(line);
   if (!isRecord(event)) return MALFORMED;
+  if (event.kind === WARNED_KIND) return { type: 'warned', rule: ruleOf(event.gate) };
+  if (event.kind === DECISION_KIND) return DECISIONS.includes(event.decision) ? { type: 'decision', decision: event.decision } : NOT_A_GATE_EVENT;
   const column = columnOf(event.kind);
   if (!column) return NOT_A_GATE_EVENT;
   return { type: 'gate', column, rule: ruleOf(event.gate) };
@@ -133,15 +141,25 @@ export function summarise(classified) {
   let other = zero();
   let totals = zero();
   let malformedLines = 0;
+  const warnedBy = new Map();
+  let warnedOther = 0;
+  const classifierDecisions = { denied: 0, approved: 0, timeout: 0 };
   for (const c of classified) {
     if (c.type === 'malformed') { malformedLines += 1; continue; }
+    if (c.type === 'decision') { classifierDecisions[c.decision] += 1; continue; }
+    if (c.type === 'warned') {
+      if (c.rule === null) warnedOther += 1; else warnedBy.set(c.rule, (warnedBy.get(c.rule) ?? 0) + 1);
+      continue;
+    }
     if (c.type !== 'gate') continue;
     totals = bump(totals, c.column);
     if (c.rule === null) other = bump(other, c.column);
     else byRule.set(c.rule, bump(byRule.get(c.rule) ?? zero(), c.column));
   }
   const rules = [...byRule.keys()].sort().map((id) => ({ id, ...byRule.get(id) }));
-  return { rules, other, totals, gateEvents: eventsIn(totals), malformedLines };
+  const warnedRules = [...warnedBy.keys()].sort().map((id) => ({ id, warned: warnedBy.get(id) }));
+  const warned = { total: warnedRules.reduce((n, r) => n + r.warned, warnedOther), rules: warnedRules, other: warnedOther };
+  return { rules, other, totals, gateEvents: eventsIn(totals), malformedLines, warned, classifierDecisions };
 }
 
 /* ------------------------------------------------------------------- reading */
@@ -196,6 +214,10 @@ function renderText(summary) {
     ...rows.map(([label, counts]) => `${label.padEnd(width)}${cells(counts)}`),
     '',
     `gate events: ${summary.gateEvents}`,
+    `warned: ${summary.warned.total}`,
+    ...summary.warned.rules.map((r) => `  ${r.id}: ${r.warned}`),
+    ...(summary.warned.other ? [`  ${OTHER_BUCKET}: ${summary.warned.other}`] : []),
+    `auto-mode classifier denied: ${summary.classifierDecisions.denied}, approved: ${summary.classifierDecisions.approved}, timeout: ${summary.classifierDecisions.timeout}`,
     `malformed lines: ${summary.malformedLines}`,
     LEGEND,
   ].join('\n');
