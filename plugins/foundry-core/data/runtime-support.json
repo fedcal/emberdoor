@@ -1,7 +1,7 @@
 {
   "_comment": "The Claude Code version floors, in one place. Read by lib/preflight.mjs (foundry doctor, the SessionStart preflight, the runtime.unsupported block) and by site/scripts/gen-compatibility.mjs. It lives in the plugin, not in scripts/data, because an installed plugin ships only its own directory. Every floor is copied from AUTHORING.md section 1.5 and test/preflight.test.mjs fails when the two disagree: change both together, and only after verifying. evidence: \"traced\" (read in a binary) or \"documented\" (the hooks reference gives a minimum version) means the protection is INACTIVE below the floor; \"measured\" means one measurement on that version and nothing known below it, so the state below is could-not-measure. enabledBy names the configuration flag that switches the protection on (lib/preflight.mjs ENABLED_BY). checked lists every Claude Code version anything was checked on; the compatibility page says what and when.",
-  "reviewed": "2026-12-08",
-  "checked": ["2.1.247", "2.1.250", "2.1.330", "2.1.332", "2.1.337", "2.1.339"],
+  "reviewed": "2026-12-17",
+  "checked": ["2.1.247", "2.1.250", "2.1.330", "2.1.332", "2.1.337", "2.1.339", "2.1.352"],
   "protections": [
     {
       "id": "gate-failure-deny",

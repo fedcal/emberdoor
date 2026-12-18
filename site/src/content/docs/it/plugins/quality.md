@@ -45,12 +45,12 @@ Installalo e abilitalo con le tre righe qui sotto. Il plugin ha `defaultEnabled:
 <!-- gen:agents:start -->
 | Agente | Modello | Effort | Turni max | Strumenti | Note |
 |---|---|---|---|---|---|
-| `contract-tester` | `sonnet` | `medium` | 70 | solo `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit`, `WebFetch` | memory: project |
-| `e2e-engineer` | `sonnet` | `medium` | 70 | solo `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit` | memory: project |
-| `observability-engineer` | `sonnet` | `medium` | 70 | solo `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit`, `WebFetch` | memory: project |
-| `performance-engineer` | `opus` | `high` | 80 | solo `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit`, `WebFetch`, `Skill` | memory: project |
-| `sre-planner` | `opus` | `high` | 80 | solo `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit`, `WebFetch`, `Skill` | memory: project |
-| `test-strategist` | `opus` | `high` | 80 | solo `Read`, `Grep`, `Glob`, `Bash`, `Write`, `WebFetch`, `Skill`, `mcp:blackboard_write`; strumenti vietati: `Edit` | memory: project |
+| `contract-tester` | `sonnet` | `medium` | 70 | solo `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit`, `WebSearch`, `WebFetch` | memory: project |
+| `e2e-engineer` | `sonnet` | `medium` | 70 | solo `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit`, `WebSearch`, `WebFetch` | memory: project |
+| `observability-engineer` | `sonnet` | `medium` | 70 | solo `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit`, `WebSearch`, `WebFetch` | memory: project |
+| `performance-engineer` | `opus` | `high` | 80 | solo `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit`, `WebSearch`, `WebFetch`, `Skill` | memory: project |
+| `sre-planner` | `opus` | `high` | 80 | solo `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit`, `WebSearch`, `WebFetch`, `Skill` | memory: project |
+| `test-strategist` | `opus` | `high` | 80 | solo `Read`, `Grep`, `Glob`, `Bash`, `Write`, `WebSearch`, `WebFetch`, `Skill`, `mcp:blackboard_write`; strumenti vietati: `Edit` | memory: project |
 
 | Agente | Quando usarlo | Scrive |
 |---|---|---|

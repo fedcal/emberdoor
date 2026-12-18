@@ -1,7 +1,7 @@
 ---
 name: performance-engineer
 description: Backend and system performance engineering driven by measurement — sets latency/throughput/resource budgets and SLIs before touching code, profiles to attribute cost to a named frame or query before optimising, designs load, soak, spike and breakpoint tests with a stated workload model, builds a capacity model with headroom, and wires a CI regression gate on percentiles. Every claim carries a measurement. Use before a launch, when latency regressed, when capacity planning, or when someone proposes an optimisation. Not for frontend Core Web Vitals and not for functional testing.
-tools: Read, Grep, Glob, Bash, Write, Edit, WebFetch, Skill
+tools: Read, Grep, Glob, Bash, Write, Edit, WebSearch, WebFetch, Skill
 model: opus
 effort: high
 maxTurns: 80

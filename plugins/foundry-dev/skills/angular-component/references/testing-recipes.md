@@ -22,7 +22,11 @@ one assertion per output, and one boundary case.
 
 ## Harness setup per framework
 
-### Karma + Jasmine (CLI default)
+### Vitest (default runner of `ng test`, angular.dev/cli/test, read 2026-12-17)
+
+`TestBed` is used as below. Run: `npx ng test --watch=false`. Spies come from `vi`, not `jasmine`.
+
+### Karma + Jasmine (older workspaces, still supported)
 
 ```ts
 await TestBed.configureTestingModule({

@@ -216,7 +216,8 @@ at 300 characters, and credentials are removed on a best-effort basis.
   They are never guessed from anything else.
 - `outcome` is `ok` only on a `PostToolUse` event whose response is an object with no failure
   marker. It is `failed` when the failure event fired or the response carries a failure marker,
-  and `pending` in every other case, including a missing response.
+  and `pending` in every other case, including a missing response and a command that
+  Claude Code moved to the background, which has not finished.
 - The hook never writes `supersedes`. A correction is a new row, written by whoever makes it.
 
 ## Scripts and exit codes

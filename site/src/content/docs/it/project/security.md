@@ -70,7 +70,7 @@ possa riguardare se il compromesso sia quello giusto, e non se esista.
 
 ## Release corrente e tempi di risposta
 
-La release corrente è la 0.3.2 (`version` in `plugins/foundry-core/.claude-plugin/plugin.json`; tutti e tredici i plugin la condividono). `SECURITY.md` non elenca versioni supportate: le correzioni arrivano solo sulla release corrente. Indica questi obiettivi, che definisce onesti e non uno SLA contrattuale:
+La release corrente è la 0.3.4 (`version` in `plugins/foundry-core/.claude-plugin/plugin.json`; tutti e tredici i plugin la condividono). `SECURITY.md` non elenca versioni supportate: le correzioni arrivano solo sulla release corrente. Indica questi obiettivi, che definisce onesti e non uno SLA contrattuale:
 
 | Fase | Obiettivo |
 |---|---|

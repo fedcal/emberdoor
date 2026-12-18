@@ -3,14 +3,14 @@ title: Compatibilità
 description: Quale versione di Claude Code prende di mira Foundry, quali campi dello schema dei plugin usa e come verificare la propria installazione.
 sidebar:
   order: 6
-last_reviewed: "2026-12-08"
+last_reviewed: "2026-12-17"
 ---
 
 ## Requisiti
 
 | Requisito | Versione | Cosa succede sotto |
 |---|---|---|
-| Claude Code, verificato | **2.1.332** | Ogni hook, manifest e campo di agente usato da Foundry è stato controllato su questo binario. La CI lo fissa |
+| Claude Code, il più recente controllato | **2.1.352** | La CI valida ogni manifest con questa versione. I campi di hook, manifest e agenti usati da Foundry sono stati letti dal binario l'ultima volta sulla 2.1.332; sulla 2.1.352 sono stati eseguiti i controlli elencati [più sotto](#versioni-controllate) |
 | Node.js | **22 o successiva**, sul `node` che il PATH risolve | Ogni voce di hook esegue `node` dal PATH. Se non parte, ogni chiamata soggetta a gate (Bash, PowerShell, Write, Edit, NotebookEdit, `mcp__*`) è bloccata in ogni progetto, inizializzato o no; per recuperare disabilita il plugin con `/plugin`. `foundry doctor` controlla prima il runtime |
 
 Non ci sono altre dipendenze a runtime. `npm install` non è mai necessario per usare Foundry: ogni
@@ -29,7 +29,7 @@ da quel file.
 | i comandi shell che una skill inietta durante il caricamento sono controllati da guard-bash (`PreSkillShellCommand`) | **2.1.332** o successiva | tracciato nel binario | **INACTIVE**: `foundry doctor` fallisce (exit 1) | Sotto il minimo la voce è ignorata con un avviso, gli altri hook si caricano comunque e un comando shell che una skill inietta durante il caricamento viene eseguito senza alcun hook (tracciato sulla 2.1.330; le versioni precedenti non sono state tracciate) |
 | in modalità headless (`claude -p`) un gate che chiede conferma riceve un diniego | misurato su **2.1.337** | una sola misura, su quella versione | **could-not-measure**: `foundry doctor` esce con 2 | Sulla 2.1.337, in `claude -p` con modalità di permesso `default` o `dontAsk`, ogni `ask` di un hook (percorso protetto, read-before-write, connector gate) diventa un diniego. `bypassPermissions` non è stato misurato, e nemmeno alcuna versione precedente: sotto la 2.1.337 il preflight riporta could-not-measure, non inactive |
 
-Fonte: `plugins/foundry-core/data/runtime-support.json`, rivisto il 2026-12-08; ogni minimo è quello dichiarato in `AUTHORING.md`, e un test fallisce se differiscono. La versione più recente su cui è stato verificato qualcosa è la 2.1.339: su una più recente `foundry doctor` aggiunge una nota, perché un minimo non è un test di quella versione.
+Fonte: `plugins/foundry-core/data/runtime-support.json`, rivisto il 2026-12-17; ogni minimo è quello dichiarato in `AUTHORING.md`, e un test fallisce se differiscono. La versione più recente su cui è stato verificato qualcosa è la 2.1.352: su una più recente `foundry doctor` aggiunge una nota, perché un minimo non è un test di quella versione.
 <!-- /gen:floors -->
 
 ### Il preflight
@@ -64,14 +64,16 @@ dicono tre punti:
 di Claude Code non nomina alcuna variabile per questo (riferimento degli hook e riferimento delle
 variabili d'ambiente, letti il 2026-12-08). Misurato sulla 2.1.339 lo stesso giorno, gli hook e gli
 strumenti avviati da Claude Code ricevono `AI_AGENT=claude-code_2-1-339_harness` (il suffisso
-cambia tra hook e strumenti). Foundry legge prima quella. Quando manca o ha un'altra forma, Foundry
+cambia tra hook e strumenti). Foundry legge prima quella. Sulla 2.1.352 il valore dato a uno
+strumento è stato riletto e ha la stessa forma (`claude-code_2-1-352_agent`, 2026-12-17); quello dato
+a un hook no. Quando manca o ha un'altra forma, Foundry
 esegue `claude --version` con un limite di 3 secondi e indica la risposta come "the `claude` on
 PATH", perché può essere un'installazione diversa dalla sessione in esecuzione. Quando nessuna
 delle due risponde, il risultato è could-not-measure.
 
 **Che cosa il preflight non stabilisce:**
 
-- `AI_AGENT` non è documentata ed è stata misurata solo sulla 2.1.339. Non è stato misurato se una
+- `AI_AGENT` non è documentata ed è stata misurata in un hook solo sulla 2.1.339. Non è stato misurato se una
   versione più vecchia la imposta, e le versioni più vecchie sono proprio quelle a cui si
   riferiscono i minimi. Su una versione che non la imposta, senza `claude` nel PATH, ottieni
   could-not-measure, non una lacuna con un nome.
@@ -110,15 +112,17 @@ Queste versioni di Claude Code sono state controllate. I minimi indicati sopra v
 | 2.1.332 | §1 di `AUTHORING.md` riverificato sul binario: l'enumerazione degli eventi, gli schemi di input e di output degli hook (`decision: "block"` e `updatedToolOutput` su `PostToolUse`), la funzione del budget di `SessionEnd`, l'insieme degli strumenti negati ai subagent (`TaskOutput` rimosso; aggiunti `propose_skills` e `WaitForMcpServers`) e i campi di agenti, skill e manifest aggiunti dopo la 2.1.250. `claude plugin validate --strict` è passato su ogni plugin e sul marketplace | 2026-11-30 |
 | 2.1.337 | In modalità headless (`claude -p`) l'`ask` di un hook diventa un diniego; un matcher a espressione regolare su `PreToolUse` scatta | 2026-12-05 |
 | 2.1.339 | Che cosa riceve un hook: l'input di `SessionStart` e `UserPromptSubmit` non ha un campo versione; l'ambiente dell'hook contiene `AI_AGENT=claude-code_2-1-339_harness` | 2026-12-08 |
+| 2.1.352 | `claude plugin validate --strict` passa su ogni plugin e sul marketplace; lo stesso validatore accetta ogni evento elencato nel §1.5 di `AUTHORING.md` (35) e ne segnala uno inventato; i valori di `--effort`; la forma di `AI_AGENT` in uno strumento | 2026-12-17 |
+| 2.1.352, solo letto | Le pagine di documentazione citate da `AUTHORING.md` e le voci del changelog dalla 2.1.333 alla 2.1.352 che riguardano ciò che Foundry usa, trovate con una ricerca. Nulla di quanto letto lì è stato provato, se non lo dice la riga sopra. Il binario contiene bytecode compilato, quindi le tracce fatte sulla 2.1.332 non si sono potute ripetere | 2026-12-17 |
 
-L'intestazione di `AUTHORING.md` riporta la data e il metodo di verifica della 2.1.332; la 2.1.250 è la base precedente. Le
-versioni intermedie e quelle precedenti a queste sei non sono state controllate.
+L'intestazione di `AUTHORING.md` indica che cosa è stato tracciato sulla 2.1.332 e che cosa è stato eseguito o
+letto sulla 2.1.352; la 2.1.250 è la base precedente. Le versioni assenti da questa tabella non sono state controllate.
 
 Il gate `PreSkillShellCommand`, che applica `guard-bash` ai comandi che le skill iniettano mentre si
 caricano, richiede Claude Code **2.1.332 o successivo**. Sui runtime più vecchi la voce viene
 ignorata con un avviso e gli altri hook si caricano comunque (verificato sulla 2.1.330; le versioni
 precedenti non sono state tracciate). Lì i comandi iniettati restano senza gate. La CI valida i
-manifest con Claude Code 2.1.332.
+manifest con Claude Code 2.1.352.
 
 ## Campi dello schema da cui Foundry dipende
 
@@ -156,7 +160,7 @@ sottoscrizioni.
 /help
 ```
 
-La versione è mostrata nell'intestazione. Foundry è verificato sulla 2.1.332. `foundry doctor` stampa la versione che ha letto e lo stato di ogni protezione su di essa (vedi [il preflight](#il-preflight)).
+La versione è mostrata nell'intestazione. La versione più recente su cui Foundry è stato controllato è la 2.1.352. `foundry doctor` stampa la versione che ha letto e lo stato di ogni protezione su di essa (vedi [il preflight](#il-preflight)).
 
 ### Node.js
 
@@ -234,6 +238,11 @@ scritto sui tre valori originali prenda in silenzio il suo ramo di default.
 
 ## Limiti noti
 
+- **Un comando in background può sembrare finito.** Quando Claude Code sposta un comando in
+  background, il risultato non riporta errori e dalla 2.1.349 un hook `PostToolUse` può vedere un successo
+  vuoto (changelog, qui non catturato). L'hook `stop-verify.mjs` accetta allora un'esecuzione di test non ancora
+  finita, e il registro delle azioni di `foundry-business` segna il comando come `ok`. Vedi i
+  [Limiti](/foundry/it/start/limits/).
 - Il contratto degli hook di Foundry è stato riverificato sul binario della 2.1.332 il 2026-11-30
   (la prima verifica, sulla 2.1.250, è del 2026-08-28). Una versione più recente di Claude Code che
   cambiasse i nomi dei campi nel payload degli hook — `last_assistant_message`, `transcript_path`,

@@ -1,7 +1,7 @@
 ---
 name: contract-tester
 description: Consumer-driven contract testing between services and between frontend and backend — writes consumer expectations, wires provider verification into the provider's CI, detects breaking changes before deploy, versions and tags contracts per environment, and states plainly the failure modes contract tests do not catch. Use when two independently deployed components exchange data, when an API change is about to ship, when integration environments are the only place bugs surface, or when E2E tests are being used as a de-facto integration check. Not for end-to-end journeys and not for load testing.
-tools: Read, Grep, Glob, Bash, Write, Edit, WebFetch
+tools: Read, Grep, Glob, Bash, Write, Edit, WebSearch, WebFetch
 model: sonnet
 effort: medium
 maxTurns: 70

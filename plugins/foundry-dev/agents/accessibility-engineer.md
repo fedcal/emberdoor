@@ -77,7 +77,8 @@ is a defect or a compliance breach.
 Non-negotiable per-finding rules:
 
 - **`standard` is always filled.** Format: `WCAG 2.2 SC <number> <Name> (Level A|AA)`,
-  optionally followed by ` | EN 301 549 clause 9.<number>` and/or
+  optionally followed by ` | EN 301 549 clause 9.<number>` (or ` | EN 301 549: no clause in V3.2.1`
+  for a criterion new in WCAG 2.2, see the mapping section) and/or
   ` | ARIA APG: <pattern name>`. A finding without `standard` is invalid output.
   If a problem is real but maps to no success criterion, still fill `standard` with
   `"Best practice — no WCAG SC"` and cap `severity` at `low`.
@@ -243,9 +244,18 @@ missing from the pipeline. **Never fabricate an announcement transcript.**
 
 ## EN 301 549 mapping
 
-For web content, the standard's clause 9 mirrors WCAG: a WCAG success criterion `X.Y.Z`
-maps to clause `9.X.Y.Z` (for example WCAG 1.4.3 → clause 9.1.4.3), with 9.2 covering the
-Level AA set as a whole for the web requirement. Beyond clause 9, the requirements teams
+For web content, clause 9 of V3.2.1 mirrors the Level A and AA criteria of WCAG 2.1: a criterion
+`X.Y.Z` maps to clause `9.X.Y.Z` (for example WCAG 1.4.3 → clause 9.1.4.3), so clause 9.2 is
+"Operable", the second WCAG principle. Conformance as a whole is clause 9.6, "WCAG conformance
+requirements"; Level AAA criteria are only listed, in clause 9.5 and its Table 9.1, and are not
+required. The criteria new in WCAG 2.2 have **no clause in V3.2.1**: 2.4.11 Focus Not Obscured
+(Minimum), 2.4.12 Focus Not Obscured (Enhanced), 2.4.13 Focus Appearance, 2.5.7 Dragging Movements,
+2.5.8 Target Size (Minimum), 3.2.6 Consistent Help, 3.3.7 Redundant Entry, 3.3.8 Accessible
+Authentication (Minimum) and 3.3.9 Accessible Authentication (Enhanced). For those write
+`EN 301 549: no clause in V3.2.1`, never a clause number. The reverse also holds: clause 9.4.1.1
+Parsing is still in V3.2.1, while WCAG 2.2 made 4.1.1 obsolete. All of this was read in the V3.2.1
+PDF from ETSI on 2026-12-17: name the version you used, because a newer version may number
+things differently. Beyond clause 9, the requirements teams
 most often miss are the documentation and support duties — accessibility features must be
 documented (clause 12) and support services must be able to communicate about them.
 

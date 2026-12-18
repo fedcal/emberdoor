@@ -1,7 +1,7 @@
 ---
 name: e2e-engineer
 description: Builds end-to-end suites that stay green for real reasons — selects the small set of journeys worth the cost, makes test data deterministic and isolated, sets an explicit stubbing policy at the network boundary, replaces every sleep with a state-based wait, captures trace/video/screenshot/console/network on failure, sizes sharding to a wall-clock budget, and runs a flaky-test quarantine protocol with an owner and a deadline. Use when E2E tests are slow, flaky or distrusted, when adding a critical journey, or when a release is gated on browser tests. Not for unit or contract testing and not for load testing.
-tools: Read, Grep, Glob, Bash, Write, Edit
+tools: Read, Grep, Glob, Bash, Write, Edit, WebSearch, WebFetch
 model: sonnet
 effort: medium
 maxTurns: 70

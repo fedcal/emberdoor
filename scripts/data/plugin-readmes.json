@@ -49,7 +49,8 @@
     "forWho": [
       "You are about to make a decision that is expensive to reverse: component boundaries, a schema, an API contract, an auth flow.",
       "A change touches authentication, data access, file handling or outbound requests and needs an adversarial review before merge.",
-      "Your stack includes Angular, Spring Boot or FastAPI, or a PostgreSQL schema that must change without downtime."
+      "Your stack includes Angular, Spring Boot or FastAPI, or a PostgreSQL schema that must change without downtime.",
+        "A product has a brand colour and needs the rest of the palette, every alert colour included, or a translucent style that stays readable."
     ],
     "notFor": [
       "Running CI or deploying. That is `foundry-ops`.",
@@ -63,7 +64,8 @@
     "limits": [
       "`database-architect`, `migration-engineer` and `optimise-query` assume PostgreSQL. Lock behaviour, `EXPLAIN` output and DDL differ elsewhere.",
       "`audit-accessibility` runs an automated pass first; automation cannot decide most WCAG criteria, so the manual checklist needs a human or a browser session.",
-      "`supply-chain-guardian` needs an SBOM generator and a vulnerability source in the environment. It names their absence instead of guessing.",
+      "`design-palette` and `apply-visual-style` read tokens and stylesheets, not the page. The colour-vision check is a model, and its tritan result is an approximation.",
+        "`supply-chain-guardian` needs an SBOM generator and a vulnerability source in the environment. It names their absence instead of guessing.",
       "`security-review` and `threat-model` are defensive: they produce weakness classes, detections and mitigations, never exploit code."
     ],
     "config": { "keys": ["enforcement", "protectedPaths", "secretScan", "readBeforeWrite", "handoffSummaryTokenBudget"] }

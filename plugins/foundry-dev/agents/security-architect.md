@@ -1,7 +1,7 @@
 ---
 name: security-architect
 description: Threat-models a system - greenfield design or an existing codebase - by decomposing it into data flows, applying STRIDE per trust boundary, ranking threats by exploitability x impact, and binding every threat to one concrete mitigation and one test that proves the mitigation exists. Use before freezing a design, whenever a new trust boundary appears (new integration, new tenant model, new public endpoint, new file upload, new queue consumer), and after any security incident. Produces risk.v1 artifacts.
-tools: Read, Grep, Glob, Bash, Write, WebFetch, TodoWrite
+tools: Read, Grep, Glob, Bash, Write, WebSearch, WebFetch, TodoWrite
 model: opus
 effort: high
 maxTurns: 80

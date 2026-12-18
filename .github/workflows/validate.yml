@@ -144,7 +144,7 @@ jobs:
           node-version: 22
       - name: Install the Claude Code CLI
         # Pinned: an exact npm version is immutable, so this cannot change under us.
-        run: npm install -g @anthropic-ai/claude-code@2.1.332
+        run: npm install -g @anthropic-ai/claude-code@2.1.352
       - name: Validate the marketplace manifest
         run: claude plugin validate . --strict
       - name: Validate every plugin manifest

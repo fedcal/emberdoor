@@ -1,12 +1,13 @@
 {
   "_README": "Model registry (ROADMAP M68). Data, not code. Every fact below was read from the cited sources on checkedOn; none was recalled. It holds NO price (prices live only in .foundry/economics/pricing.json, owned by foundry-economics) and NO capability claim ('best at', 'faster'). Effort support is recorded because model-config documents it. A field the sources do not settle is null and listed in `unverified`. Re-read the sources and bump checkedOn and expires when a model ships, is deprecated or retires.",
   "schema": "models.v1",
-  "checkedOn": "2026-11-30",
+  "checkedOn": "2026-12-17",
+  "checkedNote": "On 2026-12-17 the models overview, the deprecations page, model-config, the effort page and the overview pages of the four models the aliases resolve to were read again. An entry whose own checkedOn is still 2026-11-30 had its status, dates, context and output limit confirmed on those pages, but its own page was not read again, so its caveats keep the older date. The registry expiry was not extended.",
   "expires": "2027-02-28",
   "claudeCode": {
-    "checkedVersion": "2.1.332",
+    "checkedVersion": "2.1.352",
     "frontmatterEffort": ["low", "medium", "high", "xhigh", "max"],
-    "frontmatterEffortSource": "https://code.claude.com/docs/en/sub-agents (agent frontmatter: effort low|medium|high|xhigh|max); claude --help --effort choices, Claude Code 2.1.332 binary",
+    "frontmatterEffortSource": "https://code.claude.com/docs/en/sub-agents (agent frontmatter: effort low|medium|high|xhigh|max); claude --help --effort choices, Claude Code 2.1.352",
     "settingEffortLevel": ["low", "medium", "high", "xhigh"],
     "settingEffortLevelNote": "The effortLevel setting accepts low, medium, high and xhigh, not max (S29, model-config). `max` is valid in agent/skill frontmatter and in the --effort flag; as a persisted setting it is not.",
     "subagentModelPrecedence": [
@@ -16,27 +17,27 @@
       "the main conversation model (or the spawning subagent's model)"
     ],
     "subagentModelForce": "CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1 (v2.1.257+) with CLAUDE_CODE_SUBAGENT_MODEL overrides the first two levels; forks and `model: inherit` skills still use the parent's model.",
-    "subagentModelSource": "https://code.claude.com/docs/en/sub-agents, read 2026-11-30 (research-claude-code-delta.md section 5)",
-    "source": "https://code.claude.com/docs/en/model-config and https://code.claude.com/docs/en/changelog (2.1.332 entry dated 2026-11-25), read 2026-11-30"
+    "subagentModelSource": "https://code.claude.com/docs/en/sub-agents, read 2026-11-30 (research-claude-code-delta.md section 5); read again 2026-12-17",
+    "source": "https://code.claude.com/docs/en/model-config and https://code.claude.com/docs/en/changelog (2.1.332 entry dated 2026-11-25), read 2026-11-30; model-config and the 2.1.333 to 2.1.352 entries read 2026-12-17: no alias changed after 2.1.332"
   },
   "aliases": {
-    "opus": { "resolvesTo": "claude-opus-5-5", "minClaudeCode": "2.1.280", "providers": "Opus 5.5 on all providers (model-config)", "source": "S29 https://code.claude.com/docs/en/model-config", "checkedOn": "2026-11-30" },
-    "best": { "resolvesTo": "claude-opus-5-5", "minClaudeCode": "2.1.321", "providers": "same as opus", "source": "S29, S30", "checkedOn": "2026-11-30" },
+    "opus": { "resolvesTo": "claude-opus-5-5", "minClaudeCode": "2.1.280", "providers": "Opus 5.5 on all providers (model-config)", "source": "S29 https://code.claude.com/docs/en/model-config", "checkedOn": "2026-12-17" },
+    "best": { "resolvesTo": "claude-opus-5-5", "minClaudeCode": "2.1.321", "providers": "same as opus", "source": "S29, S30", "checkedOn": "2026-12-17" },
     "sonnet": {
       "resolvesTo": "claude-sonnet-5-5",
       "minClaudeCode": "2.1.284",
-      "providers": "Sonnet 5.5 on the Anthropic API, Google Cloud Agent Platform and Microsoft Foundry. Amazon Bedrock bedrock-runtime resolves to Sonnet 4.5, Bedrock Mantle to Sonnet 5 (2.1.332). Claude Platform on AWS resolves to Sonnet 4.6 per model-config text (unverified for 2.1.332).",
-      "caveat": "On bedrock-runtime `sonnet` is claude-sonnet-4-5-20250929, whose retirement date is 2026-11-30. Pin an id or set ANTHROPIC_DEFAULT_SONNET_MODEL there.",
+      "providers": "Sonnet 5.5 on the Anthropic API, Claude Models on Google Cloud (Anthropic managed), Google Cloud Agent Platform and Microsoft Foundry. Sonnet 4.6 on Claude Platform on AWS, Sonnet 4.5 on Amazon Bedrock bedrock-runtime, Sonnet 5 on Bedrock Mantle alone (model-config provider table).",
+      "caveat": "On bedrock-runtime `sonnet` is still claude-sonnet-4-5-20250929, which Anthropic retired on its own platforms on 2026-11-30 and which Bedrock serves as a deprecated model. Pin an id or set ANTHROPIC_DEFAULT_SONNET_MODEL there.",
       "source": "S29, S30",
-      "checkedOn": "2026-11-30"
+      "checkedOn": "2026-12-17"
     },
     "haiku": {
       "resolvesTo": "claude-haiku-5-5",
       "minClaudeCode": "2.1.293",
-      "providers": "Haiku 5.5 on the Anthropic API. Haiku 4.5 on Amazon Bedrock, Google Cloud and Microsoft Foundry.",
+      "providers": "Haiku 5.5 on the Anthropic API. Haiku 4.5 on every other provider in the model-config table: Claude Platform on AWS, Claude Models on Google Cloud (Anthropic managed), Amazon Bedrock, Mantle, Google Cloud Agent Platform and Microsoft Foundry. Being able to pick Haiku 5.5 in /model on a provider (changelog 2.1.339) does not move the alias.",
       "caveat": "Haiku 4.5 has no effort parameter, so `effort: low` on a `haiku` agent takes effect only where haiku is Haiku 5.5 (Anthropic API).",
       "source": "S29 (model-config); research-claude-code-delta.md section 5",
-      "checkedOn": "2026-11-30"
+      "checkedOn": "2026-12-17"
     },
     "fable": {
       "resolvesTo": "claude-fable-5-2",
@@ -44,10 +45,10 @@
       "providers": "Fable 5.2; in Claude apps gateway sessions Fable 5. ANTHROPIC_DEFAULT_FABLE_MODEL overrides either.",
       "caveat": "Requires 30-day data retention; not available under Legacy zero data retention without Anthropic's express authorisation (S6). Returns 400 on forced tool use (tool_choice any or tool) (S6).",
       "source": "S29, S30, S6",
-      "checkedOn": "2026-11-30"
+      "checkedOn": "2026-12-17"
     },
     "inherit": { "resolvesTo": null, "note": "Not a model: the agent takes its caller's model. A subagent started from a workflow resolves it against that workflow's model; this is not documented separately and is unverified.", "source": "https://code.claude.com/docs/en/sub-agents", "checkedOn": "2026-11-30" },
-    "opusplan": { "resolvesTo": null, "note": "Session alias: opus in plan mode, sonnet for execution. Not an agent frontmatter value.", "source": "S29", "checkedOn": "2026-11-30" }
+    "opusplan": { "resolvesTo": null, "note": "Session alias: opus in plan mode, sonnet for execution. Not an agent frontmatter value.", "source": "S29", "checkedOn": "2026-12-17" }
   },
   "models": [
     {
@@ -55,28 +56,28 @@
       "context": 1000000, "maxOutput": 128000, "effort": ["low", "medium", "high", "xhigh", "max"], "effortDefaultApi": "high", "effortDefaultClaudeCode": "medium",
       "claudeCodeAlias": "fable", "minClaudeCode": "2.1.321", "tokenizer": "newer tokenizer, about 30% more tokens for the same text than models before Claude 4.7 (S26)",
       "caveats": ["Requires 30-day data retention; not available under Legacy zero data retention without express authorisation (S6).", "Returns 400 for forced tool use (tool_choice any or tool) (S6).", "Fast mode available (S23)."],
-      "source": "S1, S2, S6, S22, S29 (https://platform.claude.com/docs/en/models/fable-5-2/overview)", "checkedOn": "2026-11-30", "expires": "2027-02-28"
+      "source": "S1, S2, S6, S22, S29 (https://platform.claude.com/docs/en/models/fable-5-2/overview)", "checkedOn": "2026-12-17", "expires": "2027-02-28"
     },
     {
       "id": "claude-opus-5-5", "family": "opus", "status": "active", "released": "2026-09-22", "retirementFloor": "2027-09-22",
       "context": 1000000, "maxOutput": 128000, "effort": ["low", "medium", "high", "xhigh", "max"], "effortDefaultApi": "medium", "effortDefaultClaudeCode": "medium",
       "claudeCodeAlias": "opus", "minClaudeCode": "2.1.280", "tokenizer": "newer tokenizer, about 30% more tokens than models before Claude 4.7 (S26)",
       "caveats": ["Thinking cannot be disabled at any effort level; disabling returns 400 (S22).", "Fast mode available (S23)."],
-      "source": "S1, S2, S7, S22, S29 (https://platform.claude.com/docs/en/models/opus-5-5/overview)", "checkedOn": "2026-11-30", "expires": "2027-02-28"
+      "source": "S1, S2, S7, S22, S29 (https://platform.claude.com/docs/en/models/opus-5-5/overview)", "checkedOn": "2026-12-17", "expires": "2027-02-28"
     },
     {
       "id": "claude-sonnet-5-5", "family": "sonnet", "status": "active", "released": "2026-09-28", "retirementFloor": "2027-09-28",
       "context": 1000000, "maxOutput": 128000, "effort": ["low", "medium", "high", "xhigh", "max"], "effortDefaultApi": "high", "effortDefaultClaudeCode": "medium",
       "claudeCodeAlias": "sonnet", "minClaudeCode": "2.1.284", "tokenizer": "tokenizer not stated on S8 in the read excerpt; Claude 4.7 and later use the newer one (S26) [UNVERIFIED for this model]",
       "caveats": ["Rejects temperature, top_p and top_k (S8).", "Thinking cannot be disabled above effort high (S22)."],
-      "source": "S1, S2, S8, S22, S29 (https://platform.claude.com/docs/en/models/sonnet-5-5/overview)", "checkedOn": "2026-11-30", "expires": "2027-02-28"
+      "source": "S1, S2, S8, S22, S29 (https://platform.claude.com/docs/en/models/sonnet-5-5/overview)", "checkedOn": "2026-12-17", "expires": "2027-02-28"
     },
     {
       "id": "claude-haiku-5-5", "family": "haiku", "status": "active", "released": "2026-10-07", "retirementFloor": "2027-10-07",
       "context": 1000000, "maxOutput": 128000, "effort": ["low", "medium", "high", "xhigh", "max"], "effortDefaultApi": "medium", "effortDefaultClaudeCode": "medium",
       "claudeCodeAlias": "haiku", "minClaudeCode": "2.1.293", "tokenizer": "newer tokenizer, about 30% more tokens than models before Claude 4.7 (S9, S26)",
-      "caveats": ["Rejects budget_tokens, temperature, top_p, top_k and assistant prefill with 400 (S9, S28).", "Prompts over 100K tokens are billed at a higher rate (S3, S9).", "On Bedrock, Google Cloud and Microsoft Foundry the `haiku` alias is Haiku 4.5, which has no effort parameter."],
-      "source": "S1, S2, S9, S22, S29 (https://platform.claude.com/docs/en/models/haiku-5-5/overview)", "checkedOn": "2026-11-30", "expires": "2027-02-28"
+      "caveats": ["Rejects budget_tokens, temperature, top_p, top_k and assistant prefill with 400 (S9, S28).", "Prompts over 100K tokens are billed at a higher rate (S3, S9).", "On every provider but the Anthropic API the `haiku` alias is Haiku 4.5, which has no effort parameter (S29)."],
+      "source": "S1, S2, S9, S22, S29 (https://platform.claude.com/docs/en/models/haiku-5-5/overview)", "checkedOn": "2026-12-17", "expires": "2027-02-28"
     },
     {
       "id": "claude-mythos-5-2", "family": "mythos", "status": "active", "released": "2026-11-09", "retirementFloor": "2027-11-09",
@@ -133,28 +134,28 @@
       "id": "claude-sonnet-4-6", "family": "sonnet", "status": "legacy", "released": "2026-02-17", "retirementFloor": "2027-02-17",
       "context": 1000000, "maxOutput": 128000, "effort": ["low", "medium", "high", "max"], "effortNote": "xhigh runs as high (S29)", "effortDefaultApi": "high", "effortDefaultClaudeCode": "high",
       "claudeCodeAlias": null, "minClaudeCode": null, "tokenizer": "earlier tokenizer",
-      "caveats": ["Claude Code needs the [1m] suffix for the 1M window (S29).", "Claude Platform on AWS resolves the `sonnet` alias to this model per model-config text [UNVERIFIED for 2.1.332]."],
+      "caveats": ["Claude Code needs the [1m] suffix for the 1M window (S29).", "Claude Platform on AWS resolves the `sonnet` alias to this model (S29, read 2026-12-17)."],
       "source": "S2, S18, S29 (https://platform.claude.com/docs/en/models/sonnet-4-6/overview)", "checkedOn": "2026-11-30", "expires": "2027-02-28"
     },
     {
       "id": "claude-haiku-4-5-20251001", "aliasIds": ["claude-haiku-4-5"], "family": "haiku", "status": "legacy", "released": "2025-10-15", "retirementFloor": "2026-10-15",
       "context": 200000, "maxOutput": 64000, "effort": null, "effortNote": "no effort support (S29)", "effortDefaultApi": null, "effortDefaultClaudeCode": null,
       "claudeCodeAlias": null, "minClaudeCode": null, "tokenizer": "earlier tokenizer",
-      "caveats": ["Status conflict: S2 lists it Active with retirement 'Not sooner than October 15, 2026'; S20 lists it Legacy. The retirement floor has passed and no retirement date is published: treat as legacy, watch S2.", "This is what the `haiku` alias resolves to on Bedrock, Google Cloud and Microsoft Foundry."],
+      "caveats": ["Status conflict: S2 lists it Active with retirement 'Not sooner than October 15, 2026'; S20 lists it Legacy. The retirement floor has passed and no retirement date is published: treat as legacy, watch S2.", "This is what the `haiku` alias resolves to on every provider but the Anthropic API (S29, read 2026-12-17)."],
       "source": "S2, S20, S29 (https://platform.claude.com/docs/en/models/haiku-4-5/overview)", "checkedOn": "2026-11-30", "expires": "2027-02-28"
     },
     {
       "id": "claude-opus-4-5-20251101", "aliasIds": ["claude-opus-4-5"], "family": "opus", "status": "deprecated", "released": "2025-11-24", "deprecated": "2026-11-23", "retires": "2027-01-22", "replacement": "claude-opus-5-5",
-      "context": null, "maxOutput": null, "effort": null, "effortNote": "no effort support per S29 (other models); not separately confirmed [UNVERIFIED]", "effortDefaultApi": null, "effortDefaultClaudeCode": null,
+      "context": 200000, "maxOutput": 64000, "effort": null, "effortNote": "the API supports effort on this model (S22), but the Claude Code effort table does not list it (S29), so an agent pinned to it gets no effort level", "effortDefaultApi": null, "effortDefaultClaudeCode": null,
       "claudeCodeAlias": null, "minClaudeCode": null, "tokenizer": "earlier tokenizer", "caveats": [],
-      "source": "S2, S17 (https://platform.claude.com/docs/en/about-claude/model-deprecations)", "checkedOn": "2026-11-30", "expires": "2027-02-28"
+      "source": "S1, S2, S17, S22, S29 (https://platform.claude.com/docs/en/about-claude/model-deprecations)", "checkedOn": "2026-12-17", "expires": "2027-02-28"
     },
     {
-      "id": "claude-sonnet-4-5-20250929", "aliasIds": ["claude-sonnet-4-5"], "family": "sonnet", "status": "deprecated", "released": "2025-09-29", "deprecated": "2026-09-30", "retires": "2026-11-30", "replacement": "claude-sonnet-5-5",
-      "context": null, "maxOutput": null, "effort": null, "effortNote": "no effort support per S29 (other models); not separately confirmed [UNVERIFIED]", "effortDefaultApi": null, "effortDefaultClaudeCode": null,
+      "id": "claude-sonnet-4-5-20250929", "aliasIds": ["claude-sonnet-4-5"], "family": "sonnet", "status": "retired", "released": "2025-09-29", "deprecated": "2026-09-30", "retires": "2026-11-30", "replacement": "claude-sonnet-5-5",
+      "context": 200000, "maxOutput": 64000, "effort": null, "effortNote": "not in the effort table of Claude Code (S29) nor on the effort page of the API (S22)", "effortDefaultApi": null, "effortDefaultClaudeCode": null,
       "claudeCodeAlias": null, "minClaudeCode": null, "tokenizer": "earlier tokenizer",
-      "caveats": ["S2 still listed it as Deprecated on 2026-11-30, the retirement date itself; live requests were not tested.", "This is what the `sonnet` alias resolves to on Amazon Bedrock bedrock-runtime."],
-      "source": "S2, S19 (https://platform.claude.com/docs/en/about-claude/model-deprecations)", "checkedOn": "2026-11-30", "expires": "2027-02-28"
+      "caveats": ["Retired on 2026-11-30 on the Claude API and the other Anthropic-operated platforms; Amazon Bedrock bedrock-runtime still serves it as a deprecated model (S2, read 2026-12-17). Live requests were not tested.", "This is what the `sonnet` alias resolves to on Amazon Bedrock bedrock-runtime."],
+      "source": "S1, S2, S19, S22, S29 (https://platform.claude.com/docs/en/about-claude/model-deprecations)", "checkedOn": "2026-12-17", "expires": "2027-02-28"
     },
     {
       "id": "claude-mythos-preview", "family": "mythos", "status": "deprecated", "deprecated": "2026-06-09", "retires": null, "replacement": null,
@@ -215,13 +216,12 @@
     "S26": "https://platform.claude.com/docs/en/build-with-claude/token-counting",
     "S29": "https://code.claude.com/docs/en/model-config",
     "S30": "https://code.claude.com/docs/en/changelog",
-    "note": "S-ids are those of the research report research-model-lineup.md, all read 2026-11-30. Retired ids with source S2 only are listed so a pinned reference to them is reported."
+    "note": "S-ids are those of the research report research-model-lineup.md, all read 2026-11-30; S1, S2, S6, S8, S9, S22, S29, S30 and the Opus 5.5 overview page were read again on 2026-12-17. Retired ids with source S2 only are listed so a pinned reference to them is reported."
   },
   "unverified": [
     "claude-mythos-5 and claude-mythos-5-1: release dates, cutoffs, default effort (retirement floors Jun 9 2027 and Sep 1 2027 per S2) are not in this registry",
     "Claude Code alias and effort support for claude-mythos-5-2",
-    "sonnet alias on Claude Platform on AWS for Claude Code 2.1.332",
     "what `inherit` resolves to for a subagent started from a workflow",
-    "effort support of claude-opus-4-5 and claude-sonnet-4-5 (S29 says other models have none)"
+    "whether a retired or deprecated model still answers live requests on any provider (no request was sent)"
   ]
 }

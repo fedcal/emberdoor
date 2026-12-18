@@ -40,7 +40,7 @@ Start with at most **5 endpoints** (the top 5 by request volume x user-facing la
 
 ```bash
 # Top endpoints by volume from access logs - use reality, not intuition
-awk '{print $7}' access.log | sed -E 's/[0-9]{2,}/{id}/g' | sort | uniq -c | sort -rn | head -20
+awk '{print $(7)}' access.log | sed -E 's/[0-9]{2,}/{id}/g' | sort | uniq -c | sort -rn | head -20
 ```
 
 ## Step 2 — Measure the baseline before choosing the number

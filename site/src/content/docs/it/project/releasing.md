@@ -85,7 +85,7 @@ La tabella dei job qui sopra rispecchia i quattro job di `.github/workflows/rele
 
 ## Che cosa dimostra e che cosa non dimostra l'installazione di prova
 
-È stata eseguita in locale il 2026-12-07, con Claude Code 2.1.332 (la versione fissata da
+È stata eseguita in locale il 2026-12-07, con Claude Code 2.1.332 (la versione fissata allora da
 `validate.yml`) e una `CLAUDE_CONFIG_DIR` vuota, senza login: `plugin marketplace add`,
 `plugin install` e `plugin list --json` funzionano tutti senza autenticazione. Il job quindi non
 richiede alcun segreto. Dimostra che il tag è un marketplace valido, che da esso si installano due

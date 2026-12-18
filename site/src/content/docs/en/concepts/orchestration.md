@@ -103,8 +103,9 @@ a third level almost always means the decomposition above it was wrong.
 
 These tools are **always withheld** from subagents at any depth:
 
-`AskUserQuestion`, `EndConversation`, `EnterPlanMode`, `ExitPlanMode`, `propose_skills`,
-`ScheduleWakeup`, `WaitForMcpServers`, `Workflow`.
+`AskUserQuestion`, `CodeHost`, `EndConversation`, `EnterPlanMode`, `ExitPlanMode`, `propose_skills`,
+`ScheduleWakeup`, `WaitForMcpServers`, `Workflow` (sub-agents page, read 2026-12-17). A subagent that runs in
+the background keeps a shorter list still: `AUTHORING.md` §1.3 names it.
 
 `TaskOutput` was removed from Claude Code altogether (2.1.332); a background task's output file is
 read with `Read`.

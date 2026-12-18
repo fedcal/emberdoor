@@ -64,7 +64,7 @@ grep -rl "@if" src/ --include=*.html | wc -l
 grep -rl "\*ngIf" src/ --include=*.html | wc -l
 
 # E. Signal APIs actually adopted in app code
-grep -rl "= input\(\|= input\.required\|= output(" src/ --include=*.ts | wc -l
+grep -rlE "=\s*input(\.required)?[<(]|=\s*output[<(]" src/ --include=*.ts | wc -l
 grep -rl "@Input()" src/ --include=*.ts | wc -l
 
 # F. Change detection default
@@ -181,7 +181,7 @@ Query by accessible role and name where `@testing-library/angular` is present; o
 ```bash
 npx tsc --noEmit -p tsconfig.json
 npx ng lint 2>/dev/null || npx eslint "<generated-paths>"
-npx ng test --watch=false --browsers=ChromeHeadless   # or the project's real test command
+npx ng test --watch=false     # the runner probe G found; a Karma project adds --browsers=ChromeHeadless
 npx ng build --configuration development
 ```
 

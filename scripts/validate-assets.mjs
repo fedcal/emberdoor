@@ -20,6 +20,9 @@ import { checkStatusMarkers } from './lib/status-markers.mjs';
 import { checkPacks } from './lib/pack-gate.mjs';
 import { checkLateral } from './lib/lateral-gate.mjs';
 import { checkDisciplines } from './lib/discipline-gate.mjs';
+import { missingWebTools } from './lib/agent-web-access.mjs';
+import { HOOK_EVENTS } from './lib/hook-events.mjs';
+import { findArgumentPlaceholders } from './lib/skill-placeholders.mjs';
 import { loadPluginConfigKeys } from '../plugins/foundry-core/lib/plugin-config.mjs';
 import { KERNEL_CONFIG_KEYS } from '../plugins/foundry-core/lib/foundry.mjs';
 import { loadModelRules, checkModelDeclaration } from './lib/model-gate.mjs';
@@ -336,6 +339,9 @@ function validateAgents(dir) {
     if (!data.effort) err(full, 'missing "effort" — every Foundry agent declares its effort (AUTHORING.md §2)');
     checkModelFields(full, data);
 
+    const lostWeb = missingWebTools(data);
+    if (lostWeb.length) err(full, `no access to ${lostWeb.join(' and ')}: every agent can research and cite (AUTHORING.md §1.3); add to "tools" or drop from "disallowedTools"`);
+
     // The agent-definition frontmatter schema in 2.1.250 is `isolation:le(["worktree","remote"])`.
     // "remote" runs the agent in a remote cloud environment; its availability is gated, and when
     // it is unavailable the runtime falls back to "worktree" or a local agent with a warning
@@ -404,6 +410,9 @@ function validateSkills(dir) {
     checkLanguage(full, source);
     checkMcpReachable(full, data, body);
     checkMcpPrefix(full, source);
+    for (const { line, token } of findArgumentPlaceholders(source)) {
+      err(full, `line ${line}: ${token} is replaced by a skill argument; write \\${token}, or $(${token.slice(1)}) in awk, or $ARGUMENTS[${token.slice(1)}] if an argument is meant`);
+    }
   }
 }
 
@@ -453,20 +462,10 @@ function validateHooks(file) {
   if (!fs.existsSync(file)) return;
   const cfg = readJson(file);
   if (!cfg) { err(file, 'unparseable hooks.json'); return; }
-  // The 34 events of Claude Code 2.1.332 (binary enum re-read 2026-11-30; https://code.claude.com/docs/en/hooks.md
-  // read 2026-11-29). AUTHORING.md §1.5 lists the same set. PreSkillShellCommand, PreModelSwitch and PostModelSwitch are new since
-  // 2.1.250. The 2.1.330 binary's plugin loader drops an unknown event key from hooks.json with a
-  // warn-level note and still loads the other events; earlier versions were not traced.
-  const VALID_EVENTS = new Set([
-    'SessionStart', 'Setup', 'UserPromptSubmit', 'UserPromptExpansion', 'PreSkillShellCommand', 'PreToolUse',
-    'PermissionRequest', 'PermissionDenied', 'PostToolUse', 'PostToolUseFailure', 'PostToolBatch', 'Notification',
-    'MessageDisplay', 'SubagentStart', 'SubagentStop', 'TaskCreated', 'TaskCompleted', 'Stop', 'StopFailure',
-    'TeammateIdle', 'InstructionsLoaded', 'ConfigChange', 'CwdChanged', 'DirectoryAdded', 'FileChanged',
-    'WorktreeCreate', 'WorktreeRemove', 'PreCompact', 'PostCompact', 'PreModelSwitch', 'PostModelSwitch',
-    'Elicitation', 'ElicitationResult', 'SessionEnd',
-  ]);
+  // An unknown event key is dropped by the plugin loader with a warn-level note and the other events still
+  // load (traced in the 2.1.330 binary; the 2.1.352 validator words it the same), so a typo gates nothing.
   for (const [event, entries] of Object.entries(cfg.hooks || {})) {
-    if (!VALID_EVENTS.has(event)) err(file, `"${event}" is not a Claude Code hook event`);
+    if (!HOOK_EVENTS.includes(event)) err(file, `"${event}" is not a Claude Code hook event`);
     for (const entry of entries) {
       for (const hook of entry.hooks || []) {
         count('hooks');

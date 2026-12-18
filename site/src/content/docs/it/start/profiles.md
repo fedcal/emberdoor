@@ -87,6 +87,8 @@ Che cosa fa oggi una scala, e che cosa non fa:
 
 - `extraKnownMarketplaces.foundry` viene impostato alla sorgente GitHub `fedcal/foundry`.
 - `enabledPlugins` acquisisce `<plugin>@foundry` per ogni plugin del profilo, come unione insiemistica.
+  Dalla 2.1.349 di Claude Code questo abilita un plugin ma non lo installa: vedi
+  [Installazione](/foundry/it/start/installation/).
 - `permissions.ask` e `.deny` acquisiscono le voci del profilo, come unioni insiemistiche.
 - `permissions.allow` non viene mai modificato, e `permissions.defaultMode` viene impostato solo
   quando quello del profilo è strettamente più severo di quello già presente. Il resto viene stampato

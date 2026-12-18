@@ -3,19 +3,19 @@ title: Modelli e routing
 description: Il registro dei modelli, le regole di routing per ogni alias, i livelli di effort accettati da ciascun modello e l'audit che verifica ogni agente.
 sidebar:
   order: 9
-last_reviewed: "2026-12-08"
+last_reviewed: "2026-12-17"
 ---
 
 Foundry dichiara `model:` ed `effort:` su ogni agente. I fatti dietro queste due parole stanno in un
 solo file di dati, `plugins/foundry-core/data/models.json`, letto dalle pagine del fornitore il
-**2026-11-30** (Claude Code 2.1.332). Non contiene prezzi: i prezzi stanno solo in `pricing.json`, di
+**2026-12-17** (Claude Code 2.1.352); le voci non rilette quel giorno conservano la loro data. Non contiene prezzi: i prezzi stanno solo in `pricing.json`, di
 `foundry-economics`. Dove una fonte non chiariva un fatto, il file riporta `[UNVERIFIED]`.
 
 <!-- gen:models:start -->
 
 ## Contenuto del registro
 
-Generato da `plugins/foundry-core/data/models.json` (schema `models.v1`, verificato il 2026-11-30, Claude Code 2.1.332). **Il registro scade il 2027-02-28**: dopo quella data `foundry models audit` lo segnala come scaduto ed esce con 2 finché qualcuno non rilegge le fonti e aggiorna entrambe le date.
+Generato da `plugins/foundry-core/data/models.json` (schema `models.v1`, verificato il 2026-12-17, Claude Code 2.1.352). **Il registro scade il 2027-02-28**: dopo quella data `foundry models audit` lo segnala come scaduto ed esce con 2 finché qualcuno non rilegge le fonti e aggiorna entrambe le date.
 
 ### Alias
 
@@ -23,7 +23,7 @@ Generato da `plugins/foundry-core/data/models.json` (schema `models.v1`, verific
 |---|---|---|---|
 | `opus` | `claude-opus-5-5` | 2.1.280 | Opus 5.5 on all providers (model-config) |
 | `best` | `claude-opus-5-5` | 2.1.321 | same as opus |
-| `sonnet` | `claude-sonnet-5-5` | 2.1.284 | On bedrock-runtime `sonnet` is claude-sonnet-4-5-20250929, whose retirement date is 2026-11-30. Pin an id or set ANTHROPIC_DEFAULT_SONNET_MODEL there. |
+| `sonnet` | `claude-sonnet-5-5` | 2.1.284 | On bedrock-runtime `sonnet` is still claude-sonnet-4-5-20250929, which Anthropic retired on its own platforms on 2026-11-30 and which Bedrock serves as a deprecated model. Pin an id or set ANTHROPIC_DEFAULT_SONNET_MODEL there. |
 | `haiku` | `claude-haiku-5-5` | 2.1.293 | Haiku 4.5 has no effort parameter, so `effort: low` on a `haiku` agent takes effect only where haiku is Haiku 5.5 (Anthropic API). |
 | `fable` | `claude-fable-5-2` | 2.1.321 | Requires 30-day data retention; not available under Legacy zero data retention without Anthropic's express authorisation (S6). Returns 400 on forced tool use (tool_choice any or tool) (S6). |
 | `inherit` | - | - | Not a model: the agent takes its caller's model. A subagent started from a workflow resolves it against that workflow's model; this is not documented separately and is unverified. |
@@ -47,11 +47,10 @@ Generato da `plugins/foundry-core/data/models.json` (schema `models.v1`, verific
 | `claude-opus-4-6` | legacy | 1000000 | 128000 | low, medium, high, max | - | 2027-02-05 |
 | `claude-sonnet-4-6` | legacy | 1000000 | 128000 | low, medium, high, max | - | 2027-02-17 |
 | `claude-haiku-4-5-20251001` | legacy | 200000 | 64000 | - | - | 2026-10-15 |
-| `claude-opus-4-5-20251101` | deprecated | - | - | - | - | 2027-01-22 |
-| `claude-sonnet-4-5-20250929` | deprecated | - | - | - | - | 2026-11-30 |
+| `claude-opus-4-5-20251101` | deprecated | 200000 | 64000 | - | - | 2027-01-22 |
 | `claude-mythos-preview` | deprecated | - | - | - | - | - |
 
-Id ritirati ancora elencati (un agente fissato su uno di essi fallisce l'audit): `claude-opus-4-1-20250805`, `claude-opus-4-20250514`, `claude-sonnet-4-20250514`, `claude-3-haiku-20240307`, `claude-3-5-haiku-20241022`, `claude-3-7-sonnet-20250219`, `claude-3-opus-20240229`, `claude-3-5-sonnet-20241022`, `claude-3-5-sonnet-20240620`, `claude-3-sonnet-20240229`.
+Id ritirati ancora elencati (un agente fissato su uno di essi fallisce l'audit): `claude-sonnet-4-5-20250929`, `claude-opus-4-1-20250805`, `claude-opus-4-20250514`, `claude-sonnet-4-20250514`, `claude-3-haiku-20240307`, `claude-3-5-haiku-20241022`, `claude-3-7-sonnet-20250219`, `claude-3-opus-20240229`, `claude-3-5-sonnet-20241022`, `claude-3-5-sonnet-20240620`, `claude-3-sonnet-20240229`.
 
 L'`effort` nel frontmatter degli agenti accetta `low`, `medium`, `high`, `xhigh`, `max`; l'impostazione `effortLevel` accetta `low`, `medium`, `high`, `xhigh`.
 

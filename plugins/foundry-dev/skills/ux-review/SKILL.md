@@ -113,6 +113,18 @@ the evidence that settles it, and the per-heuristic checklist are in
 | 9 | Recognise, diagnose, recover | What happened, why, what to do next — and data preserved |
 | 10 | Help and documentation | Help is in context at the moment of doubt |
 
+For heuristics **1** and **4**, measure what the state colours say instead of judging them by eye.
+When the product has colour tokens, or a list of its colours:
+
+```bash
+node "${CLAUDE_SKILL_DIR}/../design-palette/scripts/check-palette.mjs" <tokens.css> --manifest <tokens.manifest.json>
+```
+
+`COLOUR ALONE` is a finding: `high` when the state decides what the person does next (an error, a
+failed payment), `medium` otherwise. `TOO CLOSE` is `medium` when each state also has an icon and a
+word in the component, and `high` when it has not. Exit 2 is not a pass: write what was not measured.
+No tokens: look at each state in greyscale, and say the result is a judgement.
+
 Heuristics **5** and **9** account for most real damage. Budget your time accordingly:
 half the heuristic pass on error prevention and recovery is a reasonable default.
 

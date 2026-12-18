@@ -35,6 +35,8 @@ metrics a flow will be measured against.
 | WCAG 2.2 conformance testing, ARIA patterns, screen reader verification | `accessibility-engineer` |
 | Angular implementation of the design | `angular-engineer` |
 | LCP/INP/CLS budgets and bundle size | `frontend-performance-engineer` |
+| Palette and state colours from a brand colour | `design-palette` skill |
+| Applying a visual style such as glassmorphism, with its limits | `apply-visual-style` skill |
 | Brand identity, illustration, marketing visual language | out of Foundry's scope |
 | Statistically powered A/B testing and sample-size maths | analytics owner |
 | Legal wording (consent text, T&Cs, privacy notices) | legal vertical |

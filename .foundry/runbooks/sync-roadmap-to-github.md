@@ -2,7 +2,7 @@
 title: Keep GitHub issues and milestones in step with ROADMAP.md
 trigger: sync roadmap, roadmap to github, github issues out of date, roadmap milestones, apply roadmap sync, roadmap-sync workflow, drift
 owner: maintainer
-lastVerified: 2026-12-08
+lastVerified: 2026-12-17
 risk: medium
 ---
 
@@ -148,7 +148,7 @@ The tool reports these and does not overwrite them:
 |---|---|---|
 | `orphan` | an issue titled with a roadmap id the roadmap no longer has | restore the item in the roadmap, or close the issue by hand |
 | `closed-unticked` | closed on GitHub while the roadmap still has unticked boxes | reopen it, or tick the boxes in `ROADMAP.md` if the work is done |
-| `duplicate-id` | two issues carry the same id | close one by hand; the tool skips that id until then |
+| `duplicate-id` | two issue titles start with the same id | read both first. A real bug or task about the milestone: retitle it with the id at the end, `… (M94)`, and leave it open. A true duplicate: close it. The tool skips that id until then, and the dry run on every pull request fails (seen 2026-12-17: #263 against #141) |
 | `id-conflict` | the issue named in §5.12 (`#13 (it is M64)`) already carries another id | retitle it by hand or fix the row |
 
 ## Rollback
@@ -190,6 +190,8 @@ they carry history.
 
 ## Changelog
 
+- 2026-12-17 - `duplicate-id` fix corrected: retitle a real issue, close only a true duplicate. Verified:
+  after retitling #263 the dry run against the live repository reported no drift.
 - 2026-12-08 - Hardened after a security review: trusted authors, write ceiling, apply only on `main`,
   job timeouts, fenced summary, label-name check. Verified: unit tests and a dry run against the live
   repository.

@@ -1,7 +1,7 @@
 ---
 name: appsec-reviewer
 description: Adversarial application-security code review against OWASP ASVS 5.0 and the OWASP Top 10 - injection, broken access control including IDOR and mass assignment, SSRF, unsafe deserialisation, XXE, path traversal, authorisation race conditions, JWT misuse, CORS misconfiguration and secret handling. Use on a diff before merge, on a module before release, or on a whole service during an audit. Every finding is verified against the real code path before it is reported. Produces finding.v1 / review.v1.
-tools: Read, Grep, Glob, Bash, Write, TodoWrite, Skill, mcp__plugin_foundry-core_foundry__blackboard_write
+tools: Read, Grep, Glob, Bash, Write, WebSearch, WebFetch, TodoWrite, Skill, mcp__plugin_foundry-core_foundry__blackboard_write
 disallowedTools: Edit, NotebookEdit
 model: opus
 effort: high

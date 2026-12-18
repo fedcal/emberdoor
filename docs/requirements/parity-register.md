@@ -1,4 +1,4 @@
-# Parity requirements register (revisions 2e and 2f, 2026-12-08)
+# Parity requirements register (revisions 2e and 2f, 2026-12-08; extended by revision 2l, 2026-12-17)
 
 This register lists every requirement id raised on 2026-12-08 by the parity analyses, the competitor
 analysis, the measurement benchmark, the external review and the docs and orchestration findings.
@@ -23,6 +23,10 @@ a value is an open question in `ROADMAP.md` §7.2, never a value assumed in this
 priorities are kept verbatim from their sources; a milestone that D26 or D31 starts now is current
 work whatever the priority of one of its rows says. Nothing here is a commitment to a date.
 
+**Revision 2l (2026-12-17)** added the 14 rows `REQ-CMP-001` to `-014`, with their full text in
+[`2026-12-17-refresh.md`](../research/parity/2026-12-17-refresh.md) §9.1, and corrected five homes that
+revision 2i had moved out of §9.
+
 **The consulting-department requirements (D38)** are not in this register. Their research merged
 in revision 2g, and the 276 `REQ-CONS-…` requirements are in
 [`consulting-register.md`](consulting-register.md), with homes on M110 to M134.
@@ -45,6 +49,7 @@ in revision 2g, and the 276 `REQ-CONS-…` requirements are in
 | REQ-EXT | the external LLM review supplied by the maintainer (a digest kept outside the repository, in the session scratchpad); its claims about third parties are the reviewer's and unverified unless `competitors-and-communication.md` §11.2 verified them. REQ-EXT-CFG-001 is the maintainer's configuration-for-teams requirement of 2026-12-08 (amended the same day to three user-facing layers) | 14 |
 | REQ-DOC | the 2026-12-08 docs audit; each defect was verified in code by this revision (file and line in the row) | 3 |
 | REQ-ORCH | the 2026-12-08 orchestration finding (turn limits, ignored worktrees, network errors); branch `chore/agent-turn-limits`, commit `f32385c`, not merged | 3 |
+| REQ-CMP | `parity/2026-12-17-refresh.md` §9.1: the second comparison (revision 2l, 2026-12-17) | 14 |
 
 Method:
 
@@ -73,12 +78,12 @@ Home types:
 
 ## 1. Counts (computed by the generator; re-check with the commands in §6)
 
-- Requirement rows: **324** (234 from the eight parity and competitor documents and the measurement benchmark, 8 from the performance benchmark, 33 from the graphify analysis and 29 issued by this register for the capabilities that analysis declined and the maintainer accepted (D32), 14 REQ-EXT including REQ-EXT-CFG-001, 3 REQ-DOC and 3 REQ-ORCH).
-- Clusters after deduplication: **67**.
-- By home type: new milestone **234**, existing milestone extended **72**, declined (§9) **18**.
-- By priority: P0 54, P1 139, P2 131 (source priorities kept verbatim; "planner-assigned" marks the ones the roadmap revisions set).
-- By id family: REQ-SP 31, REQ-ECCA 17, REQ-ECCS 25, REQ-ECCP 36, REQ-ECCX 32, REQ-K410E 27, REQ-K410B 33, REQ-MKT 15, REQ-BENCH-E 18, REQ-GRAPH 62, REQ-EXT 13, REQ-DOC 3, REQ-ORCH 3, REQ-BENCH-P 8, REQ-EXT-CFG 1.
-- By home: M109 29, M93 26, M103 20, M96 19, M108 19, §9 18, M101 17, M100 16, M107 14, M94 12, M95 11, M97 11, M84 10, M66 9, M25 9, M105 8, M98 8, M102 7, M88 7, M89 6, M104 6, M92 5, M32 4, M24 4, M99 3, M106 3, M90 3, M91 3, M27 2, M31 2, M28 2, M83 2, M85 2, M26 1, M33 1, M39 1, M71 1, M29 1, E1 1, E2 1.
+- Requirement rows: **338** (14 from the second comparison of 2026-12-17 (revision 2l), and the 324 of revisions 2e and 2f: 234 from the eight parity and competitor documents and the measurement benchmark, 8 from the performance benchmark, 33 from the graphify analysis and 29 issued by this register for the capabilities that analysis declined and the maintainer accepted (D32), 14 REQ-EXT including REQ-EXT-CFG-001, 3 REQ-DOC and 3 REQ-ORCH).
+- Clusters after deduplication: **74**.
+- By home type: new milestone **251** (added since revision 2e), existing milestone extended **74**, declined (§9) **13**.
+- By priority: P0 59, P1 148, P2 131 (source priorities kept verbatim; "planner-assigned" marks the ones the roadmap revisions set).
+- By id family: REQ-SP 31, REQ-ECCA 17, REQ-ECCS 25, REQ-ECCP 36, REQ-ECCX 32, REQ-K410E 27, REQ-K410B 33, REQ-MKT 15, REQ-BENCH-E 18, REQ-GRAPH 62, REQ-EXT 13, REQ-DOC 3, REQ-ORCH 3, REQ-BENCH-P 8, REQ-EXT-CFG 1, REQ-CMP 14.
+- By home: M109 29, M93 28, M103 20, M108 19, M96 19, M101 17, M100 16, M107 14, §9 13, M97 13, M94 12, M95 11, M25 10, M84 10, M102 9, M66 9, M105 8, M98 8, M88 7, M104 6, M89 6, M106 5, M92 5, M140 4, M24 4, M32 4, M90 3, M91 3, M99 3, M115 2, M136 2, M27 2, M28 2, M31 2, M83 2, M85 2, E1 1, E2 1, M112 1, M26 1, M29 1, M33 1, M39 1, M60 1, M71 1.
 
 ## 2. Clusters
 
@@ -111,7 +116,7 @@ A cluster groups requirements that state the same need, or interlocking parts of
 | CL-23 | Orchestration resilience: turn budgets, stop reasons, checkpoint before the cap, salvage of partial work, delegation completion, context pressure, overlap and isolation proof, network-failure recovery | M101 | 11 | BENCH-E-010, BENCH-E-011, BENCH-E-012, ECCA-010, ECCP-027, ECCP-035, SP-021, SP-022, ORCH-001, ORCH-002, ORCH-003 | BENCH-E-010..012 = ORCH-001..003 measured; ECCA-010 is the completion half; ECCP-027 is the single-session checkpoint; SP-021 = ECCP-035 (overlap) and SP-022 = ORCH-002 (isolation proof) |
 | CL-24 | Bounded loops and measured improvement: loop contract, keep/revert, parallel attempts, verified checkpoints | M101 | 6 | ECCA-011, ECCA-012, ECCS-015, ECCS-016, K410E-016, K410E-017 | ECCA-011 = ECCS-015 (bounded loop contract); K410E-017 = ECCS-016 (keep/revert loop); K410E-016 and ECCA-012 are its variants |
 | CL-25 | Learning within the one memory model: event-derived candidates, fact usage, session recap, episodic recall over Foundry records, export/import as candidates, evolution proposals | M102 | 6 | ECCP-007, ECCP-008, ECCP-009, ECCP-010, ECCP-012, ECCP-014 | one memory model: every ECCP input enters as a candidate for memory-curator |
-| CL-26 | Raw-transcript recall and a user-scope fact root | §9 | 3 | SP-030, ECCP-011, ECCP-013 | — |
+| CL-26 | Raw-transcript recall and a user-scope fact root | M102 (ECCP-013: §9) | 3 | SP-030, ECCP-011, ECCP-013 | — |
 | CL-27 | Activation (trigger) testing and behavioural compliance per asset | M103 | 5 | K410E-001, K410E-002, K410E-003, ECCS-005, SP-024 | K410E-001..003 = ECCS-005 + SP-024 at different granularity (activation vs behaviour under pressure); one runner |
 | CL-28 | Catalogue hygiene: collisions, freshness, lifecycle, lint, dependency declaration, self-test, authoring skill, declaration audit, command index, invisible Unicode | M103 | 10 | ECCS-001, ECCS-002, ECCS-003, ECCS-006, ECCS-007, K410E-006, K410E-008, ECCA-008, ECCA-009, ECCP-036 | ECCS-006 lint, ECCA-009 declaration audit and ECCP-036 hygiene are one validate-assets extension; ECCS-001 adds collisions |
 | CL-29 | Catalogue-scale routing, listing budget, department routing and asset health | M103 | 6 | K410E-004, K410E-005, ECCP-028, K410B-001, ECCP-015, K410E-009 | K410E-004 = ECCP-028 (route instead of loading eagerly); K410B-001 is the department case; ECCP-015 = K410E-009 (asset health from use) |
@@ -131,12 +136,12 @@ A cluster groups requirements that state the same need, or interlocking parts of
 | CL-43 | Support: customer health and queue staffing | M27 | 2 | K410B-012, K410B-013 | — |
 | CL-44 | Product research and experiments | M31 | 2 | K410B-014, K410B-022 | — |
 | CL-45 | Marketing measurement and built-site checks | M25 | 3 | K410B-015, K410B-016, K410B-017 | — |
-| CL-46 | Outbound copy gate, approval ledger, voice profile, manipulative-design tripwire, channel limits, competitor evidence | M25 | 7 | K410B-018, K410B-019, K410B-020, K410B-021, ECCS-021, ECCS-022, ECCS-023 | ECCS-022 = K410B-018 (outbound copy gate); ECCS-023 is its approval ledger; ECCS-021 = K410B-021 (competitor evidence) |
+| CL-46 | Outbound copy gate, approval ledger, voice profile, manipulative-design tripwire, channel limits, competitor evidence | M25 | 8 | K410B-018, K410B-019, K410B-020, K410B-021, ECCS-021, ECCS-022, ECCS-023, CMP-013 | ECCS-022 = K410B-018 (outbound copy gate); ECCS-023 is its approval ledger; ECCS-021 = K410B-021 (competitor evidence); CMP-013 adds versions, differences and stored queries, and generalises MKT-014 (CL-37) |
 | CL-47 | People and procurement registers: access reviews, pay bands, spend and vendor scorecards | M28 | 3 | K410B-027, K410B-032, K410B-033 | — |
 | CL-48 | Change-communication consistency | M33 | 1 | K410B-024 | — |
 | CL-49 | Regulatory clocks beyond M39 | M39 | 1 | K410B-025 | — |
 | CL-50 | Catalogue rows for unlisted sector schemes | M71 | 1 | K410B-028 | — |
-| CL-51 | Unattended runs: governed scheduling, stop path and heartbeat | §9 | 2 | K410B-029, ECCX-020 | ECCX-020 is the supervision half of K410B-029 |
+| CL-51 | Unattended runs: governed scheduling, stop path and heartbeat | M136 | 2 | K410B-029, ECCX-020 | ECCX-020 is the supervision half of K410B-029 |
 | CL-52 | Engineering and research breadth deferred: epic coordination, regulated-domain reviewers, code-level impact ledger, post-deploy checks, cited research and literature review, visual UI review, feature flags, chaos, tech debt, data pipelines | §9 | 11 | ECCA-013, ECCA-014, ECCS-012, ECCS-017, ECCS-020, ECCS-029, K410E-020, K410E-021, K410E-023, K410E-024, K410B-031 | — |
 | CL-53 | Runtime cost, measured and gated: hook timing, a bench command, a latency budget on three OSes, regression history, MCP latency, cold start | M100 | 7 | ECCP-005, BENCH-P-001, BENCH-P-002, BENCH-P-003, BENCH-P-004, BENCH-P-007, BENCH-P-008 | ECCP-005 = BENCH-P-003 (one hook latency budget on three operating systems); the performance benchmark proposed these as "M92 · Runtime cost, measured and gated" — M92 is the independence milestone in revision 2e, so they land in M100 |
 | CL-54 | Memory that stays fast as it grows (recall and writes not linear in fact count) | M102 | 1 | BENCH-P-005 | BENCH-P-005 fixes defects D1-D3 of the performance benchmark |
@@ -153,6 +158,13 @@ A cluster groups requirements that state the same need, or interlocking parts of
 | CL-65 | Project graph, memory and activation channels of the source: saved answers and lessons, a query log, a CLAUDE.md section, a read guard, a compatibility no-op, installers for other assistants | M109 | 7 | GRAPH-046, GRAPH-047, GRAPH-048, GRAPH-049, GRAPH-050, GRAPH-051, GRAPH-052 | GRAPH-046 and -047 meet the source's capability through CL-25's candidates, not a fifth memory tier; GRAPH-052 depends on CL-31 (pilot harness) |
 | CL-66 | Project graph, the source's formats, scores and inputs: Cypher file, numeric confidence, note vault, merge driver, non-Latin tokenisation, the no-op flag, transcription model choice, branch selection | M109 | 8 | GRAPH-041, GRAPH-053, GRAPH-054, GRAPH-055, GRAPH-056, GRAPH-057, GRAPH-058, GRAPH-059 | GRAPH-041 and -054 are additional formats beside GRAPH-021's neutral exports; GRAPH-053 is added beside, not instead of, GRAPH-006's basis and evidence; GRAPH-055 complements GRAPH-028 |
 | CL-67 | Project graph, external tools: consented installation, discovery and persistence, a support link | M109 | 3 | GRAPH-060, GRAPH-061, GRAPH-062 | GRAPH-060 and -061 concern only the external tools of GRAPH-022 and GRAPH-024; the plugin itself stays Node standard library |
+| CL-68 | Proof that a passing run means something: no test ran, a test cannot fail, tests removed or skipped, rules loosened by the change itself | M140 | 4 | CMP-001, CMP-010, CMP-011, CMP-012 | CMP-010 complements SP-014 and K410E-010 (a bug that existed); CMP-011 brings the outcome judge's checks into a session |
+| CL-69 | Git actions that lose or misplace work: files never committed, commits on the default branch | M93 | 2 | CMP-003, CMP-004 | CMP-003 extends SP-023 to ignored files |
+| CL-70 | Gates on keys in a commit and on switching the hooks off | M97 | 2 | CMP-009, CMP-014 | CMP-009 is the commit-time case of ECCX-011 (repository sweep) |
+| CL-71 | Business data read safely: the right account, missing is not zero, a rate on its own total | M106 | 2 | CMP-006, CMP-008 | CMP-008 adds a check to the metric registry of K410B-006 |
+| CL-72 | A change of payment details is held for a person | M112 | 1 | CMP-007 | — |
+| CL-73 | Old and new code compared on the same inputs | M115 | 1 | CMP-002 | extends REQ-CONS-TECH-011 of the consulting register |
+| CL-74 | Prohibited AI practices listed with their dates | M60 | 1 | CMP-005 | the missing text is a defect, fixed without waiting for M60 |
 
 ## 3. Rows
 
@@ -186,7 +198,7 @@ Source paths are under `docs/research/` unless stated. "§9" homes carry the all
 | REQ-SP-027 | Discipline settings live in `.foundry/config.json` with profiles | parity/superpowers.md | P0 | CL-02 | M93 |
 | REQ-SP-028 | Rulings made on the human's behalf reach the human and memory | parity/superpowers.md | P1 | CL-07 | M93 |
 | REQ-SP-029 | Visual companion for design decisions | parity/superpowers.md | P2 | CL-38 | M66 |
-| REQ-SP-030 | Optional transcript recall without runtime dependencies | parity/superpowers.md | P2 | CL-26 | §9: deliberately deferred trade (privacy surface, Track V pain #1; SP Q7); revisit after a threat model and the maintainer's answer to SP Q7 |
+| REQ-SP-030 | Optional transcript recall without runtime dependencies | parity/superpowers.md | P2 | CL-26 | M102 (D74, revision 2i; §9 until then) |
 | REQ-SP-031 | Discipline assets are harness-neutral in wording | parity/superpowers.md | P2 | CL-31 | M105 |
 | REQ-SP-032 | Test-quality checks (mirror assertions, mock assertions) | parity/superpowers.md | P2 | CL-11 | M94 |
 | REQ-SP-033 | Contribution policy for agent-authored PRs to Foundry | parity/superpowers.md | P2 | CL-01 | M92 |
@@ -243,7 +255,7 @@ Source paths are under `docs/research/` unless stated. "§9" homes carry the all
 | REQ-ECCP-008 | Fact usefulness is measured, and confidence changes only through the curator with that evidence | parity/ecc-platform.md | P1 | CL-25 | M102 |
 | REQ-ECCP-009 | The next session knows what the last one did, from a mechanical recap | parity/ecc-platform.md | P1 | CL-25 | M102 |
 | REQ-ECCP-010 | Episodic recall: search what earlier sessions did, with citations | parity/ecc-platform.md | P1 | CL-25 | M102 |
-| REQ-ECCP-011 | Opt-in recall over raw local transcripts | parity/ecc-platform.md | P2 | CL-26 | §9: deliberately deferred trade (raw transcripts widen the privacy surface); revisit after 1.0 with a threat model |
+| REQ-ECCP-011 | Opt-in recall over raw local transcripts | parity/ecc-platform.md | P2 | CL-26 | M102 (D74, revision 2i; §9 until then) |
 | REQ-ECCP-012 | Memory can be exported and imported between projects, landing as candidates | parity/ecc-platform.md | P2 | CL-25 | M102 |
 | REQ-ECCP-013 | A user-scope fact root, read into projects only by opt-in | parity/ecc-platform.md | P2 | CL-26 | §9: deliberately deferred trade (home-directory memory root); revisit after 1.0 with a threat model |
 | REQ-ECCP-014 | Recurring memory can be turned into an asset proposal, never installed automatically | parity/ecc-platform.md | P2 | CL-25 | M102 |
@@ -288,7 +300,7 @@ Source paths are under `docs/research/` unless stated. "§9" homes carry the all
 | REQ-ECCX-017 | Git hook-bypass gate | parity/ecc-security-scanner.md | P1 | CL-17 | M97 |
 | REQ-ECCX-018 | Secret-bearing path reads | parity/ecc-security-scanner.md | P1 | CL-17 | M97 |
 | REQ-ECCX-019 | Outbound network commands from the shell | parity/ecc-security-scanner.md | P1 | CL-17 | M97 |
-| REQ-ECCX-020 | Unattended-run supervision: stop path and heartbeat | parity/ecc-security-scanner.md | P2 | CL-51 | §9: insufficient evidence of value; revisit with K410B-029 |
+| REQ-ECCX-020 | Unattended-run supervision: stop path and heartbeat | parity/ecc-security-scanner.md | P2 | CL-51 | M136 (D81, revision 2i; §9 until then) |
 | REQ-ECCX-021 | Security event log: decisions, not only blocks | parity/ecc-security-scanner.md | P2 | CL-20 | M100 |
 | REQ-ECCX-023 | Untrusted-content quarantine (extract, then act) | parity/ecc-security-scanner.md | P2 | CL-17 | M97 |
 | REQ-ECCX-024 | CI workflow security rules | parity/ecc-security-scanner.md | P1 | CL-15 | M96 |
@@ -326,7 +338,7 @@ Source paths are under `docs/research/` unless stated. "§9" homes carry the all
 | REQ-K410E-021 | Resilience experiments with abort criteria and authorisation | parity/claude-skills-engineering.md | P2 | CL-52 | §9: deliberately deferred trade (production-affecting experiments need the authorization model of M34); revisit when M34 is released |
 | REQ-K410E-022 | Internationalisation completeness checks | parity/claude-skills-engineering.md | P2 | CL-30 | M104 |
 | REQ-K410E-023 | Technical-debt register from code signals | parity/claude-skills-engineering.md | P2 | CL-52 | §9: insufficient evidence of value; revisit when an E1 project asks for a debt register |
-| REQ-K410E-024 | Data-pipeline engineering: research first, then an owner | parity/claude-skills-engineering.md | P2 | CL-52 | §9: blocked by unresolved dependency (owner question K410E Q10); revisit when the maintainer names the owner |
+| REQ-K410E-024 | Data-pipeline engineering: research first, then an owner | parity/claude-skills-engineering.md | P2 | CL-52 | M115 (D86, revision 2i; §9 until then) |
 | REQ-K410E-026 | Behaviour inventory from existing code, never presented as intent | parity/claude-skills-engineering.md | P2 | CL-09 | M93 |
 | REQ-K410B-001 | Measured department routing | parity/claude-skills-business.md | P1 | CL-29 | M103 |
 | REQ-K410B-002 | Organisation profile with freshness and outbound redaction | parity/claude-skills-business.md | P1 | CL-40 | M106 |
@@ -356,7 +368,7 @@ Source paths are under `docs/research/` unless stated. "§9" homes carry the all
 | REQ-K410B-026 | Tamper-evident action ledger | parity/claude-skills-business.md | P1 | CL-19 | M99 |
 | REQ-K410B-027 | Access review campaigns | parity/claude-skills-business.md | P2 | CL-47 | M28 |
 | REQ-K410B-028 | Catalogue rows for unlisted sector schemes | parity/claude-skills-business.md | P2 | CL-50 | M71 |
-| REQ-K410B-029 | Governed unattended runs | parity/claude-skills-business.md | P2 | CL-51 | §9: insufficient evidence of value (K410B Q9: is it in mission?); revisit when Track V or E1 shows a user running Foundry unattended |
+| REQ-K410B-029 | Governed unattended runs | parity/claude-skills-business.md | P2 | CL-51 | M136 (D81, revision 2i; §9 until then) |
 | REQ-K410B-030 | Offline single-file rendering of artefacts | parity/claude-skills-business.md | P2 | CL-40 | M106 |
 | REQ-K410B-031 | Systematic literature review mode | parity/claude-skills-business.md | P2 | CL-52 | §9: insufficient evidence of value (research-domain ships today); revisit when a user asks for a systematic review |
 | REQ-K410B-032 | Pay band register | parity/claude-skills-business.md | P2 | CL-47 | M28 |
@@ -484,6 +496,20 @@ Source paths are under `docs/research/` unless stated. "§9" homes carry the all
 | REQ-GRAPH-060 | Installation of the external tools the plugin uses, on consent, with the command shown first (the source also overrides the system package manager's protection: a second, separate consent) | parity/graphify.md Appendix A row G110; declined there, accepted by the maintainer as a requirement (D32); id issued by this register | P2 (planner-assigned) | CL-67 | M109 |
 | REQ-GRAPH-061 | Discovery and persistence of the external interpreter and tools | parity/graphify.md Appendix A row G111; declined there, accepted by the maintainer as a requirement (D32); id issued by this register | P2 (planner-assigned) | CL-67 | M109 |
 | REQ-GRAPH-062 | A support link (the source appends a sponsorship link to the final message) | parity/graphify.md Appendix A row G114; declined there, accepted by the maintainer as a requirement (D32); id issued by this register | P2 (planner-assigned) | CL-67 | M109 |
+| REQ-CMP-001 | A run that executed no test backs no claim | parity/2026-12-17-refresh.md | P0 (planner-assigned) | CL-68 | M140 |
+| REQ-CMP-002 | A rewrite is compared with the old code on the same inputs | parity/2026-12-17-refresh.md | P1 (planner-assigned) | CL-73 | M115 |
+| REQ-CMP-003 | Files that were never committed survive the removal of a worktree | parity/2026-12-17-refresh.md | P1 (planner-assigned) | CL-69 | M93 |
+| REQ-CMP-004 | The agent does not commit on the default branch without being asked | parity/2026-12-17-refresh.md | P1 (planner-assigned) | CL-69 | M93 |
+| REQ-CMP-005 | Each prohibited AI practice is listed with the date it applies from | parity/2026-12-17-refresh.md | P0 (planner-assigned) | CL-74 | M60 |
+| REQ-CMP-006 | A connected account is matched to the organisation before it is read | parity/2026-12-17-refresh.md | P1 (planner-assigned) | CL-71 | M106 |
+| REQ-CMP-007 | A request to change who gets paid is held for a person | parity/2026-12-17-refresh.md | P0 (planner-assigned) | CL-72 | M112 |
+| REQ-CMP-008 | Missing business data is never read as zero, and a rate uses its own total | parity/2026-12-17-refresh.md | P1 (planner-assigned) | CL-71 | M106 |
+| REQ-CMP-009 | Lines a commit adds are searched for live keys before the commit | parity/2026-12-17-refresh.md | P1 (planner-assigned) | CL-70 | M97 |
+| REQ-CMP-010 | A test can be shown to fail | parity/2026-12-17-refresh.md | P1 (planner-assigned) | CL-68 | M140 |
+| REQ-CMP-011 | Tests that were deleted or skipped appear in the receipt | parity/2026-12-17-refresh.md | P0 (planner-assigned) | CL-68 | M140 |
+| REQ-CMP-012 | A change cannot loosen the rules that judge it | parity/2026-12-17-refresh.md | P0 (planner-assigned) | CL-68 | M140 |
+| REQ-CMP-013 | Competitive watch, for any project | parity/2026-12-17-refresh.md | P1 (planner-assigned) | CL-46 | M25 |
+| REQ-CMP-014 | An agent switching Foundry's hooks off is noticed and recorded | parity/2026-12-17-refresh.md | P1 (planner-assigned) | CL-70 | M97 |
 
 ## 4. Id gaps (not missing rows)
 
@@ -503,8 +529,8 @@ benchmark was dropped.
 ## 6. Re-checking the counts
 
 ```bash
-grep -c '^| REQ-[A-Z0-9-]*[0-9] |' docs/requirements/parity-register.md          # 324 rows
+grep -c '^| REQ-[A-Z0-9-]*[0-9] |' docs/requirements/parity-register.md          # 338 rows
 grep '^| REQ-' docs/requirements/parity-register.md | awk -F'|' '{print $6}' | sort | uniq -c   # rows per cluster
 grep '^| REQ-' docs/requirements/parity-register.md | awk -F'|' '{print $7}' | sed 's/:.*//' | sort | uniq -c   # rows per home
-grep '^| CL-' docs/requirements/parity-register.md | wc -l                                         # 67 clusters
+grep '^| CL-' docs/requirements/parity-register.md | wc -l                                         # 74 clusters
 ```
