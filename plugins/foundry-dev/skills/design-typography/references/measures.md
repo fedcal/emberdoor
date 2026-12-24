@@ -103,5 +103,7 @@ platform:
 
 - Rules inside `@media`, `@supports` or `@container`. It counts them and says so.
 - Which rule wins on a given element. It reads each selector by itself.
+- A token with two values, for example one for pages with a side menu and one for the others. The last value read
+  counts for all of them, so check a finding that depends on such a token on the page itself.
 - Styles made by a script while the page runs.
 - Anything about taste.
