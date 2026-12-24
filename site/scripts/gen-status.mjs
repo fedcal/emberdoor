@@ -39,7 +39,11 @@ const plugins = pluginFolders(join(repoRoot, 'plugins'))
 
 // Gate count: rows of the generated gates index.
 const gatesIndex = readRepo('site/src/content/docs/en/reference/gates/index.md');
-const gates = (gatesIndex.match(/^\| \[`[^`]+`\]\(\/emberdoor\/en\/reference\/gates\//gm) ?? []).length;
+const gates = (gatesIndex.match(/^\| \[`[^`]+`\]\(\/en\/reference\/gates\//gm) ?? []).length;
+if (gates === 0) {
+  console.error('gen-status: no row found in reference/gates/index.md; has the form of its links changed?');
+  process.exit(1);
+}
 
 // Roadmap progress, recounted from ROADMAP.md by the roadmap's own rule (the same count gen-roadmap checks).
 const roadmapText = readRepo('ROADMAP.md');

@@ -4,10 +4,21 @@
 
 const H2 = /(?=<div class="sl-heading-wrapper level-h2">)/;
 
+/**
+ * The look of a section, from what is in it: `bare` when its list or its departments are the sheets, `points`
+ * when each paragraph opens with a strong word, `short` when it is one paragraph, else plain.
+ */
+function kind(part) {
+  const body = part.slice(part.indexOf('</a></div>') + '</a></div>'.length).trim();
+  if (/class="departments/.test(body) || /^<ul>[\s\S]*<\/ul>$/.test(body)) return ' section--bare';
+  if ([...body.matchAll(/<p>/g)].length > 1 && [...body.matchAll(/<p>(?!<strong>)/g)].length === 0) return ' section--points';
+  return /^<p>(?:(?!<p>)[\s\S])*<\/p>$/.test(body) ? ' section--short' : '';
+}
+
 /** Each second-level heading with what follows it, in a <section>. What comes before the first one stays as it is. */
 export function sections(html) {
   const [before, ...rest] = html.split(H2);
-  return before + rest.map((part) => `<section class="section">${part}</section>`).join('');
+  return before + rest.map((part) => `<section class="section${kind(part)}">${part}</section>`).join('');
 }
 
 const cells = (row) => [...row.matchAll(/<t([hd])\b[^>]*>([\s\S]*?)<\/t\1>/g)].map((m) => m[2].trim());

@@ -71,22 +71,26 @@
 
   /* Tied to the scroll: they stop when the page stops. */
   @supports (animation-timeline: view()) {
+    /* The timelines are named through a variable: written out, the minifier folds them into the `animation`
+       shorthand, which no browser accepts, and every rule below is lost. */
     :root:not([data-motion='off']) {
+      --by-page: scroll(root);
+      --by-view: view();
       & body::before {
         animation: rise-light linear both;
-        animation-timeline: scroll(root);
+        animation-timeline: var(--by-page);
       }
       & body::after {
         animation: sink-light linear both;
-        animation-timeline: scroll(root);
+        animation-timeline: var(--by-page);
       }
-      & :is(.section:not(:has(.departments)), .departments > .group, .cards > .card) {
+      & :is(.section:not(.section--bare), .section--bare > ul > li, .departments > .group, .cards > .card) {
         animation: reveal linear both;
-        animation-timeline: view();
+        animation-timeline: var(--by-view);
         animation-range: entry 0px entry 170px;
       }
       /* Never dim what holds the keyboard, or what a link points at. */
-      & :is(.section, .group, .card):is(:focus-within, :has(:target)) {
+      & :is(.section, .section li, .group, .card):is(:focus-within, :has(:target)) {
         animation: none;
       }
       /* How far a page is read, along the lower edge of the bar. */
@@ -99,7 +103,7 @@
         background: linear-gradient(90deg, var(--lit), var(--chosen-edge));
         transform-origin: 0 50%;
         animation: read linear both;
-        animation-timeline: scroll(root);
+        animation-timeline: var(--by-page);
       }
     }
   }

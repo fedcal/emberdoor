@@ -4,95 +4,95 @@ description: Emberdoor è un framework costruito su Claude che riproduce i repar
 template: splash
 hero:
   title: I reparti di una grande società di consulenza informatica, che lavorano insieme sul tuo progetto.
-  tagline: "Emberdoor è un framework costruito su Claude. Riproduce i reparti tecnici, economici, sociali e di altro tipo di una grande società di consulenza informatica e li fa comunicare tra loro, per sviluppare e rafforzare progetti personali. L'obiettivo è il framework che rende più forte ogni progetto."
+  tagline: "Emberdoor è un insieme di plugin per Claude Code. Ogni plugin è un reparto, con i propri agenti e le proprie skill. Alcune regole sono controlli eseguiti mentre l'agente lavora, quindi valgono anche quando il modello le dimentica."
   actions:
-    - text: Guida rapida
-      link: /it/start/quickstart/
+    - text: Installa
+      link: /it/start/installation/
       icon: right-arrow
       variant: primary
+    - text: Guida rapida
+      link: /it/start/quickstart/
+      variant: secondary
     - text: Limiti
       link: /it/start/limits/
-      variant: secondary
-    - text: Roadmap
-      link: /it/project/roadmap/
       variant: minimal
-    - text: Vedi su GitHub
+    - text: GitHub
       link: https://github.com/fedcal/emberdoor
       icon: external
       variant: minimal
 last_reviewed: "2026-12-24"
 ---
 
-import { Aside } from '@astrojs/starlight/components';
 import StatusLine from '../../../components/StatusLine.astro';
 import Departments from '../../../components/Departments.astro';
 import status from '../../../data/project-status.json';
 
 <StatusLine />
 
-## Che cos'è Emberdoor
+## Che cosa succede quando lo usi
 
-Emberdoor è nato come framework che riproduce i reparti di una grande società di consulenza informatica
-e li fa comunicare tra loro. È costruito su Claude e integra idee di altri plugin. La visione è un obiettivo, non un risultato:
-nessun risultato è stato misurato e la valutazione dei risultati (milestone M84) non è stata eseguita.
-Leggi [Il progetto Emberdoor](/it/project/), la
-[missione e visione](/it/project/mission/), la [storia del progetto](/it/project/story/)
-e che cosa Emberdoor [non fa](/it/start/limits/).
+- L'agente tenta un force push: il comando è negato e il messaggio dice quale regola è scattata e come consentirlo fino a una data che scegli tu.
+- L'agente scrive in un file una chiave o un token in un formato che Emberdoor riconosce: la scrittura è negata.
+- L'agente dice «all tests pass», in inglese, e nel turno nessun test, build o lint è riuscito: la risposta è rifiutata.
+- Un agente passa il lavoro a un altro nel formato sbagliato: non viene scritto e l'autore riceve l'errore.
 
-## I reparti
+## Fa per te?
 
-Emberdoor include {status.pluginCount} plugin. Ognuno è un reparto con i propri agenti e le proprie skill, e tutti condividono il kernel,
-`emberdoor-core`. La [pagina dei plugin](/it/plugins/) indica lo stato di ciascuno.
+**Per:** chi usa Claude Code su un repository con test e oggi controlla a mano il lavoro dell'agente.
 
-<Departments />
+**Non per:** chi usa Cursor, Codex, Gemini CLI o Copilot. Chi ha bisogno di una sandbox o di un controllo
+certificato: usa un container o una macchina virtuale. Chi vuole più di un maintainer dietro uno strumento.
 
-## Come il lavoro è garantito
+**Ti servono:** Claude Code (ultima verifica sulla 2.1.358) e Node.js 22 o successivo. I test girano su Linux, macOS e Windows.
 
-Il lavoro dei reparti è soggetto a regole che girano, non a regole suggerite. Un prompt chiede; un hook
-gira a ogni chiamata di strumento o a ogni turno, che il modello ricordi o no il prompt.
+**Costi e dati:** gratuito, Apache-2.0. Paghi il tuo consumo di Claude, e i plugin abilitati lo aumentano. Emberdoor non invia nulla; ciò che registra resta sul tuo computer.
 
-- **Gate.** Emberdoor applica {status.gates} gate, e la pagina di ciascun gate dice che cosa quel gate non intercetta. Un messaggio
-  finale che dichiara «fatto» è negato se nello stesso turno non è riuscito un test, una build o un lint.
-  Vedi [Gate](/it/reference/gates/) e [Hook](/it/reference/hooks/).
-- **Contratti tra agenti.** Un passaggio di consegne è validato contro uno JSON Schema versionato prima di
-  essere scritto, e l'errore torna all'autore. Vedi [Contratti](/it/reference/contracts/).
-- **Memoria governata.** I fatti sono salvati con un tipo e una fonte, e un indice resta dentro un budget di token.
-  Vedi [Memoria](/it/concepts/memory/).
+## Installa
 
-Ciò che è vero oggi, e da dove viene:
-
-- La suite di test del repository contava {status.tests.passed} test superati e {status.tests.failed} fallimenti il {status.tests.date}
-  (`node --test 'plugins/*/test/*.test.mjs'`, {status.tests.platform}).
-- {status.roadmap.ticked} criteri di uscita su {status.roadmap.total} della [roadmap](/it/project/roadmap/) sono soddisfatti.
-- Il kernel non ha dipendenze a runtime.
-- Il numero di gate indicato sopra è letto dall'[indice dei gate](/it/reference/gates/) generato.
-
-<Aside type="caution" title="Dove finisce «applicate»">
-Emberdoor fa rispettare i propri gate fissi. Non trasforma il testo del tuo
-`CLAUDE.md` in regole. I gate sui segreti e sui percorsi protetti coprono gli strumenti Write ed
-Edit e, dalla milestone M82, un file scritto tramite la shell quando il comando stesso nomina la
-destinazione e il contenuto (`sed -i`, un heredoc, `tee`, una redirezione): 55 su 55 di queste
-forme su percorso protetto e 22 su 22 forme con segreto di un corpus pubblicato, misurate su una
-sola macchina macOS. Una scrittura fatta da un processo figlio (`npm install`, uno script, `make`),
-dal codice in linea di un altro programma o tramite una variabile non è giudicata, e le modalità
-auto e bypassPermissions di Claude Code instradano molte modifiche tramite la shell
-([anthropics/claude-code#89251](https://github.com/anthropics/claude-code/issues/89251), aperta).
-Gli hook sono una cintura di sicurezza, non una sandbox. Leggi i [Limiti](/it/start/limits/).
-</Aside>
-
-## Che cosa è misurato e che cosa no
-
-La suite di test mostra che i gate fanno ciò per cui sono codificati. Nessuna esecuzione sui risultati
-confronta una sessione con Emberdoor e una senza, quindi questo sito non afferma che Emberdoor produca
-lavoro migliore. Emberdoor è pre-1.0 e lo mantiene una sola persona.
-
-## Inizia
+In Claude Code esegui questi comandi, poi riavvialo o esegui `/reload-plugins`.
 
 ```text title="Prompt di Claude Code"
 /plugin marketplace add fedcal/emberdoor
 /plugin install emberdoor-core@emberdoor
 ```
 
-Poi segui la [Guida rapida](/it/start/quickstart/), oppure apri la [panoramica della documentazione](/it/start/) per scegliere da dove entrare.
+Poi crea lo stato del progetto.
 
-Emberdoor è un progetto open source indipendente. Non è affiliato, approvato o sponsorizzato da Anthropic.
+```text title="Prompt di Claude Code"
+/emberdoor-core:emberdoor-init
+```
+
+Ogni altro plugin va installato e poi abilitato. Collega GitHub, Jira Cloud, Slack, GitLab o Linear da [Integrazioni](/it/integrations/).
+
+## I reparti
+
+Emberdoor include {status.pluginCount} plugin. Ognuno è un reparto con i propri agenti e le proprie skill, e tutti condividono il kernel,
+`emberdoor-core`. La [pagina dei plugin](/it/plugins/) indica lo stato di ciascuno. Altri reparti sono previsti e non realizzati: vedi la [roadmap](/it/project/roadmap/).
+
+<Departments />
+
+## Regole applicate, non suggerite
+
+Emberdoor applica {status.gates} gate. Non trasforma il testo del tuo `CLAUDE.md` in regole. Un gate legge un
+comando o un file come testo: non vede ciò che scrive un processo figlio. È una cintura di sicurezza, non una
+sandbox. [Tutti i gate](/it/reference/gates/) e [i limiti](/it/start/limits/).
+
+## Arrivi da Foundry?
+
+Emberdoor è il nuovo nome di Foundry, dalla versione 0.3.5. Esegui `claude plugin marketplace update foundry` nel terminale, riavvia Claude Code, poi leggi [che cosa cambia](/it/start/upgrade/).
+
+## È prevista un'applicazione desktop
+
+La prima anteprima sarà solo per Linux. Oggi non c'è nulla da scaricare e la roadmap non indica una data.
+Nel frattempo usa i plugin in Claude Code. Che cosa deve fare l'anteprima è la milestone
+[M175 nella roadmap](/it/project/roadmap/#m175).
+
+## Che cosa è misurato
+
+Il {status.tests.date}, su {status.tests.platform}, sono stati superati {status.tests.passed} test e ne sono
+falliti {status.tests.failed}. Mostrano che i controlli fanno ciò per cui sono scritti. Nessuno ha misurato se
+migliorano un progetto. Emberdoor è mantenuto da una sola persona ed è precedente alla 1.0.
+
+## Partecipa
+
+[Provalo e racconta com'è andata](/it/project/contributors/), [fai una domanda](https://github.com/fedcal/emberdoor/discussions) oppure leggi [missione e storia](/it/project/). Emberdoor è un progetto open source indipendente. Non è affiliato, approvato o sponsorizzato da Anthropic.

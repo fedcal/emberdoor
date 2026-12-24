@@ -310,9 +310,9 @@
 }
 .sl-markdown-content > .status-line {
   max-width: none;
-  margin-top: 1.5rem;
 }
-.status-line li {
+.sl-markdown-content .status-line li {
+  margin: 0;
   padding: 0.25rem 0.875rem;
   border: 1px solid var(--edge);
   border-radius: 999px;
@@ -321,8 +321,17 @@
   font-size: var(--sl-text-sm);
   line-height: 1.6;
 }
+:root[data-has-hero] .sl-markdown-content {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+:root[data-has-hero] .sl-markdown-content > * {
+  flex: 1 1 100%;
+  min-width: 0;
+  margin: 0;
+}
 :root[data-has-hero] .section {
-  margin-top: 1.25rem;
   padding: clamp(1.25rem, 3.4vw, 2.5rem);
   border: 1px solid var(--edge);
   border-radius: 28px;
@@ -335,50 +344,91 @@
   letter-spacing: -0.035em;
   line-height: 1.15;
 }
+:root[data-has-hero] .section > .sl-heading-wrapper + * {
+  margin-top: 1rem;
+}
 /* A heading beside its text, on a wide screen. */
 @media (min-width: 64rem) {
-  :root[data-has-hero] .section:not(:has(.departments)) {
+  :root[data-has-hero] .section:not(.section--bare, .section--short) {
     display: grid;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 9fr);
+    grid-template-columns: minmax(0, 5fr) minmax(0, 11fr);
     column-gap: 3rem;
   }
-  :root[data-has-hero] .section:not(:has(.departments)) > * {
+  :root[data-has-hero] .section:not(.section--bare, .section--short) > * {
     grid-column: 2;
   }
-  :root[data-has-hero] .section:not(:has(.departments)) > .sl-heading-wrapper {
+  :root[data-has-hero] .section:not(.section--bare, .section--short) > .sl-heading-wrapper {
     grid-area: 1 / 1 / span 3;
     align-self: start;
   }
-  :root[data-has-hero] .section > .sl-heading-wrapper + * {
+  :root[data-has-hero] .section:not(.section--bare, .section--short) > .sl-heading-wrapper + * {
     margin-top: 0.25rem;
   }
 }
-/* The section of the departments has no sheet of its own: its groups are the sheets. */
-:root[data-has-hero] .section:has(.departments) {
-  margin-block: 3.5rem;
+
+/* One paragraph: these stand side by side, as many as fit. */
+:root[data-has-hero] .sl-markdown-content > .section--short {
+  flex: 1 1 21rem;
+  padding: 1.5rem 1.625rem;
+}
+:root[data-has-hero] .section--short h2 {
+  font-size: 1.5rem;
+  font-weight: 400;
+  letter-spacing: -0.025em;
+}
+:root[data-has-hero] .section--short > p {
+  margin-top: 0.625rem;
+  font-size: 1rem;
+}
+
+/* Paragraphs that open with a strong word: two by two, each with its word above it. */
+:root[data-has-hero] .section--points > p > strong:first-child {
+  display: block;
+  color: var(--text);
+  font-size: 1.1875rem;
+  font-weight: 600;
+}
+@media (min-width: 64rem) {
+  :root[data-has-hero] .section.section--points {
+    grid-template-columns: minmax(0, 5fr) repeat(2, minmax(0, 5.5fr));
+  }
+  :root[data-has-hero] .section.section--points > p,
+  :root[data-has-hero] .section.section--points > .sl-heading-wrapper + p {
+    grid-column: auto;
+    margin-top: 0;
+    padding-block: 1rem 1.25rem;
+    border-top: 1px solid var(--edge);
+  }
+}
+
+/* No sheet of its own: the items are the sheets. */
+:root[data-has-hero] .section--bare {
   padding: 0;
   border: 0;
   background: none;
   box-shadow: none;
 }
-/* A list whose items each open with a strong word is a row of points. */
-:root[data-has-hero] .section > ul:has(> li > strong:first-child) {
+:root[data-has-hero] .sl-markdown-content > .section--bare {
+  margin-block: 2.5rem 1.5rem;
+}
+.section--bare > ul {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
-  gap: 0;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 1rem;
   max-width: none;
   padding: 0;
   list-style: none;
 }
-:root[data-has-hero] .section > ul > li:has(> strong:first-child) {
-  margin: 0;
-  padding: 1rem 0;
-  border-top: 1px solid var(--edge);
-}
-:root[data-has-hero] .section > ul > li > strong:first-child {
-  display: block;
+/* What is stopped, stops at the threshold: its copper light falls on each case. */
+.section--bare > ul > li {
+  position: relative;
+  margin: 0 !important;
+  padding: 1.5rem 1.375rem;
+  border: 1px solid var(--edge);
+  border-radius: var(--r-card);
+  background: radial-gradient(16rem 9rem at 0 0, var(--calling), transparent), var(--sheet);
+  box-shadow: inset 0 1px 0 var(--shine), 0 28px 60px -34px var(--shade);
   color: var(--text);
-  font-size: 1.1875rem;
 }
 
 .departments {
