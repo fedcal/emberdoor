@@ -173,7 +173,7 @@ const VALID = {
     components: [{ id: 'api', path: 'backend', stack: 'maven' }],
     environments: [{ schema: 'environment.v1', id: 'development', role: 'development', order: 1, label: 'Sviluppo' }],
     stateLabels: [{ kind: 'task', state: 'planned', label: 'Da fare' }],
-    statements: [{ subject: { kind: 'task', id: 'ORD-142' }, refs: ['run/77'], upTo: `sha256:${'a'.repeat(64)}`, by: { provider: 'github', accountId: '1002' }, at: '2026-12-24T10:00:00Z', reason: 'deleted by the platform' }],
+    reconciliations: [{ subject: { kind: 'task', id: 'ORD-142' }, late: [{ ref: 'run/77', at: '2026-12-24T09:00:00Z' }], upTo: `sha256:${'a'.repeat(64)}`, by: { provider: 'github', accountId: '1002' }, at: '2026-12-24T10:00:00Z', reason: 'the result was written an hour late' }],
   },
 };
 
@@ -347,6 +347,7 @@ const INVALID = {
   'delivery-step.v1': [
     ['missing previous', (d) => without(d, 'previous'), 'missing required property "previous"'],
     ['previous is not a hash', (d) => ({ ...d, previous: 'abc' }), '#/previous'],
+    ['a step that names no delivery file', (d) => ({ ...d, actor: { kind: 'engine' } }), 'missing required property "tenantFileCommit"'],
     ['a time that is not UTC to the second', (d) => ({ ...d, at: '2026-12-01T08:05:00+01:00' }), '#/at'],
     ['a key that is a path', (d) => ({ ...d, subject: { kind: 'task', id: '../x' } }), '#/subject/id'],
     ['an address in place of a reference', (d) => ({ ...d, cause: { kind: 'item', ref: 'https://example.org/x' } }), '#/cause/ref'],
@@ -364,8 +365,11 @@ const INVALID = {
   ],
   'tenant.v1': [
     ['a label with no text', (d) => ({ ...d, stateLabels: [{ kind: 'task', state: 'planned', label: '' }] }), '#/stateLabels/0/label'],
-    ['a statement that nobody signs', (d) => ({ ...d, statements: [without(d.statements[0], 'by')] }), 'missing required property "by"'],
-    ['a statement that names no step', (d) => ({ ...d, statements: [{ ...d.statements[0], upTo: 'all' }] }), '#/statements/0/upTo'],
+    ['a request that names nobody', (d) => ({ ...d, reconciliations: [without(d.reconciliations[0], 'by')] }), 'missing required property "by"'],
+    ['a request that names no step', (d) => ({ ...d, reconciliations: [{ ...d.reconciliations[0], upTo: 'all' }] }), '#/reconciliations/0/upTo'],
+    ['a request with no late fact', (d) => ({ ...d, reconciliations: [{ ...d.reconciliations[0], late: [] }] }), '#/reconciliations/0/late'],
+    ['a request that says which state it wants', (d) => ({ ...d, reconciliations: [{ ...d.reconciliations[0], to: 'live' }] }), 'unexpected property "to"'],
+    ['a word for a run that the platform deleted', (d) => ({ ...d, statements: [] }), 'unexpected property "statements"'],
     ['missing environments', (d) => without(d, 'environments'), 'missing required property "environments"'],
     ['a value in place of a credential name', (d) => ({ ...d, tracker: { ...d.tracker, credentials: { token: 'a value, not a name' } } }), '#/tracker/credentials/token'],
     ['an address with user info', (d) => ({ ...d, tracker: { ...d.tracker, site: 'https://user:pass@example.com' } }), '#/tracker/site'],

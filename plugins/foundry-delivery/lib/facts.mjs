@@ -137,6 +137,16 @@ export const passed = (t) => t?.status === 'pass' && t.ran > 0 && t.skipped === 
 export const failed = (t) => t?.status === 'fail';
 
 /**
+ * Since when the results of one kind have been good without a break: the first pass after the last result
+ * that is not one. Null when the last result is no pass: a red run takes away every pass before it.
+ */
+export function goodSince(tests) {
+  const bad = lastOf(tests, (t) => !passed(t));
+  const good = tests.filter((t) => passed(t) && (!bad || later(t, bad)));
+  return passed(lastOf(tests)) ? firstOf(good).at : null;
+}
+
+/**
  * The last result of each kind among `tests`, and of each kind in `required`: which one failed, and all
  * of them, the latest first, when every one is there and passed. A kind nobody required can fail all the same.
  */

@@ -35,6 +35,22 @@ export function tenant(edit = (t) => t) {
   return edit(t) ?? t;
 }
 
+/**
+ * What settle() needs to judge each step with the delivery file of the commit it names, for files that
+ * are given here from the oldest to the newest. The new steps are written with the newest.
+ */
+export function files(...tenants) {
+  const commits = tenants.map((_, i) => String(i + 1).repeat(40));
+  return {
+    tenant: tenants.at(-1),
+    actor: { kind: 'engine', tenantFileCommit: commits.at(-1) },
+    fileOf: (commit) => {
+      const i = commits.indexOf(commit);
+      return i < 0 ? { status: 'could-not-measure', reason: 'not on the default branch' } : { status: 'ok', tenant: tenants[i], place: tenants.length - 1 - i };
+    },
+  };
+}
+
 /** A project directory holding `file` (an object or raw text) as .foundry/delivery.json. */
 export function project(file) {
   const dir = tempDir();

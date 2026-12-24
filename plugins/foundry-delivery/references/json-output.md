@@ -121,15 +121,16 @@ names the project gave them: do not expect a fixed list.
 |---|---|---|
 | `id`, `state`, `since` | string | the key, the recorded state, and when the platform said it began |
 | `stateLabel` | string or null | the project's own name for the state |
-| `stated[]` | string | facts that a person stated because the platform deleted them |
+| `reconciled[]` | `{ step, keeps, late[], account }` | each time the state was computed again because facts arrived late. `step` is the number of the step that says so, `keeps` the last earlier step that still counts, `late[]` the references of the facts. `account` is what the delivery file says: show it as "said by", never as verified |
 | `ageSeconds` | number | from `since` to now |
 | `waitsFor` | object or null | above |
 | `cause` | `{ kind, ref, link }` | the fact behind the last step. `link` is null when no page is known |
-| `steps` | number | how many steps are recorded |
+| `steps` | number | how many steps are recorded, also those that no longer count. Everything else here comes from the steps that count |
 | `link` | string or null | the page of the item or release |
 | `assignment`, `assignee` | number, object or null | tasks only. `assignee` is `{ provider, accountId }`; the record has no name |
 | `items[]` | string | releases only: the keys it carries |
 | `enforcement` | `enforced`, `stated`, `manual`, null | releases only: the weakest word it rests on. Show it beside the state: `accepted` and `live` alone say too much. `enforced`: a platform held the job until a person answered. `stated`: a person said so. `manual`: done by hand. null: nobody said yes yet |
+| `cannotPromote` | `stated-acceptance` or null | releases only: why the release will not reach production on the acceptance it has. `stated-acceptance`: a person only stated it, and that does not open production. Null does not mean that it can be promoted |
 | `decisions[]` | `{ environment, decision, enforcement, account, listed }` | releases only: each word the record rests on. `decision` is `accepted`, `approved`, `deployed` (by hand), `rejected`, `expired` and the like. `account` is `{ provider, accountId }` or null. `listed` is false for an account that is not among the approvers of the delivery file, null when it lists nobody |
 
 ## `why`
@@ -144,7 +145,7 @@ carry. A fact:
 | `status` | `recorded`, `missing` | |
 | `ref`, `link` | string or null | the reference in the record and the page that holds it |
 | `at` | string or null | time of the step |
-| `heldBy` | `platform`, `record-only`, `stated`, null | where to ask: at the link, nowhere but the record, or the person who stated it |
+| `heldBy` | `platform`, `record-only`, null | where to ask: at the link, or nowhere but the record |
 | `step`, `detail` | number, object | the step and its commit, tree, digests, environment, account, enforcement |
 
 ## `verify-ledger`
@@ -154,7 +155,9 @@ are sentences: show both. `proves` is empty unless the verdict is `intact`.
 
 ## `reconcile`
 
-`verdict` is `ok`, `refused`, `could-not-measure` or `unsupported` (no adapter reads this platform: every real project today).
+`verdict` is `ok`, `refused`, `findings` (exit 1: everything was read and written, and a release has `problems`), `could-not-measure` or
+`unsupported` (no adapter reads this platform: every real project today). With no task and no release named, it looks at everything
+that has not ended and at the release that went live last.
 `calls[]` has the form of `reads[]` in `check`; a push has `host: null`. `subjects[]`:
 
 | Field | Type | Meaning |
@@ -163,9 +166,9 @@ are sentences: show both. `proves` is empty unless the verdict is `intact`.
 | `outcome` | `ok`, `refused`, `could-not-measure` | |
 | `reason` | string or null | why it was not `ok` |
 | `added[]` | `{ seq, from, to, at, cause }` | the steps this run wrote |
-| `enforcement` | as in `status` | releases only |
-| `unconfirmed[]` | number | recorded steps that the platforms do not give again. With `ok`, only steps that a person stated |
-| `stated[]` | string | facts taken from a person's statement in this run |
-| `canState` | `{ refs, upTo, step }` or null | what a statement would have to name, when the platform no longer has a fact. `step` is `{ seq, from, to, at }`: show the move, because a person answers for it |
+| `enforcement`, `cannotPromote` | as in `status` | releases only |
+| `unconfirmed[]` | number | recorded steps that the platforms do not give again. Empty with `ok` |
+| `problems[]` | `{ code, environment, test, ref, at }` | `code` is `red-after-pass`: the last run of a named kind of test is red after one had passed, on the same digests. A release on its way waits; one that is live stays `live` |
+| `canReconcile` | `{ late[], upTo, keeps }` or null | when facts arrived after later steps were recorded: what a request in the delivery file would have to name. `late[]` is `{ ref, at }`, `keeps` is `{ seq, state }`: the state is computed again from there. Null when that is not what is wrong, or when no such set of facts was found |
 | `waitsFor` | object or null | above |
 | `check` | `written`, `unchanged`, `none`, `could-not-measure` | the check on the last commit |

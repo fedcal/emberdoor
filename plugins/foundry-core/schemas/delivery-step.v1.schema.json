@@ -36,17 +36,17 @@
     "actor": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["kind"],
+      "required": ["kind", "tenantFileCommit"],
       "properties": {
         "kind": { "enum": ["engine"] },
         "run": { "type": "string", "pattern": "^[a-z][a-z-]{1,30}/[A-Za-z0-9][A-Za-z0-9._/-]{0,199}$" },
-        "tenantFileCommit": { "type": "string", "pattern": "^[a-f0-9]{40,64}$" }
+        "tenantFileCommit": { "type": "string", "pattern": "^[a-f0-9]{40,64}$", "description": "The commit of the default branch whose delivery file this step was computed with. Every later run judges the step with that file, and with no other" }
       }
     },
     "evidence": {
       "type": "array",
       "maxItems": 1000,
-      "description": "The facts the step was computed from. The first step of a release also names every item it contains",
+      "description": "The facts the step was computed from. The first step of a release also names every item it contains. A step whose cause is `reconciled` names the facts that arrived late and, as step/<seq>, the last earlier step that still counts: the state is computed again from there, and the steps between stay in the record and no longer count",
       "items": {
         "type": "object",
         "additionalProperties": false,
@@ -54,6 +54,7 @@
         "properties": {
           "kind": { "type": "string", "pattern": "^[a-z][a-z-]{1,30}$" },
           "ref": { "type": "string", "pattern": "^[a-z][a-z-]{1,30}/[A-Za-z0-9][A-Za-z0-9._/-]{0,199}$" },
+          "at": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$", "description": "Only on a fact that arrived late: when the platform says it happened" },
           "status": { "type": "string", "pattern": "^[a-z][a-z-]{1,30}$" },
           "commit": { "type": "string", "pattern": "^[a-f0-9]{40,64}$" },
           "tree": { "type": "string", "pattern": "^[a-f0-9]{40,64}$" },

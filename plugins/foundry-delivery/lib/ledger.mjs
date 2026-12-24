@@ -12,6 +12,7 @@
  */
 import { allowed } from './states.mjs';
 import { bytesOf, hashOf } from './advance.mjs';
+import { counting, isReconciled, keptBy } from './history.mjs';
 import { caseTwin, isItemKey } from './ids.mjs';
 import { clean } from './text.mjs';
 
@@ -42,8 +43,11 @@ function readStep(place, { mode, bytes }, { tenant, kernel, contract }) {
 function linkProblem(step, i, steps, hashes) {
   if (step.seq !== i + 1) return `step ${i + 1} is missing`;
   if (step.previous !== (i ? hashes[i - 1] : null)) return 'its hash of the step before does not match: one of the two was changed';
-  const last = steps[i - 1];
-  if (step.from !== (last?.to ?? null)) return 'it does not start from the state the step before reached';
+  if (step.from !== (steps[i - 1]?.to ?? null)) return 'it does not start from the state the step before reached';
+  // The steps that a reconciled one left behind no longer count, so the rules look at the last that does.
+  const counted = counting(steps.slice(0, i));
+  if (isReconciled(step)) return counted.some((s) => s.seq === keptBy(step) && s.to === step.to && s.at <= step.at) ? null : 'it does not start again from an earlier step that counts';
+  const last = counted.at(-1);
   if (!allowed(step.subject.kind, step.from, step.to, { before: last?.from ?? null })) return `the move from ${step.from} to ${step.to} is not in the table`;
   return last && step.at < last.at ? 'it is earlier than the step before' : null;
 }

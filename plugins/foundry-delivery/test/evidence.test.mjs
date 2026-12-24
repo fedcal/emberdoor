@@ -11,7 +11,8 @@ import { settle } from '../lib/settle.mjs';
 import { verifyLedger } from '../lib/verify-ledger.mjs';
 import { RECORD_BRANCH } from '../lib/record-git.mjs';
 import { TENANT_FILE } from '../lib/tenant.mjs';
-import { cleanTemps, tempDir, tenant as example } from './fixtures/project.mjs';
+import { kernel } from './fixtures/kernel.mjs';
+import { cleanTemps, files, tempDir, tenant as example } from './fixtures/project.mjs';
 import { git, platform } from './fixtures/platform.mjs';
 import { PASSING, at, digestsOf, person, releaseFacts, sha, taskFacts } from './fixtures/history.mjs';
 
@@ -21,7 +22,7 @@ after(cleanTemps);
 
 const tenant = example();
 const about = { release: 'r-7', task: 'ORD-142' };
-const given = (kind, facts, steps, t = tenant) => settle({ kind, id: about[kind], tenant: t, facts, steps, seams: PASSING });
+const given = (kind, facts, steps, t = tenant) => settle({ kind, id: about[kind], facts, steps, seams: PASSING, ...files(t) });
 /** The steps again with the hash of each one before, as whoever forges one would write them. */
 const chained = (steps) => steps.reduce((out, s) => [...out, { ...s, previous: out.length ? hashOf(bytesOf(out.at(-1))) : null }], []);
 /** The recorded steps with one of them changed, and the chain made right again. */
@@ -58,7 +59,7 @@ describe('a true step with something false in it', () => {
     assert.deepEqual([r.outcome, r.added], ['refused', []]);
   });
 
-  test('a mark that a person stated something, when no statement of the file says so', () => {
+  test('an entry of a kind that no platform gives', () => {
     const r = given('release', facts, forge(upTo('accepted'), 'accepted', (s) => { s.evidence.push({ kind: 'statement', ref: 'statement/run/1105', status: 'stated', account: person('1002') }); }));
     assert.deepEqual([r.outcome, r.unconfirmed], ['refused', [3]]);
   });
@@ -67,7 +68,7 @@ describe('a true step with something false in it', () => {
     const fake = (s) => { s.cause.ref = 'approval/424242'; entry(s, 'decision').ref = 'approval/424242'; };
     const recorded = forge(forge(upTo('verifying'), 'accepted', fake), 'deploying', fake);
     const r = given('release', facts, recorded);
-    assert.deepEqual([r.outcome, r.added, r.unconfirmed, r.canState], ['refused', [], [3, 5], null]);
+    assert.deepEqual([r.outcome, r.added, r.unconfirmed], ['refused', [], [3, 5]]);
   });
 
   test('an untouched record goes on, and says again what is new', () => {
@@ -80,27 +81,38 @@ describe('a fact that the platform deleted', () => {
   const first = taskFacts().tests[0].ref;
   const less = taskFacts((f) => { f.tests.shift(); });
   const recorded = given('task', taskFacts(), []).steps;
-  const stating = (asked, by = person('1002')) => ({ ...tenant, statements: [{ subject: { kind: 'task', id: 'ORD-142' }, refs: asked.refs, upTo: asked.upTo, by, at: at(200), reason: 'deleted by the platform' }] });
 
   test('is could-not-measure and never ok, also when the last state is right', () => {
     const r = given('task', less, recorded);
     assert.deepEqual([r.outcome, r.added], ['could-not-measure', []]);
-    assert.deepEqual([r.canState.refs, r.canState.step.to], [[first], 'in_development']);
+    assert.match(r.reason, new RegExp(first));
   });
 
-  test('a person can state it, and then the same record is ok again and again', () => {
-    const t = stating(given('task', less, recorded).canState);
-    const r = given('task', less, recorded, t);
-    assert.deepEqual([r.outcome, r.stated], ['ok', [first]]);
-    assert.equal(given('task', less, r.steps, t).outcome, 'ok');
+  test('no word in the delivery file makes up for it: the file has no place for one', () => {
+    const { schema, dir } = kernel.loadSchema('tenant.v1');
+    const wrong = kernel.validate(schema, { ...tenant, statements: [] }, { schemaDir: dir });
+    assert.match(wrong.join(), /unexpected property "statements"/);
+    const step = recorded.find((s) => s.evidence.some((e) => e.ref === first));
+    const t = { ...tenant, statements: [{ subject: { kind: 'task', id: 'ORD-142' }, refs: [first], upTo: hashOf(bytesOf(step)), by: person('1002'), at: at(200), reason: 'deleted by the platform' }] };
+    assert.deepEqual([given('task', less, recorded, t).outcome, given('task', less, recorded, t).added], ['could-not-measure', []]);
   });
 
-  test('a statement does not cover what the same step says falsely of a fact that is still there', () => {
+  test('new tests do not bring back a red run that is gone, nor the pass from before it', () => {
+    const unit = (n, status) => ({ ...taskFacts().tests[1], status, at: at(n), ref: `run/${1000 + n}` });
+    const base = (f) => { f.changes[0].merged = null; f.candidates[0].at = at(54); };
+    const gone = given('task', taskFacts((f) => { base(f); f.tests.push(unit(53, 'fail')); }), []).steps;
+    assert.deepEqual([gone.at(-1).to, gone.at(-1).cause.ref], ['in_development', 'run/1053']);
+    for (const more of [[], [unit(95, 'pass')]]) {
+      const r = given('task', taskFacts((f) => { base(f); f.tests.push(...more); }), gone);
+      assert.deepEqual([r.outcome, r.added], ['could-not-measure', []], `${more.length} new`);
+    }
+  });
+
+  test('a step that also says something false of a fact that is still there is refused', () => {
     const open = (f) => { f.changes[0].merged = null; };
     const facts = taskFacts((f) => { open(f); f.tests.splice(2, 1); });
     const forged = forge(given('task', taskFacts(open), []).steps, 'dev_queued', (s) => { s.evidence.find((e) => e.kind === 'candidate').digests = digestsOf('other'); });
-    const asked = given('task', facts, forged).canState;
-    const r = given('task', facts, forged, asked ? stating(asked) : tenant);
+    const r = given('task', facts, forged);
     assert.deepEqual([r.outcome, r.added], ['refused', []]);
   });
 });
@@ -125,7 +137,7 @@ describe('through the command', () => {
     const forged = forge(given('release', facts, []).steps, 'accepted', (s) => { s.evidence[0].account = person('9999'); })[2];
     rewrite((dir) => {
       const folder = path.join(dir, 'releases', 'r-7');
-      fs.writeFileSync(path.join(folder, '3.json'), bytesOf({ ...forged, previous: hashOf(fs.readFileSync(path.join(folder, '2.json'))) }));
+      fs.writeFileSync(path.join(folder, '3.json'), bytesOf({ ...forged, previous: hashOf(fs.readFileSync(path.join(folder, '2.json'))), actor: { kind: 'engine', tenantFileCommit: git(p.remote, ['rev-parse', 'main']) } }));
     });
     p.state.releases['r-7'] = facts;
     assert.equal(verifyLedger(p.ctx(root), { fetch: true }).exitCode, 0, 'the form alone does not show it');

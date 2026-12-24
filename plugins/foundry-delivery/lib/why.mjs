@@ -9,6 +9,7 @@
  */
 import { RECORD_BRANCH } from './record-git.mjs';
 import { openLedger } from './verify-ledger.mjs';
+import { counting } from './history.mjs';
 import { linkFor } from './links.mjs';
 import { clean } from './text.mjs';
 
@@ -41,9 +42,9 @@ function factsOf(kind, tenant) {
   ];
 }
 
-function explain(kind, id, steps, tenant) {
+function explain(kind, id, recorded, tenant) {
+  const steps = counting(recorded);
   const all = steps.flatMap((s) => s.evidence.map((e) => ({ e, s })));
-  const stated = new Set(all.filter(({ e }) => e.kind === 'statement').map(({ e }) => e.ref.slice('statement/'.length)));
   const facts = factsOf(kind, tenant).map(([name, matches]) => {
     const hit = all.findLast(({ e }) => matches(e));
     if (!hit) return { fact: name, status: 'missing', ref: null, link: null, at: null, heldBy: null };
@@ -51,7 +52,7 @@ function explain(kind, id, steps, tenant) {
     const byHand = detail.enforcement === 'manual';
     return {
       fact: name, status: 'recorded', ref, link: linkFor(tenant, ref), at: hit.s.at,
-      heldBy: stated.has(ref) ? 'stated' : byHand || RECORD_ONLY.includes(evidenceKind) ? 'record-only' : 'platform', step: hit.s.seq, detail,
+      heldBy: byHand || RECORD_ONLY.includes(evidenceKind) ? 'record-only' : 'platform', step: hit.s.seq, detail,
     };
   });
   return { kind, id, state: steps.at(-1)?.to ?? null, facts };

@@ -1,26 +1,32 @@
 /**
  * What to write for one task or release, given what the record holds and what the platforms say.
- * A pure function. Node standard library only.
+ * Pure functions. Node standard library only.
  *
- *   settle({ kind, id, tenant, facts, steps, releases, seams, actor }) ->
- *     { outcome: 'ok' | 'refused' | 'could-not-measure', reason, added, steps, unconfirmed, stated, canState }
+ *   settle({ kind, id, tenant, actor, fileOf, facts, steps, releases, seams }) ->
+ *     { outcome: 'ok' | 'refused' | 'could-not-measure', reason, added, steps, unconfirmed, canReconcile }
+ *
+ * `tenant` is the delivery file of today and `actor.tenantFileCommit` its commit; `fileOf(commit)` is the
+ * file of an older one (lib/past-files.mjs). `releases` are the ones that carry a task, with their steps.
  *
  * The record is not believed: anyone who may write to the branch can add a well-formed step. The whole
- * history is computed again from the facts, and nothing is added unless every recorded step is given
- * again, with all it says. That both ways end in one state is not enough.
+ * history is computed again from the facts, each step with the delivery file it names, and nothing is
+ * added unless every recorded step is given again, with all it says.
  *   refused             the facts are there and say something else
- *   could-not-measure   the platform no longer has, or never had, a fact a recorded step names
+ *   could-not-measure   the platform no longer has, or never had, a fact a recorded step names, or the
+ *                       delivery file of a step cannot be read. No word of a person makes up for either
  *
- * Platforms delete old runs. For that one case a person may state the gap in the delivery file, which is
- * read from the default branch: which facts are gone, and the hash of the one step that rests on them.
- * That step is then taken as it is, unless it is false about a fact that is still there; everything after
- * it is computed from the facts again, and the next step is marked `statement`. Only the first step in
- * doubt can be stated, and `canState` shows its move, so nobody is led to approve a step that somebody
- * forged further on. `stated` is what was used. `unconfirmed` are the numbers of the recorded steps that
- * the facts do not give again; with the outcome ok, the ones a person stated.
+ * A fact that arrives after later steps were recorded makes the record wrong without anybody's fault.
+ * Then `canReconcile` says what a person can ask for in the delivery file: which facts are late, and up to
+ * which step. Asked so, one step `reconciled` names them and starts again from the last step that all the
+ * facts still give, and the state is computed from there. So a request chooses no state, and it covers
+ * nothing else: without the late facts, the whole record has to be given again, now and at every later run.
  */
-import { advance, bytesOf, confirms, evidenceOf, hashOf, sameContent } from './advance.mjs';
-import { sameAccount } from './decisions.mjs';
+import { advance, bytesOf, confirms, evidenceOf, hashOf, linkTo, sameContent } from './advance.mjs';
+import { RECONCILED, counting, isReconciled } from './history.mjs';
+import { datedIn, lateEvidence, releaseFacts, requestIn, without } from './late.mjs';
+
+/** With more facts than this, nobody looks for the late one: the search computes the history once for each. */
+const MAX_CANDIDATES = 300;
 
 /** Every reference in the facts, and every commit as commit/<id>. */
 function referencesIn(value, found = new Set()) {
@@ -31,30 +37,17 @@ function referencesIn(value, found = new Set()) {
   return found;
 }
 
-/** What is never gone from a platform: what Foundry or a person says, and the items a release lists itself. */
-const neverGone = (kind) => ['receipt', 'promotion', 'statement', ...(kind === 'release' ? ['item'] : [])];
+/** What is never gone from a platform: what Foundry says, the record itself, and the items a release lists. */
+const neverGone = (kind) => ['receipt', 'promotion', RECONCILED, ...(kind === 'release' ? ['item'] : [])];
 
 /** The facts a step names and the platform does not give. */
 const goneFrom = ({ kind }, step, known) => [...new Set([step.cause, ...step.evidence]
   .filter((e) => !neverGone(kind).includes(e.kind) && !known.has(e.ref)).map((e) => e.ref))];
 
-const aboutUs = ({ tenant, kind, id }) => (tenant.statements ?? []).filter((s) => s.subject.kind === kind && s.subject.id === id);
-
-/** The statement about exactly this step, which its hash names, and about every fact missing from it. */
-const statementOn = (input, step, refs) => aboutUs(input).find((s) => s.upTo === hashOf(bytesOf(step)) && refs.every((r) => s.refs.includes(r))) ?? null;
-
-const MARK = 'statement/';
-const marksOf = (refs, by, steps) => refs.map((ref) => ({ kind: 'statement', ref: `${MARK}${ref}`, status: 'stated', account: by }))
-  .filter((m) => !steps.some((s) => s.evidence.some((e) => e.ref === m.ref)));
-
-/** A mark that a person stated something, which no statement of the file says. */
-const falseMark = (input, step) => step.evidence.filter((e) => e.kind === 'statement')
-  .some((e) => !aboutUs(input).some((s) => s.refs.includes(e.ref.slice(MARK.length)) && sameAccount(s.by, e.account)));
-
 const LISTS = { decision: 'decisions', test: 'tests', deployment: 'deployments', observation: 'observations', candidate: 'candidates' };
 /** Whether a step says something of a fact that is still there, and the fact does not. */
 function contradicted({ facts }, step) {
-  return step.evidence.some((e) => {
+  return step.evidence.some(({ at, ...e }) => {
     const there = (facts[LISTS[e.kind]] ?? []).filter((f) => f.ref === e.ref);
     // A deployment by hand is marked by the rule, not by the platform.
     const byHand = e.kind === 'deployment' && e.enforcement === 'manual' ? { enforcement: 'manual' } : {};
@@ -63,44 +56,133 @@ function contradicted({ facts }, step) {
 }
 
 /** The platforms give this very move, in the same second, and for something else: then nothing is gone. */
-function givenOtherwise(again, step) {
-  const same = again[step.seq - 1];
-  return Boolean(same) && same.from === step.from && same.to === step.to && same.at === step.at;
+const givenOtherwise = (given, step) => Boolean(given) && given.from === step.from && given.to === step.to && given.at === step.at;
+
+/** The delivery file of every recorded step, or the first step whose file cannot judge it. */
+function filesOf({ steps, fileOf }) {
+  const files = steps.map((s) => (s.actor.tenantFileCommit ? fileOf(s.actor.tenantFileCommit) : { status: 'could-not-measure', reason: 'it names no commit' }));
+  const bad = files.findIndex((f) => f.status !== 'ok');
+  if (bad >= 0) return { stop: { outcome: 'could-not-measure', step: steps[bad], reason: `the delivery file of step ${steps[bad].seq} of the record cannot be read: ${files[bad].reason}` } };
+  const back = files.findIndex((f, i) => i > 0 && f.place > files[i - 1].place);
+  if (back >= 0) return { stop: { outcome: 'refused', step: steps[back], reason: `step ${steps[back].seq} of the record names an older delivery file than the step before it` } };
+  return { files: files.map((f) => f.tenant) };
 }
 
-export function settle(input) {
-  const recorded = input.steps;
-  const known = referencesIn([input.facts, input.releases]);
-  const compare = (base, marks) => {
-    // After a stated step the facts say too little of the time until the next one: without the run that
-    // failed, the work would seem to go on at once. So it is asked again from the next recorded step,
-    // where every earlier fact is still seen.
-    const resumeAt = base.length ? recorded[base.length]?.at : undefined;
-    const again = [...base, ...advance({ ...input, steps: base, resumeAt })];
-    return { again, marks, doubted: recorded.slice(base.length).filter((s) => !confirms(again, s) || falseMark(input, s)) };
-  };
-  const plain = compare([], []);
-  const stop = (outcome, reason, canState = null) => ({ outcome, reason, added: [], steps: recorded, unconfirmed: plain.doubted.map((s) => s.seq), stated: [], canState });
-  const refuse = (step, again) => {
-    const [mine, theirs] = [recorded.at(-1).to, again.at(-1)?.to ?? 'no state'];
-    return stop('refused', mine === theirs ? `step ${step.seq} of the record says something that the platforms do not` : `the record says ${mine}, and the platforms give ${theirs}: they do not say what step ${step.seq} says`);
-  };
+/** Runs of neighbours that share a file; a reconciled step stands alone. [{ start, end }], end not included. */
+function stretches(steps, files) {
+  return steps.reduce((out, s, i) => {
+    const last = out.at(-1);
+    const joins = last && !isReconciled(s) && !isReconciled(steps[i - 1]) && files[i] === files[i - 1];
+    return joins ? [...out.slice(0, -1), { ...last, end: i + 1 }] : [...out, { start: i, end: i + 1 }];
+  }, []);
+}
 
-  // One step at a time: a statement lets one step stand, and everything after it is computed again.
-  let c = plain;
-  let taken = [];
-  while (c.doubted.length) {
-    const [step] = c.doubted;
-    const refs = goneFrom(input, step, known);
-    if (!refs.length || givenOtherwise(c.again, step) || contradicted(input, step) || falseMark(input, step)) return refuse(step, c.again);
-    const s = statementOn(input, step, refs);
-    if (!s) {
-      return stop('could-not-measure', `the record names ${refs[0]}, which the platform does not give`,
-        { refs, upTo: hashOf(bytesOf(step)), step: { seq: step.seq, from: step.from, to: step.to, at: step.at } });
-    }
-    taken = [...taken, { seq: step.seq, refs }];
-    c = compare(recorded.slice(0, recorded.indexOf(step) + 1), [...c.marks, ...marksOf(refs, s.by, recorded)]);
+const compute = (input, sources, tenant, steps, limit) => advance({ ...input, tenant, facts: sources.facts, releases: releaseFacts(sources.releases), steps, limit });
+
+/** The last step that counts and that the facts still give, with the late ones among them; null when none is. */
+function lastGiven(input, sources, steps, files) {
+  const counted = counting(steps);
+  const own = counted.map((s) => files[steps.indexOf(s)]);
+  let n = 0;
+  for (const { start, end } of stretches(counted, own)) {
+    const given = compute(input, sources, own[start], counted.slice(0, start), end - start);
+    const wrong = counted.slice(start, end).findIndex((s, i) => !confirms(given[i], s));
+    n = wrong < 0 ? end : start + wrong;
+    if (wrong >= 0) break;
   }
-  const added = advance({ ...input, stated: c.marks });
-  return { outcome: 'ok', reason: null, added, steps: [...recorded, ...added], unconfirmed: taken.map((t) => t.seq), stated: taken.flatMap((t) => t.refs), canState: null };
+  return counted[n - 1] ?? null;
+}
+
+/** The step that a request asks for, on top of `steps`; null when a fact it names is not there, or nothing is left to keep. */
+function reconciledStep(input, sources, steps, files, request) {
+  const late = lateEvidence(sources, request.late);
+  const kept = late && lastGiven(input, sources, steps, files);
+  if (!kept) return null;
+  return {
+    ...linkTo(input, steps.at(-1)), to: kept.to,
+    ...(input.kind === 'task' ? { assignment: kept.assignment ?? 0 } : {}),
+    at: [kept.at, ...request.late.map((l) => l.at)].sort().at(-1),
+    cause: { kind: RECONCILED, ref: request.late[0].ref },
+    evidence: [...late, { kind: RECONCILED, ref: `step/${kept.seq}`, status: 'stated', account: request.by }],
+  };
+}
+
+/** What the facts give at the place of every recorded step, each with the file and the requests it had. `pending` arrived last. */
+function givenAgain(input, files, pending = []) {
+  const { steps } = input;
+  const requests = steps.map((s, i) => (isReconciled(s) && i > 0 ? requestIn(files[i], input, hashOf(bytesOf(steps[i - 1]))) : null));
+  let given = [];
+  for (const { start, end } of stretches(steps, files)) {
+    // Before a late fact was asked for, the record knew nothing of it.
+    const sources = without(input.sources, [...requests.slice(start + 1).flatMap((r) => r?.late ?? []), ...pending]);
+    const made = isReconciled(steps[start])
+      ? [requests[start] && reconciledStep(input, sources, steps.slice(0, start), files.slice(0, start), requests[start])]
+      : compute(input, sources, files[start], steps.slice(0, start), end - start);
+    given = [...given, ...Array.from({ length: end - start }, (_, i) => made[i] ?? null)];
+  }
+  return { given, unasked: steps.filter((s, i) => isReconciled(s) && !requests[i]) };
+}
+
+/** What is wrong with the first of the steps that are not given again. */
+function reasonFor(input, { given, unasked }, step) {
+  const { steps } = input;
+  if (unasked.length) return { outcome: 'refused', reason: `step ${unasked[0].seq} of the record computes the state again, and its delivery file holds no request for it` };
+  const refs = goneFrom(input, step, referencesIn([input.facts, releaseFacts(input.releases)]));
+  if (refs.length && !givenOtherwise(given[steps.indexOf(step)], step) && !contradicted(input, step)) {
+    return { outcome: 'could-not-measure', reason: `step ${step.seq} of the record names ${refs[0]}, which the platform does not give` };
+  }
+  const mine = steps.at(-1).to;
+  const theirs = compute(input, input.sources, input.tenant, []).at(-1)?.to ?? 'no state';
+  return { outcome: 'refused', reason: mine === theirs ? `step ${step.seq} of the record says something that the platforms do not` : `the record says ${mine}, and the platforms give ${theirs}: they do not say what step ${step.seq} says` };
+}
+
+/** The fewest facts without which the whole record is given again: first any single one, then several. */
+function findLate(input, files) {
+  const { steps, sources } = input;
+  const end = steps.map((s) => s.at).sort().at(-1);
+  const named = new Set(steps.flatMap((s) => s.evidence).map((e) => e.ref));
+  const all = [...new Map(datedIn(sources).filter((f) => f.at <= end).map(({ ref, at }) => [`${ref} ${at}`, { ref, at }])).values()];
+  if (all.length > MAX_CANDIDATES) return null;
+  const holds = (late) => givenAgain(input, files, late).given.every((g, i) => confirms(g, steps[i]));
+  // Most often it is one that no recorded step names, so those are asked first.
+  const fresh = all.filter((l) => !named.has(l.ref));
+  const one = [...fresh, ...all.filter((l) => named.has(l.ref))].find((l) => holds([l]));
+  if (one) return [one];
+  if (!holds(fresh)) return null;
+  return fresh.reduce((late, l) => { const less = late.filter((x) => x !== l); return holds(less) ? less : late; }, fresh);
+}
+
+/** What a person can ask for, as the delivery file wants it, and what would be kept. */
+function proposal(input, files) {
+  const late = findLate(input, files);
+  const kept = late && lastGiven(input, input.sources, input.steps, files);
+  return kept ? { late, upTo: hashOf(bytesOf(input.steps.at(-1))), keeps: { seq: kept.seq, state: kept.to } } : null;
+}
+
+/** The step that the delivery file of today asks for, when the record is true without the facts it names. */
+function asked(input, files) {
+  const last = input.steps.at(-1);
+  const request = last && requestIn(input.tenant, input, hashOf(bytesOf(last)));
+  if (!request || !givenAgain(input, files, request.late).given.every((g, i) => confirms(g, input.steps[i]))) return null;
+  return reconciledStep(input, input.sources, input.steps, files, request);
+}
+
+export function settle(given) {
+  const releases = given.releases ?? [];
+  const input = { ...given, releases, sources: { facts: given.facts, releases } };
+  const recorded = input.steps;
+  const stop = ({ outcome, reason }, doubted, canReconcile = null) => ({ outcome, reason, added: [], steps: recorded, unconfirmed: doubted.map((s) => s.seq), canReconcile });
+  const go = (first) => {
+    const added = [...first, ...compute(input, input.sources, input.tenant, [...recorded, ...first])];
+    return { outcome: 'ok', reason: null, added, steps: [...recorded, ...added], unconfirmed: [], canReconcile: null };
+  };
+  const { files, stop: unread } = filesOf(input);
+  if (unread) return stop(unread, [unread.step]);
+  const again = givenAgain(input, files);
+  const doubted = recorded.filter((s, i) => !confirms(again.given[i], s));
+  if (!doubted.length) return go([]);
+  const step = asked(input, files);
+  if (step) return go([step]);
+  const wrong = reasonFor(input, again, doubted[0]);
+  return stop(wrong, doubted, wrong.outcome === 'refused' ? proposal(input, files) : null);
 }

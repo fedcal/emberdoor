@@ -9,25 +9,30 @@ import { openLedger } from './verify-ledger.mjs';
 import { waitsFor } from './states.mjs';
 import { stateLabel } from './labels.mjs';
 import { linkFor } from './links.mjs';
-import { decisionsIn, weakestOf } from './decisions.mjs';
+import { cannotPromote, decisionsIn, weakestOf } from './decisions.mjs';
+import { counting, reconciledIn } from './history.mjs';
 import { clean } from './text.mjs';
 
-/** What only a release has: its items, and whose word it rests on. */
+/** What only a release has: its items, whose word it rests on, and whether that word is enough for production. */
 function releasePart(steps, tenant) {
   const decisions = decisionsIn(steps, tenant);
-  return { items: steps[0].evidence.filter((e) => e.kind === 'item').map((e) => e.ref.slice('item/'.length)), enforcement: weakestOf(decisions), decisions };
+  return {
+    items: steps[0].evidence.filter((e) => e.kind === 'item').map((e) => e.ref.slice('item/'.length)),
+    enforcement: weakestOf(decisions), cannotPromote: cannotPromote(steps.at(-1).to, decisions), decisions,
+  };
 }
 
-function entry(kind, id, steps, { tenant, now }) {
+function entry(kind, id, recorded, { tenant, now }) {
+  const steps = counting(recorded);
   const last = steps.at(-1);
   // The last assignee found in the tracker, as an account id: the record holds no name.
   const assignee = steps.flatMap((s) => s.evidence).findLast((e) => e.kind === 'item' && e.account)?.account ?? null;
   const item = steps.flatMap((s) => s.evidence).findLast((e) => e.kind === 'item') ?? null;
   return {
     id, state: last.to, stateLabel: stateLabel(tenant, kind, last.to), since: last.at, ageSeconds: Math.max(0, Math.floor((now - Date.parse(last.at)) / 1000)),
-    waitsFor: waitsFor(kind, last.to), cause: { ...last.cause, link: linkFor(tenant, last.cause.ref) }, steps: steps.length,
+    waitsFor: waitsFor(kind, last.to), cause: { ...last.cause, link: linkFor(tenant, last.cause.ref) }, steps: recorded.length,
     link: linkFor(tenant, kind === 'task' ? item?.ref ?? `item/${id}` : `release/${id}`),
-    stated: steps.flatMap((s) => s.evidence).filter((e) => e.kind === 'statement').map((e) => e.ref.slice('statement/'.length)),
+    reconciled: reconciledIn(recorded),
     ...(kind === 'task' ? { assignment: last.assignment ?? 0, assignee } : releasePart(steps, tenant)),
   };
 }

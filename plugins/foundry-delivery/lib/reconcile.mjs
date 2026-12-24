@@ -8,8 +8,9 @@
  * It may be started twice, late, out of order, or be killed: it always reads the present facts, and
  * its two writes (the record, then the check) are made only when they are not there yet.
  *
- * Exit: 0 written or nothing to write; 1 refused; 2 could not measure. A task whose facts could not be
- * read adds nothing to the record.
+ * Exit: 0 written or nothing to write; 1 refused, or a release in production or on its way there has
+ * tests that are red after a pass; 2 could not measure. A task whose facts could not be read adds
+ * nothing to the record.
  */
 import { TENANT_FILE, parseTenant } from './tenant.mjs';
 import { createGit } from './git.mjs';
@@ -21,12 +22,15 @@ import { lastOf, problemIn } from './facts.mjs';
 import { caseTwin, isItemKey } from './ids.mjs';
 import { utcSeconds } from './text.mjs';
 import { settle } from './settle.mjs';
-import { decisionsIn, weakestOf } from './decisions.mjs';
+import { cannotPromote, decisionsIn, weakestOf } from './decisions.mjs';
+import { counting } from './history.mjs';
+import { pastFiles } from './past-files.mjs';
+import { ON_ITS_WAY, redAfterPass } from './release-rules.mjs';
 
 const PUSHES = 5;
-const EXIT = { ok: 0, refused: 1, 'could-not-measure': 2, unsupported: 2 };
-/** Refused wins over could-not-measure, and both over ok. */
-const worst = (outcomes) => ['refused', 'could-not-measure', 'unsupported'].find((o) => outcomes.includes(o)) ?? 'ok';
+const EXIT = { ok: 0, refused: 1, findings: 1, 'could-not-measure': 2, unsupported: 2 };
+/** What is known to be wrong wins over what could not be measured, and both over ok. */
+const worst = (outcomes) => ['refused', 'findings', 'could-not-measure', 'unsupported'].find((o) => outcomes.includes(o)) ?? 'ok';
 
 /** The tenant file of the default branch on the remote: a change under review does not judge itself. */
 function tenantOfRemote(record, kernel) {
@@ -69,20 +73,22 @@ function twinOf(ledger, kind, id) {
 }
 
 /** Settle the releases first, then the tasks they carry. */
-async function plan({ wanted, ledger, tenant, readFacts, seams, actor }) {
+async function plan({ wanted, ledger, tenant, fileOf, readFacts, seams, actor }) {
+  const judge = (kind, id, facts, steps, releases = []) => settle({ kind, id, tenant, fileOf, facts, steps, releases, seams, actor });
+  const nothing = ({ outcome, reason }, steps) => ({ outcome, reason, added: [], steps, unconfirmed: [], canReconcile: null, facts: null });
   const releases = new Map();
   const release = async (id) => {
     if (!releases.has(id)) {
       const read = twinOf(ledger, 'release', id) ?? await readFacts('release', id);
       const steps = ledger.subjects.release.get(id) ?? [];
-      const r = read.outcome === 'ok' ? settle({ kind: 'release', id, tenant, facts: read.facts, steps, seams, actor }) : { ...read, added: [], steps, unconfirmed: [], stated: [], canState: null };
+      const r = read.outcome === 'ok' ? { facts: read.facts, ...judge('release', id, read.facts, steps) } : nothing(read, steps);
       releases.set(id, { kind: 'release', id, ...r });
     }
     return releases.get(id);
   };
   const task = async (id) => {
     const steps = ledger.subjects.task.get(id) ?? [];
-    const none = (r) => ({ kind: 'task', id, outcome: r.outcome, reason: r.reason, added: [], steps, unconfirmed: [], stated: [], canState: null, facts: null });
+    const none = (r) => ({ kind: 'task', id, ...nothing(r, steps) });
     const read = twinOf(ledger, 'task', id) ?? await readFacts('task', id);
     if (read.outcome !== 'ok') return none(read);
     const carriers = [];
@@ -90,9 +96,7 @@ async function plan({ wanted, ledger, tenant, readFacts, seams, actor }) {
     for (const r of releases.values()) if (!carriers.includes(r) && carries(r.steps, id)) carriers.push(r);
     const doubtful = carriers.find((r) => r.outcome !== 'ok');
     if (doubtful) return none({ outcome: doubtful.outcome, reason: `release ${doubtful.id}: ${doubtful.reason}` });
-    const asFacts = [...carriers].sort((a, b) => (a.steps[0].at < b.steps[0].at ? -1 : 1))
-      .flatMap((r) => r.steps.map((s) => ({ id: r.id, to: s.to, at: s.at, ref: `release/${r.id}` })));
-    return { kind: 'task', id, facts: read.facts, ...settle({ kind: 'task', id, tenant, facts: read.facts, steps, releases: asFacts, seams, actor }) };
+    return { kind: 'task', id, facts: read.facts, ...judge('task', id, read.facts, steps, carriers.map((r) => ({ id: r.id, steps: r.steps }))) };
   };
   for (const id of wanted.release) await release(id);
   const tasks = [];
@@ -100,11 +104,18 @@ async function plan({ wanted, ledger, tenant, readFacts, seams, actor }) {
   return [...releases.values(), ...tasks];
 }
 
-/** Everything that was asked, or every subject of the record that has not ended. */
+/** What runs in production as far as the record says: the release that went live last. */
+function liveNow(releases) {
+  const live = [...releases].filter(([, s]) => s.at(-1)?.to === 'live').map(([id, s]) => ({ id, at: counting(s).at(-1).at }));
+  return live.reduce((last, r) => (!last || r.at >= last.at ? r : last), null);
+}
+
+/** Everything that was asked, or every subject of the record that has not ended, and the release in production. */
 function chosen({ task, release }, ledger) {
   if (task || release) return { task: task ? [task] : [], release: release ? [release] : [] };
   const open = (kind) => [...ledger.subjects[kind]].filter(([, s]) => !isFinal(kind, s.at(-1)?.to)).map(([id]) => id);
-  return { task: open('task'), release: open('release') };
+  const live = liveNow(ledger.subjects.release);
+  return { task: open('task'), release: [...open('release'), ...(live ? [live.id] : [])] };
 }
 
 const PUSH_REASON = {
@@ -114,13 +125,13 @@ const PUSH_REASON = {
 };
 
 /** Compute and push; when another run was faster, read again and compute again. Never merge. */
-async function writeRecord({ record, tenant, kernel, options, readFacts, seams, actor, now }, firstTip) {
+async function writeRecord({ record, tenant, fileOf: tenantAt, kernel, options, readFacts, seams, actor, now }, firstTip) {
   let tip = firstTip;
   let pushes = 0;
   for (;;) {
     const ledger = readLedger(record.files(tip), { tenant: tenant.tenant, kernel });
     if (ledger.problems.length) return { outcome: 'refused', reason: 'the record has problems: run foundry delivery verify-ledger', problems: ledger.problems, results: [], tip, pushes };
-    const results = await plan({ wanted: chosen(options, ledger), ledger, tenant, readFacts, seams, actor });
+    const results = await plan({ wanted: chosen(options, ledger), ledger, tenant, fileOf: tenantAt, readFacts, seams, actor });
     const files = results.flatMap((r) => r.added).map(fileOf);
     const done = (outcome, reason, at = tip) => ({ outcome, reason, problems: [], results, tip: at, pushes });
     if (!files.length) return done('ok', null);
@@ -139,7 +150,7 @@ const REWRITTEN = 'the branch of the record was rewritten or removed since this 
 
 /** What the check on the last commit of a task says: its state, and what it waits for. */
 export function checkFor(steps) {
-  const { to, cause } = steps.at(-1);
+  const { to, cause } = counting(steps).at(-1);
   const failed = to === 'in_development' && ['test', 'deployment', 'release'].includes(cause.kind);
   const passed = ['mergeable', 'merged', 'in_release', 'delivered'].includes(to);
   const conclusion = failed ? 'failure' : passed ? 'success' : 'pending';
@@ -160,14 +171,22 @@ async function writeCheck(adapter, r) {
   return written.status === 'ok' ? { status: 'written' } : { status: 'could-not-measure', reason: written.reason ?? 'the check could not be written' };
 }
 
+/** What a person has to know of a release that is on its way to production, or runs there. */
+function problemsOf(r, tenant) {
+  const counted = counting(r.steps);
+  if (r.kind !== 'release' || !r.facts || !(counted.at(-1)?.to === 'live' || ON_ITS_WAY.includes(counted.at(-1)?.to))) return [];
+  return redAfterPass(r.facts, tenant, counted.findLast((s) => s.to === 'cut')?.at ?? '');
+}
+
 function shown(r, check, tenant) {
   const last = r.steps.at(-1) ?? null;
   const outcome = r.outcome === 'ok' && check.status === 'could-not-measure' ? 'could-not-measure' : r.outcome;
+  const decisions = decisionsIn(counting(r.steps), tenant);
   return {
     kind: r.kind, id: r.id, outcome, reason: r.reason ?? check.reason ?? null, state: last?.to ?? null,
-    ...(r.kind === 'release' ? { enforcement: weakestOf(decisionsIn(r.steps, tenant)) } : {}),
+    ...(r.kind === 'release' ? { enforcement: weakestOf(decisions), cannotPromote: cannotPromote(last?.to, decisions) } : {}),
     added: r.added.map(({ seq, from, to, at, cause }) => ({ seq, from, to, at, cause })),
-    unconfirmed: r.unconfirmed, stated: r.stated, canState: r.canState, waitsFor: last ? waitsFor(r.kind, last.to) : null, check: check.status,
+    unconfirmed: r.unconfirmed, canReconcile: r.canReconcile, problems: problemsOf(r, tenant), waitsFor: last ? waitsFor(r.kind, last.to) : null, check: check.status,
   };
 }
 
@@ -189,7 +208,8 @@ export async function reconcile(ctx, options = {}) {
 
   const run = opened.adapter.runRef?.(ctx.env) ?? null;
   const actor = { kind: 'engine', ...(run ? { run } : {}), tenantFileCommit: from.commit };
-  const w = await writeRecord({ record, tenant, kernel: ctx.kernel, options, readFacts: factReader(opened.adapter, tenant), seams: ctx.seams, actor, now }, first.tip);
+  const tenantAt = pastFiles({ record, head: from.commit, kernel: ctx.kernel });
+  const w = await writeRecord({ record, tenant, fileOf: tenantAt, kernel: ctx.kernel, options, readFacts: factReader(opened.adapter, tenant), seams: ctx.seams, actor, now }, first.tip);
   const subjects = [];
   for (const r of w.results) {
     // Without the record, no check: the check never says more than the record does.
@@ -197,7 +217,7 @@ export async function reconcile(ctx, options = {}) {
     subjects.push(shown(w.outcome === 'ok' ? r : { ...r, added: [] }, check, tenant));
   }
   const push = w.pushes ? [{ operation: 'record.push', host: null, method: 'git push', path: `refs/heads/${RECORD_BRANCH}`, attempts: w.pushes, outcome: w.outcome }] : [];
-  return end(worst([w.outcome, ...subjects.map((s) => s.outcome)]), w.reason, {
+  return end(worst([w.outcome, ...subjects.map((s) => s.outcome), ...(subjects.some((s) => s.problems.length) ? ['findings'] : [])]), w.reason, {
     tenant: tenant.tenant, record: { branch: RECORD_BRANCH, tip: w.tip }, problems: w.problems, subjects, calls: [...opened.client.log(), ...push],
   });
 }

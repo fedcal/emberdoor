@@ -1,13 +1,13 @@
 /**
  * From facts to steps. A pure function: no clock, no network, no file. Node standard library only.
  *
- *   advance({ kind, id, tenant, facts, steps, releases, seams, actor }) -> [step]   the new steps
- *   replay(input)                                                       -> [step]   all of them, from nothing
+ *   advance({ kind, id, tenant, facts, steps, releases, seams, actor, limit }) -> [step]   the new steps
+ *   replay(input)                                                              -> [step]   all of them, from nothing
  *
  * The facts are replayed in the order in which they happened: for each moment, every rule is applied
  * until none does. So the steps depend on what happened and not on when a run looked. A run that was
- * lost or killed changes nothing: the next one writes the same steps. `resumeAt` is the moment to go on
- * from after a step that a person stated: by default, the time of the last step.
+ * lost or killed changes nothing: the next one writes the same steps. The rules look only at the steps
+ * that count (lib/history.mjs). `limit` is how many new steps are wanted at most: by default, all.
  */
 import { createHash } from 'node:crypto';
 import { allowed } from './states.mjs';
@@ -15,6 +15,7 @@ import { timesIn, viewAt } from './facts.mjs';
 import { nextTask } from './task-rules.mjs';
 import { nextRelease } from './release-rules.mjs';
 import { SEAMS } from './seams.mjs';
+import { counting } from './history.mjs';
 import { sameAccount } from './decisions.mjs';
 import { kindsIn } from './tenant.mjs';
 
@@ -41,9 +42,11 @@ function context({ kind, tenant, releases, seams }, steps, time) {
   const last = steps.at(-1);
   const common = { enteredAt: last?.at ?? '' };
   if (kind === 'release') {
+    const sinceCut = steps.slice(Math.max(0, steps.findLastIndex((s) => s.to === 'cut')));
     return {
       ...common,
-      cutAt: steps.findLast((s) => s.to === 'cut')?.at ?? '',
+      cutAt: sinceCut[0]?.at ?? '',
+      acceptedOn: (sinceCut.findLast((s) => s.to === 'accepted')?.evidence ?? []).filter((e) => e.kind === 'decision').map((e) => e.ref),
       acceptance: withRole(tenant, 'acceptance'),
       production: withRole(tenant, 'production')[0] ?? null,
       approvers: tenant.approvers ?? {},
@@ -63,42 +66,49 @@ function context({ kind, tenant, releases, seams }, steps, time) {
   };
 }
 
-function makeStep(input, steps, found) {
+/** What every step says that comes after `last`, the last one written, whether it still counts or not. */
+export const linkTo = ({ tenant, kind, id, actor }, last) => ({
+  schema: 'delivery-step.v1', tenant: tenant.tenant, subject: { kind, id },
+  seq: (last?.seq ?? 0) + 1, previous: last ? hashOf(bytesOf(last)) : null, from: last?.to ?? null, actor,
+});
+
+/** `steps` are the ones that count, `written` the last one of the record. */
+function makeStep(input, steps, written, found) {
   const last = steps.at(-1) ?? null;
   const at = [last?.at ?? '', ...found.uses.map(([, f]) => f.at)].reduce((a, b) => (b > a ? b : a));
   const assignee = found.uses.find(([k]) => k === 'item')?.[1].assignee ?? null;
   const before = steps.flatMap((s) => s.evidence).findLast((e) => e.kind === 'item' && e.account)?.account ?? null;
   const raise = assignee && !sameAccount(assignee, before) ? 1 : 0;
   return {
-    schema: 'delivery-step.v1', tenant: input.tenant.tenant, subject: { kind: input.kind, id: input.id },
-    seq: steps.length + 1, previous: last ? hashOf(bytesOf(last)) : null, from: last?.to ?? null, to: found.to,
+    ...linkTo(input, written), to: found.to,
     ...(input.kind === 'task' ? { assignment: (last?.assignment ?? 0) + raise } : {}),
-    at, cause: { kind: found.cause[0], ref: found.cause[1].ref }, actor: input.actor,
-    // What a person stated is said once, on the first step that rests on it.
-    evidence: [...found.uses.map(evidenceOf), ...(steps.length === input.steps.length ? input.stated ?? [] : [])],
+    at, cause: { kind: found.cause[0], ref: found.cause[1].ref }, evidence: found.uses.map(evidenceOf),
   };
 }
 
 export function advance(given) {
-  const input = { ...given, releases: given.releases ?? [], seams: given.seams ?? SEAMS, actor: given.actor ?? { kind: 'engine' } };
+  const input = { ...given, limit: given.limit ?? MAX_STEPS + 1, releases: given.releases ?? [], seams: given.seams ?? SEAMS, actor: given.actor ?? { kind: 'engine' } };
   const nextState = input.kind === 'task' ? nextTask : nextRelease;
-  const from = input.resumeAt ?? input.steps.at(-1)?.at ?? '';
+  let steps = counting(input.steps);
+  const from = steps.at(-1)?.at ?? '';
   const all = [...new Set([...timesIn(input.facts), ...timesIn(input.releases)])].sort();
   const times = [...(from ? [from] : []), ...all.filter((t) => t > from)];
-  let steps = [...input.steps];
+  let added = [];
   for (const time of times) {
     const view = viewAt(input.facts, time);
-    for (;;) {
+    while (added.length < input.limit) {
       const ctx = context(input, steps, time);
       const state = steps.at(-1)?.to ?? null;
       const found = nextState(state, view, ctx);
       if (!found) break;
       if (!allowed(input.kind, state, found.to, { before: ctx.before })) throw new Error(`a rule gave a move that is not in the table: ${state} to ${found.to}`);
-      if (steps.length - input.steps.length >= MAX_STEPS) throw new Error(`more than ${MAX_STEPS} steps for one subject`);
-      steps = [...steps, makeStep(input, steps, found)];
+      if (added.length >= MAX_STEPS) throw new Error(`more than ${MAX_STEPS} steps for one subject`);
+      const step = makeStep(input, steps, added.at(-1) ?? input.steps.at(-1) ?? null, found);
+      steps = [...steps, step];
+      added = [...added, step];
     }
   }
-  return steps.slice(input.steps.length);
+  return added;
 }
 
 export const replay = (input) => advance({ ...input, steps: [] });
@@ -111,16 +121,14 @@ function canonical(value) {
 }
 export const sameContent = (a, b) => canonical(a) === canonical(b);
 
-/** What a step says that the facts can say again. The marks of what a person stated are looked at in settle.mjs. */
-const said = ({ subject, from, to, at, assignment, cause, evidence }) => ({ subject, from, to, at, assignment, cause, evidence: evidence.filter((e) => e.kind !== 'statement') });
+/** What a step says that the facts can say again. */
+const said = ({ subject, from, to, at, assignment, cause, evidence }) => ({ subject, from, to, at, assignment, cause, evidence });
 
 /**
- * Whether the facts read now give the same step again, at the same place of the history: the same move
- * and time, and every entry of its evidence with its account, verdict and digests. A step that nobody can
- * derive again was forged, or its facts are gone from the platform. `actor` is not compared: which run
- * wrote a step, and with which version of the delivery file, is something only that run said.
+ * Whether `given`, the step that the facts read now give at one place of the history, is the recorded one:
+ * the same move and time, and every entry of its evidence with its account, verdict and digests. A step
+ * that nobody can derive again was forged, or its facts are gone from the platform. `actor` is not
+ * compared: which run wrote a step is something only that run said. The delivery file that it names is
+ * the one the step is judged with (lib/settle.mjs).
  */
-export function confirms(again, step) {
-  const same = again[step.seq - 1];
-  return Boolean(same) && sameContent(said(same), said(step));
-}
+export const confirms = (given, step) => Boolean(given) && sameContent(said(given), said(step));

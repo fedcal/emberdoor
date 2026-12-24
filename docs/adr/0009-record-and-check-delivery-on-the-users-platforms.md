@@ -189,7 +189,7 @@ stateDiagram-v2
   dev_queued --> in_development: deployment failed
   in_functional_test --> in_development: tests failed
   in_functional_test --> mergeable: tests passed on the observed digest
-  mergeable --> in_verification: new commit, or main moved and the tree differs
+  mergeable --> in_verification: new commit, main moved and the tree differs, or its tests ran again and failed
   mergeable --> merged: merged on the forge
   merged --> in_release: a release contains it
   in_release --> delivered: the release is live
@@ -235,10 +235,22 @@ stateDiagram-v2
 - **A yes opens one step:** the one of the environment it names, given by a named account after what it approves was there. Where the delivery
   file says that the platform holds the job, only the platform's own answer counts.
 - **A manual acceptance waits for a person too.** Tests alone accept nothing. A word that was only stated counts when it comes from an account the
-  delivery file expects, and it is marked `stated`. The promotion then answers "evidence complete, acceptance not enforced" (REQ-DELIV-041).
+  delivery file expects, and it is marked `stated`. It never opens production: `status` says so, and the promotion answers "evidence complete, acceptance not enforced" (REQ-DELIV-041).
 - **A no closes** from the cut until production is being changed, whenever it was given and whoever gave it. In the same second as a yes, it wins.
 - **Tested** means that every kind of test the environment names is there and passed: `functional` and `commands.verify`. One that names none never counts.
+- **The last result counts.** A red run after a pass, on the same digests and of a kind the environment names, takes the pass away, and with it the acceptance and
+  the approval that rested on it. The release waits where it is; after a new pass both are given again. Once it is deployed only the tests have to be good again. A release that is
+  already `live` stays `live`, because it is, and the red run is reported as a problem. A task that was `mergeable` goes back.
 - **A recorded step counts only while the platforms give it again,** with its accounts, verdicts and digests. One step that differs stops the run.
+- **Each step is judged with the delivery file of the commit it names,** so a later change of the file stops no record. Only commits that the default branch itself went
+  through count, by first parent: a file that was only on another branch never judges. A step may not name an older file than the step before.
+  What this cannot show: whoever may write to the record can add a step that names an older file of the default branch, as long as no newer one was used. The facts still have to give that step.
+- **A deleted fact is "could not measure".** No word in the delivery file makes up for it: anybody who can change the default branch could write one, and bring back a pass that a
+  deleted red run had ended. A release has a way out: a new release. A task has none in this version, not even new tests, because its record goes on naming the deleted run.
+- **A late fact is asked for by a person.** When a fact arrives after later steps were recorded, the run stops and names it. A request in the delivery file
+  (`reconciliations`) then adds one step, `reconciled`: it names the late facts and the last step that all the facts still give, and the state is computed from there. The old steps stay
+  and no longer count. The request cannot choose the state, and it covers nothing but the facts it names: without them, the whole old record has to be given again,
+  at every later run too. The account in the request is what the file says, not something proven.
 - **`superseded`** ends a release that has not reached `deploying` when a newer one is cut. An accepted one is superseded only by a person.
 - **The pivot is `deploying` in production.** Everything before it can be dropped unseen by users. After it, the only automatic
   way back is the previous digest. A `forward-only` release has none and must name a repair path first (REQ-DELIV-047).

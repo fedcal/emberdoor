@@ -3,6 +3,7 @@ import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { replay } from '../lib/advance.mjs';
+import { cannotPromote } from '../lib/decisions.mjs';
 import { reconcile } from '../lib/reconcile.mjs';
 import { nextRelease } from '../lib/release-rules.mjs';
 import { status } from '../lib/status.mjs';
@@ -123,9 +124,9 @@ describe('a rejection closes, whenever and from wherever it was given', () => {
   });
 
   test('older than the present state, when the rules are asked from a later one', () => {
-    // A replay meets every fact in order. Asked from a recorded or stated step, the rule has to look back to the cut.
+    // A replay meets every fact in order. Asked from a recorded step, the rule has to look back to the cut.
     const ctx = {
-      enteredAt: at(120), cutAt: at(90), approvers: PLATFORM.approvers, promotion: PASSING.promotion,
+      enteredAt: at(120), cutAt: at(90), acceptedOn: ['approval/120'], approvers: PLATFORM.approvers, promotion: PASSING.promotion,
       acceptance: [PLATFORM.environments[1]], production: PLATFORM.environments[2],
     };
     const ask = (n) => nextRelease('accepted', releaseFacts((f) => { f.decisions.push(rejection(n, 'acceptance')); }), ctx).to;
@@ -209,6 +210,20 @@ describe('what is shown beside the state', () => {
     ]);
     for (const text of texts) assert.match(text, /stated: a person said so, and no platform enforced it/);
     assert.match(texts[1], /accepted in acceptance by github 1001, stated/);
+  });
+
+  test('an acceptance that was only stated: it is said that it does not open production, for as long as the release waits for it', async () => {
+    const waits = (enforcement) => (f) => { f.decisions = [{ ...f.decisions[0], enforcement }]; };
+    const open = await shownFor(MANUAL, waits('stated'));
+    assert.deepEqual([open.now.state, open.now.cannotPromote, open.later.cannotPromote], ['awaiting_approval', 'stated-acceptance', 'stated-acceptance']);
+    for (const text of open.texts) assert.match(text, /only stated, so it does not open production/);
+    const held = await shownFor(MANUAL, waits('enforced'));
+    assert.deepEqual([held.now.cannotPromote, held.later.cannotPromote], [null, null]);
+    for (const text of held.texts) assert.doesNotMatch(text, /does not open production/);
+    // With the promotion rule of this version nothing goes on from `accepted`, and it is said there too.
+    assert.equal(cannotPromote('accepted', open.later.decisions), 'stated-acceptance');
+    assert.equal(cannotPromote('approval_expired', open.later.decisions), 'stated-acceptance');
+    assert.equal(cannotPromote('live', open.later.decisions), null);
   });
 
   test('by hand in production, with no person known', async () => {

@@ -102,6 +102,9 @@ const RULES = {
   }),
   mergeable: (v, c, now) => {
     const { change, head, base } = now;
+    // Tests that ran again and failed: the merge does not make up for them, not even in the same second.
+    const failure = failureOf(v, c, now);
+    if (failure) return step('in_verification', failure);
     if (change?.merged) return step('merged', ['change', { ...change, at: change.merged.at, commit: change.merged.commit }]);
     return now.candidate || !head ? null : step('in_verification', commitFact(head, base));
   },

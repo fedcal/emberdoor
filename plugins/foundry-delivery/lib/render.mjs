@@ -41,11 +41,14 @@ const BEHIND = {
   stated: 'stated: a person said so, and no platform enforced it',
   manual: 'manual: somebody acted by hand, and no platform asked a person',
 };
-const behind = (x) => (x.enforcement ? [`      ${BEHIND[x.enforcement]}`] : []);
-function decisionLine(d) {
-  const who = d.account ? `${d.account.provider} ${d.account.accountId}` : 'nobody known';
-  return `      ${d.decision}${d.environment ? ` in ${clean(d.environment)}` : ''} by ${clean(who)}, ${d.enforcement}${d.listed === false ? ', not among the approvers of the delivery file' : ''}`;
-}
+const NOT_ENOUGH = { 'stated-acceptance': 'this acceptance was only stated, so it does not open production: no platform enforced it' };
+const behind = (x) => [...(x.enforcement ? [`      ${BEHIND[x.enforcement]}`] : []), ...(x.cannotPromote ? [`      ${NOT_ENOUGH[x.cannotPromote]}`] : [])];
+const nameOf = (account) => (account ? clean(`${account.provider} ${account.accountId}`) : 'nobody known');
+const decisionLine = (d) => `      ${d.decision}${d.environment ? ` in ${clean(d.environment)}` : ''} by ${nameOf(d.account)}, ${d.enforcement}${d.listed === false ? ', not among the approvers of the delivery file' : ''}`;
+const factsLine = (late) => late.map((x) => clean(x)).join(', ');
+const againLine = (r) => `      computed again from step ${r.keeps}, because of what arrived late: ${factsLine(r.late)}. Asked for in the delivery file, said by ${nameOf(r.account)}, not verified`;
+const redLine = (p) => `      problem: the last ${clean(p.test)} tests in ${clean(p.environment)} are not good after they had passed: ${clean(p.ref)}, ${p.at}`;
+const askLine = (c) => `      if ${factsLine(c.late.map((l) => `${l.ref} (${l.at})`))} arrived late, a person can ask in the delivery file, under reconciliations, to compute the state again from step ${c.keeps.seq} (${c.keeps.state}): late ${factsLine(c.late.map((l) => `${l.ref} at ${l.at}`))}, upTo ${c.upTo}`;
 
 export function renderStatus(r) {
   const out = [...heading(r, 'Recorded state'), ...problemLines(r.problems)];
@@ -57,7 +60,7 @@ export function renderStatus(r) {
       out.push(`  ${clean(x.id)}  ${x.stateLabel ? `${clean(x.stateLabel)} (${x.state})` : x.state}${x.enforcement ? `, ${x.enforcement}` : ''}  since ${x.since} (${age(x.ageSeconds)})${who}${x.items ? `, items ${x.items.join(', ') || 'none'}` : ''}`);
       out.push(...behind(x), ...(x.decisions ?? []).map(decisionLine));
       if (x.waitsFor) out.push(`      next: ${x.waitsFor.actor}. Waits for ${x.waitsFor.needs}`);
-      if (x.stated.length) out.push(`      stated by a person, not given by the platform: ${x.stated.map((s) => clean(s)).join(', ')}`);
+      out.push(...x.reconciled.map(againLine));
       out.push(`      because of ${x.cause.kind} ${x.cause.ref}${x.cause.link ? ` ${x.cause.link}` : ''}`);
     }
     out.push('');
@@ -71,7 +74,7 @@ function whyLine(f) {
   if (f.status === 'missing') return `  ${f.fact.padEnd(32)}missing`;
   const d = f.detail;
   const parts = [f.ref, f.at, d.commit && `commit ${d.commit}`, d.tree && `tree ${d.tree}`, d.environment, d.enforcement, d.account && `${d.account.provider} ${d.account.accountId}`,
-    f.link ?? 'no link known', f.heldBy === 'record-only' && 'only the record says so', f.heldBy === 'stated' && 'a person stated it: the platform no longer gave it'];
+    f.link ?? 'no link known', f.heldBy === 'record-only' && 'only the record says so'];
   return `  ${f.fact.padEnd(32)}${parts.filter(Boolean).map((x) => clean(x)).join('  ')}`;
 }
 
@@ -98,10 +101,10 @@ export function renderReconcile(r) {
     for (const a of s.added) out.push(`      ${a.from ?? '(start)'} -> ${a.to}  ${a.at}  ${a.cause.kind} ${clean(a.cause.ref)}`);
     if (s.reason) out.push(`      ${clean(s.reason, 400)}`);
     if (s.unconfirmed.length) out.push(`      the platforms do not give again the recorded steps ${s.unconfirmed.join(', ')}`);
-    if (s.stated.length) out.push(`      stated by a person, not given by the platform: ${s.stated.map((x) => clean(x)).join(', ')}`);
-    if (s.canState) out.push(`      if the platform deleted it, a person can state in the delivery file, under statements, that step ${s.canState.step.seq} (${s.canState.step.from ?? 'start'} -> ${s.canState.step.to}, ${s.canState.step.at}) is true: refs ${s.canState.refs.map((x) => clean(x)).join(', ')}, upTo ${s.canState.upTo}`);
+    if (s.canReconcile) out.push(askLine(s.canReconcile));
+    out.push(...s.problems.map(redLine));
     if (s.waitsFor) out.push(`      next: ${s.waitsFor.actor}. Waits for ${s.waitsFor.needs}`);
   }
-  out.push('', ending(r, { ok: 'Done', refused: 'Refused', 'could-not-measure': 'Could not measure', unsupported: 'Not supported' }));
+  out.push('', ending(r, { ok: 'Done', refused: 'Refused', findings: 'There is a problem to look at', 'could-not-measure': 'Could not measure', unsupported: 'Not supported' }));
   return out.join('\n');
 }

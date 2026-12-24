@@ -120,23 +120,38 @@ Su GitHub solo un'app può scrivere un controllo, e il token di GitHub Actions v
 **Se sei stato tu a riscrivere il branch.** Questo clone continua a segnalarlo e non viene aggiunto nulla. Controlla il branch, poi esegui
 `git update-ref -d refs/foundry/delivery`: il clone riparte da ciò che il branch contiene ora.
 
-**Quando la piattaforma ha eliminato una vecchia esecuzione.** Un passo registrato può indicare un'esecuzione che non esiste più. In quel caso `reconcile` si ferma
-con codice di uscita 2 e mostra quali fatti mancano, il passo che si basa su di essi e il suo hash. Guarda il passo indicato. Se sai che cosa è successo, dichiaralo nel file della consegna, in un commit revisionato:
+Un'accettazione solo dichiarata non apre la produzione, e `status` lo dice. Dall'esterno non si può sapere se una persona ha approvato il proprio lavoro:
+se per te conta, fallo vietare dalla piattaforma.
+
+**Quando un test fallisce dopo essere passato.** Conta l'ultima esecuzione. Il rilascio aspetta, e dopo un nuovo esito positivo va accettato e approvato di nuovo. Se è già in produzione resta
+`live`, e `reconcile` segnala il problema con codice di uscita 1. Se non indichi un'attività o un rilascio, `reconcile` guarda sempre anche l'ultimo rilascio andato in produzione.
+Un'esecuzione fallita che qualcuno elimina prima che `reconcile` la veda non lascia traccia.
+
+**Quando cambi il file della consegna.** Ogni passo registrato è giudicato con il file del commit che indica: i passi vecchi restano validi e solo quelli nuovi seguono il file nuovo.
+Contano solo i commit del branch predefinito. Per questo `reconcile` ha bisogno di tutta la storia: in GitHub Actions imposta `fetch-depth: 0` per `actions/checkout`. Un clone parziale termina con codice di uscita 2.
+
+**Quando la piattaforma ha eliminato una vecchia esecuzione.** `reconcile` si ferma con codice di uscita 2 e dice che cosa manca. Non puoi rimediare nel file della consegna.
+Al posto di un rilascio serve un nuovo rilascio; fino ad allora vale anche per quello in produzione. Un'attività conserva l'ultimo stato registrato, e nuovi test non lo cambiano:
+prosegui con un nuovo ticket. Per questo conserva i risultati sulla tua piattaforma più a lungo di quanto dura una consegna.
+
+**Quando un fatto arriva in ritardo.** Un risultato può arrivare sulla piattaforma dopo che sono stati registrati passi successivi. `reconcile` si ferma con codice di uscita 1 e mostra il fatto in ritardo e l'hash dell'ultimo passo.
+Se è andata così, chiedi un nuovo calcolo nel file della consegna, in un commit revisionato:
 
 ```json
 {
-  "statements": [{
-    "subject": { "kind": "task", "id": "ORD-142" },
-    "refs": ["run/77"],
+  "reconciliations": [{
+    "subject": { "kind": "release", "id": "r-7" },
+    "late": [{ "ref": "run/77", "at": "2026-12-24T09:00:00Z" }],
     "upTo": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
     "by": { "provider": "github", "accountId": "1002" },
     "at": "2026-12-24T10:00:00Z",
-    "reason": "Le esecuzioni vengono eliminate dopo novanta giorni"
+    "reason": "Il risultato è stato scritto un'ora dopo"
   }]
 }
 ```
 
-Vale per quel solo passo. Tutto ciò che segue viene ricalcolato. Il passo successivo del registro è segnato `statement`, e `status` dice che lo ha dichiarato una persona.
+L'esecuzione successiva aggiunge un passo che indica il fatto in ritardo, e ricalcola lo stato dai fatti. Lo stato non lo scegli tu. I passi vecchi restano nel registro e non contano più.
+`status` mostra l'account come *said by* (così dice il file), perché nulla dimostra chi l'ha scritto. Un'attività contenuta nel rilascio ha bisogno di una richiesta propria.
 
 **Che cosa contiene.** Chiavi, commit, digest, riferimenti e id di account; nessun nome, indirizzo o messaggio. Su un repository pubblico il registro è pubblico.
 

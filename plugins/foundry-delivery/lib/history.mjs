@@ -1,0 +1,28 @@
+/**
+ * Which recorded steps count. Pure functions. Node standard library only.
+ *
+ * Nothing is ever taken out of the record. When a fact arrives late and a person asks for it, a step with
+ * the cause `reconciled` names an earlier step (`step/<seq>`) and starts again from there: the steps in
+ * between stay where they are and no longer count.
+ *
+ *   isReconciled(step) -> boolean
+ *   keptBy(step)       -> the number of the step it starts again from, or null
+ *   counting(steps)    -> the steps that count, in order, without the reconciled ones themselves
+ *   reconciledIn(steps) -> [{ step, keeps, late: [ref], account }]   what `status` shows
+ */
+export const RECONCILED = 'reconciled';
+const STEP = /^step\/([1-9]\d{0,5})$/;
+
+export const isReconciled = (step) => step.cause.kind === RECONCILED;
+const markOf = (step) => step.evidence.find((e) => e.kind === RECONCILED) ?? null;
+
+export function keptBy(step) {
+  const m = STEP.exec(markOf(step)?.ref ?? '');
+  return m ? Number(m[1]) : null;
+}
+
+export const counting = (steps) => steps.reduce((kept, s) => (isReconciled(s) ? kept.filter((k) => k.seq <= keptBy(s)) : [...kept, s]), []);
+
+export const reconciledIn = (steps) => steps.filter(isReconciled).map((s) => ({
+  step: s.seq, keeps: keptBy(s), late: [...new Set(s.evidence.filter((e) => e.kind !== RECONCILED).map((e) => e.ref))], account: markOf(s)?.account ?? null,
+}));

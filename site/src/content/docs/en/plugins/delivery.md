@@ -119,23 +119,38 @@ GitHub lets only an app write a check, and the token of GitHub Actions counts as
 **When you rewrote the branch yourself.** This clone keeps reporting it, and nothing is added. Check the branch, then run
 `git update-ref -d refs/foundry/delivery`: the clone starts again from what the branch holds now.
 
-**When the platform deleted an old run.** A recorded step may name a run that no longer exists. `reconcile` then stops with exit code 2 and
-prints which facts are gone, the step that rests on them and its hash. Look at the step it shows. If you know what happened, state it in the delivery file, in a reviewed commit:
+An acceptance that was only stated does not open production, and `status` says so. Nobody can tell from outside whether a person approved their own work:
+if that matters, let the platform forbid it.
+
+**When a test fails after it had passed.** The last run counts. The release waits, and after a new pass it has to be accepted and approved again. If it is already live it stays
+`live`, and `reconcile` reports the problem with exit code 1. With no task or release named, `reconcile` always looks at the release that went live last too.
+A red run that somebody deletes before `reconcile` saw it leaves no trace.
+
+**When you change the delivery file.** Each recorded step is judged with the file of the commit it names, so the old steps stay valid and only new ones follow the new file.
+Only commits of the default branch count. `reconcile` therefore needs the whole history: in GitHub Actions, set `fetch-depth: 0` for `actions/checkout`. A partial clone ends with exit code 2.
+
+**When the platform deleted an old run.** `reconcile` stops with exit code 2 and names what is missing. You cannot make up for it in the delivery file.
+A release needs a new release in its place; until then this also holds for the one in production. A task keeps its last recorded state, and new tests do not change that:
+go on with a new item. So keep the results on your platform for longer than a delivery takes.
+
+**When a fact arrives late.** A result can reach the platform after later steps were recorded. `reconcile` then stops with exit code 1, and prints the late fact and the hash of the last step.
+If that is what happened, ask for a new computation in the delivery file, in a reviewed commit:
 
 ```json
 {
-  "statements": [{
-    "subject": { "kind": "task", "id": "ORD-142" },
-    "refs": ["run/77"],
+  "reconciliations": [{
+    "subject": { "kind": "release", "id": "r-7" },
+    "late": [{ "ref": "run/77", "at": "2026-12-24T09:00:00Z" }],
     "upTo": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
     "by": { "provider": "github", "accountId": "1002" },
     "at": "2026-12-24T10:00:00Z",
-    "reason": "The runs are deleted after ninety days"
+    "reason": "The result was written an hour late"
   }]
 }
 ```
 
-It covers that one step. Everything after it is computed again. The next step in the record is marked `statement`, and `status` says that a person stated it.
+The next run adds one step that names the late fact, and computes the state again from the facts. You cannot choose the state. The old steps stay in the record and no longer count.
+`status` shows the account as *said by*, because nothing proves who wrote it. A task that the release carried needs a request of its own.
 
 **What it holds.** Keys, commits, digests, references and account ids; no name, address or message. On a public repository the record is public.
 

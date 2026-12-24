@@ -16,13 +16,15 @@ lockstep: one release number, one tag `vX.Y.Z`.
   cycle itself is not available, and the formats can change until its first release.
 - `foundry delivery reconcile`, `status`, `why` and `verify-ledger`: one record of tasks and releases on the branch
   `foundry/delivery` of the user's repository, computed from facts and never merged or forced. Every recorded step is
-  compared with the facts again, and one that differs stops the run. A release waits for a named person at
-  acceptance, a rejection always counts, and `status` says whether a platform enforced the word. No platform can be
-  read into it yet, so `reconcile` answers unsupported, exit 2, on a real project.
+  compared with the facts again, with the delivery file it was written with, and one that differs stops the run. A
+  release waits for a named person at acceptance, a rejection always counts, and `status` says whether a platform
+  enforced the word. A red run after a pass takes the pass away, and is reported as a problem when the release is
+  already live. A fact that the platform deleted is exit 2. For one that arrived late, a named person can ask to compute
+  the state again; the old steps stay. No platform can be read into it yet, so `reconcile` answers unsupported,
+  exit 2, on a real project.
 - `foundry delivery read`: what GitHub shows now of items, changes, checks, releases and environments, through the user's
   own `gh` or token. It only reads. What GitHub does not show is "not known", never done.
-- A project can name the states and environments of the cycle in its own words, and state that a platform deleted an old
-  run; the record marks what follows as stated.
+- A project can name the states and environments of the cycle in its own words.
 - Three incubating contracts, `tenant.v1`, `environment.v1` and `delivery-step.v1`.
 - `scripts/run-box-tests.mjs` runs the tests of an exit box of the roadmap. It exits 2 when no test ran or any was
   skipped, which Node's own runner reports as a pass.

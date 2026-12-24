@@ -44,6 +44,16 @@ export function decisionsIn(steps, tenant) {
   }));
 }
 
+/**
+ * Why a release that waits for production will not get there on the acceptance it has; null when nothing
+ * is known against it. An acceptance that a person only stated moves the release to `accepted`, and is
+ * never enough for production: no platform enforced it (docs/adr/0009).
+ */
+export function cannotPromote(state, decisions) {
+  const stated = decisions.some((d) => d.decision === 'accepted' && d.enforcement === 'stated');
+  return stated && ['accepted', 'awaiting_approval', 'approval_expired'].includes(state) ? 'stated-acceptance' : null;
+}
+
 /** How weak the weakest yes is; null while nobody said one. */
 export function weakestOf(decisions) {
   const yes = decisions.filter((d) => ['accepted', 'approved', 'deployed'].includes(d.decision));

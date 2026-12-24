@@ -8,6 +8,7 @@
  *     files(tip)                Map(path -> { mode, bytes })
  *     fileAt(commit, path)      Buffer | null
  *     fetchHead()               { status, reason, commit }   the tip of the default branch
+ *     mainLine(commit)          { commits, complete }        it and its first parents, the newest first
  *     commit(tip, files)        the id of a commit that adds `files` on top of `tip`
  *     push(commit)              pushed | moved | denied | unknown
  *     history(tip)              { complete, problems }       what no file can show: an edit, a removal, a merge
@@ -79,11 +80,21 @@ function makeCommit(git, tip, files) {
   }
 }
 
+/** The commits at which a shallow clone ends. */
+function cutAt(git) {
+  const file = path.join(commonDir(git), 'shallow');
+  return fs.existsSync(file) ? fs.readFileSync(file, 'utf8').split(/\r?\n/) : [];
+}
+
+function readMainLine(git, commit) {
+  const commits = text(must(git(['rev-list', '--first-parent', commit]), 'read the history')).split('\n');
+  return { commits, complete: !cutAt(git).includes(commits.at(-1)) };
+}
+
 /** What the history itself shows: every commit may only add files, on top of one parent. */
 function readHistory(git, tip) {
   const commits = text(must(git(['rev-list', '--parents', tip]), 'read the history')).split('\n').map((l) => l.split(' '));
-  const shallowFile = path.join(commonDir(git), 'shallow');
-  const cut = fs.existsSync(shallowFile) ? fs.readFileSync(shallowFile, 'utf8').split(/\r?\n/) : [];
+  const cut = cutAt(git);
   const problems = commits.filter((c) => c.length > 2).map(([id]) => ({ path: `commit ${id}`, message: 'a merge: the record has one line of history' }));
   const out = must(git(['diff-tree', '--stdin', '-r', '--root', '--no-renames', '--name-status', '-z'], { input: commits.map(([id]) => `${id}\n`).join('') }), 'read the history').out;
   let commit = null;
@@ -154,5 +165,6 @@ export function openRecord({ git, remote = 'origin' }) {
     commit: (tip, files) => makeCommit(git, tip, files),
     push: (commit) => pushCommit(git, remote, commit),
     history: (tip) => readHistory(git, tip),
+    mainLine: (commit) => readMainLine(git, commit),
   };
 }

@@ -10,8 +10,9 @@ import { kernel } from './fixtures/kernel.mjs';
 import { PASSING, at, digestsOf, person, releaseFacts, sha, taskFacts } from './fixtures/history.mjs';
 
 const T = tenant();
-const task = (facts, more = {}) => replay({ kind: 'task', id: 'ORD-142', tenant: T, facts, seams: PASSING, ...more });
-const release = (facts, more = {}) => replay({ kind: 'release', id: 'r-7', tenant: T, facts, seams: PASSING, ...more });
+const actor = { kind: 'engine', tenantFileCommit: sha('delivery file') };
+const task = (facts, more = {}) => replay({ kind: 'task', id: 'ORD-142', tenant: T, facts, seams: PASSING, actor, ...more });
+const release = (facts, more = {}) => replay({ kind: 'release', id: 'r-7', tenant: T, facts, seams: PASSING, actor, ...more });
 const path = (steps) => steps.map((s) => s.to);
 const shipped = release(releaseFacts()).map((s) => ({ id: 'r-7', to: s.to, at: s.at, ref: 'release/r-7' }));
 const TO_MERGED = ['planned', 'assigned', 'in_development', 'in_verification', 'in_development', 'in_verification', 'dev_queued', 'in_functional_test', 'mergeable', 'merged'];
@@ -154,13 +155,14 @@ describe('what a platform hands over', () => {
 
 test('a step that the facts do not give again is not confirmed', () => {
   const again = release(releaseFacts());
-  assert.equal(again.every((s) => confirms(again, s)), true);
+  assert.equal(again.every((s) => confirms(s, structuredClone(s))), true);
   // Another run wrote it, and the keys and the entries came in another order: the same step.
   const reordered = { ...Object.fromEntries(Object.entries(again[1]).reverse()), evidence: [...again[1].evidence].reverse(), actor: { kind: 'engine', run: 'run/7' }, previous: null };
-  assert.equal(confirms(again, reordered), true);
+  assert.equal(confirms(again[1], reordered), true);
   const forged = { ...again[2], cause: { kind: 'decision', ref: 'approval/999' } };
-  assert.equal(confirms(again, forged), false);
-  assert.equal(confirms(again, { ...again[2], seq: 4 }), false, 'at another place of the history');
+  assert.equal(confirms(again[2], forged), false);
+  assert.equal(confirms(again[3], again[2]), false, 'at another place of the history');
+  assert.equal(confirms(undefined, again[2]), false, 'where the facts give no step at all');
 });
 
 describe('any number and any names of environments and of kinds of test', () => {
