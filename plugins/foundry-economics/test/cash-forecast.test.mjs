@@ -206,5 +206,7 @@ test('which balance is the last of a day is never guessed', () => {
   assert.match(openingBalance(one, spec, '2027-01-04', 2).error, /bank\.order/);
   assert.equal(openingBalance(one, { ...spec, order: 'oldest-first' }, '2027-01-04', 2).minor, 2000);
   assert.match(openingBalance(rows('2027-01-04,30'), spec, '2027-01-04', 2).error, /no balance dated before/);
+  assert.match(openingBalance(rows('2027-01-01,10', '2027-01-02,'), spec, '2027-01-04', 2).error, /with no balance/);
+  assert.equal(openingBalance(rows('2027-01-01,', '2027-01-02,20', 'Total,'), spec, '2027-01-04', 2).minor, 2000);
   assert.match(openingBalance('a,b\n1,2', spec, '2027-01-04', 2).error, /headings/);
 });

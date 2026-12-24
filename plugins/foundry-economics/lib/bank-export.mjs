@@ -66,10 +66,11 @@ export function openingBalance(text, spec, before, decimals) {
   if (!found) return { error: `no line of the bank export holds both headings "${spec.dateColumn}" and "${spec.balanceColumn}"` };
   const [dateAt, balanceAt] = found.at;
   const entries = [];
+  const blank = []; // days with an entry whose balance the bank left out
   for (const row of found.rows) {
     const [date, balance] = [row[dateAt] ?? '', row[balanceAt] ?? ''];
-    if (!date || !balance) continue; // a total, a blank line, or an entry the bank gives no balance for
     const day = readDay(date, spec.dateFormat);
+    if (!date || !balance) { if (day !== null) blank.push(day); continue; } // or a total, or an empty line
     const minor = bankAmount(balance, spec.decimal, decimals);
     if (day === null) return { error: `the bank export writes the date "${date}", which is not a day in the form ${spec.dateFormat}` };
     if (minor === null) return { error: `the bank export writes the balance "${balance}" on ${day}, which is not an amount with "${spec.decimal}" before the cents` };
@@ -78,6 +79,7 @@ export function openingBalance(text, spec, before, decimals) {
   const usable = entries.filter((e) => e.date < before);
   if (!usable.length) return { error: `the bank export has no balance dated before ${before}, the first day of the forecast` };
   const date = usable.reduce((max, e) => (e.date > max ? e.date : max), usable[0].date);
+  if (blank.some((day) => day >= date && day < before)) return { error: `the bank export has entries on or after ${date} with no balance, so ${date} may not show the last one` };
   const same = usable.filter((e) => e.date === date);
   const order = orderOf(entries, spec.order);
   if (new Set(same.map((e) => e.minor)).size > 1 && order === null) return { error: `the bank export has several balances on ${date} and does not show which is last: set bank.order to ${ORDERS.join(' or ')}` };
