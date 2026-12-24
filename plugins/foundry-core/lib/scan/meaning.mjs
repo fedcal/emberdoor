@@ -3,7 +3,7 @@
  * spelling. Each rule's `blind` in data/scan-rules.json says what this cannot see. Hits are
  * `{ id, line, key, review }`; matched text is never shown.
  */
-import { statements, readCommand, literals, baseName, variants } from './read-shell.mjs';
+import { statements, readCommand, literals, baseName, variants, pieces, LINE_CHARS } from './read-shell.mjs';
 
 const FETCHERS = new Set(['curl', 'wget', 'fetch', 'iwr', 'irm', 'invoke-webrequest', 'invoke-restmethod']);
 const SHELLS = /^(sh|bash|zsh|dash|ksh|ash|fish)$/;
@@ -235,14 +235,15 @@ export function analyseCode(text, lang) {
   // A pattern whose source text is used as a string is a string.
   const code = ['js', 'py'].includes(lang);
   // What a file can do is asked of its statements: not of its comments or its patterns.
-  const bare = code ? statements(text, lang).map((st) => st.text).join('\n').replace(REGEX_LITERAL, '_') : '';
+  const bare = code ? statements(text, lang).map((st) => st.text.replace(REGEX_LITERAL, '_')).join('\n') : '';
   const used = lang === 'js' && /\.source\b/.test(bare)
     ? (text.match(REGEX_LITERAL) ?? []).slice(0, 100).map((r) => JSON.stringify(r.slice(1, r.lastIndexOf('/')).replaceAll('\\/', '/'))).join('\n')
     : '';
   const hits = [...analyse(text, lang), ...(used ? analyse(used, lang).map((h) => ({ ...h, line: 1 })) : [])];
   if (!code || CAN_EXECUTE.test(bare)) return hits;
   const blank = (m) => m.replace(/[^\n]/g, '_');
-  const masked = analyse(text.replace(STRING_LIST, blank).replace(REGEX_LITERAL, blank), lang);
+  const mask = (l) => (l.length > LINE_CHARS ? l : l.replace(STRING_LIST, blank).replace(REGEX_LITERAL, blank));
+  const masked = analyse(text.split('\n').map(mask).join('\n'), lang);
   const still = new Set(masked.map((h) => `${h.id}\0${h.line}`));
   return hits.map((h) => (still.has(`${h.id}\0${h.line}`) || (h.id === 'cred-read' && CAN_READ.test(text)) ? h : { ...h, review: true }));
 }
@@ -271,7 +272,11 @@ export function analyseInstruction(text) {
     }
     if (FENCE.test(value)) { fence = fence === null ? FENCE.exec(value)[2].toLowerCase() : null; state = { saved: new Set() }; continue; }
     if (fence !== null) {
-      command(value.replace(/^\s*[$>]\s+/, ''), line, false, state);
+      for (const piece of pieces(value.replace(/^\s*[$>]\s+/, ''))) command(piece, line, false, state);
+      continue;
+    }
+    if (value.length > LINE_CHARS) {
+      for (const piece of pieces(value)) for (const m of piece.matchAll(STARTS)) { command(piece.slice(m.index, m.index + 1_000), line, true, { saved: new Set() }); break; }
       continue;
     }
     for (const span of value.matchAll(/`([^`\n]{1,1000})`/g)) command(span[1], line, false, { saved: new Set() });

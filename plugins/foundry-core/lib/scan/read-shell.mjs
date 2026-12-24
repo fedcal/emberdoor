@@ -8,6 +8,16 @@ import { tokenize, QUOTED_GT } from '../switchboard-write.mjs';
 
 const JOIN_LINES = 60;
 const JOIN_CHARS = 8_000;
+/** The longest text read as one statement: reading a line costs up to the square of its length. */
+export const LINE_CHARS = 8_000;
+const OVERLAP = 1_000;
+
+export const pieces = (text) => {
+  if (text.length <= LINE_CHARS) return [text];
+  const out = [];
+  for (let i = 0; i < text.length - OVERLAP; i += LINE_CHARS - OVERLAP) out.push(text.slice(i, i + LINE_CHARS));
+  return out;
+};
 const MAX_DEPTH = 3;
 
 const EXT = { js: 'js', mjs: 'js', cjs: 'js', ts: 'js', py: 'py', sh: 'sh', bash: 'sh', zsh: 'sh', ps1: 'pwsh', cmd: 'pwsh', bat: 'pwsh' };
@@ -80,7 +90,7 @@ export function statements(text, lang) {
       open += code ? depthChange(lines[i]) : 0;
       joined = `${next} ${lines[i].trimStart()}`;
     }
-    if (joined.trim()) out.push({ text: joined, line });
+    if (joined.trim()) for (const piece of pieces(joined)) out.push({ text: piece, line });
   }
   return out;
 }

@@ -4,7 +4,7 @@
  * shown.
  */
 import { analyseCode, analyseInstruction } from './meaning.mjs';
-import { statements, languageOf } from './read-shell.mjs';
+import { statements, languageOf, LINE_CHARS } from './read-shell.mjs';
 
 const compiled = new WeakMap();
 
@@ -44,6 +44,7 @@ function patternHits(ctx, units, kind) {
  */
 export function matchContent(ctx, text, kind, at, { offset = 0, label = '', numbered = true, file = '', content = text } = {}) {
   const lang = kind === 'command' ? 'sh' : languageOf(file, text);
+  if (text.split('\n').some((l) => l.length > LINE_CHARS)) ctx.cnm(at, `lines longer than ${LINE_CHARS} characters were matched in pieces, not read whole`);
   const hits = kind === 'instruction'
     ? [...analyseInstruction(text), ...patternHits(ctx, [{ text }], kind)]
     : [...analyseCode(text, lang), ...patternHits(ctx, statements(text, lang), kind)];
