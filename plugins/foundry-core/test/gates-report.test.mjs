@@ -384,6 +384,9 @@ describe('foundry gates report: the built-in gate registry', () => {
         else if (expr === 'rule.id') for (const m of text.matchAll(/\bid:\s*'([^']+)'/g)) ids.add(m[1]);
         // Any `secret:${<name>.id}` template: the name of the loop variable is not part of the contract.
         else if (/^`secret:\$\{\w+\.id\}`$/.test(expr)) for (const s of SECRETS) ids.add(`secret:${s.id}`);
+        // A project's own rule (M98): its id is in the project's rules file, never a built-in id, and
+        // the plain report counts it under the bucket without printing it.
+        else if (expr === '`rule:${rule.id}`') continue;
         else if (expr === 'GATE') ids.add(/const GATE = '([^']+)'/.exec(text)[1]);
         else assert.fail(`${path.basename(file)}: gate id expression ${expr} is not known to this test; add its ids to BUILT_IN_GATES and teach the test`);
       }

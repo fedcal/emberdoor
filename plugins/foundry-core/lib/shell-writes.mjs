@@ -420,3 +420,25 @@ export function judgeShellWrites(cmd, { policy, stateRoot, cwd = '', dialect = '
   }
   return verdict;
 }
+
+/**
+ * Every write `cmd` makes, one entry per target, for the rules a project writes itself
+ * (lib/user-rules-gate.mjs). Same reading and same limits as judgeShellWrites above, which it does
+ * not touch. `unnamed` marks a target known only at run time; `unchecked` a command that names more
+ * targets than can be listed. A write to a device (`/dev/null`) is not one.
+ */
+export function listShellWrites(cmd, { policy, stateRoot, cwd = '', dialect = 'bash' }) {
+  const found = { groups: [], overflow: false };
+  for (const reading of quoteReadings(cmd)) collect(String(cmd), cwd ? toPosix(cwd) : '', dialect, 0, found, reading);
+  const ctx = { dialect, fallback: toPosix(policy.root), budget: { targets: MAX_TARGETS, dirs: MAX_GLOB_DIRS } };
+  let unchecked = found.overflow;
+  const writes = found.groups.flatMap((group) => {
+    const added = group.contents.join('\n');
+    return group.targets.map(([word, dir]) => resolveTarget(word, dir, ctx)).filter(Boolean).flatMap((r) => {
+      unchecked ||= r.overflow;
+      const named = r.files.map((file) => ({ ...writeNames({ policy, stateRoot, cwd: stateRoot, file }), added }));
+      return r.unknown ? [...named, { target: '', rel: '', names: [], added, unnamed: true }] : named;
+    });
+  });
+  return { writes, unchecked };
+}

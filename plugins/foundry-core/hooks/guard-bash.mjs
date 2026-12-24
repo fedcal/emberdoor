@@ -45,7 +45,8 @@ import {
 import { gateRuntimeBlock } from '../lib/preflight.mjs';
 import { PWSH_TWINS, normalisePwsh, isPwshMentionOnly } from '../lib/shell-pwsh.mjs';
 import { writesSwitchboard } from '../lib/switchboard-write.mjs';
-import { judgeShellWrites } from '../lib/shell-writes.mjs';
+import { judgeShellWrites, listShellWrites } from '../lib/shell-writes.mjs';
+import { applyUserRules } from '../lib/user-rules-gate.mjs';
 import { secretReason, protectedReason } from '../lib/write-rules.mjs';
 import { commandRulesText } from '../lib/heredoc-data.mjs';
 
@@ -161,7 +162,7 @@ const downloadPipedToShell = (cmd) => cmd.split('\n').some((line) => {
   return pipe !== -1 && SHELL_WORD.test(line.slice(pipe + 1));
 });
 
-// A write to Foundry's switchboard (.foundry/ itself, config.json, overrides.json, approvals.json)
+// A write to Foundry's switchboard (.foundry/ itself, config.json, overrides.json, approvals.json, rules.json)
 // is found by resolving each command's write targets, `cd` included: lib/switchboard-write.mjs.
 
 let sessionCwd = '';
@@ -171,7 +172,7 @@ const RULES = [
     id: 'foundry-config-write',
     // The session's cwd seeds the walk: Claude Code keeps a `cd .foundry` across Bash calls.
     test: (c) => writesSwitchboard(c, sessionCwd),
-    why: 'Writes Foundry\'s own configuration (.foundry/config.json, overrides.json or approvals.json, or the .foundry directory itself), which decides whether every gate is on and what it lets through. Change it yourself, in an editor or in a reviewed commit.',
+    why: 'Writes Foundry\'s own configuration (.foundry/config.json, overrides.json, approvals.json or rules.json, or the .foundry directory itself), which decides whether every gate is on and what it lets through. Change it yourself, in an editor or in a reviewed commit.',
   },
   {
     id: 'rm-recursive-force',
@@ -341,7 +342,7 @@ function escalateProtectedWrite() {
   decide('PreToolUse', 'deny',
     `Foundry gate \`protected-path\` blocked a shell command that skill \`${skill}\` injected while loading.\n${why}\n${CANNOT_PROMPT}\n\n${PROTECTED_OVERRIDE}`);
 }
-const finish = () => { escalateProtectedWrite(); noOpinion(); };
+const finish = () => { escalateProtectedWrite(); ownRules.finish(); noOpinion(); };
 // A rule with no entry in the twin table still runs its Bash test on the normalised text;
 // test/powershell-gate.test.mjs fails until the twin is written.
 const pwshTwin = (rule) => Boolean(PWSH_TWINS[rule.id]?.(text));
@@ -350,6 +351,16 @@ const hits = (rule) => (rule.test ? rule.test(text) : rule.re.test(normalised)) 
 // is an echo stage, and the exemption would otherwise let it through unread.
 const CONFIG_RULE = RULES.find((r) => r.id === 'foundry-config-write');
 const mentionOnly = tool === POWERSHELL ? isPwshMentionOnly(command) : isMentionOnly(text);
+// M98: the project's own rules (.foundry/rules.json). They only add a deny here or a note at the
+// very end (finish), so no built-in rule below is skipped. A command that only mentions things is
+// read without its quoted text, as it is for the rules above: a commit message is not a command.
+const ownRules = applyUserRules(policy, { tool, read: () => {
+  const lists = [...new Set([full, command])].map((reading) => listShellWrites(reading, { policy, stateRoot, cwd: sessionCwd, dialect }));
+  return {
+    command: mentionOnly && tool !== POWERSHELL ? [maskQuoted(text)] : [text, normalised],
+    writes: lists.flatMap((l) => l.writes), unchecked: lists.some((l) => l.unchecked),
+  };
+} });
 if (mentionOnly && !hits(CONFIG_RULE)) finish();
 for (const rule of mentionOnly ? [CONFIG_RULE] : RULES) {
   const hit = hits(rule);

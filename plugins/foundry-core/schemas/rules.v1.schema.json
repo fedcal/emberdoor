@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fedcal.github.io/foundry/schemas/rules.v1.schema.json",
+  "title": "Project rules",
+  "description": "A project's own rules, kept in .foundry/rules.json and applied by the write and shell gates. A rule can only stop or warn; it can never allow what a built-in gate stops. The fields each kind needs, and the globs that can never match, are checked in lib/user-rules.mjs.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "rules"],
+  "properties": {
+    "schema": { "const": "rules.v1" },
+    "producedBy": { "type": "string", "description": "who wrote the file, when a tool did" },
+    "mode": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{0,39}$",
+      "description": "The work mode that is on. Rules of kind mode that name it apply; absent means no mode is on."
+    },
+    "rules": {
+      "type": "array",
+      "maxItems": 200,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "kind", "action", "message", "reason"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,63}$", "description": "The gate reports and overrides it as rule:<id>." },
+          "kind": {
+            "type": "string",
+            "enum": ["path", "command", "content", "mode"],
+            "description": "path: a write to a file. command: a shell command. content: text a write adds. mode: every file write while a work mode is on."
+          },
+          "action": { "type": "string", "enum": ["block", "warn"], "description": "block: the call does not run. warn: it runs, and the message is added to the agent's context." },
+          "message": { "type": "string", "minLength": 1, "maxLength": 1000, "description": "What the agent is told, word for word." },
+          "reason": { "type": "string", "minLength": 1, "maxLength": 1000, "description": "Why the rule exists." },
+          "expires": { "type": "string", "format": "date", "description": "The last day the rule applies." },
+          "paths": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 50,
+            "items": { "type": "string", "minLength": 1, "maxLength": 300 },
+            "description": "Globs relative to the project. Required for path; optional for content, where absent means every file."
+          },
+          "except": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 50,
+            "items": { "type": "string", "minLength": 1, "maxLength": 300 },
+            "description": "Globs the rule leaves alone. For path, content and mode."
+          },
+          "pattern": { "type": "string", "minLength": 1, "maxLength": 1000, "description": "A JavaScript regular expression, tried line by line for ^ and $. Required for command and content." },
+          "ignoreCase": { "type": "boolean" },
+          "onTimeout": { "type": "string", "enum": ["block", "report"], "description": "What to do when the pattern exceeds its time limit. Absent: block for a block rule, report for a warn rule." },
+          "mode": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,39}$", "description": "Required for kind mode: the work mode the rule belongs to." },
+          "examples": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "What proves the rule: file paths for path and mode, commands for command, text for content. `foundry rules check` runs them.",
+            "properties": {
+              "stops": { "type": "array", "minItems": 1, "maxItems": 50, "items": { "type": "string", "minLength": 1, "maxLength": 4000 } },
+              "passes": { "type": "array", "minItems": 1, "maxItems": 50, "items": { "type": "string", "minLength": 1, "maxLength": 4000 } }
+            }
+          }
+        }
+      }
+    }
+  }
+}

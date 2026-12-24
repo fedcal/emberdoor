@@ -19,6 +19,7 @@ import {
 } from '../lib/foundry.mjs';
 import { gateRuntimeBlock } from '../lib/preflight.mjs';
 import { isKnown, sessionDirName } from '../lib/read-ledger.mjs';
+import { applyUserRules } from '../lib/user-rules-gate.mjs';
 import {
   SWITCHBOARD, writeNames, secretExempt, findSecret, secretReason, protectedGlob, protectedReason, switchboardReason,
 } from '../lib/write-rules.mjs';
@@ -94,8 +95,17 @@ if (cfg.secretScan && content && !secretExempt(where)) {
   }
 }
 
+// M98: the project's own rules (.foundry/rules.json). A block rule denies here, ahead of the
+// questions below, because a person's yes to a question must not carry a write the project blocks.
+const replaced = [tool === 'Edit' ? ti.old_string : '', ...(editEntries || []).map((e) => e.old_string)].filter((v) => typeof v === 'string').join('\n');
+const ownRules = applyUserRules(policy, {
+  tool: tool || 'Write',
+  configuration: names.some((n) => SWITCHBOARD.test(n)) || SWITCHBOARD.test(file),
+  read: () => ({ writes: [{ ...where, added: content, replaced }] }),
+});
+
 // Foundry's switchboard: config.json decides whether every gate is on, overrides.json switches a
-// rule off, approvals.json satisfies the two-person rule. Each is in DEFAULT_PROTECTED_PATHS, but a
+// rule off, rules.json holds the project's own rules, approvals.json satisfies the two-person rule. Each is in DEFAULT_PROTECTED_PATHS, but a
 // project's own protectedPaths replaces that list and an override for `protected-path` would
 // silence it, so they are checked here on their own: always asked, never overridable.
 if (names.some((n) => SWITCHBOARD.test(n)) || SWITCHBOARD.test(file)) {
@@ -121,4 +131,5 @@ if (cfg.readBeforeWrite !== false && sessionDirName(input.session_id)) {
       `Read the file first, or confirm the overwrite. To switch this check off for a while, add an expiring override for the gate \`read-before-write\` in .foundry/overrides.json.`);
   }
 }
+ownRules.finish();
 noOpinion();

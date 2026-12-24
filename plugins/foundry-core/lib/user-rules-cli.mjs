@@ -1,0 +1,187 @@
+/**
+ * `foundry rules` and the rows of `foundry gates report --rules` (ROADMAP M98).
+ *
+ *   foundry rules check     can the file be applied, and does each rule do what its examples say?
+ *   foundry rules list      the rules in plain words, and which are in force today
+ *   foundry rules example   a valid starting file on standard output
+ *
+ * Exit codes follow the check convention: 0 every rule holds, 1 findings, 2 could not measure (no
+ * file, or one that cannot be read). Reads only; the file is changed by a person, or by an agent
+ * whose change a person confirms.
+ */
+import path from 'node:path';
+import { policyChain } from './foundry.mjs';
+import { gatesCommand, readGateLog, RULE_ID } from './gates-report.mjs';
+import { RULES_PLACE, readRulesFile, rulesFileOf, expired, exampleFailures } from './user-rules.mjs';
+
+const USAGE = 'usage: foundry rules check|list [--file <path>] [--on YYYY-MM-DD] [--json] | example';
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+
+/** The starting file: one rule of each kind, each with an example that stops and one that passes. */
+export const EXAMPLE = Object.freeze({
+  schema: 'rules.v1',
+  rules: [
+    {
+      id: 'no-generated-edits', kind: 'path', action: 'block', paths: ['generated/**'],
+      message: 'Files under generated/ are written by the build. Change the source and run the build.',
+      reason: 'A hand edit is lost at the next build.',
+      examples: { stops: ['generated/client.ts'], passes: ['src/client.ts'] },
+    },
+    {
+      id: 'no-publish', kind: 'command', action: 'block', pattern: '\\bnpm\\s+publish\\b',
+      message: 'Publishing is done by the release workflow, not from a session.',
+      reason: 'A package version cannot be taken back.',
+      examples: { stops: ['npm publish --access public'], passes: ['npm pack'] },
+    },
+    {
+      id: 'no-console-log', kind: 'content', action: 'warn', paths: ['src/**'], except: ['src/**/*.test.js'], pattern: '\\bconsole\\.log\\(',
+      message: 'Use the logger in place of console.log in src/.',
+      reason: 'Console output is not collected in production.',
+      examples: { stops: ['console.log(total)'], passes: ['logger.info(total)'] },
+    },
+    {
+      id: 'review-writes-nothing', kind: 'mode', mode: 'review', action: 'block', except: ['docs/reviews/**'],
+      message: 'The project is in review mode: read, and write only under docs/reviews/. A person leaves the mode by removing "mode" from .foundry/rules.json.',
+      reason: 'A review that edits the code reviews its own work.',
+      examples: { stops: ['src/app.js'], passes: ['docs/reviews/2026-01.md'] },
+    },
+  ],
+});
+
+function parse(args) {
+  const [sub, ...rest] = args;
+  const opt = { sub, json: false, file: null, on: undefined };
+  if (!['check', 'list', 'example'].includes(sub)) return null;
+  for (let i = 0; i < rest.length; i += 1) {
+    if (rest[i] === '--json') opt.json = true;
+    else if (rest[i] === '--file' && rest[i + 1]) { i += 1; opt.file = rest[i]; }
+    else if (rest[i] === '--on' && DAY.test(rest[i + 1] ?? '') && !Number.isNaN(Date.parse(rest[i + 1]))) { i += 1; opt.on = rest[i]; }
+    else return null;
+  }
+  return opt;
+}
+
+const short = (text) => { const one = String(text).replace(/\s+/g, ' '); return one.length > 80 ? `${one.slice(0, 77)}...` : one; };
+
+/** The findings of one file that can be applied, and what is worth knowing without being wrong. */
+function examine({ rules }, on) {
+  const findings = rules.flatMap((rule) => [
+    ...(expired(rule, on) ? [{ rule: rule.id, kind: 'rule-expired', message: `it stopped applying after ${rule.expires}; renew the date or remove the rule` }] : []),
+    ...exampleFailures(rule).map(({ example, wanted, got }) => (got === 'timeout'
+      ? { rule: rule.id, kind: 'pattern-too-slow', message: `the pattern ran out of time on its example "${short(example)}"` }
+      : { rule: rule.id, kind: 'example-does-not-hold', message: wanted === 'stops' ? `it does not match "${short(example)}", which it should stop` : `it matches "${short(example)}", which it should let pass` })),
+  ]);
+  const notes = rules.filter((r) => !r.examples?.stops || !r.examples?.passes)
+    .map((r) => ({ rule: r.id, message: 'it has no example that stops and one that passes, so nothing here shows that it works' }));
+  return { findings, notes };
+}
+
+/** `{ code, status, findings, notes }` for one file as readRulesFile returned it. */
+export function checkRules(read, on) {
+  if (read.state === 'absent' || read.state === 'unreadable') return { code: 2, status: 'could-not-measure', reasons: read.state === 'absent' ? ['there is no such file'] : read.problems, findings: [], notes: [] };
+  if (read.state === 'invalid') return { code: 1, status: 'findings', findings: read.problems.map((message) => ({ rule: null, kind: 'cannot-be-applied', message })), notes: [] };
+  const { findings, notes } = examine(read, on);
+  return { code: findings.length ? 1 : 0, status: findings.length ? 'findings' : 'clean', findings, notes };
+}
+
+const describe = (rule, mode, on) => {
+  const does = rule.action === 'block' ? 'blocks' : 'warns about';
+  const files = rule.paths ? ` in ${rule.paths.join(', ')}` : '';
+  const except = rule.except ? `, except ${rule.except.join(', ')}` : '';
+  const what = {
+    path: () => `writes to ${rule.paths.join(', ')}${except}`,
+    command: () => `shell commands that match /${rule.pattern}/${rule.ignoreCase ? 'i' : ''}`,
+    content: () => `new text that matches /${rule.pattern}/${rule.ignoreCase ? 'i' : ''}${files}${except}`,
+    mode: () => `every file write while the mode is "${rule.mode}"${except}`,
+  }[rule.kind]();
+  const state = expired(rule, on) ? `not in force: expired on ${rule.expires}`
+    : rule.kind === 'mode' && rule.mode !== mode ? `not in force: the mode is ${mode ? `"${mode}"` : 'not set'}`
+      : `in force${rule.expires ? ` until ${rule.expires}` : ''}`;
+  return { id: rule.id, does: `${does} ${what}`, state };
+};
+
+const BOUNDARY = 'A rule reads the call an agent makes. A program that the call starts, and a command put together while it runs, are not seen.';
+
+/** Run `foundry rules <args>` and return the exit code. */
+export function rulesCommand(args, { root, out = console.log, errOut = console.error } = {}) {
+  const opt = parse(args);
+  if (!opt) { errOut(USAGE); return 1; }
+  if (opt.sub === 'example') { out(JSON.stringify(EXAMPLE, null, 2)); return 0; }
+  const governing = policyChain(root).map(rulesFileOf);
+  const files = opt.file ? [path.resolve(opt.file)] : governing.length ? governing : [rulesFileOf(root)];
+  // Several governing directories: a directory without a file adds nothing, unless none has one.
+  const all = files.map((file) => ({ file, read: readRulesFile(file) }));
+  const present = all.filter(({ read }) => read.state !== 'absent');
+  const shown = present.length ? present : all.slice(0, 1);
+  const name = (file) => path.relative(root, file).split(path.sep).join('/') || file;
+  const results = shown.map(({ file, read }) => ({ file: name(file), ...checkRules(read, opt.on), rules: read.rules.map((r) => describe(r, read.mode, opt.on)) }));
+  const codes = opt.sub === 'check' ? results.map((r) => r.code) : results.map((r) => (r.rules.length || r.code === 0 ? 0 : r.code));
+  const code = codes.includes(2) ? 2 : Math.max(...codes);
+  if (opt.json) { out(JSON.stringify({ command: `rules ${opt.sub}`, code, files: results, boundary: BOUNDARY }, null, 2)); return code; }
+  for (const r of results) {
+    if (r.status === 'could-not-measure') { out(`could-not-measure: ${r.file}: ${r.reasons.join('; ')}\nStart one with: foundry rules example > ${RULES_PLACE}`); continue; }
+    if (opt.sub === 'list') r.rules.forEach((d) => out(`${d.id}\n  ${d.does}\n  ${d.state}`));
+    if (opt.sub === 'check' || !r.rules.length) {
+      r.findings.forEach((f) => out(`${r.file}: ${f.rule ? `rule "${f.rule}": ` : ''}${f.message}  [${f.kind}]`));
+      r.notes.forEach((n) => out(`note: rule "${n.rule}": ${n.message}`));
+      out(`${r.file}: ${r.rules.length} rule(s), ${r.findings.length} finding(s)`);
+      if (r.findings.some((f) => f.kind === 'cannot-be-applied')) out('While the file cannot be applied, the gates deny every write and every shell command.');
+    }
+  }
+  out(BOUNDARY);
+  return code;
+}
+
+/** `foundry doctor` lines: nothing without a file, a failure when one cannot be applied. */
+export function doctorRulesChecks(root) {
+  return policyChain(root).map(rulesFileOf).map((file) => ({ file, read: readRulesFile(file) })).filter(({ read }) => read.state !== 'absent').map(({ file, read }) => {
+    const label = `project rules: ${path.relative(root, file).split(path.sep).join('/')}`;
+    if (read.state !== 'ok') return { status: 'fail', label: `${label} cannot be applied, so the gates deny every write and every shell command`, detail: read.problems.join('\n') };
+    const { findings } = checkRules(read);
+    if (findings.length) return { status: 'fail', label: `${label}: ${findings.length} finding(s)`, detail: findings.map((f) => `rule "${f.rule}": ${f.message}`).join('\n') };
+    return { status: 'ok', label: `${label}: ${read.rules.length} rule(s)`, detail: '' };
+  });
+}
+
+/* -------------------------------------------------------- gates report --rules */
+
+const COLUMNS = Object.freeze({ gate_blocked: 'blocked', gate_warned: 'warned', gate_override_used: 'overrideUsed' });
+
+/** Counts per rule of the current rules files. An id that no current rule has is counted, not shown. */
+export function countRuleEvents(lines, ids) {
+  const zero = () => ({ blocked: 0, warned: 0, overrideUsed: 0 });
+  const known = new Map([...ids].sort().map((id) => [id, zero()]));
+  let former = 0;
+  for (const line of lines) {
+    let event;
+    try { event = JSON.parse(line); } catch { continue; }
+    const column = typeof event?.kind === 'string' && Object.hasOwn(COLUMNS, event.kind) ? COLUMNS[event.kind] : null;
+    if (!column || typeof event.gate !== 'string' || !event.gate.startsWith('rule:') || !RULE_ID.test(event.gate)) continue;
+    const row = known.get(event.gate.slice('rule:'.length));
+    if (row) row[column] += 1; else former += 1;
+  }
+  return { rules: [...known].map(([id, counts]) => ({ id: `rule:${id}`, ...counts })), former };
+}
+
+/**
+ * `foundry gates report`, with `--rules` adding one row per project rule. The plain report is made
+ * to be pasted into a public issue and prints built-in ids only; a rule id is the project's own
+ * words, so it is printed on request and with that said.
+ */
+export function gatesWithRulesCommand(args, opts) {
+  const { root, out = console.log } = opts;
+  if (!args.includes('--rules')) return gatesCommand(args, opts);
+  let text = '';
+  const code = gatesCommand(args.filter((a) => a !== '--rules'), { ...opts, out: (t) => { text = t; } });
+  if (code !== 0) { if (text) out(text); return code; }
+  const ids = policyChain(root).flatMap((dir) => readRulesFile(rulesFileOf(dir)).rules.map((r) => r.id));
+  const log = readGateLog(root);
+  const { rules, former } = countRuleEvents(log.ok ? log.lines : [], new Set(ids));
+  if (args.includes('--json')) { out(JSON.stringify({ ...JSON.parse(text), projectRules: rules, formerRuleEvents: former }, null, 2)); return code; }
+  const width = Math.max(12, ...rules.map((r) => r.id.length)) + 2;
+  out([text, '', 'Project rules. The ids are your own words: read them before you share this.',
+    `${'rule'.padEnd(width)}blocked  warned  override-used`,
+    ...rules.map((r) => `${r.id.padEnd(width)}${String(r.blocked).padStart(7)}  ${String(r.warned).padStart(6)}  ${String(r.overrideUsed).padStart(13)}`),
+    `events of rules no longer in the file: ${former}`].join('\n'));
+  return code;
+}

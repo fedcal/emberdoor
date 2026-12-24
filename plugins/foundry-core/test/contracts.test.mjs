@@ -143,6 +143,15 @@ const VALID = {
     changes: [{ date: '2027-01-01', description: 'Fixture change.', source: 'https://example.test/c', sourceDate: '2026-11-30' }],
     rateTableSource: { kind: 'authority', ref: 'https://example.test/rates', effectiveFrom: '2026-01-01', effectiveTo: null },
   },
+  'rules.v1': {
+    schema: 'rules.v1', producedBy: 'test-agent', mode: 'review',
+    rules: [
+      { id: 'no-generated', kind: 'path', action: 'block', message: 'Change the source.', reason: 'The build rewrites it.', expires: '2027-01-01', paths: ['generated/**'], except: ['generated/README.md'], examples: { stops: ['generated/a.ts'], passes: ['src/a.ts'] } },
+      { id: 'no-publish', kind: 'command', action: 'block', message: 'The workflow publishes.', reason: 'It cannot be undone.', pattern: 'npm publish', ignoreCase: true, onTimeout: 'report' },
+      { id: 'no-console', kind: 'content', action: 'warn', message: 'Use the logger.', reason: 'Nobody reads it.', pattern: 'console' },
+      { id: 'review-only', kind: 'mode', action: 'block', message: 'Read only.', reason: 'Reviewing.', mode: 'review' },
+    ],
+  },
   'strike.v1': {
     schema: 'strike.v1', producedBy: 'solution-architect.strike', agent: 'solution-architect', effort: 'high',
     mode: 'scan', class: 'complicated', why: 'highest reversibility, the criterion the driver set',
@@ -312,6 +321,14 @@ const INVALID = {
     ['change without source', (d) => ({ ...d, changes: [without(d.changes[0], 'source')] }), 'missing required property "source"'],
     ['watch without checkedOn', (d) => ({ ...d, pack: { ...d.pack, watch: { stage: 'x' } } }), 'missing required property "checkedOn"'],
     ['unexpected top-level property', (d) => ({ ...d, rates: [] }), 'unexpected property "rates"'],
+  ],
+  'rules.v1': [
+    ['missing rules', (d) => without(d, 'rules'), 'missing required property "rules"'],
+    ['an action that allows', (d) => ({ ...d, rules: [{ ...d.rules[0], action: 'allow' }] }), '#/rules/0/action: must be one of'],
+    ['an unknown kind', (d) => ({ ...d, rules: [{ ...d.rules[0], kind: 'prompt' }] }), '#/rules/0/kind: must be one of'],
+    ['a rule with no reason', (d) => ({ ...d, rules: [without(d.rules[0], 'reason')] }), 'missing required property "reason"'],
+    ['an id that is not a slug', (d) => ({ ...d, rules: [{ ...d.rules[0], id: 'No Generated' }] }), '#/rules/0/id: does not match'],
+    ['expires is not a date', (d) => ({ ...d, rules: [{ ...d.rules[0], expires: 'soon' }] }), 'is not a valid date'],
   ],
   'strike.v1': [
     ['missing mode', (d) => without(d, 'mode'), 'missing required property "mode"'],

@@ -33,7 +33,8 @@ import { listCandidates } from '../lib/corrections.mjs';
 import { ingestUsageFile, readEvents, summarizeUsage } from '../lib/usage.mjs';
 import { enabledPluginNames as enabledPluginsIn } from '../lib/plugins.mjs';
 import { packsCommand } from '../lib/packs-cli.mjs';
-import { gatesCommand } from '../lib/gates-report.mjs';
+import { securityCommand, doctorSecurityCheck } from '../lib/security-view.mjs';
+import { rulesCommand, gatesWithRulesCommand, doctorRulesChecks } from '../lib/user-rules-cli.mjs';
 import {
   loadRegistry, loadClasses, readAgentDirs, defaultAgentDirs, readSettings, auditModels, isoToday, REGISTRY_FILE, CLASSES_FILE,
   ADVERSARIAL_CLASS,
@@ -71,7 +72,9 @@ const commands = {
   models,
   runbooks,
   packs: async (args) => { process.exitCode = await packsCommand(args, { root: ROOT }); },
-  gates: (args) => { process.exitCode = gatesCommand(args, { root: ROOT }); },
+  gates: (args) => { process.exitCode = gatesWithRulesCommand(args, { root: ROOT }); },
+  security: (args) => { process.exitCode = securityCommand(args, { root: ROOT }); },
+  rules: (args) => { process.exitCode = rulesCommand(args, { root: ROOT }); },
   validateCmd,
   profile,
   uninstall: () => installRecord('uninstall'),
@@ -207,6 +210,8 @@ async function doctor() {
 
   // M16 / M68: the active scale, what it drives, and every model override in effect.
   checks.push(...scaleChecks(cfg));
+  checks.push(doctorSecurityCheck(ROOT)); // M97: what each category does now
+  checks.push(...doctorRulesChecks(ROOT)); // M98: .foundry/rules.json, when there is one
 
   const facts = activeFacts(ROOT);
   const all = listFacts(ROOT);
@@ -1060,6 +1065,16 @@ function help() {
   foundry gates report          count blocked, escalated and overridden gate events per built-in gate id
                                 from the local metrics log: counts and ids only, nothing is transmitted
                                 (exit 0 measured, 2 could-not-measure) [--json]
+                                [--rules] adds one row per rule of .foundry/rules.json, by its id
+  foundry security              what the gates deny, ask and miss in this project, one line per
+                                category (exit 0 printed, 1 a security key nobody reads is set,
+                                2 could-not-measure) [--table] every level, labelled enforced,
+                                partial or advisory  [--explain <category>]  [--json]
+  foundry rules check           can .foundry/rules.json be applied, and does each rule do what its
+                                examples say (exit 0 yes, 1 findings, 2 could-not-measure)
+                                [--file <path>] [--on YYYY-MM-DD] [--json]
+  foundry rules list            the project's own rules in plain words, and which are in force
+  foundry rules example         a valid rules file to start from, on standard output
   foundry packs [list]          every pack the kernel loader reads from enabled plugins
   foundry packs show <ref>      one resolved pack as JSON [--profile <file>] [--control <id>]
   foundry packs check <ref>     run its checks[] into check-result.v1 (exit 0 clean, 1 failed,

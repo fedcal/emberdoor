@@ -27,8 +27,8 @@ import { SECRETS, DOCUMENTED_EXAMPLES } from './secrets.mjs';
 export const FOLD_CASE = process.platform === 'darwin' || process.platform === 'win32';
 
 // Foundry's switchboard: config.json decides whether every gate is on, overrides.json switches a
-// rule off, approvals.json satisfies the two-person rule.
-export const SWITCHBOARD = /(^|[\\/])\.foundry[\\/]+(?:config|overrides|approvals)\.json$/i;
+// rule off, approvals.json satisfies the two-person rule, rules.json holds the project's own rules.
+export const SWITCHBOARD = /(^|[\\/])\.foundry[\\/]+(?:config|overrides|approvals|rules)\.json$/i;
 
 const EXAMPLE_FILE = /\.(example|sample|template)$/;
 const MAX_SYMLINK_HOPS = 40;

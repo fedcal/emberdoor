@@ -1,0 +1,118 @@
+/**
+ * The project's own rules inside the write gate and the shell gate (ROADMAP M98).
+ *
+ * `applyUserRules()` is called once by hooks/guard-write.mjs and hooks/guard-bash.mjs, after the
+ * off-switches, the unreadable-input check and the credential check. It denies at once when a
+ * `block` rule matches or when a rules file cannot be applied, and otherwise returns `finish()`,
+ * which the gate calls last, just before "no opinion".
+ *
+ * The order is the safety property. A `warn` rule lets the call run and adds a note, and answering
+ * the hook ends it: a note sent early would skip every built-in check after it. So nothing but a
+ * deny leaves this module before `finish()`.
+ *
+ * `enforcement: "warn"` softens the built-in shell rules, not these: a rule carries its own action.
+ * `enforcement: "off"` never reaches this module. An active override for `rule:<id>` releases one
+ * rule, with the same reason and expiry as for a built-in gate.
+ */
+import os from 'node:os';
+import path from 'node:path';
+import { decide, addContext, recordMetric, policyOverride } from './foundry.mjs';
+import { RULES_PLACE, rulesFileOf, rulesInForce, matchWrite, matchCommand, outcomeOf, patternClock } from './user-rules.mjs';
+
+const NOTHING = Object.freeze({ finish() {} });
+const MAX_NOTES = 10;
+const MAX_PROBLEMS = 5;
+
+const posix = (p) => p.replace(/\\/g, '/');
+const under = (dir, file) => { const rel = path.relative(dir, file); return rel !== '' && !rel.startsWith('..') && !path.isAbsolute(rel); };
+
+/** A target outside the project and inside the system's temporary folder: a mode leaves it alone. */
+const isTemporary = ({ target, names }) => names.every((n) => n.startsWith('..') || path.isAbsolute(n))
+  && [os.tmpdir(), '/tmp', '/private/tmp'].some((dir) => under(posix(dir), posix(target)));
+
+const overrideText = (id) =>
+  `If this has to go through once, a person can add an expiring override to .foundry/overrides.json:\n` +
+  `{"overrides":[{"gate":"rule:${id}","reason":"<why>","expires":"<YYYY-MM-DD>"}]}`;
+
+/** The words of the rule, marked as the project's: they are not Foundry's own. */
+const inItsWords = (rule) => `A rule of this project (${RULES_PLACE}) says: ${rule.message}\nIts reason: ${rule.reason}`;
+
+function denyBroken({ root, top }, broken, tool) {
+  const lines = broken.flatMap((b) => b.problems.slice(0, MAX_PROBLEMS).map((p) => `- ${path.relative(top, b.file) || b.file}: ${p}`));
+  recordMetric(root, { kind: 'gate_blocked', gate: 'unreadable-input', hook: 'user-rules', tool });
+  decide('PreToolUse', 'deny',
+    `Foundry denied this call because the project's rules file cannot be applied, so nothing shows that the call keeps the rules in it.\n${lines.join('\n')}\n` +
+    'A person corrects the file in an editor, or you propose the correction with the Edit tool and they confirm it. `foundry rules check` prints every problem.');
+}
+
+/**
+ * @param {object} policy  from gatePolicy()
+ * @param {{ tool: string, configuration?: boolean, read: () => { command?: string[], unchecked?: boolean,
+ *           writes: { target: string, rel: string, names: string[], added: string, replaced?: string, unnamed?: boolean }[] } }} call
+ *        `read` lists what the call does, and runs only in a project that has rules. `command`: the
+ *        spellings of a shell command. `unnamed`: the target is only known at run time. `unchecked`:
+ *        the command writes more files than the gate can list. `configuration`: the target is a file
+ *        of Foundry's own configuration, which a person confirms later in the gate, so a broken
+ *        rules file does not stand in the way of its own correction.
+ */
+export function applyUserRules(policy, { tool, read, configuration = false }) {
+  const { rules, broken } = rulesInForce(policy.chain.map(rulesFileOf));
+  if (broken.length) {
+    if (configuration) return NOTHING;
+    denyBroken(policy, broken, tool);
+  }
+  if (!rules.length) return NOTHING;
+
+  const { root } = policy;
+  const { command = [], writes, unchecked = false } = read();
+  const clock = patternClock();
+  const notes = [];
+  // Every block is looked for before any note is kept, so a match later in the file still denies.
+  for (const rule of rules) {
+    const found = firstMatch(rule, { command, writes }, clock);
+    if (!found) continue;
+    const gate = `rule:${rule.id}`;
+    const override = policyOverride(policy, gate);
+    if (override) { recordMetric(root, { kind: 'gate_override_used', gate: `rule:${rule.id}`, reason: override.reason }); continue; }
+    const file = found.write && !found.write.unnamed ? { file: found.write.rel } : {};
+    const outcome = outcomeOf(rule, found.answer);
+    if (outcome === 'block') {
+      recordMetric(root, { kind: 'gate_blocked', gate: `rule:${rule.id}`, tool, ...file });
+      const what = found.write ? (found.write.unnamed ? 'this write' : `this write to \`${found.write.rel}\``) : 'this command';
+      const why = found.answer === 'timeout' ? 'Its pattern ran out of time on this text, and the rule blocks what it could not check.\n' : '';
+      decide('PreToolUse', 'deny', `Foundry gate \`${gate}\` blocked ${what}.\n${why}${inItsWords(rule)}\n\n${overrideText(rule.id)}`);
+    }
+    notes.push({ gate, file, text: outcome === 'warn'
+      ? `Foundry gate \`${gate}\` let this call run and has a note about it.\n${inItsWords(rule)}`
+      : `Foundry gate \`${gate}\` could not check this call: the pattern of the rule ran out of time.` });
+  }
+
+  const unseen = unchecked && rules.some((r) => (r.kind === 'path' || r.kind === 'mode') && r.action === 'block');
+  return {
+    finish() {
+      if (unseen) {
+        recordMetric(root, { kind: 'gate_escalated', gate: 'protected-path', tool });
+        decide('PreToolUse', 'ask', `This command writes more files than the gate can list, so nothing shows that it keeps the rules in ${RULES_PLACE}. Confirm that it does.`);
+      }
+      if (!notes.length) return;
+      for (const n of notes) recordMetric(root, { kind: 'gate_warned', gate: n.gate, tool, ...n.file });
+      addContext('PreToolUse', notes.slice(0, MAX_NOTES).map((n) => n.text).join('\n\n'));
+    },
+  };
+}
+
+/** The first thing in the call that `rule` matches, a block-worthy hit before a timeout. */
+function firstMatch(rule, { command, writes }, clock) {
+  if (rule.kind === 'command') {
+    const answer = command.length ? matchCommand(rule, command, clock) : null;
+    return answer && { answer };
+  }
+  let timedOut = null;
+  for (const write of writes) {
+    if (rule.kind === 'mode' && !write.unnamed && isTemporary(write)) continue;
+    const answer = matchWrite(rule, { names: write.unnamed ? [] : write.names, added: write.added, replaced: write.replaced }, clock);
+    if (answer === 'hit') return { answer, write };
+    if (answer) timedOut ??= { answer, write };
+  }
+  return timedOut;
+}
