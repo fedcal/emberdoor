@@ -3,7 +3,7 @@ title: command-too-long
 description: "Denies a Bash or PowerShell command longer than 100000 characters without checking it."
 sidebar:
   order: 11
-last_reviewed: "2026-12-18"
+last_reviewed: "2026-12-24"
 ---
 
 Denies a Bash or PowerShell command longer than 100000 characters without checking it.

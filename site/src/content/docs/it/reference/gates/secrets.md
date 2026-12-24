@@ -3,7 +3,7 @@ title: secrets
 description: "Nega una Write, Edit o NotebookEdit con una credenziale in uno di dieci formati, e un comando di shell che ne scrive una in linea in un file."
 sidebar:
   order: 14
-last_reviewed: "2026-12-18"
+last_reviewed: "2026-12-24"
 ---
 
 Nega una Write, Edit o NotebookEdit con una credenziale in uno di dieci formati, e un comando di shell che ne scrive una in linea in un file.

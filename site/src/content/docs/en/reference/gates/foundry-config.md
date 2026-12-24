@@ -3,7 +3,7 @@ title: foundry-config
 description: "Always asks before a Write, Edit or NotebookEdit touches a Foundry configuration file, in .foundry/ or outside the project."
 sidebar:
   order: 17
-last_reviewed: "2026-12-18"
+last_reviewed: "2026-12-24"
 ---
 
 Always asks before a Write, Edit or NotebookEdit touches a Foundry configuration file, in `.foundry/` or outside the project.
