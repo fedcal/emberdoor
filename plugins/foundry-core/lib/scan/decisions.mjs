@@ -13,6 +13,7 @@ import { safe } from './safe-text.mjs';
 
 const DAY = 86_400_000;
 export const MAX_DAYS = 180;
+export const CREDENTIAL_MAX_DAYS = 90;
 export const FORMAT = 2;
 const isDate = (v) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v));
 const text = (v) => typeof v === 'string' && v.trim().length > 0;
@@ -47,11 +48,13 @@ export function loadConfig(file, { today, required = false }) {
   must(c.disable === undefined || (Array.isArray(c.disable) && c.disable.every(object)), file, 'disable is a list of entries');
   for (const d of c.disable ?? []) {
     must(ids.has(d.rule), file, `disable names an unknown rule ${d.rule}`);
+    must(d.rule !== 'secret-literal', file, 'secret-literal cannot be disabled; accept one value in a suppression');
     must(text(d.reason) && isDate(d.expires), file, `disable of ${d.rule} needs a reason and an expires date`);
     must(d.expires <= limit, file, `disable of ${d.rule} expires more than ${MAX_DAYS} days ahead`);
   }
   must(c.severity === undefined || object(c.severity), file, 'severity is an object of rule ids');
   for (const [id, v] of Object.entries(c.severity ?? {})) {
+    must(id !== 'secret-literal', file, 'the severity of secret-literal cannot be changed');
     const level = typeof v === 'string' ? v : v?.level;
     must(ids.has(id) && SEVERITIES.includes(level), file, `severity of ${id} is not valid`);
     if (rank(level) <= rank(ids.get(id).severity)) continue;
@@ -84,20 +87,26 @@ export function loadSuppressions(file, { today, maxDays = MAX_DAYS, required = f
   const limit = after(today, maxDays);
   for (const e of s.entries) {
     must(text(e?.ruleId) && text(e.reason) && text(e.owner) && isDate(e.expires), file, 'each entry needs ruleId, reason, owner and expires');
-    must(e.ruleId !== 'secret-literal', file, 'a credential finding is never accepted: remove the value');
-    must(text(e.fingerprint), file, `the entry for ${e.ruleId} has no fingerprint; a path alone would accept any later content`);
+    if (e.ruleId === 'secret-literal') {
+      must(text(e.path) && text(e.detector) && /^[0-9a-f]{64}$/.test(e.digest), file, 'a credential is never accepted by fingerprint: the entry names path, detector and the digest of the value, as the report gives them');
+      must(e.expires <= after(today, CREDENTIAL_MAX_DAYS), file, `a credential entry expires at most ${CREDENTIAL_MAX_DAYS} days ahead`);
+    } else must(text(e.fingerprint), file, `the entry for ${e.ruleId} has no fingerprint; a path alone would accept any later content`);
     must(e.expires <= limit, file, `the entry for ${e.ruleId} expires more than ${maxDays} days ahead`);
   }
   return s.entries;
 }
 
-const covers = (e, f) => e.ruleId === f.ruleId && e.fingerprint === f.fingerprint && (e.path === undefined || e.path === f.path);
+const covers = (e, f) => e.ruleId === f.ruleId && (f.ruleId === 'secret-literal'
+  // The finding carries `acceptance` only for a value in a test or example folder.
+  ? Boolean(f.acceptance) && e.path === f.path && e.detector === f.acceptance.detector && e.digest === f.acceptance.digest
+  : e.fingerprint === f.fingerprint && (e.path === undefined || e.path === f.path));
 
 /** The suppression or baseline entry that accepts a finding, if any. */
 export function accepted(finding, { suppressions, baseline, today }) {
-  if (finding.ruleId === 'secret-literal') return null;
   const entry = suppressions.find((e) => covers(e, finding) && e.expires >= today);
   if (entry) return { status: 'suppressed', suppression: { reason: safe(entry.reason), owner: safe(entry.owner), expires: entry.expires } };
+  // Never by the baseline: a list written in one go accepts no credential.
+  if (finding.ruleId === 'secret-literal') return null;
   const known = baseline?.entries.find((e) => e.fingerprint === finding.fingerprint);
   return known ? { status: 'baselined', firstSeen: safe(known.firstSeen ?? baseline.created ?? '') } : null;
 }

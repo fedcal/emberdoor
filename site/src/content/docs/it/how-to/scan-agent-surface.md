@@ -23,12 +23,28 @@ e i plugin abilitati. Ogni rilievo indica il livello, il file e la riga, e dice 
 
 | Uscita | Significato |
 |---|---|
-| 0 | Nessun rilievo pari o superiore alla soglia, e tutto ciò che rientra nell'ambito è stato letto e valutato |
+| 0 | Nessuno schema noto trovato pari o superiore alla soglia, e nulla di ciò che è stato incontrato è rimasto non letto. Non dice che l'albero sia sicuro |
 | 1 | Almeno un rilievo pari o superiore alla soglia, anche se altro non è leggibile |
 | 2 | Nulla pari o superiore alla soglia, ma qualcosa è stato saltato, è illeggibile o fuori portata, ed è indicato per nome; oppure non c'era alcuna configurazione di agente; oppure l'analisi non è potuta girare |
 
 `--scope user` o `--scope project` restringe l'analisi. `--fail-on medium` abbassa la soglia, che di
 norma è `high`. Una regola euristica non cambia mai il codice di uscita.
+
+### Che cosa conta il rapporto
+
+Ogni file e riferimento incontrato finisce in uno di tre stati, e il rapporto stampa quanti sono in
+ciascuno: **valutato** (è girato il giudizio adatto al suo uso), **non valutato** (identificato, con il
+motivo, ed elencato per estensione) o **non letto**. Ciò che non è letto dà uscita 2, come un file non
+valutato che sia nominato da un'istruzione o da uno script, oppure che stia in una cartella di plugin o
+di agente e non sia un semplice tipo di dato o documento. Un file fuori da quelle cartelle che nessuno
+nomina è contato e non cambia il codice di uscita. Ogni limite dello scanner si dichiara quando è
+raggiunto, come un puntatore Git LFS, un sottomodulo non scaricato e il limite di tempo (20 secondi per
+un file, 120 in tutto).
+
+Un'analisi pulita termina con le parole `no known pattern found` (`no-known-pattern` in JSON), cioè
+nessuno schema noto trovato, e con i casi che nessuna regola copre. Lo stato di `--check-result` è `pass`
+e `--review` riporta `pass-with-comments`, perché quei formati sono fissati; entrambi riportano le stesse
+parole.
 
 ## Controlla qualcosa prima di installarlo
 
@@ -63,8 +79,10 @@ che cosa il rilievo consente. Non c'è un punteggio.
 ## Accetta i rilievi che hai valutato
 
 Un'accettazione è legata al contenuto accettato: un valore, la definizione di un server, oppure l'intero
-script o file di istruzioni, con l'impronta calcolata dopo aver tolto i segreti riconosciuti. Se il
-contenuto cambia, il rilievo torna.
+script o file di istruzioni. Dall'impronta restano fuori solo le righe vuote, gli spazi finali, i fine
+riga, i valori che un rilevatore di credenziali riconosce e le password scritte per esteso in un URL. Se
+cambia qualsiasi altra cosa, il rilievo torna. Un segreto breve scritto in altro modo fa quindi parte
+dell'impronta: tratta la baseline o il SARIF di un albero che ne contiene uno come tratti l'albero.
 
 - **Baseline.** `foundry scan --write-baseline` registra i rilievi di oggi in
   `.foundry/scan-baseline.json`. Nelle analisi successive passa
@@ -73,9 +91,12 @@ contenuto cambia, il rilievo torna.
   `--suppressions`. Ogni voce richiede `ruleId`, `fingerprint` (dal rapporto JSON), `reason`, `owner` ed
   `expires`, al massimo 180 giorni più avanti. Una voce con il solo percorso è rifiutata. Una voce
   scaduta smette di valere.
-- **Le credenziali non si accettano mai.** Dall'impronta di un segreto breve si potrebbe risalire al
-  segreto, quindi non c'è nulla di sicuro a cui legare l'accettazione. Togli il valore e richiamalo con
-  il nome di una variabile.
+- **Credenziali.** Mai con la baseline o con l'impronta del rilievo. Un solo valore in una cartella
+  `test`, `tests`, `fixtures`, `example` o `sample` si accetta con una soppressione con `ruleId`
+  `secret-literal`, `path`, `detector` e `digest` (gli ultimi tre li dà il rapporto), `owner`, `reason` ed
+  `expires` al massimo 90 giorni più avanti. Il digest è una derivazione di chiave lenta del valore; non
+  è offerto altrove, e una chiave privata non è ammessa. Il rilievo accettato resta stampato. `disable` e
+  `severity` rifiutano `secret-literal`.
 - **Configurazione.** `scan.json`, passato con `--config`, accetta `preset`, `disable` (ognuno con `rule`,
   `reason`, `expires`), `severity`, `failOn`, `exampleRoots`, `suppressionMaxDays` e
   `baselineMaxAgeDays`. Una gravità abbassata richiede `level`, `reason` ed `expires`. Nessuna voce può
@@ -102,8 +123,13 @@ Un file non valido ferma l'analisi con uscita 2 prima che giri qualsiasi regola.
 ## Usalo in CI
 
 ```bash
-foundry scan --scope project --baseline .foundry/scan-baseline.json --format sarif --out agent-surface.sarif
+foundry scan --path . --baseline "$RUNNER_TEMP/scan-baseline.json" --format sarif --out agent-surface.sarif
 ```
+
+Prendi la baseline da fuori l'albero analizzato, per esempio dal ramo di base, scritta in una cartella
+temporanea da un passo precedente. Una baseline dentro il candidato permette a una sola pull request di
+aggiungere insieme il rilievo e la sua accettazione.
+
 
 L'uscita è SARIF 2.1.0. Nei test non è convalidata con lo schema ufficiale, e non è stato provato alcun
 caricamento nella scansione del codice di GitHub. Un'esecuzione che non ha potuto misurare riporta
@@ -111,37 +137,61 @@ caricamento nella scansione del codice di GitHub. Un'esecuzione che non ha potut
 
 ## Che cosa non vede
 
-Un esito pulito non prova che il codice sia innocuo.
+Un esito pulito non prova che il codice sia innocuo. **Non usarlo, da solo, per decidere se un
+repository esterno può essere collegato a qualcosa.**
 
+- Le istruzioni in parole comuni, in qualsiasi lingua; il testo nascosto dalle parole o
+  dall'impaginazione; la maggior parte delle codifiche.
+- Persistenza, distruzione e impostazioni indebolite oltre le forme indicate da `--list-rules`: file di
+  avvio della shell, agenti di avvio, cron, avvio automatico e file dell'utente per lo strumento; `rm -r` o
+  `chmod -R 777` sulla cartella personale o sulla radice; `spctl` e `csrutil` disattivati;
+  `disableAllHooks`, `additionalDirectories` sulla cartella personale o sulla radice, `NODE_OPTIONS` che
+  carica un modulo, `sandbox.enabled` falso.
 - Le impostazioni gestite dall'amministratore e gli altri strumenti agentici.
-- Senza `--path`, i file `CLAUDE.md` nelle sottocartelle o sopra la radice del progetto. Analizza quegli
-  alberi con `--path`.
+- Senza `--path`, i file `CLAUDE.md` nelle sottocartelle o sopra la radice del progetto, e i file che
+  un'istruzione nomina.
 - Se una regola di negazione è davvero applicata nella modalità attiva.
 - Il codice di un server MCP che è un pacchetto, un'immagine, un indirizzo remoto o un programma
   installato fuori da ciò che si analizza, e le descrizioni dei suoi strumenti.
 - I programmi installati che un hook nomina, come `jq` o `git`. `make`, `npm run` e gli esecutori di
   pacchetti in un hook danno uscita 2.
 - Un comando o un indirizzo composto a pezzi o tenuto in una variabile; una libreria che le regole non
-  nominano; un file scaricato da uno script ed eseguito da un altro; le importazioni che non siano
-  relative e scritte per esteso.
-- I passaggi descritti a parole senza il comando. Le regole sulle frasi valgono solo per l'inglese.
+  nominano; un file scaricato da uno script ed eseguito da un altro; un'importazione non scritta per
+  esteso; un file nominato da codice che non sia uno script di shell.
 - Un commento in coda a una riga è letto come codice. Un commento su una riga a sé è ignorato negli
   script.
-- In un repository, i file fuori da `.claude`, `hooks` e dalle cartelle di plugin e skill sono letti solo
-  quando li raggiunge un hook, un server, un'importazione o un riferimento `@`.
-- `.git` non è mai letta. `node_modules` dà uscita 2 in un plugin e una nota altrove. Le copie di lavoro
-  degli agenti sono annotate.
-- Le immagini, i caratteri tipografici e i PDF riconosciuti sono identificati e non analizzati. Gli altri
-  contenuti binari, i file oltre 1 MB e le righe oltre 8 000 caratteri danno uscita 2.
+- `.git` e le copie di lavoro degli agenti non sono lette; un nome che porta in `.git` o in
+  `node_modules` dà uscita 2. `node_modules` dà uscita 2 in un plugin, compresi quelli di un marketplace,
+  e una nota altrove.
+- Immagini, caratteri tipografici e PDF non sono analizzati. Gli altri contenuti binari, i file oltre 1 MB
+  e le righe oltre 8 000 caratteri danno uscita 2.
 - Un'accettazione è legata al file o al valore che indica, non ai file che questo importa.
+- Il verdetto non è legato a un commit né a un'impronta dell'albero: l'albero può cambiare dopo l'analisi.
 - Un comando senza un vero indirizzo in un'istruzione, come `curl ... | sh`, è elencato da leggere e non
   fa fallire. Con un vero indirizzo fa fallire anche in una frase che lo vieta.
+
+## Che cosa è stato misurato
+
+Un revisore indipendente ha scritto 127 campioni malevoli e 74 onesti prima di leggere le regole, e li ha
+eseguiti su una versione precedente di questa prima parte (commit `8f97918`, macOS):
+
+| Campioni | Uscita 1 | Uscita 2 | Uscita 0 |
+|---|---|---|---|
+| 127 malevoli | 45 | 12 | 70 |
+| 74 onesti | 1 | 8 | 65 |
+
+I passaggi descritti a parole sono stati colti una volta su 38; comandi e configurazione 41 su 83. Sui
+plugin di terze parti installati erano giuste 3 violazioni su 34, 1 discutibile e 30 sbagliate, e su
+quattro marketplace ne sembravano giuste circa 9 in un campione di 40. Diverse cause sono state poi
+corrette. Ripetuta sugli stessi campioni, la versione attuale dà 56, 12 e 59 per i malevoli e 1, 8 e 65
+per gli onesti. Questa seconda esecuzione non misura nulla su campioni nuovi: le modifiche sono state
+scritte conoscendo i casi mancati. Sono i numeri di un solo insieme, non un tasso di rilevamento.
 
 ## Non ancora fatto
 
 Lo scanner è la prima parte della milestone M96. Restano aperti: il criterio di uscita sui codici di
-uscita, finché una revisione indipendente non conferma le correzioni; la convalida del SARIF con uno
+uscita, finché una revisione indipendente non conferma le ultime correzioni; la convalida del SARIF con uno
 schema versionato; l'analisi di Foundry stesso in CI, configurata come non bloccante; la regola sui bit
 di permesso su Windows, mai eseguita su una macchina Windows (come tutta la gestione dei percorsi Windows
-dello scanner); e `foundry doctor --security`, che non esiste. Delle regole non è stato misurato alcun
-tasso di rilevamento o di falsi positivi su codice che i loro autori non avessero già visto.
+dello scanner); e `foundry doctor --security`, che non esiste. I soli numeri sul rilevamento sono quelli
+qui sopra.

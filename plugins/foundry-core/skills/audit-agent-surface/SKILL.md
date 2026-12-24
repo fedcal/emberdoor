@@ -64,8 +64,10 @@ For each violation explain the consequence in this project, then the edit that r
 matches in scripts come from trailing comments or strings that mention a command: open the line, and
 say when the finding is a mention rather than an action. Never delete a finding for that reason; a
 person records it as a suppression with `ruleId`, `fingerprint`, `reason`, `owner` and `expires` in a
-version 2 file passed with `--suppressions`. A credential cannot be accepted. Do not write that file
-yourself unasked.
+version 2 file passed with `--suppressions`. A credential is accepted only as one value in a test or
+example folder (`path`, `detector`, `digest`, at most 90 days), never by fingerprint. Do not write that
+file yourself unasked. A verdict of `no-known-pattern` is not "safe": report it in those words, with
+the `ledger` counts and `notCovered`.
 
 ## Step 3 — Judge what the scanner does not measure
 

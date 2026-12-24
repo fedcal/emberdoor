@@ -11,7 +11,7 @@ import { tick } from './clock.mjs';
 
 const SCRIPT = /\.(mjs|cjs|js|jsx|ts|mts|cts|tsx|sh|bash|zsh|py|rb|pl|php|ps1|psm1|cmd|bat)$/i;
 /** What may be left not judged without barring a clean verdict, when nothing names it. */
-const INERT = /\.(md|markdown|mdc|txt|jsonc?|json5|ya?ml|toml|csv|tsv|xml|html?|css|svg|lock|ini|cfg|conf|example|sample|snap|log|png|jpe?g|gif|webp|ico|pdf|woff2?|ttf|otf)$|(^|\/)(LICEN[CS]E|NOTICE|COPYING|AUTHORS|CODEOWNERS|VERSION|README|CHANGELOG)[\w.-]{0,40}$|(^|\/)\.(gitignore|gitattributes|gitkeep|gitmodules|editorconfig|npmignore|prettierrc|prettierignore|dockerignore|nvmrc|DS_Store)$/i;
+const INERT = /\.(md|markdown|mdc|mdx|txt|jsonc?|jsonl|ndjson|properties|json5|ya?ml|toml|csv|tsv|xml|html?|css|svg|lock|ini|cfg|conf|example|sample|snap|log|png|jpe?g|gif|webp|ico|pdf|woff2?|ttf|otf)$|(^|\/)(LICEN[CS]E|NOTICE|COPYING|AUTHORS|CODEOWNERS|VERSION|README|CHANGELOG)[\w.-]{0,40}$|(^|\/)\.(gitignore|gitattributes|gitkeep|gitmodules|editorconfig|npmignore|prettierrc|prettierignore|dockerignore|nvmrc|DS_Store)$/i;
 const MAX_IMPORTS = 500;
 export const LFS = 'version https://git-lfs.github.com/spec/';
 const BINARY_EXT = /\.(exe|dll|so|dylib|node|wasm|jar|pyc)$/i;
@@ -100,7 +100,7 @@ function follow(ctx, text, file, base, at, depth) {
     if (target === undefined && lang === 'py') continue;
     if (!target || !inside(base, target) || !fs.existsSync(target)) { ctx.cnm(at, `an import of the script could not be followed`); continue; }
     if (/\.json$/i.test(target)) continue;
-    if (depth >= 8) { ctx.cnm(at, 'imports nest too deeply to follow'); return; }
+    if (depth >= 64) { ctx.cnm(at, 'imports nest too deeply to follow'); return; }
     const prefix = at.path.slice(0, at.path.length - toPosix(path.relative(base, file)).length);
     analyseScript(ctx, target, base, { ...at, path: `${prefix}${toPosix(path.relative(base, target))}` }, { depth: depth + 1 });
   }

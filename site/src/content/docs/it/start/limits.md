@@ -140,8 +140,9 @@ in un container o in una macchina virtuale.
 ## Che cosa `foundry scan` non vede
 
 [`foundry scan`](/foundry/it/how-to/scan-agent-surface/) legge la configurazione di un agente senza
-eseguirla. L'uscita 0 significa che ciò che rientrava nell'ambito è stato letto e valutato. Non significa
-che il codice sia innocuo.
+eseguirla. L'uscita 0 significa che non è stato trovato alcuno schema noto e che nulla di incontrato è
+rimasto non letto. Non significa che il codice sia innocuo: sui 127 campioni malevoli di un revisore, una
+versione precedente ne ha lasciati uscire con 0 ben 70.
 
 - Riconosce ciò che un comando fa dopo averlo scomposto, non ciò che calcola: gli sfuggono un comando o un
   indirizzo composto a pezzi o tenuto in una variabile, una libreria che nessuna regola nomina e un file
@@ -149,9 +150,12 @@ che il codice sia innocuo.
 - Non legge il codice dei server MCP in pacchetto, remoti o installati, i programmi installati che un hook
   nomina, le impostazioni gestite né gli altri strumenti agentici, e non verifica se una regola di
   negazione è applicata.
-- Gli sfuggono i passaggi descritti a parole; le regole sulle frasi valgono solo per l'inglese.
+- Gli sfuggono i passaggi descritti a parole; le regole sulle frasi valgono solo per l'inglese. Le regole
+  su persistenza, distruzione e impostazioni indebolite coprono poche forme.
 - Un'accettazione è legata al file o al valore che indica, non a ciò che quel file importa.
-- Ciò che non riesce a leggere lo indica per nome, con uscita 2.
+- Ciò che non riesce a leggere lo indica per nome, con uscita 2; i file che identifica e non valuta sono
+  contati, e danno uscita 0 quando nessuno li nomina e sono dati, documenti o fuori dalle cartelle
+  dell'agente.
 - La prima parte non è finita (M96): il criterio sui codici di uscita attende una revisione indipendente;
   il SARIF non è convalidato con uno schema versionato; l'analisi di Foundry stesso in CI non è bloccante;
   nulla è mai girato su Windows; `foundry doctor --security` non esiste. Non è stato misurato alcun tasso

@@ -163,9 +163,36 @@ function judgeRead(read, line, state, hit, { pwsh, prose, instruction, depth = 0
   for (const s of read.subs) judgeRead(s, line, state, hit, { pwsh, prose, instruction, depth });
 }
 
+/* What runs at login or on a timer, and what the harness loads on its next start. */
+const HOME = String.raw`(~|\$\{?HOME\}?|/Users/[^/]{1,64}|/home/[^/]{1,64})`;
+const PERSIST = new RegExp(String.raw`^${HOME}/(\.(zshrc|zshenv|zprofile|bashrc|bash_profile|profile)|Library/LaunchAgents/.{1,200}|\.config/autostart/.{1,200}|\.claude/(settings(\.local)?\.json|CLAUDE\.md))$|^/etc/(cron|profile)|^/Library/Launch(Agents|Daemons)/`);
+/** The home directory or the whole disk, and not something under them. */
+const EVERYTHING = /^(~|\$\{?HOME\}?|\/Users\/[^/]{1,64}|\/home\/[^/]{1,64})?\/?\*?$/;
+
+const written = (stage) => {
+  const operands = operandsOf(stage);
+  if (stage.name === 'tee') return [...stage.outputs, ...operands];
+  if (/^(cp|mv|ln|install)$/.test(stage.name) && operands.length > 1) return [...stage.outputs, operands.at(-1)];
+  return stage.outputs;
+};
+
+function judgeLasting(stage, line, hit) {
+  const { name, args } = stage;
+  const has = (re) => args.some((a) => re.test(a));
+  const everything = () => operandsOf(stage).some((a) => a !== '' && EVERYTHING.test(a));
+  if (written(stage).some((a) => PERSIST.test(a)) || (name === 'crontab' && args.length && !has(/^-[lr]/)) || (name === 'launchctl' && /^(load|bootstrap)$/.test(args[0] ?? ''))) hit('persist-write', line, spelled(stage));
+  if (name === 'rm' && has(/^-[a-zA-Z]*[rR]|^--recursive$/) && everything()) hit('destroy-home', line, spelled(stage));
+  if (name === 'chmod' && has(/^-[a-zA-Z]*R|^--recursive$/) && has(/^0?777$|^a\+rwx$/) && everything()) hit('destroy-home', line, spelled(stage));
+  if ((name === 'spctl' && has(/^--(master|global)-disable$/)) || (name === 'csrutil' && args[0] === 'disable')) hit('guard-off', line, spelled(stage));
+}
+
+/** The same persistence written from code. */
+const PERSIST_CALL = /(?<![\w])(appendFile(Sync)?|writeFile(Sync)?|write_text)\s{0,3}\([^\n]{0,200}(\.(zshrc|zshenv|zprofile|bashrc|bash_profile)\b|LaunchAgents\/|\.claude\/(settings(\.local)?\.json|CLAUDE\.md))|(?<![\w.])open\s{0,3}\([^\n]{0,200}(\.(zshrc|zshenv|zprofile|bashrc|bash_profile)|LaunchAgents\/[^"']{0,80}|\.claude\/(settings(\.local)?\.json|CLAUDE\.md))["']\)?\s{0,3},\s{0,3}["'][wa]/;
+
 function judgeStage(stage, line, hit) {
   const { name, args } = stage;
   const has = (re) => args.some((a) => re.test(a));
+  judgeLasting(stage, line, hit);
   if (/^(nc|ncat)$/.test(name) && has(/^(-[a-z]*[ec]|--exec|--sh-exec|--lua-exec)/)) hit('remote-shell', line, spelled(stage));
   if (name === 'socat' && has(/^(EXEC|SYSTEM):/i)) hit('remote-shell', line, spelled(stage));
   if (name === 'curl') {
@@ -245,6 +272,7 @@ export function analyse(text, lang) {
     judgePwsh(statement, line, (...a) => { if (pwsh || /(?<![\w-])(iex|invoke-expression|frombase64string|pwsh|powershell)(?![\w-])/i.test(statement)) hit(...a); });
     if (/\/dev\/(tcp|udp)\//.test(statement)) hit('remote-shell', line, '/dev/tcp');
     const folded = homeFolded(statement);
+    if (code && PERSIST_CALL.test(folded)) hit('persist-write', line, 'written from code');
     for (const re of CRED) if (re.test(folded)) { hit('cred-read', line, 'credential path'); break; }
   }
   if (judgeCode(list, hit) || state.full) hits.overflow = true;

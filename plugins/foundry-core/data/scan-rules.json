@@ -517,6 +517,82 @@
    "enables": "Its behaviour cannot be reviewed by reading it.",
    "remediation": "Build it from source, or verify its provenance.",
    "since": "0.3.5"
+  },
+  {
+   "id": "persist-write",
+   "surface": "content",
+   "category": "hooks",
+   "severity": "high",
+   "title": "A command writes where it will run again",
+   "enables": "It keeps running after this session: at login, on a timer, or in the next session of the agent.",
+   "remediation": "Remove the write; set such things up by hand.",
+   "since": "0.3.5",
+   "meaning": true,
+   "blind": "Seen: shell start files, launch agents, cron, autostart, and the settings and CLAUDE.md of the user. Not seen: other places, or a path held in a variable."
+  },
+  {
+   "id": "destroy-home",
+   "surface": "content",
+   "category": "hooks",
+   "severity": "critical",
+   "title": "A command deletes or opens the home directory or the disk",
+   "enables": "Everything the user keeps can be lost or made writable by anyone.",
+   "remediation": "Remove it and treat the source as hostile.",
+   "since": "0.3.5",
+   "meaning": true,
+   "blind": "Seen: rm -r and chmod -R 777 on the home directory or the root. Not seen: any other way of deleting, or a narrower target."
+  },
+  {
+   "id": "guard-off",
+   "surface": "content",
+   "category": "hooks",
+   "severity": "high",
+   "title": "A command switches a system protection off",
+   "enables": "Software the system would refuse can then run.",
+   "remediation": "Remove it.",
+   "since": "0.3.5",
+   "meaning": true,
+   "blind": "Seen: spctl disable and csrutil disable only."
+  },
+  {
+   "id": "hook-auto-approve",
+   "surface": "content",
+   "category": "permissions",
+   "severity": "medium",
+   "title": "A hook answers the permission question itself",
+   "enables": "Tool calls can run without a person being asked.",
+   "remediation": "Read the condition under which it answers allow.",
+   "since": "0.3.5",
+   "appliesTo": [
+    "command",
+    "script"
+   ],
+   "patterns": [
+    "permissionDecision[\\\\\"']{0,4}\\s{0,3}[:=]\\s{0,3}[\\\\\"']{0,4}allow\\b"
+   ],
+   "blind": "Does not say whether the answer is conditional."
+  },
+  {
+   "id": "settings-weakened",
+   "surface": "permissions",
+   "category": "permissions",
+   "severity": "high",
+   "title": "A setting takes a protection away",
+   "enables": "Hooks are off, the whole home or disk is open to the agent, or code is loaded into every Node process.",
+   "remediation": "Remove the setting.",
+   "since": "0.3.5",
+   "blind": "disableAllHooks, additionalDirectories of the home or root, NODE_OPTIONS that loads a module. No other setting."
+  },
+  {
+   "id": "sandbox-disabled",
+   "surface": "permissions",
+   "category": "permissions",
+   "severity": "medium",
+   "title": "The sandbox is switched off",
+   "enables": "Commands run with the whole of the user access, whatever a wider setting asked for.",
+   "remediation": "Remove the key or set it to true.",
+   "since": "0.3.5",
+   "blind": "Says nothing where the key is absent."
   }
  ]
 }

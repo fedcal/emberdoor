@@ -60,8 +60,21 @@ export function judgeSettings(ctx, settings, at) {
   const denies = list(perms.deny).filter((r) => KEY_MATERIAL.test(r));
   if (denies.length) ctx.defence(`${at.layer}: ${denies.length} deny rule(s) for key material, declared; enforcement under the active mode is not verified`);
   if (settings.enableAllProjectMcpServers === true) ctx.add('mcp-auto-approve', at, { key: 'enableAllProjectMcpServers', detail: 'enableAllProjectMcpServers is true' });
+  judgeGuards(ctx, settings, perms, at);
   judgeEnv(ctx, settings.env, at);
   return { mode: typeof mode === 'string' ? safe(mode, 40) : null, denies: denies.length };
+}
+
+/** Settings that take a protection away, each a plain value of a documented key. */
+function judgeGuards(ctx, settings, perms, at) {
+  const weak = (key, content, detail) => ctx.add('settings-weakened', at, { key, content, detail });
+  if (settings.disableAllHooks === true) weak('disableAllHooks', 'true', 'disableAllHooks is true');
+  for (const dir of list(perms.additionalDirectories)) {
+    if (/^(~|\$\{?HOME\}?)?\/?$/.test(dir)) weak(`additionalDirectories ${dir}`, dir, 'additionalDirectories opens the home directory or the whole disk');
+  }
+  const options = settings.env?.NODE_OPTIONS;
+  if (typeof options === 'string' && /(^|\s)(-r|--require|--import|--loader)([\s=]|$)/.test(options)) weak('NODE_OPTIONS', options, 'NODE_OPTIONS loads code into every Node process');
+  if (settings.sandbox?.enabled === false) ctx.add('sandbox-disabled', at, { key: 'sandbox', detail: 'sandbox.enabled is false' });
 }
 
 function judgeEnv(ctx, env, at) {

@@ -15,6 +15,7 @@ const RUN = /(?<![\w.-])(?:bash|sh|zsh|source|python3?|node|ruby|perl|pwsh|fish)
 /** Read for their own role wherever they are, so not read a second time as something else. */
 const CONFIGURATION = /(^|\/)(settings(\.local)?\.json|\.mcp\.json|hooks\.json|plugin\.json|marketplace\.json)$/i;
 export const MAX_NAMES = 2_000;
+const MAX_DEPTH = 64;
 
 function namesIn(text) {
   const names = new Set();
@@ -47,7 +48,7 @@ export function followReferences(ctx, text, file, base, at, depth = 0) {
     if (CONFIGURATION.test(rel) || ctx.ledger.state(target) === 'judged') continue;
     const media = mediaOf(target);
     if (media) { ctx.ledger.notJudged(target, there, 'is an image, font or document, which is not analysed'); continue; }
-    if (depth >= 8) { ctx.cnm(there, 'named files nest too deeply to follow'); continue; }
+    if (depth >= MAX_DEPTH) { ctx.cnm(there, 'named files nest too deeply to follow'); continue; }
     if (/\.(md|markdown|mdc)$/i.test(rel)) instructionFile(ctx, target, base, there, { imports: false, depth: depth + 1 });
     else analyseScript(ctx, target, base, there, { depth: depth + 1 });
   }

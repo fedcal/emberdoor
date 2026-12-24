@@ -13,5 +13,8 @@ export const LIMITS = Object.freeze({
 
 export const SEVERITIES = Object.freeze(['critical', 'high', 'medium', 'low', 'info']);
 
+/** Where a written-out credential can be accepted as test data. */
+export const FIXTURE_DIRS = Object.freeze(['test', 'tests', '__tests__', 'fixtures', '__fixtures__', 'example', 'examples', 'sample', 'samples']);
+
 /** Directory names whose content is shipped to be read, not run (REQ-ECCX-004). */
 export const EXAMPLE_ROOTS = Object.freeze(['docs', 'doc', 'examples', 'example', 'templates', 'template', 'samples', 'sample', 'test', 'tests', 'fixtures', '__fixtures__']);

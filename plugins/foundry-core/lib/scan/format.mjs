@@ -36,6 +36,8 @@ export function toText(report) {
     for (const f of rows) {
       out.push(line(f));
       if (status === 'violation' || status === 'review') out.push(`           ${f.enables}`);
+      if (status === 'violation' && f.acceptance) out.push(`           test data? suppression entry: detector ${f.acceptance.detector}, digest ${f.acceptance.digest}`);
+      if (f.suppression) out.push(`           accepted by ${f.suppression.owner} until ${f.suppression.expires}: ${f.suppression.reason}`);
     }
   }
   if (report.couldNotMeasure.length) {

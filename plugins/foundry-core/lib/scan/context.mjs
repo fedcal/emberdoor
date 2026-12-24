@@ -5,7 +5,8 @@
 import crypto from 'node:crypto';
 import { safe, redact, maskSecrets } from './safe-text.mjs';
 import { createLedger } from './ledger.mjs';
-import { LIMITS, SEVERITIES } from './limits.mjs';
+import { LIMITS, SEVERITIES, FIXTURE_DIRS } from './limits.mjs';
+import { valueDigest } from './acceptance.mjs';
 
 const sha = (text) => crypto.createHash('sha256').update(text).digest('hex');
 
@@ -59,7 +60,7 @@ export function createContext(options) {
      * `at`: { layer, path, sourceKind }; `key` identifies the evidence, `content` is what an
      * acceptance binds to, `detail` is shown, `review` marks a match to be read, not failed.
      */
-    add(ruleId, at, { line = null, key = '', content = '', detail = '', review = false } = {}) {
+    add(ruleId, at, { line = null, key = '', content = '', detail = '', review = false, secret = null } = {}) {
       const rule = options.rules.get(ruleId);
       if (!rule) return;
       const layer = safe(at.layer);
@@ -75,7 +76,10 @@ export function createContext(options) {
         else this.note(`${file}: ${text}`);
         return;
       }
-      found.set(print, { ruleId, layer, path: file, sourceKind: at.sourceKind, line, detail: safe(detail, 240), fingerprint: print, ...(review ? { review: true } : {}) });
+      // Only in a test or example folder can a credential be accepted, and only by its value.
+      const acceptance = secret && file.split('/').slice(0, -1).some((p) => FIXTURE_DIRS.includes(p.toLowerCase()))
+        ? { detector: secret.detector, digest: valueDigest(secret.value, file, secret.detector) } : null;
+      found.set(print, { ...(acceptance ? { acceptance } : {}), ruleId, layer, path: file, sourceKind: at.sourceKind, line, detail: safe(detail, 240), fingerprint: print, ...(review ? { review: true } : {}) });
     },
     cnm(at, reason, ruleId = null) {
       const entry = { layer: safe(at.layer), path: safe(at.path, 300), reason: safe(reason, 200), ...(ruleId ? { ruleId } : {}) };
