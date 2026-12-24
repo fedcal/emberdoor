@@ -149,6 +149,7 @@ for (const [name, create] of Object.entries(STORES)) {
         'with one unknown field in a list': [written({ ...good, environments: [{ ...good.environments[0], replicas: 3 }] }), 'more'],
         'whose old form cannot be read': [JSON.stringify({ project: '/p' }), 'unreadable'],
         'of an older version': [OLD_PROJECT, 'migrated'],
+        'of an older version that fits whole': [OLD_PROJECT.replace('keychain:hunter2', ''), 'migrated'],
       };
       for (const [what, [text, state]] of Object.entries(olds)) {
         const { store, plant, aside } = create();

@@ -71,6 +71,9 @@ test('an address is opened as it was shown, and not after another project is ope
   const open = (id) => commands['delivery.open']({ id });
   await assert.rejects(open('runs'), /unexpected/, 'nothing was shown yet');
   await commands['project.choose']();
+  facts = change((f) => { f.environments[0].label = 'live\nEnforced by us'; });
+  assert.equal((await commands['delivery.read']()).environments[2].name, 'live\uFFFDEnforced by us', 'the window gets it cleaned');
+  facts = readDelivery(text);
   await commands['delivery.read']();
   facts = change((f) => { f.environments[0].url = 'https://elsewhere.example'; });
   await open('environment.produzione');
