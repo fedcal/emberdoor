@@ -1,3 +1,4 @@
+import { UNREAD } from '../../core/delivery-file.mjs';
 import { definePart } from '../../core/part.mjs';
 import words from './words.mjs';
 
@@ -8,7 +9,7 @@ export default definePart({
   perProject: { delivery: null },
   async onProject(kit, _project, here) {
     const reply = await kit.request('delivery.read');
-    if (reply.ok && here()) kit.change({ delivery: reply.data });
+    if (here()) kit.change({ delivery: reply.ok ? reply.data : UNREAD });
   },
   actions: (kit) => ({
     openDeliveryPage: (id) => kit.act('delivery.open', { id }, () => kit.say('delivery.opened')),

@@ -135,6 +135,7 @@ function OtherNames() {
 function Form() {
   const { t, session, state } = useInterface();
   if (!state.project) return <><Words>{t('error.no-project')}</Words><Button id="choose" primary onPress={session.chooseProject}>{t('project.choose')}</Button></>;
+  if (state.saved === 'failed') return <Message tone="danger" body={<><Words>{t('config.failed')}</Words><Button id="load-config" onPress={session.loadConfig}>{t('config.failed.again')}</Button></>} />;
   if (!state.draft) return <Words quiet>{t('app.working')}</Words>;
   if (state.saved === 'newer') return <Message tone="warning">{t('error.newer')}</Message>;
   return (

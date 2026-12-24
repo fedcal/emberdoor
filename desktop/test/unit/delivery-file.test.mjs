@@ -30,6 +30,23 @@ test('a file that is wrong or newer is said, and shows nothing of itself', () =>
   }
 });
 
+test('whatever a field holds, the answer is a state, and every name is a text', () => {
+  const wrong = [null, 5, true, '', [], ['x'], {}, { a: 1 }, 'constructor'];
+  const environment = (field) => (file, value) => { file.environments[0][field] = value; };
+  const forge = (field) => (file, value) => { file.forge[field] = value; };
+  const whole = (field) => (file, value) => { file[field] = value; };
+  const places = [...['schema', 'tenant', 'forge', 'environments'].map(whole), ...['provider', 'site', 'repository'].map(forge), ...['id', 'label', 'role', 'order', 'url', 'approval'].map(environment), (file, value) => { file.environments[1] = value; }];
+  for (const [i, put] of places.entries()) for (const value of wrong) {
+    const facts = change((file) => put(file, value));
+    const where = `place ${i}, ${JSON.stringify(value)}`;
+    assert.ok(['found', 'unreadable'].includes(facts.state), where);
+    for (const one of facts.environments) assert.ok([one.id, one.name, one.role, one.url].every((t) => typeof t === 'string') && one.id !== '' && one.name !== '', where);
+    assert.equal(typeof facts.tenant, 'string', where);
+    configFrom(facts);
+    namesOthers(facts, emptyConfig());
+  }
+});
+
 test('only an address that is safe and seen whole can be opened, and only by an id', () => {
   const opens = (url) => change((f) => { f.environments[0].url = url; }).environments[2].opens;
   assert.deepEqual(['https://a.example/x', 'http://localhost:3000', 'http://[::1]:1'].map(opens), [true, true, true]);
@@ -96,6 +113,13 @@ test('a new configuration starts from the names of the project, and a saved one 
   assert.deepEqual(config.environments.map((e) => [e.name, e.url, e.needsApproval]), [['sviluppo', 'http://127.0.0.1:4101', false], ['Collaudo clienti', '', true], ['produzione', 'https://rooms.example.com', true]]);
   assert.deepEqual(await load(saved, readDelivery(text)), saved);
   for (const nothing of [null, '{', text.replace('tenant.v1', 'tenant.v2')]) assert.deepEqual(await load(fresh, readDelivery(nothing)), fresh);
+});
+
+test('a delivery file that cannot be read never takes the saved configuration away', async () => {
+  const saved = { state: 'saved', config: emptyConfig() };
+  const commands = await createCommands(PARTS, testHost({ cycle: { read() {} }, approvals: {}, delivery: { read: async () => { throw new Error('disk'); } }, store: { load: async () => saved }, chooseFolder: async () => '/p' }));
+  await commands['project.choose']();
+  assert.deepEqual(await commands['config.load'](), saved);
 });
 
 test('taking the names of the project keeps what was written about an environment with the same name', () => {

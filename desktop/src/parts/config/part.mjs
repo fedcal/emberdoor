@@ -6,6 +6,12 @@ import words from './words.mjs';
 /** The lists a person makes longer and shorter, and what a new item is. */
 const NEW_ITEM = Object.freeze({ approvers: emptyApprover, environments: emptyEnvironment });
 
+/** `failed` when it could not be read at all: the page says it and offers to try again. */
+async function load(kit, project = kit.get().project, here = () => kit.get().project === project) {
+  const reply = await kit.request('config.load');
+  if (here()) kit.change(reply.ok ? { draft: reply.data.config, saved: reply.data.state } : { draft: null, saved: 'failed' });
+}
+
 function actions(kit) {
   const { change, moveTo, say } = kit;
   const draft = () => kit.get().draft;
@@ -17,6 +23,7 @@ function actions(kit) {
     moveTo(focus);
   };
   return {
+    async loadConfig() { await load(kit); moveTo('title'); },
     setField: set,
     /** Without a place the name means nothing, and it would stay in the file unseen. */
     setStore: (name, store) => set(name, { store, name: store === '' ? '' : valueAt(draft(), `${name}.name`) }),
@@ -48,8 +55,5 @@ export default definePart({
     const reply = await kit.request('limits.read');
     if (reply.ok) kit.change({ limits: reply.data });
   },
-  async onProject(kit, _project, here) {
-    const reply = await kit.request('config.load');
-    if (reply.ok && here()) kit.change({ draft: reply.data.config, saved: reply.data.state });
-  },
+  onProject: load,
 });

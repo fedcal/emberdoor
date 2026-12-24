@@ -155,6 +155,21 @@ test('every state that a page can be in has its words, in both languages', async
   assert.match(drawn.join(), /their-own/);
 });
 
+test('what could not be read is said, and nothing goes on working for ever', async () => {
+  let broken = true;
+  const answer = async (command) => (broken && ['delivery.read', 'config.load'].includes(command) ? { ok: false, error: 'unexpected' } : ask(command));
+  const session = createSession({ ask: answer, parts: PARTS });
+  await session.start();
+  await session.chooseProject();
+  const page = async (view) => { await session.show(view); return drawing.draw(session, answer); };
+  assert.match(await page('approvals'), /could not be read/);
+  assert.match(await page('config'), /could not be read[\s\S]*id="load-config"/);
+  broken = false;
+  await session.loadConfig();
+  assert.match(await page('config'), /id="save"/);
+  assert.doesNotMatch(await page('approvals'), /could not be read/);
+});
+
 test('the stand-in is strict', () => {
   for (const props of [{ className: 'x' }, { 'aria-current': 'page' }, { dataSet: {} }, { onClick() {} }, { role: 'paragraph' }, { style: { display: 'grid' } }, { style: { position: 'sticky' } }, { style: { color: 'red' } }, { style: { padding: '1rem' } }, { style: { backgroundColor: 'var(--x)' } }]) {
     assert.throws(() => drawing.drawWrong(props), undefined, JSON.stringify(props));

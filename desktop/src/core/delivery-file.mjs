@@ -37,6 +37,8 @@ function mayOpen(address) {
 
 const textOr = (value, other) => (typeof value === 'string' && value !== '' ? value : other);
 
+const orderOf = ({ order }) => (Number.isInteger(order) ? order : 0);
+
 function readEnvironment({ id, label, role, approval, url }) {
   return { id, name: textOr(label, id), role: textOr(role, 'other'), approval: textOr(approval, null), url: textOr(url, ''), opens: mayOpen(url) };
 }
@@ -44,10 +46,13 @@ function readEnvironment({ id, label, role, approval, url }) {
 function pagesOf(forge) {
   const platform = isRecord(forge) && Object.hasOwn(PLATFORM_PAGES, forge.provider) ? PLATFORM_PAGES[forge.provider] : null;
   if (!platform) return { platform: null, pages: [] };
-  const usual = forge.site === undefined || forge.site.replace?.(/\/$/, '') === platform.site;
-  if (!usual || !REPOSITORY.test(forge.repository ?? '')) return { platform: platform.name, pages: [] };
-  return { platform: platform.name, pages: Object.entries(platform.pages).map(([id, page]) => ({ id, url: `${platform.site}/${forge.repository}${page}` })) };
+  const { site = platform.site, repository } = forge;
+  if (![platform.site, `${platform.site}/`].includes(site) || typeof repository !== 'string' || !REPOSITORY.test(repository)) return { platform: platform.name, pages: [] };
+  return { platform: platform.name, pages: Object.entries(platform.pages).map(([id, page]) => ({ id, url: `${platform.site}/${repository}${page}` })) };
 }
+
+/** What is known of a file that could not be read. */
+export const UNREAD = Object.freeze(nothing('unreadable'));
 
 /** `text` is null when there is no file. A file that is wrong in part is not shown in part. */
 export function readDelivery(text) {
@@ -57,9 +62,9 @@ export function readDelivery(text) {
   if (!isRecord(file)) return nothing('unreadable');
   if (file.schema !== FORMAT) return nothing(/^tenant\.v\d+$/.test(file.schema) ? 'newer' : 'unreadable');
   const { environments, tenant } = file;
-  const good = Array.isArray(environments) && environments.length <= MAX_ENVIRONMENTS && environments.every((e) => isRecord(e) && ID.test(e.id));
+  const good = Array.isArray(environments) && environments.length <= MAX_ENVIRONMENTS && environments.every((e) => isRecord(e) && typeof e.id === 'string' && ID.test(e.id));
   if (!good || new Set(environments.map(({ id }) => id)).size < environments.length) return nothing('unreadable');
-  const inOrder = environments.toSorted((a, b) => (a.order ?? 0) - (b.order ?? 0));
+  const inOrder = environments.toSorted((a, b) => orderOf(a) - orderOf(b));
   return { state: 'found', tenant: textOr(tenant, ''), ...pagesOf(file.forge), environments: inOrder.map(readEnvironment) };
 }
 

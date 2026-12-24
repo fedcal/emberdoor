@@ -11,6 +11,8 @@ src/parts/updates/
   computer.mjs   what it does on the computer
 ```
 
+A long screen may be cut into more `.jsx` files in the same folder.
+
 ## 1. `part.mjs`
 
 ```js
@@ -54,6 +56,10 @@ Different commands go on side by side; the same one twice does not, and the pers
 `export default { en: {…}, it: {…} }`, with the same keys. A key begins with the name of the part. Each
 command needs `log.<command>`, because "What the app did" shows it.
 
+The names of the app and of the product may still change. Write `{app}`, `{product}`, `{plugin}`, `{command}`, `{folder}` and
+`{author}`: `t` fills them from `src/core/identity.mjs`, and code imports them from there. A test refuses them written by hand.
+In the tests a key without a text, or a `{place}` that nobody filled, is an error.
+
 ## 3. `screen.jsx`
 
 A default export, made only of `src/ui/kit.jsx`, `useInterface()` and `Pieces`. It has no size, no colour, no address and nothing of a
@@ -73,6 +79,7 @@ It returns exactly the commands that `part.mjs` declares, or the app does not st
 | Given | What it is |
 |---|---|
 | `project` | `folder()`, or null; `need()`, which answers "open a project first"; `describe()` |
+| `delivery` | `read(folder)`: what the project's own delivery file says. In the window it is `state.delivery` |
 | `dataStore` | where the app keeps data. Use it through `createRecords` in `src/services/records.mjs`, with a format number |
 | `tell(name)` | the window is told that `name` has changed, and asks |
 | `onQuit(finish)` | the app waits for `finish()` before it leaves |

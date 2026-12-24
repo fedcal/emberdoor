@@ -1,3 +1,4 @@
+import { UNREAD } from '../../core/delivery-file.mjs';
 import { definePart } from '../../core/part.mjs';
 import words from './words.mjs';
 
@@ -18,7 +19,7 @@ export default definePart({
     const { project } = kit.get();
     if (!project) return;
     const reply = await kit.request('delivery.read');
-    if (reply.ok && kit.get().project === project) kit.change({ delivery: reply.data });
+    if (kit.get().project === project) kit.change({ delivery: reply.ok ? reply.data : UNREAD });
   },
   actions: (kit) => ({
     /** Invented data is shown when a person asks for it, and never under a project of theirs. */
