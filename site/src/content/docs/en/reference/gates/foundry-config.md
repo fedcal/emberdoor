@@ -1,12 +1,12 @@
 ---
 title: foundry-config
-description: "Always asks before a Write, Edit or NotebookEdit touches .foundry/config.json, overrides.json or approvals.json."
+description: "Always asks before a Write, Edit or NotebookEdit touches .foundry/config.json, overrides.json, approvals.json or rules.json."
 sidebar:
   order: 17
-last_reviewed: "2026-12-17"
+last_reviewed: "2026-12-24"
 ---
 
-Always asks before a Write, Edit or NotebookEdit touches `.foundry/config.json`, `overrides.json` or `approvals.json`.
+Always asks before a Write, Edit or NotebookEdit touches `.foundry/config.json`, `overrides.json`, `approvals.json` or `rules.json`.
 
 ## At a glance
 
@@ -20,7 +20,7 @@ Always asks before a Write, Edit or NotebookEdit touches `.foundry/config.json`,
 
 ## When it fires
 
-The path matches `**/.foundry/(config|overrides|approvals).json`, checked on its own so a project's custom `protectedPaths` cannot drop it and a `protected-path` override cannot silence it.
+The path matches `**/.foundry/(config|overrides|approvals|rules).json`, checked on its own so a project's custom `protectedPaths` cannot drop it and a `protected-path` override cannot silence it.
 
 ## Example
 

@@ -29,6 +29,9 @@ Read what Foundry cannot do before you depend on it.
 Each guide solves one problem and ends with a check that it worked.
 
 - [Override or switch off a gate](/foundry/en/how-to/override-a-gate/)
+- [Write your own rules](/foundry/en/how-to/write-your-own-rules/)
+- [Read your security levels](/foundry/en/how-to/read-your-security-levels/)
+- [See how your subagents ended](/foundry/en/how-to/measure-your-subagents/)
 - [Run a headless fan-out](/foundry/en/how-to/run-headless-fanout/)
 - [Fix a Foundry error](/foundry/en/how-to/troubleshooting/)
 - [Choose a profile](/foundry/en/start/profiles/) and [update Foundry](/foundry/en/start/updating/)

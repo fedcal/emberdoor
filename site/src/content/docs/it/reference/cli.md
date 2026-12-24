@@ -48,6 +48,19 @@ foundry — Foundry for Claude Code
   foundry gates report          count blocked, escalated and overridden gate events per built-in gate id
                                 from the local metrics log: counts and ids only, nothing is transmitted
                                 (exit 0 measured, 2 could-not-measure) [--json]
+                                [--rules] adds one row per rule of .foundry/rules.json, by its id
+  foundry orchestration report  how many subagents left their work on disk, ran out of turns or were
+                                taken up again, per wave, from the local metrics log
+                                (exit 0 measured, 2 could-not-measure) [--wave <name>] [--json]
+  foundry security              what the gates deny, ask and miss in this project, one line per
+                                category (exit 0 printed, 1 a security key nobody reads is set,
+                                2 could-not-measure) [--table] every level, labelled enforced,
+                                partial or advisory  [--explain <category>]  [--json]
+  foundry rules check           can .foundry/rules.json be applied, and does each rule do what its
+                                examples say (exit 0 yes, 1 findings, 2 could-not-measure)
+                                [--file <path>] [--on YYYY-MM-DD] [--json]
+  foundry rules list            the project's own rules in plain words, and which are in force
+  foundry rules example         a valid rules file to start from, on standard output
   foundry packs [list]          every pack the kernel loader reads from enabled plugins
   foundry packs show <ref>      one resolved pack as JSON [--profile <file>] [--control <id>]
   foundry packs check <ref>     run its checks[] into check-result.v1 (exit 0 clean, 1 failed,
@@ -131,6 +144,15 @@ $ foundry doctor
   ok   protection active: in headless mode (`claude -p`) a gate that asks for confirmation is answered with a denial — Claude Code 2.1.337 or later
  note  scale: not set; resolves to "solo" (run `foundry profile <id> --scale solo|sme|enterprise`)
   ok   adversarial-verification: opus/xhigh; no scale override can change it
+ note  security levels in effect (all of it: foundry security)
+         foundry security | gates ON (enforcement: gate, team)
+         category    level    origin  what Foundry does                            label    does NOT catch
+         shell       standard team    destructive commands: denies                 partial  child processes
+         git         standard team    commands that lose history: denies           partial  run-time text
+         network     standard team    a download piped to a shell: denies          partial  sockets, DNS
+         fileWrites  standard team    protected paths: asks; unread files: asks    enforced child processes
+         secrets     standard team    writing a credential: denies                 enforced unknown shapes
+         connectors  standard team    MCP calls that send or cannot be undone: asks enforced server behaviour
   ok   0 active facts (0 expired or superseded)
   ok   index within budget (~49/4000 tokens)
   ok   no duplicate fact titles
@@ -138,7 +160,7 @@ $ foundry doctor
   ok   0 runbooks, all mutating ones document rollback
   ok   no expired gate overrides still in the file
   ok   no blackboard artifacts to validate (0 checked — nothing was measured)
-  ok   hook integrity: match (foundry-core: 44 files, 17 entries)
+  ok   hook integrity: match (foundry-core: 48 files, 17 entries)
   ok   MCP server "foundry" answers: 9 tools
          memory_search, memory_write, memory_index, runbook_list, runbook_get, contract_validate, blackboard_write, blackboard_read, token_report
   ok   connector tiers: Tier 1 available through 1 healthy server(s); 0 Tier 2 tool(s), each gated with ask
@@ -643,7 +665,7 @@ INVALID against strike.v1: tmp/broken.json is not valid JSON (Expected property 
 [exit 1]
 
 $ foundry validate nope.v9 tmp/good.json
-Unknown contract "nope.v9". Available: adr.v1, check-result.v1, compliance-check.v1, estimate.v1, fact.v1, finding.v1, handoff.v1, handoff.v2, pack.v2, plan.v1, requirement.v1, review.v1, risk.v1, strike.v1, tracker-item.v1
+Unknown contract "nope.v9". Available: adr.v1, check-result.v1, compliance-check.v1, estimate.v1, fact.v1, finding.v1, handoff.v1, handoff.v2, pack.v2, plan.v1, requirement.v1, review.v1, risk.v1, rules.v1, strike.v1, tracker-item.v1
 [exit 1]
 
 $ foundry validate strike.v1

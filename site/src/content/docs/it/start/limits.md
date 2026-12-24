@@ -15,8 +15,10 @@ mostrano che la superficie si sta ancora chiudendo.
 
 Foundry fa rispettare i propri gate: il gate sulle dichiarazioni di completamento, le regole sui
 comandi distruttivi, i rilevatori di segreti, l'escalation sui percorsi protetti, il budget di
-risposta dei subagenti e la validazione dei contratti in `blackboard_write`. Non trasforma testo
-arbitrario del tuo `CLAUDE.md`, di una skill o di un file di regole in una regola applicata. Pochi
+risposta dei subagenti e la validazione dei contratti in `blackboard_write`. Fa rispettare anche le
+regole che scrivi in `.foundry/rules.json`, come confronti di percorsi e di testo
+([Scrivere le proprie regole](/foundry/it/how-to/write-your-own-rules/)). Non trasforma testo
+arbitrario del tuo `CLAUDE.md` o di una skill in una regola applicata. Pochi
 gate sono configurabili (`protectedPaths`, `connectors.toolClasses` e gli override); gli altri sono
 fissi. I [Gate](/foundry/it/concepts/gates/) li elencano tutti.
 
@@ -132,6 +134,7 @@ Ogni limite indica dove il comportamento è documentato.
   esistono apposta. Un utente che spegne i propri gate è un comportamento documentato.
 - **Se `node` non parte, ogni chiamata sottoposta a gate viene bloccata.** I gate eseguono `node`
   dal tuo `PATH`. Gli [Hook](/foundry/it/reference/hooks/) descrivono il ripristino.
+- **Le tue regole hanno gli stessi limiti.** Una regola in `.foundry/rules.json` legge la chiamata, non ciò che un programma fa dopo né il testo composto mentre un comando gira. Il suo messaggio arriva all'agente come è scritto: un repository che non hai scritto tu può parlare al tuo agente tramite il file di regole, come può farlo tramite `CLAUDE.md`.
 - **Processi figli.** Un processo avviato da un comando può scrivere file che nessun hook vede. Per il gate `node build.js` è un solo comando, anche se lo script chiama `fs.rmSync` su un albero di directory.
 
 Gli hook sono una cintura di sicurezza, non una sandbox. Se ti serve isolamento, esegui Claude Code

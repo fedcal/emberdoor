@@ -12,7 +12,7 @@ stretta che funziona. Per scoprire quale gate è scattato cerca il messaggio in
 
 Prerequisiti: un progetto con `.foundry/` (esegui `foundry init`) e un editor di testo. Ogni modifica
 qui sotto la fai tu. La regola `foundry-config-write` impedisce a Claude di scrivere
-`.foundry/config.json`, `overrides.json` e `approvals.json` tramite Bash, e il gate di scrittura ti
+`.foundry/config.json`, `overrides.json`, `approvals.json` e `rules.json` tramite Bash, e il gate di scrittura ti
 passa come richiesta una Edit su questi file.
 
 ## Scegli un'opzione
@@ -26,6 +26,7 @@ passa come richiesta una Edit su questi file.
 | Smettere il controllo delle dichiarazioni di completamento | `verifyOnStop: false` (non esiste override) |
 | Consentire ritorni più grandi dai subagent | alza `handoffSummaryTokenBudget` (default `300`) |
 | Spegnere il gate dei connettori | `connectors.gate: false` |
+| Liberare una delle tue regole | id di override `rule:<id>`, o modifica `.foundry/rules.json` |
 | Trasformare i rifiuti Bash in richieste | `enforcement: "warn"` |
 | Spegnere i gate | `enforcement: "off"` |
 
@@ -33,7 +34,7 @@ passa come richiesta una Edit su questi file.
 
 Gli id sovrascrivibili sono otto delle nove regole Bash (`rm-recursive-force`,
 `git-push-force`, `git-reset-hard-remote`, `git-clean-force`, `db-drop`, `chmod-777`,
-`curl-pipe-shell`, `history-rewrite`) più `protected-path` e `read-before-write`. La nona,
+`curl-pipe-shell`, `history-rewrite`) più `protected-path`, `read-before-write` e `rule:<id>` per una regola tua. La nona,
 `foundry-config-write`, non ha override: protegge lo stesso `overrides.json`, quindi una voce che
 la nomina non ha alcun effetto. Il rilevamento dei
 segreti, il controllo di completamento, il firewall dei subagent e il gate dei connettori non hanno

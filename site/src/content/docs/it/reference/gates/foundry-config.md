@@ -1,12 +1,12 @@
 ---
 title: foundry-config
-description: "Chiede sempre conferma prima che una Write, Edit o NotebookEdit tocchi .foundry/config.json, overrides.json o approvals.json."
+description: "Chiede sempre conferma prima che una Write, Edit o NotebookEdit tocchi .foundry/config.json, overrides.json, approvals.json o rules.json."
 sidebar:
   order: 17
-last_reviewed: "2026-12-17"
+last_reviewed: "2026-12-24"
 ---
 
-Chiede sempre conferma prima che una Write, Edit o NotebookEdit tocchi `.foundry/config.json`, `overrides.json` o `approvals.json`.
+Chiede sempre conferma prima che una Write, Edit o NotebookEdit tocchi `.foundry/config.json`, `overrides.json`, `approvals.json` o `rules.json`.
 
 ## In breve
 
@@ -20,7 +20,7 @@ Chiede sempre conferma prima che una Write, Edit o NotebookEdit tocchi `.foundry
 
 ## Quando scatta
 
-Il percorso corrisponde a `**/.foundry/(config|overrides|approvals).json`, verificato a parte: un `protectedPaths` personalizzato non può toglierlo e un override di `protected-path` non può silenziarlo.
+Il percorso corrisponde a `**/.foundry/(config|overrides|approvals|rules).json`, verificato a parte: un `protectedPaths` personalizzato non può toglierlo e un override di `protected-path` non può silenziarlo.
 
 ## Esempio
 

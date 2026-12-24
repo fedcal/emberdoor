@@ -147,7 +147,7 @@ configurazione di questo progetto, mai quanto ti ha fatturato Anthropic.
 
 ## Che cosa viene registrato
 
-`.foundry/metrics/events.jsonl` riceve una riga JSON per evento ed è in gitignore. I tipi scritti sono `memory_search`, `memory_write`, `blackboard_write`, `contract_valid`, `contract_violation`, `gate_blocked`, `gate_escalated`, `gate_override_used`, `subagent_return`, `model_switch`, `strike_trace`, `usage` e `session_end`.
+`.foundry/metrics/events.jsonl` riceve una riga JSON per evento ed è in gitignore. I tipi scritti sono `memory_search`, `memory_write`, `blackboard_write`, `contract_valid`, `contract_violation`, `gate_blocked`, `gate_escalated`, `gate_override_used`, `gate_warned`, `subagent_start`, `subagent_return`, `model_switch`, `strike_trace`, `usage` e `session_end`.
 
 `tokenBudgets` in `.foundry/config.json` imposta budget solo-avviso per ondata o workflow: `{ "<nome>": { "tokens": 200000, "mode": "warn", "scope": "wave" } }`. `mode: "stop"` viene rifiutato con un messaggio, perché nessun hook è verificato per fermare un'ondata in corso; una voce con `tokens` non positivo viene ignorata e segnalata da `foundry doctor`.
 

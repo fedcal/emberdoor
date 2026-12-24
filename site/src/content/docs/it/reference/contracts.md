@@ -1,6 +1,6 @@
 ---
 title: Schemi dei contratti
-description: I quindici schemi JSON versionati con cui gli agenti si passano il lavoro, con i campi obbligatori e un esempio valido per ciascuno.
+description: I sedici schemi JSON versionati con cui gli agenti si passano il lavoro, con i campi obbligatori e un esempio valido per ciascuno.
 sidebar:
   order: 4
 last_reviewed: "2026-12-08"
@@ -30,7 +30,7 @@ Puoi validare qualsiasi cosa in qualsiasi momento:
 node plugins/foundry-core/bin/foundry.mjs validate finding.v1 .foundry/blackboard/audit/appsec-reviewer.json
 ```
 
-## I quindici contratti
+## I sedici contratti
 
 | Contratto | Scopo | Produttore tipico |
 |---|---|---|
@@ -49,6 +49,7 @@ node plugins/foundry-core/bin/foundry.mjs validate finding.v1 .foundry/blackboar
 | `check-result.v1` | Un'esecuzione di un controllo deterministico, con il codice di uscita tradotto in uno stato | il runner dei controlli del kernel, `lib/checks.mjs` |
 | `pack.v2` | Un pacchetto di giurisdizione, fiscale o di standard: controlli, forza normativa, corrispondenze, controlli eseguibili, dati per i validatori | la cartella `packs/` di qualunque plugin, letta dal loader del kernel `lib/packs.mjs` |
 | `strike.v1` | La traccia di un passaggio "Scan wide, strike narrow"; pilota opzionale, spento per default | un agente pilota, con `blackboard_write` sotto `<agente>.strike` |
+| `rules.v1` | Le regole del progetto: percorsi, comandi, contenuti e una modalità | una persona, in `.foundry/rules.json` |
 
 ---
 
@@ -604,6 +605,26 @@ La traccia di un passaggio "Scan wide, strike narrow" (`plugins/foundry-core/ref
 }
 ```
 
+## `rules.v1`
+
+Le regole del progetto, in `.foundry/rules.json`. I gate di scrittura e di shell lo leggono a ogni
+chiamata. Come scriverne una è in [Scrivere le proprie regole](/foundry/it/how-to/write-your-own-rules/).
+Obbligatori: `schema`, `rules`; ogni regola richiede `id`, `kind`, `action`, `message` e `reason`. Ciò
+che lo schema non può esprimere (una regola `path` richiede `paths`, una regola `command` un
+`pattern` valido, gli id sono unici, le date esistono) è controllato da `rulesProblems()` in
+`lib/user-rules.mjs`, usato sia dai gate sia da `foundry rules check`.
+
+```json
+{
+  "schema": "rules.v1",
+  "rules": [{
+    "id": "no-generated-edits", "kind": "path", "action": "block", "paths": ["generated/**"],
+    "message": "I file sotto generated/ li scrive la build. Cambia il sorgente ed esegui la build.",
+    "reason": "Una modifica a mano si perde alla build successiva."
+  }]
+}
+```
+
 ## Aggiungere un contratto
 
 1. Aggiungi `<sostantivo>.v<major>.schema.json` a `plugins/foundry-core/schemas/`, JSON Schema
@@ -636,6 +657,7 @@ tutti gli schemi della directory; `handoff.v1` resta valido accanto a `handoff.v
 | `requirement.v1` | `schemas/requirement.v1.schema.json` | `schema`, `producedBy`, `id`, `kind`, `title`, `acceptanceCriteria`, `priority` | 10 |
 | `review.v1` | `schemas/review.v1.schema.json` | `schema`, `producedBy`, `target`, `dimension`, `verdict`, `findings`, `summary` | 8 |
 | `risk.v1` | `schemas/risk.v1.schema.json` | `schema`, `producedBy`, `id`, `title`, `category`, `probability`, `impactEur`, `mitigation`, `owner`, `status` | 14 |
+| `rules.v1` | `schemas/rules.v1.schema.json` | `schema`, `rules` | 4 |
 | `strike.v1` | `schemas/strike.v1.schema.json` | `schema`, `producedBy`, `mode`, `class`, `why` | 13 |
 | `tracker-item.v1` | `schemas/tracker-item.v1.schema.json` | `schema`, `producedBy`, `provider`, `sourceId`, `title`, `type`, `state`, `nativeState` | 21 |
 <!-- /gen:index -->
@@ -886,6 +908,17 @@ proprietà aggiuntive rifiutate.
 | `owner` | `string` | sì | — |
 | `reviewBy` | `string` | no | format date |
 | `status` | `string` | sì | `open` \| `mitigating` \| `accepted` \| `closed` |
+
+### `rules.v1` campi
+
+proprietà aggiuntive rifiutate.
+
+| Campo | Tipo | Obbligatorio | Vincoli |
+|---|---|---|---|
+| `schema` | `const "rules.v1"` | sì | — |
+| `producedBy` | `string` | no | — |
+| `mode` | `string` | no | pattern `^[a-z0-9][a-z0-9-]{0,39}$` |
+| `rules` | `array<object>` | sì | items 0–200 |
 
 ### `strike.v1` campi
 

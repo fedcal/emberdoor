@@ -115,7 +115,7 @@ Claude Code 2.1.332; nelle versioni precedenti i comandi iniettati girano senza 
 <!-- gen:rules -->
 | Id regola | Motivo mostrato al modello | Pagina del gate |
 |---|---|---|
-| `foundry-config-write` | Writes Foundry's own configuration (.foundry/config.json, overrides.json or approvals.json, or the .foundry directory itself), which decides whether every gate is on and what it lets through. Change it yourself, in an editor or in a reviewed commit. | [pagina del gate](/foundry/it/reference/gates/foundry-config-write/) |
+| `foundry-config-write` | Writes Foundry's own configuration (.foundry/config.json, overrides.json, approvals.json or rules.json, or the .foundry directory itself), which decides whether every gate is on and what it lets through. Change it yourself, in an editor or in a reviewed commit. | [pagina del gate](/foundry/it/reference/gates/foundry-config-write/) |
 | `rm-recursive-force` | Recursive forced delete. Delete specific paths, or move them to a scratch directory first. | [pagina del gate](/foundry/it/reference/gates/rm-recursive-force/) |
 | `git-push-force` | Force push rewrites shared history. Use --force-with-lease, and never on the default branch. | [pagina del gate](/foundry/it/reference/gates/git-push-force/) |
 | `git-reset-hard-remote` | Discards every local commit and working change down to that ref. Stash or branch first. | [pagina del gate](/foundry/it/reference/gates/git-reset-hard-remote/) |
@@ -402,13 +402,13 @@ scrittura di una metrica non fa mai fallire un hook.
 |---|---|---|
 | `session-start.mjs` | `.foundry/memory/INDEX.md`, i runbook, il numero di candidati di correzione, `profiles/scales.json` (per la riga di override del modello), branch, stato e ultimo commit di `git` | `INDEX.md` solo se manca; contesto su stdout |
 | `prompt-context.mjs` | il prompt (ignorato sotto i 12 caratteri), i fatti di memoria, i trigger dei runbook | candidati di correzione in `.foundry/scratch/corrections/candidates.jsonl` (solo la frase corrispondente); contesto su stdout |
-| `guard-bash.mjs` | il comando, `.foundry/config.json` e `overrides.json` di ogni `.foundry/` che governa | metriche `gate_blocked`, `gate_override_used` |
-| `guard-write.mjs` | il testo scritto, il percorso di destinazione, `.foundry/config.json` e `overrides.json`, il registro di lettura della sessione | metriche `gate_blocked`, `gate_escalated`, `gate_override_used` |
+| `guard-bash.mjs` | il comando, `.foundry/config.json`, `overrides.json` e `rules.json` di ogni `.foundry/` che governa | metriche `gate_blocked`, `gate_override_used` |
+| `guard-write.mjs` | il testo scritto, il percorso di destinazione, `.foundry/config.json`, `overrides.json` e `rules.json`, il registro di lettura della sessione | metriche `gate_blocked`, `gate_escalated`, `gate_override_used` |
 | `connector-gate.mjs` | il nome dello strumento MCP (mai il suo input), `data/outward-tools.json`, `profiles/scales.json`, `.foundry/approvals.json` | metriche `gate_escalated`, `gate_blocked` |
 | `validate-contract.mjs` | il `.json` scritto sotto `.foundry/blackboard/` | metriche `contract_valid`, `contract_violation` |
 | `track-read.mjs` | il percorso nell'input dello strumento | `.foundry/scratch/<sessione>/read-ledger.txt`: uno sha256 del percorso normalizzato, nessun contenuto, nessun percorso |
-| `lateral-inject.mjs` | `data/lateral-pilot.json`, la scheda del protocollo | contesto su stdout; nulla se `lateral.enabled` non è `true` |
-| `subagent-firewall.mjs` | l'ultimo messaggio del subagente | metrica `subagent_return` (agente, token stimati) |
+| `lateral-inject.mjs` | `data/lateral-pilot.json`, la scheda del protocollo | metrica `subagent_start` (agente, id); contesto su stdout solo se `lateral.enabled` è `true` |
+| `subagent-firewall.mjs` | l'ultimo messaggio del subagente; il suo trascritto, solo per i conteggi | metrica `subagent_return` (agente, token stimati, id, turni, `maxTurns`, `stopReason`, `artifactWritten`, ondata, stato dell'handoff) |
 | `strike-check.mjs` | l'ultimo messaggio del subagente, `data/lateral-pilot.json` | metrica `strike_trace` |
 | `stop-verify.mjs` | le ultime 400 righe del trascritto | metrica `gate_blocked` (`verify-before-claiming`) |
 | `precompact-persist.mjs` | niente | testo semplice su stdout, passato al riassuntore della compattazione |

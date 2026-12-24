@@ -257,6 +257,15 @@ impieghi qui è quello di leggere e di scegliere i tuoi fatti.
      ok   protection active: in headless mode (`claude -p`) a gate that asks for confirmation is answered with a denial — Claude Code 2.1.337 or later
     note  scale: not set; resolves to "solo" (run `foundry profile <id> --scale solo|sme|enterprise`)
      ok   adversarial-verification: opus/xhigh; no scale override can change it
+    note  security levels in effect (all of it: foundry security)
+            foundry security | gates ON (enforcement: gate, team)
+            category    level    origin  what Foundry does                            label    does NOT catch
+            shell       standard team    destructive commands: denies                 partial  child processes
+            git         standard team    commands that lose history: denies           partial  run-time text
+            network     standard team    a download piped to a shell: denies          partial  sockets, DNS
+            fileWrites  standard team    protected paths: asks; unread files: asks    enforced child processes
+            secrets     standard team    writing a credential: denies                 enforced unknown shapes
+            connectors  standard team    MCP calls that send or cannot be undone: asks enforced server behaviour
      ok   1 active facts (0 expired or superseded)
      ok   index within budget (~76/4000 tokens)
      ok   no duplicate fact titles
@@ -264,7 +273,7 @@ impieghi qui è quello di leggere e di scegliere i tuoi fatti.
      ok   0 runbooks, all mutating ones document rollback
      ok   no expired gate overrides still in the file
      ok   no blackboard artifacts to validate (0 checked — nothing was measured)
-     ok   hook integrity: match (foundry-core: 44 files, 17 entries)
+     ok   hook integrity: match (foundry-core: 48 files, 17 entries)
      ok   MCP server "foundry" answers: 9 tools
             memory_search, memory_write, memory_index, runbook_list, runbook_get, contract_validate, blackboard_write, blackboard_read, token_report
      ok   connector tiers: Tier 1 available through 1 healthy server(s); 0 Tier 2 tool(s), each gated with ask

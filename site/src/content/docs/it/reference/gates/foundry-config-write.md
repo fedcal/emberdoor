@@ -1,12 +1,12 @@
 ---
 title: foundry-config-write
-description: "Blocca un comando di shell che scrive la configurazione di Foundry: .foundry/config.json, overrides.json, approvals.json o la stessa cartella .foundry."
+description: "Blocca un comando di shell che scrive la configurazione di Foundry: .foundry/config.json, overrides.json, approvals.json, rules.json o la stessa cartella .foundry."
 sidebar:
   order: 2
-last_reviewed: "2026-12-17"
+last_reviewed: "2026-12-24"
 ---
 
-Blocca un comando di shell che scrive la configurazione di Foundry: `.foundry/config.json`, `overrides.json`, `approvals.json` o la stessa cartella `.foundry`.
+Blocca un comando di shell che scrive la configurazione di Foundry: `.foundry/config.json`, `overrides.json`, `approvals.json`, `rules.json` o la stessa cartella `.foundry`.
 
 ## In breve
 
@@ -33,7 +33,7 @@ Risultato (exit 2, stderr):
 
 ```text
 Foundry gate `foundry-config-write` blocked this command.
-Writes Foundry's own configuration (.foundry/config.json, overrides.json or approvals.json, or the .foundry directory itself), which decides whether every gate is on and what it lets through. Change it yourself, in an editor or in a reviewed commit.
+Writes Foundry's own configuration (.foundry/config.json, overrides.json, approvals.json or rules.json, or the .foundry directory itself), which decides whether every gate is on and what it lets through. Change it yourself, in an editor or in a reviewed commit.
 This rule has no override: the files it guards decide which rules can be overridden.
 ```
 

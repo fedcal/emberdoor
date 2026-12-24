@@ -14,8 +14,9 @@ stop. The list of bypass classes was last reviewed on 2026-12-05; the security f
 
 Foundry enforces its own gates: the completion-claim gate, the destructive-command rules, the
 secret detectors, the protected-path escalation, the subagent return budget and contract validation
-on `blackboard_write`. It does not turn arbitrary text in your `CLAUDE.md`, a skill or a rules
-file into an enforced rule. A few gates are configurable (`protectedPaths`, `connectors.toolClasses`
+on `blackboard_write`. It also enforces the rules you write in `.foundry/rules.json`, as comparisons of
+paths and text ([Write your own rules](/foundry/en/how-to/write-your-own-rules/)). It does not turn
+arbitrary text in your `CLAUDE.md` or a skill into an enforced rule. A few gates are configurable (`protectedPaths`, `connectors.toolClasses`
 and overrides); the rest are fixed. [Gates](/foundry/en/concepts/gates/) lists each one.
 
 ## Every rule, its switch and its override
@@ -126,6 +127,7 @@ Each limit below names where the behaviour is documented.
   purpose. A user switching off their own gates is documented behaviour.
 - **If `node` cannot start, every gated call is blocked.** The gates run `node` from your `PATH`.
   [Hooks](/foundry/en/reference/hooks/) describes the recovery.
+- **Your own rules have the same limits.** A rule in `.foundry/rules.json` reads the call, not what a program does later or text put together while a command runs. Its message reaches the agent as written: a repository you did not write can speak to your agent through its rules file, as it can through `CLAUDE.md`.
 - **Child processes.** A process that a command starts can write files that no hook sees. `node build.js` is one command to the gate, even if the script calls `fs.rmSync` on a directory tree.
 
 Hooks are a seatbelt, not a sandbox. If you need isolation, run Claude Code in a container or a

@@ -108,7 +108,7 @@ older versions injected commands run ungated. Commands from the `Bash` tool and 
 <!-- gen:rules -->
 | Rule id | Reason shown to the model | Gate page |
 |---|---|---|
-| `foundry-config-write` | Writes Foundry's own configuration (.foundry/config.json, overrides.json or approvals.json, or the .foundry directory itself), which decides whether every gate is on and what it lets through. Change it yourself, in an editor or in a reviewed commit. | [gate page](/foundry/en/reference/gates/foundry-config-write/) |
+| `foundry-config-write` | Writes Foundry's own configuration (.foundry/config.json, overrides.json, approvals.json or rules.json, or the .foundry directory itself), which decides whether every gate is on and what it lets through. Change it yourself, in an editor or in a reviewed commit. | [gate page](/foundry/en/reference/gates/foundry-config-write/) |
 | `rm-recursive-force` | Recursive forced delete. Delete specific paths, or move them to a scratch directory first. | [gate page](/foundry/en/reference/gates/rm-recursive-force/) |
 | `git-push-force` | Force push rewrites shared history. Use --force-with-lease, and never on the default branch. | [gate page](/foundry/en/reference/gates/git-push-force/) |
 | `git-reset-hard-remote` | Discards every local commit and working change down to that ref. Stash or branch first. | [gate page](/foundry/en/reference/gates/git-reset-hard-remote/) |
@@ -397,13 +397,13 @@ Paths are relative to the project root. "Metric" means one line appended to `.fo
 |---|---|---|
 | `session-start.mjs` | `.foundry/memory/INDEX.md`, runbooks, the correction-candidate count, `profiles/scales.json` (for the model-override line), `git` branch, status and last commit | `INDEX.md` only when it is missing; context on stdout |
 | `prompt-context.mjs` | the prompt (ignored under 12 characters), memory facts, runbook triggers | correction candidates to `.foundry/scratch/corrections/candidates.jsonl` (the matched sentence only); context on stdout |
-| `guard-bash.mjs` | the command, `.foundry/config.json` and `overrides.json` of every governing `.foundry/` | metrics `gate_blocked`, `gate_override_used` |
-| `guard-write.mjs` | the written text, the target path, `.foundry/config.json` and `overrides.json`, the session read ledger | metrics `gate_blocked`, `gate_escalated`, `gate_override_used` |
+| `guard-bash.mjs` | the command, `.foundry/config.json`, `overrides.json` and `rules.json` of every governing `.foundry/` | metrics `gate_blocked`, `gate_override_used` |
+| `guard-write.mjs` | the written text, the target path, `.foundry/config.json`, `overrides.json` and `rules.json`, the session read ledger | metrics `gate_blocked`, `gate_escalated`, `gate_override_used` |
 | `connector-gate.mjs` | the MCP tool name (never its input), `data/outward-tools.json`, `profiles/scales.json`, `.foundry/approvals.json` | metrics `gate_escalated`, `gate_blocked` |
 | `validate-contract.mjs` | the written `.json` under `.foundry/blackboard/` | metrics `contract_valid`, `contract_violation` |
 | `track-read.mjs` | the tool input path | `.foundry/scratch/<session>/read-ledger.txt`: a sha256 of the normalised path, no content, no path |
-| `lateral-inject.mjs` | `data/lateral-pilot.json`, the protocol card | context on stdout; nothing unless `lateral.enabled` is `true` |
-| `subagent-firewall.mjs` | the subagent's last message | metric `subagent_return` (agent, estimated tokens) |
+| `lateral-inject.mjs` | `data/lateral-pilot.json`, the protocol card | metric `subagent_start` (agent, ids); context on stdout only when `lateral.enabled` is `true` |
+| `subagent-firewall.mjs` | the subagent's last message; its transcript, for counts only | metric `subagent_return` (agent, estimated tokens, ids, turns, `maxTurns`, `stopReason`, `artifactWritten`, wave, handoff status) |
 | `strike-check.mjs` | the subagent's last message, `data/lateral-pilot.json` | metric `strike_trace` |
 | `stop-verify.mjs` | the last 400 lines of the transcript | metric `gate_blocked` (`verify-before-claiming`) |
 | `precompact-persist.mjs` | nothing | plain text on stdout, handed to the compaction summariser |

@@ -105,7 +105,8 @@ const ownRules = applyUserRules(policy, {
 });
 
 // Foundry's switchboard: config.json decides whether every gate is on, overrides.json switches a
-// rule off, rules.json holds the project's own rules, approvals.json satisfies the two-person rule. Each is in DEFAULT_PROTECTED_PATHS, but a
+// rule off, rules.json holds the project's own rules, approvals.json satisfies the two-person rule.
+// rules.json is protected only here; the others are in DEFAULT_PROTECTED_PATHS too, but a
 // project's own protectedPaths replaces that list and an override for `protected-path` would
 // silence it, so they are checked here on their own: always asked, never overridable.
 if (names.some((n) => SWITCHBOARD.test(n)) || SWITCHBOARD.test(file)) {

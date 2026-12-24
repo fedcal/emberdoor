@@ -143,7 +143,7 @@ project's configuration costs, never what Anthropic billed you.
 
 ## What is recorded
 
-`.foundry/metrics/events.jsonl` gets one JSON line per event, and is gitignored. The kinds written are `memory_search`, `memory_write`, `blackboard_write`, `contract_valid`, `contract_violation`, `gate_blocked`, `gate_escalated`, `gate_override_used`, `subagent_return`, `model_switch`, `strike_trace`, `usage` and `session_end`.
+`.foundry/metrics/events.jsonl` gets one JSON line per event, and is gitignored. The kinds written are `memory_search`, `memory_write`, `blackboard_write`, `contract_valid`, `contract_violation`, `gate_blocked`, `gate_escalated`, `gate_override_used`, `gate_warned`, `subagent_start`, `subagent_return`, `model_switch`, `strike_trace`, `usage` and `session_end`.
 
 `tokenBudgets` in `.foundry/config.json` sets warn-only budgets per wave or workflow: `{ "<name>": { "tokens": 200000, "mode": "warn", "scope": "wave" } }`. `mode: "stop"` is rejected with a message, because no hook is verified to stop a running wave; an entry with a non-positive `tokens` is ignored and reported by `foundry doctor`.
 

@@ -1,6 +1,6 @@
 ---
 title: Contract schemas
-description: The fifteen versioned JSON Schemas agents use to hand work to each other, with required fields and a valid example for each.
+description: The sixteen versioned JSON Schemas agents use to hand work to each other, with required fields and a valid example for each.
 sidebar:
   order: 4
 last_reviewed: "2026-12-08"
@@ -30,7 +30,7 @@ Validate anything at any time:
 node plugins/foundry-core/bin/foundry.mjs validate finding.v1 .foundry/blackboard/audit/appsec-reviewer.json
 ```
 
-## The fifteen contracts
+## The sixteen contracts
 
 | Contract | Purpose | Typical producer |
 |---|---|---|
@@ -49,6 +49,7 @@ node plugins/foundry-core/bin/foundry.mjs validate finding.v1 .foundry/blackboar
 | `check-result.v1` | One run of one deterministic check, its exit code mapped to a status | the kernel check runner, `lib/checks.mjs` |
 | `pack.v2` | A jurisdiction, tax or standard pack: controls, normative force, crosswalks, runnable checks, validator data | any plugin's `packs/`, read by the kernel loader `lib/packs.mjs` |
 | `strike.v1` | The trace of one "Scan wide, strike narrow" pass; opt-in pilot, off by default | a pilot agent, through `blackboard_write` under `<agent>.strike` |
+| `rules.v1` | The project's own rules: paths, commands, content and a mode | a person, in `.foundry/rules.json` |
 
 ---
 
@@ -612,6 +613,26 @@ The trace of one "Scan wide, strike narrow" pass (`plugins/foundry-core/referenc
 }
 ```
 
+## `rules.v1`
+
+The project's own rules, in `.foundry/rules.json`. The write and shell gates read it at every call. How
+to write one is in [Write your own rules](/foundry/en/how-to/write-your-own-rules/). Required:
+`schema`, `rules`; each rule needs `id`, `kind`, `action`, `message` and `reason`. What the schema
+cannot say (a `path` rule needs `paths`, a `command` rule needs a `pattern` that compiles, ids are
+unique, dates exist) is checked by `rulesProblems()` in `lib/user-rules.mjs`, which the gates and
+`foundry rules check` share.
+
+```json
+{
+  "schema": "rules.v1",
+  "rules": [{
+    "id": "no-generated-edits", "kind": "path", "action": "block", "paths": ["generated/**"],
+    "message": "Files under generated/ are written by the build. Change the source and run the build.",
+    "reason": "A hand edit is lost at the next build."
+  }]
+}
+```
+
 ## Adding a contract
 
 1. Add `<noun>.v<major>.schema.json` to `plugins/foundry-core/schemas/`, JSON Schema 2020-12, with
@@ -643,6 +664,7 @@ schema in this directory is listed; `handoff.v1` stays valid next to `handoff.v2
 | `requirement.v1` | `schemas/requirement.v1.schema.json` | `schema`, `producedBy`, `id`, `kind`, `title`, `acceptanceCriteria`, `priority` | 10 |
 | `review.v1` | `schemas/review.v1.schema.json` | `schema`, `producedBy`, `target`, `dimension`, `verdict`, `findings`, `summary` | 8 |
 | `risk.v1` | `schemas/risk.v1.schema.json` | `schema`, `producedBy`, `id`, `title`, `category`, `probability`, `impactEur`, `mitigation`, `owner`, `status` | 14 |
+| `rules.v1` | `schemas/rules.v1.schema.json` | `schema`, `rules` | 4 |
 | `strike.v1` | `schemas/strike.v1.schema.json` | `schema`, `producedBy`, `mode`, `class`, `why` | 13 |
 | `tracker-item.v1` | `schemas/tracker-item.v1.schema.json` | `schema`, `producedBy`, `provider`, `sourceId`, `title`, `type`, `state`, `nativeState` | 21 |
 <!-- /gen:index -->
@@ -893,6 +915,17 @@ additional properties rejected.
 | `owner` | `string` | yes | — |
 | `reviewBy` | `string` | no | format date |
 | `status` | `string` | yes | `open` \| `mitigating` \| `accepted` \| `closed` |
+
+### `rules.v1` fields
+
+additional properties rejected.
+
+| Field | Type | Required | Constraints |
+|---|---|---|---|
+| `schema` | `const "rules.v1"` | yes | — |
+| `producedBy` | `string` | no | — |
+| `mode` | `string` | no | pattern `^[a-z0-9][a-z0-9-]{0,39}$` |
+| `rules` | `array<object>` | yes | items 0–200 |
 
 ### `strike.v1` fields
 

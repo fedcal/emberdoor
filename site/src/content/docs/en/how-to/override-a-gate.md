@@ -11,7 +11,7 @@ works. To find which gate fired, search the message in [Troubleshoot a Foundry e
 
 Prerequisites: a project with `.foundry/` (run `foundry init`), and a text editor. You make every
 change below yourself. Foundry's `foundry-config-write` rule blocks Claude from writing
-`.foundry/config.json`, `overrides.json` and `approvals.json` through Bash, and the write gate
+`.foundry/config.json`, `overrides.json`, `approvals.json` and `rules.json` through Bash, and the write gate
 escalates an Edit of them to you as a prompt.
 
 ## Choose an option
@@ -25,6 +25,7 @@ escalates an Edit of them to you as a prompt.
 | Stop the completion-claim check | `verifyOnStop: false` (no override exists) |
 | Allow larger subagent returns | raise `handoffSummaryTokenBudget` (default `300`) |
 | Stop the connector gate | `connectors.gate: false` |
+| Release one of your own rules | override id `rule:<id>`, or change `.foundry/rules.json` |
 | Soften Bash denials to prompts | `enforcement: "warn"` |
 | Switch off the gates | `enforcement: "off"` |
 
@@ -32,7 +33,7 @@ escalates an Edit of them to you as a prompt.
 
 Overridable ids are eight of the nine Bash rules (`rm-recursive-force`,
 `git-push-force`, `git-reset-hard-remote`, `git-clean-force`, `db-drop`, `chmod-777`,
-`curl-pipe-shell`, `history-rewrite`) plus `protected-path` and `read-before-write`. The ninth,
+`curl-pipe-shell`, `history-rewrite`) plus `protected-path`, `read-before-write` and `rule:<id>` for a rule of your own. The ninth,
 `foundry-config-write`, has no override: it guards `overrides.json` itself, so an entry naming it
 has no effect. Secret
 detection, the completion-claim check, the subagent firewall and the connector gate have no override id.

@@ -19,6 +19,24 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
 
 ## [Unreleased]
 
+### Added
+
+- **Your own rules, applied by the gates** (M98, first slice). `.foundry/rules.json`, contract `rules.v1`,
+  holds rules of four kinds: `path`, `command`, `content` and `mode`. The write and shell gates apply them
+  at every call; a rule blocks or warns, and never releases a built-in gate. A file that cannot be read
+  denies writes and shell commands with the exact problem. `foundry rules check`, `rules list` and
+  `rules example`; `foundry gates report --rules` counts them. Agents are asked before they change the file.
+- **`foundry security`** (M97, slice 0 of [ADR-0005](docs/adr/0005-security-levels-as-category-decisions.md)):
+  one screen that says, for six categories, what the gates deny, ask and miss, and which setting decided
+  it. The levels follow `enforcement`; no gate reads a level, and a test compares the table with the real
+  hooks.
+- **`foundry orchestration report`** (M101, first slice): durable output, turn limit and salvage per wave.
+  `subagent_return` now also records turns, `maxTurns`, the reason for stopping and whether work was left on
+  disk, read from the subagent's own transcript, and `subagent_start` is a new local event. Whether Claude
+  Code calls the hook at the turn limit is not documented and was not observed.
+- Three how-to pages in English and Italian: write your own rules, read your security levels, see how
+  your subagents ended.
+
 ### Changed
 
 - **The model registry resolves `opus` and `best` to Claude Opus 5.6 and `sonnet` to Claude Sonnet 5.6**
