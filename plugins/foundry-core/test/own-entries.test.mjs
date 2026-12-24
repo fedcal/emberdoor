@@ -207,7 +207,7 @@ describe('installing again after a move and a rename', () => {
     const dir = project();
     install(dir);
     const s = read(settingsFile(dir));
-    const shell = (x) => ownHook(x.hooks[0])?.file === 'guard-bash.mjs';
+    const shell = (x) => x.matcher?.startsWith('Bash') && ownHook(x.hooks[0])?.file === 'guard-bash.mjs';
     const g = s.hooks.PreToolUse.find(shell);
     delete g.hooks[0].onFailure;
     g.hooks[0].timeout = 77;
