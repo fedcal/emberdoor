@@ -6,6 +6,7 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { readdir, readFile, stat, unlink } from 'node:fs/promises';
 import path from 'node:path';
+import { parseJson } from '../core/parse-json.mjs';
 import { writeJson } from './files.mjs';
 
 const missing = (error) => error.code === 'ENOENT';
@@ -30,7 +31,7 @@ export function createJsonStore(directory, { disk } = {}) {
       return { state: missing(error) ? 'absent' : 'damaged', content: null };
     }
     try {
-      const content = JSON.parse(text);
+      const content = parseJson(text);
       if (typeof content === 'object' && content !== null) return { state: 'found', content };
     } catch { /* reported below */ }
     return { state: 'damaged', content: null };

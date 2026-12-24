@@ -4,7 +4,7 @@ name: Desktop app release
 # other tags, other concurrency group, and its GitHub release is never the repository's "latest".
 #
 #   guard          the tag, package.json and the notes agree; the tag is on main; approval is enforced
-#   build          tests, rehearsal and package on the three systems, with no secret
+#   build          tests, rehearsal and package on the systems that are delivered, with no secret
 #   sign-macos     signs and notarises, in an environment a person approves
 #   linux          a .deb, installed and started
 #   windows-store  an unsigned MSIX for the Store, which signs it
@@ -70,7 +70,7 @@ jobs:
     name: Test and build (${{ matrix.os }})
     needs: guard
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
+    timeout-minutes: 45
     defaults:
       run:
         shell: bash
@@ -78,7 +78,8 @@ jobs:
     strategy:
       fail-fast: true
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        # Only the systems that this release delivers: another one that fails cannot hold it back. desktop.yml tries all three.
+        os: ${{ fromJSON(format('["ubuntu-latest"{0}{1}]', vars.DESKTOP_RELEASE_MACOS == 'true' && ',"macos-latest"' || '', vars.MSIX_IDENTITY_NAME != '' && ',"windows-latest"' || '')) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -86,28 +87,36 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
+      # The same script as in desktop.yml and on a computer with Docker: it installs what is missing, tests the app on a
+      # display of its own, makes the .deb, installs it as a person would, and removes it.
+      - name: Everything that has to be true on Linux
+        if: runner.os == 'Linux'
+        run: scripts/linux/check.sh
       - name: Install the locked dependencies without running their install scripts
+        if: runner.os != 'Linux'
         run: npm ci --ignore-scripts
       - name: Licences, known vulnerabilities and unit tests
+        if: runner.os != 'Linux'
         run: npm run licences && npm run vulnerabilities && npm test
+      - name: Fetch the Electron binary (checked against the checksums in the locked package)
+        if: runner.os != 'Linux'
+        run: node node_modules/electron/install.js
+      - name: End-to-end test
+        if: runner.os != 'Linux'
+        run: npm run test:e2e
       - name: Rehearse an update with throwaway keys
         run: node scripts/rehearse-update.mjs
-      - name: Fetch the Electron binary (checked against the checksums in the locked package)
-        run: node node_modules/electron/install.js
-      - name: Give Chromium's sandbox helper the owner and mode it needs (Linux)
-        if: runner.os == 'Linux'
-        run: |
-          sudo chown root:root node_modules/electron/dist/chrome-sandbox
-          sudo chmod 4755 node_modules/electron/dist/chrome-sandbox
-      - name: End-to-end test
-        run: |
-          if [ "$RUNNER_OS" = Linux ]; then xvfb-run --auto-servernum npm run test:e2e; else npm run test:e2e; fi
       # Windows is delivered by the Store only, which updates it: that is fixed into the build here.
       - name: Mark the build as a release, and say who delivers it
         if: needs.guard.outputs.release == 'true'
         env:
           AUTO_INSTALL: ${{ vars.DESKTOP_AUTO_INSTALL == 'true' && 'auto' || 'notice' }}
-        run: node scripts/release/mark.mjs "$([ "$RUNNER_OS" = Windows ] && echo store || echo direct)" "$AUTO_INSTALL"
+        run: |
+          case "$RUNNER_OS" in
+            Windows) node scripts/release/mark.mjs store ;;
+            macOS) node scripts/release/mark.mjs direct "$AUTO_INSTALL" ;;
+            *) node scripts/release/mark.mjs direct ;;
+          esac
       # A release refuses the example data; a dry run is allowed to carry it.
       - name: Build the package and set its fuses
         env:
@@ -123,14 +132,14 @@ jobs:
           if [ "$RUNNER_OS" = Linux ]; then
             sudo chown root:root out/*/chrome-sandbox
             sudo chmod 4755 out/*/chrome-sandbox
-            xvfb-run --auto-servernum node scripts/check-package.mjs
-            xvfb-run --auto-servernum node scripts/prove.mjs
+            UNSEEN_DISPLAY=1 xvfb-run --auto-servernum node scripts/check-package.mjs
+            UNSEEN_DISPLAY=1 xvfb-run --auto-servernum node scripts/prove.mjs
           else
             node scripts/check-package.mjs
             node scripts/prove.mjs
           fi
       - name: Keep the built app for the next jobs, with its links and modes
-        run: tar -czf "built-$RUNNER_OS.tar.gz" -C out --exclude=proof .
+        run: tar -czf "built-$RUNNER_OS.tar.gz" -C out --exclude=proof --exclude='*.deb' .
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: built-${{ runner.os }}
@@ -234,14 +243,16 @@ jobs:
         run: |
           set -euo pipefail
           sudo apt-get update -qq
-          sudo apt-get install -y ./out/*.deb xvfb
+          # People get the x64 package: on a machine of another kind this stops here.
+          sudo apt-get install -y ./out/*_amd64*.deb xvfb
+          test "$(dpkg-query -W -f '${Architecture}' "$APP_SLUG")" = amd64
           xvfb-run --auto-servernum "/opt/$APP_SLUG/$APP_NAME" --self-check
           sudo apt-get remove -y "$APP_SLUG"
           test ! -e "/opt/$APP_SLUG/$APP_NAME"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ needs.guard.outputs.release == 'true' && 'release-linux' || 'UNSIGNED-linux' }}
-          path: desktop/out/*.deb
+          path: desktop/out/*_amd64*.deb
           if-no-files-found: error
 
   windows-store:
@@ -336,7 +347,8 @@ jobs:
           node scripts/release/assemble.mjs > said.txt
           cat said.txt >> "$GITHUB_OUTPUT"
           npm sbom --sbom-format cyclonedx > "release/$APP_SLUG-$VERSION.cdx.json"
-      # The only step that sees the update key, and it runs one script.
+      # The only step that sees an update key, and it runs one script. The app wants a second signature, which a person
+      # makes elsewhere with a key that is not here.
       - name: Sign the manifest
         if: needs.guard.outputs.release == 'true' && steps.assemble.outputs.manifest == 'true'
         working-directory: desktop

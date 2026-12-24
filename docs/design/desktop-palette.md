@@ -1,6 +1,7 @@
 # The colours of the desktop app
 
-The values are in [`desktop/src/ui/palette.mjs`](../../desktop/src/ui/palette.mjs), a plain module with
+The values are the product's own, in [`brand/source/palette.mjs`](../../brand/source/palette.mjs). Those of the environments are in
+[`desktop/src/ui/palette.mjs`](../../desktop/src/ui/palette.mjs), through which the app reads all of them, a plain module with
 no dependency. This page says why they are what they are and how to use them. They are measured by
 `node desktop/scripts/check-palette.mjs`, which uses Foundry's own `design-palette` checker, and by
 `desktop/test/unit/palette.test.mjs`.

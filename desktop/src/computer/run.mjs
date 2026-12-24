@@ -18,19 +18,24 @@ const reasonOf = (error) => String(error.code ?? (error.killed ? 'timeout' : STO
 export function run(file, args, { cwd, env, timeoutMs, signal }) {
   if (signal?.aborted) return Promise.resolve({ code: null, stdout: '', stderr: '', reason: STOPPED });
   return new Promise((resolve) => {
-    const child = execFile(file, args, { cwd, env, timeout: timeoutMs, killSignal: END, maxBuffer: MAX_OUTPUT, windowsHide: true, shell: false, encoding: 'utf8' }, (error, stdout, stderr) => {
+    let child;
+    const answer = (error, stdout, stderr) => {
       signal?.removeEventListener('abort', stop);
       if (signal?.aborted) return resolve({ code: null, stdout, stderr, reason: STOPPED });
       if (!error) return resolve({ code: 0, stdout, stderr, reason: null });
       if (typeof error.code === 'number') return resolve({ code: error.code, stdout, stderr, reason: null });
       return resolve({ code: null, stdout, stderr, reason: reasonOf(error) });
-    });
+    };
     /** Its output is closed too: another program that it started may hold it open. */
     function stop() {
       child.stdout?.destroy();
       child.stderr?.destroy();
       child.kill(END);
     }
-    signal?.addEventListener('abort', stop, { once: true });
+    // What Node.js refuses before it starts anything, it says at once and not to the function above.
+    try {
+      child = execFile(file, args, { cwd, env, timeout: timeoutMs, killSignal: END, maxBuffer: MAX_OUTPUT, windowsHide: true, shell: false, encoding: 'utf8' }, answer);
+      signal?.addEventListener('abort', stop, { once: true });
+    } catch (error) { resolve({ code: null, stdout: '', stderr: '', reason: reasonOf(error) }); }
   });
 }

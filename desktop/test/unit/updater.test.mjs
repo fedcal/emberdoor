@@ -1,22 +1,24 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { nameFor } from '../../src/core/update/packages.mjs';
 import { UpdateProblem } from '../../src/core/update/problem.mjs';
 import { createUpdater } from '../../src/core/update/updater.mjs';
 
 const manifest = (over = {}) => ({
-  schema: 1, channel: 'stable', version: '1.2.0', released: '2027-01-02T00:00:00Z', rollout: 100, withdrawn: [],
+  schema: 1, channel: 'stable', version: '1.2.0', released: '2027-01-02T00:00:00Z', expires: '2027-03-03T00:00:00Z', rollout: 100, withdrawn: [],
   plugins: { from: '0.3.5' }, notes: { en: 'Fixes.', it: 'Correzioni.' },
-  files: { 'darwin-arm64': { name: 'app-1.2.0.zip', size: 10, sha256: 'a'.repeat(64) } }, ...over,
+  files: { 'darwin-arm64': { name: nameFor('darwin-arm64', over.version ?? '1.2.0'), size: 10, sha256: 'a'.repeat(64) } }, ...over,
 });
 
-function setup({ feeds = { stable: manifest() }, good = true, off = null, mode = 'restart', blocked = null, busy = false, prefs = null, fail = null, current = '1.1.0' } = {}) {
-  const calls = { fetched: [], downloaded: [], applied: [], cleared: 0 };
+function setup({ feeds = { stable: manifest() }, good = true, off = null, built, mode = 'restart', blocked = null, slow = () => {}, busy = false, today = '2027-01-02T12:00:00Z', intact = () => true, prefs = null, fail = null, current = '1.1.0' } = {}) {
+  const calls = { fetched: [], downloaded: [], applied: [], compared: [], cleared: 0 };
   let stored = prefs;
   const updater = createUpdater({
     current, target: 'darwin-arm64',
-    now: () => Date.parse('2027-01-02T12:00:00Z'),
+    built,
+    now: () => Date.parse(today),
     off: () => off,
-    busy: () => busy,
+    busy: () => (typeof busy === 'function' ? busy() : busy),
     bucket: () => 0,
     store: { read: async () => stored, write: async (value) => { stored = value; } },
     feed: async (channel) => {
@@ -26,7 +28,8 @@ function setup({ feeds = { stable: manifest() }, good = true, off = null, mode =
     },
     verify: () => good,
     downloads: {
-      fetch: async (version, file) => { if (fail) throw new UpdateProblem(fail); calls.downloaded.push([version, file.name]); return `/d/${file.name}`; },
+      fetch: async (version, file) => { await slow(); if (fail) throw new UpdateProblem(fail); calls.downloaded.push([version, file.name]); return `/d/${file.name}`; },
+      intact: async (file) => { calls.compared.push(file.name); return intact(); },
       clear: async () => { calls.cleared += 1; },
     },
     install: { mode, blocked: async () => blocked, apply: async (file) => { calls.applied.push(file); } },
@@ -93,7 +96,7 @@ test('the beta channel reads both files and lives without a beta one', async () 
 });
 
 test('a manifest older than one already seen is refused', async () => {
-  const { updater } = setup({ prefs: { seen: { stable: '2027-01-03T00:00:00Z' } } });
+  const { updater } = setup({ prefs: { enabled: true, seen: { stable: '2027-01-03T00:00:00Z' } } });
   await updater.check();
   assert.deepEqual([updater.state().phase, updater.state().reason], ['failed', 'stale']);
 });
@@ -114,7 +117,7 @@ test('restarting is refused while something is running or not saved, and before 
   assert.equal((await idle.updater.restart({ unsaved: true })).refused, 'unsaved');
   assert.deepEqual([...idle.calls.applied, ...working.calls.applied], []);
   assert.deepEqual(await idle.updater.restart({ unsaved: false }), { refused: null });
-  assert.deepEqual(idle.calls.applied, ['/d/app-1.2.0.zip']);
+  assert.deepEqual(idle.calls.applied, ['/d/Emberdoor-1.2.0-mac-arm64.zip']);
 });
 
 test('before signing, a newer version is only announced: nothing is downloaded', async () => {
@@ -138,12 +141,12 @@ test('where the app cannot install by itself the verified file is only kept', as
   await updater.check();
   assert.equal(updater.state().phase, 'downloaded');
   assert.equal((await updater.restart()).refused, 'not-ready');
-  assert.equal(updater.file(), '/d/app-1.2.0.zip');
+  assert.equal(await updater.file(), '/d/Emberdoor-1.2.0-mac-arm64.zip');
   assert.deepEqual(calls.applied, []);
 });
 
 test('a manifest dated in the future is refused, and never becomes the newest one seen', async () => {
-  const feeds = { stable: manifest({ released: '9999-01-01T00:00:00Z' }) };
+  const feeds = { stable: manifest({ released: '9999-01-01T00:00:00Z', expires: '9999-02-01T00:00:00Z' }) };
   const { updater, stored } = setup({ feeds });
   await updater.check();
   assert.deepEqual([updater.state().phase, updater.state().reason], ['failed', 'clock']);
@@ -151,7 +154,100 @@ test('a manifest dated in the future is refused, and never becomes the newest on
 });
 
 test('a date in the future already stored does not block the honest ones', async () => {
-  const { updater } = setup({ prefs: { seen: { stable: '9999-01-01T00:00:00Z' } } });
+  const { updater } = setup({ prefs: { enabled: true, seen: { stable: '9999-01-01T00:00:00Z' } } });
   await updater.check();
   assert.equal(updater.state().phase, 'ready');
+});
+
+test('a list that is past its date is refused: the app does not say that it is up to date', async () => {
+  for (const [today, phase, reason] of [['2027-03-02T23:59:59Z', 'ready', null], ['2027-03-03T00:00:00Z', 'failed', 'expired'], ['2028-01-01T00:00:00Z', 'failed', 'expired']]) {
+    const { updater, calls } = setup({ today });
+    await updater.check();
+    assert.deepEqual([updater.state().phase, updater.state().reason, calls.downloaded.length], [phase, reason, phase === 'ready' ? 1 : 0], today);
+  }
+  const nothingNew = setup({ today: '2028-01-01T00:00:00Z', current: '1.2.0' });
+  await nothingNew.updater.check();
+  assert.equal(nothingNew.updater.state().reason, 'expired');
+});
+
+test('the file is compared again just before it is installed or shown, and one that changed is dropped', async () => {
+  for (const [mode, use, refusal] of [['restart', 'restart', { refused: 'not-ready' }], ['manual', 'file', null]]) {
+    let good = true;
+    const { updater, calls } = setup({ mode, intact: () => good });
+    await updater.check();
+    assert.equal(calls.compared.length, 0);
+    good = false;
+    assert.deepEqual(await updater[use](), refusal);
+    assert.deepEqual([updater.state().phase, updater.state().reason, updater.state().version, calls.applied, calls.compared, calls.cleared], ['failed', 'damaged', '1.2.0', [], ['Emberdoor-1.2.0-mac-arm64.zip'], 1]);
+    good = true;
+    assert.deepEqual(await updater[use](), refusal, 'it does not come back by itself');
+    await updater.check();
+    assert.notDeepEqual(await updater[use](), refusal);
+  }
+});
+
+test('no list is older than the app itself, whatever was seen before', async () => {
+  for (const [given, reason] of [[{}, null], [{ built: '2027-01-02T00:00:01Z' }, 'stale'], [{ built: '2027-01-01T00:00:00Z' }, null], [{ built: 'never' }, null]]) {
+    for (const seen of [undefined, 'a word', ['x'], { stable: 'x' }, { stable: 7 }]) {
+      const { updater } = setup({ ...given, prefs: { enabled: true, seen } });
+      await updater.check();
+      assert.equal(updater.state().reason, reason, JSON.stringify([given, seen]));
+    }
+  }
+});
+
+test('a list that was there and is gone is not taken for no news, and what is latest has a date', async () => {
+  const beta = manifest({ channel: 'beta', version: '1.0.0-beta.1', released: '2027-01-01T00:00:00Z', expires: '2027-02-01T00:00:00Z' });
+  const prefs = (seen) => ({ enabled: true, channel: 'beta', seen });
+  const gone = setup({ feeds: { beta }, prefs: prefs({ stable: '2026-12-01T00:00:00Z' }) });
+  await gone.updater.check();
+  assert.deepEqual([gone.updater.state().phase, gone.updater.state().reason], ['failed', 'gone']);
+  const nonsense = setup({ feeds: { beta }, prefs: prefs({ stable: 'x' }) });
+  await nonsense.updater.check();
+  assert.equal(nonsense.updater.state().phase, 'current', 'what is not a date says nothing');
+  const never = setup({ feeds: { beta }, prefs: prefs({}) });
+  await never.updater.check();
+  assert.deepEqual([never.updater.state().phase, never.updater.state().asOf], ['current', '2027-01-01T00:00:00Z']);
+  const both = setup({ feeds: { beta, stable: manifest() }, current: '1.2.0', prefs: prefs({}) });
+  await both.updater.check();
+  assert.equal(both.updater.state().asOf, '2027-01-01T00:00:00Z', 'the older of the two');
+});
+
+test('a channel chosen while a version is on its way counts: what was found on the other is not offered', async () => {
+  const feeds = { stable: manifest(), beta: manifest({ channel: 'beta', version: '2.0.0-beta.1' }) };
+  let arrive;
+  const { updater, calls } = setup({ feeds, prefs: { enabled: true, channel: 'beta', seen: {} }, slow: () => (arrive ? null : new Promise((resolve) => { arrive = resolve; })) });
+  const checking = updater.check();
+  while (!arrive) await new Promise(setImmediate);
+  assert.equal(updater.state().version, '2.0.0-beta.1');
+  await updater.change({ channel: 'stable' });
+  arrive();
+  await checking;
+  assert.deepEqual([updater.state().phase, updater.state().version, calls.fetched], ['ready', '1.2.0', ['stable', 'beta', 'stable']]);
+  assert.equal(await updater.file(), '/d/Emberdoor-1.2.0-mac-arm64.zip');
+});
+
+test('only a yes is a yes, and a choice is written only when it changes something that counts', async () => {
+  for (const [prefs, enabled] of [[null, true], [{ enabled: true }, true], [{ enabled: false }, false], [{ enabled: 'no' }, false], [{ enabled: 0 }, false], [{}, false]]) {
+    const { updater } = setup({ prefs });
+    await updater.load();
+    assert.equal(updater.state().enabled, enabled, JSON.stringify(prefs));
+  }
+  const same = setup();
+  await same.updater.change({ enabled: true, channel: 'stable' });
+  assert.equal(same.stored(), null);
+  const off = setup({ off: 'no-key' });
+  await off.updater.change({ enabled: false, channel: 'beta' });
+  assert.deepEqual([off.stored(), off.updater.state().enabled], [null, true]);
+});
+
+test('what begins, or changes, while the file is compared still stops the restart', async () => {
+  let working = false;
+  const { updater, calls } = setup({ busy: () => working, intact: () => { working = true; return true; } });
+  await updater.check();
+  assert.deepEqual(await updater.restart(), { refused: 'busy' });
+  const other = setup({ intact: () => { other.updater.change({ channel: 'beta' }); return new Promise((resolve) => { setTimeout(() => resolve(true), 5); }); } });
+  await other.updater.check();
+  assert.deepEqual(await other.updater.restart(), { refused: 'not-ready' });
+  assert.deepEqual([...calls.applied, ...other.calls.applied], []);
 });

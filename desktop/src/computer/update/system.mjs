@@ -4,6 +4,7 @@ import { constants } from 'node:fs';
 import { access, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { APP } from '../../core/identity.mjs';
+import { parseJson } from '../../core/parse-json.mjs';
 
 /** Where the person's data lives. It follows the app's id, not its name, which may change. */
 export const dataDirectory = (appData) => path.join(appData, APP.id);
@@ -19,7 +20,7 @@ export function organisationFile(platform, env) {
 export async function organisationForbids(file) {
   let text;
   try { text = await readFile(file, 'utf8'); } catch (error) { return error.code !== 'ENOENT'; }
-  try { return JSON.parse(text).updates !== 'enabled'; } catch { return true; }
+  try { return parseJson(text).updates !== 'enabled'; } catch { return true; }
 }
 
 /** A macOS app opened from a disk image or a read-only folder cannot be replaced. */

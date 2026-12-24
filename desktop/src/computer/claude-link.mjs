@@ -1,4 +1,4 @@
-import path from 'node:path';
+import { pathsOf } from './environment.mjs';
 
 // Control characters and the ones that change the direction of text: the documented link refuses them.
 const HIDDEN = /[\u0000-\u001f\u007f-\u009f\u200e\u200f\u202a-\u202e\u2066-\u2069]/;
@@ -9,7 +9,7 @@ const HIDDEN = /[\u0000-\u001f\u007f-\u009f\u200e\u200f\u202a-\u202e\u2066-\u206
  * for a folder the link cannot name: a relative path, a network path, or one with hidden characters.
  */
 export function claudeLink(project, platform) {
-  const { isAbsolute } = platform === 'win32' ? path.win32 : path.posix;
+  const { isAbsolute } = pathsOf(platform);
   if (!isAbsolute(project) || /^[\\/]{2}/.test(project) || HIDDEN.test(project) || project.split(/[\\/]/).includes('..')) return null;
   return `claude-cli://open?cwd=${encodeURIComponent(project)}`;
 }

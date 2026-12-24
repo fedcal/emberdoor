@@ -2,15 +2,16 @@ name: Desktop app
 
 # Builds and tests the desktop app (desktop/) on the three systems it is meant for.
 # It publishes nothing: no release, no uploaded artefact, no signing identity, no secret.
-# The end-to-end test runs the real `foundry doctor`, so a change of the kernel starts it too.
+# The end-to-end test runs the real `foundry doctor`, so a change of the kernel starts it too,
+# and so does a change of the list of versions on the site: a test asks for its two signatures.
 # Actions are pinned by commit SHA: a moving tag is a supply-chain hole.
 
 on:
   push:
     branches: [main]
-    paths: ['desktop/**', 'plugins/foundry-core/**', 'brand/kit/app-icons/**', '.github/workflows/desktop.yml']
+    paths: ['desktop/**', 'plugins/foundry-core/**', 'brand/kit/app-icons/**', 'brand/source/palette.mjs', 'site/public/desktop/**', '.github/workflows/desktop.yml']
   pull_request:
-    paths: ['desktop/**', 'plugins/foundry-core/**', 'brand/kit/app-icons/**', '.github/workflows/desktop.yml']
+    paths: ['desktop/**', 'plugins/foundry-core/**', 'brand/kit/app-icons/**', 'brand/source/palette.mjs', 'site/public/desktop/**', '.github/workflows/desktop.yml']
   workflow_dispatch:
 
 permissions:

@@ -13,7 +13,7 @@
  *
  * The format is handled here, once for every store. A document is `{ format, id, value }`. An older one is
  * brought forward step by step; one from a newer app is never read, changed or replaced. Whenever the old one
- * could not be read whole, had an older form, or is not the one that this app read or wrote last, saving leaves a copy of it beside the new one.
+ * could not be read whole, had an older form or something beside its value, or is not the one that this app read or wrote last, saving leaves a copy of it beside the new one.
  */
 export class NewerFormat extends Error {}
 
@@ -28,6 +28,8 @@ const formatOf = (content) => (Number.isInteger(content?.format) ? content.forma
  * saving would lose something of the value that is there.
  */
 export function createRecords(store, { collection, format, migrations = {}, isWhole = () => true }) {
+  /** Something beside the value that this app did not put there, and would not write again. */
+  const more = ({ content }) => Object.keys(content).some((key) => !['format', 'id', 'value'].includes(key));
   /** Each document as this app read or wrote it last, to notice what another program changed. */
   const seen = new Map();
 
@@ -57,7 +59,7 @@ export function createRecords(store, { collection, format, migrations = {}, isWh
     const old = read(stored);
     const changed = JSON.stringify(stored.content) !== seen.get(id);
     if (old.state === 'newer') throw new NewerFormat(collection);
-    const kept = !stored.aside && (old.state === 'damaged' || old.migrated || (old.state === 'found' && (changed || !isWhole(old.value))));
+    const kept = !stored.aside && (old.state === 'damaged' || old.migrated || (old.state === 'found' && (changed || more(stored) || !isWhole(old.value))));
     const next = { format, id: id ?? null, value };
     await store.write(collection, id, next, { keep: kept });
     seen.set(id, JSON.stringify(next));

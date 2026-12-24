@@ -1,14 +1,15 @@
 /** Updates: what was found, the person's two choices, and the buttons. The release notes are shown as plain text. */
+import { when } from '../../core/when.mjs';
 import { Button, Choice, Row, Section, Words } from '../../ui/kit.jsx';
 import { useInterface } from '../../ui/platform.mjs';
 
 function Found({ updates }) {
   const { t, state: { settings: { language } } } = useInterface();
-  const { phase, reason, version, notes } = updates;
+  const { phase, reason, version, notes, asOf } = updates;
   const key = ['off', 'failed', 'blocked'].includes(phase) ? `updates.${phase}.${reason}` : `updates.phase.${phase}`;
   return (
     <>
-      <Words role="status">{t(key, { version })}</Words>
+      <Words role="status">{t(key, { version, date: asOf && when(asOf, language) })}</Words>
       {updates.withdrawn && <Words tone="danger">{t('updates.withdrawn')}</Words>}
       {notes && <Words strong>{t('updates.notes', { version })}</Words>}
       {notes && <Words>{notes[language] ?? notes.en}</Words>}

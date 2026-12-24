@@ -1,8 +1,10 @@
 import { after, before, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { loadAxe, runAxe } from './axe.mjs';
 import { goTo, launch, PLANTED } from './launch.mjs';
+import { SOURCE as CONTRIBUTORS } from '../../scripts/bundle-contributors.mjs';
 import { DELIVERY_FILE } from '../../src/core/delivery-file.mjs';
 import { commandsOf } from '../../src/core/part.mjs';
 import { MORE_VIEWS, PARTS, VIEWS as MAIN_VIEWS } from '../../src/parts/index.mjs';
@@ -85,7 +87,10 @@ describe('a project, from opening it to a decision', () => {
     await s.page.locator('#toggle-notices').click();
     await s.page.getByText('Permission is hereby granted').waitFor();
     await s.page.locator('#view-contributors').click();
-    assert.match(await s.page.locator('main').innerText(), /these people are invented/);
+    // The real list is in the build wherever the repository has it.
+    const people = await s.page.locator('main').innerText();
+    if (existsSync(CONTRIBUTORS)) assert.ok(people.includes(JSON.parse(readFileSync(CONTRIBUTORS, 'utf8')).creator.github) && !people.includes('invented'), people);
+    else assert.match(people, /these people are invented/);
     assert.equal(await s.page.locator('img').count(), 0);
   });
 
@@ -212,6 +217,8 @@ describe('without Claude Code, Foundry and Node.js', () => {
   test('at 320 pixels nothing is cut off sideways', async () => {
     // Narrower than the window can be made, and as narrow as a page becomes at 400% (WCAG 2.2 SC 1.4.10).
     await s.app.evaluate(({ BrowserWindow }) => { const [w] = BrowserWindow.getAllWindows(); w.setMinimumSize(1, 1); w.setContentSize(320, 640); });
+    // The button is there on a wider window too, and the new size takes a moment to arrive.
+    await s.page.waitForFunction(() => innerWidth <= 340, null, { timeout: 5000 });
     await s.page.locator('#open-menu').waitFor();
     for (const view of VIEWS) {
       await goTo(s.page, view);

@@ -13,7 +13,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readGuides } from '../src/core/guides.mjs';
-import { APP as APP_IDENTITY } from '../src/core/identity.mjs';
+import { APP as APP_IDENTITY, COPYRIGHT } from '../src/core/identity.mjs';
 import { systemIcon } from './icons.mjs';
 
 const APP = fileURLToPath(new URL('../', import.meta.url));
@@ -96,7 +96,7 @@ function quietCopy(directory) {
  * how long it ran, without what was prepared for it. Its temporary files go to a folder of their own, which is removed afterwards.
  */
 export async function startPackage(args, { env = {}, budgetMs }) {
-  const temporary = await mkdtemp(path.join(os.tmpdir(), 'foundry-desktop-package-'));
+  const temporary = await mkdtemp(path.join(os.tmpdir(), `${APP_IDENTITY.slug}-desktop-package-`));
   const program = startsCopy ? quietCopy(temporary) : programIn(outputDirectory());
   const from = Date.now();
   const code = await new Promise((resolve) => {
@@ -132,7 +132,7 @@ async function build() {
   const [directory] = await packager({
     dir: APP, out: path.join(APP, 'out'), overwrite: true, asar: true, prune: true, quiet: true,
     platform: TARGET.platform, arch: TARGET.arch, name: manifest.productName, executableName: manifest.productName,
-    appBundleId: APP_IDENTITY.id, electronVersion: manifest.devDependencies.electron,
+    appBundleId: APP_IDENTITY.id, appCopyright: COPYRIGHT, electronVersion: manifest.devDependencies.electron,
     icon: systemIcon(TARGET.platform), ignore: (file) => !isShipped(file),
   });
   if (TARGET.platform === 'darwin') askForLess(directory);

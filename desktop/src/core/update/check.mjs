@@ -1,4 +1,4 @@
-/** One check, from the signed file to the file on disk. `set` publishes each step; the answer is the verified file. */
+/** One check, from the signed file to the file on disk. `set` publishes each step; the answer is `{ path, file }`, the verified file and what the list says of it. */
 import { CHANNELS, readManifest } from './manifest.mjs';
 import { offerFrom } from './policy.mjs';
 import { UpdateProblem } from './problem.mjs';
@@ -8,21 +8,26 @@ const AHEAD_MS = 48 * 60 * 60 * 1000;
 
 /**
  * Signature first, then the content; an older file than one already seen is not believed. One dated in
- * the future is refused too, or it would make every honest one after it look old, for good.
+ * the future is refused too, or it would make every honest one after it look old, for good. No list is older than the
+ * app itself, `built`: that holds where nothing was seen yet. One that is past its own date says nothing any more, and
+ * neither does one that was there and is gone: the app then does not claim to be up to date.
  */
-async function readFeed({ feed, verify, now = Date.now }, prefs, channel) {
+async function readFeed({ feed, verify, built, now = Date.now }, prefs, channel) {
+  const { seen } = prefs.get();
   let answer;
   try { answer = await feed(channel); } catch (error) {
-    if (error.reason === 'unavailable') return null;
-    throw error;
+    if (error.reason !== 'unavailable') throw error;
+    if (seen[channel]) throw new UpdateProblem('gone');
+    return null;
   }
   if (!verify(answer.text, answer.signature)) throw new UpdateProblem('bad-signature');
   const manifest = readManifest(answer.text, channel);
-  const { seen } = prefs.get();
   const latest = now() + AHEAD_MS;
   if (Date.parse(manifest.released) > latest) throw new UpdateProblem('clock');
-  const newest = Date.parse(seen[channel] ?? 0);
-  if (Date.parse(manifest.released) < newest && newest <= latest) throw new UpdateProblem('stale');
+  // A date in the future that is stored already says nothing.
+  const dates = [seen[channel], built].map((date) => Date.parse(date ?? 0)).filter((date) => date <= latest);
+  if (dates.some((date) => Date.parse(manifest.released) < date)) throw new UpdateProblem('stale');
+  if (now() >= Date.parse(manifest.expires)) throw new UpdateProblem('expired');
   await prefs.keep({ seen: { ...seen, [channel]: manifest.released } });
   return manifest;
 }
@@ -42,7 +47,8 @@ export async function runCheck(ports, prefs, { manual, set }) {
   const { offer, installedWithdrawn } = offerFrom(read, { current, target, bucket: bucket(read.map((m) => m.version)), manual });
   if (!offer) {
     await downloads.clear();
-    set({ phase: 'current', withdrawn: installedWithdrawn });
+    // The list that says the least about today: the older of the two.
+    set({ phase: 'current', withdrawn: installedWithdrawn, asOf: read.map((m) => m.released).toSorted()[0] });
     return null;
   }
   const about = { version: offer.version, notes: offer.notes, withdrawn: installedWithdrawn };
@@ -51,7 +57,8 @@ export async function runCheck(ports, prefs, { manual, set }) {
   const blocked = await install.blocked();
   if (blocked) { set({ ...about, phase: 'blocked', reason: blocked }); return null; }
   set({ ...about, phase: 'downloading' });
-  const file = await downloads.fetch(offer.version, offer.files[target]);
+  const file = offer.files[target];
+  const path = await downloads.fetch(offer.version, file);
   set({ ...about, phase: install.mode === 'restart' ? 'ready' : 'downloaded' });
-  return file;
+  return { path, file };
 }

@@ -17,6 +17,7 @@
  */
 import { PRODUCT } from './identity.mjs';
 import { firstOf } from './first-of.mjs';
+import { parseJson } from './parse-json.mjs';
 import { plain } from './plain.mjs';
 import { COVER, looksLikeSecret, looksLikeToken, shownAddress } from './secrets.mjs';
 
@@ -100,7 +101,7 @@ export const UNREAD = Object.freeze({ ...nothing('unreadable'), ...NEW_PLACE });
 export function readDelivery(text) {
   if (text === null) return nothing('absent');
   let file;
-  try { file = JSON.parse(text); } catch { return nothing('unreadable'); }
+  try { file = parseJson(text); } catch { return nothing('unreadable'); }
   if (!isRecord(file)) return nothing('unreadable');
   if (file.schema !== FORMAT) return nothing(/^tenant\.v\d+$/.test(file.schema) ? 'newer' : 'unreadable');
   const { environments, tenant } = file;

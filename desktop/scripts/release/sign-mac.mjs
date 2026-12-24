@@ -83,7 +83,7 @@ export async function signMac({ version, env = process.env, run = defaultRun, si
   const command = quietly(run);
   const out = path.join(APP, 'out');
   const app = path.join(out, `${IDENTITY.name}-darwin-arm64`, `${IDENTITY.name}.app`);
-  const folder = await mkdtemp(path.join(os.tmpdir(), 'foundry-signing-'));
+  const folder = await mkdtemp(path.join(os.tmpdir(), `${IDENTITY.slug}-signing-`));
   let keychain;
   try {
     const opened = await openKeychain(command, folder, secrets);

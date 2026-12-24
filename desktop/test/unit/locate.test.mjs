@@ -70,6 +70,12 @@ test('the plugin is found through the list Claude Code gives, asked in the proje
   assert.deepEqual(m.started, [['/a/claude', 'plugin', 'list', '--json', '/project']]);
 });
 
+test('on Windows the program of the plugin is looked for with the paths of Windows', async () => {
+  const files = { isFile: async (f) => f === 'C:\\bin\\claude.exe', readJson: async () => null, resolveInside: async (_, f) => f };
+  const windows = { ...machine({ answers: {} }), platform: 'win32', files, run: async () => reply(JSON.stringify([core({ installPath: 'C:\\Users\\p\\.claude\\plugins\\cache\\core' })])) };
+  assert.equal((await locateFoundry(windows, claude, 'C:\\project')).cli, `C:\\Users\\p\\.claude\\plugins\\cache\\core\\bin\\${PRODUCT.command}.mjs`);
+});
+
 test('the installation made for this project wins, and a disabled one is reported as disabled', async () => {
   const m = machine({ answers: list(core({ installPath: '/one' }), core({ installPath: '/two', enabled: false, projectPath: '/project' })) });
   const r = await locateFoundry(m, claude, '/project');

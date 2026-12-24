@@ -34,29 +34,34 @@ certificate, key or password.
 1. **Protect the environment.** Settings, Environments, New: `desktop-release`. Add yourself as
    required reviewer. Leave "Prevent self-review" off (with one maintainer nothing could ever be
    approved). Clear "Allow administrators to bypass configured protection rules". Under deployment
-   branches and tags allow the tags `desktop-v*` and the branch `main`. A release refuses to go on
-   without a required reviewer; a dry run skips the job that needs the environment.
+   branches and tags allow the tags `desktop-v*` and the branch `main`. A release, and a change to a
+   manifest, refuse to go on without a required reviewer and exactly these two rules; a dry run skips
+   the job that needs the environment.
 2. **Tags.** The ruleset `release-tags` is active since 2026-12-24 and blocks updating and deleting
    `v*`, `*--v*` and `desktop-v*`. Creating a tag stays open to anyone with write access: before
    approving a run, check that its commit is on `main`.
-3. **Make two update keys**, on your own computer, in one sitting (the temporary folder can be
-   emptied by a restart, and new keys would not match the pins):
+3. **Make three update keys**, on your own computer, in one sitting (the temporary folder can be
+   emptied by a restart, and new keys would not match the pins). The app believes a list of versions
+   only with the signatures of **two different** pinned keys: `release` signs in the workflow, `person`
+   signs on your computer and **never goes to GitHub**, not even as a secret, and `spare` replaces one
+   that is lost. Who takes over the account, or steals one key, can then offer nothing:
 
    ```bash
    cd "$(mktemp -d)"
    node -e 'const {generateKeyPairSync:g}=require("node:crypto"),{writeFileSync:w}=require("node:fs");
-   for (const n of ["primary","backup"]) { const k=g("ed25519");
+   for (const n of ["release","person","spare"]) { const k=g("ed25519");
      w(n+".pem", k.privateKey.export({format:"pem",type:"pkcs8"}), {mode:0o600});
      console.log(n, k.publicKey.export({format:"der",type:"spki"}).toString("base64")) }'
-   gh secret set DESKTOP_UPDATE_SIGNING_KEY --env desktop-release --repo fedcal/foundry < primary.pem
-   cp backup.pem /Volumes/<encrypted disk>/backup.pem
-   # before deleting: this must print the same text as the "backup" line above
-   node -e 'const c=require("node:crypto"),f=require("node:fs");console.log(c.createPublicKey(f.readFileSync(process.argv[1])).export({format:"der",type:"spki"}).toString("base64"))' /Volumes/<encrypted disk>/backup.pem
+   gh secret set DESKTOP_UPDATE_SIGNING_KEY --env desktop-release --repo fedcal/foundry < release.pem
+   cp person.pem /Volumes/<encrypted disk>/person.pem
+   cp spare.pem /Volumes/<another encrypted disk>/spare.pem
+   # before deleting, for each of the two: this must print the same text as its line above
+   node -e 'const c=require("node:crypto"),f=require("node:fs");console.log(c.createPublicKey(f.readFileSync(process.argv[1])).export({format:"der",type:"spki"}).toString("base64"))' /Volumes/<encrypted disk>/person.pem
    ```
 
-   Put both public keys, the base64 part only, in `keys` of `desktop/src/data/update.json` (pull
-   request). Then `rm primary.pem backup.pem`. Never use the clipboard for a private key. With no key
-   pinned a release still goes out, without an update manifest: its notes say that this version does
+   Put the three public keys, the base64 part only, in `keys` of `desktop/src/data/update.json` (pull
+   request). Then `rm release.pem person.pem spare.pem`. Never use the clipboard for a private key. With fewer
+   than two keys pinned a release still goes out, without an update manifest: its notes say that this version does
    not tell about newer ones, and the copies already installed never will.
 4. **Secrets of the environment** `desktop-release` (names only; never write a value anywhere else):
    `DESKTOP_UPDATE_SIGNING_KEY`, and for macOS `MACOS_CERTIFICATE_P12_BASE64`,
@@ -142,7 +147,15 @@ certificate, key or password.
 
    ```bash
    gh release download desktop-vX.Y.Z --repo fedcal/foundry --pattern 'stable.json*' --dir site/public/desktop --clobber
+   less site/public/desktop/stable.json          # read it: version, share, names, dates
+   DESKTOP_UPDATE_SIGNING_KEY="$(cat /Volumes/<encrypted disk>/person.pem)" \
+     node desktop/scripts/release/sign.mjs site/public/desktop/stable.json
+   node desktop/scripts/release/sign.mjs --check site/public/desktop/stable.json   # exit 0
    ```
+
+   The second signature is yours, and it is the one that counts: sign only what you have read and
+   expected. With one signature the workflow `Desktop app` fails on the pull request: do
+   not merge it. Installed apps would refuse the list too.
 
    Use `beta.json*` for a beta. Commit both files on a branch, open a pull request, check that only they
    changed, merge. Then `curl -s https://fedcal.github.io/foundry/desktop/stable.json | head -5`.
@@ -156,12 +169,20 @@ certificate, key or password.
 
 Set `DESKTOP_ROLLOUT` (for example `10`) before the tag. To widen it: run `desktop-manifest.yml` with
 the channel and the new share, approve, download the artefact `manifest-<channel>` into
-`site/public/desktop/`, pull request, merge. "Check now" reaches any share above 0.
+`site/public/desktop/`, add your signature as in step 6, pull request, merge. "Check now" reaches any share above 0.
+
+## Keep the list of versions valid
+
+Each manifest says until when it holds: 60 days from its signature. After that the app says that it cannot tell whether
+there is a newer version. A release, a wider share and a withdrawal all start the 60 days again. **When 45 days pass
+with none of them**, run `desktop-manifest.yml` with the share and the version empty, approve, add your signature and
+merge as above. Do it for each channel that has a manifest: who follows the beta reads both, and one past its date is enough to
+stop the check. Put the date in a calendar at every release: nothing reminds you.
 
 ## Rollback: a bad version
 
 1. **Stop offering it** (minutes, the time of a pull request and a Pages deploy): run
-   `desktop-manifest.yml` with `withdraw: X.Y.Z`, approve, merge the artefact. Apps that have not
+   `desktop-manifest.yml` with `withdraw: X.Y.Z`, approve, add your signature as in step 6, merge. Apps that have not
    installed it delete the download. Apps that have it say that it was withdrawn.
 2. **Mark the release**, never delete it or its tag:
    `gh release edit desktop-vX.Y.Z --repo fedcal/foundry --prerelease --latest=false` and add a first
@@ -177,9 +198,9 @@ the channel and the new share, approve, download the artefact `manifest-<channel
 
 | What | Do |
 |---|---|
-| Primary update key lost | Sign the next manifest with the backup key, on your computer: `DESKTOP_UPDATE_SIGNING_KEY="$(cat backup.pem)" node desktop/scripts/release/sign.mjs <manifest>`. In that release pin the backup and a new key; put the new private key in the environment. |
-| Primary update key stolen | Delete the secret at once. A stolen key alone changes nothing: installed apps read only this repository's site. Check the repository for access you did not give, then release as above, without the stolen key among the pins. |
-| Both keys lost | Installed apps can never be updated by themselves. Release with new pins and tell people to download it by hand. |
+| One update key lost | The other two still sign: use `spare` in its place, on your computer, with `sign.mjs` as in step 6. In the next release pin a new third key, and drop the lost one. |
+| One update key stolen | Alone it signs nothing. If it is `release`, delete the secret at once. Check the account and the repository for access you did not give. Sign the next release with the other two, and pin a new key in the place of the stolen one. |
+| Two update keys lost, or stolen | Lost: installed apps can never be updated by themselves. Stolen: until every installed app has the new keys, what protects it is only that the list is read from this repository's site. In both cases release with new pins and tell people to download it by hand. |
 | Apple Developer ID stolen or misused | Ask Apple to revoke it (developer account, or <product-security@apple.com> if it was used for malware), make a new one, sign a new release. Revoking stops already distributed copies signed with it from being installed or, if Apple decides, from running: read Apple's page before asking. |
 | App Store Connect API key stolen | Revoke it in App Store Connect and create a new one. |
 | GitHub account or repository compromised | Treat every key in the environment as stolen. |
@@ -216,6 +237,7 @@ the channel and the new share, approve, download the artefact `manifest-<channel
 - [ ] Each package installed and started on a computer that never had it.
 - [ ] Checksums and attestation verified from the downloaded files.
 - [ ] Published with `--latest=false`; the repository's latest release is still a plugin one.
+- [ ] The day on which the manifest has to be made again is in a calendar (45 days).
 - [ ] Manifest merged and served; an earlier version found the update (from the second release).
 - [ ] Release report: version, share, what is signed and what is not.
 - [ ] This runbook updated, `lastVerified` set.

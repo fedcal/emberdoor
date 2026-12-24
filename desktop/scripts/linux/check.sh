@@ -6,7 +6,8 @@
 # The app is never started with --no-sandbox, so it cannot be root. A step that goes wrong does not hide the others,
 # unless they need what it makes. Pictures of the screens go to $PROOF_TO, when it is given.
 #
-# Exit 0: all as expected. 1: something is not. 2: it could not measure.
+# Exit 0: all as expected. 1: something is not. 2: it could not measure, all of it or one part. On a computer that only
+# imitates this kind of processor the sandbox of the page cannot be seen: there the best answer is 2.
 # shellcheck disable=SC2329 # the functions are run by `step`
 set -uo pipefail
 cd "$(dirname "$0")/../.."
@@ -23,7 +24,11 @@ INSTALLED="/opt/$APP_SLUG"
 ENTRY="/usr/share/applications/$APP_ID.desktop"
 export DEB_MAINTAINER="${DEB_MAINTAINER:-Local check <check@example.com>}"
 
+# An imitated program is run by another one, which the system shows in its place.
+emulated() { [ "$(basename "$(readlink "/proc/$$/exe")")" != bash ]; }
+
 wrong=()
+unseen=()
 # Runs a step to its end or to its first error. `needed` stops everything when it goes wrong.
 step() {
   local what=$1 code; shift
@@ -41,9 +46,10 @@ needed() {
 }
 finish() {
   echo
-  if [ "${#wrong[@]}" -eq 0 ]; then echo "all as expected on $(uname -m)"; exit 0; fi
-  printf 'wrong: %s\n' "${wrong[@]}"
-  exit 1
+  if [ "${#wrong[@]}" -gt 0 ]; then printf 'wrong: %s\n' "${wrong[@]}"; exit 1; fi
+  if [ "${#unseen[@]}" -gt 0 ]; then printf 'could not measure on an imitated %s: %s\n' "$(uname -m)" "${unseen[@]}"; exit 2; fi
+  echo "all as expected on $(uname -m)"
+  exit 0
 }
 
 # A display that nobody sees: there the tests show their windows (test/quiet/quiet.cjs). There is no message bus, so
@@ -69,12 +75,19 @@ install_package() {
   [ "$(readlink "/usr/bin/$APP_SLUG")" = "$INSTALLED/$APP_NAME" ]
   [ -f "$ENTRY" ] && [ -f "/usr/share/icons/hicolor/256x256/apps/$APP_ID.png" ] && [ -f "/usr/share/doc/$APP_SLUG/copyright" ]
 }
-tools() { sudo apt-get install -y xvfb xauth x11-utils desktop-file-utils procps; desktop-file-validate "$ENTRY"; }
+tools() { sudo apt-get install -y xvfb xauth x11-utils desktop-file-utils procps openssl; desktop-file-validate "$ENTRY"; }
 self_check() { with_display "$INSTALLED/$APP_NAME" --self-check; }
+# With no box this early on Linux, the reason has to reach the terminal.
+refused_start() {
+  local said code=0
+  said=$(with_display "$INSTALLED/$APP_NAME" "$HOME" 2>&1) || code=$?
+  echo "$said"
+  [ "$code" -eq 3 ] && grep -qF 'choose the project inside it' <<<"$said"
+}
 
-# Starts the installed app as a person does and looks at it from outside. Runs inside the virtual display.
+# The two that follow start the installed app as a person does and look at it from outside, inside the virtual display.
 see_window() {
-  local home pid window='' renderer='' class icon others
+  local home pid window='' class icon others
   home=$(mktemp -d)
   HOME=$home XDG_CONFIG_HOME=$home/.config "$APP_SLUG" & pid=$!
   # shellcheck disable=SC2064 # the values of now
@@ -82,11 +95,10 @@ see_window() {
   for _ in $(seq 120); do
     # The title ends with the name of the app; Electron's own hidden windows have the name alone.
     window=$(xwininfo -root -tree | grep -E -- "- $APP_NAME\"" | grep -oE '^ *0x[0-9a-f]+' | head -1 | tr -d ' ')
-    renderer=$(pgrep -f -- '--type=renderer' | head -1)
-    [ -n "$window" ] && [ -n "$renderer" ] && break
+    [ -n "$window" ] && break
     sleep 0.5
   done
-  if [ -z "$window" ] || [ -z "$renderer" ]; then echo 'no window was shown in 60 seconds. What is there:'; xwininfo -root -tree; pgrep -af -- "$APP_NAME|--type="; return 1; fi
+  if [ -z "$window" ]; then echo 'no window was shown in 60 seconds. What is there:'; xwininfo -root -tree; pgrep -af -- "$APP_NAME|--type="; return 1; fi
 
   class=$(xprop -id "$window" WM_CLASS); echo "$class"
   [ "$(sed -n 's/^StartupWMClass=//p' "$ENTRY")" = "$APP_ID" ] || { echo 'the entry has another class'; return 1; }
@@ -94,17 +106,32 @@ see_window() {
   icon=$(xprop -id "$window" _NET_WM_ICON | head -c 200)
   if grep -q 'not found' <<<"$icon"; then echo 'the window has no icon'; return 1; fi
 
-  # Seccomp 2 is a filter in force: the process that draws the page is inside the sandbox.
-  grep -E '^(Seccomp|NSpid):' "/proc/$renderer/status"
-  grep -qE '^Seccomp:[[:space:]]+2$' "/proc/$renderer/status" || { echo 'the page is outside the sandbox'; return 1; }
-  if pgrep -af -- "$APP_SLUG|--type=" | grep -E -- '--no-sandbox( |$)'; then echo 'something was started without the sandbox'; return 1; fi
-
   [ -d "$home/.config/$APP_ID" ] || { echo "its data are not in .config/$APP_ID:"; ls -A "$home/.config"; return 1; }
   others=$(find "$home" -mindepth 1 -maxdepth 2 ! -path "$home/.config" ! -path "$home/.config/$APP_ID" ! -path "$home/.cache" ! -path "$home/.cache/mesa_shader_cache*" ! -path "$home/.cache/fontconfig" ! -path "$home/.cache/dconf")
+  # What imitates the processor keeps a cache too, in the home of whoever it runs for.
+  if emulated; then others=$(grep -vxF "$home/.cache/rosetta" <<<"$others"); fi
   if [ -n "$others" ]; then echo 'it left more than its own folder and what the system keeps for every program:'; echo "$others"; return 1; fi
   kill "$pid"
   for _ in $(seq 40); do kill -0 "$pid" 2>/dev/null || return 0; sleep 0.5; done
   echo 'it did not close in 20 seconds'; return 1
+}
+see_sandbox() {
+  local home pid renderer=''
+  home=$(mktemp -d)
+  HOME=$home XDG_CONFIG_HOME=$home/.config "$APP_SLUG" & pid=$!
+  # shellcheck disable=SC2064 # the values of now
+  trap "kill $pid 2>/dev/null; wait $pid 2>/dev/null; rm -rf '$home'" EXIT
+  for _ in $(seq 120); do
+    renderer=$(pgrep -f -- '--type=renderer' | head -1)
+    [ -n "$renderer" ] && break
+    sleep 0.5
+  done
+  if [ -z "$renderer" ]; then echo 'nothing drew a page in 60 seconds. What is there:'; pgrep -af -- "$APP_NAME|--type="; return 1; fi
+  # The process starts before its filter is in force. Seccomp 2 is a filter in force: the page is inside the sandbox.
+  for _ in $(seq 20); do grep -qE '^Seccomp:[[:space:]]+2$' "/proc/$renderer/status" && break; sleep 0.5; done
+  grep -E '^(Seccomp|NSpid):' "/proc/$renderer/status"
+  grep -qE '^Seccomp:[[:space:]]+2$' "/proc/$renderer/status" || { echo 'the page is outside the sandbox'; return 1; }
+  if pgrep -af -- "$APP_SLUG|--type=" | grep -E -- '--no-sandbox( |$)'; then echo 'something was started without the sandbox'; return 1; fi
 }
 
 end_to_end() { allow_sandbox node_modules/electron/dist/chrome-sandbox; with_display npm run test:e2e; }
@@ -120,7 +147,7 @@ remove_package() {
   [ ! -e "$INSTALLED/$APP_NAME" ] && [ ! -e "$ENTRY" ] && [ ! -e "/usr/bin/$APP_SLUG" ]
 }
 
-if [ "${1:-}" = --see-window ]; then see_window; exit; fi
+case "${1:-}" in --see-window) see_window; exit ;; --see-sandbox) see_sandbox; exit ;; esac
 
 needed 'the locked dependencies, and Electron checked against its checksums' dependencies
 step 'licences, known vulnerabilities, unit tests with coverage' rules
@@ -128,7 +155,9 @@ needed 'the unsigned app and its .deb' package
 needed 'the .deb installs, and asks for all it needs' install_package
 needed 'a display, and a valid entry in the menu' tools
 step 'the installed app starts with its sandbox, shows its page and leaves' self_check
-step 'its window has the class and the icon of the entry, its page is in the sandbox, its data are where they belong' with_display "$PWD/scripts/linux/check.sh" --see-window
+step 'started with a folder, it does not open and says why' refused_start
+step 'its window has the class and the icon of the entry, and its data are where they belong' with_display "$PWD/scripts/linux/check.sh" --see-window
+if emulated; then unseen+=('the page is in the sandbox'); else step 'its page is in the sandbox' with_display "$PWD/scripts/linux/check.sh" --see-sandbox; fi
 step 'the end-to-end tests, hidden' end_to_end
 step 'the hardening of the finished app' finished_app
 step 'the finished app, screen by screen' screens

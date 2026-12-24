@@ -5,7 +5,7 @@
  * credential, and it never runs code that belongs to the project being looked at.
  */
 import path from 'node:path';
-import { searchDirectories } from './environment.mjs';
+import { pathsOf, searchDirectories } from './environment.mjs';
 import { FORMER, MARKETPLACES, PRODUCT } from '../core/identity.mjs';
 
 const VERSION_BUDGET_MS = 10_000;
@@ -21,7 +21,7 @@ const unknown = (reason) => ({ state: 'unknown', reason });
 
 /** The first match of `names` along PATH, or null. `files.isFile` is injected so any system is testable. */
 export async function findProgram(names, { searchPath, platform, files }) {
-  const { join } = platform === 'win32' ? path.win32 : path.posix;
+  const { join } = pathsOf(platform);
   for (const dir of searchDirectories(searchPath, platform)) {
     for (const name of names) {
       const candidate = join(dir, name);
@@ -106,7 +106,7 @@ export async function locateFoundry(machine, claude, project) {
   const chosen = chooseInstall(list, project);
   if (!chosen) return absent();
   const { install, command, ...known } = chosen;
-  const cli = await machine.files.resolveInside(machine.pluginsDirectory, path.join(install.installPath, 'bin', `${command}.mjs`));
+  const cli = await machine.files.resolveInside(machine.pluginsDirectory, pathsOf(machine.platform).join(install.installPath, 'bin', `${command}.mjs`));
   if (!cli) return unknown('no-cli');
   return { state: 'found', version: versionOf(install), ...known, cli };
 }

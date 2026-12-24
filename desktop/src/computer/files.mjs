@@ -1,7 +1,9 @@
 import { randomUUID } from 'node:crypto';
 import { constants } from 'node:fs';
-import { access, copyFile, mkdir, open, readFile, realpath, rename, stat, unlink } from 'node:fs/promises';
+import { access, copyFile, mkdir, open, readFile, realpath, stat, unlink } from 'node:fs/promises';
 import path from 'node:path';
+import { parseJson } from '../core/parse-json.mjs';
+import { createReplace } from './replace.mjs';
 
 export async function isFile(file) {
   try {
@@ -12,7 +14,7 @@ export async function isFile(file) {
 
 /** The parsed file, or null when it is missing or does not parse. */
 export async function readJson(file) {
-  try { return JSON.parse(await readFile(file, 'utf8')); } catch { return null; }
+  try { return parseJson(await readFile(file, 'utf8')); } catch { return null; }
 }
 
 /** The real path of `file` when it exists inside `directory`, links followed; otherwise null. */
@@ -30,7 +32,7 @@ export async function samePlace(one, other) {
   return a === b;
 }
 
-const DISK = Object.freeze({ copyFile, rename });
+const DISK = Object.freeze({ copyFile, rename: createReplace() });
 
 /** On the disk, and not only in the system's memory, before anything takes the place of the old one. */
 async function writeWhole(file, text) {

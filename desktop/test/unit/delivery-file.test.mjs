@@ -26,6 +26,11 @@ test('the environments have the names and the order of the project', () => {
   assert.deepEqual(pages.map((p) => p.url), ['https://github.com/acme/room-booking/actions', 'https://github.com/acme/room-booking/deployments']);
 });
 
+test('a mark that some editors of Windows put before the text is not a fault of the file', () => {
+  assert.deepEqual(readDelivery(`\uFEFF${text}`), readDelivery(text));
+  assert.equal(readDelivery(`\uFEFF\uFEFF${text}`).state, 'unreadable');
+});
+
 test('a file that is wrong or newer is said, and shows nothing of itself', () => {
   for (const [state, wrong] of [['absent', null], ['unreadable', ''], ['unreadable', '{'], ['unreadable', '[]'], ['unreadable', '{}'], ['newer', text.replace('tenant.v1', 'tenant.v2')], ['unreadable', text.replace('"id": "sviluppo"', '"id": "collaudo"')], ['unreadable', text.replace('"id": "sviluppo"', '"id": "../x"')], ['unreadable', '{"schema":"tenant.v1","environments":[null]}'], ['unreadable', '{"schema":"tenant.v1"}']]) {
     const read = readDelivery(wrong);

@@ -1,5 +1,5 @@
 /**
- * Reads the text `foundry doctor` prints. The command has no JSON output yet (REQ-DESK-013), so
+ * Reads the text `foundry doctor` prints. The command has no JSON output yet, so
  * this is the one place that knows its layout: a four-letter tag, a label, and detail lines indented
  * by nine spaces.
  *

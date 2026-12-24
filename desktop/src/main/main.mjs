@@ -17,7 +17,7 @@ import { guidesFor, readGuides, systemOf } from '../core/guides.mjs';
 import { createJsonStore } from '../computer/json-store.mjs';
 import { createRemote } from '../computer/remote.mjs';
 import { run } from '../computer/run.mjs';
-import { readUpdateConfig } from '../computer/update/assemble.mjs';
+import { reachable, readUpdateConfig } from '../computer/update/assemble.mjs';
 import { dataDirectory } from '../computer/update/system.mjs';
 import { createWorkbench } from '../computer/workbench.mjs';
 import { commandsOf, newsOf } from '../core/part.mjs';
@@ -32,7 +32,7 @@ import { menuTemplate } from './menu.mjs';
 import { createPageHandler, START_PAGE } from './protocol.mjs';
 import { createRecovery } from './recovery.mjs';
 import { selfCheck } from './self-check.mjs';
-import { startOf } from './start.mjs';
+import { startOf, tellRefused } from './start.mjs';
 import { createWindowControl } from './window.mjs';
 import { assemble, connect, createNews } from './wiring.mjs';
 
@@ -40,7 +40,8 @@ const { app, BrowserWindow, dialog, ipcMain, Menu, nativeTheme, protocol, screen
 const SOURCE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const WINDOW = path.join(SOURCE, '..', 'build', 'window');
 const REFUSED = 3;
-const { checking, refused, alone, data } = startOf({ argv: process.argv, env: process.env, platform: process.platform, packaged: app.isPackaged });
+const begun = startOf({ argv: process.argv, env: process.env, platform: process.platform, packaged: app.isPackaged });
+const { checking, refused, alone, data } = begun;
 const developerTools = !app.isPackaged;
 
 /** The person's own, which follows the app's id and not its name. Another for a self-check, gone after it. */
@@ -201,6 +202,8 @@ async function start() {
 
 if (refused !== null) {
   console.error(`refused: ${JSON.stringify(refused)}`);
+  // No port for a debugger is open while the box waits: Chromium opens it after this file has run.
+  tellRefused(begun, { languages: app.getPreferredSystemLanguages(), box: (...texts) => dialog.showErrorBox(...texts) });
   app.exit(REFUSED);
 } else if (!isOnlyOne()) {
   app.exit(0);
@@ -210,7 +213,7 @@ if (refused !== null) {
   app.enableSandbox();
   // Chromium would write the keys of its connections there, for whoever started the app with it.
   delete process.env.SSLKEYLOGFILE;
-  app.commandLine.appendSwitch('host-resolver-rules', resolverRules(readUpdateConfig(SOURCE).hosts));
+  app.commandLine.appendSwitch('host-resolver-rules', resolverRules(reachable(readUpdateConfig(SOURCE))));
   protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: true, secure: true } }]);
   app.on('web-contents-created', (_event, contents) => lockContents(contents));
   app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });

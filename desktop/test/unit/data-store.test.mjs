@@ -166,6 +166,16 @@ for (const [name, create] of Object.entries(STORES)) {
       assert.equal((await aside()).some((text) => text.includes('large')), true);
     });
 
+    test('something that another program wrote beside the value is not lost either', async () => {
+      const { store, plant, aside } = create();
+      const beside = '{"format":2,"id":null,"by":"hand","value":{"title":"Pay","list":[]}}';
+      await plant('notes', undefined, beside);
+      const notes = createNotes(store);
+      await notes.load();
+      assert.deepEqual([await notes.save(undefined, GOOD), await aside()], [{ kept: true }, [beside]]);
+      assert.deepEqual(await notes.save(undefined, GOOD), { kept: false });
+    });
+
     test('language and theme of the first version are kept, and unknown ones are not used', async () => {
       const { store, plant } = create();
       await plant('settings', undefined, '{"language":"it","theme":"dark"}');
@@ -213,6 +223,12 @@ test('when the disk is full, or refuses, the saved document stays where it was a
     await assert.rejects(store.write('things', 'a', { old: false }, { keep: true }), { code: 'ENOSPC' }, what);
     assert.deepEqual([await raw('things', 'a'), (await readdir(path.join(directory, 'things'))).length], ['{"old":true}', 1], what);
   }
+});
+
+test('a document that an editor of Windows saved again with its mark is still read', async () => {
+  const { store, plant } = createFiles();
+  await plant('things', 'a', '\uFEFF{"by":"hand"}');
+  assert.deepEqual(await store.read('things', 'a'), { state: 'found', content: { by: 'hand' } });
 });
 
 test('a file that may be moved and not copied is moved beside, and the new one takes its place', async () => {

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import * as kit from '../../../brand/source/palette.mjs';
 import { BRAND, CUES, PALETTE } from '../../src/ui/palette.mjs';
 import { ENVIRONMENTS, measure, STATES } from '../../scripts/check-palette.mjs';
 
@@ -32,6 +33,14 @@ test('the measure fails when only a colour vision deficiency merges two states',
   const report = measure('light', changed('light', { 'surface-success': '#5d7a1f', 'surface-danger': '#a8420f' }));
   const merged = failures(report.separation).filter((r) => r.states.join() === 'success,danger').map((r) => r.vision);
   assert.ok(merged.length > 0 && !merged.includes('typical'), merged.join());
+});
+
+test('the colours are those of the brand kit, and only the environments are decided here', () => {
+  assert.equal(BRAND, kit.BRAND);
+  for (const theme of THEMES) {
+    const shared = (roles) => Object.fromEntries(Object.entries(roles).filter(([role]) => !role.includes('-env-')));
+    assert.deepEqual(shared(PALETTE[theme]), shared(kit.PALETTE[theme]), theme);
+  }
 });
 
 test('every theme has the same roles, and each is an opaque colour', () => {

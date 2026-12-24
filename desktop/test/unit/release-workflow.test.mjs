@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { PACKAGES } from '../../scripts/release/manifest.mjs';
+import { PACKAGES } from '../../src/core/update/packages.mjs';
 
 const read = (name) => readFileSync(new URL(`../../../.github/workflows/${name}`, import.meta.url), 'utf8').replaceAll('\r\n', '\n');
 const release = read('desktop-release.yml');
@@ -65,6 +65,15 @@ test('a dry run needs no real data files, and a release refuses the examples', (
   assert.match(build, /if \[ "\$RELEASE" = true \]; then\n +npm run package -- --distribute\n +else\n +npm run package\n/);
 });
 
+test('a system that is not delivered cannot hold a release back, and Linux is tried by the script that was tried before', () => {
+  const { build, linux } = jobs(release);
+  assert.match(build, /\["ubuntu-latest"\{0\}\{1\}\]', vars\.DESKTOP_RELEASE_MACOS == 'true' && ',"macos-latest"' \|\| '', vars\.MSIX_IDENTITY_NAME != ''/);
+  assert.match(build, /if: runner\.os == 'Linux'\n +run: scripts\/linux\/check\.sh\n/);
+  assert.doesNotMatch(build.replaceAll('UNSEEN_DISPLAY=1 xvfb-run', ''), /xvfb-run/, 'a hidden window on Linux is seconds late');
+  assert.match(linux, /install -y \.\/out\/\*_amd64\*\.deb/);
+  assert.match(linux, /path: desktop\/out\/\*_amd64\*\.deb\n/);
+});
+
 test('a dry run goes through the guard and the draft job, and neither signs nor publishes there', () => {
   const { guard, draft } = jobs(release);
   assert.match(guard, /node desktop\/scripts\/release\/guard\.mjs > said\.txt\n/);
@@ -73,6 +82,15 @@ test('a dry run goes through the guard and the draft job, and neither signs nor 
   assert.match(draft, /if: needs\.guard\.outputs\.release == 'true' && steps\.assemble/);
   assert.match(draft, /if \[ "\$RELEASE" != true \]; then\n.*\n +ls desktop\/release\n +exit 0\n/);
   assert.equal(draft.match(/secrets\./g).length, 1);
+});
+
+test('the manifest is changed only from main, after the same guard, and before the key is anywhere near', () => {
+  const { guard, sign } = jobs(WORKFLOWS[1]);
+  assert.match(guard, /\n {4}if: github\.ref == 'refs\/heads\/main'\n/);
+  assert.match(guard, /run: node desktop\/scripts\/release\/guard\.mjs environment\n/);
+  assert.doesNotMatch(guard, /secrets\.|environment: /);
+  assert.match(sign, /\n {4}needs: guard\n/);
+  assert.match(jobs(release).build, /macOS\) node scripts\/release\/mark\.mjs direct "\$AUTO_INSTALL" ;;\n +\*\) node scripts\/release\/mark\.mjs direct ;;/);
 });
 
 test('a dry run attests nothing: an unsigned file never gets this repository’s provenance', () => {
