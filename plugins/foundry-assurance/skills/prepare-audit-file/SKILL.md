@@ -22,7 +22,7 @@ item has its document, which has a reason, and which has neither.
 
 1. Ask for the request list as it was received, and who sent it. Without a list there is nothing to
    prepare: stop. Do not write a list from what audits "usually" ask.
-2. Run `foundry register show audit-requests` to read the fields and the rules.
+2. Run `foundry.mjs register show audit-requests` to read the fields and the rules.
 3. These files often hold bank details, salaries or customers' names. Run `git remote -v` and
    `git check-ignore <the folder>`. If the folder would be committed to a shared repository, say so
    and let the person choose where the files live before you copy or name any of them.
@@ -30,7 +30,7 @@ item has its document, which has a reason, and which has neither.
 ## Fill the register
 
 `.foundry/registers/audit-requests.json` holds `{ "register": "audit-requests", "rows": [ ... ] }`, one row
-for each item. `foundry register example audit-requests` prints the shape: replace every example row.
+for each item. `foundry.mjs register example audit-requests` prints the shape: replace every example row.
 
 - Copy the item in the examiner's own words. Split an item only when it asks for two documents, and
   keep their number in `id` (`pbc-07a`, `pbc-07b`).
@@ -50,10 +50,10 @@ for each item. `foundry register example audit-requests` prints the shape: repla
 ## Check
 
 ```bash
-foundry register check audit-requests
+foundry.mjs register check audit-requests
 ```
 
-The command comes from `foundry-core`. If `foundry` is not found, call it as `foundry.mjs` with the same words. If it
+The command comes from `foundry-core` and is on PATH as `foundry.mjs`. If it
 does not know `register`, `foundry-core` is too old: say so and stop, because nothing was checked.
 
 | Result | Do this |
@@ -63,8 +63,8 @@ does not know `register`, `foundry-core` is too old: say so and stop, because no
 | 2 | Say what could not be read. Never call the file complete. |
 
 Close with the boundary sentence and the notices the command prints. If the person wants a cover note,
-write it as a file and run `foundry notice stamp <file> --acts audit-opinion,assurance-report`, then
-`foundry notice check` with the same acts.
+write it as a file and run `foundry.mjs notice stamp <file> --acts audit-opinion,assurance-report`, then
+`foundry.mjs notice check` with the same acts.
 
 ## What this does not do
 

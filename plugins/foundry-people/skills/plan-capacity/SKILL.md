@@ -27,12 +27,12 @@ You compare a plan with what the project can do. You do not assess anybody. Thre
 ## 1. Learn the fields
 
 ```bash
-foundry register show skill-needs
-foundry register show skill-holders
-foundry register show skills-held
+foundry.mjs register show skill-needs
+foundry.mjs register show skill-holders
+foundry.mjs register show skills-held
 ```
 
-If a file is missing, start it from `foundry register example <id>` and replace every example row.
+If a file is missing, start it from `foundry.mjs register example <id>` and replace every example row.
 
 ## 2. Take the needs from the plan
 
@@ -64,9 +64,9 @@ The person sets both numbers. Do not propose one as if it were a rule.
 ## 5. Check
 
 ```bash
-foundry register check skill-needs
-foundry register check skill-holders
-foundry register check skills-held
+foundry.mjs register check skill-needs
+foundry.mjs register check skill-holders
+foundry.mjs register check skills-held
 ```
 
 | Result | Do this |

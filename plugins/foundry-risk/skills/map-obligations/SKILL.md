@@ -23,7 +23,7 @@ This map has no due dates. A rule with a date also gets a row in the one calenda
 
 ## Fill it
 
-1. Run `foundry register show obligation-controls` to read the fields and the rules.
+1. Run `foundry.mjs register show obligation-controls` to read the fields and the rules.
 2. Ask which sources to start from: the contracts signed, the laws their adviser named, the standards they
    chose. Start with one source and finish it.
 3. Open the source today. For a law, use the official publication of that country or of the EU, never a
@@ -41,10 +41,10 @@ This map has no due dates. A rule with a date also gets a row in the one calenda
 ## Check
 
 ```bash
-foundry register check obligation-controls
+foundry.mjs register check obligation-controls
 ```
 
-The command comes from `foundry-core`. If `foundry` is not found, call it as `foundry.mjs` with the same words. If it
+The command comes from `foundry-core` and is on PATH as `foundry.mjs`. If it
 does not know `register`, `foundry-core` is too old: say so and stop, because nothing was checked.
 
 | Result | Do this |

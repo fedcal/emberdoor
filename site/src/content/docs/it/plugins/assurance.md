@@ -25,7 +25,7 @@ Il nome nel PATH è `foundry.mjs`. [Come lanciare il comando](/foundry/it/start/
 Skill `/foundry-assurance:prepare-audit-file`, elenco `audit-requests`.
 
 ```bash
-foundry register check audit-requests
+foundry.mjs register check audit-requests
 ```
 
 Una riga per ogni voce della richiesta. Il controllo indica la voce senza file, quella messa da parte senza

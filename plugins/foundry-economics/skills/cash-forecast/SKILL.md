@@ -74,7 +74,7 @@ ask whether to add it to `.gitignore`. Send none of it to a web page.
 ```bash
 node "${CLAUDE_PLUGIN_ROOT}/scripts/cash-forecast.mjs"
 node "${CLAUDE_PLUGIN_ROOT}/scripts/cash-forecast-check.mjs"
-foundry notice stamp .foundry/economics/cash-forecast.md --acts insolvency-appointment,financial-advice
+foundry.mjs notice stamp .foundry/economics/cash-forecast.md --acts insolvency-appointment,financial-advice
 ```
 
 | Result | Meaning | Do |
@@ -83,16 +83,16 @@ foundry notice stamp .foundry/economics/cash-forecast.md --acts insolvency-appoi
 | 1 | the plan or the forecast has mistakes, or an input changed | correct the plan and run both again; never edit the forecast |
 | 2 | could not measure | ask the question it prints; never call the forecast clean |
 
-If `foundry` is not on the PATH, say that the notice was not added and put its meaning in your answer.
+If `foundry.mjs` is not on the PATH, say that the notice was not added and put its meaning in your answer.
 
 ## 4. Who is owed what
 
 When payments must wait, or the person asks whom they owe, keep the creditor register:
 
 ```bash
-foundry register show creditors
-foundry register example creditors      # a starting file; replace every example row
-foundry register check creditors
+foundry.mjs register show creditors
+foundry.mjs register example creditors      # a starting file; replace every example row
+foundry.mjs register check creditors
 ```
 
 It never ranks anyone. A `priorityClass` is written only when a law or an adviser gives it, with the page

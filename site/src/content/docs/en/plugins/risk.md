@@ -21,7 +21,7 @@ shows the path and the alias.
 Skill `/foundry-risk:enterprise-risk-register`, list `enterprise-risks`.
 
 ```bash
-foundry register check enterprise-risks
+foundry.mjs register check enterprise-risks
 ```
 
 Each risk says what is true today, what may happen and what it would cause. It has an owner, a treatment

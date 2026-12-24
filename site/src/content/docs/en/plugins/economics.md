@@ -112,7 +112,7 @@ the document. See [Forecast your cash](/foundry/en/how-to/forecast-your-cash/).
 `.foundry/metrics/events.jsonl`. The kernel appends one line per event, with these kinds:
 `memory_search`, `memory_write`, `blackboard_write`, `contract_valid`, `contract_violation`,
 `gate_blocked`, `gate_escalated`, `gate_override_used`, `subagent_return`, `strike_trace`,
-`model_switch`, `usage` and `session_end`. The `token_report` MCP tool and `foundry tokens`
+`model_switch`, `usage` and `session_end`. The `token_report` MCP tool and `foundry.mjs tokens`
 summarise them; `foundry usage ingest <file>` adds measured counts (the `usage` kind).
 
 Prices never come from the model's memory. The agent looks for `.foundry/economics/pricing.json`,
@@ -123,7 +123,7 @@ every monetary value `<<UNPRICED>>` until you create the file.
 
 - Token figures are estimated at roughly four characters per token. They are consistent enough to
   compare agents against each other; for billed amounts use `/cost` and `/usage`.
-- `.foundry/metrics/` is gitignored by `foundry init`, so the history is local to a machine unless
+- `.foundry/metrics/` is gitignored by `foundry.mjs init`, so the history is local to a machine unless
   you deliberately collect it.
 - Currency defaults to EUR in `estimate.v1` and `risk.v1` (`impactEur`). Other currencies are
   expressible in `estimate.v1` via `currency`, but the risk schema's exposure field is EUR-named.

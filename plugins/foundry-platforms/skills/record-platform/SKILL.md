@@ -20,14 +20,14 @@ you read it today on a page the user can open; record that page and the day in `
 
 ## Steps
 
-1. `foundry register show platform-profile`, then one row per environment in
+1. `foundry.mjs register show platform-profile`, then one row per environment in
    `.foundry/registers/platform-profile.json`. When you cannot tell the platform, write `family` as `not-known`:
    never guess from a folder name.
 2. Ask whose tenant each environment is. A production tenant that is not the user's needs the written permission in
    `authorisation`; without it, do not work on it.
 3. `.foundry/registers/customisations.json`: one row per departure from the standard product, with `reason`,
    `decision`, `owner` and `upgradeImpact`. `files` lists the exported files that hold it.
-4. `foundry register check platform-profile` and `foundry register check customisations`.
+4. `foundry.mjs register check platform-profile` and `foundry.mjs register check customisations`.
 
 The check does not compare the register with the tenant or with the branch you changed: say so when you report.
 

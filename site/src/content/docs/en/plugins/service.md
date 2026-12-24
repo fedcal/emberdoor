@@ -31,8 +31,8 @@ Run `/foundry-service:transition-to-run`. It keeps two registers.
 | `readiness` | one of seven things a service needs: objectives, alert route, tested restore, rehearsed rollback, runbook, reachable owner, known errors |
 
 ```bash
-foundry register check services
-foundry register check readiness
+foundry.mjs register check services
+foundry.mjs register check readiness
 ```
 
 A system marked `run` in the landscape with no service entry is a finding. In the readiness review a line is either

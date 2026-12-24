@@ -25,8 +25,8 @@ price reductions and contests differ by market: send that question to a person, 
 
 ## Fill the registers
 
-1. `foundry register show price-book` and `foundry register show promotions` give the fields.
-2. With no file yet, start from `foundry register example <id>` and replace every example row.
+1. `foundry.mjs register show price-book` and `foundry.mjs register show promotions` give the fields.
+2. With no file yet, start from `foundry.mjs register example <id>` and replace every example row.
 3. Take prices and offers only from files the user points at, or from what the user tells you.
    Never complete a price, a date or an approver yourself. Keep customer names and addresses out of
    both files.
@@ -35,8 +35,8 @@ price reductions and contests differ by market: send that question to a person, 
 ## Check
 
 ```bash
-foundry register check price-book
-foundry register check promotions
+foundry.mjs register check price-book
+foundry.mjs register check promotions
 node ${CLAUDE_PLUGIN_ROOT}/scripts/check-price-floor.mjs --root .
 node ${CLAUDE_PLUGIN_ROOT}/scripts/check-catalogue.mjs --root . --export <file>
 ```

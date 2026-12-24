@@ -73,7 +73,7 @@ This plugin registers no hooks.
 ## The three registers
 
 They are plain files under `.foundry/registers/`. You can fill them by hand or from a spreadsheet:
-`foundry register example <id> --csv` prints the header.
+`foundry.mjs register example <id> --csv` prints the header.
 
 | Register | One row is | The check reports |
 |---|---|---|
@@ -82,7 +82,7 @@ They are plain files under `.foundry/registers/`. You can fill them by hand or f
 | `skills-held` | one need that one holder says they can meet | a need nobody holds, or a statement with nothing to show |
 
 ```bash
-foundry register check skills-held
+foundry.mjs register check skills-held
 ```
 
 Exit `0` means the rows keep every rule, `1` that there is something to look at, and `2` that it could not

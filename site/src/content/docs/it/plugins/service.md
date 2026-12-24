@@ -31,8 +31,8 @@ Esegui `/foundry-service:transition-to-run`. Tiene due registri.
 | `readiness` | una delle sette cose che servono: obiettivi, percorso degli allarmi, ripristino provato, rollback provato, runbook, responsabile raggiungibile, errori noti |
 
 ```bash
-foundry register check services
-foundry register check readiness
+foundry.mjs register check services
+foundry.mjs register check readiness
 ```
 
 Un sistema segnato `run` nel landscape senza una voce di servizio è un rilievo. Nella revisione di prontezza una

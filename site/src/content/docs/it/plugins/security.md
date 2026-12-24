@@ -31,7 +31,7 @@ Prima scegli tre limiti sotto `security.alertQueue` nella configurazione del pro
 `maxFalsePositives` ed `escalationMaxHours`. Non esiste un valore predefinito. Poi:
 
 ```bash
-foundry register check alert-queue
+foundry.mjs register check alert-queue
 ```
 
 | Rilievo | Significato |

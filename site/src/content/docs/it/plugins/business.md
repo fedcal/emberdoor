@@ -203,8 +203,8 @@ L'hook legge `.foundry/config.json`, lo stesso file che legge il kernel. Usa tre
 }
 ```
 
-**`foundry doctor` controlla il tipo di queste chiavi.** Il plugin le dichiara in `data/config-keys.json`, e
-`foundry doctor` le controlla insieme alle impostazioni del kernel finché `foundry-business` è abilitato: un tipo
+**`foundry.mjs doctor` controlla il tipo di queste chiavi.** Il plugin le dichiara in `data/config-keys.json`, e
+`foundry.mjs doctor` le controlla insieme alle impostazioni del kernel finché `foundry-business` è abilitato: un tipo
 sbagliato stampa `config.json: "business.actionLedger" must be true or false, got ... — declared by
 foundry-business`, una chiave scritta male stampa `unknown setting "business.<key>" — foundry-business declares no
 such key`. Con il plugin disabilitato nessuno legge `business`, e doctor la segnala come impostazione sconosciuta.
@@ -214,7 +214,7 @@ such key`. Con il plugin disabilitato nessuno legge `business`, e doctor la segn
 L'hook non fa nulla finché il progetto non lo attiva. Resta silenzioso, e non crea nulla, in tre
 casi:
 
-1. `.foundry/` non esiste, cioè `foundry init` non è stato eseguito.
+1. `.foundry/` non esiste, cioè `foundry.mjs init` non è stato eseguito.
 2. `.foundry/config.json` imposta `enforcement` a `"off"`.
 3. `business.actionLedger` è `false`.
 
@@ -302,7 +302,7 @@ far disattivare lo script.
 ## Registri: una scelta e un processo
 
 `frame-strategy` e `map-process` tengono il loro lavoro in registri: file semplici in `.foundry/registers/`, che un comando
-controlla. Puoi anche compilarli a mano o da un foglio di calcolo: `foundry register example <id> --csv`
+controlla. Puoi anche compilarli a mano o da un foglio di calcolo: `foundry.mjs register example <id> --csv`
 stampa l'intestazione.
 
 | Skill | Registri | A che cosa risponde |
@@ -311,7 +311,7 @@ stampa l'intestazione.
 | `map-process` | `processes`, `process-steps` | Chi fa che cosa, che cosa lascia ogni passaggio e dove si perde tempo? |
 
 ```bash
-foundry register check strategy-options
+foundry.mjs register check strategy-options
 ```
 
 Con due opzioni più "continuare come oggi", e quattro richieste, stampa questo ed esce con `1`:
@@ -387,7 +387,7 @@ contare.
 - Vede le chiamate fatte tramite `Bash`, `Write`, `Edit` e `WebFetch`, e gli strumenti MCP (`mcp__.*`), questi ultimi
   classificati solo dal nome dello strumento. Un connettore che la tabella di classificazione non conosce è trattato come
   outward; una chiamata a un connettore `local` o `read` non viene registrata.
-- `foundry init` aggiunge `.foundry/scratch/`, `.foundry/metrics/` e `.foundry/blackboard/` a
+- `foundry.mjs init` aggiunge `.foundry/scratch/`, `.foundry/metrics/` e `.foundry/blackboard/` a
   `.gitignore`, ma non `.foundry/audit/`. Il registro quindi viene versionato, a meno che tu non lo
   escluda. La rimozione delle credenziali è best-effort. Tieni i segreti fuori dalle righe di comando, e decidi del
   registro prima della prima azione verso l'esterno.

@@ -14,7 +14,7 @@ license: Apache-2.0
 # Keep the landscape and debt registers
 
 Two registers in `.foundry/registers/`: `landscape` (one row per system) and `tech-debt` (one row per shortcut).
-`foundry register show <id>` prints fields and rules; `foundry register example <id>` prints a starting file.
+`foundry.mjs register show <id>` prints fields and rules; `foundry.mjs register example <id>` prints a starting file.
 Replace every example row and keep none.
 
 ## Landscape
@@ -24,15 +24,15 @@ Replace every example row and keep none.
    configuration for them. Without it the check answers 2.
 2. One row per system. Each `disposition` points at evidence: a file, or a command with its output and the day.
    The user chooses it; you may recommend, and say so.
-3. `runsOn` holds what the repository declares. For end of support dates use `foundry eol` when `foundry help` lists
-   it (`foundry eol check`, `foundry eol query node 22`) and copy the date, the source address and the day it was read
+3. `runsOn` holds what the repository declares. For end of support dates use `foundry.mjs eol` when `foundry.mjs help` lists
+   it (`foundry.mjs eol check`, `foundry.mjs eol query node 22`) and copy the date, the source address and the day it was read
    into `supportEnds` and `supportSource`. Without it, read the vendor's own page today or leave both empty.
-4. `foundry register check landscape`
+4. `foundry.mjs register check landscape`
 
 ## Debt
 
 One row per shortcut the team knows about. `hoursPerMonth` is an estimate: `basis` says where it comes from.
-Then `foundry register check tech-debt`.
+Then `foundry.mjs register check tech-debt`.
 
 ## Read the result
 

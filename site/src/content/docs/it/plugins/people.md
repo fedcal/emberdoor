@@ -75,7 +75,7 @@ Questo plugin non registra hook.
 ## I tre registri
 
 Sono file semplici in `.foundry/registers/`. Puoi compilarli a mano o da un foglio di calcolo:
-`foundry register example <id> --csv` stampa l'intestazione.
+`foundry.mjs register example <id> --csv` stampa l'intestazione.
 
 | Registro | Una riga è | Il controllo segnala |
 |---|---|---|
@@ -84,7 +84,7 @@ Sono file semplici in `.foundry/registers/`. Puoi compilarli a mano o da un fogl
 | `skills-held` | un bisogno che qualcuno dichiara di poter coprire | un bisogno che nessuno copre, o una dichiarazione senza niente da mostrare |
 
 ```bash
-foundry register check skills-held
+foundry.mjs register check skills-held
 ```
 
 L'uscita `0` dice che le righe rispettano ogni regola, `1` che c'è qualcosa da guardare, `2` che non è

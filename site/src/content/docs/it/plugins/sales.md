@@ -20,7 +20,7 @@ un cliente.
 | `price-book` | un prodotto in una valuta | due prezzi per lo stesso prodotto, un minimo superiore al prezzo, nessuno che lo abbia deciso |
 | `promotions` | un'offerta | condizioni o date mancanti, un'offerta finita ancora segnata come attiva, un'offerta attiva senza approvazione |
 
-Sono due file JSON in `.foundry/registers/`, controllati da `foundry register check`.
+Sono due file JSON in `.foundry/registers/`, controllati da `foundry.mjs register check`.
 
 ## Gli altri due controlli
 

@@ -20,7 +20,7 @@ Il nome nel PATH è `foundry.mjs`. [Come lanciare il comando](/foundry/it/start/
 Skill `/foundry-risk:enterprise-risk-register`, elenco `enterprise-risks`.
 
 ```bash
-foundry register check enterprise-risks
+foundry.mjs register check enterprise-risks
 ```
 
 Ogni rischio dice che cosa è vero oggi, che cosa può succedere e che cosa provocherebbe. Ha un responsabile,

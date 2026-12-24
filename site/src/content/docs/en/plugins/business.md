@@ -198,8 +198,8 @@ The hook reads `.foundry/config.json`, the same file the kernel reads. It uses t
 }
 ```
 
-**`foundry doctor` type-checks these keys.** The plugin declares them in `data/config-keys.json`, and
-`foundry doctor` checks them with the kernel's own settings while `foundry-business` is enabled: a wrong
+**`foundry.mjs doctor` type-checks these keys.** The plugin declares them in `data/config-keys.json`, and
+`foundry.mjs doctor` checks them with the kernel's own settings while `foundry-business` is enabled: a wrong
 type prints `config.json: "business.actionLedger" must be true or false, got ... — declared by
 foundry-business`, a misspelled key prints `unknown setting "business.<key>" — foundry-business declares no
 such key`. With the plugin disabled nothing reads `business`, and doctor reports it as an unknown setting.
@@ -209,7 +209,7 @@ such key`. With the plugin disabled nothing reads `business`, and doctor reports
 The hook does nothing until the project opts in. It is silent, and creates nothing, in three
 cases:
 
-1. `.foundry/` does not exist, which means `foundry init` has not run.
+1. `.foundry/` does not exist, which means `foundry.mjs init` has not run.
 2. `.foundry/config.json` sets `enforcement` to `"off"`.
 3. `business.actionLedger` is `false`.
 
@@ -296,7 +296,7 @@ get the script switched off.
 ## Registers: a choice and a process
 
 `frame-strategy` and `map-process` keep their work in registers, plain files under `.foundry/registers/` that a command checks.
-You can also fill them by hand or from a spreadsheet: `foundry register example <id> --csv` prints the
+You can also fill them by hand or from a spreadsheet: `foundry.mjs register example <id> --csv` prints the
 header.
 
 | Skill | Registers | It answers |
@@ -305,7 +305,7 @@ header.
 | `map-process` | `processes`, `process-steps` | Who does what, what does each step leave behind, and where is time lost? |
 
 ```bash
-foundry register check strategy-options
+foundry.mjs register check strategy-options
 ```
 
 With two options and "carry on as today" on file, and four asked for, it prints this and exits `1`:
@@ -379,7 +379,7 @@ as a memory an agent can rely on.
 - It sees calls made through `Bash`, `Write`, `Edit` and `WebFetch`, and MCP tools (`mcp__.*`), the last
   classified by tool name alone. A connector the classification table does not know is treated as outward; a
   `local` or `read` connector call is not recorded.
-- `foundry init` adds `.foundry/scratch/`, `.foundry/metrics/` and `.foundry/blackboard/` to
+- `foundry.mjs init` adds `.foundry/scratch/`, `.foundry/metrics/` and `.foundry/blackboard/` to
   `.gitignore`, but not `.foundry/audit/`. The ledger is therefore committed unless you ignore
   it. Redaction is best-effort. Keep secrets off command lines, and decide about the ledger before
   the first outward action.

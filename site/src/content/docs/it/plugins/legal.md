@@ -122,8 +122,8 @@ società o ente: forma, numero di registrazione, cariche, indirizzo, fine dell'e
 Ognuna rimanda alle sue righe nell'unico calendario degli obblighi, che arriva con `foundry-core`.
 
 ```bash
-foundry register check legal-entities
-foundry register check obligations
+foundry.mjs register check legal-entities
+foundry.mjs register check obligations
 ```
 
 **0** tutte le regole sono rispettate, **1** manca qualcosa o una data è passata, **2** non è stato possibile
@@ -145,7 +145,7 @@ italiano della NIS2 vigilato dall'ACN.
 
 ### Formato del pacchetto
 
-I pacchetti sono letti dal loader del kernel in `foundry-core` (`foundry packs`), quindi qualunque
+I pacchetti sono letti dal loader del kernel in `foundry-core` (`foundry.mjs packs`), quindi qualunque
 plugin abilitato può distribuirne. Due formati si caricano fianco a fianco (ADR-0003): `pack.v1`,
 il formato di un file di pack senza marcatore `schema` (non esiste un file JSON Schema `pack.v1`; lo definiscono il loader e `packs/PACK-FORMAT.md`), e `pack.v2` (`packs/PACK-FORMAT.v2.md`), che aggiunge `kind` (`jurisdiction`, `tax`,
 `standard`), una catena `parent`, `subdivisions`, edizioni, forza normativa (`guidance` non produce mai

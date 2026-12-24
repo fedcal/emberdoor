@@ -121,8 +121,8 @@ entity: form, registration number, officers, address, year end, and the extract 
 points at its rows in the one obligations calendar, which `foundry-core` ships.
 
 ```bash
-foundry register check legal-entities
-foundry register check obligations
+foundry.mjs register check legal-entities
+foundry.mjs register check obligations
 ```
 
 **0** every rule holds, **1** something is missing or a date has passed, **2** it could not be measured, for
@@ -144,7 +144,7 @@ contratti pubblici (D.Lgs. 36/2023) and the Italian NIS2 transposition supervise
 
 ### Pack format
 
-Packs are read by the kernel loader in `foundry-core` (`foundry packs`), so any enabled plugin can
+Packs are read by the kernel loader in `foundry-core` (`foundry.mjs packs`), so any enabled plugin can
 ship them. Two formats load side by side (ADR-0003): `pack.v1`, the format of a pack file with no `schema` marker (there is no
 `pack.v1` JSON Schema file; the loader and `packs/PACK-FORMAT.md` define it), and `pack.v2`
 (`packs/PACK-FORMAT.v2.md`), which adds `kind` (`jurisdiction`, `tax`, `standard`), a `parent` chain,

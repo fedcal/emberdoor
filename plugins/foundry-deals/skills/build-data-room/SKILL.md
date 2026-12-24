@@ -38,7 +38,7 @@ price or a value, or say that the company is ready. A person does each of these.
 ## 2. Start from the request list
 
 ```bash
-foundry register show data-room
+foundry.mjs register show data-room
 ```
 
 If `.foundry/registers/data-room.json` does not exist, copy
@@ -65,7 +65,7 @@ and keep the items of ours they forgot only if the owner wants them.
 
 ```bash
 node "${CLAUDE_PLUGIN_ROOT}/scripts/index-data-room.mjs"
-foundry register check data-room
+foundry.mjs register check data-room
 ```
 
 The first gives each file its fingerprint. The second judges the whole index. Run both: the second accepts a

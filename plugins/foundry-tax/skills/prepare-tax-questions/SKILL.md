@@ -38,8 +38,8 @@ country's own code. Do not fill the hole with the rules of another country or wi
 Dates go on the project's one calendar, never on a second list:
 
 ```bash
-foundry register show obligations
-foundry register check obligations
+foundry.mjs register show obligations
+foundry.mjs register check obligations
 ```
 
 - One row per obligation and period: `obligation` with the authority's name for it, `period`, `due`, `owner`, and
@@ -57,8 +57,8 @@ The calendar ships with the kernel, `foundry-core`, so no other plugin has to be
 A position is a choice that touches tax and that somebody may question later.
 
 ```bash
-foundry register show tax-positions
-foundry register example tax-positions     # a starting file; replace every example row
+foundry.mjs register show tax-positions
+foundry.mjs register example tax-positions     # a starting file; replace every example row
 ```
 
 1. Read contracts and invoices for what really happened: who bought, where, what, who paid.
@@ -68,7 +68,7 @@ foundry register example tax-positions     # a starting file; replace every exam
 4. `uncertainty` stays `not-determined` until a person judges it and is named in `assessedBy`.
 5. `question`: one question a busy adviser can answer with yes, no or a number. "Is this fine?" is not one.
 
-Then `foundry register check tax-positions`.
+Then `foundry.mjs register check tax-positions`.
 
 | Result | Do |
 |---|---|
@@ -82,8 +82,8 @@ Write `tax-questions.md` where the user wants it: the questions first, each with
 still `to-confirm`; then what is not covered. No amount of tax. Then:
 
 ```bash
-foundry notice stamp tax-questions.md --acts tax-return-filing,tax-representation
-foundry notice check tax-questions.md --acts tax-return-filing,tax-representation
+foundry.mjs notice stamp tax-questions.md --acts tax-return-filing,tax-representation
+foundry.mjs notice check tax-questions.md --acts tax-return-filing,tax-representation
 ```
 
 The second looks for sentences that claim what only a professional may claim. Rewrite what it finds as a question. The

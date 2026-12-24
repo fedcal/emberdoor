@@ -15,12 +15,12 @@ license: Apache-2.0
 
 1. Read the accepted decisions (`docs/adr/`, or where this project keeps them). With none, stop: there is nothing to
    sequence, and an invented decision is worse than no roadmap. Offer `evaluate-technology`.
-2. `foundry register show technology-roadmap`, then one row per technology in
+2. `foundry.mjs register show technology-roadmap`, then one row per technology in
    `.foundry/registers/technology-roadmap.json`: `stance` is `adopt`, `hold` or `retire`; `decision` is the ADR;
    `month` and `reviewBy` come from the user.
-3. An end of support date goes in only with its source and the day you read it. Use `foundry eol` when
-   `foundry help` lists it, otherwise the vendor's own page.
-4. `foundry register check technology-roadmap`
+3. An end of support date goes in only with its source and the day you read it. Use `foundry.mjs eol` when
+   `foundry.mjs help` lists it, otherwise the vendor's own page.
+4. `foundry.mjs register check technology-roadmap`
 
 ## Read the result
 

@@ -26,7 +26,7 @@ shows the path and the alias.
 Skill `/foundry-assurance:prepare-audit-file`, list `audit-requests`.
 
 ```bash
-foundry register check audit-requests
+foundry.mjs register check audit-requests
 ```
 
 One row for each item of the request list. The check names an item that has no file, an item set aside

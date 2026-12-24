@@ -20,8 +20,8 @@ treatment and a day.
 
 ## Fill it
 
-1. Run `foundry register show enterprise-risks` to read the fields and the rules. If the project has no
-   register, `foundry register example enterprise-risks` prints the shape: replace the example row.
+1. Run `foundry.mjs register show enterprise-risks` to read the fields and the rules. If the project has no
+   register, `foundry.mjs register example enterprise-risks` prints the shape: replace the example row.
 2. Go through the eight categories one at a time, and ask the person one question for each. Useful ones:
    - `finance`: which single customer, supplier or loan would stop us if it ended?
    - `law-and-rules`: which permission or contract do we depend on, and when does it end?
@@ -41,10 +41,10 @@ treatment and a day.
 ## Check
 
 ```bash
-foundry register check enterprise-risks
+foundry.mjs register check enterprise-risks
 ```
 
-The command comes from `foundry-core`. If `foundry` is not found, call it as `foundry.mjs` with the same words. If it
+The command comes from `foundry-core` and is on PATH as `foundry.mjs`. If it
 does not know `register`, `foundry-core` is too old: say so and stop, because nothing was checked.
 
 | Result | Do this |

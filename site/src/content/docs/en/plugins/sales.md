@@ -19,7 +19,7 @@ It never sets a price, never says an offer is lawful anywhere, and never contact
 | `price-book` | one product in one currency | two prices for one product, a floor above the price, nobody who set it |
 | `promotions` | one offer | no terms, no dates, an ended offer still marked live, a live offer nobody approved |
 
-Both are JSON files in `.foundry/registers/`, checked by `foundry register check`.
+Both are JSON files in `.foundry/registers/`, checked by `foundry.mjs register check`.
 
 ## The two other checks
 

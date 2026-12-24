@@ -113,7 +113,7 @@ quanto, con il documento. Vedi [Prevedere la cassa](/foundry/it/how-to/forecast-
 `.foundry/metrics/events.jsonl`. Il kernel accoda una riga per evento, con questi tipi:
 `memory_search`, `memory_write`, `blackboard_write`, `contract_valid`, `contract_violation`,
 `gate_blocked`, `gate_escalated`, `gate_override_used`, `subagent_return`, `strike_trace`,
-`model_switch`, `usage` e `session_end`. Lo strumento MCP `token_report` e `foundry tokens` li
+`model_switch`, `usage` e `session_end`. Lo strumento MCP `token_report` e `foundry.mjs tokens` li
 riassumono; `foundry usage ingest <file>` aggiunge conteggi misurati (il tipo `usage`).
 
 I prezzi non vengono mai dalla memoria del modello. L'agente cerca `.foundry/economics/pricing.json`
@@ -124,7 +124,7 @@ conteggi di token e segna ogni valore monetario come `<<UNPRICED>>` finché non 
 
 - I valori di token sono stimati a circa quattro caratteri per token. Sono coerenti abbastanza da
   confrontare gli agenti fra loro; per gli importi fatturati usa `/cost` e `/usage`.
-- `.foundry/metrics/` è escluso da git da `foundry init`, quindi lo storico resta locale alla
+- `.foundry/metrics/` è escluso da git da `foundry.mjs init`, quindi lo storico resta locale alla
   macchina a meno che tu non lo raccolga deliberatamente.
 - La valuta predefinita è l'euro in `estimate.v1` e in `risk.v1` (`impactEur`). Altre valute sono
   esprimibili in `estimate.v1` tramite `currency`, ma il campo di esposizione dello schema dei

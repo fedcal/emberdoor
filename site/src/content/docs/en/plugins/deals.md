@@ -52,7 +52,7 @@ Then:
 
 ```bash
 node <plugin>/scripts/index-data-room.mjs
-foundry register check data-room
+foundry.mjs register check data-room
 ```
 
 The first command records the fingerprint of each document. From then on a change is reported, and the

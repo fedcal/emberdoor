@@ -19,7 +19,7 @@ One row is one test of one control over one period. Someone who was not there mu
 
 ## Before testing
 
-1. Run `foundry register show control-tests` to read the fields and the rules.
+1. Run `foundry.mjs register show control-tests` to read the fields and the rules.
 2. Ask: which control, in whose words, who runs it, and who answers for this test as `tester`. The tester
    and the owner must be two people. If there is only one person in the business, say that the test
    cannot be independent and stop: do not write a second name to pass the rule.
@@ -48,10 +48,10 @@ Do not drop a case and take another because its record is missing.
 ## Check
 
 ```bash
-foundry register check control-tests
+foundry.mjs register check control-tests
 ```
 
-The command comes from `foundry-core`. If `foundry` is not found, call it as `foundry.mjs` with the same words. If it
+The command comes from `foundry-core` and is on PATH as `foundry.mjs`. If it
 does not know `register`, `foundry-core` is too old: say so and stop, because nothing was checked.
 
 | Result | Do this |

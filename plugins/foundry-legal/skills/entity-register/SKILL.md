@@ -23,7 +23,7 @@ for every department, described by the kernel). Do not start a second calendar.
 
 ## The entity
 
-1. Run `foundry register show legal-entities`. For a new register, `foundry register example legal-entities`
+1. Run `foundry.mjs register show legal-entities`. For a new register, `foundry.mjs register example legal-entities`
    prints the shape: replace the example row.
 2. Ask for the extract from the public register, the deed, or a page of that register. Copy the details
    from it and cite it in `source` with the day you read it. A detail you cannot see there stays empty:
@@ -50,17 +50,17 @@ For each entity that is not dissolved:
    - `owner`: the person who will do it.
 4. Put the `id` of each row in the entity's `statutoryDates`.
 
-If no installed pack covers the entity's country (`foundry packs list`), say so in your reply: "not covered,
+If no installed pack covers the entity's country (`foundry.mjs packs list`), say so in your reply: "not covered,
 the dates below come only from the pages listed". The check does not see this.
 
 ## Check
 
 ```bash
-foundry register check legal-entities
-foundry register check obligations
+foundry.mjs register check legal-entities
+foundry.mjs register check obligations
 ```
 
-The command comes from `foundry-core`. If `foundry` is not found, call it as `foundry.mjs` with the same words. If it
+The command comes from `foundry-core` and is on PATH as `foundry.mjs`. If it
 does not know `register`, `foundry-core` is too old: say so and stop, because nothing was checked.
 
 | Result | Do this |

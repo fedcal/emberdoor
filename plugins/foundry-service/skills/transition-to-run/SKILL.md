@@ -15,7 +15,7 @@ license: Apache-2.0
 
 Needs the `landscape` register of `foundry-dev` (skill `keep-technology-registers`): a service names its system.
 
-1. `foundry register show services`. Add the service to `.foundry/registers/services.json` with `state` set to
+1. `foundry.mjs register show services`. Add the service to `.foundry/registers/services.json` with `state` set to
    `preparing`. Objectives are SLO files and the restore procedure is a runbook file, and both must exist: write what
    is missing first, or leave the row out and say why.
 2. Add seven rows to `.foundry/registers/readiness.json`, one per `line`: `objectives`, `alert-route`,
@@ -24,7 +24,7 @@ Needs the `landscape` register of `foundry-dev` (skill `keep-technology-register
    that says a restore works is not a tested restore: that line is `gap`.
 4. A gap becomes `accepted-gap` only when a person accepts it, with a reason in `notes` and a date in
    `acceptedUntil`. You never accept one.
-5. `foundry register check services` and `foundry register check readiness`. Set `state` to `in-service` only when
+5. `foundry.mjs register check services` and `foundry.mjs register check readiness`. Set `state` to `in-service` only when
    the user says so and both answer 0.
 
 ## Read the result

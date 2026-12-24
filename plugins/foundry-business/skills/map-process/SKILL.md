@@ -25,11 +25,11 @@ Map one process at a time. `--check` runs step 5 only and writes nothing.
 ## 1. Learn the fields
 
 ```bash
-foundry register show processes
-foundry register show process-steps
+foundry.mjs register show processes
+foundry.mjs register show process-steps
 ```
 
-If a file is missing, start it from `foundry register example <id>` and replace every example row.
+If a file is missing, start it from `foundry.mjs register example <id>` and replace every example row.
 
 ## 2. Ask about the last time, not about the rule
 
@@ -67,8 +67,8 @@ Mark a step `automation: "candidate"` only with an `estimate` file beside it.
 ## 5. Check
 
 ```bash
-foundry register check processes
-foundry register check process-steps
+foundry.mjs register check processes
+foundry.mjs register check process-steps
 ```
 
 | Result | Do this |

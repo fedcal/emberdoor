@@ -30,7 +30,7 @@ First choose three limits under `security.alertQueue` in your project configurat
 `maxFalsePositives` and `escalationMaxHours`. There is no default. Then:
 
 ```bash
-foundry register check alert-queue
+foundry.mjs register check alert-queue
 ```
 
 | Finding | Meaning |

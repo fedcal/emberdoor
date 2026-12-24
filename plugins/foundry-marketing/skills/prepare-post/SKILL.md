@@ -64,8 +64,8 @@ post-2027-01-12/
 Also: `alt` on every image; `aiLabel: true` on a post to a channel where you will set the AI label;
 `onScreenWording: true` on a paid video once the wording is in its first scenes.
 
-One rights row per file, in the `asset-rights` register: `foundry register example asset-rights`
-gives a starting file, `foundry register check asset-rights` checks the register's own rules.
+One rights row per file, in the `asset-rights` register: `foundry.mjs register example asset-rights`
+gives a starting file, `foundry.mjs register check asset-rights` checks the register's own rules.
 Where the kernel has no `register` command yet, write the rows by hand with the fields of
 `${CLAUDE_PLUGIN_ROOT}/registers/asset-rights.json`.
 

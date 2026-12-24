@@ -34,8 +34,8 @@ che non riesci a identificare si scrive `not-known` e viene segnalata; non viene
 produzione non tuo richiede un documento di autorizzazione.
 
 ```bash
-foundry register check platform-profile
-foundry register check customisations
+foundry.mjs register check platform-profile
+foundry.mjs register check customisations
 ```
 
 I controlli escono con 0 se sono puliti, 1 con rilievi e 2 quando non possono misurare.

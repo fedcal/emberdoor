@@ -26,12 +26,12 @@ You prepare the choice. A named person makes it. Three registers hold it, in `.f
 ## 1. Learn the fields, then the case
 
 ```bash
-foundry register show strategy-cases
-foundry register show strategy-options
-foundry register show strategy-scores
+foundry.mjs register show strategy-cases
+foundry.mjs register show strategy-options
+foundry.mjs register show strategy-scores
 ```
 
-If a file is missing, start it from `foundry register example <id>` and replace every example row.
+If a file is missing, start it from `foundry.mjs register example <id>` and replace every example row.
 If the question is already a case, continue that case. Do not open a second one.
 
 ## 2. Ask what only the person knows
@@ -74,9 +74,9 @@ use `/foundry-business:grade-evidence`.
 ## 6. Check
 
 ```bash
-foundry register check strategy-cases
-foundry register check strategy-options
-foundry register check strategy-scores
+foundry.mjs register check strategy-cases
+foundry.mjs register check strategy-options
+foundry.mjs register check strategy-scores
 ```
 
 | Result | Do this |

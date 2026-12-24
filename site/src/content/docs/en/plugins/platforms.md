@@ -34,8 +34,8 @@ you cannot identify is written `not-known` and reported; it is never guessed. A 
 needs a record of the authorisation.
 
 ```bash
-foundry register check platform-profile
-foundry register check customisations
+foundry.mjs register check platform-profile
+foundry.mjs register check customisations
 ```
 
 The checks exit 0 when clean, 1 with findings and 2 when they cannot measure.

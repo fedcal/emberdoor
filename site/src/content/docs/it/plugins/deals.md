@@ -53,7 +53,7 @@ Poi:
 
 ```bash
 node <plugin>/scripts/index-data-room.mjs
-foundry register check data-room
+foundry.mjs register check data-room
 ```
 
 Il primo comando registra l'impronta di ogni documento. Da quel momento una modifica viene segnalata, e

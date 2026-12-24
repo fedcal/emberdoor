@@ -20,10 +20,10 @@ reason and a name, the same as what is in.
 
 ## List the units
 
-1. Run `foundry register show audit-units` to read the fields and the rules.
+1. Run `foundry.mjs register show audit-units` to read the fields and the rules.
 2. Build the list from what exists: how money comes in and goes out, how people are hired and paid, each
    system that holds customer data, each supplier the business depends on, each site. Look at the other
-   registers this project keeps (`foundry register list` marks them) and at the repository.
+   registers this project keeps (`foundry.mjs register list` marks them) and at the repository.
 3. Show the list to the person and ask what is missing. Do not start rating before they answer. With no
    list, stop: a plan over an unknown whole says nothing.
 
@@ -45,10 +45,10 @@ examiners have: ask, and do not fill the calendar without that number.
 ## Check
 
 ```bash
-foundry register check audit-units
+foundry.mjs register check audit-units
 ```
 
-The command comes from `foundry-core`. If `foundry` is not found, call it as `foundry.mjs` with the same words. If it
+The command comes from `foundry-core` and is on PATH as `foundry.mjs`. If it
 does not know `register`, `foundry-core` is too old: say so and stop, because nothing was checked.
 
 | Result | Do this |

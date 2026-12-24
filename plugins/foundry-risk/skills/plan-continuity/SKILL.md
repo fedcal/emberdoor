@@ -17,7 +17,7 @@ license: Apache-2.0
 
 ## Fill it
 
-1. Run `foundry register show critical-activities` to read the fields and the rules.
+1. Run `foundry.mjs register show critical-activities` to read the fields and the rules.
 2. Ask what the business cannot do without for a day, for a week, for a month. Those are the rows. If the
    person names none, stop: there is nothing to plan yet. Do not make up a list.
 3. For each one, ask:
@@ -44,10 +44,10 @@ for a number and who decided it, and write it:
 ## Check
 
 ```bash
-foundry register check critical-activities
+foundry.mjs register check critical-activities
 ```
 
-The command comes from `foundry-core`. If `foundry` is not found, call it as `foundry.mjs` with the same words. If it
+The command comes from `foundry-core` and is on PATH as `foundry.mjs`. If it
 does not know `register`, `foundry-core` is too old: say so and stop, because nothing was checked.
 
 | Result | Do this |
