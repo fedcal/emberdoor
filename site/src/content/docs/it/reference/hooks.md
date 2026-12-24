@@ -399,6 +399,18 @@ I percorsi sono relativi alla radice del progetto. "Metrica" significa una riga 
 `.foundry/metrics/events.jsonl` (ignorato da git, ruotato in `events.1.jsonl` al limite di dimensione); la
 scrittura di una metrica non fa mai fallire un hook.
 
+**I nomi nel registro.** Un nome (strumento, agente, skill, sessione, ondata, workflow, modello) è salvato intero oppure come `other`:
+
+| Campo | Salvato intero | Diventa `other` |
+|---|---|---|
+| strumento, agente, skill, plugin, sessione, id di chiamata, ondata, workflow | fino a 128 lettere, cifre, `.`, `_`, `:`, `-`; anche `@scope/nome` | un indirizzo e-mail, un percorso, una cartella di progetto codificata (`-Users-anna-prj`), un testo con spazi, e `team/reviewer`, che è identico nella forma a `Users/anna` |
+| modello | gli stessi caratteri, `anthropic/claude-…`, `claude-…@<data>`, e `[1m]` alla fine | un indirizzo e-mail, un percorso, e `vendor/model` per qualsiasi altro fornitore |
+
+`foundry usage` conserva un modello rifiutato come `other`, così i totali per modello tornano; ogni altro nome rifiutato
+manca dall'evento di utilizzo. Un'espressione regolare non riconosce un indirizzo o una cartella già scritti con i
+caratteri ammessi, come `anna.rossi` o `mcp__gmail_anna_example_com__send`: quelli vengono salvati. Un evento
+`memory_search` salva la ricerca così come è stata scritta.
+
 | Script | Legge | Scrive |
 |---|---|---|
 | `session-start.mjs` | `.foundry/memory/INDEX.md`, i runbook, il numero di candidati di correzione, `profiles/scales.json` (per la riga di override del modello), branch, stato e ultimo commit di `git` | `INDEX.md` solo se manca; contesto su stdout |

@@ -394,6 +394,17 @@ convenience. What that means in practice for worktrees is in
 Paths are relative to the project root. "Metric" means one line appended to `.foundry/metrics/events.jsonl`
 (gitignored, rolled to `events.1.jsonl` at its size cap); a metric write never fails a hook.
 
+**Names in the log.** A name (tool, agent, skill, session, wave, workflow, model) is stored whole or as `other`:
+
+| Field | Stored whole | Becomes `other` |
+|---|---|---|
+| tool, agent, skill, plugin, session, tool-use id, wave, workflow | up to 128 letters, digits, `.`, `_`, `:`, `-`; also `@scope/name` | an e-mail address, a path, an encoded project folder (`-Users-anna-prj`), text with spaces, and `team/reviewer`, which looks exactly like `Users/anna` |
+| model | the same characters, `anthropic/claude-…`, `claude-…@<date>`, and a `[1m]` at the end | an e-mail address, a path, and `vendor/model` for any other vendor |
+
+`foundry usage` keeps a refused model as `other`, so its totals by model add up; any other refused name is left out of
+the usage event. A pattern cannot recognise an address or a folder already written with allowed characters, such as
+`anna.rossi` or `mcp__gmail_anna_example_com__send`: those are stored. A `memory_search` event stores its query as typed.
+
 | Script | Reads | Writes |
 |---|---|---|
 | `session-start.mjs` | `.foundry/memory/INDEX.md`, runbooks, the correction-candidate count, `profiles/scales.json` (for the model-override line), `git` branch, status and last commit | `INDEX.md` only when it is missing; context on stdout |

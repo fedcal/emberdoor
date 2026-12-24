@@ -14,7 +14,7 @@
  */
 import fs from 'node:fs';
 import crypto from 'node:crypto';
-import { isIdentifier, metricsFiles, recordMetric } from './foundry.mjs';
+import { isName, modelText, metricsFiles, recordMetric } from './foundry.mjs';
 export { validateTokenBudgets, budgetWarnings, STOP_UNENFORCEABLE } from './token-budgets.mjs';
 
 export const USAGE_KEYS = ['session', 'agent', 'skill', 'plugin', 'model', 'source', 'wave', 'workflow',
@@ -39,7 +39,10 @@ export function toUsageEvent(raw) {
     if (v === undefined) continue;
     if (COUNT_KEYS.includes(k)) {
       if (Number.isFinite(v) && v >= 0) out[k] = Math.round(v);
-    } else if (isIdentifier(v) && (k !== 'source' || SOURCES.includes(v))) {
+    } else if (k === 'model') {
+      // Never dropped: the totals by model must add up to the total.
+      if (typeof v === 'string' && v) out.model = modelText(v);
+    } else if (isName(v) && (k !== 'source' || SOURCES.includes(v))) {
       out[k] = v;
     }
   }
@@ -52,7 +55,8 @@ export function toModelSwitchEvent(input) {
   const out = { kind: 'model_switch' };
   for (const k of MODEL_SWITCH_KEYS) {
     const v = raw[k];
-    if (!isIdentifier(v)) continue;
+    if ((k === 'from' || k === 'to') && typeof v === 'string' && v) { out[k] = modelText(v); continue; }
+    if (!isName(v)) continue;
     if (k === 'via' && !SWITCH_VIA.includes(v)) continue;
     out[k] = v;
   }

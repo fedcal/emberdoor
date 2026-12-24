@@ -52,10 +52,14 @@ Fixes from the independent review of M100, before release:
   false block in 40 and exits 1.
 - Gate, session and timing events in the metrics log hold ids only (F4; a `memory_search` event still
   stores its query): paths become a hash, an override reason its length and hash,
-  and a tool, agent or model name is stored whole when it is an identifier (128 characters of
-  `[A-Za-z0-9._:/[]@-]` at most) and as `other` when it is not, never with characters removed (B3), in
-  foundry-core and in foundry-growth's `guard-claims`. So does a `session_end` reason outside the documented list
-  (N5). A FIFO or link in place of `events.jsonl`, or a link in place of the metrics directory (N6), is
+  and a name (tool, agent, skill, session, wave, model) is stored whole or as `other`, never with
+  characters removed (B3), in foundry-core and in foundry-growth's `guard-claims`. An e-mail address, a
+  path or an encoded project folder in a name field becomes `other` (B4). A name holds up to 128 letters,
+  digits, `.`, `_`, `:` and `-`, with `/` and `@` only as `@scope/name`, so `team/reviewer` becomes `other`
+  too. A model may also be `anthropic/claude-…`, `claude-…@<date>` and end in `[1m]`; `vendor/model`
+  becomes `other`. A pattern cannot see an address or a folder already rewritten with those characters
+  (`anna.rossi`, `mcp__gmail_anna_example_com__send`): it is stored. A `session_end` reason outside the
+  documented list becomes `other` (N5). A FIFO or link in place of `events.jsonl`, or a link in place of the metrics directory (N6), is
   skipped, never followed and never waited on (F7). Hook timings have their own file, `timings.jsonl` (F15).
 - `diagnose` reports compactions, API errors and the largest prompt, and lists the context window as not
   measured (F4 of the third review). With `--json --excerpts` the warning comes before any text (F5), and

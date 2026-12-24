@@ -645,12 +645,12 @@ describe('item 6 — at most 5 fragments, each ≤96 chars, each with a named re
     const text = fs.readFileSync(path.join(root, '.foundry', 'metrics', 'events.jsonl'), 'utf8');
     assert.ok(!text.includes('CANARY'), text);
     assert.equal(JSON.parse(text.trim().split('\n')[0]).agentType, 'other');
-    // The same identifier rule as foundry-core: a slash is part of a name (third review B3).
+    // The same name rule as foundry-core: `team/reviewer` looks exactly like `Users/anna` (B4).
     const other = initRoot();
     runHook({ ...write(other, 'growth/landing.md', 'Trusted by Acme'), agent_type: 'team/reviewer' }, other);
-    assert.match(fs.readFileSync(path.join(other, '.foundry', 'metrics', 'events.jsonl'), 'utf8'), /"agentType":"team\/reviewer"/);
+    assert.match(fs.readFileSync(path.join(other, '.foundry', 'metrics', 'events.jsonl'), 'utf8'), /"agentType":"other"/);
     // This plugin cannot import foundry-core, so its copy of the rule must stay the same text.
-    const rule = '/^[A-Za-z0-9._:\\/\\[\\]@-]{1,128}$/';
+    const rule = String.raw`/^(?:@[a-z0-9][a-z0-9._-]{0,63}\/)?(?!-|[A-Za-z]--)[A-Za-z0-9_][A-Za-z0-9._:-]{0,127}$/`;
     for (const rel of ['../hooks/guard-claims.mjs', '../../foundry-core/lib/foundry.mjs']) assert.ok(fs.readFileSync(new URL(rel, import.meta.url), 'utf8').includes(rule), rel);
   });
 

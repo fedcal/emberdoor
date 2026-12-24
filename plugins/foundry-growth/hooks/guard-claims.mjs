@@ -462,10 +462,11 @@ function claimPolicy(cwd) {
 
 // M100 join keys, as foundry-core's recordMetric adds them (REQ-BENCH-E-001); self-contained twin.
 let joinContext = {};
-// The identifier rule of foundry-core's recorder: a name is kept whole, or stored as `other`.
+// The NAME rule of foundry-core's recorder (lib/foundry.mjs says why): a name is kept whole, or stored
+// as `other`. An e-mail address or a path is never a name.
 const joinText = (v) => {
   if (typeof v !== 'string' || v === '') return '';
-  return /^[A-Za-z0-9._:\/\[\]@-]{1,128}$/.test(v) ? v : 'other';
+  return /^(?:@[a-z0-9][a-z0-9._-]{0,63}\/)?(?!-|[A-Za-z]--)[A-Za-z0-9_][A-Za-z0-9._:-]{0,127}$/.test(v) ? v : 'other';
 };
 function joinKeys(root) {
   let enforcement = 'unknown';

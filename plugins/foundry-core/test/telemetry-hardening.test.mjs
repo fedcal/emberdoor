@@ -2,7 +2,7 @@
  * M100 review F4, F7 and F15: what the metrics log may hold, what it may be, and what may evict it.
  *
  *  - F4: gate events hold counts and ids only. A path becomes a hash, a tool or agent name keeps
- *    its identifier form (IDENT, 128 at most) or becomes `other` (re-review N5, B3), an override reason is stored as its length and hash.
+ *    its name form (NAME) or becomes `other` (re-review N5, B3; the full table is in metrics-names.test.mjs), an override reason is stored as its length and hash.
  *  - F7: a FIFO or a link in place of `events.jsonl` is never written through and never blocks a
  *    hook; telemetry is skipped (POSIX only).
  *  - F15: `hook_timing` goes to its own file, so timing lines never evict gate events.
@@ -88,12 +88,12 @@ describe('review F4: gate events hold counts and ids only', () => {
 
   test('B3: a name that is an identifier is stored whole, model and agent included; the rest is `other`', () => {
     const root = project();
-    const KEEP = ['claude-x-1[1m]', 'vendor/model@2026', 'team/reviewer', 'us.vendor.model-v1:0'];
-    for (const v of KEEP) recordMetric(root, toUsageEvent({ model: v, agent: v, skill: v, input: 1 }));
+    const KEEP = ['claude-x-1[1m]', 'anthropic/claude-x-1@20260101', 'us.vendor.model-v1:0', 'opus'];
+    for (const v of KEEP) recordMetric(root, toUsageEvent({ model: v, agent: 'core:reviewer', skill: '@acme/lint', input: 1 }));
     recordMetric(root, { kind: 'model_switch', from: KEEP[0], to: KEEP[1] });
     recordMetric(root, { kind: 'usage', model: 'CANARY free text', agent: 'CANARY text', input: 1 });
     const all = lines(metric(root, 'events.jsonl'));
-    assert.deepEqual(all.slice(0, 4).map((e) => [e.model, e.agent, e.skill]), KEEP.map((v) => [v, v, v]));
+    assert.deepEqual(all.slice(0, 4).map((e) => [e.model, e.agent, e.skill]), KEEP.map((v) => [v, 'core:reviewer', '@acme/lint']));
     assert.deepEqual([all[4].from, all[4].to], KEEP.slice(0, 2));
     assert.deepEqual([all[5].model, all[5].agent], ['other', 'other']);
   });

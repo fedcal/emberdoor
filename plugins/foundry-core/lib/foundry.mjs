@@ -830,14 +830,23 @@ export function metricsFiles(root) {
 let eventContext = { session: '', agentType: '', toolUseId: '', hookEvent: '', tool: '', cwd: '' };
 let lastMetricsRoot = '';
 /**
- * An identifier, never prose: the one rule for every name the metrics log stores (tool, agent, hook,
- * model, session). A value is kept whole or not at all. Removing characters would keep the letters of
- * whatever it held (re-review N5) and invent names such as `claude-x-11m` for `claude-x-1[1m]`, in a
- * log that cannot be corrected (third review B3).
+ * What a name in the metrics log may look like. A value is kept whole or stored as `other`. Removing
+ * characters would keep the letters of whatever it held (re-review N5) and invent names such as
+ * `claude-x-11m` for `claude-x-1[1m]`, in a log that cannot be corrected (third review B3).
+ *
+ * Two rules, because only a model name needs `/`, `@` or `[1m]`, and those are also what e-mail
+ * addresses and paths are made of (B4, CWE-359):
+ *  - NAME (tool, agent, hook, skill, plugin, session, tool-use id, wave, workflow): `/` and `@` only
+ *    as `@scope/name`. A leading `-` or `C--` is refused: that is how Claude Code names a project folder.
+ *  - MODEL (model, from, to): `/` only after `anthropic`, `@` only before a date, `default` or `latest`.
+ * No pattern sees an address or a folder already rewritten with allowed characters (`anna.rossi`).
+ * foundry-growth's guard-claims.mjs holds a copy of NAME; its test compares the two.
  */
-const IDENT = /^[A-Za-z0-9._:\/\[\]@-]{1,128}$/;
-export const isIdentifier = (v) => typeof v === 'string' && IDENT.test(v);
-const ctxText = (v) => (typeof v !== 'string' || v === '' ? '' : isIdentifier(v) ? v : 'other');
+const NAME = /^(?:@[a-z0-9][a-z0-9._-]{0,63}\/)?(?!-|[A-Za-z]--)[A-Za-z0-9_][A-Za-z0-9._:-]{0,127}$/;
+const MODEL = /^(?:(?!-|[A-Za-z]--)[A-Za-z0-9][A-Za-z0-9._:-]{0,127}|(?:anthropic\/)?claude-[a-z0-9.-]{1,80}(?:@(?:[0-9]{8}|default|latest))?)(?:\[[0-9]{1,4}[km]\])?$/;
+export const isName = (v) => typeof v === 'string' && NAME.test(v);
+export const isModelName = (v) => typeof v === 'string' && MODEL.test(v);
+const ctxText = (v) => (typeof v !== 'string' || v === '' ? '' : isName(v) ? v : 'other');
 
 export function setEventContext(input) {
   if (!isPlainObject(input)) return;
@@ -880,18 +889,21 @@ function joinKeys(root) {
 // M100 review F15: `hook_timing` lines go to their own file, so a busy session's timings never
 // roll gate events out of `events.jsonl`. Both files keep one rolled generation.
 const TIMINGS_FILE = 'timings.jsonl';
-const NAME_FIELDS = ['tool', 'agentType', 'agent', 'hook', 'model'];
+const NAME_FIELDS = ['tool', 'agentType', 'agent', 'hook', 'session', 'skill', 'plugin', 'toolUseId', 'wave', 'workflow'];
+const MODEL_FIELDS = ['model', 'from', 'to'];
 const shortHash = (s) => crypto.createHash('sha256').update(String(s)).digest('hex').slice(0, 16);
-/** A name field as it is stored: an identifier whole, `other` for anything else, `none` when empty. */
-export const idText = (v) => (v === '' ? 'none' : isIdentifier(v) ? v : 'other');
+/** A name field as it is stored: a name whole, `other` for anything else, `none` when empty. */
+export const idText = (v) => (v === '' ? 'none' : isName(v) ? v : 'other');
+export const modelText = (v) => (v === '' ? 'none' : isModelName(v) ? v : 'other');
 
 /**
- * Counts and ids only (M100 review F4): a name field is an id or `other`; on a gate event a
+ * Counts and ids only (M100 review F4): a name field is a name or `other`, also when the payload sent an object; on a gate event a
  * path becomes `fileHash`, and an override reason becomes its length and hash.
  */
 function sanitiseEvent(event) {
   const out = { ...event };
-  for (const k of NAME_FIELDS) if (typeof out[k] === 'string') out[k] = idText(out[k]);
+  for (const k of NAME_FIELDS) if (out[k] !== undefined && out[k] !== null) out[k] = idText(out[k]);
+  for (const k of MODEL_FIELDS) if (out[k] !== undefined && out[k] !== null) out[k] = modelText(out[k]);
   if (typeof out.kind === 'string' && out.kind.startsWith('gate_')) {
     if (typeof out.file === 'string') { out.fileHash = shortHash(out.file); delete out.file; }
     if (typeof out.reason === 'string') { out.reasonLength = out.reason.length; out.reasonHash = shortHash(out.reason); delete out.reason; }
