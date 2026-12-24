@@ -52,6 +52,7 @@
     { "id": "mcp-uri", "class": "rename", "kind": "MCP resource address", "re": "\\bfoundry:(?:\\\\?/){2}" },
     { "id": "repository-url", "class": "rename", "kind": "repository address", "re": "\\bfedcal/foundry\\b" },
     { "id": "site-url", "class": "rename", "kind": "site address", "re": "\\bfedcal\\.github\\.io/foundry\\b", "with": "$to.federicocalo.dev" },
+    { "id": "site-url-pattern", "class": "rename", "kind": "site address", "re": "\\bfedcal\\\\\\.github\\\\\\.io\\\\/foundry\\b", "with": "$to\\.federicocalo\\.dev" },
     { "id": "site-dev", "class": "rename", "kind": "site address", "re": "(?<=localhost:4321)/foundry\\b", "with": "" },
     { "id": "site-base", "class": "rename", "kind": "site address", "re": "(?<![\\w.}>*~])/foundry(?=/(?:en|it|og|apple|favicon|_astro|\\$\\{)|['\"`])", "with": "" },
     { "id": "asset-ref", "class": "rename", "kind": "skill, agent or command reference", "re": "\\bfoundry-[a-z]+:[a-z][\\w-]*" },
