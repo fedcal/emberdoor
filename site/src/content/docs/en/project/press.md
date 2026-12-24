@@ -76,7 +76,7 @@ What they do **not** do:
 
 ## Who makes it
 
-Created by [federicocalo.dev](https://federicocalo.dev), with AI help. One person maintains it, and [the project is open to contributors](/foundry/en/project/contributing/).
+Created by [federicocalo.dev](https://federicocalo.dev/en/), with AI help. One person maintains it, and [the project is open to contributors](/foundry/en/project/contributing/).
 
 - **Press contact:** To be supplied by the maintainer.
 - **Short biography:** To be supplied by the maintainer.
