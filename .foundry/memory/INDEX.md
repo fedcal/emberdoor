@@ -20,6 +20,7 @@ Retrieval: ask the `foundry` MCP server (`memory_search`) for the full text of a
 - **fact-0040** · decision · Cross-platform desktop app will be distributed; plugins work without it `desktop` `distribution` `plugins`
 - **fact-0041** · decision · Site work follows five rules written in our own words `site` `design` `docs` `review`
 - **fact-0046** · decision · End-to-end delivery cycle accepted with its limits; pilot stack fixed `delivery` `pilot` `adapters` `roadmap`
+- **fact-0048** · decision · Foundry integrates existing platforms only; users bear licences and model costs `scope` `integration` `costs` `delivery`
 - **fact-0002** · constraint · The kernel has zero runtime dependencies and stays Node standard library only `dependencies` `kernel`
 - **fact-0006** · constraint · Compliance output never asserts compliance from absence of evidence `compliance` `honesty`
 - **fact-0015** · constraint · A contract schema is validated only if it lives in the kernel schemas directory `contracts` `kernel` `mcp`
