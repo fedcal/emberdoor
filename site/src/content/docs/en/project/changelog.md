@@ -171,6 +171,18 @@ Fixes from the independent review of M100, before release:
 
 - **`foundry doctor` and `foundry memory prune` only read.** They no longer create folders or rebuild the
   memory index; doctor prints a note when the index is old, and `foundry memory index` rebuilds it.
+- **Emberdoor is the new name of Foundry: plugins, marketplace, command, MCP server, site and texts.** If you already use it, run `claude plugin marketplace update foundry` once and restart Claude Code; the page "If you used the earlier name" of the documentation says what keeps working.
+- **A project keeps the state folder it has**; a new one gets a folder with the present name. When both
+  exist, both are read, the strictest value of each setting applies, and an override or an approval
+  counts only when both have it. Both folders are protected, and a write that would create the second
+  one is refused with the name of the right one (gate `second-state-folder`).
+- **`deny` and `ask` rules on the earlier tool names still apply** to the plugins' own tools. The new
+  command `migrate` previews what a project keeps under the earlier name; with `--apply`, run by a
+  person outside a Claude Code session, it adds one equal rule per `allow`, `ask` and `deny`, in the
+  same file and never wider. An `allow` rule is copied only when no `deny` or `ask` rule that could
+  cover the same call was left behind; rules it cannot translate are listed first. It copies the memory
+  of our agents and keeps the original, and keeps the former content beside each file it changes.
+- The earlier command and variables work until 0.5.0.
 - **Documentation brought in step with the code**: the site in English and Italian, the READMEs, the root
   files and the runbooks. The counts gate of `validate-assets` now also checks the table rows of each
   plugin and the number of commands.
@@ -224,6 +236,12 @@ Fixes from the independent review of M100, before release:
   is packed into one file with a digest, and `runtime-settings.md` shows settings read at start,
   what a browser must never get, and a step that refuses in production a build acceptance is not
   running. That step is shown, not run by any template, so #316 stays open. Never run on GitHub.
+- **The refusal of `foundry-config-write` says what to do instead** (#272). It also stops harmless commands whose
+  text only names Foundry's configuration. The message now sends you to the Write or Edit tool for an ordinary
+  file, and to `--body-file` or `git commit -F` for an issue, a pull request or a commit. This entry does not change
+  what is refused: an exception wide enough to help also let real writes pass, and one narrow enough to be
+  proven safe helped with none of the commands it was meant for. 99 such commands are now tests, as known
+  false alarms.
 - The script that puts roadmap issues on the Projects board is now `scripts/project-fill.mjs`, tracked
   and tested instead of living in ignored scratch. It is a dry run unless `--apply` is given, keeps the
   values already on the board and names the labels that have no Phase option (#226).
