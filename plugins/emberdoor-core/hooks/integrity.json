@@ -24,7 +24,7 @@
     "lib/connector-tiers.mjs": "029bd0c14e485f136e4f31e0455ad47728aab147db5669749804a59d6ef62df9",
     "lib/corrections.mjs": "46b0f419f4de53602eb78dc10764bb9e9cd158e4d484188e84967bb7812009ba",
     "lib/doctor-checks.mjs": "584e747c8ae3585f43abc4171a2d972ca931fe16db91b5d8598612332fbc179f",
-    "lib/emberdoor.mjs": "6eb1ed6d1526ebd3c7e968bb28aad42a4dae62366294ea44b1a1b5a1a918924a",
+    "lib/emberdoor.mjs": "f30c906330a6abdff65471568ff4c8af90dd9d3ca33fc3476fe5fa20b079d785",
     "lib/fold-name.mjs": "003b9808e7fbe92e2d531a5bf1e3dcc9727043bbc9ef2f06a467619543da1f07",
     "lib/heredoc-data.mjs": "c5325ad00a24052002a0ed697889589345448eac86d10269731b3633c0a1179f",
     "lib/hook-end.mjs": "b7a94746bc3b92adf14d4b2982ff80b88ddafa444078a790dbd5779e513f90e2",

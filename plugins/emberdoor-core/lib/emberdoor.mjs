@@ -1346,6 +1346,8 @@ export function setGateCwd(cwd) {
  */
 export function failClosedOnCrash(gate) {
   const handler = (err) => {
+    // Every ending passes here, as the marker endHook throws.
+    if (hookEnded()) return;
     let armed;
     try {
       const policy = gatePolicy(crashCwd);
@@ -1353,7 +1355,6 @@ export function failClosedOnCrash(gate) {
     } catch {
       armed = true;
     }
-    if (hookEnded()) return;
     if (!armed) return settleHook(0);
     const name = String((err && err.name) || 'Error').replace(/[^\w]/g, '').slice(0, 40);
     writeReason(`Emberdoor gate \`${gate}\` failed (${name}) while checking this call, so it denied it instead of letting it through.\n` +
