@@ -60,7 +60,7 @@ countermeasures. Where a control belongs to the orchestrator rather than the ima
 |---|---|---|---|
 | 23 | OCI labels `source`, `revision`, `licenses` | Ties a scanner finding back to a repository and a commit | `docker inspect -f '{{json .Config.Labels}}' <IMAGE>` |
 | 24 | SBOM generated from the **final image** | The source tree does not know what actually got linked in | the SBOM artefact exists and lists OS packages |
-| 25 | Provenance attestation attached and **verified** | An unverified attestation is decoration | `gh attestation verify oci://<REGISTRY>/<IMAGE>@sha256:<DIGEST> --repo <OWNER>/<REPO>` |
+| 25 | Provenance attestation attached and **verified** | An unverified attestation is decoration | `gh attestation verify oci://<REGISTRY>/<IMAGE>@sha256:<DIGEST> --repo <OWNER>/<REPO>`; private repositories need GitHub Enterprise Cloud, otherwise record the check as not met, not as passed |
 | 26 | Tags immutable; deployments reference digests | You cannot roll back to a tag that was overwritten | registry setting; `grep -r '@sha256:' k8s/` |
 
 ## Vulnerabilities
