@@ -1,7 +1,7 @@
 /**
  * Does a shell command write Foundry's switchboard: the `.foundry/` directory itself, or one of
- * the three files directly inside it that decide whether a gate is on and what it lets through
- * (config.json, overrides.json, approvals.json)? Nothing else under `.foundry/` is the
+ * the files directly inside it that decide whether a gate is on and what it lets through
+ * (config.json, overrides.json, approvals.json, decisions.jsonl)? Nothing else under `.foundry/` is the
  * switchboard: memory, runbooks, the blackboard and scratch are written there on purpose, by
  * Foundry's own shipped commands (re-review of fdbe3cf, R1).
  *
@@ -59,8 +59,8 @@ const INTERPRETERS = new Set(['python', 'python3', 'python2', 'node', 'nodejs', 
   'sh', 'bash', 'zsh', 'dash', 'ksh', 'fish', 'pwsh', 'powershell', 'cmd', 'invoke-expression', 'iex', 'start-process']);
 const WRITERS = new Set([...DEST_LAST, ...ALL_OPERANDS, ...IN_PLACE, ...INTERPRETERS, ...Object.keys(OUTPUT_OPTION),
   'dd', 'uniq', 'split', 'cpio', 'tar', 'unzip', 'git']);
-const SWITCHBOARD_FILES = ['config.json', 'overrides.json', 'approvals.json'];
-const SWITCHBOARD_WORD = /config|overrides|approvals/i;
+const SWITCHBOARD_FILES = ['config.json', 'overrides.json', 'approvals.json', 'decisions.jsonl'];
+const SWITCHBOARD_WORD = /config|overrides|approvals|decisions/i;
 const MAX_CWD = 1024;
 const MAX_REALPATH = 64;
 const MAX_BRACE_GROUPS = 8;
