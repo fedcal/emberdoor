@@ -7,8 +7,8 @@ import { existsSync } from 'node:fs';
 import { mkdir, mkdtemp, readdir, readFile, readlink, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { control, debVersion, INSTALL_DIRECTORY, layOut, POSTINST } from '../../scripts/release/deb.mjs';
-import { isShipped, PAPERS } from '../../scripts/package.mjs';
+import { control, debArchitecture, debVersion, INSTALL_DIRECTORY, layOut, POSTINST } from '../../scripts/release/deb.mjs';
+import { isShipped, PAPERS, strays } from '../../scripts/package.mjs';
 import { STORE_LOGOS, systemIcon, WINDOW_ICON } from '../../scripts/icons.mjs';
 import { LOGOS } from '../../scripts/release/msix.mjs';
 import { APP } from '../../src/core/identity.mjs';
@@ -75,6 +75,7 @@ test('a manifest is signed only with a key the app trusts', () => {
 
 test('the Debian package keeps the sandbox and orders a beta before its release', () => {
   assert.equal(debVersion('0.2.0-beta.1'), '0.2.0~beta.1');
+  assert.deepEqual(['x64', 'arm64'].map(debArchitecture), ['amd64', 'arm64']);
   assert.match(control('0.2.0', 100, 'A <a@example.com>'), /^Package: emberdoor\nVersion: 0\.2\.0\n/);
   assert.match(POSTINST, /chmod 4755 .*chrome-sandbox/);
   assert.doesNotMatch(POSTINST, /no-sandbox/);
@@ -106,4 +107,7 @@ test('every icon and every paper that a package takes is there', () => {
   assert.equal(systemIcon('linux'), undefined);
   for (const [from] of PAPERS) assert.ok(existsSync(new URL(`../../${from}`, import.meta.url)), from);
   assert.deepEqual(['/build/icon.png', '/build/window/app.js', '/build/packages.json', '/NOTICE', '/build/iconXpng'].map(isShipped), [true, true, false, false, false]);
+  const inside = ['/src/core/.env', '/src/.DS_Store', '/src/main/key.pem', '/src/core/a.mjs.orig', '/src/parts/x/screen.jsx', '/src/parts/x', '/src/preload/preload.cjs', '/src/data/update.json'];
+  assert.deepEqual(inside.map(isShipped), [false, false, false, false, false, true, true, true]);
+  assert.deepEqual(strays(['/src/core', '/src/core/a.mjs', '/src/core/secrets.json', '/src/core/id_rsa', '/src/data/guides.json', '/build/icon.png'], ['/src/core/a.mjs']), ['/src/core/secrets.json', '/src/core/id_rsa']);
 });

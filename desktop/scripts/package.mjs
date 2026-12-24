@@ -20,7 +20,15 @@ const APP = fileURLToPath(new URL('../', import.meta.url));
 const manifest = JSON.parse(readFileSync(path.join(APP, 'package.json'), 'utf8'));
 /** Only these go into the package; everything else in desktop/ stays out. The screens are in build/window. */
 const SHIPPED = /^$|^\/(?:package\.json|THIRD-PARTY-NOTICES\.md|src|build)$|^\/src\/(?:main|preload|core|services|computer|locales|data|parts)($|\/)|^\/build\/(?:icon\.png$|window($|\/))/;
-export const isShipped = (file) => SHIPPED.test(file) && !file.endsWith('.jsx');
+/** By the name alone: no hidden file, and no kind of file that the app does not read. A name without an ending is a folder. */
+export const isShipped = (file) => SHIPPED.test(file) && !/\/\./.test(file) && (!file.startsWith('/src/') || /^(?:|\.mjs|\.cjs|\.json)$/.test(path.posix.extname(file)));
+/** Made when the app is built, so git does not have them. */
+const MADE = ['/src/data/guides.json', '/src/data/contributors.json', '/src/data/build.json'];
+/** What is inside `src` and nobody committed: `inside` are the paths in the package, `tracked` those that git has. */
+export function strays(inside, tracked) {
+  const known = new Set([...tracked, ...MADE]);
+  return inside.filter((file) => file.startsWith('/src/') && !known.has(file) && !inside.some((other) => other.startsWith(`${file}/`)));
+}
 /** Put beside the app: from here, and with which name there. Electron adds its own LICENSE and LICENSES.chromium.html. */
 export const PAPERS = Object.freeze([['../LICENSE', `LICENSE.${APP_IDENTITY.slug}.txt`], ['NOTICE', 'NOTICE.txt'], ['THIRD-PARTY-NOTICES.md', 'THIRD-PARTY-NOTICES.md']]);
 /** What Electron's own app asks macOS for, and this one never uses. */
@@ -58,25 +66,52 @@ export function resourcesDirectory() {
 }
 
 /**
- * Starts the finished app and answers with its exit code: null when it had to be stopped, text when it
- * did not start. Its temporary files go to a folder of their own, which is removed afterwards.
+ * On macOS a program comes to the front when it starts, even with no window. On a person's own computer the checks
+ * start a copy that says it is an agent: its Info.plist and its signature differ from the finished one, and nothing
+ * else. In CI nobody is there, and the finished one itself is started.
+ */
+export const startsCopy = process.platform === 'darwin' && !process.env.CI;
+
+function quietCopy(directory) {
+  const bundle = path.join(outputDirectory(), `${manifest.productName}.app`);
+  execFileSync('/bin/cp', ['-Rc', bundle, directory]);
+  const copy = path.join(directory, path.basename(bundle));
+  execFileSync('/usr/bin/plutil', ['-replace', 'LSUIElement', '-bool', 'true', path.join(copy, 'Contents', 'Info.plist')]);
+  execFileSync('/usr/bin/codesign', ['--force', '--sign', '-', copy], { stdio: 'pipe' });
+  return programIn(directory);
+}
+
+/**
+ * Starts the finished app. `code` is how it ended: null when it had to be stopped, text when it did not start; `ms` is
+ * how long it ran, without what was prepared for it. Its temporary files go to a folder of their own, which is removed afterwards.
  */
 export async function startPackage(args, { env = {}, budgetMs }) {
   const temporary = await mkdtemp(path.join(os.tmpdir(), 'foundry-desktop-package-'));
+  const program = startsCopy ? quietCopy(temporary) : programIn(outputDirectory());
+  const from = Date.now();
   const code = await new Promise((resolve) => {
-    const child = spawn(programIn(outputDirectory()), args, { env: { ...process.env, TMPDIR: temporary, TEMP: temporary, TMP: temporary, ...env }, stdio: 'ignore' });
+    const child = spawn(program, args, { env: { ...process.env, TMPDIR: temporary, TEMP: temporary, TMP: temporary, ...env }, stdio: 'ignore' });
     const timer = setTimeout(() => child.kill('SIGKILL'), budgetMs);
     child.on('error', (error) => { clearTimeout(timer); resolve(error.code); });
     child.on('exit', (exit) => { clearTimeout(timer); resolve(exit); });
   });
+  const ms = Date.now() - from;
   await rm(temporary, { recursive: true, force: true, maxRetries: 5 });
-  return code;
+  return { code, ms };
 }
 
 /** Removed before the fuses are set, because that signs the app again. */
 function askForLess(directory) {
   const list = path.join(directory, `${manifest.productName}.app`, 'Contents', 'Info.plist');
   for (const key of NOT_NEEDED) execFileSync('/usr/bin/plutil', ['-remove', key, list]);
+}
+
+/**
+ * On Apple silicon a changed program needs a new signature with no identity, or the system does not start it. The
+ * fuse tool can make it, but finds the app by the first `.app` in the whole path, which may be a folder above.
+ */
+function signAgain(directory) {
+  execFileSync('/usr/bin/codesign', ['--sign', '-', '--force', '--preserve-metadata=entitlements,requirements,flags,runtime', '--deep', path.join(directory, `${manifest.productName}.app`)], { stdio: 'pipe' });
 }
 
 /** `--distribute` refuses the examples, and guides this app cannot show: they are for development. */
@@ -91,8 +126,8 @@ async function build() {
     icon: systemIcon(process.platform), ignore: (file) => !isShipped(file),
   });
   if (process.platform === 'darwin') askForLess(directory);
-  // On Apple silicon a changed binary needs a new ad-hoc signature, or the system will not start it.
-  await flipFuses(programIn(directory), { ...FUSES, resetAdHocDarwinSignature: process.platform === 'darwin' && process.arch === 'arm64' });
+  await flipFuses(programIn(directory), { ...FUSES, resetAdHocDarwinSignature: false });
+  if (process.platform === 'darwin') signAgain(directory);
   for (const [from, to] of PAPERS) await cp(path.join(APP, from), path.join(directory, to));
   console.log(`built ${path.relative(APP, directory)}, unsigned`);
 }

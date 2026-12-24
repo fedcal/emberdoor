@@ -1,6 +1,7 @@
 import { doctorSummary } from '../../core/doctor-output.mjs';
 import { PRODUCT } from '../../core/identity.mjs';
 import { canBeDecided } from '../../core/release.mjs';
+import { visible } from '../../core/plain.mjs';
 import { isWorking } from '../../core/session.mjs';
 import { Badge, Button, Code, ExampleNote, ExampleOffer, Frame, Heading, Link, List, Message, NotRead, OpenProject, Panel, Panels, ReleaseWay, Row, Section, Stack, Tiles, Words } from '../../ui/kit.jsx';
 import { useInterface } from '../../ui/platform.mjs';
@@ -21,7 +22,7 @@ function Program({ name, found, children }) {
       <Heading level={3}>{t(`project.${name}`)}</Heading>
       <Row><Badge tone={STATE_TONE[found.state]}>{t(`project.state.${found.state}`)}</Badge>{found.version && <Words>{t('project.version', { version: found.version })}</Words>}</Row>
       {help && <Words quiet>{help}</Words>}
-      {found.marketplace && <Words quiet>{t('project.foundry.marketplace', { marketplace: found.marketplace })}</Words>}
+      {found.marketplace && <Words quiet>{t('project.foundry.marketplace', { marketplace: visible(found.marketplace) })}</Words>}
       {/* Anybody can give a marketplace the usual name, so this is a hint and no proof. */}
       {found.marketplace && found.marketplace !== PRODUCT.marketplace && <Message tone="warning">{t('project.foundry.other-marketplace')}</Message>}
       {children}
@@ -56,6 +57,7 @@ function DoctorResult({ doctor }) {
   return (
     <Stack id="doctor-result" data={{ verdict: doctor.verdict }}>
       <Message tone={VERDICT_TONE[doctor.verdict]}>{t(...doctorSummary(doctor))}</Message>
+      {doctor.verdict !== 'not-run' && <Words quiet>{doctor.examined ? t('doctor.examined', { folder: doctor.examined.folder }) : t('doctor.examined.unknown')}</Words>}
       {doctor.checks.length > 0 && <><Words quiet>{t('doctor.english')}</Words><List kind="lines" items={doctor.checks.toSorted((a, b) => FIRST.indexOf(a.status) - FIRST.indexOf(b.status)).map(line)} /></>}
       {doctor.unparsed.length > 0 && <><Heading level={3}>{t('doctor.unparsed')}</Heading><Code>{doctor.unparsed.join('\n')}</Code></>}
     </Stack>
@@ -80,7 +82,7 @@ function ProjectFolder() {
   const seeEnvironments = async () => { await session.show('cycle'); session.moveTo('environments'); };
   return (
     <Section id="folder" title={t('project.folder')}>
-      <Words>{project.path}</Words>
+      <Words>{visible(project.path)}</Words>
       {delivery?.environments.length > 0 && <Link id="see-environments" onPress={seeEnvironments}>{t('cycle.see-environments')}</Link>}
       <Button id="choose" onPress={session.chooseProject}>{t('project.change')}</Button>
     </Section>

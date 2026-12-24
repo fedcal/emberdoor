@@ -5,16 +5,16 @@ import { FIRST_GOOD, isNewEnough } from '../../src/core/foundry-version.mjs';
 
 const done = (stdout, code = 0) => ({ stdout, stderr: '', code, reason: null });
 /** A computer where everything is found; `started` keeps the program, its arguments and what it was given. */
-function setup({ version = '99.0.0', node = 'v24.0.0', doctor = done('  ok   one\nAll checks passed.\n'), env = {} } = {}) {
+function setup({ version = '99.0.0', node = 'v24.0.0', doctor = done('  ok   one\nAll checks passed.\n'), env = {}, plugin = {} } = {}) {
   const started = [];
   const run = async (file, args, options) => {
     started.push({ file, args, ...options });
     if (file === '/bin/zsh') return done('__foundry_path__\n.:/a:bin\n__foundry_path__\n\n__foundry_path__\n');
     if (args[0] === '--version') return done(file.endsWith('node') ? node : '2.1.358');
-    if (args[0] === 'plugin') return done(JSON.stringify([{ id: 'foundry-core@foundry', version, enabled: true, installPath: '/h/.claude/plugins/core' }]));
+    if (args[0] === 'plugin') return done(JSON.stringify([{ id: 'foundry-core@foundry', version, enabled: true, installPath: '/h/.claude/plugins/core', ...plugin }]));
     return doctor;
   };
-  const files = { isFile: async (f) => ['/a/node', '/a/claude'].includes(f), readJson: async () => null, resolveInside: async (_, f) => f };
+  const files = { isFile: async (f) => ['/a/node', '/a/claude'].includes(f), readJson: async () => null, resolveInside: async (_, f) => f, samePlace: async (a, b) => a === b };
   return { started, workbench: createWorkbench({ env: { SHELL: '/bin/zsh', HOME: '/h', ...env }, platform: 'linux', home: '/h', files, run }) };
 }
 
@@ -45,4 +45,18 @@ test('each way of not running has its own reason', async () => {
   for (const [said, shown] of [['timeout', 'timeout'], ['ERR_CHILD_PROCESS_STDIO_MAXBUFFER', 'too-much'], ['stopped', 'stopped'], ['EACCES', 'failed']]) {
     assert.equal(await reason({ doctor: { stdout: '', stderr: '', code: null, reason: said } }), shown);
   }
+});
+
+test('a plugin that is off, or from another marketplace, is never started', async () => {
+  for (const [plugin, reason] of [[{ enabled: false }, 'disabled'], [{ id: 'foundry-core@somebody-else' }, 'other-marketplace']]) {
+    const { started, workbench } = setup({ plugin });
+    assert.deepEqual([(await workbench.doctor('/project')).reason, started.some(({ args }) => args.includes('doctor'))], [reason, false]);
+  }
+});
+
+test('the result says which folder was examined, and whether it is the one that is open', async () => {
+  const examined = async (folder) => (await setup({ doctor: done(`  ok   .foundry state directory exists\n         ${folder}\n\nAll checks passed.\n`) }).workbench.doctor('/work/inside')).examined;
+  assert.deepEqual(await examined('/work/.foundry'), { folder: '/work', here: false });
+  assert.deepEqual(await examined('/work/inside/.foundry'), { folder: '/work/inside', here: true });
+  assert.equal(await examined('not a path'), null);
 });

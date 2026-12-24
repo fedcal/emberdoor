@@ -30,6 +30,8 @@ export const windowPreferences = (preload, { developerTools, commands = [], news
   webviewTag: false,
   // Off because on Windows and Linux the spelling dictionaries are downloaded from a server.
   spellcheck: false,
+  // A box of the page would look like one of the system, and only the system's may ask for a decision.
+  disableDialogs: true,
   devTools: developerTools,
 });
 

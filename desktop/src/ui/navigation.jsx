@@ -2,6 +2,7 @@
 import { useRef, useState } from 'react';
 import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import { inPlace } from '../core/part.mjs';
+import { visible } from '../core/plain.mjs';
 import { Button } from './controls.jsx';
 import { useInterface } from './platform.mjs';
 import { Heading, Icon, Words } from './text.jsx';
@@ -53,7 +54,7 @@ const Groups = ({ onOpen }) => <><Group place="main" onOpen={onOpen} /><Group pl
 function ProjectButton({ onOpen }) {
   const { t, session, state: { project, example }, styles } = useInterface();
   if (!project) return null;
-  const name = example ? t('app.example') : project.name;
+  const name = example ? t('app.example') : visible(project.name);
   return (
     <View style={styles.group}>
       <Words hidden quiet style={styles.groupName}>{t('app.project')}</Words>

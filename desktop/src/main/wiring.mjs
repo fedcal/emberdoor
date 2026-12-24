@@ -3,6 +3,7 @@
  * a test can call the real thing without Electron. Nothing else may answer the window.
  */
 import { createApprovals } from '../core/approvals.mjs';
+import { limited } from '../core/limit.mjs';
 import { outcomeOf } from '../core/outcome.mjs';
 import { newsOf } from '../core/part.mjs';
 import { PARTS } from '../parts/index.mjs';
@@ -17,7 +18,7 @@ const READS = /\.(?:read|load|state)$/;
  */
 export function assemble({ cycle, person, askPerson, parts = PARTS, ...services }) {
   const { read, decide } = cycle;
-  return createCommands(parts, { ...services, cycle: Object.freeze({ read }), approvals: createApprovals({ read, decide, person, askPerson }) });
+  return createCommands(parts, { ...services, cycle: Object.freeze({ read }), approvals: createApprovals({ read, decide, person, askPerson: limited(askPerson) }) });
 }
 
 /**

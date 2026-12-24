@@ -33,7 +33,7 @@ jobs:
       # The point is to learn which system breaks, not to stop at the first.
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: [windows-latest, macos-latest]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -53,35 +53,29 @@ jobs:
         run: npm run test:coverage
       - name: Fetch the Electron binary (checked against the checksums in the locked package)
         run: node node_modules/electron/install.js
-      - name: Give Chromium's sandbox helper the owner and mode it needs (Linux)
-        # Ubuntu 24.04 restricts unprivileged user namespaces, so Chromium falls back to its setuid
-        # helper. The alternative, --no-sandbox, would test an app that is not the one that ships.
-        if: runner.os == 'Linux'
-        run: |
-          sudo chown root:root node_modules/electron/dist/chrome-sandbox
-          sudo chmod 4755 node_modules/electron/dist/chrome-sandbox
-      - name: End-to-end test of the unpackaged app, with keyboard and contrast (Linux, virtual display)
-        if: runner.os == 'Linux'
-        run: xvfb-run --auto-servernum npm run test:e2e
-      - name: End-to-end test of the unpackaged app, with keyboard and contrast (macOS and Windows)
-        if: runner.os != 'Linux'
+      - name: End-to-end test of the unpackaged app, with keyboard and contrast
         run: npm run test:e2e
       - name: Build the unsigned package and set its fuses
         run: npm run package
-      - name: Sandbox helper of the packaged app (Linux)
-        if: runner.os == 'Linux'
-        run: |
-          sudo chown root:root out/*/chrome-sandbox
-          sudo chmod 4755 out/*/chrome-sandbox
-      - name: Start the packaged app and check its hardening, size and start-up time (Linux, virtual display)
-        if: runner.os == 'Linux'
-        run: xvfb-run --auto-servernum node scripts/check-package.mjs
-      - name: Start the packaged app and check its hardening, size and start-up time (macOS and Windows)
-        if: runner.os != 'Linux'
+      - name: Start the packaged app and check its hardening, size and start-up time
         run: node scripts/check-package.mjs
-      - name: Use the built app, screen by screen (Linux, virtual display)
-        if: runner.os == 'Linux'
-        run: xvfb-run --auto-servernum node scripts/prove.mjs
-      - name: Use the built app, screen by screen (macOS and Windows)
-        if: runner.os != 'Linux'
+      - name: Use the built app, screen by screen
         run: node scripts/prove.mjs
+
+  linux:
+    # Ubuntu 24.04 restricts unprivileged user namespaces, so Chromium falls back to its setuid helper. The
+    # alternative, --no-sandbox, would test an app that is not the one that ships.
+    name: Build, test, install and remove, unsigned (ubuntu-latest)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+      - name: Everything that has to be true on Linux (the same script runs in a container)
+        run: desktop/scripts/linux/check.sh

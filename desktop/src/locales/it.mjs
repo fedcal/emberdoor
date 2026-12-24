@@ -25,6 +25,7 @@ export default {
   'error.unexpected': 'Qualcosa è andato storto e non è cambiato nulla. Riprova.',
   'error.no-project': 'Prima apri un progetto.',
   'error.too-large': 'Il testo è troppo lungo. Non è stato salvato nulla.',
+  'error.too-often': 'È stato chiesto troppe volte di seguito. Attendi dieci secondi, poi riprova.',
   'error.busy': 'È ancora in corso. Attendi che finisca.',
   'error.newer': 'È stato salvato da una versione più recente di questa app. Non è stato letto né cambiato niente. Aggiorna l’app.',
 

@@ -10,7 +10,7 @@ import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { copyOf, SOURCE } from './bundle-contributors.mjs';
 import { PAGES } from '../src/main/protocol.mjs';
-import { isShipped, outputDirectory, PAPERS, programIn, resourcesDirectory, startPackage } from './package.mjs';
+import { isShipped, outputDirectory, PAPERS, programIn, resourcesDirectory, startPackage, startsCopy, strays } from './package.mjs';
 
 const BUDGET_MS = 60_000;
 /** Limits a change should not pass unseen. Measured on macOS arm64, 2026-12-24, with room for the other systems. */
@@ -18,7 +18,8 @@ const MAX_INSTALLED_MIB = 400;
 const MAX_OWN_KIB = 1024;
 const MAX_START_MS = 15_000;
 const program = programIn(outputDirectory());
-const start = (args, env) => startPackage(args, { env, budgetMs: BUDGET_MS });
+const run = (args, env) => startPackage(args, { env, budgetMs: BUDGET_MS });
+const start = async (args, env) => (await run(args, env)).code;
 const resources = resourcesDirectory();
 
 const problems = [];
@@ -38,6 +39,11 @@ for (const [name, state] of [
 const archive = path.join(resources, 'app.asar');
 const files = listPackage(archive, {}).map((f) => f.replaceAll('\\', '/'));
 expect('only the files on the list are inside', files.filter((f) => !isShipped(f)).join(' '), '');
+const root = new URL('../', import.meta.url);
+if (existsSync(new URL('../.git', root))) {
+  const tracked = execFileSync('git', ['ls-files', '-z', 'src'], { cwd: root, encoding: 'utf8' }).split('\0').map((file) => `/${file}`);
+  expect('nothing inside that nobody committed', strays(files, tracked).join(' '), '');
+} else console.log('note this is a copy without git: nobody looked for files that were not committed');
 expect('the window has its own files and no other', files.filter((f) => f.startsWith('/build/window/')).map((f) => f.slice('/build/window'.length)).sort().join(' '), [...PAGES].sort().join(' '));
 const built = readFileSync(new URL('../build/window/app.js', import.meta.url));
 expect('the window inside is the one just built', extractFile(archive, path.join('build', 'window', 'app.js')).equals(built), true);
@@ -61,9 +67,12 @@ const atMost = (what, actual, limit, unit) => expect(`${what}: ${actual} ${unit}
 atMost('size installed', Math.round(sizeOf(outputDirectory()) / 1024 ** 2), MAX_INSTALLED_MIB, 'MiB');
 atMost('size of what is ours', Math.round(statSync(archive).size / 1024), MAX_OWN_KIB, 'KiB');
 
-const started = Date.now();
-expect('it starts, shows its page and leaves', await start(['--self-check']), 0);
-atMost('time to start, show its page and leave', Date.now() - started, MAX_START_MS, 'ms');
+if (startsCopy) console.log('note it starts a copy that does not come to the front; in CI the finished app itself');
+const first = await run(['--self-check']);
+expect('it starts, shows its page and leaves', first.code, 0);
+console.log(`note the first start took ${first.ms} ms: the system looks at a new program before it lets it run`);
+const second = await run(['--self-check']);
+atMost('time to start again, show its page and leave', second.ms, MAX_START_MS, 'ms');
 expect('it refuses a debugger port', await start(['--remote-debugging-port=0', '--self-check']), 3);
 expect('it refuses a switch that nobody listed', await start(['--a-switch-nobody-knows', '--self-check']), 3);
 expect('it refuses the same with one dash', await start(['-remote-debugging-port=0', '--self-check']), 3);

@@ -22,12 +22,15 @@ export const INSTALL_DIRECTORY = `/opt/${IDENTITY.slug}`;
 /** What Electron's Linux binary links to, by Debian's names. Checked by installing it in the workflow. */
 const DEPENDS = 'libgtk-3-0t64 | libgtk-3-0, libnss3, libasound2t64 | libasound2, libgbm1, libxss1, libxtst6, libatk-bridge2.0-0t64 | libatk-bridge2.0-0, xdg-utils';
 
+/** People get the x64 one, from the release workflow. The other is for a check on a computer with an ARM processor. */
+export const debArchitecture = (arch = process.arch) => ({ x64: 'amd64', arm64: 'arm64' })[arch] ?? arch;
+
 /** Debian puts a beta before its release with `~`, as the app does. */
 export const debVersion = (version) => version.replace('-', '~');
 
 export const control = (version, installedKib, maintainer) => `Package: ${IDENTITY.slug}
 Version: ${debVersion(version)}
-Architecture: amd64
+Architecture: ${debArchitecture()}
 Maintainer: ${maintainer}
 Installed-Size: ${installedKib}
 Depends: ${DEPENDS}
@@ -81,7 +84,7 @@ async function build() {
   try {
     await chmod(root, 0o755);
     await layOut({ built, root, version, maintainer });
-    const out = path.join(APP, 'out', `${IDENTITY.slug}_${version}_amd64.deb`);
+    const out = path.join(APP, 'out', `${IDENTITY.slug}_${version}_${debArchitecture()}.deb`);
     execFileSync('dpkg-deb', ['--build', '--root-owner-group', root, out], { stdio: 'inherit' });
     console.log(path.relative(APP, out));
   } finally { await rm(root, { recursive: true, force: true }); }

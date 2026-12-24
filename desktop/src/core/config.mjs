@@ -48,6 +48,8 @@ function reader() {
     if (raw !== undefined && typeof raw !== 'string') return fail(field, 'type');
     const value = (raw ?? '').trim();
     if (!value) return required ? fail(field, 'required') : '';
+    // Before anything that reads all of it: a very long text would hold the app.
+    if (value.length > MAX_URL) return fail(field, 'long');
     if (looksLikeSecret(value)) return fail(field, 'secret');
     if (value.length > max) return fail(field, 'long');
     if (/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/.test(value)) return fail(field, 'characters');
