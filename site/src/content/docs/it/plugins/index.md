@@ -3,10 +3,10 @@ title: "Plugin"
 description: "Ogni plugin di Foundry presentato come il reparto che è, raggruppato per tipo, con stato, abilitazione predefinita e gli agenti e le skill che include."
 sidebar:
   order: 0
-last_reviewed: "2026-12-08"
+last_reviewed: "2026-12-24"
 ---
 
-Foundry include 13 plugin. Ciascuno è un reparto: un insieme di agenti e skill per un tipo di lavoro. `foundry-core` è il kernel condiviso dagli altri. Questa pagina è generata dal `plugin.json` e dall'albero di directory di ogni plugin.
+Foundry include 14 plugin. Ciascuno è un reparto: un insieme di agenti e skill per un tipo di lavoro. `foundry-core` è il kernel condiviso dagli altri. Questa pagina è generata dal `plugin.json` e dall'albero di directory di ogni plugin.
 
 ## Kernel
 
@@ -14,7 +14,7 @@ La base comune su cui girano tutti i reparti.
 
 | Plugin | Che cosa copre | Stato | Abilitato all'installazione | Agenti | Skill |
 |---|---|---|---|---|---|
-| [`foundry-core`](/foundry/it/plugins/core/) | Il kernel: i gate, i contratti tra agenti, la memoria governata e il comando `foundry`. | stabile | sì | 4 | 8 |
+| [`foundry-core`](/foundry/it/plugins/core/) | Il kernel: i gate, i contratti tra agenti, la memoria governata e il comando `foundry`. | stabile | sì | 4 | 9 |
 
 ## Reparti tecnici
 
@@ -24,6 +24,7 @@ Costruiscono, collaudano, rilasciano e fanno funzionare il software.
 |---|---|---|---|---|---|
 | [`foundry-dev`](/foundry/it/plugins/dev/) | Ingegneria: architettura, progettazione delle API, sicurezza, integrazioni, UX e accessibilità. | stabile | no | 19 | 19 |
 | [`foundry-quality`](/foundry/it/plugins/quality/) | Strategia di test, test di contratto ed end-to-end, prestazioni, osservabilità e affidabilità. | stabile | no | 6 | 5 |
+| [`foundry-workflow`](/foundry/it/plugins/workflow/) | Abitudini di ingegneria per qualsiasi stack: design, pianificazione, test prima del codice, debug, revisione e chiusura di un branch. | in incubazione | no | 1 | 7 |
 | [`foundry-ops`](/foundry/it/plugins/ops/) | Consegna e rilascio: pipeline, container, Kubernetes, Terraform, cloud e rilasci. | stabile | no | 6 | 5 |
 | [`foundry-ai`](/foundry/it/plugins/ai/) | Ingegneria dell'AI: pipeline di retrieval, valutazione di LLM, prompt e progettazione di agenti. | stabile | no | 4 | 4 |
 | [`foundry-data`](/foundry/it/plugins/data/) | Data science e machine learning classico: analisi, addestramento, valutazione e MLOps. | stabile | no | 4 | 4 |
@@ -58,4 +59,4 @@ Stabiliscono che cosa è vero e che cosa è consentito.
 
 ## Come leggere lo stato
 
-Lo stato è il valore `metadata.foundry.status` nel manifest del plugin. Descrive la maturità dell'interfaccia, non un risultato valutato: nessuna valutazione dei risultati ha misurato che cosa produce un reparto. [Limiti](/foundry/it/start/limits/) elenca che cosa è misurato e che cosa no. Alla installazione è abilitato solo `foundry-core`; gli altri plugin si abilitano a mano, come descritto in [Estensioni](/foundry/it/plugins/extensions/).
+Lo stato è il valore `metadata.foundry.status` nel manifest del plugin. Descrive la maturità dell'interfaccia, non un risultato valutato: nessuna valutazione dei risultati ha misurato che cosa produce un reparto. [Limiti](/foundry/it/start/limits/) elenca che cosa è misurato e che cosa no. All'installazione è abilitato solo `foundry-core`; gli altri plugin si abilitano a mano, come descritto in [Estensioni](/foundry/it/plugins/extensions/).

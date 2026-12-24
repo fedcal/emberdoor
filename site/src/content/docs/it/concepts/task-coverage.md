@@ -1,7 +1,7 @@
 ---
 title: Come si misura la copertura dei task
 description: Perché Foundry conta la quota di task reali e ricorrenti coperti da un reparto invece di contare gli asset, cosa significa "coperto" e le cifre attuali.
-last_reviewed: "2026-12-08"
+last_reviewed: "2026-12-24"
 ---
 
 Foundry misura il progresso come la quota di task reali e ricorrenti di un reparto che sono coperti, non come numero di agenti e skill (ROADMAP §2.2). Un plugin con quaranta asset e nessun controllo testato per i task che le persone ripetono davvero non ha coperto nulla.
@@ -60,6 +60,7 @@ Real-task coverage (ROADMAP §2.2)
   foundry-pmo        no catalogue
   foundry-quality    no catalogue
   foundry-research   no catalogue
+  foundry-workflow   no catalogue
 ```
 
 <!-- gen:task-coverage:end -->

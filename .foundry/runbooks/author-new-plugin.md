@@ -104,6 +104,12 @@ Only now, when asset names are final. Update all thirteen places in trap 5. Find
 
 Add the new plugin's page to the docs site in both `en` and `it`.
 
+The generators added since this run need two more things (read from the code on 2026-12-24, not
+exercised on a new plugin). Add the plugin's entry to `scripts/data/plugin-readmes.json`, then run
+`node scripts/gen-plugin-readmes.mjs`; without the entry it exits 2. Then run `(cd site && npm run gen)`,
+which names any other missing data entry. If the plugin has hooks, also run
+`node scripts/hook-integrity.mjs --write` after reading them.
+
 ### 7. Run the full gate list
 
 ```bash
@@ -175,5 +181,7 @@ Order matters: removing the directory first leaves the marketplace listing a mis
 - Nothing is committed unless the maintainer asked for it.
 
 ## Changelog
+
+- 2026-12-24 — Added `foundry-workflow` (M93, fourteenth plugin). Also touched, beyond trap 5: `site/src/data/departments.json` (the plugin index generator fails without it), `scripts/data/plugin-readmes.json`, `site/scripts/data/skill-examples.json`, and the plugin count typed inside `site/scripts/gen-agents.mjs` and `gen-skills.mjs`. A new agent needs a row in `data/agent-classes.json` and moves the totals pinned in `model-routing.test.mjs`; a new plugin moves the total in `plugin-readmes.test.mjs`; an agent name that a test used as "not installed" breaks `doctor-coexistence.test.mjs`. A new contract needs a valid and invalid instance in `contracts.test.mjs`. `npm run gen:check` finds stale hand-typed test counts that `npm run build` does not.
 
 - 2026-10-29 — Written after adding `foundry-business` (the thirteenth plugin), from the record of the order, commands, outputs and eight traps of that run, then marked `lastVerified: 2026-10-29` once every gate had been executed and had passed on that same run. Still unverified and labelled so in place: the rollback sequence (derived, never executed) and trap 7's runtime consequence (the declaration was fixed; what the loader does with an out-of-range dependency was never observed).

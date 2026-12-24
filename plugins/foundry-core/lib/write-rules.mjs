@@ -19,7 +19,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { SECRETS, DOCUMENTED_EXAMPLES } from './secrets.mjs';
+import { SECRETS, DOCUMENTED_EXAMPLES, secretMatches } from './secrets.mjs';
 import { foldName } from './fold-name.mjs';
 import { STATE_DIRS } from './names.mjs';
 
@@ -141,8 +141,7 @@ export const secretExempt = ({ rel }) => EXAMPLE_FILE.test(rel);
  */
 export function findSecret(content) {
   for (const s of SECRETS) {
-    const matches = [...String(content).matchAll(new RegExp(s.re.source, `${s.re.flags.replace('g', '')}g`))];
-    if (matches.some((m) => !DOCUMENTED_EXAMPLES.some((example) => m[0].includes(example)))) return s;
+    if (secretMatches(s, content).some((m) => !DOCUMENTED_EXAMPLES.some((example) => m.includes(example)))) return s;
   }
   return null;
 }

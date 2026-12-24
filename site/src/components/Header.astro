@@ -49,6 +49,17 @@ const menuLabel = nav.strings[langOf(route.locale)].menu;
   }
 </div>
 
+<script>
+  // The panel of the menu lies over the page: close it once focus has moved past it, so that it never
+  // covers the focused element. Not on focusout, which Safari fires before a click on a link lands.
+  const menu = document.querySelector<HTMLDetailsElement>('details.nav-menu');
+  if (menu) {
+    document.addEventListener('focusin', (event) => {
+      if (!menu.contains(event.target as Node)) menu.open = false;
+    });
+  }
+</script>
+
 <style>
   @layer starlight.core {
     .header {
@@ -108,12 +119,49 @@ const menuLabel = nav.strings[langOf(route.locale)].menu;
       padding: 0.5rem 1rem;
     }
 
+    /* Below 19rem (a phone at 200% zoom) the word does not fit beside search and menu: the logo stays,
+       and the word stays in the link's name for screen readers. */
+    @media (max-width: 18.99rem) {
+      .header {
+        gap: 0.25rem;
+      }
+      .nav-menu summary {
+        padding-inline: 0.375rem;
+      }
+      .title-wrapper {
+        flex: none;
+      }
+      .title-wrapper :global(.site-title img) {
+        flex: none;
+        height: 1.5rem;
+        max-width: none;
+      }
+      .title-wrapper :global(.site-title span) {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+    }
+
+    /* Title, links, search and selectors do not fit side by side on a tablet (the Italian labels need
+       about 73rem), so from 50rem the links have a row of their own, and join the others only where all
+       of them fit. scripts/check-header.mjs pins these rules (issue #308). */
     @media (min-width: 50rem) {
       .nav-menu {
         display: none;
       }
       .header-nav {
         display: block;
+        grid-area: nav;
+      }
+      :global(:root) {
+        --sl-nav-height: 6rem;
+      }
+      /* Starlight sizes the logo from the bar height; keep it as it is in a one-row bar. */
+      .title-wrapper :global(img) {
+        height: 2.5rem;
       }
       :global(:root[data-has-sidebar]) {
         --__sidebar-pad: calc(2 * var(--sl-nav-pad-x));
@@ -123,18 +171,30 @@ const menuLabel = nav.strings[langOf(route.locale)].menu;
       }
       .header {
         display: grid;
-        grid-template-columns: auto auto 1fr auto;
+        grid-template-columns: max-content 1fr auto;
+        grid-template-areas: 'title search right' 'nav nav nav';
+        row-gap: 0.25rem;
         align-content: center;
       }
+      .title-wrapper {
+        grid-area: title;
+      }
       .search-wrapper {
+        grid-area: search;
         justify-self: stretch;
+      }
+      .right-group {
+        grid-area: right;
       }
     }
 
-    /* Narrow desktop widths: the social icons are in the footer, so give the links the room. */
-    @media (min-width: 50rem) and (max-width: 66rem) {
-      .social-icons {
-        display: none;
+    @media (min-width: 80rem) {
+      :global(:root) {
+        --sl-nav-height: 4rem;
+      }
+      .header {
+        grid-template-columns: max-content max-content 1fr auto;
+        grid-template-areas: 'title nav search right';
       }
     }
   }

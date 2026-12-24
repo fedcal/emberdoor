@@ -3,7 +3,7 @@ title: Contribuire
 description: L'asticella di qualità per un asset Foundry e i tre controlli da eseguire in locale prima di aprire una pull request.
 sidebar:
   order: 1
-last_reviewed: "2026-12-08"
+last_reviewed: "2026-12-24"
 ---
 
 I contributi sono benvenuti. Due documenti li governano:
@@ -14,14 +14,16 @@ I contributi sono benvenuti. Due documenti li governano:
 - [`CONTRIBUTING.md`](https://github.com/fedcal/foundry/blob/main/CONTRIBUTING.md) — il processo:
   branch, commit, pull request, revisione.
 
+Chi ha contribuito, e come viene riconosciuto un contributo, è in [Collaboratori](/foundry/it/project/contributors/).
+
 ## I tre controlli in locale
 
 Eseguili tutti e tre prima di aprire una pull request. Sono gli stessi controlli che esegue la CI. La CI esegue i test unitari su ogni linea LTS di Node supportata (elencate in `scripts/data/node-lts.json`) su Linux, macOS e Windows. La linea più vecchia è il minimo, quindi usa la 22 o successiva.
 
 ```bash
-node scripts/validate-assets.mjs                    # every asset against AUTHORING.md
+node scripts/validate-assets.mjs                    # ogni asset rispetto ad AUTHORING.md
 node --test 'plugins/*/test/*.test.mjs'  # test unitari, tutti i plugin
-cd site && npm ci && npm run build                  # the documentation site
+cd site && npm ci && npm run build                  # il sito di documentazione
 ```
 
 | Controllo | Che cosa intercetta |
@@ -34,6 +36,18 @@ cd site && npm ci && npm run build                  # the documentation site
 
 Solo il terzo richiede `npm`. I primi due usano la libreria standard di Node.js, perché Foundry
 stesso ha zero dipendenze a runtime e la sua toolchain si tiene alla stessa regola.
+
+## Che cosa fa GitHub con la tua pull request
+
+- Se non sei maintainer del repository, i workflow sulla tua pull request non partono finché un
+  maintainer non li approva. Prima di allora non vedrai esiti dei controlli.
+- `main` accetta modifiche solo tramite una pull request con i controlli verdi, compresi i test
+  unitari su ogni sistema operativo e linea di Node. Un job macOS può finire come `cancelled` quando
+  GitHub non ha un runner libero. Lo riesegue un maintainer: non serve un nuovo push.
+- In un workflow possono girare solo le action di proprietà di GitHub, ciascuna fissata all'intero
+  SHA del commit, con la versione in un commento a fine riga. Una action di terze parti viene rifiutata.
+- GitHub cancella il branch di questo repository quando la pull request viene unita. Un branch nel
+  tuo fork lo cancelli tu.
 
 ## L'asticella di qualità
 
@@ -83,15 +97,11 @@ mantengono nomi di file e `sidebar.order` identici; viene tradotto solo il conte
 
 ## Template di issue
 
-Il repository include quattro percorsi di ingresso sotto `.github/ISSUE_TEMPLATE/`: una segnalazione
-di bug, una proposta di asset, una proposta di pacchetto di giurisdizione, e una configurazione che
-instrada tutto il resto.
+Il repository include sette file sotto `.github/ISSUE_TEMPLATE/`: `bug.yml`, `asset.yml` (proposta di asset), `jurisdiction.yml` (proposta di pack di giurisdizione), `docs-wrong.yml` e `docs-missing.yml` (documentazione), `tester-feedback.yml` (riscontro di chi prova Foundry) e `config.yml`, che instrada tutto il resto.
 
 Usa il template delle giurisdizioni per un pacchetto di conformità: chiede, controllo per controllo,
 se la citazione è stata confermata su un testo ufficiale — la domanda che decide se
 `unverifiedCitation` resta `true`.
-
-Il repository include cinque file sotto `.github/ISSUE_TEMPLATE/`: `bug.yml`, `asset.yml` (proposta di asset), `jurisdiction.yml` (proposta di pack di giurisdizione), `tester-feedback.yml` (riscontro di chi prova Foundry) e `config.yml`, che instrada tutto il resto.
 
 Codici di uscita attesi dei tre controlli locali: `node scripts/validate-assets.mjs` esce con `0` se pulito (gli avvisi, compresi i marcatori italiani, escono comunque con `0`; solo `--strict` fallisce) e con un codice diverso da zero su un errore; `node --test` esce con `0` se ogni test passa e con `1` altrimenti; `npm run build` esce con `0` e stampa `Complete`. `npm run gen:check` e `npm run check:links` escono con `1` su una deriva o un link rotto.
 

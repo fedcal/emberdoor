@@ -10,7 +10,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { CORE, REPO, run, table } from './lib/b3.mjs';
+import { CORE, REPO, code, run, table } from './lib/b3.mjs';
 import { SECRETS, DOCUMENTED_EXAMPLES } from '../../plugins/foundry-core/lib/secrets.mjs';
 
 const hooksJson = JSON.parse(fs.readFileSync(path.join(CORE, 'hooks', 'hooks.json'), 'utf8'));
@@ -53,17 +53,15 @@ function ruleList() {
   return out;
 }
 
-const regexText = (re) => `\`${re.source.replace(/\|/g, '\\|')}\``;
-
 run({
   'reference/hooks.md': (lang) => {
     const t = T[lang];
     const base = `/foundry/${lang}/reference/gates`;
     return {
       summary: t.summary,
-      events: table(t.h, rows.map((r) => [`\`${r.event}\``, r.matcher ? `\`${r.matcher.replace(/\|/g, '\\|')}\`` : t.none, `\`${r.script}\``, `${r.timeout} ${t.sec}`, r.onFailure ? `\`${r.onFailure}\`` : '—'])),
+      events: table(t.h, rows.map((r) => [`\`${r.event}\``, r.matcher ? code(r.matcher) : t.none, `\`${r.script}\``, `${r.timeout} ${t.sec}`, r.onFailure ? `\`${r.onFailure}\`` : '—'])),
       rules: table(t.r, ruleList().map((r) => [`\`${r.id}\``, r.why, `[${t.page}](${base}/${r.id}/)`])),
-      secrets: `${table(t.s, SECRETS.map((s) => [`\`${s.id}\``, s.label, regexText(s.re)]))}\n\n${t.ex(DOCUMENTED_EXAMPLES.map((e) => `\`${e}\``).join(', '))}`,
+      secrets: `${table(t.s, SECRETS.map((s) => [`\`${s.id}\``, s.label, code(s.re.source)]))}\n\n${t.ex(DOCUMENTED_EXAMPLES.map((e) => `\`${e}\``).join(', '))}`,
     };
   },
 });

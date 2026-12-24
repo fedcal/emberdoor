@@ -237,3 +237,18 @@ test('hooks: prose may count distinct scripts when the tally counts wiring entri
   const bad = tree({ 'README.md': 'The kernel wires eight hooks.\n' });
   assert.equal(checkCounts({ root: bad, tally: TALLY, perPlugin }).status, 'drift');
 });
+
+test('a per-plugin table row that disagrees with that plugin fails, a matching one passes', () => {
+  const page = (row) => ({ 'site/src/content/docs/en/index.mdx': `---\ntitle: x\n---\n\n${row}\n` });
+  assert.equal(run(tree(page('| `foundry-ops` | Delivery | 6 | 8 |'))).status, 'clean');
+  const bad = run(tree(page('| `foundry-ops` | Delivery | 6 | 7 |')));
+  assert.equal(bad.status, 'drift');
+  assert.match(messages(bad), /index\.mdx:5: .*foundry-ops has 6 agents and 8 skills/);
+});
+
+test('the figure in the comment of a counting command is checked against the total', () => {
+  const root = tree({ 'README.md': 'ls plugins | wc -l                # 13\nls -d plugins/*/skills/* | wc -l  # 83\n' });
+  const r = run(root);
+  assert.equal(r.errors.length, 1);
+  assert.match(messages(r), /README\.md:2: .*84 skills/);
+});

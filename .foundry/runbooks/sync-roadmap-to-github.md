@@ -13,7 +13,7 @@ milestones (the §5.12 table), a small label set, and one issue per roadmap item
 `#### Mnn · title` milestone, every Track E item `E1`–`E9`, every Track V test `V1`–`V12`.
 `.github/workflows/roadmap-sync.yml` runs it so the two never drift apart.
 
-**Status.** The tool has been applied: 132 roadmap issues exist and the workflow runs on every push
+**Status.** The tool has been applied: 168 roadmap issues existed on 2026-12-24 and the workflow runs on every push
 to `main` that touches `ROADMAP.md`. The parser, planner and CLI are covered by
 `plugins/foundry-core/test/github-roadmap-sync.test.mjs`, including the trusted-author, write-ceiling
 and workflow rules below.

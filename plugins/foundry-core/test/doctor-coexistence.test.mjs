@@ -214,7 +214,7 @@ describe('hook coexistence with other plugins and settings', () => {
 
 describe('rule files beside Foundry', () => {
   const RULE = [
-    '# Agents', '', '| Agent | Purpose |', '|---|---|', '| planner | plans |', '| code-reviewer | reviews |', '',
+    '# Agents', '', '| Agent | Purpose |', '|---|---|', '| planner | plans |', '| doc-updater | writes docs |', '',
     'Use the **tdd-guide** agent for bugs. Never use `subagent_type: general-purpose`.', '',
   ].join('\n');
 
@@ -225,7 +225,7 @@ describe('rule files beside Foundry', () => {
     const r = doctor(ctx);
     assert.equal(r.status, 0, r.stdout);
     assert.match(r.stdout, /note\s+rule files name agents that are not installed/);
-    assert.match(r.stdout, /agents\.md: code-reviewer, tdd-guide/);
+    assert.match(r.stdout, /agents\.md: doc-updater, tdd-guide/);
     assert.doesNotMatch(r.stdout, /: [^\n]*\bplanner\b/);
     assert.doesNotMatch(r.stdout, /general-purpose/, 'a built-in agent type is always installed');
   });

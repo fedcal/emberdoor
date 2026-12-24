@@ -1,0 +1,153 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fedcal.github.io/foundry/schemas/debug.v1.schema.json",
+  "title": "Debugging record",
+  "description": "How a failure was reproduced, what was tried, and what caused it.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "debug.v1"
+    },
+    "producedBy": {
+      "type": "string",
+      "description": "agent or skill that produced this artifact"
+    },
+    "symptom": {
+      "type": "string",
+      "minLength": 1
+    },
+    "reproduction": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "command": {
+          "type": "string",
+          "minLength": 1
+        },
+        "observed": {
+          "type": "string",
+          "minLength": 1
+        },
+        "frequency": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "command",
+        "observed"
+      ]
+    },
+    "hypotheses": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "statement": {
+            "type": "string",
+            "minLength": 1
+          },
+          "experiment": {
+            "type": "string",
+            "minLength": 1
+          },
+          "result": {
+            "type": "string",
+            "enum": [
+              "open",
+              "falsified",
+              "confirmed"
+            ]
+          },
+          "observed": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "statement",
+          "experiment",
+          "result"
+        ]
+      },
+      "minItems": 1
+    },
+    "fixAttempts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "change": {
+            "type": "string",
+            "minLength": 1
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "failed",
+              "passed"
+            ]
+          },
+          "observed": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "change",
+          "outcome"
+        ]
+      }
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "investigating",
+        "root-caused",
+        "fixed",
+        "mitigated",
+        "not-reproduced",
+        "unresolved"
+      ],
+      "description": "fixed needs rootCause and a regressionTest that failed before the fix; without them say mitigated or not-reproduced. record-check.mjs checks that, not the schema."
+    },
+    "rootCause": {
+      "type": "string",
+      "minLength": 1
+    },
+    "regressionTest": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "failedBeforeFix": {
+          "type": "boolean",
+          "description": "This is what the writer put; nothing checks who wrote the record: it states, it does not prove."
+        }
+      },
+      "required": [
+        "name",
+        "failedBeforeFix"
+      ],
+      "description": "the check that shows the fix: a test name or the command"
+    },
+    "layersValidated": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  },
+  "required": [
+    "schema",
+    "producedBy",
+    "symptom",
+    "reproduction",
+    "hypotheses",
+    "status"
+  ]
+}

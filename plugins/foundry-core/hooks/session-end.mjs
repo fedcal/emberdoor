@@ -30,8 +30,11 @@ for (const w of warnings) {
 // `end_reason` is not a field Claude Code has ever sent, so reading it recorded "other" on
 // every session ever and threw the real value away. It is kept only as a second choice so
 // the hook keeps working if a caller (or an older contract test) still sends the old name.
+// Only a documented value is stored: the log holds ids, never text (M100 re-review N5).
+const REASONS = ['clear', 'resume', 'logout', 'prompt_input_exit', 'other'];
+const sent = input.reason || input.end_reason;
 recordMetric(root, {
-  kind: 'session_end', reason: input.reason || input.end_reason || 'other', session: input.session_id,
+  kind: 'session_end', reason: REASONS.includes(sent) ? sent : 'other', session: input.session_id,
   ...(warnings.length ? { budgetWarnings: warnings } : {}),
 });
 process.exit(0);

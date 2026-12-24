@@ -3,7 +3,7 @@ title: Limits
 description: What Foundry's gates enforce, what they cannot see, the known ways around them, and what Foundry is not. Read it before you rely on a gate.
 sidebar:
   order: 5
-last_reviewed: "2026-12-08"
+last_reviewed: "2026-12-24"
 ---
 
 Foundry applies a fixed set of rules through Claude Code hooks. This page states where those rules
@@ -42,10 +42,10 @@ Generated from the pages under [Gates](/foundry/en/reference/gates/). A rule wit
 | [`rm-recursive-force`](/foundry/en/reference/gates/rm-recursive-force/) | `guard-bash.mjs` | deny; at `warn` ask (a skill-injected command: deny) | `overrides.json` | `enforcement: "off"` |
 | [`secrets`](/foundry/en/reference/gates/secrets/) | `guard-write.mjs`, `guard-bash.mjs` | deny at `gate` and at `warn` | none | `secretScan: false` |
 | [`skill-shell-command`](/foundry/en/reference/gates/skill-shell-command/) | `guard-bash.mjs` | deny at `gate` and at `warn` | `overrides.json` | `enforcement: "off"` |
-| [`strike-check`](/foundry/en/reference/gates/strike-check/) | `strike-check.mjs` | block (strike-check: add context at `warn`) | none | `lateralStrike: "off"` (default) |
-| [`subagent-firewall`](/foundry/en/reference/gates/subagent-firewall/) | `subagent-firewall.mjs` | block (strike-check: add context at `warn`) | none | `enforcement: "off"` |
+| [`strike-check`](/foundry/en/reference/gates/strike-check/) | `strike-check.mjs` | by `lateralStrike`: `block` blocks, `warn` adds context | none | `lateralStrike: "off"` (default) |
+| [`subagent-firewall`](/foundry/en/reference/gates/subagent-firewall/) | `subagent-firewall.mjs` | block at `gate` and at `warn` | none | `enforcement: "off"` |
 | [`unreadable-input`](/foundry/en/reference/gates/unreadable-input/) | `guard-bash.mjs`, `guard-write.mjs`, `connector-gate.mjs` | deny at `gate` and at `warn` | none | `enforcement: "off"` |
-| [`verify-before-claiming`](/foundry/en/reference/gates/verify-before-claiming/) | `stop-verify.mjs` | block (strike-check: add context at `warn`) | none | `verifyOnStop: false` |
+| [`verify-before-claiming`](/foundry/en/reference/gates/verify-before-claiming/) | `stop-verify.mjs` | block at `gate` and at `warn` | none | `verifyOnStop: false` |
 
 <!-- gen:gates:end -->
 
@@ -58,13 +58,13 @@ Generated from the pages under [Gates](/foundry/en/reference/gates/). A rule wit
 - **That every requirement is covered.** It reads no requirement, ticket or diff.
 - **That the run came after the last edit.** The gate walks back to the user message that opened the turn and accepts any successful verification command in it, including one that ran before later edits.
 - **Claims in other languages.** The claim pattern is an English regular expression, case-insensitive, over these phrases: `all tests pass`, `tests are passing`, `everything works`, `it works now`, `fixed the bug`, `fixed the issue`, `build is green`, `build green`, `build is passing`, `build passing`, `verified and working`, `verified and passing`, `verified that it works`, `verified that they pass`, `verified that everything works`, `ready to merge`, `ready to ship`, `ready to deploy`, `fully working` and `done and tested`. "Done." and a claim written in Italian do not trigger it.
-- **Runners it does not recognise.** It matches `npm`, `pnpm`, `yarn`, `mvn`, `gradle`, `cargo` and `make` followed by `test`, `verify`, `check`, `build`, `lint`, `e2e` or `ci`, plus `pytest`, `go test`, `dotnet test`, `ng test`, `bun test`, `node --test`, `./gradlew`, `./mvnw`, `jest`, `vitest` and `playwright`. A `bazel`, `tox`, `rspec` or `swift test` run does not count. A command that starts with `echo`, `grep`, `cat` or a read-only `git` subcommand never counts.
+- **Runners it does not recognise.** It matches `npm`, `pnpm`, `yarn`, `mvn`, `gradle`, `cargo` and `make` followed by `test`, `verify`, `check`, `build`, `lint`, `e2e` or `ci`, plus `pytest`, `go test`, `dotnet test`, `ng test`, `bun test`, `node --test`, `./gradlew`, `./mvnw`, `npx jest`, `npx vitest` and `npx playwright`. A bare `jest`, `vitest` or `playwright`, or a `bazel`, `tox`, `rspec` or `swift test` run does not count. A command that starts with `echo`, `grep`, `cat` or a read-only `git` subcommand never counts.
 
 It reads the last 400 transcript lines, abstains when the transcript cannot be read, and steps aside on a turn that is already a continuation of an earlier block.
 
 ## When a hook cannot run
 
-Four `PreToolUse` registrations and both `PreSkillShellCommand` registrations in `hooks.json` carry `"onFailure": "block"`: matchers `Bash`, `PowerShell`, `Write|Edit|NotebookEdit` and `mcp__.*` on `PreToolUse`, and `Bash` and `PowerShell` on `PreSkillShellCommand`. If one of those hooks crashes or times out, Claude Code blocks the call. The other hooks (`Stop`, `SubagentStop`, `PostToolUse`, `UserPromptSubmit`, `SessionStart`) have no `onFailure`, so a crash there lets the action through.
+Four `PreToolUse` registrations and both `PreSkillShellCommand` registrations in the kernel's `hooks.json`, and the claim gate of `foundry-growth`, carry `"onFailure": "block"`: matchers `Bash`, `PowerShell`, `Write|Edit|NotebookEdit` and `mcp__.*` on `PreToolUse`, and `Bash` and `PowerShell` on `PreSkillShellCommand`. If one of those hooks crashes or times out, Claude Code blocks the call. The other hooks (`Stop`, `SubagentStop`, `PostToolUse`, `UserPromptSubmit`, `SessionStart`) have no `onFailure`, so a crash there lets the action through.
 
 ## File writes through the shell: what is judged, and what is not
 
