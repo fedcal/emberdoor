@@ -55,7 +55,7 @@ import { everyCommand } from './run-options.mjs';
 import { shellReadings } from './shell-comments.mjs';
 import { STATE_DIRS } from './names.mjs';
 import { secondFolder } from './state-folder-rules.mjs';
-import { filledIn, valuesOf, withValues } from './shell-values.mjs';
+import { filledIn, once, valuesOf, withValues } from './shell-values.mjs';
 
 const SHELLS = new Set(['sh', 'bash', 'zsh', 'dash', 'ksh']);
 const ECHO = new Set(['echo', 'printf', 'print']);
@@ -469,6 +469,9 @@ export function judgeShellWrites(cmd, { policy, stateRoot, cwd = '', dialect = '
   const verdict = { secret: null, protected: null, unchecked: found.overflow, second: secondFolderOf(found.created, ctx) };
   const judged = new Set();
   const known = new Map();
+  // A file is looked up on the disk once, however many writes name it. The key is the name as it is spelled.
+  const namesOf = once((file) => writeNames({ policy, stateRoot, cwd: stateRoot, file }));
+  const globOf = once(({ names }) => protectedGlob(policy.cfg.protectedPaths, names));
   for (const group of found.groups) {
     const key = JSON.stringify([group.targets, group.contents]);
     if (judged.has(key)) continue;
@@ -480,7 +483,7 @@ export function judgeShellWrites(cmd, { policy, stateRoot, cwd = '', dialect = '
       return known.get(name);
     }).filter(Boolean);
     if (!resolved.length) continue;
-    const named = resolved.flatMap((r) => r.files.map((file) => writeNames({ policy, stateRoot, cwd: stateRoot, file })));
+    const named = resolved.flatMap((r) => r.files.map(namesOf));
     const opaque = resolved.some((r) => r.unknown || r.overflow);
     verdict.unchecked ||= resolved.some((r) => r.overflow);
     // The exemptions hold only when every target of the pipeline is provably exempt.
@@ -489,7 +492,7 @@ export function judgeShellWrites(cmd, { policy, stateRoot, cwd = '', dialect = '
       if (detector) verdict.secret = { detector, rel: named[0]?.rel ?? null };
     }
     for (const n of verdict.protected ? [] : named) {
-      const hit = protectedGlob(policy.cfg.protectedPaths, n.names);
+      const hit = globOf(n);
       if (hit) { verdict.protected = { rel: n.rel, realRel: n.realRel, hit }; break; }
     }
   }

@@ -46,7 +46,7 @@ import path from 'node:path';
 import { SETTINGS_FILES, hardLinkedSettings } from './settings-link.mjs';
 import { foldName } from './fold-name.mjs';
 import { PRODUCT_NAMES, STATE_DIRS, envNames } from './names.mjs';
-import { cutsUnknownValue, filledIn, leftByCuts, onlyByCuts, valuesOf } from './shell-values.mjs';
+import { cutsUnknownValue, filledIn, leftByCuts, onlyByCuts, once, valuesOf } from './shell-values.mjs';
 
 export const CD = new Set(['cd', 'pushd', 'chdir', 'set-location', 'sl', 'push-location']);
 const PREFIX = new Set(['sudo', 'command', 'builtin', 'exec', 'nohup', 'time', 'env', 'doas',
@@ -79,6 +79,8 @@ const PROPERTY_ACCESS = new RegExp(`([)\\]]\\??)\\.(?=${DIR_NAMES})`, 'gi');
 const SWITCHBOARD_WORD = /config|overrides|approvals/i;
 const MAX_CWD = 1024;
 const MAX_REALPATH = 64;
+/** Names made from values that one command may have judged, all its writes together. */
+const MAX_NAMES = 20_000;
 // The names made from the values of variables have a budget of their own: several values make several names.
 const MAX_REALPATH_FILLED = 256;
 const MAX_BRACE_GROUPS = 8;
@@ -735,13 +737,21 @@ function readingWritesSwitchboard(text, cwd, reading, depth) {
   // The commands in a double-quoted string are not parsed here: the rest of the name in one is enough.
   if (dqSubst && state.startsName && segments.some((ws) => ws.some((w) => w.includes('$')
     && w.split(/[\s;|&<>()\uffff"'`=]+/).map(withSubst).some((t) => restOfName(t) && finishesName(t))))) return true;
+  // A target is judged once for each folder it is written from: nothing else in the answer changes from write to write.
+  let names = 0;
+  const judged = once((key) => {
+    const [t, from] = JSON.parse(key);
+    if (isProtected(t, state, from) || (near && cutsUnknownValue(t, values))) return true;
+    const filled = filledIn(t, values);
+    names += filled.length;
+    if (names > MAX_NAMES) return true; // refused, not left to run out of time
+    const byCuts = new Set(onlyByCuts(t, values));
+    return filled.some((name) => isProtected(name, byCuts.has(name) ? cutState : filledState, from));
+  });
   for (const ws of segments) {
     const seg = parse(ws);
     if (CD.has(seg.name)) changeDirectory(seg.operands[0], state);
-    if (writeTargets(seg, state).some(([t, c]) => {
-      const from = c === undefined ? state.cwd : c;
-      return isProtected(t, state, from) || (near && cutsUnknownValue(t, values)) || filledIn(t, values).some((name) => isProtected(name, onlyByCuts(t, values).includes(name) ? cutState : filledState, from));
-    })) return true;
+    if (writeTargets(seg, state).some(([t, c]) => judged(JSON.stringify([t, c === undefined ? state.cwd : c, state.cdMentionedEmberdoor])))) return true;
     // `sh -c "… ${X%.bak}"`: this shell puts the name in, the other one runs the text.
     if (depth < MAX_INNER && (SHELL_PROGRAMS.has(seg.name) || seg.name === 'eval')
       && seg.args.some((a) => leftByCuts(a, values).some((t) => writesSwitchboard(t.replaceAll(QUOTED_GT, '>'), state.cwd ?? cwd, depth + 1)))) return true;

@@ -100,6 +100,15 @@ export function withValues(a, b) {
   return values;
 }
 
+/** `work`, done once for each value it is given. The key is the value itself: two spellings of a name are two keys. */
+export function once(work) {
+  const results = new Map();
+  return (key) => {
+    if (!results.has(key)) results.set(key, work(key));
+    return results.get(key);
+  };
+}
+
 const NONE = new Map();
 const filled = new WeakMap();
 
