@@ -8,13 +8,12 @@
  * stack (lib/stacks.mjs) and `verify.claims`. A claim is verified when, for every kind it claims, a
  * command of a required kind exited 0 after the last edit of the turn, in a form whose exit status
  * is its own, and its output does not contradict the pass; or its runner's complete summary says so.
- * The stop is blocked when the message itself claims that tests, build or checks passed and no such
- * command started, or one failed (lib/gate-decision.mjs). When the record leaves room for the claim
- * (lib/refusal-rule.mjs), when a result cannot be read, or when only the edit claims that the work is
- * done, the stop goes through as `not-verified` and the person is told, unless
- * the gate of 0.3.4 refused that stop (lib/earlier-refusals.mjs). A step of the CI whose kind nothing
- * names (`check`) is recorded and never verifies: what it proves is not known. An edit of
- * documentation after a passing run does not make the run stale.
+ * Anything else ends the turn as `not-verified`, and the person is told what is missing or which run
+ * fails. The stop is refused when the gate of 0.3.4 refused it (lib/earlier-refusals.mjs), and, where
+ * `verify.refuse` asks for it, when the message itself claims that tests, build or checks passed and
+ * the record contradicts it or holds nothing (lib/gate-decision.mjs, lib/refusal-rule.mjs). A step of
+ * the CI whose kind nothing names (`check`) is recorded and never verifies: what it proves is not
+ * known. An edit of documentation after a passing run does not make the run stale.
  *
  * What triggers the check. Wording in a list refines the claim kind (lib/claims.mjs), but a list
  * is the hole this gate closes, so it is not the trigger alone: a turn that edited a file that is
@@ -198,7 +197,7 @@ export function evaluate({ input, root, cfg, now = new Date(), git = true, tddLe
   const settings = cfg.verify ?? {};
   const requiresOf = { ...DEFAULT_CLAIM_REQUIRES, ...(settings.claims ?? {}) };
   /** The claim of a turn and what backs it, from its events alone. */
-  const judge = ({ events }) => {
+  const judge = ({ events, turnKey }) => {
     // The last edit that can change what a check checks: code, or a branch switch. Documentation
     // written after a passing run leaves the run standing (review finding N3).
     let lastEditAt = -1;
@@ -217,7 +216,7 @@ export function evaluate({ input, root, cfg, now = new Date(), git = true, tddLe
     const runs = runsAfter(edits);
     // `check`: a step of the CI whose kind nothing names. It is recorded, and never backs a claim (review finding N5).
     const decide = (own) => decideClaim(claim, requiresOf, runsAfter(own), own, data);
-    const decision = claim ? weigh(decide(edits), { message, lines: tail.lines, runs, edits, requiresOf, isMention: (k) => claim.mentioned.includes(k), decide }) : { verdicts: {}, blocking: [], open: [] };
+    const decision = claim ? weigh(decide(edits), { claim, refuse: settings.refuse, message, lines: tail.lines, turnKey, runs, edits, requiresOf, decide }) : { verdicts: {}, blocking: [], open: [] };
     // Stack-neutral: did any command at all end without an error after the last edit?
     // Only a command the gate could not classify, or a CI step of no known kind: one it knows to be a lint run is not a maybe-test.
     const ranClean = events.some((e, i) => i > lastEditAt && (e.type === 'shell' || (e.type === 'run' && e.kind === 'check' && !e.masked)) && e.exitCode === 0);
@@ -252,7 +251,7 @@ export function evaluate({ input, root, cfg, now = new Date(), git = true, tddLe
   // "The issue has been fixed upstream": work said to be done, in a whole turn where the gate saw no
   // edit and no check. It may be a report of other work, so it is not refused; nobody checked it either.
   if (complete && claim.source === 'lexicon' && decision.verdicts.done?.verdict === 'absent' && claim.kinds.length === 1 && !events.some((e) => e.type === 'edit' || e.type === 'run')) {
-    decision = { ...decision, verdicts: { done: { ...decision.verdicts.done, verdict: 'unread', doubt: 'the gate saw no edit and no check in this turn' } } };
+    decision = { verdicts: { done: { ...decision.verdicts.done, verdict: 'unread', doubt: 'the gate saw no edit and no check in this turn' } }, blocking: [], open: ['done'] };
   }
   // Work done in another checkout: what was edited is not of this project, and neither is what ran.
   // A command that was told to run nothing (`make -n test`) says nothing about where the work is.
