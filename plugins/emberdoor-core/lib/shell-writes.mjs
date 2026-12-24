@@ -56,6 +56,7 @@ import { shellReadings } from './shell-comments.mjs';
 import { STATE_DIRS } from './names.mjs';
 import { secondFolder } from './state-folder-rules.mjs';
 import { filledIn, once, valuesOf, withValues } from './shell-values.mjs';
+import { heldTarget, withUnknown } from './held-names.mjs';
 
 const SHELLS = new Set(['sh', 'bash', 'zsh', 'dash', 'ksh']);
 const ECHO = new Set(['echo', 'printf', 'print']);
@@ -294,14 +295,23 @@ function collect(cmd, cwd, dialect, depth, out, reading, values = new Map()) {
     group.targets.push(...piece.targets);
     group.contents.push(...piece.contents);
     out.created.push(...piece.created);
+    out.notKnown.push(...piece.targets.filter(([t, , filled]) => !filled && notKnown(t, state.values)).map(([t]) => t));
     produced.push(...piece.contents);
     if (!seg.name && piece.targets.length) group.contents.push(...produced);
+    out.scripts.push(...piece.scripts);
     for (const script of piece.scripts) {
       if (depth >= MAX_DEPTH) out.overflow = true;
       else for (const read of new Set([script, ...hiddenCommands(script, dialect === 'powershell')])) collect(read, state.cwd, dialect, depth + 1, out, reading, state.values);
     }
   });
 }
+
+/** A file name with something in it that the command does not say. */
+const notKnown = (t, values) => {
+  if (!withUnknown(clean(t)).includes(SUBST)) return false;
+  const names = filledIn(t, values);
+  return !names.length || names.some((n) => n.includes('$'));
+};
 
 /** What the tokenizer does not split off: a command inside "…", one an option starts, the words after a `$(…)`. */
 function hiddenCommands(cmd, pwsh) {
@@ -450,10 +460,11 @@ function secondFolderOf(created, where) {
  *          `secret`: inline content written to a non-exempt file trips a detector (the scan runs
  *          only when `secretScan` is on). `protected`: a target matches a protected glob.
  *          `second`: the command would create a state folder beside the one the project has.
+ *          `held`: a file that cannot be told, `{ target, name }`, where the command holds a protected name.
  *          `unchecked`: something was too wide or too deep to read; the gate asks.
  */
 export function judgeShellWrites(cmd, { policy, stateRoot, cwd = '', dialect = 'bash' }) {
-  const found = { groups: [], created: [], overflow: false };
+  const found = { groups: [], created: [], notKnown: [], scripts: [], overflow: false };
   // Both readings of a backslash inside double quotes (lib/switchboard-write.mjs, tokenize): a
   // target or a secret either one finds is judged.
   const typed = String(cmd);
@@ -466,7 +477,7 @@ export function judgeShellWrites(cmd, { policy, stateRoot, cwd = '', dialect = '
   for (const text of new Set([...readings, ...readings.flatMap((r) => hiddenCommands(r, pwsh))])) for (const reading of quoteReadings(text)) collect(text, cwd ? toPosix(cwd) : '', dialect, 0, found, reading, values);
   const ctx = { dialect, fallback: toPosix(policy.root), budget: { targets: MAX_TARGETS, dirs: MAX_GLOB_DIRS } };
   const filledCtx = { ...ctx, budget: { targets: MAX_FILLED_TARGETS, dirs: MAX_GLOB_DIRS } };
-  const verdict = { secret: null, protected: null, unchecked: found.overflow, second: secondFolderOf(found.created, ctx) };
+  const verdict = { secret: null, protected: null, unchecked: found.overflow, second: secondFolderOf(found.created, ctx), held: null };
   const judged = new Set();
   const known = new Map();
   // A file is looked up on the disk once, however many writes name it. The key is the name as it is spelled.
@@ -495,6 +506,12 @@ export function judgeShellWrites(cmd, { policy, stateRoot, cwd = '', dialect = '
       const hit = globOf(n);
       if (hit) { verdict.protected = { rel: n.rel, realRel: n.realRel, hit }; break; }
     }
+  }
+  if (dialect === 'bash') {
+    const names = (name) => [path.posix.normalize(name), path.posix.basename(name)];
+    const held = heldTarget([...new Set(found.notKnown)], [...readings, ...found.scripts], (name) => protectedGlob(policy.cfg.protectedPaths, names(name)));
+    if (held?.name) verdict.held = held;
+    verdict.unchecked ||= held?.name === null;
   }
   return verdict;
 }
