@@ -1,0 +1,50 @@
+/**
+ * Everything of the look that is not a colour role: glass, light, height, corners, spaces, type, motion.
+ * Plain values with no dependency, for every React Native platform. Lengths are in density-independent
+ * units, times in milliseconds. Why, and where each may be used: docs/design/desktop-app.md.
+ */
+import { PALETTE } from './palette.mjs';
+
+const withOpacity = (hex, opacity) => `rgba(${[1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(', ')}, ${opacity})`;
+
+/** 0.80 is the smallest opacity, rounded up, at which help text is readable over black and over white. */
+const GLASS_OPACITY = 0.8;
+
+/** Only for what floats over content that moves. `solid` is the same surface where there is no blur, or where a person asked for none. */
+const glassOf = (theme) => (theme.startsWith('hc')
+  ? { fill: PALETTE[theme]['surface-overlay'], solid: PALETTE[theme]['surface-overlay'], edge: PALETTE[theme]['border-strong'], blur: 0 }
+  : { fill: withOpacity(PALETTE[theme]['surface-raised'], GLASS_OPACITY), solid: PALETTE[theme]['surface-overlay'], edge: PALETTE[theme]['border-default'], blur: 20 });
+export const GLASS = Object.freeze(Object.fromEntries(Object.keys(PALETTE).map((theme) => [theme, Object.freeze(glassOf(theme))])));
+
+/** What may be written or drawn straight on glass. Links, controls and states bring their own solid surface. */
+export const ON_GLASS = Object.freeze({ text: ['text-default', 'text-muted'], edge: ['focus-ring'] });
+/** Blurred layers on the screen at the same time: the top bar and one of panel, palette or dialog. */
+export const MOST_BLURRED_LAYERS = 2;
+
+/** The copper light. It stands only behind the thing that waits for the person; with nothing waiting it is off. */
+export const LIGHT = Object.freeze({
+  light: withOpacity(PALETTE.light['border-selected'], 0.16), dark: withOpacity(PALETTE.dark['border-selected'], 0.34),
+  hc: 'transparent', 'hc-dark': 'transparent',
+});
+
+/** Height above the page. In dark a higher surface is also lighter; the shadow is never the only edge. */
+export const ELEVATION = Object.freeze({
+  flat: { offset: 0, radius: 0, opacity: 0 }, raised: { offset: 2, radius: 12, opacity: 0.08 }, floating: { offset: 16, radius: 48, opacity: 0.28 },
+});
+export const RADIUS = Object.freeze({ tag: 6, control: 10, card: 16, floating: 22, round: 999 });
+export const SPACE = Object.freeze({ hair: 4, tight: 8, close: 12, normal: 16, wide: 24, section: 32, page: 48 });
+
+/** The font of the system: nothing to download, and it follows the person's settings. */
+export const TYPE = Object.freeze({
+  figure: { size: 40, line: 44, weight: '300' }, title: { size: 28, line: 34, weight: '600' }, heading: { size: 19, line: 26, weight: '600' },
+  body: { size: 16, line: 24, weight: '400' }, label: { size: 15, line: 22, weight: '600' }, detail: { size: 14, line: 20, weight: '400' },
+});
+
+/** `pulse` runs `pulses` times when something starts, then stops: nothing moves on its own for more than five seconds (SC 2.2.2). */
+export const MOTION = Object.freeze({ quick: 120, normal: 200, enter: 260, pulse: 1500, pulses: 3, curve: [0.2, 0, 0, 1] });
+export const NO_MOTION = Object.freeze({ quick: 0, normal: 0, enter: 0, pulse: 0, pulses: 0, curve: [0, 0, 1, 1] });
+
+/** Smallest sides of what is pressed: the main ones, and the least WCAG 2.2 SC 2.5.8 allows. */
+export const TARGET = Object.freeze({ main: 44, least: 24 });
+/** Widths of the window where the arrangement changes. */
+export const BREAKPOINTS = Object.freeze({ menu: 760, compact: 1120 });
