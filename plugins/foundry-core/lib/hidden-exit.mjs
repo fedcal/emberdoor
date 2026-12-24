@@ -19,17 +19,20 @@ const KEEPS_END = new Set(['tail', 'tee', 'cat']);
 const FILTERS = new Set([...KEEPS_END, 'head', 'grep', 'egrep', 'rg']);
 /** Commands that print what a file, another machine or another process holds. */
 const READERS = new Set([...FILTERS, 'tac', 'nl', 'less', 'more', 'bat', 'sed', 'awk', 'gawk', 'fgrep', 'ag', 'ack', 'jq', 'cut', 'sort', 'uniq', 'strings', 'column', 'fold', 'paste', 'get-content', 'gc', 'select-string', 'type']);
+const MATCHERS = new Set(['grep', 'egrep', 'fgrep', 'rg']);
 const FETCHERS = new Set(['xargs', 'curl', 'wget', 'gh', 'docker', 'kubectl', 'ssh', 'find']);
 const SHELLS = new Set(['sh', 'bash', 'zsh', 'dash', 'ksh', 'pwsh', 'powershell']);
 const ECHOES = new Set(['echo', 'printf', 'write-output', 'write-host']);
 const PRINT_CALL = /\b(?:print|puts|echo|console\.\w+|process\.stdout\.write|sys\.stdout\.write)\b\s*\(?([^\n]{0,400})/g;
 const READ_INTO = /\b([A-Za-z_]\w{0,80})\s*=[^\n=][^\n]{0,400}?(?:\bopen\s*\(|\bread\w*\s*\()/g;
-const RUNS_OTHERS = /\b(?:subprocess|child_process|os\.(?:system|popen)|execSync|spawnSync|exec|eval)\b/;
+const RUNS_OTHERS = /\b(?:subprocess|child_process|os\.(?:system|popen)|execSync|spawnSync)\b|\b(?:exec|eval)\s*\(/;
 
 /** Can an interpreter script print a summary: a text that is one, what it read from a file, or what a process says? */
 export function scriptPrints(script, data = loadStacks()) {
   const text = String(script ?? '').slice(0, 20000);
-  if (RUNS_OTHERS.test(text) || summaryIn(text.replace(/\\n/g, '\n').replace(/['"`(]/g, '\n'), data)) return true;
+  if (RUNS_OTHERS.test(text)) return true;
+  if (text.search(PRINT_CALL) < 0) return false; // it edits, and says nothing
+  if (summaryIn(text.replace(/\\n/g, '\n').replace(/['"`(]/g, '\n'), data)) return true;
   const held = new Set([...text.matchAll(READ_INTO)].map((m) => m[1]));
   for (const m of text.matchAll(PRINT_CALL)) {
     if (/\bread\w*\s*\(|\bopen\s*\(/.test(m[1]) || (m[1].match(/[A-Za-z_]\w*/g) ?? []).some((w) => held.has(w))) return true;
@@ -52,6 +55,8 @@ function echoPrints(seg, codes, data) {
  */
 export function canPrint(seg, { first, script = null, outside = () => false, codes = new Set(), data = loadStacks() }) {
   if (FETCHERS.has(seg.name)) return true;
+  // `grep -n`, `-c`, `-l`: every line starts with a number or a name, so none is a line of a summary.
+  if (MATCHERS.has(seg.name) && seg.args.some((a) => /^-[A-Za-z]*[nclLqH]/.test(a))) return false;
   if (READERS.has(seg.name)) return first || script !== null;
   if (ECHOES.has(seg.name)) return echoPrints(seg, codes, data);
   if (seg.name === 'git') return ['show', 'cat-file'].includes(seg.operands[0]);
@@ -59,6 +64,7 @@ export function canPrint(seg, { first, script = null, outside = () => false, cod
     if (script !== null) return SHELLS.has(seg.name) || scriptPrints(script, data);
     const inline = seg.args.findIndex((a) => /^-[A-Za-z]*[cep]$|^--(?:eval|print|command)$/i.test(a));
     if (inline >= 0) return SHELLS.has(seg.name) || /p/.test(seg.args[inline].slice(1, 3)) || scriptPrints(seg.args[inline + 1], data);
+    if (seg.args.length === 1 && /^(?:--version|-V)$/.test(seg.args[0])) return false;
     return !seg.operands.length || outside(seg.operands[0]); // a script of the project is the project's word; one from elsewhere is not
   }
   return outside(seg.raw ?? seg.name);
@@ -70,9 +76,10 @@ export function canPrint(seg, { first, script = null, outside = () => false, cod
  * @param {number} at the segment of the test run
  * @param {(k: number, first: boolean) => boolean} prints can the command at `k` print a summary?
  * @param {string|null} log the file the run writes its output to; null when it prints it
+ * @param {Map<string, number>} logs the files other commands of the line wrote their output to, and which command
  * @returns {'end'|'part'|null} how much of its output the line shows; null when it cannot be told apart
  */
-export function shownOutput(lists, segs, at, prints, log = null) {
+export function shownOutput(lists, segs, at, prints, log = null, logs = new Map()) {
   let shown = null;
   const keep = (names) => (names.every((n) => KEEPS_END.has(n)) ? 'end' : 'part');
   for (const list of lists) {
@@ -87,18 +94,22 @@ export function shownOutput(lists, segs, at, prints, log = null) {
       }
       // `npm test > t.log 2>&1; tail -20 t.log`: what the reader prints is this run's own output.
       const names = own.map((k) => segs[k].name);
-      if (log !== null && own[0] > at && names.every((n) => FILTERS.has(n)) && readsOnly(segs[own[0]], log)) { shown = keep(names); continue; }
+      const file = names.every((n) => FILTERS.has(n)) ? readFile(segs[own[0]]) : null;
+      if (log !== null && own[0] > at && file === log) { shown = keep(names); continue; }
+      // The log of another command of the line holds what that command would have printed.
+      const writer = file === null ? undefined : logs.get(file);
+      if (writer !== undefined && writer !== at && writer < own[0]) { if (prints(writer, true, true)) return null; continue; }
       if (own.some((k, i) => prints(k, i === 0))) return null;
     }
   }
   return shown;
 }
 
-/** Does the reader name this file and no other? The pattern of a grep is not a file. */
-function readsOnly(seg, file) {
+/** The one file a reader names; null when there are several or none. The pattern of a grep is not a file. */
+function readFile(seg) {
   const named = seg.operands.filter((o) => !/^[-+]?\d+$/.test(o));
-  const files = ['grep', 'egrep', 'rg'].includes(seg.name) && !seg.args.includes('-e') ? named.slice(1) : named;
-  return files.length === 1 && files[0] === file;
+  const files = MATCHERS.has(seg.name) && !seg.args.includes('-e') ? named.slice(1) : named;
+  return files.length === 1 ? files[0] : null;
 }
 
 /** Lines by which a runner, npm or make says that something failed beside the counts. */
@@ -110,9 +121,14 @@ const SPEAKS_OF_FAILURE = /(?:^|[\s([:])(?:errors?|fail(?:ed|ure|ures|s)?|fatal|
 /** Does what follows the last summary say that a later step failed? */
 const failsAfter = (text, from) => SPEAKS_OF_FAILURE.test(text.slice(from).replace(NONE, ''));
 
-/** Does the output, or the exit code of the whole line, show a failure of anything? */
-export function showsFailure(output, exitCode, data = loadStacks()) {
+/**
+ * Does the output, or the exit code of the whole line, show a failure of anything?
+ * @param {boolean} alone  nothing after the run on its line prints, so what follows its summary is its own
+ */
+export function showsFailure(output, exitCode, alone, data = loadStacks()) {
   const text = String(output ?? '').slice(-64 * 1024);
+  const all = alone ? summaries(text, data) : [];
+  if (all.some((s) => s.failed > 0) || (all.length && failsAfter(text, all.at(-1).end))) return true;
   return (Number.isInteger(exitCode) && exitCode !== 0) || TROUBLE.test(text) || (summaries(text, data).findLast((s) => s.failed !== null)?.failed ?? 0) > 0;
 }
 

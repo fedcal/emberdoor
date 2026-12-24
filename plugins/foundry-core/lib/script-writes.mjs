@@ -5,8 +5,8 @@
  *
  * It reads literal paths, and follows a name only to literals: `p = 'a.md'`, `for p in ['a.md',
  * 'b.md']`, the argument of a function the script defines and calls, `Path('docs') / 'a.md'`. It
- * runs nothing and guesses nothing: a path from an argument, the environment, a glob or a
- * computation is unknown, and one unknown write makes the script a write of files not known.
+ * runs nothing and guesses nothing: a path from the environment, a glob or a computation, or an
+ * argument the line does not spell out, is unknown, and one unknown write makes the script a write of files not known.
  *
  * Python and JavaScript. Bounded: a longer script, or one with more calls, is unknown. Pure
  * functions. Node standard library only.
@@ -76,7 +76,7 @@ const product = (a, b, join) => (a === null || b === null || a.length * b.length
 
 /** Reads the values an expression can have; null means it cannot be known. */
 class Reader {
-  constructor(script) { this.s = script; this.names = new Map(); }
+  constructor(script, argv = []) { this.s = script; this.argv = argv; this.names = new Map(); }
 
   /** The values of the expression at `i`. */
   value(i, depth = 0) {
@@ -100,6 +100,8 @@ class Reader {
     const name = /^[A-Za-z_$][\w$.]{0,80}/.exec(this.s.slice(i, i + 90))?.[0];
     if (!name) return { values: null, end: i };
     const after = i + name.length;
+    const nth = /^(?:sys|process)\.argv$/.test(name) ? /^\[(\d)\]/.exec(this.s.slice(after, after + 3)) : null;
+    if (nth) return { values: typeof this.argv[Number(nth[1])] === 'string' ? [this.argv[Number(nth[1])]] : null, end: after + 3 };
     if (this.s[after] !== '(') return { values: name.includes('.') ? null : this.named(name, depth + 1), end: after };
     const { starts, end } = items(this.s, after + 1);
     if (!/^(?:(?:pathlib\.)?(?:Pure)?(?:Posix)?Path|str|(?:os\.)?path\.join|join)$/.test(name) || !starts.length) return { values: null, end: end + 1 };
@@ -123,7 +125,8 @@ class Reader {
     const take = (v) => { if (v === null || values.length + v.length > MAX_VALUES) return false; values.push(...v); return true; };
     // Given a value in a way that is not read here: `a, p = …`, `p += …`, `(p := …)`, `with … as p`, `except … as p`.
     const several = new RegExp(`(?:^|[\\n;:])[ \\t]*(?:[\\w$]{1,80}\\s*,\\s*){0,20}${id}\\s*(?:,\\s*[\\w$*]{1,80}\\s*){0,20}=[^=]`, 'g');
-    if ([...s.matchAll(several)].some((m) => m[0].includes(','))) return null;
+    const tuples = [...s.matchAll(several)].filter((m) => m[0].includes(','));
+    if (tuples.length) return tuples.length === 1 ? this.unpacked(name, id, tuples[0], depth) : null;
     if (new RegExp(`(?<![\\w$.])${id}\\s*(?:[-+*/|&%]|:)=|\\bas\\s+${id}\\b`).test(s)) return null;
     for (const m of s.matchAll(new RegExp(`(?<![\\w$.])${id}\\s*(?::\\s*\\w{1,40}\\s*)?=(?![=>])`, 'g'))) {
       if (/[(,]\s*$/.test(s.slice(Math.max(0, m.index - 40), m.index))) {
@@ -144,6 +147,21 @@ class Reader {
     }
     if (new RegExp(`(?:\\blambda\\b[^:\\n]{0,100}|\\(\\s*)\\b${id}\\s*(?::|\\)?\\s*=>)|(?<![\\w$])${id}\\s*=>`).test(s)) return null;
     return values.length ? values : null;
+  }
+
+  /** The value `a, b = X, Y` or `a, b = sys.argv[1:]` gives a name, when nothing else sets it. */
+  unpacked(name, id, m, depth) {
+    const { s } = this;
+    const targets = m[0].replace(/^[\s;:]+/, '').replace(/\s*=[^=]$/, '').split(',').map((t) => t.trim());
+    const alone = [...s.matchAll(new RegExp(`(?<![\\w$.])${id}\\s*(?::\\s*\\w{1,40}\\s*)?[-+*/|&%:]?=(?![=>])`, 'g'))].length - (targets.at(-1) === name ? 1 : 0);
+    if (alone > 0 || targets.some((t) => t.startsWith('*')) || new RegExp(`\\bas\\s+${id}\\b|\\bfor\\b[^\\n:]{0,200}\\b${id}\\b|\\b(?:def|lambda|function)\\b[^\\n:]{0,200}\\b${id}\\b`).test(s)) return null;
+    const at = targets.indexOf(name);
+    const from = m.index + m[0].length - 1;
+    const rest = /^\s*sys\.argv\[(\d):\][ \t]*(?=$|[\n;#])/.exec(s.slice(from, from + 200));
+    if (rest) { const v = this.argv[Number(rest[1]) + at]; return typeof v === 'string' ? [v] : null; }
+    const starts = [blank(s, from)];
+    for (let end = skip(s, starts[0]); s[end] === ',' && starts.length < MAX_VALUES; end = skip(s, starts.at(-1))) starts.push(blank(s, end + 1));
+    return starts.length === targets.length ? this.value(starts[at], depth) : null;
   }
 
   /** The items of a literal list at `i`; of each item, the one at `part` when a loop takes items apart. */
@@ -194,19 +212,29 @@ function opensToWrite(s, starts, method) {
   return false;
 }
 
+/** `os.unlink(f.name)`, where `f` is a temporary file and nothing else in the script. */
+function isTemporary(s, at) {
+  const name = /^([A-Za-z_]\w{0,60})\.name\s*\)/.exec(s.slice(at, at + 80))?.[1];
+  if (!name) return false;
+  const bound = s.match(new RegExp(`\\bas\\s+${name}\\b|(?<![\\w.])${name}\\s*=(?!=)`, 'g')) ?? [];
+  return bound.length > 0 && bound.length === (s.match(new RegExp(`\\btempfile\\.\\w+\\([^\\n]{0,200}\\)\\s*as\\s+${name}\\b|(?<![\\w.])${name}\\s*=\\s*tempfile\\.`, 'g')) ?? []).length;
+}
+
 /**
  * @param {string} script
+ * @param {Array<string|null>} [argv]  what `sys.argv` or `process.argv` holds, where the line spells it out
  * @returns {{files: string[], unknown: boolean}} the files it names as written; unknown: it writes one it does not name
  */
-export function scriptWrites(script) {
+export function scriptWrites(script, argv = []) {
   const s = String(script ?? '');
   if (s.length > MAX_SCRIPT) return { files: [], unknown: true };
-  const reader = new Reader(s);
+  const reader = new Reader(s, argv);
   const files = new Set();
   let unknown = false;
   let opened = false;
   let handles = false;
-  const add = (values) => { if (values === null) unknown = true; else for (const v of values) files.add(v); };
+  /** A name can hold a directory elsewhere in the script; no file is written at `src/`. */
+  const add = (values) => { if (values === null) unknown = true; else for (const v of values) if (!v.endsWith('/')) files.add(v); };
   const receiverOf = (dot) => {
     const m = /(?:^|[^\w$.)\]])((?:pathlib\.)?Path\([^()\n]{1,200}\)|[A-Za-z_$][\w$]{0,80})$/.exec(s.slice(Math.max(0, dot - 300), dot));
     if (!m) return null;
@@ -239,9 +267,10 @@ export function scriptWrites(script) {
     const count = FUNCTIONS[name];
     const { starts } = items(s, m.index + m[0].length);
     if (!count || starts.length < count) { unknown = true; continue; }
+    if (count === 1 && isTemporary(s, starts[0])) continue;
     for (const at of starts.slice(0, count)) add(reader.value(at));
   }
   // `f.write(x)` on something this script did not open for writing: a handle from elsewhere.
-  if (handles && !opened) unknown = true;
+  if (handles && !opened && !/\btempfile\.\w+\(/.test(s)) unknown = true;
   return { files: [...files], unknown };
 }

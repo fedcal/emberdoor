@@ -18,19 +18,20 @@ export function isNonCode(file, data = loadStacks()) {
   const base = path.posix.basename(f).toLowerCase();
   const ext = /\.([a-z0-9]+)$/.exec(base)?.[1];
   if (inList(data.nonCodeNames, base) || inList(data.nonCodeNames, base.replace(/\.(?:txt|md|rst)$/, ''))) return true;
-  // An .mdx page under a source directory is a component, not a note.
-  if (ext === 'mdx' && /(?:^|\/)(?:src|app|pages|components)\//.test(f)) return false;
+  // An .mdx page under a source directory is a component, not a note; in a content collection it is a page of text.
+  if (ext === 'mdx' && /(?:^|\/)(?:src|app|pages|components)\//.test(f) && !/(?:^|\/)content\//.test(f)) return false;
   return Boolean(ext) && (inList(data.docExtensions, ext) || inList(data.nonCodeExtensions, ext));
 }
 
 /**
  * A write the gate does not count at all: a scratch file, something under `.foundry/` (the
- * blackboard, receipts, memory), or a path outside the project. The path is normalised first, so
+ * blackboard, receipts, memory), an installed package, or a path outside the project. The path is normalised first, so
  * `/tmp/../home/me/project/src/a.js` is what it is.
  */
 export function ignoredTarget(file, root, data = loadStacks(), { places = null, cwd = null } = {}) {
   const f = path.posix.normalize(toPosix(String(file ?? '')));
   if (!f || f === '.' || /^(?:nul|con|\$null|\/dev\/null)$/i.test(f)) return true;
+  if (/(?:^|\/)node_modules(?:\/|$)/.test(f)) return true;
   // The project, however the path is spelled: a link, another letter case, `/c/` for `C:\\` (lib/project-paths.mjs).
   const where = places ?? (root ? projectPlaces(root) : null);
   if (where) {
@@ -47,6 +48,13 @@ export const REMOVERS = new Set(['rm', 'unlink', 'shred', 'remove-item', 'ri', '
 export const INTERPRETERS = new Set(['python', 'python3', 'python2', 'node', 'nodejs', 'deno', 'bun', 'ruby', 'perl', 'php']);
 export const CODE_WRITES = /(?<!std(?:out|err)\.)\b(?:write\w*|appendFile\w*|unlink\w*|rename\w*|rmSync|rmdir\w*|mkdir\w*|copyFile\w*|truncate\w*|file_put_contents|fwrite|shutil\.\w+|os\.(?:remove|replace|rename))\b|\bopen\s*\([^()]{0,300}['"][wax]\+?b?['"]/;
 const REWRITE_OFF = new Set(['--check', '--diff', '--dry-run', '--list-different', '-l', '-n', '--help', '--version']);
+
+/** `git -C dir checkout x` is `git checkout x`, run in `dir`. */
+export function withoutDir(seg) {
+  if (seg.name !== 'git' || seg.args[0] !== '-C' || !seg.args[1]) return seg;
+  const at = seg.operands.indexOf(seg.args[1]);
+  return { ...seg, args: seg.args.slice(2), operands: seg.operands.filter((_, i) => i !== at) };
+}
 
 /** Does the command change files it does not name, in the directory it runs in? `git apply`, `patch`, a formatter. */
 export function opaqueWrite(seg, data) {
@@ -75,12 +83,12 @@ export const UNKNOWN_FILE = Symbol('unknown file');
 export const UNKNOWN_HERE = Symbol('unknown file here');
 
 const READ_SCRIPTS = new Set(['python', 'python3', 'python2', 'node', 'nodejs', 'deno', 'bun']);
-/** The files a script given to an interpreter writes: the paths it spells out, and UNKNOWN_FILE for one it does not. */
-export function scriptTargets(name, script) {
+/** The files a script given to an interpreter writes: the paths it spells out or gets as an argument, and UNKNOWN_FILE for one it does not. */
+export function scriptTargets(name, script, argv = []) {
   const text = String(script ?? '').replace(new RegExp(QUOTED_GT, 'g'), '>');
   if (text.length <= MAX_SCRIPT && !CODE_WRITES.test(text)) return [];
   if (!READ_SCRIPTS.has(name)) return [UNKNOWN_FILE];
-  const { files, unknown } = scriptWrites(text);
+  const { files, unknown } = scriptWrites(text, argv);
   return unknown ? [...files, UNKNOWN_FILE] : files;
 }
 

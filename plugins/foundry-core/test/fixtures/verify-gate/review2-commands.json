@@ -99,10 +99,6 @@
     },
     {
       "finding": "H2",
-      "command": "npm test || exit 0"
-    },
-    {
-      "finding": "H2",
       "command": "bash <<EOF\nnpm test\nEOF"
     },
     {
@@ -456,6 +452,11 @@
       "finding": "H2",
       "command": "npm test || echo failed",
       "why": "the tests ran; `||` turns a failure into a 0"
+    },
+    {
+      "finding": "H2",
+      "command": "npm test || exit 0",
+      "why": "the tests ran; `|| exit 0` turns a failure into a 0, as `|| true` does"
     }
   ],
   "verified": [

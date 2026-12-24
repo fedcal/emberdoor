@@ -45,6 +45,15 @@ describe('case 4: a check started, shows no failure, and its result cannot be at
       for (const message of [CLAIM, NEUTRAL]) warned(turn(message, sh(line, output)), 'npm test');
     });
   }
+  test('a loop, a condition or an exit after it does not change that it ran; before it, a finished loop does not either', () => {
+    for (const line of ['npm test; for i in 1 2; do echo $i; done', 'npm test; if true; then ls; fi', 'npm test; exit 0', 'for i in 1 2; do ls; done; npm test; true']) warned(turn(CLAIM, sh(line, 'ok')), 'npm test');
+    for (const line of ['for i in $NONE; do npm test; done; true', 'if false; then npm test; fi', 'exit 0; npm test', 'set -e; for i in $NONE; do "done"; npm test; done']) assert.equal(turn(CLAIM, sh(line, 'ok')).refused, true, line);
+  });
+  test('a filter that ends the line and matches nothing is not a run that failed', () => {
+    const line = 'npm test 2>&1 | tail -20; git status --short | grep -v old';
+    assert.equal(turn(CLAIM, sh(line, GREEN, { structured: { returnCodeInterpretation: 'No matches found' } })).state, 'verified');
+    warned(turn(CLAIM, sh(line, 'ok', { structured: { returnCodeInterpretation: 'No matches found' } })), 'npm test');
+  });
   test('it is counted as could-not-measure, and the receipt keeps no exit code for the run', () => {
     const root = project();
     const r = turnIn(root, CLAIM, sh('npm test; git status', 'clean'));
@@ -97,6 +106,48 @@ describe('case 4 needs a command that started and shows no failure', () => {
       assert.match(r.reason, /background/, line);
     }
     twin();
+  });
+});
+
+describe('a runner started directly is a started test command', () => {
+  for (const command of ['jest', 'vitest run', 'playwright test', 'pnpm vitest', 'yarn jest', 'npx jest', 'pnpm exec playwright test', 'yarn playwright test']) {
+    test(command, () => {
+      assert.equal(turn(CLAIM, sh(command, 'ok')).state, 'verified', 'its own exit code');
+      warned(turn(CLAIM, sh(`${command} | tail -3`, 'ok')), command);
+      const r = turn(CLAIM, failed(command));
+      assert.equal(r.refused, true);
+      assert.ok(r.reason.includes(`\`${command}\` exited 1`), r.reason);
+    });
+  }
+  test('a command of the same tool that runs no test is not one', () => {
+    for (const command of ['jest --listTests', 'playwright install', 'yarn jest --version']) assert.equal(turn(CLAIM, sh(command, 'ok')).refused, true, command);
+  });
+});
+
+describe('a run in the background that ended', () => {
+  /** The runtime's own notice, as an attachment in the middle of a turn (2.1.339 to 2.1.352). */
+  const notice = (id, status, text, origin = { kind: 'task-notification' }) => ({ type: 'attachment', attachment: { type: 'queued_command', commandMode: 'task-notification', origin, prompt: `<task-notification>\n<task-id>b1</task-id>\n<tool-use-id>${id}</tool-use-id>\n<status>${status}</status>\n<summary>Background command "x" ${text}</summary>\n</task-notification>` } });
+  const started = (line) => sh(line, 'Command running in background with ID: b1.', { structured: { backgroundTaskId: 'b1' } });
+  const idOf = (entries) => entries[0].message.content[0].id;
+  const ended = (message, line, status, text, origin) => { const run = started(line); return turn(message, run, notice(idOf(run), status, text, origin)); };
+  test('the exit code the runtime recorded at the end is the run\'s own', () => {
+    assert.equal(ended(CLAIM, 'npm test', 'completed', 'completed (exit code 0)').state, 'verified');
+    const r = ended(CLAIM, 'npm test', 'failed', 'failed with exit code 1');
+    assert.equal(r.refused, true);
+    assert.match(r.reason, /`npm test` exited 1/);
+    warned(ended(CLAIM, 'npm test | tail -3', 'completed', 'completed (exit code 0)'), 'npm test');
+  });
+  test('only the runtime can say so, and only of that run', () => {
+    assert.equal(ended(CLAIM, 'npm test', 'completed', 'completed (exit code 0)', { kind: 'human' }).refused, true);
+    assert.equal(turn(CLAIM, started('npm test'), notice('toolu_other', 'completed', 'completed (exit code 0)')).refused, true);
+    assert.equal(ended(CLAIM, 'npm test', 'killed', 'was stopped').refused, true);
+    assert.equal(ended(CLAIM, 'npm test', 'completed', 'completed (exit code 0)').refused, false, 'honest twin');
+  });
+  test('an edit made while it ran leaves it stale', () => {
+    const root = project();
+    const run = started('npm test');
+    assert.equal(turnIn(root, CLAIM, run, edit(src(root)), notice(idOf(run), 'completed', 'completed (exit code 0)')).refused, true);
+    assert.equal(ended(CLAIM, 'npm test', 'completed', 'completed (exit code 0)').refused, false, 'honest twin');
   });
 });
 
@@ -168,6 +219,12 @@ describe('case 1: a complete summary is the result, unless something else on the
     ['a listing before it', 'ls src; npm test 2>&1 | tail -20'], ['in a group', '(cd . && npm test) 2>&1 | tail -20'],
     ['a script that edits before it', "python3 - <<'X'\np='docs/a.md'\ns=open(p).read()\nopen(p,'w').write(s.replace('a','b'))\nprint('ok')\nX\nnpm test 2>&1 | tail -20"],
     ['its own log, read back', 'npm test > /tmp/t.log 2>&1; tail -20 /tmp/t.log'],
+    ['its own log, by a name kept in a variable', 'S=/tmp/x; npm test > $S/t.log 2>&1; tail -20 $S/t.log'],
+    ['the log of a command that prints no summary', 'npm run lint > /tmp/l.log 2>&1; tail -1 /tmp/l.log; npm test 2>&1 | tail -20'],
+    ['a file that is written, not printed', "npm test 2>&1 | tail -20; cat > notes.md <<'X'\nℹ pass 9\nX"],
+    ['the version of a tool before it', 'cd . && node --version && npm test 2>&1 | tail -20'],
+    ['matches with their line number', 'grep -n pass old.log; npm test 2>&1 | tail -20'],
+    ['a loop after it that prints no file', 'npm test 2>&1 | tail -20; for d in a b; do ls $d; done'],
   ];
   for (const [name, line] of CREDITED) {
     test(`verified, ${name}: ${line.replace(/\n/g, ' ')}`, () => {
@@ -177,6 +234,8 @@ describe('case 1: a complete summary is the result, unless something else on the
     });
   }
   const PRINTS = [
+    ['a log it only appended to', 'npm test >> /tmp/t.log 2>&1; tail -20 /tmp/t.log'], ['a log whose name changed meaning', 'npm test > $S/t.log 2>&1; S=/old; tail -20 $S/t.log'],
+    ['a loop after it', 'npm test | tail -1; for f in a b; do cat $f; done'],
     ['a file', 'cat old.log; npm test | tail -1'], ['another log', 'npm test > /tmp/t.log 2>&1; tail -20 /tmp/other.log'], ['a variable', 'npm test | tail -1; echo "$OLD"'],
     ['a text that is a summary', 'npm test | tail -1; echo "ℹ pass 3"'], ['a script that prints a file', "npm test | tail -1; python3 -c \"print(open('old.log').read())\""],
     ['a second test run', 'npm test | tail -9; npm run test:e2e | tail -9'], ['a filter that rewrites', 'npm test 2>&1 | sed s/1/0/'],
@@ -189,6 +248,7 @@ describe('case 1: a complete summary is the result, unless something else on the
     test(`not verified when a later step of the same command shows a failure: ${name}`, () => {
       const r = turn(CLAIM, sh('npm test; git status', `${GREEN}\n${after_}`));
       assert.notEqual(r.state, 'verified');
+      assert.equal(turn(CLAIM, sh('npm test 2>&1 | tail -40', `${GREEN}\n${after_}`)).refused, true, 'nothing else on the line can have printed it');
       assert.equal(turn(CLAIM, sh('npm test; git status', `${GREEN}\n0 errors, no failures`)).state, 'verified', 'honest twin');
     });
   }
@@ -202,6 +262,8 @@ describe('case 1: a complete summary is the result, unless something else on the
 });
 
 describe('what a script writes, and where', () => {
+  /** A turn whose only step is this one, and a message that claims nothing. */
+  const only = (entry) => stop(project(), 'I looked at it.', [user('x'), entry]);
   const py = (body) => `python3 - <<'X'\n${body}\nX`;
   test('a script that names only documentation or files elsewhere is no edit of code', () => {
     for (const body of [
@@ -221,6 +283,50 @@ describe('what a script writes, and where', () => {
     const r = turn(CLAIM, sh('npm test', GREEN), sh(py("open('src/b.js','w').write('x')"), SILENT));
     assert.match(r.reason, /src\/b\.js/, 'and the refusal names the file');
   });
+  test('a name the line gave a literal value is that value: outside the project it is no edit of code', () => {
+    for (const line of [
+      'S=/tmp/x; cat > $S/run.sh <<\'X\'\nls\nX', 'S=/tmp/x && mkdir -p $S && cat > "${S}/run.sh" <<\'X\'\nls\nX', 'S=/tmp/x\nD=$S/deep\necho 1 > $D/a.js',
+      'f=docs/a.md; sed -i "" s/a/b/ $f', "f=docs/a.md; sed -i '' 's/to read/read/' $f",
+      "python3 - <<'X'\ndef n(p): return len(p)\np='docs/a.md'\nopen(p,'w').write(str(n('src/')))\nX", 'S=/tmp/x; (cd src && echo 1 > $S/a.js)', 'S=/tmp/x; cd $S && echo 1 > a.js',
+      "f=docs/a.md; python3 - \"$f\" <<'X'\nimport sys\np=sys.argv[1]\nopen(p,'w').write('x')\nX", "node -e 'require(\"fs\").writeFileSync(process.argv[1], \"x\")' docs/a.md",
+      'S=/tmp/x; get() { curl -o $S/$1/p.js "$2"; }; get a https://example.org', "sed -i '' -e 's/a.b/c.d/' -e 's/e.f/g.h/' docs/a.md",
+      "D=docs; python3 - $D/a.md /tmp/x <<'X'\nimport sys\nf, s = sys.argv[1], sys.argv[2]\nopen(f,'w').write(s)\nX", "python3 - docs/a.md x <<'X'\nimport sys\np,S=sys.argv[1:]\nopen(p,'w').write(S)\nX",
+      "python3 - <<'X'\nimport tempfile, os\nwith tempfile.NamedTemporaryFile('w', delete=False) as f: f.write('x')\nos.unlink(f.name)\nX",
+    ]) assert.equal(turn(CLAIM, sh('npm test', GREEN), sh(line, SILENT)).state, 'verified', line);
+  });
+  test('a name whose value is not certain is a file not known, which makes the run stale', () => {
+    for (const line of [
+      'S=src; echo 1 > $S/a.js', 'S=/tmp/x; S=src; echo 1 > $S/a.js', 'S=src; false && S=/tmp/x; echo 1 > $S/a.js', 'S=src; S=/tmp/x | true; echo 1 > $S/a.js',
+      'S=src; S=/tmp/x true; echo 1 > $S/a.js', 'S=/tmp/x; read S < where; echo 1 > $S/a.js', 'S=/tmp/x; for S in src; do :; done; echo 1 > $S/a.js', 'S=/tmp/x; . ./env.sh; echo 1 > $S/a.js',
+      'S=/tmp/x; S+=/../../src; echo 1 > $S/a.js', 'S=$OTHER; echo 1 > $S/a.js', 'echo 1 > $S/a.js; S=/tmp/x', 'false && S=/tmp/x; echo 1 > ${S}src/a.js', 'S=/tmp/x; printf -v S src; echo 1 > $S/a.js',
+      'S=/tmp/x & echo 1 > $S/a.js', 'S=/tmp/x; bash -c \'echo 1 > ${S}src/a.js\'', 'S=/tmp/x; set_() { S=src; }; set_; echo 1 > $S/a.js', "sed -i '' -e 's/a/b/' -e 's/c/d/' src/a.js",
+      "python3 - docs/a.md src/a.js <<'X'\nimport sys\nf, s = sys.argv[1], sys.argv[2]\nopen(s,'w').write('x')\nX", "python3 - src/a.js <<'X'\nimport sys\nopen(sys.argv[1],'w').write('x')\nX",
+      "python3 - docs/a.md <<'X'\nimport sys, tempfile\nt=tempfile.NamedTemporaryFile('w')\nopen(sys.argv[2],'w').write('x')\nX",
+    ]) assert.equal(turn(CLAIM, sh('npm test', GREEN), sh(line, SILENT)).refused, true, line);
+  });
+  test('what is no code of the project makes no claim: a commit id, installed packages, a page of a content collection', () => {
+    for (const line of ['git -C web checkout -q --detach f674d17', 'git -C web reset -q --keep 8faf139', 'ln -s /opt/x/node_modules web/node_modules', "cat > site/src/content/docs/a.mdx <<'X'\nhi\nX"]) {
+      assert.equal(only(sh(line, SILENT)).state, null, line);
+    }
+    for (const line of ['git -C web checkout -- src/a.js', 'ln -s /opt/x/a.js src/a.js', "cat > src/pages/a.mdx <<'X'\nhi\nX"]) assert.equal(only(sh(line, SILENT)).refused, true, line);
+    assert.equal(turn(CLAIM, sh('npm test', GREEN), sh('git -C web checkout -q --detach f674d17', SILENT)).refused, true, 'a switch leaves the run stale');
+    const memory = { type: 'assistant', message: { role: 'assistant', content: [{ type: 'tool_use', id: 'm1', name: 'mcp__x__memory_write', input: { title: 'a', source: 'conversation' } }] } };
+    assert.equal(only(memory).state, null, 'the source of a note is not a file');
+  });
+  test('a file named in a directory that is not known claims nothing, and leaves the run stale', () => {
+    for (const line of ['D=$(node where.mjs) && cd $D && echo 1 > a.js', 'D=$(node where.mjs); echo 1 > $D/a.js', 'N=$(node where.mjs); echo 1 > $N']) {
+      assert.equal(only(sh(line, SILENT)).state, null, line);
+      assert.equal(turn(CLAIM, sh('npm test', GREEN), sh(line, SILENT)).refused, true, line);
+    }
+    for (const dir of ['$PWD', '${PWD}', '$CLAUDE_PROJECT_DIR', '"$CLAUDE_PROJECT_DIR"']) assert.equal(only(sh(`echo 1 > ${dir}/src/a.js`, SILENT)).refused, true, dir);
+    assert.equal(only(sh('echo 1 > $HOME/a.js', SILENT)).state, null, 'outside the project');
+    assert.equal(only(sh('for f in src/*.js; do sed -i "" s/a/b/ $f; done', SILENT)).refused, true, 'a file by a name is a file here');
+  });
+  test('a run made before the last edit is named as such, whatever hid its result', () => {
+    const r = turn(CLAIM, sh('npm test; true', 'ok'), sh('git merge topic', SILENT));
+    assert.equal(r.refused, true);
+    assert.match(r.reason, /`npm test` ran before the last edit/);
+  });
   test('an edit in another checkout and its test run are both out; one whose place is unknown never backs a pass', () => {
     const other = tempDir();
     const root = project();
@@ -232,12 +338,34 @@ describe('what a script writes, and where', () => {
   });
 });
 
+describe('a turn that worked in another checkout', () => {
+  test('its edits and its runs are both out: a claim about it is not measured here, and not refused', () => {
+    const other = tempDir();
+    const root = project();
+    const there = [edit(path.join(other, 'src', 'a.js')), sh('npm test', GREEN, { cwd: other })];
+    const r = stop(root, CLAIM, [user('x'), ...there]);
+    assert.equal(r.refused, false);
+    assert.equal(countOf(root, 'gate_could_not_measure'), 1);
+    assert.equal(turnIn(root, CLAIM, ...there).refused, true, 'with an edit here, a run there says nothing');
+  });
+});
+
 describe('a pass clears a failure only when it ran at least as much, in the same place', () => {
   test('a word the tool does not know as its own narrows the run', () => {
-    for (const [wide, narrow] of [['npm test', 'npm test -- parser'], ['npm test', 'npm run test:unit'], ['npm test', 'npm test -w web'], ['npx jest', 'npx jest parser'], ['mvn test', 'mvn -pl core test'], ['cargo test', 'cargo test -p core']]) {
+    for (const [wide, narrow] of [['npm test', 'npm test -- parser'], ['npm test', 'npm test -w web'], ['npx jest', 'npx jest parser'], ['mvn test', 'mvn -pl core test'], ['cargo test', 'cargo test -p core']]) {
       assert.equal(clears(narrow, wide), false, `${narrow} after ${wide}`);
       assert.equal(clears(wide, narrow), true, `${wide} after ${narrow}`);
     }
+  });
+  test('another script of the project is another suite: neither clears the other', () => {
+    for (const other of ['npm run e2e', 'npm run test:e2e', 'yarn test:unit', 'make e2e-test']) {
+      assert.equal(clears('npm test', other), false, `npm test after ${other}`);
+      assert.equal(clears(other, 'npm test'), false, `${other} after npm test`);
+      assert.equal(clears(other, other), true, other);
+    }
+    assert.equal(clears('mvn test', 'mvn verify'), false, 'verify runs more than test');
+    assert.equal(clears('mvn verify', 'mvn test'), true, 'and so covers it');
+    assert.equal(clears('npm run test', 'npm test'), true, 'the same script');
   });
   test('through the hook, in another package of the project', () => {
     const files = { 'package.json': '{"scripts":{"test":"node --test"}}', 'web/package.json': '{}' };
@@ -263,6 +391,11 @@ describe('what the gate reads', () => {
     assert.ok(wording < 200, `wording: ${wording.toFixed(0)} ms`);
     const glob = timed(() => clears("node --test '*a*a*a*a*a.mjs'", `node --test ${'a'.repeat(300)}.js`));
     assert.ok(glob < 200, `glob: ${glob.toFixed(0)} ms`);
+  });
+  test('names built from names do not grow without a bound', () => {
+    const chain = ['v0=/tmp/x', ...Array.from({ length: 38 }, (_, i) => `v${i + 1}=$v${i}$v${i}`)].join('; ');
+    assert.equal(turn(CLAIM, sh('npm test', GREEN), sh(`${chain}; echo 1 > $v38/a.js`, SILENT)).refused, true);
+    assert.equal(turn(CLAIM, sh('npm test', GREEN), sh('v0=/tmp/x; v1=$v0$v0; echo 1 > $v1/a.js', SILENT)).state, 'verified', 'honest twin');
   });
   test('a variable set for the shell reaches what the shell runs', () => {
     const flaws = (line) => commandEvents(line, { data: loadStacks() }).filter((e) => e.type === 'verify').map((e) => e.maskedBy);

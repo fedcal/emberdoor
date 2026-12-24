@@ -97,7 +97,7 @@ export function outputVerdict({ runner, flaw = null, ownOutput = true }, output,
   const empty = text.trim() === '' || NO_OUTPUT.test(text);
   const spec = runner ? data.runnerPatterns[runner] : null;
   const tests = spec && ownOutput ? countsOf(spec, text) : null;
-  if (!ownOutput) return { tests: null, problem: null }; // its output went to a file: nothing to read
+  if (!ownOutput) return { tests: null, problem: flaw === 'may-skip' ? 'it was allowed to run no test, and its output is not here to show one that ran' : null }; // its output went to a file: nothing to read
   // A runner the gate does not know (`npm test`): the anchored summaries of the runners it knows.
   let counts = tests;
   if (!counts && !spec) {

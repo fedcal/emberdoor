@@ -15,6 +15,14 @@ const FILTER = /^(?:-k|-t|-g|-run|--run|--grep|--filter|--tests|--testNamePatter
 /** Options whose value is a path that selects no test. */
 const TAKES_PATH = /^(?:--(?:config|configfile|prefix|cwd|dir|directory|rootdir|manifest-path|import|require|loader|reporter|output|junitxml|cov|cov-report|test-reporter|test-reporter-destination|env-file)|-c|-C|-f|-r|-o)$/;
 const REDIRECT = /^(?:\d*|&)[<>]/;
+const RUNS_SCRIPTS = new Set(['npm', 'pnpm', 'yarn', 'bun', 'make', 'just', 'task']);
+const SCRIPT_BEFORE = /^(?:run|run-script|just|task|make)$/;
+/** Goals that run the tests and then more: they cover `test`, and `test` does not cover them. */
+const WIDER_GOALS = new Set(['verify', 'install', 'integration-test', 'check']);
+const RUNS_GOALS = /^(?:mvnw?|gradlew?)$/;
+/** Does this word name a set of tests that is not the plain `test` one? */
+const isSuite = (tool, before, w) => (RUNS_GOALS.test(tool) ? WIDER_GOALS.has(w)
+  : RUNS_SCRIPTS.has(tool) && /^[^-<>]/.test(w) && w !== 'test' && (SCRIPT_BEFORE.test(before) || /^(?:test:|e2e)/.test(w)));
 const EVERYTHING = /^\.\/?(?:\.\.\.)?$/;
 const MAX_TEXT = 4096;
 const MAX_STARS = 32;
@@ -32,24 +40,27 @@ function toolWords() {
 /**
  * What a test command selects: `places` (files, directories, globs, packages) and whether a filter
  * picks tests by name. A word the tools do not know as their own narrows the run (`npm test --
- * parser`, `-w web`), so it is a place too. `dir`: the directory it ran in, inside the project.
+ * parser`, `-w web`), so it is a place too. `suite`: the script of the project it runs, when that is
+ * not the plain `test` one; what another script covers is not known. `dir`: where it ran, in the project.
  */
 function selection(command, dir = '') {
   const words = String(command).split(/\s+/);
   const tool = words[0].split('/').at(-1);
   const places = [];
   let filtered = false;
+  let suite = null;
   for (let i = 1; i < words.length; i += 1) {
     const w = words[i].replace(/^['"]|['"]$/g, '');
     if (REDIRECT.test(w)) { if (/[<>]$/.test(w)) i += 1; continue; }
     if (w === '-m' && /^python/.test(tool)) { i += 1; continue; } // `python -m pytest` names a module, not a marker
     if (TAKES_PATH.test(w)) { i += 1; continue; }
     if (FILTER.test(w) || w === '-m' || (w === '--test' && tool === 'cargo')) filtered = true;
+    if (suite === null && !places.length && isSuite(tool, words[i - 1], w)) { suite = w; continue; }
     if (w === '' || w.startsWith('-') || EVERYTHING.test(w) || toolWords().has(w) || /^\d+$/.test(w)) continue;
     places.push(w.split('::')[0].replace(/^\.\//, '').replace(/\/(?:\.\.\.)?$/, ''));
   }
   const at = dir ? `${dir.replace(/\/$/, '')}/` : '';
-  return { places: places.length ? places.map((p) => at + p) : dir ? [dir.replace(/\/$/, '')] : [], filtered };
+  return { places: places.length ? places.map((p) => at + p) : dir ? [dir.replace(/\/$/, '')] : [], filtered, suite };
 }
 
 /** Does a glob match the whole text? `**` crosses directories. One pass over the text per piece of the glob: no backtracking. */
@@ -77,9 +88,9 @@ const covers = (wide, place) => wide === place || (wide.includes('*') ? globMatc
 /** Do these passes together say that what `earlier` ran is now well? The same command does, one that ran all of it, or several that ran each part. */
 function cleared(earlier, laters) {
   if (laters.some((r) => r.command === earlier.command && (r.dir ?? '') === (earlier.dir ?? ''))) return true;
-  const wide = laters.map((r) => selection(r.command, r.dir ?? '')).filter((s) => !s.filtered);
+  const { places, suite } = selection(earlier.command, earlier.dir ?? '');
+  const wide = laters.map((r) => selection(r.command, r.dir ?? '')).filter((s) => !s.filtered && (s.suite === suite || (suite === null && WIDER_GOALS.has(s.suite))));
   if (wide.some((s) => !s.places.length)) return true;
-  const { places } = selection(earlier.command, earlier.dir ?? '');
   return places.length > 0 && places.every((p) => wide.some((s) => s.places.some((w) => covers(w, p))));
 }
 

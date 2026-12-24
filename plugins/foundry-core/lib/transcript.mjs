@@ -41,7 +41,7 @@ const fileName = (f) => String(f).replace(/[\u0000-\u001f\u007f-\u009f\u2028\u20
 // Any other MCP tool whose name says it writes and whose input names a path (review finding N9);
 // a tool that also names an owner or a repository writes somewhere else (an issue, a pull request).
 const MCP_WRITE_VERB = /^mcp__[\w-]+__(?:[a-z]+_)*(?:write|edit|create|append|patch|update|save|replace|insert|move|rename|delete|remove)(?:_[a-z]+)*$/i;
-const PATH_KEYS = ['file_path', 'notebook_path', 'path', 'filePath', 'filename', 'relative_path', 'pathInProject', 'destination', 'source', 'file'];
+const PATH_KEYS = ['file_path', 'notebook_path', 'path', 'filePath', 'filename', 'relative_path', 'pathInProject', 'destination', 'file']; // not `source`: what a note or a copy comes from
 const pathOf = (input) => PATH_KEYS.map((k) => input?.[k]).find((v) => typeof v === 'string' && v) ?? null;
 const isEditTool = (name, input) => EDIT_TOOLS.has(name) || MCP_FILE_WRITE.test(name)
   || (MCP_WRITE_VERB.test(name) && pathOf(input) !== null && !['owner', 'repo', 'repository'].some((k) => k in (input ?? {})));
@@ -92,7 +92,7 @@ const MAX_OUTPUT = 256 * 1024;
  * unproved: why an exit status of 0 is not evidence ('background', 'interrupted', 'nonzero',
  * 'failure', 'empty'); null when it is.
  */
-function outcome(result, structured, input) {
+function outcome(result, structured, input, ended) {
   if (!result) return { ran: null, exitCode: null, output: '', unproved: null };
   const output = textOf(result.content).slice(-MAX_OUTPUT);
   const s = structured !== null && typeof structured === 'object' ? structured : {};
@@ -101,6 +101,8 @@ function outcome(result, structured, input) {
   else if (s.interrupted === true) unproved = 'interrupted';
   else if (typeof s.hiddenRunFailure === 'string' && s.hiddenRunFailure) unproved = 'failure';
   else if (typeof s.returnCodeInterpretation === 'string' && s.returnCodeInterpretation) unproved = 'nonzero';
+  // It ended after the call returned: its exit code is known, and what it printed went to a file.
+  if (unproved === 'background' && ended !== undefined) return { ran: true, exitCode: ended, output: '', unproved: null, unseen: true };
   if (result.is_error !== true) {
     if (!unproved && output.trim() === '') unproved = 'empty';
     return { ran: true, exitCode: unproved ? null : 0, output, unproved, silent: NO_OUTPUT.test(output) };
@@ -114,6 +116,20 @@ function outcome(result, structured, input) {
 
 /** Reasons of the line under which the command still ran, so how the call ended is the better reason. */
 const CAN_RUN = new Set(['list', 'construct', 'unplaced']);
+
+/**
+ * How a background command ended, from the notice the runtime writes when it does: an attachment in
+ * the middle of a turn, or the user entry that opens the next one. Only an entry the runtime marks
+ * as its own notification is read, and it names the call it is about.
+ */
+function backgroundEnd(entry) {
+  const a = entry.type === 'attachment' ? entry.attachment : null;
+  if ((a ?? entry).origin?.kind !== 'task-notification') return null;
+  const text = a ? textOf(a.prompt) : textOf(entry.message?.content ?? '');
+  const id = /<tool-use-id>([\w-]{1,100})<\/tool-use-id>/.exec(text)?.[1];
+  const code = /<status>(?:completed|failed)<\/status>\s*<summary>Background command [^\n]*(?:completed \(exit code |failed with exit code )(\d{1,3})\b[^"\n]*<\/summary>/.exec(text.slice(0, 20000))?.[1];
+  return id && code !== undefined ? { id, exitCode: Number(code) } : null;
+}
 
 /** Hook feedback of this gate, written by the runtime (not by the agent) when it refused a stop. */
 const OWN_REFUSAL = /^Stop hook feedback:[\s\S]{0,400}?Foundry gate `verify-before-claiming`/;
@@ -134,6 +150,7 @@ const endsTurn = (entry) => (entry?.message?.role ?? entry?.role) === 'assistant
  */
 export function turnEvents(lines, { data, profiles = null, checks = null, root = null, cwd = null } = {}) {
   const results = new Map();
+  const ends = new Map(); // background calls, by id, with the exit code they ended with
   const calls = [];
   let reachedTurnStart = false;
   let userText = '';
@@ -155,6 +172,8 @@ export function turnEvents(lines, { data, profiles = null, checks = null, root =
     const entry = entryAt(i);
     if (entry === null) continue;
     parsed += 1;
+    const ended = backgroundEnd(entry);
+    if (ended && !ends.has(ended.id)) ends.set(ended.id, ended.exitCode);
     // A transcript also holds records that wrap a message without being a turn of the
     // conversation (`api-request-blob` carries role "user" and the same tool results; observed in
     // Claude Code 2.1.339). Only user and assistant entries are read; one with no type is, too.
@@ -195,7 +214,7 @@ export function turnEvents(lines, { data, profiles = null, checks = null, root =
   const events = [];
   let outside = 0;
   for (const { call, at, cwd: dir, result } of calls.reverse()) {
-    const end = outcome(result?.block, result?.structured, call.input);
+    const end = outcome(result?.block, result?.structured, call.input, ends.get(call.id));
     if (isEditTool(call.name, call.input)) {
       // A rejected or failed edit changed nothing. One with no recorded result is counted: the
       // conservative reading of a file that may have changed.
@@ -218,22 +237,27 @@ export function turnEvents(lines, { data, profiles = null, checks = null, root =
       const writes = parts.filter((p) => p.type === 'write');
       if (!writes.length) events.push({ type: 'shell', exitCode: end.exitCode, at });
     }
-    for (const part of parts) {
+    for (const line of parts) {
+      const part = end.unseen && line.type === 'verify' ? { ...line, ownOutput: false, shown: null } : line;
       if (part.type === 'write') { events.push({ type: 'edit', tool: call.name, file: part.file === null ? null : fileName(part.file), at, ...(part.soft ? { soft: true } : {}) }); continue; }
       // The exit code of the line is not the test run's, but the summary its runner printed is (review of 2026-12-24, B3).
-      const ended = end.ran === true && !end.unproved;
-      const hidden = part.shown && part.maskedBy === 'list' && ended ? hiddenVerdict(part, end.output, end.exitCode, data) : null;
+      // `… | grep x` as the last command ends with 1 when nothing matched: that status is about the filter.
+      const noMatch = part.masked && part.endsInMatch && (end.exitCode === 1 || end.unproved === 'nonzero');
+      const cutShort = noMatch && end.unproved === 'nonzero' ? null : end.unproved;
+      const exitCode = noMatch ? 0 : end.exitCode;
+      const ended = end.ran === true && !cutShort;
+      const hidden = part.shown && part.maskedBy === 'list' && ended ? hiddenVerdict(part, end.output, exitCode, data) : null;
       const verdict = hidden ? { tests: hidden.tests, problem: null } : part.masked || end.exitCode !== 0 ? { tests: null, problem: null } : outputVerdict(part, end.output, data);
       // How the call ended speaks before how the line hides it: a run in the background has no result yet, filter or not.
-      const byLine = part.masked && !(end.unproved && CAN_RUN.has(part.maskedBy)) ? part.maskedBy : null;
-      const unproved = hidden?.verdict === 'passed' ? null : byLine ?? end.unproved ?? (verdict.problem ? 'contradicted' : null);
+      const byLine = part.masked && !(cutShort && CAN_RUN.has(part.maskedBy)) ? part.maskedBy : null;
+      const unproved = hidden?.verdict === 'passed' ? null : byLine ?? cutShort ?? (verdict.problem ? 'contradicted' : null);
       events.push({
         type: 'run', kind: part.kind, runner: part.runner, command: part.command, masked: unproved !== null, maskedBy: unproved, at,
         exitCode: part.masked || end.unproved || verdict.unknown ? null : end.exitCode,
         contradiction: verdict.problem,
         ...(hidden?.verdict === 'passed' ? { provedBy: 'output' } : {}),
         ...(hidden?.verdict === 'failed' || verdict.counts?.failed > 0 || unproved === 'failure' ? { failedOutput: true } : {}),
-        ...(part.masked && ended ? { started: hidden?.seen === true || hasStarted(part.started, end.exitCode), showsFailure: showsFailure(end.output, part.endsInMatch && end.exitCode === 1 ? 0 : end.exitCode, data) } : {}),
+        ...(part.masked && ended ? { started: hidden?.seen === true || hasStarted(part.started, noMatch ? 1 : end.exitCode), showsFailure: showsFailure(end.output, exitCode, part.alone === true, data) } : {}),
         dir: part.dir ?? '',
         env: part.env ?? [],
         tests: part.runner ? verdict.tests ?? null : null,

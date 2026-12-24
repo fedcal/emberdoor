@@ -40,5 +40,39 @@ export function startWithin(inner, outer, own) {
   return outer;
 }
 
+const OPENS = new Set(['if', 'while', 'until', 'for', 'case', 'select', '{']);
+const CLOSES = new Set(['fi', 'done', 'esac', '}']);
+
+/**
+ * Where a line stops being plain: the segments inside a condition, a loop or a block, and the first
+ * one after which nothing can be followed (`exit`, `trap`, `alias`, `exec`). What comes before that
+ * point ran whatever comes after it.
+ * @param {string[][]} segments
+ * @param {Set<string>} compound  the reserved words
+ * @param {(k: number) => boolean} rewires  does the command at `k` change what the rest of the line means?
+ * @returns {{inside: Set<number>, lost: number, any: boolean, closed: number}} any: the line has a
+ *   reserved word at all; closed: how many blocks it was seen to end
+ */
+export function plainParts(segments, compound, rewires) {
+  const inside = new Set();
+  let depth = 0;
+  let any = false;
+  let closed = 0;
+  for (let k = 0; k < segments.length; k += 1) {
+    if (rewires(k)) return { inside, lost: k, any, closed };
+    let words = 0;
+    for (const w of segments[k]) {
+      if (!compound.has(w)) break;
+      words += 1;
+      if (OPENS.has(w)) depth += 1;
+      if (CLOSES.has(w)) { depth = Math.max(0, depth - 1); closed += 1; }
+      if (w === 'function' || w === 'coproc') return { inside, lost: k, any: true, closed };
+    }
+    any = any || words > 0;
+    if (depth > 0 || words > 0) inside.add(k);
+  }
+  return { inside, lost: segments.length, any, closed };
+}
+
 /** Did it start, given how the call ended? */
 export const hasStarted = (start, exitCode) => start === 'yes' || (start === 'if-ok' && exitCode === 0);

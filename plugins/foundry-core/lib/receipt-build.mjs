@@ -105,6 +105,8 @@ function why(requires, runs, lastEdit) {
   if (standing) return standing.failedOutput ? `the output of \`${standing.command}\` reports failed tests` : `\`${standing.command}\` exited ${standing.exitCode}${mine.some((r) => passed(r) && r.startedAfterLastEdit) ? ', and no later run of it or of the whole suite passed' : ''}`;
   const stale = mine.find((r) => r.exitCode === 0 && !r.masked && !r.startedAfterLastEdit);
   if (stale) return `the ${stale.kind} command \`${stale.command}\` ran before the last edit (${oneLine(lastEdit?.file ?? 'a file', 160)}), so it says nothing about the code as it is now`;
+  const last = mine.at(-1);
+  if (last && !last.startedAfterLastEdit) return `the ${last.kind} command \`${last.command}\` ran before the last edit (${oneLine(lastEdit?.file ?? 'a file', 160)}), so it says nothing about the code as it is now`;
   const failed = mine.find((r) => Number.isInteger(r.exitCode) && r.exitCode !== 0);
   if (failed) return `\`${failed.command}\` exited ${failed.exitCode}`;
   // The latest one: after it, nothing says more.
@@ -186,7 +188,7 @@ export function evaluate({ input, root, cfg, now = new Date(), git = true, tddLe
     // Only a command the gate could not classify, or a CI step of no known kind: one it knows to be a lint run is not a maybe-test.
     const ranClean = events.some((e, i) => i > lastEditAt && (e.type === 'shell' || (e.type === 'run' && e.kind === 'check' && !e.masked)) && e.exitCode === 0);
     const failedAfter = runs.some((r) => r.startedAfterLastEdit && Number.isInteger(r.exitCode) && r.exitCode !== 0);
-    return { claim, runs, ranClean, failedAfter, lastEdit: lastEditAt >= 0 ? events[lastEditAt] : null, decision, unbacked: [...decision.blocking, ...decision.open] };
+    return { claim, runs, ranClean, failedAfter, editedCode, lastEdit: lastEditAt >= 0 ? events[lastEditAt] : null, decision, unbacked: [...decision.blocking, ...decision.open] };
   };
 
   const adopt = (t) => { if (fromTranscript) { message = t.finalText; lexical = detectClaim(message); } };
@@ -217,6 +219,9 @@ export function evaluate({ input, root, cfg, now = new Date(), git = true, tddLe
   // "The last run on main shows the build is green": a claim about another place, in a whole turn that
   // edited nothing and ran no check, is a report of what someone else ran (review finding M6).
   if (complete && claim.source === 'lexicon' && !events.some((e) => e.type === 'edit' || e.type === 'run') && ELSEWHERE.test(message.slice(0, 20000))) return quiet('silent');
+  // Work done in another checkout: what was edited is not of this project, and neither is what ran.
+  const asked = runs.filter((r) => claim.kinds.some((k) => requiresOf[k].includes(r.kind)));
+  if (complete && !judged.editedCode && asked.length && asked.every((r) => r.maskedBy === 'elsewhere')) return quiet('could-not-measure');
   // A claim whose run may lie before the window read, in a window with no edit: nothing here can say (review finding M4).
   if (!complete && unbacked.length && !events.some((e) => e.type === 'edit') && !runs.length) return quiet('could-not-measure');
   const requires = KINDS.filter((k) => claim.kinds.some((c) => requiresOf[c].includes(k)));

@@ -19,12 +19,13 @@ import path from 'node:path';
 import { tokenize, parse, writeTargets, toPosix, isAbsolute, CD, IN_PLACE, QUOTED_GT, SUBST } from './switchboard-write.mjs';
 import { loadStacks } from './stack-data.mjs';
 import { classify, headOf, COMPOUND, environmentFlaw, toolName, optionFlaw } from './shell-classify.mjs';
-import { isNonCode, ignoredTarget, opaqueWrite, powershellTarget, hasExtension, NOT_FILES, REMOVERS, UNKNOWN_FILE, UNKNOWN_HERE, INTERPRETERS, scriptTargets } from './shell-edits.mjs';
+import { isNonCode, ignoredTarget, opaqueWrite, withoutDir, powershellTarget, hasExtension, NOT_FILES, REMOVERS, UNKNOWN_FILE, UNKNOWN_HERE, INTERPRETERS, scriptTargets } from './shell-edits.mjs';
 import { plainLine, GROUP } from './shell-line.mjs';
 import { projectPlaces, expandPath } from './project-paths.mjs';
 import { shownCommand } from './shown-command.mjs';
 import { shownOutput, canPrint } from './hidden-exit.mjs';
-import { startOf, startWithin } from './shell-flow.mjs';
+import { expandNames, settledNames, assign, inherit } from './shell-vars.mjs';
+import { startOf, startWithin, plainParts } from './shell-flow.mjs';
 
 // Commands that change what a later word means or what the line's exit status is.
 /** How deep a substitution or a `bash -c` is followed; deeper, it is a write of files not known. */
@@ -38,6 +39,7 @@ const OUTPUT_FILE = /\.(?:log|txt|out|csv|tsv|tap)$/i;
 const BUILD_READS = /(?:^|\/)(?:requirements|constraints|cmakelists|[\w-]*requirements)[\w.-]*\.txt$/i;
 const REWIRES = new Set(['trap', 'alias', 'unalias', 'eval', 'source', '.', 'shopt', 'enable', 'hash', 'exit', 'return', 'logout', 'function']);
 const SHELLS = new Set(['sh', 'bash', 'zsh', 'dash', 'ksh']);
+const QUIET = new Set(['', 'cd', 'echo', 'printf', 'true', 'set', 'export', 'exit', 'false', ':']);
 const MATCHERS = new Set(['grep', 'egrep', 'fgrep', 'rg', 'diff']);
 const AWAY = /^(?:--prefix|--cwd|--dir|--directory|--project-dir|--manifest-path|--rootdir|-C)(?:=(.*))?$/;
 /** Branch names and tags that look like file names: `v1.2.3`, `release-2.0`. */
@@ -155,7 +157,7 @@ function changeTo(seg, cwd, home) {
 }
 
 /** The files a segment writes: names, and UNKNOWN_FILE for one it does not name. `soft`: it changes files without writing code (a branch switch). */
-function writesOf(seg, state, data) {
+function writesOf(seg, state, data, known) {
   const ps = powershellTarget(seg);
   if (ps !== undefined) return { files: [ps, ...seg.found], soft: false };
   if (opaqueWrite(seg, data)) return { files: [UNKNOWN_HERE], soft: false }; // `git apply`, `git stash pop`: code that came in
@@ -177,32 +179,50 @@ function writesOf(seg, state, data) {
   if (IN_PLACE.has(seg.name)) {
     // The script of `sed -i 's/a/b/' file` is an operand too, and not a file.
     const at = seg.args.findIndex((a) => /^-[A-Za-z]*[ef]$/.test(a) || a === '--expression' || a === '--file');
-    const script = at >= 0 ? seg.args[at + 1] : seg.operands.find((t) => t !== ''); // macOS: `sed -i '' 's/a/b/' file`
-    files = files.filter((t) => t !== script && t !== '');
+    const scripts = at >= 0 ? seg.args.filter((_, i) => /^-[A-Za-z]*[ef]$|^--(?:expression|file)$/.test(seg.args[i - 1] ?? '')) : [seg.operands.find((t) => t !== '')]; // macOS: `sed -i '' 's/a/b/' file`
+    files = files.filter((t) => !scripts.includes(t) && t !== '');
   }
   // `awk -i inplace '…' file`, `npm pkg set`, `npm version`: they rewrite files they do not name as targets.
   if ((seg.name === 'awk' || seg.name === 'gawk') && seg.args.some((a, i) => (a === '-i' || a === '--include') && seg.args[i + 1] === 'inplace')) files = [...files, ...seg.operands.slice(1)];
   if (seg.name === 'npm' && (seg.operands[0] === 'version' || (seg.operands[0] === 'pkg' && ['set', 'delete', 'fix'].includes(seg.operands[1])))) files = [...files, 'package.json'];
-  if (INTERPRETERS.has(seg.name)) files = [...files, ...inlineScript(seg)];
+  if (INTERPRETERS.has(seg.name)) files = [...files, ...inlineScript(seg, known(seg.args))];
   return { files: soft && !files.length ? [UNKNOWN_HERE] : files, soft };
 }
 
 /** The files the script in the arguments of an interpreter writes (`python3 -c "…"`). */
-function inlineScript(seg) {
+function inlineScript(seg, args) {
   const at = seg.args.findIndex((a) => /^-[A-Za-z]*[ce]$/.test(a) || a === '--eval' || a === 'eval');
-  return at < 0 ? [] : scriptTargets(seg.name, seg.args[at + 1]);
+  return at < 0 ? [] : scriptTargets(seg.name, seg.args[at + 1], argvOf(seg, args.slice(at + 2), false));
 }
 
-/** The file standard output goes to; null when it is not redirected, undefined when the name is not a plain word. */
+/** What `sys.argv` or `process.argv` holds in the script: the words after `-`, or after the script; null for one that is not a literal. */
+function argvOf(seg, args, fed) {
+  const own = args.filter((a, i) => !/^\d*[<>]/.test(a) && !/^\d*[<>]+$/.test(args[i - 1] ?? ''));
+  const from = fed ? own.indexOf('-') + 1 : 0;
+  if (fed && from === 0) return [];
+  // `node - a` has the script's place filled by `-`; `python3 -` and `node -e` have not.
+  const before = fed && !/^python/.test(seg.name) ? [null, null] : [null];
+  return [...before, ...own.slice(from).map((a) => (/[$`*?~{}\uE000-\uF8FF\uFFF0-\uFFFF]/.test(a) ? null : a))];
+}
+
+/** The file standard output goes to; null when it is not redirected, undefined when it is and the file is not one this line made, or not a plain word. */
 function outputFile(ws) {
   let file = null;
   ws.forEach((w, i) => {
-    const m = /^(?:1|&)?>{1,2}\|?(.*)$/.exec(w) ?? /[^\d&>]>{1,2}(\S.*)$/.exec(w);
-    if (m) file = m[1] || ws[i + 1];
+    const m = /^(?:1|&)?(>{1,2})\|?(.*)$/.exec(w) ?? /[^\d&>](>{1,2})(\S.*)$/.exec(w);
+    if (m) file = m[1] === '>>' ? 0 : m[2] || ws[i + 1]; // appended to: what was there before is in it too
   });
-  return file === null ? null : typeof file === 'string' && !/[$*?`]|\uFFFE/.test(file) ? file : undefined;
+  return file === null ? null : typeof file === 'string' && !/[*?`]|\uFFFE|^&/.test(file) ? file : undefined;
 }
 
+/** `$D/a.js`, where nothing says what D is. */
+const IN_UNKNOWN_DIR = /^\$(?:\w+|\{\w+\})[\\/]|^\uFFFE[\\/]/;
+/** `> $F`: a file whose name and directory are not on the line. */
+const NAME_ONLY = /^\$(?:\w+|\{\w+\})$/;
+/** The project root, as the runtime names it for its hooks and commands. */
+const PROJECT_DIR = /^\$(?:CLAUDE_PROJECT_DIR|\{CLAUDE_PROJECT_DIR\})(?=\/|$)/;
+/** The end of a loop, a condition or a block, where a command starts. */
+const BLOCK_END = /(?:^|[;\n&|])[ \t]{0,200}(?:done|fi|esac|\})(?=$|[\s;&|<>])/g;
 const isDirectory = (dir) => { try { return fs.statSync(dir).isDirectory(); } catch { return false; } };
 /** The exit code of an earlier command, kept in a variable: `rc=$?`. */
 const KEEPS_CODE = /^(?:\$\?|\$\{?(?:PIPESTATUS|pipestatus)\S{0,20}|\d{1,3})$/;
@@ -250,12 +270,27 @@ export function commandEvents(line, ctx = {}) {
   // Default deny: what the reader cannot follow makes every command of the line prove nothing.
   // A redirection with no target is a syntax error the shell reports however it is recorded.
   const dangling = segments.some((ws) => /^(?:\d*|&)>{1,2}[|!]?$/.test(ws.at(-1) ?? ''));
-  let construct = plain.hazard !== null || dangling || start.construct === true || meta.some((m) => m.pre || ['(', ')', '`'].includes(m.end))
-    || heads.some((h) => h.compound) || segs.some((sg, k) => (REWIRES.has(sg.name) && !activates(sg) && !(sg.name === 'exit' && failsLine(sg) && meta[k - 1]?.end === '||')) || COMPOUND.has(sg.name));
+  const rewires = (k) => (REWIRES.has(segs[k].name) && !activates(segs[k]) && !(segs[k].name === 'exit' && failsLine(segs[k]) && meta[k - 1]?.end === '||'));
+  let construct = plain.hazard !== null || dangling || start.construct === true || meta.some((m) => m.pre || ['(', ')', '`'].includes(m.end));
+  // A loop after the tests does not undo that they ran: only what is inside one, or after a word that rewires the shell, is lost.
+  const { inside, lost, any: compound, closed } = plainParts(segments, COMPOUND, rewires);
+  // A reserved word in quotes (`"done"`, `do"ne"`) is a command of that name and ends no loop: the ends are counted again as written.
+  if (compound && closed !== (plain.text.match(BLOCK_END) ?? []).length) construct = true;
   const state = {
     errexit: start.errexit === true, pipefail: start.pipefail === true,
     cwd: toPosix(ctx.cwd ?? root ?? '.'), env: ctx.env ?? [],
+    vars: plain.hazard === null ? inherit(ctx.vars, plain.text) : new Map(),
   };
+  const isCertain = (list, p) => {
+    const { segs: own, before } = list.pipelines[p];
+    const next = list.pipelines[p + 1];
+    const caught = next?.before === '||' && !(next.segs.length === 1 && failsLine(segs[next.segs[0]])); // `cd x || exit 1` went there or ended the line
+    return own.length === 1 && before !== '||' && !caught && list.end !== '&' && !inside.has(own[0]);
+  };
+  // In a line that defines a function, any assignment may be the function's: it counts only where that makes no difference.
+  const defines = plain.hazard === 'a subshell or a function';
+  const settled = plain.hazard !== null && !defines ? new Set() : settledNames(plain.text, lists.flatMap((list) => list.pipelines.flatMap(({ segs: [k], before }, p) => (
+    !segs[k].name && isCertain(list, p) ? heads[k].variables.map(([name]) => ({ name, conditional: defines || before === '&&' })) : []))));
   const inProject = (dir) => dir !== null && (!places || places.place(dir, null, { directory: true }).inside);
   /** Where a directory is: 'unplaced' when it cannot be known, 'elsewhere' in another project, null in this one. */
   const outOfPlace = (dir) => (dir === null ? 'unplaced' : inProject(dir) ? null : 'elsewhere');
@@ -269,10 +304,13 @@ export function commandEvents(line, ctx = {}) {
   const about = new Map(); // segment -> the script it was fed, and the directory it ran in
   const codes = new Set(); // variables that hold an exit code
   /** Writes with the directory each was made in; an event of an inner line is already placed. */
+  /** `for f in src/*.js`: the name is of files here. */
+  const loops = (w) => new RegExp(`\\bfor\\s+${w.replace(/\W/g, '')}\\s`).test(plain.text);
   const pushWrites = (writes, soft) => {
     const seen = new Set();
-    for (const { file: w, cwd, event } of writes) {
+    for (const { file: raw, cwd, event } of writes) {
       if (event) { events.push(event); continue; }
+      const w = typeof raw === 'string' ? expandPath(root ? raw.replace(PROJECT_DIR, () => toPosix(root)) : raw, { cwd, home }) ?? raw : raw;
       const unknown = w === UNKNOWN_FILE || w === UNKNOWN_HERE;
       if (unknown && !inProject(cwd) && cwd !== null) {
         // `git apply` in another checkout changes that checkout. A script there may write anywhere: it
@@ -286,7 +324,9 @@ export function commandEvents(line, ctx = {}) {
       const file = full === null ? null : rel ?? full;
       if (seen.has(file)) continue;
       seen.add(file);
-      events.push({ type: 'write', file, ...(soft ? { soft: true } : {}) });
+      // In a directory that is not known, as for a run there: it says nothing of this project, and no pass stands on it.
+      const unplaced = !unknown && !isNonCode(w, data) && (IN_UNKNOWN_DIR.test(w) || (NAME_ONLY.test(w) && !loops(w)) || (cwd === null && !isAbsolute(toPosix(w))));
+      events.push({ type: 'write', file, ...(soft || unplaced ? { soft: true } : {}) });
     }
   };
 
@@ -295,21 +335,21 @@ export function commandEvents(line, ctx = {}) {
     for (let p = 0; p < list.pipelines.length; p += 1) {
       const pipeline = list.pipelines[p];
       const alone = pipeline.segs.length === 1;
-      const next = list.pipelines[p + 1];
-      const caught = next?.before === '||' && !(next.segs.length === 1 && failsLine(segs[next.segs[0]])); // `cd x || exit 1` went there or ended the line
-      const certain = alone && pipeline.before !== '||' && !caught && list.end !== '&';
+      const certain = isCertain(list, p);
       const verifies = [];
       const written = [];
       let softWrite = false;
-      const write = (files, cwd = state.cwd) => written.push(...files.map((f) => (f !== null && typeof f === 'object' ? { event: f } : { file: f, cwd })));
+      const write = (files, cwd = state.cwd) => written.push(...files.map((f) => (f !== null && typeof f === 'object' ? { event: f } : { file: expandNames(f, state.vars), cwd })));
       for (const k of pipeline.segs) {
         const seg = segs[k];
         const ws = segments[k];
         const head = heads[k];
+        if (k >= lost) state.vars = new Map(); // `. env.sh`, `eval`: every name may have changed
+        const known = (words) => words.map((w) => expandNames(w, state.vars));
         about.set(k, { cwd: state.cwd, script: null });
         /** Read a line that runs inside this one, and take over what it ran and wrote. */
-        const enter = (line_, start_) => {
-          const inner = commandEvents(line_, { ...ctx, places, depth: depth + 1, cwd: state.cwd, env: [...state.env, ...head.variables], start: start_ });
+        const enter = (line_, start_, vars) => {
+          const inner = commandEvents(line_, { ...ctx, places, depth: depth + 1, cwd: state.cwd, env: [...state.env, ...head.variables], start: start_, vars });
           within.set(k, { prints: inner.prints });
           for (const e of inner) {
             if (e.type === 'verify') verifies.push({ ...e, at: k, inner: true });
@@ -325,12 +365,12 @@ export function commandEvents(line, ctx = {}) {
           // A here-document fed to a shell is a script: it proves nothing, and what it writes is written.
           if (SHELLS.has(seg.name)) {
             construct = true;
-            write(commandEvents(text, { ...ctx, places, depth: depth + 1, cwd: state.cwd }).filter((e) => e.type === 'write'));
+            write(commandEvents(text, { ...ctx, places, depth: depth + 1, cwd: state.cwd, vars: null }).filter((e) => e.type === 'write'));
           }
           about.set(k, { cwd: state.cwd, script: text });
           // Fed to an interpreter it may write files; an unquoted one runs its substitutions wherever it goes.
-          if (INTERPRETERS.has(seg.name)) write(scriptTargets(seg.name, text).map((f) => (!literal && typeof f === 'string' && f.includes('$') ? UNKNOWN_FILE : f)));
-          if (!literal && /\$\(|`/.test(text)) write(substitutionWrites(text, { ...ctx, places, depth: depth + 1, cwd: state.cwd }));
+          if (INTERPRETERS.has(seg.name)) write(scriptTargets(seg.name, text, argvOf(seg, known(seg.args), true)).map((f) => (typeof f === 'string' && f.includes('$') ? UNKNOWN_FILE : f)));
+          if (!literal && /\$\(|`/.test(text)) write(substitutionWrites(text, { ...ctx, places, depth: depth + 1, cwd: state.cwd, vars: state.vars }));
         }
         if (shell === 'powershell' && ws.some((w) => DOTNET_WRITE.test(w))) write([UNKNOWN_FILE]);
         if (head.replaces) construct = true; // `exec cmd`: the shell ends with it
@@ -346,17 +386,18 @@ export function commandEvents(line, ctx = {}) {
         if (SETTERS.has(seg.name) || (!seg.name && head.variables.length)) {
           const set = SETTERS.has(seg.name) ? seg.args.filter((a) => !a.startsWith('-')).map((a) => [a.slice(0, a.indexOf('=')), a.slice(a.indexOf('=') + 1)]).filter(([n]) => n) : head.variables;
           state.env = [...state.env, ...set];
+          state.vars = assign(state.vars, set, settled, defines || pipeline.before === '&&');
           for (const [n, v] of set) { if (KEEPS_CODE.test(v)) codes.add(n); else codes.delete(n); }
           continue;
         }
         if (CD.has(seg.name) || seg.name === 'popd') {
           if (k !== pipeline.segs.at(-1)) continue; // `cd web | true`: a command of a pipeline moves a shell of its own
-          state.cwd = certain ? changeTo(seg, state.cwd, home) : null;
+          state.cwd = certain ? changeTo({ ...seg, args: known(seg.args) }, state.cwd, home) : null;
           if (state.cwd !== null && isDirectory(state.cwd)) sure.add(k);
           continue;
         }
         if (ws[0].startsWith(GROUP) && plain.groups[ws[0].slice(GROUP.length)] !== undefined) {
-          enter(plain.groups[ws[0].slice(GROUP.length)], { errexit: state.errexit, pipefail: state.pipefail });
+          enter(plain.groups[ws[0].slice(GROUP.length)], { errexit: state.errexit, pipefail: state.pipefail }, state.vars);
           write(seg.found);
           continue;
         }
@@ -371,7 +412,7 @@ export function commandEvents(line, ctx = {}) {
           const env = [...state.env, ...head.variables];
           // `npm --prefix web test`, `make -C native test`: the tool goes there itself.
           const dirs = seg.args.map((a, n) => { const m = AWAY.exec(a); return m ? m[1] ?? seg.args[n + 1] : null; })
-            .filter((v) => typeof v === 'string').map((v) => changeTo({ name: 'cd', args: [v] }, state.cwd, home));
+            .filter((v) => typeof v === 'string').map((v) => changeTo({ name: 'cd', args: known([v]) }, state.cwd, home));
           const place = dirs.map(outOfPlace).find(Boolean) ?? outOfPlace(state.cwd);
           const envFlaw = env.length ? environmentFlaw(env, seg.args, seg.name, { data, places, cwd: state.cwd }) : null;
           const flaw = envFlaw === 'rewired' || envFlaw === 'neutral' ? envFlaw : v.flaw === 'neutral' || v.flaw === 'rewired' ? v.flaw : v.flaw ?? envFlaw;
@@ -388,31 +429,35 @@ export function commandEvents(line, ctx = {}) {
           });
           continue;
         }
-        const w = writesOf(seg, state, data);
+        const w = writesOf(withoutDir(seg), state, data, known);
         softWrite = softWrite || w.soft;
-        const at = seg.name === 'git' && seg.args[0] === '-C' && seg.args[1] ? changeTo({ name: 'cd', args: [seg.args[1]] }, state.cwd, home) : state.cwd;
-        write(w.files, w.files.includes(UNKNOWN_HERE) ? at : state.cwd);
+        const at = seg.name === 'git' && seg.args[0] === '-C' && seg.args[1] ? changeTo({ name: 'cd', args: known([seg.args[1]]) }, state.cwd, home) : state.cwd;
+        for (const f of w.files) write([f], seg.found.includes(f) ? state.cwd : at);
       }
       if (!verifies.length) { pushWrites(written, softWrite); continue; }
       // `eslint --fix` is a lint run and an edit: the edit comes first, so an earlier test run is stale.
       if (verifies.some((v) => v.rewrites)) pushWrites([{ file: UNKNOWN_HERE, cwd: state.cwd }], false);
       const guarded = lists.slice(0, l).some((x) => x.pipelines.some((y) => y.before === '||'));
-      const outer = construct ? null : startOf(lists, { l, p }, { segs, sure, errexit: state.errexit, guarded });
+      const unclear = (k) => construct || k >= lost || inside.has(k);
+      const outer = pipeline.segs.some(unclear) ? null : startOf(lists, { l, p }, { segs, sure, errexit: state.errexit, guarded });
       for (const v of verifies) {
-        const own = construct ? 'construct' : listReason(lists, l, p, v.at, segs, state);
+        const own = unclear(v.at) ? 'construct' : listReason(lists, l, p, v.at, segs, state) ?? (compound || lost < segs.length ? 'construct' : null);
         const by = v.inner ? v.maskedBy ?? own : v.hidden ?? own;
         const { at, hidden, inner, rewrites, log, ...rest } = v;
         const event = { ...rest, type: 'verify', masked: by !== null, maskedBy: by, started: inner ? startWithin(v.started, outer, own === null) : outer, shown: inner ? v.shown : null };
         events.push(event);
         if (v.kind === 'test') kinds.set(at, 'test');
-        if (v.kind === 'test' && v.flaw === null) testRuns.push({ event, at, inner, log: inner ? null : log });
+        if (v.kind === 'test' && v.flaw === null) testRuns.push({ event, at, inner, log: inner ? null : log, clear: !unclear(v.at) });
       }
       // What the same pipeline wrote ran beside the check, so it comes after it; the check's own log is output, not an edit.
       pushWrites(written.filter(({ file: w }) => typeof w !== 'string' || !(isNonCode(w, data) || (OUTPUT_FILE.test(w) && !BUILD_READS.test(toPosix(w))))), softWrite);
     }
   }
   /** Can the command at `k`, which is not the test run, print a summary? */
-  const prints = (k, first) => {
+  const logs = new Map(segments.map((ws, k) => [outputFile(ws), k]).filter(([file]) => typeof file === 'string'));
+  const prints = (k, first, asWritten = false) => {
+    if (!asWritten && typeof outputFile(segments[k]) === 'string') return false; // it prints to a file
+    if (k >= lost && rewires(k)) return true;
     if (within.has(k)) return kinds.get(k) === 'test' || within.get(k).prints;
     if (kinds.has(k)) return kinds.get(k) === 'test';
     const { cwd, script } = about.get(k) ?? { cwd: null, script: null };
@@ -422,8 +467,13 @@ export function commandEvents(line, ctx = {}) {
   // `… | grep fail` ends with 1 when nothing matched: that status is about the filter, not about a failure.
   const endsInMatch = MATCHERS.has(segs.at(-1).name);
   if (endsInMatch) for (const e of events) if (e.type === 'verify') e.endsInMatch = true;
-  for (const { event, at, inner, log } of testRuns) {
-    const shown = construct || log === undefined ? null : shownOutput(lists, segs, at, prints, log);
+  const named = (k) => segs[k].name === '' || SETTERS.has(segs[k].name) || segs[k].name === 'read';
+  for (const { event, at, inner, log, clear } of testRuns) {
+    // `$S/t.log` is the same file only while S is not set again.
+    const moved = typeof log === 'string' && log.includes('$') && segs.some((_, k) => k > at && named(k));
+    const shown = construct || !clear || log === undefined || moved ? null : shownOutput(lists, segs, at, prints, log, logs);
+    const last = lists.findIndex((list) => list.pipelines.some((x) => x.segs.includes(at)));
+    event.alone = shown !== null && !segs.some((sg, k) => k > at && !QUIET.has(sg.name) && !lists[last].pipelines.some((x) => x.segs.includes(at) && x.segs.includes(k)));
     event.shown = shown === null || (inner && event.shown === null) ? null : shown === 'part' || event.shown === 'part' ? 'part' : 'end';
   }
   // A substitution runs before its command; where that falls among the checks is not read, so its writes come last.
@@ -431,8 +481,8 @@ export function commandEvents(line, ctx = {}) {
   const owners = lists.flatMap((list, l) => list.pipelines.flatMap(({ segs: own }, p) => own.flatMap((k) => segments[k].flatMap((w) => [...w].filter((c) => c === SUBST).map(() => ({ l, p }))))));
   const later = [];
   plain.inner.forEach((text, n) => {
-    const outer = construct || owners.length !== plain.inner.length ? null : startOf(lists, owners[n], { segs, sure, errexit: state.errexit, guarded: true });
-    for (const e of commandEvents(text, { ...ctx, places, depth: depth + 1, cwd: state.cwd, env: state.env.filter(([, v]) => !v.includes(SUBST)) })) {
+    const outer = construct || lost < segs.length || compound || owners.length !== plain.inner.length ? null : startOf(lists, owners[n], { segs, sure, errexit: state.errexit, guarded: true });
+    for (const e of commandEvents(text, { ...ctx, places, depth: depth + 1, cwd: state.cwd, env: state.env.filter(([, v]) => !v.includes(SUBST)), vars: state.vars })) {
       if (e.type === 'write') later.push(e);
       else events.push({ ...e, masked: true, maskedBy: e.maskedBy && e.maskedBy !== 'list' ? e.maskedBy : 'construct', started: startWithin(e.started, outer, false), shown: null });
     }
