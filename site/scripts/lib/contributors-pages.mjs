@@ -19,7 +19,7 @@ function person(p, data, L) {
 }
 
 const people = (data, L) => data.people.map((p) => person(p, data, L)).join('\n');
-const automations = (data) => data.automations.map((a) => `- ${link(a.github.replace(/[[\]]/g, '\\$&'), a.profile)}`).join('\n');
+const automations = (data) => data.automations.map((a) => `- ${link(a.github.replace(/[\\[\]]/g, '\\$&'), a.profile)}`).join('\n');
 
 const head = (title, description, data) => `---
 title: ${JSON.stringify(title)}
