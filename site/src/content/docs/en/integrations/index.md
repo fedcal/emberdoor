@@ -10,6 +10,16 @@ New here? First [add Foundry to your existing project](/foundry/en/integrations/
 
 Foundry is an independent project. It is not an official product of, or endorsed by, any provider named here. This page is generated from `plugins/foundry-core/data/integrations.json`; do not edit it by hand.
 
+## Words used here
+
+- Kernel: foundry-core, the plugin every other one builds on.
+- Gate: a check that runs before an action and can ask you or stop it.
+- Doctor: the command that checks the installation (foundry doctor).
+- Scope: in Claude Code, where a plugin is installed; on a platform, one permission of a token.
+- Headless: Claude Code run without its interface, with `claude -p`.
+- Normalise: put items from different trackers in one common shape.
+- Dry run: print what would be done, without doing it.
+
 ## What connects to what
 
 | Platform | Connects through | What Foundry does today |
@@ -36,11 +46,12 @@ These do not exist yet. There are no steps to follow. See the [roadmap](/foundry
 
 ## Which calls Foundry asks about
 
-Foundry's connector gate asks you to confirm a call only when the call goes through an MCP tool (a name starting with `mcp__`). It works once the project has a `.foundry` folder. [connector](/foundry/en/reference/gates/connector/).
+Foundry's connector gate asks you to confirm a call only when the call goes through an MCP tool (a name starting with `mcp__`). [connector](/foundry/en/reference/gates/connector/).
 
+- The gate works once the project has a `.foundry` folder, and only while it is on: enforcement set to off, or connectors.gate set to false, switches it off.
 - Commands run with gh, glab or curl are not seen by the connector gate. Claude Code's own permission settings decide whether you are asked. Most of Foundry's platform instructions use these commands.
 - Some read-only tools are asked about too, because the gate decides from the tool's name. Some actions that cannot be undone are labelled only as outward; they are still asked. Issue #303 tracks both.
-- In headless mode (`claude -p`) a confirmation cannot be shown, so the call is denied.
+- In headless mode (`claude -p`) a confirmation cannot be shown, so by default the call is denied. A permission host or a PermissionRequest hook can approve it; the bypassPermissions mode was not measured.
 
 Examples of MCP tool names and how the gate classes them today:
 
@@ -60,11 +71,14 @@ Examples of MCP tool names and how the gate classes them today:
 
 - Never paste a token in a chat, in a file tracked by git, or in a command line.
 - For a command-line tool (gh, glab), use its login: by default it keeps the credential in your operating system's credential store.
-- For a token read from an environment variable, type it at a hidden prompt in the terminal from which you then start Claude Code. It lasts until you close that terminal.
+- For a token read from an environment variable, type it at a hidden prompt in the terminal from which you then start Claude Code. It lasts until you close that terminal. Your shell history keeps the command, not the value.
 - Claude Code also reads variables from the env key of `~/.claude/settings.json`, your personal file. The value is stored there as plain text. Never put a token in the project's `.claude/settings.json`, which is shared.
-- Every command Claude runs in that terminal can read the variable. Give the token the smallest permissions and a short life.
+- Claude Code starts its commands, hooks and local MCP servers with your environment, so all of them can read the variable. The gh and glab logins can be used by any command, in any project and any terminal, until you revoke them.
+- Nothing in Foundry's hooks stops a command from printing a token. Once printed, it is part of the conversation: revoke it.
+- If you set `CLAUDE_CODE_SUBPROCESS_ENV_SCRUB=1`, Claude Code removes credentials from the environment of the commands it starts, and the guides that use a variable then fail. It leaves GitHub tokens in place.
+- Smallest permissions and a short life for every token.
 
-Source: [Claude Code: environment variables](https://code.claude.com/docs/en/env-vars), [PowerShell: Read-Host](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/read-host), [GitHub CLI: gh auth login](https://cli.github.com/manual/gh_auth_login), [GitLab CLI: glab auth login](https://docs.gitlab.com/cli/auth/login/).
+Source: [Claude Code: environment variables](https://code.claude.com/docs/en/env-vars), [Claude Code: hooks](https://code.claude.com/docs/en/hooks), [GitHub CLI: gh auth login](https://cli.github.com/manual/gh_auth_login), [GitLab CLI: glab auth login](https://docs.gitlab.com/cli/auth/login/), [PowerShell: Read-Host](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/read-host).
 
 ## Who pays
 

@@ -34,6 +34,9 @@ the new code, while this executes.
 
 ## Step 1 — Establish the ground truth
 
+Connect by service name, never with an address that holds a password: see
+`${CLAUDE_PLUGIN_ROOT}/references/postgres-connection.md`.
+
 ```bash
 # which tool, and where do files live?
 ls -d src/main/resources/db/migration src/main/resources/db/changelog 2>/dev/null
@@ -41,9 +44,9 @@ grep -rn 'flyway\|liquibase' pom.xml build.gradle build.gradle.kts gradle/libs.v
 # the last few migrations set the naming and versioning convention — copy it exactly
 ls -1 src/main/resources/db/migration 2>/dev/null | tail -5
 # server major (lock behaviour of specific ALTERs differs across majors)
-psql "$DATABASE_URL" -tAc "select current_setting('server_version_num')::int"
+psql service=app_dev -tAc "select current_setting('server_version_num')::int"
 # how big is the table, really?
-psql "$DATABASE_URL" -tAc "select n_live_tup, pg_size_pretty(pg_total_relation_size(relid)) from pg_stat_user_tables where relname='<table>'"
+psql service=app_dev -tAc "select n_live_tup, pg_size_pretty(pg_total_relation_size(relid)) from pg_stat_user_tables where relname='<table>'"
 # deployment model — rolling? how many replicas? read replicas in use?
 ```
 
@@ -191,7 +194,7 @@ disk first: rewriting rows doubles the table's space until vacuum reclaims it.
 ./mvnw -q test -Dtest='*MigrationIT'
 
 # B. from the CURRENT production schema — proves it applies to what actually exists
-pg_dump --schema-only --no-owner --no-privileges "$PROD_READONLY_URL" > /tmp/prod-schema.sql
+pg_dump --schema-only --no-owner --no-privileges service=prod_readonly > /tmp/prod-schema.sql
 ```
 
 Rehearsal test to add (details in `references/rehearsal-test.md`):

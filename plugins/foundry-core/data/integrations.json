@@ -201,6 +201,71 @@
       "url": "https://linear.app/pricing",
       "title": "Linear: pricing",
       "read": "2026-12-24"
+    },
+    "cc-hooks": {
+      "url": "https://code.claude.com/docs/en/hooks",
+      "title": "Claude Code: hooks",
+      "read": "2026-12-24"
+    },
+    "ps-irm": {
+      "url": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/invoke-restmethod",
+      "title": "PowerShell: Invoke-RestMethod",
+      "read": "2026-12-24"
+    },
+    "gh-install-win": {
+      "url": "https://github.com/cli/cli/blob/trunk/docs/install_windows.md",
+      "title": "GitHub CLI: install on Windows",
+      "read": "2026-12-24"
+    },
+    "gh-env": {
+      "url": "https://cli.github.com/manual/gh_help_environment",
+      "title": "gh help environment",
+      "read": "2026-12-24"
+    },
+    "gh-scopes": {
+      "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/scopes-for-oauth-apps",
+      "title": "GitHub: scopes for OAuth apps",
+      "read": "2026-12-24"
+    },
+    "gh-pat": {
+      "url": "https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens",
+      "title": "GitHub: personal access tokens",
+      "read": "2026-12-24"
+    },
+    "gh-fg": {
+      "url": "https://docs.github.com/en/rest/authentication/permissions-required-for-fine-grained-personal-access-tokens",
+      "title": "GitHub: permissions for fine-grained tokens",
+      "read": "2026-12-24"
+    },
+    "gh-2106": {
+      "url": "https://github.com/cli/cli/releases/tag/v2.106.0",
+      "title": "GitHub CLI 2.106.0 release notes",
+      "read": "2026-12-24"
+    },
+    "gh-2108": {
+      "url": "https://github.com/cli/cli/releases/tag/v2.108.0",
+      "title": "GitHub CLI 2.108.0 release notes",
+      "read": "2026-12-24"
+    },
+    "jira-anon": {
+      "url": "https://support.atlassian.com/jira/kb/jira-cloud-jql-search-rest-api-returns-200-ok-without-api-token",
+      "title": "Atlassian: search returns 200 without a token",
+      "read": "2026-12-24"
+    },
+    "jira-97088": {
+      "url": "https://jira.atlassian.com/browse/JRACLOUD-97088",
+      "title": "JRACLOUD-97088: wrong token, 200 and no issues",
+      "read": "2026-12-24"
+    },
+    "glab-install": {
+      "url": "https://gitlab.com/gitlab-org/cli/-/blob/main/docs/installation_options.md",
+      "title": "glab: installation options",
+      "read": "2026-12-24"
+    },
+    "gl-oauth": {
+      "url": "https://docs.gitlab.com/integration/oauth_provider/",
+      "title": "GitLab: OAuth applications",
+      "read": "2026-12-24"
     }
   },
   "common": {
@@ -219,7 +284,7 @@
       },
       {
         "en": "What a command prints or a tool returns becomes part of the conversation, so it is sent to the service that runs the Claude model. Do not read into a session data that may not go there.",
-        "it": "Ciò che un comando stampa o uno strumento restituisce entra nella conversazione, quindi viene inviato al servizio che esegue il modello Claude. Non leggere in sessione dati che non possono arrivarci."
+        "it": "Ciò che un comando stampa o uno strumento restituisce entra nella conversazione, quindi viene inviato al servizio che esegue il modello Claude. Non leggere in sessione dati che non devono arrivarci."
       }
     ],
     "secrets": [
@@ -232,30 +297,47 @@
         "it": "Per uno strumento a riga di comando (gh, glab), usa il suo login: in modo predefinito conserva la credenziale nell'archivio credenziali del sistema operativo."
       },
       {
-        "en": "For a token read from an environment variable, type it at a hidden prompt in the terminal from which you then start Claude Code. It lasts until you close that terminal.",
-        "it": "Per un token letto da una variabile d'ambiente, digitalo a un prompt nascosto nel terminale da cui poi avvii Claude Code. Dura fino alla chiusura del terminale."
+        "en": "For a token read from an environment variable, type it at a hidden prompt in the terminal from which you then start Claude Code. It lasts until you close that terminal. Your shell history keeps the command, not the value.",
+        "it": "Per un token letto da una variabile d'ambiente, digitalo a un prompt nascosto nel terminale da cui poi avvii Claude Code. Dura finché non chiudi quel terminale. La cronologia della shell conserva il comando, non il valore."
       },
       {
         "en": "Claude Code also reads variables from the env key of ~/.claude/settings.json, your personal file. The value is stored there as plain text. Never put a token in the project's .claude/settings.json, which is shared.",
         "it": "Claude Code legge variabili anche dalla chiave env di ~/.claude/settings.json, il tuo file personale. Il valore vi resta in chiaro. Non mettere mai un token in .claude/settings.json del progetto, che è condiviso."
       },
       {
-        "en": "Every command Claude runs in that terminal can read the variable. Give the token the smallest permissions and a short life.",
-        "it": "Ogni comando che Claude esegue in quel terminale può leggere la variabile. Dai al token i permessi minimi e una durata breve."
+        "en": "Claude Code starts its commands, hooks and local MCP servers with your environment, so all of them can read the variable. The gh and glab logins can be used by any command, in any project and any terminal, until you revoke them.",
+        "it": "Claude Code avvia comandi, hook e server MCP locali con il tuo ambiente, quindi tutti possono leggere la variabile. Gli accessi di gh e glab sono usabili da qualsiasi comando, in ogni progetto e terminale, finché non li revochi."
+      },
+      {
+        "en": "Nothing in Foundry's hooks stops a command from printing a token. Once printed, it is part of the conversation: revoke it.",
+        "it": "Nessun hook di Foundry impedisce a un comando di stampare un token. Una volta stampato, fa parte della conversazione: revocalo."
+      },
+      {
+        "en": "If you set CLAUDE_CODE_SUBPROCESS_ENV_SCRUB=1, Claude Code removes credentials from the environment of the commands it starts, and the guides that use a variable then fail. It leaves GitHub tokens in place.",
+        "it": "Se imposti CLAUDE_CODE_SUBPROCESS_ENV_SCRUB=1, Claude Code toglie le credenziali dall'ambiente dei comandi che avvia, e le guide che usano una variabile non funzionano. I token GitHub restano."
+      },
+      {
+        "en": "Smallest permissions and a short life for every token.",
+        "it": "Permessi minimi e vita breve per ogni token."
       }
     ],
     "secretSources": [
       "cc-env",
-      "ps-readhost",
+      "cc-hooks",
       "gh-login",
-      "glab-login"
+      "glab-login",
+      "ps-readhost"
     ],
     "gate": {
       "intro": {
-        "en": "Foundry's connector gate asks you to confirm a call only when the call goes through an MCP tool (a name starting with mcp__). It works once the project has a .foundry folder.",
+        "en": "Foundry's connector gate asks you to confirm a call only when the call goes through an MCP tool (a name starting with mcp__).",
         "it": "Il gate dei connettori di Foundry chiede conferma solo quando la chiamata passa da uno strumento MCP (un nome che inizia con mcp__). Funziona quando il progetto ha la cartella .foundry."
       },
       "limits": [
+        {
+          "en": "The gate works once the project has a .foundry folder, and only while it is on: enforcement set to off, or connectors.gate set to false, switches it off.",
+          "it": "Il gate funziona quando il progetto ha una cartella .foundry, e solo finché è acceso: enforcement impostato a off, o connectors.gate a false, lo spegne."
+        },
         {
           "en": "Commands run with gh, glab or curl are not seen by the connector gate. Claude Code's own permission settings decide whether you are asked. Most of Foundry's platform instructions use these commands.",
           "it": "I comandi eseguiti con gh, glab o curl non passano dal gate dei connettori. Se ti viene chiesta conferma dipende dai permessi di Claude Code. La maggior parte delle istruzioni di Foundry per le piattaforme usa questi comandi."
@@ -265,8 +347,8 @@
           "it": "Il gate chiede conferma anche per alcuni strumenti di sola lettura, perché decide in base al nome. Alcune azioni non annullabili sono etichettate solo come outward, ma la conferma viene chiesta. La issue #303 segue entrambi i casi."
         },
         {
-          "en": "In headless mode (claude -p) a confirmation cannot be shown, so the call is denied.",
-          "it": "In modalità headless (claude -p) la conferma non può comparire, quindi la chiamata viene negata."
+          "en": "In headless mode (claude -p) a confirmation cannot be shown, so by default the call is denied. A permission host or a PermissionRequest hook can approve it; the bypassPermissions mode was not measured.",
+          "it": "In modalità headless (claude -p) la conferma non può comparire, quindi per impostazione predefinita la chiamata è negata. Un host dei permessi o un hook PermissionRequest può approvarla; la modalità bypassPermissions non è stata misurata."
         }
       ],
       "examples": [
@@ -307,7 +389,48 @@
           "class": "outward"
         }
       ]
-    }
+    },
+    "plugins": {
+      "intro": {
+        "en": "Foundry added to your project, with these plugins installed and enabled. Each installs switched off until you enable it.",
+        "it": "Foundry aggiunto al tuo progetto, con questi plugin installati e abilitati. Ognuno si installa spento finché non lo abiliti."
+      },
+      "see": {
+        "en": "To see that they are there, run the last line in a terminal: each plugin must be listed as enabled.",
+        "it": "Per vedere che ci sono, esegui l'ultima riga in un terminale: ogni plugin deve risultare abilitato."
+      },
+      "check": "claude plugin list"
+    },
+    "glossary": [
+      {
+        "en": "Kernel: foundry-core, the plugin every other one builds on.",
+        "it": "Kernel: foundry-core, il plugin su cui si basano tutti gli altri."
+      },
+      {
+        "en": "Gate: a check that runs before an action and can ask you or stop it.",
+        "it": "Gate: un controllo che gira prima di un'azione e può chiederti conferma o fermarla."
+      },
+      {
+        "en": "Doctor: the command that checks the installation (foundry doctor).",
+        "it": "Doctor: il comando che controlla l'installazione (foundry doctor)."
+      },
+      {
+        "en": "Scope: in Claude Code, where a plugin is installed; on a platform, one permission of a token.",
+        "it": "Scope: in Claude Code, dove è installato un plugin; su una piattaforma, un singolo permesso di un token."
+      },
+      {
+        "en": "Headless: Claude Code run without its interface, with claude -p.",
+        "it": "Headless: Claude Code eseguito senza interfaccia, con claude -p."
+      },
+      {
+        "en": "Normalise: put items from different trackers in one common shape.",
+        "it": "Normalizzare: portare gli elementi di tracker diversi in una forma comune."
+      },
+      {
+        "en": "Dry run: print what would be done, without doing it.",
+        "it": "Dry run (simulazione): stampare cosa verrebbe fatto, senza farlo."
+      }
+    ]
   },
   "existingProject": {
     "title": {
@@ -339,7 +462,10 @@
           "it": "Apri un terminale nella cartella del progetto e avvia Claude Code."
         },
         "commands": [
-          "claude"
+          {
+            "run": "claude",
+            "where": "terminal"
+          }
         ]
       },
       {
@@ -348,7 +474,10 @@
           "it": "Aggiungi il marketplace di Foundry."
         },
         "commands": [
-          "/plugin marketplace add fedcal/foundry"
+          {
+            "run": "/plugin marketplace add fedcal/foundry",
+            "where": "claude"
+          }
         ],
         "sources": [
           "cc-plugins"
@@ -360,7 +489,10 @@
           "it": "Installa il kernel. Scritto così viene installato per te, in tutti i tuoi progetti (Claude Code 2.1.339 o successivo). Per un altro ambito scrivi /plugin install foundry-core e sceglilo nel pannello."
         },
         "commands": [
-          "/plugin install foundry-core@foundry"
+          {
+            "run": "/plugin install foundry-core@foundry",
+            "where": "claude"
+          }
         ],
         "sources": [
           "cc-plugins"
@@ -372,8 +504,14 @@
           "it": "Per le istruzioni su tracker e Slack installa il plugin PMO e abilitalo."
         },
         "commands": [
-          "/plugin install foundry-pmo@foundry",
-          "/plugin enable foundry-pmo@foundry"
+          {
+            "run": "/plugin install foundry-pmo@foundry",
+            "where": "claude"
+          },
+          {
+            "run": "/plugin enable foundry-pmo@foundry",
+            "where": "claude"
+          }
         ],
         "sources": [
           "cc-plugins"
@@ -381,11 +519,14 @@
       },
       {
         "text": {
-          "en": "Load the new plugins.",
-          "it": "Carica i nuovi plugin."
+          "en": "Load the new plugins. If Claude Code warns and leaves them pending, run /reload-plugins --force, which costs one uncached request.",
+          "it": "Carica i nuovi plugin. Se Claude Code avvisa e li lascia in sospeso, esegui /reload-plugins --force, che costa una richiesta non in cache."
         },
         "commands": [
-          "/reload-plugins"
+          {
+            "run": "/reload-plugins",
+            "where": "claude"
+          }
         ],
         "sources": [
           "cc-plugins"
@@ -393,11 +534,14 @@
       },
       {
         "text": {
-          "en": "Create the project's state. The skill looks at your project, creates the .foundry folder and asks you how strict the gates must be. Read each change it proposes to CLAUDE.md and .claude/settings.json before accepting it.",
-          "it": "Crea lo stato del progetto. La skill osserva il progetto, crea la cartella .foundry e ti chiede quanto devono essere severi i gate. Leggi ogni modifica che propone a CLAUDE.md e .claude/settings.json prima di accettarla."
+          "en": "Create the project's state. The skill looks at your project, creates the .foundry folder and asks you how strict the gates must be. Read each change it proposes to CLAUDE.md and .claude/settings.json before accepting it. It writes Foundry into the shared .claude/settings.json: once you commit that file, the plugins are enabled for your colleagues too.",
+          "it": "Crea lo stato del progetto. La skill osserva il progetto, crea la cartella .foundry e ti chiede quanto devono essere severi i gate. Leggi ogni modifica che propone a CLAUDE.md e .claude/settings.json prima di accettarla. Scrive Foundry nel file condiviso .claude/settings.json: una volta fatto il commit, i plugin risultano abilitati anche per i colleghi."
         },
         "commands": [
-          "/foundry-core:foundry-init"
+          {
+            "run": "/foundry-core:foundry-init",
+            "where": "claude"
+          }
         ]
       }
     ],
@@ -414,12 +558,18 @@
     "remove": [
       {
         "text": {
-          "en": "Uninstall the plugins.",
-          "it": "Disinstalla i plugin."
+          "en": "Uninstall the plugins. If the shared .claude/settings.json turns one on, Claude Code asks: \"Disable for me\" switches it off only for you, \"Uninstall for everyone\" removes it from that file for the whole project.",
+          "it": "Disinstalla i plugin. Se il file condiviso .claude/settings.json ne abilita uno, Claude Code chiede: \"Disable for me\" lo spegne solo per te, \"Uninstall for everyone\" lo toglie dal file per tutto il progetto."
         },
         "commands": [
-          "/plugin uninstall foundry-pmo@foundry",
-          "/plugin uninstall foundry-core@foundry"
+          {
+            "run": "/plugin uninstall foundry-pmo@foundry",
+            "where": "claude"
+          },
+          {
+            "run": "/plugin uninstall foundry-core@foundry",
+            "where": "claude"
+          }
         ],
         "sources": [
           "cc-plugins"
@@ -430,6 +580,21 @@
           "en": "Delete the .foundry folder if you no longer want the project's memory, and remove what Foundry added to CLAUDE.md, .gitignore and .claude/settings.json.",
           "it": "Elimina la cartella .foundry se non vuoi più la memoria del progetto, e rimuovi ciò che Foundry ha aggiunto a CLAUDE.md, .gitignore e .claude/settings.json."
         }
+      },
+      {
+        "text": {
+          "en": "If you no longer use any Foundry plugin, remove the marketplace.",
+          "it": "Se non usi più nessun plugin Foundry, rimuovi il marketplace."
+        },
+        "commands": [
+          {
+            "run": "/plugin marketplace remove foundry",
+            "where": "claude"
+          }
+        ],
+        "sources": [
+          "cc-plugins"
+        ]
       }
     ],
     "unverified": [
@@ -461,7 +626,7 @@
           "kind": "CLI",
           "text": {
             "en": "gh, signed in with your own GitHub account.",
-            "it": "gh, con l'accesso al tuo account GitHub."
+            "it": "gh, collegato al tuo account GitHub."
           }
         }
       ],
@@ -499,8 +664,8 @@
           "it": "Un account GitHub con accesso al repository."
         },
         {
-          "en": "The gh tool installed (see cli.github.com).",
-          "it": "Lo strumento gh installato (vedi cli.github.com)."
+          "en": "The gh tool: see cli.github.com, or on Windows winget install --id GitHub.cli. To see that it is there: gh --version.",
+          "it": "Lo strumento gh: vedi cli.github.com, oppure su Windows winget install --id GitHub.cli. Per vedere che c'è: gh --version."
         },
         {
           "en": "The admin role on the repository, only if Foundry should set branch rules.",
@@ -511,9 +676,13 @@
         {
           "name": "repo",
           "why": {
-            "en": "Read and write issues, labels and milestones. gh asks for it as a minimum.",
-            "it": "Leggere e scrivere issue, etichette e milestone. gh lo richiede come minimo."
-          }
+            "en": "gh requires it. It is far more than issues: full read and write access to every public and private repository you can reach, code included, plus collaborators and webhooks, and organisation resources. Foundry needs only a part of it, and gh cannot remove it.",
+            "it": "gh lo richiede. Va molto oltre le issue: accesso completo in lettura e scrittura a tutti i repository pubblici e privati che raggiungi, codice incluso, più collaboratori e webhook, e risorse delle organizzazioni. Foundry ne usa solo una parte, e gh non può rimuoverlo."
+          },
+          "sources": [
+            "gh-scopes",
+            "gh-refresh"
+          ]
         },
         {
           "name": "read:org",
@@ -547,11 +716,26 @@
       "steps": [
         {
           "text": {
+            "en": "Open a terminal and go to your project folder: a new terminal opens elsewhere, where Foundry is not set up and its gates stay silent. Do the steps that follow in this same window.",
+            "it": "Apri un terminale e vai nella cartella del progetto: un terminale nuovo si apre altrove, dove Foundry non è configurato e i gate tacciono. Esegui i passaggi seguenti in questa stessa finestra."
+          },
+          "commands": [
+            {
+              "run": "cd \"/path/to/your/project\"",
+              "where": "terminal"
+            }
+          ]
+        },
+        {
+          "text": {
             "en": "In your own terminal, sign in. A browser opens; approve the request there. gh stores the token in the system credential store, or in a plain text file if none is available.",
             "it": "Nel tuo terminale accedi. Si apre un browser: approva lì la richiesta. gh conserva il token nell'archivio credenziali di sistema, o in un file di testo se non è disponibile."
           },
           "commands": [
-            "gh auth login"
+            {
+              "run": "gh auth login",
+              "where": "terminal"
+            }
           ],
           "sources": [
             "gh-login"
@@ -563,7 +747,10 @@
             "it": "Solo se usi le board Projects, aggiungi quel permesso."
           },
           "commands": [
-            "gh auth refresh --scopes project"
+            {
+              "run": "gh auth refresh --scopes project",
+              "where": "terminal"
+            }
           ],
           "sources": [
             "gh-refresh"
@@ -571,17 +758,62 @@
         },
         {
           "text": {
-            "en": "Start Claude Code in the project and ask for the operation you want, for example a dry run of the repository setup.",
-            "it": "Avvia Claude Code nel progetto e chiedi l'operazione, per esempio una simulazione dell'impostazione del repository."
+            "en": "To give less: instead of signing in, create a fine-grained token in GitHub (Settings, Developer settings, Personal access tokens, Fine-grained tokens, Generate new token) for this one repository, with a short expiry, Issues read and write, and Administration read and write only for branch rules. gh reads it from GH_TOKEN. It covers Projects only for organisation projects. Not tried with Foundry.",
+            "it": "Per dare meno: invece di accedere, crea in GitHub un token fine-grained (Settings, Developer settings, Personal access tokens, Fine-grained tokens, Generate new token) per questo solo repository, con scadenza breve, Issues in lettura e scrittura e Administration in lettura e scrittura solo per le regole sui branch. gh lo legge da GH_TOKEN. Copre Projects solo per i progetti di un'organizzazione. Non provato con Foundry."
           },
           "commands": [
-            "/foundry-pmo:github-setup --dry-run"
+            {
+              "run": "read -rs GH_TOKEN && export GH_TOKEN",
+              "where": "terminal",
+              "os": "unix"
+            },
+            {
+              "run": "$env:GH_TOKEN = Read-Host -MaskInput",
+              "where": "powershell",
+              "os": "windows"
+            }
+          ],
+          "sources": [
+            "gh-env",
+            "gh-login",
+            "gh-pat",
+            "gh-fg"
+          ]
+        },
+        {
+          "text": {
+            "en": "Check the connection now, in this window and before starting Claude Code.",
+            "it": "Controlla ora il collegamento, in questa finestra e prima di avviare Claude Code."
+          },
+          "check": true
+        },
+        {
+          "text": {
+            "en": "Start Claude Code from this window and ask for the operation you want: here a dry run of the repository setup, or the triage of open items.",
+            "it": "Avvia Claude Code da questa finestra e chiedi l'operazione: qui una simulazione dell'impostazione del repository, o lo smistamento degli elementi aperti."
+          },
+          "commands": [
+            {
+              "run": "claude",
+              "where": "terminal"
+            },
+            {
+              "run": "/foundry-pmo:github-setup --dry-run",
+              "where": "claude"
+            },
+            {
+              "run": "/foundry-oss:triage-inbox",
+              "where": "claude"
+            }
           ]
         }
       ],
       "verify": {
         "commands": [
-          "gh auth status"
+          {
+            "run": "gh auth status",
+            "where": "terminal"
+          }
         ],
         "expect": {
           "en": "It lists the signed-in account for github.com and its authentication state, with no reported problem. If an account has a problem, the command exits with code 1.",
@@ -594,21 +826,42 @@
       "disconnect": [
         {
           "text": {
-            "en": "Sign out. By default this revokes the GitHub CLI token and removes it from your computer.",
-            "it": "Esci. In modo predefinito revoca il token di GitHub CLI e lo rimuove dal computer."
+            "en": "Sign out. From gh 2.106.0 this also revokes the token. An older version only removes it from your computer and it stays valid: check with gh --version and update first, or do the next step. From gh 2.108.0 a new sign-in gets a token that expires.",
+            "it": "Esci. Da gh 2.106.0 questo revoca anche il token. Una versione precedente lo rimuove solo dal computer e il token resta valido: controlla con gh --version e aggiorna prima, oppure fai il passaggio seguente. Da gh 2.108.0 un nuovo accesso riceve un token con scadenza."
           },
           "commands": [
-            "gh auth logout"
+            {
+              "run": "gh --version",
+              "where": "terminal"
+            },
+            {
+              "run": "gh auth logout",
+              "where": "terminal"
+            }
           ],
           "sources": [
-            "gh-logout"
+            "gh-logout",
+            "gh-2106",
+            "gh-2108"
           ]
         },
         {
           "text": {
-            "en": "To check on GitHub: profile picture, Settings, Applications, tab Authorized OAuth Apps, then Revoke next to GitHub CLI if it is still listed ([UNVERIFIED]: the name shown in the list).",
-            "it": "Per controllare su GitHub: immagine del profilo, Settings, Applications, scheda Authorized OAuth Apps, poi Revoke accanto a GitHub CLI se compare ancora ([UNVERIFIED]: il nome mostrato nell'elenco)."
+            "en": "Revoke on GitHub as well: profile picture, Settings, Applications, tab Authorized OAuth Apps, then Revoke next to GitHub CLI if it is still listed. If you made a fine-grained token, delete it under Developer settings and remove GH_TOKEN.",
+            "it": "Revoca anche su GitHub: immagine del profilo, Settings, Applications, scheda Authorized OAuth Apps, poi Revoke accanto a GitHub CLI se compare ancora. Se hai creato un token fine-grained, eliminalo in Developer settings e rimuovi GH_TOKEN."
           },
+          "commands": [
+            {
+              "run": "unset GH_TOKEN",
+              "where": "terminal",
+              "os": "unix"
+            },
+            {
+              "run": "Remove-Item Env:GH_TOKEN",
+              "where": "powershell",
+              "os": "windows"
+            }
+          ],
           "sources": [
             "gh-oauth"
           ]
@@ -621,8 +874,8 @@
             "it": "GitHub elenca i branch protetti tra le funzioni che il piano gratuito non ha sui repository privati. I ruleset hanno condizioni di piano proprie."
           },
           "unprotected": {
-            "en": "Without it, a private repository's main branch accepts direct pushes: nothing on GitHub forces a review or a passing check.",
-            "it": "Senza, il branch principale di un repository privato accetta push diretti: nulla su GitHub impone una revisione o un controllo superato."
+            "en": "A private repository's main branch accepts direct pushes: nothing on GitHub forces a review or a passing check.",
+            "it": "Il branch principale di un repository privato accetta push diretti: nulla su GitHub impone una revisione o un controllo superato."
           },
           "sources": [
             "gh-plans",
@@ -663,6 +916,16 @@
             "en": "You are not an admin of the repository, or the plan does not include the feature.",
             "it": "Non sei admin del repository, oppure il piano non include la funzione."
           }
+        },
+        {
+          "symptom": {
+            "en": "Any command Claude runs uses your GitHub login",
+            "it": "Qualsiasi comando di Claude usa il tuo accesso GitHub"
+          },
+          "fix": {
+            "en": "That is how gh works: the login serves every project, and gh auth token prints it. Sign out when you finish.",
+            "it": "gh funziona così: l'accesso vale per ogni progetto, e gh auth token lo stampa. Esci quando hai finito."
+          }
         }
       ],
       "sources": [
@@ -673,7 +936,14 @@
         "gh-oauth",
         "gh-branches",
         "gh-plans",
-        "gh-rulesets"
+        "gh-rulesets",
+        "gh-env",
+        "gh-scopes",
+        "gh-pat",
+        "gh-fg",
+        "gh-2106",
+        "gh-2108",
+        "gh-install-win"
       ],
       "unverified": [
         {
@@ -681,8 +951,48 @@
           "it": "Nessun passaggio è stato eseguito su un account reale: comandi e nomi dei menu vengono dalle fonti."
         },
         {
-          "en": "Which plan includes rulesets on a private personal repository: the two GitHub pages read do not state it for every account type.",
-          "it": "Quale piano includa i ruleset su un repository personale privato: le due pagine GitHub lette non lo dicono per ogni tipo di account."
+          "en": "The fine-grained token was not tried with gh or Foundry.",
+          "it": "Il token fine-grained non è stato provato con gh né con Foundry."
+        },
+        {
+          "en": "The PowerShell commands were not run on Windows.",
+          "it": "I comandi PowerShell non sono stati eseguiti su Windows."
+        }
+      ],
+      "plugins": [
+        {
+          "name": "foundry-pmo",
+          "commands": [
+            {
+              "run": "/plugin install foundry-pmo@foundry",
+              "where": "claude"
+            },
+            {
+              "run": "/plugin enable foundry-pmo@foundry",
+              "where": "claude"
+            },
+            {
+              "run": "/reload-plugins",
+              "where": "claude"
+            }
+          ]
+        },
+        {
+          "name": "foundry-oss",
+          "commands": [
+            {
+              "run": "/plugin install foundry-oss@foundry",
+              "where": "claude"
+            },
+            {
+              "run": "/plugin enable foundry-oss@foundry",
+              "where": "claude"
+            },
+            {
+              "run": "/reload-plugins",
+              "where": "claude"
+            }
+          ]
         }
       ]
     },
@@ -702,8 +1012,8 @@
         {
           "kind": "API",
           "text": {
-            "en": "Jira Cloud REST API, called with curl. This is what Foundry's instructions use.",
-            "it": "API REST di Jira Cloud, chiamata con curl. È ciò che usano le istruzioni di Foundry."
+            "en": "Jira Cloud REST API, called with curl, and by a Node script of Foundry's to read issues. This is what Foundry's instructions use.",
+            "it": "API REST di Jira Cloud, chiamata con curl e, per leggere le issue, da uno script Node di Foundry. È ciò che usano le istruzioni di Foundry."
           }
         },
         {
@@ -740,12 +1050,20 @@
       ],
       "prerequisites": [
         {
-          "en": "A Jira Cloud site and an account that can see the project.",
-          "it": "Un sito Jira Cloud e un account che vede il progetto."
+          "en": "A Jira Cloud site and an account that can see the project (Jira now calls a project a \"space\" on some pages). To see that it is there: open the project in the browser.",
+          "it": "Un sito Jira Cloud e un account che vede il progetto (in alcune pagine Jira ora chiama \"space\" il progetto). Per vedere che c'è: apri il progetto nel browser."
         },
         {
-          "en": "curl, and Claude Code started from the same terminal where you set the variables.",
-          "it": "curl, e Claude Code avviato dallo stesso terminale in cui imposti le variabili."
+          "en": "Node.js 22 or newer: Foundry reads the board through a script. To see that it is there: node --version.",
+          "it": "Node.js 22 o successivo: Foundry legge la board con uno script. Per vedere che c'è: node --version."
+        },
+        {
+          "en": "curl, which macOS and most Linux systems include. The Windows steps use PowerShell instead. To see that it is there: curl --version.",
+          "it": "curl, incluso in macOS e nella maggior parte dei sistemi Linux. I passaggi per Windows usano PowerShell. Per vedere che c'è: curl --version."
+        },
+        {
+          "en": "On Windows, PowerShell 7.1 or newer, needed to type the token unseen. To see that it is there: $PSVersionTable.PSVersion.",
+          "it": "Su Windows, PowerShell 7.1 o successivo, necessario per digitare il token senza mostrarlo. Per vedere che c'è: $PSVersionTable.PSVersion."
         },
         {
           "en": "Project administrator permission, only for configuration changes.",
@@ -778,8 +1096,8 @@
       "steps": [
         {
           "text": {
-            "en": "Open id.atlassian.com/manage-profile/security/api-tokens and choose Create API token with scopes. Give it a name and a short expiry (1 to 365 days), select Jira, select only the read scopes above ([UNVERIFIED]: that the screen lists them under these names), and create it. Copy it once.",
-            "it": "Apri id.atlassian.com/manage-profile/security/api-tokens e scegli Create API token with scopes. Dai un nome e una scadenza breve (da 1 a 365 giorni), seleziona Jira, seleziona solo gli scope di lettura qui sopra ([UNVERIFIED]: che la schermata li elenchi con questi nomi) e crealo. Copialo una volta."
+            "en": "Open id.atlassian.com/manage-profile/security/api-tokens and choose Create API token with scopes. Atlassian may first email you a one-time passcode. Give the token a name and a short expiry (1 to 365 days), select Jira, select the read scopes in the table above (the board ones only if you read boards or sprints), and create it. Copy it once.",
+            "it": "Apri id.atlassian.com/manage-profile/security/api-tokens e scegli Create API token with scopes. Atlassian può prima inviarti per email un codice monouso. Dai al token un nome e una scadenza breve (da 1 a 365 giorni), seleziona Jira, seleziona gli scope di lettura della tabella qui sopra (quelli delle board solo se leggi board o sprint) e crealo. Copialo una volta."
           },
           "sources": [
             "jira-tokens"
@@ -791,10 +1109,25 @@
             "it": "Trova il Cloud ID del sito: apri nel browser questo indirizzo con il nome del tuo sito. Restituisce un valore chiamato cloudId."
           },
           "commands": [
-            "https://your-site.atlassian.net/_edge/tenant_info"
+            {
+              "run": "https://your-site.atlassian.net/_edge/tenant_info",
+              "where": "browser"
+            }
           ],
           "sources": [
             "jira-cloudid"
+          ]
+        },
+        {
+          "text": {
+            "en": "Open a terminal and go to your project folder: a new terminal opens elsewhere, where Foundry is not set up and its gates stay silent. Do the steps that follow in this same window.",
+            "it": "Apri un terminale e vai nella cartella del progetto: un terminale nuovo si apre altrove, dove Foundry non è configurato e i gate tacciono. Esegui i passaggi seguenti in questa stessa finestra."
+          },
+          "commands": [
+            {
+              "run": "cd \"/path/to/your/project\"",
+              "where": "terminal"
+            }
           ]
         },
         {
@@ -803,9 +1136,21 @@
             "it": "In un terminale (macOS o Linux) imposta indirizzo, email e chiave del progetto. Un token con scope usa l'indirizzo api.atlassian.com, non quello del tuo sito."
           },
           "commands": [
-            "export JIRA_BASE_URL=\"https://api.atlassian.com/ex/jira/YOUR-CLOUD-ID\"",
-            "export JIRA_EMAIL=\"you@example.com\"",
-            "export JIRA_PROJECT_KEY=\"PROJ\""
+            {
+              "run": "export JIRA_BASE_URL=\"https://api.atlassian.com/ex/jira/YOUR-CLOUD-ID\"",
+              "where": "terminal",
+              "os": "unix"
+            },
+            {
+              "run": "export JIRA_EMAIL=\"you@example.com\"",
+              "where": "terminal",
+              "os": "unix"
+            },
+            {
+              "run": "export JIRA_PROJECT_KEY=\"PROJ\"",
+              "where": "terminal",
+              "os": "unix"
+            }
           ],
           "sources": [
             "jira-tokens"
@@ -817,16 +1162,39 @@
             "it": "Digita il token a un prompt nascosto: esegui la riga, incolla il token e premi Invio. Non compare nulla."
           },
           "commands": [
-            "read -rs JIRA_API_TOKEN && export JIRA_API_TOKEN"
+            {
+              "run": "read -rs JIRA_API_TOKEN && export JIRA_API_TOKEN",
+              "where": "terminal",
+              "os": "unix"
+            }
           ]
         },
         {
           "text": {
-            "en": "On Windows use PowerShell 7.1 or newer for the token, and set the other three variables with $env:NAME.",
-            "it": "Su Windows usa PowerShell 7.1 o successivo per il token, e imposta le altre tre variabili con $env:NOME."
+            "en": "On Windows, in PowerShell, set the same four values.",
+            "it": "Su Windows, in PowerShell, imposta gli stessi quattro valori."
           },
           "commands": [
-            "$env:JIRA_API_TOKEN = Read-Host -MaskInput"
+            {
+              "run": "$env:JIRA_BASE_URL = \"https://api.atlassian.com/ex/jira/YOUR-CLOUD-ID\"",
+              "where": "powershell",
+              "os": "windows"
+            },
+            {
+              "run": "$env:JIRA_EMAIL = \"you@example.com\"",
+              "where": "powershell",
+              "os": "windows"
+            },
+            {
+              "run": "$env:JIRA_PROJECT_KEY = \"PROJ\"",
+              "where": "powershell",
+              "os": "windows"
+            },
+            {
+              "run": "$env:JIRA_API_TOKEN = Read-Host -MaskInput",
+              "where": "powershell",
+              "os": "windows"
+            }
           ],
           "sources": [
             "ps-readhost"
@@ -834,26 +1202,68 @@
         },
         {
           "text": {
-            "en": "Start Claude Code from that terminal and ask for a read, with a dry run first.",
-            "it": "Avvia Claude Code da quel terminale e chiedi una lettura, con simulazione preliminare."
+            "en": "Check the connection now, in this window and before starting Claude Code. The first call proves the token, the second that your account sees the project.",
+            "it": "Controlla ora il collegamento, in questa finestra e prima di avviare Claude Code. La prima chiamata verifica il token, la seconda che il tuo account vede il progetto."
+          },
+          "check": true
+        },
+        {
+          "text": {
+            "en": "Start Claude Code from this window. Ask for a dry run first, which only prints the calls, then run it again without --dry-run to see a real read.",
+            "it": "Avvia Claude Code da questa finestra. Chiedi prima una simulazione, che stampa soltanto le chiamate, poi ripeti senza --dry-run per vedere una lettura vera."
           },
           "commands": [
-            "claude",
-            "/foundry-pmo:sync-tracker --provider jira --dry-run"
+            {
+              "run": "claude",
+              "where": "terminal"
+            },
+            {
+              "run": "/foundry-pmo:sync-tracker --provider jira --dry-run",
+              "where": "claude"
+            },
+            {
+              "run": "/foundry-pmo:sync-tracker --provider jira",
+              "where": "claude"
+            }
           ]
         }
       ],
       "verify": {
         "commands": [
-          "printf 'user = \"%s:%s\"\\n' \"$JIRA_EMAIL\" \"$JIRA_API_TOKEN\" | curl -sS --config - \"$JIRA_BASE_URL/rest/api/3/myself\""
+          {
+            "run": ": \"${JIRA_EMAIL:?not set}\" \"${JIRA_API_TOKEN:?not set}\" && cfg=$(printf '%s:%s' \"$JIRA_EMAIL\" \"$JIRA_API_TOKEN\" | LC_ALL=C sed 's/[\\\\\"]/\\\\&/g; s/.*/user = \"&\"/') && printf '%s\\n' \"$cfg\" | curl -sS --config - \"$JIRA_BASE_URL/rest/api/3/myself\"",
+            "where": "terminal",
+            "os": "unix"
+          },
+          {
+            "run": ": \"${JIRA_EMAIL:?not set}\" \"${JIRA_API_TOKEN:?not set}\" && cfg=$(printf '%s:%s' \"$JIRA_EMAIL\" \"$JIRA_API_TOKEN\" | LC_ALL=C sed 's/[\\\\\"]/\\\\&/g; s/.*/user = \"&\"/') && printf '%s\\n' \"$cfg\" | curl -sS --config - \"$JIRA_BASE_URL/rest/api/3/project/$JIRA_PROJECT_KEY\"",
+            "where": "terminal",
+            "os": "unix"
+          },
+          {
+            "run": "$h = @{ Authorization = \"Basic \" + [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes(\"$($env:JIRA_EMAIL):$($env:JIRA_API_TOKEN)\")) }",
+            "where": "powershell",
+            "os": "windows"
+          },
+          {
+            "run": "Invoke-RestMethod -Uri \"$env:JIRA_BASE_URL/rest/api/3/myself\" -Headers $h",
+            "where": "powershell",
+            "os": "windows"
+          },
+          {
+            "run": "Invoke-RestMethod -Uri \"$env:JIRA_BASE_URL/rest/api/3/project/$env:JIRA_PROJECT_KEY\" -Headers $h",
+            "where": "powershell",
+            "os": "windows"
+          }
         ],
         "expect": {
-          "en": "A JSON description of your own user, with fields such as accountId and displayName. An error message or an empty answer means the address, email, token or scope is wrong.",
-          "it": "Una descrizione JSON del tuo utente, con campi come accountId e displayName. Un messaggio di errore o una risposta vuota indicano indirizzo, email, token o scope sbagliati."
+          "en": "First your own user, with accountId and displayName; then the project, with its key. An error from either means the address, email, token, scope or project key is wrong. A search alone would not tell you: Jira can answer it with an empty list.",
+          "it": "Prima il tuo utente, con accountId e displayName; poi il progetto, con la sua chiave. Un errore in una delle due indica indirizzo, email, token, scope o chiave del progetto sbagliati. La sola ricerca non lo direbbe: Jira può rispondere con un elenco vuoto."
         },
         "sources": [
           "jira-openapi",
-          "jira-tokens"
+          "jira-tokens",
+          "ps-irm"
         ]
       },
       "disconnect": [
@@ -872,7 +1282,16 @@
             "it": "Chiudi il terminale o rimuovi la variabile."
           },
           "commands": [
-            "unset JIRA_API_TOKEN"
+            {
+              "run": "unset JIRA_API_TOKEN",
+              "where": "terminal",
+              "os": "unix"
+            },
+            {
+              "run": "Remove-Item Env:JIRA_API_TOKEN",
+              "where": "powershell",
+              "os": "windows"
+            }
           ]
         }
       ],
@@ -892,6 +1311,20 @@
         }
       ],
       "errors": [
+        {
+          "symptom": {
+            "en": "The search returns an empty list",
+            "it": "La ricerca restituisce un elenco vuoto"
+          },
+          "fix": {
+            "en": "Run the check again. A wrong or expired token, or the site address with a scoped token, can give an empty list and no error. Foundry reports \"could not read\" when the check fails.",
+            "it": "Ripeti il controllo. Un token sbagliato o scaduto, o l'indirizzo del sito con un token con scope, può dare un elenco vuoto senza errori. Foundry riporta \"could not read\" quando il controllo fallisce."
+          },
+          "sources": [
+            "jira-anon",
+            "jira-97088"
+          ]
+        },
         {
           "symptom": {
             "en": "401",
@@ -947,7 +1380,10 @@
         "jira-plans",
         "jira-mcp",
         "ps-readhost",
-        "cc-env"
+        "cc-env",
+        "jira-anon",
+        "jira-97088",
+        "ps-irm"
       ],
       "unverified": [
         {
@@ -965,6 +1401,29 @@
         {
           "en": "Which extra scopes each configuration change needs. Only the read set is described here.",
           "it": "Quali scope aggiuntivi richieda ogni modifica di configurazione. Qui è descritto solo l'insieme di lettura."
+        },
+        {
+          "en": "The PowerShell commands were not run on Windows.",
+          "it": "I comandi PowerShell non sono stati eseguiti su Windows."
+        }
+      ],
+      "plugins": [
+        {
+          "name": "foundry-pmo",
+          "commands": [
+            {
+              "run": "/plugin install foundry-pmo@foundry",
+              "where": "claude"
+            },
+            {
+              "run": "/plugin enable foundry-pmo@foundry",
+              "where": "claude"
+            },
+            {
+              "run": "/reload-plugins",
+              "where": "claude"
+            }
+          ]
         }
       ]
     },
@@ -1025,8 +1484,12 @@
           "it": "Un workspace Slack in cui puoi creare e installare app, o un amministratore che approvi la tua."
         },
         {
-          "en": "curl.",
-          "it": "curl."
+          "en": "curl, which macOS and most Linux systems include. The Windows steps use PowerShell instead. To see that it is there: curl --version.",
+          "it": "curl, incluso in macOS e nella maggior parte dei sistemi Linux. I passaggi per Windows usano PowerShell. Per vedere che c'è: curl --version."
+        },
+        {
+          "en": "On Windows, PowerShell 7.1 or newer, needed to type the token unseen. To see that it is there: $PSVersionTable.PSVersion.",
+          "it": "Su Windows, PowerShell 7.1 o successivo, necessario per digitare il token senza mostrarlo. Per vedere che c'è: $PSVersionTable.PSVersion."
         }
       ],
       "permissions": [
@@ -1048,15 +1511,15 @@
           "name": "channels:history",
           "why": {
             "en": "Only for a time-limited noise audit: it reads what people wrote. Remove it afterwards.",
-            "it": "Solo per un'analisi del rumore a tempo: legge ciò che le persone hanno scritto. Rimuovilo dopo."
+            "it": "Solo per un'analisi del rumore di durata limitata: legge ciò che le persone hanno scritto. Rimuovilo dopo."
           }
         }
       ],
       "steps": [
         {
           "text": {
-            "en": "Create an app in Slack's app settings: Create New App, then follow the screens to Create.",
-            "it": "Crea un'app nelle impostazioni app di Slack: Create New App, poi segui le schermate fino a Create."
+            "en": "Open api.slack.com/apps and select Create New App, then Pick features. Give the app a name, pick the workspace and select Create. If a window says the app cannot do anything yet, select Create Anyway.",
+            "it": "Apri api.slack.com/apps e seleziona Create New App, poi Pick features. Dai un nome all'app, scegli il workspace e seleziona Create. Se una finestra dice che l'app non può ancora fare nulla, seleziona Create Anyway."
           },
           "sources": [
             "slack-app"
@@ -1082,11 +1545,41 @@
         },
         {
           "text": {
-            "en": "In a terminal, type the bot token (it starts with xoxb-) at a hidden prompt. On Windows, use Read-Host -MaskInput.",
-            "it": "In un terminale digita il bot token (inizia con xoxb-) a un prompt nascosto. Su Windows usa Read-Host -MaskInput."
+            "en": "Add the app to each channel it must post in: in the channel, send /invite @ followed by the name of your app, for example /invite @YourApp. A message confirms it was added.",
+            "it": "Aggiungi l'app a ogni canale in cui deve pubblicare: nel canale invia /invite @ seguito dal nome della tua app, per esempio /invite @YourApp. Un messaggio conferma l'aggiunta."
+          },
+          "sources": [
+            "slack-app"
+          ]
+        },
+        {
+          "text": {
+            "en": "Open a terminal and go to your project folder: a new terminal opens elsewhere, where Foundry is not set up and its gates stay silent. Do the steps that follow in this same window.",
+            "it": "Apri un terminale e vai nella cartella del progetto: un terminale nuovo si apre altrove, dove Foundry non è configurato e i gate tacciono. Esegui i passaggi seguenti in questa stessa finestra."
           },
           "commands": [
-            "read -rs SLACK_BOT_TOKEN && export SLACK_BOT_TOKEN"
+            {
+              "run": "cd \"/path/to/your/project\"",
+              "where": "terminal"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Type the bot token (it starts with xoxb-) at a hidden prompt: run the line, paste the token, press Enter. The first line is for macOS and Linux, the second for Windows PowerShell.",
+            "it": "Digita il bot token (inizia con xoxb-) a un prompt nascosto: esegui la riga, incolla il token e premi Invio. La prima riga è per macOS e Linux, la seconda per PowerShell su Windows."
+          },
+          "commands": [
+            {
+              "run": "read -rs SLACK_BOT_TOKEN && export SLACK_BOT_TOKEN",
+              "where": "terminal",
+              "os": "unix"
+            },
+            {
+              "run": "$env:SLACK_BOT_TOKEN = Read-Host -MaskInput",
+              "where": "powershell",
+              "os": "windows"
+            }
           ],
           "sources": [
             "ps-readhost"
@@ -1094,34 +1587,48 @@
         },
         {
           "text": {
-            "en": "Add the app to each channel it must post in: click the channel name in its header, then the Agents & apps tab.",
-            "it": "Aggiungi l'app a ogni canale in cui deve pubblicare: clicca il nome del canale nell'intestazione, poi la scheda Agents & apps."
+            "en": "Check the connection now, in this window and before starting Claude Code.",
+            "it": "Controlla ora il collegamento, in questa finestra e prima di avviare Claude Code."
           },
-          "sources": [
-            "slack-apps"
-          ]
+          "check": true
         },
         {
           "text": {
-            "en": "Start Claude Code from that terminal and begin with a design, without posting.",
-            "it": "Avvia Claude Code da quel terminale e inizia dalla progettazione, senza pubblicare."
+            "en": "Start Claude Code from this window and begin with a design, without posting.",
+            "it": "Avvia Claude Code da questa finestra e inizia dalla progettazione, senza pubblicare."
           },
           "commands": [
-            "claude",
-            "/foundry-pmo:slack-workflow --design --dry-run"
+            {
+              "run": "claude",
+              "where": "terminal"
+            },
+            {
+              "run": "/foundry-pmo:slack-workflow --design --dry-run",
+              "where": "claude"
+            }
           ]
         }
       ],
       "verify": {
         "commands": [
-          "printf 'header = \"Authorization: Bearer %s\"\\n' \"$SLACK_BOT_TOKEN\" | curl -sS --config - https://slack.com/api/auth.test"
+          {
+            "run": ": \"${SLACK_BOT_TOKEN:?not set}\" && cfg=$(printf '%s' \"$SLACK_BOT_TOKEN\" | LC_ALL=C sed 's/[\\\\\"]/\\\\&/g; s/.*/header = \"Authorization: Bearer &\"/') && printf '%s\\n' \"$cfg\" | curl -sS --config - https://slack.com/api/auth.test",
+            "where": "terminal",
+            "os": "unix"
+          },
+          {
+            "run": "Invoke-RestMethod -Uri https://slack.com/api/auth.test -Headers @{ Authorization = \"Bearer $env:SLACK_BOT_TOKEN\" }",
+            "where": "powershell",
+            "os": "windows"
+          }
         ],
         "expect": {
-          "en": "JSON containing \"ok\": true, with your workspace under team. \"ok\": false with invalid_auth or not_authed means the token is wrong or missing.",
-          "it": "Un JSON con \"ok\": true e il tuo workspace in team. \"ok\": false con invalid_auth o not_authed indica un token errato o mancante."
+          "en": "JSON containing \"ok\": true, with your workspace under team. \"ok\": false with invalid_auth or not_authed means the token is wrong or missing. This proves only that the token is valid: auth.test needs no scope, so it does not show that the app can post or that it is in the channel.",
+          "it": "Un JSON con \"ok\": true e il tuo workspace in team. \"ok\": false con invalid_auth o not_authed indica un token errato o mancante. Prova solo che il token è valido: auth.test non richiede scope, quindi non mostra che l'app può pubblicare né che è nel canale."
         },
         "sources": [
-          "slack-authtest"
+          "slack-authtest",
+          "ps-irm"
         ]
       },
       "disconnect": [
@@ -1140,7 +1647,16 @@
             "it": "La sola revoca del token non disinstalla l'app. Rimuovi anche la variabile dal terminale."
           },
           "commands": [
-            "unset SLACK_BOT_TOKEN"
+            {
+              "run": "unset SLACK_BOT_TOKEN",
+              "where": "terminal",
+              "os": "unix"
+            },
+            {
+              "run": "Remove-Item Env:SLACK_BOT_TOKEN",
+              "where": "powershell",
+              "os": "windows"
+            }
           ],
           "sources": [
             "slack-revoke"
@@ -1223,7 +1739,8 @@
         "slack-free",
         "slack-mcp",
         "ps-readhost",
-        "cc-env"
+        "cc-env",
+        "ps-irm"
       ],
       "unverified": [
         {
@@ -1233,6 +1750,29 @@
         {
           "en": "The exact label of the token field.",
           "it": "L'etichetta esatta del campo del token."
+        },
+        {
+          "en": "The PowerShell commands were not run on Windows.",
+          "it": "I comandi PowerShell non sono stati eseguiti su Windows."
+        }
+      ],
+      "plugins": [
+        {
+          "name": "foundry-pmo",
+          "commands": [
+            {
+              "run": "/plugin install foundry-pmo@foundry",
+              "where": "claude"
+            },
+            {
+              "run": "/plugin enable foundry-pmo@foundry",
+              "where": "claude"
+            },
+            {
+              "run": "/reload-plugins",
+              "where": "claude"
+            }
+          ]
         }
       ]
     },
@@ -1289,27 +1829,42 @@
           "it": "Un account GitLab con accesso al progetto."
         },
         {
-          "en": "glab installed. On macOS with Homebrew: brew install glab.",
-          "it": "glab installato. Su macOS con Homebrew: brew install glab."
+          "en": "glab: with Homebrew on macOS or Linux, brew install glab; on Windows, winget install glab.glab or scoop install glab. To see that it is there: glab --version.",
+          "it": "glab: con Homebrew su macOS o Linux, brew install glab; su Windows, winget install glab.glab o scoop install glab. Per vedere che c'è: glab --version."
         }
       ],
       "permissions": [
         {
           "name": "api, write_repository",
           "why": {
-            "en": "What GitLab's documentation requires for a personal access token used with glab. It allows writing, although Foundry only needs to read.",
-            "it": "Ciò che la documentazione GitLab richiede per un token personale usato con glab. Permette di scrivere, anche se a Foundry basta leggere."
+            "en": "What GitLab's documentation requires for a personal access token used with glab. It allows writing, although Foundry only needs to read. The browser sign-in most likely gives the same write access: an application you create for glab needs openid, profile, read_user, write_repository and api. The scopes of the built-in application are not stated.",
+            "it": "Ciò che la documentazione GitLab richiede per un token personale usato con glab. Permette di scrivere, anche se a Foundry basta leggere. L'accesso dal browser dà quasi certamente la stessa scrittura: un'applicazione creata da te per glab richiede openid, profile, read_user, write_repository e api. Gli scope di quella integrata non sono dichiarati."
           }
         }
       ],
       "steps": [
         {
           "text": {
+            "en": "Open a terminal and go to your project folder: a new terminal opens elsewhere, where Foundry is not set up and its gates stay silent. Do the steps that follow in this same window.",
+            "it": "Apri un terminale e vai nella cartella del progetto: un terminale nuovo si apre altrove, dove Foundry non è configurato e i gate tacciono. Esegui i passaggi seguenti in questa stessa finestra."
+          },
+          "commands": [
+            {
+              "run": "cd \"/path/to/your/project\"",
+              "where": "terminal"
+            }
+          ]
+        },
+        {
+          "text": {
             "en": "In your own terminal, sign in and pick the browser method, so that you handle no token. glab stores credentials in the system keyring, or as plain text if there is none.",
             "it": "Nel tuo terminale accedi e scegli il metodo del browser, così non maneggi token. glab conserva le credenziali nel portachiavi di sistema, o in chiaro se non c'è."
           },
           "commands": [
-            "glab auth login"
+            {
+              "run": "glab auth login",
+              "where": "terminal"
+            }
           ],
           "sources": [
             "glab-auth",
@@ -1318,18 +1873,53 @@
         },
         {
           "text": {
-            "en": "Start Claude Code in the project and ask for a read.",
-            "it": "Avvia Claude Code nel progetto e chiedi una lettura."
+            "en": "For your own GitLab server, add its host name. The browser sign-in needs GitLab 19.7 or newer, or an OAuth application your administrator created.",
+            "it": "Per il tuo server GitLab, aggiungi il nome host. L'accesso dal browser richiede GitLab 19.7 o successivo, o un'applicazione OAuth creata dall'amministratore."
           },
           "commands": [
-            "claude",
-            "/foundry-pmo:sync-tracker --provider gitlab --dry-run"
+            {
+              "run": "glab auth login --hostname YOUR-GITLAB-HOST",
+              "where": "terminal"
+            }
+          ],
+          "sources": [
+            "glab-auth"
+          ]
+        },
+        {
+          "text": {
+            "en": "Check the connection now, in this window and before starting Claude Code.",
+            "it": "Controlla ora il collegamento, in questa finestra e prima di avviare Claude Code."
+          },
+          "check": true
+        },
+        {
+          "text": {
+            "en": "Start Claude Code from this window. Ask for a dry run first, which only prints the calls, then run it again without --dry-run to see a real read.",
+            "it": "Avvia Claude Code da questa finestra. Chiedi prima una simulazione, che stampa soltanto le chiamate, poi ripeti senza --dry-run per vedere una lettura vera."
+          },
+          "commands": [
+            {
+              "run": "claude",
+              "where": "terminal"
+            },
+            {
+              "run": "/foundry-pmo:sync-tracker --provider gitlab --dry-run",
+              "where": "claude"
+            },
+            {
+              "run": "/foundry-pmo:sync-tracker --provider gitlab",
+              "where": "claude"
+            }
           ]
         }
       ],
       "verify": {
         "commands": [
-          "glab auth status"
+          {
+            "run": "glab auth status",
+            "where": "terminal"
+          }
         ],
         "expect": {
           "en": "It shows your authentication state for the GitLab instance of the current folder, with no error.",
@@ -1342,14 +1932,30 @@
       "disconnect": [
         {
           "text": {
-            "en": "Sign out: this removes the stored credential from your computer.",
-            "it": "Esci: rimuove la credenziale salvata dal computer."
+            "en": "Sign out: this removes the stored credential from your computer only. Use your server's host name if it is not gitlab.com.",
+            "it": "Esci: rimuove la credenziale salvata, solo dal computer. Usa il nome host del tuo server se non è gitlab.com."
           },
           "commands": [
-            "glab auth logout --hostname gitlab.com"
+            {
+              "run": "glab auth logout --hostname gitlab.com",
+              "where": "terminal"
+            },
+            {
+              "run": "glab auth logout --hostname YOUR-GITLAB-HOST",
+              "where": "terminal"
+            }
           ],
           "sources": [
             "glab-logout"
+          ]
+        },
+        {
+          "text": {
+            "en": "After a browser sign-in, the authorisation stays on GitLab: avatar, Edit profile, Access, Applications, and under Authorized applications select Revoke next to the application.",
+            "it": "Dopo un accesso dal browser l'autorizzazione resta su GitLab: avatar, Edit profile, Access, Applications, e sotto Authorized applications seleziona Revoke accanto all'applicazione."
+          },
+          "sources": [
+            "gl-oauth"
           ]
         },
         {
@@ -1414,7 +2020,9 @@
         "gl-pat",
         "gl-scopes",
         "gl-iterations",
-        "gl-mcp"
+        "gl-mcp",
+        "glab-install",
+        "gl-oauth"
       ],
       "unverified": [
         {
@@ -1422,12 +2030,35 @@
           "it": "Nessun passaggio è stato eseguito su un account reale: comandi e nomi dei menu vengono dalle fonti."
         },
         {
-          "en": "The permissions granted by the browser sign-in, and how to remove that authorisation on the GitLab website.",
-          "it": "I permessi concessi dall'accesso via browser e come rimuovere quell'autorizzazione dal sito GitLab."
-        },
-        {
           "en": "Whether the read-only scope read_api is enough for glab.",
           "it": "Se lo scope di sola lettura read_api basti a glab."
+        },
+        {
+          "en": "The scopes granted by the built-in browser sign-in.",
+          "it": "Gli scope concessi dall'accesso integrato dal browser."
+        },
+        {
+          "en": "The Windows install commands were not run.",
+          "it": "I comandi di installazione per Windows non sono stati eseguiti."
+        }
+      ],
+      "plugins": [
+        {
+          "name": "foundry-pmo",
+          "commands": [
+            {
+              "run": "/plugin install foundry-pmo@foundry",
+              "where": "claude"
+            },
+            {
+              "run": "/plugin enable foundry-pmo@foundry",
+              "where": "claude"
+            },
+            {
+              "run": "/reload-plugins",
+              "where": "claude"
+            }
+          ]
         }
       ]
     },
@@ -1453,9 +2084,15 @@
         {
           "kind": "MCP",
           "text": {
-            "en": "Linear's MCP server signs in through the browser, so there is no key to handle. Add it with claude mcp add --transport http linear-server https://mcp.linear.app/mcp, then use /mcp. The connector gate applies to its tools.",
-            "it": "Il server MCP di Linear accede tramite browser, senza chiavi da gestire. Aggiungilo con claude mcp add --transport http linear-server https://mcp.linear.app/mcp, poi usa /mcp. Il gate dei connettori si applica ai suoi strumenti."
-          }
+            "en": "Linear's MCP server signs in through the browser, so there is no key to handle. Add it with the command below, then use /mcp. The connector gate applies to its tools.",
+            "it": "Il server MCP di Linear accede tramite browser, senza chiavi da gestire. Aggiungilo con il comando qui sotto, poi usa /mcp. Il gate dei connettori si applica ai suoi strumenti."
+          },
+          "commands": [
+            {
+              "run": "claude mcp add --transport http linear-server https://mcp.linear.app/mcp",
+              "where": "terminal"
+            }
+          ]
         }
       ],
       "can": [
@@ -1480,8 +2117,12 @@
           "it": "Un account Linear, in un workspace dove i membri possono creare chiavi API."
         },
         {
-          "en": "curl.",
-          "it": "curl."
+          "en": "curl, which macOS and most Linux systems include. The Windows steps use PowerShell instead. To see that it is there: curl --version.",
+          "it": "curl, incluso in macOS e nella maggior parte dei sistemi Linux. I passaggi per Windows usano PowerShell. Per vedere che c'è: curl --version."
+        },
+        {
+          "en": "On Windows, PowerShell 7.1 or newer, needed to type the token unseen. To see that it is there: $PSVersionTable.PSVersion.",
+          "it": "Su Windows, PowerShell 7.1 o successivo, necessario per digitare il token senza mostrarlo. Per vedere che c'è: $PSVersionTable.PSVersion."
         }
       ],
       "permissions": [
@@ -1506,11 +2147,32 @@
         },
         {
           "text": {
-            "en": "In a terminal, type the key at a hidden prompt. On Windows, use Read-Host -MaskInput.",
-            "it": "In un terminale digita la chiave a un prompt nascosto. Su Windows usa Read-Host -MaskInput."
+            "en": "Open a terminal and go to your project folder: a new terminal opens elsewhere, where Foundry is not set up and its gates stay silent. Do the steps that follow in this same window.",
+            "it": "Apri un terminale e vai nella cartella del progetto: un terminale nuovo si apre altrove, dove Foundry non è configurato e i gate tacciono. Esegui i passaggi seguenti in questa stessa finestra."
           },
           "commands": [
-            "read -rs LINEAR_API_KEY && export LINEAR_API_KEY"
+            {
+              "run": "cd \"/path/to/your/project\"",
+              "where": "terminal"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Type the key at a hidden prompt: run the line, paste the key, press Enter. The first line is for macOS and Linux, the second for Windows PowerShell.",
+            "it": "Digita la chiave a un prompt nascosto: esegui la riga, incolla la chiave e premi Invio. La prima riga è per macOS e Linux, la seconda per PowerShell su Windows."
+          },
+          "commands": [
+            {
+              "run": "read -rs LINEAR_API_KEY && export LINEAR_API_KEY",
+              "where": "terminal",
+              "os": "unix"
+            },
+            {
+              "run": "$env:LINEAR_API_KEY = Read-Host -MaskInput",
+              "where": "powershell",
+              "os": "windows"
+            }
           ],
           "sources": [
             "ps-readhost"
@@ -1518,34 +2180,62 @@
         },
         {
           "text": {
-            "en": "Start Claude Code from that terminal and ask for a read.",
-            "it": "Avvia Claude Code da quel terminale e chiedi una lettura."
+            "en": "Check the connection now, in this window and before starting Claude Code.",
+            "it": "Controlla ora il collegamento, in questa finestra e prima di avviare Claude Code."
+          },
+          "check": true
+        },
+        {
+          "text": {
+            "en": "Start Claude Code from this window. Ask for a dry run first, which only prints the calls, then run it again without --dry-run to see a real read.",
+            "it": "Avvia Claude Code da questa finestra. Chiedi prima una simulazione, che stampa soltanto le chiamate, poi ripeti senza --dry-run per vedere una lettura vera."
           },
           "commands": [
-            "claude",
-            "/foundry-pmo:sync-tracker --provider linear --dry-run"
+            {
+              "run": "claude",
+              "where": "terminal"
+            },
+            {
+              "run": "/foundry-pmo:sync-tracker --provider linear --dry-run",
+              "where": "claude"
+            },
+            {
+              "run": "/foundry-pmo:sync-tracker --provider linear",
+              "where": "claude"
+            }
           ]
         }
       ],
       "verify": {
         "commands": [
-          "printf 'header = \"Authorization: %s\"\\n' \"$LINEAR_API_KEY\" | curl -sS --config - -H 'Content-Type: application/json' --data '{\"query\":\"{ viewer { id name email } }\"}' https://api.linear.app/graphql"
+          {
+            "run": ": \"${LINEAR_API_KEY:?not set}\" && cfg=$(printf '%s' \"$LINEAR_API_KEY\" | LC_ALL=C sed 's/[\\\\\"]/\\\\&/g; s/.*/header = \"Authorization: &\"/') && printf '%s\\n' \"$cfg\" | curl -sS --config - -H 'Content-Type: application/json' --data '{\"query\":\"{ viewer { id name email } }\"}' https://api.linear.app/graphql",
+            "where": "terminal",
+            "os": "unix"
+          },
+          {
+            "run": "Invoke-RestMethod -Method Post -Uri https://api.linear.app/graphql -Headers @{ Authorization = $env:LINEAR_API_KEY } -ContentType 'application/json' -Body '{\"query\":\"{ viewer { id name email } }\"}'",
+            "where": "powershell",
+            "os": "windows"
+          }
         ],
         "expect": {
           "en": "JSON with data.viewer holding your id, name and email. An errors list means the request failed; read it even when the request seems to succeed.",
           "it": "Un JSON con data.viewer che contiene il tuo id, nome ed email. Un elenco errors indica che la richiesta è fallita; leggilo anche quando sembra riuscita."
         },
         "sources": [
-          "linear-api"
+          "linear-api",
+          "ps-irm"
         ]
       },
       "disconnect": [
         {
           "text": {
-            "en": "Revoke the key in Linear. Workspace admins see existing keys under Settings, Administration, API; for your own key, look on the Security & Access page where you created it ([UNVERIFIED]).",
-            "it": "Revoca la chiave in Linear. Gli amministratori vedono le chiavi esistenti in Settings, Administration, API; per la tua, guarda nella pagina Security & Access dove l'hai creata ([UNVERIFIED])."
+            "en": "Revoke the key in Linear: your own keys are on the Security & Access page where you created them. Workspace admins see all keys under Settings, Administration, API.",
+            "it": "Revoca la chiave in Linear: le tue chiavi sono nella pagina Security & Access dove le hai create. Gli amministratori le vedono tutte in Settings, Administration, API."
           },
           "sources": [
+            "linear-api",
             "linear-keys"
           ]
         },
@@ -1555,7 +2245,16 @@
             "it": "Rimuovi la variabile."
           },
           "commands": [
-            "unset LINEAR_API_KEY"
+            {
+              "run": "unset LINEAR_API_KEY",
+              "where": "terminal",
+              "os": "unix"
+            },
+            {
+              "run": "Remove-Item Env:LINEAR_API_KEY",
+              "where": "powershell",
+              "os": "windows"
+            }
           ]
         }
       ],
@@ -1609,7 +2308,8 @@
         "linear-pricing",
         "cc-mcp",
         "ps-readhost",
-        "cc-env"
+        "cc-env",
+        "ps-irm"
       ],
       "unverified": [
         {
@@ -1617,8 +2317,27 @@
           "it": "Nessun passaggio è stato eseguito su un account reale: comandi e nomi dei menu vengono dalle fonti."
         },
         {
-          "en": "Where a member revokes their own key.",
-          "it": "Dove un membro revoca la propria chiave."
+          "en": "The PowerShell commands were not run on Windows.",
+          "it": "I comandi PowerShell non sono stati eseguiti su Windows."
+        }
+      ],
+      "plugins": [
+        {
+          "name": "foundry-pmo",
+          "commands": [
+            {
+              "run": "/plugin install foundry-pmo@foundry",
+              "where": "claude"
+            },
+            {
+              "run": "/plugin enable foundry-pmo@foundry",
+              "where": "claude"
+            },
+            {
+              "run": "/reload-plugins",
+              "where": "claude"
+            }
+          ]
         }
       ]
     }
@@ -1657,5 +2376,14 @@
         "it": "È accettato come obiettivo e non realizzato. Nulla in Foundry fa avanzare un'attività quando nessuna sessione è aperta."
       }
     }
+  ],
+  "placeholders": [
+    "/path/to/your/project",
+    "your-site",
+    "YOUR-CLOUD-ID",
+    "you@example.com",
+    "PROJ",
+    "YOUR-GITLAB-HOST",
+    "<temporary file>"
   ]
 }

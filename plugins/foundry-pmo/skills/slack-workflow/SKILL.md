@@ -24,8 +24,10 @@ meaningful sense: people have read it, and deleting it leaves a visible gap.
 ## Step 0 — Preflight
 
 ```bash
-printf '%s' "$SLACK_BOT_TOKEN" | sed 's/[\\"]/\\&/g; s/.*/header = "Authorization: Bearer &"/' | curl -sS --config - https://slack.com/api/auth.test
+: "${SLACK_BOT_TOKEN:?not set}" && cfg=$(printf '%s' "$SLACK_BOT_TOKEN" | LC_ALL=C sed 's/[\\"]/\\&/g; s/.*/header = "Authorization: Bearer &"/') && printf '%s\n' "$cfg" | curl -sS --config - https://slack.com/api/auth.test
 ```
+
+Keep the credential off the command line in every call you write: no `-u`, no `-H` with a token. Use the guarded `curl --config -` form, or the provider's own tool (`gh`, `glab`).
 
 **Slack returns HTTP 200 even when the call failed.** Parse the `ok` field; on `false`, report the
 `error` string verbatim (`not_in_channel`, `channel_not_found`, `missing_scope`, `ratelimited`).

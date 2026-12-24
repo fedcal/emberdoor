@@ -29,11 +29,12 @@ const UI = {
     can: 'What Foundry can do', cannot: 'What it cannot do', how: 'How it connects', before: 'Before you start',
     perms: 'Permissions', permCols: ['Permission', 'Why'], safe: (u) => `Read [where a token goes](${u}) before you create one.`,
     steps: 'Steps', check: 'Check that it works', expect: 'Expected answer', ask: 'In Claude Code, ask',
-    off: 'Disconnect and revoke', paid: 'Paid features', without: 'Without it',
+    off: 'Disconnect and revoke', paid: 'Paid features', without: 'If missing',
     errors: 'Common errors', errCols: ['What you see', 'What to do'],
     sources: 'Sources', read: (d) => `read on ${d}`, unverified: 'Not verified', source: 'Source',
     remove: 'Remove it', next: 'Next', nextText: 'Connect a platform from the [integrations overview](/foundry/en/integrations/).',
-    claudePrompt: 'Claude Code prompt', terminal: 'Terminal', addr: 'Address',
+    claudePrompt: 'Claude Code prompt', terminal: 'Terminal', unix: 'Terminal (macOS, Linux)',
+    powershell: 'PowerShell (Windows, not tried)', addr: 'Address', words: 'Words used here',
   },
   it: {
     overview: 'Integrazioni', overviewDesc: 'A quali piattaforme si collega Foundry, come, cosa esce dal computer, per quali chiamate chiede conferma e chi paga.',
@@ -49,16 +50,17 @@ const UI = {
     can: 'Cosa può fare Foundry', cannot: 'Cosa non può fare', how: 'Come si collega', before: 'Prima di iniziare',
     perms: 'Permessi', permCols: ['Permesso', 'Perché'], safe: (u) => `Leggi [dove va un token](${u}) prima di crearne uno.`,
     steps: 'Passaggi', check: 'Controlla che funzioni', expect: 'Risposta attesa', ask: 'In Claude Code, chiedi',
-    off: 'Scollegare e revocare', paid: 'Funzioni a pagamento', without: 'Senza',
+    off: 'Scollegare e revocare', paid: 'Funzioni a pagamento', without: 'Se manca',
     errors: 'Errori comuni', errCols: ['Cosa vedi', 'Cosa fare'],
     sources: 'Fonti', read: (d) => `letta il ${d}`, unverified: 'Non verificato', source: 'Fonte',
     remove: 'Rimuoverlo', next: 'Prossimo passo', nextText: 'Collega una piattaforma dalla [panoramica delle integrazioni](/foundry/it/integrations/).',
-    claudePrompt: 'Prompt di Claude Code', terminal: 'Terminale', addr: 'Indirizzo',
+    claudePrompt: 'Prompt di Claude Code', terminal: 'Terminale', unix: 'Terminale (macOS, Linux)',
+    powershell: 'PowerShell (Windows, non provato)', addr: 'Indirizzo', words: 'Parole usate qui',
   },
 };
 
 // Commands, paths and names set as code; everything else is escaped so Markdown leaves it alone.
-const AS_CODE = /(claude mcp add --transport http \S+ https:\/\/[^\s,]+[^\s,.]|\/foundry-[a-z]+:[a-z-]+|\/mcp\b|\/plugin install foundry-core|\/plugin\b|~\/\.claude\/settings\.json|\.claude\/settings\.json|\.foundry\b|CLAUDE\.md|mcp__|claude -p|claude mcp|node --version|gh auth refresh --scopes|--hostname|\$env:(?:NAME|NOME)|\.gitignore|JIRA_BASE_URL|xoxb-|api\.atlassian\.com|id\.atlassian\.com\/[A-Za-z/-]+[a-z]|brew install glab|project = PROJ)/;
+const AS_CODE = /(claude mcp add --transport http \S+ https:\/\/[^\s,]+[^\s,.]|\/foundry-[a-z]+:[a-z-]+|\/mcp\b|\/plugin install foundry-core|\/plugin\b|~\/\.claude\/settings\.json|\.claude\/settings\.json|\.foundry\b|CLAUDE\.md|mcp__|claude -p|claude mcp|node --version|gh auth refresh --scopes|--hostname|\$env:(?:NAME|NOME)|\.gitignore|JIRA_BASE_URL|xoxb-|api\.atlassian\.com|id\.atlassian\.com\/[A-Za-z/-]+[a-z]|brew install glab|winget install --id GitHub\.cli|winget install glab\.glab|scoop install glab|curl --version|gh --version|glab --version|\$PSVersionTable\.PSVersion|GH_TOKEN|CLAUDE_CODE_SUBPROCESS_ENV_SCRUB=1|\/reload-plugins --force|--dry-run|\/invite @YourApp|api\.slack\.com\/apps|project = PROJ)/;
 const prose = (s) => String(s).split(new RegExp(AS_CODE.source, 'g'))
   .map((part, i) => (i % 2 ? code(part) : part.replace(/([*_~<>|[\]])/g, '\\$1'))).join('');
 
@@ -76,37 +78,50 @@ function build(lang) {
   ].join('\n');
   const bullets = (list) => list.map((v) => `- ${tr(v)}`).join('\n');
 
-  const fenceFor = (command) => {
-    if (command.startsWith('/')) return ['text', t.claudePrompt];
-    if (command.startsWith('https://')) return ['text', t.addr];
-    if (command.startsWith('$env:')) return ['powershell', 'PowerShell'];
-    return ['bash', t.terminal];
+  const fenceFor = ({ where, os }) => {
+    if (where === 'claude') return ['text', t.claudePrompt];
+    if (where === 'browser') return ['text', t.addr];
+    if (where === 'powershell') return ['powershell', t.powershell];
+    return ['bash', os === 'unix' ? t.unix : t.terminal];
   };
   const fences = (commands, indent = '') => {
     const groups = [];
     for (const c of commands) {
       const [language, title] = fenceFor(c);
       const last = groups.at(-1);
-      if (last && last.title === title) last.lines.push(c);
-      else groups.push({ language, title, lines: [c] });
+      if (last && last.title === title) last.lines.push(c.run);
+      else groups.push({ language, title, lines: [c.run] });
     }
     return groups.map((g) => [`\`\`\`${g.language} title="${g.title}"`, ...g.lines, '```'].map((l) => indent + l).join('\n')).join('\n\n');
   };
-  const steps = (list) => list.map((s, i) => {
+  // A step marked `check` carries the platform's verify commands, so the check happens where they work.
+  const steps = (list, verify) => list.map((s, i) => {
     const source = s.sources?.length ? ` ${t.source}: ${s.sources.map(src).join(', ')}.` : '';
     const body = `${i + 1}. ${tr(s.text)}${source}`;
+    if (s.check) {
+      return [body, fences(verify.commands, '   '), `   **${t.expect}.** ${tr(verify.expect)} ${t.source}: ${verify.sources.map(src).join(', ')}.`].join('\n\n');
+    }
     return s.commands ? `${body}\n\n${fences(s.commands, '   ')}` : body;
   }).join('\n\n');
+  // The first prerequisite of every platform: Foundry and its plugins, and how to see they are there.
+  const plugins = (p) => [
+    `- ${tr(common.plugins.intro)} [${raw(ex.title)}](${base}add-to-existing-project/).`,
+    fences(p.plugins.flatMap((x) => x.commands), '  '),
+    `  ${tr(common.plugins.see)}`,
+    fences([{ run: common.plugins.check, where: 'terminal' }], '  '),
+  ].join('\n\n');
   const sourceList = (ids) => ids.map((id) => `- ${src(id)}, ${t.read(DATA.sources[id].read)}`).join('\n');
 
+  const { common, platforms, unavailable, existingProject: ex } = DATA;
   const files = {};
   const out = (name, parts) => { files[`site/src/content/docs/${lang}/integrations/${name}.md`] = `${parts.join('\n\n').replace(/\n{3,}/g, '\n\n')}\n`; };
 
-  const { common, platforms, unavailable, existingProject: ex } = DATA;
   out('index', [
     front(t.overview, t.overviewDesc, 0),
     t.startHere,
     `${t.unofficial} ${t.generated}`,
+    `## ${t.words}`,
+    bullets(common.glossary),
     `## ${t.what}`,
     table(t.cols, platforms.map((p) => [`[${p.name}](${base}${p.id}/)`, [...new Set(p.connects.map((c) => c.kind))].join(', '), tr(p.summary)])),
     `## ${t.notYet}`,
@@ -151,14 +166,12 @@ function build(lang) {
     tr(p.summary),
     `## ${t.can}`, bullets(p.can),
     `## ${t.cannot}`, bullets(p.cannot),
-    `## ${t.how}`, p.connects.map((c) => `- **${c.kind}**: ${tr(c.text)}`).join('\n'),
-    `## ${t.before}`, bullets(p.prerequisites),
+    `## ${t.how}`, p.connects.map((c) => [`- **${c.kind}**: ${tr(c.text)}`, ...(c.commands ? [fences(c.commands, '  ')] : [])].join('\n\n')).join('\n'),
+    `## ${t.before}`, plugins(p), bullets(p.prerequisites),
     `## ${t.perms}`,
     table(t.permCols, p.permissions.map((x) => [code(x.name), tr(x.why)])),
     t.safe(secretsAnchor),
-    `## ${t.steps}`, steps(p.steps),
-    `## ${t.check}`, fences(p.verify.commands),
-    `**${t.expect}.** ${tr(p.verify.expect)} ${t.source}: ${p.verify.sources.map(src).join(', ')}.`,
+    `## ${t.steps}`, steps(p.steps, p.verify),
     `## ${t.off}`, steps(p.disconnect),
     `## ${t.paid}`,
     p.paid.map((x) => `${tr(x.text)}\n\n**${t.without}.** ${tr(x.unprotected)} ${t.source}: ${x.sources.map(src).join(', ')}.`).join('\n\n'),

@@ -11,11 +11,12 @@ const REPO = path.join(CORE, '..', '..');
 const RAW = fs.readFileSync(path.join(CORE, 'data', 'integrations.json'), 'utf8');
 const DOC = JSON.parse(RAW);
 const LANGS = ['en', 'it'];
-const REQUIRED = ['id', 'name', 'summary', 'assets', 'connects', 'can', 'cannot', 'prerequisites',
+const REQUIRED = ['id', 'name', 'summary', 'assets', 'plugins', 'connects', 'can', 'cannot', 'prerequisites',
   'permissions', 'steps', 'verify', 'disconnect', 'paid', 'errors', 'sources', 'unverified'];
 // Keys whose string values are identifiers, commands or product names, never translated.
 const PLAIN = new Set(['schema', '_README', 'checkedOn', 'id', 'url', 'title', 'read', 'kind', 'commands',
-  'assets', 'sources', 'secretSources', 'languages', 'tool', 'class']);
+  'assets', 'sources', 'secretSources', 'languages', 'tool', 'class',
+  'run', 'where', 'os', 'placeholders', 'check']);
 
 const nonEmpty = (v) => typeof v === 'string' && v.trim() !== '';
 
@@ -95,4 +96,50 @@ test('the gate examples match what the connector gate does today', () => {
   for (const { tool, class: expected } of DOC.common.gate.examples) {
     assert.equal(classifyTool(tool, table, compileToolClasses(undefined)).class, expected, tool);
   }
+});
+
+const commandsOf = (p) => [...p.steps, ...p.disconnect].flatMap((s) => s.commands ?? []).concat(p.verify.commands);
+
+test('every platform starts with the plugins it needs: install, enable and a way to see them', () => {
+  for (const p of DOC.platforms) {
+    assert.ok(p.plugins.some((x) => x.name === 'foundry-pmo'), p.id);
+    for (const { name, commands } of p.plugins) {
+      const runs = commands.map((c) => c.run);
+      for (const verb of ['install', 'enable']) assert.ok(runs.includes(`/plugin ${verb} ${name}@foundry`), `${p.id}: ${verb} ${name}`);
+    }
+    for (const s of commandsOf(p)) {
+      const skill = s.run.match(/^\/(foundry-[a-z]+):/)?.[1];
+      if (skill) assert.ok(p.plugins.some((x) => x.name === skill), `${p.id}: ${s.run} without ${skill}`);
+    }
+  }
+  assert.ok(DOC.common.plugins.check);
+});
+
+test('the check comes before Claude Code starts, after going to the project folder', () => {
+  for (const p of DOC.platforms) {
+    const checks = p.steps.findIndex((s) => s.check);
+    const starts = p.steps.findIndex((s) => s.commands?.some((c) => c.run === 'claude'));
+    const folder = p.steps.findIndex((s) => s.commands?.some((c) => c.run.startsWith('cd ')));
+    assert.ok(folder >= 0 && folder < checks && checks < starts, `${p.id}: ${folder} ${checks} ${starts}`);
+  }
+});
+
+test('every command says where it is typed, and each shell variable has its PowerShell line', () => {
+  const groups = [DOC.existingProject.steps, DOC.existingProject.remove].flat().flatMap((s) => s.commands ?? [])
+    .concat(DOC.platforms.flatMap(commandsOf));
+  for (const c of groups) {
+    assert.ok(['terminal', 'powershell', 'claude', 'browser'].includes(c.where), c.run);
+    assert.equal(c.where === 'claude', c.run.startsWith('/'), c.run);
+  }
+  for (const p of DOC.platforms) {
+    const runs = commandsOf(p);
+    const unix = runs.filter((c) => c.os === 'unix');
+    if (unix.length) assert.ok(runs.some((c) => c.os === 'windows'), `${p.id}: no PowerShell`);
+  }
+});
+
+test('an empty Jira search has its error row', () => {
+  const jira = DOC.platforms.find((p) => p.id === 'jira');
+  assert.ok(jira.errors.some((e) => /empty list/.test(e.symptom.en)));
+  assert.ok(jira.verify.commands.some((c) => c.run.includes('/project/')));
 });

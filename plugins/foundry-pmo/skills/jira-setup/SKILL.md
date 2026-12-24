@@ -41,18 +41,18 @@ Default posture is `--dry-run`: print the calls, apply after approval. Credentia
 ## Step 1 — Preflight, and read the permissions honestly
 
 ```bash
-printf '%s:%s' "$JIRA_EMAIL" "$JIRA_API_TOKEN" | sed 's/[\\"]/\\&/g; s/.*/user = "&"/' | curl -sS --config - "$JIRA_BASE_URL/rest/api/3/myself"
+: "${JIRA_EMAIL:?not set}" "${JIRA_API_TOKEN:?not set}" && cfg=$(printf '%s:%s' "$JIRA_EMAIL" "$JIRA_API_TOKEN" | LC_ALL=C sed 's/[\\"]/\\&/g; s/.*/user = "&"/') && printf '%s\n' "$cfg" | curl -sS --config - "$JIRA_BASE_URL/rest/api/3/myself"
 ```
 
 ```bash
-printf '%s:%s' "$JIRA_EMAIL" "$JIRA_API_TOKEN" | sed 's/[\\"]/\\&/g; s/.*/user = "&"/' | curl -sS --config - "$JIRA_BASE_URL/rest/api/3/mypermissions?projectKey=$JIRA_PROJECT_KEY&permissions=ADMINISTER_PROJECTS,CREATE_ISSUES,EDIT_ISSUES,MANAGE_SPRINTS_PERMISSION"
+: "${JIRA_EMAIL:?not set}" "${JIRA_API_TOKEN:?not set}" && cfg=$(printf '%s:%s' "$JIRA_EMAIL" "$JIRA_API_TOKEN" | LC_ALL=C sed 's/[\\"]/\\&/g; s/.*/user = "&"/') && printf '%s\n' "$cfg" | curl -sS --config - "$JIRA_BASE_URL/rest/api/3/mypermissions?projectKey=$JIRA_PROJECT_KEY&permissions=ADMINISTER_PROJECTS,CREATE_ISSUES,EDIT_ISSUES,MANAGE_SPRINTS_PERMISSION"
 ```
 
 Jira's permission model is the main thing that decides what this skill can do, and it differs
 between **company-managed** and **team-managed** projects. Detect which:
 
 ```bash
-printf '%s:%s' "$JIRA_EMAIL" "$JIRA_API_TOKEN" | sed 's/[\\"]/\\&/g; s/.*/user = "&"/' | curl -sS --config - "$JIRA_BASE_URL/rest/api/3/project/$JIRA_PROJECT_KEY" 
+: "${JIRA_EMAIL:?not set}" "${JIRA_API_TOKEN:?not set}" && cfg=$(printf '%s:%s' "$JIRA_EMAIL" "$JIRA_API_TOKEN" | LC_ALL=C sed 's/[\\"]/\\&/g; s/.*/user = "&"/') && printf '%s\n' "$cfg" | curl -sS --config - "$JIRA_BASE_URL/rest/api/3/project/$JIRA_PROJECT_KEY" 
 ```
 
 | Project style | Consequence |
@@ -111,7 +111,7 @@ maintains and a queue nobody watches.
 Resolve every custom field **by name**, at runtime:
 
 ```bash
-printf '%s:%s' "$JIRA_EMAIL" "$JIRA_API_TOKEN" | sed 's/[\\"]/\\&/g; s/.*/user = "&"/' | curl -sS --config - "$JIRA_BASE_URL/rest/api/3/field"
+: "${JIRA_EMAIL:?not set}" "${JIRA_API_TOKEN:?not set}" && cfg=$(printf '%s:%s' "$JIRA_EMAIL" "$JIRA_API_TOKEN" | LC_ALL=C sed 's/[\\"]/\\&/g; s/.*/user = "&"/') && printf '%s\n' "$cfg" | curl -sS --config - "$JIRA_BASE_URL/rest/api/3/field"
 ```
 
 Find `Story Points` (or `Story point estimate` in team-managed projects) and `Sprint` in the
@@ -124,11 +124,11 @@ the team answers with blanks, and blanks train people to skip fields that do mat
 ## Step 5 — `--board`
 
 ```bash
-printf '%s:%s' "$JIRA_EMAIL" "$JIRA_API_TOKEN" | sed 's/[\\"]/\\&/g; s/.*/user = "&"/' | curl -sS --config - "$JIRA_BASE_URL/rest/agile/1.0/board?projectKeyOrId=$JIRA_PROJECT_KEY"
+: "${JIRA_EMAIL:?not set}" "${JIRA_API_TOKEN:?not set}" && cfg=$(printf '%s:%s' "$JIRA_EMAIL" "$JIRA_API_TOKEN" | LC_ALL=C sed 's/[\\"]/\\&/g; s/.*/user = "&"/') && printf '%s\n' "$cfg" | curl -sS --config - "$JIRA_BASE_URL/rest/agile/1.0/board?projectKeyOrId=$JIRA_PROJECT_KEY"
 ```
 
 ```bash
-printf '%s:%s' "$JIRA_EMAIL" "$JIRA_API_TOKEN" | sed 's/[\\"]/\\&/g; s/.*/user = "&"/' | curl -sS --config - "$JIRA_BASE_URL/rest/agile/1.0/board/$BOARD_ID/sprint?state=active,future"
+: "${JIRA_EMAIL:?not set}" "${JIRA_API_TOKEN:?not set}" && cfg=$(printf '%s:%s' "$JIRA_EMAIL" "$JIRA_API_TOKEN" | LC_ALL=C sed 's/[\\"]/\\&/g; s/.*/user = "&"/') && printf '%s\n' "$cfg" | curl -sS --config - "$JIRA_BASE_URL/rest/agile/1.0/board/$BOARD_ID/sprint?state=active,future"
 ```
 
 Jira is the only one of the four supported trackers where a sprint is a first-class object with

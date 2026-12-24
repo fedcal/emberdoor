@@ -46,7 +46,7 @@ gh auth status
 ```
 
 ```bash
-printf '%s:%s' "$JIRA_EMAIL" "$JIRA_API_TOKEN" | sed 's/[\\"]/\\&/g; s/.*/user = "&"/' | curl -sS --config - "$JIRA_BASE_URL/rest/api/3/myself"
+: "${JIRA_EMAIL:?not set}" "${JIRA_API_TOKEN:?not set}" && cfg=$(printf '%s:%s' "$JIRA_EMAIL" "$JIRA_API_TOKEN" | LC_ALL=C sed 's/[\\"]/\\&/g; s/.*/user = "&"/') && printf '%s\n' "$cfg" | curl -sS --config - "$JIRA_BASE_URL/rest/api/3/myself"
 ```
 
 ```bash
@@ -67,26 +67,35 @@ gh issue list --state all --limit 500 --json number,title,body,state,stateReason
 Transitions come from the timeline endpoint per issue; that is one call per item, so respect
 `--since` and cache. Without it, set `flow.historyRead: false`.
 
-**Jira**
+**Jira** — read through the script, never with a bare search call:
 
 ```bash
-printf '%s:%s' "$JIRA_EMAIL" "$JIRA_API_TOKEN" | sed 's/[\\"]/\\&/g; s/.*/user = "&"/' | curl -sS --config - -G "$JIRA_BASE_URL/rest/api/3/search/jql" \
-  --data-urlencode "jql=project = $JIRA_PROJECT_KEY AND updated >= -90d ORDER BY created ASC" \
-  --data-urlencode "fields=*navigable" \
-  --data-urlencode "expand=changelog" \
-  --data-urlencode "maxResults=100"
+node "${CLAUDE_PLUGIN_ROOT}/scripts/jira-read.mjs" --out "<temporary file>" \
+  --jql "project = $JIRA_PROJECT_KEY AND updated >= -90d ORDER BY created ASC"
 ```
 
-`fields` is required: the endpoint returns only ids by default. `*navigable` includes the custom
-fields, so story points and sprint arrive under the ids resolved by name. The JQL must be
-bounded (it needs a restriction such as `project = X`). While the response carries
-`nextPageToken`, repeat the call adding `--data-urlencode "nextPageToken=<value>"`; the last page
-has none. The response gives **no total**: if you stop before the last page, set `status: partial`
-and say the board was truncated. Resolve custom fields by **name**
-through `/rest/api/3/field` — never hardcode `customfield_10016`, which differs per instance.
+Jira can answer a search made with a wrong or expired token with `200` and no issues. The script
+first requires `/myself` and `/project/{key}` to answer, then reads `/rest/api/3/search/jql` with
+`fields=*navigable` and `expand=changelog` to the last page. Its `status` decides yours:
 
-**Linear** — GraphQL at `https://api.linear.app/graphql`, `Authorization: $LINEAR_API_KEY`,
-requesting the `history` connection for transitions.
+| `status` (exit) | What you report |
+|---|---|
+| `ok` (0) | the issues. With none: "no issues visible to this account", never "no items" |
+| `partial` (1) | `status: partial`, with the warning |
+| `blocked` (2) | `handoff.v1.status: blocked`, "could not read", and the reason. Emit no items |
+
+Resolve custom fields by **name** through `/rest/api/3/field` — never hardcode
+`customfield_10016`, which differs per instance.
+
+**Linear** — GraphQL at `https://api.linear.app/graphql`, requesting the `history` connection for
+transitions. The key goes in on standard input:
+
+```bash
+: "${LINEAR_API_KEY:?not set}" && cfg=$(printf '%s' "$LINEAR_API_KEY" | LC_ALL=C sed 's/[\\"]/\\&/g; s/.*/header = "Authorization: &"/') && printf '%s\n' "$cfg" | curl -sS --config - -H 'Content-Type: application/json' \
+  --data '{"query":"{ viewer { id name } }"}' https://api.linear.app/graphql
+```
+
+An `errors` list in the answer means "could not read", not "no issues". Keep the credential off the command line in every call you write: no `-u`, no `-H` with a token. Use the guarded `curl --config -` form, or the provider's own tool (`gh`, `glab`).
 
 **GitLab**
 
@@ -124,7 +133,7 @@ the non-blocking `PostToolUse` validator, after the invalid file already exists.
 Self-checks before reporting success:
 
 - every item has `sourceId`, `sourceUrl`, `nativeState`;
-- every page was read to the end (Jira: the last response had no `nextPageToken`; elsewhere: the
+- every page was read to the end (Jira: `jira-read.mjs` reported `ok`; elsewhere: the
   count matches the provider's total) and no key appears twice;
 - no item has `state: done` with `closedAt` absent;
 - no token, cookie or auth header appears anywhere in the output.

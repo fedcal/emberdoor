@@ -41,13 +41,13 @@ Aggiungi il plugin a Claude Code, poi crea nel progetto la cartella di stato di 
    /plugin enable foundry-pmo@foundry
    ```
 
-5. Carica i nuovi plugin. Fonte: [Claude Code: install and manage plugins](https://code.claude.com/docs/en/discover-plugins).
+5. Carica i nuovi plugin. Se Claude Code avvisa e li lascia in sospeso, esegui `/reload-plugins --force`, che costa una richiesta non in cache. Fonte: [Claude Code: install and manage plugins](https://code.claude.com/docs/en/discover-plugins).
 
    ```text title="Prompt di Claude Code"
    /reload-plugins
    ```
 
-6. Crea lo stato del progetto. La skill osserva il progetto, crea la cartella `.foundry` e ti chiede quanto devono essere severi i gate. Leggi ogni modifica che propone a `CLAUDE.md` e `.claude/settings.json` prima di accettarla.
+6. Crea lo stato del progetto. La skill osserva il progetto, crea la cartella `.foundry` e ti chiede quanto devono essere severi i gate. Leggi ogni modifica che propone a `CLAUDE.md` e `.claude/settings.json` prima di accettarla. Scrive Foundry nel file condiviso `.claude/settings.json`: una volta fatto il commit, i plugin risultano abilitati anche per i colleghi.
 
    ```text title="Prompt di Claude Code"
    /foundry-core:foundry-init
@@ -65,7 +65,7 @@ Esegui il doctor di Foundry per questo progetto e mostrami l'output.
 
 ## Rimuoverlo
 
-1. Disinstalla i plugin. Fonte: [Claude Code: install and manage plugins](https://code.claude.com/docs/en/discover-plugins).
+1. Disinstalla i plugin. Se il file condiviso `.claude/settings.json` ne abilita uno, Claude Code chiede: "Disable for me" lo spegne solo per te, "Uninstall for everyone" lo toglie dal file per tutto il progetto. Fonte: [Claude Code: install and manage plugins](https://code.claude.com/docs/en/discover-plugins).
 
    ```text title="Prompt di Claude Code"
    /plugin uninstall foundry-pmo@foundry
@@ -73,6 +73,12 @@ Esegui il doctor di Foundry per questo progetto e mostrami l'output.
    ```
 
 2. Elimina la cartella `.foundry` se non vuoi più la memoria del progetto, e rimuovi ciò che Foundry ha aggiunto a `CLAUDE.md`, `.gitignore` e `.claude/settings.json`.
+
+3. Se non usi più nessun plugin Foundry, rimuovi il marketplace. Fonte: [Claude Code: install and manage plugins](https://code.claude.com/docs/en/discover-plugins).
+
+   ```text title="Prompt di Claude Code"
+   /plugin marketplace remove foundry
+   ```
 
 ## Non verificato
 

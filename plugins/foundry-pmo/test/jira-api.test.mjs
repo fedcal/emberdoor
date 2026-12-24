@@ -18,7 +18,7 @@ test('no command calls the search endpoint being removed', () => {
 
 test('every Jira search asks for fields and does not page with startAt', () => {
   const searches = calls.filter((c) => c.code.includes('/rest/api/3/search/jql'));
-  assert.ok(searches.length >= 3);
+  assert.ok(searches.length >= 2);
   for (const { file, code } of searches) {
     assert.match(code, /fields=/, file);
     assert.doesNotMatch(code, /startAt/, file);
@@ -27,4 +27,10 @@ test('every Jira search asks for fields and does not page with startAt', () => {
 
 test('the token guidance no longer says a token cannot be scoped', () => {
   for (const { file, text } of docs) assert.doesNotMatch(text, /no scoping mechanism/i, file);
+});
+
+test('the sync reads Jira through the script that checks the token before trusting an empty search', () => {
+  const skill = docs.find((d) => d.file.replace(/\\/g, '/') === 'skills/sync-tracker/SKILL.md').text;
+  assert.match(skill, /scripts\/jira-read\.mjs/);
+  assert.doesNotMatch(skill, /curl[^\n]*search\/jql/);
 });

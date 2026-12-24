@@ -16,8 +16,11 @@ ship. These are the checks that actually catch things.
 
 ## Getting the production schema
 
+Connect by service name, never with an address that holds a password: see
+`${CLAUDE_PLUGIN_ROOT}/references/postgres-connection.md`.
+
 ```bash
-pg_dump --schema-only --no-owner --no-privileges "$PROD_READONLY_URL" > /tmp/prod-schema.sql
+pg_dump --schema-only --no-owner --no-privileges service=prod_readonly > /tmp/prod-schema.sql
 ```
 
 Schema only. Never copy production data to a developer machine — generate volume

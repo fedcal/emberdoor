@@ -32,7 +32,7 @@ Auth: HTTP Basic with email and API token. REST v3 for issues, Agile 1.0 for boa
 two different base paths, a routine source of 404s.
 
 ```bash
-printf '%s:%s' "$JIRA_EMAIL" "$JIRA_API_TOKEN" | sed 's/[\\"]/\\&/g; s/.*/user = "&"/' | curl -sS --config - -G "$JIRA_BASE_URL/rest/api/3/search/jql" \
+: "${JIRA_EMAIL:?not set}" "${JIRA_API_TOKEN:?not set}" && cfg=$(printf '%s:%s' "$JIRA_EMAIL" "$JIRA_API_TOKEN" | LC_ALL=C sed 's/[\\"]/\\&/g; s/.*/user = "&"/') && printf '%s\n' "$cfg" | curl -sS --config - -G "$JIRA_BASE_URL/rest/api/3/search/jql" \
   --data-urlencode "jql=project = $KEY AND updated >= -90d ORDER BY created ASC" \
   --data-urlencode "fields=*navigable" \
   --data-urlencode "expand=changelog" \
@@ -46,6 +46,10 @@ bounded JQL. Paginate with
 reported as truncated, never as complete. **Order by a stable field** — an unordered paginated
 query can return duplicates and skip items when the data changes mid-read.
 
+The call above shows the request. It does not prove anything when it returns no issues: a wrong
+token can get `200` and an empty list. Read through `scripts/jira-read.mjs`, which checks the token
+and the project first.
+
 History comes from `changelog.histories[]`, filtered to `items[].field == "status"`. Note that
 `expand=changelog` truncates on very long histories; the per-issue
 `/rest/api/3/issue/{key}/changelog` endpoint paginates properly when that happens.
@@ -53,13 +57,24 @@ History comes from `changelog.histories[]`, filtered to `items[].field == "statu
 Custom fields are per-instance. Resolve by name:
 
 ```bash
-printf '%s:%s' "$JIRA_EMAIL" "$JIRA_API_TOKEN" | sed 's/[\\"]/\\&/g; s/.*/user = "&"/' | curl -sS --config - "$JIRA_BASE_URL/rest/api/3/field"
+: "${JIRA_EMAIL:?not set}" "${JIRA_API_TOKEN:?not set}" && cfg=$(printf '%s:%s' "$JIRA_EMAIL" "$JIRA_API_TOKEN" | LC_ALL=C sed 's/[\\"]/\\&/g; s/.*/user = "&"/') && printf '%s\n' "$cfg" | curl -sS --config - "$JIRA_BASE_URL/rest/api/3/field"
 ```
 
 ## Linear
 
 Auth: `Authorization: <LINEAR_API_KEY>` — note there is no `Bearer` prefix for personal API keys.
 GraphQL only, at `https://api.linear.app/graphql`.
+
+The key goes in on standard input, never in an argument:
+
+```bash
+: "${LINEAR_API_KEY:?not set}" && cfg=$(printf '%s' "$LINEAR_API_KEY" | LC_ALL=C sed 's/[\\"]/\\&/g; s/.*/header = "Authorization: &"/') && printf '%s\n' "$cfg" | curl -sS --config - -H 'Content-Type: application/json' \
+  --data '{"query":"{ viewer { id name } }"}' https://api.linear.app/graphql
+```
+
+Keep the credential off the command line in every call you write: no `-u`, no `-H` with a token. Use the guarded `curl --config -` form, or the provider's own tool (`gh`, `glab`).
+
+The query:
 
 ```graphql
 query($after: String) {
@@ -81,7 +96,8 @@ mapping key — the analogue of Jira's status category. Map on it, never on `sta
 
 ## GitLab
 
-Auth: `glab auth status`, or a token in `PRIVATE-TOKEN`.
+Auth: `glab auth login`, checked with `glab auth status`. Call the API with `glab api`, which reads the
+stored credential: never put a token in a `PRIVATE-TOKEN` header on a command line.
 
 ```bash
 glab api "projects/:id/issues?updated_after=$SINCE&per_page=100&page=1"

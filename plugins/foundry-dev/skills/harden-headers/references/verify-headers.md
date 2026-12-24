@@ -18,7 +18,7 @@ curl -sSI "$BASE/definitely-not-a-real-path"
 curl -sSI "$BASE/old-path"
 # Authenticated page. Read the session value at a hidden prompt, in the same shell:
 #   read -rs SESSION_COOKIE && export SESSION_COOKIE
-printf '%s' "$SESSION_COOKIE" | sed 's/[\\"]/\\&/g; s/.*/header = "Cookie: __Host-session=&"/' | curl -sSI --config - "$BASE/account"
+: "${SESSION_COOKIE:?not set}" && cfg=$(printf '%s' "$SESSION_COOKIE" | LC_ALL=C sed 's/[\\"]/\\&/g; s/.*/header = "Cookie: __Host-session=&"/') && printf '%s\n' "$cfg" | curl -sSI --config - "$BASE/account"
 
 # Duplicate enforced CSP (must be exactly 1)
 curl -sSI "$BASE/" | grep -ci '^content-security-policy:'

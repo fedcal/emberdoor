@@ -16,12 +16,12 @@ HTTP Basic, email plus an API token created from the Atlassian account page. Nev
 
 A credential never goes on the command line, where the process list shows it: `-u` and `-H
 "Authorization: ..."` are not used. `printf` is a shell builtin, `sed` escapes backslashes and
-quotes on the way, and `curl --config -` reads the result on standard input. The exit status of the
-pipeline is the one of `curl`. A command that sends a body from standard input (`--data @-`) cannot
+quotes on the way, and `curl --config -` reads the result on standard input. The command stops before `curl`
+when a variable is not set or `sed` fails; otherwise its exit status is the one of `curl`. A command that sends a body from standard input (`--data @-`) cannot
 use this form: send the body from a file.
 
 ```bash
-printf '%s:%s' "$JIRA_EMAIL" "$JIRA_API_TOKEN" | sed 's/[\\"]/\\&/g; s/.*/user = "&"/' | curl -sS --config - "$JIRA_BASE_URL/rest/api/3/myself"
+: "${JIRA_EMAIL:?not set}" "${JIRA_API_TOKEN:?not set}" && cfg=$(printf '%s:%s' "$JIRA_EMAIL" "$JIRA_API_TOKEN" | LC_ALL=C sed 's/[\\"]/\\&/g; s/.*/user = "&"/') && printf '%s\n' "$cfg" | curl -sS --config - "$JIRA_BASE_URL/rest/api/3/myself"
 ```
 
 An API token can be created **with scopes** or without. Without scopes it can do whatever its
@@ -34,7 +34,7 @@ permissions: use the least-privileged account that works, and say which account 
 ## Project style decides what is possible
 
 ```bash
-printf '%s:%s' "$JIRA_EMAIL" "$JIRA_API_TOKEN" | sed 's/[\\"]/\\&/g; s/.*/user = "&"/' | curl -sS --config - "$JIRA_BASE_URL/rest/api/3/project/$KEY"
+: "${JIRA_EMAIL:?not set}" "${JIRA_API_TOKEN:?not set}" && cfg=$(printf '%s:%s' "$JIRA_EMAIL" "$JIRA_API_TOKEN" | LC_ALL=C sed 's/[\\"]/\\&/g; s/.*/user = "&"/') && printf '%s\n' "$cfg" | curl -sS --config - "$JIRA_BASE_URL/rest/api/3/project/$KEY"
 ```
 
 `style` is `classic` (company-managed) or `next-gen` (team-managed).
@@ -77,7 +77,7 @@ Per-instance ids. `customfield_10016` is story points on one instance and someth
 the next, and the API returns a value either way — so the failure is silent.
 
 ```bash
-printf '%s:%s' "$JIRA_EMAIL" "$JIRA_API_TOKEN" | sed 's/[\\"]/\\&/g; s/.*/user = "&"/' | curl -sS --config - "$JIRA_BASE_URL/rest/api/3/field"
+: "${JIRA_EMAIL:?not set}" "${JIRA_API_TOKEN:?not set}" && cfg=$(printf '%s:%s' "$JIRA_EMAIL" "$JIRA_API_TOKEN" | LC_ALL=C sed 's/[\\"]/\\&/g; s/.*/user = "&"/') && printf '%s\n' "$cfg" | curl -sS --config - "$JIRA_BASE_URL/rest/api/3/field"
 ```
 
 Resolve `Story Points` (company-managed) or `Story point estimate` (team-managed) and `Sprint` by
@@ -86,7 +86,7 @@ name, at runtime, every run. Cache within a run, never across runs.
 ## Search and pagination
 
 ```bash
-printf '%s:%s' "$JIRA_EMAIL" "$JIRA_API_TOKEN" | sed 's/[\\"]/\\&/g; s/.*/user = "&"/' | curl -sS --config - -G "$JIRA_BASE_URL/rest/api/3/search/jql" \
+: "${JIRA_EMAIL:?not set}" "${JIRA_API_TOKEN:?not set}" && cfg=$(printf '%s:%s' "$JIRA_EMAIL" "$JIRA_API_TOKEN" | LC_ALL=C sed 's/[\\"]/\\&/g; s/.*/user = "&"/') && printf '%s\n' "$cfg" | curl -sS --config - -G "$JIRA_BASE_URL/rest/api/3/search/jql" \
   --data-urlencode "jql=project = $KEY ORDER BY created ASC" \
   --data-urlencode "fields=summary,status" --data-urlencode "maxResults=100"
 ```
@@ -98,8 +98,14 @@ no total. Never present a read as complete while a `nextPageToken` is still pend
 Always `ORDER BY` a stable field. Without it, a paginated read over changing data returns
 duplicates and skips items — quietly, and the counts look plausible.
 
-`maxResults` is capped server-side, often below what is requested. Read the value Jira returns
-rather than the one that was sent.
+`maxResults` is capped server-side, often below what is requested, and the answer does not say the
+value used: count `issues`. An answer can carry `warnings` about a truncated result: treat such a
+read as partial.
+
+**An empty result is not proof of an empty board.** A wrong or expired token can get `200` with
+`"issues": []`. Before reporting anything about the issues, require `/myself` and
+`/project/{key}` to answer 200 with the same address and token, or read through
+`${CLAUDE_PLUGIN_ROOT}/scripts/jira-read.mjs`, which does both. Otherwise report "could not read".
 
 ## Errors
 

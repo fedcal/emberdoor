@@ -26,26 +26,60 @@ Leggere le issue GitLab e la loro cronologia in un formato comune, con glab, lo 
 
 ## Prima di iniziare
 
+- Foundry aggiunto al tuo progetto, con questi plugin installati e abilitati. Ognuno si installa spento finché non lo abiliti. [Aggiungere Foundry a un progetto esistente](/foundry/it/integrations/add-to-existing-project/).
+
+  ```text title="Prompt di Claude Code"
+  /plugin install foundry-pmo@foundry
+  /plugin enable foundry-pmo@foundry
+  /reload-plugins
+  ```
+
+  Per vedere che ci sono, esegui l'ultima riga in un terminale: ogni plugin deve risultare abilitato.
+
+  ```bash title="Terminale"
+  claude plugin list
+  ```
+
 - Un account GitLab con accesso al progetto.
-- glab installato. Su macOS con Homebrew: `brew install glab`.
+- glab: con Homebrew su macOS o Linux, `brew install glab`; su Windows, `winget install glab.glab` o `scoop install glab`. Per vedere che c'è: `glab --version`.
 
 ## Permessi
 
 | Permesso | Perché |
 |---|---|
-| `api, write_repository` | Ciò che la documentazione GitLab richiede per un token personale usato con glab. Permette di scrivere, anche se a Foundry basta leggere. |
+| `api, write_repository` | Ciò che la documentazione GitLab richiede per un token personale usato con glab. Permette di scrivere, anche se a Foundry basta leggere. L'accesso dal browser dà quasi certamente la stessa scrittura: un'applicazione creata da te per glab richiede openid, profile, read\_user, write\_repository e api. Gli scope di quella integrata non sono dichiarati. |
 
 Leggi [dove va un token](/foundry/it/integrations/#dove-va-un-token) prima di crearne uno.
 
 ## Passaggi
 
-1. Nel tuo terminale accedi e scegli il metodo del browser, così non maneggi token. glab conserva le credenziali nel portachiavi di sistema, o in chiaro se non c'è. Fonte: [GitLab CLI: authentication](https://docs.gitlab.com/cli/authentication/), [GitLab CLI: glab auth login](https://docs.gitlab.com/cli/auth/login/).
+1. Apri un terminale e vai nella cartella del progetto: un terminale nuovo si apre altrove, dove Foundry non è configurato e i gate tacciono. Esegui i passaggi seguenti in questa stessa finestra.
+
+   ```bash title="Terminale"
+   cd "/path/to/your/project"
+   ```
+
+2. Nel tuo terminale accedi e scegli il metodo del browser, così non maneggi token. glab conserva le credenziali nel portachiavi di sistema, o in chiaro se non c'è. Fonte: [GitLab CLI: authentication](https://docs.gitlab.com/cli/authentication/), [GitLab CLI: glab auth login](https://docs.gitlab.com/cli/auth/login/).
 
    ```bash title="Terminale"
    glab auth login
    ```
 
-2. Avvia Claude Code nel progetto e chiedi una lettura.
+3. Per il tuo server GitLab, aggiungi il nome host. L'accesso dal browser richiede GitLab 19.7 o successivo, o un'applicazione OAuth creata dall'amministratore. Fonte: [GitLab CLI: authentication](https://docs.gitlab.com/cli/authentication/).
+
+   ```bash title="Terminale"
+   glab auth login --hostname YOUR-GITLAB-HOST
+   ```
+
+4. Controlla ora il collegamento, in questa finestra e prima di avviare Claude Code.
+
+   ```bash title="Terminale"
+   glab auth status
+   ```
+
+   **Risposta attesa.** Mostra lo stato di autenticazione per l'istanza GitLab della cartella corrente, senza errori. Fonte: [GitLab CLI: glab auth status](https://docs.gitlab.com/cli/auth/status/).
+
+5. Avvia Claude Code da questa finestra. Chiedi prima una simulazione, che stampa soltanto le chiamate, poi ripeti senza `--dry-run` per vedere una lettura vera.
 
    ```bash title="Terminale"
    claude
@@ -53,31 +87,27 @@ Leggi [dove va un token](/foundry/it/integrations/#dove-va-un-token) prima di cr
 
    ```text title="Prompt di Claude Code"
    /foundry-pmo:sync-tracker --provider gitlab --dry-run
+   /foundry-pmo:sync-tracker --provider gitlab
    ```
-
-## Controlla che funzioni
-
-```bash title="Terminale"
-glab auth status
-```
-
-**Risposta attesa.** Mostra lo stato di autenticazione per l'istanza GitLab della cartella corrente, senza errori. Fonte: [GitLab CLI: glab auth status](https://docs.gitlab.com/cli/auth/status/).
 
 ## Scollegare e revocare
 
-1. Esci: rimuove la credenziale salvata dal computer. Fonte: [GitLab CLI: glab auth logout](https://gitlab.com/gitlab-org/cli/-/raw/main/docs/source/auth/logout.md).
+1. Esci: rimuove la credenziale salvata, solo dal computer. Usa il nome host del tuo server se non è gitlab.com. Fonte: [GitLab CLI: glab auth logout](https://gitlab.com/gitlab-org/cli/-/raw/main/docs/source/auth/logout.md).
 
    ```bash title="Terminale"
    glab auth logout --hostname gitlab.com
+   glab auth logout --hostname YOUR-GITLAB-HOST
    ```
 
-2. Se hai creato un token personale, revocalo: avatar, Edit profile, Access, Personal access tokens, i tre puntini accanto al token, Revoke. Fonte: [GitLab: personal access tokens](https://docs.gitlab.com/user/profile/personal_access_tokens/).
+2. Dopo un accesso dal browser l'autorizzazione resta su GitLab: avatar, Edit profile, Access, Applications, e sotto Authorized applications seleziona Revoke accanto all'applicazione. Fonte: [GitLab: OAuth applications](https://docs.gitlab.com/integration/oauth_provider/).
+
+3. Se hai creato un token personale, revocalo: avatar, Edit profile, Access, Personal access tokens, i tre puntini accanto al token, Revoke. Fonte: [GitLab: personal access tokens](https://docs.gitlab.com/user/profile/personal_access_tokens/).
 
 ## Funzioni a pagamento
 
 Le iterazioni (gli sprint di GitLab) richiedono il livello Premium o Ultimate.
 
-**Senza.** Nel livello Free i report di Foundry non hanno dati sugli sprint. Fonte: [GitLab: iterations](https://docs.gitlab.com/user/group/iterations/).
+**Se manca.** Nel livello Free i report di Foundry non hanno dati sugli sprint. Fonte: [GitLab: iterations](https://docs.gitlab.com/user/group/iterations/).
 
 ## Errori comuni
 
@@ -89,8 +119,9 @@ Le iterazioni (gli sprint di GitLab) richiedono il livello Premium o Ultimate.
 ## Non verificato
 
 - Nessun passaggio è stato eseguito su un account reale: comandi e nomi dei menu vengono dalle fonti.
-- I permessi concessi dall'accesso via browser e come rimuovere quell'autorizzazione dal sito GitLab.
 - Se lo scope di sola lettura read\_api basti a glab.
+- Gli scope concessi dall'accesso integrato dal browser.
+- I comandi di installazione per Windows non sono stati eseguiti.
 
 ## Fonti
 
@@ -103,5 +134,7 @@ Le iterazioni (gli sprint di GitLab) richiedono il livello Premium o Ultimate.
 - [GitLab: access token scopes](https://docs.gitlab.com/security/tokens/access_token_scopes/), letta il 2026-12-24
 - [GitLab: iterations](https://docs.gitlab.com/user/group/iterations/), letta il 2026-12-24
 - [GitLab: MCP server](https://docs.gitlab.com/user/model_context_protocol/mcp_server/), letta il 2026-12-24
+- [glab: installation options](https://gitlab.com/gitlab-org/cli/-/blob/main/docs/installation_options.md), letta il 2026-12-24
+- [GitLab: OAuth applications](https://docs.gitlab.com/integration/oauth_provider/), letta il 2026-12-24
 
 Foundry è un progetto indipendente. Non è un prodotto ufficiale dei fornitori citati qui, né è approvato da loro. Questa pagina è generata da `plugins/foundry-core/data/integrations.json`; non modificarla a mano.

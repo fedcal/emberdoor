@@ -1,5 +1,7 @@
-// Issue #305: no instruction in plugins/ may put a credential on the command line of curl, where the
-// process list shows it. Credentials go in on standard input, through `curl --config -`.
+// Issue #305: no instruction in plugins/ may put a credential on a command line, where the process
+// list shows it. curl gets it on standard input, through `curl --config -`; psql and pg_dump connect
+// by service name. The check reads text: it knows the forms below, not every way a shell can write one.
+// A literal password inside a database address is left to the secret gate, which refuses the write.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import http from 'node:http';
@@ -9,72 +11,124 @@ import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const PLUGINS = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-const ASSET = /\.(md|ya?ml|sh|json)$/;
+const ASSET = /(\.(md|ya?ml|sh|json|mjs|js|ps1|tf)|Dockerfile[\w.-]*)$/;
 
 const assets = fs.readdirSync(PLUGINS, { recursive: true }).map((f) => String(f).replace(/\\/g, '/'))
-  .filter((f) => ASSET.test(f) && !/(^|\/)(test|node_modules)\//.test(f))
+  .filter((f) => ASSET.test(f) && !/(^|\/)(test|node_modules)\//.test(f) && fs.statSync(path.join(PLUGINS, f)).isFile())
   .map((file) => ({ file, text: fs.readFileSync(path.join(PLUGINS, file), 'utf8').replace(/\r\n/g, '\n') }));
 
-/** The curl commands of a text: from the word `curl` to the next unquoted `|`, `;`, `&` or newline. */
-export function curlCommands(text) {
-  const joined = text.replace(/\\\n\s*/g, ' ');
-  const found = [];
-  for (const m of joined.matchAll(/(?<![\w.-])curl(?=\s+["'$-]|\s+https?:)/g)) {
+const COMMAND = /(?<![\w.-])(?:curl(?:\.exe)?|wget|glab|gh|psql|pg_dump|pg_restore|mysql|redis-cli|docker login)(?=[ \t]+\S)|(?<![\w./:-])https?(?=[ \t]+(?:-a\b|--auth\b|GET |POST |PUT |PATCH |DELETE ))/g;
+
+/** Each command from its name to the next unquoted `|`, `;`, `&` or line end; quotes may span lines. */
+export function commands(text) {
+  // A trailing backslash (shell) or backtick after a space (PowerShell) continues the line.
+  const joined = text.replace(/(\\| `)\n\s*/g, ' ');
+  return [...joined.matchAll(COMMAND)].map((m) => {
     let quote = '';
     let end = m.index;
-    for (; end < joined.length && joined[end] !== '\n'; end += 1) {
+    for (; end < joined.length && end - m.index < 1500; end += 1) {
       const c = joined[end];
       if (quote) {
         if (c === '\\' && quote === '"') end += 1;
         else if (c === quote) quote = '';
-      } else if (c === '"' || c === "'") quote = c;
-      else if ('|;&`'.includes(c)) break;
+      } else if ((c === '"' || c === "'") && !/[A-Za-z]/.test(joined[end - 1])) quote = c;
+      else if ('|;&`\n'.includes(c)) break;
     }
-    found.push(joined.slice(m.index, end));
-  }
-  return found;
+    return joined.slice(m.index, end);
+  });
 }
 
-const EXPOSED = [
-  ['a credential variable', /\$\{?[A-Za-z0-9_]*(TOKEN|SECRET|PASSWORD|PASSWD|API_?KEY|COOKIE|CREDENTIAL)/i],
-  ['a user or cookie option', /\s(-[A-Za-z]*[ub]|--user|--cookie|--oauth2-bearer|--proxy-user)(?=[\s="'$]|$)/],
-  ['a credential header', /(-H|--header)[\s=]*["']?\s*(Authorization|Cookie|PRIVATE-TOKEN|X-API-KEY|Api-Key)\b/i],
+const SECRET_NAME = /\$\{?(env:)?\w*(TOKEN|SECRET|PASSWORD|PASSWD|PASS\b|API_?KEY|COOKIE|CREDENTIAL)|\$\{?(env:)?(\w+_)?(PAT|VT)\b/i;
+const HEADER = /(\s-[A-Za-z]*H|--header)[\s=]*["']?\s*(Authorization|Cookie|PRIVATE-TOKEN|JOB-TOKEN|X-API-KEY|Api-Key|X-Vault-Token|X-Auth-Token)\b/;
+const CURL = [
+  ['a credential variable', SECRET_NAME],
+  ['a user or cookie option', /\s(-[A-Za-z]*[ub](?=[\s="'$])|-[sSfLkIvG]*u[^\s"']+:|(--user|--cookie|--oauth2-bearer|--proxy-user)(?=[\s="']))/],
+  ['a credential header', HEADER],
+  ['a password in the address', /:\/\/[^\s/"']*:\$/],
 ];
-export const exposures = (command) => EXPOSED.filter(([, re]) => re.test(command)).map(([what]) => what);
+const DATABASE = [
+  ['a connection address variable', /\$\{?\w*(URL|URI|DSN|CONN\w*)\b/i],
+  ['a password in the arguments', /password=|\$\{?\w*(PASSWORD|SECRET)/i],
+];
+const OTHER = [
+  ['a credential variable', SECRET_NAME],
+  ['a credential header', HEADER],
+  ['a token or password option', /\s(--token|--password|--auth)(?=[\s=])/],
+];
+const rules = (command) => (/^curl/.test(command) ? CURL : /^(psql|pg_)/.test(command) ? DATABASE : OTHER);
+// Anywhere in the text: an option list kept in a variable or an array, outside the command itself.
+const LOOSE = [
+  ['a credential header with a variable', /(-H|--header)[\s=]*["'](Authorization|PRIVATE-TOKEN|X-Vault-Token|X-API-KEY):[^"'\n]*\$/],
+  ['a user option with a variable password', /(^|\s)(-u|--user)[\s=]*"?\$\{?\w+\}?:\$/m],
+];
+export const exposures = (text) => [
+  ...commands(text).flatMap((c) => rules(c).filter(([, re]) => re.test(c)).map(([what]) => `${what}: ${c.slice(0, 90)}`)),
+  ...LOOSE.filter(([, re]) => re.test(text)).map(([what]) => what),
+];
 
-test('the check catches every way of passing a credential', () => {
-  for (const command of [
+test('the check catches every way of passing a credential it knows', () => {
+  for (const text of [
     'curl -sS -u "$JIRA_EMAIL:$JIRA_API_TOKEN" "$URL"',
     'curl -sSu "$A:$B" "$URL"',
     'curl --user "$A:$B" "$URL"',
     'curl -H "Authorization: Bearer $SLACK_BOT_TOKEN" https://x.example',
+    'curl -sSH "Authorization: Bearer $T" https://x.example',
     'curl --header="PRIVATE-TOKEN: $GL" https://x.example',
     'curl -sSI -H "Cookie: __Host-session=<value>" "$BASE/account"',
     'curl -d "token=$API_TOKEN" https://x.example',
     'curl -sS "https://x.example/?key=${MY_APIKEY}"',
     "curl -sS \\\n  --data-urlencode \"t=$DEPLOY_SECRET\" https://x.example",
-  ]) assert.ok(curlCommands(command).flatMap(exposures).length > 0, command);
-  for (const command of [
+    "curl -sS -X POST https://slack.com/api/chat.postMessage --data '{\n  \"text\": \"hi\"\n}' \\\n  -H \"Authorization: Bearer $SLACK_BOT_TOKEN\"",
+    "curl -d '{\n\"a\": 1\n}' -H \"Authorization: Bearer $T\" https://x.example",
+    'curl -sS https://x.example/a?t=$GH_PAT',
+    'curl -d "p=$PASS" https://x.example',
+    'curl https://me:$PW@x.example',
+    'curl -H "X-Vault-Token: $VT" https://x.example',
+    'curl -ume@example.com:abc https://x.example',
+    'curl api.example.com -u "$A"',
+    'curl.exe -u me:REDACTED https://x.example',
+    'opts=(-H "Authorization: Bearer $T")\ncurl "${opts[@]}" https://x.example',
+    'wget --password="$P" https://x.example',
+    'http -a "$USER:$PASSWORD" GET x.example',
+    'glab auth login --token "$T"',
+    'gh api -H "Authorization: token $T" /user',
+    'psql "$DATABASE_URL" -c "select 1"',
+    'pg_dump --schema-only "$PROD_READONLY_URL"',
+    'psql "host=db password=$X"',
+    'curl.exe -H `\n  "Authorization: Bearer $env:SLACK_BOT_TOKEN" https://x.example',
+  ]) assert.ok(exposures(text).length > 0, text);
+  for (const text of [
     "printf '%s' \"$SLACK_BOT_TOKEN\" | sed 's/x/y/' | curl -sS --config - https://slack.com/api/auth.test",
     'curl -sS --config - "$JIRA_BASE_URL/rest/api/3/project/$KEY"',
-  ]) assert.deepEqual(curlCommands(command).flatMap(exposures), [], command);
+    'PGSERVICE=app_dev psql -c "select 1"',
+    'psql service=prod_readonly -f query.sql',
+    'gh issue list --json number',
+  ]) assert.deepEqual(exposures(text), [], text);
 });
 
-test('no asset passes a credential to curl as an argument', () => {
-  const bad = assets.flatMap(({ file, text }) => curlCommands(text)
-    .filter((c) => exposures(c).length > 0).map((c) => `${file}: ${c.slice(0, 90)}`));
-  assert.deepEqual(bad, []);
+test('no asset passes a credential as an argument', () => {
+  assert.deepEqual(assets.flatMap(({ file, text }) => exposures(text).map((e) => `${file}: ${e}`)), []);
 });
 
-// The commands as written in the assets: every bash line that feeds curl its configuration.
-const piped = assets.filter(({ file }) => file.endsWith('.md')).flatMap(({ file, text }) => [...text.matchAll(/```bash\n([\s\S]*?)```/g)]
-  .flatMap((m) => m[1].replace(/\\\n\s*/g, ' ').split('\n'))
-  .filter((line) => line.includes('curl ') && line.includes('--config -'))
-  .map((line) => ({ file, line })));
+// The commands as written: every bash line that feeds curl its configuration, in the Markdown assets
+// and in the data the integration guides are generated from.
+const data = JSON.parse(fs.readFileSync(path.join(PLUGINS, 'foundry-core', 'data', 'integrations.json'), 'utf8'));
+const strings = (v) => (typeof v === 'string' ? [v] : v && typeof v === 'object' ? Object.values(v).flatMap(strings) : []);
+const piped = [
+  ...assets.filter(({ file }) => file.endsWith('.md')).flatMap(({ file, text }) => [...text.matchAll(/```bash\n([\s\S]*?)```/g)]
+    .flatMap((m) => m[1].replace(/\\\n\s*/g, ' ').split('\n')).map((line) => ({ file, line }))),
+  ...strings(data).map((line) => ({ file: 'integrations.json', line })),
+].filter(({ line }) => line.includes('curl ') && line.includes('--config -'));
 
-test('every piped call escapes the value before curl reads it', () => {
+test('every piped call checks the variable, escapes the value and stops if that fails', () => {
   assert.ok(piped.length >= 20, `only ${piped.length} piped calls found`);
-  for (const { file, line } of piped) assert.ok(line.includes(String.raw`sed 's/[\\"]/\\&/g; `), `${file}: ${line}`);
+  assert.ok(piped.some((p) => p.file === 'integrations.json'));
+  for (const { file, line } of piped) {
+    assert.ok(line.startsWith(': "${'), `${file}: no guard: ${line}`);
+    assert.ok(line.includes('&& cfg=$(printf '), `${file}: ${line}`);
+    assert.ok(line.includes(String.raw`| LC_ALL=C sed 's/[\\"]/\\&/g; `), `${file}: ${line}`);
+    assert.ok(line.includes(String.raw`) && printf '%s\n' "$cfg" | curl `), `${file}: ${line}`);
+  }
 });
 
 const shells = ['bash', 'zsh'].filter((s) => process.platform !== 'win32' && spawnSync(s, ['-c', 'command -v curl sed']).status === 0);
@@ -83,17 +137,18 @@ const run = (shell, line, env) => new Promise((done) => {
   child.on('close', done);
 });
 
-test('quotes, backslashes and spaces reach the server unchanged, and curl keeps its exit code', { skip: shells.length === 0 }, async () => {
+test('special characters arrive unchanged; a failure sends nothing and is not exit 0', { skip: shells.length === 0 }, async () => {
   const seen = [];
   const server = http.createServer((req, res) => { seen.push(req.headers); res.end('{}'); });
   await new Promise((up) => server.listen(0, '127.0.0.1', up));
   const base = `http://127.0.0.1:${server.address().port}`;
   const token = String.raw`a"b\c d$e'f&g/h\n`;
-  const env = { JIRA_EMAIL: 'me@example.com', JIRA_API_TOKEN: token, SLACK_BOT_TOKEN: token, SESSION_COOKIE: token, JIRA_BASE_URL: base, BASE: base };
-  const basic = `Basic ${Buffer.from(`${env.JIRA_EMAIL}:${token}`).toString('base64')}`;
+  const names = ['JIRA_API_TOKEN', 'SLACK_BOT_TOKEN', 'SESSION_COOKIE', 'LINEAR_API_KEY'];
+  const env = { JIRA_EMAIL: 'me@example.com', JIRA_BASE_URL: base, BASE: base, ...Object.fromEntries(names.map((n) => [n, token])) };
   const forms = [
-    { has: 'user = "&"', header: 'authorization', expected: basic },
+    { has: 'user = "&"', header: 'authorization', expected: `Basic ${Buffer.from(`${env.JIRA_EMAIL}:${token}`).toString('base64')}` },
     { has: 'Authorization: Bearer &', header: 'authorization', expected: `Bearer ${token}` },
+    { has: 'Authorization: &', header: 'authorization', expected: token },
     { has: 'Cookie: __Host-session=&', header: 'cookie', expected: `__Host-session=${token}` },
   ];
   try {
@@ -107,6 +162,10 @@ test('quotes, backslashes and spaces reach the server unchanged, and curl keeps 
         assert.equal(await run(shell, line, env), 0, `${shell}: ${line}`);
         assert.equal(seen[0]?.[header], expected, `${shell}: ${has}`);
         assert.equal(await run(shell, line.replace(base, 'http://127.0.0.1:1'), env), 7, `${shell}: exit code of curl`);
+        seen.length = 0;
+        assert.notEqual(await run(shell, `sed() { return 4; }\n${line}`, env), 0, `${shell}: sed failed`);
+        assert.notEqual(await run(shell, line, { JIRA_EMAIL: env.JIRA_EMAIL }), 0, `${shell}: variable not set`);
+        assert.equal(seen.length, 0, `${shell}: a request left without its credential`);
       }
     }
   } finally {

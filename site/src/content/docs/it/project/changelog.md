@@ -46,10 +46,14 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
 
 ### Fixed
 
-- The Jira, Slack and session-cookie `curl` instructions no longer put the credential on the command
-  line, where the process list shows it: it is read on standard input, with quotes and backslashes
-  escaped. A test fails if an asset passes one as an argument. `jira-setup` states the scopes of its
-  write calls and what about them is not verified (#305).
+- No instruction puts a credential on a command line: the Jira, Slack, Linear and session-cookie
+  `curl` calls read it on standard input, escaped, and stop before `curl` if the variable is missing
+  or the escaping fails; `psql` and `pg_dump` connect by service name; GitLab calls go through `glab`.
+  A test knows the forms an asset could use to pass one. `jira-setup` states the scopes of its write
+  calls and what about them is not verified (#305).
+- A Jira search that returns nothing is no longer read as an empty board: a wrong token can get `200`
+  and no issues. `sync-tracker` reads through a new script that first proves the token and the project,
+  and reports "could not read" otherwise.
 - The Jira instructions use `/rest/api/3/search/jql` with explicit fields and `nextPageToken`, never
   report a truncated read as complete, and no longer say API tokens cannot be scoped (#301).
 - The script that puts roadmap issues on the Projects board is now `scripts/project-fill.mjs`, tracked
