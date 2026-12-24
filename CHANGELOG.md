@@ -35,6 +35,9 @@ lockstep: one release number, one tag `vX.Y.Z`.
   and revoke any credential you find.
 - **A gate override needs a real date.** An `expires` that was not a `YYYY-MM-DD` date, such as `"never"`, never
   ran out. Such an entry, or one with a date that does not exist, no longer applies, and `foundry doctor` names it.
+- **An override lifts only the rule it names.** With one in place, a command that broke a second rule was
+  not always stopped for it. Every rule now answers on its own, and each override used is recorded.
+- A contract now refuses an unknown key called like something every object has, such as `constructor`.
 - **A setting called `constructor` or `toString` no longer stops the hooks.** The shell gate refused every
   command and the completion gate ended with an error. It is now reported like any unknown setting.
 - **A state file that is not a plain file, or is over 5 MB, is not read.** A pipe or a device in its place made

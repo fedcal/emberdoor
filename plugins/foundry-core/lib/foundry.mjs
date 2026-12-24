@@ -989,16 +989,16 @@ export function validate(schema, data, { schemaDir = null, pointer = '#', seen =
 
   if (data && typeof data === 'object' && !Array.isArray(data)) {
     for (const req of schema.required || []) {
-      if (!(req in data)) fail(`missing required property "${req}"`);
+      if (!Object.hasOwn(data, req)) fail(`missing required property "${req}"`);
     }
     if (schema.properties) {
       for (const [key, sub] of Object.entries(schema.properties)) {
-        if (key in data) errors.push(...validate(sub, data[key], { schemaDir, pointer: `${pointer}/${key}`, seen, audited: audit }));
+        if (Object.hasOwn(data, key)) errors.push(...validate(sub, data[key], { schemaDir, pointer: `${pointer}/${key}`, seen, audited: audit }));
       }
     }
     if (schema.additionalProperties === false && schema.properties) {
       for (const key of Object.keys(data)) {
-        if (!(key in schema.properties)) fail(`unexpected property "${key}"`);
+        if (!Object.hasOwn(schema.properties, key)) fail(`unexpected property "${key}"`);
       }
     }
   }

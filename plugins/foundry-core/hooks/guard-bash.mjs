@@ -359,8 +359,9 @@ for (const rule of mentionOnly ? [CONFIG_RULE] : RULES) {
   const override = NEVER_OVERRIDABLE.has(rule.id) ? null : policyOverride(policy, rule.id);
   if (override) {
     recordMetric(root, { kind: 'gate_override_used', gate: rule.id, reason: override.reason });
-    // The override covers this rule only: a protected write in the same command is still asked.
-    finish();
+    // The override covers this rule only: the rules after it, and a protected write in the same
+    // command, still answer.
+    continue;
   }
   recordMetric(root, { kind: 'gate_blocked', gate: rule.id, tool, ...skillFields });
   const warn = cfg.enforcement === 'warn';
