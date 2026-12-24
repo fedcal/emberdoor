@@ -55,6 +55,16 @@ function tokenBudgets(cfgs) {
   return Object.fromEntries(out);
 }
 
+/** The shortest excerpt any vote allows, and an export only when every vote switched it on. */
+function diagnose(cfgs) {
+  const limits = cfgs.map((c) => c.diagnose?.maxFieldChars).filter(Number.isInteger);
+  if (cfgs.every((c) => c.diagnose === undefined)) return undefined;
+  return {
+    ...(limits.length && { maxFieldChars: Math.min(...limits) }),
+    export: cfgs.every((c) => c.diagnose?.export === true),
+  };
+}
+
 /** The one value set; two different ones become an id no scale has. Unset is the least strict scale. */
 function scale(cfgs) {
   const set = [...new Set(cfgs.map((c) => c.scale).filter((v) => typeof v === 'string'))];
@@ -75,6 +85,9 @@ export const STRICTEST = Object.freeze({
   lateral: (cfgs) => ({ enabled: cfgs.some((c) => c.lateral?.enabled === true) }),
   lateralStrike: highest('lateralStrike', ['off', 'warn', 'block']),
   connectors,
+  // What is recorded or printed: the vote that records and prints less wins.
+  hookTiming: (cfgs) => (cfgs.some((c) => c.hookTiming === false) ? false : cfgs[0].hookTiming),
+  diagnose,
   runtime: (cfgs) => ({ unsupported: cfgs.some((c) => c.runtime?.unsupported === 'block') ? 'block' : 'warn' }),
 });
 

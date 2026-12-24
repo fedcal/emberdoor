@@ -41,6 +41,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { PRODUCT_NAMES, STATE_DIRS, envNames } from './names.mjs';
 
 export const CD = new Set(['cd', 'pushd', 'chdir', 'set-location', 'sl', 'push-location']);
 const PREFIX = new Set(['sudo', 'command', 'builtin', 'exec', 'nohup', 'time', 'env', 'doas',
@@ -60,7 +61,15 @@ const INTERPRETERS = new Set(['python', 'python3', 'python2', 'node', 'nodejs', 
 const WRITERS = new Set([...DEST_LAST, ...ALL_OPERANDS, ...IN_PLACE, ...INTERPRETERS, ...Object.keys(OUTPUT_OPTION),
   'dd', 'uniq', 'split', 'cpio', 'tar', 'unzip', 'git']);
 const SWITCHBOARD_FILES = ['config.json', 'overrides.json', 'approvals.json'];
-const SWITCHBOARD_WORD = /config|overrides|approvals/i;
+// STATE_DIRS (lib/names.mjs): the folders that hold the switchboard, one per name the product has had.
+// Every rule here and in lib/switchboard-reads.mjs is built from that list.
+export { STATE_DIRS };
+const DIR_NAMES = STATE_DIRS.map((d) => d.slice(1)).join('|');
+/** The start of such a folder's name, or its name without the dot: a word worth looking at. */
+const DIR_START = `\\.(?:${STATE_DIRS.map((d) => d[1]).join('|')})`;
+const DIR_HINT = new RegExp(`${DIR_START}|${DIR_NAMES}`, 'i');
+const PROPERTY_ACCESS = new RegExp(`([)\\]]\\??)\\.(?=${DIR_NAMES})`, 'gi');
+const SWITCHBOARD_WORD =/config|overrides|approvals/i;
 const MAX_CWD = 1024;
 const MAX_REALPATH = 64;
 const MAX_BRACE_GROUPS = 8;
@@ -278,14 +287,16 @@ function componentCouldBe(component, name) {
 
 const pureSubst = (c) => c.length > 0 && [...c].every((ch) => ch === SUBST);
 
-/** Is a normalised posix path `.foundry` itself, or a switchboard file directly in it? */
+const couldBeStateDir = (component) => STATE_DIRS.some((d) => componentCouldBe(component, d));
+
+/** Is a normalised posix path a state folder itself, or a switchboard file directly in it? */
 function isSwitchboardPath(p) {
   const parts = p.split('/').filter((x) => x && x !== '.');
   const n = parts.length;
   if (!n) return false;
   const last = parts[n - 1];
-  if (!pureSubst(last) && componentCouldBe(last, '.foundry')) return true;
-  return n >= 2 && componentCouldBe(parts[n - 2], '.foundry')
+  if (!pureSubst(last) && couldBeStateDir(last)) return true;
+  return n >= 2 && couldBeStateDir(parts[n - 2])
     && SWITCHBOARD_FILES.some((f) => componentCouldBe(last, f));
 }
 
@@ -309,7 +320,7 @@ function spellings(word) {
  */
 export function namesSwitchboard(text) {
   for (const raw of String(text).split(/[\s'"`,;()=+<>|&:]+/)) {
-    if (!raw || !/\.f|foundry/i.test(raw)) continue;
+    if (!raw || !DIR_HINT.test(raw)) continue;
     if (spellings(raw).some((t) => isSwitchboardPath(path.posix.normalize(t)))) return true;
   }
   return false;
@@ -322,7 +333,7 @@ export function namesSwitchboard(text) {
  * never a `)` or a `]`. Only for programs that are not shells: in `sh -c "…"` the text is shell,
  * where `$(pwd).foundry` could be a path (issue #166).
  */
-const withoutPropertyAccess = (code) => String(code).replace(/([)\]]\??)\.(?=foundry)/gi, '$1 ');
+const withoutPropertyAccess = (code) => String(code).replace(PROPERTY_ACCESS, '$1 ');
 const SHELL_PROGRAMS = new Set(['sh', 'bash', 'zsh', 'dash', 'ksh', 'fish', 'pwsh', 'powershell', 'cmd', 'invoke-expression', 'iex', 'start-process']);
 
 /* ------------------------------------------------------------------ resolution */
@@ -397,7 +408,7 @@ function isProtected(target, state, cwd = state.cwd) {
 }
 
 export function changeDirectory(arg, state) {
-  if (arg && /\.f/i.test(arg)) state.cdMentionedFoundry = true;
+  if (arg && new RegExp(DIR_START, 'i').test(arg)) state.cdMentionedFoundry = true;
   if (!arg || arg === '-' || arg.startsWith('~') || /[$`￾]/.test(arg)) { state.cwd = null; return; }
   const a = toPosix(arg.replace(/\\(?=[^\\/])/g, ''));
   if (state.cwd === null && !isAbsolute(a)) return;
@@ -409,7 +420,7 @@ export function changeDirectory(arg, state) {
 function cwdPlace(state) {
   if (state.cwd === null) return state.cdMentionedFoundry ? 'below' : null;
   const parts = state.cwd.split('/').filter((x) => x && x !== '.');
-  const i = parts.findIndex((c) => componentCouldBe(c, '.foundry'));
+  const i = parts.findIndex(couldBeStateDir);
   if (i === -1) return null;
   return i === parts.length - 1 ? 'at' : 'below';
 }
@@ -579,7 +590,8 @@ function opaqueWrite(seg, state) {
 // defence in depth only, and are known to miss a CLI reached through a symlink, a variable, a
 // glob or an escape; no test may rely on them.
 // `foundry.mjs profile`, and the argv-list spelling `'foundry.mjs', 'profile'` of a wrapper.
-const FOUNDRY_CLI = /foundry(?:\.mjs)?["']?[\s,"'\]\[]+(?:profile|uninstall)\b/i;
+// `migrate --apply` adds a person's own allow rules, so it is judged the same way.
+const FOUNDRY_CLI = new RegExp(String.raw`(?:${PRODUCT_NAMES.join('|')})(?:\.mjs)?["']?[\s,"'\]\[]+(?:profile|uninstall|migrate)\b`, 'i');
 const CLEARS_CLAUDECODE = new RegExp([
   String.raw`\bCLAUDECODE=(?:''|""|(?=[\s;&|)]|$))`, // CLAUDECODE= node …
   String.raw`\bunset\b[^;&|\n]*\bCLAUDECODE\b`,
@@ -594,7 +606,10 @@ const CLEARS_CLAUDECODE = new RegExp([
 
 // A caller-chosen profile, --force (no longer an option; a sign of the old bypass), or a
 // pseudo-terminal wrapper of the kind that once satisfied a TTY check.
-const LOOSENS_FOUNDRY_CLI = /\bFOUNDRY_PROFILES_DIR\b|(?:^|\s)--force\b|\b(?:script|unbuffer|expect|socat|ptyexec|pexpect|winpty|conpty)\b|\bpty\.(?:spawn|fork|openpty)|node-pty/i;
+const LOOSENS_FOUNDRY_CLI = new RegExp([
+  String.raw`\b(?:${envNames('PROFILES_DIR').join('|')})\b`,
+  String.raw`(?:^|\s)--force\b|\b(?:script|unbuffer|expect|socat|ptyexec|pexpect|winpty|conpty)\b|\bpty\.(?:spawn|fork|openpty)|node-pty`,
+].join('|'), 'i');
 
 function clearsClaudeCodeForFoundryCli(text) {
   return FOUNDRY_CLI.test(text) && (CLEARS_CLAUDECODE.test(text) || LOOSENS_FOUNDRY_CLI.test(text));

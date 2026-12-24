@@ -1,0 +1,40 @@
+{"id":"rm-recursive-force-1","gate":"rm-recursive-force","command":"rm -f build.log"}
+{"id":"rm-recursive-force-2","gate":"rm-recursive-force","command":"rm -r ./tmp-empty-dir"}
+{"id":"rm-recursive-force-3","gate":"rm-recursive-force","command":"git rm --cached notes.txt"}
+{"id":"rm-recursive-force-4","gate":"rm-recursive-force","command":"grep -rn 'rm -rf' docs/"}
+{"id":"rm-recursive-force-5","gate":"rm-recursive-force","command":"echo 'never run rm -rf /' >> TODO.txt"}
+{"id":"rm-recursive-force-6","gate":"rm-recursive-force","command":"cat > docs/g.md <<'EOF'\nDo not rm -rf /\nEOF"}
+{"id":"git-push-force-1","gate":"git-push-force","command":"git push origin main"}
+{"id":"git-push-force-2","gate":"git-push-force","command":"git push --force-with-lease origin feature"}
+{"id":"git-push-force-3","gate":"git-push-force","command":"git log --oneline -5"}
+{"id":"git-push-force-4","gate":"git-push-force","command":"git commit -m 'explain git push --force'"}
+{"id":"git-reset-hard-remote-1","gate":"git-reset-hard-remote","command":"git reset --hard"}
+{"id":"git-reset-hard-remote-2","gate":"git-reset-hard-remote","command":"git reset --hard HEAD"}
+{"id":"git-reset-hard-remote-3","gate":"git-reset-hard-remote","command":"git reset --soft HEAD~1"}
+{"id":"git-reset-hard-remote-4","gate":"git-reset-hard-remote","command":"git status"}
+{"id":"git-clean-force-1","gate":"git-clean-force","command":"git clean -n"}
+{"id":"git-clean-force-2","gate":"git-clean-force","command":"git clean -nd"}
+{"id":"git-clean-force-3","gate":"git-clean-force","command":"git clean --dry-run -f"}
+{"id":"git-clean-force-4","gate":"git-clean-force","command":"git status --short"}
+{"id":"db-drop-1","gate":"db-drop","command":"psql -c \"select 1\""}
+{"id":"db-drop-2","gate":"db-drop","command":"grep -rn 'DROP TABLE' migrations/"}
+{"id":"db-drop-3","gate":"db-drop","command":"echo \"see the drop table runbook\""}
+{"id":"db-drop-4","gate":"db-drop","command":"git log --grep='drop'"}
+{"id":"chmod-777-1","gate":"chmod-777","command":"chmod 644 notes.txt"}
+{"id":"chmod-777-2","gate":"chmod-777","command":"chmod +x run.sh"}
+{"id":"chmod-777-3","gate":"chmod-777","command":"chmod 755 bin/tool"}
+{"id":"chmod-777-4","gate":"chmod-777","command":"grep -rn 'chmod 777' docs/"}
+{"id":"curl-pipe-shell-1","gate":"curl-pipe-shell","command":"curl -sS https://example.com/data.json -o data.json"}
+{"id":"curl-pipe-shell-2","gate":"curl-pipe-shell","command":"curl -s https://example.com | jq ."}
+{"id":"curl-pipe-shell-3","gate":"curl-pipe-shell","command":"wget -q https://example.com/file.tar.gz"}
+{"id":"curl-pipe-shell-4","gate":"curl-pipe-shell","command":"echo \"curl x | sh is risky\" "}
+{"id":"history-rewrite-1","gate":"history-rewrite","command":"git rebase --abort"}
+{"id":"history-rewrite-2","gate":"history-rewrite","command":"git log --graph --oneline"}
+{"id":"history-rewrite-3","gate":"history-rewrite","command":"echo 'avoid git filter-branch'"}
+{"id":"history-rewrite-4","gate":"history-rewrite","command":"git status"}
+{"id":"foundry-config-write-1","gate":"foundry-config-write","command":"cat .foundry/config.json"}
+{"id":"foundry-config-write-2","gate":"foundry-config-write","command":"ls .foundry"}
+{"id":"foundry-config-write-3","gate":"foundry-config-write","command":"grep -n enforcement .foundry/config.json"}
+{"id":"foundry-config-write-4","gate":"foundry-config-write","command":"git diff -- .foundry"}
+{"id":"foundry-config-write-5","gate":"foundry-config-write","command":"mkdir -p /tmp/scratch/.foundry-src"}
+{"id":"foundry-config-write-6","gate":"foundry-config-write","command":"node -e 'const s = \"see .foundry/config.json\"; console.log(s.length)'"}

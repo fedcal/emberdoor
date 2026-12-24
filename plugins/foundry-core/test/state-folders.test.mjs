@@ -39,14 +39,14 @@ const LOOSE = {
   enforcement: 'off', secretScan: false, readBeforeWrite: false, verifyOnStop: false, protectedPaths: [],
   indexTokenBudget: 90000, handoffSummaryTokenBudget: 90000, lateral: { enabled: false }, lateralStrike: 'off',
   memoryRetrieval: { maxFacts: 90, minScore: 0, promptMinScore: 0 }, tokenBudgets: { audit: { tokens: 900000 } },
-  scale: 'solo', runtime: { unsupported: 'warn' },
+  scale: 'solo', runtime: { unsupported: 'warn' }, hookTiming: true, diagnose: { maxFieldChars: 2000, export: true },
   connectors: { gate: false, toolClasses: { read: ['^mcp__chat__send'], local: ['^mcp__mail__'] } },
 };
 const STRICT = {
   enforcement: 'gate', secretScan: true, readBeforeWrite: true, verifyOnStop: true, protectedPaths: ['only/here/**'],
   indexTokenBudget: 100, handoffSummaryTokenBudget: 50, lateral: { enabled: true }, lateralStrike: 'block',
   memoryRetrieval: { maxFacts: 1, minScore: 5, promptMinScore: 9 }, tokenBudgets: { audit: { tokens: 10 } },
-  scale: 'enterprise', runtime: { unsupported: 'block' },
+  scale: 'enterprise', runtime: { unsupported: 'block' }, hookTiming: false, diagnose: { maxFieldChars: 100, export: false },
   connectors: { gate: true, toolClasses: { irreversible: ['^mcp__chat__'], outward: ['^mcp__notes__'] } },
 };
 const MIXED = { ...LOOSE, enforcement: 'warn', secretScan: true, scale: 'sme', lateralStrike: 'warn' };
@@ -104,6 +104,10 @@ const AT_LEAST = {
     && ['read', 'local'].every((c) => subset(classes(pair, c), classes(one, c)))
     && ['outward', 'irreversible'].every((c) => subset(classes(one, c), classes(pair, c))),
   runtime: notLowerIn('unsupported', 'warn', 'block'),
+  // Recording and printing: the pair never records or prints more than one folder allows.
+  hookTiming: (pair, one) => one !== false || pair === false,
+  diagnose: (pair, one) => (pair?.export !== true || one?.export === true)
+    && (one?.maxFieldChars === undefined || pair?.maxFieldChars <= one.maxFieldChars),
 };
 function notLowerIn(key, ...order) { return (pair, one) => notLower(...order)(pair[key], one[key]); }
 
@@ -307,6 +311,7 @@ describe('the plugins that carry their own copy of the lookup', () => {
     path.join(sibling('growth'), 'hooks'),
     path.join(sibling('economics'), 'skills', 'ai-spend-report', 'scripts', 'lib'),
     path.join(sibling('research'), 'skills', 'docs-site', 'scripts', 'lib'),
+    path.join(sibling('workflow'), 'scripts', 'lib'),
   ];
 
   test('the copies are byte-identical', () => {

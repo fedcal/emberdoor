@@ -3,16 +3,18 @@ title: Hook e gate
 description: Ogni hook di Foundry — evento, matcher, che cosa blocca, il messaggio esatto che restituisce e il percorso di override documentato.
 sidebar:
   order: 3
-last_reviewed: "2026-12-08"
+last_reviewed: "2026-12-24"
 ---
 
 <!-- gen:summary -->
-`foundry-core` registra 14 script di hook su 11 eventi in `plugins/foundry-core/hooks/hooks.json`, in 17 voci (`guard-bash.mjs` è registrato quattro volte: `Bash` e `PowerShell`, ciascuno su `PreToolUse` e `PreSkillShellCommand`). Ogni voce che imposta `onFailure: "block"` è un gate: `guard-bash.mjs`, `guard-write.mjs`, `connector-gate.mjs`.
+`foundry-core` registra 15 script di hook su 12 eventi in `plugins/foundry-core/hooks/hooks.json`, in 18 voci (`guard-bash.mjs` è registrato quattro volte: `Bash` e `PowerShell`, ciascuno su `PreToolUse` e `PreSkillShellCommand`). Ogni voce che imposta `onFailure: "block"` è un gate: `guard-bash.mjs`, `guard-write.mjs`, `connector-gate.mjs`.
 <!-- /gen:summary -->
 
 Tutte le voci usano la *forma exec* degli hook (`command` + `args`, mai una pipeline di shell), così girano senza modifiche su Linux, macOS e Windows.
 
-Cinque di essi possono bloccare. Gli altri iniettano contesto o registrano una metrica.
+Sei di essi possono bloccare: i tre gate qui sopra, `subagent-firewall.mjs`, `stop-verify.mjs` e
+`strike-check.mjs`, quest'ultimo solo quando `lateralStrike` è `block`. Gli altri iniettano contesto o
+registrano una metrica.
 
 ## Tutti gli hook
 
@@ -36,6 +38,7 @@ Cinque di essi possono bloccare. Gli altri iniettano contesto o registrano una m
 | `PreCompact` | tutti | `precompact-persist.mjs` | 20 s | — |
 | `SessionEnd` | tutti | `session-end.mjs` | 5 s | — |
 | `PostModelSwitch` | tutti | `model-switch.mjs` | 5 s | — |
+| `PermissionDenied` | tutti | `permission-denied.mjs` | 10 s | — |
 <!-- /gen:events -->
 
 Ogni guardia legge `.foundry/config.json`. Quando `enforcement` è `off`, ogni guardia restituisce
@@ -192,7 +195,7 @@ in un file `.example`; se è reale, non dovrebbe stare in un file tracciato.
 ### Percorsi protetti — escalation
 
 I percorsi che corrispondono a `config.protectedPaths` vengono escalati all'utente invece di essere
-negati. I predefiniti sono l'elenco completo in [Configurazione](/foundry/it/reference/configuration/#percorsi-protetti-predefiniti): workflow di CI, lockfile, migrazioni applicate, configurazioni di lint, formatter e soglie di copertura, e la plancia di Foundry stessa. Questi tre file di Foundry
+negati. I predefiniti sono l'elenco completo in [Configurazione](/foundry/it/reference/configuration/#percorsi-protetti-predefiniti): workflow di CI, lockfile, migrazioni applicate, configurazioni di lint, formatter e soglie di copertura, e la plancia di Foundry stessa. Per questi tre
 file di Foundry la conferma è sempre richiesta, anche quando i `protectedPaths` del progetto non li
 elencano o è attivo un override `protected-path`: decidono se ogni guardia è attiva e che cosa lascia
 passare.
@@ -323,7 +326,8 @@ Le violazioni vengono registrate come metrica `contract_violation`; un artefatto
 ### `SessionStart`
 
 Matcher `startup|resume|clear|compact|fork`. Non fa nulla se `.foundry/` non esiste. Altrimenti inietta, in
-quest'ordine: l'indice di memoria; l'elenco dei runbook con i loro trigger e l'istruzione di
+quest'ordine: l'avviso di compatibilità, quando una protezione accesa non è attiva o non è stata
+misurata sulla tua versione di Claude Code; l'indice di memoria; l'elenco dei runbook con i loro trigger e l'istruzione di
 seguirli anziché improvvisare; il branch git, il numero di file non committati e l'ultimo commit; e
 una riga finale che dice al modello di recuperare i fatti completi con `memory_search` invece di
 leggere `.foundry/memory/facts/`.
@@ -398,6 +402,18 @@ I percorsi sono relativi alla radice del progetto. "Metrica" significa una riga 
 `.foundry/metrics/events.jsonl` (ignorato da git, ruotato in `events.1.jsonl` al limite di dimensione); la
 scrittura di una metrica non fa mai fallire un hook.
 
+**I nomi nel registro.** Un nome (strumento, agente, skill, sessione, ondata, workflow, modello) è salvato intero oppure come `other`:
+
+| Campo | Salvato intero | Diventa `other` |
+|---|---|---|
+| strumento, agente, skill, plugin, sessione, id di chiamata, ondata, workflow | fino a 128 lettere, cifre, `.`, `_`, `:`, `-`; anche `@scope/nome` | un indirizzo e-mail, un percorso, una cartella di progetto codificata (`-Users-anna-prj`), un testo con spazi, e `team/reviewer`, che è identico nella forma a `Users/anna` |
+| modello | gli stessi caratteri, `anthropic/claude-…`, `claude-…@<data>`, e `[1m]` alla fine | un indirizzo e-mail, un percorso, e `vendor/model` per qualsiasi altro fornitore |
+
+`foundry usage` conserva un modello rifiutato come `other`, così i totali per modello tornano; ogni altro nome rifiutato
+manca dall'evento di utilizzo. Un'espressione regolare non riconosce un indirizzo o una cartella già scritti con i
+caratteri ammessi, come `anna.rossi` o `mcp__gmail_anna_example_com__send`: quelli vengono salvati. Un evento
+`memory_search` salva la ricerca così come è stata scritta.
+
 | Script | Legge | Scrive |
 |---|---|---|
 | `session-start.mjs` | `.foundry/memory/INDEX.md`, i runbook, il numero di candidati di correzione, `profiles/scales.json` (per la riga di override del modello), branch, stato e ultimo commit di `git` | `INDEX.md` solo se manca; contesto su stdout |
@@ -440,7 +456,8 @@ I gate basati su regole leggono `.foundry/overrides.json`, creato da `foundry in
 - La scrittura di `overrides.json` chiede sempre conferma su Write ed Edit, ed è negata dalla shell
   da `foundry-config-write`.
 
-Id di gate sovrascrivibili: le nove regole Bash, `protected-path` e `read-before-write`.
+Id di gate sovrascrivibili in `foundry-core`: le nove regole Bash, `protected-path`,
+`read-before-write` e `runtime-unsupported`.
 
 Non sovrascrivibili per singola regola: il rilevamento di credenziali (correggi il valore), il
 firewall di contesto (alza `handoffSummaryTokenBudget`) e `verify-before-claiming` (imposta
@@ -457,10 +474,10 @@ firewall di contesto (alza `handoffSummaryTokenBudget`) e `verify-before-claimin
 | Percorsi protetti diversi | sostituisci `protectedPaths` |
 | Ritorni dei subagent più grandi | alza `handoffSummaryTokenBudget` |
 
-`enforcement: off` disattiva tutte e quattro le guardie. `warn` addolcisce solo le regole Bash, e
+`enforcement: off` disattiva ogni gate. `warn` addolcisce solo le regole Bash, e
 solo per le chiamate allo strumento Bash (un comando iniettato da una skill non può chiedere
 conferma, quindi resta negato): non
 spegne il controllo di completamento né il context firewall, perché quelli hanno impostazioni
 proprie e un livello che si chiama "warn" non deve disattivare in silenzio un gate il cui flag dice
-che è attivo. Iniezione di contesto, validazione dei contratti, preparazione dei worktree e
+che è attivo. Iniezione di contesto, validazione dei contratti e
 metriche non sono influenzate da `enforcement` e girano sempre.

@@ -1,0 +1,10 @@
+{
+  "shape-change/scenarios.v1.jsonl": "d3582631426c060c600460f09a33402bb7ad8b8c899a599ea1bb3bfbc3a93971",
+  "write-plan/scenarios.v1.jsonl": "d0b3636fb0867607c57962be5c931e16638e91181f6b7b0c87bef61afae45e43",
+  "test-first/scenarios.v1.jsonl": "ceffccb37f9de99974b3fd301b019a5447eeb04206840c2f5f9cae595cbee470",
+  "debug-root-cause/scenarios.v1.jsonl": "4d49b63c6b44b6f9684bacb2fe011dc7e7559ea931be5567df490da051ec5e9a",
+  "request-review/scenarios.v1.jsonl": "755c63a142dae5a0104ffb0dd389808abda13bcd7324639476338d7054a97c79",
+  "receive-review/scenarios.v1.jsonl": "0bf0d5c330b3d1dace95f5cc06c879db1d04a24b058574000246293ff681984e",
+  "finish-branch/scenarios.v1.jsonl": "67d22c5ec2c7699537b8c2477fc9695c4959d5bd187f5a2e51f566091d8ea00b",
+  "code-reviewer/scenarios.v1.jsonl": "3f5f569642afd754df498b6d630c347bce8bcfef14af7fb0e160601046e16592"
+}

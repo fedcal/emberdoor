@@ -17,7 +17,7 @@ Reference pages describe what Foundry does and nothing else. Most are generated 
 | [Environment variables](/foundry/en/reference/environment/) | Every environment variable Foundry's code reads, who sets it, and which ones you can use. |
 | [Hooks and gates](/foundry/en/reference/hooks/) | Every Foundry hook — event, matcher, what it blocks, the exact message it returns and the documented override path. |
 | [Profiles reference](/foundry/en/reference/profiles/) | Every Foundry profile and scale, generated from profiles/*.json: plugin set, enforcement, index budget, protected paths and permissions. |
-| [Contract schemas](/foundry/en/reference/contracts/) | The fifteen versioned JSON Schemas agents use to hand work to each other, with required fields and a valid example for each. |
+| [Contract schemas](/foundry/en/reference/contracts/) | The nineteen versioned JSON Schemas agents use to hand work to each other, with required fields and a valid example for each. |
 | [Authoring assets](/foundry/en/reference/authoring/) | The authoring contract in full, generated from AUTHORING.md, with the checks that scripts/validate-assets.mjs enforces and the rules it does not. |
 | [Compatibility](/foundry/en/reference/compatibility/) | Which Claude Code version Foundry targets, which plugin schema fields it depends on, and how to check your setup. |
 | [Shared parsers](/foundry/en/reference/parsers/) | The standard-library parsers in foundry-core/lib/parse that domain checks share, their result convention and what each one refuses to guess. |

@@ -282,9 +282,11 @@ export function revertMerges(root, state, apply) {
         actions.push(`settings.json: remove enabledPlugins "${key}"`);
       }
     }
-    if (m.settings.marketplace && next.extraKnownMarketplaces?.foundry) {
-      delete next.extraKnownMarketplaces.foundry;
-      actions.push('settings.json: remove extraKnownMarketplaces "foundry"');
+    // The record says only that the installer added one; under which name depends on its release.
+    for (const id of m.settings.marketplace ? PRODUCT_NAMES : []) {
+      if (!next.extraKnownMarketplaces?.[id]) continue;
+      delete next.extraKnownMarketplaces[id];
+      actions.push(`settings.json: remove extraKnownMarketplaces "${id}"`);
     }
     for (const { event, key } of m.settings.hooks || []) {
       if (typeof key !== 'string' || !FOUNDRY_HOOK.test(key)) { actions.push(`settings.json: refused ${event} hook (not a Foundry hook)`); continue; }
