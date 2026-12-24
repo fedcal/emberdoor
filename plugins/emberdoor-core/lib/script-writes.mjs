@@ -26,6 +26,8 @@ const MODULES = /(?:^|[^\w.])(?:os|fs|fsp|fsPromises|promises|shutil|Deno|fs\.pr
 /** Names that make directories or write to a handle `open` gave: they name no file of their own. */
 const NO_FILE = /^(?:mkdir\w*|rmdir\w*|makedirs|write|writelines|writable|written|writer|writers)$/;
 const WRITE_NAME = /\b(write\w*|appendFile\w*|unlink\w*|rename\w*|rmSync|rmtree|rmdir\w*|mkdir\w*|copyFile\w*|truncate\w*|createWriteStream|copy2?|copyfile|copytree|move|remove|replace)\s*\(/g;
+/** A name as it is, inside a pattern. */
+const asText = (name) => name.replace(/[\\^$.*+?()[\]{}|]/g, '\\$&');
 const LEAVES = /\bchdir\s*\(/;
 
 const blank = (s, i) => { let j = i; while (j < s.length && /\s/.test(s[j])) j += 1; return j; };
@@ -120,7 +122,7 @@ class Reader {
 
   definitions(name, depth) {
     const { s } = this;
-    const id = name.replace(/\$/g, '\\$');
+    const id = asText(name);
     const values = [];
     const take = (v) => { if (v === null || values.length + v.length > MAX_VALUES) return false; values.push(...v); return true; };
     // Given a value in a way that is not read here: `a, p = …`, `p += …`, `(p := …)`, `with … as p`, `except … as p`.
@@ -169,7 +171,7 @@ class Reader {
     const { s } = this;
     const name = /^[A-Za-z_$][\w$]{0,80}(?=\s*[:)\n])/.exec(s.slice(i, i + 90))?.[0];
     if (name) {
-      const defs = [...s.matchAll(new RegExp(`(?<![\\w$.])${name.replace(/\$/g, '\\$')}\\s*=(?![=>])\\s*`, 'g'))];
+      const defs = [...s.matchAll(new RegExp(`(?<![\\w$.])${asText(name)}\\s*=(?![=>])\\s*`, 'g'))];
       return defs.length === 1 && depth < MAX_DEPTH && '[('.includes(s[defs[0].index + defs[0][0].length]) ? this.listed(defs[0].index + defs[0][0].length, part, depth + 1) : null;
     }
     if (s[i] !== '[' && s[i] !== '(') return null;
@@ -188,7 +190,7 @@ class Reader {
   /** What every call of `fn` passes as its argument number `at`. */
   passed(fn, at, depth) {
     const out = [];
-    for (const m of this.s.matchAll(new RegExp(`(?<![\\w$.])${fn.replace(/\$/g, '\\$')}\\s*\\(`, 'g'))) {
+    for (const m of this.s.matchAll(new RegExp(`(?<![\\w$.])${asText(fn)}\\s*\\(`, 'g'))) {
       if (/\b(?:def|function)\s+$/.test(this.s.slice(Math.max(0, m.index - 20), m.index))) continue;
       const from = items(this.s, m.index + m[0].length).starts[at];
       const v = from === undefined ? null : this.value(from, depth);
