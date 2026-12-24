@@ -411,7 +411,9 @@ function overridden(root, gateId) {
   try {
     const all = JSON.parse(readPlain(path.join(root, '.foundry', 'overrides.json')));
     const entry = (all.overrides || []).find((o) => o && o.gate === gateId);
-    if (!entry || typeof entry.expires !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(entry.expires) || Number.isNaN(Date.parse(entry.expires))) return false;
+    if (!entry || typeof entry.expires !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(entry.expires)) return false;
+    const at = Date.parse(entry.expires); // 31 February parses, as 3 March
+    if (Number.isNaN(at) || !new Date(at).toISOString().startsWith(entry.expires)) return false;
     return entry.expires >= new Date().toISOString().slice(0, 10);
   } catch {
     return false;

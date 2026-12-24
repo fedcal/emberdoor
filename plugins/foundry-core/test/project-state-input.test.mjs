@@ -49,7 +49,7 @@ const denied = (r) => r.status === 2 || /"permissionDecision":"(deny|ask)"/.test
 describe('an override counts only until a date', () => {
   const override = (gate, expires) => ({ 'overrides.json': { overrides: [{ gate, reason: 'a reason', expires }] } });
   const future = `${new Date().getUTCFullYear() + 1}-01-31`;
-  for (const expires of ['never', true, {}, '9999', '2020-01-01', '9999-99-99', undefined, `${future} or so`]) {
+  for (const expires of ['never', true, {}, '9999', '2020-01-01', '9999-99-99', `${new Date().getUTCFullYear() + 1}-02-31`, undefined, `${future} or so`]) {
     test(`expires: ${JSON.stringify(expires)} releases nothing`, () => {
       assert.ok(denied(push(project(override('git-push-force', expires)))), 'the push passed');
       assert.ok(denied(claim(project(override('growth-claim-substantiation', expires)))), 'the claim passed');
@@ -120,6 +120,28 @@ describe('a state file that is not a plain file, or is far too large', () => {
     });
   }
 
+  const report = (root) => spawnSync(process.execPath, [path.join(CORE, 'mcp', 'server.mjs')], {
+    cwd: root, encoding: 'utf8', env: environment(), timeout: LIMIT_MS,
+    input: `${JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'token_report', arguments: {} } })}\n`,
+  });
+  for (const name of ['metrics/events.jsonl', 'metrics/events.1.jsonl']) {
+    test(`a pipe at ${name}: the token report answers`, (t) => {
+      const root = project({ 'config.json': {} });
+      if (!pipe(root, name)) return t.skip('no pipes here');
+      const r = report(root);
+      answered(r);
+      assert.equal(JSON.parse(r.stdout).id, 1);
+      answered(cli(root, 'usage', 'report'));
+    });
+  }
+  test('a pipe in place of an artifact: the contract check says it cannot be read', (t) => {
+    const root = project({ 'config.json': {} });
+    if (!pipe(root, 'blackboard/w1/a.json')) return t.skip('no pipes here');
+    const r = hook(root, 'validate-contract', { hook_event_name: 'PostToolUse', tool_name: 'Write', tool_input: { file_path: '.foundry/blackboard/w1/a.json' }, tool_response: {} });
+    answered(r);
+    assert.match(r.stdout, /a\.json/);
+  });
+
   test('a configuration of 20 MB is not read, so the gate stays on', () => {
     const root = project({ 'config.json': `{"enforcement":"off"}${' '.repeat(20_000_000)}` });
     assert.ok(denied(push(root)));
@@ -140,6 +162,21 @@ describe('text from the project does not control the terminal or the question', 
       assert.match(r.stdout, /Plain/);
       assert.doesNotMatch(r.stdout + r.stderr, CONTROL);
     }
+  });
+
+  test('nor does what a hook says to the session', () => {
+    const root = project({ 'config.json': {}, 'memory/INDEX.md': `# Foundry memory index\n- ${NASTY}\n` });
+    const said = JSON.parse(start(root).stdout).hookSpecificOutput.additionalContext;
+    assert.match(said, /Plain/);
+    assert.doesNotMatch(said, CONTROL);
+  });
+
+  test('nor the text of a denial', () => {
+    const root = project({ 'config.json': { protectedPaths: ['guarded/**'] } });
+    const r = hook(root, 'guard-bash', { hook_event_name: 'PreSkillShellCommand', command_name: 'a-skill', tool_name: 'Bash', tool_input: { command: "echo x > 'guarded/Plain\u202etext\u009b31m.yml'" } });
+    assert.equal(r.status, 2, r.stdout);
+    assert.match(r.stderr, /guarded\/Plain/);
+    assert.doesNotMatch(r.stderr, CONTROL);
   });
 
   test('an approver name cannot add a line to the question', () => {

@@ -329,8 +329,8 @@ indirizzi web. Quando un comando può contenere una credenziale in una forma che
 pipe verso `docker login`, la riga conserva i nomi dei programmi e dice che gli argomenti non sono stati
 registrati.
 
-Un valore senza nulla accanto che dica che cos'è, come `login <valore>` o un'intestazione con un nome
-scelto da te, viene ancora registrato.
+Un valore senza nulla accanto che dica che cos'è, come `login <valore>`, una variabile con un nome neutro
+(`export A=<valore>`) o un'intestazione con un nome scelto da te, viene ancora registrato.
 
 **Le righe scritte dalle versioni precedenti a questa possono contenere una credenziale.** Non vengono
 riscritte. Per controllare:

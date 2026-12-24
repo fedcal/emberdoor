@@ -9,6 +9,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readHookInput, projectRoot, validate, loadSchema, emit, noOpinion, recordMetric } from '../lib/foundry.mjs';
+import { readPlain } from '../lib/safe-write.mjs';
 
 const SCHEMA_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'schemas');
 const input = await readHookInput();
@@ -24,7 +25,7 @@ if (!rel.startsWith('.foundry/blackboard/')) noOpinion();
 if (!file.endsWith('.json')) noOpinion();
 let payload;
 try {
-  payload = JSON.parse(fs.readFileSync(file, 'utf8'));
+  payload = JSON.parse(readPlain(file));
 } catch (err) {
   emit({ hookSpecificOutput: { hookEventName: 'PostToolUse', additionalContext:
     `Foundry: ${path.basename(file)} is not valid JSON (${err.message}). Blackboard artifacts must be parseable JSON — rewrite it.` } });

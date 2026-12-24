@@ -12,7 +12,7 @@ import {
   parseVersion, compareVersions, versionFromAgentEnv, claudeVersionFromPath, detectClaudeCodeVersion, planVersionCommand,
 } from '../lib/runtime-version.mjs';
 import {
-  RUNTIME_SUPPORT_FILE, loadRuntimeSupport, evaluatePreflight, doctorPreflightChecks, sessionPreflightMessage, runtimeBlockReason,
+  RUNTIME_SUPPORT_FILE, loadRuntimeSupport, evaluatePreflight, runPreflight, doctorPreflightChecks, sessionPreflightMessage, runtimeBlockReason,
 } from '../lib/preflight.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -21,6 +21,12 @@ const data = loadRuntimeSupport();
 const on = { enforcement: 'gate', runtime: { unsupported: 'warn' } };
 const evalAt = (version, cfg = on) => evaluatePreflight({ detection: version ? { version, source: 'env' } : { version: null, source: null, reason: 'AI_AGENT is not set and `claude --version` failed (ENOENT)' }, cfg, data });
 const state = (r, id) => r.rows.find((x) => x.id === id).state;
+
+test('the project is passed on, so that its own claude is not started', () => {
+  let asked;
+  runPreflight({ cfg: on, root: '/a/project', env: {}, detect: (o) => { asked = o; return { version: null, source: null, reason: 'x' }; } });
+  assert.equal(asked.avoid, '/a/project');
+});
 
 describe('runtime-support data', () => {
   test('lives inside the plugin, so an installed copy can read it', () => {

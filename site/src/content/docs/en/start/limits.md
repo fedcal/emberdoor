@@ -139,7 +139,8 @@ Each limit below names where the behaviour is documented.
 - **A program counts as the project's by the folder it is in.** Foundry does not start a `git` or `claude`
   from the current folder, or from a folder above it that holds `.git` or `.foundry`. In a project with
   neither, opened from a subfolder, a folder beside it is not recognised. Your home folder never counts as
-  a project here, even under git, because what is installed there is yours.
+  a project here, even under git, because what is installed there is yours. If your home folder is the
+  project itself, Foundry can therefore start a `git` or `claude` that is in it.
 - **Child processes.** A process that a command starts can write files that no hook sees. `node build.js` is one command to the gate, even if the script calls `fs.rmSync` on a directory tree.
 
 Hooks are a seatbelt, not a sandbox. If you need isolation, run Claude Code in a container or a

@@ -16,7 +16,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { metricsFiles, paths, recordMetric } from './foundry.mjs';
-import { checkWritable } from './safe-write.mjs';
+import { checkWritable, readInside } from './safe-write.mjs';
 export { validateTokenBudgets, budgetWarnings, STOP_UNENFORCEABLE } from './token-budgets.mjs';
 
 export const USAGE_KEYS = ['session', 'agent', 'skill', 'plugin', 'model', 'source', 'wave', 'workflow',
@@ -191,7 +191,7 @@ export function ingestUsageFile(root, file, { wave, workflow } = {}) {
 export function readEvents(root) {
   const out = [];
   for (const f of metricsFiles(root).reverse()) {
-    for (const line of fs.readFileSync(f, 'utf8').split('\n')) { const e = line.trim() && tryJson(line); if (e) out.push(e); }
+    for (const line of (readInside(root, f) ?? '').split('\n')) { const e = line.trim() && tryJson(line); if (e) out.push(e); }
   }
   return out;
 }

@@ -33,7 +33,7 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
   folder may be a link for writing now, not even one that stays in the project; `.foundry/` itself still may.
 - **`memory_write` no longer creates or deletes its lock folder outside the project** through a linked folder.
 - **Foundry no longer starts a `git`, `node` or `claude` that belongs to the project.** It looks them up
-  outside it, also when it runs from a subfolder. Your home folder does not count as a project here, even
+  outside it, also when it runs from a subfolder of a project with `.git` or `.foundry`. Your home folder does not count as a project here, even
   under git. `foundry doctor` still says which `node` the hooks find, and names one that belongs to the
   project without starting it.
 - **Foundry's git calls no longer start programs that a project's own git configuration names.** Opening
@@ -46,7 +46,7 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
   arguments. Rows already written are not changed: [check yours](https://fedcal.github.io/foundry/en/plugins/business/#credentials-in-the-ledger),
   and revoke any credential you find.
 - **A gate override needs a real date.** An `expires` that was not a `YYYY-MM-DD` date, such as `"never"`, never
-  ran out. Such an entry no longer applies, and `foundry doctor` names it.
+  ran out. Such an entry, or one with a date that does not exist, no longer applies, and `foundry doctor` names it.
 - **A setting called `constructor` or `toString` no longer stops the hooks.** The shell gate refused every
   command and the completion gate ended with an error. It is now reported like any unknown setting.
 - **A state file that is not a plain file, or is over 5 MB, is not read.** A pipe or a device in its place made

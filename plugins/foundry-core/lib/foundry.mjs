@@ -1322,7 +1322,11 @@ export function addContext(hookEventName, additionalContext) {
 }
 
 /** A `YYYY-MM-DD` date that exists. */
-export const isCalendarDate = (v) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v));
+export function isCalendarDate(v) {
+  if (typeof v !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(v)) return false;
+  const at = Date.parse(v); // 31 February parses, as 3 March
+  return !Number.isNaN(at) && new Date(at).toISOString().startsWith(v);
+}
 
 /** Active, non-expired override for a given gate id. */
 export function overrideStatus(root, gateId, today = null) {

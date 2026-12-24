@@ -45,6 +45,9 @@ function project() {
   git(root, ['init', '-q', '-b', 'main']);
   git(root, ['config', 'user.name', 'Test']);
   git(root, ['config', 'user.email', 'test@example.invalid']);
+  // After a commit git tidies `.git` up in the background, while a test may be copying it.
+  git(root, ['config', 'maintenance.auto', 'false']);
+  git(root, ['config', 'gc.auto', '0']);
   ensureDirs(root);
   fs.writeFileSync(path.join(root, '.foundry', 'config.json'), '{}');
   fs.writeFileSync(path.join(root, 'a.txt'), 'text\n');
@@ -146,6 +149,13 @@ describe('session start starts no program that .git/config names', () => {
       assert.equal(p.ran(), false, `session start ran the program named by ${name}`);
     });
   }
+
+  test('the fixture leaves nothing running after a commit', () => {
+    const p = project();
+    const { status, stderr } = spawnSync('git', ['commit', '-q', '--allow-empty', '-m', 'x'], { cwd: p.root, encoding: 'utf8', env: { ...environment(), GIT_TRACE: '1' } });
+    assert.equal(status, 0, stderr);
+    assert.doesNotMatch(stderr, /maintenance run|gc --auto/);
+  });
 
   test('a folder of a clone that is laid out as a repository is not taken for one', (t) => {
     const p = project();

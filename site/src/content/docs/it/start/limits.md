@@ -147,7 +147,8 @@ Ogni limite indica dove il comportamento è documentato.
   `claude` preso dalla cartella corrente, o da una cartella superiore che contiene `.git` o `.foundry`. In
   un progetto senza nessuna delle due, aperto da una sottocartella, una cartella accanto non viene
   riconosciuta. La tua cartella home qui non conta mai come progetto, nemmeno sotto git, perché ciò che vi
-  è installato è tuo.
+  è installato è tuo. Se la tua cartella home è proprio il progetto, Foundry può quindi avviare un `git`
+  o un `claude` che si trova lì.
 - **Processi figli.** Un processo avviato da un comando può scrivere file che nessun hook vede. Per il gate `node build.js` è un solo comando, anche se lo script chiama `fs.rmSync` su un albero di directory.
 
 Gli hook sono una cintura di sicurezza, non una sandbox. Se ti serve isolamento, esegui Claude Code

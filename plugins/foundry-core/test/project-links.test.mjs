@@ -14,7 +14,8 @@ import crypto from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
-import { ensureDirs, writeFact } from '../lib/foundry.mjs';
+import { ensureDirs, metricsFiles, refusedState, writeFact } from '../lib/foundry.mjs';
+import { highestFactNumber } from '../lib/worktrees.mjs';
 import { sessionDirName } from '../lib/read-ledger.mjs';
 import { SUPPORTED_AI_AGENT } from './runtime-fixture.mjs';
 
@@ -630,6 +631,25 @@ describe('text outside the project does not reach the session through a link', (
     assert.match(r.stdout, /Orders are kept for ten years/);
     assert.match(JSON.stringify(mcp(root, call('runbook_get', { slug: 'deploy' }))), new RegExp(MARK));
   });
+
+  test('metrics and the fact numbers of another folder are not read through a link', (t) => {
+    const [mine, other] = [project(), project()];
+    fs.writeFileSync(state(other, 'metrics', 'events.jsonl'), '{"kind":"x"}\n');
+    fs.writeFileSync(state(other, 'memory', 'facts', 'fact-0042.md'), 'x');
+    assert.deepEqual([metricsFiles(other).length, highestFactNumber(other)], [1, 42]);
+    if (!link(state(other, 'metrics', 'events.jsonl'), state(mine, 'metrics', 'events.jsonl'))) return t.skip(NO_LINKS);
+    if (!link(state(other, 'memory', 'facts'), state(mine, 'memory', 'facts'), 'dir')) return t.skip(NO_LINKS);
+    assert.deepEqual([metricsFiles(mine), highestFactNumber(mine)], [[], 0]);
+  });
+
+  for (const folder of ['runbooks', 'scratch', 'blackboard', 'memory/facts']) {
+    test(`a linked ${folder} folder is reported`, (t) => {
+      const root = project();
+      assert.deepEqual(refusedState(root), []);
+      if (!link(person().dir, state(root, ...folder.split('/')), 'dir')) return t.skip(NO_LINKS);
+      assert.match(refusedState(root).join('\n'), new RegExp(`\\.foundry/${folder} `));
+    });
+  }
 
   test('the settings are still read through a link: a gate needs them', (t) => {
     const root = project();

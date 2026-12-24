@@ -547,10 +547,8 @@ function measuredLines() {
 }
 
 function countEvents() {
-  const file = path.join(P.metrics, 'events.jsonl');
-  if (!realInside(ROOT, file)) return {};
   const counts = {};
-  for (const line of fs.readFileSync(file, 'utf8').split('\n')) {
+  for (const line of (readInside(ROOT, path.join(P.metrics, 'events.jsonl')) ?? '').split('\n')) {
     if (!line.trim()) continue;
     try {
       const { kind } = JSON.parse(line);

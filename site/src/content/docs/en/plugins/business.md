@@ -320,8 +320,8 @@ The hook masks the value in the usual shapes: a variable or an option named like
 addresses. When a command may hold a credential in a shape it cannot mask, such as a pipe into
 `docker login`, the row keeps the names of the programs and says that the arguments were not recorded.
 
-A value with nothing beside it that says what it is, such as `login <value>` or a header with a name of
-your own, is still recorded.
+A value with nothing beside it that says what it is, such as `login <value>`, a variable with a neutral
+name (`export A=<value>`) or a header with a name of your own, is still recorded.
 
 **Rows written by versions before this one may hold a credential.** They are not rewritten. To check:
 
