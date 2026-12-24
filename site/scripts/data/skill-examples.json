@@ -13,6 +13,7 @@
   "foundry-core:handoff": "",
   "foundry-core:memory": "recall retry policy",
   "foundry-core:orchestrate": "feature-delivery \"add CSV export to the orders page\"",
+  "foundry-core:request-sign-off": "docs/terms.md",
   "foundry-core:runbook": "get publish-release",
   "foundry-core:token-budget": "report",
   "foundry-data:evaluate-model": "models/churn-v3.md --subgroup region",

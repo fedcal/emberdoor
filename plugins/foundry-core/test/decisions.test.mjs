@@ -47,7 +47,8 @@ test('the queue holds what is addressed to the person, and nothing else', () => 
   assert.equal(r.status, 1);
   assert.match(r.stdout, /Which budget may we use\?/);
   const empty = project({ handoff: false, adr: false, sign: false });
-  assert.equal(run(empty, 'decisions').status, 0);
+  const none = run(empty, 'decisions');
+  assert.deepEqual([none.status, none.stdout], [0, '']);
   put(empty, '.foundry/blackboard/w1/broken.json', '{');
   assert.equal(run(empty, 'decisions').status, 2, 'an unreadable record is not an empty queue');
 });

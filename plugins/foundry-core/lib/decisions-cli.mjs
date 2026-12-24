@@ -27,7 +27,7 @@ export function decisionsCommand(args, { root, out = console.log, errOut = conso
     out(`    foundry decide ${i.id} --choose ${i.choices ? i.choices.join('|') : '"your answer"'} --by "Your Name"`);
   }
   for (const u of q.unmeasured) errOut(`could not measure: ${u}`);
-  if (!code) out('nothing waits for you');
+  if (!code) errOut('nothing waits for you'); // stdout stays empty, for scripts (REQ-CONS-ORG-019)
   return code;
 }
 
