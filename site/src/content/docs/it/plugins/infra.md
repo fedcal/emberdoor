@@ -156,6 +156,9 @@ Questo plugin non registra hook.
 - Nessun blocco in scrittura protegge `public-ports.json`: un agente che può modificare i file può scriverci una riga, quindi leggi le righe prima di fidarti di una porta accettata.
 - Un container con `network_mode: host` non pubblica porte nel senso di Docker: ufw vale anche per lui, e questo controllo non lo elenca.
 - Le regole `job-log` confrontano una registrazione solo con il `jobRecord` della stessa riga. Un solo file indicato come prova del ripristino e dell'avviso, o una registrazione fatta di una riga vuota, non vengono riconosciuti.
+- `firewall-lets-ssh-in` risponde per IPv4 e dice cosa ha visto per IPv6. Una riga di ufw in una forma che il controllo non conosce lascia senza misura entrambe le domande sul firewall.
+- `firewall-closed-by-default` significa che nessuna regola apre tutte le porte a chiunque. Regole che ne aprono tutte tranne una lo superano comunque.
+- Un agente in una sottocartella di `.claude/agents`, o con un `name:` diverso dal nome del file, non viene riconosciuto come agente, quindi il suo nome può accettare una porta.
 - Una porta accettata è una decisione che qualcuno ha scritto. Non dice che la porta è sicura. Due server con lo stesso nome
   condividono le porte accettate.
 - Una risposta pulita riguarda queste nove regole nel giorno della raccolta. Non dice che il server è sicuro.

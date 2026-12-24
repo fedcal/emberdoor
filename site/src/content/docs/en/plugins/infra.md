@@ -157,6 +157,9 @@ This plugin registers no hooks.
 - No write gate covers `public-ports.json`: an agent that may edit files can write a row in it, so read the rows before you trust an accepted port.
 - A container with `network_mode: host` publishes no port in Docker's sense: ufw does apply to it, and this check does not list it.
 - `job-log` rules compare a record with the `jobRecord` of the same row only. One file given as both restore and alert record, or a record that is one blank line, is not recognised.
+- `firewall-lets-ssh-in` answers for IPv4 and says what it saw for IPv6. A ufw row whose form the check does not know leaves both firewall questions unmeasured.
+- `firewall-closed-by-default` means no rule opens every port to everybody. Rules that open every port but one still pass it.
+- An agent in a subfolder of `.claude/agents`, or whose `name:` differs from its file name, is not recognised as an agent, so its name can accept a port.
 - An accepted port is a decision somebody wrote down. It does not say that the port is safe. Two hosts with the same name
   share their accepted ports.
 - A clean answer is about these nine rules on the day of the export. It does not say that the host is secure.
