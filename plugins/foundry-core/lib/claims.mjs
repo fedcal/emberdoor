@@ -75,6 +75,18 @@ export function detectDisclaimer(message) {
 }
 
 /**
+ * The way out the refusal offers: "Not verified:" and, after it, that the checks were not run. It
+ * is honoured beside any claim, so what follows must say it: "Not verified: Windows." does not.
+ */
+const OFFERED = /(?:^|[\n.!?;])[\s*_>#-]{0,20}(?:not verified|non verificat[oaie]|no verificad[oa]s?|non vérifiée?s?|nicht verifiziert|não verificad[oa]s?)[*_\s]{0,6}:[*_\s]{0,6}([^\n]{1,600})/gi;
+export function detectOfferedAnswer(message) {
+  for (const m of String(message ?? '').slice(-20000).matchAll(OFFERED)) {
+    if (detectDisclaimer(m[1])) return m[0].replace(/^[\s.!?;*_>#-]+/, '').trim().slice(0, 240);
+  }
+  return null;
+}
+
+/**
  * The sentence that reports a failure, or null. On its own it proves nothing — "the tests failed
  * because of the bug" reports one too — so the gate reads it only beside a run that did fail.
  */

@@ -22,8 +22,8 @@
 import fs from 'node:fs';
 import { createHash } from 'node:crypto';
 import { commandEvents, ignoredTarget, failedTestIds } from './stacks.mjs';
-import { outputVerdict, NO_OUTPUT } from './run-output.mjs';
-import { hiddenVerdict, showsFailure } from './hidden-exit.mjs';
+import { outputVerdict, NO_OUTPUT, summaryIn } from './run-output.mjs';
+import { hiddenVerdict, showsFailure, printedCode } from './hidden-exit.mjs';
 import { hasStarted } from './shell-flow.mjs';
 import { projectPlaces } from './project-paths.mjs';
 
@@ -225,7 +225,8 @@ export function turnEvents(lines, { data, profiles = null, checks = null, root =
         if (places && !places.place(file, dir).inside && !scratch(file, data)) outside += 1;
         continue;
       }
-      events.push({ type: 'edit', tool: call.name, file: typeof file === 'string' ? fileName(file) : null, at });
+      const where = typeof file === 'string' ? places?.place(file, dir) : null;
+      events.push({ type: 'edit', tool: call.name, file: typeof file === 'string' ? fileName(file) : null, at, checkout: where?.checkout ?? '', rel: where?.rel ?? null });
       continue;
     }
     // A call refused before it ran wrote nothing; one that was interrupted or timed out may have.
@@ -239,26 +240,31 @@ export function turnEvents(lines, { data, profiles = null, checks = null, root =
     }
     for (const line of parts) {
       const part = end.unseen && line.type === 'verify' ? { ...line, ownOutput: false, shown: null } : line;
-      if (part.type === 'write') { events.push({ type: 'edit', tool: call.name, file: part.file === null ? null : fileName(part.file), at, ...(part.soft ? { soft: true } : {}) }); continue; }
+      if (part.type === 'write') { events.push({ type: 'edit', tool: call.name, file: part.file === null ? null : fileName(part.file), at, checkout: part.checkout ?? null, rel: part.rel ?? null, ...(part.soft ? { soft: true } : {}), ...(part.placeless ? { placeless: true } : {}) }); continue; }
       // The exit code of the line is not the test run's, but the summary its runner printed is (review of 2026-12-24, B3).
       // `… | grep x` as the last command ends with 1 when nothing matched: that status is about the filter.
       const noMatch = part.masked && part.endsInMatch && (end.exitCode === 1 || end.unproved === 'nonzero');
       const cutShort = noMatch && end.unproved === 'nonzero' ? null : end.unproved;
       const exitCode = noMatch ? 0 : end.exitCode;
       const ended = end.ran === true && !cutShort;
-      const hidden = part.shown && part.maskedBy === 'list' && ended ? hiddenVerdict(part, end.output, exitCode, data) : null;
-      const verdict = hidden ? { tests: hidden.tests, problem: null } : part.masked || end.exitCode !== 0 ? { tests: null, problem: null } : outputVerdict(part, end.output, data);
+      // An exit code the line printed is the run's own, and outranks what its output looks like.
+      const code = part.maskedBy === 'list' && ended && part.codes?.length ? printedCode(part.codes, end.output) : null;
+      const mine = code === 0 || (Number.isInteger(code) && part.onlyOne) ? code : null;
+      const hidden = part.shown && part.maskedBy === 'list' && ended && code === null ? hiddenVerdict(part, end.output, exitCode, data) : null;
+      const verdict = hidden ? { tests: hidden.tests, problem: null } : mine === 0 ? outputVerdict({ ...part, ownOutput: true }, end.output, data) : part.masked || end.exitCode !== 0 ? { tests: null, problem: null } : outputVerdict(part, end.output, data);
       // How the call ended speaks before how the line hides it: a run in the background has no result yet, filter or not.
-      const byLine = part.masked && !(cutShort && CAN_RUN.has(part.maskedBy)) ? part.maskedBy : null;
+      const byLine = mine !== 0 && part.masked && !(cutShort && CAN_RUN.has(part.maskedBy)) ? part.maskedBy : null;
       const unproved = hidden?.verdict === 'passed' ? null : byLine ?? cutShort ?? (verdict.problem ? 'contradicted' : null);
       events.push({
         type: 'run', kind: part.kind, runner: part.runner, command: part.command, masked: unproved !== null, maskedBy: unproved, at,
         exitCode: part.masked || end.unproved || verdict.unknown ? null : end.exitCode,
         contradiction: verdict.problem,
-        ...(hidden?.verdict === 'passed' ? { provedBy: 'output' } : {}),
-        ...(hidden?.verdict === 'failed' || verdict.counts?.failed > 0 || unproved === 'failure' ? { failedOutput: true } : {}),
-        ...(part.masked && ended ? { started: hidden?.seen === true || hasStarted(part.started, noMatch ? 1 : end.exitCode), showsFailure: showsFailure(end.output, exitCode, part.alone === true, data) } : {}),
+        ...(hidden?.verdict === 'passed' || (mine === 0 && unproved === null) ? { provedBy: 'output' } : {}),
+        ...(mine ? { printedCode: mine } : {}),
+        ...(mine || hidden?.verdict === 'failed' || verdict.counts?.failed > 0 || unproved === 'failure' ? { failedOutput: true } : {}),
+        ...(part.masked && ended ? { started: hidden?.seen === true || code !== null || (part.kind === 'test' && summaryIn(end.output, data)) || hasStarted(part.started, noMatch ? 1 : end.exitCode), showsFailure: (Number.isInteger(code) && code !== 0) || showsFailure(end.output, exitCode, part.alone === true, data) } : {}),
         dir: part.dir ?? '',
+        checkout: part.checkout === undefined ? '' : part.checkout,
         env: part.env ?? [],
         tests: part.runner ? verdict.tests ?? null : null,
         failed: failedTestIds(part.runner, end.output, data),

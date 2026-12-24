@@ -27,8 +27,8 @@ import { spawnSync } from 'node:child_process';
 import { readTail, turnEvents, TAIL_BYTES, TAIL_BYTES_WIDE } from './transcript.mjs';
 import { loadStacks, verifyProfile, isNonCode, KINDS } from './stacks.mjs';
 import { MAX_BLOCKS } from './receipt.mjs';
-import { detectDisclaimer, detectReportedFailure, detectClaim, DEFAULT_CLAIM_REQUIRES } from './claims.mjs';
-import { passed, standingFailure } from './run-verdict.mjs';
+import { detectDisclaimer, detectOfferedAnswer, detectReportedFailure, detectClaim, DEFAULT_CLAIM_REQUIRES } from './claims.mjs';
+import { passed, standingFailure, isNarrow } from './run-verdict.mjs';
 import { decideClaim, unread } from './gate-decision.mjs';
 import { withoutSecrets } from './shown-command.mjs';
 import { testOrder, failFirst, tddDecision, looksLikeBugFix, defectRecords } from './test-order.mjs';
@@ -73,7 +73,6 @@ export function gitState(root) {
   return out;
 }
 
-const ELSEWHERE = /\b(?:on|in) (?:the )?(?:main|master|ci|pipeline|upstream|github actions|the last (?:run|build))\b|\b(?:the )?last (?:ci )?(?:run|build|pipeline)\b|\bsu (?:main|master)\b|\bnella ci\b/i;
 const MANIFEST = /(?:^|\/)(?:package\.json|pyproject\.toml|setup\.cfg|tox\.ini|pytest\.ini|Makefile|pom\.xml|build\.gradle(?:\.kts)?|Cargo\.toml|go\.mod|[\w.-]*(?:jest|vitest|mocha|karma|playwright)[\w.-]*\.config\.\w+)$/;
 
 const MASKED = {
@@ -102,6 +101,7 @@ const MAY_NOT_HAVE_RUN = 'is on a line where the gate cannot tell that it ran �
 function why(requires, runs, lastEdit) {
   const mine = runs.filter((r) => requires.includes(r.kind));
   const standing = standingFailure(runs, requires);
+  if (standing?.printedCode) return `\`${standing.command}\` exited ${standing.printedCode}, as its own line printed`;
   if (standing) return standing.failedOutput ? `the output of \`${standing.command}\` reports failed tests` : `\`${standing.command}\` exited ${standing.exitCode}${mine.some((r) => passed(r) && r.startedAfterLastEdit) ? ', and no later run of it or of the whole suite passed' : ''}`;
   const stale = mine.find((r) => r.exitCode === 0 && !r.masked && !r.startedAfterLastEdit);
   if (stale) return `the ${stale.kind} command \`${stale.command}\` ran before the last edit (${oneLine(lastEdit?.file ?? 'a file', 160)}), so it says nothing about the code as it is now`;
@@ -119,6 +119,13 @@ function why(requires, runs, lastEdit) {
   return `no ${requires.join(' or ')} command ran in this turn${others.length ? ` (\`${others[0].command}\` is a ${others[0].kind === 'check' ? 'step of the CI whose kind is not known' : `${others[0].kind} command`})` : ''}`;
 }
 
+/** The checkout the receipt is about: that of the check that decided, else of the last edit. `others`: the rest of those edited. */
+function whereOf(claim, decision, events, data) {
+  const edited = events.filter((e) => e.type === 'edit' && !e.soft && typeof e.checkout === 'string' && !isDoc(e.file, data)).map((e) => e.checkout);
+  const checkout = edited.at(-1) ?? decision.verdicts[claim.kinds[0]]?.run?.checkout ?? '';
+  return { checkout, others: [...new Set(edited)].filter((c) => c !== checkout) };
+}
+
 /**
  * @param {{input: object, root: string, cfg: object, now?: Date, git?: boolean}} args
  * @returns {{outcome: 'silent'|'could-not-measure'|'degraded'|'verified'|'completed'|'blocked', receipt: object|null,
@@ -130,10 +137,12 @@ function why(requires, runs, lastEdit) {
  * too, and counts only for the same turn (its `turnStart`). Only a forced continuation
  * (`stop_hook_active`) carries a count: a first stop starts at zero.
  */
+const opened = ({ verdicts, blocking, open }, doubt) => ({ verdicts: Object.fromEntries(Object.entries(verdicts).map(([k, v]) => [k, blocking.includes(k) ? { ...v, verdict: 'unread', doubt } : v])), blocking: [], open: [...open, ...blocking] });
+
 function refusalsSoFar(input, turn, previous, priorBlocks) {
   if (previous === undefined) return priorBlocks;
   if (input.stop_hook_active !== true) return 0;
-  const sameTurn = previous && (!turn.turnKey || !previous.turnStart || previous.turnStart === turn.turnKey);
+  const sameTurn = previous && (!turn.turnKey || previous.turnStart === turn.turnKey);
   const stored = sameTurn && Number.isInteger(previous.blocks) ? previous.blocks : 0;
   return Math.max(turn.refusals ?? 0, stored);
 }
@@ -181,9 +190,17 @@ export function evaluate({ input, root, cfg, now = new Date(), git = true, tddLe
     const claim = lexical.explicit ? { kinds: fromEdits ? [...new Set([...lexical.kinds, 'done'])] : lexical.kinds, explicit: lexical.kinds, source: 'lexicon' }
       : fromEdits ? { kinds: ['done'], explicit: [], source: 'edits' }
         : null;
-    const runs = events.map((e, i) => (e.type === 'run' ? { ...e, startedAfterLastEdit: i > lastEditAt } : null)).filter(Boolean);
+    // An edit makes the runs of its own checkout stale; one whose place is not known, all of them.
+    const edits = events.map((e, i) => ({ ...e, i })).filter((e) => e.type === 'edit' && (e.soft || !isDoc(e.file, data)));
+    const together = (a, b) => typeof a !== 'string' || typeof b !== 'string' || a === b;
+    const runsAfter = (own) => events.map((e, i) => (e.type === 'run' ? { ...e, startedAfterLastEdit: !own.some((x) => x.i > i && together(x.checkout, e.checkout)) } : null)).filter(Boolean);
+    const runs = runsAfter(edits);
     // `check`: a step of the CI whose kind nothing names. It is recorded, and never backs a claim (review finding N5).
-    const decision = claim ? decideClaim(claim, requiresOf, runs) : { verdicts: {}, blocking: [], open: [] };
+    let decision = claim ? decideClaim(claim, requiresOf, runs, edits) : { verdicts: {}, blocking: [], open: [] };
+    // Only an edit the line does not place stands between the claim and its proof, and no word claims anything.
+    const placed = edits.filter((e) => !e.placeless);
+    if (claim?.source === 'edits' && decision.blocking.length && placed.length < edits.length
+      && (!placed.some((e) => !e.soft) || !decideClaim(claim, requiresOf, runsAfter(placed), placed).blocking.length)) decision = opened(decision, 'a command wrote a file its line does not name, and no check ran after it');
     // Stack-neutral: did any command at all end without an error after the last edit?
     // Only a command the gate could not classify, or a CI step of no known kind: one it knows to be a lint run is not a maybe-test.
     const ranClean = events.some((e, i) => i > lastEditAt && (e.type === 'shell' || (e.type === 'run' && e.kind === 'check' && !e.masked)) && e.exitCode === 0);
@@ -209,16 +226,14 @@ export function evaluate({ input, root, cfg, now = new Date(), git = true, tddLe
   outside = turn.outside ?? 0;
   const complete = turn.reachedTurnStart || !tail.truncated;
   const { events } = turn;
-  const { claim, runs, ranClean, failedAfter, lastEdit, unbacked, decision } = judged;
+  const { claim, runs, ranClean, failedAfter, lastEdit, unbacked } = judged;
+  let { decision } = judged;
   priorBlocks = refusalsSoFar(input, turn, previous, priorBlocks);
   // No claim in a window that does not reach the start of the turn is not "no claim".
   if (!claim) return quiet(!complete && settings.unrecognised !== 'silent' ? 'could-not-measure' : 'silent');
-  // "The issue has been fixed upstream": a done-only wording in a whole turn that edited nothing and
-  // ran no check is not a claim about work done in this turn.
-  if (complete && claim.source === 'lexicon' && claim.kinds.every((k) => k === 'done') && !events.some((e) => e.type === 'edit' || e.type === 'run')) return quiet('silent');
-  // "The last run on main shows the build is green": a claim about another place, in a whole turn that
-  // edited nothing and ran no check, is a report of what someone else ran (review finding M6).
-  if (complete && claim.source === 'lexicon' && !events.some((e) => e.type === 'edit' || e.type === 'run') && ELSEWHERE.test(message.slice(0, 20000))) return quiet('silent');
+  // "The issue has been fixed upstream": work said to be done, in a whole turn where the gate saw no
+  // edit and no check. It may be a report of other work, so it is not refused; nobody checked it either.
+  if (complete && claim.source === 'lexicon' && claim.kinds.every((k) => k === 'done') && !events.some((e) => e.type === 'edit' || e.type === 'run')) decision = opened(decision, 'the gate saw no edit and no check in this turn');
   // Work done in another checkout: what was edited is not of this project, and neither is what ran.
   const asked = runs.filter((r) => claim.kinds.some((k) => requiresOf[k].includes(r.kind)));
   if (complete && !judged.editedCode && asked.length && asked.every((r) => r.maskedBy === 'elsewhere')) return quiet('could-not-measure');
@@ -234,8 +249,13 @@ export function evaluate({ input, root, cfg, now = new Date(), git = true, tddLe
     'Writes made by a child process (a script, a build tool, an interpreter) are not visible to the hook.',
     'Exit code 0 is read from a recorded tool result that is not an error: Claude Code records no exit code for a call that succeeded.',
   ];
-  const tree = git ? gitState(root) : { commit: null, baseCommit: null, changedFiles: [], limitations: ['git was not read for this receipt.'] };
+  const { checkout, others } = whereOf(claim, decision, events, data);
+  const tree = git ? gitState(checkout ? `${root}/${checkout}` : root) : { commit: null, baseCommit: null, changedFiles: [], limitations: ['git was not read for this receipt.'] };
   limitations.push(...tree.limitations);
+  if (checkout) limitations.push(`The commit and the changed files are those of \`${checkout}\`, the checkout of this project where the work was done.`);
+  if (others.length) limitations.push(`This turn also edited ${others.map((c) => (c ? `\`${c}\`` : 'the project itself')).join(', ')}: another checkout, whose commit is not recorded here.`);
+  const partial = runs.filter((r) => r.kind === 'test' && r.startedAfterLastEdit && passed(r));
+  if (partial.length && partial.every((r) => isNarrow(r.command))) limitations.push(`Of the tests, only \`${partial.at(-1).command}\` was run: a part of them.`);
   if (!complete) limitations.push(`The transcript window (${Math.round(tail.bytesRead / 1024)} KiB of ${Math.round(tail.size / 1024)}) does not reach the start of the turn; older events were not read.`);
   if (runs.some((r) => r.masked && r.maskedBy !== 'contradicted')) limitations.push('A command whose exit status is not its own (a list, a pipeline, the background, an option that skips) is recorded with exitCode null.');
   if (runs.some((r) => r.provedBy === 'output')) limitations.push('A pipe hid the exit code of a test run: that it passed is read from the summary its runner printed.');
@@ -259,8 +279,10 @@ export function evaluate({ input, root, cfg, now = new Date(), git = true, tddLe
   // What the message says instead of claiming: that the checks were not run, or — beside a run that
   // did fail — that they fail. A report of a failure nobody saw waives nothing.
   const fails = blocking.some((k) => decision.verdicts[k].verdict === 'failing');
-  const disclaimer = blocking.every((k) => k === 'done') ? detectDisclaimer(message) ?? (fails ? detectReportedFailure(message) : null) : null;
-  const explain = (kinds) => kinds.map((k) => `claim "${k}": ${why(requiresOf[k], runs, lastEdit)}`).join('; ').slice(0, 1900);
+  // Beside any other claim only the answer the refusal offers is honoured, and not when a check failed.
+  const disclaimer = blocking.every((k) => k === 'done') ? detectDisclaimer(message) ?? (fails ? detectReportedFailure(message) : null)
+    : fails ? null : detectOfferedAnswer(message);
+  const explain = (kinds) => kinds.map((k) => `claim "${k}": ${decision.verdicts[k].doubt ?? why(requiresOf[k], runs, lastEdit)}`).join('; ').slice(0, 1900);
   let reason = null;
   let advice = null;
   let note = null;

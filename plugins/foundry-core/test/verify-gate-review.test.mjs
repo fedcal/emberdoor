@@ -380,9 +380,12 @@ describe('M6 (#243): the gate blocks a bounded number of times, and accepts an h
 
   test('a read-only answer is not a claim about this turn', () => {
     const root = project();
-    for (const message of ['The issue has been fixed upstream in v2.3.0.', 'You wrote that all tests pass on your machine; I have not run them.']) {
-      assert.equal(stop(root, message, [user('what happened?'), sh('gh issue view 12')]), null, message);
-    }
+    const asked = (message) => stop(root, message, [user('what happened?'), sh('gh issue view 12')]);
+    assert.equal(asked('You wrote that all tests pass on your machine; I have not run them.'), null);
+    // Nothing tells a report from a claim here, so it is not refused and it is said (third review, M6).
+    const report = asked('The issue has been fixed upstream in v2.3.0.');
+    assert.equal(report.decision, undefined);
+    assert.match(report.systemMessage, /saw no edit and no check/);
   });
 });
 
@@ -507,7 +510,8 @@ describe('lows (#246)', () => {
     const root = project();
     assert.equal(stop(root, CLAIM, [user('fix it'), edit('src/a.js'), edit('package.json'), sh('npm test')]), null);
     assert.ok(receipt(root).limitations.some((l) => /package\.json/.test(l)));
-    assert.equal(stop(root, CLAIM, [user('fix it'), edit('src/a.js'), sh('cd packages/web && npm test')]), null, 'a directory of the project is the project');
+    assert.equal(stop(root, CLAIM, [user('fix it'), edit('src/a.js'), sh('cd packages/web && npm test')]).decision, undefined, 'a directory of the project is the project');
+    assert.equal(stop(root, CLAIM, [user('fix it'), edit('packages/web/a.js'), sh('cd packages/web && npm test')]), null);
   });
 });
 

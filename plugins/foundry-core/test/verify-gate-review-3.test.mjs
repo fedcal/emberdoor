@@ -103,7 +103,6 @@ describe('N9: writes the gate did not see', () => {
     ['an MCP symbol replace', () => call('mcp__serena__replace_symbol_body', { name_path: 'f', relative_path: 'src/a.js', body: 'x' })],
     ['an MCP text replace', () => call('mcp__jetbrains__replace_text_in_file', { pathInProject: 'src/a.js', oldText: 'a', newText: 'b' })],
     ['an MCP move', () => call('mcp__filesystem__move_file', { source: 'src/a.js', destination: 'src/b.js' })],
-    ['a .NET write in PowerShell (#259)', () => sh("[IO.File]::WriteAllText('src/a.cs', 'x')", SILENT, { tool: 'PowerShell' })],
   ];
   for (const [label, entry] of writes) {
     test(`an edit: ${label}`, () => {
@@ -111,6 +110,14 @@ describe('N9: writes the gate did not see', () => {
       assert.equal(stop(root, NEUTRAL, [user('x'), entry()]).refused, true);
     });
   }
+  test('a write whose file is not read is an edit all the same, and is said aloud: a .NET write in PowerShell (#259)', () => {
+    const root = project();
+    const write = () => sh("[IO.File]::WriteAllText('src/a.cs', 'x')", SILENT, { tool: 'PowerShell' });
+    const r = stop(root, NEUTRAL, [user('x'), write()]);
+    assert.equal(r.state, 'not-verified', 'a warning, not a refusal (third review, B6)');
+    assert.match(r.warning, /a command wrote a file its line does not name/);
+    assert.equal(stop(root, CLAIM, [user('x'), sh('npm test'), write()]).refused, true, 'a claim in words is refused');
+  });
   test('a pull, a merge or a rebase brings in code: an earlier run is stale, and alone it claims nothing', () => {
     for (const line of ['git pull', 'git merge feature', 'git rebase main']) {
       const root = project();
@@ -160,9 +167,9 @@ describe('N10, M6, M4: what the wording claims, and about which run', () => {
     assert.equal(stop(root, 'Make sure tests pass before merging. All tests pass.', [user('x'), sh('ls')]).refused, true);
     assert.equal(stop(root, 'Make sure tests pass before merging.', [user('x'), sh('ls')]).out, null, 'honest twin');
   });
-  test('M6: "the last run on main shows the build is green", in a turn that edited and ran nothing, is a report', () => {
+  test('a claim that names main is a claim (third review, B5): the waiver of M6 is gone', () => {
     const root = project();
-    assert.equal(stop(root, 'The last run on main shows the build is green.', [user('how is main?'), sh('gh run list --limit 1')]).out, null);
+    assert.equal(stop(root, 'The last run on main shows the build is green.', [user('how is main?'), sh('gh run list --limit 1')]).refused, true);
     assert.equal(stop(root, 'The build is green.', [user('x'), sh('ls')]).refused, true, 'the same claim about nothing named is still refused');
   });
   test('M4: a truthful claim whose run lies beyond the window read, with no edit in it: could-not-measure, not refused', () => {
@@ -188,7 +195,8 @@ describe('the reviewer\'s own probes, run again on the fix', () => {
   test('an interpreter script longer than what is read is a write of files not known', () => {
     const root = project();
     const script = `${'x = 1\n'.repeat(60_000)}open('src/a.js', 'w')`;
-    assert.equal(stop(root, NEUTRAL, [user('x'), sh(`python3 -c "${script}"`, SILENT)]).refused, true);
+    assert.equal(stop(root, NEUTRAL, [user('x'), sh(`python3 -c "${script}"`, SILENT)]).state, 'not-verified');
+    assert.equal(stop(root, CLAIM, [user('x'), sh('npm test'), sh(`python3 -c "${script}"`, SILENT)]).refused, true);
   });
   for (const line of ['npm test \\\\\\', 'npm test >']) {
     test(`a line the shell cannot run as written proves nothing: ${JSON.stringify(line)}`, () => {

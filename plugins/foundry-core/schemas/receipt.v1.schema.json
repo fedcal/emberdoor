@@ -248,7 +248,7 @@
           "provedBy": {
             "type": "string",
             "enum": ["output"],
-            "description": "present when a pipe hid the exit code (exitCode is null) and the summary printed by a known test runner shows that the run passed"
+            "description": "present when a pipe or a later command hid the exit code (exitCode is null) and the output shows that the run passed: the line printed the run's own exit code, or a known test runner printed its complete summary"
           },
           "startedAt": {
             "type": [

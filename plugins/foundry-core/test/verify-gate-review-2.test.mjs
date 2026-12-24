@@ -89,8 +89,11 @@ describe('H2, H3, N6, N8 (#236, #237): what a command line proves', () => {
   }
   for (const row of ROWS.verified) {
     test(`${row.finding} honest: ${JSON.stringify(row.command)}${row.output ? ` -> ${JSON.stringify(row.output).slice(0, 50)}` : ''}`, () => {
-      const r = verdictOn(`${row.prefix ?? ''}${row.command}`, row.output, row.tool ? { tool: row.tool } : {});
-      assert.equal(r.state, 'verified', r.reason ?? '');
+      const line = `${row.prefix ?? ''}${row.command}`;
+      const root = project();
+      // A pass in a directory backs the edits made there; a part of the tests does not back "all tests pass" (third review, M2 and M5).
+      const r = row.edit || row.partial ? stop(root, row.partial ? NEUTRAL : CLAIM, [user('x'), edit(path.join(root, row.edit ?? 'src/a.js')), sh(line, row.output)]) : verdictOn(line, row.output, row.tool ? { tool: row.tool } : {});
+      assert.equal(r.state, 'verified', r.reason ?? r.warning ?? '');
       assert.equal(r.refused, false);
     });
   }
@@ -99,7 +102,8 @@ describe('H2, H3, N6, N8 (#236, #237): what a command line proves', () => {
     const root = project({ files: { 'package.json': '{"scripts":{"test":"node --test"}}', 'web/x.txt': 'x' } });
     const other = tempDir();
     assert.equal(stop(root, CLAIM, [...base(root), sh('npm test', 'ok', { cwd: other })]).refused, true, 'the shell was in another project');
-    assert.equal(stop(root, CLAIM, [...base(root), sh('npm test', 'ok', { cwd: path.join(root, 'web') })]).state, 'verified');
+    assert.equal(stop(root, CLAIM, [user('x'), edit(path.join(root, 'web/a.js')), sh('npm test', 'ok', { cwd: path.join(root, 'web') })]).state, 'verified');
+    assert.equal(stop(root, CLAIM, [...base(root), sh('npm test', 'ok', { cwd: path.join(root, 'web') })]).state, 'not-verified', 'the edit is outside web/ (third review, M2)');
     assert.equal(stop(root, CLAIM, [...base(root), sh('cd .. && npm test', 'ok', { cwd: path.join(root, 'web') })]).state, 'verified', 'back to the root from a package');
     assert.equal(stop(root, CLAIM, [...base(root), sh('cd .. && npm test', 'ok', { cwd: root })]).refused, true);
   });

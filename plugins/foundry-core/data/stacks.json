@@ -1022,6 +1022,7 @@
   ],
   "runners": {
     "node-test": {
+      "after": "^(?:#|ℹ) (?:cancelled|skipped|todo|duration_ms) [\\d.]+$",
       "passed": "^(?:#|ℹ) pass (\\d{1,9})",
       "failed": "^(?:#|ℹ) fail (\\d{1,9})",
       "skipped": "^(?:#|ℹ) skipped (\\d{1,9})",
@@ -1038,6 +1039,7 @@
       "alwaysPrints": true
     },
     "jest": {
+      "after": "^(?:Snapshots:|Time:|Ran all test suites)",
       "passed": "^Tests:[^\\n]*?(\\d{1,9}) passed",
       "failed": "^Tests:[^\\n]*?(\\d{1,9}) failed",
       "skipped": "^Tests:[^\\n]*?(\\d{1,9}) skipped",
@@ -1046,6 +1048,7 @@
       "alwaysPrints": true
     },
     "vitest": {
+      "after": "^[ \\t]*(?:Start at|Duration)[ \\t]",
       "passed": "^[ \\t]*Tests[ \\t][^\\n]*?(\\d{1,9}) passed",
       "failed": "^[ \\t]*Tests[ \\t][^\\n]*?(\\d{1,9}) failed",
       "skipped": "^[ \\t]*Tests[ \\t][^\\n]*?(\\d{1,9}) skipped",
@@ -1054,6 +1057,7 @@
       "alwaysPrints": true
     },
     "mocha": {
+      "after": "^[ \\t]*\\d{1,9} pending$",
       "passed": "(\\d{1,9}) passing",
       "failed": "(\\d{1,9}) failing",
       "skipped": "(\\d{1,9}) pending",
@@ -1079,6 +1083,7 @@
       "failedTest": "^rspec (\\S+)"
     },
     "maven": {
+      "after": "^\\[INFO\\]",
       "summary": "^\\[(?:INFO|ERROR|WARNING)\\] Tests run: (?<total>\\d{1,9}), Failures: (?<failed>\\d{1,9}), Errors: (?<errors>\\d{1,9}), Skipped: (?<skipped>\\d{1,9})[ \\t]*$",
       "sum": true,
       "anchored": true,
@@ -1545,7 +1550,13 @@
     "drawio",
     "excalidraw",
     "log",
-    "csv"
+    "csv",
+    "tsv",
+    "jsonl",
+    "ndjson",
+    "parquet",
+    "bak",
+    "orig"
   ],
   "nonCodeNames": [
     "readme",
@@ -1730,6 +1741,7 @@
     "^No specs found",
     "^Ran 0 tests",
     "^Tests run: 0,",
-    "^No tests were executed"
+    "^No tests were executed",
+    "^No test cases found, abort test run!"
   ]
 }

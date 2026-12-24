@@ -23,8 +23,8 @@ import { isNonCode, ignoredTarget, opaqueWrite, withoutDir, powershellTarget, ha
 import { plainLine, GROUP } from './shell-line.mjs';
 import { projectPlaces, expandPath } from './project-paths.mjs';
 import { shownCommand } from './shown-command.mjs';
-import { shownOutput, canPrint } from './hidden-exit.mjs';
-import { expandNames, settledNames, assign, inherit } from './shell-vars.mjs';
+import { shownOutput, mostLines, canPrint, echoed } from './hidden-exit.mjs';
+import { expandNames, settledNames, setsUnseen, assign, inherit } from './shell-vars.mjs';
 import { startOf, startWithin, plainParts } from './shell-flow.mjs';
 
 // Commands that change what a later word means or what the line's exit status is.
@@ -41,6 +41,8 @@ const REWIRES = new Set(['trap', 'alias', 'unalias', 'eval', 'source', '.', 'sho
 const SHELLS = new Set(['sh', 'bash', 'zsh', 'dash', 'ksh']);
 const QUIET = new Set(['', 'cd', 'echo', 'printf', 'true', 'set', 'export', 'exit', 'false', ':']);
 const MATCHERS = new Set(['grep', 'egrep', 'fgrep', 'rg', 'diff']);
+const PACKAGE_TOOLS = new Set(['npm', 'pnpm', 'yarn', 'bun']);
+const MANY = new Set(['turbo', 'nx', 'lerna']);
 const AWAY = /^(?:--prefix|--cwd|--dir|--directory|--project-dir|--manifest-path|--rootdir|-C)(?:=(.*))?$/;
 /** Branch names and tags that look like file names: `v1.2.3`, `release-2.0`. */
 const VERSION_LIKE = /^(?:[\w-]{0,60}[-/])?v?\d+(?:\.\d+)+(?:[-+][\w.]+)?$/;
@@ -144,6 +146,13 @@ function indexOnly(seg) {
   return false;
 }
 
+/** Does it run the tests of several packages, one after another? The end of its output is then the end of the last one only. */
+function runsSeveral(seg, dir) {
+  if (MANY.has(seg.name) || seg.args.some((a) => /^(?:-ws|--workspaces|-r|--recursive|--no-fail-fast)$/.test(a) || MANY.has(a))) return true;
+  if (!PACKAGE_TOOLS.has(seg.name) || dir === null) return false;
+  try { return Boolean(JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8')).workspaces); } catch { return false; }
+}
+
 /** The directory a `cd` leads to: a path, or null when it cannot be known. */
 function changeTo(seg, cwd, home) {
   if (seg.name === 'popd' || cwd === null) return null;
@@ -156,6 +165,15 @@ function changeTo(seg, cwd, home) {
   return isAbsolute(full) ? path.posix.normalize(full) : path.posix.normalize(path.posix.join(cwd, full));
 }
 
+/** Commands that change files they do not name, without writing code: a merge, a stash, `find … -delete`, `xargs sed -i`. */
+function changesTree(seg) {
+  const [sub, next] = seg.operands;
+  if (seg.name === 'git') return ['merge', 'pull', 'rebase'].includes(sub) || (sub === 'stash' && !['list', 'show', 'drop', 'clear', 'create', 'store'].includes(next));
+  if (seg.name === 'gh') return sub === 'pr' && next === 'checkout';
+  if (seg.name === 'find') return seg.args.includes('-delete');
+  return seg.name === 'xargs' && seg.args.some((a) => IN_PLACE.has(a)) && seg.args.some((a) => /^-i/.test(a));
+}
+
 /** The files a segment writes: names, and UNKNOWN_FILE for one it does not name. `soft`: it changes files without writing code (a branch switch). */
 function writesOf(seg, state, data, known) {
   const ps = powershellTarget(seg);
@@ -166,8 +184,12 @@ function writesOf(seg, state, data, known) {
   let files = NOT_FILES.has(seg.name) ? seg.found : targets.map(([t]) => String(t ?? ''));
   // `grep … > out.txt`: what a redirection writes to a log or a table is output, not code.
   files = files.filter((t) => !(seg.found.includes(t) && OUTPUT_FILE.test(t) && !BUILD_READS.test(toPosix(t))));
+  // `cp x.bak docs/page.md` offers `docs/page.md/x.bak` too, in case the target is a directory.
+  files = files.filter((t) => !files.some((o) => o !== t && hasExtension(o) && t.startsWith(`${o}/`)));
   let soft = false;
-  if (seg.name === 'git' && ['merge', 'pull', 'rebase'].includes(seg.operands[0])) return { files: [UNKNOWN_HERE], soft: true };
+  if (changesTree(seg)) return { files: [...files, UNKNOWN_HERE], soft: true };
+  const saved = seg.name === 'curl' ? seg.args.findIndex((a) => /^-[a-zA-Z]*o$|^--output$/.test(a)) : -1;
+  if (saved >= 0 && seg.args[saved + 1]) files = [...files, seg.args[saved + 1]];
   if (indexOnly(seg)) return { files: [], soft: false };
   const branchy = seg.name === 'git' && !seg.args.includes('--') && ['checkout', 'switch', 'reset', 'clean', 'restore'].includes(seg.operands[0]);
   if (REMOVERS.has(seg.name) || branchy) {
@@ -237,6 +259,9 @@ const KEEPS_CODE = /^(?:\$\?|\$\{?(?:PIPESTATUS|pipestatus)\S{0,20}|\d{1,3})$/;
  *                 |{type:'write', file, soft}>}
  * `maskedBy`: why the line's exit status is not this command's (see listReason), or 'construct',
  * 'elsewhere' (another project), 'unplaced' (a directory that is not known), 'neutral', 'rewired'.
+ * `checkout`: the checkout of the project it ran in, or null when it is not known. A write has one
+ * too, with `rel`, its path in the project; `placeless`: the line does not say which file it is.
+ * `codes`: patterns of the lines that print this run's own exit code; `echoes`: of all its echoes.
  * `started`: is it certain that it ran (lib/shell-flow.mjs)? `shown`: how much of its output the
  * line shows (lib/hidden-exit.mjs). `dir`: where in the project it ran. The array carries
  * `prints`: can a command of the line that is no test print a summary? A write in the same pipeline as a verification command comes
@@ -245,7 +270,7 @@ const KEEPS_CODE = /^(?:\$\?|\$\{?(?:PIPESTATUS|pipestatus)\S{0,20}|\d{1,3})$/;
 export function commandEvents(line, ctx = {}) {
   const { data = loadStacks(), profiles = null, checks = null, root = null, shell = 'bash', depth = 0, start = {} } = ctx;
   const places = ctx.places ?? (root ? projectPlaces(root) : null);
-  const home = ctx.home;
+  const home = /(?<![\w$])HOME=/.test(String(line ?? '')) ? null : ctx.home; // `~` is then another place
   if (depth > MAX_DEPTH) return Object.assign([{ type: 'write', file: null }], { prints: true });
   const plain = plainLine(String(line ?? '').slice(0, 200_000), { shell });
   let tokenised;
@@ -261,8 +286,9 @@ export function commandEvents(line, ctx = {}) {
     for (const [kind, commands] of Object.entries(profiles ?? {})) {
       for (const c of commands ?? []) {
         if (tokenize(String(c)).segments.length > 1 && flat(c) === flat(plain.text)) {
-          const away = places && !places.place(toPosix(ctx.cwd ?? root ?? '.'), null, { directory: true }).inside;
-          return [{ type: 'verify', kind, runner: null, command: shownCommand(flat(c).split(' ')), masked: Boolean(away), maskedBy: away ? 'elsewhere' : null, started: 'yes', shown: null, dir: '', flaw: null, env: [], ownOutput: true }];
+          const at = places?.place(toPosix(ctx.cwd ?? root ?? '.'), null, { directory: true });
+          const away = places && !at.inside;
+          return [{ type: 'verify', kind, runner: null, command: shownCommand(flat(c).split(' ')), masked: Boolean(away), maskedBy: away ? 'elsewhere' : null, started: 'yes', shown: null, dir: at?.rel ?? '', checkout: away ? null : at?.checkout ?? '', flaw: null, env: [], ownOutput: true }];
         }
       }
     }
@@ -289,11 +315,12 @@ export function commandEvents(line, ctx = {}) {
   };
   // In a line that defines a function, any assignment may be the function's: it counts only where that makes no difference.
   const defines = plain.hazard === 'a subshell or a function';
-  const settled = plain.hazard !== null && !defines ? new Set() : settledNames(plain.text, lists.flatMap((list) => list.pipelines.flatMap(({ segs: [k], before }, p) => (
+  const settled = (plain.hazard !== null && !defines) || setsUnseen(String(line ?? '')) ? new Set() : settledNames(plain.text, lists.flatMap((list) => list.pipelines.flatMap(({ segs: [k], before }, p) => (
     !segs[k].name && isCertain(list, p) ? heads[k].variables.map(([name]) => ({ name, conditional: defines || before === '&&' })) : []))));
   const inProject = (dir) => dir !== null && (!places || places.place(dir, null, { directory: true }).inside);
   /** Where a directory is: 'unplaced' when it cannot be known, 'elsewhere' in another project, null in this one. */
   const outOfPlace = (dir) => (dir === null ? 'unplaced' : inProject(dir) ? null : 'elsewhere');
+  const checkoutOf = (dir) => (dir === null || !inProject(dir) ? null : places ? places.place(dir, null, { directory: true }).checkout : '');
   const relative = (dir) => (dir !== null && places ? places.place(dir, null, { directory: true }).rel ?? '' : '');
   const events = [];
   let body = 0; // the next here-document body
@@ -315,18 +342,22 @@ export function commandEvents(line, ctx = {}) {
       if (unknown && !inProject(cwd) && cwd !== null) {
         // `git apply` in another checkout changes that checkout. A script there may write anywhere: it
         // claims nothing here, and what passed before it is stale.
-        if (w === UNKNOWN_FILE && !seen.has(null)) { seen.add(null); events.push({ type: 'write', file: null, soft: true }); }
+        if (w === UNKNOWN_FILE && !seen.has(w)) { seen.add(w); events.push({ type: 'write', file: null, checkout: null, soft: true }); }
         continue;
       }
       const full = unknown ? null : path.posix.normalize(isAbsolute(toPosix(w)) || cwd === null ? toPosix(w) : path.posix.join(cwd, toPosix(w)));
       if (full !== null && ignoredTarget(full, root, data, { places })) continue;
-      const rel = full !== null && places ? places.place(full).rel : null;
+      const at = full !== null && places ? places.place(full) : null;
+      const rel = at?.rel ?? null;
       const file = full === null ? null : rel ?? full;
-      if (seen.has(file)) continue;
-      seen.add(file);
+      const key = file ?? w;
+      if (seen.has(key)) continue;
+      seen.add(key);
       // In a directory that is not known, as for a run there: it says nothing of this project, and no pass stands on it.
       const unplaced = !unknown && !isNonCode(w, data) && (IN_UNKNOWN_DIR.test(w) || (NAME_ONLY.test(w) && !loops(w)) || (cwd === null && !isAbsolute(toPosix(w))));
-      events.push({ type: 'write', file, ...(soft || unplaced ? { soft: true } : {}) });
+      const placeless = w === UNKNOWN_FILE || (typeof w === 'string' && /[$*?{}\uE000-\uF8FF\uFFF0-\uFFFF]/.test(w));
+      const where = placeless || unplaced ? { checkout: null } : w === UNKNOWN_HERE ? { checkout: checkoutOf(cwd), rel: `${relative(cwd)}/` } : { checkout: at?.checkout ?? '', rel };
+      events.push({ type: 'write', file, ...where, ...(soft || unplaced ? { soft: true } : {}), ...(placeless ? { placeless: true } : {}) });
     }
   };
 
@@ -350,7 +381,7 @@ export function commandEvents(line, ctx = {}) {
         /** Read a line that runs inside this one, and take over what it ran and wrote. */
         const enter = (line_, start_, vars) => {
           const inner = commandEvents(line_, { ...ctx, places, depth: depth + 1, cwd: state.cwd, env: [...state.env, ...head.variables], start: start_, vars });
-          within.set(k, { prints: inner.prints });
+          within.set(k, { prints: inner.prints, lines: inner.lines });
           for (const e of inner) {
             if (e.type === 'verify') verifies.push({ ...e, at: k, inner: true });
             else if (verifies.length) write([e]);
@@ -425,6 +456,8 @@ export function commandEvents(line, ctx = {}) {
             ownOutput: log === null,
             log,
             dir: relative(dirs[0] ?? state.cwd),
+            checkout: dirs.includes(null) ? null : checkoutOf(dirs[0] ?? state.cwd),
+            several: runsSeveral(seg, dirs[0] ?? state.cwd),
             rewrites: flaw === null && opaqueWrite(seg, data),
           });
           continue;
@@ -443,11 +476,13 @@ export function commandEvents(line, ctx = {}) {
       for (const v of verifies) {
         const own = unclear(v.at) ? 'construct' : listReason(lists, l, p, v.at, segs, state) ?? (compound || lost < segs.length ? 'construct' : null);
         const by = v.inner ? v.maskedBy ?? own : v.hidden ?? own;
-        const { at, hidden, inner, rewrites, log, ...rest } = v;
+        const { at, hidden, inner, rewrites, log, several, ...rest } = v;
         const event = { ...rest, type: 'verify', masked: by !== null, maskedBy: by, started: inner ? startWithin(v.started, outer, own === null) : outer, shown: inner ? v.shown : null };
         events.push(event);
         if (v.kind === 'test') kinds.set(at, 'test');
-        if (v.kind === 'test' && v.flaw === null) testRuns.push({ event, at, inner, log: inner ? null : log, clear: !unclear(v.at) });
+        // `$?` after this list is the run's own code when nothing else in the list can have set it.
+        const owns = !(inner && v.maskedBy) && listReason(lists.slice(0, l + 1), l, p, v.at, segs, state) === null;
+        if (v.kind === 'test') testRuns.push({ event, at, l, p, owns, inner, several, log: inner ? null : log, clear: !unclear(v.at) });
       }
       // What the same pipeline wrote ran beside the check, so it comes after it; the check's own log is output, not an edit.
       pushWrites(written.filter(({ file: w }) => typeof w !== 'string' || !(isNonCode(w, data) || (OUTPUT_FILE.test(w) && !BUILD_READS.test(toPosix(w))))), softWrite);
@@ -456,25 +491,61 @@ export function commandEvents(line, ctx = {}) {
   /** Can the command at `k`, which is not the test run, print a summary? */
   const logs = new Map(segments.map((ws, k) => [outputFile(ws), k]).filter(([file]) => typeof file === 'string'));
   const prints = (k, first, asWritten = false) => {
+    if (/^(?:for|select)$/.test(segments[k][0])) return false; // the words of a loop, not a command
     if (!asWritten && typeof outputFile(segments[k]) === 'string') return false; // it prints to a file
     if (k >= lost && rewires(k)) return true;
     if (within.has(k)) return kinds.get(k) === 'test' || within.get(k).prints;
-    if (kinds.has(k)) return kinds.get(k) === 'test';
-    const { cwd, script } = about.get(k) ?? { cwd: null, script: null };
-    const outside = (word) => /^[$￾]/.test(word) || (Boolean(places) && (word.includes('/') || hasExtension(word)) && (cwd === null || !places.place(word, cwd).inside));
-    return canPrint(segs[k], { first, script, outside, codes, data });
+    // `eslint .` and `tsc` print no summary; a build may run the tests, and what a script of the project runs is not known.
+    if (kinds.get(k) === 'test') return true;
+    if (['lint', 'typecheck'].includes(kinds.get(k)) && !(PACKAGE_TOOLS.has(segs[k].name) || INTERPRETERS.has(segs[k].name) || segs[k].name === 'make')) return false;
+    return canPrint(segs[k], { first, script: about.get(k)?.script ?? null, codes, data });
   };
   // `… | grep fail` ends with 1 when nothing matched: that status is about the filter, not about a failure.
   const endsInMatch = MATCHERS.has(segs.at(-1).name);
   if (endsInMatch) for (const e of events) if (e.type === 'verify') e.endsInMatch = true;
+  const most = (own) => (own.some((k) => inside.has(k) || k >= lost) ? Infinity : mostLines(own, { segs, words: segments, toFile: (k) => typeof outputFile(segments[k]) === 'string', inner: (k) => within.get(k)?.lines, prints, codes, data }));
   const named = (k) => segs[k].name === '' || SETTERS.has(segs[k].name) || segs[k].name === 'read';
-  for (const { event, at, inner, log, clear } of testRuns) {
+  /** What the line echoes after a run: every line, and those that print the run's own exit code. */
+  const echoesAfter = ({ at, l, p, owns }) => {
+    const { pipelines } = lists[l];
+    const nth = pipelines[p].segs.indexOf(at);
+    const last = p === pipelines.length - 1;
+    const saved = new Set();
+    const group = (word) => {
+      if (word === '$?') return owns ? '(\\d{1,3})' : null;
+      const m = /^\$\{?(PIPESTATUS|pipestatus)\[(\d|@|\*)\]/.exec(word);
+      if (!m || !last) return null;
+      if (/\d/.test(m[2])) return Number(m[2]) - (m[1] === 'pipestatus' ? 1 : 0) === nth ? '(\\d{1,3})' : null;
+      return `(?:\\d{1,3} ){${nth}}(\\d{1,3})(?: \\d{1,3})*`;
+    };
+    const out = [];
+    lists.slice(l + 1).forEach((list, n) => list.pipelines.forEach(({ segs: own }, q) => {
+      const [k] = own;
+      const next = n === 0 && q === 0; // the first command after the run's list: `$?` is still that list's
+      if (own.length > 1 || inside.has(k) || k >= lost) return;
+      if (!segs[k].name) for (const [name, value] of heads[k].variables) { if (next && group(value)) saved.add(`$${name}`); else saved.delete(`$${name}`); }
+      else if (named(k)) saved.clear();
+      if (segs[k].name === 'echo' && outputFile(segments[k]) === null) out.push(echoed(segs[k].args, (word) => (saved.has(word.replace(/[{}]/g, '')) ? '(\\d{1,3})' : next ? group(word) : null)));
+    }));
+    return out;
+  };
+  for (const run of testRuns) {
+    const { event, at, inner, several, log, clear } = run;
+    if (clear && !construct) {
+      const echoes = echoesAfter(run);
+      event.echoes = echoes.map((e) => e.line);
+      event.codes = [...(event.codes ?? []), ...echoes.filter((e) => e.code).map((e) => e.line)];
+      event.onlyOne = run.p === 0; // a code that is not 0 is this run's, not that of a step before it
+    }
     // `$S/t.log` is the same file only while S is not set again.
     const moved = typeof log === 'string' && log.includes('$') && segs.some((_, k) => k > at && named(k));
-    const shown = construct || !clear || log === undefined || moved ? null : shownOutput(lists, segs, at, prints, log, logs);
+    const cut = several && (log !== null || at !== lists[run.l].pipelines[run.p].segs.at(-1));
+    const shown = cut || construct || !clear || event.flaw !== null || log === undefined || moved ? null : shownOutput(lists, segs, at, prints, most, log, logs);
     const last = lists.findIndex((list) => list.pipelines.some((x) => x.segs.includes(at)));
     event.alone = shown !== null && !segs.some((sg, k) => k > at && !QUIET.has(sg.name) && !lists[last].pipelines.some((x) => x.segs.includes(at) && x.segs.includes(k)));
-    event.shown = shown === null || (inner && event.shown === null) ? null : shown === 'part' || event.shown === 'part' ? 'part' : 'end';
+    event.shown = shown === null || (inner && event.shown === null) ? null : shown.shown === 'part' || event.shown === 'part' ? 'part' : 'end';
+    // Lines at the ends of the output that another command may have printed; inside a group, its own neighbours count too.
+    if (event.shown !== null) event.beside = { before: shown.before + (inner ? event.beside?.before ?? 0 : 0), after: shown.after + (inner ? event.beside?.after ?? 0 : 0) };
   }
   // A substitution runs before its command; where that falls among the checks is not read, so its writes come last.
   // A check in one ran, and its result went into a word: `out=$(npm test 2>&1)`.
@@ -489,7 +560,8 @@ export function commandEvents(line, ctx = {}) {
   });
   events.push(...later);
   const loud = lists.some((list) => list.pipelines.some(({ segs: own }) => own.some((k, i) => kinds.get(k) !== 'test' && prints(k, i === 0))));
-  return Object.defineProperty(events, 'prints', { value: construct || loud, enumerable: false });
+  const lines = construct || plain.inner.length ? Infinity : lists.reduce((n, list) => list.pipelines.reduce((m, { segs: own }) => m + most(own), n), 0);
+  return Object.defineProperties(events, { prints: { value: construct || loud, enumerable: false }, lines: { value: lines, enumerable: false } });
 }
 
 /** The writes of the substitutions in an unquoted here-document, which run before its command. */

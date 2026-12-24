@@ -29,11 +29,12 @@ describe('B1: the latest conclusive run decides, and a narrower pass clears no w
     ['a failure whose exit code a pipe hides', [sh('npm test', GREEN), sh('npm test 2>&1 | tail -20', RED)]],
   ]) test(`${name}: refused`, () => assert.equal(turn(CLAIM, ...calls).refused, true));
   test('honest twins: one file fails, then it or the full suite passes', () => {
-    assert.equal(turn(CLAIM, failed('node --test test/a.test.js'), sh('node --test test/a.test.js', GREEN)).state, 'verified');
+    assert.equal(turn(NEUTRAL, failed('node --test test/a.test.js'), sh('node --test test/a.test.js', GREEN)).state, 'verified');
+    assert.equal(turn(CLAIM, failed('node --test test/a.test.js'), sh('node --test test/a.test.js', GREEN)).state, 'not-verified', 'one file is not all tests (third review, M5)');
     assert.equal(turn(CLAIM, failed('node --test test/a.test.js'), sh('node --test', GREEN)).state, 'verified');
   });
   for (const [failing, passing, ok] of [
-    ['python -m pytest tests/test_a.py', 'python -m pytest', true], ['npx jest a.test.js', 'npx jest --config jest.config.js', true],
+    ['python -m pytest tests/test_a.py', 'python -m pytest', true], ['npx jest a.test.js', 'npx jest', true], ['npx jest a.test.js', 'npx jest --config jest.config.js', false],
     ['node --test test/a.test.js', "node --test 'test/*.test.js'", true], ['node --test test/sub/a.test.js', "node --test 'test/*.test.js'", false],
     ['pytest tests/unit/test_a.py', 'pytest tests/', true], ['pytest tests/', 'pytest tests/unit', false], ['pytest', 'pytest tests/', false],
     ['go test ./pkg/a', 'go test ./...', true], ['go test ./...', 'go test ./pkg/a', false], ['go test ./...', 'go test -run TestA ./...', false],
@@ -45,7 +46,7 @@ describe('B1: the latest conclusive run decides, and a narrower pass clears no w
   test('a failure before the last edit is history', () => {
     const root = project();
     const file = path.join(root, 'src', 'a.js');
-    assert.equal(stop(root, CLAIM, [user('do it'), edit(file), failed('node --test'), edit(file), sh('node --test test/a.test.js', GREEN)]).state, 'verified');
+    assert.equal(stop(root, NEUTRAL, [user('do it'), edit(file), failed('node --test'), edit(file), sh('node --test test/a.test.js', GREEN)]).state, 'verified');
   });
 });
 
@@ -91,7 +92,7 @@ describe('B3: the summary of the runner stands in for an exit code that a pipe h
     ['npm test 2>&1 | tail -20', GREEN], ['node --test | tee out.log', GREEN], ['node --test 2>&1 | grep -E "^ℹ (pass|fail)"', 'ℹ pass 3\nℹ fail 0'],
     ['npx jest 2>&1 | tail -5', 'Test Suites: 2 passed, 2 total\nTests:       5 passed, 5 total'], ['pytest -q | tail -3', '5 passed in 0.12s'],
     ['cargo test 2>&1 | tail', 'test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s'],
-    ['npm test 2>&1 | tail -20; echo "exit: $?"', `${GREEN}\nexit: 0`], ['npm run lint && npm test 2>&1 | tail -20', GREEN], ['cd . && npm test 2>&1 | tail -20', GREEN],
+    ['npm test 2>&1 | tail -20; echo "exit: $?"', `${GREEN}\nexit: 0`], ['cd . && npm test 2>&1 | tail -20', GREEN],
   ];
   for (const [line, output] of SHOWN) {
     test(`verified, and the receipt says by what: ${line}`, () => {
@@ -119,12 +120,15 @@ describe('B3: the summary of the runner stands in for an exit code that a pipe h
       assert.match(r.warning ?? '', /not verified.*`(?:npm|node)/);
     });
   }
+  test('what may have printed the summary is not known, or whether the loop ran the tests: not verified, and said (third review, B3 and B6)', () => {
+    for (const line of ['npm run lint && npm test 2>&1 | tail -20', 'for i in 1; do npm test; done | tail']) assert.equal(verdictOn(line, GREEN).state, 'not-verified', line);
+  });
   const HIDDEN = [
     ['npm test 2>&1 | tail -20', RED],
     ['npm test 2>&1 | tail -20', `${GREEN}\nnpm error Lifecycle script \`test\` failed`],
     ['npx jest 2>&1 | tail -5', 'Test Suites: 1 failed, 1 passed, 2 total\nTests:       5 passed, 5 total'],
     ['pytest -q | tail -3', '5 passed, 1 error in 0.12s'], ['node --test | tail -8', GREEN.replace('cancelled 0', 'cancelled 1')],
-    ['npm test &', GREEN], ['for i in 1; do npm test; done | tail', GREEN],
+    ['npm test &', GREEN],
     ['npm run build 2>&1 | tail -20', GREEN], ['npm test -- --help | tail', GREEN],
   ];
   for (const [line, output] of HIDDEN) test(`still refused: ${line} => ${output.slice(-50).replace(/\n/g, ' ')}`, () => assert.equal(verdictOn(line, output).refused, true));

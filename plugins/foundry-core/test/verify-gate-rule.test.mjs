@@ -215,7 +215,7 @@ describe('the warning reaches a person', () => {
 
 describe('case 1: a complete summary is the result, unless something else on the line can print one', () => {
   const CREDITED = [
-    ['a script of the project after it', 'npm test 2>&1 | tail -20; node scripts/check.mjs'], ['git after it', 'npm test 2>&1 | tail -20; git status --short | head -5'],
+    ['a script after it that prints so many lines at most', 'npm test 2>&1 | tail -20; node scripts/check.mjs 2>&1 | tail -1'], ['git after it', 'npm test 2>&1 | tail -20; git status --short | head -5'],
     ['a listing before it', 'ls src; npm test 2>&1 | tail -20'], ['in a group', '(cd . && npm test) 2>&1 | tail -20'],
     ['a script that edits before it', "python3 - <<'X'\np='docs/a.md'\ns=open(p).read()\nopen(p,'w').write(s.replace('a','b'))\nprint('ok')\nX\nnpm test 2>&1 | tail -20"],
     ['its own log, read back', 'npm test > /tmp/t.log 2>&1; tail -20 /tmp/t.log'],
@@ -234,6 +234,8 @@ describe('case 1: a complete summary is the result, unless something else on the
     });
   }
   const PRINTS = [
+    ['a script of the project', 'npm test 2>&1 | tail -20; node scripts/check.mjs'], ['the error stream of a script', 'npm test 2>&1 | tail -20; node scripts/check.mjs | tail -1'],
+    ['a script whose lines are pushed down', 'npm test 2>&1 | tail -20; node scripts/check.mjs 2>&1 | tail -1; git status --short'],
     ['a log it only appended to', 'npm test >> /tmp/t.log 2>&1; tail -20 /tmp/t.log'], ['a log whose name changed meaning', 'npm test > $S/t.log 2>&1; S=/old; tail -20 $S/t.log'],
     ['a loop after it', 'npm test | tail -1; for f in a b; do cat $f; done'],
     ['a file', 'cat old.log; npm test | tail -1'], ['another log', 'npm test > /tmp/t.log 2>&1; tail -20 /tmp/other.log'], ['a variable', 'npm test | tail -1; echo "$OLD"'],
@@ -249,7 +251,8 @@ describe('case 1: a complete summary is the result, unless something else on the
       const r = turn(CLAIM, sh('npm test; git status', `${GREEN}\n${after_}`));
       assert.notEqual(r.state, 'verified');
       assert.equal(turn(CLAIM, sh('npm test 2>&1 | tail -40', `${GREEN}\n${after_}`)).refused, true, 'nothing else on the line can have printed it');
-      assert.equal(turn(CLAIM, sh('npm test; git status', `${GREEN}\n0 errors, no failures`)).state, 'verified', 'honest twin');
+      assert.equal(turn(CLAIM, sh('npm test; git status', GREEN)).state, 'verified', 'honest twin');
+      warned(turn(CLAIM, sh('npm test; git status', `${GREEN}\n0 errors, no failures`)), 'npm test'); // a line no runner prints there
     });
   }
   test('a red summary before the green one: the last word is not the whole result', () => {
@@ -320,7 +323,7 @@ describe('what a script writes, and where', () => {
     }
     for (const dir of ['$PWD', '${PWD}', '$CLAUDE_PROJECT_DIR', '"$CLAUDE_PROJECT_DIR"']) assert.equal(only(sh(`echo 1 > ${dir}/src/a.js`, SILENT)).refused, true, dir);
     assert.equal(only(sh('echo 1 > $HOME/a.js', SILENT)).state, null, 'outside the project');
-    assert.equal(only(sh('for f in src/*.js; do sed -i "" s/a/b/ $f; done', SILENT)).refused, true, 'a file by a name is a file here');
+    assert.equal(only(sh('for f in src/*.js; do sed -i "" s/a/b/ $f; done', SILENT)).state, 'not-verified', 'a file by a name is an edit, and which one is not known');
   });
   test('a run made before the last edit is named as such, whatever hid its result', () => {
     const r = turn(CLAIM, sh('npm test; true', 'ok'), sh('git merge topic', SILENT));
@@ -371,10 +374,10 @@ describe('a pass clears a failure only when it ran at least as much, in the same
     const files = { 'package.json': '{"scripts":{"test":"node --test"}}', 'web/package.json': '{}' };
     const root = project({ files });
     assert.equal(turnIn(root, CLAIM, failed('npm test'), sh('cd web && npm test', GREEN)).refused, true);
-    assert.equal(turnIn(root, CLAIM, failed('cd web && npm test'), sh('npm test', GREEN)).state, 'verified', 'the root runs the package too');
+    assert.equal(turnIn(root, CLAIM, failed('cd web && npm test'), sh('npm test', GREEN)).refused, true, 'whether the root runs the package too is not known (third review, B2)');
   });
   test('two files that failed together and passed one by one are cleared', () => {
-    assert.equal(turn(CLAIM, failed('node --test test/a.test.js test/b.test.js'), sh('node --test test/a.test.js', GREEN), sh('node --test test/b.test.js', GREEN)).state, 'verified');
+    assert.equal(turn(NEUTRAL, failed('node --test test/a.test.js test/b.test.js'), sh('node --test test/a.test.js', GREEN), sh('node --test test/b.test.js', GREEN)).state, 'verified');
   });
 });
 

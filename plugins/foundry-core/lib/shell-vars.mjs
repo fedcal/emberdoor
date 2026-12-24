@@ -17,6 +17,9 @@ const NAME = /^[A-Za-z_]\w{0,60}$/;
 const OPEN = /[$`*?~[\]{}\s\uE000-\uF8FF\uFFF0-\uFFFF]/;
 const USE = /\$(?:\{([A-Za-z_]\w*)\}|([A-Za-z_]\w*))/g;
 
+/** A name that stands for another, and arithmetic, which assigns: not followed. */
+export const setsUnseen = (line) => /\b(?:declare|typeset|local)\s+-\w*n|\(\(/.test(line);
+
 /** How many places of the text can set this name, however they do it. */
 function settings(text, name) {
   const direct = text.match(new RegExp(`(?<![\\w$])${name}(?:\\[[^\\]\\n]{0,60}\\])?\\+?=|\\$\\{${name}:?=`, 'g')) ?? [];

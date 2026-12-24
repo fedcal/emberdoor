@@ -482,7 +482,8 @@
     },
     {
       "finding": "H2",
-      "command": "cd web && npm test"
+      "command": "cd web && npm test",
+      "edit": "web/a.js"
     },
     {
       "finding": "H2",
@@ -580,7 +581,8 @@
     },
     {
       "finding": "H3",
-      "command": "make -C native test"
+      "command": "make -C native test",
+      "edit": "native/a.c"
     },
     {
       "finding": "H3",
@@ -588,7 +590,8 @@
     },
     {
       "finding": "H3",
-      "command": "go test -run TestParse ./..."
+      "command": "go test -run TestParse ./...",
+      "partial": true
     },
     {
       "finding": "H3",
@@ -597,7 +600,8 @@
     },
     {
       "finding": "H3",
-      "command": "pytest -v -k \"not slow\""
+      "command": "pytest -v -k \"not slow\"",
+      "partial": true
     },
     {
       "finding": "H3",
@@ -624,7 +628,8 @@
     },
     {
       "finding": "N6",
-      "command": "cd web && \\\n  npm test"
+      "command": "cd web && \\\n  npm test",
+      "edit": "web/a.js"
     },
     {
       "finding": "N6",

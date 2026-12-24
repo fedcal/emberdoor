@@ -8,9 +8,11 @@
  * compared as real paths. A Windows path is compared without case, as Windows does; where the
  * directory does not exist here, the spelling is all there is and the spelling is compared.
  *
- * A linked git worktree of the same repository is another checkout, and so another project: an
- * edit there is not counted here, and a run there does not verify an edit here. A session that
- * works in that worktree is judged by the gate of that worktree.
+ * A linked git worktree of the same repository is another checkout. One that lies outside the
+ * project is another project: an edit there is not counted here, and a run there verifies nothing
+ * here. One inside it (Claude Code keeps its own under `.claude/worktrees/`), like a repository
+ * cloned inside it, has a name of its own (`checkout`): a run there verifies the edits made there
+ * and no others. A submodule is part of the project that holds it.
  *
  * Reads directory entries; writes nothing. Node standard library only.
  */
@@ -22,6 +24,8 @@ import { toPosix } from './switchboard-write.mjs';
 const MAX_PATH = 4096;
 const MAX_LEVELS = 64;
 const DRIVE = /^[A-Za-z]:(?:\/|$)/;
+/** Where Claude Code keeps the worktrees it makes: known by its name when the directory is gone. */
+const OWN_WORKTREE = /(?:^|\/)\.claude\/worktrees\/[^/]+$/;
 const trimmed = (p) => (p.length > 1 && !/^[A-Za-z]:\/$/.test(p) ? p.replace(/\/{1,64}$/, '') : p);
 
 /** `~`, `$HOME`, `$PWD` at the start of a path, filled in; null when another variable remains. */
@@ -69,12 +73,33 @@ export function projectPlaces(root) {
   const within = (p, top) => p === top || p.startsWith(top.endsWith('/') ? top : `${top}/`);
   const home = root ? { text: fold(absolute(root)), real: realDir(absolute(root)) } : null;
 
+  const checkouts = new Map();
+  /** Is this directory of the project the top of a checkout of its own: a linked worktree, or a clone? */
+  const isCheckout = (dir) => {
+    if (!checkouts.has(dir)) {
+      let own = OWN_WORKTREE.test(dir) && !OWN_WORKTREE.test(home.real);
+      const dotGit = `${home.real}/${dir}/.git`;
+      try { own ||= fs.statSync(dotGit).isDirectory() ? fs.existsSync(`${dotGit}/HEAD`) : /[\\/]worktrees[\\/]/.test(fs.readFileSync(dotGit, 'utf8').slice(0, MAX_PATH)); } catch { /* no .git here */ }
+      checkouts.set(dir, own);
+    }
+    return checkouts.get(dir);
+  };
+  /** The nearest checkout that holds `rel`, as a path in the project; '' is the project's own. */
+  const checkoutOf = (rel, directory) => {
+    let at = directory ? rel : path.posix.dirname(rel);
+    for (let n = 0; n < MAX_LEVELS && at && at !== '.'; n += 1) {
+      if (isCheckout(at)) return at;
+      at = path.posix.dirname(at);
+    }
+    return '';
+  };
+
   /**
    * Where a path is. `inside`: in the project, by its spelling or by its real path. `foundry`:
-   * under `.foundry/`. `rel`: the path inside the project.
+   * under `.foundry/`. `rel`: the path inside the project. `checkout`: which checkout holds it.
    */
   const place = (p, cwd = null, { directory = false } = {}) => {
-    if (!home) return { inside: true, foundry: false, rel: null };
+    if (!home) return { inside: true, foundry: false, rel: null, checkout: '' };
     const abs = absolute(p, cwd);
     const text = fold(abs);
     const real = directory ? realDir(abs) : `${realDir(path.posix.dirname(abs)).replace(/\/$/, '')}/${fold(path.posix.basename(abs))}`;
@@ -82,7 +107,7 @@ export function projectPlaces(root) {
     const inReal = within(real, home.real);
     if (!inText && !inReal) return { inside: false, foundry: false, rel: null };
     const rel = inReal ? real.slice(home.real.length).replace(/^\//, '') : text.slice(home.text.length).replace(/^\//, '');
-    return { inside: true, foundry: /^\.foundry(?:\/|$)/i.test(rel), rel };
+    return { inside: true, foundry: /^\.foundry(?:\/|$)/i.test(rel), rel, checkout: checkoutOf(rel, directory) };
   };
   return { root, windows, absolute, place };
 }

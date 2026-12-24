@@ -17,6 +17,7 @@ export function isNonCode(file, data = loadStacks()) {
   const f = toPosix(file);
   const base = path.posix.basename(f).toLowerCase();
   const ext = /\.([a-z0-9]+)$/.exec(base)?.[1];
+  if (/(?:^|\/)\.github\/(?:ISSUE|DISCUSSION)_TEMPLATE\//i.test(f)) return true;
   if (inList(data.nonCodeNames, base) || inList(data.nonCodeNames, base.replace(/\.(?:txt|md|rst)$/, ''))) return true;
   // An .mdx page under a source directory is a component, not a note; in a content collection it is a page of text.
   if (ext === 'mdx' && /(?:^|\/)(?:src|app|pages|components)\//.test(f) && !/(?:^|\/)content\//.test(f)) return false;
@@ -59,6 +60,8 @@ export function withoutDir(seg) {
 /** Does the command change files it does not name, in the directory it runs in? `git apply`, `patch`, a formatter. */
 export function opaqueWrite(seg, data) {
   if (seg.name === 'patch') return true;
+  // `npm run lint -- --fix`: whatever the script runs, it was asked to rewrite.
+  if (/^(?:npm|pnpm|yarn|bun)$/.test(seg.name) && seg.args.some((a) => a === '--fix' || a === '--write')) return true;
   if (seg.name === 'git') {
     const [sub, next] = seg.operands;
     return ['apply', 'am', 'cherry-pick', 'revert'].includes(sub) || (sub === 'stash' && (next === 'pop' || next === 'apply'));
