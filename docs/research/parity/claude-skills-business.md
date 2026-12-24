@@ -15,9 +15,9 @@
 | Verdicts over 270 rows | EXISTS **70** · PLANNED **30** · GAP **102** · DECLINE **68** |
 | Verdicts over 253 names | EXISTS **65** · PLANNED **25** · GAP **97** · DECLINE **66** |
 | Requirements raised | 33, `REQ-K410B-001` to `REQ-K410B-033` (§4) |
-| Foundry baseline | worktree branch `research/parity-k410-biz`, based on `phase1/integration` at `8faf139`; roadmap read: `ROADMAP.integration.md` of the same branch |
+| Emberdoor baseline | worktree branch `research/parity-k410-biz`, based on `phase1/integration` at `8faf139`; roadmap read: `ROADMAP.integration.md` of the same branch |
 | Date | 2026-12-08 |
-| Author role | `requirements-analyst` (foundry-pmo) |
+| Author role | `requirements-analyst` (emberdoor-pmo) |
 | Status | proposed, not decided. Track V (§5.13, decision D24) gates Phase 2 to Phase 5, which is where almost everything in this slice would land. |
 
 **What was not copied.** No sentence, table, template, script or reference file of the source is
@@ -29,7 +29,7 @@ identifiers so each verdict can be traced back.
 document are generated from it by command. Each of the 270 rows has exactly one verdict.
 
 **Rule for partly covered items.** An item's verdict follows its **primary job**, which is the first
-job its own description names. When a Foundry asset already does that job, the verdict is EXISTS;
+job its own description names. When an Emberdoor asset already does that job, the verdict is EXISTS;
 when a milestone's scope or exit criteria cover it, PLANNED; otherwise GAP. Secondary jobs that are
 not covered are recorded in the note column and, where they matter, absorbed by a requirement.
 A copy row always takes the verdict of its twin.
@@ -102,7 +102,7 @@ first.
    `access-lifecycle`, `support-ops`, `video-conform` and the others among the 25 counted in §2.1): deterministic standard-library scripts with **blocking exit codes**
    (0 ready, 2 gaps, 3 or 4 blocked or overdue), inputs taken from exports the user saved, and a
    rule that policy periods must be passed as flags with no default. These are the closest in
-   spirit to Foundry's checks.
+   spirit to Emberdoor's checks.
 
 ### 2.5 The virtual C-suite
 
@@ -188,7 +188,7 @@ Counted by the **first** milestone each PLANNED row cites (several rows cite mor
 | M57 | 2 | SOC 2 scheme language and evidence |
 | M60 | 3 | ISO/IEC 42001 and AI Act dates as data |
 | M71 | 1 | the standards catalogue |
-| M72 | 7 | one integrated management system: documents (I5), audit programme (I7), management review (I8), nonconformity (I9), `.foundry/ims/` in git |
+| M72 | 7 | one integrated management system: documents (I5), audit programme (I7), management review (I8), nonconformity (I9), `.emberdoor/ims/` in git |
 | **Total** | **30** | |
 
 ### 3.3 Where the DECLINE verdicts come from
@@ -202,10 +202,10 @@ Each DECLINE row is classed by the reason its citation gives first.
 | Legal or investment advice, legal interpretation, M&A | 7 |
 | Media production | 6 |
 | Unsafe: data egress to other model providers, profiling of private individuals, per-person behaviour measurement, unpublished platform limits, third-party downloaders, hiding model authorship, driving a third-party UI behind a login | 7 |
-| Low value, native model capability or covered elsewhere: persona verdicts, idea lists, composite scores from self-reported input, a deprecated alias, prose writing and editing (copy, posts, emails, articles), a market size Foundry deliberately does not produce, stack scaffolds, vendor design guidance | 22 |
+| Low value, native model capability or covered elsewhere: persona verdicts, idea lists, composite scores from self-reported input, a deprecated alias, prose writing and editing (copy, posts, emails, articles), a market size Emberdoor deliberately does not produce, stack scaffolds, vendor design guidance | 22 |
 | **Total** | **68** |
 
-A DECLINE is not silence. Every DECLINE that a user could reasonably expect Foundry to cover has a
+A DECLINE is not silence. Every DECLINE that a user could reasonably expect Emberdoor to cover has a
 line in the weakness register (§6) with either a requirement or a published limit.
 
 The full per-item table is in the [appendix](#appendix-a-per-item-verdicts).
@@ -217,7 +217,7 @@ The full per-item table is in the [appendix](#appendix-a-per-item-verdicts).
 ### 4.0 Conventions and index
 
 - Ids continue from nothing: no `REQ-K410B-*` existed before this document.
-- **Owner** of every requirement is the Foundry maintainer, the one person who decides whether it is
+- **Owner** of every requirement is the Emberdoor maintainer, the one person who decides whether it is
   satisfied. Ordering is "proposed, not decided" (brief); each requirement names the phase or track
   it would naturally join.
 - **Priority** uses the brief's scale. No requirement is P0: with Track V gating Phase 2 to
@@ -227,7 +227,7 @@ The full per-item table is in the [appendix](#appendix-a-per-item-verdicts).
   pack or config data with `source` and `checkedOn`; fixtures use invented values. The legal
   values the source states are listed in §6.3 as items for runtime verification.
 - Acceptance criteria name a command. Where the script does not exist yet, the command names the
-  file the requirement creates; "exits 0/1/2" follows Foundry's check convention (pass, finding,
+  file the requirement creates; "exits 0/1/2" follows Emberdoor's check convention (pass, finding,
   could-not-measure).
 
 | REQ | Title | Kind | Extends | Phase / track | Priority |
@@ -245,7 +245,7 @@ The full per-item table is in the [appendix](#appendix-a-per-item-verdicts).
 | 011 | Evidence-backed questionnaire and RFP answers | functional | M24, compliance-scan | Phase 2 | P1 |
 | 012 | Customer health and retention signals | functional | M27 | Phase 2 | P2 |
 | 013 | Queue staffing model | functional | M27 | Phase 2 | P2 |
-| 014 | Experiment pre-registration and readout | functional | new (foundry-data) | Phase 2 | P1 |
+| 014 | Experiment pre-registration and readout | functional | new (emberdoor-data) | Phase 2 | P1 |
 | 015 | Campaign and channel performance from exports | functional | M25, M26 | Phase 2 | P2 |
 | 016 | Tracking plan as data | functional | M25 | Phase 2 | P2 |
 | 017 | Built-site structure checks | functional | M25 | Phase 2 | P2 |
@@ -277,28 +277,28 @@ Counted from the table: 20 requirements extend a named milestone, 6 extend a shi
   191, 216, 247, 256, 265; and the five `UserPromptSubmit` router hooks (§2.2).
 - **User problem.** With up to 24 plugins (plugin map §3.3), a user who types a plain request
   cannot tell which plugin, skill or agent owns it, and a wrong pick wastes a session.
-- **Requirement.** Foundry adds a routing index as data (`plugins/foundry-core/data/routes.json`:
+- **Requirement.** Emberdoor adds a routing index as data (`plugins/emberdoor-core/data/routes.json`:
   pattern, target skill or agent, owning plugin, `checkedOn`), read by the existing
   `prompt-context.mjs` hook, which already matches prompts against runbook triggers. It emits at
   most one hint per prompt, names only installed and enabled plugins, and never blocks. Difference from
   the source: one index instead of sixteen router skills that each cost context; routes for disabled
   plugins are never suggested; and **routing precision and recall are measured** on a frozen,
   labelled prompt set in CI, with the figures published rather than asserted. The same index maps
-  each C-suite role of the source to the Foundry owner plugin, so a user asking "the CFO view"
-  reaches `foundry-economics`.
-- **Configuration surface.** `routing.hints` on/off (default on after `foundry init`), per-plugin
+  each C-suite role of the source to the Emberdoor owner plugin, so a user asking "the CFO view"
+  reaches `emberdoor-economics`.
+- **Configuration surface.** `routing.hints` on/off (default on after `emberdoor init`), per-plugin
   opt-out, maximum hints per session.
 - **Acceptance criteria.**
-  1. Given the labelled prompt set `plugins/foundry-core/test/fixtures/routing-prompts.json`, when
-     `node --test plugins/foundry-core/test/routing.test.mjs` runs, then it prints precision and
+  1. Given the labelled prompt set `plugins/emberdoor-core/test/fixtures/routing-prompts.json`, when
+     `node --test plugins/emberdoor-core/test/routing.test.mjs` runs, then it prints precision and
      recall and fails when either is below the threshold stored in the test's fixture header (the
      threshold value is an open question, §7 Q1).
-  2. Given a route whose target plugin is disabled in `.foundry/config.json`, when a matching prompt
+  2. Given a route whose target plugin is disabled in `.emberdoor/config.json`, when a matching prompt
      is piped into the hook, then no hint names that plugin.
   3. Given `routing.hints: false`, when any prompt is piped in, then the hook adds no routing line.
   4. Given an unparseable `routes.json`, when the hook runs, then the prompt proceeds, and `doctor`
      reports the routing index as unreadable.
-- **Home.** `foundry-core` (data plus the existing hook). **Depends on:** none. **Priority:** P1;
+- **Home.** `emberdoor-core` (data plus the existing hook). **Depends on:** none. **Priority:** P1;
   discovery cost grows with every Phase 2 plugin, and the mechanism already exists.
 
 #### REQ-K410B-002 · Organisation profile with freshness and outbound redaction
@@ -323,7 +323,7 @@ Counted from the table: 20 requirements extend a named milestone, 6 extend a shi
   3. Given a fixture Tier 2 connector call whose input contains the value of a fact tagged `sensitive`,
      when the connector gate runs, then it returns `ask` with a reason naming the field.
   4. Given no profile at all, when the check runs, then it exits 2 and names the onboarding skill.
-- **Home.** `foundry-core` facts plus a `foundry-business` onboarding skill. **Depends on:** M16.
+- **Home.** `emberdoor-core` facts plus an `emberdoor-business` onboarding skill. **Depends on:** M16.
   **Priority:** P1; every Phase 2 department reads it.
 
 ### 4.2 Decisions and strategy
@@ -333,28 +333,28 @@ Counted from the table: 20 requirements extend a named milestone, 6 extend a shi
 - **Source items.** Rows 28 (`hard-call`), 35 (`board-meeting`), 67 (`boardroom`), 68 (`brief`).
 - **User problem.** A founder facing a cross-functional decision gets one blended answer in which
   the loudest consideration wins and dissent disappears.
-- **Requirement.** A `foundry-business` skill runs a deliberation in four steps: a one-page brief
+- **Requirement.** An `emberdoor-business` skill runs a deliberation in four steps: a one-page brief
   (question, options including doing nothing, reversibility, success measure); **independent role
   views, each produced by a separate subagent that receives the brief and the evidence but not the
   other views**; an adversarial critique by a different agent; a synthesis that keeps every
   dissent with its reason. The human decides; `decision-steward` records the decision with its
   expected result, review date and the dissent list. Difference from the source: isolation is
   structural (separate contexts) instead of an instruction to "not look"; role views are the real
-  Foundry owner agents (`business-case-analyst`, `positioning-strategist`, `security-architect`,
+  Emberdoor owner agents (`business-case-analyst`, `positioning-strategist`, `security-architect`,
   `privacy-engineer`…), not personas; every claim in a view carries an evidence grade from
   `grade-evidence`, and synthetic input cannot carry a grade.
 - **Configuration surface.** Roles per decision type (data); minimum number of views; whether the
   critique step may be skipped for reversible decisions.
 - **Acceptance criteria.**
-  1. Given a fixture deliberation record, when `node plugins/foundry-business/scripts/deliberation-lint.mjs <file>`
+  1. Given a fixture deliberation record, when `node plugins/emberdoor-business/scripts/deliberation-lint.mjs <file>`
      runs, then it exits 1 if any role view references another role view's text, if a dissent in a
      view is absent from the synthesis, or if no human decision field is filled.
   2. Given a record whose views each cite graded evidence and whose synthesis lists the dissents,
      when the lint runs, then it exits 0.
   3. Given a completed deliberation, when `review-due.mjs` runs after the review date, then the
      decision appears as overdue.
-- **Home.** `foundry-business`. **Depends on:** REQ-002 (context), `grade-evidence`.
-  **Priority:** P1; it is the source's signature feature and Foundry already owns both ends of it.
+- **Home.** `emberdoor-business`. **Depends on:** REQ-002 (context), `grade-evidence`.
+  **Priority:** P1; it is the source's signature feature and Emberdoor already owns both ends of it.
 
 #### REQ-K410B-004 · Pre-mortem and assumption register
 
@@ -372,12 +372,12 @@ Counted from the table: 20 requirements extend a named milestone, 6 extend a shi
   criterion.
 - **Acceptance criteria.**
   1. Given a fixture assumption register with a row lacking a falsifying observation, when
-     `node plugins/foundry-business/scripts/assumption-lint.mjs` runs, then it exits 1 naming the row.
+     `node plugins/emberdoor-business/scripts/assumption-lint.mjs` runs, then it exits 1 naming the row.
   2. Given a row past its check date with no measurement recorded, when `review-due.mjs` runs, then
      the row is listed as overdue.
   3. Given a valid register, when the skill finishes, then each grade-E row has a matching
      `risk.v1` that validates with `contract_validate`.
-- **Home.** `foundry-business`. **Depends on:** REQ-003 (shares the brief), `risk.v1`.
+- **Home.** `emberdoor-business`. **Depends on:** REQ-003 (shares the brief), `risk.v1`.
   **Priority:** P1; it turns the source's adversarial persona panels (rows 198, 208 declined) into
   a checkable artefact.
 
@@ -394,9 +394,9 @@ Counted from the table: 20 requirements extend a named milestone, 6 extend a shi
 - **Configuration surface.** Lock length per decision type (no default shipped; §7 Q4).
 - **Acceptance criteria.**
   1. Given a locked fixture decision, when a superseding decision is proposed with no fired trigger
-     and no release reason, then `node plugins/foundry-business/scripts/review-due.mjs --check-locks` exits 1.
+     and no release reason, then `node plugins/emberdoor-business/scripts/review-due.mjs --check-locks` exits 1.
   2. Given the same with a recorded release reason, then it exits 0 and the reason is in the record.
-- **Home.** `foundry-business`. **Depends on:** REQ-004 for triggers. **Priority:** P2.
+- **Home.** `emberdoor-business`. **Depends on:** REQ-004 for triggers. **Priority:** P2.
 
 #### REQ-K410B-006 · Metric registry
 
@@ -413,12 +413,12 @@ Counted from the table: 20 requirements extend a named milestone, 6 extend a shi
 - **Acceptance criteria.**
   1. Given a fixture key result whose measurement names an unknown metric id, when `okr-lint.mjs`
      (M32) runs, then it exits 1.
-  2. Given a fixture export and a registry formula, when `node plugins/foundry-business/scripts/metric-compute.mjs --metric <id>`
+  2. Given a fixture export and a registry formula, when `node plugins/emberdoor-business/scripts/metric-compute.mjs --metric <id>`
      runs, then it prints the value with its window and source file, and exits 2 when a named
      column is missing.
   3. Given a report fixture that states a metric value not produced by the script, when the lint
      runs, then it exits 1.
-- **Home.** `foundry-business`. **Depends on:** M32. **Priority:** P1; five other requirements reuse it.
+- **Home.** `emberdoor-business`. **Depends on:** M32. **Priority:** P1; five other requirements reuse it.
 
 #### REQ-K410B-007 · Objective cascade and cadence
 
@@ -433,7 +433,7 @@ Counted from the table: 20 requirements extend a named milestone, 6 extend a shi
   1. Given a fixture with one objective whose parent id does not exist, when `okr-lint.mjs` runs,
      then it exits 1 naming it.
   2. Given a set past its review date, when `review-due.mjs` runs, then it is listed.
-- **Home.** `foundry-business`. **Depends on:** M32, REQ-006. **Priority:** P2.
+- **Home.** `emberdoor-business`. **Depends on:** M32, REQ-006. **Priority:** P2.
 
 ### 4.3 Revenue, commercial and customer
 
@@ -443,7 +443,7 @@ Counted from the table: 20 requirements extend a named milestone, 6 extend a shi
   90 (`commercial-forecaster`), 112 (`saas-metrics-coach`).
 - **User problem.** Recurring-revenue figures and forecasts are typed into decks, and nobody knows
   how accurate last quarter's forecast was.
-- **Requirement.** `foundry-sales` (M24) computes recurring-revenue metrics from a subscription
+- **Requirement.** `emberdoor-sales` (M24) computes recurring-revenue metrics from a subscription
   export through REQ-006 ids, and produces a forecast by category (categories as config), then
   **backtests**: each closed period's forecast is compared with the actual from the export, and the
   error is reported with the forecast. Difference from the source: the accuracy of the method is
@@ -451,11 +451,11 @@ Counted from the table: 20 requirements extend a named milestone, 6 extend a shi
   with source and date.
 - **Configuration surface.** Forecast categories; stage-to-category mapping; backtest window.
 - **Acceptance criteria.**
-  1. Given fixture exports for four closed periods, when `node plugins/foundry-sales/scripts/forecast.mjs --backtest`
+  1. Given fixture exports for four closed periods, when `node plugins/emberdoor-sales/scripts/forecast.mjs --backtest`
      runs, then it prints the per-period error and exits 0.
   2. Given an export with a deal lacking a currency code, then it exits 1 (reuses M24's check).
   3. Given fewer closed periods than the configured minimum, then it exits 2 and prints no forecast.
-- **Home.** `foundry-sales`. **Depends on:** M24, REQ-006. **Priority:** P2.
+- **Home.** `emberdoor-sales`. **Depends on:** M24, REQ-006. **Priority:** P2.
 
 #### REQ-K410B-009 · Commercial policy, deal check and proposal trace
 
@@ -466,16 +466,16 @@ Counted from the table: 20 requirements extend a named milestone, 6 extend a shi
   A deal check reads a deal export and fails a discount above the preparer's band without a
   recorded approver distinct from the preparer (the M18 segregation pattern). A proposal or SOW
   check fails any amount not traceable to an `estimate.v1` or a price-book version. Contract
-  clauses are out of scope and are routed to `foundry-legal` as a `signal.v1`. Difference from the
-  source: authority is checked, not scored; Foundry never "approves".
+  clauses are out of scope and are routed to `emberdoor-legal` as a `signal.v1`. Difference from the
+  source: authority is checked, not scored; Emberdoor never "approves".
 - **Configuration surface.** Bands, roles, approval evidence file.
 - **Acceptance criteria.**
   1. Given a fixture deal over its band with approver equal to preparer, when
-     `node plugins/foundry-sales/scripts/deal-check.mjs` runs, then it exits 1.
+     `node plugins/emberdoor-sales/scripts/deal-check.mjs` runs, then it exits 1.
   2. Given a proposal fixture with a figure absent from the referenced `estimate.v1`, then
      `proposal-trace.mjs` exits 1 and names the figure.
   3. Given a missing policy file, then `deal-check.mjs` exits 2.
-- **Home.** `foundry-sales`. **Depends on:** M24, M18 pattern. **Priority:** P2.
+- **Home.** `emberdoor-sales`. **Depends on:** M24, M18 pattern. **Priority:** P2.
 
 #### REQ-K410B-010 · Pricing analysis and versioned price book
 
@@ -489,10 +489,10 @@ Counted from the table: 20 requirements extend a named milestone, 6 extend a shi
 - **Configuration surface.** Survey column mapping; analysis method from a declared list.
 - **Acceptance criteria.**
   1. Given a fixture with summary percentages and no raw responses, when
-     `node plugins/foundry-sales/scripts/wtp.mjs` runs, then it exits 2.
+     `node plugins/emberdoor-sales/scripts/wtp.mjs` runs, then it exits 2.
   2. Given a price-book change with no `change-impact.v1`, when `check-change-impact.mjs` runs,
      then it exits 1.
-- **Home.** `foundry-sales`. **Depends on:** M15, M24. **Priority:** P2.
+- **Home.** `emberdoor-sales`. **Depends on:** M15, M24. **Priority:** P2.
 
 #### REQ-K410B-011 · Evidence-backed questionnaire and RFP answers
 
@@ -503,22 +503,22 @@ Counted from the table: 20 requirements extend a named milestone, 6 extend a shi
   Each answer cites a `compliance-check.v1`, a `check-result.v1` or a file path with a date. A row
   with no evidence is answered "not evidenced" and listed for a human; it is **never** answered
   "yes" (`fact-0006`: absence of evidence is not compliance). Sending the answers is a Tier 2 action
-  (M17). Difference from the source: answers are bound to Foundry's own evidence records, and a
+  (M17). Difference from the source: answers are bound to Emberdoor's own evidence records, and a
   win-probability score is not produced.
 - **Configuration surface.** Input formats (CSV, XLSX exported to CSV); evidence age limit.
 - **Acceptance criteria.**
   1. Given a fixture questionnaire row answered "yes" with no evidence reference, when
-     `node plugins/foundry-sales/scripts/answers-lint.mjs` runs, then it exits 1.
+     `node plugins/emberdoor-sales/scripts/answers-lint.mjs` runs, then it exits 1.
   2. Given evidence older than the configured age, then the row is reported `review`.
   3. Given every answered row cites an existing record, then it exits 0.
-- **Home.** `foundry-sales` with `foundry-legal` (read-only `compliance-engine`). **Depends on:**
+- **Home.** `emberdoor-sales` with `emberdoor-legal` (read-only `compliance-engine`). **Depends on:**
   M24, compliance-scan. **Priority:** P1; it is where a false compliance claim does the most harm.
 
 #### REQ-K410B-012 · Customer health and retention signals
 
 - **Source items.** Rows 9, 23, 41, 71, 129.
 - **User problem.** Churn is noticed at renewal, and health scores are opaque weightings.
-- **Requirement.** `foundry-support` (M27) computes a health score whose components and weights
+- **Requirement.** `emberdoor-support` (M27) computes a health score whose components and weights
   are declared data, each component a REQ-006 metric; the output lists each account's components,
   not only the total. A cancel-flow description is passed to REQ-019. Difference from the source: the
   formula is visible and versioned, and a weighting change is a recorded decision.
@@ -527,7 +527,7 @@ Counted from the table: 20 requirements extend a named milestone, 6 extend a shi
   1. Given a fixture account export and a weight file whose weights do not sum to the configured
      total, when `health.mjs` runs, then it exits 2.
   2. Given a valid fixture, then each output row lists every component value.
-- **Home.** `foundry-support`. **Depends on:** M27, REQ-006. **Priority:** P2.
+- **Home.** `emberdoor-support`. **Depends on:** M27, REQ-006. **Priority:** P2.
 
 #### REQ-K410B-013 · Queue staffing model
 
@@ -543,7 +543,7 @@ Counted from the table: 20 requirements extend a named milestone, 6 extend a shi
   1. Given a missing occupancy cap, when `staffing.mjs` runs, then it exits 2.
   2. Given a fixture whose expected staffing was computed independently and stored with the fixture,
      then the script's output matches it.
-- **Home.** `foundry-support`. **Depends on:** M27. **Priority:** P2.
+- **Home.** `emberdoor-support`. **Depends on:** M27. **Priority:** P2.
 
 ### 4.4 Marketing and growth measurement
 
@@ -562,7 +562,7 @@ Counted from the table: 20 requirements extend a named milestone, 6 extend a shi
      exits 1.
   2. Given an export below the registered sample, then it exits 2 and prints no verdict.
   3. Given a complete export, then it prints effect size and interval and exits 0.
-- **Home.** `foundry-data`, consumed by marketing and product. **Depends on:** REQ-006.
+- **Home.** `emberdoor-data`, consumed by marketing and product. **Depends on:** REQ-006.
   **Priority:** P1; every conversion recommendation in this slice relies on it.
 
 #### REQ-K410B-015 · Campaign and channel performance from exports
@@ -570,7 +570,7 @@ Counted from the table: 20 requirements extend a named milestone, 6 extend a shi
 - **Source items.** Rows 128, 145, 153, 165, 168, 173.
 - **User problem.** Channel performance is quoted from platform dashboards that define metrics
   differently and cannot be re-run.
-- **Requirement.** `foundry-marketing` computes spend-efficiency and engagement metrics from saved
+- **Requirement.** `emberdoor-marketing` computes spend-efficiency and engagement metrics from saved
   exports or Tier 1 reads (M70), through REQ-006; the attribution model is named in every output
   and never implicit. Difference from the source: the metric source and the attribution model travel
   with the number.
@@ -579,7 +579,7 @@ Counted from the table: 20 requirements extend a named milestone, 6 extend a shi
   1. Given a report fixture with no attribution model named, when `campaign-report.mjs --check`
      runs, then it exits 1.
   2. Given an export missing spend, then it exits 2.
-- **Home.** `foundry-marketing`. **Depends on:** M25, M26, M70, REQ-006. **Priority:** P2.
+- **Home.** `emberdoor-marketing`. **Depends on:** M25, M26, M70, REQ-006. **Priority:** P2.
 
 #### REQ-K410B-016 · Tracking plan as data
 
@@ -596,7 +596,7 @@ Counted from the table: 20 requirements extend a named milestone, 6 extend a shi
      exits 1.
   2. Given an event property on the personal-data list, then it exits 1.
   3. Given no plan file, then it exits 2.
-- **Home.** `foundry-marketing`. **Depends on:** M25. **Priority:** P2.
+- **Home.** `emberdoor-marketing`. **Depends on:** M25. **Priority:** P2.
 
 #### REQ-K410B-017 · Built-site structure checks
 
@@ -614,7 +614,7 @@ Counted from the table: 20 requirements extend a named milestone, 6 extend a shi
   1. Given a fixture site with an orphan page, when the M25 lint runs, then it exits 1 naming it.
   2. Given a malformed JSON-LD block, then it exits 1.
   3. Given an empty build directory, then it exits 2.
-- **Home.** `foundry-marketing`. **Depends on:** M25. **Priority:** P2.
+- **Home.** `emberdoor-marketing`. **Depends on:** M25. **Priority:** P2.
 
 #### REQ-K410B-018 · Outbound copy gate for company marketing
 
@@ -622,11 +622,11 @@ Counted from the table: 20 requirements extend a named milestone, 6 extend a shi
   one claim at a time and is not for whole documents, so the draft-wide mode is new here).
 - **User problem.** Marketing copy ships with numbers and superiority claims nobody can back, links
   that do not say what the sentence says, and off-brand terms.
-- **Requirement.** `foundry-marketing` gets a `PreToolUse(Write|Edit)` gate of the same shape as
-  `foundry-growth/hooks/guard-claims.mjs` (self-contained, never imported across plugins): it asks
+- **Requirement.** `emberdoor-marketing` gets a `PreToolUse(Write|Edit)` gate of the same shape as
+  `emberdoor-growth/hooks/guard-claims.mjs` (self-contained, never imported across plugins): it asks
   (never denies on content) when outbound marketing copy contains a number or a superiority word
   without a claim-ledger entry, a banned term from config, or a comparative statement naming a
-  competitor (the latter also raises a `signal.v1` to `foundry-legal`). A batch command runs
+  competitor (the latter also raises a `signal.v1` to `emberdoor-legal`). A batch command runs
   `evidence-verifier` over every cited link in a draft. Difference from the source: it is a gate at the
   moment of writing, with the same opt-in and off-switch rules as the growth gate.
 - **Configuration surface.** `marketing.copyGuard` on/off; banned and preferred term lists; copy
@@ -637,8 +637,8 @@ Counted from the table: 20 requirements extend a named milestone, 6 extend a shi
   2. Given the same text in a test fixture path, then it stays silent.
   3. Given an unparseable hook payload, then it exits 2 (fail closed, as `guard-claims.mjs` does).
   4. Given `marketing.copyGuard: false`, then it stays silent.
-- **Home.** `foundry-marketing`. **Depends on:** M25, REQ-021. **Priority:** P1; this is the
-  department-level version of a gate Foundry already trusts.
+- **Home.** `emberdoor-marketing`. **Depends on:** M25, REQ-021. **Priority:** P1; this is the
+  department-level version of a gate Emberdoor already trusts.
 
 #### REQ-K410B-019 · Manipulative-design tripwire
 
@@ -647,9 +647,9 @@ Counted from the table: 20 requirements extend a named milestone, 6 extend a shi
 - **User problem.** Conversion work drifts into patterns (pre-ticked consent, a cancel path longer
   than the signup path, confirm-shaming) that regulators and customers treat as deceptive.
 - **Requirement.** A check reads a declared flow description (steps per path, default states of
-  consent controls, button labels) and raises a `signal.v1` to `foundry-legal` for each configured
+  consent controls, button labels) and raises a `signal.v1` to `emberdoor-legal` for each configured
   pattern found. It never states a legal conclusion; the legal pack controls it points to carry
-  their own verification status. Difference from the source: the source teaches persuasion; Foundry
+  their own verification status. Difference from the source: the source teaches persuasion; Emberdoor
   checks for the failure.
 - **Configuration surface.** Pattern list as data; path names to compare.
 - **Acceptance criteria.**
@@ -657,7 +657,7 @@ Counted from the table: 20 requirements extend a named milestone, 6 extend a shi
      `dark-pattern-check.mjs` runs, then it emits one `signal.v1` and exits 1.
   2. Given a pre-checked consent control, then it exits 1.
   3. Given the report text, when grepped for "illegal" or "non-compliant", then nothing is found.
-- **Home.** `foundry-legal` data, run from `foundry-marketing`. **Depends on:** M15 (`signal.v1`),
+- **Home.** `emberdoor-legal` data, run from `emberdoor-marketing`. **Depends on:** M15 (`signal.v1`),
   M30 (UCPD controls). **Priority:** P2.
 
 #### REQ-K410B-020 · Channel copy limits as dated data
@@ -672,7 +672,7 @@ Counted from the table: 20 requirements extend a named milestone, 6 extend a shi
 - **Acceptance criteria.**
   1. Given a headline over its configured limit, when the M26 check runs, then it exits 1.
   2. Given an expired limit row, then the affected rows report `review`.
-- **Home.** `foundry-marketing`. **Depends on:** M26, M54. **Priority:** P2.
+- **Home.** `emberdoor-marketing`. **Depends on:** M26, M54. **Priority:** P2.
 
 #### REQ-K410B-021 · Competitor evidence register
 
@@ -688,7 +688,7 @@ Counted from the table: 20 requirements extend a named milestone, 6 extend a shi
 - **Acceptance criteria.**
   1. Given a row with no retrieval date, when `competitor-lint.mjs` runs, then it exits 1.
   2. Given a published-copy fixture citing an expired row, then REQ-018's gate returns `ask`.
-- **Home.** `foundry-marketing`. **Depends on:** `grade-evidence`. **Priority:** P2.
+- **Home.** `emberdoor-marketing`. **Depends on:** `grade-evidence`. **Priority:** P2.
 
 ### 4.5 Product, research and operations
 
@@ -707,7 +707,7 @@ Counted from the table: 20 requirements extend a named milestone, 6 extend a shi
   1. Given an insight citing one participant when the minimum is two, when `insight-lint.mjs` runs,
      then it exits 1.
   2. Given an excerpt whose locator does not match the transcript text, then it exits 1.
-- **Home.** `foundry-research`. **Depends on:** `grade-evidence`, `privacy-review`. **Priority:** P2.
+- **Home.** `emberdoor-research`. **Depends on:** `grade-evidence`, `privacy-review`. **Priority:** P2.
 
 #### REQ-K410B-023 · As-built requirement inventory from code
 
@@ -723,9 +723,9 @@ Counted from the table: 20 requirements extend a named milestone, 6 extend a shi
 - **Configuration surface.** Stacks to scan (detected, not assumed).
 - **Acceptance criteria.**
   1. Given an inventory fixture with a candidate marked promoted and no owner recorded, when
-     `node plugins/foundry-pmo/scripts/inventory-lint.mjs` runs, then it exits 1.
+     `node plugins/emberdoor-pmo/scripts/inventory-lint.mjs` runs, then it exits 1.
   2. Given a candidate whose locator file does not exist, then the inventory check exits 1.
-- **Home.** `foundry-pmo`. **Depends on:** none. **Priority:** P2.
+- **Home.** `emberdoor-pmo`. **Depends on:** none. **Priority:** P2.
 
 #### REQ-K410B-024 · Change-communication consistency
 
@@ -739,7 +739,7 @@ Counted from the table: 20 requirements extend a named milestone, 6 extend a shi
   1. Given a variant stating a date absent from the fact sheet, when `comms-check.mjs` runs, then it
      exits 1.
   2. Given no fact sheet, then it exits 2.
-- **Home.** `foundry-business`. **Depends on:** M17. **Priority:** P2.
+- **Home.** `emberdoor-business`. **Depends on:** M17. **Priority:** P2.
 
 ### 4.6 Regulation, evidence and access
 
@@ -766,7 +766,7 @@ Counted from the table: 20 requirements extend a named milestone, 6 extend a shi
   3. Given `grep -nE '[0-9]+ ?(h|hours|days)' ` over the calculator script, then no duration literal
      is found outside comments and tests.
   4. Given an incident past a fixture deadline with no recorded submission, then it exits 1.
-- **Home.** `foundry-legal` pack data; calculator in `foundry-security` (M39). **Depends on:** M39,
+- **Home.** `emberdoor-legal` pack data; calculator in `emberdoor-security` (M39). **Depends on:** M39,
   M62, M12. **Priority:** P1; a missed statutory report is the costliest failure in this slice.
 
 #### REQ-K410B-026 · Tamper-evident action ledger
@@ -779,15 +779,15 @@ Counted from the table: 20 requirements extend a named milestone, 6 extend a shi
   held outside the repository (`node:crypto` signs and verifies Ed25519 with no dependency; checked
   on Node v26.13.1 here, to be checked on the M04 matrix floor). Difference from the source: no external
   package, and the chain covers every ledgered action, not only those someone chose to receipt.
-  Whether this evidences any specific record-keeping article is left to `foundry-legal`
+  Whether this evidences any specific record-keeping article is left to `emberdoor-legal`
   (`[UNVERIFIED]`).
 - **Configuration surface.** `ledger.chain` on/off; signing key path; checkpoint interval.
 - **Acceptance criteria.**
-  1. Given a fixture ledger with one row edited, when `node plugins/foundry-business/scripts/ledger-verify.mjs`
+  1. Given a fixture ledger with one row edited, when `node plugins/emberdoor-business/scripts/ledger-verify.mjs`
      runs, then it exits 1 naming the first broken row.
   2. Given an intact ledger, then it exits 0.
   3. Given a signed checkpoint and the wrong public key, then it exits 1.
-- **Home.** `foundry-business` hook plus kernel verify script. **Depends on:** M17. **Priority:** P1.
+- **Home.** `emberdoor-business` hook plus kernel verify script. **Depends on:** M17. **Priority:** P1.
 
 #### REQ-K410B-027 · Access review campaigns
 
@@ -804,18 +804,18 @@ Counted from the table: 20 requirements extend a named milestone, 6 extend a shi
 - **Acceptance criteria.**
   1. Given an export account with no decision, when `access-review.mjs` runs, then it exits 1.
   2. Given no inactivity period supplied, then it exits 2.
-- **Home.** `foundry-people` (with `foundry-infra` exports). **Depends on:** M28, M75. **Priority:** P2.
+- **Home.** `emberdoor-people` (with `emberdoor-infra` exports). **Depends on:** M28, M75. **Priority:** P2.
 
 #### REQ-K410B-028 · Catalogue rows for unlisted sector schemes
 
 - **Source items.** Rows 221/231 (`cmmc-readiness`); visibility for the declined medical-device
   rows (101, 103, 226/241, 235, 240, 243, 246, 248, 249).
-- **User problem.** A user in a regulated sector cannot tell whether Foundry ignores their scheme
+- **User problem.** A user in a regulated sector cannot tell whether Emberdoor ignores their scheme
   or has not looked at it.
 - **Requirement.** Add catalogue rows (`pack: none`, with the §9 revisit trigger as the reason) for
   the schemes the source covers and the M71 seed lacks, so `standards-list.mjs` prints them as
   "catalogued, no checks". Each row follows the §4.14.1 evidence rule. Adding a domain changes M71's
-  "25 of 25" measure, so the domain question is §7 Q8. Difference from the source: Foundry lists
+  "25 of 25" measure, so the domain question is §7 Q8. Difference from the source: Emberdoor lists
   these schemes as visible limits with a revisit trigger instead of shipping unreviewed
   assessments for them.
 - **Configuration surface.** None.
@@ -823,7 +823,7 @@ Counted from the table: 20 requirements extend a named milestone, 6 extend a shi
   1. Given the catalogue, when `standards-list.mjs --domain <new>` runs, then each added row prints
      with "catalogued, no checks".
   2. Given an added row without `searched[]` or `source`, then `catalogue-lint.mjs` exits 1.
-- **Home.** `foundry-standards`. **Depends on:** M71. **Priority:** P2.
+- **Home.** `emberdoor-standards`. **Depends on:** M71. **Priority:** P2.
 
 ### 4.7 Execution and output
 
@@ -835,14 +835,14 @@ Counted from the table: 20 requirements extend a named milestone, 6 extend a shi
 - **Requirement.** A run sheet (goal, workflow or skill, inputs, token budget from M69, allowed
   tools, schedule expression) is validated before use; the run happens in headless mode where M17's
   gate turns `ask` into deny; at the end, a wrap-up lists created files, ledger rows, tokens and
-  unresolved items. The scheduler is the user's (cron, CI); Foundry ships no daemon. Difference from the
+  unresolved items. The scheduler is the user's (cron, CI); Emberdoor ships no daemon. Difference from the
   source: vendor-neutral, and outward actions fail closed when nobody is watching.
 - **Configuration surface.** Budget, tool allowlist, schedule.
 - **Acceptance criteria.**
   1. Given a run sheet with no budget, when `run-sheet-lint.mjs` runs, then it exits 1.
   2. Given a headless fixture run attempting a Tier 2 call, then the call is denied and the wrap-up
      lists it.
-- **Home.** `foundry-core`. **Depends on:** M17, M69. **Priority:** P2; Track V decides whether
+- **Home.** `emberdoor-core`. **Depends on:** M17, M69. **Priority:** P2; Track V decides whether
   unattended use is a validated need (§7 Q9).
 
 #### REQ-K410B-030 · Offline single-file rendering of artefacts
@@ -850,7 +850,7 @@ Counted from the table: 20 requirements extend a named milestone, 6 extend a shi
 - **Source items.** Rows 115–119 (`markdown-html` family).
 - **User problem.** Status reports, decision records and readiness packs are markdown, which many
   stakeholders will not open.
-- **Requirement.** A stdlib script renders a Foundry markdown artefact to one HTML file with
+- **Requirement.** A stdlib script renders an Emberdoor markdown artefact to one HTML file with
   embedded styles, no external request (CSP `default-src 'none'` plus inline hashes), a table of
   contents and print styles. Difference from the source: rendered output is checked with
   `audit-accessibility` and network-free by test.
@@ -860,7 +860,7 @@ Counted from the table: 20 requirements extend a named milestone, 6 extend a shi
      none is found.
   2. Given the rendered fixture, when the automated pass of `audit-accessibility` runs, then it
      reports zero violations of serious or critical impact.
-- **Home.** `foundry-research`. **Depends on:** none. **Priority:** P2.
+- **Home.** `emberdoor-research`. **Depends on:** none. **Priority:** P2.
 
 #### REQ-K410B-031 · Systematic literature review mode
 
@@ -875,7 +875,7 @@ Counted from the table: 20 requirements extend a named milestone, 6 extend a shi
 - **Acceptance criteria.**
   1. Given a synthesis whose stage counts do not reconcile, when `review-protocol-lint.mjs` runs,
      then it exits 1.
-- **Home.** `foundry-research`. **Depends on:** none. **Priority:** P2.
+- **Home.** `emberdoor-research`. **Depends on:** none. **Priority:** P2.
 
 #### REQ-K410B-032 · Pay band register
 
@@ -888,7 +888,7 @@ Counted from the table: 20 requirements extend a named milestone, 6 extend a shi
 - **Acceptance criteria.**
   1. Given an ad range above its band, when the M28 check runs, then it exits 1.
   2. Given a role absent from the register, then it reports `review`.
-- **Home.** `foundry-people`. **Depends on:** M28. **Priority:** P2.
+- **Home.** `emberdoor-people`. **Depends on:** M28. **Priority:** P2.
 
 #### REQ-K410B-033 · Spend aggregation and vendor scorecards
 
@@ -904,7 +904,7 @@ Counted from the table: 20 requirements extend a named milestone, 6 extend a shi
   1. Given an availability export below a fixture SLA term, when `vendor-score.mjs` runs, then it
      prints the credit and exits 1.
   2. Given a vendor in the spend export absent from `vendors.csv`, then it exits 1.
-- **Home.** `foundry-procurement`. **Depends on:** M29. **Priority:** P2.
+- **Home.** `emberdoor-procurement`. **Depends on:** M29. **Priority:** P2.
 
 ---
 
@@ -964,7 +964,7 @@ published limit.
 
 ### 6.1 Weaknesses of the source
 
-| # | Weakness | Evidence | Foundry's answer |
+| # | Weakness | Evidence | Emberdoor's answer |
 |---|---|---|---|
 | S1 | Nothing in the slice gates an action at runtime; "never sends" and "never approves" are prose | §2.7 | M17 gate (shipped), REQ-026, REQ-029 |
 | S2 | Legal durations and dates are constants in scripts | §2.6; the NIS2 and CRA clock scripts | REQ-025 (pack data with `checkedOn`) |
@@ -974,14 +974,14 @@ published limit.
 | S6 | Benchmarks quoted without source or date in several finance and marketing skills | rows 112, 128 | REQ-006, REQ-008 (benchmarks need source and date) |
 | S7 | 17 duplicated skills and 16 router skills spend context on discovery | §1, §2.2 | REQ-001 (one index) |
 | S8 | Cross-model review sends company memos to other providers found in the environment | row 78 | declined; REQ-003 plus `grade-evidence` |
-| S9 | No unit tests next to 494 scripts in this slice | §2.1 | every Foundry check ships fixtures for exit 0, 1 and 2 |
+| S9 | No unit tests next to 494 scripts in this slice | §2.1 | every Emberdoor check ships fixtures for exit 0, 1 and 2 |
 | S10 | Several skills rely on unpublished platform behaviour (observed limits) | row 175 | declined; REQ-020 accepts only dated, sourced limits |
 
-### 6.2 Weaknesses of Foundry in this area
+### 6.2 Weaknesses of Emberdoor in this area
 
 | # | Weakness | Requirement or published limit |
 |---|---|---|
-| F1 | Today Foundry ships **no** marketing, sales, support, HR or procurement asset; all of them wait behind Track V (D24) | published limit: ROADMAP §9 row "Phase 2 department expansion"; the order of §5.3 is ready when the gate passes |
+| F1 | Today Emberdoor ships **no** marketing, sales, support, HR or procurement asset; all of them wait behind Track V (D24) | published limit: ROADMAP §9 row "Phase 2 department expansion"; the order of §5.3 is ready when the gate passes |
 | F2 | No routing across a growing plugin set | REQ-001 |
 | F3 | No shared organisation profile with freshness | REQ-002 |
 | F4 | Decisions are recorded, but not deliberated with preserved dissent | REQ-003, REQ-004, REQ-005 |
@@ -992,7 +992,7 @@ published limit.
 | F9 | Incident clocks cover three regimes; CRA, DORA and subject requests have none | REQ-025 |
 | F10 | The action ledger can be edited after the fact without detection | REQ-026 |
 | F11 | Medical-device, defence-contracting and other sector schemes are not covered | published limit: ROADMAP §9 sector row; visibility through REQ-028 |
-| F12 | No "virtual C-suite" personas; a user who expects one finds role owners instead | published limit, proposed for the M89 limits page: Foundry maps each executive question to the owning agent (REQ-001) and does not role-play executives |
+| F12 | No "virtual C-suite" personas; a user who expects one finds role owners instead | published limit, proposed for the M89 limits page: Emberdoor maps each executive question to the owning agent (REQ-001) and does not role-play executives |
 | F13 | No legal advice, contract drafting, patent opinions or investment screening | published limit (proposed for M89): `compliance-engine` and `licence-analyst` exclusions; ROADMAP §10 and `fact-0006` |
 | F14 | No personal-productivity, email, learning, media-production or copy-writing assets | published limit: out of mission or native model capability (§3.3); proposed for the M89 limits page |
 | F15 | Artefacts are markdown only, unreadable for many business stakeholders | REQ-030 |
@@ -1004,7 +1004,7 @@ published limit.
 None of these is asserted here. Each must be read at S1 by `evidence-verifier` before any of it
 becomes pack data (REQ-025). Where the roadmap already records a value, the roadmap's tier is given.
 
-| Instrument | What the source states | Foundry status |
+| Instrument | What the source states | Emberdoor status |
 |---|---|---|
 | NIS2 Art. 23 | early warning, notification and final-report steps measured in hours and one month | roadmap M39 records the steps (C06, `high`) |
 | NIS2, German transposition | an application date and a registration period with the national authority | not examined ("national NIS2 variations are not examined", M39); verify |
@@ -1027,15 +1027,15 @@ Each question blocks a value that this document refused to invent.
 |---|---|---|---|
 | Q1 | What minimum precision and recall must routing reach on the labelled prompt set before hints ship on by default? | REQ-001 criterion 1 | maintainer |
 | Q2 | How long is an organisation-profile field valid before it is treated as expired, and does it differ by field? | REQ-002 | maintainer |
-| Q3 | Which business plugin owns the metric registry: `foundry-business` (proposed) or the kernel? | REQ-006 | maintainer |
-| Q4 | Should Foundry ship any default cooling-off length, or require one per decision? | REQ-005 | maintainer |
+| Q3 | Which business plugin owns the metric registry: `emberdoor-business` (proposed) or the kernel? | REQ-006 | maintainer |
+| Q4 | Should Emberdoor ship any default cooling-off length, or require one per decision? | REQ-005 | maintainer |
 | Q5 | Which significance level and power are defaults for experiments, or must each test state them? | REQ-014 | maintainer |
 | Q6 | How many verbatim excerpts and distinct participants must back one research insight? | REQ-022 | maintainer |
 | Q7 | Is ledger signing (Ed25519 key outside the repository) in scope for 1.0, or only the hash chain? | REQ-026 | maintainer |
 | Q8 | May M71 gain domains (medical devices, defence contracting), changing its "25 of 25" measure, or must the rows sit in existing domains? | REQ-028 | maintainer |
-| Q9 | Are unattended runs inside Foundry's mission, and should Track V test the need? | REQ-029 | maintainer |
+| Q9 | Are unattended runs inside Emberdoor's mission, and should Track V test the need? | REQ-029 | maintainer |
 | Q10 | Should the site publish the F12–F14 limits ("no personas, no legal advice, no personal productivity") on the first screen or on a limits page (M89)? | §6.2 | maintainer |
-| Q11 | Does the competitor register belong to `foundry-marketing` or `foundry-growth`, given that `position-project` reads it? | REQ-021 | maintainer |
+| Q11 | Does the competitor register belong to `emberdoor-marketing` or `emberdoor-growth`, given that `position-project` reads it? | REQ-021 | maintainer |
 | Q12 | REQ-030 adds a markdown renderer under the zero-dependency rule. Is a markdown subset acceptable, and which constructs are required? | REQ-030 | maintainer |
 
 ### 7.1 Checks run on this document
@@ -1058,9 +1058,9 @@ Generated from the verdict mapping by script. `#` is the row number in `k410-ski
 
 | # | Skill | Path | Verdict | Citation or requirement | Note |
 |---|---|---|---|---|---|
-| 1 | `agent-launcher-orchestrator` | `agent-launcher/skills/agent-launcher-orchestrator/SKILL.md` | GAP | REQ-K410B-029 | no unattended-run governance in Foundry; vendor-specific launch is one target only |
-| 2 | `grade-iterate` | `agent-launcher/skills/grade-iterate/SKILL.md` | EXISTS | foundry-ai/skills/build-eval-suite; agents/llm-evaluator.md | graded eval with calibrated judge |
-| 3 | `interview` | `agent-launcher/skills/interview/SKILL.md` | EXISTS | foundry-ai/agents/agent-architect.md | decides first whether an agent is warranted, then scopes it |
+| 1 | `agent-launcher-orchestrator` | `agent-launcher/skills/agent-launcher-orchestrator/SKILL.md` | GAP | REQ-K410B-029 | no unattended-run governance in Emberdoor; vendor-specific launch is one target only |
+| 2 | `grade-iterate` | `agent-launcher/skills/grade-iterate/SKILL.md` | EXISTS | emberdoor-ai/skills/build-eval-suite; agents/llm-evaluator.md | graded eval with calibrated judge |
+| 3 | `interview` | `agent-launcher/skills/interview/SKILL.md` | EXISTS | emberdoor-ai/agents/agent-architect.md | decides first whether an agent is warranted, then scopes it |
 | 4 | `run-without-you` | `agent-launcher/skills/run-without-you/SKILL.md` | GAP | REQ-K410B-029 | scheduled or event-triggered runs |
 | 5 | `stage-launch` | `agent-launcher/skills/stage-launch/SKILL.md` | GAP | REQ-K410B-029 | launch artefacts for an unattended run |
 | 6 | `wrap-up` | `agent-launcher/skills/wrap-up/SKILL.md` | GAP | REQ-K410B-029 | post-run inventory of what was created and what it cost |
@@ -1074,78 +1074,78 @@ Generated from the verdict mapping by script. `#` is the row number in `k410-ski
 | 14 | `business-operations-skills` | `business-operations/skills/business-operations-skills/SKILL.md` | GAP | REQ-K410B-001 | router skill |
 | 15 | `capacity-planner` | `business-operations/skills/capacity-planner/SKILL.md` | GAP | REQ-K410B-013 | queue staffing model |
 | 16 | `internal-comms` | `business-operations/skills/internal-comms/SKILL.md` | GAP | REQ-K410B-024 | change announcement consistency |
-| 17 | `knowledge-ops` | `business-operations/skills/knowledge-ops/SKILL.md` | EXISTS | foundry-core/skills/runbook; agents/runbook-author.md | M33 settles that a runbook is the SOP |
-| 18 | `process-mapper` | `business-operations/skills/process-mapper/SKILL.md` | PLANNED | M33 scope "process/SOP register check in foundry-business" | process register |
+| 17 | `knowledge-ops` | `business-operations/skills/knowledge-ops/SKILL.md` | EXISTS | emberdoor-core/skills/runbook; agents/runbook-author.md | M33 settles that a runbook is the SOP |
+| 18 | `process-mapper` | `business-operations/skills/process-mapper/SKILL.md` | PLANNED | M33 scope "process/SOP register check in emberdoor-business" | process register |
 | 19 | `procurement-optimizer` | `business-operations/skills/procurement-optimizer/SKILL.md` | GAP | REQ-K410B-033 | spend aggregation is not in M29 scope |
 | 20 | `vendor-management` | `business-operations/skills/vendor-management/SKILL.md` | GAP | REQ-K410B-033 | vendor scorecards and service credits; the register itself is M29 |
-| 21 | `arquiteto-de-empresa` | `c-level-advisor/arquiteto-de-empresa/skills/arquiteto-de-empresa/SKILL.md` | PLANNED | M72 scope ".foundry/ims/ (new, D19; tracked in git)"; Phase 2 registers (M29, M30, M32, M33) | byte-identical copy of row 33 |
-| 22 | `chief-ai-officer-advisor` | `c-level-advisor/chief-ai-officer-advisor/skills/chief-ai-officer-advisor/SKILL.md` | EXISTS | foundry-legal/agents/ai-governance-analyst.md; foundry-ai/agents/agent-architect.md; foundry-economics/agents/ai-cost-controller.md | byte-identical copy of row 40 |
+| 21 | `arquiteto-de-empresa` | `c-level-advisor/arquiteto-de-empresa/skills/arquiteto-de-empresa/SKILL.md` | PLANNED | M72 scope ".emberdoor/ims/ (new, D19; tracked in git)"; Phase 2 registers (M29, M30, M32, M33) | byte-identical copy of row 33 |
+| 22 | `chief-ai-officer-advisor` | `c-level-advisor/chief-ai-officer-advisor/skills/chief-ai-officer-advisor/SKILL.md` | EXISTS | emberdoor-legal/agents/ai-governance-analyst.md; emberdoor-ai/agents/agent-architect.md; emberdoor-economics/agents/ai-cost-controller.md | byte-identical copy of row 40 |
 | 23 | `chief-customer-officer-advisor` | `c-level-advisor/chief-customer-officer-advisor/skills/chief-customer-officer-advisor/SKILL.md` | GAP | REQ-K410B-012 | byte-identical copy of row 41 |
-| 24 | `chief-data-officer-advisor` | `c-level-advisor/chief-data-officer-advisor/skills/chief-data-officer-advisor/SKILL.md` | EXISTS | foundry-legal/agents/privacy-engineer.md; foundry-dev/agents/solution-architect.md; foundry-research/agents/tech-scout.md | byte-identical copy of row 42 |
+| 24 | `chief-data-officer-advisor` | `c-level-advisor/chief-data-officer-advisor/skills/chief-data-officer-advisor/SKILL.md` | EXISTS | emberdoor-legal/agents/privacy-engineer.md; emberdoor-dev/agents/solution-architect.md; emberdoor-research/agents/tech-scout.md | byte-identical copy of row 42 |
 | 25 | `board-prep` | `c-level-advisor/executive-mentor/skills/board-prep/SKILL.md` | PLANNED | M32 outcome "lint OKRs and a board pack" | board pack |
 | 26 | `challenge` | `c-level-advisor/executive-mentor/skills/challenge/SKILL.md` | GAP | REQ-K410B-004 | pre-mortem |
 | 27 | `executive-mentor` | `c-level-advisor/executive-mentor/skills/executive-mentor/SKILL.md` | GAP | REQ-K410B-004 | adversarial stress test of a plan |
 | 28 | `hard-call` | `c-level-advisor/executive-mentor/skills/hard-call/SKILL.md` | GAP | REQ-K410B-003 | option comparison when every option hurts |
-| 29 | `postmortem` | `c-level-advisor/executive-mentor/skills/postmortem/SKILL.md` | EXISTS | foundry-quality/skills/postmortem; foundry-business/skills/review-decisions | blameless root cause plus decision review |
+| 29 | `postmortem` | `c-level-advisor/executive-mentor/skills/postmortem/SKILL.md` | EXISTS | emberdoor-quality/skills/postmortem; emberdoor-business/skills/review-decisions | blameless root cause plus decision review |
 | 30 | `stress-test` | `c-level-advisor/executive-mentor/skills/stress-test/SKILL.md` | GAP | REQ-K410B-004 | assumption stress test |
-| 31 | `general-counsel-advisor` | `c-level-advisor/general-counsel-advisor/skills/general-counsel-advisor/SKILL.md` | DECLINE | legal advice: foundry-legal compliance-engine excludes drafting contracts and giving legal advice | contract register is PLANNED in M30; byte-identical copy of row 58 |
-| 32 | `agent-protocol` | `c-level-advisor/skills/agent-protocol/SKILL.md` | EXISTS | foundry-core/skills/orchestrate; skills/handoff; blackboard contracts (handoff.v2) | text-level invocation syntax replaced by contracts |
-| 33 | `arquiteto-de-empresa` | `c-level-advisor/skills/arquiteto-de-empresa/SKILL.md` | PLANNED | M72 scope ".foundry/ims/ (new, D19; tracked in git)"; Phase 2 registers (M29, M30, M32, M33) | company as versioned files |
+| 31 | `general-counsel-advisor` | `c-level-advisor/general-counsel-advisor/skills/general-counsel-advisor/SKILL.md` | DECLINE | legal advice: emberdoor-legal compliance-engine excludes drafting contracts and giving legal advice | contract register is PLANNED in M30; byte-identical copy of row 58 |
+| 32 | `agent-protocol` | `c-level-advisor/skills/agent-protocol/SKILL.md` | EXISTS | emberdoor-core/skills/orchestrate; skills/handoff; blackboard contracts (handoff.v2) | text-level invocation syntax replaced by contracts |
+| 33 | `arquiteto-de-empresa` | `c-level-advisor/skills/arquiteto-de-empresa/SKILL.md` | PLANNED | M72 scope ".emberdoor/ims/ (new, D19; tracked in git)"; Phase 2 registers (M29, M30, M32, M33) | company as versioned files |
 | 34 | `board-deck-builder` | `c-level-advisor/skills/board-deck-builder/SKILL.md` | PLANNED | M32 outcome "leadership can lint OKRs and a board pack" | board deck |
 | 35 | `board-meeting` | `c-level-advisor/skills/board-meeting/SKILL.md` | GAP | REQ-K410B-003 | multi-role deliberation |
 | 36 | `c-level-skills` | `c-level-advisor/skills/c-level-skills/SKILL.md` | GAP | REQ-K410B-001 | router skill |
 | 37 | `ceo-advisor` | `c-level-advisor/skills/ceo-advisor/SKILL.md` | DECLINE | persona advisor with no artefact; its checkable parts exist in decision-steward, business-case-analyst, fundraising-strategist | duplicate of better items |
-| 38 | `cfo-advisor` | `c-level-advisor/skills/cfo-advisor/SKILL.md` | EXISTS | foundry-economics/agents/business-case-analyst.md; foundry-growth/agents/fundraising-strategist.md | runway, unit economics, raise decision |
+| 38 | `cfo-advisor` | `c-level-advisor/skills/cfo-advisor/SKILL.md` | EXISTS | emberdoor-economics/agents/business-case-analyst.md; emberdoor-growth/agents/fundraising-strategist.md | runway, unit economics, raise decision |
 | 39 | `change-management` | `c-level-advisor/skills/change-management/SKILL.md` | GAP | REQ-K410B-024 | change rollout communications |
-| 40 | `chief-ai-officer-advisor` | `c-level-advisor/skills/chief-ai-officer-advisor/SKILL.md` | EXISTS | foundry-legal/agents/ai-governance-analyst.md; foundry-ai/agents/agent-architect.md; foundry-economics/agents/ai-cost-controller.md | AI strategy split across owners |
+| 40 | `chief-ai-officer-advisor` | `c-level-advisor/skills/chief-ai-officer-advisor/SKILL.md` | EXISTS | emberdoor-legal/agents/ai-governance-analyst.md; emberdoor-ai/agents/agent-architect.md; emberdoor-economics/agents/ai-cost-controller.md | AI strategy split across owners |
 | 41 | `chief-customer-officer-advisor` | `c-level-advisor/skills/chief-customer-officer-advisor/SKILL.md` | GAP | REQ-K410B-012 | retention, segmentation |
-| 42 | `chief-data-officer-advisor` | `c-level-advisor/skills/chief-data-officer-advisor/SKILL.md` | EXISTS | foundry-legal/agents/privacy-engineer.md; foundry-dev/agents/solution-architect.md; foundry-research/agents/tech-scout.md | training-data rights and data architecture |
+| 42 | `chief-data-officer-advisor` | `c-level-advisor/skills/chief-data-officer-advisor/SKILL.md` | EXISTS | emberdoor-legal/agents/privacy-engineer.md; emberdoor-dev/agents/solution-architect.md; emberdoor-research/agents/tech-scout.md | training-data rights and data architecture |
 | 43 | `chief-of-staff` | `c-level-advisor/skills/chief-of-staff/SKILL.md` | GAP | REQ-K410B-001 | routing plus convening deliberation (REQ-K410B-003) |
 | 44 | `chro-advisor` | `c-level-advisor/skills/chro-advisor/SKILL.md` | GAP | REQ-K410B-032 | comp bands and headcount plan; job-ad pay check is M28 |
 | 45 | `ciso-advisor` | `c-level-advisor/skills/ciso-advisor/SKILL.md` | PLANNED | M56 outcome "edition-pinned ISO/IEC 27001-family controls"; M57 outcome "an attestation is not a certificate"; M80 readiness set | security programme roadmap |
-| 46 | `cmo-advisor` | `c-level-advisor/skills/cmo-advisor/SKILL.md` | PLANNED | M25 outcome "lint its campaign links and built pages, and prove a consent basis"; positioning EXISTS in foundry-growth/skills/position-project | marketing department owner |
+| 46 | `cmo-advisor` | `c-level-advisor/skills/cmo-advisor/SKILL.md` | PLANNED | M25 outcome "lint its campaign links and built pages, and prove a consent basis"; positioning EXISTS in emberdoor-growth/skills/position-project | marketing department owner |
 | 47 | `company-os` | `c-level-advisor/skills/company-os/SKILL.md` | GAP | REQ-K410B-007 | operating cadence and objective cascade |
 | 48 | `competitive-intel` | `c-level-advisor/skills/competitive-intel/SKILL.md` | GAP | REQ-K410B-021 | competitor tracking |
 | 49 | `context-engine` | `c-level-advisor/skills/context-engine/SKILL.md` | GAP | REQ-K410B-002 | company context with staleness |
 | 50 | `coo-advisor` | `c-level-advisor/skills/coo-advisor/SKILL.md` | PLANNED | M32 scope okr-lint.mjs (KR fields, measurement command); M33 exit "a register check with fixtures ships, or a §9 entry records the reason" | operations leadership |
-| 51 | `cpo-advisor` | `c-level-advisor/skills/cpo-advisor/SKILL.md` | EXISTS | foundry-pmo/agents/roadmap-planner.md; foundry-business/agents/evidence-grader.md | PMF claims graded, roadmap outcomes |
+| 51 | `cpo-advisor` | `c-level-advisor/skills/cpo-advisor/SKILL.md` | EXISTS | emberdoor-pmo/agents/roadmap-planner.md; emberdoor-business/agents/evidence-grader.md | PMF claims graded, roadmap outcomes |
 | 52 | `cro-advisor` | `c-level-advisor/skills/cro-advisor/SKILL.md` | GAP | REQ-K410B-008 | forecasting and quotas |
 | 53 | `cs-onboard` | `c-level-advisor/skills/cs-onboard/SKILL.md` | GAP | REQ-K410B-002 | first-run interview for context |
-| 54 | `cto-advisor` | `c-level-advisor/skills/cto-advisor/SKILL.md` | EXISTS | foundry-dev/agents/solution-architect.md; foundry-research/agents/tech-scout.md; foundry-pmo/agents/flow-analyst.md | architecture, technology choice, DORA keys |
+| 54 | `cto-advisor` | `c-level-advisor/skills/cto-advisor/SKILL.md` | EXISTS | emberdoor-dev/agents/solution-architect.md; emberdoor-research/agents/tech-scout.md; emberdoor-pmo/agents/flow-analyst.md | architecture, technology choice, DORA keys |
 | 55 | `culture-architect` | `c-level-advisor/skills/culture-architect/SKILL.md` | DECLINE | values and rituals produce no checkable artefact; out of mission |  |
-| 56 | `decision-logger` | `c-level-advisor/skills/decision-logger/SKILL.md` | EXISTS | foundry-business/agents/decision-steward.md; skills/review-decisions; scripts/review-due.mjs | decision log with review dates and superseding |
+| 56 | `decision-logger` | `c-level-advisor/skills/decision-logger/SKILL.md` | EXISTS | emberdoor-business/agents/decision-steward.md; skills/review-decisions; scripts/review-due.mjs | decision log with review dates and superseding |
 | 57 | `founder-coach` | `c-level-advisor/skills/founder-coach/SKILL.md` | DECLINE | personal coaching; out of mission |  |
 | 58 | `general-counsel-advisor` | `c-level-advisor/skills/general-counsel-advisor/SKILL.md` | DECLINE | legal advice (as row 31) | byte-identical copy of row 31 |
 | 59 | `internal-narrative` | `c-level-advisor/skills/internal-narrative/SKILL.md` | GAP | REQ-K410B-024 | one narrative, several audiences |
 | 60 | `intl-expansion` | `c-level-advisor/skills/intl-expansion/SKILL.md` | DECLINE | ROADMAP §9 row "Jurisdiction packs beyond IT, EU, UK and US" (beyond planning horizon) | market entry regulation per country |
 | 61 | `ma-playbook` | `c-level-advisor/skills/ma-playbook/SKILL.md` | DECLINE | M&A valuation and terms are out of mission; diligence inputs exist (licence-audit, M80 evidence pack) |  |
 | 62 | `org-health-diagnostic` | `c-level-advisor/skills/org-health-diagnostic/SKILL.md` | DECLINE | composite traffic-light score from self-reported inputs; evidence-backed alternative is M72 management review (I8) plus grade-evidence | false precision |
-| 63 | `scenario-war-room` | `c-level-advisor/skills/scenario-war-room/SKILL.md` | EXISTS | foundry-economics/agents/business-case-analyst.md | scenarios and sensitivity table |
+| 63 | `scenario-war-room` | `c-level-advisor/skills/scenario-war-room/SKILL.md` | EXISTS | emberdoor-economics/agents/business-case-analyst.md | scenarios and sensitivity table |
 | 64 | `strategic-alignment` | `c-level-advisor/skills/strategic-alignment/SKILL.md` | GAP | REQ-K410B-007 | orphan goals in the cascade |
-| 65 | `vpe-advisor` | `c-level-advisor/skills/vpe-advisor/SKILL.md` | EXISTS | foundry-pmo/agents/flow-analyst.md; agents/scrum-facilitator.md | delivery throughput, DORA keys |
-| 66 | `vpe-advisor` | `c-level-advisor/vpe-advisor/skills/vpe-advisor/SKILL.md` | EXISTS | foundry-pmo/agents/flow-analyst.md; agents/scrum-facilitator.md | byte-identical copy of row 65 |
+| 65 | `vpe-advisor` | `c-level-advisor/skills/vpe-advisor/SKILL.md` | EXISTS | emberdoor-pmo/agents/flow-analyst.md; agents/scrum-facilitator.md | delivery throughput, DORA keys |
+| 66 | `vpe-advisor` | `c-level-advisor/vpe-advisor/skills/vpe-advisor/SKILL.md` | EXISTS | emberdoor-pmo/agents/flow-analyst.md; agents/scrum-facilitator.md | byte-identical copy of row 65 |
 | 67 | `boardroom` | `c-level-agents/skills/boardroom/SKILL.md` | GAP | REQ-K410B-003 | deliberation command |
 | 68 | `brief` | `c-level-agents/skills/brief/SKILL.md` | GAP | REQ-K410B-003 | question framing before deliberation |
 | 69 | `c-level-agents` | `c-level-agents/skills/c-level-agents/SKILL.md` | GAP | REQ-K410B-001 | router skill |
-| 70 | `caio-review` | `c-level-agents/skills/caio-review/SKILL.md` | EXISTS | foundry-legal/agents/ai-governance-analyst.md; foundry-ai/agents/llm-evaluator.md | challenge an AI plan (eval set, role) |
+| 70 | `caio-review` | `c-level-agents/skills/caio-review/SKILL.md` | EXISTS | emberdoor-legal/agents/ai-governance-analyst.md; emberdoor-ai/agents/llm-evaluator.md | challenge an AI plan (eval set, role) |
 | 71 | `cco-review` | `c-level-agents/skills/cco-review/SKILL.md` | GAP | REQ-K410B-012 | challenge a retention plan |
-| 72 | `cdo-review` | `c-level-agents/skills/cdo-review/SKILL.md` | EXISTS | foundry-legal/agents/privacy-engineer.md | challenge a data plan |
-| 73 | `cfo-review` | `c-level-agents/skills/cfo-review/SKILL.md` | EXISTS | foundry-economics/agents/business-case-analyst.md | challenge a spending plan |
-| 74 | `ciso-review` | `c-level-agents/skills/ciso-review/SKILL.md` | EXISTS | foundry-dev/agents/security-architect.md; foundry-legal/agents/privacy-engineer.md | challenge a plan touching customer data or production access |
-| 75 | `cmo-review` | `c-level-agents/skills/cmo-review/SKILL.md` | EXISTS | foundry-growth/agents/positioning-strategist.md | challenge positioning and ICP |
-| 76 | `cpo-review` | `c-level-agents/skills/cpo-review/SKILL.md` | EXISTS | foundry-business/agents/evidence-grader.md; foundry-pmo/agents/roadmap-planner.md | challenge a PMF claim or roadmap |
+| 72 | `cdo-review` | `c-level-agents/skills/cdo-review/SKILL.md` | EXISTS | emberdoor-legal/agents/privacy-engineer.md | challenge a data plan |
+| 73 | `cfo-review` | `c-level-agents/skills/cfo-review/SKILL.md` | EXISTS | emberdoor-economics/agents/business-case-analyst.md | challenge a spending plan |
+| 74 | `ciso-review` | `c-level-agents/skills/ciso-review/SKILL.md` | EXISTS | emberdoor-dev/agents/security-architect.md; emberdoor-legal/agents/privacy-engineer.md | challenge a plan touching customer data or production access |
+| 75 | `cmo-review` | `c-level-agents/skills/cmo-review/SKILL.md` | EXISTS | emberdoor-growth/agents/positioning-strategist.md | challenge positioning and ICP |
+| 76 | `cpo-review` | `c-level-agents/skills/cpo-review/SKILL.md` | EXISTS | emberdoor-business/agents/evidence-grader.md; emberdoor-pmo/agents/roadmap-planner.md | challenge a PMF claim or roadmap |
 | 77 | `cro-review` | `c-level-agents/skills/cro-review/SKILL.md` | GAP | REQ-K410B-008 | challenge a forecast |
 | 78 | `cross-eval` | `c-level-agents/skills/cross-eval/SKILL.md` | DECLINE | data egress: sends company memos to other model providers discovered from environment keys; multi-harness work is also deferred (ROADMAP §9, D24) | single-model bias handled by REQ-K410B-003 isolation and grade-evidence |
-| 79 | `cto-review` | `c-level-agents/skills/cto-review/SKILL.md` | EXISTS | foundry-dev/agents/solution-architect.md | at least two options, ADR with fitness function |
-| 80 | `decide` | `c-level-agents/skills/decide/SKILL.md` | EXISTS | foundry-business/agents/decision-steward.md | log a decision as durable |
-| 81 | `execute` | `c-level-agents/skills/execute/SKILL.md` | EXISTS | foundry-pmo/agents/roadmap-planner.md | approved decision to plan.v1 with owners |
+| 79 | `cto-review` | `c-level-agents/skills/cto-review/SKILL.md` | EXISTS | emberdoor-dev/agents/solution-architect.md | at least two options, ADR with fitness function |
+| 80 | `decide` | `c-level-agents/skills/decide/SKILL.md` | EXISTS | emberdoor-business/agents/decision-steward.md | log a decision as durable |
+| 81 | `execute` | `c-level-agents/skills/execute/SKILL.md` | EXISTS | emberdoor-pmo/agents/roadmap-planner.md | approved decision to plan.v1 with owners |
 | 82 | `founder-mode` | `c-level-agents/skills/founder-mode/SKILL.md` | GAP | REQ-K410B-001 | router skill |
 | 83 | `freeze` | `c-level-agents/skills/freeze/SKILL.md` | GAP | REQ-K410B-005 | cooling-off lock |
 | 84 | `gc-review` | `c-level-agents/skills/gc-review/SKILL.md` | DECLINE | legal advice (as row 31) | term sheet and MSA review |
 | 85 | `office-hours` | `c-level-agents/skills/office-hours/SKILL.md` | DECLINE | generic question script; persona coaching |  |
 | 86 | `onboard` | `c-level-agents/skills/onboard/SKILL.md` | GAP | REQ-K410B-002 | context interview |
-| 87 | `post-mortem` | `c-level-agents/skills/post-mortem/SKILL.md` | EXISTS | foundry-business/skills/review-decisions | decision scored against its expected result at review date |
-| 88 | `vpe-review` | `c-level-agents/skills/vpe-review/SKILL.md` | EXISTS | foundry-pmo/agents/flow-analyst.md | challenge a delivery plan |
+| 87 | `post-mortem` | `c-level-agents/skills/post-mortem/SKILL.md` | EXISTS | emberdoor-business/skills/review-decisions | decision scored against its expected result at review date |
+| 88 | `vpe-review` | `c-level-agents/skills/vpe-review/SKILL.md` | EXISTS | emberdoor-pmo/agents/flow-analyst.md | challenge a delivery plan |
 | 89 | `channel-economics` | `commercial/skills/channel-economics/SKILL.md` | GAP | REQ-K410B-009 | channel cost to serve |
 | 90 | `commercial-forecaster` | `commercial/skills/commercial-forecaster/SKILL.md` | GAP | REQ-K410B-008 | bookings and ARR forecast |
 | 91 | `commercial-policy` | `commercial/skills/commercial-policy/SKILL.md` | GAP | REQ-K410B-009 | discount matrix and approvers |
@@ -1154,24 +1154,24 @@ Generated from the verdict mapping by script. `#` is the row number in `k410-ski
 | 94 | `partnerships-architect` | `commercial/skills/partnerships-architect/SKILL.md` | GAP | REQ-K410B-009 | partner terms as data |
 | 95 | `pricing-strategist` | `commercial/skills/pricing-strategist/SKILL.md` | GAP | REQ-K410B-010 | pricing model choice and willingness to pay |
 | 96 | `rfp-responder` | `commercial/skills/rfp-responder/SKILL.md` | GAP | REQ-K410B-011 | RFP and questionnaire answering |
-| 97 | `ai-act-readiness` | `compliance-os/skills/ai-act-readiness/SKILL.md` | EXISTS | foundry-legal/packs/eu.json (9 eu-aiact-* controls); skills/compliance-scan; agents/ai-governance-analyst.md | dates as data are PLANNED in M60 |
+| 97 | `ai-act-readiness` | `compliance-os/skills/ai-act-readiness/SKILL.md` | EXISTS | emberdoor-legal/packs/eu.json (9 eu-aiact-* controls); skills/compliance-scan; agents/ai-governance-analyst.md | dates as data are PLANNED in M60 |
 | 98 | `aims-audit` | `compliance-os/skills/aims-audit/SKILL.md` | PLANNED | M60 outcome (ISO/IEC 42001, 23894, 22989 packs); M72 I7 audit programme |  |
-| 99 | `compliance-os` | `compliance-os/skills/compliance-os/SKILL.md` | PLANNED | M71 outcome "see every standard Foundry knows of"; M72 outcome "one scope, one policy set, one risk register" | mock audit part declined: ROADMAP §9 "Acting as, or replacing, the auditor" |
+| 99 | `compliance-os` | `compliance-os/skills/compliance-os/SKILL.md` | PLANNED | M71 outcome "see every standard Emberdoor knows of"; M72 outcome "one scope, one policy set, one risk register" | mock audit part declined: ROADMAP §9 "Acting as, or replacing, the auditor" |
 | 100 | `compliance-readiness` | `compliance-os/skills/compliance-readiness/SKILL.md` | PLANNED | M72 I7 audit-programme.json; M80 readiness "audit programme results" | annual audit calendar |
 | 101 | `fda-qsr-audit-prep` | `compliance-os/skills/fda-qsr-audit-prep/SKILL.md` | DECLINE | ROADMAP §9 row "Sector-specific standards: medical-device software ... medical-device quality systems" | visibility via REQ-K410B-028 |
-| 102 | `gdpr-audit-prep` | `compliance-os/skills/gdpr-audit-prep/SKILL.md` | EXISTS | foundry-legal/skills/privacy-review; skills/compliance-scan; eu.json eu-gdpr-* controls |  |
+| 102 | `gdpr-audit-prep` | `compliance-os/skills/gdpr-audit-prep/SKILL.md` | EXISTS | emberdoor-legal/skills/privacy-review; skills/compliance-scan; eu.json eu-gdpr-* controls |  |
 | 103 | `iso13485-audit-prep` | `compliance-os/skills/iso13485-audit-prep/SKILL.md` | DECLINE | ROADMAP §9 sector-specific row (medical-device quality systems) | visibility via REQ-K410B-028 |
 | 104 | `iso27001-audit-prep` | `compliance-os/skills/iso27001-audit-prep/SKILL.md` | PLANNED | M56 outcome "edition-pinned ISO/IEC 27001-family controls"; M80 SoA and readiness set |  |
 | 105 | `soc2-audit-prep` | `compliance-os/skills/soc2-audit-prep/SKILL.md` | PLANNED | M57 scope "SOC 2 TSC, 2017 with revised points of focus 2022"; M80 |  |
-| 106 | `business-investment-advisor` | `finance/business-investment-advisor/skills/business-investment-advisor/SKILL.md` | EXISTS | foundry-economics/agents/business-case-analyst.md; skills/tco-model | NPV, IRR, payback, build vs buy |
+| 106 | `business-investment-advisor` | `finance/business-investment-advisor/skills/business-investment-advisor/SKILL.md` | EXISTS | emberdoor-economics/agents/business-case-analyst.md; skills/tco-model | NPV, IRR, payback, build vs buy |
 | 107 | `month-end-close` | `finance/month-end-close/skills/month-end-close/SKILL.md` | PLANNED | M18 scope "period lock" and "every balance-sheet account has a dated reconciliation"; M23 "accrual and cut-off check"; M76 F22 | byte-identical copy of row 110 |
 | 108 | `finance-skills` | `finance/skills/finance-skills/SKILL.md` | GAP | REQ-K410B-001 | router skill |
-| 109 | `financial-analyst` | `finance/skills/financial-analyst/SKILL.md` | EXISTS | foundry-economics/agents/business-case-analyst.md; skills/budget-tracking | valuation, variance |
+| 109 | `financial-analyst` | `finance/skills/financial-analyst/SKILL.md` | EXISTS | emberdoor-economics/agents/business-case-analyst.md; skills/budget-tracking | valuation, variance |
 | 110 | `month-end-close` | `finance/skills/month-end-close/SKILL.md` | PLANNED | M18 scope "period lock" and "every balance-sheet account has a dated reconciliation"; M23 "accrual and cut-off check"; M76 F22 | period close |
 | 111 | `passive-deal-screener` | `finance/skills/passive-deal-screener/SKILL.md` | DECLINE | investment screening for a limited partner; out of mission |  |
 | 112 | `saas-metrics-coach` | `finance/skills/saas-metrics-coach/SKILL.md` | GAP | REQ-K410B-008 | metrics computed from raw exports through REQ-K410B-006 |
 | 113 | `stock-analysis` | `finance/skills/stock-analysis/SKILL.md` | DECLINE | securities valuation; out of mission |  |
-| 114 | `loop-library` | `loop-library/SKILL.md` | EXISTS | foundry-ai/agents/agent-architect.md | loop termination, budgets, idempotency |
+| 114 | `loop-library` | `loop-library/SKILL.md` | EXISTS | emberdoor-ai/agents/agent-architect.md | loop termination, budgets, idempotency |
 | 115 | `design-system` | `markdown-html/skills/design-system/SKILL.md` | GAP | REQ-K410B-030 | brand settings for the renderer |
 | 116 | `markdown-html-orchestrator` | `markdown-html/skills/markdown-html-orchestrator/SKILL.md` | GAP | REQ-K410B-030 | router into renderers |
 | 117 | `md-document` | `markdown-html/skills/md-document/SKILL.md` | GAP | REQ-K410B-030 | long document page |
@@ -1180,80 +1180,80 @@ Generated from the verdict mapping by script. `#` is the row number in `k410-ski
 | 120 | `ab-test-setup` | `marketing-skill/skills/ab-test-setup/SKILL.md` | GAP | REQ-K410B-014 | test sizing and stop rule |
 | 121 | `ad-creative` | `marketing-skill/skills/ad-creative/SKILL.md` | GAP | REQ-K410B-020 | ad copy limits as dated data |
 | 122 | `aeo` | `marketing-skill/skills/aeo/SKILL.md` | DECLINE | no published, verifiable ranking mechanism for answer engines; checkable parts (crawlability, structured data) are in REQ-K410B-017 |  |
-| 123 | `ai-decision-authority` | `marketing-skill/skills/ai-decision-authority/SKILL.md` | EXISTS | foundry-core/hooks/connector-gate.mjs; data/outward-tools.json; foundry-business/hooks/action-ledger.mjs | enforced, not advised (M17 shipped) |
+| 123 | `ai-decision-authority` | `marketing-skill/skills/ai-decision-authority/SKILL.md` | EXISTS | emberdoor-core/hooks/connector-gate.mjs; data/outward-tools.json; emberdoor-business/hooks/action-ledger.mjs | enforced, not advised (M17 shipped) |
 | 124 | `analytics-tracking` | `marketing-skill/skills/analytics-tracking/SKILL.md` | GAP | REQ-K410B-016 | tracking plan |
 | 125 | `app-store-optimization` | `marketing-skill/skills/app-store-optimization/SKILL.md` | PLANNED | M54 exit "A CJK keyword fixture over 100 bytes but under 100 characters exits 1" |  |
 | 126 | `brand-guidelines` | `marketing-skill/skills/brand-guidelines/SKILL.md` | GAP | REQ-K410B-018 | brand terms checked on outbound copy |
-| 127 | `business-name-fit` | `marketing-skill/skills/business-name-fit/SKILL.md` | EXISTS | foundry-growth/agents/positioning-strategist.md | name checks verified at runtime against registries |
+| 127 | `business-name-fit` | `marketing-skill/skills/business-name-fit/SKILL.md` | EXISTS | emberdoor-growth/agents/positioning-strategist.md | name checks verified at runtime against registries |
 | 128 | `campaign-analytics` | `marketing-skill/skills/campaign-analytics/SKILL.md` | GAP | REQ-K410B-015 | ROAS, CPA, attribution |
 | 129 | `churn-prevention` | `marketing-skill/skills/churn-prevention/SKILL.md` | GAP | REQ-K410B-012 | cancel flow and dunning; cancel-flow patterns also feed REQ-K410B-019 |
 | 130 | `cinematic-shot-prompting` | `marketing-skill/skills/cinematic-shot-prompting/SKILL.md` | DECLINE | prompting for AI video generators; out of mission |  |
 | 131 | `cold-email` | `marketing-skill/skills/cold-email/SKILL.md` | DECLINE | writing the copy is a native model capability, treated as row 138; the checkable parts are PLANNED: M25 consent basis per EU segment, sends Tier 2 (M17) |  |
 | 132 | `competitor-alternatives` | `marketing-skill/skills/competitor-alternatives/SKILL.md` | GAP | REQ-K410B-021 | comparison pages need a dated competitor evidence register |
 | 133 | `content-creator` | `marketing-skill/skills/content-creator/SKILL.md` | DECLINE | deprecated alias in the source itself |  |
-| 134 | `content-humanizer` | `marketing-skill/skills/content-humanizer/SKILL.md` | DECLINE | purpose is removing the markers of model-written text; Foundry does not optimise copy to hide model authorship | disclosure duties flagged, not ruled (eu-aiact-transparency-users) |
+| 134 | `content-humanizer` | `marketing-skill/skills/content-humanizer/SKILL.md` | DECLINE | purpose is removing the markers of model-written text; Emberdoor does not optimise copy to hide model authorship | disclosure duties flagged, not ruled (eu-aiact-transparency-users) |
 | 135 | `content-production` | `marketing-skill/skills/content-production/SKILL.md` | DECLINE | end-to-end article writing is prose generation, treated as row 138; M25 plans the SEO lint on built HTML and REQ-K410B-018 the claim gate |  |
-| 136 | `content-strategy` | `marketing-skill/skills/content-strategy/SKILL.md` | EXISTS | foundry-growth/skills/build-audience | editorial backlog from real artefacts |
+| 136 | `content-strategy` | `marketing-skill/skills/content-strategy/SKILL.md` | EXISTS | emberdoor-growth/skills/build-audience | editorial backlog from real artefacts |
 | 137 | `copy-editing` | `marketing-skill/skills/copy-editing/SKILL.md` | DECLINE | editing prose is a native model capability, treated as row 138; the checkable part is the gate in REQ-K410B-018 |  |
-| 138 | `copywriting` | `marketing-skill/skills/copywriting/SKILL.md` | DECLINE | prose generation is a native model capability; the value Foundry adds is the gate (REQ-K410B-018) and the messaging hierarchy (position-project) |  |
+| 138 | `copywriting` | `marketing-skill/skills/copywriting/SKILL.md` | DECLINE | prose generation is a native model capability; the value Emberdoor adds is the gate (REQ-K410B-018) and the messaging hierarchy (position-project) |  |
 | 139 | `email-sequence` | `marketing-skill/skills/email-sequence/SKILL.md` | DECLINE | writing the copy is a native model capability, treated as row 138; M25 scope plans the consent basis per segment and the soft opt-in objection right (C-24) |  |
-| 140 | `form-cro` | `marketing-skill/skills/form-cro/SKILL.md` | EXISTS | foundry-dev/skills/ux-review; agents/ux-architect.md | form design and abandonment |
+| 140 | `form-cro` | `marketing-skill/skills/form-cro/SKILL.md` | EXISTS | emberdoor-dev/skills/ux-review; agents/ux-architect.md | form design and abandonment |
 | 141 | `free-tool-strategy` | `marketing-skill/skills/free-tool-strategy/SKILL.md` | DECLINE | traffic and lead estimates with no evidence source; ROI on given inputs exists in business-case-analyst |  |
-| 142 | `launch-strategy` | `marketing-skill/skills/launch-strategy/SKILL.md` | EXISTS | foundry-growth/skills/plan-launch |  |
+| 142 | `launch-strategy` | `marketing-skill/skills/launch-strategy/SKILL.md` | EXISTS | emberdoor-growth/skills/plan-launch |  |
 | 143 | `local-seo-manager` | `marketing-skill/skills/local-seo-manager/SKILL.md` | GAP | REQ-K410B-017 | name, address, phone consistency on built pages |
 | 144 | `marketing-context` | `marketing-skill/skills/marketing-context/SKILL.md` | GAP | REQ-K410B-002 | shared marketing context |
 | 145 | `marketing-demand-acquisition` | `marketing-skill/skills/marketing-demand-acquisition/SKILL.md` | GAP | REQ-K410B-015 | blended budget and channel performance |
 | 146 | `marketing-ideas` | `marketing-skill/skills/marketing-ideas/SKILL.md` | DECLINE | idea list with no artefact or check |  |
 | 147 | `marketing-ops` | `marketing-skill/skills/marketing-ops/SKILL.md` | GAP | REQ-K410B-001 | router skill |
-| 148 | `marketing-psychology` | `marketing-skill/skills/marketing-psychology/SKILL.md` | DECLINE | persuasion-technique catalogue; Foundry's contribution is the tripwire REQ-K410B-019 |  |
+| 148 | `marketing-psychology` | `marketing-skill/skills/marketing-psychology/SKILL.md` | DECLINE | persuasion-technique catalogue; Emberdoor's contribution is the tripwire REQ-K410B-019 |  |
 | 149 | `marketing-skills` | `marketing-skill/skills/marketing-skills/SKILL.md` | GAP | REQ-K410B-001 | router skill |
-| 150 | `marketing-strategy-pmm` | `marketing-skill/skills/marketing-strategy-pmm/SKILL.md` | EXISTS | foundry-growth/skills/position-project | positioning, ICP, alternatives |
-| 151 | `onboarding-cro` | `marketing-skill/skills/onboarding-cro/SKILL.md` | EXISTS | foundry-dev/skills/ux-review; foundry-data/agents/data-analyst.md | activation drop-off |
-| 152 | `page-cro` | `marketing-skill/skills/page-cro/SKILL.md` | EXISTS | foundry-dev/skills/ux-review |  |
+| 150 | `marketing-strategy-pmm` | `marketing-skill/skills/marketing-strategy-pmm/SKILL.md` | EXISTS | emberdoor-growth/skills/position-project | positioning, ICP, alternatives |
+| 151 | `onboarding-cro` | `marketing-skill/skills/onboarding-cro/SKILL.md` | EXISTS | emberdoor-dev/skills/ux-review; emberdoor-data/agents/data-analyst.md | activation drop-off |
+| 152 | `page-cro` | `marketing-skill/skills/page-cro/SKILL.md` | EXISTS | emberdoor-dev/skills/ux-review |  |
 | 153 | `paid-ads` | `marketing-skill/skills/paid-ads/SKILL.md` | GAP | REQ-K410B-015 | paid campaign performance from exports |
-| 154 | `paywall-upgrade-cro` | `marketing-skill/skills/paywall-upgrade-cro/SKILL.md` | EXISTS | foundry-dev/skills/ux-review | paywall patterns also screened by REQ-K410B-019 |
+| 154 | `paywall-upgrade-cro` | `marketing-skill/skills/paywall-upgrade-cro/SKILL.md` | EXISTS | emberdoor-dev/skills/ux-review | paywall patterns also screened by REQ-K410B-019 |
 | 155 | `popup-cro` | `marketing-skill/skills/popup-cro/SKILL.md` | GAP | REQ-K410B-019 | interruption and consent patterns |
 | 156 | `pricing-strategy` | `marketing-skill/skills/pricing-strategy/SKILL.md` | GAP | REQ-K410B-010 | tiers and value metric |
 | 157 | `programmatic-seo` | `marketing-skill/skills/programmatic-seo/SKILL.md` | GAP | REQ-K410B-017 | templated pages |
-| 158 | `prompt-engineer-toolkit` | `marketing-skill/skills/prompt-engineer-toolkit/SKILL.md` | EXISTS | foundry-ai/agents/prompt-engineer.md; skills/harden-prompt | eval diff before a prompt ships |
-| 159 | `referral-program` | `marketing-skill/skills/referral-program/SKILL.md` | EXISTS | foundry-economics/agents/business-case-analyst.md | payout and ROI on given inputs |
+| 158 | `prompt-engineer-toolkit` | `marketing-skill/skills/prompt-engineer-toolkit/SKILL.md` | EXISTS | emberdoor-ai/agents/prompt-engineer.md; skills/harden-prompt | eval diff before a prompt ships |
+| 159 | `referral-program` | `marketing-skill/skills/referral-program/SKILL.md` | EXISTS | emberdoor-economics/agents/business-case-analyst.md | payout and ROI on given inputs |
 | 160 | `schema-markup` | `marketing-skill/skills/schema-markup/SKILL.md` | GAP | REQ-K410B-017 | JSON-LD parse validity |
 | 161 | `seo-audit` | `marketing-skill/skills/seo-audit/SKILL.md` | PLANNED | M25 scope "the SEO lint on built HTML (title, meta description, canonical, robots, sitemap)" |  |
-| 162 | `signup-flow-cro` | `marketing-skill/skills/signup-flow-cro/SKILL.md` | EXISTS | foundry-dev/skills/ux-review |  |
+| 162 | `signup-flow-cro` | `marketing-skill/skills/signup-flow-cro/SKILL.md` | EXISTS | emberdoor-dev/skills/ux-review |  |
 | 163 | `site-architecture` | `marketing-skill/skills/site-architecture/SKILL.md` | GAP | REQ-K410B-017 | orphan pages, link depth |
 | 164 | `social-content` | `marketing-skill/skills/social-content/SKILL.md` | DECLINE | writing the copy is a native model capability, treated as row 138; M26 scope plans the calendar checks and per-channel limits from config |  |
 | 165 | `social-media-analyzer` | `marketing-skill/skills/social-media-analyzer/SKILL.md` | GAP | REQ-K410B-015 | engagement computed from exports |
 | 166 | `social-media-manager` | `marketing-skill/skills/social-media-manager/SKILL.md` | PLANNED | M26 scope checks on content-calendar.csv (date, channel, owner, status, asset link; disclosure flag) |  |
 | 167 | `source-audit` | `marketing-skill/skills/source-audit/SKILL.md` | GAP | REQ-K410B-018 | evidence-verifier checks one claim at a time and is not for whole documents; the draft-wide batch mode is part of REQ-018 |
 | 168 | `webinar-marketing` | `marketing-skill/skills/webinar-marketing/SKILL.md` | GAP | REQ-K410B-015 | event funnel stages |
-| 169 | `x-twitter-growth` | `marketing-skill/skills/x-twitter-growth/SKILL.md` | EXISTS | foundry-growth/skills/build-audience | channel matching and signal metric |
+| 169 | `x-twitter-growth` | `marketing-skill/skills/x-twitter-growth/SKILL.md` | EXISTS | emberdoor-growth/skills/build-audience | channel matching and signal metric |
 | 170 | `youtube-full` | `marketing-skill/skills/youtube-full/SKILL.md` | DECLINE | needs third-party download tools outside the zero-dependency rule, and the platform terms were not reviewed; any platform read belongs in the M70 connector catalogue |  |
-| 171 | `video-content-strategist` | `marketing-skill/video-content-strategist/skills/video-content-strategist/SKILL.md` | DECLINE | video production is out of mission | captions on published video are covered by foundry-dev/skills/audit-accessibility |
+| 171 | `video-content-strategist` | `marketing-skill/video-content-strategist/skills/video-content-strategist/SKILL.md` | DECLINE | video production is out of mission | captions on published video are covered by emberdoor-dev/skills/audit-accessibility |
 | 172 | `landing` | `marketing/landing/skills/landing/SKILL.md` | DECLINE | generates a stack-specific animated page; positioning and front-end engineering exist elsewhere |  |
 | 173 | `linkedin-analytics` | `marketing/linkedin/skills/linkedin-analytics/SKILL.md` | GAP | REQ-K410B-015 | post performance from exports |
 | 174 | `linkedin-content` | `marketing/linkedin/skills/linkedin-content/SKILL.md` | DECLINE | writing the copy is a native model capability, treated as row 138; M26 plans the calendar checks |  |
 | 175 | `linkedin-engagement` | `marketing/linkedin/skills/linkedin-engagement/SKILL.md` | DECLINE | relies on an observed, unpublished platform limit for outreach volume; outreach is governed by consent (M25) and Tier 2 (M17) |  |
-| 176 | `linkedin-profile` | `marketing/linkedin/skills/linkedin-profile/SKILL.md` | EXISTS | foundry-growth/skills/audit-personal-brand |  |
+| 176 | `linkedin-profile` | `marketing/linkedin/skills/linkedin-profile/SKILL.md` | EXISTS | emberdoor-growth/skills/audit-personal-brand |  |
 | 177 | `linkedin-skills` | `marketing/linkedin/skills/linkedin-skills/SKILL.md` | GAP | REQ-K410B-001 | router skill |
-| 178 | `linkedin-strategy` | `marketing/linkedin/skills/linkedin-strategy/SKILL.md` | EXISTS | foundry-growth/skills/build-audience |  |
-| 179 | `agile-product-owner` | `product-team/agile-product-owner/skills/agile-product-owner/SKILL.md` | EXISTS | foundry-pmo/skills/write-requirements; skills/groom-backlog |  |
+| 178 | `linkedin-strategy` | `marketing/linkedin/skills/linkedin-strategy/SKILL.md` | EXISTS | emberdoor-growth/skills/build-audience |  |
+| 179 | `agile-product-owner` | `product-team/agile-product-owner/skills/agile-product-owner/SKILL.md` | EXISTS | emberdoor-pmo/skills/write-requirements; skills/groom-backlog |  |
 | 180 | `apple-hig-expert` | `product-team/apple-hig-expert/skills/apple-hig-expert/SKILL.md` | DECLINE | vendor design guidance changes per OS release; its falsifiable parts (contrast, target size) are in audit-accessibility and ux-review |  |
 | 181 | `code-to-prd` | `product-team/code-to-prd/skills/code-to-prd/SKILL.md` | GAP | REQ-K410B-023 | as-built inventory from code |
-| 182 | `design-qa` | `product-team/design-qa/skills/design-qa/SKILL.md` | EXISTS | foundry-dev/skills/ux-review; skills/audit-accessibility; skills/design-tokens | byte-identical copy of row 185 |
-| 183 | `research-summarizer` | `product-team/research-summarizer/skills/research-summarizer/SKILL.md` | EXISTS | foundry-research/agents/domain-researcher.md; agents/evidence-verifier.md |  |
+| 182 | `design-qa` | `product-team/design-qa/skills/design-qa/SKILL.md` | EXISTS | emberdoor-dev/skills/ux-review; skills/audit-accessibility; skills/design-tokens | byte-identical copy of row 185 |
+| 183 | `research-summarizer` | `product-team/research-summarizer/skills/research-summarizer/SKILL.md` | EXISTS | emberdoor-research/agents/domain-researcher.md; agents/evidence-verifier.md |  |
 | 184 | `competitive-teardown` | `product-team/skills/competitive-teardown/SKILL.md` | GAP | REQ-K410B-021 | teardown needs dated evidence rows |
-| 185 | `design-qa` | `product-team/skills/design-qa/SKILL.md` | EXISTS | foundry-dev/skills/ux-review; skills/audit-accessibility; skills/design-tokens |  |
+| 185 | `design-qa` | `product-team/skills/design-qa/SKILL.md` | EXISTS | emberdoor-dev/skills/ux-review; skills/audit-accessibility; skills/design-tokens |  |
 | 186 | `experiment-designer` | `product-team/skills/experiment-designer/SKILL.md` | GAP | REQ-K410B-014 | experiment design and readout |
 | 187 | `landing-page-generator` | `product-team/skills/landing-page-generator/SKILL.md` | DECLINE | stack scaffold for one framework; stack checks for React and Next.js are PLANNED in M45 |  |
 | 188 | `product-analytics` | `product-team/skills/product-analytics/SKILL.md` | GAP | REQ-K410B-006 | KPI definitions |
-| 189 | `product-discovery` | `product-team/skills/product-discovery/SKILL.md` | EXISTS | foundry-business/skills/grade-evidence; foundry-research/skills/research-domain | assumptions graded A to E |
-| 190 | `product-manager-toolkit` | `product-team/skills/product-manager-toolkit/SKILL.md` | EXISTS | foundry-pmo/skills/groom-backlog; skills/write-requirements | value density ordering, PRD as requirement.v1 |
+| 189 | `product-discovery` | `product-team/skills/product-discovery/SKILL.md` | EXISTS | emberdoor-business/skills/grade-evidence; emberdoor-research/skills/research-domain | assumptions graded A to E |
+| 190 | `product-manager-toolkit` | `product-team/skills/product-manager-toolkit/SKILL.md` | EXISTS | emberdoor-pmo/skills/groom-backlog; skills/write-requirements | value density ordering, PRD as requirement.v1 |
 | 191 | `product-skills` | `product-team/skills/product-skills/SKILL.md` | GAP | REQ-K410B-001 | router skill |
 | 192 | `product-strategist` | `product-team/skills/product-strategist/SKILL.md` | GAP | REQ-K410B-007 | cascaded OKRs |
-| 193 | `roadmap-communicator` | `product-team/skills/roadmap-communicator/SKILL.md` | EXISTS | foundry-oss/agents/release-communicator.md; foundry-pmo/skills/status-report |  |
+| 193 | `roadmap-communicator` | `product-team/skills/roadmap-communicator/SKILL.md` | EXISTS | emberdoor-oss/agents/release-communicator.md; emberdoor-pmo/skills/status-report |  |
 | 194 | `saas-scaffolder` | `product-team/skills/saas-scaffolder/SKILL.md` | DECLINE | stack scaffold with named vendors; out of this slice's mission |  |
-| 195 | `spec-to-repo` | `product-team/skills/spec-to-repo/SKILL.md` | EXISTS | foundry-core/workflows/feature-delivery.js; foundry-oss/skills/bootstrap-oss | spec to waves; new repository bootstrap |
-| 196 | `ui-design-system` | `product-team/skills/ui-design-system/SKILL.md` | EXISTS | foundry-dev/skills/design-tokens |  |
+| 195 | `spec-to-repo` | `product-team/skills/spec-to-repo/SKILL.md` | EXISTS | emberdoor-core/workflows/feature-delivery.js; emberdoor-oss/skills/bootstrap-oss | spec to waves; new repository bootstrap |
+| 196 | `ui-design-system` | `product-team/skills/ui-design-system/SKILL.md` | EXISTS | emberdoor-dev/skills/design-tokens |  |
 | 197 | `ux-researcher-designer` | `product-team/skills/ux-researcher-designer/SKILL.md` | GAP | REQ-K410B-022 | research plan and synthesis |
 | 198 | `andreessen` | `productivity/andreessen/skills/andreessen/SKILL.md` | DECLINE | persona verdict; counter-argument-first review is REQ-K410B-004 |  |
 | 199 | `capture` | `productivity/capture/skills/capture/SKILL.md` | DECLINE | personal productivity; out of mission |  |
@@ -1261,25 +1261,25 @@ Generated from the verdict mapping by script. `#` is the row number in `k410-ski
 | 201 | `inbox-setup` | `productivity/email/skills/inbox-setup/SKILL.md` | DECLINE | reads a personal mailbox; personal productivity is out of mission |  |
 | 202 | `inbox-triage` | `productivity/email/skills/inbox-triage/SKILL.md` | DECLINE | reads a personal mailbox; personal productivity is out of mission | sends would be Tier 2 under M17 anyway |
 | 203 | `fable-goal` | `productivity/fable-goal/skills/fable-goal/SKILL.md` | DECLINE | writes a prompt for another tool's goal mode; out of mission |  |
-| 204 | `session-handoff` | `productivity/handoff/skills/session-handoff/SKILL.md` | EXISTS | foundry-core/skills/handoff |  |
+| 204 | `session-handoff` | `productivity/handoff/skills/session-handoff/SKILL.md` | EXISTS | emberdoor-core/skills/handoff |  |
 | 205 | `meetings` | `productivity/meetings/skills/meetings/SKILL.md` | DECLINE | personal meeting economics; team ceremonies exist in scrum-facilitator |  |
 | 206 | `monetize` | `productivity/monetize/SKILL.md` | DECLINE | personal income advice; out of mission |  |
-| 207 | `reflect` | `productivity/reflect/skills/reflect/SKILL.md` | EXISTS | foundry-pmo/agents/delivery-reporter.md | progress against plan.v1 |
+| 207 | `reflect` | `productivity/reflect/skills/reflect/SKILL.md` | EXISTS | emberdoor-pmo/agents/delivery-reporter.md | progress against plan.v1 |
 | 208 | `roast` | `productivity/roast/skills/roast/SKILL.md` | DECLINE | persona panel verdict; the evidence-backed version is REQ-K410B-004 |  |
 | 209 | `swedish-mentor` | `productivity/swedish-mentor/SKILL.md` | DECLINE | language learning; out of mission |  |
-| 210 | `weekly-review` | `productivity/weekly-review/skills/weekly-review/SKILL.md` | DECLINE | personal weekly review; the business weekly review is foundry-business/skills/review-decisions |  |
+| 210 | `weekly-review` | `productivity/weekly-review/skills/weekly-review/SKILL.md` | DECLINE | personal weekly review; the business weekly review is emberdoor-business/skills/review-decisions |  |
 | 211 | `atlassian-admin` | `project-management/skills/atlassian-admin/SKILL.md` | GAP | REQ-K410B-027 | permission audit is an access review |
-| 212 | `atlassian-templates` | `project-management/skills/atlassian-templates/SKILL.md` | EXISTS | foundry-pmo/skills/jira-setup | Confluence blueprints not covered; low value |
-| 213 | `confluence-expert` | `project-management/skills/confluence-expert/SKILL.md` | EXISTS | foundry-research/agents/docs-architect.md | information architecture and ownership on any toolchain |
-| 214 | `jira-expert` | `project-management/skills/jira-expert/SKILL.md` | EXISTS | foundry-pmo/skills/jira-setup; agents/tracker-operator.md | JQL, workflows, fields |
-| 215 | `meeting-analyzer` | `project-management/skills/meeting-analyzer/SKILL.md` | DECLINE | measures individual participants' behaviour from transcripts; Foundry refuses per-person metrics (groom-backlog, "Evaluating individuals") | other participants did not consent |
+| 212 | `atlassian-templates` | `project-management/skills/atlassian-templates/SKILL.md` | EXISTS | emberdoor-pmo/skills/jira-setup | Confluence blueprints not covered; low value |
+| 213 | `confluence-expert` | `project-management/skills/confluence-expert/SKILL.md` | EXISTS | emberdoor-research/agents/docs-architect.md | information architecture and ownership on any toolchain |
+| 214 | `jira-expert` | `project-management/skills/jira-expert/SKILL.md` | EXISTS | emberdoor-pmo/skills/jira-setup; agents/tracker-operator.md | JQL, workflows, fields |
+| 215 | `meeting-analyzer` | `project-management/skills/meeting-analyzer/SKILL.md` | DECLINE | measures individual participants' behaviour from transcripts; Emberdoor refuses per-person metrics (groom-backlog, "Evaluating individuals") | other participants did not consent |
 | 216 | `pm-skills` | `project-management/skills/pm-skills/SKILL.md` | GAP | REQ-K410B-001 | router skill |
-| 217 | `scrum-master` | `project-management/skills/scrum-master/SKILL.md` | EXISTS | foundry-pmo/agents/flow-analyst.md; skills/run-retrospective; agents/scrum-facilitator.md | Monte Carlo from throughput |
-| 218 | `senior-pm` | `project-management/skills/senior-pm/SKILL.md` | EXISTS | foundry-pmo/agents/roadmap-planner.md; skills/status-report; agents/risk-manager.md |  |
-| 219 | `team-communications` | `project-management/skills/team-communications/SKILL.md` | EXISTS | foundry-pmo/skills/status-report; foundry-quality/skills/postmortem |  |
+| 217 | `scrum-master` | `project-management/skills/scrum-master/SKILL.md` | EXISTS | emberdoor-pmo/agents/flow-analyst.md; skills/run-retrospective; agents/scrum-facilitator.md | Monte Carlo from throughput |
+| 218 | `senior-pm` | `project-management/skills/senior-pm/SKILL.md` | EXISTS | emberdoor-pmo/agents/roadmap-planner.md; skills/status-report; agents/risk-manager.md |  |
+| 219 | `team-communications` | `project-management/skills/team-communications/SKILL.md` | EXISTS | emberdoor-pmo/skills/status-report; emberdoor-quality/skills/postmortem |  |
 | 220 | `access-lifecycle` | `ra-qm-team/access-lifecycle/skills/access-lifecycle/SKILL.md` | GAP | REQ-K410B-027 | byte-identical copy of row 228 |
 | 221 | `cmmc-readiness` | `ra-qm-team/cmmc-readiness/skills/cmmc-readiness/SKILL.md` | GAP | REQ-K410B-028 | byte-identical copy of row 231 |
-| 222 | `eu-ai-act-specialist` | `ra-qm-team/compliance-team-eu-ai-act/skills/eu-ai-act-specialist/SKILL.md` | EXISTS | foundry-legal/packs/eu.json eu-aiact-*; agents/ai-governance-analyst.md | byte-identical copy of row 234 |
+| 222 | `eu-ai-act-specialist` | `ra-qm-team/compliance-team-eu-ai-act/skills/eu-ai-act-specialist/SKILL.md` | EXISTS | emberdoor-legal/packs/eu.json eu-aiact-*; agents/ai-governance-analyst.md | byte-identical copy of row 234 |
 | 223 | `iso42001-specialist` | `ra-qm-team/compliance-team-iso42001/skills/iso42001-specialist/SKILL.md` | PLANNED | M60 outcome (ISO/IEC 42001, 23894, 22989 packs) | byte-identical copy of row 239 |
 | 224 | `cra-readiness` | `ra-qm-team/cra-readiness/skills/cra-readiness/SKILL.md` | GAP | REQ-K410B-025 | byte-identical copy of row 232 |
 | 225 | `dora-readiness` | `ra-qm-team/dora-readiness/skills/dora-readiness/SKILL.md` | GAP | REQ-K410B-025 | byte-identical copy of row 233 |
@@ -1291,9 +1291,9 @@ Generated from the verdict mapping by script. `#` is the row number in `k410-ski
 | 231 | `cmmc-readiness` | `ra-qm-team/skills/cmmc-readiness/SKILL.md` | GAP | REQ-K410B-028 | scheme not in the M71 seed |
 | 232 | `cra-readiness` | `ra-qm-team/skills/cra-readiness/SKILL.md` | GAP | REQ-K410B-025 | CRA Art. 14 clock not in M39's three regimes |
 | 233 | `dora-readiness` | `ra-qm-team/skills/dora-readiness/SKILL.md` | GAP | REQ-K410B-025 | DORA incident clock not in M39; register fields are M29 |
-| 234 | `eu-ai-act-specialist` | `ra-qm-team/skills/eu-ai-act-specialist/SKILL.md` | EXISTS | foundry-legal/packs/eu.json eu-aiact-*; agents/ai-governance-analyst.md | risk-class ruling deliberately left to a human |
+| 234 | `eu-ai-act-specialist` | `ra-qm-team/skills/eu-ai-act-specialist/SKILL.md` | EXISTS | emberdoor-legal/packs/eu.json eu-aiact-*; agents/ai-governance-analyst.md | risk-class ruling deliberately left to a human |
 | 235 | `fda-consultant-specialist` | `ra-qm-team/skills/fda-consultant-specialist/SKILL.md` | DECLINE | ROADMAP §9 sector-specific row | visibility via REQ-K410B-028 |
-| 236 | `gdpr-dsgvo-expert` | `ra-qm-team/skills/gdpr-dsgvo-expert/SKILL.md` | EXISTS | foundry-legal/skills/privacy-review; agents/privacy-engineer.md | subject-request clock added by REQ-K410B-025 |
+| 236 | `gdpr-dsgvo-expert` | `ra-qm-team/skills/gdpr-dsgvo-expert/SKILL.md` | EXISTS | emberdoor-legal/skills/privacy-review; agents/privacy-engineer.md | subject-request clock added by REQ-K410B-025 |
 | 237 | `information-security-manager-iso27001` | `ra-qm-team/skills/information-security-manager-iso27001/SKILL.md` | PLANNED | M56 scope "27001:2022 with Amd 1:2024" and the missing Annex A controls |  |
 | 238 | `isms-audit-expert` | `ra-qm-team/skills/isms-audit-expert/SKILL.md` | PLANNED | M72 I7, M80 SoA |  |
 | 239 | `iso42001-specialist` | `ra-qm-team/skills/iso42001-specialist/SKILL.md` | PLANNED | M60 outcome (ISO/IEC 42001, 23894, 22989 packs) |  |
@@ -1306,19 +1306,19 @@ Generated from the verdict mapping by script. `#` is the row number in `k410-ski
 | 246 | `quality-manager-qms-iso13485` | `ra-qm-team/skills/quality-manager-qms-iso13485/SKILL.md` | DECLINE | ROADMAP §9 sector-specific row |  |
 | 247 | `ra-qm-skills` | `ra-qm-team/skills/ra-qm-skills/SKILL.md` | GAP | REQ-K410B-001 | router skill |
 | 248 | `regulatory-affairs-head` | `ra-qm-team/skills/regulatory-affairs-head/SKILL.md` | DECLINE | ROADMAP §9 sector-specific row |  |
-| 249 | `risk-management-specialist` | `ra-qm-team/skills/risk-management-specialist/SKILL.md` | DECLINE | ROADMAP §9 sector-specific row (device risk management); generic risk register EXISTS in foundry-pmo/agents/risk-manager.md |  |
+| 249 | `risk-management-specialist` | `ra-qm-team/skills/risk-management-specialist/SKILL.md` | DECLINE | ROADMAP §9 sector-specific row (device risk management); generic risk register EXISTS in emberdoor-pmo/agents/risk-manager.md |  |
 | 250 | `soc2-compliance` | `ra-qm-team/skills/soc2-compliance/SKILL.md` | PLANNED | M57 scope "SOC 2 TSC"; M80 exit "the six artefacts are generated" |  |
 | 251 | `clinical-research` | `research-ops/skills/clinical-research/SKILL.md` | DECLINE | clinical study design; out of mission |  |
 | 252 | `interview-mapper` | `research-ops/skills/interview-mapper/SKILL.md` | GAP | REQ-K410B-022 | verbatim-grounded coding |
-| 253 | `market-research` | `research-ops/skills/market-research/SKILL.md` | DECLINE | deliberately not produced: foundry-economics/skills/business-plan will not produce a market size it was not given; inputs are graded by grade-evidence |  |
+| 253 | `market-research` | `research-ops/skills/market-research/SKILL.md` | DECLINE | deliberately not produced: emberdoor-economics/skills/business-plan will not produce a market size it was not given; inputs are graded by grade-evidence |  |
 | 254 | `product-research` | `research-ops/skills/product-research/SKILL.md` | GAP | REQ-K410B-022 | method and participant count |
-| 255 | `research-finance` | `research-ops/skills/research-finance/SKILL.md` | EXISTS | foundry-economics/agents/funding-analyst.md; skills/budget-tracking | capitalise vs expense is an accounting-policy pointer (M18) |
+| 255 | `research-finance` | `research-ops/skills/research-finance/SKILL.md` | EXISTS | emberdoor-economics/agents/funding-analyst.md; skills/budget-tracking | capitalise vs expense is an accounting-policy pointer (M18) |
 | 256 | `research-ops-skills` | `research-ops/skills/research-ops-skills/SKILL.md` | GAP | REQ-K410B-001 | router skill |
 | 257 | `deepread` | `research/deepread/SKILL.md` | DECLINE | personal learning; out of mission |  |
 | 258 | `dossier` | `research/dossier/skills/dossier/SKILL.md` | DECLINE | profiles named private individuals, including personal vetting; company-claim checks exist in evidence-verifier |  |
-| 259 | `grants` | `research/grants/skills/grants/SKILL.md` | EXISTS | foundry-economics/agents/funding-analyst.md; foundry-growth/skills/prepare-fundraise | programme facts verified live, never from memory |
+| 259 | `grants` | `research/grants/skills/grants/SKILL.md` | EXISTS | emberdoor-economics/agents/funding-analyst.md; emberdoor-growth/skills/prepare-fundraise | programme facts verified live, never from memory |
 | 260 | `litreview` | `research/litreview/skills/litreview/SKILL.md` | GAP | REQ-K410B-031 | systematic review protocol |
-| 261 | `meta-research` | `research/meta-research/skills/meta-research/SKILL.md` | EXISTS | foundry-research/skills/research-domain; agents/evidence-verifier.md | several angles, source tiers, contradiction rules |
+| 261 | `meta-research` | `research/meta-research/skills/meta-research/SKILL.md` | EXISTS | emberdoor-research/skills/research-domain; agents/evidence-verifier.md | several angles, source tiers, contradiction rules |
 | 262 | `notebooklm` | `research/notebooklm/skills/notebooklm/SKILL.md` | DECLINE | drives a third-party web UI through browser automation behind a login; out of mission |  |
 | 263 | `patent` | `research/patent/skills/patent/SKILL.md` | DECLINE | freedom-to-operate is legal interpretation; licence-analyst excludes infringement opinions |  |
 | 264 | `pulse` | `research/pulse/skills/pulse/SKILL.md` | DECLINE | public-post sentiment is opinion-grade evidence (D on the grade-evidence scale); claims route through grade-evidence instead |  |

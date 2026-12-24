@@ -67,7 +67,7 @@ export function claudeRunner(run, materialised) {
 }
 
 function pilotTexts() {
-  const pilot = JSON.parse(fs.readFileSync(path.join(ROOT, 'plugins/foundry-core/data/lateral-pilot.json'), 'utf8'));
+  const pilot = JSON.parse(fs.readFileSync(path.join(ROOT, 'plugins/emberdoor-core/data/lateral-pilot.json'), 'utf8'));
   return Object.fromEntries(pilot.agents.map((a) => [a.name, fs.readFileSync(path.join(ROOT, a.file), 'utf8')]));
 }
 
@@ -78,7 +78,7 @@ async function main(argv) {
   const datasetHash = crypto.createHash('sha256').update(fs.readFileSync(DATASET)).digest('hex');
   console.log(`dataset.v1 sha256 ${datasetHash}; ${runs.length} runs (${arms.join(',')}).`);
   if (!argv.includes('--execute')) { console.log('Dry run: nothing spawned. Add --execute to run (costs model tokens).'); return; }
-  const card = extractCard(fs.readFileSync(path.join(ROOT, 'plugins/foundry-core/references/lateral-strike.md'), 'utf8'));
+  const card = extractCard(fs.readFileSync(path.join(ROOT, 'plugins/emberdoor-core/references/lateral-strike.md'), 'utf8'));
   const results = await runEval(runs, claudeRunner, { pilotFile: pilotTexts(), card });
   const out = opt('--out', path.join(ROOT, 'evals', 'runs', `${new Date().toISOString().slice(0, 10)}-${datasetHash.slice(0, 8)}.json`));
   fs.mkdirSync(path.dirname(out), { recursive: true });

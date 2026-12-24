@@ -18,13 +18,13 @@ import { codeCell } from './table-cell.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const REPO = path.resolve(HERE, '..', '..', '..');
-export const CORE = path.join(REPO, 'plugins', 'foundry-core');
+export const CORE = path.join(REPO, 'plugins', 'emberdoor-core');
 export const DOCS = path.join(REPO, 'site', 'src', 'content', 'docs');
 export const LOCALES = ['en', 'it'];
 
 /**
  * The Claude Code floors (single source: the kernel's data file) and the AI_AGENT value a session
- * on the highest floor reports. Generators that capture `foundry doctor` pin it, so the captured
+ * on the highest floor reports. Generators that capture `emberdoor doctor` pin it, so the captured
  * text does not depend on the machine: a CI runner has no Claude Code and would print could-not-measure.
  */
 export const RUNTIME_SUPPORT = JSON.parse(fs.readFileSync(path.join(CORE, 'data', 'runtime-support.json'), 'utf8'));

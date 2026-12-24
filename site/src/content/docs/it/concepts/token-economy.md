@@ -7,7 +7,7 @@ last_reviewed: "2026-12-24"
 ---
 
 Il controllo dei costi è un problema di ingegneria con leve misurabili, non un atteggiamento.
-Foundry ne implementa sette nel codice. Il settimo si limita a ricordare all'agente che cosa fare, e
+Emberdoor ne implementa sette nel codice. Il settimo si limita a ricordare all'agente che cosa fare, e
 questa pagina lo dice.
 
 ## I sette meccanismi, in ordine di impatto
@@ -28,11 +28,11 @@ abbassa l'enforcement (come `startup-mvp`) conserva il risparmio più grande.
 
 ### 2. Prima l'indice della memoria
 
-**Meccanismo:** `buildIndex()` scrive una riga per fatto in `.foundry/memory/INDEX.md`, limitata da
+**Meccanismo:** `buildIndex()` scrive una riga per fatto in `.emberdoor/memory/INDEX.md`, limitata da
 `indexTokenBudget`. L'hook `SessionStart` inietta quel file e nient'altro dalla memoria. Il testo
 completo dei fatti si recupera su richiesta con `memory_search`.
 
-Il risparmio cresce con il progetto: l'indice è limitato, il corpus no. `foundry tokens` stampa
+Il risparmio cresce con il progetto: l'indice è limitato, il corpus no. `emberdoor tokens` stampa
 entrambe le cifre per il tuo progetto — usa quelle, non una media presa da qualcun altro.
 
 ### 3. Routing di modello ed effort
@@ -40,15 +40,15 @@ entrambe le cifre per il tuo progetto — usa quelle, non una media presa da qua
 Estrazione, classificazione e triage di lint non richiedono un modello di frontiera; architettura e
 threat modelling sì.
 
-**Meccanismo:** ogni agente Foundry dichiara `model:` ed `effort:` nel frontmatter, seguendo la
+**Meccanismo:** ogni agente Emberdoor dichiara `model:` ed `effort:` nel frontmatter, seguendo la
 tabella di routing di `AUTHORING.md` §2 — `haiku`/`low` per estrazione e formattazione,
 `sonnet`/`medium` per implementazione e revisione, `opus`/`high` per architettura e analisi legale,
 `opus`/`xhigh` per la verifica avversariale di una conclusione ad alto rischio. I workflow passano
 le stesse due opzioni a ogni chiamata `agent()`, così `audit-sweep.js` delimita l'ambito con
 `haiku`, verifica con `sonnet` e tenta la confutazione con `opus`.
 
-Gli alias non sono versioni: `plugins/foundry-core/data/models.json` registra a che cosa si risolve
-ciascuno, per provider e versione di Claude Code, e `foundry models audit` controlla ogni agente su
+Gli alias non sono versioni: `plugins/emberdoor-core/data/models.json` registra a che cosa si risolve
+ciascuno, per provider e versione di Claude Code, e `emberdoor models audit` controlla ogni agente su
 quella base.
 
 Un agente che fa lavoro economico su un modello costoso è un difetto da correggere, e
@@ -97,7 +97,7 @@ La cache di prompt viene invalidata dalle modifiche vicino all'inizio del contes
 cache. Raggruppa le modifiche alle istruzioni invece di distillarle poco per volta, e preferisci una
 sessione nuova al combattere contro una inquinata.
 
-Foundry non lo impone e non ha alcun hook per farlo. È elencato perché, nelle giornate storte, è
+Emberdoor non lo impone e non ha alcun hook per farlo. È elencato perché, nelle giornate storte, è
 spesso il numero singolo più grande.
 
 ## Misurare
@@ -105,11 +105,11 @@ spesso il numero singolo più grande.
 Due viste sugli stessi numeri.
 
 ```bash
-foundry tokens
+emberdoor tokens
 ```
 
 ```text
-Foundry token accounting
+Emberdoor token accounting
 
   memory index (always loaded)   ~49 tokens  (budget 4000) [estimated]
   facts, retrieved on demand     ~0 tokens across 0 facts [estimated]
@@ -120,24 +120,24 @@ Foundry token accounting
   eager loading would cost       ~0 tokens per session [estimated]
   index-first costs              ~49 tokens per session [estimated]
 
-  The saving above is about memory only. Foundry also adds ~1088 tokens [estimated]
+  The saving above is about memory only. Emberdoor also adds ~1088 tokens [estimated]
   of plugin surface to every session; disable the verticals you are not using.
 
 Estimates use ~4 characters per token. For billed usage see /cost and /usage.
 
 Measured usage (from OpenTelemetry metrics or transcripts you ingested)
   none recorded, so every figure above is [estimated]. Collect real counts with the file exporter in
-  docs/reference/token-accounting, then run: foundry usage ingest <file>
+  docs/reference/token-accounting, then run: emberdoor usage ingest <file>
 ```
 
-In sessione, lo strumento `token_report` del server MCP `foundry` stampa la stessa contabilità più
+In sessione, lo strumento `token_report` del server MCP `emberdoor` stampa la stessa contabilità più
 il conteggio degli eventi di gate registrati. `/context` mostra che cosa è effettivamente residente
 in questo momento.
 
 ### La stima non è un tokenizer
 
 `estimateTokens()` è `Math.ceil(text.length / 4)`. È tutta l'implementazione, ed è deliberato: un
-tokenizer sarebbe una dipendenza a runtime, e Foundry non ne ha nessuna.
+tokenizer sarebbe una dipendenza a runtime, e Emberdoor non ne ha nessuna.
 
 Che cosa comporta in pratica:
 
@@ -147,14 +147,14 @@ Che cosa comporta in pratica:
 - È deterministica, quindi confrontare due configurazioni con essa è corretto anche là dove il
   valore assoluto è impreciso.
 
-Usala per budget e confronti. Per i soldi usa `/cost` e `/usage`: Foundry riporta quanto costa la
+Usala per budget e confronti. Per i soldi usa `/cost` e `/usage`: Emberdoor riporta quanto costa la
 configurazione di questo progetto, mai quanto ti ha fatturato Anthropic.
 
 ## Che cosa viene registrato
 
-`.foundry/metrics/events.jsonl` riceve una riga JSON per evento ed è in gitignore. I tipi scritti sono `memory_search`, `memory_write`, `blackboard_write`, `contract_valid`, `contract_violation`, `gate_blocked`, `gate_escalated`, `gate_override_used`, `subagent_return`, `model_switch`, `strike_trace`, `usage` e `session_end`.
+`.emberdoor/metrics/events.jsonl` riceve una riga JSON per evento ed è in gitignore. I tipi scritti sono `memory_search`, `memory_write`, `blackboard_write`, `contract_valid`, `contract_violation`, `gate_blocked`, `gate_escalated`, `gate_override_used`, `subagent_return`, `model_switch`, `strike_trace`, `usage` e `session_end`.
 
-`tokenBudgets` in `.foundry/config.json` imposta budget solo-avviso per ondata o workflow: `{ "<nome>": { "tokens": 200000, "mode": "warn", "scope": "wave" } }`. `mode: "stop"` viene rifiutato con un messaggio, perché nessun hook è verificato per fermare un'ondata in corso; una voce con `tokens` non positivo viene ignorata e segnalata da `foundry doctor`.
+`tokenBudgets` in `.emberdoor/config.json` imposta budget solo-avviso per ondata o workflow: `{ "<nome>": { "tokens": 200000, "mode": "warn", "scope": "wave" } }`. `mode: "stop"` viene rifiutato con un messaggio, perché nessun hook è verificato per fermare un'ondata in corso; una voce con `tokens` non positivo viene ignorata e segnalata da `emberdoor doctor`.
 
 Le scritture di telemetria sono avvolte in modo che un errore non possa mai interrompere una
 sessione, il che significa anche che un disco pieno perde le metriche in silenzio. Nulla lascia la
@@ -163,11 +163,11 @@ macchina e nulla di tutto questo viene inviato da qualche parte.
 Contare i ritorni dei subagenti è il modo più rapido per vedere se il firewall sta facendo qualcosa:
 
 ```bash
-grep -c '"kind":"subagent_return"' .foundry/metrics/events.jsonl
+grep -c '"kind":"subagent_return"' .emberdoor/metrics/events.jsonl
 ```
 
 ## Dove va davvero il costo
 
-Prima di ottimizzare, controlla l'ordine. In una tipica sessione Foundry la classifica è: che cosa
+Prima di ottimizzare, controlla l'ordine. In una tipica sessione Emberdoor la classifica è: che cosa
 restituiscono i subagenti, che cosa è residente all'avvio della sessione, quale modello ha eseguito
 quale compito, e solo dopo tutto il resto. I primi tre hanno un meccanismo dietro.

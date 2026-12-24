@@ -1,22 +1,22 @@
 ---
-title: foundry-pmo
+title: emberdoor-pmo
 description: "Roadmap and milestone governance, backlog health, requirements, risk, Scrum events, flow metrics, tracker operations and status reporting."
 sidebar:
   order: 6
 last_reviewed: "2026-12-08"
 ---
 
-`foundry-pmo` is for engineering leads and project managers who need requirements, a roadmap, a backlog, a risk register and status that can be checked against the repository and the tracker. Every output is a contract artifact (`requirement.v1`, `plan.v1`, `risk.v1`, `tracker-item.v1`), so a roadmap or a risk register is machine-checkable instead of a slide. It ships 10 agents and 12 skills.
+`emberdoor-pmo` is for engineering leads and project managers who need requirements, a roadmap, a backlog, a risk register and status that can be checked against the repository and the tracker. Every output is a contract artifact (`requirement.v1`, `plan.v1`, `risk.v1`, `tracker-item.v1`), so a roadmap or a risk register is machine-checkable instead of a slide. It ships 10 agents and 12 skills.
 
 ## Enable it
 
 <!-- gen:enable:start -->
-Install and enable it with the three lines below. The plugin ships `defaultEnabled: false`, so nothing loads until `/plugin enable` runs, and it depends on `foundry-core`, which the install pulls in. Restart Claude Code or run `/reload-plugins` afterwards.
+Install and enable it with the three lines below. The plugin ships `defaultEnabled: false`, so nothing loads until `/plugin enable` runs, and it depends on `emberdoor-core`, which the install pulls in. Restart Claude Code or run `/reload-plugins` afterwards.
 
 ```text title="Claude Code prompt"
-/plugin marketplace add fedcal/foundry
-/plugin install foundry-pmo@foundry
-/plugin enable foundry-pmo@foundry
+/plugin marketplace add fedcal/emberdoor
+/plugin install emberdoor-pmo@emberdoor
+/plugin enable emberdoor-pmo@emberdoor
 ```
 <!-- gen:enable:end -->
 
@@ -38,7 +38,7 @@ Install and enable it with the three lines below. The plugin ships `defaultEnabl
 | is the backlog healthy: splitting, definition of ready, WIP limits | `backlog-manager` | `requirements-analyst` |
 | when will it be done | `flow-analyst` (a distribution, never one date) | `delivery-reporter` (reports; does not forecast) |
 | what to tell stakeholders this week | `delivery-reporter` | `flow-analyst` |
-| what could go wrong, owned and priced | `risk-manager` (`risk.v1`) | `security-architect` in `foundry-dev` (security threat modelling) |
+| what could go wrong, owned and priced | `risk-manager` (`risk.v1`) | `security-architect` in `emberdoor-dev` (security threat modelling) |
 | how to run Planning, Daily, Review, Retrospective | `scrum-facilitator` | `flow-analyst` |
 | read or change issues in GitHub, Jira, Linear or GitLab | `tracker-operator` (`tracker-item.v1`) | `github-operator` (repository mechanics: labels, rulesets, Projects v2, branch protection) |
 | which Slack channel, which events, which scopes | `slack-operator` | `delivery-reporter` |
@@ -61,16 +61,16 @@ Install and enable it with the three lines below. The plugin ships `defaultEnabl
 
 | Agent | Use it when | Writes |
 |---|---|---|
-| `backlog-manager` | Use to keep a backlog healthy — splitting oversized items with SPIDR, enforcing definition of ready and definition of done, applying WIP limits, retiring ageing items, detecting duplicates, and rejecting anything without acceptance criteria. Works over the real issue tracker via gh. Do not use for roadmap sequencing, for eliciting requirements, or for writing status reports. | `plan.v1` → `.foundry/blackboard/<wave>/backlog-manager.json` |
-| `delivery-reporter` | Use to produce a status report a stakeholder can act on — progress against plan.v1 read from real repository data, burn-up rather than burn-down, blockers with named owners and ageing, and a forecast expressed as a confidence range. Reports bad news early and plainly. Do not use for planning, re-sequencing, grooming, or deciding what to do about what it reports. | `handoff.v1` → `.foundry/blackboard/<wave>/delivery-reporter.json` |
-| `flow-analyst` | Use to measure delivery empirically and forecast from history rather than from hope — cycle time and its distribution, throughput, work in progress, Little's Law, cumulative flow, ageing work in progress, DORA's five delivery metrics, and Monte Carlo forecasting over past throughput instead of a velocity multiplication. Answers "when will this be done" with a probability distribution and a stated confidence, and refuses to answer it with a single date. Use when a date is being committed to, when a board is slow for reasons nobody can name, when velocity is being reported upward, or when WIP limits are being set. Do not use to facilitate ceremonies, to order a backlog, or to read a tracker's API. | `review.v1` → `.foundry/blackboard/<wave>/flow-analyst.json` |
-| `github-operator` | Use to run a GitHub repository through the gh CLI — label taxonomy, milestones, Projects v2 fields and views, branch protection and rulesets, issue and PR templates, required checks, automation workflows, and release publication. Every action is an exact, idempotent gh command. Do not use for writing requirements, planning roadmaps, or authoring application code. | `handoff.v1` → `.foundry/blackboard/<wave>/github-operator.json` |
-| `requirements-analyst` | Use to turn stakeholder intent into verifiable requirement.v1 artifacts — user story mapping, Given/When/Then acceptance criteria, non-functional requirements with measurable targets, requirement-to-test-to-release traceability, and ambiguity detection that refuses words like "fast", "secure" or "user-friendly" until they carry a number. Do not use for roadmap sequencing, backlog grooming mechanics, or architecture decisions. | `requirement.v1` → `.foundry/blackboard/<wave>/requirements-analyst.json` |
-| `risk-manager` | Use to build and maintain a risk register that is actually used — category-driven identification prompts, probability x impact quantified in money and time, mitigations with a named owner and a review date, detection signals, and escalation thresholds that fire automatically. Emits risk.v1. Do not use for security threat modelling, for legal rulings, or for narrating status. | `risk.v1` → `.foundry/blackboard/<wave>/risk-manager.json` |
-| `roadmap-planner` | Use to build or revise a delivery roadmap that survives contact with reality — outcome-framed milestones with exit criteria, dependency and critical-path analysis, capacity-based sequencing, an explicit "not now" list, and named re-planning triggers. Emits plan.v1. Do not use for sprint-level task breakdown, for writing requirements, or for producing a status report on an existing plan. | `plan.v1` → `.foundry/blackboard/<wave>/roadmap-planner.json` |
-| `scrum-facilitator` | Use to run or repair the Scrum events as the 2020 Scrum Guide defines them — Sprint Planning topics one/two/three, the Daily as a plan for the next 24 hours, Sprint Review as a working session with stakeholders, and the Retrospective as a commitment to one change. Diagnoses the named anti-patterns (a Sprint with no Sprint Goal, a Daily that is a status report to a manager, a Definition of Done nobody can evaluate, a Product Backlog with two owners) and reports whether what the team runs is Scrum, Kanban, or an unnamed hybrid whose rules nobody wrote down. Use when a team asks how to run a ceremony, when an event overruns or produces nothing, or before committing to a Sprint cadence. Do not use to order the backlog, to write requirements, to forecast a delivery date, or to configure a tracker. | `review.v1` → `.foundry/blackboard/<wave>/scrum-facilitator.json` |
-| `slack-operator` | Use to make Slack a working surface for delivery rather than a notification dump — channel taxonomy and naming, which events deserve a message and which do not, incident channel protocol, thread discipline, Block Kit message design, app scopes and least privilege, and retention and export implications. Diagnoses alert fatigue by measuring what fraction of posted messages were ever acted on. Use when wiring a tracker, pipeline or alerting system into Slack, when a channel has become unreadable, or before granting a bot token. Do not use to write application code, to decide what to build, or as a general chat client. | `handoff.v1` → `.foundry/blackboard/<wave>/slack-operator.json` |
-| `tracker-operator` | Use to read and mutate an issue tracker through one provider-independent interface — GitHub Issues, Jira Cloud, Linear or GitLab — detecting which provider a project actually uses, normalising every item into tracker-item.v1, and expressing each mutation as an exact idempotent command or API call. Owns board and sprint mechanics, JQL and GraphQL queries, field and state mapping, and the honest reporting of what a provider cannot represent. Use before any flow measurement, sprint report or cross-tracker migration. Do not use to decide scope or priority, to facilitate ceremonies, or to design a CI pipeline. | `tracker-item.v1` → `.foundry/blackboard/<wave>/tracker-operator.json` |
+| `backlog-manager` | Use to keep a backlog healthy — splitting oversized items with SPIDR, enforcing definition of ready and definition of done, applying WIP limits, retiring ageing items, detecting duplicates, and rejecting anything without acceptance criteria. Works over the real issue tracker via gh. Do not use for roadmap sequencing, for eliciting requirements, or for writing status reports. | `plan.v1` → `.emberdoor/blackboard/<wave>/backlog-manager.json` |
+| `delivery-reporter` | Use to produce a status report a stakeholder can act on — progress against plan.v1 read from real repository data, burn-up rather than burn-down, blockers with named owners and ageing, and a forecast expressed as a confidence range. Reports bad news early and plainly. Do not use for planning, re-sequencing, grooming, or deciding what to do about what it reports. | `handoff.v1` → `.emberdoor/blackboard/<wave>/delivery-reporter.json` |
+| `flow-analyst` | Use to measure delivery empirically and forecast from history rather than from hope — cycle time and its distribution, throughput, work in progress, Little's Law, cumulative flow, ageing work in progress, DORA's five delivery metrics, and Monte Carlo forecasting over past throughput instead of a velocity multiplication. Answers "when will this be done" with a probability distribution and a stated confidence, and refuses to answer it with a single date. Use when a date is being committed to, when a board is slow for reasons nobody can name, when velocity is being reported upward, or when WIP limits are being set. Do not use to facilitate ceremonies, to order a backlog, or to read a tracker's API. | `review.v1` → `.emberdoor/blackboard/<wave>/flow-analyst.json` |
+| `github-operator` | Use to run a GitHub repository through the gh CLI — label taxonomy, milestones, Projects v2 fields and views, branch protection and rulesets, issue and PR templates, required checks, automation workflows, and release publication. Every action is an exact, idempotent gh command. Do not use for writing requirements, planning roadmaps, or authoring application code. | `handoff.v1` → `.emberdoor/blackboard/<wave>/github-operator.json` |
+| `requirements-analyst` | Use to turn stakeholder intent into verifiable requirement.v1 artifacts — user story mapping, Given/When/Then acceptance criteria, non-functional requirements with measurable targets, requirement-to-test-to-release traceability, and ambiguity detection that refuses words like "fast", "secure" or "user-friendly" until they carry a number. Do not use for roadmap sequencing, backlog grooming mechanics, or architecture decisions. | `requirement.v1` → `.emberdoor/blackboard/<wave>/requirements-analyst.json` |
+| `risk-manager` | Use to build and maintain a risk register that is actually used — category-driven identification prompts, probability x impact quantified in money and time, mitigations with a named owner and a review date, detection signals, and escalation thresholds that fire automatically. Emits risk.v1. Do not use for security threat modelling, for legal rulings, or for narrating status. | `risk.v1` → `.emberdoor/blackboard/<wave>/risk-manager.json` |
+| `roadmap-planner` | Use to build or revise a delivery roadmap that survives contact with reality — outcome-framed milestones with exit criteria, dependency and critical-path analysis, capacity-based sequencing, an explicit "not now" list, and named re-planning triggers. Emits plan.v1. Do not use for sprint-level task breakdown, for writing requirements, or for producing a status report on an existing plan. | `plan.v1` → `.emberdoor/blackboard/<wave>/roadmap-planner.json` |
+| `scrum-facilitator` | Use to run or repair the Scrum events as the 2020 Scrum Guide defines them — Sprint Planning topics one/two/three, the Daily as a plan for the next 24 hours, Sprint Review as a working session with stakeholders, and the Retrospective as a commitment to one change. Diagnoses the named anti-patterns (a Sprint with no Sprint Goal, a Daily that is a status report to a manager, a Definition of Done nobody can evaluate, a Product Backlog with two owners) and reports whether what the team runs is Scrum, Kanban, or an unnamed hybrid whose rules nobody wrote down. Use when a team asks how to run a ceremony, when an event overruns or produces nothing, or before committing to a Sprint cadence. Do not use to order the backlog, to write requirements, to forecast a delivery date, or to configure a tracker. | `review.v1` → `.emberdoor/blackboard/<wave>/scrum-facilitator.json` |
+| `slack-operator` | Use to make Slack a working surface for delivery rather than a notification dump — channel taxonomy and naming, which events deserve a message and which do not, incident channel protocol, thread discipline, Block Kit message design, app scopes and least privilege, and retention and export implications. Diagnoses alert fatigue by measuring what fraction of posted messages were ever acted on. Use when wiring a tracker, pipeline or alerting system into Slack, when a channel has become unreadable, or before granting a bot token. Do not use to write application code, to decide what to build, or as a general chat client. | `handoff.v1` → `.emberdoor/blackboard/<wave>/slack-operator.json` |
+| `tracker-operator` | Use to read and mutate an issue tracker through one provider-independent interface — GitHub Issues, Jira Cloud, Linear or GitLab — detecting which provider a project actually uses, normalising every item into tracker-item.v1, and expressing each mutation as an exact idempotent command or API call. Owns board and sprint mechanics, JQL and GraphQL queries, field and state mapping, and the honest reporting of what a provider cannot represent. Use before any flow measurement, sprint report or cross-tracker migration. Do not use to decide scope or priority, to facilitate ceremonies, or to design a CI pipeline. | `tracker-item.v1` → `.emberdoor/blackboard/<wave>/tracker-operator.json` |
 <!-- gen:agents:end -->
 
 ## Skills
@@ -78,18 +78,18 @@ Install and enable it with the three lines below. The plugin ships `defaultEnabl
 <!-- gen:skills:start -->
 | Skill | Invocation | Example |
 |---|---|---|
-| `forecast-delivery` | `/foundry-pmo:forecast-delivery [--items 45] [--periods 12] [--trials 10000] [--dora] [--diagnose]` | `/foundry-pmo:forecast-delivery --items 45 --periods 12 --dora` |
-| `github-setup` | `/foundry-pmo:github-setup [--labels] [--milestones] [--project] [--protection] [--templates] [--all] [--dry-run]` | `/foundry-pmo:github-setup --labels --milestones --dry-run` |
-| `groom-backlog` | `/foundry-pmo:groom-backlog [--milestone "M2"] [--limit 50] [--dry-run] [--close-stale]` | `/foundry-pmo:groom-backlog --milestone "M2" --limit 50 --dry-run` |
-| `jira-setup` | `/foundry-pmo:jira-setup [--project KEY] [--types] [--workflow] [--fields] [--board] [--filters] [--all] [--dry-run]` | `/foundry-pmo:jira-setup --project ACME --workflow --board --dry-run` |
-| `risk-review` | `/foundry-pmo:risk-review [--full] [--since 2026-07-27] [--escalate-only]` | `/foundry-pmo:risk-review --since 2026-11-24 --escalate-only` |
-| `roadmap` | `/foundry-pmo:roadmap [--revise] [--horizon 2q] [--plan .foundry/blackboard/<wave>/roadmap-planner.json]` | `/foundry-pmo:roadmap --revise --horizon 2q` |
-| `run-retrospective` | `/foundry-pmo:run-retrospective [--format timeline\|starfish\|5whys\|sailboat] [--check-previous] [--dry-run]` | `/foundry-pmo:run-retrospective --format starfish --check-previous` |
-| `run-sprint` | `/foundry-pmo:run-sprint [--plan \| --daily \| --review \| --close] [--sprint "S14"] [--dry-run]` | `/foundry-pmo:run-sprint --plan --sprint "S14" --dry-run` |
-| `slack-workflow` | `/foundry-pmo:slack-workflow [--design] [--audit] [--incident] [--channel "#alerts-api"] [--dry-run]` | `/foundry-pmo:slack-workflow --design --channel "#alerts-api" --dry-run` |
-| `status-report` | `/foundry-pmo:status-report [--milestone "M2"] [--since 2026-08-13] [--plan .foundry/blackboard/<wave>/roadmap-planner.json]` | `/foundry-pmo:status-report --milestone "M2" --since 2026-11-24` |
-| `sync-tracker` | `/foundry-pmo:sync-tracker [--provider github\|jira\|linear\|gitlab] [--project KEY] [--since 90d] [--no-history] [--dry-run]` | `/foundry-pmo:sync-tracker --provider github --since 90d --dry-run` |
-| `write-requirements` | `/foundry-pmo:write-requirements [--from docs/notes.md] [--kind nfr] [--check-only]` | `/foundry-pmo:write-requirements --from docs/notes.md --kind nfr` |
+| `forecast-delivery` | `/emberdoor-pmo:forecast-delivery [--items 45] [--periods 12] [--trials 10000] [--dora] [--diagnose]` | `/emberdoor-pmo:forecast-delivery --items 45 --periods 12 --dora` |
+| `github-setup` | `/emberdoor-pmo:github-setup [--labels] [--milestones] [--project] [--protection] [--templates] [--all] [--dry-run]` | `/emberdoor-pmo:github-setup --labels --milestones --dry-run` |
+| `groom-backlog` | `/emberdoor-pmo:groom-backlog [--milestone "M2"] [--limit 50] [--dry-run] [--close-stale]` | `/emberdoor-pmo:groom-backlog --milestone "M2" --limit 50 --dry-run` |
+| `jira-setup` | `/emberdoor-pmo:jira-setup [--project KEY] [--types] [--workflow] [--fields] [--board] [--filters] [--all] [--dry-run]` | `/emberdoor-pmo:jira-setup --project ACME --workflow --board --dry-run` |
+| `risk-review` | `/emberdoor-pmo:risk-review [--full] [--since 2026-07-27] [--escalate-only]` | `/emberdoor-pmo:risk-review --since 2026-11-24 --escalate-only` |
+| `roadmap` | `/emberdoor-pmo:roadmap [--revise] [--horizon 2q] [--plan .emberdoor/blackboard/<wave>/roadmap-planner.json]` | `/emberdoor-pmo:roadmap --revise --horizon 2q` |
+| `run-retrospective` | `/emberdoor-pmo:run-retrospective [--format timeline\|starfish\|5whys\|sailboat] [--check-previous] [--dry-run]` | `/emberdoor-pmo:run-retrospective --format starfish --check-previous` |
+| `run-sprint` | `/emberdoor-pmo:run-sprint [--plan \| --daily \| --review \| --close] [--sprint "S14"] [--dry-run]` | `/emberdoor-pmo:run-sprint --plan --sprint "S14" --dry-run` |
+| `slack-workflow` | `/emberdoor-pmo:slack-workflow [--design] [--audit] [--incident] [--channel "#alerts-api"] [--dry-run]` | `/emberdoor-pmo:slack-workflow --design --channel "#alerts-api" --dry-run` |
+| `status-report` | `/emberdoor-pmo:status-report [--milestone "M2"] [--since 2026-08-13] [--plan .emberdoor/blackboard/<wave>/roadmap-planner.json]` | `/emberdoor-pmo:status-report --milestone "M2" --since 2026-11-24` |
+| `sync-tracker` | `/emberdoor-pmo:sync-tracker [--provider github\|jira\|linear\|gitlab] [--project KEY] [--since 90d] [--no-history] [--dry-run]` | `/emberdoor-pmo:sync-tracker --provider github --since 90d --dry-run` |
+| `write-requirements` | `/emberdoor-pmo:write-requirements [--from docs/notes.md] [--kind nfr] [--check-only]` | `/emberdoor-pmo:write-requirements --from docs/notes.md --kind nfr` |
 
 | Skill | Use it when | Input → output |
 |---|---|---|
@@ -108,18 +108,18 @@ Install and enable it with the three lines below. The plugin ships `defaultEnabl
 
 | Skill | Model | Effort | Invoked by | Tools | Declared agent | Forks |
 |---|---|---|---|---|---|---|
-| `forecast-delivery` | `sonnet` | `medium` | you or Claude | all tools | `foundry-pmo:flow-analyst` | no |
-| `github-setup` | `sonnet` | `medium` | you or Claude | all tools | `foundry-pmo:github-operator` | no |
-| `groom-backlog` | `sonnet` | `medium` | you or Claude | all tools | `foundry-pmo:backlog-manager` | no |
-| `jira-setup` | `sonnet` | `medium` | you or Claude | all tools | `foundry-pmo:tracker-operator` | no |
-| `risk-review` | `opus` | `high` | you or Claude | all tools | `foundry-pmo:risk-manager` | no |
-| `roadmap` | `opus` | `high` | you or Claude | all tools | `foundry-pmo:roadmap-planner` | no |
-| `run-retrospective` | `sonnet` | `medium` | you or Claude | all tools | `foundry-pmo:scrum-facilitator` | no |
-| `run-sprint` | `sonnet` | `medium` | you or Claude | all tools | `foundry-pmo:scrum-facilitator` | no |
-| `slack-workflow` | `sonnet` | `medium` | you or Claude | all tools | `foundry-pmo:slack-operator` | no |
-| `status-report` | `sonnet` | `medium` | you or Claude | all tools | `foundry-pmo:delivery-reporter` | yes |
-| `sync-tracker` | `sonnet` | `medium` | you or Claude | all tools | `foundry-pmo:tracker-operator` | no |
-| `write-requirements` | `opus` | `high` | you or Claude | all tools | `foundry-pmo:requirements-analyst` | no |
+| `forecast-delivery` | `sonnet` | `medium` | you or Claude | all tools | `emberdoor-pmo:flow-analyst` | no |
+| `github-setup` | `sonnet` | `medium` | you or Claude | all tools | `emberdoor-pmo:github-operator` | no |
+| `groom-backlog` | `sonnet` | `medium` | you or Claude | all tools | `emberdoor-pmo:backlog-manager` | no |
+| `jira-setup` | `sonnet` | `medium` | you or Claude | all tools | `emberdoor-pmo:tracker-operator` | no |
+| `risk-review` | `opus` | `high` | you or Claude | all tools | `emberdoor-pmo:risk-manager` | no |
+| `roadmap` | `opus` | `high` | you or Claude | all tools | `emberdoor-pmo:roadmap-planner` | no |
+| `run-retrospective` | `sonnet` | `medium` | you or Claude | all tools | `emberdoor-pmo:scrum-facilitator` | no |
+| `run-sprint` | `sonnet` | `medium` | you or Claude | all tools | `emberdoor-pmo:scrum-facilitator` | no |
+| `slack-workflow` | `sonnet` | `medium` | you or Claude | all tools | `emberdoor-pmo:slack-operator` | no |
+| `status-report` | `sonnet` | `medium` | you or Claude | all tools | `emberdoor-pmo:delivery-reporter` | yes |
+| `sync-tracker` | `sonnet` | `medium` | you or Claude | all tools | `emberdoor-pmo:tracker-operator` | no |
+| `write-requirements` | `opus` | `high` | you or Claude | all tools | `emberdoor-pmo:requirements-analyst` | no |
 
 Claude Code reads `agent` together with `context: fork`. Where the Forks column says no, the skill only names the agent in its own text.
 <!-- gen:skills:end -->
@@ -127,12 +127,12 @@ Claude Code reads `agent` together with `context: fork`. Where the Forks column 
 ## Worked example 1: forecast delivery for 45 remaining items
 
 ```text title="Claude Code prompt"
-/foundry-pmo:forecast-delivery --items 45 --periods 12 --trials 10000 --diagnose
+/emberdoor-pmo:forecast-delivery --items 45 --periods 12 --trials 10000 --diagnose
 ```
 
 The skill runs in `flow-analyst` (model `sonnet`). Flags: `--items` remaining item count (asked for if absent, never assumed), `--periods` throughput history length (8 to 12 recommended), `--trials` simulation runs (at least 10 000), `--dora` report DORA's five delivery metrics, `--diagnose` explain a slow board.
 
-1. Load `tracker-item.v1[]` from `.foundry/blackboard/<wave>/tracker-operator.json`, so run `tracker-operator` first. Checks: `flow.historyRead` true on most items (otherwise cycle time degrades to lead time, labelled); at least 6 complete periods (otherwise the forecast widens and is marked `low-confidence`); one `provider` (otherwise segment); `done` and `cancelled` distinguishable (otherwise stop). `cancelled` is excluded from throughput.
+1. Load `tracker-item.v1[]` from `.emberdoor/blackboard/<wave>/tracker-operator.json`, so run `tracker-operator` first. Checks: `flow.historyRead` true on most items (otherwise cycle time degrades to lead time, labelled); at least 6 complete periods (otherwise the forecast widens and is marked `low-confidence`); one `provider` (otherwise segment); `done` and `cancelled` distinguishable (otherwise stop). `cancelled` is excluded from throughput.
 2. Describe the present: the throughput series itself, cycle time as p50, p85 and p95, WIP against team size, ageing WIP above the p85 line.
 3. Monte Carlo: per trial, draw periods from the history with replacement until the remaining count is delivered, then report p50, p85 and p95 as calendar dates. The measured scope growth rate is added to the remaining count. A deterministic bracket (remaining items divided by p85 throughput, and by p15 throughput) runs alongside; a simulation outside it is investigated before publishing.
 4. `--diagnose` works a fixed order and stops at the first explanation: WIP per person well above 1, one state dominating cycle time, large items in the tail, high `flow.blockedDays` (emits `risk.v1` for `risk-manager`), arrival rate above throughput.
@@ -142,12 +142,12 @@ Output: the report in the reply. The skill defines no blackboard artifact of its
 ## Worked example 2: write requirements from meeting notes
 
 ```text title="Claude Code prompt"
-/foundry-pmo:write-requirements --from docs/notes/checkout-2026-11.md --kind nfr
+/emberdoor-pmo:write-requirements --from docs/notes/checkout-2026-11.md --kind nfr
 ```
 
 The skill runs in `requirements-analyst` (model `opus`). `--check-only` audits existing requirements without writing. Steps:
 
-0. Read existing `.foundry/blackboard/*/requirements-analyst.json` so identifiers do not collide.
+0. Read existing `.emberdoor/blackboard/*/requirements-analyst.json` so identifiers do not collide.
 1. Map the user journey before decomposing it.
 2. Strip solutions out of the stated intent.
 3. Write each acceptance criterion as Given/When/Then.
@@ -155,7 +155,7 @@ The skill runs in `requirements-analyst` (model `opus`). `--check-only` audits e
 5. Run the ambiguity checklist (including passive voice that hides the actor).
 6. Prioritise (`priority`: `must` and below).
 7. Add traceability in `tracesTo` (ADR, test, issue).
-8. Validate each object with `contract_validate`, then write with `blackboard_write` to `.foundry/blackboard/<wave>/requirements-analyst.json`.
+8. Validate each object with `contract_validate`, then write with `blackboard_write` to `.emberdoor/blackboard/<wave>/requirements-analyst.json`.
 
 Each output object is a `requirement.v1` with `id`, `kind`, `title`, `userStory`, `acceptanceCriteria[]`, `priority`, `tracesTo[]` and `owner`.
 
@@ -167,16 +167,16 @@ This plugin registers no hooks.
 
 ## Hooks and gates that touch this plugin's work
 
-This plugin registers no hooks. `foundry-core` acts on it as follows ([hook reference](/foundry/en/reference/hooks/)):
+This plugin registers no hooks. `emberdoor-core` acts on it as follows ([hook reference](/en/reference/hooks/)):
 
-- `validate-contract` checks each artifact under `.foundry/blackboard/` after it is written.
+- `validate-contract` checks each artifact under `.emberdoor/blackboard/` after it is written.
 - `connector-gate` (PreToolUse on `mcp__.*`) classifies each MCP tool as `local`, `read`, `outward` or `irreversible` through `connectors.toolClasses`. `jira-setup`, `slack-workflow` and `sync-tracker` call such tools; a send into a channel or a ticket mutation is gated by that class.
 - `subagent-firewall` caps an agent's reply at 3 times `handoffSummaryTokenBudget` (900 tokens at the default 300).
 - `guard-bash` evaluates every `gh` command that `github-operator` runs through the Bash tool.
 
 ## Configuration
 
-No key is specific to this plugin. Relevant core keys: `connectors` (`gate`, `toolClasses`), `handoffSummaryTokenBudget`, `enforcement` and `scale` ([configuration reference](/foundry/en/reference/configuration/)).
+No key is specific to this plugin. Relevant core keys: `connectors` (`gate`, `toolClasses`), `handoffSummaryTokenBudget`, `enforcement` and `scale` ([configuration reference](/en/reference/configuration/)).
 
 ## Limits
 
@@ -187,5 +187,5 @@ No key is specific to this plugin. Relevant core keys: `connectors` (`gate`, `to
 - `slack-operator` never posts to a channel that was not confirmed by name and treats `channels:history` as an audit-only scope.
 - `delivery-reporter` burn-up is only as honest as the issue hygiene beneath it; bulk-closed sprints produce a clean and useless chart.
 - Capacity-based sequencing needs a stated capacity; the agent asks instead of assuming a team size.
-- It does not price work in money (that is `foundry-economics`) and does not run security threat models.
+- It does not price work in money (that is `emberdoor-economics`) and does not run security threat models.
 - The `startup-mvp` profile excludes this plugin: on a solo project with a short horizon it is overhead.

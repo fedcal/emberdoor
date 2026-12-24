@@ -1,5 +1,5 @@
 name: Documentation is wrong
-description: A page, README or command in the documentation does not match what Foundry does.
+description: A page, README or command in the documentation does not match what Emberdoor does.
 labels: [documentation, needs-triage]
 body:
   - type: markdown
@@ -7,13 +7,13 @@ body:
       value: |
         Use this for a statement that is false, a command that fails, or output that differs from a real run.
         For a missing page, use "Documentation is missing". For a question, use
-        [Discussions](https://github.com/fedcal/foundry/discussions).
+        [Discussions](https://github.com/fedcal/emberdoor/discussions).
   - type: input
     id: page
     attributes:
       label: Page or file
       description: The URL on the documentation site, or the repository path.
-      placeholder: https://fedcal.github.io/foundry/en/start/installation/ or CONTRIBUTING.md
+      placeholder: https://emberdoor.federicocalo.dev/en/start/installation/ or CONTRIBUTING.md
     validations: { required: true }
   - type: textarea
     id: quote
@@ -31,7 +31,7 @@ body:
     id: versions
     attributes:
       label: Versions
-      description: Output of `node --version` and `claude --version`, plus the Foundry plugin version.
+      description: Output of `node --version` and `claude --version`, plus the Emberdoor plugin version.
     validations: { required: true }
   - type: textarea
     id: fix

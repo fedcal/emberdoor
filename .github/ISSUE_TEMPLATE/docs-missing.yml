@@ -6,7 +6,7 @@ body:
     attributes:
       value: |
         Use this when the answer is not documented anywhere. If a page exists and is wrong, use
-        "Documentation is wrong". For a question, use [Discussions](https://github.com/fedcal/foundry/discussions).
+        "Documentation is wrong". For a question, use [Discussions](https://github.com/fedcal/emberdoor/discussions).
   - type: textarea
     id: task
     attributes:

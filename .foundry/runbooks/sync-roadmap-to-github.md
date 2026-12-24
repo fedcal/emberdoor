@@ -15,7 +15,7 @@ milestones (the §5.12 table), a small label set, and one issue per roadmap item
 
 **Status.** The tool has been applied: 168 roadmap issues existed on 2026-12-24 and the workflow runs on every push
 to `main` that touches `ROADMAP.md`. The parser, planner and CLI are covered by
-`plugins/foundry-core/test/github-roadmap-sync.test.mjs`, including the trusted-author, write-ceiling
+`plugins/emberdoor-core/test/github-roadmap-sync.test.mjs`, including the trusted-author, write-ceiling
 and workflow rules below.
 
 ## When to use
@@ -37,14 +37,14 @@ and workflow rules below.
 
 | Name | Value |
 |---|---|
-| `REPO` | `fedcal/foundry` (resolved by `gh`, or `--repo owner/name`) |
+| `REPO` | `fedcal/emberdoor` (resolved by `gh`, or `--repo owner/name`) |
 | `ROADMAP` | `ROADMAP.md`, or the path of the revision being previewed |
 
 ## Preconditions
 
 1. `gh auth status` is authenticated. The token needs `repo` scope (writes: labels, milestones, issues).
    In Actions the built-in token with `issues: write` is enough.
-2. `node --test plugins/foundry-core/test/github-roadmap-sync.test.mjs` passes.
+2. `node --test plugins/emberdoor-core/test/github-roadmap-sync.test.mjs` passes.
    `--apply` writes only with a token that can write issues: the repository owner running `gh` locally,
    or the workflow's `GITHUB_TOKEN`.
 3. The roadmap parses: the dry run below must not exit 2.
@@ -91,7 +91,7 @@ sync's own"), so nothing is duplicated.
 ```bash
 node scripts/github-roadmap-sync.mjs ROADMAP.md   # must print "Nothing to change" and exit 0
 gh issue list --state all --limit 500 --json number,title,state,milestone --jq 'length'
-gh api repos/fedcal/foundry/milestones --jq '.[] | "\(.title) open=\(.open_issues) closed=\(.closed_issues)"'
+gh api repos/fedcal/emberdoor/milestones --jq '.[] | "\(.title) open=\(.open_issues) closed=\(.closed_issues)"'
 ```
 
 **Gate:** the second dry run changes nothing. If it does, the tool is not idempotent: that is a defect
@@ -165,7 +165,7 @@ The tool reports these and does not overwrite them:
 
 Nothing is deleted by the tool, so there is nothing to restore. To undo an apply: close or relabel the
 issues by hand (`gh issue close N`, `gh issue edit N --remove-label roadmap`), and retitle a milestone
-back with `gh api repos/fedcal/foundry/milestones/N -X PATCH -f title='...'`. Do not delete labels:
+back with `gh api repos/fedcal/emberdoor/milestones/N -X PATCH -f title='...'`. Do not delete labels:
 they carry history.
 
 ## Known traps

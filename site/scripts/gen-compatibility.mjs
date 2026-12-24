@@ -2,8 +2,8 @@
 /**
  * Generates the Node.js support table of reference/compatibility.md (EN and IT) from
  * scripts/data/node-lts.json, the file CI reads to choose its Node matrix, and the Claude Code
- * floors table from plugins/foundry-core/data/runtime-support.json, the file the preflight reads
- * (`foundry doctor`, the SessionStart hook, the `runtime.unsupported` block). The data file is
+ * floors table from plugins/emberdoor-core/data/runtime-support.json, the file the preflight reads
+ * (`emberdoor doctor`, the SessionStart hook, the `runtime.unsupported` block). The data file is
  * English; the Italian wording lives here, keyed by protection id, and a missing id is an error.
  *
  *   node site/scripts/gen-compatibility.mjs           rewrite the block
@@ -19,12 +19,12 @@ const L = {
   en: {
     head: ['Node line', 'Codename', 'Status on the retrieval date', 'End of life'],
     note: (d) => `Source: \`scripts/data/node-lts.json\`, retrieved ${d.retrieved} from the Node.js release schedule (commit \`${d.sourceCommit.slice(0, 7)}\`). The file expires ${d.expires}: ${d.expiresBecause} CI runs every line in the table. Lines up to and including 26 follow the older schedule. ${d.releasePolicy.summary.split('. ').slice(0, 1).join('')}.`,
-    floor: `Foundry's floor is Node ${data.lines[0].node}, the oldest line listed.`,
+    floor: `Emberdoor's floor is Node ${data.lines[0].node}, the oldest line listed.`,
   },
   it: {
     head: ['Linea Node', 'Nome in codice', 'Stato alla data di rilevazione', 'Fine vita'],
     note: (d) => `Fonte: \`scripts/data/node-lts.json\`, rilevato il ${d.retrieved} dal calendario di rilascio di Node.js (commit \`${d.sourceCommit.slice(0, 7)}\`). Il file scade il ${d.expires}: Node 27 entra in Current il ${d.releasePolicy.line27.current} e Node 22 raggiunge la fine vita il ${data.lines[0].eol}; rileggi il calendario prima di quelle date. La CI esegue ogni linea della tabella. Le linee fino alla 26 inclusa seguono il calendario precedente. Da Node 27 una nuova linea nasce ogni anno a ottobre e resta ${data.releasePolicy.totalMonths} mesi dalla prima release Current alla fine vita.`,
-    floor: `Il minimo di Foundry è Node ${data.lines[0].node}, la linea più vecchia elencata.`,
+    floor: `Il minimo di Emberdoor è Node ${data.lines[0].node}, la linea più vecchia elencata.`,
   },
 };
 
@@ -35,21 +35,21 @@ const F = {
     head: ['Protection', 'Needs Claude Code', 'How the floor is known', 'What the preflight reports below it', 'Detail'],
     evidence: { traced: 'traced in the binary', documented: 'minimum version in the hooks reference', measured: 'one measurement, on that version' },
     version: (p) => (p.evidence === 'measured' ? `measured on **${p.floor}**` : `**${p.floor}** or later`),
-    state: { inactive: '**INACTIVE**: `foundry doctor` fails (exit 1)', cnm: '**could-not-measure**: `foundry doctor` exits 2' },
+    state: { inactive: '**INACTIVE**: `emberdoor doctor` fails (exit 1)', cnm: '**could-not-measure**: `emberdoor doctor` exits 2' },
     text: (p) => ({ title: p.title, below: p.below }),
-    note: (d) => `Source: \`plugins/foundry-core/data/runtime-support.json\`, reviewed ${d.reviewed}; every floor is the one \`AUTHORING.md\` states, and a test fails when they differ. The newest version anything was checked on is ${[...d.checked].sort(byVersion).pop()}: on a newer one \`foundry doctor\` adds a note, because a floor is a minimum, not a test of that version.`,
+    note: (d) => `Source: \`plugins/emberdoor-core/data/runtime-support.json\`, reviewed ${d.reviewed}; every floor is the one \`AUTHORING.md\` states, and a test fails when they differ. The newest version anything was checked on is ${[...d.checked].sort(byVersion).pop()}: on a newer one \`emberdoor doctor\` adds a note, because a floor is a minimum, not a test of that version.`,
   },
   it: {
     head: ['Protezione', 'Richiede Claude Code', 'Come è noto il minimo', 'Cosa riporta il preflight sotto il minimo', 'Dettaglio'],
     evidence: { traced: 'tracciato nel binario', documented: 'versione minima nel riferimento degli hook', measured: 'una sola misura, su quella versione' },
     version: (p) => (p.evidence === 'measured' ? `misurato su **${p.floor}**` : `**${p.floor}** o successiva`),
-    state: { inactive: '**INACTIVE**: `foundry doctor` fallisce (exit 1)', cnm: '**could-not-measure**: `foundry doctor` esce con 2' },
+    state: { inactive: '**INACTIVE**: `emberdoor doctor` fallisce (exit 1)', cnm: '**could-not-measure**: `emberdoor doctor` esce con 2' },
     text: (p) => {
       const t = IT_ROWS[p.id];
       if (!t) throw new Error(`gen-compatibility: add the Italian wording for protection "${p.id}" to IT_ROWS`);
       return t;
     },
-    note: (d) => `Fonte: \`plugins/foundry-core/data/runtime-support.json\`, rivisto il ${d.reviewed}; ogni minimo è quello dichiarato in \`AUTHORING.md\`, e un test fallisce se differiscono. La versione più recente su cui è stato verificato qualcosa è la ${[...d.checked].sort(byVersion).pop()}: su una più recente \`foundry doctor\` aggiunge una nota, perché un minimo non è un test di quella versione.`,
+    note: (d) => `Fonte: \`plugins/emberdoor-core/data/runtime-support.json\`, rivisto il ${d.reviewed}; ogni minimo è quello dichiarato in \`AUTHORING.md\`, e un test fallisce se differiscono. La versione più recente su cui è stato verificato qualcosa è la ${[...d.checked].sort(byVersion).pop()}: su una più recente \`emberdoor doctor\` aggiunge una nota, perché un minimo non è un test di quella versione.`,
   },
 };
 const IT_ROWS = {
