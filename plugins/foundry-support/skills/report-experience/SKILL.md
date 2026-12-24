@@ -1,7 +1,7 @@
 ---
 name: report-experience
 description: Compute customer satisfaction, recommendation and effort figures from the raw answers, each printed with its number of answers, period and response rate, and withheld when too few people answered. Use before quoting a satisfaction score in a report, a page or a message, after exporting survey answers, or when someone gives a score with no file behind it. It sends no survey and contacts no customer. Not for research with a brief and a sample (foundry-research report-survey).
-allowed-tools: Read Grep Glob Bash Write Edit
+allowed-tools: Read Grep Glob Bash(foundry.mjs register show *) Bash(foundry.mjs register check *) Bash(foundry.mjs register example *)
 disallowed-tools: mcp__*
 argument-hint: "[study file]"
 user-invocable: true

@@ -1,7 +1,7 @@
 ---
 name: triage-alerts
 description: Bring every security alert from a host, a pipeline or a provider to one disposition with a line of evidence, and escalate the real ones with what the next responder needs. Use when alerts arrive and nobody can tell the ignored ones from the judged ones. Defensive only, it reads saved alerts and logs, changes nothing and probes nothing. Not for writing detection rules or running an incident.
-allowed-tools: Read Grep Glob Bash Write Edit mcp__plugin_foundry-core_foundry__blackboard_write
+allowed-tools: Read Grep Glob mcp__plugin_foundry-core_foundry__blackboard_write Bash(foundry.mjs register show *) Bash(foundry.mjs register check *) Bash(foundry.mjs register example *)
 user-invocable: true
 model: sonnet
 effort: medium

@@ -11,8 +11,8 @@
  *
  * It fills in fingerprints only. `foundry register check data-room` judges the register itself.
  *
- * EXIT CODES: 0 every file in the room has a fingerprint that matches · 1 a file is missing, changed or
- * (with --check) has no fingerprint · 2 could not measure: no register, unreadable, or no items.
+ * EXIT CODES: 0 every file in the room has a fingerprint that matches · 1 a file changed, is outside the project or
+ * (with --check) has no fingerprint · 2 could not measure: no register, no items, or a file missing or unreadable.
  * Node >= 22, standard library only. Nothing leaves the machine.
  */
 import crypto from 'node:crypto';

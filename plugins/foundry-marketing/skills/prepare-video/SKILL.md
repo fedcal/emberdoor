@@ -1,7 +1,7 @@
 ---
 name: prepare-video
 description: Take a video from brief to delivery (script, storyboard table, subtitles) and check the finished file whatever tool made it, for duration and size against the channel, subtitles present and readable, words and numbers against the approved script, rights of each asset, consent for each recognisable person, loudness if the user's ffmpeg is there, and disclosures. Use for a demo, a release or vertical video, or to check SRT and VTT files. It renders, generates and publishes nothing. Not for a post's text (prepare-post) or images (design-image-set).
-allowed-tools: Read Grep Glob Bash Write Edit
+allowed-tools: Read Grep Glob Bash(foundry.mjs register show *) Bash(foundry.mjs register check *) Bash(foundry.mjs register example *)
 disallowed-tools: mcp__*
 argument-hint: "[video folder or subtitle file]"
 user-invocable: true

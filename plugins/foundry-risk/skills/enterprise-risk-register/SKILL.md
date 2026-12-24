@@ -1,7 +1,7 @@
 ---
 name: enterprise-risk-register
 description: Build or review the register of what could hurt the business as a whole (money, law, suppliers, people, reputation), with a cause that is true today, an owner, a treatment and a review day a check can read. Use when someone asks "what could go wrong with the company", before a board meeting, a loan, an insurance renewal or a new market, and when a review day has passed. Not for the risks of one project's delivery (foundry-pmo risk-review), for security threats in a system (foundry-dev threat-model) or for deciding whether a law applies.
-allowed-tools: Read Grep Glob Bash Write Edit
+allowed-tools: Read Grep Glob Bash(foundry.mjs register show *) Bash(foundry.mjs register check *) Bash(foundry.mjs register example *)
 disallowed-tools: mcp__*
 argument-hint: "[--review]"
 user-invocable: true

@@ -28,7 +28,8 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
   empty. The first two are the obligations calendar and `sign-offs`, both in `foundry-core`.
 - **Twelve incubating departments**, each a plugin that is off until you enable it and is not part of the
   `full` profile. They have skills and, where the work is a list or a check, registers and scripts; they have
-  no role agents yet, and no independent review of their content has been done.
+  no role agents yet. Their skills approve only reading and the register commands in advance: a script, a write
+  or a web page is asked for.
   - `foundry-risk`: enterprise risks, obligations and their controls, business continuity.
   - `foundry-assurance`: audit plan, control tests, the file for an examination.
   - `foundry-security`: the alert queue and its escalations.

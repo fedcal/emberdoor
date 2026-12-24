@@ -106,6 +106,10 @@ I file restano nel tuo progetto. Se riguardano più di una persona, non metterli
 Oltre il numero che scegli, il controllo ti chiede di fermarti finché non li ha letti una persona che
 conosce la privacy e il diritto del lavoro.
 
+`node plugins/foundry-people/scripts/check-names.mjs` rifiuta questi file finché git non li ignora (esito 1;
+2 quando git non può dirlo). Non legge identificativi né note, quindi non vede un nome completo o un giudizio
+scritto lì.
+
 ## Limiti
 
 - Non confronta il livello richiesto con il lavoro mostrato. Lo giudica una persona.

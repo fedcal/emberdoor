@@ -1,7 +1,7 @@
 ---
 name: check-promotions
 description: Record a price list and its promotions, then check that no combination of offers goes under your price floor, that no ended offer is still live, and that a shop's product export shows the same prices. Use before publishing a discount or a coupon, when two offers can be combined, or after exporting a product catalogue. It sets no price, publishes nothing and contacts no customer. Not for what to charge (foundry-economics business-plan) or the wording of the announcement.
-allowed-tools: Read Grep Glob Bash Write Edit
+allowed-tools: Read Grep Glob Bash(foundry.mjs register show *) Bash(foundry.mjs register check *) Bash(foundry.mjs register example *)
 disallowed-tools: mcp__*
 argument-hint: "[shop export file]"
 user-invocable: true

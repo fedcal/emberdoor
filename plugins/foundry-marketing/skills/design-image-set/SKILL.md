@@ -1,7 +1,7 @@
 ---
 name: design-image-set
 description: Make one message into a set of images, one SVG per format (release cover, social card, chart, poster, announcement), then measure each from its source for size, text readable on a phone, contrast, safe area, rights of embedded pictures and fonts, figures with a source, and export up to date. Use when images leave the project to be looked at. It calls no image generator. Not for interface design (foundry-dev), a logo or brand direction, video, or print colour.
-allowed-tools: Read Grep Glob Bash Write Edit
+allowed-tools: Read Grep Glob Bash(foundry.mjs register show *) Bash(foundry.mjs register check *) Bash(foundry.mjs register example *)
 disallowed-tools: mcp__*
 argument-hint: "[image set folder]"
 user-invocable: true

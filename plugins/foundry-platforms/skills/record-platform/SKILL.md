@@ -1,7 +1,7 @@
 ---
 name: record-platform
 description: Declare which vendor platforms a project touches (SAP, Oracle, Salesforce, ServiceNow, Workday, Microsoft business applications), whose tenant each environment is, and every customisation with its reason and upgrade impact. Use before working on a packaged platform or before the vendor's next release. It reads project files only and never signs in to a tenant.
-allowed-tools: Read Grep Glob Bash Write Edit
+allowed-tools: Read Grep Glob Bash(foundry.mjs register show *) Bash(foundry.mjs register check *) Bash(foundry.mjs register example *)
 user-invocable: true
 model: sonnet
 effort: medium

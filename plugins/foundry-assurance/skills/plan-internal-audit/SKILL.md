@@ -1,7 +1,7 @@
 ---
 name: plan-internal-audit
 description: List every part of a business that can be examined, rate how much each matters, and plan who examines what, against what and by when, with a person's reason for every part left out. Use for a yearly internal audit plan, when someone asks "what should we check first", or when a planned examination is late. Not for testing one control (test-controls), for the documents an examiner asked for (prepare-audit-file) or for a review of code (foundry-core audit sweep).
-allowed-tools: Read Grep Glob Bash Write Edit
+allowed-tools: Read Grep Glob Bash(foundry.mjs register show *) Bash(foundry.mjs register check *) Bash(foundry.mjs register example *)
 disallowed-tools: mcp__*
 argument-hint: "[year]"
 user-invocable: true

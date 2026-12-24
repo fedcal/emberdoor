@@ -1,7 +1,7 @@
 ---
 name: prepare-audit-file
 description: Turn the list of documents an auditor, a grant examiner or a customer asked for into a register with a file and a fingerprint, or a reason, for each item, and check what is still missing before they open it. Use when someone sends a request list ("prepared by client", PBC list, documents for the audit, documents for the grant check) or when an examination has a date. It sends nothing and gives no opinion. Not for testing whether a control works (test-controls), for deciding what to examine (plan-internal-audit) or for checking code against a law (foundry-legal compliance-scan).
-allowed-tools: Read Grep Glob Bash Write Edit
+allowed-tools: Read Grep Glob Bash(foundry.mjs register show *) Bash(foundry.mjs register check *) Bash(foundry.mjs register example *)
 disallowed-tools: mcp__*
 argument-hint: "[request list file]"
 user-invocable: true

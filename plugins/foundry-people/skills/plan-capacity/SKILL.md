@@ -109,5 +109,9 @@ For each gap give the options and let the person choose: somebody learns it, som
 
 ## Names of people
 
+After writing them, run `node ${CLAUDE_PLUGIN_ROOT}/scripts/check-names.mjs --root .`. It exits 1 while git would
+take one of these files, and 2 when git cannot say: neither is a pass. It does not read ids or notes, so it cannot
+see a full name or a judgement written there: keep ids to initials or roles, and put no judgement in `notes`.
+
 These rows name people, so the file stays out of git unless the user decides otherwise. Say so before writing
 it, and give them the line for their ignore file: `.foundry/registers/skill-needs.*` and `.foundry/registers/skill-holders.*` and `.foundry/registers/skills-held.*`. Never edit their ignore file unasked.

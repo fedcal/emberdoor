@@ -1,7 +1,7 @@
 ---
 name: technology-roadmap
 description: Sequence what a project adopts, holds and retires, by month, each entry pointing at the decision behind it and at a dated source for any end of support. Use when a project has accepted decisions and no single plan of them, or a dependency is reaching end of life. Not for comparing candidates (use evaluate-technology) or for a delivery plan.
-allowed-tools: Read Grep Glob Bash Write Edit
+allowed-tools: Read Grep Glob Bash(foundry.mjs register show *) Bash(foundry.mjs register check *) Bash(foundry.mjs register example *)
 user-invocable: true
 model: sonnet
 effort: medium

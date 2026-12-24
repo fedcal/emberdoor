@@ -1,7 +1,7 @@
 ---
 name: prepare-post
 description: Turn a brief and its sources into a post package (one text per channel, media with alternative text, claims with their source, rights rows, who pays, how each file was made, approval) and check it against dated channel limits before a person publishes it by hand. Use for a release announcement, a LinkedIn, X or Mastodon post, or a post with a video or images, and before publishing text someone else drafted. It publishes, sends and schedules nothing. Not for launch timing (foundry-growth plan-launch), a publishing cadence (build-audience) or making images and video.
-allowed-tools: Read Grep Glob Bash Write Edit WebFetch
+allowed-tools: Read Grep Glob Bash(foundry.mjs register show *) Bash(foundry.mjs register check *) Bash(foundry.mjs register example *)
 disallowed-tools: mcp__*
 argument-hint: "[package folder]"
 user-invocable: true

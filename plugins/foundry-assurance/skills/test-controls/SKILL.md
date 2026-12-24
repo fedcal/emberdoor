@@ -1,7 +1,7 @@
 ---
 name: test-controls
 description: Test whether a control really ran over a period, and record it so that a second person can repeat the test - the full list of cases, the cases a person chose, what each one showed, and every exception. Use when someone asks "does this approval really happen", "test our controls", or before an examiner tests them. The person chooses the sample; this skill never picks or sizes one. Not for collecting requested documents (prepare-audit-file), for deciding what to examine (plan-internal-audit) or for testing software (foundry-quality test-plan).
-allowed-tools: Read Grep Glob Bash Write Edit
+allowed-tools: Read Grep Glob Bash(foundry.mjs register show *) Bash(foundry.mjs register check *) Bash(foundry.mjs register example *)
 disallowed-tools: mcp__*
 argument-hint: "[control]"
 user-invocable: true

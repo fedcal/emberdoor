@@ -1,7 +1,7 @@
 ---
 name: report-survey
 description: Compute survey percentages from the raw response file, each with its n and base, with synthetic answers excluded, small groups suppressed and the sampling method stated, then check that a written report quotes only computed figures. Use when reporting a user survey, a questionnaire or a poll, or before quoting "x% of users" anywhere. It sends no survey and contacts nobody. Not for satisfaction scores tracked over time (foundry-support report-experience).
-allowed-tools: Read Grep Glob Bash Write Edit
+allowed-tools: Read Grep Glob Bash(foundry.mjs register show *) Bash(foundry.mjs register check *) Bash(foundry.mjs register example *)
 disallowed-tools: mcp__*
 argument-hint: "[study file]"
 user-invocable: true

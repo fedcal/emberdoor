@@ -1,7 +1,7 @@
 ---
 name: entity-register
 description: Record which legal entities a business has (name, form, registration number, officers, address, year end) and which statutory dates each one carries, every detail with the extract it came from, so that a yearly filing is not missed. Use when someone asks "what does my company have to file", "when are the accounts due", after a company is formed, moved or closed, or when a new country is added. It files and signs nothing. Not for contracts, for tax returns or for checking code against a law (compliance-scan). Not legal advice.
-allowed-tools: Read Grep Glob Bash Write Edit WebFetch WebSearch
+allowed-tools: Read Grep Glob Bash(foundry.mjs register show *) Bash(foundry.mjs register check *) Bash(foundry.mjs register example *)
 disallowed-tools: mcp__*
 argument-hint: "[entity name]"
 user-invocable: true

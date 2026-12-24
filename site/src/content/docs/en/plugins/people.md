@@ -104,6 +104,9 @@ The files stay in your project. If more than one person is in them, do not put t
 repository. Above the number you choose, the check asks you to stop until a person who knows privacy and
 employment law has read them.
 
+`node plugins/foundry-people/scripts/check-names.mjs` refuses these files while git does not ignore them (exit 1;
+2 when git cannot say). It does not read ids or notes, so a full name or a judgement written there is not seen.
+
 ## Limits
 
 - It does not compare the level a need asks for with the work shown. A person judges that.

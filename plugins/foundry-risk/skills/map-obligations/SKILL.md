@@ -1,7 +1,7 @@
 ---
 name: map-obligations
 description: Tie each rule a business must follow (law, contract, standard) to what it does about it, who answers for it and what shows it, and list the rules with nothing behind them. Use when someone asks "which rules apply to us and are we doing something about each", before an inspection, a big customer's questionnaire or a new market, or when a law or a contract changed. Not for assessing code against a packaged law (foundry-legal compliance-scan), for due dates (the obligations calendar) or for deciding what a law requires. Not legal advice.
-allowed-tools: Read Grep Glob Bash Write Edit WebFetch WebSearch
+allowed-tools: Read Grep Glob Bash(foundry.mjs register show *) Bash(foundry.mjs register check *) Bash(foundry.mjs register example *)
 disallowed-tools: mcp__*
 argument-hint: "[law, contract or area]"
 user-invocable: true

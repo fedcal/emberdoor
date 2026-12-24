@@ -24,6 +24,7 @@ const STARTED = {
   'plugins/foundry-marketing/scripts/check-post.mjs': [],
   'plugins/foundry-marketing/scripts/check-subtitles.mjs': [],
   'plugins/foundry-marketing/scripts/check-video.mjs': [],
+  'plugins/foundry-people/scripts/check-names.mjs': [],
   'plugins/foundry-research/scripts/report-survey.mjs': [],
   'plugins/foundry-sales/scripts/check-catalogue.mjs': [],
   'plugins/foundry-sales/scripts/check-price-floor.mjs': [],

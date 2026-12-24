@@ -1,7 +1,7 @@
 ---
 name: transition-to-run
 description: Define what a running service promises (owner, hours, objectives, support path, restore runbook) and review the seven things it needs before somebody relies on it. Use before declaring a system in service, or when a system others use has no written contract. Not for writing the objectives (use define-slo), deploying, or running an incident.
-allowed-tools: Read Grep Glob Bash Write Edit
+allowed-tools: Read Grep Glob Bash(foundry.mjs register show *) Bash(foundry.mjs register check *) Bash(foundry.mjs register example *)
 user-invocable: true
 model: sonnet
 effort: medium

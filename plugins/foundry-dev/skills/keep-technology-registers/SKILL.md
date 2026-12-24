@@ -1,7 +1,7 @@
 ---
 name: keep-technology-registers
 description: Record the systems a project runs (owner, lifecycle, disposition, interfaces) and its technical debt (evidence, monthly cost, review date) in two registers that a check keeps honest. Use when somebody maintains more than one system, before modernising or retiring one, or when a shortcut is being accepted. Not for choosing a new technology (use evaluate-technology) or for one architecture decision (use write-adr).
-allowed-tools: Read Grep Glob Bash Write Edit
+allowed-tools: Read Grep Glob Bash(foundry.mjs register show *) Bash(foundry.mjs register check *) Bash(foundry.mjs register example *)
 user-invocable: true
 model: sonnet
 effort: medium
