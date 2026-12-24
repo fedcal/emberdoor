@@ -39,7 +39,9 @@ la 3.10 va bene, anche se tu esegui la 3.14. Per risolvere la segnalazione, alza
 
 Un vincolo Dart o Flutter in `pubspec.yaml` è trattato in modo diverso, perché quasi ogni progetto vi accetta
 versioni vecchie. È segnalato come finito solo quando lo sono tutte le versioni che ammette. Altrimenti la
-risposta è "non misurabile"; fissa la versione in `.fvmrc` per farla giudicare.
+risposta è "non misurabile". Per risolverla, alza i limiti inferiori alla versione stabile corrente, per esempio
+`sdk: ^3.14.0` e `flutter: ">=3.50.0"` al 24 dicembre 2026. Anche una versione fissata in `.fvmrc` viene
+giudicata, ma non risolve il vincolo.
 
 | Codice di uscita | Significato |
 |---|---|

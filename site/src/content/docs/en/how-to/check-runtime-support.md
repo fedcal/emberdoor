@@ -39,7 +39,9 @@ fine, even if you run 3.14 yourself. To clear the finding, raise the lower bound
 
 A Dart or Flutter constraint in `pubspec.yaml` is treated differently, because almost every project accepts old
 versions there. It is reported as ended only when every version it admits has ended. Otherwise the answer is
-"could not be measured"; pin the version in `.fvmrc` to have it judged.
+"could not be measured". To clear it, raise the lower bounds to the current stable release, for example
+`sdk: ^3.14.0` and `flutter: ">=3.50.0"` on 24 December 2026. A version pinned in `.fvmrc` is judged as well, but
+does not settle the constraint.
 
 | Exit code | Meaning |
 |---|---|
