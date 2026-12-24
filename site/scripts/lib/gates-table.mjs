@@ -9,7 +9,9 @@ export const DECISION = {
   secrets: { en: 'deny at `gate` and at `warn`', it: 'deny con `gate` e con `warn`' },
   'ask-write': { en: 'ask at `gate` and at `warn`', it: 'ask con `gate` e con `warn`' },
   'ask-connector': { en: 'ask at `gate` and at `warn`; deny under `scale: enterprise` without an approver', it: 'ask con `gate` e con `warn`; deny con `scale: enterprise` senza approvatore' },
-  stop: { en: 'block (strike-check: add context at `warn`)', it: 'block (strike-check: aggiunge contesto con `warn`)' },
+  stop: { en: 'block at `gate` and at `warn`', it: 'block con `gate` e con `warn`' },
+  // strike-check follows its own key, not `enforcement`.
+  'stop-strike': { en: 'by `lateralStrike`: `block` blocks, `warn` adds context', it: 'secondo `lateralStrike`: `block` blocca, `warn` aggiunge contesto' },
 };
 
 export const SWITCH = {
