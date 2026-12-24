@@ -36,6 +36,15 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
   test-first work, debugging, review and finishing a branch, and the `code-reviewer` agent. They are
   advice: the plugin registers no hook (M93, first slice).
 - Contracts `design.v1`, `plan.v2`, `debug.v1` and `review.v2`. `plan.v1` and `review.v1` are unchanged.
+- **`foundry eol check|query|list`: is a version still supported, and until when?** It reads the versions a
+  project declares and compares them with a table of 23 products, each with the vendor's own page, the day it
+  was read and an expiry of 90 days. A range is judged by its lowest version; a Dart or Flutter constraint only
+  when everything it admits has ended. Exit 0 supported, 1 out of support, 2 could not be measured. What the
+  check sees and does not judge is listed. The table and the command are in `foundry-core`, about 112 KB, so every plugin
+  asks the same one ([how-to](https://fedcal.github.io/foundry/en/how-to/check-runtime-support/)).
+- A monthly workflow reads the vendors' pages again and proposes the new table on a branch, with an issue.
+  It never writes to `main`, stops when a page no longer says what it said, and opens an issue when it fails. It
+  has not run on GitHub yet.
 
 ### Changed
 
@@ -45,6 +54,9 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
 - **Contributing and releasing under the new GitHub protections**: `CONTRIBUTING.md`, the release runbook
   and the site say that `main` takes pull requests, that release tags cannot be moved or deleted and that
   workflows from outside contributors wait for approval.
+- `stack-versions.json` is now `resolverVersion` 2: it says how to find the version of 17 more products,
+  points at the support table, and has `verifiedBy`, the CI run behind `verifiedOn`. Every earlier key is
+  kept. Both fields are `null` until the first CI run is merged.
 - **The model registry resolves `opus` and `best` to Claude Opus 5.6 and `sonnet` to Claude Sonnet 5.6**
   (Claude Code 2.1.354 and later), with the providers and plans that still get an older model. Opus 5.5
   and Sonnet 5.5 are now `legacy`. Mythos 5 and 5.1 are listed, and the replacements for Opus 4.5 and

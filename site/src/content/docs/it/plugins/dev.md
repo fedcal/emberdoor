@@ -239,13 +239,18 @@ Nessuna chiave è specifica di questo plugin. Il comportamento segue le chiavi d
 `references/stack-versions.json` è un **risolutore**, non un elenco di versioni. Non contiene
 deliberatamente alcun numero di versione: dice a un agente come leggere dai file su disco le
 versioni che il progetto usa davvero, e quale endpoint upstream interrogare per sapere "che cosa è
-attuale oggi". Il campo `verifiedOn` è `null` in questo repository, il che obbliga un agente a
-trattare ogni affermazione su una "release corrente" come ignota e a verificarla al momento prima di
-affermarla.
+attuale oggi". Il campo `verifiedOn` è una data solo quando l'ha registrata un'esecuzione della CI, e
+accanto è salvato l'indirizzo di quell'esecuzione. Finché è `null`, un agente deve trattare ogni
+affermazione su una "release corrente" come ignota e verificarla al momento.
 
 La ragione è scritta nel file: un asset di marketplace sopravvive alla release contro cui è stato
 scritto, e un numero di versione fissato e ormai vecchio è peggio di nessun numero perché è
 sbagliato con sicurezza.
+
+Quali versioni sono ancora supportate, e fino a quando, è un'altra domanda, a cui risponde `foundry eol` in
+[`foundry-core`](/foundry/it/plugins/core/#date-di-supporto): `supply-chain-guardian` lo usa
+([guida](/foundry/it/how-to/check-runtime-support/)). Un job mensile della CI rilegge le pagine dei produttori e
+registra `verifiedOn` nella stessa proposta.
 
 ## Limiti
 

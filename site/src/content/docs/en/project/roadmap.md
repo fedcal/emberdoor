@@ -27,7 +27,7 @@ This page is generated from [`ROADMAP.md`](https://github.com/fedcal/foundry/blo
 
 ## Progress
 
-87 of 1106 exit-criteria boxes are ticked (8%).
+89 of 1106 exit-criteria boxes are ticked (8%).
 
 The count follows the roadmap's own rule: every line that starts, after optional spaces, with `- [x]` or `- [ ]`, counted under the `### 5.n` heading it follows. Gate boxes belong to their section, so the milestone column is lower than the section column.
 
@@ -37,7 +37,7 @@ The count follows the roadmap's own rule: every line that starts, after optional
 | 5.3 Phase 1: Foundation | 66 | 111 | 59% | 66 / 104 |
 | 5.4 Phase 2: Business departments | 0 | 80 | 0% | 0 / 74 |
 | 5.5 Phase 3: Security and infrastructure | 0 | 38 | 0% | 0 / 33 |
-| 5.6 Phase 4: Stacks and mobile | 0 | 29 | 0% | 0 / 23 |
+| 5.6 Phase 4: Stacks and mobile | 2 | 29 | 7% | 2 / 23 |
 | 5.7 Phase 5: Standards | 0 | 61 | 0% | 0 / 53 |
 | 5.8 Phase 6: Stabilisation | 0 | 5 | 0% | 0 / 5 |
 | 5.9 Track E: real-world evidence (parallel; gates stable promotions and 1.0.0) | 1 | 9 | 11% | — |
@@ -56,7 +56,7 @@ The count follows the roadmap's own rule: every line that starts, after optional
 | 5.24 Revision 2p milestones: the first preview of the application, and what follows it (M175–M178) | 0 | 36 | 0% | 0 / 36 |
 | 5.25 Revision 2p milestones: Foundry's own mark, and every detail of an interface (M179–M180) | 0 | 14 | 0% | 0 / 14 |
 | 5.26 Revision 2p milestones: posts, images, video, games, office files, and where Foundry works (M181–M186) | 0 | 47 | 0% | 0 / 47 |
-| **All of section 5** | **87** | **1106** | **8%** | **81 / 1049** |
+| **All of section 5** | **89** | **1106** | **8%** | **83 / 1049** |
 
 ## Being worked on now
 
@@ -181,11 +181,11 @@ The P0 set, marked in the milestone headings: M92–M95, M100.
 
 ### 5.6 Phase 4: Stacks and mobile
 
-11 milestones; 0 of 23 milestone boxes ticked.
+11 milestones; 2 of 23 milestone boxes ticked.
 
 | Id | Milestone | Status | Order | Target | Depends on | GitHub |
 | --- | --- | --- | --- | --- | --- | --- |
-| <a id="m44"></a>**M44** | Stack lifecycle data | not started, 0 of 3 | current work | `0.6.7` | [M11](#m11) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M44+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m44--stack-lifecycle-data--target-067) |
+| <a id="m44"></a>**M44** | Stack lifecycle data | in progress, 2 of 3 | current work | `0.6.7` | [M11](#m11) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M44+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m44--stack-lifecycle-data--target-067) |
 | <a id="m45"></a>**M45** | React and Next.js | not started, 0 of 2 | current work | `0.6.8` | [M44](#m44) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M45+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m45--react-and-nextjs--target-068) |
 | <a id="m46"></a>**M46** | Node and TypeScript | not started, 0 of 2 | current work | `0.6.9` | [M44](#m44) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M46+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m46--node-and-typescript--target-069) |
 | <a id="m47"></a>**M47** | Go | not started, 0 of 2 | current work | `0.6.10` | [M44](#m44) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M47+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m47--go--target-0610) |

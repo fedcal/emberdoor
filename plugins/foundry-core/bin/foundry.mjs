@@ -33,6 +33,7 @@ import { listCandidates } from '../lib/corrections.mjs';
 import { ingestUsageFile, readEvents, summarizeUsage } from '../lib/usage.mjs';
 import { enabledPluginNames as enabledPluginsIn } from '../lib/plugins.mjs';
 import { packsCommand } from '../lib/packs-cli.mjs';
+import { eolCommand } from '../lib/eol-cli.mjs';
 import { gatesCommand } from '../lib/gates-report.mjs';
 import {
   loadRegistry, loadClasses, readAgentDirs, defaultAgentDirs, readSettings, auditModels, isoToday, REGISTRY_FILE, CLASSES_FILE,
@@ -71,6 +72,7 @@ const commands = {
   models,
   runbooks,
   packs: async (args) => { process.exitCode = await packsCommand(args, { root: ROOT }); },
+  eol: (args) => { process.exitCode = eolCommand(args, { root: ROOT }); },
   gates: (args) => { process.exitCode = gatesCommand(args, { root: ROOT }); },
   validateCmd,
   profile,
@@ -1064,6 +1066,11 @@ function help() {
   foundry packs show <ref>      one resolved pack as JSON [--profile <file>] [--control <id>]
   foundry packs check <ref>     run its checks[] into check-result.v1 (exit 0 clean, 1 failed,
                                 2 could-not-measure) [--control <id>] [--plugins-dir <dir>]
+  foundry eol check             is each version this project declares still supported, and until when
+                                [--root <dir>] [--only a,b] [--exclude dir,dir] [--json]
+  foundry eol query <p> <v>     the same for one product and version, for example: node 22
+  foundry eol list              the products it knows, their source and the day it was read
+                                (exit 0 supported, 1 out of support, 2 could-not-measure)
   foundry runbooks              list available runbooks
   foundry validate <id> <file>  validate a JSON artifact against a contract
   foundry profile [name]        list or apply a project profile

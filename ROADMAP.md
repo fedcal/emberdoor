@@ -159,12 +159,12 @@ follows; recount with the same rule at each release). No tick state changed in r
 | **Revision 2p · First slices of the new sectors** (§5.26, M181–M186) | 0 of 47 | 0% | added by revision 2p (D142); built in parallel, first slices only (D148), behind the preview (T45); parts are on branches that are not merged |
 | Phase 2 · Business departments | 0 of 80 | 0% | current work since D39 (revision 2f); until then it waited on the Track V gate (D24). Revision 2o added 1 box to M25, revision 2p 1 to M66 |
 | Phase 3 · Security and infrastructure | 0 of 38 | 0% | current work since D39 (revision 2f) |
-| Phase 4 · Stacks and mobile | 0 of 29 | 0% | current work since D39 (revision 2f) |
+| Phase 4 · Stacks and mobile | 2 of 29 | 7% | current work since D39 (revision 2f) |
 | Phase 5 · Standards | 0 of 61 | 0% | current work since D39 (revision 2f); M73 is in Phase 1 |
 | Phase 6 · Stabilisation | 0 of 5 | 0% | |
 | Track E · Real-world evidence | 1 of 9 | 11% | E3 met |
 | `1.0.0` | 0 of 6 | 0% | |
-| **All of §5** | 87 of 1106 | 8% | 74 of 374 at revision 2d; 74 of 558 at revision 2e; 81 of 586 once the M95 version-preflight box and M82's six boxes were ticked, recounted on 2026-12-08 81 of 730 after revision 2g added 144 boxes (8 on M110, 136 in §5.15). 81 of 762 after revision 2i: 24 boxes added to 18 milestones, 10 in §5.16, and 2 removed (M112, M132; D55). 87 of 798 after revision 2j added 26 boxes in §5.17 and revision 2k 10 in §5.18. 87 of 863 after revision 2l added 11 boxes to seven milestones and 5 in §5.19, and revision 2n 49 in §5.20. 87 of 1007 after revision 2o added 85 boxes in §5.21, 50 in §5.22, 5 in §5.23 and 4 to M25, M96 and M148. 87 of 1106 after revision 2p added 36 boxes in §5.24, 14 in §5.25, 47 in §5.26 and 1 each to M66 and M170. |
+| **All of §5** | 89 of 1106 | 8% | 74 of 374 at revision 2d; 74 of 558 at revision 2e; 81 of 586 once the M95 version-preflight box and M82's six boxes were ticked, recounted on 2026-12-08 81 of 730 after revision 2g added 144 boxes (8 on M110, 136 in §5.15). 81 of 762 after revision 2i: 24 boxes added to 18 milestones, 10 in §5.16, and 2 removed (M112, M132; D55). 87 of 798 after revision 2j added 26 boxes in §5.17 and revision 2k 10 in §5.18. 87 of 863 after revision 2l added 11 boxes to seven milestones and 5 in §5.19, and revision 2n 49 in §5.20. 87 of 1007 after revision 2o added 85 boxes in §5.21, 50 in §5.22, 5 in §5.23 and 4 to M25, M96 and M148. 87 of 1106 after revision 2p added 36 boxes in §5.24, 14 in §5.25, 47 in §5.26 and 1 each to M66 and M170. |
 
 
 ---
@@ -4177,7 +4177,7 @@ from **9 to ≥ 20**, and `verifiedOn` moving from `null` to a CI-recorded date.
   Native, Flutter/Dart, Go, .NET, Python, Kotlin, Gradle, Android (AGP, targetSdk) and iOS (Xcode,
   deployment target).
 - A scheduled CI job refreshes the upstream data and records `verifiedOn`.
-- `scripts/eol-check.mjs` compares a project's declared runtime against the table. The dated facts
+- `foundry eol check` (`foundry-core`) compares a project's declared runtime against the table. The dated facts
   seeded from research-01:
   - Node 20 EOL 2026-04-30 (B4, `high`);
   - .NET 8 and 9 end of support 2026-11-10 (B7, `high`);
@@ -4189,8 +4189,8 @@ from **9 to ≥ 20**, and `verifiedOn` moving from `null` to a CI-recorded date.
 
 - [ ] `node -p "require('./plugins/foundry-dev/references/stack-versions.json').verifiedOn"` is
       a date.
-- [ ] A `requires-python = ">=3.10"` fixture reports EOL.
-- [ ] A missing upstream snapshot exits 2.
+- [x] A `requires-python = ">=3.10"` fixture reports EOL.
+- [x] A missing upstream snapshot exits 2.
 
 **Agents:** `tech-scout`, `release-engineer`, `pipeline-engineer`.
 
