@@ -95,7 +95,7 @@ function Options({ name, labelledBy, value, options, onChange, describedBy }) {
         return (
           <View key={option.value} style={[styles.option, chosen && styles.optionChosen]}>
             <View aria-hidden style={[styles.dot, chosen && styles.dotOn]} />
-            <Text aria-hidden {...platform.semantics({ language: option.language })} style={[styles.text, styles.label, { color: colour('text-default') }]}>{option.text}</Text>
+            <Text aria-hidden {...platform.semantics({ language: option.language })} style={[styles.text, styles.label, styles.optionText, { color: colour('text-default') }]}>{option.text}</Text>
             <platform.Radio id={`${name}-${option.value}`} group={name} label={option.text} language={option.language} checked={chosen} onPick={() => onChange(option.value)} />
           </View>
         );

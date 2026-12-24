@@ -237,6 +237,27 @@ describe('a project with the file', () => {
     await field(s, 'tenant').waitFor();
   });
 
+  test('the words of a choice stay inside its frame, in both languages, also in a narrow window', async () => {
+    const size = (width, height) => s.app.evaluate(({ BrowserWindow }, [w, h]) => BrowserWindow.getAllWindows()[0].setContentSize(w, h), [width, height]);
+    for (const language of ['it', 'en']) {
+      await s.page.locator('#view-settings').click();
+      await s.page.locator(`#language-${language}`).click();
+      await s.page.locator(`html[lang=${language}]`).waitFor();
+      await s.page.locator('#view-config').click();
+      await field(s, 'tenant').waitFor();
+      for (const width of [1280, 1100, 960]) {
+        await size(width, 800);
+        await s.page.waitForFunction((w) => Math.abs(innerWidth - w) < 2, width);
+        const out = await s.page.evaluate(() => [...document.querySelectorAll('main [role=radiogroup]')].flatMap((group) => {
+          const edge = group.getBoundingClientRect().right;
+          return [...group.querySelectorAll('*')].filter((e) => e.getBoundingClientRect().right > edge + 0.5).map((e) => `${group.id}: ${e.textContent || e.id}`);
+        }));
+        assert.deepEqual(out, [], `${language} ${width}`);
+      }
+    }
+    await size(1280, 800);
+  });
+
   test('no WCAG 2.2 AA problem that a program can find, and nothing wider than the page', async () => {
     await loadAxe(s);
     const look = async (what) => {
