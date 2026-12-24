@@ -1,0 +1,18 @@
+---
+// Starlight's MarkdownContent, with the layout of the home page and of the first page of a section made here,
+// so that their Markdown stays plain (src/lib/compose.mjs).
+import Default from '@astrojs/starlight/components/MarkdownContent.astro';
+import { cards, sections } from '../lib/compose.mjs';
+import { templateOf } from '../lib/template';
+
+const template = templateOf(Astro.locals.starlightRoute);
+const html = template === 'home' || template === 'index' ? await Astro.slots.render('default') : undefined;
+---
+
+{
+  html === undefined ? (
+    <Default><slot /></Default>
+  ) : (
+    <Default><Fragment set:html={template === 'home' ? sections(html) : cards(html)} /></Default>
+  )
+}

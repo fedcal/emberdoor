@@ -13,13 +13,4 @@ const s = {
 const parts = [`v${status.version}`, `${s.released} ${status.releaseDate}`, status.preRelease ? s.pre : '', s.one, s.eval, s.roadmap(status.roadmap.ticked, status.roadmap.total)].filter(Boolean);
 ---
 
-<p class="status-line">{parts.join(' · ')}</p>
-
-<style>
-  .status-line {
-    font-family: var(--sl-font-mono);
-    font-size: var(--sl-text-sm);
-    color: var(--sl-color-gray-2);
-    margin: 0 0 1.5rem;
-  }
-</style>
+<ul class="status-line">{parts.map((part) => <li>{part}</li>)}</ul>
