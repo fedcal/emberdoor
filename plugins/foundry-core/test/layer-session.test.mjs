@@ -345,7 +345,7 @@ describe('what cannot be read or trusted holds the strict side, and is reported'
     for (const form of ['C:\\p\\.foundry\\config.local.json', 'c:/p/.foundry/CONFIG.local.json', 'C:\\p\\.foundry\\config.local.json. ', 'C:\\p\\.foundry.\\config.local.json::$DATA']) {
       assert.equal(same(form), 'c:/p/.foundry/config.local.json', form);
     }
-    assert.equal(comparableOn('linux')('/p/A.json. '), '/p/A.json. ');
+    assert.equal(comparableOn('linux')('/p/A.json. '), '/p/a.json. ', 'a trailing dot is part of the name there; names fold everywhere');
   });
 });
 

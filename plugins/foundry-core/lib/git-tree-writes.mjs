@@ -22,10 +22,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { STATE_DIR, gitEnv, repositoryOf } from './config-layers.mjs';
+import { foldName } from './fold-name.mjs';
 import { GIT_EXCLUDE, isAbsolute, isOption, toPosix } from './shell-tokens.mjs';
 
 const GIT_TIMEOUT_MS = 2000;
-const FOLDS_CASE = process.platform === 'darwin' || process.platform === 'win32';
 // Variables and options that point git at another repository, index or work tree.
 const ELSEWHERE_ENV = /^GIT_(?:DIR|WORK_TREE|INDEX_FILE|OBJECT_DIRECTORY|ALTERNATE_OBJECT_DIRECTORIES|COMMON_DIR|NAMESPACE)$/;
 const ELSEWHERE_OPTION = /^(?:-c|--git-dir|--work-tree|--namespace|--super-prefix|--exec-path|--config-env)(?:=|$)/;
@@ -160,7 +160,8 @@ function matches(p, rel) {
   let pattern = toPosix(p.pattern).replace(/\/+$/, '');
   if (!p.top) pattern = path.posix.normalize(pattern || '.');
   if (pattern === '.' || pattern === '') return rel !== '..' && !rel.startsWith('../');
-  const fold = (s) => (p.icase || FOLDS_CASE ? s.toLowerCase() : s);
+  // Git itself compares names exactly: an exclusion counts only when it does so too.
+  const fold = (s) => (p.icase || !p.exclude ? foldName(s) : s);
   const [pat, name] = [fold(pattern), fold(rel)];
   if (p.literal || !/[*?[]/.test(pat)) return name === pat || name.startsWith(`${pat}/`);
   const re = globRegex(pat, p.glob ? 'glob' : 'any');

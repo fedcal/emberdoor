@@ -31,6 +31,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { foldName } from './fold-name.mjs';
 import { LOCKS_KEY, getKey, hasKey, withKey, compareStrictness, looser } from './config-keys.mjs';
 
 export const STATE_DIR = '.foundry';
@@ -121,14 +122,14 @@ export function gatedLayerFiles({ env = process.env, platform = process.platform
   };
 }
 
-// Case-insensitive volumes are the default on macOS and Windows (lib/write-rules.mjs, FOLD_CASE).
+// A volume that folds names is the default on macOS and Windows and can be mounted on Linux, so
+// names are folded on every platform (lib/fold-name.mjs): that only adds to what is protected.
 // Windows also drops the dots and spaces that end a name, and `name::$DATA` is the file `name`.
 const windowsName = (part) => (/^[A-Za-z]:$|^\.{1,2}$/.test(part) ? part : part.replace(/:.*$/, '').replace(/[. ]+$/, ''));
-/** A path as the gates compare it: forward slashes, no trailing slash, case folded where the volume folds. */
+/** A path as the gates compare it: forward slashes, no trailing slash, names folded. */
 export const comparableOn = (platform) => (p) => {
   const s = String(p).replace(/\\/g, '/').replace(/\/+$/, '');
-  if (platform === 'win32') return s.split('/').map(windowsName).join('/').toLowerCase();
-  return platform === 'darwin' ? s.toLowerCase() : s;
+  return foldName(platform === 'win32' ? s.split('/').map(windowsName).join('/') : s);
 };
 export const comparable = comparableOn(process.platform);
 
@@ -158,7 +159,7 @@ export function landing(abs) {
 
 const identity = (file) => {
   try {
-    const s = fs.statSync(file);
+    const s = fs.statSync(file, { bigint: true });
     return s.ino ? `${s.dev}:${s.ino}` : null;
   } catch { return null; }
 };
@@ -243,12 +244,14 @@ export const gitEnv = () => Object.fromEntries(Object.entries(process.env).filte
  * (maintainer decision 2026-12-08). git is started only when the file exists.
  *
  * Tracked means in the index or in the last commit, so taking it out of the index alone changes
- * nothing, and in any spelling that differs by case, which is the same file on macOS and Windows.
+ * nothing, and under any name that opens the same file: what git tracks beside the local file is
+ * listed and compared by foldName() and by device and inode, because git itself folds ASCII only.
  * The repository asked is the one around the real `.foundry/`, which for a submodule is the
  * submodule. Everything that leaves a doubt is "unknown", and the file is not read: a `.foundry`
  * that is a symbolic link, and any failure of git inside a repository. Outside one nothing can be
  * tracked.
  */
+const MAX_LISTING = 256 * 1024 * 1024;
 export function localFileTracked(projectDir) {
   const base = path.join(projectDir, STATE_DIR);
   let real;
@@ -258,12 +261,30 @@ export function localFileTracked(projectDir) {
   } catch { return 'unknown'; }
   const top = repositoryOf(real);
   if (!top) return 'untracked';
-  const spec = `:(top,icase,literal)${path.relative(top, path.join(real, LOCAL_FILE)).split(path.sep).join('/')}`;
-  const ask = (...extra) => spawnSync('git', ['-C', top, 'ls-files', '-z', '--full-name', ...extra, '--', spec], { encoding: 'utf8', timeout: 5000, windowsHide: true, env: gitEnv(), stdio: ['ignore', 'pipe', 'ignore'] });
+  const local = path.relative(top, path.join(real, LOCAL_FILE)).split(path.sep).join('/');
+  // Every tracked file as deep as the local one, whatever its name.
+  const spec = `:(top,glob)${local.split('/').map(() => '*').join('/')}`;
+  const ask = (...extra) => spawnSync('git', ['-C', top, 'ls-files', '-z', '--full-name', ...extra, '--', spec], { encoding: 'utf8', timeout: 5000, maxBuffer: MAX_LISTING, windowsHide: true, env: gitEnv(), stdio: ['ignore', 'pipe', 'ignore'] });
   let r = ask('--with-tree=HEAD');
   if (!r.error && r.status !== 0) r = ask(); // a repository with no commit yet has no HEAD
   if (r.error || r.status !== 0) return 'unknown';
-  return r.stdout ? 'tracked' : 'untracked';
+  const id = identity(path.join(real, LOCAL_FILE));
+  const stateDir = identity(real);
+  const beside = new Map(); // each tracked directory, and whether it is the real `.foundry/`
+  const isBeside = (dir) => { if (!beside.has(dir)) beside.set(dir, stateDir !== null && identity(path.join(top, dir)) === stateDir); return beside.get(dir); };
+  const same = (name) => foldName(name) === foldName(local)
+    || (id !== null && isBeside(path.posix.dirname(name)) && identity(path.join(top, name)) === id);
+  return r.stdout.split('\0').filter(Boolean).some(same) ? 'tracked' : 'untracked';
+}
+
+/** The name `dir` lists for the file that opens as `name`, or null when it lists none. */
+function nameOnDisk(dir, name) {
+  try {
+    const all = fs.readdirSync(dir);
+    if (all.includes(name)) return name;
+    const id = identity(path.join(dir, name));
+    return all.find((n) => foldName(n) === foldName(name) || (id !== null && identity(path.join(dir, n)) === id)) ?? null;
+  } catch { return null; }
 }
 
 function readLayerFile(file, { followLinks }) {
@@ -278,7 +299,7 @@ function readLayerFile(file, { followLinks }) {
   try {
     const bytes = fs.readFileSync(file);
     digest = crypto.createHash('sha256').update(bytes).digest('hex');
-    raw = JSON.parse(bytes.toString('utf8'));
+    raw = JSON.parse(bytes.toString('utf8').replace(/^\ufeff/, '')); // some editors start a file with a byte order mark
   } catch (err) {
     if (err.code === 'ENOENT') return { state: stat.isSymbolicLink() ? 'unreadable' : 'absent', reason: 'is a link to a file that does not exist' };
     return { state: 'unreadable', reason: err instanceof SyntaxError ? 'is not valid JSON' : `cannot be read (${err.code})` };
@@ -311,8 +332,10 @@ export function loadPersonalLayers({ projectDir = null, env = process.env, platf
     let entry = { layer: 'local', label: LOCAL_FILE, file, ...readLayerFile(file, { followLinks: false }) };
     if (entry.state !== 'absent') {
       const answer = tracked(projectDir);
+      const spelled = nameOnDisk(path.join(projectDir, STATE_DIR), LOCAL_FILE);
       if (answer === 'tracked') entry = { layer: 'local', label: LOCAL_FILE, file, state: 'ignored', tracked: true, reason: `is tracked by git, so it is not read: a local file belongs to one person. Read it first: its values came with the repository. If they are yours, run \`git rm --cached ${STATE_DIR}/${LOCAL_FILE}\` and commit; if not, delete it` };
       else if (answer === 'unknown') entry = { layer: 'local', label: LOCAL_FILE, file, state: 'ignored', tracked: null, reason: `is not read: git could not say whether it is tracked, or ${STATE_DIR} is a symbolic link` };
+      else if (spelled !== LOCAL_FILE) entry = { layer: 'local', label: LOCAL_FILE, file, state: 'ignored', tracked: null, reason: `is not read: the file in ${STATE_DIR} has another name that this file system treats as the same. Rename it to ${LOCAL_FILE} if it is yours` };
     }
     out.push(entry);
   }

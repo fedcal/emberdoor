@@ -17,6 +17,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { comparable } from './config-layers.mjs';
+import { foldName, plainLetters } from './fold-name.mjs';
 import { optionValues, tarFile, toPosix } from './shell-tokens.mjs';
 
 export const MAX_ARCHIVE_BYTES = 16 * 1024 * 1024;
@@ -58,8 +59,9 @@ export function archivePlaces(file, dest, places) {
   if (bytes[0] === 0x1f && bytes[1] === 0x8b) {
     try { bytes = zlib.gunzipSync(bytes, { maxOutputLength: MAX_UNPACKED_BYTES }); } catch { return false; }
   }
-  const text = bytes.toString('latin1').toLowerCase();
-  return wanted.some((rel) => text.includes(rel.toLowerCase()));
+  // As bytes, and as text in which a look-alike letter reads as the plain one.
+  const texts = [bytes.toString('latin1').toLowerCase(), plainLetters(bytes.toString('utf8')).toLowerCase()];
+  return wanted.some((rel) => texts.some((text) => text.includes(rel.toLowerCase())));
 }
 
 const PATCH_PATH = /^(?:\+\+\+|rename to|copy to) "?([^"\t\r\n]+)/gm;
@@ -68,9 +70,9 @@ const PATCH_PATH = /^(?:\+\+\+|rename to|copy to) "?([^"\t\r\n]+)/gm;
 export function patchPlaces(file, dest, places, strip) {
   const bytes = readCapped(file, MAX_PATCH_BYTES);
   if (!bytes) return false;
-  const wanted = places.map((p) => below(dest, p)).filter((rel) => rel !== null).map((rel) => rel.toLowerCase());
+  const wanted = places.map((p) => below(dest, p)).filter((rel) => rel !== null).map(foldName);
   for (const m of bytes.toString('utf8').matchAll(PATCH_PATH)) {
-    const raw = m[1].trim().toLowerCase();
+    const raw = foldName(m[1].trim());
     const named = strip === null ? raw : raw.split('/').slice(m[0].startsWith('+++') ? strip : Math.max(0, strip - 1)).join('/');
     if (wanted.some((rel) => named === rel || (strip === null && raw.endsWith(`/${rel}`)))) return true;
   }
