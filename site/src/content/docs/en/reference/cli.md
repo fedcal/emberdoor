@@ -55,8 +55,22 @@ foundry — Foundry for Claude Code
                                 [--agents <dir>]... [--registry <file>] [--classes <file>] [--scales <file>]
                                 [--today YYYY-MM-DD] [--json]
   foundry gates report          count blocked, escalated and overridden gate events per built-in gate id
+  foundry bench hooks [--n 50] [--out f [--force]]  time every hook, print p50/p95/max (measured and published, no budget)
+  foundry bench compare <a> <b>   exit 1 when a hook's p95 grew past the threshold (local tool, not a CI gate)
+  foundry bench noise <runs...>   spread across runs of the same code; rejects a tighter --threshold
+  foundry gates corpus          run the benign corpus through guard-bash: false-block rate per gate, with its denominator
+  foundry gates report --labels <file> [--labels <file2>]
+                                precision per gate with Wilson intervals from human labels; kappa with two labellers
                                 from the local metrics log: counts and ids only, nothing is transmitted
                                 (exit 0 measured, 2 could-not-measure) [--json]
+  foundry transcript stats <file>     measure a session transcript before reading it: counts and line numbers, <= 2000 characters
+  foundry transcript slice <file> <from> [<to>]
+                                print the text of up to 50 records, redacted (some credentials may
+                                still print) and bounded by diagnose.maxFieldChars
+  foundry transcript diagnose <file> [--excerpts] [--json] [--out <file>]
+                                cited diagnosis of one session (review.v1 with --json), local only: no transcript
+                                text unless --excerpts, where some credentials may still print;
+                                --out needs "diagnose": { "export": true } (exit 0 produced, 2 could-not-measure)
   foundry packs [list]          every pack the kernel loader reads from enabled plugins
   foundry packs show <ref>      one resolved pack as JSON [--profile <file>] [--control <id>]
   foundry packs check <ref>     run its checks[] into check-result.v1 (exit 0 clean, 1 failed,
@@ -154,7 +168,7 @@ $ foundry doctor
   ok   0 runbooks, all mutating ones document rollback
   ok   no expired gate overrides still in the file
   ok   no blackboard artifacts to validate (0 checked — nothing was measured)
-  ok   hook integrity: match (foundry-core: 44 files, 17 entries)
+  ok   hook integrity: match (foundry-core: 45 files, 18 entries)
   ok   MCP server "foundry" answers: 9 tools
          memory_search, memory_write, memory_index, runbook_list, runbook_get, contract_validate, blackboard_write, blackboard_read, token_report
   ok   connector tiers: Tier 1 available through 1 healthy server(s); 0 Tier 2 tool(s), each gated with ask
@@ -332,6 +346,9 @@ other                        1          1              0
 total                        4          2              1
 
 gate events: 7
+warned: 1
+  read-before-write: 1
+auto-mode classifier denied: 1, approved: 0, timeout: 0
 malformed lines: 1
 other: gate events whose id is not a built-in Foundry gate id. The id is never printed.
 ```
@@ -342,12 +359,14 @@ The output is built from an allow-list; it is not the log with fields removed.
 | Part of the output | Where it comes from |
 |---|---|
 | a row per gate | the event's `gate`, only when it is one of Foundry's built-in gate ids: the `guard-bash` rule ids and `command-too-long`, `secret:<id>` for each credential shape of the write gate, `foundry-config`, `protected-path`, `read-before-write`, `connector`, `connector-approver`, `verify-before-claiming`, `unreadable-input` and `growth-claim-substantiation`. A gate that never fired has no row |
-| `blocked`, `escalated`, `override-used` | the event's `kind`: `gate_blocked`, `gate_escalated`, `gate_override_used`. No other kind is read |
+| `blocked`, `escalated`, `override-used` | the event's `kind`: `gate_blocked`, `gate_escalated`, `gate_override_used` |
 | `other` | gate events whose `gate` is anything else: a rule name Foundry does not ship, a value that is not an id at all. They are counted; the value is never printed |
 | `total`, `gate events` | sums of the rows |
+| `warned` | `gate_warned` events: a gate that warned and let the call through, one line per built-in gate id. Not part of `gate events` |
+| `auto-mode classifier` | `gate_decision` events, by their `decision`: `denied`, `approved` or `timeout`. The decision was Claude Code's, not a gate's |
 | `malformed lines` | lines that are not a JSON object. They are counted and never printed |
 
-**What it never prints.** Those two fields are the only ones the command reads from an event, so
+**What it never prints.** Those fields (`kind`, `gate`, `decision`) are the only ones the command reads from an event, so
 nothing else an event carries can reach the output: not the file path (`file`), the tool or MCP
 server name (`tool`), the override reason (`reason`), the skill, agent or search query (`skill`,
 `agent`, `query`), the command text, or the timestamp (`ts`). The report has no date and no time,
@@ -369,7 +388,13 @@ reach your terminal, because no text from the log is ever echoed.
   "other": { "blocked": 0, "escalated": 0, "overrideUsed": 0 },
   "totals": { "blocked": 2, "escalated": 0, "overrideUsed": 1 },
   "gateEvents": 3,
-  "malformedLines": 0
+  "malformedLines": 0,
+  "warned": {
+    "total": 1,
+    "rules": [{ "id": "read-before-write", "warned": 1 }],
+    "other": 0
+  },
+  "classifierDecisions": { "denied": 1, "approved": 0, "timeout": 0 }
 }
 ```
 
@@ -386,6 +411,61 @@ by a hook, so a log edited by hand yields whatever it contains. A count says how
 fired, not what it fired on. The log is local to one project and one machine, and
 `.foundry/metrics/` is gitignored by `foundry init`. Read the output before you paste it; it is
 short enough to check by eye.
+
+## `foundry transcript`
+
+```
+foundry transcript stats <file>
+foundry transcript slice <file> <from> [<to>]
+foundry transcript diagnose <file> [--excerpts] [--json] [--out <file>]
+```
+
+Reads one local Claude Code transcript. The command transmits nothing; text that Claude reads with `slice` or
+`--excerpts` enters its context and goes to the model.
+
+**`stats` and `diagnose` print no text of the transcript.** They print line references, names from
+closed lists, and numbers:
+
+```
+2. [high] first-failing-step: The first failing tool call is Bash running cd, npm (call at line 1, result at line 2). Computed from the result: error class test-failure, exit code 1, 3 lines, 29 characters, 4.0 s after the call.
+   cite: transcript.jsonl:1, transcript.jsonl:2
+```
+
+| Printed | Where it comes from |
+|---|---|
+| file name | the name, when it is the UUID Claude Code gives a transcript; otherwise `transcript.jsonl` |
+| tool | a built-in Claude Code tool; `other (MCP)` for a tool of an MCP server; `other` for anything else |
+| program | the first word of each part of a shell command, when it is in a closed list; otherwise `other`. Never an argument |
+| error class | one of a closed list, chosen by keywords. A hint, not a judgement |
+| exit code, sizes, seconds, tokens, counts, compactions | numbers |
+| guard rule | a built-in gate id |
+
+When a call reads as refused or interrupted, or its failure matches no known class, the recovery step never
+proposes to run it again. **Not verified:** the wordings of a refusal come from the public documentation, a bug
+report and, for some, only from knowledge of the product. They were not checked against captured sessions; the
+`diagnose-session` skill lists which is which. How close a session came to the context window is listed as not
+measured, because a transcript does not say how large the window is.
+
+**`slice` and `diagnose --excerpts` print text.** It is redacted, and **redacted does not mean safe**: a
+redactor finds the shapes it knows.
+
+| Made-up credentials | Still printed with `--excerpts` |
+|---|---|
+| Never used to test or tune it, chosen by its author | 7 of 52 |
+| Never used to test or tune it, chosen by an independent reviewer | 10 of 24 |
+| Used to build it: a reviewer's cases | 1 of 136 |
+
+Both commands start with a warning, and `--json` carries it in `summary` and `metrics.excerpts`, before the findings. Read the output before
+you share it. What still prints includes a value with no name beside it, a plain word after "the password
+is", and a name in another language.
+
+`--out` writes a file only when `diagnose.export` is `true` in the configuration, and never replaces one. The file is readable by its owner only (not enforced on Windows).
+
+| Exit | Meaning |
+|---|---|
+| `0` | produced |
+| `1` | usage error |
+| `2` | could not measure: unreadable or over-size file, no JSON line, export off, or the finished output still matched a credential check |
 
 ## `foundry packs`
 

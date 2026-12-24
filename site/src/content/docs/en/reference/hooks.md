@@ -7,7 +7,7 @@ last_reviewed: "2026-12-24"
 ---
 
 <!-- gen:summary -->
-`foundry-core` registers 14 hook scripts on 11 events in `plugins/foundry-core/hooks/hooks.json`, in 17 entries (`guard-bash.mjs` is registered four times: `Bash` and `PowerShell`, each on `PreToolUse` and `PreSkillShellCommand`). Every entry that sets `onFailure: "block"` is a gate: `guard-bash.mjs`, `guard-write.mjs`, `connector-gate.mjs`.
+`foundry-core` registers 15 hook scripts on 12 events in `plugins/foundry-core/hooks/hooks.json`, in 18 entries (`guard-bash.mjs` is registered four times: `Bash` and `PowerShell`, each on `PreToolUse` and `PreSkillShellCommand`). Every entry that sets `onFailure: "block"` is a gate: `guard-bash.mjs`, `guard-write.mjs`, `connector-gate.mjs`.
 <!-- /gen:summary -->
 
 All entries use hook *exec form* (`command` + `args`, never a shell pipeline), so they run unmodified on Linux, macOS and Windows.
@@ -38,6 +38,7 @@ metric.
 | `PreCompact` | all | `precompact-persist.mjs` | 20 s | — |
 | `SessionEnd` | all | `session-end.mjs` | 5 s | — |
 | `PostModelSwitch` | all | `model-switch.mjs` | 5 s | — |
+| `PermissionDenied` | all | `permission-denied.mjs` | 10 s | — |
 <!-- /gen:events -->
 
 Every guard reads `.foundry/config.json`. When `enforcement` is `off`, every guard returns no
@@ -395,6 +396,17 @@ convenience. What that means in practice for worktrees is in
 
 Paths are relative to the project root. "Metric" means one line appended to `.foundry/metrics/events.jsonl`
 (gitignored, rolled to `events.1.jsonl` at its size cap); a metric write never fails a hook.
+
+**Names in the log.** A name (tool, agent, skill, session, wave, workflow, model) is stored whole or as `other`:
+
+| Field | Stored whole | Becomes `other` |
+|---|---|---|
+| tool, agent, skill, plugin, session, tool-use id, wave, workflow | up to 128 letters, digits, `.`, `_`, `:`, `-`; also `@scope/name` | an e-mail address, a path, an encoded project folder (`-Users-anna-prj`), text with spaces, and `team/reviewer`, which looks exactly like `Users/anna` |
+| model | the same characters, `anthropic/claude-…`, `claude-…@<date>`, and a `[1m]` at the end | an e-mail address, a path, and `vendor/model` for any other vendor |
+
+`foundry usage` keeps a refused model as `other`, so its totals by model add up; any other refused name is left out of
+the usage event. A pattern cannot recognise an address or a folder already written with allowed characters, such as
+`anna.rossi` or `mcp__gmail_anna_example_com__send`: those are stored. A `memory_search` event stores its query as typed.
 
 | Script | Reads | Writes |
 |---|---|---|

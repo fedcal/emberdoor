@@ -46,8 +46,22 @@ foundry — Foundry for Claude Code
                                 [--agents <dir>]... [--registry <file>] [--classes <file>] [--scales <file>]
                                 [--today YYYY-MM-DD] [--json]
   foundry gates report          count blocked, escalated and overridden gate events per built-in gate id
+  foundry bench hooks [--n 50] [--out f [--force]]  time every hook, print p50/p95/max (measured and published, no budget)
+  foundry bench compare <a> <b>   exit 1 when a hook's p95 grew past the threshold (local tool, not a CI gate)
+  foundry bench noise <runs...>   spread across runs of the same code; rejects a tighter --threshold
+  foundry gates corpus          run the benign corpus through guard-bash: false-block rate per gate, with its denominator
+  foundry gates report --labels <file> [--labels <file2>]
+                                precision per gate with Wilson intervals from human labels; kappa with two labellers
                                 from the local metrics log: counts and ids only, nothing is transmitted
                                 (exit 0 measured, 2 could-not-measure) [--json]
+  foundry transcript stats <file>     measure a session transcript before reading it: counts and line numbers, <= 2000 characters
+  foundry transcript slice <file> <from> [<to>]
+                                print the text of up to 50 records, redacted (some credentials may
+                                still print) and bounded by diagnose.maxFieldChars
+  foundry transcript diagnose <file> [--excerpts] [--json] [--out <file>]
+                                cited diagnosis of one session (review.v1 with --json), local only: no transcript
+                                text unless --excerpts, where some credentials may still print;
+                                --out needs "diagnose": { "export": true } (exit 0 produced, 2 could-not-measure)
   foundry packs [list]          every pack the kernel loader reads from enabled plugins
   foundry packs show <ref>      one resolved pack as JSON [--profile <file>] [--control <id>]
   foundry packs check <ref>     run its checks[] into check-result.v1 (exit 0 clean, 1 failed,
@@ -143,7 +157,7 @@ $ foundry doctor
   ok   0 runbooks, all mutating ones document rollback
   ok   no expired gate overrides still in the file
   ok   no blackboard artifacts to validate (0 checked — nothing was measured)
-  ok   hook integrity: match (foundry-core: 44 files, 17 entries)
+  ok   hook integrity: match (foundry-core: 45 files, 18 entries)
   ok   MCP server "foundry" answers: 9 tools
          memory_search, memory_write, memory_index, runbook_list, runbook_get, contract_validate, blackboard_write, blackboard_read, token_report
   ok   connector tiers: Tier 1 available through 1 healthy server(s); 0 Tier 2 tool(s), each gated with ask
@@ -323,6 +337,9 @@ other                        1          1              0
 total                        4          2              1
 
 gate events: 7
+warned: 1
+  read-before-write: 1
+auto-mode classifier denied: 1, approved: 0, timeout: 0
 malformed lines: 1
 other: gate events whose id is not a built-in Foundry gate id. The id is never printed.
 ```
@@ -333,12 +350,14 @@ interi. L'output è costruito da una lista di ciò che è ammesso; non è il log
 | Parte dell'output | Da dove viene |
 |---|---|
 | una riga per gate | il campo `gate` dell'evento, solo quando è uno degli id di gate integrati in Foundry: gli id delle regole di `guard-bash` e `command-too-long`, `secret:<id>` per ogni forma di credenziale del gate di scrittura, `foundry-config`, `protected-path`, `read-before-write`, `connector`, `connector-approver`, `verify-before-claiming`, `unreadable-input` e `growth-claim-substantiation`. Un gate che non è mai scattato non ha riga |
-| `blocked`, `escalated`, `override-used` | il campo `kind` dell'evento: `gate_blocked`, `gate_escalated`, `gate_override_used`. Nessun altro tipo viene letto |
+| `blocked`, `escalated`, `override-used` | il campo `kind` dell'evento: `gate_blocked`, `gate_escalated`, `gate_override_used` |
 | `other` | gli eventi di gate il cui `gate` è qualsiasi altra cosa: il nome di una regola che Foundry non distribuisce, un valore che non è affatto un id. Vengono contati; il valore non viene mai stampato |
 | `total`, `gate events` | somme delle righe |
+| `warned` | gli eventi `gate_warned`: un gate che ha avvisato e ha lasciato passare la chiamata, una riga per id di gate integrato. Non fanno parte di `gate events` |
+| `auto-mode classifier` | gli eventi `gate_decision`, secondo il loro `decision`: `denied`, `approved` o `timeout`. La decisione è di Claude Code, non di un gate |
 | `malformed lines` | le righe che non sono un oggetto JSON. Vengono contate e mai stampate |
 
-**Che cosa non stampa mai.** Quei due campi sono gli unici che il comando legge da un evento, quindi
+**Che cosa non stampa mai.** Quei campi (`kind`, `gate`, `decision`) sono gli unici che il comando legge da un evento, quindi
 nient'altro di ciò che un evento contiene può arrivare all'output: né il percorso del file (`file`),
 né il nome dello strumento o del server MCP (`tool`), né il motivo dell'override (`reason`), né la
 skill, l'agente o la query di ricerca (`skill`, `agent`, `query`), né il testo del comando, né la
@@ -362,7 +381,13 @@ mai riprodotto.
   "other": { "blocked": 0, "escalated": 0, "overrideUsed": 0 },
   "totals": { "blocked": 2, "escalated": 0, "overrideUsed": 1 },
   "gateEvents": 3,
-  "malformedLines": 0
+  "malformedLines": 0,
+  "warned": {
+    "total": 1,
+    "rules": [{ "id": "read-before-write", "warned": 1 }],
+    "other": 0
+  },
+  "classifierDecisions": { "denied": 1, "approved": 0, "timeout": 0 }
 }
 ```
 
@@ -380,6 +405,62 @@ scritto da un hook, quindi un log modificato a mano restituisce quello che conti
 dice quante volte un gate è scattato, non su che cosa. Il log è locale a un progetto e a una
 macchina, e `.foundry/metrics/` è messo in `.gitignore` da `foundry init`. Leggi l'output prima di
 incollarlo: è abbastanza breve da controllarlo a occhio.
+
+## `foundry transcript`
+
+```
+foundry transcript stats <file>
+foundry transcript slice <file> <from> [<to>]
+foundry transcript diagnose <file> [--excerpts] [--json] [--out <file>]
+```
+
+Legge una trascrizione locale di Claude Code. Il comando non trasmette nulla; il testo che Claude legge con
+`slice` o `--excerpts` entra però nel suo contesto e arriva al modello.
+
+**`stats` e `diagnose` non stampano testo della trascrizione.** Stampano riferimenti a righe, nomi presi da
+elenchi chiusi e numeri:
+
+```
+2. [high] first-failing-step: The first failing tool call is Bash running cd, npm (call at line 1, result at line 2). Computed from the result: error class test-failure, exit code 1, 3 lines, 29 characters, 4.0 s after the call.
+   cite: transcript.jsonl:1, transcript.jsonl:2
+```
+
+| Che cosa stampa | Da dove viene |
+|---|---|
+| nome del file | il nome, quando è l'UUID che Claude Code dà a una trascrizione; altrimenti `transcript.jsonl` |
+| strumento | uno strumento integrato di Claude Code; `other (MCP)` per lo strumento di un server MCP; `other` per tutto il resto |
+| programma | la prima parola di ogni parte di un comando di shell, quando è in un elenco chiuso; altrimenti `other`. Mai un argomento |
+| classe di errore | una voce di un elenco chiuso, scelta per parole chiave. È un indizio, non un giudizio |
+| codice di uscita, dimensioni, secondi, token, conteggi, compattazioni | numeri |
+| regola di guardia | l'id di un gate integrato |
+
+Quando una chiamata risulta rifiutata o interrotta, o il suo errore non rientra in nessuna classe nota, il passo di
+recupero non propone mai di ripeterla. **Non verificato:** le formule di un rifiuto vengono dalla documentazione
+pubblica, da una segnalazione di bug e, in alcuni casi, solo dalla conoscenza del prodotto. Non sono state
+confrontate con sessioni registrate; la skill `diagnose-session` indica l'origine di ciascuna. Quanto una sessione si
+sia avvicinata al limite del contesto è elencato tra le cose non misurate, perché la trascrizione non dice quanto
+è grande la finestra.
+
+**`slice` e `diagnose --excerpts` stampano testo.** Il testo passa da un redattore che oscura le credenziali, ma
+**oscurato non vuol dire sicuro**: il redattore trova le forme che conosce.
+
+| Credenziali inventate | Ancora stampate con `--excerpts` |
+|---|---|
+| Mai usate per provarlo o correggerlo, scelte dal suo autore | 7 su 52 |
+| Mai usate per provarlo o correggerlo, scelte da un revisore indipendente | 10 su 24 |
+| Usate per costruirlo: i casi di un revisore | 1 su 136 |
+
+I due comandi iniziano con un avviso, e `--json` lo riporta in `summary` e in `metrics.excerpts`, prima dei risultati. Leggi l'output prima di
+condividerlo. Può ancora comparire un valore senza un nome accanto, una parola comune dopo «the password is»
+o un nome in un'altra lingua.
+
+`--out` scrive un file solo quando `diagnose.export` è `true` nella configurazione, e non ne sostituisce mai uno. Il file è leggibile solo dal proprietario (su Windows non è garantito).
+
+| Uscita | Significato |
+|---|---|
+| `0` | prodotto |
+| `1` | errore d'uso |
+| `2` | impossibile misurare: file illeggibile o troppo grande, nessuna riga JSON, esportazione disattivata, oppure l'output finito corrispondeva ancora a un controllo sulle credenziali |
 
 ## `foundry packs`
 

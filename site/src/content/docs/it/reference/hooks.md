@@ -7,7 +7,7 @@ last_reviewed: "2026-12-24"
 ---
 
 <!-- gen:summary -->
-`foundry-core` registra 14 script di hook su 11 eventi in `plugins/foundry-core/hooks/hooks.json`, in 17 voci (`guard-bash.mjs` è registrato quattro volte: `Bash` e `PowerShell`, ciascuno su `PreToolUse` e `PreSkillShellCommand`). Ogni voce che imposta `onFailure: "block"` è un gate: `guard-bash.mjs`, `guard-write.mjs`, `connector-gate.mjs`.
+`foundry-core` registra 15 script di hook su 12 eventi in `plugins/foundry-core/hooks/hooks.json`, in 18 voci (`guard-bash.mjs` è registrato quattro volte: `Bash` e `PowerShell`, ciascuno su `PreToolUse` e `PreSkillShellCommand`). Ogni voce che imposta `onFailure: "block"` è un gate: `guard-bash.mjs`, `guard-write.mjs`, `connector-gate.mjs`.
 <!-- /gen:summary -->
 
 Tutte le voci usano la *forma exec* degli hook (`command` + `args`, mai una pipeline di shell), così girano senza modifiche su Linux, macOS e Windows.
@@ -38,6 +38,7 @@ registrano una metrica.
 | `PreCompact` | tutti | `precompact-persist.mjs` | 20 s | — |
 | `SessionEnd` | tutti | `session-end.mjs` | 5 s | — |
 | `PostModelSwitch` | tutti | `model-switch.mjs` | 5 s | — |
+| `PermissionDenied` | tutti | `permission-denied.mjs` | 10 s | — |
 <!-- /gen:events -->
 
 Ogni guardia legge `.foundry/config.json`. Quando `enforcement` è `off`, ogni guardia restituisce
@@ -400,6 +401,18 @@ stampa nulla. Non afferma nulla sulla cache del prompt.
 I percorsi sono relativi alla radice del progetto. "Metrica" significa una riga aggiunta a
 `.foundry/metrics/events.jsonl` (ignorato da git, ruotato in `events.1.jsonl` al limite di dimensione); la
 scrittura di una metrica non fa mai fallire un hook.
+
+**I nomi nel registro.** Un nome (strumento, agente, skill, sessione, ondata, workflow, modello) è salvato intero oppure come `other`:
+
+| Campo | Salvato intero | Diventa `other` |
+|---|---|---|
+| strumento, agente, skill, plugin, sessione, id di chiamata, ondata, workflow | fino a 128 lettere, cifre, `.`, `_`, `:`, `-`; anche `@scope/nome` | un indirizzo e-mail, un percorso, una cartella di progetto codificata (`-Users-anna-prj`), un testo con spazi, e `team/reviewer`, che è identico nella forma a `Users/anna` |
+| modello | gli stessi caratteri, `anthropic/claude-…`, `claude-…@<data>`, e `[1m]` alla fine | un indirizzo e-mail, un percorso, e `vendor/model` per qualsiasi altro fornitore |
+
+`foundry usage` conserva un modello rifiutato come `other`, così i totali per modello tornano; ogni altro nome rifiutato
+manca dall'evento di utilizzo. Un'espressione regolare non riconosce un indirizzo o una cartella già scritti con i
+caratteri ammessi, come `anna.rossi` o `mcp__gmail_anna_example_com__send`: quelli vengono salvati. Un evento
+`memory_search` salva la ricerca così come è stata scritta.
 
 | Script | Legge | Scrive |
 |---|---|---|

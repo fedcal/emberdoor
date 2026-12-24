@@ -48,7 +48,8 @@ detection, the completion-claim check, the subagent firewall and the connector g
    entry whose date is before today is expired and not honoured, and `foundry doctor` fails with
    `no expired gate overrides still in the file`.
 3. Rerun the blocked command. The gate lets it through. For a Bash rule it also records a
-   `gate_override_used` event in `.foundry/metrics/events.jsonl`.
+   `gate_override_used` event in `.foundry/metrics/events.jsonl`, with the length and a hash of
+   your reason, never its text.
 4. Delete the entry when you are done. Nested projects: the override must be active in every
    `.foundry/` directory between the working directory and the top of the policy chain, so an
    override in the inner project alone does not release a gate the outer project enforces.

@@ -9,6 +9,7 @@
   "foundry-business:review-decisions": "--root . --on 2026-12-08",
   "foundry-core:audit-agent-surface": "--scope project --json",
   "foundry-core:contracts": "validate adr.v1 .foundry/blackboard/w1/solution-architect.json",
+  "foundry-core:diagnose-session": "~/.claude/projects/my-project/session.jsonl --json",
   "foundry-core:foundry-init": "angular-spring-enterprise",
   "foundry-core:handoff": "",
   "foundry-core:memory": "recall retry policy",
