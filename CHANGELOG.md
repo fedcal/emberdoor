@@ -100,6 +100,9 @@ lockstep: one release number, one tag `vX.Y.Z`.
   the installer. The output names it. What one person switched off in `.claude/settings.local.json` changes
   nothing for the others: the output says what stays off for that person only, and which line keeps it off
   under both names (#388).
+- `emberdoor profile` and the installer name each plugin that a person has off in their user settings and that
+  the project turns on for them, and give the lines that keep it off there, for their own
+  `.claude/settings.local.json`. They write neither file. User settings that cannot be read are named (#389).
 - The installer brings ids of a former plugin name up to date and leaves the marketplace after the `@` as it
   is. An entry of the project for our marketplace is no longer overwritten, and only its address and `ref`
   are copied from Claude Code's registry. `emberdoor uninstall` removes only the marketplace names the

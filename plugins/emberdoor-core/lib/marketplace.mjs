@@ -124,34 +124,49 @@ export function pluginIdsToAdd(plugins, names, enabled) {
   };
 }
 
-/**
- * Which of `plugins` this person switched off in settings.local.json (`personal` is its
- * `enabledPlugins`). Claude Code keeps an id off for them whatever the shared file says; `open` are
- * the ids under `names` that their file does not mention, so that the shared file decides.
- */
-export function offForPerson(plugins, names, personal) {
-  const entries = ownEntries(personal);
-  const off = plugins.filter((p) => entries.some((e) => e.plugin === plain(p) && e.on === false));
-  const said = new Set(entries.map((e) => `${e.plugin}@${e.marketplace}`));
-  return { off, open: off.flatMap((p) => names.filter((n) => !said.has(`${plain(p)}@${n}`)).map((n) => `${p}@${n}`)) };
+/** The person's own Claude Code settings, only read: { enabled }, or { error } when they cannot be read. */
+export function userPlugins(env = process.env, home = os.homedir()) {
+  try { return { enabled: readObject(userSettingsFile(env, home))?.enabledPlugins }; } catch (err) { return { error: err.message }; }
 }
 
+/**
+ * Which of `plugins`, turned on by the project file under each of `names`, this person has off:
+ * `local` in their settings.local.json, `user` in their user settings (`userPlugins()`).
+ * Claude Code goes by the exact id: settings.local.json wins over the project file, and the project
+ * file over the user settings. `open` are therefore the ids that are on for them all the same.
+ */
+export function offForPerson(plugins, names, personal, { enabled, error } = {}) {
+  const [mine, user] = [ownEntries(personal), ownEntries(enabled)];
+  const about = (entries, p) => entries.filter((e) => e.plugin === plain(p));
+  const refused = (entries) => entries.some((e) => e.on === false) && !entries.some((e) => e.on === true);
+  const exact = new Set(Array.isArray(personal) ? personal : Object.keys(isObj(personal) ? personal : {}));
+  const local = plugins.filter((p) => refused(about(mine, p)));
+  const byUser = plugins.filter((p) => !about(mine, p).length && refused(about(user, p)));
+  const open = [...local, ...byUser].flatMap((p) => names.map((n) => `${p}@${n}`)).filter((id) => !exact.has(id));
+  return { local, user: byUser, open, error };
+}
+
+const LOCAL_FILE = '.claude/settings.local.json';
+
 /** What a person is told about the plugins of `pluginIdsToAdd().off` and of `offForPerson()`. */
-export function offLines(off, person) {
-  const lines = [];
-  if (off.length) {
-    lines.push(`left off, because this project switched them off: ${off.join(', ')}`);
-    lines.push('  to turn one on, change its entry in .claude/settings.json yourself');
-  }
-  if (person.off.length) {
-    lines.push(`left off for you only, by your .claude/settings.local.json: ${person.off.join(', ')} (the project file turns them on for the others)`);
-  }
-  if (person.open.length) {
-    lines.push('  another name of the marketplace can still turn them on for you; to keep them off, add to "enabledPlugins" in that file:');
-    lines.push(...person.open.map((id) => `    "${id}": false`));
-  }
-  if ([...off, ...person.off].some((p) => plain(p) === 'core')) lines.push('  where emberdoor-core is off, no gate runs');
-  return lines;
+export function offLines(off, { local, user, open, error }) {
+  const isOpen = (p) => open.some((id) => id.startsWith(`${p}@`));
+  const [closed, partly] = [local.filter((p) => !isOpen(p)), local.filter(isOpen)];
+  return [
+    ...(off.length ? [
+      `left off, because this project switched them off: ${off.join(', ')}`,
+      '  to turn one on, change its entry in .claude/settings.json yourself',
+    ] : []),
+    ...(closed.length ? [`left off for you only, by your ${LOCAL_FILE}: ${closed.join(', ')} (the project file turns them on for the others)`] : []),
+    ...(partly.length ? [`switched off in your ${LOCAL_FILE}, but not under every id the project turns on: ${partly.join(', ')}`] : []),
+    ...(user.length ? [`off in your user settings, but on in this project, whose file wins: ${user.join(', ')}`] : []),
+    ...(open.length ? [
+      `  to keep one off here, for you only, add its lines to "enabledPlugins" in ${LOCAL_FILE} yourself:`,
+      ...open.map((id) => `    "${id}": false`),
+    ] : []),
+    ...([...off, ...local].some((p) => plain(p) === 'core') ? ['  where emberdoor-core is off, no gate runs'] : []),
+    ...(error ? [`it is not known which plugins you have off in your user settings: ${error}`] : []),
+  ];
 }
 
 /** What a person is told about the name, one line each. */

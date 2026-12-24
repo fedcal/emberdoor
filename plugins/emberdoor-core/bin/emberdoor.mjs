@@ -37,7 +37,7 @@ import { enabledPluginNames as enabledPluginsIn, pluginFolders } from '../lib/pl
 import { migrateCommand } from '../lib/migrate.mjs';
 import { profileConfig } from '../lib/names.mjs';
 import { stateBases } from '../lib/state-folders.mjs';
-import { MarketplaceUnknown, declareMarketplace, marketplaceInUse, marketplaceLines, offForPerson, offLines, pluginIdsToAdd } from '../lib/marketplace.mjs';
+import { MarketplaceUnknown, declareMarketplace, marketplaceInUse, marketplaceLines, offForPerson, offLines, pluginIdsToAdd, userPlugins } from '../lib/marketplace.mjs';
 import { packsCommand } from '../lib/packs-cli.mjs';
 import { eolCommand } from '../lib/eol-cli.mjs';
 import { gatesCommand } from '../lib/gates-report.mjs';
@@ -860,7 +860,7 @@ function profile(args) {
   const { permissions, notices } = mergePermissions(current.permissions || {}, guardedPerms.permissions);
 
   const { ids, off } = pluginIdsToAdd(plugins, marketplace.names, current.enabledPlugins);
-  const person = offForPerson(plugins.filter((p) => !off.includes(p)), marketplace.names, readJson(localPath)?.enabledPlugins);
+  const person = offForPerson(plugins.filter((p) => !off.includes(p)), marketplace.names, readJson(localPath)?.enabledPlugins, userPlugins());
   const merged = {
     ...current,
     extraKnownMarketplaces: declareMarketplace(current.extraKnownMarketplaces, marketplace),

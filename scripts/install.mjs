@@ -30,7 +30,7 @@ import { safeWrite, safeMkdir, checkWritable, REFUSED } from '../plugins/emberdo
 import { ownPlugin, pluginNamed, profileConfig } from '../plugins/emberdoor-core/lib/names.mjs';
 import { NotAnObject, readObject } from '../plugins/emberdoor-core/lib/json-object.mjs';
 import {
-  MarketplaceUnknown, declareMarketplace, marketplaceInUse, marketplaceLines, offForPerson, offLines, pluginIdsToAdd,
+  MarketplaceUnknown, declareMarketplace, marketplaceInUse, marketplaceLines, offForPerson, offLines, pluginIdsToAdd, userPlugins,
 } from '../plugins/emberdoor-core/lib/marketplace.mjs';
 import { installHeldBy } from '../plugins/emberdoor-core/lib/migrate.mjs';
 import { withRejections } from '../plugins/emberdoor-core/lib/rule-twins.mjs';
@@ -121,7 +121,7 @@ const [mine, mcpBefore] = [settingsPath, mcpPath, configPath].map(readOrStop);
 const local = marketplace ? readOrStop(path.join(claudeDir, 'settings.local.json')) : null;
 merged.settings.created = mine === null;
 const settings = mine ?? {};
-/** Plugins asked for that stay off for whoever runs this: no command to install them is printed. */
+/** Plugins asked for that this project, or whoever runs this in it, switched off: no command to install them is printed. */
 let off = [];
 
 if (mode === 'marketplace') {
@@ -130,8 +130,8 @@ if (mode === 'marketplace') {
   // Same record-vs-array mismatch as the CLI: read either shape, write the record.
   const enabled = presentPluginKeys(settings.enabledPlugins, PRODUCT);
   const adding = pluginIdsToAdd(plugins, marketplace.names, enabled);
-  const person = offForPerson(plugins.filter((p) => !adding.off.includes(p)), marketplace.names, local?.enabledPlugins);
-  off = [...adding.off, ...person.off];
+  const person = offForPerson(plugins.filter((p) => !adding.off.includes(p)), marketplace.names, local?.enabledPlugins, userPlugins());
+  off = [...adding.off, ...person.local];
   merged.settings.enabledPlugins = adding.ids;
   settings.enabledPlugins = { ...enabled, ...Object.fromEntries(adding.ids.map((id) => [id, true])) };
   for (const line of offLines(adding.off, person)) console.log(`  ${line}`);

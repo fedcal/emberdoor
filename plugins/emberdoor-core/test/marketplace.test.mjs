@@ -99,7 +99,7 @@ for (const [name, apply] of COMMANDS) describe(`${name} and the name of the mark
       const { enabledPlugins } = settingsOf(dir);
       assert.deepEqual([enabledPlugins[`${plugin}@${OLD}`], enabledPlugins[`${plugin}@${NOW}`]], [true, true]);
       assert.equal(fs.readFileSync(local, 'utf8'), before);
-      assert.match(r.stdout, new RegExp(`left off for you only.*${plugin}`));
+      assert.match(r.stdout, new RegExp(`switched off in your \\.claude/settings\\.local\\.json, but not under every id.*${plugin}`));
       assert.ok(r.stdout.includes(`"${plugin}@${OLD}": false`), 'the line that keeps it off under the other name');
       assert.ok(!r.stdout.includes(`"${plugin}@${NOW}": false`), 'that one is there already');
       assert.ok(!r.stdout.includes(`/plugin install ${plugin}@`), r.stdout);
@@ -108,11 +108,53 @@ for (const [name, apply] of COMMANDS) describe(`${name} and the name of the mark
   });
   test('switched off for this person under every name: nothing to add', () => {
     const dir = project();
-    put(path.join(dir, '.claude', 'settings.local.json'), { enabledPlugins: { [`${OLD}-economics@${OLD}`]: false, [`${NOW}-economics@${NOW}`]: false } });
+    put(path.join(dir, '.claude', 'settings.local.json'), { enabledPlugins: { [`${NOW}-economics@${OLD}`]: false, [`${NOW}-economics@${NOW}`]: false } });
     const r = apply(dir, envOf(homeWith({ [OLD]: github(`fedcal/${OLD}`) })));
     assert.equal(r.status, 0, r.all);
     assert.match(r.stdout, /left off for you only.*economics/);
     assert.doesNotMatch(r.stdout, /": false/);
+  });
+  test('switched off for this person under the former name of the plugin: that id keeps nothing off, so the present one is named', () => {
+    const dir = project();
+    put(path.join(dir, '.claude', 'settings.local.json'), { enabledPlugins: { [`${OLD}-core@${OLD}`]: false } });
+    const r = apply(dir, envOf(homeWith({ [OLD]: github(`fedcal/${OLD}`) })));
+    assert.equal(r.status, 0, r.all);
+    assert.doesNotMatch(r.stdout, /left off for you only/);
+    for (const id of [`${CORE}@${OLD}`, `${CORE}@${NOW}`]) assert.ok(r.stdout.includes(`"${id}": false`), r.stdout);
+  });
+  test('off in the user settings: the project gets it, the output says so, and no personal file is written', () => {
+    const [economics, dev, research] = ['economics', 'dev', 'research'].map((n) => `${NOW}-${n}`);
+    const home = homeWith({ [NOW]: github(`fedcal/${NOW}`) });
+    const user = path.join(home, '.claude', 'settings.json');
+    put(user, { enabledPlugins: { [`${economics}@${NOW}`]: false, [`${dev}@${NOW}`]: false, [`${research}@${NOW}`]: true, 'x@y': false } });
+    const before = fs.readFileSync(user, 'utf8');
+    const dir = project();
+    const local = path.join(dir, '.claude', 'settings.local.json');
+    const r = apply(dir, envOf(home));
+    assert.equal(r.status, 0, r.all);
+    assert.equal(settingsOf(dir).enabledPlugins[`${economics}@${NOW}`], true);
+    const [line] = r.stdout.split('\n').filter((l) => l.includes('off in your user settings'));
+    assert.match(line, /on in this project/);
+    assert.ok(line.includes(economics) && line.includes(dev) && !line.includes(research), line);
+    assert.ok(r.stdout.includes(`"${economics}@${NOW}": false`));
+    assert.equal(fs.readFileSync(user, 'utf8'), before);
+    assert.equal(fs.existsSync(local), false);
+    // Once the person has added a line, that plugin is off here and is no longer in the list.
+    put(local, { enabledPlugins: { [`${economics}@${NOW}`]: false, [`${dev}@${NOW}`]: true } });
+    const again = apply(dir, envOf(home));
+    assert.match(again.stdout, /left off for you only.*economics/);
+    assert.doesNotMatch(again.stdout, /off in your user settings/);
+  });
+  test('user settings that cannot be read: said, left alone, and the project is still set up', () => {
+    const home = homeWith({ [NOW]: github(`fedcal/${NOW}`) });
+    const user = path.join(home, '.claude', 'settings.json');
+    put(user, '{ "enabledPlugins": {,} }');
+    const dir = project();
+    const r = apply(dir, envOf(home));
+    assert.equal(r.status, 0, r.all);
+    assert.match(r.stdout, /not known which plugins you have off.*settings\.json is not valid JSON/);
+    assert.equal(fs.readFileSync(user, 'utf8'), '{ "enabledPlugins": {,} }');
+    assert.equal(settingsOf(dir).enabledPlugins[`${CORE}@${NOW}`], true);
   });
   test('the present name taken by somebody else here: no id points at theirs', () => {
     const dir = project();
