@@ -112,6 +112,22 @@ pubblicato. `--packs` prende id di pack (`eu,it,global-baseline`), `--profile` u
 `accessibility-statement --audit-existing` valuta una dichiarazione già esistente invece di redigerne una;
 `licence-audit --notice-only` produce solo l'output di attribuzione e NOTICE. Gli argument hint esatti sono nella tabella Skill qui sopra.
 
+## Le società e le loro scadenze di legge
+
+Skill `/foundry-legal:entity-register`, elenco `legal-entities` in `.foundry/registers/`. Una riga per ogni
+società o ente: forma, numero di registrazione, cariche, indirizzo, fine dell'esercizio e la visura da cui vengono.
+Ognuna rimanda alle sue righe nell'unico calendario degli obblighi, descritto da `foundry-business`: abilita anche quel plugin.
+
+```bash
+foundry register check legal-entities
+foundry register check obligations
+```
+
+**0** tutte le regole sono rispettate, **1** manca qualcosa o una data è passata, **2** non è stato possibile
+misurare, per esempio perché il calendario non c'è. Il controllo non si accorge di un Paese che nessun pacchetto copre:
+te lo dice la skill. Foundry non contiene date di deposito. Ogni data viene da una pagina ufficiale letta quel giorno e
+aspetta la conferma di chi ha la carica o di un consulente. Nulla viene depositato o firmato.
+
 ## Pacchetti di giurisdizione
 
 Sono distribuiti cinque pack, 147 controlli in tutto. L'elenco, l'ambito di ciascun pack, il numero di controlli e ogni

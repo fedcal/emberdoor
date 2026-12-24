@@ -111,6 +111,22 @@ pack references that is not in the published vocabulary. `--packs` takes pack id
 already exists instead of drafting one; `licence-audit --notice-only` produces only the attribution and
 NOTICE output. The exact argument hints are in the Skills table above.
 
+## Entities and their statutory dates
+
+Skill `/foundry-legal:entity-register`, list `legal-entities` in `.foundry/registers/`. One row for each legal
+entity: form, registration number, officers, address, year end, and the extract they come from. Each entity
+points at its rows in the one obligations calendar, which `foundry-business` describes, so enable that plugin too.
+
+```bash
+foundry register check legal-entities
+foundry register check obligations
+```
+
+**0** every rule holds, **1** something is missing or a date has passed, **2** it could not be measured, for
+example because there is no calendar. The check does not notice a country that no pack covers: the skill tells
+you. Foundry ships no filing dates. Each date comes from an official page read that day and waits for the officer or an
+adviser to confirm it. Nothing is filed or signed.
+
 ## Jurisdiction packs
 
 Five packs ship, 147 controls in total. The list, each pack's scope, its control count and every
