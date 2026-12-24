@@ -8,6 +8,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { inspectDocument } from '../lib/documents/inspect.mjs';
 import { tokenizeXml } from '../lib/parse/xml.mjs';
+import { newBudget, parseTree } from '../lib/documents/tree.mjs';
 import {
   zip, officeFile, officeEntries, docx, xlsx, pptx, rels, word, wordDocument, wordXml, TYPES, coreProps, appProps, customProps, HEADER, NAMESPACES,
 } from './document-fixtures.mjs';
@@ -109,12 +110,28 @@ test('H3: thousands of namespace declarations cost little', () => {
 });
 
 test('H3: thousands of sheets and relationships cost little', () => {
-  const n = 20_000;
+  // Large enough that a search of every relationship for every sheet passes the bound.
+  const n = 60_000;
   const sheets = Array.from({ length: n }, (_, i) => `<sheet name="s${i}" sheetId="${i + 1}" r:id="r${i}"/>`).join('');
   bounded(officeFile('xl/workbook.xml', {
     'xl/workbook.xml': [TYPES.sheetMain, `<workbook xmlns="${S}" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${sheets}</sheets></workbook>`],
     'xl/worksheets/sheet1.xml': [TYPES.sheet, `<worksheet xmlns="${S}"/>`],
   }, { 'xl/_rels/workbook.xml.rels': Array.from({ length: n }, (_, i) => [`r${i}`, 'worksheet', 'worksheets/sheet1.xml']) }), 20);
+});
+
+test('H3: thousands of slides and relationships cost little', () => {
+  const n = 60_000;
+  const ids = Array.from({ length: n }, (_, i) => `<p:sldId id="${i + 256}" r:id="r${i}"/>`).join('');
+  const r = bounded(officeFile('ppt/presentation.xml', {
+    'ppt/presentation.xml': [TYPES.slidesMain, `<p:presentation xmlns:p="${P}" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><p:sldIdLst>${ids}</p:sldIdLst></p:presentation>`],
+    'ppt/slides/slide1.xml': [TYPES.slide, `<p:sld xmlns:p="${P}"/>`],
+  }, { 'ppt/_rels/presentation.xml.rels': Array.from({ length: n }, (_, i) => [`r${i}`, 'slide', 'slides/slide1.xml']) }), 20);
+  assert.doesNotMatch(r.stdout, /could not measure/);
+});
+
+test('H3: what one part used is not available to the next', () => {
+  const budget = { ...newBudget(), elements: 2 };
+  assert.equal(parseTree(Buffer.from(`<a>${'<!---->'.repeat(20)}</a>`), budget).reason, 'too-many-elements');
 });
 
 test('H3: many elements spread over many parts are refused before memory runs out', () => {
@@ -314,6 +331,7 @@ test('M6: each of these fails when its protection is taken out', () => {
   assert.match(inspectDocument(padded).detail, /not where the end record says/);
   for (const flags of [1, 0x40, 0x2000]) assert.equal(reasonOf(zip([{ name: 'a.xml', data: 'a', flags, localFlags: 0 }])), 'encrypted', `flags ${flags}`);
   assert.equal(reasonOf(zip([{ name: 'a.xml', data: 'a', localFlags: 1 }])), 'encrypted', 'local header only');
+  for (const localFlags of [0x40, 0x2000]) assert.equal(reasonOf(zip([{ name: 'a.xml', data: 'a', localFlags }])), 'encrypted', `local ${localFlags}`);
   const many = docx({ parts: { 'word/x.xml': ['application/xml', `<x>${'<a/>'.repeat(1_100_000)}</x>`] } });
   assert.equal(verdict(many, { limits: { ratio: 100_000 } }), 'cnm:too-many-elements');
   is(docx({ parts: { 'word/c.dat': ['application/octet-stream', comment] }, extraRels: linked('comments', 'c.dat') }), 'found:comments');
