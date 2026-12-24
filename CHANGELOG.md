@@ -16,8 +16,8 @@ lockstep: one release number, one tag `vX.Y.Z`.
 - **Only positive evidence counts.** The command must be one the gate reads in full (one simple command, or a
   list whose exit status is the check's), run in the project, finished, with no option that skips tests,
   filters them to nothing or ignores failures. Output that contradicts a pass (a failed count above 0, no test
-  run, every test skipped, nothing from a runner that always prints) is not a pass. The refusal says why and
-  what would count.
+  run, every test skipped, nothing from a runner that always prints) is not a pass. The warning or the refusal
+  says why and what would count.
 - **What a verification command is no longer depends on a list of known stacks.** Declared `verify.profiles`
   come first, then a recognised stack, then the steps the project's CI runs. A CI step that is not a check
   (`terraform init`, `./configure`) never backs a claim. `emberdoor doctor` reports an undetected profile as a
@@ -26,7 +26,8 @@ lockstep: one release number, one tag `vX.Y.Z`.
   a claim: no command of the claimed kind started after the last edit, one failed, or its result cannot be
   read. The warning names the run, and the receipt says `not-verified`.
 - **What 0.3.5 refused is still refused, and nothing more by default** (M94): one of a short list of English
-  phrases, such as "all tests pass", with no check behind it. `verify.refuse: "claims"` also refuses a message
+  phrases, such as "all tests pass", with no check behind it, whatever else the message says. Only a run that
+  proves the claim lets that first stop through. `verify.refuse: "claims"` also refuses a message
   that says in other words, or in a subagent's reply, that tests, a build or checks passed when the record
   contradicts it or holds nothing. On 628 recorded stops that rule made 6 refusals, of which 1 was right, so it
   is not the default.
@@ -42,7 +43,6 @@ lockstep: one release number, one tag `vX.Y.Z`.
 
 ### Fixed
 
-- "Not verified: I did not run the tests here" was refused beside a build, lint or type check claim.
 - gdUnit4 exits 0 when it finds no tests; its words for that are now read as no test run.
 - `.tsv`, `.jsonl`, `.ndjson`, `.parquet`, `.bak`, `.orig` files and issue templates were taken for code.
 - **A test run moved to the background passed for a finished one** (W-91). A result with `backgroundTaskId`, a
@@ -59,7 +59,6 @@ lockstep: one release number, one tag `vX.Y.Z`.
 - A secret in a command or a "not verified" statement was stored in the receipt; values are now masked.
 - A failing run after a passing one was still called verified. The latest conclusive run decides, and a narrower
   pass never clears a wider failure.
-- Honest reports refused: "Not tested.", and "2 tests still fail" beside a run that did fail.
 - `npm test 2>&1 | tail -20` was refused although it showed the runner's passing summary. A complete summary
   of a known runner now counts, and the receipt says `provedBy: output` with no exit code.
 - "The handler did not run on retry" no longer waives a claim: the statement must be about the checks.

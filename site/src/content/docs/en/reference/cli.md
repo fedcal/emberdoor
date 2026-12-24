@@ -187,7 +187,7 @@ $ emberdoor doctor
   ok   protection active: a gate that outlasts its timeout or cannot start denies the call (`onFailure: "block"`) — Claude Code 2.1.295 or later
   ok   protection active: shell commands that a skill injects while it loads are checked by guard-bash (`PreSkillShellCommand`) — Claude Code 2.1.332 or later
   ok   protection active: in headless mode (`claude -p`) a gate that asks for confirmation is answered with a denial — Claude Code 2.1.337 or later
- note  verify profile: not detected — no declared command, no known stack and no CI step to go by; a completion claim is warned about and recorded as could-not-measure, not blocked
+ note  verify profile: not detected — no declared command, no known stack and no CI step to go by; a completion claim is warned about and recorded as could-not-measure; only a phrase such as "all tests pass" is refused
          declare the commands: "verify": { "profiles": { "test": ["<command>"] } } in .emberdoor/config.json (or a whole stack under "verify": { "stacks": [...] })
  note  scale: not set; resolves to "solo" (run `emberdoor profile <id> --scale solo|sme|enterprise`)
   ok   adversarial-verification: opus/xhigh; no scale override can change it

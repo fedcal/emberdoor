@@ -84,7 +84,7 @@ them can deny a call or ask before it runs:
 | `connector-gate.mjs` | emberdoor-core | `PreToolUse` (`mcp__.*`) | MCP tools classified outward or irreversible |
 | `subagent-firewall.mjs` | emberdoor-core | `SubagentStop` | Subagent replies over the token budget |
 | `strike-check.mjs` | emberdoor-core | `SubagentStop` | Pilot agents that omit the `STRIKE:` line (off by default) |
-| `stop-verify.mjs` | emberdoor-core | `Stop` | A turn that claims completion without a passing verification command |
+| `stop-verify.mjs` | emberdoor-core | `Stop`, `SubagentStop` | Warns about a turn that claims completion without a passing verification command, and refuses a short list of phrases |
 | `guard-claims.mjs` | emberdoor-growth | `PreToolUse` (Write, Edit) | Outbound copy carrying an unsourced claim |
 
 The other nine scripts do not gate: `session-start.mjs`, `prompt-context.mjs`,

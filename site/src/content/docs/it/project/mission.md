@@ -17,7 +17,7 @@ Ogni dipartimento è un plugin con i propri agenti e le proprie skill. Quelli di
 - **Contratti.** Un agente passa il lavoro a un altro come artefatto verificato contro uno schema JSON versionato. Un artefatto che non rispetta lo schema non viene scritto. Vedi [Contratti](/it/concepts/contracts/).
 - **Passaggi di consegne e blackboard.** Gli agenti si scambiano riassunti brevi e mettono l'artefatto completo su una blackboard condivisa, una directory per ondata di lavoro. Vedi [Orchestrazione](/it/concepts/orchestration/).
 - **Memoria governata.** Decisioni, convenzioni e fatti sono salvati con un tipo, una fonte e una scadenza, e in ogni sessione si carica solo un indice. Vedi [Memoria](/it/concepts/memory/).
-- **Gate.** Gli hook negano un'affermazione di completamento non verificata, un comando distruttivo e un segreto scritto in un file. Il lavoro di un dipartimento conta solo dopo che i gate l'hanno lasciato passare. Vedi [Gate](/it/concepts/gates/).
+- **Gate.** Gli hook avvisano di un'affermazione di completamento non verificata, e negano un comando distruttivo e un segreto scritto in un file. Il lavoro di un dipartimento conta solo dopo che i gate l'hanno lasciato passare. Vedi [Gate](/it/concepts/gates/).
 
 La roadmap fissa un perimetro di lungo periodo più ampio di ciò che esiste: ogni stack, i server, la sicurezza offensiva e difensiva, ogni dipartimento aziendale e gli enti di standardizzazione. Dieci dipartimenti di quel perimetro sono pianificati e non costruiti, e aspettano la traccia di validazione descritta sotto.
 

@@ -18,7 +18,7 @@ A gate is a hook that inspects an action and returns a decision. Every blocking 
 | Emberdoor's own config files | `PreToolUse` on `Write`, `Edit`, `NotebookEdit` | ask, always | [emberdoor-config](/en/reference/gates/emberdoor-config/) |
 | Read before write | same | ask | [read-before-write](/en/reference/gates/read-before-write/) |
 | Connector gate | `PreToolUse` on `mcp__.*` | ask; deny under `scale: enterprise` without an approver | [connector](/en/reference/gates/connector/) |
-| Completion claims | `Stop` | block | [verify-before-claiming](/en/reference/gates/verify-before-claiming/) |
+| Completion claims | `Stop`, `SubagentStop` | block for a short list of phrases, else a warning | [verify-before-claiming](/en/reference/gates/verify-before-claiming/) |
 | Subagent returns | `SubagentStop` | block | [subagent-firewall](/en/reference/gates/subagent-firewall/) |
 | Strike trace | `SubagentStop` | context or block; ships off | [strike-check](/en/reference/gates/strike-check/) |
 | Unreadable input, oversized command | `PreToolUse` | deny | [unreadable-input](/en/reference/gates/unreadable-input/), [command-too-long](/en/reference/gates/command-too-long/) |
@@ -121,7 +121,7 @@ With `runtime.unsupported: "block"` in the configuration (default `"warn"`), a C
 | Secret detectors | deny | deny | no opinion |
 | Protected paths, `emberdoor-config`, `read-before-write` | ask | ask | no opinion |
 | Connector gate | ask | ask | no opinion (also off with `connectors.gate: false`) |
-| `verify-before-claiming` | block | block (needs `verifyOnStop`) | not run |
+| `verify-before-claiming` | block for a short list of phrases, else a warning | the same (needs `verifyOnStop`) | not run |
 | Subagent firewall | block | block | not run |
 | `strike-check` | by `lateralStrike` | by `lateralStrike` | by `lateralStrike` (`enforcement` is not read) |
 

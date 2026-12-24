@@ -227,7 +227,7 @@ One block, from step 4. The report reads `.emberdoor/metrics/events.jsonl`, whic
 
 ## What you built
 
-A project where a completion claim is accepted only after a test run, with an `adr.v1` artifact that
+A project where "all tests pass" is accepted only after a test run, with an `adr.v1` artifact that
 validates and a local record of the one time the gate said no.
 
 ## Limits of what you just saw

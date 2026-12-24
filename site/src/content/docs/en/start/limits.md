@@ -52,7 +52,7 @@ Generated from the pages under [Gates](/en/reference/gates/). A rule with an ove
 
 ## What the completion gate refuses
 
-By default `verify-before-claiming` refuses little. It reads every claim, writes `verified` only on proof, and warns you about the rest; it refuses only a stop that the gate of 0.3.4 refused: one of a short list of English phrases, such as "all tests pass" or "ready to merge", in the main session, with no check behind it. So a false claim in another language, in other words or by a subagent ends as `not-verified` with a warning, and the turn is allowed to end.
+By default `verify-before-claiming` refuses little. It reads every claim, writes `verified` only on proof, and warns you about the rest; it refuses only a stop that the gate of 0.3.5 refused: one of a short list of English phrases, such as "all tests pass" or "ready to merge", in the main session, with no check behind it. It looks for the phrase and not for its meaning, so "it is not ready to merge" and "fixed the bug, I did not run the tests" are refused too, once; the stop that follows is let through. So a false claim in another language, in other words or by a subagent ends as `not-verified` with a warning, and the turn is allowed to end.
 
 The reason is a measurement. On 2026-12-24 the rule was replayed on 628 stops recorded on one machine, in the sessions that built Emberdoor. The new rule, which refuses a message that says tests, a build or checks passed when the record contradicts it or holds nothing, refused 6 of them. All 6 were read: 1 was right and 5 were not, for instance a sentence that described a plan or a design. The bar set beforehand was 8 right in 10. Six cases from one project say little about yours, but they are not enough to stop your work. At the default the same stops gave 0 refusals and 164 warnings; the warnings were not judged one by one.
 
@@ -60,9 +60,8 @@ The reason is a measurement. On 2026-12-24 the rule was replayed on 628 stops re
 
 | Value | What is refused | Refused of the 628 |
 |---|---|---|
-| `"phrases"` (default) | what the gate of 0.3.4 refused | 0 |
+| `"phrases"` (default) | what the gate of 0.3.5 refused | 0 |
 | `"claims"` | also a message that says tests, a build or checks passed, when the record contradicts it or holds nothing; subagents included | 6 |
-| `"edits"` | also a turn that edited code and started no check after it, whatever the message says | 20 |
 
 ## What the completion gate does not prove
 
@@ -75,7 +74,7 @@ The reason is a measurement. On 2026-12-24 the rule was replayed on 628 stops re
 - **What a script calls a test.** For a script such as `npm test` or `make test`, exit code 0 is not enough: its output must show a test that passed. A script that prints such a line without running a test is believed.
 - **Languages its data does not list.** A changed file counts as tested only when the stack of a test that passed lists its language. No stack lists css, html, sql or Lua, so an edit there ends as `not-verified` with a warning. `make test`, `bazel test` and a command declared in `verify.profiles` are taken to cover every file, and the gate cannot check that they do.
 - **Turns split by a message.** A plain user message recorded in the middle of a turn is read as the start of a new turn, so edits made before it are not judged. A task notification does not split a turn.
-- **A result it cannot read.** When a check certainly started and shows no failure, but the line hides its result or sends it to a file, the stop is not refused: you see a warning and the receipt says `not-verified`. A log that a later command prints is not read as the result. The same happens when a run failed and the message claims nothing in words. A stop that the gate of 0.3.4 refused is the exception: it stays refused unless a run proves the claim. Where the runtime shows that warning for a subagent is not documented; the parent agent is told.
+- **A result it cannot read.** When a check certainly started and shows no failure, but the line hides its result or sends it to a file, the stop is not refused: you see a warning and the receipt says `not-verified`. A log that a later command prints is not read as the result. The same happens when a run failed and the message claims nothing in words. A stop that the gate of 0.3.5 refused is the exception: it stays refused unless a run proves the claim. Where the runtime shows that warning for a subagent is not documented; the parent agent is told.
 - **Programs it has no data for.** A removal, an install, a script or a subagent after a passing run puts that run in doubt. A program with a name of its own, such as `protoc`, `terraform fmt` or `docker run`, does not, and the pass stands.
 - **Who wrote the receipt.** It is a plain file under `.emberdoor/`; nothing in it proves that the hook wrote it.
 - **Edits whose directory the line does not name.** `$D/a.js`, with D computed, claims nothing by itself. It only leaves earlier passes stale.
@@ -84,7 +83,7 @@ The reason is a measurement. On 2026-12-24 the rule was replayed on 628 stops re
 - **Options with no rule.** Options that skip tests, filter them to nothing or ignore failures are read through a general pattern and a table. A runner option outside both is not recognised, and the output check is the only net.
 - **A live session on Windows or with PowerShell.** The path rules (drive letters, case, both separators) and the PowerShell write rules are tested with recorded payloads, not in a live session.
 
-It reads the last 64 KiB of the transcript, and up to 4 MiB before it blocks. A claim whose run lies further back is recorded as could-not-measure, not blocked. An unreadable transcript gives no opinion and a `gate_could_not_measure` metric. It refuses a stop at most twice in a turn, then releases it with a `completed` receipt and a warning. `verify.gate: "phrase"` selects the gate this one replaced, which has none of these rules.
+It reads the last 64 KiB of the transcript, and up to 4 MiB before it blocks. A claim whose run lies further back is recorded as could-not-measure, not blocked, unless the gate of 0.3.5 refused it. An unreadable transcript gives no opinion and a `gate_could_not_measure` metric. It refuses a stop once in a turn, or at most twice with `"claims"`, then releases it with a `completed` receipt and a warning. `verify.gate: "phrase"` selects the gate this one replaced, which has none of these rules.
 
 ## When a hook cannot run
 

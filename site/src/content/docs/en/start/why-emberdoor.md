@@ -16,8 +16,8 @@ rule does not reliably suppress the behaviour it names
 ([anthropics/claude-code#65961](https://github.com/anthropics/claude-code/issues/65961)). A hook
 runs whether or not the model remembers the rule.
 
-Emberdoor applies a fixed set of rules this way. A `Stop` hook denies a completion claim when no
-test, build or lint command succeeded in that turn. `blackboard_write` rejects a handoff between
+Emberdoor applies a fixed set of rules this way. A `Stop` hook checks each completion claim
+against what ran, warns when nothing proves it, and denies a short list of English phrases. `blackboard_write` rejects a handoff between
 agents that fails its versioned JSON Schema. Emberdoor does not enforce arbitrary text from your
 `CLAUDE.md`; [Limits](/en/start/limits/) lists the rules and where each stops.
 
@@ -25,7 +25,7 @@ This is a claim about mechanism. It is not a claim that sessions produce better 
 
 ## When a prompt is enough
 
-A prompt or a methodology is enough when you have watched the agent follow the rule in your own sessions every time, and a miss costs little. If a skipped test costs more than a re-run, or you have seen the rule ignored, a hook is the right tool. Writing your own 30-line `Stop` hook is also valid, and the completion gate alone is that. The claim phrases it matches are: `all tests pass`, `tests are passing`, `everything works`, `it works now`, `fixed the bug`, `fixed the issue`, `build is green`, `build green`, `build is passing`, `build passing`, `verified and working`, `verified and passing`, `verified that it works`, `verified that they pass`, `verified that everything works`, `ready to merge`, `ready to ship`, `ready to deploy`, `fully working` and `done and tested`. Emberdoor's value is the set: gates, contracts and governed memory that work together.
+A prompt or a methodology is enough when you have watched the agent follow the rule in your own sessions every time, and a miss costs little. If a skipped test costs more than a re-run, or you have seen the rule ignored, a hook is the right tool. Writing your own 30-line `Stop` hook is also valid, and the completion gate alone is that. The claim phrases it refuses by default are: `all tests pass`, `tests are passing`, `everything works`, `it works now`, `fixed the bug`, `fixed the issue`, `build is green`, `build green`, `build is passing`, `build passing`, `verified and working`, `verified and passing`, `verified that it works`, `verified that they pass`, `verified that everything works`, `ready to merge`, `ready to ship`, `ready to deploy`, `fully working` and `done and tested`. Emberdoor's value is the set: gates, contracts and governed memory that work together.
 
 ## How it relates to superpowers and ECC
 

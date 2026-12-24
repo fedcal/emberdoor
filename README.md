@@ -34,7 +34,7 @@ Each plugin is a department with its own agents and skills; all share the kernel
 
 ## Who it is for, and who it is not
 
-**For:** developers who run Claude Code on a repository with tests, review the agent's work by hand today, and want a hook to deny an unverified "done".
+**For:** developers who run Claude Code on a repository with tests, review the agent's work by hand today, and want a hook to flag an unverified "done".
 
 **Not for:**
 
@@ -51,7 +51,7 @@ Rules applied, not suggested: this is how the work of the departments is guarant
 
 | Gate | Fires when | Does not catch |
 |---|---|---|
-| [`verify-before-claiming`](https://emberdoor.federicocalo.dev/en/reference/gates/verify-before-claiming/) | A final message contains one of a fixed list of English claim phrases ("all tests pass", "ready to ship") and no test, build or lint command succeeded in that turn | Whether the tests that ran cover the change; a bare "Done."; claims in other languages; runners such as `bazel` or `rspec` |
+| [`verify-before-claiming`](https://emberdoor.federicocalo.dev/en/reference/gates/verify-before-claiming/) | A final message contains one of a fixed list of English claim phrases ("all tests pass", "ready to ship") and no test, build or lint command succeeded in that turn | Whether the tests that ran cover the change. It warns only, and does not refuse, for claims in other words or languages and for those of subagents |
 | The nine Bash rules, from [`rm-recursive-force`](https://emberdoor.federicocalo.dev/en/reference/gates/rm-recursive-force/) to [`git-push-force`](https://emberdoor.federicocalo.dev/en/reference/gates/git-push-force/) | A Bash or PowerShell command matches a destructive pattern on its text | Indirection through a variable, an alias or a heredoc; what a child process does |
 | [`secrets`](https://emberdoor.federicocalo.dev/en/reference/gates/secrets/) | Write, Edit or NotebookEdit content, or content a shell command writes inline (`echo`, `printf`, a heredoc, a `sed -i` script), matches one of ten secret formats | A secret in another format; content a shell command takes from a variable, a file or a child process |
 | [`subagent-firewall`](https://emberdoor.federicocalo.dev/en/reference/gates/subagent-firewall/) | A subagent reply exceeds 900 estimated tokens (three times `handoffSummaryTokenBudget`, default 300) | A reply under that line, however long it feels |

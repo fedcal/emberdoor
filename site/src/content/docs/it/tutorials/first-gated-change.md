@@ -224,7 +224,7 @@ Un blocco, quello del passo 4. Il report legge `.emberdoor/metrics/events.jsonl`
 
 ## Cosa hai costruito
 
-Un progetto in cui una dichiarazione di completamento viene accettata solo dopo un'esecuzione dei test, con un artefatto
+Un progetto in cui "all tests pass" viene accettato solo dopo un'esecuzione dei test, con un artefatto
 `adr.v1` che valida e una traccia locale dell'unica volta in cui il gate ha detto no.
 
 ## Limiti di ciò che hai visto

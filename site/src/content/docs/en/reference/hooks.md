@@ -285,7 +285,7 @@ The claim stands only when, for each kind claimed, a command of a required kind 
 - it has no option that skips tests, filters them to nothing or ignores failures;
 - its output does not contradict a pass: no failed count above 0, a run of at least one test that was not skipped.
 
-Anything else is not verified. The refusal names the command, says why it does not count, and what would.
+Anything else is not verified. The warning or the refusal names the command, says why it does not count, and what would.
 
 If the transcript cannot be read, the hook gives no opinion and records `gate_could_not_measure`.
 

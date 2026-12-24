@@ -54,7 +54,7 @@ Generata dalle pagine sotto [Gate](/it/reference/gates/). Una regola con un id d
 
 ## Che cosa rifiuta il gate di completamento
 
-Per impostazione predefinita `verify-before-claiming` rifiuta poco. Legge ogni dichiarazione, scrive `verified` solo davanti a una prova e per il resto ti avvisa; rifiuta soltanto uno stop che il gate della 0.3.4 rifiutava: una frase di un breve elenco in inglese, come "all tests pass" o "ready to merge", nella sessione principale, senza alcun controllo a sostegno. Quindi una dichiarazione falsa in un'altra lingua, con altre parole o fatta da un subagente finisce come `not-verified` con un avviso, e il turno può chiudersi.
+Per impostazione predefinita `verify-before-claiming` rifiuta poco. Legge ogni dichiarazione, scrive `verified` solo davanti a una prova e per il resto ti avvisa; rifiuta soltanto uno stop che il gate della 0.3.5 rifiutava: una frase di un breve elenco in inglese, come "all tests pass" o "ready to merge", nella sessione principale, senza alcun controllo a sostegno. Cerca la frase e non il suo significato, quindi rifiuta anche "it is not ready to merge" e "fixed the bug, I did not run the tests", una volta; lo stop successivo passa. Quindi una dichiarazione falsa in un'altra lingua, con altre parole o fatta da un subagente finisce come `not-verified` con un avviso, e il turno può chiudersi.
 
 Il motivo è una misura. Il 2026-12-24 la regola è stata rieseguita su 628 stop registrati su una sola macchina, nelle sessioni che hanno costruito Emberdoor. La regola nuova, che rifiuta un messaggio che dice che test, build o controlli sono passati quando la registrazione lo contraddice o non contiene nulla, ne ha rifiutati 6. Sono stati letti tutti e 6: 1 era giusto e 5 no, per esempio una frase che descriveva un piano o un progetto. La soglia fissata prima era 8 giusti su 10. Sei casi di un solo progetto dicono poco sul tuo, ma non bastano per fermare il tuo lavoro. Con il valore predefinito gli stessi stop hanno dato 0 rifiuti e 164 avvisi; gli avvisi non sono stati giudicati uno per uno.
 
@@ -62,9 +62,8 @@ Il motivo è una misura. Il 2026-12-24 la regola è stata rieseguita su 628 stop
 
 | Valore | Che cosa viene rifiutato | Rifiutati dei 628 |
 |---|---|---|
-| `"phrases"` (predefinito) | ciò che rifiutava il gate della 0.3.4 | 0 |
+| `"phrases"` (predefinito) | ciò che rifiutava il gate della 0.3.5 | 0 |
 | `"claims"` | anche un messaggio che dice che test, build o controlli sono passati, quando la registrazione lo contraddice o non contiene nulla; subagenti compresi | 6 |
-| `"edits"` | anche un turno che ha modificato codice e non ha avviato alcun controllo dopo, qualunque cosa dica il messaggio | 20 |
 
 ## Che cosa il gate di completamento non dimostra
 
@@ -77,7 +76,7 @@ Il motivo è una misura. Il 2026-12-24 la regola è stata rieseguita su 628 stop
 - **Che cosa uno script chiama test.** Per uno script come `npm test` o `make test` il codice di uscita 0 non basta: l'output deve mostrare un test riuscito. Uno script che stampa una riga del genere senza eseguire alcun test viene creduto.
 - **I linguaggi che i suoi dati non elencano.** Un file modificato conta come provato solo quando lo stack di un test riuscito ne elenca il linguaggio. Nessuno stack elenca css, html, sql o Lua, quindi una modifica lì finisce come `not-verified` con un avviso. `make test`, `bazel test` e un comando dichiarato in `verify.profiles` sono considerati validi per ogni file, e il gate non può controllare che lo siano.
 - **Turni spezzati da un messaggio.** Un semplice messaggio dell'utente registrato a metà turno viene letto come l'inizio di un nuovo turno, quindi le modifiche fatte prima non vengono giudicate. Una notifica di un task non spezza il turno.
-- **Un risultato che non può leggere.** Quando un controllo è certamente partito e non mostra fallimenti, ma la riga ne nasconde il risultato o lo manda in un file, lo stop non viene rifiutato: vedi un avviso e la ricevuta dice `not-verified`. Un log stampato da un comando successivo non viene letto come risultato. Lo stesso accade quando un'esecuzione è fallita e il messaggio non dichiara nulla a parole. Fa eccezione uno stop che il gate della 0.3.4 rifiutava: resta rifiutato finché un'esecuzione non dimostra la dichiarazione. Dove il runtime mostri quell'avviso per un subagente non è documentato; l'agente padre viene informato.
+- **Un risultato che non può leggere.** Quando un controllo è certamente partito e non mostra fallimenti, ma la riga ne nasconde il risultato o lo manda in un file, lo stop non viene rifiutato: vedi un avviso e la ricevuta dice `not-verified`. Un log stampato da un comando successivo non viene letto come risultato. Lo stesso accade quando un'esecuzione è fallita e il messaggio non dichiara nulla a parole. Fa eccezione uno stop che il gate della 0.3.5 rifiutava: resta rifiutato finché un'esecuzione non dimostra la dichiarazione. Dove il runtime mostri quell'avviso per un subagente non è documentato; l'agente padre viene informato.
 - **Programmi per cui non ha dati.** Una rimozione, un'installazione, uno script o un subagente dopo un'esecuzione riuscita la mettono in dubbio. Un programma con un nome proprio, come `protoc`, `terraform fmt` o `docker run`, no, e il successo resta valido.
 - **Chi ha scritto la ricevuta.** È un semplice file sotto `.emberdoor/`; nulla al suo interno prova che l'abbia scritta l'hook.
 - **Modifiche di cui la riga non nomina la directory.** `$D/a.js`, con D calcolato, da solo non dichiara nulla. Rende soltanto superati i successi precedenti.
@@ -86,7 +85,7 @@ Il motivo è una misura. Il 2026-12-24 la regola è stata rieseguita su 628 stop
 - **Opzioni senza regola.** Le opzioni che saltano i test, li filtrano fino a nessuno o ignorano i fallimenti sono lette con un pattern generale e una tabella. Un'opzione di un runner fuori da entrambi non viene riconosciuta, e l'unica rete è il controllo dell'output.
 - **Una sessione dal vivo su Windows o con PowerShell.** Le regole sui percorsi (lettere di unità, maiuscole, entrambi i separatori) e quelle sulle scritture PowerShell sono provate con payload registrati, non in una sessione dal vivo.
 
-Legge gli ultimi 64 KiB del trascritto, e fino a 4 MiB prima di bloccare. Una dichiarazione la cui esecuzione sta più indietro viene registrata come non misurabile, non bloccata. Un trascritto illeggibile non dà alcun parere e registra una metrica `gate_could_not_measure`. Rifiuta uno stop al massimo due volte per turno, poi lo rilascia con una ricevuta `completed` e un avviso. `verify.gate: "phrase"` seleziona il gate che questo ha sostituito, che non ha nessuna di queste regole.
+Legge gli ultimi 64 KiB del trascritto, e fino a 4 MiB prima di bloccare. Una dichiarazione la cui esecuzione sta più indietro viene registrata come non misurabile, non bloccata, a meno che il gate della 0.3.5 la rifiutasse. Un trascritto illeggibile non dà alcun parere e registra una metrica `gate_could_not_measure`. Rifiuta uno stop una volta per turno, o al massimo due con `"claims"`, poi lo rilascia con una ricevuta `completed` e un avviso. `verify.gate: "phrase"` seleziona il gate che questo ha sostituito, che non ha nessuna di queste regole.
 
 ## Quando un hook non riesce a girare
 

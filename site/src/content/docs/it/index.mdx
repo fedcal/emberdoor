@@ -52,7 +52,7 @@ Il lavoro dei reparti è soggetto a regole che girano, non a regole suggerite. U
 gira a ogni chiamata di strumento o a ogni turno, che il modello ricordi o no il prompt.
 
 - **Gate.** Emberdoor applica {status.gates} gate, e la pagina di ciascun gate dice che cosa quel gate non intercetta. Un messaggio
-  finale che dichiara «fatto» è negato se nello stesso turno non è riuscito un test, una build o un lint.
+  finale che dice "all tests pass" senza un controllo riuscito è negato; le altre dichiarazioni senza prova ricevono un avviso.
   Vedi [Gate](/it/reference/gates/) e [Hook](/it/reference/hooks/).
 - **Contratti tra agenti.** Un passaggio di consegne è validato contro uno JSON Schema versionato prima di
   essere scritto, e l'errore torna all'autore. Vedi [Contratti](/it/reference/contracts/).

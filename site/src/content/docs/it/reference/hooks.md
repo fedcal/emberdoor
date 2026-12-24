@@ -293,7 +293,7 @@ La dichiarazione regge solo se, per ogni tipo dichiarato, un comando di un tipo 
 - non ha opzioni che saltano i test, li filtrano fino a nessuno o ignorano i fallimenti;
 - il suo output non contraddice il successo: nessun numero di fallimenti sopra 0, almeno un test eseguito e non saltato.
 
-Tutto il resto non è verificato. Il rifiuto nomina il comando, dice perché non conta e che cosa conterebbe.
+Tutto il resto non è verificato. L'avviso o il rifiuto nomina il comando, dice perché non conta e che cosa conterebbe.
 
 Se il trascritto non è leggibile, l'hook non esprime parere e registra `gate_could_not_measure`.
 

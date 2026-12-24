@@ -144,7 +144,7 @@ follows; recount with the same rule at each release). No tick state changed in r
 | Released (`0.2.0`, `0.2.1`, §5.0) | 5 of 5 | 100% | |
 | Phase 1 · Foundation | 66 of 111 | 59% | `0.2.4`–`0.2.10` and `0.3.0` were released on `main` (see `CHANGELOG.md` for what each carried); an unticked box is not met |
 | **Track V · Market validation** (§5.13) | 8 of 93 | 9% | current work. Since D39 it gates the launch (M91) and every claim about outcomes, not the phases. Two ticked boxes are M87's; the other six are M82's, ticked when M82 merged. 54 boxes at revision 2d; 27 added by 2e; 8 more in 2f: seven pilot-readiness boxes on M84 (D35), and M90 has 7 boxes where it had 6 (three superseded by D30 and kept as text, four written for D30) |
-| **Revision 2e milestones** (§5.14, M92–M110) | 18 of 192 | 9% | M92–M104, M106, M107 and M110 are current work (D26, D31, D39; the start-now table, §5.14.1); M108 follows M107's token measurement; M105 (pilot harness) does not start (D54); M109 starts with M107 and M108 (D92); 140 boxes at revision 2e; 2 added to M95 (D34) and 18 on M109 (D32) in 2f Revision 2g filled M110 with 8 boxes. Revision 2o added 2 boxes to M96. |
+| **Revision 2e milestones** (§5.14, M92–M110) | 16 of 192 | 8% | M92–M104, M106, M107 and M110 are current work (D26, D31, D39; the start-now table, §5.14.1); M108 follows M107's token measurement; M105 (pilot harness) does not start (D54); M109 starts with M107 and M108 (D92); 140 boxes at revision 2e; 2 added to M95 (D34) and 18 on M109 (D32) in 2f Revision 2g filled M110 with 8 boxes. Revision 2o added 2 boxes to M96. |
 | **Revision 2g milestones** (§5.15, M111–M134) | 0 of 138 | 0% | the firm layer (M111–M114) and the departments (M115–M134), all current work (D38, D39); every department depends on the firm layer, and the firm layer on M82, M93, M94, M95, M101 and M103 |
 | **Revision 2i milestones** (§5.16, M135–M136) | 0 of 10 | 0% | added by revision 2i (D84, D81); when they start is Q152 |
 | **Revision 2j milestones** (§5.17, M137–M138) | 0 of 26 | 0% | added by revision 2j (D100 to D102); when they start is Q155 |
@@ -164,7 +164,7 @@ follows; recount with the same rule at each release). No tick state changed in r
 | Phase 6 · Stabilisation | 0 of 5 | 0% | |
 | Track E · Real-world evidence | 1 of 9 | 11% | E3 met |
 | `1.0.0` | 0 of 6 | 0% | |
-| **All of §5** | 100 of 1106 | 9% | 74 of 374 at revision 2d; 74 of 558 at revision 2e; 81 of 586 once the M95 version-preflight box and M82's six boxes were ticked, recounted on 2026-12-08 81 of 730 after revision 2g added 144 boxes (8 on M110, 136 in §5.15). 81 of 762 after revision 2i: 24 boxes added to 18 milestones, 10 in §5.16, and 2 removed (M112, M132; D55). 87 of 798 after revision 2j added 26 boxes in §5.17 and revision 2k 10 in §5.18. 87 of 863 after revision 2l added 11 boxes to seven milestones and 5 in §5.19 (95 of 863 once M100's eight boxes were ticked; 94 of 863 after its benign-corpus box was unticked, review F6), and revision 2n 49 in §5.20. 87 of 1007 after revision 2o added 85 boxes in §5.21, 50 in §5.22, 5 in §5.23 and 4 to M25, M96 and M148. 87 of 1106 after revision 2p added 36 boxes in §5.24, 14 in §5.25, 47 in §5.26 and 1 each to M66 and M170. |
+| **All of §5** | 98 of 1106 | 9% | 74 of 374 at revision 2d; 74 of 558 at revision 2e; 81 of 586 once the M95 version-preflight box and M82's six boxes were ticked, recounted on 2026-12-08 81 of 730 after revision 2g added 144 boxes (8 on M110, 136 in §5.15). 81 of 762 after revision 2i: 24 boxes added to 18 milestones, 10 in §5.16, and 2 removed (M112, M132; D55). 87 of 798 after revision 2j added 26 boxes in §5.17 and revision 2k 10 in §5.18. 87 of 863 after revision 2l added 11 boxes to seven milestones and 5 in §5.19 (95 of 863 once M100's eight boxes were ticked; 94 of 863 after its benign-corpus box was unticked, review F6), and revision 2n 49 in §5.20. 87 of 1007 after revision 2o added 85 boxes in §5.21, 50 in §5.22, 5 in §5.23 and 4 to M25, M96 and M148. 87 of 1106 after revision 2p added 36 boxes in §5.24, 14 in §5.25, 47 in §5.26 and 1 each to M66 and M170. |
 
 
 ---
@@ -6904,13 +6904,15 @@ corpus that moves a gate from `warn` to `gate`.
 
 #### M94 · Verification receipts and the stack-aware completion gate · target: unassigned (D26: starts now) · P0
 
-**Revision 2i (D63, D65).** The completion gate stays a blocking gate; D63 keeps only the
+**Revision 2i (D63, D65).** The completion gate stays a blocking gate (by default for what 0.3.5
+refused, for every claim in words with `verify.refuse: "claims"`); D63 keeps only the
 disciplines at `warn`. The replay corpus has at least 100 sessions.
 
 **Outcome.** By M94, an agent on any stack Emberdoor can detect cannot report work as done unless a
 receipt, rebuilt by a hook from git and the transcript, shows that a command of the claimed kind
-exited 0 **after the last edit**. The gate **blocks** when no command of that kind started in the
-checkout that was edited, and when one failed under a claim made in words. It **warns**, visibly and
+exited 0 **after the last edit**. With `verify.refuse: "claims"` the gate **blocks** a claim made in
+words when no command of that kind started in the checkout that was edited, and when one failed. By
+default it blocks only the stops that 0.3.5 refused. It **warns**, visibly and
 with a `not-verified` receipt, whenever it is in doubt: a check started and its result cannot be read,
 a run failed and the message claims nothing in words, or the only edit is one the command line does not
 name. This is measured by the four known holes of `stop-verify`
@@ -6951,10 +6953,11 @@ list (the hook's own comments name bazel, tox, rspec and `swift test`).
 - [x] `receipt.v1.schema.json` **(new)** validates a fixture per state, and a receipt whose
       `limitations` is empty while an acceptance criterion is `unverified` is rejected. **Met:**
       `node --test plugins/emberdoor-core/test/receipt.test.mjs`.
-- [x] Hook tests: lint-only run plus "all tests pass" → blocked; test run before the last Edit →
+- [ ] Hook tests: lint-only run plus "all tests pass" → blocked; test run before the last Edit →
       blocked; "fatto, i test passano" with no run → blocked; a passing test run after the last
-      edit → `verified`. **Met:** tests 1 to 4 of
-      `node --test plugins/emberdoor-core/test/stop-verify-receipt.test.mjs`.
+      edit → `verified`. Holds with `verify.refuse: "claims"` (tests 1 to 4 of
+      `node --test plugins/emberdoor-core/test/stop-verify-receipt.test.mjs`); by default the first and
+      the third end in a warning. Whether that meets the box is the maintainer's decision.
 - [x] A fixture project per detected stack yields its verify commands from data, and a project
       with no declared command, no recognised stack and no CI step makes `emberdoor doctor` print
       "verify profile: not detected" as a `note` that states what the gate will do and what it
@@ -6964,9 +6967,10 @@ list (the hook's own comments name bazel, tox, rspec and `swift test`).
       not `FAIL` or could-not-measure; in a fresh project with no stack, `emberdoor doctor` exited 0 on
       macOS on 2026-12-18. Its overall status also depends on the machine (Claude Code version, hook
       integrity, a missing `config.json`), which is why the reviewer's fixtures exited 1.
-- [x] A subagent that returns a completion claim without a `verified` receipt is stopped at
-      `SubagentStop`, and the parent sees the reason. **Met:**
-      `node --test plugins/emberdoor-core/test/hook-payloads.test.mjs`.
+- [ ] A subagent that returns a completion claim without a `verified` receipt is stopped at
+      `SubagentStop`, and the parent sees the reason. Holds with `verify.refuse: "claims"`
+      (`node --test plugins/emberdoor-core/test/hook-payloads.test.mjs`); by default it is a warning.
+      Whether that meets the box is the maintainer's decision.
 - [ ] With `tdd` at `gate`, a replayed session that writes source before a failing test run is
       denied; the replay corpus **(new)** has at least **100 sessions** (D65, revision 2i) and its
       false-block count is printed.
