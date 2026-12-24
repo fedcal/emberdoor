@@ -125,10 +125,10 @@ ls -d plugins/*/.claude-plugin | wc -l # 30 plugins
 ls -d plugins/*/agents/* | wc -l        # 82 agents
 ls -d plugins/*/skills/* | wc -l        # 134 skills
 ls plugins/emberdoor-core/schemas | wc -l # 21 schemas
-node --test 'plugins/*/test/*.test.mjs' # 6136 tests, 0 failures
+node --test 'plugins/*/test/*.test.mjs' # 7268 tests, 0 failures
 ```
 
-The test count was measured on 2026-12-24 (macOS, Node v26.13.1, 218 s). CI runs on Linux, Windows and macOS. Passing tests show that the gates do what they are coded to do. They do not show that the gates improve outcomes: no outcome run exists.
+The test count was measured on 2026-12-24 (macOS, Node v26.13.1, 143 s). CI runs on Linux, Windows and macOS. Passing tests show that the gates do what they are coded to do. They do not show that the gates improve outcomes: no outcome run exists.
 
 ## Requirements
 
