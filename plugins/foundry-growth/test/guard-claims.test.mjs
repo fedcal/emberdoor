@@ -76,7 +76,9 @@ function spawnHook(stdin, cwd) {
   // Code session names the real, initialised repository rather than the temp project.
   const env = { ...process.env };
   delete env.CLAUDE_PROJECT_DIR;
-  return spawnSync('node', [HOOK], { input, encoding: 'buffer', cwd, env, maxBuffer: 64 * 1024 * 1024 });
+  // spawnSync ends stdin itself once `input` is written. It was seen once not to (the parent still
+  // held the pipe and the hook waited for its end), so a stall now fails here instead of hanging.
+  return spawnSync('node', [HOOK], { input, encoding: 'buffer', cwd, env, maxBuffer: 64 * 1024 * 1024, timeout: 30_000, killSignal: 'SIGKILL' });
 }
 
 /**

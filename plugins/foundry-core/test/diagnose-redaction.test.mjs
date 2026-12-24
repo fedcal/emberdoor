@@ -102,7 +102,7 @@ describe('F1: no credential shape reaches slice, diagnose, diagnose --json or st
   for (const [name, [blocks, canary]] of Object.entries(LEAK_CASES)) {
     test(name, () => {
       const { file, lines } = transcriptFor(root, name, blocks);
-      for (const args of [['slice', file, '1', String(lines)], ['diagnose', file], ['diagnose', file, '--json'], ['stats', file]]) {
+      for (const args of [['slice', file, '1', String(lines)], ['diagnose', file, '--excerpts'], ['diagnose', file, '--excerpts', '--json'], ['stats', file]]) {
         const r = cli(root, ['transcript', ...args]);
         assert.equal(r.status, 0, `${args[0]} ${args[2] ?? ''} exit ${r.status}: ${r.stdout}`);
         assert.ok(!`${r.stdout}${r.stderr}`.includes(canary), `${args.join(' ')} printed the canary`);
@@ -123,7 +123,7 @@ describe('F1: no credential shape reaches slice, diagnose, diagnose --json or st
     const exp = project({ diagnose: { export: true } });
     const { file } = transcriptFor(exp, 'nested', result(JSON.stringify({ body: JSON.stringify({ password: VAL }) })));
     const out = path.join(exp, 'diag.txt');
-    const r = cli(exp, ['transcript', 'diagnose', file, '--out', out]);
+    const r = cli(exp, ['transcript', 'diagnose', file, '--excerpts', '--out', out]);
     assert.equal(r.status, 0, r.stdout + r.stderr);
     assert.ok(!fs.readFileSync(out, 'utf8').includes(VAL));
   });
@@ -158,8 +158,10 @@ describe('F1, N4: the audit alone withholds what it hits, and the rest of the re
   };
   const leaky = transcriptFor(root, 'audit', [{ type: 'tool_use', id: 't1', name: `token:${VAL}`, input: { command: `export DB_PASSWORD=${VAL}` } }]);
 
-  for (const args of [['slice', leaky.file, '1', '2'], ['diagnose', leaky.file], ['diagnose', leaky.file, '--json'], ['stats', leaky.file]]) {
-    test(`with redaction switched off, ${args[0]}${args[2] === '--json' ? ' --json' : ''} withholds the value and prints the rest`, () => {
+  const withheld = transcriptFor(root, 'audit result', result(`password=${VAL}`));
+
+  for (const args of [['slice', leaky.file, '1', '2'], ['diagnose', withheld.file, '--excerpts'], ['diagnose', withheld.file, '--json', '--excerpts']]) {
+    test(`with redaction switched off, ${args[0]}${args[0] === 'slice' ? '' : ` ${args.slice(2).join(' ')}`} withholds the value and prints the rest`, () => {
       const r = run(args);
       assert.equal(r.code, 0, r.out);
       assert.match(r.out, /withheld/i);
@@ -169,14 +171,14 @@ describe('F1, N4: the audit alone withholds what it hits, and the rest of the re
 
   test('with redaction switched off, --out writes no credential', () => {
     const out = path.join(root, 'withheld.txt');
-    const r = run(['diagnose', leaky.file, '--out', out]);
+    const r = run(['diagnose', withheld.file, '--excerpts', '--out', out]);
     assert.equal(r.code, 0);
     assert.ok(!fs.readFileSync(out, 'utf8').includes(VAL));
   });
 
   test('a failing excerpt that the audit hits is withheld by itself: the findings around it print', () => {
     const f = transcriptFor(root, 'one bad excerpt', result(`password=${VAL}`));
-    const r = run(['diagnose', f.file]);
+    const r = run(['diagnose', f.file, '--excerpts']);
     assert.equal(r.code, 0);
     assert.match(r.out, /First failing|first failing tool call is Bash/);
     assert.match(r.out, /quoted: "\[WITHHELD: /);

@@ -27,7 +27,7 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
   documentation example, not a live capture. Every hook times itself (`hook_timing`, on by default,
   `hookTiming: false` switches it off).
 - **`foundry transcript stats | slice | diagnose`** and the `/foundry-core:diagnose-session` skill:
-  a cited diagnosis of one session (first failing call, last success, gate decisions, measured cost,
+  a cited diagnosis of one session, without its text (first failing call, last success, gate decisions, measured cost,
   repeated calls, unverified claims), with the dimensions it could not measure listed apart.
   `--out` writes a file only when `diagnose.export` is true.
 - **`foundry bench hooks | compare | noise`**: hook latency measured and published; there is no
@@ -41,16 +41,14 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
 
 Fixes from the independent review of M100, before release:
 
-- **Transcript commands printed credentials** (F1 and N1, critical). Redaction ran on serialised text,
-  and a first fix that added one pattern per reported case still printed 98 of a reviewer's 136 made-up
-  cases. The rule changed: after a credential name and a separator the whole logical value is
-  redacted, to the closing quote, the end of the YAML block or the end of the line. Result blocks are
-  read joined with a newline and with nothing. More names and the Google, GitLab and npm key shapes
-  are covered. **This redacts the shapes listed in the `diagnose-session` skill; other credentials can
-  still print**, such as a plain word in prose or a name in another language. Lines lose more readable text
-  than before.
-- **The final check withholds one excerpt, not the whole report** (N4), and shares no code with the
-  redactor. A record type, tool name or session id that looks like a credential is not printed (F1d).
+- **Transcript commands printed credentials** (F1 and N1, critical). Redaction alone does not solve this:
+  two rounds of fixes still let through shapes nobody had listed. So the default changed.
+  `foundry transcript stats` and `diagnose` now print no text of the transcript: only `file:line`, names
+  from closed lists, error classes, exit codes, counts, times and token figures.
+- **Text prints only on request**, from `transcript slice` and the new `transcript diagnose --excerpts`,
+  under a warning (a field in `--json`). There the redactor takes the whole value after a credential
+  name. **It is not a guarantee**: 7 of 52 made-up credentials it had never been tested on still printed.
+- A second check withholds one excerpt, not the whole report (N4), and shares no code with the redactor.
 - **Redaction could hang** (F2, high): three patterns were cubic or quadratic on hostile text; a
   32 KB transcript did not finish in 60 s. Every pattern is now linear; 64 KiB of adversarial input
   redacts and audits in under 500 ms. The write gate's JWT check was quadratic too, 27 s on a 683 KiB

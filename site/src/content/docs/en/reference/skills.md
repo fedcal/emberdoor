@@ -18,7 +18,7 @@ A skill is invoked as `/<plugin>:<skill> <arguments>`. In the invocation column,
 |---|---|---|
 | `audit-agent-surface` | `/foundry-core:audit-agent-surface [--scope user\|project\|all] [--fix] [--json]` | `/foundry-core:audit-agent-surface --scope project --json` |
 | `contracts` | `/foundry-core:contracts list \| validate <schema> <path> \| new <name>` | `/foundry-core:contracts validate adr.v1 .foundry/blackboard/w1/solution-architect.json` |
-| `diagnose-session` | `/foundry-core:diagnose-session <transcript.jsonl> [--json] [--out <file>]` | `/foundry-core:diagnose-session ~/.claude/projects/my-project/session.jsonl --json` |
+| `diagnose-session` | `/foundry-core:diagnose-session <transcript.jsonl> [--excerpts] [--json] [--out <file>]` | `/foundry-core:diagnose-session ~/.claude/projects/my-project/session.jsonl --json` |
 | `foundry-init` | `/foundry-core:foundry-init [profile]` | `/foundry-core:foundry-init angular-spring-enterprise` |
 | `handoff` | `/foundry-core:handoff` (no arguments) | `/foundry-core:handoff` |
 | `memory` | `/foundry-core:memory capture \| recall <query> \| prune \| index` | `/foundry-core:memory recall retry policy` |

@@ -56,9 +56,11 @@ foundry — Foundry for Claude Code
                                 (exit 0 measured, 2 could-not-measure) [--json]
   foundry transcript stats <file>     measure a session transcript before reading it: counts and line numbers, <= 2000 characters
   foundry transcript slice <file> <from> [<to>]
-                                print up to 50 records, redacted and bounded by diagnose.maxFieldChars
-  foundry transcript diagnose <file> [--json] [--out <file>]
-                                cited, redacted diagnosis of one session (review.v1 with --json); local only;
+                                print the text of up to 50 records, redacted (some credentials may
+                                still print) and bounded by diagnose.maxFieldChars
+  foundry transcript diagnose <file> [--excerpts] [--json] [--out <file>]
+                                cited diagnosis of one session (review.v1 with --json), local only: no transcript
+                                text unless --excerpts, where some credentials may still print;
                                 --out needs "diagnose": { "export": true } (exit 0 produced, 2 could-not-measure)
   foundry packs [list]          every pack the kernel loader reads from enabled plugins
   foundry packs show <ref>      one resolved pack as JSON [--profile <file>] [--control <id>]
@@ -398,6 +400,53 @@ scritto da un hook, quindi un log modificato a mano restituisce quello che conti
 dice quante volte un gate è scattato, non su che cosa. Il log è locale a un progetto e a una
 macchina, e `.foundry/metrics/` è messo in `.gitignore` da `foundry init`. Leggi l'output prima di
 incollarlo: è abbastanza breve da controllarlo a occhio.
+
+## `foundry transcript`
+
+```
+foundry transcript stats <file>
+foundry transcript slice <file> <from> [<to>]
+foundry transcript diagnose <file> [--excerpts] [--json] [--out <file>]
+```
+
+Legge una trascrizione locale di Claude Code. Non trasmette nulla.
+
+**`stats` e `diagnose` non stampano testo della trascrizione.** Stampano riferimenti a righe, nomi presi da
+elenchi chiusi e numeri:
+
+```
+2. [high] first-failing-step: The first failing tool call is Bash running cd, npm (call at line 1, result at line 2). Computed from the result: error class test-failure, exit code 1, 3 lines, 29 characters, 4.0 s after the call.
+   cite: transcript.jsonl:1, transcript.jsonl:2
+```
+
+| Che cosa stampa | Da dove viene |
+|---|---|
+| nome del file | il nome, quando è l'UUID che Claude Code dà a una trascrizione; altrimenti `transcript.jsonl` |
+| strumento | uno strumento integrato di Claude Code; `other (MCP)` per lo strumento di un server MCP; `other` per tutto il resto |
+| programma | la prima parola di ogni parte di un comando di shell, quando è in un elenco chiuso; altrimenti `other`. Mai un argomento |
+| classe di errore | una voce di un elenco chiuso, scelta per parole chiave. È un indizio, non un giudizio |
+| codice di uscita, dimensioni, secondi, token, conteggi | numeri |
+| regola di guardia | l'id di un gate integrato |
+
+**`slice` e `diagnose --excerpts` stampano testo.** Il testo passa da un redattore che oscura le credenziali, ma
+**oscurato non vuol dire sicuro**: il redattore trova le forme che conosce.
+
+| Credenziali inventate | Ancora stampate con `--excerpts` |
+|---|---|
+| Mai usate per provare o correggere il redattore | 7 su 52 |
+| Usate per costruirlo: i casi di un revisore | 1 su 136 |
+
+I due comandi iniziano con un avviso, e `--json` lo riporta in `metrics.excerpts`. Leggi l'output prima di
+condividerlo. Può ancora comparire un valore senza un nome accanto, una parola comune dopo «the password is»
+o un nome in un'altra lingua.
+
+`--out` scrive un file solo quando `diagnose.export` è `true` nella configurazione, e non ne sostituisce mai uno.
+
+| Uscita | Significato |
+|---|---|
+| `0` | prodotto |
+| `1` | errore d'uso |
+| `2` | impossibile misurare: file illeggibile o troppo grande, nessuna riga JSON, esportazione disattivata, oppure l'output finito corrispondeva ancora a un controllo sulle credenziali |
 
 ## `foundry packs`
 

@@ -1072,9 +1072,11 @@ function help() {
                                 (exit 0 measured, 2 could-not-measure) [--json]
   foundry transcript stats <file>     measure a session transcript before reading it: counts and line numbers, <= 2000 characters
   foundry transcript slice <file> <from> [<to>]
-                                print up to 50 records, redacted and bounded by diagnose.maxFieldChars
-  foundry transcript diagnose <file> [--json] [--out <file>]
-                                cited, redacted diagnosis of one session (review.v1 with --json); local only;
+                                print the text of up to 50 records, redacted (some credentials may
+                                still print) and bounded by diagnose.maxFieldChars
+  foundry transcript diagnose <file> [--excerpts] [--json] [--out <file>]
+                                cited diagnosis of one session (review.v1 with --json), local only: no transcript
+                                text unless --excerpts, where some credentials may still print;
                                 --out needs "diagnose": { "export": true } (exit 0 produced, 2 could-not-measure)
   foundry packs [list]          every pack the kernel loader reads from enabled plugins
   foundry packs show <ref>      one resolved pack as JSON [--profile <file>] [--control <id>]

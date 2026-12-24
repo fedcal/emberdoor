@@ -117,13 +117,13 @@ describe('F10: the recovery line never repeats a denied call', () => {
     }
   });
 
-  test('N7: the wording says how the result reads, not that someone refused the call', () => {
+  test('N7: a refused connection, a rejected push and a refused login are failures, not refusals of the call', () => {
     const root = project();
-    for (const text of ['curl: (7) Failed to connect: Connection refused', ' ! [rejected] main -> main (non-fast-forward)', 'git@h.test: Permission denied (publickey).']) {
-      const f = transcript(root, [call('t1', 'Bash', { command: 'x' }), res('t1', text, true)]);
-      const line = run(transcriptCommand, ['diagnose', f], root).out.split('\n').find((l) => l.includes('recovery:'));
-      assert.doesNotMatch(line, /was refused/, text);
-      assert.match(line, /reads as a refusal/, text);
+    const WANT = { 'curl: (7) Failed to connect: Connection refused': 'network', ' ! [rejected] main -> main (non-fast-forward)': 'version-control-conflict', 'git@h.test: Permission denied (publickey).': 'authentication' };
+    for (const [text, cls] of Object.entries(WANT)) {
+      const { out } = run(transcriptCommand, ['diagnose', transcript(root, [call('t1', 'Bash', { command: 'x' }), res('t1', text, true)])], root);
+      assert.match(out, new RegExp(`error class ${cls}`));
+      assert.doesNotMatch(out.split('\n').find((l) => l.includes('recovery:')), /refus/, text);
     }
   });
 

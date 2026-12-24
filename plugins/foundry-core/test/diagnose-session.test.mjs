@@ -148,10 +148,11 @@ describe('diagnose: citations and secrets', () => {
   const transcript = path.join(dir, 'session.jsonl');
   const events = path.join(root, '.foundry', 'metrics', 'events.jsonl');
   const eventsBefore = fs.readFileSync(events, 'utf8');
-  const files = { 'session.jsonl': transcript, 'events.jsonl': events };
+  const files = { 'transcript.jsonl': transcript, 'events.jsonl': events };
 
-  const json = cli(root, ['transcript', 'diagnose', transcript, '--json']);
-  const text = cli(root, ['transcript', 'diagnose', transcript]);
+  // With --excerpts, so the redactor is what keeps the secrets out; the default is in diagnose-default.test.mjs.
+  const json = cli(root, ['transcript', 'diagnose', transcript, '--json', '--excerpts']);
+  const text = cli(root, ['transcript', 'diagnose', transcript, '--excerpts']);
 
   test('both renderings succeed', () => {
     assert.equal(json.status, 0, json.stderr);
@@ -179,7 +180,7 @@ describe('diagnose: citations and secrets', () => {
     const report = JSON.parse(json.stdout);
     const f = report.findings.find((x) => x.category === 'first-failing-step');
     const refs = f.evidence.map((e) => e.ref);
-    assert.deepEqual(refs, ['session.jsonl:8', 'session.jsonl:9', 'events.jsonl:4']);
+    assert.deepEqual(refs, ['transcript.jsonl:8', 'transcript.jsonl:9', 'events.jsonl:4']);
     assert.match(f.summary, /Guard rule protected-path/);
     assert.ok(physicalLine(transcript, 8).includes('toolu_3') && physicalLine(transcript, 9).includes('toolu_3'));
     assert.ok(physicalLine(events, 4).includes('toolu_3'), 'the event line is the physical line, blank and malformed lines counted');
@@ -189,14 +190,14 @@ describe('diagnose: citations and secrets', () => {
   test('the other dimensions are present and cited: last success, gates in order, cost, repeats, verification', () => {
     const report = JSON.parse(json.stdout);
     const by = (c) => report.findings.filter((f) => f.category === c);
-    assert.deepEqual(by('last-successful-step')[0].evidence.map((e) => e.ref), ['session.jsonl:5', 'session.jsonl:6']);
+    assert.deepEqual(by('last-successful-step')[0].evidence.map((e) => e.ref), ['transcript.jsonl:5', 'transcript.jsonl:6']);
     assert.deepEqual(by('gate-decision').map((f) => f.evidence[0].ref), ['events.jsonl:4']);
-    assert.ok(by('gate-decision')[0].evidence.some((e) => e.ref === 'session.jsonl:8'));
+    assert.ok(by('gate-decision')[0].evidence.some((e) => e.ref === 'transcript.jsonl:8'));
     assert.match(by('cost')[0].summary, /input 10800, output 380, cache read 800, cache creation 80 tokens/);
-    assert.deepEqual(by('repeated-work')[0].evidence.map((e) => e.ref), ['session.jsonl:12', 'session.jsonl:13', 'session.jsonl:14']);
-    assert.deepEqual(by('verification')[0].evidence.map((e) => e.ref), ['session.jsonl:11', 'session.jsonl:8']);
+    assert.deepEqual(by('repeated-work')[0].evidence.map((e) => e.ref), ['transcript.jsonl:12', 'transcript.jsonl:13', 'transcript.jsonl:14']);
+    assert.deepEqual(by('verification')[0].evidence.map((e) => e.ref), ['transcript.jsonl:11', 'transcript.jsonl:8']);
     assert.equal(by('recovery').length, 1);
-    assert.deepEqual(by('coverage')[0].evidence.map((e) => e.ref), ['session.jsonl:10']);
+    assert.deepEqual(by('coverage')[0].evidence.map((e) => e.ref), ['transcript.jsonl:10']);
   });
 
   test('plan adherence is reported as not measured, apart from the findings', () => {
@@ -353,11 +354,11 @@ describe('size, bounds and configuration', () => {
     const root = project({ config: { diagnose: { export: true } } });
     const target = path.join(root, 'diagnosis.txt');
     const transcript = writeFixture(root);
-    const r = cli(root, ['transcript', 'diagnose', transcript, '--out', target]);
+    const r = cli(root, ['transcript', 'diagnose', transcript, '--excerpts', '--out', target]);
     assert.equal(r.status, 0, r.stderr);
     const written = fs.readFileSync(target, 'utf8');
     assertNoSecret('exported file', written + r.stdout);
-    assert.match(written, /cite: session\.jsonl:8, session\.jsonl:9, events\.jsonl:4/);
+    assert.match(written, /cite: transcript\.jsonl:8, transcript\.jsonl:9, events\.jsonl:4/);
   });
 
   test('--out never overwrites: an existing file keeps its content and the exit code is 2', () => {

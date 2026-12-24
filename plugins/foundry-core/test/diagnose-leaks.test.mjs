@@ -3,7 +3,8 @@
  * readable, the output audit is a second rule of its own, and nothing is slow on hostile input.
  *
  * Each case goes through the real command code (`transcriptCommand`): `slice` of a tool input, a
- * failing result and an assistant text, then `diagnose` and `diagnose --json`.
+ * failing result and an assistant text, then `diagnose --excerpts`, as text and as JSON. The default
+ * output holds no text at all and has its own suite (test/diagnose-default.test.mjs).
  */
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -49,7 +50,7 @@ function printed(content, redactor) {
     { type: 'user', sessionId: 's1', message: { content: [{ type: 'tool_result', tool_use_id: 't1', is_error: true, content }] } },
     { type: 'assistant', sessionId: 's1', message: { content: isText ? [{ type: 'text', text: content }] : content } },
   ]);
-  return [['slice', f, '1', '3'], ['diagnose', f], ['diagnose', f, '--json']].map((a) => run(a, redactor));
+  return [['slice', f, '1', '3'], ['diagnose', f, '--excerpts'], ['diagnose', f, '--excerpts', '--json']].map((a) => run(a, redactor));
 }
 
 const CASES = {
@@ -58,7 +59,7 @@ const CASES = {
   ...Object.fromEntries(Object.entries(LANGUAGE_CASES).map(([k, v]) => [`language: ${k}`, v])),
 };
 
-describe('N1: no listed shape reaches slice, diagnose or diagnose --json', () => {
+describe('N1: no listed shape reaches slice or diagnose --excerpts', () => {
   for (const [name, [content, canary]] of Object.entries(CASES)) {
     test(name, () => {
       for (const r of printed(content)) {

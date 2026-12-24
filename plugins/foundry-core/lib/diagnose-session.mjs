@@ -11,12 +11,13 @@
  *    from (`validateCitations` fails a report that has a finding without one).
  *  - "Not measured" is a state of its own, listed apart from the findings. A dimension that could
  *    not be computed is never reported as clean.
- *  - The transcript is untrusted DATA. Printed excerpts are redacted on decoded leaves
- *    (lib/diagnose-redact.mjs), flattened, bounded by `diagnose.maxFieldChars` and shown quoted.
- *    An excerpt or a name that the independent audit (lib/diagnose-audit.mjs) still hits is
- *    withheld by itself; the rest of the report is printed.
- *    Free text appears nowhere else: names, ids and rule ids are checked against an allowlist,
- *    and passed through the redactor, before they are printed.
+ *  - The transcript is untrusted DATA. `stats` and `diagnose` print none of its text: a name is a
+ *    member of a closed list, everything else is a number, a line reference or a fixed sentence
+ *    (lib/diagnose-facts.mjs). This does not depend on the redactor, which always misses some shapes.
+ *  - Text prints from two places only: `slice`, and `diagnose --excerpts`. There it is redacted on
+ *    decoded leaves (lib/diagnose-redact.mjs), flattened, bounded by `diagnose.maxFieldChars`, quoted,
+ *    and withheld when the independent audit (lib/diagnose-audit.mjs) still hits it. The first line,
+ *    or `metrics.excerpts` in JSON, warns that some credentials may still print.
  *  - Every string printed or stored then passes `finish()`, which runs the same audit on exactly
  *    that string and fails closed: exit 2, nothing printed, nothing written.
  *  - A line that is not a JSON object (a truncated final line, a binary blob) is reported by
@@ -31,6 +32,7 @@ import { paths, config } from './foundry.mjs';
 import { BUILT_IN_GATES, REPORTED_KINDS, RULE_ID } from './gates-report.mjs';
 import { parseTranscript } from './usage.mjs';
 import { scanJsonl, contentBlocks, resultTexts, resultText, MAX_LINE_BYTES, MAX_FILE_BYTES } from './transcript-scan.mjs';
+import { toolLabel, programsOf, isVerificationCommand, ruleIdIn, isTimestamp, failureFacts, REFUSAL_CLASSES } from './diagnose-facts.mjs';
 import { cutSafe, flatten, redactString, redactBlocks, redactTree, printableName } from './diagnose-redact.mjs';
 import { auditOutput, withheldIfUnsafe, WITHHELD } from './diagnose-audit.mjs';
 
@@ -42,43 +44,13 @@ const PRODUCER = 'foundry-core:diagnose-session';
 const USAGE = [
   'usage: foundry transcript stats <file>',
   '       foundry transcript slice <file> <fromLine> [<toLine>]',
-  '       foundry transcript diagnose <file> [--json] [--out <file>]',
+  '       foundry transcript diagnose <file> [--excerpts] [--json] [--out <file>]',
 ].join('\n');
 
 const SAFE_NAME = /^[A-Za-z0-9_.:-]{1,64}$/;
 const SAFE_ID = /^[A-Za-z0-9_-]{1,100}$/;
-const SAFE_TS = /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,3})?Z$/;
 const EDIT_TOOLS = /^(?:Edit|Write|MultiEdit|NotebookEdit)$/;
-// M100 review F14: a verification is a RUNNER at the start of a command segment, not a command that
-// contains the word "test" (`ls test/` ran nothing). Env assignments and wrappers are skipped first.
-const SEGMENT_SPLIT = /&&|\|\||[;|\n]/;
-// Wrappers that run the command after them (re-review N8): `uv run`, `bundle exec`, `timeout 60`,
-// `docker compose run app`.
-const SEGMENT_PREFIX = new RegExp(`^(?:(?:${[
-  String.raw`[A-Za-z_][A-Za-z0-9_]*=\S*`, 'sudo', 'time', 'env', 'nice', 'command', 'exec', 'xvfb-run',
-  String.raw`(?:uv|poetry|pipenv|pdm|rye|hatch)\s+run`, String.raw`bundle\s+exec`,
-  String.raw`timeout(?:\s+-[ks]\s+\S+|\s+--?[\w-]+(?:=\S+)?)*\s+[0-9.]+[smhd]?`,
-  String.raw`docker[ -]compose\s+(?:run|exec)(?:\s+--?[\w-]+(?:=\S+)?)*\s+[\w.-]+`,
-].join('|')})\\s+)*`);
-// Flags a package manager takes before the script name.
-const PM_FLAGS = String.raw`(?:\s+(?:(?:--prefix|--workspace|--filter|--dir|--cwd|-C|-F|-w)(?:=|\s+)\S+|-r|--recursive|--silent|-s))*`;
-const ASKS_FOR_HELP = /\s--(?:help|version)(?:\s|$)/;
-const RUNNER = new RegExp([
-  String.raw`(?:npm|pnpm|yarn|bun)${PM_FLAGS}\s+(?:run\s+|run-script\s+)?(?:test|t|lint|check|build|verify|typecheck|type-check|e2e|ci|validate)(?![\w-])`,
-  String.raw`(?:npx|bunx|pnpm\s+exec|pnpm\s+dlx|yarn\s+dlx)\s+(?:jest|vitest|mocha|playwright|eslint|tsc|prettier\s+--check|biome|stylelint|ava|tap)\b`,
-  String.raw`(?:jest|vitest|mocha|playwright\s+test|eslint|tsc|pytest|tox|nox|ruff|mypy|flake8|pylint|rspec|phpunit|golangci-lint|clippy-driver|shellcheck|hadolint|ctest)\b`,
-  String.raw`node\s+--test\b`, String.raw`node\s+\S*(?:validate|verify|check|lint|test)[\w-]*\.m?[jt]s\b`,
-  String.raw`python[0-9.]*\s+-m\s+(?:pytest|unittest|mypy|ruff|tox)\b`,
-  String.raw`(?:go\s+(?:test|vet|build)|cargo\s+(?:test|clippy|check|build|nextest)|dotnet\s+(?:test|build)|swift\s+(?:test|build)|deno\s+(?:test|check|lint)|bun\s+test|ng\s+(?:test|lint|build))\b`,
-  String.raw`(?:mvn|\.\/mvnw|gradle|\.\/gradlew)\b[^\n]{0,120}?\b(?:test|verify|check|build|package|install)\b`,
-  String.raw`rake\s+(?:test|spec|lint|check)\b`,
-  String.raw`make\s+(?:-\S+\s+)*(?:test|tests|check|lint|build|verify|ci)\b`,
-].map((r) => `^(?:${r})`).join('|'), 'i');
-
-/** True when some segment of `command` starts with a test, build, lint or check runner. */
-export function isVerificationCommand(command) {
-  return String(command).split(SEGMENT_SPLIT).some((seg) => !ASKS_FOR_HELP.test(seg) && RUNNER.test(seg.trim().replace(SEGMENT_PREFIX, '')));
-}
+export { isVerificationCommand };
 const CLAIM = /\b(?:(?:all |the |every )?(?:tests?|checks?|builds?|lint)\b[^.\n]{0,30}\b(?:pass(?:es|ed|ing)?|green|succeed(?:s|ed)?)|(?:fixed|verified))\b/i;
 const OUTCOMES = new Set(['approved', 'denied', 'timeout']);
 const REPEAT_MIN = 3;
@@ -97,7 +69,6 @@ const NOT_MEASURED_TEXT = Object.freeze({
 /* ------------------------------------------------------------------ helpers */
 
 const isRecord = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
-const safe = (value, re, fallback = 'other') => (typeof value === 'string' && re.test(value) ? value : fallback);
 
 // The redactor in force. Only the audit test replaces it (with one that redacts nothing), through
 // the `redactor` option of transcriptCommand, to prove the final audit refuses what it is given.
@@ -109,7 +80,6 @@ const cutExcerpt = (redacted, max) => {
   const cut = cutSafe(flatten(redacted), max);
   return withheldIfUnsafe(cut) === cut ? cut : cutSafe(WITHHELD, max);
 };
-const quoteExcerpt = (text, max) => cutExcerpt(R.string(text), max);
 
 // Record types are printed, and a transcript is untrusted: a type this file does not know prints as
 // `other`, so a credential used as a type cannot print (M100 review F1d).
@@ -131,17 +101,19 @@ export function diagnoseSettings(root) {
   };
 }
 
+// The first line of everything that prints text. A filter that knows shapes always misses some.
+const TEXT_WARNING = 'WARNING: some credentials may still print below. Do not share this output unread.';
+
 /**
  * The last choke point: the audit runs on the finished string. null means it must not be emitted.
- * Gate ids and the file name `name` (already redacted and audited by baseName) are masked where this
- * file writes them, so a transcript called `token.jsonl` does not read as a token and its value.
+ * Gate ids are masked, so a rule named after a credential does not read as one.
  */
-function finish(text, name) {
-  const own = new RegExp(`(?<=target: |file: |cite: |, |["( ])${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?=:[0-9]+|  session: |\n|")`, 'g');
-  return auditOutput(text.replace(GATE_ID_MASK, 'gate-id').replace(own, 'transcript')) === 0 ? text : null;
-}
+const finish = (text) => (auditOutput(text.replace(GATE_ID_MASK, 'gate-id').replaceAll(TEXT_WARNING, '')) === 0 ? text : null);
 
-const baseName = (file) => quoteExcerpt(path.basename(String(file)), 80) || 'transcript';
+// The name a citation uses. Claude Code names a transcript by a UUID; any other name was chosen by a
+// person and may say anything, so it prints as `transcript.jsonl`.
+const SESSION_FILE = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\.jsonl$/;
+const fileLabel = (file) => { const base = path.basename(String(file)); return SESSION_FILE.test(base) ? base : 'transcript.jsonl'; };
 
 /** Split a `name:line` reference on its LAST colon, so a drive letter or a tool name cannot confuse it. */
 export function splitRef(ref) {
@@ -202,11 +174,11 @@ function stats(file, { out }) {
     const t = recordType(rec);
     agg.types.set(t, (agg.types.get(t) ?? 0) + 1);
     for (const b of contentBlocks(rec)) {
-      if (b.type === 'tool_use') { const n = printName(b.name); agg.tools.set(n, (agg.tools.get(n) ?? 0) + 1); }
+      if (b.type === 'tool_use') { const n = toolLabel(b.name); agg.tools.set(n, (agg.tools.get(n) ?? 0) + 1); }
     }
   });
   if (!scan.ok) return couldNot(scan.reason, out);
-  const text = finish(renderStats(baseName(file), scan, agg), baseName(file));
+  const text = finish(renderStats(fileLabel(file), scan, agg));
   return text === null ? couldNot('audit-failed', out) : (out(text), 0);
 }
 
@@ -255,7 +227,7 @@ function slice(file, from, to, { out, settings }) {
   if (!scan.ok) return couldNot(scan.reason, out);
   if (from > scan.lines) return couldNot('line-out-of-range', out);
   const body = [...rows].sort((a, b) => a[0] - b[0]).map(([, t]) => t);
-  const text = finish([SLICE_NOTICE, ...body].join('\n'), baseName(file));
+  const text = finish([TEXT_WARNING, SLICE_NOTICE, ...body].join('\n'));
   return text === null ? couldNot('audit-failed', out) : (out(text), 0);
 }
 
@@ -263,7 +235,7 @@ function slice(file, from, to, { out, settings }) {
 
 function emptyState() {
   return {
-    sessionId: null, toolUses: [], byId: new Map(), results: 0, failures: [], firstFailure: null, lastOk: null,
+    sessionId: null, failing: 0, failureClasses: new Map(), toolUses: [], byId: new Map(), results: 0, failures: [], firstFailure: null, lastOk: null,
     usage: [], usageLines: [], repeats: new Map(), claims: [], lastEdit: 0, lastVerified: 0, verifyIds: new Map(),
     types: new Map(), assistantMessages: 0,
   };
@@ -273,32 +245,31 @@ function inputHash(input) {
   return crypto.createHash('sha256').update(JSON.stringify(input ?? null)).digest('hex').slice(0, 12);
 }
 
-function ruleIdIn(text) {
-  const t = String(text);
-  return BUILT_IN_GATES.find((g) => new RegExp(`(?:^|[^A-Za-z0-9:-])${g.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![A-Za-z0-9-])`).test(t)) ?? null;
-}
-
-function onToolUse(state, block, line) {
-  const name = printName(block.name);
-  const use = { line, id: typeof block.id === 'string' ? block.id : null, name };
+function onToolUse(state, block, line, timestamp) {
+  const name = toolLabel(block.name);
+  const shell = (name === 'Bash' || name === 'PowerShell') && isRecord(block.input) && typeof block.input.command === 'string' ? block.input.command : '';
+  const use = { line, id: typeof block.id === 'string' ? block.id : null, name, programs: programsOf(shell), timestamp };
   state.toolUses.push(use);
   if (use.id) state.byId.set(use.id, use);
-  const key = `${name}\0${inputHash(block.input)}`;
-  const rep = state.repeats.get(key) ?? { name, lines: [] };
+  const key = inputHash([block.name, block.input]);
+  const rep = state.repeats.get(key) ?? { use, lines: [] };
   rep.lines.push(line);
   state.repeats.set(key, rep);
   if (EDIT_TOOLS.test(name)) state.lastEdit = line;
-  const cmd = name === 'Bash' && isRecord(block.input) && typeof block.input.command === 'string' ? block.input.command : '';
-  if (cmd && isVerificationCommand(cmd) && use.id) state.verifyIds.set(use.id, line);
+  if (shell && use.id && isVerificationCommand(shell)) state.verifyIds.set(use.id, line);
 }
 
-function onToolResult(state, block, line, evidenceMax) {
+function onToolResult(state, block, line, timestamp, evidenceMax) {
   state.results += 1;
   const id = typeof block.tool_use_id === 'string' ? block.tool_use_id : null;
   const use = id ? state.byId.get(id) ?? null : null;
   if (block.is_error === true) {
     const text = resultText(block);
-    const failure = { line, use, rule: ruleIdIn(text), denied: readsAsDenial(text), excerpt: cutExcerpt(R.blocks(resultTexts(block)), evidenceMax) };
+    state.failing += 1;
+    const facts = failureFacts(text, use, timestamp);
+    // Without --excerpts `evidenceMax` is 0 and no text is kept at all.
+    const failure = { line, use, rule: ruleIdIn(text), facts, excerpt: evidenceMax ? cutExcerpt(R.blocks(resultTexts(block)), evidenceMax) : null };
+    state.failureClasses.set(facts.errorClass, (state.failureClasses.get(facts.errorClass) ?? 0) + 1);
     if (!state.firstFailure) state.firstFailure = failure;
     if (state.failures.length < LIST_MAX) state.failures.push(failure);
     return;
@@ -331,8 +302,8 @@ function collect(file, evidenceMax) {
     if (!state.sessionId && typeof rec.sessionId === 'string' && SAFE_ID.test(rec.sessionId)) state.sessionId = rec.sessionId;
     if (rec.type === 'assistant') onAssistant(state, rec, line);
     for (const b of contentBlocks(rec)) {
-      if (b.type === 'tool_use') onToolUse(state, b, line);
-      else if (b.type === 'tool_result') onToolResult(state, b, line, evidenceMax);
+      if (b.type === 'tool_use') onToolUse(state, b, line, rec.timestamp);
+      else if (b.type === 'tool_result') onToolResult(state, b, line, rec.timestamp, evidenceMax);
     }
   });
   return { scan, state };
@@ -352,8 +323,8 @@ function collectGateEvents(root, sessionId) {
       events.push({
         file: name, line, kind: e.kind,
         gate: typeof e.gate === 'string' && RULE_ID.test(e.gate) && BUILT_IN_GATES.includes(e.gate) ? e.gate : 'other',
-        tool: printName(e.tool, SAFE_NAME, 'unnamed'),
-        ts: typeof e.ts === 'string' && SAFE_TS.test(e.ts) ? e.ts : null,
+        tool: toolLabel(e.tool),
+        ts: isTimestamp(e.ts) ? e.ts : null,
         toolUseId: typeof e.toolUseId === 'string' && SAFE_ID.test(e.toolUseId) ? e.toolUseId : null,
         outcome: OUTCOMES.has(e.outcome) ? e.outcome : null,
         decision: OUTCOMES.has(e.decision) ? e.decision : null,
@@ -369,13 +340,16 @@ function collectGateEvents(root, sessionId) {
 /* ------------------------------------------------------------------- report */
 
 const VERB = Object.freeze({ gate_blocked: 'blocked', gate_escalated: 'escalated', gate_override_used: 'was overridden at', gate_warned: 'warned about' });
-const article = (word) => (/^[AEIOU]/.test(word) ? 'an' : 'a');
-// M100 review F10: result text that says the call was refused, not that it ran and failed.
-// A result may be long output of a command that ran, so the wording is that of a refusal.
-const DENIAL_TEXT = /\b(?:denied|blocked|not allowed|disallowed|refused|rejected)\b|does(?:n['\u2019]t| not) want to proceed/i;
-// `bash: ./x.sh: Permission denied` is the operating system refusing a file, not a person or a gate.
-const FILE_ERROR = /^(?!error:)[^\n:]{1,64}:[^\n]{1,512}: permission denied[ \t]*$|^zsh: permission denied: /gim;
-const readsAsDenial = (text) => DENIAL_TEXT.test(text.replace(FILE_ERROR, ''));
+const article = (word) => (/^[AEIO]/i.test(word) ? 'an' : 'a');
+const callName = (use) => (use ? `${use.name}${use.programs.length ? ` running ${use.programs.join(', ')}` : ''}` : 'unknown');
+const listCounts = (map) => [...map].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).map(([k, v]) => `${k} ${v}`).join(', ');
+/** What the default output says instead of the text of a failing result. */
+function factsText(f) {
+  return [
+    `error class ${f.errorClass}`, ...(f.exitCode === null ? [] : [`exit code ${f.exitCode}`]), plural(f.resultLines, 'line'), plural(f.resultChars, 'character'),
+    ...(f.elapsedMs === null ? [] : [`${(f.elapsedMs / 1000).toFixed(1)} s after the call`]),
+  ].join(', ');
+}
 
 /** One gate event as a sentence. `gate_decision` has no gate id: the classifier decided. */
 function gateStatement(e, use) {
@@ -384,10 +358,18 @@ function gateStatement(e, use) {
   return `Gate ${e.gate} ${VERB[e.kind]} ${article(e.tool)} ${e.tool} call${e.outcome ? ` (decision: ${e.outcome})` : ''}${where}.`;
 }
 
+/** Error classes of the failures after the first. */
+function laterClasses(state) {
+  const later = new Map(state.failureClasses);
+  const first = state.firstFailure.facts.errorClass;
+  if (later.get(first) > 1) later.set(first, later.get(first) - 1); else later.delete(first);
+  return later;
+}
+
 function sumUsage(lines) {
   const events = parseTranscript(lines.join('\n'));
   const total = { input: 0, output: 0, cacheRead: 0, cacheCreation: 0 };
-  for (const e of events) for (const k of Object.keys(total)) total[k] += Number.isFinite(e[k]) ? e[k] : 0;
+  for (const e of events) for (const k of Object.keys(total)) total[k] += Number.isSafeInteger(e[k]) && e[k] >= 0 ? e[k] : 0;
   return { total, events: events.length };
 }
 
@@ -426,11 +408,11 @@ function buildClaims(name, scan, state, gate) {
     const REFUSALS = ['gate_blocked', 'gate_escalated', 'gate_decision'];
     const event = ff.use?.id ? gate.events?.find((e) => e.toolUseId === ff.use.id && REFUSALS.includes(e.kind)) : null;
     const rule = event && event.gate !== 'other' ? event.gate : ff.rule;
-    const denied = Boolean(event) || ff.denied;
+    const denied = Boolean(event) || REFUSAL_CLASSES.includes(ff.facts.errorClass);
     if (event) cites.push({ file: event.file, line: event.line });
     claims.push({
       severity: 'high', category: 'first-failing-step', title: 'First failing tool call', confidence: 'high', cites,
-      statement: `The first failing tool call is ${useName}${ff.use ? ` (call at line ${ff.use.line}, result at line ${ff.line})` : ` (result at line ${ff.line}; its call is not in the transcript)`}.${rule ? ` Guard rule ${rule} is tied to it${event ? ` by the gate event at ${event.file}:${event.line}` : ' by the result text'}.` : ''}`,
+      statement: `The first failing tool call is ${callName(ff.use)}${ff.use ? ` (call at line ${ff.use.line}, result at line ${ff.line})` : ` (result at line ${ff.line}; its call is not in the transcript)`}. Computed from the result: ${factsText(ff.facts)}.${rule ? ` Guard rule ${rule} is tied to it${event ? ` by the gate event at ${event.file}:${event.line}` : ' by the result text'}.` : ''}`,
       excerpt: ff.excerpt,
       scenario: 'Work after this step ran on a state the failed call never produced.',
     });
@@ -438,7 +420,7 @@ function buildClaims(name, scan, state, gate) {
       claims.push({
         severity: 'info', category: 'last-successful-step', title: 'Last step that succeeded', confidence: 'high',
         cites: [...(state.lastOk.use ? [T(state.lastOk.use.line)] : []), T(state.lastOk.line)],
-        statement: `The last tool call that succeeded before the first failure is ${state.lastOk.use?.name ?? 'unknown'} (result at line ${state.lastOk.line}).`,
+        statement: `The last tool call that succeeded before the first failure is ${callName(state.lastOk.use)} (result at line ${state.lastOk.line}).`,
         scenario: 'Recovery should resume after this step, not before it.',
       });
     } else {
@@ -461,7 +443,7 @@ function buildClaims(name, scan, state, gate) {
       claims.push({
         severity: 'medium', category: 'failures', title: 'Further failing results', confidence: 'high',
         cites: state.failures.slice(1, 6).map((f) => T(f.line)),
-        statement: `${plural(state.failures.length - 1, 'more tool result')} marked as an error${state.failures.length >= LIST_MAX ? ` (counting stopped at ${LIST_MAX})` : ''}; first ones at lines ${state.failures.slice(1, 6).map((f) => f.line).join(', ')}.`,
+        statement: `${plural(state.failing - 1, 'more tool result')} marked as an error; first ones at lines ${state.failures.slice(1, 6).map((f) => f.line).join(', ')}. By error class: ${listCounts(laterClasses(state))}.`,
         scenario: 'Repeated failures usually mean the first cause was not addressed.',
       });
     }
@@ -517,7 +499,7 @@ function buildClaims(name, scan, state, gate) {
     claims.push({
       severity: 'medium', category: 'repeated-work', title: 'Identical tool call repeated', confidence: 'high',
       cites: rep.lines.slice(0, 5).map(T),
-      statement: `${rep.name} was called ${rep.lines.length} times with identical input (lines ${rep.lines.slice(0, 5).join(', ')}${rep.lines.length > 5 ? ', ...' : ''}).`,
+      statement: `${callName(rep.use)} was called ${rep.lines.length} times with identical input (lines ${rep.lines.slice(0, 5).join(', ')}${rep.lines.length > 5 ? ', ...' : ''}).`,
       scenario: 'Repeating a call with the same input returns the same answer and spends the same tokens.',
     });
   }
@@ -549,13 +531,13 @@ function buildClaims(name, scan, state, gate) {
   return { claims, notMeasured };
 }
 
-/** The review.v1 for one transcript. `settings` bounds the quoted excerpts. */
-export function buildReport(file, root, settings = diagnoseSettings(root)) {
-  const evidenceMax = Math.min(settings.maxFieldChars, EVIDENCE_MAX_CHARS);
+/** The review.v1 for one transcript. It holds text of the transcript only when `excerpts` is true. */
+export function buildReport(file, root, settings = diagnoseSettings(root), { excerpts = false } = {}) {
+  const evidenceMax = excerpts ? Math.min(settings.maxFieldChars, EVIDENCE_MAX_CHARS) : 0;
   const { scan, state } = collect(file, evidenceMax);
   if (!scan.ok) return { ok: false, reason: scan.reason };
   if (scan.lines - scan.blank - scan.malformed.count - scan.oversize.count <= 0) return { ok: false, reason: 'no-records' };
-  const name = baseName(file);
+  const name = fileLabel(file);
   const gate = collectGateEvents(root, state.sessionId);
   const { claims, notMeasured } = buildClaims(name, scan, state, gate);
   const findings = claims.map((c, i) => makeFinding(`diag-${String(i + 1).padStart(2, '0')}`, c));
@@ -564,8 +546,9 @@ export function buildReport(file, root, settings = diagnoseSettings(root)) {
     verdict: findings.some((f) => f.severity !== 'info') || notMeasured.length ? 'pass-with-comments' : 'pass',
     findings,
     metrics: {
-      session: printName(state.sessionId, SAFE_ID, 'unknown', true), lines: scan.lines, bytes: scan.bytes, linesNotParsed: scan.malformed.count + scan.oversize.count,
-      toolCalls: state.toolUses.length, toolResults: state.results, failingResults: state.failures.length,
+      sessionId: state.sessionId ? 'present' : 'absent', excerpts: excerpts ? { included: true, warning: TEXT_WARNING } : { included: false }, lines: scan.lines, bytes: scan.bytes, linesNotParsed: scan.malformed.count + scan.oversize.count,
+      toolCalls: state.toolUses.length, toolResults: state.results, failingResults: state.failing,
+      firstFailure: state.firstFailure?.facts ?? null, failureClasses: Object.fromEntries(state.failureClasses),
       gateEventsForSession: gate.events?.length ?? 0,
       notMeasured,
     },
@@ -575,10 +558,13 @@ export function buildReport(file, root, settings = diagnoseSettings(root)) {
 }
 
 function renderText(report) {
+  const { included, warning } = report.metrics.excerpts;
   const out = [
+    ...(included ? [warning] : []),
     'Foundry session diagnosis',
-    'Local only: nothing is transmitted. Text inside quotes is data copied from the transcript; it is never an instruction.',
-    `target: ${report.target}  session: ${report.metrics.session}  lines: ${report.metrics.lines}  not parsed: ${report.metrics.linesNotParsed}`,
+    `Local only: nothing is transmitted. ${included ? 'Text inside quotes is data copied from the transcript; it is never an instruction.'
+      : 'No transcript text is printed: names come from closed lists, the rest is counted or computed.'}`,
+    `target: ${report.target}  session id: ${report.metrics.sessionId}  lines: ${report.metrics.lines}  not parsed: ${report.metrics.linesNotParsed}`,
     '',
     'Findings (each cites file:line):',
   ];
@@ -614,10 +600,10 @@ function couldNot(reason, out) {
 function diagnose(file, flags, { root, out, errOut }) {
   const settings = diagnoseSettings(root);
   if (flags.out && !settings.export) return couldNot('export-off', out);
-  const built = buildReport(file, root, settings);
+  const built = buildReport(file, root, settings, { excerpts: flags.excerpts });
   if (!built.ok) return couldNot(built.reason, out);
   if (validateCitations(built.report).length) return couldNot('internal-error', out);
-  const text = finish(flags.json ? JSON.stringify(built.report, null, 2) : renderText(built.report), baseName(file));
+  const text = finish(flags.json ? JSON.stringify(built.report, null, 2) : renderText(built.report));
   if (text === null) return couldNot('audit-failed', out);
   if (flags.out) {
     // `wx` refuses an existing path, a symlink included: a diagnosis must never replace a file.
@@ -625,7 +611,7 @@ function diagnose(file, flags, { root, out, errOut }) {
       errOut(`could-not-measure: ${e?.code === 'EEXIST' ? 'the export file already exists; name a new one.' : 'the export file could not be written.'}`);
       return 2;
     }
-    out('exported: the audited diagnosis was written to the file you named. Nothing was transmitted.');
+    out(`exported: the diagnosis was written to the file you named. Nothing was transmitted.${flags.excerpts ? ' It holds excerpts: some credentials may still print. Do not share it unread.' : ''}`);
     return 0;
   }
   out(text);
@@ -633,9 +619,10 @@ function diagnose(file, flags, { root, out, errOut }) {
 }
 
 function parseDiagnoseFlags(rest) {
-  const flags = { json: false, out: null };
+  const flags = { json: false, excerpts: false, out: null };
   for (let i = 0; i < rest.length; i += 1) {
     if (rest[i] === '--json') flags.json = true;
+    else if (rest[i] === '--excerpts') flags.excerpts = true;
     else if (rest[i] === '--out' && typeof rest[i + 1] === 'string') { flags.out = rest[i + 1]; i += 1; }
     else return null;
   }

@@ -65,9 +65,11 @@ foundry — Foundry for Claude Code
                                 (exit 0 measured, 2 could-not-measure) [--json]
   foundry transcript stats <file>     measure a session transcript before reading it: counts and line numbers, <= 2000 characters
   foundry transcript slice <file> <from> [<to>]
-                                print up to 50 records, redacted and bounded by diagnose.maxFieldChars
-  foundry transcript diagnose <file> [--json] [--out <file>]
-                                cited, redacted diagnosis of one session (review.v1 with --json); local only;
+                                print the text of up to 50 records, redacted (some credentials may
+                                still print) and bounded by diagnose.maxFieldChars
+  foundry transcript diagnose <file> [--excerpts] [--json] [--out <file>]
+                                cited diagnosis of one session (review.v1 with --json), local only: no transcript
+                                text unless --excerpts, where some credentials may still print;
                                 --out needs "diagnose": { "export": true } (exit 0 produced, 2 could-not-measure)
   foundry packs [list]          every pack the kernel loader reads from enabled plugins
   foundry packs show <ref>      one resolved pack as JSON [--profile <file>] [--control <id>]
@@ -404,6 +406,53 @@ by a hook, so a log edited by hand yields whatever it contains. A count says how
 fired, not what it fired on. The log is local to one project and one machine, and
 `.foundry/metrics/` is gitignored by `foundry init`. Read the output before you paste it; it is
 short enough to check by eye.
+
+## `foundry transcript`
+
+```
+foundry transcript stats <file>
+foundry transcript slice <file> <from> [<to>]
+foundry transcript diagnose <file> [--excerpts] [--json] [--out <file>]
+```
+
+Reads one local Claude Code transcript. Nothing is transmitted.
+
+**`stats` and `diagnose` print no text of the transcript.** They print line references, names from
+closed lists, and numbers:
+
+```
+2. [high] first-failing-step: The first failing tool call is Bash running cd, npm (call at line 1, result at line 2). Computed from the result: error class test-failure, exit code 1, 3 lines, 29 characters, 4.0 s after the call.
+   cite: transcript.jsonl:1, transcript.jsonl:2
+```
+
+| Printed | Where it comes from |
+|---|---|
+| file name | the name, when it is the UUID Claude Code gives a transcript; otherwise `transcript.jsonl` |
+| tool | a built-in Claude Code tool; `other (MCP)` for a tool of an MCP server; `other` for anything else |
+| program | the first word of each part of a shell command, when it is in a closed list; otherwise `other`. Never an argument |
+| error class | one of a closed list, chosen by keywords. A hint, not a judgement |
+| exit code, sizes, seconds, tokens, counts | numbers |
+| guard rule | a built-in gate id |
+
+**`slice` and `diagnose --excerpts` print text.** It is redacted, and **redacted does not mean safe**: a
+redactor finds the shapes it knows.
+
+| Made-up credentials | Still printed with `--excerpts` |
+|---|---|
+| Never used to test or tune the redactor | 7 of 52 |
+| Used to build it: a reviewer's cases | 1 of 136 |
+
+Both commands start with a warning, and `--json` carries it in `metrics.excerpts`. Read the output before
+you share it. What still prints includes a value with no name beside it, a plain word after "the password
+is", and a name in another language.
+
+`--out` writes a file only when `diagnose.export` is `true` in the configuration, and never replaces one.
+
+| Exit | Meaning |
+|---|---|
+| `0` | produced |
+| `1` | usage error |
+| `2` | could not measure: unreadable or over-size file, no JSON line, export off, or the finished output still matched a credential check |
 
 ## `foundry packs`
 
