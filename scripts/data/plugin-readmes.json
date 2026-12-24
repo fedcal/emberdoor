@@ -176,7 +176,7 @@
     ],
     "example": {
       "skill": "foundry-pmo:forecast-delivery",
-      "text": "Forecast 45 remaining items from 12 periods of throughput and report the four DORA keys. The skill reads the `tracker-item.v1[]` artifact that `tracker-operator` wrote, reports p50, p85 and p95 as calendar dates, and refuses to give a single date."
+      "text": "Forecast 45 remaining items from 12 periods of throughput and report DORA's five delivery metrics. The skill reads the `tracker-item.v1[]` artifact that `tracker-operator` wrote, reports p50, p85 and p95 as calendar dates, and refuses to give a single date."
     },
     "limits": [
       "`github-operator` and `github-setup` need an authenticated `gh`; without it the agent describes the changes instead of applying them.",

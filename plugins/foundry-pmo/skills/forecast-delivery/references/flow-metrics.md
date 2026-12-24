@@ -73,5 +73,5 @@ Pool everything and the signal disappears. Segment by:
 Not quality, not value, not effort, and not individual performance. A team can improve every
 metric here by shipping smaller irrelevant items faster.
 
-Pair them with an outcome measure — the Sprint Goal met or not met, the DORA change failure rate,
+Pair them with an outcome measure — the Sprint Goal met or not met, the DORA change fail rate,
 an actual user-facing metric — or optimise the board into a machine that produces motion.

@@ -1,6 +1,6 @@
 ---
 name: forecast-delivery
-description: Answer "when will this be done" with a probability distribution computed from measured throughput — Monte Carlo over the last 8-12 periods, scope-growth measured rather than assumed away, p50/p85/p95 dates, and a deterministic bracket as a sanity check. Also computes cycle time percentiles, throughput, WIP, ageing work in progress and the DORA four keys. Refuses to emit a single committed date. Use before committing to a deadline, when a stakeholder asks for a date, when setting WIP limits, or when a board is slow for unclear reasons. Not for cost estimation, not for facilitating ceremonies, not for reading a tracker's API.
+description: Answer "when will this be done" with a probability distribution computed from measured throughput — Monte Carlo over the last 8-12 periods, scope-growth measured rather than assumed away, p50/p85/p95 dates, and a deterministic bracket as a sanity check. Also computes cycle time percentiles, throughput, WIP, ageing work in progress and DORA's five delivery metrics. Refuses to emit a single committed date. Use before committing to a deadline, when a stakeholder asks for a date, when setting WIP limits, or when a board is slow for unclear reasons. Not for cost estimation, not for facilitating ceremonies, not for reading a tracker's API.
 argument-hint: "[--items 45] [--periods 12] [--trials 10000] [--dora] [--diagnose]"
 user-invocable: true
 agent: foundry-pmo:flow-analyst
@@ -109,9 +109,9 @@ When a board is slow, work this order and stop at the first that explains the da
 
 ## Step 6 — `--dora`
 
-Report the four keys only from real deployment and incident data. Mark any key without data as
-`unmeasured`; never estimate one. Reporting the two speed keys without the two stability keys
-rewards shipping breakage, so report all four or state which are missing and why.
+Report DORA's five metrics only from real deployment and incident data. Mark any metric without data
+as `unmeasured`; never estimate one. Reporting the three throughput metrics without the two
+instability metrics rewards shipping breakage, so report all five or state which are missing and why.
 
 ## Refusals
 
@@ -133,4 +133,4 @@ rewards shipping breakage, so report all four or state which are missing and why
 
 - `references/monte-carlo.md` — the simulation, worked by hand on a small dataset.
 - `references/flow-metrics.md` — definitions, Little's Law preconditions, CFD reading.
-- `references/dora.md` — the four keys, their data sources and their misuses.
+- `references/dora.md` — the five metrics, their source, data sources and their misuses.

@@ -125,9 +125,12 @@ more context than the accuracy they buy.
 
 ## Structured output
 
-- **Prefer runtime-enforced structure** — a JSON-schema/constrained-decoding or tool-call mode
-  where the provider offers it — over asking for JSON in prose. It removes an entire class of
-  parse failure. Verify the feature exists in the runtime you actually use rather than assuming.
+- **Prefer runtime-enforced structure** — JSON-schema output, constrained decoding or a strict
+  tool — over asking for JSON in prose. It removes most parse failures. Verify the feature exists
+  for the model and runtime you actually use: the current Claude Opus, Sonnet and Fable models
+  reject a forced tool call (`tool_choice` `any` or `tool`) with a 400 error (vendor docs,
+  2026-12-24). Read the stop reason before parsing: a refusal, a truncation or a schema mismatch
+  is not an answer to repair.
 - **Validate every output against the schema at the boundary**, even with constrained decoding.
   Semantic validity (enum membership, id exists, numbers in range, referenced ids present in the
   input) is never guaranteed by the format.
@@ -151,7 +154,10 @@ more context than the accuracy they buy.
 - **Budget the window by section** — instructions, examples, retrieved context, history, output
   reserve — and enforce the budget in code. Assemble with a deterministic truncation policy that
   **can never drop the instructions or the hard constraints**; drop history first, then the
-  lowest-ranked context, and log every truncation.
+  lowest-ranked context, and log every truncation. In a multi-turn conversation that sends
+  thinking blocks back, rewriting or trimming earlier turns under the kept thinking fails: Claude
+  5.6 rejects the request by default (vendor docs, 2026-12-24). Append only, let the API compact,
+  or remove the thinking blocks of the turns you keep.
 - **Order for prefix caching.** Put the stable content (role, constraints, examples) first and
   the volatile content (retrieved data, user turn) last. Changing a single character early in
   the prompt invalidates any prefix cache for every subsequent request — a large, easily avoided
@@ -199,12 +205,12 @@ Retrieved documents, tool results, web pages, filenames and user files are **unt
 - Threats, bribes and shouting as a substitute for a schema and a validator.
 - Politeness padding that consumes budget in every request.
 - Instructions duplicated in three places with three slightly different wordings.
-- Demanding step-by-step reasoning in a response whose consumer is a parser: put reasoning in a
-  dedicated field, or drop it, and check whether the model tier you use already reasons before
-  answering rather than pasting a reasoning instruction in by habit.
-- `temperature` above 0 on an extraction or classification task, then complaining about
-  instability. Conversely: temperature 0 does not guarantee identical outputs across runs or
-  providers — do not build a determinism assumption on it.
+- Asking the model to write its reasoning into the response, a `reasoning` field included: current
+  Claude models can refuse the request (`reasoning_extraction`, vendor docs, 2026-12-24). Ask for
+  the evidence or a short justification, and read thinking blocks when you need the reasoning.
+- Setting `temperature`, `top_p` or `top_k` without checking the model accepts them: current Claude
+  models can reject them with a 400 error. Where a temperature exists, 0 still does not guarantee
+  identical outputs — do not build a determinism assumption on it.
 - A prompt that grew by accretion and has never been deleted from. Rewrite and re-measure;
   shorter prompts that score the same are strictly better.
 

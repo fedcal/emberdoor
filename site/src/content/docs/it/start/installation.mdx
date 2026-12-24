@@ -15,7 +15,7 @@ richiede mai `npm install`: il kernel usa soltanto la libreria standard di Node.
 
 | Requisito | Versione | Perché |
 |---|---|---|
-| Claude Code | **2.1.352** consigliata | Foundry usa `dependencies` in `plugin.json`, `workflows/`, la forma exec degli hook (`command` + `args`) con `statusMessage`, e gli eventi `SubagentStop` e `PreCompact`. Sono state controllate solo le versioni elencate lì; vedi [Compatibilità](/foundry/it/reference/compatibility/). |
+| Claude Code | **2.1.358** consigliata | Foundry usa `dependencies` in `plugin.json`, `workflows/`, la forma exec degli hook (`command` + `args`) con `statusMessage`, e gli eventi `SubagentStop` e `PreCompact`. Sono state controllate solo le versioni elencate lì; vedi [Compatibilità](/foundry/it/reference/compatibility/). |
 | Node.js | **22+** | La CLI, il server MCP e tutti e dieci gli hook sono moduli ES che usano `node:fs`, `node:path`, `node:crypto` e `await` a livello di modulo. |
 | git | facoltativo | L'hook `SessionStart` riporta branch, numero di file modificati e ultimo commit. Senza git salta quel blocco senza segnalare nulla. |
 

@@ -77,9 +77,10 @@ like non-determinism.
 
 ## Step 3 — pin the output
 
-- Use runtime-enforced structure (schema/constrained decoding or a tool call) if the runtime
-  offers it; verify the feature exists rather than assuming. It removes a whole class of parse
-  failure.
+- Use runtime-enforced structure (JSON-schema output, constrained decoding or a strict tool) if the
+  runtime offers it; verify the feature exists for your model rather than assuming. The current
+  Claude Opus, Sonnet and Fable models reject a forced tool call (`tool_choice` `any` or `tool`)
+  with a 400 error (vendor docs, 2026-12-24). Read the stop reason before parsing.
 - **Validate at the boundary regardless.** Format validity is not semantic validity: check enum
   membership, ranges, that referenced ids exist in the input, that citations point at chunks
   actually retrieved.
@@ -110,7 +111,10 @@ answerable ones. Tuning one without watching the other produces a system that de
   reserve. Enforce it in code, not by hoping.
 - The truncation policy **can never drop instructions or hard constraints**. Drop history first,
   then the lowest-ranked context. Log every truncation with the section and the amount — silent
-  truncation is how a system degrades without a single error in the logs.
+  truncation is how a system degrades without a single error in the logs. In a multi-turn
+  conversation, if you trim or rewrite earlier turns, also remove the thinking blocks of the turns
+  you keep, or let the API compact (Claude 5.6 rejects the request otherwise; vendor docs,
+  2026-12-24).
 - Order stable content first (role, constraints, examples) and volatile content last, so a prefix
   cache can survive between requests; a one-character change early in the prompt invalidates it
   for every subsequent request. Confirm your provider's caching semantics before relying on this,

@@ -168,7 +168,7 @@ Two corollaries teams get wrong:
 - An expensive model on a task whose output is mechanically checked is waste — the check
   already provides the reliability you are paying the model for.
 
-Also treat **effort/thinking budget** as a price lever independent of model: raising effort on
+Also treat **effort** as a price lever independent of model: raising effort on
 a small model is often cheaper than moving up a model tier for the same quality lift. Measure
 before asserting which is true here.
 
@@ -218,8 +218,8 @@ Facts that move `N*` and decide whether a prefix can be cached at all (vendor pa
 - the minimum cacheable prompt is 512 tokens for the 5.x generation models, 1,024 for Sonnet 5, Opus 4.8,
   Sonnet 4.6 and 4.5, 2,048 for Opus 4.7 and 4,096 for Opus 4.6, Opus 4.5 and Haiku 4.5; a shorter
   prefix is processed uncached with no error;
-- the cache-read multiplier is not uniform (0.025x of input for Fable and Mythos 5.x, 0.05x for Opus 5.5
-  and Sonnet 5.5, 0.1x by default): derive `r` per model from `pricing.json`, never one value;
+- the cache-read multiplier is not uniform (0.025x of input for Fable and Mythos 5.x, 0.05x for Opus and
+  Sonnet 5.5 and 5.6, 0.1x by default; pricing page, read 2026-12-24): derive `r` per model from `pricing.json`, never one value;
 - Claude 4.7 and later, the Fable and Mythos 5.x models and Haiku 5.5 use a tokenizer that produces
   about 30% more tokens for the same text, so a token budget set on an older model does not carry over.
   Count against the model you will use;
