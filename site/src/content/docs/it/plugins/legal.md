@@ -9,12 +9,12 @@ last_reviewed: "2026-12-08"
 :::caution[Valutazione tecnica automatica. Non è consulenza legale.]
 Un pacchetto di giurisdizione è una checklist leggibile da una macchina, scritta da ingegneri. Non è
 un enunciato di legge, non è esaustivo e non sostituisce un avvocato qualificato o un responsabile
-della protezione dei dati. Ogni pacchetto in questo repository ha `lastReviewed: null` e un array
-`sources` vuoto, e il motore è tenuto a dichiararlo in ogni report.
+della protezione dei dati. Ogni pacchetto in questo repository ha `lastReviewed: null`: nessuno ne ha
+confermato i controlli sui testi ufficiali, e il motore è tenuto a dichiararlo in ogni report.
 :::
 
 `foundry-legal` separa i **dati** dal **ragionamento**. I controlli stanno in pacchetti JSON; il
-giudizio sta negli agenti. Aggiungere un Paese significa lasciar cadere un file JSON in `packs/` —
+giudizio sta negli agenti. Aggiungere un Paese significa aggiungere un file JSON in `packs/` —
 nessuna modifica ad agenti, skill o codice.
 
 ## Abilitarlo
@@ -106,8 +106,8 @@ Questo plugin non registra hook.
 
 ## Flag delle skill da conoscere
 
-`compliance-scan` fa fork nell'agente `compliance-engine` (`context: fork`). `--dry-run` valida i pack stessi:
-unicità di `controlId`, enum di `theme` e `severity`, ed ogni fatto di profilo citato da un pack che non è nel vocabolario
+`compliance-scan` viene eseguita in un fork dall'agente `compliance-engine` (`context: fork`). `--dry-run` valida i pack stessi:
+unicità di `controlId`, enum di `theme` e `severity`, e ogni fatto di profilo citato da un pack che non è nel vocabolario
 pubblicato. `--packs` prende id di pack (`eu,it,global-baseline`), `--profile` un file di profilo del progetto.
 `accessibility-statement --audit-existing` valuta una dichiarazione già esistente invece di redigerne una;
 `licence-audit --notice-only` produce solo l'output di attribuzione e NOTICE. Gli argument hint esatti sono nella tabella Skill qui sopra.
@@ -142,7 +142,7 @@ valore di aliquota viene mai distribuito. I cinque pacchetti distribuiti sono an
 | `name` | etichetta leggibile |
 | `scope` | a chi si applica **e** che cosa esclude deliberatamente |
 | `lastReviewed` | `null` in questo repository; un fork che verifica sui testi ufficiali imposta la data e riempie `sources` |
-| `sources` | vuoto finché qualcuno non verifica; le voci sono `{ instrument, url, consultedOn }` |
+| `sources` | punti di partenza per chi verifica, `{ instrument, url, checkedOn }`; `checkedOn` registra che l'URL era raggiungibile, non che un controllo sia stato verificato |
 | `verificationRequired` | frase di avvertimento obbligatoria, presente in ogni pacchetto |
 
 | Campo del controllo | Obbligatorio | Note |
@@ -193,8 +193,8 @@ sanzione. Se non sei certo, nomina soltanto lo strumento e imposta `unverifiedCi
 
 ## Limiti
 
-- Ogni pacchetto qui distribuito è **non verificato**: `lastReviewed` è `null` e `sources` è vuoto.
-  Le citazioni possono essere errate o superate, e il motore lo dichiara in ogni report.
+- Ogni pacchetto qui distribuito è **non verificato**: `lastReviewed` è `null`. Gli array `sources`
+  dicono dove controllare, non che qualcuno l'abbia fatto. Le citazioni possono essere errate o superate, e il motore lo dichiara in ogni report.
 - La copertura è disomogenea per scelta. I pacchetti europeo e di base globale sono i più
   approfonditi; APAC e America Latina sono raggruppati in un solo pacchetto di 26 controlli e non
   sono esaustivi.
