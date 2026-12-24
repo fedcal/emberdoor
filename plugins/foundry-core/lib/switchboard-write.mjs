@@ -42,6 +42,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { foldName } from './fold-name.mjs';
+import { PRODUCT_NAMES, STATE_DIRS, envNames } from './names.mjs';
 
 export const CD = new Set(['cd', 'pushd', 'chdir', 'set-location', 'sl', 'push-location']);
 const PREFIX = new Set(['sudo', 'command', 'builtin', 'exec', 'nohup', 'time', 'env', 'doas',
@@ -61,8 +62,9 @@ const INTERPRETERS = new Set(['python', 'python3', 'python2', 'node', 'nodejs', 
 const WRITERS = new Set([...DEST_LAST, ...ALL_OPERANDS, ...IN_PLACE, ...INTERPRETERS, ...Object.keys(OUTPUT_OPTION),
   'dd', 'uniq', 'split', 'cpio', 'tar', 'unzip', 'git']);
 const SWITCHBOARD_FILES = ['config.json', 'overrides.json', 'approvals.json'];
-/** The folders that hold the switchboard. Every rule here and in lib/switchboard-reads.mjs is built from this list. */
-export const STATE_DIRS = Object.freeze(['.foundry']);
+// STATE_DIRS (lib/names.mjs): the folders that hold the switchboard, one per name the product has had.
+// Every rule here and in lib/switchboard-reads.mjs is built from that list.
+export { STATE_DIRS };
 const DIR_NAMES = STATE_DIRS.map((d) => d.slice(1)).join('|');
 /** The start of such a folder's name, or its name without the dot: a word worth looking at. */
 const DIR_START = `\\.(?:${STATE_DIRS.map((d) => d[1]).join('|')})`;
@@ -590,7 +592,8 @@ function opaqueWrite(seg, state) {
 // defence in depth only, and are known to miss a CLI reached through a symlink, a variable, a
 // glob or an escape; no test may rely on them.
 // `foundry.mjs profile`, and the argv-list spelling `'foundry.mjs', 'profile'` of a wrapper.
-const FOUNDRY_CLI = /foundry(?:\.mjs)?["']?[\s,"'\]\[]+(?:profile|uninstall)\b/i;
+// `migrate --apply` adds a person's own allow rules, so it is judged the same way.
+const FOUNDRY_CLI = new RegExp(String.raw`(?:${PRODUCT_NAMES.join('|')})(?:\.mjs)?["']?[\s,"'\]\[]+(?:profile|uninstall|migrate)\b`, 'i');
 const CLEARS_CLAUDECODE = new RegExp([
   String.raw`\bCLAUDECODE=(?:''|""|(?=[\s;&|)]|$))`, // CLAUDECODE= node …
   String.raw`\bunset\b[^;&|\n]*\bCLAUDECODE\b`,
@@ -605,7 +608,10 @@ const CLEARS_CLAUDECODE = new RegExp([
 
 // A caller-chosen profile, --force (no longer an option; a sign of the old bypass), or a
 // pseudo-terminal wrapper of the kind that once satisfied a TTY check.
-const LOOSENS_FOUNDRY_CLI = /\bFOUNDRY_PROFILES_DIR\b|(?:^|\s)--force\b|\b(?:script|unbuffer|expect|socat|ptyexec|pexpect|winpty|conpty)\b|\bpty\.(?:spawn|fork|openpty)|node-pty/i;
+const LOOSENS_FOUNDRY_CLI = new RegExp([
+  String.raw`\b(?:${envNames('PROFILES_DIR').join('|')})\b`,
+  String.raw`(?:^|\s)--force\b|\b(?:script|unbuffer|expect|socat|ptyexec|pexpect|winpty|conpty)\b|\bpty\.(?:spawn|fork|openpty)|node-pty`,
+].join('|'), 'i');
 
 function clearsClaudeCodeForFoundryCli(text) {
   return FOUNDRY_CLI.test(text) && (CLEARS_CLAUDECODE.test(text) || LOOSENS_FOUNDRY_CLI.test(text));
