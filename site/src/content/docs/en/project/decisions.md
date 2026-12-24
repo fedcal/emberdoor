@@ -7,11 +7,11 @@ last_reviewed: "2026-12-24"
 
 <!-- Generated from ROADMAP.md by site/scripts/gen-roadmap.mjs. Do not edit; edit ROADMAP.md. -->
 
-This page is generated from section 7.2 of [`ROADMAP.md`](https://github.com/fedcal/foundry/blob/main/ROADMAP.md) and from the index of `docs/adr/README.md` on every build. It lists the 108 decisions the roadmap records, numbered from D1. The roadmap was last revised on 2026-12-24. A decision that was replaced stays here, marked, because the roadmap deletes nothing. [Section 7.2](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#72-maintainer-decisions-and-remaining-open-questions) holds the open questions.
+This page is generated from section 7.2 of [`ROADMAP.md`](https://github.com/fedcal/foundry/blob/main/ROADMAP.md) and from the index of `docs/adr/README.md` on every build. It lists the 110 decisions the roadmap records, numbered from D1. The roadmap was last revised on 2026-12-24. A decision that was replaced stays here, marked, because the roadmap deletes nothing. [Section 7.2](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#72-maintainer-decisions-and-remaining-open-questions) holds the open questions.
 
 ## Maintainer decisions
 
-108 decisions: 93 current, 15 superseded or narrowed. A number missing from the Id column is not in the roadmap's decision table.
+110 decisions: 95 current, 15 superseded or narrowed. A number missing from the Id column is not in the roadmap's decision table.
 
 | Id | Date | Topic | Decision | Supersession |
 | --- | --- | --- | --- | --- |
@@ -123,6 +123,8 @@ This page is generated from section 7.2 of [`ROADMAP.md`](https://github.com/fed
 | <a id="d132"></a>**D132** | 2026-12-24 | Build first, try at the end (maintainer, revision 2o, 2026-12-24, relayed by the coordinator) | **"Develop everything, at the end we do the tests."** (translated) How it is applied is the coordinator's reading (§5.21 and §7.2 of `ROADMAP.md`). | **current** <!-- count-exempt --> |
 | <a id="d133"></a>**D133** | 2026-12-24 | The application's interface (maintainer, revision 2o, 2026-12-24, relayed by the coordinator) | **The interface is built with React Native.** In his words: "I would use React Native to be more open to any change" (translated). How it reaches the three systems is not part of this decision, and that `npm` is allowed under `desktop/` is the coordinator's reading of the same answer, not a sentence of his (§7.2 of `ROADMAP.md`, and Q194). | **current** <!-- count-exempt --> |
 | <a id="d134"></a>**D134** | 2026-12-24 | Tasks and messages (maintainer, revision 2o, 2026-12-24, relayed by the coordinator) | **Foundry prepares the platforms' own automations (Jira's rules, the official apps for Slack and Teams) and checks that they are active. It does not move tasks or send messages itself.** This is the first of two options explained to him with their consequences. He was told with it that creating Jira items from requirements stays, after a confirmation; that a person always approves production; and that acting directly may be proposed later, only where the automations fall short. | **current** <!-- count-exempt --> |
+| <a id="d135"></a>**D135** | 2026-12-24 | The application's colours, and who made Foundry (maintainer, revision 2o, 2026-12-24, relayed by the coordinator) | **"Create a colour palette for the desktop application. Also, both the documentation and the desktop application must say: created by federicocalo.dev, and have a page dedicated to all the contributors."** (translated) | **current** <!-- count-exempt --> |
+| <a id="d136"></a>**D136** | 2026-12-24 | The application's look, and the person in the cycle (maintainer, revision 2o, 2026-12-24, relayed by the coordinator) | **"I like the colours of the application, but make it very modern, with glassmorphism and other suitable UI and UX paradigms. The graphics must be very modern and also a little futuristic. Design all the screens to be usable, made on purpose for the user, who must be included in the cycle."** (translated) | **current** <!-- count-exempt --> |
 
 ## Architecture decision records
 

@@ -7,11 +7,11 @@ last_reviewed: "2026-12-24"
 
 <!-- Generated from ROADMAP.md by site/scripts/gen-roadmap.mjs. Do not edit; edit ROADMAP.md. -->
 
-Questa pagina è generata dalla sezione 7.2 di [`ROADMAP.md`](https://github.com/fedcal/foundry/blob/main/ROADMAP.md) e dall'indice di `docs/adr/README.md` a ogni build. Elenca le 108 decisioni che la roadmap registra, numerate da D1. La roadmap è stata rivista l'ultima volta il 2026-12-24. Una decisione sostituita resta qui, segnata, perché la roadmap non cancella nulla. La [sezione 7.2](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#72-maintainer-decisions-and-remaining-open-questions) contiene le domande aperte.
+Questa pagina è generata dalla sezione 7.2 di [`ROADMAP.md`](https://github.com/fedcal/foundry/blob/main/ROADMAP.md) e dall'indice di `docs/adr/README.md` a ogni build. Elenca le 110 decisioni che la roadmap registra, numerate da D1. La roadmap è stata rivista l'ultima volta il 2026-12-24. Una decisione sostituita resta qui, segnata, perché la roadmap non cancella nulla. La [sezione 7.2](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#72-maintainer-decisions-and-remaining-open-questions) contiene le domande aperte.
 
 ## Decisioni del maintainer
 
-108 decisioni: 93 in vigore, 15 superate o ristrette. Un numero mancante nella colonna Id non è nella tabella delle decisioni della roadmap.
+110 decisioni: 95 in vigore, 15 superate o ristrette. Un numero mancante nella colonna Id non è nella tabella delle decisioni della roadmap.
 
 | Id | Data | Argomento | Decisione | Sostituzione |
 | --- | --- | --- | --- | --- |
@@ -123,6 +123,8 @@ Questa pagina è generata dalla sezione 7.2 di [`ROADMAP.md`](https://github.com
 | <a id="d132"></a>**D132** | 2026-12-24 | <span lang="en">Build first, try at the end (maintainer, revision 2o, 2026-12-24, relayed by the coordinator)</span> | <span lang="en">**"Develop everything, at the end we do the tests."** (translated) How it is applied is the coordinator's reading (§5.21 and §7.2 of `ROADMAP.md`).</span> | **in vigore** <!-- count-exempt --> |
 | <a id="d133"></a>**D133** | 2026-12-24 | <span lang="en">The application's interface (maintainer, revision 2o, 2026-12-24, relayed by the coordinator)</span> | <span lang="en">**The interface is built with React Native.** In his words: "I would use React Native to be more open to any change" (translated). How it reaches the three systems is not part of this decision, and that `npm` is allowed under `desktop/` is the coordinator's reading of the same answer, not a sentence of his (§7.2 of `ROADMAP.md`, and Q194).</span> | **in vigore** <!-- count-exempt --> |
 | <a id="d134"></a>**D134** | 2026-12-24 | <span lang="en">Tasks and messages (maintainer, revision 2o, 2026-12-24, relayed by the coordinator)</span> | <span lang="en">**Foundry prepares the platforms' own automations (Jira's rules, the official apps for Slack and Teams) and checks that they are active. It does not move tasks or send messages itself.** This is the first of two options explained to him with their consequences. He was told with it that creating Jira items from requirements stays, after a confirmation; that a person always approves production; and that acting directly may be proposed later, only where the automations fall short.</span> | **in vigore** <!-- count-exempt --> |
+| <a id="d135"></a>**D135** | 2026-12-24 | <span lang="en">The application's colours, and who made Foundry (maintainer, revision 2o, 2026-12-24, relayed by the coordinator)</span> | <span lang="en">**"Create a colour palette for the desktop application. Also, both the documentation and the desktop application must say: created by federicocalo.dev, and have a page dedicated to all the contributors."** (translated)</span> | **in vigore** <!-- count-exempt --> |
+| <a id="d136"></a>**D136** | 2026-12-24 | <span lang="en">The application's look, and the person in the cycle (maintainer, revision 2o, 2026-12-24, relayed by the coordinator)</span> | <span lang="en">**"I like the colours of the application, but make it very modern, with glassmorphism and other suitable UI and UX paradigms. The graphics must be very modern and also a little futuristic. Design all the screens to be usable, made on purpose for the user, who must be included in the cycle."** (translated)</span> | **in vigore** <!-- count-exempt --> |
 
 ## Registri delle decisioni architetturali
 

@@ -15,7 +15,7 @@ the firm layer and the department milestones M110 to M134. Revision 2f (2026-12-
 what 2e had left open. On 2026-12-17, revision 2j adds the adoption of an existing repository (M137, M138),
 revision 2k adapting a project to a platform update (M139) and revision 2l what the second comparison with
 other projects found (M140), and revision 2n visual design and engineering craft (M145 to M151). On 2026-12-24, revision 2o adds the
-end-to-end delivery cycle, the desktop application and the integration guides (M152 to M172). Each is listed in §11.
+end-to-end delivery cycle, the desktop application and the integration guides (M152 to M174). Each is listed in §11.
 
 **Revision 2d, 2026-12-05: validation first, then breadth.** The maintainer's decisions D22–D25
 (§7.2) set the headline (**"rules applied, not suggested"**), put three plugins on the first
@@ -117,7 +117,7 @@ branches of the same day.
 for a system that takes a task from the tracker to production and accepted it with its limits (D122 to D127): Foundry
 provides the integration only, the user's platforms do the work at the user's cost, and a person always approves
 production. Thirteen milestones hold it (M152 to M164, §5.21). Seven hold the desktop application and the integration
-guides (M165 to M171, §5.22; D128, D129). Five ideas for the sites made with Foundry are a box on M25, a box on M148 and
+guides (M165 to M171, §5.22; D128, D129), and two more its design and who made it (M173, M174; D135, D136). Five ideas for the sites made with Foundry are a box on M25, a box on M148 and
 one milestone, M172 (§5.23; D130). Everything is built first; one closing trial, by script and then with real accounts,
 blocks the first release of the cycle (D131, D132). The guides, the cycle and the application are released each on its own,
 and none waits for the others. The application's interface is written in React Native (D133). **None of it is available today.**
@@ -141,8 +141,8 @@ follows; recount with the same rule at each release). No tick state changed in r
 | **Revision 2k milestone** (§5.18, M139) | 0 of 10 | 0% | added by revision 2k (D103); when it starts is Q164 |
 | **Revision 2l milestone** (§5.19, M140) | 0 of 5 | 0% | added by revision 2l; when it starts is Q170 |
 | **Revision 2n milestones** (§5.20, M145–M151) | 0 of 50 | 0% | added by revision 2n (D120, D121); part of M145, M147 and M151 is built on a branch; when the rest starts is Q180. Revision 2o added 1 box to M148 |
-| **Revision 2o · Delivery cycle** (§5.21, M152–M164) | 0 of 84 | 0% | added by revision 2o (D122 to D127, D131, D132, D134); built first, tried at the end; nothing is available until M163 and M164 have passed |
-| **Revision 2o · Guides and desktop application** (§5.22, M165–M171) | 0 of 38 | 0% | added by revision 2o (D128, D129, D133); the guides are published when their review is clean, the application when M170 is met, neither waits for the cycle; part of M165, M166 and M167 is built on branches that are not merged |
+| **Revision 2o · Delivery cycle** (§5.21, M152–M164) | 0 of 85 | 0% | added by revision 2o (D122 to D127, D131, D132, D134); built first, tried at the end; nothing is available until M163 and M164 have passed |
+| **Revision 2o · Guides and desktop application** (§5.22, M165–M171, M173, M174) | 0 of 50 | 0% | added by revision 2o (D128, D129, D133, D135, D136); the guides are published when their review is clean, the application when M170 is met, neither waits for the cycle; part of M165, M166 and M167 is built on branches that are not merged |
 | **Revision 2o · Direction, type and look** (§5.23, M172) | 0 of 5 | 0% | added by revision 2o (D130); built on a branch that is not merged |
 | Phase 2 · Business departments | 0 of 79 | 0% | current work since D39 (revision 2f); until then it waited on the Track V gate (D24). Revision 2o added 1 box to M25 |
 | Phase 3 · Security and infrastructure | 0 of 38 | 0% | current work since D39 (revision 2f) |
@@ -151,7 +151,7 @@ follows; recount with the same rule at each release). No tick state changed in r
 | Phase 6 · Stabilisation | 0 of 5 | 0% | |
 | Track E · Real-world evidence | 1 of 9 | 11% | E3 met |
 | `1.0.0` | 0 of 6 | 0% | |
-| **All of §5** | 87 of 994 | 9% | 74 of 374 at revision 2d; 74 of 558 at revision 2e; 81 of 586 once the M95 version-preflight box and M82's six boxes were ticked, recounted on 2026-12-08 81 of 730 after revision 2g added 144 boxes (8 on M110, 136 in §5.15). 81 of 762 after revision 2i: 24 boxes added to 18 milestones, 10 in §5.16, and 2 removed (M112, M132; D55). 87 of 798 after revision 2j added 26 boxes in §5.17 and revision 2k 10 in §5.18. 87 of 863 after revision 2l added 11 boxes to seven milestones and 5 in §5.19, and revision 2n 49 in §5.20. 87 of 994 after revision 2o added 84 boxes in §5.21, 38 in §5.22, 5 in §5.23 and 4 to M25, M96 and M148. |
+| **All of §5** | 87 of 1007 | 9% | 74 of 374 at revision 2d; 74 of 558 at revision 2e; 81 of 586 once the M95 version-preflight box and M82's six boxes were ticked, recounted on 2026-12-08 81 of 730 after revision 2g added 144 boxes (8 on M110, 136 in §5.15). 81 of 762 after revision 2i: 24 boxes added to 18 milestones, 10 in §5.16, and 2 removed (M112, M132; D55). 87 of 798 after revision 2j added 26 boxes in §5.17 and revision 2k 10 in §5.18. 87 of 863 after revision 2l added 11 boxes to seven milestones and 5 in §5.19, and revision 2n 49 in §5.20. 87 of 1007 after revision 2o added 85 boxes in §5.21, 50 in §5.22, 5 in §5.23 and 4 to M25, M96 and M148. |
 
 
 ---
@@ -273,7 +273,7 @@ enforced. A protocol change that needed 121 hand edits reached none of them.
 
 - **§5.16 holds the milestones revision 2i added (M135–M136), §5.17 those of revision 2j (M137–M138),
   §5.18 the one of revision 2k (M139), §5.19 the one of revision 2l (M140), §5.20 those of revision 2n
-  (M145–M151), and §5.21 to §5.23 those of revision 2o (M152–M172).** Requirement ids of the form `REQ-ADOPT-…` are in `docs/requirements/repository-adoption.md`,
+  (M145–M151), and §5.21 to §5.23 those of revision 2o (M152–M174).** Requirement ids of the form `REQ-ADOPT-…` are in `docs/requirements/repository-adoption.md`,
   those of the form `REQ-CMP-…` in `docs/research/parity/2026-12-17-refresh.md`, and those of the form
   `REQ-CRAFT-…` in `docs/requirements/design-and-craft.md`. Those of the form `REQ-DELIV-…` are in
   `docs/requirements/delivery-cycle.md`; those of the form `REQ-DESK-…` are on the branch `work/desktop-app`
@@ -456,7 +456,7 @@ Inputs added by revision 2o (2026-12-24):
 
 | Input | Source read | Status |
 |---|---|---|
-| Requirements | the statements of the maintainer of 2026-12-24, relayed by the coordinator | recorded as D122 to D134; the 65 requirements in force drawn from them are in `docs/requirements/delivery-cycle.md` |
+| Requirements | the statements of the maintainer of 2026-12-24, relayed by the coordinator | recorded as D122 to D136; the 65 requirements in force drawn from them are in `docs/requirements/delivery-cycle.md` |
 | What exists on the market | `docs/research/delivery-system.md`, with its own sources and dates | read; it names four reasons not to build this, carried into R62, R64, R65 and R67 |
 | Architecture | ADR-0009 on the cycle; ADR-0010 on the application, on the branch `work/desktop-app`, written before D133 | read; the maintainer has decided neither (Q192, Q194) |
 | Application and guides | the branch `work/desktop-app` and the branch of the integration guides, read without changing them | read on 2026-12-24; not merged, so no box is ticked on their account |
@@ -2046,7 +2046,7 @@ It shipped:
 | **Revision 2k milestone** (§5.18) | no gate and no minor of its own; a patch | M139 | Adapting a project to a new version of a platform it depends on, proved first on Claude Code (D103). When it starts is Q164 |
 | **Revision 2l milestone** (§5.19) | no gate and no minor of its own; a patch | M140 | Proof that a passing test run means something: no test ran, tests were removed, a test cannot fail, or the change loosened its own rules. When it starts is Q170 |
 | **Revision 2n milestones** (§5.20) | no gate and no minor of their own; patches | M145 to M151 | Visual design and engineering craft: palettes and state colours, visual styles, mobile first, reuse, the choice of a pattern, and the existing frontend assets strengthened (D120, D121). When they start is Q180 |
-| **Revision 2o milestones** (§5.21 to §5.23) | no gate and no minor of their own; three separate releases: the guides (M166), the cycle after M163 and M164, the application after M170 | M152 to M172 | The end-to-end delivery cycle on the user's own platforms, with one record and a refusal to promote what was not tested; the integration guides; the desktop application; a direction, type and look for the sites made with Foundry (D122 to D134) |
+| **Revision 2o milestones** (§5.21 to §5.23) | no gate and no minor of their own; three separate releases: the guides (M166), the cycle after M163 and M164, the application after M170 | M152 to M174 | The end-to-end delivery cycle on the user's own platforms, with one record and a refusal to promote what was not tested; the integration guides; the desktop application; a direction, type and look for the sites made with Foundry (D122 to D136) |
 | **2. Business departments** | the Phase 2 gate | M66, M18–M33 | Every department as incubating checks: accounting (IT, EU, UK, US), finance, sales, marketing, social, support, HR, procurement, legal, product, strategy, operations |
 | **3. Security and infrastructure** | the Phase 3 gate | M34–M43 | Red team behind `engagement.v1`; blue team, DFIR, Linux, Windows Server, VPS, backup and recovery |
 | **4. Stacks and mobile** | the Phase 4 gate | M44–M54 | Lifecycle data, then React/Next.js, Node, Go, .NET, JVM, Python, Android, iOS, React Native, Flutter, store release |
@@ -5333,7 +5333,8 @@ Revision 2o adds these lines:
 ```
 M152 → M153 → M154 → M155 → M156 ;  M94 → M154 (receipt boxes) ;  M95 → M156 (one box) ;  M153 → M157 ;  M63 → M157 (or a side file) ;  M155 → M158, M159
 M153 + M154 → M162 ;  M156 → M160 ;  M156 + M157 → M161
-M165 + M166 → M167 ;  M165 + M152 → M168 ;  M168 + M153 + M162 → M169 ;  M165 + M167 → M170 ;  M165 + M66 → M171
+M165 + M166 → M167 ;  M165 + M152 → M168 ;  M168 + M153 + M162 → M169 ;  M165 + M167 + M174 → M170 ;  M165 + M66 → M171
+M173 → the screens of M165, M167, M168, M169 and M171 ;  M165 → M174 (the application's page)
 M152 to M159 + M162 → M163 → M164 → the first release of the cycle ;  M145 → M172
 M166 → the guides are published ;  M170 → the first public download of the application
 ```
@@ -5422,7 +5423,7 @@ list afterwards; this file makes no `gh` writes. One GitHub milestone per phase,
 | `Revision 2k — Adapting to a platform update` (revision 2k) | create, no due date | one issue for M139 |
 | `Revision 2l — The second comparison` (revision 2l) | create, no due date | one issue for M140, linking `docs/research/parity/2026-12-17-refresh.md`; the 2l boxes update the issues of M25, M60, M93, M97, M106, M112 and M115 |
 | `Revision 2n — Visual design and engineering craft` (revision 2n) | create, no due date | one issue per milestone M145–M151, each linking `docs/requirements/design-and-craft.md` |
-| `Revision 2o — Delivery cycle, desktop application and integration guides` (revision 2o) | create, no due date | one issue per milestone M152–M172; the 2o boxes update the issues of M25, M96 and M148 |
+| `Revision 2o — Delivery cycle, desktop application and integration guides` (revision 2o) | create, no due date | one issue per milestone M152–M174; the 2o boxes update the issues of M25, M96 and M148 |
 
 Issue titles take the form `M01 · Truthful surface`, so the stable ID leads. Each issue body links
 to its section in this file and copies its exit-criteria checkboxes. No due dates are set (§10).
@@ -6329,7 +6330,7 @@ comes first; Phase 6 comes last), which no numbered decision changed. A state sa
 worked on. It does not remove a technical dependency: a `now` milestone still waits for what its
 "Depends on" names (§5.11).
 
-Counted by the script that wrote the table: `now` 144, `later` 11, `open` 12, `after-m107-measurement` 1.
+Counted by the script that wrote the table: `now` 146, `later` 11, `open` 12, `after-m107-measurement` 1.
 
 | Id | State | Decision | Note |
 |---|---|---|---|
@@ -6498,9 +6499,11 @@ Counted by the script that wrote the table: `now` 144, `later` 11, `open` 12, `a
 | M167 | now | D128, D129 | added by revision 2o; after M165 and M166 |
 | M168 | now | D125, D128 | added by revision 2o; after M165 and M152 |
 | M169 | now | D126, D128 | added by revision 2o; after M168, M153 and M162; its screens are marked demonstrations until then |
-| M170 | later | D128 | added by revision 2o; after M165 and M167; the application's own trial and signing; needs Q195 to Q197; does not wait for the cycle |
+| M170 | later | D128 | added by revision 2o; after M165, M167 and M174; the application's own trial and signing; needs Q195 to Q197; does not wait for the cycle |
 | M171 | later | D128 | added by revision 2o; after M66 |
 | M172 | now | D130 | added by revision 2o; built on a branch |
+| M173 | now | D135, D136 | added by revision 2o; the design of every screen, approved before it is built; work has started on a branch |
+| M174 | now | D135 | added by revision 2o; the site's part at once, the application's after M165; work has started on a branch |
 
 The boxes revision 2e added to M66, M24 to M33, M39 and M71 follow their milestones: current work
 since D39.
@@ -9943,11 +9946,11 @@ says. This is where.
 | Jira: `sync-tracker`, `jira-setup` | a search address that is being removed; a wrong statement on tokens; the token can be read in the process list | issues #301 and #305; M157 |
 | Slack: `slack-workflow` | the token can be read in the process list; Teams is not covered | issue #305; M158, M166 |
 | The pipeline templates of `scaffold-pipeline` | a waiting production deployment can be dropped; a check needs a paid plan; the deployment template knows Kubernetes only | issue #302; M155 |
-| The frontend template | it builds once and does not say how one build serves three environments | no issue yet; M155 and M156 |
+| The frontend template | it builds once and does not say how one build serves three environments | issue #316; M155 and M156 |
 | `release`, `deploy-strategy` | they assume approvals that some plans do not offer; nothing refuses a release whose rollback was never rehearsed | M156 |
 | The gate on outward tools | some tools are in the wrong class; a call made from the shell is not seen | issue #303; M155 |
 | `github-setup` | it creates neither the environments nor their protection | M159 |
-| The `feature-delivery` workflow | it ends with the session; its playbook names agents that the script never calls | M153 and M155 for the first; no issue yet for the second |
+| The `feature-delivery` workflow | it ends with the session; its playbook names agents that the script never calls | M153 and M155 for the first; issue #315 for the second |
 | Receipts, stacks, configuration layers | on branches that are not merged | M94, M95; then M154 and M156 |
 
 **What Foundry does not do here.** It moves no task and sends no message (D134). It deploys nothing (D127). It starts no
@@ -9961,6 +9964,7 @@ a setting of the user's platform, and the guides of M166 say which one.
 | *Script* | a command proves it, with no account and no cost. A name such as `tenant.test.mjs` is short for `node scripts/run-box-tests.mjs plugins/foundry-delivery/test/tenant.test.mjs` **(new)**; the folder changes if Q191 says so |
 | *Account* | only a real account on a real platform proves it. It stays open until the closing trial |
 | *Script; then account* | the rule is proven by the command; the platform's behaviour by the closing trial. The box holds when both are done |
+| *Review* | someone who did not write the thing, an agent or a person, judges it, and the outcome is written with the commit that was read |
 | *Person* | a named person looks, decides or signs |
 
 Every command exits **0** when the box holds, **1** when it does not, and **2** when it could not measure.
@@ -9968,7 +9972,7 @@ Every command exits **0** when the box holds, **1** when it does not, and **2** 
 **The common rule for *Script* boxes**, here and in §5.22 and §5.23. Node's own test runner exits 0 on an empty file and on a
 file whose tests are all skipped, so its exit code alone proves nothing.
 
-- The command prints how many tests ran and how many were skipped. With none, or with all skipped, it exits 2.
+- The command prints how many tests ran and how many were skipped. With none run, or with any skipped, it exits 2.
   `scripts/run-box-tests.mjs` **(new, M152)** does this around Node's runner, and a box that names `node --test` is run through it.
   The test command under `desktop/` has to do the same (first box of M165).
 - The box holds only if at least one test ran for each case it lists, and none of those was skipped. The number is written
@@ -9994,12 +9998,14 @@ file whose tests are all skipped, so its exit code alone proves nothing.
    clean, because they describe what works today. The cycle waits for its own slices and its trials. The first public download
    of the application waits for the application's own trial and its signing (M170), and not for the cycle.
 7. **One branch until the first release.** The slices are reviewed one by one and brought together on `release/delivery`
-   **(new)**, which takes `main` in at least at every release of Foundry. A box **holds** when its proof passes on that branch, after
+   **(new)**, which takes `main` in at least at every release of Foundry. When the branch is created it is added to the push
+   trigger of `.github/workflows/validate.yml`, so that the checks run on it as on `main`. A box **holds** when its proof passes on that branch, after
    review, with the commit written beside it. It is **ticked** when the branch reaches `main`. M163 and M164 run on that
    branch, on the commit to be released. So `main` never carries a format that can still change, and the public page never
    counts a box that `main` does not have. The parts of M168 and M169 that need the cycle are built against the same branch. A
    fix to something that exists today (issues #301, #302, #303 and #305) goes to `main` at once, and so does
-   `scripts/run-box-tests.mjs`, which the guides and the application need before the cycle is released.
+   `scripts/run-box-tests.mjs`, which the guides and the application need before the cycle is released. M152 owns it and
+   writes it first; its box there is ticked when the script reaches `main`, before the others.
 
 **Order, before and after.** The coordinator first ruled that the test with real accounts would run beside the
 first slices and decide the scope of the later ones. The maintainer's order of the same day replaced that
@@ -10050,7 +10056,7 @@ plan facts as data with source and date; the guard on the file; an example for S
 - [ ] *Script, `no-service.test.mjs`.* No address of Foundry is called, and no shared key is in the released files (-065).
 - [ ] *Script, `guard-write.test.mjs` and `guard-bash.test.mjs`.* An agent's write to `.foundry/delivery.json`, by file tool and by shell, is asked: a case in the tests of `guard-write` and `guard-bash` (existing files) (-008, first criterion; the second closes in M155, the third in M156).
 - [ ] *Script, `architecture.test.mjs`.* A test finds only `node:` imports and Foundry's own (-059).
-- [ ] *Script, `node --test plugins/foundry-core/test/run-box-tests.test.mjs` **(new)**.* `scripts/run-box-tests.mjs` exits 2 on an empty file and on one whose tests are all skipped, 1 on a failed test, 0 otherwise, and prints both numbers.
+- [ ] *Script, `node --test plugins/foundry-core/test/run-box-tests.test.mjs` **(new)**.* `scripts/run-box-tests.mjs` exits 2 on an empty file and on one with any test skipped, 1 on a failed test, 0 otherwise, and prints both numbers.
 - [ ] *Script, `tenant.test.mjs`.* The schemas are in `plugins/foundry-core/schemas/`, `contract_validate` accepts the example, and the page exists in both languages.
 
 **Owner.** Agents build; the maintainer writes the pilot's file.
@@ -10117,6 +10123,7 @@ receipt, no tests, an absent environment, a forged entry, an artefact with an ad
 - [ ] *Script, `shell-project.test.mjs`.* The fixture project deployed by shell scripts passes with no change to the engine (-015).
 - [ ] *Script, `evidence.test.mjs`.* The published receipt holds no path, user name or argument (-035).
 - [ ] *Script, `promotion.test.mjs`.* A well-formed entry added by hand for a build, a test run or an approval is refused, because the forge does not confirm it. A receipt added by hand is refused beside a red or absent CI run; beside a green one the answer says that no platform confirms the receipt (-035, -040).
+- [ ] *Review.* Before M155 starts, an architect who wrote neither has judged two designs of ADR-0009: how the pipeline fetches Foundry at one commit (§2), and `resume` as a pipeline job a person starts, with the check reading the CI run behind an entry (§11). What the review changes is changed in the record, which stays proposed.
 
 **Owner.** Agents build.
 **If not met:** M155 may deploy to development, but nothing goes further.
@@ -10156,7 +10163,7 @@ forge's queue; the shell rule for outward commands; the classification of tools 
 
 **Agents:** `pipeline-engineer`, `spring-engineer`, `angular-engineer`, `e2e-engineer`, `appsec-reviewer`.
 
-**Depends on:** M154, without its boxes on the receipt; the fix of the queue defect (issue #302). Its account boxes also need Q187 and Q188.
+**Depends on:** M154, with its architect's review and without its boxes on the receipt; the fix of the queue defect (issue #302). Its account boxes also need Q187 and Q188.
 
 **Carries:** REQ-DELIV-014, -021, -031, -033, -034, -037, -049, -052, -058.
 
@@ -10402,7 +10409,7 @@ difference between the two runs is what Foundry adds.
 
 **Carries:** no requirement of its own; it closes the *Account* boxes of M152 and M155 to M159.
 
-### 5.22 Revision 2o milestones: the integration guides and the desktop application (M165–M171)
+### 5.22 Revision 2o milestones: the integration guides and the desktop application (M165–M171, M173, M174)
 
 The maintainer asked for a desktop application that works on Windows, macOS and Linux, and for the site and the
 application to show how to connect Foundry to each platform (D128, D129). The application is built on the
@@ -10434,7 +10441,8 @@ cycle. **Until the cycle exists, every screen that needs it is marked as a demon
 `desktop/` is **(new)**: it exists only on the branches until they are merged.
 
 ```
-M165 → M167 ;  M166 → M167 ;  M165 + M152 → M168 ;  M168 + M153 + M162 → M169 ;  M165 + M167 → M170 → the first public download ;  M165 + M66 → M171 ;  M166 → the guides are published
+M165 → M167 ;  M166 → M167 ;  M165 + M152 → M168 ;  M168 + M153 + M162 → M169 ;  M165 + M167 + M174 → M170 → the first public download ;  M165 + M66 → M171 ;  M166 → the guides are published
+M173 → the screens of M165, M167, M168, M169 and M171 ;  M174 → the credit and the page on the site ;  M165 → M174 (the application's page)
 ```
 
 #### M165 · An application that opens on three systems · target: unassigned (D128, D132, D133)
@@ -10451,7 +10459,7 @@ systems and publishes nothing.
 
 **Exit criteria:**
 
-- [ ] *Script, `npm --prefix desktop test`.* The unit tests pass on the three systems in `.github/workflows/desktop.yml`. The command prints how many ran, and exits 2 with none or with all skipped.
+- [ ] *Script, `npm --prefix desktop test`.* The unit tests pass on the three systems in `.github/workflows/desktop.yml`. The command prints how many ran, and exits 2 with none run or with any skipped.
 - [ ] *Script, `npm --prefix desktop run prove`.* It builds, starts, uses and closes the application, and keeps a picture of each screen. It exits 1 when a screen is wrong and 2 with no build or no display. The three runs are the evidence.
 - [ ] *Script, `npm --prefix desktop test`.* The interface uses React Native components only: a test exits 1 when a screen touches the browser page, imports Electron or calls the shell except through its one bridge. This is what keeps D133 true.
 - [ ] *Script, `npm --prefix desktop run prove`.* With an invented token in the environment, no file, page or log left by the run holds it, and no address outside the computer is called.
@@ -10464,7 +10472,7 @@ systems and publishes nothing.
 
 **Agents:** `ux-architect`, `accessibility-engineer`, `appsec-reviewer`, `pipeline-engineer`.
 
-**Depends on:** nothing outside itself. It is built on demonstration data until the milestones after it are done.
+**Depends on:** M173 for its screens. The shell, the barrier and the workflow wait for nothing. The screens a first version already has are made again on the approved design. It is built on demonstration data until the milestones after it are done.
 
 **Carries:** REQ-DESK-001 to -012, -014 to -020 and -038 (branch `work/desktop-app`).
 
@@ -10525,7 +10533,7 @@ them**.
 
 **Agents:** `ux-architect`, `accessibility-engineer`, `technical-writer`.
 
-**Depends on:** M165 and M166.
+**Depends on:** M165 and M166; M173 for its screens.
 
 **Carries:** REQ-DESK-009, -021 to -025.
 
@@ -10553,7 +10561,7 @@ application stops reading prose.
 
 **Agents:** `ux-architect`, `accessibility-engineer`, `appsec-reviewer`.
 
-**Depends on:** M165 and M152.
+**Depends on:** M165 and M152; M173 for its screens.
 
 **Carries:** REQ-DESK-013, -026, -027.
 
@@ -10581,7 +10589,7 @@ person. The approval button opens the platform's page; the application then read
 
 **Agents:** `ux-architect`, `accessibility-engineer`, `security-architect`.
 
-**Depends on:** M168, M153 and M162.
+**Depends on:** M168, M153 and M162; M173 for its screens.
 
 **Carries:** REQ-DESK-028, -029, -037; the application's side of REQ-DELIV-042 and -055.
 
@@ -10613,7 +10621,7 @@ installer, because every installed copy keeps it.
 
 **Agents:** `release-engineer`, `supply-chain-guardian`, `licence-analyst`, `runbook-author`.
 
-**Depends on:** M165 and M167. The first download shows how to integrate Foundry, because the maintainer asked for that (D129), so it holds the *Connect* view and through it the guides of M166. It does not wait for the cycle: what needs the cycle stays a marked demonstration until it exists.
+**Depends on:** M165, M167 and M174. The first download says who made it (D135) and shows how to integrate Foundry, because the maintainer asked for that (D129), so it holds the *Connect* view and through it the guides of M166. It does not wait for the cycle: what needs the cycle stays a marked demonstration until it exists.
 
 **Carries:** REQ-DESK-031 to -036.
 
@@ -10636,9 +10644,73 @@ measured by the application's screens that show M66's record, moving from **0** 
 
 **Agents:** `ux-architect`, `privacy-engineer`.
 
-**Depends on:** M165 and M66.
+**Depends on:** M165 and M66; M173 for its screen.
 
 **Carries:** REQ-DESK-030.
+
+#### M173 · Every screen of the application, designed for the person and seen before it is built · target: unassigned (D135, D136)
+
+**Outcome.** By M173, the maintainer has used every screen of the application as a clickable prototype and approved it before it
+is built. This is measured by the screens of M165, M167, M168, M169 and M171 with an approved design, moving from **0** to **all of
+them**.
+
+**Scope.** One set of tokens (colour, glass, type, space, movement) and the components made from them; every screen, with its empty, loading
+and error states, as a clickable prototype in Italian; the tasks of the person who uses it, walked step by step. The look is very
+modern and a little futuristic, with glass on small layers and other fitting patterns (D136). The palette keeps the colours the
+maintainer said he likes.
+
+**What every screen answers.** The person has to be part of the cycle (D136). The coordinator reads that so: in every step the person sees
+**what is happening, what waits for them, what they can decide, what happens if they do nothing, and how to stop**.
+
+**What the user configures:** light or dark, less transparency, less movement, larger text; at the start the application follows the system's own settings.
+
+**Exit criteria:**
+
+- [ ] *Script, `node desktop/scripts/check-palette.mjs` **(new)**.* Every pair of colours the screens use passes in every theme: 4.5:1 for text, 3:1 for edges and icons. A pair that is not listed or cannot be measured does not count as passed.
+- [ ] *Script, `npm --prefix desktop test`.* A colour, a radius, a shadow or a blur written outside the tokens exits 1. Text on glass is measured with the check of `apply-visual-style`, against the worst background that can pass under it.
+- [ ] *Script, `npm --prefix desktop run prove`.* When the system asks for less transparency, less movement or more contrast, each screen has a solid version with the same content and the same actions.
+- [ ] *Script, `npm --prefix desktop run test:e2e`.* On every screen of the prototype, every action is reached and done with the keyboard only, with a focus that can be seen, and at 200% nothing is cut or lost.
+- [ ] *Script, `npm --prefix desktop test`.* The list of screens holds, for each one, the five answers above and its empty, loading and error states. A screen with one missing exits 1.
+- [ ] *Person.* The person's tasks are walked step by step on the prototype by someone who did not design it: connect a platform, set up a project, follow a task, answer an approval, find why something was refused, stop. Each place where they stopped is corrected.
+- [ ] *Person.* The maintainer has used the prototype and approved each screen, with the date, before that screen is built. What he refuses is designed again.
+
+**Owner.** Agents design; **the maintainer approves**.
+**If not met:** a screen that is not approved is not built. What M165 needs to be tried stays plain.
+
+**Agents:** `ux-architect`, `accessibility-engineer`, `frontend-performance-engineer` for the cost of the glass.
+
+**Depends on:** nothing outside itself. Work has started on a branch, `work/desktop-palette`. The screens of the cycle are designed on demonstration data, because its formats can still change.
+
+**Carries:** the design side of REQ-DESK-006, -007, -008 and -012 (branch `work/desktop-app`).
+
+#### M174 · Who made Foundry, and everyone who contributed · target: unassigned (D135)
+
+**Outcome.** By M174, a reader of the site and a user of the application find who created Foundry and everyone who contributed. This is
+measured by the places that show both from one file, moving from **0** to **two**: the site, in both languages, and the application.
+
+**Scope.** One data file with the people, what each contributed (code, documentation, tests, translation, design, ideas, reports,
+review) and, apart from them, the automatic accounts; a page on the site in English and Italian; a line at the foot of every page,
+"Created by federicocalo.dev" and "Creata da federicocalo.dev"; the same line and the same page in the application. Public account names
+only. The page says how to be added, corrected or left out.
+
+**What the user configures:** nothing. A contributor chooses the name and the link shown, or not to be listed.
+
+**Exit criteria:**
+
+- [ ] *Script, `node scripts/run-box-tests.mjs plugins/foundry-core/test/contributors.test.mjs` **(new)**.* A file with an e-mail address, an unknown kind of contribution, or an automatic account among the people is refused. Someone who asked to be left out is not proposed again.
+- [ ] *Script, `node scripts/contributors.mjs` **(new)**.* It compares the file with the public contributors on GitHub, and exits 0 when no one is missing, 1 with the names when someone is, 2 with no answer from GitHub.
+- [ ] *Script, `npm --prefix site run gen:check`.* The page in both languages comes from the file, and a page edited by hand exits 1.
+- [ ] *Script, `npm --prefix site run build`, then the test of the first box on the built pages.* Every page, in both languages, has the line with its link.
+- [ ] *Script, `npm --prefix desktop test`.* The application shows the line and the list from the same file with the network off; no second list is in its package.
+
+**Owner.** Agents build and review; the maintainer reads the page before it is published.
+**If not met:** the site's part ships alone; the first download of the application waits for the last box.
+
+**Agents:** `technical-writer`, `community-manager`, `privacy-engineer`.
+
+**Depends on:** M165, for the application's box only. The site's part waits for nothing: work has started on a branch, and it is published when its review is clean.
+
+**Carries:** no requirement of its own yet; D135 is its source.
 
 ### 5.23 Revision 2o milestones: a direction before the code, type, and the generated look (M172)
 
@@ -10820,9 +10892,10 @@ bands are re-scored at every phase gate.
 | R64 | one tool meets the tracker, the chat, the code and the cloud | text in a ticket or a message is taken as an instruction, or a credential of an environment is within reach of a session | an action nobody asked for, or a leaked secret | Possible 0.35 | read-only credentials, by name; Foundry deploys nothing and sends nothing; a session that holds an environment's credential is refused (REQ-DELIV-064); outward tools ask (M17) | T38 |
 | R65 | the record says who had a task and who approved | it is used to judge people, or kept longer than the law allows | harm to a person; a breach of labour or privacy law by the user | Possible 0.35 | account ids and no names, no report by person (REQ-DELIV-062); only the maintainer's own data until Q190 has an answer | a report grouped by person; a record of another team before Q190 |
 | R66 | the desktop application stands on Electron, which has a new major version every 8 weeks and supports the latest three (ADR-0010, read on 2026-12-24) | nobody updates it for 24 weeks | people run an application with known holes that Foundry gave them | Likely 0.60 | a scheduled check of the support window (M170); no installer before M170 | T39 |
-| R67 | revision 2o adds 21 milestones in one day, on the reviewer who already reviews everything (R1, R34, R43, R61) | what is built outgrows what is read | defects reach a release that touches production | Almost certain 0.85 | one release for the whole cycle and not one for each slice; M160, M161, M170 and M171 wait; T40 | T40; boxes ticked with no reviewer named |
+| R67 | revision 2o adds 23 milestones in one day, on the reviewer who already reviews everything (R1, R34, R43, R61) | what is built outgrows what is read | defects reach a release that touches production | Almost certain 0.85 | one release for the whole cycle and not one for each slice; M160, M161, M170 and M171 wait; T40 | T40; boxes ticked with no reviewer named |
 | R68 | the closing trial by script uses stand-ins (M163) | its result is quoted as proof that the cycle works with Jira or GitHub | a user trusts a claim nobody has tested | Possible 0.35 | M163 states what it does not prove; only M164 closes an *Account* box | a page or a release note that names a platform and cites M163 |
 | R69 | the interface in React Native reaches the desktop through two layers, React Native Web and Electron (D133) | one of them lags behind or drops something the application needs, or a control loses what a screen reader reads | screens are written twice, or the application is not accessible | Possible 0.35 | the interface knows neither layer, and a test keeps it so (M165); the accessibility check and the person with a screen reader come after the move, not before; versions are pinned | a screen that needs code for one system only; T41 |
+| R70 | the application has to look very modern, with glass (D136), and has to be read by everyone | text on glass is hard to read, movement disturbs, or the blur is slow on an old computer | the look is chosen over the person who uses it | Possible 0.35 | glass on small layers only; contrast measured on the worst background; a solid version of every screen; keyboard and 200% tried on the prototype (M173) | a finding of the accessibility check; a task of M173 that someone cannot finish |
 
 ### 7.2 Maintainer decisions and remaining open questions
 
@@ -10939,6 +11012,18 @@ revision.
 | D132 | Build first, try at the end (maintainer, revision 2o, 2026-12-24, relayed by the coordinator) | **"Develop everything, at the end we do the tests."** (translated) How it is applied is the coordinator's reading (§5.21 and §7.2 of `ROADMAP.md`). | §5.21, M163, M164 |
 | D133 | The application's interface (maintainer, revision 2o, 2026-12-24, relayed by the coordinator) | **The interface is built with React Native.** In his words: "I would use React Native to be more open to any change" (translated). How it reaches the three systems is not part of this decision, and that `npm` is allowed under `desktop/` is the coordinator's reading of the same answer, not a sentence of his (§7.2 of `ROADMAP.md`, and Q194). | §5.22, M165, M167 to M169 |
 | D134 | Tasks and messages (maintainer, revision 2o, 2026-12-24, relayed by the coordinator) | **Foundry prepares the platforms' own automations (Jira's rules, the official apps for Slack and Teams) and checks that they are active. It does not move tasks or send messages itself.** This is the first of two options explained to him with their consequences. He was told with it that creating Jira items from requirements stays, after a confirmation; that a person always approves production; and that acting directly may be proposed later, only where the automations fall short. | M157, M158, M159 |
+| D135 | The application's colours, and who made Foundry (maintainer, revision 2o, 2026-12-24, relayed by the coordinator) | **"Create a colour palette for the desktop application. Also, both the documentation and the desktop application must say: created by federicocalo.dev, and have a page dedicated to all the contributors."** (translated) | M173, M174 |
+| D136 | The application's look, and the person in the cycle (maintainer, revision 2o, 2026-12-24, relayed by the coordinator) | **"I like the colours of the application, but make it very modern, with glassmorphism and other suitable UI and UX paradigms. The graphics must be very modern and also a little futuristic. Design all the screens to be usable, made on purpose for the user, who must be included in the cycle."** (translated) | M173, and the screens of M165, M167 to M169 and M171 |
+
+**The words of D135 and D136, as the maintainer wrote them** (2026-12-24, in Italian, relayed by the coordinator):
+
+> Per l'app desktop crea una palette di colori, inoltre sia nella documentazione sia nella applicazione desktop deve eserci creata da federicocalo.dev e una pagina dedicata a tutti i collaboratoir
+
+> Per l'app mi piacciono i colori, ma rendila molto moderna, con glassmorphism altri paradigmi ui ux adeguati. Deve essere molto moderna come grafica e anche un pò futuristica. progetta tutte le schermate in maniera usabile, pensate apposta per l'utente, che deve essere incluso nel ciclo
+
+**How the coordinator reads "included in the cycle".** In every step the person sees what happens, what waits for them, what they can decide, what
+happens if they do nothing, and how to stop. That the maintainer sees a clickable prototype before each screen is built is the coordinator's way
+of doing it too (M173).
 
 **A choice of the coordinator, not of the maintainer (revision 2o, 2026-12-24).** The first route to three systems: one
 interface written in React Native components, shown on Windows, macOS and Linux through React Native Web in the Electron shell
@@ -12730,19 +12815,19 @@ It changes no text of M94, M104, M107, M115 or M128, whose owners read the table
 
 ### Revision 2o, 2026-12-24: the delivery cycle, the desktop application and the integration guides
 
-**What caused it.** Statements of the maintainer on 2026-12-24, relayed by the coordinator (D122 to D134). No re-planning
+**What caused it.** Statements of the maintainer on 2026-12-24, relayed by the coordinator (D122 to D136). No re-planning
 trigger of §8 fired.
 
 **Counts, taken by command.**
 
 | What | Count |
 |---|---|
-| Decisions added | **13** (D122 to D134) |
+| Decisions added | **15** (D122 to D136) |
 | Questions added | **14** (Q186 to Q199); Q198 closed the same day by D134; half of the older Q42 closed by the coordinator. The first six are the open questions of ADR-0009 |
-| Milestones added | **21** (M152 to M172, in new §5.21, §5.22 and §5.23), all `target: unassigned` |
+| Milestones added | **23** (M152 to M174, in new §5.21, §5.22 and §5.23), all `target: unassigned` |
 | Requirements | 65 in force in `delivery-cycle.md`; 5 added to `design-and-craft.md` (REQ-CRAFT-048, -130 to -133); 38 for the application, on its branch |
-| Boxes | **131** added: 84 in §5.21, 38 in §5.22, 5 in §5.23, 1 on M25, 2 on M96, 1 on M148. §5 goes from 863 to 994, with 87 ticked as before |
-| Risks, triggers, weaknesses | R62 to R69; T36 to T42; W-97 to W-100 |
+| Boxes | **144** added: 85 in §5.21, 50 in §5.22, 5 in §5.23, 1 on M25, 2 on M96, 1 on M148. §5 goes from 863 to 1007, with 87 ticked as before |
+| Risks, triggers, weaknesses | R62 to R70; T36 to T42; W-97 to W-100 |
 | Plugins | none added: the home of the cycle is Q191 |
 | Moved out of §9 | REQ-ECCS-029, to M148 (D130) |
 
@@ -12760,7 +12845,8 @@ trigger of §8 fired.
 | DC-7 | M158 | DA-5 | M170 |
 | DC-8 | M159 | DA-6 | M171 |
 
-M163 (the trial by script), M166 (the guides) and M172 (direction, type and look) had no placeholder.
+M163 (the trial by script), M166 (the guides), M172 (direction, type and look), M173 (the design of the application) and M174 (who
+made it) had no placeholder.
 
 **The order changed while this was being written.** The test with real accounts, DC-0, was to come first and could stop the
 rest. The maintainer then asked for scripts that prove each part and for everything to be built before the trial (D131,
@@ -12782,6 +12868,10 @@ the slices meet, and had *Script* boxes that could pass with no test. Those are 
 token of its step and on forged entries. The corrections add 9 boxes: 1 to M152, 1 to M154, 3 to M155, 2 to M156, 1 to M157, 1 to
 M158 and 1 to M170, less 1 merged in M162. T2 does not fire: only M152 had started, on a branch, and it goes from 10 boxes to 11.
 
+**Two requests that came after the review.** D135 and D136 were given on the same day, after the first text had been reviewed. M173 and M174 hold
+them. M165 and the milestones on its screens now wait for the approved design, so the screens built before it are made again. The architect's
+review of two designs of ADR-0009 (a box of M154) was added at the same time.
+
 **A decision that came late.** The interface in React Native (D133) was decided when a first version of the application already
 existed without it. That version is kept as the shell; its screens are written again, and M165 is proved on the new ones.
 
@@ -12789,13 +12879,13 @@ existed without it. That version is kept as the shell; its screens are written a
 first part is merged and it has 6 boxes, so three more would have fired T2, which allows a fifth. They are M172. The boxes added
 to M25, M96 and M148 stay within that fifth.
 
-**The start-now table.** M152 to M172 enter it: 15 as `now` and 6 as `later`. M148 moves from `open` to `now` (D130). Counts:
-`now` 144, `later` 11, `open` 12, `after-m107-measurement` 1.
+**The start-now table.** M152 to M174 enter it: 17 as `now` and 6 as `later`. M148 moves from `open` to `now` (D130). Counts:
+`now` 146, `later` 11, `open` 12, `after-m107-measurement` 1.
 
 **What this revision did not do.** It ticks no box, accepts no decision record and edits no plugin asset. It gives no date and no
 hours. It writes no memory fact: the decisions go through the memory tooling.
 
-**Version targets.** Unchanged. This file states no date for M152 to M172.
+**Version targets.** Unchanged. This file states no date for M152 to M174.
 
 ### Revision 1, 2026-09-03
 
