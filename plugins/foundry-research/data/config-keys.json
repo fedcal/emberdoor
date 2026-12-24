@@ -1,0 +1,7 @@
+{
+  "_comment": "The .foundry/config.json keys this plugin reads. No value has a default: without it the report answers 2.",
+  "namespace": "research",
+  "keys": {
+    "survey": { "type": "object", "readBy": ["scripts/report-survey.mjs"], "description": "{ \"minBase\": 30 }: a percentage over fewer answers than this is not printed." }
+  }
+}

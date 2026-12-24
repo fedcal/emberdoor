@@ -3,10 +3,10 @@ title: foundry-research
 description: Ricerca di dominio, valutazione tecnologica, verifica delle affermazioni e ingegneria della documentazione.
 sidebar:
   order: 2
-last_reviewed: "2026-12-08"
+last_reviewed: "2026-12-24"
 ---
 
-`foundry-research` serve a tech lead, architetti e responsabili della documentazione che hanno bisogno di una risposta difendibile prima che inizi il design: chi sono gli utenti e come il dominio chiama le cose, quale tecnologia scegliere, se una singola affermazione portante è vera, e se un sito di documentazione ha responsabili e gate. Contiene 5 agenti e 5 skill. Quattro dei cinque agenti (`docs-architect`, `domain-researcher`, `evidence-verifier`, `tech-scout`) non hanno gli strumenti `Write` ed `Edit` e consegnano i risultati tramite la blackboard.
+`foundry-research` serve a tech lead, architetti e responsabili della documentazione che hanno bisogno di una risposta difendibile prima che inizi il design: chi sono gli utenti e come il dominio chiama le cose, quale tecnologia scegliere, se una singola affermazione portante è vera, e se un sito di documentazione ha responsabili e gate. Contiene 5 agenti e 6 skill. Quattro dei cinque agenti (`docs-architect`, `domain-researcher`, `evidence-verifier`, `tech-scout`) non hanno gli strumenti `Write` ed `Edit` e consegnano i risultati tramite la blackboard.
 
 ## Abilitarlo
 
@@ -65,6 +65,7 @@ Installalo e abilitalo con le tre righe qui sotto. Il plugin ha `defaultEnabled:
 | `api-reference` | `/foundry-research:api-reference [--audit \| --generate] [--source openapi\|javadoc\|typedoc\|cli]` | `/foundry-research:api-reference --audit --source openapi` |
 | `docs-site` | `/foundry-research:docs-site [--audit \| --bootstrap] [--path docs/]` | `/foundry-research:docs-site --audit --path docs/` |
 | `evaluate-technology` | `/foundry-research:evaluate-technology <decision to make> [--candidates a,b,c] [--budget-searches N]` | `/foundry-research:evaluate-technology "message queue for order events" --candidates kafka,rabbitmq,sqs` |
+| `report-survey` | `/foundry-research:report-survey [study file]` | `/foundry-research:report-survey study.json` |
 | `research-domain` | `/foundry-research:research-domain <domain or research question> [--jurisdiction XX] [--budget-searches N]` | `/foundry-research:research-domain "freight invoicing" --jurisdiction IT` |
 | `write-readme` | `/foundry-research:write-readme [path/to/README.md] [--audit]` | `/foundry-research:write-readme README.md --audit` |
 
@@ -73,6 +74,7 @@ Installalo e abilitalo con le tre righe qui sotto. Il plugin ha `defaultEnabled:
 | `api-reference` | Use when reference material is hand-written, drifting, incomplete, or when a public API has no machine-readable contract. Enforces the rule that reference is generated and never hand-maintained. Not for tutorials, how-to guides or explanation pages. | source of truth -> generated reference + review.v1 |
 | `docs-site` | Use when a project has scattered markdown, a wiki nobody trusts, or a docs site with no owner and no build gates. Produces a plan.v1 with machine-checkable gates, or a review.v1 when auditing. Not for writing page prose and not for generating API reference. | repository -> plan.v1 \| review.v1 |
 | `evaluate-technology` | Use when choosing a framework, database, queue, auth provider, observability vendor or any dependency that will be expensive to remove. Fixes weights before scoring, measures maintenance signals instead of citing popularity, resolves licence compatibility from the repository LICENSE, prices operational burden and exit cost in days, then attacks its own result. Not for reversible choices like a formatter or a one-file utility. | requirement.v1 -> adr.v1 + fact.v1[constraint] |
+| `report-survey` | Use when reporting a user survey, a questionnaire or a poll, or before quoting "x% of users" anywhere. It sends no survey and contacts nobody. Not for satisfaction scores tracked over time (foundry-support report-experience). | raw responses and study -> figures with n and base |
 | `research-domain` | Use when the team cannot name the users, the workflow being replaced, or the domain vocabulary. Fixes the questions first, searches several distinct angles, records every claim with a source tier and two dates, resolves contradictions by rule, and synthesises a domain brief plus fact.v1 entries of type domain and glossary. Not for competitor analysis, pricing, or usability research on an existing product. | research question -> domain brief + fact.v1[] |
 | `write-readme` | Use when a project has no README, a README that is a wall of badges and marketing, or one where a newcomer cannot get a working result. Includes an anti-pattern list and a measurable first-success gate. Not for full documentation sites and not for API reference. | repository -> README.md + review.v1 |
 
@@ -81,6 +83,7 @@ Installalo e abilitalo con le tre righe qui sotto. Il plugin ha `defaultEnabled:
 | `api-reference` | `sonnet` | `medium` | tu o Claude | tutti gli strumenti |  | no |
 | `docs-site` | `sonnet` | `medium` | tu o Claude | tutti gli strumenti |  | no |
 | `evaluate-technology` | `opus` | `high` | tu o Claude | Strumenti vietati: `Write`, `Edit`, `NotebookEdit` |  | no |
+| `report-survey` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit`; Strumenti vietati: `mcp__*` |  | no |
 | `research-domain` | `opus` | `high` | tu o Claude | Strumenti vietati: `Write`, `Edit`, `NotebookEdit` | `foundry-research:domain-researcher` | sì |
 | `write-readme` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit` |  | no |
 
@@ -116,6 +119,23 @@ Per controllare soltanto i sorgenti Markdown, esegui lo script incluso nella ski
 7. Emettere un `adr.v1` con `blackboard_write` (agente `tech-scout`) in `.foundry/blackboard/<wave>/tech-scout.json`. Gate 7: l'artefatto valida, le opzioni perdenti sono presenti ed esiste una riga `Strongest argument against:`.
 
 Rifiuta di raccomandare quando l'unico argomento a favore del primo è la diffusione o la familiarità, quando la licenza del progetto è ignota, quando esistono meno di due candidati strutturalmente diversi, quando ogni punteggio sopra 3 è privo di prove, o quando il requisito non ha un criterio di accettazione misurabile. Riporta il blocco invece di raccomandare.
+
+## Resoconto di un sondaggio (prima parte, in incubazione)
+
+```bash
+node plugins/foundry-research/scripts/report-survey.mjs --study study.json [--check report.md]
+```
+
+Lo studio indica un CSV di risposte con una colonna `origin` (`human` o `synthetic`) e le domande
+chiuse. Ogni percentuale è stampata con il suo n e la sua base; le righe sintetiche non entrano mai
+in un valore; una base inferiore a `research.survey.minBase` (senza valore predefinito) viene
+oscurata; un campione non probabilistico è descritto come le persone che hanno risposto, non come
+la popolazione. Con `--check`, una percentuale nel tuo testo che nessun calcolo produce dà uscita 1.
+
+Limiti: nessuna ponderazione, nessun margine di errore, nessuna domanda a scelta multipla. Un gruppo
+oscurato a volte si può ricavare dal totale e dagli altri gruppi. Una percentuale scritta a mano
+che coincide per caso con un altro valore passa. Il brief di ricerca, il controllo del questionario
+e la scheda dei dati dello studio non sono stati realizzati.
 
 ## Hook
 
