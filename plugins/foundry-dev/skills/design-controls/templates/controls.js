@@ -20,6 +20,7 @@
     if (key === 'End') return { active: last };
     if (key === 'Escape') return { close: true, back: true };
     if (key === 'Tab') return { close: true, native: true };
+    if (key === 'Enter' || key === ' ') return { act: true };
     if (printable(key, e)) {
       const text = typed + key;
       const same = [...text].every((c) => c === text[0]);
@@ -68,7 +69,7 @@
     let typed = '';
     let timer;
     const close = (back) => { popup.hidden = true; button.setAttribute('aria-expanded', 'false'); if (back) button.focus(); };
-    const open = (index) => { popup.hidden = false; button.setAttribute('aria-expanded', 'true'); place(button, popup); items.at(index).focus(); };
+    const open = (index) => { typed = ''; popup.hidden = false; button.setAttribute('aria-expanded', 'true'); place(button, popup); items.at(index).focus(); };
     items.forEach((i) => { i.tabIndex = -1; });
     button.addEventListener('click', () => (popup.hidden ? open(0) : close(true)));
     button.addEventListener('keydown', (e) => {
@@ -81,6 +82,7 @@
       if (!next.native) e.preventDefault();
       if (next.typed) { typed = next.typed; clearTimeout(timer); timer = setTimeout(() => { typed = ''; }, 500); }
       if (next.active !== undefined) items[next.active]?.focus();
+      if (next.act && !e.repeat) document.activeElement.click(); // the row is not a button: it needs to be told
       if (next.close) close(next.back);
     });
     popup.addEventListener('click', (e) => {

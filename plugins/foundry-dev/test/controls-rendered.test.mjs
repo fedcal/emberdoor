@@ -95,9 +95,22 @@ describe('the reference, used with the keyboard', { skip }, () => {
     await press('Escape');
     assert.equal(await js('document.querySelector("#more-menu").hidden && document.activeElement.matches("[aria-haspopup]")'), true);
   });
+  test('Space does an action that can be undone, and a disabled one does nothing', async () => {
+    await press('s'); // nothing is open: the letter goes to the button and is ignored
+    await press('ArrowDown');
+    await press('s');
+    assert.match(await focus(), /^Send a reminder/);
+    await press('Enter');
+    assert.deepEqual(await js('[document.querySelector("#more-menu").hidden, document.querySelector("#status").textContent]'), [false, '']);
+    await press('Home');
+    await press(' ');
+    assert.match(await js('document.querySelector("#status").textContent'), /in the archive.*Take it back out/);
+    assert.equal(await js('document.querySelector("#more-menu").hidden && document.activeElement.matches("[aria-haspopup]")'), true);
+    await js('document.querySelector("#status").replaceChildren()');
+  });
   test('deleting asks first, with the focus on the safe answer', async () => {
     await press('ArrowUp');
-    await js('document.activeElement.click()');
+    await press('Enter');
     assert.equal(await focus(), 'Keep the invoice');
     await press('Escape');
     assert.equal(await js('document.querySelector("#confirm").open'), false);

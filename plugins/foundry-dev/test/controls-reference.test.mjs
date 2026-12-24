@@ -22,6 +22,9 @@ describe('a menu of actions, by the Menu Button pattern', () => {
     assert.deepEqual(at(1, 'Escape'), { close: true, back: true });
     assert.deepEqual(at(1, 'Tab'), { close: true, native: true });
   });
+  test('Enter and Space do the action: a row that is not a button makes no click of its own', () => {
+    assert.deepEqual([at(1, 'Enter'), at(1, ' ')], [{ act: true }, { act: true }]);
+  });
   test('letters find an item: one letter goes on, several narrow down, none found stays', () => {
     assert.equal(at(0, 'c').active, 1);
     assert.equal(at(1, 'c').active, 2);
