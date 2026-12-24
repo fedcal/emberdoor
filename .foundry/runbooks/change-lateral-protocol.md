@@ -10,8 +10,8 @@ risk: medium
 
 ## When to use
 
-Editing `plugins/foundry-core/references/lateral-strike.md` (especially its `## Card`), the pilot
-set `plugins/foundry-core/data/lateral-pilot.json`, `scripts/lateral-exempt.json`, the injection
+Editing `plugins/emberdoor-core/references/lateral-strike.md` (especially its `## Card`), the pilot
+set `plugins/emberdoor-core/data/lateral-pilot.json`, `scripts/lateral-exempt.json`, the injection
 hook, or the `lateral` / `lateralStrike` config keys. Also for rolling the protocol back.
 
 ## When not to use
@@ -32,7 +32,7 @@ decision rule to pass on data from opted-in real projects (E1 rows), and the mai
 ## Steps
 
 1. Edit the reference, pilot set or exempt list. Keep the reference at 120 lines or fewer and the
-   Card at 10 or fewer. Never add a copy of the Card, or the `foundry:lateral-strike` sentinels,
+   Card at 10 or fewer. Never add a copy of the Card, or the `emberdoor:lateral-strike` sentinels,
    to an agent file.
 2. `node scripts/sync-lateral-card.mjs --check` must exit 0.
 3. Adding an agent to the pilot set: it must exist, with the same `file` path. Exempting one: give
@@ -52,7 +52,7 @@ decision rule to pass on data from opted-in real projects (E1 rows), and the mai
   subagent receives no protocol text.
 - Code: `node scripts/sync-lateral-card.mjs --rollback` removes a static block from every agent
   file (a branch that reintroduced one). Exercised in
-  `plugins/foundry-core/test/lateral.test.mjs`.
+  `plugins/emberdoor-core/test/lateral.test.mjs`.
 - To disable the checker only, set `lateralStrike` to `off`.
 
 ## Known traps

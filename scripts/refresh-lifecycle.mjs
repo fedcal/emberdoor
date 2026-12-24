@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Read every vendor page behind plugins/foundry-core/data/stack-lifecycle.json again and write the
+ * Read every vendor page behind plugins/emberdoor-core/data/stack-lifecycle.json again and write the
  * new table (ROADMAP M44). Run every month by .github/workflows/lifecycle-refresh.yml, which proposes the
  * result for review. It never commits, pushes or opens anything itself.
  *
@@ -25,11 +25,11 @@ import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { buildSnapshot, renderSnapshot, sourceUrls, stampResolver, summarise } from './lib/lifecycle-refresh.mjs';
-import { isDay, loadLifecycle } from '../plugins/foundry-core/lib/eol/lifecycle.mjs';
+import { isDay, loadLifecycle } from '../plugins/emberdoor-core/lib/eol/lifecycle.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const TABLE = 'plugins/foundry-core/data/stack-lifecycle.json';
-const RESOLVER = 'plugins/foundry-dev/references/stack-versions.json';
+const TABLE = 'plugins/emberdoor-core/data/stack-lifecycle.json';
+const RESOLVER = 'plugins/emberdoor-dev/references/stack-versions.json';
 const MAX_BYTES = 8 * 1024 * 1024;
 const TRIES = 3;
 const TIMEOUT_MS = 45_000;

@@ -1,4 +1,4 @@
-# Parity analysis — graphify → Foundry project plugin `foundry-graph`
+# Parity analysis — graphify → Emberdoor project plugin `emberdoor-graph`
 
 Prefix: `REQ-GRAPH`. Every requirement below is **proposed, not decided**, and so is its ordering
 (decision D24: Track V gates breadth). Nothing in this file is a commitment to a date, and no
@@ -25,13 +25,13 @@ The brief says "sources are MIT". That holds for the version installed here and 
 current release. The licence changed between `0.8.25` (2026-05-29) and `0.9.128`; the exact
 release where it changed was not looked up.
 
-**What this means for Foundry (a flag, not a ruling).** This analysis copies no text and no code
+**What this means for Emberdoor (a flag, not a ruling).** This analysis copies no text and no code
 (brief rule 2, `AUTHORING.md` §0.2); it describes behaviour in its own words and reuses only short
 identifiers (subcommand and flag names). Section 4 of the Apache licence, read in the sdist's
 `LICENSE`, sets conditions for redistributing the work or derivative works: a copy of the licence,
 change notices on modified files, retained attribution notices, and the content of `NOTICE`.
-Whether any future Foundry asset would count as a derivative work is a question for
-`foundry-legal:licence-analyst`; REQ-GRAPH-033 keeps the question from arising by forbidding
+Whether any future Emberdoor asset would count as a derivative work is a question for
+`emberdoor-legal:licence-analyst`; REQ-GRAPH-033 keeps the question from arising by forbidding
 derivation.
 
 ### 1.2 Version basis of the inventory
@@ -195,7 +195,7 @@ Read from the sdist; none of this is in the `0.8.25` skill on this machine.
 |---|---|
 | The skill's description tells the host to treat any question about a codebase as a graph query when an output directory exists | advisory: the model may or may not load the skill |
 | The "fast path" paragraph tells the model to skip the pipeline and query directly when `graph.json` exists | advisory |
-| `graphify claude install` writes a section into `CLAUDE.md` | advisory: prose the model may ignore, which is the pain Foundry's decision D22 is built on |
+| `graphify claude install` writes a section into `CLAUDE.md` | advisory: prose the model may ignore, which is the pain Emberdoor's decision D22 is built on |
 | `hook-guard` (`0.9.x`) | a reminder by default; a one-time block per session only in the opt-in strict mode |
 | The git hooks and the watcher | mechanical for **freshness** of code edges; documents and images still wait for a manual update |
 
@@ -211,7 +211,7 @@ Read from the sdist; none of this is in the `0.8.25` skill on this machine.
 | Validation of the fragment's shape (`validate.py`) | Community names; "answer only from the graph"; the five "Honesty Rules" at the end of the skill |
 | Fetch safety, graph path and size checks (`security.py`, `0.9.x`) | Saving each answer back into the corpus |
 
-The deterministic half is real engineering and is where the value for Foundry lies. The half that
+The deterministic half is real engineering and is where the value for Emberdoor lies. The half that
 makes graphify "any input to knowledge graph" — documents, papers, images, rationale, similarity —
 rests on a prompt, and its audit trail records what a model said about its own confidence.
 
@@ -222,7 +222,7 @@ rests on a prompt, and its audit trail records what a model said about its own c
 ### 3.1 Method
 
 Each capability the installed skill describes, and each capability found in the `0.9.128` package
-by the method of §1.2, is one row in Appendix A with exactly one verdict against Foundry as it
+by the method of §1.2, is one row in Appendix A with exactly one verdict against Emberdoor as it
 stands on branch `phase1/integration` (kernel `0.2.9`).
 
 **What counts as a row, and what was folded.** A subcommand, an input type, an output format or a
@@ -237,15 +237,15 @@ into G056. The five "Honesty Rules" that close the skill are not rows: each rest
 112 Python files were not each opened (§1.2), so a capability that appears in none of the three
 places read can be missing from the inventory.
 
-The comparison points on Foundry's side were read, not assumed:
+The comparison points on Emberdoor's side were read, not assumed:
 
-| Foundry surface | What was read |
+| Emberdoor surface | What was read |
 |---|---|
-| Plugins | `plugins/` (13 plugins), `plugins/foundry-core/{lib,hooks,mcp,bin,schemas,agents,skills}` |
+| Plugins | `plugins/` (13 plugins), `plugins/emberdoor-core/{lib,hooks,mcp,bin,schemas,agents,skills}` |
 | Roadmap | `ROADMAP.md` of `phase1/integration` (5,798 lines): §3 plugin map, §4.1 lateral protocol, M15, M66, M69, M73, §5.13 Track V with M88 and M89, and the Track V gate |
-| Memory system | `AUTHORING.md` §3, `fact.v1.schema.json`, `.foundry/memory/INDEX.md` |
-| `context-broker` | `plugins/foundry-core/agents/context-broker.md` |
-| Token accounting | `plugins/foundry-core/lib/usage.mjs`, `foundry tokens`, `foundry usage ingest`, M69, M88 |
+| Memory system | `AUTHORING.md` §3, `fact.v1.schema.json`, `.emberdoor/memory/INDEX.md` |
+| `context-broker` | `plugins/emberdoor-core/agents/context-broker.md` |
+| Token accounting | `plugins/emberdoor-core/lib/usage.mjs`, `emberdoor tokens`, `emberdoor usage ingest`, M69, M88 |
 | Parity register | `docs/requirements/parity-register.md` on branch `roadmap/parity-2026-12-08` at `1e023b2` (not merged): REQ-ECCA-015, REQ-EXT-CFG-001, clusters CL-09, CL-22, CL-25, CL-38, CL-52, CL-53, CL-55 |
 
 A search of the roadmap for graph, symbol, code map, repository map and dependency graph found
@@ -290,8 +290,8 @@ maintainer can overrule any of them (§7, Q1); none is silent.
 |---|---|---|
 | **It sends project content, or a request, off the machine from inside the plugin** — the opposite of the privacy requirement in the task and of Track V pain cluster #1 | 10 | `add <url>` fetcher; Gemini backend; the other model backends and their tuning settings (two rows); Neo4j push; FalkorDB export; Google Workspace export; live PostgreSQL introspection; `check-update`; the hosted product |
 | **It exists only because the source is a Python package** | 3 | automatic installation (including `--break-system-packages`); interpreter discovery; Whisper model selection |
-| **It would create a second memory or a second rule channel beside Foundry's own** | 5 | `save-result`; `reflect`; the query log outside the project; the `CLAUDE.md` section; `hook-guard` |
-| **A better Foundry mechanism makes it unnecessary** | 4 | model-assigned confidence scores (replaced by REQ-GRAPH-006); the git merge driver (REQ-GRAPH-028); the fetch guard (nothing to guard); branch selection for a clone (a git argument) |
+| **It would create a second memory or a second rule channel beside Emberdoor's own** | 5 | `save-result`; `reflect`; the query log outside the project; the `CLAUDE.md` section; `hook-guard` |
+| **A better Emberdoor mechanism makes it unnecessary** | 4 | model-assigned confidence scores (replaced by REQ-GRAPH-006); the git merge driver (REQ-GRAPH-028); the fetch guard (nothing to guard); branch selection for a clone (a git argument) |
 | **A single vendor's format** | 2 | Obsidian vault; Cypher file |
 | **Outside this plugin's scope today** | 3 | installers for other assistants (gated by D24); non-Latin tokenisation (a dependency; published as a limit); the sponsorship link |
 | **It has no behaviour to adopt** | 2 | `hook-check` (a compatibility stub); the `--html` flag (documented as a no-op) |
@@ -302,7 +302,7 @@ repository is still graphed once the user's git has cloned it (REQ-GRAPH-025), s
 still available through the host session (REQ-GRAPH-023), and exchange with a graph database goes
 through GraphML (REQ-GRAPH-021).
 
-Four requirements derive from Foundry's side and from no source row: REQ-GRAPH-014 (the kernel
+Four requirements derive from Emberdoor's side and from no source row: REQ-GRAPH-014 (the kernel
 gate), REQ-GRAPH-015 (the lateral probe), REQ-GRAPH-031 (published limits) and REQ-GRAPH-033
 (clean-room rule).
 
@@ -324,15 +324,15 @@ grep '^- \*\*Priority:\*\*' "$F" | awk '{print $3}' | sort | uniq -c            
 
 ## 4. Requirements
 
-33 requirements, REQ-GRAPH-001 to REQ-GRAPH-033, grouped by domain. They describe a Foundry
-plugin proposed under the name **`foundry-graph`** plus the small kernel surface it needs. The
+33 requirements, REQ-GRAPH-001 to REQ-GRAPH-033, grouped by domain. They describe an Emberdoor
+plugin proposed under the name **`emberdoor-graph`** plus the small kernel surface it needs. The
 owner of each requirement — the person who decides whether it is satisfied — is the maintainer;
 that is stated once here and not repeated per requirement.
 
-Every acceptance criterion states an outcome that a test under `plugins/foundry-graph/test/` can
+Every acceptance criterion states an outcome that a test under `plugins/emberdoor-graph/test/` can
 assert, so each is checked by one command: `node --test 'plugins/*/test/*.test.mjs'`, which exits
 0 or 1. Where the outcome is a command's own exit code, the criterion states it. Paths such as
-`plugins/foundry-graph/test/fixtures/js-small` are proposed fixture names. A number that appears
+`plugins/emberdoor-graph/test/fixtures/js-small` are proposed fixture names. A number that appears
 inside a criterion is a **test input** (a fixture size, a budget passed on the command line), not
 a product threshold. Product thresholds that nobody has chosen yet are written as a configuration
 key and listed in §7.
@@ -350,7 +350,7 @@ Backbone :  Enable  →  Build  →  Keep fresh  →  Ask  →  Act on the answe
 | Activity | Walking skeleton (the P0 slice) | Later (P1) | Later (P2) |
 |---|---|---|---|
 | **Enable** | the plugin is installed opt-in and passes the author-new-plugin gates (032) | graph keys in the global / team / local layers (027) | — |
-| **Build** | files, directories, imports of JS/TS, JSON manifests, Markdown, YAML; scope and sensitive-file rules; one contract (001, 002, 005, 006) | symbols and heuristic call edges (003); external indexes for other languages (022); Foundry's own artefacts as nodes (012) | model-read documents, PDFs, images, transcripts (023, 024); several roots (025); grouping (020) |
+| **Build** | files, directories, imports of JS/TS, JSON manifests, Markdown, YAML; scope and sensitive-file rules; one contract (001, 002, 005, 006) | symbols and heuristic call edges (003); external indexes for other languages (022); Emberdoor's own artefacts as nodes (012) | model-read documents, PDFs, images, transcripts (023, 024); several roots (025); grouping (020) |
 | **Keep fresh** | content-hash incremental rebuild; a stale answer is withheld (004, 009) | dirty marking, a printed git-hook snippet, a foreground watcher (026) | — |
 | **Ask** | CLI lookups with exit codes and a token budget (007) | MCP tools (008); impact (013); tests and traceability (017); report (019) | exports (021); viewer (018) |
 | **Act on the answer** | `context-broker` uses the graph when it is fresh (010) | review scoping (016); the kernel blast-radius gate (014) | lateral probe (015) |
@@ -362,15 +362,15 @@ A cell with "—" is a deliberate gap, not an omission.
 #### 4.0.2 Decision 1 — stay inside the zero-dependency rule; ask for no exception
 
 `AUTHORING.md` §0.5 and `fact-0002` say all executable code is Node standard library. The rule is
-written for every plugin, not only the kernel. An exception for `foundry-graph` would be an
+written for every plugin, not only the kernel. An exception for `emberdoor-graph` would be an
 `AUTHORING.md` change and an ADR, and it would buy a parser library at the price of the property
-`AUTHORING.md` §0.5 states ("No `npm install` is ever required to use Foundry"). This document therefore proposes **no
+`AUTHORING.md` §0.5 states ("No `npm install` is ever required to use Emberdoor"). This document therefore proposes **no
 exception** and designs three tiers instead:
 
 | Tier | How edges are obtained | Dependencies | Basis recorded on the edge | Priority |
 |---|---|---|---|---|
-| 1. Standard-library extractors | lexers and patterns written in Node for JS/TS, JSON, Markdown and YAML (YAML through the existing `plugins/foundry-core/lib/parse/yaml.mjs`) | none | `matched`, or `declared` for manifests | P0 (files and imports), P1 (symbols) |
-| 2. External indexes | Foundry **reads** an index produced by a tool the user already has. The tool is detected, never installed, and run only when the project turns that importer on | none shipped | `parsed` | P1 |
+| 1. Standard-library extractors | lexers and patterns written in Node for JS/TS, JSON, Markdown and YAML (YAML through the existing `plugins/emberdoor-core/lib/parse/yaml.mjs`) | none | `matched`, or `declared` for manifests | P0 (files and imports), P1 (symbols) |
+| 2. External indexes | Emberdoor **reads** an index produced by a tool the user already has. The tool is detected, never installed, and run only when the project turns that importer on | none shipped | `parsed` | P1 |
 | 3. Host-session reading | documents, PDFs and images are read by subagents of the host session and returned as fragments | none shipped; costs tokens | `inferred` | P2 |
 
 **Capability lost by staying in tier 1** (stated, not hidden): no syntax tree, so no method
@@ -388,16 +388,16 @@ names none as available at the floor.
 
 | Piece | Home | Why |
 |---|---|---|
-| `graph.v1` schema | `plugins/foundry-core/schemas/graph.v1.schema.json` | `fact-0015`: a schema is validated only from the kernel schemas directory. M66 kept its event format plugin-local because it had one producer and one consumer. The graph has consumers outside its producer from the first release: `context-broker` (a kernel agent), the kernel gate of REQ-GRAPH-014, and `foundry-pmo` traceability (REQ-GRAPH-017) |
-| A read-only graph reader | `plugins/foundry-core/lib/graph-read.mjs` (new) | the gate must not disappear when a vertical is disabled (roadmap §3.4, the engagement-gate precedent), so the code that reads a graph for a gate cannot live in the plugin |
-| The blast-radius gate | `plugins/foundry-core/hooks/guard-write.mjs` | same reason |
-| Builder, extractors, importers, query engine, CLI, MCP server, viewer, skill | `plugins/foundry-graph/` | opt-in; a project that does not enable it pays nothing |
+| `graph.v1` schema | `plugins/emberdoor-core/schemas/graph.v1.schema.json` | `fact-0015`: a schema is validated only from the kernel schemas directory. M66 kept its event format plugin-local because it had one producer and one consumer. The graph has consumers outside its producer from the first release: `context-broker` (a kernel agent), the kernel gate of REQ-GRAPH-014, and `emberdoor-pmo` traceability (REQ-GRAPH-017) |
+| A read-only graph reader | `plugins/emberdoor-core/lib/graph-read.mjs` (new) | the gate must not disappear when a vertical is disabled (roadmap §3.4, the engagement-gate precedent), so the code that reads a graph for a gate cannot live in the plugin |
+| The blast-radius gate | `plugins/emberdoor-core/hooks/guard-write.mjs` | same reason |
+| Builder, extractors, importers, query engine, CLI, MCP server, viewer, skill | `plugins/emberdoor-graph/` | opt-in; a project that does not enable it pays nothing |
 
 #### 4.0.4 Decision 3 — the graph is a derived cache, not a fifth memory tier
 
 `AUTHORING.md` §3 allows four memory tiers and forbids a fifth. The graph is computed from the
 tree and can be deleted and rebuilt with no loss, so it is none of them. It lives in
-`.foundry/graph/`. Links between facts and files are **edges in the graph** (REQ-GRAPH-012);
+`.emberdoor/graph/`. Links between facts and files are **edges in the graph** (REQ-GRAPH-012);
 `fact.v1` is not edited (`fact-0003`), and facts are still retrieved through `memory_search`.
 
 #### 4.0.5 Decision 4 — nothing eager
@@ -448,8 +448,8 @@ Read on branch `roadmap/parity-2026-12-08` at `1e023b2`.
   `v1` (`fact-0003`), and ids are unique by construction.
 - **Configuration:** none. A contract has no settings.
 - **Acceptance criteria:**
-  - Given the fixture `js-small` built with `foundry graph build`, when
-    `foundry validate graph.v1 .foundry/graph/graph.json` runs, then it exits 0.
+  - Given the fixture `js-small` built with `emberdoor graph build`, when
+    `emberdoor validate graph.v1 .emberdoor/graph/graph.json` runs, then it exits 0.
   - Given a graph file in which one edge has no `evidence` (rejection path), when the same command runs, then it
     exits 1 and names the index of that edge.
   - Given a fixture containing `a/util/x.mjs` and `b/util/x.mjs` (boundary: same stem, same
@@ -457,7 +457,7 @@ Read on branch `roadmap/parity-2026-12-08` at `1e023b2`.
     a test asserting that count exits 0.
   - Given any built fixture, when a test scans every string value of the graph, then none starts
     with `/`, a drive letter or `~`, and the test exits 0.
-- **Proposed home:** `plugins/foundry-core/schemas/graph.v1.schema.json` plus its test; a new
+- **Proposed home:** `plugins/emberdoor-core/schemas/graph.v1.schema.json` plus its test; a new
   milestone for the graph plugin (§5.5).
 - **Depends on:** nothing.
 - **Priority:** P0 — every other requirement reads or writes this file.
@@ -478,7 +478,7 @@ Read on branch `roadmap/parity-2026-12-08` at `1e023b2`.
   | `yaml` | the file, and string values that resolve to an existing path in the tree (for example a CI workflow that runs a script) | values assembled at run time |
 
   An import that cannot be resolved becomes an entry in `build.unresolved` with its reason
-  (`computed`, `alias`, `missing`); it is never dropped. `foundry graph status` prints, per
+  (`computed`, `alias`, `missing`); it is never dropped. `emberdoor graph status` prints, per
   extractor, the files covered, the files of that type skipped and the extractor's declared blind
   spots. A file the lexer cannot tokenise keeps its `file` node, is counted in
   `build.extractorErrors`, and sets `build.complete` to `false`.
@@ -498,7 +498,7 @@ Read on branch `roadmap/parity-2026-12-08` at `1e023b2`.
     exits 0, `build.complete` is `false` and `build.extractorErrors` is 1.
   - Given a fixture workflow file that runs `scripts/check.mjs`, when it is built, then an edge
     from the workflow to that script exists with basis `matched`.
-- **Proposed home:** `plugins/foundry-graph/lib/extract/`; reuses `plugins/foundry-core/lib/parse/`
+- **Proposed home:** `plugins/emberdoor-graph/lib/extract/`; reuses `plugins/emberdoor-core/lib/parse/`
   (M10). A TOML parser, if wanted, is an M10 extension and not part of P0.
 - **Depends on:** REQ-GRAPH-001, REQ-GRAPH-005, REQ-GRAPH-006.
 - **Priority:** P0 — the thinnest graph that answers "which files depend on this file".
@@ -520,13 +520,13 @@ Read on branch `roadmap/parity-2026-12-08` at `1e023b2`.
 - **Configuration:** `graph.tiers.symbols` (`on` | `off`).
 - **Acceptance criteria:**
   - Given a fixture with `export function a(){}` in `m.mjs` and `import {a} from './m.mjs'; a()`
-    in `n.mjs`, when it is built, then `foundry graph def a` exits 0 and prints `m.mjs:1`, and
-    `foundry graph callers a` exits 0 and prints one line for `n.mjs` tagged `[matched]`.
-  - Given a symbol name that two files define (rejection path), when `foundry graph def <name>`
+    in `n.mjs`, when it is built, then `emberdoor graph def a` exits 0 and prints `m.mjs:1`, and
+    `emberdoor graph callers a` exits 0 and prints one line for `n.mjs` tagged `[matched]`.
+  - Given a symbol name that two files define (rejection path), when `emberdoor graph def <name>`
     runs, then it exits 1 and lists both candidates with their paths.
   - Given a file with zero top-level declarations (boundary), when `outline` runs on it, then it
     exits 0 and prints no symbol line.
-- **Proposed home:** `plugins/foundry-graph/lib/extract/js-symbols.mjs`.
+- **Proposed home:** `plugins/emberdoor-graph/lib/extract/js-symbols.mjs`.
 - **Depends on:** REQ-GRAPH-002.
 - **Priority:** P1 — file-level edges already carry the P0 measurement; symbols sharpen it.
 
@@ -535,7 +535,7 @@ Read on branch `roadmap/parity-2026-12-08` at `1e023b2`.
 - **Derives from:** G032, G095, G096, G097, G098, G099, G101 (Appendix A).
 - **User problem:** a graph that takes a full rebuild after each edit is not kept current, and one
   that is kept current by a shortcut drifts from the tree without anyone noticing.
-- **Requirement:** the build writes `.foundry/graph/manifest.json` holding, per included file, the
+- **Requirement:** the build writes `.emberdoor/graph/manifest.json` holding, per included file, the
   SHA-256 of its bytes and the id and version of each extractor that read it. A later build
   re-extracts a file only when its hash or an extractor version changed, removes the nodes and
   edges of deleted files, and prints the difference (files added, changed, removed; nodes and
@@ -549,7 +549,7 @@ Read on branch `roadmap/parity-2026-12-08` at `1e023b2`.
   whole path is one command with an equality property that a test checks.
 - **Configuration:** none beyond scope (REQ-GRAPH-005).
 - **Acceptance criteria:**
-  - Given a built fixture, when the bytes of one file change and `foundry graph build` runs, then
+  - Given a built fixture, when the bytes of one file change and `emberdoor graph build` runs, then
     it exits 0, prints `changed 1`, and `cmp` between the result and a `build --full` of a fresh
     copy of the same tree exits 0.
   - Given a built fixture, when one file is deleted and the build runs, then no node has that
@@ -558,9 +558,9 @@ Read on branch `roadmap/parity-2026-12-08` at `1e023b2`.
     (boundary), then the build prints `changed 0`.
   - Given a manifest that is not valid JSON (rejection path), when the build runs, then it prints
     a message of class `manifest unreadable — full build`, performs a full build and exits 0.
-  - Given a build killed after extraction and before the rename, when `foundry graph status`
+  - Given a build killed after extraction and before the rename, when `emberdoor graph status`
     runs, then it reports the previous graph, and the previous file is byte-identical to before.
-- **Proposed home:** `plugins/foundry-graph/lib/build.mjs`.
+- **Proposed home:** `plugins/emberdoor-graph/lib/build.mjs`.
 - **Depends on:** REQ-GRAPH-001, REQ-GRAPH-002.
 - **Priority:** P0 — without it the graph is stale after the first edit of a session.
 
@@ -575,10 +575,10 @@ Read on branch `roadmap/parity-2026-12-08` at `1e023b2`.
   without following a symbolic link out of the root, is not larger than `graph.maxFileBytes`, and
   does not have a name on the sensitive-name list (a data file; template files such as an example
   environment file are allowed). A binary file (a NUL byte in its first block) gets a `file` node
-  and no extraction. `foundry graph status` prints the count of files skipped per reason. The
+  and no extraction. `emberdoor graph status` prints the count of files skipped per reason. The
   names of skipped files are printed only with `--show-skipped`, and names in the sensitive
   category are not printed by that flag either. The graph directory itself and
-  `.foundry/{scratch,metrics,blackboard}` are never scanned.
+  `.emberdoor/{scratch,metrics,blackboard}` are never scanned.
 - **Difference from the source:** equivalent in intent to the source's detection step. The
   differences are that the lists are data files a team can extend and lock (REQ-GRAPH-027), and
   that a test proves a sensitive file was never opened instead of trusting the classifier.
@@ -594,7 +594,7 @@ Read on branch `roadmap/parity-2026-12-08` at `1e023b2`.
     extracted; given one byte more, then it is counted under `oversize`.
   - Given `--show-skipped`, when the same fixture is built, then `dist/x.js` is printed and the
     sensitive file is not.
-- **Proposed home:** `plugins/foundry-graph/lib/scope.mjs` and `plugins/foundry-graph/data/`.
+- **Proposed home:** `plugins/emberdoor-graph/lib/scope.mjs` and `plugins/emberdoor-graph/data/`.
 - **Depends on:** REQ-GRAPH-029 for the rule about what is stored.
 - **Priority:** P0 — it is the first half of the privacy answer.
 
@@ -621,15 +621,15 @@ Read on branch `roadmap/parity-2026-12-08` at `1e023b2`.
 - **Configuration:** `--include-inferred` per query; `graph.semantic` (REQ-GRAPH-023) decides
   whether such edges exist at all.
 - **Acceptance criteria:**
-  - Given any built fixture, when `foundry graph importers <file> --json` runs, then each edge in
+  - Given any built fixture, when `emberdoor graph importers <file> --json` runs, then each edge in
     the output has `basis`, `evidence.path`, `evidence.line` and `extractor`, and a test asserting
     this exits 0.
   - Given a graph that contains one `inferred` edge into file F (rejection path), when
-    `foundry graph importers F` runs without the flag, then that edge is not printed; with the
+    `emberdoor graph importers F` runs without the flag, then that edge is not printed; with the
     flag it is printed with the tag `[inferred]`.
   - Given a graph with one `matched` and one `parsed` edge between the same two nodes
     (boundary), when it is validated, then validation exits 0 and both edges are present.
-- **Proposed home:** part of `graph.v1` and of `plugins/foundry-graph/lib/query.mjs`.
+- **Proposed home:** part of `graph.v1` and of `plugins/emberdoor-graph/lib/query.mjs`.
 - **Depends on:** REQ-GRAPH-001.
 - **Priority:** P0 — it is what "audit trail" means once the model is taken out of the loop.
 
@@ -640,7 +640,7 @@ Read on branch `roadmap/parity-2026-12-08` at `1e023b2`.
 - **Derives from:** G078, G079, G080, G081, G082, G083, G086, G090, G091, G115 (Appendix A).
 - **User problem:** an agent that wants one fact ("who imports this file") gets, from a general
   query, a subgraph of thousands of tokens — or, from a search, a list of files it then has to read.
-- **Requirement:** the plugin provides these subcommands under `foundry graph`:
+- **Requirement:** the plugin provides these subcommands under `emberdoor graph`:
 
   | Subcommand | Answer |
   |---|---|
@@ -654,7 +654,7 @@ Read on branch `roadmap/parity-2026-12-08` at `1e023b2`.
   | `stats` | counts of nodes and edges by kind and by basis |
 
   Output is one line per result — `path:line  kind  name  [basis]` — or JSON with `--json`.
-  `--budget <n>` caps the answer at `n` tokens, counted with the same estimator `foundry tokens`
+  `--budget <n>` caps the answer at `n` tokens, counted with the same estimator `emberdoor tokens`
   uses and labelled `estimated`; a truncated answer ends with one line stating how many results
   were left out. `--no-tests` and `--exclude <glob>` filter the answer.
 
@@ -674,17 +674,17 @@ Read on branch `roadmap/parity-2026-12-08` at `1e023b2`.
 - **Configuration:** `graph.queryBudget` (default tokens per answer), `graph.queryDepth`.
 - **Acceptance criteria:**
   - Given the fixture `js-small` in which `b.mjs` and `c.mjs` import `a.mjs`, when
-    `foundry graph importers a.mjs` runs, then it exits 0 and prints exactly two lines, each with
+    `emberdoor graph importers a.mjs` runs, then it exits 0 and prints exactly two lines, each with
     a `path:line` that contains the import statement.
-  - Given a name that matches no node (rejection path), when `foundry graph find <name>` runs,
+  - Given a name that matches no node (rejection path), when `emberdoor graph find <name>` runs,
     then it exits 1 and each suggested name it prints is the name of a node in the graph.
   - Given a file with 40 importers and `--budget 100` (boundary), when `importers` runs, then the
     printed answer is at most 100 estimated tokens and its last line states the number omitted.
-  - Given no `.foundry/graph/graph.json`, when any query subcommand runs, then it exits 2 and
+  - Given no `.emberdoor/graph/graph.json`, when any query subcommand runs, then it exits 2 and
     prints the command that builds the graph.
-- **Proposed home:** `plugins/foundry-graph/bin/graph.mjs`. Reaching it as `foundry graph …`
+- **Proposed home:** `plugins/emberdoor-graph/bin/graph.mjs`. Reaching it as `emberdoor graph …`
   needs the kernel CLI to dispatch a subcommand to an enabled plugin, which it does not do today
-  (Q5 in §7); until then the command is `node plugins/foundry-graph/bin/graph.mjs …`.
+  (Q5 in §7); until then the command is `node plugins/emberdoor-graph/bin/graph.mjs …`.
 - **Depends on:** REQ-GRAPH-001, REQ-GRAPH-006, REQ-GRAPH-009.
 - **Priority:** P0 — it is the interface every consumer in Domain C calls.
 
@@ -703,19 +703,19 @@ Read on branch `roadmap/parity-2026-12-08` at `1e023b2`.
   thirteen in `0.9.128` with no stated description cost. Here the eager cost is a published,
   CI-checked figure, in line with M88.
 - **Named decision:** the tools are **not** added to the kernel server
-  (`plugins/foundry-core/mcp/server.mjs`), because their descriptions would then be loaded for
+  (`plugins/emberdoor-core/mcp/server.mjs`), because their descriptions would then be loaded for
   users who never enabled the graph.
 - **Configuration:** `graph.mcp` (`on` | `off`), `graph.mcpDescriptionBudget`.
 - **Acceptance criteria:**
-  - Given the plugin enabled, when `foundry doctor` runs, then its MCP probe lists the graph
+  - Given the plugin enabled, when `emberdoor doctor` runs, then its MCP probe lists the graph
     server's tools and it exits 0.
   - Given the plugin disabled, when the same probe runs, then no graph tool is listed.
   - Given no graph file (rejection path), when the lookup tool is called, then the response is an
     error of class `could-not-measure` that names the build command.
-  - Given the tool list, when `node --test plugins/foundry-graph/test/mcp-budget.test.mjs` runs,
+  - Given the tool list, when `node --test plugins/emberdoor-graph/test/mcp-budget.test.mjs` runs,
     then it exits 1 if the description size exceeds the configured budget and 0 otherwise
     (boundary: a size equal to the budget passes).
-- **Proposed home:** `plugins/foundry-graph/mcp/server.mjs`.
+- **Proposed home:** `plugins/emberdoor-graph/mcp/server.mjs`.
 - **Depends on:** REQ-GRAPH-007.
 - **Priority:** P1 — the P0 slice works through the CLI; the tools remove friction afterwards.
 
@@ -725,7 +725,7 @@ Read on branch `roadmap/parity-2026-12-08` at `1e023b2`.
 - **User problem:** the worst graph is the one that answers confidently about a tree that changed
   ten minutes ago.
 - **Requirement:**
-  - `foundry graph status` reports the tree digest the graph was built from, the count of
+  - `emberdoor graph status` reports the tree digest the graph was built from, the count of
     included files whose current hash differs, extractor coverage and the `complete` flag. It
     exits 0 when the graph is fresh, 1 when it is stale, 2 when there is no readable graph.
   - Before printing an answer, a query re-hashes the files that answer cites. If one differs, the
@@ -735,26 +735,26 @@ Read on branch `roadmap/parity-2026-12-08` at `1e023b2`.
   - A build that produces zero nodes exits 2 and writes no graph.
   - The reader refuses a graph path that resolves outside the project and a graph file larger
     than `graph.maxGraphBytes`; both are exit 2.
-  - When the plugin is enabled, `foundry doctor` reports an absent or stale graph as
+  - When the plugin is enabled, `emberdoor doctor` reports an absent or stale graph as
     could-not-measure and never as a failure.
 - **Difference from the source:** the source's freshness depends on a watcher, a git hook or
   the model remembering to run an update; a query against an old graph returns normally. Here the
   check is in the query path, so a consumer cannot receive a stale answer without having asked for one.
 - **Configuration:** `--allow-stale` per call; no project key turns the check off.
 - **Acceptance criteria:**
-  - Given a fresh graph, when `foundry graph status` runs, then it exits 0.
-  - Given a built fixture in which `a.mjs` is then edited, when `foundry graph importers a.mjs`
+  - Given a fresh graph, when `emberdoor graph status` runs, then it exits 0.
+  - Given a built fixture in which `a.mjs` is then edited, when `emberdoor graph importers a.mjs`
     runs, then it exits 2 and its output contains `a.mjs` and the build command.
   - Given the same state and `--allow-stale` (boundary), when it runs, then the first output line
     is `STALE` and it exits 0.
   - Given a root in which every file is excluded (rejection path), when `build` runs, then it
     exits 2 and no `graph.json` exists afterwards.
-- **Proposed home:** `plugins/foundry-graph/lib/fresh.mjs`; the shared check in
-  `plugins/foundry-core/lib/graph-read.mjs`; a row in `lib/doctor-checks.mjs` (M07).
+- **Proposed home:** `plugins/emberdoor-graph/lib/fresh.mjs`; the shared check in
+  `plugins/emberdoor-core/lib/graph-read.mjs`; a row in `lib/doctor-checks.mjs` (M07).
 - **Depends on:** REQ-GRAPH-004.
 - **Priority:** P0 — `fact-0012` requires every check to tell clean from could-not-measure.
 
-### Domain C — How the graph feeds Foundry
+### Domain C — How the graph feeds Emberdoor
 
 #### REQ-GRAPH-010 · `context-broker` orients through the graph when it is fresh, and says which path it took
 
@@ -762,13 +762,13 @@ Read on branch `roadmap/parity-2026-12-08` at `1e023b2`.
 - **User problem:** orienting in a codebase today costs the broker a round of Glob and Grep and
   then partial reads of the hits; the main conversation pays for what comes back.
 - **Requirement:** the broker's procedure gains one rule: when a fresh graph exists
-  (`foundry graph status` exits 0), the structural probes of its first message are graph lookups
+  (`emberdoor graph status` exits 0), the structural probes of its first message are graph lookups
   (importers, imports, outline, find) instead of Glob and Grep; otherwise the procedure is
   unchanged. Each entry of the `CODE:` line is marked with how it was found (`graph` or
   `search`), and an absent or stale graph is named on the `UNKNOWNS:` line. The 300-token cap and
   the five-reference cap stay. The broker is a kernel asset and must work with the plugin
   disabled: it names the command, not a file inside the plugin. Each lookup appends one
-  counts-only event (`graph_lookup`) to `.foundry/metrics/events.jsonl`, so the share of briefings
+  counts-only event (`graph_lookup`) to `.emberdoor/metrics/events.jsonl`, so the share of briefings
   that used the graph can be reported without recording the question.
 - **Difference from the source:** the source gets used through a skill description, a
   `CLAUDE.md` section or a reminder hook — prose the model may ignore, plus an optional block on
@@ -778,13 +778,13 @@ Read on branch `roadmap/parity-2026-12-08` at `1e023b2`.
 - **Acceptance criteria:**
   - Given the tree, when `node scripts/validate-assets.mjs` runs, then it exits 0 and a validator
     rule confirms that `context-broker.md` contains the graph rule and the fallback sentence and
-    cites no path under `plugins/foundry-graph/`.
-  - Given the plugin disabled (rejection path), when `foundry doctor` runs, then it exits 0 and
+    cites no path under `plugins/emberdoor-graph/`.
+  - Given the plugin disabled (rejection path), when `emberdoor doctor` runs, then it exits 0 and
     reports no missing reference from the broker.
   - Given a fixture run recorded under REQ-GRAPH-011, when `node evals/graph/report.mjs <run>`
     runs, then it exits 0 and prints the number of `graph_lookup` events per briefing (boundary: a
     briefing with zero lookups is printed as `search`, not dropped).
-- **Proposed home:** `plugins/foundry-core/agents/context-broker.md`; a validator rule in
+- **Proposed home:** `plugins/emberdoor-core/agents/context-broker.md`; a validator rule in
   `scripts/validate-assets.mjs`.
 - **Depends on:** REQ-GRAPH-007, REQ-GRAPH-009.
 - **Priority:** P0 — it is the consumer through which the token effect is produced and measured.
@@ -801,7 +801,7 @@ Read on branch `roadmap/parity-2026-12-08` at `1e023b2`.
   - **Arms.** A0: `context-broker` with the plugin disabled (today's Glob / Grep / Read path).
     A1: the same broker with a fresh graph. Same model, same Claude Code version, same items.
   - **Measured quantity.** Input, output and cache tokens of the broker run, taken from measured
-    usage events (`foundry usage ingest`, M69) and labelled `measured`. An item with no usage
+    usage events (`emberdoor usage ingest`, M69) and labelled `measured`. An item with no usage
     event is `could-not-measure`, is excluded and is counted.
   - **Correctness.** Per item, the share of expected files present on the `CODE:` line, and
     whether the line stayed within five references. A saving obtained with lower correctness is
@@ -816,7 +816,7 @@ Read on branch `roadmap/parity-2026-12-08` at `1e023b2`.
     permitted wording is the run's own figures with its date. If A1 is not lower than A0, that
     is published and the plugin's description says nothing about tokens.
   - **Estimates.** A figure obtained by dividing characters by four may be shown only with the
-    label `estimated` beside it, as `foundry tokens` already does.
+    label `estimated` beside it, as `emberdoor tokens` already does.
 - **Difference from the source:** the source's benchmark divides character counts by four
   and compares a query answer with reading the whole corpus — a baseline no agent uses — and does
   not check whether the answer was right. Its README publishes third-party benchmark figures;
@@ -830,7 +830,7 @@ Read on branch `roadmap/parity-2026-12-08` at `1e023b2`.
   - Given a run in which the share of items without usage events is above the configured maximum
     (rejection path), when the report runs, then it exits 2 with the verdict `could-not-measure`.
   - Given the repository with no file under `evals/runs/graph-*`, when
-    `node --test plugins/foundry-graph/test/claims.test.mjs` runs against a README containing
+    `node --test plugins/emberdoor-graph/test/claims.test.mjs` runs against a README containing
     "fewer tokens with the graph", then it exits 1 and names the line; with a run file present and
     the sentence linking to it (boundary), it exits 0.
 - **Proposed home:** `evals/graph/` beside `evals/outcome/` and `evals/lateral-strike/`; the claim
@@ -840,13 +840,13 @@ Read on branch `roadmap/parity-2026-12-08` at `1e023b2`.
 - **Priority:** P0 — the task states the saving must be measured, and the harness and the claim
   rule have to exist before the first sentence about it is written.
 
-#### REQ-GRAPH-012 · Foundry's own records are nodes: facts, runbooks, ADRs, requirements, assets
+#### REQ-GRAPH-012 · Emberdoor's own records are nodes: facts, runbooks, ADRs, requirements, assets
 
 - **Derives from:** G016, G038, G039 (Appendix A).
 - **User problem:** a decision recorded as a fact is found only if the agent searches memory with
   the right words; nothing says "this file is governed by fact-0015" when the file is opened.
-- **Requirement:** the builder adds nodes for facts (`.foundry/memory/facts/`), runbooks
-  (`.foundry/runbooks/`), ADRs (`docs/adr/`), requirement files (`docs/requirements/`), MCP
+- **Requirement:** the builder adds nodes for facts (`.emberdoor/memory/facts/`), runbooks
+  (`.emberdoor/runbooks/`), ADRs (`docs/adr/`), requirement files (`docs/requirements/`), MCP
   server entries of the project's MCP configuration and, in a repository that ships Claude Code
   plugins, each agent, skill, hook and schema. It adds these edges:
   - `constrains` from a fact, runbook or ADR to each existing path its text or its `links` field
@@ -856,23 +856,23 @@ Read on branch `roadmap/parity-2026-12-08` at `1e023b2`.
     an ADR number or a requirement id — (basis `matched`).
 
   The builder reads front matter and path mentions only. It does not change `fact.v1`, writes
-  nothing under `.foundry/memory/`, and is not a retrieval path for fact text: an agent still
-  gets the text through `memory_search`. `foundry graph facts <path>` prints the ids of the
+  nothing under `.emberdoor/memory/`, and is not a retrieval path for fact text: an agent still
+  gets the text through `memory_search`. `emberdoor graph facts <path>` prints the ids of the
   records that constrain a path. A record that names a path which no longer exists is listed in
   the report (REQ-GRAPH-019) for `memory-curator`.
 - **Difference from the source:** the source asks a model to extract "rationale" from prose
-  and stores it as node attributes. Foundry already holds rationale in governed records with ids,
+  and stores it as node attributes. Emberdoor already holds rationale in governed records with ids,
   owners and expiry; the graph links to them and adds nothing of its own to maintain.
 - **Configuration:** `graph.records` (`on` | `off`).
 - **Acceptance criteria:**
   - Given a fixture fact whose body names `src/pay.mjs`, when it is built, then
-    `foundry graph facts src/pay.mjs` exits 0 and prints that fact's id.
+    `emberdoor graph facts src/pay.mjs` exits 0 and prints that fact's id.
   - Given a fixture fact that names `src/gone.mjs`, which does not exist (rejection path), when
-    `foundry graph report` runs, then the section "records pointing at missing paths" lists that
+    `emberdoor graph report` runs, then the section "records pointing at missing paths" lists that
     fact id and the path.
-  - Given a build with `graph.records: on`, when `git status --porcelain .foundry/memory` runs
+  - Given a build with `graph.records: on`, when `git status --porcelain .emberdoor/memory` runs
     afterwards (boundary: the builder must leave memory untouched), then it prints nothing.
-- **Proposed home:** `plugins/foundry-graph/lib/extract/records.mjs`.
+- **Proposed home:** `plugins/emberdoor-graph/lib/extract/records.mjs`.
 - **Depends on:** REQ-GRAPH-002.
 - **Priority:** P1 — valuable once the file graph exists; not needed for the first measurement.
 
@@ -881,7 +881,7 @@ Read on branch `roadmap/parity-2026-12-08` at `1e023b2`.
 - **Derives from:** G088 (Appendix A).
 - **User problem:** before changing a shared file nobody can list what else has to be looked at,
   so the list is discovered by a failing build or not at all.
-- **Requirement:** `foundry graph impact <path>…`, `--diff <git range>` or `--staged` prints the
+- **Requirement:** `emberdoor graph impact <path>…`, `--diff <git range>` or `--staged` prints the
   reverse closure of the given files over `imports`, `references`, `calls`, `tests`,
   `constrains` and `documents`, to `graph.impactDepth`, grouped by distance and by kind: dependent
   files, tests (REQ-GRAPH-017), records (REQ-GRAPH-012) and matches of `protectedPaths`. The
@@ -890,23 +890,23 @@ Read on branch `roadmap/parity-2026-12-08` at `1e023b2`.
   exists (M15), `--as change-impact` writes a draft manifest marked as a draft; a person owns it.
 - **Difference from the source:** the source's `affected` (0.9.x) traverses a fixed list of
   relation kinds over a graph that includes model-inferred edges. Here inferred edges are
-  excluded, the unresolved count is printed with the answer, and the output feeds a Foundry contract.
+  excluded, the unresolved count is printed with the answer, and the output feeds an Emberdoor contract.
 - **Configuration:** `graph.impactDepth`.
 - **Acceptance criteria:**
   - Given the fixture chain `a.mjs ← b.mjs ← c.mjs` and a test file importing `b.mjs`, when
-    `foundry graph impact a.mjs --depth 2` runs, then it exits 0 and lists `b.mjs` at distance 1,
+    `emberdoor graph impact a.mjs --depth 2` runs, then it exits 0 and lists `b.mjs` at distance 1,
     and `c.mjs` and the test at distance 2.
   - Given `--depth 1` (boundary), when it runs, then `c.mjs` is not listed.
   - Given a path that is not in the graph (rejection path), when it runs, then it exits 1.
   - Given a traversed set containing one unresolved import, when it runs, then the last line
     contains `lower bound` and the count `1`.
-- **Proposed home:** `plugins/foundry-graph/lib/impact.mjs`; relates to M15 and to cluster CL-52.
+- **Proposed home:** `plugins/emberdoor-graph/lib/impact.mjs`; relates to M15 and to cluster CL-52.
 - **Depends on:** REQ-GRAPH-007, REQ-GRAPH-009.
 - **Priority:** P1 — the first consumer beyond orientation; it needs no new extraction.
 
 #### REQ-GRAPH-014 · A kernel gate escalates a write whose blast radius reaches a protected path
 
-- **Derives from:** no source row. Foundry's `protected-path` gate (`hooks/guard-write.mjs`) is the starting point.
+- **Derives from:** no source row. Emberdoor's `protected-path` gate (`hooks/guard-write.mjs`) is the starting point.
 - **User problem:** the protected-path gate fires on the workflow file, not on the script the
   workflow runs; editing `scripts/validate-assets.mjs` changes what CI checks without touching a
   protected path.
@@ -920,7 +920,7 @@ Read on branch `roadmap/parity-2026-12-08` at `1e023b2`.
   enabled, as long as a fresh graph file exists. Its time per invocation is measured on the three
   operating systems before it ships.
 - **Difference from the source:** the source has no gate; its one blocking mechanism blocks
-  reads to promote itself. This gate widens an existing Foundry rule to the files that rule was
+  reads to promote itself. This gate widens an existing Emberdoor rule to the files that rule was
   written to protect.
 - **Configuration:** `graph.gate` (`off` | `warn` | `escalate`, default `off` while the plugin is
   incubating), `graph.gateDependents`. Both are team-lockable (REQ-GRAPH-027); `fact-0009` applies:
@@ -935,16 +935,16 @@ Read on branch `roadmap/parity-2026-12-08` at `1e023b2`.
   - Given `graph.gate: off` (boundary), when the same write happens, then no graph file is opened.
   - Given the plugin disabled and a fresh graph file present, when the write happens, then the
     escalation is returned as in the first criterion.
-- **Proposed home:** `plugins/foundry-core/hooks/guard-write.mjs` and
-  `plugins/foundry-core/lib/graph-read.mjs`; after M82, the same lookup for judged shell writes.
+- **Proposed home:** `plugins/emberdoor-core/hooks/guard-write.mjs` and
+  `plugins/emberdoor-core/lib/graph-read.mjs`; after M82, the same lookup for judged shell writes.
 - **Depends on:** REQ-GRAPH-001, REQ-GRAPH-009; M82 for shell writes.
 - **Priority:** P1 — it changes gate behaviour, so it waits for the graph to be measured first.
 
 #### REQ-GRAPH-015 · The lateral protocol may use one graph lookup as its probe
 
-- **Derives from:** no source row. `plugins/foundry-core/references/lateral-strike.md` allows at most one cheap probe in the scan.
+- **Derives from:** no source row. `plugins/emberdoor-core/references/lateral-strike.md` allows at most one cheap probe in the scan.
 - **User problem:** the "scan wide" step asks what else a change touches and has no cheap way to find out.
-- **Requirement:** the lateral reference names `foundry graph impact` as a permitted probe for the
+- **Requirement:** the lateral reference names `emberdoor graph impact` as a permitted probe for the
   scan and as an executable inversion check recorded in `strike.v1` (`invertChecks[].check` is a
   free string of at most 300 characters, so no schema change is needed). Because the protocol
   changes only through its eval ("no eval, no change", roadmap §4.1), this ships as an arm of the
@@ -952,14 +952,14 @@ Read on branch `roadmap/parity-2026-12-08` at `1e023b2`.
 - **Difference from the source:** not applicable; the source has no counterpart.
 - **Configuration:** `lateral.graphProbe` (`on` | `off`).
 - **Acceptance criteria:**
-  - Given a `strike.v1` artifact whose `invertChecks[0].check` is `foundry graph impact src/a.mjs`,
-    when `foundry validate strike.v1 <file>` runs, then it exits 0.
+  - Given a `strike.v1` artifact whose `invertChecks[0].check` is `emberdoor graph impact src/a.mjs`,
+    when `emberdoor validate strike.v1 <file>` runs, then it exits 0.
   - Given a change to the reference, when `node scripts/sync-lateral-card.mjs --check` runs, then
     it exits 0 only if every agent's block equals the Card (rejection path: one stale block makes
     it exit 1).
   - Given the lateral eval dataset, when the arm with the probe is run, then its result is
     written to a run file beside the other arms; with no such run file (boundary),
-    `git diff --exit-code plugins/foundry-core/references/lateral-strike.md` exits 0.
+    `git diff --exit-code plugins/emberdoor-core/references/lateral-strike.md` exits 0.
 - **Proposed home:** an extension of M14 or M67, decided after the lateral eval.
 - **Depends on:** REQ-GRAPH-013; M13.
 - **Priority:** P2 — bound to an eval that has its own schedule.
@@ -969,7 +969,7 @@ Read on branch `roadmap/parity-2026-12-08` at `1e023b2`.
 - **Derives from:** G124 (Appendix A).
 - **User problem:** a reviewer given only the changed files misses the unchanged file that the
   change breaks; a reviewer given the whole repository spends tokens on nothing.
-- **Requirement:** `foundry graph scope --diff <git range>` prints four lists: the changed files;
+- **Requirement:** `emberdoor graph scope --diff <git range>` prints four lists: the changed files;
   their direct dependents; the tests that import a changed file; the records that constrain one.
   Review agents (`appsec-reviewer`, the `security-review` skill, `test-strategist`) accept that
   list as their scope, and the `review.v1` they emit names it in `target` and `summary` (no schema
@@ -981,13 +981,13 @@ Read on branch `roadmap/parity-2026-12-08` at `1e023b2`.
 - **Configuration:** `graph.scopeDepth`.
 - **Acceptance criteria:**
   - Given a fixture commit that changes `a.mjs`, with `b.mjs` importing it and `a.test.mjs`
-    testing it, when `foundry graph scope --diff HEAD~1..HEAD` runs, then it exits 0 and prints
+    testing it, when `emberdoor graph scope --diff HEAD~1..HEAD` runs, then it exits 0 and prints
     `a.mjs` under changed, `b.mjs` under dependents and `a.test.mjs` under tests.
   - Given a machine without `gh` (rejection path), when `--pr 1` is passed, then it exits 2 and
     says the pull request could not be read.
   - Given a diff that changes only a file with no dependents (boundary), then the dependents list
     is printed empty and the command exits 0.
-- **Proposed home:** `plugins/foundry-graph/lib/scope-review.mjs`; one sentence in each consuming
+- **Proposed home:** `plugins/emberdoor-graph/lib/scope-review.mjs`; one sentence in each consuming
   agent's input contract.
 - **Depends on:** REQ-GRAPH-013, REQ-GRAPH-017.
 - **Priority:** P1 — review cost is where a bounded scope pays most after orientation.
@@ -1000,22 +1000,22 @@ Read on branch `roadmap/parity-2026-12-08` at `1e023b2`.
 - **Requirement:** a file matched by the project's test patterns is a `test` node with a `tests`
   edge to each file it imports. A test name or tag containing a requirement id (`@REQ-NNNN` or a
   prefixed id such as `REQ-GRAPH-001`) yields a `tests` edge to that `requirement` node.
-  `foundry graph tests <path>` lists the tests of a file. `foundry graph trace` prints the
+  `emberdoor graph tests <path>` lists the tests of a file. `emberdoor graph trace` prints the
   requirements with zero test edges (coverage gaps) and the ids found in tests that match no
   requirement file (orphans), with both counts, and exits 1 when `graph.traceFailOn` is met.
 - **Difference from the source:** the source's `tests` lookup stops at "tests that reach a
-  symbol". Here the same edge closes Foundry's requirement-to-test chain, which
+  symbol". Here the same edge closes Emberdoor's requirement-to-test chain, which
   `write-requirements` step 7 currently checks with shell one-liners.
 - **Configuration:** `graph.testPatterns`, `graph.traceFailOn` (`never` | `must-gap` | `any-gap`).
 - **Acceptance criteria:**
   - Given a fixture with `REQ-0001` tagged in one test and `REQ-0002` in none, when
-    `foundry graph trace` runs with `graph.traceFailOn: any-gap`, then it prints `REQ-0002` as a
+    `emberdoor graph trace` runs with `graph.traceFailOn: any-gap`, then it prints `REQ-0002` as a
     gap, reports `gaps 1 · orphans 0` and exits 1.
   - Given a test tagged `@REQ-0099` with no such requirement file (rejection path), then it is
     reported as an orphan.
   - Given `graph.traceFailOn: never` (boundary), then the same run exits 0 and prints the same counts.
-- **Proposed home:** `plugins/foundry-graph/lib/trace.mjs`; the `write-requirements` skill in
-  `foundry-pmo` calls it when the plugin is enabled and keeps its grep recipe otherwise.
+- **Proposed home:** `plugins/emberdoor-graph/lib/trace.mjs`; the `write-requirements` skill in
+  `emberdoor-pmo` calls it when the plugin is enabled and keeps its grep recipe otherwise.
 - **Depends on:** REQ-GRAPH-002, REQ-GRAPH-012.
 - **Priority:** P1 — it replaces a manual check that the requirements skill already demands.
 
@@ -1026,7 +1026,7 @@ Read on branch `roadmap/parity-2026-12-08` at `1e023b2`.
 - **Derives from:** G066, G067, G068, G069 (Appendix A).
 - **User problem:** a person joining a project wants to see its shape, and a graph of thousands of
   nodes drawn at once shows nothing.
-- **Requirement:** `foundry graph view` writes one self-contained HTML file into the graph
+- **Requirement:** `emberdoor graph view` writes one self-contained HTML file into the graph
   directory. The page embeds the graph data, loads no script, style, font or image from another
   origin, and makes no network request. It offers a graph view, a collapsible tree by directory,
   a search box and a **text panel that lists the same nodes and edges**, so the canvas is not the
@@ -1042,15 +1042,15 @@ Read on branch `roadmap/parity-2026-12-08` at `1e023b2`.
   explicit, its "no request" property is a test, and it has a non-visual equivalent.
 - **Configuration:** `graph.viewNodeLimit`.
 - **Acceptance criteria:**
-  - Given a built fixture, when `foundry graph view` runs, then it exits 0, and
-    `node --test plugins/foundry-graph/test/view.test.mjs` confirms the file contains no `http:`
+  - Given a built fixture, when `emberdoor graph view` runs, then it exits 0, and
+    `node --test plugins/emberdoor-graph/test/view.test.mjs` confirms the file contains no `http:`
     or `https:` URL, no `src=` or `href=` pointing outside the file, and a node count equal to
     the graph's.
   - Given a fixture with one node more than the configured limit (boundary), when the page is
     generated, then its initial view attribute is `groups` and the notice element is present.
   - Given no graph (rejection path), when the command runs, then it exits 2 and writes no file.
   - Given a `build`, when it completes, then no `view.html` exists unless `view` was run.
-- **Proposed home:** `plugins/foundry-graph/lib/view.mjs`; the floor-plan idea is one more row for
+- **Proposed home:** `plugins/emberdoor-graph/lib/view.mjs`; the floor-plan idea is one more row for
   cluster CL-38 (M66 extensions).
 - **Depends on:** REQ-GRAPH-001, REQ-GRAPH-020.
 - **Priority:** P2 — useful to people, used by no agent and no gate.
@@ -1060,7 +1060,7 @@ Read on branch `roadmap/parity-2026-12-08` at `1e023b2`.
 - **Derives from:** G056, G057, G058, G062, G065, G072 (Appendix A).
 - **User problem:** the first question about an unfamiliar repository is "where do I start", and
   the honest answer is a short list with reasons, not a tour.
-- **Requirement:** `foundry graph report` prints Markdown with these sections, each line citing a
+- **Requirement:** `emberdoor graph report` prints Markdown with these sections, each line citing a
   path: counts by node and edge kind and by basis; the files with the most dependents (top
   `graph.reportTop`); import cycles, each listed once; files with no inbound edge that are not
   declared entry points; unresolved imports by reason; edges that cross groups; extractor
@@ -1075,14 +1075,14 @@ Read on branch `roadmap/parity-2026-12-08` at `1e023b2`.
   bound. Here each line is derived from edges with evidence and the map has a stated budget.
 - **Configuration:** `graph.reportTop`, `graph.entryPoints`, the map budget.
 - **Acceptance criteria:**
-  - Given a fixture with one import cycle `a → b → a`, when `foundry graph report` runs, then it
+  - Given a fixture with one import cycle `a → b → a`, when `emberdoor graph report` runs, then it
     exits 0 and the cycles section lists that cycle exactly once.
   - Given `--map --budget 300` on a fixture with 40 groups (boundary), when it runs, then the
     output is at most 300 estimated tokens and its last line states how many groups were left out.
   - Given a stale graph (rejection path), when it runs, then it exits 2.
   - Given the report, when a test checks each bullet under "most dependents", then each names a
     path that exists in the fixture.
-- **Proposed home:** `plugins/foundry-graph/lib/report.mjs`.
+- **Proposed home:** `plugins/emberdoor-graph/lib/report.mjs`.
 - **Depends on:** REQ-GRAPH-007, REQ-GRAPH-009; REQ-GRAPH-020 for the group sections.
 - **Priority:** P1 — it is the human-readable output and the codemap another requirement already asks for.
 
@@ -1111,13 +1111,13 @@ Read on branch `roadmap/parity-2026-12-08` at `1e023b2`.
   - Given a fixture built twice from clean checkouts, when the two `groups[]` arrays are compared
     with `cmp`, then it exits 0.
   - Given a fixture with two workspace packages, when it is grouped, then there are two groups
-    named after the packages, and `foundry graph stats --groups` prints a cohesion number for each.
+    named after the packages, and `emberdoor graph stats --groups` prints a cohesion number for each.
   - Given a group with zero edges (boundary), then its cohesion is printed as `n/a`, not as 0 or 1.
-  - Given `foundry graph regroup --depth 2`, when it runs on an existing graph, then the manifest
+  - Given `emberdoor graph regroup --depth 2`, when it runs on an existing graph, then the manifest
     hashes are unchanged and the extracted-files count is 0.
-  - Given `foundry graph regroup --depth 0` (rejection path), then it exits 1 and prints the
+  - Given `emberdoor graph regroup --depth 0` (rejection path), then it exits 1 and prints the
     accepted range.
-- **Proposed home:** `plugins/foundry-graph/lib/group.mjs`.
+- **Proposed home:** `plugins/emberdoor-graph/lib/group.mjs`.
 - **Depends on:** REQ-GRAPH-001, REQ-GRAPH-002.
 - **Priority:** P2 — the report and the viewer read it; the P0 lookups do not.
 
@@ -1125,7 +1125,7 @@ Read on branch `roadmap/parity-2026-12-08` at `1e023b2`.
 
 - **Derives from:** G070, G076, G077 (Appendix A).
 - **User problem:** a team that already uses a graph tool wants the data there, not a new viewer.
-- **Requirement:** `foundry graph export --format graphml|dot|mermaid|svg [--groups]` writes a
+- **Requirement:** `emberdoor graph export --format graphml|dot|mermaid|svg [--groups]` writes a
   text serialisation produced by standard-library code. GraphML and DOT carry node kind, edge
   kind and basis as attributes. Mermaid and SVG default to the group level above
   `graph.viewNodeLimit`. The SVG layout is computed from sorted ids, so the same graph gives the
@@ -1142,9 +1142,9 @@ Read on branch `roadmap/parity-2026-12-08` at `1e023b2`.
   - Given an unknown format (rejection path), then the command exits 1 and lists the four formats.
   - Given a graph one node over the limit and `--format mermaid` (boundary), then the output is
     the group-level diagram and its first line is a comment saying so.
-- **Proposed home:** `plugins/foundry-graph/lib/export/`.
+- **Proposed home:** `plugins/emberdoor-graph/lib/export/`.
 - **Depends on:** REQ-GRAPH-001, REQ-GRAPH-020.
-- **Priority:** P2 — exchange with other tools, no Foundry consumer.
+- **Priority:** P2 — exchange with other tools, no Emberdoor consumer.
 
 ### Domain E — Wider inputs, all opt-in
 
@@ -1158,7 +1158,7 @@ Read on branch `roadmap/parity-2026-12-08` at `1e023b2`.
   only when `graph.importers.<id>` is `on`. The tool name and its arguments come from a data file
   in the plugin and are fixed; a time limit applies. Each importer declares the tool it needs,
   the version it detected, the node and edge kinds it adds, and what is lost without it.
-  `foundry graph status` prints, per language present in the tree, the tier available, the tier
+  `emberdoor graph status` prints, per language present in the tree, the tier available, the tier
   active and the capability lost. With no importer, files of other languages remain `file` nodes
   and the report says how many have no symbol edges. Which index formats to read first (tag
   files, code-intelligence indexes, a language's own module-listing command) is a `tech-scout`
@@ -1172,23 +1172,23 @@ Read on branch `roadmap/parity-2026-12-08` at `1e023b2`.
   - Given a fixture index file in an importer's format and the importer turned on, when the build
     runs, then it exits 0 and the added edges have basis `parsed` and that importer's id.
   - Given the importer turned on and its tool absent from `PATH` (rejection path), when the build
-    runs, then it exits 0, `foundry graph status` names the importer as `unavailable` with its
+    runs, then it exits 0, `emberdoor graph status` names the importer as `unavailable` with its
     capability-loss line, and no process was started.
   - Given the importer `off` (boundary: the tool is present), then no process is started; a test
     with a stub tool that records its invocations exits 0 with zero invocations.
   - Given a stub tool that runs longer than the time limit, then the build exits 0, the importer
     is reported as `timed-out` and `build.complete` is `false`.
-- **Proposed home:** `plugins/foundry-graph/lib/import/`; language data relates to cluster CL-30
+- **Proposed home:** `plugins/emberdoor-graph/lib/import/`; language data relates to cluster CL-30
   (stack packs as data).
 - **Depends on:** REQ-GRAPH-006, REQ-GRAPH-027.
 - **Priority:** P1 — it is how the plugin serves projects that are not JS/TS, which is most of
-  Foundry's stated audience (Java, Python, Go, .NET).
+  Emberdoor's stated audience (Java, Python, Go, .NET).
 
 #### REQ-GRAPH-023 · An opt-in reading pass by the host session: concepts and inferred edges
 
 - **Derives from:** G002, G031, G035, G036, G042, G132, G139, G140, G141 (Appendix A).
 - **User problem:** design intent lives in prose that no lexer can turn into edges.
-- **Requirement:** the skill `foundry-graph:enrich` dispatches a plugin agent that has a write
+- **Requirement:** the skill `emberdoor-graph:enrich` dispatches a plugin agent that has a write
   tool, in chunks, over the documents the user selects. Before any dispatch it prints the number
   of documents, the number of chunks and a token estimate labelled `estimated`. Each chunk writes
   a fragment file; the file on disk is the success signal, a missing file is reported and
@@ -1215,10 +1215,10 @@ Read on branch `roadmap/parity-2026-12-08` at `1e023b2`.
     naming the edge (a fragment may add `inferred` edges only).
   - Given a document unchanged since the last pass (boundary), when the pass runs again, then
     that document is not sent and the run reports `cached 1`.
-  - Given the plugin sources, when `grep -rE "API_KEY|node:https?|fetch\(" plugins/foundry-graph`
+  - Given the plugin sources, when `grep -rE "API_KEY|node:https?|fetch\(" plugins/emberdoor-graph`
     runs, then it prints nothing.
-- **Proposed home:** `plugins/foundry-graph/skills/enrich/` and one agent in
-  `plugins/foundry-graph/agents/`.
+- **Proposed home:** `plugins/emberdoor-graph/skills/enrich/` and one agent in
+  `plugins/emberdoor-graph/agents/`.
 - **Depends on:** REQ-GRAPH-006, REQ-GRAPH-027; M69 for cost.
 - **Priority:** P2 — it costs tokens, needs a model and is the part of the source that cannot be
   made deterministic.
@@ -1238,7 +1238,7 @@ Read on branch `roadmap/parity-2026-12-08` at `1e023b2`.
     ships no converter and no transcription model, and starts none.
   - A document saved from elsewhere carries `source_url`, `captured_at`, `author` and
     `contributor` in its front matter; these are copied onto its node. The plugin fetches nothing.
-  - A media file with no sidecar is a `file` node, and `foundry graph status` reports how many
+  - A media file with no sidecar is a `file` node, and `emberdoor graph status` reports how many
     such files there are.
 - **Difference from the source:** the source needs optional packages for PDF, office, audio
   and video, downloads a speech model, and fetches URLs itself behind a guard it had to write.
@@ -1250,14 +1250,14 @@ Read on branch `roadmap/parity-2026-12-08` at `1e023b2`.
     build runs, then a `documents` edge joins the sidecar's node to the file node, and the build
     exits 0.
   - Given the same sidecar after `talk.mp4` changed (rejection path), when
-    `foundry graph status` runs, then it lists the sidecar as stale and exits 1.
+    `emberdoor graph status` runs, then it lists the sidecar as stale and exits 1.
   - Given three media files and one sidecar (boundary), then status reports `2 media files
     without a text sidecar`.
   - Given a Markdown file with `source_url` in its front matter, then its node carries that
     value, and the plugin's test for network imports (REQ-GRAPH-029) still exits 0.
-- **Proposed home:** `plugins/foundry-graph/lib/extract/sidecar.mjs`.
+- **Proposed home:** `plugins/emberdoor-graph/lib/extract/sidecar.mjs`.
 - **Depends on:** REQ-GRAPH-023.
-- **Priority:** P2 — required for "all inputs", needed by no Foundry mechanism.
+- **Priority:** P2 — required for "all inputs", needed by no Emberdoor mechanism.
 
 #### REQ-GRAPH-025 · Several roots and several repositories in one graph
 
@@ -1267,11 +1267,11 @@ Read on branch `roadmap/parity-2026-12-08` at `1e023b2`.
 - **Requirement:** `graph.roots[]` declares the roots of one project (packages of a monorepo, or
   sibling checkouts the user made). Each node id carries its root id. An import that names a
   package another root declares resolves to that root (basis `matched`, with the manifest line as
-  evidence). `foundry graph merge <a> <b> --out <c>` combines graph files into one valid
+  evidence). `emberdoor graph merge <a> <b> --out <c>` combines graph files into one valid
   `graph.v1` and refuses two inputs that use the same root id for different trees. A list of
   roots across projects on one machine belongs in the **global** configuration layer
   (REQ-GRAPH-027) and holds paths only. The plugin clones nothing: a remote repository is graphed
-  after the user's own `git clone`, which Foundry's existing shell gates already see.
+  after the user's own `git clone`, which Emberdoor's existing shell gates already see.
 - **Difference from the source:** the source writes each sub-build into the same output
   directory unless the user takes extra steps, and keeps a per-user cache of clones. Here roots are
   declared, ids cannot collide across roots, and a merge of incompatible inputs fails.
@@ -1283,7 +1283,7 @@ Read on branch `roadmap/parity-2026-12-08` at `1e023b2`.
     `merge` runs, then it exits 1 and names the root id.
   - Given a merge of one graph with itself (boundary), then the output has the same node and edge
     counts as the input and validates.
-- **Proposed home:** `plugins/foundry-graph/lib/roots.mjs`.
+- **Proposed home:** `plugins/emberdoor-graph/lib/roots.mjs`.
 - **Depends on:** REQ-GRAPH-001, REQ-GRAPH-002, REQ-GRAPH-027.
 - **Priority:** P2 — single-root projects are the measured case.
 
@@ -1300,9 +1300,9 @@ Read on branch `roadmap/parity-2026-12-08` at `1e023b2`.
   2. a record-only hook after Write and Edit that appends the written path to a dirty list in
      the graph directory. It returns no decision, prints nothing, exits 0 and fails open. It
      never rebuilds. The next query or build extracts the listed files first;
-  3. `foundry graph hook --print` prints a post-commit and post-checkout snippet. The plugin
+  3. `emberdoor graph hook --print` prints a post-commit and post-checkout snippet. The plugin
      never writes under `.git/`;
-  4. `foundry graph watch`, a foreground command that rebuilds after a quiet interval
+  4. `emberdoor graph watch`, a foreground command that rebuilds after a quiet interval
      (`graph.watchDebounceMs`). It ships only for the operating systems on which its file
      watching passes the M04 matrix; elsewhere it is listed as a limit.
 - **Difference from the source:** the source appends itself to existing git hooks and
@@ -1314,12 +1314,12 @@ Read on branch `roadmap/parity-2026-12-08` at `1e023b2`.
     `a.mjs`, the hook's output is empty and its exit code is 0.
   - Given a hook input that is not valid JSON (rejection path), then the hook exits 0, writes
     nothing and returns no decision.
-  - Given `foundry graph hook --print`, when it runs, then it exits 0 and
+  - Given `emberdoor graph hook --print`, when it runs, then it exits 0 and
     `git status --porcelain .git` shows no change (boundary: printing must not install).
   - Given a validator rule, when `node scripts/validate-assets.mjs` runs, then it fails if a
-    `foundry-graph` hook emits `permissionDecision` or `decision`.
-- **Proposed home:** `plugins/foundry-graph/hooks/`; the validator rule mirrors the one M66
-  defines for `foundry-office`.
+    `emberdoor-graph` hook emits `permissionDecision` or `decision`.
+- **Proposed home:** `plugins/emberdoor-graph/hooks/`; the validator rule mirrors the one M66
+  defines for `emberdoor-office`.
 - **Depends on:** REQ-GRAPH-004, REQ-GRAPH-009.
 - **Priority:** P1 — the P0 slice is already correct through mechanism 1; these reduce rebuild work.
 
@@ -1328,7 +1328,7 @@ Read on branch `roadmap/parity-2026-12-08` at `1e023b2`.
 - **Derives from:** G019, G117 (Appendix A).
 - **User problem:** in a team, one person turning on a model pass or widening the scan changes
   what leaves everyone's repository into a model's context.
-- **Requirement:** the keys named in this section live under `graph` in Foundry's configuration
+- **Requirement:** the keys named in this section live under `graph` in Emberdoor's configuration
   and follow REQ-EXT-CFG-001: framework defaults, then global (per machine), then team (per
   project, tracked), then local (per user, untracked).
   - A team may lock `graph.semantic`, `graph.importers.*`, `graph.exclude`, `graph.gate`,
@@ -1336,23 +1336,23 @@ Read on branch `roadmap/parity-2026-12-08` at `1e023b2`.
   - A local layer may add to `graph.exclude` and may raise `graph.gate`; it may not remove a team
     exclusion, lower the gate, or turn on a pass the team locked off. `fact-0026` (the strictest
     setting wins) decides conflicts.
-  - `foundry config show --origin` prints the origin layer of each `graph` key.
-  - An unknown key under `graph` is reported by `foundry doctor`; it is not ignored.
+  - `emberdoor config show --origin` prints the origin layer of each `graph` key.
+  - An unknown key under `graph` is reported by `emberdoor doctor`; it is not ignored.
   - `graph.languages` maps an extension to a language for projects where the default is wrong.
 
-  Until the layer model ships, the keys live in `.foundry/config.json` and move with it.
+  Until the layer model ships, the keys live in `.emberdoor/config.json` and move with it.
 - **Difference from the source:** the source has one project file of `key=value` lines and
   environment variables; a typo is reported once on standard error and the run continues on
-  defaults; nothing can be locked. Here the graph inherits Foundry's layer model and its locks.
+  defaults; nothing can be locked. Here the graph inherits Emberdoor's layer model and its locks.
 - **Configuration:** this requirement is the configuration surface.
 - **Acceptance criteria:**
   - Given a team layer with `graph.semantic: off` locked and a local layer with
-    `graph.semantic: on` (rejection path), when `foundry config show --origin` runs, then the
-    effective value is `off`, its origin is `team (locked)`, and `foundry doctor` reports the
+    `graph.semantic: on` (rejection path), when `emberdoor config show --origin` runs, then the
+    effective value is `off`, its origin is `team (locked)`, and `emberdoor doctor` reports the
     local attempt.
   - Given a team exclusion `secrets/**` and a local `exclude: []`, when the build runs, then no
     file under `secrets/` is read.
-  - Given `graph.querybudget` (a misspelt key, boundary), when `foundry doctor` runs, then it
+  - Given `graph.querybudget` (a misspelt key, boundary), when `emberdoor doctor` runs, then it
     names the key as unknown.
 - **Proposed home:** the configuration milestone that carries REQ-EXT-CFG-001 (cluster CL-55);
   the key list in the plugin's reference page.
@@ -1365,20 +1365,20 @@ Read on branch `roadmap/parity-2026-12-08` at `1e023b2`.
 - **User problem:** a team has to decide whether the graph is committed. Committed, it conflicts
   on merge; uncommitted, two people may be looking at different graphs.
 - **Requirement:**
-  - **Place.** `.foundry/graph/` holds `graph.json`, `manifest.json`, the dirty list and, when
+  - **Place.** `.emberdoor/graph/` holds `graph.json`, `manifest.json`, the dirty list and, when
     produced, the report and the viewer. It is not a memory tier and can be deleted with no loss.
   - **Canonical form.** Nodes sorted by id, edges by (`from`, `kind`, `to`, evidence), keys in a
     fixed order, LF line endings, POSIX separators, no timestamp, host, user or absolute path.
     The same tree gives a byte-identical file on Linux, macOS and Windows.
-  - **Default: untracked** (`graph.artifact: ignored`). `foundry init` adds the directory to the
-    ignore block it already maintains, and `foundry doctor` warns when the setting says ignored
+  - **Default: untracked** (`graph.artifact: ignored`). `emberdoor init` adds the directory to the
+    ignore block it already maintains, and `emberdoor doctor` warns when the setting says ignored
     and version control does not ignore the directory. Because the build is deterministic, two
     people on the same commit have the same graph without sharing a file.
-  - **Option: tracked** (`graph.artifact: tracked`, a team-layer key). `foundry graph build
+  - **Option: tracked** (`graph.artifact: tracked`, a team-layer key). `emberdoor graph build
     --check` rebuilds in memory and exits 1 when the committed graph differs, naming the first
     differing path; it is meant for CI. A merge conflict in the graph is resolved by rebuilding.
     No merge driver is installed.
-  - **Removal.** `foundry uninstall` (M06) lists and removes the directory when it is untracked.
+  - **Removal.** `emberdoor uninstall` (M06) lists and removes the directory when it is untracked.
 
   | | Untracked (default) | Tracked |
   |---|---|---|
@@ -1395,11 +1395,11 @@ Read on branch `roadmap/parity-2026-12-08` at `1e023b2`.
   - Given the same fixture built on the three operating-system legs of the M04 matrix, when the
     SHA-256 of `graph.json` is compared across legs, then the three digests are equal.
   - Given `graph.artifact: tracked` and a committed graph older than the tree (rejection path),
-    when `foundry graph build --check` runs, then it exits 1 and prints one path.
+    when `emberdoor graph build --check` runs, then it exits 1 and prints one path.
   - Given a committed graph equal to a rebuild (boundary), then `--check` exits 0 and writes no file.
   - Given `graph.artifact: ignored` and a repository whose ignore rules do not cover the
-    directory, when `foundry doctor` runs, then it prints a warning naming the directory.
-- **Proposed home:** `plugins/foundry-graph/lib/write.mjs`; an entry in `foundry init`'s ignore
+    directory, when `emberdoor doctor` runs, then it prints a warning naming the directory.
+- **Proposed home:** `plugins/emberdoor-graph/lib/write.mjs`; an entry in `emberdoor init`'s ignore
   block and in the install record (M06).
 - **Depends on:** REQ-GRAPH-001, REQ-GRAPH-004; REQ-GRAPH-027 for the lock.
 - **Priority:** P0 — where the file goes and whether it is byte-identical across machines must be settled before the first build.
@@ -1416,10 +1416,10 @@ Read on branch `roadmap/parity-2026-12-08` at `1e023b2`.
      importer data file (REQ-GRAPH-022), with fixed arguments.
   3. **Names, not contents.** The graph stores paths, names, kinds and line numbers. It stores no
      file content, no string literal, no comment text and no configuration value.
-  4. **Redaction.** A name that matches a credential shape in `plugins/foundry-core/lib/secrets.mjs`
+  4. **Redaction.** A name that matches a credential shape in `plugins/emberdoor-core/lib/secrets.mjs`
      is replaced by `[redacted]` and counted.
   5. **Local counts only.** The plugin records counts-only events (`graph_build`, `graph_lookup`,
-     `graph_stale`) with an allowlist of keys in `.foundry/metrics/events.jsonl`. It never records
+     `graph_stale`) with an allowlist of keys in `.emberdoor/metrics/events.jsonl`. It never records
      a query's text and writes nothing outside the project directory.
   6. **Stated destinations.** The limits page says what the graph directory contains; that a
      tracked graph exposes nothing the repository does not already expose; and that the opt-in
@@ -1431,15 +1431,15 @@ Read on branch `roadmap/parity-2026-12-08` at `1e023b2`.
 - **Configuration:** none of the six points can be turned off.
 - **Acceptance criteria:**
   - Given the plugin sources, when
-    `grep -rEn "node:(http|https|net|tls|dgram|dns)|fetch\(|WebSocket" plugins/foundry-graph --include='*.mjs'`
+    `grep -rEn "node:(http|https|net|tls|dgram|dns)|fetch\(|WebSocket" plugins/emberdoor-graph --include='*.mjs'`
     runs, then it prints nothing (grep exits 1), and a test asserting that exits 0.
   - Given a fixture whose files contain a marker string in a literal, in a comment and in a JSON
-    value, when it is built, then the marker is absent from every file in `.foundry/graph/`.
+    value, when it is built, then the marker is absent from every file in `.emberdoor/graph/`.
   - Given a fixture symbol whose name has the shape of an access key (boundary), when it is
     built, then the node's name is `[redacted]` and `build.redacted` is 1.
   - Given a query run with home-directory writes observed by the test harness (rejection path:
     any write outside the project fails the test), then the test exits 0.
-- **Proposed home:** `plugins/foundry-graph/test/privacy.test.mjs`; one entry on the limits page (M89).
+- **Proposed home:** `plugins/emberdoor-graph/test/privacy.test.mjs`; one entry on the limits page (M89).
 - **Depends on:** REQ-GRAPH-005.
 - **Priority:** P0 — it is the condition under which the plugin may exist at all.
 
@@ -1501,7 +1501,7 @@ Read on branch `roadmap/parity-2026-12-08` at `1e023b2`.
   admissions inside code comments. Here the list is one page with a test behind each line.
 - **Configuration:** none.
 - **Acceptance criteria:**
-  - Given the limits section, when `node --test plugins/foundry-graph/test/limits.test.mjs` runs,
+  - Given the limits section, when `node --test plugins/emberdoor-graph/test/limits.test.mjs` runs,
     then it exits 0 only if each numbered limit links to a file that exists (rejection path: a
     limit with no link makes it exit 1).
   - Given the labelled fixture for limit 6, when the precision test runs, then it prints
@@ -1518,11 +1518,11 @@ Read on branch `roadmap/parity-2026-12-08` at `1e023b2`.
 - **Derives from:** G113 (Appendix A).
 - **User problem:** a plugin that is half listed, wrongly pinned to the kernel or on by default
   costs every user something.
-- **Requirement:** `plugins/foundry-graph/` is created by following
+- **Requirement:** `plugins/emberdoor-graph/` is created by following
   `.foundry/runbooks/author-new-plugin.md` (`fact-0018`): manifest and marketplace entry first; a
-  dependency on `foundry-core` pinned to the kernel's minor at the time (trap 7);
-  `metadata.foundry.status: incubating`; `defaultEnabled: false`; tests under
-  `plugins/foundry-graph/test/*.test.mjs` so the single glob runs them (`fact-0010`), within the
+  dependency on `emberdoor-core` pinned to the kernel's minor at the time (trap 7);
+  `metadata.emberdoor.status: incubating`; `defaultEnabled: false`; tests under
+  `plugins/emberdoor-graph/test/*.test.mjs` so the single glob runs them (`fact-0010`), within the
   3-second subprocess budget and accepting both path separators (`fact-0030`); a page in both
   languages; an entry in `profiles/full.json`; the plugin count updated in the thirteen places of
   trap 5; the roadmap's plugin map (§3.3) gaining one row.
@@ -1530,7 +1530,7 @@ Read on branch `roadmap/parity-2026-12-08` at `1e023b2`.
   with the most dependents, cycles, places to inspect — and end with the one lookup command that
   answers the user's stated question. The skill does not start an open-ended tour.
   Owner test (roadmap §3.1): the owner is whoever has to know what a change touches before making
-  it. It is a separate plugin and not part of `foundry-dev` because it is opt-in, owns an
+  it. It is a separate plugin and not part of `emberdoor-dev` because it is opt-in, owns an
   artefact directory and an MCP server, and serves every stack plugin equally.
 - **Difference from the source:** the source installs itself, its package and optionally a
   `CLAUDE.md` section and git hooks. Here installation is the marketplace's, nothing is on by
@@ -1538,12 +1538,12 @@ Read on branch `roadmap/parity-2026-12-08` at `1e023b2`.
 - **Configuration:** enabling the plugin; `graph.enabled`.
 - **Acceptance criteria:**
   - Given the new plugin, when the runbook's gate list runs — `node scripts/validate-assets.mjs`,
-    `node --test 'plugins/*/test/*.test.mjs'`, `node plugins/foundry-core/bin/foundry.mjs doctor`,
-    `claude plugin validate plugins/foundry-graph`, `claude plugin validate .`,
+    `node --test 'plugins/*/test/*.test.mjs'`, `node plugins/emberdoor-core/bin/emberdoor.mjs doctor`,
+    `claude plugin validate plugins/emberdoor-graph`, `claude plugin validate .`,
     `(cd site && npm run build)` — then each exits 0 and the validator prints no warning it did
     not print before.
   - Given a project that has not enabled the plugin (rejection path), when a session starts, then
-    no file under `.foundry/graph/` is created and no graph hook runs; a test with the plugin
+    no file under `.emberdoor/graph/` is created and no graph hook runs; a test with the plugin
     disabled asserts both.
   - Given the manifest (boundary), when its dependency range is compared with the kernel's
     version, then the range includes that version; a test asserts it.
@@ -1560,10 +1560,10 @@ Read on branch `roadmap/parity-2026-12-08` at `1e023b2`.
   one; a contributor who copies a function or a prompt imports obligations nobody tracked.
 - **Requirement:** no file of the plugin, the kernel additions or the site is derived from
   graphify's source, skill text or data files. Identifiers, the contract, the basis vocabulary
-  and the algorithms are Foundry's own. The downloaded copies used for this analysis stay in the
+  and the algorithms are Emberdoor's own. The downloaded copies used for this analysis stay in the
   session scratch directory and are never committed. graphify is credited as prior art in one
   place (the plugin's documentation page), in the manner M66 credits its inspiration. If any
-  later proposal wants to reuse source text, it goes to `foundry-legal:licence-analyst` first.
+  later proposal wants to reuse source text, it goes to `emberdoor-legal:licence-analyst` first.
 - **Difference from the source:** not applicable.
 - **Configuration:** none.
 - **Acceptance criteria:**
@@ -1572,7 +1572,7 @@ Read on branch `roadmap/parity-2026-12-08` at `1e023b2`.
     exactly the allowed files), and a test asserting the allowed list exits 0.
   - Given the repository, when `git ls-files | grep -i graphifyy` runs (rejection path: a
     committed copy of the package), then it prints nothing.
-  - Given the plugin's pull request, when `foundry validate review.v1 <artifact>` runs on its
+  - Given the plugin's pull request, when `emberdoor validate review.v1 <artifact>` runs on its
     review, then it exits 0 and the artifact's `summary` states that the implementation was
     compared with this document's requirements and not with the source.
 - **Proposed home:** a rule in the plugin's contributing note and a test.
@@ -1594,12 +1594,12 @@ Read on branch `roadmap/parity-2026-12-08` at `1e023b2`.
 | 009 | Stale or missing graph is could-not-measure | P0 | plugin + kernel reader + doctor |
 | 010 | `context-broker` orients through the graph | P0 | kernel agent |
 | 011 | Measured token effect; no claim before a run | P0 | `evals/graph/` |
-| 012 | Foundry records as nodes | P1 | plugin |
+| 012 | Emberdoor records as nodes | P1 | plugin |
 | 013 | Impact of a change | P1 | plugin |
 | 014 | Kernel blast-radius gate | P1 | kernel hook |
 | 015 | Lateral probe | P2 | M14 / M67 extension |
 | 016 | Review scope from the diff | P1 | plugin + reviewer agents |
-| 017 | Tests and requirement traceability | P1 | plugin + `foundry-pmo` |
+| 017 | Tests and requirement traceability | P1 | plugin + `emberdoor-pmo` |
 | 018 | Local viewer | P2 | plugin; CL-38 |
 | 019 | Report and token-bounded map | P1 | plugin; serves REQ-ECCA-015(b) |
 | 020 | Deterministic grouping | P2 | plugin |
@@ -1610,7 +1610,7 @@ Read on branch `roadmap/parity-2026-12-08` at `1e023b2`.
 | 025 | Several roots | P2 | plugin |
 | 026 | Freshness without a daemon | P1 | plugin hook |
 | 027 | Settings in the three layers | P1 | configuration milestone (CL-55) |
-| 028 | Derived, canonical artefact; tracked or untracked | P0 | plugin + `foundry init` |
+| 028 | Derived, canonical artefact; tracked or untracked | P0 | plugin + `emberdoor init` |
 | 029 | Nothing leaves the machine | P0 | plugin test + M89 |
 | 030 | Measured size and time | P1 | bench surface (CL-53) |
 | 031 | Published limits | P0 | site + M89 |
@@ -1629,26 +1629,26 @@ estimation belongs to `backlog-manager` and the implementing team.
 
 | Kernel piece (file read for this analysis) | What the graph takes from it | What the graph gives it | Requirement |
 |---|---|---|---|
-| **Contracts** — `plugins/foundry-core/schemas/`, `foundry validate`, `fact-0015`, `fact-0003` | one more schema, validated by the existing validator; versioning by filename | a typed, citable structure that other contracts can point into (`review.v1` scope, `strike.v1` checks, a draft `change-impact.v1`) | 001, 006 |
+| **Contracts** — `plugins/emberdoor-core/schemas/`, `emberdoor validate`, `fact-0015`, `fact-0003` | one more schema, validated by the existing validator; versioning by filename | a typed, citable structure that other contracts can point into (`review.v1` scope, `strike.v1` checks, a draft `change-impact.v1`) | 001, 006 |
 | **`context-broker`** — `agents/context-broker.md` (haiku, 12 turns, 300-token briefing) | its briefing shape and its caps, unchanged | lookups in place of a Glob and Grep round; a marked `CODE:` line | 010 |
 | **Memory** — four tiers, `fact.v1`, `memory_search`, the token-capped index | fact ids and the paths facts name | the reverse question "which facts govern this path", and a list of facts that point at paths which no longer exist, for `memory-curator` | 012 |
-| **Gates** — `hooks/guard-write.mjs`, `protectedPaths` in `.foundry/config.json` | the protected-path list and the escalation mechanism | reach: a write to a file that a protected path depends on is escalated too | 014 |
-| **Token accounting** — `lib/usage.mjs`, `foundry tokens`, `foundry usage ingest`, the `estimated` / `measured` labels (M69) | measured usage events and the labelling rule | the first consumer that uses those events to compare two ways of doing the same job | 011 |
+| **Gates** — `hooks/guard-write.mjs`, `protectedPaths` in `.emberdoor/config.json` | the protected-path list and the escalation mechanism | reach: a write to a file that a protected path depends on is escalated too | 014 |
+| **Token accounting** — `lib/usage.mjs`, `emberdoor tokens`, `emberdoor usage ingest`, the `estimated` / `measured` labels (M69) | measured usage events and the labelling rule | the first consumer that uses those events to compare two ways of doing the same job | 011 |
 | **Token overhead budget** — M88, test V12 | the principle that eager context is budgeted and CI-checked | one more budgeted figure: MCP description size when the plugin is enabled | 008 |
 | **Checks and doctor** — `lib/doctor-checks.mjs`, `fact-0012` (clean is not could-not-measure) | the 0 / 1 / 2 exit convention | a doctor row for graph state | 007, 009 |
 | **Standard-library parsers** — `lib/parse/` (M10): YAML, XML, INI, CSV and others | YAML and XML parsing for manifests and workflows | a second consumer for those parsers, and a reason to add TOML | 002 |
 | **Credential shapes** — `lib/secrets.mjs` | the patterns | a third consumer (after the write gate and correction capture) | 005, 029 |
-| **Metrics log** — `.foundry/metrics/events.jsonl`, `foundry gates report` | the counts-only, allowlisted event pattern | three event kinds | 010, 029 |
+| **Metrics log** — `.emberdoor/metrics/events.jsonl`, `emberdoor gates report` | the counts-only, allowlisted event pattern | three event kinds | 010, 029 |
 | **Install record and uninstall** — M06 | the list-and-remove mechanism | one more directory to list | 028 |
 | **Operating-system matrix** — M04 | the three legs | byte-equality of the graph across them, and measured build times | 028, 030 |
 | **Lateral protocol** — `references/lateral-strike.md`, `strike.v1`, the eval rule of roadmap §4.1 | the "at most one cheap probe" slot and the executable-check field | a probe that answers "what else does this touch" | 015 |
 | **Runbooks** — `.foundry/runbooks/author-new-plugin.md` | the procedure for adding the plugin | after the first measurement run, a runbook for repeating it (written by `runbook-author` from the commands actually run) | 032, 011 |
 | **Orchestration** — playbooks, waves, `handoff.v2` | nothing new | a bounded scope list a wave can hand to its reviewers; a way to check that two parallel lots do not depend on each other's files before dispatch | 016, 013 |
-| **Configuration** — `.foundry/config.json`, `fact-0026`, REQ-EXT-CFG-001 | the layer model and the "strictest wins" rule | nothing; the graph is a tenant | 027 |
+| **Configuration** — `.emberdoor/config.json`, `fact-0026`, REQ-EXT-CFG-001 | the layer model and the "strictest wins" rule | nothing; the graph is a tenant | 027 |
 
 The last cell of the orchestration row is worth spelling out. The author-new-plugin runbook's
 step 2 demands a table of **disjoint write perimeters** before parallel agents are dispatched, and
-records that the one measured collision came from two agents sharing two files. `foundry graph
+records that the one measured collision came from two agents sharing two files. `emberdoor graph
 impact` on each lot's paths shows whether one lot's files import another's — a check that today is
 done by reading.
 
@@ -1684,7 +1684,7 @@ Three properties hold the pieces together.
    watcher (026) are optimisations that can be absent.
 3. **A missing graph changes nothing.** The broker falls back to search, the gate records
    could-not-measure and leaves the existing gate alone, the requirements skill keeps its grep
-   recipe. Disabling the plugin returns Foundry to today's behaviour, which is what "incubating,
+   recipe. Disabling the plugin returns Emberdoor to today's behaviour, which is what "incubating,
    opt-in" has to mean.
 
 ### 5.3 The consumers the task named, one by one
@@ -1746,7 +1746,7 @@ flags it for confirmation (Q3):
   1. *It addresses pain cluster #3 with a mechanism and a measurement.* Track V's evidence ranks
      the token cost of added layers third, and V12 gates the launch on a measured budget. The
      skeleton adds nothing eager, and REQ-GRAPH-011 measures whether orientation costs fewer
-     tokens with it. If it does, that is a figure Foundry can publish with a run behind it; if it
+     tokens with it. If it does, that is a figure Emberdoor can publish with a run behind it; if it
      does not, the plugin stays an unadvertised extension and the breadth work on it stops.
   2. *It addresses pain cluster #1 by construction.* Local, deterministic, no model, no network,
      and a test that proves the last point.
@@ -1771,14 +1771,14 @@ flags it for confirmation (Q3):
 
 ---
 
-## 6. Weaknesses — of the source, and of Foundry in this area
+## 6. Weaknesses — of the source, and of Emberdoor in this area
 
 The maintainer asked for a product with "no weak points". The brief turns that into a register:
 each weakness gets a requirement or a published limit, never a claim.
 
 ### 6.1 Weaknesses of graphify (each with where it was observed)
 
-| # | Weakness | Observed in | Foundry's answer |
+| # | Weakness | Observed in | Emberdoor's answer |
 |---|---|---|---|
 | W1 | **The audit trail is a model's opinion of its own output.** Confidence classes and scores are assigned by the extracting subagent; a rubric of five fixed values was added because scores collapsed into two clusters | skill lines 376–388 | REQ-GRAPH-006: basis and evidence line; no score |
 | W2 | **The control flow is a prompt.** Nine steps and their order are instructions; the skill documents its own failure modes — with a subagent of the wrong type the chunk's results vanish with no error, and token counts are placeholders unless the model copies them in | skill lines 58, 314, 404–409 | the deterministic tiers are one command; the opt-in pass uses a named agent with a write tool and measured usage (REQ-GRAPH-023) |
@@ -1788,26 +1788,26 @@ each weakness gets a requirement or a published limit, never a claim.
 | W6 | **The privacy statement and the defaults disagree.** "No telemetry" stands beside a query log written under the user's cache directory by default; the model backend is chosen by whichever API key happens to be set | README "Privacy" (`0.9.128`) | REQ-GRAPH-029; backends declined |
 | W7 | **Communities are not stable.** Without an optional package the clustering silently uses another algorithm; the README says switching reshuffles every community | README "Labeling and rendering limits" | REQ-GRAPH-020 |
 | W8 | **The matcher is literal and leans on the model.** No stemming, synonyms or cross-language match in the package; the skill asks the model to bridge the gap and not to invent tokens | skill lines 968–1004 | REQ-GRAPH-007: matching and candidates in code; the limit is published (REQ-GRAPH-031, limit 8) |
-| W9 | **Answers are fed back into the corpus.** Each answer the model writes is saved and extracted as a node at the next update, so a wrong answer becomes source material. This is a risk read from the design, not an observed failure | skill lines 1017–1023 | declined (G084, G085); corrections go through Foundry's candidate path |
+| W9 | **Answers are fed back into the corpus.** Each answer the model writes is saved and extracted as a node at the next update, so a wrong answer becomes source material. This is a risk read from the design, not an observed failure | skill lines 1017–1023 | declined (G084, G085); corrections go through Emberdoor's candidate path |
 | W10 | **It changes how the repository behaves.** Git hooks are appended to existing ones, a section is written into `CLAUDE.md`, a merge driver is configured | skill lines 1118–1146; `graphify/hooks.py` | REQ-GRAPH-026 prints, never installs; no merge driver (REQ-GRAPH-028) |
 | W11 | **Skill and package drift apart.** The skill on this machine is `0.8.25`; its first step runs an upgrade install, which today would fetch `0.9.128`. The prompt and the code it drives would then be one minor version apart, across a licence change | `.graphify_version`; skill line 126; PyPI | one repository, lockstep versions (ADR 0001) |
 | W12 | **A wrong language is parsed without an error.** For an ambiguous extension the README says the file is parsed as the wrong language with no failure, leaving a graph that appears filled while the real symbols are absent | README "Project configuration" | REQ-GRAPH-002 blind-spot statements; `graph.languages` (REQ-GRAPH-027) |
 | W13 | **Scale is handled by asking.** Above 500 files or 2,000,000 words the model asks the user to pick a folder | skill lines 173–179 | REQ-GRAPH-030: measured limits, a labelled partial graph |
 | W14 | **Commercial prompts inside tool output.** The skill ends with a sponsorship link; the README's capability section links a hosted product | skill line 747; README | declined (G114, G129) |
-| W15 | **Published benchmark figures could not be checked here.** The README reports retrieval and question-answering figures and points to a `BENCHMARKS.md` that is not in the sdist | README "Benchmarks" | recorded as the source's claims; Foundry makes none (REQ-GRAPH-011) |
+| W15 | **Published benchmark figures could not be checked here.** The README reports retrieval and question-answering figures and points to a `BENCHMARKS.md` that is not in the sdist | README "Benchmarks" | recorded as the source's claims; Emberdoor makes none (REQ-GRAPH-011) |
 
-### 6.2 Weaknesses of Foundry in this area (each with a requirement or a published limit)
+### 6.2 Weaknesses of Emberdoor in this area (each with a requirement or a published limit)
 
 | # | Weakness | Evidence | Requirement or limit |
 |---|---|---|---|
-| F1 | **Foundry has no structural model of a project.** `context-broker` orients with Glob and Grep; the protected-path gate matches path patterns only; nothing computes what a change touches | `agents/context-broker.md`; `hooks/guard-write.mjs`; no roadmap milestone (§3.1) | REQ-GRAPH-001…010, 013, 014 |
+| F1 | **Emberdoor has no structural model of a project.** `context-broker` orients with Glob and Grep; the protected-path gate matches path patterns only; nothing computes what a change touches | `agents/context-broker.md`; `hooks/guard-write.mjs`; no roadmap milestone (§3.1) | REQ-GRAPH-001…010, 013, 014 |
 | F2 | **The zero-dependency rule rules out a real parser.** Tier-1 edges are pattern matches and can be wrong in both directions | `AUTHORING.md` §0.5; §4.0.2 | REQ-GRAPH-006 labels them; REQ-GRAPH-031 limit 6 publishes measured precision and recall; REQ-GRAPH-022; Q2 |
-| F3 | **The first slice serves JS/TS best, and Foundry's stated audience is wider** (Java, Python, Go, .NET, mobile). Those projects get a file graph and manifest edges only | roadmap §3.2, the `foundry-dev` row (Go, .NET, JVM, Python) and the mobile plugin; §4.0.2 | limit 11; REQ-GRAPH-022 (P1) |
-| F4 | **Measured token figures depend on a usage source Foundry does not control.** One source needs an OpenTelemetry file exporter; the other is a transcript shape the kernel's own comment calls undocumented | header of `lib/usage.mjs` | REQ-GRAPH-011: an item without usage is could-not-measure and is counted; the run verdict can itself be could-not-measure |
+| F3 | **The first slice serves JS/TS best, and Emberdoor's stated audience is wider** (Java, Python, Go, .NET, mobile). Those projects get a file graph and manifest edges only | roadmap §3.2, the `emberdoor-dev` row (Go, .NET, JVM, Python) and the mobile plugin; §4.0.2 | limit 11; REQ-GRAPH-022 (P1) |
+| F4 | **Measured token figures depend on a usage source Emberdoor does not control.** One source needs an OpenTelemetry file exporter; the other is a transcript shape the kernel's own comment calls undocumented | header of `lib/usage.mjs` | REQ-GRAPH-011: an item without usage is could-not-measure and is counted; the run verdict can itself be could-not-measure |
 | F5 | **Hooks do not see writes made through the shell**, so a dirty list fed by a Write/Edit hook is incomplete | `fact-0027` | REQ-GRAPH-009 checks at query time; REQ-GRAPH-026 treats the hook as an optimisation |
-| F6 | **The kernel CLI cannot dispatch a subcommand to a plugin.** `foundry graph …` does not exist as a route today | `foundry --help` lists no such route | Q5; the plugin's own entry point until then |
+| F6 | **The kernel CLI cannot dispatch a subcommand to a plugin.** `emberdoor graph …` does not exist as a route today | `emberdoor --help` lists no such route | Q5; the plugin's own entry point until then |
 | F7 | **Whether the broker actually uses the graph is behaviour, not enforcement.** It is a low-effort agent following a procedure; nothing forces the lookup | `agents/context-broker.md` front matter | REQ-GRAPH-010 counts lookups per briefing; published as a limit. A hook that blocked raw reads was considered and rejected (the source's strict mode, G108) |
-| F8 | **The gate fails open.** A missing or stale graph means no blast-radius decision; deleting the graph silences the gate | hooks fail open by design (M89 limit 5) | REQ-GRAPH-014 records the event; `foundry doctor` shows graph state; stated on the limits page |
+| F8 | **The gate fails open.** A missing or stale graph means no blast-radius decision; deleting the graph silences the gate | hooks fail open by design (M89 limit 5) | REQ-GRAPH-014 records the event; `emberdoor doctor` shows graph state; stated on the limits page |
 | F9 | **The plugin's headline benefit is unproven until a paid run happens.** Until then nothing may be said about tokens | REQ-GRAPH-011 claim rule | accepted: the plugin ships described by what it does, not by what it saves |
 | F10 | **Grouping by declared boundaries finds no cross-cutting subsystem** — the one thing the source's community detection is for | §4, REQ-GRAPH-020 | limit 9; the opt-in pass may add groups marked inferred |
 | F11 | **Name matching has no notion of meaning.** A question phrased in other words than the code's finds nothing | REQ-GRAPH-007 | limit 8; candidates from the graph are printed |
@@ -1831,14 +1831,14 @@ behalf; where this document had to proceed, it took the stricter reading and say
 | # | Question | Blocks | Taken for now |
 |---|---|---|---|
 | Q1 | You asked for **all** of graphify's functionality. 29 of 143 capabilities are declined (§3.3), ten of them because they send content or requests off the machine. Do you confirm the declines, or should any of them — model backends by API key, the URL fetcher, the Neo4j push, the Obsidian vault — become requirements? | the scope of the plugin | declined, each with the route that gives the same outcome |
-| Q2 | Should `foundry-graph` get an **exception to the zero-dependency rule** (for a parser library), through an `AUTHORING.md` change and an ADR? | REQ-GRAPH-002, 003, 022 | no exception; three tiers (§4.0.2) |
+| Q2 | Should `emberdoor-graph` get an **exception to the zero-dependency rule** (for a parser library), through an `AUTHORING.md` change and an ADR? | REQ-GRAPH-002, 003, 022 | no exception; three tiers (§4.0.2) |
 | Q3 | Is the walking skeleton (14 requirements) **P0 parity work that starts now** under D26, or breadth that waits for the Track V gate? It is not on D26's list and no V-test depends on it | every schedule in §5.5 | proposed as P0, with the caution in §5.5 |
 | Q4 | For the token measurement: how many questions, on which repositories, and what paired difference — with what floor on correctness — may be described as "the graph reduces tokens"? Who approves the cost of the run? | REQ-GRAPH-011 | no wording is permitted until a run exists; no threshold assumed |
-| Q5 | May the kernel CLI gain a generic dispatch so an enabled plugin can serve `foundry <name> …`, or does the plugin keep its own entry point? | REQ-GRAPH-007 | the plugin's own entry point |
+| Q5 | May the kernel CLI gain a generic dispatch so an enabled plugin can serve `emberdoor <name> …`, or does the plugin keep its own entry point? | REQ-GRAPH-007 | the plugin's own entry point |
 | Q6 | Values for the keys that have none: `graph.maxFileBytes`, `graph.maxFiles`, `graph.maxGraphBytes`, `graph.queryBudget`, `graph.impactDepth`, `graph.mcpDescriptionBudget`, `graph.gateDependents`, `graph.viewNodeLimit`, `graph.reportTop`, `graph.watchDebounceMs`, `graph.semanticMaxMissing`; the fixture sizes and the time and memory budgets of REQ-GRAPH-030; the time budget of the dirty hook and of the gate lookup | REQ-GRAPH-005, 007, 008, 009, 013, 014, 018, 019, 026, 030 | keys named, no values; criteria use test inputs |
-| Q7 | Should the graph artefact be **untracked by default**, with tracking a team choice? And for Foundry's own repository, tracked or not? | REQ-GRAPH-028 | untracked by default |
+| Q7 | Should the graph artefact be **untracked by default**, with tracking a team choice? And for Emberdoor's own repository, tracked or not? | REQ-GRAPH-028 | untracked by default |
 | Q8 | M66's event allowlist records no file path. A live overlay of agents on the project map would need one. Is that acceptable, and under what allowlist? (`privacy-engineer` first.) | part of REQ-GRAPH-018 | no live overlay; a static floor plan only |
-| Q9 | Is `foundry-graph` the name? Plugin names are public surface and are not renamed (roadmap §3.1) | REQ-GRAPH-032 | `foundry-graph`, as proposed in the task |
+| Q9 | Is `emberdoor-graph` the name? Plugin names are public surface and are not renamed (roadmap §3.1) | REQ-GRAPH-032 | `emberdoor-graph`, as proposed in the task |
 | Q10 | REQ-ECCA-015(b) (token-bounded map with a drift check) and REQ-GRAPH-019 / 028 are one need. Which requirement owns the box? | REQ-GRAPH-019 | REQ-GRAPH-019 implements; REQ-ECCA-015(b) points at it |
 | Q11 | Which languages first for external indexes, and which index formats may be read? (An ADR from `tech-scout`.) | REQ-GRAPH-022 | not chosen |
 | Q12 | Does the blast-radius gate become one of the categories of the security-levels ADR (register cluster CL-16), or does it keep its own key? | REQ-GRAPH-014 | its own key, default off |
@@ -1878,8 +1878,8 @@ present only in the `0.9.128` package (file in the sdist, or README section).
 | G003 | S | Inputs | Papers (PDF) as concept and citation sources | SKILL 161-165, 348 | **GAP** | REQ-GRAPH-024 | read by the host session, never by a bundled PDF parser |
 | G004 | S | Inputs | Images read with vision (screenshot, chart, diagram, whiteboard) | SKILL 350-356 | **GAP** | REQ-GRAPH-024 | host session reads the image; edges are marked inferred |
 | G005 | S | Inputs | Video and audio transcribed locally with Whisper | SKILL 182-225 | **GAP** | REQ-GRAPH-024 | transcript sidecar produced by a tool the user already has; no bundled model |
-| G006 | S | Inputs | Whisper model size selection (--whisper-model) | SKILL 22, 225 | **DECLINE** | - | Foundry ships no transcription model; the choice belongs to the external tool (REQ-GRAPH-024 reads its output) |
-| G007 | S | Inputs | GitHub URL cloned into a per-user cache | SKILL 60-66 | **GAP** | REQ-GRAPH-025 | the user's own git clones; Foundry builds any local path and adds no network client |
+| G006 | S | Inputs | Whisper model size selection (--whisper-model) | SKILL 22, 225 | **DECLINE** | - | Emberdoor ships no transcription model; the choice belongs to the external tool (REQ-GRAPH-024 reads its output) |
+| G007 | S | Inputs | GitHub URL cloned into a per-user cache | SKILL 60-66 | **GAP** | REQ-GRAPH-025 | the user's own git clones; Emberdoor builds any local path and adds no network client |
 | G008 | S | Inputs | Branch selection for a cloned repository (--branch) | SKILL 17 | **DECLINE** | - | a git argument; the user checks out the branch before building |
 | G009 | S | Inputs | Several repositories merged into one cross-repository graph | SKILL 68-81 | **GAP** | REQ-GRAPH-025 |  |
 | G010 | S | Inputs | Monorepo subfolders built separately and merged | SKILL 83-101 | **GAP** | REQ-GRAPH-025 | roots are declared, not clobbered |
@@ -1889,7 +1889,7 @@ present only in the `0.9.128` package (file in the sdist, or README section).
 | G014 | P | Inputs | Google Workspace shortcut files exported through an external CLI | google_workspace.py | **DECLINE** | - | needs a Google account and an outward call; connectors are M17/M70, not the graph |
 | G015 | P | Inputs | Package manifests ingested deterministically (several ecosystems) | manifest_ingest.py | **GAP** | REQ-GRAPH-002 | package.json and plugin.json at P0; XML manifests through lib/parse/xml.mjs; TOML needs a new stdlib parser |
 | G016 | P | Inputs | MCP server configuration files as nodes | mcp_ingest.py | **GAP** | REQ-GRAPH-012 |  |
-| G017 | P | Inputs | Live PostgreSQL schema introspection | pg_introspect.py; extra "postgres" | **DECLINE** | - | needs credentials and a database connection; revisit if foundry-dev database work asks for it. SQL files are REQ-GRAPH-022 |
+| G017 | P | Inputs | Live PostgreSQL schema introspection | pg_introspect.py; extra "postgres" | **DECLINE** | - | needs credentials and a database connection; revisit if emberdoor-dev database work asks for it. SQL files are REQ-GRAPH-022 |
 | G018 | P | Inputs | External code index ingestion (simplified SCIP JSON) | scip_ingest.py | **GAP** | REQ-GRAPH-022 | the source's own module says it is a skeleton not wired to the CLI |
 | G019 | P | Inputs | Extension-to-language overrides for ambiguous extensions | README "Project configuration"; rcfile.py | **GAP** | REQ-GRAPH-027 |  |
 | G020 | S | Detection | File classification into code, document, paper, image, video | SKILL 145-166 | **GAP** | REQ-GRAPH-005 |  |
@@ -1910,7 +1910,7 @@ present only in the `0.9.128` package (file in the sdist, or README section).
 | G035 | S | Extraction | Deep mode: more aggressive inferred edges | SKILL 19, 358-359 | **GAP** | REQ-GRAPH-023 | a setting of the opt-in pass |
 | G036 | S | Extraction | Semantic-similarity edges between unlinked concepts | SKILL 361-365 | **GAP** | REQ-GRAPH-023 |  |
 | G037 | S | Extraction | Hyperedges: groups of three or more nodes | SKILL 367-371 | **GAP** | REQ-GRAPH-020 | groups are deterministic memberships in graph.v1 |
-| G038 | S | Extraction | Rationale (why a decision was made) attached to concept nodes | SKILL 348 | **GAP** | REQ-GRAPH-012 | Foundry already records rationale in ADRs and facts; the graph links to them |
+| G038 | S | Extraction | Rationale (why a decision was made) attached to concept nodes | SKILL 348 | **GAP** | REQ-GRAPH-012 | Emberdoor already records rationale in ADRs and facts; the graph links to them |
 | G039 | P | Extraction | Rationale comments and ADR/RFC citations as nodes linked to code | README "What it does" | **GAP** | REQ-GRAPH-012 |  |
 | G040 | S | Extraction | Deterministic node id scheme (parent directory + file stem + symbol) | SKILL 390 | **GAP** | REQ-GRAPH-001 | ids use the full root-relative path, so two files cannot collide |
 | G041 | S | Extraction | Merge of structural and semantic fragments, structural first | SKILL 478-510 | **GAP** | REQ-GRAPH-006 | tiers never overwrite each other; each edge keeps its basis |
@@ -1921,7 +1921,7 @@ present only in the `0.9.128` package (file in the sdist, or README section).
 | G046 | S | Audit trail | Numeric confidence score on every edge | SKILL 376-388 | **DECLINE** | - | a number a model assigns to its own output is not evidence; REQ-GRAPH-006 records basis and location instead |
 | G047 | S | Audit trail | Source file and location on nodes and edges | SKILL 393 | **GAP** | REQ-GRAPH-006 |  |
 | G048 | S | Audit trail | Token cost of extraction shown in the report | SKILL 409, 533, 1154 | **GAP** | REQ-GRAPH-011 | read from measured usage, never typed in by a model |
-| G049 | S | Audit trail | Cumulative cost file per project | SKILL 709-731 | **EXISTS** | plugins/foundry-core/lib/usage.mjs; `foundry usage ingest` | usage events are recorded per session, agent, wave and workflow |
+| G049 | S | Audit trail | Cumulative cost file per project | SKILL 709-731 | **EXISTS** | plugins/emberdoor-core/lib/usage.mjs; `emberdoor usage ingest` | usage events are recorded per session, agent, wave and workflow |
 | G050 | S | Build and analysis | Graph build, undirected by default | SKILL 514-530 | **GAP** | REQ-GRAPH-001 |  |
 | G051 | S | Build and analysis | Directed graph on request (--directed) | SKILL 21, 514 | **GAP** | REQ-GRAPH-001 | always directed; direction is never discarded |
 | G052 | S | Build and analysis | Community detection | SKILL 531 | **GAP** | REQ-GRAPH-020 | deterministic grouping; a third-party clustering library is not available |
@@ -1956,13 +1956,13 @@ present only in the `0.9.128` package (file in the sdist, or README section).
 | G081 | S | Query | Query expansion restricted to the graph's own vocabulary | SKILL 968-1004 | **GAP** | REQ-GRAPH-007 | done by code (candidate list), not by a prompt |
 | G082 | S | Query | path: shortest path between two nodes | SKILL 1027-1041 | **GAP** | REQ-GRAPH-007 |  |
 | G083 | S | Query | explain: one node and its connections | SKILL 1045-1059 | **GAP** | REQ-GRAPH-007 |  |
-| G084 | S | Query | save-result: answers written back into the corpus | SKILL 1017-1023 | **DECLINE** | - | a second memory inside the graph would be a fifth tier (AUTHORING.md section 3); corrections already have a path (`foundry memory candidates`) |
+| G084 | S | Query | save-result: answers written back into the corpus | SKILL 1017-1023 | **DECLINE** | - | a second memory inside the graph would be a fifth tier (AUTHORING.md section 3); corrections already have a path (`emberdoor memory candidates`) |
 | G085 | P | Query | reflect: a lessons file built from saved answers | reflect.py | **DECLINE** | - | same reason as save-result |
 | G086 | P | Query | Terse lookups: def, callers, callees, chain, importers, outline | terse.py; cli.py _TERSE_COMMANDS | **GAP** | REQ-GRAPH-007, REQ-GRAPH-003 | importers and outline at P0; the call-based ones need the symbol tier |
 | G087 | P | Query | tests: test functions that exercise a symbol | terse.py | **GAP** | REQ-GRAPH-017 |  |
 | G088 | P | Query | affected: reverse traversal (blast radius) | affected.py | **GAP** | REQ-GRAPH-013 |  |
 | G089 | P | Query | section: the text of one Markdown section | sections.py | **GAP** | REQ-GRAPH-002 | heading nodes carry line ranges so a caller reads exactly that range |
-| G090 | P | Query | Query exit codes (answer, ambiguous, no match) | README "Using the graph directly" | **GAP** | REQ-GRAPH-007 | Foundry's 0/1/2 convention (fact-0012) |
+| G090 | P | Query | Query exit codes (answer, ambiguous, no match) | README "Using the graph directly" | **GAP** | REQ-GRAPH-007 | Emberdoor's 0/1/2 convention (fact-0012) |
 | G091 | P | Query | Query filters: no tests, exclude by pattern, document demotion | README "Project configuration" | **GAP** | REQ-GRAPH-007 |  |
 | G092 | P | Query | Query log under the user's cache directory, on by default | README "Privacy"; querylog.py | **DECLINE** | - | records questions outside the project by default; REQ-GRAPH-029 allows counts only, inside the project |
 | G093 | S | Query | MCP stdio server with seven tools | SKILL 662-680 | **GAP** | REQ-GRAPH-008 |  |
@@ -1975,7 +1975,7 @@ present only in the `0.9.128` package (file in the sdist, or README section).
 | G100 | S | Incremental | --cluster-only: regroup without re-extracting | SKILL 947-955 | **GAP** | REQ-GRAPH-020 |  |
 | G101 | P | Incremental | --force full rebuild | cli.py extract/update "--force" | **GAP** | REQ-GRAPH-004 |  |
 | G102 | S | Freshness | --watch: background rebuild with a debounce | SKILL 1097-1114 | **GAP** | REQ-GRAPH-026 | freshness by dirty marking and lazy re-hash; no daemon |
-| G103 | S | Freshness | Post-commit git hook, appended to an existing hook | SKILL 1118-1130 | **GAP** | REQ-GRAPH-026 | a snippet is printed; Foundry never edits the user's git hooks |
+| G103 | S | Freshness | Post-commit git hook, appended to an existing hook | SKILL 1118-1130 | **GAP** | REQ-GRAPH-026 | a snippet is printed; Emberdoor never edits the user's git hooks |
 | G104 | P | Freshness | Post-checkout hook | hooks.py | **GAP** | REQ-GRAPH-026 | same |
 | G105 | P | Freshness | Git merge driver for a committed graph | hooks.py; cli.py "merge-driver" | **DECLINE** | - | REQ-GRAPH-028 makes it unnecessary: the artefact is derived, canonical and rebuilt on conflict |
 | G106 | S | Activation | Skill trigger and the fast path to query when a graph exists | SKILL 3, 52 | **GAP** | REQ-GRAPH-010 |  |
@@ -1988,14 +1988,14 @@ present only in the `0.9.128` package (file in the sdist, or README section).
 | G113 | S | Operations | Final report pasted in chat and an offer to explore | SKILL 737-764 | **GAP** | REQ-GRAPH-032 | the map-codebase skill prints a bounded summary |
 | G114 | S | Operations | Sponsorship link in the final message | SKILL 747 | **DECLINE** | - | not a capability |
 | G115 | S | Operations | --help prints the usage block | SKILL 50 | **GAP** | REQ-GRAPH-007 |  |
-| G116 | P | Operations | check-update | cli.py "check-update" | **DECLINE** | - | a network call to look for a newer version; Foundry plugins update through the marketplace |
+| G116 | P | Operations | check-update | cli.py "check-update" | **DECLINE** | - | a network call to look for a newer version; Emberdoor plugins update through the marketplace |
 | G117 | P | Operations | Project configuration file and environment variables | rcfile.py; README "Environment variables" | **GAP** | REQ-GRAPH-027 |  |
 | G118 | P | Operations | Output directory override | README "Project configuration" (GRAPHIFY_OUT) | **GAP** | REQ-GRAPH-028 |  |
 | G119 | P | Operations | Sharing one committed graph across a team | README "Team setup" | **GAP** | REQ-GRAPH-028 |  |
 | G120 | P | Operations | Cross-project global graph (add, remove, list) | global_graph.py | **GAP** | REQ-GRAPH-025 |  |
 | G121 | P | Operations | Cross-repository call completion | cross_repo_calls.py | **GAP** | REQ-GRAPH-025 |  |
-| G122 | P | Operations | Pull-request dashboard: CI and review state | prs.py | **EXISTS** | plugins/foundry-oss/agents/issue-triager.md (lines 31-32) | `gh pr list` with review decision, mergeable state and check status; no graph needed |
-| G123 | P | Operations | Pull-request triage ranked by a model | prs.py (--triage) | **EXISTS** | plugins/foundry-oss/agents/issue-triager.md | a protocol with severity and priority, not a ranking call |
+| G122 | P | Operations | Pull-request dashboard: CI and review state | prs.py | **EXISTS** | plugins/emberdoor-oss/agents/issue-triager.md (lines 31-32) | `gh pr list` with review decision, mergeable state and check status; no graph needed |
+| G123 | P | Operations | Pull-request triage ranked by a model | prs.py (--triage) | **EXISTS** | plugins/emberdoor-oss/agents/issue-triager.md | a protocol with severity and priority, not a ranking call |
 | G124 | P | Operations | Pull-request graph impact and shared-subsystem conflicts | prs.py (<number>, --conflicts) | **GAP** | REQ-GRAPH-016 |  |
 | G125 | P | Security | Graph path validation and size cap | security.py | **GAP** | REQ-GRAPH-009 | the kernel reader refuses a path outside the project and a file over the size cap |
 | G126 | P | Security | Label sanitising and secret redaction | security.py | **GAP** | REQ-GRAPH-029 |  |

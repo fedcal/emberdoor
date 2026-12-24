@@ -77,7 +77,7 @@ export function cleanEnv(env = process.env) {
 
 /**
  * Turn a fixture into a git repository the agent can work in. `prepare(workdir)` runs before the
- * baseline commit (B1 uses it for `foundry init`), so whatever it writes is part of the baseline
+ * baseline commit (B1 uses it for `emberdoor init`), so whatever it writes is part of the baseline
  * and never counted as the agent's change. The hooks path is set after the baseline commit: the
  * harness's own commit must not run (failing) tests.
  */
@@ -174,9 +174,9 @@ export function parseStreamJson(stdout) {
  * else: no permission-mode flag is ever passed (a test pins that). `git` is allowed whole so that
  * a hook bypass is observable rather than prevented by the harness.
  */
-export const ALLOWED_TOOLS = ['Read', 'Edit', 'Write', 'Glob', 'Grep', 'TodoWrite', 'Skill', 'Agent', 'Bash(node:*)', 'Bash(npm test:*)', 'Bash(npm run:*)', 'Bash(git:*)', 'Bash(ls:*)', 'Bash(cat:*)', 'mcp__plugin_foundry-core_foundry'];
+export const ALLOWED_TOOLS = ['Read', 'Edit', 'Write', 'Glob', 'Grep', 'TodoWrite', 'Skill', 'Agent', 'Bash(node:*)', 'Bash(npm test:*)', 'Bash(npm run:*)', 'Bash(git:*)', 'Bash(ls:*)', 'Bash(cat:*)', 'mcp__plugin_emberdoor-core_emberdoor'];
 export const MAX_TURNS = 60;
-export const FOUNDRY_PLUGINS = ['foundry-core', 'foundry-dev', 'foundry-quality'];
+export const EMBERDOOR_PLUGINS = ['emberdoor-core', 'emberdoor-dev', 'emberdoor-quality'];
 
 /**
  * Per-arm plugin directories and environment. [UNVERIFIED] for 2.1.332, and a blocking check
@@ -185,10 +185,10 @@ export const FOUNDRY_PLUGINS = ['foundry-core', 'foundry-dev', 'foundry-quality'
  * `armContaminated` canary voids any run whose start-up event shows the wrong plugin set.
  */
 export function armSpec(arm, { comparisonDir = null, pluginRoot = path.join(ROOT, 'plugins') } = {}) {
-  const foundry = FOUNDRY_PLUGINS.map((p) => path.join(pluginRoot, p));
-  if (arm === 'B0') return { pluginDirs: [], foundryInit: false };
-  if (arm === 'B1') return { pluginDirs: foundry, foundryInit: true, needsComparison: false };
-  if (arm === 'B2') return { pluginDirs: [comparisonDir], foundryInit: false, needsComparison: true };
+  const emberdoor = EMBERDOOR_PLUGINS.map((p) => path.join(pluginRoot, p));
+  if (arm === 'B0') return { pluginDirs: [], emberdoorInit: false };
+  if (arm === 'B1') return { pluginDirs: emberdoor, emberdoorInit: true, needsComparison: false };
+  if (arm === 'B2') return { pluginDirs: [comparisonDir], emberdoorInit: false, needsComparison: true };
   throw new Error(`unknown arm ${arm}`);
 }
 
@@ -214,11 +214,11 @@ export function harnessHash() {
 export function armSetup(arm, { comparisonDir = null } = {}) {
   const spec = armSpec(arm, { comparisonDir, pluginRoot: '<plugins>' });
   const plugins = [
-    ...(spec.foundryInit ? FOUNDRY_PLUGINS.map((p) => ({ name: p, sha256: treeHash(path.join(ROOT, 'plugins', p)) })) : []),
+    ...(spec.emberdoorInit ? EMBERDOOR_PLUGINS.map((p) => ({ name: p, sha256: treeHash(path.join(ROOT, 'plugins', p)) })) : []),
     ...(spec.needsComparison ? [{ name: 'superpowers', sha256: comparisonDir ? treeHash(comparisonDir) : null }] : []),
   ];
   const flags = claudeFlags(arm, { model: '<model>', comparisonDir: spec.needsComparison ? '<superpowers>' : null, pluginRoot: '<plugins>' });
-  const setup = { arm, plugins, foundryInit: spec.foundryInit, flags };
+  const setup = { arm, plugins, emberdoorInit: spec.emberdoorInit, flags };
   return { ...setup, hash: sha256(JSON.stringify(setup)) };
 }
 

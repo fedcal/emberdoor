@@ -1,22 +1,22 @@
 ---
-title: foundry-research
+title: emberdoor-research
 description: Domain research, technology evaluation, claim verification and documentation engineering.
 sidebar:
   order: 2
 last_reviewed: "2026-12-08"
 ---
 
-`foundry-research` is for tech leads, architects and documentation owners who need an answer they can defend before design starts: who the users are and what the domain calls things, which technology to choose, whether one load-bearing claim is true, and whether a documentation site has owners and gates. It ships 5 agents and 5 skills. Four of the five agents (`docs-architect`, `domain-researcher`, `evidence-verifier`, `tech-scout`) have no `Write` or `Edit` tool and hand results over through the blackboard.
+`emberdoor-research` is for tech leads, architects and documentation owners who need an answer they can defend before design starts: who the users are and what the domain calls things, which technology to choose, whether one load-bearing claim is true, and whether a documentation site has owners and gates. It ships 5 agents and 5 skills. Four of the five agents (`docs-architect`, `domain-researcher`, `evidence-verifier`, `tech-scout`) have no `Write` or `Edit` tool and hand results over through the blackboard.
 
 ## Enable it
 
 <!-- gen:enable:start -->
-Install and enable it with the three lines below. The plugin ships `defaultEnabled: false`, so nothing loads until `/plugin enable` runs, and it depends on `foundry-core`, which the install pulls in. Restart Claude Code or run `/reload-plugins` afterwards.
+Install and enable it with the three lines below. The plugin ships `defaultEnabled: false`, so nothing loads until `/plugin enable` runs, and it depends on `emberdoor-core`, which the install pulls in. Restart Claude Code or run `/reload-plugins` afterwards.
 
 ```text title="Claude Code prompt"
-/plugin marketplace add fedcal/foundry
-/plugin install foundry-research@foundry
-/plugin enable foundry-research@foundry
+/plugin marketplace add fedcal/emberdoor
+/plugin install emberdoor-research@emberdoor
+/plugin enable emberdoor-research@emberdoor
 ```
 <!-- gen:enable:end -->
 
@@ -50,11 +50,11 @@ Install and enable it with the three lines below. The plugin ships `defaultEnabl
 
 | Agent | Use it when | Writes |
 |---|---|---|
-| `docs-architect` | Use when documentation must become a system rather than a folder of markdown — designing the information architecture, mapping audiences to Diátaxis quadrants, choosing and wiring the docs-as-code toolchain, defining versioning and translation strategy, and assigning a named owner and review cadence to every page. Also use to audit an existing docs site against those criteria. Do not use to write or edit page prose; that is technical-writer. | `plan.v1` → `.foundry/blackboard/<wave>/docs-architect.json` |
-| `domain-researcher` | Use before any code, schema or UI exists, when the team does not yet speak the language of the business it is automating. Establishes who the users actually are, the manual or incumbent workflow being replaced, the domain vocabulary with its real definitions, the regulatory frame, what practitioners themselves call good work, and the documented ways software in this domain has failed before. Emits a domain brief plus fact.v1 entries of type domain and glossary. Do not use for competitor pricing analysis, technology selection, or user-interface research on an existing product. | `fact.v1` → `.foundry/blackboard/<wave>/domain-researcher.json` |
-| `evidence-verifier` | Use when a single claim is about to become load-bearing — a benchmark number in an ADR, a regulatory obligation, a compatibility guarantee, a vendor SLA, a "framework X supports Y" assertion, or any statistic quoted into a decision. Attempts to refute the claim rather than confirm it, chases every citation to its origin, and returns refuted whenever the claim cannot be established. Do not use to review whole documents, audit code, or check style; it verifies one claim at a time. | `finding.v1` → `.foundry/blackboard/<wave>/evidence-verifier.json` |
-| `tech-scout` | Use when a technology must be chosen and living with the wrong choice would be expensive — a framework, database, queue, auth provider, observability vendor, or a dependency that will end up in every module. Scores candidates against maintenance signals, licence compatibility, operational burden and exit cost, then emits an adr.v1 recommendation that names the strongest argument against itself. Do not use for picking a formatter, a one-file utility library, or anything reversible in an afternoon. | `adr.v1` → `.foundry/blackboard/<wave>/tech-scout.json` |
-| `technical-writer` | Use to write or revise a documentation page to a stated house style — task-oriented titles, one idea per paragraph, examples that actually run, no marketing language, terminology drawn from the project glossary. Works on a page whose Diátaxis quadrant and audience are already assigned. Do not use to decide site structure, navigation or ownership, and never to hand-write reference documentation that should be generated. | `review.v1` → `.foundry/blackboard/<wave>/technical-writer.json` |
+| `docs-architect` | Use when documentation must become a system rather than a folder of markdown — designing the information architecture, mapping audiences to Diátaxis quadrants, choosing and wiring the docs-as-code toolchain, defining versioning and translation strategy, and assigning a named owner and review cadence to every page. Also use to audit an existing docs site against those criteria. Do not use to write or edit page prose; that is technical-writer. | `plan.v1` → `.emberdoor/blackboard/<wave>/docs-architect.json` |
+| `domain-researcher` | Use before any code, schema or UI exists, when the team does not yet speak the language of the business it is automating. Establishes who the users actually are, the manual or incumbent workflow being replaced, the domain vocabulary with its real definitions, the regulatory frame, what practitioners themselves call good work, and the documented ways software in this domain has failed before. Emits a domain brief plus fact.v1 entries of type domain and glossary. Do not use for competitor pricing analysis, technology selection, or user-interface research on an existing product. | `fact.v1` → `.emberdoor/blackboard/<wave>/domain-researcher.json` |
+| `evidence-verifier` | Use when a single claim is about to become load-bearing — a benchmark number in an ADR, a regulatory obligation, a compatibility guarantee, a vendor SLA, a "framework X supports Y" assertion, or any statistic quoted into a decision. Attempts to refute the claim rather than confirm it, chases every citation to its origin, and returns refuted whenever the claim cannot be established. Do not use to review whole documents, audit code, or check style; it verifies one claim at a time. | `finding.v1` → `.emberdoor/blackboard/<wave>/evidence-verifier.json` |
+| `tech-scout` | Use when a technology must be chosen and living with the wrong choice would be expensive — a framework, database, queue, auth provider, observability vendor, or a dependency that will end up in every module. Scores candidates against maintenance signals, licence compatibility, operational burden and exit cost, then emits an adr.v1 recommendation that names the strongest argument against itself. Do not use for picking a formatter, a one-file utility library, or anything reversible in an afternoon. | `adr.v1` → `.emberdoor/blackboard/<wave>/tech-scout.json` |
+| `technical-writer` | Use to write or revise a documentation page to a stated house style — task-oriented titles, one idea per paragraph, examples that actually run, no marketing language, terminology drawn from the project glossary. Works on a page whose Diátaxis quadrant and audience are already assigned. Do not use to decide site structure, navigation or ownership, and never to hand-write reference documentation that should be generated. | `review.v1` → `.emberdoor/blackboard/<wave>/technical-writer.json` |
 <!-- gen:agents:end -->
 
 ## Skills
@@ -62,11 +62,11 @@ Install and enable it with the three lines below. The plugin ships `defaultEnabl
 <!-- gen:skills:start -->
 | Skill | Invocation | Example |
 |---|---|---|
-| `api-reference` | `/foundry-research:api-reference [--audit \| --generate] [--source openapi\|javadoc\|typedoc\|cli]` | `/foundry-research:api-reference --audit --source openapi` |
-| `docs-site` | `/foundry-research:docs-site [--audit \| --bootstrap] [--path docs/]` | `/foundry-research:docs-site --audit --path docs/` |
-| `evaluate-technology` | `/foundry-research:evaluate-technology <decision to make> [--candidates a,b,c] [--budget-searches N]` | `/foundry-research:evaluate-technology "message queue for order events" --candidates kafka,rabbitmq,sqs` |
-| `research-domain` | `/foundry-research:research-domain <domain or research question> [--jurisdiction XX] [--budget-searches N]` | `/foundry-research:research-domain "freight invoicing" --jurisdiction IT` |
-| `write-readme` | `/foundry-research:write-readme [path/to/README.md] [--audit]` | `/foundry-research:write-readme README.md --audit` |
+| `api-reference` | `/emberdoor-research:api-reference [--audit \| --generate] [--source openapi\|javadoc\|typedoc\|cli]` | `/emberdoor-research:api-reference --audit --source openapi` |
+| `docs-site` | `/emberdoor-research:docs-site [--audit \| --bootstrap] [--path docs/]` | `/emberdoor-research:docs-site --audit --path docs/` |
+| `evaluate-technology` | `/emberdoor-research:evaluate-technology <decision to make> [--candidates a,b,c] [--budget-searches N]` | `/emberdoor-research:evaluate-technology "message queue for order events" --candidates kafka,rabbitmq,sqs` |
+| `research-domain` | `/emberdoor-research:research-domain <domain or research question> [--jurisdiction XX] [--budget-searches N]` | `/emberdoor-research:research-domain "freight invoicing" --jurisdiction IT` |
+| `write-readme` | `/emberdoor-research:write-readme [path/to/README.md] [--audit]` | `/emberdoor-research:write-readme README.md --audit` |
 
 | Skill | Use it when | Input → output |
 |---|---|---|
@@ -81,7 +81,7 @@ Install and enable it with the three lines below. The plugin ships `defaultEnabl
 | `api-reference` | `sonnet` | `medium` | you or Claude | all tools |  | no |
 | `docs-site` | `sonnet` | `medium` | you or Claude | all tools |  | no |
 | `evaluate-technology` | `opus` | `high` | you or Claude | Disallowed tools: `Write`, `Edit`, `NotebookEdit` |  | no |
-| `research-domain` | `opus` | `high` | you or Claude | Disallowed tools: `Write`, `Edit`, `NotebookEdit` | `foundry-research:domain-researcher` | yes |
+| `research-domain` | `opus` | `high` | you or Claude | Disallowed tools: `Write`, `Edit`, `NotebookEdit` | `emberdoor-research:domain-researcher` | yes |
 | `write-readme` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit` |  | no |
 
 Claude Code reads `agent` together with `context: fork`. Where the Forks column says no, the skill only names the agent in its own text.
@@ -90,30 +90,30 @@ Claude Code reads `agent` together with `context: fork`. Where the Forks column 
 ## Worked example 1: audit a documentation site
 
 ```text title="Claude Code prompt"
-/foundry-research:docs-site --audit --path docs/
+/emberdoor-research:docs-site --audit --path docs/
 ```
 
 `--audit` and `--bootstrap` are alternatives; `--path` points at the docs root. The skill runs on model `sonnet`. Step 0 inventories the tree before forming any opinion. It then evaluates twelve checks, each with a severity: audience coverage (`high`), quadrant purity (`medium`), navigation depth (`medium`), reference is generated (`critical`), build strictness (`high`, pass means exit 0 with no warnings and no network), link integrity (`high`), executable examples (`high`), prose gates (`medium`), accessibility (`high`), search (`medium`), versioning (`high`) and ownership and freshness (`critical`, including pages present in the tree but absent from CODEOWNERS).
 
-Output: a `review.v1` with `dimension: documentation-system` at `.foundry/blackboard/<wave>/docs-architect.json`, one `finding.v1` per failed check, each with a `failureScenario` describing a real reader hitting the gap. `verdict` is `block` if any `critical` check fails. The skill validates with `contract_validate` and replies in at most 300 tokens. `--bootstrap` instead emits a `plan.v1` ordered ownership and CI gates first, structure second, content last, with every `gate` a command and an expected exit code.
+Output: a `review.v1` with `dimension: documentation-system` at `.emberdoor/blackboard/<wave>/docs-architect.json`, one `finding.v1` per failed check, each with a `failureScenario` describing a real reader hitting the gap. `verdict` is `block` if any `critical` check fails. The skill validates with `contract_validate` and replies in at most 300 tokens. `--bootstrap` instead emits a `plan.v1` ordered ownership and CI gates first, structure second, content last, with every `gate` a command and an expected exit code.
 
-To check only the Markdown sources, run the script the skill ships, `skills/docs-site/scripts/doc-consistency.mjs` in the plugin directory, with the docs folder as argument (`node <path to the script> docs`). It reports broken relative links and anchors, files no index reaches, ids defined twice, id ranges an index no longer covers and terms a decision retired. The last three need `.foundry/doc-consistency.json`. It exits 0 when clean, 1 on an error and 2 when it could not measure.
+To check only the Markdown sources, run the script the skill ships, `skills/docs-site/scripts/doc-consistency.mjs` in the plugin directory, with the docs folder as argument (`node <path to the script> docs`). It reports broken relative links and anchors, files no index reaches, ids defined twice, id ranges an index no longer covers and terms a decision retired. The last three need `.emberdoor/doc-consistency.json`. It exits 0 when clean, 1 on an error and 2 when it could not measure.
 
 ## Worked example 2: choose a message queue
 
 ```text title="Claude Code prompt"
-/foundry-research:evaluate-technology "message queue for order events" --candidates kafka,rabbitmq,sqs
+/emberdoor-research:evaluate-technology "message queue for order events" --candidates kafka,rabbitmq,sqs
 ```
 
 `--budget-searches N` caps web searches. The skill runs on model `opus`. Steps:
 
-1. Fix dimensions and weights before naming candidates, recorded with a timestamp in `.foundry/scratch/<session>/weights.md`.
+1. Fix dimensions and weights before naming candidates, recorded with a timestamp in `.emberdoor/scratch/<session>/weights.md`.
 2. Source candidates, including the boring one.
 3. Measure maintenance signals instead of citing popularity.
 4. Resolve licence compatibility from the repository's own LICENSE.
 5. Price operational burden and exit cost in days.
 6. Score, then attack the result.
-7. Emit an `adr.v1` through `blackboard_write` (agent `tech-scout`) to `.foundry/blackboard/<wave>/tech-scout.json`. Gate 7: the artifact validates, losing options are present and a line `Strongest argument against:` exists.
+7. Emit an `adr.v1` through `blackboard_write` (agent `tech-scout`) to `.emberdoor/blackboard/<wave>/tech-scout.json`. Gate 7: the artifact validates, losing options are present and a line `Strongest argument against:` exists.
 
 It refuses to recommend when the only argument for the leader is adoption or familiarity, when the project's own licence is unknown, when fewer than two structurally different candidates exist, when every score above 3 is unevidenced, or when the requirement has no measurable acceptance criterion. It reports the blocker instead.
 
@@ -125,11 +125,11 @@ This plugin registers no hooks.
 
 ## Hooks and gates that touch this plugin's work
 
-This plugin registers no hooks. `foundry-core` acts on it ([hook reference](/foundry/en/reference/hooks/)): `validate-contract` checks each `adr.v1`, `review.v1` and `fact.v1` file under `.foundry/blackboard/`; `subagent-firewall` denies a reply over 3 times `handoffSummaryTokenBudget` (900 tokens at the default 300), which is why these skills cap their own replies at 300 tokens; `guard-write` asks before writing a `protectedPaths` match such as a CI workflow.
+This plugin registers no hooks. `emberdoor-core` acts on it ([hook reference](/en/reference/hooks/)): `validate-contract` checks each `adr.v1`, `review.v1` and `fact.v1` file under `.emberdoor/blackboard/`; `subagent-firewall` denies a reply over 3 times `handoffSummaryTokenBudget` (900 tokens at the default 300), which is why these skills cap their own replies at 300 tokens; `guard-write` asks before writing a `protectedPaths` match such as a CI workflow.
 
 ## Configuration
 
-No key is specific to this plugin. It follows `enforcement`, `protectedPaths` and `handoffSummaryTokenBudget` ([configuration reference](/foundry/en/reference/configuration/)); `memory_search` reads `memoryRetrieval`.
+No key is specific to this plugin. It follows `enforcement`, `protectedPaths` and `handoffSummaryTokenBudget` ([configuration reference](/en/reference/configuration/)); `memory_search` reads `memoryRetrieval`.
 
 ## Limits
 
@@ -139,4 +139,4 @@ No key is specific to this plugin. It follows `enforcement`, `protectedPaths` an
 - `tech-scout` does not pick a formatter or any one-file utility.
 - `domain-researcher` does not do competitor pricing, technology selection or usability research on an existing product.
 - Reference documentation that can be generated from OpenAPI, protobuf, Javadoc or TypeDoc is generated by `api-reference`, not written by hand.
-- It does not write code (`foundry-dev`).
+- It does not write code (`emberdoor-dev`).
