@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { spawnSync } from 'node:child_process';
+import { spawnSync } from './bounded-spawn.mjs';
 import { fileURLToPath } from 'node:url';
 import { OWN_PLUGINS, PRODUCT_NAMES, envNames, ruleNamed } from '../lib/names.mjs';
 import { OWN_AGENTS } from '../lib/own-agents.mjs';

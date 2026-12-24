@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { spawn } from 'node:child_process';
+import { spawn } from './bounded-spawn.mjs';
 import { fileURLToPath } from 'node:url';
 
 import { nestedCommands } from '../lib/nested-commands.mjs';
