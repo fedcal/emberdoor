@@ -326,17 +326,20 @@ For drift (exit 1), a failed write, or the rules of the tool, see `sync-roadmap-
 
 ### 12. Fill the Projects board
 
-`Roadmap sync` does not touch the Projects v2 board. New roadmap issues have to be added by hand:
+`Roadmap sync` does not touch the Projects v2 board. Fill it with the tracked script, dry run first.
+The token needs the `project` scope (`gh auth refresh -s project,read:project`).
 
 ```bash
-node "$MAIN/.foundry/scratch/2026-12-08/project-fill.mjs" 36
+node "$MAIN/scripts/project-fill.mjs" 36            # dry run: lists what it would add and set
+node "$MAIN/scripts/project-fill.mjs" 36 --apply    # writes
 ```
 
-`36` is the board `users/fedcal/projects/36`. **That script lives in gitignored scratch, not in the
-repository**: on another machine, or after a scratch cleanup, it does not exist. Follow-up (not yet
-done): move it under `scripts/`, give it a test, and change this step to the new path. Until then, if
-the file is missing, add the new issues by hand with `gh project item-add 36 --owner fedcal --url
-<issue url>` (**unverified**: this exact command was not run on 0.3.0).
+`36` is the board `users/fedcal/projects/36`. A value already set on the board is kept, an empty one is
+filled, so re-running resumes a failed run. Exit 1: a write failed. Exit 2: the board or a list could
+not be read in full, and nothing was written. **Gate:** read `NO PHASE OPTION`: a revision whose
+`Rev 2x` option does not exist on the board is added without a Phase. Add the option in the board
+settings and run again. Tests: `plugins/foundry-core/test/project-fill.test.mjs`. The dry run was run
+against board 36 on 2026-12-24; `--apply` of this script has not been run.
 
 ### 13. Confirm the fixed issues are closed
 
@@ -700,4 +703,4 @@ A release is done when every box holds:
     worktree**, so facts written during release work got ids that already existed on the
     integration branch. Write facts from the checkout that holds the newest memory, or move and
     renumber them and run `foundry memory index`.
-  - The Projects v2 board is not updated by `Roadmap sync`; add new issues to it by hand.
+  - The Projects v2 board is not updated by `Roadmap sync`; run `scripts/project-fill.mjs` (step 12).

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Generates reference/gates/<id>.md (EN and IT) from hooks.json, guard-bash.mjs RULES and
+// Generates reference/gates/<id>.md and the rule table of start/limits.md (EN and IT) from hooks.json, guard-bash.mjs RULES and
 // lib/secrets.mjs, plus the hand-written parts in gates-prose.mjs and the captured examples
 // below. A gate two hooks apply lists both scripts and every registration. `--check` exits 1 when a committed page differs. Node standard library only.
 import fs from 'node:fs';
@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { GATES, BASH_HEREDOC } from './gates-prose.mjs';
 import { HEREDOC_SAFE_COMMANDS, HEREDOC_MESSAGE_COMMANDS, HEREDOC_MESSAGE_TOOLS } from '../../plugins/foundry-core/lib/heredoc-data.mjs';
 import { reviewDate } from './lib/gen-util.mjs';
+import { DECISION, SWITCH, limitsRegion, fillRegion } from './lib/gates-table.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..', '..');
@@ -74,21 +75,6 @@ const OUT = {
 };
 for (const [id, g] of Object.entries(GATES)) if (g.kind === 'bash') OUT[id] = { exit: 2, ch: 'stderr', text: bashOut(id) };
 
-const DECISION = {
-  bash: { en: 'deny; at `warn` ask (a skill-injected command: deny)', it: 'deny; con `warn` ask (comando iniettato da una skill: deny)' },
-  limit: { en: 'deny', it: 'deny' },
-  skill: { en: 'deny at `gate` and at `warn`', it: 'deny con `gate` e con `warn`' },
-  failclosed: { en: 'deny at `gate` and at `warn`', it: 'deny con `gate` e con `warn`' },
-  secrets: { en: 'deny at `gate` and at `warn`', it: 'deny con `gate` e con `warn`' },
-  'ask-write': { en: 'ask at `gate` and at `warn`', it: 'ask con `gate` e con `warn`' },
-  'ask-connector': { en: 'ask at `gate` and at `warn`; deny under `scale: enterprise` without an approver', it: 'ask con `gate` e con `warn`; deny con `scale: enterprise` senza approvatore' },
-  stop: { en: 'block (strike-check: add context at `warn`)', it: 'block (strike-check: aggiunge contesto con `warn`)' },
-};
-const SWITCH = {
-  'verify-before-claiming': '`verifyOnStop: false`', 'subagent-firewall': '`enforcement: "off"`', 'strike-check': '`lateralStrike: "off"` (default)',
-  secrets: '`secretScan: false`', 'read-before-write': '`readBeforeWrite: false`', 'protected-path': '`protectedPaths: []`', connector: '`connectors.gate: false`',
-  'foundry-config': '`enforcement: "off"`', 'unreadable-input': '`enforcement: "off"`', 'command-too-long': '`enforcement: "off"`',
-};
 const L = {
   en: { summary: 'At a glance', script: 'Hook script', reg: 'Registered on', decision: 'Decision', override: 'Override id', sw: 'Config switch', fires: 'When it fires', example: 'Example', input: 'Input', output: 'Result', miss: 'Does not catch', none: 'none', det: 'Detectors', id: 'Id', pat: 'Pattern', what: 'Matches', exit: 'exit', stderr: 'stderr', stdout: 'stdout', lead: 'Gate', all: 'All gates', desc: (s) => s, ovNote: (o) => `\`${o}\` in \`.foundry/overrides.json\`, with a reason and an expiry date`, evt: 'Event', matcher: 'matcher', timeout: 'Timeout', idx: 'Gate reference', idxDesc: 'One page per Foundry gate: when it fires, what it decides, how to configure or override it, and what it does not catch.', idxIntro: 'Each page below is generated from `hooks.json`, `guard-bash.mjs`, `lib/secrets.mjs` and `gates-prose.mjs` by `site/scripts/gen-gates.mjs`; the example output is captured from the real hook. The concept page [Gates](/foundry/en/concepts/gates/) explains how they fit together.', gate: 'Gate', kind: 'Hook' },
   it: { summary: 'In breve', script: 'Script dell\'hook', reg: 'Registrato su', decision: 'Decisione', override: 'Id di override', sw: 'Chiave di configurazione', fires: 'Quando scatta', example: 'Esempio', input: 'Input', output: 'Risultato', miss: 'Cosa non intercetta', none: 'nessuno', det: 'Rilevatori', id: 'Id', pat: 'Pattern', what: 'Riconosce', exit: 'exit', stderr: 'stderr', stdout: 'stdout', lead: 'Gate', all: 'Tutti i gate', desc: (s) => s, ovNote: (o) => `\`${o}\` in \`.foundry/overrides.json\`, con motivo e data di scadenza`, evt: 'Evento', matcher: 'matcher', timeout: 'Timeout', idx: 'Riferimento dei gate', idxDesc: 'Una pagina per ogni gate di Foundry: quando scatta, cosa decide, come configurarlo o aggirarlo e cosa non intercetta.', idxIntro: 'Ogni pagina qui sotto è generata da `hooks.json`, `guard-bash.mjs`, `lib/secrets.mjs` e `gates-prose.mjs` con `site/scripts/gen-gates.mjs`; l\'output dell\'esempio è catturato dall\'hook reale. La pagina concettuale [Gate](/foundry/it/concepts/gates/) spiega come si compongono.', gate: 'Gate', kind: 'Hook' },
@@ -147,6 +133,8 @@ for (const loc of ['en', 'it']) {
   const dir = path.join(DOCS, loc, 'reference', 'gates');
   emit(path.join(dir, 'index.md'), index(loc));
   for (const [id, g] of Object.entries(GATES)) emit(path.join(dir, `${id}.md`), page(id, g, loc));
+  const limits = path.join(DOCS, loc, 'start', 'limits.md');
+  emit(limits, fillRegion(fs.readFileSync(limits, 'utf8'), limitsRegion(loc, GATES)));
 }
 if (check && stale) { console.error('run: node site/scripts/gen-gates.mjs'); process.exit(1); }
 console.log(check ? 'gates pages are current' : `wrote ${stale} gates page(s)`);
