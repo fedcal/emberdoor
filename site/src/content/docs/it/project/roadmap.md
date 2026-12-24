@@ -27,7 +27,7 @@ Questa pagina è generata da [`ROADMAP.md`](https://github.com/fedcal/emberdoor/
 
 ## Progresso
 
-100 caselle dei criteri di uscita su 1106 sono spuntate (9%).
+110 caselle dei criteri di uscita su 1106 sono spuntate (10%).
 
 Il conteggio segue la regola della roadmap: ogni riga che inizia, dopo spazi facoltativi, con `- [x]` o `- [ ]`, contata sotto il titolo `### 5.n` che la precede. Le caselle dei gate appartengono alla loro sezione, quindi la colonna delle milestone è più bassa di quella delle sezioni.
 
@@ -42,7 +42,7 @@ Il conteggio segue la regola della roadmap: ogni riga che inizia, dopo spazi fac
 | <span lang="en">5.8 Phase 6: Stabilisation</span> | 0 | 5 | 0% | 0 / 5 |
 | <span lang="en">5.9 Track E: real-world evidence (parallel; gates stable promotions and 1.0.0)</span> | 1 | 9 | 11% | — |
 | <span lang="en">5.10 1.0.0: Declare stability</span> | 0 | 6 | 0% | — |
-| <span lang="en">5.13 Track V: market validation (revision 2d; gates Phases 2–5, the standards work and multi-harness breadth)</span> | 8 | 93 | 9% | 8 / 88 |
+| <span lang="en">5.13 Track V: market validation (revision 2d; gates Phases 2–5, the standards work and multi-harness breadth)</span> | 18 | 93 | 19% | 18 / 88 |
 | <span lang="en">5.14 Revision 2e milestones: owned disciplines, evidence and trust (M92–M110)</span> | 18 | 192 | 9% | 18 / 192 |
 | <span lang="en">5.15 Revision 2g milestones: the firm layer and the departments (M111–M134)</span> | 0 | 138 | 0% | 0 / 138 |
 | <span lang="en">5.16 Revision 2i milestones: what the analyses declined, and unattended runs (M135–M136)</span> | 0 | 10 | 0% | 0 / 10 |
@@ -56,7 +56,7 @@ Il conteggio segue la regola della roadmap: ogni riga che inizia, dopo spazi fac
 | <span lang="en">5.24 Revision 2p milestones: the first preview of the application, and what follows it (M175–M178)</span> | 0 | 36 | 0% | 0 / 36 |
 | <span lang="en">5.25 Revision 2p milestones: Emberdoor's own mark, and every detail of an interface (M179–M180)</span> | 0 | 14 | 0% | 0 / 14 |
 | <span lang="en">5.26 Revision 2p milestones: posts, images, video, games, office files, and where Emberdoor works (M181–M186)</span> | 0 | 47 | 0% | 0 / 47 |
-| **Tutta la sezione 5** | **100** | **1106** | **9%** | **94 / 1049** |
+| **Tutta la sezione 5** | **110** | **1106** | **10%** | **104 / 1049** |
 
 ## In lavorazione adesso
 
@@ -234,18 +234,18 @@ L'insieme P0, indicato nei titoli delle milestone: M92–M95, M100.
 
 ### <span lang="en">5.13 Track V: market validation (revision 2d; gates Phases 2–5, the standards work and multi-harness breadth)</span>
 
-10 milestone; 8 caselle su 88 spuntate.
+10 milestone; 18 caselle su 88 spuntate.
 
 | Id | Milestone | Stato | Ordine | Obiettivo | Dipende da | GitHub |
 | --- | --- | --- | --- | --- | --- | --- |
 | <a id="m82"></a>**M82** | <span lang="en">Shell writes judged by the same rules as Write/Edit</span> | in corso, 6 di 7 | lavoro in corso | <span lang="en">the first Track V patch (Q130, answered: it is in the release numbered `0.3.0`, D46)</span> | [M05](#m05) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M82+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m82--shell-writes-judged-by-the-same-rules-as-writeedit--target-the-first-track-v-patch-q130-answered-it-is-in-the-release-numbered-030-d46) |
-| <a id="m83"></a>**M83** | <span lang="en">Rule-enforcement proof</span> | non iniziata, 0 di 9 | lavoro in corso | <span lang="en">the second Track V patch</span> | [M82](#m82) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M83+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m83--rule-enforcement-proof--target-the-second-track-v-patch) |
+| <a id="m83"></a>**M83** | <span lang="en">Rule-enforcement proof</span> | in corso, 1 di 9 | lavoro in corso | <span lang="en">the second Track V patch</span> | [M82](#m82) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M83+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m83--rule-enforcement-proof--target-the-second-track-v-patch) |
 | <a id="m84"></a>**M84** | <span lang="en">Outcome eval at about 50 items, run</span> | non iniziata, 0 di 24 | lavoro in corso | <span lang="en">the third Track V patch</span> | [M82](#m82) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M84+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m84--outcome-eval-at-about-50-items-run--target-the-third-track-v-patch) |
-| <a id="m85"></a>**M85** | <span lang="en">First gate in five minutes, on three operating systems</span> | non iniziata, 0 di 6 | lavoro in corso | <span lang="en">the fourth Track V patch</span> | [M04](#m04) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M85+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m85--first-gate-in-five-minutes-on-three-operating-systems--target-the-fourth-track-v-patch) |
+| <a id="m85"></a>**M85** | <span lang="en">First gate in five minutes, on three operating systems</span> | in corso, 1 di 6 | lavoro in corso | <span lang="en">the fourth Track V patch</span> | [M04](#m04) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M85+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m85--first-gate-in-five-minutes-on-three-operating-systems--target-the-fourth-track-v-patch) |
 | <a id="m86"></a>**M86** | <span lang="en">Thirty-second demo</span> | non iniziata, 0 di 3 | lavoro in corso | <span lang="en">the fifth Track V patch</span> | [M83](#m83), [M85](#m85) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M86+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m86--thirty-second-demo--target-the-fifth-track-v-patch) |
 | <a id="m87"></a>**M87** | <span lang="en">Interview kit and tester kit</span> | in corso, 2 di 4 | lavoro in corso | <span lang="en">the sixth Track V patch</span> | [M85](#m85) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M87+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m87--interview-kit-and-tester-kit--target-the-sixth-track-v-patch) |
-| <a id="m88"></a>**M88** | <span lang="en">Emberdoor's own token overhead, budgeted and measured</span> | non iniziata, 0 di 13 | lavoro in corso | <span lang="en">the seventh Track V patch</span> | [M69](#m69), [M84](#m84) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M88+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m88--emberdoors-own-token-overhead-budgeted-and-measured--target-the-seventh-track-v-patch) |
-| <a id="m89"></a>**M89** | <span lang="en">Published limits</span> | non iniziata, 0 di 7 | lavoro in corso | <span lang="en">the eighth Track V patch</span> | [M82](#m82) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M89+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m89--published-limits--target-the-eighth-track-v-patch) |
+| <a id="m88"></a>**M88** | <span lang="en">Emberdoor's own token overhead, budgeted and measured</span> | in corso, 4 di 13 | lavoro in corso | <span lang="en">the seventh Track V patch</span> | [M69](#m69), [M84](#m84) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M88+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m88--emberdoors-own-token-overhead-budgeted-and-measured--target-the-seventh-track-v-patch) |
+| <a id="m89"></a>**M89** | <span lang="en">Published limits</span> | in corso, 4 di 7 | lavoro in corso | <span lang="en">the eighth Track V patch</span> | [M82](#m82) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M89+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m89--published-limits--target-the-eighth-track-v-patch) |
 | <a id="m90"></a>**M90** | <span lang="en">Home page: the mission leads, the proof follows, every department is shown (D30)</span> | non iniziata, 0 di 8 | lavoro in corso | <span lang="en">the ninth Track V patch</span> | [M82](#m82), [M83](#m83) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M90+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m90--home-page-the-mission-leads-the-proof-follows-every-department-is-shown-d30--target-the-ninth-track-v-patch) |
 | <a id="m91"></a>**M91** | <span lang="en">Launch</span> | non iniziata, 0 di 7 | lavoro in corso | <span lang="en">the tenth Track V patch</span> | [M83](#m83), [M84](#m84), [M85](#m85), [M86](#m86), [M87](#m87), [M88](#m88), [M89](#m89), [M90](#m90), `V1`, `V2`, `V3`, `V5` | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M91+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m91--launch--target-the-tenth-track-v-patch) |
 

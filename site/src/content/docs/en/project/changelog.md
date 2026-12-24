@@ -17,6 +17,18 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
 
 ### Added
 
+- **`emberdoor tokens --budget`: what Emberdoor itself adds to a session, against a ceiling** (M88). Exit 0 within, 1 over,
+  2 when a figure could not be measured; `--enabled` counts only your enabled plugins; the ceilings are `overheadBudget`
+  in `config.json` (5,000 tokens per session, 150 per irrelevant prompt). A CI job runs it. With the 13 plugins of 0.3.4 the
+  per-session figure is about 22,300 tokens, **over** the ceiling, so in CI being over is a warning for now.
+- **"Your first gate" on the quickstart page** (M85): three commands and one prompt that make the completion gate refuse a
+  claim, with its real message. `scripts/quickstart-timing.mjs` times that path too, and with `--marketplace` the two install
+  commands: 7.6 to 8.2 s of commands on macOS, three runs, 2026-12-24. Windows, Linux and a person's own time: not measured.
+- **The Limits page opens with 24 numbered limits, each linked to a test, a file or an issue** (M89), and with the 12
+  requests declined for now. It says that what a repository commits under `.emberdoor/` applies on first open, and that its
+  memory index reaches the model unfiltered. A test counts the limits and their links in both languages.
+- **`evals/rule-enforcement/`** (M83): 32 rules as people write them in `CLAUDE.md`, labelled and frozen, and a runner that counts
+  how many completion claims the gate refuses. No session has been run, so there is no enforcement rate yet.
 - **`emberdoor scan`** (M96, first slice): an offline, read-only scanner that reports what a coding-agent
   configuration lets code do: permission rules and mode, hook and helper commands with the scripts they
   run and who can write them, MCP servers, plugins and marketplaces, and instruction files with hidden
@@ -81,6 +93,10 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
 
 ### Changed
 
+- **Recall on every prompt adds less that is irrelevant.** The `UserPromptSubmit` hook ignores function words (English and
+  Italian), matches a word only from its beginning, and gives less weight to words found in many facts. On this repository
+  (43 facts, 2026-12-24) a prompt no fact answers now adds 100 tokens on average instead of 533, and 38 of 40 questions a
+  fact does answer still find it (36 before). `memory_search` is unchanged.
 - `apply-visual-style` answers a named effect only. "Something modern" now starts with `design-direction`.
   `design-tokens`, `ux-review` and `ux-architect` name the new owners.
 - `design-direction`, `design-palette`, `design-typography`, `check-rendered-page` and `check-claim-sources` name
@@ -90,6 +106,9 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
 
 ### Fixed
 
+- **`emberdoor tokens` counted no plugin in a marketplace install.** It printed `~0 tokens` for the plugin surface, because it
+  looked for the sister plugins inside the version directory. It now also counts names and `when_to_use`, and descriptions
+  written over several lines.
 - **An installed plugin now holds everything its files point to.** Claude Code installs only the folder of
   a plugin, so each one now contains the licence text, and the links in its README and to `AUTHORING.md`
   are full addresses (#386). Commands in agents and skills that worked only inside this repository now
