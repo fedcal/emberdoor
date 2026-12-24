@@ -1,6 +1,6 @@
 ---
 title: Accorgersi di un registro alterato
-description: Concatenare il registro delle azioni, le approvazioni e le ricevute con foundry records, vedere dove la catena si rompe, tenere un'ancora esterna e sapere cosa non dimostra.
+description: Concatenare azioni, approvazioni e ricevute con foundry records, vedere dove la catena si rompe, tenere un'ancora esterna e sapere cosa non dimostra.
 sidebar:
   order: 6
 last_reviewed: "2026-12-24"
