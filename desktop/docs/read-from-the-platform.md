@@ -45,6 +45,13 @@ the others stay.
 
 Every call only reads, so one that is repeated, or stopped halfway, changes nothing on the platform.
 
+## Never seen for real
+
+On 24 December 2026 each question was asked by hand on a public repository, and the answers had the fields that the documentation
+gives. **No deployment was waiting for approval there**, so the question about what waits only ever got an empty list. Who has to approve,
+whether this person may, and a wait for a clock come from GitHub's documentation and from invented answers in the tests. If a real
+answer has another form, the run is not shown and `more` is true. The page says this too, until somebody has seen one.
+
 ## What it does not say
 
 - `none` for an environment means "no deployment under this name". GitHub gives the same empty list for a name it does not know.
