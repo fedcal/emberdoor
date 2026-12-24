@@ -1,5 +1,5 @@
 ---
-title: Passare da Foundry
+title: Se usavi il nome precedente
 description: Foundry ora si chiama Emberdoor. Che cosa eseguire una volta, che cosa continua a funzionare e come portare con te le regole dei permessi.
 sidebar:
   order: 7

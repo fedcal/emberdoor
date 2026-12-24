@@ -1,5 +1,5 @@
 ---
-title: Moving from Foundry
+title: If you used the earlier name
 description: Foundry is now Emberdoor. What to run once, what keeps working as it is, and how to carry your permission rules over.
 sidebar:
   order: 7
