@@ -47,6 +47,7 @@ export async function createCommands(parts, host, load = loadComputer) {
     openPage,
     openClaude: limited(host.openClaude),
     showFile: limited(host.showFile),
+    askToWrite: limited(host.askToWrite),
     project: createProject(limited(host.chooseFolder)),
     /** Opens a page that is on a list of ours; the window sent only its name on that list. */
     async openListed(page) { if (!page) throw new CommandError('unexpected'); await openPage(page); },
