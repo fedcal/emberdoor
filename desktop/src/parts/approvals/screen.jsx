@@ -5,7 +5,7 @@ import { useInterface } from '../../ui/platform.mjs';
 import { ProjectFacts } from './project-facts.jsx';
 
 /** The results the app has a word for. The names of environments, stages and tests are the team's, and shown as they are. */
-const RESULT_TONE = { passed: 'success', failed: 'danger', missing: 'warning' };
+const RESULT_TONE = { passed: 'success', failed: 'danger', missing: 'unmeasured' };
 const hasWord = (result) => Object.hasOwn(RESULT_TONE, result);
 
 /** Asks for a decision. The answer is given in a dialog of the system, never here. */
@@ -56,7 +56,7 @@ function Standing({ item }) {
   );
 }
 
-const DemoMark = () => { const { t } = useInterface(); return <Badge tone="info" data={{ demo: 'true' }}>{t('approvals.demo.badge')}</Badge>; };
+const DemoMark = () => { const { t } = useInterface(); return <Badge tone="demo" data={{ demo: 'true' }}>{t('approvals.demo.badge')}</Badge>; };
 
 function Promotion({ item, demo }) {
   const { t } = useInterface();
@@ -64,7 +64,7 @@ function Promotion({ item, demo }) {
   const Ask = isEnforced(item) ? OnPlatform : Decisions;
   const evidence = item.evidence.map((e) => ({ key: e.kind, content: <Row><Words>{e.kind}</Words><Badge tone={hasWord(e.result) ? RESULT_TONE[e.result] : 'warning'}>{hasWord(e.result) ? t(`evidence.${e.result}`) : e.result}</Badge></Row> }));
   return (
-    <Frame role="article" labelledBy={`title-${item.id}`} raised data={{ promotion: item.id, status: item.status }}>
+    <Frame role="article" labelledBy={`title-${item.id}`} data={{ promotion: item.id, status: item.status }}>
       <Heading level={3} id={`title-${item.id}`} focusable>{t('approvals.promotion', names)}</Heading>
       {demo && <DemoMark />}
       <Standing item={item} />
@@ -87,8 +87,8 @@ function Cycle({ cycle }) {
   const rows = cycle.tasks.map((task) => ({ key: task.id, cells: [`${task.id} ${task.title}`, task.assignee, task.stage] }));
   return (
     <>
-      <Section id="waiting" title={t('approvals.waiting')}>{waiting.length > 0 ? cards(waiting) : <Words>{t('approvals.none')}</Words>}</Section>
-      {decided.length > 0 && <Section id="decided" title={t('approvals.decided')}>{cards(decided)}</Section>}
+      <Section bare id="waiting" title={t('approvals.waiting')}>{waiting.length > 0 ? cards(waiting) : <Words>{t('approvals.none')}</Words>}</Section>
+      {decided.length > 0 && <Section bare id="decided" title={t('approvals.decided')}>{cards(decided)}</Section>}
       <Section id="tasks" title={t('approvals.taskList')}>
         {demo && <DemoMark />}
         <Table labelledBy="tasks" columns={['task', 'assignee', 'stage'].map((k) => t(`approvals.${k}`))} rows={rows} />
@@ -104,7 +104,7 @@ export default function ApprovalsScreen() {
     return (
       <>
         <Heading level={2} id="example" focusable>{t('approvals.example')}</Heading>
-        <Message tone="info">{t('approvals.demo')}</Message>
+        <Message tone="demo">{t('approvals.demo')}</Message>
         <Button id="close-example" onPress={session.closeExample}>{t('approvals.example.close')}</Button>
         <Cycle cycle={cycle} />
       </>

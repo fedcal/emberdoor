@@ -1,14 +1,14 @@
 import { doctorSummary } from '../../core/doctor-output.mjs';
 import { PRODUCT } from '../../core/identity.mjs';
 import { isWorking } from '../../core/session.mjs';
-import { Badge, Button, Code, Facts, Frame, Heading, List, Message, Row, Section, Stack, Words } from '../../ui/kit.jsx';
+import { Badge, Button, Code, Facts, Frame, Heading, List, Message, Row, Section, Stack, Tiles, Words } from '../../ui/kit.jsx';
 import { useInterface } from '../../ui/platform.mjs';
 
 const STATE_TONE = { found: 'success', old: 'warning', absent: 'warning', unknown: 'neutral' };
-/** The name this repository gives its marketplace. Anybody can use the same name, so it is a hint and no proof. */
+/** What needs the person first. */
 const FIRST = ['fail', 'cnm', 'note', 'ok'];
-const VERDICT_TONE = { passed: 'success', failed: 'danger', 'not-measured': 'warning', unreadable: 'warning', 'not-run': 'neutral' };
-const CHECK_TONE = { ok: 'success', fail: 'danger', cnm: 'warning', note: 'info' };
+const VERDICT_TONE = { passed: 'success', failed: 'danger', 'not-measured': 'unmeasured', unreadable: 'warning', 'not-run': 'neutral' };
+const CHECK_TONE = { ok: 'success', fail: 'danger', cnm: 'unmeasured', note: 'info' };
 
 function Program({ name, found, children }) {
   const { t } = useInterface();
@@ -16,11 +16,12 @@ function Program({ name, found, children }) {
   const cannotAsk = found.reason === 'cannot-ask' ? 'cannot-ask' : found.state;
   const help = found.state === 'found' ? off && t('project.foundry.disabled') : t(`project.${name}.${cannotAsk}`);
   return (
-    <Frame role="listitem" raised card space="tight" data={{ program: name, state: found.state }}>
+    <Frame role="listitem" well card space="tight" data={{ program: name, state: found.state }}>
       <Heading level={3}>{t(`project.${name}`)}</Heading>
       <Row><Badge tone={STATE_TONE[found.state]}>{t(`project.state.${found.state}`)}</Badge>{found.version && <Words>{t('project.version', { version: found.version })}</Words>}</Row>
       {help && <Words quiet>{help}</Words>}
       {found.marketplace && <Words quiet>{t('project.foundry.marketplace', { marketplace: found.marketplace })}</Words>}
+      {/* Anybody can give a marketplace the usual name, so this is a hint and no proof. */}
       {found.marketplace && found.marketplace !== PRODUCT.marketplace && <Message tone="warning">{t('project.foundry.other-marketplace')}</Message>}
       {children}
     </Frame>
@@ -33,13 +34,13 @@ function Programs() {
   if (!programs) return isWorking(state, 'project.inspect') ? <Words quiet>{t('project.looking')}</Words> : <Button id="look-again" starts="project.inspect" onPress={session.look}>{t('project.look')}</Button>;
   return (
     <>
-      <Stack role="list" space="cards">
+      <Tiles role="list">
         <Program name="claude" found={programs.claude}>
           {programs.claude.state === 'found' && <Button id="start-claude" starts="project.startClaude" onPress={session.openClaude}>{t('project.claude.start')}</Button>}
         </Program>
         <Program name="foundry" found={programs.foundry} />
         <Program name="node" found={programs.node} />
-      </Stack>
+      </Tiles>
       <Button id="look-again" starts="project.inspect" onPress={session.look}>{t('project.look')}</Button>
     </>
   );
@@ -66,8 +67,7 @@ export default function ProjectScreen() {
   if (!project) return <><Words>{t('project.none')}</Words>{choose}</>;
   return (
     <>
-      <Facts pairs={[[t('project.folder'), <><Words strong>{project.name}</Words><Words quiet>{project.path}</Words></>]]} />
-      {choose}
+      <Frame><Facts pairs={[[t('project.folder'), <><Words strong>{project.name}</Words><Words quiet>{project.path}</Words></>]]} />{choose}</Frame>
       <Section id="installed" title={t('project.installed')}><Programs /></Section>
       <Section id="doctor" title={t('doctor.title')}>
         <Words quiet>{t('doctor.explain')}</Words>

@@ -47,7 +47,8 @@ function actions(kit) {
 }
 
 export default definePart({
-  id: 'config', place: 'main', words, screen: () => import('./screen.jsx'), actions,
+  id: 'config', place: 'main', words, screen: () => import('./screen.jsx'),
+  icon: 'M6 3h9l4 4v14H6zM15 3v4h4M9 12h7M9 16h7', actions,
   commands: ['config.load', 'config.save', 'limits.read', 'limits.open'],
   state: { limits: [] },
   perProject: { draft: null, saved: null, unsaved: false, errors: [] },

@@ -1,32 +1,32 @@
-/** What is around every page: the header with the choices and the pages, the foot, and the line that says what is going on. */
-import { useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
-import { LANGUAGES, THEMES } from '../core/preferences.mjs';
+/** What is around every page: the light behind it, the navigation, the title, the notice and the foot. */
+import { useEffect, useState } from 'react';
+import { Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import { inPlace } from '../core/part.mjs';
-import { languageName } from '../locales/index.mjs';
-import { Button, Heading, Words } from './kit.jsx';
+import { Button } from './controls.jsx';
+import { Navigation, waitingIn } from './navigation.jsx';
 import { useInterface } from './platform.mjs';
-import { styles } from './theme.mjs';
+import { Heading, Words } from './text.jsx';
+import { placeLight } from './theme.mjs';
 
-
-function SkipLink() {
-  const { t, session, colour } = useInterface();
-  const [shown, setShown] = useState(false);
+/** The field of light. The copper one is lit only while something waits for the person. */
+function Field() {
+  const { platform, state, parts, lights, styles } = useInterface();
+  const size = useWindowDimensions();
+  const calls = waitingIn(parts, state) > 0;
   return (
-    <Pressable role="link" id="skip" onPress={() => session.moveTo('title')} onFocus={() => setShown(true)} onBlur={() => setShown(false)}
-      style={[styles.skip, shown && styles.skipShown, { backgroundColor: colour('surface-raised') }]}>
-      <Text style={[styles.skipText, { color: colour('text-link') }]}>{t('app.skip')}</Text>
-    </Pressable>
+    <View aria-hidden style={styles.lights}>
+      {lights.map(({ kind, colour, light }, i) => (kind !== 'calling' || calls) && <platform.Light key={i} colour={colour} place={placeLight(light, size)} />)}
+    </View>
   );
 }
 
-function Preference({ name, options }) {
-  const { t, session, state, platform, colour } = useInterface();
+function SkipLink() {
+  const { t, session, colour, styles } = useInterface();
+  const [shown, setShown] = useState(false);
   return (
-    <View style={styles.choice}>
-      <Words id={`${name}-label`} label>{t(`app.${name}`)}</Words>
-      <platform.Select id={name} labelledBy={`${name}-label`} value={state.settings[name]} options={options} onChange={(value) => session.changeSetting(name, value)} colour={colour} />
-    </View>
+    <Pressable role="link" id="skip" onPress={() => session.moveTo('title')} onFocus={() => setShown(true)} onBlur={() => setShown(false)} style={[styles.skip, shown && styles.skipShown]}>
+      <Text style={[styles.label, styles.underlined, { color: colour('text-link') }]}>{t('app.skip')}</Text>
+    </Pressable>
   );
 }
 
@@ -36,61 +36,60 @@ export function Pieces({ place }) {
   return inPlace(parts, place).map((id) => { const Piece = screens[id]; return <Piece key={id} />; });
 }
 
-function Pages({ place, label }) {
-  const { t, session, state, parts } = useInterface();
-  const page = (view) => <Button key={view} id={`view-${view}`} tab meaning={{ current: view === state.view }} onPress={() => session.show(view)}>{t(`${view}.view`)}</Button>;
-  return <View role="navigation" aria-label={label} style={styles.nav}>{inPlace(parts, place).map(page)}</View>;
+/** A control of the foot: a line of text that is pressed. */
+export function FootButton({ children, id, name, onPress }) {
+  const { colour, styles } = useInterface();
+  const [over, setOver] = useState(false);
+  return (
+    <Pressable role="button" id={id} aria-label={name} onPress={onPress} onHoverIn={() => setOver(true)} onHoverOut={() => setOver(false)} style={[styles.footButton, over && styles.footOver]}>
+      <Text style={[styles.text, styles.small, { color: colour('text-default') }]}>{children}</Text>
+    </Pressable>
+  );
 }
 
-function Header() {
-  const { t, colour } = useInterface();
+function Foot() {
+  const { t, session, state, styles } = useInterface();
   return (
-    <View role="banner" style={[styles.header, { backgroundColor: colour('surface-sunken'), borderBottomColor: colour('border-default') }]}>
-      <View style={styles.bar}>
-        <Words strong>{t('app.name')}</Words>
-        <View style={styles.choices}>
-          <Preference name="language" options={LANGUAGES.map((value) => ({ value, language: value, text: languageName(value) }))} />
-          <Preference name="theme" options={THEMES.map((value) => ({ value, text: t(`app.theme.${value}`) }))} />
-        </View>
+    <View role="contentinfo" id="foot" style={styles.foot}>
+      <View style={styles.footSide}><Pieces place="foot" /></View>
+      <View style={styles.footSide}>
+        {state.version !== '' && <Words small>{t('app.version', { version: state.version })}</Words>}
+        <FootButton id="author" onPress={() => session.openAddress('author')}>{t('about.author')}</FootButton>
       </View>
-      <Pages place="main" label={t('app.views')} />
     </View>
   );
 }
 
-function Footer() {
-  const { t, session, colour } = useInterface();
+/** Always there, and empty when there is nothing to say: a reader announces a change, not a new element. It stays until it is closed. */
+function Notice() {
+  const { t, session, state: { status }, styles } = useInterface();
   return (
-    <View role="contentinfo" style={[styles.footer, { backgroundColor: colour('surface-sunken'), borderTopColor: colour('border-default') }]}>
-      <Pages place="more" label={t('app.more')} />
-      <Pieces place="foot" />
-      <Button id="author" onPress={() => session.openAddress('author')}>{t('about.author')}</Button>
+    <View style={[styles.notice, status && styles.noticeShown]}>
+      <View role="status" id="status" aria-live="polite" style={styles.noticeWords}>{status && <Words free>{t(status.key, status.values)}</Words>}</View>
+      {status && !status.waiting && <Button id="close-notice" onPress={() => session.closeNotice()}>{t('app.close')}</Button>}
     </View>
   );
 }
 
-/** Always there, and empty when there is nothing to say: a reader announces a change, not a new element. */
-function StatusLine() {
-  const { t, state: { status }, colour } = useInterface();
-  const look = status && [styles.statusShown, { backgroundColor: colour('surface-overlay'), borderTopColor: colour('border-strong') }];
-  return <View role="status" id="status" aria-live="polite" style={[styles.status, look]}>{status && <Words>{t(status.key, status.values)}</Words>}</View>;
-}
-
-/** The status line is beside the part that scrolls, so it covers nothing. */
-export function PageFrame({ title, children }) {
-  const { platform, state, colour } = useInterface();
+/** Nothing covers the page: the notice and the foot are under what scrolls, and the navigation beside it. */
+export function PageFrame({ title, lead, children }) {
+  const { platform, state, moves, styles } = useInterface();
+  useEffect(() => { if (moves) platform.enter('content'); }, [platform, moves, state.view]);
   return (
-    <View style={[styles.window, { backgroundColor: colour('surface-default') }]}>
-      <ScrollView id="page" aria-busy={state.busy} style={styles.page} contentContainerStyle={styles.pageBody} {...platform.semantics({ focusable: true })}>
-        <SkipLink />
-        <Header />
-        <View role="main" style={styles.main}>
-          <Heading level={1} id="title" focusable>{title}</Heading>
-          {children}
-        </View>
-        <Footer />
-      </ScrollView>
-      <StatusLine />
+    <View style={styles.window}>
+      <Field />
+      <SkipLink />
+      <View style={styles.body}>
+        <Navigation />
+        <ScrollView id="page" aria-busy={state.busy} style={styles.page} contentContainerStyle={styles.pageBody} {...platform.semantics({ focusable: true })}>
+          <View role="main" id="content" style={styles.content}>
+            <View style={styles.headWords}><Heading level={1} id="title" focusable>{title}</Heading>{lead && <Words quiet>{lead}</Words>}</View>
+            {children}
+          </View>
+        </ScrollView>
+      </View>
+      <Notice />
+      <Foot />
     </View>
   );
 }

@@ -1,6 +1,5 @@
 import { PAGE_IDS } from '../../core/about.mjs';
-import { Button, Code, Facts, List, Section, Words } from '../../ui/kit.jsx';
-import { Pieces } from '../../ui/frame.jsx';
+import { Button, Code, Facts, List, Panel, Panels, Pieces, Section, Words } from '../../ui/kit.jsx';
 import { useInterface } from '../../ui/platform.mjs';
 
 /** What the app did, kept on this computer only: how each operation ended, and nothing about the project. */
@@ -23,23 +22,28 @@ function Log() {
 export default function AboutScreen() {
   const { t, session, state: { about, version, openNotices } } = useInterface();
   return (
-    <>
-      <Words strong>{t('app.line')}</Words>
-      <Words>{t('about.independent')}</Words>
-      <Facts pairs={[[t('about.version'), version], [t('about.licence'), t('about.licence.name')]]} />
-      <Section id="links" title={t('about.links')}>
-        <Words quiet>{t('about.links.explain')}</Words>
-        {PAGE_IDS.map((id) => <Button key={id} id={`about-${id}`} onPress={() => session.openAddress(id)}>{t(`about.${id}`)}</Button>)}
-        <Button id="about-contributors" onPress={() => session.show('contributors')}>{t('about.contributors')}</Button>
-      </Section>
-      <Section id="notices" title={t('about.notices')}>
-        <Words>{t('about.notices.explain')}</Words>
-        {about && <Button id="toggle-notices" expanded={openNotices} onPress={session.toggleNotices}>{t(openNotices ? 'about.notices.hide' : 'about.notices.show')}</Button>}
-        {!about && <Words>{t('about.notices.missing')}</Words>}
-        {about && openNotices && <Code framed>{about.notices}</Code>}
-      </Section>
-      <Pieces place="about" />
-      <Log />
-    </>
+    <Panels>
+      <Panel as="main">
+        <Section id="links" title={t('about.links')}>
+          <Words quiet>{t('about.links.explain')}</Words>
+          {PAGE_IDS.map((id) => <Button key={id} id={`about-${id}`} onPress={() => session.openAddress(id)}>{t(`about.${id}`)}</Button>)}
+          <Button id="about-contributors" onPress={() => session.show('contributors')}>{t('about.contributors')}</Button>
+        </Section>
+        <Section id="notices" title={t('about.notices')}>
+          <Words>{t('about.notices.explain')}</Words>
+          {about && <Button id="toggle-notices" expanded={openNotices} onPress={session.toggleNotices}>{t(openNotices ? 'about.notices.hide' : 'about.notices.show')}</Button>}
+          {!about && <Words>{t('about.notices.missing')}</Words>}
+          {about && openNotices && <Code framed>{about.notices}</Code>}
+        </Section>
+        <Log />
+      </Panel>
+      <Panel as="side">
+        <Section id="facts" title={t('about.facts')}>
+          <Facts pairs={[[t('about.version'), version], [t('about.licence'), t('about.licence.name')]]} />
+          <Words>{t('about.independent')}</Words>
+        </Section>
+        <Pieces place="about" />
+      </Panel>
+    </Panels>
   );
 }

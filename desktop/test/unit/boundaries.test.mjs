@@ -118,13 +118,15 @@ test('a file has at most 400 lines and a function at most 50', () => {
 
 test('how things look is in the theme only: a new design changes no screen and no logic', () => {
   const NUMBER = /\b(?:gap|margin\w*|padding\w*|\w*[wW]idth|\w*[hH]eight|fontSize|borderRadius|flex\w*|top|left):\s*['\d-]|#[0-9a-f]{3,8}\b/;
+  /** The tokens, and the two files that make styles out of them. */
+  const LOOK = ['palette.mjs', 'aspect.mjs', 'look.mjs', 'layout.mjs', 'theme.mjs', 'theme-styles.mjs'];
   assert.match("style={{ width: '100%' }}", NUMBER);
   for (const file of [...sources(path.join(APP, 'src', 'ui')), ...PARTS_OF_APP().filter((f) => f.endsWith('.jsx'))]) {
     const name = path.basename(file);
     const text = withoutComments(readFileSync(file, 'utf8'));
-    if (!['theme.mjs', 'colours.mjs'].includes(name)) assert.doesNotMatch(text, NUMBER, name);
+    if (!LOOK.includes(name)) assert.doesNotMatch(text, NUMBER, name);
     if (name === 'app.jsx' || file.includes(`${path.sep}parts${path.sep}`)) assert.doesNotMatch(text, /\bstyles?\b|\bcolour\(/, name);
-    if (name !== 'theme.mjs') assert.doesNotMatch(text, /StyleSheet|colours\.mjs/, name);
+    if (!LOOK.includes(name)) assert.doesNotMatch(text, /StyleSheet|palette\.mjs|aspect\.mjs|layout\.mjs/, name);
   }
 });
 

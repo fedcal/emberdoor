@@ -4,7 +4,7 @@
  * test/unit/identity.test.mjs refuses them written by hand anywhere else.
  *
  * `id` does not follow the name: it names the bundle and the folder with the person's data, and stays from the
- * first release on. The line under the name is the text `app.line`.
+ * first release on.
  */
 export const APP = Object.freeze({ name: 'Emberdoor', slug: 'emberdoor', file: 'Emberdoor', id: 'dev.federicocalo.emberdoor' });
 

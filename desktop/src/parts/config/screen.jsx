@@ -2,7 +2,7 @@ import { STORES } from '../../core/credential-stores.mjs';
 import { PLATFORMS } from '../../core/platforms.mjs';
 import { valueAt } from '../../core/at.mjs';
 import { namesOthers } from '../../core/config.mjs';
-import { Button, Choice, Field, Frame, Heading, InnerLink, List, Message, Problem, Section, Stack, Words } from '../../ui/kit.jsx';
+import { Button, Choice, Field, Frame, Heading, Link, List, Message, Problem, Section, Stack, Words } from '../../ui/kit.jsx';
 import { useInterface } from '../../ui/platform.mjs';
 
 /** The words for a field, by its dotted name: one of a list says which, and a credential says whose. */
@@ -117,7 +117,7 @@ function Limits() {
 /** Every problem in one place, each a link to its field (WCAG 2.2 SC 3.3.1). */
 function ErrorSummary() {
   const { t, session, state } = useInterface();
-  const item = ({ field, code }) => ({ key: field, content: <InnerLink tone="danger" onPress={() => session.moveTo(field)}>{`${labelOf(t, field)}: ${t(`invalid.${code}`)}`}</InnerLink> });
+  const item = ({ field, code }) => ({ key: field, content: <Link tone="danger" onPress={() => session.moveTo(field)}>{`${labelOf(t, field)}: ${t(`invalid.${code}`)}`}</Link> });
   return (
     <Message id="config-errors" tone="danger" role="group" labelledBy="config-errors-title" focusable
       body={<><Words id="config-errors-title" tone="danger" label>{t('config.errors', { count: state.errors.length })}</Words><List items={state.errors.map(item)} /></>} />

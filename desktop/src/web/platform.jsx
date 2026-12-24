@@ -3,8 +3,8 @@
  * files of this folder know the DOM. See src/ui/platform.mjs for what each part has to do.
  */
 import { useSyncExternalStore } from 'react';
-
-const MORE_CONTRAST = window.matchMedia('(prefers-contrast: more)');
+import { ENTRANCE } from '../ui/aspect.mjs';
+import { MOTION } from '../ui/look.mjs';
 
 const semantics = ({ level, describedBy, invalid, required, current, controls, language, focusable, working, data }) => ({
   'aria-level': level,
@@ -20,27 +20,52 @@ const semantics = ({ level, describedBy, invalid, required, current, controls, l
   dataSet: data,
 });
 
-/** React Native has no list of choices, so each platform brings its own: here, the browser's. */
-function Select({ id, labelledBy, describedBy, value, options, onChange, colour }) {
-  const look = { color: colour('text-default'), backgroundColor: colour('surface-raised'), borderColor: colour('border-strong') };
+/** React Native has no list of choices, so each platform brings its own: here the browser's, with the look of base.css. */
+function Select({ id, labelledBy, describedBy, invalid, value, options, onChange }) {
   return (
-    <select id={id} aria-labelledby={labelledBy} aria-describedby={describedBy} aria-invalid={describedBy ? true : undefined} value={value} style={look} onChange={(event) => onChange(event.target.value)}>
+    <select id={id} aria-labelledby={labelledBy} aria-describedby={describedBy} aria-invalid={invalid || undefined} value={value} onChange={(event) => onChange(event.target.value)}>
       {options.map((option) => <option key={option.value} value={option.value} lang={option.language}>{option.text}</option>)}
     </select>
   );
 }
 
-function describe({ title, language, theme, colour }) {
+/** It lies over the whole choice and is not seen: the mouse, the arrows and the reader meet the browser's own control. */
+const Radio = ({ id, group, label, language, checked, onPick }) => <input type="radio" id={id} name={group} aria-label={label} lang={language} checked={checked} onChange={onPick} />;
+
+const Icon = ({ path, colour, size }) => (
+  <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke={colour} strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false"><path d={path} /></svg>
+);
+
+const Light = ({ colour, place }) => <div style={{ position: 'absolute', ...place, backgroundImage: `radial-gradient(closest-side, ${colour}, transparent)` }} />;
+
+/** Each sheet comes up a little after the one before. It moves and does not fade, so its text can be read at every moment. */
+function enter(id) {
+  [...(document.getElementById(id)?.children ?? [])].slice(0, ENTRANCE.most).forEach((sheet, i) => {
+    sheet.animate([{ transform: `translateY(${ENTRANCE.rise}px)` }, { transform: 'none' }], { duration: ENTRANCE.time, delay: i * ENTRANCE.step, easing: `cubic-bezier(${MOTION.curve.join()})`, fill: 'backwards' });
+  });
+}
+
+const nameOf = (key) => `--${key.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}`;
+
+function describe({ title, language, theme, surround }) {
   const root = document.documentElement;
   document.title = title;
   root.lang = language;
   if (theme === 'system') root.removeAttribute('data-theme');
   else root.setAttribute('data-theme', theme);
-  root.style.setProperty('--focus-ring', colour('focus-ring'));
-  root.style.setProperty('--page', colour('surface-default'));
+  for (const [key, value] of Object.entries(surround)) root.style.setProperty(nameOf(key), typeof value === 'number' ? `${value}px` : value);
 }
 
-const watchContrast = (listener) => { MORE_CONTRAST.addEventListener('change', listener); return () => MORE_CONTRAST.removeEventListener('change', listener); };
+const LESS = Object.freeze({ contrast: '(prefers-contrast: more)', transparency: '(prefers-reduced-transparency: reduce)', motion: '(prefers-reduced-motion: reduce)' });
+const asked = Object.entries(LESS).map(([name, query]) => [name, window.matchMedia(query)]);
+const read = () => Object.freeze(Object.fromEntries(asked.map(([name, query]) => [name, query.matches])));
+let less = read();
+/** The same object until something changes: React compares it. */
+function watch(listener) {
+  const changed = () => { less = read(); listener(); };
+  for (const [, query] of asked) query.addEventListener('change', changed);
+  return () => { for (const [, query] of asked) query.removeEventListener('change', changed); };
+}
 
 export const platform = Object.freeze({
   ask: (command, input) => window.foundry.ask(command, input),
@@ -48,7 +73,12 @@ export const platform = Object.freeze({
   semantics,
   focus: (id) => document.getElementById(id)?.focus(),
   Select,
+  Radio,
+  Icon,
+  Light,
+  glass: (blur) => (blur > 0 ? { backdropFilter: `blur(${blur}px)` } : null),
+  enter,
   describe,
-  useMoreContrast: () => useSyncExternalStore(watchContrast, () => MORE_CONTRAST.matches),
+  useLess: () => useSyncExternalStore(watch, () => less),
   monospace: 'ui-monospace, Menlo, Consolas, monospace',
 });

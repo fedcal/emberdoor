@@ -6,6 +6,7 @@ const look = (kit) => kit.act('project.inspect', undefined, (programs) => kit.ch
 
 export default definePart({
   id: 'project', place: 'main', words, screen: () => import('./screen.jsx'),
+  icon: 'M4 11l8-7 8 7v9H4zM10 20v-6h4v6',
   commands: ['project.choose', 'project.inspect', 'project.doctor', 'project.startClaude'],
   perProject: { programs: null, doctor: null, leaving: false },
   async onProject(kit, _project, here) {

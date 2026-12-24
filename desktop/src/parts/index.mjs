@@ -8,9 +8,10 @@ import connect from './connect/part.mjs';
 import contributors from './contributors/part.mjs';
 import delivery from './delivery/part.mjs';
 import project from './project/part.mjs';
+import settings from './settings/part.mjs';
 
-export const PARTS = Object.freeze([app, delivery, project, connect, config, approvals, contributors, about]);
+export const PARTS = Object.freeze([app, delivery, project, approvals, connect, config, settings, contributors, about]);
 
 export const VIEWS = Object.freeze(inPlace(PARTS, 'main'));
-/** Pages about the app itself, reached from the foot of the page. */
+/** Pages about the app itself, in a group of their own in the navigation. */
 export const MORE_VIEWS = Object.freeze(inPlace(PARTS, 'more'));

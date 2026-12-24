@@ -50,7 +50,7 @@ as it is, then drives the same `app.asar` with the Electron it was built from.
 | `src/core` | the rules, and the lists of platforms, places for credentials, languages and guides | nothing outside itself |
 | `src/locales` | the shared texts, in English and Italian, and those of the parts put together | `core`, `parts` |
 | `src/services` | what the app remembers, behind one port | `core` |
-| `src/ui` | the screens, in React Native. All of the look is in `theme.mjs`, `colours.mjs` and `kit.jsx` | `core`, `locales` |
+| `src/ui` | the screens, in React Native. The look is in the tokens (`palette.mjs`, `aspect.mjs`, `look.mjs`, `layout.mjs`) and in `theme.mjs`, which makes styles of them; `kit.jsx` has the components | `core`, `locales` |
 | `src/web` | the adapter that shows the screens in the window | `ui`, `core` |
 | `src/computer` | files and programs of this computer | `core`, Node.js |
 | `src/main` | Electron: the window, the system dialogs, the list of commands | all but the screens |

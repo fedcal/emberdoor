@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { emptyConfig } from '../../src/core/config.mjs';
 import { replaceAt, valueAt } from '../../src/core/at.mjs';
 import { definePart } from '../../src/core/part.mjs';
+import { defaultPreferences } from '../../src/core/preferences.mjs';
 import { createSession, isWorking } from '../../src/core/session.mjs';
 import { connect } from '../../src/main/wiring.mjs';
 import { strictTranslator } from '../strict-texts.mjs';
@@ -187,7 +188,7 @@ test('what is typed while a save is going on is still to be saved', async () => 
 test('two quick choices are both kept', async () => {
   const { session, state } = setup({ 'settings.change': (s) => s });
   await Promise.all([session.changeSetting('language', 'it'), session.changeSetting('theme', 'dark')]);
-  assert.deepEqual(state().settings, { language: 'it', theme: 'dark' });
+  assert.deepEqual(state().settings, { ...defaultPreferences('it'), theme: 'dark' });
 });
 
 /** A part that nobody else knows: what it adds is in its own declaration. */
@@ -217,7 +218,7 @@ test('a part adds its state, its actions and its news, and hears what has change
 test('two parts cannot have the same name for something, and a part has to be whole', () => {
   assert.throws(() => setup({}, [...PARTS, invented({ state: { cycle: 1 } })]), /same state: cycle/);
   assert.throws(() => setup({}, [...PARTS, invented({ actions: () => ({ save() {} }) })]), /same action: save/);
-  for (const wrong of [{ id: 'Not a name' }, { place: 'main' }, { screen: () => {} }, { place: 'ceiling', screen: () => {} }, { quiet: ['x.y'] }]) assert.throws(() => invented(wrong), /the part /, JSON.stringify(wrong));
+  for (const wrong of [{ id: 'Not a name' }, { place: 'main' }, { place: 'main', screen: () => {} }, { place: 'foot', icon: 'M0 0', screen: () => {} }, { screen: () => {} }, { place: 'ceiling', screen: () => {} }, { quiet: ['x.y'] }]) assert.throws(() => invented(wrong), /the part /, JSON.stringify(wrong));
 });
 
 test('an answer that is not about the project is kept when another project is opened meanwhile', async () => {
@@ -243,7 +244,7 @@ test('news that comes while the same thing is being read is read after it, not r
     'app.state': async () => ({ settings: { language: 'en', theme: 'system' }, person: 'maria', version: '0.0.0', project: null }),
   } });
   const heard = new Map();
-  const session = createSession({ parts: [definePart({ id: 'page', place: 'main', screen: () => {} }), part], ask: (name, input) => handlers.get(name)({}, input), listen: (name, hear) => heard.set(name, hear) });
+  const session = createSession({ parts: [definePart({ id: 'page', place: 'main', icon: 'M0 0', screen: () => {} }), part], ask: (name, input) => handlers.get(name)({}, input), listen: (name, hear) => heard.set(name, hear) });
   const started = session.start();
   await new Promise(setImmediate);
   count = 2;

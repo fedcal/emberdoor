@@ -5,7 +5,7 @@ import { PAGE_IDS } from '../../src/core/about.mjs';
 import { emptyConfig } from '../../src/core/config.mjs';
 import { STORES } from '../../src/core/credential-stores.mjs';
 import { KINDS, PLATFORMS } from '../../src/core/platforms.mjs';
-import { LANGUAGES, THEMES } from '../../src/core/preferences.mjs';
+import { LANGUAGES, CHOICES } from '../../src/core/preferences.mjs';
 import { PLATFORM_LIMITS } from '../../src/core/platform-limits.mjs';
 import { commandsOf } from '../../src/core/part.mjs';
 import { languageName, TEXTS, translator } from '../../src/locales/index.mjs';
@@ -51,7 +51,7 @@ test('every key the app uses exists', () => {
   const items = ['name', 'url', 'needsApproval', 'credential', 'earlier'].map((part) => `config.environments.${part}`);
   const hints = PLATFORMS.flatMap(({ fields: all }) => all.flatMap(({ hint }) => hint ?? []));
   const notes = commands.filter((name) => name !== 'log.clear').map((name) => `log.${name}`);
-  for (const key of [...lists, ...items, ...hints, ...notes, 'config.approvers.name', 'config.approvers.contact', 'config.approval.yes', 'config.approval.no', ...PAGE_IDS.map((id) => `about.${id}`), ...THEMES.map((name) => `app.theme.${name}`)]) used.add(key);
+  for (const key of [...lists, ...items, ...hints, ...notes, 'config.approvers.name', 'config.approvers.contact', 'config.approval.yes', 'config.approval.no', ...PAGE_IDS.map((id) => `about.${id}`), ...Object.entries(CHOICES).flatMap(([name, all]) => [`settings.${name}`, ...(name === 'language' ? [] : all.map((one) => `settings.${name}.${one}`))]), 'settings.density.hint', 'settings.transparency.hint', 'app.group.main', 'app.group.more']) used.add(key);
   // Commands are named in the code too, and look like keys.
   assert.deepEqual([...used].filter((key) => !(key in en) && !commands.includes(key)), []);
 });

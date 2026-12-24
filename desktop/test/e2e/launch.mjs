@@ -33,6 +33,22 @@ async function writeClaude(bin, home, installed, version) {
   await chmod(program, 0o755);
 }
 
+/** Goes to a page as a person does: in a narrow window the pages are behind a button. */
+export async function goTo(page, view) {
+  const menu = page.locator('#open-menu');
+  if (await menu.count()) await menu.click();
+  await page.locator(`#view-${view}`).click();
+}
+
+/** A home that was used before may have another language. */
+async function useEnglish(page) {
+  if ((await page.locator('html').getAttribute('lang')) === 'en') return;
+  await goTo(page, 'settings');
+  await page.locator('#language-en').click();
+  await page.locator('html[lang=en]').waitFor();
+  await goTo(page, 'project');
+}
+
 /**
  * `code` is what Electron runs: this folder, or the archive of a finished build. `again` is the home of an app
  * that was stopped, to start it a second time. No window is shown (test/quiet) unless `shown` asks for it: a
@@ -55,7 +71,7 @@ export async function launch({ claude = true, code = APP, foundry = '99.0.0', ag
   await app.evaluate(({ shell }) => { globalThis.opened = []; shell.openExternal = async (url) => { globalThis.opened.push(url); }; });
   const page = await app.firstWindow();
   await page.locator('h1').waitFor();
-  if ((await page.locator('#language').inputValue()) !== 'en') await page.locator('#language').selectOption('en');
+  await useEnglish(page);
 
   const script = (code) => app.evaluate(({ BrowserWindow }, text) => BrowserWindow.getAllWindows()[0].webContents.executeJavaScript(text), code);
   return {

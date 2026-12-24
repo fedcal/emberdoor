@@ -12,6 +12,7 @@ import { emptyConfig } from '../../src/core/config.mjs';
 import { readContributors } from '../../src/core/contributors.mjs';
 import { guidesFor, readGuides } from '../../src/core/guides.mjs';
 import { PLATFORM_LIMITS } from '../../src/core/platform-limits.mjs';
+import { CHOICES, defaultPreferences } from '../../src/core/preferences.mjs';
 import { createSession } from '../../src/core/session.mjs';
 import { MORE_VIEWS, PARTS, VIEWS } from '../../src/parts/index.mjs';
 import { TEXTS } from '../../src/locales/index.mjs';
@@ -34,7 +35,7 @@ after(() => rm(directory, { recursive: true, force: true }));
 const cycle = createDemoCycle();
 const found = { state: 'found', version: '1.0', enabled: true };
 const ANSWERS = {
-  'app.state': { settings: { language: 'en', theme: 'system' }, person: 'maria', project: null }, 'limits.read': PLATFORM_LIMITS, 'guides.read': guides, 'about.read': { notices: 'MIT' }, 'log.read': [{ at: '2026-12-24T10:00:00.000Z', operation: 'project.doctor', outcome: 'refused', reason: 'too-old' }], 'contributors.read': readContributors(JSON.parse(await readFile(at('../../src/data/contributors.fixture.json'), 'utf8'))),
+  'app.state': { settings: defaultPreferences('en'), person: 'maria', version: '0.0.0', project: null }, 'limits.read': PLATFORM_LIMITS, 'guides.read': guides, 'about.read': { notices: 'MIT' }, 'log.read': [{ at: '2026-12-24T10:00:00.000Z', operation: 'project.doctor', outcome: 'refused', reason: 'too-old' }], 'contributors.read': readContributors(JSON.parse(await readFile(at('../../src/data/contributors.fixture.json'), 'utf8'))),
   'cycle.read': cycle.read(), 'delivery.read': readDelivery(await readFile(at('../delivery.fixture.json'), 'utf8')), 'project.choose': { name: 'payments', path: '/work/payments' }, 'config.load': { state: 'unreadable', config: { ...emptyConfig(), approvers: [{ name: '', contact: '' }] } },
   'project.inspect': { claude: found, foundry: { state: 'found', enabled: false }, node: { state: 'absent' } },
   'project.doctor': { verdict: 'failed', checks: [{ status: 'fail', label: 'one', detail: 'more' }], unparsed: ['odd'] },
@@ -80,7 +81,7 @@ test('every screen can be drawn with React Native alone, empty and full, in both
   session.toggleNotices();
   for (const view of MORE_VIEWS) { await session.show(view); italian[view] = drawing.draw(session, ask); }
   assert.match(italian.contributors, /persone sono inventate[\s\S]*Ha creato Foundry[\s\S]*codice, documentazione[\s\S]*Example Person/);
-  assert.match(italian.about, /Non è affiliato ad Anthropic[\s\S]*Creata da federicocalo\.dev[\s\S]*MIT/);
+  for (const said of [/Non è affiliato ad Anthropic/, /Creata da federicocalo\.dev/, /MIT/]) assert.match(italian.about, said);
   for (const page of [empty, full, italian].flatMap(Object.values)) {
     assert.deepEqual(textsOutsideText(page), []);
     assert.doesNotMatch(page, SHOWN_KEY, 'a missing text shows its key');
@@ -143,7 +144,7 @@ test('every state that a page can be in has its words, in both languages', async
     { 'guides.read': null, 'contributors.read': null, 'about.read': null },
   ];
   for (const language of ['en', 'it']) for (const more of states) {
-    const answers = { ...ANSWERS, ...more, 'app.state': { ...ANSWERS['app.state'], settings: { language, theme: 'system' } } };
+    const answers = { ...ANSWERS, ...more, 'app.state': { ...ANSWERS['app.state'], settings: defaultPreferences(language) } };
     const answer = async (command) => ({ ok: true, data: answers[command] });
     const session = createSession({ ask: answer, parts: PARTS });
     await session.start();
@@ -170,8 +171,31 @@ test('what could not be read is said, and nothing goes on working for ever', asy
   assert.doesNotMatch(await page('approvals'), /could not be read/);
 });
 
+test('every page can be drawn at every width, theme, density and look, with a wait and with none', async () => {
+  const session = createSession({ ask, parts: PARTS });
+  await session.start();
+  await session.chooseProject();
+  const { size, less } = drawing;
+  const before = { size: { ...size }, less: { ...less } };
+  try {
+    for (const width of [480, 960, 1280, 1920]) for (const theme of ['light', 'dark']) for (const density of CHOICES.density) for (const plain of [false, true]) {
+      Object.assign(size, { width });
+      Object.assign(less, { transparency: plain, contrast: plain && theme === 'light' });
+      await session.changeSetting('theme', theme);
+      await session.changeSetting('density', density);
+      for (const view of [...VIEWS, ...MORE_VIEWS]) {
+        await session.show(view);
+        const page = drawing.draw(session, ask);
+        assert.deepEqual(textsOutsideText(page), []);
+        assert.equal(page.includes('id="open-menu"'), width < 640, `${view} at ${width}`);
+        assert.equal(page.includes(`id="view-${view}"`), width >= 640);
+      }
+    }
+  } finally { Object.assign(size, before.size); Object.assign(less, before.less); }
+});
+
 test('the stand-in is strict', () => {
-  for (const props of [{ className: 'x' }, { 'aria-current': 'page' }, { dataSet: {} }, { onClick() {} }, { role: 'paragraph' }, { style: { display: 'grid' } }, { style: { position: 'sticky' } }, { style: { color: 'red' } }, { style: { padding: '1rem' } }, { style: { backgroundColor: 'var(--x)' } }]) {
+  for (const props of [{ className: 'x' }, { 'aria-current': 'page' }, { dataSet: {} }, { onClick() {} }, { role: 'paragraph' }, { style: { display: 'grid' } }, { style: { position: 'sticky' } }, { style: { color: 'red' } }, { style: { padding: '1rem' } }, { style: { backgroundColor: 'var(--x)' } }, { style: { boxShadow: [] } }, { style: { boxShadow: [{ size: 1 }] } }]) {
     assert.throws(() => drawing.drawWrong(props), undefined, JSON.stringify(props));
   }
   assert.deepEqual(textsOutsideText(drawing.drawRaw('loose')), ['loose']);

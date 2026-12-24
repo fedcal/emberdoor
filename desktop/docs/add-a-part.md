@@ -34,7 +34,10 @@ export default definePart({
 });
 ```
 
-- **`place`**: `main` is a page in the navigation, `more` a page at the foot, `about` a piece of the About page, `foot` a piece of the foot. A part that draws nothing has neither `place` nor `screen`.
+- **`place`**: `main` is a page in the navigation, `more` a page in the second group, about the app, `about` a piece of the About page, `foot` a piece of the foot. A part that draws nothing has neither `place` nor `screen`.
+- **`icon`** is the path of a line drawing on a grid of 24. Every page has one, and only a page.
+- **`heading`** is `(state) => ({ title: [key, values], lead: [key, values] })`, for a page whose title or first sentence depends on what is open. Without it the title is the text `<id>.title`.
+- **`count`** is `(state) => number`: how many things wait for this person. The navigation shows it, and more than none lights the copper light behind the page. Never return 0 for what the app has not asked about without saying so on the page.
 - **`state`** and **`actions`** join those of the other parts. Two parts with the same name for something stop the app at its start, and the tests. Begin with one key named after the part.
 - **`perProject`** is the state that goes away when another project is opened. `onProject(kit, project, here)` loads it; after each wait, ask `here()` before you use the answer.
 - **`quiet`** lists commands that would fill the log, such as a move or a key. They are noted only when they fail. What is only read is quiet by its name: `.read`, `.load`, `.state`.
@@ -64,6 +67,10 @@ In the tests a key without a text, or a `{place}` that nobody filled, is an erro
 
 A default export, made only of `src/ui/kit.jsx`, `useInterface()` and `Pieces`. It has no size, no colour, no address and nothing of a
 browser: a test refuses them. A page is named `<id>.title` and its button `<id>.view`.
+
+Sheets: `Section` is a sheet with a heading, or without the sheet when it is `bare`; `Frame` is a sheet, and with `well` what lies
+inside one. `Panels` with `Panel as="main"`, `side`, `third` or `half` are the columns: a narrow window puts them one under the other.
+`calls` gives the copper edge to the one sheet that waits for the person. At most one button of a page is `primary`.
 
 ## 4. `computer.mjs`
 

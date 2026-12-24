@@ -11,6 +11,7 @@ async function load(kit) {
 
 export default definePart({
   id: 'approvals', place: 'main', words, screen: () => import('./screen.jsx'),
+  icon: 'M5 12l4 4L19 6',
   commands: ['cycle.read', 'cycle.openPlatform', 'cycle.ask'],
   state: { cycle: null },
   perProject: { example: false },

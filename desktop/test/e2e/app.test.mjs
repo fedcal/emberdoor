@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readdir, readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import path from 'node:path';
-import { launch, PLANTED } from './launch.mjs';
+import { goTo, launch, PLANTED } from './launch.mjs';
 import { commandsOf } from '../../src/core/part.mjs';
 import { MORE_VIEWS, PARTS, VIEWS as MAIN_VIEWS } from '../../src/parts/index.mjs';
 
@@ -242,10 +242,12 @@ describe('without Claude Code, Foundry and Node.js', () => {
   test('no WCAG 2.2 AA problem that a program can find, in both languages and both themes', async () => {
     await s.script(`${AXE}; true`);
     for (const language of ['en', 'it']) {
-      await s.page.locator('#language').selectOption(language);
+      await s.page.locator('#view-settings').click();
+      await s.page.locator(`#language-${language}`).click();
       await s.page.locator(`html[lang=${language}]`).waitFor();
       for (const theme of ['light', 'dark']) {
-        await s.page.locator('#theme').selectOption(theme);
+        await s.page.locator('#view-settings').click();
+        await s.page.locator(`#theme-${theme}`).click();
         await s.page.locator(`html[data-theme=${theme}]`).waitFor();
         for (const view of VIEWS) {
           await s.page.locator(`#view-${view}`).click();
@@ -261,8 +263,9 @@ describe('without Claude Code, Foundry and Node.js', () => {
 
   test('at 320 pixels nothing is cut off sideways', async () => {
     await s.app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].setContentSize(320, 640));
+    await s.page.locator('#open-menu').waitFor();
     for (const view of VIEWS) {
-      await s.page.locator(`#view-${view}`).click();
+      await goTo(s.page, view);
       const { width, room, content } = await s.script("(() => { const p = document.getElementById('page'); return { width: innerWidth, room: p.clientWidth, content: p.scrollWidth }; })()");
       assert.ok(width <= 340 && content <= room, `${view}: ${content} in ${room}`);
     }
@@ -270,7 +273,8 @@ describe('without Claude Code, Foundry and Node.js', () => {
 
   test('nothing covers what has the focus, at 100% and at 200%, while something is being said', async () => {
     await s.app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].setContentSize(1100, 700));
-    await s.page.locator('#language').selectOption('en');
+    await s.page.locator('#view-settings').click();
+    await s.page.locator('#language-en').click();
     await s.page.locator('html[lang=en]').waitFor();
     await s.page.locator('#view-config').click();
     for (const zoom of [1, 2]) {
@@ -280,10 +284,12 @@ describe('without Claude Code, Foundry and Node.js', () => {
       await s.page.getByText('Approver removed', { exact: false }).waitFor();
       await s.script("document.getElementById('page').focus()");
       const seen = new Set();
-      for (let i = 0; i < 60; i += 1) {
+      for (let i = 0; i < 80; i += 1) {
         await s.page.keyboard.press('Tab');
+        // The notice and the foot are under the page and are never covered; the page is what they could cover.
         const at = await s.script(`(() => {
-          const e = document.activeElement, r = e.getBoundingClientRect(), y = Math.min(r.bottom, innerHeight) - 2;
+          const e = document.activeElement; if (!document.getElementById('page').contains(e)) return { id: '', free: true };
+          const r = e.getBoundingClientRect(), y = Math.min(r.bottom, innerHeight) - 2;
           const top = document.elementFromPoint(r.left + r.width / 2, y);
           return { id: e.id || e.textContent.slice(0, 30), free: r.top < innerHeight && r.bottom > 0 && (top === e || e.contains(top)) && r.bottom <= document.getElementById('status').getBoundingClientRect().top + 1 };
         })()`);

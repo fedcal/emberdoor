@@ -7,6 +7,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { createJsonStore } from '../../src/computer/json-store.mjs';
 import { emptyConfig } from '../../src/core/config.mjs';
+import { defaultPreferences } from '../../src/core/preferences.mjs';
 import { createLog } from '../../src/services/log.mjs';
 import { createProjects } from '../../src/services/projects.mjs';
 import { createRecords, NewerFormat } from '../../src/services/records.mjs';
@@ -121,7 +122,7 @@ for (const [name, create] of Object.entries(STORES)) {
       const settings = createSettings(store, 'it-IT');
       await settings.load();
       await assert.rejects(settings.change({ theme: 'dark' }), NewerFormat);
-      assert.deepEqual([settings.get(), await raw('projects', '/work/pay'), await raw('settings', undefined)], [{ language: 'it', theme: 'system' }, NEWER, NEWER]);
+      assert.deepEqual([settings.get(), await raw('projects', '/work/pay'), await raw('settings', undefined)], [defaultPreferences('it'), NEWER, NEWER]);
     });
 
     test('a project saved by the first version is brought forward; what no longer fits is left empty and said', async () => {
@@ -168,9 +169,11 @@ for (const [name, create] of Object.entries(STORES)) {
       const { store, plant } = create();
       await plant('settings', undefined, '{"language":"it","theme":"dark"}');
       const settings = createSettings(store, 'en-US');
-      assert.deepEqual(await settings.load(), { language: 'it', theme: 'dark' });
-      assert.deepEqual(await settings.change({ language: 'xx', theme: 'light' }), { language: 'it', theme: 'light' });
-      assert.deepEqual(await createSettings(store, 'en-US').load(), { language: 'it', theme: 'light' });
+      assert.deepEqual(await settings.load(), { ...defaultPreferences('it'), theme: 'dark' });
+      assert.deepEqual(await settings.change({ language: 'xx', theme: 'light' }), { ...defaultPreferences('it'), theme: 'light' });
+      assert.deepEqual(await createSettings(store, 'en-US').load(), { ...defaultPreferences('it'), theme: 'light' });
+      await plant('settings', undefined, '{"format":2,"id":null,"value":{"language":"it","theme":"dark"}}');
+      assert.deepEqual(await createSettings(store, 'en-US').load(), { ...defaultPreferences('it'), theme: 'dark' }, 'the second format had the same two');
     });
 
     test('the log keeps the last operations in order, and the person can delete it', async () => {

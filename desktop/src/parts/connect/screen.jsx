@@ -60,7 +60,7 @@ function PlatformCard({ guide }) {
   const name = say(guide.name);
   const verb = open ? 'connect.hide' : 'connect.show';
   return (
-    <Frame role="article" labelledBy={`platform-${guide.id}`} raised data={{ platform: guide.id, connection }}>
+    <Frame role="article" labelledBy={`platform-${guide.id}`} data={{ platform: guide.id, connection }}>
       <Heading level={3} id={`platform-${guide.id}`}>{name}</Heading>
       <Badge tone={TONE[connection]}>{t(`connect.state.${connection}`)}</Badge>
       <Words quiet>{t(`connect.why.${why}`)}</Words>
@@ -83,7 +83,7 @@ export default function ConnectScreen() {
       {guides.fixture && <Message tone="info">{t('connect.fixture')}</Message>}
       <Words>{t('connect.explain')}</Words>
       <Words>{say(guides.common.costs)}</Words>
-      <Section id="platforms" title={t('connect.platforms')}>{guides.guides.map((guide) => <PlatformCard key={guide.id} guide={guide} />)}</Section>
+      <Section bare id="platforms" title={t('connect.platforms')}>{guides.guides.map((guide) => <PlatformCard key={guide.id} guide={guide} />)}</Section>
       <Section id="unavailable" title={t('connect.unavailable')}><List kind="lines" items={guides.unavailable.map(missing)} /></Section>
       <Section id="before" title={t('connect.before')}>{guides.common.sections.map((section) => <Part key={section.part} {...section} level={3} />)}</Section>
       <Words quiet>{t('connect.checkedOn', { date: guides.checkedOn })}</Words>

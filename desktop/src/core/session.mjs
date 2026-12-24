@@ -114,6 +114,8 @@ export function createSession({ ask, listen = () => {}, parts }) {
       moveTo('title');
       await parts.find(({ id }) => id === view)?.onShow?.(kit);
     },
+    /** The button that closes the notice goes away with it, so the keyboard goes back to the page. */
+    closeNotice() { say(null); moveTo('page'); },
     moveTo,
     changeSetting,
   }, ...parts.map((part) => part.actions(kit))]));
