@@ -242,13 +242,13 @@ codici di uscita attende una revisione indipendente. Vedi [Analizza la configura
 ## `emberdoor inventory`
 
 Registra che cosa c'è in un repository, senza rete: una voce per ogni file, i moduli e i punti di
-ingresso, e i nomi delle variabili d'ambiente, mai un valore.
+ingresso, e i nomi delle variabili d'ambiente. Un file che può contenere valori è elencato solo con il percorso.
 
 | Comando | Che cosa fa | Uscita |
 |---|---|---|
-| `inventory build [--budget <token>]` | scrive `.emberdoor/inventory/inventory.json`, che git ignora; con un budget crea anche un elenco di lettura | 0 ogni file è registrato, 2 un file non è leggibile o l'inventario non è stato creato |
-| `inventory status` | indica ogni file modificato, aggiunto o rimosso dopo la creazione | 0 aggiornato, 1 superato, 2 nessuno utilizzabile o incompleto |
-| `inventory show [modules\|env\|reading\|files\|ignored] [--json]` | mostra che cosa è stato trovato | 0 mostrato, 2 nessuno utilizzabile |
+| `inventory build [--budget <token>]` | scrive `.emberdoor/inventory/inventory.json`, che git ignora; con un budget crea anche un elenco di lettura | 0 tutto è stato letto, 2 qualcosa non è stato letto per intero o l'inventario non è stato creato |
+| `inventory status` | indica ogni file modificato, aggiunto o rimosso dopo la creazione | 0 aggiornato, 1 superato, 2 nessuno utilizzabile o non completo |
+| `inventory show [modules\|env\|reading\|files\|ignored] [--json]` | mostra che cosa è stato trovato | 0 mostrato, 2 nessuno utilizzabile, oppure mostrato e non completo |
 
 Un errore d'uso esce con 2. `build` richiede un progetto in cui è già stato eseguito `emberdoor init`, e non
 lo crea. È una prima parte (M137): i documenti esistenti sono elencati e non convertiti, e le interfacce

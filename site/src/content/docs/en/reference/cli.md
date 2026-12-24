@@ -246,13 +246,13 @@ Windows, and its exit-code box awaits an independent review. See [Scan your agen
 ## `emberdoor inventory`
 
 Records what is in a repository, offline: one entry for each file, its modules and entry points, and the
-names of environment variables, never a value.
+names of environment variables. A file that may hold values is listed by path only.
 
 | Command | Does | Exit |
 |---|---|---|
-| `inventory build [--budget <tokens>]` | writes `.emberdoor/inventory/inventory.json`, which git ignores; with a budget it also makes a reading list | 0 every file accounted for, 2 a file could not be read or no inventory was made |
-| `inventory status` | names each file changed, added or removed since the build | 0 fresh, 1 out of date, 2 none usable or incomplete |
-| `inventory show [modules\|env\|reading\|files\|ignored] [--json]` | prints what was found | 0 printed, 2 none usable |
+| `inventory build [--budget <tokens>]` | writes `.emberdoor/inventory/inventory.json`, which git ignores; with a budget it also makes a reading list | 0 everything was read, 2 something could not be read whole or no inventory was made |
+| `inventory status` | names each file changed, added or removed since the build | 0 fresh, 1 out of date, 2 none usable or not complete |
+| `inventory show [modules\|env\|reading\|files\|ignored] [--json]` | prints what was found | 0 printed, 2 none usable, or printed and not complete |
 
 A usage error exits 2. `build` needs a project where `emberdoor init` has run, and does not create one.
 This is a first slice (M137): existing documents are listed and not converted, and public interfaces are

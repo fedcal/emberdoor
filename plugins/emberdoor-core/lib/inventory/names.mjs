@@ -16,3 +16,12 @@ const encoded = (s) => s.length >= 20 && !s.includes('_') && /[a-z]/.test(s) && 
 export const variableName = (s) => (IDENTIFIER.test(s) && !encoded(s) && !credential(s) ? s : null);
 export const packageName = (s) => (typeof s === 'string' && PACKAGE.test(s) && !credential(s) ? s : null);
 export const scriptName = (s) => (SCRIPT.test(s) && !credential(s) ? s : null);
+
+/** Capitals, digits and underscores, or small letters with an underscore: how variables are written. */
+const usual = (s) => (/^[A-Z0-9_]+$/.test(s) ? !(s.length >= 8 && /\d/.test(s) && !s.includes('_')) : /^[a-z0-9_]+$/.test(s) && s.includes('_'));
+const mixed = (s) => /[a-z]/.test(s) && /[A-Z]/.test(s) && /\d/.test(s);
+
+/** A name with a value after it, in a declaration. */
+export const declaredName = (s) => (mixed(s) ? null : variableName(s));
+/** A name with nothing after it: the last line of a pasted key looks the same, so it has to be a usual one. */
+export const bareName = (s) => (usual(s) ? variableName(s) : null);
