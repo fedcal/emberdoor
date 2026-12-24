@@ -101,8 +101,9 @@ test('a problem is said, and an answer that never comes back is a problem too', 
 
 test('a decision is read back from the cycle, never assumed', async () => {
   const { session, asked, state } = setup({ 'cycle.ask': { outcome: 'refused', reason: 'blocked' } });
+  await session.openExample();
   await session.askFor('promo-4', 'approve');
-  assert.deepEqual(asked, ['cycle.ask', 'cycle.read']);
+  assert.deepEqual(asked, ['cycle.read', 'cycle.ask', 'cycle.read']);
   assert.deepEqual([state().status.key, state().focus.id], ['approvals.refused.blocked', 'title-promo-4']);
 });
 

@@ -70,7 +70,13 @@ test('every screen can be drawn with React Native alone, empty and full, in both
   const italian = look();
   await session.openExample();
   const italianExample = ['project', 'cycle', 'approvals'].map((view) => { session.show(view); return drawing.draw(session, ask); });
-  session.closeExample();
+  await session.show('config');
+  const locked = drawing.draw(session, ask);
+  assert.match(locked, /Stai guardando l’esempio: qui non si cambia nulla\.[\s\S]*Apri il tuo progetto/);
+  for (const id of ['review-form', 'write-form']) assert.match(locked, new RegExp(`id="${id}"`), id);
+  assert.doesNotMatch(locked, /payments|sviluppo/, 'nothing of the project under the example');
+  await session.leaveExample();
+  assert.deepEqual([session.getState().example, session.getState().view, session.getState().focus.id], [false, 'config', 'title']);
   session.toggleNotices();
   for (const view of MORE_VIEWS) { await session.show(view); italian[view] = drawing.draw(session, ask); }
   assert.match(italian.contributors, /persone sono inventate[\s\S]*Ha creato Emberdoor[\s\S]*codice, documentazione[\s\S]*Example Person/);
@@ -79,7 +85,7 @@ test('every screen can be drawn with React Native alone, empty and full, in both
     assert.deepEqual(textsOutsideText(page), []);
     assert.doesNotMatch(page, SHOWN_KEY, 'a missing text shows its key');
   }
-  for (const page of [example, ...italianExample]) { assert.deepEqual(textsOutsideText(page), []); assert.doesNotMatch(page, SHOWN_KEY); }
+  for (const page of [example, locked, ...italianExample]) { assert.deepEqual(textsOutsideText(page), []); assert.doesNotMatch(page, SHOWN_KEY); }
   assert.match(example, /Version 1\.8\.0: acceptance to production/);
   for (const page of ['approvals', 'cycle', 'project'].flatMap((view) => [full[view], italian[view]])) assert.doesNotMatch(page, /PAY-|1\.8\.0|Dario Conti/, 'nothing invented under a project');
   assert.match(full.cycle, /sviluppo[\s\S]*collaudo[\s\S]*produzione/i);

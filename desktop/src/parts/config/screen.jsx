@@ -1,6 +1,6 @@
 import { FORM } from '../../core/delivery-fields.mjs';
 import { fieldsInUse, placeOf, standing, titleOf } from '../../core/form-places.mjs';
-import { Button, Choice, Message, OpenProject, Panel, Panels, Section, Stack, Words } from '../../ui/kit.jsx';
+import { Button, Choice, Heading, Message, OpenProject, Panel, Panels, Row, Section, Stack, Words } from '../../ui/kit.jsx';
 import { useInterface } from '../../ui/platform.mjs';
 import { Check, Contents, NotChecked, Plans, ReadAgain } from './beside.jsx';
 import { ErrorSummary, FormGroup } from './fields.jsx';
@@ -85,8 +85,28 @@ function Form({ form, gone }) {
   );
 }
 
+/** Under the example nothing of the project is shown, and nothing can be changed: the main process refuses it, whatever is pressed. */
+function InExample() {
+  const { t, session, state: { project } } = useInterface();
+  return (
+    <Stack>
+      <Message tone="demo" role="group" labelledBy="example" body={(
+        <>
+          <Heading level={2} id="example" focusable>{t('cycle.example.nothing-changes')}</Heading>
+          <Button id="open-own" primary starts={project ? 'cycle.close' : 'project.choose'} onPress={project ? session.leaveExample : session.chooseProject}>{t('cycle.example.own')}</Button>
+        </>
+      )} />
+      <Row>
+        <Button id="review-form" disabled>{t('form.review')}</Button>
+        <Button id="write-form" disabled>{t('form.write')}</Button>
+      </Row>
+    </Stack>
+  );
+}
+
 export default function ConfigScreen() {
-  const { t, state: { project, form, delivery } } = useInterface();
+  const { t, state: { project, example, form, delivery } } = useInterface();
+  if (example) return <InExample />;
   const gone = delivery?.state === 'gone';
   if (!project) return <OpenProject />;
   if (!form) return <Words quiet>{t('app.working')}</Words>;

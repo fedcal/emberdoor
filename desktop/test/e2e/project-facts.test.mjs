@@ -67,6 +67,32 @@ describe('a project that has a delivery file', () => {
     await s.page.locator('#open-example').waitFor();
   });
 
+  test('under the example Configuration changes nothing of the project, also when the page asks anyway', async () => {
+    const before = await readFile(file);
+    await s.page.locator('#open-example').click();
+    await s.page.locator('#example').waitFor();
+    await s.page.locator('#view-config').click();
+    await s.page.locator('#example', { hasText: 'nothing is changed here' }).waitFor();
+    for (const id of ['review-form', 'write-form']) assert.equal(await s.page.locator(`#${id}`).isDisabled(), true, id);
+    assert.equal(await s.page.locator('main input, main textarea').count(), 0);
+    assert.doesNotMatch(await s.page.locator('main').innerText(), /payments|sviluppo/);
+    await loadAxe(s);
+    assert.deepEqual((await runAxe(s)).wrong, []);
+    const project = await s.page.evaluate(() => window.foundry.ask('app.state').then((reply) => reply.data.project.path));
+    for (const command of ['config.write', 'project.startClaude', 'project.doctor']) {
+      const reply = await s.page.evaluate(([name, input]) => window.foundry.ask(name, input), [command, { project, id: 'made-up' }]);
+      assert.equal(reply.ok, false, command);
+      if (command !== 'config.write') assert.equal(reply.error, 'example-open', command);
+    }
+    assert.deepEqual(await readFile(file), before);
+    await s.page.locator('#open-own').click();
+    await s.page.locator('#review-form').waitFor();
+    assert.equal(await s.page.locator('#example').count(), 0);
+    assert.equal(await s.page.locator('#title').evaluate((e) => e === document.activeElement), true);
+    await s.page.locator('#view-project').click();
+    await s.page.locator('#open-example').waitFor();
+  });
+
   test('Home begins with what can be done, and says small what is not read and where it is', async () => {
     await s.page.locator('#view-project').click();
     const text = await s.page.locator('main').innerText();

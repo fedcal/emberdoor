@@ -46,6 +46,8 @@ export async function proveDialogs(s) {
     await page.locator(`html[lang=${language}]`).waitFor();
 
     await view('config');
+    // The decisions are in the example, and while it is open Configuration changes nothing.
+    if (await page.locator('#open-own').count() > 0) await page.locator('#open-own').click();
     await page.locator('#tenant').fill('cards');
     await page.locator('#review-form').click();
     await page.locator('#write-form').waitFor();

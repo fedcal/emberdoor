@@ -34,6 +34,7 @@ function forPage({ lines, lost, ...review }) {
 /** A disk that says no is said in the window; the reason goes to the output of the app, without a path. */
 async function writeWith(writer, { folder, inside, before, next }) {
   try { return await writer.write(folder, { folder: inside, before, next }); } catch (error) {
+    if (error instanceof CommandError) throw error;
     console.error(`config.write: ${error.name}: ${error.code ?? 'no code'}`);
     throw new CommandError('not-written');
   }

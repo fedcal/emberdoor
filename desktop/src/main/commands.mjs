@@ -14,12 +14,16 @@ import { NewerFormat } from '../services/records.mjs';
 /** About the length of the request as text. */
 const MAX_REQUEST = 64 * 1024;
 
-/** The project that is open. Only a dialog of the system can change it. */
+/**
+ * The project that is open. Only a dialog of the system can change it. It also knows whether the page shows the example in its
+ * place: whoever reads the invented data opens it, so no page can show them without this being known here.
+ */
 function createProject(chooseFolder, onClosed = () => {}) {
   let folder = null;
   let shown = new AbortController();
+  let example = false;
   const describe = () => (folder ? { name: path.basename(folder), path: folder } : null);
-  const leave = () => { shown.abort(); shown = new AbortController(); };
+  const leave = () => { shown.abort(); shown = new AbortController(); example = false; };
   onClosed(leave);
   return Object.freeze({
     folder: () => folder,
@@ -36,9 +40,19 @@ function createProject(chooseFolder, onClosed = () => {}) {
       return folder;
     },
     describe,
+    /** Open from the moment it is asked for: a reading that ends late cannot open what was closed meanwhile. */
+    async showExample(read) {
+      const before = example;
+      example = true;
+      try { return await read(); } catch (error) { example = example && before; throw error; }
+    },
+    closeExample() { example = false; },
+    /** What changes something in the project is made with this: under the example it is refused, whatever page asks and at any moment. */
+    changing: (act) => async (...given) => { if (example) throw new CommandError('example-open'); return act(...given); },
     async choose() {
       const next = (await chooseFolder()) ?? folder;
       if (next !== folder) { folder = next; leave(); }
+      if (folder) example = false;
       return describe();
     },
   });
@@ -51,13 +65,18 @@ export async function createCommands(parts, host, load = loadComputer) {
   // Only the approvals may hold it, so a mistake in the wiring stops the app instead of opening a way around.
   if ('decide' in host.cycle) throw new Error('the commands were given the function that decides');
   const openPage = limited(host.openPage);
+  const project = createProject(limited(host.chooseFolder), host.onClosed);
   const given = Object.freeze({
     ...host,
     openPage,
-    openClaude: limited(host.openClaude),
     showFile: limited(host.showFile),
-    askToWrite: limited(host.askToWrite),
-    project: createProject(limited(host.chooseFolder), host.onClosed),
+    project,
+    // All that can change a project of a person, and nothing of it under the example. The doctor is here because it starts the
+    // servers of others that are set up there, and what they do is not known to this app.
+    openClaude: project.changing(limited(host.openClaude)),
+    askToWrite: project.changing(limited(host.askToWrite)),
+    workbench: host.workbench && Object.freeze({ ...host.workbench, doctor: project.changing(host.workbench.doctor) }),
+    writer: host.writer && Object.freeze({ ...host.writer, write: project.changing(host.writer.write) }),
     /** Opens a page that is on a list of ours; the window sent only its name on that list. */
     async openListed(page) { if (!page) throw new CommandError('unexpected'); await openPage(page); },
   });
