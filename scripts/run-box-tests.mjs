@@ -41,6 +41,12 @@ function runFiles(files) {
   }
 }
 
+/** One spelling for one file: links resolved, and no capitals where the system ignores them. */
+function sameName(file) {
+  const real = fs.existsSync(file) ? fs.realpathSync.native(file) : path.resolve(file);
+  return process.platform === 'win32' ? real.toLowerCase() : real;
+}
+
 /** Node reports a file with no test as one passed test that has the name of the file. */
 const isFileItself = (e) => e.top && !e.suite && path.basename(e.name) === path.basename(e.file ?? e.name) && /\.[cm]?js$/.test(e.name);
 
@@ -49,7 +55,8 @@ function count(files, { status, events }) {
   const skipped = events.filter((e) => e.skipped).length;
   const failed = events.filter((e) => e.failed && !e.suite).length;
   const ran = events.filter((e) => !e.suite && !e.skipped && !isFileItself(e));
-  const empty = files.filter((f) => !events.some((e) => e.failed && isFileItself(e) && path.basename(e.name) === path.basename(f)) && !ran.some((e) => e.file && path.resolve(e.file) === fs.realpathSync(f)));
+  const seen = new Set([...ran, ...events.filter((e) => e.failed)].filter((e) => e.file).map((e) => sameName(e.file)));
+  const empty = files.filter((f) => !seen.has(sameName(f)));
   const finished = status === 0 || failed > 0;
   return { ran: ran.length, skipped, failed, empty, finished };
 }

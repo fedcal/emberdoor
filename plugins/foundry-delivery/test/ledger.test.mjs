@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { reconcile } from '../lib/reconcile.mjs';
 import { verifyLedger } from '../lib/verify-ledger.mjs';
@@ -140,7 +140,7 @@ describe('a record that was changed (-017)', () => {
     await recorded();
     tamper(() => {});
     const dir = path.join(tempDir(), 'shallow');
-    git(path.dirname(dir), ['clone', '-q', '--depth', '1', '--no-single-branch', `file://${p.remote}`, dir]);
+    git(path.dirname(dir), ['clone', '-q', '--depth', '1', '--no-single-branch', pathToFileURL(p.remote).href, dir]);
     const v = verifyLedger(p.ctx(dir), { fetch: true });
     assert.equal(v.exitCode, 2, JSON.stringify(v));
     assert.match(v.reason, /part of the history/);

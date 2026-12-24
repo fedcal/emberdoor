@@ -66,6 +66,7 @@ registrato: ricalcola la storia dalle piattaforme e rifiuta quando le due non co
 
 **Che cosa gli serve.** Il job che scrive il registro ha bisogno del permesso di scrivere nel repository. Su GitHub è `contents: write`, più `checks: write` per il
 controllo sul commit, e nient'altro. Il permesso vale per ogni branch non protetto: proteggi quello principale e tieni questo job separato da build e test.
+Su GitHub solo un'app può scrivere un controllo, e il token di GitHub Actions vale come tale; un token personale non può. I comandi del registro richiedono git 2.31 o successivo.
 
 **Se sei stato tu a riscrivere il branch.** Questo clone continua a segnalarlo e non viene aggiunto nulla. Controlla il branch, poi esegui
 `git update-ref -d refs/foundry/delivery`: il clone riparte da ciò che il branch contiene ora.

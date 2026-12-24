@@ -34,7 +34,9 @@ const resultOf = (v, kind, match) => lastOf(v.tests, (t) => t.kind === kind && m
 /** The last thing that failed for the last commit, or null: a red result, or a failed deployment. */
 function failureOf(v, c, { head, candidate }) {
   if (!head) return null;
-  const red = outcomeOf(v.tests.filter((t) => t.commit === head.commit && (!t.environment || c.development.includes(t.environment)))).failure;
+  // Each place on its own: a pass in one environment says nothing about a failure in another.
+  const places = [null, ...c.development];
+  const red = places.map((env) => outcomeOf(v.tests.filter((t) => t.commit === head.commit && (t.environment ?? null) === env)).failure).find(Boolean);
   if (red) return ['test', red];
   const deployed = candidate && c.development
     .map((env) => lastOf(v.deployments, (d) => d.environment === env && sameDigests(d.digests, candidate.digests))).find((d) => d?.status === 'failed');

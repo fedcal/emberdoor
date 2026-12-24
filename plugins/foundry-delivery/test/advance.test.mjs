@@ -201,6 +201,20 @@ describe('any number and any names of environments and of kinds of test', () => 
     assert.equal(onRelease((f) => { f.decisions.find((d) => d.environment === 'collaudo').kind = 'rejected'; }).at(-1), 'rejected');
   });
 
+  test('a failure in one environment is not hidden by a later pass of the same kind elsewhere', () => {
+    const redFirst = (f) => {
+      f.changes[0].merged = null;
+      f.tests.find((t) => t.environment === 'integration').status = 'fail';
+      f.tests.find((t) => t.environment === 'team-b').at = at(72);
+    };
+    assert.equal(onTask(redFirst), 'in_development');
+    assert.equal(onTask((f) => {
+      f.changes[0].merged = null;
+      f.tests.find((t) => t.kind === 'unit' && t.status === 'pass').status = 'fail';
+      f.tests.push({ ...f.tests.find((t) => t.environment === 'team-b'), kind: 'unit', at: at(73), ref: 'run/1073' });
+    }), 'in_development');
+  });
+
   test('environments used one after the other: an acceptance given before the next one is deployed still counts', () => {
     const inTurn = (f) => {
       for (const d of f.decisions) if (d.environment === 'collaudo') { d.at = at(107); d.ref = 'approval/107'; }

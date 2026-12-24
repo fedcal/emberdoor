@@ -94,8 +94,7 @@ describe('a run killed at each write (-020)', () => {
     assert.ok(writes > 10, `${writes} writes`);
     await p.close();
 
-    // One kill for each kind of write is enough: the first and last of the steps, then all the others.
-    for (const killAt of [0, 8, 9, 10, 11, 12, 13].filter((n) => n < writes)) {
+    for (let killAt = 0; killAt < writes; killAt += 1) {
       p = await platform(facts);
       const root = p.clone();
       const killed = child(root, killAt);

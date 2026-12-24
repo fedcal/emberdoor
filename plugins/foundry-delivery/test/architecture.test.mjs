@@ -61,6 +61,13 @@ describe('M153 · the engine knows no platform (-010, -015)', () => {
   });
 });
 
+test('M153 · programs are started in two files: git, the second way to the network, and Claude Code', () => {
+  assert.deepEqual(holding(/node:child_process/).sort(), ['lib/git.mjs', 'lib/spend.mjs']);
+  const pushes = holding(/'push'/);
+  assert.deepEqual(pushes, ['lib/record-git.mjs']);
+  assert.deepEqual(holding(/--force|--mirror|'\+refs/), []);
+});
+
 describe('M153 · operations (-010)', () => {
   test('each one has a tier, a time-out, who performs it and what it does', () => {
     const operations = [...loadOperations().values()];

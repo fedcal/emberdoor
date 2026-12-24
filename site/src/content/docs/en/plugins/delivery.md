@@ -66,6 +66,7 @@ alone: it computes the history again from the platforms and refuses when the two
 
 **What it needs.** The job that writes the record needs permission to write to the repository. On GitHub that is `contents: write`, and `checks: write` for the
 check on the commit, and nothing more. The permission covers every branch without protection, so protect the main one and keep this job apart from build and test.
+GitHub lets only an app write a check, and the token of GitHub Actions counts as one; a personal token cannot. The commands of the record need git 2.31 or later.
 
 **When you rewrote the branch yourself.** This clone keeps reporting it, and nothing is added. Check the branch, then run
 `git update-ref -d refs/foundry/delivery`: the clone starts again from what the branch holds now.
