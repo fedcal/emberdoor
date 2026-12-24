@@ -34,7 +34,7 @@ export async function buildWindow() {
   const { output } = await bundle.write({ file: path.join(WINDOW, 'app.js'), format: 'esm', minify: true, codeSplitting: false });
   await bundle.close();
   if (output.length !== 1) throw new Error(`expected one file, got ${output.length}`);
-  const names = [...new Set(Object.entries(output[0].modules).filter(([, m]) => m.renderedLength > 0).map(([file]) => PACKAGE.exec(file)?.[1].replace('\\', '/')).filter(Boolean))].sort();
+  const names = [...new Set(Object.entries(output[0].modules).filter(([, m]) => m.renderedLength > 0).map(([file]) => PACKAGE.exec(file)?.[1].replaceAll('\\', '/')).filter(Boolean))].sort();
   writeFileSync(LIST, `${JSON.stringify(names)}\n`);
   const page = (file) => path.join(APP, 'src', 'web', file);
   cpSync(page('base.css'), path.join(WINDOW, 'base.css'));

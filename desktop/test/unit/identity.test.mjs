@@ -9,7 +9,17 @@ import { TEXTS, translator } from '../../src/locales/index.mjs';
 
 const SRC = fileURLToPath(new URL('../../src/', import.meta.url));
 const ONLY_HERE = path.join('core', 'identity.mjs');
-const withoutComments = (text) => text.replace(/\/\*[\s\S]*?\*\/|<!--[\s\S]*?-->/g, '').replace(/^\s*\/\/.*$/gm, '');
+const BLOCK_COMMENT = /\/\*[\s\S]*?\*\/|<!--[\s\S]*?-->/g;
+/** Until nothing changes: taking one comment out can join what is around it into another. */
+function withoutComments(text) {
+  let left = text;
+  let before;
+  do {
+    before = left;
+    left = left.replace(BLOCK_COMMENT, '');
+  } while (left !== before);
+  return left.replace(/^\s*\/\/.*$/gm, '');
+}
 /** `window.emberdoor` and `programs.emberdoor` are names inside the code, which nobody sees and nothing outside uses. */
 const BY_HAND = [FORMER.name, FORMER.plugin, `${FORMER.command}.mjs`, `${FORMER.command} doctor`, `'${FORMER.folder}`, `\`${FORMER.folder}`, `${FORMER.folder}/`, FORMER.source, PRODUCT.name, APP.name, PRODUCT.plugin, `${PRODUCT.command}.mjs`, `${PRODUCT.command} doctor`, `'${PRODUCT.folder}`, `\`${PRODUCT.folder}`, `${PRODUCT.folder}/`, APP.id, AUTHOR.name, PRODUCT.source, PRODUCT.documentation];
 

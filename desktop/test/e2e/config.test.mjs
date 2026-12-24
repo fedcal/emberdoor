@@ -220,7 +220,9 @@ describe('a project with the file', () => {
   });
 
   test('comments go only when the person says so, and a file that is not JSON is left alone', async () => {
-    await put((await readFile(FIXTURE, 'utf8')).replace('{', '{\n  // ours'));
+    const plain = await readFile(FIXTURE, 'utf8');
+    const inside = plain.indexOf('{') + 1;
+    await put(`${plain.slice(0, inside)}\n  // ours${plain.slice(inside)}`);
     await again();
     await s.page.getByText('Comments in the file: 1').waitFor();
     await s.page.locator('[id="drop-comments"] input').first().check();

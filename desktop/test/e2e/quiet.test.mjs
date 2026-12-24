@@ -64,10 +64,13 @@ describe('the tests leave the computer to who is using it', () => {
     await assert.rejects(s.app.evaluate(({ dialog }) => dialog.showOpenDialog({})), /no test has answered/);
   });
 
-  test('on macOS it is never the front process, from before it starts', { skip: process.platform !== 'darwin' }, async () => {
-    const { looked, unread, front: seen } = await front.stop();
-    assert.ok(looked > 10 && unread === 0, `looked ${looked} times, ${unread} unreadable`);
+  test('on macOS it is never the front process, from before it starts', { skip: process.platform !== 'darwin' }, async (t) => {
+    const { looked, unread, said, front: seen } = await front.stop();
     const pid = s.app.process().pid;
     assert.ok(!seen.includes(pid), `${pid} was in front`);
+    assert.ok(looked > 10, `looked only ${looked} times`);
+    // No answer at all is a computer where this cannot be measured: that is said, and is not a pass.
+    if (unread === looked) return t.skip(`not measured: none of ${looked} looks named a process; the first said: ${said}`);
+    assert.equal(unread, 0, `looked ${looked} times, ${unread} unreadable; the first said: ${said}`);
   });
 });
