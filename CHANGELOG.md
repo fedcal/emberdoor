@@ -136,10 +136,10 @@ Fixes from the independent review of M100, before release:
 ### Fixed
 
 - **The Italian, global and other-country packs say whom each corrected control binds, from when and with which
-  exceptions.** Software read the cited texts on 2026-12-24 for 60 controls. India, Canada's federal digital
+  exceptions.** Software read official texts on 2026-12-24 and 60 controls changed. India, Canada's federal digital
   rules, the ADA Title II web rule and Colorado's new text are worded as not applicable yet; the US
   retention control names the auditors it binds, not the listed company. Five predicates changed with the scope of the
-  texts. `unverifiedCitation` stays on 13 controls that cite a text that was not opened. Not legal advice.
+  texts. `unverifiedCitation` stays on 18 controls that rest on a text that was not opened. Not legal advice.
 - Documentation site: the header no longer cuts the title and the links at tablet width. Below 80rem the
   links have a row of their own, and the home page menu closes when focus leaves it. The footer no
   longer joins words and links. `site/scripts/check-header.mjs` pins the rules in the build (#308).

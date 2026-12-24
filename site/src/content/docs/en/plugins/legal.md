@@ -149,8 +149,8 @@ read. This is not legal advice.
 
 ### Other countries: who, from when, except
 
-The same reading covered 35 controls of the two packs for the other countries. Eleven keep
-`unverifiedCitation`, because they cite at least one text that was not opened, and a step of each control
+The same reading covered 35 controls of the two packs for the other countries. Sixteen keep
+`unverifiedCitation`, because they rest on at least one text that was not opened, and a step of each control
 names it. The Brazilian, Japanese and Chinese texts were read in their own language: the English words are ours.
 
 | Duty | Who | From when | Main exceptions and limits |
