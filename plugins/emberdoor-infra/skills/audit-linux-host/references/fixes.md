@@ -14,7 +14,10 @@ None of these commands was run on a real host while this page was written. They 
 3. Change one thing at a time, and collect the host again after each.
 
 **The timed undo.** For SSH and the firewall, start the undo before the change. If the change locks you out, the host
-goes back by itself after ten minutes. If the new login works, cancel the undo. The commands are in each section.
+undoes it after ten minutes: it removes the file the change added, or turns ufw off, even if ufw was on before. If the new
+login works, cancel the undo. The commands are in the sections that have one: `ssh-empty-passwords` and
+`firewall-lets-ssh-in` cut nothing and have none. In each block the change runs only if the undo started (`&&`). If
+`systemd-run` says the unit exists already, stop it or wait for it, then start again.
 
 ## ssh-password-login
 
@@ -27,8 +30,8 @@ ssh -o PasswordAuthentication=no -o KbdInteractiveAuthentication=no <user>@<host
 If this does not log in, stop: install your key first. Then, on the host:
 
 ```bash
-sudo systemd-run --on-active=10m --unit=ssh-undo sh -c 'rm -f /etc/ssh/sshd_config.d/00-local.conf; systemctl restart ssh'
-printf 'PasswordAuthentication no\nKbdInteractiveAuthentication no\n' | sudo tee /etc/ssh/sshd_config.d/00-local.conf
+sudo systemd-run --on-active=10m --unit=ssh-undo sh -c 'rm -f /etc/ssh/sshd_config.d/00-local.conf; systemctl restart ssh' &&
+  printf 'PasswordAuthentication no\nKbdInteractiveAuthentication no\n' | sudo tee /etc/ssh/sshd_config.d/00-local.conf &&
 sudo sshd -t && sudo systemctl restart ssh
 sudo sshd -T | grep -iE '^(passwordauthentication|kbdinteractiveauthentication) '
 ```
@@ -49,8 +52,8 @@ First log in as another user and run `sudo -v`. If there is no such user, create
 log in with it. Then, on the host:
 
 ```bash
-sudo systemd-run --on-active=10m --unit=ssh-undo sh -c 'rm -f /etc/ssh/sshd_config.d/00-root.conf; systemctl restart ssh'
-echo 'PermitRootLogin prohibit-password' | sudo tee /etc/ssh/sshd_config.d/00-root.conf
+sudo systemd-run --on-active=10m --unit=ssh-undo sh -c 'rm -f /etc/ssh/sshd_config.d/00-root.conf; systemctl restart ssh' &&
+  echo 'PermitRootLogin prohibit-password' | sudo tee /etc/ssh/sshd_config.d/00-root.conf &&
 sudo sshd -t && sudo systemctl restart ssh
 ```
 
@@ -90,9 +93,9 @@ If a rule that denies the port comes first, it wins: remove it with `sudo ufw st
 Only after `firewall-lets-ssh-in` is kept. List what else must stay open with `sudo ss -tulpn` and allow each. Then:
 
 ```bash
-sudo systemd-run --on-active=10m --unit=ufw-undo ufw disable
-sudo ufw default deny incoming
-sudo ufw default allow outgoing
+sudo systemd-run --on-active=10m --unit=ufw-undo ufw disable &&
+  sudo ufw default deny incoming &&
+  sudo ufw default allow outgoing
 ```
 
 Continue with the next section, which turns it on.

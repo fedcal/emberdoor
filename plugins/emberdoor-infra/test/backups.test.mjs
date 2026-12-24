@@ -4,7 +4,7 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { after, test } from 'node:test';
+import { after, describe, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 import { checkRegister, loadDescriptions } from '../../emberdoor-core/lib/registers.mjs';
@@ -16,7 +16,7 @@ const ID = 'backups';
 const on = '2026-12-24';
 const example = loaded.registers.get(ID).d.example[0];
 const RECORDS = [example.jobRecord, example.restoreRecord, example.alertRecord, 'backups/directory-plan.md'];
-const limit = { infra: { backups: { maxRestoreAgeDays: 90 } } };
+const limit = { infra: { backups: { maxRestoreAgeDays: 90, maxCopyAgeDays: 7 } } };
 const made = [];
 after(() => made.forEach((dir) => fs.rmSync(dir, { recursive: true, force: true })));
 
@@ -25,7 +25,7 @@ function project(rows, config = limit) {
   made.push(root);
   fs.mkdirSync(path.join(root, '.emberdoor', 'registers'), { recursive: true });
   fs.mkdirSync(path.join(root, 'backups'));
-  for (const f of RECORDS) fs.writeFileSync(path.join(root, f), 'invented record\n');
+  for (const f of RECORDS) fs.writeFileSync(path.join(root, f), `invented record: ${f}\n`);
   fs.writeFileSync(path.join(root, '.emberdoor', 'config.json'), JSON.stringify(config));
   if (rows) fs.writeFileSync(path.join(root, '.emberdoor', 'registers', `${ID}.json`), JSON.stringify({ register: ID, rows }));
   return root;
@@ -68,6 +68,41 @@ test('a backup nobody restored is never 0, whatever else the row says', () => {
 test('the log of the job given as the restore or as the alert is a finding', () => {
   assert.deepEqual(rulesOf(run([row({ restoreRecord: example.jobRecord })])), ['job-log-is-not-a-restore']);
   assert.deepEqual(rulesOf(run([row({ alertRecord: example.jobRecord })])), ['job-log-is-not-an-alert']);
+});
+
+describe('H4: a job log, a folder, an empty file or an old copy proves nothing', () => {
+  const both = (path_) => row({ restoreRecord: path_, alertRecord: path_ });
+
+  test('the job log written another way is still the job log', () => {
+    const [folderPart, file] = example.jobRecord.split('/');
+    for (const other of [`./${example.jobRecord}`, `${folderPart}//${file}`, `${folderPart}/./${file}`]) {
+      assert.deepEqual(rulesOf(run([both(other)])), ['job-log-is-not-a-restore', 'job-log-is-not-an-alert'], other);
+    }
+  });
+
+  test('a copy of the job log under another name, and a link to it, are the job log', { skip: process.platform === 'win32' }, () => {
+    const root = project([row({ restoreRecord: 'backups/copy.txt', alertRecord: 'backups/link.txt' })]);
+    fs.writeFileSync(path.join(root, example.jobRecord), 'the job says it succeeded\n');
+    fs.writeFileSync(path.join(root, 'backups/copy.txt'), 'the job says it succeeded\n');
+    fs.symlinkSync(path.join(root, example.jobRecord), path.join(root, 'backups/link.txt'));
+    assert.deepEqual(rulesOf(checkRegister(ID, { root, loaded, on })), ['job-log-is-not-a-restore', 'job-log-is-not-an-alert']);
+  });
+
+  test('the log left out of jobRecord and given as both records is not 0', () => {
+    assert.equal(run([row({ jobRecord: undefined, restoreRecord: example.jobRecord, alertRecord: example.jobRecord })]).code, 1);
+  });
+
+  test('a folder and an empty file are not records', () => {
+    assert.deepEqual(rulesOf(run([row({ restoreRecord: 'backups' })])), ['file-missing']);
+    const root = project([row()]);
+    fs.writeFileSync(path.join(root, example.restoreRecord), '');
+    assert.deepEqual(rulesOf(checkRegister(ID, { root, loaded, on })), ['file-missing']);
+  });
+
+  test('a backup that stopped years ago is a finding, and with no limit chosen it is 2', () => {
+    assert.deepEqual(rulesOf(run([row({ lastCopyOn: '2019-01-01' })])), ['copy-too-old']);
+    assert.equal(run([row()], { infra: { backups: { maxRestoreAgeDays: 90 } } }).code, 2);
+  });
 });
 
 test('a restore that failed, or that nobody looked at, is a finding', () => {

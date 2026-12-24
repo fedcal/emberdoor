@@ -2,6 +2,6 @@
   "_comment": "The .emberdoor/config.json keys this plugin reads. No value has a default: without it the check answers 2.",
   "namespace": "infra",
   "keys": {
-    "backups": { "type": "object", "readBy": ["registers/backups.json"], "description": "maxRestoreAgeDays: after how many days a restore must be tried again. It has no default." }
+    "backups": { "type": "object", "readBy": ["registers/backups.json"], "description": "maxRestoreAgeDays: after how many days a restore must be tried again. maxCopyAgeDays: how old the newest copy may be. Neither has a default." }
   }
 }

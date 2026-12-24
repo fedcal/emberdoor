@@ -3,18 +3,19 @@
   "id": "backups",
   "title": "Backups and the restores that prove them",
   "purpose": "Which backups do we keep, and when did somebody last bring one back and look at the data?",
-  "boundary": "A clean check says each recorded backup has a recent restore with its record, a copy recorded as offline or immutable, and an alert that arrived once. It does not say the next restore will work, that a record is true, or that every system has a row.",
+  "boundary": "A clean check says each recorded backup has a recent restore with its record, a newest copy within your limit, recorded as offline or immutable, and an alert that arrived once. It does not say the next restore will work, that a record is true, or that every system has a row.",
   "requirements": ["REQ-CONS-TECH-041", "REQ-CONS-FIN-029"],
   "exampleOn": "2026-12-24",
   "settings": {
-    "maxRestoreAge": { "key": "infra.backups.maxRestoreAgeDays", "type": "number", "ask": "After how many days must a restore be tried again?" }
+    "maxRestoreAge": { "key": "infra.backups.maxRestoreAgeDays", "type": "number", "ask": "After how many days must a restore be tried again?" },
+    "maxCopyAge": { "key": "infra.backups.maxCopyAgeDays", "type": "number", "ask": "After how many days without a new copy has the backup stopped?" }
   },
   "fields": {
     "what": { "type": "text", "about": "The data or the system this backup protects.", "required": true },
     "kind": { "type": "choice", "about": "What kind of thing it is. directory-service is Active Directory or another service that holds accounts.", "required": true, "values": ["files", "database", "machine", "configuration", "directory-service"] },
     "owner": { "type": "person", "about": "Who answers for this backup and its restore.", "required": true },
     "lastCopyOn": { "type": "date", "about": "The day of the newest copy.", "required": true, "notFuture": true },
-    "jobRecord": { "type": "path", "about": "The file with what the backup job reported. It never counts as proof that the copy can be restored." },
+    "jobRecord": { "type": "path", "about": "The file with what the backup job, or the person who copied, reported. It never counts as proof that the copy can be restored.", "required": true, "file": true },
     "protection": { "type": "choice", "about": "What stops somebody who controls the live system from deleting this copy: it is offline, it is immutable, or nothing does.", "required": true, "values": ["offline", "immutable", "neither"] },
     "protectionHow": { "type": "text", "about": "Where that copy is, and what makes it offline or immutable." },
     "lastRestoreOn": { "type": "date", "about": "The day somebody last restored it for real. Leave it out when nobody ever tried.", "notFuture": true },
@@ -22,13 +23,14 @@
     "restoredTo": { "type": "text", "about": "Where it was restored: another machine or an empty database, never over the live data." },
     "restoredBy": { "type": "person", "about": "Who did it." },
     "restoreMinutes": { "type": "number", "about": "How long it took, in minutes.", "min": 0 },
-    "restoreRecord": { "type": "path", "about": "The file that shows the restore: the commands, their output and what was compared." },
+    "restoreRecord": { "type": "path", "about": "The file that shows the restore: the commands, their output and what was compared.", "file": true },
     "alertProvenOn": { "type": "date", "about": "The day a failure alert was sent on purpose and a person received it.", "notFuture": true },
-    "alertRecord": { "type": "path", "about": "The file with the alert as it arrived." },
-    "directoryPlan": { "type": "path", "about": "For a directory service: the file with the plan for losing every replica at once." }
+    "alertRecord": { "type": "path", "about": "The file with the alert as it arrived.", "file": true },
+    "directoryPlan": { "type": "path", "about": "For a directory service: the file with the plan for losing every replica at once.", "file": true }
   },
   "rules": [
     { "id": "never-restored", "kind": "need", "when": { "lastRestoreOn": { "filled": false } }, "fields": ["lastRestoreOn"], "why": "Nobody has tried to restore this backup. A job that says it succeeded does not show the copy can be read back." },
+    { "id": "copy-too-old", "kind": "age", "field": "lastCopyOn", "max": { "setting": "maxCopyAge" }, "unit": "days", "why": "No copy was made for longer than the limit you chose." },
     { "id": "restore-too-old", "kind": "age", "field": "lastRestoreOn", "max": { "setting": "maxRestoreAge" }, "unit": "days", "why": "The last restore is older than the limit you chose." },
     { "id": "restore-without-record", "kind": "need", "when": { "lastRestoreOn": { "filled": true } }, "fields": ["restoreOutcome", "restoredTo", "restoredBy", "restoreMinutes", "restoreRecord"], "why": "A date alone does not show a restore: say who did it, where, how long it took and what it showed." },
     { "id": "restore-failed", "kind": "forbid", "when": { "restoreOutcome": "failed" }, "why": "The last restore failed, so today there is no backup anybody can rely on." },

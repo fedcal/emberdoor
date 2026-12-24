@@ -23,7 +23,7 @@ import { defaultPluginsDir, enabledPluginNames, pluginRoots } from './plugins.mj
 import { readText, why } from './read-whole.mjs';
 import { BUILT_IN, descriptionProblems, linkProblems } from './register-description.mjs';
 import { parseJson, readRows, rowsFile, strip } from './register-rows.mjs';
-import { DAY_MS, agentSlug, brief, compare, instant, isDate, isFilled, isObject, isPast, matches, normal, show, valueProblems } from './register-values.mjs';
+import { DAY_MS, agentSlug, brief, compare, instant, isDate, isFilled, isObject, isPast, matches, normal, samePath, show, valueProblems } from './register-values.mjs';
 import { actIds } from './reserved-acts.mjs';
 
 export { readRows, rowsFile };
@@ -120,7 +120,9 @@ const RULES = {
     if (!other && compare(limit, rule.is, limit) === null) return [{ unmeasured: `${rule.field} must be ${rule.is} ${show(limit)}, which is neither a number nor a date` }];
     return c.hit.flatMap((r) => {
       const [a, b] = [normal(r.row[rule.field], spec), other ? normal(r.row[other], spec) : limit];
-      if (!isFilled(a) || !isFilled(b) || compare(a, rule.is, b) !== false) return [];
+      if (!isFilled(a) || !isFilled(b)) return [];
+      const twin = spec.type === 'path' && other && typeof a === 'string' && typeof b === 'string' && samePath(a, b, c.root);
+      if (compare(a, rule.is, twin ? a : b) !== false) return [];
       return [{ r, field: rule.field, message: `${show(r.row[rule.field])} must be ${rule.is} ${other ? `${other} ${show(r.row[other])}` : show(b)}` }];
     });
   },
