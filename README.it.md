@@ -106,13 +106,13 @@ Non esiste un comando `emberdoor` nudo. Claude Code mette la directory `bin/` di
 
 ## Profili
 
-Un profilo abilita un insieme di plugin e può solo restringere le impostazioni. Dalla 0.2.9 non aggiunge mai regole `allow`, non imposta mai `defaultMode` e non abbassa mai `enforcement`; stampa come JSON la parte che allenta, da applicare tu nel tuo editor. I profili stanno nella directory `profiles/` del repository, non dentro un plugin installato. Dopo un'installazione dal marketplace, esegui la CLI dalla copia del marketplace che Claude Code conserva (vedi [Installazione](https://emberdoor.federicocalo.dev/it/start/installation/)), oppure da un clone, dentro il tuo progetto:
+Un profilo abilita un insieme di plugin e può solo restringere le impostazioni. Dalla 0.2.9 non aggiunge mai regole `allow`, non imposta mai `defaultMode` e non abbassa mai `enforcement`; stampa come JSON la parte che allenta, da applicare tu nel tuo editor. I profili sono dentro `emberdoor-core`. Dopo un'installazione dal marketplace, esegui la CLI dalla copia del marketplace che Claude Code conserva (vedi [Installazione](https://emberdoor.federicocalo.dev/it/start/installation/)), oppure da un clone, dentro il tuo progetto:
 
 ```bash
 node /path/to/emberdoor/plugins/emberdoor-core/bin/emberdoor.mjs profile oss-library
 ```
 
-Senza nome elenca i cinque profili. Il comando rifiuta di girare fuori da un repository git o da un progetto Emberdoor. Da un'installazione dal marketplace usa invece le righe `/plugin install` e `/plugin enable` qui sopra. Vedi [Profili](https://emberdoor.federicocalo.dev/it/start/profiles/).
+Senza nome elenca i cinque profili. Il comando rifiuta di girare fuori da un repository git o da un progetto Emberdoor. Vedi [Profili](https://emberdoor.federicocalo.dev/it/start/profiles/).
 
 ## Che cosa c'è nel repository
 

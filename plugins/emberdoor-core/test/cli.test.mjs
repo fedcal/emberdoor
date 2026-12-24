@@ -50,7 +50,7 @@ const REPO = path.join(HERE, '..', '..', '..');
 const CLI = path.join(HERE, '..', 'bin', 'emberdoor.mjs');
 const FANOUT = path.join(HERE, '..', 'scripts', 'fanout.mjs');
 const INSTALL = path.join(REPO, 'scripts', 'install.mjs');
-const PROFILES_DIR = path.join(REPO, 'profiles');
+const PROFILES_DIR = path.join(REPO, 'plugins', 'emberdoor-core', 'profiles');
 // scales.json sits beside the context profiles but is the scale axis (M16), not a profile.
 const PROFILE_IDS = fs.readdirSync(PROFILES_DIR).filter((f) => f.endsWith('.json') && f !== 'scales.json').map((f) => f.replace(/\.json$/, ''));
 

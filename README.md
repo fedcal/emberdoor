@@ -106,13 +106,13 @@ There is no bare `emberdoor` command. Claude Code puts each plugin's `bin/` dire
 
 ## Profiles
 
-A profile enables a set of plugins and only tightens settings. Since 0.2.9 it never adds `allow` rules, never sets `defaultMode` and never lowers `enforcement`; it prints the loosening part as JSON for you to apply in your editor. The profiles ship in the repository's `profiles/` directory, not inside an installed plugin. After a marketplace install, run the CLI from the copy of the marketplace that Claude Code keeps (see [Installation](https://emberdoor.federicocalo.dev/en/start/installation/)), or from a clone, inside your project:
+A profile enables a set of plugins and only tightens settings. Since 0.2.9 it never adds `allow` rules, never sets `defaultMode` and never lowers `enforcement`; it prints the loosening part as JSON for you to apply in your editor. The profiles ship inside `emberdoor-core`. After a marketplace install, run the CLI from the copy of the marketplace that Claude Code keeps (see [Installation](https://emberdoor.federicocalo.dev/en/start/installation/)), or from a clone, inside your project:
 
 ```bash
 node /path/to/emberdoor/plugins/emberdoor-core/bin/emberdoor.mjs profile oss-library
 ```
 
-Without a name it lists the five profiles. The command refuses to run outside a git repository or an Emberdoor project. From a marketplace install, use the `/plugin install` and `/plugin enable` lines above instead. See [Profiles](https://emberdoor.federicocalo.dev/en/start/profiles/).
+Without a name it lists the five profiles. The command refuses to run outside a git repository or an Emberdoor project. See [Profiles](https://emberdoor.federicocalo.dev/en/start/profiles/).
 
 ## What is in the repository
 

@@ -30,7 +30,7 @@ function integrityCheck(roots) {
   const lines = (status) => results.filter((r) => r.status === status)
     .flatMap((r) => r.problems.map((p) => `${r.name}/${p.file}: ${p.message}`));
   if (results.some((r) => r.status === 'drift')) {
-    return { status: 'fail', label: 'hook integrity: drift — a hook script changed since its manifest was written', detail: [...lines('drift'), ...lines('could-not-measure')].join('\n') };
+    return { status: 'fail', label: 'hook integrity: drift — a file the hooks run or read changed since its manifest was written', detail: [...lines('drift'), ...lines('could-not-measure')].join('\n') };
   }
   if (results.some((r) => r.status === 'could-not-measure')) {
     return { status: 'cnm', label: 'hook integrity: could-not-measure', detail: lines('could-not-measure').join('\n') };

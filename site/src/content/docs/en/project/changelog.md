@@ -129,6 +129,10 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
   `.mcp.json` or the project's `config.json` it stops before the first write, names the file and exits 2; in
   marketplace mode also for `.claude/settings.local.json`. `emberdoor profile` stops for `config.json` and
   `settings.local.json` too, with exit 1 (#381).
+- `emberdoor profile` and the `scale` setting work from a marketplace installation. The profiles and
+  `scales.json` are in `plugins/emberdoor-core/profiles/`, the only place Emberdoor ships them from (#382).
+- The hook integrity check of `emberdoor doctor` also covers `profiles/scales.json` and
+  `data/outward-tools.json`, the two data files the connector gate reads.
 - The `emberdoor-init` skill no longer writes plugin ids by hand: they come from `emberdoor profile`.
 - `emberdoor repair` and `emberdoor uninstall` work on a project set up in local mode also when they run from
   a plugin installed from the marketplace; they refused every recorded file. They use only the plugins of

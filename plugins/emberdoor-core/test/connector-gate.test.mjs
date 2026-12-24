@@ -19,7 +19,7 @@ import { fileURLToPath } from 'node:url';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const CORE = path.join(HERE, '..');
 const HOOK = path.join(CORE, 'hooks', 'connector-gate.mjs');
-const PROFILES = path.join(CORE, '..', '..', 'profiles');
+const PROFILES = path.join(CORE, 'profiles');
 const MARKER = 'MARKER-91ab-never-echo';
 
 const roots = [];
