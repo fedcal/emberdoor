@@ -31,7 +31,7 @@ recordMetric(root, {
   kind: 'gate_decision',
   decision: 'denied',
   decidedBy: 'auto-mode-classifier',
-  tool: input.tool_name.replace(/[^\w:.\-]/g, '').slice(0, 80) || 'none',
+  tool: input.tool_name, // recordMetric keeps an id and stores anything else as `other`
   ...(reasonClass ? { reasonClass } : {}),
 });
 noOpinion();

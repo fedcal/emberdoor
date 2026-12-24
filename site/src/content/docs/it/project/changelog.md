@@ -60,7 +60,8 @@ Fixes from the independent review of M100, before release:
   through code that writes the file. It is removed: verdicts for inline code are those of 0.3.4, so
   `python3 -c 'print(…)'` naming that path is blocked again. `foundry gates corpus` counts it as one
   false block in 40 and exits 1.
-- The metrics log holds ids only (F4): paths become a hash, an override reason its length and hash,
+- Gate, session and timing events in the metrics log hold ids only (F4; a `memory_search` event still
+  stores its query): paths become a hash, an override reason its length and hash,
   and a tool or agent name with a character outside `[A-Za-z0-9_.:-]` becomes `other`, in foundry-core
   and in foundry-growth's `guard-claims`. So does a `session_end` reason outside the documented list
   (N5). A FIFO or link in place of `events.jsonl`, or a link in place of the metrics directory (N6), is

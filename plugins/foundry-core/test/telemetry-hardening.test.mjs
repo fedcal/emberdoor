@@ -63,6 +63,23 @@ describe('review F4: gate events hold counts and ids only', () => {
     assert.match(o.reasonHash, /^[0-9a-f]{16}$/);
   });
 
+  test('N5: through the real hooks, no part of a free-text name reaches either log', () => {
+    const root = project();
+    const evil = 'CANARYtool a@b /x';
+    const payload = { cwd: root, session_id: 's CANARYsession', agent_type: 'CANARYagent /x', tool_use_id: 'CANARYuse /x', tool_input: { command: ['git', 'push', '--force', 'origin', 'main'].join(' ') } };
+    for (const [hook, event, tool] of [['guard-bash.mjs', 'PreToolUse', 'Bash'], ['guard-bash.mjs', 'PreToolUse', evil], ['permission-denied.mjs', 'PermissionDenied', evil]]) {
+      const r = spawnSync(process.execPath, [path.join(HERE, '..', 'hooks', hook)], {
+        input: JSON.stringify({ ...payload, hook_event_name: event, tool_name: tool, reason: '[x]' }),
+        cwd: root, encoding: 'utf8', timeout: 6000, env: { ...process.env, FOUNDRY_PROJECT_DIR: root },
+      });
+      assert.equal(r.error, undefined);
+    }
+    const events = lines(metric(root, 'events.jsonl'));
+    assert.ok(events.some((e) => e.kind === 'gate_blocked' && e.agentType === 'other'));
+    assert.ok(events.some((e) => e.kind === 'gate_decision' && e.tool === 'other'));
+    assert.ok(!JSON.stringify([events, lines(metric(root, 'timings.jsonl'))]).includes('CANARY'));
+  });
+
   test('twin: a plain tool name and an id are kept as they are', () => {
     const root = project();
     recordMetric(root, { kind: 'gate_blocked', gate: 'db-drop', tool: 'mcp__github__create_issue' });

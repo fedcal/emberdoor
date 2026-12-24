@@ -830,8 +830,11 @@ export function metricsFiles(root) {
 let eventContext = { session: '', agentType: '', toolUseId: '', hookEvent: '', tool: '', cwd: '' };
 let lastMetricsRoot = '';
 const CONTEXT_MAX = 120;
-// Ids only: no space, slash or `@` (M100 review F4).
-const ctxText = (v) => (typeof v === 'string' ? v.replace(/[^\w:.\-]/g, '').slice(0, CONTEXT_MAX) : '');
+// Ids only (M100 review F4). Anything else is `other`, never its remaining letters (re-review N5).
+const ctxText = (v) => {
+  if (typeof v !== 'string') return '';
+  return /[^\w:.\-]/.test(v) ? 'other' : v.slice(0, CONTEXT_MAX);
+};
 
 export function setEventContext(input) {
   if (!isPlainObject(input)) return;
