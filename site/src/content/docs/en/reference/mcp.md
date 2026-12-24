@@ -110,6 +110,9 @@ With no hits: `No stored fact matches "<query>". Memory holds N active facts.`
 Stores one atomic durable fact. Deduplicates against existing facts, assigns the id and maintains
 supersedes chains. **Never write memory files by hand.** Do not use it for transient session state.
 
+A fact is a file you commit, so text that holds a credential is refused, with the same check as the
+[secrets](/foundry/en/reference/gates/secrets/) gate. The answer names the kind of credential, not the value.
+
 <!-- gen:tool-memory_write -->
 | Field | Type | Required | Allowed / limits | Description |
 |---|---|---|---|---|
@@ -225,7 +228,8 @@ see [Errors](#errors).
 
 Writes a wave artifact and validates it against its contract in one step. This is how an agent hands work
 to the next wave. `data` is one object, or an array when the output contract is a list; each array item is
-validated separately and the file stays a top-level JSON array.
+validated separately and the file stays a top-level JSON array. An artifact that holds a credential is
+refused, as in `memory_write`.
 
 <!-- gen:tool-blackboard_write -->
 | Field | Type | Required | Allowed / limits | Description |

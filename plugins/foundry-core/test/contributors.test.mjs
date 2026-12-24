@@ -200,9 +200,11 @@ describe('contributors proposal', () => {
 
   test('both pages are generated from the data, with no picture and escaped names', () => {
     const data = { ...REAL, people: [...REAL.people, { github: 'ada', profile: 'https://github.com/ada', name: 'Ada [x](y)', link: 'https://example.org', contributions: ['reports'], since: '2027-01-02' }] };
-    for (const [page, word] of [[pageEn(data), 'reports'], [pageIt(data), 'segnalazioni']]) {
+    for (const [page, word, lang] of [[pageEn(data), 'reports', 'en'], [pageIt(data), 'segnalazioni', 'it']]) {
       assert.match(page, new RegExp(`Ada \\\\\\[x\\\\\\]\\(y\\).*${word}`));
-      assert.match(page, /https:\/\/federicocalo\.dev/);
+      const homes = page.match(/https:\/\/federicocalo\.dev[^)]*/g);
+      assert.ok(homes.length > 0);
+      assert.deepEqual([...new Set(homes)], [`https://federicocalo.dev/${lang}/`]);
       assert.doesNotMatch(page, /!\[|<img|avatars\./);
     }
   });

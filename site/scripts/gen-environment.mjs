@@ -76,6 +76,11 @@ const VARS = [
     it: 'Directory dati per plugin che Claude Code fornisce ai plugin installati. In un\'installazione locale `scripts/install.mjs` la risolve in `.foundry/plugin-data/<plugin>`.',
   },
   {
+    name: 'CLAUDE_CONFIG_DIR', audience: 'runtime',
+    en: 'A Claude Code setting that moves your personal settings folder. The connector gate, the `SessionStart` hook and `foundry migrate` read your `settings.json` from it, or from `~/.claude` when it is unset, to find permission rules written under an earlier name of the plugin. The hooks never write there.',
+    it: 'Impostazione di Claude Code che sposta la tua cartella di impostazioni personali. Il gate dei connettori, l\'hook `SessionStart` e `foundry migrate` leggono da lì il tuo `settings.json`, o da `~/.claude` se non è impostata, per trovare le regole di permesso scritte con un nome precedente del plugin. Gli hook non ci scrivono mai.',
+  },
+  {
     name: 'CLAUDE_SKILL_DIR', audience: 'runtime',
     en: 'Macro `${CLAUDE_SKILL_DIR}` in skill prose. `scripts/validate-assets.mjs` checks that the file it points at exists. No Foundry code reads it as a variable.',
     it: 'Macro `${CLAUDE_SKILL_DIR}` nella prosa delle skill. `scripts/validate-assets.mjs` verifica che il file indicato esista. Nessun codice Foundry la legge come variabile.',

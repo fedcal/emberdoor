@@ -1,4 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="Foundry">
-  <rect width="32" height="32" rx="7" fill="#c2622f"/>
-  <path d="M9 8h14v4h-9v4h7.5v4H14v8H9z" fill="#fff"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32"><g transform="translate(0 0) scale(1)"><rect width="32" height="32" rx="7" fill="#23262f"/><path d="M6 26V16a10 10 0 0 1 20 0v10h-4V16a6 6 0 0 0 -12 0v10z" fill="#e6e8ed"/><circle cx="16" cy="18" r="4" fill="#dd8a59"/></g></svg>

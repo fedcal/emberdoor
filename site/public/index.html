@@ -10,7 +10,12 @@
       URL returns 404. The base path is part of every internal link on a project
       Pages site: /foundry/en/, never /en/.
     -->
-    <meta http-equiv="refresh" content="0; url=/foundry/en/" />
+    <!-- The first language of the browser that the site has, English otherwise. -->
+    <script>
+      const known = (navigator.languages || [navigator.language]).map((l) => String(l).slice(0, 2).toLowerCase());
+      location.replace(known.find((l) => l === 'it' || l === 'en') === 'it' ? '/foundry/it/' : '/foundry/en/');
+    </script>
+    <noscript><meta http-equiv="refresh" content="0; url=/foundry/en/" /></noscript>
     <link rel="canonical" href="https://fedcal.github.io/foundry/en/" />
     <style>
       body {
