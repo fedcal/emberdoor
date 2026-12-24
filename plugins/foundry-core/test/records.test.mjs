@@ -158,6 +158,10 @@ test('a link put where a record was is a break; a link in the chain path is not 
   fs.rmSync(path.join(dir, LEDGER));
   fs.symlinkSync(path.join(dir, 'copy'), path.join(dir, LEDGER));
   assert.equal(run(dir, 'check').code, 1);
+  const files = sealed(t, { [APPROVALS]: '{}\n', copy: '{}\n' });
+  fs.rmSync(path.join(files, APPROVALS));
+  fs.symlinkSync(path.join(files, 'copy'), path.join(files, APPROVALS));
+  assert.equal(run(files, 'seal', '--accept-changed').code, 1, 'a link is not a change that can be accepted');
   const other = project(t, { [LEDGER]: ledger(1), target: '' });
   fs.symlinkSync(path.join(other, 'target'), path.join(other, CHAIN));
   assert.equal(run(other, 'seal').code, 2);
