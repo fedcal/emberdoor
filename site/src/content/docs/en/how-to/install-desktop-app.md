@@ -55,7 +55,8 @@ spctl --assess --type execute -vv "/Applications/Foundry Desktop.app"
 
 The first preview versions only tell you that there is a newer one: **About** shows its number and notes,
 and **Open the download page** takes you to it. Automatic download and installation, described below, come
-when the releases are signed.
+when the releases are signed. A preview can be released without the update keys: it then says nothing about
+newer versions, its notes say so, and you look at the release page.
 
 On macOS and Linux the app looks for a new version when it starts and every four hours. It downloads it in
 the background and checks it against a signature that is built into the app. **It never restarts on its
