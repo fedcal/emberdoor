@@ -197,6 +197,24 @@ code is harmless: on one reviewer's set of 127 malicious samples, an earlier bui
 
 The full list is on [the scan page](/en/how-to/scan-agent-surface/#what-it-does-not-see).
 
+## What `emberdoor inventory` does not do
+
+[`emberdoor inventory`](/en/how-to/inventory-a-repository/) records the files of a repository. It
+does not understand them.
+
+- Existing documents are listed and not converted.
+- It stores names of variables, not values. In an unusual file a piece of a value can still be taken for a name.
+- Its reading list leaves out environment files, files whose name is on a fixed list of credential files, and files
+  in which the secret scanner finds something. Any other name is not recognised. A password in a tracked source file, in a form the scanner does not know, is not
+  recognised, and any agent that opens that file reads it. The same goes for a `.env` file an agent opens itself.
+- It can miss a change inside a file with no id of git: one that is not committed as it is, or that cannot be on the
+  reading list, such as `.env`. `status --all` names these files. With no git it cannot tell whether it is fresh.
+- It does not look inside pictures, sound, video, fonts and archives.
+- It says "not complete" and exits 2 when something could not be read whole, such as a text over 4,000,000 bytes.
+- Reads of a variable are matched text, so its two mismatch lists are a place to look, not a proof.
+- Public interfaces are not measured, and commands are read from `package.json` only.
+- It has not been run on Windows.
+
 ## What Emberdoor is not
 
 - **Not a sandbox.** See the bypass classes above.

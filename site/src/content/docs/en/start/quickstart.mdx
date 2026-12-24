@@ -259,6 +259,7 @@ commands run in well under a second, so the time you spend here is reading and c
      ok   protection active: in headless mode (`claude -p`) a gate that asks for confirmation is answered with a denial — Claude Code 2.1.337 or later
     note  verify profile: not detected — no declared command, no known stack and no CI step to go by; a completion claim is recorded as `completed`, never as `verified`; only a phrase such as "all tests pass" is refused
             declare the commands: "verify": { "profiles": { "test": ["<command>"] } } in .emberdoor/config.json (or a whole stack under "verify": { "stacks": [...] })
+    note  inventory: none; `emberdoor inventory build` records what is in this repository
     note  scale: not set; resolves to "solo" (run `emberdoor profile <id> --scale solo|sme|enterprise`)
      ok   adversarial-verification: opus/xhigh; no scale override can change it
      ok   nothing under .emberdoor is a link Emberdoor would have to write through

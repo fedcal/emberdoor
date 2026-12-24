@@ -82,6 +82,21 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
   holds only when the runner's own summary shows that every named file ran to its end and passed. It exits 2 when
   no test ran, one was skipped or expected to fail, a suite failed, or a file stopped early, where Node's own runner
   can report success. After 15 minutes, or `--limit <seconds>`, it ends the tests with what they started, and exits 2.
+- **`emberdoor inventory`** (M137, first slice): `build` records one entry for every file git knows and every
+  ignored environment file, with modules, entry points, and the names of environment variables, where they
+  are declared and where they are read. It makes no hash of a file. A committed file that nobody changed
+  and that can be on the reading list has the id git gave it. Any other file has no id, and one that cannot be on the list
+  has no size and no token estimate either. A name is kept only from a line the reader understands. `build` exits 2, and the
+  inventory says "not complete", when a file or folder could not be opened, was too large, had an unusable name or
+  was cut by a limit. Pictures, sound, video, fonts and archives are named and out of scope. The limit for one file is
+  4,000,000 bytes. `--budget` makes a reading list of the files git tracks, without
+  environment files, files whose name is on a fixed list of credential files and files in which the secret scanner finds
+  something, and names what it leaves out. Any other name is not recognised. A password in a form the scanner does not know is not recognised. `status` exits 0 when no
+  file git can compare changed, naming the first 20 of the others, or all with `--all`, 1 naming what changed, 2 with no git, or no usable or complete
+  inventory. `show` prints it, and `emberdoor doctor` has one line about it. Two settings: `inventory.readingBudget` (no
+  default) and `inventory.maxFileBytes`. Existing documents are listed and not converted. Not done in this
+  slice: public interfaces, commands outside `package.json`, a reading pass that can be continued, and the
+  `context-broker` and `emberdoor-init` changes; nothing has run on Windows. A how-to page in both languages.
 
 ### Changed
 

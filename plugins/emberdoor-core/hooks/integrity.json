@@ -56,7 +56,7 @@
     "lib/run-output.mjs": "607abc64775086926b006b51c2f26aa85fb01229c2d92e01fe25fe703503a81c",
     "lib/run-verdict.mjs": "3c7adbb862ce20d93a72c8d5a09bb3ddf61085bba7677645de91eeb78900f607",
     "lib/runtime-version.mjs": "d9b69fd0f7e359bd8f7255aab6f9e05389febb9a347fbf8d2d6a1adf3b5b8826",
-    "lib/safe-git.mjs": "28147790e478d6d9ed7c306a5395f364e822b45621c4bba926e393867ae128e7",
+    "lib/safe-git.mjs": "69662f640eba3a19d30eb95fb0c2c08e8c36c70852364510df60e88e86d2e24c",
     "lib/safe-write.mjs": "8c4f9f668395786ea4fe1a3af60cd7bc1ef7c626ef54301e9bcbae1c6a89745e",
     "lib/scales.mjs": "4cfc3b9b2cc30d336b3bbbfd16b86172e9457aa5ed17471f6110573308046307",
     "lib/script-writes.mjs": "68a1d0280a8eea9fcdb9c7bb51f0a50c6e6ac9fe525356fc043f1b95aaf244ee",
