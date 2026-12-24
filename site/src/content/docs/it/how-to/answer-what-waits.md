@@ -1,6 +1,6 @@
 ---
 title: Rispondere a ciò che ti aspetta
-description: Vedi ogni domanda su cui gli agenti ti aspettano, registra la tua decisione, firma un documento così come lo hai letto e metti un avviso sui testi da far rivedere.
+description: Vedi ogni domanda su cui gli agenti ti aspettano, rispondi, firma un documento così come lo hai letto e metti un avviso sui testi da far rivedere.
 sidebar:
   order: 4
 last_reviewed: "2026-12-24"

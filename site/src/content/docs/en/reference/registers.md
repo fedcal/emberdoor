@@ -1,6 +1,6 @@
 ---
 title: Registers
-description: Keep a list that matters, such as debts, rights or deadlines, and check it with one command. The file format, every field type, every rule and the three results.
+description: Keep a list that matters, such as debts, rights or deadlines, and check it with one command. The file format, the field types, the rules and the results.
 sidebar:
   order: 9
 last_reviewed: "2026-12-24"
