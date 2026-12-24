@@ -5,7 +5,7 @@
  *   receiptProblems(receipt)        cross-field rules, as checkResultProblems() is for check-result.v1
  *   reportableAsDone(receipt)       only `verified` and `accepted` may be reported as done
  *   linkRequirement(receipt, requirement, judgement)   a new receipt with met / unmet / unverified
- *   receiptFile / writeReceipt / readReceipts          `.emberdoor/scratch/receipts/<session>/<slot>.json`
+ *   receiptFile / writeReceipt / readReceipts          `scratch/receipts/<session>/<slot>.json` in the state folder
  *
  * A receipt is rebuilt by a hook (lib/receipt-build.mjs); nothing here lets an agent assert one.
  */
@@ -112,8 +112,7 @@ const isLink = (p) => { try { return fs.lstatSync(p).isSymbolicLink(); } catch {
 export function writeReceipt(root, receipt, { session, slot = 'main' } = {}) {
   const file = receiptFile(root, session, slot);
   const dir = path.dirname(file);
-  const scratch = path.join(paths(root).emberdoor ?? path.join(root, '.emberdoor'), 'scratch');
-  for (const p of [scratch, path.dirname(dir), dir]) if (isLink(p)) throw new Error(`the receipt store is a link: ${path.basename(p)}`);
+  for (const p of [paths(root).scratch, path.dirname(dir), dir]) if (isLink(p)) throw new Error(`the receipt store is a link: ${path.basename(p)}`);
   fs.mkdirSync(dir, { recursive: true });
   if (isLink(file)) throw new Error('the receipt file is a link');
   fs.writeFileSync(file, `${JSON.stringify(receipt, null, 2)}\n`, { mode: 0o600 });

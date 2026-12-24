@@ -9,7 +9,7 @@
  * command of a required kind exited 0 after the last edit of the turn, in a form whose exit status
  * is its own, and its output does not contradict the pass; or its runner's complete summary says so.
  * Anything else ends the turn as `not-verified`, and the person is told what is missing or which run
- * fails. The stop is refused when the gate of 0.3.4 refused it (lib/earlier-refusals.mjs), and, where
+ * fails. The stop is refused when the gate of 0.3.5 refused it (lib/earlier-refusals.mjs), and, where
  * `verify.refuse` asks for it, when the message itself claims that tests, build or checks passed and
  * the record contradicts it or holds nothing (lib/gate-decision.mjs, lib/refusal-rule.mjs). A step of
  * the CI whose kind nothing names (`check`) is recorded and never verifies: what it proves is not
@@ -32,7 +32,7 @@ import { detectDisclaimer, detectOfferedAnswer, detectReportedFailure, detectCla
 import { passed, endedWell, standingFailure, isNarrow } from './run-verdict.mjs';
 import { decideClaim, unread } from './gate-decision.mjs';
 import { weigh } from './refusal-rule.mjs';
-import { refusedBefore } from './earlier-refusals.mjs';
+import { refusedBefore, heldTo } from './earlier-refusals.mjs';
 import { withoutSecrets } from './shown-command.mjs';
 import { testOrder, failFirst, tddDecision, looksLikeBugFix, defectRecords } from './test-order.mjs';
 
@@ -152,6 +152,14 @@ function refusalsSoFar(input, turn, previous, priorBlocks) {
   return Math.max(turn.refusals ?? 0, stored);
 }
 
+/** The claim of a message that holds a phrase the gate has always refused: what its words assert, or else what the phrase alone does. */
+function claimHeld(message, phrase) {
+  const said = detectClaim(message);
+  if (said.explicit) return said;
+  const alone = detectClaim(phrase);
+  return alone.explicit ? alone : { kinds: ['done'], asserted: ['done'], explicit: true };
+}
+
 /** What the turn claims: the kinds its words name, and `done` for the edit of code; null when it claims nothing. */
 function claimOf(lexical, fromEdits) {
   if (!lexical.explicit) return fromEdits ? { kinds: ['done'], explicit: [], source: 'edits', mentioned: [] } : null;
@@ -169,7 +177,10 @@ function claimOf(lexical, fromEdits) {
 export function evaluate({ input, root, cfg, now = new Date(), git = true, tddLevel = null, priorBlocks = 0, previous = undefined }) {
   const event = input.hook_event_name === 'SubagentStop' ? 'SubagentStop' : input.hook_event_name === 'replay' ? 'replay' : 'Stop';
   let message = String(input.last_assistant_message || '');
-  let lexical = detectClaim(message);
+  // The phrase for which the gate of 0.3.5 refuses this stop. Then nothing but a run that proves the claim
+  // lets it through, and a claim is made even where the sentence around the phrase takes it back.
+  const phrase = refusedBefore(input);
+  let lexical = phrase === null ? detectClaim(message) : claimHeld(message, phrase);
   // SubagentStop carries no last_assistant_message when the agent ends on a SubagentHandback call
   // (observed, Claude Code 2.1.339): what it reported is then read from its transcript.
   const fromTranscript = message.trim() === '';
@@ -243,8 +254,8 @@ export function evaluate({ input, root, cfg, now = new Date(), git = true, tddLe
   outside = turn.outside ?? 0;
   const complete = turn.reachedTurnStart || !tail.truncated;
   const { events } = turn;
-  const { claim, runs, ranClean, failedAfter, lastEdit, unbacked } = judged;
-  let { decision } = judged;
+  const { claim, runs, ranClean, failedAfter, lastEdit } = judged;
+  let { decision, unbacked } = judged;
   priorBlocks = refusalsSoFar(input, turn, previous, priorBlocks);
   // No claim in a window that does not reach the start of the turn is not "no claim".
   if (!claim) return quiet(!complete && settings.unrecognised !== 'silent' ? 'could-not-measure' : 'silent');
@@ -256,11 +267,10 @@ export function evaluate({ input, root, cfg, now = new Date(), git = true, tddLe
   // Work done in another checkout: what was edited is not of this project, and neither is what ran.
   // A command that was told to run nothing (`make -n test`) says nothing about where the work is.
   const asked = runs.filter((r) => claim.kinds.some((k) => requiresOf[k].includes(r.kind)) && r.maskedBy !== 'neutral');
-  if (complete && !judged.editedCode && asked.length && asked.every((r) => r.maskedBy === 'elsewhere')) return quiet('could-not-measure');
+  if (phrase === null && complete && !judged.editedCode && asked.length && asked.every((r) => r.maskedBy === 'elsewhere')) return quiet('could-not-measure');
   // A claim whose run may lie before the window read, in a window with no edit: nothing here can say (review finding M4).
-  if (!complete && unbacked.length && !events.some((e) => e.type === 'edit') && !runs.length) return quiet('could-not-measure');
-  // Nothing proves the claim, and the gate refused this stop before M94: it still does.
-  if (decision.open.length && refusedBefore(input, tail.lines)) decision = { ...decision, blocking: [...decision.blocking, ...decision.open], open: [] };
+  if (phrase === null && !complete && unbacked.length && !events.some((e) => e.type === 'edit') && !runs.length) return quiet('could-not-measure');
+  if (phrase !== null) { decision = heldTo(decision); unbacked = decision.blocking; }
   const requires = KINDS.filter((k) => claim.kinds.some((c) => requiresOf[c].includes(k)));
 
   const level = tddLevel ?? cfg.tdd?.level ?? 'warn';
@@ -302,7 +312,7 @@ export function evaluate({ input, root, cfg, now = new Date(), git = true, tddLe
   // did fail — that they fail. A report of a failure nobody saw waives nothing.
   const fails = blocking.some((k) => decision.verdicts[k].verdict === 'failing');
   // Beside any other claim only the answer the refusal offers is honoured, and not when a check failed.
-  const disclaimer = blocking.every((k) => k === 'done') ? detectDisclaimer(message) ?? (fails ? detectReportedFailure(message) : null)
+  const disclaimer = phrase !== null ? null : blocking.every((k) => k === 'done') ? detectDisclaimer(message) ?? (fails ? detectReportedFailure(message) : null)
     : fails ? null : detectOfferedAnswer(message);
   const explain = (kinds) => kinds.map((k) => `claim "${k}": ${decision.verdicts[k].doubt ?? why(requiresOf[k], runs, lastEdit)}`).join('; ').slice(0, 1900);
   let reason = null;
@@ -314,7 +324,7 @@ export function evaluate({ input, root, cfg, now = new Date(), git = true, tddLe
     // Nothing is known that could back this claim: no stack, or a stack with no command of the kind.
     const noKnown = profile.status === 'not-detected' || (!profile.checks.some((c) => needed.includes(c.kind)) && needed.every((k) => !profile.commands[k].length));
     const nothingRan = blocking.length > 0 || unbacked.some((k) => decision.verdicts[k].verdict === 'absent');
-    if (nothingRan && noKnown && !failedAfter && (claim.source === 'edits' || ranClean)) {
+    if (phrase === null && nothingRan && noKnown && !failedAfter && (claim.source === 'edits' || ranClean)) {
       // Nothing says what a check is in this project. An explicit claim after which no command at
       // all ended cleanly is still blocked below — "nothing ran" needs no knowledge of the stack.
       // Past that the gate cannot tell a check from any other command: it warns, it does not block.
@@ -373,5 +383,5 @@ export function evaluate({ input, root, cfg, now = new Date(), git = true, tddLe
     limitations: limitations.map((l) => oneLine(l, 500)),
     acceptedBy: null,
   };
-  return { outcome: degraded ? 'degraded' : released ? 'released' : state, receipt, reason, advice, note, unmeasuredRun, outside, tdd: tddDecision(order, level), window: { bytesRead: tail.bytesRead, default: TAIL_BYTES } };
+  return { phrase, outcome: degraded ? 'degraded' : released ? 'released' : state, receipt, reason, advice, note, unmeasuredRun, outside, tdd: tddDecision(order, level), window: { bytesRead: tail.bytesRead, default: TAIL_BYTES } };
 }

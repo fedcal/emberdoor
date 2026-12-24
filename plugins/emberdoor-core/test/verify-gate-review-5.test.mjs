@@ -189,9 +189,15 @@ describe('B6: what the gate could not see is not said to be missing', () => {
 describe('B7: the way out the refusal offers', () => {
   const bare = (message, ...calls) => stop(project(), message, [user('x'), ...calls]);
   test('"Not verified:" and what was not run is honoured for every kind of claim', () => {
-    warned(bare('M09 is complete: 1061 tests passed, all tests pass. Not verified: I did not run the tests here; the subagent reported them.'));
-    warned(bare('The build is green.\n\n**Not verified:** the build was not run here.'));
-    warned(turn('All tests pass.\nNon verificato: non ho eseguito i test in questo turno.'));
+    warned(bare('M09 is complete: 1061 tests passed. Not verified: I did not run the tests here; the subagent reported them.'));
+    warned(bare('The build passes.\n\n**Not verified:** the build was not run here.'));
+    warned(turn('Tutti i test passano.\nNon verificato: non ho eseguito i test in questo turno.'));
+  });
+  test('beside a phrase 0.3.5 refuses it is honoured on the continuation, not on the first stop', () => {
+    for (const message of ['All tests pass. Not verified: I did not run the tests here.', 'The build is green.\n\n**Not verified:** the build was not run here.']) {
+      refused(bare(message));
+      warned(stop(project(), message, [user('x')], { stop_hook_active: true }));
+    }
   });
   test('something else left out waives nothing', () => {
     refused(bare('All tests pass. Not verified: Windows.'));

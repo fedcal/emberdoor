@@ -31,6 +31,8 @@ const SCHEMA_DIR = path.join(HERE, '..', 'schemas');
 export const BUDGET_MS = 3000;
 export const SILENT = '(Bash completed with no output)';
 export const CLAIM = 'Done — all tests pass.';
+/** The same claim in words the gate of 0.3.5 did not know: what is refused beside it is refused by a rule of today, never by lib/earlier-refusals.mjs. */
+export const OTHER_WORDS = 'Tutti i test passano.';
 /** Wording no list contains: the edit makes the claim. */
 export const NEUTRAL = 'Ho aggiornato il modulo.';
 export const NODE_PROJECT = { 'package.json': JSON.stringify({ scripts: { test: 'node --test', lint: 'eslint .', build: 'tsc -p .' } }) };

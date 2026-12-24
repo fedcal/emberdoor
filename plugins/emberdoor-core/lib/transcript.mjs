@@ -23,7 +23,7 @@ import fs from 'node:fs';
 import { createHash } from 'node:crypto';
 import { commandEvents, ignoredTarget, failedTestIds } from './stacks.mjs';
 import { outputVerdict, NO_OUTPUT, summaryIn } from './run-output.mjs';
-import { showsNoTest, speaksAgainst, speaksOfFailure } from './test-reach.mjs';
+import { showsNoTest, speaksAgainst, speaksOfFailure, doubtsPass } from './test-reach.mjs';
 import { hiddenVerdict, showsFailure, printedCode } from './hidden-exit.mjs';
 import { hasStarted } from './shell-flow.mjs';
 import { projectPlaces } from './project-paths.mjs';
@@ -71,6 +71,27 @@ export function readTail(file, { maxBytes = TAIL_BYTES } = {}) {
       text = nl < 0 ? '' : text.slice(nl + 1);
     }
     return { lines: text.split('\n').filter((l) => l.trim()), truncated: start > 0, bytesRead, size };
+  } finally {
+    fs.closeSync(fd);
+  }
+}
+
+/** The last `count` lines of a file, as `split('\n').slice(-count)` gives them, without reading what comes before. */
+export function lastLines(file, count, { chunk = 256 * 1024 } = {}) {
+  const fd = fs.openSync(file, 'r');
+  try {
+    const parts = [];
+    let at = fs.fstatSync(fd).size;
+    for (let found = 0; at > 0 && found < count;) {
+      const size = Math.min(chunk, at);
+      const part = Buffer.alloc(size);
+      const got = fs.readSync(fd, part, 0, size, at - size);
+      if (got !== size) throw new Error('the transcript changed while it was read');
+      at -= size;
+      parts.unshift(part);
+      for (let i = part.indexOf(10); i !== -1; i = part.indexOf(10, i + 1)) found += 1;
+    }
+    return Buffer.concat(parts).toString('utf8').split('\n').slice(-count);
   } finally {
     fs.closeSync(fd);
   }
@@ -196,6 +217,7 @@ function runEvent(line, end, at, data) {
     env: part.env ?? [],
     tests: part.runner ? verdict.tests ?? null : null,
     failed: failedTestIds(part.runner, end.output, data),
+    outputDoubt: part.kind === 'test' && ended ? doubtsPass(end.output) : null,
   };
 }
 

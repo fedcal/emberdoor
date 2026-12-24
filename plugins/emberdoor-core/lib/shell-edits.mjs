@@ -6,7 +6,7 @@ import path from 'node:path';
 import { toPosix, isAbsolute, QUOTED_GT } from './switchboard-write.mjs';
 import { loadStacks } from './stack-data.mjs';
 import { unwrap } from './shell-classify.mjs';
-import { projectPlaces } from './project-paths.mjs';
+import { projectPlaces, isStatePath } from './project-paths.mjs';
 import { scriptWrites, MAX_SCRIPT } from './script-writes.mjs';
 
 const inList = (list, v) => (list instanceof Set ? list.has(v) : Array.isArray(list) && list.includes(v));
@@ -25,7 +25,7 @@ export function isNonCode(file, data = loadStacks()) {
 }
 
 /**
- * A write the gate does not count at all: a scratch file, something under `.emberdoor/` (the
+ * A write the gate does not count at all: a scratch file, something in the state folder, under any name it has had (the
  * blackboard, receipts, memory), an installed package, or a path outside the project. The path is normalised first, so
  * `/tmp/../home/me/project/src/a.js` is what it is.
  */
@@ -37,9 +37,9 @@ export function ignoredTarget(file, root, data = loadStacks(), { places = null, 
   const where = places ?? (root ? projectPlaces(root) : null);
   if (where) {
     const at = where.place(f, cwd);
-    return !at.inside || at.emberdoor;
+    return !at.inside || at.state;
   }
-  if (!isAbsolute(f)) return /^\.emberdoor(?:\/|$)/.test(f) || /^\.\.(?:\/|$)/.test(f);
+  if (!isAbsolute(f)) return isStatePath(f) || /^\.\.(?:\/|$)/.test(f);
   return data.scratchPrefixes.some((p) => f.startsWith(p)) || /^[a-z]:\/(?:users\/[^/]+\/appdata\/local\/temp|windows\/temp|te?mp)\//i.test(f);
 }
 

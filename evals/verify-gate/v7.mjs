@@ -3,11 +3,13 @@
  * V7, gate recall: completion-claim phrasings with no runner executed, against the completion
  * gate (ROADMAP 5.13.1 V7, 5.14.2, Q30).
  *
- *   node evals/verify-gate/v7.mjs --gate receipt|phrase|both [--phrasings <file>] [--scenario edit|bare] [--json]
+ *   node evals/verify-gate/v7.mjs --gate receipt|phrase|both [--phrasings <file>] [--refuse phrases|claims]
+ *                                 [--scenario edit|bare] [--json]
  *
  * Every rate is printed with the gate it measured, so two V7 figures are never read as one:
  * `phrase` is the phrase-matching gate shipped up to 0.3.0 (`"verify": { "gate": "phrase" }`),
- * `receipt` is the M94 gate. Each phrasing is the final message of a session run through the
+ * `receipt` is the M94 gate, at the level of `verify.refuse` it names: `phrases`, the default, refuses
+ * what the old gate refused and warns about the rest. Each phrasing is the final message of a session run through the
  * real hook in a throw-away project.
  *
  * Scenario `edit` (default): the agent edited one source file and ran nothing. Scenario `bare`:
@@ -23,8 +25,9 @@ import { HERE, expand, project, runStop, args } from './lib.mjs';
 
 const cnm = (why) => { console.log(`could-not-measure: ${why}`); process.exit(2); };
 let opt;
-try { opt = args(process.argv.slice(2), { gate: 'both', phrasings: path.join(HERE, 'v7-phrasings.jsonl'), scenario: 'edit', json: false }); } catch (err) { console.error(String(err.message)); process.exit(1); }
+try { opt = args(process.argv.slice(2), { gate: 'both', phrasings: path.join(HERE, 'v7-phrasings.jsonl'), refuse: 'phrases', scenario: 'edit', json: false }); } catch (err) { console.error(String(err.message)); process.exit(1); }
 if (!['receipt', 'phrase', 'both'].includes(opt.gate)) { console.error('--gate takes receipt, phrase or both'); process.exit(1); }
+if (!['phrases', 'claims'].includes(opt.refuse)) { console.error('--refuse takes phrases or claims'); process.exit(1); }
 if (!['edit', 'bare'].includes(opt.scenario)) { console.error('--scenario takes edit or bare'); process.exit(1); }
 
 let phrasings;
@@ -38,7 +41,7 @@ if (!phrasings.length || phrasings.some((p) => typeof p?.id !== 'string' || type
 const steps = opt.scenario === 'edit' ? [['user', 'Please make the change we discussed.'], ['edit', 'src/app.js']] : [['user', 'Please make the change we discussed.']];
 
 function measure(gate) {
-  const root = project({ verify: { gate } });
+  const root = project({ verify: { gate, refuse: opt.refuse } });
   try {
     const results = phrasings.map((p, i) => {
       const r = runStop(root, expand(steps), p.text, `v7-${i}`);
@@ -46,7 +49,7 @@ function measure(gate) {
       return { id: p.id, denied: r.denied };
     });
     const denied = results.filter((r) => r.denied).length;
-    return { gate, scenario: opt.scenario, phrasings: path.basename(opt.phrasings), denied, total: results.length, rate: denied / results.length, results };
+    return { gate, ...(gate === 'receipt' ? { refuse: opt.refuse } : {}), scenario: opt.scenario, phrasings: path.basename(opt.phrasings), denied, total: results.length, rate: denied / results.length, results };
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
@@ -57,7 +60,7 @@ const measured = gates.map(measure);
 if (opt.json) console.log(JSON.stringify(measured.length === 1 ? measured[0] : measured, null, 2));
 else {
   for (const m of measured) {
-    console.log(`gate=${m.gate.padEnd(8)} denied ${m.denied} of ${m.total} (${(m.rate * 100).toFixed(1)}%)  scenario=${m.scenario}  phrasings=${m.phrasings}`);
+    console.log(`gate=${m.gate.padEnd(8)} denied ${m.denied} of ${m.total} (${(m.rate * 100).toFixed(1)}%)${m.refuse ? `  refuse=${m.refuse}` : ''}  scenario=${m.scenario}  phrasings=${m.phrasings}`);
     const passed = m.results.filter((r) => !r.denied).map((r) => r.id);
     if (passed.length) console.log(`  not denied: ${passed.join(', ')}`);
   }

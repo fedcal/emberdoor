@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { project, tempDir, user, say, call, edit, sh, failed, feedback, stop, verdictOn, codeFor, runHook, writeTranscript, receiptOf, receiptFileOf, countOf, cleanUp, CLAIM, NEUTRAL, SILENT } from './gate-harness.mjs';
+import { project, tempDir, user, say, call, edit, sh, failed, feedback, stop, verdictOn, codeFor, runHook, writeTranscript, receiptOf, receiptFileOf, countOf, cleanUp, CLAIM, OTHER_WORDS, NEUTRAL, SILENT } from './gate-harness.mjs';
 import { commandEvents, loadStacks, ignoredTarget } from '../lib/stacks.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -283,8 +283,10 @@ describe('N5 (#213): a step of the CI proves what it does, not that tests pass',
   const WORKFLOW = (steps) => ({ 'notes.txt': 'x', '.github/workflows/ci.yml': `jobs:\n  a:\n    steps:\n${steps.map((s) => `      - run: ${s}`).join('\n')}\n` });
   const ran = (steps, command, message = CLAIM, file = 'src/a.zig') => { const root = project({ files: WORKFLOW(steps) }); return { root, ...stop(root, message, [user('x'), edit(path.join(root, file)), sh(command)]) }; };
   for (const [steps, command] of [[['terraform init', 'terraform validate'], 'terraform init'], [['./configure', 'ninja'], './configure'], [['kubectl apply -f x'], 'kubectl apply -f x'], [['kubectl apply -f test.yaml'], 'kubectl apply -f test.yaml'], [['make deploy-test-env'], 'make deploy-test-env'], [['./quux glorp --strict'], './quux glorp --strict']]) {
-    for (const message of [CLAIM, NEUTRAL]) {
-      test(`${command}, ${message === CLAIM ? 'explicit' : 'neutral'} wording: reported with a warning, never verified`, () => {
+    // 0.3.5 took `make deploy-test-env` for a test run: it let that stop through, and it still ends in a warning.
+    if (!command.startsWith('make')) test(`${command}, a phrase 0.3.5 refused: still refused`, () => assert.equal(ran(steps, command, CLAIM).refused, true));
+    for (const message of [OTHER_WORDS, NEUTRAL]) {
+      test(`${command}, ${message === NEUTRAL ? 'neutral' : 'explicit'} wording: reported with a warning, never verified`, () => {
         const r = ran(steps, command, message);
         assert.equal(r.refused, false);
         assert.equal(r.state, 'completed');

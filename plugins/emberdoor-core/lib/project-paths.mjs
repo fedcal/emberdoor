@@ -20,6 +20,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { toPosix } from './switchboard-write.mjs';
+import { STATE_DIRS } from './names.mjs';
 
 const MAX_PATH = 4096;
 const MAX_LEVELS = 64;
@@ -27,6 +28,9 @@ const DRIVE = /^[A-Za-z]:(?:\/|$)/;
 /** Where Claude Code keeps the worktrees it makes: known by its name when the directory is gone. */
 const OWN_WORKTREE = /(?:^|\/)\.claude\/worktrees\/[^/]+$/;
 const trimmed = (p) => (p.length > 1 && !/^[A-Za-z]:\/$/.test(p) ? p.replace(/\/{1,64}$/, '') : p);
+
+/** Does this path, from the project root, lie in the state folder, under any name it has had? */
+export const isStatePath = (rel) => STATE_DIRS.includes(String(rel).split('/')[0].toLowerCase());
 
 /** `~`, `$HOME`, `$PWD` at the start of a path, filled in; null when another variable remains. */
 export function expandPath(word, { cwd = null, home = os.homedir() } = {}) {
@@ -95,19 +99,19 @@ export function projectPlaces(root) {
   };
 
   /**
-   * Where a path is. `inside`: in the project, by its spelling or by its real path. `emberdoor`:
-   * under `.emberdoor/`. `rel`: the path inside the project. `checkout`: which checkout holds it.
+   * Where a path is. `inside`: in the project, by its spelling or by its real path. `state`:
+   * under a state folder (lib/names.mjs). `rel`: the path inside the project. `checkout`: which checkout holds it.
    */
   const place = (p, cwd = null, { directory = false } = {}) => {
-    if (!home) return { inside: true, emberdoor: false, rel: null, checkout: '' };
+    if (!home) return { inside: true, state: false, rel: null, checkout: '' };
     const abs = absolute(p, cwd);
     const text = fold(abs);
     const real = directory ? realDir(abs) : `${realDir(path.posix.dirname(abs)).replace(/\/$/, '')}/${fold(path.posix.basename(abs))}`;
     const inText = within(text, home.text);
     const inReal = within(real, home.real);
-    if (!inText && !inReal) return { inside: false, emberdoor: false, rel: null };
+    if (!inText && !inReal) return { inside: false, state: false, rel: null };
     const rel = inReal ? real.slice(home.real.length).replace(/^\//, '') : text.slice(home.text.length).replace(/^\//, '');
-    return { inside: true, emberdoor: /^\.emberdoor(?:\/|$)/i.test(rel), rel, checkout: checkoutOf(rel, directory) };
+    return { inside: true, state: isStatePath(rel), rel, checkout: checkoutOf(rel, directory) };
   };
   return { root, windows, absolute, place };
 }

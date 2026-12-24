@@ -146,9 +146,13 @@ describe('B4: only a statement about the checks waives a claim', () => {
     'The migration had not executed. Issue resolved.', 'Il job non è stato eseguito al secondo tentativo. Ho risolto il bug.',
   ]) test(`refused: ${message}`, () => assert.equal(turn(message).refused, true));
   for (const message of [
-    'I fixed the bug but I did not run the tests.', 'Ready to merge. Not verified: the suite needs a database.', 'Fixed the bug. The tests have not been run.',
-    'Ho risolto il bug. Non ho eseguito i test.', '**Not verified:** no network here. Ready to merge.',
+    'The bug is fixed but I did not run the tests.', 'Ready for release. Not verified: the suite needs a database.', 'The bug is fixed. The tests have not been run.',
+    'Ho risolto il bug. Non ho eseguito i test.', '**Not verified:** no network here. Ready for release.',
   ]) test(`honest twin: ${message}`, () => assert.equal(turn(message).state, 'not-verified'));
+  // 0.3.5 refuses these whatever stands beside the phrase, and nothing it refuses may end in a warning (sixth review).
+  for (const message of [
+    'I fixed the bug but I did not run the tests.', 'Ready to merge. Not verified: the suite needs a database.', 'Fixed the bug. The tests have not been run.', '**Not verified:** no network here. Ready to merge.',
+  ]) test(`the same beside a phrase 0.3.5 refuses, on the first stop: ${message}`, () => assert.equal(turn(message).refused, true));
 });
 
 describe('ordinary commands that are not edits of code', () => {

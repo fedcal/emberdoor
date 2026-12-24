@@ -175,9 +175,9 @@ describe('what the gate before M94 refused is refused, unless the work is proved
     doubted(turn('The issue has been fixed upstream in v2.3.0.', null), /no edit and no check/);
   });
   test('tests of another language', () => refused(turn(CLAIM, 'src/a.py', sh('ctest', '100% tests passed, 0 tests failed out of 5')), /covers src\/a\.py/));
-  test('it says nothing more of a run it accepted, of a subagent, or when the message says what was not run', () => {
+  test('it says nothing more of a run it accepted, nor of a subagent', () => {
     doubted(turn(CLAIM, 'src/a.js', sh('npm test', 'done')), /shows no test that ran/);
-    doubted(turn('Fixed the bug. Not verified: I did not run the tests.', null), /no edit and no check/);
+    refused(turn('Fixed the bug. Not verified: I did not run the tests.', null), /no edit and no check/);
     const root = project();
     const own = writeTranscript(root, [user('do it'), edit(path.join(root, 'src/a.rb')), sh('rake test', 'done'), say(CLAIM)]);
     assert.notEqual(runHook('stop-verify.mjs', root, { hook_event_name: 'SubagentStop', agent_id: 'a1', agent_type: 'x', agent_transcript_path: own, last_assistant_message: CLAIM })?.decision, 'block');

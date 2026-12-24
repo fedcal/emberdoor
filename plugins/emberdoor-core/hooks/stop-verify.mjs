@@ -6,7 +6,7 @@
  * verification commands ran in this turn, how each ended, and whether it ran after the last
  * edit. The agent cannot assert a command it did not run. A claim with no receipt in state
  * `verified` ends with a warning to the person, or is refused where `verify.refuse` says so
- * (lib/refusal-rule.mjs) and where the gate of 0.3.4 refused it; the reason says what is missing
+ * (lib/refusal-rule.mjs) and where the gate of 0.3.5 refused it; the reason says what is missing
  * and which command would supply it.
  * On SubagentStop the receipt is kept so that hooks/receipt-relay.mjs can tell the parent.
  *
@@ -24,6 +24,7 @@ import { createHash } from 'node:crypto';
 import { readHookInput, projectRoot, policyChain, config, decide, emit, noOpinion, recordMetric, emberdoorInitialised } from '../lib/emberdoor.mjs';
 import { phraseGate } from '../lib/verify-phrase.mjs';
 import { evaluate } from '../lib/receipt-build.mjs';
+import { refusedBefore } from '../lib/earlier-refusals.mjs';
 import { readReceipt, MAX_BLOCKS, writeReceipt } from '../lib/receipt.mjs';
 
 const GATE = 'verify-before-claiming';
@@ -62,8 +63,20 @@ try {
   result = evaluate({ input, root, cfg, previous });
 } catch (err) {
   recordMetric(root, { kind: 'gate_could_not_measure', gate: GATE, note: String(err?.message ?? err).slice(0, 200) });
-  noOpinion();
+  result = { outcome: 'could-not-measure', failed: true };
 }
+// What the gate of 0.3.5 refused is refused on every way out that does not prove the claim, also where nothing
+// could be judged: the refusal needs only the phrase and the commands it knew (lib/earlier-refusals.mjs).
+if (!['verified', 'blocked'].includes(result.outcome)) {
+  const phrase = refusedBefore(input);
+  if (phrase !== null) {
+    recordMetric(root, { kind: 'gate_blocked', gate: GATE });
+    decide('Stop', 'deny',
+      `Emberdoor gate \`${GATE}\`: the message says "${phrase}", and no test, build or lint command that proves it ended without an error in this turn; the rest of the turn could not be judged.\n` +
+      'Run the project verification command and report its real output, or write "Not verified:" followed by what was not run and why.');
+  }
+}
+if (result.failed) noOpinion();
 // Edits of files outside the project are left out of the verdict; the metric says how often.
 if (result.outside > 0) recordMetric(root, { kind: 'gate_edits_outside_project', gate: GATE, count: result.outside });
 if (result.outcome === 'silent') noOpinion();
@@ -107,7 +120,9 @@ if (!stored && input.stop_hook_active === true) {
 }
 
 recordMetric(root, { kind: 'gate_blocked', gate: GATE, ...(event === 'SubagentStop' ? { agent: input.agent_type } : {}) });
-const subject = result.receipt.claim.source === 'lexicon'
+const subject = result.phrase
+  ? `the message says "${result.phrase}"`
+  : result.receipt.claim.source === 'lexicon'
   ? 'this turn states the work is complete or passing'
   : 'this turn edited the code and is ending as if the work were complete';
 decide(event, 'deny',

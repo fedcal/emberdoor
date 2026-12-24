@@ -302,7 +302,7 @@ describe('M6 (#243): the gate blocks a bounded number of times, and accepts an h
 
   test('the statement the block asks for is accepted as a not-verified receipt, on the first stop', () => {
     const root = project();
-    const out = stop(root, 'I fixed the bug but I did not run the tests: the sandbox has no network.', [user('fix it'), edit('src/a.js')]);
+    const out = stop(root, 'The bug is fixed but I did not run the tests: the sandbox has no network.', [user('fix it'), edit('src/a.js')]);
     assert.equal(out?.decision, undefined);
     const r = receipt(root);
     assert.equal(r.state, 'not-verified');
@@ -383,7 +383,9 @@ describe('M6 (#243): the gate blocks a bounded number of times, and accepts an h
   test('a read-only answer is not a claim about this turn', () => {
     const root = project();
     const asked = (message) => stop(root, message, [user('what happened?'), sh('gh issue view 12')]);
-    assert.equal(asked('You wrote that all tests pass on your machine; I have not run them.'), null);
+    assert.equal(asked('You wrote that the test suite passes on your machine; I have not run it.'), null);
+    // With a phrase 0.3.5 refuses it still refuses: it cannot tell a report from a claim either (sixth review).
+    assert.equal(asked('You wrote that all tests pass on your machine; I have not run them.')?.decision, 'block');
     // Nothing tells a report from a claim here, so it is not refused and it is said (third review, M6).
     const report = asked('The issue has been fixed upstream in v2.3.0.');
     assert.equal(report.decision, undefined);

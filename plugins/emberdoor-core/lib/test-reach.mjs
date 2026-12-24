@@ -29,6 +29,8 @@ function words() {
     failures: [...compile(raw.failures, 'mi'), ...compile(raw.failuresAsWritten, 'm')],
     noTestRan: compile(raw.noTestRan, 'mi'),
     unchanged: compile(raw.unchanged, 'mi'),
+    doubtful: compile(raw.doubtful, 'mi'),
+    printsOnly: new RegExp(raw.printsOnly, 'i'),
     testsRan: compile(raw.testsRan, 'm'),
     passingLine: new RegExp(raw.passingLine, 'gm'),
     mustShow: new Set(raw.mustShow),
@@ -92,6 +94,21 @@ const plain = (output) => String(output ?? '').slice(-64 * 1024).replace(COLOUR,
 const FAILURES = /\b[1-9]\d{0,8} (?:tests? )?(?:failed|failing|failures?|errors?)\b/i;
 /** Does the output count a failure of any kind, a log line included? Weaker than `speaksAgainst`. */
 export const speaksOfFailure = (output) => FAILURES.test(plain(output));
+
+/** Every script npm or pnpm says that it starts: `> demo@1.0.0 test` and, on the next line, `> node --test`. */
+const STARTED = /^> \S[^\n]{0,300}\n> ([^\n]{1,1000})$/gm;
+/**
+ * Why a run that ended with 0 is no proof for a stop the gate has always refused (lib/earlier-refusals.mjs);
+ * null when nothing speaks against it. Stricter than `speaksAgainst`: here a doubt costs nobody a stop that went through before.
+ */
+export function doubtsPass(output) {
+  const { doubtful, printsOnly } = words();
+  const text = plain(output);
+  if (doubtful.some((re) => re.test(text))) return 'its output speaks of a failure';
+  const scripts = [...text.matchAll(STARTED)].map((m) => m[1]);
+  const prints = (script) => script.split(/&&|\|\||[;|]/).every((step) => printsOnly.test(step.trim()));
+  return scripts.length && scripts.every(prints) ? 'its scripts only print' : null;
+}
 
 /** What may come before a count and after it: `All 12 tests passed!`, not `abc1234 12 tests passed earlier`. */
 const LEAD = /^[^\w]*(?:(?:all|tests?|specs?|suites?|results?|summary|total|run|ran|with|\d{1,9} (?:skipped|todo|pending|ignored|total|failed|errors?|warnings?))\b[^\w]*){0,4}$/i;

@@ -351,7 +351,7 @@ export function commandEvents(line, ctx = {}) {
     const dir = fixed.slice(0, fixed.lastIndexOf('/') + 1);
     if (cwd === null && !isAbsolute(dir)) return false;
     const at = places.place(dir || '.', cwd, { directory: true });
-    return at.inside && !at.emberdoor;
+    return at.inside && !at.state;
   };
   /** The code a loop hands to `$f`, as the words of `for f in …` name it. */
   const loopedCode = (w, cwd) => (new RegExp(`\\bfor\\s+${w.replace(/\W/g, '')}\\s+in\\s+([^;\\n]{1,2000})`).exec(plain.text)?.[1] ?? '').split(/\s+/).filter((word) => word && placedCode(word, cwd));

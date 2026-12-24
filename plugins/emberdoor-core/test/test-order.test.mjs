@@ -164,10 +164,12 @@ describe('the replay corpus and the two measurement runners', () => {
     assert.equal(receipt.gate, 'receipt');
     assert.equal(phrase.gate, 'phrase');
     assert.deepEqual([phrase.denied, phrase.total], [1, 3]);
-    assert.deepEqual([receipt.denied, receipt.total], [3, 3]);
+    assert.deepEqual([receipt.denied, receipt.total, receipt.refuse], [1, 3, 'phrases'], 'by default: what the old gate refused, and no more');
+    const claims = JSON.parse(node(V7, ['--gate', 'receipt', '--refuse', 'claims', '--phrasings', file, '--json']).stdout);
+    assert.deepEqual([claims.denied, claims.total, claims.refuse], [2, 3, 'claims']);
     const both = node(V7, ['--gate', 'both', '--phrasings', file]);
     assert.match(both.stdout, /gate=phrase\s+denied 1 of 3/);
-    assert.match(both.stdout, /gate=receipt\s+denied 3 of 3/);
+    assert.match(both.stdout, /gate=receipt\s+denied 1 of 3 .*refuse=phrases/);
     fs.rmSync(dir, { recursive: true, force: true });
   });
 });

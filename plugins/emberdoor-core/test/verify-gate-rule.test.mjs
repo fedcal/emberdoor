@@ -181,7 +181,8 @@ describe('case 5 and case 2: a standing failure', () => {
     warned(turn(NEUTRAL, sh('npm test', GREEN), failed('npm test')), 'npm test', /exited 1/);
   });
   test('a reported failure is honest only beside a run that failed after the last edit', () => {
-    const says = 'I fixed the bug. Two tests still fail.';
+    const says = 'The bug is fixed. Two tests still fail.';
+    assert.equal(turn('I fixed the bug. Two tests still fail.', failed('npm test')).refused, true, 'a phrase 0.3.5 refuses');
     warned(turn(says, failed('npm test')), 'npm test', /exited 1/);
     assert.equal(turn(says).refused, true, 'nothing ran');
     const root = project();
@@ -199,7 +200,8 @@ describe('case 3: nothing of the kind started, whatever the wording', () => {
   test('"did not run" waives the claim only when the checks are what did not run', () => {
     assert.equal(turn(`${DONE} I did not run the migration.`).refused, true);
     assert.equal(turn(`${DONE} We have not executed the import job on the old data.`).refused, true);
-    const r = turn(`${DONE} I did not run the tests.`);
+    assert.equal(turn(`${DONE} I did not run the tests.`).refused, true, 'a phrase 0.3.5 refuses, on the first stop');
+    const r = turn('The bug is fixed. I did not run the tests.');
     assert.equal(r.state, 'not-verified');
     assert.match(r.warning ?? '', /no test command ran/, 'and the person is told what is missing');
   });

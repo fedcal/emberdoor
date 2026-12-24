@@ -113,7 +113,7 @@ export function mayChange(seg, { data, places, cwd, expand, piped = false, fed =
       if (!recursive && /[^/]\.[A-Za-z0-9]{1,8}$/.test(target)) continue; // one file, by name: lib/shell-edits.mjs says what it is
       if (/[$`*?{}\uE000-\uF8FF\uFFF0-\uFFFF]/.test(target) || !places) return here;
       const place = places.place(target, cwd);
-      if (place.inside && !place.emberdoor) return place.checkout ?? '';
+      if (place.inside && !place.state) return place.checkout ?? '';
     }
     return undefined;
   }

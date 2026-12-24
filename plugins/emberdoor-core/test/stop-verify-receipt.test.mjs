@@ -11,7 +11,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 import { hookResult } from './hook-wire.mjs';
-import { strict } from './gate-harness.mjs';
+import { strict, OTHER_WORDS } from './gate-harness.mjs';
 import { ensureDirs, validate, loadSchema } from '../lib/emberdoor.mjs';
 import { contractProblems } from '../lib/contract-rules.mjs';
 import { readTail, TAIL_BYTES } from '../lib/transcript.mjs';
@@ -372,7 +372,8 @@ describe('stack independence (#213)', () => {
     const root = initRoot(null, { 'notes.txt': 'x' });
     fs.mkdirSync(path.join(root, '.github', 'workflows'), { recursive: true });
     fs.writeFileSync(path.join(root, '.github', 'workflows', 'ci.yml'), 'jobs:\n  a:\n    steps:\n      - run: ./quux glorp --strict\n');
-    const out = stop(root, CLAIM, [user('fix it'), edit('src/a.zb'), sh('./quux glorp --strict')]);
+    assert.equal(stop(root, CLAIM, [user('fix it'), edit('src/a.zb'), sh('./quux glorp --strict')])?.decision, 'block', 'a phrase 0.3.5 refuses');
+    const out = stop(root, OTHER_WORDS, [user('fix it'), edit('src/a.zb'), sh('./quux glorp --strict')]);
     assert.equal(out?.decision, undefined, 'not blocked');
     assert.match(out?.systemMessage ?? '', /verify.*profiles/);
     const receipt = receiptOf(root);
@@ -414,7 +415,9 @@ describe('stack independence (#213)', () => {
 
     test('an explicit claim after a command the gate cannot classify ended cleanly: warned, could-not-measure', () => {
       const root = initRoot(null, { 'notes.txt': 'x' });
-      warned(root, stop(root, CLAIM, [user('fix it'), edit('src/a.zb'), sh('./prove.sh --all')]));
+      warned(root, stop(root, OTHER_WORDS, [user('fix it'), edit('src/a.zb'), sh('./prove.sh --all')]));
+      const other = initRoot(null, { 'notes.txt': 'x' });
+      assert.equal(stop(other, CLAIM, [user('fix it'), edit('src/a.zb'), sh('./prove.sh --all')])?.decision, 'block', 'a phrase 0.3.5 refuses');
     });
 
     test('an edit and wording in no list: warned, could-not-measure — neither a block nor silence', () => {
