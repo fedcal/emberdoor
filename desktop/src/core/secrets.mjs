@@ -1,12 +1,21 @@
 /**
  * What looks like a credential. A second barrier, after the form of each field: a help, not a guarantee.
  */
-const SECRET_SHAPES = [
+/** Shapes that a platform gives to its credentials, and to nothing else. */
+const TOKEN_SHAPES = [
   /\bgh[pousr]_[A-Za-z0-9]{20,}/, /\bgithub_pat_[A-Za-z0-9_]{20,}/, /\bgl(?:pat|dt|ptt|rt|soat)-[\w-]{16,}/, /\bx(?:ox[a-z]|app)-[\w-]{10,}/,
   /\b(?:AKIA|ASIA)[0-9A-Z]{16}\b/, /\bsk-[\w-]{20,}/, /\b[rs]k_(?:live|test)_\w{10,}/, /\bAIza[\w-]{30,}/, /\bnpm_\w{20,}/, /\bhv[sbr]\.[\w-]{20,}/,
-  /\bATATT[\w=-]{20,}/, /-----BEGIN [A-Z ]*PRIVATE KEY/, /\beyJ[\w-]{6,}\.eyJ[\w-]{6,}\.[\w-]{6,}/, /\b(?:Bearer|Basic) +\S{8,}/i,
+  /\bATATT[\w=-]{20,}/, /-----BEGIN [A-Z ]*PRIVATE KEY/, /\beyJ[\w-]{6,}\.eyJ[\w-]{6,}\.[\w-]{6,}/, /:\/\/[^\s/:@]+:[^\s/@]+@/,
+];
+const SECRET_SHAPES = [
+  ...TOKEN_SHAPES, /\b(?:Bearer|Basic) +\S{8,}/i,
   /\b(?:access_token|token|sig|signature|password|secret|api_?key)=\S/i, /\b[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\b/i,
 ];
+
+/** Only the shapes of a platform: for a text that is long and mixed by its nature, or that nobody typed in this app. */
+export const looksLikeToken = (text) => TOKEN_SHAPES.some((shape) => shape.test(String(text)));
+/** The same text with each of them covered. */
+export const withoutTokens = (text, cover) => TOKEN_SHAPES.reduce((rest, shape) => rest.replace(new RegExp(shape.source, `${shape.flags}g`), cover), text);
 const LONG_RUN = /[A-Za-z0-9+/=]{16,}/g;
 const MIXED = 3;
 
