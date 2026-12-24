@@ -5,6 +5,8 @@ import { NotMeasured } from './export.mjs';
 
 const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const bare = (host) => host.replace(/^\[|\]$/g, '');
+/** The address a port is bound to, or null when that is every address. */
+const oneAddress = (host) => (host === null || ['', '0.0.0.0', '::'].includes(bare(host)) ? null : bare(host));
 const isLocal = (host) => bare(host) === '::1' || /^127(\.\d{1,3}){3}$/.test(host);
 
 /** Lines of `docker ps --format '{{.Names}}|{{.Ports}}'`. */
@@ -21,7 +23,7 @@ export function runningPorts(lines) {
       }
       const m = /^(.*):(\d+(?:-\d+)?)->/.exec(part);
       if (!m) throw new NotMeasured(`docker-ports.txt: the ports of ${name} cannot be read`);
-      if (!isLocal(m[1])) found.set(`${name} ${m[2]}`, { where: `container ${name}`, name, port: m[2] });
+      if (!isLocal(m[1])) found.set(`${name} ${m[2]}`, { where: `container ${name}`, name, port: m[2], address: oneAddress(m[1]) });
     }
   }
   return [...found.values()];
@@ -52,6 +54,6 @@ export function composePorts({ name, value }) {
     if (spec.extends !== undefined) throw new NotMeasured(`${at} extends another one, which was not read`);
     if (spec.ports === undefined || spec.ports === null) return [];
     if (!Array.isArray(spec.ports)) throw new NotMeasured(`${at} has ports that are not a list`);
-    return spec.ports.map((p) => published(p, at)).filter((p) => p.host === null || !isLocal(p.host)).map((p) => ({ where: at, name: service, port: p.port }));
+    return spec.ports.map((p) => published(p, at)).filter((p) => p.host === null || !isLocal(p.host)).map((p) => ({ where: at, name: service, port: p.port, address: oneAddress(p.host) }));
   });
 }

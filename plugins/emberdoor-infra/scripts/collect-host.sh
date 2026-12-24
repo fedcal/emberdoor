@@ -45,6 +45,13 @@ package_state() {
   dpkg-query -W -f='${db:Status-Status}\n' unattended-upgrades 2>/dev/null || echo not-installed
 }
 
+# The whole configuration may hold a proxy and its password, so only the lines the check reads are saved.
+apt_settings() {
+  all=$(apt-config dump) || return
+  printf '%s\n' "$all" | grep -E '^(APT::Architecture |APT::Periodic|Unattended-Upgrade::(Allowed-Origins|Origins-Pattern))'
+  return 0
+}
+
 reboot_state() {
   if [ -e "$run/reboot-required" ]; then echo present; else echo absent; fi
 }
@@ -75,12 +82,17 @@ else
   save docker-ports.txt echo absent
 fi
 
-save apt-config.txt apt-config dump
+save apt-config.txt apt_settings
 save unattended-upgrades.txt package_state
 save reboot.txt reboot_state
 
 # Under sudo the files belong to root. Give them to the person who has to read and copy them.
 if [ -n "${SUDO_UID:-}" ]; then chown -R "$SUDO_UID:${SUDO_GID:-$SUDO_UID}" "$out"; fi
 
-echo "Saved in $out. Copy your compose files, if you have any, into $out/compose."
-echo "Read the files before you share them: they hold user names, addresses and container names."
+echo "Saved in $out. Copy your compose files, if you have any, into $out/compose, with every password and token taken out."
+echo "Read the files before you share them: they hold user names, addresses and container names, and compose files often hold passwords."
+echo "Keep the folder out of git: add the line $(basename "$out")/ to your ignore file."
+for f in "$out"/*.txt; do
+  tail -n 1 "$f" | grep -qx 'exit: 0' || echo "NOT SAVED: the command behind $(basename "$f") failed. Run this again with sudo before you leave the host." >&2
+done
+exit 0

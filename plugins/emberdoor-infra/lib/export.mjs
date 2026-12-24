@@ -9,16 +9,52 @@ const posix = (p) => p.replace(/\\/g, '/');
 
 export class NotMeasured extends Error {}
 
-/** The bytes of a regular file. A link is refused: it could lead out of the export. */
-function bytesOf(file, name) {
-  let stat;
-  try { stat = fs.lstatSync(file); } catch { throw new NotMeasured(`${name} is not in the export`); }
-  if (!stat.isFile()) throw new NotMeasured(`${name} is not a plain file`);
-  return fs.readFileSync(file);
+// The export comes from another machine, maybe the one under suspicion. Real outputs are far smaller
+// than these limits; past one of them nothing is parsed, so no line can keep a pattern busy for long.
+export const LIMITS = Object.freeze({ line: 2000, file: 256 * 1024, total: 1024 * 1024 });
+const NEWLINE = 10;
+
+/** Why the file system refused, without the local path its own message carries. */
+const refusal = (name, e) => new NotMeasured(e.code === 'ENOENT' ? `${name} is not in the export` : `${name} cannot be read (${e.code ?? 'unknown error'})`);
+
+function longestLine(bytes) {
+  let longest = 0;
+  for (let from = 0; from < bytes.length;) {
+    const found = bytes.indexOf(NEWLINE, from);
+    const to = found < 0 ? bytes.length : found;
+    longest = Math.max(longest, to - from);
+    from = to + 1;
+  }
+  return longest;
+}
+
+/** Reads regular files that are inside the export once links are resolved, within LIMITS. */
+function reader(dir) {
+  const sizes = new Map();
+  let total = 0;
+  return (file, name) => {
+    let bytes;
+    try {
+      const stat = fs.lstatSync(file);
+      if (!stat.isFile()) throw new NotMeasured(`${name} is not a plain file`);
+      // A linked folder on the way would lead out of the export as surely as a linked file.
+      if (!fs.realpathSync(file).startsWith(fs.realpathSync(dir) + path.sep)) throw new NotMeasured(`${name} leads outside the export`);
+      if (stat.size > LIMITS.file) throw new NotMeasured(`${name} is larger than ${LIMITS.file} bytes`);
+      bytes = fs.readFileSync(file);
+    } catch (e) {
+      throw e instanceof NotMeasured ? e : refusal(name, e);
+    }
+    if (!sizes.has(file)) total += bytes.length;
+    sizes.set(file, bytes.length);
+    if (total > LIMITS.total) throw new NotMeasured(`${name}: the export is larger than ${LIMITS.total} bytes`);
+    if (longestLine(bytes) > LIMITS.line) throw new NotMeasured(`${name} has a line longer than ${LIMITS.line} bytes`);
+    return bytes;
+  };
 }
 
 export function openExport(dir, kernel) {
   const at = (...p) => path.join(dir, ...p);
+  const bytesOf = reader(dir);
 
   /** The output of one command as lines, or null when its program is not installed on the host. */
   const lines = (name) => {
@@ -34,13 +70,17 @@ export function openExport(dir, kernel) {
 
   /** The entries of sshd_config with its Include files, read as if from /etc/ssh. */
   const sshEntries = () => {
-    if (lines('etc-ssh.txt') === null) return [];
+    const copied = lines('etc-ssh.txt');
+    if (copied === null) return [];
+    if (copied.length) throw new NotMeasured('etc-ssh.txt holds text, so the copy of the SSH files may not be whole');
     const io = {
       readFile: (p) => bytesOf(at('etc-ssh', ...posix(p).slice(SSH_ROOT.length + 1).split('/')), posix(p)),
       // Only sshd_config.d/*.conf is collected. Any other Include would look empty here, so it is said.
       glob: (pattern) => {
         if (posix(pattern) !== `${SSH_ROOT}/sshd_config.d/*.conf`) throw new Error('this Include was not collected');
-        return fs.readdirSync(at('etc-ssh', 'sshd_config.d')).filter((n) => n.endsWith('.conf') && !n.startsWith('.'))
+        let names;
+        try { names = fs.readdirSync(at('etc-ssh', 'sshd_config.d')); } catch (e) { throw refusal('etc-ssh/sshd_config.d', e); }
+        return names.filter((n) => n.endsWith('.conf') && !n.startsWith('.'))
           .map((n) => `${SSH_ROOT}/sshd_config.d/${n}`);
       },
     };
@@ -49,15 +89,29 @@ export function openExport(dir, kernel) {
     return loaded.value;
   };
 
-  /** The compose files a person added, as [{ name, value }]. */
+  /**
+   * The compose files a person added: [{ name, value }], or [{ name, problem }] for an entry that was
+   * not read. No compose folder at all is the one case that means there are none.
+   */
   const composeFiles = () => {
     let names;
-    try { names = fs.readdirSync(at('compose')).sort(); } catch { return []; }
-    return names.filter((n) => /\.ya?ml$/i.test(n)).map((n) => {
+    try {
+      if (!fs.lstatSync(at('compose')).isDirectory()) return [{ name: 'compose', problem: 'compose is not a folder' }];
+      names = fs.readdirSync(at('compose')).filter((n) => n !== '.DS_Store').sort();
+    } catch (e) {
+      return e.code === 'ENOENT' ? [] : [{ name: 'compose', problem: refusal('compose', e).message }];
+    }
+    return names.map((n) => {
       const name = `compose/${n}`;
-      const parsed = kernel.parseYaml(bytesOf(at('compose', n), name));
-      if (!parsed.ok) throw new NotMeasured(`${name}${parsed.line ? ` line ${parsed.line}` : ''}: ${parsed.detail ?? parsed.reason}`);
-      return { name, value: parsed.value };
+      try {
+        if (!/\.ya?ml$/i.test(n)) throw new NotMeasured(`${name} is not a .yml or .yaml file, so it was not read`);
+        const parsed = kernel.parseYaml(bytesOf(at('compose', n), name));
+        if (!parsed.ok) throw new NotMeasured(`${name}${parsed.line ? ` line ${parsed.line}` : ''}: ${parsed.detail ?? parsed.reason}`);
+        return { name, value: parsed.value };
+      } catch (e) {
+        if (!(e instanceof NotMeasured)) throw e;
+        return { name, problem: e.message };
+      }
     });
   };
 

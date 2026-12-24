@@ -29,6 +29,14 @@ async function unmeasured(change, ...expected) {
   return out;
 }
 
+/** Without sshd -T the files still give the finding, and the answer is 2. */
+async function fromFiles(change) {
+  const out = await run(change);
+  assert.deepEqual(having(out, 'finding'), ['ssh-password-login'], JSON.stringify(out, null, 1));
+  assert.equal(out.code, 2, JSON.stringify(out, null, 1));
+  return out;
+}
+
 describe('the rules', () => {
   test('each rule has an evaluator, a dated source and a fix with the way back in', () => {
     assert.deepEqual(rules.map((r) => r.id).sort(), [...EVALUATED].sort());
@@ -53,7 +61,7 @@ describe('SSH', () => {
   const cloudInit = { 'etc-ssh/sshd_config.d/50-cloud-init.conf': 'PasswordAuthentication yes\n', 'etc-ssh/sshd_config': 'Include /etc/ssh/sshd_config.d/*.conf\nPasswordAuthentication no\nKbdInteractiveAuthentication no\n' };
 
   test('M40 box 1: the 50-cloud-init.conf drop-in makes PasswordAuthentication yes effective', async () => {
-    const out = await finds({ ...cloudInit, 'sshd-effective.txt': null }, 'ssh-password-login');
+    const out = await fromFiles({ ...cloudInit, 'sshd-effective.txt': null });
     assert.match(messages(out, 'ssh-password-login'), /passwordauthentication is yes.*50-cloud-init\.conf, line 1/);
   });
 
@@ -63,18 +71,18 @@ describe('SSH', () => {
   });
 
   test('a failed sshd -T falls back to the files and says so', async () => {
-    const out = await finds({ ...cloudInit, 'sshd-effective.txt': '\nexit: 255\n' }, 'ssh-password-login');
+    const out = await fromFiles({ ...cloudInit, 'sshd-effective.txt': '\nexit: 255\n' });
     assert.match(messages(out, 'ssh-password-login'), /no usable output of sshd -T/);
   });
 
   test('settings nobody wrote take the default of OpenSSH, which allows passwords', async () => {
-    const out = await finds({ 'sshd-effective.txt': null, 'etc-ssh/sshd_config': 'X11Forwarding no\n' }, 'ssh-password-login');
+    const out = await fromFiles({ 'sshd-effective.txt': null, 'etc-ssh/sshd_config': 'X11Forwarding no\n' });
     assert.match(messages(out, 'ssh-password-login'), /no file sets it, so the default of OpenSSH counts/);
   });
 
   test('keyboard-interactive login asks for a password too, also under its old name', async () => {
     await finds({ 'sshd-effective.txt': saved(sshdOutput({ kbdinteractiveauthentication: 'yes' })) }, 'ssh-password-login');
-    await finds({ 'sshd-effective.txt': null, 'etc-ssh/sshd_config': 'PasswordAuthentication no\nChallengeResponseAuthentication yes\n' }, 'ssh-password-login');
+    await fromFiles({ 'sshd-effective.txt': null, 'etc-ssh/sshd_config': 'PasswordAuthentication no\nChallengeResponseAuthentication yes\n' });
   });
 
   test('a second factor after a key is not a password login', async () => {
@@ -124,8 +132,16 @@ describe('the firewall', () => {
   });
 
   test('off with the rule waiting, in each way ufw writes it', async () => {
-    for (const rule of ['ufw allow 22/tcp', 'ufw limit 22', 'ufw allow OpenSSH', 'ufw allow ssh', 'ufw allow proto tcp from 203.0.113.7 to any port 22', "ufw allow in on eth0 to any port 22 comment 'my door'", 'ufw allow from 203.0.113.7']) {
+    for (const rule of ['ufw allow 22/tcp', 'ufw limit 22', 'ufw allow OpenSSH', 'ufw allow ssh', 'ufw allow proto tcp from any to any port 22', "ufw allow in to any port 22 comment 'my door'"]) {
       await finds(off(rule), 'firewall-closed-by-default', 'firewall-on');
+    }
+  });
+
+  test('a rule waiting for one source or interface is shown with its limit, and is not measured', async () => {
+    for (const rule of ['ufw allow proto tcp from 203.0.113.7 to any port 22', "ufw allow in on eth0 to any port 22 comment 'my door'", 'ufw allow from 203.0.113.7']) {
+      const out = await run(off(rule));
+      assert.equal(out.code, 2, rule);
+      assert.deepEqual(having(out, 'not-measured'), ['firewall-lets-ssh-in'], rule);
     }
   });
 
