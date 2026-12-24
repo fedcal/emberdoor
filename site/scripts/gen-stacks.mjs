@@ -8,9 +8,9 @@ import path from 'node:path';
 
 import { DOCS, LOCALES, PLUGINS_DIR, emit, finish } from './lib/catalog.mjs';
 import { fillStacks, stacksRegion } from './lib/stacks-table.mjs';
-import { knownStacks } from '../../plugins/foundry-core/lib/stack-packs/detect.mjs';
-import { loadPacks } from '../../plugins/foundry-core/lib/packs.mjs';
-import { packSources } from '../../plugins/foundry-core/lib/plugins.mjs';
+import { knownStacks } from '../../plugins/emberdoor-core/lib/stack-packs/detect.mjs';
+import { loadPacks } from '../../plugins/emberdoor-core/lib/packs.mjs';
+import { packSources } from '../../plugins/emberdoor-core/lib/plugins.mjs';
 
 const loaded = loadPacks({ sources: packSources({ pluginsDir: PLUGINS_DIR }) });
 const broken = loaded.problems.filter((p) => p.level === 'error');

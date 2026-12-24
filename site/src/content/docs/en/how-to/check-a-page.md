@@ -8,16 +8,16 @@ last_reviewed: "2026-12-24"
 
 Use this page when a web page is about to be called done. It works with any stack: both checks read a
 built page or an address, not a framework. The steps before this one are in
-[From "I want a site" to a checked page](/foundry/en/tutorials/from-idea-to-checked-page/).
+[From "I want a site" to a checked page](/en/tutorials/from-idea-to-checked-page/).
 
-Prerequisites: Node.js 22 or later. The first check needs `foundry-dev` and a Chromium-family browser
-already on the machine (Chrome, Chromium, Edge or Brave); Foundry installs none. The second needs
-`foundry-growth` and no browser.
+Prerequisites: Node.js 22 or later. The first check needs `emberdoor-dev` and a Chromium-family browser
+already on the machine (Chrome, Chromium, Edge or Brave); Emberdoor installs none. The second needs
+`emberdoor-growth` and no browser.
 
 ## Look at the rendered page
 
 ```text title="Claude Code prompt"
-/foundry-dev:check-rendered-page dist/index.html --root dist
+/emberdoor-dev:check-rendered-page dist/index.html --root dist
 ```
 
 The script opens the page at 390, 820 and 1440 CSS pixels, names what is broken and saves one picture
@@ -25,7 +25,7 @@ per width. This is part of its real output on the Italian home page of this docu
 2026-12-24, at 820 pixels:
 
 ```text
-FINDING  cut-text  [tablet 820]  div.header > ... > a.site-title.sl-flex > span: text "Foundry" is cut by ... (sideways, 44 px outside)
+FINDING  cut-text  [tablet 820]  div.header > ... > a.site-title.sl-flex > span: text "Emberdoor" is cut by ... (sideways, 44 px outside)
 FINDING  cut-text  [tablet 820]  nav.site-nav.site-nav--bar > ul > li:nth-of-type(1) > a: text "Documentazione" is cut by the top of the window (above, 9 px outside)
 ```
 
@@ -49,7 +49,7 @@ delete the folder printed at the end when you no longer need it.
 ## Check that the proof has a source
 
 ```text title="Claude Code prompt"
-/foundry-growth:check-claim-sources dist --sources claims.json
+/emberdoor-growth:check-claim-sources dist --sources claims.json
 ```
 
 Write each claim the page makes with where it comes from:

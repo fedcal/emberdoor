@@ -4,7 +4,7 @@
  *
  * session-start.mjs runs three git subprocesses (rev-parse, status --porcelain, log -1). In a
  * directory that is not a repository they fail at once, so bench-hooks.mjs understates the cost.
- * This script times the hook inside a throwaway clone given with --repo (it runs `foundry init`
+ * This script times the hook inside a throwaway clone given with --repo (it runs `emberdoor init`
  * there), clean and then with --untracked N untracked files.
  *
  * Usage: node evals/perf/bench-session-git.mjs --repo <throwaway clone> [--n 50] [--untracked 2000]
@@ -18,12 +18,12 @@ import { REPO, CLI, stats, timeNode, machineInfo, writeResult, flags } from './l
 const f = flags(process.argv.slice(2));
 if (!f.repo) { console.error('usage: bench-session-git.mjs --repo <throwaway clone> [--n 50] [--untracked 2000]'); process.exit(1); }
 const repo = path.resolve(f.repo);
-if (repo === REPO || REPO.startsWith(`${repo}${path.sep}`)) { console.error('refusing to benchmark inside the Foundry checkout itself'); process.exit(1); }
+if (repo === REPO || REPO.startsWith(`${repo}${path.sep}`)) { console.error('refusing to benchmark inside the Emberdoor checkout itself'); process.exit(1); }
 const N = Number(f.n || 50);
 const UNTRACKED = Number(f.untracked || 2000);
-const HOOK = path.join(REPO, 'plugins', 'foundry-core', 'hooks', 'session-start.mjs');
-const env = { CLAUDE_PROJECT_DIR: repo, CLAUDE_PLUGIN_ROOT: path.join(REPO, 'plugins', 'foundry-core') };
-if (spawnSync(process.execPath, [CLI, 'init'], { cwd: repo, env: { ...process.env, ...env } }).status !== 0) throw new Error('foundry init failed');
+const HOOK = path.join(REPO, 'plugins', 'emberdoor-core', 'hooks', 'session-start.mjs');
+const env = { CLAUDE_PROJECT_DIR: repo, CLAUDE_PLUGIN_ROOT: path.join(REPO, 'plugins', 'emberdoor-core') };
+if (spawnSync(process.execPath, [CLI, 'init'], { cwd: repo, env: { ...process.env, ...env } }).status !== 0) throw new Error('emberdoor init failed');
 const input = JSON.stringify({ cwd: repo, hook_event_name: 'SessionStart', source: 'startup', session_id: 's' });
 const time = () => {
   const ms = []; let status;

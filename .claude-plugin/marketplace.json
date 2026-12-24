@@ -1,18 +1,18 @@
 {
-  "name": "foundry",
+  "name": "emberdoor",
   "owner": {
     "name": "Federico Calò",
     "url": "https://federicocalo.dev"
   },
   "metadata": {
-    "description": "Foundry for Claude Code — Claude Code plugins that enforce a fixed set of gates: kernel, development and quality, plus extensions for research, AI, data, ops, PMO, business governance, economics, legal, growth, OSS governance and engineering workflow.",
+    "description": "Emberdoor for Claude Code — Claude Code plugins that enforce a fixed set of gates: kernel, development and quality, plus extensions for research, AI, data, ops, PMO, business governance, economics, legal, growth, OSS governance and engineering workflow.",
     "version": "0.3.4"
   },
   "plugins": [
     {
-      "name": "foundry-core",
-      "source": "./plugins/foundry-core",
-      "description": "Kernel: governed memory, token economy, I/O contracts, orchestration, guard hooks and the Foundry MCP server. Required by every other Foundry plugin.",
+      "name": "emberdoor-core",
+      "source": "./plugins/emberdoor-core",
+      "description": "Kernel: governed memory, token economy, I/O contracts, orchestration, guard hooks and the Emberdoor MCP server. Required by every other Emberdoor plugin.",
       "category": "core",
       "tags": [
         "memory",
@@ -24,8 +24,8 @@
       ]
     },
     {
-      "name": "foundry-research",
-      "source": "./plugins/foundry-research",
+      "name": "emberdoor-research",
+      "source": "./plugins/emberdoor-research",
       "description": "Domain research, technical discovery, documentation engineering and public docs for open source projects.",
       "category": "research",
       "tags": [
@@ -36,8 +36,8 @@
       ]
     },
     {
-      "name": "foundry-dev",
-      "source": "./plugins/foundry-dev",
+      "name": "emberdoor-dev",
+      "source": "./plugins/emberdoor-dev",
       "description": "Engineering: architecture, functional design, protocols, security, integrations, UX/a11y, Angular, Spring Boot, databases, API and service versioning.",
       "category": "development",
       "tags": [
@@ -52,8 +52,8 @@
       ]
     },
     {
-      "name": "foundry-quality",
-      "source": "./plugins/foundry-quality",
+      "name": "emberdoor-quality",
+      "source": "./plugins/emberdoor-quality",
       "description": "Test strategy, contract and E2E testing, performance engineering, observability and SRE practice.",
       "category": "quality",
       "tags": [
@@ -64,8 +64,8 @@
       ]
     },
     {
-      "name": "foundry-ai",
-      "source": "./plugins/foundry-ai",
+      "name": "emberdoor-ai",
+      "source": "./plugins/emberdoor-ai",
       "description": "AI engineering: retrieval pipelines, LLM evaluation, prompt engineering and agent system design.",
       "category": "ai",
       "tags": [
@@ -78,8 +78,8 @@
       ]
     },
     {
-      "name": "foundry-data",
-      "source": "./plugins/foundry-data",
+      "name": "emberdoor-data",
+      "source": "./plugins/emberdoor-data",
       "description": "Data science and classical ML: exploratory analysis, feature engineering and model training, evaluation, and production ML operations.",
       "category": "data",
       "tags": [
@@ -92,8 +92,8 @@
       ]
     },
     {
-      "name": "foundry-ops",
-      "source": "./plugins/foundry-ops",
+      "name": "emberdoor-ops",
+      "source": "./plugins/emberdoor-ops",
       "description": "Delivery and deploy: GitHub Actions pipelines, containers and Kubernetes, Terraform/OpenTofu, cloud and PaaS targets, release engineering.",
       "category": "operations",
       "tags": [
@@ -106,8 +106,8 @@
       ]
     },
     {
-      "name": "foundry-pmo",
-      "source": "./plugins/foundry-pmo",
+      "name": "emberdoor-pmo",
+      "source": "./plugins/emberdoor-pmo",
       "description": "PMO and agile delivery: roadmaps, backlog, requirements, risk, Scrum events, flow metrics and forecasting, and tracker operations across GitHub, Jira, Linear and GitLab.",
       "category": "management",
       "tags": [
@@ -125,8 +125,8 @@
       ]
     },
     {
-      "name": "foundry-business",
-      "source": "./plugins/foundry-business",
+      "name": "emberdoor-business",
+      "source": "./plugins/emberdoor-business",
       "description": "Governance for a business run as an agent fleet: role design with falsifiable dormancy, a machine-written action ledger, decisions driven to their measured outcome, and graded evidence.",
       "category": "management",
       "tags": [
@@ -140,8 +140,8 @@
       ]
     },
     {
-      "name": "foundry-economics",
-      "source": "./plugins/foundry-economics",
+      "name": "emberdoor-economics",
+      "source": "./plugins/emberdoor-economics",
       "description": "Project cost engineering, business cases and financial plans, AI/token cost control, grant and public funding reporting.",
       "category": "economics",
       "tags": [
@@ -153,8 +153,8 @@
       ]
     },
     {
-      "name": "foundry-legal",
-      "source": "./plugins/foundry-legal",
+      "name": "emberdoor-legal",
+      "source": "./plugins/emberdoor-legal",
       "description": "Compliance engine with pluggable jurisdiction packs: global baseline, EU/Italy, North America, UK/APAC/LATAM, plus OSS licensing and IP.",
       "category": "compliance",
       "tags": [
@@ -167,8 +167,8 @@
       ]
     },
     {
-      "name": "foundry-growth",
-      "source": "./plugins/foundry-growth",
+      "name": "emberdoor-growth",
+      "source": "./plugins/emberdoor-growth",
       "description": "Everything around the project rather than inside it: positioning and messaging, launch and audience, fundraising narrative and funder targeting, personal reputation, and finding collaborators in your own field.",
       "category": "growth",
       "tags": [
@@ -181,8 +181,8 @@
       ]
     },
     {
-      "name": "foundry-oss",
-      "source": "./plugins/foundry-oss",
+      "name": "emberdoor-oss",
+      "source": "./plugins/emberdoor-oss",
       "description": "Open source governance: contribution workflow, RFC process, issue triage, security policy, semantic versioning and release communication.",
       "category": "governance",
       "tags": [
@@ -194,8 +194,8 @@
       ]
     },
     {
-      "name": "foundry-workflow",
-      "source": "./plugins/foundry-workflow",
+      "name": "emberdoor-workflow",
+      "source": "./plugins/emberdoor-workflow",
       "description": "[incubating] Engineering habits for any stack: shape a change, plan it, test first, find root causes, review and finish a branch.",
       "category": "development",
       "tags": [
@@ -206,5 +206,21 @@
         "code-review"
       ]
     }
-  ]
+  ],
+  "renames": {
+    "foundry-ai": "emberdoor-ai",
+    "foundry-business": "emberdoor-business",
+    "foundry-core": "emberdoor-core",
+    "foundry-data": "emberdoor-data",
+    "foundry-dev": "emberdoor-dev",
+    "foundry-economics": "emberdoor-economics",
+    "foundry-growth": "emberdoor-growth",
+    "foundry-legal": "emberdoor-legal",
+    "foundry-ops": "emberdoor-ops",
+    "foundry-oss": "emberdoor-oss",
+    "foundry-pmo": "emberdoor-pmo",
+    "foundry-quality": "emberdoor-quality",
+    "foundry-research": "emberdoor-research",
+    "foundry-workflow": "emberdoor-workflow"
+  }
 }

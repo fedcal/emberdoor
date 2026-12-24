@@ -1,0 +1,37 @@
+{
+  "_comment": "The M13 pilot set for \"Scan wide, strike narrow\" (ROADMAP.md §4.1). hooks/lateral-inject.mjs sends the Card to exactly these agents, and only when .emberdoor/config.json sets lateral.enabled true; hooks/strike-check.mjs inspects only these. No agent file carries the Card: scripts/sync-lateral-card.mjs --check fails on a static block. enforceAllAgents stays false until the M13 eval decides the rollout (M14): when true, validate-assets requires every agent to be listed here or in scripts/lateral-exempt.json with a reason.",
+  "version": 1,
+  "agents": [
+    {
+      "name": "solution-architect",
+      "file": "plugins/emberdoor-dev/agents/solution-architect.md",
+      "family": "architect"
+    },
+    {
+      "name": "test-strategist",
+      "file": "plugins/emberdoor-quality/agents/test-strategist.md",
+      "family": "architect"
+    },
+    {
+      "name": "evidence-grader",
+      "file": "plugins/emberdoor-business/agents/evidence-grader.md",
+      "family": "reviewer"
+    },
+    {
+      "name": "context-broker",
+      "file": "plugins/emberdoor-core/agents/context-broker.md",
+      "family": "haiku-extractor"
+    },
+    {
+      "name": "appsec-reviewer",
+      "file": "plugins/emberdoor-dev/agents/appsec-reviewer.md",
+      "family": "reviewer"
+    },
+    {
+      "name": "technical-writer",
+      "file": "plugins/emberdoor-research/agents/technical-writer.md",
+      "family": "writer"
+    }
+  ],
+  "enforceAllAgents": false
+}

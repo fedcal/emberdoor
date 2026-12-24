@@ -9,18 +9,18 @@ last_reviewed: "2026-12-24"
 Usa questa pagina quando vuoi far costruire un sito o una pagina e non sei un designer. Rispondi a poche
 domande semplici, scegli tra due direzioni che riesci a immaginare e dici sì prima che si scriva il codice. Il
 percorso intero, da qui alla pagina controllata, è in
-[Da "voglio un sito" alla pagina controllata](/foundry/it/tutorials/from-idea-to-checked-page/).
+[Da "voglio un sito" alla pagina controllata](/it/tutorials/from-idea-to-checked-page/).
 
-Prerequisiti: il plugin `foundry-dev` e Node.js 22 o successivo. Non si installa nulla e nulla viene
+Prerequisiti: il plugin `emberdoor-dev` e Node.js 22 o successivo. Non si installa nulla e nulla viene
 inviato in rete.
 
 ## Stabilire la direzione
 
 ```text title="Prompt di Claude Code"
-/foundry-dev:design-direction "un sito per un forno che prende ordini per telefono"
+/emberdoor-dev:design-direction "un sito per un forno che prende ordini per telefono"
 ```
 
-Foundry compila un breve file con quello che hai già detto e chiede, in un solo messaggio, soltanto quello
+Emberdoor compila un breve file con quello che hai già detto e chiede, in un solo messaggio, soltanto quello
 che manca:
 
 | Risposta | La domanda che c'è dietro |
@@ -47,7 +47,7 @@ tuo nome, la data e le tue parole.
 
 ## Cambiare una pagina che hai già
 
-Chiedi `--refine` e indica la pagina. Foundry dice prima di tutto quanto deve cambiare:
+Chiedi `--refine` e indica la pagina. Emberdoor dice prima di tutto quanto deve cambiare:
 
 - **lasciarla com'è**: la pagina è chiara e nessun controllo trova un difetto. Non si cambia nulla;
 - **rifinirla**: si correggono alcuni dettagli, mentre la tua identità e le tue parole restano. Uno script
@@ -57,11 +57,11 @@ Chiedi `--refine` e indica la pagina. Foundry dice prima di tutto quanto deve ca
 ## Impostare il testo e i caratteri
 
 ```text title="Prompt di Claude Code"
-/foundry-dev:design-typography --check src/styles
+/emberdoor-dev:design-typography --check src/styles
 ```
 
 I caratteri già presenti sui dispositivi dei visitatori sono una buona prima scelta: sono veloci e non
-richiedono una licenza. Se vuoi un carattere tuo, Foundry chiede dov'è la licenza prima di usarlo. Una parte
+richiedono una licenza. Se vuoi un carattere tuo, Emberdoor chiede dov'è la licenza prima di usarlo. Una parte
 dell'output reale per un foglio di stile con cinque difetti:
 
 ```text
@@ -80,7 +80,7 @@ elenca i suoi valori in un piccolo file.
 
 ## Leggere i segnali dell'aspetto generato
 
-Dopo la costruzione, Foundry può elencare alcuni segnali comuni a molte pagine generate, come un gradiente
+Dopo la costruzione, Emberdoor può elencare alcuni segnali comuni a molte pagine generate, come un gradiente
 viola o le emoji al posto delle icone. Ogni segnale ha un motivo, le sue fonti e una domanda per te:
 
 ```text
@@ -108,7 +108,7 @@ cambiano; dopo quel giorno non viene più applicata, e lo script lo dice. Se il 
   vera da una inventata.
 - Registra un'approvazione. Non impedisce a nessuno di scrivere prima il codice e non sa chi ha digitato il
   nome.
-- I limiti per il testo sono di Foundry, e un progetto può cambiarli. Nessuno standard li richiede. Solo la
+- I limiti per il testo sono di Emberdoor, e un progetto può cambiarli. Nessuno standard li richiede. Solo la
   segnalazione sul testo che non cresce con lo zoom ne cita uno (WCAG 2.2 SC 1.4.4).
 - Le parole generiche sono note in inglese e in italiano. Per un'altra lingua il progetto fornisce un elenco.
 - Gli script leggono i file, non la pagina nel browser. Guarda la pagina anche su un telefono.

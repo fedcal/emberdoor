@@ -3,18 +3,18 @@
 Text only. **No schema file for any of these is on `main`, and none is published** until the first release of the cycle, after the
 closing trial and once [ADR-0009](../adr/0009-record-and-check-delivery-on-the-users-platforms.md) is accepted. Each slice
 writes its own on the branch of the cycle (`release/delivery`, `ROADMAP.md` §5.21), where it can still change: a new file in
-`plugins/foundry-core/schemas/` (fact-0015), JSON Schema 2020-12, `additionalProperties: false`. No published
+`plugins/emberdoor-core/schemas/` (fact-0015), JSON Schema 2020-12, `additionalProperties: false`. No published
 schema is edited (fact-0003).
 
 ## Overlap with what exists
 
 | Proposal | Slice | Nearest contract | Why that one is not enough |
 |---|---|---|---|
-| `tenant.v1` | M152 | `.foundry/tracker.json` (named in prose, no schema, no reader); the *engagement* of M110 | the first holds a provider and a state map only, and is absorbed. The engagement says who asked for the work and who accepts it; it may point to a tenant by id |
+| `tenant.v1` | M152 | `.emberdoor/tracker.json` (named in prose, no schema, no reader); the *engagement* of M110 | the first holds a provider and a state map only, and is absorbed. The engagement says who asked for the work and who accepts it; it may point to a tenant by id |
 | `environment.v1` | M152 | none | a part of `tenant.v1` with its own id, so that a promotion can point to it |
-| `delivery-step.v1` | M153 | `.foundry/audit/actions.jsonl` (fact-0013) | the audit file records what a session did on one machine. A step is one transition, shared, in order |
+| `delivery-step.v1` | M153 | `.emberdoor/audit/actions.jsonl` (fact-0013) | the audit file records what a session did on one machine. A step is one transition, shared, in order |
 | `promotion.v1` | M154 | `receipt.v1` (`wave1/m94`), `check-result.v1` | the receipt has no digest, environment or approval. Check results are referenced, not copied |
-| `message.v1` | **withdrawn** | `handoff.v2` | Foundry sends no message (A10). See below |
+| `message.v1` | **withdrawn** | `handoff.v2` | Emberdoor sends no message (A10). See below |
 | `tracker-item.v2` | M157 | `tracker-item.v1` | closed (`additionalProperties: false`), no Azure DevOps, no revision. M63 already lists a v2, so there must be **one** v2, decided there |
 
 `signal.v1` and `change-impact.v1` (M15), `workpaper.v1` (M113) and `loop.v1` (M101) were checked
@@ -27,7 +27,7 @@ major version. An unknown provider value becomes `unmapped`, with the native val
 
 ## tenant.v1
 
-`.foundry/delivery.json`, tracked by git, read by the engine from the default branch only.
+`.emberdoor/delivery.json`, tracked by git, read by the engine from the default branch only.
 
 ```json
 {
@@ -61,7 +61,7 @@ major version. An unknown provider value becomes `unmapped`, with the native val
     "production": [{ "provider": "github", "accountId": "1002" }]
   },
   "limits": { "modelUsdPerRun": 5, "confirmPaidCi": true },
-  "tasks": { "overlap": "warn", "throwaway": { "databaseUrl": "TASK_DB_URL", "database": "orders_task_{item}", "files": ".foundry/scratch/tasks/{item}" } }
+  "tasks": { "overlap": "warn", "throwaway": { "databaseUrl": "TASK_DB_URL", "database": "orders_task_{item}", "files": ".emberdoor/scratch/tasks/{item}" } }
 }
 ```
 
@@ -70,7 +70,7 @@ major version. An unknown provider value becomes `unmapped`, with the native val
 | `tenant` | required, never changed: it is part of every idempotency key |
 | `tracker`, `chat` | optional; absent means the capability is `absent`, and the rest works |
 | `credentials` | names only. A value that does not match the name pattern is refused and not printed. The tracker's needs read access only |
-| `chat` | what the user connected with the vendor's app. Foundry holds no chat credential and calls no chat; the check prints the subscription to use |
+| `chat` | what the user connected with the vendor's app. Emberdoor holds no chat credential and calls no chat; the check prints the subscription to use |
 | `components` | at least one. `stack` is an id of `data/stacks.json` (M94), or `custom` with its own `verify` command |
 | `endToEnd` | a command as a list of arguments, or `{ "skip": true, "reason": "…" }` |
 | `approvers` | who is expected to approve. It enforces nothing: the check compares it with the platform's reviewers and reports a difference |
@@ -100,7 +100,7 @@ matches the id pattern.
   "functional": { "command": ["./ci/functional.sh"], "results": "functional/reports/*.xml", "dataPrefix": "run-" },
   "credentials": ["PROD_DEPLOY_ROLE"],
   "approval": "platform",
-  "rollback": { "strategy": "previous-digest", "runbook": ".foundry/runbooks/rollback-orders.md", "rehearsalMaxAgeDays": 90 }
+  "rollback": { "strategy": "previous-digest", "runbook": ".emberdoor/runbooks/rollback-orders.md", "rehearsalMaxAgeDays": 90 }
 }
 ```
 
@@ -108,11 +108,11 @@ This is where the cycle meets any target. Three commands belong to the project, 
 
 | Command | Input (environment variables) | Output |
 |---|---|---|
-| `deploy` | `FOUNDRY_ENVIRONMENT`, `FOUNDRY_COMPONENT`, `FOUNDRY_ARTIFACT` (`name@sha256:…`) | exit 0 started and settled; other: failed or unknown. Running it twice with the same digest is harmless |
-| `observe` | `FOUNDRY_ENVIRONMENT`, `FOUNDRY_COMPONENT` | one digest per target, one per line, exit 0. No line: nothing runs. Exit 2: could not measure |
+| `deploy` | `EMBERDOOR_ENVIRONMENT`, `EMBERDOOR_COMPONENT`, `EMBERDOOR_ARTIFACT` (`name@sha256:…`) | exit 0 started and settled; other: failed or unknown. Running it twice with the same digest is harmless |
+| `observe` | `EMBERDOOR_ENVIRONMENT`, `EMBERDOOR_COMPONENT` | one digest per target, one per line, exit 0. No line: nothing runs. Exit 2: could not measure |
 | `verify` | the same, and the address | exit 0 or 1 |
 
-The user's pipeline runs them; Foundry generates that pipeline and runs only `observe` itself. There is no `rollback` command: a rollback is `deploy` with the previous digest, so the path used in
+The user's pipeline runs them; Emberdoor generates that pipeline and runs only `observe` itself. There is no `rollback` command: a rollback is `deploy` with the previous digest, so the path used in
 an emergency is the one used every day. `previous-digest` is the only automatic strategy; `manual`
 names a runbook and a release with it is `forward-only`.
 
@@ -198,7 +198,7 @@ The answer to "may these digests go to this environment", with what was read to 
 ## message.v1, withdrawn
 
 The task asked for a message contract. Decision A10 removes its use: the vendors' apps for Slack and Teams send the messages, and
-Foundry sends none. A contract with no producer and no reader would be a promise with nothing behind it. The shape is
+Emberdoor sends none. A contract with no producer and no reader would be a promise with nothing behind it. The shape is
 kept here as the starting point, and no schema is written for it:
 
 ```json
@@ -220,7 +220,7 @@ kept here as the starting point, and no schema is written for it:
 `event` would be `action-needed`, `failure`, `released` or `halted`; the link always leads to a platform of the tenant, and
 there is no field for a reply, because an answer in a chat never counts.
 
-It comes back only if the closing trial (M164) shows that a refusal by Foundry does not reach the chat through the vendor's app. What
+It comes back only if the closing trial (M164) shows that a refusal by Emberdoor does not reach the chat through the vendor's app. What
 stays is a rule on text, checked by REQ-DELIV-050 and -052: a run's title says what a person must do, in at most 150
 characters, and its summary holds no secret, name or unescaped markup.
 

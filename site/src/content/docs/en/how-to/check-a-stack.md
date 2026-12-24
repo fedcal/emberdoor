@@ -9,8 +9,8 @@ last_reviewed: "2026-12-24"
 Use this page to check how a Node.js or TypeScript project installs, compiles and publishes, and to get the
 errors of its own compiler and linter as findings with a file and a line.
 
-Prerequisites: the `foundry-core` and `foundry-dev` plugins, Node.js 22 or later, and the packages of the
-project installed. Nothing is downloaded. In the examples, `<foundry-core>` is the folder of the installed
+Prerequisites: the `emberdoor-core` and `emberdoor-dev` plugins, Node.js 22 or later, and the packages of the
+project installed. Nothing is downloaded. In the examples, `<emberdoor-core>` is the folder of the installed
 plugin.
 
 :::caution
@@ -20,23 +20,23 @@ project's configuration, which is code. Use it on a project whose code you would
 
 ## See what was recognised
 
-`foundry init` prints this at the end; you can ask again at any time:
+`emberdoor init` prints this at the end; you can ask again at any time:
 
 ```bash
-node <foundry-core>/bin/foundry.mjs stacks
+node <emberdoor-core>/bin/emberdoor.mjs stacks
 ```
 
 ```text
 Stacks found here, and the files that show it:
   Node.js and TypeScript: package.json
-    pack node-typescript, in the plugin foundry-dev
-      try it:  foundry stacks check node-typescript
-To keep a pack for this project, add this to .foundry/config.json:  "stacks": {"packs":["node-typescript"]}
+    pack node-typescript, in the plugin emberdoor-dev
+      try it:  emberdoor stacks check node-typescript
+To keep a pack for this project, add this to .emberdoor/config.json:  "stacks": {"packs":["node-typescript"]}
 Nothing was switched on.
 ```
 
 A stack that is recognised and has no pack is named too. The full list is on the
-[limits page](/foundry/en/start/limits/#stacks-with-no-pack).
+[limits page](/en/start/limits/#stacks-with-no-pack).
 
 A stack is looked for at the top and two folders down. In a git repository the list of files is git's, so a file
 that git ignores is not seen.
@@ -44,7 +44,7 @@ that git ignores is not seen.
 ## Run the pack
 
 ```bash
-node <foundry-core>/bin/foundry.mjs stacks check node-typescript
+node <emberdoor-core>/bin/emberdoor.mjs stacks check node-typescript
 ```
 
 This is the output on 24 December 2026 for a small project with four mistakes in it, shortened:
@@ -85,13 +85,13 @@ Result: at least one finding.
 - `--json` prints the findings as `finding.v1` records.
 - `--timeout 600` gives each check and tool up to ten minutes. Without it a tool has five, a check one.
 
-To run it without naming the pack, add the line that `foundry stacks` printed to `.foundry/config.json`.
+To run it without naming the pack, add the line that `emberdoor stacks` printed to `.emberdoor/config.json`.
 
 ## What it checks
 
 | Check | How it is measured |
 |---|---|
-| Node.js version out of support | the [dated support table](/foundry/en/how-to/check-runtime-support/) |
+| Node.js version out of support | the [dated support table](/en/how-to/check-runtime-support/) |
 | dependencies without a lockfile | files, up to the top of the repository |
 | `npm install` in a CI workflow | a text pattern, so a clean result is REVIEW |
 | a package published without provenance | `package.json`, `.npmrc` and the workflows |
@@ -104,7 +104,7 @@ Six more items are left to a reader, for example a promise nobody waits for. No 
 the command lists them and never counts them as findings. Read them, with how to look for each one, with:
 
 ```bash
-node <foundry-core>/bin/foundry.mjs stacks show node-typescript
+node <emberdoor-core>/bin/emberdoor.mjs stacks show node-typescript
 ```
 
 ## When the answer is UNKNOWN

@@ -21,7 +21,7 @@ for (const lang of ['en', 'it']) {
     for (const text of [page, html(sheet(lang, facts), lang)]) { assert.doesNotMatch(text, /\{\w+\}|undefined|\[object/); assert.doesNotMatch(text, /[\w.]+@[\w-]+\.\w|mailto:/); assert.doesNotMatch(text, /[®™]/); }
   });
   test(`${lang}: the old name is nowhere in the words`, () => {
-    const read = html(sheet(lang, facts), lang).replace(/<a href="[^"]*"/g, '<a').replace(/\/plugins\/[\w-]+/g, ''); assert.doesNotMatch(read, /foundry/i); });
+    const read = html(sheet(lang, facts), lang).replace(/<a href="[^"]*"/g, '<a').replace(/\/plugins\/[\w-]+/g, ''); assert.doesNotMatch(read, /emberdoor/i); });
   test(`${lang}: every figure follows the repository`, () => {
     const text = markdown(sheet(lang, made), { order: 9, base: '/docs/' }); for (const value of ['0.9.8', '2020', '777', '888', '999', 'Plan 9']) assert.ok(text.includes(value), value);
     const told = /newer than|più recente della/; assert.doesNotMatch(text, told); assert.match(markdown(sheet(lang, { ...made, version: '0.3.4' }), { order: 9, base: '/docs/' }), told);

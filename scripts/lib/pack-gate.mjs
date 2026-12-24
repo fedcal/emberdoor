@@ -8,8 +8,8 @@
  * pack it is an error, so nothing unverified reaches a release.
  */
 
-import { loadPacks } from '../../plugins/foundry-core/lib/packs.mjs';
-import { packSources } from '../../plugins/foundry-core/lib/plugins.mjs';
+import { loadPacks } from '../../plugins/emberdoor-core/lib/packs.mjs';
+import { packSources } from '../../plugins/emberdoor-core/lib/plugins.mjs';
 
 export function checkPacks(pluginsDir) {
   const { packs, problems } = loadPacks({ sources: packSources({ pluginsDir, enabled: null }) });

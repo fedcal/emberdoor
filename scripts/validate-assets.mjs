@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Validate every Foundry asset against AUTHORING.md.
+ * Validate every Emberdoor asset against AUTHORING.md.
  *
  * This is the gate that keeps nine plugins written by different authors coherent.
  * It runs in CI and is expected to pass with zero errors before anything is published.
@@ -23,12 +23,12 @@ import { checkDisciplines } from './lib/discipline-gate.mjs';
 import { missingWebTools } from './lib/agent-web-access.mjs';
 import { HOOK_EVENTS } from './lib/hook-events.mjs';
 import { findArgumentPlaceholders } from './lib/skill-placeholders.mjs';
-import { loadPluginConfigKeys } from '../plugins/foundry-core/lib/plugin-config.mjs';
-import { KERNEL_CONFIG_KEYS } from '../plugins/foundry-core/lib/foundry.mjs';
-import { pluginFolders } from '../plugins/foundry-core/lib/plugins.mjs';
+import { loadPluginConfigKeys } from '../plugins/emberdoor-core/lib/plugin-config.mjs';
+import { KERNEL_CONFIG_KEYS } from '../plugins/emberdoor-core/lib/emberdoor.mjs';
+import { pluginFolders } from '../plugins/emberdoor-core/lib/plugins.mjs';
 import { workflowSyntaxError } from './lib/workflow-syntax.mjs';
 import { loadModelRules, checkModelDeclaration } from './lib/model-gate.mjs';
-import { checkIntegrity, compareToCommitted, readCommittedManifest, MANIFEST } from '../plugins/foundry-core/lib/integrity.mjs';
+import { checkIntegrity, compareToCommitted, readCommittedManifest, MANIFEST } from '../plugins/emberdoor-core/lib/integrity.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PLUGINS = path.join(ROOT, 'plugins');
@@ -37,7 +37,7 @@ const PLUGINS = path.join(ROOT, 'plugins');
 // A `const` declared further down the file is still in its temporal dead zone when that loop
 // calls into a function that reads it, and the script dies with a ReferenceError.
 // Accepted model aliases and effort values are derived from the registry (M68), not listed here.
-const MODEL_RULES = loadModelRules(path.join(PLUGINS, 'foundry-core', 'data', 'models.json'));
+const MODEL_RULES = loadModelRules(path.join(PLUGINS, 'emberdoor-core', 'data', 'models.json'));
 const ISOLATIONS = ['worktree', 'remote'];
 const COLORS = ['red', 'blue', 'green', 'yellow', 'purple', 'orange', 'pink', 'cyan'];
 const SKILL_MAX_LINES = 500;
@@ -85,7 +85,7 @@ if (!marketplace) {
   // `metadata.pluginRoot` having no effect: bare plugin source names now resolve under it as the
   // docs describe", and the manifest schema documents it as the "Base directory for bare plugin
   // source names, relative to the marketplace root ... Sources that already start with "./" are
-  // unaffected." Foundry does not need it — every source here is a full "./plugins/<name>" — but
+  // unaffected." Emberdoor does not need it — every source here is a full "./plugins/<name>" — but
   // the validator models the platform, not this one repository, so it must not fail a correct
   // marketplace for a reason the binary contradicts.
   const declaredRoot = marketplace.metadata?.pluginRoot;
@@ -153,12 +153,12 @@ function resolveSource(source, pluginRoot) {
  */
 /**
  * Claude Code namespaces a plugin-bundled MCP server as `plugin:<plugin>:<serverKey>` and builds
- * the tool prefix from that name, so foundry-core's server key `foundry` resolves to
- * `mcp__plugin_foundry-core_foundry__`. The bare `mcp__foundry__` spelling names nothing: an
+ * the tool prefix from that name, so emberdoor-core's server key `emberdoor` resolves to
+ * `mcp__plugin_emberdoor-core_emberdoor__`. The bare `mcp__emberdoor__` spelling names nothing: an
  * asset using it sends the model looking for a tool that does not exist. 120 occurrences shipped
  * that way before this check existed, so it stays.
  */
-const BARE_MCP = /mcp__foundry__/;
+const BARE_MCP = /mcp__emberdoor__/;
 
 /**
  * A skill's `agent:` is matched against the REGISTERED agent id, and Claude Code registers a
@@ -182,12 +182,12 @@ function checkAgentRef(file, data, agentNames) {
 
 function checkMcpPrefix(file, source) {
   if (BARE_MCP.test(source)) {
-    err(file, 'names the MCP tool prefix "mcp__foundry__", which does not exist; a plugin server is addressed as "mcp__plugin_foundry-core_foundry__<tool>"');
+    err(file, 'names the MCP tool prefix "mcp__emberdoor__", which does not exist; a plugin server is addressed as "mcp__plugin_emberdoor-core_emberdoor__<tool>"');
   }
 }
 
-const MCP_PREFIX = 'mcp__plugin_foundry-core_foundry__';
-const FOUNDRY_TOOLS = [
+const MCP_PREFIX = 'mcp__plugin_emberdoor-core_emberdoor__';
+const EMBERDOOR_TOOLS = [
   'memory_search', 'memory_write', 'memory_index', 'blackboard_write', 'blackboard_read',
   'contract_validate', 'runbook_list', 'runbook_get', 'token_report',
 ];
@@ -200,7 +200,7 @@ const FOUNDRY_TOOLS = [
  *     mistaken for the asset's own frontmatter field and flagged an asset that has no allowlist;
  *   - `if (fm[0].includes('mcp__')) return` short-circuited the moment the allowlist named ONE mcp
  *     tool, so an allowlist admitting `memory_search` passed a body calling `memory_write`;
- *   - the remediation named the bare `mcp__foundry__` prefix, which resolves to nothing, so an
+ *   - the remediation named the bare `mcp__emberdoor__` prefix, which resolves to nothing, so an
  *     author who followed the message wrote an allowlist entry matching no tool.
  * It now compares tool by tool, out of the parsed frontmatter only, and names the real prefix.
  */
@@ -213,7 +213,7 @@ function checkMcpReachable(file, data, body) {
   if (allowed.some((t) => t === 'mcp__*' || t === MCP_PREFIX.slice(0, -2) || t === `${MCP_PREFIX}*`)) return;
 
   const called = new Set();
-  for (const tool of FOUNDRY_TOOLS) {
+  for (const tool of EMBERDOOR_TOOLS) {
     if (new RegExp(`\\b${tool}\\b`).test(body)) called.add(MCP_PREFIX + tool);
   }
   for (const m of body.matchAll(/mcp__[A-Za-z0-9_-]+__[A-Za-z0-9_-]+/g)) called.add(m[0]);
@@ -256,10 +256,10 @@ for (const name of pluginFolders(PLUGINS)) {
     if (!manifest[field]) err(manifestPath, `missing "${field}"`);
   }
   if (manifest.license !== 'Apache-2.0') err(manifestPath, `license must be Apache-2.0, found "${manifest.license}"`);
-  if (name !== 'foundry-core') {
+  if (name !== 'emberdoor-core') {
     const deps = manifest.dependencies || [];
-    const hasCore = deps.some((d) => (typeof d === 'string' ? d : d.name) === 'foundry-core');
-    if (!hasCore) err(manifestPath, 'every vertical plugin must declare a dependency on foundry-core');
+    const hasCore = deps.some((d) => (typeof d === 'string' ? d : d.name) === 'emberdoor-core');
+    if (!hasCore) err(manifestPath, 'every vertical plugin must declare a dependency on emberdoor-core');
   }
   if (!marketplace?.plugins?.some((p) => p.name === name)) {
     err(manifestPath, 'plugin exists on disk but is not listed in marketplace.json');
@@ -337,8 +337,8 @@ function validateAgents(dir) {
     if (!data.description) err(full, 'missing required frontmatter field "description"');
     else if (data.description.length < 40) warn(full, 'description is very short; it is the routing key Claude uses to pick this agent');
 
-    if (!data.model) err(full, 'missing "model" — every Foundry agent declares its model (AUTHORING.md §2)');
-    if (!data.effort) err(full, 'missing "effort" — every Foundry agent declares its effort (AUTHORING.md §2)');
+    if (!data.model) err(full, 'missing "model" — every Emberdoor agent declares its model (AUTHORING.md §2)');
+    if (!data.effort) err(full, 'missing "effort" — every Emberdoor agent declares its effort (AUTHORING.md §2)');
     checkModelFields(full, data);
 
     const lostWeb = missingWebTools(data);
@@ -646,11 +646,11 @@ const driftGates = [
   ['counts gate', checkCounts({ root: ROOT, tally: stats, perPlugin })],
   ['review dates', checkReviewDates({ root: ROOT })],
   ['node floor', checkNodeFloor({ root: ROOT })],
-  // ROADMAP §2.5 (M11): metadata.foundry.status on every plugin, [incubating] prefix, defaultEnabled.
+  // ROADMAP §2.5 (M11): metadata.emberdoor.status on every plugin, [incubating] prefix, defaultEnabled.
   ['status markers', checkStatusMarkers({ root: ROOT })],
   // ROADMAP M14 (decision D3): no static lateral block in an agent; exemptions carry a reason.
   ['lateral protocol', checkLateral({ root: ROOT })],
-  // ROADMAP M92 (D28, D33): no asset names another plugin; every foundry-<plugin>:<id> resolves.
+  // ROADMAP M92 (D28, D33): no asset names another plugin; every emberdoor-<plugin>:<id> resolves.
   ['disciplines', checkDisciplines({ root: ROOT })],
 ];
 // Issue #164: a plugin's data/config-keys.json must load, or doctor refuses it at the user's desk.
@@ -667,10 +667,10 @@ for (const [name, r] of driftGates) {
 /** Model and effort against the registry: invalid values are errors; a deprecated, retired or unregistered pinned id is a warning. */
 function checkModelFields(file, data) {
   if (MODEL_RULES.error) {
-    if (!modelRegistryReported) { err(path.join(PLUGINS, 'foundry-core', 'data', 'models.json'), MODEL_RULES.error); modelRegistryReported = true; }
+    if (!modelRegistryReported) { err(path.join(PLUGINS, 'emberdoor-core', 'data', 'models.json'), MODEL_RULES.error); modelRegistryReported = true; }
     return;
   }
-  if (MODEL_RULES.stale && !modelRegistryReported) { warn(path.join(PLUGINS, 'foundry-core', 'data', 'models.json'), MODEL_RULES.stale); modelRegistryReported = true; }
+  if (MODEL_RULES.stale && !modelRegistryReported) { warn(path.join(PLUGINS, 'emberdoor-core', 'data', 'models.json'), MODEL_RULES.stale); modelRegistryReported = true; }
   const r = checkModelDeclaration(MODEL_RULES.rules, data.model, data.effort);
   for (const m of r.errors) err(file, m);
   for (const m of r.warnings) warn(file, m);
@@ -692,7 +692,7 @@ function readJson(file) {
   try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return null; }
 }
 
-console.log('Foundry asset validation\n');
+console.log('Emberdoor asset validation\n');
 console.log(`  ${stats.plugins} plugins · ${stats.agents} agents · ${stats.skills} skills · ${stats.hooks} hooks · ${stats.workflows} workflows · ${stats.schemas} schemas · ${stats.outputStyles} output styles\n`);
 
 for (const [name, r] of driftGates) {

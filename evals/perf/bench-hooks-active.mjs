@@ -15,12 +15,12 @@ import { REPO, stats, timeNode, machineInfo, freshProject, writeResult, flags, s
 const f = flags(process.argv.slice(2));
 const N = Number(f.n || 100);
 const proj = freshProject(scratchRoot(f), 'hooks-active');
-const cfgFile = path.join(proj, '.foundry', 'config.json');
+const cfgFile = path.join(proj, '.emberdoor', 'config.json');
 const cfg = JSON.parse(fs.readFileSync(cfgFile, 'utf8'));
 fs.writeFileSync(cfgFile, JSON.stringify({ ...cfg, lateral: { ...(cfg.lateral || {}), enabled: true } }, null, 2));
 const budget = Number(cfg.handoffSummaryTokenBudget || 500);
-const CORE = path.join(REPO, 'plugins', 'foundry-core');
-const agent = 'foundry-dev:solution-architect';
+const CORE = path.join(REPO, 'plugins', 'emberdoor-core');
+const agent = 'emberdoor-dev:solution-architect';
 const CASES = {
   'floor:empty-node': [path.join(proj, 'empty.mjs'), {}],
   'lateral-inject:pilot-agent': ['lateral-inject.mjs', { hook_event_name: 'SubagentStart', agent_type: agent }],

@@ -26,23 +26,23 @@ conversation with Claude was not recorded, so its words are described and not qu
 
 ## Before you start
 
-You need Claude Code, Node.js 22 or later, and Chrome, Chromium, Edge or Brave for step 4. Foundry installs no
+You need Claude Code, Node.js 22 or later, and Chrome, Chromium, Edge or Brave for step 4. Emberdoor installs no
 browser. In Claude Code:
 
 ```text title="Claude Code prompt"
-/plugin marketplace add fedcal/foundry
-/plugin install foundry-core@foundry
-/plugin install foundry-dev@foundry
-/plugin install foundry-growth@foundry
-/plugin enable foundry-dev@foundry
-/plugin enable foundry-growth@foundry
+/plugin marketplace add fedcal/emberdoor
+/plugin install emberdoor-core@emberdoor
+/plugin install emberdoor-dev@emberdoor
+/plugin install emberdoor-growth@emberdoor
+/plugin enable emberdoor-dev@emberdoor
+/plugin enable emberdoor-growth@emberdoor
 /reload-plugins
 ```
 
 ## 1. Say what the site is for
 
 ```text title="Claude Code prompt"
-/foundry-dev:design-direction "a site for my bakery, people order by phone"
+/emberdoor-dev:design-direction "a site for my bakery, people order by phone"
 ```
 
 Claude writes down what you already said and asks, in one message, only for what is missing: who opens the page,
@@ -57,15 +57,15 @@ approved by Maria Rossi on 2026-12-20: "yes, the one with the clock"
 five answers, none empty. Whether they are concrete, and the right ones, is for a person to say.
 ```
 
-No page is written before this. More in [Give a site a direction](/foundry/en/how-to/give-a-site-a-direction/).
+No page is written before this. More in [Give a site a direction](/en/how-to/give-a-site-a-direction/).
 
 ## 2. Choose the colours and the text
 
-If you have a logo or a brand colour, start from it: [Choose and check a palette](/foundry/en/how-to/choose-a-palette/).
+If you have a logo or a brand colour, start from it: [Choose and check a palette](/en/how-to/choose-a-palette/).
 If you have none, ask for two colours taken from your direction, such as the crust or the van, and pick one. Then the text:
 
 ```text title="Claude Code prompt"
-/foundry-dev:design-typography
+/emberdoor-dev:design-typography
 ```
 
 The fonts already on your visitors' devices are a good choice, and they need no licence. If you prefer another
@@ -90,7 +90,7 @@ One line of style fixed it: `max-width: 62ch`.
 ## 4. Look at it on a phone, a tablet and a computer
 
 ```text title="Claude Code prompt"
-/foundry-dev:check-rendered-page site/index.html --root site
+/emberdoor-dev:check-rendered-page site/index.html --root site
 ```
 
 A browser you already have opens the page at three widths. The bakery's price list was wider than a phone:
@@ -112,7 +112,7 @@ phone: a browser at a set width is not a real phone.
 ## 5. Say where each number comes from
 
 ```text title="Claude Code prompt"
-/foundry-growth:check-claim-sources site
+/emberdoor-growth:check-claim-sources site
 ```
 
 The first version of the bakery page said "Loved by over 2,000 customers". Nobody had counted them:
@@ -129,11 +129,11 @@ EMPTY SLOT  site/index.html:22:5  for the owner: "[empty: a quote from a custome
 ```
 
 An empty place does not fail the check. **Fill it or take it away before you publish.** More in
-[Check a page before it goes out](/foundry/en/how-to/check-a-page/).
+[Check a page before it goes out](/en/how-to/check-a-page/).
 
 ## 6. Take a last look
 
-Ask `/foundry-dev:design-direction` for the signs of a default look. Some looks appear on many generated pages, such
+Ask `/emberdoor-dev:design-direction` for the signs of a default look. Some looks appear on many generated pages, such
 as a coloured band beside a box. The list is advice: each sign comes with a question, and nothing fails. The bakery has
 such a band on purpose, and its direction says why:
 
@@ -149,9 +149,9 @@ quotation, logo or rating that the check found without a source. It does **not**
 - **the page is beautiful, or right for you.** You are the judge of that;
 - **what it says is true.** The check looks for a source; it does not read it;
 - **everyone can use it.** No step here measured whether the text stands out from its background. For that, the keyboard
-  and the screen reader ask for `/foundry-dev:audit-accessibility`;
+  and the screen reader ask for `/emberdoor-dev:audit-accessibility`;
 - **its dark version works.** Only the light one was opened;
-- **it is fast, legal or online.** Speed is `/foundry-quality:perf-budget`, in another plugin. For privacy and terms ask a lawyer.
+- **it is fast, legal or online.** Speed is `/emberdoor-quality:perf-budget`, in another plugin. For privacy and terms ask a lawyer.
   Publishing is a separate step.
 
 ## If something stops you
@@ -159,9 +159,9 @@ quotation, logo or rating that the check found without a source. It does **not**
 | What you see | What to do |
 |---|---|
 | Claude goes on asking | say "you decide, and show me". It proposes an answer and you correct it |
-| "Foundry does not install a browser" | install one of the four browsers, or look at the page yourself at three widths |
+| "Emberdoor does not install a browser" | install one of the four browsers, or look at the page yourself at three widths |
 | `NOT MEASURED` | it is not a pass. Ask what is missing |
-| You already have a site | ask for `/foundry-dev:design-direction --refine` and name the page. If little is wrong, it says so and stops |
+| You already have a site | ask for `/emberdoor-dev:design-direction --refine` and name the page. If little is wrong, it says so and stops |
 
 ## The files of the example
 

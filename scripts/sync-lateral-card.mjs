@@ -7,9 +7,9 @@
  *   node scripts/sync-lateral-card.mjs --rollback # remove a block from EVERY agent (the M14 rollback)
  *   node scripts/sync-lateral-card.mjs --root DIR # operate on another checkout (tests use a copy)
  *
- * The Card (the `## Card` section of plugins/foundry-core/references/lateral-strike.md) is sent
- * to the agents in plugins/foundry-core/data/lateral-pilot.json by hooks/lateral-inject.mjs, and
- * only when .foundry/config.json sets lateral.enabled true. An agent file must carry no copy of it.
+ * The Card (the `## Card` section of plugins/emberdoor-core/references/lateral-strike.md) is sent
+ * to the agents in plugins/emberdoor-core/data/lateral-pilot.json by hooks/lateral-inject.mjs, and
+ * only when .emberdoor/config.json sets lateral.enabled true. An agent file must carry no copy of it.
  * To switch the protocol off in a project, set lateral.enabled false: no agent receives text.
  */
 import path from 'node:path';

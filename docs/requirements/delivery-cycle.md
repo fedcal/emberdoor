@@ -1,6 +1,6 @@
 # Requirements: the end-to-end delivery cycle (REQ-DELIV, 2026-12-24)
 
-This file says what exists today for each phase of a delivery, what is missing, and what Foundry
+This file says what exists today for each phase of a delivery, what is missing, and what Emberdoor
 must do so that a task goes from the tracker to production. The architecture is
 [ADR-0009](../adr/0009-record-and-check-delivery-on-the-users-platforms.md) (proposed), the contract
 proposals are in [`delivery-cycle-contracts.md`](delivery-cycle-contracts.md), and the slices are in
@@ -12,7 +12,7 @@ script, M164 with real accounts. Both block the first release, not the building.
 
 Accepted by the maintainer on 2026-12-24, as relayed by the coordinator:
 
-1. Foundry analyses a project, sets up its repository, creates and assigns tasks in Jira,
+1. Emberdoor analyses a project, sets up its repository, creates and assigns tasks in Jira,
    communicates through Slack and Teams, keeps one tenant per project, and runs each task through
    analysis, development, unit tests (JUnit, .NET, frontend), end-to-end tests, deployment to a
    development environment, functional tests, merge, deployment to acceptance ("collaudo") and then
@@ -29,19 +29,19 @@ Accepted by the maintainer on 2026-12-24, as relayed by the coordinator:
 | A4 | A person always approves production, and a rollback has been rehearsed |
 | A5 | Nothing deploys without configured environments. CI executes deployments, not a Claude session. The cycle starts from an event and survives a closed session |
 | A6 | The artefact tested is the artefact promoted, by digest, never rebuilt |
-| A7 | Credentials stay in the user's secret manager. Foundry holds names only |
+| A7 | Credentials stay in the user's secret manager. Emberdoor holds names only |
 | A8 | A promotion needs the verification receipt (`receipt.v1`, branch `wave1/m94`) |
-| A9 | Foundry never widens permissions, and external writes follow the connector tiers of M17 |
-| **A10** | **Foundry provides only the integration; the costs are borne by whoever uses the software** ("Noi dobbiamo fornire solo l'integrazione, i costi sono a carico di chi utilizza il software") |
-| **A11** | **Foundry prepares the platforms' own automations (Jira's rules, the official apps for Slack and Teams) and checks that they are active. It does not move tasks or send messages itself** (`ROADMAP.md` D134; the first of two options explained with their consequences). Creating items from requirements stays, after a confirmation |
+| A9 | Emberdoor never widens permissions, and external writes follow the connector tiers of M17 |
+| **A10** | **Emberdoor provides only the integration; the costs are borne by whoever uses the software** ("Noi dobbiamo fornire solo l'integrazione, i costi sono a carico di chi utilizza il software") |
+| **A11** | **Emberdoor prepares the platforms' own automations (Jira's rules, the official apps for Slack and Teams) and checks that they are active. It does not move tasks or send messages itself** (`ROADMAP.md` D134; the first of two options explained with their consequences). Creating items from requirements stays, after a confirmation |
 
 ### What A10 means here
 
 As relayed by the coordinator, and applied to every requirement below:
 
-1. **Foundry connects and checks the user's platforms and never rebuilds what they offer.** Its own part is
+1. **Emberdoor connects and checks the user's platforms and never rebuilds what they offer.** Its own part is
    three things: one **record** across vendors, the same **rules** for every project, and the **gates** on the developer's machine.
-2. **The user brings the accounts, plans, tokens and Claude access.** Foundry resells, hosts, meters and
+2. **The user brings the accounts, plans, tokens and Claude access.** Emberdoor resells, hosts, meters and
    intermediates nothing.
 3. **What depends on a paid plan is found and said before the cycle starts**: which plan it needs, and what is not
    enforced without it. No plan is assumed and no upgrade is needed to use the rest. A missing approval gate is never replaced by
@@ -54,13 +54,13 @@ As relayed by the coordinator, and applied to every requirement below:
 |---|---|---|
 | The engine moves the item's column | cut | Jira automation, triggered by pull request, merge, build and deployment (S25) |
 | The engine writes links and comments on the item | cut | the vendor's GitHub, GitLab or Azure app for Jira, through the item's key (S26) |
-| Foundry's own Slack and Teams messages, `message.v1`, two adapters | cut | GitHub's apps for Slack and Teams: workflow runs, deployments, approval notices (S27, S28) |
-| Reminders, escalation to a deputy, own expiry | cut | the platform's own approval limit; Foundry shows how long it has waited |
-| Approval by "a named person starts the workflow" on plans without approvals | cut | nobody: production is manual, and Foundry says so |
-| Foundry's own queue for an environment | cut | the forge's queue, which Foundry checks (S3) |
-| Foundry's own acceptance command | cut | the forge's approval on the acceptance environment. Without one, acceptance is manual |
+| Emberdoor's own Slack and Teams messages, `message.v1`, two adapters | cut | GitHub's apps for Slack and Teams: workflow runs, deployments, approval notices (S27, S28) |
+| Reminders, escalation to a deputy, own expiry | cut | the platform's own approval limit; Emberdoor shows how long it has waited |
+| Approval by "a named person starts the workflow" on plans without approvals | cut | nobody: production is manual, and Emberdoor says so |
+| Emberdoor's own queue for an environment | cut | the forge's queue, which Emberdoor checks (S3) |
+| Emberdoor's own acceptance command | cut | the forge's approval on the acceptance environment. Without one, acceptance is manual |
 | Outbox, dead letters, replay, scheduled reconcile every 30 minutes | cut | with no effects to send there is nothing to queue; a failed run is seen and re-run in the CI |
-| `automation.allow`, a standing permission for the engine | cut | not needed: in CI Foundry writes only its record and its own check |
+| `automation.allow`, a standing permission for the engine | cut | not needed: in CI Emberdoor writes only its record and its own check |
 | Delivery times | cut | the platforms' own reports; `flow-analyst` reads them |
 | Starting work from a ticket | never added | Claude Agent for Jira, Copilot, or a person (`docs/research/delivery-system.md` §3.3) |
 
@@ -75,8 +75,8 @@ None of these was said by the maintainer. They are asked in Q199 of `ROADMAP.md`
 |---|---|---|
 | A tenant is one project with one repository. Several repositories per project come later | this analysis | M152 |
 | Deployment to development happens before the merge, in the order the maintainer listed the phases | this analysis | M154 |
-| Foundry never starts a paid model from an event. A person starts a session, or the user's own platform does (its cost, its limits) | this analysis | M153 |
-| Foundry never merges. A person does, or the platform under the user's own rules | this analysis | M155 |
+| Emberdoor never starts a paid model from an event. A person starts a session, or the user's own platform does (its cost, its limits) | this analysis | M153 |
+| Emberdoor never merges. A person does, or the platform under the user's own rules | this analysis | M155 |
 | "Never replaced by a gate that only looks like one" also covers acceptance: without a platform approval there, acceptance is `manual`; what a person did in the tracker is recorded as `stated`, never `enforced` | this analysis | M156 |
 | A project with long-lived environment branches (GitFlow) is not supported in the first slices | this analysis | M154 |
 
@@ -87,7 +87,7 @@ None of these was said by the maintainer. They are asked in Q199 of `ROADMAP.md`
 | tenant | one project: its configuration, its credentials' names, its history. Not the customers of the application being built, and not the *engagement* of M110 (who asked for the work and who accepts it) |
 | engine | the program that reads the facts, records them and answers the promotion check. It runs as a step of the project's CI and on a developer's machine. It deploys, approves and sends nothing |
 | record, or ledger | the append-only history of tasks and releases across the vendors, on a branch of the project's own repository |
-| manual | done by a person outside the cycle, because the platform enforces nothing there. Foundry checks before and records after |
+| manual | done by a person outside the cycle, because the platform enforces nothing there. Emberdoor checks before and records after |
 | component | one deployable unit, for example `api` or `web`. Each has its own digest |
 | candidate | the set of digests, one per component, built from one source tree |
 | source tree | the git tree id of the commit a candidate was built from (`git rev-parse <commit>^{tree}`) |
@@ -105,43 +105,43 @@ measure. A provider that does not answer is always **2**, never **0**.
 Read on branch `work/delivery-cycle` at `02e2390`, version 0.3.4, on 2026-12-24. "Instructions" means a Markdown asset a model
 follows, with no program that checks the result. "Template" means a file with placeholders, never
 executed by a test of this repository. "Code" is a program with no test here. "Tested code" has a
-test under `plugins/*/test/`. `foundry-pmo`, `foundry-ops` and `foundry-quality` have no `test/`
+test under `plugins/*/test/`. `emberdoor-pmo`, `emberdoor-ops` and `emberdoor-quality` have no `test/`
 directory.
 
 ### By phase
 
 | Phase | File | Kind | What it really does | Gap |
 |---|---|---|---|---|
-| Analyse the project | `plugins/foundry-pmo/agents/requirements-analyst.md`, `skills/write-requirements/SKILL.md` | instructions | turns intent into `requirement.v1` | nothing links a requirement to a tracker item except a text trace |
-| | `plugins/foundry-core/workflows/feature-delivery.js` | workflow script, runs in a session | analysis, implementation in worktrees, review, landing on the current branch | ends with the session; no tracker, CI, environment or deployment |
-| | `plugins/foundry-core/playbooks/feature-delivery.yaml` | instructions for the orchestrator | the same three waves | its roster and gates differ from the script's (it names `ux-architect`, `accessibility-engineer` and `cost-engineer`, which the script never calls) |
-| Set up the repository | `plugins/foundry-pmo/skills/github-setup/SKILL.md`, `references/rulesets.md`, `agents/github-operator.md` | instructions | labels, milestones, templates, Projects v2, rulesets | does not create the repository, the GitHub environments or their protection |
-| | `plugins/foundry-core/skills/foundry-init/SKILL.md`, `bin/foundry.mjs init` | instructions; tested code | creates `.foundry/` | knows nothing about environments, tracker or chat |
-| Create tasks | `plugins/foundry-pmo/agents/tracker-operator.md` (194 lines) | instructions | reads and writes GitHub, Jira, Linear and GitLab items, checks before and after a write | idempotency depends on a model finding the same title; no Azure DevOps |
-| | `plugins/foundry-pmo/skills/sync-tracker/SKILL.md`, `references/provider-apis.md`, `state-mapping.md`, `migration.md` | instructions | normalises items into `tracker-item.v1` | uses a Jira search endpoint that is being removed (defect 1) |
-| | `plugins/foundry-pmo/skills/jira-setup/SKILL.md`, `references/jira-api.md` | instructions | project types, workflow, fields, board | same defect; says a personal token cannot be scoped, which is no longer true (defect 2) |
-| | `.foundry/tracker.json` | named in four files of prose | provider, project, state map | no schema, no reader, no check |
+| Analyse the project | `plugins/emberdoor-pmo/agents/requirements-analyst.md`, `skills/write-requirements/SKILL.md` | instructions | turns intent into `requirement.v1` | nothing links a requirement to a tracker item except a text trace |
+| | `plugins/emberdoor-core/workflows/feature-delivery.js` | workflow script, runs in a session | analysis, implementation in worktrees, review, landing on the current branch | ends with the session; no tracker, CI, environment or deployment |
+| | `plugins/emberdoor-core/playbooks/feature-delivery.yaml` | instructions for the orchestrator | the same three waves | its roster and gates differ from the script's (it names `ux-architect`, `accessibility-engineer` and `cost-engineer`, which the script never calls) |
+| Set up the repository | `plugins/emberdoor-pmo/skills/github-setup/SKILL.md`, `references/rulesets.md`, `agents/github-operator.md` | instructions | labels, milestones, templates, Projects v2, rulesets | does not create the repository, the GitHub environments or their protection |
+| | `plugins/emberdoor-core/skills/emberdoor-init/SKILL.md`, `bin/emberdoor.mjs init` | instructions; tested code | creates `.emberdoor/` | knows nothing about environments, tracker or chat |
+| Create tasks | `plugins/emberdoor-pmo/agents/tracker-operator.md` (194 lines) | instructions | reads and writes GitHub, Jira, Linear and GitLab items, checks before and after a write | idempotency depends on a model finding the same title; no Azure DevOps |
+| | `plugins/emberdoor-pmo/skills/sync-tracker/SKILL.md`, `references/provider-apis.md`, `state-mapping.md`, `migration.md` | instructions | normalises items into `tracker-item.v1` | uses a Jira search endpoint that is being removed (defect 1) |
+| | `plugins/emberdoor-pmo/skills/jira-setup/SKILL.md`, `references/jira-api.md` | instructions | project types, workflow, fields, board | same defect; says a personal token cannot be scoped, which is no longer true (defect 2) |
+| | `.emberdoor/tracker.json` | named in four files of prose | provider, project, state map | no schema, no reader, no check |
 | Assign tasks | none | absent | `tracker-item.v1` has `assignees`; no asset describes assigning or reassigning | the whole step |
-| Communicate | `plugins/foundry-pmo/agents/slack-operator.md`, `skills/slack-workflow/SKILL.md` | instructions | channel taxonomy, which events deserve a message, app scopes | nothing sends a message; no approval request; **Teams is not covered** |
-| | `plugins/foundry-core/schemas/handoff.v2.schema.json` | tested contract | passes work between agents | not for a person in a channel |
+| Communicate | `plugins/emberdoor-pmo/agents/slack-operator.md`, `skills/slack-workflow/SKILL.md` | instructions | channel taxonomy, which events deserve a message, app scopes | nothing sends a message; no approval request; **Teams is not covered** |
+| | `plugins/emberdoor-core/schemas/handoff.v2.schema.json` | tested contract | passes work between agents | not for a person in a channel |
 | Tenant | none | absent | "tenant" appears only as advice for multi-tenant applications | the whole concept |
-| Develop | `plugins/foundry-dev/agents/spring-engineer.md`, `angular-engineer.md`, skills `spring-endpoint`, `angular-component` | instructions and templates | Spring Boot and Angular work | no .NET (M48) |
-| | `plugins/foundry-core/lib/worktrees.mjs` | tested code | lists worktrees | nothing creates a branch, database and file area for a task, or removes them |
-| Unit tests | `plugins/foundry-ops/skills/scaffold-pipeline/references/java-maven.yml`, `java-gradle.yml`, `node-angular.yml` | templates | run JUnit with coverage, and headless frontend tests | GitHub Actions only; no .NET; no common result format |
-| | `plugins/foundry-core/data/stacks.json`, `lib/stacks.mjs` (branch `wave1/m94`, not merged) | tested code | finds the verify commands of 15 stacks, .NET, Maven and Gradle included | reads commands, not result files |
-| | `plugins/foundry-quality/skills/quarantine-flaky/scripts/flake-report.mjs` | code | parses JUnit XML to find flaky tests | not used as evidence |
-| End-to-end tests | `plugins/foundry-quality/agents/e2e-engineer.md` | instructions | few journeys, isolated data, run-unique prefixes | no pipeline step, no template |
-| Deploy to development | `plugins/foundry-ops/skills/scaffold-pipeline/references/reusable-deploy.yml` | template | deploys a digest behind a GitHub environment, records the previous digest, smoke test, automatic rollback | Kubernetes only (`kubectl`, lines 67 to 108); a pending deploy can be dropped (defect 3); its attestation check needs an Enterprise Cloud plan on a private repository (defect 4) |
-| | `plugins/foundry-ops/skills/provision-environment/SKILL.md` | instructions | Terraform or OpenTofu environments with OIDC | no machine-readable list of environments |
+| Develop | `plugins/emberdoor-dev/agents/spring-engineer.md`, `angular-engineer.md`, skills `spring-endpoint`, `angular-component` | instructions and templates | Spring Boot and Angular work | no .NET (M48) |
+| | `plugins/emberdoor-core/lib/worktrees.mjs` | tested code | lists worktrees | nothing creates a branch, database and file area for a task, or removes them |
+| Unit tests | `plugins/emberdoor-ops/skills/scaffold-pipeline/references/java-maven.yml`, `java-gradle.yml`, `node-angular.yml` | templates | run JUnit with coverage, and headless frontend tests | GitHub Actions only; no .NET; no common result format |
+| | `plugins/emberdoor-core/data/stacks.json`, `lib/stacks.mjs` (branch `wave1/m94`, not merged) | tested code | finds the verify commands of 15 stacks, .NET, Maven and Gradle included | reads commands, not result files |
+| | `plugins/emberdoor-quality/skills/quarantine-flaky/scripts/flake-report.mjs` | code | parses JUnit XML to find flaky tests | not used as evidence |
+| End-to-end tests | `plugins/emberdoor-quality/agents/e2e-engineer.md` | instructions | few journeys, isolated data, run-unique prefixes | no pipeline step, no template |
+| Deploy to development | `plugins/emberdoor-ops/skills/scaffold-pipeline/references/reusable-deploy.yml` | template | deploys a digest behind a GitHub environment, records the previous digest, smoke test, automatic rollback | Kubernetes only (`kubectl`, lines 67 to 108); a pending deploy can be dropped (defect 3); its attestation check needs an Enterprise Cloud plan on a private repository (defect 4) |
+| | `plugins/emberdoor-ops/skills/provision-environment/SKILL.md` | instructions | Terraform or OpenTofu environments with OIDC | no machine-readable list of environments |
 | Functional tests | none | absent | `reusable-deploy.yml` has a smoke step | tests against a deployed environment, their evidence, the environment's lease |
 | Merge | `skills/github-setup/references/rulesets.md` | instructions | required checks | nothing ties the merge to the digest that was tested |
-| Acceptance | `plugins/foundry-ops/skills/release/references/promote-by-digest.md` | instructions | gates for dev, staging and production, same digest | nothing records who accepted; the build after a merge is a new digest (see REQ-DELIV-038) |
-| Production | `plugins/foundry-ops/skills/release/SKILL.md`, `agents/release-engineer.md` | instructions, started by a person only | version, tag, promotion, reversible or forward-only | assumes platform approvals that some plans do not offer (REQ-DELIV-006) |
-| | `plugins/foundry-ops/skills/deploy-strategy/SKILL.md` | instructions | rolling, blue-green, canary, a rollback runbook with `last_rehearsed` and `measured_duration` | Kubernetes-centred; nothing refuses a deployment whose rollback was never rehearsed |
-| Every phase | `plugins/foundry-core/hooks/connector-gate.mjs`, `lib/outward-tools.mjs`, `lib/connector-tiers.mjs`, `data/outward-tools.json` | tested code | asks before an outward MCP call; blocks unknown names by asking | sees `mcp__` calls only: an API call through `curl` or `gh` in the shell is not seen (gap 5) |
-| | `plugins/foundry-business/hooks/action-ledger.mjs` | tested code | records outward actions of a session | records, does not gate; CI is outside it |
-| | `plugins/foundry-core/lib/receipt*.mjs` (branch `wave1/m94`, not merged) | tested code | builds `receipt.v1` from the transcript and git | lives in the ignored scratch directory of one machine: CI cannot see it, and it holds no digest |
-| | `plugins/foundry-core/lib/config-layers.mjs` (branch `wave1/m95`, not merged) | tested code | global, team, local and managed layers | has no key for a tenant |
+| Acceptance | `plugins/emberdoor-ops/skills/release/references/promote-by-digest.md` | instructions | gates for dev, staging and production, same digest | nothing records who accepted; the build after a merge is a new digest (see REQ-DELIV-038) |
+| Production | `plugins/emberdoor-ops/skills/release/SKILL.md`, `agents/release-engineer.md` | instructions, started by a person only | version, tag, promotion, reversible or forward-only | assumes platform approvals that some plans do not offer (REQ-DELIV-006) |
+| | `plugins/emberdoor-ops/skills/deploy-strategy/SKILL.md` | instructions | rolling, blue-green, canary, a rollback runbook with `last_rehearsed` and `measured_duration` | Kubernetes-centred; nothing refuses a deployment whose rollback was never rehearsed |
+| Every phase | `plugins/emberdoor-core/hooks/connector-gate.mjs`, `lib/outward-tools.mjs`, `lib/connector-tiers.mjs`, `data/outward-tools.json` | tested code | asks before an outward MCP call; blocks unknown names by asking | sees `mcp__` calls only: an API call through `curl` or `gh` in the shell is not seen (gap 5) |
+| | `plugins/emberdoor-business/hooks/action-ledger.mjs` | tested code | records outward actions of a session | records, does not gate; CI is outside it |
+| | `plugins/emberdoor-core/lib/receipt*.mjs` (branch `wave1/m94`, not merged) | tested code | builds `receipt.v1` from the transcript and git | lives in the ignored scratch directory of one machine: CI cannot see it, and it holds no digest |
+| | `plugins/emberdoor-core/lib/config-layers.mjs` (branch `wave1/m95`, not merged) | tested code | global, team, local and managed layers | has no key for a tenant |
 
 **In one sentence:** the knowledge for almost every phase exists as instructions, two phases
 (assignment, functional tests) and one concept (the tenant) do not exist, and **no phase is joined
@@ -200,8 +200,8 @@ No slice needs the `must` of a later one. No effort was estimated. M163 and M164
 ### REQ-DELIV-001 · One tenant file per project
 Kind: functional · Priority: must · Milestone: M152 · Source: A1, A3
 
-A project lead writes one tracked file, `.foundry/delivery.json`, that names the tracker project, the chat channels, the components, the environments, the people who approve and the spending limits.
-- **Given** a valid file, **when** `foundry delivery check` runs offline, **then** it exits 0 and prints every capability with its state.
+A project lead writes one tracked file, `.emberdoor/delivery.json`, that names the tracker project, the chat channels, the components, the environments, the people who approve and the spending limits.
+- **Given** a valid file, **when** `emberdoor delivery check` runs offline, **then** it exits 0 and prints every capability with its state.
 - **Given** a file with an unknown key, **when** the check runs, **then** it exits 1 and names the key and its path.
 
 ### REQ-DELIV-002 · A partial configuration is reported per capability
@@ -248,14 +248,14 @@ Kind: constraint · Priority: must · Milestone: M153 · Source: request 1, A3
 ### REQ-DELIV-008 · The tenant file is a switchboard file
 Kind: constraint · Priority: must · Milestone: M152 · Source: A9, fact-0025, ADR-0006
 
-- **Given** an agent that writes `.foundry/delivery.json` with a file tool or the shell, **when** the guard runs, **then** the person is asked, as for `.foundry/config.json`.
+- **Given** an agent that writes `.emberdoor/delivery.json` with a file tool or the shell, **when** the guard runs, **then** the person is asked, as for `.emberdoor/config.json`.
 - **Given** a pull request that changes the file, **when** the engine runs for that pull request, **then** it uses the version on the default branch.
 - **Given** a personal or global configuration layer that sets a delivery key, **when** the configuration resolves, **then** the key is ignored and reported.
 
 ### REQ-DELIV-009 · Set up the repository from the tenant file
 Kind: functional · Priority: should · Milestone: M159 · Source: request 1
 
-- **Given** a tenant file, **when** `foundry delivery setup --plan` runs, **then** it lists what would be created on the user's platform (environments, rules, labels, the record's branch, the pipeline) and writes nothing.
+- **Given** a tenant file, **when** `emberdoor delivery setup --plan` runs, **then** it lists what would be created on the user's platform (environments, rules, labels, the record's branch, the pipeline) and writes nothing.
 - **Given** the plan was applied, **when** it runs again, **then** it finds nothing to change.
 - **Given** a step that would widen a permission, remove a protection or need a higher plan, **when** the plan is applied, **then** that step is printed for the person and not performed.
 
@@ -264,7 +264,7 @@ Kind: functional · Priority: should · Milestone: M159 · Source: request 1
 ### REQ-DELIV-010 · One table of neutral operations, each with its tier
 Kind: functional · Priority: must · Milestone: M153 · Source: A1, A9
 
-- **Given** the operation table, **when** its test runs, **then** every operation declares a tier (`read`, `outward`, `irreversible`), its timeout and who performs it (Foundry in CI, a session, or the platform), and an operation without them fails the test.
+- **Given** the operation table, **when** its test runs, **then** every operation declares a tier (`read`, `outward`, `irreversible`), its timeout and who performs it (Emberdoor in CI, a session, or the platform), and an operation without them fails the test.
 - **Given** an adapter that performs a call not mapped to an operation, **when** the adapter suite runs against a recording server, **then** the test fails.
 
 ### REQ-DELIV-011 · Every adapter passes the same suite
@@ -279,10 +279,10 @@ Kind: functional · Priority: must · Milestone: M153 · Source: `tracker-operat
 - **Given** an adapter that does not support an operation, **when** it is asked, **then** the result is `unsupported` with the provider's name, exit 2, and no nearby operation is done instead.
 - **Given** an answer that cannot be parsed, **when** it is read, **then** the run exits 2 with the provider, the operation and the reason, and nothing is recorded as a fact.
 
-### REQ-DELIV-013 · In CI, Foundry writes only its record and its own check
+### REQ-DELIV-013 · In CI, Emberdoor writes only its record and its own check
 Kind: constraint · Priority: must · Milestone: M153 · Source: A9, A10, D51, D81
 
-- **Given** a complete fixture cycle against a recording server, **when** the calls made by the engine are listed, **then** the only writes are pushes to the record's branch and the result of the check `foundry/delivery`.
+- **Given** a complete fixture cycle against a recording server, **when** the calls made by the engine are listed, **then** the only writes are pushes to the record's branch and the result of the check `emberdoor/delivery`.
 - **Given** the engine's credentials, **when** the check reads their names, **then** none is needed that can write to the tracker, the chat, the registry or an environment.
 - **Given** the generated pipeline, **when** its jobs are read, **then** the one that writes the record is separate from build and test, runs no code of the pull request, and can write to this repository only. `check` reports a main branch that is not protected. (Closes in M155.)
 
@@ -290,7 +290,7 @@ Kind: constraint · Priority: must · Milestone: M153 · Source: A9, A10, D51, D
 Kind: constraint · Priority: must · Milestone: M155 · Source: A9, fact-0021
 
 - **Given** a session that calls a provider's MCP server, **when** the call is outward, **then** the M17 gate asks, as today.
-- **Given** a session that runs an outward `foundry delivery` command (`setup --apply`), or the project's deploy command, through the shell, **when** the guard runs, **then** it asks and names the operation. In a headless run that is a denial.
+- **Given** a session that runs an outward `emberdoor delivery` command (`setup --apply`), or the project's deploy command, through the shell, **when** the guard runs, **then** it asks and names the operation. In a headless run that is a denial.
 - **Given** a connector tool that can start any workflow, **when** it is classified, **then** its tier is `irreversible`.
 
 ### REQ-DELIV-015 · No dependence on a technology
@@ -305,14 +305,14 @@ Kind: constraint · Priority: must · Milestone: M154 · Source: request 2, A1
 Kind: functional · Priority: must · Milestone: M153 · Source: ADR-0009
 
 - **Given** the two transition tables, **when** the test tries every pair of states, **then** each pair not in the table is refused with exit 1 and the record does not change.
-- **Given** a task, **when** `foundry delivery status <item>` runs, **then** it prints the state, since when, who acts next and what is missing.
+- **Given** a task, **when** `emberdoor delivery status <item>` runs, **then** it prints the state, since when, who acts next and what is missing.
 - **Given** a state in the record, **when** it is examined, **then** it names the fact it was computed from and the platform that holds it.
 
 ### REQ-DELIV-017 · The ledger is append-only and written with compare-and-set
 Kind: functional · Priority: must · Milestone: M153 · Source: A3
 
 - **Given** two writers that append to the same task at once, **when** both push, **then** one is refused, reads again and recomputes, and the ledger holds no lost and no doubled step.
-- **Given** a rewritten or deleted entry, **when** `foundry delivery verify-ledger` runs, **then** it exits 1 and names the entry.
+- **Given** a rewritten or deleted entry, **when** `emberdoor delivery verify-ledger` runs, **then** it exits 1 and names the entry.
 
 ### REQ-DELIV-018 · A fact seen twice changes nothing the second time
 Kind: functional · Priority: must · Milestone: M153 · Source: failure path "event delivered twice", S14
@@ -329,7 +329,7 @@ Kind: functional · Priority: must · Milestone: M153 · Source: S14
 Kind: functional · Priority: must · Milestone: M153 · Source: S15, A10
 
 GitHub does not redeliver a failed webhook by itself.
-- **Given** a run that never started, or was killed at any point, **when** the next run or `foundry delivery reconcile` happens, **then** the record reaches the state it would have reached, because it is computed from the platforms' present facts.
+- **Given** a run that never started, or was killed at any point, **when** the next run or `emberdoor delivery reconcile` happens, **then** the record reaches the state it would have reached, because it is computed from the platforms' present facts.
 - **Given** nothing new, **when** `reconcile` runs, **then** it writes nothing.
 - **Given** the promotion check, **when** it starts, **then** it always reconciles first, so a gap never lets a release through.
 
@@ -337,11 +337,11 @@ GitHub does not redeliver a failed webhook by itself.
 Kind: functional · Priority: must · Milestone: M155 · Source: A5
 
 - **Given** a pull request that was pushed, **when** no Claude process is running on any developer's machine, **then** build, deployment, tests, approval and record happen on the user's platform.
-- **Given** the pipeline that Foundry generates, **when** a test reads it, **then** no step calls a model.
+- **Given** the pipeline that Emberdoor generates, **when** a test reads it, **then** no step calls a model.
 
 ### REQ-DELIV-022 · Withdrawn: a state change and its message are written together
 
-Withdrawn on 2026-12-24 by A10. Foundry sends no message, so there is no pair to keep together. A killed run is covered by REQ-DELIV-020.
+Withdrawn on 2026-12-24 by A10. Emberdoor sends no message, so there is no pair to keep together. A killed run is covered by REQ-DELIV-020.
 
 ### REQ-DELIV-023 · The tracker is down
 Kind: functional · Priority: must · Milestone: M157 · Source: failure path "tracker down"
@@ -365,7 +365,7 @@ Kind: constraint · Priority: must · Milestone: M153 · Source: A3, A7
 ### REQ-DELIV-026 · Items are created from requirements, once
 Kind: functional · Priority: must · Milestone: M157 · Source: request 1
 
-A session creates them through the tracker's official MCP server, under the M17 gate. Foundry adds the link and the check.
+A session creates them through the tracker's official MCP server, under the M17 gate. Emberdoor adds the link and the check.
 - **Given** a set of `requirement.v1` files, **when** the plan is shown and a person confirms it, **then** one item exists for each task, linked to its requirement, with the assignee the person chose.
 - **Given** the same plan run again, **when** the tracker is read, **then** no item is doubled, even when a title was edited, because the match uses a stored key.
 - **Given** an assignee who cannot be assigned in that project, **when** the plan is shown, **then** it says so before anything is written.
@@ -373,14 +373,14 @@ A session creates them through the tracker's official MCP server, under the M17 
 ### REQ-DELIV-027 · A person picks a task and gets a brief
 Kind: functional · Priority: must · Milestone: M157 · Source: request 1, A10
 
-- **Given** an item assigned to the developer, **when** `foundry delivery pick <item>` runs, **then** the branch, whose name holds the item's key, and the worktree exist, with a brief of requirement, criteria, components and possible overlaps, and no model is started.
+- **Given** an item assigned to the developer, **when** `emberdoor delivery pick <item>` runs, **then** the branch, whose name holds the item's key, and the worktree exist, with a brief of requirement, criteria, components and possible overlaps, and no model is started.
 - **Given** a pull request opened by the platform's own agent (Claude Agent for Jira, Copilot), **when** the check runs, **then** it follows the same rules as any other, the receipt included.
 
 ### REQ-DELIV-028 · A task is reassigned while it is being worked on
 Kind: functional · Priority: must · Milestone: M157 · Source: failure path "reassigned mid-flight"
 
-- **Given** a picked task, **when** its assignee changes in the tracker, **then** the next run records a new assignment number, and `status` names both people. The tracker tells them; Foundry sends nothing.
-- **Given** a worktree picked under the old number, **when** its owner runs a `foundry delivery` command, **then** it exits 1 and says who has the task now.
+- **Given** a picked task, **when** its assignee changes in the tracker, **then** the next run records a new assignment number, and `status` names both people. The tracker tells them; Emberdoor sends nothing.
+- **Given** a worktree picked under the old number, **when** its owner runs an `emberdoor delivery` command, **then** it exits 1 and says who has the task now.
 - **Given** pushed commits of the first person, **when** the second picks the task, **then** they start from them. `status` says that work not pushed is not visible to anyone else.
 - **Given** a task already merged, **when** it is reassigned, **then** the delivery does not change.
 
@@ -388,7 +388,7 @@ Kind: functional · Priority: must · Milestone: M157 · Source: failure path "r
 Kind: functional · Priority: must · Milestone: M159 · Source: A3
 
 - **Given** two tasks open on one machine, **when** both run their tests at once, **then** each uses its own branch, worktree, database and file area, and neither sees the other's rows or files.
-- **Given** a task closed or cancelled, **when** `foundry delivery clean <item>` runs, **then** the database and files are gone; a worktree with uncommitted work is kept and named.
+- **Given** a task closed or cancelled, **when** `emberdoor delivery clean <item>` runs, **then** the database and files are gone; a worktree with uncommitted work is kept and named.
 - **Given** a database address that is not marked throwaway in the tenant file, **when** a task area is created or removed, **then** the command refuses.
 
 ### REQ-DELIV-030 · Unit test evidence in one form for every stack
@@ -414,7 +414,7 @@ Kind: functional · Priority: must · Milestone: M154 · Source: failure path, D
 ### REQ-DELIV-033 · The forge's queue protects a shared environment
 Kind: functional · Priority: must · Milestone: M155 · Source: A3, A10, S3, S12
 
-Foundry has no queue. It writes the forge's correctly and checks it.
+Emberdoor has no queue. It writes the forge's correctly and checks it.
 - **Given** a GitHub deploy workflow whose concurrency group can drop a waiting run (no `queue: max`), **when** the check runs, **then** it exits 1 and names the file.
 - **Given** three candidates pushed together in the pilot, **when** all runs end, **then** all three were tested, one at a time.
 - **Given** a queued deployment that starts, **when** the task has a newer commit, **then** the promotion check refuses the older one and the next goes on.
@@ -473,7 +473,7 @@ Kind: functional · Priority: must · Milestone: M154 · Source: A6, A8
 ### REQ-DELIV-041 · Acceptance is given by a named person
 Kind: functional · Priority: must · Milestone: M156 · Source: request 1, A10
 
-Foundry has no command to accept or reject: it reads what a person did on a platform.
+Emberdoor has no command to accept or reject: it reads what a person did on a platform.
 - **Given** an acceptance environment with a platform approval, **when** a person approves there, **then** the release is `accepted`, with who, when and the digests, and marked `enforced`.
 - **Given** no such approval, **when** the release is examined for production, **then** acceptance is `manual`: the answer is "evidence complete, acceptance not enforced", and nothing says `accepted by`.
 - **Given** acceptance is `manual` and the tracker shows that a person in `approvers.acceptance` moved the items to a state the tenant maps to accepted or rejected, **when** it is read, **then** the record adds `stated by` with that link. An acceptance stated there opens nothing; a rejection stated there refuses the digests.
@@ -487,12 +487,12 @@ Kind: constraint · Priority: must · Milestone: M156 · Source: A4, A10
 - **Given** a pipeline that deploys to production by itself (on a push, a merge or a schedule) with no approval, **when** the check runs, **then** it exits 1 and names the file. This stops nothing else in the cycle.
 - **Given** a production workflow that a person starts by hand, and `approval: "manual"` in the tenant file, **when** the check runs, **then** it exits 0 and reports production as `manual`.
 - **Given** an approval by the author, **when** the platform allows it, **then** every report says "approved by the author", never "independent approval".
-- **Given** any setting, file or command of Foundry, **when** the test tries each, **then** none approves or deploys to production.
+- **Given** any setting, file or command of Emberdoor, **when** the test tries each, **then** none approves or deploys to production.
 
 ### REQ-DELIV-043 · The approver does not answer
 Kind: functional · Priority: must · Milestone: M156 · Source: failure path, S2, A10
 
-Foundry sends no reminder: the vendors' chat apps show the pending approval. On GitHub it ends after 30 days.
+Emberdoor sends no reminder: the vendors' chat apps show the pending approval. On GitHub it ends after 30 days.
 - **Given** a release waiting for approval, **when** `status` runs, **then** it shows since when, who can approve and when the platform's limit ends.
 - **Given** the limit has passed, **when** the next run reads it, **then** the release is `approval-expired`. It never deploys, and starting again runs every check again.
 
@@ -505,7 +505,7 @@ Kind: constraint · Priority: must · Milestone: M156 · Source: A4
 ### REQ-DELIV-045 · A deployment fails
 Kind: functional · Priority: must · Milestone: M156 · Source: failure path "failed deployment"
 
-The user's pipeline does the rollback; Foundry generates the step, gives it the previous digests and checks the result.
+The user's pipeline does the rollback; Emberdoor generates the step, gives it the previous digests and checks the result.
 - **Given** a deploy or verify command that fails, **when** the release is reversible, **then** the pipeline deploys the previous digests, they are observed, the release is `rolled-back`, and its digests are refused until a person clears them with a reason.
 - **Given** a failure in development, **when** it ends, **then** the task returns to `in-development` with the reason.
 - **Given** two components with one deployed and one failed, **when** the rollback runs, **then** both return to their earlier digests in reverse order.
@@ -514,7 +514,7 @@ The user's pipeline does the rollback; Foundry generates the step, gives it the 
 Kind: functional · Priority: must · Milestone: M156 · Source: failure path "failed rollback"
 
 - **Given** a rollback that fails or whose digest cannot be observed, **when** it ends, **then** the run fails, the release is `rollback-failed`, the environment is `halted`, and every promotion to it is refused. The run's title and summary give the digests observed and the runbook's path, so the chat app that shows the run shows them.
-- **Given** a halted environment, **when** a person starts the pipeline's `resume` job on the platform with a reason (it runs `foundry delivery resume <environment>`), **then** the digests are observed first, and promotions are examined again only if they are known.
+- **Given** a halted environment, **when** a person starts the pipeline's `resume` job on the platform with a reason (it runs `emberdoor delivery resume <environment>`), **then** the digests are observed first, and promotions are examined again only if they are known.
 
 ### REQ-DELIV-047 · A release that cannot go back is said to be so
 Kind: functional · Priority: should · Milestone: M156 · Source: `release-engineer.md`
@@ -524,7 +524,7 @@ Kind: functional · Priority: should · Milestone: M156 · Source: `release-engi
 ### REQ-DELIV-048 · A hotfix has a short path that skips no approval
 Kind: functional · Priority: must · Milestone: M156 · Source: ADR-0009
 
-- **Given** a fault in production, **when** `foundry delivery hotfix <item>` runs, **then** the branch starts from the source commit of the digests running in production, not from the main branch.
+- **Given** a fault in production, **when** `emberdoor delivery hotfix <item>` runs, **then** the branch starts from the source commit of the digests running in production, not from the main branch.
 - **Given** a hotfix, **when** it is promoted, **then** receipt, CI tests, acceptance and production approval are still needed; only development and its wait are skipped, and the record says so.
 - **Given** a hotfix in production whose change is not in the main branch, **when** the next normal release is examined, **then** it is refused.
 
@@ -538,9 +538,9 @@ Kind: functional · Priority: must · Milestone: M155 · Source: ADR-0009
 ### REQ-DELIV-050 · Messages come from the vendors' own apps
 Kind: functional · Priority: must · Milestone: M158 · Source: request 1, A10, S27, S28
 
-- **Given** a tenant with a Slack or Teams channel, **when** `foundry delivery check --online` runs or its guide is followed, **then** the user gets the exact subscription (repository, `workflows`, `deployments`) for that channel, and what each event will show.
+- **Given** a tenant with a Slack or Teams channel, **when** `emberdoor delivery check --online` runs or its guide is followed, **then** the user gets the exact subscription (repository, `workflows`, `deployments`) for that channel, and what each event will show.
 - **Given** that subscription, **when** the check runs, **then** it says `active` and how it was seen, or `missing` with the plan or the permission that is missing. What the platform does not let a program read is `could-not-measure`, until a person confirms a test notice, with name and date.
-- **Given** a refusal by Foundry, **when** the run ends, **then** its title and summary say what a person must do, in plain words, so that the vendor's app carries it with a link.
+- **Given** a refusal by Emberdoor, **when** the run ends, **then** its title and summary say what a person must do, in plain words, so that the vendor's app carries it with a link.
 - **Given** a reaction or a reply in a chat, **when** a run looks for an approval, **then** it never counts. Only the platform's own approval does, also when it was given from the vendor's app.
 - **Given** a session asked to post a message, **when** it uses the chat's official MCP server, **then** the M17 gate asks.
 
@@ -549,7 +549,7 @@ Kind: functional · Priority: must · Milestone: M158 · Source: A10
 
 - **Given** a chat that does not answer, **when** the fixture cycle runs, **then** nothing waits for it: no run calls a chat.
 
-### REQ-DELIV-052 · What Foundry publishes carries no secret, and what it reads is not a command
+### REQ-DELIV-052 · What Emberdoor publishes carries no secret, and what it reads is not a command
 Kind: constraint · Priority: must · Milestone: M155 · Source: A7
 
 - **Given** a log line or an item title with a marker secret, a mention of everyone or markup, **when** a check title, a summary or a record is written, **then** the secret is absent, the mention does not notify, and the markup is shown as text.
@@ -558,15 +558,15 @@ Kind: constraint · Priority: must · Milestone: M155 · Source: A7
 ### REQ-DELIV-053 · Teams is connected like Slack
 Kind: functional · Priority: should · Milestone: M158 · Source: A2, S28
 
-- **Given** a tenant with a Teams channel, **when** the guide is followed, **then** the vendor's app shows workflow runs and approval notices there, with no code of Foundry between them.
+- **Given** a tenant with a Teams channel, **when** the guide is followed, **then** the vendor's app shows workflow runs and approval notices there, with no code of Emberdoor between them.
 
 ## Seeing and running it
 
 ### REQ-DELIV-054 · One view of every task and release
 Kind: functional · Priority: must · Milestone: M153 · Source: request 1
 
-- **Given** a record, **when** `foundry delivery status` runs offline, **then** it lists tasks and releases with state, age, next actor, and what is blocked and why; `--json` gives the same data.
-- **Given** a digest in production, **when** `foundry delivery why <digest>` runs, **then** it prints ticket, commit, tests, receipt, approver and environments, each with a link to the platform that holds it, or `missing`.
+- **Given** a record, **when** `emberdoor delivery status` runs offline, **then** it lists tasks and releases with state, age, next actor, and what is blocked and why; `--json` gives the same data.
+- **Given** a digest in production, **when** `emberdoor delivery why <digest>` runs, **then** it prints ticket, commit, tests, receipt, approver and environments, each with a link to the platform that holds it, or `missing`.
 - **Given** a record that is not up to date with the remote, **when** it runs, **then** it prints the time of the last fetch.
 
 ### REQ-DELIV-055 · The desktop application shows and asks, and is not the engine
@@ -585,10 +585,10 @@ Kind: non-functional · Priority: must · Milestone: M153 · Source: ADR-0009, S
 - **Given** a provider that answers 429 with `Retry-After`, **when** the adapter retries a read, **then** it waits at least that long; with 400, 401, 403, 404 or 422 it does not retry.
 - **Given** a provider that always fails, **when** one run ends, **then** at most 3 attempts were made for each call, retries were at most 10% of calls or 3 if greater, and the run ended within its time limit.
 
-### REQ-DELIV-058 · Foundry adds no run of its own by default
+### REQ-DELIV-058 · Emberdoor adds no run of its own by default
 Kind: non-functional · Priority: must · Milestone: M155 · Source: A10, S4
 
-- **Given** the generated pipeline, **when** a test reads it, **then** Foundry is a step of jobs that would run anyway, and there is no schedule.
+- **Given** the generated pipeline, **when** a test reads it, **then** Emberdoor is a step of jobs that would run anyway, and there is no schedule.
 - **Given** a tenant that asks for a scheduled reconcile, **when** the check runs, **then** it prints the runs a month and that they use the user's CI minutes.
 
 ### REQ-DELIV-059 · No runtime dependency
@@ -615,43 +615,43 @@ Kind: constraint · Priority: must · Milestone: M157 · Source: `docs/research/
 ### REQ-DELIV-063 · An approval shows what will really change
 Kind: functional · Priority: must · Milestone: M156 · Source: `docs/research/delivery-system.md` §6
 
-Foundry writes this in the summary of the check job that runs just before the platform's waiting job; when production is manual, in the output of `promote --check`.
+Emberdoor writes this in the summary of the check job that runs just before the platform's waiting job; when production is manual, in the output of `promote --check`.
 - **Given** a release about to be accepted or approved, **when** that text is written, **then** it states the environment's name, each component with its present and its new digest, the tasks included, whether it can be rolled back, and the last rehearsal.
 - **Given** a component deployed to several targets, **when** the deployment is verified, **then** every target reports the same digest, or the release does not become `live`.
 
 ### REQ-DELIV-064 · A session that reads tickets holds no deployment credential
 Kind: constraint · Priority: must · Milestone: M157 · Source: `docs/research/delivery-system.md` §6, S13
 
-- **Given** `foundry delivery pick`, **when** a credential named by an environment of the tenant is set in the shell, **then** it names the variable, prints no value and exits 1.
+- **Given** `emberdoor delivery pick`, **when** a credential named by an environment of the tenant is set in the shell, **then** it names the variable, prints no value and exits 1.
 - **Given** a ticket whose text asks for a transition, an approval or a change of the tenant file, **when** the engine reads it, **then** nothing changes: the text is never a command.
 
 ### REQ-DELIV-065 · The user's own accounts, and nothing in between
 Kind: constraint · Priority: must · Milestone: M152 · Source: A10
 
-- **Given** a complete fixture cycle, **when** every network address is listed, **then** each belongs to a platform named in the tenant file. None belongs to Foundry.
-- **Given** the released files, **when** a test searches them, **then** there is no shared key, client secret or account of Foundry, and no usage report is sent anywhere.
+- **Given** a complete fixture cycle, **when** every network address is listed, **then** each belongs to a platform named in the tenant file. None belongs to Emberdoor.
+- **Given** the released files, **when** a test searches them, **then** there is no shared key, client secret or account of Emberdoor, and no usage report is sent anywhere.
 - **Given** a capability with no account behind it, **when** the check runs, **then** it says which account the user must create and links to the vendor's page.
 
 ### REQ-DELIV-066 · A cost is shown before it is made, and has a limit
 Kind: constraint · Priority: must · Milestone: M152 · Source: A10, S29, S30
 
 - **Given** a command that will start a model or create something that uses paid CI time, **when** it is run, **then** it first prints what will be used, the price and its date from the user's price file, or "price unknown", and waits for a yes. In a headless run with no limit set, it stops with exit 1.
-- **Given** `limits.modelUsdPerRun`, **when** Foundry starts a headless Claude run, **then** it passes the limit to Claude Code (`--max-budget-usd`), and says that the figure is an estimate and not the bill.
-- **Given** CI minutes, **when** the check runs, **then** it says whether the platform has a hard budget, if it can be read, and links to the page where the user sets one. Foundry does not count minutes itself.
-- **Given** a cost that comes from the vendor's side (credits of a vendor's agent), **when** the check runs, **then** it says that Foundry cannot see or stop it.
+- **Given** `limits.modelUsdPerRun`, **when** Emberdoor starts a headless Claude run, **then** it passes the limit to Claude Code (`--max-budget-usd`), and says that the figure is an estimate and not the bill.
+- **Given** CI minutes, **when** the check runs, **then** it says whether the platform has a hard budget, if it can be read, and links to the page where the user sets one. Emberdoor does not count minutes itself.
+- **Given** a cost that comes from the vendor's side (credits of a vendor's agent), **when** the check runs, **then** it says that Emberdoor cannot see or stop it.
 
-### REQ-DELIV-067 · Foundry rebuilds nothing a platform offers
+### REQ-DELIV-067 · Emberdoor rebuilds nothing a platform offers
 Kind: constraint · Priority: must · Milestone: M152 · Source: A10
 
-- **Given** the list of capabilities, **when** the check prints it, **then** each says who does it: the platform's name, Foundry, or nobody.
-- **Given** the capabilities marked "Foundry", **when** the architecture test runs, **then** they are only: record, promotion rule, plan and cost check, gates on the machine, throwaway data. Another one fails the test until a decision record adds it.
+- **Given** the list of capabilities, **when** the check prints it, **then** each says who does it: the platform's name, Emberdoor, or nobody.
+- **Given** the capabilities marked "Emberdoor", **when** the architecture test runs, **then** they are only: record, promotion rule, plan and cost check, gates on the machine, throwaway data. Another one fails the test until a decision record adds it.
 
 ### REQ-DELIV-068 · The automations that move the board are prepared, and seen to be active
 Kind: functional · Priority: must · Milestone: M157 · Source: A11, S25, S26
 
-A person switches them on, in the tracker. Foundry does not move the item.
+A person switches them on, in the tracker. Emberdoor does not move the item.
 - **Given** a tenant with a tracker and a forge, **when** the guide is followed, **then** the user gets the exact rule for each change of column (trigger, condition, target column), and the plan and the permission it needs.
-- **Given** those rules, **when** `foundry delivery check --online` runs, **then** each is `active`, with how it was seen (its setting was read, or a test item moved), or `missing`, exit 1, with the plan or the permission that is missing.
+- **Given** those rules, **when** `emberdoor delivery check --online` runs, **then** each is `active`, with how it was seen (its setting was read, or a test item moved), or `missing`, exit 1, with the plan or the permission that is missing.
 - **Given** a platform that lets a program see neither, **when** the check runs, **then** the rule is `could-not-measure`, exit 2, and never `active`.
 
 ## Failure paths, and where each is answered
@@ -697,7 +697,7 @@ tool's summary of the page was read, which is weaker; re-read it before writing 
 | S17 | Slack: about one message a second per channel; buttons need a public address that answers within 3 seconds, or Socket Mode with a running process; official MCP server for Marketplace and internal apps only | <https://docs.slack.dev/reference/methods/chat.postMessage/>; <https://docs.slack.dev/interactivity/handling-user-interaction/>; <https://docs.slack.dev/ai/slack-mcp-server/> | raw |
 | S18 | Teams: incoming webhooks through Workflows, 28 KB a message, more than four requests a second are throttled, the workflow belongs to a user. Posting through Graph with application permissions is for migration only | <https://learn.microsoft.com/en-us/microsoftteams/platform/webhooks-and-connectors/how-to/add-incoming-webhook>; <https://learn.microsoft.com/en-us/graph/api/channel-post-messages> | raw |
 | S19 | Jira limits: 429 with `Retry-After`; the hourly points quota covers Forge, Connect and OAuth apps, not API tokens | <https://developer.atlassian.com/cloud/jira/platform/rate-limiting/> | raw |
-| S20 | Verify commands for .NET, Maven, Gradle and Node | `plugins/foundry-core/data/stacks.json` on `wave1/m94` | raw |
+| S20 | Verify commands for .NET, Maven, Gradle and Node | `plugins/emberdoor-core/data/stacks.json` on `wave1/m94` | raw |
 | S21 | Jira remote links are updated, not doubled, when the same `globalId` is sent; issue properties hold up to 32,768 characters | same as S10 | raw |
 | S22 | Jira automation can send a web request with hidden headers; its use is counted in steps per month | <https://support.atlassian.com/cloud-automation/docs/jira-automation-actions/>; <https://support.atlassian.com/cloud-automation/docs/how-is-my-usage-calculated/> | raw |
 | S23 | Git tree equality after squash, merge commit and rebase; refusal of a second non-forced push | measured in scratch repositories with git 2.56.1 | run here |
@@ -711,7 +711,7 @@ tool's summary of the page was read, which is weaker; re-read it before writing 
 | S31 | Jira Premium adds "customizable approval processes" | <https://www.atlassian.com/software/jira/pricing>, as read by `docs/research/delivery-system.md` ([A5]) | not opened by this analysis |
 
 S7, S14, S17 to S19, S21, S22 and S24 were read for parts of the first draft that A10 cut. They stay because they
-say why Foundry should not build those parts, and an optional push from the tracker would need them.
+say why Emberdoor should not build those parts, and an optional push from the tracker would need them.
 
 ### Not verified
 

@@ -1,4 +1,4 @@
-# Foundry Asset Authoring Contract
+# Emberdoor Asset Authoring Contract
 
 **This file is normative.** Every agent, skill, hook, workflow and command in this repository
 MUST comply with it. It is the single source of truth that keeps fourteen plugins written by
@@ -22,7 +22,7 @@ rests on:
   marketplace; the same validator was given a plugin naming each of the 35 events below and one made-up
   event, and reported only the made-up one; `claude --help` was run. The pages for hooks, sub-agents,
   skills, environment variables, model configuration, the plugin manifest and plugin evals were read.
-  The 1,868 changelog entries from 2.1.333 to 2.1.352 were searched for what Foundry uses (hooks,
+  The 1,868 changelog entries from 2.1.333 to 2.1.352 were searched for what Emberdoor uses (hooks,
   plugins, skills, subagents, permissions, background commands, models) and the matches read; not every
   entry was. The 2.1.352 binary ships compiled
   bytecode, so the traces above could **not** be repeated: a statement marked "traced" or "2.1.332
@@ -48,14 +48,14 @@ missing.
    User-facing documentation is bilingual EN/IT and lives in `site/`, never inside plugins.
 2. **No vendored third-party content.** Do not copy prompts, text or code from other repositories.
    Everything here is original work licensed Apache-2.0.
-3. **Foundry is self-contained.** No asset requires, invokes, detects or degrades around another
+3. **Emberdoor is self-contained.** No asset requires, invokes, detects or degrades around another
    plugin. The engineering disciplines (test-first, debugging, design, planning, review and
-   completion) are Foundry's own requirements, written in Foundry's own words and enforced by
-   Foundry's own gates (§7). Rule 2 already forbids copying text or code from elsewhere.
+   completion) are Emberdoor's own requirements, written in Emberdoor's own words and enforced by
+   Emberdoor's own gates (§7). Rule 2 already forbids copying text or code from elsewhere.
 4. **No GSD.** Nothing in this repository may reference, require or reimplement `gsd-*`.
 5. **Zero runtime dependencies.** All executable code is Node.js ≥ 22 using only the standard
    library (`node:fs`, `node:path`, `node:process`, `node:crypto`, `node:test`, …).
-   No `npm install` is ever required to use Foundry.
+   No `npm install` is ever required to use Emberdoor.
 6. **Cross-platform.** Hooks and scripts must run unmodified on Linux, macOS and Windows.
    Always use hook *exec form* (`command` + `args`), never shell pipelines.
 7. **No generic filler.** An asset that could apply to any project without change is a defect.
@@ -70,22 +70,22 @@ missing.
 ```json
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
-  "name": "foundry-<vertical>",
-  "displayName": "Foundry <Vertical>",
+  "name": "emberdoor-<vertical>",
+  "displayName": "Emberdoor <Vertical>",
   "version": "0.1.0",
   "description": "<one line, <=120 chars>",
   "author": { "name": "Federico Calò", "url": "https://federicocalo.dev" },
-  "homepage": "https://fedcal.github.io/foundry",
-  "repository": "https://github.com/fedcal/foundry",
+  "homepage": "https://emberdoor.federicocalo.dev",
+  "repository": "https://github.com/fedcal/emberdoor",
   "license": "Apache-2.0",
   "keywords": ["claude-code", "..."],
-  "metadata": { "foundry": { "status": "incubating" } },
-  "dependencies": [{ "name": "foundry-core", "version": "^0.3.0" }],
+  "metadata": { "emberdoor": { "status": "incubating" } },
+  "dependencies": [{ "name": "emberdoor-core", "version": "^0.3.0" }],
   "defaultEnabled": false
 }
 ```
 
-`metadata.foundry.status` is required and is `stable` or `incubating` (ROADMAP §2.5).
+`metadata.emberdoor.status` is required and is `stable` or `incubating` (ROADMAP §2.5).
 `scripts/validate-assets.mjs` fails a plugin without it, an incubating plugin whose marketplace
 description does not start with `[incubating]`, an incubating plugin with `defaultEnabled: true`,
 and a stable plugin whose description carries the prefix. Every new plugin starts `incubating`.
@@ -110,16 +110,16 @@ Other supported fields: `metadata` (free-form), `userConfig`, `channels`, `bin/`
 **`bin/` keeps a plugin off claude.ai.** Claude Code loads a plugin with files in `bin/`; claude.ai refuses
 it. `claude plugin validate` 2.1.352 says so as a note, verbatim: *"Claude Code loads plugins with files in
 bin/, but claude.ai refuses them. To publish there, move the files elsewhere and run them by path."* The
-note does not fail `--strict` (checked on 2.1.352). `foundry-core` is the one plugin here with a file in
+note does not fail `--strict` (checked on 2.1.352). `emberdoor-core` is the one plugin here with a file in
 `bin/`. Do not add a second: ship a script under `scripts/` and call it by path.
 
-Fields added since 2.1.250 (2.1.332 manifest schema; none is used by Foundry today):
+Fields added since 2.1.250 (2.1.332 manifest schema; none is used by Emberdoor today):
 
-| Field | What it does (2.1.332) | Foundry |
+| Field | What it does (2.1.332) | Emberdoor |
 |---|---|---|
 | `engines` | `{ "claude-code": "<semver range>" }`, docs: 2.1.323+. Docs advise omitting it to keep older runtimes loading the plugin | not used: no minimum version was tested (see the site's compatibility page); declaring one is a proposal in ROADMAP M139 |
 | `network` | the hosts the plugin reaches, as the author states them. The binary's own description: *"Shown only: it is not checked, allows no host and limits nothing"* | not used. Never present it as a network control |
-| `optionalDependencies` | plugins installed and enabled with this one by default (one with `defaultEnabled: false` is installed off); the user may remove them; no load order is promised; a plugin in both lists is required (changelog 2.1.331) | not used: verticals declare `foundry-core` as a hard `dependencies` entry |
+| `optionalDependencies` | plugins installed and enabled with this one by default (one with `defaultEnabled: false` is installed off); the user may remove them; no load order is promised; a plugin in both lists is required (changelog 2.1.331) | not used: verticals declare `emberdoor-core` as a hard `dependencies` entry |
 | `userConfig` | `{ KEY: option }`, KEY a valid identifier; option fields (docs): `type` (`string`, `number`, `boolean`, `directory`, `file`), `title`, `description`, `required`, `default`, `options`, `multiple`, `sensitive`, `min`/`max`. A strict object: an unknown key fails the plugin. Prompted at enable time; sensitive values go to secure storage; read as `${user_config.KEY}` and, in hooks, as `CLAUDE_PLUGIN_OPTION_<KEY>` | not used |
 
 ### 1.2 Substitution variables
@@ -159,9 +159,9 @@ agents. Use .claude/agents/ for this level of control."* Seventy agents in this 
 a `permissionMode` and forty an `mcpServers` before this was checked — every one a promise the
 runtime never kept, and a warning on every load. `scripts/validate-assets.mjs` now rejects them.
 
-An agent that needs the `foundry` MCP tools does not scope them here: it simply omits `tools:`, and
+An agent that needs the `emberdoor` MCP tools does not scope them here: it simply omits `tools:`, and
 inherits everything the session has. An explicit `tools:` allowlist that does not name the
-`mcp__plugin_foundry-core_foundry__*` tools silently removes them, which is the failure the
+`mcp__plugin_emberdoor-core_emberdoor__*` tools silently removes them, which is the failure the
 validator's MCP-reachability check exists to catch.
 
 **Every agent has web access.** An agent inherits `WebSearch` and `WebFetch`, or names both in its
@@ -193,10 +193,10 @@ The default number of subagents running at once in a session went from 20 to 64,
 4 GB of memory or less (changelog 2.1.349, not tested); `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS` sets another
 value. Size a wave for the work and the token budget, never for that ceiling.
 
-Agent fields added since 2.1.250 (2.1.332 schema), none used by Foundry: `initialPrompt`
+Agent fields added since 2.1.250 (2.1.332 schema), none used by Emberdoor: `initialPrompt`
 (auto-submitted first turn when the agent is the **main-thread** agent; ignored for plugin agents),
 `omitClaudeMd` (the subagent runs without user, project and local `CLAUDE.md`; managed policy
-files are kept — not used, because Foundry agents rely on the project `CLAUDE.md` for the memory
+files are kept — not used, because Emberdoor agents rely on the project `CLAUDE.md` for the memory
 index pointer), `autoCompactWindow` (tokens, at least 100000, or `"auto"`). Unknown agent keys
 are ignored silently; `claude --debug` logs them. A skill, command or agent whose frontmatter is larger
 than 64 KB is not loaded at all (changelog 2.1.340).
@@ -222,7 +222,7 @@ paths: ["src/**"]                                # scope the skill to matching p
 compatibility: ...
 when_to_use: <extra retrieval guidance>          # appended to the description in the listing
 hooks: { ... }                                   # skill-scoped hooks, same shape as hooks.json
-metadata: { foundry.vertical: dev, foundry.io: "input->output" }
+metadata: { emberdoor.vertical: dev, emberdoor.io: "input->output" }
 license: Apache-2.0
 ---
 ```
@@ -237,8 +237,8 @@ frontmatter key that actually denies a tool.** Never express a guardrail as an o
 `when_to_use` (2.1.332 schema: *"Guidance for when the model should reach for this skill. Becomes
 part of the tool description"*; docs: `description` plus `when_to_use` is truncated at 1,536
 characters in the listing) and `hooks` (hooks active while the skill runs; `once` is honoured only
-here, per docs) are valid keys. Foundry uses neither: `description` already carries the retrieval
-key, and every Foundry gate lives in a plugin `hooks.json` where `validate-assets` and the
+here, per docs) are valid keys. Emberdoor uses neither: `description` already carries the retrieval
+key, and every Emberdoor gate lives in a plugin `hooks.json` where `validate-assets` and the
 integrity manifest can see it. Which events a skill `hooks` block accepts is [UNVERIFIED].
 
 **Never write a bare `$1` in a skill body.** `$N` is shorthand for `$ARGUMENTS[N]` and is replaced
@@ -291,7 +291,7 @@ literal from 2.1.347 (changelog, not tested at run time); older versions replace
 while it loads (`` !`cmd` `` or a ```` ```! ```` block in its Markdown) fires
 `PreSkillShellCommand`, never `PreToolUse` — so a `Bash` gate registered only on `PreToolUse` is
 bypassed by any installed skill that injects the command. Register every `Bash` gate on both
-events; `plugins/foundry-core/test/skill-shell-command.test.mjs` fails when a `PreToolUse`/`Bash`
+events; `plugins/emberdoor-core/test/skill-shell-command.test.mjs` fails when a `PreToolUse`/`Bash`
 script is missing from `PreSkillShellCommand`/`Bash`. Every `Bash` gate also needs its `PowerShell`
 twin on the same event (the `PowerShell` tool on Windows otherwise runs the command ungated; tool
 name and `tool_input.command` read from the 2.1.332 binary on 2026-11-30); the same test fails
@@ -308,7 +308,7 @@ that older behaviour, and they cover different files: traced in the 2.1.330 bina
 `hooks.json` loader drops the unknown `PreSkillShellCommand` key with a warn-level note
 (*"unknown hook event; entry ignored"*) and loads the remaining events, so registering it in a plugin
 costs nothing there and gates nothing; the 2.1.332 changelog says that on 2.1.331 and older a
-**settings file** naming the event opens a dialog at start (not traced here). Foundry registers it
+**settings file** naming the event opens a dialog at start (not traced here). Emberdoor registers it
 only in plugin `hooks.json`, never in a settings file. Versions before 2.1.330 were not traced.
 
 Entry shape (**always exec form**):
@@ -321,7 +321,7 @@ Entry shape (**always exec form**):
       "hooks": [{
         "type": "command",
         "if": "Bash(git push *)",
-        "statusMessage": "Foundry: checking push safety",
+        "statusMessage": "Emberdoor: checking push safety",
         "timeout": 20,
         "command": "node",
         "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/guard-bash.mjs"]
@@ -373,7 +373,7 @@ those events `additionalContext` cannot stop anything. On `PostToolUse` the same
 accepts `updatedToolOutput` (2.1.332 schema: *"Replaces the tool output before it is sent to the
 model"*; `updatedMCPToolOutput` is the MCP-only legacy form). The binary drops a rewrite for tools
 whose output hooks may not replace, or one that does not match the tool's output shape, with a
-warning. Foundry's `PostToolUse` hooks do not rewrite output.
+warning. Emberdoor's `PostToolUse` hooks do not rewrite output.
 
 **Channel B — top-level `decision`.** This is the only way to *block*, and the only channel that
 stops a `Stop` or `SubagentStop` turn:
@@ -387,16 +387,16 @@ re-verified in the 2.1.332 binary, which emits it as a `hook_blocking_error` mes
 but the tool **has already run**: the block cannot undo the effect, it only tells the model why the
 result is unacceptable. A gate that must prevent an effect belongs on `PreToolUse`. Top-level
 `decision` on `PreToolUse` is deprecated (docs: `approve`/`block` map to `allow`/`deny`);
-Foundry uses `hookSpecificOutput` there.
+Emberdoor uses `hookSpecificOutput` there.
 
-`lib/foundry.mjs` encodes the split as `BLOCK_VIA_DECISION = new Set(['Stop','SubagentStop'])`.
+`lib/emberdoor.mjs` encodes the split as `BLOCK_VIA_DECISION = new Set(['Stop','SubagentStop'])`.
 Sending a `Stop` gate a `permissionDecision` produces output nothing interprets. Exiting with
 status **2** blocks too, using stderr as the reason; `continue: false` ends the turn outright.
 
 Exit 0 with no stdout = no opinion.
 
 **Deny on `PreToolUse` and `PreSkillShellCommand` is exit 2, reason on stderr, nothing on stdout**
-(since 2026-12-05; `lib/foundry.mjs` `decide()`). Hooks reference, read 2026-12-05: "A hook that
+(since 2026-12-05; `lib/emberdoor.mjs` `decide()`). Hooks reference, read 2026-12-05: "A hook that
 blocks by exiting 2 routes the same way as `"deny"`: Claude sees the stderr message as the denial
 reason" ("PreToolUse decision control"), and on `PreToolUse` an exit-2 call "stays blocked" whatever
 stdout says ("Exit code 2"). It is also the one deny channel Codex, Gemini CLI, Qwen Code, Copilot
@@ -410,7 +410,7 @@ default for a hook that must never block). Empty stdin, invalid JSON, a non-obje
 without the field the gate reads (`tool_input.command` for a shell gate, a file path for a write
 gate, `tool_name` for the connector gate) is denied through `failClosed()`, with a reason that says
 the hook input was unreadable and names at most twelve top-level field names, never a value. The
-off-switches run first: before `foundry init`, under `enforcement: "off"` and under the gate's own
+off-switches run first: before `emberdoor init`, under `enforcement: "off"` and under the gate's own
 flag the gate stays silent. `enforcement: "warn"` does not soften this deny (it softens the Bash
 rules, fact-0009; an `ask` would also need the JSON channel a foreign payload's harness may not
 read). Non-gate hooks stay fail-safe.
@@ -420,29 +420,29 @@ read). Non-gate hooks stay fail-safe.
 managed-policy `SessionEnd` hook exists, the managed value of that variable is used, and a
 different user value can only raise it, capped at one hour). Only `SessionEnd` entries from
 settings files and the main-thread agent feed `largestTimeoutMs`; plugin hooks are registered
-elsewhere and are not in that list, so a **plugin**-declared `timeout` — Foundry's entry sets
+elsewhere and are not in that list, so a **plugin**-declared `timeout` — Emberdoor's entry sets
 `"timeout": 5` — never enters the shared budget, which stays at 1.5 s. The documentation now says the same
 (hooks reference and environment-variable reference, read 2026-12-17: timeouts on plugin-provided hooks do
 not raise the budget); on 2026-11-30 it did not make that distinction. Keep `SessionEnd` hooks trivial: the budget is shared across every `SessionEnd` hook in the
 session, not per hook.
 
-Hook types and failure handling (2.1.332 schema). `command` is the only type Foundry ships
+Hook types and failure handling (2.1.332 schema). `command` is the only type Emberdoor ships
 (exec form, rule 6). Also valid: `http` (`url`, `headers`, `allowedEnvVars` — POSTs the hook
 input), `mcp_tool` (`server`, `tool`, `input` — calls a tool on an already-configured MCP
-server; docs: 2.1.328+), `prompt` and `agent`. Foundry uses none of them: an `http` hook sends
+server; docs: 2.1.328+), `prompt` and `agent`. Emberdoor uses none of them: an `http` hook sends
 session data off the machine, and an `mcp_tool` hook depends on a server the user may not have.
 `onFailure: "block"` (docs: 2.1.295+) makes a crash or timeout behave like exit 2; the binary
 ignores it, with a warning, on events that cannot block. **Every gate entry sets it** (since the
 appsec review of 0873b87, 2026-12-05): a gate that outlasts its timeout or crashes otherwise lets
 the call through (hooks reference, "Timeouts" and "Block the action when a hook fails"). The outage
 risk this section used to cite is handled in the gate: `failClosedOnCrash()` (and guard-claims'
-`denyOnCrash()`) turns a crash into no opinion when no `.foundry/` governs the project or
+`denyOnCrash()`) turns a crash into no opinion when no `.emberdoor/` governs the project or
 enforcement is `off`, and into an exit-2 deny otherwise. Only gate entries carry it; context,
 ledger, `Stop` and `SubagentStop` hooks do not. Behaviour on Claude Code older than 2.1.295 is
 [UNVERIFIED]. Gates must also stay linear in their input: guard-bash caps a command at 100,000
 characters (longer is denied unread) and `test/gate-review.test.mjs` times each rule family.
 
-Gates resolve their **policy** with `gatePolicy()`, not `projectRoot()`: every `.foundry/` up to the
+Gates resolve their **policy** with `gatePolicy()`, not `projectRoot()`: every `.emberdoor/` up to the
 outermost repository governs, so a nested `.git` cannot switch a gate off. **Merging never weakens a
 gate** (re-review of c50b36c, 2026-12-05): strictest `enforcement` and `scale`; union of
 `protectedPaths` (matched against every governing root) and of `outward`/`irreversible` tool
@@ -450,11 +450,11 @@ classes; a `read`/`local` class, an override (`policyOverride()`) or an approval
 level has it; a gate's own switch off only when all turn it off. A gate that reads any other
 setting must add its merge rule to `gatePolicy()`, never read the nearest config alone. Hook state
 (the read ledger) stays under `projectRoot()`. The unreadable-input reason never tells the model how
-to switch a gate off; `.foundry/config.json`, `overrides.json` and `approvals.json` are always asked
-on Write/Edit, and guard-bash rule `foundry-config-write` resolves shell write targets (following
+to switch a gate off; `.emberdoor/config.json`, `overrides.json` and `approvals.json` are always asked
+on Write/Edit, and guard-bash rule `emberdoor-config-write` resolves shell write targets (following
 `cd`) with `lib/switchboard-write.mjs`. The price of `onFailure: "block"`: if `node` cannot start,
 every gated call is blocked machine-wide; the documented recovery is disabling the plugin, and
-`foundry doctor` checks the node runtime first. Note the 2.1.329 change it compensates for: a `PreToolUse` hook that errors no longer
+`emberdoor doctor` checks the node runtime first. Note the 2.1.329 change it compensates for: a `PreToolUse` hook that errors no longer
 refuses a Code Mode script's call.
 
 **The running version is not given to a hook** (measured on Claude Code 2.1.339, 2026-12-08, with a
@@ -465,12 +465,12 @@ Bash tool's has the suffix `_agent`): an **undocumented** variable, measured in 
 only. On 2.1.352 the Bash tool's was read again, `claude-code_2-1-352_agent` (2026-12-17); the hook's was
 not. `lib/runtime-version.mjs` reads it first, then `claude --version` (3 s budget, labelled "the
 `claude` on PATH"), then reports could-not-measure. The version floors themselves live in
-`plugins/foundry-core/data/runtime-support.json`, which the preflight (`lib/preflight.mjs`) and the
+`plugins/emberdoor-core/data/runtime-support.json`, which the preflight (`lib/preflight.mjs`) and the
 compatibility page read; `test/preflight.test.mjs` fails when a floor there differs from this
 section. `systemMessage` on `SessionStart` is documented as "Warning message shown to the user" and
 was not observed in an interactive terminal.
 
-Payload notes (2.1.332 input schemas unless marked). Fields Foundry gates read are unchanged: `Stop` and
+Payload notes (2.1.332 input schemas unless marked). Fields Emberdoor gates read are unchanged: `Stop` and
 `SubagentStop` carry `last_assistant_message` (and `agent_transcript_path` and `agent_type`
 on `SubagentStop`); `SessionEnd` carries `reason`; `WorktreeRemove` carries `worktree_path`;
 `PreCompact` carries `trigger` and `custom_instructions`. New since 2.1.250: `Stop` and
@@ -498,7 +498,7 @@ continue is not documented: [UNVERIFIED].
 - 2.1.354 reverted letting `SubagentStop` block structured output or read it in `last_assistant_message`;
   the changelog points to `PreToolUse` on `StructuredOutput`.
 - An `mcp_tool` hook can block the guarded action when its server connection or session is lost (2.1.353);
-  from 2.1.354 it retries first, so it can run twice, and `onFailure` decides. Foundry ships none.
+  from 2.1.354 it retries first, so it can run twice, and `onFailure` decides. Emberdoor ships none.
 - `disableAllHooks` in user settings now wins over a project's `.claude/settings.json`, not over
   `settings.local.json` (changelog 2.1.353). The hooks reference still says a project `false` overrides a
   user `true`: [UNVERIFIED].
@@ -511,7 +511,7 @@ not captured). In transcripts written by 2.1.332 to 2.1.345 every such result ha
 the entry's `toolUseResult.backgroundTaskId` is the field that tells it from a finished one; the notice in
 the text has several wordings and can follow partial output. A hook that reads a command as done must check
 that field, treat an empty result from a command that always prints as unknown, and say "could not measure"
-rather than "passed". `stop-verify.mjs` and foundry-business's `action-ledger.mjs` do not do this yet
+rather than "passed". `stop-verify.mjs` and emberdoor-business's `action-ledger.mjs` do not do this yet
 (reproduced 2026-12-17 with hand-written payloads).
 
 ### 1.6 Workflows (`workflows/<name>.js`)
@@ -520,7 +520,7 @@ Plain JavaScript, top-level `await`, must start with a pure-literal `meta`:
 
 ```js
 export const meta = {
-  name: 'foundry-feature-delivery',
+  name: 'emberdoor-feature-delivery',
   description: 'Wave-based delivery: analysis -> implementation -> convergence',
   phases: [{ title: 'Analysis' }, { title: 'Implementation' }, { title: 'Convergence' }],
 }
@@ -552,8 +552,8 @@ and in the release runbook — by exactly one command:
 node --test 'plugins/*/test/*.test.mjs'
 ```
 
-That glob is deliberately plugin-agnostic. It previously named `foundry-core`, and the effect
-was that `foundry-growth/hooks/guard-claims.mjs` — 470 lines, a live `PreToolUse` gate, shipped
+That glob is deliberately plugin-agnostic. It previously named `emberdoor-core`, and the effect
+was that `emberdoor-growth/hooks/guard-claims.mjs` — 470 lines, a live `PreToolUse` gate, shipped
 in 0.1.0 — was invisible to every local check, to CI and to the publish runbook's own gate. No
 regression in it could ever have been caught. Never narrow this glob to a single plugin again;
 if a new plugin needs a different runner, widen the command rather than adding a second one
@@ -564,11 +564,11 @@ Requirements for a hook test:
 - **Spawn the hook as a real process** and assert on the raw JSON on stdout. Importing the
   module and asserting on a return value tests a different program from the one that ships;
   the wire format *is* the contract (§1.5), and only a subprocess exercises it.
-- **Assert the exit code and the channel.** Foundry hooks answer through stdout with exit 0 and
+- **Assert the exit code and the channel.** Emberdoor hooks answer through stdout with exit 0 and
   an empty stderr, except a `PreToolUse`/`PreSkillShellCommand` deny: exit 2, empty stdout, the
   reason on stderr (§1.5). `test/hook-wire.mjs` reads both channels and asserts which one was used.
 - **Cover the opt-in arms, not just the firing one.** Every gate is silent before
-  `foundry init`, under `enforcement: "off"`, under its own flag, and under an unexpired
+  `emberdoor init`, under `enforcement: "off"`, under its own flag, and under an unexpired
   override — and must still fire under an *expired* one. Those arms are where a gate silently
   dies, and they are the arms nobody writes a test for.
 - **Cover the failure-open paths**: unparseable stdin, an unexpected shape, a missing field.
@@ -582,9 +582,9 @@ Requirements for a hook test:
   where git decides text from binary — makes `git grep -nIE` skip it too, which is the whole
   of the credential scan in CI. `validate-assets.mjs` rejects this.
 
-### 1.8 Runtime features Foundry deliberately does not use
+### 1.8 Runtime features Emberdoor deliberately does not use
 
-| Feature | State, checked on 2.1.352 unless dated | Why Foundry does not use it |
+| Feature | State, checked on 2.1.352 unless dated | Why Emberdoor does not use it |
 |---|---|---|
 | Fast mode (`/fast`, `fastMode` setting) | a session setting, not frontmatter. Docs (2026-11-30): Opus 4.8 fast mode was deprecated 2026-10-30 and removed 2026-11-30; Opus 4.7 fast mode was removed 2026-07-24 | an asset cannot request it, and a user setting must not be assumed by a gate or a cost estimate |
 | `claude plugin eval` | present (docs: 2.1.269+). Runs a plugin's `evals/` cases three times each by default, with and without the plugin. Every run is a paid model call on the caller's account, and a CI job needs credentials in its environment, such as `ANTHROPIC_API_KEY` (plugin-evals page, read 2026-12-17) | not adopted yet: ROADMAP M84 decides it. No eval was run here |
@@ -609,9 +609,9 @@ A stale line (other values than the declared ones) does not count.
 
 The table names **aliases**, not versions. What each alias resolves to, from which Claude Code
 version, on which provider, and which effort levels each model accepts is read from
-`plugins/foundry-core/data/models.json` (sources and `checkedOn` on every entry), never asserted here.
-`plugins/foundry-core/data/agent-classes.json` maps each agent to one row above, and
-`foundry models audit` compares the declaration with it (exit 0 clean, 1 findings, 2 could-not-measure).
+`plugins/emberdoor-core/data/models.json` (sources and `checkedOn` on every entry), never asserted here.
+`plugins/emberdoor-core/data/agent-classes.json` maps each agent to one row above, and
+`emberdoor models audit` compares the declaration with it (exit 0 clean, 1 findings, 2 could-not-measure).
 
 Rules beyond the table (a maintainer decision, 2026-11-30, correctable):
 
@@ -638,12 +638,12 @@ Rules beyond the table (a maintainer decision, 2026-11-30, correctable):
   makes every per-agent declaration moot. `model: inherit` and nested subagents follow their parent.
 - **Gated classes.** Changing `model:` or `effort:` on an adversarial-verification or `opus`
   synthesis agent needs an `llm-evaluator` eval first (ROADMAP M68). The run is recorded in
-  `plugins/foundry-core/data/model-change-evals.json`; `foundry models audit --diff <base>` exits 1
+  `plugins/emberdoor-core/data/model-change-evals.json`; `emberdoor models audit --diff <base>` exits 1
   on a gated change with no recorded run (agent, change, run id, dataset version). A planning row is
   proposed in `docs/proposals/m68-planning-row.md` and is **not** adopted.
 
 **Context firewall (mandatory).** Any agent that reads a lot (research, audit, sweep) MUST:
-1. write its full output to `.foundry/blackboard/<wave>/<agent>.json`, and
+1. write its full output to `.emberdoor/blackboard/<wave>/<agent>.json`, and
 2. return to its caller **only** the artifact path plus a summary of **≤ 300 tokens**.
 
 Returning raw file dumps to the parent context is a defect.
@@ -656,9 +656,9 @@ Four tiers. Never invent a fifth.
 
 | Tier | Path | Lifetime | Git |
 |---|---|---|---|
-| T0 scratch | `.foundry/scratch/<session>/` | session | ignored |
-| T1 facts | `.foundry/memory/facts/<id>.md` | project | tracked |
-| T2 runbooks | `.foundry/runbooks/<slug>.md` | project | tracked |
+| T0 scratch | `.emberdoor/scratch/<session>/` | session | ignored |
+| T1 facts | `.emberdoor/memory/facts/<id>.md` | project | tracked |
+| T2 runbooks | `.emberdoor/runbooks/<slug>.md` | project | tracked |
 | T3 decisions | `docs/adr/NNNN-<slug>.md` | forever | tracked |
 
 Fact frontmatter (`fact.v1`):
@@ -681,9 +681,9 @@ supersedes: fact-0000 | null
 Body: ≤ 120 words. Facts of type `decision` and `risk` must include `**Why:**` and
 `**How to apply:**` lines. Link related facts with `[[fact-id]]`.
 
-`.foundry/memory/INDEX.md` is generated by `foundry memory index` (`plugins/foundry-core/bin/foundry.mjs`); it is the **only**
+`.emberdoor/memory/INDEX.md` is generated by `emberdoor memory index` (`plugins/emberdoor-core/bin/emberdoor.mjs`); it is the **only**
 memory file loaded into context by default and is hard-capped at **4000 tokens**.
-Everything else is retrieved on demand through the `foundry` MCP server.
+Everything else is retrieved on demand through the `emberdoor` MCP server.
 
 **Never** write memory by hand from an agent — call the MCP tool `memory_write`, which
 deduplicates, assigns ids and maintains `supersedes` chains.
@@ -699,16 +699,16 @@ Every agent declares, verbatim, in its body:
 `<schema-id>` — <what it needs>
 
 ## Output contract
-`<schema-id>` — written to `.foundry/blackboard/<wave>/<agent>.json`
+`<schema-id>` — written to `.emberdoor/blackboard/<wave>/<agent>.json`
 ```
 
-Schemas live in `plugins/foundry-core/schemas/*.schema.json` (JSON Schema 2020-12) and are
+Schemas live in `plugins/emberdoor-core/schemas/*.schema.json` (JSON Schema 2020-12) and are
 versioned by filename: `finding.v1`, `adr.v1`, `plan.v1`, `requirement.v1`, `risk.v1`,
 `estimate.v1`, `compliance-check.v1`, `review.v1`, `handoff.v1`, `handoff.v2`, `fact.v1`, `tracker-item.v1`,
 `check-result.v1`, `pack.v2`, `pack.v3`, `strike.v1`, `design.v1`, `plan.v2`, `debug.v1`, `review.v2`. `check-result.v1` is written by the kernel check runner (`lib/checks.mjs`), not
 by an agent. `pack.v2` is a pack file a plugin ships in `packs/`, read by the kernel loader (`lib/packs.mjs`).
 `pack.v3` is the same for a pack with no legal text, today a stack pack: its rules are in
-`plugins/foundry-dev/packs/STACK-PACK.md`.
+`plugins/emberdoor-dev/packs/STACK-PACK.md`.
 `strike.v1` is the trace of the opt-in "Scan wide, strike narrow" pilot (M13); it is written under the agent name
 `<agent>.strike`, and its cross-field rules live in `lib/strike.mjs`.
 `handoff.v2` supersedes `handoff.v1` (addressee, `awaiting-reply`); new work uses v2 and `v1` stays
@@ -718,17 +718,17 @@ Breaking a schema means adding `*.v2`, never editing `*.v1`.
 
 There are two validation paths, and only one of them is a gate:
 
-- **Blocking** — the MCP tool `mcp__plugin_foundry-core_foundry__blackboard_write` validates the
+- **Blocking** — the MCP tool `mcp__plugin_emberdoor-core_emberdoor__blackboard_write` validates the
   artifact against its schema *before* writing anything, so an invalid artifact never reaches the
   blackboard. This is the path an agent should use.
 - **Non-blocking** — the `PostToolUse` hook `validate-contract.mjs` catches a blackboard file
   written with `Write`/`Edit` instead. `PostToolUse` runs *after* the tool, so the invalid file is
   already on disk; the hook returns the violations as `additionalContext` for the agent to correct.
-  It corrects, it does not prevent. `foundry doctor` sweeps for artifacts that slipped through.
+  It corrects, it does not prevent. `emberdoor doctor` sweeps for artifacts that slipped through.
 
 ---
 
-## 5. Quality bar for a Foundry asset
+## 5. Quality bar for an Emberdoor asset
 
 An asset ships only if all of these hold:
 
@@ -747,20 +747,20 @@ An asset ships only if all of these hold:
 
 ## 6. Naming
 
-- Plugins: `foundry-<vertical>`
+- Plugins: `emberdoor-<vertical>`
 - Agents: `<domain>-<role>` — `angular-engineer`, `privacy-engineer`, `cost-engineer`
 - Skills: `<verb>-<object>` or `<domain>-<artifact>` — `design-api-contract`, `write-adr`
-- Commands/user-invocable skills: exposed as `/foundry-<vertical>:<name>`
-- Blackboard files: `.foundry/blackboard/<wave>/<agent>.json`
+- Commands/user-invocable skills: exposed as `/emberdoor-<vertical>:<name>`
+- Blackboard files: `.emberdoor/blackboard/<wave>/<agent>.json`
 - Schemas: `<noun>.v<major>.schema.json`
 
-## 7. Engineering disciplines Foundry owns
+## 7. Engineering disciplines Emberdoor owns
 
-Foundry owns six disciplines. An asset states the discipline it applies in its own words and does
-not delegate it to a plugin. No skill id is named until the Foundry skill that owns the discipline
+Emberdoor owns six disciplines. An asset states the discipline it applies in its own words and does
+not delegate it to a plugin. No skill id is named until the Emberdoor skill that owns the discipline
 ships (milestone M93); until then the asset states the rule inline.
 
-| Discipline | The rule Foundry enforces |
+| Discipline | The rule Emberdoor enforces |
 |---|---|
 | Test-first | No production line is written before a test that fails for the right reason; then red, green, refactor. |
 | Debugging | Reproduce, isolate one variable, measure and find the root cause before fixing; stop after a failed fix and re-think. |
@@ -772,7 +772,7 @@ ships (milestone M93); until then the asset states the rule inline.
 Pattern to use inside an asset:
 
 ```
-Apply Foundry's test-first discipline: write the failing test first, watch it fail for the
+Apply Emberdoor's test-first discipline: write the failing test first, watch it fail for the
 right reason, then write the minimal code that makes it pass.
 ```
 
@@ -796,7 +796,7 @@ right reason, then write the minimal code that makes it pass.
   unmerged commits unless `discard_changes: true`. `claude --worktree` does the same for a headless
   run. `EnterWorktree` is deliberately inert unless a human or `CLAUDE.md` says "worktree";
   agent `isolation: worktree` does not go through it and needs no such authorisation.
-- **`WorktreeCreate` is a provider, not a preparation step, and Foundry registers no hook on it.**
+- **`WorktreeCreate` is a provider, not a preparation step, and Emberdoor registers no hook on it.**
   When a `WorktreeCreate` hook *is* configured it replaces git worktree creation: it must create
   the directory and print its absolute path on stdout (a command hook) or return
   `hookSpecificOutput.worktreePath` (http/callback). Succeeding without emitting a path is a hard
@@ -806,29 +806,29 @@ right reason, then write the minimal code that makes it pass.
   `WorktreeRemove`).
   Environment preparation is the runtime's job, through `.worktreeinclude` and
   `worktree.symlinkDirectories`, not this hook's.
-- **Nothing links Foundry state into a worktree automatically.**
-  Committed `.foundry/` content arrives through git; `.foundry/blackboard/` is
+- **Nothing links Emberdoor state into a worktree automatically.**
+  Committed `.emberdoor/` content arrives through git; `.emberdoor/blackboard/` is
   gitignored and therefore **per-worktree**, so an artifact written inside a worktree is invisible
   to the main checkout. An agent isolated in a worktree returns its artifact path relative to the
   main checkout, or hands the content back in its return value.
 - `${CLAUDE_PROJECT_DIR}` does not follow a worktree; resolve the project root from the `cwd` field
-  on hook stdin, as every Foundry hook does.
+  on hook stdin, as every Emberdoor hook does.
 - Read-only agents (audit, research, review) must **not** use worktrees — it is pure overhead.
 
 ## 9. The lateral protocol ("Scan wide, strike narrow")
 
-An opt-in protocol (`plugins/foundry-core/references/lateral-strike.md`, ROADMAP §4.1). Decision
+An opt-in protocol (`plugins/emberdoor-core/references/lateral-strike.md`, ROADMAP §4.1). Decision
 D3: it ships **off**. No measurement yet shows that it helps, so the rules below keep its text away
 from every agent until a project asks for it.
 
 - **No agent file carries protocol text.** A file under `plugins/*/agents/` must not contain the
-  `foundry:lateral-strike` sentinels or a copy of the Card. A static copy costs tokens in every run
+  `emberdoor:lateral-strike` sentinels or a copy of the Card. A static copy costs tokens in every run
   even when the protocol is off. `validate-assets` and
   `node scripts/sync-lateral-card.mjs --check` fail on one.
 - **One path to an agent.** `hooks/lateral-inject.mjs` (`SubagentStart`) sends the Card, the
   `## Card` section of the reference, to the agents named in
-  `plugins/foundry-core/data/lateral-pilot.json`, and only when `.foundry/config.json` has
-  `lateral.enabled` exactly `true`. Absent, `false`, malformed or before `foundry init`, it sends
+  `plugins/emberdoor-core/data/lateral-pilot.json`, and only when `.emberdoor/config.json` has
+  `lateral.enabled` exactly `true`. Absent, `false`, malformed or before `emberdoor init`, it sends
   nothing. An unreadable Card also sends nothing.
 - **Size limits.** The reference is at most 120 lines and the Card at most 10.
 - **The exempt list.** `scripts/lateral-exempt.json` names agents that will never receive the

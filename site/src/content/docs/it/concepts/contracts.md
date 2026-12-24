@@ -45,7 +45,7 @@ quindi un refuso nel nome di una proprietà viene intercettato invece che scarta
 
 ## I diciannove contratti
 
-Vivono in `plugins/foundry-core/schemas/` come JSON Schema 2020-12, con nome
+Vivono in `plugins/emberdoor-core/schemas/` come JSON Schema 2020-12, con nome
 `<sostantivo>.v<major>.schema.json`.
 
 | Contratto | Che cosa porta | Obbligatori oltre a `schema` e `producedBy` |
@@ -64,7 +64,7 @@ Vivono in `plugins/foundry-core/schemas/` come JSON Schema 2020-12, con nome
 | `tracker-item.v1` | Un'unità di lavoro normalizzata da uno specifico issue tracker | `provider`, `sourceId`, `title` (≤200), `type`, `state`, `nativeState` |
 | `check-result.v1` | Un'esecuzione di un controllo deterministico, con il codice di uscita tradotto in `pass`, `review`, `fail` o `could-not-measure` | `checkId`, `plugin`, `kind`, `target`, `status`, `exitCode`, `reason`, `evidence`, `startedAt`, `finishedAt`, `durationMs`, `tool` |
 | `pack.v2` | Un pacchetto di giurisdizione, fiscale o di standard letto dal loader del kernel (un file di dati, non un artefatto del blackboard; niente `producedBy`) | `pack` (`id`, `kind`, `name`, `scope`, `lastReviewed`, `sources`, `verificationRequired`), `controls` |
-| `pack.v3` | Un pacchetto senza testo di legge, anch'esso un file di dati: un pacchetto di stack, eseguito da [`foundry stacks`](/foundry/it/how-to/check-a-stack/). Lo schema descrive anche un pacchetto di settore, che questa versione rifiuta perché nulla ancora lo legge | `pack` (`id`, `kind`, `name`, `scope`, `lastReviewed`), `boundary` |
+| `pack.v3` | Un pacchetto senza testo di legge, anch'esso un file di dati: un pacchetto di stack, eseguito da [`emberdoor stacks`](/it/how-to/check-a-stack/). Lo schema descrive anche un pacchetto di settore, che questa versione rifiuta perché nulla ancora lo legge | `pack` (`id`, `kind`, `name`, `scope`, `lastReviewed`), `boundary` |
 | `strike.v1` | La traccia di un passaggio "Scan wide, strike narrow" (pilota opzionale, M13): skip o scan, gli angoli, quello scelto, i controlli di inversione | `mode`, `class`, `why` |
 | `design.v1` | Un record di design scritto prima del codice: intento, opzioni valutate, chi ha deciso, e il comportamento esistente etichettato come osservato | `intent`, `why`, `size`, `goals`, `approaches` |
 | `plan.v2` | Task ordinati con file, interfacce e passi di test; `plan.v1` (ondate e gate) resta valido e immutato | `goal`, `reuseSearch`, `tasks` |
@@ -85,7 +85,7 @@ Ogni agente dichiara che cosa consuma e che cosa produce, alla lettera nel propr
 `plan.v1` — the wave definitions and their gates
 
 ## Output contract
-`finding.v1` — written to `.foundry/blackboard/audit/appsec-reviewer.json`
+`finding.v1` — written to `.emberdoor/blackboard/audit/appsec-reviewer.json`
 ```
 
 ## Come un errore di validazione raggiunge l'agente
@@ -105,11 +105,11 @@ Fix and call again.
 L'agente ha gli errori nel proprio contesto e si corregge da solo.
 
 **2. L'hook `validate-contract` intercetta le scritture dirette.** Se un agente usa Write o Edit su
-un file `.json` sotto `.foundry/blackboard/`, l'hook `PostToolUse` lo valida e restituisce le
+un file `.json` sotto `.emberdoor/blackboard/`, l'hook `PostToolUse` lo valida e restituisce le
 violazioni come contesto aggiuntivo:
 
 ```
-Foundry: appsec-reviewer.json violates finding.v1. Fix it before continuing:
+Emberdoor: appsec-reviewer.json violates finding.v1. Fix it before continuing:
 - #/evidence/0: missing required property "ref"
 ```
 
@@ -117,14 +117,14 @@ Questa via **non blocca**: quando il messaggio arriva il file è già stato scri
 i due casi che precedono la validazione — un file che non è JSON interpretabile e uno privo del
 campo `schema` — e riporta l'elenco dei contratti disponibili quando l'id è sconosciuto.
 
-**3. `foundry doctor` passa tutto in rassegna.** Ogni artefatto sotto `.foundry/blackboard/` viene
+**3. `emberdoor doctor` passa tutto in rassegna.** Ogni artefatto sotto `.emberdoor/blackboard/` viene
 interpretato e validato; il controllo fallisce con il numero di violazioni per file. È quello che
 intercetta gli artefatti scritti prima che uno schema venisse irrigidito.
 
 **4. Su richiesta.** Da shell:
 
 ```bash
-foundry validate finding.v1 .foundry/blackboard/audit/appsec-reviewer.json
+emberdoor validate finding.v1 .emberdoor/blackboard/audit/appsec-reviewer.json
 ```
 
 ```
@@ -179,7 +179,7 @@ l'elenco di ogni campo mancante nella stringa.
 Rompere uno schema significa aggiungere `finding.v2` accanto, non cambiare `finding.v1`.
 
 Il motivo è che i risultati di validazione sono già su disco e in git. Gli artefatti sotto
-`.foundry/blackboard/` sono stati accettati contro una versione precisa; i corpi degli agenti
+`.emberdoor/blackboard/` sono stati accettati contro una versione precisa; i corpi degli agenti
 nominano una versione precisa come contratto di output; le esecuzioni vengono ripetute mesi dopo e
 ci si aspetta lo stesso comportamento. Modifica `v1` e ognuno di quei riferimenti diventa
 un'affermazione su un documento che non esiste più.
@@ -194,6 +194,6 @@ Le regole pratiche:
 - Migrare significa aggiornare il contratto di output dichiarato da ciascun agente a `v2`, in una
   modifica che puoi rivedere, lasciando validi contro `v1` gli artefatti vecchi.
 
-`foundry-core` registra la famiglia che distribuisce in `plugin.json` come
-`metadata["foundry.contracts"]: "v1"`, così un verticale può sapere quale generazione di contratti
+`emberdoor-core` registra la famiglia che distribuisce in `plugin.json` come
+`metadata["emberdoor.contracts"]: "v1"`, così un verticale può sapere quale generazione di contratti
 fornisce il kernel installato.
