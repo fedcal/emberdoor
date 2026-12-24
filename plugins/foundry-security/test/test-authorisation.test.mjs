@@ -175,6 +175,29 @@ test('one document recorded twice, or two names that differ in letter case, do n
   await unsure('authorisation-ambiguous', { auths: [auth(), auth({ id: 'AUTH-2027-01', document: { path: second, sha256: sha('b') } })], files: { [second]: 'b' } });
 });
 
+test('a withdrawal with no fingerprint withdraws every row of that file', async () => {
+  const gone = (document, more = {}) => auth({ id: 'old', state: 'withdrawn', withdrawnOn: '2027-01-07', document, ...more });
+  for (const document of [DOC, { path: DOC }, `./${DOC}`, { path: DOC.toUpperCase() }]) {
+    await refused('not-in-force', { auths: [gone(document), auth()] });
+    await refused('not-in-force', { auths: [gone(document, { state: 'in-force' }), auth()] });
+  }
+  // Another file, or an older version of this one with its own fingerprint, withdraws nothing here.
+  assert.equal((await check({ auths: [gone('docs/other.pdf'), auth()], files: { 'docs/other.pdf': 'x' } })).code, 0);
+  assert.equal((await check({ auths: [gone({ path: DOC, sha256: sha('the version before') }), auth()] })).code, 0);
+  // A withdrawal that names no file could be of any of them.
+  await unsure('withdrawal-not-clear', { auths: [gone({ command: 'x', output: 'y', on: '2026-12-20' }), auth()] });
+});
+
+test('an exclusion written in another row of the same document, or in words, wins too', async () => {
+  const extra = (outOfScope) => auth({ id: 'copy', outOfScope });
+  await refused('target-excluded', { auths: [extra(['path:/shop/catalogue']), auth()] });
+  await unsure('scope-not-clear', { auths: [extra(['the catalogue']), auth()] });
+  const words = (prohibited) => ({ auths: [auth({ prohibited })] });
+  for (const text of ['Never touch staging.example.com.', 'Not (https://staging.example.com/shop/catalogue), please', 'leave 192.0.2.3 alone']) await refused('target-excluded', words(text));
+  for (const text of ['Never touch 192.0.2.1-20', 'not staging.example.*', 'not http://3221225985/']) await unsure('scope-not-clear', words(text));
+  for (const text of ['No more than 2.5 requests per second, before 18:00.', 'Ask ada@example.com first', 'Not www.example.org']) assert.equal((await check(words(text))).code, 0, text);
+});
+
 test('an empty document signs nothing, and only a named tester runs the test', async () => {
   await refused('document-empty', { auths: [auth({ document: { path: DOC, sha256: sha('') } })], files: { [DOC]: '' } });
   await refused('tester-not-named', { tests: [planned({ tester: 'Mallory Example' })] });
@@ -320,6 +343,16 @@ test('what cannot be compared is a doubt in every direction, and the reply settl
     assert.deepEqual(at([joined]), ['target-excluded'], `${joined}`);
     assert.deepEqual(at(['c.example.com = 192.0.2.99']), ['same-machine-not-known'], 'a reply about something else');
   }
+  // The reply itself says that the excluded machine is inside the target, in one step or through others.
+  const through = [
+    ['2001:db8::/64', 'host:pay.example.org', ['pay.example.org = 198.51.100.10', '2001:db8::3 = 198.51.100.10']],
+    ['192.0.2.0/24', 'host:pay.example.org', ['pay.example.org = 2001:db8::9', '192.0.2.7 = 2001:db8::9']],
+    ['www.example.org', 'address:2001:db8::7', ['www.example.org = 198.51.100.5', '198.51.100.5 = 2001:db8::7']],
+    ['www.example.org', 'address:203.0.113.9', ['203.0.113.9 = 2001:db8::7', 'www.example.org = 198.51.100.5', '198.51.100.5 = 2001:db8::7']],
+    ['192.0.2.0/24', 'host:example.org', ['example.org = 198.51.100.1', 'www.example.org = 192.0.2.3']],
+    ['www.example.org', 'host:pay.example.com', ['www.example.org = 192.0.2.3', '192.0.2.3 = 192.0.2.4', 'pay.example.com = 192.0.2.4']],
+  ];
+  for (const [target, out, addresses] of through) for (const order of [addresses, [...addresses].reverse()]) assert.deepEqual(judge([target], [out], target, { addresses: order }), ['target-excluded'], `${target}, ${out}`);
   // Two names: apart by default with a note, and joined when the owner says they share an address.
   const two = (addresses) => judgeTargets({ inScope: [name], outOfScope: ['host:b.example.com'], targets: [name], addresses }, ip);
   assert.deepEqual(two([]).reasons, []);
@@ -329,6 +362,12 @@ test('what cannot be compared is a doubt in every direction, and the reply settl
   for (const reply of ['a.example.com = none', 'a.example.com =', '= 192.0.2.3', 'a.example.com = b.example.com', 'https://a.example.com/ = 192.0.2.3', 'a.example.com = 010.0.0.1']) {
     assert.deepEqual(judge([name], [], name, { addresses: [reply] }), ['scope-not-clear'], reply);
   }
+});
+
+test('an excluded path stops the same path in capital letters, also with accents', () => {
+  const scope = ['https://a.example.com/'];
+  assert.deepEqual(judge(scope, ['path:/caf%C3%A9'], 'https://a.example.com/CAF%C3%89/menu'), ['target-excluded']);
+  assert.deepEqual(judge(scope, ['path:/caf%C3%A9'], 'https://a.example.com/cafe'), []);
 });
 
 test('both registers name the same kinds of activity', () => {

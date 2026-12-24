@@ -45,13 +45,14 @@ function lines({ row, exploitation: x, cvss }) {
   }[x.kev];
   const score = x.epss ? `EPSS probability ${percent(x.epss.probability)}, percentile ${percent(x.epss.percentile)}` : x.kev === 'not-comparable' ? null : 'no EPSS score, so it stands before those that have one';
   const cvssText = cvss && `${cvss.nomenclature} ${cvss.score}${cvss.version ? ` (version ${cvss.version})` : ''}${cvss.assumed ? ', read as Base because it does not say' : ''}`;
-  const factors = row.reachability === 'reachable' ? `publicly exposed: ${row.publiclyExposed ? 'yes' : 'no'}, automatable: ${row.automatable}, technical impact: ${row.technicalImpact}` : null;
+  const exposed = `publicly exposed: ${{ true: 'yes', false: 'no' }[row.publiclyExposed] ?? 'not recorded'}`;
+  const factors = row.reachability === 'reachable' ? `${exposed}, automatable: ${row.automatable}, technical impact: ${row.technicalImpact}` : exposed;
   const next = row.state === 'accepted' ? `accepted by ${row.acceptedBy} until ${row.acceptedUntil}` : row.owner ? `${row.owner} by ${row.due}` : null;
   return [
     `  ${row.id}  ${row.vulnerability}  ${row.asset}, ${row.component}${row.severity ? `  severity ${row.severity} (${[].concat(row.severityBecause ?? 'no reason').join(', ')})` : ''}`,
     `      ${[listed, score, cvssText, row.ssvc && `SSVC ${row.ssvc}`].filter(Boolean).join('; ')}`,
-    ...(factors ? [`      ${factors}`] : []),
     ...(row.reachability === 'not-determined' ? [] : [`      ${row.notReachableBecause ? `${row.notReachableBecause}, ` : ''}evidence: ${evidence(row.reachabilityEvidence)}${row.reviewBy ? `, look again by ${row.reviewBy}` : ''}`]),
+    `      ${factors}`,
     ...(next ? [`      next: ${next}`] : []),
   ];
 }
@@ -63,7 +64,7 @@ function render({ groups, lists, findings, unmeasured, code }) {
       out.push(`${title}: ${list.length}`, ...list.flatMap(lines));
     }
     out.push(`Closed, not shown: ${groups.closed}`);
-    out.push(...['kev', 'epss'].map((k) => `${k.toUpperCase()} copy: ${lists[k].file}, dated ${lists[k].date ?? 'nowhere in the file'}, downloaded ${lists[k].downloadedOn}, expires ${lists[k].expires}`));
+    out.push(...['kev', 'epss'].map((k) => `${k.toUpperCase()} copy: ${lists[k].file}, dated ${lists[k].date ?? 'nowhere in the file'}, downloaded ${lists[k].downloadedOn}, expires ${lists[k].expires}, and you accept it at most ${lists[k].maxAgeDays} days old`));
     out.push('Order: known to be exploited, publicly exposed, EPSS probability. The CVSS score changes neither the order nor a severity.');
   }
   if (!groups && code === 1) out.push('No groups: a row holds a value that cannot be read, so nothing was compared. Correct it first.');

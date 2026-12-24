@@ -53,6 +53,8 @@ export function readEpss(bytes, wanted, parseCsv) {
   for (const row of parsed.value) {
     const [probability, percentile] = [share(row.epss), share(row.percentile)];
     if (!CVE.test(row.cve) || probability === null || percentile === null) return { error: `the line of ${JSON.stringify(row.cve.slice(0, 40))} does not hold a CVE number and two numbers from 0 to 1` };
+    const before = byCve.get(row.cve);
+    if (before && (before.probability !== probability || before.percentile !== percentile)) return { error: `it holds two different scores for ${row.cve}` };
     if (wanted.has(row.cve)) byCve.set(row.cve, { probability, percentile });
   }
   return { ok: true, date: dayOf(comments.map((c) => /score_date:\s*(\S+)/.exec(c)?.[1]).find(Boolean)), byCve };
@@ -84,7 +86,7 @@ export function loadSnapshots(rows, { root, wanted, parseCsv, today, limits }) {
     } catch (e) { got = { error: `it cannot be read (${e.code ?? e.message})` }; }
     const problem = got.error ?? ageProblem(got, row, { today, maxAgeDays: limits[list] });
     if (problem) out.problems.push(`${row.file}: ${problem}`);
-    else out[list] = { ...got, file: row.file, downloadedOn: row.downloadedOn, expires: row.expires };
+    else out[list] = { ...got, file: row.file, downloadedOn: row.downloadedOn, expires: row.expires, maxAgeDays: limits[list] };
   }
   return out;
 }

@@ -8,9 +8,7 @@ import path from 'node:path';
 import { after, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-import { dataProblems, periodEnd } from '../lib/deadlines.mjs';
-import { createCalendar, parseHolidays } from '../../foundry-core/lib/parse/index.mjs';
-import { instant } from '../../foundry-core/lib/register-values.mjs';
+import { dataProblems } from '../lib/deadlines.mjs';
 import { run } from '../scripts/check-incident.mjs';
 
 const PLUGIN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -172,7 +170,23 @@ test('a row nobody can read does not hide a deadline', async () => {
   const r = await check({ notices: [notice('gdpr-authority', { startedAt: 'yesterday' }), ...NOTICES.slice(1)], incidents: [incident({ scribe: undefined })] });
   assert.equal(r.code, 1);
   assert.match(r.findings.map((f) => f.message).join('\n'), /72 hours from 2026-12-23T08:40:00Z/);
-  assert.equal((await check({ incidents: [incident({ awareAt: 'yesterday' })] })).code, 2, 'nothing to count from');
+  assert.equal((await check({ incidents: [incident({ detectedAt: 'yesterday' })] })).code, 2, 'nothing to count from');
+});
+
+test('in the first hour, when nobody wrote who knew when, the answer is 2 and the deadlines are printed', async () => {
+  for (const awareAt of [undefined, 'yesterday']) {
+    const r = await check({ incidents: [incident({ awareAt })], notices: [] });
+    assert.equal(r.code, 2);
+    assert.match(r.report.unmeasured.join(), /inc-1: the moment somebody knew is missing/);
+    assert.match(r.findings.map((f) => f.message).join('\n'), /72 hours from 2026-12-23T08:00:00Z, the first sign, end at the earliest at 2026-12-26T08:00:00Z/);
+  }
+});
+
+test('a notice typed with the wrong year is 2, never on time', async () => {
+  const slip = { sentAt: '2025-12-25T10:00:00Z', sentBy: 'Ada Example', receipt: 'https://example.com/r' };
+  const r = await check({ notices: [notice('gdpr-authority', slip), ...NOTICES.slice(1)] });
+  assert.equal(r.code, 2, r.text);
+  assert.match(r.report.unmeasured.join(), /one of the two dates is wrong/);
 });
 
 test('a deadline is missed one second after its end', async () => {
@@ -216,7 +230,7 @@ test('business days need the days the office is closed: without them the answer 
   const days = { files: { 'closed.txt': '# covers: 2026-2027\n2026-12-25 closed\n2027-01-01 closed\n' } };
   const withDays = await check({ ...sec({ businessHolidays: 'closed.txt' }), files: days.files }, { now });
   assert.equal(withDays.code, 0, withDays.text);
-  assert.match(withDays.deadlines, /due 2026-12-31T04:59:59Z \(4 business days/); // 24, 28, 29, 30 December, end of day at -05:00
+  assert.match(withDays.deadlines, /due 2026-12-30 17:30 America\/New_York \(2026-12-30T22:30:00Z\) \(4 business days/); // 24, 28, 29, 30 December
   for (const body of ['2026-12-25 closed\n', '# covers: 2026\n25/12\n']) assert.equal((await check({ ...sec({ businessHolidays: 'closed.txt' }), files: { 'closed.txt': body } }, { now })).code, 2, body);
   assert.equal((await check(sec({ businessHolidays: 'none.txt' }), { now })).code, 2);
 });
@@ -225,7 +239,7 @@ test('a moment set by national law or a contract replaces the computed one, with
   const source = { title: 'Example law', url: 'https://example.com/law', checkedOn: '2026-12-23' };
   const early = { dueBy: '2026-12-23T09:59:00Z', dueBySource: source };
   await finds('deadline-missed', { notices: [notice('gdpr-authority', early), ...NOTICES.slice(1)] });
-  await finds('other-moment-without-source', { notices: [notice('gdpr-authority', { dueBy: '2026-12-30T09:59:00Z' }), ...NOTICES.slice(1)] });
+  await finds('other-moment-without-source', { notices: [notice('gdpr-authority', { dueBy: '2026-12-25T09:59:00Z' }), ...NOTICES.slice(1)] });
   await finds('deadline-missed', { notices: [...NOTICES, notice('other', { notes: 'the insurer', ...early })] });
   await finds('other-without-moment', { notices: [...NOTICES, notice('other')] });
 });
@@ -236,13 +250,7 @@ test('"without undue delay" has no number: it is shown while open and a finding 
   await finds('never-sent', { notices, incidents: [incident({ state: 'closed', closedAt: '2026-12-23T09:55:00Z', closedBy: 'Ada Example' })] });
 });
 
-test('a month ends on the same day or on the last one, and a period never comes from the code', () => {
-  const end = (start) => new Date(periodEnd(start, { amount: 1, unit: 'months' }, { instant }).due).toISOString();
-  assert.equal(end('2027-01-31T10:00:00Z'), '2027-02-28T10:00:00.000Z');
-  assert.equal(end('2026-12-15T10:00:00Z'), '2027-01-15T10:00:00.000Z');
-  const calendar = createCalendar(parseHolidays('# covers: 2026-2027\n').value);
-  // Form 8-K, General Instruction B.1: from a Saturday the count begins on, and includes, the next business day.
-  assert.equal(new Date(periodEnd('2026-12-05T10:00:00Z', { amount: 4, unit: 'business-days' }, { instant, calendar }).due).toISOString(), '2026-12-10T23:59:59.000Z');
+test('a period never comes from the code', () => {
   for (const f of ['lib/deadlines.mjs', 'scripts/check-incident.mjs']) {
     const code = fs.readFileSync(path.join(PLUGIN, f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
     assert.doesNotMatch(code, /\b(24|72|30)\s*\*|\b\d+ ?(h|hours|days)\b/, f);

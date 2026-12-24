@@ -17,7 +17,7 @@
  */
 import path from 'node:path';
 
-import { judge, UNCLEAR } from '../lib/authorisation.mjs';
+import { judge, otherRows, UNCLEAR } from '../lib/authorisation.mjs';
 import { startedDirectly } from '../lib/entry.mjs';
 import { loadKernel, readRegister } from '../lib/kernel.mjs';
 
@@ -47,8 +47,6 @@ function chosen(rows, id, same) {
   return named.length ? { rows: named } : { error: `no test is named "${id}"` };
 }
 
-const print = (row) => (typeof row.document?.sha256 === 'string' ? row.document.sha256.toLowerCase() : null);
-const sameDocument = (a, rows) => rows.filter((r) => r !== a && print(a) !== null && print(r) === print(a));
 /** What the people who run the test must know and respect. It travels with every answer, also with --json. */
 const respectOf = (a) => ({
   stopWhen: a.haltingCriteria, emergencyContact: a.emergencyContact, emergencyReach: a.emergencyReach, prohibited: a.prohibited ?? null, outOfScope: a.outOfScope ?? [],
@@ -69,7 +67,7 @@ function judgeOne(test, { tests, authorisations, now, kernel }) {
     if (!written.length) written.push({ rule: 'no-authorisation', message: 'it names no recorded permission' });
     return { id: test.id, authorisation: test.authorisation, reasons: written, notes: [], startsNow: false };
   }
-  return { id: test.id, authorisation: test.authorisation, startsAt: test.startsAt, endsAt: test.endsAt, respect: respectOf(found[0]), ...judge({ test, authorisation: found[0], sameDocument: sameDocument(found[0], authorisations.rows), now }, kernel) };
+  return { id: test.id, authorisation: test.authorisation, startsAt: test.startsAt, endsAt: test.endsAt, respect: respectOf(found[0]), ...judge({ test, authorisation: found[0], ...otherRows(found[0], authorisations.rows), now }, kernel) };
 }
 
 /** One line of plain text: a row is data somebody typed, so it cannot add lines or move the cursor. */

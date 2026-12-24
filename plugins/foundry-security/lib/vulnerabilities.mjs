@@ -13,7 +13,7 @@
 
 /** Zeros at the front only fill the number up to four digits: CVE-2099-00001 is nobody's number. */
 const CVE = /^CVE-\d{4}-(\d{4}|[1-9]\d{4,18})$/;
-const LIKE_CVE = /cve|^\d{4}-\d+/i;
+const LIKE_CVE = /cve|^\d{4}-\d+|^[cev]{2,4}[-_ ]?\d{4}\b/i;
 const CLOSED = ['fixed', 'mitigated'];
 /** A score that does not say which metrics it holds is a Base score, and that says nothing about risk. */
 export const cvssOf = (row) => (typeof row.cvssScore === 'number'

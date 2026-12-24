@@ -106,7 +106,7 @@ test('two rows for one problem are found also in other letters, and when they di
 });
 
 test('what looks like a CVE number and is not one is a finding, and small letters are the same number', async () => {
-  for (const vulnerability of ['CVE-2099-0001.', '2099-0001', 'CVE-2099-00001', 'CVE-2099-001', 'CVE_2099_0001', 'CVE2099-0001']) {
+  for (const vulnerability of ['CVE-2099-0001.', '2099-0001', 'CVE-2099-00001', 'CVE-2099-001', 'CVE_2099_0001', 'CVE2099-0001', 'CEV-2099-0001', 'VCE-2099-0001']) {
     assert.deepEqual(rulesOf(await check({ rows: [reachable({ vulnerability })] })), ['not-a-cve-number'], vulnerability);
   }
   const small = await check({ rows: [reachable({ vulnerability: 'cve-2099-0001' })] });
@@ -185,7 +185,7 @@ test('an absent, cut, unreadable or misdated list is 2', async () => {
     'kev entry with no number': { kev: kevFile([entry('CVE-2099-0001'), entry('')]) }, 'kev entry with no day': { kev: kevFile([entry('CVE-2099-0001', { dateAdded: '' })]) },
     'epss with no date': { epss: EPSS.replace(/^#.*\n/, '') }, 'epss unpacked': { epss: Buffer.from(EPSS) }, 'epss packed and cut': { epss: gzipSync(EPSS).subarray(0, -9) },
     'epss with other columns': { epss: 'a,b,c\n1,2,3\n' }, 'epss with no rows': { epss: 'cve,epss,percentile\n' },
-    'epss cut in its last line': { epss: `${EPSS}CVE-2099-0010,0.` }, 'epss out of range': { epss: EPSS.replace('0.42', '42') },
+    'epss cut in its last line': { epss: `${EPSS}CVE-2099-0010,0.` }, 'epss with two scores for one number': { epss: `${EPSS}CVE-2099-0001,0.01,0.5\nCVE-2099-0011,0.1,0.9\n` }, 'epss out of range': { epss: EPSS.replace('0.42', '42') },
     'epss is a web page': { epss: '<html></html>\n<p>no</p>\n' }, 'no rows': { rows: [] }, 'no register': { rows: null },
   };
   for (const [name, setup] of Object.entries(cases)) assert.equal((await check(setup)).code, 2, name);
@@ -247,6 +247,18 @@ test('the order is exploitation and exposure, never the CVSS score', async () =>
   assert.deepEqual(ids((await check({ rows: exposed })).report.groups.reachable), ['v-2', 'v-9']);
   const unscored = [make(9, { publiclyExposed: true }), make(5, { publiclyExposed: true })];
   assert.deepEqual(ids((await check({ rows: unscored })).report.groups.reachable), ['v-5', 'v-9']);
+});
+
+test('the answer says how old each list may be', async () => {
+  assert.match((await check({}, { json: false })).text, /KEV copy: .*at most 7 days old/);
+});
+
+test('"not reachable" and "nobody knows" print the exposure of the machine beside them', async () => {
+  const line = async (row) => (await check({ rows: [row] }, { json: false })).text;
+  assert.match(await line(unreachable({ publiclyExposed: true })), /vulnerable_code_not_in_execute_path.*\n.*publicly exposed: yes/);
+  assert.match(await line(unreachable({ publiclyExposed: false })), /publicly exposed: no\b(?!t)/);
+  assert.match(await line(unreachable()), /publicly exposed: not recorded/);
+  assert.match(await line(unknown({ publiclyExposed: true })), /publicly exposed: yes/);
 });
 
 test('use in ransomware is said, and only for a list entry that says so', async () => {

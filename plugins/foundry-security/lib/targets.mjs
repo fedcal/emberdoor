@@ -6,7 +6,8 @@
  *   parseTarget(text, ip)       { kind: 'net'|'host'|'url', ... } or { unclear: why }
  *   parseExclusion(text, ip)    the same, or { kind: 'path' }; it must begin with host:, address:, range: or path:
  *   covers(scope, target, ip)   the whole target is inside this scope entry
- *   judgeTargets({ inScope, outOfScope, targets, addresses, activity }, ip)   { reasons, notes }
+ *   systemsIn(sentence)         the names and addresses written in a sentence
+ *   judgeTargets({ inScope, outOfScope, prohibited, targets, addresses, activity }, ip)   { reasons, notes }
  *
  * `addresses` is the owner's reply: "name = every address it has". `ip` holds parseCidr, cidrContains and cidrOverlaps.
  */
@@ -110,7 +111,7 @@ function parseReply(raw, ip) {
 
 const under = (path, prefix) => path === prefix || path.startsWith(prefix.endsWith('/') ? prefix : `${prefix}/`);
 /** Exclusions ignore letter case, a closing slash and a closing dot: missing one is worse than refusing one too many. */
-const loose = (path) => path.toLowerCase().replace(/\.+(?=\/|$)/g, '').replace(/\/+$/, '');
+const loose = (path) => decodeURIComponent(path).normalize('NFC').toLowerCase().replace(/\.+(?=\/|$)/g, '').replace(/\/+$/, '');
 const meet = (a, b) => under(loose(a), loose(b)) || under(loose(b), loose(a));
 const placeOf = (x) => (x.kind === 'url' ? x.at : x);
 
@@ -121,10 +122,25 @@ export function covers(scope, target, ip) {
   return target.kind === 'url' && target.origin === scope.origin && under(target.path, scope.path);
 }
 
-/** Every address of a place: its own, and those in the owner's reply. `told` says whether there is a reply. */
-function addressesOf(at, replies, ip) {
-  const mine = replies.filter(({ of }) => of.kind === at.kind && (at.kind === 'host' ? of.host === at.host : truth(ip.cidrContains(of.net, at.net))));
-  return { told: mine.length > 0, nets: [...(at.kind === 'net' ? [at] : []), ...mine.flatMap((r) => r.nets)] };
+const samePlace = (a, b, ip) => a.kind === b.kind && (a.kind === 'host' ? a.host === b.host : truth(ip.cidrOverlaps(a.net, b.net)));
+
+/** Is there a reply about the whole of this place? A reply about one address of a block says nothing of the others. */
+const toldAbout = (at, replies, ip) => replies.some(({ of }) => of.kind === at.kind && (at.kind === 'host' ? of.host === at.host : truth(ip.cidrContains(of.net, at.net))));
+
+/**
+ * Every name and address that the replies join to a place, through as many of them as it takes: "a = 1" and "1 = 2" say
+ * that a is 2. With `below`, a reply about a name under this one counts as well.
+ */
+function joinedTo(at, { replies, below }, ip) {
+  const starts = (m) => samePlace(m, at, ip) || (below && at.kind === 'host' && m.kind === 'host' && m.host.endsWith(`.${at.host}`));
+  let found = [at];
+  let left = replies.map((r) => [r.of, ...r.nets]);
+  for (;;) {
+    const next = left.filter((members) => members.some((m) => starts(m) || found.some((f) => samePlace(m, f, ip))));
+    if (!next.length) return found;
+    found = [...found, ...next.flat()];
+    left = left.filter((members) => !next.includes(members));
+  }
 }
 
 /** Does any part of the target lie inside the exclusion? 'yes', 'no', or 'unknown' when only the owner can say. */
@@ -137,12 +153,23 @@ function relation(exclusion, target, { replies, activity }, ip) {
   if (bothWeb && !meet(exclusion.path, target.path)) return 'no';
   const [a, b] = [placeOf(exclusion), placeOf(target)];
   // An excluded name takes the names below it along. For an excluded page that holds for web targets.
-  if (a.kind === 'host' && b.kind === 'host' && (a.host === b.host || ((exclusion.kind === 'host' || bothWeb) && b.host.endsWith(`.${a.host}`)))) return 'yes';
-  const [x, y] = [a, b].map((at) => addressesOf(at, replies, ip));
-  if (x.nets.some((n) => y.nets.some((m) => truth(ip.cidrOverlaps(n.net, m.net))))) return 'yes';
+  const below = exclusion.kind === 'host' || bothWeb;
+  if (below && a.kind === 'host' && b.kind === 'host' && b.host.endsWith(`.${a.host}`)) return 'yes';
+  const [x, y] = [joinedTo(a, { replies, below }, ip), joinedTo(b, { replies }, ip)];
+  if (x.some((n) => y.some((m) => samePlace(n, m, ip)))) return 'yes';
   if (a.kind === 'host' && b.kind === 'host') return 'no';
-  if ((a.kind === 'host' && !x.told) || (b.kind === 'host' && !y.told)) return 'unknown';
-  return a.kind === 'net' && b.kind === 'net' && a.version !== b.version && !x.told && !y.told ? 'unknown' : 'no';
+  const [xTold, yTold] = [a, b].map((at) => toldAbout(at, replies, ip));
+  if ((a.kind === 'host' && !xTold) || (b.kind === 'host' && !yTold)) return 'unknown';
+  return a.kind === 'net' && b.kind === 'net' && a.version !== b.version && !xTold && !yTold ? 'unknown' : 'no';
+}
+
+/**
+ * The systems named in a sentence, for the limits an owner writes in words. A person reads the rest of the sentence:
+ * here a name that is written is a name excluded, and what looks like a system and cannot be read is a doubt.
+ */
+export function systemsIn(sentence) {
+  return String(sentence).split(/[\s,;"'<>()]+/).map((w) => w.replace(/^(?!::)[^\w*[]+|[^\w*\]/]+$/g, ''))
+    .filter((w) => !/^[^/]*@/.test(w) && (/:\/\//.test(w) || /\d+\.\d+\.\d+/.test(w) || /[0-9a-f]*::|([0-9a-f]+:){3}/i.test(w) || /^[\w*-]+(\.[\w*-]+)*\.([a-z]{2,}|\*)([:/]|$)/i.test(w)));
 }
 
 function judgeTarget(t, { scope, excluded, ...more }, ip) {
@@ -155,7 +182,7 @@ function judgeTarget(t, { scope, excluded, ...more }, ip) {
   }));
 }
 
-export function judgeTargets({ inScope, outOfScope = [], targets, addresses = [], activity = null }, ip) {
+export function judgeTargets({ inScope, outOfScope = [], prohibited = [], targets, addresses = [], activity = null }, ip) {
   const reasons = [];
   const read = (list, parser, rule, what) => list.flatMap((text) => {
     const t = parser(text, ip);
@@ -164,7 +191,10 @@ export function judgeTargets({ inScope, outOfScope = [], targets, addresses = []
     return why ? [] : [{ text, ...t }];
   });
   const scope = read(inScope, parseTarget, 'scope-not-clear', 'in scope,');
-  const excluded = read(outOfScope, parseExclusion, 'scope-not-clear', 'out of scope,');
+  const excluded = [
+    ...read(outOfScope, parseExclusion, 'scope-not-clear', 'out of scope,'),
+    ...read(prohibited.flatMap(systemsIn), parseTarget, 'scope-not-clear', 'in the words of what is prohibited,'),
+  ];
   const replies = read(addresses, parseReply, 'scope-not-clear', 'addresses,');
   const wanted = read(targets, parseTarget, 'target-not-clear', 'target');
   reasons.push(...wanted.flatMap((t) => judgeTarget(t, { scope, excluded, replies, activity }, ip)));

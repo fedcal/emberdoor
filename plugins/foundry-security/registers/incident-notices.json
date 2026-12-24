@@ -28,6 +28,7 @@
         "gdpr-controller",
         "nis2-early-warning",
         "nis2-notification",
+        "nis2-progress-report",
         "nis2-final-report",
         "sec-8k",
         "other"
@@ -63,7 +64,7 @@
     },
     "dueBy": {
       "type": "time",
-      "about": "Only when your country's law, a contract or an authority sets another moment. It replaces the computed one."
+      "about": "Only when your country's law, a contract or an authority sets another moment. An earlier one replaces the computed one, a later one is a finding for a person to settle."
     },
     "dueBySource": {
       "type": "source",

@@ -31,7 +31,9 @@ const BOUNDARY = 'This compares what was written down. It does not say the incid
 const REGISTERS = { incidents: 'incidents', timeline: 'incident-timeline', evidence: 'incident-evidence', handling: 'evidence-handling', notices: 'incident-notices' };
 const SHAPE = ['wrong-value', 'missing-field', 'unknown-reference', 'silence-without-end', 'handed-to-nobody', 'closed-by-nobody', 'duplicate-id'];
 /** Without these an incident has no beginning, no end or no name, and nothing can be counted from it. */
-const CORE = ['id', 'detectedAt', 'awareAt', 'state', 'closedAt'];
+const CORE = ['id', 'detectedAt', 'state', 'closedAt'];
+/** In the first hour nobody may have written who knew when. The periods are then counted from the first sign. */
+const withoutAware = ({ awareAt, ...rest }) => rest;
 
 function parse(argv) {
   const out = { root: '.', incident: null, json: false };
@@ -141,7 +143,10 @@ export async function run(argv, { now = new Date(), out = console.log, env = pro
   const broken = new Set(reg.incidents.findings.filter((f) => SHAPE.includes(f.rule) && CORE.includes(f.field)).map((f) => f.id));
   const [skipped, usable] = [picked.filter((i) => i.id === undefined || broken.has(String(i.id))), picked.filter((i) => i.id !== undefined && !broken.has(String(i.id)))];
   unmeasured.push(...skipped.map((i) => `${i.id ?? 'an incident with no id'}: its times or its state cannot be read, so no deadline was counted. Correct that row first`));
-  const incidents = usable.map((i) => judgeIncident(i, reg, { chosen, data, now: now.getTime(), root, kernel }));
+  const vague = new Set(reg.incidents.findings.filter((f) => SHAPE.includes(f.rule) && f.field === 'awareAt').map((f) => f.id));
+  const unknown = (i) => i.awareAt === undefined || vague.has(String(i.id));
+  unmeasured.push(...usable.filter(unknown).map((i) => `${i.id}: the moment somebody knew is missing, so the periods are counted from the first sign. Write awareAt`));
+  const incidents = usable.map((i) => judgeIncident(unknown(i) ? withoutAware(i) : i, reg, { chosen, data, now: now.getTime(), root, kernel }));
   unmeasured.push(...new Set(incidents.flatMap((i) => i.unmeasured)));
   // The findings of the registers themselves are always shown whole: a row that cannot be read may belong to any incident.
   const rowFindings = Object.entries(REGISTERS).flatMap(([key, id]) => reg[key].findings.map((f) => ({ register: id, ...f })));
