@@ -456,7 +456,7 @@ Inputs added by revision 2o (2026-12-24):
 
 | Input | Source read | Status |
 |---|---|---|
-| Requirements | the statements of the maintainer of 2026-12-24, relayed by the coordinator | recorded as D122 to D133; the 64 requirements in force drawn from them are in `docs/requirements/delivery-cycle.md` |
+| Requirements | the statements of the maintainer of 2026-12-24, relayed by the coordinator | recorded as D122 to D134; the 65 requirements in force drawn from them are in `docs/requirements/delivery-cycle.md` |
 | What exists on the market | `docs/research/delivery-system.md`, with its own sources and dates | read; it names four reasons not to build this, carried into R62, R64, R65 and R67 |
 | Architecture | ADR-0009 on the cycle; ADR-0010 on the application, on the branch `work/desktop-app`, written before D133 | read; the maintainer has decided neither (Q192, Q194) |
 | Application and guides | the branch `work/desktop-app` and the branch of the integration guides, read without changing them | read on 2026-12-24; not merged, so no box is ticked on their account |
@@ -9969,7 +9969,8 @@ Every command exits **0** when the box holds, **1** when it does not, and **2** 
 file whose tests are all skipped, so its exit code alone proves nothing.
 
 - The command prints how many tests ran and how many were skipped. With none, or with all skipped, it exits 2.
-  `scripts/run-box-tests.mjs` **(new, M152)** does this around Node's runner; the commands under `desktop/` and `site/` do the same.
+  `scripts/run-box-tests.mjs` **(new, M152)** does this around Node's runner, and a box that names `node --test` is run through it.
+  The test command under `desktop/` has to do the same (first box of M165).
 - The box holds only if at least one test ran for each case it lists, and none of those was skipped. The number is written
   beside the box.
 - A test of a refusal checks **the reason** that the requirement names, not only the exit code: a program that crashes also
@@ -9997,7 +9998,8 @@ file whose tests are all skipped, so its exit code alone proves nothing.
    review, with the commit written beside it. It is **ticked** when the branch reaches `main`. M163 and M164 run on that
    branch, on the commit to be released. So `main` never carries a format that can still change, and the public page never
    counts a box that `main` does not have. The parts of M168 and M169 that need the cycle are built against the same branch. A
-   fix to something that exists today (issues #301, #302, #303 and #305) goes to `main` at once.
+   fix to something that exists today (issues #301, #302, #303 and #305) goes to `main` at once, and so does
+   `scripts/run-box-tests.mjs`, which the guides and the application need before the cycle is released.
 
 **Order, before and after.** The coordinator first ruled that the test with real accounts would run beside the
 first slices and decide the scope of the later ones. The maintainer's order of the same day replaced that
@@ -10449,7 +10451,7 @@ systems and publishes nothing.
 
 **Exit criteria:**
 
-- [ ] *Script, `npm --prefix desktop test`.* The unit tests pass on the three systems in `.github/workflows/desktop.yml`.
+- [ ] *Script, `npm --prefix desktop test`.* The unit tests pass on the three systems in `.github/workflows/desktop.yml`. The command prints how many ran, and exits 2 with none or with all skipped.
 - [ ] *Script, `npm --prefix desktop run prove`.* It builds, starts, uses and closes the application, and keeps a picture of each screen. It exits 1 when a screen is wrong and 2 with no build or no display. The three runs are the evidence.
 - [ ] *Script, `npm --prefix desktop test`.* The interface uses React Native components only: a test exits 1 when a screen touches the browser page, imports Electron or calls the shell except through its one bridge. This is what keeps D133 true.
 - [ ] *Script, `npm --prefix desktop run prove`.* With an invented token in the environment, no file, page or log left by the run holds it, and no address outside the computer is called.
@@ -10483,7 +10485,7 @@ with no steps.
 **Exit criteria:**
 
 - [ ] *Script, `npm --prefix site run gen:check`.* The pages in both languages come from the data file, and a page edited by hand exits 1.
-- [ ] *Script, `node --test plugins/foundry-core/test/integrations.test.mjs` **(new)**.* A guide with no source, date, permission reason, way to disconnect or Italian text is refused.
+- [ ] *Script, `node scripts/run-box-tests.mjs plugins/foundry-core/test/integrations.test.mjs` **(new)**.* A guide with no source, date, permission reason, way to disconnect or Italian text is refused.
 - [ ] *Script, `node scripts/trials/integration-guides.mjs` **(new)**.* In a temporary folder it tries every step that needs no account: files, commands, addresses, tool names against the gate. It prints each step it did not try and why. It exits 1 on a step that fails and 2 when it could try none of a guide.
 - [ ] *Script, the same command.* A guide that says "Foundry asks first" about a tool the gate would let through exits 1 (issue #303).
 - [ ] *Account.* Each guide of the pilot has been followed to its end on a real account, with the date and what was wrong in it.
@@ -10935,7 +10937,7 @@ revision.
 | D130 | Sites made with Foundry (maintainer, revision 2o, 2026-12-24, relayed by the coordinator) | **Five ideas, in this order:** look at the real page on phone, tablet and computer; settle a visual direction before the code; rules for type; no invented reviews or numbers; point out the look that seems "made by AI", as advice only. REQ-ECCS-029 leaves §9. | M148, M172, M25 |
 | D131 | Proof by script (maintainer, revision 2o, 2026-12-24, relayed by the coordinator) | **Things must also be proven by script.** (translated) Applied as: each exit box of §5.21 to §5.23 names who or what proves it, and a command says clean, not clean or could not measure. | §5.21 to §5.23, M163 |
 | D132 | Build first, try at the end (maintainer, revision 2o, 2026-12-24, relayed by the coordinator) | **"Develop everything, at the end we do the tests."** (translated) How it is applied is the coordinator's reading (§5.21 and §7.2 of `ROADMAP.md`). | §5.21, M163, M164 |
-| D133 | The application's interface (maintainer, revision 2o, 2026-12-24, relayed by the coordinator) | **The interface is built with React Native.** In his words: "I would use React Native to be more open to any change" (translated). How it reaches the three systems is not part of this decision, and that `npm` is allowed under `desktop/` is the coordinator's reading of another answer (§7.2 of `ROADMAP.md`, and Q194). | §5.22, M165, M167 to M169 |
+| D133 | The application's interface (maintainer, revision 2o, 2026-12-24, relayed by the coordinator) | **The interface is built with React Native.** In his words: "I would use React Native to be more open to any change" (translated). How it reaches the three systems is not part of this decision, and that `npm` is allowed under `desktop/` is the coordinator's reading of the same answer, not a sentence of his (§7.2 of `ROADMAP.md`, and Q194). | §5.22, M165, M167 to M169 |
 | D134 | Tasks and messages (maintainer, revision 2o, 2026-12-24, relayed by the coordinator) | **Foundry prepares the platforms' own automations (Jira's rules, the official apps for Slack and Teams) and checks that they are active. It does not move tasks or send messages itself.** This is the first of two options explained to him with their consequences. He was told with it that creating Jira items from requirements stays, after a confirmation; that a person always approves production; and that acting directly may be proposed later, only where the automations fall short. | M157, M158, M159 |
 
 **A choice of the coordinator, not of the maintainer (revision 2o, 2026-12-24).** The first route to three systems: one
@@ -11183,7 +11185,7 @@ are questions, and neither is the other. Always write the letter.
 
 | # | Question | Blocks | The planner's view, if asked |
 |---|---|---|---|
-| Q42 | `finding.v2` now, with M63 pulled forward for that contract only, or a report wrapper first? Dispositions inside `review.v2` or in `finding.v2`? (ECCX Q3; SP Q12) | M96, M93, M63 | One `finding.v2` serving both needs, decided once |
+| Q42 | `finding.v2` now, with M63 pulled forward for that contract only, or a report wrapper first? (ECCX Q3; SP Q12). **Its other half is closed:** the coordinator, not the maintainer, decided on 2026-12-24, as part of M93, that dispositions live in `review.v2` and that a later `finding.v2` holds none. A finding is an observation that does not change; the decision belongs to the review round | M96, M63 | One `finding.v2`, decided once, for what the scanner needs (rule id, fingerprint, layer) |
 | Q93 | Keep exit codes 0, 1, 2 with detail in the report, or reserve more codes? (K410E Q8) | M96, M100 | Keep 0, 1, 2 (fact-0012) |
 
 *Breadth, ownership and stance.*
@@ -11298,8 +11300,11 @@ column says what happens if there is no answer.
 | Q197 | Is "Foundry Desktop" the name? The identifier inside the application can never change once it is installed somewhere | M170 | Decide together with the crowding of the name "foundry" (R25). With no answer: the name stays provisional and no installer leaves the project |
 | Q199 | Are these six assumptions right for the first release? One repository for each project; deployment to development before the merge; no paid model started from an event; no merge by Foundry; manual acceptance where the platform enforces none; no long-lived branches for each environment | M152 to M156 | Yes: each keeps the first release small, and the pilot needs none of the others. The first two are written into the formats, so they cost most to change later. With no answer: built that way |
 
-**Closed by D134** (2026-12-24, the day it was raised): Q198, whether Foundry only sets up the platforms to move tasks and send
-messages, or also does it with the user's own account. Answer: it sets them up and checks them. The other way stays in §9 with its condition.
+**Closed on the day it was raised, 2026-12-24** (the question, then the decision that answers it):
+
+| # | Question, as it was asked | Closed by | Answer |
+|---|---|---|---|
+| Q198 | Does "only the integration" mean that Slack, Teams and the board receive only what the platforms' own automations do, or may Foundry also post and move tasks with the user's own account? | D134 | Foundry prepares the platforms' automations and checks them. Acting directly stays in §9, with trigger T42 |
 
 ### 7.3 Research unknowns carried forward
 
@@ -11573,6 +11578,7 @@ response within 7 days. Everything else is best effort. The policy is `SECURITY.
 | T39 | The application out of support (revision 2o) | the Electron inside the published application is no longer supported, or a security fix that concerns it has not shipped before the next supported major | the scheduled check of M170 | the download is withdrawn and the page says why; it returns with an updated version |
 | T40 | Review hours (revision 2o) | the review of §5.21 and §5.22 takes more than half of the maintainer's weekly hours for two weeks running (the study's threshold) | the hours he states | no new slice starts; M157 to M159 and M169 wait, and the rest finishes first |
 | T41 | The route of the application (revision 2o) | a second screen needs code for one system only, T39 fires twice, or a user of M169 needs something on a phone that the platforms' own pages do not allow | the test of M165 that keeps the interface free of its shell; the issues | the options of §9 (native Windows and macOS builds, a phone application) are scored against the present route in a new decision record; the maintainer decides |
+| T42 | Acting directly (revision 2o) | M164, or a user of the cycle, names one task move or one notice that the platforms' own automations cannot do | the page of M164; an issue; a capability that `check` lists as done by nobody | for that case only, letting Foundry act is proposed to the maintainer (D134), with the token and the standing permission it would need |
 
 **Rollback when a trigger fires:**
 
@@ -11646,7 +11652,7 @@ response within 7 days. Everything else is best effort. The policy is `SECURITY.
 | Connected devices and embedded firmware as a plugin of its own (`foundry-embedded`; REQ-CONS-TECH-080, -081) (revisions 2g and 2g-a) | **insufficient evidence of value** (D44): the technology analysis that named it records it as not to be built now, and no device project exists | a device project exists; until then the embedded roles are in `foundry-robotics` (M134) |
 | The offerings the strategy and finance analyses mark out of reach or outside personal-project scale (REQ-CONS-STRAT-009, REQ-CONS-FIN-010), and every inventory row with the verdict OUT OF REACH in the six analyses (revision 2g) | **deliberately deferred trade**: a coding agent cannot perform them, or they have no meaning for a personal project; the two requirements are the record of that | the maintainer names one to reopen; they feed the limits page (M89) |
 | An engine of Foundry's own that deploys; a control plane hosted by Foundry (revision 2o) | **deliberately deferred trade** (D122, D127): the user's CI deploys, and each of these would put the user's credentials in Foundry's hands | the maintainer decides D127 again, after M164 shows a deployment that the user's CI cannot do |
-| Acting directly: Foundry moves a task or sends a message with the user's own account (revision 2o) | **deliberately deferred trade** (D134): it needs a token that can write to the tracker or the chat, and a standing permission that D81 does not foresee | M164, or a user of the cycle, names a task move or a notice that the platforms' own automations cannot do; it is then proposed to the maintainer for that case only |
+| Acting directly: Foundry moves a task or sends a message with the user's own account (revision 2o) | **deliberately deferred trade** (D134): it needs a token that can write to the tracker or the chat, and a standing permission that D81 does not foresee | T42 fires: a task move or a notice that the platforms' own automations cannot do; it is then proposed to the maintainer for that case only |
 | Starting a paid model from an event, with no person (revision 2o) | **deliberately deferred trade** (an assumption of the analysis, Q199): the cost is the user's; the platforms offer it themselves | M136 is released and a user of the cycle asks for it |
 | Projects with several repositories, and long-lived branches for each environment (revision 2o) | **insufficient evidence of value**: the pilot has neither | a project that wants the cycle has one of them |
 | A claude.ai login inside the desktop application (revision 2o) | **deliberately deferred trade**: the application opens the user's own Claude Code | the platform's terms allow it and a user asks for it |
@@ -12732,11 +12738,11 @@ trigger of §8 fired.
 | What | Count |
 |---|---|
 | Decisions added | **13** (D122 to D134) |
-| Questions added | **14** (Q186 to Q199); Q198 closed the same day by D134. The first six are the open questions of ADR-0009 |
+| Questions added | **14** (Q186 to Q199); Q198 closed the same day by D134; half of the older Q42 closed by the coordinator. The first six are the open questions of ADR-0009 |
 | Milestones added | **21** (M152 to M172, in new §5.21, §5.22 and §5.23), all `target: unassigned` |
 | Requirements | 65 in force in `delivery-cycle.md`; 5 added to `design-and-craft.md` (REQ-CRAFT-048, -130 to -133); 38 for the application, on its branch |
 | Boxes | **131** added: 84 in §5.21, 38 in §5.22, 5 in §5.23, 1 on M25, 2 on M96, 1 on M148. §5 goes from 863 to 994, with 87 ticked as before |
-| Risks, triggers, weaknesses | R62 to R69; T36 to T41; W-97 to W-100 |
+| Risks, triggers, weaknesses | R62 to R69; T36 to T42; W-97 to W-100 |
 | Plugins | none added: the home of the cycle is Q191 |
 | Moved out of §9 | REQ-ECCS-029, to M148 (D130) |
 
@@ -12773,7 +12779,8 @@ released early, marked as experimental, without fixing any format. The coordinat
 **Corrected after an independent review.** The first text of this revision was reviewed on the same day by an agent that had written none
 of it. It gave D133 words the maintainer had not said, let the cycle be released with its real tests open, had no rule on where
 the slices meet, and had *Script* boxes that could pass with no test. Those are corrected above, with the claims of ADR-0009 on the
-token of its step and on forged entries.
+token of its step and on forged entries. The corrections add 9 boxes: 1 to M152, 1 to M154, 3 to M155, 2 to M156, 1 to M157, 1 to
+M158 and 1 to M170, less 1 merged in M162. T2 does not fire: only M152 had started, on a branch, and it goes from 10 boxes to 11.
 
 **A decision that came late.** The interface in React Native (D133) was decided when a first version of the application already
 existed without it. That version is kept as the shell; its screens are written again, and M165 is proved on the new ones.
