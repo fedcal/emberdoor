@@ -1,5 +1,5 @@
 /**
- * Where each entry of plugins/foundry-core/data/stack-lifecycle.json comes from, and how its page is
+ * Where each entry of plugins/emberdoor-core/data/stack-lifecycle.json comes from, and how its page is
  * read (ROADMAP M44). Every source is the vendor's own page or feed. A third-party aggregator is never
  * used: it would be quicker, and nobody could check it against the vendor.
  *

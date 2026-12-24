@@ -1,54 +1,54 @@
 ---
 title: Limiti
-description: "Cosa fanno rispettare i gate di Foundry, cosa non vedono, i modi noti per aggirarli e cosa Foundry non è. Leggila prima di fare affidamento su un gate."
+description: "Cosa fanno rispettare i gate di Emberdoor, cosa non vedono, i modi noti per aggirarli e cosa Emberdoor non è. Leggila prima di fare affidamento su un gate."
 sidebar:
   order: 5
 last_reviewed: "2026-12-24"
 ---
 
-Foundry applica un insieme fisso di regole tramite gli hook di Claude Code. Questa pagina dice dove
+Emberdoor applica un insieme fisso di regole tramite gli hook di Claude Code. Questa pagina dice dove
 quelle regole si fermano. L'elenco delle classi di aggiramento è stato rivisto l'ultima volta il
 2026-12-05; le correzioni di sicurezza dei commit `fdbe3cf`, `c1ea8c2` e `e42bd85` di quel giorno
 mostrano che la superficie si sta ancora chiudendo.
 
 ## Quali regole sono applicate
 
-Foundry fa rispettare i propri gate: il gate sulle dichiarazioni di completamento, le regole sui
+Emberdoor fa rispettare i propri gate: il gate sulle dichiarazioni di completamento, le regole sui
 comandi distruttivi, i rilevatori di segreti, l'escalation sui percorsi protetti, il budget di
 risposta dei subagenti e la validazione dei contratti in `blackboard_write`. Non trasforma testo
 arbitrario del tuo `CLAUDE.md`, di una skill o di un file di regole in una regola applicata. Pochi
 gate sono configurabili (`protectedPaths`, `connectors.toolClasses` e gli override); gli altri sono
-fissi. I [Gate](/foundry/it/concepts/gates/) li elencano tutti.
+fissi. I [Gate](/it/concepts/gates/) li elencano tutti.
 
 ## Ogni regola, il suo interruttore e la sua deroga
 
 <!-- gen:gates:start -->
 
-Generata dalle pagine sotto [Gate](/foundry/it/reference/gates/). Una regola con un id di deroga accetta una voce a scadenza in `.foundry/overrides.json`; una regola "nessuno" no. Le regole Bash (9) sono `foundry-config-write`, `rm-recursive-force`, `git-push-force`, `git-reset-hard-remote`, `git-clean-force`, `db-drop`, `chmod-777`, `curl-pipe-shell` e `history-rewrite`.
+Generata dalle pagine sotto [Gate](/it/reference/gates/). Una regola con un id di deroga accetta una voce a scadenza in `.emberdoor/overrides.json`; una regola "nessuno" no. Le regole Bash (9) sono `emberdoor-config-write`, `rm-recursive-force`, `git-push-force`, `git-reset-hard-remote`, `git-clean-force`, `db-drop`, `chmod-777`, `curl-pipe-shell` e `history-rewrite`.
 
 | Regola | Script hook | Decisione | Deroga | Interruttore |
 |---|---|---|---|---|
-| [`chmod-777`](/foundry/it/reference/gates/chmod-777/) | `guard-bash.mjs` | deny; con `warn` ask (comando iniettato da una skill: deny) | `overrides.json` | `enforcement: "off"` |
-| [`command-too-long`](/foundry/it/reference/gates/command-too-long/) | `guard-bash.mjs` | deny | nessuno | `enforcement: "off"` |
-| [`connector`](/foundry/it/reference/gates/connector/) | `connector-gate.mjs` | ask con `gate` e con `warn`; deny con `scale: enterprise` senza approvatore | nessuno | `connectors.gate: false` |
-| [`curl-pipe-shell`](/foundry/it/reference/gates/curl-pipe-shell/) | `guard-bash.mjs` | deny; con `warn` ask (comando iniettato da una skill: deny) | `overrides.json` | `enforcement: "off"` |
-| [`db-drop`](/foundry/it/reference/gates/db-drop/) | `guard-bash.mjs` | deny; con `warn` ask (comando iniettato da una skill: deny) | `overrides.json` | `enforcement: "off"` |
-| [`foundry-config`](/foundry/it/reference/gates/foundry-config/) | `guard-write.mjs` | ask con `gate` e con `warn` | nessuno | `enforcement: "off"` |
-| [`foundry-config-write`](/foundry/it/reference/gates/foundry-config-write/) | `guard-bash.mjs` | deny; con `warn` ask (comando iniettato da una skill: deny) | nessuno | `enforcement: "off"` |
-| [`git-clean-force`](/foundry/it/reference/gates/git-clean-force/) | `guard-bash.mjs` | deny; con `warn` ask (comando iniettato da una skill: deny) | `overrides.json` | `enforcement: "off"` |
-| [`git-push-force`](/foundry/it/reference/gates/git-push-force/) | `guard-bash.mjs` | deny; con `warn` ask (comando iniettato da una skill: deny) | `overrides.json` | `enforcement: "off"` |
-| [`git-reset-hard-remote`](/foundry/it/reference/gates/git-reset-hard-remote/) | `guard-bash.mjs` | deny; con `warn` ask (comando iniettato da una skill: deny) | `overrides.json` | `enforcement: "off"` |
-| [`history-rewrite`](/foundry/it/reference/gates/history-rewrite/) | `guard-bash.mjs` | deny; con `warn` ask (comando iniettato da una skill: deny) | `overrides.json` | `enforcement: "off"` |
-| [`protected-path`](/foundry/it/reference/gates/protected-path/) | `guard-write.mjs`, `guard-bash.mjs` | ask con `gate` e con `warn` | `overrides.json` | `protectedPaths: []` |
-| [`read-before-write`](/foundry/it/reference/gates/read-before-write/) | `guard-write.mjs` | ask con `gate` e con `warn` | `overrides.json` | `readBeforeWrite: false` |
-| [`rm-recursive-force`](/foundry/it/reference/gates/rm-recursive-force/) | `guard-bash.mjs` | deny; con `warn` ask (comando iniettato da una skill: deny) | `overrides.json` | `enforcement: "off"` |
-| [`second-state-folder`](/foundry/it/reference/gates/second-state-folder/) | `guard-write.mjs`, `guard-bash.mjs` | deny | nessuno | `enforcement: "off"` |
-| [`secrets`](/foundry/it/reference/gates/secrets/) | `guard-write.mjs`, `guard-bash.mjs` | deny con `gate` e con `warn` | nessuno | `secretScan: false` |
-| [`skill-shell-command`](/foundry/it/reference/gates/skill-shell-command/) | `guard-bash.mjs` | deny con `gate` e con `warn` | `overrides.json` | `enforcement: "off"` |
-| [`strike-check`](/foundry/it/reference/gates/strike-check/) | `strike-check.mjs` | secondo `lateralStrike`: `block` blocca, `warn` aggiunge contesto | nessuno | `lateralStrike: "off"` (default) |
-| [`subagent-firewall`](/foundry/it/reference/gates/subagent-firewall/) | `subagent-firewall.mjs` | block con `gate` e con `warn` | nessuno | `enforcement: "off"` |
-| [`unreadable-input`](/foundry/it/reference/gates/unreadable-input/) | `guard-bash.mjs`, `guard-write.mjs`, `connector-gate.mjs` | deny con `gate` e con `warn` | nessuno | `enforcement: "off"` |
-| [`verify-before-claiming`](/foundry/it/reference/gates/verify-before-claiming/) | `stop-verify.mjs` | block con `gate` e con `warn` | nessuno | `verifyOnStop: false` |
+| [`chmod-777`](/it/reference/gates/chmod-777/) | `guard-bash.mjs` | deny; con `warn` ask (comando iniettato da una skill: deny) | `overrides.json` | `enforcement: "off"` |
+| [`command-too-long`](/it/reference/gates/command-too-long/) | `guard-bash.mjs` | deny | nessuno | `enforcement: "off"` |
+| [`connector`](/it/reference/gates/connector/) | `connector-gate.mjs` | ask con `gate` e con `warn`; deny con `scale: enterprise` senza approvatore | nessuno | `connectors.gate: false` |
+| [`curl-pipe-shell`](/it/reference/gates/curl-pipe-shell/) | `guard-bash.mjs` | deny; con `warn` ask (comando iniettato da una skill: deny) | `overrides.json` | `enforcement: "off"` |
+| [`db-drop`](/it/reference/gates/db-drop/) | `guard-bash.mjs` | deny; con `warn` ask (comando iniettato da una skill: deny) | `overrides.json` | `enforcement: "off"` |
+| [`emberdoor-config`](/it/reference/gates/emberdoor-config/) | `guard-write.mjs` | ask con `gate` e con `warn` | nessuno | `enforcement: "off"` |
+| [`emberdoor-config-write`](/it/reference/gates/emberdoor-config-write/) | `guard-bash.mjs` | deny; con `warn` ask (comando iniettato da una skill: deny) | nessuno | `enforcement: "off"` |
+| [`git-clean-force`](/it/reference/gates/git-clean-force/) | `guard-bash.mjs` | deny; con `warn` ask (comando iniettato da una skill: deny) | `overrides.json` | `enforcement: "off"` |
+| [`git-push-force`](/it/reference/gates/git-push-force/) | `guard-bash.mjs` | deny; con `warn` ask (comando iniettato da una skill: deny) | `overrides.json` | `enforcement: "off"` |
+| [`git-reset-hard-remote`](/it/reference/gates/git-reset-hard-remote/) | `guard-bash.mjs` | deny; con `warn` ask (comando iniettato da una skill: deny) | `overrides.json` | `enforcement: "off"` |
+| [`history-rewrite`](/it/reference/gates/history-rewrite/) | `guard-bash.mjs` | deny; con `warn` ask (comando iniettato da una skill: deny) | `overrides.json` | `enforcement: "off"` |
+| [`protected-path`](/it/reference/gates/protected-path/) | `guard-write.mjs`, `guard-bash.mjs` | ask con `gate` e con `warn` | `overrides.json` | `protectedPaths: []` |
+| [`read-before-write`](/it/reference/gates/read-before-write/) | `guard-write.mjs` | ask con `gate` e con `warn` | `overrides.json` | `readBeforeWrite: false` |
+| [`rm-recursive-force`](/it/reference/gates/rm-recursive-force/) | `guard-bash.mjs` | deny; con `warn` ask (comando iniettato da una skill: deny) | `overrides.json` | `enforcement: "off"` |
+| [`second-state-folder`](/it/reference/gates/second-state-folder/) | `guard-write.mjs`, `guard-bash.mjs` | deny | nessuno | `enforcement: "off"` |
+| [`secrets`](/it/reference/gates/secrets/) | `guard-write.mjs`, `guard-bash.mjs` | deny con `gate` e con `warn` | nessuno | `secretScan: false` |
+| [`skill-shell-command`](/it/reference/gates/skill-shell-command/) | `guard-bash.mjs` | deny con `gate` e con `warn` | `overrides.json` | `enforcement: "off"` |
+| [`strike-check`](/it/reference/gates/strike-check/) | `strike-check.mjs` | secondo `lateralStrike`: `block` blocca, `warn` aggiunge contesto | nessuno | `lateralStrike: "off"` (default) |
+| [`subagent-firewall`](/it/reference/gates/subagent-firewall/) | `subagent-firewall.mjs` | block con `gate` e con `warn` | nessuno | `enforcement: "off"` |
+| [`unreadable-input`](/it/reference/gates/unreadable-input/) | `guard-bash.mjs`, `guard-write.mjs`, `connector-gate.mjs` | deny con `gate` e con `warn` | nessuno | `enforcement: "off"` |
+| [`verify-before-claiming`](/it/reference/gates/verify-before-claiming/) | `stop-verify.mjs` | block con `gate` e con `warn` | nessuno | `verifyOnStop: false` |
 
 <!-- gen:gates:end -->
 
@@ -67,14 +67,14 @@ Legge le ultime 400 righe della trascrizione, si astiene se la trascrizione non 
 
 ## Quando un hook non riesce a girare
 
-Quattro registrazioni `PreToolUse` e le due `PreSkillShellCommand` in `hooks.json` del kernel, e il gate sulle affermazioni di `foundry-growth`, portano `"onFailure": "block"`: matcher `Bash`, `PowerShell`, `Write|Edit|NotebookEdit` e `mcp__.*` su `PreToolUse`, e `Bash` e `PowerShell` su `PreSkillShellCommand`. Se uno di questi hook va in crash o in timeout, Claude Code blocca la chiamata. Gli altri hook (`Stop`, `SubagentStop`, `PostToolUse`, `UserPromptSubmit`, `SessionStart`) non hanno `onFailure`, quindi un crash lì lascia passare l'azione.
+Quattro registrazioni `PreToolUse` e le due `PreSkillShellCommand` in `hooks.json` del kernel, e il gate sulle affermazioni di `emberdoor-growth`, portano `"onFailure": "block"`: matcher `Bash`, `PowerShell`, `Write|Edit|NotebookEdit` e `mcp__.*` su `PreToolUse`, e `Bash` e `PowerShell` su `PreSkillShellCommand`. Se uno di questi hook va in crash o in timeout, Claude Code blocca la chiamata. Gli altri hook (`Stop`, `SubagentStop`, `PostToolUse`, `UserPromptSubmit`, `SessionStart`) non hanno `onFailure`, quindi un crash lì lascia passare l'azione.
 
 ## Scritture di file tramite la shell: che cosa è giudicato e che cosa no
 
 Le modalità auto e bypassPermissions di Claude Code instradano molte modifiche tramite Bash
 ([anthropics/claude-code#89251](https://github.com/anthropics/claude-code/issues/89251), aperta),
 dove un hook sugli strumenti Write ed Edit non scatta mai. Dalla milestone M82 della
-[roadmap](https://github.com/fedcal/foundry/blob/main/ROADMAP.md), i controlli sui segreti e sui
+[roadmap](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md), i controlli sui segreti e sui
 percorsi protetti giudicano anche una scrittura da shell **quando la destinazione e il contenuto si
 leggono dalla stringa del comando**: una redirezione, `tee`, `sed -i`, `perl -i`, `cp`, `mv`,
 `install`, `dd of=`, un heredoc, `echo` o `printf`, con `cd`, virgolette e glob risolti, e i cmdlet
@@ -98,7 +98,7 @@ Non è giudicata quando la stringa del comando non dice che cosa viene scritto:
 - **Forme PowerShell** diverse dai cmdlet di scrittura e dalle redirezioni, come
   `[IO.File]::WriteAllText(…)` o `Invoke-WebRequest -OutFile`.
 
-I [Gate](/foundry/it/concepts/gates/) elencano tutte le 36 forme residue del corpus. La regola
+I [Gate](/it/concepts/gates/) elencano tutte le 36 forme residue del corpus. La regola
 read-before-write non si applica alle scritture da shell.
 
 ## Classi di aggiramento note
@@ -113,18 +113,18 @@ Ogni limite indica dove il comportamento è documentato.
   (`cat > notes.md <<'EOF'`) non è letto come comandi, purché ogni altro comando della stessa
   chiamata sia uno che non può eseguire testo o un file; un heredoc passato a una shell o a
   qualunque altro programma, mandato in pipe o scritto in uno script che la stessa chiamata
-  esegue, è giudicato per intero. [rm-recursive-force](/foundry/it/reference/gates/rm-recursive-force/)
-  indica le condizioni esatte. Vedi i [Gate](/foundry/it/concepts/gates/).
-- **La regola sulle impostazioni di Foundry è una protezione, non un muro.** Un comando di shell che nomina
-  `.foundry/config.json`, `overrides.json` o `approvals.json` passa solo quando il gate può provare che si
+  esegue, è giudicato per intero. [rm-recursive-force](/it/reference/gates/rm-recursive-force/)
+  indica le condizioni esatte. Vedi i [Gate](/it/concepts/gates/).
+- **La regola sulle impostazioni di Emberdoor è una protezione, non un muro.** Un comando di shell che nomina
+  `.emberdoor/config.json`, `overrides.json` o `approvals.json` passa solo quando il gate può provare che si
   limita a leggerli, quindi rifiuta anche alcuni comandi innocui. Non vede uno script che li scrive senza
   nominarli nella riga di comando, né un comando git che riscrive l'intero progetto. **Non vede nemmeno un
   nome di file che il comando compone da più pezzi**, tranne quando i pezzi sono valori semplici dati
   nello stesso comando. Attraverso un link simbolico con un altro nome rifiuta i modi consueti di scrivere e non vede
-  quelli più rari; un hard link vale come il file stesso. Vedi [foundry-config-write](/foundry/it/reference/gates/foundry-config-write/).
-- **Comandi iniettati dalle skill.** I comandi che una skill inietta al caricamento girano senza gate su Claude Code precedente alla 2.1.332. Dalla 2.1.332, `hooks.json` registra `PreSkillShellCommand` con un matcher `Bash` e uno `PowerShell`, e `PreToolUse` con `Bash|Monitor` e `PowerShell`, tutti con `guard-bash.mjs`. Un comando eseguito dallo strumento PowerShell è giudicato dalle stesse nove regole Bash. Vedi [Hook](/foundry/it/reference/hooks/).
-- **Code Mode.** Con il Code Mode sperimentale di Claude Code, Claude scrive del JavaScript che chiama gli strumenti. La sua documentazione dice che gli hook girano per ognuna di quelle chiamate, quindi i gate le leggono; Foundry non lo ha provato, e nessun gate legge il JavaScript stesso. Vedi [Hook](/foundry/it/reference/hooks/).
-- **Un Claude Code più vecchio viene segnalato, non corretto.** Foundry non può far eseguire una protezione a una versione vecchia. Te lo dice: `foundry doctor` stampa `protection INACTIVE on Claude Code <versione>` ed esce con 1, e l'hook session-start nomina la lacuna una volta per sessione. Per impostazione predefinita si limita a dirlo (`runtime.unsupported: "warn"`); nega le chiamate solo con `"block"`. La versione è letta da `AI_AGENT`, una variabile che Claude Code imposta ma non documenta, misurata in un hook solo sulla 2.1.339, e altrimenti da `claude --version`, che è il `claude` nel PATH e può non essere la sessione in esecuzione. Quando nessuna delle due risponde il risultato è could-not-measure, non una lacuna con un nome. Tra la 2.1.332 e la 2.1.336 `foundry doctor` esce con 2, perché il comportamento di `ask` in headless è stato misurato solo sulla 2.1.337. Vedi [Compatibilità](/foundry/it/reference/compatibility/#il-preflight).
+  quelli più rari; un hard link vale come il file stesso. Vedi [emberdoor-config-write](/it/reference/gates/emberdoor-config-write/).
+- **Comandi iniettati dalle skill.** I comandi che una skill inietta al caricamento girano senza gate su Claude Code precedente alla 2.1.332. Dalla 2.1.332, `hooks.json` registra `PreSkillShellCommand` con un matcher `Bash` e uno `PowerShell`, e `PreToolUse` con `Bash|Monitor` e `PowerShell`, tutti con `guard-bash.mjs`. Un comando eseguito dallo strumento PowerShell è giudicato dalle stesse nove regole Bash. Vedi [Hook](/it/reference/hooks/).
+- **Code Mode.** Con il Code Mode sperimentale di Claude Code, Claude scrive del JavaScript che chiama gli strumenti. La sua documentazione dice che gli hook girano per ognuna di quelle chiamate, quindi i gate le leggono; Emberdoor non lo ha provato, e nessun gate legge il JavaScript stesso. Vedi [Hook](/it/reference/hooks/).
+- **Un Claude Code più vecchio viene segnalato, non corretto.** Emberdoor non può far eseguire una protezione a una versione vecchia. Te lo dice: `emberdoor doctor` stampa `protection INACTIVE on Claude Code <versione>` ed esce con 1, e l'hook session-start nomina la lacuna una volta per sessione. Per impostazione predefinita si limita a dirlo (`runtime.unsupported: "warn"`); nega le chiamate solo con `"block"`. La versione è letta da `AI_AGENT`, una variabile che Claude Code imposta ma non documenta, misurata in un hook solo sulla 2.1.339, e altrimenti da `claude --version`, che è il `claude` nel PATH e può non essere la sessione in esecuzione. Quando nessuna delle due risponde il risultato è could-not-measure, non una lacuna con un nome. Tra la 2.1.332 e la 2.1.336 `emberdoor doctor` esce con 2, perché il comportamento di `ask` in headless è stato misurato solo sulla 2.1.337. Vedi [Compatibilità](/it/reference/compatibility/#il-preflight).
 - **Un comando in background può passare per finito.** Claude Code sposta un comando in background quando
   raggiunge il timeout, quando lo chiedi tu o per consegnare un messaggio, e il risultato non riporta errori.
   Il gate sulle dichiarazioni di completamento accetta quell'esecuzione di test come se fosse riuscita: il
@@ -134,42 +134,42 @@ Ogni limite indica dove il comportamento è documentato.
   frasi, quindi un semplice «Done.» passa. Accetta qualsiasi comando di test, build o lint che nel
   turno non abbia restituito un errore, quindi un lint riuscito lo soddisfa. Legge al massimo le
   ultime 400 righe del trascritto e si astiene quando il trascritto non è leggibile. Non può sapere
-  se i test eseguiti coprono la modifica. Vedi i [Gate](/foundry/it/concepts/gates/).
+  se i test eseguiti coprono la modifica. Vedi i [Gate](/it/concepts/gates/).
 - **Il gate sui segreti copre dieci formati: `aws-access-key`, `aws-secret-key`, `github-token`, `anthropic-key`, `openai-key`, `stripe-key`, `slack-token`, `private-key`, `jwt` e `connection-string`.** I file che finiscono in `.example`, `.sample` o
   `.template` sono saltati, tre valori di documentazione AWS sono ammessi e `secretScan: false`
   spegne tutti i rilevatori. Un segreto in un altro formato passa.
-- **I gate si possono disattivare, per scelta.** `enforcement: off` e `.foundry/overrides.json`
+- **I gate si possono disattivare, per scelta.** `enforcement: off` e `.emberdoor/overrides.json`
   esistono apposta. Un utente che spegne i propri gate è un comportamento documentato.
 - **Se `node` non parte, ogni chiamata sottoposta a gate viene bloccata.** I gate eseguono `node`
-  dal tuo `PATH`. Gli [Hook](/foundry/it/reference/hooks/) descrivono il ripristino.
-- **È Claude Code a scegliere quale `node` avvia gli hook e il server MCP.** Foundry scrive `node`, e
-  il sistema lo trova dal `PATH`; Windows può guardare prima nella cartella corrente. Foundry non può
-  cambiarlo. `foundry doctor` nomina un `node` che appartiene al progetto, senza avviarlo.
+  dal tuo `PATH`. Gli [Hook](/it/reference/hooks/) descrivono il ripristino.
+- **È Claude Code a scegliere quale `node` avvia gli hook e il server MCP.** Emberdoor scrive `node`, e
+  il sistema lo trova dal `PATH`; Windows può guardare prima nella cartella corrente. Emberdoor non può
+  cambiarlo. `emberdoor doctor` nomina un `node` che appartiene al progetto, senza avviarlo.
 - **git obbedisce alla configurazione dentro il progetto.** Un progetto ricevuto come archivio può
   portare un `.git/config` che nomina dei programmi, e git li avvia con comandi comuni come `git status`.
-  Le chiamate a git di Foundry non ne avviano nessuno: per questo l'avvio della sessione non conta i
+  Le chiamate a git di Emberdoor non ne avviano nessuno: per questo l'avvio della sessione non conta i
   file modificati. Un comando git lanciato da te o dal modello non è protetto: **i gate non
   vedono un programma nominato nelle impostazioni di git**, né che quel comando lo avvia.
-- **I collegamenti sono controllati appena prima di scrivere.** Foundry non scrive attraverso un
-  collegamento che un progetto [porta con sé](/foundry/it/reference/cli/#collegamenti-in-un-progetto).
+- **I collegamenti sono controllati appena prima di scrivere.** Emberdoor non scrive attraverso un
+  collegamento che un progetto [porta con sé](/it/reference/cli/#collegamenti-in-un-progetto).
   Un programma già in esecuzione con il tuo utente potrebbe ancora scambiare una cartella con un
   collegamento nell'istante tra il controllo e la scrittura.
-- **Un programma è del progetto in base alla cartella in cui si trova.** Foundry non avvia un `git` o un
-  `claude` preso dalla cartella corrente, o da una cartella superiore che contiene `.git` o `.foundry`. In
+- **Un programma è del progetto in base alla cartella in cui si trova.** Emberdoor non avvia un `git` o un
+  `claude` preso dalla cartella corrente, o da una cartella superiore che contiene `.git` o `.emberdoor`. In
   un progetto senza nessuna delle due, aperto da una sottocartella, una cartella accanto non viene
   riconosciuta. La tua cartella home qui non conta mai come progetto, nemmeno sotto git, perché ciò che vi
-  è installato è tuo. Se la tua cartella home è proprio il progetto, Foundry può quindi avviare un `git`
+  è installato è tuo. Se la tua cartella home è proprio il progetto, Emberdoor può quindi avviare un `git`
   o un `claude` che si trova lì.
 - **Processi figli.** Un processo avviato da un comando può scrivere file che nessun hook vede. Per il gate `node build.js` è un solo comando, anche se lo script chiama `fs.rmSync` su un albero di directory.
 
 Gli hook sono una cintura di sicurezza, non una sandbox. Se ti serve isolamento, esegui Claude Code
 in un container o in una macchina virtuale.
 
-## Che cosa Foundry non è
+## Che cosa Emberdoor non è
 
 - **Non è una sandbox.** Vedi le classi di aggiramento qui sopra.
 - **Non è una misura di lavoro migliore.** La valutazione dei risultati è progettata e non è stata
-  eseguita. Questo sito non afferma che Foundry dia risultati migliori, più rapidi o più sicuri.
+  eseguita. Questo sito non afferma che Emberdoor dia risultati migliori, più rapidi o più sicuri.
 - **Non è multi-harness.** Funziona solo con Claude Code. Per Cursor, Codex o Gemini CLI usa uno
   strumento fatto per loro.
 - **Non è una libreria di prompt.** Per un catalogo ampio da cui copiare, ECC è più grande.

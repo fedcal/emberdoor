@@ -1,12 +1,12 @@
 ---
-title: foundry-ops
+title: emberdoor-ops
 description: Pipeline GitHub Actions, container, Kubernetes, Terraform/OpenTofu, target cloud e PaaS, release engineering.
 sidebar:
   order: 5
 last_reviewed: "2026-12-08"
 ---
 
-`foundry-ops` copre tutto ciò che sta fra il merge di un commit e un sistema in esecuzione: la pipeline,
+`emberdoor-ops` copre tutto ciò che sta fra il merge di un commit e un sistema in esecuzione: la pipeline,
 l'immagine, il cluster, il codice dell'infrastruttura, il target di deployment e il treno dei
 rilasci.
 
@@ -16,12 +16,12 @@ elenca), perché scrivono file mentre altri agenti potrebbero a loro volta scriv
 ## Abilitarlo
 
 <!-- gen:enable:start -->
-Installalo e abilitalo con le tre righe qui sotto. Il plugin ha `defaultEnabled: false`: finché non esegui `/plugin enable` non carica nulla, e dipende da `foundry-core`, che l'installazione porta con sé. Poi riavvia Claude Code o esegui `/reload-plugins`.
+Installalo e abilitalo con le tre righe qui sotto. Il plugin ha `defaultEnabled: false`: finché non esegui `/plugin enable` non carica nulla, e dipende da `emberdoor-core`, che l'installazione porta con sé. Poi riavvia Claude Code o esegui `/reload-plugins`.
 
 ```text title="Prompt di Claude Code"
-/plugin marketplace add fedcal/foundry
-/plugin install foundry-ops@foundry
-/plugin enable foundry-ops@foundry
+/plugin marketplace add fedcal/emberdoor
+/plugin install emberdoor-ops@emberdoor
+/plugin enable emberdoor-ops@emberdoor
 ```
 <!-- gen:enable:end -->
 
@@ -41,9 +41,9 @@ Installalo e abilitalo con le tre righe qui sotto. Il plugin ha `defaultEnabled:
 
 - Non installarlo per "avere Kubernetes". `cloud-architect` esiste anche per dissuaderti da
   Kubernetes quando un target PaaS basta; installare questo plugin non ti impegna a un cluster.
-- Non decide l'architettura applicativa — quello è `foundry-dev`.
+- Non decide l'architettura applicativa — quello è `emberdoor-dev`.
 - Non fissa gli SLO e non progetta gli allarmi. Lo fanno `sre-planner` e `observability-engineer`
-  in `foundry-quality`.
+  in `emberdoor-quality`.
 
 ## Agenti
 
@@ -59,12 +59,12 @@ Installalo e abilitalo con le tre righe qui sotto. Il plugin ha `defaultEnabled:
 
 | Agente | Quando usarlo | Scrive |
 |---|---|---|
-| `cloud-architect` | Use before building infrastructure, when a team assumes Kubernetes by default, when comparing managed services, or when someone needs the cost shape and the exit cost of a choice stated honestly. | `adr.v1` → `.foundry/blackboard/<wave>/cloud-architect.json` |
-| `container-engineer` | Use when a Dockerfile is missing, when images are large or slow to build, when a scanner reports vulnerabilities and nobody knows which ones matter, when a container runs as root, or when a service ignores SIGTERM and drops connections on redeploy. | `review.v1` → `.foundry/blackboard/<wave>/container-engineer.json` |
-| `iac-engineer` | Use when infrastructure code needs module boundaries, remote state and locking, environment separation without copy-paste, drift detection, plan review discipline, policy-as-code, or when deciding which apply operations are safe to automate and which must never be. | `risk.v1` → `.foundry/blackboard/<wave>/iac-engineer.json` |
-| `kubernetes-engineer` | Use when sizing requests and limits, when pods are OOMKilled or CPU-throttled, when probes cause restart storms or 502s during deploys, when node drains hang, when choosing between rolling update, blue-green and canary, or when a rollback needs to be designed and rehearsed. | `adr.v1` → `.foundry/blackboard/<wave>/kubernetes-engineer.json` |
-| `pipeline-engineer` | Use when a repository has no CI, when PR feedback is slow, when the workflow uses long-lived cloud secrets or unpinned third-party actions, or when build artefacts and SBOMs need to be published and attested. | `plan.v1` → `.foundry/blackboard/<wave>/pipeline-engineer.json` |
-| `release-engineer` | Use for version decisions under SemVer, conventional-commit changelogs, tagging, promoting a single artefact across environments by digest, using feature flags to decouple deploy from release, and coordinating a multi-service release with version-skew handling. | `handoff.v1` → `.foundry/blackboard/<wave>/release-engineer.json` |
+| `cloud-architect` | Use before building infrastructure, when a team assumes Kubernetes by default, when comparing managed services, or when someone needs the cost shape and the exit cost of a choice stated honestly. | `adr.v1` → `.emberdoor/blackboard/<wave>/cloud-architect.json` |
+| `container-engineer` | Use when a Dockerfile is missing, when images are large or slow to build, when a scanner reports vulnerabilities and nobody knows which ones matter, when a container runs as root, or when a service ignores SIGTERM and drops connections on redeploy. | `review.v1` → `.emberdoor/blackboard/<wave>/container-engineer.json` |
+| `iac-engineer` | Use when infrastructure code needs module boundaries, remote state and locking, environment separation without copy-paste, drift detection, plan review discipline, policy-as-code, or when deciding which apply operations are safe to automate and which must never be. | `risk.v1` → `.emberdoor/blackboard/<wave>/iac-engineer.json` |
+| `kubernetes-engineer` | Use when sizing requests and limits, when pods are OOMKilled or CPU-throttled, when probes cause restart storms or 502s during deploys, when node drains hang, when choosing between rolling update, blue-green and canary, or when a rollback needs to be designed and rehearsed. | `adr.v1` → `.emberdoor/blackboard/<wave>/kubernetes-engineer.json` |
+| `pipeline-engineer` | Use when a repository has no CI, when PR feedback is slow, when the workflow uses long-lived cloud secrets or unpinned third-party actions, or when build artefacts and SBOMs need to be published and attested. | `plan.v1` → `.emberdoor/blackboard/<wave>/pipeline-engineer.json` |
+| `release-engineer` | Use for version decisions under SemVer, conventional-commit changelogs, tagging, promoting a single artefact across environments by digest, using feature flags to decouple deploy from release, and coordinating a multi-service release with version-skew handling. | `handoff.v1` → `.emberdoor/blackboard/<wave>/release-engineer.json` |
 <!-- gen:agents:end -->
 
 ## Skill
@@ -72,16 +72,16 @@ Installalo e abilitalo con le tre righe qui sotto. Il plugin ha `defaultEnabled:
 <!-- gen:skills:start -->
 | Skill | Invocazione | Esempio |
 |---|---|---|
-| `containerise` | `/foundry-ops:containerise [--stack node\|angular\|java\|python] [--registry <host>] [--no-compose]` | `/foundry-ops:containerise --stack node --registry ghcr.io` |
-| `deploy-strategy` | `/foundry-ops:deploy-strategy [service] [--strategy rolling\|blue-green\|canary] [--dry-run]` | `/foundry-ops:deploy-strategy orders-service --strategy canary --dry-run` |
-| `provision-environment` | `/foundry-ops:provision-environment [env-name] [--cloud aws\|azure\|gcp] [--layer network\|data\|platform\|apps] [--plan-only]` | `/foundry-ops:provision-environment staging --cloud aws --layer network --plan-only` |
-| `release` | `/foundry-ops:release [--bump auto\|major\|minor\|patch] [--promote <env>] [--dry-run]` | `/foundry-ops:release --bump auto --promote staging --dry-run` |
-| `scaffold-pipeline` | `/foundry-ops:scaffold-pipeline [--type node\|angular\|maven\|gradle\|container] [--deploy k8s\|paas\|none] [--dry-run]` | `/foundry-ops:scaffold-pipeline --type node --deploy none --dry-run` |
+| `containerise` | `/emberdoor-ops:containerise [--stack node\|angular\|java\|python] [--registry <host>] [--no-compose]` | `/emberdoor-ops:containerise --stack node --registry ghcr.io` |
+| `deploy-strategy` | `/emberdoor-ops:deploy-strategy [service] [--strategy rolling\|blue-green\|canary] [--dry-run]` | `/emberdoor-ops:deploy-strategy orders-service --strategy canary --dry-run` |
+| `provision-environment` | `/emberdoor-ops:provision-environment [env-name] [--cloud aws\|azure\|gcp] [--layer network\|data\|platform\|apps] [--plan-only]` | `/emberdoor-ops:provision-environment staging --cloud aws --layer network --plan-only` |
+| `release` | `/emberdoor-ops:release [--bump auto\|major\|minor\|patch] [--promote <env>] [--dry-run]` | `/emberdoor-ops:release --bump auto --promote staging --dry-run` |
+| `scaffold-pipeline` | `/emberdoor-ops:scaffold-pipeline [--type node\|angular\|maven\|gradle\|container] [--deploy k8s\|paas\|none] [--dry-run]` | `/emberdoor-ops:scaffold-pipeline --type node --deploy none --dry-run` |
 
 | Skill | Quando usarlo | Input → output |
 |---|---|---|
 | `containerise` | Use when a project needs its first container, when an image is oversized or slow to build, when it runs as root, or when SIGTERM handling and local dev parity need fixing. | repository -> Dockerfile + .dockerignore + compose.dev.yaml + review.v1 |
-| `deploy-strategy` | Use before the first production deploy, after a bad rollout, when adopting progressive delivery, or when nobody can state how a rollback happens. | service + measurements -> manifests + .foundry/runbooks/rollback-<service>.md + adr.v1 |
+| `deploy-strategy` | Use before the first production deploy, after a bad rollout, when adopting progressive delivery, or when nobody can state how a rollback happens. | service + measurements -> manifests + .emberdoor/runbooks/rollback-<service>.md + adr.v1 |
 | `provision-environment` | Use when adding staging or production, splitting a shared account, moving from local state to remote, or replacing long-lived cloud keys with OIDC federation. | environment request -> IaC root module + backend + identity + risk.v1 |
 | `release` | Use when cutting a release, promoting a build between environments, or coordinating a multi-service release with version skew. | commit range -> version + CHANGELOG + tag + artefacts + handoff.v1 |
 | `scaffold-pipeline` | Use when a repository has no CI, when CI covers only tests, or when an existing pipeline needs OIDC, SHA-pinned actions and least-privilege permissions. | repository -> .github/workflows/*.yml + plan.v1 |
@@ -155,13 +155,13 @@ Mai eseguito su GitHub.
 
 ## Interazione con gli hook di guardia
 
-`foundry-core` trasforma la scrittura su un percorso protetto in una richiesta di conferma
+`emberdoor-core` trasforma la scrittura su un percorso protetto in una richiesta di conferma
 (`PreToolUse`, `ask`). I default che contano qui sono `.github/workflows/**`, `**/*.lock`,
 `package-lock.json` e `db/migrations/**`; l'elenco completo è nel
-[riferimento della configurazione](/foundry/it/reference/configuration/). Se `scaffold-pipeline`
+[riferimento della configurazione](/it/reference/configuration/). Se `scaffold-pipeline`
 scrive un workflow, quindi, si ferma a una richiesta di conferma ed è voluto: la tua CI che cambia
 dev'essere una decisione. Approvala una volta, oppure togli il glob da `protectedPaths` in
-`.foundry/config.json`.
+`.emberdoor/config.json`.
 
 `cloud-architect` è l'unico agente ops che non può scrivere file: dichiara
 `disallowedTools: Write, Edit`, quindi il suo record di decisione torna tramite lo strumento

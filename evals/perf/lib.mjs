@@ -1,8 +1,8 @@
 /**
- * Shared helpers for the Foundry runtime performance benchmarks (evals/perf).
+ * Shared helpers for the Emberdoor runtime performance benchmarks (evals/perf).
  *
  * Node standard library only. Nothing here calls a model, the network or the main checkout's
- * `.foundry/`: every benchmark runs against a throwaway project created with `foundry init`
+ * `.emberdoor/`: every benchmark runs against a throwaway project created with `emberdoor init`
  * under a scratch directory passed in by the caller (or os.tmpdir()).
  */
 import fs from 'node:fs';
@@ -13,9 +13,9 @@ import { performance } from 'node:perf_hooks';
 import { fileURLToPath } from 'node:url';
 
 export const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-export const CORE = path.join(REPO, 'plugins', 'foundry-core');
-export const CLI = path.join(CORE, 'bin', 'foundry.mjs');
-export const LIB = path.join(CORE, 'lib', 'foundry.mjs');
+export const CORE = path.join(REPO, 'plugins', 'emberdoor-core');
+export const CLI = path.join(CORE, 'bin', 'emberdoor.mjs');
+export const LIB = path.join(CORE, 'lib', 'emberdoor.mjs');
 export const RESULTS = path.join(REPO, 'evals', 'perf', 'results');
 
 /** Nearest-rank percentile over an already sorted array. */
@@ -62,14 +62,14 @@ export function machineInfo() {
   };
 }
 
-/** A fresh project directory with `foundry init` run in it. Returns its absolute path. */
+/** A fresh project directory with `emberdoor init` run in it. Returns its absolute path. */
 export function freshProject(scratch, label) {
   fs.mkdirSync(scratch, { recursive: true });
   const dir = fs.mkdtempSync(path.join(scratch, `${label}-`));
   const r = spawnSync(process.execPath, [CLI, 'init'], {
     cwd: dir, encoding: 'utf8', env: { ...process.env, CLAUDE_PROJECT_DIR: dir },
   });
-  if (r.status !== 0) throw new Error(`foundry init failed in ${dir}: ${r.stderr}`);
+  if (r.status !== 0) throw new Error(`emberdoor init failed in ${dir}: ${r.stderr}`);
   return dir;
 }
 
@@ -93,7 +93,7 @@ export function flags(argv) {
   return out;
 }
 
-/** Default scratch root: $FOUNDRY_BENCH_SCRATCH, else a directory under os.tmpdir(). */
+/** Default scratch root: $EMBERDOOR_BENCH_SCRATCH, else a directory under os.tmpdir(). */
 export function scratchRoot(f) {
-  return path.resolve(f.scratch || process.env.FOUNDRY_BENCH_SCRATCH || path.join(os.tmpdir(), 'foundry-perf'));
+  return path.resolve(f.scratch || process.env.EMBERDOOR_BENCH_SCRATCH || path.join(os.tmpdir(), 'emberdoor-perf'));
 }

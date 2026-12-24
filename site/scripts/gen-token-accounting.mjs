@@ -2,7 +2,7 @@
 /**
  * Generates the captured ingest run of reference/token-accounting.md (EN and IT): a synthetic
  * two-reply transcript is ingested twice into a throwaway project and the measured section of
- * `foundry tokens` is pasted. The fixture's counts are invented; the output is what the CLI
+ * `emberdoor tokens` is pasted. The fixture's counts are invented; the output is what the CLI
  * prints for them.
  *
  *   node site/scripts/gen-token-accounting.mjs           rewrite the blocks
@@ -14,14 +14,14 @@ import os from 'node:os';
 import path from 'node:path';
 import { CORE, fence, run } from './lib/b3.mjs';
 
-const CLI = path.join(CORE, 'bin', 'foundry.mjs');
-const base = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'foundry-tok-')));
+const CLI = path.join(CORE, 'bin', 'emberdoor.mjs');
+const base = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'emberdoor-tok-')));
 const proj = path.join(base, 'proj');
 const home = path.join(base, 'home');
 fs.mkdirSync(proj);
 fs.mkdirSync(home);
-const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^(CLAUDE|FOUNDRY_)/.test(k)));
-Object.assign(env, { HOME: home, USERPROFILE: home, FOUNDRY_PROJECT_DIR: proj });
+const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^(CLAUDE|EMBERDOOR_)/.test(k)));
+Object.assign(env, { HOME: home, USERPROFILE: home, EMBERDOOR_PROJECT_DIR: proj });
 
 const cli = (args) => {
   const r = spawnSync(process.execPath, [CLI, ...args], { cwd: proj, env, encoding: 'utf8', timeout: 60000 });
@@ -42,11 +42,11 @@ const tokens = cli(['tokens']).out;
 const measured = tokens.slice(tokens.indexOf('Measured usage'));
 
 const ingest = fence([
-  '$ foundry usage ingest session.jsonl --wave audit-2026-12', `${first.out}  [exit ${first.code}]`, '',
-  '$ foundry usage ingest session.jsonl --wave audit-2026-12', `${second.out}  [exit ${second.code}]`, '',
-  '$ foundry usage ingest', `${missing.out}  [exit ${missing.code}]`,
+  '$ emberdoor usage ingest session.jsonl --wave audit-2026-12', `${first.out}  [exit ${first.code}]`, '',
+  '$ emberdoor usage ingest session.jsonl --wave audit-2026-12', `${second.out}  [exit ${second.code}]`, '',
+  '$ emberdoor usage ingest', `${missing.out}  [exit ${missing.code}]`,
 ].join('\n'), 'text');
-const out = fence(`$ foundry tokens   (measured section only)\n${measured}`, 'text');
+const out = fence(`$ emberdoor tokens   (measured section only)\n${measured}`, 'text');
 
 run({ 'reference/token-accounting.md': () => ({ ingest, measured: out }) });
 fs.rmSync(base, { recursive: true, force: true });

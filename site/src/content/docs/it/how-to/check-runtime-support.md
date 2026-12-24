@@ -9,16 +9,16 @@ last_reviewed: "2026-12-24"
 Usa questa pagina per sapere se le versioni di Node.js, Python, .NET, Spring Boot o altro dichiarate da un
 progetto ricevono ancora correzioni, e fino a quando.
 
-Prerequisiti: il plugin `foundry-core` e Node.js 22 o successivo. Non si installa nulla e nulla viene inviato
+Prerequisiti: il plugin `emberdoor-core` e Node.js 22 o successivo. Non si installa nulla e nulla viene inviato
 in rete: le date vengono da una tabella distribuita con il plugin.
 
 ## Controllare un progetto
 
-Chiedi a Claude di eseguire `foundry eol check` sul tuo progetto, oppure eseguilo tu. `<foundry-core>` è la
+Chiedi a Claude di eseguire `emberdoor eol check` sul tuo progetto, oppure eseguilo tu. `<emberdoor-core>` è la
 cartella del plugin installato:
 
 ```bash
-node <foundry-core>/bin/foundry.mjs eol check
+node <emberdoor-core>/bin/emberdoor.mjs eol check
 ```
 
 Questo è l'output del 24 dicembre 2026 per un progetto con `"node": ">=22"`, `"next": "^15.1.0"` e
@@ -54,8 +54,8 @@ giudicata, ma non risolve il vincolo.
 ## Chiedere di una sola versione
 
 ```bash
-node <foundry-core>/bin/foundry.mjs eol query node 20
-node <foundry-core>/bin/foundry.mjs eol list
+node <emberdoor-core>/bin/emberdoor.mjs eol query node 20
+node <emberdoor-core>/bin/emberdoor.mjs eol list
 ```
 
 `query` non legge alcun progetto. `list` stampa ogni prodotto della tabella con la fonte e il giorno in cui
