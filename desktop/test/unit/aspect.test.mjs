@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { AIR, BOLD_GLASS, BOLD_TYPE, ENTRANCE, FIELD, ON_FIELD, PATH, PATH_SIZE, SHEET, SOLID_SHEET } from '../../src/ui/aspect.mjs';
+import { ENTRANCE, FIELD, GLASS, LIGHTS, MOST_BLURRED_LAYERS, ON_FIELD, ON_GLASS, PATH, PATH_SIZE, placeLight, SHEET, SOLID } from '../../src/ui/aspect.mjs';
 import { TARGET, TINT } from '../../src/ui/look.mjs';
 import { PALETTE } from '../../src/ui/palette.mjs';
 import { STATES } from '../../scripts/check-palette.mjs';
@@ -44,11 +44,10 @@ for (const theme of THEMES) {
 
   test(`${theme}: glass is readable over anything`, () => {
     const worst = (fill, role) => worstRatio(rgb(fill), parse(fill).alpha, colour(theme, role), EXTREMES);
-    assert.ok(worst(BOLD_GLASS[theme].bar, 'text-default') >= 4.5);
-    for (const role of ['text-default', 'text-muted']) {
-      assert.ok(worst(BOLD_GLASS[theme].menu, role) >= 4.5, role);
-      for (const under of EXTREMES) assert.ok(contrastRatio(colour(theme, role), over(TINT[theme], over(BOLD_GLASS[theme].menu, under))) >= 4.5, `${role} on the tint`);
+    for (const [surface, roles] of Object.entries(ON_GLASS)) for (const role of roles) {
+      for (const fill of [GLASS[theme][surface], SOLID[theme][surface]]) assert.ok(worst(fill, role) >= limits(theme).text, `${surface} ${role} ${worst(fill, role).toFixed(2)}`);
     }
+    for (const role of ON_GLASS.menu) for (const under of EXTREMES) assert.ok(contrastRatio(colour(theme, role), over(TINT[theme], over(GLASS[theme].menu, under))) >= 4.5, `${role} on the tint`);
   });
 }
 
@@ -57,18 +56,34 @@ test('roles made stronger for the field are roles of the palette', () => {
 });
 
 test('the measure fails for help text on the thin glass of the bar', () => {
-  assert.ok(worstRatio(rgb(BOLD_GLASS.dark.bar), 0.7, rgb(PALETTE.dark['text-muted']), EXTREMES) < 4.5);
+  assert.ok(worstRatio(rgb(GLASS.dark.bar), parse(GLASS.dark.bar).alpha, rgb(PALETTE.dark['text-muted']), EXTREMES) < 4.5);
 });
 
-test('for more contrast or less transparency there is no field, no glow, no blur and every sheet is opaque', () => {
+test('for more contrast there is no field, no glow and no blur, and the solid version of every theme is opaque', () => {
   for (const theme of ['hc', 'hc-dark']) {
-    assert.deepEqual([FIELD[theme].ambient, FIELD[theme].calling, PATH[theme].glow, PATH[theme].callGlow, BOLD_GLASS[theme].blur], ['transparent', 'transparent', 'transparent', 'transparent', 0]);
-    assert.deepEqual(SHEET[theme], SOLID_SHEET[theme]);
+    assert.deepEqual([FIELD[theme].ambient, FIELD[theme].calling, PATH[theme].glow, PATH[theme].callGlow, GLASS[theme].blur], ['transparent', 'transparent', 'transparent', 'transparent', 0]);
+    for (const part of ['sheet', 'well', 'side']) assert.equal(SHEET[theme][part], SOLID[theme][part]);
   }
-  for (const theme of THEMES) for (const part of ['sheet', 'well', 'side']) assert.equal(parse(SOLID_SHEET[theme][part]).alpha, 1);
+  for (const theme of THEMES) for (const part of ['base', 'sheet', 'well', 'side', 'bar', 'menu', 'edge']) assert.equal(parse(SOLID[theme][part]).alpha, 1, `${theme} ${part}`);
+  assert.ok(MOST_BLURRED_LAYERS <= 2);
+});
+
+test('text is readable on the solid surfaces with the stronger roles too', () => {
+  for (const theme of THEMES) for (const part of ['base', 'sheet', 'well', 'side']) for (const role of ['text-default', 'text-muted', 'text-link']) {
+    assert.ok(contrastRatio(colour(theme, role), rgb(SOLID[theme][part])) >= (role === 'text-link' ? 4.5 : limits(theme).text), `${theme} ${part} ${role}`);
+  }
+});
+
+test('the lights fill any window, from the smallest at 200% to a very wide one', () => {
+  for (const window of [{ width: 480, height: 320 }, { width: 960, height: 640 }, { width: 3440, height: 1440 }]) {
+    const placed = LIGHTS.map((light) => placeLight(light, window));
+    for (const { width, height } of placed) assert.ok(width >= window.width / 2 && height >= window.height / 2);
+    assert.ok(Math.min(...placed.map(({ left }) => left)) <= 0 && Math.max(...placed.map(({ left, width }) => left + width)) >= window.width);
+  }
+  assert.deepEqual([...new Set(LIGHTS.map((light) => light.colour))], ['ambient', 'calling']);
 });
 
 test('the entrance ends within a second, and what is pressed stays large enough', () => {
   assert.ok(ENTRANCE.time + ENTRANCE.step * ENTRANCE.most <= 1000 && ENTRANCE.light <= 1000);
-  assert.ok(PATH_SIZE.node >= TARGET.main && AIR >= 1 && BOLD_TYPE.display.size > BOLD_TYPE.title.size);
+  assert.ok(PATH_SIZE.node >= TARGET.main);
 });
