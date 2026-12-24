@@ -42,8 +42,7 @@ corrected 2026-12-17).
 - **A command that only reads can no longer be made to write a layer** through the environment, a
   setting or an option of the program it starts. `PAGER=cat git diff` and the like still pass.
 - **This release closes gaps in how names and shell variables are read.** A path the shell computes
-  is computed by the gate, and each command is judged a second time with only the words the shell
-  hands to its programs.
+  is computed by the gate.
 - **Names a file system treats as the same are the same name**, for the write gates and for the
   check that ignores a local file git tracks: another case, a look-alike letter, an accent composed
   differently. A local file whose name on disk is not exactly `config.local.json` is not read.
