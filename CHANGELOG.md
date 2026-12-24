@@ -7,7 +7,19 @@ lockstep: one release number, one tag `vX.Y.Z`.
 
 ## [Unreleased]
 
+### Added
+
+- **`foundry tokens --budget`: what Foundry itself adds to a session, against a ceiling** (M88). Exit 0 within, 1 over,
+  2 when a figure could not be measured; `--enabled` counts only your enabled plugins; the ceilings are `overheadBudget`
+  in `config.json` (5,000 tokens per session, 150 per irrelevant prompt). A CI job runs it. With all 13 plugins the
+  per-session figure is about 22,300 tokens, **over** the ceiling, so in CI being over is a warning for now.
+
 ### Changed
+
+- **Recall on every prompt adds less that is irrelevant.** The `UserPromptSubmit` hook ignores function words (English and
+  Italian), matches a word only from its beginning, and gives less weight to words found in many facts. On this repository
+  (43 facts, 2026-12-24) a prompt no fact answers now adds 100 tokens on average instead of 533, and 38 of 40 questions a
+  fact does answer still find it (36 before). `memory_search` is unchanged.
 
 - **The model registry resolves `opus` and `best` to Claude Opus 5.6 and `sonnet` to Claude Sonnet 5.6**
   (Claude Code 2.1.354 and later), with the providers and plans that still get an older model. Opus 5.5
@@ -25,6 +37,9 @@ lockstep: one release number, one tag `vX.Y.Z`.
 
 ### Fixed
 
+- **`foundry tokens` counted no plugin in a marketplace install.** It printed `~0 tokens` for the plugin surface, because it
+  looked for the sister plugins inside the version directory. It now also counts names and `when_to_use`, and descriptions
+  written over several lines.
 - **`foundry-ops` deployment templates no longer drop a waiting deployment or need a paid plan
   silently** (#302). Deploy and publish groups set `queue: max`; `ATTESTATIONS` says what a
   private repository can attest, and without it provenance is reported as NOT PROVEN; where no

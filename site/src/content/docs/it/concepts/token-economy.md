@@ -73,7 +73,8 @@ skill scatta; i reference si caricano solo se la skill ne ha davvero bisogno.
 
 **Meccanismo:** l'hook `UserPromptSubmit` `prompt-context.mjs` cerca in memoria con le parole
 dell'utente e inietta al massimo cinque fatti con punteggio pari almeno a `memoryRetrieval.promptMinScore` (default 3), più ogni runbook il cui
-trigger compare nel prompt. I prompt più corti di 12 caratteri vengono ignorati, e quando nulla
+trigger compare nel prompt. Parole come "il" o "per" restano fuori dalla ricerca, una parola conta solo dal suo inizio
+("map" non trova "roadmap") e conta meno quanti più fatti la contengono. I prompt più corti di 12 caratteri vengono ignorati, e quando nulla
 raggiunge la soglia l'hook termina senza produrre alcun output.
 
 La scelta progettuale qui è la moderazione: iniettare i cinque fatti migliori è economico e di
@@ -115,12 +116,12 @@ Foundry token accounting
   facts, retrieved on demand     ~0 tokens across 0 facts [estimated]
   runbooks, retrieved on demand  ~0 tokens [estimated]
   blackboard artifacts           ~0 tokens (never loaded wholesale) [estimated]
-  plugin surface (always loaded)  ~969 tokens — 4 agent and 8 skill descriptions across 1 enabled plugin [estimated]
+  plugin surface (always loaded)  ~1050 tokens — 4 agent and 8 skill descriptions across 1 enabled plugin [estimated]
 
   eager loading would cost       ~0 tokens per session [estimated]
   index-first costs              ~49 tokens per session [estimated]
 
-  The saving above is about memory only. Foundry also adds ~969 tokens [estimated]
+  The saving above is about memory only. Foundry also adds ~1050 tokens [estimated]
   of plugin surface to every session; disable the verticals you are not using.
 
 Estimates use ~4 characters per token. For billed usage see /cost and /usage.
@@ -149,6 +150,52 @@ Che cosa comporta in pratica:
 
 Usala per budget e confronti. Per i soldi usa `/cost` e `/usage`: Foundry riporta quanto costa la
 configurazione di questo progetto, mai quanto ti ha fatturato Anthropic.
+
+## Quanto aggiunge Foundry stesso, rispetto a un budget
+
+I meccanismi qui sopra fanno risparmiare token. Anche i plugin ne costano, e questa è la cifra da leggere prima di abilitarli tutti.
+
+```bash
+foundry tokens --budget
+```
+
+Misura due cose e confronta ciascuna con un tetto:
+
+| Cifra | Tetto | Misurata il 2026-12-24 | Esito |
+|---|---:|---:|---|
+| **Fissa**: nomi e descrizioni di ogni agente e skill, più il testo di avvio, una volta per sessione | 5.000 | circa 22.300 con tutti i 13 plugin; circa 1.130 con il solo `foundry-core` | **oltre di circa 17.300** con tutto abilitato; entro il tetto con il solo kernel |
+| **Richiamo**: ciò che si aggiunge a un prompt a cui nessun fatto registrato risponde | 150 | circa 100, media di 20 prompt fissi sui 43 fatti di questo repository (533 prima della modifica dello stesso giorno) | entro il tetto |
+
+Il codice di uscita è `0` entro entrambi i tetti, `1` oltre uno dei due, `2` quando una cifra non si è potuta misurare. Di
+norma si contano tutti i plugin trovati; `--enabled` conta solo quelli abilitati nelle tue impostazioni e `--json` stampa
+le cifre come dati. I tetti si cambiano con [`overheadBudget`](/foundry/it/reference/configuration/). Un job di CI di questo
+repository esegue il comando a ogni modifica. Poiché la cifra fissa era già oltre il tetto quando il job è stato aggiunto,
+lì il superamento è un avviso, non un errore.
+
+**Il costo di ogni plugin**, in token per sessione, così puoi abilitare solo quelli che usi:
+
+| Plugin | Stima di Claude Code | `foundry tokens --budget` |
+|---|---:|---:|
+| `foundry-dev` | 4.481 | 4.563 |
+| `foundry-pmo` | 2.765 | 2.809 |
+| `foundry-growth` | 2.563 | 2.592 |
+| `foundry-legal` | 1.481 | 1.503 |
+| `foundry-quality` | 1.478 | 1.507 |
+| `foundry-data` | 1.404 | 1.415 |
+| `foundry-research` | 1.243 | 1.271 |
+| `foundry-economics` | 1.202 | 1.231 |
+| `foundry-ai` | 1.173 | 1.181 |
+| `foundry-business` | 1.056 | 1.073 |
+| `foundry-oss` | 1.036 | 1.053 |
+| `foundry-core` | 1.029 | 1.050 |
+| `foundry-ops` | 949 | 974 |
+| **Tutti i 13** | **21.860** | **22.222** |
+
+*Metodo.* 2026-12-24, Foundry 0.3.4 più le modifiche non ancora rilasciate, Claude Code 2.1.358 su macOS. La prima colonna è la riga `Always-on` di
+`claude --plugin-dir plugins/<nome> plugin details <nome>`; la seconda conta nomi, `description` e `when_to_use` a quattro
+caratteri per token. Sono entrambe **stime**: i token fatturati di una sessione reale **non sono stati misurati**. Una
+sessione può anche portarne meno: Claude Code [accorcia l'elenco delle skill](https://code.claude.com/docs/en/skills#skill-descriptions-are-cut-short)
+quando supera l'1% della finestra di contesto del modello. Nomi e schemi degli strumenti MCP non sono in nessuna delle due colonne.
 
 ## Che cosa viene registrato
 

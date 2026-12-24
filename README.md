@@ -130,6 +130,10 @@ node --test 'plugins/*/test/*.test.mjs' # 2946 tests, 0 failures
 
 The test count was measured on 2026-12-24 (macOS, Node v26.13.1, 37 s). CI runs on Linux, Windows and macOS. Passing tests show that the gates do what they are coded to do. They do not show that the gates improve outcomes: no outcome run exists.
 
+## What it costs in tokens
+
+`foundry tokens --budget` prints what Foundry itself adds. On 2026-12-24, with **all thirteen plugins** enabled, their names, descriptions and session-start text come to about 22,300 tokens per session, over the project's own ceiling of 5,000. With `foundry-core` alone it is about 1,130, so enable only the plugins you use. A prompt unrelated to any recorded fact adds about 100 more (mean of 20 fixed prompts on this repository's 43 facts; ceiling 150). These are estimates at four characters per token; the tokens billed for a real session were not measured. The [cost of each plugin](https://fedcal.github.io/foundry/en/concepts/token-economy/#what-foundry-itself-adds-against-a-budget) is beside Claude Code's own estimate.
+
 ## Requirements
 
 - Claude Code **2.1.358**, the newest version Foundry was checked on (2026-12-24: manifest validation and reading only). Its hook contract was last read out of the binary on 2.1.332. Only 2.1.247, 2.1.250, 2.1.330, 2.1.332, 2.1.337, 2.1.339, 2.1.352 and 2.1.358 were ever checked, so no minimum version is claimed. Gating commands that skills inject while they load (`PreSkillShellCommand`) needs 2.1.332 or later; older versions run them ungated, and `foundry doctor` and the session start say so (the compatibility preflight).

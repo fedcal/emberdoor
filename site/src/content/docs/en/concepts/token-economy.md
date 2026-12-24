@@ -70,7 +70,8 @@ references are loaded only if the skill actually needs them.
 
 **Mechanism:** the `UserPromptSubmit` hook `prompt-context.mjs` searches memory with the user's own
 words and injects at most five facts scoring `memoryRetrieval.promptMinScore` (default 3) or higher, plus any runbook whose trigger appears in
-the prompt. Prompts shorter than 12 characters are ignored, and when nothing scores high enough the
+the prompt. Words such as "the" or "for" are left out of the search, a word counts only from its beginning ("map" does
+not match "roadmap"), and it counts less the more facts contain it. Prompts shorter than 12 characters are ignored, and when nothing scores high enough the
 hook exits with no output at all.
 
 The design choice here is restraint: injecting the five best facts is cheap and usually right;
@@ -110,12 +111,12 @@ Foundry token accounting
   facts, retrieved on demand     ~0 tokens across 0 facts [estimated]
   runbooks, retrieved on demand  ~0 tokens [estimated]
   blackboard artifacts           ~0 tokens (never loaded wholesale) [estimated]
-  plugin surface (always loaded)  ~969 tokens — 4 agent and 8 skill descriptions across 1 enabled plugin [estimated]
+  plugin surface (always loaded)  ~1050 tokens — 4 agent and 8 skill descriptions across 1 enabled plugin [estimated]
 
   eager loading would cost       ~0 tokens per session [estimated]
   index-first costs              ~49 tokens per session [estimated]
 
-  The saving above is about memory only. Foundry also adds ~969 tokens [estimated]
+  The saving above is about memory only. Foundry also adds ~1050 tokens [estimated]
   of plugin surface to every session; disable the verticals you are not using.
 
 Estimates use ~4 characters per token. For billed usage see /cost and /usage.
@@ -143,6 +144,52 @@ What that means in practice:
 
 Use it for budgets and comparisons. For money, use `/cost` and `/usage`; Foundry reports what this
 project's configuration costs, never what Anthropic billed you.
+
+## What Foundry itself adds, against a budget
+
+The mechanisms above save tokens. The plugins also cost some, and this is the figure to read before you enable them all.
+
+```bash
+foundry tokens --budget
+```
+
+It measures two things and compares each with a ceiling:
+
+| Figure | Ceiling | Measured on 2026-12-24 | Verdict |
+|---|---:|---:|---|
+| **Eager**: names and descriptions of every agent and skill, plus the session-start text, once per session | 5,000 | about 22,300 with all 13 plugins; about 1,130 with `foundry-core` alone | **over by about 17,300** with everything enabled; within with the kernel alone |
+| **Recall**: what is added to a prompt that no recorded fact answers | 150 | about 100, the mean of 20 fixed prompts against this repository's 43 facts (533 before the change of the same day) | within |
+
+The exit code is `0` within both ceilings, `1` over one, `2` when a figure could not be measured. By default every
+plugin found is counted; `--enabled` counts only the plugins your settings enable, and `--json` prints the figures as
+data. Set your own ceilings with [`overheadBudget`](/foundry/en/reference/configuration/). A CI job of this repository
+runs the command on every change. Because the eager figure was over its ceiling when the job was added, being over is a
+warning there, not a failure.
+
+**The cost of each plugin**, in tokens per session, so that you can enable only what you use:
+
+| Plugin | Claude Code's own estimate | `foundry tokens --budget` |
+|---|---:|---:|
+| `foundry-dev` | 4,481 | 4,563 |
+| `foundry-pmo` | 2,765 | 2,809 |
+| `foundry-growth` | 2,563 | 2,592 |
+| `foundry-legal` | 1,481 | 1,503 |
+| `foundry-quality` | 1,478 | 1,507 |
+| `foundry-data` | 1,404 | 1,415 |
+| `foundry-research` | 1,243 | 1,271 |
+| `foundry-economics` | 1,202 | 1,231 |
+| `foundry-ai` | 1,173 | 1,181 |
+| `foundry-business` | 1,056 | 1,073 |
+| `foundry-oss` | 1,036 | 1,053 |
+| `foundry-core` | 1,029 | 1,050 |
+| `foundry-ops` | 949 | 974 |
+| **All 13** | **21,860** | **22,222** |
+
+*Method.* 2026-12-24, Foundry 0.3.4 plus the changes not yet released, Claude Code 2.1.358 on macOS. The first column is the `Always-on` line of
+`claude --plugin-dir plugins/<name> plugin details <name>`; the second is names, `description` and `when_to_use` at four
+characters per token. Both are **estimates**: the tokens a real session is billed for were **not measured**. A session
+can also carry less: Claude Code [shortens the skill list](https://code.claude.com/docs/en/skills#skill-descriptions-are-cut-short)
+once it passes 1% of the model's context window. MCP tool names and schemas are in neither column.
 
 ## What is recorded
 

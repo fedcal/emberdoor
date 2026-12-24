@@ -106,14 +106,16 @@ export function renderOverhead(m) {
   const lines = [`Foundry's own token overhead, ${m.date}\n`, headline('eager, once per session', m.eager)];
   if (m.eager.tokens !== null) {
     lines.push(
-      `      ~${count(m.eager.listing)}  names and descriptions of ${m.eager.agents} agents and ${m.eager.skills} skills in ${m.scope === 'all' ? `all ${m.eager.plugins} plugins found` : `the ${m.eager.plugins} enabled plugins`}`,
+      `      ~${count(m.eager.listing)}  names and descriptions of ${m.eager.agents} agents and ${m.eager.skills} skills in ${m.scope === 'all' ? `all ${m.eager.plugins} plugins found` : `${m.eager.plugins} enabled plugin${m.eager.plugins === 1 ? '' : 's'}`}`,
       `      ~${count(m.eager.sessionStart)}  session-start text in a project with no facts`,
       `      largest: ${m.eager.byPlugin.slice(0, 3).map((p) => `${p.plugin} ~${count(p.tokens)}`).join(', ')}`,
     );
   }
   lines.push('', headline('recall, per irrelevant prompt', m.recall));
   if (m.recall.tokens !== null) {
-    lines.push(`      mean over ${m.recall.prompts} fixed prompts against this project's ${m.recall.facts} facts; ${m.recall.silent} prompts add nothing, the largest adds ~${count(m.recall.max)}`);
+    lines.push(m.recall.facts
+      ? `      mean over ${m.recall.prompts} fixed prompts against this project's ${m.recall.facts} facts; ${m.recall.silent} prompts add nothing, the largest adds ~${count(m.recall.max)}`
+      : '      this project has no facts yet, so there is nothing to recall: measure again once it has some');
   }
   lines.push('', `Not counted: ${NOT_COUNTED}.`, 'Estimates use ~4 characters per token. Change the ceilings with `overheadBudget` in .foundry/config.json.');
   return lines.join('\n');
