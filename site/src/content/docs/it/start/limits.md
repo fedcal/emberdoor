@@ -51,7 +51,7 @@ riporta il motivo di ciascuna.
 
 | Id | Non coperto | Si riguarda quando |
 |---|---|---|
-| `REQ-SP-005` | Lavorare accanto al plugin superpowers installato: non provato | mai |
+| `REQ-SP-005` | Lavorare accanto a un altro plugin installato di metodi di sviluppo: non provato | mai |
 | `REQ-MKT-015` | Leggere i file di altri metodi come input | dopo la validazione di mercato, come nuovo requisito |
 | `REQ-ECCA-013` | Coordinare un lavoro grande tra agenti e persone | lo chiede un utente o un progetto |
 | `REQ-ECCA-014` | Revisori per codice clinico, di apparati di rete o di elaborazione testi | lo chiede un utente |

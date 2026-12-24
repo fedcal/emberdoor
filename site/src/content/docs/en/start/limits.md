@@ -50,7 +50,7 @@ the reason for each.
 
 | Id | Not covered | Looked at again when |
 |---|---|---|
-| `REQ-SP-005` | Working beside an installed superpowers plugin: not tested | never |
+| `REQ-SP-005` | Working beside another installed plugin of development methods: not tested | never |
 | `REQ-MKT-015` | Reading the files of other methods as an input | after market validation, as a new requirement |
 | `REQ-ECCA-013` | Coordinating a large piece of work across agents and people | a user or a project asks |
 | `REQ-ECCA-014` | Reviewers for clinical, network-device or text-processing code | a user asks |
