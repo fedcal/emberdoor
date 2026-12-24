@@ -48,6 +48,8 @@ export const CYCLE_CARD = 640;
 /** The least width of one step. When a line has less it stands upright, one step under the other. */
 export const LEAST_STEP = 92;
 export const standsUpright = (width, steps) => width / steps < LEAST_STEP;
+/** The longest row of environments drawn in bars. Nobody counts more at a glance, and they would leave the card: then it is written. */
+export const MOST_BARS = 8;
 
 /** What the buttons of a macOS window cover when the app hides the title bar. In full screen there are none. */
 const WINDOW_BUTTONS = Object.freeze({ width: 78, height: 30 });

@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { replaceAt } from '../../src/core/at.mjs';
 import { createDemoCycle } from '../../src/core/demo-cycle.mjs';
 import { readDelivery } from '../../src/core/delivery-file.mjs';
+import { createSession } from '../../src/core/session.mjs';
 import { openForm } from '../../src/core/delivery-form.mjs';
 import { reviewOf } from '../../src/core/delivery-review.mjs';
 import { translator } from '../../src/locales/index.mjs';
@@ -102,4 +103,18 @@ test('a page that ends is opened again, a few times, and then the app says so an
   at = 61_000;
   recovery.ended({ reason: 'crashed' });
   assert.equal(calls.at(-1), 'reload', 'long after, it is another accident');
+});
+
+test('a page that was opened again says so, also after the project has started its own work', async () => {
+  const project = { name: 'pay', path: '/work/pay' };
+  const found = { state: 'found', version: '1.0', enabled: true };
+  const start = async (restarted) => {
+    const answers = { 'app.state': { settings: { language: 'en', theme: 'system' }, person: '', version: '', project, restarted }, 'delivery.read': readDelivery(STRICT), 'project.inspect': { node: found, claude: found, foundry: found } };
+    const session = createSession({ parts: PARTS, ask: async (command) => { await new Promise(setImmediate); return { ok: true, data: answers[command] ?? null }; } });
+    await session.start();
+    const { status } = session.getState();
+    return [status?.beside?.key, status?.key];
+  };
+  assert.ok((await start(true)).includes('app.restarted'));
+  assert.ok(!(await start(false)).includes('app.restarted'));
 });

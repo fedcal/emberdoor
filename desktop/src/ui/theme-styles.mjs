@@ -128,7 +128,7 @@ export const pathStyles = ({ roles, aspect, dark }) => {
   const track = { height: line, borderRadius: RADIUS.round };
   return {
     path: { flexDirection: 'row', width: WHOLE }, pathUpright: { flexDirection: 'column' },
-    step: { flex: 1, minWidth: 0, gap: SPACE.tight }, stepUpright: { flex: 0, flexDirection: 'row', gap: SPACE.close, width: WHOLE },
+    step: { flex: 1, minWidth: 0, gap: SPACE.tight }, stepUpright: { flexGrow: 0, flexShrink: 0, flexBasis: 'auto', flexDirection: 'row', gap: SPACE.close, width: WHOLE },
     stepLine: { flexDirection: 'row', alignItems: 'center', gap: SPACE.hair + 1, paddingRight: SPACE.hair + 1 }, stepLineUpright: { flexDirection: 'column', paddingRight: 0, paddingBottom: SPACE.hair + 1 },
     stepWords: { gap: SPACE.hair / 2, paddingRight: SPACE.tight, alignItems: 'flex-start' }, stepWordsUpright: { flex: 1, minWidth: 0, paddingBottom: SPACE.normal },
     node: { width: node, height: node, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: aspect.track, borderRadius: RADIUS.round, backgroundColor: aspect.well },

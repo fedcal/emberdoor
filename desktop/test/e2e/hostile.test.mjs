@@ -14,6 +14,9 @@ const FILE = {
   environments: [{ schema: 'environment.v1', id: 'live', role: 'production', order: 1, url: `https://me:${WORD}@pay.example.com/?k=${WORD}` }],
 };
 
+/** Each test ends after this: one that waits for ever would hold the computer. */
+const LIMIT = { timeout: 90_000 };
+
 describe('a project that comes from somebody else', () => {
   let s;
   const write = (file) => writeFile(path.join(s.project, DELIVERY_FILE), typeof file === 'string' ? file : JSON.stringify(file, null, 2));
@@ -29,7 +32,7 @@ describe('a project that comes from somebody else', () => {
   });
   after(() => s?.close());
 
-  test('its credentials are on no page, and the pages say what they left out', async () => {
+  test('its credentials are on no page, and the pages say what they left out', LIMIT, async () => {
     await goTo(s.page, 'cycle');
     await s.page.getByText('https://pay.example.com', { exact: true }).waitFor();
     await s.page.getByText('The address in the file holds more').waitFor();
@@ -39,16 +42,29 @@ describe('a project that comes from somebody else', () => {
     assert.ok(!(await held()).includes(WORD));
   });
 
-  test('87,000 parts are counted and not drawn, and every other page goes on working', async () => {
+  test('87,000 parts are counted and not drawn, and every other page goes on working', LIMIT, async () => {
     await write(JSON.stringify({ ...FILE, components: Array(87_000).fill({}) }));
-    await goTo(s.page, 'project');
-    await goTo(s.page, 'config');
+    // A file is read when its project opens, and when the person says so.
+    await s.page.locator('#load-form').first().click();
     await s.page.getByText(/the file has 87000 entries under .*may have 50\./).waitFor();
     await goTo(s.page, 'settings');
     await s.page.locator('h1').waitFor();
   });
 
-  test('a page that ends is opened again and says so', async () => {
+  test('70 environments: each step under the one before, and every place inside its card', LIMIT, async () => {
+    await write({ ...FILE, environments: Array.from({ length: 70 }, (_, i) => ({ schema: 'environment.v1', id: `e${i + 1}`, role: 'other', order: i + 1 })) });
+    await goTo(s.page, 'project');
+    await s.page.locator('[data-step]').nth(49).waitFor();
+    const over = await s.page.evaluate(() => [...document.querySelectorAll('[data-step]')].map((step) => step.getBoundingClientRect())
+      .filter((box, i, all) => i > 0 && box.top < all[i - 1].bottom && box.left < all[i - 1].right).length);
+    assert.equal(over, 0, 'steps drawn over the one before');
+    await goTo(s.page, 'cycle');
+    await s.page.getByText('The file names 70 environments').first().waitFor();
+    const wide = await s.page.evaluate(() => { const page = document.getElementById('page'); return page.scrollWidth - page.clientWidth; });
+    assert.equal(wide, 0, 'the page is wider than its window');
+  });
+
+  test('a page that ends is opened again and says so', LIMIT, async () => {
     await s.app.evaluate(({ BrowserWindow }) => {
       const { webContents } = BrowserWindow.getAllWindows()[0];
       const again = new Promise((resolve) => { webContents.once('did-finish-load', resolve); });
@@ -57,7 +73,8 @@ describe('a project that comes from somebody else', () => {
     });
     // The test tool gives up on a page that has crashed, so this asks the window itself.
     const said = await s.script(`new Promise((resolve) => {
-      const look = () => { const text = document.body.innerText; if (text.includes('stopped working')) resolve(text); else setTimeout(look, 50); };
+      const until = Date.now() + 60_000;
+      const look = () => { const text = document.body.innerText; if (text.includes('stopped working') || Date.now() > until) resolve(text); else setTimeout(look, 50); };
       look();
     })`);
     assert.match(said, /opened it again/);

@@ -7,13 +7,13 @@
 import { StyleSheet } from 'react-native';
 import { joinOnce } from '../core/part.mjs';
 import { FIELD, GLASS, LIGHTS, ON_FIELD, PATH, SHEET, SOLID } from './aspect.mjs';
-import { standsUpright, widthClassOf } from './layout.mjs';
+import { MOST_BARS, standsUpright, widthClassOf } from './layout.mjs';
 import { CONTROL, DENSITY, MENU, TINT } from './look.mjs';
 import { BRAND, CUES, PALETTE } from './palette.mjs';
 import { controlStyles, differenceStyles, frameStyles, pathStyles, surfaceStyles, textStyles } from './theme-styles.mjs';
 
 export { placeLight } from './aspect.mjs';
-export { CUES, standsUpright };
+export { CUES, MOST_BARS, standsUpright };
 
 /** Surfaces and light. The solid ones have the same names, so nothing changes place when they take over. */
 function aspectOf(theme, solid) {
