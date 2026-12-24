@@ -12,18 +12,19 @@
 
 import { SOURCES } from './lifecycle-sources.mjs';
 import { ShapeError } from './lifecycle-parse.mjs';
-import { KIND, FORMAT_VERSION, addDays, isDay, lifecycleProblems } from '../../plugins/foundry-dev/scripts/lib/lifecycle.mjs';
+import { KIND, FORMAT_VERSION, addDays, isDay, lifecycleProblems } from '../../plugins/foundry-core/lib/eol/lifecycle.mjs';
 
 export const SOON_DAYS = 180;
 export const VALID_DAYS = 90;
 
 const COMMENT = [
   'Written by scripts/refresh-lifecycle.mjs from each vendor\'s own page. Do not edit dates by hand.',
+  'A line with its own source and retrieved keeps an end the vendor published and no longer shows; it is not read again.',
   'end: the last supported day as published. A month stays a month. null: the vendor publishes no end date.',
   'notBefore: support lasts at least until then, and no end is published. released: first release of the line.',
   'state: what the source said on the day it was read. retrieved: that day. expires: after it, read the source again.',
   'type floor: a store or a tool sets a minimum version, with the day it starts (since).',
-  'Ask it with: node scripts/eol-check.mjs --query <product> <version>   (run from the plugin folder)',
+  'Ask it with: foundry eol query <product> <version>',
 ];
 
 export const sourceUrls = () => [...new Set(Object.values(SOURCES).flatMap((s) => s.urls))];
@@ -92,14 +93,19 @@ export function renderSnapshot(data) {
 const describe = (l) => (l.min ? `minimum ${l.min}${l.since ? ` from ${l.since}` : ''}` : `${l.state}, ${l.end ? `end ${l.end}` : l.notBefore ? `at least ${l.notBefore}` : 'no end date published'}`);
 const keyed = (p) => new Map([...(p?.lines ?? []).map((l) => [l.line, describe(l)]), ...(p?.floors ?? []).map((f) => [f.applies, describe(f)])]);
 
-/** Markdown for the reviewer. It quotes only values that passed the format check, never page text. */
+/**
+ * Markdown for the reviewer. Some of it is words from a vendor's page: the format check keeps links and
+ * mentions out of them, and here they are also written as code, so that they stay text in an issue.
+ */
+const code = (v) => `\`${String(v).replace(/[`\r\n]/g, ' ')}\``;
+
 export function summarise(previous, data) {
   const out = [];
   for (const [id, p] of Object.entries(data.products)) {
     const [before, after] = [keyed(previous?.products?.[id]), keyed(p)];
     const changes = [
-      ...[...after].filter(([k, v]) => before.get(k) !== v).map(([k, v]) => `  - ${k}: ${before.has(k) ? `${before.get(k)} -> ` : 'new, '}${v}`),
-      ...[...before.keys()].filter((k) => !after.has(k)).map((k) => `  - ${k}: no longer listed (was ${before.get(k)})`),
+      ...[...after].filter(([k, v]) => before.get(k) !== v).map(([k, v]) => `  - ${code(k)}: ${before.has(k) ? `${before.get(k)} -> ` : 'new, '}${v}`),
+      ...[...before.keys()].filter((k) => !after.has(k)).map((k) => `  - ${code(k)}: no longer listed (was ${before.get(k)})`),
     ];
     if (changes.length) out.push(`- **${p.name}** (${p.source})`, ...changes);
   }

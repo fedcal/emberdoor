@@ -1,5 +1,5 @@
 /**
- * Just enough of each syntax to find a declared version, for lib/eol-readers*.mjs. None of these is a
+ * Just enough of each syntax to find a declared version, for lib/eol/readers*.mjs. None of these is a
  * full parser: what they cannot follow they refuse or leave out, and the check then reports that nothing
  * declares the version. Every function is linear in its input. Node standard library only.
  */

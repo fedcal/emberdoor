@@ -147,6 +147,15 @@ protocollo `2025-06-18`, zero dipendenze. Nove strumenti e un elenco di risorse.
 quindi il comando è `foundry.mjs`, non `foundry`: chiamalo come
 `node "${CLAUDE_PLUGIN_ROOT}/bin/foundry.mjs"`. Vedi [CLI](/foundry/it/reference/cli/).
 
+### Date di supporto
+
+`foundry eol check|query|list` dice se una versione è ancora supportata, e fino a quando. La sua tabella,
+`data/stack-lifecycle.json`, ha 23 voci: runtime, framework, strumenti di build e minimi degli store. Ogni voce
+indica la pagina del produttore e il giorno in cui è stata letta, e scade dopo 90 giorni. Sta nel kernel perché
+ogni plugin interroghi la stessa tabella. Aggiunge al plugin circa 112 KB, di cui 45 KB di tabella, e nulla al
+contesto di una sessione: nessun hook o skill la carica. Vedi
+[come controllare un progetto](/foundry/it/how-to/check-runtime-support/).
+
 ### Workflow
 
 Workflow dinamici in `workflows/`, per il lavoro il cui elenco di elementi si conosce solo a

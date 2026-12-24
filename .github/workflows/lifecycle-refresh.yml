@@ -5,8 +5,9 @@ name: Support data refresh
 #   - read:    fetches the vendors with a token that can only read this repository. A page that no longer
 #              says what it said stops the run, names the page, and nothing is proposed.
 #   - propose: holds the write token, fetches no vendor page, and checks the two files again before pushing.
-# A person opens the pull request from the issue. This repository does not let Actions open one, and a pull
-# request opened with the workflow's own token would not start the Validate checks.
+#   - failed:  when either job fails, says so in an issue; the table expires if nobody looks.
+# A person opens the pull request from the issue. This repository does not let Actions create or approve pull
+# requests, and the checks of one opened with the workflow's own token would wait for a person's approval.
 # Actions are pinned by commit SHA with the version in a trailing comment: a moving tag is a supply-chain hole.
 
 on:
@@ -44,13 +45,13 @@ jobs:
           node scripts/refresh-lifecycle.mjs --write --record-verified --summary "$RUNNER_TEMP/summary.md"
           cat "$RUNNER_TEMP/summary.md" >> "$GITHUB_STEP_SUMMARY"
       - name: Check the table with the tests that read it
-        run: node --test 'plugins/foundry-dev/test/eol-*.test.mjs' 'plugins/foundry-dev/test/lifecycle-*.test.mjs'
+        run: node --test 'plugins/foundry-core/test/eol-*.test.mjs' 'plugins/foundry-core/test/lifecycle-*.test.mjs'
       - name: Pack the two files for the next job
         id: pack
         run: |
           set -euo pipefail
           pack() { printf '%s=%s\n' "$1" "$(gzip -9 -c "$2" | base64 -w 0)" >> "$GITHUB_OUTPUT"; }
-          pack table plugins/foundry-dev/references/stack-lifecycle.json
+          pack table plugins/foundry-core/data/stack-lifecycle.json
           pack resolver plugins/foundry-dev/references/stack-versions.json
           pack summary "$RUNNER_TEMP/summary.md"
 
@@ -82,7 +83,7 @@ jobs:
         run: |
           set -euo pipefail
           unpack() { printf '%s' "$1" | base64 -d | gzip -d > "$2"; }
-          unpack "$TABLE" plugins/foundry-dev/references/stack-lifecycle.json
+          unpack "$TABLE" plugins/foundry-core/data/stack-lifecycle.json
           unpack "$RESOLVER" plugins/foundry-dev/references/stack-versions.json
           unpack "$SUMMARY" "$RUNNER_TEMP/summary.md"
           node scripts/refresh-lifecycle.mjs --validate
@@ -94,7 +95,7 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git switch --create "$BRANCH"
-          git add plugins/foundry-dev/references/stack-lifecycle.json plugins/foundry-dev/references/stack-versions.json
+          git add plugins/foundry-core/data/stack-lifecycle.json plugins/foundry-dev/references/stack-versions.json
           git commit --message 'chore(foundry-dev): refresh the support dates from the vendors'
           gh auth setup-git
           git push origin "HEAD:refs/heads/$BRANCH"
@@ -116,4 +117,29 @@ jobs:
             gh issue comment "$NUMBER" --body-file "$RUNNER_TEMP/body.md"
           else
             gh issue create --title "$TITLE" --body-file "$RUNNER_TEMP/body.md"
+          fi
+
+  failed:
+    name: Say that the refresh failed
+    needs: [read, propose]
+    if: failure()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - name: Open the issue, or add to the one already open
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          TITLE='Support dates: the refresh failed'
+          BODY="[This run]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID) wrote nothing or proposed nothing. Its log names the page or the step. The support table expires 90 days after its last reading."
+          NUMBER=$(gh issue list --state open --app github-actions --limit 100 --json number,title \
+            | TITLE="$TITLE" node -e 'const l = JSON.parse(require("fs").readFileSync(0, "utf8")); process.stdout.write(String(l.find((i) => i.title === process.env.TITLE)?.number ?? ""))')
+          if [ -n "$NUMBER" ]; then
+            gh issue comment "$NUMBER" --body "$BODY"
+          else
+            gh issue create --title "$TITLE" --body "$BODY"
           fi

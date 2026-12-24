@@ -1,12 +1,12 @@
-/** Shared by the eol-check tests: a small snapshot with invented vendors' dates, throwaway projects, the CLI. */
+/** Shared by the `foundry eol` tests: a small table with invented sources, throwaway projects, the command. */
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { eolCommand } from '../lib/eol-cli.mjs';
 
 export const PLUGIN = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
-export const SCRIPT = path.join(PLUGIN, 'scripts', 'eol-check.mjs');
+export const BIN = path.join(PLUGIN, 'bin', 'foundry.mjs');
 export const TODAY = '2026-12-24';
 
 const about = { means: 'it gets fixes', rule: 'the vendor says so', source: 'https://vendor.example/support', retrieved: '2026-12-20', expires: '2027-03-20' };
@@ -33,6 +33,7 @@ export const SNAPSHOT = Object.freeze({
     maven: support('Maven', [line('3.10', null), line('3.9', null)], { unlisted: 'ended' }),
     flutter: support('Flutter', [line('3.50', null)], { unlisted: 'ended' }),
     dart: support('Dart', [line('3.14', null)], { unlisted: 'ended' }),
+    php: support('PHP', [line('8.6', '2030-12-31'), line('8.2', '2026-12-31'), line('8.1', '2025-12-31'), line('7.4', '2022-11-28')]),
     postgresql: support('PostgreSQL', [line('16', '2028-11-09'), line('14', '2026-11-12')]),
     agp: { name: 'Android Gradle plugin', type: 'floor', ...about, newest: '9.5', floors: [{ min: '7.1', since: null, applies: 'to open in Android Studio' }] },
     androidTargetSdk: { name: 'targetSdk', type: 'floor', ...about, floors: [{ min: '36', since: '2026-08-31', applies: 'to submit an update' }, { min: '35', since: '2026-08-31', applies: 'to stay available' }] },
@@ -56,10 +57,15 @@ export function sandbox() {
     }
     return root;
   };
-  const cli = (...args) => { const r = spawnSync(process.execPath, [SCRIPT, ...args], { encoding: 'utf8', timeout: 30_000 }); return { code: r.status, out: r.stdout, err: r.stderr, all: r.stdout + r.stderr }; };
+  /** The command in this process, which is what bin/foundry.mjs calls; eol-check.test.mjs also starts the real one. */
+  const cli = (...args) => {
+    const [out, err] = [[], []];
+    const code = eolCommand(args, { root: process.cwd(), out: (s) => out.push(s), errOut: (s) => err.push(s) });
+    return { code, out: out.join('\n'), err: err.join('\n'), all: [...out, ...err].join('\n') };
+  };
   /** Run on a project given as { 'path': 'content' }, with JSON output. */
   const check = (files, ...args) => {
-    const r = cli('--root', project(files), '--snapshot', standard, '--on', TODAY, '--json', ...args);
+    const r = cli('check', '--root', project(files), '--snapshot', standard, '--on', TODAY, '--json', ...args);
     let json = null;
     try { json = JSON.parse(r.out); } catch { /* the test reads r.all */ }
     const of = (id) => (json?.results ?? []).filter((x) => x.product === id);

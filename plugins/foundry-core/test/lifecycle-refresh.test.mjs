@@ -12,9 +12,11 @@ import { spawnSync } from 'node:child_process';
 import { PLUGIN } from './eol-helpers.mjs';
 import { SOURCES } from '../../../scripts/lib/lifecycle-sources.mjs';
 import { plain, rowsOf, vendorDate } from '../../../scripts/lib/lifecycle-parse.mjs';
+import { lifecycleProblems } from '../lib/eol/lifecycle.mjs';
 import { buildSnapshot, renderSnapshot, sourceUrls, stampResolver, summarise } from '../../../scripts/lib/lifecycle-refresh.mjs';
 
 const REPO = path.join(PLUGIN, '..', '..');
+const DEV = path.join(REPO, 'plugins', 'foundry-dev');
 const SCRIPT = path.join(REPO, 'scripts', 'refresh-lifecycle.mjs');
 const TODAY = '2026-12-24';
 const temps = [];
@@ -32,6 +34,8 @@ const PAGES = {
   node: [JSON.stringify(Object.fromEntries([['v27', { start: '2027-04-22', end: '2030-04-30' }], ['v24', { start: '2025-05-06', end: '2028-04-30', codename: 'Krypton' }], ...many(15, (i) => [`v${i + 6}`, { start: '2020-01-01', end: '2024-01-01' }])]))],
   java: [table([...[['Java 26', 'Mar 2026', 'Aug 2026', 'EOSL<sup>[2]</sup>', 'Sep 2026'], ['Java 25 (LTS)', 'Sep 2025', 'Nov 2026', 'Jan 2027', 'At least Sep 2033']], ...many(6, (i) => [`Java ${16 + i}`, 'Mar 2021', 'Jul 2021', 'EOSL[2]', 'Sep 2021'])])],
   springBoot: ['', spring], springCloud: ['', spring],
+  php: ['Each release branch of PHP is fully supported for two years from its initial stable release. After this two year period, each branch is then supported for two additional years for critical security issues only.',
+    JSON.stringify({ 8: Object.fromEntries([['8.6', 'stable', '2030-12-31'], ['8.2', 'security', '2026-12-31'], ['8.1', 'eol', '2025-12-31'], ...many(7, (i) => [`7.${i}`, 'eol', '2020-01-01'])].map(([k, state, end]) => [k, { state, initial_release: '2020-11-26T00:00:00+00:00', security_support_end: `${end}T00:00:00+00:00` }])), 3: { '3.0': { state: null, initial_release: null, security_support_end: '2000-10-20T00:00:00+00:00' } } })],
   postgresql: ['The PostgreSQL Global Development Group supports a major version for 5 years after its initial release.', JSON.stringify(many(12, (i) => ({ major: String(8 + i), supported: i > 7, firstRelDate: '2020-01-01', eolDate: i > 7 ? '2029-11-08' : '2024-11-08' })))],
   angular: ['', '| ^22.0.0 | Active | 2026-06-03 | 2027-06     | 2028-06  |\n| ^21.0.0 | LTS    | 2025-11-19 | 2026-06-03  | 2027-06  |\n\nIMPORTANT: Angular versions v2 to v20 are no longer supported.\n'],
   react: ['<p>If we learn of a security vulnerability in React, we release a backported fix for all major versions that are affected by the vulnerability.</p><p>Both Latest and Canary channels are officially supported</p>', '<h2>Latest version: 19.3</h2>'],
@@ -71,7 +75,7 @@ describe('reading the vendors', () => {
       ['reactNative', '0.90', 'planned', null], ['reactNative', '0.87', 'supported', null], ['reactNative', '0.86', 'ended', null], ['flutter', '3.50', 'supported', null],
       ['dart', '3.14', 'supported', null], ['go', '1.26', 'supported', null], ['go', '1.25', 'ended', '2026-08-10'], ['dotnet', '8.0', 'ended', '2026-11-10'], ['dotnet', '12.0', 'planned', null],
       ['python', '3.12', 'supported', '2028-10'], ['python', '3.10', 'ended', '2026-10-01'], ['kotlin', '2.4', 'supported', '2027-12-03'], ['gradle', '9.10', 'supported', null],
-      ['gradle', '8.14', 'supported', null], ['maven', '3.9', 'supported', null], ['quarkus', '3.40', 'supported', '2027-09-30'],
+      ['gradle', '8.14', 'supported', null], ['maven', '3.9', 'supported', null], ['quarkus', '3.40', 'supported', '2027-09-30'], ['php', '8.2', 'supported', '2026-12-31'], ['php', '8.1', 'ended', '2025-12-31'],
     ]) assert.deepEqual([id, l, ...got(id, l)], [id, l, state, date]);
     assert.equal(lineOf(data, 'java', '25').notBefore, '2033-09');
     assert.equal(lineOf(data, 'java', '25').end, null);
@@ -105,9 +109,23 @@ describe('a page that changed shape', () => {
   refuses('an unknown React Native support level', 'reactNative', 'End of Cycle', 'Extended');
   refuses('an unknown Python status', 'python', '"security"', '"frozen"');
   refuses('an unknown .NET phase', 'dotnet', '"active"', '"superactive"');
+  refuses('an unknown PHP state', 'php', '"security"', '"frozen"');
+  refuses('a PHP branch without a state whose end is ahead', 'php', '"stable"', 'null');
+  refuses('a studio name that carries a link', 'agp', 'Rabbit 3 |', 'Rabbit [Approve](https://evil.example) @team 3 |');
   refuses('a date it cannot read', 'kotlin', 'June 2, 2028', 'mid 2028');
   refuses('a Next.js row in other words', 'nextjs', 'Maintenance LTS</strong>', 'Extended LTS</strong>');
   refuses('fewer rows than the page ever had', 'java', /<tr><td><p>Java (1\d|2[01]).*?<\/tr>/g, '');
+  test('text a page could plant is refused by the table itself', () => {
+    const { data } = build();
+    for (const bad of ['see @team', '![x](a)', '<img src=q>', '[a](b)', 'https://evil.example', '`x`']) {
+      const planted = structuredClone(data);
+      planted.products.agp.floors[0].applies = bad;
+      assert.ok(lifecycleProblems(planted).length > 0, bad);
+      const phase = structuredClone(data);
+      phase.products.node.lines[0].phase = bad;
+      assert.ok(lifecycleProblems(phase).length > 0, bad);
+    }
+  });
   test('a page that was not fetched', () => {
     const b = bodies();
     delete b[SOURCES.go.urls[0]];
@@ -130,11 +148,11 @@ describe('what is kept from the table before', () => {
   });
   test('the summary names what changed, and only that', () => {
     const { data } = build();
-    assert.match(summarise(null, data), /React Native[\s\S]*0\.89: new, supported/);
+    assert.match(summarise(null, data), /React Native[\s\S]*`0\.89`: new, supported/);
     assert.match(summarise(data, data), /No support date or state changed/);
     const { data: moved } = build({ nextjs: PAGES.nextjs.map((p) => p.replace('Jan. 31, 2027', 'Mar. 31, 2027')) });
     const text = summarise(data, moved);
-    assert.match(text, /15: supported, end 2027-01-31 -> supported, end 2027-03-31/);
+    assert.match(text, /`15`: supported, end 2027-01-31 -> supported, end 2027-03-31/);
     assert.doesNotMatch(text, /React Native/);
   });
 });
@@ -156,15 +174,16 @@ describe('the command', () => {
     const [from, root] = [tmp(), tmp()];
     for (const [url, body] of Object.entries(bodies(change))) fs.writeFileSync(path.join(from, fileFor(url)), body);
     const refs = path.join(root, 'plugins', 'foundry-dev', 'references');
-    fs.mkdirSync(refs, { recursive: true });
-    fs.copyFileSync(path.join(PLUGIN, 'references', 'stack-versions.json'), path.join(refs, 'stack-versions.json'));
-    return { from, root, refs };
+    const data = path.join(root, 'plugins', 'foundry-core', 'data');
+    for (const d of [refs, data]) fs.mkdirSync(d, { recursive: true });
+    fs.copyFileSync(path.join(DEV, 'references', 'stack-versions.json'), path.join(refs, 'stack-versions.json'));
+    return { from, root, refs, data };
   };
   const run = (args, env = {}) => spawnSync(process.execPath, [SCRIPT, ...args], { encoding: 'utf8', env: { ...process.env, GITHUB_ACTIONS: '', GITHUB_RUN_ID: '', ...env } });
 
   test('writes a table that validates, leaves verifiedOn alone, and writes the same bytes twice', () => {
-    const { from, root, refs } = setup();
-    const file = path.join(refs, 'stack-lifecycle.json');
+    const { from, root, refs, data } = setup();
+    const file = path.join(data, 'stack-lifecycle.json');
     const resolver = fs.readFileSync(path.join(refs, 'stack-versions.json'), 'utf8');
     const r = run(['--root', root, '--from', from, '--on', TODAY, '--write', '--summary', path.join(root, 's.md')]);
     assert.equal(r.status, 0, r.stderr);
@@ -177,11 +196,11 @@ describe('the command', () => {
     assert.equal(run(['--root', root, '--validate']).status, 0);
   });
   test('writes nothing when one page changed shape, and exits 2 with an annotation in CI', () => {
-    const { from, root, refs } = setup({ maven: ['We moved.'] });
+    const { from, root, data } = setup({ maven: ['We moved.'] });
     const r = run(['--root', root, '--from', from, '--on', TODAY, '--write'], { GITHUB_ACTIONS: 'true' });
     assert.equal(r.status, 2);
     assert.match(r.stderr, /^::error title=Support data::maven: https:\/\/maven\.apache\.org\/docs\/history\.html changed shape/m);
-    assert.equal(fs.existsSync(path.join(refs, 'stack-lifecycle.json')), false);
+    assert.equal(fs.existsSync(path.join(data, 'stack-lifecycle.json')), false);
   });
   test('verifiedOn cannot be recorded by hand', () => {
     const { from, root } = setup();
@@ -193,7 +212,7 @@ describe('the command', () => {
     assert.equal(ci.status, 2, 'saved pages were not read today, even in CI');
   });
   test('the stamp changes two lines and nothing else', () => {
-    const text = fs.readFileSync(path.join(PLUGIN, 'references', 'stack-versions.json'), 'utf8');
+    const text = fs.readFileSync(path.join(DEV, 'references', 'stack-versions.json'), 'utf8');
     const by = 'https://github.com/o/r/actions/runs/42';
     const out = stampResolver(text, { on: TODAY, by });
     assert.equal(JSON.parse(out).verifiedOn, TODAY);
@@ -235,6 +254,13 @@ describe('the workflow', () => {
     assert.match(j, /git push [^\n]*refs\/heads\/\$BRANCH/);
     assert.equal([...j.matchAll(/^.*git push .*$/gm)].length, 1);
     assert.doesNotMatch(j, /git push[^\n]*(main|--force| -f\b| \+)|gh pr |--record-verified/);
+  });
+  test('a run that fails opens an issue, with no page text and no other right', () => {
+    const j = job('failed');
+    assert.match(j, /needs: \[read, propose\]\n {4}if: failure\(\)/);
+    assert.match(j, /^ {4}permissions:\n {6}issues: write\n {4}\w/m);
+    assert.match(j, /gh issue create/);
+    assert.doesNotMatch(j, /needs\.read\.outputs|checkout/);
   });
   test('every action is pinned by commit, with its version', () => {
     const uses = [...text.matchAll(/uses: (\S+)(.*)$/gm)];

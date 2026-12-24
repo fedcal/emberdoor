@@ -4,11 +4,12 @@
   "license": "Apache-2.0",
   "_comment": [
     "Written by scripts/refresh-lifecycle.mjs from each vendor's own page. Do not edit dates by hand.",
+    "A line with its own source and retrieved keeps an end the vendor published and no longer shows; it is not read again.",
     "end: the last supported day as published. A month stays a month. null: the vendor publishes no end date.",
     "notBefore: support lasts at least until then, and no end is published. released: first release of the line.",
     "state: what the source said on the day it was read. retrieved: that day. expires: after it, read the source again.",
     "type floor: a store or a tool sets a minimum version, with the day it starts (since).",
-    "Ask it with: node scripts/eol-check.mjs --query <product> <version>   (run from the plugin folder)"
+    "Ask it with: foundry eol query <product> <version>"
   ],
   "soonDays": 180,
   "validDays": 90,
@@ -136,6 +137,45 @@
         { "line": "2022.0", "state": "ended", "released": "2022-12-31", "end": "2024-06-30", "paidEnd": "2025-06-30" },
         { "line": "2021.0", "state": "ended", "released": "2021-12-31", "end": "2023-06-30", "paidEnd": "2029-06-30" },
         { "line": "2020.0", "state": "ended", "released": "2020-12-31", "end": "2022-05-31", "paidEnd": "2023-08-31" }
+      ]
+    },
+    "php": {
+      "name": "PHP",
+      "type": "support",
+      "means": "the branch still gets fixes, at least for critical security issues",
+      "source": "https://www.php.net/supported-versions.php",
+      "alsoRead": ["https://www.php.net/releases/states.php"],
+      "retrieved": "2026-12-24",
+      "expires": "2027-03-24",
+      "rule": "Two years of active support, then two more for critical security issues only. The end here is the end of security support.",
+      "endDates": "published",
+      "unlisted": "unknown",
+      "lines": [
+        { "line": "8.6", "state": "supported", "phase": "stable", "released": "2026-11-19", "end": "2030-12-31" },
+        { "line": "8.5", "state": "supported", "phase": "stable", "released": "2025-11-20", "end": "2029-12-31" },
+        { "line": "8.4", "state": "supported", "phase": "stable", "released": "2024-11-21", "end": "2028-12-31" },
+        { "line": "8.3", "state": "supported", "phase": "security", "released": "2023-11-23", "end": "2027-12-31" },
+        { "line": "8.2", "state": "supported", "phase": "security", "released": "2022-12-08", "end": "2026-12-31" },
+        { "line": "8.1", "state": "ended", "phase": "eol", "released": "2021-11-25", "end": "2025-12-31" },
+        { "line": "8.0", "state": "ended", "phase": "eol", "released": "2020-11-26", "end": "2023-11-26" },
+        { "line": "7.4", "state": "ended", "phase": "eol", "released": "2019-11-28", "end": "2022-11-28" },
+        { "line": "7.3", "state": "ended", "phase": "eol", "released": "2018-12-06", "end": "2021-12-06" },
+        { "line": "7.2", "state": "ended", "phase": "eol", "released": "2017-11-30", "end": "2020-11-30" },
+        { "line": "7.1", "state": "ended", "phase": "eol", "released": "2016-12-01", "end": "2019-12-01" },
+        { "line": "7.0", "state": "ended", "phase": "eol", "released": "2015-12-03", "end": "2019-01-10" },
+        { "line": "5.6", "state": "ended", "phase": "eol", "released": "2014-08-28", "end": "2018-12-31" },
+        { "line": "5.5", "state": "ended", "phase": "eol", "released": "2013-06-20", "end": "2016-07-21" },
+        { "line": "5.4", "state": "ended", "phase": "eol", "released": "2012-03-01", "end": "2015-09-03" },
+        { "line": "5.3", "state": "ended", "phase": "eol", "released": "2009-06-30", "end": "2014-08-14" },
+        { "line": "5.2", "state": "ended", "phase": "eol", "released": "2006-11-02", "end": "2011-01-06" },
+        { "line": "5.1", "state": "ended", "phase": "eol", "released": "2005-11-24", "end": "2006-08-24" },
+        { "line": "5.0", "state": "ended", "phase": "eol", "released": "2004-07-13", "end": "2005-09-05" },
+        { "line": "4.4", "state": "ended", "phase": "eol", "released": "2005-07-11", "end": "2008-08-07" },
+        { "line": "4.3", "state": "ended", "phase": "eol", "released": "2002-12-27", "end": "2005-03-31" },
+        { "line": "4.2", "state": "ended", "phase": "eol", "released": "2002-04-22", "end": "2002-09-06" },
+        { "line": "4.1", "state": "ended", "phase": "eol", "released": "2001-12-10", "end": "2002-03-12" },
+        { "line": "4.0", "state": "ended", "phase": "eol", "released": "2000-05-22", "end": "2001-06-23" },
+        { "line": "3.0", "state": "ended", "phase": "eol", "end": "2000-10-20" }
       ]
     },
     "postgresql": {

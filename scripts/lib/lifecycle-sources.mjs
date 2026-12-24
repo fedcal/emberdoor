@@ -1,5 +1,5 @@
 /**
- * Where each entry of plugins/foundry-dev/references/stack-lifecycle.json comes from, and how its page is
+ * Where each entry of plugins/foundry-core/data/stack-lifecycle.json comes from, and how its page is
  * read (ROADMAP M44). Every source is the vendor's own page or feed. A third-party aggregator is never
  * used: it would be quicker, and nobody could check it against the vendor.
  *
@@ -38,6 +38,20 @@ function readPython([html, body]) {
     return { line, state: states[v.status], phase: v.status, released: v.first_release, end: vendorDate(v.end_of_life, line) };
   });
   return { lines: atLeast(lines, 10, 'release-cycle.json') };
+}
+
+function readPhp([html, body], today) {
+  must(plain(html), /fully supported for two years from its initial stable release.*supported for two additional years for critical security issues only/, 'how long a PHP branch is supported');
+  const states = { stable: 'supported', security: 'supported', eol: 'ended' };
+  const lines = Object.values(json(body, 'states.php')).flatMap(Object.entries).map(([line, v]) => {
+    const day = (d) => vendorDate(String(d).slice(0, 10), line);
+    const end = day(v.security_support_end);
+    // PHP 3.0 has no state and no release day, only an end in 2000. A missing state is accepted for nothing newer.
+    const state = v.state === null && ended(end, today) ? 'eol' : v.state;
+    shape(states[state], `states.php: ${line} has the unknown state "${String(state).slice(0, 40)}"`);
+    return { line, state: states[state], phase: state, ...(v.initial_release ? { released: day(v.initial_release) } : {}), end };
+  });
+  return { lines: atLeast(lines, 10, 'states.php') };
 }
 
 function readDotnet([html, body]) {
@@ -207,8 +221,10 @@ function readMaven([html]) {
 /* ------------------------------------------------- minimums, not end dates */
 
 function readAgp([html]) {
-  const row = rowsOf(html).find((c) => /^\S.* \| \d{4}\.\d+\.\d+/.test(c[0] ?? '') && /^\d+\.\d+-\d+\.\d+$/.test(c[1] ?? ''));
+  // The first row is the newest Studio. If its name reads oddly, stop: the next row would be an older one.
+  const row = rowsOf(html).find((c) => / \| \d{4}\.\d/.test(c[0] ?? '') && /^\d+\.\d+-\d+\.\d+$/.test(c[1] ?? ''));
   shape(row, 'the table of Android Studio and plugin versions is no longer there');
+  shape(/^[A-Z][a-z]{2,20}( Feature Drop)?( \d{1,2})? \| \d{4}\.\d{1,2}\.\d{1,2}$/.test(row[0]), 'the first Android Studio name is not a name and a version');
   must(plain(html), /Each Android Studio version will support AGP versions released within the previous 3 years/, 'the Android Studio compatibility policy');
   const [min, newest] = row[1].split('-');
   return { newest, floors: [{ min, since: null, applies: `for the project to open in Android Studio ${row[0].replace(' | ', ' ')}` }] };
@@ -276,6 +292,12 @@ export const SOURCES = Object.freeze({
     means: 'the release train still gets open source releases; paidEnd is the end of commercial support',
     rule: 'Each release train has an end date for open source support and one for commercial support.',
     urls: ['https://spring.io/projects/spring-cloud', 'https://api.spring.io/projects/spring-cloud/generations'],
+  },
+  php: {
+    name: 'PHP', type: 'support', endDates: 'published', unlisted: 'unknown', read: readPhp,
+    means: 'the branch still gets fixes, at least for critical security issues',
+    rule: 'Two years of active support, then two more for critical security issues only. The end here is the end of security support.',
+    urls: ['https://www.php.net/supported-versions.php', 'https://www.php.net/releases/states.php'],
   },
   postgresql: {
     name: 'PostgreSQL', type: 'support', endDates: 'published', unlisted: 'unknown', read: readPostgres,

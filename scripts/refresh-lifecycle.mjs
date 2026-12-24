@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Read every vendor page behind plugins/foundry-dev/references/stack-lifecycle.json again and write the
+ * Read every vendor page behind plugins/foundry-core/data/stack-lifecycle.json again and write the
  * new table (ROADMAP M44). Run every month by .github/workflows/lifecycle-refresh.yml, which proposes the
  * result for review. It never commits, pushes or opens anything itself.
  *
@@ -25,10 +25,11 @@ import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { buildSnapshot, renderSnapshot, sourceUrls, stampResolver, summarise } from './lib/lifecycle-refresh.mjs';
-import { isDay, loadLifecycle } from '../plugins/foundry-dev/scripts/lib/lifecycle.mjs';
+import { isDay, loadLifecycle } from '../plugins/foundry-core/lib/eol/lifecycle.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const REFERENCES = 'plugins/foundry-dev/references';
+const TABLE = 'plugins/foundry-core/data/stack-lifecycle.json';
+const RESOLVER = 'plugins/foundry-dev/references/stack-versions.json';
 const MAX_BYTES = 8 * 1024 * 1024;
 const TRIES = 3;
 const TIMEOUT_MS = 45_000;
@@ -79,10 +80,10 @@ function runAddress(env) {
   return `${env.GITHUB_SERVER_URL}/${env.GITHUB_REPOSITORY}/actions/runs/${env.GITHUB_RUN_ID}`;
 }
 
-function validate(dir) {
-  const table = loadLifecycle(path.join(dir, 'stack-lifecycle.json'));
+function validate(root) {
+  const table = loadLifecycle(path.join(root, TABLE));
   if (!table.ok) throw new Error(table.reason);
-  const { verifiedOn, verifiedBy } = JSON.parse(fs.readFileSync(path.join(dir, 'stack-versions.json'), 'utf8'));
+  const { verifiedOn, verifiedBy } = JSON.parse(fs.readFileSync(path.join(root, RESOLVER), 'utf8'));
   if ((verifiedOn === null) !== (verifiedBy === null) || (verifiedOn !== null && !isDay(verifiedOn))) throw new Error('verifiedOn and verifiedBy must both be null, or a day and the CI run that recorded it');
   process.stdout.write(`${Object.keys(table.data.products).length} entries are valid; verifiedOn is ${verifiedOn}\n`);
 }
@@ -92,13 +93,12 @@ async function main(argv) {
     write: { type: 'boolean' }, validate: { type: 'boolean' }, 'record-verified': { type: 'boolean' },
     from: { type: 'string' }, save: { type: 'string' }, on: { type: 'string' }, summary: { type: 'string' }, root: { type: 'string', default: ROOT },
   } });
-  const dir = path.join(o.root, REFERENCES);
-  if (o.validate) { validate(dir); return 0; }
+  if (o.validate) { validate(o.root); return 0; }
   if (o.on && !o.from) throw new Error('--on goes with --from: a page fetched now was read today');
   if (o['record-verified'] && (o.from || !o.write)) throw new Error('--record-verified needs --write and pages fetched now');
   const by = o['record-verified'] ? runAddress(process.env) : null;
   const today = o.on ?? new Date().toISOString().slice(0, 10);
-  const table = path.join(dir, 'stack-lifecycle.json');
+  const table = path.join(o.root, TABLE);
   const previous = fs.existsSync(table) ? JSON.parse(fs.readFileSync(table, 'utf8')) : null;
   const { bodies, errors: unread } = await readBodies(o);
   const { data, errors = [] } = unread.length ? { errors: unread } : buildSnapshot({ bodies, previous, today });
@@ -111,7 +111,7 @@ async function main(argv) {
   process.stdout.write(summary);
   if (o.summary) fs.writeFileSync(o.summary, summary);
   if (!o.write) return 0;
-  const resolver = path.join(dir, 'stack-versions.json');
+  const resolver = path.join(o.root, RESOLVER);
   const stamped = by ? stampResolver(fs.readFileSync(resolver, 'utf8'), { on: today, by }) : null;
   fs.writeFileSync(table, renderSnapshot(data));
   if (stamped) fs.writeFileSync(resolver, stamped);

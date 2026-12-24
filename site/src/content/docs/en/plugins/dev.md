@@ -230,12 +230,10 @@ date only when a CI run recorded it, and the address of that run is stored besid
 The reason is stated in the file: a marketplace asset outlives the release it was written against,
 and a stale pinned version number is worse than no number because it is confidently wrong.
 
-`references/stack-lifecycle.json` answers a different question: which versions are still supported, and
-until when. Its 22 entries cover runtimes, frameworks, build tools and store minimums. Every entry names
-the vendor's own page and the day it was read, and expires after 90 days. A vendor that publishes no end
-date is recorded as such. A monthly CI job reads the pages again and proposes the changes for review.
-`scripts/eol-check.mjs` compares a project with the table
-([how-to](/foundry/en/how-to/check-runtime-support/)).
+Which versions are still supported, and until when, is a different question, answered by `foundry eol` in
+[`foundry-core`](/foundry/en/plugins/core/#support-dates): `supply-chain-guardian` calls it
+([how-to](/foundry/en/how-to/check-runtime-support/)). A monthly CI job reads the vendors' pages again and
+records `verifiedOn` in the same proposal.
 
 ## Limits
 

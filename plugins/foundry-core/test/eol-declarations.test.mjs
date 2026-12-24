@@ -1,4 +1,4 @@
-/** Every file eol-check.mjs reads a version from, and what it does with forms it cannot resolve. */
+/** Every file `foundry eol check` reads a version from, and what it does with forms it cannot resolve. */
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { sandbox } from './eol-helpers.mjs';
@@ -39,7 +39,7 @@ describe('Node.js and npm packages', () => cases([
   ['.nvmrc with a v and a comment', { '.nvmrc': 'v24.3.0 # pinned\r\n' }, 'node', '24.3.0', 0],
   ['.node-version', { '.node-version': '20.11.1' }, 'node', '20.11.1', 1],
   ['volta', { 'package.json': '{"volta":{"node":"20.1.0"}}' }, 'node', '20.1.0', 1],
-  ['.tool-versions', { '.tool-versions': '# x\nnodejs 24.1.0\npython 3.12.1 3.10.4\n' }, 'node', '24.1.0', 0],
+  ['.tool-versions', { '.tool-versions': '# x\nnodejs 24.1.0\npython 3.12.1\n' }, 'node', '24.1.0', 0],
   ['a byte order mark', { 'package.json': '\ufeff{"engines":{"node":"24"}}' }, 'node', '24', 0],
   ['broken JSON', { 'package.json': '{"engines":' }, 'node', null, 2],
   ['engines that is not text', { 'package.json': '{"engines":{"node":24}}' }, 'node', null, 2],
@@ -121,7 +121,12 @@ describe('Gradle and Android', () => cases([
 ]));
 
 describe('Flutter and Dart', () => cases([
-  ['the SDK constraint', { 'pubspec.yaml': "name: x\nenvironment:\n  sdk: '>=3.5.0 <4.0.0'\n  flutter: \">=3.50.0\"\n" }, 'dart', '3.5.0', 1],
+  ['a constraint that also admits the supported line', { 'pubspec.yaml': "name: x\nenvironment:\n  sdk: '>=3.5.0 <4.0.0'\n  flutter: \">=3.24.0\"\n" }, 'dart', '3.5.0', 2],
+  ['the same for Flutter, with no upper bound', { 'pubspec.yaml': 'environment:\n  sdk: ^3.5.0\n  flutter: ">=3.24.0"\n' }, 'flutter', '3.24.0', 2],
+  ['a constraint that admits only ended versions', { 'pubspec.yaml': "environment:\n  sdk: '>=3.5.0 <3.10.0'\n" }, 'dart', '3.5.0', 1],
+  ['a caret admits the later minors', { 'pubspec.yaml': 'environment:\n  sdk: ^3.5.0\n' }, 'dart', '3.5.0', 2],
+  ['a caret stops at the next major', { 'pubspec.yaml': 'environment:\n  sdk: ^2.19.0\n' }, 'dart', '2.19.0', 1],
+  ['an exact constraint', { 'pubspec.yaml': 'environment:\n  sdk: 3.5.0\n' }, 'dart', '3.5.0', 1],
   ['Flutter', { 'pubspec.yaml': 'environment:\n  sdk: ^3.14.0 # now\n  flutter: ">=3.50.0"\n' }, 'flutter', '3.50.0', 0],
   ['the word in a dependency is not it', { 'pubspec.yaml': 'environment:\n  sdk: ^3.14.0\ndependencies:\n  flutter:\n    sdk: flutter\n' }, 'dart', '3.14.0', 0],
   ['a flow mapping', { 'pubspec.yaml': 'environment: {sdk: ^3.14.0}\n' }, 'dart', null, 2],
@@ -147,7 +152,22 @@ describe('containers', () => cases([
   ['latest', { Dockerfile: 'FROM node\n' }, 'node', null, 2],
   ['a digest after the tag', { Dockerfile: `FROM node:24@sha256:${'a'.repeat(64)}\n` }, 'node', '24', 0],
   ['somebody else\'s image with the same last word', { Dockerfile: 'FROM acme/node:20\nFROM node:24\n' }, 'node', '24', 0],
+  ['a mirror of the official images', { Dockerfile: 'FROM public.ecr.aws/docker/library/node:16\n' }, 'node', '16', 2],
   ['compose', { 'compose.yaml': 'services:\n  db:\n    image: "postgres:14-alpine" # x\n' }, 'postgresql', '14', 1],
+]));
+
+describe('PHP', () => cases([
+  ['composer.json', { 'composer.json': '{"require":{"php":"^8.1"}}' }, 'php', '8.1', 1],
+  ['alternatives with one bar, and a space', { 'composer.json': '{"require":{"php":"^8.6 | ^7.4"}}' }, 'php', '7.4', 1],
+  ['the platform the packages are resolved for', { 'composer.json': '{"config":{"platform":{"php":"8.6.1"}}}' }, 'php', '8.6.1', 0],
+  ['nothing declared', { 'composer.json': '{"name":"a/b"}' }, 'php', null, 2],
+  ['an image, ending soon', { Dockerfile: 'FROM php:8.2-fpm-alpine\n' }, 'php', '8.2', 0],
+  ['.php-version', { '.php-version': '8.1\n' }, 'php', '8.1', 1],
+]));
+
+describe('files that name several versions', () => cases([
+  ['the second line of .python-version', { '.python-version': '3.14.1\n3.9.0\n' }, 'python', '3.9.0', 1],
+  ['the second version in .tool-versions', { '.tool-versions': 'python 3.14.1 3.9.4\n' }, 'python', '3.9.4', 1],
 ]));
 
 test('one row for one declaration, however many files repeat it', () => {

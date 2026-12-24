@@ -1,10 +1,10 @@
 /**
  * Readers for build files: Maven, MSBuild, Gradle scripts and catalogues, Xcode projects, Podfile.
  * They read what is written in one file. A value that another file or the build decides is a problem,
- * not a guess. Same return shape as lib/eol-readers.mjs. Node standard library only.
+ * not a guess. Same return shape as lib/eol/readers.mjs. Node standard library only.
  */
 
-import { child, everyElement, stripComments, tomlEntries, tomlString, valueOf, xmlTree } from './eol-text.mjs';
+import { child, everyElement, stripComments, tomlEntries, tomlString, valueOf, xmlTree } from './text.mjs';
 
 const javaVersion = (v) => v.trim().replace(/^VERSION_/, '').replace(/_/g, '.').replace(/^1\.(\d)$/, '$1');
 const isJava = (v) => /^(\d{1,2}|1\.\d)(\.\d{1,3}){0,3}$/.test(v.trim().replace(/^VERSION_/, '').replace(/_/g, '.'));

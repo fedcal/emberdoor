@@ -9,18 +9,19 @@
     "versions the project actually uses from files on disk ('detect'), and (b) which upstream page to",
     "query when the question is 'what is the current release' ('upstream').",
     "'Is this version still supported, and until when?' is answered by a second file, named in",
-    "'lifecycle' below. There every entry carries the vendor's page, the day it was read and the day",
-    "that reading expires. Ask scripts/eol-check.mjs; do not load the whole table.",
+    "'lifecycle' below, in foundry-core. There every entry carries the vendor's page, the day it was read and the day",
+    "that reading expires. Ask `foundry.mjs eol`, which that plugin puts on PATH; do not load the whole table.",
     "'verifiedOn' is the day a CI run read every source of that table again, and 'verifiedBy' is the run.",
     "Both stay null until such a run is merged; nobody writes them by hand. While verifiedOn is null, an",
     "agent MUST treat every 'current release' claim as unknown and resolve it live before asserting it.",
-    "A support date from the table may be quoted before that, with its source and the day it was read."
+    "A support date from the table may be quoted before that, with its source and the day it was read, and only",
+    "until the entry expires; after that, open the vendor's page."
   ],
   "lifecycle": {
-    "table": "references/stack-lifecycle.json",
-    "check": "node ${CLAUDE_PLUGIN_ROOT}/scripts/eol-check.mjs --root <project>",
-    "query": "node ${CLAUDE_PLUGIN_ROOT}/scripts/eol-check.mjs --query <product> <version>",
-    "products": "node ${CLAUDE_PLUGIN_ROOT}/scripts/eol-check.mjs --list",
+    "table": "data/stack-lifecycle.json in the foundry-core plugin",
+    "check": "foundry.mjs eol check --json",
+    "query": "foundry.mjs eol query <product> <version> --json",
+    "products": "foundry.mjs eol list",
     "exitCodes": "0 supported, 1 support ended or below a store minimum, 2 could not measure"
   },
   "policy": {
@@ -95,6 +96,15 @@
           "file": "resolved dependency tree",
           "how": "Hibernate is normally managed by the Boot BOM. Read the resolved version, never a guessed one.",
           "command": "./mvnw -q dependency:tree -Dincludes=org.hibernate.orm 2>/dev/null || ./gradlew -q dependencyInsight --dependency hibernate-core --configuration runtimeClasspath 2>/dev/null"
+        }
+      ]
+    },
+    "php": {
+      "sources": [
+        {
+          "file": "composer.json",
+          "how": "Read require.php, a range, and config.platform.php, the version packages are resolved for.",
+          "command": "grep -nE '\"php\" *:' composer.json"
         }
       ]
     },

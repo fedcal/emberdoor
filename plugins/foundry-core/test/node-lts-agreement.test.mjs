@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { PLUGIN } from './eol-helpers.mjs';
-import { loadLifecycle } from '../scripts/lib/lifecycle.mjs';
+import { loadLifecycle } from '../lib/eol/lifecycle.mjs';
 
 test('the support table and scripts/data/node-lts.json give the same end for every Node line', () => {
   const lts = JSON.parse(fs.readFileSync(path.join(PLUGIN, '..', '..', 'scripts', 'data', 'node-lts.json'), 'utf8'));

@@ -232,12 +232,10 @@ La ragione è scritta nel file: un asset di marketplace sopravvive alla release 
 scritto, e un numero di versione fissato e ormai vecchio è peggio di nessun numero perché è
 sbagliato con sicurezza.
 
-`references/stack-lifecycle.json` risponde a un'altra domanda: quali versioni sono ancora supportate, e fino
-a quando. Le sue 22 voci coprono runtime, framework, strumenti di build e minimi degli store. Ogni voce
-indica la pagina del produttore e il giorno in cui è stata letta, e scade dopo 90 giorni. Se un produttore
-non pubblica una data di fine, la voce lo dice. Un job mensile della CI rilegge le pagine e propone le
-modifiche per la revisione. `scripts/eol-check.mjs` confronta un progetto con la tabella
-([guida](/foundry/it/how-to/check-runtime-support/)).
+Quali versioni sono ancora supportate, e fino a quando, è un'altra domanda, a cui risponde `foundry eol` in
+[`foundry-core`](/foundry/it/plugins/core/#date-di-supporto): `supply-chain-guardian` lo usa
+([guida](/foundry/it/how-to/check-runtime-support/)). Un job mensile della CI rilegge le pagine dei produttori e
+registra `verifiedOn` nella stessa proposta.
 
 ## Limiti
 

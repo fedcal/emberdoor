@@ -1,5 +1,5 @@
 /**
- * The dated support table, references/stack-lifecycle.json, and the one question it answers:
+ * The dated support table, data/stack-lifecycle.json, and the one question it answers:
  * is this version still supported, and until when? Node standard library only.
  *
  *   loadLifecycle(file?)        read and validate; { ok, data } or { ok: false, reason }.
@@ -21,7 +21,7 @@
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-export const DEFAULT_SNAPSHOT = fileURLToPath(new URL('../../references/stack-lifecycle.json', import.meta.url));
+export const DEFAULT_SNAPSHOT = fileURLToPath(new URL('../../data/stack-lifecycle.json', import.meta.url));
 export const KIND = 'foundry.stack-lifecycle';
 export const FORMAT_VERSION = 1;
 
@@ -43,6 +43,8 @@ const PRODUCT_KEYS = new Set(['name', 'type', 'means', 'source', 'alsoRead', 're
 const LINE_KEYS = new Set(['line', 'state', 'phase', 'codename', 'released', 'end', 'endBy', 'notBefore', 'paidEnd', 'source', 'retrieved']);
 const FLOOR_KEYS = new Set(['min', 'since', 'applies']);
 const text = (v, max = 600) => typeof v === 'string' && v.trim() !== '' && v.length <= max && !/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u2069\ufeff]/.test(v);
+/** Words a vendor's page supplied: no link, mention or markup can be written with these characters. */
+const words = (v) => text(v, 200) && /^[A-Za-z0-9 ,.-]+$/.test(v);
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const unknownKeys = (o, allowed, at) => Object.keys(o).filter((k) => !allowed.has(k)).map((k) => `${at}: unknown key "${k}"`);
@@ -60,7 +62,7 @@ function lineProblems(l, at, seen) {
   }
   if (!own(l, 'end')) out.push(`${here}: "end" is required, null when the vendor publishes none`);
   if (l.end && l.notBefore) out.push(`${here}: "end" and "notBefore" exclude each other`);
-  for (const k of ['phase', 'codename', 'endBy']) if (own(l, k) && !text(l[k], 200)) out.push(`${here}: "${k}" must be plain text`);
+  for (const k of ['phase', 'codename', 'endBy']) if (own(l, k) && !words(l[k])) out.push(`${here}: "${k}" must be plain words`);
   if (own(l, 'source') !== own(l, 'retrieved')) out.push(`${here}: "source" and "retrieved" go together`);
   if (own(l, 'source') && !URL_OK.test(l.source)) out.push(`${here}: "source" must be an https address`);
   if (own(l, 'retrieved') && !isDay(l.retrieved)) out.push(`${here}: "retrieved" must be YYYY-MM-DD`);
@@ -72,7 +74,7 @@ function floorProblems(f, at) {
   const out = unknownKeys(f, FLOOR_KEYS, at);
   if (!/^\d{1,4}(\.\d{1,4})?$/.test(f.min ?? '')) out.push(`${at}: "min" must be a version number`);
   if (!own(f, 'since') || (f.since !== null && !isDay(f.since))) out.push(`${at}: "since" must be YYYY-MM-DD, or null when none is published`);
-  if (!text(f.applies)) out.push(`${at}: "applies" must say what the minimum applies to`);
+  if (!words(f.applies)) out.push(`${at}: "applies" must say what the minimum applies to`);
   return out;
 }
 
@@ -170,12 +172,12 @@ function judgeFloor(product, version, { today, soonDays, stale }) {
   return { ...verdict(daysBetween(today, next) <= soonDays ? 'ends-soon' : 'supported', { detail: `refused from ${next}` }), end: next };
 }
 
-function judgeDated(line, { today, soonDays }) {
+function judgeDated(line, { today, soonDays, read }) {
   if (line.notBefore) {
     if (position(today, line.notBefore) === 'before') return { status: 'supported', end: null, notBefore: line.notBefore, detail: `supported until at least ${line.notBefore}; no end date is published` };
     return { status: 'could-not-measure', end: null, detail: `the vendor promised support until at least ${line.notBefore}, which is no longer ahead, and published no end date` };
   }
-  if (!line.end) return { status: 'supported', end: null, detail: `supported${line.phase ? ` (${line.phase})` : ''}; the vendor publishes no end date` };
+  if (!line.end) return { status: 'supported', end: null, detail: `supported${line.phase ? ` (${line.phase})` : ''} when the source was read, ${read}; the vendor publishes no end date, and a newer release can change this` };
   const where = position(today, line.end);
   if (where === 'after') return { status: 'ended', end: line.end, detail: `support ended ${line.end}` };
   if (where === 'during') return { status: 'could-not-measure', end: line.end, detail: `support ends in ${monthName(line.end)} and the vendor names no day` };
@@ -189,6 +191,9 @@ function judgeLine(product, line, opts) {
   if (line.state === 'ended') {
     return { status: 'ended', end: line.end, detail: line.end ? `support ended ${line.end}${line.endBy ? `, ${line.endBy}` : ''}` : 'no longer supported; the vendor publishes no end date' };
   }
+  if (opts.stale && line.end && position(opts.today, line.end) === 'after') {
+    return { status: 'ended', end: line.end, detail: `support was to end on ${line.end}, as read on ${opts.read}; that reading has expired, so an extension published since would not show here` };
+  }
   if (opts.stale) return { status: 'could-not-measure', end: line.end, detail: opts.stale };
   if (line.state === 'planned') {
     if (!line.released || position(opts.today, line.released) !== 'after') return { status: 'could-not-measure', end: line.end, detail: `not released yet${line.released ? `; planned for ${line.released}` : ''}` };
@@ -199,7 +204,8 @@ function judgeLine(product, line, opts) {
 
 function judgeUnlisted(product, version, stale) {
   const listed = product.lines.map((l) => numbers(l.line)).filter(Boolean).sort(compareVersions);
-  const newest = listed.at(-1);
+  // A line above the newest one listed, or above the newest of its own major, may be a later release.
+  const newest = listed.filter((l) => l[0] === version[0]).at(-1) ?? listed.at(-1);
   if (newest && typeof version !== 'string' && compareVersions(version.slice(0, newest.length), newest) > 0) {
     return { status: 'could-not-measure', end: null, detail: `newer than ${newest.join('.')}, the newest line the source listed` };
   }
@@ -219,7 +225,7 @@ export function judge(data, id, version, { today, soonDays = data.soonDays }) {
     return { ...about, status: 'could-not-measure', line: null, end: null, detail: `the date asked about, ${today}, is before the source was read, ${product.retrieved}` };
   }
   const stale = today > product.expires ? `the snapshot of this source expired on ${product.expires}; it was read on ${product.retrieved}` : null;
-  const opts = { today, soonDays, stale };
+  const opts = { today, soonDays, stale, read: product.retrieved };
   if (product.type === 'floor') return { ...about, ...judgeFloor(product, version, opts), ...(product.note ? { note: product.note } : {}) };
   const line = findLine(product, version);
   const verdict = line ? judgeLine(product, line, opts) : judgeUnlisted(product, version, stale);

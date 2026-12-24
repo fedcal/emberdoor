@@ -9,15 +9,16 @@ last_reviewed: "2026-12-24"
 Use this page to find out whether the Node.js, Python, .NET, Spring Boot or other versions a project
 declares still get fixes, and until when.
 
-Prerequisites: the `foundry-dev` plugin and Node.js 22 or later. Nothing is installed and nothing is sent
+Prerequisites: the `foundry-core` plugin and Node.js 22 or later. Nothing is installed and nothing is sent
 over the network: the dates come from a table that ships with the plugin.
 
 ## Check a project
 
-Ask Claude to run `eol-check.mjs` from the plugin's `scripts` folder on your project, or run it yourself:
+Ask Claude to run `foundry eol check` on your project, or run it yourself. `<foundry-core>` is the folder of
+the installed plugin:
 
 ```bash
-node <foundry-dev>/scripts/eol-check.mjs --root .
+node <foundry-core>/bin/foundry.mjs eol check
 ```
 
 This is the output on 24 December 2026 for a project with `"node": ">=22"`, `"next": "^15.1.0"` and
@@ -30,15 +31,19 @@ ENDED      Python (CPython) 3.10: support ended 2026-10-01
 ENDS SOON  Node.js 22: supported until 2027-04-30, 127 days away
 ENDS SOON  Next.js 15.1.0: supported until 2027-01-31, 38 days away
 
-Result: at least one version is out of support.
+Result: at least one version is out of support; 2 end within 180 days, the first on 2027-01-31.
 ```
 
 A range is judged by the lowest version it admits. `>=3.10` tells every user of the project that 3.10 is
 fine, even if you run 3.14 yourself. To clear the finding, raise the lower bound.
 
+A Dart or Flutter constraint in `pubspec.yaml` is treated differently, because almost every project accepts old
+versions there. It is reported as ended only when every version it admits has ended. Otherwise the answer is
+"could not be measured"; pin the version in `.fvmrc` to have it judged.
+
 | Exit code | Meaning |
 |---|---|
-| 0 | every declared version is supported; "ends soon" is printed and still counts as supported |
+| 0 | every version the check read is supported; "ends soon" still counts as supported, and the last line says how many |
 | 1 | at least one version is out of support, or below a minimum that a store enforces |
 | 2 | something could not be measured; it wins over 1, and the findings are still printed |
 
@@ -47,11 +52,11 @@ fine, even if you run 3.14 yourself. To clear the finding, raise the lower bound
 ## Ask about one version
 
 ```bash
-node <foundry-dev>/scripts/eol-check.mjs --query node 20
-node <foundry-dev>/scripts/eol-check.mjs --list
+node <foundry-core>/bin/foundry.mjs eol query node 20
+node <foundry-core>/bin/foundry.mjs eol list
 ```
 
-`--query` reads no project. `--list` prints every product in the table with its source and the day it was
+`query` reads no project. `list` prints every product in the table with its source and the day it was
 read. Add `--json` to use the answer in another check.
 
 ## Narrow the check
@@ -66,6 +71,7 @@ read. Add `--json` to use the answer in another check.
 | Node.js | `package.json` (`engines`, `volta`), `.nvmrc`, `.node-version` |
 | React, Next.js, React Native, Angular | dependencies in `package.json` |
 | Python | `pyproject.toml`, `.python-version` |
+| PHP | `composer.json` (`require`, `config.platform`), `.php-version` |
 | Go | `go.mod` |
 | .NET | target frameworks in project files and `Directory.Build.props`, `global.json` |
 | Java, Spring Boot, Spring Cloud, Quarkus, Kotlin | `pom.xml`, Gradle scripts, the version catalogue, `.java-version`, `.sdkmanrc` |
@@ -77,18 +83,29 @@ read. Add `--json` to use the answer in another check.
 
 It also reads `.tool-versions`.
 
+## What it sees and does not judge
+
+These appear as `NOT JUDGED` and do not change the exit code: Ruby and Rust projects, `setup.py`, `setup.cfg`,
+`Pipfile`, `requirements.txt`, the versions a CI pipeline installs, TypeScript, Hibernate, Micronaut, other
+container images, and directories behind a symbolic link.
+
 ## When the answer is "could not be measured"
 
 - **The vendor publishes no date or no statement.** React names no end date, and says nothing about whether
   version 18 is supported. The table records that and never fills it with an estimate.
 - **The table is too old.** Each entry is valid for 90 days from the day it was read. After that a
-  "supported" answer is withheld; an end that had already passed stays an end. Update the plugin.
+  "supported" answer is withheld. A published end that has passed is still reported, with a warning that a
+  later extension would not show. Update the plugin.
 - **The file does not say.** A range with no lower bound, `latest`, a version set in a parent POM or a
   build variable, or a `package.json` with no `engines`.
 
 ## Limits
 
+- Go, Flutter, Dart, Gradle, Maven, React and React Native publish no end date: a newer release ends the older
+  one. For them "supported" is true on the day the source was read, and the output says which day.
+- Lock files are not read: a range is judged by its lowest version even when the lock file holds a newer one.
 - The check judges what a file declares, not what is installed or deployed.
+- Directories nested more than 40 levels, or a project with more than 50,000 entries, are not read whole: exit 2.
 - Gradle scripts and a `Podfile` are read by pattern. With only such values behind it, a clean result is
   marked for a person to confirm.
 - "Supported" means what each vendor says it means. The output quotes it. For Java the dates are those of

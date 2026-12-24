@@ -2,7 +2,9 @@
  * Versions and version ranges, reduced to the lowest version they admit. Node standard library only.
  *
  *   parsePin(text)              one version: [24, 3, 0], a release-train name ("Hoxton"), or null.
- *   lowestOf(text, grammar)     { version } or { problem }. Grammars: npm (also Dart and Poetry) and pep440.
+ *   lowestOf(text, grammar)     { version, spans } or { problem }. Grammars: npm (also Dart, Poetry and
+ *                               Composer) and pep440. `spans` is every alternative as { version, uppers }.
+ *   admits(spans, line)         whether some version of a release line, [3, 14], lies inside the range.
  *
  * A range is judged by its lowest version because that is what the project says it accepts. A range with no
  * lower bound accepts everything ever released, so it says nothing that can be judged.
@@ -30,6 +32,16 @@ const below = (lower, { version, inclusive }) => (inclusive
 
 const NPM_TOKEN = /^(>=|<=|>|<|={1,3}|\^|~>?|)v?(\d{1,9}|[xX*])(?:\.(\d{1,9}|[xX*]))?(?:\.(\d{1,9}|[xX*]))?(?:\.\d{1,9})?(?:[-+][\w.+-]{1,100})?$/;
 
+/** Where ^, ~, a partial version and an exact one stop. A caret keeps the first part that is not zero. */
+function upperOf(operator, version) {
+  if (operator === '^') {
+    const first = version.findIndex((n) => n !== 0);
+    return { version: bump(version.slice(0, first === -1 ? version.length : first + 1)), inclusive: false };
+  }
+  if (operator.startsWith('~')) return { version: bump(version.slice(0, Math.min(2, version.length))), inclusive: false };
+  return version.length === 3 ? { version, inclusive: true } : { version: bump(version), inclusive: false };
+}
+
 function npmToken(token) {
   const m = NPM_TOKEN.exec(token);
   if (!m) return null;
@@ -38,7 +50,8 @@ function npmToken(token) {
   const version = parts.slice(0, stop === -1 ? 3 : stop).map(Number);
   if (!version.length) return {};
   if (m[1] === '<' || m[1] === '<=') return { upper: { version, inclusive: m[1] === '<=' } };
-  return { lower: m[1] === '>' ? bump(version) : version };
+  if (m[1] === '>' || m[1] === '>=') return { lower: m[1] === '>' ? bump(version) : version };
+  return { lower: version, upper: upperOf(m[1], version) };
 }
 
 function pepToken(token) {
@@ -57,8 +70,9 @@ function lowestOfAll(tokens) {
   let version = [...lowers].sort(compareVersions).at(-1);
   const excluded = tokens.flatMap((t) => (t.excluded ? [t.excluded] : [])).sort(compareVersions);
   for (const x of excluded) if (compareVersions([...version, 0, 0].slice(0, x.length), x) === 0) version = bump(x);
-  if (tokens.some((t) => t.upper && below(version, t.upper))) return { problem: 'no version satisfies the range' };
-  return { version };
+  const uppers = tokens.flatMap((t) => (t.upper ? [t.upper] : []));
+  if (uppers.some((u) => below(version, u))) return { problem: 'no version satisfies the range' };
+  return { version, spans: [{ version, uppers }] };
 }
 
 function npmAlternative(text) {
@@ -75,6 +89,9 @@ export function lowestOf(text, grammar) {
   const found = text.split('||').map(npmAlternative);
   const open = found.find((f) => f.problem && !f.problem.startsWith('no version'));
   if (open) return open;
-  const versions = found.flatMap((f) => (f.version ? [f.version] : []));
-  return versions.length ? { version: versions.sort(compareVersions)[0] } : found[0];
+  const spans = found.flatMap((f) => f.spans ?? []);
+  return spans.length ? { version: spans.map((s) => s.version).sort(compareVersions)[0], spans } : found[0];
 }
+
+export const admits = (spans, line) => spans.some(({ version, uppers }) => (
+  compareVersions([...line, Infinity, Infinity], version) >= 0 && !uppers.some((u) => below(line, u))));

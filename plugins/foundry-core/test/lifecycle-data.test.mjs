@@ -4,10 +4,11 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { PLUGIN } from './eol-helpers.mjs';
-import { DEFAULT_SNAPSHOT, isDay, judge, loadLifecycle } from '../scripts/lib/lifecycle.mjs';
+import { DEFAULT_SNAPSHOT, isDay, judge, loadLifecycle } from '../lib/eol/lifecycle.mjs';
 
+const DEV = path.join(PLUGIN, '..', 'foundry-dev');
 const table = loadLifecycle();
-const resolver = JSON.parse(fs.readFileSync(path.join(PLUGIN, 'references', 'stack-versions.json'), 'utf8'));
+const resolver = JSON.parse(fs.readFileSync(path.join(DEV, 'references', 'stack-versions.json'), 'utf8'));
 const products = table.data?.products ?? {};
 const ask = (id, version) => judge(table.data, id, version, { today: products[id].retrieved });
 
@@ -15,7 +16,7 @@ describe('stack-lifecycle.json', () => {
   test('is valid and holds at least 20 entries, the stacks of the milestone among them', () => {
     assert.equal(table.ok, true, table.reason);
     assert.ok(Object.keys(products).length >= 20);
-    for (const id of ['react', 'nextjs', 'reactNative', 'flutter', 'dart', 'go', 'dotnet', 'python', 'kotlin', 'gradle', 'agp', 'androidTargetSdk', 'xcode', 'iosDeploymentTarget']) assert.ok(products[id], id);
+    for (const id of ['react', 'nextjs', 'reactNative', 'flutter', 'dart', 'go', 'dotnet', 'python', 'kotlin', 'gradle', 'agp', 'androidTargetSdk', 'xcode', 'iosDeploymentTarget', 'php']) assert.ok(products[id], id);
   });
   test('no source is an aggregator, and no date was read later than its own expiry', () => {
     const text = fs.readFileSync(DEFAULT_SNAPSHOT, 'utf8');
@@ -45,9 +46,10 @@ describe('stack-versions.json', () => {
   test('says how to find the version of every product in the table', () => {
     for (const id of Object.keys(products)) assert.ok(resolver.detect[id]?.sources.every((s) => s.file && s.how && s.command), id);
   });
-  test('points at files that exist', () => {
-    assert.ok(fs.existsSync(path.join(PLUGIN, resolver.lifecycle.table)));
-    assert.ok(fs.existsSync(path.join(PLUGIN, /scripts\/[\w-]+\.mjs/.exec(resolver.lifecycle.check)[0])));
+  test('names the kernel command, and says a date is good only until it expires', () => {
+    for (const key of ['check', 'query', 'products']) assert.match(resolver.lifecycle[key], /^foundry\.mjs eol (check|query|list)/);
+    assert.match(resolver._comment.join(' '), /expires/);
+    assert.equal(fs.existsSync(path.join(DEV, 'references', 'stack-lifecycle.json')), false, 'one table, in the kernel');
   });
   test('verifiedOn is null, or a day together with the CI run that recorded it', () => {
     const { verifiedOn, verifiedBy } = resolver;

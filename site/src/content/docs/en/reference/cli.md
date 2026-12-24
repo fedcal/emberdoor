@@ -61,6 +61,11 @@ foundry — Foundry for Claude Code
   foundry packs show <ref>      one resolved pack as JSON [--profile <file>] [--control <id>]
   foundry packs check <ref>     run its checks[] into check-result.v1 (exit 0 clean, 1 failed,
                                 2 could-not-measure) [--control <id>] [--plugins-dir <dir>]
+  foundry eol check             is each version this project declares still supported, and until when
+                                [--root <dir>] [--only a,b] [--exclude dir,dir] [--json]
+  foundry eol query <p> <v>     the same for one product and version, for example: node 22
+  foundry eol list              the products it knows, their source and the day it was read
+                                (exit 0 supported, 1 out of support, 2 could-not-measure)
   foundry runbooks              list available runbooks
   foundry validate <id> <file>  validate a JSON artifact against a contract
   foundry profile [name]        list or apply a project profile
@@ -396,6 +401,21 @@ enabled plugin. This is how `compliance-engine` reads packs.
 `<ref>` is `kind/id`, or `id` when only one kind has it. `--plugins-dir <dir>` reads a different
 plugins directory. Exit codes: `0` clean, `1` a pack not loaded or a check that failed, `2` could not
 measure (no pack, an unknown ref, an unreadable profile, a check that could not measure).
+
+## `foundry eol`
+
+Compares versions with the dated support table in `data/stack-lifecycle.json`. It uses no network.
+[How to check a project](/foundry/en/how-to/check-runtime-support/) explains the answers.
+
+| Command | What it does |
+|---|---|
+| `foundry eol check [--root <dir>]` | every version the project declares; `--root` replaces the project root |
+| `foundry eol query <product> <version>` | one version or range, without reading a project |
+| `foundry eol list` | the products it knows, their source, the day it was read and the day it expires |
+
+`check` and `query` accept `--on <YYYY-MM-DD>` (the day to judge for), `--soon <days>` and `--snapshot <file>`;
+`check` also accepts `--only <a,b>` and `--exclude <dir,dir>`. All three accept `--json`. Exit codes: `0` supported, `1` a
+version is out of support or below a store minimum, `2` could not measure. `2` wins over `1`.
 
 ## `foundry validate <schema-id> <path-to-json>`
 

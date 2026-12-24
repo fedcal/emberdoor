@@ -52,6 +52,11 @@ foundry — Foundry for Claude Code
   foundry packs show <ref>      one resolved pack as JSON [--profile <file>] [--control <id>]
   foundry packs check <ref>     run its checks[] into check-result.v1 (exit 0 clean, 1 failed,
                                 2 could-not-measure) [--control <id>] [--plugins-dir <dir>]
+  foundry eol check             is each version this project declares still supported, and until when
+                                [--root <dir>] [--only a,b] [--exclude dir,dir] [--json]
+  foundry eol query <p> <v>     the same for one product and version, for example: node 22
+  foundry eol list              the products it knows, their source and the day it was read
+                                (exit 0 supported, 1 out of support, 2 could-not-measure)
   foundry runbooks              list available runbooks
   foundry validate <id> <file>  validate a JSON artifact against a contract
   foundry profile [name]        list or apply a project profile
@@ -391,6 +396,21 @@ plugin abilitato. È così che `compliance-engine` legge i pacchetti.
 cartella di plugin. Codici di uscita: `0` pulito, `1` un pacchetto non caricato o un controllo
 fallito, `2` impossibile misurare (nessun pacchetto, riferimento sconosciuto, profilo illeggibile,
 un controllo che non ha potuto misurare).
+
+## `foundry eol`
+
+Confronta le versioni con la tabella datata del supporto in `data/stack-lifecycle.json`. Non usa la rete.
+[Come controllare un progetto](/foundry/it/how-to/check-runtime-support/) spiega le risposte.
+
+| Comando | Che cosa fa |
+|---|---|
+| `foundry eol check [--root <dir>]` | ogni versione dichiarata dal progetto; `--root` sostituisce la radice del progetto |
+| `foundry eol query <prodotto> <versione>` | una versione o un intervallo, senza leggere un progetto |
+| `foundry eol list` | i prodotti che conosce, la fonte, il giorno in cui è stata letta e quello in cui scade |
+
+`check` e `query` accettano `--on <AAAA-MM-GG>` (il giorno per cui giudicare), `--soon <giorni>` e `--snapshot <file>`;
+`check` accetta anche `--only <a,b>` e `--exclude <dir,dir>`. Tutti e tre accettano `--json`. Codici di uscita: `0` supportata,
+`1` una versione è fuori supporto o sotto un minimo di uno store, `2` impossibile misurare. `2` prevale su `1`.
 
 ## `foundry validate <schema-id> <percorso-json>`
 
