@@ -58,6 +58,8 @@ foundry — Foundry for Claude Code
                                 [--scale solo|sme|enterprise] sets the scale axis (profiles/scales.json)
   foundry uninstall [--apply]   remove the files install.mjs recorded (dry run unless --apply; --apply only once every gate is off)
   foundry repair [--apply]      restore deleted recorded files; modified ones are reported as drift
+  foundry migrate [--apply]     bring rules, agent memory and local install entries written under a former name
+                                or checkout path to the present one (preview unless --apply)
 
 Project root: /home/me/project
 ```
@@ -120,7 +122,7 @@ Esegue i controlli sullo stato (directory, `config.json`, tipi delle impostazion
 $ foundry doctor
   ok   node runtime vXX.Y.Z on PATH (Node 22 is the tested floor)
          <path to node> — the gate hooks run this binary; if `node` cannot start, every gated call is blocked: disable the plugin with /plugin to recover
-  ok   .foundry state directory exists
+  ok   project state directory exists
          /home/me/project/.foundry
   ok   config.json present and parses as JSON
   ok   every setting in config.json has the right type
@@ -138,7 +140,7 @@ $ foundry doctor
   ok   0 runbooks, all mutating ones document rollback
   ok   no expired gate overrides still in the file
   ok   no blackboard artifacts to validate (0 checked — nothing was measured)
-  ok   hook integrity: match (foundry-core: 44 files, 17 entries)
+  ok   hook integrity: match (foundry-core: 50 files, 17 entries)
   ok   MCP server "foundry" answers: 9 tools
          memory_search, memory_write, memory_index, runbook_list, runbook_get, contract_validate, blackboard_write, blackboard_read, token_report
   ok   connector tiers: Tier 1 available through 1 healthy server(s); 0 Tier 2 tool(s), each gated with ask

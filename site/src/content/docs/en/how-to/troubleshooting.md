@@ -22,7 +22,7 @@ A `FAIL` line is a failure; `CNM` means could-not-measure; `note` is advice. The
 |---|---|
 | `` `node` on PATH could not be started — the gate hooks would block every gated call `` | Every gate hook runs `node` from PATH, and a hook that cannot start is blocked (`onFailure: "block"`), so every gated call is blocked. Fix `PATH`, or run `/plugin` and disable the plugin to recover, then rerun `foundry doctor`. |
 | `node runtime ${m[2]} on PATH is older than Node ${NODE_FLOOR}, the tested floor` | Fails only when the `node` on PATH is older than the floor named in the line. Install a newer Node; check with `node --version`. |
-| `.foundry state directory exists` | The project was never initialised. Run `foundry init` in the project root. |
+| `project state directory exists` | The project was never initialised. Run `foundry init` in the project root. |
 | `config.json is not valid JSON — every setting in it is being ignored` | Fix the JSON syntax in `.foundry/config.json`. Until you do, every setting in it is ignored and the built-in defaults apply. |
 | `` config.json missing — running on built-in defaults; run `foundry init` `` | No `.foundry/config.json`. Run `foundry init`, or create the file; the defaults apply meanwhile. |
 | `config.json present and parses as JSON` | Informational: the file exists and is valid JSON. |

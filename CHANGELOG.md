@@ -9,7 +9,7 @@ lockstep: one release number, one tag `vX.Y.Z`.
 
 ### Changed
 
-- **Emberdoor is the new name of Foundry: plugins, marketplace, command, MCP server, site and texts.** If you already use it, run `claude plugin marketplace update foundry` once and restart Claude Code; the page "Moving from Foundry" of the documentation says what keeps working.
+- **Emberdoor is the new name of Foundry: plugins, marketplace, command, MCP server, site and texts.** If you already use it, run `claude plugin marketplace update foundry` once and restart Claude Code; the page "If you used the earlier name" of the documentation says what keeps working.
 - **A project keeps the state folder it has**; a new one gets a folder with the present name. When both
   exist, both are read, the strictest value of each setting applies, and an override or an approval
   counts only when both have it. Both folders are protected, and a write that would create the second

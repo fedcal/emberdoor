@@ -3,7 +3,7 @@ title: Gate reference
 description: "One page per Foundry gate: when it fires, what it decides, how to configure or override it, and what it does not catch."
 sidebar:
   order: 1
-last_reviewed: "2026-12-17"
+last_reviewed: "2026-12-24"
 ---
 
 Each page below is generated from `hooks.json`, `guard-bash.mjs`, `lib/secrets.mjs` and `gates-prose.mjs` by `site/scripts/gen-gates.mjs`; the example output is captured from the real hook. The concept page [Gates](/foundry/en/concepts/gates/) explains how they fit together.
@@ -25,6 +25,7 @@ Each page below is generated from `hooks.json`, `guard-bash.mjs`, `lib/secrets.m
 | [`secrets`](/foundry/en/reference/gates/secrets/) | `guard-write.mjs`, `guard-bash.mjs` | deny at `gate` and at `warn` |
 | [`protected-path`](/foundry/en/reference/gates/protected-path/) | `guard-write.mjs`, `guard-bash.mjs` | ask at `gate` and at `warn` |
 | [`read-before-write`](/foundry/en/reference/gates/read-before-write/) | `guard-write.mjs` | ask at `gate` and at `warn` |
+| [`second-state-folder`](/foundry/en/reference/gates/second-state-folder/) | `guard-write.mjs`, `guard-bash.mjs` | deny |
 | [`foundry-config`](/foundry/en/reference/gates/foundry-config/) | `guard-write.mjs` | ask at `gate` and at `warn` |
 | [`verify-before-claiming`](/foundry/en/reference/gates/verify-before-claiming/) | `stop-verify.mjs` | block at `gate` and at `warn` |
 | [`subagent-firewall`](/foundry/en/reference/gates/subagent-firewall/) | `subagent-firewall.mjs` | block at `gate` and at `warn` |
