@@ -1,6 +1,6 @@
 ---
 title: Curare menu a tendina, pulsanti ed etichette
-description: Regole per i dettagli di un'interfaccia, un riferimento da cui partire e un controllo che trova etichette assenti, pulsanti vaghi, stati mancanti e bersagli piccoli.
+description: Regole per i dettagli di un'interfaccia, un riferimento da cui partire e un controllo che trova etichette assenti, pulsanti vaghi e stati mancanti.
 sidebar:
   order: 4
 last_reviewed: "2026-12-24"

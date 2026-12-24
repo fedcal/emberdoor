@@ -108,15 +108,20 @@ function checkPage(html, page, read, opts, measured) {
 }
 
 /** The same thing on many pages is one line. */
+const COUNT = /\b(\d+) controls?\b/;
+const howMany = (detail) => Number(COUNT.exec(detail)?.[1] ?? 1);
+
+/** The same defect on many pages is one line. Where only the count differs, the page with most stands for the others. */
 function merge(pages) {
   const lines = new Map();
   for (const { page, results, rendered } of pages) {
     for (const r of results) {
       const where = r.node ? clean(pointTo(r.node), 120) : '';
-      const key = [r.level, r.kind, where, r.detail].join('\u0000');
+      const key = [r.level, r.kind, where, r.detail.replace(COUNT, '').replace(' ()', '')].join('\u0000');
       const known = lines.get(key);
-      if (known) known.pages.add(page);
-      else lines.set(key, { ...r, where, first: `${page}${r.node && !rendered ? `:${r.node.line}` : ''}`, pages: new Set([page]) });
+      const seen = new Set([...(known?.pages ?? []), page]);
+      if (known && howMany(known.detail) >= howMany(r.detail)) lines.set(key, { ...known, pages: seen });
+      else lines.set(key, { ...r, where, first: `${page}${r.node && !rendered ? `:${r.node.line}` : ''}`, pages: seen });
     }
   }
   return [...lines.values()];

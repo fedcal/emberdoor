@@ -252,3 +252,14 @@ describe('a hidden part that a display rule shows', () => {
     assert.equal(run(page(body, { css: `${SIZED}.note{color:red}` })).code, 0);
   });
 });
+
+test('one defect on many pages is one line, even when the pages have more or fewer of it', () => {
+  const dir = fs.mkdtempSync(path.join(tmp, 'many-'));
+  const button = '<button type="button">Print the page</button>';
+  const style = '<style>button{min-height:30px;min-width:30px}</style>';
+  [1, 3, 2].forEach((n, i) => fs.writeFileSync(path.join(dir, `${i}.html`), `<!doctype html><html lang="en">${style}<main>${button.repeat(n)}</main>`));
+  const r = spawnSync(process.execPath, [SCRIPT, dir], { encoding: 'utf8' });
+  const lines = r.stdout.split('\n').filter((l) => /target-44/.test(l));
+  assert.equal(lines.length, 1, r.stdout);
+  assert.match(lines[0], /1\.html.*3 pages.*3 controls/);
+});
