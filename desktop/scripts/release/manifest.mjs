@@ -34,7 +34,7 @@ export function withdrawnBefore(version, folder = PUBLISHED) {
 /** After `VALID_DAYS` the app says that it cannot tell, so a manifest has to be made again before. */
 const dated = (now) => ({ released: now.toISOString(), expires: new Date(now.getTime() + VALID_DAYS * 24 * 60 * 60 * 1000).toISOString() });
 
-export async function newManifest({ version, folder, rollout = 100, now = new Date(), notes = readNotes(version), withdrawn = withdrawnBefore(version) }) {
+export async function newManifest({ version, folder, rollout = 100, now = new Date(), notes = readNotes(version), published = PUBLISHED, withdrawn = withdrawnBefore(version, published) }) {
   const present = new Set(readdirSync(folder));
   const unsigned = [...present].find((name) => name.includes('UNSIGNED'));
   if (unsigned) throw new Broken(`${unsigned}: a package marked unsigned is never offered`);

@@ -154,7 +154,8 @@ certificate, key or password.
    ```
 
    The second signature is yours, and it is the one that counts: sign only what you have read and
-   expected. With one signature the unit tests of the app refuse the pull request.
+   expected. With one signature the workflow `Desktop app` fails on the pull request: do
+   not merge it. Installed apps would refuse the list too.
 
    Use `beta.json*` for a beta. Commit both files on a branch, open a pull request, check that only they
    changed, merge. Then `curl -s https://fedcal.github.io/foundry/desktop/stable.json | head -5`.

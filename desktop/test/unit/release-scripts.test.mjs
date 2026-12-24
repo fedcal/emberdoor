@@ -80,7 +80,7 @@ test('a new release still says which versions were withdrawn before it', async (
   const before = await newManifest({ version: '0.2.0', folder, notes, withdrawn: ['0.1.0'] });
   await writeFile(path.join(site, 'stable.json'), JSON.stringify(before));
   assert.deepEqual([withdrawnBefore('0.3.0', site), withdrawnBefore('0.3.0-beta.1', site)], [['0.1.0'], []]);
-  assert.deepEqual((await newManifest({ version: '0.3.0', folder, notes, withdrawn: withdrawnBefore('0.3.0', site) })).withdrawn, ['0.1.0']);
+  assert.deepEqual((await newManifest({ version: '0.3.0', folder, notes, published: site })).withdrawn, ['0.1.0']);
   await writeFile(path.join(site, 'stable.json'), '{');
   assert.throws(() => withdrawnBefore('0.3.0', site), /cannot be read/);
   await Promise.all([site, folder].map((one) => rm(one, { recursive: true, force: true })));

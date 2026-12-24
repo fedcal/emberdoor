@@ -6,8 +6,11 @@ import { existsSync, readFileSync } from 'node:fs';
 import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { assemble } from '../../scripts/release/assemble.mjs';
 import { guard, guardEnvironment } from '../../scripts/release/guard.mjs';
+import { newManifest } from '../../scripts/release/manifest.mjs';
+import { signManifest } from '../../scripts/release/sign.mjs';
 import { PACKAGES } from '../../src/core/update/packages.mjs';
 import { readNotes } from '../../scripts/release/version.mjs';
 import { createVerify } from '../../src/computer/update/verify.mjs';
@@ -78,15 +81,36 @@ test('with fewer than two keys the app asks the network nothing, whoever asks fo
   assert.deepEqual(JSON.parse(text('src/data/update.json')).keys, [], 'and this is how the app is delivered');
 });
 
+/** Every list in this folder has the signatures that an installed app asks for, and is one that it can read. */
+function believed(folder, keys) {
+  for (const channel of ['stable', 'beta']) {
+    const file = path.join(folder, `${channel}.json`);
+    if (!existsSync(file)) continue;
+    assert.ok(createVerify(keys)(readFileSync(file, 'utf8'), readFileSync(`${file}.sig`, 'utf8')), `${channel}: signed by too few of the pinned keys`);
+    readManifest(readFileSync(file, 'utf8'), channel);
+  }
+}
+
 /** Empty until the first list is there: it needs the second signature, which a person makes, before it is merged. */
 test('a list on the site is one that an installed app believes', () => {
-  const folder = new URL('../../../site/public/desktop/', import.meta.url);
-  const { keys } = JSON.parse(text('src/data/update.json'));
-  for (const channel of ['stable', 'beta']) {
-    const file = new URL(`${channel}.json`, folder);
-    if (!existsSync(file)) continue;
-    assert.ok(createVerify(keys)(readFileSync(file, 'utf8'), readFileSync(new URL(`${channel}.json.sig`, folder), 'utf8')), channel);
-    readManifest(readFileSync(file, 'utf8'), channel);
+  believed(fileURLToPath(new URL('../../../site/public/desktop/', import.meta.url)), JSON.parse(text('src/data/update.json')).keys);
+  // And the workflow that runs this test starts for a change of the list alone, on a pull request and on main.
+  assert.equal(text('../.github/workflows/desktop.yml').match(/paths: \[.*'site\/public\/desktop\/\*\*'.*\]/g).length, 2);
+});
+
+test('a list with one signature, or none, does not pass for one that is believed', async (t) => {
+  const folder = await temporary(t);
+  await writeFile(path.join(folder, debOf('0.1.0')), 'bytes');
+  const pairs = [1, 2].map(() => generateKeyPairSync('ed25519'));
+  const keys = pairs.map(({ publicKey }) => publicKey.export({ format: 'der', type: 'spki' }).toString('base64'));
+  const list = JSON.stringify(await newManifest({ version: '0.1.0', folder, notes: { en: 'n', it: 'n' }, withdrawn: [] }));
+  await writeFile(path.join(folder, 'stable.json'), list);
+  assert.throws(() => believed(folder, keys), { code: 'ENOENT' });
+  let signed = '';
+  for (const [index, { privateKey }] of pairs.entries()) {
+    signed = signManifest(list, privateKey.export({ format: 'pem', type: 'pkcs8' }), keys, signed).text;
+    await writeFile(path.join(folder, 'stable.json.sig'), signed);
+    if (index === 0) assert.throws(() => believed(folder, keys), /stable: signed by too few/); else believed(folder, keys);
   }
 });
 
