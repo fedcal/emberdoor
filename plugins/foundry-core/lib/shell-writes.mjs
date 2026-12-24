@@ -413,7 +413,7 @@ function resolveTarget(word, cwd, ctx) {
 
 /* ------------------------------------------------------------------ judgement */
 
-const NAMES_STATE = new RegExp(STATE_DIRS.map((d) => d.replace('.', '\\.')).join('|'));
+const NAMES_STATE = new RegExp(STATE_DIRS.map((d) => d.replace('.', '\\.')).join('|'), 'i');
 
 /**
  * The second state folder a command would create (lib/state-folder-rules.mjs), or null. Only where

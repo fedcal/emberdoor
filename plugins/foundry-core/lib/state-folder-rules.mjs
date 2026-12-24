@@ -13,9 +13,11 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { foldName } from './fold-name.mjs';
 import { STATE_DIRS } from './names.mjs';
 import { currentProduct } from './plugins.mjs';
 import { hasState, stateName } from './state-folders.mjs';
+import { FOLD_CASE } from './write-rules.mjs';
 
 /**
  * The folder a write to the absolute path `target` would create beside the one its level already
@@ -24,8 +26,10 @@ import { hasState, stateName } from './state-folders.mjs';
 export function secondFolder(target) {
   for (let at = path.resolve(target); path.dirname(at) !== at; at = path.dirname(at)) {
     const other = path.basename(at);
+    // Where the disk ignores letter case, `.X` and `.x` are one folder (write-rules.mjs).
+    const named = FOLD_CASE ? foldName(other) : other;
     const level = path.dirname(at);
-    if (STATE_DIRS.includes(other) && !fs.existsSync(at) && hasState(level)) return { own: stateName(level), other };
+    if (STATE_DIRS.includes(named) && !fs.existsSync(at) && hasState(level)) return { own: stateName(level), other };
   }
   return null;
 }
