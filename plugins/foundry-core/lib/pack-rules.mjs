@@ -25,6 +25,7 @@ import { fileURLToPath } from 'node:url';
 
 import { validate, loadSchema } from './foundry.mjs';
 import { specProblem } from './check-kinds.mjs';
+import { industryProblems } from './industry-rules.mjs';
 
 export const UNVERIFIED = '[UNVERIFIED]';
 export const V1_THEMES = Object.freeze(['governance', 'privacy', 'security', 'ai', 'accessibility', 'licensing', 'records', 'resilience', 'consumer']);
@@ -37,13 +38,13 @@ export const PREDICATE_KEYS = Object.freeze(['always', 'allOf', 'anyOf', 'noneOf
 
 /** PACK-FORMAT.md §4, verbatim. A test parses that table and asserts this copy matches it. */
 export const V1_FACTS = Object.freeze({
-  data: ['personal', 'special-category', 'health', 'biometric', 'children', 'financial', 'location', 'communications-content', 'employee', 'pseudonymised-only'],
-  users: ['consumer', 'employee', 'business', 'public-sector', 'minors'],
+  data: ['personal', 'special-category', 'health', 'biometric', 'children', 'financial', 'location', 'communications-content', 'employee', 'pseudonymised-only', 'real-patient'],
+  users: ['consumer', 'employee', 'business', 'public-sector', 'minors', 'near-machine'],
   markets: ['eu', 'it', 'uk', 'us', 'us-ca', 'canada', 'brazil', 'india', 'japan', 'australia', 'china', 'other'],
   deployment: ['eu', 'us', 'multi-region', 'saas', 'on-prem-customer', 'mobile-app', 'desktop-app', 'embedded-device'],
-  sector: ['health', 'finance', 'insurance', 'public', 'education', 'energy', 'transport', 'telecom', 'water', 'digital-infrastructure', 'manufacturing'],
-  product: ['web-ui', 'api-only', 'mobile-app', 'desktop-app', 'cli', 'library', 'binary-distributed', 'connected-device', 'ai-system', 'genai-feature', 'ai-decisions-about-people', 'biometric-identification', 'automated-employment-decisions', 'credit-scoring', 'ad-tech', 'payments', 'marketing-email'],
-  org: ['controller', 'processor', 'sub-processor', 'public-body', 'us-public-company', 'sells-to-us-federal', 'sells-to-eu-public-sector', 'employees-in-eu', 'financial-entity'],
+  sector: ['health', 'finance', 'insurance', 'public', 'education', 'energy', 'transport', 'telecom', 'water', 'digital-infrastructure', 'manufacturing', 'life-sciences', 'medical-device', 'robotics', 'automotive', 'aerospace', 'retail', 'consumer-goods', 'media', 'logistics', 'real-estate', 'construction', 'agriculture', 'food'],
+  product: ['web-ui', 'api-only', 'mobile-app', 'desktop-app', 'cli', 'library', 'binary-distributed', 'connected-device', 'ai-system', 'genai-feature', 'ai-decisions-about-people', 'biometric-identification', 'automated-employment-decisions', 'credit-scoring', 'ad-tech', 'payments', 'marketing-email', 'medical-purpose', 'physical-actuation', 'safety-function', 'embedded-firmware', 'autonomous-mobile', 'aerial', 'learning-component'],
+  org: ['controller', 'processor', 'sub-processor', 'public-body', 'us-public-company', 'sells-to-us-federal', 'sells-to-eu-public-sector', 'employees-in-eu', 'financial-entity', 'gxp-system'],
   supplychain: ['third-party-oss', 'distributes-software', 'saas-only', 'accepts-external-contributions', 'ships-model-weights'],
   transfers: ['outside-eea', 'to-us', 'to-china', 'intra-group'],
 });
@@ -62,10 +63,13 @@ const CHECK_ID_MAX = 80;
 let v2Schema = null;
 const schemaV2 = () => (v2Schema ??= loadSchema('pack.v2', SCHEMA_DIR));
 
+let v3Schema = null;
+const schemaV3 = () => (v3Schema ??= loadSchema('pack.v3', SCHEMA_DIR));
+
 export function packFormat(doc) {
   if (doc === null || typeof doc !== 'object' || Array.isArray(doc)) return null;
   if (!('schema' in doc)) return 'pack.v1';
-  return doc.schema === 'pack.v2' ? 'pack.v2' : null;
+  return ['pack.v2', 'pack.v3'].includes(doc.schema) ? doc.schema : null;
 }
 
 export function predicateFacts(pred) {
@@ -77,7 +81,7 @@ export function factKnown(fact, format = 'pack.v1') {
   const [ns, name, ...rest] = String(fact).split('.');
   if (rest.length) return false;
   if (V1_FACTS[ns]?.includes(name)) return true;
-  return format === 'pack.v2' && OPEN_FACT.test(fact);
+  return format !== 'pack.v1' && OPEN_FACT.test(fact);
 }
 
 const unknownKeys = (obj, allowed) => Object.keys(obj ?? {}).filter((k) => !allowed.includes(k));
@@ -200,13 +204,22 @@ function v2Problems(doc, id) {
   return out;
 }
 
+/** pack.v3: the schema first, then what a schema cannot say (lib/industry-rules.mjs). */
+function v3Problems(doc, id) {
+  if (doc.controls !== undefined) return [{ level: 'error', message: 'an industry pack carries no "controls": point at a law pack with references[].law' }];
+  const { schema, dir } = schemaV3();
+  const out = validate(schema, doc, { schemaDir: dir }).map((message) => ({ level: 'error', message }));
+  return out.length ? out : industryProblems(doc, id).map((message) => ({ level: 'error', message }));
+}
+
 /** Every problem with one pack document. `file` (optional) supplies the id the filename implies. */
 export function packProblems(doc, { file = null } = {}) {
   const id = file ? path.basename(file, '.json') : null;
   const format = packFormat(doc);
   if (format === null) {
     const said = doc && typeof doc === 'object' ? JSON.stringify(doc.schema) : typeof doc;
-    return [{ level: 'error', message: `unknown pack format ${said}: this loader reads pack.v1 (no "schema" key) and pack.v2` }];
+    return [{ level: 'error', message: `unknown pack format ${said}: this loader reads pack.v1 (no "schema" key), pack.v2 and pack.v3` }];
   }
+  if (format === 'pack.v3') return v3Problems(doc, id);
   return format === 'pack.v1' ? v1Problems(doc, id) : v2Problems(doc, id);
 }

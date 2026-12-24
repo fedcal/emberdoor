@@ -1,0 +1,399 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fedcal.github.io/foundry/schemas/pack.v3.schema.json",
+  "title": "Pack (version 3)",
+  "description": "An industry pack: what an industry expects a project to keep, and references to the law controls and standards that others hold. It has no controls, contains no legal or standard text and never loads unconditionally. kind stack is reserved for ROADMAP M104 and is not read yet. pack.v1 and pack.v2 are unchanged. Cross-references and questions are checked by lib/industry-rules.mjs.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "pack",
+    "boundary",
+    "questions",
+    "references",
+    "records",
+    "scale"
+  ],
+  "properties": {
+    "schema": {
+      "const": "pack.v3"
+    },
+    "pack": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "name",
+        "scope",
+        "lastReviewed",
+        "appliesWhen"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*$",
+          "maxLength": 60
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "industry",
+            "stack"
+          ]
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scope": {
+          "type": "string",
+          "minLength": 1
+        },
+        "lastReviewed": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        },
+        "appliesWhen": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [],
+          "properties": {
+            "allOf": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 1
+            },
+            "anyOf": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 1
+            },
+            "noneOf": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 1
+            },
+            "always": {
+              "type": "boolean"
+            }
+          }
+        }
+      }
+    },
+    "boundary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "never",
+        "notCovered"
+      ],
+      "properties": {
+        "never": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        },
+        "notCovered": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "scale": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "notes"
+      ],
+      "properties": {
+        "notes": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "questions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "fact",
+          "question",
+          "whoAnswers",
+          "changes"
+        ],
+        "properties": {
+          "fact": {
+            "type": "string",
+            "minLength": 1
+          },
+          "question": {
+            "type": "string",
+            "minLength": 1
+          },
+          "whoAnswers": {
+            "type": "string",
+            "minLength": 1
+          },
+          "changes": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "minItems": 1
+    },
+    "references": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]*$",
+            "maxLength": 60
+          },
+          "law": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+#[a-z0-9-]+$"
+          },
+          "standard": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]*$",
+            "maxLength": 60
+          },
+          "stack": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]*$",
+            "maxLength": 60
+          }
+        }
+      }
+    },
+    "pendingStandards": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "designation",
+          "publisher",
+          "source",
+          "checkedOn",
+          "edition"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]*$",
+            "maxLength": 60
+          },
+          "designation": {
+            "type": "string",
+            "minLength": 1
+          },
+          "publisher": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source": {
+            "type": "string",
+            "format": "uri"
+          },
+          "checkedOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "edition": {
+            "type": "string",
+            "minLength": 1
+          },
+          "searched": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1
+          }
+        }
+      }
+    },
+    "records": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "title",
+          "purpose",
+          "ownerRole",
+          "locate",
+          "repoObservable",
+          "freshness",
+          "scale"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]*$",
+            "maxLength": 60
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "purpose": {
+            "type": "string",
+            "minLength": 1
+          },
+          "ownerRole": {
+            "type": "string",
+            "minLength": 1
+          },
+          "appliesWhen": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [],
+            "properties": {
+              "allOf": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "minItems": 1
+              },
+              "anyOf": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "minItems": 1
+              },
+              "noneOf": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "minItems": 1
+              },
+              "always": {
+                "type": "boolean"
+              }
+            }
+          },
+          "locate": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [],
+            "properties": {
+              "glob": {
+                "type": "string",
+                "minLength": 1
+              },
+              "ask": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "repoObservable": {
+            "type": "string",
+            "enum": [
+              "full",
+              "partial",
+              "none"
+            ]
+          },
+          "freshness": {
+            "type": "string",
+            "minLength": 1
+          },
+          "references": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]*$",
+              "maxLength": 60
+            }
+          },
+          "scale": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "solo",
+                "sme",
+                "enterprise"
+              ]
+            },
+            "minItems": 1
+          }
+        }
+      },
+      "minItems": 1
+    },
+    "glossary": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "lenses": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "decisions": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "protectedData": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "actuation": {
+      "type": "object"
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    }
+  }
+}

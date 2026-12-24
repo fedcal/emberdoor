@@ -143,6 +143,16 @@ const VALID = {
     changes: [{ date: '2027-01-01', description: 'Fixture change.', source: 'https://example.test/c', sourceDate: '2026-11-30' }],
     rateTableSource: { kind: 'authority', ref: 'https://example.test/rates', effectiveFrom: '2026-01-01', effectiveTo: null },
   },
+  'pack.v3': {
+    schema: 'pack.v3',
+    pack: { id: 'fx-industry', kind: 'industry', name: 'Fixture industry (fictitious)', scope: 'Test fixture only.', lastReviewed: null, appliesWhen: { anyOf: ['sector.retail'] } },
+    boundary: { never: ['Fictitious line.'], notCovered: [] },
+    scale: { notes: 'Fictitious note.' },
+    questions: [{ fact: 'sector.retail', question: 'Does it sell?', whoAnswers: 'owner', changes: 'yes loads it' }],
+    references: [{ id: 'std', standard: 'fx' }],
+    pendingStandards: [{ id: 'fx', designation: 'Fixture 1', publisher: 'Fixture body', source: 'https://example.test/s', checkedOn: '2026-12-24', edition: 'unknown', searched: ['https://example.test/s'] }],
+    records: [{ id: 'r1', title: 'Record', purpose: 'Fixture.', ownerRole: 'owner', locate: { ask: 'Where?' }, repoObservable: 'none', freshness: 'a change', references: ['std'], scale: ['solo'] }],
+  },
   'strike.v1': {
     schema: 'strike.v1', producedBy: 'solution-architect.strike', agent: 'solution-architect', effort: 'high',
     mode: 'scan', class: 'complicated', why: 'highest reversibility, the criterion the driver set',
@@ -312,6 +322,13 @@ const INVALID = {
     ['change without source', (d) => ({ ...d, changes: [without(d.changes[0], 'source')] }), 'missing required property "source"'],
     ['watch without checkedOn', (d) => ({ ...d, pack: { ...d.pack, watch: { stage: 'x' } } }), 'missing required property "checkedOn"'],
     ['unexpected top-level property', (d) => ({ ...d, rates: [] }), 'unexpected property "rates"'],
+  ],
+  'pack.v3': [
+    ['schema is pack.v2', (d) => ({ ...d, schema: 'pack.v2' }), 'must equal "pack.v3"'],
+    ['controls are not a property', (d) => ({ ...d, controls: [] }), 'unexpected property "controls"'],
+    ['jurisdiction is not a kind here', (d) => ({ ...d, pack: { ...d.pack, kind: 'jurisdiction' } }), '#/pack/kind: must be one of'],
+    ['record without an owner role', (d) => ({ ...d, records: [without(d.records[0], 'ownerRole')] }), 'missing required property "ownerRole"'],
+    ['undated standard', (d) => ({ ...d, pendingStandards: [without(d.pendingStandards[0], 'checkedOn')] }), 'missing required property "checkedOn"'],
   ],
   'strike.v1': [
     ['missing mode', (d) => without(d, 'mode'), 'missing required property "mode"'],

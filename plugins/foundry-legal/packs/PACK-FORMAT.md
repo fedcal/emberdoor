@@ -114,13 +114,13 @@ Anything not present in the profile is `"unknown"`.
 
 | Namespace | Facts |
 |---|---|
-| `data.` | `personal` `special-category` `health` `biometric` `children` `financial` `location` `communications-content` `employee` `pseudonymised-only` |
-| `users.` | `consumer` `employee` `business` `public-sector` `minors` |
+| `data.` | `personal` `special-category` `health` `biometric` `children` `financial` `location` `communications-content` `employee` `pseudonymised-only` `real-patient` |
+| `users.` | `consumer` `employee` `business` `public-sector` `minors` `near-machine` |
 | `markets.` | `eu` `it` `uk` `us` `us-ca` `canada` `brazil` `india` `japan` `australia` `china` `other` |
 | `deployment.` | `eu` `us` `multi-region` `saas` `on-prem-customer` `mobile-app` `desktop-app` `embedded-device` |
-| `sector.` | `health` `finance` `insurance` `public` `education` `energy` `transport` `telecom` `water` `digital-infrastructure` `manufacturing` |
-| `product.` | `web-ui` `api-only` `mobile-app` `desktop-app` `cli` `library` `binary-distributed` `connected-device` `ai-system` `genai-feature` `ai-decisions-about-people` `biometric-identification` `automated-employment-decisions` `credit-scoring` `ad-tech` `payments` `marketing-email` |
-| `org.` | `controller` `processor` `sub-processor` `public-body` `us-public-company` `sells-to-us-federal` `sells-to-eu-public-sector` `employees-in-eu` `financial-entity` |
+| `sector.` | `health` `finance` `insurance` `public` `education` `energy` `transport` `telecom` `water` `digital-infrastructure` `manufacturing` `life-sciences` `medical-device` `robotics` `automotive` `aerospace` `retail` `consumer-goods` `media` `logistics` `real-estate` `construction` `agriculture` `food` |
+| `product.` | `web-ui` `api-only` `mobile-app` `desktop-app` `cli` `library` `binary-distributed` `connected-device` `ai-system` `genai-feature` `ai-decisions-about-people` `biometric-identification` `automated-employment-decisions` `credit-scoring` `ad-tech` `payments` `marketing-email` `medical-purpose` `physical-actuation` `safety-function` `embedded-firmware` `autonomous-mobile` `aerial` `learning-component` |
+| `org.` | `controller` `processor` `sub-processor` `public-body` `us-public-company` `sells-to-us-federal` `sells-to-eu-public-sector` `employees-in-eu` `financial-entity` `gxp-system` |
 | `supplychain.` | `third-party-oss` `distributes-software` `saas-only` `accepts-external-contributions` `ships-model-weights` |
 | `transfers.` | `outside-eea` `to-us` `to-china` `intra-group` |
 

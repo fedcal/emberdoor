@@ -1,0 +1,285 @@
+{
+  "schema": "pack.v3",
+  "pack": {
+    "id": "retail",
+    "kind": "industry",
+    "name": "Retail and consumer",
+    "scope": "A project that sells goods or services to consumers, or runs the shop that does.",
+    "lastReviewed": null,
+    "appliesWhen": {
+      "anyOf": [
+        "sector.retail",
+        "sector.consumer-goods"
+      ]
+    }
+  },
+  "boundary": {
+    "never": [
+      "Say that a price, a promotion, a label or a product is lawful anywhere.",
+      "Say that a project meets PCI DSS or any law listed here."
+    ],
+    "notCovered": [
+      "Rules on announcing a price reduction: no law pack shipped with Foundry holds them.",
+      "Consumer contract rules such as returns and withdrawal.",
+      "Product safety, labelling, food and age-restricted goods.",
+      "Tax and invoicing."
+    ]
+  },
+  "scale": {
+    "notes": "One person can keep these records. Assessing payment card security, and any question of consumer law, needs someone qualified. This list is Foundry's own starting list: it is not taken from a law or a standard and no retail practitioner has reviewed it."
+  },
+  "questions": [
+    {
+      "fact": "sector.retail",
+      "question": "Does this project sell to consumers, or run a shop that does?",
+      "whoAnswers": "the owner",
+      "changes": "yes loads this pack"
+    },
+    {
+      "fact": "sector.consumer-goods",
+      "question": "Does this project make or brand consumer goods?",
+      "whoAnswers": "the owner",
+      "changes": "yes loads this pack"
+    },
+    {
+      "fact": "data.personal",
+      "question": "Does it hold data about identifiable people, such as customers or orders?",
+      "whoAnswers": "the owner",
+      "changes": "yes adds the privacy record"
+    },
+    {
+      "fact": "product.web-ui",
+      "question": "Do customers use a web page you build?",
+      "whoAnswers": "the owner",
+      "changes": "yes adds the storage consent and accessibility records"
+    },
+    {
+      "fact": "product.mobile-app",
+      "question": "Do customers use a mobile app you build?",
+      "whoAnswers": "the owner",
+      "changes": "yes adds the storage consent and accessibility records"
+    },
+    {
+      "fact": "markets.eu",
+      "question": "Do you sell to people in the European Union?",
+      "whoAnswers": "the owner",
+      "changes": "yes adds the accessibility record"
+    },
+    {
+      "fact": "product.payments",
+      "question": "Does the project take payments?",
+      "whoAnswers": "the owner",
+      "changes": "yes adds the card data record"
+    }
+  ],
+  "references": [
+    {
+      "id": "accessibility",
+      "law": "eu#eu-eaa-accessibility"
+    },
+    {
+      "id": "lawful-basis",
+      "law": "eu#eu-gdpr-6-lawful-basis"
+    },
+    {
+      "id": "terminal-storage",
+      "law": "eu#eu-eprivacy-terminal-access"
+    },
+    {
+      "id": "card-security",
+      "standard": "pci-dss"
+    }
+  ],
+  "pendingStandards": [
+    {
+      "id": "pci-dss",
+      "designation": "PCI DSS",
+      "publisher": "PCI Security Standards Council",
+      "source": "https://blog.pcisecuritystandards.org/just-published-pci-dss-v4-0-1",
+      "checkedOn": "2026-12-24",
+      "edition": "4.0.1"
+    }
+  ],
+  "records": [
+    {
+      "id": "price-book",
+      "title": "Price book",
+      "purpose": "The one place that says what each product costs and who set it.",
+      "ownerRole": "whoever sets prices",
+      "locate": {
+        "glob": ".foundry/registers/price-book.*"
+      },
+      "repoObservable": "full",
+      "freshness": "a price changes in the shop",
+      "scale": [
+        "solo",
+        "sme",
+        "enterprise"
+      ]
+    },
+    {
+      "id": "promotion-register",
+      "title": "Promotion register",
+      "purpose": "Each offer with its days, terms, what it combines with and who approved it.",
+      "ownerRole": "whoever sets prices",
+      "locate": {
+        "glob": ".foundry/registers/promotions.*"
+      },
+      "repoObservable": "full",
+      "freshness": "an offer is added or changed",
+      "scale": [
+        "solo",
+        "sme",
+        "enterprise"
+      ]
+    },
+    {
+      "id": "sale-terms",
+      "title": "Terms of sale",
+      "purpose": "What a customer is told before buying.",
+      "ownerRole": "the owner",
+      "locate": {
+        "glob": "**/*terms*"
+      },
+      "repoObservable": "partial",
+      "freshness": "a change to checkout, delivery or returns",
+      "scale": [
+        "solo",
+        "sme",
+        "enterprise"
+      ]
+    },
+    {
+      "id": "order-problems",
+      "title": "What happens when an order goes wrong",
+      "purpose": "Who refunds, replaces or answers, and how.",
+      "ownerRole": "customer support",
+      "locate": {
+        "ask": "Where is it written what you do when an order is wrong, late or returned?"
+      },
+      "repoObservable": "none",
+      "freshness": "a new way to pay or to deliver",
+      "scale": [
+        "solo",
+        "sme",
+        "enterprise"
+      ]
+    },
+    {
+      "id": "privacy-notice",
+      "title": "Privacy notice and purposes",
+      "purpose": "What customer data is used for and on which basis.",
+      "ownerRole": "the owner",
+      "appliesWhen": {
+        "allOf": [
+          "data.personal"
+        ]
+      },
+      "locate": {
+        "glob": "**/*privacy*"
+      },
+      "repoObservable": "partial",
+      "freshness": "a change to what is collected",
+      "references": [
+        "lawful-basis"
+      ],
+      "scale": [
+        "solo",
+        "sme",
+        "enterprise"
+      ]
+    },
+    {
+      "id": "storage-consent",
+      "title": "Storage on the customer's device",
+      "purpose": "What the shop stores or reads on a device and what the customer agreed to.",
+      "ownerRole": "whoever builds the shop",
+      "appliesWhen": {
+        "anyOf": [
+          "product.web-ui",
+          "product.mobile-app"
+        ]
+      },
+      "locate": {
+        "ask": "Where is the list of cookies and device storage, with the consent each needs?"
+      },
+      "repoObservable": "partial",
+      "freshness": "a new tag, script or SDK",
+      "references": [
+        "terminal-storage"
+      ],
+      "scale": [
+        "solo",
+        "sme",
+        "enterprise"
+      ]
+    },
+    {
+      "id": "accessibility",
+      "title": "Accessibility of buying",
+      "purpose": "What was tested of finding, choosing and paying.",
+      "ownerRole": "whoever builds the shop",
+      "appliesWhen": {
+        "allOf": [
+          "markets.eu"
+        ],
+        "anyOf": [
+          "product.web-ui",
+          "product.mobile-app"
+        ]
+      },
+      "locate": {
+        "ask": "Where is the last accessibility test of the buying flow?"
+      },
+      "repoObservable": "partial",
+      "freshness": "a change to the buying flow",
+      "references": [
+        "accessibility"
+      ],
+      "scale": [
+        "solo",
+        "sme",
+        "enterprise"
+      ]
+    },
+    {
+      "id": "card-data-scope",
+      "title": "Where card data goes",
+      "purpose": "Which provider receives card numbers and whether any reaches your code or logs.",
+      "ownerRole": "whoever builds checkout",
+      "appliesWhen": {
+        "allOf": [
+          "product.payments"
+        ]
+      },
+      "locate": {
+        "ask": "Which provider takes the card number, and does it ever pass through your code?"
+      },
+      "repoObservable": "partial",
+      "freshness": "a change to checkout or the payment provider",
+      "references": [
+        "card-security"
+      ],
+      "scale": [
+        "solo",
+        "sme",
+        "enterprise"
+      ]
+    },
+    {
+      "id": "stock-source",
+      "title": "Where availability comes from",
+      "purpose": "The system that says what can be sold, and how the shop learns of it.",
+      "ownerRole": "operations",
+      "locate": {
+        "ask": "Which system decides that a product is in stock?"
+      },
+      "repoObservable": "none",
+      "freshness": "a new sales channel",
+      "scale": [
+        "sme",
+        "enterprise"
+      ]
+    }
+  ]
+}

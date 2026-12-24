@@ -45,7 +45,8 @@ function loadPacks() {
     if (!fs.existsSync(dir)) continue;
     for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.json')).sort()) {
       const json = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
-      out.push({ plugin, file: `plugins/${plugin}/packs/${f}`, json });
+      // Industry packs (pack.v3) hold no controls; they are described on the foundry-industry page.
+      if (json.schema !== 'pack.v3') out.push({ plugin, file: `plugins/${plugin}/packs/${f}`, json });
     }
   }
   return out;

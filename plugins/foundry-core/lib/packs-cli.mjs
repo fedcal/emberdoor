@@ -18,6 +18,8 @@ import path from 'node:path';
 import {
   loadEnabledPacks, findPack, resolvePack, controlsOf, applicability, allowedStatuses, runControlChecks,
 } from './packs.mjs';
+import { config } from './foundry.mjs';
+import { industryView } from './industry-view.mjs';
 
 function parse(args) {
   const opt = { sub: 'list', ref: null, json: false, profile: null, control: null, pluginsDir: null };
@@ -62,6 +64,10 @@ export async function packsCommand(args, { root, out = console.log, errOut = con
     let profile = null;
     if (opt.profile) {
       try { profile = JSON.parse(fs.readFileSync(path.resolve(opt.profile), 'utf8').replace(/^﻿/, '')); } catch (e) { errOut(`cannot read profile: ${e.message}`); return 2; }
+    }
+    if (resolved.industry) {
+      out(JSON.stringify(industryView(loaded, resolved, profile ?? {}, config(root).scale), null, 2));
+      return 0;
     }
     const shown = controls.map((c) => ({ ...c, allowedStatuses: allowedStatuses(c), ...(profile ? { applicability: applicability(resolved, c, profile) } : {}) }));
     out(JSON.stringify({ ...resolved, controls: shown, inheritedControls: undefined, subdivisions: resolved.subdivisions.map(({ id, name, appliesWhen }) => ({ id, name, appliesWhen })) }, null, 2));

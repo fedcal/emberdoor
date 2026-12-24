@@ -101,6 +101,7 @@ Derive what you can from the repository — this is evidence, and you cite it:
 | `sector.*` | **never derive.** Ask. |
 | `markets.*` | **never derive.** A `de-DE` locale file is not evidence of an EU market. Ask. |
 | `org.*` | **never derive.** Ask. |
+| `product.medical-purpose`, `product.safety-function`, `data.real-patient` | **never derive.** A named person decides; this overrides the family rows above. |
 
 Rules that are not negotiable:
 

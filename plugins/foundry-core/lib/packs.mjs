@@ -27,6 +27,7 @@ import path from 'node:path';
 import { packFormat, packProblems, predicateFacts, factKnown, UNVERIFIED } from './pack-rules.mjs';
 import { packSources, enabledPluginNames, defaultPluginsDir } from './plugins.mjs';
 import { runChecks } from './checks.mjs';
+import { industryBlock, linkIndustry } from './industry-rules.mjs';
 
 export const COMPLIANCE_STATUSES = Object.freeze(['compliant', 'partial', 'non-compliant', 'not-applicable', 'undetermined']);
 export const GUIDANCE_CEILING = 'partial';
@@ -65,8 +66,9 @@ function normalize(doc, format, { plugin, root, file }) {
   return {
     format, kind, id: header.id, key, plugin, pluginRoot: root, file, header: { ...header },
     parent: format === 'pack.v2' ? header.parent ?? null : null,
-    appliesWhen: format === 'pack.v2' ? header.appliesWhen ?? null : null,
-    controls: doc.controls.map((c) => normalizeControl(c, origin)),
+    appliesWhen: format === 'pack.v1' ? null : header.appliesWhen ?? null,
+    controls: (doc.controls ?? []).map((c) => normalizeControl(c, origin)),
+    ...(format === 'pack.v3' ? { industry: industryBlock(doc) } : {}),
     subdivisions: (doc.subdivisions ?? []).map((s) => ({
       id: s.id, name: s.name, appliesWhen: s.appliesWhen, controls: s.controls.map((c) => normalizeControl(c, origin, s.id)),
     })),
@@ -122,6 +124,7 @@ export function loadPacks({ sources = [] } = {}) {
     }
   }
   linkParents(accepted, reject);
+  linkIndustry(accepted, reject);
   return { packs: [...accepted.values()], problems };
 }
 
