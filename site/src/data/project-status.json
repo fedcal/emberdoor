@@ -61,7 +61,7 @@
       "status": "stable",
       "defaultEnabled": false,
       "agents": 19,
-      "skills": 21
+      "skills": 22
     },
     {
       "id": "foundry-economics",
@@ -79,7 +79,7 @@
       "status": "stable",
       "defaultEnabled": false,
       "agents": 6,
-      "skills": 6
+      "skills": 7
     },
     {
       "id": "foundry-legal",

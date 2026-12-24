@@ -6,7 +6,7 @@ sidebar:
 last_reviewed: "2026-12-08"
 ---
 
-`foundry-dev` serve a chi prende o rivede decisioni di progetto e poi le implementa: confini dei componenti, contratti API, modifiche di schema, autenticazione, threat model, codice Angular e Spring Boot. Contiene 19 agenti e 21 skill. Presuppone Angular sul frontend e Spring Boot 3 con PostgreSQL sul backend; gli agenti di architettura, sicurezza, identità e API, la palette e gli stili visivi non presuppongono uno stack.
+`foundry-dev` serve a chi prende o rivede decisioni di progetto e poi le implementa: confini dei componenti, contratti API, modifiche di schema, autenticazione, threat model, codice Angular e Spring Boot. Contiene 19 agenti e 22 skill. Presuppone Angular sul frontend e Spring Boot 3 con PostgreSQL sul backend; gli agenti di architettura, sicurezza, identità e API, la palette e gli stili visivi non presuppongono uno stack.
 
 ## Abilitarlo
 
@@ -23,6 +23,7 @@ Installalo e abilitalo con le tre righe qui sotto. Il plugin ha `defaultEnabled:
 ## Quando installarlo
 
 - Si sta per costruire un sito o una pagina, e nessuno ha scritto che cosa distingue questa attività o quali caratteri può usare ([guida](/foundry/it/how-to/give-a-site-a-direction/)).
+- Una pagina sta per essere dichiarata finita e nessuno l'ha aperta su un telefono: l'impaginazione rotta viene misurata e viene salvata un'immagine per larghezza ([guida](/foundry/it/how-to/check-a-page/)).
 - Un prodotto ha il colore del brand e gli serve il resto: testo, pulsanti e ogni avviso, in tema chiaro, scuro e ad alto contrasto, con il contrasto misurato e una verifica per chi vede i colori in modo diverso ([guida](/foundry/it/how-to/choose-a-palette/)).
 - Una decisione costa cara da invertire (confini, modello di consistenza, topologia, build o buy) e serve un `adr.v1` con due opzioni reali, non una preferenza.
 - Stai per scrivere un controller, un'entità, un componente Angular o una migrazione e vuoi che le convenzioni già presenti nel codice vengano rilevate prima (standalone o NgModule, signal o decorator, Flyway o Liquibase).
@@ -104,6 +105,7 @@ Ogni regola separa un agente dal vicino più prossimo.
 | `api-deprecation` | `/foundry-dev:api-deprecation <endpoint \| field \| version> [--phase mark\|announce\|measure\|sunset\|remove]` | `/foundry-dev:api-deprecation "GET /v1/orders" --phase announce` |
 | `apply-visual-style` | `/foundry-dev:apply-visual-style [style \| --check styles.css]` | `/foundry-dev:apply-visual-style glassmorphism` |
 | `audit-accessibility` | `/foundry-dev:audit-accessibility <url-or-route> [--pages routes.txt] [--level AA] [--out .foundry/blackboard/<wave>]` | `/foundry-dev:audit-accessibility /checkout --level AA` |
+| `check-rendered-page` | `/foundry-dev:check-rendered-page <url \| built.html> [--root dist]` | `/foundry-dev:check-rendered-page dist/index.html --root dist` |
 | `decompose-service` | `/foundry-dev:decompose-service <candidate-module> [--since 12.months]` | `/foundry-dev:decompose-service src/billing --since 12.months` |
 | `design-api-contract` | `/foundry-dev:design-api-contract [http\|async] <service-name> [--from contracts/<file>]` | `/foundry-dev:design-api-contract http orders-service --from contracts/orders.yaml` |
 | `design-direction` | `/foundry-dev:design-direction [what the site is for \| --check direction.md \| --refine page]` | `/foundry-dev:design-direction "a site for a bakery that takes orders by phone"` |
@@ -128,6 +130,7 @@ Ogni regola separa un agente dal vicino più prossimo.
 | `api-deprecation` | Use when an endpoint, field, parameter, status code or whole API version must be withdrawn. | adr.v1 -> plan.v1 + headers + telemetry |
 | `apply-visual-style` | Use when someone asks for frosted glass, blur or translucent panels by name, or when text on a translucent surface is hard to read. | product, audience and devices -> chosen style -> tokens + CSS + check result |
 | `audit-accessibility` | Use before shipping UI, for a conformance evidence pack, or when an audit must be reproducible by someone else. | route list -> review.v1 with WCAG 2.2 SC-mapped findings |
+| `check-rendered-page` | Use before a page is called done, when someone says it looks wrong on their phone, or asks to check the page on mobile. Takes a URL or a built HTML file from any stack. Installs nothing. Not a usability, accessibility or performance review. | URL or built file -> measured findings + one picture per width + what was seen in them |
 | `decompose-service` | Use before any "let's make it a microservice" conversation. | codebase + git history -> review.v1 + adr.v1 (+ plan.v1 if splitting) |
 | `design-api-contract` | Use before writing any handler, client or producer. Not for internal module interfaces or database schemas. | requirement.v1 -> contracts/**/*.yaml + review.v1 |
 | `design-direction` | Use when a new site, landing page or redesign is about to start, when someone asks for "something modern" or "a fresh look", or when a page looks generic, made by AI or like every other site. | request, brief or existing page -> approved direction record + check result |
@@ -152,6 +155,7 @@ Ogni regola separa un agente dal vicino più prossimo.
 | `api-deprecation` | `opus` | `high` | tu o Claude | tutti gli strumenti | `foundry-dev:service-versioning-engineer` | no |
 | `apply-visual-style` | `sonnet` | `medium` | tu o Claude | tutti gli strumenti |  | no |
 | `audit-accessibility` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit` |  | no |
+| `check-rendered-page` | `sonnet` | `medium` | tu o Claude | tutti gli strumenti |  | no |
 | `decompose-service` | ereditato | ereditato | tu o Claude | tutti gli strumenti |  | no |
 | `design-api-contract` | ereditato | ereditato | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Write`, `Edit`, `Bash` |  | no |
 | `design-direction` | `sonnet` | `medium` | tu o Claude | tutti gli strumenti |  | no |
