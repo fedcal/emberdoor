@@ -63,7 +63,7 @@
     "lib/token-budgets.mjs": "6f24f8dbb4948e3e31b69f3e32b12d54acad5a2565ebc895e3120c30b3c39548",
     "lib/usage.mjs": "0f6adb645eff5e857d6be9506a71cac254e8543025f8eec0c4d30aea9a43527d",
     "lib/write-rules.mjs": "45f0e0f9f8c63ab239994a67fb1f431a6f77c78c4f24784a3dfb4cee7f30ce32",
-    "scripts/win-spawn.mjs": "1b5974fe008c3d3a1272c99e802dda140fa3e8a00d12e71bc44b57fc4974ba9d"
+    "scripts/win-spawn.mjs": "03f69efd5b0c3d7a22acbc852c7943b728ca74bb363c52f221fc1475e6943a59"
   },
   "entries": {
     "PermissionDenied#0.0": "b68ac1057382e4dff78208d9b9431092bfcd5bcf7e505066f0c8ac63106451fe",
