@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "foundry-support",
+  "displayName": "Foundry Support",
+  "version": "0.3.4",
+  "description": "Satisfaction figures computed from raw answers, each with its number of answers, period and response rate, and withheld below the minimum you set. It speaks to no customer.",
+  "author": { "name": "Federico Calò", "url": "https://federicocalo.dev" },
+  "homepage": "https://fedcal.github.io/foundry",
+  "repository": "https://github.com/fedcal/foundry",
+  "license": "Apache-2.0",
+  "keywords": ["claude-code", "foundry", "customer-experience", "support", "satisfaction", "metrics"],
+  "metadata": { "foundry.vertical": "support", "foundry.contracts": "v1", "foundry": { "status": "incubating" } },
+  "dependencies": [{ "name": "foundry-core", "version": "^0.3.0" }],
+  "defaultEnabled": false
+}
