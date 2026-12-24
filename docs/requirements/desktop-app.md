@@ -18,7 +18,7 @@ The maintainer, 2026-12-24, relayed by the coordinator:
 
 ## Counts
 
-43 requirements. By slice: DA-1 25, DA-2 5, DA-3 3, DA-4 3, DA-5 6, DA-6 1. By priority: 40 `must`, 2 `should`, 1 `could`. Built and tested on macOS arm64: 23; built with a limit that its state names, or written and not run: 8; planned: 12.
+44 requirements. By slice: DA-1 25, DA-2 5, DA-3 4, DA-4 3, DA-5 6, DA-6 1. By priority: 41 `must`, 2 `should`, 1 `could`. Built and tested on macOS arm64: 23; built with a limit that its state names, or written and not run: 8; planned: 13.
 
 ## What is an assumption, and whose
 
@@ -425,3 +425,12 @@ As a contributor, I want to be named.
 - **Given** the file the site uses, **when** the app is built, **then** its page shows the same people, with no network and no pictures.
 - **Given** a person who asked to be left out, **when** the package is checked, **then** nothing about them is inside.
 - **Given** a build without that file, **when** the page is shown, **then** it says that the people are invented.
+
+### REQ-DESK-044 · A project is created from the app
+
+Priority: must · Slice: DA-3 · State: planned
+
+As a person who does not use a terminal, I want to start a project from the app so that nothing has to be prepared for me.
+
+- **Given** an empty folder, **when** the person asks to create a project, **then** the app shows what will be written, and writes it only after they accept.
+- **Given** a folder that already has files, **when** the person asks the same, **then** no file is replaced.

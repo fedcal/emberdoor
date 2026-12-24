@@ -60,8 +60,9 @@ from **2** to **1**.
 - [ ] `foundry doctor --json` exists, and the reader of prose is deleted (-013).
 - [ ] A change made in the app shows its difference and passes `foundry delivery check` (-027).
 - [ ] A program can be chosen by hand (-026).
+- [ ] A person creates a project from the app without a terminal (-044).
 
-**Carries:** -013, -026, -027.
+**Carries:** -013, -026, -027, -044.
 
 #### DA-4 · The real cycle · target: unassigned
 
