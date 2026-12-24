@@ -19,7 +19,7 @@ Blocca un comando di shell che scrive la configurazione di Foundry: `.foundry/co
 
 ## Quando scatta
 
-Un comando Bash o PowerShell il cui bersaglio di scrittura, dopo aver risolto `cd` e redirezioni, è un file dello switchboard in `.foundry/`. Gira prima dell'esenzione "solo menzione", quindi `echo ... > file` viene letto comunque. Un heredoc la cui destinazione è uno di questi file viene negato (`cat > .foundry/config.json <<'EOF'`); un heredoc che li nomina soltanto nel corpo, scritto altrove, no.
+Un comando Bash o PowerShell il cui bersaglio di scrittura, dopo aver risolto `cd` e redirezioni, è un file dello switchboard in `.foundry/`. Gira prima dell'esenzione "solo menzione", quindi `echo ... > file` viene letto comunque. Un heredoc la cui destinazione è uno di questi file viene negato (`cat > .foundry/config.json <<'EOF'`); un heredoc che li nomina soltanto nel corpo, scritto altrove, no. Viene negato anche un comando che nomina uno di questi file, o la cartella stessa, quando il gate non può provare che si limita a leggerli: deve essere un comando semplice come `cat`, `grep`, `jq`, `ls` o `git diff`, con le opzioni scritte per esteso, e nella stessa chiamata non deve esserci nulla che il gate non sa leggere, come un commento o un `$(( … ))`.
 
 ## Esempio
 
@@ -33,7 +33,7 @@ Risultato (exit 2, stderr):
 
 ```text
 Foundry gate `foundry-config-write` blocked this command.
-Writes Foundry's own configuration (.foundry/config.json, overrides.json or approvals.json, or the .foundry directory itself), which decides whether every gate is on and what it lets through. Change it yourself, in an editor or in a reviewed commit.
+Writes Foundry's own configuration (.foundry/config.json, overrides.json or approvals.json, or the .foundry directory itself), which decides whether every gate is on and what it lets through. Change it yourself, in an editor or in a reviewed commit. A command that names these files passes only when the gate can prove that it just reads them, so an ordinary command can be refused too. To read one of these files, use the Read tool, or a plain `cat` in a command of its own.
 This rule has no override: the files it guards decide which rules can be overridden.
 ```
 

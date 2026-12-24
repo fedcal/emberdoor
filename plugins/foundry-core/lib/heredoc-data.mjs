@@ -88,37 +88,51 @@ const ASSIGNMENT = /^[A-Za-z_]\w*\+?=/;
 /** What the shell still expands in the body of a heredoc with an unquoted delimiter. */
 const EXPANDS = /[$`\\]/;
 const NOT_A_FILE = /^\/dev\/null$/;
+/** Outside quotes, what the shell replaces by names it finds, by a list or by a home directory. */
+const COMPLETED = /[*?[{~]/;
 
-const newCommand = () => ({ words: [], toFile: false, heredocs: [] });
+const newCommand = () => ({ words: [], toFile: false, targets: [], heredocs: [] });
 
 /**
  * One pass over the command: its simple commands (at every nesting level) and its heredocs.
  * `ok` is false, with `why`, as soon as something outside the grammar is met.
+ *
+ * For lib/stored-text.mjs a command also says what separates it from its neighbours (`before`,
+ * `after`), its nesting `depth` and its `&&` `list`, and a word says where it is `quotedAt`,
+ * which plain expansions it holds (`refs`) and whether the shell completes it (`glob`).
  */
-function scan(cmd) {
+export function scan(cmd) {
   const commands = [];
   const heredocs = [];
   const stack = []; // "'", '"', or { kind: '$(' | '(', command, word, awaiting }
   let command = newCommand();
-  let word = null; // { text, plain }
+  let word = null; // { text, plain, quotedAt, refs, glob }
   let awaiting = null; // 'in' | 'out': the next word is a redirection operand
   let pending = []; // heredocs opened on this line: { heredoc, depth }
   let substitutions = 0; // how many `$( … )` the call holds
   let why = null;
+  let before = ''; // the operator met last; a new line does not end a pipe or a list
+  let list = 0;
   const fail = (reason) => { why = why ?? reason; };
 
-  const startWord = (plain) => { if (!word) word = { text: '', plain: true }; if (!plain) word.plain = false; };
+  const startWord = (plain) => {
+    if (!word) word = { text: '', plain: true, quotedAt: Infinity, refs: [], glob: false };
+    if (!plain) { word.plain = false; word.quotedAt = Math.min(word.quotedAt, word.text.length); }
+  };
   const endWord = () => {
     if (!word) return;
-    if (awaiting === 'out' && !NOT_A_FILE.test(word.text)) command.toFile = true;
+    if (awaiting === 'out' && !NOT_A_FILE.test(word.text)) { command.toFile = true; command.targets.push(word); }
     if (!awaiting) command.words.push(word);
     awaiting = null;
     word = null;
   };
-  const endCommand = () => {
+  const endCommand = (after = '') => {
     endWord();
     awaiting = null;
-    if (command.words.length || command.toFile || command.heredocs.length) commands.push(command);
+    const empty = !(command.words.length || command.toFile || command.heredocs.length);
+    if (!empty) commands.push(Object.assign(command, { before, after, list, depth: stack.length }));
+    if (!empty || after !== '\n') before = after;
+    if (after !== '&&' && !(empty && after === '\n')) list += 1;
     command = newCommand();
   };
   // A file descriptor glued to an operator (`2>`, `3<<EOF`) is not a word of the command.
@@ -128,7 +142,7 @@ function scan(cmd) {
     command = newCommand(); word = null; awaiting = null;
   };
   const close = () => {
-    endCommand();
+    endCommand(')');
     const frame = stack.pop();
     ({ command, word, awaiting } = frame);
     if (frame.kind === '$(') { startWord(false); word.text += '$()'; }
@@ -148,7 +162,7 @@ function scan(cmd) {
     const m = SIMPLE_EXPANSION.exec(cmd);
     if (m) {
       if (cmd[at + m[0].length] === '[') { fail('a subscript'); return 0; }
-      startWord(false); word.text += m[0];
+      startWord(false); word.refs.push({ at: word.text.length, raw: m[0] }); word.text += m[0];
       return m[0].length;
     }
     const next = cmd[at + 1];
@@ -237,14 +251,14 @@ function scan(cmd) {
         if (dup && dup[0].length < 16) { i += dup[0].length; awaiting = null; }
       }
     } else if (ch === '\n') {
-      endCommand();
+      endCommand('\n');
       i = pending.length ? readBodies(i + 1) : i + 1;
     } else if (ch === ';') {
-      if (cmd[i + 1] === ';' || cmd[i + 1] === '&') fail('a case terminator'); else { endCommand(); i += 1; }
+      if (cmd[i + 1] === ';' || cmd[i + 1] === '&') fail('a case terminator'); else { endCommand(';'); i += 1; }
     } else if (ch === '|') {
-      endCommand(); i += cmd[i + 1] === '|' || cmd[i + 1] === '&' ? 2 : 1;
+      endCommand(cmd[i + 1] === '|' ? '||' : '|'); i += cmd[i + 1] === '|' || cmd[i + 1] === '&' ? 2 : 1;
     } else if (ch === '&') {
-      endCommand(); i += cmd[i + 1] === '&' ? 2 : 1;
+      endCommand(cmd[i + 1] === '&' ? '&&' : '&'); i += cmd[i + 1] === '&' ? 2 : 1;
     } else if (ch === '(') {
       if (cmd[i + 1] === '(') fail('arithmetic');
       else if (word || command.words.length || awaiting) fail('a function definition or a parenthesis the gate does not parse');
@@ -256,7 +270,7 @@ function scan(cmd) {
     } else if (ODD_SPACE.test(ch)) {
       fail('a control character or a space that is not a space to bash');
     } else {
-      startWord(true); word.text += ch; i += 1;
+      startWord(true); word.glob ||= COMPLETED.test(ch); word.text += ch; i += 1;
     }
   }
   if (!why) {
@@ -268,7 +282,7 @@ function scan(cmd) {
 }
 
 /** The command's name as typed, '' for a bare redirection, null when it cannot be trusted. */
-function nameOf(command) {
+export function nameOf(command) {
   if (!command.words.length) return '';
   const first = command.words[0];
   if (!first.plain || ASSIGNMENT.test(first.text)) return null;

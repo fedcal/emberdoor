@@ -19,7 +19,7 @@ Blocks a shell command that writes Foundry's own configuration: `.foundry/config
 
 ## When it fires
 
-A Bash or PowerShell command whose write target, after resolving `cd` and redirections, is inside `.foundry/` switchboard files. It runs before the "mention only" exemption, so `echo ... > file` is still read. A heredoc whose target is one of these files is denied (`cat > .foundry/config.json <<'EOF'`); a heredoc that only names them in its body, written elsewhere, is not.
+A Bash or PowerShell command whose write target, after resolving `cd` and redirections, is inside `.foundry/` switchboard files. It runs before the "mention only" exemption, so `echo ... > file` is still read. A heredoc whose target is one of these files is denied (`cat > .foundry/config.json <<'EOF'`); a heredoc that only names them in its body, written elsewhere, is not. A command that names one of these files, or the directory itself, is also denied when the gate cannot prove that it only reads them: it must be a plain command such as `cat`, `grep`, `jq`, `ls` or `git diff`, with its options spelled out, and nothing the gate cannot read, such as a comment or a `$(( … ))`, may stand in the same call.
 
 ## Example
 
@@ -33,7 +33,7 @@ Result (exit 2, stderr):
 
 ```text
 Foundry gate `foundry-config-write` blocked this command.
-Writes Foundry's own configuration (.foundry/config.json, overrides.json or approvals.json, or the .foundry directory itself), which decides whether every gate is on and what it lets through. Change it yourself, in an editor or in a reviewed commit.
+Writes Foundry's own configuration (.foundry/config.json, overrides.json or approvals.json, or the .foundry directory itself), which decides whether every gate is on and what it lets through. Change it yourself, in an editor or in a reviewed commit. A command that names these files passes only when the gate can prove that it just reads them, so an ordinary command can be refused too. To read one of these files, use the Read tool, or a plain `cat` in a command of its own.
 This rule has no override: the files it guards decide which rules can be overridden.
 ```
 

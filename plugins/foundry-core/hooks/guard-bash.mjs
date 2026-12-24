@@ -45,6 +45,7 @@ import {
 import { gateRuntimeBlock } from '../lib/preflight.mjs';
 import { PWSH_TWINS, normalisePwsh, isPwshMentionOnly } from '../lib/shell-pwsh.mjs';
 import { writesSwitchboard } from '../lib/switchboard-write.mjs';
+import { namesWithoutProof } from '../lib/switchboard-reads.mjs';
 import { judgeShellWrites } from '../lib/shell-writes.mjs';
 import { secretReason, protectedReason } from '../lib/write-rules.mjs';
 import { commandRulesText } from '../lib/heredoc-data.mjs';
@@ -170,8 +171,9 @@ const RULES = [
   {
     id: 'foundry-config-write',
     // The session's cwd seeds the walk: Claude Code keeps a `cd .foundry` across Bash calls.
-    test: (c) => writesSwitchboard(c, sessionCwd),
-    why: 'Writes Foundry\'s own configuration (.foundry/config.json, overrides.json or approvals.json, or the .foundry directory itself), which decides whether every gate is on and what it lets through. Change it yourself, in an editor or in a reviewed commit.',
+    // What names these files and is not proven to only read them is refused too.
+    test: (c) => writesSwitchboard(c, sessionCwd) || namesWithoutProof(command, { pwsh: tool === POWERSHELL, text: c, cwd: sessionCwd }),
+    why: 'Writes Foundry\'s own configuration (.foundry/config.json, overrides.json or approvals.json, or the .foundry directory itself), which decides whether every gate is on and what it lets through. Change it yourself, in an editor or in a reviewed commit. A command that names these files passes only when the gate can prove that it just reads them, so an ordinary command can be refused too. To read one of these files, use the Read tool, or a plain `cat` in a command of its own.',
   },
   {
     id: 'rm-recursive-force',

@@ -108,6 +108,11 @@ Each limit below names where the behaviour is documented.
   a file; a heredoc fed to a shell or any other program, piped onward, or written to a script the
   same call runs, is judged in full. [rm-recursive-force](/foundry/en/reference/gates/rm-recursive-force/)
   states the exact conditions. See [Gates](/foundry/en/concepts/gates/).
+- **The rule on Foundry's own settings is a guard, not a wall.** A shell command that names
+  `.foundry/config.json`, `overrides.json` or `approvals.json` passes only when the gate can prove that it
+  just reads them, so it also refuses some harmless commands. It does not see a script that writes them
+  without naming them on the command line, a name put together from pieces, or a git command that rewrites
+  the whole project. See [foundry-config-write](/foundry/en/reference/gates/foundry-config-write/).
 - **Skill-injected commands.** Commands a skill injects while it loads run ungated on Claude Code older than 2.1.332. From 2.1.332, `hooks.json` registers `PreSkillShellCommand` with a `Bash` and a `PowerShell` matcher, and `PreToolUse` with the same two matchers, all running `guard-bash.mjs`. A command run through the PowerShell tool is judged by the same nine Bash rules. See [Hooks](/foundry/en/reference/hooks/).
 - **An older Claude Code is reported, not fixed.** Foundry cannot make an old version run a protection. It tells you: `foundry doctor` prints `protection INACTIVE on Claude Code <version>` and exits 1, and the session-start hook names the gap once per session. By default it only tells (`runtime.unsupported: "warn"`); it denies calls only at `"block"`. The version is read from `AI_AGENT`, a variable Claude Code sets but does not document, measured in a hook on 2.1.339 only, and otherwise from `claude --version`, which is the `claude` on PATH and may not be the running session. When neither answers the result is could-not-measure, not a named gap. Between 2.1.332 and 2.1.336 `foundry doctor` exits 2, because the headless behaviour of `ask` was measured on 2.1.337 only. See [Compatibility](/foundry/en/reference/compatibility/#the-preflight).
 - **A command in the background can pass for a finished one.** Claude Code moves a command to the background
