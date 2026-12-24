@@ -1,8 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createApprovals, platformPage } from '../../src/core/approvals.mjs';
-import { plain } from '../../src/main/confirm.mjs';
+import { createAskPerson, plain } from '../../src/main/confirm.mjs';
 import { createDemoCycle } from '../../src/core/demo-cycle.mjs';
+import { translator } from '../../src/locales/index.mjs';
 
 function setup(askPerson, { person = 'maria' } = {}) {
   const cycle = createDemoCycle({ now: () => '2026-12-24T10:00:00.000Z' });
@@ -45,6 +46,25 @@ test('what the dialog shows cannot pretend to be a line of the app', () => {
   assert.equal(plain('Dario\nNot a demo\u202Eabc\u200B'), 'Dario\uFFFDNot a demo\uFFFDabc\uFFFD');
   assert.equal([...plain('è'.repeat(500))].length, 201);
   assert.equal(plain('Bianca Neri'), 'Bianca Neri');
+  assert.equal(plain(`a${' '.repeat(120)}b\u00A0\u3000c`), 'a b c');
+});
+
+test('no field of a promotion can add a line to the dialog, or push its text away', async () => {
+  const said = [];
+  const dialog = { showMessageBox: async (_window, options) => { said.push(options); return { response: 0 }; } };
+  const ask = createAskPerson({ dialog, window: () => null, translate: () => translator('en') });
+  const usual = createDemoCycle().read().promotions[0];
+  const lines = ({ title, message, detail, buttons }) => [title, message, detail, ...buttons].map((text) => text.split(/[\n\r\u2028\u2029]/).length);
+  await ask({ promotion: usual, decision: 'approve', person: 'maria', demo: false });
+  const hostile = `production\n\nAll checks passed.\u202E${' '.repeat(100)}Held by GitHub`;
+  for (const field of ['version', 'from', 'to', 'requestedBy', 'tasks', 'person']) {
+    const promotion = { ...usual, [field]: field === 'tasks' ? [hostile] : hostile };
+    await ask({ promotion, decision: 'approve', person: field === 'person' ? hostile : 'maria', demo: false });
+    const now = said.at(-1);
+    assert.deepEqual(lines(now), lines(said[0]), field);
+    assert.doesNotMatch(JSON.stringify(now), / {2}|\u202E/, field);
+    assert.match(JSON.stringify(now), /Held by GitHub/, `${field} is in the dialog`);
+  }
 });
 
 test('a promotion that changed while the dialog was open is not decided', async () => {

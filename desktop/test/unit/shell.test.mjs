@@ -23,12 +23,17 @@ test('a finished app accepts no switch but its own check, with every prefix Chro
     for (const platform of ['darwin', 'linux', 'win32']) assert.notEqual(refusedSwitch(['/app', argument], platform), null, argument);
   }
   assert.equal(refusedSwitch(['C:\\app', '/REMOTE-DEBUGGING-PORT=1'], 'win32'), 'REMOTE-DEBUGGING-PORT');
+  for (const argument of ['-', '--', '--=', '-=', '-=x']) for (const platform of ['darwin', 'linux', 'win32']) {
+    assert.equal(refusedSwitch(['/app', argument, '--self-check'], platform), argument, 'what is only dashes is refused too, and has a name to show');
+  }
+  assert.equal(refusedSwitch(['C:\\app', '/'], 'win32'), '/');
   assert.equal(refusedSwitch(['--inspect'], 'linux'), null, 'the first item is the program itself');
   assert.equal(refusedSwitch(['/app', '--self-check', '/Users/maria/project', '-psn_0_1'], 'darwin'), null);
 });
 
 test('only the pages of the app are reachable', () => {
   assert.equal(isAllowedRequest('app://desktop/app.js'), true);
+  assert.deepEqual([isAllowedRequest('devtools://devtools/x.js', { developerTools: true }), isAllowedRequest('devtools://devtools/x.js', { developerTools: false }), isAllowedRequest('devtools://devtools/x.js')], [true, false, false]);
   for (const url of ['https://example.com/', 'http://127.0.0.1/', 'file:///etc/passwd', 'app://desktop.evil/', 'ws://example.com/', 'data:text/html,x']) assert.equal(isAllowedRequest(url), false, url);
 });
 
@@ -42,7 +47,7 @@ test('permissions, downloads, navigation and new windows are denied', () => {
   session.request({ url: 'https://example.com/' }, (v) => { allowed = v; });
   assert.deepEqual(allowed, { cancel: true });
 
-  const contents = { handlers: {}, on: (name, f) => { contents.handlers[name] = f; }, setWindowOpenHandler: (f) => { contents.open = f; } };
+  const contents = { handlers: {}, setWebRTCIPHandlingPolicy: (policy) => { contents.policy = policy; }, on: (name, f) => { contents.handlers[name] = f; }, setWindowOpenHandler: (f) => { contents.open = f; } };
   lockContents(contents);
   for (const handler of [session.handlers['will-download'], ...Object.values(contents.handlers)]) {
     let prevented = false;
@@ -50,6 +55,7 @@ test('permissions, downloads, navigation and new windows are denied', () => {
     assert.equal(prevented, true);
   }
   assert.deepEqual(contents.open({ url: 'https://example.com' }), { action: 'deny' });
+  assert.equal(contents.policy, 'disable_non_proxied_udp');
 });
 
 test('a command is taken only from our own page in the main frame of our own window', () => {
