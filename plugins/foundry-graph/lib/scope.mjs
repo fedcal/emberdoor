@@ -94,7 +94,7 @@ function ignoredByGit(root, seconds) {
 /** A name that could break a one-line answer, a root-relative id or the "no absolute path" rule. */
 function unusable(name, atRoot) {
   // eslint-disable-next-line no-control-regex
-  if (/[\u0000-\u001f\u007f-\u009f\u2028\u2029\\�]/.test(name)) return true;
+  if (/[\u0000-\u001f\u007f-\u009f\u2028\u2029\\\ufffd]/.test(name)) return true;
   return atRoot && (/^~/.test(name) || /^[A-Za-z]:/.test(name));
 }
 

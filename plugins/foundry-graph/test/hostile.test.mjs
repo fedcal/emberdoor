@@ -10,6 +10,7 @@ import { globMatch } from '../lib/glob.mjs';
 const posix = { skip: process.platform === 'win32' ? 'needs links and names Windows refuses' : false };
 const files = (g) => g.nodes.filter((n) => n.kind === 'file').map((n) => n.path);
 const config = (cfg) => JSON.stringify({ graph: cfg });
+const skips = (g) => Object.fromEntries(g.build.skipped.map((s) => [s.reason, s.count]));
 
 test('REQ-GRAPH-005: ignored, sensitive, oversize and outside-root files are counted and never read', posix, () => {
   const outside = project({ 'secret.txt': 'MARKER_out' });
@@ -25,7 +26,7 @@ test('REQ-GRAPH-005: ignored, sensitive, oversize and outside-root files are cou
   const r = graph(root, 'build', '--show-skipped');
   assert.equal(r.code, 0, r.text);
   const g = stored(root);
-  const { ignored, sensitive, oversize, 'outside-root': out } = g.build.skipped;
+  const { ignored, sensitive, oversize, 'outside-root': out } = skips(g);
   assert.deepEqual([ignored, sensitive, oversize, out], [1, 1, 1, 1]);
   assert.ok(files(g).includes('exact.js'));
   assert.ok(!files(g).some((f) => ['.env', 'big.js', 'out.txt', 'dist/x.js'].includes(f)));
@@ -42,8 +43,8 @@ test('links are never followed: a loop, a folder link and a dangling one', posix
   assert.equal(graph(root, 'build').code, 0);
   const g = stored(root);
   assert.deepEqual(files(g), ['a.mjs']);
-  assert.equal(g.build.skipped['outside-root'], 1);
-  assert.equal(g.build.skipped.symlink, 2);
+  assert.equal(skips(g)['outside-root'], 1);
+  assert.equal(skips(g).symlink, 2);
 });
 
 test('a .foundry/graph that is a link out of the project is not written through, nor read', posix, () => {
@@ -62,7 +63,7 @@ test('odd names: control characters, backslash, a leading ~ or drive letter, a l
   assert.equal(graph(root, 'build').code, 0);
   const g = stored(root);
   assert.deepEqual(files(g), ['-dash.mjs', 'uses.mjs']);
-  assert.equal(g.build.skipped['unusable-name'], 4);
+  assert.equal(skips(g)['unusable-name'], 4);
   const r = graph(root, 'importers', '--', '-dash.mjs');
   assert.equal(r.code, 0, r.text);
   assert.match(r.text, /^uses\.mjs:1 /m);
@@ -74,14 +75,14 @@ test('a binary file is a node with nothing extracted; a pipe is not opened', pos
   assert.equal(graph(root, 'build').code, 0);
   const g = stored(root);
   assert.equal(g.build.binary, 1);
-  assert.equal(g.build.skipped.special, 1);
+  assert.equal(skips(g).special, 1);
   assert.equal(g.edges.filter((e) => e.kind === 'imports').length, 0);
 });
 
 test('a nested repository is left out', () => {
   const root = project({ 'a.mjs': '', 'sub/.git/HEAD': 'x', 'sub/b.mjs': '' });
   assert.equal(graph(root, 'build').code, 0);
-  assert.equal(stored(root).build.skipped['nested-repository'], 1);
+  assert.equal(skips(stored(root))['nested-repository'], 1);
 });
 
 test('the git configuration of the checkout cannot make the build run a program', posix, () => {
@@ -140,4 +141,16 @@ test('a stored file that is not a graph is could-not-measure', () => {
     write(root, '.foundry/graph/graph.json', text);
     assert.equal(graph(root, 'status').code, 2, text);
   }
+});
+
+test('nothing printed can move the cursor or reorder a line, even from a stored graph', posix, () => {
+  const rlo = String.fromCodePoint(0x202e);
+  const esc = String.fromCodePoint(0x1b);
+  const root = project({ [`a${rlo}b.mjs`]: '', 'd.md': `# x${rlo}y${esc}[2J\n` });
+  assert.equal(graph(root, 'build').code, 0);
+  const g = stored(root);
+  g.build.skipped.push({ reason: `${esc}]0;x`, count: 1 });
+  write(root, '.foundry/graph/graph.json', JSON.stringify(g));
+  const out = [['find', 'a'], ['find', 'x'], ['outline', 'd.md'], ['status'], ['show', `a${rlo}b.mjs`]].map((a) => graph(root, ...a).text).join('\n');
+  assert.ok(!out.includes(rlo) && !out.includes(esc));
 });

@@ -110,8 +110,6 @@ Questo plugin non registra hook.
 
 ## Limiti
 
-Ogni limite è fissato da un test del plugin.
-
 - Le relazioni vengono da uno scanner e da espressioni, non da un albero sintattico: possono
   sbagliare in entrambi i sensi.
 - Le relazioni di import esistono solo per JavaScript e TypeScript, e solo per specificatori scritti

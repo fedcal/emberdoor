@@ -14,7 +14,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readSettings, CouldNotMeasure, SKIP_REASONS } from '../lib/scope.mjs';
+import { readSettings, CouldNotMeasure } from '../lib/scope.mjs';
 import { build, serialise, GRAPH_REL } from '../lib/build.mjs';
 import { readGraph, readText, writeGraph } from '../lib/store.mjs';
 import { freshness } from '../lib/fresh.mjs';
@@ -70,8 +70,8 @@ function projectRoot(given) {
 const buildHint = (root) => `build it with: node "${path.join(HERE, 'graph.mjs')}" build --root "${root}"`;
 
 const skippedLine = (skipped) => {
-  const some_ = SKIP_REASONS.filter((r) => skipped?.[r] > 0).map((r) => `${r} ${skipped[r]}`);
-  return `left out: ${some_.join(', ') || 'nothing'}`;
+  const reasons = (Array.isArray(skipped) ? skipped : []).filter((s) => s?.count > 0).map((s) => `${s.reason} ${s.count}`);
+  return clean(`left out: ${reasons.join(', ') || 'nothing'}`); // the counts of a stored graph are text somebody else wrote
 };
 
 function coverage(graph) {

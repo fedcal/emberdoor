@@ -9,6 +9,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { loadQuestions, snapshot, ROOT, GRAPH_CLI } from './lib.mjs';
 
@@ -74,7 +75,7 @@ export function summarise(rows) {
   return { n: rows.length, unit: 'estimated tokens (characters / 4)', arms: ['graph', 'skilled', 'plain', 'plainAndRead'].map(arm) };
 }
 
-if (process.argv[1] === new URL(import.meta.url).pathname) {
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const questions = loadQuestions();
   const dir = snapshot(questions[0].commit);
   try {

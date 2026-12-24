@@ -12,6 +12,16 @@ import { fileURLToPath } from 'node:url';
 const CLAIM = /(?=.*\bgraph|.*\bgrafo)(?=.*\btokens?\b)(?=.*\b(?:fewer|less|sav\w*|reduc\w*|cheaper|cuts?|lowers?|meno|risparmi\w*|riduc\w*)\b)/i;
 const RUN = /evals\/runs\/graph-[A-Za-z0-9._-]+\.json/;
 
+/** A run backs a claim only when both arms reported usage for at least nine items in ten. */
+function measured(file) {
+  try {
+    const { items } = JSON.parse(fs.readFileSync(file, 'utf8'));
+    return items.length > 0 && items.filter((i) => i.A0?.usage && i.A1?.usage).length >= items.length * 0.9;
+  } catch {
+    return false;
+  }
+}
+
 export function unbackedClaims(root, files) {
   const out = [];
   for (const rel of files) {
@@ -19,20 +29,23 @@ export function unbackedClaims(root, files) {
     lines.forEach((line, n) => {
       if (!CLAIM.test(line)) return;
       const run = RUN.exec(line)?.[0];
-      if (!run || !fs.existsSync(path.join(root, run))) out.push(`${rel}:${n + 1}`);
+      if (!run || !measured(path.join(root, run))) out.push(`${rel}:${n + 1}`);
     });
   }
   return out;
 }
 
-/** READMEs, the site pages about the graph, and every file of this plugin that a user reads. */
+/**
+ * READMEs, the marketplace, every hand-written site page and every file of this plugin that a user
+ * reads. The roadmap, changelog and decisions pages are left out: they quote the rule itself.
+ */
 export function repositoryTexts(root) {
   const walk = (dir) => (fs.existsSync(path.join(root, dir))
     ? fs.readdirSync(path.join(root, dir), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(`${dir}/${e.name}`) : [`${dir}/${e.name}`]))
     : []);
   return [
-    ...['README.md', 'README.it.md'].filter((f) => fs.existsSync(path.join(root, f))),
-    ...walk('site/src/content/docs').filter((f) => /\/plugins\/.*\.mdx?$/.test(f)),
+    ...['README.md', 'README.it.md', '.claude-plugin/marketplace.json'].filter((f) => fs.existsSync(path.join(root, f))),
+    ...walk('site/src/content/docs').filter((f) => /\.mdx?$/.test(f) && !/\/project\/(roadmap|changelog|decisions)\.md$/.test(f)),
     ...walk('plugins/foundry-graph').filter((f) => /\.(md|json)$/.test(f) && !f.includes('/test/')),
   ];
 }

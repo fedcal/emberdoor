@@ -154,7 +154,7 @@ export function build(root, settings) {
         ignoreRules,
         digest: treeDigest(read),
         extractors: EXTRACTORS.map((x) => ({ id: x.id, version: x.version, tier: x.tier, files: counts[x.id], blind: x.blind })),
-        skipped,
+        skipped: Object.entries(skipped).map(([reason, count]) => ({ reason, count })),
         binary,
         extractorErrors: errors.length,
         errors: errors.sort((a, b) => cmp(a.path, b.path)),

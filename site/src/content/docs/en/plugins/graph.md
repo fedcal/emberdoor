@@ -108,8 +108,6 @@ This plugin registers no hooks.
 
 ## Limits
 
-Each limit is held by a test of the plugin.
-
 - Edges come from a scanner and patterns, not from a syntax tree: they can be wrong in both
   directions.
 - Import edges exist for JavaScript and TypeScript only, and only for literal specifiers. A computed

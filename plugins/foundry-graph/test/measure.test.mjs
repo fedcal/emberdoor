@@ -35,14 +35,23 @@ test('REQ-GRAPH-011: a report labels its figures, and too many items without usa
   const bad = report({ items: [{ expected: 1, A0: arm(1), A1: arm(1) }, { expected: 1, A0: { usage: null }, A1: arm(1) }] });
   assert.equal(bad.code, 2);
   assert.equal(bad.verdict, 'could-not-measure');
+  assert.equal(ok.A1.itemsWithoutGraphCommand, 10);
+  const { outcome } = await import('../../../evals/graph/run.mjs');
+  const { GRAPH_CLI } = await import('../../../evals/graph/lib.mjs');
+  const stream = [
+    { type: 'assistant', message: { content: [{ type: 'tool_use', name: 'Bash', input: { command: `node "${GRAPH_CLI}" importers a --root .` } }] } },
+    { type: 'result', result: '- `b.mjs`\n', usage: { input_tokens: 1 } },
+  ].map((e) => JSON.stringify(e)).join('\n');
+  assert.deepEqual(outcome(stream, { expected: ['b.mjs', 'c.mjs'] }), { usage: { input_tokens: 1 }, costUsd: null, found: 1, graphCommands: 1 });
 });
 
 test('REQ-GRAPH-011: a token claim with no run behind it is named by file and line', () => {
   const root = project({ 'README.md': '# x\nThe graph spends fewer tokens.\n' });
   assert.deepEqual(unbackedClaims(root, ['README.md']), ['README.md:2']);
-  write(root, 'evals/runs/graph-2027-01-01-1.json', '{}');
-  assert.deepEqual(unbackedClaims(root, ['README.md']), ['README.md:2']);
   write(root, 'README.md', 'With the graph, fewer tokens: [run](evals/runs/graph-2027-01-01-1.json).\n');
+  write(root, 'evals/runs/graph-2027-01-01-1.json', JSON.stringify({ items: [{ A0: { usage: null }, A1: { usage: {} } }] }));
+  assert.deepEqual(unbackedClaims(root, ['README.md']), ['README.md:1']);
+  write(root, 'evals/runs/graph-2027-01-01-1.json', JSON.stringify({ items: [{ A0: { usage: {} }, A1: { usage: {} } }] }));
   assert.deepEqual(unbackedClaims(root, ['README.md']), []);
   write(root, 'README.md', 'With the graph, fewer tokens: [run](evals/runs/graph-missing.json).\n');
   assert.deepEqual(unbackedClaims(root, ['README.md']), ['README.md:1']);

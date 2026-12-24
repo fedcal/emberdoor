@@ -4,8 +4,8 @@
  * import. It is not a parser. One pass, no regular expression over the whole file.
  */
 
-const IDENT_START = /[A-Za-z_$\u0080-￿]/;
-const IDENT = /[A-Za-z0-9_$\u0080-￿]/;
+const IDENT_START = /[A-Za-z_$\u0080-\uffff]/;
+const IDENT = /[A-Za-z0-9_$\u0080-\uffff]/;
 /** After these, a `/` starts a regular expression rather than a division. */
 const BEFORE_REGEX = new Set(['(', ',', '=', ':', '[', '!', '&', '|', '?', '{', '}', ';', '+', '-', '*', '%', '^', '~', '>',
   'return', 'typeof', 'instanceof', 'in', 'of', 'new', 'delete', 'void', 'throw', 'case', 'do', 'else', 'yield', 'await']);

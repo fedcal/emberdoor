@@ -34,6 +34,8 @@ export function report(run, { maxExcluded = 0.1 } = {}) {
       tokens: { label: 'measured', median: median(t), min: Math.min(...t), max: Math.max(...t) },
       expectedFound: usable.reduce((n, i) => n + i[a].found, 0),
       expected: usable.reduce((n, i) => n + i.expected, 0),
+      // In A1 an item with no graph command measured the same thing as A0.
+      ...(a === 'A1' ? { itemsWithoutGraphCommand: usable.filter((i) => !i.A1.graphCommands).length } : {}),
     };
   };
   const diff = usable.map((i) => tokensOf(i.A0.usage) - tokensOf(i.A1.usage));
