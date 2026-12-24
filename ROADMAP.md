@@ -131,7 +131,7 @@ GitHub says is running or waiting, the guides to connect platforms, a page with 
 data. After it come the window and its menus (M176), the office of agents and the conversation (M177) and the stores (M178), all in §5.24;
 Foundry's own logo and kits (M179) and the check of menus, buttons and labels (M180), in §5.25; and one small first slice for each
 new sector (M181 to M186, §5.26). Those are built in parallel, now (D148), and the preview keeps priority over them. **None of it is available today.** The first preview
-is for Linux only (D150). Before it the maintainer has two things to settle, the legal questions and the name (Q196, Q197). The logo is chosen (D153). The
+is for Linux only (D150). Before it the maintainer has two things to settle, the legal questions and when the name is made public (Q196, Q197). The logo is chosen (D153). The
 other open points are Q195 and those from Q202 to Q221, without Q208 and Q213, which are closed. Target dates are on GitHub's release milestones, not in this file.
 
 **Status by exit-criteria checkboxes** (recounted on 2026-12-08 by command over every `- [x]` and
@@ -6555,7 +6555,7 @@ Counted by command on 2026-12-24: `now` 156, `later` 15, `open` 10, `after-m107-
 | M176 | now | D143, D144 | added by revision 2p; after M165 and M173; the preview takes what is ready |
 | M177 | later | D140, D152 | added by revision 2p; after the preview; its last boxes need Q203 and Q204 |
 | M178 | later | D138, D141 | added by revision 2p; after the preview, and with a Windows package; needs Q206 |
-| M179 | now | D145 | added by revision 2p; name and logo first, for the preview: the logo is chosen (D153), the name is not (Q197) |
+| M179 | now | D145 | added by revision 2p; name and logo first, for the preview: the logo is chosen (D153), the name is not public yet (Q197) |
 | M180 | now | D143 | added by revision 2p; work has started on a branch |
 | M181 | now | D142, D148 | added by revision 2p; first slice only; behind the preview (T45) |
 | M182 | later | D142 | added by revision 2p; after M181 |
@@ -9871,7 +9871,7 @@ uses a browser the project already has and installs nothing; guidance on contain
 
 **Carries:** REQ-CRAFT-040 to -048, and REQ-ECCS-029, which leaves §9 (D130).
 
-#### M149 · Reuse before writing · target: unassigned (D120; order: Q180)
+#### M149 · Reuse before writing · target: unassigned (D120, D148; order: Q180)
 
 **Outcome.** By M149, an agent about to write a component, a function or a token is first shown what
 already does the job. This is measured on fixture repositories by the share of planted equivalents that
@@ -9903,7 +9903,7 @@ published package.
 
 **Carries:** REQ-CRAFT-050 to -057.
 
-#### M150 · Choosing a software pattern · target: unassigned (D120; order: Q180)
+#### M150 · Choosing a software pattern · target: unassigned (D120, D148; order: Q180)
 
 **Outcome.** By M150, a person with a design problem inside or between programs gets the simplest design
 that meets their numbers, with its price, and a check that keeps it true. This is measured by pattern
@@ -10657,13 +10657,13 @@ person. The approval button opens the platform's page; the application then read
 
 **Carries:** REQ-DESK-028, -029, -037; the application's side of REQ-DELIV-042 and -055.
 
-#### M170 · A download that opens without a warning, and stays up to date · target: unassigned (D128)
+#### M170 · A download that opens without a warning, and stays up to date · target: unassigned (D128, D141)
 
 **Outcome.** By M170, a person installs the application without working around a warning and receives its updates. This is
 measured by the systems with a verified installation on a computer that never had it, moving from **0** to **3**.
 
 **Scope.** The **stable version**: the application's own trial; signing, installers, the update channel, the notices of the licences, and the runbook for release, withdrawal and a
-lost key. The application has no name yet (D155, Q197). Its identifier is chosen before the first
+lost key. The application has a name that is not public yet (D155, Q197). Its identifier is chosen before the first
 installer, the preview's included (M175), because every installed copy keeps it.
 
 **How it is released (D141).** On this repository's GitHub releases, under tags of its own (`desktop-v…`) and never marked as the latest release, which belongs to the
@@ -10682,7 +10682,7 @@ install itself. A copy from a store is updated by the store (M178). A release as
 - [ ] Added by revision 2p (D141). *Script, `npm --prefix desktop run test:e2e`.* A signed update installs only after the person's press, never while something runs or is not saved, and never goes back to an older version. When it is interrupted, or the disk is full, the installed version still starts.
 - [ ] *Script, `node desktop/scripts/check-support.mjs` **(new)**, on a schedule.* It exits 1 when the Electron in use is out of its support window, and 2 when it cannot learn it.
 - [ ] *Script, `npm --prefix desktop run licences`.* Every third-party component in the package is in the notices with its licence.
-- [ ] *Person.* The maintainer has answered Q195, Q196 and Q197: the signing accounts, the legal answers and the name.
+- [ ] *Person.* The maintainer has answered Q195, Q196 and Q197: the signing accounts, the legal answers and when the name is made public.
 - [ ] *Person.* The runbook has been followed once for a release and once for a withdrawal.
 
 **Owner.** The maintainer holds the accounts and the keys; agents build the rest.
@@ -10694,7 +10694,7 @@ install itself. A copy from a store is updated by the store (M178). A release as
 
 **Carries:** REQ-DESK-031 to -036.
 
-#### M171 · See which agents are working · target: unassigned (D128)
+#### M171 · See which agents are working · target: unassigned (D128, D140)
 
 **Outcome.** By M171, the application shows what the agents of a session are doing, from the record M66 already keeps. This is
 measured by the application's screens that show M66's record, moving from **0** to **1**.
@@ -10863,7 +10863,7 @@ parts of M165, M166, M167, M168, M173 and M174 → M175 → the preview
 M165 + M173 → M176, M177 ;  M66 → M171 (sessions started elsewhere) ;  M165 → M178 (the name and the identifier come with M175)
 ```
 
-#### M175 · The first public preview of the application · target: unassigned (D146)
+#### M175 · The first public preview of the application · target: unassigned (D146, D150)
 
 **Outcome.** By M175, a person who does not use a terminal installs the preview and does five things with it: opens a project, creates one with
 its environments, sees what GitHub says is running or waiting, learns how to connect a platform, and finds who made it and where
@@ -10885,7 +10885,7 @@ update that installs itself (M170), the approval inside the cycle (M169), costs,
 - [ ] *Script, `npm --prefix desktop run test:e2e`.* A newer version is announced and never downloaded. A list of versions with a wrong signature, or older than the last one seen, is ignored. The person can turn the search off. No identifier of the person or the computer is sent.
 - [ ] *Script, the release workflow, run dry.* It refuses to publish a macOS file that is not signed and notarised, and any Windows file that is not signed. The Linux package has its checksum and its attestation. An Electron out of its support window, or a component missing from the notices, exits 1. The release is marked as a pre-release and never as the repository's latest.
 - [ ] *Account.* On each system offered, the published file is installed and opened on a computer that never had it, with no warning passed over. The versions of the systems are written down.
-- [ ] *Person.* Before the file is built, the maintainer has answered Q197 (name and identifier). The logo is chosen (D153): each file made from it that the preview shows has the maintainer's approval, or the preview shows its name in letters. For Q196 (the legal questions) there is an answer or a waiver, with name and date.
+- [ ] *Person.* Before the file is built, the maintainer has confirmed the name and the identifier for publication (Q197). The logo is chosen (D153): each file made from it that the preview shows has the maintainer's approval, or the preview shows its name in letters. For Q196 (the legal questions) there is an answer or a waiver, with name and date.
 - [ ] *Person.* The maintainer has made the two keys that sign the list of versions. Without them the preview may still go out, and its notes say what that costs: the copies already installed will never be told of a newer version.
 - [ ] *Person.* The maintainer has used every screen of the preview and approved it, and someone who did not build it does the five tasks with no help. Each place where they stopped is corrected or listed in the notes.
 - [ ] *Review.* The video, the notes and the post of the preview are compared with the published file by someone who made none of them. What the file does not do is taken out; the post invites people to try the preview and does not call it the launch (D154); no sentence says that the delivery cycle is available; the post says for which system the file is; and the page where people report a problem has no placeholder.
@@ -10936,7 +10936,7 @@ starting points and can be changed in one file: smallest window 960 by 640, firs
 
 **Carries:** no requirement of its own yet; D143 and D144 are its source.
 
-#### M177 · The office of agents, and a conversation with them · target: unassigned (D140)
+#### M177 · The office of agents, and a conversation with them · target: unassigned (D140, D152)
 
 **Outcome.** By M177, a person who does not use a terminal starts a session of their own Claude Code from the application, sees its agents at work as if
 in an office, writes to the session, and answers when it asks for leave. This is measured by the steps of that path that need a terminal, moving
@@ -11049,7 +11049,7 @@ script of a video, sizes for posts). Italian and English. Every graphic file wai
 
 **Exit criteria:**
 
-- [ ] *Person.* The logo is chosen (D153, 2026-12-24) and the name is still open (Q197). Before this box is ticked the name is chosen too, and the maintainer has seen the logo at 16 and 32 pixels, in one colour, beside the marks it could be confused with and beside the name. Every graphic file made from it is approved by the maintainer in the page of the plan before it is published, and the date is written.
+- [ ] *Person.* The logo is chosen (D153, 2026-12-24) and so is the name, which is not public yet (Q197). Before this box is ticked the maintainer has seen the logo at 16 and 32 pixels, in one colour, beside the marks it could be confused with and beside the name. Every graphic file made from it is approved by the maintainer in the page of the plan before it is published, and the date is written.
 - [ ] *Script, `node scripts/run-box-tests.mjs plugins/foundry-core/test/brand-kit.test.mjs` **(new)**.* From the chosen drawing come the light, dark and one-colour variants and the icons of the three systems in each size they ask for; the drawing keeps its hash; a missing size exits 1.
 - [ ] *Script, the checker of M145.* The mark has at least 3:1 on every background the kit allows, in the light, dark and high-contrast themes. A background that was not measured is not allowed by the kit.
 - [ ] *Script, `node scripts/check-brand-kit.mjs` **(new)**.* Every picture, font, sound and clip has its author, source and licence, and whether a model made it (`yes`, `no`, `not stated`). A file with no row, or with a licence that does not allow the use, exits 1.
@@ -11249,7 +11249,7 @@ the data that recognises stacks (M94), one command and one skill, in a plugin of
 
 **Carries:** new requirements, to be numbered. **Boundary:** it says that a game ran. It never says that it is right, finished or good.
 
-#### M185 · One page that says where Foundry works, and where it only advises · target: unassigned (D142)
+#### M185 · One page that says where Foundry works, and where it only advises · target: unassigned (D142, D148)
 
 **Outcome.** By M185, a reader sees on one page, for each surface of the Claude suite, what of Foundry loads there, what is ignored, and whether anyone has
 measured it. This is measured by the surfaces described from a dated source, moving from **0** to **22**.
@@ -11278,7 +11278,7 @@ surfaces would refuse a plugin. Nothing is added to anybody's session. It says n
 
 **Carries:** new requirements, to be numbered. Sources read include [which surfaces load plugins](https://claude.com/docs/plugins/platform-support) and [how Cowork and chat use them](https://claude.com/docs/cowork/surfaces).
 
-#### M186 · What an office file still holds, before it is sent · target: unassigned (D142)
+#### M186 · What an office file still holds, before it is sent · target: unassigned (D142, D148)
 
 **Outcome.** By M186, a person runs one command on a Word, Excel or PowerPoint file before sending it, and sees what the reader would find that was not
 meant for them. This is measured by the kinds of left-over content found in fixtures, moving from **0** to **12**: names in the properties, custom
@@ -11569,7 +11569,7 @@ revision.
 | D125 | Credentials (maintainer, revision 2o, 2026-12-24, relayed by the coordinator) | **Credentials stay with the user.** Foundry's files hold their names, never their values. | M152, M168 |
 | D126 | Production (maintainer, revision 2o, 2026-12-24, relayed by the coordinator) | **A person always approves production, and a rollback has been rehearsed before.** | M156, M169 |
 | D127 | Who deploys, and what (maintainer, revision 2o, 2026-12-24, relayed by the coordinator) | **The user's CI deploys, not a session.** The artefact that was tested is the one that is promoted, by its digest, and it is never built again. | M154, M155, M156 |
-| D128 | Desktop application (maintainer, revision 2o, 2026-12-24, relayed by the coordinator) | **A desktop application for Windows, macOS and Linux, open to users.** It configures a project, shows the cycle and leads to the approval. It has no name yet (D155, Q197). | M165, M167 to M171 |
+| D128 | Desktop application (maintainer, revision 2o, 2026-12-24, relayed by the coordinator) | **A desktop application for Windows, macOS and Linux, open to users.** It configures a project, shows the cycle and leads to the approval. It has a name that is not public yet (D155, Q197). | M165, M167 to M171 |
 | D129 | How to integrate (maintainer, revision 2o, 2026-12-24, relayed by the coordinator) | **The site and the application both show how to connect Foundry to each platform.** That one data file feeds both is the planner's way of doing it. | M166, M167 |
 | D130 | Sites made with Foundry (maintainer, revision 2o, 2026-12-24, relayed by the coordinator) | **Five ideas, in this order:** look at the real page on phone, tablet and computer; settle a visual direction before the code; rules for type; no invented reviews or numbers; point out the look that seems "made by AI", as advice only. REQ-ECCS-029 leaves §9. | M148, M172, M25 |
 | D131 | Proof by script (maintainer, revision 2o, 2026-12-24, relayed by the coordinator) | **Things must also be proven by script.** (translated) Applied as: each exit box of §5.21 to §5.23 names who or what proves it, and a command says clean, not clean or could not measure. | §5.21 to §5.23, M163 |
@@ -11596,7 +11596,7 @@ revision.
 | D152 | The trial with the real Claude Code (maintainer, revision 2p, 2026-12-24, relayed by the coordinator) | **The real trial of the conversation is made after the post.** | M177 |
 | D153 | The logo (maintainer, revision 2p, 2026-12-24, relayed by the coordinator) | **The second proposal, "La soglia" (the threshold): an arch with a dot on its threshold.** Every graphic file made from it still waits for the maintainer's approval, in the page of the plan. | M175, M179 |
 | D154 | What the post is (maintainer, revision 2p, 2026-12-24, relayed by the coordinator) | **The post of D146 is an invitation to try the preview. It is not the launch of D25.** M91 and its conditions stay as they are. | M91, M175 |
-| D155 | The name of the application (maintainer, revision 2p, 2026-12-24, relayed by the coordinator) | **"Foundry Desktop" is dropped. The new name is English, similar to Foundry, and recalls the same concept. No trademark is registered for now.** The name itself is not chosen (Q197). | M170, M175, M179 |
+| D155 | The name of the application (maintainer, revision 2p, 2026-12-24, relayed by the coordinator) | **"Foundry Desktop" is dropped. The new name is English, similar to Foundry, and recalls the same concept. No trademark is registered for now.** The name was chosen the same day. It is not written here until the preview is close (Q197). | M170, M175, M179 |
 | D156 | The protections of the repository (maintainer, revision 2p, 2026-12-24, relayed by the coordinator) | **Four are turned on: release tags, a pull request for every change to `main`, only trusted actions, and updates with code analysis.** What each one does is in [`SECURITY.md`](SECURITY.md). | releases, CI |
 
 **The words of D135 and D136, as the maintainer wrote them** (2026-12-24, in Italian, relayed by the coordinator):
@@ -11997,7 +11997,7 @@ column says what happens if there is no answer.
 | Q193 | The study's rule, written before the test, says to stop if the platforms alone leave two steps or fewer, or only settings. Now that the cycle is built first, does the rule still hold, and what does it stop? | M164, the first release | Keep it, and let it decide what is released: the set-up instructions alone, or the whole cycle. The maintainer applies it. With no answer: the cycle is not released |
 | Q195 | The enrolment with Apple comes later (D150): when? And which way for Windows, where the maintainer needs an account too? | macOS and Windows, in M170 and in later previews | macOS: soon after the post. Windows: the Microsoft Store first, where [Microsoft signs an MSIX package](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/code-signing-options); a certificate or a free programme for open source later. With no answer: the application stays on Linux only |
 | Q196 | The four legal questions of the application (REQ-DESK-036) go to a lawyer. Who asks, and when? The preview is a download too, so it needs them as much as the stable version | M170, M175 | The maintainer, now. With no answer: no download of either kind, unless the maintainer waives this for the preview, in writing, with the date |
-| Q197 | What is the name of the application, and its identifier? The identifier can never change once a copy is installed | M170, M175, M179 | Decided so far (D155): not "Foundry Desktop"; an English name, similar to Foundry, with the same concept; no trademark registration for now. Our view on the rest: Foundry in the line below the name, and an identifier built on the maintainer's own domain, which stays right if the name changes. The candidates are with the maintainer and are not written here, because a name nobody has registered can be taken. Searching the trademark registers is a separate thing from registering, and nobody has done it. With no answer: no installer leaves the project, so no preview |
+| Q197 | When are the name of the application and its identifier made public, and who searches the trademark registers first? The identifier can never change once a copy is installed | M170, M175, M179 | Decided so far (D155): not "Foundry Desktop"; an English name, similar to Foundry, with the same concept; no trademark registration for now. Our view on the rest: Foundry in the line below the name, and an identifier built on the maintainer's own domain, which stays right if the name changes. The name is chosen and is not written here, because a name nobody has registered can be taken. Searching the trademark registers is a separate thing from registering, and nobody has done it. With no answer: no installer leaves the project, so no preview |
 | Q199 | Are these six assumptions right for the first release? One repository for each project; deployment to development before the merge; no paid model started from an event; no merge by Foundry; manual acceptance where the platform enforces none; no long-lived branches for each environment | M152 to M156 | Yes: each keeps the first release small, and the pilot needs none of the others. The first two are written into the formats, so they cost most to change later. With no answer: built that way |
 
 *Raised by revision 2p: the preview, the application after it, the brand and the new sectors.* Each view is ours (the planner's, or an analyst's whose
@@ -13595,7 +13595,7 @@ new sectors count among what D148 starts, and M149 and M150 with them, so that Q
 that the first preview is for Linux only, as what follows from D150. These are the planner's: what leaves the preview first; that a legal waiver is possible (Q196); the split into twelve milestones; and every figure of risk in R71 to R74.
 
 **Dates.** This file still sets none (§10). On GitHub eight release milestones have a target date, set by the coordinator: seven are releases of the
-framework, and one is the first preview of the application, "App preview 1 — Desktop app, Linux only", on 9 January 2027. Each target can move (D146).
+framework, and one is the first preview of the application, "App preview 1 — Desktop app, Linux only". Each target can move (D146).
 
 **The start-now table.** M175 to M186 enter it: 8 as `now` and 4 as `later`. M149 and M150 move from `open` to `now` (D148). Counts: `now` 156, `later` 15,
 `open` 10, `after-m107-measurement` 1.

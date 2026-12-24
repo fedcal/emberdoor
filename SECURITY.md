@@ -35,7 +35,7 @@ These settings are on in GitHub. They were read with `gh api` on 2026-12-24.
 | What | How it works |
 |---|---|
 | Release tags | the tags of the releases (`v*`, `<plugin>--v*`, `desktop-v*`) cannot be moved or deleted |
-| `main` | a change enters only through a pull request, on which the required checks run; the branch cannot be deleted and its history cannot be rewritten |
+| `main` | a change enters only through a pull request, on which the required checks run. No second person has to approve it, and the maintainer can merge before the checks pass. The branch cannot be deleted and its history cannot be rewritten |
 | GitHub Actions | only actions published by GitHub run, and each one is pinned by its commit SHA |
 | Code analysis | GitHub's code scanning reads the JavaScript, the TypeScript and the workflows |
 | Dependencies | GitHub opens a pull request when a dependency has a known vulnerability and a fix |

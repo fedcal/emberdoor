@@ -96,12 +96,18 @@ trail. Withdraw a bad release by publishing the next patch, and say in its chang
 version is withdrawn and why. Users who already updated receive the patch the way they received the
 release.
 
-## Tag protection
+## What GitHub enforces
 
-The repository has two branch rulesets (`main-integrity`, `main-required-checks`) and **no tag
-ruleset** as of 2026-12-07. A ruleset that blocks updates and deletions of `v*` and `*--v*` tags
-would turn the "tags never move" rule from a convention into an enforced one. It is a maintainer
-decision and has not been made.
+Since 2026-12-24 the repository has these protections. A release has to pass through them.
+
+- A change reaches `main` only through a pull request with green checks, the unit test matrix
+  included. The repository admin role can bypass this rule on a pull request only, and `main` cannot
+  be force-pushed or deleted by anyone.
+- Tags matching `v*`, `*--v*` and `desktop-v*` cannot be moved or deleted, with no bypass. A tag on
+  the wrong commit stays: publish the next patch.
+- Only actions owned by GitHub may run, each pinned by full commit SHA.
+- Workflows from any outside contributor wait for a maintainer to approve them.
+- GitHub deletes a branch when its pull request is merged.
 
 ## Anthropic's directory
 
