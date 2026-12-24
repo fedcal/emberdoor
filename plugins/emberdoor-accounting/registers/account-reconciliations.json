@@ -1,0 +1,28 @@
+{
+  "format": "register.1",
+  "id": "account-reconciliations",
+  "title": "Account reconciliations",
+  "purpose": "What does the outside world say about each account at the end of the period, and what explains the difference?",
+  "boundary": "A clean check of this register says each reconciliation has a statement, a day and a person. Whether it agrees with the journal is the answer of check-close. It does not say the statement is genuine.",
+  "requirements": ["REQ-CONS-FIN-017"],
+  "regulated": ["review-or-compilation-report"],
+  "fields": {
+    "period": { "type": "ref", "about": "The period being closed.", "required": true, "to": "accounting-periods" },
+    "account": { "type": "ref", "about": "The code of the account in the chart of accounts.", "required": true, "to": "chart-of-accounts" },
+    "statement": { "type": "evidence", "about": "The bank statement, the supplier's statement, the loan plan, the asset list or the deed that shows the balance.", "required": true },
+    "balanceOn": { "type": "date", "about": "The day of the balance on the statement. It must be the last day of the period.", "required": true },
+    "statementBalance": { "type": "text", "about": "The balance on the statement, as text. What you own has no sign; what you owe, and capital, has a minus: -1234.50.", "required": true, "pattern": "-?[0-9]+([.][0-9]+)?" },
+    "openItems": { "type": "text", "about": "The part of the difference you can explain, with its sign: what the journal has and the statement does not have yet.", "pattern": "-?[0-9]+([.][0-9]+)?" },
+    "openItemsList": { "type": "evidence", "about": "The list that explains it, item by item." },
+    "preparedBy": { "type": "person", "about": "The person who compared them.", "required": true },
+    "preparedOn": { "type": "date", "about": "The day of the comparison.", "required": true, "notFuture": true }
+  },
+  "rules": [
+    { "id": "account-twice", "kind": "unique", "fields": ["period", "account"], "why": "Two reconciliations of one account can disagree." },
+    { "id": "open-items-without-list", "kind": "need", "when": { "openItems": { "filled": true } }, "fields": ["openItemsList"], "why": "A difference is explained when somebody can read which items make it." },
+    { "id": "compared-before-the-day", "kind": "compare", "field": "preparedOn", "is": ">=", "than": { "field": "balanceOn" }, "why": "A balance cannot be compared before its day has come." }
+  ],
+  "example": [
+    { "id": "2026-01-1000", "period": "2026-01", "account": "1000", "statement": "documents/2026-01-bank.pdf", "balanceOn": "2026-01-31", "statementBalance": "5000.00", "preparedBy": "Ada Example", "preparedOn": "2026-02-02" }
+  ]
+}

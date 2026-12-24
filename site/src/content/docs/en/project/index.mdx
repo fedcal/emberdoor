@@ -27,12 +27,12 @@ The list comes from the [README](https://github.com/fedcal/emberdoor/blob/main/R
 
 ## What exists today
 
-27 plugins ship, each one a department: 13 are stable and 14 are incubating. The stable ones and `emberdoor-workflow` have role agents. Every plugin depends on the kernel, `emberdoor-core`, which holds the gates, the contracts between agents and the governed memory. Counted on 2026-12-24 from the repository root:
+28 plugins ship, each one a department: 13 are stable and 15 are incubating. The stable ones and `emberdoor-workflow` have role agents. Every plugin depends on the kernel, `emberdoor-core`, which holds the gates, the contracts between agents and the governed memory. Counted on 2026-12-24 from the repository root:
 
 ```bash
-ls -d plugins/*/.claude-plugin | wc -l # 27
+ls -d plugins/*/.claude-plugin | wc -l # 28
 ls -d plugins/*/agents/* | wc -l  # 82
-ls -d plugins/*/skills/* | wc -l  # 129
+ls -d plugins/*/skills/* | wc -l  # 131
 ```
 
 | Plugin | Department | Agents | Skills |
@@ -57,6 +57,7 @@ ls -d plugins/*/skills/* | wc -l  # 129
 | `emberdoor-platforms` | Vendor platforms: platform profile and customisation register. (incubating) | 0 | 1 |
 | `emberdoor-people` | Skills and hours: what a plan needs, who can show it, what is missing. It never rates a person. (incubating) | 0 | 1 |
 | `emberdoor-tax` | Tax: the facts, dated texts, dates and questions to take to the adviser. It gives no tax advice. (incubating) | 0 | 1 |
+| `emberdoor-accounting` | Bookkeeping checked to the last cent before the accountant sees it. It files nothing. (incubating) | 0 | 2 |
 | `emberdoor-deals` | Prepare a sale, a purchase or a funding round: the data room, with every document answered for. (incubating) | 0 | 1 |
 | `emberdoor-assurance` | The file for an examination: requests, control tests, audit plan. (incubating) | 0 | 3 |
 | `emberdoor-risk` | Risks, obligations and continuity of the whole business. (incubating) | 0 | 3 |

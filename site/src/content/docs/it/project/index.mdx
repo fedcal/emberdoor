@@ -27,12 +27,12 @@ L'elenco viene dal [README](https://github.com/fedcal/emberdoor/blob/main/README
 
 ## Che cosa esiste oggi
 
-Sono distribuiti 27 plugin, ciascuno un dipartimento: 13 stabili e 14 in incubazione. Quelli stabili e `emberdoor-workflow` hanno agenti di ruolo. Ogni plugin dipende dal kernel, `emberdoor-core`, che contiene i gate, i contratti tra agenti e la memoria governata. Conteggio del 2026-12-24, dalla radice del repository:
+Sono distribuiti 28 plugin, ciascuno un dipartimento: 13 stabili e 15 in incubazione. Quelli stabili e `emberdoor-workflow` hanno agenti di ruolo. Ogni plugin dipende dal kernel, `emberdoor-core`, che contiene i gate, i contratti tra agenti e la memoria governata. Conteggio del 2026-12-24, dalla radice del repository:
 
 ```bash
-ls -d plugins/*/.claude-plugin | wc -l # 27
+ls -d plugins/*/.claude-plugin | wc -l # 28
 ls -d plugins/*/agents/* | wc -l  # 82
-ls -d plugins/*/skills/* | wc -l  # 129
+ls -d plugins/*/skills/* | wc -l  # 131
 ```
 
 | Plugin | Dipartimento | Agenti | Skill |
@@ -57,6 +57,7 @@ ls -d plugins/*/skills/* | wc -l  # 129
 | `emberdoor-platforms` | Piattaforme dei fornitori: profilo della piattaforma e registro delle personalizzazioni. (in incubazione) | 0 | 1 |
 | `emberdoor-people` | Competenze e ore: che cosa serve a un piano, chi può mostrarlo, che cosa manca. Non valuta mai una persona. (in incubazione) | 0 | 1 |
 | `emberdoor-tax` | Fisco: i fatti, i testi datati, le scadenze e le domande da portare al consulente. Non dà pareri fiscali. (in incubazione) | 0 | 1 |
+| `emberdoor-accounting` | Contabilità controllata al centesimo prima che la veda il commercialista. Non presenta nulla. (in incubazione) | 0 | 2 |
 | `emberdoor-deals` | Prepara una vendita, un acquisto o una raccolta: la data room, con una risposta per ogni documento. (in incubazione) | 0 | 1 |
 | `emberdoor-assurance` | Il fascicolo per una verifica: richieste, prove sui controlli, piano di audit. (in incubazione) | 0 | 3 |
 | `emberdoor-risk` | Rischi, obblighi e continuità dell'intera attività. (in incubazione) | 0 | 3 |
