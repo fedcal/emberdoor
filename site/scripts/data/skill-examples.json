@@ -24,10 +24,13 @@
   "emberdoor-dev:api-deprecation": "\"GET /v1/orders\" --phase announce",
   "emberdoor-dev:apply-visual-style": "glassmorphism",
   "emberdoor-dev:audit-accessibility": "/checkout --level AA",
+  "emberdoor-dev:check-rendered-page": "dist/index.html --root dist",
   "emberdoor-dev:decompose-service": "src/billing --since 12.months",
   "emberdoor-dev:design-api-contract": "http orders-service --from contracts/orders.yaml",
+  "emberdoor-dev:design-direction": "\"a site for a bakery that takes orders by phone\"",
   "emberdoor-dev:design-palette": "--seed '#0b5fff'",
   "emberdoor-dev:design-tokens": "--audit --themes light,dark --src src/",
+  "emberdoor-dev:design-typography": "--check src/styles",
   "emberdoor-dev:evolve-schema": "contracts/orders.yaml --change \"add an optional currency field to Order\"",
   "emberdoor-dev:harden-headers": "https://staging.example.com --audit",
   "emberdoor-dev:optimise-query": "GET /orders --target-ms 200",
@@ -46,6 +49,7 @@
   "emberdoor-economics:tco-model": "\"self-hosted Postgres\" --horizon 5 --rate 0.08",
   "emberdoor-growth:audit-personal-brand": "--for speaking",
   "emberdoor-growth:build-audience": "--hours-per-week 4 --horizon 12w",
+  "emberdoor-growth:check-claim-sources": "dist --sources claims.json",
   "emberdoor-growth:find-collaborators": "--gap capacity --trial",
   "emberdoor-growth:plan-launch": "--date 2027-02-10 --channel hackernews,devto",
   "emberdoor-growth:position-project": "--against \"a shell script\" --audience \"solo maintainers\"",
@@ -92,5 +96,6 @@
   "emberdoor-workflow:request-review": "main",
   "emberdoor-workflow:shape-change": "\"export a report as CSV\"",
   "emberdoor-workflow:test-first": "\"quote a field that holds a comma\"",
-  "emberdoor-workflow:write-plan": ".emberdoor/blackboard/feat-csv/shape-change.json"
+  "emberdoor-workflow:write-plan": ".emberdoor/blackboard/feat-csv/shape-change.json",
+  "emberdoor-delivery:check-delivery": "--online"
 }

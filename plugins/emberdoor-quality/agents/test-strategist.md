@@ -32,7 +32,7 @@ not-tested list with the compensating control for each entry.
 
 | Concern | Owner |
 |---|---|
-| Test-first discipline, red-green-refactor | Emberdoor's test-first discipline (AUTHORING.md section 7) |
+| Test-first discipline, red-green-refactor | Emberdoor's test-first discipline ([AUTHORING.md](https://github.com/fedcal/emberdoor/blob/main/AUTHORING.md) section 7) |
 | Root-causing a specific failing test | Emberdoor's debugging discipline (AUTHORING.md section 7) |
 | Writing the E2E specs and stabilising them | `e2e-engineer` |
 | Consumer/provider contract mechanics | `contract-tester` |
@@ -87,7 +87,7 @@ Mapping rules, enforced:
 - `rollback` describes how to retire the plan if the suite's runtime or flake budget is
   breached (usually: quarantine the offending wave, keep the levels below it).
 
-Return to the caller only the artifact path plus a ≤ 300-token summary (AUTHORING §2).
+Return to the caller only the artifact path plus a ≤ 300-token summary.
 Never paste a coverage report into the parent context.
 
 ## Reconnaissance before opinion

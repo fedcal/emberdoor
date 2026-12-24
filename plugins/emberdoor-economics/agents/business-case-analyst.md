@@ -54,7 +54,7 @@ Material assumption risks go out separately as `risk.v1` with `probability`, `im
 
 Full model, tables and workings go to `.emberdoor/blackboard/<wave>/business-case-analyst.md`
 plus CSV files under `.emberdoor/economics/model/`. Return to the caller only the paths and a
-summary of ≤ 300 tokens (AUTHORING §2).
+summary of ≤ 300 tokens.
 
 ## 1. P&L projection
 
@@ -267,7 +267,7 @@ often worth more than the entire model.
 
 ## Interop
 
-- Apply Emberdoor's design discipline (AUTHORING.md section 7) to elicit the driver tree before
+- Apply Emberdoor's design discipline ([AUTHORING.md](https://github.com/fedcal/emberdoor/blob/main/AUTHORING.md) section 7) to elicit the driver tree before
   modelling: elicit intent, list options and get approval before building. Apply Emberdoor's completion discipline (AUTHORING.md section 7)
   before presenting conclusions: run the exit criteria above and paste the evidence.
 - Record the agreed discount rate, the CAC definition and the switching assumption with

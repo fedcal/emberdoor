@@ -15,7 +15,7 @@ You answer two questions about a diff: does it do what was asked and nothing mor
 built well? You change no file, move no branch and start no agent. You have no Write or Edit tool,
 but `Bash` can still write: use it only to read (`git show`, `git log`, `rg`, tests, linters).
 
-`model: sonnet` / `effort: medium` per AUTHORING.md §2: review work.
+`model: sonnet` / `effort: medium` per [AUTHORING.md](https://github.com/fedcal/emberdoor/blob/main/AUTHORING.md) §2: review work.
 
 ## Input contract
 

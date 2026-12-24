@@ -8,7 +8,7 @@ last_reviewed: "2026-12-24"
 
 Emberdoor applies a fixed set of rules through Claude Code hooks. This page states where those rules
 stop. The list of bypass classes was last reviewed on 2026-12-05; the security fixes in commits
-`fdbe3cf`, `c1ea8c2` and `e42bd85` that day show that the surface is still being closed.
+`fdbe3cf`, `c1ea8c2` and `e42bd85` that day show that the surface is still being closed. The list has not been reviewed again for release 0.3.5.
 
 ## Which rules are applied
 
@@ -156,6 +156,28 @@ Each limit below names where the behaviour is documented.
 
 Hooks are a seatbelt, not a sandbox. If you need isolation, run Claude Code in a container or a
 virtual machine.
+
+## What `emberdoor scan` does not see
+
+[`emberdoor scan`](/en/how-to/scan-agent-surface/) reads an agent configuration without running
+it. Exit 0 means that no known pattern was found and nothing met was left unread. It does not mean the
+code is harmless: on one reviewer's set of 127 malicious samples, an earlier build let 70 exit 0.
+
+- It matches what a command does after taking it apart, not what it computes: a command or address built
+  from parts or held in a variable, a library no rule names, and a download run by another file escape it.
+- It does not read the code of packaged, remote or installed MCP servers, installed programs a hook
+  names, managed settings or other harnesses, and it does not test whether a deny rule is enforced.
+- Steps described in words escape it; the phrase rules are English only. Its rules for persistence,
+  destruction and weakened settings cover a few shapes only.
+- An acceptance is bound to the file or value it names, not to what that file imports.
+- What it cannot read it names, with exit 2; files it identifies and does not judge are counted, and
+  give exit 0 when nothing names them and they are data, documents or outside the agent folders.
+- The first slice is not finished (M96): the exit-code box awaits an independent review; SARIF is not
+  validated against a committed schema; the self-scan in CI is non-blocking; nothing has run on Windows;
+  there is no `emberdoor doctor --security`. There is no general detection or false-positive rate: one
+  reviewer's samples are the only measure, and on those written for the newer rules 16 of 70 were caught.
+
+The full list is on [the scan page](/en/how-to/scan-agent-surface/#what-it-does-not-see).
 
 ## What Emberdoor is not
 

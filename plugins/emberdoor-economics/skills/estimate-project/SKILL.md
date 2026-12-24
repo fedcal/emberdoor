@@ -193,7 +193,7 @@ Schema constraints that actually bite:
 Companion workings — the full table, formulas and the reference-class reconciliation — go to
 `.emberdoor/blackboard/estimation/cost-engineer.md`, rendered from
 `references/templates/estimate-rollup.md`. Return to the caller only the two paths plus a
-summary of ≤ 300 tokens (AUTHORING §2).
+summary of ≤ 300 tokens.
 
 ## Exit criteria
 
@@ -230,7 +230,7 @@ summary of ≤ 300 tokens (AUTHORING §2).
 
 ## Interop
 
-Apply Emberdoor's design discipline (AUTHORING.md section 7) for step 2: elicit intent, list
+Apply Emberdoor's design discipline ([AUTHORING.md](https://github.com/fedcal/emberdoor/blob/main/AUTHORING.md) section 7) for step 2: elicit intent, list
 options and get approval before building. Apply Emberdoor's completion discipline (AUTHORING.md section 7) before
 declaring the estimate final: run the exit-criteria checklist and say that you did.
 

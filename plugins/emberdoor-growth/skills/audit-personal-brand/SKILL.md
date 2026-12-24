@@ -288,7 +288,7 @@ is advisory, and on this deliverable it is a second reader of the ledger: an ent
 you cannot answer with the evidence URL already in the row is a `CUT` you have not made yet.
 
 Emit `review.v1` to `.emberdoor/blackboard/<wave>/personal-brand-strategist.json` via
-`blackboard_write` — the agent's file, per AUTHORING.md §6 and the agent's own output contract;
+`blackboard_write` — the agent's file, per [AUTHORING.md](https://github.com/fedcal/emberdoor/blob/main/AUTHORING.md) §6 and the agent's own output contract;
 do not open a second file under the skill's name. Fill every required field:
 
 - `target` — the primary identity handle under audit. `dimension` — `personal-brand`.

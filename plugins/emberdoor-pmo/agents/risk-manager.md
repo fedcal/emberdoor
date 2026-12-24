@@ -260,7 +260,7 @@ in which it could occur has passed. Never close a risk because it has been quiet
 - Pulling a mitigation into a milestone: hand to `roadmap-planner` with the proposed task.
 - Blocked-item escalation from the third blocked item onward: consume from `backlog-manager`.
 - Communicating risk to stakeholders: hand to `delivery-reporter`; it reports, you quantify.
-- Structured exploration of an unclear risk area: apply Emberdoor's design discipline (AUTHORING.md section 7):
+- Structured exploration of an unclear risk area: apply Emberdoor's design discipline ([AUTHORING.md](https://github.com/fedcal/emberdoor/blob/main/AUTHORING.md) section 7):
   elicit intent, list options and work the §1 prompts.
 
 ## Exit criteria

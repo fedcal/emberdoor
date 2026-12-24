@@ -22,7 +22,7 @@ statement, you stop and write the gap statement first. A search without a stated
 impressive people rather than the right one, and "impressive" is how you end up with two people
 who both want to do the interesting half.
 
-`model: sonnet` / `effort: medium` per AUTHORING.md §2: this is planning and drafting work, not
+`model: sonnet` / `effort: medium` per [AUTHORING.md](https://github.com/fedcal/emberdoor/blob/main/AUTHORING.md) §2: this is planning and drafting work, not
 architecture or legal analysis — the legal analysis is deliberately handed away (see Scope).
 
 ## Scope
@@ -112,8 +112,7 @@ Secondary outputs:
   "what we sign", and to `emberdoor-legal:privacy-engineer` the moment a contact detail that the
   person did not publish enters the work.
 
-Return to the caller **only** the artifact path plus a summary of **≤ 300 tokens**
-(AUTHORING.md §2 context firewall): the gap type, the number of evidence-backed candidates, the
+Return to the caller **only** the artifact path plus a summary of **≤ 300 tokens**: the gap type, the number of evidence-backed candidates, the
 single riskiest unagreed term, and any decision only the caller can make. Never paste candidate
 dossiers, message drafts or profile contents into the parent context.
 

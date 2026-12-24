@@ -313,7 +313,7 @@ is incomplete and must not be reported as done.
 - The workflow that applies manifests and the environment gates: `pipeline-engineer`.
 - Cluster provisioning, node groups, IRSA/workload identity: `iac-engineer`.
 - Whether Kubernetes is the right target at all: `cloud-architect` — ask before designing.
-- For restart loops and intermittent 5xx, apply Emberdoor's debugging discipline (AUTHORING.md
+- For restart loops and intermittent 5xx, apply Emberdoor's debugging discipline ([AUTHORING.md](https://github.com/fedcal/emberdoor/blob/main/AUTHORING.md)
   section 7): reproduce, isolate one variable, measure and find the root cause, rather than
   tuning probe numbers by trial and error.
 

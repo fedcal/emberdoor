@@ -63,15 +63,21 @@ emberdoor — Emberdoor for Claude Code
                                 cited diagnosis of one session (review.v1 with --json), local only: no transcript
                                 text unless --excerpts, where some credentials may still print;
                                 --out needs "diagnose": { "export": true } (exit 0 produced, 2 could-not-measure)
+  emberdoor delivery check        what is configured and missing on the way to production, from .emberdoor/delivery.json
+                                (plugin emberdoor-delivery, incubating; exit 0 complete, 1 something to fix, 2 could-not-measure)
+                                [--online] asks your forge with your read-only token [--json]
   emberdoor packs [list]          every pack the kernel loader reads from enabled plugins
   emberdoor packs show <ref>      one resolved pack as JSON [--profile <file>] [--control <id>]
   emberdoor packs check <ref>     run its checks[] into check-result.v1 (exit 0 clean, 1 failed,
                                 2 could-not-measure) [--control <id>] [--plugins-dir <dir>]
-  emberdoor eol check             is each version this project declares still supported, and until when
+  emberdoor eol check            is each version this project declares still supported, and until when
                                 [--root <dir>] [--only a,b] [--exclude dir,dir] [--json]
   emberdoor eol query <p> <v>     the same for one product and version, for example: node 22
   emberdoor eol list              the products it knows, their source and the day it was read
                                 (exit 0 supported, 1 out of support, 2 could-not-measure)
+  emberdoor scan                 what the agent configuration lets code do, read offline; --path <dir> for a
+                                repository or plugin not yet installed (exit 0 no known pattern found,
+                                1 findings, 2 could-not-measure)
   emberdoor runbooks              list available runbooks
   emberdoor validate <id> <file>  validate a JSON artifact against a contract
   emberdoor profile [name]        list or apply a project profile
@@ -185,7 +191,7 @@ $ emberdoor doctor
   ok   adversarial-verification: opus/xhigh; no scale override can change it
   ok   nothing under .emberdoor is a link Emberdoor would have to write through
   ok   0 active facts (0 expired or superseded)
-  ok   index within budget (~49/4000 tokens)
+  ok   index within budget (~51/4000 tokens)
   ok   no duplicate fact titles
   ok   every decision and risk records its reasoning
   ok   0 runbooks, all mutating ones document rollback
@@ -209,6 +215,24 @@ Catturato su un progetto appena inizializzato con una home vuota. Il percorso e 
 Il codice di uscita è `1` se un controllo è fallito, `2` se nulla è fallito ma almeno un controllo non
 è stato misurabile (`CNM`), `0` altrimenti, e in quel caso l'ultima riga è `All checks passed.` Una
 `note` non cambia mai il codice di uscita.
+
+## `emberdoor scan`
+
+Riporta che cosa la configurazione dell'agente permette di fare al codice, senza rete e in sola lettura.
+`--path <dir>` legge un repository o un plugin non installato. Opzioni: `--scope user|project|all`,
+`--format text|json|sarif`, `--json`, `--fail-on <severity>`, `--fail-on-templates`,
+`--rules baseline|strict|minimal`, `--config`, `--baseline`, `--no-baseline`, `--write-baseline`,
+`--suppressions`, `--out`, `--review` (scrive `review.v1`), `--check-result` (scrive `check-result.v1`) e
+`--list-rules`. Ogni voce di `findings` racchiude un `finding.v1` con id della regola, impronta, livello e
+tipo di sorgente.
+
+Uscita 0 significa che non è stato trovato alcuno schema noto e che nulla di incontrato è rimasto non
+letto, non che l'albero sia sicuro; 1 indica un rilievo pari o superiore alla soglia, 2 non misurabile: qualcosa è stato
+saltato o è illeggibile, non c'era nulla da analizzare, oppure il comando non è potuto girare, compreso un
+errore d'uso. I file di decisioni del progetto analizzato valgono solo se indicati con `--config`,
+`--baseline` o `--suppressions`. Lo scanner è una prima parte (M96): non c'è `doctor --security`, la
+convalida del SARIF con lo schema non è provata nei test, non è mai girato su Windows e il criterio sui
+codici di uscita attende una revisione indipendente. Vedi [Analizza la configurazione del tuo agente](/it/how-to/scan-agent-surface/).
 
 ## `emberdoor memory`
 
@@ -496,6 +520,16 @@ o un nome in un'altra lingua.
 | `1` | errore d'uso |
 | `2` | impossibile misurare: file illeggibile o troppo grande, nessuna riga JSON, esportazione disattivata, oppure l'output finito corrispondeva ancora a un controllo sulle credenziali |
 
+## `emberdoor delivery`
+
+```
+emberdoor delivery check [--online] [--plans] [--json]
+```
+
+Lo fornisce il plugin [`emberdoor-delivery`](/it/plugins/delivery/), in incubazione e spento per impostazione predefinita. Il kernel
+lo avvia solo se il plugin è installato e attivo; altrimenti lo dice ed esce con `2`. La pagina
+[Controllare una consegna](/it/how-to/check-a-delivery/) mostra come usarlo.
+
 ## `emberdoor packs`
 
 Legge i pacchetti attraverso il loader del kernel (`lib/packs.mjs`), dalla cartella `packs/` di ogni
@@ -509,7 +543,7 @@ plugin abilitato. È così che `compliance-engine` legge i pacchetti.
 
 `<ref>` è `kind/id`, oppure `id` quando un solo tipo lo usa. `--plugins-dir <dir>` legge un'altra
 cartella di plugin. Codici di uscita: `0` pulito, `1` un pacchetto non caricato o un controllo
-fallito, `2` impossibile misurare (nessun pacchetto, riferimento sconosciuto, profilo illeggibile,
+fallito, `2` impossibile misurare (nessun pacchetto, con il motivo sullo standard error, riferimento sconosciuto, profilo illeggibile,
 un controllo che non ha potuto misurare).
 
 ## `emberdoor eol`
@@ -589,10 +623,15 @@ Ogni azione stampa una riga, `  <verbo> <percorso>`:
 | `remove` | (`uninstall`) registrato e invariato dall'installazione: con `--apply` viene eliminato |
 | `keep` | (`uninstall`) il file esisteva prima dell'installazione, quindi non viene mai eliminato |
 | `missing` | (`uninstall`) già assente |
-| `restore` | (`repair`) eliminato dopo l'installazione: viene ricopiato dall'albero del plugin a cui appartiene la CLI `emberdoor` in esecuzione (il campo `repo` del registro è ignorato), solo se l'origine ha ancora l'hash registrato |
+| `restore` | (`repair`) eliminato dopo l'installazione: viene ricopiato dalla release a cui appartiene la CLI `emberdoor` in esecuzione (il campo `repo` del registro è ignorato), solo se l'origine ha ancora l'hash registrato |
 | `unrestorable` | (`repair`) eliminato, ma l'origine non c'è più o è cambiata: riesegui l'installer |
 | `drift` | modificato dopo l'installazione. **Non viene mai eliminato né sovrascritto.** Controllalo tu |
-| `unsafe` | il registro indica un percorso fuori dal progetto o raggiunto tramite symlink, oppure `.claude/settings.json` / `.mcp.json` è un symlink: lasciato intatto |
+| `unsafe` | il registro indica un percorso fuori dal progetto o raggiunto tramite symlink, oppure `.claude/settings.json` / `.mcp.json` è un symlink: lasciato intatto. Anche un file che la release in esecuzione dei nostri plugin non distribuisce |
+
+I due comandi funzionano anche da un plugin installato. In quel caso usano i plugin dello stesso
+marketplace e della stessa versione, e nessun'altra copia nella cache. Se il progetto contiene file di
+un plugin non installato in quella versione, sono `unsafe` e la riga lo dice: installa quel plugin,
+oppure esegui il comando dal clone con cui il progetto è stato configurato.
 
 `uninstall --apply` annulla anche esattamente ciò che l'installer ha aggiunto a
 `.claude/settings.json` (le sue chiavi in `enabledPlugins`, il marketplace `emberdoor`, le sue voci di
@@ -663,7 +702,7 @@ Senza argomento elenca i profili trovati in `profiles/` con l'id allineato a 26 
 Available profiles:
 
   angular-spring-enterprise  Full-stack enterprise product: Angular frontend, Spring Boot services, relational database, strict gates.
-  full                       All fourteen plugins. Use to explore Emberdoor; in a real project pick a narrower profile to keep discovery cheap.
+  full                       All fifteen plugins. Use to explore Emberdoor; in a real project pick a narrower profile to keep discovery cheap.
   oss-library                A public library or tool: governance, documentation, semantic versioning, contributor workflow.
   pa-italia                  Software for the Italian public sector: AgID guidelines, accessibility obligations, reuse, procurement evidence.
   startup-mvp                Move fast without setting fire to the future: lighter gates, economics on, heavy process off.
@@ -683,7 +722,10 @@ Applied profile "angular-spring-enterprise".
 Restart Claude Code, or run /reload-plugins, for the change to take effect.
 ```
 
-Un nome sconosciuto stampa `No profile "<nome>".` ed esce con `1`.
+Un nome sconosciuto stampa `No profile "<nome>".` ed esce con `1`. Se `.claude/settings.json`,
+`.claude/settings.local.json` o `config.json` non è un oggetto JSON, il comando indica il file, non
+scrive nulla ed esce con `1`. Se non può stabilire con quale nome è registrato il marketplace su questo
+computer, non scrive nulla ed esce con `2`.
 
 `--scale <id>` (oppure `--scale=<id>`) scrive anche `scale` in `.emberdoor/config.json` e abilita i
 plugin che quella scala elenca in `profiles/scales.json` (`sme` ed `enterprise` aggiungono
@@ -757,7 +799,7 @@ Un fatto e nessun candidato di correzione. `memory bogus` mostra la riga d'uso, 
 <!-- gen:memory -->
 ```text
 $ emberdoor memory index
-1/1 facts listed, ~67 tokens, 0 omitted.
+1/1 facts listed, ~69 tokens, 0 omitted.
 [exit 0]
 
 $ emberdoor memory search flyway
@@ -818,7 +860,7 @@ INVALID against strike.v1: tmp/broken.json is not valid JSON (Expected property 
 [exit 1]
 
 $ emberdoor validate nope.v9 tmp/good.json
-Unknown contract "nope.v9". Available: adr.v1, check-result.v1, compliance-check.v1, debug.v1, design.v1, estimate.v1, fact.v1, finding.v1, handoff.v1, handoff.v2, pack.v2, plan.v1, plan.v2, requirement.v1, review.v1, review.v2, risk.v1, strike.v1, tracker-item.v1
+Unknown contract "nope.v9". Available: adr.v1, check-result.v1, compliance-check.v1, debug.v1, design.v1, environment.v1, estimate.v1, fact.v1, finding.v1, handoff.v1, handoff.v2, pack.v2, plan.v1, plan.v2, requirement.v1, review.v1, review.v2, risk.v1, strike.v1, tenant.v1, tracker-item.v1
 [exit 1]
 
 $ emberdoor validate strike.v1

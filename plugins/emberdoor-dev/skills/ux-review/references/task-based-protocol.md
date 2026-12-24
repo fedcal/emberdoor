@@ -60,8 +60,8 @@ row; list the ones you ran in `metrics.stressCasesRun`.
 | 9 | Server error | Force a 500 on the main request | Human-readable message, a retry, and a way to reach help | `high` |
 | 10 | Validation storm | Submit an empty form | Errors grouped and summarised, focus or announcement directed to the first, data preserved | `high` |
 | 11 | Boundary data | Longest realistic name, 0 results, 500 results, an emoji, a right-to-left string, a foreign address format | No truncation that loses meaning, no layout collapse, no crash | `medium`–`high` |
-| 12 | Small viewport | 360×640 | Primary action reachable; no horizontal scroll; nothing important below two folds | `high` |
-| 13 | Large viewport | 2560 px wide | Content does not stretch to unreadable line lengths (aim ~45–75 characters) | `low`–`medium` |
+| 12 | Small viewport | 360×640 | Primary action reachable; no horizontal scroll (`check-rendered-page` with `--widths 360` names what sticks out); nothing important below two folds | `high` |
+| 13 | Large viewport | 2560 px wide | Content does not stretch to unreadable line lengths. The limit is that of `design-typography`; its `check-type.mjs` measures it | `low`–`medium` |
 | 14 | Keyboard only | Complete the whole flow without a mouse | Completable | `critical` (also WCAG 2.2 SC 2.1.1 — hand the conformance side to `audit-accessibility`) |
 | 15 | Zoom / large text | Browser text size at 200% | Nothing clipped, primary action still reachable | `medium`–`high` |
 | 16 | Permission denied | Attempt the flow without the required role | Explains what is missing and how to get it — not a raw 403 | `medium` |

@@ -8,6 +8,10 @@ last_reviewed: "2026-12-24"
 
 La documentazione ha cinque porte. Scegli quella che corrisponde a ciò che vuoi fare adesso.
 
+**Arrivi da Foundry?** È lo stesso progetto con un nome nuovo: [che cosa eseguire una volta](/it/start/upgrade/).
+
+È in preparazione un'applicazione desktop, prima per Linux.
+
 ## Aggiungerlo a un progetto che hai già
 
 - [Aggiungere Emberdoor a un progetto esistente](/it/integrations/add-to-existing-project/) è la pagina da leggere per prima.
@@ -19,6 +23,7 @@ Installa il kernel e guarda scattare un gate sul tuo codice.
 
 - [Installare Emberdoor](/it/start/installation/) elenca i comandi e i requisiti.
 - [Guida rapida](/it/start/quickstart/) inizializza lo stato, popola la memoria e mostra un gate che scatta, con l'output catturato.
+- [Da "voglio un sito" alla pagina controllata](/it/tutorials/from-idea-to-checked-page/) è per chi non è né designer né programmatore.
 - [Fai la tua prima modifica sotto gate](/it/tutorials/first-gated-change/) percorre una modifica sotto i gate.
 
 ## Valutare se affidarti

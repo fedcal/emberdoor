@@ -8,8 +8,8 @@ last_reviewed: "2026-12-24"
 
 import { FileTree, Aside } from '@astrojs/starlight/components';
 
-Emberdoor è un solo marketplace con quattordici plugin. Uno di essi, `emberdoor-core`, possiede tutto lo stato
-e tutto il meccanismo. Gli altri tredici possiedono agenti e skill, e nessuno stato.
+Emberdoor è un solo marketplace con quindici plugin. Uno di essi, `emberdoor-core`, possiede tutto lo stato
+e tutto il meccanismo. Gli altri quattordici possiedono agenti e skill, e nessuno stato.
 
 ## Kernel e verticali
 
@@ -20,8 +20,8 @@ kernel.
 
 | Livello | Plugin | Possiede |
 |---|---|---|
-| Kernel | `emberdoor-core` | Lo stato `.emberdoor/`, i diciannove schemi di contratto, il server MCP, la CLI, tutti i quindici hook, tre workflow, tre output style |
-| Verticale | gli altri tredici | Agenti e skill di un dominio. Nessuno schema e nessuno stato; solo `emberdoor-growth` e `emberdoor-business` aggiungono un hook proprio: un gate consultivo sulle affermazioni senza evidenza e un registro delle azioni. |
+| Kernel | `emberdoor-core` | Lo stato `.emberdoor/`, i ventuno schemi di contratto, il server MCP, la CLI, tutti i quindici hook, tre workflow, tre output style |
+| Verticale | gli altri quattordici | Agenti e skill di un dominio. Nessuno schema e nessuno stato; solo `emberdoor-growth` e `emberdoor-business` aggiungono un hook proprio: un gate consultivo sulle affermazioni senza evidenza e un registro delle azioni. |
 
 `emberdoor-core` ha `defaultEnabled: true`. Ogni verticale ha `defaultEnabled: false` e:
 
@@ -65,6 +65,7 @@ verticale che fissa il vecchio intervallo continua a funzionare con il vecchio k
 | `emberdoor-legal` | 5 | 4 | Motore di compliance più cinque pacchetti di giurisdizione: `global-baseline`, `eu`, `it`, `north-america`, `uk-apac-latam` |
 | `emberdoor-growth` | 6 | 6 | Posizionamento e messaggi, lancio e pubblico, narrativa per i finanziatori e loro targeting, reputazione personale, ricerca di collaboratori — più un proprio gate consultivo sulla sostenibilità delle affermazioni |
 | `emberdoor-oss` | 4 | 5 | Governance, processo RFC, triage delle issue, versionamento semantico, advisory di sicurezza, comunicazione dei rilasci |
+| `emberdoor-delivery` | 0 | 1 | In incubazione: un controllo della consegna che le piattaforme dell'utente eseguono |
 
 <Aside type="note" title="Ogni plugin installato ha un costo">
 Le descrizioni di agenti e skill restano residenti perché Claude possa instradare le richieste. Il
@@ -102,7 +103,7 @@ e gli altri quattro per lavorare.
     - lateral-inject.mjs
     - strike-check.mjs
     - model-switch.mjs
-  - schemas/ Diciannove contratti JSON Schema 2020-12, versionati nel nome del file
+  - schemas/ Ventuno contratti JSON Schema 2020-12, versionati nel nome del file
   - agents/ emberdoor-orchestrator, memory-curator, context-broker, runbook-author
   - skills/ orchestrate, memory, token-budget, runbook, contracts, handoff, emberdoor-init, audit-agent-surface
   - workflows/ feature-delivery.js, audit-sweep.js, compliance-sweep.js
@@ -120,14 +121,14 @@ che ottieni da `emberdoor memory search` a riga di comando e quella che un agent
 Il kernel ha **zero dipendenze a runtime**. Tutto è libreria standard di Node — `node:fs`,
 `node:path`, `node:crypto`, `node:test`. In nessun punto dell'uso di Emberdoor esiste un passo
 `npm install`, incluso il validatore JSON Schema, che implementa solo il
-sottoinsieme di parole chiave usato dai diciannove contratti.
+sottoinsieme di parole chiave usato dai ventuno contratti.
 
 ## Il repository
 
 <FileTree>
 
 - .claude-plugin/
-  - marketplace.json Le quattordici voci di plugin; ogni `source` porta il percorso completo
+  - marketplace.json Le quindici voci di plugin; ogni `source` porta il percorso completo
 - plugins/ Una directory per plugin
 - profiles/ angular-spring-enterprise, oss-library, pa-italia, startup-mvp, full
 - scripts/
@@ -137,7 +138,7 @@ sottoinsieme di parole chiave usato dai diciannove contratti.
 
 </FileTree>
 
-`AUTHORING.md` è il pezzo che fa comportare quattordici plugin come un unico sistema. Fissa il frontmatter
+`AUTHORING.md` è il pezzo che fa comportare quindici plugin come un unico sistema. Fissa il frontmatter
 di agenti e skill, la tabella di routing di modello ed effort, l'elenco dei livelli di memoria, la
 dichiarazione dei contratti di I/O che ogni agente deve riportare alla lettera e la regola per cui
 uno schema `vN` pubblicato non si modifica mai. `scripts/validate-assets.mjs` gira in CI, quindi un

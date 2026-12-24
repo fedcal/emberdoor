@@ -37,10 +37,13 @@
   "keepLines": [
     { "path": "^\\.foundry/memory/facts/fact-0031\\.md$", "re": "", "why": "the fact is about the old name; the memory curator retires it" },
     { "path": "^\\.foundry/memory/INDEX\\.md$", "re": "fact-0031", "why": "same" },
+    { "path": "^(?:CHANGELOG\\.md|site/src/content/docs/(?:en|it)/project/changelog\\.md)$", "re": "^  claude plugin install <name>@foundry --scope project$", "why": "the command to type on a computer that has the marketplace under the old name" },
     { "path": "^docs/adr/README\\.md$", "re": "0012-", "why": "the decision about the name" },
     { "path": "^(?:CHANGELOG\\.md|site/src/content/docs/(?:en|it)/project/changelog\\.md)$", "re": "is the new name of", "why": "the changelog entry of the rename, on one line" },
+    { "path": "^site/(?:scripts/gen-integrations\\.mjs|src/content/docs/(?:en|it)/(?:integrations/[a-z-]+\\.md|project/(?:faq|story)\\.md|start/(?:index|updating)\\.md|start/(?:installation|quickstart)\\.mdx))$", "re": "called Foundry|si chiamava Foundry|(?:name|nome) (?:of|di) Foundry|(?:from|da) Foundry|to Foundry\\?|fatto Foundry\\?|`foundry`|@foundry|marketplaces/foundry/", "why": "signposts and commands for people who installed it under the earlier name" },
     { "path": "^ROADMAP\\.md$", "re": "^\\| R25 \\|", "why": "the risk is the old name" },
-    { "path": "^docs/research/parity/competitors-and-communication\\.md$", "re": "gh search repos foundry", "why": "a search for the old name, and what it found" }
+    { "path": "^docs/research/parity/competitors-and-communication\\.md$", "re": "gh search repos foundry", "why": "a search for the old name, and what it found" },
+    { "path": "^site/src/content/docs/(?:en|it)/how-to/scan-agent-surface\\.md$", "re": "\\.foundry/`", "why": "tells a person with a project of before which folder the scanner reads" }
   ],
   "rules": [
     { "id": "third-party-names", "class": "third-party", "kind": "third-party product", "re": "\\bfoundry-rs(?:/foundry)?\\b|\\b(?:Microsoft|Azure AI|Palantir|Cloud) Foundry\\b|\\bllm-foundry\\b|\\bFoundry VTT\\b|\\b(?:CLAUDE_CODE_USE|ANTHROPIC)_FOUNDRY\\w*" },

@@ -29,6 +29,8 @@ Gli stessi comandi si digitano in sessione come `/plugin marketplace add fedcal/
 
 ## Aggiornare
 
+Se hai aggiunto il marketplace quando il progetto si chiamava Foundry, scrivi `foundry` dove questi comandi dicono `emberdoor` dopo `@` o dopo `marketplace update` ([perché](/it/start/upgrade/)).
+
 L'aggiornamento non è automatico. Dalla shell:
 
 ```bash
@@ -37,7 +39,7 @@ claude plugin update emberdoor-dev@emberdoor     # un comando per ogni plugin in
 ```
 
 Claude Code installa una nuova copia **solo se è cambiata la `version` nel `plugin.json`** di quel
-plugin. Emberdoor porta tutti e quattordici i plugin al numero di release a ogni release, quindi ogni
+plugin. Emberdoor porta tutti e quindici i plugin al numero di release a ogni release, quindi ogni
 plugin installato ha una versione nuova dopo ciascuna. Se il comando risponde
 `... is already at the latest version`, la versione più recente ce l'hai già.
 
@@ -71,7 +73,7 @@ cosa ha cambiato ciascuna release.
 Aggiungi `#<ref>` alla sorgente del marketplace per fissarlo a un branch o a un tag:
 
 ```bash
-claude plugin marketplace add fedcal/emberdoor#v0.3.4
+claude plugin marketplace add fedcal/emberdoor#v0.3.5
 ```
 
 Leggi allora il catalogo com'era a quel tag e installi le versioni che elenca. È ciò che fa il
@@ -89,7 +91,7 @@ con percorso relativo, quindi quei tag stanno in `fedcal/emberdoor`, accanto al 
 | Tag | Significato |
 |---|---|
 | `vX.Y.Z` | La release dell'intero repository. È l'identità di una release; non si sposta mai. |
-| `emberdoor-core--vX.Y.Z` (e uno per plugin, quattordici in tutto) | Lo stesso commit, con un nome che un intervallo di dipendenza può trovare. |
+| `emberdoor-core--vX.Y.Z` (e uno per plugin, quindici in tutto) | Lo stesso commit, con un nome che un intervallo di dipendenza può trovare. |
 
 Che cosa dice la documentazione che succede, e perché i tag contano:
 
@@ -102,7 +104,7 @@ Che cosa dice la documentazione che succede, e perché i tag contano:
 - `claude plugin list` mostra una dipendenza risolta da tag con un suffisso di 12 caratteri del commit
   sulla versione, come `2.1.0-8713c5b11005`.
 
-I tag esistono dalla release 0.2.9 in poi, creati dal workflow di release (vedi
+I tag esistono dalla release 0.2.9 in poi (con i nomi attuali dalla 0.3.5), creati dal workflow di release (vedi
 [Processo di release](/it/project/releasing/)); quelli della 0.2.9 sono stati creati a mano
 dopo la release. Le release precedenti alla 0.2.9 non hanno tag per plugin e ricadono quindi nel secondo caso.
 

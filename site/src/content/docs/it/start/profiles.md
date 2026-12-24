@@ -26,7 +26,7 @@ silenzio:
 - `oss-library`: `LICENSE` e `NOTICE`, perché modificarli ha conseguenze legali a valle.
 - `pa-italia`: una traccia di audit; dichiarazioni di accessibilità e ADR sono protette.
 - `startup-mvp`: velocità, chiedendo `enforcement: "warn"`; segreti trapelati e storia distrutta fermano comunque.
-- `full`: tutti e quattordici i plugin, per esplorare Emberdoor. Un profilo più stretto rende l'instradamento più economico.
+- `full`: tutti e quindici i plugin, per esplorare Emberdoor. Un profilo più stretto rende l'instradamento più economico.
 
 I `protectedPaths` non negano una scrittura: la passano a te per conferma. La lista predefinita
 integrata ha circa 40 glob: workflow, lockfile, `db/migrations/**`, i file
@@ -87,8 +87,14 @@ Che cosa fa oggi una scala, e che cosa non fa:
 
 **`.claude/settings.json`** — unito, mai sostituito:
 
-- `extraKnownMarketplaces.emberdoor` viene impostato alla sorgente GitHub `fedcal/emberdoor`.
+- `extraKnownMarketplaces.emberdoor` viene impostato alla sorgente GitHub `fedcal/emberdoor`, a meno che
+  il progetto abbia già una voce con quel nome.
 - `enabledPlugins` acquisisce `<plugin>@emberdoor` per ogni plugin del profilo, come unione insiemistica.
+  Un plugin disattivato dal progetto resta disattivato e viene indicato. Uno che hai disattivato tu in
+  `.claude/settings.local.json` viene comunque scritto per gli altri, e l'output lo dice. Uno
+  disattivato nelle tue impostazioni utente è attivo in questo progetto, perché prevale il file del progetto:
+  l'output lo indica, con le righe da aggiungere a `.claude/settings.local.json` se qui lo vuoi spento. Su un
+  computer che ha il marketplace registrato con il nome precedente, gli id e il marketplace vengono scritti con entrambi i nomi, così il progetto funziona anche sugli altri computer.
   Dalla 2.1.349 di Claude Code questo abilita un plugin ma non lo installa: vedi
   [Installazione](/it/start/installation/).
 - `permissions.ask` e `.deny` acquisiscono le voci del profilo, come unioni insiemistiche.

@@ -171,7 +171,7 @@ advisory publication.
 - [ ] Changelog contains no raw commit subject and no internal identifier.
 - [ ] Migration guide has a detection command, a verification command and a rollback statement.
 - [ ] `review.v1` validates via `mcp__plugin_emberdoor-core_emberdoor__contract_validate`.
-- [ ] Emberdoor's completion discipline (AUTHORING.md section 7) was
+- [ ] Emberdoor's completion discipline ([AUTHORING.md](https://github.com/fedcal/emberdoor/blob/main/AUTHORING.md) section 7) was
       applied: this list was walked, the output read and the evidence pasted in the report.
 
 ## What this skill deliberately does not cover

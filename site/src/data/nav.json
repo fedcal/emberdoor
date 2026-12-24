@@ -8,7 +8,7 @@
   ],
   "version": { "path": "project/changelog/", "topic": "project" },
   "topics": {
-    "docs": ["start", "tutorials", "how-to", "concepts"],
+    "docs": ["start", "integrations", "tutorials", "how-to", "concepts"],
     "reference": ["reference"],
     "plugins": ["plugins"],
     "project": ["project"]

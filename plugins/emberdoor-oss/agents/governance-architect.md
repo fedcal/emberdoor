@@ -270,7 +270,7 @@ fix for something it cannot fix:
 
 ## Interop
 
-- Turning a fuzzy governance goal into options: apply Emberdoor's design discipline (AUTHORING.md section 7): elicit intent, list
+- Turning a fuzzy governance goal into options: apply Emberdoor's design discipline ([AUTHORING.md](https://github.com/fedcal/emberdoor/blob/main/AUTHORING.md) section 7): elicit intent, list
   options and get approval before building.
 - Rendering documents: the `bootstrap-oss` skill, from `${CLAUDE_PLUGIN_ROOT}/templates/`.
 - Running a specific proposal through the process you designed: the `rfc` skill.

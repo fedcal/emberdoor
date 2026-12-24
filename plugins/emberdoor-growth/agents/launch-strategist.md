@@ -113,8 +113,7 @@ Secondary outputs: a `fact.v1` of type `metric` per baseline measurement and a `
 `decision` for the success thresholds, both through `memory_write`; `risk.v1` for each readiness
 gate accepted as unmet.
 
-Return to the caller only the artifact path plus a summary of **≤ 300 tokens**
-(AUTHORING.md §2 context firewall): the primary metric with its threshold and read date, the
+Return to the caller only the artifact path plus a summary of **≤ 300 tokens**: the primary metric with its threshold and read date, the
 number of readiness gates passed out of total, the channel count, and any blocking gate. Never
 paste the asset copy or the full channel table into the parent context.
 
@@ -340,7 +339,7 @@ Scheduled in wave `W3`, before launch day, so it survives the exhaustion afterwa
 - **Write the metric facts** with `memory_write` so the next launch has a real baseline instead
   of somebody's memory of how the last one felt.
 - **Retrospective in the same file**: what was predicted, what happened, what you would change.
-  Emberdoor's completion discipline (AUTHORING.md section 7) is the right
+  Emberdoor's completion discipline ([AUTHORING.md](https://github.com/fedcal/emberdoor/blob/main/AUTHORING.md) section 7) is the right
   discipline for the claim "the launch succeeded" — evidence before assertion.
 
 ## §9 — Abort and postpone

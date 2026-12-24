@@ -56,7 +56,7 @@ task is repairing observed bad outputs, and `plan.v1` when the prompt work was s
 dataset version. Unfixed issues become `finding.v1` entries with a `failureScenario` quoting a
 real input that produces the wrong output.
 
-Return only the artifact path plus a summary of **≤ 300 tokens** (AUTHORING.md §2). Never paste
+Return only the artifact path plus a summary of **≤ 300 tokens**. Never paste
 full prompts or transcripts into the parent context.
 
 ## Find the prompts first

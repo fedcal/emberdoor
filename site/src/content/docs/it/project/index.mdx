@@ -1,6 +1,6 @@
 ---
 title: Il progetto Emberdoor
-description: Che cosa è Emberdoor, per chi è e per chi no, i quattordici dipartimenti che esistono oggi e uno stato onesto con cifre datate 2026-12-24.
+description: Che cosa è Emberdoor, per chi è e per chi no, i quindici dipartimenti che esistono oggi e uno stato onesto con cifre datate 2026-12-24.
 sidebar:
   order: 1
 last_reviewed: "2026-12-24"
@@ -27,18 +27,18 @@ L'elenco viene dal [README](https://github.com/fedcal/emberdoor/blob/main/README
 
 ## Che cosa esiste oggi
 
-Sono distribuiti quattordici plugin, ciascuno un dipartimento con i propri agenti e le proprie skill. Ogni plugin dipende dal kernel, `emberdoor-core`, che contiene i gate, i contratti tra agenti e la memoria governata. Conteggio del 2026-12-24, dalla radice del repository:
+Sono distribuiti quindici plugin, ciascuno un dipartimento con i propri agenti e le proprie skill. Ogni plugin dipende dal kernel, `emberdoor-core`, che contiene i gate, i contratti tra agenti e la memoria governata. Conteggio del 2026-12-24, dalla radice del repository:
 
 ```bash
-ls plugins | wc -l                # 14
+ls -d plugins/*/.claude-plugin | wc -l # 15
 ls -d plugins/*/agents/* | wc -l  # 82
-ls -d plugins/*/skills/* | wc -l  # 94
+ls -d plugins/*/skills/* | wc -l  # 99
 ```
 
 | Plugin | Dipartimento | Agenti | Skill |
 |---|---|---|---|
 | `emberdoor-core` | Kernel: memoria governata, contratti, gate, orchestrazione | 4 | 9 |
-| `emberdoor-dev` | Ingegneria: architettura, revisione di sicurezza, Angular, Spring Boot, database, API | 19 | 19 |
+| `emberdoor-dev` | Ingegneria: architettura, revisione di sicurezza, Angular, Spring Boot, database, API | 19 | 22 |
 | `emberdoor-quality` | Qualità: strategia di test, test di contratto e end-to-end, prestazioni, osservabilità, SRE | 6 | 5 |
 | `emberdoor-workflow` | Flusso di lavoro: design, piano, test prima del codice, debug, revisione, chiusura del branch (in incubazione) | 1 | 7 |
 | `emberdoor-research` | Ricerca e documentazione: ricerca di dominio, scouting tecnico, ingegneria della documentazione | 5 | 5 |
@@ -49,10 +49,11 @@ ls -d plugins/*/skills/* | wc -l  # 94
 | `emberdoor-economics` | Economia: ingegneria dei costi, business case, costo dell'IA, finanziamenti pubblici | 5 | 5 |
 | `emberdoor-legal` | Legale: motore di conformità con pacchetti per giurisdizione, licenze, proprietà intellettuale | 5 | 4 |
 | `emberdoor-oss` | Open source: flusso dei contributi, RFC, triage, rilasci | 4 | 5 |
-| `emberdoor-growth` | Crescita: posizionamento, lancio, pubblico, raccolta fondi, reputazione | 6 | 6 |
+| `emberdoor-growth` | Crescita: posizionamento, lancio, pubblico, raccolta fondi, reputazione | 6 | 7 |
 | `emberdoor-business` | Governance per un'azienda gestita come flotta di agenti | 3 | 4 |
+| `emberdoor-delivery` | In incubazione. Un controllo della strada verso la produzione sulle piattaforme dell'utente | 0 | 1 |
 
-La tabella conta i file per directory; la pagina di ogni plugin sotto [Plugin](/it/plugins/extensions/) li elenca. Altri dieci dipartimenti sono pianificati e non costruiti: contabilità, marketing, vendite, supporto, persone, acquisti, sicurezza, infrastruttura, mobile e standard. Aspettano il gate della Track V e sono descritti nella sezione 3.3 della [roadmap](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md).
+La tabella conta i file per directory; la pagina di ogni plugin sotto [Plugin](/it/plugins/extensions/) li elenca. Altri dipartimenti sono pianificati e non costruiti, tra cui contabilità, marketing, vendite, supporto, persone, acquisti, sicurezza, infrastruttura, mobile e standard. Aspettano il gate della Track V e sono descritti nella sezione 3.3 della [roadmap](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md).
 
 ## Stato
 
@@ -60,7 +61,7 @@ Le cifre seguenti sono del 2026-12-24.
 
 | Fatto | Stato | Fonte |
 |---|---|---|
-| Versione | 0.3.4, taggata il 2026-12-18 | `plugins/emberdoor-core/.claude-plugin/plugin.json`, `git tag` |
+| Versione | 0.3.5, taggata il 2026-12-24 | `plugins/emberdoor-core/.claude-plugin/plugin.json`, `git tag` |
 | Stabilità | Pre-1.0. Le interfacce possono cambiare tra un rilascio e l'altro. | README |
 | Maintainer | Uno. La roadmap classifica la perdita del maintainer come rischio R1, «esistenziale». | `ROADMAP.md` sezione 7 |
 | Utenti esterni | Nessuno documentato. Il 2026-12-05 la roadmap registrava 0 stelle, 0 fork e ogni issue aperta dal maintainer. | `ROADMAP.md` sezione 5.13 |
