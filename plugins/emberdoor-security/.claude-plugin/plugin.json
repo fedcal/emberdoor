@@ -3,7 +3,7 @@
   "name": "emberdoor-security",
   "displayName": "Emberdoor Security",
   "version": "0.3.5",
-  "description": "Defensive security operations: an alert queue where each alert ends in one disposition and each escalation is complete.",
+  "description": "Defensive security operations: the alert queue, vulnerability triage, the record of an incident and a check of the written permission for an active test.",
   "author": {
     "name": "Federico Calò",
     "url": "https://federicocalo.dev"
@@ -15,7 +15,9 @@
     "claude-code",
     "emberdoor",
     "security-operations",
-    "alert-triage"
+    "alert-triage",
+    "vulnerability-triage",
+    "incident-response"
   ],
   "metadata": {
     "emberdoor.vertical": "security",

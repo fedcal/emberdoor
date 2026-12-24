@@ -3,7 +3,7 @@
   "releaseDate": "2026-12-24",
   "preRelease": true,
   "roadmap": {
-    "ticked": 99,
+    "ticked": 100,
     "total": 1106,
     "revised": "2026-12-24"
   },
@@ -214,7 +214,7 @@
       "status": "incubating",
       "defaultEnabled": false,
       "agents": 0,
-      "skills": 1
+      "skills": 4
     },
     {
       "id": "emberdoor-service",

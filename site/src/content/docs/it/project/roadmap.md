@@ -27,7 +27,7 @@ Questa pagina è generata da [`ROADMAP.md`](https://github.com/fedcal/emberdoor/
 
 ## Progresso
 
-99 caselle dei criteri di uscita su 1106 sono spuntate (9%).
+100 caselle dei criteri di uscita su 1106 sono spuntate (9%).
 
 Il conteggio segue la regola della roadmap: ogni riga che inizia, dopo spazi facoltativi, con `- [x]` o `- [ ]`, contata sotto il titolo `### 5.n` che la precede. Le caselle dei gate appartengono alla loro sezione, quindi la colonna delle milestone è più bassa di quella delle sezioni.
 
@@ -36,7 +36,7 @@ Il conteggio segue la regola della roadmap: ogni riga che inizia, dopo spazi fac
 | <span lang="en">5.0 Released</span> | 5 | 5 | 100% | — |
 | <span lang="en">5.3 Phase 1: Foundation</span> | 66 | 111 | 59% | 66 / 104 |
 | <span lang="en">5.4 Phase 2: Business departments</span> | 0 | 80 | 0% | 0 / 74 |
-| <span lang="en">5.5 Phase 3: Security and infrastructure</span> | 0 | 38 | 0% | 0 / 33 |
+| <span lang="en">5.5 Phase 3: Security and infrastructure</span> | 1 | 38 | 3% | 1 / 33 |
 | <span lang="en">5.6 Phase 4: Stacks and mobile</span> | 2 | 29 | 7% | 2 / 23 |
 | <span lang="en">5.7 Phase 5: Standards</span> | 0 | 61 | 0% | 0 / 53 |
 | <span lang="en">5.8 Phase 6: Stabilisation</span> | 0 | 5 | 0% | 0 / 5 |
@@ -56,7 +56,7 @@ Il conteggio segue la regola della roadmap: ogni riga che inizia, dopo spazi fac
 | <span lang="en">5.24 Revision 2p milestones: the first preview of the application, and what follows it (M175–M178)</span> | 0 | 36 | 0% | 0 / 36 |
 | <span lang="en">5.25 Revision 2p milestones: Emberdoor's own mark, and every detail of an interface (M179–M180)</span> | 0 | 14 | 0% | 0 / 14 |
 | <span lang="en">5.26 Revision 2p milestones: posts, images, video, games, office files, and where Emberdoor works (M181–M186)</span> | 0 | 47 | 0% | 0 / 47 |
-| **Tutta la sezione 5** | **99** | **1106** | **9%** | **93 / 1049** |
+| **Tutta la sezione 5** | **100** | **1106** | **9%** | **94 / 1049** |
 
 ## In lavorazione adesso
 
@@ -164,7 +164,7 @@ L'insieme P0, indicato nei titoli delle milestone: M92–M95, M100.
 
 ### <span lang="en">5.5 Phase 3: Security and infrastructure</span>
 
-10 milestone; 0 caselle su 33 spuntate.
+10 milestone; 1 caselle su 33 spuntate.
 
 | Id | Milestone | Stato | Ordine | Obiettivo | Dipende da | GitHub |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -173,7 +173,7 @@ L'insieme P0, indicato nei titoli delle milestone: M92–M95, M100.
 | <a id="m36"></a>**M36** | <span lang="en">Red-team depth</span> | non iniziata, 0 di 3 | lavoro in corso | <span lang="en">`0.5.10`</span> | [M35](#m35) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M36+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m36--red-team-depth--target-0510) |
 | <a id="m37"></a>**M37** | <span lang="en">Vulnerability triage</span> | non iniziata, 0 di 3 | lavoro in corso | <span lang="en">`0.6.0`</span> | [M10](#m10) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M37+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m37--vulnerability-triage--target-060) |
 | <a id="m38"></a>**M38** | <span lang="en">Detection engineering</span> | non iniziata, 0 di 4 | lavoro in corso | <span lang="en">`0.6.1`</span> | [M10](#m10) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M38+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m38--detection-engineering--target-061) |
-| <a id="m39"></a>**M39** | <span lang="en">Incident response and DFIR</span> | non iniziata, 0 di 4 | lavoro in corso | <span lang="en">`0.6.2`</span> | [M10](#m10), [M01](#m01) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M39+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m39--incident-response-and-dfir--target-062) |
+| <a id="m39"></a>**M39** | <span lang="en">Incident response and DFIR</span> | in corso, 1 di 4 | lavoro in corso | <span lang="en">`0.6.2`</span> | [M10](#m10), [M01](#m01) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M39+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m39--incident-response-and-dfir--target-062) |
 | <a id="m40"></a>**M40** | <span lang="en">Linux host hardening</span> | non iniziata, 0 di 3 | lavoro in corso | <span lang="en">`0.6.3`</span> | [M10](#m10) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M40+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m40--linux-host-hardening--target-063) |
 | <a id="m41"></a>**M41** | <span lang="en">Windows Server and AD</span> | non iniziata, 0 di 3 | lavoro in corso | <span lang="en">`0.6.4`</span> | [M40](#m40) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M41+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m41--windows-server-and-ad--target-064) |
 | <a id="m42"></a>**M42** | <span lang="en">VPS first boot</span> | non iniziata, 0 di 2 | lavoro in corso | <span lang="en">`0.6.5`</span> | [M40](#m40) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M42+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m42--vps-first-boot--target-065) |

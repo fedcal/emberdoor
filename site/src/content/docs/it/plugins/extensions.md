@@ -42,7 +42,7 @@ Ogni pagina di plugin elenca i suoi agenti (modello, effort, limite di turni, re
 | [`emberdoor-legal`](/it/plugins/legal/) | motore di compliance e jurisdiction pack |
 | [`emberdoor-growth`](/it/plugins/growth/) | posizionamento, lancio, pubblico, narrativa per i finanziatori |
 | [`emberdoor-oss`](/it/plugins/oss/) | governance, processo RFC, triage, versionamento semantico, advisory di sicurezza |
-| [`emberdoor-security`](/it/plugins/security/) | Sicurezza operativa difensiva: la coda degli allarmi e le escalation. |
+| [`emberdoor-security`](/it/plugins/security/) | Sicurezza operativa difensiva: la coda degli allarmi, il triage delle vulnerabilità, il registro di un incidente e il controllo del permesso scritto per un test attivo. |
 | [`emberdoor-service`](/it/plugins/service/) | Gestione dei servizi: definizioni di servizio e revisione di prontezza. |
 | [`emberdoor-platforms`](/it/plugins/platforms/) | Piattaforme dei fornitori: profilo della piattaforma e registro delle personalizzazioni. |
 | [`emberdoor-people`](/it/plugins/people/) | Competenze e ore: che cosa serve a un piano, chi può mostrarlo, che cosa manca. Non valuta mai una persona. |

@@ -1,13 +1,14 @@
 ---
 title: emberdoor-security
-description: "Defensive security operations: every alert ends in one disposition and every escalation is complete."
+description: "Defensive security operations: the alert queue, vulnerability triage, the record of an incident and the permission for an active test."
 sidebar:
   order: 11
 last_reviewed: "2026-12-24"
 ---
 
-`emberdoor-security` is `incubating` and off by default. Its first part is the alert queue. It contains no offensive
-tool and no offensive skill.
+`emberdoor-security` is `incubating` and off by default. It holds four things: the alert queue, the triage of reported
+vulnerabilities, the record of an incident, and a check of the written permission for an active test. It
+contains no offensive tool and no offensive skill.
 
 ## Enable it
 
@@ -43,6 +44,161 @@ emberdoor.mjs register check alert-queue
 
 The check exits 0 when clean, 1 with findings and 2 when it cannot measure.
 
+## Sort reported vulnerabilities
+
+A scanner report or a provider notice lists many entries. `/emberdoor-security:triage-vulnerabilities` puts each one in one
+of three groups: can be reached, nobody knows yet, cannot be reached. The last one needs evidence, a reason and a day to
+look again; when the evidence is gone or the day has passed, the row counts as "nobody knows yet".
+
+It covers hosts, operating-system packages and edge devices. Dependencies of your own code belong to the
+`supply-chain-guardian` agent of `emberdoor-dev`.
+
+You download two public lists and record each copy, with the last day you trust it, in the register
+`vulnerability-snapshots`. Nothing is downloaded for you:
+
+- [KEV](https://www.cisa.gov/known-exploited-vulnerabilities-catalog), the CISA catalogue of vulnerabilities known to be
+  exploited, as JSON;
+- [EPSS](https://www.first.org/epss/data), the FIRST estimate of the probability of exploitation in the next 30 days, as
+  CSV. Keep the `.csv.gz` file as it is: a cut one does not open, while a cut plain file looks like a shorter list.
+
+The date written inside each list counts, not the day you downloaded it. A list older than 7 days gives exit 2, whatever
+last day you recorded. Change the limit with `maxKevAgeDays` and `maxEpssAgeDays` under `security.vulnerabilityLists`;
+the answer prints the limit in use. When CISA publishes nothing for more than 7 days, a copy downloaded today gives 2 as
+well: raise the limit if you accept that.
+
+```bash
+node "${CLAUDE_PLUGIN_ROOT}/scripts/triage-vulnerabilities.mjs"
+```
+
+| Exit | Meaning |
+|---|---|
+| `0` | each row has an answer with evidence, or a person and a day for finding it |
+| `1` | findings, for example `answer-without-evidence`, `nobody-has-it`, `exploited-and-nobody-looked` |
+| `2` | could not measure: no rows, or a list that is absent, too old, undated, cut or unreadable |
+
+Rows are ordered by known exploitation, public exposure and EPSS probability; one with no EPSS score stands before those
+that have one. Every row says whether the machine is publicly exposed, also when the answer is "not reachable": read that
+answer twice on an exposed machine. The CVSS score is printed with its suffix
+(`CVSS-B` when it has none) and changes neither the order nor the severity: a person writes the severity and says what
+it rests on. With `--json` you also get a `finding.v1` for each reachable row still open.
+
+## Keep the record of an incident
+
+`/emberdoor-security:record-incident` writes while people act: when the first sign was seen and when a person knew, who
+leads, a timeline of facts with their source, the decisions with a name and a reason, the evidence with its `sha256` and
+the hands it passed through, and who has to be told. It changes no system and sends nothing.
+
+```bash
+node "${CLAUDE_PLUGIN_ROOT}/scripts/check-incident.mjs" --incident inc-1
+```
+
+| Exit | Meaning |
+|---|---|
+| `0` | nothing to look at in what was recorded. It prints how long is left for each notification |
+| `1` | findings, listed below |
+| `2` | could not measure: a register, a limit, the file of closed days or the moment somebody knew is absent, or a date cannot be right. The deadlines are still printed |
+
+| Finding | Meaning |
+|---|---|
+| `gap-in-timeline` | longer than your limit with nothing recorded, from the first sign to the closing or to now |
+| `evidence-without-hash`, `evidence-changed` | no fingerprint, or a copy that no longer has it |
+| `custody-broken` | somebody handled an item while another person had it |
+| `erased-before-saved` | a restart, a reinstall or a wipe before memory and processes were saved |
+| `not-judged-by-a-person` | nobody has said whether a notification applies. It prints when its period would end |
+| `deadline-missed`, `sent-late` | past its moment and not sent, or sent late with no reason |
+| `later-than-the-text` | `dueBy` is later than the moment counted from the law. The earlier one is used until a person settles it |
+
+Choose two values under `security.incidents` in your project configuration, neither has a default:
+`maxTimelineGapMinutes`, and `regimes`, the rules that could concern you:
+
+| Value | Periods | Read on 24 December 2026 in |
+|---|---|---|
+| `gdpr` | 72 hours after becoming aware, to the supervisory authority; without undue delay to the people concerned, when the risk to them is likely to be high, and to the controller, when you process the data for somebody else | [Regulation (EU) 2016/679, Articles 33 and 34](http://publications.europa.eu/resource/celex/32016R0679) |
+| `nis2` | 24 hours after becoming aware for the early warning and 72 hours for the notification; one month after the notification for the final report. If the incident is still going on then: a progress report by that day, and the final report within one month of handling it | [Directive (EU) 2022/2555, Article 23(4)](http://publications.europa.eu/resource/celex/32022L2555) |
+| `sec` | four business days after the incident is determined to be material, counted in New York and ending at 17:30 there. Needs `businessHolidays`, a file of the days the office is closed | [Form 8-K, General Instruction B.1](https://www.sec.gov/files/form8-k.pdf) and the [SEC's page on filing dates](https://www.sec.gov/submit-filings/filer-support-resources/how-do-i-guides/determine-status-my-filing) |
+| `none` | no rule could concern you | |
+
+A period is counted from the moment itself, in the time zone of the rule: writing the same moment in UTC or in your own
+time gives the same deadline. A month with no known time zone takes the earliest day it can fall on. Each notice closes
+only its own kind. One dated before the moment it counts from, or more than 300 days after it, gives exit 2. The same
+holds for a `dueBy` more than 300 days after somebody knew: a wrong year is the likeliest slip.
+
+The check computes and never rules. Whether a period applies is judged by a person, with a lawyer where needed. National
+law was not read: another moment, from a law, a contract or an insurer, goes in `dueBy` with its source.
+
+To see a whole incident go by before you have one, run the rehearsal from a copy of the repository. It is invented, from
+the first sign to the final report, and prints what the check answers at each step:
+
+```bash
+REHEARSAL=show node --test plugins/emberdoor-security/test/incident-rehearsal.test.mjs
+```
+
+While the incident may still be going on, do not restart or reinstall a machine: that erases what shows who was there
+([RFC 3227](https://www.rfc-editor.org/rfc/rfc3227.txt), sections 2.1 and 2.2). The review afterwards is
+`/emberdoor-quality:postmortem`.
+
+## Record the permission for an active test
+
+Before anybody prepares a scan or a penetration test, run `/emberdoor-security:authorise-security-test`. It copies the
+signed document into the register `test-authorisations` and the planned test into `security-tests`, then compares them:
+
+```bash
+node "${CLAUDE_PLUGIN_ROOT}/scripts/check-test-authorisation.mjs" --test test-1
+```
+
+| Exit | Meaning |
+|---|---|
+| `0` | the permission covers this test. It prints, also with `--json`, when to stop, whom to call and what is forbidden |
+| `1` | not covered, with every reason |
+| `2` | could not tell: no permission, no planned test, an unreadable file, or a doubt only the owner can settle. It is not a permission |
+
+A test is covered only when all of this holds:
+
+- the permission is in force and was not withdrawn, here or in another row for the same document. A withdrawal with no
+  `sha256` withdraws every row of that file;
+- its window is at most 366 days long (a longer one gives exit 2), is not over, and the whole test is inside the window, the allowed days and the allowed hours of the place;
+- the signed file is there and has the recorded `sha256`;
+- the activity is one the document names;
+- every target is inside something written in scope and touches nothing written out of scope;
+- the owner, the tester and the emergency contact are recorded, with the rule that stops the test and, for hosted
+  systems, what the provider said.
+
+Targets are addresses, blocks, full host names or web addresses. What can be read in two ways gives exit 2: a wildcard, a
+range such as `192.0.2.1-20`, a host written as a number, a path with `..`, a time zone such as `BST` instead of
+`Europe/London`. An exclusion begins with what it is:
+
+| Exclusion | What it keeps out |
+|---|---|
+| `host:pay.example.com` | that name and the names below it |
+| `address:192.0.2.10` | that address |
+| `range:192.0.2.8/29` | the block |
+| `path:/payments` | that path on any web target |
+| `path:https://shop.example.com/payments` | that path on that host |
+
+Names are never looked up. When a target is a name and an exclusion is an address, or one is version 4 and the other
+version 6, the check answers 2 until the owner's reply is recorded in `addresses`, for example
+`shop.example.com = 192.0.2.3`, with who gave it. Replies are followed from one to the next, so an excluded machine stays
+excluded under its other names and addresses. Two different names are taken as two systems, with a note: ask the owner
+when they may be one machine.
+
+An exclusion wins wherever it is written, also in another row of the same document. The words of `prohibited` can refuse a
+target and never clear one:
+
+- a target named there is refused;
+- any other system, range, pattern or path named there gives exit 2, unless it is also in `outOfScope` and the sentence
+  can be read in one way only. "198.51.100.5 to 198.51.100.9" cannot: write a range as blocks in `outOfScope`;
+- a name of one word or a description, such as "the staging server" or "the first eight addresses", is not recognised. A person reads the sentence, which is printed with
+  every clean answer.
+
+The time is that of your computer, and there is no option to judge at another time.
+
+The check runs when you or the skill call it. It does not stop a command somebody types without it. It does not say that
+the signature is genuine, that the signer had the right to sign, or that a test is lawful: a person reads the document,
+and a lawyer where needed.
+
+These registers name people and say where systems are weak: keep `.emberdoor/registers/` out of git, as
+[Registers](/en/reference/registers/) explains.
+
 ## Agents
 
 <!-- gen:agents:start -->
@@ -58,15 +214,24 @@ The check exits 0 when clean, 1 with findings and 2 when it cannot measure.
 <!-- gen:skills:start -->
 | Skill | Invocation | Example |
 |---|---|---|
+| `authorise-security-test` | `/emberdoor-security:authorise-security-test` (no arguments) | `/emberdoor-security:authorise-security-test` |
+| `record-incident` | `/emberdoor-security:record-incident [incident-id]` | `/emberdoor-security:record-incident inc-1` |
 | `triage-alerts` | `/emberdoor-security:triage-alerts` (no arguments) | `/emberdoor-security:triage-alerts` |
+| `triage-vulnerabilities` | `/emberdoor-security:triage-vulnerabilities` (no arguments) | `/emberdoor-security:triage-vulnerabilities` |
 
 | Skill | Use it when | Input → output |
 |---|---|---|
+| `authorise-security-test` | Use before anybody prepares a scan, a penetration test or any test that touches a running system, and when someone asks "may we test this". Without a covered test it stops. It prepares no test, runs none and contacts nothing. Not for reviewing source code or saved files, which need no permission. | signed document, planned test -> test-authorisations and security-tests registers, covered or not with reasons |
+| `record-incident` | Use when an account, a machine or data may be in the wrong hands, when somebody asks "do we have to report this", or to put a finished incident in order. It changes no system, sends nothing and never decides whether a notification is due. Not for an outage with no sign of an intruder, and not for the review afterwards, which emberdoor-quality's postmortem does. | what people saw, decided and collected -> incidents, incident-timeline, incident-evidence, evidence-handling and incident-notices registers, gaps and deadlines |
 | `triage-alerts` | Use when alerts arrive and nobody can tell the ignored ones from the judged ones. Defensive only, it reads saved alerts and logs, changes nothing and probes nothing. Not for writing detection rules or running an incident. | saved alerts -> alert-queue register, escalations as handoffs |
+| `triage-vulnerabilities` | Use when a scanner report, a provider notice or an advisory arrives and nobody can tell which entries matter. It scans nothing, downloads nothing and changes no machine. Not for dependencies of your own code, which emberdoor-dev's supply-chain-guardian triages. | saved vulnerability report, saved KEV and EPSS lists -> vulnerabilities register, three groups, finding.v1 for what can be reached |
 
 | Skill | Model | Effort | Invoked by | Tools | Declared agent | Forks |
 |---|---|---|---|---|---|---|
+| `authorise-security-test` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs register show *)`, `Bash(emberdoor.mjs register check *)`, `Bash(emberdoor.mjs register example *)` |  | no |
+| `record-incident` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs register show *)`, `Bash(emberdoor.mjs register check *)`, `Bash(emberdoor.mjs register example *)` |  | no |
 | `triage-alerts` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `mcp:blackboard_write`, `Bash(emberdoor.mjs register show *)`, `Bash(emberdoor.mjs register check *)`, `Bash(emberdoor.mjs register example *)` |  | no |
+| `triage-vulnerabilities` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs register show *)`, `Bash(emberdoor.mjs register check *)`, `Bash(emberdoor.mjs register example *)` |  | no |
 
 Claude Code reads `agent` together with `context: fork`. Where the Forks column says no, the skill only names the agent in its own text.
 <!-- gen:skills:end -->
@@ -80,7 +245,9 @@ This plugin registers no hooks.
 ## Never
 
 It never claims that a system is secure, monitored or free of compromise. A clean check does not say a disposition
-is correct or that every alert reached the queue.
+is correct or that every alert reached the queue. It never scans, tests or contacts a machine, and never writes or signs
+a permission.
 
-Not there yet: the security programme plan, the cloud posture check, hunt and tabletop records, the purple loop and
+Not there yet: a gate that stops an offensive command outside a written permission, a check that an incident runbook
+saves evidence before it erases, proof of the day a KEV or EPSS copy was downloaded, detection rules, the security programme plan, the cloud posture check, hunt and tabletop records, the purple loop and
 the cryptographic inventory.
