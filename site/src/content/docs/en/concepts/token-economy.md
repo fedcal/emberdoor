@@ -107,12 +107,12 @@ Foundry token accounting
   facts, retrieved on demand     ~0 tokens across 0 facts [estimated]
   runbooks, retrieved on demand  ~0 tokens [estimated]
   blackboard artifacts           ~0 tokens (never loaded wholesale) [estimated]
-  plugin surface (always loaded)  ~969 tokens — 4 agent and 8 skill descriptions across 1 enabled plugin [estimated]
+  plugin surface (always loaded)  ~1040 tokens — 4 agent and 9 skill descriptions across 1 enabled plugin [estimated]
 
   eager loading would cost       ~0 tokens per session [estimated]
   index-first costs              ~49 tokens per session [estimated]
 
-  The saving above is about memory only. Foundry also adds ~969 tokens [estimated]
+  The saving above is about memory only. Foundry also adds ~1040 tokens [estimated]
   of plugin surface to every session; disable the verticals you are not using.
 
 Estimates use ~4 characters per token. For billed usage see /cost and /usage.

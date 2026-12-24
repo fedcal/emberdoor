@@ -52,6 +52,17 @@ foundry — Foundry for Claude Code
   foundry packs show <ref>      one resolved pack as JSON [--profile <file>] [--control <id>]
   foundry packs check <ref>     run its checks[] into check-result.v1 (exit 0 clean, 1 failed,
                                 2 could-not-measure) [--control <id>] [--plugins-dir <dir>]
+  foundry register list         every register the enabled plugins describe, and which this project keeps
+  foundry register show|example <id>   its fields and rules, or a starting file [--csv]
+  foundry register check [id]   check the rows a project keeps (exit 0 every rule holds, 1 findings,
+                                2 could-not-measure) [--file <path>] [--on YYYY-MM-DD] [--json]
+  foundry notice check <file>   find phrases only a professional may write, and missing notices
+                                [--acts <id>,...]; 'stamp' adds the notices, 'list' names the acts
+  foundry decisions             what waits for you (exit 0 nothing, 1 something, 2 could-not-measure) [--json]
+  foundry decide <id>           record your own answer; refused where there is no terminal
+                                --choose <answer> --by "Your Name" [--reason "..."] [--expires YYYY-MM-DD]
+  foundry signoff check [file]  was each document put forward signed by a person, as it is now?
+  foundry departments           the departments, and which are on in this project [--json]
   foundry runbooks              list available runbooks
   foundry validate <id> <file>  validate a JSON artifact against a contract
   foundry profile [name]        list or apply a project profile
@@ -391,6 +402,56 @@ plugin abilitato. È così che `compliance-engine` legge i pacchetti.
 cartella di plugin. Codici di uscita: `0` pulito, `1` un pacchetto non caricato o un controllo
 fallito, `2` impossibile misurare (nessun pacchetto, riferimento sconosciuto, profilo illeggibile,
 un controllo che non ha potuto misurare).
+
+## `foundry register`
+
+Controlla gli elenchi che un progetto tiene. Il formato, i campi e le regole sono in
+[Registri](/foundry/it/reference/registers/).
+
+| Comando | Che cosa fa |
+|---|---|
+| `foundry register [list]` | tutti i registri descritti dai plugin attivi, e quali tiene questo progetto |
+| `foundry register show <id>` | i suoi campi e le sue regole, a parole |
+| `foundry register example <id> [--csv]` | un file da cui partire, o l'intestazione di un foglio di calcolo |
+| `foundry register check [<id>] [--file <path>] [--on YYYY-MM-DD] [--json]` | controlla un registro, o tutti quelli di questo progetto |
+
+Codici di uscita: `0` pulito, `1` segnalazioni, `2` non misurabile. Un registro vuoto o assente dà `2`.
+
+## `foundry decisions`, `foundry decide` e `foundry signoff`
+
+Che cosa aspetta una persona, la sua risposta e i documenti che ha firmato. I passi sono in
+[Rispondere a ciò che ti aspetta](/foundry/it/how-to/answer-what-waits/).
+
+| Comando | Codici di uscita |
+|---|---|
+| `foundry decisions [--json]` | `0` non aspetta nulla, `1` qualcosa aspetta, `2` un file non si è potuto leggere |
+| `foundry decide <id> --choose <risposta> --by "Il tuo nome" [--reason "..."] [--expires YYYY-MM-DD]` | `0` registrata, `1` non confermata, `2` rifiutata: id sconosciuto, risposta mancante, o nessun terminale |
+| `foundry signoff check [<file>]` | `0` ogni documento è firmato così com'è ora, `1` uno non lo è, `2` nulla è stato presentato o un file non si è potuto leggere |
+
+## `foundry notice`
+
+Trova le frasi che rivendicano un atto riservato a una professione e aggiunge l'avviso che quel lavoro porta.
+
+| Comando | Che cosa fa |
+|---|---|
+| `foundry notice [list] [--json]` | gli atti riservati, chi può compierli e l'avviso di ciascuno |
+| `foundry notice check <file> [--acts <id,...>] [--json]` | `1` quando trova una frase elencata o manca un avviso |
+| `foundry notice stamp <file> --acts <id,...>` | aggiunge gli avvisi, una volta sola |
+
+Il codice di uscita `0` di `check` significa che nessuna frase elencata è stata trovata. Non è una revisione.
+
+## `foundry departments`
+
+Stampa i reparti per area di lavoro, ciascuno con il suo responsabile e se il plugin è attivo, installato o
+previsto. `--json` lo stampa per un programma; `--plugins-dir <dir>` controlla invece un albero di sorgenti.
+Un progetto aggiunge i propri in `.foundry/departments.json`:
+
+```json
+{ "departments": [{ "id": "night-shift", "owner": "Ada Example", "line": "people" }] }
+```
+
+Codici di uscita: `0` pulito, `1` un problema, per esempio una riga che ridefinisce un reparto di Foundry,
+`2` un file illeggibile.
 
 ## `foundry validate <schema-id> <percorso-json>`
 
