@@ -76,6 +76,7 @@ Install and enable it with the three lines below. The plugin ships `defaultEnabl
 |---|---|---|
 | `accessibility-statement` | `/foundry-legal:accessibility-statement [--instrument en301549\|section508\|wcag] [--scope path-or-url-pattern] [--audit-existing]` | `/foundry-legal:accessibility-statement --instrument en301549 --scope https://example.com/app/*` |
 | `compliance-scan` | `/foundry-legal:compliance-scan [--packs eu,it,global-baseline] [--profile path] [--theme privacy\|ai\|accessibility\|licensing] [--dry-run]` | `/foundry-legal:compliance-scan --packs eu,it,global-baseline --theme privacy` |
+| `entity-register` | `/foundry-legal:entity-register [entity name]` | `/foundry-legal:entity-register "Example S.r.l."` |
 | `licence-audit` | `/foundry-legal:licence-audit [--conveyance saas\|binary\|container\|onprem\|library] [--notice-only] [--fail-on copyleft\|unknown]` | `/foundry-legal:licence-audit --conveyance saas --fail-on copyleft` |
 | `privacy-review` | `/foundry-legal:privacy-review [path] [--flow entry\|storage\|logs\|deletion\|rights\|transfers] [--store-inventory-only]` | `/foundry-legal:privacy-review src --flow deletion` |
 
@@ -83,6 +84,7 @@ Install and enable it with the three lines below. The plugin ships `defaultEnabl
 |---|---|---|
 | `accessibility-statement` | Use before publishing or refreshing a statement, before a tender accessibility section, or after an accessibility complaint. Not legal advice. | audit evidence -> conformance claim + accessibility statement draft |
 | `compliance-scan` | Use when asked whether a project is compliant with GDPR, the EU AI Act, SOC 2, WCAG or any packaged framework, before a tender or a security questionnaire, or after a material architecture change. Not legal advice. | project + packs/*.json -> compliance-check.v1[] + gap report |
+| `entity-register` | Use when someone asks "what does my company have to file", "when are the accounts due", after a company is formed, moved or closed, or when a new country is added. It files and signs nothing. Not for contracts, for tax returns or for checking code against a law (compliance-scan). Not legal advice. | register extracts + official pages read today -> legal-entities.json and rows of obligations.json, checked |
 | `licence-audit` | Use before a release, before funding or acquisition diligence, when adding a dependency with an unfamiliar licence, or when a customer asks for a licence report. Not legal advice. | lockfiles + artefact -> SBOM + licence inventory + conflicts + NOTICE draft |
 | `privacy-review` | Use before launching a feature that touches personal data, when writing or updating a DPIA, when a data subject request cannot be fulfilled, or when preparing a record of processing activities. Not legal advice. | codebase -> store inventory + data flow map + compliance-check.v1[] |
 
@@ -90,6 +92,7 @@ Install and enable it with the three lines below. The plugin ships `defaultEnabl
 |---|---|---|---|---|---|---|
 | `accessibility-statement` | `opus` | `high` | you or Claude | Disallowed tools: `Write`, `Edit`, `NotebookEdit` | `foundry-legal:accessibility-compliance-analyst` | yes |
 | `compliance-scan` | `opus` | `high` | you or Claude | Disallowed tools: `Write`, `Edit`, `NotebookEdit` | `foundry-legal:compliance-engine` | yes |
+| `entity-register` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit`, `WebFetch`, `WebSearch`; Disallowed tools: `mcp__*` |  | no |
 | `licence-audit` | `opus` | `high` | you or Claude | Disallowed tools: `Write`, `Edit`, `NotebookEdit` | `foundry-legal:licence-analyst` | yes |
 | `privacy-review` | `opus` | `high` | you or Claude | Disallowed tools: `Write`, `Edit`, `NotebookEdit` | `foundry-legal:privacy-engineer` | yes |
 

@@ -52,21 +52,53 @@ responsabile di quella parte, il giorno previsto già passato e la parte esclusa
 ## Abilitarlo
 
 <!-- gen:enable:start -->
+Installalo e abilitalo con le tre righe qui sotto. Il plugin ha `defaultEnabled: false`: finché non esegui `/plugin enable` non carica nulla, e dipende da `foundry-core`, che l'installazione porta con sé. Poi riavvia Claude Code o esegui `/reload-plugins`.
+
+```text title="Prompt di Claude Code"
+/plugin marketplace add fedcal/foundry
+/plugin install foundry-assurance@foundry
+/plugin enable foundry-assurance@foundry
+```
 <!-- gen:enable:end -->
 
 ## Skill
 
 <!-- gen:skills:start -->
+| Skill | Invocazione | Esempio |
+|---|---|---|
+| `plan-internal-audit` | `/foundry-assurance:plan-internal-audit [year]` | `/foundry-assurance:plan-internal-audit 2027` |
+| `prepare-audit-file` | `/foundry-assurance:prepare-audit-file [request list file]` | `/foundry-assurance:prepare-audit-file audit/request-list.csv` |
+| `test-controls` | `/foundry-assurance:test-controls [control]` | `/foundry-assurance:test-controls "payments are approved by a second person"` |
+
+| Skill | Quando usarlo | Input → output |
+|---|---|---|
+| `plan-internal-audit` | Use for a yearly internal audit plan, when someone asks "what should we check first", or when a planned examination is late. Not for testing one control (test-controls), for the documents an examiner asked for (prepare-audit-file) or for a review of code (foundry-core audit sweep). | the owner's answers + project files -> .foundry/registers/audit-units.json, checked |
+| `prepare-audit-file` | Use when someone sends a request list ("prepared by client", PBC list, documents for the audit, documents for the grant check) or when an examination has a date. It sends nothing and gives no opinion. Not for testing whether a control works (test-controls), for deciding what to examine (plan-internal-audit) or for checking code against a law (foundry-legal compliance-scan). | request list + project files -> .foundry/registers/audit-requests.json, checked |
+| `test-controls` | Use when someone asks "does this approval really happen", "test our controls", or before an examiner tests them. The person chooses the sample; this skill never picks or sizes one. Not for collecting requested documents (prepare-audit-file), for deciding what to examine (plan-internal-audit) or for testing software (foundry-quality test-plan). | one control + its records -> .foundry/registers/control-tests.json, checked |
+
+| Skill | Modello | Effort | Invocata da | Strumenti | Agente dichiarato | Fork |
+|---|---|---|---|---|---|---|
+| `plan-internal-audit` | `opus` | `high` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit`; Strumenti vietati: `mcp__*` |  | no |
+| `prepare-audit-file` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit`; Strumenti vietati: `mcp__*` |  | no |
+| `test-controls` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit`; Strumenti vietati: `mcp__*` |  | no |
+
+Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice no, la skill nomina l'agente soltanto nel proprio testo.
 <!-- gen:skills:end -->
 
 ## Agenti
 
 <!-- gen:agents:start -->
+| Agente | Modello | Effort | Turni max | Strumenti | Note |
+|---|---|---|---|---|---|
+
+| Agente | Quando usarlo | Scrive |
+|---|---|---|
 <!-- gen:agents:end -->
 
 ## Hook
 
 <!-- gen:hooks:start -->
+Questo plugin non registra hook.
 <!-- gen:hooks:end -->
 
 ## Che cosa non fa

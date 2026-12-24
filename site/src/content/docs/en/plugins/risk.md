@@ -52,21 +52,53 @@ Until you write a number the check answers 2. The 180 above only shows the shape
 ## Enable it
 
 <!-- gen:enable:start -->
+Install and enable it with the three lines below. The plugin ships `defaultEnabled: false`, so nothing loads until `/plugin enable` runs, and it depends on `foundry-core`, which the install pulls in. Restart Claude Code or run `/reload-plugins` afterwards.
+
+```text title="Claude Code prompt"
+/plugin marketplace add fedcal/foundry
+/plugin install foundry-risk@foundry
+/plugin enable foundry-risk@foundry
+```
 <!-- gen:enable:end -->
 
 ## Skills
 
 <!-- gen:skills:start -->
+| Skill | Invocation | Example |
+|---|---|---|
+| `enterprise-risk-register` | `/foundry-risk:enterprise-risk-register [--review]` | `/foundry-risk:enterprise-risk-register --review` |
+| `map-obligations` | `/foundry-risk:map-obligations [law, contract or area]` | `/foundry-risk:map-obligations contracts/example-customer.pdf` |
+| `plan-continuity` | `/foundry-risk:plan-continuity [activity]` | `/foundry-risk:plan-continuity "taking orders"` |
+
+| Skill | Use it when | Input → output |
+|---|---|---|
+| `enterprise-risk-register` | Use when someone asks "what could go wrong with the company", before a board meeting, a loan, an insurance renewal or a new market, and when a review day has passed. Not for the risks of one project's delivery (foundry-pmo risk-review), for security threats in a system (foundry-dev threat-model) or for deciding whether a law applies. | the owner's answers + project files -> .foundry/registers/enterprise-risks.json, checked |
+| `map-obligations` | Use when someone asks "which rules apply to us and are we doing something about each", before an inspection, a big customer's questionnaire or a new market, or when a law or a contract changed. Not for assessing code against a packaged law (foundry-legal compliance-scan), for due dates (the obligations calendar) or for deciding what a law requires. Not legal advice. | sources read today + the owner's answers -> .foundry/registers/obligation-controls.json, checked |
+| `plan-continuity` | Use when someone asks "what happens if the supplier, the server or the only person who knows goes away", for a continuity plan a customer asked for, or when a recovery exercise is old. Not for service targets of software (foundry-quality define-slo), an incident that is happening now, or backup configuration. | the owner's answers + exercise records -> .foundry/registers/critical-activities.json, checked |
+
+| Skill | Model | Effort | Invoked by | Tools | Declared agent | Forks |
+|---|---|---|---|---|---|---|
+| `enterprise-risk-register` | `opus` | `high` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit`; Disallowed tools: `mcp__*` |  | no |
+| `map-obligations` | `opus` | `high` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit`, `WebFetch`, `WebSearch`; Disallowed tools: `mcp__*` |  | no |
+| `plan-continuity` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit`; Disallowed tools: `mcp__*` |  | no |
+
+Claude Code reads `agent` together with `context: fork`. Where the Forks column says no, the skill only names the agent in its own text.
 <!-- gen:skills:end -->
 
 ## Agents
 
 <!-- gen:agents:start -->
+| Agent | Model | Effort | Max turns | Tools | Notes |
+|---|---|---|---|---|---|
+
+| Agent | Use it when | Writes |
+|---|---|---|
 <!-- gen:agents:end -->
 
 ## Hooks
 
 <!-- gen:hooks:start -->
+This plugin registers no hooks.
 <!-- gen:hooks:end -->
 
 ## What it does not do
