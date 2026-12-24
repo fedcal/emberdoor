@@ -65,10 +65,8 @@ test('a file that cites a withdrawn edition -> 1, with the file, the line and th
   assert.deepEqual(r.findings.map((f) => [f.file, f.line, f.now]), [['docs/a.md', 2, 'EXAMPLE 1:2024']]);
 });
 
-test('no file cites one -> 0; a line that says it was withdrawn is listed apart', () => {
+test('no file cites one -> 0', () => {
   assert.equal(search({ 'b.md': 'EXAMPLE 1:2024' }).exit, 0);
-  const r = search({ 'b.md': 'EXAMPLE 1:2015 was withdrawn.', 'c.md': 'From EXAMPLE 1:2015 to EXAMPLE 1:2024.' });
-  assert.deepEqual([r.exit, r.namedAsOld.length], [0, 2]);
 });
 
 test('an old edition that is not withdrawn is shown and is not a finding', () => {

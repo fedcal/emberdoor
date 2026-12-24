@@ -262,6 +262,7 @@ possible values: `true`, `false` and `"unknown"`. Anything absent from the profi
    deciding fact.
 3. If every duty of the control starts after today, the control is emitted as `not-applicable` with a rationale
    that begins "Applies from" and the day. The report lists it apart, by day, and not among the gaps.
+   `emberdoor packs show` does not decide this: it says `in-scope` and adds `scope only; from` the day.
 4. Otherwise it is assessed against evidence.
 
 "Unknown" is never collapsed into "false". That collapse is the single most common way an

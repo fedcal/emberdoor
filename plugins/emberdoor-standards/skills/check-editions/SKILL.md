@@ -26,18 +26,27 @@ the whole project, what git ignores is outside the scope, and the last line of t
 
 | Result | Do this |
 |---|---|
-| 0 | Say which folders were searched, that nothing there cites a withdrawn edition the list holds, and what was left out. Show the lines "named as old" too: the next sentence can say that it is still used. |
-| 1 | List each file and line with the newer edition. Then go to step 2. |
+| 0 | Say which folders were searched, that nothing there cites a withdrawn edition the list holds, what was left out, and every line "excused by hand" with its reason. |
+| 1 | List each file and line with the newer edition, the two groups apart. Then go to step 2. |
 | 2 | Name every file that was not read and why, next to what was found. If entries are past their day, do step 3 first. A 2 is never a pass. |
 
-The output has two more groups, and neither is a finding. "Newer edition exists" means that the publisher has
-not withdrawn the older one, so it may still be the right one: a law or a contract can name it. "Named as
-old" means that the sentence says so right beside the citation: "withdrawn", "replaced by", "from ... to ...".
-A sentence with a "not", a "but" or a "still" is a finding, so look at the line before you call it wrong.
+Every citation of a withdrawn edition is a finding, whatever stands beside it. The lines "cited together with
+words of withdrawal, read them" are findings too: read each one and say whether the words mean the edition or
+something else, such as a certificate. "Newer edition exists" is not a finding: the publisher has not withdrawn
+the older one, and a law or a contract can name it.
+
+A person who wants to keep a citation writes an exception in `.emberdoor/overrides.json`, by hand:
+
+```json
+{"overrides":[{"gate":"old-edition:iso-27001-2013","reason":"the contract of 2016 names it","expires":"2027-06-30"}]}
+```
+
+The id after `old-edition:` is the one of the entry in the list. It holds for every citation of that edition in
+the project until the last day. Show the line to write; do not write it, and do not propose a reason.
 
 Only plain text is read. Word, PDF and image files give a 2: ask for a text copy, or have a person search them.
 When the person says that the images need no search, add `--allow images`. The answer can then be 0, and the
-last line still says how many images were not read: repeat that. Never add it on your own.
+last line still says how many images were not read: repeat that. Never add it on your own. TIFF images stay a 2.
 
 ## 2. Propose, do not swap
 

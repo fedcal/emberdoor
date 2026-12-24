@@ -24,50 +24,20 @@ export function searchable(rows) {
   return rows.filter((r) => r.citedAs?.length).map((r) => ({ row: r, patterns: patterns(r), next: patterns(byId.get(r.replacedBy)) }));
 }
 
-/* ---------------------------------------------------------- named as old */
+/* ------------------------------------------------- words of withdrawal */
 
-/** So many characters are read on each side of a citation. More would cost time without end in a crafted file. */
+/** So many characters are looked at on each side of a citation, on its line. A line can be as long as a file. */
 const REACH = 240;
-const NEXT = '\u0001';
-/** A paragraph ends, or a sentence does. A short word before the point may be an abbreviation. */
-const ENDS = /\n[^\S\n]*\n|(?<=\p{L}{4}[.!?]["')\]]*)\s/u;
-const word = (list) => `(?<!\\p{L})(?:${list})(?!\\p{L})`;
-/** Words that can turn the sentence round, in English and Italian. One of them is enough for a finding. */
-const DOUBT = new RegExp(`[?]|\\p{L}n['\\u2019]t(?!\\p{L})|${word([
-  'not|never|no|none|nobody|nothing|cannot|neither|nor|without|if|unless|until|till|whether|when|before|once|still|but|however|although|though|yet|despite|will|shall|should|would|plan\\p{L}*|propos\\p{L}*',
-  'non|n\\u00e9|mai|nessun\\p{L}*|niente|nulla|senza|se|finch[\\u00e9e]|fino|quando|prima|ancora|ma|per\\u00f2|tuttavia|bench\\u00e9|sebbene|false|falso|sar\\u00e0|saranno|verr\\u00e0|verranno|dovr\\p{L}*',
-].join('|'))}`, 'iu');
-
-// Only signs on the same line, or a joining word, may stand between: the next line can be another entry of a list.
-const LINK = '[^\\S\\n]*(?:[,:=|(\\[\\u2013\\u2014-][^\\S\\n]*)*';
-const GAP = `(?:${LINK}(?:\\([^()]{0,60}\\)${LINK})?|\\s+)`;
-// One gap, then words: a gap before each word would let a crafted line be split in endless ways.
-const JOINING = `${GAP}(?:(?:which|that|it|is|was|has|been|now|since|already|che|\\u00e8|era|stat[ao]|ormai)\\s+)+`;
-const AFTER = [
-  new RegExp(`^(?:${LINK}(?:\\([^()]{0,60}\\)${LINK})?|${JOINING})(?:withdrawn|ritirat[ao])(?=\\s*(?:$|[.,;|)\\]])|\\s+(?:[(\\u2013\\u2014-]\\s?|${word('by|in|on|since|for|and|nel|il|da|dal|dalla|e|per')}))`, 'iu'),
-  new RegExp(`^(?:${GAP}|${JOINING})(?:replaced by|superseded by|sostituit[ao] d[a-z]{1,4}['\\u2019]?)\\s*${NEXT}`, 'iu'),
-  new RegExp(`^\\s*(?:\\u2192|[-=]>)\\s*${NEXT}`, 'u'),
-];
-const BEFORE = new RegExp(`${NEXT}${GAP}(?:(?:which|that|che|has|ha)\\s+)*(?:replace[sd]|supersede[sd]|sostituisce|sostituito)\\s+$`, 'iu');
-const FROM = new RegExp(`${word('from|da|dal|dalla')}\\s+$`, 'iu');
-const TO = new RegExp(`^\\s+(?:to|a|al|alla)\\s+${NEXT}`, 'iu');
+const WORDS = /(?<!\p{L})(?:withdr[ae]wn?|withdrawal|replac\p{L}*|supersed\p{L}*|obsolete\p{L}*|ritir\p{L}*|sostitu\p{L}*|obsolet\p{L}*)(?!\p{L})/iu;
 
 /**
- * Does the sentence itself say that this edition is the old one? Only when "withdrawn" stands beside
- * the citation, or the edition that came after is joined to it (replaced by, from ... to ...), and no word
- * of the sentence can turn that round. Whatever this cannot tell is no, so it becomes a finding.
+ * Does the line also speak of withdrawal or replacement, or name the edition that came after? This only
+ * sorts what a person reads: whether the words mean this edition cannot be told, so they excuse nothing.
  */
-function namedAsOld(text, start, end, next) {
-  const from = Math.max(0, start - REACH);
-  const to = Math.min(text.length, end + REACH);
-  const head = text.slice(from, start).split(ENDS);
-  const tail = text.slice(end, to).split(ENDS);
-  if ((head.length === 1 && from > 0) || (tail.length === 1 && to < text.length)) return false; // no end in reach
-  const plain = (s) => next.reduce((t, p) => t.replace(p, NEXT), s.replace(/[\u0001*_`~"\u201c\u201d\u00ab\u00bb]/g, ''));
-  const before = plain(head.at(-1));
-  const after = plain(tail[0]);
-  if (DOUBT.test(before) || DOUBT.test(after)) return false;
-  return AFTER.some((p) => p.test(after)) || BEFORE.test(before) || (FROM.test(before) && TO.test(after));
+function speaksOfIt(text, start, end, next) {
+  const before = text.slice(Math.max(0, start - REACH), start).split('\n').at(-1);
+  const after = text.slice(end, end + REACH).split('\n')[0];
+  return [before, after].some((s) => WORDS.test(s) || next.some((p) => s.search(p) !== -1));
 }
 
 /* ---------------------------------------------------------------- places */
@@ -90,10 +60,7 @@ function lineFinder(text) {
   };
 }
 
-/**
- * [{ row, line, text, saysOld }] for one text, one for each entry and line. Where a line cites an
- * entry twice, the citation that does not say it is old counts.
- */
+/** [{ row, line, text, withWords }] for one text, one for each entry and line. */
 export function citationsIn(text, entries) {
   const lineOf = lineFinder(text);
   const found = [];
@@ -102,8 +69,8 @@ export function citationsIn(text, entries) {
     for (const pattern of patterns) {
       for (const m of text.matchAll(pattern)) {
         const line = lineOf(m.index);
-        if (lines.get(line)?.saysOld === false) continue;
-        lines.set(line, { row, line, text: m[0].replace(/\s+/g, ' '), saysOld: namedAsOld(text, m.index, m.index + m[0].length, next) });
+        if (lines.has(line)) continue;
+        lines.set(line, { row, line, text: m[0].replace(/\s+/g, ' '), withWords: speaksOfIt(text, m.index, m.index + m[0].length, next) });
       }
     }
     for (const c of lines.values()) found.push(c);

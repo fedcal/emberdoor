@@ -4,7 +4,8 @@
  *   emberdoor packs [list] [--json]                       every loaded pack and every load problem
  *   emberdoor packs show <ref> [--profile <file>]         one resolved pack as JSON: parent chain applied,
  *                                                       each control with allowedStatuses and, with a
- *                                                       profile, its applicability
+ *                                                       profile, its applicability; `start` there says
+ *                                                       that a duty starts on a later day
  *   emberdoor packs check <ref> [--control <id>]          run the controls' checks[]: check-result.v1 JSON
  *
  * Exit codes: 0 clean, 1 problems (a pack not loaded, an [UNVERIFIED] crosswalk, a check that failed),
@@ -18,6 +19,7 @@ import path from 'node:path';
 import {
   loadEnabledPacks, findPack, resolvePack, controlsOf, applicability, allowedStatuses, runControlChecks,
 } from './packs.mjs';
+import { startNote } from './pack-days.mjs';
 
 function parse(args) {
   const opt = { sub: 'list', ref: null, json: false, profile: null, control: null, pluginsDir: null };
@@ -63,7 +65,13 @@ export async function packsCommand(args, { root, out = console.log, errOut = con
     if (opt.profile) {
       try { profile = JSON.parse(fs.readFileSync(path.resolve(opt.profile), 'utf8').replace(/^﻿/, '')); } catch (e) { errOut(`cannot read profile: ${e.message}`); return 2; }
     }
-    const shown = controls.map((c) => ({ ...c, allowedStatuses: allowedStatuses(c), ...(profile ? { applicability: applicability(resolved, c, profile) } : {}) }));
+    const today = new Date().toISOString().slice(0, 10);
+    const applies = (c) => {
+      const answer = applicability(resolved, c, profile);
+      const start = answer.status === 'not-applicable' ? null : startNote(c.requirement, today);
+      return start ? { ...answer, start } : answer;
+    };
+    const shown = controls.map((c) => ({ ...c, allowedStatuses: allowedStatuses(c), ...(profile ? { applicability: applies(c) } : {}) }));
     out(JSON.stringify({ ...resolved, controls: shown, inheritedControls: undefined, subdivisions: resolved.subdivisions.map(({ id, name, appliesWhen }) => ({ id, name, appliesWhen })) }, null, 2));
     return 0;
   }

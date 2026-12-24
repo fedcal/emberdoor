@@ -7,15 +7,20 @@
 // taken from the project's folder and read whole. --all also lists who cites every other edition.
 // Without --on the day is today in UTC. --allow images accepts that images are not read; they are still named,
 // and a finding stays a finding.
-// Exit 0 every file asked for was read, or is an image that was allowed, and none cites a withdrawn edition, 1 at least one does, 2 something
-// could not be measured. 2 wins over 1, and an error nobody expected is 2.
+// Whatever stands beside it, a withdrawn edition that is cited is a finding. Only a person excuses one, in the
+// project's .emberdoor/overrides.json (lib/exceptions.mjs); the last line counts what was excused.
+// Exit 0 every file asked for was read, or is an image that was allowed, and no withdrawn edition is cited, or
+// each one is excused; 1 at least one is not; 2 something could not be measured. 2 wins over 1, and an error
+// nobody expected is 2.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isDay, readCatalogue } from '../lib/catalogue.mjs';
 import { citationsIn, searchable } from '../lib/citations.mjs';
 import { startedDirectly } from '../lib/entry.mjs';
+import { readExceptions } from '../lib/exceptions.mjs';
 import { listFiles, realPathOf, textOf } from '../lib/files.mjs';
+import { namedAsImage } from '../lib/images.mjs';
 import { clean } from '../lib/printable.mjs';
 
 const SHIPPED = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'data', 'standards.json');
@@ -61,19 +66,22 @@ function scan(root, files, entries, { catalogue, allow }) {
 function measure(args) {
   const root = real(args.root);
   const { rows, problems } = readCatalogue(path.resolve(args.catalogue), args.on);
+  const exceptions = readExceptions(root, rows, args.on);
   const listed = listFiles(root, args.paths);
   const seen = scan(root, listed.files, searchable(rows), { catalogue: real(args.catalogue), allow: args.allow });
   const newest = new Map(rows.map((r) => [r.id, r.citedAs[0] ?? null]));
   const cited = seen.cited.map(({ row, ...c }) => ({ ...c, id: row.id, status: row.status, now: newest.get(row.replacedBy) ?? null }));
-  const unmeasured = [...args.problems, ...problems, ...listed.problems, ...seen.problems];
+  const unmeasured = [...args.problems, ...problems, ...exceptions.problems, ...listed.problems, ...seen.problems];
   if (seen.read === 0 && !unmeasured.length) unmeasured.push('no file was read');
-  const findings = cited.filter((c) => c.status === 'withdrawn' && !c.saysOld);
+  const old = cited.filter((c) => c.status === 'withdrawn');
+  const findings = old.filter((c) => !exceptions.byId.has(c.id));
   return {
     code: unmeasured.length ? 2 : findings.length ? 1 : 0,
     on: args.on,
     read: seen.read,
     findings,
-    namedAsOld: cited.filter((c) => c.status === 'withdrawn' && c.saysOld),
+    excused: old.filter((c) => exceptions.byId.has(c.id)).map((c) => ({ ...c, ...exceptions.byId.get(c.id) })),
+    unusedExceptions: exceptions.unused,
     newerExists: cited.filter((c) => c.status === 'newer-exists'),
     cited,
     unmeasured,
@@ -89,18 +97,22 @@ const some = (all, what) => `${all.length} ${what} (${all.slice(0, 5).join(', ')
 function asText(r, all) {
   const say = (label, c) => `${label}: ${c.file}:${c.line} cites ${c.text}${c.now ? `; the newer edition is ${c.now}` : ''}`;
   return [
-    ...r.findings.map((c) => say('withdrawn', c)),
+    ...r.findings.filter((c) => !c.withWords).map((c) => say('withdrawn', c)),
+    ...r.findings.filter((c) => c.withWords).map((c) => say('withdrawn, cited together with words of withdrawal, read them', c)),
     ...r.newerExists.map((c) => say('newer edition exists, not a finding', c)),
-    ...r.namedAsOld.map((c) => `named as old, not a finding: ${c.file}:${c.line} ${c.text}`),
     ...(all ? r.cited.filter((c) => c.status === 'current').map((c) => `current: ${c.file}:${c.line} ${c.text}`) : []),
     ...r.unmeasured.slice(0, SHOWN).map((u) => `could not measure: ${u}`),
     ...(r.unmeasured.length > SHOWN ? [`could not measure: ${r.unmeasured.length - SHOWN} more, --json names them all`] : []),
     ...(r.ownList ? [`not searched, because it is the list itself: ${r.ownList}`] : []),
     r.boundary,
+    ...r.allowed.filter((name) => !namedAsImage(name)).map((name) => `allowed, not read, an image under another name: ${name}`),
+    ...r.unusedExceptions.map((x) => `exception not used: ${x}`),
+    ...r.excused.map((c) => `excused by hand: ${c.file}:${c.line} cites ${c.text}: ${c.reason} (until ${c.expires})`),
     [
       `${r.read} files read on ${r.on}, ${r.findings.length} finding(s), ${r.unmeasured.length} not measured`,
       ...(r.allowed.length ? [`allowed, not read: ${some(r.allowed, 'images')}`] : []),
       ...(r.leftOut.length ? [`outside the scope, not read: ${some(r.leftOut, 'that git ignores')}`] : []),
+      ...(r.excused.length ? [`excused by hand: ${r.excused.length}`] : []),
     ].join('; '),
   ];
 }
