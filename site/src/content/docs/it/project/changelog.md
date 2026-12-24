@@ -37,7 +37,7 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
 
 ### Fixed
 
-- **The EU pack says whom each AI Act, NIS2, DORA, Cyber Resilience Act and accessibility control binds, from when, with which exceptions and in which article** (#357); a duty that does not apply yet is no longer worded as a present gap. Software read the official texts on 2026-12-24, not a lawyer: every `unverifiedCitation` flag stays.
+- **The EU pack says whom each AI Act, NIS2, DORA, Cyber Resilience Act and accessibility control binds, from when, with which exceptions and in which article** (#357); a duty that does not apply yet is no longer worded as a present gap. Software read the cited articles in the official texts on 2026-12-24, so 17 controls lose `unverifiedCitation`; `eu-en301549-conformance` keeps it. Not legal advice.
 - **`foundry-ops` deployment templates no longer drop a waiting deployment or need a paid plan
   silently** (#302). Deploy and publish groups set `queue: max`; `ATTESTATIONS` says what a
   private repository can attest, and without it provenance is reported as NOT PROVEN; where no
