@@ -1,0 +1,111 @@
+#!/usr/bin/env bash
+# What can be learnt of the Windows app without Windows. container.sh runs it in a container with Wine, on what is
+# committed. WINE IS NOT WINDOWS: every result below is to be read so, and none of it says that the app works on
+# Windows. Each step has its own result, and a later step is tried when an earlier one goes wrong.
+#
+# Exit 0: all as expected. 1: something is wrong. 2: something could not be measured.
+# shellcheck disable=SC2329 # the functions are run by `step`
+set -uo pipefail
+cd "$(dirname "$0")/../.."
+APP_DIR=$PWD
+PROOF=${PROOF_TO:-$APP_DIR/out/proof}
+mkdir -p "$PROOF"
+
+unmeasured() { echo "could not measure: $1" >&2; exit 2; }
+command -v wine > /dev/null || command -v /opt/wine-stable/bin/wine > /dev/null || unmeasured 'there is no Wine here: use container.sh'
+[ "$(id -u)" -ne 0 ] || unmeasured 'run it as a person, not as root'
+
+results=()
+status=0
+# A step ends with 0 (ok), 1 (wrong) or 2 (could not measure); anything else is read as not measured.
+step() {
+  local name=$1 code word; shift
+  echo; echo "== $name"
+  ( "$@" ) 2>&1 | tee "$PROOF/${name%% *}.log"; code=${PIPESTATUS[0]}
+  case $code in
+    0) word=ok ;;
+    1) word=wrong; status=1 ;;
+    *) word='could not measure'; [ "$status" -eq 1 ] || status=2 ;;
+  esac
+  results+=("$word: $name (exit $code)")
+}
+
+
+build() {
+  timeout 600 npm ci --ignore-scripts --no-audit --no-fund || return 2
+  timeout 600 npm run package -- --platform=win32 --arch=x64 || return 2
+}
+package_and_inspect() {
+  build || return 2
+  # The archive that container.sh sends has no history: this one says which files were committed.
+  (cd .. && git init -q && git add -A) || return 2
+  timeout 300 node scripts/windows/inspect.mjs
+}
+
+unit_tests() {
+  local copy=$HOME/win-tree control=$PROOF/tap-linux under=$PROOF/tap-wine file name
+  rm -rf "$copy" "$control" "$under"; mkdir -p "$copy" "$control" "$under"
+  (cd .. && tar -c --exclude=./desktop/node_modules --exclude=./desktop/out --exclude=./.git .) | tar -x -C "$copy" || return 2
+  # The same locked packages, with the native parts for Windows.
+  (cd "$copy/desktop" && timeout 600 npm ci --ignore-scripts --no-audit --no-fund --os=win32 --cpu=x64) || return 2
+  for file in test/unit/*.test.mjs; do
+    name=$(basename "$file" .test.mjs)
+    timeout 180 node --test --test-reporter=tap "$file" < /dev/null > "$control/$name.tap" 2>&1
+    (cd "$copy/desktop" && timeout -k 10 240 wine /opt/node-win/node.exe --test --test-reporter=tap "$file" < /dev/null > "$under/$name.tap" 2> "$under/$name.err")
+    echo "ran $name"
+  done
+  wineserver -k 2> /dev/null
+  node scripts/windows/units.mjs "$control" "$under"
+}
+
+probes() {
+  local dir; dir=$(mktemp -d)
+  cp scripts/windows/probe.mjs "$dir/"
+  (cd "$dir" && timeout -k 10 120 wine /opt/node-win/node.exe probe.mjs < /dev/null) || return 2
+}
+
+# Runs inside the virtual display. It never adds a switch beyond the app's own --self-check: the app refuses others.
+see_the_app() {
+  local out=$APP_DIR/out/Emberdoor-win32-x64 code pid seen='' name
+  name=$(node --input-type=module -e "import { APP } from './src/core/identity.mjs'; console.log(APP.file)") || return 2
+  out=$APP_DIR/out/$name-win32-x64
+  [ -f "$out/$name.exe" ] || { echo 'there is no package to start'; return 2; }
+  export WINEDEBUG=err+all,fixme-all ELECTRON_ENABLE_LOGGING=1
+  (cd "$out" && timeout -k 10 240 wine "./$name.exe" --self-check < /dev/null > "$PROOF/self-check.txt" 2>&1); code=$?
+  echo "--self-check ended with exit $code. The last lines it wrote:"; tail -n 25 "$PROOF/self-check.txt"
+  wineserver -k 2> /dev/null; sleep 3
+
+  (cd "$out" && exec timeout -k 10 200 wine "./$name.exe" < /dev/null > "$PROOF/start.txt" 2>&1) & pid=$!
+  for _ in $(seq 90); do
+    seen=$(xwininfo -root -tree | grep -F -- "$name\"" | head -1)
+    case $seen in *"- $name\""*) break ;; esac
+    kill -0 "$pid" 2> /dev/null || break
+    sleep 2
+  done
+  sleep 10
+  echo "window: ${seen:-none}"
+  import -window root "$PROOF/window.png" && echo "picture of the virtual display: window.png"
+  echo 'started without arguments, it wrote at the end:'; tail -n 25 "$PROOF/start.txt"
+  wineserver -k 2> /dev/null; wait "$pid" 2> /dev/null
+  # Only the app's own self-check says that the page was shown. Anything else did not measure the app.
+  [ "$code" -eq 0 ] && return 0
+  return 2
+}
+start_app() { timeout -k 10 600 xvfb-run --auto-servernum --server-args='-screen 0 1280x900x24' "$APP_DIR/scripts/windows/check.sh" --see; }
+
+if [ "${1:-}" = --see ]; then see_the_app; exit; fi
+
+if [ ! -f "${WINEPREFIX:-$HOME/.wine}/system.reg" ]; then
+  timeout 300 wineboot -i < /dev/null > "$PROOF/wineboot.log" 2>&1 || unmeasured 'Wine did not make its folder'
+  wineserver -w
+fi
+echo "$(wine --version), on $(uname -m), Windows Node $(timeout 60 wine /opt/node-win/node.exe -p 'process.version + " " + process.platform + " " + require("os").release()' < /dev/null | tr -d '\r')"
+
+step '1 the unsigned win32-x64 package, built and inspected without running it' package_and_inspect
+step '2 the unit tests with Node for Windows under Wine' unit_tests
+step '2b small programs without our code, for what Wine itself does' probes
+step '3 the packaged app, started under Wine on a virtual display' start_app
+
+echo; echo 'Under Wine, which is not Windows:'
+printf '  %s\n' "${results[@]}"
+exit "$status"
