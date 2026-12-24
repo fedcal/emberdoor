@@ -66,7 +66,8 @@ Scarichi tu due elenchi pubblici e registri ogni copia, con l'ultimo giorno in c
 
 Conta la data scritta dentro ogni elenco, non il giorno in cui l'hai scaricato. Un elenco più vecchio di 7 giorni dà il
 codice 2, qualunque ultimo giorno tu abbia registrato. Cambi il limite con `maxKevAgeDays` e `maxEpssAgeDays` sotto
-`security.vulnerabilityLists`; la risposta stampa il limite in uso.
+`security.vulnerabilityLists`; la risposta stampa il limite in uso. Quando CISA non pubblica nulla
+per più di 7 giorni, anche una copia scaricata oggi dà 2: alza il limite se lo accetti.
 
 ```bash
 node "${CLAUDE_PLUGIN_ROOT}/scripts/triage-vulnerabilities.mjs"
@@ -122,7 +123,8 @@ Scegli due valori sotto `security.incidents` nella configurazione del progetto, 
 
 Un termine si conta dal momento stesso, nel fuso orario della regola: scrivere lo stesso momento in UTC o nella tua ora dà
 la stessa scadenza. Un mese senza un fuso orario noto prende il primo giorno in cui può cadere. Ogni invio chiude solo un
-obbligo del suo tipo. Un invio con una data precedente al momento da cui si conta, o di oltre un anno dopo, dà il codice 2.
+obbligo del suo tipo. Un invio con una data precedente al momento da cui si conta, o di oltre 300 giorni dopo, dà il codice 2.
+Lo stesso vale per un `dueBy` di oltre 300 giorni dopo che qualcuno ha saputo: l'errore più probabile è l'anno sbagliato.
 
 Il controllo calcola e non decide mai. Se un termine vale lo giudica una persona, con un avvocato quando serve. Le leggi
 nazionali non sono state lette: un altro momento, fissato da una legge, un contratto o un assicuratore, va in `dueBy` con
@@ -158,7 +160,7 @@ Un test è coperto solo se vale tutto questo:
 
 - il permesso è in vigore e non è stato ritirato, qui o in un'altra riga per lo stesso documento. Un ritiro senza
   `sha256` ritira ogni riga di quel file;
-- la sua finestra non è finita e l'intero test sta dentro la finestra, i giorni e gli orari consentiti del luogo;
+- la sua finestra dura al massimo 366 giorni (una più lunga dà il codice 2), non è finita e l'intero test sta dentro la finestra, i giorni e gli orari consentiti del luogo;
 - il file firmato esiste e ha lo `sha256` registrato;
 - l'attività è una di quelle che il documento nomina;
 - ogni bersaglio sta dentro qualcosa scritto nel perimetro e non tocca nulla di ciò che ne è escluso;
@@ -183,9 +185,17 @@ esempio `shop.example.com = 192.0.2.3`, con chi l'ha data. Le risposte vengono s
 macchina esclusa resta esclusa anche sotto gli altri suoi nomi e indirizzi. Due nomi diversi contano come due sistemi, con
 una nota: chiedi al responsabile quando potrebbero essere la stessa macchina.
 
-Un'esclusione vince ovunque sia scritta: anche in un'altra riga dello stesso documento, e anche un nome completo o un
-indirizzo dentro le parole di `prohibited`. Un nome di una sola parola lì non viene riconosciuto: scrivilo in
-`outOfScope`. L'ora è quella del tuo computer e non c'è un'opzione per giudicare in un altro momento.
+Un'esclusione vince ovunque sia scritta, anche in un'altra riga dello stesso documento. Le parole di `prohibited` possono
+rifiutare un bersaglio e non ne approvano mai uno:
+
+- un bersaglio nominato lì è rifiutato;
+- ogni altro sistema, intervallo, modello di nome o percorso nominato lì dà il codice 2, a meno che sia anche in
+  `outOfScope` e la frase si legga in un solo modo. "198.51.100.5 to 198.51.100.9" non lo fa: scrivi un intervallo come
+  blocchi in `outOfScope`;
+- un nome di una sola parola o una descrizione, come "il server di staging" o "i primi otto indirizzi", non vengono riconosciuti. La frase la legge una persona, e viene
+  stampata con ogni risposta pulita.
+
+L'ora è quella del tuo computer e non c'è un'opzione per giudicare in un altro momento.
 
 Il controllo parte quando lo chiami tu o la skill. Non ferma un comando che qualcuno scrive senza passare di qui. Non dice
 che la firma è autentica, che chi ha firmato ne aveva il diritto o che un test è lecito: il documento lo legge una

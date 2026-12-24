@@ -6,13 +6,14 @@
  *   parseTarget(text, ip)       { kind: 'net'|'host'|'url', ... } or { unclear: why }
  *   parseExclusion(text, ip)    the same, or { kind: 'path' }; it must begin with host:, address:, range: or path:
  *   covers(scope, target, ip)   the whole target is inside this scope entry
- *   systemsIn(sentence)         the names and addresses written in a sentence
  *   judgeTargets({ inScope, outOfScope, prohibited, targets, addresses, activity }, ip)   { reasons, notes }
  *
  * `addresses` is the owner's reply: "name = every address it has". `ip` holds parseCidr, cidrContains and cidrOverlaps.
  */
 
-const EMBEDDED = ['::ffff:0:0/96', '64:ff9b::/96', '64:ff9b:1::/48', '2002::/16', '2001::/32']; // version 6 forms that hold an IPv4 address
+import { namesSystems, readOneWay, systemsIn } from './words.mjs';
+
+const EMBEDDED =['::ffff:0:0/96', '64:ff9b::/96', '64:ff9b:1::/48', '2002::/16', '2001::/32']; // version 6 forms that hold an IPv4 address
 const HOST = /^(?=.{1,253}$)[a-z0-9_]([a-z0-9_-]{0,61}[a-z0-9_])?(\.[a-z0-9_]([a-z0-9_-]{0,61}[a-z0-9_])?)*$/;
 const LAST_LABEL = /^([a-z]{2,63}|xn--[a-z0-9-]+)$/;
 const WEB = /^https?:\/\/(\[[0-9a-f:.]+\]|[^/?#:@[\]]+)(:\d{1,5})?(?=[/?#]|$)/i;
@@ -134,7 +135,7 @@ const toldAbout = (at, replies, ip) => replies.some(({ of }) => of.kind === at.k
 function joinedTo(at, { replies, below }, ip) {
   const starts = (m) => samePlace(m, at, ip) || (below && at.kind === 'host' && m.kind === 'host' && m.host.endsWith(`.${at.host}`));
   let found = [at];
-  let left = replies.map((r) => [r.of, ...r.nets]);
+  let left = replies.filter((r) => r.nets.length).map((r) => [r.of, ...r.nets]); // "= none" joins nothing
   for (;;) {
     const next = left.filter((members) => members.some((m) => starts(m) || found.some((f) => samePlace(m, f, ip))));
     if (!next.length) return found;
@@ -163,26 +164,38 @@ function relation(exclusion, target, { replies, activity }, ip) {
   return a.kind === 'net' && b.kind === 'net' && a.version !== b.version && !xTold && !yTold ? 'unknown' : 'no';
 }
 
-/** What looks like a web address, an address of version 4, one of version 6, and a full name in any alphabet. */
-const SYSTEMS = [/:\/\//, /\d+\.\d+\.\d+/, /[0-9a-f]*::|([0-9a-f]+:){3}/i, /^[\p{L}\p{N}_*-]+(\.[\p{L}\p{N}_*-]+)*\.(\p{L}{2,}|xn--[a-z0-9-]+|\*)([:/]|$)/iu];
-
-/**
- * The systems named in a sentence, for the limits an owner writes in words. A person reads the rest of the sentence:
- * here a name that is written is a name excluded, and what looks like a system and cannot be read is a doubt.
- */
-export function systemsIn(sentence) {
-  return String(sentence).split(/[\s,;"'<>(){}|=`\u00ab\u00bb\u2018-\u201f]+/).map((w) => w.replace(/^(?!::)[^\p{L}\p{N}_*[]+|[^\p{L}\p{N}_*\]/]+$/gu, ''))
-    .filter((w) => !/^[^/]*@/.test(w) && SYSTEMS.some((like) => like.test(w)));
+/** The whole of a system named in words lies inside one written exclusion. */
+function insideExclusion(exclusion, named, ip) {
+  if (exclusion.kind === 'path') return named.kind === 'url' && under(loose(named.path), loose(exclusion.path));
+  if (exclusion.kind === 'url') return named.kind === 'url' && named.origin === exclusion.origin && under(loose(named.path), loose(exclusion.path));
+  const at = placeOf(named);
+  if (exclusion.kind === 'net') return at.kind === 'net' && truth(ip.cidrContains(exclusion.net, at.net));
+  return at.kind === 'host' && (at.host === exclusion.host || at.host.endsWith(`.${exclusion.host}`));
 }
 
-function judgeTarget(t, { scope, excluded, ...more }, ip) {
+/**
+ * A limit written in words can refuse a target and never clears one: `named` are the systems it can read, `doubt` says
+ * why the sentence settles nothing, or is null when all of it is read in one way and written as an exclusion too.
+ */
+function readWords(sentence, excluded, ip) {
+  if (!namesSystems(sentence)) return { named: [], doubt: null };
+  const all = systemsIn(sentence).map((text) => ({ text, words: true, ...parseTarget(text, ip) }));
+  const named = all.filter((n) => !n.unclear);
+  const missing = named.find((n) => !excluded.some((x) => insideExclusion(x, n, ip)));
+  const certain = all.length === named.length && readOneWay(sentence, (w) => !parseTarget(w, ip).unclear);
+  const why = certain ? missing && `${missing.text} is not written in outOfScope` : 'it speaks of systems and can be read in more than one way, for example as a range';
+  return { named, doubt: why ? `prohibited says ${JSON.stringify(sentence)}: ${why}. Write each system in outOfScope, a range as blocks, and leave it out of these words` : null };
+}
+
+function judgeTarget(t, { scope, excluded, doubts, ...more }, ip) {
   const against = excluded.map((x) => ({ x, is: relation(x, t, more, ip) }));
   const hit = against.find((r) => r.is === 'yes');
   if (hit) return [{ rule: 'target-excluded', message: `${t.text} touches ${hit.x.text}, which is out of scope` }];
   if (!scope.some((s) => covers(s, t, ip))) return [{ rule: 'target-not-in-scope', message: `${t.text} is not inside anything written in scope` }];
-  return against.filter((r) => r.is === 'unknown').map(({ x }) => ({
+  // A system named in words is either a doubt already or inside a written exclusion, which asks this question itself.
+  return [...doubts.map((message) => ({ rule: 'scope-not-clear', message })), ...against.filter((r) => r.is === 'unknown' && !r.x.words).map(({ x }) => ({
     rule: 'same-machine-not-known', message: `${t.text} may be the same machine as ${x.text}, which is out of scope: a name and an address, or two kinds of address, cannot be compared. Ask the owner and record the reply in addresses`,
-  }));
+  }))];
 }
 
 export function judgeTargets({ inScope, outOfScope = [], prohibited = [], targets, addresses = [], activity = null }, ip) {
@@ -194,13 +207,13 @@ export function judgeTargets({ inScope, outOfScope = [], prohibited = [], target
     return why ? [] : [{ text, ...t }];
   });
   const scope = read(inScope, parseTarget, 'scope-not-clear', 'in scope,');
-  const excluded = [
-    ...read(outOfScope, parseExclusion, 'scope-not-clear', 'out of scope,'),
-    ...read(prohibited.flatMap(systemsIn), parseTarget, 'scope-not-clear', 'in the words of what is prohibited,'),
-  ];
+  const written = read(outOfScope, parseExclusion, 'scope-not-clear', 'out of scope,');
+  const words = prohibited.map((sentence) => readWords(sentence, written, ip));
+  const excluded = [...written, ...words.flatMap((w) => w.named)];
+  const doubts = words.map((w) => w.doubt).filter(Boolean);
   const replies = read(addresses, parseReply, 'scope-not-clear', 'addresses,');
   const wanted = read(targets, parseTarget, 'target-not-clear', 'target');
-  reasons.push(...wanted.flatMap((t) => judgeTarget(t, { scope, excluded, replies, activity }, ip)));
+  reasons.push(...wanted.flatMap((t) => judgeTarget(t, { scope, excluded, doubts, replies, activity }, ip)));
   const names = (list) => list.some((x) => placeOf(x).kind === 'host');
   const notes = [];
   if (!outOfScope.length) notes.push('Nothing is written as out of scope. Ask the owner whether that is right.');

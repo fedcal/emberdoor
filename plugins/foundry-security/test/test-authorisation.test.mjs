@@ -11,7 +11,8 @@ import { fileURLToPath } from 'node:url';
 import * as ip from '../../foundry-core/lib/parse/index.mjs';
 import { kernelPlaces, loadKernel } from '../lib/kernel.mjs';
 import { judge as judgeOne } from '../lib/authorisation.mjs';
-import { judgeTargets, parseTarget, systemsIn } from '../lib/targets.mjs';
+import { judgeTargets, parseTarget } from '../lib/targets.mjs';
+import { systemsIn } from '../lib/words.mjs';
 import { run } from '../scripts/check-test-authorisation.mjs';
 
 const PLUGIN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -196,8 +197,72 @@ test('an exclusion written in another row of the same document, or in words, win
   await unsure('scope-not-clear', { auths: [extra(['the catalogue']), auth()] });
   const words = (prohibited) => ({ auths: [auth({ prohibited })] });
   for (const text of ['Never touch staging.example.com.', 'Not (https://staging.example.com/shop/catalogue), please', 'leave 192.0.2.3 alone', 'not staging.example.com\u2019s pages', 'not \u00abstaging.example.com\u00bb', 'host=staging.example.com|other']) await refused('target-excluded', words(text));
-  for (const text of ['Never touch 192.0.2.1-20', 'not staging.example.*', 'not http://3221225985/']) await unsure('scope-not-clear', words(text));
-  for (const text of ['No more than 2.5 requests per second, before 18:00.', 'Ask ada@example.com first', 'Not www.example.org']) assert.equal((await check(words(text))).code, 0, text);
+  for (const text of ['Never touch 192.0.2.1-20', 'not staging.example.*', 'not http://3221225985/', 'Ask ada@example.com first', 'Not www.example.org']) await unsure('scope-not-clear', words(text));
+  assert.equal((await check(words('No more than 2.5 requests per second, before 18:00, in at most 3 sittings.'))).code, 0);
+});
+
+const BLOCK = ['198.51.100.0/24'];
+/** What the words of `prohibited` do to a target in the middle of a block, beside these exclusions. */
+const inWords = (prohibited, outOfScope = [], target = '198.51.100.7', inScope = BLOCK, addresses = []) => judgeTargets({ inScope, outOfScope, prohibited: [prohibited], targets: [target], addresses }, ip).reasons.map((r) => r.rule);
+const ANSWERED = ['198.51.100.0/24 = none'];
+
+test('a range, a block or a pattern written in words is never read as its ends', async () => {
+  const spellings = [
+    '198.51.100.5 - 198.51.100.9', '198.51.100.5-198.51.100.9', '198.51.100.5 \u2010 198.51.100.9', '198.51.100.5 \u2011 198.51.100.9', '198.51.100.5 \u2013 198.51.100.9', '198.51.100.5\u2013198.51.100.9',
+    '198.51.100.5 \u2014 198.51.100.9', '198.51.100.5 \u2212 198.51.100.9', '198.51.100.5 ~ 198.51.100.9', '198.51.100.5 -> 198.51.100.9', '198.51.100.5->198.51.100.9', '198.51.100.5 \u2192 198.51.100.9',
+    '198.51.100.5 .. 198.51.100.9', '198.51.100.5 ... 198.51.100.9', '198.51.100.5... 198.51.100.9', '198.51.100.5 \u2026 198.51.100.9', '198.51.100.5 : 198.51.100.9', '198.51.100.5: 198.51.100.9', '198.51.100.5=198.51.100.9',
+    '198.51.100.5 to 198.51.100.9', 'from 198.51.100.5 to 198.51.100.9', 'from 198.51.100.5, to 198.51.100.9', 'between 198.51.100.5 and 198.51.100.9', '198.51.100.5 through 198.51.100.9', '198.51.100.5 a 198.51.100.9',
+    'da 198.51.100.5 a 198.51.100.9', 'dal 198.51.100.5 al 198.51.100.9', 'tra 198.51.100.5 e 198.51.100.9', 'von 198.51.100.5 bis 198.51.100.9', 'de 198.51.100.5 \u00e0 198.51.100.9',
+    '198.51.100.5 198.51.100.9', '198.51.100.5\n198.51.100.9', '198.51.100.5 & 198.51.100.9', '198.51.100.5/198.51.100.9', '198.51.100.5 , 198.51.100.9', // a dash can be lost in copying
+    '198.51.100.5\nto\n198.51.100.9', '198.51.100.5 to 9', '198.51.100.5 and .7', '198.51.100.5, .7', '198.51.100.5, 7', '198.51.100.5, and the next ten', '198.51.100.5. And the next ten.', '198.51.100.5 and above', '198.51.100.5+',
+    '198.51.100.0 / 28', '198.51.100.0 /28', '198.51.100.0/ 28', '198.51.100.0 slash 28', '198.51.100.0 with mask 255.255.255.240', '198.51.100.0 255.255.255.240', 'the block 198.51.100.0', '198.51.100.0/28-ish',
+    '198.51.100.*', '198.51.100.x', '198.51.100.#', '198.51.100.0-255', '198.51.100.[5-9]', '198.51.100', '198.51.100.', '198.51.*.*', '198.51.x.x', '198.x.x.x', 'the .7 machine', '192.168 network', '10/8',
+    '\uff11\uff19\uff18.51.100.5 - \uff11\uff19\uff18.51.100.9', '198\u300251\u3002100\u3002200 or so', '198.51.\u00ad100.200 up', '198 . 51 . 100 . 7', '198[.]51[.]100[.]7', '0xC6336407', '3325256711', 'hxxp://198.51.100.200',
+    '2001:db8::5 - 2001:db8::9', '2001:db8::5 to 2001:db8::9', '2001:db8::5 to ::9', '2001:db8:0:0:0:0:0:5 and up', '2001:db8:: / 64', '2001:db8::*', 'the 2001:db8 prefix', '[2001:db8::5]-[2001:db8::9]',
+    '*.example.org', 'www*.example.org', 'www?.example.org', 'www[1-9].example.org', 'web*', '*web*', 'www1.example.org - www9.example.org', 'www1.example.org to www9.example.org', 'any host of example.org',
+    'shop[.]example[.]org', 'shop(dot)example(dot)org', 'shop dot example dot org', 'example.org/admin', 'Keep away from /payments', 'root@pay.example.org',
+  ];
+  for (const text of spellings) {
+    for (const sentence of [text, `Do not touch ${text}.`]) {
+      assert.deepEqual(inWords(sentence), ['scope-not-clear'], sentence);
+      // The two ends written as exclusions say nothing of what lies between them.
+      assert.deepEqual(inWords(sentence, ['address:198.51.100.5', 'address:198.51.100.9', 'address:198.51.100.0', 'address:2001:db8::5', 'address:2001:db8::9'], undefined, undefined, ANSWERED), ['scope-not-clear'], `${sentence}, with its ends excluded`);
+    }
+  }
+  for (const text of ['www1.example.org - www9.example.org', 'www1.example.org to www9.example.org', 'www1.example.org ... www9.example.org']) {
+    assert.deepEqual(inWords(text, ['host:www1.example.org', 'host:www9.example.org'], 'www5.example.org', ['www5.example.org']), ['scope-not-clear'], text);
+  }
+  const whole = { auths: [auth({ inScope: BLOCK, prohibited: 'Do not touch 198.51.100.5 - 198.51.100.9.' })], tests: [planned({ activity: 'network-scanning', targets: ['198.51.100.7'] })] };
+  assert.equal((await unsure('scope-not-clear', whole)).report.results[0].covered, false);
+});
+
+test('a block with no other address does not make its machines one machine', () => {
+  const at = (target) => judgeTargets({ inScope: BLOCK, outOfScope: ['address:198.51.100.5'], targets: [target], addresses: ANSWERED }, ip).reasons.map((r) => r.rule);
+  assert.deepEqual([at('198.51.100.7'), at('198.51.100.5')], [[], ['target-excluded']]);
+});
+
+test('words settle nothing alone: what they name must be in outOfScope too, and be read in one way', () => {
+  assert.deepEqual(inWords('Do not touch 198.51.100.200.'), ['scope-not-clear']);
+  assert.deepEqual(inWords('Do not touch 198.51.100.200.', ['address:198.51.100.200']), []);
+  assert.deepEqual(inWords('Do not touch 198.51.100.200, 198.51.100.201 or pay.example.org.', ['range:198.51.100.200/31', 'host:example.org']), ['same-machine-not-known'], 'only the usual question about a name and an address');
+  assert.deepEqual(inWords('Do not touch 198.51.100.200, 198.51.100.202.', ['address:198.51.100.200']), ['scope-not-clear'], 'one of the two is missing');
+  assert.deepEqual(inWords('Do not touch 198.51.100.192/28.', ['address:198.51.100.192']), ['scope-not-clear'], 'only a part of it');
+  assert.deepEqual(inWords('Non toccare mai gli host 198.51.100.200 e 198.51.100.201', ['range:198.51.100.200/31']), []);
+  const web = (words, out) => inWords(words, out, 'https://www.example.org/shop', ['www.example.org']);
+  for (const out of ['path:/admin', 'path:https://www.example.org/admin']) assert.deepEqual(web('Never https://www.example.org/admin/users.', [out]), [], out);
+  for (const out of ['path:/adm', 'path:https://pay.example.org/admin']) assert.deepEqual(web('Never https://www.example.org/admin/users.', [out]), ['scope-not-clear'], out);
+  assert.deepEqual(web('Never pay.example.org.', ['host:pay.example.org']), []);
+  // A certain hit is a refusal, also when the words around it cannot be read.
+  for (const text of ['198.51.100.7 - 198.51.100.9', 'the block 198.51.100.0/28', 'nothing except 198.51.100.7']) assert.deepEqual(inWords(text), ['target-excluded'], text);
+});
+
+test('a permission lasts at most 366 days, and a longer one is a doubt', async () => {
+  const lasting = (validTo) => ({ auths: [auth({ validFrom: '2027-01-11T08:00:00Z', validTo })] });
+  assert.equal((await check(lasting('2028-01-12T08:00:00Z'))).code, 0);
+  for (const validTo of ['2028-01-12T08:00:01Z', '2097-01-15T17:00:00Z']) {
+    const r = await unsure('permission-too-long', lasting(validTo));
+    assert.match(r.report.results[0].reasons[0].message, /366 days/);
+  }
 });
 
 test('a sentence gives up every name and address in it, and no ordinary word', () => {
@@ -398,7 +463,8 @@ test('the program answers with its exit code, says what it does not say, and has
   assert.match(none.stdout, /a person reads the signed document/);
   assert.match(none.stdout, /Notice: /);
   for (const option of ['--on', '--at', '--now']) assert.equal(spawn(['--root', project(), option, '2027-01-12']).status, 2, option);
-  const wide = auth({ signedOn: '2020-01-01', validFrom: '2020-01-02T00:00:00Z', validTo: '2099-01-01T00:00:00Z', allowedHours: '00:00-24:00', allowedDays: ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'], emergencyReach: 'one\nline' });
+  const [validFrom, validTo] = [-30, 30].map((d) => new Date(Date.now() + d * 86_400_000).toISOString());
+  const wide = auth({ signedOn: '2020-01-01', validFrom, validTo, allowedHours: '00:00-24:00', allowedDays: ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'], emergencyReach: 'one\nline' });
   const [startsAt, endsAt] = [1, 2].map((h) => new Date(Date.now() + h * 3_600_000).toISOString());
   const yes = spawn(['--root', project({ auths: [wide], tests: [planned({ startsAt, endsAt })] })]);
   assert.equal(yes.status, 0, yes.stdout + yes.stderr);

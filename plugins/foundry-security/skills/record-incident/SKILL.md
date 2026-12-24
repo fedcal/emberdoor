@@ -90,7 +90,8 @@ silence a finding. A changed file (`evidence-changed`) is told to the person who
 
 ## 6. When it is over
 
-A person closes it, with name and hour. A final report can be counted from that hour, so run the check again. Then `/foundry-quality:postmortem` holds the review, and its file goes in
+A person closes it, with name and hour. `closedAt` is when the handling ended, not the day the record was put in order:
+a final report can be counted from it, so run the check again. Then `/foundry-quality:postmortem` holds the review, and its file goes in
 `review`. Dates that remain, such as a final report, also go in the `obligations` calendar.
 
 Finish with the sentences the check prints about what it does not say.

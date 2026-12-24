@@ -127,7 +127,7 @@
     },
     "prohibited": {
       "type": "text",
-      "about": "What the document forbids in words, for example no test that can stop a service."
+      "about": "What the document forbids in words, for example no test that can stop a service. Systems, ranges and paths go in outOfScope: named only here they give a doubt, never a clean answer."
     },
     "haltingCriteria": {
       "type": "text",

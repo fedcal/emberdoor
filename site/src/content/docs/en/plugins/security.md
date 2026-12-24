@@ -63,7 +63,8 @@ You download two public lists and record each copy, with the last day you trust 
 
 The date written inside each list counts, not the day you downloaded it. A list older than 7 days gives exit 2, whatever
 last day you recorded. Change the limit with `maxKevAgeDays` and `maxEpssAgeDays` under `security.vulnerabilityLists`;
-the answer prints the limit in use.
+the answer prints the limit in use. When CISA publishes nothing for more than 7 days, a copy downloaded today gives 2 as
+well: raise the limit if you accept that.
 
 ```bash
 node "${CLAUDE_PLUGIN_ROOT}/scripts/triage-vulnerabilities.mjs"
@@ -119,7 +120,8 @@ Choose two values under `security.incidents` in your project configuration, neit
 
 A period is counted from the moment itself, in the time zone of the rule: writing the same moment in UTC or in your own
 time gives the same deadline. A month with no known time zone takes the earliest day it can fall on. Each notice closes
-only its own kind. One dated before the moment it counts from, or more than a year after it, gives exit 2.
+only its own kind. One dated before the moment it counts from, or more than 300 days after it, gives exit 2. The same
+holds for a `dueBy` more than 300 days after somebody knew: a wrong year is the likeliest slip.
 
 The check computes and never rules. Whether a period applies is judged by a person, with a lawyer where needed. National
 law was not read: another moment, from a law, a contract or an insurer, goes in `dueBy` with its source.
@@ -154,7 +156,7 @@ A test is covered only when all of this holds:
 
 - the permission is in force and was not withdrawn, here or in another row for the same document. A withdrawal with no
   `sha256` withdraws every row of that file;
-- its window is not over, and the whole test is inside the window, the allowed days and the allowed hours of the place;
+- its window is at most 366 days long (a longer one gives exit 2), is not over, and the whole test is inside the window, the allowed days and the allowed hours of the place;
 - the signed file is there and has the recorded `sha256`;
 - the activity is one the document names;
 - every target is inside something written in scope and touches nothing written out of scope;
@@ -179,9 +181,16 @@ version 6, the check answers 2 until the owner's reply is recorded in `addresses
 excluded under its other names and addresses. Two different names are taken as two systems, with a note: ask the owner
 when they may be one machine.
 
-An exclusion wins wherever it is written: also in another row of the same document, and also a full name or an address
-inside the words of `prohibited`. A one-word name there is not recognised, so write it in `outOfScope`. The time is that
-of your computer, and there is no option to judge at another time.
+An exclusion wins wherever it is written, also in another row of the same document. The words of `prohibited` can refuse a
+target and never clear one:
+
+- a target named there is refused;
+- any other system, range, pattern or path named there gives exit 2, unless it is also in `outOfScope` and the sentence
+  can be read in one way only. "198.51.100.5 to 198.51.100.9" cannot: write a range as blocks in `outOfScope`;
+- a name of one word or a description, such as "the staging server" or "the first eight addresses", is not recognised. A person reads the sentence, which is printed with
+  every clean answer.
+
+The time is that of your computer, and there is no option to judge at another time.
 
 The check runs when you or the skill call it. It does not stop a command somebody types without it. It does not say that
 the signature is genuine, that the signer had the right to sign, or that a test is lawful: a person reads the document,

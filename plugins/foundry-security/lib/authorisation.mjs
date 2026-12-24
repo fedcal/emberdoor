@@ -16,7 +16,7 @@ import path from 'node:path';
 import { judgeTargets } from './targets.mjs';
 import { isZone } from './zones.mjs';
 
-export const UNCLEAR = new Set(['scope-not-clear', 'target-not-clear', 'same-machine-not-known', 'hours-not-clear', 'time-zone-not-clear', 'authorisation-ambiguous', 'withdrawal-not-clear']);
+export const UNCLEAR = new Set(['scope-not-clear', 'target-not-clear', 'same-machine-not-known', 'hours-not-clear', 'time-zone-not-clear', 'authorisation-ambiguous', 'withdrawal-not-clear', 'permission-too-long']);
 const EMPTY_FILE = crypto.createHash('sha256').update('').digest('hex');
 
 const MINUTE = 60_000;
@@ -54,9 +54,15 @@ function hoursProblem(a, start, end) {
   return { rule: 'outside-allowed-hours', message: `part of it falls outside ${a.allowedHours} (${a.timeZone}) on ${a.allowedDays.join(', ')}` };
 }
 
+/** Ours and not of any law: no permission for a test needs longer, and a year typed wrongly shows here. */
+const MAX_PERMISSION_DAYS = 366;
+
 function windowProblems(a, { start, end, now }, instant) {
   const [from, to] = [instant(a.validFrom), instant(a.validTo)];
   const out = [];
+  if (to - from > MAX_PERMISSION_DAYS * 24 * 60 * MINUTE) {
+    out.push({ rule: 'permission-too-long', message: `the permission runs from ${a.validFrom} to ${a.validTo}, longer than ${MAX_PERMISSION_DAYS} days: check the year in the signed document, or ask for a shorter permission` });
+  }
   if (now > to) out.push({ rule: 'authorisation-expired', message: `the permission ended at ${a.validTo}` });
   if (start < from || end > to) out.push({ rule: 'outside-window', message: `the permission holds from ${a.validFrom} to ${a.validTo}` });
   if (now >= end) out.push({ rule: 'test-time-passed', message: 'the planned time is over: plan it again' });

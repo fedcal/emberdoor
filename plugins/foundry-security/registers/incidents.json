@@ -83,7 +83,7 @@
     },
     "closedAt": {
       "type": "time",
-      "about": "When the handling ended. A final report can be counted from this moment.",
+      "about": "When the handling ended, not the day the record was put in order. A final report can be counted from this moment.",
       "notFuture": true
     },
     "closedBy": {

@@ -1,7 +1,7 @@
 {
-  "_comment": "Periods for telling somebody about an incident, each copied from the page in its source on the day in checkedOn. Data, not advice: whether a rule applies is judged by a person. National law may set another period: the incident-notices register takes it in dueBy with its own source. A null period means the text gives no number. plausibleDays is ours and not of any law: a notice dated before its start, or more days after it than this, is taken for a slip of the pen and answers could-not-measure.",
+  "_comment": "Periods for telling somebody about an incident, each copied from the page in its source on the day in checkedOn. Data, not advice: whether a rule applies is judged by a person. National law may set another period: the incident-notices register takes it in dueBy with its own source. A null period means the text gives no number. plausibleDays is ours and not of any law: a notice dated before its start, or more days after it than this, is taken for a slip of the pen and answers could-not-measure. It stays below a year, because the likeliest slip is exactly one year.",
   "reviewBy": "2027-06-24",
-  "plausibleDays": 366,
+  "plausibleDays": 300,
   "regimes": [
     {
       "id": "gdpr",

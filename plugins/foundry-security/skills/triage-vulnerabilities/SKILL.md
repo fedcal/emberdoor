@@ -37,7 +37,8 @@ with the day of the download and the last day the user wants to trust each copy.
 example is expired on purpose: never keep its days, ask for a fresh copy.
 
 The date inside each list decides its age. Above 7 days, or the user's own limit in `security.vulnerabilityLists`, the
-check answers 2: ask for a fresh download. Never change a date in the list or in the register to pass.
+check answers 2: ask for a fresh download. When CISA has published nothing for longer, a fresh copy answers 2 as well: say
+so, and the user decides whether to raise `maxKevAgeDays`. Never change a date in the list or in the register to pass.
 
 ## 2. One row per vulnerability and machine
 

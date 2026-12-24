@@ -136,6 +136,21 @@ test('an incident over within the month owes the final report alone, and nothing
   assert.match(judge([early, notification, final()], before).text, /nis2-progress-report .*only if the incident is still being handled on 2027-01-31T10:00:00Z/);
 });
 
+test('a dueBy typed one year later is a doubt, up to 300 days are not', () => {
+  const other = (dueBy) => judge([row('other', { dueBy, dueBySource: { title: 'Example contract' } })], { regimes: [], now: '2027-02-10T12:00:00Z' });
+  assert.deepEqual(other('2027-02-01T20:00:00Z').rules, ['deadline-missed']);
+  assert.match(other('2028-02-01T20:00:00Z').unmeasured.join(), /dueBy 2028-02-01T20:00:00Z cannot be right/);
+  assert.deepEqual(other('2027-10-25T09:00:00Z').unmeasured, [], '300 days after awareness');
+  assert.match(other('2027-10-25T09:00:01Z').unmeasured.join(), /cannot be right/);
+});
+
+test('a first sign found long afterwards does not hide the deadline: the limit runs from awareness', () => {
+  const incident = { detectedAt: '2025-06-01T08:00:00Z' };
+  const r = judge([row('gdpr-authority')], { ...GDPR, now: '2026-12-30T12:00:00Z', incident });
+  assert.deepEqual(r.unmeasured, []);
+  assert.match(r.text, /due 2027-01-01T09:00:00Z/);
+});
+
 test('a notification typed with the wrong year starts no other clock', () => {
   const slip = row('nis2-notification', { sentAt: '2025-12-31T10:00:00Z' });
   const r = judge([early, slip, final()], { ...NIS2, now: '2027-01-02T12:00:00Z' });

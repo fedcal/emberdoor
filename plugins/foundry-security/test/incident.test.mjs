@@ -218,6 +218,7 @@ test('GDPR and NIS2 run side by side, each with its own periods and units', asyn
   assert.match(r.deadlines, /nis2-early-warning .*due 2026-12-24T08:40:00Z \(24 hours/);
   assert.match(r.deadlines, /nis2-final-report .*due 2027-01-23T09:50:00Z \(1 month from 2026-12-23T09:50:00Z/);
   const waiting = await check({ limits: both, notices: [...NOTICES, nis2[0], notice('nis2-notification'), nis2[2]] });
+  assert.match(waiting.deadlines, /nis2-notification .*due 2026-12-26T08:40:00Z \(72 hours/);
   assert.match(waiting.deadlines, /starts when nis2-notification is sent, then 1 month/);
 });
 

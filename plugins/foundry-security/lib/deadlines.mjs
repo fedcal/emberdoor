@@ -83,7 +83,9 @@ export function judgeNotices({ incident, notices, data, regimes, now }, { instan
   const detected = instant(incident.detectedAt);
   const aware = incident.awareAt ?? incident.detectedAt;
   const closed = incident.state === 'closed' ? instant(incident.closedAt) : null;
-  const farFrom = (ms, start) => ms < start || ms > start + data.plausibleDays * DAY;
+  const farFrom = (ms, start, from = start) => ms < start || ms > from + data.plausibleDays * DAY;
+  /** Nothing starts before the first sign. That sign can be found long afterwards, so the limit runs from awareness. */
+  const outside = (ms) => farFrom(ms, detected, instant(aware));
   const regimeOf = (step) => data.regimes.find((r) => r.id === step.regime);
 
   for (const step of data.steps.filter((s) => regimes.includes(s.regime) || notices.some((n) => n.step === s.id))) judgeStep(step);
@@ -104,7 +106,7 @@ export function judgeNotices({ incident, notices, data, regimes, now }, { instan
       return text ? { text } : { waits: `starts when ${before} is sent, then ${inWords(step.period)}` };
     }
     if (!row?.startedAt) return !row && step.clock === 'aware' ? { text: aware } : { missing: true };
-    return farFrom(instant(row.startedAt), detected) ? { wrong: `startedAt ${row.startedAt} cannot be right: the first sign was seen at ${incident.detectedAt}` } : { text: row.startedAt };
+    return outside(instant(row.startedAt)) ? { wrong: `startedAt ${row.startedAt} cannot be right: the first sign was seen at ${incident.detectedAt}, and somebody knew at ${aware}` } : { text: row.startedAt };
   }
 
   /**
@@ -169,7 +171,7 @@ export function judgeNotices({ incident, notices, data, regimes, now }, { instan
   function judgeOtherMoment(row, name, p) {
     const due = instant(row.dueBy);
     const from = `from ${row.dueBySource?.title ?? 'no source'}`;
-    if (farFrom(due, detected)) { out.unmeasured.push(`${row.id}: dueBy ${row.dueBy} cannot be right: the first sign was seen at ${incident.detectedAt}`); return; }
+    if (outside(due)) { out.unmeasured.push(`${row.id}: dueBy ${row.dueBy} cannot be right: the first sign was seen at ${incident.detectedAt}, and somebody knew at ${aware}. The limit is ${data.plausibleDays} days`); return; }
     if (p.due && due > p.due) {
       find(row, 'later-than-the-text', `${name}: dueBy ${row.dueBy} (${from}) is later than the ${iso(p.due)} counted from the text (${p.clause}). The earlier one is used: a person with legal knowledge says whether the later one holds`);
       compare(row, name, { due: p.due, start: p.start, zone: p.rule.timeZone, why: `${inWords(p.period)} from ${p.start}, ${p.clause}` });
