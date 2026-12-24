@@ -551,8 +551,8 @@
     },
     {
       "finding": "H2",
-      "command": "npm test > test.log 2>&1",
-      "output": "(Bash completed with no output)"
+      "command": "npm test > test.log 2>&1; tail -3 test.log",
+      "output": "# pass 3\n# fail 0"
     },
     {
       "finding": "H3",

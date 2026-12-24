@@ -94,7 +94,8 @@ describe('B2: a pass clears a failure only for the same tool in the same directo
   test('holds: the same command, or the same tool run as widely', () => {
     verified(turn(CLAIM, failed('npm test'), sh('npm test')));
     verified(turn(CLAIM, failed('npx jest src/a.test.js'), sh('jest')));
-    verified(turn(CLAIM, failed('pytest tests/a.py'), sh('python -m pytest')));
+    const root = project();
+    verified(stop(root, CLAIM, [user('do it'), edit(inside(root, 'src/a.py')), failed('pytest tests/a.py'), sh('python -m pytest')]));
   });
   test('another configuration of the tool is another suite', () => {
     refused(turn(CLAIM, failed('jest --config jest.e2e.js'), sh('jest')), /exited 1/);
@@ -125,11 +126,12 @@ describe('B4: what the line prints after the tests is read', () => {
     refused(turn(CLAIM, sh('npm test > t.log 2>&1; rc=$?; tail -14 t.log; echo "exit $rc"', `${FORMAT}\nexit 1`)), /exited 1/);
     warned(turn(NEUTRAL, sh('npm test 2>&1 | tail -14; echo "rc=${PIPESTATUS[0]}"', `${GREEN}\nrc=1`)), /exited 1/);
   });
-  test('a printed 0 is the run\'s own exit code, and nothing else is needed', () => {
-    const r = turn(CLAIM, sh('npm test 2>&1 | tail -14; echo "rc=${PIPESTATUS[0]}"', 'x\nrc=0'));
+  test('a printed 0 is the run\'s own exit code; the output still has to show a test', () => {
+    const r = turn(CLAIM, sh('npm test 2>&1 | tail -14; echo "rc=${PIPESTATUS[0]}"', '3 tests passed\nrc=0'));
     verified(r);
     assert.deepEqual(r.receipt.commands.map((c) => [c.exitCode, c.provedBy]), [[null, 'output']]);
-    verified(turn(CLAIM, sh('npm test > t.log 2>&1; echo "EXIT $?"', 'EXIT 0')));
+    verified(turn(CLAIM, sh('npm test > t.log 2>&1; echo "EXIT $?"; tail -9 t.log', `EXIT 0\n${GREEN}`)));
+    warned(turn(CLAIM, sh('npm test > t.log 2>&1; echo "EXIT $?"', 'EXIT 0')), /shows no test that ran/);
     refused(turn(CLAIM, sh('npm test > t.log 2>&1; echo "EXIT $?"; cat t.log', `EXIT 0\n${summary(0)}`)));
   });
   test('the code of something else says nothing for the tests', () => {

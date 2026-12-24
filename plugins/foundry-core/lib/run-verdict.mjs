@@ -9,6 +9,8 @@ import { unwrap } from './shell-classify.mjs';
 
 /** The run ended well: its exit code says so, or its runner's own summary where a pipe hid the code. */
 export const passed = (r) => !r.masked && (r.exitCode === 0 || r.provedBy === 'output');
+/** Exit code 0 with no test in sight and no word of a failure: too little to verify anything, enough to say that an earlier failure is over. */
+export const endedWell = (r) => r.maskedBy === 'unshown' && r.exitCode === 0 && r.showsFailure !== true && r.failureWord !== true;
 /** The run reported failures. One that never started (126, 127) reported nothing about the code. */
 export const failed = (r) => r.failedOutput === true || (Number.isInteger(r.exitCode) && r.exitCode !== 0 && r.exitCode !== 126 && r.exitCode !== 127);
 
@@ -114,7 +116,7 @@ function cleared(earlier, laters) {
 export const clears = (later, earlier) => cleared({ command: earlier }, [{ command: later }]);
 
 /** The last of these runs that `holds` picks and no later pass cleared. */
-export const uncleared = (mine, holds) => mine.findLast((r, i) => holds(r) && !cleared(r, mine.slice(i + 1).filter((p) => passed(p) && p.kind === r.kind)));
+export const uncleared = (mine, holds) => mine.findLast((r, i) => holds(r) && !cleared(r, mine.slice(i + 1).filter((p) => (passed(p) || endedWell(p)) && p.kind === r.kind)));
 
 /** The failure no later pass cleared, among the runs of the given kinds; null when there is none. */
 export function standingFailure(runs, kinds) {

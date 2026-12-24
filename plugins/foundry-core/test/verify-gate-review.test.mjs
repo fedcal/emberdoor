@@ -38,7 +38,7 @@ const call = (name, input, result = 'ok', isError = false) => {
   return out;
 };
 const edit = (file) => call('Edit', { file_path: file, old_string: 'a', new_string: 'b' });
-const sh = (command, exit = 0, output = 'ok', input = {}) => call('Bash', { command, ...input }, exit === 0 ? output : `Exit code ${exit}\n${output}`, exit !== 0);
+const sh = (command, exit = 0, output = '3 tests passed', input = {}) => call('Bash', { command, ...input }, exit === 0 ? output : `Exit code ${exit}\n${output}`, exit !== 0);
 function run(hook, root, input) {
   const r = spawnSync(process.execPath, [path.join(HOOKS, hook)], { input: JSON.stringify({ cwd: root, session_id: 'sess-1', ...input }), encoding: 'utf8', cwd: root, env: { ...process.env, CLAUDE_PROJECT_DIR: '' }, timeout: 30000 });
   assert.equal(r.status, 0, r.stderr);
@@ -373,7 +373,7 @@ describe('M6 (#243): the gate blocks a bounded number of times, and accepts an h
   for (const line of ['timeout 300 npm test', 'bash -c "npm test"', 'nice npm test', 'pnpm --filter web test', 'yarn workspace web test', 'gradle :app:test', 'docker compose run app npm test', 'npm exec jest', 'npx --yes jest --ci', 'env CI=1 time npm test']) {
     test(`a truthful claim after a real passing run is verified: ${line}`, () => {
       const root = project();
-      assert.equal(stop(root, CLAIM, [user('fix it'), edit('src/a.js'), sh(line)]), null);
+      assert.equal(stop(root, CLAIM, [user('fix it'), edit(line.startsWith('gradle') ? 'src/A.java' : 'src/a.js'), sh(line)]), null);
       assert.equal(receipt(root).state, 'verified');
     });
   }

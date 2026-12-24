@@ -28,7 +28,7 @@ import { readTail, turnEvents, TAIL_BYTES, TAIL_BYTES_WIDE } from './transcript.
 import { loadStacks, verifyProfile, isNonCode, KINDS } from './stacks.mjs';
 import { MAX_BLOCKS } from './receipt.mjs';
 import { detectDisclaimer, detectOfferedAnswer, detectReportedFailure, detectClaim, DEFAULT_CLAIM_REQUIRES } from './claims.mjs';
-import { passed, standingFailure, isNarrow } from './run-verdict.mjs';
+import { passed, endedWell, standingFailure, isNarrow } from './run-verdict.mjs';
 import { decideClaim, unread } from './gate-decision.mjs';
 import { withoutSecrets } from './shown-command.mjs';
 import { testOrder, failFirst, tddDecision, looksLikeBugFix, defectRecords } from './test-order.mjs';
@@ -83,6 +83,7 @@ const MASKED = {
   nonzero: 'ended with a non-zero status that the runtime did not record as an error',
   failure: 'is recorded by the runtime as a run with failing tests',
   empty: 'has an empty result, which is not evidence of a pass',
+  unshown: 'exited 0, and its output shows no test that ran (let the script print the summary of its runner, or run the runner itself)',
   neutral: 'was told not to run its checks or to ignore their failures — a skip, filter-to-nothing, dry-run, list, help, version or ignore-failures option',
   rewired: 'ran with a variable or an option that can put another program in its place (PATH, a shell, a preload) the gate does not know',
   elsewhere: 'ran in another directory, outside this project',
@@ -107,7 +108,7 @@ function why(requires, runs, lastEdit) {
   if (stale) return `the ${stale.kind} command \`${stale.command}\` ran before the last edit (${oneLine(lastEdit?.file ?? 'a file', 160)}), so it says nothing about the code as it is now`;
   const last = mine.at(-1);
   if (last && !last.startedAfterLastEdit) return `the ${last.kind} command \`${last.command}\` ran before the last edit (${oneLine(lastEdit?.file ?? 'a file', 160)}), so it says nothing about the code as it is now`;
-  const failed = mine.find((r) => Number.isInteger(r.exitCode) && r.exitCode !== 0);
+  const failed = mine.find((r, i) => Number.isInteger(r.exitCode) && r.exitCode !== 0 && !mine.slice(i + 1).some(endedWell));
   if (failed) return `\`${failed.command}\` exited ${failed.exitCode}`;
   // The latest one: after it, nothing says more.
   const masked = mine.findLast((r) => r.masked && r.startedAfterLastEdit) ?? mine.find((r) => r.masked);
@@ -193,14 +194,17 @@ export function evaluate({ input, root, cfg, now = new Date(), git = true, tddLe
     // An edit makes the runs of its own checkout stale; one whose place is not known, all of them.
     const edits = events.map((e, i) => ({ ...e, i })).filter((e) => e.type === 'edit' && (e.soft || !isDoc(e.file, data)));
     const together = (a, b) => typeof a !== 'string' || typeof b !== 'string' || a === b;
-    const runsAfter = (own) => events.map((e, i) => (e.type === 'run' ? { ...e, startedAfterLastEdit: !own.some((x) => x.i > i && together(x.checkout, e.checkout)) } : null)).filter(Boolean);
+    // What may have changed the tree after a run puts its pass in doubt; it is no edit, and no pass is stale for it.
+    const changedAfter = (e, i) => events.findLast((x, j) => x.type === 'change' && j > i && together(x.checkout, e.checkout)) ?? null;
+    const byProfile = (e) => profile.configured.includes(e.kind) && profile.commands[e.kind].some((c) => e.command === c || e.command.startsWith(`${c} `));
+    const runsAfter = (own) => events.map((e, i) => (e.type === 'run' ? { ...e, startedAfterLastEdit: !own.some((x) => x.i > i && together(x.checkout, e.checkout)), changedBy: changedAfter(e, i), declared: byProfile(e) } : null)).filter(Boolean);
     const runs = runsAfter(edits);
     // `check`: a step of the CI whose kind nothing names. It is recorded, and never backs a claim (review finding N5).
-    let decision = claim ? decideClaim(claim, requiresOf, runs, edits) : { verdicts: {}, blocking: [], open: [] };
+    let decision = claim ? decideClaim(claim, requiresOf, runs, edits, data) : { verdicts: {}, blocking: [], open: [] };
     // Only an edit the line does not place stands between the claim and its proof, and no word claims anything.
     const placed = edits.filter((e) => !e.placeless);
     if (claim?.source === 'edits' && decision.blocking.length && placed.length < edits.length
-      && (!placed.some((e) => !e.soft) || !decideClaim(claim, requiresOf, runsAfter(placed), placed).blocking.length)) decision = opened(decision, 'a command wrote a file its line does not name, and no check ran after it');
+      && (!placed.some((e) => !e.soft) || !decideClaim(claim, requiresOf, runsAfter(placed), placed, data).blocking.length)) decision = opened(decision, 'a command wrote a file its line does not name, and no check ran after it');
     // Stack-neutral: did any command at all end without an error after the last edit?
     // Only a command the gate could not classify, or a CI step of no known kind: one it knows to be a lint run is not a maybe-test.
     const ranClean = events.some((e, i) => i > lastEditAt && (e.type === 'shell' || (e.type === 'run' && e.kind === 'check' && !e.masked)) && e.exitCode === 0);

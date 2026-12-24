@@ -21,6 +21,7 @@ import { loadStacks } from './stack-data.mjs';
 import { classify, headOf, COMPOUND, environmentFlaw, toolName, optionFlaw } from './shell-classify.mjs';
 import { isNonCode, ignoredTarget, opaqueWrite, withoutDir, powershellTarget, hasExtension, NOT_FILES, REMOVERS, UNKNOWN_FILE, UNKNOWN_HERE, INTERPRETERS, scriptTargets } from './shell-edits.mjs';
 import { plainLine, GROUP } from './shell-line.mjs';
+import { mayChange } from './tree-change.mjs';
 import { projectPlaces, expandPath } from './project-paths.mjs';
 import { shownCommand } from './shown-command.mjs';
 import { shownOutput, mostLines, canPrint, echoed } from './hidden-exit.mjs';
@@ -256,7 +257,8 @@ const KEEPS_CODE = /^(?:\$\?|\$\{?(?:PIPESTATUS|pipestatus)\S{0,20}|\d{1,3})$/;
  * @param {{data?, profiles?, checks?, root?, cwd?, places?, shell?: 'bash'|'powershell', depth?, start?}} ctx
  *   cwd: the directory the line started in (the transcript entry's), by default the project root.
  * @returns {Array<{type:'verify', kind, runner, command, masked, maskedBy, started, shown, dir, flaw, env, ownOutput}
- *                 |{type:'write', file, soft}>}
+ *                 |{type:'write', file, soft}|{type:'change', command, checkout}>}
+ * A `change` may have written files the line does not name (lib/tree-change.mjs).
  * `maskedBy`: why the line's exit status is not this command's (see listReason), or 'construct',
  * 'elsewhere' (another project), 'unplaced' (a directory that is not known), 'neutral', 'rewired'.
  * `checkout`: the checkout of the project it ran in, or null when it is not known. A write has one
@@ -396,7 +398,7 @@ export function commandEvents(line, ctx = {}) {
           // A here-document fed to a shell is a script: it proves nothing, and what it writes is written.
           if (SHELLS.has(seg.name)) {
             construct = true;
-            write(commandEvents(text, { ...ctx, places, depth: depth + 1, cwd: state.cwd, vars: null }).filter((e) => e.type === 'write'));
+            write(commandEvents(text, { ...ctx, places, depth: depth + 1, cwd: state.cwd, vars: null }).filter((e) => e.type !== 'verify'));
           }
           about.set(k, { cwd: state.cwd, script: text });
           // Fed to an interpreter it may write files; an unquoted one runs its substitutions wherever it goes.
@@ -466,6 +468,8 @@ export function commandEvents(line, ctx = {}) {
         softWrite = softWrite || w.soft;
         const at = seg.name === 'git' && seg.args[0] === '-C' && seg.args[1] ? changeTo({ name: 'cd', args: known([seg.args[1]]) }, state.cwd, home) : state.cwd;
         for (const f of w.files) write([f], seg.found.includes(f) ? state.cwd : at);
+        const changed = mayChange({ ...seg, raw: head.raw }, { data, places, cwd: at, expand: (words) => known(words).map((t) => expandPath(t, { cwd: at, home }) ?? t) });
+        if (changed !== undefined) write([{ type: 'change', command: shownCommand(ws), checkout: changed }]);
       }
       if (!verifies.length) { pushWrites(written, softWrite); continue; }
       // `eslint --fix` is a lint run and an edit: the edit comes first, so an earlier test run is stale.
@@ -554,7 +558,7 @@ export function commandEvents(line, ctx = {}) {
   plain.inner.forEach((text, n) => {
     const outer = construct || lost < segs.length || compound || owners.length !== plain.inner.length ? null : startOf(lists, owners[n], { segs, sure, errexit: state.errexit, guarded: true });
     for (const e of commandEvents(text, { ...ctx, places, depth: depth + 1, cwd: state.cwd, env: state.env.filter(([, v]) => !v.includes(SUBST)), vars: state.vars })) {
-      if (e.type === 'write') later.push(e);
+      if (e.type !== 'verify') later.push(e);
       else events.push({ ...e, masked: true, maskedBy: e.maskedBy && e.maskedBy !== 'list' ? e.maskedBy : 'construct', started: startWithin(e.started, outer, false), shown: null });
     }
   });
@@ -568,7 +572,7 @@ export function commandEvents(line, ctx = {}) {
 function substitutionWrites(text, ctx) {
   const inQuotes = plainLine(`"${text.replace(/["\\]/g, (c) => `\\${c}`)}"`);
   if (inQuotes.hazard) return [UNKNOWN_FILE];
-  return inQuotes.inner.flatMap((inner) => commandEvents(inner, ctx).filter((e) => e.type === 'write'));
+  return inQuotes.inner.flatMap((inner) => commandEvents(inner, ctx).filter((e) => e.type !== 'verify'));
 }
 
 export { optionFlaw };

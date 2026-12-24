@@ -85,6 +85,7 @@ export function loadStacks(file = STACKS_FILE) {
     neutral_: compileNeutralisers(raw.neutralisers ?? {}),
     environment_: compileEnvironment(raw.environment ?? {}),
     noTests_: (raw.noTests ?? []).map((s) => new RegExp(s, 'm')),
+    testsRan_: (raw.testsRan ?? []).map((s) => new RegExp(s, 'm')),
     notChecks_: new Set(raw.neutral?.notChecks ?? []),
   };
   if (file === STACKS_FILE) cached = data;

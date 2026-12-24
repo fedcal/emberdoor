@@ -89,7 +89,7 @@ describe('the turn boundary in real transcripts (#216)', () => {
     const edit = JSON.stringify({ type: 'assistant', message: { role: 'assistant', content: [{ type: 'tool_use', id: 'derived-1', name: 'Edit', input: { file_path: 'src/a.ts' } }] } });
     const derived = [...all.slice(0, blob), edit, ...all.slice(blob)];
     const turn = turnEvents(derived, { data });
-    assert.deepEqual(turn.events.map((e) => [e.type, e.file]), [['edit', 'src/a.ts']], 'the edit before the blob belongs to the turn');
+    assert.deepEqual(turn.events.filter((e) => e.type !== 'change').map((e) => [e.type, e.file]), [['edit', 'src/a.ts']], 'the edit before the blob belongs to the turn');
   });
 });
 

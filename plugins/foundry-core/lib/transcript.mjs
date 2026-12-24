@@ -23,6 +23,7 @@ import fs from 'node:fs';
 import { createHash } from 'node:crypto';
 import { commandEvents, ignoredTarget, failedTestIds } from './stacks.mjs';
 import { outputVerdict, NO_OUTPUT, summaryIn } from './run-output.mjs';
+import { showsNoTest, speaksOfFailure } from './test-reach.mjs';
 import { hiddenVerdict, showsFailure, printedCode } from './hidden-exit.mjs';
 import { hasStarted } from './shell-flow.mjs';
 import { projectPlaces } from './project-paths.mjs';
@@ -86,6 +87,8 @@ const BACKGROUND = /^Command (?:running in background|was manually backgrounded|
 /** An error result of a call that ran and was cut short: by the user, or by its time limit. */
 const CUT_SHORT = /^\s*(?:\[Request interrupted by user|Command timed out after )/;
 const MAX_OUTPUT = 256 * 1024;
+/** Tools that hand the work to another agent. */
+const SUBAGENT = /^(?:Agent|Task)$/;
 
 /**
  * How a tool call ended, from its tool_result block and the entry's structured result.
@@ -230,6 +233,7 @@ export function turnEvents(lines, { data, profiles = null, checks = null, root =
       continue;
     }
     // A call refused before it ran wrote nothing; one that was interrupted or timed out may have.
+    if (SUBAGENT.test(call.name) && result?.block?.is_error !== true) { events.push({ type: 'change', command: null, at, checkout: null }); continue; } // what it edits is not in this transcript
     if (!SHELL_TOOLS.has(call.name) || end.ran === false) continue;
     const parts = commandEvents(call.input?.command ?? '', { data, profiles, checks, root, places, cwd: dir, shell: call.name === 'PowerShell' ? 'powershell' : 'bash' });
     // A shell call that neither verifies nor writes is still a fact the gate can use without
@@ -239,6 +243,7 @@ export function turnEvents(lines, { data, profiles = null, checks = null, root =
       if (!writes.length) events.push({ type: 'shell', exitCode: end.exitCode, at });
     }
     for (const line of parts) {
+      if (line.type === 'change') { events.push({ type: 'change', command: line.command, at, checkout: line.checkout }); continue; }
       const part = end.unseen && line.type === 'verify' ? { ...line, ownOutput: false, shown: null } : line;
       if (part.type === 'write') { events.push({ type: 'edit', tool: call.name, file: part.file === null ? null : fileName(part.file), at, checkout: part.checkout ?? null, rel: part.rel ?? null, ...(part.soft ? { soft: true } : {}), ...(part.placeless ? { placeless: true } : {}) }); continue; }
       // The exit code of the line is not the test run's, but the summary its runner printed is (review of 2026-12-24, B3).
@@ -255,14 +260,18 @@ export function turnEvents(lines, { data, profiles = null, checks = null, root =
       // How the call ended speaks before how the line hides it: a run in the background has no result yet, filter or not.
       const byLine = mine !== 0 && part.masked && !(cutShort && CAN_RUN.has(part.maskedBy)) ? part.maskedBy : null;
       const unproved = hidden?.verdict === 'passed' ? null : byLine ?? cutShort ?? (verdict.problem ? 'contradicted' : null);
+      // Exit code 0, and nothing says that a test ran: `npm test` runs whatever the script is.
+      const unshown = part.kind === 'test' && unproved === null && !hidden && exitCode === 0 && showsNoTest(part, end.output, { positive: verdict.positive === true, unseen: end.unseen === true }, data);
+      const reason = unshown ? 'unshown' : unproved;
       events.push({
-        type: 'run', kind: part.kind, runner: part.runner, command: part.command, masked: unproved !== null, maskedBy: unproved, at,
+        type: 'run', kind: part.kind, runner: part.runner, command: part.command, masked: reason !== null, maskedBy: reason, at,
         exitCode: part.masked || end.unproved || verdict.unknown ? null : end.exitCode,
         contradiction: verdict.problem,
-        ...(hidden?.verdict === 'passed' || (mine === 0 && unproved === null) ? { provedBy: 'output' } : {}),
+        ...(hidden?.verdict === 'passed' || (mine === 0 && reason === null) ? { provedBy: 'output' } : {}),
         ...(mine ? { printedCode: mine } : {}),
         ...(mine || hidden?.verdict === 'failed' || verdict.counts?.failed > 0 || unproved === 'failure' ? { failedOutput: true } : {}),
         ...(part.masked && ended ? { started: hidden?.seen === true || code !== null || (part.kind === 'test' && summaryIn(end.output, data)) || hasStarted(part.started, noMatch ? 1 : end.exitCode), showsFailure: (Number.isInteger(code) && code !== 0) || showsFailure(end.output, exitCode, part.alone === true, data) } : {}),
+        ...(unshown ? { started: true, showsFailure: false, failureWord: speaksOfFailure(end.output) } : {}),
         dir: part.dir ?? '',
         checkout: part.checkout === undefined ? '' : part.checkout,
         env: part.env ?? [],

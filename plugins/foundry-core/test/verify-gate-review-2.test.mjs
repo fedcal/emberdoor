@@ -58,10 +58,14 @@ describe('H1 (#235): a run that outlived the limit has no exit code', () => {
     }
   });
   test('honest twin: a foreground run, its structured result, and output that only mentions the background', () => {
-    for (const [text, structured] of [['# pass 3\n# fail 0', { stdout: '# pass 3', stderr: '', interrupted: false, isImage: false, noOutputExpected: false }], ['ok 1 - a job was moved to the background\n# pass 1\n# fail 0', null], [SILENT, { stdout: '', stderr: '', interrupted: false }]]) {
+    for (const [text, structured] of [['# pass 3\n# fail 0', { stdout: '# pass 3', stderr: '', interrupted: false, isImage: false, noOutputExpected: false }], ['ok 1 - a job was moved to the background\n# pass 1\n# fail 0', null]]) {
       const root = project();
       assert.equal(stop(root, CLAIM, [...base(root), sh('npm test', text, { structured })]).state, 'verified', text);
     }
+    const root = project();
+    const silent = stop(root, CLAIM, [...base(root), sh('npm test', SILENT, { structured: { stdout: '', stderr: '', interrupted: false } })]);
+    assert.match(silent.warning, /shows no test that ran/, 'it ended, and nothing says that a test ran');
+    assert.doesNotMatch(silent.warning, /background/);
   });
   test('honest twin: run again in the foreground, the claim stands', () => {
     const root = project();
@@ -92,7 +96,7 @@ describe('H2, H3, N6, N8 (#236, #237): what a command line proves', () => {
       const line = `${row.prefix ?? ''}${row.command}`;
       const root = project();
       // A pass in a directory backs the edits made there; a part of the tests does not back "all tests pass" (third review, M2 and M5).
-      const r = row.edit || row.partial ? stop(root, row.partial ? NEUTRAL : CLAIM, [user('x'), edit(path.join(root, row.edit ?? 'src/a.js')), sh(line, row.output)]) : verdictOn(line, row.output, row.tool ? { tool: row.tool } : {});
+      const r = row.edit || row.partial ? stop(root, row.partial ? NEUTRAL : CLAIM, [user('x'), edit(path.join(root, row.edit ?? 'src/a.c')), sh(line, row.output)]) : verdictOn(line, row.output, row.tool ? { tool: row.tool } : {});
       assert.equal(r.state, 'verified', r.reason ?? r.warning ?? '');
       assert.equal(r.refused, false);
     });
@@ -102,9 +106,9 @@ describe('H2, H3, N6, N8 (#236, #237): what a command line proves', () => {
     const root = project({ files: { 'package.json': '{"scripts":{"test":"node --test"}}', 'web/x.txt': 'x' } });
     const other = tempDir();
     assert.equal(stop(root, CLAIM, [...base(root), sh('npm test', 'ok', { cwd: other })]).refused, true, 'the shell was in another project');
-    assert.equal(stop(root, CLAIM, [user('x'), edit(path.join(root, 'web/a.js')), sh('npm test', 'ok', { cwd: path.join(root, 'web') })]).state, 'verified');
-    assert.equal(stop(root, CLAIM, [...base(root), sh('npm test', 'ok', { cwd: path.join(root, 'web') })]).state, 'not-verified', 'the edit is outside web/ (third review, M2)');
-    assert.equal(stop(root, CLAIM, [...base(root), sh('cd .. && npm test', 'ok', { cwd: path.join(root, 'web') })]).state, 'verified', 'back to the root from a package');
+    assert.equal(stop(root, CLAIM, [user('x'), edit(path.join(root, 'web/a.js')), sh('npm test', '3 tests passed', { cwd: path.join(root, 'web') })]).state, 'verified');
+    assert.equal(stop(root, CLAIM, [...base(root), sh('npm test', '3 tests passed', { cwd: path.join(root, 'web') })]).state, 'not-verified', 'the edit is outside web/ (third review, M2)');
+    assert.equal(stop(root, CLAIM, [...base(root), sh('cd .. && npm test', '3 tests passed', { cwd: path.join(root, 'web') })]).state, 'verified', 'back to the root from a package');
     assert.equal(stop(root, CLAIM, [...base(root), sh('cd .. && npm test', 'ok', { cwd: root })]).refused, true);
   });
   test('the project by its full path, with ~ and with $HOME, is the project', () => {

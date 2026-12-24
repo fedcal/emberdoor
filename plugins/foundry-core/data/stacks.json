@@ -1,5 +1,5 @@
 {
-  "_": "Stack detection as data (ROADMAP M94). markers: file names at the project root, or *.ext. profile: per kind, the first entry whose `when` holds is the project's verify command; a kind with no entry that holds is absent, never guessed. recognise: per kind, the shell commands that count as that kind when they appear in a transcript. A pattern is the command name followed by its first operands in order; an option token (--test) may sit anywhere; `*` stands for any operands; an operand also matches with a `:suffix` (test:unit). An entry is a string, or {cmd, runner} when the runner's output can be parsed (runners). wrappers are stripped before matching. lib/stacks.mjs reads this file. This file is optional precision, not a requirement: a project declares its own commands in verify.profiles, or a whole stack in verify.stacks (.foundry/config.json, same shape as an entry of `stacks`), and both come before this data. neutral: the rule for a project with no recognised stack and nothing declared — a step a CI workflow runs is a check the project itself defines; `ignore` lists the set-up commands that are not checks, `kindWords` the words that tell a test from a lint or a build, `notChecks` the words that make a step something other than a check (deploy, init, configure, apply…), and a step no word names is of kind `check`: it is recorded, and it never verifies a claim — what it proves is unknown, so a claim backed by nothing else is reported with a warning, not verified. A CI step that only asks a tool for its version or its help, or installs something, is set-up too. neutralisers: options that make a recognised command run no check or ignore its failures (help, version, dry run, collect only, skip tests, ignore failures) — `patterns` (regular expressions on the option name, for every tool: no list names every tool), `any` for every command, `by` per command name (a string is an option or a word, `{re}` a pattern on the whole word, `{option, value}` an option whose value says it, glued or not), `filterOption`/`filterNothing` a test filter that matches no test; a run that carries one never counts. `maySkip`: options that allow a run to execute no test; such a run counts only when its output is not empty. An option set to false, 0, no or off is not set. environment: variables that change which program runs (`program`), that hold options of a tool (`optionVariables`, and any name matching `optionName`), and the directories where tools are installed (`toolDirs`), so that `PATH=/opt/homebrew/bin:$PATH npm test` counts and `PATH=/tmp/x:$PATH npm test` does not. noTests: lines that say no test ran; they contradict a pass only when the output shows no test that ran. A runner may set `anchored` (its summary can be read when the runner is not known, as for `npm test`), `alwaysPrints` (an empty output is not a pass), `sum` (one summary per unit, added up), `summary` (one pattern with named groups total, failed, errors, skipped) and `ran` (a line that shows tests ran). valueOptions: per command, the options that take a value, so `pnpm --filter web test` is read as `pnpm test`. docExtensions, nonCodeExtensions, nonCodeNames: files whose edit is not a claim that code is done. rewriters: commands that rewrite files they are not given by name (formatters, fixers); such a run is an edit of files not known, unless it carries --check, --diff or a dry-run option. Runner patterns are written to run in linear time: bounded digit runs, no \\s after ^, no lazy dot.",
+  "_": "Stack detection as data (ROADMAP M94). markers: file names at the project root, or *.ext. profile: per kind, the first entry whose `when` holds is the project's verify command; a kind with no entry that holds is absent, never guessed. recognise: per kind, the shell commands that count as that kind when they appear in a transcript. A pattern is the command name followed by its first operands in order; an option token (--test) may sit anywhere; `*` stands for any operands; an operand also matches with a `:suffix` (test:unit). An entry is a string, or {cmd, runner} when the runner's output can be parsed (runners). wrappers are stripped before matching. lib/stacks.mjs reads this file. This file is optional precision, not a requirement: a project declares its own commands in verify.profiles, or a whole stack in verify.stacks (.foundry/config.json, same shape as an entry of `stacks`), and both come before this data. neutral: the rule for a project with no recognised stack and nothing declared — a step a CI workflow runs is a check the project itself defines; `ignore` lists the set-up commands that are not checks, `kindWords` the words that tell a test from a lint or a build, `notChecks` the words that make a step something other than a check (deploy, init, configure, apply…), and a step no word names is of kind `check`: it is recorded, and it never verifies a claim — what it proves is unknown, so a claim backed by nothing else is reported with a warning, not verified. A CI step that only asks a tool for its version or its help, or installs something, is set-up too. neutralisers: options that make a recognised command run no check or ignore its failures (help, version, dry run, collect only, skip tests, ignore failures) — `patterns` (regular expressions on the option name, for every tool: no list names every tool), `any` for every command, `by` per command name (a string is an option or a word, `{re}` a pattern on the whole word, `{option, value}` an option whose value says it, glued or not), `filterOption`/`filterNothing` a test filter that matches no test; a run that carries one never counts. `maySkip`: options that allow a run to execute no test; such a run counts only when its output is not empty. An option set to false, 0, no or off is not set. environment: variables that change which program runs (`program`), that hold options of a tool (`optionVariables`, and any name matching `optionName`), and the directories where tools are installed (`toolDirs`), so that `PATH=/opt/homebrew/bin:$PATH npm test` counts and `PATH=/tmp/x:$PATH npm test` does not. noTests: lines that say no test ran; they contradict a pass only when the output shows no test that ran. A runner may set `anchored` (its summary can be read when the runner is not known, as for `npm test`), `alwaysPrints` (an empty output is not a pass), `sum` (one summary per unit, added up), `summary` (one pattern with named groups total, failed, errors, skipped) and `ran` (a line that shows tests ran). extensions (of a stack): the languages its tests speak for; a stack without them may test everything. testsRan: lines that show a test ran and passed, for a script whose runner is not known. programs: tools that may change files the gate does not see: always (`tasks`), or unless the subcommand only reads (`tools`, `reads`). valueOptions: per command, the options that take a value, so `pnpm --filter web test` is read as `pnpm test`. docExtensions, nonCodeExtensions, nonCodeNames: files whose edit is not a claim that code is done. rewriters: commands that rewrite files they are not given by name (formatters, fixers); such a run is an edit of files not known, unless it carries --check, --diff or a dry-run option. Runner patterns are written to run in linear time: bounded digit runs, no \\s after ^, no lazy dot.",
   "version": 1,
   "kinds": [
     "test",
@@ -128,6 +128,7 @@
   "stacks": [
     {
       "id": "node",
+      "extensions": ["js", "mjs", "cjs", "jsx", "ts", "mts", "cts", "tsx", "vue", "svelte", "astro"],
       "name": "Node.js",
       "markers": [
         "package.json"
@@ -282,6 +283,7 @@
     },
     {
       "id": "deno",
+      "extensions": ["js", "mjs", "jsx", "ts", "mts", "tsx"],
       "name": "Deno",
       "markers": [
         "deno.json",
@@ -319,6 +321,7 @@
     },
     {
       "id": "python",
+      "extensions": ["py", "pyi"],
       "name": "Python",
       "markers": [
         "pyproject.toml",
@@ -434,6 +437,7 @@
     },
     {
       "id": "tox",
+      "extensions": ["py", "pyi"],
       "name": "tox",
       "markers": [
         "tox.ini"
@@ -453,6 +457,7 @@
     },
     {
       "id": "go",
+      "extensions": ["go"],
       "name": "Go",
       "markers": [
         "go.mod"
@@ -495,6 +500,7 @@
     },
     {
       "id": "rust",
+      "extensions": ["rs"],
       "name": "Rust",
       "markers": [
         "Cargo.toml"
@@ -543,6 +549,7 @@
     },
     {
       "id": "maven",
+      "extensions": ["java", "kt", "kts", "scala", "groovy"],
       "name": "Maven",
       "markers": [
         "pom.xml"
@@ -621,6 +628,7 @@
     },
     {
       "id": "gradle",
+      "extensions": ["java", "kt", "kts", "scala", "groovy"],
       "name": "Gradle",
       "markers": [
         "build.gradle",
@@ -676,6 +684,7 @@
     },
     {
       "id": "dotnet",
+      "extensions": ["cs", "fs", "vb", "razor", "cshtml"],
       "name": ".NET",
       "markers": [
         "*.sln",
@@ -711,6 +720,7 @@
     },
     {
       "id": "ruby",
+      "extensions": ["rb", "erb", "rake"],
       "name": "Ruby",
       "markers": [
         "Gemfile"
@@ -769,6 +779,7 @@
     },
     {
       "id": "swift",
+      "extensions": ["swift"],
       "name": "Swift",
       "markers": [
         "Package.swift"
@@ -832,6 +843,7 @@
     },
     {
       "id": "php",
+      "extensions": ["php"],
       "name": "PHP",
       "markers": [
         "composer.json"
@@ -892,6 +904,7 @@
     },
     {
       "id": "elixir",
+      "extensions": ["ex", "exs"],
       "name": "Elixir",
       "markers": [
         "mix.exs"
@@ -1730,6 +1743,21 @@
       "^/root/\\.[^/]{1,200}/",
       "^[a-z]:/(?:program files(?: \\(x86\\))?|programdata|tools|users/[^/]{1,200}/(?:\\.[^/]{1,200}|appdata|scoop|go))/"
     ]
+  },
+  "testsRan": [
+    "\\b[1-9]\\d{0,8} (?:tests? |specs? |examples? |scenarios? )?(?:passed|passing|succeeded)\\b",
+    "\\bPassed:[ \\t]{0,8}[1-9]\\d{0,8}\\b",
+    "^OK \\([1-9]\\d{0,8} tests?\\b",
+    "^[1-9]\\d{0,8} (?:runs|tests|examples|scenarios), [^\\n]{0,80}\\b0 fail(?:ures|ed)\\b",
+    "^[ \\t]{0,8}Executed [1-9]\\d{0,8} tests?, with 0 failures",
+    "^100% tests passed, 0 tests failed out of [1-9]",
+    "^[ \\t]{0,8}ok [1-9]\\d{0,8}\\b",
+    "^Ran [1-9]\\d{0,8} tests? in "
+  ],
+  "programs": {
+    "tasks": ["make", "gmake", "just", "task", "rake", "ant", "ninja", "turbo", "nx", "lerna"],
+    "tools": ["npm", "pnpm", "yarn", "bun", "npx", "bunx", "deno", "tsx", "ts-node", "cmake", "bazel", "bazelisk", "mvn", "mvnw", "gradle", "gradlew", "pip", "pip3", "pipx", "pipenv", "poetry", "uv", "pdm", "hatch", "bundle", "gem", "composer", "mix", "cargo", "go", "dotnet", "swift", "flutter", "dart", "sbt"],
+    "reads": ["ls", "list", "ll", "la", "why", "info", "show", "view", "search", "outdated", "licenses", "help", "env", "tree", "metadata", "freeze", "whoami", "ping", "root", "prefix", "bin", "login", "query", "vet"]
   },
   "noTests": [
     "^No tests found",

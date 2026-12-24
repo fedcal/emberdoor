@@ -69,7 +69,8 @@ export function call(name, input, result = 'ok', { error = false, structured = n
   return out;
 }
 export const edit = (file, tool = 'Edit') => call(tool, { file_path: file, old_string: 'a', new_string: 'b' });
-export const sh = (command, output = 'ok', extra = {}) => call(extra.tool ?? 'Bash', { command, ...(extra.input ?? {}) }, output, extra);
+/** A command and what it printed: by default a count of tests no runner the gate knows prints. */
+export const sh = (command, output = '3 tests passed', extra = {}) => call(extra.tool ?? 'Bash', { command, ...(extra.input ?? {}) }, output, extra);
 export const failed = (command, code = 1, output = 'boom') => call('Bash', { command }, `Exit code ${code}\n${output}`, { error: true });
 
 export function writeTranscript(root, entries, file = path.join(root, `t-${(seq += 1)}.jsonl`)) {
@@ -108,7 +109,7 @@ export function assertConforms(receipt) {
   assert.deepEqual([...validate(loaded.schema, receipt, { schemaDir: loaded.dir }), ...contractProblems('receipt.v1', receipt)], []);
 }
 
-/** Edit code, run `command`, claim. The shortest turn that asks for a verdict on one command. */
-export function verdictOn(command, output = 'ok', { root = project(), ...extra } = {}) {
-  return { root, ...stop(root, CLAIM, [user('fix it'), edit(path.join(root, 'src', 'a.js')), sh(command, output, extra)]) };
+/** Edit code, run `command`, claim. The shortest turn that asks for a verdict on one command. The file is of no stack, so every runner may test it. */
+export function verdictOn(command, output = '3 tests passed', { root = project(), ...extra } = {}) {
+  return { root, ...stop(root, CLAIM, [user('fix it'), edit(path.join(root, 'src', 'a.c')), sh(command, output, extra)]) };
 }

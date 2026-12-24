@@ -131,7 +131,8 @@ describe('a run in the background that ended', () => {
   const idOf = (entries) => entries[0].message.content[0].id;
   const ended = (message, line, status, text, origin) => { const run = started(line); return turn(message, run, notice(idOf(run), status, text, origin)); };
   test('the exit code the runtime recorded at the end is the run\'s own', () => {
-    assert.equal(ended(CLAIM, 'npm test', 'completed', 'completed (exit code 0)').state, 'verified');
+    assert.equal(ended(CLAIM, 'pytest', 'completed', 'completed (exit code 0)').receipt.commands[0].exitCode, 0);
+    warned(ended(CLAIM, 'npm test', 'completed', 'completed (exit code 0)'), 'npm test'); // its output is in a file nobody read
     const r = ended(CLAIM, 'npm test', 'failed', 'failed with exit code 1');
     assert.equal(r.refused, true);
     assert.match(r.reason, /`npm test` exited 1/);
@@ -215,7 +216,7 @@ describe('the warning reaches a person', () => {
 
 describe('case 1: a complete summary is the result, unless something else on the line can print one', () => {
   const CREDITED = [
-    ['a script after it that prints so many lines at most', 'npm test 2>&1 | tail -20; node scripts/check.mjs 2>&1 | tail -1'], ['git after it', 'npm test 2>&1 | tail -20; git status --short | head -5'],
+    ['a script after it that prints so many lines at most', 'npm test 2>&1 | tail -20; npm run lint 2>&1 | tail -1'], ['git after it', 'npm test 2>&1 | tail -20; git status --short | head -5'],
     ['a listing before it', 'ls src; npm test 2>&1 | tail -20'], ['in a group', '(cd . && npm test) 2>&1 | tail -20'],
     ['a script that edits before it', "python3 - <<'X'\np='docs/a.md'\ns=open(p).read()\nopen(p,'w').write(s.replace('a','b'))\nprint('ok')\nX\nnpm test 2>&1 | tail -20"],
     ['its own log, read back', 'npm test > /tmp/t.log 2>&1; tail -20 /tmp/t.log'],

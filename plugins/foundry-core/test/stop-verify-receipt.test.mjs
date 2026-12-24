@@ -39,11 +39,11 @@ let seq = 0;
 const at = () => new Date(Date.UTC(2026, 11, 8, 10, 0, (seq += 1))).toISOString();
 const user = (text) => ({ type: 'user', timestamp: at(), message: { role: 'user', content: text } });
 /**
- * A shell call and its result, as two transcript entries. `exit` null leaves the result out. A call
- * that succeeded in silence is recorded by Claude Code as "(Bash completed with no output)", never as
+ * A shell call and its result, as two transcript entries. `exit` null leaves the result out. By default
+ * it printed a count of tests: exit code 0 in silence no longer verifies `npm test`. A call that succeeded in silence is recorded by Claude Code as "(Bash completed with no output)", never as
  * an empty string (observed in 123 of 123 such results, 2.1.339 to 2.1.352): an empty result is no evidence.
  */
-function sh(command, exit = 0, output = '(Bash completed with no output)') {
+function sh(command, exit = 0, output = '3 tests passed') {
   const id = `tu-${(seq += 1)}`;
   const use = { type: 'assistant', timestamp: at(), message: { role: 'assistant', content: [{ type: 'tool_use', id, name: 'Bash', input: { command } }] } };
   if (exit === null) return [use];
@@ -112,10 +112,10 @@ describe('the four holes of the phrase gate, closed (0 of 4 -> 4 of 4)', () => {
     assertConforms(receipt);
   });
 
-  for (const runner of ['bazel test //...', 'tox', 'bundle exec rspec', 'swift test']) {
+  for (const [runner, file] of [['bazel test //...', 'src/a.js'], ['tox', 'src/a.py'], ['bundle exec rspec', 'src/a.rb'], ['swift test', 'src/a.swift']]) {
     test(`4b. a runner outside the old fixed list backs the claim: ${runner}`, () => {
       const root = initRoot();
-      assert.equal(stop(root, 'Done — all tests pass.', [user('fix it'), edit('src/a.js'), sh(runner)]), null);
+      assert.equal(stop(root, 'Done — all tests pass.', [user('fix it'), edit(file), sh(runner)]), null);
       assert.equal(receiptOf(root).state, 'verified');
     });
   }
@@ -134,7 +134,7 @@ describe('what counts as the last edit, and as a passing run', () => {
 
   test('the log a test run writes for itself is not an edit', () => {
     const root = initRoot();
-    assert.equal(stop(root, CLAIM, [user('fix it'), edit('src/a.js'), sh('npm test > test.log 2>&1')]), null);
+    assert.equal(stop(root, CLAIM, [user('fix it'), edit('src/a.js'), sh('npm test > test.log 2>&1; tail -3 test.log', 0, '# pass 3\n# fail 0')]), null);
     assert.equal(stop(root, CLAIM, [user('fix it'), edit('src/a.js'), sh('set -o pipefail; npm test 2>&1 | tee test.log')]), null);
   });
 

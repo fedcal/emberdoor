@@ -17,10 +17,12 @@
  *
  * Pure functions. Node standard library only.
  */
-import { passed, standingFailure, uncleared, isNarrow } from './run-verdict.mjs';
+import { passed, endedWell, standingFailure, uncleared, isNarrow } from './run-verdict.mjs';
+import { reaches } from './test-reach.mjs';
+import { loadStacks } from './stack-data.mjs';
 
 /** Reasons that say "it ran, and its result is out of sight". Every other reason says that it proves nothing. */
-const OUT_OF_SIGHT = new Set(['list', 'construct', 'unplaced']);
+const OUT_OF_SIGHT = new Set(['list', 'construct', 'unplaced', 'unshown']);
 /** From the worst answer to the best. */
 const ORDER = ['absent', 'failing', 'unread', 'verified'];
 
@@ -29,18 +31,20 @@ export const unread = (r) => r.masked && r.started === true && OUT_OF_SIGHT.has(
 /** A run whose end nobody saw. */
 const unfinished = (r) => r.masked && (r.maskedBy === 'background' || r.maskedBy === 'interrupted');
 
-/** Does a run in its directory check this file? The top of the checkout covers all of it; a directory below covers itself. */
-const covers = (run, edit) => !run.dir || run.dir === run.checkout || typeof edit.rel !== 'string' || edit.rel.startsWith(`${run.dir}/`);
+/** Three names, and how many more. */
+const named = (files) => `${files.slice(0, 3).join(', ')}${files.length > 3 ? ` and ${files.length - 3} more` : ''}`;
 
 /** Why a pass is not enough, or null. */
-function doubtOf({ kind, explicit }, mine, runs, edits) {
-  const passes = mine.filter(passed);
-  const last = passes.at(-1);
+function doubtOf({ kind, explicit }, mine, runs, edits, data) {
+  const all = mine.filter(passed);
+  const passes = all.filter((r) => !r.changedBy); // those that ran on the tree as it is now
+  const last = passes.at(-1) ?? all.at(-1);
   // A run nobody could read, or whose end nobody saw, may have failed: only a later pass of the same suite settles it.
-  const open = uncleared(mine, (r) => r.masked && (unread(r) || unfinished(r)));
-  if (open) return { verdict: open.showsFailure ? 'failing' : 'unread', run: open, doubt: `\`${last.command}\` passed, and \`${open.command}\` ${open.showsFailure ? 'ended with an error or printed a failure' : unfinished(open) ? 'was not seen to end' : 'ran on a line that hides how it ended'}` };
-  const bare = edits.find((e) => !e.soft && !passes.some((r) => covers(r, e)));
-  if (bare) return { verdict: 'unread', run: last, doubt: `\`${last.command}\` passed in ${last.dir}, and ${bare.rel} is outside it` };
+  const open = uncleared(mine, (r) => r.masked && !endedWell(r) && (unread(r) || unfinished(r)));
+  if (open) return { verdict: open.showsFailure ? 'failing' : 'unread', run: open, doubt: `\`${last.command}\` passed, and \`${open.command}\` ${open.showsFailure ? 'ended with an error or printed a failure' : unfinished(open) ? 'was not seen to end' : open.maskedBy === 'unshown' ? 'exited 0 and its output speaks of a failure' : 'ran on a line that hides how it ended'}` };
+  if (!passes.length) return { verdict: 'unread', run: last, doubt: `\`${last.command}\` passed, and ${last.changedBy.command === null ? 'a subagent' : `\`${last.changedBy.command}\``} ran after it and may have changed the tree` };
+  const bare = [...new Set(edits.filter((e) => !e.soft && !passes.some((r) => reaches(r, e, data))).map((e) => e.rel ?? e.file ?? 'a file'))];
+  if (bare.length) return { verdict: 'unread', run: last, doubt: `\`${last.command}\` passed${last.dir ? ` in ${last.dir}` : ''}, and no ${last.kind} that ran covers ${named(bare)}` };
   if (kind === 'test' && explicit && passes.every((r) => isNarrow(r.command))) return { verdict: 'unread', run: last, doubt: `only \`${last.command}\` was run, which is a part of the tests` };
   const other = kind === 'done' ? standingFailure(runs, ['build', 'lint', 'typecheck']) : null;
   if (other) return { verdict: 'unread', run: other, doubt: `\`${other.command}\` ${Number.isInteger(other.exitCode) ? `exited ${other.exitCode}` : 'failed'}, and no later run of it passed` };
@@ -49,17 +53,17 @@ function doubtOf({ kind, explicit }, mine, runs, edits) {
 
 /**
  * @param {string[]} requires  the kinds of command that back the claim
- * @param {Array} runs  the verification runs of the turn, with `startedAfterLastEdit`
+ * @param {Array} runs  the verification runs of the turn, with `startedAfterLastEdit` and `changedBy`, what ran after them and may have changed the tree
  * @param {{kind?: string, explicit?: boolean, edits?: Array}} claim  `edits`: the code edits the runs must back
  * @returns {{verdict: 'verified'|'failing'|'unread'|'absent', run: object|null, doubt?: string}} run: the one that
  *   decided; doubt: why a pass was not enough, where the run does not say it itself
  */
-export function verdictOf(requires, runs, { kind = '', explicit = false, edits = [] } = {}) {
+export function verdictOf(requires, runs, { kind = '', explicit = false, edits = [], data = loadStacks() } = {}) {
   const mine = runs.filter((r) => requires.includes(r.kind) && r.startedAfterLastEdit);
   const standing = standingFailure(runs, requires);
   if (standing) return { verdict: 'failing', run: standing };
   const pass = mine.findLast(passed);
-  if (pass) return doubtOf({ kind, explicit }, mine, runs, edits) ?? { verdict: 'verified', run: pass };
+  if (pass) return doubtOf({ kind, explicit }, mine, runs, edits, data) ?? { verdict: 'verified', run: pass };
   const seen = mine.findLast(unread);
   if (seen) return { verdict: seen.showsFailure ? 'failing' : 'unread', run: seen };
   return { verdict: 'absent', run: mine.at(-1) ?? null };
@@ -68,13 +72,13 @@ export function verdictOf(requires, runs, { kind = '', explicit = false, edits =
 const nameOf = (checkout) => (checkout ? `\`${checkout}\`` : 'the project itself');
 
 /** The verdict of one kind over every checkout with an edit; without any, over all runs. */
-function overCheckouts(kind, claim, requires, runs, edits) {
+function overCheckouts(kind, claim, requires, runs, edits, data) {
   const explicit = claim.explicit.includes(kind);
   const tops = [...new Set(edits.filter((e) => !e.soft && typeof e.checkout === 'string').map((e) => e.checkout))];
-  if (!tops.length) return verdictOf(requires, runs, { kind, explicit });
+  if (!tops.length) return verdictOf(requires, runs, { kind, explicit, data });
   const all = tops.map((top) => {
     const own = edits.filter((e) => e.checkout === top);
-    const v = verdictOf(requires, runs.filter((r) => r.checkout === top || typeof r.checkout !== 'string'), { kind, explicit, edits: own });
+    const v = verdictOf(requires, runs.filter((r) => r.checkout === top || typeof r.checkout !== 'string'), { kind, explicit, edits: own, data });
     // Say where it ran: "no test command ran" would be false.
     const away = v.verdict === 'absent' && !v.run ? runs.findLast((r) => requires.includes(r.kind) && typeof r.checkout === 'string' && r.checkout !== top) : null;
     return away ? { ...v, doubt: `\`${away.command}\` ran in another checkout (${nameOf(away.checkout)}), and ${own.find((e) => !e.soft).rel ?? 'a file'} was edited in ${nameOf(top)}` } : v;
@@ -88,8 +92,8 @@ function overCheckouts(kind, claim, requires, runs, edits) {
  * @param {Array} edits  the edits of code of the turn: `{checkout, rel, soft}`
  * @returns {{verdicts: object, blocking: string[], open: string[]}}
  */
-export function decideClaim(claim, requiresOf, runs, edits = []) {
-  const verdicts = Object.fromEntries(claim.kinds.map((k) => [k, overCheckouts(k, claim, requiresOf[k], runs, edits)]));
+export function decideClaim(claim, requiresOf, runs, edits = [], data = loadStacks()) {
+  const verdicts = Object.fromEntries(claim.kinds.map((k) => [k, overCheckouts(k, claim, requiresOf[k], runs, edits, data)]));
   const blocks = (k) => verdicts[k].verdict === 'absent' || (verdicts[k].verdict === 'failing' && claim.explicit.includes(k));
   const unproved = claim.kinds.filter((k) => verdicts[k].verdict !== 'verified');
   return { verdicts, blocking: unproved.filter(blocks), open: unproved.filter((k) => !blocks(k)) };
