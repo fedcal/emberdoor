@@ -163,6 +163,11 @@ describe('review-status', () => {
     assert.equal(status([notReady('medium')], '--head', HEAD).status, 1);
     assert.equal(status([notReady('high')], '--head', HEAD).status, 0);
   });
+  test('5: the dispositions copy of a superseded round does not keep its not-ready alive', () => {
+    const copy = review({ mergeVerdict: 'not-ready', findings: [finding('A', 'medium')], dispositions: { rejected: [{ findingId: 'A', evidence: 'x' }] } });
+    assert.equal(status([review(), copy], '--head', HEAD).status, 0);
+    assert.equal(status([copy], '--head', HEAD).status, 1, 'alone it is still the only verdict');
+  });
   test('6: a disposition does not answer for a finding listed again by a later file', () => {
     const closed = review({ findings: [finding('A')], dispositions: { fixed: [{ findingId: 'A', testName: 'x' }] } });
     assert.equal(status([closed, review({ findings: [finding('A')] })]).status, 1);
@@ -214,9 +219,9 @@ describe('review-status --base: the reviews must cover every commit', () => {
   });
   after(() => fs.rmSync(repo, { recursive: true, force: true }));
   const status = (ranges, base = shas[0]) => {
-    const files = ranges.map(([from, to], i) => {
+    const files = ranges.map(([from, to, over], i) => {
       const file = path.join(repo, `r${i}.json`);
-      fs.writeFileSync(file, JSON.stringify({ schema: 'review.v2', base: from, head: to, mergeVerdict: 'ready', findings: [], declinedToJudge: [] }));
+      fs.writeFileSync(file, JSON.stringify({ schema: 'review.v2', base: from, head: to, mergeVerdict: 'ready', findings: [], declinedToJudge: [], ...over }));
       return file;
     });
     return run('review-status.mjs', ['--head', shas[3], '--base', base, ...files], repo);
@@ -232,6 +237,12 @@ describe('review-status --base: the reviews must cover every commit', () => {
       assert.equal(r.status, 1, r.stdout);
       assert.match(r.stdout, /in no reviewed range/);
     }
+  });
+  test('a round that judged nothing covers nothing', () => {
+    const rounds = [[shas[0], shas[2], { mergeVerdict: 'not-ready', declinedToJudge: ['requirement 2'] }], [shas[2], shas[3]]];
+    const r = status(rounds);
+    assert.equal(r.status, 1, r.stdout);
+    assert.match(r.stdout, /in no reviewed range/);
   });
   test('a range git cannot read covers nothing, and an unreadable base exits 2', () => {
     assert.equal(status([['f'.repeat(40), shas[3]]]).status, 1);

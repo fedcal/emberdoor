@@ -32,5 +32,5 @@ see it fail, restore it, and say this was done after the fact.
 
 ## Done when
 
-- [ ] You saw each new test fail for the expected reason, and you report that output.
+- [ ] Your report quotes each new test's first run, and it shows the behaviour was not there yet.
 - [ ] The whole affected suite passes, with the command and result shown.

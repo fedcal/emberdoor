@@ -28,7 +28,7 @@ milestones or waves (`plan.v1`, the roadmap tools).
 
 ## Check the plan yourself before showing it
 
-- [ ] Walking through `spec` line by line, you can name the task that delivers each requirement.
+- [ ] No requirement in `spec` is left without a task id beside it.
 - [ ] Every consumed interface is produced by an earlier task with the same name and signature.
 - [ ] Someone holding only this plan could carry out each step: the inputs, rules, error cases and
       values it depends on are written there, with no decision left for later.

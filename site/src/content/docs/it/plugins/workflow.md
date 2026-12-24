@@ -38,7 +38,7 @@ Con la scala `solo`, quella predefinita, una modifica piccola può saltare il pi
 
 ## Due script
 
-`request-review` esegue `review-package.mjs`, che scrive in un unico file un intervallo di commit e rifiuta un intervallo la cui base non è antenata della testa. `finish-branch` esegue `review-status.mjs`, che esce con 1 finché un finding non ha una disposizione o il commit corrente non è stato revisionato, e con 2 quando non è in grado di stabilirlo. Entrambi leggono ciò che c'è nel repository e nei file di revisione; nessuno dei due esegue i tuoi test.
+`request-review` esegue `review-package.mjs`, che scrive in un unico file un intervallo di commit e rifiuta un intervallo la cui base non è antenata della testa. `finish-branch` esegue `review-status.mjs`, che esce con 1 finché un finding è aperto, un commit del branch non rientra in nessun intervallo revisionato, oppure la revisione del commit corrente dice `not-ready` senza nulla di grave da correggere, e con 2 quando non è in grado di stabilirlo. Entrambi leggono ciò che c'è nel repository e nei file di revisione; nessuno dei due esegue i tuoi test.
 
 ## Agenti
 

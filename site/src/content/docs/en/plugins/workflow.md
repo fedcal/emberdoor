@@ -38,7 +38,7 @@ At `solo` scale, the default, a small change may skip the written plan and the h
 
 ## Two scripts
 
-`request-review` runs `review-package.mjs`, which writes one file holding a commit range and refuses a range whose base is not an ancestor of its head. `finish-branch` runs `review-status.mjs`, which exits 1 while a finding has no disposition or the current commit was not reviewed, and 2 when it cannot tell. Both read what is in the repository and the review files; neither runs your tests.
+`request-review` runs `review-package.mjs`, which writes one file holding a commit range and refuses a range whose base is not an ancestor of its head. `finish-branch` runs `review-status.mjs`, which exits 1 while a finding is open, a commit of the branch was in no reviewed range, or the review of the current commit says `not-ready` with nothing serious to fix, and 2 when it cannot tell. Both read what is in the repository and the review files; neither runs your tests.
 
 ## Agents
 

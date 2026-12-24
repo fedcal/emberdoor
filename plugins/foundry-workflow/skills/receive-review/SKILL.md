@@ -12,8 +12,8 @@ metadata:
 1. **Sort the whole list before touching code.** Mark each comment as understood or not, and take
    your questions back to the reviewer: one answer can change how you would fix its neighbours.
    A comment is a claim to check against the code, however confident it sounds.
-2. **Verify each finding** in the code. Before adding what a reviewer says is missing, search for
-   who would use it.
+2. **Look for the evidence each disposition needs**: a test, a command, the lines themselves. A
+   request to add something also claims that somebody needs it, so check the callers first.
 3. **Give every finding one disposition**:
 
    | Disposition | Required | Use when |
@@ -26,11 +26,12 @@ metadata:
 4. **Fix one at a time**, highest severity first, using `foundry-workflow:test-first`.
 5. **Record**: copy the `review.v2`, add `dispositions`, and write it with `blackboard_write`,
    agent `receive-review`, in the same wave as that review. Keep every finding and its id. For a person's comments, turn each into
-   a `finding.v1` first.
+   a `finding.v1` first, in a `review.v2` of its own whose `mergeVerdict` is the one the person gave
+   (`not-ready` when they asked for changes).
 6. **Ask for a re-review** of the new commits with `foundry-workflow:request-review`. After five
    rounds on one finding, stop: park it with your ruling and tell the human.
 
 A critical or high finding stays open when an agent alone parks it. `decidedBy: human` means a
 human said so in this conversation.
 
-No praise, no apology: say what you verified and what you did.
+Report finding by finding: what you checked and what changed.

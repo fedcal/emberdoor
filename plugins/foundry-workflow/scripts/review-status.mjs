@@ -15,6 +15,8 @@
  *      base..head that is not a merge must lie in the range of some review (asked of git).
  *   5. A review of --head is judged on its own: not-ready blocks unless that same file lists a
  *      critical or high finding, which rules 1 to 3 then judge. Other rounds do not answer for it.
+ *      A not-ready review without one also covers no commit under rule 4. A file carrying
+ *      dispositions is a copy: it gives the verdict only when the review itself is not given.
  *   6. When several files dispose of one finding, the last one wins; a later file listing the
  *      finding again without a disposition reopens it.
  * Exit 0 closed, 1 something is open, 2 could not tell (never treat 2 as a pass). It reads what
@@ -81,6 +83,9 @@ function whyOpen(finding, disposition) {
   return null;
 }
 
+/** not-ready with nothing serious to fix: something could not be judged. */
+const inconclusive = (d) => d.mergeVerdict === 'not-ready' && !d.findings.some((f) => BLOCKING.has(f.severity));
+
 const git = (...args) => execFileSync('git', ['-c', 'core.fsmonitor=false', ...args], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] });
 const commits = (...range) => git('rev-list', ...range).split('\n').filter(Boolean);
 
@@ -93,7 +98,7 @@ function unreviewed(base, head, docs) {
     return unknown(`git cannot list ${base}..${head.slice(0, 7)}`);
   }
   const seen = new Set(docs.flatMap((d) => {
-    if (!isSha(d.base)) return [];
+    if (!isSha(d.base) || inconclusive(d)) return [];
     try {
       return commits(`${d.base}..${d.head}`);
     } catch {
@@ -124,7 +129,7 @@ const problems = [...findings.values()]
 if (head !== null) {
   const ofHead = docs.filter((d) => head.startsWith(d.head) || d.head.startsWith(head));
   if (!ofHead.length) problems.push(`commit ${head.slice(0, 7)} has not been reviewed`);
-  else if (ofHead.some((d) => d.mergeVerdict === 'not-ready' && !d.findings.some((f) => BLOCKING.has(f.severity)))) {
+  else if (ofHead.filter((d, _, all) => !d.dispositions || all.every((o) => o.dispositions)).some(inconclusive)) {
     problems.push(`the review of ${head.slice(0, 7)} says not-ready and lists no critical or high finding: see what it could not check`);
   }
 }

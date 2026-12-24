@@ -37,6 +37,33 @@ describe('foundry-workflow assets', () => {
     });
   }
 
+  test('the fields the texts tell an agent to write are the ones the schemas accept', () => {
+    const schema = (id) => JSON.parse(fs.readFileSync(path.resolve(PLUGIN, '..', 'foundry-core', 'schemas', `${id}.schema.json`), 'utf8'));
+    const names = (node, out = new Set()) => {
+      for (const [key, child] of Object.entries(node.properties ?? {})) names(child, out.add(key));
+      if (node.items) names(node.items, out);
+      return out;
+    };
+    const passage = (text, from, to) => {
+      const start = text.indexOf(from);
+      assert.ok(start >= 0, from);
+      return text.slice(start, text.indexOf(to, start));
+    };
+    const taught = (text) => new Set([...text.matchAll(/`([a-z][A-Za-z]+)`/g)].map((m) => m[1]));
+    const check = (id, text, extra = [], notFields = []) => {
+      const s = schema(id);
+      const known = names(s);
+      for (const e of extra) names(schema(e), known);
+      const said = [...taught(text)].filter((n) => !notFields.includes(n));
+      assert.deepEqual(said.filter((n) => !known.has(n)), [], `${id}: unknown field names`);
+      // blackboard_write adds these two to the top level.
+      assert.deepEqual(s.required.filter((n) => !['schema', 'producedBy', ...said].includes(n)), [], `${id}: required fields not named`);
+    };
+    check('design.v1', passage(read('skills', 'shape-change', 'SKILL.md'), '6. **Record', '\n7.'), [], ['blackboard_write', 'small', 'full']);
+    check('plan.v2', passage(read('skills', 'write-plan', 'SKILL.md'), '6. **Record', '\n## '), [], ['blackboard_write']);
+    check('review.v2', passage(read('agents', 'code-reviewer.md'), 'with `target`', '\n## '), ['finding.v1'], ['blackboard_write']);
+  });
+
   test('the reviewer has no tool that writes files or starts agents, and keeps web access', () => {
     const text = read('agents', 'code-reviewer.md');
     const tools = /^tools: (.+)$/m.exec(text)[1].split(', ');

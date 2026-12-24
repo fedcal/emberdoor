@@ -12,8 +12,8 @@ metadata:
 Not for a bug with a known expected behaviour (`foundry-workflow:debug-root-cause`) or a typo.
 The whole pipeline is in `${CLAUDE_PLUGIN_ROOT}/references/pipeline.md`.
 
-1. **Look first.** Read the code, docs and project memory the change touches. Do not ask what the
-   repository already answers.
+1. **Look first.** Read the code, docs and project memory the change touches, so that the
+   human's time goes only to what no file can tell you.
 2. **On existing code, write down what it does today**: behaviour, evidence (`file:line`, a test
    name, command output), marked `observed`. It is not what anyone intended. Ask before keeping or
    removing anything surprising.
@@ -21,8 +21,9 @@ The whole pipeline is in `${CLAUDE_PLUGIN_ROOT}/references/pipeline.md`.
    what is out of scope and what outcome would make the change a mistake.
 4. **Offer at least two approaches** with their trade-offs and recommend one. Match the detail to
    the size: a sentence per approach serves a small change.
-5. **Re-read it as the person who must build it.** Ask only what would change the plan; decide the
-   rest yourself and record it as `decidedBy: agent`.
+5. **Find the holes before the plan does.** For each goal, check the record says enough to start
+   on it. A hole that turns on taste, money or risk goes to the human; fill any other yourself and
+   log it as `decidedBy: agent`.
 6. **Record a `design.v1`** with `blackboard_write`, agent `shape-change`: `intent`, `why`, `size`
    (`small` or `full`), `goals`, `approaches` (`name`, `tradeoffs`, `chosen`), `nonGoals`,
    `antiGoals`, `decisions`, `openQuestions` and, on existing code, `observedBehaviour`.
