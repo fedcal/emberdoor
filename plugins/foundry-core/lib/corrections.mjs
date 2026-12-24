@@ -17,7 +17,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { paths } from './foundry.mjs';
-import { safeWrite } from './safe-write.mjs';
+import { safeWrite, readPlain } from './safe-write.mjs';
 import { SECRETS, redactUrlCredentials } from './secrets.mjs';
 
 export const MAX_SENTENCE_CHARS = 240;
@@ -104,7 +104,7 @@ const storeFile = (root) => path.join(paths(root).scratch, 'corrections', 'candi
 
 export function listCandidates(root) {
   try {
-    return fs.readFileSync(storeFile(root), 'utf8').split('\n').filter(Boolean).flatMap((l) => {
+    return readPlain(storeFile(root)).split('\n').filter(Boolean).flatMap((l) => {
       try { const c = JSON.parse(l); return typeof c.sentence === 'string' ? [c] : []; } catch { return []; }
     });
   } catch { return []; }

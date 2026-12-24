@@ -39,6 +39,8 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
   ran out. Such an entry no longer applies, and `foundry doctor` names it.
 - **A setting called `constructor` or `toString` no longer stops the hooks.** The shell gate refused every
   command and the completion gate ended with an error. It is now reported like any unknown setting.
+- **A state file that is not a plain file, or is over 5 MB, is not read.** A pipe or a device in its place made
+  the hooks wait until their time ran out. The gates then use the built-in settings.
 - **The gates recognise Foundry's own files under names that macOS treats as the same.** macOS opens
   some look-alike characters as the plain letter. The checks on `config.json`, `overrides.json` and
   `approvals.json`, and on `protectedPaths` where the system ignores case, now compare names the same way.

@@ -20,6 +20,7 @@
  *  - a name nothing in the table matches is the table's `default`, which is `outward`.
  */
 import fs from 'node:fs';
+import { readPlain } from './safe-write.mjs';
 
 export const CLASSES = Object.freeze(['local', 'read', 'outward', 'irreversible']);
 export const GATED = Object.freeze(new Set(['outward', 'irreversible']));
@@ -198,7 +199,7 @@ export function findApproval(doc, name, today) {
 /** Read `.foundry/approvals.json`; anything unreadable or not an object reads as no attestation. */
 export function readApprovals(file) {
   try {
-    const doc = JSON.parse(fs.readFileSync(file, 'utf8').replace(/^﻿/, ''));
+    const doc = JSON.parse(readPlain(file).replace(/^﻿/, ''));
     return isObj(doc) ? doc : {};
   } catch {
     return {};

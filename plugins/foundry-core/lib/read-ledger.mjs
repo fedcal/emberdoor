@@ -14,7 +14,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { safeAppend } from './safe-write.mjs';
+import { safeAppend, readPlain } from './safe-write.mjs';
 
 const LEDGER_NAME = 'read-ledger.txt';
 const SAFE_SESSION = /^[A-Za-z0-9_-]{1,128}$/;
@@ -85,7 +85,7 @@ export function isKnown(root, sessionId, file) {
   if (!ledger) return false;
   let text;
   try {
-    text = fs.readFileSync(ledger, 'utf8');
+    text = readPlain(ledger);
   } catch {
     return false;
   }

@@ -87,3 +87,42 @@ describe('a configuration key that every object already has', () => {
     assert.equal(config.memoryRetrieval.other, undefined);
   });
 });
+
+describe('a state file that is not a plain file, or is far too large', () => {
+  const invoice = (root) => hook(root, 'connector-gate', { hook_event_name: 'PreToolUse', tool_name: 'mcp__acme__send_invoice', tool_input: {} });
+  const ledger = (root) => hook(root, 'action-ledger', { hook_event_name: 'PostToolUse', tool_name: 'Bash', tool_input: { command: 'git push' }, tool_response: {} }, 'foundry-business');
+  const answered = (r) => assert.equal(r.error, undefined, 'the hook waited until its time ran out');
+  /** A pipe nobody writes to: reading it never ends. False where there are none. */
+  function pipe(root, name) {
+    const file = path.join(root, '.foundry', name);
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.rmSync(file, { force: true });
+    return process.platform !== 'win32' && spawnSync('mkfifo', [file]).status === 0;
+  }
+
+  for (const [name, runs] of Object.entries({
+    'config.json': [push, claim, ledger, start, stop],
+    'overrides.json': [push, claim],
+    'approvals.json': [invoice],
+    'memory/facts/fact-0001.md': [start],
+    'runbooks/deploy.md': [start],
+    'memory/INDEX.md': [start],
+    'scratch/corrections/candidates.jsonl': [start],
+  })) {
+    test(`a pipe at ${name}`, (t) => {
+      const root = project({ 'config.json': { scale: 'a scale nobody defined' } }); // the strictest: approvals are read
+      if (!pipe(root, name)) return t.skip('no pipes here');
+      for (const run of runs) {
+        const r = run(root);
+        answered(r);
+        if ([push, claim, invoice].includes(run)) assert.ok(denied(r), 'the gate let the call through');
+      }
+    });
+  }
+
+  test('a configuration of 20 MB is not read, so the gate stays on', () => {
+    const root = project({ 'config.json': `{"enforcement":"off"}${' '.repeat(20_000_000)}` });
+    assert.ok(denied(push(root)));
+    assert.match(cli(root, 'doctor').stdout, /config\.json/);
+  });
+});

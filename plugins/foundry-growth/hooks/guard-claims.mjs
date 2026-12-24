@@ -87,7 +87,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { safeAppend } from './safe-write.mjs';
+import { safeAppend, readPlain } from './safe-write.mjs';
 
 const GATE = 'growth-claim-substantiation';
 const MAX_SCAN = 200_000;   // chars actually pattern-matched; bounds worst-case work
@@ -399,7 +399,7 @@ function denyUnreadable(root, problem, input) {
 /** Same defaults and same file as the kernel: `.foundry/config.json`. */
 function readConfig(root) {
   try {
-    const raw = JSON.parse(fs.readFileSync(path.join(root, '.foundry', 'config.json'), 'utf8'));
+    const raw = JSON.parse(readPlain(path.join(root, '.foundry', 'config.json')));
     return raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
   } catch {
     return {};
@@ -409,7 +409,7 @@ function readConfig(root) {
 /** An override applies only while it is unexpired; one with no expiry never applied at all. */
 function overridden(root, gateId) {
   try {
-    const all = JSON.parse(fs.readFileSync(path.join(root, '.foundry', 'overrides.json'), 'utf8'));
+    const all = JSON.parse(readPlain(path.join(root, '.foundry', 'overrides.json')));
     const entry = (all.overrides || []).find((o) => o && o.gate === gateId);
     if (!entry || typeof entry.expires !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(entry.expires) || Number.isNaN(Date.parse(entry.expires))) return false;
     return entry.expires >= new Date().toISOString().slice(0, 10);

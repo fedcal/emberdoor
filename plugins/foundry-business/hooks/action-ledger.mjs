@@ -126,7 +126,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadOutwardTools, classifyTool, compileToolClasses, findApproval, readApprovals, validConnectors } from './outward-tools.mjs';
-import { safeAppend } from './safe-write.mjs';
+import { safeAppend, readPlain } from './safe-write.mjs';
 import { maskText, recordable } from './command-redaction.mjs';
 
 // The connector table this plugin ships: a byte-identical copy of foundry-core's (M17), so the
@@ -165,7 +165,7 @@ const nonEmptyString = (v) => typeof v === 'string' && v.trim() !== '';
 /** Same file as the kernel: `.foundry/config.json`. Anything but an object reads as empty. */
 function readConfig(root) {
   try {
-    const raw = JSON.parse(fs.readFileSync(path.join(root, '.foundry', 'config.json'), 'utf8'));
+    const raw = JSON.parse(readPlain(path.join(root, '.foundry', 'config.json')));
     return isObject(raw) ? raw : {};
   } catch {
     return {};

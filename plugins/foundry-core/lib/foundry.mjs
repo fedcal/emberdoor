@@ -12,7 +12,7 @@ import path from 'node:path';
 import { validConnectors } from './outward-tools.mjs';
 import { fileURLToPath } from 'node:url';
 import crypto from 'node:crypto';
-import { safeWrite, safeAppend, safeMkdir, refusedWrites } from './safe-write.mjs';
+import { safeWrite, safeAppend, safeMkdir, refusedWrites, readPlain, isPlain } from './safe-write.mjs';
 import { secretIn, secretReason } from './write-rules.mjs';
 
 /* ------------------------------------------------------------------ paths */
@@ -317,7 +317,7 @@ export function readConfig(root, { pluginIssues = null } = {}) {
   const issues = [];
   let raw;
   try {
-    raw = JSON.parse(fs.readFileSync(paths(root).config, 'utf8'));
+    raw = JSON.parse(readPlain(paths(root).config));
   } catch (err) {
     if (err.code === 'ENOENT') return { config: defaults, issues };
     issues.push(err instanceof SyntaxError
@@ -400,7 +400,7 @@ export function configState(root) {
   const file = paths(root).config;
   if (!fs.existsSync(file)) return 'absent';
   try {
-    JSON.parse(fs.readFileSync(file, 'utf8'));
+    JSON.parse(readPlain(file));
     return 'ok';
   } catch {
     return 'unreadable';
@@ -541,7 +541,7 @@ export function listFacts(root) {
   if (!fs.existsSync(p.facts)) return [];
   return fs
     .readdirSync(p.facts)
-    .filter((f) => f.endsWith('.md'))
+    .filter((f) => f.endsWith('.md') && isPlain(path.join(p.facts, f)))
     .map((f) => {
       const source = fs.readFileSync(path.join(p.facts, f), 'utf8');
       const { data, body } = parseFrontmatter(source);
@@ -827,7 +827,7 @@ export function listRunbooks(root) {
   if (!fs.existsSync(p.runbooks)) return [];
   return fs
     .readdirSync(p.runbooks)
-    .filter((f) => f.endsWith('.md'))
+    .filter((f) => f.endsWith('.md') && isPlain(path.join(p.runbooks, f)))
     .map((f) => {
       const { data } = parseFrontmatter(fs.readFileSync(path.join(p.runbooks, f), 'utf8'));
       return { slug: f.replace(/\.md$/, ''), title: data.title || f, trigger: data.trigger || '', file: path.join(p.runbooks, f) };
@@ -1312,7 +1312,7 @@ export const isCalendarDate = (v) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2
 export function overrideStatus(root, gateId, today = null) {
   const now = today || new Date().toISOString().slice(0, 10);
   try {
-    const all = JSON.parse(fs.readFileSync(paths(root).overrides, 'utf8'));
+    const all = JSON.parse(readPlain(paths(root).overrides));
     const entry = (all.overrides || []).find((o) => o.gate === gateId);
     if (!entry) return { state: 'none', entry: null };
     // An override with no expiry never expired, which is exactly the case SECURITY.md

@@ -1,5 +1,5 @@
 /**
- * The one way Foundry writes a file under a project's folder.
+ * The one way Foundry writes a file under a project's folder, and reads its state from there.
  *
  * TRUST. A project is input: a clone or an archive can carry symbolic links. A plain write follows
  * them, so a link at `.foundry/memory/INDEX.md` turned an index rebuild into a write to any file of
@@ -25,6 +25,24 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+
+/** Far above any real state file. Beyond it, reading would only cost memory. */
+const MAX_READ = 5_000_000;
+
+/**
+ * Is there a plain file of a sane size at `file`? A project can put a pipe or a device where a state
+ * file belongs, and reading one never ends. A link is followed: what is read may live elsewhere.
+ */
+export function isPlain(file) {
+  try { const st = fs.statSync(file); return st.isFile() && st.size <= MAX_READ; } catch { return false; }
+}
+
+/** The text of a state file. Throws ENOENT when absent, and FOUNDRY_NOT_PLAIN for what isPlain() refuses. */
+export function readPlain(file) {
+  fs.statSync(file);
+  if (!isPlain(file)) throw Object.assign(new Error(`${file} is not a plain file, or is over ${MAX_READ} bytes`), { code: 'FOUNDRY_NOT_PLAIN' });
+  return fs.readFileSync(file, 'utf8');
+}
 
 /** `code` of the error every function here throws when it refuses. */
 export const REFUSED = 'FOUNDRY_LINK_REFUSED';
