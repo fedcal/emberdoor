@@ -9,7 +9,8 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { CASES, ROOT, args, describePlan, execute, refusals, reportLines, trialFlags } from '../../../evals/activation/run.mjs';
-import { coverage, finished, firedAssets, inventory, loadCases, matchAssets, planTrials, sharedPhrases, summarise, triggerPhrases, worstHalfWidth } from '../../../evals/activation/lib.mjs';
+import { activeFacts, writeFact } from '../lib/foundry.mjs';
+import { coverage, finished, firedAssets, inventory, loadCases, matchAssets, offered, planTrials, sharedPhrases, summarise, triggerPhrases, worstHalfWidth } from '../../../evals/activation/lib.mjs';
 
 const RUN = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'evals', 'activation', 'run.mjs');
 // Frozen: a changed case is cases.v2.jsonl, or two runs cannot be compared.
@@ -22,6 +23,7 @@ const cli = (argv, env = {}) => spawnSync(process.execPath, [RUN, ...argv], { en
 
 const line = (o) => JSON.stringify(o);
 const call = (name, input, extra = {}) => line({ type: 'assistant', message: { content: [{ type: 'tool_use', name, input }] }, ...extra });
+const init = (skills, agents) => line({ type: 'system', subtype: 'init', skills, agents });
 const done = line({ type: 'result', subtype: 'success', is_error: false });
 
 describe('cases', () => {
@@ -109,6 +111,14 @@ describe('refusing to spend', () => {
     assert.equal(refusals(a, { hash: 'abc123', plan, facts: [{ ...ok, type: 'domain' }] }).length, 1);
     assert.equal(refusals(a, { hash: 'abc123', plan, facts: [] }).length, 1);
   });
+  test('a fact written through the memory library is accepted, and refused once it is replaced', () => {
+    const root = tmp();
+    const { id } = writeFact(root, { title: 'Activation run approved', body: 'I approve plan abc123, at most 0.50 USD a run.', type: 'decision' });
+    const mine = { ...a, approval: id };
+    assert.deepEqual(refusals(mine, { hash: 'abc123', plan, facts: activeFacts(root) }), []);
+    writeFact(root, { title: 'Activation run approved', body: 'Withdrawn.', type: 'decision' });
+    assert.equal(refusals(mine, { hash: 'abc123', plan, facts: activeFacts(root) }).length, 1);
+  });
   test('needs a full model id, a cap, a plan and a sign-in', () => {
     const r = refusals({ ...a, model: 'sonnet', cap: NaN }, { hash: 'abc123', plan: [], facts: [ok], auth: { loggedIn: false, method: 'none' } });
     assert.equal(r.length, 4);
@@ -140,6 +150,18 @@ describe('reading a transcript', () => {
     assert.equal(finished(line({ type: 'result', subtype: 'error_during_execution', is_error: true })), false);
     assert.equal(finished(line({ type: 'result', subtype: 'error_max_turns', is_error: true })), true);
     assert.equal(finished(done), true);
+  });
+});
+
+describe('silence', () => {
+  const plan = planTrials(cases, { assets: ['foundry-core:memory'], trials: 1 }).filter((t) => t.expect === 'fires');
+  const verdict = (stdout) => execute({ plan, ids: ['foundry-core:memory'] }, {}, {}, { runTrial: () => stdout })[0].verdict;
+  test('counts only when the session listed the asset', () => {
+    assert.equal(offered(init(['foundry-core:memory']), 'foundry-core:memory'), true);
+    assert.equal(offered(init([], ['foundry-core:memory']), 'foundry-core:memory'), true);
+    assert.equal(verdict([init(['foundry-core:memory']), done].join('\n')), 'SILENT');
+    assert.equal(verdict([init(['foundry-core:handoff']), done].join('\n')), 'NOT_MEASURED');
+    assert.equal(verdict(done), 'NOT_MEASURED');
   });
 });
 

@@ -11,7 +11,7 @@
     "hooks/precompact-persist.mjs": "d18833a97f62c82372e6c6f573f95c84729fd5fe79a95a43b5059f8703670183",
     "hooks/prompt-context.mjs": "7b1c9e4e558da40bad4d81795caefc26c494502aac39c0270ceacab261e615af",
     "hooks/session-end.mjs": "6a56458f015c0e3f469c8a22dc7e69ffc44be822e634f7dee41f5c6bec072ecc",
-    "hooks/session-start.mjs": "8c80c15fd3998cdfed0241267f7ab97e2b6f5b08fadf48c165c59aba4d7d0795",
+    "hooks/session-start.mjs": "92e771f04134e70972f294fcb18fae934c490a90ed7ee55bcbe69bf6b153ac1a",
     "hooks/stop-verify.mjs": "1cc72619a1d6042a3606e1097274ed27badb15f9344ca304ae2bfc127d51c1fe",
     "hooks/strike-check.mjs": "2f47124f86b19c23f5cc5927deecd3c567dcd3196387cc5a449cb0f4f57217a1",
     "hooks/subagent-firewall.mjs": "a04d4738103c44b1f63e2f02b5bd68f0ccdc5f85b7bc1ef6da38932217c2e5f1",

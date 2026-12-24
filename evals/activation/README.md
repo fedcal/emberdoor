@@ -24,7 +24,7 @@ Tools that run commands, change files or open the network are withheld, and each
 | `FLAKY` | it loaded some of the times |
 | `SIBLING` | another asset of the same plugin loaded instead |
 | `SILENT` | nothing of that plugin loaded |
-| `NOT_MEASURED` | no run finished; this is never counted as silence |
+| `NOT_MEASURED` | no run finished with the asset on offer; this is never counted as silence |
 
 Every rate is printed with its 95% Wilson interval. Two of two is "34-100%", not "verified".
 
@@ -50,5 +50,6 @@ longer fits. The result is written under `evals/runs/`; `--report <file>` prints
   how people ask changes its `origin` to `reviewed`, in a new `cases.v2.jsonl`.
 - The tokens per run are assumed. The first run replaces them.
 - `--max-turns` is used as in the outcome eval, but Claude Code 2.1.358 does not list it in `--help`. Start
-  with one asset and one trial, and check that the run ends when an asset is chosen.
+  with one skill and one agent, one trial each. Check that the run ends when an asset is chosen, and that
+  the opening line of the session lists the asset: if it lists no agents, every silent agent run is void.
 - Prompt hooks are on. A run with hooks off, which would show what a hint adds, is not built.

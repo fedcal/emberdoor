@@ -32,7 +32,7 @@ if (books.length) {
 
 const pending = pendingCount(root);
 if (pending > 0) {
-  parts.push('', `## Correction candidates\n${pending} candidates pending review. Dispatch the \`memory-curator\` agent to judge them (\`foundry memory candidates\` lists them); nothing is stored as memory until it does.`);
+  parts.push('', `## Correction candidates\n${pending} candidates pending review. Dispatch the \`memory-curator\` agent to judge them (\`foundry memory candidates\` lists them). Nothing here is memory yet: it becomes memory when the agent keeps it, or by itself when the same instruction is given in the number of sessions set by \`learning.correctionSessions\`.`);
 }
 
 // This hook only speaks in an initialised project, where the scale matrix is the shipped one:

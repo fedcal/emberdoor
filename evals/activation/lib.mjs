@@ -98,6 +98,19 @@ export function finished(stdout) {
   return String(stdout ?? '').split('\n').some((l) => { try { const e = JSON.parse(l); return e.type === 'result' && !(e.is_error && !/max_turns/.test(String(e.subtype))); } catch { return false; } });
 }
 
+/**
+ * True when the session's opening line lists the asset among its skills or agents. An asset that was not
+ * on offer, or a session that does not say, cannot be called silent.
+ */
+export function offered(stdout, id) {
+  for (const line of String(stdout ?? '').split('\n')) {
+    let e; try { e = JSON.parse(line); } catch { continue; }
+    if (e?.type !== 'system' || e.subtype !== 'init') continue;
+    return [e.skills, e.agents].flatMap((l) => (Array.isArray(l) ? l : [])).some((x) => (typeof x === 'string' ? x : x?.name) === id);
+  }
+  return false;
+}
+
 /** One row per asset. Void trials are counted apart and never enter a rate. */
 export function summarise(results, assetIds) {
   const names = new Set(assetIds);

@@ -23,7 +23,7 @@ import { writeRunFile } from '../outcome/run.mjs';
 import { planSpawn } from '../../plugins/foundry-core/scripts/win-spawn.mjs';
 import { activeFacts } from '../../plugins/foundry-core/lib/foundry.mjs';
 import {
-  ASSUMED_TOKENS_PER_TRIAL, DEFAULT_TRIALS, coverage, finished, firedAssets, inventory, loadCases, matchAssets, planHash, planTrials, sharedPhrases, summarise, worstHalfWidth,
+  ASSUMED_TOKENS_PER_TRIAL, DEFAULT_TRIALS, coverage, finished, firedAssets, inventory, loadCases, matchAssets, offered, planHash, planTrials, sharedPhrases, summarise, worstHalfWidth,
 } from './lib.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -107,8 +107,9 @@ export function execute({ plan, ids }, a, header, { runTrial = claudeTrial, save
   for (const t of plan) {
     const stdout = runTrial(t, a);
     const fired = firedAssets(stdout);
-    // A choice that was made counts even if the budget ended the turn; silence counts only in a finished turn.
-    results.push({ id: t.id, asset: t.asset, expect: t.expect, origin: t.origin, trial: t.trial, fired, void: !fired.length && !finished(stdout) });
+    // A choice that was made counts even if the budget ended the turn. Silence counts only in a finished
+    // turn of a session that had the asset on offer.
+    results.push({ id: t.id, asset: t.asset, expect: t.expect, origin: t.origin, trial: t.trial, fired, void: !fired.includes(t.asset) && !(finished(stdout) && offered(stdout, t.asset)) });
     save({ ...header, complete: results.length === plan.length, assets: summarise(results, ids), results });
   }
   return summarise(results, ids);

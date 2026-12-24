@@ -30,6 +30,8 @@ Whether the code found is correct, or safe to use: read it. Copies between repos
 search compares words and the copy detector compares shape, so two functions that do the same thing in
 different ways are found only when their names or comments say so.
 
+Asked with `--copies`, start at Step 3: there is nothing new to write yet.
+
 ## Step 1 — Search
 
 Run it twice: once with two or three words for what the code does, once with the signature you have in mind.
