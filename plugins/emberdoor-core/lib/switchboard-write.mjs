@@ -46,7 +46,7 @@ import path from 'node:path';
 import { SETTINGS_FILES, hardLinkedSettings } from './settings-link.mjs';
 import { foldName } from './fold-name.mjs';
 import { PRODUCT_NAMES, STATE_DIRS, envNames } from './names.mjs';
-import { filledIn, valuesOf } from './shell-values.mjs';
+import { cutsUnknownValue, filledIn, leftByCuts, onlyByCuts, valuesOf } from './shell-values.mjs';
 
 export const CD = new Set(['cd', 'pushd', 'chdir', 'set-location', 'sl', 'push-location']);
 const PREFIX = new Set(['sudo', 'command', 'builtin', 'exec', 'nohup', 'time', 'env', 'doas',
@@ -357,6 +357,8 @@ function hasSwitchboardPath(text) {
  * where `$(pwd).emberdoor` could be a path (issue #166).
  */
 const withoutPropertyAccess = (code) => String(code).replace(PROPERTY_ACCESS, '$1 ');
+/** How deep a text for another shell is read with the names of this one put in. */
+const MAX_INNER = 2;
 const SHELL_PROGRAMS = new Set(['sh', 'bash', 'zsh', 'dash', 'ksh', 'fish', 'pwsh', 'powershell', 'cmd', 'invoke-expression', 'iex', 'start-process']);
 
 /* ------------------------------------------------------------------ resolution */
@@ -423,6 +425,16 @@ function startsSwitchboardName(text) {
   }));
 }
 
+const STEMS = SWITCHBOARD_FILES.map((f) => f.replace(/\..*$/, ''));
+/** `.emberdoor/config.json.bak`, `.emberdoor/*.bak`: a file in the folder of which a cut can leave the name of a settings file. */
+function nearSwitchboardFile(text) {
+  if (!DIR_HINT.test(text)) return false;
+  return text.split(/[\s=:,;|&<>(){}'"`\uffff]+/).some((word) => word.includes('/') && spellings(word).some((t) => {
+    const [dir, last] = path.posix.normalize(t).split('/').slice(-2);
+    return Boolean(last) && !dir.includes(SUBST) && couldBeStateDir(dir) && (/[*?[]/.test(last) || last.includes(SUBST) || STEMS.some((s) => foldName(last).includes(s)));
+  }));
+}
+
 /** The text after the last variable, when what is before it can be a folder and a start of a name; else null. */
 function restOfName(t) {
   const first = t.indexOf(SUBST);
@@ -445,7 +457,7 @@ function isProtected(target, state, cwd = state.cwd) {
     if (cwd === null) {
       // After a `cd` that cannot be followed ($VAR, -, ~, or a path past MAX_CWD).
       return state.cdMentionedEmberdoor || isSwitchboardPath(path.posix.normalize(t))
-        || (!t.includes('/') && (SWITCHBOARD_WORD.test(foldName(t)) || /[*?[{]/.test(t)));
+        || (!t.includes('/') && (SWITCHBOARD_WORD.test(foldName(t)) || (/[*?[{]/.test(t) && (!state.exact || SWITCHBOARD_FILES.some((f) => componentCouldBe(t, f))))));
     }
     const resolved = resolveAgainst(cwd, t);
     if (isSwitchboardPath(resolved)) return true;
@@ -693,14 +705,14 @@ function clearsClaudeCodeForEmberdoorCli(text) {
  * @param {string} [cwd] the session's working directory (absolute), so a session that already
  *                       ran `cd .emberdoor` in an earlier call is judged from there
  */
-export function writesSwitchboard(cmd, cwd = '') {
+export function writesSwitchboard(cmd, cwd = '', depth = 0) {
   const text = String(cmd);
   if (clearsClaudeCodeForEmberdoorCli(text)) return true;
   // Either reading of the quotes that finds a write is a write.
-  return quoteReadings(text).some((reading) => readingWritesSwitchboard(text, cwd, reading));
+  return quoteReadings(text).some((reading) => readingWritesSwitchboard(text, cwd, reading, depth));
 }
 
-function readingWritesSwitchboard(text, cwd, reading) {
+function readingWritesSwitchboard(text, cwd, reading, depth) {
   const start = cwd ? toPosix(cwd) : '';
   const { segments, dqSubst, meta } = tokenize(text, reading);
   const values = valuesOf(segments, meta);
@@ -714,8 +726,11 @@ function readingWritesSwitchboard(text, cwd, reading) {
     mentionsSwitchboard: namesSwitchboard(text) || segments.some((ws) => ws.some(namesSwitchboard)),
     startsName: startsSwitchboardName(text) || segments.some((ws) => ws.some(startsSwitchboardName)),
   };
+  const near = nearSwitchboardFile(text) || segments.some((ws) => ws.some(nearSwitchboardFile));
   // Read through to `state`, so it follows its `cd`.
   const filledState = Object.create(state, { real: { value: new Map() }, maxReal: { value: MAX_REALPATH_FILLED } });
+  // What a cut leaves of a pattern, `*.txt` of `*.html`: a name of a settings file only if the pattern can be one.
+  const cutState = Object.create(filledState, { exact: { value: true } });
   if (dqSubst && state.mentionsSwitchboard) return true;
   // The commands in a double-quoted string are not parsed here: the rest of the name in one is enough.
   if (dqSubst && state.startsName && segments.some((ws) => ws.some((w) => w.includes('$')
@@ -725,8 +740,11 @@ function readingWritesSwitchboard(text, cwd, reading) {
     if (CD.has(seg.name)) changeDirectory(seg.operands[0], state);
     if (writeTargets(seg, state).some(([t, c]) => {
       const from = c === undefined ? state.cwd : c;
-      return isProtected(t, state, from) || filledIn(t, values).some((name) => isProtected(name, filledState, from));
+      return isProtected(t, state, from) || (near && cutsUnknownValue(t, values)) || filledIn(t, values).some((name) => isProtected(name, onlyByCuts(t, values).includes(name) ? cutState : filledState, from));
     })) return true;
+    // `sh -c "… ${X%.bak}"`: this shell puts the name in, the other one runs the text.
+    if (depth < MAX_INNER && (SHELL_PROGRAMS.has(seg.name) || seg.name === 'eval')
+      && seg.args.some((a) => leftByCuts(a, values).some((t) => writesSwitchboard(t.replaceAll(QUOTED_GT, '>'), state.cwd ?? cwd, depth + 1)))) return true;
     if (linksSwitchboard(seg, state)) return true;
     if (opaqueWrite(seg, state)) return true;
   }

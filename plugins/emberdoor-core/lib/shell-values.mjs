@@ -7,12 +7,15 @@
  * written. Read as values: `X=v`, also after `export`, `local`, `readonly` and their kin, `X+=v`,
  * `X=(a b)`, the words of `for X in a b`, and `$X = v` in PowerShell. A value that comes from a command
  * is not known, and the word stays as it is typed. The text inside `${X:-v}`, `${X:=v}` and `${X:+v}` is
- * one more value; `${X:=v}` also gives it to the name.
+ * one more value; `${X:=v}` also gives it to the name. A value cut or changed, as in `${X%.bak}`, is worked
+ * out by lib/shell-cuts.mjs.
  *
  * A caller adds what it learns here to what it reads as typed, so this can only find more. At most
  * MAX_VALUES values per name and MAX_FILLED names per word; linear in the command's length.
  * Node standard library only; reads nothing from disk.
  */
+import { cutsUnknown, withCuts } from './shell-cuts.mjs';
+
 const ASSIGNED = /^\$?([A-Za-z_]\w*)(\+?)=(.*)$/s;
 const NAME = /^\$?([A-Za-z_]\w*)$/;
 const REFERENCE = /\$(?:\{([A-Za-z_]\w*)(?:\[[^\]]*\])?\}|([A-Za-z_]\w*))/g;
@@ -40,7 +43,7 @@ function withDefaults(word) {
 }
 const put = (text, { at, end }, value) => text.slice(0, at) + value + text.slice(end);
 
-/** For a map of values, the same map with the texts of `${X:-v}` among them. Apart, so that they push no other value out. */
+/** For a map of values, the same map with the texts of `${X:-v}` and what cuts leave among them. Apart, so that they push no other value out. */
 const withDefaultsOf = new WeakMap();
 
 /** @returns {Map<string, string[]>} from the segments and `meta` of tokenize() */
@@ -52,14 +55,25 @@ export function valuesOf(segments, meta) {
 
 function collect(segments, meta, defaults) {
   const values = new Map();
+  let changes = 0;
+  const cut = new Map(); // `name` and `value` of each cut, and the count of changes it was worked out at
+  const workOut = (name, value) => {
+    const key = `${name} ${value}`;
+    if (cut.get(key)?.at === changes) return; // no value has changed since
+    cut.set(key, { name, value, at: changes });
+    for (const left of withCuts(value, values, fillIn)) add(name, left);
+  };
   const add = (name, value) => {
     const inside = defaults ? withDefaults(value) : null;
     if (inside !== null) add(name, inside);
+    if (defaults && value.includes('$') && cutsUnknown(value, NONE)) workOut(name, value);
     if (value === '' || value.length > MAX_CHARS || NOT_KNOWN.test(value.replace(REFERENCE, ''))) return;
     const before = values.get(name) ?? [];
     const own = references(value).find((r) => r.name === name);
     const known = own ? before.map((v) => put(value, own, v)) : [value];
-    values.set(name, [...new Set([...before, ...known])].slice(-MAX_VALUES));
+    const after = [...new Set([...before, ...known])].slice(-MAX_VALUES);
+    if (after.length !== before.length || after.some((v, i) => v !== before[i])) changes += 1;
+    values.set(name, after);
   };
   segments.forEach((ws, i) => {
     ws.forEach((word, k) => {
@@ -73,6 +87,8 @@ function collect(segments, meta, defaults) {
     if (list && meta[i].end === '(') for (const v of (segments[i + 1] ?? []).slice(0, MAX_VALUES)) add(list[1], v);
     if (ws[0].startsWith('$') && NAME.test(ws[0]) && ws[1] === '=' && ws[2] !== undefined) add(ws[0].slice(1), ws[2]);
   });
+  // Again at the end: a function can be written before the value it cuts.
+  for (const { name, value } of [...cut.values()]) workOut(name, value);
   return values;
 }
 
@@ -84,15 +100,32 @@ export function withValues(a, b) {
   return values;
 }
 
+const NONE = new Map();
 const filled = new WeakMap();
 
 /** What `word` can be with the known values in place: [] when it holds none of them. One word is worked out once. */
 export function filledIn(word, values) {
   if (!filled.has(values)) filled.set(values, new Map());
   const known = filled.get(values);
-  if (!known.has(word)) known.set(word, [...new Set([...fillIn(word, values), ...fromDefaults(word, withDefaultsOf.get(values) ?? values)])]);
+  if (!known.has(word)) known.set(word, [...new Set([...fillIn(word, values), ...fromCuts(word, withDefaultsOf.get(values) ?? values)])]);
   return known.get(word);
 }
+
+const fromCuts = (word, values) => [...fromDefaults(word, values), ...withCuts(word, values, fillIn).flatMap((left) => [left, ...fromDefaults(left, values)])];
+
+/** The names that `word` can be only because a cut was worked out. */
+export function onlyByCuts(word, values) {
+  const full = withDefaultsOf.get(values) ?? values;
+  if (!cutsUnknown(word, NONE)) return [];
+  const others = new Set([...fillIn(word, values), ...fromDefaults(word, full)]);
+  return filledIn(word, values).filter((name) => !others.has(name));
+}
+
+/** The word with its cuts worked out, [] when it has none. */
+export const leftByCuts = (word, values) => withCuts(word, withDefaultsOf.get(values) ?? values, fillIn);
+
+/** Does the word cut a value of which the command does not say what it is? */
+export const cutsUnknownValue = (word, values) => cutsUnknown(word, withDefaultsOf.get(values) ?? values);
 
 /** `${X:-v}` is `v`, or what `X` holds. */
 function fromDefaults(word, values) {
