@@ -74,7 +74,7 @@ emberdoor-standards reads no key of its own from the project config under `.embe
 ## Limits
 
 - It does not see an edition cited without its year, or a standard the list does not hold.
-- It reads plain text only: a Word, PDF or image file is named, and the answer is "could not measure".
+- It reads plain text only: a Word, PDF or image file is named, and the answer is "could not measure", unless you accept the images with `--allow images`.
 - The list starts from the standards Emberdoor itself cites; it is not complete for any field.
 - Nothing reads the publishers' pages on a schedule yet, and there are no role agents.
 

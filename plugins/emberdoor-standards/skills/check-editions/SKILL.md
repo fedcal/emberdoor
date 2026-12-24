@@ -22,7 +22,7 @@ node ${CLAUDE_PLUGIN_ROOT}/scripts/find-old-editions.mjs --root . docs
 ```
 
 Give the folders the person asked about, or none for the whole project. A folder you name is read whole. For
-the whole project, what git ignores is left out, and the output names it.
+the whole project, what git ignores is outside the scope, and the last line of the output says so.
 
 | Result | Do this |
 |---|---|
@@ -36,6 +36,8 @@ old" means that the sentence says so right beside the citation: "withdrawn", "re
 A sentence with a "not", a "but" or a "still" is a finding, so look at the line before you call it wrong.
 
 Only plain text is read. Word, PDF and image files give a 2: ask for a text copy, or have a person search them.
+When the person says that the images need no search, add `--allow images`. The answer can then be 0, and the
+last line still says how many images were not read: repeat that. Never add it on your own.
 
 ## 2. Propose, do not swap
 

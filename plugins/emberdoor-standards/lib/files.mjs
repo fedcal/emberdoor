@@ -41,6 +41,22 @@ function decoded(bytes) {
   } catch { return null; }
 }
 
+const at = (bytes, offset, words) => bytes.toString('latin1', offset, offset + words.length) === words;
+/** How each kind of image begins. Two marks are short, so the size or the fields after them must fit as well. */
+const IMAGE = [
+  (b) => at(b, 0, '\x89PNG\r\n\x1a\n') && at(b, 12, 'IHDR'),
+  (b) => at(b, 0, '\xff\xd8\xff'),
+  (b) => at(b, 0, 'GIF87a') || at(b, 0, 'GIF89a'),
+  (b) => at(b, 0, 'RIFF') && at(b, 8, 'WEBP'),
+  (b) => at(b, 0, 'II*\0') || at(b, 0, 'MM\0*'),
+  (b) => at(b, 4, 'ftyp') && /^(?:avi[fs]|hei[cx]|mif1)$/.test(b.toString('latin1', 8, 12)),
+  (b) => at(b, 0, 'BM') && b.length >= 26 && b.readUInt32LE(2) === b.length,
+  (b) => at(b, 0, 'icns') && b.length >= 8 && b.readUInt32BE(4) === b.length,
+  (b) => (at(b, 0, '\0\0\x01\0') || at(b, 0, '\0\0\x02\0')) && b.length >= 10 && b.readUInt16LE(4) > 0 && b[9] === 0,
+];
+/** An image by its content, whatever its name. With a packed file or a PDF inside it is more than an image. */
+const isImage = (bytes) => IMAGE.some((begins) => begins(bytes)) && !bytes.includes('PK\x03\x04', 0, 'latin1') && !bytes.includes('%PDF-', 0, 'latin1');
+
 /** The bytes of a regular file, or why not. The size is checked while reading too: a file can grow. */
 function bytesOf(file) {
   if (!fs.statSync(file).isFile()) return { why: 'is not a regular file' };
@@ -64,7 +80,7 @@ function bytesOf(file) {
 }
 
 /**
- * { text, why } of one file. `why` says that it cannot count as read. A file that is not text for
+ * { text, why, image } of one file. `why` says that it cannot count as read. A file that is not text for
  * certain has both: what can be found in it is worth showing, and finding nothing proves nothing.
  */
 export function textOf(file) {
@@ -72,7 +88,9 @@ export function textOf(file) {
     const { bytes, why } = bytesOf(file);
     if (why) return { text: '', why };
     const text = decoded(bytes);
-    return text === null ? { text: bytes.toString('latin1'), why: 'is not plain text in UTF-8 or UTF-16' } : { text };
+    if (text !== null) return { text };
+    const image = isImage(bytes);
+    return { text: bytes.toString('latin1'), image, why: image ? 'is an image. Look at it, then accept images with --allow images' : 'is not plain text in UTF-8 or UTF-16' };
   } catch (e) { return { text: '', why: `cannot be read (${because(e)})` }; }
 }
 

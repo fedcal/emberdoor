@@ -21,10 +21,13 @@ node <cartella del plugin>/scripts/find-old-editions.mjs --root . docs
 ```
 
 Stampa il file, la riga e l'edizione più recente. Una cartella che indichi viene letta tutta. Senza cartella legge
-i file del progetto che git conosce, e nomina quelli lasciati fuori perché git li ignora.
+i file del progetto che git conosce; l'ultima riga nomina quelli che git ignora, che restano fuori dalla ricerca.
 
 Legge solo testo semplice, in UTF-8 o UTF-16. Ogni altro file viene nominato e la risposta è 2: file Word, PDF e
 immagini, file oltre 16 MB, un repository dentro il progetto, un collegamento che porta fuori, un file che non c'è più.
+
+Aggiungi `--allow images` quando hai guardato le immagini, o sai che non citano nulla. La risposta può allora essere 0,
+e l'ultima riga dice comunque quante non sono state lette. Un'immagine si riconosce dal contenuto, non dal nome.
 
 Due gruppi vengono stampati e non sono segnalazioni:
 
