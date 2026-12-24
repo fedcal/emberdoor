@@ -15,7 +15,8 @@ Words are written for the first. The second finds the technical detail one step 
 
 ## Tasks
 
-Every screen is judged against these. Steps are presses, with typing counted once, measured by a script in
+Every screen is judged against these. Steps are presses, plus one when the
+control is below the window, with typing counted once, measured by a script in
 the prototype with a window of 1440x900, starting from Home. Tasks 5 and 6 need screens that come after the
 preview.
 
@@ -26,9 +27,9 @@ preview.
 | 3 | know why a release is stopped and whose turn it is | 1 |
 | 4 | start from an idea, environments included, without spending | 7 |
 | 5 | see what an agent is doing, and stop it | 4 |
-| 6 | answer an agent that asks a permission | 2 |
+| 6 | answer an agent that asks a permission | 3 |
 | 7 | reach the page that brings the previous version back | 2 |
-| 8 | find the failed test, keyboard only (developer) | 7 |
+| 8 | find the failed test, keyboard only (developer) | 6 |
 
 A script proves that a path exists, not that a person finds it. The cheapest study that would: five people
 who follow a project, tasks 2, 4 and 7, without help. Target: nine out of ten attempts finished, and at
@@ -122,7 +123,8 @@ keyboard are the same; the values change.
   `text-muted`, `text-link` and the edges are stronger there: take them from `ON_FIELD`.
 - On the thin glass of the bar only `text-default` may be written.
 - Less transparency: `SOLID_SHEET`, no field, no blur. More contrast: the same, and no glow. Forced colours:
-  the system's own edges.
+  the system's own edges. A mark made only of a fill and a glow vanishes there, so every step of the line has
+  a border, also the one that waits for the person.
 - The bold look costs more to draw: two or three large gradients, and up to two blurs. The cost has not been
   measured. A slow machine can use `SOLID_SHEET` and keep the rest.
 - React Native: gradients need `experimental_backgroundImage` or a picture of the field; on the web, CSS. A
