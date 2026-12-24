@@ -226,7 +226,8 @@ function firstBraceGroup(s) {
 /** Expand brace groups, or null when there are too many to judge (counts as a match). */
 export function expandBraces(component) {
   if ((component.match(/\{/g) || []).length > MAX_BRACE_GROUPS) return null;
-  let list = [component];
+  // `{a..f}` is one letter, any of them; `{1..9}` is a number, and no name of ours holds one.
+  let list = [component.replace(/\{-?\d+\.\.-?\d+(?:\.\.-?\d+)?\}/g, '0').replace(/\{[A-Za-z]\.\.[A-Za-z](?:\.\.-?\d+)?\}/g, '?')];
   for (let round = 0; round <= MAX_BRACE_GROUPS; round += 1) {
     const next = [];
     let changed = false;
@@ -340,7 +341,15 @@ export const openedExpansions = (text) => (text.includes('${') ? text.replace(EX
 export function namesSwitchboard(text) {
   const typed = String(text);
   const opened = openedExpansions(typed);
-  return hasSwitchboardPath(typed) || (opened !== typed && hasSwitchboardPath(opened));
+  return hasSwitchboardPath(typed) || (opened !== typed && hasSwitchboardPath(opened)) || listsSwitchboardPath(typed);
+}
+
+/** `.{emberdoor,x}/config.json`: a list in braces that a shell opens, also in the text of another program. */
+const LISTED = /\{[^{}\s]*(?:,|\.\.)/;
+function listsSwitchboardPath(text) {
+  if (!LISTED.test(text)) return false;
+  return text.split(/[\s'"`;()=+<>|&:]+/).some((word) => word.includes('/') && word.includes('.') && LISTED.test(word)
+    && (expandBraces(word) ?? []).some((w) => (w.includes('?') || DIR_HINT.test(w)) && spellings(w).some((t) => isSwitchboardPath(path.posix.normalize(t)))));
 }
 
 function hasSwitchboardPath(text) {

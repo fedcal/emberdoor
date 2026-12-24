@@ -133,13 +133,49 @@ function wordCommands(word) {
   return text.startsWith('!') ? [text.replace(BEFORE_COMMAND, '')] : [];
 }
 
+/** The formats that take no number from the arguments. zsh works out the others, a width `*` and `%n` too. */
+const NO_NUMBER = /^(?:[^%$`]|%%|%[-+ #0'\d.$]*[sbqc])*$/;
+/** What may stand before the name of a command: `then`, `X=1`, `exec`. */
+const BEFORE_NAME = /^(?:then|do|else|elif|if|while|until|time|command|builtin|exec|noglob|nocorrect|coproc|[-!{]|[A-Za-z_]\w*=.*)$/s;
+/** `print` has a format only after `-f`. */
+const PRINT_FORMAT = /^-[A-Za-z]*f/;
+/** Programs that run a text as a command. */
+const SHELL_WORD = /^(?:.*\/)?(?:ba|da|k|z)?sh$|^eval$/;
+/** `printf '%d' 'path[$(…)]'` in zsh runs what stands in the number, also in '…'. `words`: one command, without its quotes. */
+function numberCommands(words) {
+  // Where the name stands is not judged: it may follow `exec`, a redirection, `f() {`.
+  let at = ['printf', 'print'].map((name) => words.indexOf(name)).find((i) => i !== -1) ?? -1;
+  while (at !== -1 && words[at + 1] === words[at]) at += 1;
+  // `$P` may be the name too: there only where a name stands, and for a number with a `[`, the form that runs.
+  const unknown = at === -1;
+  if (unknown) at = words.findIndex((w) => !BEFORE_NAME.test(w));
+  if (unknown && !words[at]?.startsWith('$')) return [];
+  const hidden = (a) => /\$\(|`/.test(a) && (!unknown || a.includes('['));
+  const args = words.slice(at + 1);
+  if (words[at] === 'print' && !args.some((a) => PRINT_FORMAT.test(a))) return [];
+  let i = 0;
+  while (/^-./.test(args[i] ?? '') && args[i] !== '--') i += args[i] === '-v' ? 2 : 1;
+  if (args[i] === '--') i += 1;
+  const attached = args.slice(0, i).some((a) => /^-[A-Za-z]*f./s.test(a));
+  if (unknown ? args.every((a) => hidden(a) || NO_NUMBER.test(a)) : !attached && NO_NUMBER.test(args[i] ?? '')) return [];
+  // The quotes left in the argument hide nothing from zsh: it is read as typed, and as inside "…".
+  return args.slice(attached || unknown ? 0 : i + 1).filter(hidden).flatMap((a) => [a, `"${a.replaceAll('"', '')}`]).flatMap((a) => nestedCommands(a).slice(0, -1).map((n) => n.text));
+}
+
 /** The commands that options, settings and variables of this command may run, each as a text of its own. */
 export function optionCommands(command) {
   const cmd = String(command);
   const found = [];
   let next = null; // the words after an option whose value is a command, to the end of this command
   let git = false;
+  let words = [];
+  let shell = false;
+  const texts = []; // that a shell of this call may run
   const end = () => {
+    found.push(...numberCommands(words));
+    shell ||= words.some((w) => SHELL_WORD.test(w));
+    texts.push(...words.filter((w) => /\s/.test(w) && w.includes('print')), ...(words.includes('eval') && words.some((w) => w.includes('print')) ? [words.slice(words.indexOf('eval') + 1).join(' ')] : []));
+    words = [];
     // In quotes the first word is the whole command; without them the command is all the words.
     if (next?.length) found.push(...new Set([...(/\s/.test(next[0]) ? [next[0]] : []), next.join(' ').replace(OPTIONS_FIRST, '')]));
     next = null;
@@ -148,11 +184,13 @@ export function optionCommands(command) {
   for (const [word] of cmd.matchAll(WORD_OR_END)) {
     if (/^[;|&\n]$/.test(word)) { end(); continue; }
     found.push(...wordCommands(word));
+    words.push(unquoted(word));
     if (next) next.push(unquoted(word));
     else if (NEXT_IS_COMMAND.test(word) || (git && NEXT_IN_GIT.test(word))) next = [];
     git ||= /(?:^|\/)git$/.test(word);
   }
   end();
+  if (shell) found.push(...texts);
   for (const m of cmd.matchAll(RUNS_TEXT)) found.push(m[1]);
   return found.filter((text) => text.trim());
 }

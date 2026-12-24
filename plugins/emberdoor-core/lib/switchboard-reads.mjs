@@ -306,7 +306,8 @@ function onlyReads({ words, targets, heredocs }, moved) {
   if (name === 'for') return args.length >= 2 && args[1].text === 'in' && /^[a-z]\w*$/.test(args[0].text) && args[0].plain && !SPECIAL_NAME.test(args[0].text);
   if (READERS.has(name) || readsByOptions(own)) return true;
   // A number format, `-v` and the number tests evaluate a word as arithmetic, which can run a command.
-  if (name === 'printf') return args.length > 0 && !mayBeOption(args[0]) && !/^-|%(?![sb%])/.test(args[0].text);
+  if (name === 'printf') return args.length > 0 && !mayBeOption(args[0]) && !/^-|%(?![sb%])/.test(args[0].text)
+    && !(/[$`]/.test(args[0].text) && args.slice(1).some((a) => a.text.includes('[') && /\$\(|`/.test(a.text)));
   if (/^(?:test|\[\[?)$/.test(name)) return (name === 'test' || args.findIndex((a) => a.plain && /^\]\]?$/.test(a.text)) === args.length - 1) && args.every((a) => !a.text.includes('[') && (!/^-/.test(a.text) || /^-[defhLnrswxz]$/.test(a.text)));
   const proof = PROOFS.get(name);
   if (!proof) return false;

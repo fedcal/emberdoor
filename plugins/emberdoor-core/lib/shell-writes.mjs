@@ -298,7 +298,7 @@ function collect(cmd, cwd, dialect, depth, out, reading, values = new Map()) {
     if (!seg.name && piece.targets.length) group.contents.push(...produced);
     for (const script of piece.scripts) {
       if (depth >= MAX_DEPTH) out.overflow = true;
-      else collect(script, state.cwd, dialect, depth + 1, out, reading, state.values);
+      else for (const read of new Set([script, ...hiddenCommands(script, dialect === 'powershell')])) collect(read, state.cwd, dialect, depth + 1, out, reading, state.values);
     }
   });
 }
