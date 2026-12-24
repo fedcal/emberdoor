@@ -195,6 +195,21 @@ describe('REQ-ADOPT-004: the reading list leaves a file out for three reasons on
     for (const planted of [FAKE.GH, FAKE.ANT, V]) assert.ok(!text.includes(planted));
   });
 
+  test('data files with a credential word in the name, and login files of tools, are named and not opened', () => {
+    const closed = [
+      'credentials.json', 'credentials.prod.json', 'my-credentials.json', 'credential.yaml', 'secret.yml', 'secrets.prod.yml', 'prod_secrets.toml', 'secrets-old.ini', 'passwords.xlsx', 'password.txt', 'team passwords.csv',
+      'db.password.properties', 'my-secret', 'deploy/credentials', 'Secrets.JSON', '.dockercfg', '.docker/config.json', 'auth.json', 'app/auth.json',
+    ];
+    const open = [
+      'credentials.ts', 'secrets.test.mjs', 'src/secrets.py', 'password-reset.tsx', 'secret-scan.sh', 'passwords.md', 'docs/secrets/page.json', 'credentialsx.json', 'secretary.json', 'mysecrets.json', 'auth.ts', 'auth.config.json', 'docker/config.json',
+    ];
+    const root = project(Object.fromEntries([...closed, ...open].map((rel, i) => [rel, `${i}\n`])));
+    assert.equal(run(root, 'build', ...BUDGET).code, 0);
+    const inv = stored(root);
+    for (const rel of closed) assert.deepEqual([entry(inv, rel).reason, 'id' in entry(inv, rel)], ['sensitive-name', false], rel);
+    assert.deepEqual(listed(inv), ['.emberdoor/config.json', ...open].sort());
+  });
+
   test('a file git does not track is not, and one that was changed is', () => {
     const root = project({ 'a.js': '1;\n' });
     fs.writeFileSync(path.join(root, 'a.js'), '2;\n');
@@ -219,10 +234,10 @@ describe('REQ-ADOPT-004: the reading list leaves a file out for three reasons on
 
 describe('REQ-ADOPT-004: the pages state the limits', () => {
   const page = (lang) => fs.readFileSync(new URL(`../../../site/src/content/docs/${lang}/how-to/inventory-a-repository.md`, import.meta.url), 'utf8').replace(/\s+/g, ' ');
-  for (const [lang, form, opened, piece] of [
-    ['en', /is not recognised when the scanner does not know its form/, /any agent that opens it reads the password/, /a piece of a value .* can still be taken for a name/],
-    ['it', /non viene riconosciuta quando lo scanner non ne conosce la forma/, /ogni agente che lo apre legge la password/, /un pezzo di valore .* può ancora essere preso per un nome/],
-  ]) test(lang, () => { for (const said of [form, opened, piece]) assert.match(page(lang), said); });
+  for (const [lang, form, opened, piece, names] of [
+    ['en', /is not recognised when the scanner does not know its form/, /any agent that opens it reads the password/, /a piece of a value .* can still be taken for a name/, /a fixed list of names.* Any other name is not recognised/],
+    ['it', /non viene riconosciuta quando lo scanner non ne conosce la forma/, /ogni agente che lo apre legge la password/, /un pezzo di valore .* può ancora essere preso per un nome/, /un elenco fisso di nomi.* Ogni altro nome non viene riconosciuto/],
+  ]) test(lang, () => { for (const said of [form, opened, piece, names]) assert.match(page(lang), said); });
 });
 
 describe('REQ-ADOPT-004: environment files under any usual name', () => {

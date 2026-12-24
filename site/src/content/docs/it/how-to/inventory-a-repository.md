@@ -67,7 +67,7 @@ testo dei file e non calcola alcun hash:
   dato;
 - un file che non può stare nell'elenco non ha identificativo, dimensione o stima dei token, che git lo tracci o no.
   Quell'identificativo è un hash del contenuto, e da lì si può risalire a una password breve. Sono in questo gruppo i
-  file d'ambiente, quelli con il nome di un archivio di credenziali e quelli in cui lo scanner di segreti trova
+  file d'ambiente, quelli con un nome dell'elenco fisso descritto sotto e quelli in cui lo scanner di segreti trova
   qualcosa;
 - un file tracciato che differisce dall'ultimo commit è segnato `changed` (cambiato) o `staged` (pronto per il
   commit), senza identificativo. Se può stare nell'elenco di lettura ha comunque una stima dei token, che ne dice
@@ -75,8 +75,8 @@ testo dei file e non calcola alcun hash:
 - senza git, nessun file ha un identificativo, una dimensione o una stima dei token.
 
 Per trovare i nomi delle variabili il comando apre i file sul tuo computer, compresi i file `.env`. Conserva, mostra
-e registra i nomi, le loro righe e se un valore è presente, non il valore. I file con il nome di un archivio di
-credenziali, come `id_rsa`, `.npmrc` o `.pgpass`, non vengono aperti.
+e registra i nomi, le loro righe e se un valore è presente, non il valore. I file il cui nome è nell'elenco
+fisso dei file di credenziali, come `id_rsa`, `.npmrc` o `.pgpass`, non vengono aperti.
 
 Un nome è conservato solo se il lettore capisce la riga. Ogni altra riga dà il suo numero e nient'altro, e il file è
 segnato come capito solo in parte. C'è un limite: un pezzo di valore scritto esattamente come una dichiarazione, per
@@ -92,15 +92,19 @@ emberdoor inventory build --budget 60000
 ```
 
 L'elenco prende prima le istruzioni per gli agenti, poi il README, i registri delle decisioni, le regole
-di contribuzione, i manifesti, i punti di ingresso e infine il resto. Si ferma al budget e indica ogni
-file lasciato fuori, con il motivo.
+di contribuzione, i manifesti, i punti di ingresso e infine il resto. Si ferma al budget.
+`emberdoor inventory show reading` indica ogni file che non è nell'elenco, con il motivo, compresi quelli saltati.
 
 Nell'elenco possono esserci solo file tracciati da git: senza git l'elenco non c'è. Tre tipi di file tracciati
 restano fuori per quello che possono contenere:
 
 - i file d'ambiente, come `.env` o `.env.example`;
-- i file con il nome di un archivio di credenziali;
+- i file il cui nome è in un elenco fisso di nomi di file di credenziali;
 - i file in cui lo scanner di segreti di [`emberdoor scan`](/it/how-to/scan-agent-surface/) trova qualcosa.
+
+L'elenco fisso di nomi comprende file come `id_rsa`, `.npmrc`, `.pgpass`, `.docker/config.json` e `auth.json`, e i file
+di dati con la parola `credentials`, `secret` o `password` nel nome, come `credentials.prod.json` o `secret.yml`. Ogni
+altro nome non viene riconosciuto. I file sorgente, come `credentials.ts`, restano nell'elenco di lettura.
 
 Restano fuori anche i file che non sono testo e quelli oltre il limite di dimensione, perché non si possono leggere.
 
@@ -127,11 +131,13 @@ emberdoor inventory status
 
 Il confronto usa git. Un file senza identificativo, perché non è nel commit così com'è o perché non può stare
 nell'elenco di lettura, non è confrontato per intero: una modifica al suo interno può non essere vista. Con uscita 0,
-`status` indica questi file. Un `.env` è uno di loro, ignorato o no.
+`status` ne dà il numero e indica i primi 20; `emberdoor inventory status --all` li indica tutti. Un `.env` è uno di
+loro, ignorato o no.
 
 Senza git non si misura se l'inventario è aggiornato. `status` indica i percorsi comparsi e spariti ed esce con 2.
 
-Un sottomodulo è confrontato con il suo commit, quando questo fa parte dell'ultimo commit del repository. Una
+Un sottomodulo è confrontato con il commit che git ha registrato, quando questo fa parte dell'ultimo commit del
+repository. Se si è spostato su un altro commit, non ancora nell'area di staging, non risulta cambiato. Una
 modifica dentro un altro repository contenuto in questo non viene vista. Non sono viste nemmeno alcune modifiche che
 git conosce: un file reso eseguibile sul disco, e un nuovo contenuto pronto per il commit di un file che non è sul
 disco.

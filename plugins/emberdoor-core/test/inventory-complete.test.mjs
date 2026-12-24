@@ -189,6 +189,21 @@ describe('REQ-ADOPT-006: fresh is said only of what was compared', () => {
     assert.match(run(root, 'status').out, /^ +new\.js/m, 'staged and not committed: no id');
   });
 
+  test('more files than are shown: the command that names them all is given, and names them', () => {
+    const many = Array.from({ length: 30 }, (_, i) => `n${String(i).padStart(2, '0')}.js`);
+    const root = project({ 'a.js': '1;\n' });
+    for (const rel of many) fs.writeFileSync(path.join(root, rel), '1;\n');
+    assert.equal(run(root, 'build').code, 0);
+    const short = run(root, 'status');
+    assert.equal(short.code, 0);
+    assert.match(short.out, /and 10 more: emberdoor inventory status --all/);
+    const all = run(root, 'status', '--all');
+    assert.equal(all.code, 0);
+    for (const rel of many) assert.ok(all.out.includes(rel), rel);
+    assert.doesNotMatch(all.out, /more/);
+    assert.equal(run(root, 'status', '--other').code, 2);
+  });
+
   test('with no git freshness is not measured, and paths that came and went are named', () => {
     const root = project({ 'a.js': '1;\n', 'b.js': '1;\n' }, { repository: false });
     const built = run(root, 'build');

@@ -1147,7 +1147,7 @@ function help() {
   emberdoor inventory build       one entry for every file git knows, with modules, entry points and the NAMES
                                 of environment variables; --budget <tokens> makes a reading list of files git
                                 tracks (exit 0 everything was read, 2 something could not be read whole)
-  emberdoor inventory status      is the inventory still true (exit 0 no file git can compare changed, 1 a file
+  emberdoor inventory status [--all]  is the inventory still true (exit 0 no file git can compare changed, 1 a file
                                 changed, 2 no git, none usable or not complete)
   emberdoor inventory show [modules|env|reading|files|ignored]   what was found [--json]
   emberdoor scan                 what the agent configuration lets code do, read offline; --path <dir> for a

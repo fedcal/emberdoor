@@ -86,7 +86,7 @@ emberdoor — Emberdoor for Claude Code
   emberdoor inventory build       one entry for every file git knows, with modules, entry points and the NAMES
                                 of environment variables; --budget <tokens> makes a reading list of files git
                                 tracks (exit 0 everything was read, 2 something could not be read whole)
-  emberdoor inventory status      is the inventory still true (exit 0 no file git can compare changed, 1 a file
+  emberdoor inventory status [--all]  is the inventory still true (exit 0 no file git can compare changed, 1 a file
                                 changed, 2 no git, none usable or not complete)
   emberdoor inventory show [modules|env|reading|files|ignored]   what was found [--json]
   emberdoor scan                 what the agent configuration lets code do, read offline; --path <dir> for a
@@ -252,7 +252,7 @@ names of environment variables. It makes no hash of a file: it keeps the id git 
 | Command | Does | Exit |
 |---|---|---|
 | `inventory build [--budget <tokens>]` | writes `.emberdoor/inventory/inventory.json`, which git ignores; with a budget it also makes a reading list | 0 everything was read, 2 something could not be read whole or no inventory was made |
-| `inventory status` | names each file changed, added or removed since the build | 0 no file git can compare changed, 1 out of date, 2 no git, none usable or not complete |
+| `inventory status [--all]` | names each file changed, added or removed since the build; `--all` also names every file it could not compare | 0 no file git can compare changed, 1 out of date, 2 no git, none usable or not complete |
 | `inventory show [modules\|env\|reading\|files\|ignored] [--json]` | prints what was found | 0 printed, 2 none usable, or printed and not complete |
 
 A usage error exits 2. `build` needs a project where `emberdoor init` has run, and does not create one.

@@ -77,7 +77,7 @@ emberdoor — Emberdoor for Claude Code
   emberdoor inventory build       one entry for every file git knows, with modules, entry points and the NAMES
                                 of environment variables; --budget <tokens> makes a reading list of files git
                                 tracks (exit 0 everything was read, 2 something could not be read whole)
-  emberdoor inventory status      is the inventory still true (exit 0 no file git can compare changed, 1 a file
+  emberdoor inventory status [--all]  is the inventory still true (exit 0 no file git can compare changed, 1 a file
                                 changed, 2 no git, none usable or not complete)
   emberdoor inventory show [modules|env|reading|files|ignored]   what was found [--json]
   emberdoor scan                 what the agent configuration lets code do, read offline; --path <dir> for a
@@ -248,7 +248,7 @@ ingresso, e i nomi delle variabili d'ambiente. Non calcola hash dei file: conser
 | Comando | Che cosa fa | Uscita |
 |---|---|---|
 | `inventory build [--budget <token>]` | scrive `.emberdoor/inventory/inventory.json`, che git ignora; con un budget crea anche un elenco di lettura | 0 tutto è stato letto, 2 qualcosa non è stato letto per intero o l'inventario non è stato creato |
-| `inventory status` | indica ogni file modificato, aggiunto o rimosso dopo la creazione | 0 nessun file che git può confrontare è cambiato, 1 superato, 2 git assente, nessuno utilizzabile o non completo |
+| `inventory status [--all]` | indica ogni file modificato, aggiunto o rimosso dopo la creazione; `--all` indica anche ogni file che non ha potuto confrontare | 0 nessun file che git può confrontare è cambiato, 1 superato, 2 git assente, nessuno utilizzabile o non completo |
 | `inventory show [modules\|env\|reading\|files\|ignored] [--json]` | mostra che cosa è stato trovato | 0 mostrato, 2 nessuno utilizzabile, oppure mostrato e non completo |
 
 Un errore d'uso esce con 2. `build` richiede un progetto in cui è già stato eseguito `emberdoor init`, e non
