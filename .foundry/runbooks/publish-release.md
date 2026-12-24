@@ -558,8 +558,10 @@ Each: symptom, cause, remedy. The first group was met on 2026-12-08, the second 
     It matters only for Anthropic's directory, which Foundry is not listed in; it is not a release gate.
 29. **`0.2.0` predates lockstep**: at its commit the verticals are still `0.1.1`. That is a fact of
     the history, not something to rewrite or to "fix" with a retroactive tag.
-30. **No tag ruleset exists** (as of 2026-12-07), so "tags never move" is a convention and not
-    enforced. Do not rely on GitHub to refuse a moved tag.
+30. **Release tags are protected since 2026-12-24** (ruleset `release-tags`: `v*`, `*--v*`,
+    `desktop-v*`): GitHub refuses to move or delete one. A tag on the wrong commit stays there, so
+    check the commit before the push. `main` takes changes only through a pull request; read its
+    checks before the merge.
 
 ## Definition of done
 
