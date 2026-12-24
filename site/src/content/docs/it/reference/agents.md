@@ -6,7 +6,7 @@ sidebar:
 last_reviewed: "2026-12-24"
 ---
 
-81 agenti sono distribuiti nei quattordici plugin. Questa pagina è generata dal frontmatter e dalla sezione "Output contract" di ogni `plugins/<plugin>/agents/*.md`; non modificarla a mano. Rigenerala con `node site/scripts/gen-agents.mjs`; la CI la esegue con `--check`.
+82 agenti sono distribuiti nei quindici plugin. Questa pagina è generata dal frontmatter e dalla sezione "Output contract" di ogni `plugins/<plugin>/agents/*.md`; non modificarla a mano. Rigenerala con `node site/scripts/gen-agents.mjs`; la CI la esegue con `--check`.
 
 Gli agenti scrivono l'artefatto con lo strumento `blackboard_write` del server MCP `foundry`, che lo valida contro il contratto prima che il file arrivi in `.foundry/blackboard/<wave>/<agent>.json`. I contratti sono elencati in [Contratti](/foundry/it/reference/contracts/). "Turni max" è il valore `maxTurns` del file al momento della generazione.
 
@@ -302,8 +302,14 @@ Gli agenti scrivono l'artefatto con lo strumento `blackboard_write` del server M
 | `issue-triager` | Use to triage open issues and pull requests as a repeatable protocol — reproducibility check, label taxonomy, severity separated from priority, duplicate detection, converting a vague report into an actionable one, closing politely with a stated reason, and a stale policy with humane windows. Emits one finding.v1 per item plus a review.v1 roll-up and exact gh commands to apply. Do not use to design governance, curate the contributor funnel, or write release notes. | `review.v1` → `.foundry/blackboard/<wave>/issue-triager.json` |
 | `release-communicator` | Use to decide and communicate a release — SemVer 2.0.0 applied to the real diff including behavioural and performance regressions, a changelog written for humans from Conventional Commits, upgrade and migration guides, deprecation notices with dated timelines, and security advisories published as GHSA. Reads the actual diff and tags, never the author's stated intent. Do not use to triage issues, design governance, or run the private phase of a vulnerability disclosure. | `handoff.v1` → `.foundry/blackboard/<wave>/release-communicator.json` |
 
-## foundry-delivery
+## foundry-workflow
 
-0 agenti. [Pagina del plugin](/foundry/it/plugins/delivery/)
+1 agente. [Pagina del plugin](/foundry/it/plugins/workflow/)
 
-Questo plugin non ha agenti.
+| Agente | Modello | Effort | Turni max | Strumenti | Note |
+|---|---|---|---|---|---|
+| `code-reviewer` | `sonnet` | `medium` | 40 | solo `Read`, `Grep`, `Glob`, `Bash`, `WebSearch`, `WebFetch`, `mcp:blackboard_write`; strumenti vietati: `Write`, `Edit`, `NotebookEdit`, `Agent` |  |
+
+| Agente | Quando usarlo | Scrive |
+|---|---|---|
+| `code-reviewer` | Use when the request-review skill dispatches it with a package. Not for security audits. | `review.v2` → `.foundry/blackboard/<wave>/code-reviewer.json` |

@@ -436,7 +436,7 @@ describe('foundry-config-write has no override, as the write gate\'s switchboard
       assert.equal(out.decision, 'deny');
       assert.doesNotMatch(out.reason, /add an override|"gate":"foundry-config-write"/);
       assert.match(out.reason, /has no override/);
-      assert.match(out.reason, /yourself, in an editor or in a reviewed commit/);
+      assert.match(out.reason, /a person changes it, in an editor or in a reviewed commit/);
     }
   });
 

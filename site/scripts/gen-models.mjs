@@ -13,7 +13,9 @@ const reg = JSON.parse(fs.readFileSync(path.join(DATA, 'models.json'), 'utf8'));
 const cls = JSON.parse(fs.readFileSync(path.join(DATA, 'agent-classes.json'), 'utf8'));
 
 const agents = Array.isArray(cls.agents) ? cls.agents : Object.entries(cls.agents).map(([name, v]) => ({ name, ...(typeof v === 'string' ? { class: v } : v) }));
-const differ = agents.filter((a) => (a.independentClass || a.class) !== a.class).length;
+// An agent marked `blind: false` was labelled with its declaration visible: it is left out.
+const blind = agents.filter((a) => a.blind !== false);
+const differ = blind.filter((a) => (a.independentClass || a.class) !== a.class).length;
 const byClass = {};
 for (const a of agents) byClass[a.class] = (byClass[a.class] || 0) + 1;
 
@@ -28,14 +30,14 @@ const T = {
     ha: 'Aliases', aa: ['Alias', 'Resolves to', 'Since Claude Code', 'Note'], hm: 'Models', am: ['Id', 'Status', 'Context', 'Max output', 'Effort', 'Alias', 'Retires / retirement floor'],
     ret: `Retired ids still listed (a pinned agent on one fails the audit): ${retired.join(', ')}.`,
     eff: `Agent frontmatter \`effort\` accepts ${reg.claudeCode.frontmatterEffort.map((e) => `\`${e}\``).join(', ')}; the \`effortLevel\` setting accepts ${reg.claudeCode.settingEffortLevel.map((e) => `\`${e}\``).join(', ')}.`,
-    hc: 'Agent classes', cl: `${agents.length} agents are classified in \`data/agent-classes.json\`: ${Object.entries(byClass).map(([k, n]) => `${n} ${k}`).join(', ')}. The blind second labelling (\`independentClass\`) agrees with \`class\` for ${agents.length - differ} of ${agents.length} agents and differs for ${differ}.`,
+    hc: 'Agent classes', cl: `${agents.length} agents are classified in \`data/agent-classes.json\`: ${Object.entries(byClass).map(([k, n]) => `${n} ${k}`).join(', ')}. The blind second labelling (\`independentClass\`) agrees with \`class\` for ${blind.length - differ} of the ${blind.length} labelled that way and differs for ${differ}.`,
   },
   it: {
     h: 'Contenuto del registro', meta: `Generato da \`plugins/foundry-core/data/models.json\` (schema \`${reg.schema}\`, verificato il ${reg.checkedOn}, Claude Code ${reg.claudeCode.checkedVersion}). **Il registro scade il ${reg.expires}**: dopo quella data \`foundry models audit\` lo segnala come scaduto ed esce con 2 finché qualcuno non rilegge le fonti e aggiorna entrambe le date.`,
     ha: 'Alias', aa: ['Alias', 'Risolve in', 'Da Claude Code', 'Nota'], hm: 'Modelli', am: ['Id', 'Stato', 'Contesto', 'Output max', 'Effort', 'Alias', 'Ritiro / soglia di ritiro'],
     ret: `Id ritirati ancora elencati (un agente fissato su uno di essi fallisce l'audit): ${retired.join(', ')}.`,
     eff: `L'\`effort\` nel frontmatter degli agenti accetta ${reg.claudeCode.frontmatterEffort.map((e) => `\`${e}\``).join(', ')}; l'impostazione \`effortLevel\` accetta ${reg.claudeCode.settingEffortLevel.map((e) => `\`${e}\``).join(', ')}.`,
-    hc: 'Classi degli agenti', cl: `${agents.length} agenti sono classificati in \`data/agent-classes.json\`: ${Object.entries(byClass).map(([k, n]) => `${n} ${k}`).join(', ')}. La seconda etichettatura cieca (\`independentClass\`) concorda con \`class\` per ${agents.length - differ} su ${agents.length} agenti e differisce per ${differ}.`,
+    hc: 'Classi degli agenti', cl: `${agents.length} agenti sono classificati in \`data/agent-classes.json\`: ${Object.entries(byClass).map(([k, n]) => `${n} ${k}`).join(', ')}. La seconda etichettatura cieca (\`independentClass\`) concorda con \`class\` in ${blind.length - differ} casi su ${blind.length} etichettati così e differisce per ${differ}.`,
   },
 };
 const table = (head, rows) => `| ${head.join(' | ')} |\n|${head.map(() => '---').join('|')}|\n${rows.join('\n')}`;

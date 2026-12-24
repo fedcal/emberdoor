@@ -36,6 +36,8 @@ Installalo e abilitalo con le tre righe qui sotto. Il plugin ha `defaultEnabled:
 | un prompt di produzione: struttura, output strutturato, resistenza all'injection, versioni | `prompt-engineer` | `llm-evaluator` |
 | la modifica è un miglioramento; un punteggio del giudice sta per bloccare un rilascio | `llm-evaluator` (`finding.v1`) | `prompt-engineer` |
 
+`prompt-engineer`, `agent-architect` e `harden-prompt` seguono l'API attuale di Claude: non suggeriscono chiamate forzate a uno strumento, un campo di ragionamento nella risposta o una `temperature` fissa, e dicono quando i turni precedenti non vanno riscritti. Nessuna eval confronta queste indicazioni con le precedenti.
+
 ## Agenti
 
 <!-- gen:agents:start -->
@@ -126,7 +128,7 @@ Questo plugin non registra hook.
 
 ## Hook e gate che toccano il lavoro di questo plugin
 
-Questo plugin non registra hook. `foundry-core` agisce così ([riferimento hook](/foundry/it/reference/hooks/)): `validate-contract` controlla ogni `plan.v1` scritto in `.foundry/blackboard/`; `subagent-firewall` nega una risposta oltre 3 volte `handoffSummaryTokenBudget` (900 token con il default 300); `guard-write` chiede conferma prima di scrivere su un percorso di `protectedPaths`, per esempio un workflow CI.
+Questo plugin non registra hook. `foundry-core` agisce così ([riferimento hook](/foundry/it/reference/hooks/)): `validate-contract` controlla ogni `plan.v1` scritto in `.foundry/blackboard/`; `subagent-firewall` rifiuta una risposta oltre 3 volte `handoffSummaryTokenBudget` (900 token con il default 300); `guard-write` chiede conferma prima di scrivere su un percorso di `protectedPaths`, per esempio un workflow CI.
 
 ## Configurazione
 

@@ -2,7 +2,7 @@
 title: strike-check
 description: "Notices a pilot subagent whose reply lacks the STRIKE: trace line of the lateral protocol."
 sidebar:
-  order: 21
+  order: 22
 last_reviewed: "2026-12-24"
 ---
 
@@ -14,7 +14,7 @@ Notices a pilot subagent whose reply lacks the `STRIKE:` trace line of the later
 |---|---|
 | Hook script | `strike-check.mjs` |
 | Registered on | `SubagentStop` (matcher `-`, 10 s) |
-| Decision | block (strike-check: add context at `warn`) |
+| Decision | by `lateralStrike`: `block` blocks, `warn` adds context |
 | Override id | none |
 | Config switch | `lateralStrike: "off"` (default) |
 

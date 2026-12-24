@@ -38,9 +38,9 @@ Full-stack enterprise product: Angular frontend, Spring Boot services, relationa
 
 ### full
 
-All fourteen plugins. Use to explore Foundry; in a real project pick a narrower profile to keep discovery cheap.
+All fifteen plugins. Use to explore Foundry; in a real project pick a narrower profile to keep discovery cheap.
 
-- Plugin: `foundry-core`, `foundry-research`, `foundry-dev`, `foundry-quality`, `foundry-ai`, `foundry-data`, `foundry-ops`, `foundry-pmo`, `foundry-business`, `foundry-economics`, `foundry-legal`, `foundry-growth`, `foundry-oss`, `foundry-delivery`
+- Plugin: `foundry-core`, `foundry-research`, `foundry-dev`, `foundry-quality`, `foundry-ai`, `foundry-data`, `foundry-ops`, `foundry-pmo`, `foundry-business`, `foundry-economics`, `foundry-legal`, `foundry-growth`, `foundry-oss`, `foundry-workflow`
 - protectedPaths scritti nella configurazione: non impostato (valgono i default)
 - Pack di giurisdizione: —
 - Server MCP consigliati: `foundry`, `filesystem`, `git`, `github`

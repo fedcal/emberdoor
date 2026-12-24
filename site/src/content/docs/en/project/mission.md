@@ -12,7 +12,7 @@ Foundry was born as a framework that reproduces all the departments of a large I
 
 ## What the mission means in practice
 
-Each department is a plugin with its own agents and skills. Fourteen exist today and are listed on [About Foundry](/foundry/en/project/). Four mechanisms make them work as one organisation instead of fourteen unrelated tool sets:
+Each department is a plugin with its own agents and skills. Today's departments are listed on [About Foundry](/foundry/en/project/). Four mechanisms make them work as one organisation instead of unrelated tool sets:
 
 - **Contracts.** An agent hands work to another as an artifact checked against a versioned JSON Schema. An artifact that fails the schema is not written. See [Contracts](/foundry/en/concepts/contracts/).
 - **Handoffs and the blackboard.** Agents exchange short summaries and put the full artifact on a shared blackboard, one directory per wave of work. See [Orchestration](/foundry/en/concepts/orchestration/).

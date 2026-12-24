@@ -3,7 +3,7 @@ title: Gate
 description: "Come decidono i gate di Foundry (deny, ask, block), cosa cambia a ogni livello di enforcement, come scadono gli override e dove sta la pagina di ogni gate."
 sidebar:
   order: 6
-last_reviewed: "2026-12-08"
+last_reviewed: "2026-12-24"
 ---
 
 Un gate è un hook che ispeziona un'azione e restituisce una decisione. Ogni gate bloccante nomina la regola scattata e cosa fare invece, perché un blocco senza via d'uscita è solo un ostacolo. I dettagli di ogni gate (evento dell'hook, messaggio esatto, id di override, cosa non intercetta) stanno in [una pagina di riferimento per gate](/foundry/it/reference/gates/); questa pagina spiega come si compongono.
@@ -20,7 +20,7 @@ Un gate è un hook che ispeziona un'azione e restituisce una decisione. Ogni gat
 | Gate dei connettori | `PreToolUse` su `mcp__.*` | ask; deny con `scale: enterprise` senza approvatore | [connector](/foundry/it/reference/gates/connector/) |
 | Dichiarazioni di completamento | `Stop` | block | [verify-before-claiming](/foundry/it/reference/gates/verify-before-claiming/) |
 | Ritorni dei subagenti | `SubagentStop` | block | [subagent-firewall](/foundry/it/reference/gates/subagent-firewall/) |
-| Traccia strike | `SubagentStop` | contesto o block; esce spento | [strike-check](/foundry/it/reference/gates/strike-check/) |
+| Traccia strike | `SubagentStop` | contesto o block; è distribuito spento | [strike-check](/foundry/it/reference/gates/strike-check/) |
 | Input illeggibile, comando troppo lungo | `PreToolUse` | deny | [unreadable-input](/foundry/it/reference/gates/unreadable-input/), [command-too-long](/foundry/it/reference/gates/command-too-long/) |
 
 Le regole Bash sono confronti di pattern sul testo del comando, con un tokenizzatore che conosce la shell per `rm`, `git push`, `git reset` e `git clean`; non sono una sandbox. Un comando distruttivo nascosto dietro una variabile o un file di script non viene visto. Il corpo di un heredoc che viene solo scritto in un file (`cat > notes.md <<'EOF'`) non è letto come comandi, mentre un heredoc passato a una shell o a qualunque altro programma sì; la pagina di ogni regola, per esempio [rm-recursive-force](/foundry/it/reference/gates/rm-recursive-force/), indica le condizioni esatte. Lo stesso script giudica anche i file che un comando scrive, con le regole che incontra una Write: vedi [Scritture da shell](#scritture-da-shell-pretooluse-e-preskillshellcommand-su-bash-e-powershell). I comandi che solo leggono o stampano testo (`grep`, `cat`, `echo`, `git log`, `git commit -m`) sono esenti, a meno che uno stadio della stessa pipeline sia distruttivo.
@@ -43,15 +43,15 @@ file che un comando scrive e applica loro le regole dei segreti e dei percorsi p
   e `.template` e i tre valori di documentazione AWS valgono come per una Write. Una credenziale
   sulla riga di comando di un programma (`psql "postgres://…" > out.txt`) non è contenuto scritto
   in un file e non viene analizzata.
-- **Percorsi protetti.** Una destinazione che corrisponde a `protectedPaths` **risale** con l'id
-  di gate `protected-path`, con lo stesso override, come una Write su quel percorso. Le
+- **Percorsi protetti.** Una destinazione che corrisponde a `protectedPaths` **richiede conferma**
+  con l'id di gate `protected-path`, con lo stesso override, come una Write su quel percorso. Le
   destinazioni sono quelle delle redirezioni (`>`, `>>`, `>|`, `&>`), di `tee`, `cp`, `mv`,
   `install`, `dd of=`, `sed -i`, `perl -i`, `truncate`, `rm`, `touch`, `curl -o` e dei cmdlet di
   scrittura di PowerShell. Una destinazione relativa è risolta rispetto alla directory di lavoro
   della sessione e a ogni `cd` che la precede; i glob sono espansi sui file presenti su disco e i
   gruppi di graffe testualmente; virgolette, symlink e maiuscole sono risolti come per una Write.
   Un comando che una skill inietta mentre si carica non può chiedere conferma, quindi lì
-  l'escalation è un diniego che lo dice e stampa l'override.
+  la richiesta diventa un diniego che lo dice e stampa l'override.
 
 La regola read-before-write **non** si applica alle scritture da shell. `mkdir` e `rmdir` non sono
 giudicati.
@@ -60,8 +60,8 @@ giudicati.
 (`plugins/foundry-core/test/fixtures/shell-writes.jsonl`) è stato etichettato `judgeable` o
 `residual` prima di qualsiasi esecuzione. Misurato il 2026-12-07 su una sola macchina macOS, da
 `plugins/foundry-core/test/shell-writes.test.mjs`: prima della modifica, 0 su 55 forme giudicabili
-su percorso protetto risalivano e 0 su 22 forme giudicabili con segreto erano negate; dopo, 55 su
-55 risalgono e 22 su 22 sono negate, e 13 su 13 controlli negativi non ricevono alcuna decisione.
+su percorso protetto chiedevano conferma e 0 su 22 forme giudicabili con segreto erano negate; dopo,
+55 su 55 chiedono conferma e 22 su 22 sono negate, e 13 su 13 controlli negativi non ricevono alcuna decisione.
 Il secondo corpus (`plugins/foundry-core/test/fixtures/shell-readonly.jsonl`) contiene 68 comandi
 che non dovrebbero ricevere alcuna decisione: 57 di sola lettura (`cat`, `grep`, `sed -n`,
 `git diff`, `2>/dev/null` e altri) e 11 aggiunti il 2026-12-08 a partire da falsi positivi misurati
@@ -112,7 +112,9 @@ override `protected-path` con scadenza le silenzia.
 
 ## Fail closed, e quando un gate tace
 
-Un gate non dà parere finché il progetto non ha eseguito `foundry init`, e con `enforcement: "off"`. Superati questi interruttori, un payload che il gate non sa leggere è un deny, non un via libera, e un gate che lancia un'eccezione è un deny: [unreadable-input](/foundry/it/reference/gates/unreadable-input/). Cartelle `.git` annidate e `.foundry/` piantate non possono indebolire un gate: ogni `.foundry/` che governa vota e vince l'impostazione più severa.
+Un gate non dà parere finché il progetto non ha eseguito `foundry init`, e con `enforcement: "off"` (`strike-check` segue invece le proprie due impostazioni). Superati questi interruttori, un payload che il gate non sa leggere è un deny, non un via libera, e un gate che lancia un'eccezione è un deny: [unreadable-input](/foundry/it/reference/gates/unreadable-input/). Cartelle `.git` annidate e `.foundry/` piantate non possono indebolire un gate: ogni `.foundry/` che governa vota e vince l'impostazione più severa.
+
+Con `runtime.unsupported: "block"` nella configurazione (default `"warn"`), una versione di Claude Code troppo vecchia per eseguire una protezione attivata dal progetto trasforma in deny ogni chiamata controllata.
 
 ## Cosa fa ogni livello di enforcement
 
@@ -126,7 +128,9 @@ Un gate non dà parere finché il progetto non ha eseguito `foundry init`, e con
 | Gate dei connettori | ask | ask | nessun parere (spento anche con `connectors.gate: false`) |
 | `verify-before-claiming` | block | block (serve `verifyOnStop`) | non eseguito |
 | Firewall dei subagenti | block | block | non eseguito |
-| `strike-check` | secondo `lateralStrike` | secondo `lateralStrike` | non eseguito |
+| `strike-check` | secondo `lateralStrike` | secondo `lateralStrike` | secondo `lateralStrike` (`enforcement` non viene letto) |
+
+`strike-check` richiede anche `lateral.enabled: true`; con i valori distribuiti non fa nulla.
 
 Con `warn` i rilevatori di segreti continuano a negare, perché una credenziale trapelata va ruotata, non ritentata. Su un comando iniettato da una skill non si può chiedere conferma: Claude Code tratta `ask` su `PreSkillShellCommand` come deny, e il messaggio lo dice.
 
@@ -148,14 +152,14 @@ Una voce indica l'id del gate, un motivo e una data di scadenza:
 ```
 
 - Id aggirabili: otto dei nove id delle regole Bash (tutti tranne `foundry-config-write`), `protected-path` (un solo id per l'intero elenco) e `read-before-write`. `foundry-config-write`, segreti, `foundry-config`, `verify-before-claiming`, `subagent-firewall`, il gate dei connettori, `command-too-long` e `unreadable-input` non hanno id di override; ogni pagina indica la sua chiave di configurazione.
-- Vince la prima voce per un id. Una voce con `expires` passata, o mancante, non si applica: un override permanente non è esprimibile.
+- Vince la prima voce per un id. Una voce con `expires` passata, mancante o che non è una data `YYYY-MM-DD` non si applica: un override permanente non è esprimibile.
 - Un override conta solo se ogni `.foundry/` che governa lo ha attivo.
-- Usarne uno registra `gate_override_used` con il tuo motivo. `foundry doctor` fallisce sulle voci scadute ancora nel file.
+- Usarne uno per una regola Bash registra `gate_override_used` con la lunghezza e un hash del tuo motivo, mai il testo. `foundry doctor` fallisce sulle voci scadute ancora nel file.
 - `overrides.json` è a sua volta protetto: una scrittura Bash è negata da `foundry-config-write` e una Edit chiede conferma con `foundry-config`, quindi un agente non può concedersi un override. Modificalo tu, o in un commit rivisto.
 
 ## Cosa viene registrato
 
-Ogni decisione aggiunge una riga a `.foundry/metrics/events.jsonl` (in gitignore; nulla lascia la macchina): `gate_blocked` con id del gate e strumento, `gate_escalated` con file o strumento, `gate_override_used` con il motivo. Conta per gate:
+Ogni decisione aggiunge una riga a `.foundry/metrics/events.jsonl` (in gitignore; nulla lascia la macchina): `gate_blocked` con id del gate e strumento, `gate_escalated` e `gate_warned` con un hash del percorso del file o lo strumento, `gate_override_used` con lunghezza e hash del motivo, e `gate_decision` quando il classificatore della modalità auto nega una chiamata. I nomi di strumenti e agenti conservano solo lettere, cifre e `_.:-`. I tempi degli hook vanno in `timings.jsonl` accanto, così non spingono mai fuori dal log gli eventi dei gate. Se `events.jsonl` non è un file regolare (un link, una FIFO), non vi si scrive nulla e nessun hook resta in attesa. Conta per gate:
 
 ```bash
 node plugins/foundry-core/bin/foundry.mjs gates report [--json]

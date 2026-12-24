@@ -19,7 +19,9 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { SECRETS, DOCUMENTED_EXAMPLES } from './secrets.mjs';
+import { SECRETS, DOCUMENTED_EXAMPLES, secretMatches } from './secrets.mjs';
+import { foldName } from './fold-name.mjs';
+import { STATE_DIRS } from './names.mjs';
 
 // Case-insensitive volumes are the default on macOS and Windows: `.GitHub/Workflows/ci.yml`
 // is the same file as `.github/workflows/ci.yml` there, so the protected-path match folds case.
@@ -27,8 +29,16 @@ import { SECRETS, DOCUMENTED_EXAMPLES } from './secrets.mjs';
 export const FOLD_CASE = process.platform === 'darwin' || process.platform === 'win32';
 
 // Foundry's switchboard: config.json decides whether every gate is on, overrides.json switches a
-// rule off, approvals.json satisfies the two-person rule.
-export const SWITCHBOARD = /(^|[\\/])\.foundry[\\/]+(?:config|overrides|approvals)\.json$/i;
+// rule off, approvals.json satisfies the two-person rule. In the state folder under every name, there
+// or not: one that is created later governs the project from that moment.
+const STATE_DIR = STATE_DIRS.map((dir) => dir.replace('.', '\\.')).join('|');
+export const SWITCHBOARD = new RegExp(`(^|[\\\\/])(?:${STATE_DIR})[\\\\/]+(?:config|overrides|approvals)\\.json$`, 'i');
+/** Is `name` one of those files, under any spelling a volume opens it by? */
+export const isSwitchboardFile = (name) => SWITCHBOARD.test(foldName(name));
+
+/** The same files as globs, one per name and file: protected by the code, whatever a config lists. */
+export const ALWAYS_PROTECTED = Object.freeze(
+  STATE_DIRS.flatMap((dir) => ['config', 'overrides', 'approvals'].map((file) => `**/${dir}/${file}.json`)));
 
 const EXAMPLE_FILE = /\.(example|sample|template)$/;
 const MAX_SYMLINK_HOPS = 40;
@@ -40,6 +50,7 @@ const posix = (p) => p.replace(/\\/g, '/');
 // producing `([^/]:.[^/]*/)` — a pattern that needs a literal colon — so every glob starting
 // with a double-star-slash, the default `**/*.lock` included, never matched anything.
 export function globMatch(glob, target, foldCase = false) {
+  if (foldCase) return globMatch(foldName(glob), foldName(target));
   let re = '';
   for (let i = 0; i < glob.length; i += 1) {
     const c = glob[i];
@@ -49,7 +60,7 @@ export function globMatch(glob, target, foldCase = false) {
     else if (c === '?') re += '[^/]';
     else re += c.replace(/[.+^${}()|[\]\\]/g, '\\$&');
   }
-  return new RegExp(`^${re}$`, foldCase ? 'i' : '').test(target);
+  return new RegExp(`^${re}$`).test(target);
 }
 
 /** Where a dangling symlink at `p` points, or null when `p` is not a symlink. */
@@ -135,11 +146,16 @@ export const secretExempt = ({ rel }) => EXAMPLE_FILE.test(rel);
  */
 export function findSecret(content) {
   for (const s of SECRETS) {
-    const matches = [...String(content).matchAll(new RegExp(s.re.source, `${s.re.flags.replace('g', '')}g`))];
-    if (matches.some((m) => !DOCUMENTED_EXAMPLES.some((example) => m[0].includes(example)))) return s;
+    if (secretMatches(s, content).some((m) => !DOCUMENTED_EXAMPLES.some((example) => m.includes(example)))) return s;
   }
   return null;
 }
+
+/**
+ * The secret check of every place that stores text: the write gate, the shell gate, the memory
+ * tools. Returns the detector that matched, or null. `cfg` is the governing configuration.
+ */
+export const secretIn = (cfg, text) => (cfg.enforcement !== 'off' && cfg.secretScan ? findSecret(text) : null);
 
 const SECRET_ADVICE =
   'Move the value to an environment variable or a secret manager and reference it by name.\n' +
@@ -162,12 +178,15 @@ export const secretReason = (detector, subject = 'this write') =>
  * the programs a pipeline runs and the people who approve a release. It is asked and not denied,
  * unlike the switchboard above: a person edits it as part of the work.
  */
-export const ALWAYS_ASKED = Object.freeze(['**/.foundry/delivery.json']);
+export const ALWAYS_ASKED = Object.freeze(STATE_DIRS.map((dir) => `**/${dir}/delivery.json`));
 export const isAlwaysAsked = (glob) => ALWAYS_ASKED.includes(glob);
 
-/** The first protected glob one of `names` matches, or null. An always-asked file comes first. */
+/**
+ * The first protected glob one of `names` matches, or null. An always-asked file comes first, then
+ * ALWAYS_PROTECTED; neither depends on `globs`, which a project may shorten, mistype or leave out.
+ */
 export const protectedGlob = (globs, names) =>
-  [...ALWAYS_ASKED, ...(Array.isArray(globs) ? globs : [])].find((g) => names.some((n) => globMatch(g, n, FOLD_CASE))) ?? null;
+  [...ALWAYS_ASKED, ...ALWAYS_PROTECTED, ...(Array.isArray(globs) ? globs : [])].find((g) => names.some((n) => globMatch(g, n, FOLD_CASE))) ?? null;
 
 /** The reason for a protected-path escalation: the path, where it really lands, and the pattern. */
 export function protectedReason({ rel, realRel, hit }) {

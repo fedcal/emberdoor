@@ -14,6 +14,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { safeAppend, readPlain } from './safe-write.mjs';
+import { projectRoot, foundryInitialised } from './foundry.mjs';
+import { stateBase } from './state-folders.mjs';
 
 const LEDGER_NAME = 'read-ledger.txt';
 const SAFE_SESSION = /^[A-Za-z0-9_-]{1,128}$/;
@@ -60,7 +63,7 @@ export function ledgerKey(file, root, opts = {}) {
 export function ledgerFile(root, sessionId) {
   const dir = sessionDirName(sessionId);
   if (!dir) return null;
-  return path.join(root, '.foundry', 'scratch', dir, LEDGER_NAME);
+  return path.join(stateBase(root), 'scratch', dir, LEDGER_NAME);
 }
 
 /** Record that the session has seen `file`. Never throws: telemetry must not break a session. */
@@ -68,8 +71,7 @@ export function markKnown(root, sessionId, file) {
   const ledger = ledgerFile(root, sessionId);
   if (!ledger || !file) return false;
   try {
-    fs.mkdirSync(path.dirname(ledger), { recursive: true });
-    fs.appendFileSync(ledger, `${ledgerKey(file, root)}\n`);
+    safeAppend(root, ledger, `${ledgerKey(file, root)}\n`);
     return true;
   } catch {
     return false;
@@ -85,10 +87,29 @@ export function isKnown(root, sessionId, file) {
   if (!ledger) return false;
   let text;
   try {
-    text = fs.readFileSync(ledger, 'utf8');
+    text = readPlain(ledger);
   } catch {
     return false;
   }
   const key = ledgerKey(file, root);
   return text.split('\n').includes(key);
+}
+
+/**
+ * The ledger roots a file belongs to: the session's own root, and the root of the project the
+ * file lives in when that is a different, initialised one (a sibling worktree, or a path the
+ * session reached after changing directory). Never creates a state directory in a root that has none.
+ */
+export function fileRoots(sessionRoot, absFile) {
+  const own = [sessionRoot];
+  try {
+    const fileRoot = projectRoot(path.dirname(absFile));
+    if (fileRoot !== sessionRoot && foundryInitialised(fileRoot)) own.push(fileRoot);
+  } catch { /* the session root alone */ }
+  return own;
+}
+
+/** Known in the session's ledger or in the ledger of the file's own project root. */
+export function isKnownAnywhere(sessionRoot, sessionId, absFile) {
+  return fileRoots(sessionRoot, absFile).some((r) => isKnown(r, sessionId, absFile));
 }

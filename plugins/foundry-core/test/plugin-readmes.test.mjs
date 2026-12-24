@@ -41,7 +41,7 @@ describe('content', () => {
   test('version, install lines and site link match the plugin manifest', () => {
     for (const [plugin, text] of readmes) {
       const m = JSON.parse(fs.readFileSync(path.join(REPO, 'plugins', plugin, '.claude-plugin', 'plugin.json'), 'utf8'));
-      assert.match(text, new RegExp(`Version ${m.version.replace(/\./g, '\\.')} `));
+      assert.ok(text.includes(`Version ${m.version} `), `${plugin}: version line`);
       assert.match(text, new RegExp(`/plugin install ${plugin}@foundry`));
       assert.equal(/\/plugin enable /.test(text), m.defaultEnabled !== true, `${plugin}: enable line must appear exactly when defaultEnabled is not true`);
       assert.ok(text.includes(`/en/plugins/${plugin.replace('foundry-', '')}/`), `${plugin}: no link to its site page`);

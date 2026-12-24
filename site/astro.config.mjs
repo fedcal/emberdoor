@@ -1,6 +1,7 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
+import { waiting } from '../brand/source/press.mjs';
 
 // Published to GitHub Pages as a project site. To move to a custom domain,
 // put the hostname in site/public/CNAME and set `site` to it with base '/'.
@@ -37,6 +38,7 @@ export default defineConfig({
         Header: './src/components/Header.astro',
         Sidebar: './src/components/Sidebar.astro',
         Footer: './src/components/Footer.astro',
+        SocialIcons: './src/components/SocialIcons.astro',
         // Hides the language switcher on the 404 page, where it would link to pages that do not exist.
         LanguageSelect: './src/components/LanguageSelect.astro',
       },
@@ -45,7 +47,7 @@ export default defineConfig({
         { tag: 'meta', attrs: { property: 'og:image', content: 'https://fedcal.github.io/foundry/og.png' } },
         { tag: 'meta', attrs: { property: 'og:image:width', content: '1200' } },
         { tag: 'meta', attrs: { property: 'og:image:height', content: '630' } },
-        { tag: 'meta', attrs: { property: 'og:image:alt', content: 'Foundry logo mark and the line "The departments of an IT consulting company, working together on your project."' } },
+        { tag: 'meta', attrs: { property: 'og:image:alt', content: 'Emberdoor: an arch with a glowing ball on its threshold, and the line "The departments of an IT consulting company, working together on your project."' } },
         { tag: 'meta', attrs: { name: 'twitter:image', content: 'https://fedcal.github.io/foundry/og.png' } },
       ],
       defaultLocale: 'en',
@@ -58,6 +60,11 @@ export default defineConfig({
           label: 'Start here',
           translations: { it: 'Per iniziare' },
           items: [{ autogenerate: { directory: 'start' } }],
+        },
+        {
+          label: 'Integrations',
+          translations: { it: 'Integrazioni' },
+          items: [{ autogenerate: { directory: 'integrations' } }],
         },
         {
           label: 'Tutorials',
@@ -114,6 +121,7 @@ export default defineConfig({
               items: [
                 { slug: 'project/community' },
                 { slug: 'project/contributing' },
+                { slug: 'project/contributors' },
                 { slug: 'project/security' },
               ],
             },
@@ -122,6 +130,8 @@ export default defineConfig({
               translations: { it: 'Rilasci' },
               items: [{ slug: 'project/changelog' }, { slug: 'project/releasing' }],
             },
+            // A draft is not built, and a link to it would stop the build.
+            ...(waiting().length === 0 ? [{ slug: 'project/press' }] : []),
             { slug: 'project/faq' },
           ],
         },

@@ -47,17 +47,17 @@ export function versionFromAgentEnv(value) {
 }
 
 /** How to start `claude --version` here; throws ENOENT on Windows when `claude` is not on Path. */
-export function planVersionCommand({ platform = process.platform, env = process.env, exists } = {}) {
-  return planCommand('claude', ['--version'], { platform, env, exists });
+export function planVersionCommand({ platform = process.platform, env = process.env, exists, avoid } = {}) {
+  return planCommand('claude', ['--version'], { platform, env, exists, avoid });
 }
 
 /**
  * Ask the `claude` on PATH. Returns `{ version }` or `{ reason }`; never throws.
  * `spawn`, `platform` and `exists` are parameters so every failure is testable on any OS.
  */
-export function claudeVersionFromPath({ env = process.env, platform = process.platform, exists, spawn = spawnSync } = {}) {
+export function claudeVersionFromPath({ env = process.env, platform = process.platform, exists, avoid, spawn = spawnSync } = {}) {
   try {
-    const plan = planVersionCommand({ platform, env, exists });
+    const plan = planVersionCommand({ platform, env, exists, avoid });
     const r = spawn(plan.command, plan.args, {
       env, encoding: 'utf8', timeout: VERSION_BUDGET_MS, windowsHide: true, stdio: ['ignore', 'pipe', 'ignore'], ...plan.options,
     });
@@ -68,22 +68,23 @@ export function claudeVersionFromPath({ env = process.env, platform = process.pl
     if (!parsed) return { reason: '`claude --version` printed no version' };
     return { version: parsed.join('.') };
   } catch (err) {
+    if (err.skipped) return { reason: err.message };
     return { reason: err.code === 'ENOENT' ? '`claude` was not found on PATH' : `\`claude --version\` failed (${err.message})` };
   }
 }
 
 /**
  * `{ version, source, reason }`: source is "env" (AI_AGENT), "path" (`claude --version`) or null
- * with the reason. `allowSubprocess: false` stops at the environment.
+ * with the reason. A `claude` of the project that `avoid` belongs to is not started. `allowSubprocess: false` stops at the environment.
  */
-export function detectClaudeCodeVersion({ env = process.env, runPath = claudeVersionFromPath, allowSubprocess = true } = {}) {
+export function detectClaudeCodeVersion({ env = process.env, runPath = claudeVersionFromPath, allowSubprocess = true, avoid } = {}) {
   const agent = env.AI_AGENT;
   const fromEnv = versionFromAgentEnv(agent);
   if (fromEnv) return { version: fromEnv, source: 'env', reason: null };
   const why = agent ? 'AI_AGENT does not name a Claude Code version' : 'AI_AGENT is not set';
   if (!allowSubprocess) return { version: null, source: null, reason: why };
   let fromPath;
-  try { fromPath = runPath({ env }) || {}; } catch (err) { fromPath = { reason: `\`claude --version\` failed (${err.message})` }; }
+  try { fromPath = runPath({ env, avoid }) || {}; } catch (err) { fromPath = { reason: `\`claude --version\` failed (${err.message})` }; }
   if (fromPath.version && parseVersion(fromPath.version)) return { version: parseVersion(fromPath.version).join('.'), source: 'path', reason: null };
   return { version: null, source: null, reason: `${why} and ${fromPath.reason || '`claude --version` gave no answer'}` };
 }

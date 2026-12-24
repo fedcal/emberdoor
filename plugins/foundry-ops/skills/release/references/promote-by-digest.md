@@ -100,6 +100,10 @@ substitute an artefact. A gate that does not verify is decoration.
 gh attestation verify "oci://<REGISTRY>/<IMAGE>@sha256:<DIGEST>" --repo <OWNER>/<REPO>
 ```
 
+This needs a public repository or GitHub Enterprise Cloud. Without either, the gate records
+"provenance NOT PROVEN" next to the digest and the person promoting accepts that explicitly; if a
+policy requires provenance, the promotion does not happen.
+
 ---
 
 ## Configuration is what changes between environments

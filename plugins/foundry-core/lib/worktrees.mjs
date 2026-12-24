@@ -15,7 +15,9 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { execFileSync } from 'node:child_process';
+import { runGit } from './safe-git.mjs';
+import { realInside } from './safe-write.mjs';
+import { stateFiles } from './state-folders.mjs';
 
 const GIT_TIMEOUT_MS = 3000;
 
@@ -47,8 +49,7 @@ export function checkoutInfo(root, { timeoutMs = GIT_TIMEOUT_MS } = {}) {
   const here = realOf(root);
   let out;
   try {
-    out = execFileSync('git', ['-C', root, 'worktree', 'list', '--porcelain'],
-      { encoding: 'utf8', timeout: timeoutMs, stdio: ['ignore', 'pipe', 'ignore'], windowsHide: true });
+    out = runGit(root, ['worktree', 'list', '--porcelain'], { timeoutMs });
   } catch {
     return { git: false, root: here, branch: null, others: [] };
   }
@@ -66,7 +67,9 @@ export function checkoutInfo(root, { timeoutMs = GIT_TIMEOUT_MS } = {}) {
 
 /** The highest `fact-NNNN` number stored under `<dir>/.foundry/memory/facts`, 0 when there is none. */
 export function highestFactNumber(dir) {
-  let names = [];
-  try { names = fs.readdirSync(path.join(dir, '.foundry', 'memory', 'facts')); } catch { return 0; }
+  const names = stateFiles(dir, 'memory', 'facts').flatMap((at) => {
+    const facts = realInside(dir, at);
+    try { return facts === null ? [] : fs.readdirSync(facts); } catch { return []; }
+  });
   return names.reduce((max, f) => { const m = /^fact-(\d+)\.md$/.exec(f); return m ? Math.max(max, Number(m[1])) : max; }, 0);
 }
