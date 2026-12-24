@@ -231,7 +231,8 @@ describe('without Claude Code, Foundry and Node.js', () => {
   });
 
   test('at 320 pixels nothing is cut off sideways', async () => {
-    await s.app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].setContentSize(320, 640));
+    // Narrower than the window can be made, and as narrow as a page becomes at 400% (WCAG 2.2 SC 1.4.10).
+    await s.app.evaluate(({ BrowserWindow }) => { const [w] = BrowserWindow.getAllWindows(); w.setMinimumSize(1, 1); w.setContentSize(320, 640); });
     for (const view of VIEWS) {
       await s.page.locator(`#view-${view}`).click();
       const { width, room, content } = await s.script("(() => { const p = document.getElementById('page'); return { width: innerWidth, room: p.clientWidth, content: p.scrollWidth }; })()");

@@ -125,7 +125,7 @@ test('the menu has the zoom and full screen on every system, and a package has n
     const items = template.flatMap(({ submenu = [] }) => submenu);
     for (const item of items.filter(({ id }) => id?.startsWith('zoom-'))) { item.click(item, null, {}); item.click(item, null, { triggeredByAccelerator: true }); }
     assert.deepEqual(asked, ['reset', 'in', 'out'], 'once each: the keys are read elsewhere');
-    assert.ok(items.some(({ role }) => role === 'togglefullscreen'));
+    assert.equal(items.find(({ role }) => role === 'togglefullscreen').accelerator, platform === 'darwin' ? 'Ctrl+Cmd+F' : 'F11');
     assert.doesNotMatch(JSON.stringify(template), /toggleDevTools|"menu\.|"(?:zoomIn|zoomOut|resetZoom)"/);
   }
 });

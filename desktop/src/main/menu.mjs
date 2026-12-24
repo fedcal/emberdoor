@@ -8,7 +8,7 @@ export function menuTemplate(t, { platform, developerTools, zoom }) {
   const separator = { type: 'separator' };
   const view = [
     step('reset', 'menu.zoomReset', 'CmdOrCtrl+0'), step('in', 'menu.zoomIn', 'CmdOrCtrl+Plus'), step('out', 'menu.zoomOut', 'CmdOrCtrl+-'),
-    separator, { role: 'togglefullscreen', label: t('menu.fullScreen') },
+    separator, { role: 'togglefullscreen', label: t('menu.fullScreen'), accelerator: platform === 'darwin' ? 'Ctrl+Cmd+F' : 'F11' },
     ...(developerTools ? [separator, { role: 'reload' }, { role: 'toggleDevTools' }] : []),
   ];
   const edit = ['undo', 'redo', 'cut', 'copy', 'paste', 'selectAll'].map((role) => ({ role, label: t(`menu.${role}`) }));
