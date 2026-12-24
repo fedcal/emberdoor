@@ -10,27 +10,22 @@ import { CommandError } from '../../src/core/command-error.mjs';
 import { PARTS } from '../../src/parts/index.mjs';
 import { answer, createCommands } from '../../src/main/commands.mjs';
 import { NewerFormat } from '../../src/services/records.mjs';
+import { testHost } from '../host.mjs';
 
 async function setup({ says = false, folder = '/work/payments' } = {}) {
   const opened = [];
   const saved = [];
   const cycle = createDemoCycle();
-  const commands = await createCommands(PARTS, {
-    about: { version: '0.0.0', person: 'maria' },
-    settings: { get: () => ({ language: 'it', theme: 'system' }), change: async (c) => c },
-    onSettings: () => {},
+  const commands = await createCommands(PARTS, testHost({
     store: { load: async (p) => ({ from: p }), save: async (p, c) => { saved.push([p, c]); return { errors: [] }; } },
     cycle: { read: cycle.read },
     approvals: createApprovals({ ...cycle, person: 'maria', askPerson: async () => says }),
-    workbench: { inspect: async (p) => p, doctor: async (p) => p },
     guides: { fixture: true, guides: [{ id: 'foundry', links: [{ id: 'page', url: 'https://example.com/' }] }] },
     contributors: { people: [{ id: 'ada', pages: [{ id: 'ada/profile', url: 'https://github.com/ada' }] }], automations: [] },
-    log: { read: async () => [], clear: async () => {} },
     notices: 'licences',
-    openClaude: async () => ({ outcome: 'opened' }),
     openPage: async (page) => { opened.push(page); },
     chooseFolder: async () => folder,
-  });
+  }));
   return { commands, cycle, opened, saved };
 }
 const quiet = () => {};

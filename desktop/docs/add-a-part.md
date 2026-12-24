@@ -90,5 +90,9 @@ It returns exactly the commands that `part.mjs` declares, or the app does not st
 ## 5. Check it
 
 `npm test`, then `npm run test:e2e`. The pages are taken from the list, so a new one is drawn without a browser, in both
-languages, and looked at for accessibility and for 320 pixels without adding it anywhere. In
-`test/unit/native.test.mjs`, give an answer for each command that your screen reads.
+languages, and looked at for accessibility and for 320 pixels without adding it anywhere.
+
+`computer.mjs` is made in the tests too, with `testHost()` of `test/host.mjs`, where `electron` is empty: use the
+system when a command runs, not when the commands are made. That drawing test answers `undefined` to a
+command it does not know, so a screen has to stand before its data arrive; give it an answer in
+`test/unit/native.test.mjs` to see it full.

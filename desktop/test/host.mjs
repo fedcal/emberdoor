@@ -1,0 +1,17 @@
+import { createMemoryStore } from './memory-store.mjs';
+
+/**
+ * What a part's computer.mjs is given in a test, where nothing is real: every name that main.mjs gives is
+ * here, so a new part needs no change in the tests of the others. `more` replaces what a test looks at.
+ */
+export const testHost = (more = {}) => ({
+  electron: {}, dataStore: createMemoryStore(), source: '/app', checking: false, translate: () => (key) => key,
+  window: () => null, tell: () => {}, onQuit: () => {}, isWorking: () => false,
+  about: { version: '0.0.0', person: 'maria' }, guides: null, contributors: null, notices: null,
+  settings: { get: () => ({ language: 'it', theme: 'system' }), change: async (c) => c }, onSettings: () => {},
+  store: { load: async () => ({}), save: async () => ({ errors: [] }) },
+  workbench: { inspect: async (p) => p, doctor: async (p) => p },
+  log: { read: async () => [], clear: async () => {} },
+  openClaude: async () => ({ outcome: 'opened' }), openPage: async () => {}, chooseFolder: async () => null,
+  ...more,
+});

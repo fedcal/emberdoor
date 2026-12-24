@@ -1,19 +1,27 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { createDemoCycle } from '../../src/core/demo-cycle.mjs';
 import { definePart } from '../../src/core/part.mjs';
 import { assemble, connect, createNews } from '../../src/main/wiring.mjs';
+import { testHost } from '../host.mjs';
+
+test('the stand-in of the tests has every name that the app gives to its parts', () => {
+  const main = readFileSync(new URL('../../src/main/main.mjs', import.meta.url), 'utf8');
+  const given = /assemble\(\{([\s\S]*?)\n {2}\}\);/.exec(main)[1];
+  const host = testHost();
+  for (const name of ['dataStore', 'tell', 'onQuit', 'isWorking', 'openPage', 'chooseFolder', 'contributors']) assert.match(given, new RegExp(`\\b${name}\\b`), name);
+  for (const [, name] of given.matchAll(/^ {4}(?:async )?([a-zA-Z]+)(?=[:,(])/gm)) if (!['cycle', 'person', 'askPerson'].includes(name)) assert.ok(name in host, name);
+});
 
 /** The real commands over the real cycle, reached as the window reaches them. */
 async function setup({ says = false, isTrusted = () => true, inspect = async () => ({}), note, save = async () => ({ errors: [] }), doctor = async () => ({ verdict: 'passed' }) } = {}) {
   const noted = [];
   const cycle = createDemoCycle();
   const handlers = new Map();
-  const commands = await assemble({
-    cycle, person: 'maria', askPerson: async () => says, about: {}, guides: null, onSettings: () => {}, settings: { get: () => ({}), change: async (c) => c },
-    store: { load: async () => ({}), save }, workbench: { inspect, doctor }, log: { read: async () => [], clear: async () => {} },
-    chooseFolder: async () => '/p', openClaude: async () => ({}), openPage: async () => {},
-  });
+  const commands = await assemble(testHost({
+    cycle, person: 'maria', askPerson: async () => says, store: { load: async () => ({}), save }, workbench: { inspect, doctor }, chooseFolder: async () => '/p',
+  }));
   connect({ ipc: { handle: (name, handler) => handlers.set(name, handler) }, commands, isTrusted, log: () => {}, note: note ?? (async (entry) => { noted.push(entry); }) });
   return { handlers, noted, ask: (name, input) => handlers.get(name)({}, input), standing: () => cycle.read().promotions.map((p) => p.status) };
 }
