@@ -198,7 +198,10 @@ test('the name of the app is written in one place, and its data folder does not 
   const named = ['scripts/release/deb.mjs', 'scripts/release/msix.mjs', 'scripts/release/sign-mac.mjs', 'scripts/release/manifest.mjs', 'scripts/package.mjs', 'src/computer/update/system.mjs', 'src/computer/update/assemble.mjs', 'src/parts/updates/words.mjs', '../.github/workflows/desktop-release.yml', 'release-notes/0.1.0-beta.1.en.md', 'release-notes/0.1.0-beta.1.it.md'];
   for (const file of named) assert.doesNotMatch(text(file).replace(/^\s*(?:#|\*|\/\*\*|\/\/).*$/gm, ''), /Emberdoor|emberdoor|Foundry Desktop|Foundry-Desktop|foundry-desktop(?!-(?:check|package|deb|release)\b)|FoundryDesktop(?![\w])/, file);
   assert.match(readNotes('0.1.0-beta.1').en, new RegExp(APP.name));
-  for (const language of ['en', 'it']) assert.deepEqual([...new Set(text(`../site/src/content/docs/${language}/how-to/install-desktop-app.md`).match(/dev\.federicocalo\.\w+/g))], [APP.id]);
+  // The page of the site comes out with the first version, not before it.
+  const pages = ['en', 'it'].map((language) => `../site/src/content/docs/${language}/how-to/install-desktop-app.md`).filter((page) => existsSync(new URL(`../../${page}`, import.meta.url)));
+  assert.ok([0, 2].includes(pages.length), 'in both languages or in none');
+  for (const page of pages) assert.deepEqual([...new Set(text(page).match(/dev\.federicocalo\.\w+/g))], [APP.id]);
 });
 
 test('a release fetches the tags again before it looks at what kind its tag is', () => {
