@@ -218,6 +218,13 @@ describe('layer commands in PowerShell', () => {
   }
 });
 
+test('a text that never ends is refused where it names the local file, with or without foundry init', { skip: WIN }, async () => {
+  for (const state of ['gate', 'uninitialised']) {
+    assert.deepEqual(not(await verdicts(fixture(state), ['ls <<EOF\ncat .foundry/config.local.json', 'cd .foundry; ls <<EOF\ncat config.local.json']), 'deny'), [], state);
+    assert.deepEqual(not(await verdicts(fixture(state), ['cat a <<EOF\nb']), 'pass'), [], state);
+  }
+});
+
 test('with no local file, git commands on the index and forced adds are ordinary', { skip: WIN }, async () => {
   const where = fixture('gate');
   fs.rmSync(path.join(where.root, '.foundry', 'config.local.json'));
