@@ -7,11 +7,11 @@ last_reviewed: "2026-12-24"
 
 <!-- Generated from ROADMAP.md by site/scripts/gen-roadmap.mjs. Do not edit; edit ROADMAP.md. -->
 
-This page is generated from section 7.2 of [`ROADMAP.md`](https://github.com/fedcal/foundry/blob/main/ROADMAP.md) and from the index of `docs/adr/README.md` on every build. It lists the 106 decisions the roadmap records, numbered from D1. The roadmap was last revised on 2026-12-24. A decision that was replaced stays here, marked, because the roadmap deletes nothing. [Section 7.2](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#72-maintainer-decisions-and-remaining-open-questions) holds the open questions.
+This page is generated from section 7.2 of [`ROADMAP.md`](https://github.com/fedcal/foundry/blob/main/ROADMAP.md) and from the index of `docs/adr/README.md` on every build. It lists the 107 decisions the roadmap records, numbered from D1. The roadmap was last revised on 2026-12-24. A decision that was replaced stays here, marked, because the roadmap deletes nothing. [Section 7.2](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#72-maintainer-decisions-and-remaining-open-questions) holds the open questions.
 
 ## Maintainer decisions
 
-106 decisions: 91 current, 15 superseded or narrowed. A number missing from the Id column is not in the roadmap's decision table.
+107 decisions: 92 current, 15 superseded or narrowed. A number missing from the Id column is not in the roadmap's decision table.
 
 | Id | Date | Topic | Decision | Supersession |
 | --- | --- | --- | --- | --- |
@@ -121,6 +121,7 @@ This page is generated from section 7.2 of [`ROADMAP.md`](https://github.com/fed
 | <a id="d130"></a>**D130** | 2026-12-24 | Sites made with Foundry (maintainer, revision 2o, 2026-12-24, relayed by the coordinator) | **Five ideas, in this order:** look at the real page on phone, tablet and computer; settle a visual direction before the code; rules for type; no invented reviews or numbers; point out the look that seems "made by AI", as advice only. REQ-ECCS-029 leaves §9. | **current** <!-- count-exempt --> |
 | <a id="d131"></a>**D131** | 2026-12-24 | Proof by script (maintainer, revision 2o, 2026-12-24, relayed by the coordinator) | **Things must also be proven by script.** (translated) Applied as: each exit box of §5.21 to §5.23 names who or what proves it, and a command says clean, not clean or could not measure. | **current** <!-- count-exempt --> |
 | <a id="d132"></a>**D132** | 2026-12-24 | Build first, try at the end (maintainer, revision 2o, 2026-12-24, relayed by the coordinator) | **"Develop everything, at the end we do the tests."** (translated) The coordinator read it so: the slices are built on ADR-0009 now, which stays without a decision; the trial by script and the one with real accounts come at the end and block the first release of the cycle, not the building; unit tests, checks before a commit, independent review and CI stay with each slice. | **current** <!-- count-exempt --> |
+| <a id="d133"></a>**D133** | 2026-12-24 | The application's interface (maintainer, revision 2o, 2026-12-24, relayed by the coordinator) | **The interface is built with React Native, "to be more open to any change"** (translated), **and `npm` is allowed under `desktop/`.** How it reaches the three systems is not part of this decision: see the coordinator's choice below and Q194. | **current** <!-- count-exempt --> |
 
 ## Architecture decision records
 

@@ -27,7 +27,7 @@ This page is generated from [`ROADMAP.md`](https://github.com/fedcal/foundry/blo
 
 ## Progress
 
-87 of 984 exit-criteria boxes are ticked (9%).
+87 of 985 exit-criteria boxes are ticked (9%).
 
 The count follows the roadmap's own rule: every line that starts, after optional spaces, with `- [x]` or `- [ ]`, counted under the `### 5.n` heading it follows. Gate boxes belong to their section, so the milestone column is lower than the section column.
 
@@ -51,9 +51,9 @@ The count follows the roadmap's own rule: every line that starts, after optional
 | 5.19 Revision 2l milestone: proof that a passing run means something (M140) | 0 | 5 | 0% | 0 / 5 |
 | 5.20 Revision 2n milestones: visual design and engineering craft (M145–M151) | 0 | 50 | 0% | 0 / 50 |
 | 5.21 Revision 2o milestones: the end-to-end delivery cycle (M152–M164) | 0 | 78 | 0% | 0 / 78 |
-| 5.22 Revision 2o milestones: the integration guides and the desktop application (M165–M171) | 0 | 34 | 0% | 0 / 34 |
+| 5.22 Revision 2o milestones: the integration guides and the desktop application (M165–M171) | 0 | 35 | 0% | 0 / 35 |
 | 5.23 Revision 2o milestones: a direction before the code, type, and the generated look (M172) | 0 | 5 | 0% | 0 / 5 |
-| **All of section 5** | **87** | **984** | **9%** | **81 / 927** |
+| **All of section 5** | **87** | **985** | **9%** | **81 / 928** |
 
 ## Being worked on now
 
@@ -73,6 +73,8 @@ The count follows the roadmap's own rule: every line that starts, after optional
 | D120, D130 | M148 |
 | D123, D126, D132 | M156 |
 | D128, D129 | M167 |
+| D128, D132 | M162 |
+| D128, D132, D133 | M165 |
 | D129 | M166 |
 | D130 | M172 |
 | D26, D28 | M93 |
@@ -80,7 +82,6 @@ The count follows the roadmap's own rule: every line that starts, after optional
 | D26, D29, D34 | M95 |
 | D32, D92 | M109 |
 | D128 | M168, M169 |
-| D128, D132 | M162, M165 |
 | D26 | M94, M100 |
 | D123, D132 | M152–M155, M157–M159 |
 | D31 | M96–M99, M101–M103, M107 |
@@ -362,11 +363,11 @@ The P0 set, marked in the milestone headings: M92–M95, M100.
 
 ### 5.22 Revision 2o milestones: the integration guides and the desktop application (M165–M171)
 
-7 milestones; 0 of 34 milestone boxes ticked.
+7 milestones; 0 of 35 milestone boxes ticked.
 
 | Id | Milestone | Status | Order | Target | Depends on | GitHub |
 | --- | --- | --- | --- | --- | --- | --- |
-| <a id="m165"></a>**M165** | An application that opens on three systems | not started, 0 of 6 | current work | unassigned (D128, D132) | none | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M165+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m165--an-application-that-opens-on-three-systems--target-unassigned-d128-d132) |
+| <a id="m165"></a>**M165** | An application that opens on three systems | not started, 0 of 7 | current work | unassigned (D128, D132, D133) | none | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M165+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m165--an-application-that-opens-on-three-systems--target-unassigned-d128-d132-d133) |
 | <a id="m166"></a>**M166** | How to connect each platform, from one file | not started, 0 of 6 | current work | unassigned (D122, D129, D131) | none | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M166+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m166--how-to-connect-each-platform-from-one-file--target-unassigned-d122-d129-d131) |
 | <a id="m167"></a>**M167** | Connect a platform from the application | not started, 0 of 4 | current work | unassigned (D128, D129) | [M165](#m165), [M166](#m166) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M167+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m167--connect-a-platform-from-the-application--target-unassigned-d128-d129) |
 | <a id="m168"></a>**M168** | Set up a project by filling in a form | not started, 0 of 5 | current work | unassigned (D125, D128) | [M165](#m165), [M152](#m152) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M168+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m168--set-up-a-project-by-filling-in-a-form--target-unassigned-d125-d128) |
@@ -384,7 +385,7 @@ The P0 set, marked in the milestone headings: M92–M95, M100.
 
 ## Not now
 
-47 items are deliberately not planned now, each with its reason and the condition that reopens it, as section 9 of ROADMAP.md records them. A row marked as superseded says so in its own text.
+49 items are deliberately not planned now, each with its reason and the condition that reopens it, as section 9 of ROADMAP.md records them. A row marked as superseded says so in its own text.
 
 | Item | Not now because | Revisit when |
 | --- | --- | --- |
@@ -432,7 +433,9 @@ The P0 set, marked in the milestone headings: M92–M95, M100.
 | An engine of Foundry's own that deploys, moves the board or sends messages; a control plane hosted by Foundry (revision 2o) | **deliberately deferred trade** (D122): the user's platforms do it, and each of these would put the user's credentials in Foundry's hands | the maintainer decides D122 again, after M164 shows a step that no platform does |
 | Starting a paid model from an event, with no person (revision 2o) | **deliberately deferred trade** (D122): the cost is the user's; the platforms offer it themselves | M136 is released and a user of the cycle asks for it |
 | Projects with several repositories, and long-lived branches for each environment (revision 2o) | **insufficient evidence of value**: the pilot has neither | a project that wants the cycle has one of them |
-| A claude.ai login inside the desktop application, and a phone application (revision 2o) | **deliberately deferred trade**: the application opens the user's own Claude Code; approvals on a phone are the platforms' own | a user of M169 names what the platform's page does not let them do |
+| A claude.ai login inside the desktop application (revision 2o) | **deliberately deferred trade**: the application opens the user's own Claude Code | the platform's terms allow it and a user asks for it |
+| Native builds for Windows and macOS with React Native's own platforms, in place of the Electron shell (revision 2o) | **beyond planning horizon**: D133 makes them possible, through an adapter; they do not cover Linux, so there would be two shells to keep | T41 fires on a screen or on the upkeep of Electron |
+| A phone application (revision 2o) | **insufficient evidence of value**: D133 makes it possible; approvals on a phone are the platforms' own applications today | T41 fires: a user of M169 names what the platform's page does not let them do on a phone |
 | The paid comparison of sites made with and without the direction, type and look rules (revision 2o) | **insufficient evidence of value**: it was not approved | the maintainer approves its cost; M84 has a verdict to build on |
 | Third-party skills and plugins for web design as dependencies or copied text (revision 2o) | **deliberately deferred trade** (D28): Foundry writes its own rules and copies none | never as a copy; a pinned tool the user installs is a guide of M166 |
 

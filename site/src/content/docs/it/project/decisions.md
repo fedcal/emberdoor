@@ -7,11 +7,11 @@ last_reviewed: "2026-12-24"
 
 <!-- Generated from ROADMAP.md by site/scripts/gen-roadmap.mjs. Do not edit; edit ROADMAP.md. -->
 
-Questa pagina è generata dalla sezione 7.2 di [`ROADMAP.md`](https://github.com/fedcal/foundry/blob/main/ROADMAP.md) e dall'indice di `docs/adr/README.md` a ogni build. Elenca le 106 decisioni che la roadmap registra, numerate da D1. La roadmap è stata rivista l'ultima volta il 2026-12-24. Una decisione sostituita resta qui, segnata, perché la roadmap non cancella nulla. La [sezione 7.2](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#72-maintainer-decisions-and-remaining-open-questions) contiene le domande aperte.
+Questa pagina è generata dalla sezione 7.2 di [`ROADMAP.md`](https://github.com/fedcal/foundry/blob/main/ROADMAP.md) e dall'indice di `docs/adr/README.md` a ogni build. Elenca le 107 decisioni che la roadmap registra, numerate da D1. La roadmap è stata rivista l'ultima volta il 2026-12-24. Una decisione sostituita resta qui, segnata, perché la roadmap non cancella nulla. La [sezione 7.2](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#72-maintainer-decisions-and-remaining-open-questions) contiene le domande aperte.
 
 ## Decisioni del maintainer
 
-106 decisioni: 91 in vigore, 15 superate o ristrette. Un numero mancante nella colonna Id non è nella tabella delle decisioni della roadmap.
+107 decisioni: 92 in vigore, 15 superate o ristrette. Un numero mancante nella colonna Id non è nella tabella delle decisioni della roadmap.
 
 | Id | Data | Argomento | Decisione | Sostituzione |
 | --- | --- | --- | --- | --- |
@@ -121,6 +121,7 @@ Questa pagina è generata dalla sezione 7.2 di [`ROADMAP.md`](https://github.com
 | <a id="d130"></a>**D130** | 2026-12-24 | <span lang="en">Sites made with Foundry (maintainer, revision 2o, 2026-12-24, relayed by the coordinator)</span> | <span lang="en">**Five ideas, in this order:** look at the real page on phone, tablet and computer; settle a visual direction before the code; rules for type; no invented reviews or numbers; point out the look that seems "made by AI", as advice only. REQ-ECCS-029 leaves §9.</span> | **in vigore** <!-- count-exempt --> |
 | <a id="d131"></a>**D131** | 2026-12-24 | <span lang="en">Proof by script (maintainer, revision 2o, 2026-12-24, relayed by the coordinator)</span> | <span lang="en">**Things must also be proven by script.** (translated) Applied as: each exit box of §5.21 to §5.23 names who or what proves it, and a command says clean, not clean or could not measure.</span> | **in vigore** <!-- count-exempt --> |
 | <a id="d132"></a>**D132** | 2026-12-24 | <span lang="en">Build first, try at the end (maintainer, revision 2o, 2026-12-24, relayed by the coordinator)</span> | <span lang="en">**"Develop everything, at the end we do the tests."** (translated) The coordinator read it so: the slices are built on ADR-0009 now, which stays without a decision; the trial by script and the one with real accounts come at the end and block the first release of the cycle, not the building; unit tests, checks before a commit, independent review and CI stay with each slice.</span> | **in vigore** <!-- count-exempt --> |
+| <a id="d133"></a>**D133** | 2026-12-24 | <span lang="en">The application's interface (maintainer, revision 2o, 2026-12-24, relayed by the coordinator)</span> | <span lang="en">**The interface is built with React Native, "to be more open to any change"** (translated), **and `npm` is allowed under `desktop/`.** How it reaches the three systems is not part of this decision: see the coordinator's choice below and Q194.</span> | **in vigore** <!-- count-exempt --> |
 
 ## Registri delle decisioni architetturali
 

@@ -27,7 +27,7 @@ Questa pagina è generata da [`ROADMAP.md`](https://github.com/fedcal/foundry/bl
 
 ## Progresso
 
-87 caselle dei criteri di uscita su 984 sono spuntate (9%).
+87 caselle dei criteri di uscita su 985 sono spuntate (9%).
 
 Il conteggio segue la regola della roadmap: ogni riga che inizia, dopo spazi facoltativi, con `- [x]` o `- [ ]`, contata sotto il titolo `### 5.n` che la precede. Le caselle dei gate appartengono alla loro sezione, quindi la colonna delle milestone è più bassa di quella delle sezioni.
 
@@ -51,9 +51,9 @@ Il conteggio segue la regola della roadmap: ogni riga che inizia, dopo spazi fac
 | <span lang="en">5.19 Revision 2l milestone: proof that a passing run means something (M140)</span> | 0 | 5 | 0% | 0 / 5 |
 | <span lang="en">5.20 Revision 2n milestones: visual design and engineering craft (M145–M151)</span> | 0 | 50 | 0% | 0 / 50 |
 | <span lang="en">5.21 Revision 2o milestones: the end-to-end delivery cycle (M152–M164)</span> | 0 | 78 | 0% | 0 / 78 |
-| <span lang="en">5.22 Revision 2o milestones: the integration guides and the desktop application (M165–M171)</span> | 0 | 34 | 0% | 0 / 34 |
+| <span lang="en">5.22 Revision 2o milestones: the integration guides and the desktop application (M165–M171)</span> | 0 | 35 | 0% | 0 / 35 |
 | <span lang="en">5.23 Revision 2o milestones: a direction before the code, type, and the generated look (M172)</span> | 0 | 5 | 0% | 0 / 5 |
-| **Tutta la sezione 5** | **87** | **984** | **9%** | **81 / 927** |
+| **Tutta la sezione 5** | **87** | **985** | **9%** | **81 / 928** |
 
 ## In lavorazione adesso
 
@@ -73,6 +73,8 @@ Il conteggio segue la regola della roadmap: ogni riga che inizia, dopo spazi fac
 | <span lang="en">D120, D130</span> | M148 |
 | <span lang="en">D123, D126, D132</span> | M156 |
 | <span lang="en">D128, D129</span> | M167 |
+| <span lang="en">D128, D132</span> | M162 |
+| <span lang="en">D128, D132, D133</span> | M165 |
 | <span lang="en">D129</span> | M166 |
 | <span lang="en">D130</span> | M172 |
 | <span lang="en">D26, D28</span> | M93 |
@@ -80,7 +82,6 @@ Il conteggio segue la regola della roadmap: ogni riga che inizia, dopo spazi fac
 | <span lang="en">D26, D29, D34</span> | M95 |
 | <span lang="en">D32, D92</span> | M109 |
 | <span lang="en">D128</span> | M168, M169 |
-| <span lang="en">D128, D132</span> | M162, M165 |
 | <span lang="en">D26</span> | M94, M100 |
 | <span lang="en">D123, D132</span> | M152–M155, M157–M159 |
 | <span lang="en">D31</span> | M96–M99, M101–M103, M107 |
@@ -362,11 +363,11 @@ L'insieme P0, indicato nei titoli delle milestone: M92–M95, M100.
 
 ### <span lang="en">5.22 Revision 2o milestones: the integration guides and the desktop application (M165–M171)</span>
 
-7 milestone; 0 caselle su 34 spuntate.
+7 milestone; 0 caselle su 35 spuntate.
 
 | Id | Milestone | Stato | Ordine | Obiettivo | Dipende da | GitHub |
 | --- | --- | --- | --- | --- | --- | --- |
-| <a id="m165"></a>**M165** | <span lang="en">An application that opens on three systems</span> | non iniziata, 0 di 6 | lavoro in corso | <span lang="en">unassigned (D128, D132)</span> | nessuna | [Ricerca issue](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M165+%C2%B7%22) · [Sezione](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m165--an-application-that-opens-on-three-systems--target-unassigned-d128-d132) |
+| <a id="m165"></a>**M165** | <span lang="en">An application that opens on three systems</span> | non iniziata, 0 di 7 | lavoro in corso | <span lang="en">unassigned (D128, D132, D133)</span> | nessuna | [Ricerca issue](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M165+%C2%B7%22) · [Sezione](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m165--an-application-that-opens-on-three-systems--target-unassigned-d128-d132-d133) |
 | <a id="m166"></a>**M166** | <span lang="en">How to connect each platform, from one file</span> | non iniziata, 0 di 6 | lavoro in corso | <span lang="en">unassigned (D122, D129, D131)</span> | nessuna | [Ricerca issue](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M166+%C2%B7%22) · [Sezione](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m166--how-to-connect-each-platform-from-one-file--target-unassigned-d122-d129-d131) |
 | <a id="m167"></a>**M167** | <span lang="en">Connect a platform from the application</span> | non iniziata, 0 di 4 | lavoro in corso | <span lang="en">unassigned (D128, D129)</span> | [M165](#m165), [M166](#m166) | [Ricerca issue](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M167+%C2%B7%22) · [Sezione](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m167--connect-a-platform-from-the-application--target-unassigned-d128-d129) |
 | <a id="m168"></a>**M168** | <span lang="en">Set up a project by filling in a form</span> | non iniziata, 0 di 5 | lavoro in corso | <span lang="en">unassigned (D125, D128)</span> | [M165](#m165), [M152](#m152) | [Ricerca issue](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M168+%C2%B7%22) · [Sezione](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m168--set-up-a-project-by-filling-in-a-form--target-unassigned-d125-d128) |
@@ -384,7 +385,7 @@ L'insieme P0, indicato nei titoli delle milestone: M92–M95, M100.
 
 ## Non ora
 
-47 voci non sono pianificate ora di proposito, ciascuna con il suo motivo e la condizione che la riapre, come le registra la sezione 9 di ROADMAP.md. Una riga superata lo dice nel proprio testo.
+49 voci non sono pianificate ora di proposito, ciascuna con il suo motivo e la condizione che la riapre, come le registra la sezione 9 di ROADMAP.md. Una riga superata lo dice nel proprio testo.
 
 | Voce | Non ora perché | Da rivedere quando |
 | --- | --- | --- |
@@ -432,7 +433,9 @@ L'insieme P0, indicato nei titoli delle milestone: M92–M95, M100.
 | <span lang="en">An engine of Foundry's own that deploys, moves the board or sends messages; a control plane hosted by Foundry (revision 2o)</span> | <span lang="en">**deliberately deferred trade** (D122): the user's platforms do it, and each of these would put the user's credentials in Foundry's hands</span> | <span lang="en">the maintainer decides D122 again, after M164 shows a step that no platform does</span> |
 | <span lang="en">Starting a paid model from an event, with no person (revision 2o)</span> | <span lang="en">**deliberately deferred trade** (D122): the cost is the user's; the platforms offer it themselves</span> | <span lang="en">M136 is released and a user of the cycle asks for it</span> |
 | <span lang="en">Projects with several repositories, and long-lived branches for each environment (revision 2o)</span> | <span lang="en">**insufficient evidence of value**: the pilot has neither</span> | <span lang="en">a project that wants the cycle has one of them</span> |
-| <span lang="en">A claude.ai login inside the desktop application, and a phone application (revision 2o)</span> | <span lang="en">**deliberately deferred trade**: the application opens the user's own Claude Code; approvals on a phone are the platforms' own</span> | <span lang="en">a user of M169 names what the platform's page does not let them do</span> |
+| <span lang="en">A claude.ai login inside the desktop application (revision 2o)</span> | <span lang="en">**deliberately deferred trade**: the application opens the user's own Claude Code</span> | <span lang="en">the platform's terms allow it and a user asks for it</span> |
+| <span lang="en">Native builds for Windows and macOS with React Native's own platforms, in place of the Electron shell (revision 2o)</span> | <span lang="en">**beyond planning horizon**: D133 makes them possible, through an adapter; they do not cover Linux, so there would be two shells to keep</span> | <span lang="en">T41 fires on a screen or on the upkeep of Electron</span> |
+| <span lang="en">A phone application (revision 2o)</span> | <span lang="en">**insufficient evidence of value**: D133 makes it possible; approvals on a phone are the platforms' own applications today</span> | <span lang="en">T41 fires: a user of M169 names what the platform's page does not let them do on a phone</span> |
 | <span lang="en">The paid comparison of sites made with and without the direction, type and look rules (revision 2o)</span> | <span lang="en">**insufficient evidence of value**: it was not approved</span> | <span lang="en">the maintainer approves its cost; M84 has a verdict to build on</span> |
 | <span lang="en">Third-party skills and plugins for web design as dependencies or copied text (revision 2o)</span> | <span lang="en">**deliberately deferred trade** (D28): Foundry writes its own rules and copies none</span> | <span lang="en">never as a copy; a pinned tool the user installs is a guide of M166</span> |
 
