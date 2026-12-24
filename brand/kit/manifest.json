@@ -1,5 +1,5 @@
 {
- "source": "f3ae5da603612ef0f566b18ceba911ca7241a3ad91e69bfdee3fabf0f0cbd081",
+ "source": "f327d74b1968af557859dea822eb289143eb0949474ab97fde605bb07ed2aa48",
  "files": [
   {
    "path": "app-icons/macos/app.iconset/icon_16x16.png",
@@ -1215,6 +1215,31 @@
    "approved": "2026-12-24"
   },
   {
+   "path": "video/closing-b.png",
+   "group": "Video",
+   "purpose": "Cartello finale, se l’app non si può ancora scaricare",
+   "width": 1080,
+   "height": 1350,
+   "bytes": 343244,
+   "sha256": "1fb9af8d588b8ebb8881eb305b423d5c3efee1a28fa8420405601dbc5b7a446c",
+   "named": true,
+   "textContrast": 6.43,
+   "approved": null
+  },
+  {
+   "path": "video/lower-third-b.png",
+   "group": "Video",
+   "purpose": "Targhetta, se l’app non si può ancora scaricare. Fondo trasparente",
+   "width": 1080,
+   "height": 140,
+   "bytes": 18137,
+   "sha256": "06becb01d67ee68d616d0c64f477bf3c39acc8b24ba5a7be62fa76edb4bea669",
+   "named": true,
+   "back": "light",
+   "textContrast": 9.89,
+   "approved": null
+  },
+  {
    "path": "video/logo.png",
    "group": "Video",
    "purpose": "Simbolo nell’angolo, fondo trasparente",
@@ -1726,8 +1751,8 @@
    "path": "press/scheda-stampa.it.html",
    "group": "Stampa",
    "purpose": "Scheda per la stampa e regole dei loghi, in italiano",
-   "bytes": 17618,
-   "sha256": "f49746b5dffec4d763595742c1ec29d0290dd0f603bb8aafef4a46a7bf2096da",
+   "bytes": 17619,
+   "sha256": "5093c433fc4d17555b30f9f0b133e56490ee56f4cd006eb6fac7e63079f07b17",
    "named": true,
    "approved": "2026-12-24"
   },
@@ -1735,8 +1760,8 @@
    "path": "press/press-sheet.en.html",
    "group": "Stampa",
    "purpose": "La stessa scheda, in inglese",
-   "bytes": 17590,
-   "sha256": "7fcfb0f2fe57a6b9c2b32d2d1e98b88113d04654b8254788448ca5cdb1c874e4",
+   "bytes": 17591,
+   "sha256": "65b5c9d79566b9b5cd3bb90c091a9974ca4c9e0d9a0987441bbefae5caccaf8f",
    "named": true,
    "approved": "2026-12-24"
   },

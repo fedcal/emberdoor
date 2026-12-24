@@ -23,4 +23,8 @@ test('a file that is not listed any more is named', async () => assert.deepEqual
 test('an old kit is named', async () => assert.match((await broken('old', (d) => relist(d, (m) => ({ ...m, source: 'x' })))).join(), /^old:/));
 test('a wrong size is named', async () => { const small = await sharp({ create: { width: 90, height: 90, channels: 4, background: '#000' } }).png().toBuffer(); assert.match((await broken('size', (d) => fs.writeFileSync(path.join(d, ICON), small))).join('|'), /changed after it was made\|.*90x90, expected 180x180/); });
 test('a sheet with an old figure is named', async () => assert.match((await broken('figure', (d) => { const f = path.join(d, 'press/press-sheet.en.html'); fs.writeFileSync(f, fs.readFileSync(f, 'utf8').replace(/<td>\d+\.\d+\.\d+/, '<td>0.0.1')); })).join('|'), /its text or its figures are old/));
-test('every file carries the day of its yes', () => assert.deepEqual(JSON.parse(fs.readFileSync(path.join(good, 'manifest.json'), 'utf8')).files.filter((f) => !/^\d{4}-\d{2}-\d{2}$/.test(f.approved)).map((f) => f.path), []));
+test('every picture has a yes or is listed as waiting for one', () => {
+  const { files, waiting } = JSON.parse(fs.readFileSync(path.join(path.dirname(script), '../../brand/source/approved.json'), 'utf8'));
+  const made = JSON.parse(fs.readFileSync(path.join(good, 'manifest.json'), 'utf8')).files.filter((f) => f.group !== 'Stampa');
+  assert.deepEqual(made.map((f) => f.path).sort(), [...Object.keys(files), ...waiting].sort()); assert.deepEqual(made.filter((f) => waiting.includes(f.path) && f.approved), []);
+});

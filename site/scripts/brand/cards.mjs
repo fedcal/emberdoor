@@ -70,19 +70,19 @@ export function limits(f, lang) {
   const under = rows.map(({ y, h }, i) => `${glass(`lg${i}`, x, y, 920, h, 28)}<circle cx="${x + 60}" cy="${y + 70}" r="15" fill="none" stroke="${C[300]}" stroke-width="5"/>`).join('');
   return card(1080, 1350, 80, room('lr', 1080, 1350, { x: 540, y: 1460, power: 0.9 }) + under, [title, ...rows.map((r) => r.t)]);
 }
-export function closing(f, lang) {
-  const x = 80; const words = WORDS[lang];
-  const title = block(f, { text: words.ask, x, y: 520, size: 92, weight: HEAD, max: 920, leading: 1.1, balance: true, fill: T.text });
-  const py = title.bottom + 72; const link = block(f, { text: LINKS.code, x: x + 48, y: py + 46, size: 50, weight: HEAD, max: 824, fill: C[300] });
+export function closing(f, lang, { words = WORDS[lang], address = LINKS.code, size = 92 } = {}) {
+  const x = 80;
+  const title = block(f, { text: words.ask, x, y: 520, size, weight: HEAD, max: 920, leading: 1.1, balance: true, fill: T.text });
+  const py = title.bottom + 72; const link = block(f, { text: address, x: x + 48, y: py + 46, size: 50, weight: HEAD, max: 824, fill: C[300] });
   const plan = block(f, { text: words.preview, x: x + 48, y: link.bottom + 40, size: 40, weight: 500, max: 824, fill: T.text }); const high = plan.bottom - py + 50;
   const fine = block(f, { text: words.fine, x, y: py + high + 64, size: 40, weight: BODY, max: 920, leading: 1.36, fill: T.muted });
   const under = room('cr', 1080, 1350, { x: 540, y: 300 }) + scene('cs', { cx: 540, floor: 416, size: 320, echoes: 4, step: 1.3 }) + glass('cg', x, py, 920, high, 28);
   return card(1080, 1350, 72, under, [title, link, plan, fine]);
 }
 /** Transparent: only the plate and the words. The picture behind is the film, so the plate is nearly solid. */
-export function lowerThird(f, lang) {
+export function lowerThird(f, lang, words = WORDS[lang]) {
   const w = 1080; const h = 140; const name = block(f, { text: BRAND.name, x: 190, y: 31, size: 38, weight: HEAD, fill: T.text });
-  const sub = block(f, { text: WORDS[lang].lowerThirdSub, x: 190, y: 82, size: 30, weight: 500, fill: C[300] }); const wide_ = Math.max(name.box.x + name.box.w, sub.box.x + sub.box.w) + 44 - 60;
+  const sub = block(f, { text: words.lowerThirdSub, x: 190, y: 82, size: 30, weight: 500, fill: C[300] }); const wide_ = Math.max(name.box.x + name.box.w, sub.box.x + sub.box.w) + 44 - 60;
   const under = `<rect x="60" y="8" width="${wide_}" height="116" rx="26" fill="${S[900]}" fill-opacity=".96"/><rect x="61" y="9" width="${wide_ - 2}" height="114" rx="25" fill="none" stroke="${S[400]}" stroke-opacity=".6" stroke-width="2"/>${place(appTile('lt', 'dark'), 82, 26, 80)}`;
   return { ...card(w, h, 60, under, [name, sub]), clear: true, marginY: 0 };
 }

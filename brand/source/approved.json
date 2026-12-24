@@ -1,6 +1,10 @@
 {
  "by": "the maintainer",
  "date": "2026-12-24",
+ "waiting": [
+  "video/closing-b.png",
+  "video/lower-third-b.png"
+ ],
  "files": {
   "app-icons/macos/app.iconset/icon_16x16.png": "47d2f8bfc89b5d81f02235f5811ef8e5d8d15438183731add47a2e9c38b3ad74",
   "app-icons/macos/app.iconset/icon_16x16@2x.png": "69992e98d2acf2f8eeb0d65825288bcbca2ff3bf8916d8b51af9520ba7c38649",

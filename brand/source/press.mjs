@@ -10,7 +10,7 @@ export const REVIEWED = '2026-12-24';
 /** The day the maintainer approved these texts, the terms of use included. A change of meaning needs a new yes. */
 export const APPROVED = '2026-12-24';
 /** Megabytes of the zip, rounded. The generator refuses to publish a zip that weighs something else. */
-export const ZIP_MB = 9;
+export const ZIP_MB = 10;
 /**
  * What only the maintainer can supply. `undefined`: still waiting. `null`: left out on purpose, the line
  * disappears. Otherwise a text for each language: { en: '…', it: '…' }.

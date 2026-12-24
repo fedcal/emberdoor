@@ -34,6 +34,12 @@ export const WORDS = Object.freeze({
     preview: 'Anteprima per Linux. Mac più avanti.',
     fine: 'Open source (Apache-2.0), gratis. Fatta da una persona, con l’aiuto dell’IA. Progetto indipendente, non affiliato ad Anthropic.',
     lowerThirdSub: 'App desktop, prima anteprima',
+    /** The same two pictures for a film that comes out before the app can be downloaded. */
+    soon: {
+      ask: 'Prova il framework. Dimmi dove si rompe.', preview: 'L’app desktop è in arrivo.',
+      fine: 'Open source (Apache-2.0), gratis. Fatto da una persona, con l’aiuto dell’IA. Progetto indipendente, non affiliato ad Anthropic.',
+      lowerThirdSub: 'App desktop, in arrivo',
+    },
   },
   en: {
     promise: 'Rules applied, not suggested.',

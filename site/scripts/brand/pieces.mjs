@@ -1,5 +1,5 @@
 // The files with words, and the whole list. `named: true` marks what changes when the name changes.
-import { BRAND, COPPER as C, FONT, SLATE as S } from '../../../brand/source/brand.mjs';
+import { BRAND, COPPER as C, FONT, LINKS, SLATE as S, WORDS } from '../../../brand/source/brand.mjs';
 import { sheet } from '../../../brand/source/press.mjs';
 import { GITHUB_MAX_BYTES, LINKEDIN_MAX_BYTES } from '../../../brand/source/sizes.mjs';
 import { appTile, document, oneInk, place, THEME } from './art.mjs';
@@ -46,6 +46,8 @@ function video(f) {
     pic(g, 'video/opening.png', 'Cartello di apertura', cards.opening(f, 'it'), { named: true }), pic(g, 'video/problem.png', 'La regola scritta nelle istruzioni', cards.problem(f, 'it')),
     pic(g, 'video/limits.png', 'Che cosa non fa ancora', cards.limits(f, 'it')), pic(g, 'video/closing.png', 'Cartello finale', cards.closing(f, 'it'), { named: true }), pic(g, 'video/cover.png', 'Copertina, uguale all’apertura', cards.opening(f, 'it'), { named: true }),
     pic(g, 'video/lower-third.png', 'Targhetta con il nome, fondo trasparente', cards.lowerThird(f, 'it'), { back: 'light', named: true }),
+    pic(g, 'video/closing-b.png', 'Cartello finale, se l’app non si può ancora scaricare', cards.closing(f, 'it', { words: WORDS.it.soon, address: LINKS.site, size: 80 }), { named: true }),
+    pic(g, 'video/lower-third-b.png', 'Targhetta, se l’app non si può ancora scaricare. Fondo trasparente', cards.lowerThird(f, 'it', WORDS.it.soon), { back: 'light', named: true }),
     image(g, 'video/logo.png', 'Simbolo nell’angolo, fondo trasparente', 512, 512, icon(512)),
     image(g, 'video/watermark.png', 'Filigrana, fondo trasparente', 256, 256, document(256, 256, `<g opacity=".7">${place(oneInk(S[0]), 0, 0, 256)}</g>`), { back: 'dark' }),
     image(g, 'video/safe-area.png', 'Guida dei margini, da sovrapporre mentre si monta', 1080, 1350, document(1080, 1350, guide), { back: 'dark' }),
