@@ -313,6 +313,7 @@ test('M6: each of these fails when its protection is taken out', () => {
   const padded = Buffer.concat([good.subarray(0, good.length - 22), Buffer.from('junk'), good.subarray(good.length - 22)]);
   assert.match(inspectDocument(padded).detail, /not where the end record says/);
   for (const flags of [1, 0x40, 0x2000]) assert.equal(reasonOf(zip([{ name: 'a.xml', data: 'a', flags, localFlags: 0 }])), 'encrypted', `flags ${flags}`);
+  assert.equal(reasonOf(zip([{ name: 'a.xml', data: 'a', localFlags: 1 }])), 'encrypted', 'local header only');
   const many = docx({ parts: { 'word/x.xml': ['application/xml', `<x>${'<a/>'.repeat(1_100_000)}</x>`] } });
   assert.equal(verdict(many, { limits: { ratio: 100_000 } }), 'cnm:too-many-elements');
   is(docx({ parts: { 'word/c.dat': ['application/octet-stream', comment] }, extraRels: linked('comments', 'c.dat') }), 'found:comments');
