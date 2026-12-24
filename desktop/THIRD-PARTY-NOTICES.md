@@ -182,7 +182,7 @@ Of these, only Electron and the packages above are inside the app. The licence i
 | @electron/fuses | 2.1.3 | MIT | chosen |
 | @electron/get | 5.1.1 | MIT | needed by another |
 | @electron/notarize | 3.1.2 | MIT | needed by another |
-| @electron/osx-sign | 2.7.3 | BSD-2-Clause | needed by another |
+| @electron/osx-sign | 2.7.3 | BSD-2-Clause | chosen |
 | @electron/packager | 20.3.1 | BSD-2-Clause | chosen |
 | @electron/universal | 3.0.6 | MIT | needed by another |
 | @electron/windows-sign | 2.1.0 | BSD-2-Clause | needed by another |
