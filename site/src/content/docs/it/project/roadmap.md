@@ -27,7 +27,7 @@ Questa pagina è generata da [`ROADMAP.md`](https://github.com/fedcal/foundry/bl
 
 ## Progresso
 
-87 caselle dei criteri di uscita su 863 sono spuntate (10%).
+89 caselle dei criteri di uscita su 863 sono spuntate (10%).
 
 Il conteggio segue la regola della roadmap: ogni riga che inizia, dopo spazi facoltativi, con `- [x]` o `- [ ]`, contata sotto il titolo `### 5.n` che la precede. Le caselle dei gate appartengono alla loro sezione, quindi la colonna delle milestone è più bassa di quella delle sezioni.
 
@@ -37,7 +37,7 @@ Il conteggio segue la regola della roadmap: ogni riga che inizia, dopo spazi fac
 | <span lang="en">5.3 Phase 1: Foundation</span> | 66 | 111 | 59% | 66 / 104 |
 | <span lang="en">5.4 Phase 2: Business departments</span> | 0 | 78 | 0% | 0 / 72 |
 | <span lang="en">5.5 Phase 3: Security and infrastructure</span> | 0 | 38 | 0% | 0 / 33 |
-| <span lang="en">5.6 Phase 4: Stacks and mobile</span> | 0 | 29 | 0% | 0 / 23 |
+| <span lang="en">5.6 Phase 4: Stacks and mobile</span> | 2 | 29 | 7% | 2 / 23 |
 | <span lang="en">5.7 Phase 5: Standards</span> | 0 | 61 | 0% | 0 / 53 |
 | <span lang="en">5.8 Phase 6: Stabilisation</span> | 0 | 5 | 0% | 0 / 5 |
 | <span lang="en">5.9 Track E: real-world evidence (parallel; gates stable promotions and 1.0.0)</span> | 1 | 9 | 11% | — |
@@ -50,7 +50,7 @@ Il conteggio segue la regola della roadmap: ogni riga che inizia, dopo spazi fac
 | <span lang="en">5.18 Revision 2k milestone: adapting to a platform update (M139)</span> | 0 | 10 | 0% | 0 / 10 |
 | <span lang="en">5.19 Revision 2l milestone: proof that a passing run means something (M140)</span> | 0 | 5 | 0% | 0 / 5 |
 | <span lang="en">5.20 Revision 2n milestones: visual design and engineering craft (M145–M151)</span> | 0 | 49 | 0% | 0 / 49 |
-| **Tutta la sezione 5** | **87** | **863** | **10%** | **81 / 806** |
+| **Tutta la sezione 5** | **89** | **863** | **10%** | **83 / 806** |
 
 ## In lavorazione adesso
 
@@ -156,11 +156,11 @@ L'insieme P0, indicato nei titoli delle milestone: M92–M95, M100.
 
 ### <span lang="en">5.6 Phase 4: Stacks and mobile</span>
 
-11 milestone; 0 caselle su 23 spuntate.
+11 milestone; 2 caselle su 23 spuntate.
 
 | Id | Milestone | Stato | Ordine | Obiettivo | Dipende da | GitHub |
 | --- | --- | --- | --- | --- | --- | --- |
-| <a id="m44"></a>**M44** | <span lang="en">Stack lifecycle data</span> | non iniziata, 0 di 3 | lavoro in corso | <span lang="en">`0.6.7`</span> | [M11](#m11) | [Ricerca issue](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M44+%C2%B7%22) · [Sezione](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m44--stack-lifecycle-data--target-067) |
+| <a id="m44"></a>**M44** | <span lang="en">Stack lifecycle data</span> | in corso, 2 di 3 | lavoro in corso | <span lang="en">`0.6.7`</span> | [M11](#m11) | [Ricerca issue](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M44+%C2%B7%22) · [Sezione](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m44--stack-lifecycle-data--target-067) |
 | <a id="m45"></a>**M45** | <span lang="en">React and Next.js</span> | non iniziata, 0 di 2 | lavoro in corso | <span lang="en">`0.6.8`</span> | [M44](#m44) | [Ricerca issue](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M45+%C2%B7%22) · [Sezione](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m45--react-and-nextjs--target-068) |
 | <a id="m46"></a>**M46** | <span lang="en">Node and TypeScript</span> | non iniziata, 0 di 2 | lavoro in corso | <span lang="en">`0.6.9`</span> | [M44](#m44) | [Ricerca issue](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M46+%C2%B7%22) · [Sezione](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m46--node-and-typescript--target-069) |
 | <a id="m47"></a>**M47** | <span lang="en">Go</span> | non iniziata, 0 di 2 | lavoro in corso | <span lang="en">`0.6.10`</span> | [M44](#m44) | [Ricerca issue](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M47+%C2%B7%22) · [Sezione](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m47--go--target-0610) |

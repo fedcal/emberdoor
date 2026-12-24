@@ -19,8 +19,21 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
 
 ## [Unreleased]
 
+### Added
+
+- **`foundry-dev` can tell whether a runtime is still supported, and until when.** `eol-check.mjs` reads
+  the versions a project declares and compares them with a table of 22 products, each with the vendor's
+  own page, the day it was read and an expiry of 90 days. A range is judged by its lowest version. Exit 0
+  supported, 1 out of support, 2 could not be measured. A vendor that publishes no end date is recorded as
+  such ([how-to](https://fedcal.github.io/foundry/en/how-to/check-runtime-support/)).
+- A monthly workflow reads the vendors' pages again and proposes the new table on a branch, with an issue.
+  It never writes to `main`, and stops when a page no longer says what it said. It has not run on GitHub yet.
+
 ### Changed
 
+- `stack-versions.json` is now `resolverVersion` 2: it says how to find the version of 16 more products,
+  points at the support table, and has `verifiedBy`, the CI run behind `verifiedOn`. Every earlier key is
+  kept. Both fields are `null` until the first CI run is merged.
 - **The model registry resolves `opus` and `best` to Claude Opus 5.6 and `sonnet` to Claude Sonnet 5.6**
   (Claude Code 2.1.354 and later), with the providers and plans that still get an older model. Opus 5.5
   and Sonnet 5.5 are now `legacy`. Mythos 5 and 5.1 are listed, and the replacements for Opus 4.5 and
