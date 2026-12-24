@@ -227,7 +227,7 @@ test('a real program is started and its answer read, with the words that it was 
     assert.deepEqual([reading.state, reading.release.state, reading.environments[0].state, reading.waiting.state], ['read', 'none', 'none', 'none']);
     const asked = (await readFile(path.join(root, 'asked'), 'utf8')).trim().split('\n');
     assert.equal(asked.length, 5);
-    assert.ok(asked.some((line) => line.endsWith('environment=live%20%24(id)&per_page=10')));
+    assert.ok(asked.some((line) => line.endsWith('environment=live%20%24(id)&per_page=31')));
   } finally {
     await rm(root, { recursive: true, force: true });
   }

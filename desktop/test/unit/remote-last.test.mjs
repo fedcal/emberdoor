@@ -37,9 +37,9 @@ test('when the order is not certain the last one is not known, and no version is
 });
 
 test('with more deployments than were read, an older one may have succeeded later', async () => {
-  const list = Array.from({ length: 10 }, (_, i) => ['a', at(10 + i), ['success', at(10 + i)]]);
-  assert.deepEqual(await liveAfter(...list), NOT_KNOWN);
-  assert.deepEqual(await liveAfter(...list.slice(1)), [['a', at(19), false], null, false, true]);
+  const list = Array.from({ length: 31 }, (_, i) => ['a', at(10, `10:00:${10 + i}`), ['success', at(10, `10:00:${10 + i}`)]]);
+  assert.deepEqual(await liveAfter(...list), NOT_KNOWN, 'the one more that is asked for says that there are more than thirty');
+  assert.deepEqual(await liveAfter(...list.slice(1)), [['a', at(10, '10:00:40'), false], null, false, true], 'thirty are all read');
   const it = reader(Array.from({ length: 40 }, (_, i) => ['a', at(10), ['success', at(10, `10:00:${10 + i}`)]]));
   await it.read(FACTS);
   assert.equal(it.asked().filter((path) => path.includes('/statuses')).length, 0, 'their states would say nothing, so they are not asked for');

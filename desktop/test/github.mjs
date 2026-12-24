@@ -25,7 +25,7 @@ export const PATHS = Object.freeze({
   tags: `${AT}/tags?per_page=100`,
   waiting: `${AT}/actions/runs?status=waiting&per_page=10`,
   pending: (run) => `${AT}/actions/runs/${run}/pending_deployments`,
-  deployments: (name) => `${AT}/deployments?environment=${encodeURIComponent(name)}&per_page=10`,
+  deployments: (name) => `${AT}/deployments?environment=${encodeURIComponent(name)}&per_page=31`,
   statuses: (id) => `${AT}/deployments/${id}/statuses?per_page=100`,
   checks: (letter) => `${AT}/commits/${sha(letter)}/check-runs?per_page=100`,
   status: (letter) => `${AT}/commits/${sha(letter)}/status?per_page=100`,

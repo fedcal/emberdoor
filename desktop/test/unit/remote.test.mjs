@@ -104,7 +104,7 @@ test('the whole reading has one limit of time, and few calls at once', async () 
 test('only reading, only these questions, by the full path of the program, and no secret goes in', async () => {
   const it = platform({ env: { GH_TOKEN: 'planted', GITHUB_TOKEN: 'planted', GH_HOST: 'planted', DBUS_SESSION_BUS_ADDRESS: 'unix:path=/run/bus' } });
   await it.read();
-  const ASKED = /^repos\/acme\/room-booking(?:\/releases\/latest|\/tags\?per_page=100|\/actions\/runs\?status=waiting&per_page=10|\/actions\/runs\/\d+\/pending_deployments|\/deployments\?environment=[\w%.~!*'()-]+&per_page=10|\/deployments\/\d+\/statuses\?per_page=100|\/commits\/[0-9a-f]{40}\/(?:check-runs|status)\?per_page=100)?$/;
+  const ASKED = /^repos\/acme\/room-booking(?:\/releases\/latest|\/tags\?per_page=100|\/actions\/runs\?status=waiting&per_page=10|\/actions\/runs\/\d+\/pending_deployments|\/deployments\?environment=[\w%.~!*'()-]+&per_page=31|\/deployments\/\d+\/statuses\?per_page=100|\/commits\/[0-9a-f]{40}\/(?:check-runs|status)\?per_page=100)?$/;
   assert.deepEqual(it.asked().toSorted(), Object.keys(ANSWERS).toSorted(), 'each question once');
   for (const { file, args, cwd, env, timeoutMs } of it.started) {
     assert.deepEqual(args.slice(0, -1), ['api', '--method', 'GET', '--hostname', 'github.com', '--include', '--header', 'Accept: application/vnd.github+json', '--header', 'X-GitHub-Api-Version: 2026-03-10']);
@@ -120,7 +120,7 @@ test('the name of an environment is a value and never a word of the question', a
   for (const [name, written] of [['a/b', 'a%2Fb'], ['a&per_page=1', 'a%26per_page%3D1'], ['{owner}', '%7Bowner%7D'], ['--method=DELETE', '--method%3DDELETE'], ['../../x?y#z', '..%2F..%2Fx%3Fy%23z']]) {
     const it = platform();
     const reading = await it.read({ repository: REPOSITORY, environments: [{ id: 'one', remoteName: name }] });
-    assert.ok(it.asked().includes(`repos/${REPOSITORY}/deployments?environment=${written}&per_page=10`), name);
+    assert.ok(it.asked().includes(`repos/${REPOSITORY}/deployments?environment=${written}&per_page=31`), name);
     assert.equal(reading.environments[0].name, name);
   }
   const broken = platform();
@@ -166,7 +166,7 @@ test('the last one that succeeded, and a newer one that did not', async () => {
 });
 
 test('when none of those looked at succeeded and there are older ones, that is said', async () => {
-  const list = Array.from({ length: 10 }, (_, i) => deployment(200 + i, 'production', 'a', AT[0]));
+  const list = Array.from({ length: 31 }, (_, i) => deployment(200 + i, 'production', 'a', AT[0]));
   const it = platform({ changes: { [PATHS.deployments('production')]: list, ...Object.fromEntries(list.map(({ id }) => [PATHS.statuses(id), [status(1, 'failure', AT[0])]])) } });
   const one = environmentOf(await it.read(), 'produzione');
   assert.deepEqual([one.state, one.last, one.later, one.more, one.checks], ['read', null, null, true, null]);

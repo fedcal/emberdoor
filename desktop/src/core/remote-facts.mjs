@@ -4,7 +4,7 @@
  * commit, is checked here.
  */
 import { partState } from './remote-answer.mjs';
-import { LATEST, PER_PAGE } from './remote-paths.mjs';
+import { DEPLOYMENTS, LATEST, PER_PAGE } from './remote-paths.mjs';
 
 const isRecord = (value) => typeof value === 'object' && value !== null && !Array.isArray(value);
 const isText = (value) => typeof value === 'string' && value !== '';
@@ -50,7 +50,7 @@ export function deploymentsOf(answer, name) {
   const { state, body } = open(answer, isListOf((one) => isId(one.id) && isCommit(one.sha) && isTime(one.created_at) && isText(one.environment)));
   if (body === null) return { state, list: [], cut: false };
   const list = body.filter(({ environment }) => environment === name).toSorted(newestFirst);
-  return { state: list.length > 0 ? 'read' : 'none', list, cut: body.length >= LATEST };
+  return { state: list.length > 0 ? 'read' : 'none', list, cut: body.length > DEPLOYMENTS };
 }
 
 /** The platform deletes the older states of a deployment after so long: docs.github.com, rest/deployments/statuses. */

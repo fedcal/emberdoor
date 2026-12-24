@@ -36,9 +36,9 @@ GitHub describes both as ["the date and time when the object was created"](https
 It promises [no order](https://docs.github.com/en/rest/deployments/deployments?apiVersion=2026-03-10) of the list, and
 [deletes the older states after 90 days](https://docs.github.com/en/rest/deployments/statuses?apiVersion=2026-03-10). Read on 24 December 2026.
 
-So the states of all the deployments of an environment are read, when there are fewer than ten. The last one is **not known** (`last` is null and `more` is true) when:
+So the states of all the deployments of an environment are read, up to thirty: one request asks for thirty-one, and the last of them only says that there are more. The last one is **not known** (`last` is null and `more` is true) when:
 
-- there are ten or more, because one that is not on the page may have been approved later; then their states are not asked for at all;
+- there are more than thirty, because one that is not on the page may have been approved later; then their states are not asked for at all;
 - two of different commits succeeded in the same second, or one has a success and a failure in the same second;
 - another one succeeded after it, and was then reported as failed;
 - one has no success left among its states, and the last known success is itself older than 90 days;

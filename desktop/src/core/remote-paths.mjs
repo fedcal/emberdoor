@@ -11,8 +11,10 @@
 const HOST = 'github.com';
 const VERSION = '2026-03-10';
 export const PER_PAGE = 100;
-/** How many deployments of an environment, and how many waiting runs, are looked at. */
+/** How many waiting runs are looked at. */
 export const LATEST = 10;
+/** How many deployments of an environment are looked at. One more is asked for: when it comes, there are others. */
+export const DEPLOYMENTS = 30;
 
 /** `path` is the last word. Nothing here can add a field, a body or another method. */
 export const argumentsFor = (path) => ['api', '--method', 'GET', '--hostname', HOST, '--include', '--header', 'Accept: application/vnd.github+json', '--header', `X-GitHub-Api-Version: ${VERSION}`, path];
@@ -25,7 +27,7 @@ export function pathsOf(repository) {
     tags: `${at}/tags?per_page=${PER_PAGE}`,
     waiting: `${at}/actions/runs?status=waiting&per_page=${LATEST}`,
     pending: (run) => `${at}/actions/runs/${run}/pending_deployments`,
-    deployments: (name) => `${at}/deployments?environment=${encodeURIComponent(name)}&per_page=${LATEST}`,
+    deployments: (name) => `${at}/deployments?environment=${encodeURIComponent(name)}&per_page=${DEPLOYMENTS + 1}`,
     statuses: (deployment) => `${at}/deployments/${deployment}/statuses?per_page=${PER_PAGE}`,
     checks: (commit) => `${at}/commits/${commit}/check-runs?per_page=${PER_PAGE}`,
     status: (commit) => `${at}/commits/${commit}/status?per_page=${PER_PAGE}`,
