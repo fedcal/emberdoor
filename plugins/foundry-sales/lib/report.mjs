@@ -1,0 +1,42 @@
+// Exit codes and reading, shared by this plugin's checks. 2 (could not measure) wins over 1.
+import fs from 'node:fs';
+import path from 'node:path';
+
+export const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+export const isFile = (f) => { try { return fs.statSync(f).isFile(); } catch { return false; } };
+
+export function parseArgs(argv) {
+  const out = { root: process.cwd(), json: false, unknown: [] };
+  for (let i = 0; i < argv.length; i += 1) {
+    const a = argv[i];
+    if (a === '--json') out.json = true;
+    else if (['--root', '--on', '--export'].includes(a) && argv[i + 1] !== undefined) out[a.slice(2)] = argv[(i += 1)];
+    else out.unknown.push(a);
+  }
+  return out;
+}
+
+/** { value } or { error }. */
+export function readJson(file) {
+  try { return { value: JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, '')) }; } catch (e) {
+    return { error: e.code === 'ENOENT' ? 'does not exist' : `cannot be read (${e.message})` };
+  }
+}
+
+/** The settings object of .foundry/config.json, or {} when there is none. */
+export function salesConfig(root) {
+  const got = readJson(path.join(root, '.foundry', 'config.json'));
+  return isObject(got.value?.sales) ? got.value.sales : {};
+}
+
+export function finish({ findings, unmeasured, boundary, checked }, json) {
+  const code = unmeasured.length ? 2 : findings.length ? 1 : 0;
+  if (json) console.log(JSON.stringify({ code, checked, findings, unmeasured, boundary }, null, 2));
+  else {
+    for (const f of findings) console.log(`finding: ${f}`);
+    for (const u of unmeasured) console.log(`could not measure: ${u}`);
+    console.log(`${checked} checked, ${findings.length} finding(s), ${unmeasured.length} not measured`);
+    console.log(boundary);
+  }
+  return code;
+}
