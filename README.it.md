@@ -116,14 +116,14 @@ Senza nome elenca i cinque profili. Il comando rifiuta di girare fuori da un rep
 
 ## Che cosa c'è nel repository
 
-Quattordici plugin, 82 agenti, 93 skill e diciannove schemi di contratto. La vetrina è `foundry-core` (kernel: gate, contratti, memoria governata, server MCP, CLI), `foundry-dev` e `foundry-quality`. Ogni altro plugin è un'estensione, elencata nella [pagina Estensioni](https://fedcal.github.io/foundry/it/plugins/extensions/). Ogni plugin dichiara `dependencies: [foundry-core]`.
+Quattordici plugin, 82 agenti, 94 skill e diciannove schemi di contratto. La vetrina è `foundry-core` (kernel: gate, contratti, memoria governata, server MCP, CLI), `foundry-dev` e `foundry-quality`. Ogni altro plugin è un'estensione, elencata nella [pagina Estensioni](https://fedcal.github.io/foundry/it/plugins/extensions/). Ogni plugin dichiara `dependencies: [foundry-core]`.
 
 Dalla radice del repository, ogni comando produce il numero accanto:
 
 ```bash
 ls plugins | wc -l                      # 14 plugins
 ls -d plugins/*/agents/* | wc -l        # 82 agents
-ls -d plugins/*/skills/* | wc -l        # 93 skills
+ls -d plugins/*/skills/* | wc -l        # 94 skills
 ls plugins/foundry-core/schemas | wc -l # 19 schemas
 node --test 'plugins/*/test/*.test.mjs' # 2962 tests, 0 failures
 ```
