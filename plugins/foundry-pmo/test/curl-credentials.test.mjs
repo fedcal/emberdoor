@@ -1,7 +1,7 @@
 // Issue #305: no instruction in plugins/ may put a credential on a command line, where the process
 // list shows it. curl gets it on standard input, through `curl --config -`; psql and pg_dump connect
 // by service name. The check reads text: it knows the forms below, not every way a shell can write one.
-// A literal password inside a database address is left to the secret gate, which refuses the write.
+// A password written inside a database address has no case here: the secret gate refuses to write one.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import http from 'node:http';
@@ -40,15 +40,18 @@ export function commands(text) {
 
 const SECRET_NAME = /\$\{?(env:)?\w*(TOKEN|SECRET|PASSWORD|PASSWD|PASS\b|API_?KEY|COOKIE|CREDENTIAL)|\$\{?(env:)?(\w+_)?(PAT|VT)\b/i;
 const HEADER = /(\s-[A-Za-z]*H|--header)[\s=]*["']?\s*(Authorization|Cookie|PRIVATE-TOKEN|JOB-TOKEN|X-API-KEY|Api-Key|X-Vault-Token|X-Auth-Token)\b/;
+const ADDRESS = ['a password in the address', /:\/\/[^\s/"']*:\$/];
 const CURL = [
   ['a credential variable', SECRET_NAME],
   ['a user or cookie option', /\s(-[A-Za-z]*[ub](?=[\s="'$])|-[sSfLkIvG]*u[^\s"']+:|(--user|--cookie|--oauth2-bearer|--proxy-user)(?=[\s="']))/],
   ['a credential header', HEADER],
-  ['a password in the address', /:\/\/[^\s/"']*:\$/],
+  ADDRESS,
 ];
 const DATABASE = [
   ['a connection address variable', /\$\{?\w*(URL|URI|DSN|CONN\w*)\b/i],
-  ['a password in the arguments', /password=|\$\{?\w*(PASSWORD|SECRET)/i],
+  ['a password in the arguments', /password=/i],
+  ADDRESS,
+  ['a credential variable', SECRET_NAME],
 ];
 const OTHER = [
   ['a credential variable', SECRET_NAME],
@@ -95,6 +98,7 @@ test('the check catches every way of passing a credential it knows', () => {
     'psql "$DATABASE_URL" -c "select 1"',
     'pg_dump --schema-only "$PROD_READONLY_URL"',
     'psql "host=db password=$X"',
+    'psql -h db -v p="$DB_PASS"',
     'curl.exe -H `\n  "Authorization: Bearer $env:SLACK_BOT_TOKEN" https://x.example',
   ]) assert.ok(exposures(text).length > 0, text);
   for (const text of [

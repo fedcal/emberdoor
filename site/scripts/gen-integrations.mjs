@@ -34,7 +34,7 @@ const UI = {
     sources: 'Sources', read: (d) => `read on ${d}`, unverified: 'Not verified', source: 'Source',
     remove: 'Remove it', next: 'Next', nextText: 'Connect a platform from the [integrations overview](/foundry/en/integrations/).',
     claudePrompt: 'Claude Code prompt', terminal: 'Terminal', unix: 'Terminal (macOS, Linux)',
-    powershell: 'PowerShell (Windows, not tried)', addr: 'Address', words: 'Words used here',
+    powershell: 'PowerShell (Windows, not tried)', addr: 'Address', words: 'Words used here', details: 'Details',
   },
   it: {
     overview: 'Integrazioni', overviewDesc: 'A quali piattaforme si collega Foundry, come, cosa esce dal computer, per quali chiamate chiede conferma e chi paga.',
@@ -55,7 +55,7 @@ const UI = {
     sources: 'Fonti', read: (d) => `letta il ${d}`, unverified: 'Non verificato', source: 'Fonte',
     remove: 'Rimuoverlo', next: 'Prossimo passo', nextText: 'Collega una piattaforma dalla [panoramica delle integrazioni](/foundry/it/integrations/).',
     claudePrompt: 'Prompt di Claude Code', terminal: 'Terminale', unix: 'Terminale (macOS, Linux)',
-    powershell: 'PowerShell (Windows, non provato)', addr: 'Indirizzo', words: 'Parole usate qui',
+    powershell: 'PowerShell (Windows, non provato)', addr: 'Indirizzo', words: 'Parole usate qui', details: 'Dettagli',
   },
 };
 
@@ -106,7 +106,9 @@ function build(lang) {
   // The first prerequisite of every platform: Foundry and its plugins, and how to see they are there.
   const plugins = (p) => [
     `- ${tr(common.plugins.intro)} [${raw(ex.title)}](${base}add-to-existing-project/).`,
-    fences(p.plugins.flatMap((x) => x.commands), '  '),
+    // One reload after all the installs.
+    fences([...new Map(p.plugins.flatMap((x) => x.commands).filter((c) => c.run !== '/reload-plugins').map((c) => [c.run, c])).values(),
+      ...p.plugins[0].commands.filter((c) => c.run === '/reload-plugins')], '  '),
     `  ${tr(common.plugins.see)}`,
     fences([{ run: common.plugins.check, where: 'terminal' }], '  '),
   ].join('\n\n');
@@ -130,7 +132,7 @@ function build(lang) {
     `## ${t.leaves}`,
     bullets(common.leaves),
     `## ${t.asks}`,
-    `${tr(common.gate.intro)} [connector](/foundry/${lang}/reference/gates/connector/).`,
+    `${tr(common.gate.intro)} ${t.details}: [connector](/foundry/${lang}/reference/gates/connector/).`,
     bullets(common.gate.limits),
     t.examples,
     table(t.exCols, common.gate.examples.map((e) => [code(e.tool), code(e.class), e.class === 'read' ? t.no : t.yes])),

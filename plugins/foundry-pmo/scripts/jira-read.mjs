@@ -37,7 +37,8 @@ export async function readProject({ base, email, token, key, jql, fetchImpl = fe
   const missing = Object.entries({ JIRA_BASE_URL: base, JIRA_EMAIL: email, JIRA_API_TOKEN: token, JIRA_PROJECT_KEY: key })
     .filter(([, v]) => !v).map(([k]) => k);
   if (missing.length) return blocked(`not set: ${missing.join(', ')}`);
-  const root = URL.parse(base);
+  let root = null;
+  try { root = new URL(base); } catch { /* reported below */ }
   const local = root && ['127.0.0.1', 'localhost', '[::1]'].includes(root.hostname);
   if (!root || (root.protocol !== 'https:' && !local)) return blocked('JIRA_BASE_URL is not an https address');
 
@@ -100,4 +101,9 @@ async function main(argv) {
   process.exitCode = { ok: 0, partial: 1, blocked: 2 }[result.status];
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) await main(process.argv.slice(2));
+// Node resolves symlinks in import.meta.url but not in argv[1]: compare real paths, or a linked plugin
+// directory would skip main and exit 0 having read nothing.
+const invoked = () => {
+  try { return pathToFileURL(fs.realpathSync(process.argv[1])).href; } catch { return ''; }
+};
+if (import.meta.url === invoked()) await main(process.argv.slice(2));

@@ -1,6 +1,6 @@
 {
   "schema": "integrations.v1",
-  "_README": "Integration guides, one source for the documentation site (site/scripts/gen-integrations.mjs) and the desktop app. Every human-readable string is {en, it}. Commands, scope names, product names and URLs are not translated. `sources` entries of a step are keys of the top-level `sources`. Shape is checked by plugins/foundry-core/test/integrations.test.mjs.",
+  "_README": "Integration guides, one source for the documentation site (site/scripts/gen-integrations.mjs) and the desktop app. Every human-readable string is {en, it}. Commands, scope names, product names and URLs are not translated. `sources` entries of a step are keys of the top-level `sources`. Shape is checked by plugins/foundry-core/test/integrations.test.mjs. A command is an object {run, where: terminal|powershell|claude|browser, os?: unix|windows}. A step with check: true is where the platform's verify commands are run. Each platform lists its plugins with their install commands, and top-level placeholders are the values a reader replaces.",
   "languages": [
     "en",
     "it"
@@ -728,38 +728,8 @@
         },
         {
           "text": {
-            "en": "In your own terminal, sign in. A browser opens; approve the request there. gh stores the token in the system credential store, or in a plain text file if none is available.",
-            "it": "Nel tuo terminale accedi. Si apre un browser: approva lì la richiesta. gh conserva il token nell'archivio credenziali di sistema, o in un file di testo se non è disponibile."
-          },
-          "commands": [
-            {
-              "run": "gh auth login",
-              "where": "terminal"
-            }
-          ],
-          "sources": [
-            "gh-login"
-          ]
-        },
-        {
-          "text": {
-            "en": "Only if you use Projects boards, add that permission.",
-            "it": "Solo se usi le board Projects, aggiungi quel permesso."
-          },
-          "commands": [
-            {
-              "run": "gh auth refresh --scopes project",
-              "where": "terminal"
-            }
-          ],
-          "sources": [
-            "gh-refresh"
-          ]
-        },
-        {
-          "text": {
-            "en": "To give less: instead of signing in, create a fine-grained token in GitHub (Settings, Developer settings, Personal access tokens, Fine-grained tokens, Generate new token) for this one repository, with a short expiry, Issues read and write, and Administration read and write only for branch rules. gh reads it from GH_TOKEN. It covers Projects only for organisation projects. Not tried with Foundry.",
-            "it": "Per dare meno: invece di accedere, crea in GitHub un token fine-grained (Settings, Developer settings, Personal access tokens, Fine-grained tokens, Generate new token) per questo solo repository, con scadenza breve, Issues in lettura e scrittura e Administration in lettura e scrittura solo per le regole sui branch. gh lo legge da GH_TOKEN. Copre Projects solo per i progetti di un'organizzazione. Non provato con Foundry."
+            "en": "Before you sign in, choose how gh gets access: either a narrow token (this step), or the sign-in of the next step, which grants repo. For the narrow one, create a fine-grained token in GitHub (Settings, Developer settings, Personal access tokens, Fine-grained tokens, Generate new token) for this one repository, with a short expiry, Issues read and write, and Administration read and write only for branch rules; then type it at the hidden prompt. gh reads it from GH_TOKEN. These two permissions cover issues, labels, milestones and branch rules, not pull requests or writing files such as templates, and Projects only in organisations. Not tried.",
+            "it": "Prima di accedere, scegli come gh ottiene l'accesso: un token ristretto (questo passaggio) oppure l'accesso del passaggio successivo, che concede repo. Per quello ristretto, crea in GitHub un token fine-grained (Settings, Developer settings, Personal access tokens, Fine-grained tokens, Generate new token) per questo solo repository, con scadenza breve, Issues in lettura e scrittura e Administration in lettura e scrittura solo per le regole sui branch; poi digitalo al prompt nascosto. gh lo legge da GH_TOKEN. Questi due permessi coprono issue, etichette, milestone e regole sui branch, non le pull request né la scrittura di file come i modelli, e Projects solo nelle organizzazioni. Non provato."
           },
           "commands": [
             {
@@ -778,6 +748,36 @@
             "gh-login",
             "gh-pat",
             "gh-fg"
+          ]
+        },
+        {
+          "text": {
+            "en": "Skip this step if you use the token above. Otherwise, in your own terminal, sign in. A browser opens; approve the request there. gh stores the token in the system credential store, or in a plain text file if none is available.",
+            "it": "Salta questo passaggio se usi il token qui sopra. Altrimenti, nel tuo terminale accedi. Si apre un browser: approva lì la richiesta. gh conserva il token nell'archivio credenziali di sistema, o in un file di testo se non è disponibile."
+          },
+          "commands": [
+            {
+              "run": "gh auth login",
+              "where": "terminal"
+            }
+          ],
+          "sources": [
+            "gh-login"
+          ]
+        },
+        {
+          "text": {
+            "en": "Only if you signed in and use Projects boards, add that permission.",
+            "it": "Solo se hai fatto l'accesso e usi le board Projects, aggiungi quel permesso."
+          },
+          "commands": [
+            {
+              "run": "gh auth refresh --scopes project",
+              "where": "terminal"
+            }
+          ],
+          "sources": [
+            "gh-refresh"
           ]
         },
         {

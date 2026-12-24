@@ -32,7 +32,6 @@ Read issues into one common format, set up repository rules and triage, using Gi
   ```text title="Claude Code prompt"
   /plugin install foundry-pmo@foundry
   /plugin enable foundry-pmo@foundry
-  /reload-plugins
   /plugin install foundry-oss@foundry
   /plugin enable foundry-oss@foundry
   /reload-plugins
@@ -68,19 +67,7 @@ Read [where a token goes](/foundry/en/integrations/#where-a-token-goes) before y
    cd "/path/to/your/project"
    ```
 
-2. In your own terminal, sign in. A browser opens; approve the request there. gh stores the token in the system credential store, or in a plain text file if none is available. Source: [GitHub CLI: gh auth login](https://cli.github.com/manual/gh_auth_login).
-
-   ```bash title="Terminal"
-   gh auth login
-   ```
-
-3. Only if you use Projects boards, add that permission. Source: [GitHub CLI: gh auth refresh](https://cli.github.com/manual/gh_auth_refresh).
-
-   ```bash title="Terminal"
-   gh auth refresh --scopes project
-   ```
-
-4. To give less: instead of signing in, create a fine-grained token in GitHub (Settings, Developer settings, Personal access tokens, Fine-grained tokens, Generate new token) for this one repository, with a short expiry, Issues read and write, and Administration read and write only for branch rules. gh reads it from `GH_TOKEN`. It covers Projects only for organisation projects. Not tried with Foundry. Source: [gh help environment](https://cli.github.com/manual/gh_help_environment), [GitHub CLI: gh auth login](https://cli.github.com/manual/gh_auth_login), [GitHub: personal access tokens](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens), [GitHub: permissions for fine-grained tokens](https://docs.github.com/en/rest/authentication/permissions-required-for-fine-grained-personal-access-tokens).
+2. Before you sign in, choose how gh gets access: either a narrow token (this step), or the sign-in of the next step, which grants repo. For the narrow one, create a fine-grained token in GitHub (Settings, Developer settings, Personal access tokens, Fine-grained tokens, Generate new token) for this one repository, with a short expiry, Issues read and write, and Administration read and write only for branch rules; then type it at the hidden prompt. gh reads it from `GH_TOKEN`. These two permissions cover issues, labels, milestones and branch rules, not pull requests or writing files such as templates, and Projects only in organisations. Not tried. Source: [gh help environment](https://cli.github.com/manual/gh_help_environment), [GitHub CLI: gh auth login](https://cli.github.com/manual/gh_auth_login), [GitHub: personal access tokens](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens), [GitHub: permissions for fine-grained tokens](https://docs.github.com/en/rest/authentication/permissions-required-for-fine-grained-personal-access-tokens).
 
    ```bash title="Terminal (macOS, Linux)"
    read -rs GH_TOKEN && export GH_TOKEN
@@ -88,6 +75,18 @@ Read [where a token goes](/foundry/en/integrations/#where-a-token-goes) before y
 
    ```powershell title="PowerShell (Windows, not tried)"
    $env:GH_TOKEN = Read-Host -MaskInput
+   ```
+
+3. Skip this step if you use the token above. Otherwise, in your own terminal, sign in. A browser opens; approve the request there. gh stores the token in the system credential store, or in a plain text file if none is available. Source: [GitHub CLI: gh auth login](https://cli.github.com/manual/gh_auth_login).
+
+   ```bash title="Terminal"
+   gh auth login
+   ```
+
+4. Only if you signed in and use Projects boards, add that permission. Source: [GitHub CLI: gh auth refresh](https://cli.github.com/manual/gh_auth_refresh).
+
+   ```bash title="Terminal"
+   gh auth refresh --scopes project
    ```
 
 5. Check the connection now, in this window and before starting Claude Code.

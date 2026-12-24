@@ -32,7 +32,6 @@ Leggere le issue in un formato comune, impostare le regole del repository e smis
   ```text title="Prompt di Claude Code"
   /plugin install foundry-pmo@foundry
   /plugin enable foundry-pmo@foundry
-  /reload-plugins
   /plugin install foundry-oss@foundry
   /plugin enable foundry-oss@foundry
   /reload-plugins
@@ -68,19 +67,7 @@ Leggi [dove va un token](/foundry/it/integrations/#dove-va-un-token) prima di cr
    cd "/path/to/your/project"
    ```
 
-2. Nel tuo terminale accedi. Si apre un browser: approva lì la richiesta. gh conserva il token nell'archivio credenziali di sistema, o in un file di testo se non è disponibile. Fonte: [GitHub CLI: gh auth login](https://cli.github.com/manual/gh_auth_login).
-
-   ```bash title="Terminale"
-   gh auth login
-   ```
-
-3. Solo se usi le board Projects, aggiungi quel permesso. Fonte: [GitHub CLI: gh auth refresh](https://cli.github.com/manual/gh_auth_refresh).
-
-   ```bash title="Terminale"
-   gh auth refresh --scopes project
-   ```
-
-4. Per dare meno: invece di accedere, crea in GitHub un token fine-grained (Settings, Developer settings, Personal access tokens, Fine-grained tokens, Generate new token) per questo solo repository, con scadenza breve, Issues in lettura e scrittura e Administration in lettura e scrittura solo per le regole sui branch. gh lo legge da `GH_TOKEN`. Copre Projects solo per i progetti di un'organizzazione. Non provato con Foundry. Fonte: [gh help environment](https://cli.github.com/manual/gh_help_environment), [GitHub CLI: gh auth login](https://cli.github.com/manual/gh_auth_login), [GitHub: personal access tokens](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens), [GitHub: permissions for fine-grained tokens](https://docs.github.com/en/rest/authentication/permissions-required-for-fine-grained-personal-access-tokens).
+2. Prima di accedere, scegli come gh ottiene l'accesso: un token ristretto (questo passaggio) oppure l'accesso del passaggio successivo, che concede repo. Per quello ristretto, crea in GitHub un token fine-grained (Settings, Developer settings, Personal access tokens, Fine-grained tokens, Generate new token) per questo solo repository, con scadenza breve, Issues in lettura e scrittura e Administration in lettura e scrittura solo per le regole sui branch; poi digitalo al prompt nascosto. gh lo legge da `GH_TOKEN`. Questi due permessi coprono issue, etichette, milestone e regole sui branch, non le pull request né la scrittura di file come i modelli, e Projects solo nelle organizzazioni. Non provato. Fonte: [gh help environment](https://cli.github.com/manual/gh_help_environment), [GitHub CLI: gh auth login](https://cli.github.com/manual/gh_auth_login), [GitHub: personal access tokens](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens), [GitHub: permissions for fine-grained tokens](https://docs.github.com/en/rest/authentication/permissions-required-for-fine-grained-personal-access-tokens).
 
    ```bash title="Terminale (macOS, Linux)"
    read -rs GH_TOKEN && export GH_TOKEN
@@ -88,6 +75,18 @@ Leggi [dove va un token](/foundry/it/integrations/#dove-va-un-token) prima di cr
 
    ```powershell title="PowerShell (Windows, non provato)"
    $env:GH_TOKEN = Read-Host -MaskInput
+   ```
+
+3. Salta questo passaggio se usi il token qui sopra. Altrimenti, nel tuo terminale accedi. Si apre un browser: approva lì la richiesta. gh conserva il token nell'archivio credenziali di sistema, o in un file di testo se non è disponibile. Fonte: [GitHub CLI: gh auth login](https://cli.github.com/manual/gh_auth_login).
+
+   ```bash title="Terminale"
+   gh auth login
+   ```
+
+4. Solo se hai fatto l'accesso e usi le board Projects, aggiungi quel permesso. Fonte: [GitHub CLI: gh auth refresh](https://cli.github.com/manual/gh_auth_refresh).
+
+   ```bash title="Terminale"
+   gh auth refresh --scopes project
    ```
 
 5. Controlla ora il collegamento, in questa finestra e prima di avviare Claude Code.

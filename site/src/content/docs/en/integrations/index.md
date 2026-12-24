@@ -46,7 +46,7 @@ These do not exist yet. There are no steps to follow. See the [roadmap](/foundry
 
 ## Which calls Foundry asks about
 
-Foundry's connector gate asks you to confirm a call only when the call goes through an MCP tool (a name starting with `mcp__`). [connector](/foundry/en/reference/gates/connector/).
+Foundry's connector gate asks you to confirm a call only when the call goes through an MCP tool (a name starting with `mcp__`). Details: [connector](/foundry/en/reference/gates/connector/).
 
 - The gate works once the project has a `.foundry` folder, and only while it is on: enforcement set to off, or connectors.gate set to false, switches it off.
 - Commands run with gh, glab or curl are not seen by the connector gate. Claude Code's own permission settings decide whether you are asked. Most of Foundry's platform instructions use these commands.

@@ -1,6 +1,8 @@
 // An empty search proves nothing on Jira: a wrong token can answer 200 with no issues. The bodies
 // below follow Atlassian's documentation and issue JRACLOUD-97088; none was recorded on a real site.
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
 import http from 'node:http';
 import path from 'node:path';
 import test from 'node:test';
@@ -75,7 +77,7 @@ test('the command sends the token in the header only, and exits 2 when it cannot
   await new Promise((up) => server.listen(0, '127.0.0.1', up));
   const run = (token) => new Promise((done) => {
     const child = spawn(process.execPath, [SCRIPT], { env: {
-      PATH: process.env.PATH, JIRA_BASE_URL: `http://127.0.0.1:${server.address().port}`,
+      PATH: process.env.PATH, SystemRoot: process.env.SystemRoot, JIRA_BASE_URL: `http://127.0.0.1:${server.address().port}`,
       JIRA_EMAIL: 'me@example.com', JIRA_API_TOKEN: token, JIRA_PROJECT_KEY: 'PROJ',
     } });
     let out = '';
@@ -95,4 +97,18 @@ test('the command sends the token in the header only, and exits 2 when it cannot
 test('a credential is not sent over plain http to another machine', async () => {
   const r = await readProject({ base: 'http://jira.example.com', email: 'a', token: 'b', key: 'PROJ', fetchImpl: () => assert.fail() });
   assert.equal(r.status, 'blocked');
+});
+
+test('run through a linked directory, the command still reads and does not exit 0 in silence', { skip: process.platform === 'win32' }, async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'jira-read-'));
+  try {
+    fs.symlinkSync(path.dirname(SCRIPT), path.join(dir, 'linked'));
+    const child = spawn(process.execPath, [path.join(dir, 'linked', 'jira-read.mjs')], { env: { PATH: process.env.PATH } });
+    let out = '';
+    child.stdout.on('data', (d) => { out += d; });
+    const code = await new Promise((done) => child.on('close', done));
+    assert.deepEqual([code, JSON.parse(out).status], [2, 'blocked']);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
 });
