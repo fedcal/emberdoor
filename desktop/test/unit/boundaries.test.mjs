@@ -8,7 +8,7 @@ import { PLATFORMS } from '../../src/core/platforms.mjs';
 import { LANGUAGES } from '../../src/core/preferences.mjs';
 
 /** Functions that only hold a list of smaller ones, each short. */
-const FACTORIES = new Set(['createSession', 'createCommands', 'reader', 'start', 'screens']);
+const FACTORIES = new Set(['createSession', 'createCommands', 'reader', 'start', 'screens', 'startClaudeSession', 'createDesk']);
 const APP = fileURLToPath(new URL('../../', import.meta.url));
 const ROOT = path.dirname(path.resolve(APP));
 
