@@ -108,6 +108,8 @@
   "foundry-research:write-readme": "README.md --audit",
   "foundry-sales:check-promotions": "exports/products.csv",
   "foundry-security:triage-alerts": "",
+  "foundry-infra:audit-linux-host": "host-export",
+  "foundry-infra:prove-backups": "\"orders database\"",
   "foundry-service:transition-to-run": "",
   "foundry-platforms:record-platform": "",
   "foundry-support:report-experience": "study.json"
