@@ -41,7 +41,7 @@ export function fieldsInUse(group, draft) {
 }
 
 /** What can be wrong with one value by itself. Any other error is about more than one place, or about what the form does not show. */
-const OF_ONE_VALUE = new Set([...Object.values(KINDS).map(({ code }) => code), 'required', 'secret', 'characters', 'long', 'choice', 'type']);
+const OF_ONE_VALUE = new Set([...Object.values(KINDS).map(({ code }) => code), 'required', 'secret', 'covered', 'characters', 'long', 'choice', 'type']);
 
 /**
  * The errors that still stand. One about a single value goes as soon as that value is right; the others when all is looked
@@ -51,7 +51,7 @@ export const standing = (errors, draft) => errors.filter(({ field: name, code })
   const field = placeOf(name)?.field;
   if (!field || !OF_ONE_VALUE.has(code)) return true;
   const value = valueAt(draft, name) ?? '';
-  return problemOf(field, value) !== null || (['required', 'secret'].includes(code) && value.trim() === '');
+  return problemOf(field, value) !== null || (['required', 'secret', 'covered'].includes(code) && value.trim() === '');
 });
 
 /** Whether a value may be shown away from its field. What looks like a password, or is wrong in another way, is seen only there. */

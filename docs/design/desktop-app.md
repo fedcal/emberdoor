@@ -70,7 +70,9 @@ place of problems and spending.
 
 **A project shows only its own facts.** Until M169 the app reads the project's files and not its platform, so Home,
 Cycle and Approvals say which versions, tests and decisions are not known, and give the page that has them. An empty list
-of approvals would say that nothing waits, and nobody has looked. The full screens are **the example**: it opens only
+of approvals would say that nothing waits, and nobody has looked. The biggest sentence of Home and Cycle is never what
+the app does not do: Home begins with the checks, then the one thing to connect next (`src/core/next-step.mjs`, from what
+is written or was checked), then the environments, with one small sentence on what is not measured. The full screens are **the example**: it opens only
 when asked for, says on every page that the data is invented and how to close it, and marks the footer.
 
 Search (Ctrl/Cmd+K) reaches every page and release; nothing paid starts there.

@@ -25,9 +25,15 @@ export function readVariable(env, name) {
 /** Asking Claude Code for its version and its plugins needs no request of its own beside: it is told to make none. */
 const QUIET = { CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: '1' };
 
+/** Where Claude Code keeps its files, or null. One that is not absolute would be a folder of the project that is open. */
+function claudeFolder(folder, platform) {
+  const { isAbsolute } = platform === 'win32' ? path.win32 : path.posix;
+  return folder && isAbsolute(folder) ? folder : null;
+}
+
 /** The PATH passed on has absolute directories only, and Windows is told not to look in the current folder. */
 export function childEnvironment(env, searchPath, platform) {
-  const kept = PASSED_ON.map((name) => [name, readVariable(env, name)]).filter(([, value]) => value !== undefined);
+  const kept = PASSED_ON.map((name) => [name, readVariable(env, name)]).filter(([name, value]) => value !== undefined && (name !== 'CLAUDE_CONFIG_DIR' || claudeFolder(value, platform)));
   const { delimiter } = platform === 'win32' ? path.win32 : path.posix;
   return { ...Object.fromEntries(kept), PATH: searchDirectories(searchPath, platform).join(delimiter), NoDefaultCurrentDirectoryInExePath: '1', ...QUIET };
 }
@@ -43,7 +49,7 @@ export function searchDirectories(searchPath, platform) {
  * the shell gives no answer.
  */
 export async function readShell({ env, platform, home, run }) {
-  const own = { searchPath: readVariable(env, 'PATH') ?? '', claudeDirectory: readVariable(env, 'CLAUDE_CONFIG_DIR') ?? null };
+  const own = { searchPath: readVariable(env, 'PATH') ?? '', claudeDirectory: claudeFolder(readVariable(env, 'CLAUDE_CONFIG_DIR'), platform) };
   const shell = env.SHELL;
   if (platform === 'win32' || !shell || !path.posix.isAbsolute(shell)) return own;
   // A constant command line. The shell is the person's own, from their own environment.
@@ -52,5 +58,5 @@ export async function readShell({ env, platform, home, run }) {
   });
   const [, searchPath, claudeDirectory] = (result.stdout ?? '').split(MARK).map((part) => part.trim());
   const oneLine = (text) => (text && !text.includes('\n') ? text : null);
-  return { searchPath: oneLine(searchPath) ?? own.searchPath, claudeDirectory: oneLine(claudeDirectory) ?? own.claudeDirectory };
+  return { searchPath: oneLine(searchPath) ?? own.searchPath, claudeDirectory: claudeFolder(oneLine(claudeDirectory), platform) ?? own.claudeDirectory };
 }

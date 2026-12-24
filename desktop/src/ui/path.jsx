@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { Text, View } from 'react-native';
 import { useInterface } from './platform.mjs';
-import { standsUpright } from './theme.mjs';
+import { MOST_BARS, standsUpright } from './theme.mjs';
 import { Words } from './text.jsx';
 
 /** What each state of a step looks like. Its words stand under the name of the step, so the sign is not read out. */
@@ -47,7 +47,7 @@ export function CycleLine({ steps, label }) {
 
 const PLACES = { first: 'env-development', middle: 'env-acceptance', last: 'env-production' };
 
-/** Where something runs: how far along the row of environments, in bars, then its name. No hue, because a place is no verdict. */
+/** Where something runs: how far along the row of environments, in bars or in numbers, then its name. No hue, because a place is no verdict. */
 export function Place({ name, index, count }) {
   const { t, colour, styles } = useInterface();
   const role = PLACES[index === count - 1 ? 'last' : index === 0 ? 'first' : 'middle'];
@@ -55,7 +55,9 @@ export function Place({ name, index, count }) {
   return (
     <View style={[styles.place, { backgroundColor: colour(`surface-${role}`), borderColor: colour(`border-${role}`) }]}>
       <View role="img" aria-label={t('path.place', { index: index + 1, count })} style={styles.bars}>
-        {Array.from({ length: count }, (_, i) => <View key={i} style={[styles.bar, { borderColor: ink }, i <= index && { backgroundColor: ink }]} />)}
+        {count > MOST_BARS
+          ? <Text style={[styles.text, styles.label, { color: ink }]}>{`${index + 1}/${count}`}</Text>
+          : Array.from({ length: count }, (_, i) => <View key={i} style={[styles.bar, { borderColor: ink }, i <= index && { backgroundColor: ink }]} />)}
       </View>
       <Text style={[styles.text, styles.label, { color: ink }]}>{name}</Text>
     </View>

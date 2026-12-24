@@ -118,6 +118,8 @@ export function createSession({ ask, listen = () => {}, parts }) {
       moveTo('page');
       // The app outlives its window on macOS, so a new window can find a project open already.
       await Promise.all([...parts.map((part) => part.onReady?.(kit)), app.ok && openProject(app.data.project)]);
+      // Last: a project that opens starts work of its own, and that takes away what was said before.
+      if (app.ok && app.data.restarted) confirm('app.restarted');
     },
     /** What was said about the page before is gone; work that is still going on is said again. */
     async show(view) {

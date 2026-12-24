@@ -15,7 +15,11 @@ import { isShipped, outputDirectory, PAPERS, programIn, resourcesDirectory, star
 const BUDGET_MS = 60_000;
 /** Limits a change should not pass unseen. Measured on macOS arm64, 2026-12-24, with room for the other systems. */
 const MAX_INSTALLED_MIB = 400;
-const MAX_OWN_KIB = 1024;
+/**
+ * 1028 KiB measured with the reading of GitHub inside, and 10 percent. Half is the window, most of it React; then come the
+ * texts in two languages and the guides. What was not needed was taken out first: before raising it again, do the same.
+ */
+const MAX_OWN_KIB = 1130;
 const MAX_START_MS = 15_000;
 const program = programIn(outputDirectory());
 const run = (args, env) => startPackage(args, { env, budgetMs: BUDGET_MS });

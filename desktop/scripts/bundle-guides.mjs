@@ -18,7 +18,7 @@ if (existsSync(SOURCE)) {
   const shared = withPresentName(JSON.parse(readFileSync(SOURCE, 'utf8')));
   const { guides, fixture, newer } = readGuides(shared);
   if (fixture) throw new Error('the source of the guides is a sample');
-  writeFileSync(COPY, `${JSON.stringify(shared, null, 2)}\n`);
+  writeFileSync(COPY, `${JSON.stringify(shared)}\n`);
   console.log(newer ? 'guides: the shared file has a version this app does not know, and the window will say so' : `guides: ${guides.length}, from the shared file`);
 } else {
   rmSync(COPY, { force: true });

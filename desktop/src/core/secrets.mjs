@@ -33,3 +33,25 @@ const SECRET_HOSTS = /(?:^|\.)(?:hooks\.slack\.com|webhook\.office\.com|logic\.a
 const SECRET_PATH = /\/webhooks?\//i;
 
 export const isSecretAddress = (url) => Boolean(url.username || url.password) || SECRET_HOSTS.test(url.hostname) || SECRET_PATH.test(url.pathname);
+
+export const COVER = '•••';
+/** A user or a password before the site, also where a slash in it makes the text no address. The limit keeps a long text quick to read. */
+export const namesAUser = (text) => /:\/\/[^\s@]{0,500}@/.test(text);
+
+/**
+ * What may be shown of an address, `{ text, covered }`: its site alone when it has a user, a password, a query, what
+ * follows `#`, or something that works as a password; and nothing of it when no site can be read out of it.
+ */
+export function shownAddress(text) {
+  const url = URL.canParse(text) ? new URL(text) : null;
+  if (!url?.host) return /[@?#]/.test(text) || looksLikeSecret(text) ? { text: COVER, covered: true } : { text, covered: false };
+  const whole = !(isSecretAddress(url) || url.search || url.hash || looksLikeToken(text) || looksLikeToken(url.href));
+  if (whole) return { text, covered: false };
+  return { text: looksLikeToken(url.host) ? COVER : `${url.protocol}//${url.host}`, covered: true };
+}
+
+/** What people call a credential, in the name of a value or in a comment. It covers too much rather than too little. */
+const NAMED = /pass(?:word|wd|phrase|code)|pwd|secret|token|credential|key/i;
+export const isNamedSecret = (name) => NAMED.test(name);
+const SAID = new RegExp(`(?:${NAMED.source})\\w{0,40}["']?\\s{0,9}[:=]\\s{0,9}\\S`, 'i');
+export const saysSecret = (text) => looksLikeSecret(text) || namesAUser(text) || SAID.test(text);

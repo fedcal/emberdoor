@@ -31,6 +31,7 @@ import { createAskPerson, createAskToWrite, createMayLeave } from './confirm.mjs
 import { isTrustedSender, lockContents, lockSession, resolverRules, windowPreferences } from './hardening.mjs';
 import { menuTemplate } from './menu.mjs';
 import { createPageHandler, START_PAGE } from './protocol.mjs';
+import { createRecovery } from './recovery.mjs';
 import { selfCheck } from './self-check.mjs';
 import { startOf } from './start.mjs';
 import { createWindowControl } from './window.mjs';
@@ -115,8 +116,9 @@ async function start() {
   await settings.load();
   const translate = () => translator(settings.get().language);
   let window = null;
-  /** What stops when the window closes: on macOS the app goes on without one. */
+  /** What stops when nobody looks any more: the window closed, and on macOS the app goes on without one, or its page ended. */
   const closing = [];
+  const leave = () => { for (const act of closing) act(); };
   const tell = createNews((name, count) => { if (window && !window.isDestroyed()) window.webContents.send('news', name, count); });
   const onQuit = createLeaving();
   const memory = createWindowMemory(store, { onProblem: (error) => console.error(`window: ${error.name}: ${error.code ?? 'no code'}`) });
@@ -129,6 +131,11 @@ async function start() {
   };
   applySettings();
 
+  const recovery = createRecovery({
+    reload: () => { if (window && !window.isDestroyed()) window.loadURL(START_PAGE).catch((error) => console.error(`page: ${error.name}: ${error.code ?? 'no code'}`)); },
+    giveUp: () => { dialog.showErrorBox(translate()('app.failing'), translate()('app.failing.explain')); app.exit(1); },
+  });
+
   const running = new Set();
   const person = os.userInfo().username;
   const workbench = createWorkbench({ env: process.env, platform: process.platform, home: os.homedir(), files, run });
@@ -140,6 +147,7 @@ async function start() {
     person,
     askPerson: createAskPerson({ dialog, window: () => window, translate }),
     about: { version: app.getVersion(), person },
+    recovery,
     settings,
     onSettings: applySettings,
     delivery: createDelivery(),
@@ -172,7 +180,12 @@ async function start() {
 
   const open = async () => {
     window = createWindow(appWindow);
-    window.on('closed', () => { window = null; for (const act of closing) act(); });
+    window.on('closed', () => { window = null; leave(); });
+    window.webContents.on('render-process-gone', (_event, details) => {
+      console.error(`page: ended: ${details.reason}`);
+      leave();
+      if (!checking) recovery.ended(details);
+    });
     await window.loadURL(START_PAGE);
   };
   await open();

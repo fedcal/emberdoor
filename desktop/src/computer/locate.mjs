@@ -11,6 +11,9 @@ import { chooseInstall, isOnHere } from '../core/plugin-state.mjs';
 
 const VERSION_BUDGET_MS = 10_000;
 const VERSION = /(\d{1,6}\.\d{1,6}\.\d{1,6})/;
+/** The version of a plugin as Claude Code writes it: three numbers, and the commit for one that it follows. A trial version is not one of them. */
+const PLUGIN_VERSION = /^(\d{1,6}\.\d{1,6}\.\d{1,6})(?:-[0-9a-f]{4,40})?$/;
+const versionOf = ({ version }) => (typeof version === 'string' ? PLUGIN_VERSION.exec(version)?.[1] ?? '' : '');
 /** Foundry's checks need this one or a later one. */
 const OLDEST_NODE = 22;
 
@@ -119,5 +122,5 @@ export async function locateFoundry(machine, claude, project) {
   const { install, command, ...known } = chosen;
   const cli = await machine.files.resolveInside(machine.pluginsDirectory, path.join(install.installPath, 'bin', `${command}.mjs`));
   if (!cli) return unknown('no-cli');
-  return { state: 'found', version: VERSION.exec(install.version ?? '')?.[1] ?? '', ...known, cli };
+  return { state: 'found', version: versionOf(install), ...known, cli };
 }

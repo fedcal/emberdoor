@@ -23,6 +23,7 @@ const FILES = {
   'empty lines': `${fill('\n')}${base}`, 'spaces at the end': `${base}${fill(' ')}`,
   'many keys': withField('x-all', Object.fromEntries(Array.from({ length: 20_000 }, (_, i) => [`k${i}`, 1]))),
   'many items': withField('x-all', Array.from({ length: 100_000 }, () => 1)),
+  'many starts of an address': withField('x-note', fill('://')), 'a comment of words for a secret': `//${fill('key')}\n${base}`, 'a password and many spaces': `//password=1${fill(' ')}\n${base}`,
   'many credentials': withField('x-all', Array.from({ length: 5_000 }, (_, i) => token(i))),
 };
 const BROKEN = { 'open strings': fill('"'), 'open braces': fill('{'), 'open lists': fill('['), 'open comments': fill('/*'), slashes: fill('/'), 'open keys': fill('{"a":') };

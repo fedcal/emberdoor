@@ -1,11 +1,8 @@
 /** The screens drawn with no DOM, on a strict stand-in for React Native and with a second adapter. */
 import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
-import os from 'node:os';
-import path from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
-import { rolldown } from 'rolldown';
+import { readFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
 import { createDemoCycle } from '../../src/core/demo-cycle.mjs';
 import { readDelivery } from '../../src/core/delivery-file.mjs';
 import { closedForm, openForm } from '../../src/core/delivery-form.mjs';
@@ -18,21 +15,19 @@ import { createSession } from '../../src/core/session.mjs';
 import { MORE_VIEWS, PARTS, VIEWS } from '../../src/parts/index.mjs';
 import { TEXTS } from '../../src/locales/index.mjs';
 import { PLATFORM_PARTS } from '../../src/ui/platform.mjs';
+import { bundleScreens, textsOutsideText } from '../native/bundle.mjs';
 import { inKernel } from '../repository.mjs';
 
 const at = (name) => fileURLToPath(new URL(name, import.meta.url));
 const guides = guidesFor(readGuides(JSON.parse(await readFile(at('../guides.fixture.json'), 'utf8'))), 'windows');
-let directory;
+let bundled;
 let drawing;
 
 before(async () => {
-  directory = await mkdtemp(path.join(os.tmpdir(), 'foundry-native-'));
-  const bundle = await rolldown({ input: at('../native/entry.jsx'), platform: 'node', resolve: { alias: { 'react-native': at('../native/react-native.mjs') } }, onLog: () => {} });
-  await bundle.write({ file: path.join(directory, 'entry.mjs'), format: 'esm', codeSplitting: false });
-  await bundle.close();
-  drawing = await import(pathToFileURL(path.join(directory, 'entry.mjs')).href);
+  bundled = await bundleScreens();
+  drawing = bundled.drawing;
 });
-after(() => rm(directory, { recursive: true, force: true }));
+after(() => bundled?.remove());
 
 const FILE = await readFile(at('../delivery.fixture.json'), 'utf8');
 const opened = openForm(FILE);
@@ -51,17 +46,6 @@ const ask = async (command, input) => ({ ok: true, data: command === 'settings.c
 
 /** A text that begins as a key does; made from the texts and the parts, so that a new one is looked for too. */
 const SHOWN_KEY = new RegExp(`\\b(${[...new Set([...Object.keys(TEXTS.en).map((key) => key.split('.')[0]), ...PARTS.map(({ id }) => id)])].join('|')})\\.[a-z]+[\\w.-]*\\b(?=<)`);
-
-/** React Native stops the app when a text is outside a Text. */
-function textsOutsideText(markup) {
-  const open = [];
-  const found = [];
-  for (const [, closing, tag, text] of markup.matchAll(/<(\/?)([\w-]+)[^>]*>([^<]*)/g)) {
-    if (closing) open.pop(); else open.push(tag);
-    if (text !== '' && open.at(-1) !== 'x-text') found.push(text);
-  }
-  return found;
-}
 
 /** What a person reads or hears: the texts, and the names of the controls. */
 const readOut = (markup) => [...markup.matchAll(/>([^<]+)</g), ...markup.matchAll(/ aria-label="([^"]*)"/g)].map((m) => m[1]).join('\n');

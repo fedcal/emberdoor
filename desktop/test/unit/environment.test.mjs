@@ -40,3 +40,14 @@ test('no shell is started on Windows, nor one named by a relative path', async (
   assert.equal((await readShell({ ...base, platform: 'win32', run })).searchPath, '/usr/bin');
   assert.equal((await readShell({ ...base, env: { SHELL: 'zsh', PATH: '/p' }, run })).searchPath, '/p');
 });
+
+test('a folder of Claude Code that is not a whole path counts for nothing: it would be one inside the project', async () => {
+  const says = (folder) => async () => ({ stdout: `__foundry_path__\n/usr/bin\n__foundry_path__\n${folder}\n__foundry_path__`, code: 0 });
+  for (const folder of ['conf', './conf', '../conf', '~/conf']) {
+    const env = { PATH: '/usr/bin', SHELL: '/bin/zsh', CLAUDE_CONFIG_DIR: folder };
+    assert.equal((await readShell({ env, platform: 'linux', home: '/h', run: says(folder) })).claudeDirectory, null, folder);
+    assert.equal(childEnvironment(env, '/usr/bin', 'linux').CLAUDE_CONFIG_DIR, undefined, `${folder}, for the programs that are started`);
+  }
+  assert.equal((await readShell({ env: { Path: 'C:\\a', CLAUDE_CONFIG_DIR: 'conf' }, platform: 'win32', home: 'C:\\h' })).claudeDirectory, null);
+  assert.equal(childEnvironment({ CLAUDE_CONFIG_DIR: '/work/claude' }, '/usr/bin', 'linux').CLAUDE_CONFIG_DIR, '/work/claude');
+});
