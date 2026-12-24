@@ -53,14 +53,16 @@ Generata dalle pagine sotto [Gate](/foundry/it/reference/gates/). Una regola con
 
 ## Che cosa il gate di completamento non dimostra
 
-`verify-before-claiming` (`hooks/stop-verify.mjs`) dimostra una cosa sola: per ogni tipo di dichiarazione, un comando del tipo richiesto è stato eseguito nel progetto dopo l'ultima modifica del turno, in una forma che il gate legge per intero, è terminato ed è uscito con 0 con un output che non contraddice il successo. La [pagina del gate](/foundry/it/reference/gates/verify-before-claiming/) riporta la regola. Non dimostra:
+`verify-before-claiming` (`hooks/stop-verify.mjs`) dimostra una cosa sola: per ogni tipo di dichiarazione, un comando del tipo richiesto è stato eseguito nel checkout modificato, dopo l'ultima modifica del turno, è terminato ed è riuscito: codice di uscita 0, oppure il riepilogo completo di un runner noto che nessun altro comando della riga può aver stampato. Nel dubbio dice `not-verified`. La [pagina del gate](/foundry/it/reference/gates/verify-before-claiming/) riporta la regola. Non dimostra:
 
-- **Che i test siano quelli pertinenti.** Conta qualunque comando di test del progetto, anche l'esecuzione di un solo file. Non sa se i test coprono la modifica.
+- **Che i test siano quelli pertinenti.** Per "fatto" conta qualunque comando di test del progetto, anche l'esecuzione di un solo file, e la ricevuta dice allora che ne è stata eseguita solo una parte. Non sa se i test coprono la modifica.
 - **Che ogni requisito sia coperto.** Non legge ticket né diff; i criteri di accettazione contano solo quando alla ricevuta è collegato un `requirement.v1`.
 - **Scritture che non vede.** Un processo figlio che scrive un file che la riga di comando non nomina; una modifica fatta da un altro agente tramite lo strumento Agent, che il trascritto della sessione non mostra; uno strumento MCP il cui input non nomina un percorso.
 - **Che cosa conta come controllo, quando il progetto non lo dichiara.** Senza `verify.profiles` lo decidono gli script del manifest e i workflow di CI del progetto, e un agente che può modificarli può cambiarlo. `.foundry/config.json` è l'unica fonte protetta in scrittura.
 - **Turni spezzati da un messaggio.** Un semplice messaggio dell'utente registrato a metà turno viene letto come l'inizio di un nuovo turno, quindi le modifiche fatte prima non vengono giudicate. Una notifica di un task non spezza il turno.
 - **Un risultato che non può leggere.** Quando un controllo è certamente partito e non mostra fallimenti, ma la riga ne nasconde il risultato, lo stop non viene rifiutato: vedi un avviso e la ricevuta dice `not-verified`. Lo stesso accade quando un'esecuzione è fallita e il messaggio non dichiara nulla a parole. Dove il runtime mostri quell'avviso per un subagente non è documentato; l'agente padre viene informato.
+- **Rimozioni e installazioni.** `rm -rf <directory>` e `npm install <pacchetto>` dopo un'esecuzione riuscita non la rendono superata.
+- **Chi ha scritto la ricevuta.** È un semplice file sotto `.foundry/`; nulla al suo interno prova che l'abbia scritta l'hook.
 - **Modifiche di cui la riga non nomina la directory.** `$D/a.js`, con D calcolato, da solo non dichiara nulla. Rende soltanto superati i successi precedenti.
 - **Output grandi.** Giudica l'anteprima che il trascritto conserva, non un output che Claude Code ha salvato in un file.
 - **Stack senza dati.** Flutter, Dart e sbt non hanno una voce in `data/stacks.json`: dichiara i loro comandi in `verify.profiles`, altrimenti contano i loro passi di CI.

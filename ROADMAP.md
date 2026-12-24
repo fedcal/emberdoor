@@ -6746,10 +6746,11 @@ disciplines at `warn`. The replay corpus has at least 100 sessions.
 
 **Outcome.** By M94, an agent on any stack Foundry can detect cannot report work as done unless a
 receipt, rebuilt by a hook from git and the transcript, shows that a command of the claimed kind
-exited 0 **after the last edit**. The gate **blocks** when no command of that kind started, whatever
-the wording, and when one failed under a claim made in words. It **warns**, visibly and with a
-`not-verified` receipt, when a check started and its result cannot be read, and when a run failed and
-the message claims nothing in words. This is measured by the four known holes of `stop-verify`
+exited 0 **after the last edit**. The gate **blocks** when no command of that kind started in the
+checkout that was edited, and when one failed under a claim made in words. It **warns**, visibly and
+with a `not-verified` receipt, whenever it is in doubt: a check started and its result cannot be read,
+a run failed and the message claims nothing in words, or the only edit is one the command line does not
+name. This is measured by the four known holes of `stop-verify`
 (external review item 2; measurement benchmark §6.1) that a hook test shows closed moving from
 **0 of 4 to 4 of 4**: a lint backing a "tests pass" claim; a test run before the last edit; a
 claim in a language or wording outside the English phrase list; and a runner outside the fixed
@@ -6836,7 +6837,21 @@ edit, 43 of 100 were refused and 6 verified before; none of 97 is refused and 57
 by hand: 29 are right (64%), and a seeded sample of 30 of them has 19 right, under the target of 25.
 The author of the change did the reading. The replay is one project, mostly in Italian, and its
 oracle reads only `node:test` summaries. Tests:
-`test/verify-gate-rule.test.mjs`. An independent review of this change is still to be done.
+`test/verify-gate-rule.test.mjs`.
+
+**Third review (2026-12-24), fixed.** The review of that change found receipts that said `verified` for
+runs that had failed or had tested other code (B1 to B7). Now an edit, a run and the commit belong to
+one checkout; a pass clears a failure of the same tool in the same directory only; a summary counts
+only when no other command of the line may have printed it; naming `main` or the CI waives nothing. On
+628 frozen stops, refusals went from 67 to 49, `verified` receipts from 68 to 27, and warnings with a
+`not-verified` receipt from 39 to 98. A seeded sample of 15 of the 27 `verified` receipts was checked
+by hand against the transcript: in all 15 the run exists, passed, and is later than the last code edit
+in that checkout; in 3 of them documentation changed after the run, and in 1 only a part of the tests
+ran, which its receipt says. **The refusal target is not met:** 17 of a seeded sample of 30 refusals
+are right, under the target of 25. Of the 13 wrong ones, 5 quote a phrase about tests, 3 ran the
+tests inside a script the gate does not read, 3 edited only scratch or settings files, and 2 attribute
+the count to a subagent. The author did both readings, on one Node project. Tests:
+`test/verify-gate-review-5.test.mjs`. An independent review of this round is still to be done.
 
 **Owner.** Agents; the maintainer reviews the gate change and releases it.
 **If not met:** limit 4 of M89 stays as written, and no page says "no done without a passing test

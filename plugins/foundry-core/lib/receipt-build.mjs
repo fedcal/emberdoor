@@ -90,7 +90,7 @@ const MASKED = {
 };
 
 // eslint-disable-next-line no-control-regex
-const oneLine = (v, max) => String(v ?? '').replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]+/g, ' ').slice(0, max);
+const oneLine = (v, max) => String(v ?? '').replace(/[\ufffe\uffff]/g, '…').replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]+/g, ' ').slice(0, max);
 
 const boundedOrder = (o) => ({ ...o, detail: typeof o.detail === 'string' ? oneLine(o.detail, 500) : o.detail });
 

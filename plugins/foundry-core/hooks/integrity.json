@@ -41,7 +41,7 @@
     "lib/project-paths.mjs": "3bd27c5454523b0380ca6a3886857e0e6562b78ad5f1814d28ea8017e3b4377b",
     "lib/pwsh-scan.mjs": "61998154af59c4ff1708aaf7188dbd5ccbef2dd3a5153646c00242a2f6727741",
     "lib/read-ledger.mjs": "dd26da5321019b6e65a8fe2367bc8aff361519389069000b78e40f26f7e54802",
-    "lib/receipt-build.mjs": "86449115f6f96eba96c09793a2dc5fc58115e2c40b60a3d0e788ba279f7ef070",
+    "lib/receipt-build.mjs": "77e24d2f7df72c9888422210f754d2b2e97e1f0146a5bd9eb8b82a227ede0331",
     "lib/receipt.mjs": "6985ca8677184577ddf29b2a0d821417d610bea1c0e904e23c503cd9628b2263",
     "lib/run-output.mjs": "c3033feef08e5bee5804759d059a229eb54de8e8a35fa78f44b68868915c0e9e",
     "lib/run-verdict.mjs": "0ad6d00dd9755727bb200eedb5ff04c9c8b9a4b1782ee703044a92c0675918ce",

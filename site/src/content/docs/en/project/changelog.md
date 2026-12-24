@@ -48,9 +48,18 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
   the claimed kind started after the last edit, or when one failed under a claim made in words. When a check
   started and its result cannot be read, or a run failed and the message claims nothing, it does not block:
   the user sees a warning that names the run, and the receipt says `not-verified`.
+- **A receipt says `verified` only for what was proved, and in doubt it says `not-verified` with a warning** (M94).
+  An edit, a run and the commit belong to one checkout, so tests run in another worktree back nothing. A pass
+  clears a failure of the same tool in the same directory only. A runner's summary counts only when no other
+  command of the line may have printed it and no unknown text follows it. An exit code the line prints outranks
+  the summary. Naming `main` or the CI no longer waives a claim, and a write the line does not name warns
+  instead of refusing.
 
 ### Fixed
 
+- "Not verified: I did not run the tests here" was refused beside a build, lint or type check claim.
+- gdUnit4 exits 0 when it finds no tests; its words for that are now read as no test run.
+- `.tsv`, `.jsonl`, `.ndjson`, `.parquet`, `.bak`, `.orig` files and issue templates were taken for code.
 - **A test run moved to the background passed for a finished one** (W-91). A result with `backgroundTaskId`, a
   background notice in any wording, an interrupted, timed-out or empty result is no evidence. Once the run
   has ended, the exit code in the runtime's own notice counts.

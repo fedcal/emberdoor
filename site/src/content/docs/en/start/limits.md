@@ -51,14 +51,16 @@ Generated from the pages under [Gates](/foundry/en/reference/gates/). A rule wit
 
 ## What the completion gate does not prove
 
-`verify-before-claiming` (`hooks/stop-verify.mjs`) proves one thing: for each kind of claim, a command of the kind it needs ran in the project after the last edit of the turn, in a form the gate reads in full, finished, and exited 0 with output that does not contradict a pass. The [gate page](/foundry/en/reference/gates/verify-before-claiming/) states the rule. It does not prove:
+`verify-before-claiming` (`hooks/stop-verify.mjs`) proves one thing: for each kind of claim, a command of the kind it needs ran in the checkout that was edited, after the last edit of the turn, finished, and passed: exit code 0, or the complete summary of a known runner that no other command of the line may have printed. In doubt it says `not-verified`. The [gate page](/foundry/en/reference/gates/verify-before-claiming/) states the rule. It does not prove:
 
-- **That the tests are the relevant ones.** Any test command of the project counts, a single-file run included. It cannot tell whether the tests cover the change.
+- **That the tests are the relevant ones.** Any test command of the project counts for "done", a single-file run included, and the receipt then says that only a part was run. It cannot tell whether the tests cover the change.
 - **That every requirement is covered.** It reads no ticket or diff; acceptance criteria count only when a `requirement.v1` is linked to the receipt.
 - **Writes it cannot see.** A child process that writes a file the command line does not name; an edit another agent made through the Agent tool, which the session's own transcript does not show; an MCP tool whose input names no path.
 - **What counts as a check, when the project does not declare it.** Without `verify.profiles`, the project's manifest scripts and CI workflows decide it, and an agent that can edit them can change it. `.foundry/config.json` is the only write-gated source.
 - **Turns split by a message.** A plain user message recorded in the middle of a turn is read as the start of a new turn, so edits made before it are not judged. A task notification does not split a turn.
 - **A result it cannot read.** When a check certainly started and shows no failure, but the line hides its result, the stop is not refused: you see a warning and the receipt says `not-verified`. The same happens when a run failed and the message claims nothing in words. Where the runtime shows that warning for a subagent is not documented; the parent agent is told.
+- **Removals and installs.** `rm -rf <directory>` and `npm install <package>` after a passing run do not make it stale.
+- **Who wrote the receipt.** It is a plain file under `.foundry/`; nothing in it proves that the hook wrote it.
 - **Edits whose directory the line does not name.** `$D/a.js`, with D computed, claims nothing by itself. It only leaves earlier passes stale.
 - **Large outputs.** It judges the preview the transcript keeps, not an output Claude Code saved to a file.
 - **Stacks with no data.** Flutter, Dart and sbt have no entry in `data/stacks.json`: declare their commands in `verify.profiles`, or their CI steps are what counts.
