@@ -28,6 +28,10 @@
  *  - off under `enforcement: "off"` and under `connectors.gate: false`, and nothing else;
  *    `enforcement: "warn"` still asks — `ask` is already the soft form of this gate.
  *
+ * A deny or ask rule of the person's own that names one of our tools under an earlier or later name
+ * of the product is applied here (lib/renamed-rules.mjs), because Claude Code stops matching it.
+ * That rule belongs to the person, not to this gate, so none of the switches above turns it off.
+ *
  * Fail closed: if anything below throws once the call is known to be a connector call in an
  * initialised project, the gate asks. A PreToolUse hook that crashes lets the call through.
  *
@@ -44,16 +48,22 @@
  *     deny channel of lib/foundry.mjs decide()), the reason naming
  *     `.foundry/approvals.json` and the attestation's state; with one: `ask`, naming the approver.
  *  6. A missing or malformed outward-tools.json: every `mcp__` name is asked, Foundry's own too.
- *  7. No part of `tool_input` appears in the output or in any file this hook writes.
+ *  7. A person's deny or ask rule that covers one of our tools only under another name of ours:
+ *     `deny`, or `ask` unless this gate has a stricter answer; also without `.foundry/` and with
+ *     the gate off. An allow rule is never read.
+ *  8. No part of `tool_input` appears in the output or in any file this hook writes.
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  readGateInput, failClosedOnCrash, setGateCwd, payloadCwd, failClosed, gatePolicy, projectRoot, decide, noOpinion, recordMetric, paths,
+  readGateInput, failClosedOnCrash, setGateCwd, payloadCwd, failClosed, gatePolicy, projectRoot, decide, noOpinion, recordMetric, oneLine,
 } from '../lib/foundry.mjs';
 import { gateRuntimeBlock } from '../lib/preflight.mjs';
 import { loadOutwardTools, classifyTool, compileToolClasses, findApproval, readApprovals } from '../lib/outward-tools.mjs';
+import { toolAliases } from '../lib/names.mjs';
+import { stateFiles, stateName } from '../lib/state-folders.mjs';
+import { matchRenamedRule, permissionRules, settingsFiles } from '../lib/renamed-rules.mjs';
 import { profilesDirs } from '../lib/profiles-dir.mjs';
 import { SCALES_FILENAME, loadScales, resolveScale, tier2Requirements, evaluateTier2Action } from '../lib/scales.mjs';
 
@@ -89,30 +99,47 @@ function requirements(cfg) {
   return { scales: sc.scales, scale: id, distinctApprover: tier2Requirements(sc.scales, id).distinctApprover, note: '' };
 }
 
-const HEADLESS = 'In headless mode (claude -p) this confirmation cannot be shown, so the call is denied: '
+const headless = (root) => 'In headless mode (claude -p) this confirmation cannot be shown, so the call is denied: '
   + 'run it in an interactive session, or, if this tool only reads, classify it under '
-  + 'connectors.toolClasses.read in .foundry/config.json, a change reviewed in git.';
+  + `connectors.toolClasses.read in ${stateName(root)}/config.json, a change reviewed in git.`;
+
+/** The person's own rule on this tool under another of our names, or null. Throws nothing. */
+function renamedRule(input) {
+  if (!toolAliases(input.tool_name).length) return null;
+  try {
+    const files = settingsFiles({ cwd: payloadCwd(input) || process.cwd(), projectDir: process.env.CLAUDE_PROJECT_DIR || null });
+    return matchRenamedRule(input.tool_name, input.tool_input, permissionRules(files));
+  } catch (e) {
+    return { decision: 'ask', rule: `(the permission rules could not be read: ${e && e.message})` };
+  }
+}
+
+const renamedReason = (v, name) => `Foundry: your permission rule ${String(v.rule).slice(0, 200)} was written for this tool under another name of Foundry, `
+  + `and Claude Code no longer matches it. It is applied here to ${name}. Run \`foundry migrate\` to see the rule to add under the present name.`;
 
 function gate(input, root, cfg, chain) {
   const name = input.tool_name;
   const table = loadOutwardTools(TABLE_FILE);
   const v = classifyTool(name, table.table || null, compileToolClasses(cfg.connectors?.toolClasses));
-  if (!v || !v.gated) noOpinion();
+  if (!v || !v.gated) pass();
 
   const why = v.basis === 'no-table'
     ? `the connector table could not be read (${table.error}), so every connector call is treated as outward`
     : v.basis === 'default' ? 'no rule in data/outward-tools.json names it, and an unknown connector tool is outward'
-      : v.basis === 'config' ? 'connectors.toolClasses in .foundry/config.json says so'
+      : v.basis === 'config' ? `connectors.toolClasses in ${stateName(root)}/config.json says so`
         : `its operation "${v.operation}" carries a ${v.class === 'irreversible' ? 'no-undo' : 'write or send'} verb`;
   const head = `Foundry connector gate (Tier 2): ${name} is classified ${v.class} — ${why}. `
     + 'A third party can observe this call. Confirm it only if you meant it; when it runs, foundry-business writes one action-ledger row (tool name and outcome, never its arguments).';
 
   const req = requirements(cfg);
   if (req.distinctApprover) {
-    // Every governing .foundry/ must attest the approval: one planted in a nested .foundry/
-    // alone does not satisfy the two-person rule (gatePolicy's invariant).
+    // Every governing .foundry/ must attest the approval, each state folder of a level included: one
+    // planted in a nested or a second folder alone does not satisfy the two-person rule
+    // (gatePolicy's invariant).
     const today = new Date().toISOString().slice(0, 10);
-    const found = (chain || [root]).map((d) => findApproval(readApprovals(path.join(paths(d).base, APPROVALS)), name, today));
+    const files = (chain || [root]).flatMap((d) => stateFiles(d, APPROVALS));
+    const found = files.map((file) => findApproval(readApprovals(file), name, today));
+    const shown = `${stateName(root)}/${APPROVALS}`;
     const ap = found.find((a) => a.state !== 'active') || found[0];
     const active = ap.state === 'active';
     const verdict = req.scales
@@ -124,15 +151,15 @@ function gate(input, root, cfg, chain) {
       recordMetric(root, { kind: 'gate_blocked', gate: 'connector-approver', tool: name.slice(0, 200) });
       decide('PreToolUse', 'deny',
         `${head}\nScale "${req.scale}" requires an approver distinct from the preparer (two-person rule)${req.note ? `; ${req.note}` : ''}. `
-        + `No active attestation names this tool in .foundry/approvals.json (state: ${ap.state}). `
+        + `No active attestation names this tool in ${shown} (state: ${ap.state}). `
         + 'Add { "tool", "preparer", "approver", "expires", "ref" } with an approver who is not the preparer and an expiry date, then retry; the call will still ask for confirmation.');
     }
     recordMetric(root, { kind: 'gate_escalated', gate: 'connector', tool: name.slice(0, 200), class: v.class });
     decide('PreToolUse', 'ask',
-      `${head}\nApprover attested in .foundry/approvals.json: ${String(ap.entry.approver).slice(0, 80)} (preparer ${String(ap.entry.preparer).slice(0, 80)}, expires ${ap.entry.expires}). ${HEADLESS}`);
+      `${head}\nApprover attested in ${shown}: ${oneLine(ap.entry.approver).slice(0, 80)} (preparer ${oneLine(ap.entry.preparer).slice(0, 80)}, expires ${ap.entry.expires}). ${headless(root)}`);
   }
   recordMetric(root, { kind: 'gate_escalated', gate: 'connector', tool: name.slice(0, 200), class: v.class });
-  decide('PreToolUse', 'ask', `${head}\n${HEADLESS}`);
+  decide('PreToolUse', 'ask', `${head}\n${headless(root)}`);
 }
 
 failClosedOnCrash('connector-gate');
@@ -140,13 +167,21 @@ const { input, problem } = await readGateInput();
 setGateCwd(payloadCwd(input));
 const unreadable = problem || (typeof input.tool_name === 'string' ? null : 'tool_name is missing or not a string');
 if (!unreadable && !input.tool_name.startsWith('mcp__')) noOpinion();
+// Before every switch below: the rule is the person's own, and they did not switch it off.
+const renamed = unreadable ? null : renamedRule(input);
+if (renamed?.decision === 'deny') decide('PreToolUse', 'deny', renamedReason(renamed, input.tool_name));
+/** End without an answer of this gate: the person's own `ask`, when there is one, still stands. */
+function pass() {
+  if (renamed) decide('PreToolUse', 'ask', renamedReason(renamed, input.tool_name));
+  noOpinion();
+}
 // The policy root, not projectRoot(): a nested `.git` must not switch the gate off (gatePolicy).
 let policy;
 try { policy = gatePolicy(payloadCwd(input)); } catch { policy = { root: projectRoot(payloadCwd(input)), cfg: {} }; }
-if (!policy) noOpinion();
+if (!policy) pass();
 const { root } = policy;
 const cfg = policy.cfg || {};
-if (cfg.enforcement === 'off') noOpinion();
+if (cfg.enforcement === 'off') pass();
 // M95: at `runtime.unsupported: "block"` a Claude Code version that does not run a protection
 // this project switched on denies every gated call (lib/preflight.mjs). `enforcement: "warn"`
 // does not soften it (fact-0009); at the default "warn" this line does nothing and starts nothing.
@@ -156,7 +191,7 @@ if (runtimeBlock) {
   recordMetric(root, { kind: 'gate_blocked', gate: 'runtime-unsupported', tool: String(input.tool_name || 'mcp').slice(0, 200) });
   decide('PreToolUse', 'deny', runtimeBlock.reason);
 }
-if (cfg.connectors && cfg.connectors.gate === false) noOpinion();
+if (cfg.connectors && cfg.connectors.gate === false) pass();
 // Fail closed (Hazard H1, 2026-12-05): a call whose tool name cannot be read cannot be
 // classified, and this hook only runs for mcp__ calls. Deny, not ask: an `ask` needs the JSON
 // channel, which a harness sending a foreign payload may not read either.
@@ -165,5 +200,5 @@ try {
   gate(input, root, cfg, policy.chain);
 } catch (e) {
   decide('PreToolUse', 'ask',
-    `Foundry connector gate (Tier 2): ${input.tool_name} could not be classified (${e && e.message}), so it is treated as outward. Confirm it only if you meant it. ${HEADLESS}`);
+    `Foundry connector gate (Tier 2): ${input.tool_name} could not be classified (${e && e.message}), so it is treated as outward. Confirm it only if you meant it. ${headless(root)}`);
 }

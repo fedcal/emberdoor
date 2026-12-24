@@ -77,6 +77,8 @@ foundry — Foundry for Claude Code
                                 [--scale solo|sme|enterprise] sets the scale axis (profiles/scales.json)
   foundry uninstall [--apply]   remove the files install.mjs recorded (dry run unless --apply; --apply only once every gate is off)
   foundry repair [--apply]      restore deleted recorded files; modified ones are reported as drift
+  foundry migrate [--apply]     bring deny and ask rules and local install entries written under a former name
+                                or checkout path to the present one, and list the rest (preview unless --apply)
 
 Project root: /home/me/project
 ```
@@ -106,24 +108,54 @@ Next: seed memory with the `foundry-init` skill, then run `foundry doctor`.
 
 Su un progetto che aveva già `.foundry/`, la prima parola è `Repaired` invece di `Initialised`.
 
+## Collegamenti in un progetto
+
+Un progetto può arrivare con dei collegamenti simbolici, quindi Foundry non ci scrive attraverso.
+
+- `.foundry/` stessa, o una cartella del progetto fuori da essa, può essere un collegamento verso un
+  altro punto **dentro** il progetto. Se porta fuori, viene rifiutata.
+- Una cartella sotto `.foundry/`, come `.foundry/memory/`, è rifiutata ogni volta che è un collegamento:
+  uno che torna nel progetto potrebbe trasformare una scrittura sulla blackboard in una modifica alle
+  impostazioni.
+- Il file stesso, come `INDEX.md`, `config.json` o `.gitignore`, è rifiutato ogni volta che è un
+  collegamento, ovunque porti.
+- Un comando nomina il percorso ed esce con `1`. Un hook non si ferma: i gate decidono come prima,
+  e la metrica o la riga del registro delle azioni va persa. Lo dicono l'avvio della sessione e
+  `foundry doctor`.
+- Quando la cartella della sessione in `.foundry/scratch/` non si può scrivere, il gate
+  read-before-write chiede conferma prima di ogni scrittura su un file esistente, e dice perché.
+
+La lettura segue un collegamento solo dentro il progetto. Un fatto, un runbook, un artefatto o l'indice
+che in realtà si trova fuori viene lasciato da parte, come se non ci fosse. Le impostazioni sono
+l'eccezione: `config.json`, `overrides.json` e `approvals.json` si leggono attraverso un collegamento,
+perché servono ai gate.
+
+**Se hai collegato di proposito `.foundry/` o una sua cartella** (una memoria condivisa tra
+progetti, o un worktree git che punta al checkout principale), metti una cartella vera al posto del
+collegamento e copiaci i file. Fino ad allora i suoi fatti e i suoi runbook non arrivano alle sessioni. Per condividere la memoria, fai il commit di `.foundry/memory/`: ogni
+clone e ogni worktree la avrà. Non esiste un'impostazione che permetta il collegamento, perché anche
+quella potrebbe arrivare con il progetto.
+
 ## `foundry doctor`
 
-Nessun argomento.
+Nessun argomento. Legge e riferisce: non crea e non cambia nessun file o cartella del progetto.
 
 Esegue i controlli sullo stato (directory, `config.json`, tipi delle impostazioni, livello di enforcement, fatti, budget dell'indice, titoli duplicati, motivazioni, rollback dei runbook, override scaduti, artefatti della blackboard), poi i controlli che guardano fuori da `.foundry`: il runtime `node` nel PATH (stampato per primo), integrità degli hook, salute dei server MCP, livelli dei connettori, coesistenza degli hook, file di regole, righe della scala e righe delle classi di modello. Stampa una riga per controllo. Ogni riga ha il prefisso `  ok  `, ` FAIL `, ` CNM  ` (non misurabile) oppure ` note `. Un controllo fallito aggiunge una seconda riga rientrata con il dettaglio. L'insieme esatto e le parole sono nell'esecuzione catturata qui sotto; il numero di righe dipende da quanti server MCP e override di modello l'installazione dichiara.
 
 | Controllo | Fallisce quando |
 |---|---|
-| esiste la directory di stato `.foundry` | la directory manca |
+| esiste la directory di stato del progetto | la directory manca |
 | `config.json` presente e analizzabile come JSON | il file manca, oppure non è JSON valido — e in tal caso ogni impostazione al suo interno viene ignorata |
 | ogni impostazione di `config.json` ha il tipo giusto | un'impostazione è analizzabile ma ha il tipo sbagliato, per esempio `"protectedPaths": "**/*.lock"` dove era atteso un array |
 | livello di enforcement valido | `enforcement` non è `gate`, `warn` o `off` |
+| collegamenti in `.foundry/` | Foundry dovrebbe scrivere attraverso uno di essi. Vedi [Collegamenti in un progetto](#collegamenti-in-un-progetto) |
 | numero di fatti attivi | mai — è informativo |
+| indice della memoria | non fallisce mai: una `note` quando `INDEX.md` manca o è vecchio; `foundry memory index` lo ricostruisce |
 | indice dentro il budget | dei fatti sono stati esclusi per rientrare in `indexTokenBudget` |
 | nessun titolo di fatto duplicato | due fatti attivi condividono il titolo, ignorando maiuscole e minuscole |
 | ogni decisione e rischio registra la sua motivazione | un fatto `decision` o `risk` non ha una riga `**Why:**` |
 | i runbook documentano il rollback | un runbook che parla di deploy, migrazione, rilascio, cancellazione o drop non ha una sezione `## Rollback` |
-| nessun override di gate scaduto ancora nel file | un override in `.foundry/overrides.json` ha una data `expires` passata |
+| nessun override di gate scaduto ancora nel file | un override in `.foundry/overrides.json` ha una data `expires` passata, o nessuna nella forma `YYYY-MM-DD` |
 | ogni artefatto della blackboard valida sul suo contratto | un artefatto non è analizzabile, ha uno `schema` sconosciuto o mancante, oppure fallisce la validazione |
 | integrità degli hook | uno script di hook, una voce di `hooks.json` o un file di libreria che importa differisce dallo SHA-256 in `hooks/integrity.json` del plugin (`node scripts/hook-integrity.mjs --write` lo rigenera dopo una modifica rivista); `CNM` quando nessun manifest è leggibile |
 | salute dei server MCP | un server MCP dichiarato parte ma non risponde a `tools/list` (`FAIL`); `CNM` quando non si riesce a interrogarlo |
@@ -139,7 +171,7 @@ Esegue i controlli sullo stato (directory, `config.json`, tipi delle impostazion
 $ foundry doctor
   ok   node runtime vXX.Y.Z on PATH (Node 22 is the tested floor)
          <path to node> — the gate hooks run this binary; if `node` cannot start, every gated call is blocked: disable the plugin with /plugin to recover
-  ok   .foundry state directory exists
+  ok   project state directory exists
          /home/me/project/.foundry
   ok   config.json present and parses as JSON
   ok   every setting in config.json has the right type
@@ -150,6 +182,7 @@ $ foundry doctor
   ok   protection active: in headless mode (`claude -p`) a gate that asks for confirmation is answered with a denial — Claude Code 2.1.337 or later
  note  scale: not set; resolves to "solo" (run `foundry profile <id> --scale solo|sme|enterprise`)
   ok   adversarial-verification: opus/xhigh; no scale override can change it
+  ok   nothing under .foundry is a link Foundry would have to write through
   ok   0 active facts (0 expired or superseded)
   ok   index within budget (~49/4000 tokens)
   ok   no duplicate fact titles
@@ -157,7 +190,7 @@ $ foundry doctor
   ok   0 runbooks, all mutating ones document rollback
   ok   no expired gate overrides still in the file
   ok   no blackboard artifacts to validate (0 checked — nothing was measured)
-  ok   hook integrity: match (foundry-core: 45 files, 18 entries)
+  ok   hook integrity: match (foundry-core: 62 files, 18 entries)
   ok   MCP server "foundry" answers: 9 tools
          memory_search, memory_write, memory_index, runbook_list, runbook_get, contract_validate, blackboard_write, blackboard_read, token_report
   ok   connector tiers: Tier 1 available through 1 healthy server(s); 0 Tier 2 tool(s), each gated with ask
@@ -578,6 +611,46 @@ I codici di uscita seguono la convenzione dei controlli:
 
 Un'installazione in modalità marketplace non copia file, quindi il suo registro non ne elenca e
 `uninstall` annulla soltanto le voci in settings.
+
+---
+
+## `foundry migrate`
+
+Porta al nome attuale ciò che un progetto conserva sotto un nome precedente del plugin, o sotto il
+percorso di un checkout che si è spostato. È un'anteprima finché non passi `--apply`.
+
+```
+foundry migrate [--dry-run | --apply]
+```
+
+Con `--apply` scrive, mai attraverso un link:
+
+- ogni regola `deny` e `ask` su un nostro strumento, skill, agente o comando riceve una regola uguale
+  con il nome attuale, nello stesso file di impostazioni: `settings.json` e `settings.local.json` del
+  progetto, e il tuo `settings.json` personale. La regola vecchia resta;
+- un elenco che lì rifiuta il nostro server per nome, come `disabledMcpjsonServers`, riceve il nome
+  attuale. Se quell'elenco è in un file che il comando non scrive, o se un file di impostazioni non si
+  può leggere, il server in `.mcp.json` conserva il nome precedente;
+- le voci di hook, MCP e `CLAUDE.md` di un'installazione locale puntano a questo checkout.
+
+Il contenuto precedente di ogni file modificato viene conservato dove git non lo mostra, e il comando
+stampa dove. Se un posto così non c'è, il file non viene modificato.
+
+Le regole `allow` sono solo stampate, in JSON e con il nome attuale: niente è consentito finché non le
+aggiungi tu.
+
+Elencate per prime, con file e riga, perché le cambi tu: le regole `deny` e `ask` che non si possono
+tradurre, le regole nelle impostazioni delle cartelle interne al progetto, e i tuoi hook e agenti che
+nominano un nostro strumento con il nome precedente.
+
+Solo elencati: le cartelle di memoria dei nostri agenti con entrambi i nomi, mai copiate; le impostazioni gestite, i nomi in `config.json`, `overrides.json` e `approvals.json`,
+e la cartella di stato, che continua a funzionare con il suo nome.
+
+| Uscita | Significato |
+|---|---|
+| `0` | non resta niente da fare |
+| `1` | c'è qualcosa da fare, o qualcosa non è stato fatto |
+| `2` | uso sbagliato |
 
 ---
 

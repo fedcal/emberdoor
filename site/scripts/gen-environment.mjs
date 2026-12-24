@@ -76,6 +76,11 @@ const VARS = [
     it: 'Directory dati per plugin che Claude Code fornisce ai plugin installati. In un\'installazione locale `scripts/install.mjs` la risolve in `.foundry/plugin-data/<plugin>`.',
   },
   {
+    name: 'CLAUDE_CONFIG_DIR', audience: 'runtime',
+    en: 'A Claude Code setting that moves your personal settings folder. The connector gate, the `SessionStart` hook and `foundry migrate` read your `settings.json` from it, or from `~/.claude` when it is unset, to find permission rules written under an earlier name of the plugin. The hooks never write there.',
+    it: 'Impostazione di Claude Code che sposta la tua cartella di impostazioni personali. Il gate dei connettori, l\'hook `SessionStart` e `foundry migrate` leggono da lì il tuo `settings.json`, o da `~/.claude` se non è impostata, per trovare le regole di permesso scritte con un nome precedente del plugin. Gli hook non ci scrivono mai.',
+  },
+  {
     name: 'CLAUDE_SKILL_DIR', audience: 'runtime',
     en: 'Macro `${CLAUDE_SKILL_DIR}` in skill prose. `scripts/validate-assets.mjs` checks that the file it points at exists. No Foundry code reads it as a variable.',
     it: 'Macro `${CLAUDE_SKILL_DIR}` nella prosa delle skill. `scripts/validate-assets.mjs` verifica che il file indicato esista. Nessun codice Foundry la legge come variabile.',
@@ -114,6 +119,11 @@ const VARS = [
     name: 'GITHUB_ACTIONS', audience: 'internal',
     en: 'Set by GitHub Actions. `scripts/refresh-lifecycle.mjs` records `verifiedOn` only when it is `true`, stores the address of the run (from `GITHUB_SERVER_URL`, `GITHUB_REPOSITORY` and `GITHUB_RUN_ID`), and prints its errors as annotations.',
     it: 'Impostata da GitHub Actions. `scripts/refresh-lifecycle.mjs` registra `verifiedOn` solo quando vale `true`, salva l\'indirizzo dell\'esecuzione (da `GITHUB_SERVER_URL`, `GITHUB_REPOSITORY` e `GITHUB_RUN_ID`) e stampa gli errori come annotazioni.',
+  },
+  {
+    name: 'GITHUB_EVENT_PATH', audience: 'internal',
+    en: 'Set by the GitHub Actions runner. `scripts/mac-runner-hook.mjs`, the job-started hook of the maintainers\' own runner, reads the event payload from it to compare a pull request\'s head commit and head repository with the expected ones.',
+    it: 'Impostata dal runner di GitHub Actions. `scripts/mac-runner-hook.mjs`, l\'hook di avvio job del runner dei maintainer, legge da lì il contenuto dell\'evento per confrontare il commit e il repository di origine di una pull request con quelli attesi.',
   },
   {
     name: 'RUNNER_OS', audience: 'internal',

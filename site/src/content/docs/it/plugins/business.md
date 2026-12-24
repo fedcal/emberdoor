@@ -122,9 +122,9 @@ Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice n
 <!-- gen:hooks:start -->
 | Evento | Matcher | Script | Timeout | In caso di errore | Cosa fa |
 |---|---|---|---|---|---|
-| `PostToolUse` | `Bash\|Write\|Edit\|WebFetch` | `action-ledger.mjs` | 10 s |  | Aggiunge una riga di registro per ogni azione outward o irreversibile; registra soltanto, non blocca e non stampa. |
+| `PostToolUse` | `Bash\|PowerShell\|Monitor\|Write\|Edit\|WebFetch` | `action-ledger.mjs` | 10 s |  | Aggiunge una riga di registro per ogni azione outward o irreversibile; registra soltanto, non blocca e non stampa. |
 | `PostToolUse` | `mcp__.*` | `action-ledger.mjs` | 10 s |  | Aggiunge una riga di registro per ogni azione outward o irreversibile; registra soltanto, non blocca e non stampa. |
-| `PostToolUseFailure` | `Bash\|Write\|Edit\|WebFetch` | `action-ledger.mjs` | 10 s |  | Aggiunge una riga di registro per ogni azione outward o irreversibile; registra soltanto, non blocca e non stampa. |
+| `PostToolUseFailure` | `Bash\|PowerShell\|Monitor\|Write\|Edit\|WebFetch` | `action-ledger.mjs` | 10 s |  | Aggiunge una riga di registro per ogni azione outward o irreversibile; registra soltanto, non blocca e non stampa. |
 | `PostToolUseFailure` | `mcp__.*` | `action-ledger.mjs` | 10 s |  | Aggiunge una riga di registro per ogni azione outward o irreversibile; registra soltanto, non blocca e non stampa. |
 | `PreSkillShellCommand` | `Bash\|PowerShell` | `action-ledger.mjs` | 10 s |  | Aggiunge una riga di registro per ogni azione outward o irreversibile; registra soltanto, non blocca e non stampa. |
 <!-- gen:hooks:end -->
@@ -218,7 +218,7 @@ questo non è un gate.
 
 Ogni riga ha queste chiavi, in quest'ordine: `ts`, `agent`, `agentId`, `sessionId`, `class`, `tool`,
 `action`, `target`, `permissionMode`, `outcome`, `authorisedBy`. `action` e `target` sono limitati a
-300 caratteri, e le credenziali vengono rimosse in modo best-effort.
+300 caratteri. Le credenziali vengono mascherate, come spiegato [sotto](#credenziali-nel-registro).
 
 - `agent` e `agentId` sono `agent_type` e `agent_id` del payload, oppure `"main"` e `null`. Non
   vengono mai dedotti da nient'altro.
@@ -327,6 +327,30 @@ righe in sospeso come lavoro da sollecitare. Va letto come registro di ciò che 
 input per una persona o per una verifica. Non va letto come una memoria su cui un agente possa
 contare.
 
+### Credenziali nel registro
+
+L'hook maschera il valore nelle forme usuali: una variabile o un'opzione con il nome di una credenziale
+(`DB_PASSWORD=…`, `--token …`), `curl -u`, `mysql -p`, `gh secret set --body`, intestazioni, cookie e
+indirizzi web. Quando un comando può contenere una credenziale in una forma che non sa mascherare, come una
+pipe verso `docker login`, la riga conserva i nomi dei programmi e dice che gli argomenti non sono stati
+registrati.
+
+Un valore senza nulla accanto che dica che cos'è, come `login <valore>`, una variabile con un nome neutro
+(`export A=<valore>`) o un'intestazione con un nome scelto da te, viene ancora registrato.
+
+**Le righe scritte dalle versioni precedenti a questa possono contenere una credenziale.** Non vengono
+riscritte. Per controllare:
+
+1. Nel tuo terminale, non tramite Claude, perché l'output mostra i valori, esegui
+   `grep -nEi '(token|secret|passw|api.?key|-u |-p|--body)' .foundry/audit/actions.jsonl`.
+2. Se una riga contiene una credenziale vera, revocala e creane una nuova. Fallo per prima cosa: togliere
+   il testo non rende sicuro il vecchio valore.
+3. `git log --oneline -- .foundry/audit/actions.jsonl` dice se il file è mai stato versionato. Se il commit
+   ha lasciato il tuo computer, considera il valore pubblico.
+4. Per non versionare più il registro, aggiungi `.foundry/audit/` a `.gitignore` ed esegui
+   `git rm --cached -r .foundry/audit`. Decidi tu se modificare le vecchie righe: il registro è una
+   traccia, quindi scrivi che cosa hai tolto e quando.
+
 ## Limiti
 
 - L'hook legge il testo del comando, non il suo effetto. `./deploy.sh` è di routine finché non lo
@@ -337,7 +361,7 @@ contare.
   outward; una chiamata a un connettore `local` o `read` non viene registrata.
 - `foundry init` aggiunge `.foundry/scratch/`, `.foundry/metrics/` e `.foundry/blackboard/` a
   `.gitignore`, ma non `.foundry/audit/`. Il registro quindi viene versionato, a meno che tu non lo
-  escluda. La rimozione delle credenziali è best-effort. Tieni i segreti fuori dalle righe di comando, e decidi del
+  escluda. Tieni i segreti fuori dalle righe di comando, e decidi del
   registro prima della prima azione verso l'esterno.
 - Il valore predefinito di un giorno per le righe in sospeso, gli orizzonti di 90 e 30 giorni usati
   da `decision-steward` e la soglia del 15% di testo dormiente usata da `fleet-architect` sono

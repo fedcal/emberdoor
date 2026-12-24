@@ -1,0 +1,72 @@
+/**
+ * The agents each of our plugins ships, without the product name: the closed list that tells the
+ * memory folder of one of them (`<plugin>-<agent>`) from the folder of an agent of the person's own
+ * with a similar name. A list and not a look at the disk, because a plugin that is not installed any
+ * more may have left its memory. test/migrate-safety.test.mjs compares it with the plugins.
+ */
+import { PRODUCT_NAMES } from './names.mjs';
+
+export const OWN_AGENTS = Object.freeze({
+  ai: [
+    'agent-architect', 'llm-evaluator', 'prompt-engineer', 'rag-engineer',
+  ],
+  business: [
+    'decision-steward', 'evidence-grader', 'fleet-architect',
+  ],
+  core: [
+    'context-broker', 'memory-curator', 'orchestrator', 'runbook-author',
+  ],
+  data: [
+    'data-analyst', 'ml-engineer', 'mlops-engineer', 'model-evaluator',
+  ],
+  dev: [
+    'accessibility-engineer', 'angular-engineer', 'appsec-reviewer', 'database-architect', 'domain-modeler',
+    'fastapi-engineer', 'frontend-performance-engineer', 'identity-engineer', 'integration-architect',
+    'migration-engineer', 'persistence-engineer', 'protocol-engineer', 'python-engineer', 'security-architect',
+    'service-versioning-engineer', 'solution-architect', 'spring-engineer', 'supply-chain-guardian',
+    'ux-architect',
+  ],
+  economics: [
+    'ai-cost-controller', 'business-case-analyst', 'cost-engineer', 'finops-analyst', 'funding-analyst',
+  ],
+  growth: [
+    'audience-builder', 'collaborator-scout', 'fundraising-strategist', 'launch-strategist',
+    'personal-brand-strategist', 'positioning-strategist',
+  ],
+  legal: [
+    'accessibility-compliance-analyst', 'ai-governance-analyst', 'compliance-engine', 'licence-analyst',
+    'privacy-engineer',
+  ],
+  ops: [
+    'cloud-architect', 'container-engineer', 'iac-engineer', 'kubernetes-engineer', 'pipeline-engineer',
+    'release-engineer',
+  ],
+  oss: [
+    'community-manager', 'governance-architect', 'issue-triager', 'release-communicator',
+  ],
+  pmo: [
+    'backlog-manager', 'delivery-reporter', 'flow-analyst', 'github-operator', 'requirements-analyst',
+    'risk-manager', 'roadmap-planner', 'scrum-facilitator', 'slack-operator', 'tracker-operator',
+  ],
+  quality: [
+    'contract-tester', 'e2e-engineer', 'observability-engineer', 'performance-engineer', 'sre-planner',
+    'test-strategist',
+  ],
+  research: [
+    'docs-architect', 'domain-researcher', 'evidence-verifier', 'tech-scout', 'technical-writer',
+  ],
+  workflow: [
+    'code-reviewer',
+  ],
+});
+
+/** Is `folder` the memory folder of an agent we ship, under any of our names? */
+export function isOwnMemory(folder) {
+  return PRODUCT_NAMES.some((n) => Object.entries(OWN_AGENTS).some(([plugin, agents]) => {
+    const start = `${n}-${plugin}-`;
+    if (!String(folder).startsWith(start)) return false;
+    const agent = String(folder).slice(start.length);
+    // An agent may carry the product name in its own.
+    return agents.some((a) => agent === a || PRODUCT_NAMES.some((p) => agent === `${p}-${a}`));
+  }));
+}

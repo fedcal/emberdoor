@@ -37,7 +37,7 @@ tagging it, and letting Pages, the per-plugin tags, the GitHub release and the s
 | `VERSION` | the number being released, `X.Y.Z` without the `v`, worked out in step 1 |
 | `TAG` | `v$VERSION` |
 | `PAGES_URL` | `https://fedcal.github.io/foundry` |
-| `MAIN` | the maintainer's main checkout, `/Users/federicocalo/Desktop/prj/foundry` |
+| `MAIN` | the main checkout, the first line of `git worktree list` |
 | `REL` | the release worktree, `$MAIN/.claude/worktrees/rel-<digits of VERSION>`, e.g. `rel-030` for 0.3.0 |
 | `PR` | the pull request number, known after step 5 |
 | `RUN_ID` | a workflow run id, read from `gh run list` |
@@ -47,7 +47,7 @@ every call that uses them:
 
 ```bash
 REPO=fedcal/foundry; VERSION=X.Y.Z; TAG="v$VERSION"; PAGES_URL=https://fedcal.github.io/foundry
-MAIN=/Users/federicocalo/Desktop/prj/foundry; REL="$MAIN/.claude/worktrees/rel-XYZ"
+MAIN=$(git worktree list --porcelain | sed -n '1s/^worktree //p'); REL="$MAIN/.claude/worktrees/rel-XYZ"
 ```
 
 (`X.Y.Z` and `rel-XYZ` are the two values to type; everything else is fixed.)
