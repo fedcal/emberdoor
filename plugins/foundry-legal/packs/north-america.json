@@ -200,7 +200,7 @@
         "checkedOn": "2026-12-24"
       }
     ],
-    "verificationRequired": "Automated technical assessment. Not legal advice. US privacy law is a moving patchwork: new state statutes take effect on a rolling basis, applicability thresholds differ by state and are frequently amended, and agency rulemaking changes obligations without changing the statute. lastReviewed is null: the pack as a whole carries no review date. Where a source note names a control, software read the sections listed there on that entry's checkedOn date; the other controls were not read again. A control flagged unverifiedCitation cites at least one text that was not opened, and a step names it. A duty that a control dates later is not due before that date, and its absence is not a gap until then; the control's other duties apply now. None of this is legal advice. Confirm every control against the current official text and have qualified US and Canadian counsel confirm anything consequential."
+    "verificationRequired": "Automated technical assessment. Not legal advice. US privacy law is a moving patchwork: new state statutes take effect on a rolling basis, applicability thresholds differ by state and are frequently amended, and agency rulemaking changes obligations without changing the statute. lastReviewed is null: the pack as a whole carries no review date. Where a source note names a control, software read the sections listed there on that entry's checkedOn date; the other controls were not read again. A control flagged unverifiedCitation cites at least one text that was not opened, and a step names it. A duty that a control dates later is not due before that date, and its absence is not a gap until then; this does not change the control's other duties. None of this is legal advice. Confirm every control against the current official text and have qualified US and Canadian counsel confirm anything consequential."
   },
   "controls": [
     {
@@ -301,7 +301,7 @@
       "evidenceHints": [
         "doc: which state laws the organisation has determined apply, on what threshold analysis and with which exemptions",
         "code: whether the rights implementation includes an appeal path where the state requires one",
-        "doc: for Connecticut, the scope in force since 1 July 2026, which also covers anyone who processes sensitive data or offers personal data for sale, whatever the number of people",
+        "doc: for Connecticut, the scope in force since 1 July 2026, which also covers anyone who processes sensitive data of consumers (residents of the state, outside a job or business context), other than only to complete a payment, or offers their personal data for sale, whatever the number of people and subject to the exemptions of § 42-517",
         "code: for Utah, a notice and an opt-out before sensitive data is processed",
         "doc: data protection assessments for targeted advertising, sale, profiling and sensitive data",
         "ask: have the Oregon text, which was not opened, and the Colorado text, of which only the bill summary was read, been checked"
@@ -744,7 +744,7 @@
       },
       "evidenceHints": [
         "doc: the published accessibility plan and feedback process, where the entity is federally regulated; private entities averaging fewer than 10 employees are exempt",
-        "ask: which federal date applies — 5 December 2027 for the web pages and accessibility statement of the federal public sector, and for staff training there and in private entities with 100 or more employees; 5 December 2028 for the web pages of private entities with 100 or more employees, and for new mobile apps and documents of the federal public sector and of private entities with 500 or more",
+        "ask: which federal date applies — 5 December 2027 for the accessibility statement of the federal public sector and its web pages created or updated from then on, and for staff training there and in private entities with 100 or more employees; 5 December 2028 for web pages created or updated from then on by private entities with 100 or more employees, for new mobile apps and documents of the federal public sector and of private entities with 500 or more, and for the accessibility statement of those private entities; broadcasting, telecommunications and transport providers are outside the rules on public web pages, apps and documents, and some transport providers also outside those on staff web pages and training",
         "cmd: audit result against the WCAG level referenced by the applicable provincial regime",
         "doc: whether the organisation meets the employee-count or sector trigger in the applicable province",
         "ask: has the consolidated federal text been checked; it was not opened, only the two Gazette publications were"

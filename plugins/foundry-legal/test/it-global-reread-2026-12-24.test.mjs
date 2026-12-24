@@ -26,7 +26,7 @@ const REQUIREMENT = {
   'it-agid-interoperability': [/Art\. 2\(2\)/, /should use/, /private parties/, /already active may stay in use \(Art\. 50-ter\(7\)\)/],
   'it-public-procurement-documentation': [/Art\. 91/, /Law 136\/2010 Art\. 3/, /contracting authority's task \(Art\. 115, 116\)/],
   'it-agid-cloud-qualification': [/ordinary, critical or strategic/, /private providers are qualified \(Art\. 17\)/, /public ones.*Art\. 15/, /in the EU.*documented exceptions/],
-  'it-nis2-transposition': [/24 hours.*72 hours.*one month/, /1 January 2027.*31 July 2027/, /^Essential and important entities register with ACN/, /Art\. 3\(14\).*Art\. 32\(3\).*exempt from these measures and reports, not from registration/, /Art\. 3\(15\) are outside the decree/, /not a gap; registration is already due/],
+  'it-nis2-transposition': [/24 hours.*72 hours.*one month/, /1 January 2027.*31 July 2027/, /^Essential and important entities register with ACN/, /Art\. 3\(14\).*Art\. 32\(3\).*exempt from these measures and reports, not from registration/, /Art\. 3\(15\) are outside the decree/, /registration does not wait for those dates.*between 1 January and 28 February each year \(Art\. 7\(1\)\)/],
   'it-digital-preservation': [/person responsible for preservation/, /outside preservation service is optional/, /private parties \(CAD Art\. 2\(3\)\)/],
   'gbl-asvs-authn-session': [/From Level 2.*6\.3\.3.*11\.4\.2.*7\.3/],
   'gbl-asvs-access-control': [/explicit permission/, /trusted service layer, not by client-side code \(8\.3\.1\)/],
@@ -75,7 +75,8 @@ test('each control names the article, chapter or document, and a source of that 
 
 test('limits that a reader needs while collecting evidence stand in the steps', () => {
   assert.match(hints('it-nis2-transposition'), /2024\/2690/);
-  assert.match(hints('it-nis2-transposition'), /before NIS2; its earlier measures stay due \(determination 379907\/2025, Art\. 5 and 6\)/);
+  assert.match(hints('it-nis2-transposition'), /Legislative Decree 65\/2018.*1% of national users or one million.*already adopted for those systems.*\(determination 379907\/2025, Art\. 1, 5 and 6\)/);
+  assert.doesNotMatch(control('gbl-iso27701-minimisation').instrument, /limitation|minimisation/, 'a name that reads like a clause of a text not read');
   assert.match(hints('it-agid-cloud-qualification'), /30 June 2026/);
   assert.match(hints('it-agid-interoperability'), /Art\. 50-ter\(2-bis\)/);
   assert.match(hints('it-public-procurement-documentation'), /EUR 40,000/);
@@ -105,7 +106,7 @@ test('the flag stays only on the two controls whose cited text was not opened', 
 });
 
 test('a later date holds back only the duty that carries it', () => {
-  assert.match(it.pack.verificationRequired, /A duty that a control dates later is not due before that date.*the control's other duties apply now\./);
+  assert.match(it.pack.verificationRequired, /A duty that a control dates later is not due before that date.*this does not change the control's other duties\./);
 });
 
 test('the packs claim a reading by software and nothing more', () => {

@@ -92,14 +92,14 @@ test('the predicates follow the party the text binds', () => {
 });
 
 test('limits that a reader needs while collecting evidence stand in the steps', () => {
-  assert.match(hints('na-state-privacy-patchwork'), /Connecticut.*since 1 July 2026.*sensitive data/);
-  assert.match(hints('ca-accessibility'), /5 December 2027.*staff training there and in private entities with 100 or more employees; 5 December 2028/);
+  assert.match(hints('na-state-privacy-patchwork'), /Connecticut.*since 1 July 2026.*sensitive data of consumers \(residents of the state.*only to complete a payment.*§ 42-517/);
+  assert.match(hints('ca-accessibility'), /5 December 2027.*staff training there and in private entities with 100 or more employees; 5 December 2028.*accessibility statement of those private entities; broadcasting, telecommunications and transport providers are outside/);
   assert.match(hints('jp-appi-third-party-and-transfers'), /for a recipient abroad.*Art\. 28\(1\)/);
   for (const id of ['in-dpdp-fiduciary-duties', 'in-dpdp-children']) assert.match(control(id).instrument, /S\.O\. 5458\(E\) of 5 October 2026/, id);
 });
 
 test('a later date holds back only the duty that carries it', () => {
-  for (const { pack } of [na, uk]) assert.match(pack.verificationRequired, /A duty that a control dates later is not due before that date.*the control's other duties apply now\./);
+  for (const { pack } of [na, uk]) assert.match(pack.verificationRequired, /A duty that a control dates later is not due before that date.*this does not change the control's other duties\./);
 });
 
 test('texts read in Portuguese, Japanese and Chinese say that the English words are ours', () => {

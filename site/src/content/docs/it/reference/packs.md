@@ -94,7 +94,7 @@ Controlli per severità: critical 4, high 21, medium 14, low 1. Temi: `accessibi
 | `gbl-iso27001-a8-25-sdlc` | security | medium | ISO/IEC 27001:2022 Annex A 8.25, A 8.26 and A 8.28 (Secure development life cycle, application security requirements, secure coding) | sempre |
 | `gbl-iso27001-a8-31-envsep` | security | high | ISO/IEC 27001:2022 Annex A 8.31 and A 8.32 (Separation of environments, change management) | sempre |
 | `gbl-iso27701-role` | privacy | medium | ISO/IEC 27701:2025 (Privacy information management systems — requirements and guidance) | tutti di `data.personal` |
-| `gbl-iso27701-minimisation` | privacy | medium | ISO/IEC 27701:2025 — collection limitation and data minimisation | tutti di `data.personal` |
+| `gbl-iso27701-minimisation` | privacy | medium | ISO/IEC 27701:2025 (Privacy information management systems — requirements and guidance) | tutti di `data.personal` |
 | `gbl-soc2-cc-governance` | governance | medium | SOC 2 Trust Services Criteria — Common Criteria (control environment, risk assessment, monitoring) | almeno uno di `deployment.saas`, `org.processor`, `users.business` |
 | `gbl-soc2-cc6-logical-access` | security | high | SOC 2 Trust Services Criteria — logical and physical access controls | almeno uno di `deployment.saas`, `org.processor`, `users.business` |
 | `gbl-soc2-availability` | resilience | medium | SOC 2 Trust Services Criteria — Availability | almeno uno di `deployment.saas` |
