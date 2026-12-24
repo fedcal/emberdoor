@@ -1,6 +1,6 @@
 ---
 title: Controllare un progetto Node.js e TypeScript
-description: Esegui il pacchetto di stack per Node.js e TypeScript con gli strumenti che il progetto ha già, e leggi che cosa è stato trovato, che cosa non si è potuto misurare e che cosa resta a chi legge.
+description: Esegui il pacchetto Node.js e TypeScript con gli strumenti che il progetto ha già, e leggi che cosa è stato trovato e che cosa non si è potuto misurare.
 sidebar:
   order: 5
 last_reviewed: "2026-12-24"
