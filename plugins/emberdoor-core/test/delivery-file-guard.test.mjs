@@ -70,6 +70,24 @@ describe('a write to the tenant file is asked', () => {
     ask(outcome(await runShell(dir, `echo x > .github/workflows/new.yml; echo x > ${FILE}`)), 'two files');
   });
 
+  test('a file that cannot be told, in a command that holds the name of the tenant file, is asked, override or not', async () => {
+    const held = [`F=${FILE}; echo x > "$(echo "$F" | cat)"`, `F=.github/workflows/new.yml; G=${FILE}; echo x > "$(echo "$F" "$G" | cut -d' ' -f2)"`,
+      `echo x > .github/workflows/new.yml; F=${FILE}; echo x > "$(echo "$F" | cat)"`];
+    for (const overrides of [[], [overrideFor('protected-path')]]) {
+      const dir = root({ overrides });
+      for (const command of held) {
+        const o = outcome(await runShell(dir, command));
+        assert.deepEqual([o.decision, o.rule], ['ask', 'protected-path'], `${command}: ${JSON.stringify(o)}`);
+        assert.ok(o.reason.includes(FILE), o.reason);
+        const skill = outcome(await runShell(dir, command, { event: 'PreSkillShellCommand' }));
+        assert.equal(skill.decision, 'deny', command);
+        assert.doesNotMatch(skill.reason, /overrides\.json/);
+      }
+    }
+    const covered = root({ overrides: [overrideFor('protected-path')] });
+    assert.equal(outcome(await runShell(covered, 'F=.github/workflows/new.yml; echo x > "$(echo "$F" | cat)"')).decision, 'none');
+  });
+
   test('the reason offers no override for this file', async () => {
     const o = outcome(await runShell(root(), SHELL_WRITES[0][1], { event: 'PreSkillShellCommand' }));
     assert.equal(o.decision, 'deny', 'a command a skill injects cannot be asked');

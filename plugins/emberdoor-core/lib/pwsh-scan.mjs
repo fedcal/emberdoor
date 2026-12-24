@@ -28,6 +28,8 @@
  *
  * Node standard library only. Nothing here reads the disk or the environment.
  */
+import { step } from './judge-budget.mjs';
+
 
 const SMART_SINGLE = '‘’‚‛';
 const SMART_DOUBLE = '“”„';
@@ -109,6 +111,7 @@ function hereString(src, at, q) {
  * `ok` is false when a quote, here-string or subexpression is not closed.
  */
 export function scanPwsh(src, { smartQuotes = true } = {}) {
+  step(src.length);
   const q = quoteKinds(smartQuotes);
   const statements = [];
   const strings = [];

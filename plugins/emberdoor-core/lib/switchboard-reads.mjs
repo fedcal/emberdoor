@@ -19,6 +19,7 @@
  * the switchboard are not judged here. Linear in the command's length; reads nothing from disk.
  * Node standard library only.
  */
+import { step } from './judge-budget.mjs';
 import path from 'node:path';
 
 import { foldName } from './fold-name.mjs';
@@ -26,7 +27,7 @@ import { scan } from './heredoc-data.mjs';
 import { readsByOptions } from './run-options.mjs';
 import { withoutComments, withoutPwshComments } from './shell-comments.mjs';
 import { isOtherProgram, nameStaysPut, otherLanguage } from './switchboard-carry.mjs';
-import { STATE_DIRS, SUBST, expandBraces, isSwitchboardPath, namesSwitchboard, toPosix, withSubst } from './switchboard-write.mjs';
+import { STATE_DIRS, SUBST, expandBraces, isSwitchboardPath, namesSwitchboard, openedExpansions, toPosix, withSubst } from './switchboard-write.mjs';
 
 /* ------------------------------------------------------------------ naming it */
 
@@ -59,6 +60,7 @@ const inSomeFolder = (text) => [text, text.replace(/\$\([^()]*\)|`[^`]*`/g, '$X'
 export function mentionsSwitchboard(typed, cwd = '') {
   const text = String(typed).replace(PROPERTY, ' ');
   const from = toPosix(cwd);
+  step(text.length);
   if (IN_STATE_DIR.test(foldName(from)) && text.split(PIECES).some((w) => w && !/^[-/]/.test(w) && isSwitchboardPath(path.posix.normalize(`${from}/${withSubst(w)}`)))) return true;
   const bare = text.replace(/\\\r?\n|\0/g, '').replace(/\$?['"]/g, '');
   const forms = new Set([text, bare,
@@ -68,7 +70,7 @@ export function mentionsSwitchboard(typed, cwd = '') {
     ...[...bare.matchAll(JOINED)].map((m) => bare.slice(m.index + 1, m.index + LONGEST_NAME)),
     ...[...bare.matchAll(/(?:^|[\s;|&()])\w+=([^\s;|&<>()]*[^\s;|&<>()*?\]}/])(?=[\s;|&<>()]|$)/g)].map((m) => `${m[1]}${SUBST}`), // the start of a longer name
   ]);
-  return comesBack(foldName(bare)) || inSomeFolder(bare) || [...forms].some((t) => namesSwitchboard(t)
+  return comesBack(foldName(bare)) || inSomeFolder(bare) || inSomeFolder(openedExpansions(bare)) || [...forms].some((t) => namesSwitchboard(t)
     || t.split(PIECES).some((w) => DOT_PATTERN.test(w) && !w.includes('$') && isSwitchboardPath(w)));
 }
 
@@ -220,6 +222,7 @@ const HOLDS_FOLDER = new RegExp(DIR);
 const LISTS_REFS = /^(?:for-each-ref|rev-list|rev-parse|merge-tree)$/;
 /** `$(git for-each-ref …)`, `$(mktemp -d)`, `$(pwd)`: names of branches or a folder, never an option. */
 function givesPlainNames(id, commands) {
+  step(commands.length);
   const inner = commands.filter((c) => c.inside === id);
   return inner.length > 0 && inner.every(({ words: [first, second] }, i) => first?.plain && (/^(?:mktemp|pwd)$/.test(first.text)
     || (first.text === 'git' && second?.plain && LISTS_REFS.test(second.text)) || (i > 0 && /^(?:grep|sort|uniq|head|tail)$/.test(first.text))));
@@ -269,6 +272,7 @@ const bodyRuns = (body) => /[$`]/.test(body.replace(/\\[$`\\]/g, '').replace(/\$
 
 /** `command cat`, `timeout 5 cat`, `… | xargs -n1 cat`, `npx prettier`: the program that reads is the next one. */
 function withoutPrefix(words) {
+  step(words.length);
   const texts = words.map((w) => w.text);
   if (!words[0]?.plain) return words;
   if (texts[0] === 'command' && !/^-/.test(texts[1] ?? '-')) return withoutPrefix(words.slice(1));
@@ -284,6 +288,7 @@ function withoutPrefix(words) {
 
 /** Does the command, as scan() gives it, only read? `moved`: it may run in the folder or below it. */
 function onlyReads({ words, targets, heredocs }, moved) {
+  step(words.length + targets.length);
   if (!targets.every(targetReads)) return false;
   if (moved && targets.some((t) => landsOnIt(t.text))) return false;
   if (heredocs.some((h) => !h.quoted && bodyRuns(h.body))) return false;
@@ -306,7 +311,8 @@ function onlyReads({ words, targets, heredocs }, moved) {
   if (name === 'for') return args.length >= 2 && args[1].text === 'in' && /^[a-z]\w*$/.test(args[0].text) && args[0].plain && !SPECIAL_NAME.test(args[0].text);
   if (READERS.has(name) || readsByOptions(own)) return true;
   // A number format, `-v` and the number tests evaluate a word as arithmetic, which can run a command.
-  if (name === 'printf') return args.length > 0 && !mayBeOption(args[0]) && !/^-|%(?![sb%])/.test(args[0].text);
+  if (name === 'printf') return args.length > 0 && !mayBeOption(args[0]) && !/^-|%(?![sb%])/.test(args[0].text)
+    && !(/[$`]/.test(args[0].text) && args.slice(1).some((a) => a.text.includes('[') && /\$\(|`/.test(a.text)));
   if (/^(?:test|\[\[?)$/.test(name)) return (name === 'test' || args.findIndex((a) => a.plain && /^\]\]?$/.test(a.text)) === args.length - 1) && args.every((a) => !a.text.includes('[') && (!/^-/.test(a.text) || /^-[defhLnrswxz]$/.test(a.text)));
   const proof = PROOFS.get(name);
   if (!proof) return false;
@@ -361,7 +367,7 @@ function codeNames(code) {
 }
 
 /** `node -e '…'`: the text after `-e` is a program too, and lib/switchboard-write.mjs judges it as well. */
-const isCode = (words, i) => i > 1 && /^-(?:[cep]|-eval|-print)$/.test(words[i - 1].text) && words.slice(0, i - 1).some(isOtherProgram);
+const isCode = (words, i) => i > 1 && /^-(?:[cep]|-eval|-print)$/.test(words[i - 1].text) && (step(i) ?? true) && words.slice(0, i - 1).some(isOtherProgram);
 
 /** The second proof (lib/switchboard-carry.mjs). Something must hold the name in one piece. */
 function nameStays(commands, { moved, cwd, typed }) {
@@ -377,7 +383,7 @@ function nameStays(commands, { moved, cwd, typed }) {
   const below = commands.some((c) => c.words.some((w, i) => c.words[i - 1]?.text === 'cd' && IN_STATE_DIR.test(foldName(w.text))));
   const content = holding.every((c) => PRINTS_CONTENT.has(c.words[0]?.text));
   // Only in the text of another program.
-  if (!holding.length && (code.size || !mentionsSwitchboard(typed, cwd))) return !mentionsSwitchboard([...code].reduce((all, w) => all.replace(w.text, ''), typed), cwd);
+  if (!holding.length && (code.size || !mentionsSwitchboard(typed, cwd))) return !mentionsSwitchboard([...code].reduce((all, w) => step(all.length) ?? all.replace(w.text, ''), typed), cwd);
   return holding.length > 0 && nameStaysPut(commands, {
     names,
     bodyNames,
@@ -403,6 +409,6 @@ export function namesWithoutProof(command, { pwsh = false, text = command, cwd =
   if (!ok) return true;
   const commands = withKnownPaths(found);
   const moved = IN_STATE_DIR.test(foldName(toPosix(cwd))) || commands.some((c) => c.words.some((w) => w.text === 'cd'));
-  const typed = heredocs.reduceRight((all, h) => all.slice(0, h.bodyStart) + all.slice(h.bodyEnd), bare);
+  const typed = heredocs.reduceRight((all, h) => step(all.length) ?? all.slice(0, h.bodyStart) + all.slice(h.bodyEnd), bare);
   return !commands.every((c) => onlyReads(c, moved)) && !nameStays(commands, { moved, cwd, typed });
 }

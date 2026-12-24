@@ -10,6 +10,8 @@
  * it is told to, which is the command as typed. PowerShell: `#` and `<# … #>`, backtick escapes, doubled
  * quotes and here-strings. Linear in the command's length. Node standard library only.
  */
+import { step } from './judge-budget.mjs';
+
 const HEREDOC = /<<(-?)[ \t]*((?:'[^'\n]*'|"[^"\n]*"|\\.|[^\s;&|<>()'"\\])+)/y;
 const AFTER_WHAT = /[\s;|&()<>]/;
 
@@ -33,6 +35,7 @@ const endOfLine = (cmd, from) => { const nl = cmd.indexOf('\n', from); return nl
 /** The command without its comments, and whether a quote is still open at its end. */
 export function withoutComments(command) {
   const cmd = String(command);
+  step(cmd.length);
   if (!/[#'"`]/.test(cmd)) return { text: cmd, open: false };
   const stack = []; // `'`, `"`, `$'`, '`', `(` or `{` (of `${`)
   const kept = [];
@@ -48,7 +51,7 @@ export function withoutComments(command) {
     if (ch === '\\') { i += 2; wordStart = false; continue; }
     if (top === "$'") { if (ch === "'") stack.pop(); i += 1; continue; }
     if (ch === '"') { if (top === '"') stack.pop(); else stack.push('"'); i += 1; wordStart = false; continue; }
-    if (ch === '`') { if (stack.includes('`')) { while (stack.pop() !== '`'); wordStart = false; } else { stack.push('`'); wordStart = true; } i += 1; continue; }
+    if (ch === '`') { step(stack.length); if (stack.includes('`')) { while (stack.pop() !== '`'); wordStart = false; } else { stack.push('`'); wordStart = true; } i += 1; continue; }
     if (ch === '$' && (cmd[i + 1] === '(' || cmd[i + 1] === '{')) { stack.push(cmd[i + 1]); wordStart = cmd[i + 1] === '('; i += 2; continue; }
     if (top === '"') { i += 1; continue; }
     if (ch === '$' && cmd[i + 1] === "'") { stack.push("$'"); wordStart = false; i += 2; continue; }
@@ -80,6 +83,7 @@ const DOUBLE = /["\u201c-\u201e]/;
 /** The same for PowerShell. A typographic quote counts as a quote, as PowerShell reads it. */
 export function withoutPwshComments(command) {
   const cmd = String(command);
+  step(cmd.length);
   if (!cmd.includes('#')) return { text: cmd, open: false };
   const kept = [];
   let from = 0;

@@ -47,6 +47,8 @@
  *
  * Linear in the command's length. Node standard library only; reads nothing from disk.
  */
+import { step } from './judge-budget.mjs';
+
 
 /**
  * `<<`, an optional `-`, then one plain delimiter word, quoted as a whole or not at all, and
@@ -116,6 +118,7 @@ const newCommand = () => ({ words: [], toFile: false, targets: [], given: [], re
  * Only for lib/switchboard-reads.mjs, whose question is what a command names, not where a body ends.
  */
 export function scan(cmd, { wide = false } = {}) {
+  step(cmd.length);
   const commands = [];
   const heredocs = [];
   const stack = []; // "'", '"', or { kind: '$(' | '(', command, word, awaiting }
@@ -145,6 +148,7 @@ export function scan(cmd, { wide = false } = {}) {
   };
   const endCommand = (after = '') => {
     endWord();
+    step(stack.length); // the innermost `$( … )` is looked for
     awaiting = null;
     const empty = !(command.words.length || command.toFile || command.heredocs.length);
     if (!empty) commands.push(Object.assign(command, { before, after, list, depth: stack.length, inside: stack.findLast((f) => f.kind && f.kind !== '(')?.id ?? 0, values: stack[stack.length - 1]?.kind === 'list' }));

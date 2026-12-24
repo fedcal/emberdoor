@@ -140,6 +140,10 @@ lockstep: one release number, one tag `vX.Y.Z`.
 - On Windows the search for a program knows a project by its state folder under either name.
 - A hook sets its exit code and ends by itself, after its whole answer is written, also when the reader is
   slow or the answer is long. The first ending counts: nothing after it adds a second decision.
+- The shell gate asks about a write whose file name is known only when the command runs, if the command
+  holds the name of a protected file. It judges what `find` deletes as what `rm` deletes.
+- The shell gate has one budget for each command. It refuses a command that is too large to judge, and says
+  how to split it.
 
 ## [0.3.5] — 2026-12-24
 
