@@ -73,8 +73,8 @@ function acceptedIn(r, c, e) {
 
 /**
  * Since when the release has been accepted everywhere, on tests that are still good; null while it is not.
- * A red run takes away the acceptance that rested on the pass before it, and what was approved after that
- * acceptance: both have to be said again after a new pass.
+ * A result that proves nothing takes away the acceptance that rested on the pass before it, and what was
+ * approved after that acceptance: both have to be said again after a new pass. A red run ends the release.
  */
 function acceptedSince(r, c) {
   const words = c.acceptance.map((e) => acceptedIn(r, c, e));
@@ -160,17 +160,30 @@ const RULES = {
 };
 
 /**
- * The named tests whose last run is red although one had passed before, on the digests of this release:
- * [{ code, environment, test, ref, at }]. Before production they hold the release; a release that is
- * live stays live in the record, because it is, and this is how a person gets to know.
+ * The named tests whose last run is no pass although one had passed before, on the digests of this release:
+ * [{ code, environment, test, ref, at }]. They hold a release that is on its way; one that is live stays
+ * live in the record, because it is, and this is how a person gets to know.
+ *   red-after-pass       the last run failed
+ *   unproven-after-pass  it could not be measured, ran no test, or skipped one
  */
-export function redAfterPass(release, tenant, cutAt) {
+export function problemsAfterPass(release, tenant, cutAt) {
   const places = tenant.environments.filter((e) => ['acceptance', 'production'].includes(e.role));
   return places.flatMap((e) => kindsIn(e).flatMap((kind) => {
     const all = resultsOf(release, e, kind, cutAt);
     const last = lastOf(all);
-    return failed(last) && all.some(passed) ? [{ code: 'red-after-pass', environment: e.id, test: kind, ref: last.ref, at: last.at }] : [];
+    if (!last || passed(last) || !all.some(passed)) return [];
+    return [{ code: failed(last) ? 'red-after-pass' : 'unproven-after-pass', environment: e.id, test: kind, ref: last.ref, at: last.at }];
   }));
+}
+
+/**
+ * A red run after the release entered acceptance. It ends the release with a step that names the run, and
+ * does not only make it wait: a wait leaves nothing in the record, so once the platform deleted the run,
+ * the pass before it would count again.
+ */
+function redIn(r, c) {
+  const red = c.acceptance.flatMap((e) => kindsIn(e).map((kind) => lastOf(resultsOf(r, e, kind, c.cutAt)))).find(failed);
+  return red ? step('rejected', ['test', red]) : null;
 }
 
 /** The states in which nothing of this release is in production yet, and all that lead to `live`. */
@@ -180,6 +193,6 @@ export const ON_ITS_WAY = Object.freeze([...BEFORE_PRODUCTION, 'deploying', 'ver
 export function nextRelease(state, release, ctx) {
   // The first step names the items, so the record can answer which release carries a task.
   if (state === null) return step('cut', ['release', release], ...release.items.map((key) => ['item', { ref: `item/${key}`, at: release.at }]));
-  const no = BEFORE_PRODUCTION.includes(state) ? refused(release, ctx) : null;
+  const no = BEFORE_PRODUCTION.includes(state) ? refused(release, ctx) ?? (state === 'cut' ? null : redIn(release, ctx)) : null;
   return no ?? RULES[state]?.(release, ctx) ?? null;
 }

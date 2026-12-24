@@ -212,13 +212,13 @@ stateDiagram-v2
   cut --> rejected: deploy or tests failed, or somebody rejects
   in_acceptance --> cut: displaced by a hotfix
   in_acceptance --> accepted: a named person accepts, on the platform or, when acceptance is manual, by a word that is only stated
-  in_acceptance --> rejected: somebody rejects
+  in_acceptance --> rejected: somebody rejects, or a test fails
   accepted --> awaiting_approval: rollback rehearsed, promotion allowed
-  accepted --> rejected: somebody rejects
+  accepted --> rejected: somebody rejects, or a test of acceptance fails
   awaiting_approval --> approval_expired: the platform's limit passed
   approval_expired --> awaiting_approval: started again, all checks repeated
-  approval_expired --> rejected: somebody rejects
-  awaiting_approval --> rejected: approval refused, or somebody rejects
+  approval_expired --> rejected: somebody rejects, or a test of acceptance fails
+  awaiting_approval --> rejected: approval refused, somebody rejects, or a test of acceptance fails
   awaiting_approval --> deploying: approved on the platform, or done by hand
   deploying --> verifying: new digest observed
   deploying --> rolling_back: failed, or old or mixed digests observed
@@ -238,9 +238,13 @@ stateDiagram-v2
   delivery file expects, and it is marked `stated`. It never opens production: `status` says so, and the promotion answers "evidence complete, acceptance not enforced" (REQ-DELIV-041).
 - **A no closes** from the cut until production is being changed, whenever it was given and whoever gave it. In the same second as a yes, it wins.
 - **Tested** means that every kind of test the environment names is there and passed: `functional` and `commands.verify`. One that names none never counts.
-- **The last result counts.** A red run after a pass, on the same digests and of a kind the environment names, takes the pass away, and with it the acceptance and
-  the approval that rested on it. The release waits where it is; after a new pass both are given again. Once it is deployed only the tests have to be good again. A release that is
-  already `live` stays `live`, because it is, and the red run is reported as a problem. A task that was `mergeable` goes back.
+- **The last result counts.** A red run after a pass, on the same digests and of a kind the environment names, takes the pass away. Before production it ends the release:
+  a step `rejected` names the run. Only waiting would leave nothing in the record, and once the platform deleted the run the old pass would count again. The way out is a new release.
+  A task that was `mergeable` goes back.
+- **Once production is being changed, a red run of acceptance holds the release** before `live` until there is a new pass, and is reported as a problem. It does not roll production back.
+  A release that is already `live` stays `live`, because it is, and the red run is reported at every run. In both cases no step names it: deleted later, it leaves no trace.
+- **A last result that proves nothing** (skipped, or not measured) holds the release where it is and is reported as a problem. After a new pass the acceptance and the approval are given again;
+  once it is deployed only the tests have to be good again.
 - **A recorded step counts only while the platforms give it again,** with its accounts, verdicts and digests. One step that differs stops the run.
 - **Each step is judged with the delivery file of the commit it names,** so a later change of the file stops no record. Only commits that the default branch itself went
   through count, by first parent: a file that was only on another branch never judges. A step may not name an older file than the step before.

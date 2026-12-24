@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { replay } from '../lib/advance.mjs';
 import { reconcile } from '../lib/reconcile.mjs';
 import { renderReconcile } from '../lib/render.mjs';
-import { redAfterPass } from '../lib/release-rules.mjs';
+import { problemsAfterPass } from '../lib/release-rules.mjs';
 import { cleanTemps, tenant } from './fixtures/project.mjs';
 import { platform } from './fixtures/platform.mjs';
 import { PASSING, at, digestsOf, person, releaseFacts, taskFacts } from './fixtures/history.mjs';
@@ -27,32 +27,38 @@ const again = (f) => {
   f.tests.push(run(290, 'pass', { kind: 'verify', environment: 'production' }));
 };
 
-describe('a release waits where it is while the last run of a named kind is red', () => {
-  // The tests end at 105, the acceptance is at 120, the approval of production at 140, live at 185.
+const manual = tenant((t) => { t.environments[1].approval = 'platform'; t.environments[2].approval = 'manual'; });
+const expired = (f) => {
+  f.decisions[1] = yes(140, 'expired', 'production', '1002');
+  f.decisions.push(yes(150, 'requested', 'production', '1002'));
+  f.tests = f.tests.slice(0, 2);
+};
+/** The promotion rule answers only from 130 on, so the release is `accepted` for a while. */
+const slow = { ...PASSING, promotion: (r) => (r.tests.some((t) => t.at >= at(130)) ? { status: 'pass', ref: 'promotion/r-7', at: at(130) } : { status: 'could-not-measure' }) };
+
+// The tests end at 105, the acceptance is at 120, the approval of production at 140, live at 185.
+describe('a red run ends a release that is not in production yet, with a step that names it', () => {
   const orders = [
-    ['before the acceptance', 112, 'in_acceptance'],
-    ['between the acceptance and the approval of production', 125, 'awaiting_approval'],
-    ['in the second of the approval', 140, 'awaiting_approval'],
-    ['while production is being checked', 160, 'verifying'],
+    ['before the acceptance', 112, 'in_acceptance', () => {}],
+    ['in the second of the acceptance', 120, 'in_acceptance', () => {}],
+    ['before it was promoted', 125, 'accepted', () => {}, slow],
+    ['between the acceptance and the approval of production', 125, 'awaiting_approval', () => {}],
+    ['in the second of the approval', 140, 'awaiting_approval', () => {}],
+    ['after the approval expired', 145, 'approval_expired', expired],
+    ['before somebody deployed by hand', 125, 'awaiting_approval', (f) => { f.decisions.pop(); }, PASSING, manual],
   ];
-  for (const [when, n, state] of orders) {
+  for (const [when, n, from, edit, seams, t] of orders) {
     test(when, () => {
-      assert.equal(last((f) => { f.tests.push(run(n, 'fail')); }), state);
-      assert.equal(last((f) => { f.tests.push(run(n, 'fail', { kind: 'verify' })); }), state, 'the other named kind');
+      assert.notEqual(last(edit, seams, t), 'rejected', 'without the red run');
+      for (const kind of ['functional', 'verify']) {
+        const steps = replay({ kind: 'release', id: 'r-7', tenant: t ?? T, seams: seams ?? PASSING, facts: releaseFacts((f) => { edit(f); f.tests.push(run(n, 'fail', { kind })); }) });
+        assert.deepEqual([steps.at(-1).from, steps.at(-1).to, steps.at(-1).cause], [from, 'rejected', { kind: 'test', ref: `run/${1000 + n}` }], kind);
+      }
     });
   }
 
-  test('before it was promoted, and after the approval expired', () => {
-    const waiting = { ...PASSING, promotion: (r) => (r.tests.some((t) => t.at >= at(130)) ? { status: 'pass', ref: 'promotion/r-7', at: at(130) } : { status: 'could-not-measure' }) };
-    assert.equal(last((f) => { f.tests.push(run(125, 'fail'), run(130, 'pass', { kind: 'verify' })); }, waiting), 'accepted');
-    const expired = (f) => { f.decisions[1] = yes(140, 'expired', 'production', '1002'); f.decisions.push(yes(150, 'requested', 'production', '1002')); };
-    assert.equal(last((f) => { expired(f); f.tests = f.tests.slice(0, 2); }), 'awaiting_approval');
-    assert.equal(last((f) => { expired(f); f.tests = f.tests.slice(0, 2); f.tests.push(run(145, 'fail')); }), 'approval_expired');
-  });
-
-  test('done by hand, it does not count as deployed either', () => {
-    const manual = tenant((t) => { t.environments[1].approval = 'platform'; t.environments[2].approval = 'manual'; });
-    assert.equal(last((f) => { f.decisions.pop(); f.tests.push(run(125, 'fail')); }, PASSING, manual), 'awaiting_approval');
+  test('a new pass does not bring it back: that takes a new release', () => {
+    assert.equal(last((f) => { f.tests.push(run(125, 'fail'), run(126, 'pass')); }), 'rejected');
   });
 
   test('a red run of other digests, of another environment, or of a kind that nobody named takes nothing away', () => {
@@ -61,42 +67,74 @@ describe('a release waits where it is while the last run of a named kind is red'
     }
   });
 
-  test('a result that is not a pass, such as a skipped test, takes it away too', () => {
-    assert.equal(last((f) => { f.tests.push(run(112, 'pass', { skipped: 1 })); }), 'in_acceptance');
+  test('once it was seen, deleting the red run does not bring the old pass back', async () => {
+    p = await platform({ releases: { 'r-7': releaseFacts((f) => { f.tests.push(run(125, 'fail')); }) } });
+    const root = p.clone();
+    assert.equal((await reconcile(p.ctx(root), { release: 'r-7' })).subjects[0].state, 'rejected');
+    const before = p.record();
+    p.state.releases['r-7'] = releaseFacts();
+    const r = await reconcile(p.ctx(root), { release: 'r-7' });
+    assert.deepEqual([r.exitCode, r.subjects[0].state, r.subjects[0].added], [2, 'rejected', []]);
+    assert.match(r.subjects[0].reason, /run\/1125/);
+    assert.deepEqual(p.record(), before);
   });
 });
 
-describe('a new pass after the red run', () => {
-  test('counts, and the words given before it do not: they have to be said again', () => {
-    const green = (f) => { f.tests.push(run(125, 'fail'), run(200, 'pass')); again(f); };
-    assert.equal(last(green), 'awaiting_approval');
-    const accepted = (f) => { green(f); f.decisions.push(yes(210, 'accepted', 'acceptance', '1001')); };
-    assert.equal(last(accepted), 'awaiting_approval', 'the approval was given while the tests were red');
-    const both = (f) => { accepted(f); f.decisions.push(yes(220, 'approved', 'production', '1002')); };
-    assert.equal(last(both), 'live');
-    assert.equal(last((f) => { both(f); f.tests.push(run(230, 'fail')); }), 'verifying');
+describe('a release that is being checked in production does not go on to live while the last run is red', () => {
+  test('it waits, and a new pass lets it go on', () => {
+    assert.equal(last((f) => { f.tests.push(run(160, 'fail')); }), 'verifying');
+    assert.equal(last((f) => { f.tests.push(run(160, 'fail'), run(170, 'pass')); }), 'live');
+  });
+});
+
+describe('a last result that proves nothing, such as one with a skipped test', () => {
+  const nothing = (n) => run(n, 'pass', { skipped: 1 });
+
+  test('makes the release wait where it is', () => {
+    assert.equal(last((f) => { f.tests.push(nothing(112)); }), 'in_acceptance');
+    assert.equal(last((f) => { f.tests.push(nothing(125), run(130, 'could-not-measure', { kind: 'verify' })); }, slow), 'accepted');
+    assert.equal(last((f) => { f.tests.push(nothing(125)); }), 'awaiting_approval');
+    assert.equal(last((f) => { f.decisions.pop(); f.tests.push(nothing(125)); }, PASSING, manual), 'awaiting_approval', 'done by hand');
+    assert.equal(last((f) => { expired(f); f.tests.push(nothing(145)); }), 'approval_expired');
+    assert.equal(last((f) => { f.tests.push(nothing(160)); }), 'verifying');
   });
 
-  test('an acceptance between the red run and the new pass is about tests that were red', () => {
-    const facts = (n) => (f) => { f.decisions[0] = yes(n, 'accepted', 'acceptance', '1001'); f.tests.push(run(112, 'fail'), run(130, 'pass')); };
+  test('after a new pass, the words given before it have to be said again', () => {
+    const green = (f) => { f.tests.push(nothing(125), run(200, 'pass')); again(f); };
+    assert.equal(last(green), 'awaiting_approval');
+    const accepted = (f) => { green(f); f.decisions.push(yes(210, 'accepted', 'acceptance', '1001')); };
+    assert.equal(last(accepted), 'awaiting_approval', 'the approval was given while nothing was proven');
+    assert.equal(last((f) => { accepted(f); f.decisions.push(yes(220, 'approved', 'production', '1002')); }), 'live');
+  });
+
+  test('an acceptance between it and the new pass is about tests that proved nothing', () => {
+    const facts = (n) => (f) => { f.decisions[0] = yes(n, 'accepted', 'acceptance', '1001'); f.tests.push(nothing(112), run(130, 'pass')); };
     assert.equal(last(facts(120)), 'in_acceptance');
     assert.equal(last(facts(131)), 'live');
   });
 
-  test('a second pass with no red run between them changes nothing', () => {
+  test('a deployment by hand before the new acceptance does not count', () => {
+    const facts = (f) => { f.decisions.pop(); f.tests.push(nothing(125), run(155, 'pass')); f.decisions.push(yes(160, 'accepted', 'acceptance', '1001')); };
+    assert.equal(last(facts, PASSING, manual), 'awaiting_approval');
+    assert.equal(last((f) => { facts(f); again(f); }, PASSING, manual), 'live');
+  });
+
+  test('a second pass with nothing between them changes nothing', () => {
     assert.equal(last((f) => { f.tests.push(run(130, 'pass')); }), 'live');
   });
 });
 
 describe('it is shown as a problem', () => {
   const release = { release: 'r-7' };
-  const about = (edit) => redAfterPass(releaseFacts(edit), T, at(90));
+  const about = (edit) => problemsAfterPass(releaseFacts(edit), T, at(90));
 
   test('which test, where and when; none when the last run is good, or when nothing had passed before', () => {
     const problem = { code: 'red-after-pass', environment: 'acceptance', test: 'functional', ref: 'run/1200', at: at(200) };
     assert.deepEqual(about((f) => { f.tests.push(run(200, 'fail')); }), [problem]);
     assert.deepEqual(about((f) => { f.tests.push(run(200, 'fail', { kind: 'verify', environment: 'production' })); }), [{ ...problem, environment: 'production', test: 'verify' }]);
     assert.deepEqual(about((f) => { f.tests.push(run(200, 'fail'), run(201, 'pass')); }), []);
+    assert.deepEqual(about((f) => { f.tests.push(run(200, 'pass', { skipped: 1 })); }), [{ ...problem, code: 'unproven-after-pass' }]);
+    assert.deepEqual(about((f) => { f.tests.push(run(200, 'could-not-measure')); }), [{ ...problem, code: 'unproven-after-pass' }]);
     assert.deepEqual(about((f) => { f.tests[1].status = 'fail'; }), []);
     assert.deepEqual(about(() => {}), []);
   });
@@ -115,10 +153,13 @@ describe('it is shown as a problem', () => {
     }
   });
 
-  test('a release on its way says it too, and waits', async () => {
-    p = await platform({ releases: { 'r-7': releaseFacts((f) => { f.tests.push(run(125, 'fail')); }) } });
-    const r = await reconcile(p.ctx(p.clone()), release);
-    assert.deepEqual([r.exitCode, r.subjects[0].state, r.subjects[0].problems.length], [1, 'awaiting_approval', 1]);
+  test('a release that waits says why, and one that has ended says nothing more', async () => {
+    for (const [test1, expected] of [[run(125, 'could-not-measure'), [1, 'awaiting_approval', 1]], [run(160, 'fail'), [1, 'verifying', 1]], [run(125, 'fail'), [0, 'rejected', 0]]]) {
+      p = await platform({ releases: { 'r-7': releaseFacts((f) => { f.tests.push(test1); }) } });
+      const r = await reconcile(p.ctx(p.clone()), release);
+      assert.deepEqual([r.exitCode, r.subjects[0].state, r.subjects[0].problems.length], expected);
+      await p.close();
+    }
   });
 });
 

@@ -122,9 +122,10 @@ GitHub lets only an app write a check, and the token of GitHub Actions counts as
 An acceptance that was only stated does not open production, and `status` says so. Nobody can tell from outside whether a person approved their own work:
 if that matters, let the platform forbid it.
 
-**When a test fails after it had passed.** The last run counts. The release waits, and after a new pass it has to be accepted and approved again. If it is already live it stays
-`live`, and `reconcile` reports the problem with exit code 1. With no task or release named, `reconcile` always looks at the release that went live last too.
-A red run that somebody deletes before `reconcile` saw it leaves no trace.
+**When a test fails after it had passed.** The last run counts. Before production the release becomes `rejected`, and you need a new one. While production is being changed,
+the release waits for a new pass. If it is already live it stays `live`. In these last two cases `reconcile` reports the problem with exit code 1.
+A run that skipped a test, or could not be measured, does not end the release: it waits, and after a new pass it has to be accepted and approved again. With no task or release named, `reconcile` always looks at the release that went live last too.
+A red run that somebody deletes before `reconcile` saw it leaves no trace, and neither does one that came after the deployment in production had started.
 
 **When you change the delivery file.** Each recorded step is judged with the file of the commit it names, so the old steps stay valid and only new ones follow the new file.
 Only commits of the default branch count. `reconcile` therefore needs the whole history: in GitHub Actions, set `fetch-depth: 0` for `actions/checkout`. A partial clone ends with exit code 2.

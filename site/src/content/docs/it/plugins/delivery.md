@@ -123,9 +123,10 @@ Su GitHub solo un'app può scrivere un controllo, e il token di GitHub Actions v
 Un'accettazione solo dichiarata non apre la produzione, e `status` lo dice. Dall'esterno non si può sapere se una persona ha approvato il proprio lavoro:
 se per te conta, fallo vietare dalla piattaforma.
 
-**Quando un test fallisce dopo essere passato.** Conta l'ultima esecuzione. Il rilascio aspetta, e dopo un nuovo esito positivo va accettato e approvato di nuovo. Se è già in produzione resta
-`live`, e `reconcile` segnala il problema con codice di uscita 1. Se non indichi un'attività o un rilascio, `reconcile` guarda sempre anche l'ultimo rilascio andato in produzione.
-Un'esecuzione fallita che qualcuno elimina prima che `reconcile` la veda non lascia traccia.
+**Quando un test fallisce dopo essere passato.** Conta l'ultima esecuzione. Prima della produzione il rilascio diventa `rejected` e ne serve uno nuovo. Mentre la produzione sta cambiando,
+il rilascio aspetta un nuovo esito positivo. Se è già in produzione resta `live`. In questi ultimi due casi `reconcile` segnala il problema con codice di uscita 1.
+Un'esecuzione che ha saltato un test, o che non si è potuta misurare, non chiude il rilascio: lo fa aspettare, e dopo un nuovo esito positivo va accettato e approvato di nuovo. Se non indichi un'attività o un rilascio, `reconcile` guarda sempre anche l'ultimo rilascio andato in produzione.
+Un'esecuzione fallita che qualcuno elimina prima che `reconcile` la veda non lascia traccia, e nemmeno una arrivata dopo l'inizio del rilascio in produzione.
 
 **Quando cambi il file della consegna.** Ogni passo registrato è giudicato con il file del commit che indica: i passi vecchi restano validi e solo quelli nuovi seguono il file nuovo.
 Contano solo i commit del branch predefinito. Per questo `reconcile` ha bisogno di tutta la storia: in GitHub Actions imposta `fetch-depth: 0` per `actions/checkout`. Un clone parziale termina con codice di uscita 2.

@@ -25,7 +25,7 @@ import { settle } from './settle.mjs';
 import { cannotPromote, decisionsIn, weakestOf } from './decisions.mjs';
 import { counting } from './history.mjs';
 import { pastFiles } from './past-files.mjs';
-import { ON_ITS_WAY, redAfterPass } from './release-rules.mjs';
+import { ON_ITS_WAY, problemsAfterPass } from './release-rules.mjs';
 
 const PUSHES = 5;
 const EXIT = { ok: 0, refused: 1, findings: 1, 'could-not-measure': 2, unsupported: 2 };
@@ -175,7 +175,7 @@ async function writeCheck(adapter, r) {
 function problemsOf(r, tenant) {
   const counted = counting(r.steps);
   if (r.kind !== 'release' || !r.facts || !(counted.at(-1)?.to === 'live' || ON_ITS_WAY.includes(counted.at(-1)?.to))) return [];
-  return redAfterPass(r.facts, tenant, counted.findLast((s) => s.to === 'cut')?.at ?? '');
+  return problemsAfterPass(r.facts, tenant, counted.findLast((s) => s.to === 'cut')?.at ?? '');
 }
 
 function shown(r, check, tenant) {

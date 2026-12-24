@@ -168,7 +168,7 @@ that has not ended and at the release that went live last.
 | `added[]` | `{ seq, from, to, at, cause }` | the steps this run wrote |
 | `enforcement`, `cannotPromote` | as in `status` | releases only |
 | `unconfirmed[]` | number | recorded steps that the platforms do not give again. Empty with `ok` |
-| `problems[]` | `{ code, environment, test, ref, at }` | `code` is `red-after-pass`: the last run of a named kind of test is red after one had passed, on the same digests. A release on its way waits; one that is live stays `live` |
+| `problems[]` | `{ code, environment, test, ref, at }` | a named kind of test had passed, and its last run on the same digests is no pass. `code` is `red-after-pass` when it failed, `unproven-after-pass` when it skipped a test, ran none or could not be measured. A release on its way waits; one that is live stays `live`. One that a red run ended before production is `rejected` and has no entry here |
 | `canReconcile` | `{ late[], upTo, keeps }` or null | when facts arrived after later steps were recorded: what a request in the delivery file would have to name. `late[]` is `{ ref, at }`, `keeps` is `{ seq, state }`: the state is computed again from there. Null when that is not what is wrong, or when no such set of facts was found |
 | `waitsFor` | object or null | above |
 | `check` | `written`, `unchanged`, `none`, `could-not-measure` | the check on the last commit |
