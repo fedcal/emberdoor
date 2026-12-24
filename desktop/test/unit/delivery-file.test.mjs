@@ -1,7 +1,8 @@
 import { after, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
-import { mkdir, mkdtemp, realpath, rm, symlink, writeFile } from 'node:fs/promises';
+import { constants, existsSync, readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { mkdir, mkdtemp, open, realpath, rm, symlink, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { createDelivery } from '../../src/computer/delivery-file.mjs';
@@ -56,6 +57,26 @@ test('only an address that is safe and seen whole can be opened, and only by an 
   for (const id of ['produzione', 'environment.collaudo', 'environment.nowhere', 'https://a.example', 'constructor', undefined]) assert.equal(addressIn(facts, id), null, String(id));
 });
 
+test('an address is shown as the one that opens, and marked when its letters can look like others', () => {
+  const read = (url) => { const { url: shown, unusual, opens } = change((f) => { f.environments[0].url = url; }).environments[2]; return [shown, unusual, opens]; };
+  assert.deepEqual(read('https://g\u0456thub.com/login'), ['https://xn--gthub-n2e.com/login', true, true]);
+  assert.deepEqual(read('https://xn--gthub-n2e.com'), ['https://xn--gthub-n2e.com', true, true]);
+  assert.deepEqual(read('https://github.com\\@evil.example/'), ['https://github.com/@evil.example/', false, true]);
+  assert.deepEqual(read('https://github.com%2eevil.example/'), ['https://github.com.evil.example/', false, true]);
+  assert.deepEqual(read('https://rooms.example.com'), ['https://rooms.example.com', false, true], 'an ordinary one stays as the team wrote it');
+  assert.deepEqual(read('not an address'), ['not an address', false, false]);
+  const facts = change((f) => { f.environments[0].url = 'https://g\u0456thub.com/login'; });
+  assert.equal(addressIn(facts, 'environment.produzione'), 'https://xn--gthub-n2e.com/login', 'what opens is what was shown');
+});
+
+test('a project cannot hold the app up with a very long name', () => {
+  const started = performance.now();
+  const facts = change((f) => { f.environments[0].label = 'eyJ-'.repeat(60_000); });
+  configFrom(facts);
+  environmentsOf(facts);
+  assert.ok(performance.now() - started < 200);
+});
+
 test('the pages of a platform exist only for a repository the app knows how to find', () => {
   const pages = (forge) => change((f) => { f.forge = forge; }).pages.length;
   assert.equal(pages({ provider: 'github', site: 'https://github.com/', repository: 'a/b' }), 2);
@@ -64,6 +85,7 @@ test('the pages of a platform exist only for a repository the app knows how to f
 
 test('the file is read only when it is a plain file inside the project', { skip: process.platform === 'win32' }, async () => {
   const { read } = createDelivery();
+  assert.equal((await read(path.join(os.tmpdir(), 'nowhere-at-all'))).state, 'gone', 'the folder itself is not there');
   const make = async (name) => { const project = path.join(root, name); await mkdir(path.join(project, '.foundry'), { recursive: true }); return [project, path.join(project, '.foundry', 'delivery.json')]; };
   const [plainOne, file] = await make('plain');
   assert.equal((await read(plainOne)).state, 'absent');
@@ -78,6 +100,13 @@ test('the file is read only when it is a plain file inside the project', { skip:
   const [folder, place] = await make('folder');
   await mkdir(place);
   assert.equal((await read(folder)).state, 'unreadable');
+  const [piped, pipe] = await make('piped');
+  execFileSync('mkfifo', [pipe]);
+  const answer = read(piped).then(({ state }) => state);
+  const first = await Promise.race([answer, new Promise((resolve) => { setTimeout(resolve, 2000, 'it waits for ever'); })]);
+  // Whoever waits to read it goes on, so that the test can end when it fails.
+  await (await open(pipe, constants.O_RDWR | constants.O_NONBLOCK)).close();
+  assert.equal(first, 'unreadable', 'a pipe, which would hold the app up');
 });
 
 test('an address is opened as it was shown, and not after another project is opened', async () => {

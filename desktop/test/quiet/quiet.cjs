@@ -4,14 +4,21 @@
  * Loaded before the app by the tests (`electron -r quiet.cjs <app>`): windows are drawn and never shown, so
  * nothing takes the keyboard, the Dock or the front from who is working on this computer. Never in the app.
  *
+ * On Linux a window that is not shown is drawn well until another page is opened in it. From then on it is drawn once
+ * or twice a second and hears of a click or a wheel two seconds late. A picture may never come. So where nobody can
+ * see the display (unseen.cjs) the window is shown for real.
+ *
  * Full screen and maximised would show a window too, so here they are only pretended: the window gets the size
  * of the screen and says it is so. What the system really does needs a shown window.
  */
 const { app, BrowserWindow, dialog, screen } = require('electron');
+const { isUnseen } = require('./unseen.cjs');
 
 app.commandLine.appendSwitch('disable-renderer-backgrounding');
 app.commandLine.appendSwitch('disable-backgrounding-occluded-windows');
 const nothing = () => {};
+const unseen = isUnseen();
+if (process.env.UNSEEN_DISPLAY && !unseen) console.error('UNSEEN_DISPLAY: somebody may see this display, so no window is shown');
 app.focus = nothing;
 app.show = nothing;
 if (app.dock) {
@@ -36,7 +43,7 @@ function pretend(window, part) {
 }
 
 Object.assign(BrowserWindow.prototype, {
-  show: nothing, showInactive: nothing, focus: nothing, moveTop: nothing, restore: nothing, minimize: nothing,
+  ...(unseen ? {} : { show: nothing, showInactive: nothing }), focus: nothing, moveTop: nothing, restore: nothing, minimize: nothing,
   setFullScreen(full) { if (full !== of(this).full) pretend(this, { full }); },
   isFullScreen() { return of(this).full; },
   maximize() { if (!of(this).large) pretend(this, { large: true }); },

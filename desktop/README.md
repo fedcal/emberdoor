@@ -56,7 +56,9 @@ as it is, then drives the same `app.asar` with the Electron it was built from.
 
 The end-to-end tests never take the keyboard, the Dock or the front from who is using the computer, and one of
 them checks it. `test/quiet` holds how. Full screen and maximised are pretended there; what only a shown window can
-prove is listed at the top of `test/shown/window.test.mjs`.
+prove is listed at the top of `test/shown/window.test.mjs`. On Linux a window that is not shown hears of everything two
+seconds late once its page has changed, so there the tests need a display that nobody sees: `env -u WAYLAND_DISPLAY UNSEEN_DISPLAY=1
+xvfb-run npm run test:e2e`. The variable shows nothing on any other display (`test/quiet/unseen.cjs`).
 
 ## Releases and updates
 
@@ -85,7 +87,7 @@ measured. How a release is made, withdrawn and signed: `.foundry/runbooks/deskto
 - **To keep data in another way:** a store with the port described in `src/services/records.mjs`, and one line in `test/unit/data-store.test.mjs`.
 - **To draw something about the window:** `platform.useWindowState()` gives the zoom and full screen, and `platform.changeWindow()` asks for another. `src/main/window.mjs` is the one place that changes them.
 - **To reach a host from the app itself**, never from a page: a session of its own, and the host in `resolverRules()` of `src/main/hardening.mjs`. Without it no name is found.
-- **To change what is stored:** raise the format and add a migration beside it, with a test that starts from the old file. A field or a platform added without a new format is safe too: an app that does not know it says so, and keeps the old file beside the one it saves (`.kept`).
+- **To change what is stored:** raise the format and add a migration beside it, with a test that starts from the old file. A field or a platform added without a new format is safe too: an app that does not know it says so, and keeps the old file beside the one it saves (`.kept`). It does the same when another program changed the file after the app read it.
 - **To read more of a project's delivery:** `src/core/delivery-file.mjs`, the only place that knows the format of `.foundry/delivery.json`.
 - **Before a release:** `FIRST_GOOD` in `src/core/foundry-version.mjs` is the version of the plugin that the app asks for. It has to be one that people can install.
 

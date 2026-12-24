@@ -54,6 +54,11 @@ test('a plugin that is off, or from another marketplace, is never started', asyn
   }
 });
 
+test('the result says when the checks were run, and one that did not run says no time', async () => {
+  assert.match((await setup().workbench.doctor('/project')).at, /^\d{4}-\d\d-\d\dT.*Z$/);
+  assert.equal((await setup({ node: 'v16.0.0' }).workbench.doctor('/project')).at, null);
+});
+
 test('the result says which folder was examined, and whether it is the one that is open', async () => {
   const examined = async (folder) => (await setup({ doctor: done(`  ok   .foundry state directory exists\n         ${folder}\n\nAll checks passed.\n`) }).workbench.doctor('/work/inside')).examined;
   assert.deepEqual(await examined('/work/.foundry'), { folder: '/work', here: false });

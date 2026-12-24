@@ -6,13 +6,9 @@
  * (branch work/delivery-cycle), this module is the one that changes.
  */
 import { emptyConfig, migrateConfig, validateConfig, withoutWrong } from '../core/config.mjs';
-import { createRecords } from './records.mjs';
+import { createRecords, losesFrom } from './records.mjs';
 
 const STATES = { absent: 'new', damaged: 'unreadable', newer: 'newer' };
-
-const isObject = (value) => typeof value === 'object' && value !== null;
-/** Whether `stored` has something that `read` has no place for. */
-const losesFrom = (stored, read) => isObject(stored) && Object.entries(stored).some(([key, value]) => !isObject(read) || !Object.hasOwn(read, key) || losesFrom(value, read[key]));
 
 /** Whether this version understands all of a saved configuration. */
 function isWhole(stored) {

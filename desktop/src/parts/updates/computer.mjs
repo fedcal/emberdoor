@@ -28,7 +28,7 @@ export function updateCommands(ready, { openPage, showFile }) {
     'updates.check': async () => { (await ready()).updater.check({ manual: true }); return state(); },
     'updates.settings': async (input) => { await (await ready()).updater.change({ enabled: input?.enabled, channel: input?.channel }); return state(); },
     'updates.restart': async (input) => (await ready()).updater.restart({ unsaved: input?.unsaved !== false }),
-    'updates.show': async () => { const file = (await ready()).updater.file(); if (file) showFile(file); },
+    'updates.show': async () => { const file = (await ready()).updater.file(); if (file) await showFile(file); },
     'updates.page': async () => openPage((await ready()).config.page),
   };
 }

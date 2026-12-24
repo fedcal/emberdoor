@@ -179,6 +179,25 @@ for (const [name, create] of Object.entries(STORES)) {
       assert.equal((await projects.load('/p')).state, 'new', 'what a person deletes is gone with what was beside it');
     });
 
+    test('a file that another program changed is not replaced without a copy', async () => {
+      const { store, plant, aside } = create();
+      const good = { ...emptyConfig(), tenant: { name: 'Pay', id: 'pay' } };
+      const written = (name) => JSON.stringify({ format: 2, id: '/p', value: { ...good, tenant: { name, id: 'pay' } } });
+      const projects = createProjects(store);
+      await projects.save('/p', good);
+      await projects.load('/p');
+      assert.deepEqual(await projects.save('/p', good), { errors: [], kept: false });
+      await plant('projects', '/p', written('By hand'));
+      assert.deepEqual([await projects.save('/p', good), await aside()], [{ errors: [], kept: true }, [written('By hand')]]);
+      await plant('projects', '/p', written('Before this app was started'));
+      assert.equal((await createProjects(store).save('/p', good)).kept, true, 'and when it was never read');
+      await plant('settings', undefined, '{"format":2,"id":null,"value":{"language":"it","theme":"dark","font":"large"}}');
+      const settings = createSettings(store, 'en-US');
+      await settings.load();
+      await settings.change({ theme: 'light' });
+      assert.equal((await aside()).some((text) => text.includes('large')), true);
+    });
+
     test('language and theme of the first version are kept, and unknown ones are not used', async () => {
       const { store, plant } = create();
       await plant('settings', undefined, '{"language":"it","theme":"dark"}');
@@ -224,4 +243,12 @@ test('when the disk is full, or refuses, the saved document stays where it was a
     await assert.rejects(store.write('things', 'a', { old: false }, { keep: true }), { code: 'ENOSPC' }, what);
     assert.deepEqual([await raw('things', 'a'), (await readdir(path.join(directory, 'things'))).length], ['{"old":true}', 1], what);
   }
+});
+
+test('a file that may be moved and not copied is moved beside, and the new one takes its place', async () => {
+  const { directory, plant, raw, aside } = createFiles();
+  const store = createJsonStore(directory, { disk: { copyFile: async () => { throw Object.assign(new Error('no'), { code: 'EACCES' }); }, rename } });
+  await plant('things', 'a', '{"old":true}');
+  await store.write('things', 'a', { old: false }, { keep: true });
+  assert.deepEqual([JSON.parse(await raw('things', 'a')), await aside()], [{ old: false }, ['{"old":true}']]);
 });

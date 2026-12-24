@@ -1,6 +1,7 @@
 export default {
   en: {
     'delivery.absent': 'This project has no {folder}/delivery.json. That file names its environments and its platform; without it there is nothing of the project to show here.',
+    'delivery.gone': 'The folder of this project cannot be reached. It may have been moved or deleted, or be on a disk that is not connected.',
     'delivery.unreadable': 'This project has a {folder}/delivery.json that could not be read. Nothing of it is shown.',
     'delivery.newer': 'The {folder}/delivery.json of this project has a format that this version of the app does not know. Nothing of it is shown.',
     'delivery.environments': 'Environments of this project',
@@ -17,6 +18,7 @@ export default {
     'delivery.approval.manual': 'By hand: nothing holds the release',
     'delivery.approval.ticket': 'In a ticket: nothing holds the release',
     'delivery.address': 'Address',
+    'delivery.address.unusual': 'This site’s name has letters that can look like others. Check it before you open it.',
     'delivery.address.none': 'The file names none',
     'delivery.open': 'Open',
     'delivery.open.name': 'Open {name} in your browser',
@@ -33,6 +35,7 @@ export default {
   },
   it: {
     'delivery.absent': 'Questo progetto non ha {folder}/delivery.json. Quel file indica i suoi ambienti e la sua piattaforma; senza, qui non c’è nulla del progetto da mostrare.',
+    'delivery.gone': 'La cartella di questo progetto non si raggiunge. Può essere stata spostata o cancellata, o essere su un disco che non è collegato.',
     'delivery.unreadable': 'Questo progetto ha un {folder}/delivery.json che non si è potuto leggere. Non ne viene mostrato nulla.',
     'delivery.newer': 'Il {folder}/delivery.json di questo progetto ha un formato che questa versione dell’app non conosce. Non ne viene mostrato nulla.',
     'delivery.environments': 'Ambienti di questo progetto',
@@ -49,6 +52,7 @@ export default {
     'delivery.approval.manual': 'A mano: nulla trattiene il rilascio',
     'delivery.approval.ticket': 'In un ticket: nulla trattiene il rilascio',
     'delivery.address': 'Indirizzo',
+    'delivery.address.unusual': 'Il nome di questo sito ha lettere che possono sembrarne altre. Controllalo prima di aprirlo.',
     'delivery.address.none': 'Il file non ne indica',
     'delivery.open': 'Apri',
     'delivery.open.name': 'Apri {name} nel tuo browser',

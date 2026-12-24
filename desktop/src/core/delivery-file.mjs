@@ -2,10 +2,11 @@
  * What a project says about its own delivery, in `.foundry/delivery.json` (tenant.v1 and environment.v1 of the
  * Foundry plugins). This is the only place that knows the format. The file states things; it does not prove them.
  *
- *   { state: 'absent' | 'unreadable' | 'newer' | 'found', tenant, platform, environments, pages }
+ *   { state: 'absent' | 'gone' | 'unreadable' | 'newer' | 'found', tenant, platform, environments, pages }
  *
- * An environment is { id, name, role, approval, url, opens }: `approval` is null when the file names none, and
- * `opens` is true when its address may be opened. `pages` are those of the project on its platform.
+ * An environment is { id, name, role, approval, url, opens, unusual }: `approval` is null when the file names none,
+ * `opens` is true when its address may be opened, and `unusual` when the name of the site has letters that can look
+ * like others. `url` is then in the form that programs use, `xn--`. `pages` are those of the project on its platform.
  */
 import { PRODUCT } from './identity.mjs';
 import { plain } from './plain.mjs';
@@ -35,12 +36,20 @@ function mayOpen(address) {
   return protocol === 'https:' || (protocol === 'http:' && LOCAL.has(hostname));
 }
 
+/** The address that really opens: a program may read another site in what is written, or letters may look like others. */
+function trueAddress(address) {
+  if (typeof address !== 'string' || !URL.canParse(address)) return { url: textOr(address, ''), unusual: false };
+  const { host, hostname, href } = new URL(address);
+  const same = host === '' || href === address || href === `${address}/`;
+  return { url: same ? address : href, unusual: hostname.split('.').some((part) => part.startsWith('xn--')) };
+}
+
 const textOr = (value, other) => (typeof value === 'string' && value !== '' ? value : other);
 
 const orderOf = ({ order }) => (Number.isInteger(order) ? order : 0);
 
 function readEnvironment({ id, label, role, approval, url }) {
-  return { id, name: textOr(label, id), role: textOr(role, 'other'), approval: textOr(approval, null), url: textOr(url, ''), opens: mayOpen(url) };
+  return { id, name: textOr(label, id), role: textOr(role, 'other'), approval: textOr(approval, null), ...trueAddress(url), opens: mayOpen(url) };
 }
 
 function pagesOf(forge) {
@@ -51,6 +60,8 @@ function pagesOf(forge) {
   return { platform: platform.name, pages: Object.entries(platform.pages).map(([id, page]) => ({ id, url: `${platform.site}/${repository}${page}` })) };
 }
 
+/** When the folder of the project itself is not there: this says nothing about its file. */
+export const GONE = Object.freeze(nothing('gone'));
 /** What is known of a file that could not be read. */
 export const UNREAD = Object.freeze(nothing('unreadable'));
 
