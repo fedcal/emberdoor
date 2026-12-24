@@ -30,6 +30,7 @@ import { createWindowMemory } from '../services/window-memory.mjs';
 import { createAskPerson, createAskToWrite, createMayLeave } from './confirm.mjs';
 import { isTrustedSender, lockContents, lockSession, resolverRules, windowPreferences } from './hardening.mjs';
 import { menuTemplate } from './menu.mjs';
+import { watchPage } from './page-watch.mjs';
 import { createPageHandler, START_PAGE } from './protocol.mjs';
 import { createRecovery } from './recovery.mjs';
 import { selfCheck } from './self-check.mjs';
@@ -187,6 +188,7 @@ async function start() {
       leave();
       if (!checking) recovery.ended(details);
     });
+    watchPage(window.webContents);
     await window.loadURL(START_PAGE);
   };
   await open();
