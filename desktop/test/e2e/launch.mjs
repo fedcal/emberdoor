@@ -96,8 +96,6 @@ export async function launch({ claude = true, code = APP, foundry = '99.0.0', ag
   const script = (code) => app.evaluate(({ BrowserWindow }, text) => BrowserWindow.getAllWindows()[0].webContents.executeJavaScript(text), code);
   return {
     app, page, home, project, data, script,
-    /** What the app keeps for the open project, asked as the page asks it. */
-    configuration: () => script("window.foundry.ask('app.state').then((r) => window.foundry.ask('config.load', { project: r.data.project.path }))"),
     opened: () => app.evaluate(() => globalThis.opened),
     /** Answers the next dialogs of the system in place of a person; `asked()` is what they said. */
     answerDialogs: (response) => app.evaluate(({ dialog }, r) => {

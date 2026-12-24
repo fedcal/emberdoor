@@ -23,7 +23,7 @@ const TEXT = [...BOX, 'color', 'fontFamily', 'fontSize', 'fontWeight', 'letterSp
 /** What is said with a word; every other text value is a colour, a percentage or `auto`. */
 const WORDS = {
   position: ['absolute', 'relative'], flexDirection: ['row', 'column'], flexWrap: ['wrap', 'nowrap'], alignItems: ['center', 'flex-start', 'stretch'], alignSelf: ['center', 'stretch'], justifyContent: ['center', 'flex-start', 'space-between'], borderStyle: ['dashed'], overflow: ['hidden'], pointerEvents: ['none'],
-  fontWeight: ['300', '400', '500', '600', '700'], textAlign: ['center', 'left'], textDecorationLine: ['underline'], fontFamily: ['monospace'],
+  fontWeight: ['300', '400', '500', '600', '700'], textAlign: ['center', 'left', 'right'], textDecorationLine: ['underline'], fontFamily: ['monospace'],
 };
 
 /** A shadow is a list of these, and a transform a list of one name each. */

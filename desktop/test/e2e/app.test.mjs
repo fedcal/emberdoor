@@ -1,6 +1,5 @@
 import { after, before, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { loadAxe, runAxe } from './axe.mjs';
 import { goTo, launch, PLANTED } from './launch.mjs';
@@ -10,8 +9,6 @@ import { MORE_VIEWS, PARTS, VIEWS as MAIN_VIEWS } from '../../src/parts/index.mj
 const WINDOWS = process.platform === 'win32';
 /** Every page the app has, so that a new one is looked at too. */
 const VIEWS = [...MAIN_VIEWS, ...MORE_VIEWS];
-
-const readAll = async (directory) => (await Promise.all((await readdir(directory)).map((f) => readFile(path.join(directory, f), 'utf8')))).join('\n');
 
 describe('a project, from opening it to a decision', () => {
   let s;
@@ -62,49 +59,6 @@ describe('a project, from opening it to a decision', () => {
     assert.ok((await s.page.locator('[data-unavailable]').count()) > 0);
   });
 
-  test('a password in a credential field is refused and is written nowhere', async () => {
-    const credential = '[id="tools.repository.credential.name"]';
-    const secret = ['ghp', 'A1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6Q7r8'].join('_');
-    await s.page.locator('#view-config').click();
-    await s.page.locator('[id="tenant.name"]').fill('Payments');
-    await s.page.locator('[id="tenant.id"]').fill('payments');
-    await s.page.locator('[id="tools.repository.credential.store"]').selectOption('keychain');
-    await s.page.locator(credential).fill(secret);
-    await s.page.locator('[id="tools.slack.channel"]').fill('https://hooks.slack.com/services/T0/B0/x');
-    await s.page.locator('[id="environments.2.url"]').fill('http://example.com');
-    await s.page.locator('#save').click();
-    await s.page.locator('#config-errors').waitFor();
-    assert.equal(await s.page.locator('#config-errors').evaluate((e) => e === document.activeElement), true, 'focus went to the errors');
-    assert.equal(await s.page.locator(credential).getAttribute('aria-invalid'), 'true');
-    assert.doesNotMatch(await s.page.locator('#config-errors').innerText(), /ghp_/);
-    assert.match(await s.page.locator('#config-errors').innerText(), /Slack channel: This is a web address/);
-    assert.doesNotMatch(await readAll(path.join(s.data, 'projects')).catch(() => ''), /ghp_/);
-  });
-
-  test('a corrected configuration is saved and loaded again', async () => {
-    await s.page.locator('[id="tools.repository.credential.store"]').selectOption('env');
-    await s.page.locator('[id="tools.repository.credential.name"]').fill('GITHUB_TOKEN');
-    await s.page.locator('[id="tools.slack.channel"]').fill('#payments');
-    await s.page.locator('[id="environments.2.url"]').fill('https://pay.example.com');
-    await s.page.locator('#approvers').click();
-    await s.page.locator('[id="approvers.0.name"]').fill('Bianca Neri');
-    await s.page.locator('[id="approvers.0.contact"]').fill('bianca@example.com');
-    await s.page.locator('#save').click();
-    await s.page.getByText('Saved.', { exact: true }).waitFor();
-    await s.page.locator('#view-approvals').click();
-    assert.equal(await s.page.locator('#status').innerText(), '', 'nothing of it stays on another page');
-    const loaded = await s.configuration();
-    assert.equal(loaded.data.state, 'saved');
-    assert.equal(loaded.data.config.environments[2].url, 'https://pay.example.com');
-    assert.deepEqual(await readdir(s.project), [], 'nothing was written in the project');
-  });
-
-  test('Connections repeats no refused value, and what is written is not called connected', async () => {
-    await s.page.locator('#view-connect').click();
-    assert.doesNotMatch(await s.page.locator('main').innerText(), /ghp_/);
-    assert.equal(await s.page.locator('[data-connection=connected]').count(), 0, 'written is not connected');
-  });
-
   test('the zoom and full screen can be changed from the foot and from Settings, and the way out is always there', async () => {
     const zoomIs = (id, value) => s.page.locator(id, { hasText: `${value}%` }).waitFor();
     await s.page.locator('#zoom-in').click();
@@ -120,27 +74,6 @@ describe('a project, from opening it to a decision', () => {
     await s.page.locator('#page').evaluate((e) => { e.scrollTop = e.scrollHeight; });
     await s.page.locator('#full-screen').click();
     await s.page.locator('#full-screen', { hasText: /^Full screen$/ }).waitFor();
-  });
-
-  test('a save while the checks run is saved, and the button of the checks shows that they go on', async () => {
-    await s.page.locator('#view-project').click();
-    await s.page.locator('#run-doctor').click();
-    await s.page.locator('#run-doctor[aria-busy=true]').waitFor();
-    await s.page.locator('#view-config').click();
-    await s.page.getByLabel('Name', { exact: true }).first().fill('Payments by card');
-    await s.page.locator('#save').click();
-    await s.page.locator('#status', { hasText: 'Saved' }).waitFor();
-    assert.equal((await s.configuration()).data.config.tenant.name, 'Payments by card');
-    await s.page.locator('#view-project').click();
-    await s.page.locator('#run-doctor:not([aria-busy])').waitFor();
-    assert.equal(await s.page.locator('#doctor-result').getAttribute('data-verdict') !== null, true);
-  });
-
-  test('the configuration says what needs a paid plan, and names no price', async () => {
-    await s.page.locator('#view-config').click();
-    const text = await s.page.locator('section[aria-labelledby=limits]').innerText();
-    assert.match(text, /Required reviewers on a private repository need GitHub Enterprise/);
-    assert.doesNotMatch(text, /[$€£]\s?\d/);
   });
 
   test('the app says who made it, that it is independent, and whose software it contains, with no network', async () => {
@@ -275,7 +208,7 @@ describe('without Claude Code, Foundry and Node.js', () => {
         for (const view of [...VIEWS, 'example']) {
           if (view === 'example') { await s.page.locator('#view-cycle').click(); await s.page.locator('#open-example').click(); await s.page.locator('#example').waitFor(); }
           else await s.page.locator(`#view-${view}`).click();
-          if (view === 'config') { await s.page.locator('#save').click(); await s.page.locator('#config-errors').waitFor(); }
+          if (view === 'config') { await s.page.locator('#review-form').click(); await s.page.locator('#config-errors').waitFor(); }
           if (view === 'connect' && !(await s.page.locator('[id^=guide-]').count())) await s.page.locator('[id^=toggle-]').nth(1).click();
           const found = await runAxe(s);
           assert.deepEqual(found.wrong, [], `${language} ${theme} ${view}`);
@@ -312,9 +245,9 @@ describe('without Claude Code, Foundry and Node.js', () => {
     await s.page.locator('#view-config').click();
     for (const zoom of [1, 2]) {
       await s.app.evaluate(({ BrowserWindow }, factor) => BrowserWindow.getAllWindows()[0].webContents.setZoomFactor(factor), zoom);
-      await s.page.locator('#approvers').click();
-      await s.page.getByRole('button', { name: 'Remove approver 1' }).click();
-      await s.page.getByText('Approver removed', { exact: false }).waitFor();
+      await s.page.locator('[id="approvers.production.add"]').click();
+      await s.page.getByRole('button', { name: 'Remove: Who approves production, 1' }).click();
+      await s.page.getByText('Removed from the form', { exact: false }).waitFor();
       await s.script("document.getElementById('page').focus()");
       const seen = new Set();
       for (let i = 0; i < 80; i += 1) {

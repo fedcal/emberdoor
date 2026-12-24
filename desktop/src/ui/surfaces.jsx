@@ -1,4 +1,5 @@
 /** What things stand on: sheets, wells, messages, lists and tables. */
+import { Children } from 'react';
 import { Text, View } from 'react-native';
 import { useInterface } from './platform.mjs';
 import { Heading, Mark, Words } from './text.jsx';
@@ -18,6 +19,12 @@ export function Row({ children, apart }) {
 export function Tiles({ children, id, role }) {
   const { styles } = useInterface();
   return <View id={id} role={role} style={[styles.stack, styles.tiles]}>{children}</View>;
+}
+
+/** Fields of a form, two beside each other where there is room. They are read and reached from left to right, then down. */
+export function Fields({ children }) {
+  const { styles } = useInterface();
+  return <View style={styles.fields}>{Children.map(children, (one) => one && <View style={styles.fieldPlace}>{one}</View>)}</View>;
 }
 
 /** The columns of a page, and what stands in them: `main`, `side`, `third` or `half`. */
@@ -66,11 +73,11 @@ export function Badge({ tone, children, data }) {
 }
 
 /** `children` of a message is one text, or `body` holds more than a sentence. */
-export function Message({ tone, children, body, id, role, labelledBy, focusable }) {
+export function Message({ tone, children, body, id, role, labelledBy, focusable, data }) {
   const { platform, colour, styles } = useInterface();
   const { box, text } = toned(colour, tone);
   return (
-    <View id={id} role={role} aria-labelledby={labelledBy} {...platform.semantics({ focusable })} style={[styles.message, box, tone === 'demo' && styles.dashed]}>
+    <View id={id} role={role} aria-labelledby={labelledBy} {...platform.semantics({ focusable, data })} style={[styles.message, box, tone === 'demo' && styles.dashed]}>
       <Mark tone={tone} />
       {body ? <View style={styles.itemBody}>{body}</View> : <Text style={[styles.text, text]}>{children}</Text>}
     </View>

@@ -107,6 +107,8 @@ export const controlStyles = ({ roles, aspect, tint, density }) => {
     link: { minHeight: TARGET.least, justifyContent: 'center', borderRadius: RADIUS.tag, maxWidth: WHOLE },
     linkOver: { backgroundColor: tint },
     field: { gap: CONTROL.labelGap, width: WHOLE, maxWidth: MOST.form, alignItems: 'flex-start' },
+    fields: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-start', columnGap: SPACE.wide, rowGap: SPACE.normal, width: WHOLE },
+    fieldPlace: { flexGrow: 1, flexShrink: 1, flexBasis: MENU.least, minWidth: 0 },
     input: { ...field, ...font(TYPE.body), width: WHOLE, color: roles['text-default'], paddingVertical: SPACE.hair + 2, paddingHorizontal: SPACE.normal - 2 },
     wrong: { borderWidth: 2, borderColor: roles['border-danger'] },
     options: { flexDirection: 'row', flexWrap: 'wrap', gap: SPACE.hair, padding: SPACE.hair, borderWidth: LINE, borderColor: roles['border-strong'], borderRadius: RADIUS.control + SPACE.hair, backgroundColor: roles['surface-raised'], maxWidth: WHOLE },
@@ -144,6 +146,17 @@ export const pathStyles = ({ roles, aspect, dark }) => {
     bars: { flexDirection: 'row', gap: 2, flexShrink: 0 }, bar: { width: SPACE.hair + 1, height: SPACE.close, borderWidth: LINE },
   };
 };
+
+/** Lines of a file: what is added and what goes away, each with a bar at its side. */
+export const differenceStyles = ({ roles, aspect }) => ({
+  diff: { width: WHOLE, borderWidth: LINE, borderColor: roles['border-default'], borderRadius: RADIUS.control, backgroundColor: aspect.well, overflow: 'hidden' },
+  diffBlock: { width: WHOLE, paddingVertical: SPACE.hair, paddingHorizontal: SPACE.close, borderLeftWidth: BAR, borderLeftColor: 'transparent' },
+  diffSkipped: { width: WHOLE, paddingVertical: SPACE.hair, paddingHorizontal: SPACE.normal, borderTopWidth: LINE, borderBottomWidth: LINE, borderColor: roles['border-subtle'] },
+  diffLine: { flexDirection: 'row', width: WHOLE },
+  diffNumber: { width: SPACE.wide + SPACE.close, flexShrink: 0, textAlign: 'right', paddingRight: SPACE.tight },
+  diffSign: { width: SPACE.normal, flexShrink: 0 },
+  diffText: { flex: 1, minWidth: 0 },
+});
 
 export const frameStyles = ({ roles, aspect, mark, tint, widthClass, density }) => {
   const space = spacing(widthClass, density);

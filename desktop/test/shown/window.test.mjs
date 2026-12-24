@@ -40,7 +40,7 @@ describe('on the screen', () => {
     await s.page.locator('#view-config').click();
     await full(s, true);
     await until(() => first(s, 'isFullScreen'), true);
-    await s.page.locator('[id="tools.repository.credential.store"]').click();
+    await s.page.locator('[id="tracker.provider"]').click();
     await s.page.keyboard.press('Escape');
     await new Promise((resolve) => { setTimeout(resolve, 1500); });
     assert.equal(await first(s, 'isFullScreen'), true);

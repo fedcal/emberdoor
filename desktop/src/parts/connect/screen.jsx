@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { checkOf, connectionOf } from '../../core/connection.mjs';
-import { setupOf } from '../../core/setup.mjs';
+import { FIRST } from '../../core/guides.mjs';
+import { writtenFor } from '../../core/delivery-form.mjs';
+import { mayBeRepeated, titleOf } from '../../core/form-places.mjs';
 import { when } from '../../core/when.mjs';
 import { Badge, Button, Code, Facts, Frame, Heading, Link, List, Message, Panel, Panels, Section, Stack, Words } from '../../ui/kit.jsx';
 import { useInterface } from '../../ui/platform.mjs';
@@ -71,20 +73,20 @@ function GuideBody({ guide }) {
 
 /** What the project's configuration has for this platform. It is what somebody wrote, and proves no connection. */
 function Written({ guide, name }) {
-  const { t, session, state: { draft, unsaved } } = useInterface();
-  const setup = setupOf(guide, draft);
-  if (!setup) return null;
-  const { written, missing, credential } = setup;
-  const nameOf = (field) => t(`config.${field.replace(/\.store$/, '')}`);
-  const complete = async () => { await session.show('config'); session.moveTo(missing[0] ?? written[0].field); };
+  const { t, session, state: { form } } = useInterface();
+  const setup = writtenFor(guide, form?.draft);
+  if (!setup) return form?.draft && guide !== FIRST ? <Words quiet>{t('connect.not-named')}</Words> : null;
+  const { written, missing } = setup;
+  const nameOf = (field) => titleOf(t, field);
+  /** The difference takes the place of the form, so it is closed first: what was typed stays. */
+  const complete = async () => { if (form.review) session.closeReview(); await session.show('config'); session.moveTo(missing[0] ?? written[0].field); };
   const pairs = [
-    ...written.map(({ field, value }) => [nameOf(field), value]),
-    ...(credential ? [[nameOf(credential.field), t('connect.credential', { store: t(`config.store.${credential.store}`), name: credential.name })]] : []),
+    ...written.map(({ field, value }) => [nameOf(field), mayBeRepeated(field, value) ? value : t('connect.not-repeated')]),
     ...(missing.length > 0 ? [[t('connect.missing'), missing.map(nameOf).join(', ')]] : []),
   ];
   return (
     <Frame well data={{ setup: guide, missing: String(missing.length) }}>
-      <Words label>{t(unsaved ? 'connect.written.unsaved' : 'connect.written')}</Words>
+      <Words label>{t(form.unsaved ? 'connect.written.unsaved' : 'connect.written')}</Words>
       <Facts pairs={pairs} />
       <Link id={`complete-${guide}`} name={t('connect.complete.name', { name })} onPress={complete}>{t('connect.complete')}</Link>
     </Frame>

@@ -8,10 +8,10 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { rolldown } from 'rolldown';
 import { createDemoCycle } from '../../src/core/demo-cycle.mjs';
 import { readDelivery } from '../../src/core/delivery-file.mjs';
-import { emptyConfig } from '../../src/core/config.mjs';
+import { closedForm, openForm } from '../../src/core/delivery-form.mjs';
+import { reviewOf } from '../../src/core/delivery-review.mjs';
 import { readContributors } from '../../src/core/contributors.mjs';
 import { guidesFor, readGuides } from '../../src/core/guides.mjs';
-import { PLATFORM_LIMITS } from '../../src/core/platform-limits.mjs';
 import { CHOICES, defaultPreferences } from '../../src/core/preferences.mjs';
 import { createSession } from '../../src/core/session.mjs';
 import { MORE_VIEWS, PARTS, VIEWS } from '../../src/parts/index.mjs';
@@ -32,15 +32,18 @@ before(async () => {
 });
 after(() => rm(directory, { recursive: true, force: true }));
 
+const FILE = await readFile(at('../delivery.fixture.json'), 'utf8');
+const opened = openForm(FILE);
 const cycle = createDemoCycle();
 const found = { state: 'found', version: '1.0', enabled: true };
 const ANSWERS = {
   'updates.restart': { refused: 'busy' }, 'updates.read': { phase: 'available', version: '0.2.0', notes: { en: 'Faster.', it: 'Più veloce.' }, withdrawn: true, current: '0.1.0', enabled: true, channel: 'beta', asks: { feed: 'feed.example', downloads: 'files.example' } },
-  'app.state': { settings: defaultPreferences('en'), person: 'maria', version: '0.0.0', project: null }, 'limits.read': PLATFORM_LIMITS, 'guides.read': guides, 'about.read': { notices: 'MIT' }, 'log.read': [{ at: '2026-12-24T10:00:00.000Z', operation: 'project.doctor', outcome: 'refused', reason: 'too-old' }], 'contributors.read': readContributors(JSON.parse(await readFile(at('../../src/data/contributors.fixture.json'), 'utf8'))),
-  'display.read': { zoom: 100, zooms: [100], fullScreen: false }, 'cycle.read': cycle.read(), 'delivery.read': readDelivery(await readFile(at('../delivery.fixture.json'), 'utf8')), 'project.choose': { name: 'payments', path: '/work/payments' }, 'config.load': { state: 'unreadable', config: { ...emptyConfig(), approvers: [{ name: '', contact: '' }] } },
+  'app.state': { settings: defaultPreferences('en'), person: 'maria', version: '0.0.0', project: null }, 'guides.read': guides, 'about.read': { notices: 'MIT' }, 'log.read': [{ at: '2026-12-24T10:00:00.000Z', operation: 'project.doctor', outcome: 'refused', reason: 'too-old' }], 'contributors.read': readContributors(JSON.parse(await readFile(at('../../src/data/contributors.fixture.json'), 'utf8'))),
+  'display.read': { zoom: 100, zooms: [100], fullScreen: false }, 'cycle.read': cycle.read(), 'delivery.read': readDelivery(FILE), 'project.choose': { name: 'payments', path: '/work/payments' }, 'config.open': opened, 'limits.read': [], 'config.load': { state: 'new', config: null }, // the last two go with the first form
+ 
   'project.inspect': { claude: found, foundry: { state: 'found', enabled: false }, node: { state: 'absent' } },
   'project.doctor': { verdict: 'failed', checks: [{ status: 'fail', label: 'one', detail: 'more' }], unparsed: ['odd'] },
-  'config.save': { errors: [{ field: 'approvers.0.name', code: 'required' }, { field: 'approvers', code: 'approver-needed' }, { field: 'tenant.id', code: 'slug' }] },
+  'config.review': { outcome: 'wrong', errors: [{ field: 'environments.0.id', code: 'required' }, { field: 'components', code: 'at-least-one' }, { field: 'tenant', code: 'slug' }, { field: 'tracker.site', code: 'site' }, { field: '', code: 'hidden-secret', line: 7 }] },
 };
 const ask = async (command, input) => ({ ok: true, data: command === 'settings.change' ? input : ANSWERS[command] });
 
@@ -70,7 +73,7 @@ test('every screen can be drawn with React Native alone, empty and full, in both
   const empty = look();
   await session.chooseProject();
   await session.runDoctor();
-  await session.save();
+  await session.reviewForm();
   session.toggleGuide('example');
   const full = look();
   await session.changeSetting('language', 'it');
@@ -97,9 +100,8 @@ test('every screen can be drawn with React Native alone, empty and full, in both
 
 test('the page says what the app does not check, and where a link leads', async () => {
   const promotions = ANSWERS['cycle.read'].promotions.map((p) => (p.page ? { ...p, page: 'https://login.invalid/release' } : p));
-  const config = { ...emptyConfig(), tools: { ...emptyConfig().tools, repository: { url: 'https://github.com/acme/pay', credential: { store: '', name: '' } } } };
-  const drawn = async ({ source, marketplace, repository = config }) => {
-    const answers = { ...ANSWERS, 'cycle.read': { ...ANSWERS['cycle.read'], source, promotions }, 'config.load': { state: 'saved', config: repository }, 'project.inspect': { ...ANSWERS['project.inspect'], foundry: { ...found, marketplace } } };
+  const drawn = async ({ source, marketplace, delivery = ANSWERS['delivery.read'] }) => {
+    const answers = { ...ANSWERS, 'cycle.read': { ...ANSWERS['cycle.read'], source, promotions }, 'delivery.read': delivery, 'project.inspect': { ...ANSWERS['project.inspect'], foundry: { ...found, marketplace } } };
     const answer = async (command, input) => ({ ok: true, data: command === 'settings.change' ? input : answers[command] });
     const session = createSession({ ask: answer, parts: PARTS });
     await session.start();
@@ -114,7 +116,7 @@ test('the page says what the app does not check, and where a link leads', async 
   assert.match(wrong.approvals, /Named approvers\. This app does not check them/);
   assert.match(wrong.approvals, /This page is on login\.invalid, and the repository in your configuration is on github\.com/);
   assert.match(wrong.project, /somebody-else[\s\S]*This is not the usual marketplace of Foundry/);
-  const right = await drawn({ source: 'forge', marketplace: 'foundry', repository: { ...config, tools: { ...config.tools, repository: { url: 'https://login.invalid/acme', credential: { store: '', name: '' } } } } });
+  const right = await drawn({ source: 'forge', marketplace: 'foundry', delivery: readDelivery(null) });
   assert.doesNotMatch(right.approvals, /and the repository in your configuration is on/);
   assert.match(right.approvals, /Opens login\.invalid in your browser/);
   assert.match((await drawn({ source: 'demo', marketplace: 'foundry' })).approvals, /a page for examples: this release is invented/);
@@ -122,9 +124,9 @@ test('the page says what the app does not check, and where a link leads', async 
 });
 
 test('a connection says what is written and what is not, and never that it works', async () => {
-  const jira = { site: 'https://acme.example', project: '', credential: { store: 'keychain', name: 'jira-token' } };
+  const file = JSON.stringify({ ...JSON.parse(FILE), tracker: { provider: 'jira', site: 'https://acme.example', credentials: { token: 'JIRA_READ_TOKEN' } } });
   const [example] = guides.guides.slice(1);
-  const answers = { ...ANSWERS, 'guides.read': { ...guides, guides: [{ ...example, id: 'jira' }, example] }, 'config.load': { state: 'saved', config: { ...emptyConfig(), tools: { ...emptyConfig().tools, jira } } } };
+  const answers = { ...ANSWERS, 'guides.read': { ...guides, guides: [{ ...example, id: 'jira' }, example] }, 'config.open': openForm(file) };
   const answer = async (command) => ({ ok: true, data: answers[command] });
   const session = createSession({ ask: answer, parts: PARTS });
   await session.start();
@@ -132,7 +134,7 @@ test('a connection says what is written and what is not, and never that it works
   assert.doesNotMatch(drawing.draw(session, answer), /id="complete-/, 'without a project there is nothing written');
   await session.chooseProject();
   const page = drawing.draw(session, answer);
-  assert.match(page, /acme\.example[\s\S]*The credential store of this system, as “jira-token”[\s\S]*Still to write[\s\S]*Jira project key/);
+  assert.match(page, /acme\.example[\s\S]*Variable with the token[\s\S]*JIRA_READ_TOKEN[\s\S]*Still to write[\s\S]*Project on that platform/);
   assert.equal(page.match(/id="complete-/g).length, 1, 'only for a platform that has a place in the configuration');
   assert.doesNotMatch(page, />Connected</);
   assert.doesNotMatch(page, /<x-textinput|role="textbox"/i, 'there is nowhere to type a credential');
@@ -159,6 +161,44 @@ test('the check of a platform is offered only where the app can make it, and sho
   assert.equal(new Set([...after.matchAll(/ id="([^"]+)"/g)].map((m) => m[1])).size, [...after.matchAll(/ id="([^"]+)"/g)].length, 'no id is there twice');
 });
 
+test('the difference is shown before anything is written, with what is lost, and one button to write', async () => {
+  const draft = { ...opened.draft, tenant: 'rooms', tracker: { ...opened.draft.tracker, provider: '' } };
+  const { review } = reviewOf(FILE, draft);
+  const lost = [{ kind: 'field', name: 'tracker.notes' }, { kind: 'comment', name: '// why' }, { kind: 'secret', name: 'forge.token' }];
+  const asked = [];
+  const answer = async (command, input) => { asked.push(command); return { ok: true, data: command === 'settings.change' ? input : { ...ANSWERS, 'config.review': { outcome: 'shown', review: { ...review, id: 'one', lost } }, 'config.write': { outcome: 'cancelled' } }[command] }; };
+  const session = createSession({ ask: answer, parts: PARTS });
+  await session.start();
+  await session.chooseProject();
+  await session.show('config');
+  session.setFormField('tenant', 'rooms');
+  assert.match(drawing.draw(session, answer), /not in the file yet/);
+  await session.reviewForm();
+  const page = drawing.draw(session, answer);
+  assert.match(page, /tracker\.notes[\s\S]*\/\/ why[\s\S]*forge\.token[\s\S]*change it on its platform/);
+  assert.match(page, /Lines taken out[\s\S]*room-booking[\s\S]*Lines added[\s\S]*rooms/);
+  assert.match(page, /id="write-form"[\s\S]*id="close-review"/);
+  assert.match(page, /Not checked/);
+  assert.doesNotMatch(page, /<x-textinput|id="review-form"/i, 'the form is not beside the difference');
+  assert.deepEqual(textsOutsideText(page), []);
+  assert.ok(!asked.includes('config.write'));
+  session.closeReview();
+  assert.match(drawing.draw(session, answer), /id="review-form"/);
+  assert.equal(session.getState().form.draft.tenant, 'rooms', 'what was typed is still there');
+});
+
+test('every item of a list has its own fields, and no id is there twice', async () => {
+  const session = createSession({ ask, parts: PARTS });
+  await session.start();
+  await session.chooseProject();
+  await session.show('config');
+  for (const list of ['approvers.acceptance', 'approvers.production']) session.addFormItem(list);
+  const page = drawing.draw(session, ask);
+  for (const id of ['item-environments.1', 'environments.1.url-label', 'environments.1.url', 'approvers.production.0.accountId']) assert.ok(page.includes(`id="${id}"`), id);
+  const ids = [...page.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(ids.filter((id, i) => ids.indexOf(id) !== i), []);
+});
+
 test('the names a team gives to its environments, stages and tests are shown as they are', async () => {
   const { promotions: [first] } = ANSWERS['cycle.read'];
   const own = { source: 'forge', tasks: [{ id: 'T-1', title: 'one', assignee: 'x', stage: 'security-review' }], promotions: [{ ...first, from: 'pre-production', to: 'live-eu', evidence: [{ kind: 'load', result: 'passed' }, { kind: 'chaos', result: 'half-done' }] }] };
@@ -177,7 +217,9 @@ test('every state that a page can be in has its words, in both languages', async
     ...['absent', 'gone', 'unreadable', 'newer'].map((state) => ({ 'delivery.read': { ...readDelivery(null), state } })),
     { 'delivery.read': { ...ANSWERS['delivery.read'], pages: [], environments: ['development', 'other', 'their-own'].map((role) => ({ id: role, name: role, role, approval: 'ticket', url: 'https://xn--gthub-n2e.com/', opens: true, unusual: true })) } },
     { 'delivery.read': { ...ANSWERS['delivery.read'], environments: [] } },
-    ...['new', 'proposed', 'saved', 'more', 'aside', 'migrated', 'unreadable', 'newer'].map((state) => ({ 'config.load': { state, config: emptyConfig() } })),
+    ...['absent', 'newer', 'failed'].map((state) => ({ 'config.open': state === 'absent' ? openForm(null) : closedForm(state) })),
+    ...['syntax', 'twice', 'shape', 'schema', 'text', 'size', 'link'].map((code) => ({ 'config.open': closedForm('unreadable', { code, line: 3, field: 'forge' }) })),
+    ...[{ comments: 2, strict: false }, { strict: false }, { kept: ['images', 'notes'] }].map((more) => ({ 'config.open': { ...opened, ...more } })),
     ...['passed', 'failed', 'not-measured', 'unreadable'].map((verdict) => ({ 'project.inspect': { claude: found, foundry: found, node: found }, 'project.doctor': { verdict, checks: ['ok', 'fail', 'cnm', 'note'].map((status) => ({ status, label: status, detail: '' })), unparsed: [], examined: { folder: '/work/above', here: false } } })),
     { 'project.doctor': { verdict: 'passed', checks: [], unparsed: [], examined: null, at: '2026-12-24T10:00:00.000Z' } },
     ...['disabled', 'other-marketplace'].map((reason) => ({ 'project.doctor': { verdict: 'not-run', reason, checks: [], unparsed: [], examined: null } })),
@@ -206,16 +248,16 @@ test('every state that a page can be in has its words, in both languages', async
 
 test('what could not be read is said, and nothing goes on working for ever', async () => {
   let broken = true;
-  const answer = async (command) => (broken && ['delivery.read', 'config.load'].includes(command) ? { ok: false, error: 'unexpected' } : ask(command));
+  const answer = async (command) => (broken && ['delivery.read', 'config.open'].includes(command) ? { ok: false, error: 'unexpected' } : ask(command));
   const session = createSession({ ask: answer, parts: PARTS });
   await session.start();
   await session.chooseProject();
   const page = async (view) => { await session.show(view); return drawing.draw(session, answer); };
   assert.match(await page('approvals'), /could not be read/);
-  assert.match(await page('config'), /could not be read[\s\S]*id="load-config"/);
+  assert.match(await page('config'), /disk did not answer[\s\S]*id="load-form"/);
   broken = false;
-  await session.loadConfig();
-  assert.match(await page('config'), /id="save"/);
+  await session.loadForm();
+  assert.match(await page('config'), /id="review-form"/);
   assert.doesNotMatch(await page('approvals'), /could not be read/);
 });
 

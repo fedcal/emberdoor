@@ -68,13 +68,16 @@ export function Problem({ id, children }) {
 
 const described = (name, hint, problem) => [hint && `${name}-hint`, problem && `${name}-error`].filter(Boolean).join(' ') || undefined;
 
-export function Field({ name, label, hint, problem, required, value, onChange, onSubmit }) {
+/** `within` is the id of a heading that is read before the label: which item of a list the field belongs to. */
+const labelled = (name, within) => (within ? `${within} ${name}-label` : `${name}-label`);
+
+export function Field({ name, within, label, hint, problem, required, value, onChange, onSubmit }) {
   const { platform, styles } = useInterface();
   return (
     <View style={styles.field}>
       <Words id={`${name}-label`} label onPress={() => platform.focus(name)}>{label}</Words>
       {hint && <Words id={`${name}-hint`} quiet small>{hint}</Words>}
-      <TextInput id={name} aria-labelledby={`${name}-label`} value={value} onChangeText={onChange} onSubmitEditing={onSubmit} submitBehavior="submit"
+      <TextInput id={name} aria-labelledby={labelled(name, within)} value={value} onChangeText={onChange} onSubmitEditing={onSubmit} submitBehavior="submit"
         autoComplete="off" autoCapitalize="none" autoCorrect={false} spellCheck={false} {...platform.semantics({ describedBy: described(name, hint, problem), invalid: Boolean(problem), required })}
         style={[styles.input, problem && styles.wrong]} />
       {problem && <Problem id={`${name}-error`}>{problem}</Problem>}
@@ -83,10 +86,10 @@ export function Field({ name, label, hint, problem, required, value, onChange, o
 }
 
 /** Choices all in sight, one of them taken. */
-function Options({ name, value, options, onChange, describedBy }) {
+function Options({ name, labelledBy, value, options, onChange, describedBy }) {
   const { platform, colour, styles } = useInterface();
   return (
-    <View id={name} role="radiogroup" aria-labelledby={`${name}-label`} {...platform.semantics({ describedBy })} style={styles.options}>
+    <View id={name} role="radiogroup" aria-labelledby={labelledBy} {...platform.semantics({ describedBy })} style={styles.options}>
       {options.map((option) => {
         const chosen = option.value === value;
         return (
@@ -102,7 +105,7 @@ function Options({ name, value, options, onChange, describedBy }) {
 }
 
 /** One choice out of a few, with its label above it. `inSight` shows them all side by side: for seven at most, and short. */
-export function Choice({ inSight, name, label, hint, problem, value, options, onChange }) {
+export function Choice({ inSight, name, within, label, hint, problem, value, options, onChange }) {
   const { platform, styles } = useInterface();
   const describedBy = described(name, hint, problem);
   const Shape = inSight ? Options : platform.Select;
@@ -110,7 +113,7 @@ export function Choice({ inSight, name, label, hint, problem, value, options, on
     <View style={styles.field}>
       <Words id={`${name}-label`} label>{label}</Words>
       {hint && <Words id={`${name}-hint`} quiet small>{hint}</Words>}
-      <Shape id={name} name={name} labelledBy={`${name}-label`} describedBy={describedBy} invalid={Boolean(problem)} value={value} options={options} onChange={onChange} />
+      <Shape id={name} name={name} labelledBy={labelled(name, within)} describedBy={describedBy} invalid={Boolean(problem)} value={value} options={options} onChange={onChange} />
       {problem && <Problem id={`${name}-error`}>{problem}</Problem>}
     </View>
   );

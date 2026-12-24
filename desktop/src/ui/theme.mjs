@@ -10,7 +10,7 @@ import { FIELD, GLASS, LIGHTS, ON_FIELD, PATH, SHEET, SOLID } from './aspect.mjs
 import { standsUpright, widthClassOf } from './layout.mjs';
 import { CONTROL, DENSITY, MENU, TINT } from './look.mjs';
 import { BRAND, CUES, PALETTE } from './palette.mjs';
-import { controlStyles, frameStyles, pathStyles, surfaceStyles, textStyles } from './theme-styles.mjs';
+import { controlStyles, differenceStyles, frameStyles, pathStyles, surfaceStyles, textStyles } from './theme-styles.mjs';
 
 export { placeLight } from './aspect.mjs';
 export { CUES, standsUpright };
@@ -27,7 +27,7 @@ function make({ theme, solid, density, widthClass }) {
   const aspect = aspectOf(theme, solid);
   const dark = theme.includes('dark');
   const given = { roles, aspect, dark, widthClass, density, tint: TINT[theme], mark: theme.startsWith('hc') ? roles['action-primary'] : BRAND[dark ? 400 : 500] };
-  const styles = StyleSheet.create(joinOnce('style', [textStyles, surfaceStyles, controlStyles, pathStyles, frameStyles].map((styles) => styles(given))));
+  const styles = StyleSheet.create(joinOnce('style', [textStyles, surfaceStyles, controlStyles, pathStyles, differenceStyles, frameStyles].map((styles) => styles(given))));
   /** What the adapter of a platform needs for the page around the interface, and for the controls that are its own. */
   const surround = {
     base: aspect.base, ring: roles['focus-ring'], ringWidth: CONTROL.ring, ringGap: CONTROL.ringGap, tint: TINT[theme], text: roles['text-default'], chosen: roles['surface-selected'], accent: roles['text-link'],
