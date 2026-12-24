@@ -62,13 +62,16 @@ yourself, and an anchor you kept will show that you did.
 
 The check compares the chain with the records themselves. A clone holds the records that git tracks, so
 commit the ledger and the approvals together with the chain: read the ledger first, it records commands and
-can hold secrets. A tracked record that is absent is reported as gone, and `check` answers 1.
+can hold secrets. A record that git tracked when it was sealed and that is absent is reported as gone, and
+`check` answers 1.
 
 Each link says whether the file was tracked by git when it was sealed, and the link's hash covers that note.
 A missing file is judged by the note, not by what git says today: ignoring or untracking a file afterwards
-changes nothing. A file that was tracked at any of its seals and is absent is gone, and `check` answers 1.
+changes nothing. A file that was tracked at any of its seals since its last accepted removal, and is absent, is
+gone, and `check` answers 1. Committing a file after it was sealed does not renew the note: an unchanged file
+gets no new link.
 
-A file that git did not track at any of its seals, such as a receipt somebody named, is `not on this computer`
+A file that git did not track at any of those seals, such as a receipt somebody named, is `not on this computer`
 when it is absent: `check` and `anchor` answer 2, and `anchor` prints no anchor. `seal` still adds what is
 there, and answers 2 too. There is no way to accept such a file as gone, so a chain that holds one answers 2 in
 every place where the file is missing, including your own computer if you delete it.
