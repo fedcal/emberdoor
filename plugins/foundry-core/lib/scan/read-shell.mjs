@@ -22,7 +22,7 @@ const MAX_DEPTH = 3;
 export const TOO_DEEP = `commands nested more than ${MAX_DEPTH} deep; what lies deeper was not judged`;
 export const TOO_LONG = `a statement continues over more than ${JOIN_LINES} lines or ${JOIN_CHARS} characters; it was not judged whole`;
 /** A continued statement in code matters when it starts or sends something; a long literal does not. */
-const ACTS = /\b(exec\w{0,8}|spawn\w{0,8}|system|popen|Popen|run|eval|Function|fetch|request|post|put|patch|urlopen)\s{0,3}\(/;
+const ACTS = /\b(exec\w{0,8}|spawn\w{0,8}|system|popen|Popen|run\w{0,20}|call|check_call|check_output|create_subprocess_\w{1,10}|eval|Function|fetch|request|Request|post|put|patch|urlopen)\s{0,3}\(/;
 
 const EXT = { js: 'js', mjs: 'js', cjs: 'js', ts: 'js', jsx: 'js', mts: 'js', cts: 'js', tsx: 'js', py: 'py', sh: 'sh', bash: 'sh', zsh: 'sh', ps1: 'pwsh', psm1: 'pwsh', cmd: 'pwsh', bat: 'pwsh' };
 
@@ -228,7 +228,8 @@ export function variants(line) {
 /** Quoted strings of a code statement, and each list of strings joined as an argument vector. */
 export function literals(statement) {
   const out = [];
-  const lists = statement.match(/\[\s*(?:(["'])(?:\\.|(?!\1)[^\\\n])*\1\s*,?\s*){2,}[^\]\n]{0,400}\]/g) ?? [];
+  // The space after a string is taken one way only: two ways make a list with no `]` never end.
+  const lists = statement.match(/\[\s*(?:(["'])(?:\\.|(?!\1)[^\\\n])*\1\s*(?:,\s*)?){2,}[^\]\n]{0,400}\]/g) ?? [];
   for (const list of lists) {
     const words = [...list.matchAll(/(["'])((?:\\.|(?!\1)[^\\\n])*)\1/g)].map((m) => (/\s/.test(m[2]) ? `'${m[2]}'` : m[2]));
     out.push(words.join(' '));
