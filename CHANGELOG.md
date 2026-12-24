@@ -101,10 +101,14 @@ lockstep: one release number, one tag `vX.Y.Z`.
   the hooks wait until their time ran out. The gates then use the built-in settings.
 - **Text from a project can no longer send control characters to the terminal**, nor add lines of its own to
   the question about an outward tool.
+- **The shell gate follows the values a command gives its own variables** when it judges which file is
+  written, for the settings and for `protectedPaths`. A comment no longer stops a command that only
+  reads the settings. The limits page says which names it still cannot see.
 - **The shell gate lets a command name Foundry's own settings only when it is proven to read them.** For
   `config.json`, `overrides.json` and `approvals.json` in `.foundry/` it used to look for the ways of writing
-  it knows, and some were missing. Now it refuses what it cannot prove harmless, so a few ordinary
-  commands are refused too: read these files with the Read tool, or with a plain `cat` in a command of its own.
+  it knows, and some were missing. Now it refuses what it cannot prove harmless. Other work in the same command
+  goes on, such as a test run after a plain read or after saving a document that mentions them. A few
+  ordinary commands are still refused, for example a program that names them, written and started in one command.
 - **The gates recognise Foundry's own files under names that macOS treats as the same.** macOS opens
   some look-alike characters as the plain letter. The checks on `config.json`, `overrides.json` and
   `approvals.json`, and on `protectedPaths` where the system ignores case, now compare names the same way.

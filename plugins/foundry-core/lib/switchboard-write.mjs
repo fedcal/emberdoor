@@ -29,7 +29,9 @@
  *  - `find` with -exec/-delete/-fprint, `awk` with an output redirection, system() or -i,
  *    `xargs` running a writer, and a double-quoted `$(…)` or backtick: when the command names the
  *    switchboard;
- *  - a target built only from a substitution (`> $OUT`): when the command names the switchboard.
+ *  - a target built only from a substitution (`> $OUT`): when the command names the switchboard;
+ *  - a target with a variable in it is judged with the values the command gives it (lib/shell-values.mjs),
+ *    and as one of the files when the command holds the start of its name and the target can be the rest.
  * Not covered: a name assembled from pieces in an interpreter (`'.fou'+'ndry'`), a script file
  * or Makefile that writes it, an archive or patch extracted at the project root whose members
  * name `.foundry/…`, git commands that rewrite tracked files wholesale (checkout of a
@@ -44,6 +46,7 @@ import path from 'node:path';
 import { SETTINGS_FILES, hardLinkedSettings } from './settings-link.mjs';
 import { foldName } from './fold-name.mjs';
 import { PRODUCT_NAMES, STATE_DIRS, envNames } from './names.mjs';
+import { filledIn, valuesOf } from './shell-values.mjs';
 
 export const CD = new Set(['cd', 'pushd', 'chdir', 'set-location', 'sl', 'push-location']);
 const PREFIX = new Set(['sudo', 'command', 'builtin', 'exec', 'nohup', 'time', 'env', 'doas',
@@ -68,7 +71,7 @@ export { STATE_DIRS };
 const SWITCHBOARD_FILES = SETTINGS_FILES;
 const DIR_NAMES = STATE_DIRS.map((d) => d.slice(1)).join('|');
 /** The start of such a folder's name, or its name without the dot: a word worth looking at. */
-const DIR_START = `\\.(?:${STATE_DIRS.map((d) => d[1]).join('|')})`;
+const DIR_START = STATE_DIRS.map((d, i) => `${i ? '(?<![\\w-])' : ''}\\.${d[1]}`).join('|');
 /** Where a `cd` that cannot be followed may lead. `~/site.example` is no start of a newer folder name. */
 const CD_HINT = new RegExp(STATE_DIRS.map((d, i) => `${i ? '(?<![\\w-])' : ''}\\.${d[1]}`).join('|'), 'i');
 const DIR_HINT = new RegExp(`${DIR_START}|${DIR_NAMES}`, 'i');
@@ -76,6 +79,8 @@ const PROPERTY_ACCESS = new RegExp(`([)\\]]\\??)\\.(?=${DIR_NAMES})`, 'gi');
 const SWITCHBOARD_WORD = /config|overrides|approvals/i;
 const MAX_CWD = 1024;
 const MAX_REALPATH = 64;
+// The names made from the values of variables have a budget of their own: several values make several names.
+const MAX_REALPATH_FILLED = 256;
 const MAX_BRACE_GROUPS = 8;
 const MAX_BRACE_EXPANSIONS = 256;
 // Expanding 256 copies of a 99,000-character word is 25 MB of work for nothing: past this, judge
@@ -352,11 +357,11 @@ function danglingTarget(p) {
 
 /**
  * The path a write to `abs` really lands on, or null past MAX_REALPATH distinct lookups: an
- * unresolved target counts as protected rather than letting the 65th one through unread.
+ * unresolved target counts as protected rather than letting the next one through unread.
  */
 function realResolve(abs, state) {
   if (state.real.has(abs)) return state.real.get(abs);
-  if (state.real.size >= MAX_REALPATH) return null;
+  if (state.real.size >= state.maxReal) return null;
   const out = realLookup(abs);
   state.real.set(abs, out);
   return out;
@@ -395,13 +400,34 @@ export function resolveAgainst(cwd, t) {
   return path.posix.normalize(path.posix.join(cwd || '.', t));
 }
 
+/** `.foundry/con`: the folder, and the start of the name of one of the files in it. */
+function startsSwitchboardName(text) {
+  if (!DIR_HINT.test(text)) return false;
+  return text.split(/[\s=:,;|&<>(){}'"`\uffff]+/).some((word) => word.includes('/') && spellings(word).some((t) => {
+    const [dir, last] = path.posix.normalize(t).split('/').slice(-2);
+    return Boolean(last) && !dir.includes(SUBST) && couldBeStateDir(dir)
+      && SWITCHBOARD_FILES.some((f) => f !== foldName(last) && f.startsWith(foldName(last)));
+  }));
+}
+
+/** The text after the last variable, when what is before it can be a folder and a start of a name; else null. */
+function restOfName(t) {
+  const first = t.indexOf(SUBST);
+  const rest = t.slice(t.lastIndexOf(SUBST) + 1);
+  return first === -1 || !/(?:^|\/)$/.test(t.slice(0, first)) || rest.includes('/') ? null : foldName(rest);
+}
+/** Can `t` be the start of a name the command holds, with the rest of it? `$X.json`, `$A$B`. */
+const finishesName = (t) => { const rest = restOfName(t); return rest !== null && (/[*?[{\\]/.test(rest) || SWITCHBOARD_FILES.some((f) => f.endsWith(rest))); };
+/** `${P}config.json`: the whole name of a file, after a value that can be the folder. */
+const wholeNameAfterValue = (t) => SWITCHBOARD_FILES.includes(restOfName(t));
+
 /** Is the write target `target`, from directory `cwd` (or the tracked one), the switchboard? */
 function isProtected(target, state, cwd = state.cwd) {
   if (!target || target === '/dev/null' || /^nul$/i.test(target)) return false;
   return spellings(target).some((t) => {
     // Built only from a substitution (`$OUT`, `$(…)`): nothing to read but the rest of the command.
-    if (pureSubst(t.replace(/\/+$/, ''))) return state.mentionsSwitchboard;
-    if (t.includes(SUBST) && state.mentionsSwitchboard) return true;
+    if (pureSubst(t.replace(/\/+$/, ''))) return state.mentionsSwitchboard || state.startsName;
+    if (t.includes(SUBST) && (state.mentionsSwitchboard || wholeNameAfterValue(t) || (state.startsName && finishesName(t)))) return true;
     if (isAbsolute(t)) return isSwitchboardPath(path.posix.normalize(t)) || realIsSwitchboard(t, state);
     if (cwd === null) {
       // After a `cd` that cannot be followed ($VAR, -, ~, or a path past MAX_CWD).
@@ -614,7 +640,9 @@ function opaqueWrite(seg, state) {
 // glob or an escape; no test may rely on them.
 // `foundry.mjs profile`, and the argv-list spelling `'foundry.mjs', 'profile'` of a wrapper.
 // `migrate --apply` adds a person's own allow rules, so it is judged the same way.
-const FOUNDRY_CLI = new RegExp(String.raw`(?:${PRODUCT_NAMES.join('|')})(?:\.mjs)?["']?[\s,"'\]\[]+(?:profile|uninstall|migrate)\b`, 'i');
+const foundryCli = (verbs) => new RegExp(String.raw`(?:${PRODUCT_NAMES.join('|')})(?:\.mjs)?["']?[\s,"'\]\[]+(?:${verbs})\b`, 'i');
+const FOUNDRY_CLI = foundryCli('profile|uninstall');
+const MIGRATE = foundryCli('migrate');
 const CLEARS_CLAUDECODE = new RegExp([
   String.raw`\bCLAUDECODE=(?:''|""|(?=[\s;&|)]|$))`, // CLAUDECODE= node …
   String.raw`\bunset\b[^;&|\n]*\bCLAUDECODE\b`,
@@ -634,8 +662,17 @@ const LOOSENS_FOUNDRY_CLI = new RegExp([
   String.raw`(?:^|\s)--force\b|\b(?:script|unbuffer|expect|socat|ptyexec|pexpect|winpty|conpty)\b|\bpty\.(?:spawn|fork|openpty)|node-pty`,
 ].join('|'), 'i');
 
+/**
+ * `git commit -m '…'`, the message in quotes with nothing for the shell to fill in. It starts its own command and no
+ * quote comes before it, so the quotes read here are the ones the shell reads.
+ */
+const COMMIT_MESSAGE = /^((?:[^"'`$\\#<(]*[;&|\n])?[ \t]*git[ \t]+commit)(?:[ \t]+(?:-[A-Za-z]+|"[^"$`\\]*"|'[^'$`\\]*'))+/;
 function clearsClaudeCodeForFoundryCli(text) {
-  return FOUNDRY_CLI.test(text) && (CLEARS_CLAUDECODE.test(text) || LOOSENS_FOUNDRY_CLI.test(text));
+  const loosens = (t) => CLEARS_CLAUDECODE.test(t) || LOOSENS_FOUNDRY_CLI.test(t);
+  if (FOUNDRY_CLI.test(text) && loosens(text)) return true;
+  // `migrate` is an ordinary word of a commit message.
+  const run = text.replace(COMMIT_MESSAGE, '$1');
+  return MIGRATE.test(run) && loosens(run);
 }
 
 /**
@@ -652,20 +689,31 @@ export function writesSwitchboard(cmd, cwd = '') {
 
 function readingWritesSwitchboard(text, cwd, reading) {
   const start = cwd ? toPosix(cwd) : '';
-  const { segments, dqSubst } = tokenize(text, reading);
+  const { segments, dqSubst, meta } = tokenize(text, reading);
+  const values = valuesOf(segments, meta);
   const state = {
     cwd: start.length > MAX_CWD ? null : start,
     start,
     hardLinked: new Map(),
     cdMentionedFoundry: false,
     real: new Map(),
+    maxReal: MAX_REALPATH,
     mentionsSwitchboard: namesSwitchboard(text) || segments.some((ws) => ws.some(namesSwitchboard)),
+    startsName: startsSwitchboardName(text) || segments.some((ws) => ws.some(startsSwitchboardName)),
   };
+  // Read through to `state`, so it follows its `cd`.
+  const filledState = Object.create(state, { real: { value: new Map() }, maxReal: { value: MAX_REALPATH_FILLED } });
   if (dqSubst && state.mentionsSwitchboard) return true;
+  // The commands in a double-quoted string are not parsed here: the rest of the name in one is enough.
+  if (dqSubst && state.startsName && segments.some((ws) => ws.some((w) => w.includes('$')
+    && w.split(/[\s;|&<>()\uffff"'`=]+/).map(withSubst).some((t) => restOfName(t) && finishesName(t))))) return true;
   for (const ws of segments) {
     const seg = parse(ws);
     if (CD.has(seg.name)) changeDirectory(seg.operands[0], state);
-    if (writeTargets(seg, state).some(([t, c]) => isProtected(t, state, c === undefined ? state.cwd : c))) return true;
+    if (writeTargets(seg, state).some(([t, c]) => {
+      const from = c === undefined ? state.cwd : c;
+      return isProtected(t, state, from) || filledIn(t, values).some((name) => isProtected(name, filledState, from));
+    })) return true;
     if (linksSwitchboard(seg, state)) return true;
     if (opaqueWrite(seg, state)) return true;
   }

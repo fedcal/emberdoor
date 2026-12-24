@@ -112,8 +112,9 @@ Each limit below names where the behaviour is documented.
 - **The rule on Foundry's own settings is a guard, not a wall.** A shell command that names
   `.foundry/config.json`, `overrides.json` or `approvals.json` passes only when the gate can prove that it
   just reads them, so it also refuses some harmless commands. It does not see a script that writes them
-  without naming them on the command line, a name put together from pieces, or a git command that rewrites
-  the whole project. Through a symbolic link with another name it refuses the usual ways to write and
+  without naming them on the command line, or a git command that rewrites the whole project. **It also
+  does not see a file name that the command puts together from pieces**, except when the pieces are plain
+  values given in the same command. Through a symbolic link with another name it refuses the usual ways to write and
   misses the rarer ones; a hard link counts as the file itself. See [foundry-config-write](/foundry/en/reference/gates/foundry-config-write/).
 - **Skill-injected commands.** Commands a skill injects while it loads run ungated on Claude Code older than 2.1.332. From 2.1.332, `hooks.json` registers `PreSkillShellCommand` with a `Bash` and a `PowerShell` matcher, and `PreToolUse` with `Bash|Monitor` and `PowerShell`, all running `guard-bash.mjs`. A command run through the PowerShell tool is judged by the same nine Bash rules. See [Hooks](/foundry/en/reference/hooks/).
 - **Code Mode.** With Claude Code's experimental Code Mode, Claude writes JavaScript that calls the tools. Its documentation says that hooks run for each of those calls, so the gates read them; Foundry has not tested it, and no gate reads the JavaScript itself. See [Hooks](/foundry/en/reference/hooks/).
@@ -140,7 +141,8 @@ Each limit below names where the behaviour is documented.
 - **git obeys the configuration inside a project.** A project you received as an archive can carry a
   `.git/config` that names programs, and git starts them on ordinary commands such as `git status`.
   Foundry's own git calls start none of them, which is why the session start does not count your changed
-  files. A git command that you or the model runs is not protected.
+  files. A git command that you or the model runs is not protected: **the gates
+  do not see a program named in git settings**, or that such a command starts it.
 - **Links are checked just before a write.** Foundry does not write through a link that a project
   [carries](/foundry/en/reference/cli/#links-in-a-project). A program already running as you could
   still swap a folder for a link in the instant between the check and the write.

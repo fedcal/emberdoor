@@ -21,6 +21,9 @@
  *  - nested shell: the string of `sh -c '…'` and a heredoc or here-string a shell reads as its
  *    script are judged as commands of their own, MAX_DEPTH deep.
  *
+ * A target with a variable in it is judged as typed and with every value the command gives the variable
+ * (lib/shell-values.mjs).
+ *
  * What cannot be read is not guessed silently. A target that is only a substitution (`> "$OUT"`)
  * names no path: nothing is matched, but inline content written to it is still scanned. A
  * target with a leading variable directory, or after a `cd` that cannot be followed, is judged
@@ -49,6 +52,7 @@ import {
 } from './switchboard-write.mjs';
 import { everyCommand } from './run-options.mjs';
 import { shellReadings } from './shell-comments.mjs';
+import { filledIn, valuesOf, withValues } from './shell-values.mjs';
 import { writeNames, secretExempt, secretIn, protectedGlob } from './write-rules.mjs';
 
 const SHELLS = new Set(['sh', 'bash', 'zsh', 'dash', 'ksh']);
@@ -70,6 +74,8 @@ const HEREDOC_OPEN = /^<<(-?)[ \t]*(?:'([^'\n]*)'|"([^"\n]*)"|\\?([^\s;&|<>()'"`
 const HEREDOC_LOOKAHEAD = 256;
 const MAX_DEPTH = 3;
 const MAX_TARGETS = 64;
+// Names made from the values of variables, counted apart: several values make several names.
+const MAX_FILLED_TARGETS = 256;
 const MAX_GLOB_DIRS = 256;
 const MAX_GLOB_RESULTS = 1024;
 
@@ -245,7 +251,8 @@ function readSegment(ws, seg, { meta, bodies, dialect, state }) {
   const skip = new Set(scriptArgs);
   const targets = fileTargets(seg, state)
     .filter(([t]) => t && !skip.has(t))
-    .flatMap(([t, cwd]) => (cwd === undefined ? [state.cwd, ...state.places].map((c) => [t, c]) : [[t, cwd]]));
+    .flatMap(([t, cwd]) => [[t, cwd, false], ...filledIn(t, state.values).map((name) => [name, cwd, true])])
+    .flatMap(([t, cwd, filled]) => (cwd === undefined ? [state.cwd, ...state.places].map((c) => [t, c, filled]) : [[t, cwd, filled]]));
   return { targets, contents, scripts };
 }
 
@@ -256,10 +263,10 @@ function readSegment(ws, seg, { meta, bodies, dialect, state }) {
  * and the inline content they are fed. A redirection with no command (`{ …; } > f`, `( … ) > f`)
  * is fed everything the command has produced so far.
  */
-function collect(cmd, cwd, dialect, depth, out, reading) {
+function collect(cmd, cwd, dialect, depth, out, reading, values = new Map()) {
   const { text, bodies } = liftHeredocs(cmd.replaceAll(MARK, ' '));
   const { segments, meta } = tokenize(text, reading);
-  const state = { cwd, cdMentionedFoundry: false, real: new Map(), mentionsSwitchboard: false, places: [], waiting: [] };
+  const state = { cwd, cdMentionedFoundry: false, real: new Map(), mentionsSwitchboard: false, places: [], waiting: [], values: withValues(values, valuesOf(segments, meta)) };
   const subshells = [];
   const produced = [];
   let group = null;
@@ -284,7 +291,7 @@ function collect(cmd, cwd, dialect, depth, out, reading) {
     if (!seg.name && piece.targets.length) group.contents.push(...produced);
     for (const script of piece.scripts) {
       if (depth >= MAX_DEPTH) out.overflow = true;
-      else collect(script, state.cwd, dialect, depth + 1, out, reading);
+      else collect(script, state.cwd, dialect, depth + 1, out, reading, state.values);
     }
   });
 }
@@ -429,8 +436,11 @@ export function judgeShellWrites(cmd, { policy, stateRoot, cwd = '', dialect = '
   // and `<<` are a here-string, and the lines below it commands.
   const pwsh = dialect === 'powershell';
   const readings = shellReadings(typed, { pwsh });
-  for (const text of new Set([...readings, ...readings.flatMap((r) => hiddenCommands(r, pwsh))])) for (const reading of quoteReadings(text)) collect(text, cwd ? toPosix(cwd) : '', dialect, 0, found, reading);
+  const whole = tokenize(liftHeredocs(typed.replaceAll(MARK, ' ')).text);
+  const values = valuesOf(whole.segments, whole.meta);
+  for (const text of new Set([...readings, ...readings.flatMap((r) => hiddenCommands(r, pwsh))])) for (const reading of quoteReadings(text)) collect(text, cwd ? toPosix(cwd) : '', dialect, 0, found, reading, values);
   const ctx = { dialect, fallback: toPosix(policy.root), budget: { targets: MAX_TARGETS, dirs: MAX_GLOB_DIRS } };
+  const filledCtx = { ...ctx, budget: { targets: MAX_FILLED_TARGETS, dirs: MAX_GLOB_DIRS } };
   const verdict = { secret: null, protected: null, unchecked: found.overflow };
   const judged = new Set();
   const known = new Map();
@@ -440,7 +450,8 @@ export function judgeShellWrites(cmd, { policy, stateRoot, cwd = '', dialect = '
     judged.add(key);
     // One word is met many times and in several texts: it is judged once, and counts once against the budget.
     const resolved = [...new Set(group.targets.map((target) => JSON.stringify(target)))].map((name) => {
-      if (!known.has(name)) known.set(name, resolveTarget(...JSON.parse(name), ctx));
+      const [word, from, filled] = JSON.parse(name);
+      if (!known.has(name)) known.set(name, resolveTarget(word, from, filled ? filledCtx : ctx));
       return known.get(name);
     }).filter(Boolean);
     if (!resolved.length) continue;

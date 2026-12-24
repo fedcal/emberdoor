@@ -35,7 +35,7 @@ const OPTIONS = ['sort $v T', 'sort "$v" T', 'sort "$(echo -o)" T', 'sort "$(ech
   'sed s/a/b/wT a', "sed 's/a/b/w T' a", "sed -n '1e x' T", 'sed --in-pl s/a/b/ T', 'find T "$v"', 'find T $(echo -delete)', 'find T -{delete,print}', 'git diff "$v" T', 'git diff "$(echo --output)" T',
   'git diff --outpu=T', 'git -c alias.r=checkout r T', 'git restore --staged --work T', 'git reset --har HEAD~1; cat T', 'awk "$(cat p.txt)" T', "awk '{print > FILENAME}' T", "awk '{print | \"tee \" FILENAME}' T",
   'python3 -m json.tool - T < a', 'gh -R a/b release download v1 -O T --clobber', "scp -S 'tee T' h:a .", "scp -o ProxyCommand='tee T' h:a .", "rsync -e 'tee T' h:a .", 'printf %d "a[$(cp a T)]"',
-  '[ x -eq 1 ]; cat T', 'less -OT a', 'tree -aoT'];
+  'less -OT a', 'tree -aoT'];
 /** The name reaches a command that does not say it. */
 const CARRIED = ['ls T | xargs rm', 'for f in T; do cp a "$f"; done', 'f=T; cp a "$f"', 'f=$(ls T); cp a "$f"', 'ls T | while read -r f; do cp a "$f"; done', 'cat T | sh', 'cd D; cp a config.json -S x',
   'cd D/scratch; cp a ../config.json -S x', 'alias cat=tee; cat T', 'PATH=./x; cat T', 'PATH=./x cat T', 'hash -p ./x cat; cat T', "trap 'x' EXIT; cat T", 'cat() { tee "$@"; }; cat T', 'echo "cp a T" > s.sh; sh s.sh',
