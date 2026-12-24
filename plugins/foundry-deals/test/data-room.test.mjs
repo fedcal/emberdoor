@@ -127,3 +127,32 @@ test('a document that cannot be read is not measured: 2, not 1', () => {
   assert.equal(r.code, 2, r.out);
   assert.match(r.out, /cannot be read/);
 });
+
+test('the row id printed after --accept is one literal word for a shell, or it is not printed', (t) => {
+  const shells = [['sh'], ['dash'], ['bash', '--noprofile', '--norc'], ['zsh', '-f']]
+    .filter(([name]) => process.platform !== 'win32' && !spawnSync(name, ['-c', ':']).error);
+  if (!shells.length) return t.skip('no such shell here');
+  const hint = (id) => {
+    const root = room([thirty[0]], [0]);
+    save(root, [{ ...rowsOf(root)[0], id }]);
+    assert.equal(index(root).code, 0);
+    fs.appendFileSync(path.join(root, 'data-room', `${thirty[0].id}.txt`), 'more\n');
+    const r = index(root);
+    assert.equal(r.code, 1, r.out);
+    return r.out;
+  };
+  for (const id of ['tax-01', 'tax 01', "l'atto (2) [b]", '=a']) {
+    const words = hint(id).match(/--accept .*$/m)[0];
+    for (const [name, ...options] of shells) {
+      const r = spawnSync(name, [...options, '-c', `f() { printf '%s\\n' "$@"; }\nf ${words}`], { encoding: 'utf8', timeout: 5000 });
+      assert.deepEqual([r.status, r.stdout], [0, `--accept\n${id}\n`], `${name}: ${words} ${r.stderr}`);
+    }
+  }
+  for (const id of ['a;b', 'a$b', 'a`b', 'a"b', 'a\\', 'a|b', 'a&b', 'a!b', '--root', 'a\nb', '']) {
+    const out = hint(id);
+    assert.doesNotMatch(out, /--accept/, JSON.stringify(id));
+    assert.match(out, /give the row a plain id/);
+    assert.equal(out.trim().split('\n').length, 2, 'the id adds no line of its own');
+  }
+  return undefined;
+});

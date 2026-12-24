@@ -22,6 +22,12 @@ import path from 'node:path';
 const REGISTER = '.foundry/registers/data-room.json';
 const USAGE = 'usage: index-data-room.mjs [--root <dir>] [--check] [--accept <row id>]...';
 
+/** A register is a file: its text is printed on one line, and an id goes in a command only when quotes hold it. */
+const oneLine = (s) => String(s).replace(/[\p{Cc}\p{Cf}\u2028\u2029]+/gu, ' ');
+const PLAIN_ID = /^[\p{L}\p{N}_./:+@,=()'[\]][\p{L}\p{N}_./: +@,=()'[\]-]*$/u;
+const acceptHint = (id) => (typeof id === 'string' && PLAIN_ID.test(id) ? `then --accept "${id}"`
+  : 'then give the row a plain id (a shell would read this one) and accept it by that id');
+
 function parse(argv) {
   const out = { root: '.', check: false, accept: new Set() };
   for (let i = 0; i < argv.length; i += 1) {
@@ -76,13 +82,13 @@ function main() {
   if (unknown.length) { console.error(`could not measure: no row is named ${unknown.join(', ')}`); return 2; }
 
   let [added, matching, problems, unread] = [0, 0, 0, 0];
-  const say = (row, text) => { problems += 1; console.log(`${row.id}  ${text}`); };
+  const say = (row, text) => { problems += 1; console.log(oneLine(`${row.id}  ${text}`)); };
   const rows = got.doc.rows.map((row) => {
     const d = documentOf(row, root);
     if (!d) return row;
     if (d.problem) { say(row, `${d.rel} ${d.problem}`); if (d.unread) unread += 1; return row; }
     if (d.before === d.now) { matching += 1; return row; }
-    if (d.before && !args.accept.has(row.id)) { say(row, `${d.rel} changed after it was indexed: look at it, then --accept ${row.id}`); return row; }
+    if (d.before && !args.accept.has(row.id)) { say(row, `${d.rel} changed after it was indexed: look at it, ${acceptHint(row.id)}`); return row; }
     if (args.check) { say(row, `${d.rel} has no fingerprint yet`); return row; }
     added += 1;
     return { ...row, document: { path: d.rel, sha256: d.now } };

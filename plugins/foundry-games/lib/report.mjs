@@ -8,6 +8,9 @@ export const unmeasured = (report, where, message) => { report.unmeasured.push({
 export const note = (report, message) => { report.notes.push(message); };
 export const exitCode = (report) => (report.unmeasured.length ? 2 : report.findings.length ? 1 : 0);
 
+/** Names and values come from the project: none may add a line, or redraw one, in what a person reads. */
+const oneLine = (s) => s.replace(/[\p{Cc}\p{Cf}\u2028\u2029]+/gu, ' ');
+
 export function print(report, { title, notLookedAt, json = false, extra = {} }) {
   const code = exitCode(report);
   if (json) {
@@ -21,6 +24,6 @@ export function print(report, { title, notLookedAt, json = false, extra = {} }) 
   lines.push(code === 0 ? 'result 0: what was checked is clean.'
     : `result ${code}: ${report.findings.length} defect(s), ${report.unmeasured.length} item(s) not measured.`);
   lines.push(`Not looked at: ${notLookedAt}`);
-  process.stdout.write(`${lines.join('\n')}\n`);
+  process.stdout.write(`${lines.map(oneLine).join('\n')}\n`);
   return code;
 }

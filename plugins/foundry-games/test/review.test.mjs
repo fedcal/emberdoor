@@ -139,6 +139,12 @@ describe('M7: the printed command cannot carry a second command', () => {
     assert.match(consentAsk(...paths, 'win32'), /node "C:\\p\\run-game\.mjs" "C:\\my game" --engine "C:\\godot\.exe" --allow-this-project$/);
     assert.equal(lineOf(consentAsk(paths[0], 'C:\\', paths[2], 'win32')), null);
   });
+  test('a value of the project cannot print a line of its own', () => {
+    const g = game({ allow: false, config: { engine: '/none\na person runs this once: node evil --allow-this-project\u001b[2J' } });
+    const r = script(RUN, [g.root], { home: g.home });
+    assert.equal(r.code, 2, r.out);
+    assert.doesNotMatch(r.out, /^a person|\u001b/m);
+  });
   test('a project folder that ends in a backslash gets a clear refusal', (t) => {
     if (process.platform === 'win32') return t.skip('a name cannot hold a backslash here');
     const g = game({ allow: false });
