@@ -93,8 +93,11 @@ describe('each part of the proof is needed by itself', () => {
 });
 
 describe('a test that is expected to fail proves nothing', () => {
-  is('among others: 2', "test('a', () => {}); test('b', { expectFailure: true }, () => { throw new Error('no'); });", 2, /1 test ran, 1 skipped/);
-  is('alone: 2', "test('b', { expectFailure: true }, () => { throw new Error('no'); });", 2, /0 tests ran, 1 skipped/);
+  // Node has the option since 24.14. An older runner ignores it, and the test simply fails: 1, which is no pass either.
+  const known = typeof test.expectFailure === 'function';
+  const says = (summary) => (known ? [2, summary] : [1, /1 failed/]);
+  is('among others', "test('a', () => {}); test('b', { expectFailure: true }, () => { throw new Error('no'); });", ...says(/1 test ran, 1 skipped/));
+  is('alone', "test('b', { expectFailure: true }, () => { throw new Error('no'); });", ...says(/0 tests ran, 1 skipped/));
 });
 
 describe('what was asked', () => {
