@@ -62,7 +62,7 @@ describe('labels', () => {
     ['a custom combobox labelled by text', '<span id="l">City</span><div role="combobox" tabindex="0" aria-labelledby="l" style="min-height:44px;min-width:44px"></div>'],
     ['one search field beside its button (WCAG technique G167)', '<form role="search"><input type="search" aria-label="Search the shop"><button>Search</button></form>'],
     ['hidden and button inputs need none', '<input type="hidden" name="csrf"><input type="submit" value="Send the order">'],
-    ['a field nobody can reach', '<div aria-hidden="true"><input tabindex="-1"></div><template><input></template>'],
+    ['a field nobody can reach', '<div aria-hidden="true"><input tabindex="-1"></div><template><input></template><button>Print the page</button>'],
   ]) test(`${what}: no finding`, () => { const r = run(page(body)); assert.equal(r.code, 0, r.out); });
   for (const [what, body, kind, css] of [
     ['aria-label alone is not visible', '<input aria-label="Name"><input aria-label="Surname">', 'no-visible-label'],
@@ -229,5 +229,26 @@ describe('what it reads', () => {
   });
   test('hostile input ends', () => {
     for (const body of ['<'.repeat(50_000), '<div '.repeat(20_000), '<div>'.repeat(20_000), `<button class="${'a '.repeat(50_000)}">x`]) assert.notEqual(run(page(body)).code, null);
+  });
+});
+
+describe('found on the reference while it was written', () => {
+  const css = `${SIZED}button{background:#000;color:#fff}`;
+  test('a rule for disabled buttons counts on a button that is disabled now', () => {
+    for (const rule of ['button:disabled{opacity:.4}', 'button[disabled]{opacity:.4}', 'button:is(:disabled,[aria-disabled=true]):not([aria-busy=true]){opacity:.4}']) {
+      assert.equal(run(page('<button disabled>Print the page</button>', { css: `button{min-height:44px;min-width:44px;background:#000}${rule}` })).code, 0, rule);
+    }
+  });
+  test('where a deletion is confirmed no main action is asked for', () => {
+    assert.equal(run(page('<dialog><button>Keep the invoice</button><button class="btn-danger">Delete the invoice</button></dialog>', { css })).code, 0);
+  });
+});
+
+describe('a hidden part that a display rule shows', () => {
+  const body = '<label for="a">Name</label><input id="a"><p class="note" hidden>Wrong</p>';
+  test('is a finding, and !important on [hidden] settles it', () => {
+    assert.deepEqual(run(page(body, { css: `${SIZED}.note{display:flex}` })).kinds, ['hidden-shown']);
+    assert.equal(run(page(body, { css: `${SIZED}[hidden]{display:none !important}.note{display:flex}` })).code, 0);
+    assert.equal(run(page(body, { css: `${SIZED}.note{color:red}` })).code, 0);
   });
 });

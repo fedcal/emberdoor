@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Controls with every state: a reference by Foundry</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="controls.css">
+<style>
+  /* Only the layout of this page. */
+  .page { max-width: 64rem; margin: 0 auto; padding: var(--space-6) var(--space-4) var(--space-8); }
+  .page > header { display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: end; justify-content: space-between; }
+  h1 { margin: 0; font-size: var(--text-page); line-height: 1.2; }
+  h2 { margin: var(--space-8) 0 var(--space-4); font-size: var(--text-title); }
+  h3 { margin: var(--space-6) 0 var(--space-2); font-size: var(--text-body); }
+  .stack { display: grid; gap: var(--space-6); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: var(--space-6); align-items: start; }
+  .states { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
+  .states li { display: grid; gap: var(--space-1); justify-items: start; }
+  .shown { position: static; width: 100%; max-width: none; box-shadow: none; }
+  figure { margin: 0; }
+  figure figcaption { margin-block-end: var(--space-2); }
+</style>
+</head>
+<body>
+<svg hidden>
+  <symbol id="icon-information" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.6v.1"/></symbol>
+  <symbol id="icon-success" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12.4 2.7 2.7L16 9.6"/></symbol>
+  <symbol id="icon-warning" viewBox="0 0 24 24"><path d="M12 4 2.8 20h18.4z"/><path d="M12 10v4.4M12 17.2v.1"/></symbol>
+  <symbol id="icon-error" viewBox="0 0 24 24"><path d="M8.3 3h7.4L21 8.3v7.4L15.7 21H8.3L3 15.7V8.3z"/><path d="m9 9 6 6M15 9l-6 6"/></symbol>
+  <symbol id="icon-check" viewBox="0 0 24 24"><path d="m5 12.8 4.4 4.4L19 7.4"/></symbol>
+  <symbol id="icon-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="icon-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+</svg>
+<template id="chosen"><svg class="icon icon-chosen" aria-hidden="true"><use href="#icon-check"/></svg></template>
+<template id="message"><div class="message"><svg class="icon" aria-hidden="true"><use/></svg><p><strong></strong> <span></span></p><button type="button" class="button"></button><button type="button" class="button button-quiet button-icon" aria-label="Close the message"><svg class="icon" aria-hidden="true"><use href="#icon-close"/></svg></button></div></template>
+
+<main class="page">
+  <header>
+    <h1>Controls with every state</h1>
+    <div class="field">
+      <label for="theme">Colours of this page</label>
+      <select class="input" id="theme"><option value="">As the system</option><option value="light">Light</option><option value="dark">Dark</option></select>
+    </div>
+  </header>
+
+  <h2 id="work">At work</h2>
+  <form class="stack" method="post" action="#work" novalidate aria-labelledby="work">
+    <div class="field" id="customer-field">
+      <label for="customer">Customer</label>
+      <p class="help" id="customer-help">Type part of the name, or press the down arrow for the whole list.</p>
+      <div class="anchor">
+        <input class="input" id="customer" name="customer" role="combobox" autocomplete="off" aria-autocomplete="list" aria-expanded="false" aria-controls="customer-list" aria-describedby="customer-help" aria-errormessage="customer-error">
+        <div class="popup" hidden>
+          <ul id="customer-list" role="listbox" aria-label="Customers"></ul>
+          <p class="popup-note" hidden><span class="spinner"></span><span></span></p>
+        </div>
+      </div>
+      <p class="field-error" id="customer-error" hidden><svg class="icon" aria-hidden="true"><use href="#icon-error"/></svg><span></span></p>
+      <p class="visually-hidden" role="status"></p>
+    </div>
+
+    <div class="field">
+      <label for="terms">Payment terms</label>
+      <p class="help" id="terms-help">A short, known list: the select of the browser does it best.</p>
+      <select class="input" id="terms" name="terms" aria-describedby="terms-help">
+        <optgroup label="At once"><option>On receipt</option></optgroup>
+        <optgroup label="Later"><option selected>30 days</option><option>60 days</option><option>60 days from the end of the month in which the invoice was sent</option></optgroup>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="email">Email for the receipt</label>
+      <input class="input" id="email" name="email" type="email" autocomplete="email" aria-errormessage="email-error">
+      <p class="field-error" id="email-error" hidden><svg class="icon" aria-hidden="true"><use href="#icon-error"/></svg><span></span></p>
+    </div>
+
+    <div class="actions">
+      <button class="button button-primary" id="save">Save the invoice</button>
+      <div class="anchor" id="more">
+        <button type="button" class="button" aria-haspopup="menu" aria-expanded="false" aria-controls="more-menu">More actions <svg class="icon" aria-hidden="true"><use href="#icon-down"/></svg></button>
+        <div class="popup" id="more-menu" role="menu" aria-label="More actions" hidden>
+          <div class="item" role="menuitem" data-action="archive">Archive the invoice</div>
+          <div class="item" role="menuitem" data-action="download">Download it as a PDF, with the attachments and the conditions of sale</div>
+          <div class="item" role="menuitem" aria-disabled="true">Send a reminder (after the due date)</div>
+          <hr class="divider">
+          <div class="item item-danger" role="menuitem" data-action="delete">Delete the invoice…</div>
+        </div>
+      </div>
+    </div>
+    <div id="status" role="status"></div>
+  </form>
+
+  <dialog class="dialog" id="confirm" aria-labelledby="confirm-title" aria-describedby="confirm-text">
+    <h2 id="confirm-title">Delete invoice 2026-118?</h2>
+    <p id="confirm-text">It leaves the register of Rossi Ltd and cannot be brought back.</p>
+    <form class="actions" method="dialog">
+      <button class="button" value="keep" autofocus>Keep the invoice</button>
+      <button class="button button-danger" value="delete">Delete the invoice</button>
+    </form>
+  </dialog>
+
+  <h2>Buttons</h2>
+  <h3>The main action: one for each view</h3>
+  <ul class="states">
+    <li><span class="help">At rest</span><button type="button" class="button button-primary">Save the invoice</button></li>
+    <li><span class="help">Pointer over it</span><button type="button" class="button button-primary is-hover">Save the invoice</button></li>
+    <li><span class="help">Keyboard focus</span><button type="button" class="button button-primary is-focus">Save the invoice</button></li>
+    <li><span class="help">Pressed</span><button type="button" class="button button-primary is-active">Save the invoice</button></li>
+    <li><span class="help">Busy</span><button type="button" class="button button-primary" aria-busy="true" aria-disabled="true">Save the invoice</button></li>
+    <li><span class="help">Disabled</span><button type="button" class="button button-primary" disabled>Save the invoice</button></li>
+  </ul>
+  <h3>Any other action</h3>
+  <ul class="states">
+    <li><span class="help">At rest</span><button type="button" class="button">Preview the invoice</button></li>
+    <li><span class="help">Pointer over it</span><button type="button" class="button is-hover">Preview the invoice</button></li>
+    <li><span class="help">Keyboard focus</span><button type="button" class="button is-focus">Preview the invoice</button></li>
+    <li><span class="help">Pressed</span><button type="button" class="button is-active">Preview the invoice</button></li>
+    <li><span class="help">Busy</span><button type="button" class="button" aria-busy="true" aria-disabled="true">Preview the invoice</button></li>
+    <li><span class="help">Disabled</span><button type="button" class="button" disabled>Preview the invoice</button></li>
+  </ul>
+  <h3>An action that destroys: only where it is confirmed</h3>
+  <ul class="states">
+    <li><span class="help">At rest</span><button type="button" class="button button-danger">Delete the invoice</button></li>
+    <li><span class="help">Pointer over it</span><button type="button" class="button button-danger is-hover">Delete the invoice</button></li>
+    <li><span class="help">Keyboard focus</span><button type="button" class="button button-danger is-focus">Delete the invoice</button></li>
+    <li><span class="help">Pressed</span><button type="button" class="button button-danger is-active">Delete the invoice</button></li>
+    <li><span class="help">Busy</span><button type="button" class="button button-danger" aria-busy="true" aria-disabled="true">Delete the invoice</button></li>
+    <li><span class="help">Disabled</span><button type="button" class="button button-danger" disabled>Delete the invoice</button></li>
+  </ul>
+  <h3>Quiet, and icon only</h3>
+  <div class="actions">
+    <button type="button" class="button button-quiet">Show the older invoices</button>
+    <button type="button" class="button button-quiet button-icon" aria-label="Close the panel"><svg class="icon" aria-hidden="true"><use href="#icon-close"/></svg></button>
+  </div>
+
+  <h2>Fields</h2>
+  <div class="grid">
+    <div class="field"><label for="f1">Company name</label><input class="input" id="f1" autocomplete="organization" value="Rossi Ltd"></div>
+    <div class="field"><label for="f2">Order number <span class="optional">(optional)</span></label><p class="help" id="f2-help">On the first page of the order, for example 4471-B.</p><input class="input is-focus" id="f2" aria-describedby="f2-help"></div>
+    <div class="field"><label for="f3">Due date</label><input class="input" id="f3" value="12 March 2025" aria-invalid="true" aria-describedby="f3-error" aria-errormessage="f3-error"><p class="field-error" id="f3-error"><svg class="icon" aria-hidden="true"><use href="#icon-error"/></svg><span>The due date is in the past. Enter today or a later day, for example 15 January 2027.</span></p></div>
+    <div class="field"><label for="f4">VAT number</label><p class="help" id="f4-help">You can fill this in after you choose a country.</p><input class="input" id="f4" disabled aria-describedby="f4-help"></div>
+    <div class="field"><label for="f5">Invoice number</label><p class="help" id="f5-help">Given by the register. It cannot be changed.</p><input class="input" id="f5" readonly value="2026-118" aria-describedby="f5-help"></div>
+    <div class="field"><label class="choice"><input type="checkbox" checked> Send a copy to the accountant</label><label class="choice"><input type="checkbox"> Remind the customer three days before the due date</label></div>
+  </div>
+
+  <h2>Lists that open</h2>
+  <!-- Still pictures of the list above, so they are inert: nobody can reach them and nothing reads them twice. -->
+  <div class="grid" inert>
+    <figure><figcaption class="help">Results in groups: the one chosen, and the one the keyboard is on</figcaption>
+      <div class="popup shown"><div class="group-name">Recent</div><div class="item" aria-selected="true">Rossi Ltd <svg class="icon icon-chosen" aria-hidden="true"><use href="#icon-check"/></svg></div><div class="item" data-active="true">Bianchi &amp; Daughters</div><div class="group-name">All customers</div><div class="item is-hover">Consorzio per la valorizzazione delle colline e dei borghi</div></div></figure>
+    <figure><figcaption class="help">Still loading, after a third of a second</figcaption><div class="popup shown"><p class="popup-note"><span class="spinner"></span><span>Looking for customers…</span></p></div></figure>
+    <figure><figcaption class="help">Nothing found: say it, and say what to do</figcaption><div class="popup shown"><p class="popup-note"><span>No customer matches “Rosssi”. Check the spelling, or type fewer letters.</span></p></div></figure>
+    <figure><figcaption class="help">The list did not load</figcaption><div class="popup shown"><p class="popup-note"><span>The customers did not load. Check the connection, then type again.</span></p></div></figure>
+  </div>
+
+  <h2>Messages and progress</h2>
+  <div class="stack">
+    <div class="message" data-kind="information"><svg class="icon" aria-hidden="true"><use href="#icon-information"/></svg><p><strong>Information:</strong> <span>Invoices sent after 18.00 reach the tax office the next day.</span></p></div>
+    <div class="message" data-kind="success"><svg class="icon" aria-hidden="true"><use href="#icon-success"/></svg><p><strong>Done:</strong> <span>Invoice 2026-118 was saved.</span></p></div>
+    <div class="message" data-kind="warning"><svg class="icon" aria-hidden="true"><use href="#icon-warning"/></svg><p><strong>Attention:</strong> <span>The customer has two unpaid invoices.</span></p></div>
+    <div class="message" data-kind="error"><svg class="icon" aria-hidden="true"><use href="#icon-error"/></svg><p><strong>Not saved:</strong> <span>The server did not answer. What you wrote is still here. Try again in a minute.</span></p></div>
+    <div class="field"><label for="sent">Sending the invoices, 3 of 8</label><progress class="progress" id="sent" value="3" max="8">3 of 8</progress></div>
+  </div>
+</main>
+<script src="controls.js"></script>
+<script>
+  // What this page does with the reference. The customers stand in for your server.
+  const $ = (id) => document.getElementById(id);
+  const { menu, combobox, error, busy, say } = FoundryControls;
+  const wait = (ms) => new Promise((done) => { setTimeout(done, ms); });
+  const done = (text, action) => say($('status'), { kind: 'success', word: 'Done', text, action });
+  const customers = [['Recent', 'Rossi Ltd'], ['Recent', 'Bianchi & Daughters'], ['All customers', 'Consorzio per la valorizzazione delle colline e dei borghi'],
+    ['All customers', 'Ferrari Print'], ['All customers', 'Müller GmbH'], ['All customers', 'Romano Studio']].map(([group, label]) => ({ group, label }));
+
+  const paint = (theme) => { if (theme) document.documentElement.dataset.theme = theme; else delete document.documentElement.dataset.theme; };
+  $('theme').addEventListener('change', (e) => paint(e.target.value));
+  const asked = new URLSearchParams(location.search).get('theme');
+  if (['light', 'dark'].includes(asked)) { $('theme').value = asked; paint(asked); }
+
+  combobox($('customer-field'), {
+    load: async (text) => { await wait(text.length === 1 ? 900 : 60); return customers.filter((c) => c.label.toLowerCase().includes(text.toLowerCase())); },
+    texts: {
+      loading: 'Looking for customers…',
+      none: (text) => `No customer matches “${text}”. Check the spelling, or type fewer letters.`,
+      found: (n) => (n === 1 ? '1 customer in the list.' : `${n} customers in the list.`),
+      failed: 'The customers did not load. Check the connection, then type again.',
+      unknown: (text) => `“${text}” is not in the list of customers. Choose one from the list, or empty the field.`,
+    },
+  });
+
+  menu($('more'));
+  $('more').addEventListener('choose', ({ detail }) => {
+    if (detail === 'delete') $('confirm').showModal();
+    if (detail === 'download') done('The PDF is in your downloads.');
+    // It can be undone, so it is done at once and offers the way back instead of asking first.
+    if (detail === 'archive') done('Invoice 2026-118 is in the archive.', { label: 'Take it back out', run: () => done('Invoice 2026-118 is out of the archive.') });
+  });
+  $('confirm').addEventListener('close', () => { if ($('confirm').returnValue === 'delete') done('Invoice 2026-118 was deleted.'); });
+
+  document.querySelector('form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const email = $('email');
+    const typed = email.value.trim();
+    const wrong = !typed ? 'Enter the email that receives the receipt, for example accounts@example.com.'
+      : email.validity.valid ? '' : `“${typed}” is not a complete email address. Write it like accounts@example.com.`;
+    error(email, wrong);
+    if (wrong) email.focus();
+    else busy($('save'), async () => { await wait(1500); done('Invoice 2026-118 was saved.'); });
+  });
+</script>
+</body>
+</html>

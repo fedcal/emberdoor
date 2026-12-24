@@ -1,0 +1,30 @@
+{
+  "about": "Texts that do not say what happens, kept as data. `button`: the text says only that a button is a button. `link`: the text says only that a link is a link. A text is compared whole, without case, punctuation or arrows. The choice of words is Foundry's own judgement, read against the button guidance of Apple, GOV.UK and Microsoft cited in references/rules.md. Add a language or a word here, or give a file of the same form with --words.",
+  "checked": "2026-12-24",
+  "languages": {
+    "en": {
+      "button": ["submit", "ok", "okay", "yes", "no", "click", "click here", "click me", "press here", "here", "go", "button", "do it", "proceed", "execute", "process", "enter"],
+      "link": ["here", "click here", "read more", "more", "more info", "learn more", "find out more", "this link", "this page", "link", "details"]
+    },
+    "it": {
+      "button": ["ok", "si", "sì", "no", "clicca", "clicca qui", "premi qui", "qui", "vai", "invia", "conferma", "procedi", "esegui", "pulsante"],
+      "link": ["qui", "clicca qui", "leggi", "leggi di più", "leggi tutto", "altro", "di più", "scopri", "scopri di più", "maggiori informazioni", "questo link", "questa pagina", "link", "dettagli"]
+    },
+    "es": {
+      "button": ["ok", "sí", "no", "aceptar", "enviar", "haz clic", "haz clic aquí", "haga clic aquí", "pulsa aquí", "aquí", "ir", "botón"],
+      "link": ["aquí", "haz clic aquí", "haga clic aquí", "leer más", "más", "más información", "saber más", "ver más", "este enlace", "enlace", "detalles"]
+    },
+    "fr": {
+      "button": ["ok", "oui", "non", "valider", "envoyer", "soumettre", "cliquez", "cliquez ici", "cliquer ici", "ici", "bouton"],
+      "link": ["ici", "cliquez ici", "cliquer ici", "lire la suite", "lire plus", "en savoir plus", "plus", "plus d'informations", "voir plus", "ce lien", "lien", "détails"]
+    },
+    "de": {
+      "button": ["ok", "ja", "nein", "absenden", "senden", "klicken", "hier klicken", "klicken sie hier", "hier", "los", "ausführen"],
+      "link": ["hier", "hier klicken", "klicken sie hier", "mehr", "mehr lesen", "weiterlesen", "mehr erfahren", "mehr infos", "mehr informationen", "dieser link", "link", "details"]
+    },
+    "pt": {
+      "button": ["ok", "sim", "não", "enviar", "clique", "clique aqui", "carregue aqui", "aqui", "ir", "botão"],
+      "link": ["aqui", "clique aqui", "carregue aqui", "ler mais", "leia mais", "mais", "saiba mais", "saber mais", "mais informações", "ver mais", "este link", "link", "detalhes"]
+    }
+  }
+}
