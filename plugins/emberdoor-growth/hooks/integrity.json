@@ -2,12 +2,12 @@
   "algorithm": "sha256",
   "normalisation": "CRLF to LF before hashing; bytes otherwise exact",
   "files": {
-    "hooks/guard-claims.mjs": "4e3bd4cb834fb519d704b78e7877ea8c8d472c07cc630da1c0792b7b66defd26",
-    "hooks/hooks.json": "7fabdc8ae06568ecdcf6188d503c8d5cec0f7276a7945d587254c8bcbdda38c8",
-    "hooks/names.mjs": "ad3f4751f604c8cd9a516811912ea15c0afc28ec8fc897066796284041c92787",
-    "hooks/state-folders.mjs": "a7aff78dbe226865b5b3b709388de3896ac8f779f6f4df725d30c647fe7f3f50"
+    "hooks/guard-claims.mjs": "4fd6c1ca350c183a4c68672510438c39c1a1d30bfa8d6f4bf6b668953bc4f712",
+    "hooks/hooks.json": "11cc9d9126b7800d210200d55e3478164b4fccce4fb05a5e5154794d61000543",
+    "hooks/names.mjs": "f88f8682ffae2695cd02a3cf94b60fd392138c65bbf2d6639279f1a73bc5ef9a",
+    "hooks/state-folders.mjs": "b88feee34c6c4b1aa91327b10f78ccad00e6fa8a88b34e146afc68d7e6872a28"
   },
   "entries": {
-    "PreToolUse#0.0": "b686d4e3a3b28f6cf352a5f9e7e866596c07590ab867043446d3b106ab4adc3e"
+    "PreToolUse#0.0": "b7b34471fd3567d66f731f37ce0b290f1631548eb18d28dc3155f4cbaf00413e"
   }
 }
