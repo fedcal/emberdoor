@@ -196,7 +196,7 @@
     {
       "name": "foundry-sales",
       "source": "./plugins/foundry-sales",
-      "description": "Checks a price list, its promotions and a shop's product export against the floor you set. It sets no price, states no legality and contacts nobody.",
+      "description": "[incubating] Checks a price list, its promotions and a shop's product export against the floor you set. It sets no price, states no legality and contacts nobody.",
       "category": "sales",
       "tags": [
         "pricing",
@@ -207,7 +207,7 @@
     {
       "name": "foundry-support",
       "source": "./plugins/foundry-support",
-      "description": "Satisfaction figures computed from raw answers, each with its number of answers, period and response rate, and withheld below the minimum you set. It speaks to no customer.",
+      "description": "[incubating] Satisfaction figures computed from raw answers, each with its number of answers, period and response rate, and withheld below the minimum you set. It speaks to no customer.",
       "category": "support",
       "tags": [
         "customer-experience",
@@ -218,7 +218,7 @@
     {
       "name": "foundry-industry",
       "source": "./plugins/foundry-industry",
-      "description": "Industry packs: the questions an industry raises and the records it expects, with dated references. Contains no law or standard text, classifies nothing and never says a project meets anything.",
+      "description": "[incubating] Industry packs: the questions an industry raises and the records it expects, with dated references. Contains no law or standard text, classifies nothing and never says a project meets anything.",
       "category": "industry",
       "tags": [
         "industry",
