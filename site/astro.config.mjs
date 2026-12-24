@@ -114,6 +114,7 @@ export default defineConfig({
               items: [
                 { slug: 'project/community' },
                 { slug: 'project/contributing' },
+                { slug: 'project/contributors' },
                 { slug: 'project/security' },
               ],
             },

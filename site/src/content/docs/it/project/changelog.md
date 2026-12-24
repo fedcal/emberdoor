@@ -19,6 +19,13 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
 
 ## [Unreleased]
 
+### Added
+
+- A **Contributors** page in English and Italian, generated from `scripts/data/contributors.json`, the
+  one list meant for both the site and the desktop app. `scripts/contributors.mjs` proposes additions from
+  GitHub's public data, writes only with `--apply` and leaves out whoever asked. The site footer and the
+  README files credit [federicocalo.dev](https://federicocalo.dev) as the creator.
+
 ### Changed
 
 - **The model registry resolves `opus` and `best` to Claude Opus 5.6 and `sonnet` to Claude Sonnet 5.6**

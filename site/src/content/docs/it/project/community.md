@@ -45,6 +45,10 @@ Foundry non ha ancora utenti esterni documentati, e i tester sono il modo più r
 
 Il modulo è pubblico e legato al tuo handle GitHub. Non incollare segreti, codice privato o nomi di repository. Foundry non ha telemetria, quindi nulla viene inviato se non lo incolli tu. Il [kit per tester](https://github.com/fedcal/foundry/blob/main/docs/validation/tester-kit.md) elenca le domande del giorno 0 e del giorno 14.
 
+## Chi contribuisce
+
+Segnalazioni e traduzioni contano quanto il codice. La pagina [Collaboratori](/foundry/it/project/contributors/) elenca chi ha contribuito e mostra come iniziare.
+
 ## Che cosa non verrà accettato
 
 - Contenuti importati o copiati da altri progetti, in qualsiasi forma.
