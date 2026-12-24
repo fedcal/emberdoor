@@ -209,6 +209,36 @@
     ],
     "config": { "keys": ["business.actionLedger", "business.actionClasses", "business.authorisation"], "note": "`business.actionLedger: false` switches the ledger off; `business.authorisation` is copied verbatim into `authorisedBy` and is `null` when absent." }
   },
+  "foundry-marketing": {
+    "summary": "foundry-marketing is a plugin that checks what leaves a project to be looked at: a post package, an image set and a finished video. It publishes and generates nothing.",
+    "forWho": [
+      "A post is about to go out and nobody has checked its length, its numbers, its placeholders or the licence of what it shows.",
+      "Images are needed in several formats and have to be readable on a phone.",
+      "A video is finished and its subtitles, rights and disclosures have not been looked at."
+    ],
+    "notFor": [
+      "Publishing, scheduling or sending anything.",
+      "Generating images, video or voice.",
+      "Launch timing and publishing cadence (`foundry-growth`)."
+    ],
+    "example": {
+      "skill": "foundry-marketing:prepare-post",
+      "text": "Prepare the LinkedIn post for the release as a package, with its video and subtitles. The skill asks who is paying, then runs `check-post.mjs` and reports the defects."
+    },
+    "limits": [
+      "Declarations in the files are not verified, and a clean run is not legal advice.",
+      "Limits are recorded for LinkedIn, X, Mastodon and TikTok titles only.",
+      "Text fit, flashing and what the pictures show are not measured."
+    ],
+    "config": {
+      "keys": [
+        "marketing.limitMaxAgeDays",
+        "marketing.disclosureWording",
+        "marketing.approvers"
+      ],
+      "note": "The full list is in `data/config-keys.json`."
+    }
+  },
   "foundry-economics": {
     "summary": "foundry-economics is a plugin that adds cost-estimation, TCO, business-case, FinOps, AI-spend and funding agents for teams that need a number behind a decision.",
     "forWho": [
