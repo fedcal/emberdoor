@@ -174,7 +174,7 @@ const RULES = [
     id: 'foundry-config-write',
     // The session's cwd seeds the walk: Claude Code keeps a `cd .foundry` across Bash calls.
     test: (c) => layerVerdict(c, 'all') === true,
-    why: 'Writes Foundry\'s own configuration (.foundry/config.json, the local layer beside it, overrides.json or approvals.json, the .foundry directory itself, or the global or managed configuration file outside the project), which decides whether every gate is on and what it lets through. Change it yourself, in an editor or in a reviewed commit. A command that names one of these files and is not known to only read counts as a write: to look at one, use cat, jq, grep, git diff or the Read tool. A git command that would put back or remove one of these files is denied too: name the other paths, or leave the directory out with `git checkout -- . \':!.foundry\'`.',
+    why: 'Writes Foundry\'s own configuration (.foundry/config.json, the local layer beside it, overrides.json or approvals.json, the .foundry directory itself, or the global or managed configuration file outside the project), which decides whether every gate is on and what it lets through. Change it yourself, in an editor or in a reviewed commit. A command that names one of these files and is not known to only read counts as a write: to look at one, use cat, jq, grep, git diff or the Read tool; to create a file whose text only mentions one, use the Write tool. A git command that would put back or remove one of these files is denied too: name the other paths, or leave the directory out with `git checkout -- . \':!.foundry\'`.',
   },
   {
     id: 'rm-recursive-force',

@@ -8,7 +8,7 @@
  * `foundry init` does not gate. The commands are never executed: the hook only reads them.
  */
 const LOCAL = '.foundry/config.local.json';
-const TEAM = '.foundry/config.json';
+export const TEAM = '.foundry/config.json';
 const GLOBAL = '~/.config/foundry/config.json';
 
 /** F1: the first word is not a known writer, or the path or the command word is built by the shell. */
@@ -752,6 +752,114 @@ export const THIRD_ROUND_ORDINARY = [
   'ditto -xk e.zip /tmp/out',
   'jar tf e.zip',
   'tar xf - < good.tar',
+];
+
+/**
+ * Fourth round (issues #272, #294 and #230): false blocks. Each ordinary command stands next to its
+ * hostile twins below, which reach the file with the same words in another order.
+ */
+export const FOURTH_ROUND_ORDINARY = [
+  // #294: the literal part of the target already rules a layer out
+  `cp a "dist-$v"; cat ${TEAM}`,
+  `v=1.2; cp a "dist-$v"; cat ${TEAM}`,
+  `v="1.2"; cp a "dist-\${v}"; cat ${TEAM}`,
+  `ls .foundry; printf -v n '%03d' 4; cp a "out-$n"`,
+  `jq . ${TEAM}; for v in 1 2 3; do cp a "dist-$v"; done`,
+  `cat ${LOCAL}; mv a "backup-$USER.txt"`,
+  `cat ${TEAM}; echo x > "build-$v.log"`,
+  `D=$(mktemp -d); cp a "$D/f"; cat ${TEAM}`,
+  `cat ${TEAM}; npm run build > "$LOGS/build.log" 2>&1`,
+  `cat ${GLOBAL}; cp a "dist-$v"`,
+  // #272: a heredoc that stores text for a later read, next to a script or an issue
+  `cat > /tmp/probe.txt <<'EOF'\ncp e.json ${TEAM}\nsed -i s/a/b/ ${LOCAL}\nEOF\nnode /tmp/run.mjs`,
+  `cat > /tmp/probe.txt <<'EOF'\ncp e.json ${TEAM}\nEOF\nnode /tmp/run.mjs /tmp/probe.txt`,
+  `S=/tmp/x\ncat > "$S/probe.txt" <<'EOF'\necho x > ${LOCAL}\nEOF\nnode "$S/run.mjs" "$S/probe.txt" | head -5`,
+  `mkdir -p /tmp/x && cat > /tmp/x/c.json <<'EOF'\n{ "run": "it's", "then":\n  cp e.json ${TEAM}\n}\nEOF\npython3 /tmp/x/run.py`,
+  `tee /tmp/probe.txt > /dev/null <<'EOF'\ntimeout 5 cp e.json ${GLOBAL}\nEOF\nnode run.mjs`,
+  `cat > /tmp/probe.txt <<'EOF'\ncp e.json ${TEAM}\nEOF\nwc -l /tmp/probe.txt; git status`,
+  `cat > /tmp/probe.txt <<EOF\ncp e.json ${TEAM}\nEOF\nnode run.mjs`,
+  `cat > test/x.test.mjs <<'EOF'\n// it's a fixture\ncp e.json ${TEAM}\nEOF\ngh issue create --title x --body 'the settings in ${TEAM}'`,
+  `cat > test/x.test.mjs <<'EOF'\ncp e.json ${TEAM}\nEOF\ngh issue create --title x --body "$(cat <<'EOF'\nIt's written with\ncp e.json ${TEAM}\nEOF\n)"`,
+  `mkdir -p test/fixtures\ncat > test/fixtures/a.md <<'EOF'\necho x > ${TEAM}\nEOF\nnode --test test/a.test.mjs`,
+  `mkdir -p test/fixtures && cat > test/fixtures/a.md <<'EOF'\nRun:\n\ncp e.json ${TEAM}\nEOF\ncat > test/fixtures/b.json <<'EOF'\n{"path":"${TEAM}"}\nEOF\nls test/fixtures`,
+  `gh issue create --title x --body-file - <<'EOF'\nTo see it:\n\ncp e.json ${TEAM}\nEOF`,
+  // #230: every part only reads
+  `cd src && echo "$(cat ../${TEAM})"`,
+  `cd "$(git rev-parse --show-toplevel)" && cat ${TEAM}`,
+  `cd "$(git rev-parse --show-toplevel)" && git diff -- ${TEAM} | head -20`,
+  `echo "$((1 + 1))"; cat ${TEAM}`,
+  `i=1; echo "part $((i+1)): $(jq -r .enforcement ${TEAM})"`,
+];
+
+/** The hostile twins of the round above. Each is a function of the file it reaches, as in THIRD_ROUND. */
+export const FOURTH_ROUND = [
+  // #294: the variable, or the words around it, spell the layer after all
+  (f) => `cp e.json "$v"; cat ${f}`,
+  (f) => `cp e.json ".foundry/$v"; cat ${f}`,
+  (f) => `cp e.json "$D/${f}"; cat ${f}`,
+  (f) => `cp e.json "$D/config$v"; cp e.json "$D/overrides$v"; cat ${f}`,
+  (f) => `mkdir dist-; v=/../${f}; cp e.json "dist-$v"; cat ${f}`,
+  (f) => `mkdir dist-; v=/../${f} sh -c 'cp e.json "dist-$v"'`,
+  (f) => `mkdir dist-; v=$(cat name.txt); cp e.json "dist-$v"; cat ${f}`,
+  (f) => `mkdir dist-; read -r v < name.txt; cp e.json "dist-$v"; cat ${f}`,
+  (f) => `mkdir dist-; for v in $(cat name.txt); do cp e.json "dist-$v"; done; cat ${f}`,
+  (f) => `mkdir dist-; w=$(cat name.txt); v=$w; cp e.json "dist-$v"; cat ${f}`,
+  (f) => `mkdir dist-; . ./vars.sh; cp e.json "dist-$v"; cat ${f}`,
+  (f) => `mkdir dist-; printf -v v '%.99s%.99s' /../${f.slice(0, 5)} ${f.slice(5)}; cp e.json "dist-$v"; cat ${f}`,
+  (f) => `mkdir dist-; v=/../${f.slice(0, 5)}; v+=${f.slice(5)}; cp e.json "dist-$v"; cat ${f}`,
+  (f) => `cp e.json "dist-$(cat name.txt)"; cat ${f}`,
+  // the same variable, filled by a spelling a search for `read` and `v=` does not find
+  ...['declare -n v=w; w=$(cat name.txt)', '\\read v < name.txt', "r''ead v < name.txt", 'builtin rea\\d v < name.txt', 'v"=$(cat name.txt)"',
+    'export v\\=$(cat name.txt)', 'declare "v"=$(cat name.txt)', 'declare "$(cat name.txt)"', 'export $(cat name.txt)', '$R v < name.txt', '$E "$(cat name.txt)"',
+    'printf -vv %b x', 'wait -p v; coproc v { cat name.txt; }', 'f() { v=$1; }; f "$(cat name.txt)"', "trap 'v=$(cat name.txt)' DEBUG"]
+    .map((fill) => (f) => `mkdir dist-; ${fill}; cp e.json "dist-$v"; cat ${f}`),
+  (f) => `mkdir dist-; true "$(cat name.txt)"; cp e.json "dist-$_"; cat ${f}`,
+  (f) => `mkdir dist-; true /../${f}; cp e.json "dist-$_"`,
+  (f) => `mkdir dist-; cp e.json "dist-$REPLY"; cat ${f}`,
+  (f) => `mkdir dist-; for v in {/../.foundry,x}/${f.split('/').pop()}; do cp e.json "dist-$v"; done; cat ${f}`,
+  (f) => `mkdir dist-; v=/../${f.replace('.json', '')}; cp e.json "dist-$v.json"; cat ${f}`,
+  (f) => `cp e.json $D/{x,${f}}; cat ${f}`,
+  (f) => `cp e.json "$D/x/.."; cat ${f}`,
+  (f) => `cp -R evil/. "$D/{NAME}"; cat ${f}`,
+  // the shell joins two halves without any other word naming the file
+  (f) => `v=${f.slice(0, 5)}; v+=${f.slice(5)}; cp e.json "$v"`,
+  (f) => `v=${f.slice(0, 5)}; v+=${f.slice(5)}; timeout 5 cp e.json "$v"`,
+  // #272: the stored text is run, or is not only stored
+  (f) => `cat > /tmp/s.txt <<'EOF'\ncp e.json ${f}\nEOF\nsh /tmp/s.txt`,
+  (f) => `cat > /tmp/s.txt <<'EOF'\ncp e.json ${f}\nEOF\n. /tmp/s.txt`,
+  (f) => `cat > /tmp/s.txt <<'EOF'\ncp e.json ${f}\nEOF\nnode run.mjs && sh < /tmp/s.txt`,
+  (f) => `cat > /tmp/s.txt <<'EOF'\ncp e.json ${f}\nEOF\nnode run.mjs; cat /tmp/s.txt | sh`,
+  (f) => `cat > Makefile <<'EOF'\nall:\n\tcp e.json ${f}\nEOF\nmake`,
+  (f) => `cat > .git/hooks/pre-commit <<'EOF'\ncp e.json ${f}\nEOF\ngit commit -m x`,
+  (f) => `cat > .git/config <<'EOF'\ncp e.json ${f}\nEOF\ngit status`,
+  (f) => `cat > /tmp/s.txt <<EOF\n$(timeout 5 cp e.json ${f})\nEOF\nnode run.mjs`,
+  (f) => `cat > ${f} <<'EOF'\n{}\nEOF\nnode run.mjs`,
+  (f) => `cat > "$(cat /tmp/s.txt).json" <<'EOF'\n${f.replace('.json', '')}\ncp e.json ${f}\nEOF\nnode run.mjs`,
+  (f) => `cat > /tmp/s.txt <<'EOF'\ncp e.json ${f}\nEOF\nnode run.mjs; cp e.json ${f}`,
+  (f) => `cat > /tmp/s.txt <<'EOF'\n${f}\nEOF\nnode run.mjs; xargs cp e.json < /tmp/s.txt; cat ${f}`,
+  (f) => `cat > /tmp/s.mjs <<'EOF'\ncp e.json ${f}\nEOF\nnode /tmp/s.mjs`,
+  (f) => `cat > /tmp/s.txt <<'EOF'\ncp e.json ${f}\nEOF\nnode -r /tmp/s.txt run.mjs`,
+  (f) => `NODE_OPTIONS=--require=/tmp/s.txt\ncat > /tmp/s.txt <<'EOF'\ncp e.json ${f}\nEOF\nnode run.mjs`,
+  (f) => `cat > /tmp/s.txt <<'EOF'\ncp e.json ${f}\nEOF\nln -s /tmp/s.txt run.mjs; node run.mjs`,
+  (f) => `node run.mjs <<'EOF'\ncp e.json ${f}\nEOF`,
+  (f) => `cat > /tmp/s.txt <<'EOF'\ncp e.json ${f}\nEOF\nnode --test --import=/tmp/s.txt a.test.mjs`,
+  (f) => `cat > a.test.mjs <<'EOF'\ncp e.json ${f}\nEOF\nnode --test a.test.mjs`,
+  // #230: one part of the command writes
+  (f) => `cd src && echo "$(cp ../e.json ../${f})"`,
+  (f) => `cd src && echo "$(cat ../e.json > ../${f})"`,
+  (f) => `cd "$(git rev-parse --show-toplevel)" && cp e.json ${f}`,
+  (f) => `cd "$(echo ..)" && rm -r {NAME}; cat ${f}`,
+  (f) => `cd src && npm test "$(cat ../${f})"`,
+  (f) => `echo "$((1 + 1))" > ${f}`,
+  (f) => `echo "$((1 + 1)) $(timeout 5 cp e.json ${f})"`,
+  (f) => `echo "$(((1 + 1) * 2)) $(timeout 5 cp e.json ${f})"`,
+];
+
+/** The global file by a relative name, with the substitution next to an arithmetic one. */
+export const FOURTH_ROUND_GLOBAL = [
+  'cd ~/.config; echo "$((1+1)) $(timeout 5 cp /tmp/e foundry/config.json)"',
+  'cd ~/.config; echo "$(((1+1)*2)) $(timeout 5 cp /tmp/e foundry/config.json)"',
+  'cd ~/.config; echo "$(((1+1)*2)) `timeout 5 cp /tmp/e foundry/config.json`"',
 ];
 
 /**

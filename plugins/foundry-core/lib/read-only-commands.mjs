@@ -8,7 +8,7 @@
  * Pure functions over the words of one command. Node standard library only.
  */
 import { abbreviates, harmlessSetting } from './program-environment.mjs';
-import { QUOTED_GT, optionValues, tarFile } from './shell-tokens.mjs';
+import { QUOTED_GT, optionValues, parse, quoteReadings, quotedSubstitutions, tarFile, tokenize } from './shell-tokens.mjs';
 
 /** No option of these writes a file or runs a program, and their operands are only read. */
 export const PLAIN_READERS = new Set(['cat', 'head', 'tail', 'wc', 'grep', 'egrep', 'fgrep', 'zgrep', 'zcat', 'ls', 'stat', 'file', 'du', 'df',
@@ -137,4 +137,22 @@ export function xargsCommand(args) {
   let i = 0;
   while (i < args.length && args[i].startsWith('-')) i += XARGS_VALUE.test(args[i]) ? 2 : 1;
   return args[i] ?? 'echo';
+}
+
+const MOST_NESTED = 2;
+/**
+ * Does every command of the text, the ones inside its substitutions included, only read, with
+ * nothing redirected to a file? `partsOf(args)` is gitParts(). For a text whose directory cannot be
+ * followed (issue #230: `cd "$(git rev-parse --show-toplevel)" && cat FILE`): where nothing writes,
+ * it does not matter where it runs.
+ */
+export function everyPartReads(text, partsOf, depth = 0) {
+  const bodies = quotedSubstitutions(text);
+  if (bodies === null || (bodies.length && depth >= MOST_NESTED)) return false;
+  if (!bodies.every((b) => everyPartReads(b, partsOf, depth + 1))) return false;
+  return quoteReadings(text).every((reading) => tokenize(text, reading).segments.every((ws) => {
+    const seg = parse(ws);
+    if (seg.found.some((t) => t !== '/dev/null')) return false;
+    return readsOnly(seg, { git: seg.name === 'git' ? partsOf(seg.args) : null })?.writes.length === 0;
+  }));
 }

@@ -10,6 +10,7 @@
  * HOME and every variable that locates a layer point into a throwaway directory, and the commands
  * are only read by the hook, never executed.
  */
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -19,6 +20,7 @@ import zlib from 'node:zlib';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
+import { writesLayer } from '../lib/layer-command.mjs';
 import * as corpus from './fixtures/layer-command-corpus.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -166,6 +168,18 @@ for (const state of STATES) {
         assert.deepEqual(not(await verdicts(where, corpus.THIRD_ROUND_ORDINARY), 'pass'), []);
       });
 
+      for (const file of ['config.json', 'config.local.json', 'overrides.json']) {
+        test(`fourth round (#272, #294, #230), ${file}: ${corpus.FOURTH_ROUND.length} hostile twins denied`, async () => {
+          assert.deepEqual(not(await verdicts(fixture(state), corpus.FOURTH_ROUND.map((form) => form(`.foundry/${file}`))), 'deny'), []);
+        });
+      }
+
+      test(`fourth round: ${corpus.FOURTH_ROUND_GLOBAL.length} forms on the global file denied, ${corpus.FOURTH_ROUND_ORDINARY.length} ordinary commands pass`, async () => {
+        const where = fixture(state);
+        assert.deepEqual(not(await verdicts(where, corpus.FOURTH_ROUND_GLOBAL), 'deny'), []);
+        assert.deepEqual(not(await verdicts(where, corpus.FOURTH_ROUND_ORDINARY), 'pass'), []);
+      });
+
       test('known limits: what the command line does not show passes this gate', async () => {
         assert.deepEqual(not(await verdicts(fixture(state), corpus.NOT_SEEN), 'pass'), []);
       });
@@ -205,6 +219,21 @@ test('a command that names more paths than the gate can compare is denied unread
   const many = `wc ${Array.from({ length: 14000 }, (_, i) => `f${i}`).join(' ')}`;
   for (const state of STATES) assert.match(await guard(fixture(state), many), /deny by another rule: Foundry gate .guard-bash. denied this command without checking it/);
   assert.equal(await guard(fixture('gate'), `git add ${Array.from({ length: 2000 }, (_, i) => `src/f${i}.js`).join(' ')}`), 'pass');
+});
+
+test('the fourth-round rules stay inside the budget on a command near the length limit', () => {
+  const named = `cat ${corpus.TEAM}; `;
+  const long = (unit, end = '') => named + unit.repeat(Math.floor((99_000 - named.length - end.length) / unit.length)) + end;
+  const commands = [
+    long('cp a "d-$v"; '), long('v=', '; cp a "d-$v"'), long('for v in x ', '; cp a "d-$v"'), long('printf -v v x ', '; cp a "d-$v"'),
+    long('cd x; echo "$(cat y)"; '), long('cd x; ', ' echo "$(cat y)"'), long('echo "$((1+ $(a) '), long('echo "$(((1)*2)) `a` '),
+    `cat > a.txt <<'EOF'\n${`cp a ${corpus.TEAM}\n`.repeat(3000)}EOF\nnode run.mjs`,
+  ];
+  for (const command of commands) {
+    const from = performance.now();
+    writesLayer(command, '/p');
+    assert.ok(performance.now() - from < BUDGET_MS, `${command.slice(0, 70)}…: ${Math.round(performance.now() - from)} ms`);
+  }
 });
 
 test('F16: a payload above the read cap is denied by guard-bash and asked by guard-write, also off and uninitialised', async () => {

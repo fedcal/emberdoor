@@ -349,3 +349,31 @@ export function quotedSubstitutions(text) {
   }
   return dq ? null : out;
 }
+
+/** `$((i + 1))`: numbers and names joined by one operator each, which run nothing. */
+const ARITHMETIC = /\$\(\(\s*\$?\w+(?:\s*[-+*/%]\s*\$?\w+)*\s*\)\)/g;
+/**
+ * The command with each plain arithmetic expansion as one unknown. quotedSubstitutions() cannot
+ * delimit `$((…))` and gives up on the whole text, the substitutions beside it included.
+ */
+export const withoutArithmetic = (text) => String(text).replace(ARITHMETIC, SUBST);
+
+const MAX_LOOSE = 64;
+/**
+ * What could be the body of a substitution in a text quotedSubstitutions() cannot delimit: from
+ * each `$(` to the parenthesis that balances it, or to the end, and each part between backticks.
+ * More than the shell runs, never less: for a caller that judges every body and denies on any.
+ * Null past MAX_LOOSE bodies.
+ */
+export function looseSubstitutions(text) {
+  const s = String(text);
+  const out = s.split('`').slice(1).filter((part) => part.trim());
+  for (let i = s.indexOf('$('); i !== -1; i = s.indexOf('$(', i + 2)) {
+    if (out.length > MAX_LOOSE) return null;
+    let depth = 0;
+    let k = i + 1;
+    for (; k < s.length; k += 1) { if (s[k] === '(') depth += 1; else if (s[k] === ')') { depth -= 1; if (!depth) break; } }
+    out.push(s.slice(i + 2, k));
+  }
+  return out;
+}

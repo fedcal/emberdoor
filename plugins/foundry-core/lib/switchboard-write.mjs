@@ -45,11 +45,12 @@ import {
   SWITCHBOARD_FILE_NAMES, LOCAL_FILE, gatedLayerFiles, homeDirs, personalLayerHit, comparable, landing,
 } from './config-layers.mjs';
 import {
-  QUOTED_GT, SUBST, quoteReadings, tokenize, expandBraces, globCouldBe, withSubst, toPosix, isAbsolute, commandName, isOption,
+  QUOTED_GT, SUBST, quoteReadings, withoutArithmetic, tokenize, expandBraces, globCouldBe, withSubst, toPosix, isAbsolute, commandName, isOption,
   parse, optionValues, quotedSubstitutions, GIT_EXCLUDE,
 } from './shell-tokens.mjs';
 import { withoutFindExclusions } from './find-removals.mjs';
-import { findReads, isJsonTool, onlyAsksAbout, onlyUnstages } from './read-only-commands.mjs';
+import { everyPartReads, findReads, isJsonTool, onlyAsksAbout, onlyUnstages } from './read-only-commands.mjs';
+import { lettersRuleOut, namesOnTheWay } from './partial-target.mjs';
 
 export const CD = new Set(['cd', 'pushd', 'chdir', 'set-location', 'sl', 'push-location']);
 export const DEST_LAST = new Set(['cp', 'install', 'ln', 'rsync', 'scp', 'ditto', 'copy-item', 'cpi', 'copy', 'cpp']);
@@ -298,6 +299,12 @@ function changePersonalDir(arg, state) {
   state.pcwd = next.length > MAX_CWD ? null : next;
 }
 
+/** The names on the way to a layer file, for a target a variable spells in part (issue #294). */
+function layerNames(state) {
+  state.personal.onTheWay ??= namesOnTheWay([`.foundry/${SWITCHBOARD_FILES.join('/')}`, state.start, ...state.governing, ...state.personal.names]);
+  return state.personal.onTheWay;
+}
+
 /** Is the write target `target`, from directory `cwd` (or the tracked one), the switchboard? */
 function isProtected(target, state, cwd = state.cwd) {
   if (!target || target === '/dev/null' || /^nul$/i.test(target)) return false;
@@ -305,7 +312,7 @@ function isProtected(target, state, cwd = state.cwd) {
   return spellings(target).some((t) => {
     // Built only from a substitution (`$OUT`, `$(…)`): nothing to read but the rest of the command.
     if (pureSubst(t.replace(/\//g, ''))) return state.mentionsSwitchboard;
-    if (t.includes(SUBST) && state.mentionsSwitchboard) return true;
+    if (t.includes(SUBST) && state.mentionsSwitchboard && !lettersRuleOut(target, t, { text: state.whole, names: layerNames(state) })) return true;
     if (isAbsolute(t)) return isSwitchboardPath(path.posix.normalize(t)) || realIsSwitchboard(t, state);
     if (cwd === null) {
       // After a `cd` that cannot be followed ($VAR, -, ~, or a path past MAX_CWD).
@@ -497,7 +504,7 @@ function clearsClaudeCodeForFoundryCli(text) {
  * Removing or renaming one of them, or a directory above it, is a write (removesContainer).
  */
 export function writesSwitchboard(cmd, cwd = '', { scope = 'all', governing = [] } = {}) {
-  const text = String(cmd);
+  const text = withoutArithmetic(cmd);
   ACTIVE = scope === 'personal' ? { files: [LOCAL_FILE], dir: false } : EVERYTHING;
   try {
     if (scope !== 'personal' && clearsClaudeCodeForFoundryCli(text)) return true;
@@ -610,6 +617,8 @@ function readingWritesSwitchboard(text, cwd, reading, personal, outer = null) {
     real: new Map(),
     personal,
     governing: outer?.governing ?? [],
+    whole: outer?.whole ?? text,
+    start,
     mentionsPersonal: mentionsPersonalFile || Boolean(outer?.mentionsPersonal),
     mentionsSwitchboard: mentionsPersonalFile || Boolean(outer?.mentionsSwitchboard) || namesSwitchboard(text) || segments.some((ws) => ws.some(namesSwitchboard)),
   };
@@ -623,14 +632,14 @@ function readingWritesSwitchboard(text, cwd, reading, personal, outer = null) {
     const depth = outer?.depth ?? 0;
     quoted = depth >= MAX_SUBST_DEPTH ? null : quotedSubstitutions(text);
     if (quoted === null) return true;
-    const inner = { mentionsPersonal: state.mentionsPersonal, mentionsSwitchboard: state.mentionsSwitchboard, depth: depth + 1, governing: state.governing };
+    const inner = { mentionsPersonal: state.mentionsPersonal, mentionsSwitchboard: state.mentionsSwitchboard, depth: depth + 1, governing: state.governing, whole: state.whole };
     if (quoted.some((body) => quoteReadings(body).some((r) => readingWritesSwitchboard(body, cwd, r, personal, inner)))) return true;
   }
   for (const ws of segments) {
     const seg = parse(ws);
     if (quoted) {
       // The body ran from the directory the command started in: after a `cd` that is not known.
-      if (CD.has(seg.name)) return true;
+      if (CD.has(seg.name) && !(state.onlyReads ??= everyPartReads(text, (args) => gitParts(args, state)))) return true;
       // The command word itself comes from a substitution (`"$(echo tee)" FILE`). A lone `)` is
       // what the tokenizer leaves of a substitution nested in another one's quotes, not a command.
       if (/[$`]/.test(seg.name) || (seg.name.length > 1 && seg.name.endsWith(')')) || seg.name.includes(SUBST)) return true;

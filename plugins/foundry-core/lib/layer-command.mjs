@@ -30,14 +30,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { LOCAL_FILE, STATE_DIR, SWITCHBOARD_FILE_NAMES, comparable, hardLinkedSwitchboard, landing, personalLayerHit } from './config-layers.mjs';
 import { archivePlaces, bulkOf, copyPlaces, patchPlaces } from './bulk-contents.mjs';
-import { BODY_MARK, splitHeredocs, withoutMessages } from './heredoc-data.mjs';
+import { BODY_MARK, splitHeredocs, withoutMessages, withoutStoredText } from './heredoc-data.mjs';
 import { rewritesLayerTree } from './git-tree-writes.mjs';
 import { findReaches, withoutFindExclusions } from './find-removals.mjs';
 import { riskyVariable } from './program-environment.mjs';
 import { PLAIN_READERS, onlyAsksAbout, producesNames, readsOnly } from './read-only-commands.mjs';
 import { applyOperator, printfText } from './shell-parameter.mjs';
 import {
-  SUBST, QUOTED_GT, commandName, isAbsolute, isOption, parse, quoteReadings, quotedSubstitutions, toPosix, tokenize, withSubst, withoutExclusions,
+  SUBST, QUOTED_GT, commandName, isAbsolute, isOption, parse, quoteReadings, quotedSubstitutions, looseSubstitutions, withoutArithmetic, toPosix, tokenize, withSubst, withoutExclusions,
 } from './shell-tokens.mjs';
 import {
   CD, INTERPRETERS, SHELL_PROGRAMS, componentCouldBe, gitParts, patternCouldBe, personalContext, pureSubst, removesContainer,
@@ -341,15 +341,17 @@ function collectVariables(segments, pwsh, text) {
   const vars = new Map();
   const key = (n) => (pwsh ? n.toLowerCase() : n);
   const add = (n, v) => { const k = key(n); if (!vars.has(k)) vars.set(k, new Set()); vars.get(k).add(v); };
+  // `v+=x` adds to what v holds: each value it may have had, with x after it.
+  const put = (word, n, v) => { if (/^\$?\w+\+=/.test(word)) for (const had of [...(vars.get(key(n)) ?? [])].slice(0, MAX_FORMS)) add(n, had + v); add(n, v); };
   for (const m of text.matchAll(/\$\{(\w{1,64}):?=([^{}]{0,4096})\}/g)) add(m[1], m[2]);
   for (const ws of segments) {
     let i = 0;
     while (i < ws.length && GLUE.has(ws[i])) i += 1;
-    for (; i < ws.length; i += 1) { const m = ASSIGNMENT.exec(ws[i]); if (!m) break; add(m[1], m[2]); }
+    for (; i < ws.length; i += 1) { const m = ASSIGNMENT.exec(ws[i]); if (!m) break; put(ws[i], m[1], m[2]); }
     if (pwsh && /^\$[\w:]+$/.test(ws[i] ?? '') && ws[i + 1] === '=') add(ws[i].slice(1).replace(/^env:/i, ''), ws[i + 2] ?? SUBST);
     const name = commandName(ws[i] ?? '');
     const rest = ws.slice(i + 1);
-    if (['export', 'local', 'declare', 'typeset', 'readonly'].includes(name)) for (const w of rest) { const m = ASSIGNMENT.exec(w); if (m) add(m[1], m[2]); }
+    if (['export', 'local', 'declare', 'typeset', 'readonly'].includes(name)) for (const w of rest) { const m = ASSIGNMENT.exec(w); if (m) put(w, m[1], m[2]); }
     if ((name === 'for' || name === 'select') && rest[0]) { const at = rest.indexOf('in'); for (const w of at === -1 ? [SUBST] : rest.slice(at + 1)) add(rest[0], w); }
     if (['read', 'mapfile', 'readarray'].includes(name)) for (const w of rest) if (/^[A-Za-z_]\w*$/.test(w)) add(w, SUBST);
     if (name === 'printf' && rest[0] === '-v' && rest[1]) add(rest[1], printfText(rest[2] ?? '', rest.slice(3)) ?? SUBST);
@@ -552,7 +554,8 @@ function judge(command, dirs, ctx, { pwsh, depth, vars = null }) {
     }
     const places = walkDirectories(segments, meta, dirs, env, text, pwsh);
     if (bodiesWrite(heredocs, segments, env.visited, ctx, { depth, vars: env.vars })) return true;
-    const bodies = dqSubst ? quotedSubstitutions(text) ?? [] : [];
+    const bodies = dqSubst ? quotedSubstitutions(text) ?? looseSubstitutions(text) : [];
+    if (bodies === null) return true;
     // What git says about the tree holds when git runs only if nothing else of the text runs first.
     env.lone = depth === 0 && !heredocs.length && !bodies.length && !dqSubst
       && segments.filter((ws) => !CD.has(commandName(parse(ws).words[0] ?? ''))).length === 1;
@@ -595,7 +598,7 @@ function judge(command, dirs, ctx, { pwsh, depth, vars = null }) {
  * @returns {boolean | 'unchecked'} true when it may write a layer file
  */
 export function writesLayer(cmd, cwd = '', { scope = 'all', governing = [], pwsh = false } = {}) {
-  const text = pwsh ? String(cmd) : withoutMessages(String(cmd));
+  const text = pwsh ? String(cmd) : withoutArithmetic(withoutMessages(withoutStoredText(String(cmd))));
   if (writesSwitchboard(text, cwd, { scope, governing })) return true;
   const ctx = layerContext({ cwd, scope, governing: governing.filter((d) => typeof d === 'string' && d) });
   try {

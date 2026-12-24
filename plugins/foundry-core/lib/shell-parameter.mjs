@@ -90,9 +90,20 @@ export function applyOperator(value, op) {
   return null;
 }
 
-/** What `printf FORMAT ARGS…` prints when the format holds only `%s`, `%d` and `%%`; else null. */
+/** `%d` and its zero-padded form, for a whole number written out. */
+const padded = (arg, width) => (/^\d*$/.test(arg) ? (arg.replace(/^0+(?=\d)/, '') || '0').padStart(Number(width), '0') : null);
+
+/** What `printf FORMAT ARGS…` prints when the format holds only `%s`, `%d`, `%03d` and `%%`; else null. */
 export function printfText(format, args) {
-  if (/\\/.test(format) || format.replace(/%[sd%]/g, '').includes('%')) return null;
+  if (/\\/.test(format)) return null;
+  const wide = /%0(\d{1,2})d/g;
+  if (wide.test(format)) {
+    // One padded number: the only form read, a name such as `out-004`.
+    const m = /^([^%]*)%0(\d{1,2})d([^%]*)$/.exec(format);
+    const digits = m && args.length === 1 ? padded(args[0], m[2]) : null;
+    return digits === null ? null : `${m[1]}${digits}${m[3]}`;
+  }
+  if (format.replace(/%[sd%]/g, '').includes('%')) return null;
   const holes = (format.match(/%[sd]/g) ?? []).length;
   if (args.length > holes && holes > 0 && args.length % holes !== 0) return null;
   const rounds = holes ? Math.max(1, args.length / holes) : 1;

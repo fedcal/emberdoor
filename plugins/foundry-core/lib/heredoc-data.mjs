@@ -46,6 +46,8 @@
  * Linear in the command's length. Node standard library only; reads nothing from disk.
  */
 
+import { riskyVariable } from './program-environment.mjs';
+
 /**
  * `<<`, an optional `-`, then one plain delimiter word, quoted as a whole or not at all, and
  * ended by what ends a word in bash: a space, a tab, a newline or an operator. Not `\s`: a
@@ -89,7 +91,7 @@ const ASSIGNMENT = /^[A-Za-z_]\w*\+?=/;
 const EXPANDS = /[$`\\]/;
 const NOT_A_FILE = /^\/dev\/null$/;
 
-const newCommand = () => ({ words: [], toFile: false, heredocs: [] });
+const newCommand = () => ({ words: [], toFile: false, targets: [], heredocs: [] });
 
 /**
  * One pass over the command: its simple commands (at every nesting level) and its heredocs.
@@ -110,7 +112,7 @@ function scan(cmd) {
   const startWord = (plain) => { if (!word) word = { text: '', plain: true }; if (!plain) word.plain = false; };
   const endWord = () => {
     if (!word) return;
-    if (awaiting === 'out' && !NOT_A_FILE.test(word.text)) command.toFile = true;
+    if (awaiting === 'out' && !NOT_A_FILE.test(word.text)) { command.toFile = true; command.targets.push(word.text); }
     if (!awaiting) command.words.push(word);
     awaiting = null;
     word = null;
@@ -329,6 +331,65 @@ export function readHeredocs(command) {
 
 /** The text the command rules of guard-bash read: the command without its data heredoc bodies. */
 export const commandRulesText = (command) => readHeredocs(command).text;
+
+/* ------------------------------------------------ text stored for a later read (issue #272) */
+
+/** Commands that only read or print, whatever text reaches them. `tee` is checked by its operands. */
+const STORES = new Set(['cat', 'tee', '', 'echo', 'pwd', 'true', 'false', ':', 'cd', 'mkdir', 'ls', 'wc', 'head', 'tail', 'grep', 'diff', 'stat', 'jq',
+  'test', '[', 'sleep', 'date', 'basename', 'dirname']);
+const GIT_LOOKS = new Set(['status', 'log', 'show', 'diff', 'rev-parse', 'branch']);
+const DATA_FILE = /\.(?:json|jsonl|ndjson|txt|md|csv|tsv|log)$/i;
+/** Source files too, for a call in which nothing runs a file. */
+const TEXT_FILE = /\.(?:json|jsonl|ndjson|txt|md|csv|tsv|log|[cm]?[jt]s|[jt]sx|mdx|py|html|css)$/i;
+const RUNNERS = new Set(['node', 'python3', 'python']);
+/** The script as the first argument: an option in its place (`-r FILE`, `-e`) is not read here. */
+const SCRIPT = /^(?:\$\w+|\$\{\w+\})?[\w./~@+][\w./~@+-]*\.(?:[cm]?js|py)$/;
+const PLAIN_VALUE = /^([A-Za-z_]\w*)=(?:[\w./~][\w./:@%+~-]*)?$/;
+/** Variables that make a program load or run a file: the ones of lib/program-environment.mjs, and the runners' own. */
+const LOADS = /^(?:NODE_\w+|PYTHON\w*|PATH|IFS|HOME|CDPATH|GH_\w+|XDG_\w+)$/i;
+
+function runsScript(command) {
+  const name = nameOf(command);
+  if (!RUNNERS.has(name)) return false;
+  // `node --test FILE…`: every word after it is a test file, so no option can load another one.
+  if (name === 'node' && command.words[1]?.text === '--test') return command.words.length > 2 && command.words.slice(2).every((w) => SCRIPT.test(w.text));
+  return SCRIPT.test(command.words[1]?.text ?? '');
+}
+/** `gh issue …`, `gh pr …`. */
+const files = (command) => nameOf(command) === 'gh' && Boolean(command.words[1]?.plain) && MESSAGE_TOOLS.gh.has(command.words[1].text);
+function passive(command) {
+  const name = nameOf(command);
+  if (name === null) return command.words.every((w) => { const m = PLAIN_VALUE.exec(w.text); return m !== null && !LOADS.test(m[1]) && !riskyVariable(m[1]); });
+  if (name === 'git') return Boolean(command.words[1]?.plain) && GIT_LOOKS.has(command.words[1].text);
+  return STORES.has(name) || runsScript(command) || files(command);
+}
+
+/**
+ * The command without the heredoc bodies it only stores or files: a list of commands for a later
+ * test, a fixture beside a `gh issue create`. readHeredocs() refuses such a call as soon as it runs
+ * `node` or `gh`, and the configuration gate then read each stored line as a command (issue #272).
+ *
+ * A body is taken out only when every command of the call is known, by the grammar of scan(), not
+ * to run it: each one prints, looks, files an issue or runs a script by name; each heredoc feeds
+ * `cat`, `tee`, a redirection or `gh`; the shell expands nothing in it; and each file written has the name of
+ * a text file no program loads by itself (no hook, Makefile or git configuration). A call that
+ * runs a script may write data files only, so the script is not one of them. What that script does
+ * with the data is as unseen as the script itself (docs/adr/0008, rule 4). The rest of the call,
+ * the names of the written files included, is still judged.
+ */
+export function withoutStoredText(command) {
+  if (!command.includes('<<')) return command;
+  const { ok, commands, heredocs } = scan(command);
+  if (!ok || !heredocs.length || !commands.every(passive)) return command;
+  if (!heredocs.every((h) => (h.quoted || !EXPANDS.test(h.body)) && (CONSUMERS.has(nameOf(h.owner)) || files(h.owner)))) return command;
+  const written = commands.flatMap((c) => [...c.targets, ...(nameOf(c) === 'tee' ? c.words.slice(1).map((w) => w.text).filter((t) => t !== '-a') : [])]);
+  const named = commands.some(runsScript) ? DATA_FILE : TEXT_FILE;
+  if (!written.every((t) => NOT_A_FILE.test(t) || (named.test(t) && !t.includes('$()')))) return command;
+  let text = '';
+  let from = 0;
+  for (const h of heredocs) { text += command.slice(from, h.bodyStart); from = h.bodyEnd; }
+  return text + command.slice(from);
+}
 
 /** Stands for a heredoc body in the text splitHeredocs() returns, followed by its index. */
 export const BODY_MARK = '\uE0D0';
