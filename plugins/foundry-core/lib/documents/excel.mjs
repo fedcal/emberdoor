@@ -17,7 +17,8 @@ export function excelFindings(pkg) {
   const blocks = [];
   const sheetNames = new Map();
   const workbook = pkg.tree(pkg.main);
-  const sheets = child(workbook, 'sheets')?.children.filter((n) => n.local === 'sheet') ?? [];
+  // Every sheet element, also of a second list or one inside alternate content.
+  const sheets = [...walk(workbook)].filter((n) => n.local === 'sheet' && isSheet(n));
   sheets.forEach((sheet, i) => {
     const link = pkg.rel(pkg.main, relationshipId(sheet));
     if (link) sheetNames.set(link.target.toLowerCase(), `sheet ${i + 1}`);

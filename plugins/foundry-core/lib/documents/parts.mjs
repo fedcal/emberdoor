@@ -28,7 +28,11 @@ export function linkedKinds(relationships, names) {
   const links = new Map();
   for (const r of relationships) {
     if (r.type === 'aFChunk') return cnm('imported-content', 'the document imports another file into its text, which is not read');
-    if (r.external) continue;
+    if (r.external) {
+      // What the check relies on has to be in the file: an external one cannot be read.
+      if (RELIED_ON.has(r.type)) return cnm('missing-part', 'a part the document refers to is outside the file');
+      continue;
+    }
     const key = r.target.toLowerCase();
     if (RELIED_ON.has(r.type) && !present.has(key)) return cnm('missing-part', 'a part the document refers to is not there');
     if (!links.has(key)) links.set(key, new Set());
@@ -44,7 +48,9 @@ export function classifyPart(name, type, links = new Set(), isMain = false) {
   if (/\/embeddings\//i.test(name) || links.has('package') || links.has('oleObject')) return 'embedded';
   if (/vml/i.test(type) || /\.vml$/i.test(name)) return 'skip';
   const isXml = /[+/]xml$/.test(type) || /\.xml$/i.test(name);
-  if (/^image\//.test(type) || MEDIA_NAME.test(name) || (!isXml && (BINARY_TYPE.test(type) || kinds.some((k) => BINARY_LINKS.has(k))))) return 'skip';
+  // A type that says text is not believed to be a picture or a font because of what links it.
+  if (!isXml && /^text\/|\/rtf$/.test(type)) return 'unknown';
+  if (/^image\//.test(type) ||MEDIA_NAME.test(name) || (!isXml && (BINARY_TYPE.test(type) || kinds.some((k) => BINARY_LINKS.has(k))))) return 'skip';
   if (!isXml) return 'unknown';
   // Data another program keeps inside the file, linked only as such.
   const data = /^customxml\//i.test(name) && type === 'application/xml' && kinds.length > 0 && kinds.every((k) => /^customXml/.test(k));

@@ -34,7 +34,7 @@ export const CLASSES_OF = Object.freeze({
 });
 export const NOT_LOOKED_AT = Object.freeze([
   'white text on white', 'text inside pictures', 'data inside embedded objects', 'picture metadata', 'anything covered by another shape',
-  'VML drawings', 'custom XML data', 'values cached by charts and pivot tables',
+  'VML drawings', 'custom XML data', 'values cached by charts and pivot tables', 'XML comments, comments and extra fields of ZIP entries',
 ]);
 
 const SPECIFIC = { word: wordFindings, excel: excelFindings, powerpoint: powerpointFindings };

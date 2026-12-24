@@ -64,24 +64,34 @@ function paragraphsOf(root) {
   return out;
 }
 
-/** The field codes of a part, each joined from the runs the program split it into. */
+/**
+ * The field codes of a part, each joined from the runs the program split it into. A field inside
+ * a field has its own code, and the outer one goes on after it.
+ */
 function fieldCodes(root) {
   const codes = [];
-  let code = '';
+  const open = [''];
   for (const node of walk(root)) {
     if (!isWord(node)) continue;
-    if (node.local === 'fldChar') { codes.push(code); code = ''; }
-    else if (node.local === 'instrText') code += node.text;
+    if (node.local === 'fldChar') {
+      const type = attr(node, 'fldCharType');
+      if (type === 'begin') open.push('');
+      else if (type === 'end' && open.length > 1) codes.push(open.pop());
+    } else if (node.local === 'instrText') open[open.length - 1] += node.text;
     else if (node.local === 'fldSimple') codes.push(attr(node, 'instr') ?? '');
   }
-  return [...codes, code];
+  return [...codes, ...open];
 }
+
+/** Field switches whose next argument is a tip, a bookmark or a format, never a path to a file. */
+const TAKES_TEXT = /^\\[lotxc*@#]$/i;
 
 /** The paths and addresses a field code pulls from the author's disk or network. */
 function fieldTargets(code) {
   const rest = FIELD.exec(code)?.[1];
   if (rest === undefined) return [];
   return [...rest.matchAll(/"([^"]*)"|([^\s"]+)/g)].map((m) => m[1] ?? m[2])
+    .filter((a, i, list) => !TAKES_TEXT.test(list[i - 1] ?? ''))
     .filter((a) => !/^\\[A-Za-z*@#!]/.test(a) && /[\\/]|^[A-Za-z]:/.test(a) && isLocalTarget(a));
 }
 

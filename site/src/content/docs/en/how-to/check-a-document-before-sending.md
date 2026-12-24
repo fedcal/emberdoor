@@ -59,7 +59,10 @@ a run stopped after 60 seconds.
 - Picture metadata, including images written as SVG.
 - VML drawings, the older kind of shape, and the data other programs keep as custom XML.
 - Values that charts and pivot tables keep a copy of.
-- In Word, text hidden by a table style.
+- In Word, text hidden by a table style, or hidden text where a character style turns hiding off again.
+- XML comments inside the parts, and the comments and extra fields that the ZIP archive keeps for each entry.
+
+A 3D model inserted in a document is a part the command does not know, so the check exits `2`.
 
 A link to the file is followed: the file that it points to is checked.
 

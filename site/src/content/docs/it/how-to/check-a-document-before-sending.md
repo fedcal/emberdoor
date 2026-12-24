@@ -60,7 +60,11 @@ e un'esecuzione interrotta dopo 60 secondi.
 - Metadati delle immagini, comprese le immagini in formato SVG.
 - Disegni VML, il tipo più vecchio di forma, e i dati che altri programmi conservano come XML personalizzato.
 - Le copie dei valori conservate da grafici e tabelle pivot.
-- In Word, il testo nascosto da uno stile di tabella.
+- In Word, il testo nascosto da uno stile di tabella, o il testo nascosto dove uno stile di carattere toglie di
+  nuovo l'attributo.
+- I commenti XML dentro le parti, e i commenti e i campi aggiuntivi che l'archivio ZIP conserva per ogni voce.
+
+Un modello 3D inserito in un documento è una parte che il comando non conosce, quindi il controllo esce con `2`.
 
 Un collegamento simbolico al file viene seguito: si controlla il file a cui punta.
 

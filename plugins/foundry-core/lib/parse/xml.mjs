@@ -102,7 +102,7 @@ function wrongEncoding(text, used) {
   const declared = /^<\?xml\s[^>]*?\sencoding\s*=\s*["']([^"']*)["']/.exec(text)?.[1].toLowerCase();
   if (declared === undefined || used === 'string') return null;
   if (used.startsWith('utf-16')) return declared === 'utf-16' || declared === used ? null : declared;
-  if (declared === 'utf-8') return null;
+  if (declared === 'utf-8' || declared === 'utf8') return null;
   // An 8-bit ASCII superset reads the same as UTF-8 only while every character is ASCII.
   // eslint-disable-next-line no-control-regex
   return /^(us-ascii|ascii|iso-8859-\d+|windows-125\d)$/.test(declared) && /^[\x00-\x7f]*$/.test(text) ? null : declared;
