@@ -107,7 +107,7 @@ l'aliquota non è stata scritta. Un'intenzione non è una fattura: non viene eme
 |---|---|
 | `0` | ogni regola è rispettata; leggi le frasi finali, che dicono che cosa è stato confrontato e che cosa questo non dimostra |
 | `1` | segnalazioni, ciascuna con la sua scrittura o il suo conto |
-| `2` | non misurabile: un registro manca, ha un nome strano o supera un limite (16 MiB per il CSV, 64 MiB per il JSON, 10.000 caratteri in un valore o in una riga di un CSV, 200 colonne), oppure nessuno ha scelto la valuta o la differenza accettata |
+| `2` | non misurabile: un registro manca, ha un nome strano o [supera un limite](#limiti), oppure nessuno ha scelto la valuta o la differenza accettata |
 
 ## Agenti
 
@@ -156,6 +156,12 @@ Questo plugin non registra hook.
 - Le righe di un estratto bancario non vengono ancora abbinate alle scritture: le partite aperte le scrivi tu.
 - Un'attività di una persona sola ha bisogno di qualcun altro, per esempio il commercialista, per le scritture che non
   seguono un documento.
+- Un registro che supera uno di questi limiti non viene giudicato e la risposta è `2`: 16 MiB per il CSV e 64 MiB per il
+  JSON; 10.000 caratteri in un valore; 100 colonne in una riga o campi in un oggetto; 200.000 righe; 2.500.000 celle; 12 punti nei
+  nomi delle colonne di un CSV, come in `document.path`; 20 livelli nel JSON. Di molte segnalazioni sono elencate le prime
+  1.000, e le altre sono contate.
+- Un documento con `sha256` viene riletto per ogni riga che lo nomina: molte righe su un solo file grande richiedono più tempo.
+- Un registro che è un link viene letto dove porta il link, anche fuori dal progetto.
 - I file nominano persone e contengono importi e saldi bancari. Tienili fuori da git, salvo tua decisione diversa.
   `scripts/ignore-lines.mjs` stampa le righe, che coprono ogni registro; i documenti, le esportazioni e la pagina per il
   commercialista non sono coperti, perché solo tu sai dove stanno. Vedi

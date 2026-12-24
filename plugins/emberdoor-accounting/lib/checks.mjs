@@ -74,7 +74,7 @@ export function checkClose(root, periodId, { on } = {}) {
   const day = `Compared as of ${books.on}, ${on === undefined ? 'today' : 'the day given with --on'}.`;
   const notes = [
     `${kernel.brief(period.id)}, ${period.first} to ${period.last}: ${plural(c.balances.size, 'account', 'accounts')} with entries, in ${money.currency}.`, day,
-    ...c.notes, ...more.report.notes, ...linkNote(more.rows['account-reconciliations'].flatMap((r) => [r.statement, r.openItemsList])),
+    ...c.notes, ...more.report.notes, ...linkNote([...rows.journal.map((r) => r.document), ...more.rows['account-reconciliations'].flatMap((r) => [r.statement, r.openItemsList])]),
   ];
   const says = [`This says the journal and the trial balance agree with each other${c.compared ? `, and that ${plural(c.compared, 'account agrees', 'accounts agree')} with the statement you recorded, within the difference you accept (${accepted})` : '. No account was compared with a statement'}.`];
   const notices = [...new Set([...first.report.notices, ...more.report.notices])];

@@ -181,4 +181,6 @@ test('a close names the day it used, each difference that was accepted, and docu
   link.edit('journal.csv', 'Office rent,documents/rent.txt', 'Office rent,https://example.invalid/rent');
   link.edit('journal.csv', '120.50,Office rent,documents/rent.txt', '120.50,Office rent,https://example.invalid/rent');
   assert.match(link.say('check-journal.mjs').out, /1 document is a link, and nobody opened it here/);
+  assert.equal(link.run('seal-journal.mjs', 'entries', '--by', 'Ada Example').exit, 0);
+  assert.match(link.say('check-close.mjs', '2026-01').out, /1 document is a link, and nobody opened it here/);
 });

@@ -6,7 +6,7 @@
 
 import path from 'node:path';
 
-import { codeOf, newReport } from './books.mjs';
+import { codeOf, listed, moreFindings, newReport } from './books.mjs';
 import { kernel, kernelProblem } from './kernel.mjs';
 
 /** --name value and bare words; `error` names what is not understood. */
@@ -32,9 +32,9 @@ const MAX_SHOWN = 1_000;
  */
 function shown({ says, boundaries, findings, ...lists }, code) {
   const line = (s, max = MAX_SHOWN) => (kernel ? kernel.cut(kernel.clean(s), max) : String(s));
-  const lines = (list) => list.map((s) => line(s));
+  const lines = (list) => listed(list, (n) => `${n} more`).map((s) => line(s));
   return {
-    findings: findings.map((f) => ({ at: line(f.at, MAX_SHOWN / 2), rule: line(f.rule), message: line(f.message), ...(f.why ? { why: line(f.why) } : {}) })),
+    findings: listed(findings, moreFindings('all registers')).map((f) => ({ at: line(f.at, MAX_SHOWN / 2), rule: line(f.rule), message: line(f.message), ...(f.why ? { why: line(f.why) } : {}) })),
     ...Object.fromEntries(Object.entries(lists).map(([name, list]) => [name, lines(list)])),
     boundaries: lines([...(code === 0 ? says : []), ...boundaries]),
   };

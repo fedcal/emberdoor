@@ -105,7 +105,7 @@ An intent is not an invoice: nothing is issued.
 |---|---|
 | `0` | every rule holds; read the closing sentences, which say what was compared and what this does not prove |
 | `1` | findings, each with its entry or account |
-| `2` | could not measure: a register is missing, has a strange name or is over a limit (16 MiB for CSV, 64 MiB for JSON, 10,000 characters in a value or in a line of a CSV, 200 columns), or nobody chose the currency or the accepted difference |
+| `2` | could not measure: a register is missing, has a strange name or is [over a limit](#limits), or nobody chose the currency or the accepted difference |
 
 ## Agents
 
@@ -152,6 +152,12 @@ This plugin registers no hooks.
 - The balance of an account is the sum of all its lines, so the journal must start from an opening entry.
 - Lines of a bank export are not matched with entries yet: you write the open items yourself.
 - A business of one person needs somebody else, for example the accountant, for the entries that follow no document.
+- A register over one of these limits is not judged, and the answer is `2`: 16 MiB for CSV and 64 MiB for JSON; 10,000
+  characters in a value; 100 columns in a row or fields in an object; 200,000 rows; 2,500,000 cells; 12 points in the
+  column names of a CSV, as in `document.path`; 20 levels in JSON. Of many findings the first 1,000 are listed, and the rest
+  is counted.
+- A document with a `sha256` is read again for each row that names it, so many rows on one large file take longer.
+- A register that is a link is read where the link leads, also outside the project.
 - The files name people and hold amounts and bank balances. Keep them out of git unless you decide otherwise.
   `scripts/ignore-lines.mjs` prints the lines, which cover every register; the documents themselves, exports and the page for
   the accountant are not covered, because only you know where they lie. See
