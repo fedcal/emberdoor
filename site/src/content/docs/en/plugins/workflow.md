@@ -36,6 +36,8 @@ Install and enable it with the three lines below. The plugin ships `defaultEnabl
 
 At `solo` scale, the default, a small change may skip the written plan and the human approval steps. Small is a judgement: the whole change fits in one message, adds no interface other code calls, changes no stored data and touches no authentication, money or secrets.
 
+A design records at least two approaches, whatever its size. When only one way is possible, the second is doing nothing or the simplest thing, with the reason it lost; the `design.v1` schema rejects a record with one.
+
 ## Two scripts
 
 `request-review` runs `review-package.mjs`. It writes one file holding a commit range, refuses a range whose base is not an ancestor of its head, and names the directory for this review round, so that no round overwrites an earlier one.

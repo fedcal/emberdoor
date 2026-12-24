@@ -751,7 +751,7 @@ additional properties rejected.
 | `nonGoals` | `array<string>` | no | — |
 | `antiGoals` | `array<string>` | no | — |
 | `constraints` | `array<string>` | no | — |
-| `approaches` | `array<object>` | yes | items 1–∞ |
+| `approaches` | `array<object>` | yes | items 2–∞ |
 | `decisions` | `array<object>` | no | — |
 | `observedBehaviour` | `array<object>` | no | — |
 | `openQuestions` | `array<string>` | no | — |

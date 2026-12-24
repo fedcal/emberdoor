@@ -17,10 +17,12 @@ The whole pipeline is in `${CLAUDE_PLUGIN_ROOT}/references/pipeline.md`.
 2. **On existing code, write down what it does today**: behaviour, evidence (`file:line`, a test
    name, command output), marked `observed`. It is not what anyone intended. Ask before keeping or
    removing anything surprising.
-3. **Ask why**, then only the questions whose answers change the design, one topic at a time. Name
-   what is out of scope and what outcome would make the change a mistake.
-4. **Offer at least two approaches** with their trade-offs and recommend one. Match the detail to
-   the size: a sentence per approach serves a small change.
+3. **Ask why**, then only the questions whose answers change the design, one topic at a time. Record what is
+   out of scope and what the goals must not cost, such as a slower start or data a user can no
+   longer get out.
+4. **Offer at least two approaches** with their trade-offs and recommend one. If only one way is
+   possible, set it against doing nothing, or the simplest thing, and say why that lost. A sentence
+   per approach serves a small change.
 5. **Find the holes before the plan does.** For each goal, check the record says enough to start
    on it. A hole that turns on taste, money or risk goes to the human; fill any other yourself and
    log it as `decidedBy: agent`.

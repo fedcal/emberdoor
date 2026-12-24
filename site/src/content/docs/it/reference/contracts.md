@@ -744,7 +744,7 @@ proprietà aggiuntive rifiutate.
 | `nonGoals` | `array<string>` | no | — |
 | `antiGoals` | `array<string>` | no | — |
 | `constraints` | `array<string>` | no | — |
-| `approaches` | `array<object>` | sì | items 1–∞ |
+| `approaches` | `array<object>` | sì | items 2–∞ |
 | `decisions` | `array<object>` | no | — |
 | `observedBehaviour` | `array<object>` | no | — |
 | `openQuestions` | `array<string>` | no | — |

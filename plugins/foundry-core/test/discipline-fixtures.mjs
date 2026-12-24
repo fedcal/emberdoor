@@ -49,6 +49,7 @@ export const DISCIPLINE_INVALID = {
   'design.v1': [
     ['an approach without tradeoffs', () => ({ ...DESIGN, approaches: [without(approach('stream rows', true), 'tradeoffs')] }), 'tradeoffs'],
     ['no goals', () => ({ ...DESIGN, goals: [] }), 'goals'],
+    ['a single approach', () => ({ ...DESIGN, approaches: [approach('stream rows', true)] }), 'approaches'],
     ['observed behaviour presented as intent', () => ({ ...DESIGN, observedBehaviour: [{ behaviour: 'x', evidence: 'a.js:1', status: 'intended' }] }), 'status'],
   ],
   'plan.v2': [

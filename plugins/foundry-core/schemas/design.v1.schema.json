@@ -49,7 +49,7 @@
         "type": "string",
         "minLength": 1
       },
-      "description": "outcomes that would make the change a mistake even if the goals are met"
+      "description": "what the goals must not cost; a change that does one of these is rejected although it reaches them"
     },
     "constraints": {
       "type": "array",
@@ -82,8 +82,8 @@
           "chosen"
         ]
       },
-      "minItems": 1,
-      "description": "two or more for a full design"
+      "minItems": 2,
+      "description": "at least two at every size; where only one way is possible, the second is doing nothing or the simplest thing, with why it lost"
     },
     "decisions": {
       "type": "array",

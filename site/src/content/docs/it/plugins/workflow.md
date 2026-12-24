@@ -36,6 +36,8 @@ Installalo e abilitalo con le tre righe qui sotto. Il plugin ha `defaultEnabled:
 
 Con la scala `solo`, quella predefinita, una modifica piccola può saltare il piano scritto e i passi di approvazione umana. «Piccola» è un giudizio: l'intera modifica sta in un messaggio, non aggiunge interfacce chiamate da altro codice, non cambia dati salvati e non tocca autenticazione, denaro o segreti.
 
+Un design registra almeno due approcci, qualunque sia la sua dimensione. Quando esiste una sola strada, il secondo è non fare nulla oppure la soluzione più semplice, con il motivo per cui è stata scartata; lo schema `design.v1` rifiuta un record con un approccio solo.
+
 ## Due script
 
 `request-review` esegue `review-package.mjs`. Lo script scrive in un unico file un intervallo di commit, rifiuta un intervallo la cui base non è antenata della testa e indica la directory di questo giro di revisione, così nessun giro ne sovrascrive uno precedente.
