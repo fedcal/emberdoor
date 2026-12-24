@@ -62,7 +62,7 @@ const UI = {
 // Commands, paths and names set as code; everything else is escaped so Markdown leaves it alone.
 const AS_CODE = /(claude mcp add --transport http \S+ https:\/\/[^\s,]+[^\s,.]|\/foundry-[a-z]+:[a-z-]+|\/mcp\b|\/plugin install foundry-core|\/plugin\b|~\/\.claude\/settings\.json|\.claude\/settings\.json|\.foundry\b|CLAUDE\.md|mcp__|claude -p|claude mcp|node --version|gh auth refresh --scopes|--hostname|\$env:(?:NAME|NOME)|\.gitignore|JIRA_BASE_URL|xoxb-|api\.atlassian\.com|id\.atlassian\.com\/[A-Za-z/-]+[a-z]|brew install glab|winget install --id GitHub\.cli|winget install glab\.glab|scoop install glab|curl --version|gh --version|glab --version|\$PSVersionTable\.PSVersion|GH_TOKEN|CLAUDE_CODE_SUBPROCESS_ENV_SCRUB=1|\/reload-plugins --force|--dry-run|\/invite @YourApp|api\.slack\.com\/apps|project = PROJ)/;
 const prose = (s) => String(s).split(new RegExp(AS_CODE.source, 'g'))
-  .map((part, i) => (i % 2 ? code(part) : part.replace(/([*_~<>|[\]])/g, '\\$1'))).join('');
+  .map((part, i) => (i % 2 ? code(part) : part.replace(/([\\*_~<>|[\]])/g, '\\$1'))).join('');
 
 function build(lang) {
   const t = UI[lang];
