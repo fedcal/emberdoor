@@ -1,0 +1,60 @@
+---
+name: prepare-video
+description: Take a video from brief to delivery (script, storyboard table, subtitles) and check the finished file whatever tool made it, for duration and size against the channel, subtitles present and readable, words and numbers against the approved script, rights of each asset, consent for each recognisable person, loudness if the user's ffmpeg is there, and disclosures. Use for a demo, a release or vertical video, or to check SRT and VTT files. It renders, generates and publishes nothing. Not for a post's text (prepare-post) or images (design-image-set).
+allowed-tools: Read Grep Glob Bash Write Edit
+disallowed-tools: mcp__*
+argument-hint: "[video folder or subtitle file]"
+user-invocable: true
+model: sonnet
+effort: medium
+metadata:
+  foundry.vertical: marketing
+  foundry.io: "brief and finished file -> script, storyboard, subtitles, delivery checks"
+license: Apache-2.0
+---
+
+# Prepare and check a video
+
+Write the brief, the script, a storyboard table and the subtitles. The person films, records voices,
+gets consent and watches the result. Never imitate a real person's face or voice.
+
+## Before choosing a tool
+
+Choose none for the person. Ask how many people the organisation has, who will run the project (a
+client's headcount may count) and in which country, then read the tool's licence page today and
+quote it with its address. Some tools that turn code into video are free only for small
+organisations, and ffmpeg's licence depends on how it was built: ship no build of anything.
+
+## Subtitles alone
+
+```bash
+node ${CLAUDE_PLUGIN_ROOT}/scripts/check-subtitles.mjs demo.it.srt --script script.txt --duration 68
+```
+
+The limits are English starting values (`marketing.maxLineChars`, `maxLines`, `maxCps`). A number
+that differs from the approved script is a defect; other words that differ are listed.
+
+## The finished file
+
+`video.json` beside it:
+
+```json
+{
+  "format": "video.1",
+  "file": "demo.mp4", "channel": "linkedin", "rights": "demo-video",
+  "commercial": true, "paid": "no", "madeWith": "ai-assisted", "realistic": false,
+  "script": "script.txt", "description": "description.txt", "burnedIn": true,
+  "subtitles": [ { "file": "demo.it.srt", "language": "it" } ],
+  "storyboard": [ { "time": "0-4", "picture": "opening card", "words": "...", "assets": ["font"], "people": [] } ],
+  "people": [ { "who": "name", "consent": "where the signed consent is kept" } ],
+  "claims": []
+}
+```
+
+```bash
+node ${CLAUDE_PLUGIN_ROOT}/scripts/check-video.mjs <folder>
+```
+
+Exit 0 passed, 1 defects, 2 not measured. Loudness has no default target: with
+`marketing.loudnessTarget` set and no ffmpeg on the machine the answer is 2, and installing it is the
+person's choice. Quote the `Not covered` line. This is not legal or professional advice.

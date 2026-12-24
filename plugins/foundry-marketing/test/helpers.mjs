@@ -56,7 +56,8 @@ export function mp4({ seconds = 10, width = 1080, height = 1350, audio = false }
     return box('trak', box('tkhd', tkhd), box('mdia', box('hdlr', hdlr)));
   };
   const tracks = [track('vide', width, height), ...(audio ? [track('soun', 0, 0)] : [])];
-  return Buffer.concat([box('ftyp', Buffer.from('isom\0\0\0\0', 'latin1')), box('moov', box('mvhd', mvhd), ...tracks)]);
+  return Buffer.concat([box('ftyp', Buffer.from('isom\0\0\0\0', 'latin1')), box('moov', box('mvhd', mvhd), ...tracks),
+    box('mdat', Buffer.alloc(100_000))]);
 }
 
 export const row = (id, file, extra = {}) => ({

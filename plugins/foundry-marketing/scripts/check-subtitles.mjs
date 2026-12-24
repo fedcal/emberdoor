@@ -1,0 +1,59 @@
+#!/usr/bin/env node
+// SRT or VTT on its own: order, overlaps, reading speed, line length, and the words against an
+// approved script. A different number is a defect; other differences are listed.
+//
+//   node check-subtitles.mjs <file.srt|.vtt> [--script <file>] [--duration <seconds>]
+//        [--root <project>] [--json]
+import fs from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { createReport, defect, note, parseArgs, print, readConfig, unmeasured } from '../lib/report.mjs';
+import { measureCues, parseSubtitles, wordDifferences } from '../lib/subtitles.mjs';
+
+export const NOT_COVERED = 'whether a cue matches the instant of the voice, whether the words are right where no script was given, and flashing.';
+
+/**
+ * Starting values from English guides, read 2026-12-24: Netflix English (USA) Timed Text Style Guide,
+ * 42 characters a line, two lines, 20 characters a second for adults. Not Italian figures.
+ */
+const DEFAULTS = { maxLineChars: 42, maxLines: 2, maxCps: 20 };
+
+export function checkSubtitleFile(report, file, { config = {}, duration, script, label = file }) {
+  let source;
+  try { source = fs.readFileSync(file, 'utf8'); } catch (e) { unmeasured(report, label, `cannot be read (${e.code ?? e.message})`); return; }
+  const parsed = parseSubtitles(source);
+  if (parsed.error) { unmeasured(report, label, parsed.error); return; }
+  const limits = {
+    duration,
+    maxChars: config.maxLineChars ?? DEFAULTS.maxLineChars,
+    maxLines: config.maxLines ?? DEFAULTS.maxLines,
+    maxCps: config.maxCps ?? DEFAULTS.maxCps,
+  };
+  note(report, `${label}: ${parsed.cues.length} cues against ${limits.maxChars} characters a line, ${limits.maxLines} lines, ${limits.maxCps} characters a second (English starting values unless set)`);
+  for (const f of measureCues(parsed.cues, limits)) defect(report, `${label} ${f.cue}`, f.message);
+  if (script === undefined) return;
+  const diff = wordDifferences(script, parsed.cues.flatMap((c) => c.lines).join(' '));
+  if (diff.tooLong) { unmeasured(report, label, 'too long to compare with the script'); return; }
+  const isNumber = (w) => /\d/.test(w);
+  const numbers = [...diff.missing.filter(isNumber).map((w) => `${w} (in the script only)`), ...diff.added.filter(isNumber).map((w) => `${w} (in the subtitles only)`)];
+  if (numbers.length) defect(report, label, `numbers differ from the approved script: ${numbers.join(', ')}`);
+  const other = (list) => list.filter((w) => !isNumber(w));
+  if (other(diff.missing).length) note(report, `${label}: in the script and not in the subtitles: ${other(diff.missing).join(' ')}`);
+  if (other(diff.added).length) note(report, `${label}: in the subtitles and not in the script: ${other(diff.added).join(' ')}`);
+}
+
+if (process.argv[1] && fs.realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const args = parseArgs(process.argv.slice(2), ['json']);
+  const file = args._[0];
+  if (!file) {
+    process.stderr.write('usage: check-subtitles.mjs <file.srt|.vtt> [--script <file>] [--duration <seconds>] [--root <project>] [--json]\n');
+    process.exit(2);
+  }
+  const report = createReport();
+  const config = readConfig(report, args.root ?? process.cwd());
+  let script;
+  if (args.script) {
+    try { script = fs.readFileSync(args.script, 'utf8'); } catch { unmeasured(report, args.script, 'the script cannot be read'); }
+  }
+  checkSubtitleFile(report, file, { config, script, duration: args.duration === undefined ? undefined : Number(args.duration) });
+  process.exit(print(report, { title: `subtitles ${file}`, notCovered: NOT_COVERED, json: args.json }));
+}

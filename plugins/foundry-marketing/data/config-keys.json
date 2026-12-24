@@ -44,6 +44,55 @@
         "scripts/check-image-set.mjs"
       ],
       "description": "Smallest text at that width. Absent, 11 (a proposed default)."
+    },
+    "maxLineChars": {
+      "type": "number",
+      "readBy": [
+        "scripts/check-subtitles.mjs"
+      ],
+      "description": "Characters a subtitle line. Absent, 42 (an English guide)."
+    },
+    "maxLines": {
+      "type": "number",
+      "readBy": [
+        "scripts/check-subtitles.mjs"
+      ],
+      "description": "Lines a cue. Absent, 2."
+    },
+    "maxCps": {
+      "type": "number",
+      "readBy": [
+        "scripts/check-subtitles.mjs"
+      ],
+      "description": "Characters a second. Absent, 20 (an English guide)."
+    },
+    "languages": {
+      "type": "array",
+      "readBy": [
+        "scripts/check-video.mjs"
+      ],
+      "description": "Subtitle languages every video needs."
+    },
+    "loudnessTarget": {
+      "type": "number",
+      "readBy": [
+        "scripts/check-video.mjs"
+      ],
+      "description": "Integrated loudness target in LUFS. No default."
+    },
+    "loudnessTolerance": {
+      "type": "number",
+      "readBy": [
+        "scripts/check-video.mjs"
+      ],
+      "description": "Allowed distance from the target. Absent, 1."
+    },
+    "truePeakMax": {
+      "type": "number",
+      "readBy": [
+        "scripts/check-video.mjs"
+      ],
+      "description": "Highest true peak in dBFS. No default."
     }
   }
 }
