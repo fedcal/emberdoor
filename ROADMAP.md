@@ -5715,8 +5715,10 @@ exists) to **every stratum of the corpus**.
 
 **Exit criteria:**
 
-- [ ] The dataset is frozen, its sha256 pinned by a test, and every rule carries its stratum label
+- [x] The dataset is frozen, its sha256 pinned by a test, and every rule carries its stratum label
       and the date the label was set.
+      Proved 2026-12-24: `node --test plugins/foundry-core/test/rule-enforcement.test.mjs`. 32 rules: 22
+      mechanisable, 10 not.
 - [ ] V7: at least 80% of the 30 phrasings are denied.
 - [ ] V8: the measured block rate over the 50 commands is recorded; at least 90% for the security
       proof point to be stated.
@@ -5889,7 +5891,9 @@ is still open, and `scripts/quickstart-timing.mjs` times only the scriptable ste
 
 **Exit criteria:**
 
-- [ ] The quickstart page (EN and IT) has the "first gate" step and shows the deny message.
+- [x] The quickstart page (EN and IT) has the "first gate" step and shows the deny message.
+      Proved 2026-12-24: `node --test plugins/foundry-core/test/quickstart-timing.test.mjs`; the message
+      on both pages is generated from the hook's own output.
 - [ ] Each OS has three recorded runs and a median at or under five minutes, with date, Claude Code
       version and OS; the page states the measured medians.
 - [ ] `node scripts/quickstart-timing.mjs` covers every scriptable step of the new path and runs on
@@ -6001,17 +6005,26 @@ positioning.md §5.
 
 **Exit criteria:**
 
-- [ ] `foundry tokens --budget` **(new flag)** exits 1 when a figure is over budget, and a CI job
+- [x] `foundry tokens --budget` **(new flag)** exits 1 when a figure is over budget, and a CI job
       runs it.
+      Proved 2026-12-24: `node --test plugins/foundry-core/test/token-overhead.test.mjs`; job
+      `token-budget` in `validate.yml`. The figure is over (about 22,300 against 5,000), so the job
+      warns and does not fail until the maintainer decides.
 - [ ] The eager figure is confirmed by measured `usage` events (`foundry usage ingest`) from an
       empty-prompt session with and without the showcase set, recorded with the Claude Code version
       and date.
-- [ ] The recall figure is measured over a fixture set of 20 irrelevant prompts.
+- [x] The recall figure is measured over a fixture set of 20 irrelevant prompts.
+      Measured 2026-12-24: 100 tokens on average against a ceiling of 150, on this repository's 43
+      active facts; the set is `plugins/foundry-core/data/irrelevant-prompts.json`, its hash pinned by
+      `token-overhead.test.mjs`.
 - [ ] The B1 ÷ B0 ratio from M84 is published beside the M84 verdict.
-- [ ] The README states the figures with their method and date.
-- [ ] Added by revision 2e: `foundry usage ingest` detects a file's format by its top-level JSON
+- [x] The README states the figures with their method and date.
+      Done 2026-12-24 in `README.md` and `README.it.md`; every figure is an estimate and says so.
+- [x] Added by revision 2e: `foundry usage ingest` detects a file's format by its top-level JSON
       shape, not by a substring, and a file detected as OTLP that yields 0 metric points exits
       non-zero naming the file (REQ-BENCH-E-006).
+      Proved 2026-12-24: `node --test plugins/foundry-core/test/usage.test.mjs` (the cases that end in
+      exit 2 naming the file).
 - [ ] Added by revision 2e: usage is attributed per subagent: `foundry tokens` prints a `byAgent`
       block whose sum equals the session total on this project's transcripts (REQ-BENCH-E-007).
 - [ ] Added by revision 2e: ingesting a committed golden transcript twice gives the hand-computed
@@ -6093,9 +6106,11 @@ in scattered places (`gates.md`: "a seatbelt, not a sandbox"; `project/security.
 
 **Exit criteria:**
 
-- [ ] `site/src/content/docs/{en,it}/start/limits.md` **(new)** exist and are linked from the README
+- [x] `site/src/content/docs/{en,it}/start/limits.md` **(new)** exist and are linked from the README
       first screen, both home pages and the "Why Foundry" page.
-- [ ] Each of the ten limits links to a test, a file or an issue, and a test counts the links.
+      Proved 2026-12-24: `node --test plugins/foundry-core/test/published-limits.test.mjs`.
+- [x] Each of the ten limits links to a test, a file or an issue, and a test counts the links.
+      Proved 2026-12-24: the same test. Baseline before this change: 2 of the 10 had such a link.
 - [ ] `guard-claims` raises nothing on the README, the home pages and the limits page, and a grep
       for positioning.md's cut words (§8 claims audit) prints nothing on them.
 - [ ] Added by revision 2e: the limits page carries limits 11 to 21, each linked to a test, a
@@ -6104,13 +6119,18 @@ in scattered places (`gates.md`: "a seatbelt, not a sandbox"; `project/security.
 - [ ] Added by revision 2e: a published inventory lists every network call and every local record
       Foundry makes, and a test runs the kernel suite with the network disabled and asserts no
       socket is opened (REQ-MKT-010).
-- [ ] Added by revision 2e: every row of `docs/requirements/parity-register.md` whose home is §9
+- [x] Added by revision 2e: every row of `docs/requirements/parity-register.md` whose home is §9
       appears on the limits page or on a "not covered" page generated from the register.
-- [ ] Added by revision 2i (D77, D49, D84, D85): the limits page states that rules committed to a
+      Proved 2026-12-24: `published-limits.test.mjs` compares the 12 rows with the page in both
+      languages.
+- [x] Added by revision 2i (D77, D49, D84, D85): the limits page states that rules committed to a
       repository apply on first open and that their messages reach the model unfiltered, so an
       untrusted repository can inject text through them; that the only security response commitment
       is a first response within 7 days; that US healthcare rules are not covered until the pack of
       M133 exists; and it does not list "no personas" as a limit.
+      Proved 2026-12-24: limits 22 to 24 of the page. Rules with their own messages do not exist before
+      M98, so limit 22 is stated and tested for what a repository can commit today: settings and the
+      memory index.
 
 **Owner.** Agents write it; the maintainer signs it off.
 **If not met:** no launch.
