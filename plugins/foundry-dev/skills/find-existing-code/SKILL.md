@@ -1,0 +1,117 @@
+---
+name: find-existing-code
+description: Look for code that already does the job before writing a component, function, hook or design token, find copies even when their names were changed, and decide whether to share them or leave them apart. Lists each candidate with its place, its uses and the reason it matches, says what could not be searched, and leaves a note of what was not reused and why. Use before writing a new component, helper or token, when the same logic seems to exist twice, when someone asks to remove duplication or extract a shared library, or when a shared function has grown flags for single callers.
+user-invocable: true
+argument-hint: "[what the code should do | --copies]"
+model: sonnet
+effort: medium
+allowed-tools: Read Grep Glob Bash Edit Write
+metadata:
+  foundry.vertical: dev
+  foundry.io: "what is about to be written -> candidates with path:line -> reuse, extend or write new, with the reason"
+license: Apache-2.0
+---
+
+# Look first, then write
+
+A second version of something that exists costs twice: two places to fix, and two answers to "which one
+is right?". The opposite mistake costs as much: one shared function that serves callers who want
+different things. This skill looks first, then decides with written rules.
+
+## When NOT to use this
+
+- The code to write is three lines that only this function needs. Write them.
+- The question is which library to install: `foundry-research:evaluate-technology`.
+- The question is which values a design system should have: `design-tokens`.
+
+## Deliberately not covered
+
+Whether the code found is correct, or safe to use: read it. Copies between repositories. Meaning: the
+search compares words and the copy detector compares shape, so two functions that do the same thing in
+different ways are found only when their names or comments say so.
+
+## Step 1 — Search
+
+Run it twice: once with two or three words for what the code does, once with the signature you have in mind.
+
+```bash
+node "${CLAUDE_SKILL_DIR}/scripts/find-existing.mjs" "format date"
+node "${CLAUDE_SKILL_DIR}/scripts/find-existing.mjs" "formatDate(value: Date): string" --shared src/shared
+```
+
+Use the language the code is written in. It reads JavaScript, TypeScript, Python, Go, Java, Kotlin, C#,
+Rust, PHP and CSS custom properties. Options: `--shared <folder>` puts shared code first,
+`--exclude <folder or pattern>` leaves something out, `--top <n>`, `--json`.
+
+| Exit | Meaning | What to do |
+|---|---|---|
+| 0 | everything was searched | go on, with or without candidates |
+| 1 | the request has no usable words | say what the code does |
+| 2 | a language was not searched, or there was no code | search those files by hand, and say so |
+
+Exit 2 with no candidates is **not** "nothing exists".
+
+## Step 2 — Open the candidates
+
+Read the two or three best ones, and their callers. For each, one of four answers:
+
+1. **Use it** as it is.
+2. **Extend it**, if every present caller would accept the change.
+3. **Write new code**, because it differs in something that matters: name what.
+4. **Replace it**, if it is wrong for its present callers too. That is a change of its own.
+
+This advises and does not block. The person who writes the code decides.
+
+## Step 3 — Copies that already exist
+
+```bash
+node "${CLAUDE_SKILL_DIR}/scripts/find-duplicates.mjs" --root .
+```
+
+It finds stretches of 80 tokens or more (about eight lines; change it with `--min-tokens`) that are the
+same, or the same with other names or values. Generated, vendored and fixture files are left out and
+counted. Exit 0 none, 1 found, 2 none found but something could not be read. CSS is not compared.
+
+A copy is a question and not a defect. Take it to Step 4.
+
+## Step 4 — Share, or leave apart
+
+**Extract** when all three hold:
+
+1. The copies change for the same reason. Check it: `git log --oneline -- <file>` for each place, and look
+   for changes that were made twice.
+2. They are used in at least three places, **or** they are one decision that must never differ (a tax
+   rule, a permission check, a date format in a contract).
+3. The shared thing has a name in the words of the domain. `netPrice` is a name. `handleData`, `utils` and
+   `processItems` say that no shared idea was found.
+
+**Leave them apart** when one is missing, and write down what would change the answer: "a third caller",
+"the first time we fix the same defect in both".
+
+**Put it back into its callers** when a shared piece has flags that choose behaviour for one caller each,
+or when each change for one caller puts another at risk. Copy it into each caller, remove what that caller
+does not use, and only then look for what is really common.
+
+Read `references/sharing.md` before extracting a component (its interface) or before moving code to a
+package that other repositories install (the steps and what each costs).
+
+## Step 5 — Say what you did not reuse
+
+Put this in the hand-over or the pull request when a component, a helper or a token was added:
+
+```text
+Looked for: format date; formatDate(value: Date): string
+Found: src/ui/labels.js:2 prettyDay — not used: always Italian, this page follows the reader's language
+Not searched: 3 Ruby files
+```
+
+With no candidates, write `Found: nothing`, and keep the other two lines.
+
+## Exit criteria
+
+1. The search ran with words and with a signature, and its exit code was read.
+2. Every candidate that was opened has a reason for being used or not.
+3. Languages that were not searched are named.
+4. A decision to extract names the reason to change, the uses and the domain name.
+5. A decision to wait names what would change it.
+6. After an extraction the tests of every former copy pass, and the detector no longer lists it.
