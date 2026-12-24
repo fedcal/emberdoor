@@ -41,7 +41,7 @@ function describe({ title, language, theme, colour }) {
 const watchContrast = (listener) => { MORE_CONTRAST.addEventListener('change', listener); return () => MORE_CONTRAST.removeEventListener('change', listener); };
 
 export const platform = Object.freeze({
-  ask: (command, input) => window.foundry.ask(command, input),
+  ask: (command, input) => window.emberdoor.ask(command, input),
   semantics,
   focus: (id) => document.getElementById(id)?.focus(),
   Select,

@@ -45,14 +45,14 @@ jobs:
           node scripts/refresh-lifecycle.mjs --write --record-verified --summary "$RUNNER_TEMP/summary.md"
           cat "$RUNNER_TEMP/summary.md" >> "$GITHUB_STEP_SUMMARY"
       - name: Check the table with the tests that read it
-        run: node --test 'plugins/foundry-core/test/eol-*.test.mjs' 'plugins/foundry-core/test/lifecycle-*.test.mjs'
+        run: node --test 'plugins/emberdoor-core/test/eol-*.test.mjs' 'plugins/emberdoor-core/test/lifecycle-*.test.mjs'
       - name: Pack the two files for the next job
         id: pack
         run: |
           set -euo pipefail
           pack() { printf '%s=%s\n' "$1" "$(gzip -9 -c "$2" | base64 -w 0)" >> "$GITHUB_OUTPUT"; }
-          pack table plugins/foundry-core/data/stack-lifecycle.json
-          pack resolver plugins/foundry-dev/references/stack-versions.json
+          pack table plugins/emberdoor-core/data/stack-lifecycle.json
+          pack resolver plugins/emberdoor-dev/references/stack-versions.json
           pack summary "$RUNNER_TEMP/summary.md"
 
   propose:
@@ -83,8 +83,8 @@ jobs:
         run: |
           set -euo pipefail
           unpack() { printf '%s' "$1" | base64 -d | gzip -d > "$2"; }
-          unpack "$TABLE" plugins/foundry-core/data/stack-lifecycle.json
-          unpack "$RESOLVER" plugins/foundry-dev/references/stack-versions.json
+          unpack "$TABLE" plugins/emberdoor-core/data/stack-lifecycle.json
+          unpack "$RESOLVER" plugins/emberdoor-dev/references/stack-versions.json
           unpack "$SUMMARY" "$RUNNER_TEMP/summary.md"
           node scripts/refresh-lifecycle.mjs --validate
       - name: Push a new branch
@@ -95,8 +95,8 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git switch --create "$BRANCH"
-          git add plugins/foundry-core/data/stack-lifecycle.json plugins/foundry-dev/references/stack-versions.json
-          git commit --message 'chore(foundry-dev): refresh the support dates from the vendors'
+          git add plugins/emberdoor-core/data/stack-lifecycle.json plugins/emberdoor-dev/references/stack-versions.json
+          git commit --message 'chore(emberdoor-dev): refresh the support dates from the vendors'
           gh auth setup-git
           git push origin "HEAD:refs/heads/$BRANCH"
       - name: Open the issue, or add to the one already open

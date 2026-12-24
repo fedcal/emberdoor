@@ -74,7 +74,7 @@ export function outputContract(body) {
   const section = m[1];
   const first = section.split('\n').find((l) => l.trim()) || '';
   const contracts = [...new Set([...first.matchAll(/`([a-z][a-z0-9-]*\.v\d+)(?:\[\])?`/g)].map((x) => x[1]))];
-  const file = (/(\.foundry\/[A-Za-z0-9_<>./-]+)/.exec(section) || [])[1] || null;
+  const file = (/(\.emberdoor\/[A-Za-z0-9_<>./-]+)/.exec(section) || [])[1] || null;
   const via = /memory_write/.test(first) ? 'memory_write' : /blackboard_write/.test(section) ? 'blackboard_write' : null;
   return { contracts, file, via };
 }
@@ -92,7 +92,7 @@ export function loadAgents(plugin) {
       model: data.model,
       effort: data.effort,
       maxTurns: Number(data.maxTurns),
-      tools: data.tools ? list(data.tools).map((t) => t.replace(/^mcp__plugin_foundry-core_foundry__/, 'mcp:')) : null,
+      tools: data.tools ? list(data.tools).map((t) => t.replace(/^mcp__plugin_emberdoor-core_emberdoor__/, 'mcp:')) : null,
       disallowed: data.disallowedTools ? list(data.disallowedTools) : [],
       isolation: data.isolation || null,
       memory: data.memory || null,
@@ -120,11 +120,11 @@ export function loadSkills(plugin) {
       effort: data.effort || null,
       userInvocable: data['user-invocable'] !== false,
       modelInvocable: data['disable-model-invocation'] !== true,
-      allowed: data['allowed-tools'] ? list(data['allowed-tools']).map((t) => t.replace(/^mcp__plugin_foundry-core_foundry__/, 'mcp:')) : [],
+      allowed: data['allowed-tools'] ? list(data['allowed-tools']).map((t) => t.replace(/^mcp__plugin_emberdoor-core_emberdoor__/, 'mcp:')) : [],
       disallowed: data['disallowed-tools'] ? list(data['disallowed-tools']) : [],
       context: data.context || null,
       agent: data.agent || null,
-      io: meta['foundry.io'] || null,
+      io: meta['emberdoor.io'] || null,
     };
   });
 }

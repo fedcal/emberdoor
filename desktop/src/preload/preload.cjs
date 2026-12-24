@@ -8,6 +8,6 @@ const COMMANDS = new Set([
   'config.load', 'config.save', 'guides.read', 'guides.open', 'limits.read', 'limits.open', 'cycle.read', 'cycle.openPlatform', 'cycle.ask',
 ]);
 
-contextBridge.exposeInMainWorld('foundry', {
+contextBridge.exposeInMainWorld('emberdoor', {
   ask: (name, input) => (COMMANDS.has(name) ? ipcRenderer.invoke(name, input) : Promise.resolve({ ok: false, error: 'unexpected' })),
 });

@@ -1,9 +1,9 @@
 {
-  "name": "foundry-desktop",
-  "productName": "Foundry Desktop",
+  "name": "emberdoor-desktop",
+  "productName": "Emberdoor Desktop",
   "version": "0.0.0",
   "private": true,
-  "description": "Desktop app to configure a Foundry project and to see and approve its delivery cycle.",
+  "description": "Desktop app to configure an Emberdoor project and to see and approve its delivery cycle.",
   "author": {
     "name": "Federico Calò",
     "url": "https://federicocalo.dev"

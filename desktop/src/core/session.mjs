@@ -24,7 +24,7 @@ export function replaceAt(value, name, text) {
 
 export const valueAt = (value, name) => name.split('.').reduce((part, key) => part?.[key], value) ?? '';
 
-/** The sentence that sums up a run of `foundry doctor`. */
+/** The sentence that sums up a run of `emberdoor doctor`. */
 export const doctorSummary = ({ verdict, reason }) => (verdict === 'not-run' ? `doctor.not-run.${reason}` : `doctor.${verdict}`);
 
 export function createSession(ask) {

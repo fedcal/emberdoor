@@ -4,7 +4,7 @@ import { parseDoctor } from '../../src/core/doctor-output.mjs';
 
 const OK = `  ok   config.json present and parses as JSON
  note  scale: not set
-         run \`foundry profile\`
+         run \`emberdoor profile\`
          second line
 
 All checks passed.
@@ -15,7 +15,7 @@ test('checks, details and the verdict are read', () => {
   assert.equal(r.verdict, 'passed');
   assert.deepEqual(r.checks, [
     { status: 'ok', label: 'config.json present and parses as JSON', detail: '' },
-    { status: 'note', label: 'scale: not set', detail: 'run `foundry profile`\nsecond line' },
+    { status: 'note', label: 'scale: not set', detail: 'run `emberdoor profile`\nsecond line' },
   ]);
 });
 

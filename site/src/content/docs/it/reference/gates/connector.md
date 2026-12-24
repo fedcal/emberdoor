@@ -20,7 +20,7 @@ Chiede conferma per una chiamata a uno strumento MCP classificato outward o irre
 
 ## Quando scatta
 
-Matcher `mcp__.*`. `data/outward-tools.json` classifica il nome dello strumento; `outward` e `irreversible` chiedono, `local` e `read` non danno parere, e un nome ignoto alla tabella è outward. `connectors.toolClasses` in `config.json` aggiunge pattern. Gli id nelle metriche sono `connector` (ask) e `connector-approver` (deny). Con `enterprise`, `.foundry/approvals.json` deve avere una voce `{tool, preparer, approver, expires, ref}` non scaduta con approvatore diverso dal preparatore, in ogni `.foundry/` che governa; la chiamata viene poi comunque chiesta.
+Matcher `mcp__.*`. `data/outward-tools.json` classifica il nome dello strumento; `outward` e `irreversible` chiedono, `local` e `read` non danno parere, e un nome ignoto alla tabella è outward. `connectors.toolClasses` in `config.json` aggiunge pattern. Gli id nelle metriche sono `connector` (ask) e `connector-approver` (deny). Con `enterprise`, `.emberdoor/approvals.json` deve avere una voce `{tool, preparer, approver, expires, ref}` non scaduta con approvatore diverso dal preparatore, in ogni `.emberdoor/` che governa; la chiamata viene poi comunque chiesta.
 
 ## Esempio
 
@@ -33,7 +33,7 @@ mcp__acme__send_invoice
 Risultato (exit 0, stdout):
 
 ```text
-{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"ask","permissionDecisionReason":"Foundry connector gate (Tier 2): mcp__acme__send_invoice is classified outward — its operation \"send_invoice\" carries a write or send verb. A third party can observe this call. Confirm it only if you meant it; when it runs, foundry-business writes one action-ledger row (tool name and outcome, never its arguments).\nIn headless mode (claude -p) this confirmation cannot be shown, so the call is denied: run it in an interactive session, or, if this tool only reads, classify it under connectors.toolClasses.read in .foundry/config.json, a change reviewed in git."}}
+{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"ask","permissionDecisionReason":"Emberdoor connector gate (Tier 2): mcp__acme__send_invoice is classified outward — its operation \"send_invoice\" carries a write or send verb. A third party can observe this call. Confirm it only if you meant it; when it runs, emberdoor-business writes one action-ledger row (tool name and outcome, never its arguments).\nIn headless mode (claude -p) this confirmation cannot be shown, so the call is denied: run it in an interactive session, or, if this tool only reads, classify it under connectors.toolClasses.read in .emberdoor/config.json, a change reviewed in git."}}
 ```
 
 ## Cosa non intercetta

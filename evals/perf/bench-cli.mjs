@@ -2,12 +2,12 @@
 /**
  * CLI wall time and scaling (evals/perf, items 3 and 5).
  *
- * Part A: each `foundry` subcommand a user runs, spawned N times in a fresh `foundry init` project
+ * Part A: each `emberdoor` subcommand a user runs, spawned N times in a fresh `emberdoor init` project
  *         seeded with 19 facts (the size of this repository's own memory on 2026-12-08).
  * Part B: memory scaling at 19, 200 and 2,000 synthetic facts: the library writeFact call behind
- *         memory_write (per call), `foundry memory index`, `foundry memory search` for a term that
+ *         memory_write (per call), `emberdoor memory index`, `emberdoor memory search` for a term that
  *         hits ~1% of facts and for one that hits none, and the prompt-context hook (per prompt).
- * Part C: `foundry gates report` against metrics logs of 0, 100 KB, 1 MB, 5 MB (the roll size) and
+ * Part C: `emberdoor gates report` against metrics logs of 0, 100 KB, 1 MB, 5 MB (the roll size) and
  *         5 MB + a rolled 5 MB generation.
  *
  * Closed model, one command at a time; every run's exit status is recorded and must be stable.
@@ -60,16 +60,16 @@ fs.writeFileSync(floor, '');
 const packRef = 'jurisdiction/global-baseline';
 const COMMANDS = {
   'node (empty script, floor)': [floor],
-  'foundry --help': [CLI, '--help'],
-  'foundry doctor': [CLI, 'doctor'],
-  'foundry tokens': [CLI, 'tokens'],
-  'foundry gates report': [CLI, 'gates', 'report'],
-  'foundry memory index': [CLI, 'memory', 'index'],
-  'foundry memory search database': [CLI, 'memory', 'search', 'database'],
-  'foundry models audit': [CLI, 'models', 'audit'],
-  'foundry packs list': [CLI, 'packs', 'list'],
-  [`foundry packs check ${packRef}`]: [CLI, 'packs', 'check', packRef],
-  'foundry runbooks': [CLI, 'runbooks'],
+  'emberdoor --help': [CLI, '--help'],
+  'emberdoor doctor': [CLI, 'doctor'],
+  'emberdoor tokens': [CLI, 'tokens'],
+  'emberdoor gates report': [CLI, 'gates', 'report'],
+  'emberdoor memory index': [CLI, 'memory', 'index'],
+  'emberdoor memory search database': [CLI, 'memory', 'search', 'database'],
+  'emberdoor models audit': [CLI, 'models', 'audit'],
+  'emberdoor packs list': [CLI, 'packs', 'list'],
+  [`emberdoor packs check ${packRef}`]: [CLI, 'packs', 'check', packRef],
+  'emberdoor runbooks': [CLI, 'runbooks'],
 };
 const cli = {};
 for (const [name, args] of Object.entries(COMMANDS)) {
@@ -79,7 +79,7 @@ for (const [name, args] of Object.entries(COMMANDS)) {
 }
 
 // ------------------------------------------------------------- Part B
-const HOOK = path.join(REPO, 'plugins', 'foundry-core', 'hooks', 'prompt-context.mjs');
+const HOOK = path.join(REPO, 'plugins', 'emberdoor-core', 'hooks', 'prompt-context.mjs');
 const scaling = {};
 for (const size of SIZES) {
   const proj = freshProject(scratch, `facts${size}`);
@@ -87,8 +87,8 @@ for (const size of SIZES) {
   const perCall = seed(proj, size);
   const seedSeconds = (performance.now() - t0) / 1000;
   const lastWrites = perCall.slice(-Math.min(50, perCall.length));
-  const prompt = (q) => ({ input: JSON.stringify({ cwd: proj, hook_event_name: 'UserPromptSubmit', prompt: q, session_id: 's' }), env: { CLAUDE_PLUGIN_ROOT: path.join(REPO, 'plugins', 'foundry-core') } });
-  const idxFile = path.join(proj, '.foundry', 'memory', 'INDEX.md');
+  const prompt = (q) => ({ input: JSON.stringify({ cwd: proj, hook_event_name: 'UserPromptSubmit', prompt: q, session_id: 's' }), env: { CLAUDE_PLUGIN_ROOT: path.join(REPO, 'plugins', 'emberdoor-core') } });
+  const idxFile = path.join(proj, '.emberdoor', 'memory', 'INDEX.md');
   scaling[size] = {
     seedSeconds: Math.round(seedSeconds * 100) / 100,
     writeFactLast50: stats(lastWrites),
@@ -121,7 +121,7 @@ const LOGS = [['empty', 0, 0], ['100KB', 100 * 1024, 0], ['1MB', 2 ** 20, 0], ['
 const gates = {};
 for (const [label, live, rolled] of LOGS) {
   const proj = freshProject(scratch, 'gates');
-  const m = path.join(proj, '.foundry', 'metrics');
+  const m = path.join(proj, '.emberdoor', 'metrics');
   const lines = fillLog(path.join(m, 'events.jsonl'), live) + (rolled ? fillLog(path.join(m, 'events.1.jsonl'), rolled) : 0);
   gates[label] = { lines, ...bench(proj, [CLI, 'gates', 'report'], Math.min(N, 20)) };
   process.stderr.write(`gates report ${label}: p50 ${gates[label].p50}\n`);

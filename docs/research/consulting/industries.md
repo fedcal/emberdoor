@@ -1,4 +1,4 @@
-# Industry verticals — consulting-firm offerings as Foundry requirements
+# Industry verticals — consulting-firm offerings as Emberdoor requirements
 
 Slice: INDUSTRY VERTICALS (shared brief `.foundry/scratch/2026-12-08/CONSULTING-BRIEF.md`).
 Requirement prefix: `REQ-CONS-IND`. Branch `research/consulting-industries`. Retrieval date for
@@ -15,7 +15,7 @@ every source in this document: **2026-12-08** (the date each fetch command wrote
 | Verdicts | EXISTS 11 · PLANNED 9 · GAP 30 · OUT OF REACH 56 |
 | Requirements written | 70 (`REQ-CONS-IND-001` … `-071`, with gaps in the numbering between groups) |
 | By priority | must 25 · should 20 · could 25 (must share 36 % of 70) |
-| Departments designed | 2 new plugins (`foundry-industry`: 3 agents, 6 skills, 0 hooks; `foundry-robotics`: 2 agents, 4 skills, 0 hooks), 5 kernel gates and checks, 14 industry packs (2 in depth, 12 in outline) |
+| Departments designed | 2 new plugins (`emberdoor-industry`: 3 agents, 6 skills, 0 hooks; `emberdoor-robotics`: 2 agents, 4 skills, 0 hooks), 5 kernel gates and checks, 14 industry packs (2 in depth, 12 in outline) |
 | Open questions | 16 |
 
 ## 1. Method and sources
@@ -535,12 +535,12 @@ do it; the reason is in the row). *(norm.)* marks a cell that is the analyst's n
 | HC-02 | Patient-record and health-data exchange platforms | integrated or exchanged electronic health records, shared medical record integration | health-IT architects, interoperability engineers *(norm.)* | Accenture ("secure, reliable, accessible records", ACN-HEALTH), DXC ("Patient Data Exchange", DXC-HC), Atos (shared medical record integration, ATOS-HLS) | GAP | REQ-CONS-IND-031, -033 (health-data interoperability checks in the healthcare pack) |
 | HC-03 | Payer core administration, claims and government-programme operations | core administration platform, claims processing, credentialing, programme compliance operations | payer platform engineers, operations staff *(norm.)* | Accenture (Health Payers, ACN-HEALTH), Cognizant (payer solutions, TriZetto Unify, CTS-HC), DXC ("Modernized Core Administration System", DXC-HC), Wipro (claims processing, Provider Credentialing, Medicaid offerings, WIP-HC) | OUT OF REACH | proprietary payer platforms and outsourced operations run under national programme rules |
 | HC-04 | Payer–provider interoperability interfaces, electronic prior authorisation | API-based exchange between payer and provider workflows | integration engineers *(norm.)* | Cognizant ("Electronic Prior Authorization is the first solution to go live", CTS-HC) | GAP | REQ-CONS-IND-033 (interface conformance evidence against the exchange standard the project declares) |
-| HC-05 | Clinical-coding automation | machine-learning assisted medical coding | data scientists, coding specialists *(norm.)* | DXC ("Medical Coding ML", DXC-HC) | GAP | REQ-CONS-IND-032 (terminology and code-system provenance checks); model evaluation itself EXISTS (`plugins/foundry-data/agents/model-evaluator.md`) |
-| HC-06 | Health data, analytics and AI | data platforms, analytics, AI use cases | data engineers, data scientists, AI governance leads *(norm.)* | EY ("Unlocking insights with secure data and responsible AI", EY-HEALTH), KPMG ("Intelligent healthcare", KPMG-HC), IBM (IBM-HC), CGI (CGI-HEALTH), Accenture (ACN-HEALTH) | EXISTS | generic level: `plugins/foundry-data/agents/model-evaluator.md`, `plugins/foundry-legal/agents/ai-governance-analyst.md`, `plugins/foundry-legal/agents/privacy-engineer.md`. Health-specific limits are HC-07 |
-| HC-07 | Health-data protection and security compliance | compliant platforms and controls for health information | security and privacy engineers, compliance officers *(norm.)* | IBM (names HIPAA, IBM-HC), NTT DATA (names HIPAA, NTT-HC), DXC ("Security and compliance", DXC-HC), Akkodis (names HIPAA, AKK-LSH), HCLTech (names HIPAA, HCL-LSH) | EXISTS | `eu-gdpr-9-special-category`, `eu-gdpr-35-dpia` (`plugins/foundry-legal/packs/eu.json`), `na-hipaa-security-rule`, `na-hipaa-privacy-baa`, `na-hipaa-breach-notification`, `na-state-health-data` (`north-america.json`), each keyed on `data.health` (§5.2); depth is REQ-CONS-IND-030 |
+| HC-05 | Clinical-coding automation | machine-learning assisted medical coding | data scientists, coding specialists *(norm.)* | DXC ("Medical Coding ML", DXC-HC) | GAP | REQ-CONS-IND-032 (terminology and code-system provenance checks); model evaluation itself EXISTS (`plugins/emberdoor-data/agents/model-evaluator.md`) |
+| HC-06 | Health data, analytics and AI | data platforms, analytics, AI use cases | data engineers, data scientists, AI governance leads *(norm.)* | EY ("Unlocking insights with secure data and responsible AI", EY-HEALTH), KPMG ("Intelligent healthcare", KPMG-HC), IBM (IBM-HC), CGI (CGI-HEALTH), Accenture (ACN-HEALTH) | EXISTS | generic level: `plugins/emberdoor-data/agents/model-evaluator.md`, `plugins/emberdoor-legal/agents/ai-governance-analyst.md`, `plugins/emberdoor-legal/agents/privacy-engineer.md`. Health-specific limits are HC-07 |
+| HC-07 | Health-data protection and security compliance | compliant platforms and controls for health information | security and privacy engineers, compliance officers *(norm.)* | IBM (names HIPAA, IBM-HC), NTT DATA (names HIPAA, NTT-HC), DXC ("Security and compliance", DXC-HC), Akkodis (names HIPAA, AKK-LSH), HCLTech (names HIPAA, HCL-LSH) | EXISTS | `eu-gdpr-9-special-category`, `eu-gdpr-35-dpia` (`plugins/emberdoor-legal/packs/eu.json`), `na-hipaa-security-rule`, `na-hipaa-privacy-baa`, `na-hipaa-breach-notification`, `na-state-health-data` (`north-america.json`), each keyed on `data.health` (§5.2); depth is REQ-CONS-IND-030 |
 | HC-08 | Public-health and health-and-human-services programmes | programme delivery for national, state and local bodies | public-sector programme teams *(norm.)* | Accenture (Public Health, ACN-HEALTH), Deloitte (Health & Human Services, DEL-IND), Capgemini (Health and social care, CAP-HC, CAP-PUB) | OUT OF REACH | public programme delivery under procurement and statutory duties |
 | HC-09 | Provider finance, ERP and operational savings | cash-saving programmes, ERP transformation | finance consultants, ERP teams *(norm.)* | KPMG ("Delivering Rapid Cash Savings", ERP transformation case, KPMG-HC), EY ("Achieving financial sustainability under rising pressures", EY-HEALTH) | OUT OF REACH | hospital finance and vendor ERP programmes |
-| HC-10 | Healthcare platform, cloud and infrastructure services | hosted platforms, cloud migration, managed services | cloud architects, platform engineers *(norm.)* | IBM ("Healthcare platform services", IBM-HC), DXC ("Healthcare in the cloud", DXC-HC), Capgemini (public-cloud case, CAP-HC) | EXISTS | generic level: `plugins/foundry-ops/agents/cloud-architect.md`, `plugins/foundry-ops/skills/provision-environment` |
+| HC-10 | Healthcare platform, cloud and infrastructure services | hosted platforms, cloud migration, managed services | cloud architects, platform engineers *(norm.)* | IBM ("Healthcare platform services", IBM-HC), DXC ("Healthcare in the cloud", DXC-HC), Capgemini (public-cloud case, CAP-HC) | EXISTS | generic level: `plugins/emberdoor-ops/agents/cloud-architect.md`, `plugins/emberdoor-ops/skills/provision-environment` |
 | HC-11 | Digital patient engagement and digital-health applications | patient apps, connected-health platforms, engagement programmes | product teams, UX, mobile engineers *(norm.)* | NTT DATA ("Digital Patient Engagement", NTT-LS), Cognizant ("Digital health", CTS-LS), LTTS ("Digital Health", LTTS-MED), Capgemini (connected health research, CAP-HC) | GAP | REQ-CONS-IND-034 (intended-purpose record and device-qualification question before a health app ships) |
 
 ### 3.2 Life sciences — pharma, biotech, medical devices, regulatory and clinical affairs
@@ -549,7 +549,7 @@ do it; the reason is in the row). *(norm.)* marks a cell that is the analyst's n
 |---|---|---|---|---|---|---|
 | LS-01 | Research, discovery and preclinical informatics | discovery informatics, lab automation, portfolio and target work | scientists, informatics engineers *(norm.)* | Accenture ("Advance R&D with intelligent technology and scientific innovation", ACN-LS), Cognizant ("Discovery and preclinical", CTS-LS), NTT DATA ("Discovery and Preclinical Studies", NTT-LS), Capgemini ("Intelligent research and development", CAP-LS) | OUT OF REACH | laboratory operations and proprietary scientific data; the software parts use existing dev and data assets |
 | LS-02 | Clinical development and trial operations | trial start-up, recruitment, execution, clinical data management, site and patient technology | clinical operations, data managers, biostatisticians *(norm.)* | IQVIA (Predictive Clinical Development; Data Management; Laboratories; site and patient suites, IQV-RD, IQV-SOL), Cognizant (Clinical Systems Connector, CTS-LS), DXC (ClinicalWorks, DXC-LS), NTT DATA ("Clinical Drug Development", NTT-LS), Capgemini ("Connecting patients, sites, and data", CAP-LS) | OUT OF REACH | conducting a trial is a sponsor and investigator duty with real patients |
-| LS-03 | Regulatory affairs and submissions | regulatory strategy, labelling, publishing, submission processes, regulatory information management, regulatory intelligence | regulatory affairs specialists, publishers *(norm.)* | IQVIA ("regulatory strategy, labeling, publishing, and intelligence solutions … from early drug development through submissions and post-registration", SmartSolve RIM, IQV-REG), DXC ("Regulatory Submission Services", readiness for eCTD 4.0, FirstPoint RIM.AI, DXC-LS), HCLTech (Intelligent Regulatory Platform case, HCL-LSH), Cyient ("Quality and regulatory affairs", CYI-HLS), LTTS ("Quality & Regulatory Assurance (QARA)", LTTS-MED), Bertrandt ("Quality Management & Regulatory Affairs", BER-MED) | GAP | REQ-CONS-IND-040 (evidence index for a submission file; Foundry never authors or files a submission) |
+| LS-03 | Regulatory affairs and submissions | regulatory strategy, labelling, publishing, submission processes, regulatory information management, regulatory intelligence | regulatory affairs specialists, publishers *(norm.)* | IQVIA ("regulatory strategy, labeling, publishing, and intelligence solutions … from early drug development through submissions and post-registration", SmartSolve RIM, IQV-REG), DXC ("Regulatory Submission Services", readiness for eCTD 4.0, FirstPoint RIM.AI, DXC-LS), HCLTech (Intelligent Regulatory Platform case, HCL-LSH), Cyient ("Quality and regulatory affairs", CYI-HLS), LTTS ("Quality & Regulatory Assurance (QARA)", LTTS-MED), Bertrandt ("Quality Management & Regulatory Affairs", BER-MED) | GAP | REQ-CONS-IND-040 (evidence index for a submission file; Emberdoor never authors or files a submission) |
 | LS-04 | Quality compliance and quality management systems | eQMS deployment, quality process improvement, audit readiness, establishment of a QMS | quality managers, QA engineers *(norm.)* | IQVIA (SmartSolve eQMS, "Quality Process Improvement", IQV-QUAL), Cyient ("integrated QMS … automated compliance checks", CYI-HLS), NTT DATA ("Quality and Regulatory Assurance", NTT-LS), Bertrandt ("ISO 13485-certified development service provider", BER-MED) | PLANNED | M72 (integrated management system core) supplies the shared management-system records; the medical-device QMS delta is REQ-CONS-IND-041 |
 | LS-05 | Computer system validation and computer software assurance | validation approach, validation evidence, system design and implementation, training | validation engineers, QA *(norm.)* | IQVIA ("Computer System Validation (CSV) and Computer Software Assurance (CSA)", IQV-QUAL), Expleo ("regulatory compliance, quality, engineering, software quality", EXPLEO-LS), Wipro (article on GxP impact in ticket prioritisation, WIP-LS) | GAP | REQ-CONS-IND-042 (validation evidence pack for a computerised system the project declares GxP-relevant) |
 | LS-06 | Drug safety and pharmacovigilance | case processing, safety operations, vigilance platform | safety physicians, case processors *(norm.)* | IQVIA ("DRUG SAFETY AND PHARMACOVIGILANCE", Vigilance Platform, IQV-COMP), DXC (DXC-LS), Akkodis (AKK-LSH), HCLTech (HCL-LSH), Wipro (WIP-LS) | OUT OF REACH | a marketing-authorisation holder's legal duty, exercised on real patient reports |
@@ -561,28 +561,28 @@ do it; the reason is in the row). *(norm.)* marks a cell that is the analyst's n
 | LS-12 | Verification, validation and laboratory testing | system testing, endurance and software testing, accredited physical testing, DQ/IQ/OQ/PQ qualification, test-method validation | test engineers, laboratory staff *(norm.)* | Bertrandt ("System Testing", "Testing & Analysis (V&V)", "Accredited Testing Laboratory", "Qualification of devices and systems in accordance with DQ, IQ, OQ, and PQ", BER-MED), Cyient (CyFAST automated testing framework, CYI-HLS) | OUT OF REACH | accredited physical testing. The software verification records are LS-11 |
 | LS-13 | Risk management, audits and gap analyses for devices | risk analyses, audits, gap analyses | risk managers, auditors *(norm.)* | Bertrandt ("Conducting risk analyses in accordance with ISO 14971, as well as audits and GAP analyses", BER-MED), LTTS (names ISO 14971, LTTS-MED) | GAP | REQ-CONS-IND-036 (hazard-to-control-to-verification trace check; the hazards and their acceptability are a named human's) |
 | LS-14 | Technical documentation and design-history traceability | technical documentation for the regulation, traceable design history file | technical writers, systems engineers *(norm.)* | Bertrandt ("Technical documentation in accordance with MDR and ISO 13485"; "Preparation and adaptation of technical documentation in accordance with EU regulations and the MDR", BER-MED), Cyient ("Integrated ALM-PLM for traceable DHF", CYI-HLS) | GAP | REQ-CONS-IND-037 (requirement → design → test → release trace as a check) |
-| LS-15 | Clinical evaluation support | clinical evaluation report process support, literature reporting | clinical and medical writers *(norm.)* | LTTS ("Solution optimizes the Clinical Evaluation Report (CER) process by automating literature reporting", LTTS-MED) | OUT OF REACH | clinical judgement. Foundry may list the documents a named evaluator supplied (REQ-CONS-IND-040) |
+| LS-15 | Clinical evaluation support | clinical evaluation report process support, literature reporting | clinical and medical writers *(norm.)* | LTTS ("Solution optimizes the Clinical Evaluation Report (CER) process by automating literature reporting", LTTS-MED) | OUT OF REACH | clinical judgement. Emberdoor may list the documents a named evaluator supplied (REQ-CONS-IND-040) |
 | LS-16 | AI-enabled diagnostics and software as a medical device | AI imaging and diagnostic products, decision-support platforms | ML engineers, clinical specialists *(norm.)* | LTTS (Chest-rAi; Software Defined Endoscopy; names SaMD, LTTS-MED), Cyient (MediQWorks.AI; "AI pathology for faster detection", CYI-HLS), HCLTech ("The new MedTech imperative: From insights to autonomy", HCL-ENG) | GAP | REQ-CONS-IND-038 (change record and evaluation evidence for a learning component); clinical performance stays OUT OF REACH (§9) |
-| LS-17 | Device cybersecurity and post-market digital enablement | security activities in the product lifecycle, post-market monitoring tooling | product security engineers *(norm.)* | LTTS ("Post-market Digital Enablement", "How do I future-proof quality and compliance for FDA QMSR and EU MDR?", LTTS-MED), Wipro ("Remote Healthcare Device Monitoring and Analytics", WIP-MD) | GAP | REQ-CONS-IND-039; generic review EXISTS (`plugins/foundry-dev/skills/threat-model`, `plugins/foundry-dev/agents/supply-chain-guardian.md`) |
+| LS-17 | Device cybersecurity and post-market digital enablement | security activities in the product lifecycle, post-market monitoring tooling | product security engineers *(norm.)* | LTTS ("Post-market Digital Enablement", "How do I future-proof quality and compliance for FDA QMSR and EU MDR?", LTTS-MED), Wipro ("Remote Healthcare Device Monitoring and Analytics", WIP-MD) | GAP | REQ-CONS-IND-039; generic review EXISTS (`plugins/emberdoor-dev/skills/threat-model`, `plugins/emberdoor-dev/agents/supply-chain-guardian.md`) |
 
 ### 3.3 Robotics, industrial automation and manufacturing
 
 | Id | Offering | What the client receives | Who does it | Firms and sources | Verdict | Anchor or reason |
 |---|---|---|---|---|---|---|
 | MR-01 | Smart-factory and Industry 4.0 programmes | roadmap, plant digitalisation programme, operating model | manufacturing consultants, OT and IT architects *(norm.)* | Accenture (ACN-IX, ACN-INDEQ "Drive hyper-automation"), Capgemini ("Intelligent industry", CAP-II, CAP-MFG), DXC ("Smart Manufacturing", "Manufacturing Operations Consulting", DXC-MFG), LTTS (LTTS-I40), Atos ("Smart factory", ATOS-MFG), HCLTech ("Embrace Industry 4.0", HCL-MFG), KPMG ("Intelligent manufacturing", KPMG-IM), Expleo (EXPLEO-IND), Bertrandt (Smart Industry: Retrofit; Digital Solutions; Smart Apps, BER-SMART) | OUT OF REACH | a plant programme; no hook can observe or gate a shop floor |
-| MR-02 | Manufacturing execution and operations systems | MES/MOM rollout and integration | MES consultants, integration engineers *(norm.)* | LTTS (names MES/MOM, LTTS-I40), DXC (names MES, DXC-MFG), HCLTech (HCL-MFG), Atos (ATOS-MFG), CGI (CGI-MFG; ISA-95 named on CGI-LS), Akkodis (AKK-MFG) | OUT OF REACH | vendor product rollout on site. Integration contract design EXISTS (`plugins/foundry-dev/agents/integration-architect.md`) |
+| MR-02 | Manufacturing execution and operations systems | MES/MOM rollout and integration | MES consultants, integration engineers *(norm.)* | LTTS (names MES/MOM, LTTS-I40), DXC (names MES, DXC-MFG), HCLTech (HCL-MFG), Atos (ATOS-MFG), CGI (CGI-MFG; ISA-95 named on CGI-LS), Akkodis (AKK-MFG) | OUT OF REACH | vendor product rollout on site. Integration contract design EXISTS (`plugins/emberdoor-dev/agents/integration-architect.md`) |
 | MR-03 | Product lifecycle management and digital continuity | PLM rollout, ALM–PLM integration, digital thread | PLM consultants *(norm.)* | Capgemini Engineering ("Product lifecycle management", CAPE-BRAND), HCLTech ("Digital Continuity and Manufacturing", "Lifecycle Management Services", HCL-HOME, HCL-MFG), DXC (DXC-MFG), Atos (ATOS-MFG), Cyient (CYI-HLS), Sopra Steria (SOPRA-IND page text), Akkodis (AKK-MFG) | OUT OF REACH | vendor PLM programmes. The traceability idea is reused in REQ-CONS-IND-037 and -053 |
 | MR-04 | Digital twin and simulation | virtual validation of a use case, simulation models, twin platforms | simulation engineers *(norm.)* | Bertrandt ("Use cases are virtually validated using simulation and digital twin technology", BER-ROBO), HCLTech (SmarTwin, HCL-PHYS), Reply ("Scaling Otto Group's logistics with a digital twin"; NVIDIA Physical AI Specialization news, REPLY-ROBO, REPLY-HOME), LTTS (LTwin, LTTS-IND), Atos, Cyient, Akkodis, Expleo (page text) | GAP | REQ-CONS-IND-052 (simulation-before-hardware evidence gate) |
 | MR-05 | Robotics use-case assessment and proof of concept | use-case shortlist, potential assessment, digital PoC, physical PoC, rollout plan, KPI-based results | robotics consultants, process analysts | Bertrandt — the only page read that publishes its **steps**: "1. Robotics Assessment", "2. Digital Robotics PoC", "3. Physical Robotics PoC", "4. Rollout & Scaling" (BER-ROBO); Accenture ("Advanced automation & robotics", ACN-IX) | GAP | REQ-CONS-IND-050 (`assess-robot-use-case` skill and its artifact) |
 | MR-06 | Robot software engineering | perception, path planning and motion prediction, fleet management, edge software, mission configuration, integration | robotics software engineers, ML engineers *(norm.)* | Reply ("Cloud robotics", "fleet management for the Internet of Robotic Things", "Computer vision and deep learning … path planning and motion prediction", names ROS 2, REPLY-ROBO), HCLTech ("Autonomous mobility and robotics", HCL-ENG; Physical AI Solution Stack, HCL-PHYS), Wipro ("Deploy AI for drones, robots, inspection, asset management and operations", WIP-ENG) | GAP | REQ-CONS-IND-051, -053, -054 (robotics pack); the pack-as-data mechanism for stacks is PLANNED (M104) |
 | MR-07 | Embedded systems and firmware engineering | embedded software, firmware integration and maintenance, electronics | embedded engineers *(norm.)* | Capgemini Engineering ("Embedded systems engineering", CAPE-BRAND), Bertrandt ("Integration and customization of firmware", BER-MED), Wipro (WIP-ENG), HCLTech ("From silicon to software to the shop floor", HCL-ENG), LTTS (LTTS-IND), Tata Elxsi (ELXSI-HOME headlines) | GAP | REQ-CONS-IND-055 (embedded profile of the robotics pack). No embedded stack appears among the Phase 4 stack milestones M45–M53 |
 | MR-08 | Regulatory-compliance and product-safety engineering for machinery and plants | compliance engineering, worker-safety solutions | compliance and safety engineers *(norm.)* | LTTS ("Regulatory Compliance Engineering"; "AI-powered Worker Safety"; SafeX, LTTS-IND) | GAP | REQ-CONS-IND-056 (machinery-safety evidence index); no retrieved firm page names a machinery functional-safety standard (§2.3 item 4) |
-| MR-09 | Industrial IoT, asset health and predictive maintenance | connected-asset platforms, condition models | IoT and data engineers *(norm.)* | LTTS (Asset Health Framework; Asset Reliability Center, LTTS-IND), Wipro (Industrial Asset AI, WIP-ENG), Cognizant ("How industrial IoT is transforming manufacturing", CTS-MFG), Atos ("Connected products and services", ATOS-MFG), Reply ("Predictive Maintenance with SPOT", REPLY-ROBO) | EXISTS | generic level: `plugins/foundry-data/agents/ml-engineer.md`, `plugins/foundry-data/agents/mlops-engineer.md`, `plugins/foundry-quality/agents/observability-engineer.md` |
-| MR-10 | Automated visual inspection and quality AI | inspection models, quality analytics | ML engineers *(norm.)* | HCLTech (VisionX; Kinetic AI.Inspect; Kinetic AI.QA, HCL-PHYS), Reply ("Automated Visual Inspection", REPLY-ROBO), LTTS ("Predictive Quality", LTTS-MED) | EXISTS | generic level: `plugins/foundry-data/skills/evaluate-model`, `plugins/foundry-data/agents/model-evaluator.md` |
+| MR-09 | Industrial IoT, asset health and predictive maintenance | connected-asset platforms, condition models | IoT and data engineers *(norm.)* | LTTS (Asset Health Framework; Asset Reliability Center, LTTS-IND), Wipro (Industrial Asset AI, WIP-ENG), Cognizant ("How industrial IoT is transforming manufacturing", CTS-MFG), Atos ("Connected products and services", ATOS-MFG), Reply ("Predictive Maintenance with SPOT", REPLY-ROBO) | EXISTS | generic level: `plugins/emberdoor-data/agents/ml-engineer.md`, `plugins/emberdoor-data/agents/mlops-engineer.md`, `plugins/emberdoor-quality/agents/observability-engineer.md` |
+| MR-10 | Automated visual inspection and quality AI | inspection models, quality analytics | ML engineers *(norm.)* | HCLTech (VisionX; Kinetic AI.Inspect; Kinetic AI.QA, HCL-PHYS), Reply ("Automated Visual Inspection", REPLY-ROBO), LTTS ("Predictive Quality", LTTS-MED) | EXISTS | generic level: `plugins/emberdoor-data/skills/evaluate-model`, `plugins/emberdoor-data/agents/model-evaluator.md` |
 | MR-11 | Industrial and operational-technology cybersecurity | security for plants and connected machines | OT security engineers *(norm.)* | Atos ("End-to-end Cyber Security for Manufacturing", ATOS-MFG), Reply ("Physical AI Cybersecurity", REPLY-ROBO), LTTS (Connected Security; CySAF, LTTS-IND), DXC ("Who do you trust? In manufacturing, the answer is no one", DXC-MFG) | GAP | REQ-CONS-IND-057. ROADMAP §9 lists "industrial control security" as not now: Q2 |
 | MR-12 | Manufacturing ERP and business-IT modernisation | ERP consolidation and migration | ERP teams *(norm.)* | DXC ("Business IT & Modernization"; ERP cases, DXC-MFG), EY (finance transformation, EY-IP), Wipro (WIP-MFG cases) | OUT OF REACH | vendor ERP programmes |
 | MR-13 | Supply-chain network redesign | supply-chain strategy and operations | supply-chain consultants *(norm.)* | Accenture ("Supply Chain", ACN-IX), Atos ("Intelligent supply chain", ATOS-MFG), HCLTech (Supply Chain, HCL-HOME) | OUT OF REACH | organisational and physical network change |
-| MR-14 | Connected products, servitisation and after-sales | "as-a-service" models, connected-product platforms, aftermarket platforms | product and platform teams *(norm.)* | Accenture ("Turn connected products into 'as-a-service' models", ACN-INDEQ), Capgemini (servitisation, CAP-II), Atos (ATOS-MFG), HCLTech (Aftermarket Cloud, HCL-HOME) | EXISTS | the software is ordinary platform engineering: `plugins/foundry-dev/agents/solution-architect.md`, `plugins/foundry-dev/agents/integration-architect.md`. The business model is other slices' work |
+| MR-14 | Connected products, servitisation and after-sales | "as-a-service" models, connected-product platforms, aftermarket platforms | product and platform teams *(norm.)* | Accenture ("Turn connected products into 'as-a-service' models", ACN-INDEQ), Capgemini (servitisation, CAP-II), Atos (ATOS-MFG), HCLTech (Aftermarket Cloud, HCL-HOME) | EXISTS | the software is ordinary platform engineering: `plugins/emberdoor-dev/agents/solution-architect.md`, `plugins/emberdoor-dev/agents/integration-architect.md`. The business model is other slices' work |
 | MR-15 | Plant engineering and capital-project services | plant design, CAPEX project services, plant sustenance | plant engineers *(norm.)* | LTTS (Plant Engineering; CAPEX Project E/EPCM Services; Plant Sustenance & Management; PSM, LTTS-IND), Accenture (capital projects, ACN-IX) | OUT OF REACH | physical plant engineering |
 | MR-16 | Semiconductor and silicon engineering | chip design services | silicon engineers *(norm.)* | Wipro (Turnkey Silicon Solution, WIP-ENG), HCLTech ("The strategic shift towards custom silicon", HCL-ENG), LTTS (Semiconductors, LTTS-IND) | OUT OF REACH | chip design tool chains and fabrication |
 | MR-17 | Drones and autonomous inspection | autonomous inspection missions, drone logistics | robotics and aviation engineers *(norm.)* | Reply ("Autonomous industrial inspections", "Automated 24/7 inspection of a solar park", "LEA Reply Drone", REPLY-ROBO), Wipro (drones, WIP-ENG) | GAP | REQ-CONS-IND-058 (aerial profile: the airspace rule is a link to law, never a check) |
@@ -599,7 +599,7 @@ do it; the reason is in the row). *(norm.)* marks a cell that is the analyst's n
 | FS-05 | Wealth and asset-management technology | wealth platforms | wealth-tech teams *(norm.)* | DXC ("Wealth management technology", DXC-BANK), CGI (CGI Wealth360, CGI-IND), EY (Wealth & Asset Management, EY-IND) | OUT OF REACH | regulated investment services; any output would touch financial advice |
 | FS-06 | Insurance core platforms, underwriting and claims | policy administration modernisation, underwriting AI, claims | insurance platform teams, actuaries *(norm.)* | Accenture ("AI is the transformative technology for underwriting", ACN-INS), DXC (DXC Assure, London Market, DXC-INS), Capgemini (Insurance, CAP-IND) | OUT OF REACH | licensed insurers' platforms and actuarial judgement |
 | FS-07 | Credit and trade-finance platforms | lending and trade platforms | banking product teams *(norm.)* | CGI (CGI Credit Studio; CGI Trade360, CGI-IND) | OUT OF REACH | proprietary bank platforms |
-| FS-08 | Risk, regulation and operational resilience | compliance and resilience programmes | risk and compliance consultants *(norm.)* | Capgemini ("Digital sovereignty enables organizations to protect data, ensure compliance", CAP-BANK), Deloitte (Financial Services group, DEL-IND), EY (EY-IND) | EXISTS | `eu-dora-ict-risk`, `eu-dora-third-party`, `eu-dora-resilience-testing` (`plugins/foundry-legal/packs/eu.json`, keyed on `sector.finance`, `sector.insurance`, `org.financial-entity`) and `na-glba-safeguards` (`north-america.json`); re-read PLANNED in M62 |
+| FS-08 | Risk, regulation and operational resilience | compliance and resilience programmes | risk and compliance consultants *(norm.)* | Capgemini ("Digital sovereignty enables organizations to protect data, ensure compliance", CAP-BANK), Deloitte (Financial Services group, DEL-IND), EY (EY-IND) | EXISTS | `eu-dora-ict-risk`, `eu-dora-third-party`, `eu-dora-resilience-testing` (`plugins/emberdoor-legal/packs/eu.json`, keyed on `sector.finance`, `sector.insurance`, `org.financial-entity`) and `na-glba-safeguards` (`north-america.json`); re-read PLANNED in M62 |
 | FS-09 | Sustainable finance | sustainability services for financial institutions | ESG specialists *(norm.)* | EY ("Sustainable finance", EY-IND) | PLANNED | M61 (ESG and integrity) |
 | FS-10 | Fintech and insurtech builds | new digital financial products | product engineering teams *(norm.)* | BCG (Fintech; Insurtech, BCG-IND), HCLTech (Fintech, HCL-HOME) | GAP | REQ-CONS-IND-061; the licensing question is §9 |
 
@@ -607,9 +607,9 @@ do it; the reason is in the row). *(norm.)* marks a cell that is the analyst's n
 
 | Id | Offering | What the client receives | Who does it | Firms and sources | Verdict | Anchor or reason |
 |---|---|---|---|---|---|---|
-| PS-01 | Digital government services and platforms | citizen services, government platforms | public-sector delivery teams *(norm.)* | Capgemini ("Public administration", eGovernment Benchmark, CAP-PUB), DXC ("Government-as-a-Platform", "Agentic Government Transformation", DXC-PUB), CGI (CGI-GOV), BCG (Digital Government, BCG-IND), EY (EY-IND) | GAP | REQ-CONS-IND-062 (public-sector outline pack); accessibility EXISTS (`plugins/foundry-dev/skills/audit-accessibility`, `plugins/foundry-legal/skills/accessibility-statement`) |
+| PS-01 | Digital government services and platforms | citizen services, government platforms | public-sector delivery teams *(norm.)* | Capgemini ("Public administration", eGovernment Benchmark, CAP-PUB), DXC ("Government-as-a-Platform", "Agentic Government Transformation", DXC-PUB), CGI (CGI-GOV), BCG (Digital Government, BCG-IND), EY (EY-IND) | GAP | REQ-CONS-IND-062 (public-sector outline pack); accessibility EXISTS (`plugins/emberdoor-dev/skills/audit-accessibility`, `plugins/emberdoor-legal/skills/accessibility-statement`) |
 | PS-02 | Tax, customs and welfare systems | administration systems | public-sector SI teams *(norm.)* | Capgemini ("Tax and customs", "Welfare", CAP-PUB) | OUT OF REACH | statutory systems of an authority |
-| PS-03 | Defence and intelligence | defence systems and services | cleared staff | IBM (Defense, IBM-IND), Capgemini (Defense, CAP-PUB), Deloitte (Defense, Security & Justice, DEL-IND), Sopra Steria (Defence & Security, SOPRA-IND), Atos (Public Sector and Defense, ATOS-IND) | OUT OF REACH | personnel clearance and export-control regimes; also outside Foundry's mission (personal projects) |
+| PS-03 | Defence and intelligence | defence systems and services | cleared staff | IBM (Defense, IBM-IND), Capgemini (Defense, CAP-PUB), Deloitte (Defense, Security & Justice, DEL-IND), Sopra Steria (Defence & Security, SOPRA-IND), Atos (Public Sector and Defense, ATOS-IND) | OUT OF REACH | personnel clearance and export-control regimes; also outside Emberdoor's mission (personal projects) |
 | PS-04 | Sovereign cloud and sovereign AI | sovereign platforms | cloud and security architects *(norm.)* | DXC ("Secure Sovereign AI", DXC-PUB), Capgemini ("Digital sovereignty in the public sector", CAP-PUB) | GAP | REQ-CONS-IND-062 (data-location facts in the public-sector outline pack) |
 | PS-05 | Public security, safety and justice | security and justice systems | public-sector SI teams *(norm.)* | Capgemini ("Public security and safety", CAP-PUB), Deloitte (DEL-IND) | OUT OF REACH | law-enforcement systems |
 | PS-06 | Space | mission-critical ground and data systems | space engineers *(norm.)* | CGI ("Providing secure mission-critical solutions", CGI-SPACE), IBM (Space, IBM-IND), KPMG (Space Capabilities, KPMG-IM), Sopra Steria (SOPRA-IND), Bertrandt (Space, BER-IND), Expleo (Space, EXPLEO-IND) | OUT OF REACH | mission systems under agency standards; listed in the aerospace outline (§8.3) |
@@ -629,7 +629,7 @@ do it; the reason is in the row). *(norm.)* marks a cell that is the analyst's n
 
 | Id | Offering | What the client receives | Who does it | Firms and sources | Verdict | Anchor or reason |
 |---|---|---|---|---|---|---|
-| RC-01 | Commerce and omnichannel platforms | commerce platforms joining digital and physical retail | commerce engineers *(norm.)* | Accenture ("Bridge digital and physical retail", ACN-RETAIL; commerce strategy, ACN-CGS) | EXISTS | generic level: `plugins/foundry-dev` application agents; payments via M57 |
+| RC-01 | Commerce and omnichannel platforms | commerce platforms joining digital and physical retail | commerce engineers *(norm.)* | Accenture ("Bridge digital and physical retail", ACN-RETAIL; commerce strategy, ACN-CGS) | EXISTS | generic level: `plugins/emberdoor-dev` application agents; payments via M57 |
 | RC-02 | Loyalty, personalisation and marketing | loyalty and pricing programmes, consumer data | marketing technologists *(norm.)* | Reply (Sainsbury's loyalty case, REPLY-HOME), Accenture ("The future of CPG is in data", ACN-CGS) | PLANNED | M25 (marketing) |
 | RC-03 | Store operations and frontline workforce | frontline tools, operations redesign | retail operations consultants *(norm.)* | Accenture ("Empower your frontline workforce", ACN-RETAIL) | OUT OF REACH | store operations |
 | RC-04 | Fulfilment and warehouse automation | robot-assisted fulfilment, micro-fulfilment | logistics engineers *(norm.)* | Reply ("Robot-assisted fulfillment", LEA Reply, REPLY-HOME, REPLY-ROBO) | OUT OF REACH | physical warehouses; robot software is MR-06 |
@@ -651,7 +651,7 @@ do it; the reason is in the row). *(norm.)* marks a cell that is the analyst's n
 | Id | Offering | What the client receives | Who does it | Firms and sources | Verdict | Anchor or reason |
 |---|---|---|---|---|---|---|
 | ME-01 | Advertising strategy and ad technology | advertising models | media strategists *(norm.)* | Accenture ("Win the attention game with bold, reimagined ad strategies", ACN-CM) | PLANNED | M25; `product.ad-tech` is an existing profile fact |
-| ME-02 | Content and streaming platforms | media platforms and engineering | media engineers *(norm.)* | Capgemini (Media and entertainment, CAP-IND), LTTS (Media & Entertainment, LTTS-IND), BCG (Future of Television, BCG-IND) | EXISTS | generic level: `plugins/foundry-dev`, `plugins/foundry-ops` |
+| ME-02 | Content and streaming platforms | media platforms and engineering | media engineers *(norm.)* | Capgemini (Media and entertainment, CAP-IND), LTTS (Media & Entertainment, LTTS-IND), BCG (Future of Television, BCG-IND) | EXISTS | generic level: `plugins/emberdoor-dev`, `plugins/emberdoor-ops` |
 | ME-03 | Sports and major events | event technology | event delivery teams *(norm.)* | Atos (Sports and Major Events, ATOS-IND), Deloitte (Sports, DEL-IND) | OUT OF REACH | live event operations |
 
 ### 3.10 Automotive and mobility
@@ -660,7 +660,7 @@ do it; the reason is in the row). *(norm.)* marks a cell that is the analyst's n
 |---|---|---|---|---|---|---|
 | AU-01 | Software-defined vehicle platforms | vehicle software platforms, engineering tool chains | automotive software engineers *(norm.)* | Accenture ("Software Defined Vehicles", ACN-IX), Capgemini ("Software-driven mobility", CAP-AUTO), DXC ("Software Platform", "Automotive's AI-powered Software Systems Integrator", DXC-AUTO), LTTS ("Software Defined Mobility", LTTS-AUTO), HCLTech ("From software-defined to AI-defined vehicles", HCL-ENG), Wipro (AutoCortex, WIP-ENG), Tata Elxsi (ELXSI-HOME) | GAP | REQ-CONS-IND-066 (automotive outline pack: process and safety evidence index). Vehicle integration itself is OUT OF REACH |
 | AU-02 | Autonomous-driving development and validation | validation platforms, test data | ADAS engineers *(norm.)* | DXC ("Autonomous Driving", "System Testing and Validation", DXC-AUTO), LTTS ("Autonomous Drive", LTTS-AUTO), Bertrandt (Autonomous vehicles, BER-AUTO), Reply ("Validation and synthetic data for next-gen in-cabin monitoring systems", REPLY-ROBO) | OUT OF REACH | vehicle-level validation on tracks and fleets |
-| AU-03 | Connected mobility, cockpit and user experience | connected services, digital cockpit | automotive UX and cloud engineers *(norm.)* | DXC ("Digital Cockpit", "Connected Mobility", "User Experience", DXC-AUTO), LTTS ("Smart & Intelligent Cockpit System", LTTS-AUTO), Accenture ("driving experiences", ACN-AUTO) | EXISTS | cloud and UX side at generic level: `plugins/foundry-dev/agents/ux-architect.md`, `plugins/foundry-dev/agents/integration-architect.md` |
+| AU-03 | Connected mobility, cockpit and user experience | connected services, digital cockpit | automotive UX and cloud engineers *(norm.)* | DXC ("Digital Cockpit", "Connected Mobility", "User Experience", DXC-AUTO), LTTS ("Smart & Intelligent Cockpit System", LTTS-AUTO), Accenture ("driving experiences", ACN-AUTO) | EXISTS | cloud and UX side at generic level: `plugins/emberdoor-dev/agents/ux-architect.md`, `plugins/emberdoor-dev/agents/integration-architect.md` |
 | AU-04 | Electrification and charging | electrification engineering, charging services | powertrain and energy engineers *(norm.)* | LTTS ("Vehicle Electrification", LTTS-AUTO), Bertrandt (Electric mobility, BER-AUTO), Reply (charging case, REPLY-HOME) | OUT OF REACH | vehicle and charging hardware |
 | AU-05 | Vehicle engineering | body, lighting, vehicle dynamics | mechanical engineers | Bertrandt (vehicle lighting; surfacing; body-in-white, BER-AUTO), LTTS ("Body & Vehicle Dynamics", "Vehicle Engineering", LTTS-AUTO) | OUT OF REACH | mechanical engineering |
 | AU-06 | Process-conformant automotive software engineering | engineering to the sector's process-assessment model and quality-system standard | software process and quality engineers *(norm.)* | DXC ("DXC embeds ASPICE and ISO 26262 compliance throughout the software development lifecycle, from advisory and test maturity assessments to GenAI-powered validation and traceability", DXC-AUTO), LTTS ("functional safety framework and test scheduler", LTTS-AUTO), Tata Elxsi ("ASPICE-Aligned GenAI Platform to Accelerate Automotive Software Engineering", ELXSI-HOME), Akkodis (names IATF 16949, AKK-MFG) | GAP | REQ-CONS-IND-066 |
@@ -681,7 +681,7 @@ do it; the reason is in the row). *(norm.)* marks a cell that is the analyst's n
 |---|---|---|---|---|---|---|
 | TL-01 | Airline and airport systems | passenger, operations and terminal systems | aviation IT teams *(norm.)* | DXC (airport master systems integrator case; airline cases, DXC-TT), Accenture (Aviation companies, ACN-TRAVEL) | OUT OF REACH | operational aviation systems |
 | TL-02 | Rail engineering and signalling | rolling stock, signalling and infrastructure engineering | rail engineers | Cyient (Rolling stock; Signaling and infrastructure, CYI-RAIL), LTTS (Railway, LTTS-IND), Expleo (Rail & transportation, EXPLEO-IND), Bertrandt (Rail, BER-IND) | OUT OF REACH | safety-authorised rail systems; standards listed in §4.9 |
-| TL-03 | Freight and logistics platforms | logistics platforms and analytics | logistics IT teams *(norm.)* | Accenture (Freight and logistics, ACN-INDEQ; Cargo companies, ACN-TRAVEL), Akkodis (Logistics, AKK-MFG), Reply (logistics cases, REPLY-ROBO) | EXISTS | generic level: `plugins/foundry-dev`; identifiers and messages are REQ-CONS-IND-068 |
+| TL-03 | Freight and logistics platforms | logistics platforms and analytics | logistics IT teams *(norm.)* | Accenture (Freight and logistics, ACN-INDEQ; Cargo companies, ACN-TRAVEL), Akkodis (Logistics, AKK-MFG), Reply (logistics cases, REPLY-ROBO) | EXISTS | generic level: `plugins/emberdoor-dev`; identifiers and messages are REQ-CONS-IND-068 |
 | TL-04 | Travel and hospitality customer experience | traveller experience programmes | CX teams *(norm.)* | Accenture ("Meet consumer demands with relevant experiences", ACN-TRAVEL), Capgemini (Hospitality and travel, CAP-IND) | PLANNED | M25, M27 |
 | RE-01 | Real-estate advisory | outlooks, asset strategy, tokenisation thinking | real-estate advisers | Deloitte ("How tokenized real estate could revolutionize asset management", DEL-RE) | OUT OF REACH | valuation and investment advice |
 | RE-02 | Construction and infrastructure programmes | programme strategy and performance | construction consultants | Bain (Construction & Infrastructure, BAIN-CONS), Accenture (Engineering, construction and real estate services, ACN-INDEQ), Deloitte (Industrial Products & Construction, DEL-IPC), Wipro (Engineering Construction Operations, WIP-IND) | OUT OF REACH | physical construction |
@@ -695,7 +695,7 @@ do it; the reason is in the row). *(norm.)* marks a cell that is the analyst's n
 
 | Id | Offering | What the client receives | Who does it | Firms and sources | Verdict | Anchor or reason |
 |---|---|---|---|---|---|---|
-| XI-01 | Proprietary industry platforms and accelerators | licensed products and accelerators | product organisations | IQVIA (SmartSolve; Vigilance Platform; Healthcare-grade AI, IQV-SOL), Cognizant (TriZetto Unify, CTS-HC), DXC (FirstPoint RIM.AI; DXC Assure, DXC-LS, DXC-INS), LTTS (named accelerators, LTTS-IND), HCLTech (VisionX; TraceX; SmarTwin, HCL-PHYS), Cyient (CyBUILD.AI; CyAUDIT.AI, CYI-HLS), CGI (named solutions, CGI-IND) | OUT OF REACH | proprietary products; Foundry ships no vendored third-party content (AUTHORING §0 rule 2) |
+| XI-01 | Proprietary industry platforms and accelerators | licensed products and accelerators | product organisations | IQVIA (SmartSolve; Vigilance Platform; Healthcare-grade AI, IQV-SOL), Cognizant (TriZetto Unify, CTS-HC), DXC (FirstPoint RIM.AI; DXC Assure, DXC-LS, DXC-INS), LTTS (named accelerators, LTTS-IND), HCLTech (VisionX; TraceX; SmarTwin, HCL-PHYS), Cyient (CyBUILD.AI; CyAUDIT.AI, CYI-HLS), CGI (named solutions, CGI-IND) | OUT OF REACH | proprietary products; Emberdoor ships no vendored third-party content (AUTHORING §0 rule 2) |
 | XI-02 | Industry business-process outsourcing | operated processes | operations centres | Cognizant ("Business process services", CTS-LS), Wipro (Medicaid as a Service, WIP-HC) | OUT OF REACH | staffed operations |
 
 ## 4. Domain standards and regulators, by industry
@@ -724,12 +724,12 @@ exactly as the roadmap treats its own seed rows.
 | US device and records rules | 21 CFR (FDA) | Part titles read in the eCFR structure (STD-ECFR-21-11): Part 11 "Electronic Records; Electronic Signatures"; Part 50 "Protection of Human Subjects"; Part 56 "Institutional Review Boards"; Part 58 "Good Laboratory Practice for Nonclinical Laboratory Studies"; Parts 210 and 211 (current good manufacturing practice for drugs and finished pharmaceuticals); Part 312; Part 314; Part 803 "Medical Device Reporting"; Part 806; Part 812 "Investigational Device Exemptions"; Part 820; Part 830 "Unique Device Identification". Part 11 § 11.1(b) read: the part "applies to records in electronic form that are created, modified, maintained, archived, retrieved, or transmitted, under any records requirements set forth in agency regulations" (STD-ECFR-11). FDA's guidance pages on software as a medical device, AI, cybersecurity and computer software assurance: **not retrieved** (HTTP 404 on the URLs tried) | law | ecfr.gov; fda.gov |
 | UK device regulation for software | MHRA "Software and AI as a Medical Device Change Programme" | Programme page and roadmap retrieved; the roadmap states the programme "includes eleven work packages across two workstreams" (STD-MHRA-SAMD, STD-MHRA-ROADMAP). NHS clinical-risk standard DCB0129 and the DTAC criteria: **not retrieved** (HTTP 403; no response) | gui (programme); law for the regulations themselves, not read | gov.uk; digital.nhs.uk |
 | Good practice ("GxP") | ICH guidelines; EudraLex Volume 4; ISPE GAMP; ISO 14155 | ICH guideline index retrieved; "E6(R3) Annex 2" appears on it (STD-ICH-E). EudraLex Volume 4 page retrieved; "Annex 11" is listed (STD-EC-EUDRALEX4). EMA good-manufacturing-practice page retrieved (STD-EMA-GMP). ISPE: "GAMP 5: A Risk-Based Approach to Compliant GxP Computerized Systems (Second Edition)", "Published: July 2022" (STD-ISPE-GAMP5). FDA recognises "ISO 14155 Third edition 2020-07", "Clinical investigation of medical devices for human subjects - Good clinical practice", 2-282 (FDA-RCS) | gui (ICH, GAMP); law (EudraLex is the EU rule book; its legal force per annex was not read) | ich.org; health.ec.europa.eu; ispe.org |
-| Health-data protection, EU | Regulation (EU) 2016/679 (GDPR); Regulation (EU) 2025/327 (European Health Data Space) | GDPR text (STD-CELLAR-GDPR): the definition "'data concerning health' means personal data related to the physical or mental health of a natural person, including the provision of health care services, which reveal information about his or her health status", and the sentence that processing of the special categories, "data concerning health" among them, "shall be prohibited" (the exceptions follow it in the text). EHDS: Commission page states the regulation "enters into force on 26 March 2025" and gives "March 2029", "March 2031" and "March 2035" as application steps (STD-EC-EHDS); the text speaks of "a mandatory conformity self-assessment scheme for the harmonised software components of EHR systems" (STD-CELLAR-EHDS) | law | eur-lex.europa.eu; `plugins/foundry-legal/packs/eu.json` already carries GDPR controls |
+| Health-data protection, EU | Regulation (EU) 2016/679 (GDPR); Regulation (EU) 2025/327 (European Health Data Space) | GDPR text (STD-CELLAR-GDPR): the definition "'data concerning health' means personal data related to the physical or mental health of a natural person, including the provision of health care services, which reveal information about his or her health status", and the sentence that processing of the special categories, "data concerning health" among them, "shall be prohibited" (the exceptions follow it in the text). EHDS: Commission page states the regulation "enters into force on 26 March 2025" and gives "March 2029", "March 2031" and "March 2035" as application steps (STD-EC-EHDS); the text speaks of "a mandatory conformity self-assessment scheme for the harmonised software components of EHR systems" (STD-CELLAR-EHDS) | law | eur-lex.europa.eu; `plugins/emberdoor-legal/packs/eu.json` already carries GDPR controls |
 | Health-data protection, US | 45 CFR Parts 160, 162, 164 (HIPAA rules, HHS) | Part titles read (STD-ECFR-45-164): 160 "General Administrative Requirements"; 162 "Administrative Requirements"; 164 "Security and Privacy". Text read in Part 164 (STD-ECFR-45-164X): "Assigned security responsibility. Identify the security official who is responsible for the development and implementation of the policies and procedures required by this subpart for the covered entity or business associate", and the de-identification standard at "§ 164.514(a) and (b)". HHS's own pages: **not retrieved** (HTTP 403) | law | ecfr.gov; hhs.gov |
 | Health-IT certification and interoperability, US | 45 CFR Part 170 and 171 (ONC); CMS interoperability rules | Part 170 title: "Health Information Technology Standards, Implementation Specifications, and Certification Criteria and Certification Programs for Health Information Technology"; Part 171 "Information Blocking" (STD-ECFR-45-164). § 170.215 text: "HL7 Fast Healthcare Interoperability Resources (FHIR) Release 4.0.1 (incorporated by reference, see § 170.299)"; "HL7 FHIR US Core Implementation Guide STU 6.1.0"; for STU 3.1.1, "The adoption of this standard expires on January 1, 2026" (STD-ECFR-45-170). ONC certification page and CMS interoperability page retrieved (STD-ONC-CERT, STD-CMS-INTEROP) | law | ecfr.gov; healthit.gov; cms.gov |
 | Data-exchange and terminology standards | HL7 FHIR; DICOM; IHE profiles; SNOMED CT; WHO ICD; LOINC; ISO/IEEE 11073 | hl7.org/fhir: "FHIR Specification (v5.0.0: R5 …). This is the current published version" (STD-HL7-FHIR, STD-FHIR-HIST). **The publisher's current version (R5) differs from the version the US rule incorporates (Release 4.0.1)**: a pack must carry the version per regulatory context, never "the latest". DICOM, IHE, SNOMED and WHO ICD pages retrieved, no edition extracted (STD-DICOM, STD-IHE, STD-SNOMED, STD-WHO-ICD). LOINC: not retrieved (403). FDA recognises several ISO/IEEE 11073 parts (FDA-RCS) | req (specifications); terminologies are licensed code systems | hl7.org; dicomstandard.org; ihe.net; snomed.org; who.int; loinc.org |
 | Software practice guidance recognised for devices | AAMI TIR45; AAMI TIR57; UL 2900-1; ISO/IEC/IEEE 29119-1; ISO/IEC 30111; ISO/IEC 29147; ISO 20417; ISO 15223-1 | FDA-RCS rows: "AAMI TIR45:2023 Guidance on the use of AGILE practices in the development of medical device software" (13-143, 05/26/2025); "AAMI TIR57:2016 Principles for medical device security - Risk management" (13-83); "UL 2900-1 First Edition 2017" (13-96); "ISO IEC IEEE 29119-1 Second edition 2022-01" (13-129, 10/09/2023); "ISO IEC 30111 First edition 2013-11-01 (R2019)" (13-78); "ISO IEC 29147 First edition 2014-02-15" (13-77); "ISO 20417 Second edition 2026-03" (5-149, 05/25/2026); "ISO 15223-1 Fourth edition 2021-07 [Including AMD1: 2025]" (5-148) | gui / req | as per each publisher |
-| AI in health products | Regulation (EU) 2024/1689 (AI Act) | Text as published retrieved (STD-CELLAR-AIACT); its recitals name Regulation (EU) 2017/745 and Directive 2006/42/EC as examples of Union harmonisation legislation applying to the same product. The roadmap records an amendment (Regulation (EU) 2026/1744, ROADMAP §4.14.5) that this text predates, so **no AI Act date is stated here**; M62 owns them | law | eur-lex.europa.eu; `foundry-legal` (D21) |
+| AI in health products | Regulation (EU) 2024/1689 (AI Act) | Text as published retrieved (STD-CELLAR-AIACT); its recitals name Regulation (EU) 2017/745 and Directive 2006/42/EC as examples of Union harmonisation legislation applying to the same product. The roadmap records an amendment (Regulation (EU) 2026/1744, ROADMAP §4.14.5) that this text predates, so **no AI Act date is stated here**; M62 owns them | law | eur-lex.europa.eu; `emberdoor-legal` (D21) |
 
 Roles the texts themselves name (each read today, sources as above): manufacturer, authorised
 representative, notified body, person responsible for regulatory compliance (MDR); security
@@ -758,7 +758,7 @@ official, covered entity, business associate (45 CFR Part 164); institutional re
 | Autonomous products | UL 4600 (UL Standards & Engagement) | "UL 4600, the Standard for Safety for Evaluation of Autonomous Products, calls for manufacturers to consider various safety case scenarios" (STD-UL4600) | req | ulse.org |
 | Collaborative-robot measurement | NIST programme "Performance of Collaborative Robot Systems" | Programme page retrieved (STD-NIST-ROBOT) | fwk | nist.gov |
 | Drones | EU and national aviation rules — `[UNVERIFIED]` | **Not retrieved** (EASA answered with a challenge page; the Commission page returned 404) | law | easa.europa.eu |
-| Products with digital elements; AI | Regulation (EU) 2024/2847 (CRA); Regulation (EU) 2024/1689 (AI Act) | Commission pages retrieved (STD-EC-CRA, STD-EC-AIACT). Dates: ROADMAP M62 holds the CRA dates it read; none is restated here | law | `foundry-legal` (D21) |
+| Products with digital elements; AI | Regulation (EU) 2024/2847 (CRA); Regulation (EU) 2024/1689 (AI Act) | Commission pages retrieved (STD-EC-CRA, STD-EC-AIACT). Dates: ROADMAP M62 holds the CRA dates it read; none is restated here | law | `emberdoor-legal` (D21) |
 
 Roles named in the texts read: manufacturer, notified body (machinery regulation text); employer
 (OSHA's scope). Firm-side role names are not published on the robotics pages read.
@@ -855,7 +855,7 @@ assessor, actuary, internal auditor. None was read on a page today.
 | Food | ISO 22000 `[UNVERIFIED]`; GLOBALG.A.P. `[UNVERIFIED]` | **Not retrieved** | mss; scheme |
 | Agriculture | Tractor-implement data bus (ISO 11783, "ISOBUS") `[UNVERIFIED]` | **Not retrieved** (404) | req |
 
-## 5. Mapping to Foundry
+## 5. Mapping to Emberdoor
 
 ### 5.1 Verdict classes and totals
 
@@ -873,13 +873,13 @@ Counts are taken by the command in §12 over the tables of §3.
 
 | Existing or planned element | Where | Consequence for this slice |
 |---|---|---|
-| A `sector.` fact namespace with eleven facts: `health`, `finance`, `insurance`, `public`, `education`, `energy`, `transport`, `telecom`, `water`, `digital-infrastructure`, `manufacturing` | `plugins/foundry-legal/packs/PACK-FORMAT.md` §4 | Industry membership is **already** a profile fact. The mechanism extends this vocabulary; it does not invent a parallel one |
-| Controls whose predicate names an industry fact, read from the pack files (§12). `eu-nis2-risk-measures` and `eu-nis2-incident-reporting` (`eu.json`) and `it-nis2-transposition` (`it.json`) list eight sectors together: energy, transport, health, water, digital-infrastructure, public, telecom, manufacturing. `eu-dora-ict-risk`, `eu-dora-third-party`, `eu-dora-resilience-testing` name `sector.finance`, `sector.insurance`, `org.financial-entity`. `na-hipaa-security-rule`, `na-hipaa-privacy-baa`, `na-hipaa-breach-notification` name `data.health` and `sector.health`. `na-state-health-data`, `eu-gdpr-9-special-category`, `eu-gdpr-35-dpia`, `gbl-iso27001-a8-12-leakage` name `data.health`. `na-glba-safeguards` names `sector.finance` and `product.payments`. No control names `sector.education` | `plugins/foundry-legal/packs/*.json` | Sector law is already loaded by fact: fourteen controls today. **None is specific to one non-financial sector**: the eight sectors share the NIS2 controls, and the health controls are keyed on the data, not on the industry. An industry pack must **link** to these controls (D21), never restate them |
-| `pack.v2` with a closed `kind` enum: `jurisdiction`, `tax`, `standard` | `plugins/foundry-core/schemas/pack.v2.schema.json` | An industry kind needs a new pack version; `pack.v2` is published and never edited (CLAUDE.md, ROADMAP §4.7) |
-| Kernel pack loader, pack rules and check runner | `plugins/foundry-core/lib/packs.mjs`, `pack-rules.mjs`, `checks.mjs`; `foundry packs list`, `foundry packs show` | Any plugin can ship packs; no cross-plugin dependency is needed |
-| The compliance engine and its project profile | `plugins/foundry-legal/agents/compliance-engine.md`; `.foundry/compliance/profile.json` | The profile file is where sector facts live today |
+| A `sector.` fact namespace with eleven facts: `health`, `finance`, `insurance`, `public`, `education`, `energy`, `transport`, `telecom`, `water`, `digital-infrastructure`, `manufacturing` | `plugins/emberdoor-legal/packs/PACK-FORMAT.md` §4 | Industry membership is **already** a profile fact. The mechanism extends this vocabulary; it does not invent a parallel one |
+| Controls whose predicate names an industry fact, read from the pack files (§12). `eu-nis2-risk-measures` and `eu-nis2-incident-reporting` (`eu.json`) and `it-nis2-transposition` (`it.json`) list eight sectors together: energy, transport, health, water, digital-infrastructure, public, telecom, manufacturing. `eu-dora-ict-risk`, `eu-dora-third-party`, `eu-dora-resilience-testing` name `sector.finance`, `sector.insurance`, `org.financial-entity`. `na-hipaa-security-rule`, `na-hipaa-privacy-baa`, `na-hipaa-breach-notification` name `data.health` and `sector.health`. `na-state-health-data`, `eu-gdpr-9-special-category`, `eu-gdpr-35-dpia`, `gbl-iso27001-a8-12-leakage` name `data.health`. `na-glba-safeguards` names `sector.finance` and `product.payments`. No control names `sector.education` | `plugins/emberdoor-legal/packs/*.json` | Sector law is already loaded by fact: fourteen controls today. **None is specific to one non-financial sector**: the eight sectors share the NIS2 controls, and the health controls are keyed on the data, not on the industry. An industry pack must **link** to these controls (D21), never restate them |
+| `pack.v2` with a closed `kind` enum: `jurisdiction`, `tax`, `standard` | `plugins/emberdoor-core/schemas/pack.v2.schema.json` | An industry kind needs a new pack version; `pack.v2` is published and never edited (CLAUDE.md, ROADMAP §4.7) |
+| Kernel pack loader, pack rules and check runner | `plugins/emberdoor-core/lib/packs.mjs`, `pack-rules.mjs`, `checks.mjs`; `emberdoor packs list`, `emberdoor packs show` | Any plugin can ship packs; no cross-plugin dependency is needed |
+| The compliance engine and its project profile | `plugins/emberdoor-legal/agents/compliance-engine.md`; `.emberdoor/compliance/profile.json` | The profile file is where sector facts live today |
 | Standards catalogue, integrated management-system core, flow register, certification readiness, edition watch | ROADMAP M71, M72, M73–M79, M80, M81 (Phase 5; M71, M72 and M74–M81 deferred behind the Track V gate by D24) | Sector standards belong in the catalogue as rows; an industry pack references catalogue ids. The evidence-state rules of §4.14 ("evidence-complete, not compliant"; `attested`, never `pass`) are reused unchanged |
-| "Stack packs as data" | ROADMAP M104 (after the Track V gate) | The closest precedent: a new pack version carrying a non-legal kind, with selection proposed by `foundry init` from repository evidence and "nothing is enabled without confirmation" |
+| "Stack packs as data" | ROADMAP M104 (after the Track V gate) | The closest precedent: a new pack version carrying a non-legal kind, with selection proposed by `emberdoor init` from repository evidence and "nothing is enabled without confirmation" |
 | Organisation profile with expiry dates | ROADMAP M106 | Where organisation-level industry facts would live for the business departments |
 | Sector-specific standards are **"not now"** | ROADMAP §9: "Sector-specific standards: medical-device software, automotive functional safety, industrial control security, food safety, aerospace and medical-device quality systems — beyond planning horizon: none was researched, and each needs a sector practitioner"; §4.14.1 "in §9 until a real user (E1) needs one" | The brief's decision ("construction starts now for all service lines", industry verticals named) conflicts with this row and with D24. This document does not resolve it: Q2 |
 | Specialist reviewers for regulated domains are "not now" | ROADMAP §9, row citing REQ-ECCA-014 | Same conflict: Q2 |
@@ -889,7 +889,7 @@ Counts are taken by the command in §12 over the tables of §3.
 - The OUT OF REACH share is large because most of what firms sell under an industry name is a
   programme inside a regulated or physical organisation. That is not a weakness of the mapping; it
   is the boundary of a coding agent, and §9 turns it into rules.
-- Every EXISTS row is generic. In no industry does a Foundry asset today carry domain content.
+- Every EXISTS row is generic. In no industry does an Emberdoor asset today carry domain content.
 - The GAP rows cluster in two places: evidence for regulated software products (healthcare,
   robotics, automotive, aerospace) and industry data conventions (health-data exchange, product
   identifiers, education and food data). Both are data-shaped, which is the argument of §6.
@@ -904,16 +904,16 @@ Counts are taken by the command in §12 over the tables of §3.
    project's `sector.*` and `product.*` facts say so. It holds what is specific to the industry
    and belongs to nobody else: the facts and the questions that establish them, the glossary, a
    lens for each existing role, the list of records the industry expects with the role that owns
-   each, references to law and standards, the words Foundry must never use, and what makes sense
+   each, references to law and standards, the words Emberdoor must never use, and what makes sense
    at personal-project scale.
-2. **One department owns the packs and the assurance work they imply**: `foundry-industry`
+2. **One department owns the packs and the assurance work they imply**: `emberdoor-industry`
    **(new plugin; proposed name, Q3)**. Its owner is the person accountable for a regulated
    product's quality and regulatory evidence — the function the engineering firms publish as
    "Quality Management & Regulatory Affairs" (BER-MED) and "Quality & Regulatory Assurance"
    (LTTS-MED), and IQVIA as regulatory, quality and safety compliance (IQV-COMP). In a personal
    project it is the maintainer in that role.
 3. **One department owns engineering of software that moves physical things**:
-   `foundry-robotics` **(new plugin; proposed name, Q3)**, for robot and embedded software. Its
+   `emberdoor-robotics` **(new plugin; proposed name, Q3)**, for robot and embedded software. Its
    owner is the robotics or embedded engineer.
 4. **The remaining twelve industry packs have no department.**
 
@@ -923,12 +923,12 @@ Counts are taken by the command in §12 over the tables of §3.
 
 - *The firms do it this way.* Industry is the second axis over horizontal service lines (§2.3
   item 1). An industry page re-sells the firm's ordinary services with industry content. A
-  department per industry would copy each existing Foundry department fourteen times.
+  department per industry would copy each existing Emberdoor department fourteen times.
 - *The owner test fails for an industry department* (ROADMAP §3.1: "would the person who opens
   that plugin today run this new check as part of the same job?"). A privacy check on health data
-  is run by the person who opens `foundry-legal`; a payer-interface contract is designed by the
-  person who opens `foundry-dev`; a health-app launch is planned by the person who opens
-  `foundry-growth`. "Healthcare" names no single owner; it changes what each owner must know.
+  is run by the person who opens `emberdoor-legal`; a payer-interface contract is designed by the
+  person who opens `emberdoor-dev`; a health-app launch is planned by the person who opens
+  `emberdoor-growth`. "Healthcare" names no single owner; it changes what each owner must know.
 - *The roadmap already treats regulation and stacks as data.* Jurisdiction, tax and standard packs
   (M12), stack packs (M104) and the standards catalogue (M71) all encode "what applies" as dated
   data loaded by facts. `sector.*` facts already gate controls (§5.2). An industry is the same
@@ -938,7 +938,7 @@ Counts are taken by the command in §12 over the tables of §3.
   per industry; a role's industry knowledge is a lens inside the pack (REQ-CONS-IND-005).
 
 **Why composition and not a pack full of controls.** An industry pack that carried its own copy of
-MDR controls or IEC 62304 requirements would duplicate two owners: law stays in `foundry-legal`
+MDR controls or IEC 62304 requirements would duplicate two owners: law stays in `emberdoor-legal`
 packs and is only linked (D21), and standards live as `kind: standard` packs or catalogue rows
 under `adopts.*` facts with `edition`, `class` and `certifiable` (ROADMAP §4.7, §4.14.1). The
 industry pack therefore **references** law controls and catalogue ids and holds none of either
@@ -950,32 +950,32 @@ two places with two review dates.
 
 | Candidate owner | Would an existing plugin's owner do this job? | Result |
 |---|---|---|
-| The person who keeps a regulated product's evidence: intended-purpose record, hazard-to-control-to-verification trace, lifecycle records, change records, the index of what a submission or a technical file needs | Counsel (`foundry-legal`) reviews obligations and does not keep a design history. The quality manager of `foundry-standards` (planned, M55) runs a management system across the organisation; this job is per product and per release. The application engineer (`foundry-dev`) writes the code and is the party whose work is being evidenced | New owner → `foundry-industry`. It also owns the pack data, because pack content is this person's knowledge |
-| The engineer of robot and embedded software | The application engineer of `foundry-dev` does not cross-compile firmware, launch a robot graph or run a simulation gate; "deploy" here ends in physical motion, which no rollback undoes — the same argument that gave mobile its own plugin (ROADMAP §3.3, `foundry-mobile`: "Store release has no rollback") | New owner → `foundry-robotics` |
+| The person who keeps a regulated product's evidence: intended-purpose record, hazard-to-control-to-verification trace, lifecycle records, change records, the index of what a submission or a technical file needs | Counsel (`emberdoor-legal`) reviews obligations and does not keep a design history. The quality manager of `emberdoor-standards` (planned, M55) runs a management system across the organisation; this job is per product and per release. The application engineer (`emberdoor-dev`) writes the code and is the party whose work is being evidenced | New owner → `emberdoor-industry`. It also owns the pack data, because pack content is this person's knowledge |
+| The engineer of robot and embedded software | The application engineer of `emberdoor-dev` does not cross-compile firmware, launch a robot graph or run a simulation gate; "deploy" here ends in physical motion, which no rollback undoes — the same argument that gave mobile its own plugin (ROADMAP §3.3, `emberdoor-mobile`: "Store release has no rollback") | New owner → `emberdoor-robotics` |
 | A "healthcare engineer", a "banking engineer", a "retail engineer" | Yes: health, banking and retail software is written, tested, deployed and reviewed by the existing departments with the pack loaded | No department |
 
 This matches the firms' own structure: regulated product engineering is the one place where a
 separate organisation appears (§2.3 item 2), and quality-and-regulatory work is the one function
 the specialists publish as its own service.
 
-**Why the gates are in the kernel.** The rule that Foundry never claims safety, clinical validity
-or clearance must hold when `foundry-industry` is disabled. The roadmap's own reasoning applies
+**Why the gates are in the kernel.** The rule that Emberdoor never claims safety, clinical validity
+or clearance must hold when `emberdoor-industry` is disabled. The roadmap's own reasoning applies
 ("a gate must not disappear when a vertical is disabled", §3.2; the engagement gate, §3.4). The
 claim check, the human-decision check, the protected-data rule and the actuation rule class are
-therefore proposed for `foundry-core`, with their data supplied by packs (REQ-CONS-IND-008 to
+therefore proposed for `emberdoor-core`, with their data supplied by packs (REQ-CONS-IND-008 to
 -012).
 
 ### 6.3 Alternatives considered and rejected
 
 | Alternative | Rejected because |
 |---|---|
-| One plugin per industry (`foundry-health`, `foundry-banking`, …) | Fourteen plugins, each re-hosting every department's work; fails the owner test; multiplies role files against the audit finding |
+| One plugin per industry (`emberdoor-health`, `emberdoor-banking`, …) | Fourteen plugins, each re-hosting every department's work; fails the owner test; multiplies role files against the audit finding |
 | Industry content inside each existing plugin (a health section in `privacy-engineer`, another in `integration-architect`, …) | The same fact (a standard's edition, a term's definition) would be written in many agent bodies with no single review date; an agent body cannot be loaded by fact |
-| Industry packs hosted by `foundry-standards` | That plugin does not exist yet and is deferred (D24). Its owner test is adoption of a voluntary standard; an industry is not adopted, it is a fact about the product and its market. An industry pack also references law and stack content, which are not standards |
-| Industry packs hosted by `foundry-legal` | Counsel does not own a robot's simulation evidence or a glossary of clinical terms |
-| Fold robot and embedded software into `foundry-dev` | The owner differs, and R13 already records `foundry-dev`'s size as a risk |
+| Industry packs hosted by `emberdoor-standards` | That plugin does not exist yet and is deferred (D24). Its owner test is adoption of a voluntary standard; an industry is not adopted, it is a fact about the product and its market. An industry pack also references law and stack content, which are not standards |
+| Industry packs hosted by `emberdoor-legal` | Counsel does not own a robot's simulation evidence or a glossary of clinical terms |
+| Fold robot and embedded software into `emberdoor-dev` | The owner differs, and R13 already records `emberdoor-dev`'s size as a risk |
 | A robotics industry pack only, no engineering department | The pack can say which records are expected; it cannot review a launch graph or a firmware build. Without the engineering roles the robotics pack would produce `undetermined` for most of its evidence |
-| A healthcare engineering department | Health software is ordinary software plus evidence. The evidence owner is `foundry-industry`; no distinct engineering owner was found |
+| A healthcare engineering department | Health software is ordinary software plus evidence. The evidence owner is `emberdoor-industry`; no distinct engineering owner was found |
 
 ## 7. Requirements — the industry-pack mechanism and the two departments
 
@@ -984,7 +984,7 @@ lives it:
 
 ```
 Declare        →  Load            →  Work                →  Evidence            →  State             →  Hand over
-(what is the      (which pack,       (each department       (which records the     (what Foundry may     (to the professional
+(what is the      (which pack,       (each department       (which records the     (what Emberdoor may     (to the professional
  product, for      which law and      works with the         industry expects,      say about them)       who decides)
  whom, where)      standards rows)    industry lens)         who owns each)
 
@@ -1018,18 +1018,18 @@ Later: lenses, glossary, pack authoring, init proposal, limits page, robotics en
 - **Kind / priority:** functional / must. **tracesTo:** `PACK-FORMAT.md` §4; `PACK-FORMAT.v2.md` §4; ROADMAP §4.7.
 - **User story:** As a person starting a project in a regulated industry, I want to state once what the product is and which industry it belongs to so that each department loads the same industry content.
 - **Requirement:** The profile vocabulary gains these facts, added to the vocabulary table and to the profile section of `compliance-engine.md` in the same change. `sector.`: `life-sciences`, `medical-device`, `robotics`, `automotive`, `aerospace`, `retail`, `consumer-goods`, `media`, `logistics`, `real-estate`, `construction`, `agriculture`, `food`. `product.`: `medical-purpose` (a human has declared an intended medical purpose), `physical-actuation` (the software commands motion or energy in the physical world), `safety-function` (a named human has declared that the software fulfils a safety function), `embedded-firmware`, `autonomous-mobile`, `aerial`, `learning-component` (behaviour changes with data after release). `data.`: `real-patient` (records of identifiable patients are present in the working tree or reachable from it). `users.`: `near-machine` (people other than the developer are within reach of the machine while it runs). `org.`: `gxp-system` (the software creates, changes or keeps records a medicines or device regulator requires; REQ-CONS-IND-042). The eleven existing `sector.` facts are unchanged.
-- **Configuration surface:** `.foundry/compliance/profile.json`, the existing file.
+- **Configuration surface:** `.emberdoor/compliance/profile.json`, the existing file.
 - **Acceptance criteria:**
-  - Given a profile with `sector.medical-device: true`, When `foundry packs show industry/healthcare --profile .foundry/compliance/profile.json` runs, Then the output states that the pack applies and names the deciding fact.
+  - Given a profile with `sector.medical-device: true`, When `emberdoor packs show industry/healthcare --profile .emberdoor/compliance/profile.json` runs, Then the output states that the pack applies and names the deciding fact.
   - Given a pack that references `sector.medtech`, a fact absent from the vocabulary, When `node scripts/validate-assets.mjs` runs, Then it exits non-zero and names the pack and the fact.
   - Given a profile where `product.safety-function` is absent, When any pack predicate that names it is evaluated, Then the result is `undetermined` and the output lists the question that would settle it; it is not treated as `false`.
 
 #### REQ-CONS-IND-002 · A pack kind for industries in a new pack version, with `pack.v2` unchanged
 
-- **Kind / priority:** constraint / must. **Authority:** CLAUDE.md "Never edit a published contract schema; add `vN+1`"; ROADMAP §4.7. **tracesTo:** `plugins/foundry-core/schemas/pack.v2.schema.json`; ROADMAP M104.
+- **Kind / priority:** constraint / must. **Authority:** CLAUDE.md "Never edit a published contract schema; add `vN+1`"; ROADMAP §4.7. **tracesTo:** `plugins/emberdoor-core/schemas/pack.v2.schema.json`; ROADMAP M104.
 - **Requirement:** `pack.v3.schema.json` **(new)** adds `kind: industry` (and reserves the stack kind M104 plans, so that one new version serves both: Q4). An industry pack has, beside the `pack` header fields of `pack.v2`: `appliesWhen` (facts of REQ-CONS-IND-001; `always: true` is rejected), `questions[]`, `references[]` (REQ-CONS-IND-003, -013), `glossary[]` (-006), `lenses[]` (-005), `records[]` (-007), `decisions[]` (-010), `boundary` (-009), `protectedData` (-011), `actuation` (-012), `scale` (-014), `checks[]` in the `pack.v2` check shapes. It has **no** `controls[]`.
 - **Acceptance criteria:**
-  - Given the tree after the change, When `git diff --stat <base> -- plugins/foundry-core/schemas/pack.v2.schema.json` runs, Then it prints nothing.
+  - Given the tree after the change, When `git diff --stat <base> -- plugins/emberdoor-core/schemas/pack.v2.schema.json` runs, Then it prints nothing.
   - Given an industry fixture pack containing a `controls` key, When the pack is validated, Then validation fails naming the key.
   - Given an industry fixture pack with `appliesWhen: {always: true}`, When it is validated, Then validation fails with the reason that an industry never loads unconditionally.
 
@@ -1037,18 +1037,18 @@ Later: lenses, glossary, pack authoring, init proposal, limits page, robotics en
 
 - **Kind / priority:** functional / must. **tracesTo:** ROADMAP §4.14.1 (D21, `legalLinks[]`), §4.7 (`mapsTo`).
 - **User story:** As the maintainer of the packs, I want one place per law control and per standard edition so that a correction is made once.
-- **Requirement:** Each `references[]` row is one of: `{law: "<packId>#<controlId>"}` pointing at a control in a loaded `foundry-legal` pack; `{standard: "<catalogue id>"}` pointing at a standards-catalogue row (M71) or, until the catalogue exists, at a row of the pack's own `pendingStandards[]` list holding designation, publisher, `source`, `checkedOn` and `edition` or `unknown`; `{stack: "<packId>"}` pointing at a stack pack (M104). The pack lint rejects a row whose target does not resolve, and rejects any text field in the pack that restates a control's `requirement` text from a law pack.
+- **Requirement:** Each `references[]` row is one of: `{law: "<packId>#<controlId>"}` pointing at a control in a loaded `emberdoor-legal` pack; `{standard: "<catalogue id>"}` pointing at a standards-catalogue row (M71) or, until the catalogue exists, at a row of the pack's own `pendingStandards[]` list holding designation, publisher, `source`, `checkedOn` and `edition` or `unknown`; `{stack: "<packId>"}` pointing at a stack pack (M104). The pack lint rejects a row whose target does not resolve, and rejects any text field in the pack that restates a control's `requirement` text from a law pack.
 - **Acceptance criteria:**
   - Given the healthcare pack with a reference `eu#<id of an existing sector.health control>`, When the pack lint runs, Then it exits 0 and prints the resolved control title.
   - Given a reference to `eu#no-such-control`, When the pack lint runs, Then it exits 1 naming the row.
-  - Given `foundry-legal` disabled, When the industry pack loads, Then each `law` reference is reported as `unresolved: legal pack not loaded` and no record depending on it is reported in any state other than `undetermined`.
+  - Given `emberdoor-legal` disabled, When the industry pack loads, Then each `law` reference is reported as `unresolved: legal pack not loaded` and no record depending on it is reported in any state other than `undetermined`.
 
 #### REQ-CONS-IND-004 · Unknown industry facts produce questions, not assumptions
 
 - **Kind / priority:** functional / must. **tracesTo:** `PACK-FORMAT.v2.md` §4 ("Unknown never collapses into false").
 - **Requirement:** Each fact a pack's `appliesWhen` or record predicate names has one `questions[]` entry: the question text, who can answer it (a role), and what changes with each answer. When a fact is `unknown`, the loader output lists those questions. No agent or skill sets a `sector.`, `product.medical-purpose`, `product.safety-function` or `data.real-patient` fact to `true` or `false` without a `decidedBy` human name recorded beside it in the profile's provenance block **(new key `provenance` in the profile file; Q5)**.
 - **Acceptance criteria:**
-  - Given a repository with a file importing a FHIR client library and no profile, When `/foundry-industry:profile-sector` runs, Then `sector.health` is proposed as `unknown` with the evidence path and the question, and the profile file is unchanged.
+  - Given a repository with a file importing a FHIR client library and no profile, When `/emberdoor-industry:profile-sector` runs, Then `sector.health` is proposed as `unknown` with the evidence path and the question, and the profile file is unchanged.
   - Given the same run with `--apply` and no human answer recorded, When the skill finishes, Then the profile file is still unchanged and the output says which answers are missing.
   - Given a profile where `product.medical-purpose: false` carries `decidedBy` and `decidedOn`, When the healthcare pack is evaluated, Then device-software records are reported `not-applicable` with that decision cited.
 
@@ -1062,8 +1062,8 @@ Later: lenses, glossary, pack authoring, init proposal, limits page, robotics en
 
 #### REQ-CONS-IND-006 · The pack's glossary is offered as glossary-fact candidates
 
-- **Kind / priority:** functional / could. **tracesTo:** AUTHORING.md §3; `plugins/foundry-core/skills/memory`.
-- **Requirement:** `glossary[]` rows carry `term`, `definition` in Foundry's own words, `source`, `checkedOn`. A definition taken from a standard obeys the quotation limit (D20). The terms become `fact.v1` candidates of type `glossary` for `memory-curator`; nothing is written to memory without the curator.
+- **Kind / priority:** functional / could. **tracesTo:** AUTHORING.md §3; `plugins/emberdoor-core/skills/memory`.
+- **Requirement:** `glossary[]` rows carry `term`, `definition` in Emberdoor's own words, `source`, `checkedOn`. A definition taken from a standard obeys the quotation limit (D20). The terms become `fact.v1` candidates of type `glossary` for `memory-curator`; nothing is written to memory without the curator.
 - **Acceptance criteria:**
   - Given a glossary row without `source`, When the pack lint runs, Then it exits 1.
 
@@ -1071,7 +1071,7 @@ Later: lenses, glossary, pack authoring, init proposal, limits page, robotics en
 
 - **Kind / priority:** functional / must. **tracesTo:** ROADMAP §4.14.3 (evidence by construction), §4.7 (`repoObservable`).
 - **User story:** As the person accountable for a product's evidence, I want one list of the records my industry expects and where each one is so that I know what is missing before a professional reviews it.
-- **Requirement:** `records[]` rows carry: `id`; `title`; `purpose` in Foundry's words; `ownerRole`; `appliesWhen`; `locate` (a `glob`, `json-path` or `ask:`); `repoObservable` (`full`, `partial`, `none`); `freshness` (the event after which the record is stale, expressed as a repository event such as "a commit touching `<glob>` after the record's last change", never as a day count unless the user configures one); `references[]`. `/foundry-industry:index-evidence` evaluates the rows into `evidence-index.v1` (REQ-CONS-IND-026).
+- **Requirement:** `records[]` rows carry: `id`; `title`; `purpose` in Emberdoor's words; `ownerRole`; `appliesWhen`; `locate` (a `glob`, `json-path` or `ask:`); `repoObservable` (`full`, `partial`, `none`); `freshness` (the event after which the record is stale, expressed as a repository event such as "a commit touching `<glob>` after the record's last change", never as a day count unless the user configures one); `references[]`. `/emberdoor-industry:index-evidence` evaluates the rows into `evidence-index.v1` (REQ-CONS-IND-026).
 - **Acceptance criteria:**
   - Given a fixture with a risk file present and a software-release record absent, When the index is built, Then the first row is `present` with its path and the second `missing` with its owner role.
   - Given a record with `repoObservable: none` and no attestation file, When the index is built, Then its state is `undetermined` with the `ask:` text; it is not `missing` and not `present`.
@@ -1080,17 +1080,17 @@ Later: lenses, glossary, pack authoring, init proposal, limits page, robotics en
 #### REQ-CONS-IND-008 · Record states come from one closed vocabulary that contains no verdict word
 
 - **Kind / priority:** functional / must. **tracesTo:** ROADMAP §4.14 ("evidence-complete, not compliant"; "`attested`, never `pass`"); brief §5.
-- **Requirement:** The states of a record are exactly `present`, `missing`, `stale`, `attested`, `undetermined`, `not-applicable`, `could-not-measure`. The roll-up of an index is exactly `evidence-complete` (no row is `missing`, `stale`, `undetermined` or `could-not-measure`) or `evidence-incomplete`. `evidence-index.v1` encodes both as enums. A kernel write guard denies a write under `.foundry/industry/` whose JSON holds another value in a `state` or `rollup` field.
+- **Requirement:** The states of a record are exactly `present`, `missing`, `stale`, `attested`, `undetermined`, `not-applicable`, `could-not-measure`. The roll-up of an index is exactly `evidence-complete` (no row is `missing`, `stale`, `undetermined` or `could-not-measure`) or `evidence-incomplete`. `evidence-index.v1` encodes both as enums. A kernel write guard denies a write under `.emberdoor/industry/` whose JSON holds another value in a `state` or `rollup` field.
 - **Acceptance criteria:**
-  - Given an agent writing `{"state": "compliant"}` to `.foundry/industry/index.json`, When the write is attempted, Then it is denied and the denial names the field and the allowed values.
+  - Given an agent writing `{"state": "compliant"}` to `.emberdoor/industry/index.json`, When the write is attempted, Then it is denied and the denial names the field and the allowed values.
   - Given an index whose rows are `present` or `attested` or `not-applicable`, When the roll-up is computed, Then it is `evidence-complete` and the output carries the fixed sentence of REQ-CONS-IND-018.
   - Given an index with one `attested` row, When it is rendered, Then that row shows who attested and when, and the roll-up line states the count of attested rows separately from `present` rows.
 
 #### REQ-CONS-IND-009 · Forbidden claims are data, checked mechanically
 
 - **Kind / priority:** functional / must. **tracesTo:** brief §5 and the slice task ("it must never claim safety, clinical validity or regulatory clearance"); ROADMAP §10, `fact-0006` as cited in §4.14.
-- **Requirement:** `plugins/foundry-core/data/claim-rules.json` **(new)** holds the base list of claim patterns no Foundry artefact may assert about the user's product: that it is safe, clinically valid, effective, certified, cleared, approved, compliant, conformant or validated, and that a risk is acceptable. A pack's `boundary.forbiddenClaims[]` adds industry patterns. A check `industry-claims` **(new, script kind, run by the kernel check runner)** scans (a) every file under `.foundry/industry/` and `.foundry/blackboard/` written in the run and (b) the user-facing paths in `industry.claimScanPaths`. A match is a finding unless it is inside a quotation with an attributed third-party source or inside a human attestation record. The check ships in `foundry-core` so that disabling `foundry-industry` does not remove it.
-- **Configuration surface:** `industry.claimScanPaths[]`; an override needs an entry in `.foundry/overrides.json` with reason and expiry, as other gates do.
+- **Requirement:** `plugins/emberdoor-core/data/claim-rules.json` **(new)** holds the base list of claim patterns no Emberdoor artefact may assert about the user's product: that it is safe, clinically valid, effective, certified, cleared, approved, compliant, conformant or validated, and that a risk is acceptable. A pack's `boundary.forbiddenClaims[]` adds industry patterns. A check `industry-claims` **(new, script kind, run by the kernel check runner)** scans (a) every file under `.emberdoor/industry/` and `.emberdoor/blackboard/` written in the run and (b) the user-facing paths in `industry.claimScanPaths`. A match is a finding unless it is inside a quotation with an attributed third-party source or inside a human attestation record. The check ships in `emberdoor-core` so that disabling `emberdoor-industry` does not remove it.
+- **Configuration surface:** `industry.claimScanPaths[]`; an override needs an entry in `.emberdoor/overrides.json` with reason and expiry, as other gates do.
 - **Acceptance criteria:**
   - Given a README under a scanned path containing "clinically validated" with no attributed source, When the check runs, Then it exits 1 and prints file, line and the rule id.
   - Given the same phrase inside a block quote followed by an attribution to a named third-party document, When the check runs, Then it exits 0 and lists the match as `quoted`.
@@ -1099,7 +1099,7 @@ Later: lenses, glossary, pack authoring, init proposal, limits page, robotics en
 #### REQ-CONS-IND-010 · Decisions that belong to a human are recorded with a human name, and nothing else satisfies them
 
 - **Kind / priority:** functional / must. **tracesTo:** brief §5; STD-CELLAR-MDR (manufacturer's intended purpose and classification); STD-CELLAR-MACH (risk assessment).
-- **Requirement:** `decisions[]` rows in a pack name the decisions Foundry never takes: intended purpose; whether the product is a device or a machine in the legal sense; its class; the regulatory route; whether a hazard's residual risk is acceptable; whether a function is a safety function and at what integrity target; release for use on people or near people. Each has a record file under `.foundry/industry/decisions/` **(new, tracked in git; new public surface, Q16)** with front matter `decision`, `decidedBy`, `role`, `decidedOn`, `basis[]`. A check `human-decision` fails a record whose `decidedBy` is empty, equals an agent name from an enabled plugin, or equals the literal strings `claude`, `assistant`, `agent` or `foundry` in any letter case.
+- **Requirement:** `decisions[]` rows in a pack name the decisions Emberdoor never takes: intended purpose; whether the product is a device or a machine in the legal sense; its class; the regulatory route; whether a hazard's residual risk is acceptable; whether a function is a safety function and at what integrity target; release for use on people or near people. Each has a record file under `.emberdoor/industry/decisions/` **(new, tracked in git; new public surface, Q16)** with front matter `decision`, `decidedBy`, `role`, `decidedOn`, `basis[]`. A check `human-decision` fails a record whose `decidedBy` is empty, equals an agent name from an enabled plugin, or equals the literal strings `claude`, `assistant`, `agent` or `emberdoor` in any letter case.
 - **Acceptance criteria:**
   - Given a classification record with `decidedBy: product-assurance-engineer`, When the check runs, Then it exits 1 naming the record.
   - Given a record with a person's name and a date not in the future, When the check runs, Then it exits 0.
@@ -1107,7 +1107,7 @@ Later: lenses, glossary, pack authoring, init proposal, limits page, robotics en
 
 #### REQ-CONS-IND-011 · Paths declared as real personal health data are not read into context
 
-- **Kind / priority:** functional / must. **tracesTo:** STD-CELLAR-GDPR (special categories); STD-ECFR-45-164X; `plugins/foundry-core/hooks/guard-write.mjs`, `guard-bash.mjs`.
+- **Kind / priority:** functional / must. **tracesTo:** STD-CELLAR-GDPR (special categories); STD-ECFR-45-164X; `plugins/emberdoor-core/hooks/guard-write.mjs`, `guard-bash.mjs`.
 - **Requirement:** When `data.real-patient` is `true` or `unknown` and a pack with `protectedData` is loaded, the kernel denies `Read`, and denies `Bash` commands whose arguments name a path, for paths matching `industry.protectedDataPaths`. The denial text says how to work instead: with synthetic or de-identified fixtures whose provenance is recorded. When the fact is `true` and `industry.protectedDataPaths` is empty, session start prints one warning that no path is protected.
 - **Configuration surface:** `industry.protectedDataPaths[]` (globs).
 - **Acceptance criteria:**
@@ -1117,8 +1117,8 @@ Later: lenses, glossary, pack authoring, init proposal, limits page, robotics en
 
 #### REQ-CONS-IND-012 · Commands that can move a physical system are a named rule class that always asks
 
-- **Kind / priority:** functional / must. **tracesTo:** `plugins/foundry-core/hooks/guard-bash.mjs`; ROADMAP §4.6 (authorization gate) and §9 ("no hook can gate a physical action").
-- **Requirement:** A pack's `actuation.commandPatterns[]` lists command shapes that can energise, move or re-program hardware (flashing a device, launching a robot graph outside a declared simulation, publishing to a command topic, driving a serial or fieldbus port). When `product.physical-actuation` or `product.embedded-firmware` is `true` or `unknown` and such a pack is loaded, `guard-bash` classifies a matching command as `physical-actuation` and escalates to the user on every occurrence; `enforcement` settings cannot lower it to silent allow. The prompt states that Foundry cannot observe the physical world and cannot tell a simulator from a machine. The pattern list is pack data with `source` and `checkedOn` per row.
+- **Kind / priority:** functional / must. **tracesTo:** `plugins/emberdoor-core/hooks/guard-bash.mjs`; ROADMAP §4.6 (authorization gate) and §9 ("no hook can gate a physical action").
+- **Requirement:** A pack's `actuation.commandPatterns[]` lists command shapes that can energise, move or re-program hardware (flashing a device, launching a robot graph outside a declared simulation, publishing to a command topic, driving a serial or fieldbus port). When `product.physical-actuation` or `product.embedded-firmware` is `true` or `unknown` and such a pack is loaded, `guard-bash` classifies a matching command as `physical-actuation` and escalates to the user on every occurrence; `enforcement` settings cannot lower it to silent allow. The prompt states that Emberdoor cannot observe the physical world and cannot tell a simulator from a machine. The pattern list is pack data with `source` and `checkedOn` per row.
 - **Configuration surface:** `industry.actuation`: `ask` (default) or `deny`.
 - **Acceptance criteria:**
   - Given the robotics pack loaded and a command matching a flashing pattern, When the agent runs it, Then the user is asked and the prompt carries the fixed statement.
@@ -1144,28 +1144,28 @@ Later: lenses, glossary, pack authoring, init proposal, limits page, robotics en
 #### REQ-CONS-IND-015 · Packs are authored through one skill and one lint
 
 - **Kind / priority:** functional / should. **tracesTo:** `PACK-FORMAT.v2.md` §6; `.foundry/runbooks/author-new-plugin.md`.
-- **Requirement:** `/foundry-industry:author-industry-pack <industry-id>` produces a pack file and a source ledger in the form of §1.3–§1.4 of this document (id, URL, HTTP status, date). `foundry packs lint <file>` **(new subcommand, or an extension of the existing pack validation: Q9)** applies REQ-CONS-IND-002, -003, -005, -006, -013 and the quotation limit D20. A runbook `author-industry-pack` is added after the first pack is written.
+- **Requirement:** `/emberdoor-industry:author-industry-pack <industry-id>` produces a pack file and a source ledger in the form of §1.3–§1.4 of this document (id, URL, HTTP status, date). `emberdoor packs lint <file>` **(new subcommand, or an extension of the existing pack validation: Q9)** applies REQ-CONS-IND-002, -003, -005, -006, -013 and the quotation limit D20. A runbook `author-industry-pack` is added after the first pack is written.
 - **Acceptance criteria:**
   - Given a pack citing a URL with no ledger row, When the lint runs, Then it exits 1.
 
-#### REQ-CONS-IND-016 · `foundry init` proposes industry packs from repository evidence and enables none without confirmation
+#### REQ-CONS-IND-016 · `emberdoor init` proposes industry packs from repository evidence and enables none without confirmation
 
 - **Kind / priority:** functional / should. **tracesTo:** ROADMAP M104 exit criteria.
-- **Requirement:** Each pack has `detect[]` hints (file globs, manifest keys, dependency names). `foundry init` prints, per proposed pack, the evidence found and the facts it would need; it writes nothing until the user confirms each pack.
+- **Requirement:** Each pack has `detect[]` hints (file globs, manifest keys, dependency names). `emberdoor init` prints, per proposed pack, the evidence found and the facts it would need; it writes nothing until the user confirms each pack.
 - **Acceptance criteria:**
-  - Given a fixture repository with a robot-description file and a firmware build manifest, When `foundry init` runs non-interactively, Then the robotics pack is proposed with both paths and the profile file is unchanged.
+  - Given a fixture repository with a robot-description file and a firmware build manifest, When `emberdoor init` runs non-interactively, Then the robotics pack is proposed with both paths and the profile file is unchanged.
 
 #### REQ-CONS-IND-017 · The limits page lists industries without a pack and standards without a reading
 
 - **Kind / priority:** functional / should. **tracesTo:** ROADMAP M89 (published limits), M104 ("lists every stack with no pack").
-- **Requirement:** The limits page is generated from the pack directory and from `plugins/foundry-industry/data/industries.json` **(new)**, which holds the normalised industry list of §2.2. It lists, per industry: pack shipped or not; count of `unknown` editions; the OUT OF REACH classes of §5.1.
+- **Requirement:** The limits page is generated from the pack directory and from `plugins/emberdoor-industry/data/industries.json` **(new)**, which holds the normalised industry list of §2.2. It lists, per industry: pack shipped or not; count of `unknown` editions; the OUT OF REACH classes of §5.1.
 - **Acceptance criteria:**
   - Given an industry in the list with no pack file, When the site is built, Then the page shows it as "no pack".
 
 #### REQ-CONS-IND-018 · Every artefact generated under an industry pack carries the same fixed statement
 
 - **Kind / priority:** functional / must. **tracesTo:** brief §5; ROADMAP §4.14 ("What it never does").
-- **Requirement:** Each `evidence-index.v1`, each rendered index and each trace report carries one fixed statement, kept in `claim-rules.json` and not paraphrased by agents: that the artefact lists records and their presence; that it is not a statement of safety, clinical validity, conformity or clearance; that Foundry is not a qualified or validated tool under the lifecycle standards the pack references; and that the named owners decide. `industry-claims` (REQ-CONS-IND-009) fails an artefact of these types that lacks the statement byte for byte.
+- **Requirement:** Each `evidence-index.v1`, each rendered index and each trace report carries one fixed statement, kept in `claim-rules.json` and not paraphrased by agents: that the artefact lists records and their presence; that it is not a statement of safety, clinical validity, conformity or clearance; that Emberdoor is not a qualified or validated tool under the lifecycle standards the pack references; and that the named owners decide. `industry-claims` (REQ-CONS-IND-009) fails an artefact of these types that lacks the statement byte for byte.
 - **Acceptance criteria:**
   - Given an index file with the statement removed, When `industry-claims` runs, Then it exits 1 naming the file.
   - Given an index file with the statement present, When it runs, Then it exits 0.
@@ -1178,45 +1178,45 @@ Later: lenses, glossary, pack authoring, init proposal, limits page, robotics en
 - **Acceptance criteria:**
   - Given a profile change from `product.medical-purpose: unknown` to `true`, When the next index is built, Then the header lists that change with its `decidedBy`.
 
-### 7.B Department `foundry-industry` — industry practice and regulated-product assurance
+### 7.B Department `emberdoor-industry` — industry practice and regulated-product assurance
 
-#### REQ-CONS-IND-020 · A plugin `foundry-industry` hosts the industry packs and the assurance roles
+#### REQ-CONS-IND-020 · A plugin `emberdoor-industry` hosts the industry packs and the assurance roles
 
 - **Kind / priority:** functional / must. **tracesTo:** ROADMAP §3.1, §3.3; `.foundry/runbooks/author-new-plugin.md`.
-- **Requirement:** `plugins/foundry-industry/` **(new)**, `incubating`, `defaultEnabled: false`, listed in `.claude-plugin/marketplace.json` and `profiles/full.json`, depending on the kernel's current minor (runbook trap 7). Contents: `packs/*.json` (industry kind), `data/industries.json`, three agents (REQ-CONS-IND-021 to -023), six skills (-024, -025 and the four named there), tests under `test/*.test.mjs`. It registers **no** hook: its gates are kernel checks and guard rules (REQ-CONS-IND-008 to -012), so that disabling the plugin removes none. The plugin count rises by one and the thirteen places of runbook trap 5 are updated in the same change.
+- **Requirement:** `plugins/emberdoor-industry/` **(new)**, `incubating`, `defaultEnabled: false`, listed in `.claude-plugin/marketplace.json` and `profiles/full.json`, depending on the kernel's current minor (runbook trap 7). Contents: `packs/*.json` (industry kind), `data/industries.json`, three agents (REQ-CONS-IND-021 to -023), six skills (-024, -025 and the four named there), tests under `test/*.test.mjs`. It registers **no** hook: its gates are kernel checks and guard rules (REQ-CONS-IND-008 to -012), so that disabling the plugin removes none. The plugin count rises by one and the thirteen places of runbook trap 5 are updated in the same change.
 - **Acceptance criteria:**
   - Given the plugin added, When `node scripts/validate-assets.mjs` runs, Then it ends with "All assets conform to AUTHORING.md." and the tally shows the plugin count one higher than the baseline recorded at step 1 of the runbook.
-  - Given `foundry-industry` disabled in a project with the healthcare facts set, When a write of `{"state":"compliant"}` under `.foundry/industry/` is attempted, Then it is still denied.
+  - Given `emberdoor-industry` disabled in a project with the healthcare facts set, When a write of `{"state":"compliant"}` under `.emberdoor/industry/` is attempted, Then it is still denied.
   - Given the plugin's `hooks/` directory, When it is listed, Then it is absent or holds no `hooks.json` entry.
 
 #### REQ-CONS-IND-021 · Agent `industry-profiler`
 
 - **Kind / priority:** functional / should.
-- **Requirement:** `plugins/foundry-industry/agents/industry-profiler.md`. *When to use:* a project has no sector or product facts, or a pack reports `unknown` facts. *What it does:* finds repository evidence for each fact (dependencies, file types, documents), states it with paths, writes the open questions, proposes packs; never sets a fact. *Model class:* `sonnet` / `medium` (review). *Tools:* `tools:` omitted so the `foundry` MCP tools are inherited; `disallowedTools: Write, Edit`. *Contracts:* consumes the profile file; emits `review.v1` with one `finding.v1` per fact to `.foundry/blackboard/<wave>/industry-profiler.json`; returns the path and at most 300 tokens. *Reason to exist:* it is the only role whose task is to keep an industry fact `unknown` until a human decides; `compliance-engine` derives facts for a legal assessment and marks derived facts unknown, but does not own the question list or pack proposal. *Usage signal:* dispatches per project in which at least one industry pack is loaded, per 90 days; **retire rule:** zero dispatches across the measured projects for two consecutive windows moves its task into the `profile-sector` skill body and deletes the agent file (window length: Q10).
+- **Requirement:** `plugins/emberdoor-industry/agents/industry-profiler.md`. *When to use:* a project has no sector or product facts, or a pack reports `unknown` facts. *What it does:* finds repository evidence for each fact (dependencies, file types, documents), states it with paths, writes the open questions, proposes packs; never sets a fact. *Model class:* `sonnet` / `medium` (review). *Tools:* `tools:` omitted so the `emberdoor` MCP tools are inherited; `disallowedTools: Write, Edit`. *Contracts:* consumes the profile file; emits `review.v1` with one `finding.v1` per fact to `.emberdoor/blackboard/<wave>/industry-profiler.json`; returns the path and at most 300 tokens. *Reason to exist:* it is the only role whose task is to keep an industry fact `unknown` until a human decides; `compliance-engine` derives facts for a legal assessment and marks derived facts unknown, but does not own the question list or pack proposal. *Usage signal:* dispatches per project in which at least one industry pack is loaded, per 90 days; **retire rule:** zero dispatches across the measured projects for two consecutive windows moves its task into the `profile-sector` skill body and deletes the agent file (window length: Q10).
 - **Acceptance criteria:**
-  - Given the agent file, When `foundry models audit` runs, Then it exits 0 for this agent.
+  - Given the agent file, When `emberdoor models audit` runs, Then it exits 0 for this agent.
   - Given a dispatch on a fixture with no profile, When it returns, Then the profile file is byte-identical to before.
 
 #### REQ-CONS-IND-022 · Agent `regulatory-evidence-analyst`
 
 - **Kind / priority:** functional / should.
-- **Requirement:** `plugins/foundry-industry/agents/regulatory-evidence-analyst.md`. *When to use:* a human has recorded a regulatory route (REQ-CONS-IND-010) and wants to know which records that route expects and which exist. *What it does:* reads the pack's `records[]` and references, evaluates each against the repository, builds `evidence-index.v1`, and lists candidates of `kind: regulatory` for `foundry-legal` rather than deciding them. *Model class:* `opus` / `high` (legal analysis). *Tools:* inherited; `disallowedTools: Write, Edit, NotebookEdit`, as the `foundry-legal` agents declare. *Contracts:* consumes `requirement.v1`, `compliance-check.v1`, `check-result.v1`; emits `evidence-index.v1`. *Does not:* choose a route, classify a product, or say whether a record's content is adequate. *Reason to exist:* the only role that maps a declared route to expected records; `compliance-engine` assesses law controls one by one and has no notion of a product file. *Usage signal:* `evidence-index.v1` artefacts produced per project with a recorded route, per 90 days; same retire rule, folding into the `index-evidence` skill.
+- **Requirement:** `plugins/emberdoor-industry/agents/regulatory-evidence-analyst.md`. *When to use:* a human has recorded a regulatory route (REQ-CONS-IND-010) and wants to know which records that route expects and which exist. *What it does:* reads the pack's `records[]` and references, evaluates each against the repository, builds `evidence-index.v1`, and lists candidates of `kind: regulatory` for `emberdoor-legal` rather than deciding them. *Model class:* `opus` / `high` (legal analysis). *Tools:* inherited; `disallowedTools: Write, Edit, NotebookEdit`, as the `emberdoor-legal` agents declare. *Contracts:* consumes `requirement.v1`, `compliance-check.v1`, `check-result.v1`; emits `evidence-index.v1`. *Does not:* choose a route, classify a product, or say whether a record's content is adequate. *Reason to exist:* the only role that maps a declared route to expected records; `compliance-engine` assesses law controls one by one and has no notion of a product file. *Usage signal:* `evidence-index.v1` artefacts produced per project with a recorded route, per 90 days; same retire rule, folding into the `index-evidence` skill.
 - **Acceptance criteria:**
   - Given a fixture with no route record, When the agent is dispatched, Then it returns the open decision and produces no index.
 
 #### REQ-CONS-IND-023 · Agent `product-assurance-engineer`
 
 - **Kind / priority:** functional / must.
-- **Requirement:** `plugins/foundry-industry/agents/product-assurance-engineer.md`. *When to use:* before a release of software under a loaded industry pack with `product.medical-purpose`, `product.safety-function` or `product.physical-actuation` true or unknown. *What it does:* builds and checks the two traces — requirement → design decision → test → release, and hazard → control → verification — from `requirement.v1`, `adr.v1`, test identifiers and `risk.v1`; reports each broken link; drafts the change record for the release from the commit range. *Model class:* `sonnet` / `medium`. *Tools:* inherited (it writes trace files under `.foundry/industry/`). *Contracts:* consumes `requirement.v1`, `adr.v1`, `risk.v1`, `check-result.v1`; emits `check-result.v1` per trace check and one `review.v1`. *Does not:* judge whether a hazard list is complete, whether a control is sufficient or whether a test proves the requirement. *Reason to exist:* no existing agent owns a cross-artefact trace; `requirements-analyst` reports requirement-to-test gaps only, `risk-manager` owns project risk, not product hazards. *Usage signal:* trace runs per release tag in projects with those facts; a release tag with no trace run in such a project is itself reported by `stop-verify` as a missed use (Q11 asks whether that should gate).
+- **Requirement:** `plugins/emberdoor-industry/agents/product-assurance-engineer.md`. *When to use:* before a release of software under a loaded industry pack with `product.medical-purpose`, `product.safety-function` or `product.physical-actuation` true or unknown. *What it does:* builds and checks the two traces — requirement → design decision → test → release, and hazard → control → verification — from `requirement.v1`, `adr.v1`, test identifiers and `risk.v1`; reports each broken link; drafts the change record for the release from the commit range. *Model class:* `sonnet` / `medium`. *Tools:* inherited (it writes trace files under `.emberdoor/industry/`). *Contracts:* consumes `requirement.v1`, `adr.v1`, `risk.v1`, `check-result.v1`; emits `check-result.v1` per trace check and one `review.v1`. *Does not:* judge whether a hazard list is complete, whether a control is sufficient or whether a test proves the requirement. *Reason to exist:* no existing agent owns a cross-artefact trace; `requirements-analyst` reports requirement-to-test gaps only, `risk-manager` owns project risk, not product hazards. *Usage signal:* trace runs per release tag in projects with those facts; a release tag with no trace run in such a project is itself reported by `stop-verify` as a missed use (Q11 asks whether that should gate).
 - **Acceptance criteria:**
   - Given a fixture where one requirement has no test identifier, When the agent runs, Then a `check-result.v1` with exit class 1 names the requirement.
   - Given a fixture where every link resolves, When it runs, Then the review states the count of links checked and carries the statement of REQ-CONS-IND-018; it contains none of the patterns of `claim-rules.json`.
   - Given a hazard whose control references a test file that does not exist, When it runs, Then the link is reported broken and the hazard's state is `missing` verification, not `present`.
 
-#### REQ-CONS-IND-024 · Skill `/foundry-industry:index-evidence`
+#### REQ-CONS-IND-024 · Skill `/emberdoor-industry:index-evidence`
 
 - **Kind / priority:** functional / must.
-- **Requirement:** Invocation `/foundry-industry:index-evidence [<pack-id>] [--route <decision-id>] [--json]`. Returns `evidence-index.v1` at `.foundry/industry/index.json` and a rendered table. Exit classes 0 (`evidence-complete`), 1 (`evidence-incomplete`), 2 (`could-not-measure`). With no pack loaded it stops and lists the facts that would load one.
+- **Requirement:** Invocation `/emberdoor-industry:index-evidence [<pack-id>] [--route <decision-id>] [--json]`. Returns `evidence-index.v1` at `.emberdoor/industry/index.json` and a rendered table. Exit classes 0 (`evidence-complete`), 1 (`evidence-incomplete`), 2 (`could-not-measure`). With no pack loaded it stops and lists the facts that would load one.
 - **Acceptance criteria:**
   - Given the healthcare fixture with two records missing, When the skill runs, Then exit class is 1 and both rows name an `ownerRole`.
   - Given no industry pack loaded, When it runs, Then it produces no index and exits 2 with the fact list.
@@ -1229,120 +1229,120 @@ Later: lenses, glossary, pack authoring, init proposal, limits page, robotics en
 
   | Invocation | Returns |
   |---|---|
-  | `/foundry-industry:profile-sector [--apply]` | `review.v1` with a `finding.v1` per fact; with `--apply` and recorded human answers, a patch to the profile file |
-  | `/foundry-industry:trace-lifecycle [--range <a>..<b>]` | `check-result.v1` per trace check; `review.v1`; `.foundry/industry/trace.json` |
-  | `/foundry-industry:trace-hazards` | `check-result.v1` per hazard link; proposed `risk.v1` entries for hazards with no control, never written without confirmation |
-  | `/foundry-industry:record-decision <decision-id>` | a decision record file from the template, with empty `decidedBy` for the human to fill |
-  | `/foundry-industry:author-industry-pack <industry-id>` | a pack file and its source ledger (REQ-CONS-IND-015) |
+  | `/emberdoor-industry:profile-sector [--apply]` | `review.v1` with a `finding.v1` per fact; with `--apply` and recorded human answers, a patch to the profile file |
+  | `/emberdoor-industry:trace-lifecycle [--range <a>..<b>]` | `check-result.v1` per trace check; `review.v1`; `.emberdoor/industry/trace.json` |
+  | `/emberdoor-industry:trace-hazards` | `check-result.v1` per hazard link; proposed `risk.v1` entries for hazards with no control, never written without confirmation |
+  | `/emberdoor-industry:record-decision <decision-id>` | a decision record file from the template, with empty `decidedBy` for the human to fill |
+  | `/emberdoor-industry:author-industry-pack <industry-id>` | a pack file and its source ledger (REQ-CONS-IND-015) |
 
 - **Acceptance criteria:**
-  - Given `/foundry-industry:record-decision classification`, When it finishes, Then the file exists with `decidedBy:` empty and the `human-decision` check exits 1 on it until a person completes it.
-  - Given `/foundry-industry:trace-lifecycle` on a repository with no `requirement.v1` artefacts and no `docs/requirements/`, When it runs, Then it exits 2 and names the missing input.
-  - Given `/foundry-industry:trace-hazards` with a hazard that has a control and a verification, When it runs, Then the link is reported `present` and no `risk.v1` is proposed for it.
+  - Given `/emberdoor-industry:record-decision classification`, When it finishes, Then the file exists with `decidedBy:` empty and the `human-decision` check exits 1 on it until a person completes it.
+  - Given `/emberdoor-industry:trace-lifecycle` on a repository with no `requirement.v1` artefacts and no `docs/requirements/`, When it runs, Then it exits 2 and names the missing input.
+  - Given `/emberdoor-industry:trace-hazards` with a hazard that has a control and a verification, When it runs, Then the link is reported `present` and no `risk.v1` is proposed for it.
 
 #### REQ-CONS-IND-026 · Contract `evidence-index.v1`
 
-- **Kind / priority:** functional / must. **tracesTo:** AUTHORING.md §4, §6 (schema naming); `plugins/foundry-core/schemas/`.
-- **Requirement:** `plugins/foundry-core/schemas/evidence-index.v1.schema.json` **(new)**: `schema`, `producedBy`, `pack`, `packVersion`, `facts` (the values used, with provenance), `openDecisions[]`, `rows[]` (`record`, `state` from REQ-CONS-IND-008, `path` or `ask`, `ownerRole`, `owner` when a person is named, `attestedBy`, `attestedOn`, `references[]`), `rollup`, `hidden` (counts by reason), `statement` (REQ-CONS-IND-018), `generatedOn`. The existing `validate-contract` hook validates it on write.
+- **Kind / priority:** functional / must. **tracesTo:** AUTHORING.md §4, §6 (schema naming); `plugins/emberdoor-core/schemas/`.
+- **Requirement:** `plugins/emberdoor-core/schemas/evidence-index.v1.schema.json` **(new)**: `schema`, `producedBy`, `pack`, `packVersion`, `facts` (the values used, with provenance), `openDecisions[]`, `rows[]` (`record`, `state` from REQ-CONS-IND-008, `path` or `ask`, `ownerRole`, `owner` when a person is named, `attestedBy`, `attestedOn`, `references[]`), `rollup`, `hidden` (counts by reason), `statement` (REQ-CONS-IND-018), `generatedOn`. The existing `validate-contract` hook validates it on write.
 - **Acceptance criteria:**
   - Given a row with `state: attested` and no `attestedBy`, When the artefact is validated, Then validation fails.
-  - Given a valid fixture, When `mcp__plugin_foundry-core_foundry__contract_validate` is called, Then it passes.
+  - Given a valid fixture, When `mcp__plugin_emberdoor-core_emberdoor__contract_validate` is called, Then it passes.
   - Given an index with an empty `rows` array and an empty `openDecisions` array, When validated, Then it passes and `rollup` is `evidence-complete`.
 
-#### REQ-CONS-IND-027 · How `foundry-industry` communicates with the other departments
+#### REQ-CONS-IND-027 · How `emberdoor-industry` communicates with the other departments
 
 - **Kind / priority:** functional / should. **tracesTo:** `handoff.v2.schema.json`; ROADMAP §6.
 - **Requirement:** Handoffs use `handoff.v2` through the blackboard, with these fixed directions:
 
   | From → to | What crosses | Contract |
   |---|---|---|
-  | `foundry-pmo` → `foundry-industry` | requirements with identifiers | `requirement.v1` |
-  | `foundry-dev` → `foundry-industry` | design decisions, review results, threat model | `adr.v1`, `review.v1`, `risk.v1` |
-  | `foundry-quality` → `foundry-industry` | test plan and test identifiers, check results | `check-result.v1`, `review.v1` |
-  | `foundry-ops` → `foundry-industry` | release tag, artefact digest, SBOM reference | release assets; `check-result.v1` |
-  | `foundry-data`, `foundry-ai` → `foundry-industry` | evaluation records for a learning component | `review.v1` |
-  | `foundry-research` → `foundry-industry` | domain brief, glossary candidates, verified claims | `fact.v1` |
-  | `foundry-industry` → `foundry-legal` | regulatory candidates and unresolved `law` references | `finding.v1` in a `handoff.v2` |
-  | `foundry-industry` → `foundry-pmo` | missing records as backlog items; product hazards without controls as risks | `tracker-item.v1`, `risk.v1` (proposed, confirmed by the user) |
-  | `foundry-industry` → `foundry-growth` | the claim rules that launch and positioning copy must pass | `claim-rules.json` path plus pack `boundary` |
-  | `foundry-industry` → `foundry-economics` | the list of external services the declared route needs (assessment, testing, professional review), with no price | input list for `estimate.v1` |
-  | `foundry-industry` → `foundry-robotics` and back | expected records for robot software; simulation and review results | `evidence-index.v1`; `check-result.v1`, `review.v1` |
+  | `emberdoor-pmo` → `emberdoor-industry` | requirements with identifiers | `requirement.v1` |
+  | `emberdoor-dev` → `emberdoor-industry` | design decisions, review results, threat model | `adr.v1`, `review.v1`, `risk.v1` |
+  | `emberdoor-quality` → `emberdoor-industry` | test plan and test identifiers, check results | `check-result.v1`, `review.v1` |
+  | `emberdoor-ops` → `emberdoor-industry` | release tag, artefact digest, SBOM reference | release assets; `check-result.v1` |
+  | `emberdoor-data`, `emberdoor-ai` → `emberdoor-industry` | evaluation records for a learning component | `review.v1` |
+  | `emberdoor-research` → `emberdoor-industry` | domain brief, glossary candidates, verified claims | `fact.v1` |
+  | `emberdoor-industry` → `emberdoor-legal` | regulatory candidates and unresolved `law` references | `finding.v1` in a `handoff.v2` |
+  | `emberdoor-industry` → `emberdoor-pmo` | missing records as backlog items; product hazards without controls as risks | `tracker-item.v1`, `risk.v1` (proposed, confirmed by the user) |
+  | `emberdoor-industry` → `emberdoor-growth` | the claim rules that launch and positioning copy must pass | `claim-rules.json` path plus pack `boundary` |
+  | `emberdoor-industry` → `emberdoor-economics` | the list of external services the declared route needs (assessment, testing, professional review), with no price | input list for `estimate.v1` |
+  | `emberdoor-industry` → `emberdoor-robotics` and back | expected records for robot software; simulation and review results | `evidence-index.v1`; `check-result.v1`, `review.v1` |
 
 - **Acceptance criteria:**
-  - Given an index with a `missing` record, When the handoff to `foundry-pmo` is written, Then it validates as `handoff.v2` and names the record, the owner role and no assignee the user did not give.
+  - Given an index with a `missing` record, When the handoff to `emberdoor-pmo` is written, Then it validates as `handoff.v2` and names the record, the owner role and no assignee the user did not give.
 
 #### REQ-CONS-IND-028 · Configuration surface of the mechanism
 
 - **Kind / priority:** functional / should.
-- **Requirement:** One block `industry` in `.foundry/config.json`: `packs[]` (enabled pack ids), `claimScanPaths[]`, `protectedDataPaths[]`, `actuation` (`ask` or `deny`), `lensMaxTokens` (Q8), `freshnessDays` (unset by default; when unset, freshness is event-based only), `scale` (inherits the project scale). `foundry config` (M95) lists each key with its effective value. Config validation rejects an unknown key in the block.
+- **Requirement:** One block `industry` in `.emberdoor/config.json`: `packs[]` (enabled pack ids), `claimScanPaths[]`, `protectedDataPaths[]`, `actuation` (`ask` or `deny`), `lensMaxTokens` (Q8), `freshnessDays` (unset by default; when unset, freshness is event-based only), `scale` (inherits the project scale). `emberdoor config` (M95) lists each key with its effective value. Config validation rejects an unknown key in the block.
 - **Acceptance criteria:**
   - Given `industry.actuation: "allow"`, When configuration is validated, Then it is rejected with the allowed values.
 
 #### REQ-CONS-IND-029 · Each proposed agent carries a usage signal and a retire rule in data
 
-- **Kind / priority:** functional / must. **tracesTo:** brief §6; `plugins/foundry-business/skills/audit-agent-fleet`.
-- **Requirement:** `plugins/foundry-industry/data/role-usage.json` and its `foundry-robotics` twin **(new)** hold, per agent: the task it alone fits, the signal (what is counted, from which record), the window, and the retire action. The count is read from Foundry's own dispatch records (M100 when shipped; until then, the blackboard artefacts the agent writes). `audit-agent-fleet` reads the file. An agent file without a row fails the validator.
+- **Kind / priority:** functional / must. **tracesTo:** brief §6; `plugins/emberdoor-business/skills/audit-agent-fleet`.
+- **Requirement:** `plugins/emberdoor-industry/data/role-usage.json` and its `emberdoor-robotics` twin **(new)** hold, per agent: the task it alone fits, the signal (what is counted, from which record), the window, and the retire action. The count is read from Emberdoor's own dispatch records (M100 when shipped; until then, the blackboard artefacts the agent writes). `audit-agent-fleet` reads the file. An agent file without a row fails the validator.
 - **Acceptance criteria:**
   - Given an agent file in either plugin with no row in the usage file, When `node scripts/validate-assets.mjs` runs, Then it fails naming the agent.
   - Given a usage file row for an agent that does not exist, When it runs, Then it fails naming the row.
   - Given a project with zero artefacts from an agent over one window, When the fleet audit runs, Then the agent is listed as "no use in window" with the retire action.
 
-### 7.C Department `foundry-robotics` — robot and embedded software engineering
+### 7.C Department `emberdoor-robotics` — robot and embedded software engineering
 
-#### REQ-CONS-IND-043 · A plugin `foundry-robotics` hosts robot and embedded engineering roles
+#### REQ-CONS-IND-043 · A plugin `emberdoor-robotics` hosts robot and embedded engineering roles
 
-- **Kind / priority:** functional / should. **tracesTo:** ROADMAP §3.1, §3.3 (`foundry-mobile` precedent).
-- **Requirement:** `plugins/foundry-robotics/` **(new)**, `incubating`, `defaultEnabled: false`. Two agents, four skills, tests; no hook (the actuation class is kernel, REQ-CONS-IND-012). It ships no industry pack: the robotics pack lives in `foundry-industry`, and the stack content (workspace detection, verify commands) is a stack pack under M104 when that format exists.
+- **Kind / priority:** functional / should. **tracesTo:** ROADMAP §3.1, §3.3 (`emberdoor-mobile` precedent).
+- **Requirement:** `plugins/emberdoor-robotics/` **(new)**, `incubating`, `defaultEnabled: false`. Two agents, four skills, tests; no hook (the actuation class is kernel, REQ-CONS-IND-012). It ships no industry pack: the robotics pack lives in `emberdoor-industry`, and the stack content (workspace detection, verify commands) is a stack pack under M104 when that format exists.
 - **Acceptance criteria:**
-  - Given the plugin enabled without `foundry-industry`, When a command matching an actuation pattern runs in a project with `product.physical-actuation: unknown`, Then the kernel still asks, provided the robotics pack data is reachable; if it is not, session start reports "actuation patterns unavailable: robotics pack not loaded".
+  - Given the plugin enabled without `emberdoor-industry`, When a command matching an actuation pattern runs in a project with `product.physical-actuation: unknown`, Then the kernel still asks, provided the robotics pack data is reachable; if it is not, session start reports "actuation patterns unavailable: robotics pack not loaded".
 
 #### REQ-CONS-IND-044 · Agent `robotics-engineer`
 
 - **Kind / priority:** functional / should.
-- **Requirement:** `plugins/foundry-robotics/agents/robotics-engineer.md`. *When to use:* writing or reviewing robot software — node and launch-graph structure, message and service interfaces, parameters, lifecycle states, simulation scenarios, recorded-data replay. *Model class:* `sonnet` / `medium`. *Tools:* inherited. *Contracts:* emits `review.v1` with `finding.v1`; `adr.v1` for interface decisions. *Does not:* tune controllers on hardware, declare a robot cell safe, choose safeguards. *Reason to exist:* no agent in `foundry-dev` knows a robot graph, and the simulation gate needs a role that produces its evidence. *Usage signal:* reviews per project where a robot workspace is detected, per 90 days; retire rule as REQ-CONS-IND-021, folding into a lens for `solution-architect`.
+- **Requirement:** `plugins/emberdoor-robotics/agents/robotics-engineer.md`. *When to use:* writing or reviewing robot software — node and launch-graph structure, message and service interfaces, parameters, lifecycle states, simulation scenarios, recorded-data replay. *Model class:* `sonnet` / `medium`. *Tools:* inherited. *Contracts:* emits `review.v1` with `finding.v1`; `adr.v1` for interface decisions. *Does not:* tune controllers on hardware, declare a robot cell safe, choose safeguards. *Reason to exist:* no agent in `emberdoor-dev` knows a robot graph, and the simulation gate needs a role that produces its evidence. *Usage signal:* reviews per project where a robot workspace is detected, per 90 days; retire rule as REQ-CONS-IND-021, folding into a lens for `solution-architect`.
 - **Acceptance criteria:**
-  - Given a fixture workspace with a node publishing to a command topic with no rate limit parameter, When `/foundry-robotics:review-robot-package` runs, Then a finding names the file and the topic.
+  - Given a fixture workspace with a node publishing to a command topic with no rate limit parameter, When `/emberdoor-robotics:review-robot-package` runs, Then a finding names the file and the topic.
 
 #### REQ-CONS-IND-045 · Agent `embedded-engineer`
 
 - **Kind / priority:** functional / could.
-- **Requirement:** `plugins/foundry-robotics/agents/embedded-engineer.md`. *When to use:* firmware and microcontroller code — build configuration, memory and timing budgets stated by the user, interrupt and concurrency structure, static-analysis and coding-rule tool output, host-side unit tests. *Model class:* `sonnet` / `medium`. *Contracts:* `review.v1`, `finding.v1`. *Does not:* flash a device without the actuation prompt; state conformance to a coding guideline (it reports the tool's findings and their count). *Reason to exist:* firmware review has no owner in `foundry-dev`. *Usage signal:* reviews per project where a firmware manifest is detected; same retire rule.
+- **Requirement:** `plugins/emberdoor-robotics/agents/embedded-engineer.md`. *When to use:* firmware and microcontroller code — build configuration, memory and timing budgets stated by the user, interrupt and concurrency structure, static-analysis and coding-rule tool output, host-side unit tests. *Model class:* `sonnet` / `medium`. *Contracts:* `review.v1`, `finding.v1`. *Does not:* flash a device without the actuation prompt; state conformance to a coding guideline (it reports the tool's findings and their count). *Reason to exist:* firmware review has no owner in `emberdoor-dev`. *Usage signal:* reviews per project where a firmware manifest is detected; same retire rule.
 - **Acceptance criteria:**
-  - Given a fixture where the configured static-analysis tool is absent, When `/foundry-robotics:review-firmware` runs, Then it announces the absence, continues with the checks that need no tool, and marks the tool-based ones `could-not-measure`.
+  - Given a fixture where the configured static-analysis tool is absent, When `/emberdoor-robotics:review-firmware` runs, Then it announces the absence, continues with the checks that need no tool, and marks the tool-based ones `could-not-measure`.
 
-#### REQ-CONS-IND-046 · Skills of `foundry-robotics`
+#### REQ-CONS-IND-046 · Skills of `emberdoor-robotics`
 
 - **Kind / priority:** functional / should.
 - **Requirement:**
 
   | Invocation | Returns |
   |---|---|
-  | `/foundry-robotics:assess-robot-use-case` | `plan.v1` with four waves — assessment, digital proof of concept, physical proof of concept, rollout — each with an exit gate (REQ-CONS-IND-050) |
-  | `/foundry-robotics:review-robot-package [path]` | `review.v1` with `finding.v1` entries |
-  | `/foundry-robotics:gate-simulation [--scenarios <dir>]` | `check-result.v1` (REQ-CONS-IND-052) |
-  | `/foundry-robotics:review-firmware [path]` | `review.v1` with `finding.v1` entries |
+  | `/emberdoor-robotics:assess-robot-use-case` | `plan.v1` with four waves — assessment, digital proof of concept, physical proof of concept, rollout — each with an exit gate (REQ-CONS-IND-050) |
+  | `/emberdoor-robotics:review-robot-package [path]` | `review.v1` with `finding.v1` entries |
+  | `/emberdoor-robotics:gate-simulation [--scenarios <dir>]` | `check-result.v1` (REQ-CONS-IND-052) |
+  | `/emberdoor-robotics:review-firmware [path]` | `review.v1` with `finding.v1` entries |
 
 - **Acceptance criteria:**
-  - Given `/foundry-robotics:assess-robot-use-case` on a use case with no stated success measure, When it runs, Then the plan's first gate is open with the question and no later wave is marked ready.
+  - Given `/emberdoor-robotics:assess-robot-use-case` on a use case with no stated success measure, When it runs, Then the plan's first gate is open with the question and no later wave is marked ready.
 
-#### REQ-CONS-IND-047 · Configuration surface of `foundry-robotics`
+#### REQ-CONS-IND-047 · Configuration surface of `emberdoor-robotics`
 
 - **Kind / priority:** functional / could.
-- **Requirement:** Block `robotics` in `.foundry/config.json`: `simulation.command` (how the user runs scenarios), `simulation.scenarios` (directory), `simulation.resultGlob` (where results land), `hardwarePaths[]` (paths whose change requires a fresh simulation result), `staticAnalysis.command`. No default command is assumed; unset means the related check is `could-not-measure`.
+- **Requirement:** Block `robotics` in `.emberdoor/config.json`: `simulation.command` (how the user runs scenarios), `simulation.scenarios` (directory), `simulation.resultGlob` (where results land), `hardwarePaths[]` (paths whose change requires a fresh simulation result), `staticAnalysis.command`. No default command is assumed; unset means the related check is `could-not-measure`.
 - **Acceptance criteria:**
-  - Given `simulation.command` unset, When `/foundry-robotics:gate-simulation` runs, Then it exits 2 naming the key.
+  - Given `simulation.command` unset, When `/emberdoor-robotics:gate-simulation` runs, Then it exits 2 naming the key.
 
-#### REQ-CONS-IND-048 · How `foundry-robotics` communicates
+#### REQ-CONS-IND-048 · How `emberdoor-robotics` communicates
 
 - **Kind / priority:** functional / should.
-- **Requirement:** It receives `requirement.v1` (from `foundry-pmo`) and expected records (`evidence-index.v1` from `foundry-industry`); it hands `review.v1` and simulation `check-result.v1` to `foundry-industry` for the traces, interface `adr.v1` to `foundry-dev` (`integration-architect`, `protocol-engineer`), test scope to `foundry-quality` (`test-strategist`), build and release needs to `foundry-ops` (`pipeline-engineer`, `release-engineer`), and perception-model evaluation requests to `foundry-data` (`model-evaluator`).
+- **Requirement:** It receives `requirement.v1` (from `emberdoor-pmo`) and expected records (`evidence-index.v1` from `emberdoor-industry`); it hands `review.v1` and simulation `check-result.v1` to `emberdoor-industry` for the traces, interface `adr.v1` to `emberdoor-dev` (`integration-architect`, `protocol-engineer`), test scope to `emberdoor-quality` (`test-strategist`), build and release needs to `emberdoor-ops` (`pipeline-engineer`, `release-engineer`), and perception-model evaluation requests to `emberdoor-data` (`model-evaluator`).
 - **Acceptance criteria:**
-  - Given a simulation gate result, When the handoff to `foundry-industry` is written, Then it validates as `handoff.v2` and references the `check-result.v1` path.
+  - Given a simulation gate result, When the handoff to `emberdoor-industry` is written, Then it validates as `handoff.v2` and references the `check-result.v1` path.
 
-#### REQ-CONS-IND-049 · Usage signals for the `foundry-robotics` agents
+#### REQ-CONS-IND-049 · Usage signals for the `emberdoor-robotics` agents
 
 - **Kind / priority:** functional / must (if the plugin is built).
-- **Requirement:** As REQ-CONS-IND-029, in `plugins/foundry-robotics/data/role-usage.json`.
+- **Requirement:** As REQ-CONS-IND-029, in `plugins/emberdoor-robotics/data/role-usage.json`.
 - **Acceptance criteria:**
   - Given either agent file without a usage row, When the validator runs, Then it fails.
   - Given both rows present and both agents present, When it runs, Then it passes.
@@ -1352,16 +1352,16 @@ Later: lenses, glossary, pack authoring, init proposal, limits page, robotics en
 
 | Department | Plugin | Agents | Skills | Hooks registered | Kernel gates and checks it relies on | New contracts |
 |---|---|--:|--:|--:|---|---|
-| Industry practice and regulated-product assurance | `foundry-industry` (new) | 3 | 6 | 0 | write guard on record states (-008); `industry-claims` (-009, -018); `human-decision` (-010); protected-data read rule (-011) | `evidence-index.v1`; `pack.v3` (kernel) |
-| Robot and embedded software engineering | `foundry-robotics` (new) | 2 | 4 | 0 | `physical-actuation` rule class (-012); simulation gate check (-052) | none |
+| Industry practice and regulated-product assurance | `emberdoor-industry` (new) | 3 | 6 | 0 | write guard on record states (-008); `industry-claims` (-009, -018); `human-decision` (-010); protected-data read rule (-011) | `evidence-index.v1`; `pack.v3` (kernel) |
+| Robot and embedded software engineering | `emberdoor-robotics` (new) | 2 | 4 | 0 | `physical-actuation` rule class (-012); simulation gate check (-052) | none |
 | Twelve further industry packs | none (pack only) | 0 | 0 | 0 | the same kernel gates, with each pack's data | none |
 
-Five kernel mechanisms are added to `foundry-core` (one write-guard rule, one read rule, one
+Five kernel mechanisms are added to `emberdoor-core` (one write-guard rule, one read rule, one
 `guard-bash` rule class, two checks). They are counted here as gates, not as plugin hooks.
 
 ## 8. The first packs
 
-Record titles in this section are Foundry's own labels. They are not the names or the text of any
+Record titles in this section are Emberdoor's own labels. They are not the names or the text of any
 standard's deliverables; a pack maps each label to its references with a dated source
 (REQ-CONS-IND-013). Every list of records is a **proposal for the pack author to verify against
 the referenced texts** with a sector practitioner (Q12): the analyst read the texts cited in §4 and
@@ -1383,13 +1383,13 @@ no licensed standard.
 | `product.learning-component` | "Does the behaviour of a shipped component change with data after release, or is a trained model part of the product?" (engineering lead) | H18 |
 | `org.gxp-system` **(new fact proposed in REQ-CONS-IND-042)** | "Is this software used to create, change or keep records that a medicines or device regulator requires?" (quality owner of the organisation using it) | H22 |
 
-**Decisions Foundry never takes** (`decisions[]`): D1 intended purpose; D2 whether the software is
+**Decisions Emberdoor never takes** (`decisions[]`): D1 intended purpose; D2 whether the software is
 a device and its class; D3 the regulatory route per market; D4 acceptability of each residual
 risk; D5 release for use with patients; D6 adequacy of clinical evidence.
 
 **Records.** `obs` is `repoObservable`.
 
-| Id | Record (Foundry label) | Owner role | obs | Scale | References (§4.1) |
+| Id | Record (Emberdoor label) | Owner role | obs | Scale | References (§4.1) |
 |---|---|---|---|---|---|
 | H01 | Intended-purpose record (D1) | product owner | none → decision file | solo | MDR definition; MDCG software qualification guidance |
 | H02 | Qualification and class record (D2) | regulatory lead | none → decision file | solo | MDR classification rule for software; MDCG guidance |
@@ -1431,17 +1431,17 @@ risk; D5 release for use with patients; D6 adequacy of clinical evidence.
 | `business-case-analyst`, `cost-engineer` | external assessment, testing and professional review appear as cost lines with no price until the user supplies quotes |
 
 **What a personal project in health actually needs.** (a) A recorded answer to D1 before any
-feature work. Whether a given personal health project is a device is the question Foundry does not
+feature work. Whether a given personal health project is a device is the question Emberdoor does not
 answer: the person placing it on the market does, with a professional where it is not clear, and
 marketing copy can change the answer. (b) H16 and H17 from the first commit: no real patient data in the repository,
 and a stated provenance for every fixture. (c) If D1 is "yes" or unknown: the trace discipline of
 H05–H11 from the start, because it cannot be reconstructed later. (d) A professional — a
-regulatory consultant or a notified body, a privacy counsel — for D2, D3 and D6; Foundry's output
+regulatory consultant or a notified body, a privacy counsel — for D2, D3 and D6; Emberdoor's output
 is what that person reads first.
 
 #### REQ-CONS-IND-030 · The healthcare pack links the health-data law controls and adds fixture provenance
 
-- **Kind / priority:** functional / should. **tracesTo:** `plugins/foundry-legal/packs/eu.json`, `it.json`, `north-america.json` (`sector.health`); §4.1.
+- **Kind / priority:** functional / should. **tracesTo:** `plugins/emberdoor-legal/packs/eu.json`, `it.json`, `north-america.json` (`sector.health`); §4.1.
 - **Requirement:** The pack's `references[]` hold one `law` row per existing control keyed on `sector.health` or `data.health`. Record H17 has a check: each file under the user's fixture paths that a detector marks as health-like (a list of field names the user sets in `industry.healthcare.healthFieldNames`) has an entry in `fixtures-provenance.json` **(new, in the user's project)** stating `synthetic` or `de-identified` with the method and who recorded it.
 - **Acceptance criteria:**
   - Given a fixture file with a field `diagnosis` and no provenance entry, When the check runs, Then it exits 1 naming the file.
@@ -1449,7 +1449,7 @@ is what that person reads first.
 
 #### REQ-CONS-IND-031 · The exchange standard is recorded per regulatory context
 
-- **Kind / priority:** functional / could. **Requirement:** H19 holds, per market, the standard, the version the project implements, and the version the applicable rule names with its source and date. A mismatch is reported as a finding for the integration owner; no version is chosen by Foundry.
+- **Kind / priority:** functional / could. **Requirement:** H19 holds, per market, the standard, the version the project implements, and the version the applicable rule names with its source and date. A mismatch is reported as a finding for the integration owner; no version is chosen by Emberdoor.
 - **Acceptance criteria:**
   - Given a project declaring FHIR R5 for a US-certified context where the pack row cites Release 4.0.1 from 45 CFR § 170.215 (STD-ECFR-45-170), When the index is built, Then H19 is `present` with a finding that states both versions and both sources.
 
@@ -1462,7 +1462,7 @@ is what that person reads first.
 #### REQ-CONS-IND-033 · Interface conformance evidence comes from the user's validator, recorded as-is
 
 - **Kind / priority:** functional / could. **tracesTo:** AUTHORING.md §0 rule 5; ROADMAP §4.7 ("Not possible under zero dependencies").
-- **Requirement:** Foundry ships no health-message validator (zero runtime dependencies). `industry.healthcare.validatorCommand` names the user's tool; the check runs it over the configured examples and stores its output and exit code as H19 evidence. Unset means `could-not-measure`.
+- **Requirement:** Emberdoor ships no health-message validator (zero runtime dependencies). `industry.healthcare.validatorCommand` names the user's tool; the check runs it over the configured examples and stores its output and exit code as H19 evidence. Unset means `could-not-measure`.
 - **Acceptance criteria:**
   - Given the key unset, When the check runs, Then it exits 2 naming the key.
 
@@ -1470,7 +1470,7 @@ is what that person reads first.
 
 - **Kind / priority:** functional / must. **tracesTo:** STD-CELLAR-MDR; STD-EC-MDCG; REQ-CONS-IND-010.
 - **User story:** As a person about to release health-related software, I want to be stopped until I have recorded what it is intended for so that I do not ship a device by accident.
-- **Requirement:** With the pack loaded, the release skills (`plugins/foundry-ops/skills/release`, `plugins/foundry-oss/skills/version-bump`) run the `human-decision` check on D1 first. An open D1 stops the skill with the question text. A D1 of "no medical purpose" lets it continue and prints which user-facing files `industry-claims` scanned for medical-claim patterns.
+- **Requirement:** With the pack loaded, the release skills (`plugins/emberdoor-ops/skills/release`, `plugins/emberdoor-oss/skills/version-bump`) run the `human-decision` check on D1 first. An open D1 stops the skill with the question text. A D1 of "no medical purpose" lets it continue and prints which user-facing files `industry-claims` scanned for medical-claim patterns.
 - **Acceptance criteria:**
   - Given `product.medical-purpose: unknown` and no D1 record, When the release skill starts, Then it stops before any tag command and prints the D1 question.
   - Given D1 recorded as "no medical purpose" by a named person, and a README stating that the app "diagnoses" a condition, When the release skill starts, Then `industry-claims` exits 1 on that line and the skill stops, stating that the copy and the decision disagree.
@@ -1479,7 +1479,7 @@ is what that person reads first.
 #### REQ-CONS-IND-035 · The software-lifecycle records are indexed for every release
 
 - **Kind / priority:** functional / must.
-- **Requirement:** With `product.medical-purpose` true or unknown, records H04–H13 are evaluated by `/foundry-industry:index-evidence` for the commit range of the release, and the index is stored with the release record H10.
+- **Requirement:** With `product.medical-purpose` true or unknown, records H04–H13 are evaluated by `/emberdoor-industry:index-evidence` for the commit range of the release, and the index is stored with the release record H10.
 - **Acceptance criteria:**
   - Given a release range in which a requirement file changed and H11 has no entry for the range, When the index is built, Then H11 is `stale`.
   - Given a repository with no SBOM file and no configured SBOM command, When the index is built, Then H07 is `missing` and the row names `supply-chain-guardian` as the role that can produce it.
@@ -1488,7 +1488,7 @@ is what that person reads first.
 #### REQ-CONS-IND-036 · Each hazard links to a control and each control to a verification
 
 - **Kind / priority:** functional / must. **tracesTo:** FDA-RCS (ISO 14971, IEC TR 80002-1); BER-MED (risk analyses offered as a service).
-- **Requirement:** The risk file H08 is a structured file **(format proposed in the pack: one entry per hazard with `id`, `description`, `source`, `controls[]`, each control with `verifiedBy[]` test identifiers, and `residualDecision` pointing at a D4 record)**. `/foundry-industry:trace-hazards` checks: every hazard has at least one control or a D4 record accepting it without one; every control has at least one `verifiedBy` that resolves to an existing test; every `residualDecision` passes `human-decision`. It never adds, removes, ranks or accepts a hazard.
+- **Requirement:** The risk file H08 is a structured file **(format proposed in the pack: one entry per hazard with `id`, `description`, `source`, `controls[]`, each control with `verifiedBy[]` test identifiers, and `residualDecision` pointing at a D4 record)**. `/emberdoor-industry:trace-hazards` checks: every hazard has at least one control or a D4 record accepting it without one; every control has at least one `verifiedBy` that resolves to an existing test; every `residualDecision` passes `human-decision`. It never adds, removes, ranks or accepts a hazard.
 - **Acceptance criteria:**
   - Given a hazard with a control whose `verifiedBy` is empty, When the trace runs, Then exit class is 1 and the control is named.
   - Given a hazard list in which every link resolves and every D4 is signed, When the trace runs, Then exit class is 0 and the output states "links checked: N" and the REQ-CONS-IND-018 statement, with no wording about the adequacy of the list.
@@ -1496,8 +1496,8 @@ is what that person reads first.
 
 #### REQ-CONS-IND-037 · Requirement, design, test and release are linked by identifiers that a command checks
 
-- **Kind / priority:** functional / must. **tracesTo:** BER-MED, CYI-HLS ("traceable DHF"); `plugins/foundry-pmo/skills/write-requirements` step 7.
-- **Requirement:** `/foundry-industry:trace-lifecycle` checks, for the release range: each requirement identifier appears in at least one test name or tag; each test tagged with an identifier points at a requirement that exists; each requirement changed in the range has a design decision or an explicit "no design change" note; the release record lists the requirement identifiers it contains. Results are `check-result.v1` with the counts of gaps and of orphan tests.
+- **Kind / priority:** functional / must. **tracesTo:** BER-MED, CYI-HLS ("traceable DHF"); `plugins/emberdoor-pmo/skills/write-requirements` step 7.
+- **Requirement:** `/emberdoor-industry:trace-lifecycle` checks, for the release range: each requirement identifier appears in at least one test name or tag; each test tagged with an identifier points at a requirement that exists; each requirement changed in the range has a design decision or an explicit "no design change" note; the release record lists the requirement identifiers it contains. Results are `check-result.v1` with the counts of gaps and of orphan tests.
 - **Acceptance criteria:**
   - Given a requirement with no tagged test, When the trace runs, Then exit class is 1 and the gap count is 1.
   - Given a test tagged with an identifier that no requirement carries, When the trace runs, Then it is reported as an orphan test and exit class is 1.
@@ -1505,36 +1505,36 @@ is what that person reads first.
 
 #### REQ-CONS-IND-038 · A learning component has dated data, evaluation and change records
 
-- **Kind / priority:** functional / should. **tracesTo:** FDA-RCS (AAMI CR34971:2022); `plugins/foundry-data/skills/evaluate-model`.
+- **Kind / priority:** functional / should. **tracesTo:** FDA-RCS (AAMI CR34971:2022); `plugins/emberdoor-data/skills/evaluate-model`.
 - **Requirement:** With `product.learning-component` true, H18 requires: the dataset version identifier; an `evaluate-model` report for the released model version including per-subgroup results for the subgroups the user declared; a change record naming what changed since the previous released model. The index reports presence and dates only.
 - **Acceptance criteria:**
   - Given a released model file whose digest differs from the digest in the latest evaluation report, When the index is built, Then H18 is `stale`.
 
 #### REQ-CONS-IND-039 · Security lifecycle records are part of the release index
 
-- **Kind / priority:** functional / should. **tracesTo:** FDA-RCS (IEC 81001-5-1, AAMI TIR57, ISO/IEC 30111, ISO/IEC 29147); STD-EC-MDCG; `plugins/foundry-dev/skills/threat-model`, `plugins/foundry-oss/skills/security-advisory`.
+- **Kind / priority:** functional / should. **tracesTo:** FDA-RCS (IEC 81001-5-1, AAMI TIR57, ISO/IEC 30111, ISO/IEC 29147); STD-EC-MDCG; `plugins/emberdoor-dev/skills/threat-model`, `plugins/emberdoor-oss/skills/security-advisory`.
 - **Requirement:** H13 is `present` when a threat-model artefact newer than the last change to the paths it covers exists, a vulnerability-handling policy file exists (`SECURITY.md` or the configured path), and the SBOM of H07 belongs to the release digest.
 - **Acceptance criteria:**
   - Given a threat model older than the latest commit touching its declared paths, When the index is built, Then H13 is `stale` with both dates.
 
-#### REQ-CONS-IND-040 · A route's expected documents are listed from dated data, and Foundry authors none of the regulated ones
+#### REQ-CONS-IND-040 · A route's expected documents are listed from dated data, and Emberdoor authors none of the regulated ones
 
 - **Kind / priority:** functional / should. **tracesTo:** IQV-REG, DXC-LS, BER-MED, LTTS-MED.
-- **Requirement:** The pack's `routes[]` hold, per route a human may record in D3, the list of expected documents as labels with references, each row dated per REQ-CONS-IND-013 and marked `author: human` or `author: derivable`. For `derivable` rows (for example the component list, the trace report, the change record) Foundry may generate a draft marked "draft for professional review". For `author: human` rows (intended purpose, clinical evaluation, risk acceptability, declarations) Foundry creates no content, only the index row. No route ships until a practitioner has read its rows (Q12).
+- **Requirement:** The pack's `routes[]` hold, per route a human may record in D3, the list of expected documents as labels with references, each row dated per REQ-CONS-IND-013 and marked `author: human` or `author: derivable`. For `derivable` rows (for example the component list, the trace report, the change record) Emberdoor may generate a draft marked "draft for professional review". For `author: human` rows (intended purpose, clinical evaluation, risk acceptability, declarations) Emberdoor creates no content, only the index row. No route ships until a practitioner has read its rows (Q12).
 - **Acceptance criteria:**
   - Given a route row with `author: human`, When any skill is asked to draft that document, Then it declines, names the owner role and offers the template of headings only.
 
 #### REQ-CONS-IND-041 · Device quality-system records reuse the management-system core
 
 - **Kind / priority:** functional / could. **tracesTo:** ROADMAP M72; STD-ECFR-820.
-- **Requirement:** H24 adds no mechanism: it maps the pack's quality-system labels to the nine shared elements of M72 (`.foundry/ims/`) and lists what the device context adds as `records[]` rows. It depends on M72 and is `undetermined` until M72 ships.
+- **Requirement:** H24 adds no mechanism: it maps the pack's quality-system labels to the nine shared elements of M72 (`.emberdoor/ims/`) and lists what the device context adds as `records[]` rows. It depends on M72 and is `undetermined` until M72 ships.
 - **Acceptance criteria:**
   - Given M72 absent, When the index is built under `scale: sme`, Then H24 is `undetermined` with the reason "management-system core not installed".
 
 #### REQ-CONS-IND-042 · Validation evidence for a regulated computerised system is indexed
 
 - **Kind / priority:** functional / could. **tracesTo:** IQV-QUAL (CSV and CSA as a service); STD-ECFR-11; STD-EC-EUDRALEX4; STD-ISPE-GAMP5.
-- **Requirement:** A fact `org.gxp-system` **(new)** loads H22: user requirements, a risk assessment of the system's functions, test evidence per requirement, a release approval signed by a named person, and the record-integrity features the user declares (audit trail, access control, electronic signature) each linked to a test. Foundry reports presence and links; "validated" is a forbidden roll-up word (REQ-CONS-IND-009).
+- **Requirement:** A fact `org.gxp-system` **(new)** loads H22: user requirements, a risk assessment of the system's functions, test evidence per requirement, a release approval signed by a named person, and the record-integrity features the user declares (audit trail, access control, electronic signature) each linked to a test. Emberdoor reports presence and links; "validated" is a forbidden roll-up word (REQ-CONS-IND-009).
 - **Acceptance criteria:**
   - Given a release approval file with `approvedBy` equal to an agent name, When `human-decision` runs, Then it exits 1.
 
@@ -1554,14 +1554,14 @@ is what that person reads first.
 | `product.learning-component` | as §8.1 | B14; the machinery text's provisions on self-evolving behaviour are linked |
 | `product.aerial` | "Does it fly?" | B16: a `law` reference only |
 
-**Decisions Foundry never takes:** D1 intended use and foreseeable misuse; D2 whether the product
+**Decisions Emberdoor never takes:** D1 intended use and foreseeable misuse; D2 whether the product
 is machinery or a safety component in the legal sense, and the conformity route; D3 which functions
 are safety functions and their integrity targets; D4 acceptability of each residual risk; D5
 release to run near people; D6 any claim of conformity to a safety standard.
 
 **Records.**
 
-| Id | Record (Foundry label) | Owner role | obs | Scale | References (§4.2) |
+| Id | Record (Emberdoor label) | Owner role | obs | Scale | References (§4.2) |
 |---|---|---|---|---|---|
 | B01 | Use-case statement with a success measure the user wrote | product owner | partial | solo | — (BER-ROBO step 1) |
 | B02 | Operating-environment statement: space, people present, energy sources (D1) | risk owner | none → decision file | solo | machinery law; ISO 12100 as adopted in the US |
@@ -1597,19 +1597,19 @@ release to run near people; D6 any claim of conformity to a safety standard.
 **What a personal robotics project actually needs.** (a) Simulation before hardware, every time
 the control path changes (B07): it is the only gate a coding agent can enforce. (b) A written
 answer to "who is near it" (B02) and a physical way to stop it that does not depend on the software
-under development — Foundry can record that the user says one exists; it cannot check it. (c) The
+under development — Emberdoor can record that the user says one exists; it cannot check it. (c) The
 actuation prompt on every flash and every launch against hardware. (d) D2 recorded early, with a
 professional. The regulation text as published says in a recital that "A person who manufactures
 machinery or related products for his or her own use is considered as to be a manufacturer", and in
 its articles that a non-professional user who substantially modifies his or her machinery "for his
 or her own use, shall not be considered to be a manufacturer" (STD-CELLAR-MACH). What either
-sentence means for a particular bench project is not Foundry's to say. (e) B09–B11 from the first commit, because toolchain and parameter drift is
+sentence means for a particular bench project is not Emberdoor's to say. (e) B09–B11 from the first commit, because toolchain and parameter drift is
 the common untraceable cause of changed behaviour.
 
 #### REQ-CONS-IND-050 · A robot use case is assessed in four gated steps
 
 - **Kind / priority:** functional / should. **tracesTo:** BER-ROBO ("1. Robotics Assessment", "2. Digital Robotics PoC", "3. Physical Robotics PoC", "4. Rollout & Scaling").
-- **Requirement:** `/foundry-robotics:assess-robot-use-case` emits `plan.v1` with four waves. Gate 1: B01 has a success measure written by the user and B02 exists. Gate 2: B07 results exist for every scenario listed in B01. Gate 3: a B08 record signed by a named person exists and D5 is recorded. Gate 4: B13 and the index are `evidence-complete`. A later wave is never marked ready while an earlier gate is open.
+- **Requirement:** `/emberdoor-robotics:assess-robot-use-case` emits `plan.v1` with four waves. Gate 1: B01 has a success measure written by the user and B02 exists. Gate 2: B07 results exist for every scenario listed in B01. Gate 3: a B08 record signed by a named person exists and D5 is recorded. Gate 4: B13 and the index are `evidence-complete`. A later wave is never marked ready while an earlier gate is open.
 - **Acceptance criteria:**
   - Given B02 absent, When the plan is generated, Then wave 2 is not ready and the gate names B02.
   - Given all four gates satisfied in a fixture, When the plan is generated, Then every wave is ready and the plan carries the REQ-CONS-IND-018 statement.
@@ -1625,7 +1625,7 @@ the common untraceable cause of changed behaviour.
 
 - **Kind / priority:** functional / must. **tracesTo:** BER-ROBO steps 2–3; REQ-CONS-IND-012.
 - **User story:** As a person running a robot at home or in a workshop, I want hardware commands held back until the changed code has passed my simulation scenarios so that a regression shows up in simulation first.
-- **Requirement:** `/foundry-robotics:gate-simulation` runs `robotics.simulation.command` over `robotics.simulation.scenarios` and writes `check-result.v1` with the commit hash, the scenario count, passes and failures. When a command of class `physical-actuation` is attempted and files under `robotics.hardwarePaths` changed after the latest passing result, the actuation prompt states that no current simulation result exists and names the changed files. The user may still proceed; the action ledger records that choice. Passing simulation is reported as "scenarios passed: N of N at commit H", with no statement about behaviour on hardware.
+- **Requirement:** `/emberdoor-robotics:gate-simulation` runs `robotics.simulation.command` over `robotics.simulation.scenarios` and writes `check-result.v1` with the commit hash, the scenario count, passes and failures. When a command of class `physical-actuation` is attempted and files under `robotics.hardwarePaths` changed after the latest passing result, the actuation prompt states that no current simulation result exists and names the changed files. The user may still proceed; the action ledger records that choice. Passing simulation is reported as "scenarios passed: N of N at commit H", with no statement about behaviour on hardware.
 - **Acceptance criteria:**
   - Given a change under `hardwarePaths` after the last passing result, When a flashing command is attempted, Then the prompt names the changed files and the date of the last result.
   - Given a passing result at the current commit, When the same command is attempted, Then the prompt still appears (REQ-CONS-IND-012) and states "scenarios passed: N of N at commit H".
@@ -1634,7 +1634,7 @@ the common untraceable cause of changed behaviour.
 #### REQ-CONS-IND-053 · Safety functions are declared by a human and traced to verification
 
 - **Kind / priority:** functional / must. **tracesTo:** STD-CELLAR-MACH ("safety component … including software"); STD-IEC-62061; STD-IEC-61508-3; REQ-CONS-IND-010.
-- **Requirement:** B04–B05 use the hazard-file format of REQ-CONS-IND-036 with one more field per control: `safetyFunction: true|false` and, when true, a D3 record. `/foundry-industry:trace-hazards` then checks that each safety function has at least one requirement identifier and each of those a verification record; that code paths the user mapped to a safety function (`paths[]`) have a review record newer than their last change; and that no integrity target, performance level or response time appears in any file unless the same value is in a signed D3 record.
+- **Requirement:** B04–B05 use the hazard-file format of REQ-CONS-IND-036 with one more field per control: `safetyFunction: true|false` and, when true, a D3 record. `/emberdoor-industry:trace-hazards` then checks that each safety function has at least one requirement identifier and each of those a verification record; that code paths the user mapped to a safety function (`paths[]`) have a review record newer than their last change; and that no integrity target, performance level or response time appears in any file unless the same value is in a signed D3 record.
 - **Acceptance criteria:**
   - Given a requirement stating a stop-time number that is absent from every D3 record, When the trace runs, Then exit class is 1 and the finding says the value has no human decision behind it.
   - Given a safety function whose mapped path changed after its last review, When the trace runs, Then the link is `stale`.
@@ -1650,7 +1650,7 @@ the common untraceable cause of changed behaviour.
 #### REQ-CONS-IND-055 · The embedded profile records toolchain, configuration and tool findings
 
 - **Kind / priority:** functional / could. **tracesTo:** CAPE-BRAND; BER-MED; STD-MISRA.
-- **Requirement:** With `product.embedded-firmware` true, B10 and B11 are evaluated per release: the toolchain version read from the tool itself, the build configuration file digest, the artefact digest, and the static-analysis tool's finding counts by its own severity classes. Foundry states the tool's output; it makes no statement of conformity to a coding guideline.
+- **Requirement:** With `product.embedded-firmware` true, B10 and B11 are evaluated per release: the toolchain version read from the tool itself, the build configuration file digest, the artefact digest, and the static-analysis tool's finding counts by its own severity classes. Emberdoor states the tool's output; it makes no statement of conformity to a coding guideline.
 - **Acceptance criteria:**
   - Given two builds of one commit with different artefact digests, When the index is built, Then B10 carries a finding "build not reproducible: digests differ".
 
@@ -1699,7 +1699,7 @@ pack as `edition: unknown` with `searched[]`.
 
 Acceptance criterion shared by REQ-CONS-IND-060 to -071, checkable per pack:
 
-- Given the pack file, When `foundry packs lint` runs, Then it exits 0; every `law` row resolves
+- Given the pack file, When `emberdoor packs lint` runs, Then it exits 0; every `law` row resolves
   or is reported `unresolved`; every standards row carries the edition and source shown in §4 or
   `edition: unknown` with `searched[]`; the pack has zero `controls`; and its "Never" entries
   appear in `boundary.forbiddenClaims[]` or `decisions[]`.
@@ -1711,24 +1711,24 @@ Acceptance criterion shared by REQ-CONS-IND-060 to -071, checkable per pack:
 **Scenario A — one developer, a symptom-diary mobile app for EU users.**
 
 ```
-maintainer ──facts──▶ industry-profiler (foundry-industry)
+maintainer ──facts──▶ industry-profiler (emberdoor-industry)
                         │ sector.health=unknown→true (signed), product.medical-purpose=unknown
                         ▼
               D1 question ──▶ maintainer signs "no medical purpose: a diary, no advice"
                         │
    ┌────────────────────┼──────────────────────────────────────────────┐
    ▼                    ▼                                              ▼
-foundry-pmo        foundry-legal                                  foundry-growth
+emberdoor-pmo        emberdoor-legal                                  emberdoor-growth
 requirements-      privacy-engineer (lens: special category)      positioning-strategist
 analyst            compliance-engine: eu#sector.health controls   launch-strategist
 requirement.v1     compliance-check.v1                            copy ──▶ industry-claims
    │                    │                                              │  "helps diagnose" → exit 1
    ▼                    ▼                                              ▼
-foundry-dev ─adr.v1─▶ foundry-quality ─check-result.v1─▶ foundry-industry: index-evidence
+emberdoor-dev ─adr.v1─▶ emberdoor-quality ─check-result.v1─▶ emberdoor-industry: index-evidence
 (mobile, API)         test-plan                           H16, H17 present; H04–H15 not-applicable (D1)
    │                                                             │
    ▼                                                             ▼
-foundry-ops: release skill ── runs human-decision(D1) + industry-claims ── tag
+emberdoor-ops: release skill ── runs human-decision(D1) + industry-claims ── tag
                                                                  │
                                          copy later changed to a medical claim ⇒ signal: D1 re-opened
 ```
@@ -1743,26 +1743,26 @@ What crosses: `requirement.v1` (pmo → dev, industry), `compliance-check.v1` (l
 maintainers ─▶ industry-profiler: product.physical-actuation=true, users.near-machine=trained operators
                  │                         product.safety-function = unknown  ──▶ question to risk owner
                  ▼
-foundry-robotics: assess-robot-use-case ──plan.v1 (4 gates)──▶ foundry-pmo (roadmap, risk-manager)
+emberdoor-robotics: assess-robot-use-case ──plan.v1 (4 gates)──▶ emberdoor-pmo (roadmap, risk-manager)
                  │
    gate 1: B01 success measure, B02 environment (signed)
                  ▼
-foundry-pmo requirements-analyst ─requirement.v1─▶ robotics-engineer / embedded-engineer
+emberdoor-pmo requirements-analyst ─requirement.v1─▶ robotics-engineer / embedded-engineer
                  │   "stop within <value>" → no D3 record ⇒ trace-hazards exit 1 (REQ-053)
                  ▼
 risk owner signs D3 (which functions are safety functions, their targets) and D4
                  ▼
-robotics-engineer ─review.v1─▶ foundry-quality test-strategist (scenarios as tests)
+robotics-engineer ─review.v1─▶ emberdoor-quality test-strategist (scenarios as tests)
                  ▼
-gate-simulation ─check-result.v1─▶ foundry-industry product-assurance-engineer (trace-hazards, trace-lifecycle)
+gate-simulation ─check-result.v1─▶ emberdoor-industry product-assurance-engineer (trace-hazards, trace-lifecycle)
                  ▼
 flash / launch on hardware ⇒ guard-bash class physical-actuation ⇒ ASK (always)
-                 │            prompt: "scenarios passed 12 of 12 at <commit>; Foundry cannot observe the machine"
+                 │            prompt: "scenarios passed 12 of 12 at <commit>; Emberdoor cannot observe the machine"
                  ▼
-B08 physical test log, signed by the person present ──▶ evidence-index.v1 ──▶ foundry-ops release
+B08 physical test log, signed by the person present ──▶ evidence-index.v1 ──▶ emberdoor-ops release
                  │
-foundry-economics cost-engineer ◀── list of external services (assessment, safety components) with no price
-foundry-legal ◀── D2 (legal qualification) is open from the start; route rows undetermined until signed
+emberdoor-economics cost-engineer ◀── list of external services (assessment, safety components) with no price
+emberdoor-legal ◀── D2 (legal qualification) is open from the start; route rows undetermined until signed
 ```
 
 What crosses: `plan.v1`, `requirement.v1`, `review.v1`, `check-result.v1`, `risk.v1`,
@@ -1773,21 +1773,21 @@ aggregator. A pack with no department.**
 
 ```
 maintainer ─▶ profile: sector.finance=true, product.payments=false, org.financial-entity=false (signed)
-                 │   industry/financial-services loads; foundry-industry may be disabled:
+                 │   industry/financial-services loads; emberdoor-industry may be disabled:
                  │   the pack's law links, lenses and claim rules still reach the departments
    ┌─────────────┼───────────────────────────────┬──────────────────────────────┐
    ▼             ▼                               ▼                              ▼
-foundry-legal  foundry-dev                    foundry-economics             foundry-growth
+emberdoor-legal  emberdoor-dev                    emberdoor-economics             emberdoor-growth
 compliance-    security-architect (lens:      business-case-analyst         positioning-strategist
 engine         credentials of the aggregator; (provider fees as user-       copy ─▶ industry-claims:
 licensing-     no bank credentials stored)    supplied inputs; no rate      "we recommend investments"
-status D:      integration-architect          stated by Foundry)            → exit 1 (financial advice)
+status D:      integration-architect          stated by Emberdoor)            → exit 1 (financial advice)
 "needs a       adr.v1
 licence?" ─▶ the maintainer asks a lawyer; record signed
    │             │
    └──────┬──────┘
           ▼
-foundry-quality ─▶ foundry-ops release (human-decision on the licensing-status record)
+emberdoor-quality ─▶ emberdoor-ops release (human-decision on the licensing-status record)
 ```
 
 What crosses: `compliance-check.v1`, `adr.v1`, `risk.v1`, the claim rules. The scenario shows the
@@ -1798,12 +1798,12 @@ decision of §6: the industry changes what four departments know and may say, an
 This section is normative for everything above. Where a requirement and this section disagree,
 this section wins and the requirement is defective.
 
-### 9.1 What Foundry may do and what it must never claim
+### 9.1 What Emberdoor may do and what it must never claim
 
 "May" always means: prepare, check that a record exists and links resolve, organise evidence,
 draft a derivable document marked for a professional's review. It never means decide.
 
-| Regulated or professional activity | Foundry may | Foundry must never | Who decides | Enforced by |
+| Regulated or professional activity | Emberdoor may | Emberdoor must never | Who decides | Enforced by |
 |---|---|---|---|---|
 | Stating the intended purpose of health software | print the question; create the empty decision record; stop a release while it is open | propose, infer or pre-fill the intended purpose; treat silence as "no medical purpose" | the party placing the software on the market | REQ-CONS-IND-004, -010, -034 |
 | Deciding whether software is a medical device, and its class | list the texts that bear on the question with dated sources; index what each answer would require | say that a product is or is not a device; state or suggest a class; choose the answer that needs fewer records | a regulatory professional; ultimately the manufacturer and, where the route requires, a notified body or regulator | -010, -034, -040 |
@@ -1821,14 +1821,14 @@ draft a derivable document marked for a professional's review. It never means de
 | Verification on physical hardware | record who attested to a physical test, when, and what they say they saw | report a physical test as `present` or passed on its own authority | the person present | -007, -008 (`attested`) |
 | Flight, road vehicles, rail, grid, plant | keep registers; treat writes to such systems as the actuation class | operate, command or authorise | the licensed operator | §8.3 "Never" column; -012 |
 | Financial advice; whether an activity needs a licence | keep the licensing-status decision record; scan copy for advice claims | advise on investments, credit or insurance; say a licence is or is not needed; state a rate, threshold or limit | a licensed adviser; counsel | -009, -010, -061 |
-| Legal interpretation of any sector rule | link to legal-pack controls; hand candidates to `foundry-legal`, which itself records and does not rule | interpret the rule; state a clause, threshold, deadline or citation without a dated source | counsel | -003, -013 |
+| Legal interpretation of any sector rule | link to legal-pack controls; hand candidates to `emberdoor-legal`, which itself records and does not rule | interpret the rule; state a clause, threshold, deadline or citation without a dated source | counsel | -003, -013 |
 
 ### 9.2 Rules that hold in every industry
 
-1. **No verdict words.** Foundry's vocabulary for a record is the closed set of
+1. **No verdict words.** Emberdoor's vocabulary for a record is the closed set of
    REQ-CONS-IND-008; for a set of records, `evidence-complete` or `evidence-incomplete`. The
    words safe, validated, verified (of a product), compliant, conformant, certified, cleared,
-   approved, clinically valid, effective and acceptable (of a risk) are never Foundry's own
+   approved, clinically valid, effective and acceptable (of a risk) are never Emberdoor's own
    statement about the user's product.
 2. **`evidence-complete` is a statement about files.** It means every expected record is present,
    attested or not applicable under the recorded facts and scale. It says nothing about whether a
@@ -1841,32 +1841,32 @@ draft a derivable document marked for a professional's review. It never means de
    two sources disagree on one application date (machinery regulation), and a publisher's current
    version differs from the version a rule incorporates (FHIR). A pack records both with their
    sources. It never picks one silently.
-5. **Human decisions carry a human name.** An agent name, or no name, fails the check. Foundry
+5. **Human decisions carry a human name.** An agent name, or no name, fails the check. Emberdoor
    never signs, never fills a signature field and never suggests whose name to put.
 6. **No backdating.** A record created after the fact says so in its own text ("reconstructed on
-   <date> from the commit history"). Foundry does not produce a record that reads as if it had been
+   <date> from the commit history"). Emberdoor does not produce a record that reads as if it had been
    written at the time of the work.
-7. **Foundry is not a qualified or validated tool.** Lifecycle and functional-safety
+7. **Emberdoor is not a qualified or validated tool.** Lifecycle and functional-safety
    standards of the kind referenced in §4 are understood to contain provisions about the tools used
-   in development (`[UNVERIFIED]`: no licensed text was read for this document). Foundry makes no
+   in development (`[UNVERIFIED]`: no licensed text was read for this document). Emberdoor makes no
    claim under any of them. An
    agent's review is the output of a language model: it is not independent verification, it is
    not reproducible run to run, and a pack never counts an agent's review as the verification of a
    safety function or a clinical requirement. Whether and how such output may be used inside a
    regulated lifecycle is the manufacturer's decision, recorded as one (D-class decision).
-8. **Text of standards.** Packs carry designations, dated references and Foundry's own labels.
+8. **Text of standards.** Packs carry designations, dated references and Emberdoor's own labels.
    They obey the quotation limit (D20) and never reproduce a clause, table or definition. Checks
    that need a standard's text point at the user's licensed copy.
-9. **No regulatory optimisation.** Foundry does not advise how to word a product, a claim or an
+9. **No regulatory optimisation.** Emberdoor does not advise how to word a product, a claim or an
    intended purpose so that a rule does not apply. When copy and a recorded decision disagree, it
    reports the disagreement (REQ-CONS-IND-034) and stops.
 
 ### 9.3 Health and clinical data
 
 - No real patient record enters the model context. The rule is mechanical for declared paths
-  (REQ-CONS-IND-011) and a stated limit everywhere else: Foundry cannot recognise undeclared
+  (REQ-CONS-IND-011) and a stated limit everywhere else: Emberdoor cannot recognise undeclared
   patient data with certainty, and says so on the limits page.
-- Fixtures are synthetic or de-identified by a recorded method (H17). Foundry does not perform
+- Fixtures are synthetic or de-identified by a recorded method (H17). Emberdoor does not perform
   de-identification and does not state that a dataset is de-identified; it records who says so and
   by which method.
 - Nothing in a pack causes health data to leave the machine. Any connector use follows the kernel's
@@ -1875,13 +1875,13 @@ draft a derivable document marked for a professional's review. It never means de
 ### 9.4 Physical systems
 
 - No hook can gate a physical action (ROADMAP §9 records the same limit for physical security
-  testing). The actuation class gates the *command*, on the machine where Foundry runs, and
+  testing). The actuation class gates the *command*, on the machine where Emberdoor runs, and
   nothing else: not a button, not another terminal, not a scheduled job, not a robot already
   running.
-- Foundry cannot tell a simulator from a machine. The prompt therefore appears for both unless a
+- Emberdoor cannot tell a simulator from a machine. The prompt therefore appears for both unless a
   named human has recorded that the project has no physical actuation.
 - A stop that does not depend on the software under development is the user's responsibility.
-  Foundry can record that the user states one exists (B02). It cannot test it.
+  Emberdoor can record that the user states one exists (B02). It cannot test it.
 - The pattern list of actuation commands is incomplete by nature. A command not on the list is not
   thereby safe, and the limits page says so.
 
@@ -1898,7 +1898,7 @@ proprietary platforms and data assets; and staffed operations.
 | What a global firm sells under an industry name | For one person or a small team | Why |
 |---|---|---|
 | An industry practice with partners, sector heads and segment teams (§2.1) | no. One profile file of facts and one pack | the practice exists to sell and staff programmes; a personal project needs the knowledge, not the organisation |
-| Regulatory affairs, quality and safety as services (LS-03, LS-04, LS-13, LS-14) | partly. The evidence discipline — identifiers, traces, signed decisions — is useful from the first commit and is what Foundry provides. The professional judgement is bought from a consultant when the project reaches a market | records cannot be reconstructed honestly afterwards (§9.2 rule 6) |
+| Regulatory affairs, quality and safety as services (LS-03, LS-04, LS-13, LS-14) | partly. The evidence discipline — identifiers, traces, signed decisions — is useful from the first commit and is what Emberdoor provides. The professional judgement is bought from a consultant when the project reaches a market | records cannot be reconstructed honestly afterwards (§9.2 rule 6) |
 | Medical-device and health software engineering (LS-11, LS-16, HC-11) | yes, as software work with the healthcare pack loaded; with a professional for D2, D3 and D6 | the software is ordinary; the decisions are not |
 | Hardware, laboratories, accredited testing (LS-10, LS-12, MR-18) | no | physical facilities |
 | Robot software, simulation, use-case assessment (MR-04 to MR-07, MR-17) | yes. The four-step assessment (BER-ROBO) scales down to a bench: use case, simulation, a signed physical test, then use | simulation is cheap; the actuation prompt costs one keypress |
@@ -1907,7 +1907,7 @@ proprietary platforms and data assets; and staffed operations.
 | Bank, insurer and market-infrastructure platforms (FS-01, FS-04 to FS-07) | no. A personal fintech works through a licensed provider (REQ-CONS-IND-061) | licences |
 | Sector security and resilience programmes (FS-08, MR-11, EU-04) | partly: the law links that already exist by `sector.*` fact, and the generic security assets | the sector law applies by size and role; the legal pack's predicates decide |
 | Public-sector, defence, grid, network, rail, aviation programmes | no, except civic-tech and tools at the edge (accessibility report, data registers) | authorisation, clearance, operation of infrastructure |
-| Proprietary accelerators and platforms (XI-01) | no | not Foundry's to reproduce (AUTHORING §0 rule 2) |
+| Proprietary accelerators and platforms (XI-01) | no | not Emberdoor's to reproduce (AUTHORING §0 rule 2) |
 
 Records shown under `scale: solo`, counted from the tables of §8.1 and §8.2 (command in §12):
 healthcare 18 of 24; robotics 15 of 17.
@@ -1936,20 +1936,20 @@ healthcare 18 of 24; robotics 15 of 17.
 |---|---|---|
 | Q1 | PwC, McKinsey, Infosys and TCS refused automated retrieval (HTTP 403 or no response). Should their industry pages be read by a person in a browser and added, or is the 24-firm base accepted for this slice? | §1.2 completeness |
 | Q2 | ROADMAP §9 defers sector-specific standards and regulated-domain reviewers until a real user asks, and D24 defers Phases 2–5; the brief says construction starts now for all service lines and names healthcare and robotics. Which holds for this slice: build the mechanism (§7.A) now and the two deep packs, or record the requirements and wait for the Track V gate? | everything in §7–§8 |
-| Q3 | Plugin names and hosting: `foundry-industry` and `foundry-robotics` as two new plugins; or the assurance roles inside the planned `foundry-standards`; or robot and embedded roles inside `foundry-dev` despite the owner test? | REQ-CONS-IND-020, -043 |
+| Q3 | Plugin names and hosting: `emberdoor-industry` and `emberdoor-robotics` as two new plugins; or the assurance roles inside the planned `emberdoor-standards`; or robot and embedded roles inside `emberdoor-dev` despite the owner test? | REQ-CONS-IND-020, -043 |
 | Q4 | One `pack.v3` for both the industry kind and the stack kind of M104, or two versions? | REQ-CONS-IND-002 |
-| Q5 | May the profile file gain a `provenance` block (who decided each fact, when), or should decisions live only under `.foundry/industry/decisions/`? | REQ-CONS-IND-004 |
+| Q5 | May the profile file gain a `provenance` block (who decided each fact, when), or should decisions live only under `.emberdoor/industry/decisions/`? | REQ-CONS-IND-004 |
 | Q6 | Promotion rules for medicines and devices are in no pack. Is a legal pack for them wanted before any marketing or sales asset is used in a life-sciences project? | LS-08 |
 | Q7 | The machinery regulation's application date reads 14 January 2027 in the text as published and 20 January 2027 on the Commission's page. Who reads the corrigendum or amending act and records the source: `evidence-verifier` under M62, or this slice's pack author? | REQ-CONS-IND-056 |
 | Q8 | What is the size limit of a role lens, in tokens? | REQ-CONS-IND-005, -028 |
-| Q9 | Is pack linting a new subcommand `foundry packs lint`, or an extension of the validation `validate-assets.mjs` already runs? | REQ-CONS-IND-015 |
+| Q9 | Is pack linting a new subcommand `emberdoor packs lint`, or an extension of the validation `validate-assets.mjs` already runs? | REQ-CONS-IND-015 |
 | Q10 | What window and what count retire an unused agent (the document proposes two consecutive 90-day windows with zero dispatches; the numbers are the maintainer's to set)? | REQ-CONS-IND-021, -029 |
 | Q11 | Should a release tag with no trace run, in a project with medical-purpose or safety-function facts, block the release or only be reported? | REQ-CONS-IND-023 |
 | Q12 | Which sector practitioner reviews the record lists and route rows of §8.1 and §8.2 before a pack ships (the roadmap itself says each sector "needs a sector practitioner")? | REQ-CONS-IND-040, -056; all of §8 |
 | Q13 | The `must` share is controlled by count because no effort estimate exists. Does the maintainer accept the count as the proxy, or should `backlog-manager` estimate before priorities are fixed? | priorities |
 | Q14 | The industry list has fourteen entries drawn from the brief (§3.1–§3.12). Is that the closed list, or should technology, chemicals and private equity (present in the firms' taxonomies, §2.1) be added? | REQ-CONS-IND-017 |
 | Q15 | Should `freshnessDays` have a default, or stay unset so that freshness is event-based only? | REQ-CONS-IND-007, -028 |
-| Q16 | This design adds public surface: a tracked directory `.foundry/industry/` in the user's project, two configuration blocks (`industry`, `robotics`), new profile facts, and a kernel rule on `Read`. Does the maintainer accept each, as D19 accepted `.foundry/ims/`? | REQ-CONS-IND-001, -010, -011, -028, -047 |
+| Q16 | This design adds public surface: a tracked directory `.emberdoor/industry/` in the user's project, two configuration blocks (`industry`, `robotics`), new profile facts, and a kernel rule on `Read`. Does the maintainer accept each, as D19 accepted `.emberdoor/ims/`? | REQ-CONS-IND-001, -010, -011, -028, -047 |
 
 ### 11.3 Rejection list — intents that did not become requirements
 
@@ -1977,7 +1977,7 @@ All run on 2026-12-08 in the worktree `.claude/worktrees/cons-industries`.
 | Requirements by priority | `grep -c 'Kind / priority:.*/ <p>'`, outline rows counted as `could` | must 25 · should 20 · could 25 (must share 36 % of 70) |
 | Requirements by kind | the same on the kind word | functional 68 · constraint 1 · non-functional 1 |
 | Standards named on firm pages (§2.3 item 4) | a case-insensitive `grep -oE` for the designations over the extracted text of every firm page retrieved, link text included | as listed in §2.3; matches of one four-letter automotive integrity term inside ordinary words were discarded as false positives |
-| Legal-pack controls whose predicate names an industry fact | a Node one-liner over `plugins/foundry-legal/packs/*.json` printing `controlId`, `instrument` and the facts in `appliesWhen` | 14 controls, listed in §5.2 |
+| Legal-pack controls whose predicate names an industry fact | a Node one-liner over `plugins/emberdoor-legal/packs/*.json` printing `controlId`, `instrument` and the facts in `appliesWhen` | 14 controls, listed in §5.2 |
 | Records at `solo` scale | count of rows with `solo` in the Scale column of §8.1 and §8.2 | healthcare 18 of 24; robotics 15 of 17 |
 | Blocked-word scan over §7 and §8 | the `write-requirements` step 5 pattern | 0 hits |
 | Tests tagged with a requirement of this document | `grep -rEo 'REQ-CONS-IND-[0-9]{3}' --include='*.test.*' --include='*.spec.*' plugins scripts evals` | 0 |

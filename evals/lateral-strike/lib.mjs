@@ -5,7 +5,7 @@
  */
 import crypto from 'node:crypto';
 import { BEGIN, END, renderBlock } from '../../scripts/lib/lateral-card.mjs';
-import { parseStrikeLine } from '../../plugins/foundry-core/lib/strike.mjs';
+import { parseStrikeLine } from '../../plugins/emberdoor-core/lib/strike.mjs';
 
 export const ARMS = Object.freeze({
   C0: 'current agent, block removed (baseline)',
@@ -13,8 +13,8 @@ export const ARMS = Object.freeze({
   C2: 'C1 plus a strike.v1 record required',
   C3: 'one-line pointer instead of the block, switched on',
 });
-export const MARKER = 'Foundry lateral: on';
-export const POINTER = '**Method:** apply foundry-core `references/lateral-strike.md` ("Scan wide, strike narrow"): skip only if the task is clear, and end with a `STRIKE:` line.';
+export const MARKER = 'Emberdoor lateral: on';
+export const POINTER = '**Method:** apply emberdoor-core `references/lateral-strike.md` ("Scan wide, strike narrow"): skip only if the task is clear, and end with a `STRIKE:` line.';
 export const HELDOUT_FRACTION = 0.3;
 
 /** Deterministic split by cluster: every item of one cluster lands on the same side. */

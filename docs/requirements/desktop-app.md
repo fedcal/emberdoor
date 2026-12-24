@@ -1,6 +1,6 @@
 # Requirements: the desktop app (REQ-DESK, 2026-12-24)
 
-What Foundry Desktop must do. The architecture is [ADR-0010](../adr/0010-build-the-desktop-app-with-electron.md),
+What Emberdoor Desktop must do. The architecture is [ADR-0010](../adr/0010-build-the-desktop-app-with-electron.md),
 **proposed**. The slices are in [`desktop-app-milestones.md`](desktop-app-milestones.md); `DA-1` to
 `DA-6` are placeholders until the roadmap's owner assigns numbers.
 
@@ -10,8 +10,8 @@ The maintainer, 2026-12-24, relayed by the coordinator:
 
 1. An app for several systems in which a person configures a project, its tools, environments and
    approvers, then sees and approves the delivery.
-2. Foundry provides only the integration. The costs are borne by whoever uses the software.
-3. The app must show how to integrate Foundry with the person's platforms.
+2. Emberdoor provides only the integration. The costs are borne by whoever uses the software.
+3. The app must show how to integrate Emberdoor with the person's platforms.
 
 ## Counts
 
@@ -25,8 +25,8 @@ The maintainer, 2026-12-24, relayed by the coordinator:
 | Until the delivery cycle defines its file, the configuration is kept by the app, outside the project | architect |
 | The recorded person is the account of the computer, and the app says that it cannot verify it | architect |
 | "Connected" is shown only after a check; a value entered by a person is not a check | architect |
-| The colour comes from the documentation site's accent, `#a8481c`, with Foundry's palette tool | architect |
-| The name "Foundry Desktop" | coordinator's brief; "foundry" is crowded (fact-0031) |
+| The colour comes from the documentation site's accent, `#a8481c`, with Emberdoor's palette tool | architect |
+| The name "Emberdoor Desktop" | coordinator's brief; "emberdoor" is crowded (fact-0031) |
 
 ## Not in scope
 
@@ -48,12 +48,12 @@ As a project lead, I want to choose a folder so that the app works on my project
 
 Priority: must · Slice: DA-1 · State: built
 
-As a person who opened the app from an icon, I want it to find Claude Code, Foundry and Node.js so that I need no terminal.
+As a person who opened the app from an icon, I want it to find Claude Code, Emberdoor and Node.js so that I need no terminal.
 
 - **Given** Claude Code is on the PATH of the login shell only, **when** the app looks, **then** it is found, with its version.
 - **Given** a program hangs or gives no version, **when** the app looks, **then** the state is "not known", never "found".
 
-### REQ-DESK-003 · The checks of `foundry doctor` are shown
+### REQ-DESK-003 · The checks of `emberdoor doctor` are shown
 
 Priority: must · Slice: DA-1 · State: built
 
@@ -122,7 +122,7 @@ Priority: must · Slice: DA-1 · State: built
 
 As a person without Claude Code, I want to configure and to see what waits.
 
-- **Given** no Claude Code, Foundry or Node.js, **when** the app is used, **then** configuration and approvals work, and the page says what is missing and what to do.
+- **Given** no Claude Code, Emberdoor or Node.js, **when** the app is used, **then** configuration and approvals work, and the page says what is missing and what to do.
 
 ### REQ-DESK-011 · Every text is in English and Italian
 
@@ -144,13 +144,13 @@ As a person who uses a keyboard, a zoom or a screen reader, I want to do everyth
 - **Given** a window 320 pixels wide, **when** each view is shown, **then** nothing is cut off sideways.
 - **Given** a person with a screen reader, **when** they do the same tasks, **then** the result is written down (**not done**).
 
-### REQ-DESK-013 · `foundry doctor` has a `--json` output
+### REQ-DESK-013 · `emberdoor doctor` has a `--json` output
 
 Priority: must · Slice: DA-3 · State: planned
 
 As the app, I want a stable format so that I read no prose. This is a change of the kernel's command line, not of the app.
 
-- **Given** `foundry doctor --json`, **when** it runs, **then** it prints each check with its id, state and detail, and the exit code is the same as without it.
+- **Given** `emberdoor doctor --json`, **when** it runs, **then** it prints each check with its id, state and detail, and the exit code is the same as without it.
 
 ### REQ-DESK-014 · The window is locked down
 
@@ -212,13 +212,13 @@ As a Claude Code user, I want it opened in my project with my own sign-in.
 
 ### REQ-DESK-021 · The Connect view lists the platforms with their state
 
-Priority: must · Slice: DA-2 · State: built; the app can check only Foundry
+Priority: must · Slice: DA-2 · State: built; the app can check only Emberdoor
 
 As a project lead, I want to see what is connected.
 
 - **Given** a platform, **when** it is listed, **then** its state is "not connected", "connected" or "could not be checked".
 - **Given** a platform the app cannot ask, **when** it is listed, **then** the state is never "connected", and the reason is given.
-- **Given** the Foundry plugin installed, **when** its checks failed or were not run in this project, **then** the state is not "connected".
+- **Given** the Emberdoor plugin installed, **when** its checks failed or were not run in this project, **then** the state is not "connected".
 
 ### REQ-DESK-022 · Each platform has a complete guide
 
@@ -227,7 +227,7 @@ Priority: must · Slice: DA-2 · State: built, read from the shared file when it
 As a project lead, I want to connect a platform without searching elsewhere.
 
 - **Given** a platform, **when** its guide is opened, **then** it has the steps, the least permissions, how to check, how to disconnect, what needs a paid plan and what is not available yet.
-- **Given** the list, **when** it is shown, **then** the first guide is how to add Foundry to an existing project.
+- **Given** the list, **when** it is shown, **then** the first guide is how to add Emberdoor to an existing project.
 
 ### REQ-DESK-023 · The guides have one source
 
@@ -268,7 +268,7 @@ Priority: must · Slice: DA-3 · State: planned
 
 As a team, we want one configuration, in the repository.
 
-- **Given** the tenant file that the delivery cycle defines, **when** the app saves a change, **then** it writes that file, shows the difference first, and `foundry delivery check` accepts it.
+- **Given** the tenant file that the delivery cycle defines, **when** the app saves a change, **then** it writes that file, shows the difference first, and `emberdoor delivery check` accepts it.
 - **Given** a configuration kept by the app until then, **when** the file exists, **then** the app offers to move it, and keeps no second copy.
 
 ### REQ-DESK-028 · The cycle shown is the real one
@@ -294,7 +294,7 @@ Priority: could · Slice: DA-6 · State: planned
 
 As a developer, I want to see which agents work.
 
-- **Given** the events of `foundry-office`, **when** the app shows them, **then** it reads them with the same reader, and writes no second stream.
+- **Given** the events of `emberdoor-office`, **when** the app shows them, **then** it reads them with the same reader, and writes no second stream.
 
 ### REQ-DESK-031 · The macOS app is signed and notarised
 

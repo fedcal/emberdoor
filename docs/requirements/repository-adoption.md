@@ -10,7 +10,7 @@ The maintainer's words, 2026-12-17, with a translation:
 
 1. "Inoltre mi sono reso conto che se c'è una documentazione esistente con un altro formato deve
    provvedere a formattare anche l'altra documentazione, il plugin deve anche leggere tutto il
-   contesto del repo e tutto": when documentation already exists in another format, Foundry must
+   contesto del repo e tutto": when documentation already exists in another format, Emberdoor must
    format that documentation too, and the plugin must read the whole context of the repository
    (**D100**).
 2. "Oltre al contesto della documentaizone deve vedere il codice, gli env, la storia di git
@@ -26,7 +26,7 @@ None of these was said by the maintainer. Each is a question in `ROADMAP.md` §7
 | Assumption | Whose | Question |
 |---|---|---|
 | "Another format" covers a different markup (reStructuredText, AsciiDoc, HTML, Org, wiki exports) **and** a different structure or style (headings, front matter, file names, directory layout) | coordinator | Q156 |
-| The project's own declared or dominant convention wins over Foundry's format | coordinator | Q157 |
+| The project's own declared or dominant convention wins over Emberdoor's format | coordinator | Q157 |
 | "Read the whole context" means every file is scanned by a program, and a model then reads a bounded part, with the coverage reported | coordinator | Q158 |
 | Environment values are never read into a model, printed, logged or stored; git history output is redacted | coordinator, as a constraint | Q159 |
 
@@ -34,7 +34,7 @@ None of these was said by the maintainer. Each is a question in `ROADMAP.md` §7
 
 | Term | Meaning |
 |---|---|
-| inventory | the machine-readable record `foundry inventory build` writes: one entry for each file, plus the facts found in them |
+| inventory | the machine-readable record `emberdoor inventory build` writes: one entry for each file, plus the facts found in them |
 | scanned | a program read the bytes of the file |
 | read | the file was given to a model |
 | document | a file written for people to read, in any markup; source code comments and generated reference pages are not documents |
@@ -68,10 +68,10 @@ says whether it is met, is the maintainer.
 
 Kind: functional · Priority: must · Milestone: M137
 
-As a developer who installs Foundry in an existing repository, I want each file to appear once in
+As a developer who installs Emberdoor in an existing repository, I want each file to appear once in
 the inventory so that I know nothing was passed over in silence.
 
-- **Given** a git fixture with tracked, untracked and ignored files, **when** `foundry inventory build` runs, **then** the number of entries equals the number of paths `git ls-files --cached --others --exclude-standard` prints plus the number of ignored environment files, and each entry has one state (`scanned` or `skipped`), and a skip carries one reason from a closed list.
+- **Given** a git fixture with tracked, untracked and ignored files, **when** `emberdoor inventory build` runs, **then** the number of entries equals the number of paths `git ls-files --cached --others --exclude-standard` prints plus the number of ignored environment files, and each entry has one state (`scanned` or `skipped`), and a skip carries one reason from a closed list.
 - **Given** an ignored directory with many files, **when** the build runs, **then** it is one line in a separate list of ignored paths, as git prints it when asked for directories, and it is not an entry.
 - **Given** a file the process may not read, **when** the build runs, **then** it exits 2, names the file, and still writes the other entries.
 - **Given** a directory with no git repository, **when** the build runs, **then** the file system is walked instead and everything that needs git is reported as `not measured`.
@@ -127,8 +127,8 @@ As an agent that starts a task, I want the inventory instead of a new search so 
 found once.
 
 - **Given** a fresh inventory, **when** `context-broker` prepares a briefing, **then** it names the inventory as the path it took, and it works as it does today when there is none.
-- **Given** a file changed after the build, **when** `foundry inventory status` runs, **then** it exits 1 and names the changed path; with no inventory it exits 2; with a fresh one, 0.
-- **Given** `foundry-init` in a repository that already has files, **when** it finishes, **then** the inventory exists and the facts it seeded cite entries of it.
+- **Given** a file changed after the build, **when** `emberdoor inventory status` runs, **then** it exits 1 and names the changed path; with no inventory it exits 2; with a fresh one, 0.
+- **Given** `emberdoor-init` in a repository that already has files, **when** it finishes, **then** the inventory exists and the facts it seeded cite entries of it.
 
 ## M137: the documentation
 
@@ -151,8 +151,8 @@ As a maintainer, I want to know which format was chosen and why so that I can ch
 
 The rule, for each scope (a directory that a documentation tool declares as its source, and the rest
 of the repository) and for each dimension (markup, heading style): (1) the project's setting for
-Foundry; (2) a declaration in a documentation tool's configuration; (3) the value that **more than
-half** of the in-scope documents share; (4) Foundry's format: Markdown in UTF-8, `.md`, headings
+Emberdoor; (2) a declaration in a documentation tool's configuration; (3) the value that **more than
+half** of the in-scope documents share; (4) Emberdoor's format: Markdown in UTF-8, `.md`, headings
 written with `#`.
 
 - **Given** four fixtures, one decided by each step, **when** the plan is made, **then** it prints the target, the number of the step that decided and its evidence.
@@ -287,7 +287,7 @@ Kind: functional · Priority: should · Milestone: M138
 As a maintainer, I want to know which pages to distrust so that I review those first.
 
 - **Given** a document that names a path, and commits that changed the path after the document's last change, **when** the report runs, **then** the document is listed with both commits and the count of changes since.
-- **Given** a conversion commit made by Foundry, **when** the report runs, **then** that commit does not make a document look recently reviewed.
+- **Given** a conversion commit made by Emberdoor, **when** the report runs, **then** that commit does not make a document look recently reviewed.
 
 ### REQ-ADOPT-021 · AsciiDoc, HTML, Org and MediaWiki documents are converted
 
@@ -322,10 +322,10 @@ As a maintainer, I want the structure made uniform as well as the markup.
 
 Kind: functional · Priority: should · Milestone: M138
 
-As a maintainer whose documentation is not Markdown, I want Foundry's documents in my format so that
-Foundry does not create a second one.
+As a maintainer whose documentation is not Markdown, I want Emberdoor's documents in my format so that
+Emberdoor does not create a second one.
 
-- **Given** a scope whose target is reStructuredText, **when** a Foundry skill writes a document there, **then** the file is reStructuredText, and converting it back passes REQ-ADOPT-010.
+- **Given** a scope whose target is reStructuredText, **when** an Emberdoor skill writes a document there, **then** the file is reStructuredText, and converting it back passes REQ-ADOPT-010.
 
 ### REQ-ADOPT-025 · The cost of a build on large repositories is measured and published
 
