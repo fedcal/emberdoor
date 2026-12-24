@@ -13,7 +13,7 @@ import { coverage, finished, firedAssets, inventory, loadCases, matchAssets, pla
 
 const RUN = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'evals', 'activation', 'run.mjs');
 // Frozen: a changed case is cases.v2.jsonl, or two runs cannot be compared.
-const CASES_SHA256 = 'f7a42fd6f1b208c27dd756806bc934b7e5eb236a033163c1d5c61e6d9ae44188';
+const CASES_SHA256 = 'fadc808862b4fa97cfc557c039241511e669ffe4d8d3a6d9409eabcf5f4bc1c7';
 const cases = loadCases(CASES);
 const temps = [];
 after(() => temps.forEach((d) => fs.rmSync(d, { recursive: true, force: true })));

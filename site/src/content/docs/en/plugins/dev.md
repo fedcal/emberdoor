@@ -6,7 +6,7 @@ sidebar:
 last_reviewed: "2026-12-08"
 ---
 
-`foundry-dev` is for engineers who make or review design decisions and then implement them: component boundaries, API contracts, schema changes, authentication, threat models, Angular and Spring Boot code. It ships 19 agents and 19 skills. It assumes Angular on the frontend and Spring Boot 3 with PostgreSQL on the backend; the architecture, security, identity and API agents, the palette and the visual styles carry no stack assumption.
+`foundry-dev` is for engineers who make or review design decisions and then implement them: component boundaries, API contracts, schema changes, authentication, threat models, Angular and Spring Boot code. It ships 19 agents and 21 skills. It assumes Angular on the frontend and Spring Boot 3 with PostgreSQL on the backend; the architecture, security, identity and API agents, the palette and the visual styles carry no stack assumption.
 
 ## Enable it
 
@@ -103,11 +103,13 @@ Each rule below separates an agent from its closest neighbour.
 | `api-deprecation` | `/foundry-dev:api-deprecation <endpoint \| field \| version> [--phase mark\|announce\|measure\|sunset\|remove]` | `/foundry-dev:api-deprecation "GET /v1/orders" --phase announce` |
 | `apply-visual-style` | `/foundry-dev:apply-visual-style [style \| --check styles.css]` | `/foundry-dev:apply-visual-style glassmorphism` |
 | `audit-accessibility` | `/foundry-dev:audit-accessibility <url-or-route> [--pages routes.txt] [--level AA] [--out .foundry/blackboard/<wave>]` | `/foundry-dev:audit-accessibility /checkout --level AA` |
+| `choose-pattern` | `/foundry-dev:choose-pattern [the problem, or the pattern someone proposed]` | `/foundry-dev:choose-pattern "every new carrier means editing one 300-line function"` |
 | `decompose-service` | `/foundry-dev:decompose-service <candidate-module> [--since 12.months]` | `/foundry-dev:decompose-service src/billing --since 12.months` |
 | `design-api-contract` | `/foundry-dev:design-api-contract [http\|async] <service-name> [--from contracts/<file>]` | `/foundry-dev:design-api-contract http orders-service --from contracts/orders.yaml` |
 | `design-palette` | `/foundry-dev:design-palette [--seed '#rrggbb'] [--check tokens.css] [--state error=#rrggbb]` | `/foundry-dev:design-palette --seed '#0b5fff'` |
 | `design-tokens` | `/foundry-dev:design-tokens [--audit \| --establish \| --refactor] [--themes light,dark,hc] [--src src/]` | `/foundry-dev:design-tokens --audit --themes light,dark --src src/` |
 | `evolve-schema` | `/foundry-dev:evolve-schema <contract-file> [--change "<what you want to change>"]` | `/foundry-dev:evolve-schema contracts/orders.yaml --change "add an optional currency field to Order"` |
+| `find-existing-code` | `/foundry-dev:find-existing-code [what the code should do \| --copies]` | `/foundry-dev:find-existing-code format a date for display` |
 | `harden-headers` | `/foundry-dev:harden-headers <app path or URL> [--audit] [--rollout]` | `/foundry-dev:harden-headers https://staging.example.com --audit` |
 | `optimise-query` | `/foundry-dev:optimise-query <endpoint \| query file \| test name> [--target-ms <n>]` | `/foundry-dev:optimise-query GET /orders --target-ms 200` |
 | `python-service` | `/foundry-dev:python-service [service-name] [--review]` | `/foundry-dev:python-service invoice-api --review` |
@@ -125,11 +127,13 @@ Each rule below separates an agent from its closest neighbour.
 | `api-deprecation` | Use when an endpoint, field, parameter, status code or whole API version must be withdrawn. | adr.v1 -> plan.v1 + headers + telemetry |
 | `apply-visual-style` | Use when someone asks for frosted glass, blur, translucent panels or "a more modern look", or when text on a translucent surface is hard to read. | product, audience and devices -> chosen style -> tokens + CSS + check result |
 | `audit-accessibility` | Use before shipping UI, for a conformance evidence pack, or when an audit must be reproducible by someone else. | route list -> review.v1 with WCAG 2.2 SC-mapped findings |
+| `choose-pattern` | Use when someone asks which design pattern fits, how to organise a module, how to stop a growing if/else or switch, whether to add an interface, a repository or a state machine, or when a review finds an abstraction with one implementation. | a design problem inside one program -> forces + options + choice (or none) -> one line or adr.v1 |
 | `decompose-service` | Use before any "let's make it a microservice" conversation. | codebase + git history -> review.v1 + adr.v1 (+ plan.v1 if splitting) |
 | `design-api-contract` | Use before writing any handler, client or producer. Not for internal module interfaces or database schemas. | requirement.v1 -> contracts/**/*.yaml + review.v1 |
 | `design-palette` | Use when a product has a logo and no palette, when alert or status colours must be chosen, when dark mode needs its own colours, or when someone asks whether red and green can be told apart. | seed colour or existing tokens -> options -> chosen palette (CSS, JSON, manifest) + check report |
 | `design-tokens` | Use when colours and spacing are hard-coded, when dark mode is being added, when a design system is drifting, or when a rebrand must not become a find-and-replace. | stylesheets -> token layer + theme files + contrast report |
 | `evolve-schema` | Use before editing any published OpenAPI, AsyncAPI, JSON Schema, Avro, Protobuf or event-store schema. Not for internal DTOs nobody else consumes. | schema change -> review.v1 + expand-contract plan.v1 + deprecation entries |
+| `find-existing-code` | Use before writing a new component, helper or token, when the same logic seems to exist twice, when someone asks to remove duplication or extract a shared library, or when a shared function has grown flags for single callers. | what is about to be written -> candidates with path:line -> reuse, extend or write new, with the reason |
 | `harden-headers` | Use when adding security headers, when a review flags a missing or weak header, or when a CSP has been stuck in report-only or weakened with unsafe-inline. | app config -> header policy + report-only rollout plan + tests |
 | `optimise-query` | Use when an endpoint is slow, a query times out, a table scan appears in a plan, or statement count scales with row count. | finding.v1 -> review.v1 + fact.v1(metric) |
 | `python-service` | Use when starting a new Python service, adding FastAPI to an existing Python codebase, or auditing an existing service against these conventions. | requirement.v1 -> review.v1 |
@@ -147,11 +151,13 @@ Each rule below separates an agent from its closest neighbour.
 | `api-deprecation` | `opus` | `high` | you or Claude | all tools | `foundry-dev:service-versioning-engineer` | no |
 | `apply-visual-style` | `sonnet` | `medium` | you or Claude | all tools |  | no |
 | `audit-accessibility` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit` |  | no |
+| `choose-pattern` | `opus` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit`, `Skill` |  | no |
 | `decompose-service` | inherited | inherited | you or Claude | all tools |  | no |
 | `design-api-contract` | inherited | inherited | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Write`, `Edit`, `Bash` |  | no |
 | `design-palette` | `sonnet` | `medium` | you or Claude | all tools |  | no |
 | `design-tokens` | `sonnet` | `medium` | you or Claude | all tools |  | no |
 | `evolve-schema` | inherited | inherited | you or Claude | all tools |  | no |
+| `find-existing-code` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash`, `Edit`, `Write` |  | no |
 | `harden-headers` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit`, `TodoWrite` |  | no |
 | `optimise-query` | `sonnet` | `medium` | you or Claude | all tools | `foundry-dev:persistence-engineer` | no |
 | `python-service` | `sonnet` | `medium` | you or Claude | all tools | `foundry-dev:fastapi-engineer` | no |
@@ -237,6 +243,7 @@ and a stale pinned version number is worse than no number because it is confiden
 - `database-architect`, `migration-engineer` and `optimise-query` assume PostgreSQL. Lock behaviour, `EXPLAIN` output and DDL differ elsewhere.
 - `audit-accessibility` runs an automated pass first; automation cannot decide most WCAG criteria. The manual checklist needs a human or a browser session.
 - `design-palette` and `apply-visual-style` read tokens and stylesheets, not the rendered page. The colour-vision check is a model, and its result for tritan vision is an approximation. The only visual style with a recipe is glassmorphism.
+- `find-existing-code` compares words and shapes, not meaning, and `choose-pattern` checks that a choice is argued, not that it is right. See [Look before writing new code](/foundry/en/how-to/look-before-writing/) and [Choose a software pattern, or none](/foundry/en/how-to/choose-a-pattern/).
 - `supply-chain-guardian` needs an SBOM generator and a vulnerability source in the environment. It names their absence instead of guessing.
 - On a codebase with neither Angular nor Spring, the Angular and Spring agents lose most of their value.
 - `security-review` and `threat-model` are defensive: they produce weakness classes, detections and mitigations, never exploit code.

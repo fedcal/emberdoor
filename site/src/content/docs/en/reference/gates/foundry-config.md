@@ -3,7 +3,7 @@ title: foundry-config
 description: "Always asks before a Write, Edit or NotebookEdit touches .foundry/config.json, overrides.json or approvals.json."
 sidebar:
   order: 17
-last_reviewed: "2026-12-17"
+last_reviewed: "2026-12-24"
 ---
 
 Always asks before a Write, Edit or NotebookEdit touches `.foundry/config.json`, `overrides.json` or `approvals.json`.

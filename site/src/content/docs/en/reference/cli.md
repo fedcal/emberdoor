@@ -150,13 +150,14 @@ $ foundry doctor
   ok   0 runbooks, all mutating ones document rollback
   ok   no expired gate overrides still in the file
   ok   no blackboard artifacts to validate (0 checked — nothing was measured)
-  ok   hook integrity: match (foundry-core: 44 files, 17 entries)
+  ok   hook integrity: match (foundry-core: 46 files, 17 entries)
   ok   MCP server "foundry" answers: 9 tools
          memory_search, memory_write, memory_index, runbook_list, runbook_get, contract_validate, blackboard_write, blackboard_read, token_report
   ok   connector tiers: Tier 1 available through 1 healthy server(s); 0 Tier 2 tool(s), each gated with ask
          foundry: Tier 1 reads 0, local 9, Tier 2 outward 0, irreversible 0
   ok   no hook event overlaps another plugin or settings layer (0 other plugins read)
   ok   no rule files found (looked in /tmp/foundry-docs/home/.claude/rules, /home/me/project/.claude/rules)
+  ok   no other installed skill, command or agent has the name of a Foundry one (built-in commands are not compared)
 
 All checks passed.
 [exit 0]

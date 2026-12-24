@@ -44,7 +44,8 @@ longer fits. The result is written under `evals/runs/`; `--report <file>` prints
 
 ## Limits
 
-- 22 of the 164 assets have requests: `foundry-core` and `foundry-quality`. `--inventory` lists the rest.
+- Requests exist for `foundry-core`, `foundry-quality` and two skills of `foundry-dev`. `--inventory` counts
+  them and lists the rest.
 - All requests were written by an agent (`origin: generated`). A person who reads one and agrees that it is
   how people ask changes its `origin` to `reviewed`, in a new `cases.v2.jsonl`.
 - The tokens per run are assumed. The first run replaces them.

@@ -50,6 +50,8 @@ A `FAIL` line is a failure; `CNM` means could-not-measure; `note` is advice. The
 | `no rule files found (looked in ${r.dirs.join(', ')})` | Informational. |
 | `rule files name agents that are not installed — a rule that routes work to them will not find them` | Note: a `rules/*.md` file routes work to agents that no installed plugin provides. Install the plugin that has them, or edit the rule. |
 | `${n} rule files load beside Foundry; every agent they name is installed` | Informational. |
+| `name-collision: could-not-measure — ${e.message}` | The installed plugins or your `.claude` folders could not be read, so shared names were not compared. The reason follows the dash; fix it and rerun `foundry doctor`. |
+| `no other installed skill, command or agent has the name of a Foundry one (built-in commands are not compared)` | Informational. When a name is shared, a `name-collision` line says where the other one is: call the Foundry one by its full name, such as `/foundry-core:memory`. |
 | `every blackboard artifact validates against its contract (${scan.checked} checked)` | An artifact does not satisfy its schema. Run `foundry validate <schema-id> <file>` to see the violations line by line. |
 
 ## Config issues
@@ -59,7 +61,7 @@ A `FAIL` line is a failure; `CNM` means could-not-measure; `note` is advice. The
 | Message | Fix |
 |---|---|
 | `config.json must contain a JSON object, not ${jsonType(raw)} — every setting in it is being ignored` | The top level of `config.json` must be `{ ... }`. Wrap the settings in an object. |
-| `config.json: unknown setting "${key}" — Foundry reads none of it` | A typo or a key Foundry does not read. Remove it, or fix the spelling; keys starting with `_` are treated as comments and not reported. Valid keys: `indexTokenBudget`, `handoffSummaryTokenBudget`, `enforcement`, `protectedPaths`, `readBeforeWrite`, `secretScan`, `verifyOnStop`, `memoryRetrieval`, `tokenBudgets`, `scale`, `lateral`, `lateralStrike`, `connectors`, `runtime`, `learning`, plus the keys an enabled plugin declares (see [Configuration](/foundry/en/reference/configuration/#plugin-owned-keys)); a key whose plugin is disabled is reported too. |
+| `config.json: unknown setting "${key}" — Foundry reads none of it` | A typo or a key Foundry does not read. Remove it, or fix the spelling; keys starting with `_` are treated as comments and not reported. Valid keys: `indexTokenBudget`, `handoffSummaryTokenBudget`, `enforcement`, `protectedPaths`, `readBeforeWrite`, `secretScan`, `verifyOnStop`, `memoryRetrieval`, `tokenBudgets`, `scale`, `lateral`, `lateralStrike`, `connectors`, plus the keys an enabled plugin declares (see [Configuration](/foundry/en/reference/configuration/#plugin-owned-keys)); a key whose plugin is disabled is reported too. |
 | `config.json: "${key}" must be ${rule.expected}, got ${JSON.stringify(value)} — using the built-in default instead` | The value has the wrong type; that key uses its built-in default, so a gate is not disarmed by the typo. Use the type the message names. |
 | `config.json: "memoryRetrieval" must be an object, got ${JSON.stringify(raw.memoryRetrieval)} — using the built-in default instead` | Use `{ "maxFacts": 8, "minScore": 1 }`. |
 | `config.json: unknown setting "memoryRetrieval.${key}" — Foundry reads none of it` | Only `maxFacts`, `minScore` and `promptMinScore` are read. |

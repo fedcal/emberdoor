@@ -50,7 +50,8 @@
       "You are about to make a decision that is expensive to reverse: component boundaries, a schema, an API contract, an auth flow.",
       "A change touches authentication, data access, file handling or outbound requests and needs an adversarial review before merge.",
       "Your stack includes Angular, Spring Boot or FastAPI, or a PostgreSQL schema that must change without downtime.",
-        "A product has a brand colour and needs the rest of the palette, every alert colour included, or a translucent style that stays readable."
+        "A product has a brand colour and needs the rest of the palette, every alert colour included, or a translucent style that stays readable.",
+      "You are about to write a helper or a component and want to know what already does the job, or which pattern fits, if any."
     ],
     "notFor": [
       "Running CI or deploying. That is `foundry-ops`.",
