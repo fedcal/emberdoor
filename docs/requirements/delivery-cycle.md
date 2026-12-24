@@ -4,7 +4,7 @@ This file says what exists today for each phase of a delivery, what is missing, 
 must do so that a task goes from the tracker to production. The architecture is
 [ADR-0009](../adr/0009-record-and-check-delivery-on-the-users-platforms.md) (proposed), the contract
 proposals are in [`delivery-cycle-contracts.md`](delivery-cycle-contracts.md), and the slices are in
-[`delivery-cycle-milestones.md`](delivery-cycle-milestones.md). `DC-1` to `DC-11` are placeholder
+[`delivery-cycle-milestones.md`](delivery-cycle-milestones.md). `DC-0` to `DC-11` are placeholder
 ids: the roadmap's owner assigns the milestone numbers.
 
 ## What was asked
@@ -56,13 +56,13 @@ As relayed by the coordinator, and applied to every requirement below:
 | Reminders, escalation to a deputy, own expiry | cut | the platform's own approval limit; Foundry shows how long it has waited |
 | Approval by "a named person starts the workflow" on plans without approvals | cut | nobody: production is manual, and Foundry says so |
 | Foundry's own queue for an environment | cut | the forge's queue, which Foundry checks (S3) |
-| Foundry's own acceptance command | cut | the forge's approval on the acceptance environment |
+| Foundry's own acceptance command | cut | the forge's approval on the acceptance environment. Without one, acceptance is manual |
 | Outbox, dead letters, replay, scheduled reconcile every 30 minutes | cut | with no effects to send there is nothing to queue; a failed run is seen and re-run in the CI |
 | `automation.allow`, a standing permission for the engine | cut | not needed: in CI Foundry writes only its record and its own check |
 | Delivery times | cut | the platforms' own reports; `flow-analyst` reads them |
 | Starting work from a ticket | never added | Claude Agent for Jira, Copilot, or a person (`docs/research/delivery-system.md` §3.3) |
 
-A requirement cites these keys as its source, or an external source `S1` to `S30` from
+A requirement cites these keys as its source, or an external source `S1` to `S31` from
 [Sources](#sources), or a file of this repository.
 
 ## What is an assumption, and whose
@@ -75,7 +75,7 @@ None of these was said by the maintainer. Each needs an answer before the slice 
 | Deployment to development happens before the merge, in the order the maintainer listed the phases | this analysis | DC-3 |
 | Foundry never starts a paid model from an event. A person starts a session, or the user's own platform does (its cost, its limits) | this analysis | DC-2 |
 | Foundry never merges. A person does, or the platform under the user's own rules | this analysis | DC-4 |
-| "Never replaced by a gate that only looks like one" also covers acceptance: without a platform approval there, the record says `stated`, never `enforced` | this analysis | DC-5 |
+| "Never replaced by a gate that only looks like one" also covers acceptance: without a platform approval there, acceptance is `manual`; what a person did in the tracker is recorded as `stated`, never `enforced` | this analysis | DC-5 |
 | A project with long-lived environment branches (GitFlow) is not supported in the first slices | this analysis | DC-3 |
 
 ## Words used here
@@ -206,14 +206,14 @@ Kind: functional · Priority: must · Milestone: DC-1 · Source: failure path "p
 
 - **Given** a tenant with a tracker and a development environment but no acceptance environment, **when** the check runs, **then** `tracker` and `environment:development` are `configured`, `environment:acceptance` is `absent`, and the exit code is 1 with the missing keys listed.
 - **Given** the same tenant, **when** a promotion to acceptance is asked, **then** it is refused with exit 1 and names the missing keys, and work up to the merge still goes on.
-- **Given** a capability that is `partial` (a channel with no credential name), **when** the engine needs it, **then** it treats it as absent and never tries with what it has.
+- **Given** a capability that is `partial` (a tracker with no credential name), **when** the engine needs it, **then** it treats it as absent and never tries with what it has.
 
 ### REQ-DELIV-003 · Names of credentials, never values
 Kind: constraint · Priority: must · Milestone: DC-1 · Source: A7
 
 - **Given** a tenant file with a value shaped like a secret where a name is expected, **when** the check runs, **then** it exits 1, names the key and does not print the value.
 - **Given** any command of the cycle, **when** a named credential is missing from the environment of the process, **then** the output gives its name and the capability it blocks, with exit 2.
-- **Given** the fixture run with marker values as credentials, **when** output, ledger and messages are searched for the markers, **then** none is found.
+- **Given** the fixture run with marker values as credentials, **when** output, record, check titles and summaries are searched for the markers, **then** none is found.
 
 ### REQ-DELIV-004 · Nothing deploys to an environment that is not configured
 Kind: constraint · Priority: must · Milestone: DC-3 · Source: A5
@@ -227,10 +227,11 @@ Kind: functional · Priority: must · Milestone: DC-1 · Source: request 2
 - **Given** two environments with role `production` and no component split, or none, **when** the check runs, **then** it says so: the first exits 1, the second reports the capability `production` as absent.
 
 ### REQ-DELIV-006 · What the plan does not enforce is said before the cycle starts
-Kind: constraint · Priority: must · Milestone: DC-1 · Source: A4, A10, S1, S5, S12, S13
+Kind: constraint · Priority: must · Milestone: DC-1 · Source: A4, A10, S1, S5, S12, S13, S31
 
-On GitHub, required reviewers on a private repository need Enterprise; on GitLab, deployment approvals need Premium or Ultimate; Jira's approval steps need Premium.
+On GitHub, required reviewers on a private repository need Enterprise; on GitLab, deployment approvals need Premium or Ultimate; Jira's approval steps need Premium (S31).
 - **Given** a private GitHub repository where the environment has no required reviewer, **when** `check --online` runs, **then** `approval:production` is `manual`, with the plan that offers it and the sentence "anyone who can run the workflow can deploy".
+- **Given** the tenant file says `manual`, **when** the check runs, **then** that is not a finding; if it says `platform` and the platform enforces nothing, it exits 1.
 - **Given** that state, **when** the rest of the cycle is used, **then** everything up to acceptance works and no upgrade is asked for.
 - **Given** a platform that does not say, **when** the check runs, **then** the capability is `could-not-measure`, exit 2, and is not shown as enforced.
 - **Given** the plan facts, **when** a test reads their data file, **then** each has a source and the date it was read, and the check prints both.
@@ -466,16 +467,19 @@ Kind: functional · Priority: must · Milestone: DC-3 · Source: A6, A8
 ### REQ-DELIV-041 · Acceptance is given by a named person
 Kind: functional · Priority: must · Milestone: DC-5 · Source: request 1, A10
 
-- **Given** an acceptance environment with a platform approval, **when** a person approves there, **then** the release is `accepted`, with who, when and the digests, read from the platform, and marked `enforced`.
-- **Given** a platform with no approval, **when** a person states the acceptance with a link to the pull request or the item, **then** the record says `stated by`, and never `enforced`.
-- **Given** a rejection with a reason, **when** it is recorded, **then** the release is `rejected`, and those digests are refused for production.
+Foundry has no command to accept or reject: it reads what a person did on a platform.
+- **Given** an acceptance environment with a platform approval, **when** a person approves there, **then** the release is `accepted`, with who, when and the digests, and marked `enforced`.
+- **Given** no such approval, **when** the release is examined for production, **then** acceptance is `manual`: the answer is "evidence complete, acceptance not enforced", and nothing says `accepted by`.
+- **Given** acceptance is `manual` and the tracker shows that a person in `approvers.acceptance` moved the items to a state the tenant maps to accepted or rejected, **when** it is read, **then** the record adds `stated by` with that link. An acceptance stated there opens nothing; a rejection stated there refuses the digests.
+- **Given** a rejection on the platform, **when** it is read, **then** the release is `rejected`, and those digests are refused for production.
 
 ### REQ-DELIV-042 · A person always approves production, or production is manual
 Kind: constraint · Priority: must · Milestone: DC-5 · Source: A4, A10
 
 - **Given** a platform approval on production, **when** nobody has approved, **then** the environment's secrets are not reachable and nothing deploys: the platform enforces it, and `check --online` has read the rule.
 - **Given** no platform approval, **when** the pipeline is generated, **then** it holds **no production deploy job**. A person deploys with their own means; `promote --check` answers before, and `observe` records after.
-- **Given** a hand-made pipeline that deploys to production without an approval, **when** the check runs, **then** it exits 1 and names the file.
+- **Given** a pipeline that deploys to production by itself (on a push, a merge or a schedule) with no approval, **when** the check runs, **then** it exits 1 and names the file. This stops nothing else in the cycle.
+- **Given** a production workflow that a person starts by hand, and `approval: "manual"` in the tenant file, **when** the check runs, **then** it exits 0 and reports production as `manual`.
 - **Given** an approval by the author, **when** the platform allows it, **then** every report says "approved by the author", never "independent approval".
 - **Given** any setting, file or command of Foundry, **when** the test tries each, **then** none approves or deploys to production.
 
@@ -509,7 +513,7 @@ Kind: functional · Priority: must · Milestone: DC-5 · Source: failure path "f
 ### REQ-DELIV-047 · A release that cannot go back is said to be so
 Kind: functional · Priority: should · Milestone: DC-5 · Source: `release-engineer.md`
 
-- **Given** a release marked `forward-only`, **when** it asks for production, **then** it is refused unless it names a tested switch-off or repair path, and the approval request says "cannot be rolled back" in its first line.
+- **Given** a release marked `forward-only`, **when** it asks for production, **then** it is refused unless it names a tested switch-off or repair path, and the output of `promote --check` says "cannot be rolled back" in its first line (REQ-DELIV-063 says where it is seen).
 
 ### REQ-DELIV-048 · A hotfix has a short path that skips no approval
 Kind: functional · Priority: must · Milestone: DC-5 · Source: ADR-0009
@@ -604,7 +608,8 @@ Kind: constraint · Priority: must · Milestone: DC-6 · Source: `docs/research/
 ### REQ-DELIV-063 · An approval shows what will really change
 Kind: functional · Priority: must · Milestone: DC-5 · Source: `docs/research/delivery-system.md` §6
 
-- **Given** a request to accept or approve, **when** it is shown, **then** it states the environment's name, each component with its present and its new digest, the tasks included, whether it can be rolled back, and the last rehearsal.
+Foundry writes this in the summary of the check job that runs just before the platform's waiting job; when production is manual, in the output of `promote --check`.
+- **Given** a release about to be accepted or approved, **when** that text is written, **then** it states the environment's name, each component with its present and its new digest, the tasks included, whether it can be rolled back, and the last rehearsal.
 - **Given** a component deployed to several targets, **when** the deployment is verified, **then** every target reports the same digest, or the release does not become `live`.
 
 ### REQ-DELIV-064 · A session that reads tickets holds no deployment credential
@@ -688,6 +693,7 @@ tool's summary of the page was read, which is weaker; re-read it before writing 
 | S28 | GitHub's app for Teams: deployments, workflow runs and approval notices | <https://docs.github.com/en/integrations/how-tos/teams/customize-notifications> | raw |
 | S29 | `--max-budget-usd` stops a run at an estimated spend, in print mode only; the estimate can differ from the bill | <https://code.claude.com/docs/en/cli-reference> | raw |
 | S30 | GitHub budgets can stop usage of metered products such as Actions when the amount is reached | <https://docs.github.com/en/billing/concepts/budgets-and-alerts> | raw |
+| S31 | Jira Premium adds "customizable approval processes" | <https://www.atlassian.com/software/jira/pricing>, as read by `docs/research/delivery-system.md` ([A5]) | not opened by this analysis |
 
 S7, S14, S17 to S19, S21, S22 and S24 were read for parts of the first draft that A10 cut. They stay because they
 say why Foundry should not build those parts, and an optional push from the tracker would need them.

@@ -11,7 +11,7 @@
 - **Review by:** the end of DC-0, which can cancel it, and again the end of DC-5
 
 Number 0008 is taken by a record on branch `wave1/m95`, not merged when this was written. A first draft
-of this record (commit `c2f5ffd`) proposed an engine that moved the board, sent messages and deployed.
+of this record proposed an engine that moved the board, sent messages and deployed.
 Decision A10 of the same day excludes it. It stays here as option B.
 
 ## Context
@@ -211,7 +211,7 @@ stateDiagram-v2
   cut --> in_acceptance: digests chosen by source tree, deployed, observed, tests passed
   cut --> rejected: deploy or tests failed
   in_acceptance --> cut: displaced by a hotfix
-  in_acceptance --> accepted: a named person accepts
+  in_acceptance --> accepted: a named person accepts on the platform, or acceptance is manual
   in_acceptance --> rejected: a named person rejects
   accepted --> awaiting_approval: rollback rehearsed, promotion allowed
   awaiting_approval --> approval_expired: the platform's limit passed
@@ -230,6 +230,7 @@ stateDiagram-v2
   rejected --> [*]
 ```
 
+- **`accepted` by a manual acceptance** is marked so. The promotion then answers "evidence complete, acceptance not enforced" (REQ-DELIV-041).
 - **`superseded`** ends a release that has not reached `deploying` when a newer one is cut. An accepted one is superseded only by a person.
 - **The pivot is `deploying` in production.** Everything before it can be dropped unseen by users. After it, the only automatic
   way back is the previous digest. A `forward-only` release has none and must name a repair path first (REQ-DELIV-047).
@@ -314,8 +315,8 @@ shell, and `pick` refuses to start (REQ-DELIV-064).
 
 `check` says this before the cycle starts, with the plan that offers the approval and what is not enforced without it. The rest of
 the cycle works. **Manual** means that the generated pipeline has no production job. A person deploys with their own means;
-Foundry answers `promote --check` before and records the observed digest after. Nothing is presented as an approval that the
-platform did not enforce. Foundry reads the protection rules and does not guess the plan.
+Foundry answers `promote --check` before and records the observed digest after. A production workflow that a person starts by hand is also manual, and is not a fault. Nothing is presented as an approval that the
+platform did not enforce. Acceptance follows the same rule. Foundry reads the protection rules and does not guess the plan.
 
 ### 11. The record
 
@@ -365,7 +366,7 @@ token. It is not the engine: a closed laptop must not stop a release.
 |---|---|---|
 | Platform event → pipeline | no: the sender does not need the result | asynchronous |
 | Step → forge, registry, before a promotion | yes: the decision needs the answer, one level deep, no loop over a collection | synchronous, 10 s a call; no answer means no promotion |
-| Step → tracker | no: no condition of a promotion is there | synchronous read, but its failure is recorded and does not stop anything |
+| Step → tracker | no: no promotion needs it. A rejection stated there refuses, once it has been read | synchronous read, but its failure is recorded and does not stop anything |
 | Step → chat | — | never called |
 | Deploy job → environment | the command waits for the target | synchronous inside the job, with the environment's own time limit |
 

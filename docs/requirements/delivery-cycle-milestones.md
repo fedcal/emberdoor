@@ -11,7 +11,7 @@ for every slice: Foundry provides the integration only, and the user pays for ac
 | Slice | What a user can see | Depends on | Accounts the maintainer must create | Spends money |
 |---|---|---|---|---|
 | **DC-0** | which steps are still done by hand when the platforms do all they can | — | Jira paid plan, GitHub, Slack | **yes**: a month of Jira, some API use |
-| DC-1 | what is missing, what a plan does not enforce, what will cost | DC-0 passed | no | no |
+| DC-1 | what is missing, what a plan does not enforce, what will cost | DC-0 passed | none new: a read-only GitHub token for one box | no |
 | DC-2 | every task and release, and why a digest is where it is | DC-1, ADR-0009 accepted | no | no |
 | DC-3 | why a build may or may not be promoted | DC-2, M94 merged | no | no |
 | DC-4 | a pull request deployed to development and tested there | DC-3 | pilot repository and target | CI minutes if private |
@@ -36,8 +36,8 @@ flowchart LR
   DC2 --> DC11
 ```
 
-DC-0 has no code. **DC-1 is the first slice with code, and it is useful alone.** DC-1 to DC-3 need no account and no
-paid run. DC-6 can be written on recorded answers before the site exists, but it does not close until it has run against it.
+DC-0 has no code. **DC-1 is the first slice with code, and it is useful alone.** DC-1 to DC-3 need no new account and no
+paid run; one box of DC-1 reads an existing public repository. DC-6 can be written on recorded answers before the site exists, but it does not close until it has run against it.
 
 **Fix first, on their own:** the seven defects in [`delivery-cycle.md`](delivery-cycle.md#defects-found-while-reading-not-fixed-here).
 Two of them hurt users today: the Jira search endpoint that is being removed, and a waiting production
@@ -98,7 +98,7 @@ plan facts as data with source and date; the guard on the file; an example for S
 - [ ] `foundry delivery check` on the fixture with no acceptance environment exits 1, lists the missing keys, and still shows tracker and development as `configured` (-002).
 - [ ] `test/plans.test.mjs`, on recorded answers: a private repository without reviewers gives `approval:production: manual`, the plan that offers it and what is not enforced; no answer gives `could-not-measure`, exit 2;
       every plan fact has a source and a date (-006).
-- [ ] `check --online` run on one real public repository agrees with its settings page.
+- [ ] `check --online`, with the user's own read-only GitHub token, agrees with the settings page of one existing public repository.
 - [ ] Each capability names who does it: a platform, Foundry, or nobody; and which account is missing (-065, -067).
 - [ ] A paid command prints what it will use and stops with no limit in a headless run; the limit reaches Claude Code's command line in a test with a fake `claude` (-066).
 - [ ] No address of Foundry is called, and no shared key is in the released files (-065).
@@ -230,9 +230,9 @@ release paths shown, moving from **0** to **six**: normal, rejected, rolled back
 **Exit criteria:**
 
 - [ ] The digests observed in the pilot's acceptance and production are equal for both components (-038), and the request showed present and new digests, tasks and the last rehearsal (-063).
-- [ ] With the platform's approval in place, no production secret is reachable before it. With none, the generated pipeline has no production job, and a hand-made one makes `check` exit 1 (-042).
+- [ ] With the platform's approval in place, no production secret is reachable before it. With none, the generated pipeline has no production job; one that deploys by itself makes `check` exit 1; one a person starts by hand is reported as `manual`, exit 0 (-042).
 - [ ] Every setting, file and command of Foundry is tried, and none approves or deploys to production (-042). An approval by the author is called so.
-- [ ] An acceptance on a platform without approvals is recorded as `stated` (-041). A rejected release cannot be promoted later (-041).
+- [ ] Without a platform approval, acceptance is reported as `manual`; a move in the tracker by a named person is `stated` and opens nothing (-041). A rejected release cannot be promoted later (-041).
 - [ ] An expired approval, from a recorded answer, gives `approval-expired`, and starting again repeats every check (-043).
 - [ ] Without a recent rehearsal production is refused; the rehearsal job's time is recorded (-044).
 - [ ] A forced failure in the pilot returns both components to their digests (-045). A forced failure of the rollback, in the fixture, halts the environment until `resume` (-046).

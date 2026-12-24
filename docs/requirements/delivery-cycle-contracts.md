@@ -188,7 +188,7 @@ The answer to "may these digests go to this environment", with what was read to 
 - `status` uses the four values of `check-result.v1`: `pass`, `review`, `fail`, `could-not-measure`.
 - `verdict` is computed: `allowed` only if every check of the target's role is `pass` and the approval counts; otherwise `refused`, or `could-not-measure` if nothing failed and something could not be read.
 - `path: "hotfix"` changes the list of checks: no `functional:development`, and `same-tree` compares with the hotfix branch.
-- `approval.kind` is `enforced` (the platform held the job until a person approved), `stated` (a person said so, with a link) or `manual` (nothing
+- `approval.kind` is `enforced` (the platform held the job until a person approved), `stated` (for acceptance only: the tracker shows that a named person moved the item, with a link; it opens nothing) or `manual` (nothing
   held it). For production only `enforced` gives `approval.state: "approved"`. With `manual`, the verdict covers the evidence and says so: "evidence complete, approval not enforced".
 - `forward-only` needs `repairPath`. `independent` is false when the author approved.
 - For production the check runs twice: before the approval is asked, with `approval.state: "pending"` and everything the approver needs to see (REQ-DELIV-063), and again in the deploy job.
@@ -196,8 +196,27 @@ The answer to "may these digests go to this environment", with what was read to 
 ## message.v1, withdrawn
 
 The task asked for a message contract. Decision A10 removes its use: the vendors' apps for Slack and Teams send the messages, and
-Foundry sends none. A contract with no producer and no reader would be a promise with nothing behind it. A first
-shape is in git at commit `0862923`.
+Foundry sends none. A contract with no producer and no reader would be a promise with nothing behind it. The shape is
+kept here as the starting point, and no schema is written for it:
+
+```json
+{
+  "schema": "message.v1",
+  "tenant": "orders",
+  "subject": { "kind": "release", "id": "r-2026-12-24-1" },
+  "event": "action-needed",
+  "channel": "action",
+  "to": [{ "provider": "github", "accountId": "1002" }],
+  "title": "Approve orders r-2026-12-24-1 for production",
+  "facts": [{ "label": "Can be rolled back", "value": "yes, rehearsed 2026-12-20" }],
+  "action": { "label": "Open the approval", "url": "https://github.com/example/orders/actions/runs/123456" },
+  "deadline": "2026-12-31T11:00:00Z",
+  "replaces": true
+}
+```
+
+`event` would be `action-needed`, `failure`, `released` or `halted`; the link always leads to a platform of the tenant, and
+there is no field for a reply, because an answer in a chat never counts.
 
 It comes back only if DC-0 shows that a refusal by Foundry does not reach the chat through the vendor's app. What
 stays is a rule on text, checked by REQ-DELIV-050 and -052: a run's title says what a person must do, in at most 150
