@@ -1,0 +1,7 @@
+{
+  "feedBase": "https://emberdoor.federicocalo.dev/desktop/",
+  "downloadBase": "https://github.com/fedcal/emberdoor/releases/download/",
+  "sentTo": ["release-assets.githubusercontent.com"],
+  "page": "https://github.com/fedcal/emberdoor/releases?q=desktop-v",
+  "keys": []
+}
