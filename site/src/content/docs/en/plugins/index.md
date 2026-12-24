@@ -29,7 +29,7 @@ Build, test, ship and run the software.
 | [`emberdoor-delivery`](/en/plugins/delivery/) | Incubating. A check of the delivery the user's own platforms run: what is missing, not enforced or paid. | incubating | no | 0 | 1 |
 | [`emberdoor-ai`](/en/plugins/ai/) | AI engineering: retrieval pipelines, LLM evaluation, prompts and agent design. | stable | no | 4 | 4 |
 | [`emberdoor-data`](/en/plugins/data/) | Data science and classical machine learning: analysis, training, evaluation and MLOps. | stable | no | 4 | 4 |
-| [`emberdoor-security`](/en/plugins/security/) | Defensive security operations: the alert queue and its escalations. | incubating | no | 0 | 1 |
+| [`emberdoor-security`](/en/plugins/security/) | Defensive security operations: the alert queue, vulnerability triage, the record of an incident and a check of the written permission for an active test. | incubating | no | 0 | 4 |
 | [`emberdoor-service`](/en/plugins/service/) | Service management: service definitions and the readiness review. | incubating | no | 0 | 1 |
 | [`emberdoor-platforms`](/en/plugins/platforms/) | Vendor platforms: platform profile and customisation register. | incubating | no | 0 | 1 |
 | [`emberdoor-games`](/en/plugins/games/) | Checks for a Godot game: a run that can be believed and a licence for every asset. | incubating | no | 0 | 1 |

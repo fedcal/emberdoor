@@ -1,0 +1,103 @@
+{
+  "format": "register.1",
+  "id": "incident-evidence",
+  "title": "Incident evidence",
+  "purpose": "What was collected, from where, by whom, where is it now, and can we show that it has not changed?",
+  "boundary": "A clean check says each item has its origin, its place and its fingerprint. It does not say the collection was sound or that a court would accept it.",
+  "requirements": [
+    "REQ-K410B-025"
+  ],
+  "exampleOn": "2026-12-24",
+  "fields": {
+    "incident": {
+      "type": "ref",
+      "about": "The incident it belongs to.",
+      "required": true,
+      "to": "incidents"
+    },
+    "what": {
+      "type": "text",
+      "about": "What it is, for example the sign-in log of one day.",
+      "required": true
+    },
+    "asset": {
+      "type": "text",
+      "about": "The machine, service or account it comes from, written as in the timeline.",
+      "required": true
+    },
+    "layer": {
+      "type": "choice",
+      "about": "How quickly it disappears. The list goes from what is lost first to what is lost last.",
+      "required": true,
+      "values": [
+        "memory-and-processes",
+        "network-state",
+        "temporary-files",
+        "disk",
+        "remote-logs",
+        "configuration",
+        "backups"
+      ]
+    },
+    "collectedAt": {
+      "type": "time",
+      "about": "When it was collected, with its zone.",
+      "required": true,
+      "notFuture": true
+    },
+    "collectedBy": {
+      "type": "person",
+      "about": "Who collected it.",
+      "required": true
+    },
+    "collectedWith": {
+      "type": "text",
+      "about": "The tool or the command, with its version.",
+      "required": true
+    },
+    "storedAt": {
+      "type": "text",
+      "about": "Where the original is kept, for example an encrypted disk with its label.",
+      "required": true
+    },
+    "sha256": {
+      "type": "text",
+      "about": "The fingerprint, taken when it was collected: 64 hexadecimal characters.",
+      "pattern": "[0-9a-fA-F]{64}"
+    },
+    "file": {
+      "type": "path",
+      "about": "The copy in the project, when there is one. The check compares it with the fingerprint."
+    }
+  },
+  "rules": [
+    {
+      "id": "evidence-without-hash",
+      "kind": "need",
+      "when": {
+        "what": {
+          "filled": true
+        }
+      },
+      "fields": [
+        "sha256"
+      ],
+      "why": "Without a fingerprint nobody can show that it has not changed. Take it now and say in notes when."
+    }
+  ],
+  "example": [
+    {
+      "id": "ev-1",
+      "incident": "inc-1",
+      "what": "Sign-in log of 23 December",
+      "asset": "admin portal",
+      "layer": "remote-logs",
+      "collectedAt": "2026-12-23T08:50:00Z",
+      "collectedBy": "Grace Example",
+      "collectedWith": "export of the provider's console",
+      "storedAt": "encrypted disk EX-1",
+      "sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+      "file": "security/incidents/inc-1/signin.log"
+    }
+  ]
+}
