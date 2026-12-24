@@ -179,3 +179,29 @@ mobile-starlight-toc summary {
     padding-inline: 0.75rem;
   }
 }
+
+/* ---- what opens over a page: solid, with an edge ---- */
+.nav-menu__panel {
+  border: 1px solid var(--edge-strong) !important;
+  border-radius: var(--r-inner) !important;
+}
+site-search dialog[aria-label] {
+  border: 1px solid var(--edge-strong);
+  border-radius: var(--r-card);
+  background: var(--sheet-solid);
+  box-shadow: 0 40px 90px -30px var(--shade);
+}
+/* The window has the focus only until its field is loaded, and then the field shows it. */
+site-search dialog:focus-visible {
+  outline: 0;
+}
+
+/* Forced colours show borders that are transparent elsewhere: only the current entry may have one. */
+@media (forced-colors: active) {
+  .site-nav a:not([aria-current], .site-nav__version) {
+    border-color: Canvas !important;
+  }
+  .sidebar-pane a[aria-current='page'] {
+    outline: 2px solid Highlight;
+  }
+}

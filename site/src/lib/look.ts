@@ -54,6 +54,17 @@ export function pointer() {
   }, { passive: true });
 }
 
+/** A table wider than its page scrolls inside its own box: the arrow keys need a stop there in every browser. */
+export function tables() {
+  const all = [...document.querySelectorAll<HTMLElement>('.sl-markdown-content table')];
+  const stops = () => all.forEach((table) => {
+    if (table.scrollWidth > table.clientWidth) table.tabIndex = 0;
+    else table.removeAttribute('tabindex');
+  });
+  stops();
+  addEventListener('resize', stops, { passive: true });
+}
+
 /** With motion switched off here, the change of page does not move either. */
 export function pages() {
   for (const name of ['pageswap', 'pagereveal']) {

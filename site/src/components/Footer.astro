@@ -65,8 +65,9 @@ const version = emberdoorVersion();
 </footer>
 
 <script>
-  import { controls, pages, pointer } from '../lib/look';
+  import { controls, pages, pointer, tables } from '../lib/look';
   document.querySelectorAll<HTMLElement>('.look').forEach(controls);
   pointer();
+  tables();
   pages();
 </script>

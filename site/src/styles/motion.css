@@ -1,5 +1,6 @@
 /* Emberdoor: everything that moves. It is all in this file, and none of it exists for a person who asked for
    less motion, in the system or with the button at the foot of a page.
+   Text moves, it never fades in: it can be read from the first frame and at every scroll position.
    What moves by itself lasts under a second, except the picture of the home page, which has a Pause button. */
 
 @media (prefers-reduced-motion: no-preference) {
@@ -28,7 +29,7 @@
     & .welcome .hero .copy > *,
     & .welcome .hero .actions,
     & .stage {
-      animation: arrive 620ms var(--curve) backwards;
+      animation: rise 620ms var(--curve) backwards;
     }
     & .welcome .hero .tagline {
       animation-delay: 80ms;
@@ -120,10 +121,14 @@
     opacity: 0;
   }
 }
+@keyframes rise {
+  from {
+    transform: translateY(26px);
+  }
+}
 @keyframes reveal {
   from {
-    opacity: 0;
-    transform: translateY(34px) scale(0.985);
+    transform: translateY(56px) scale(0.955);
   }
 }
 @keyframes rise-light {
