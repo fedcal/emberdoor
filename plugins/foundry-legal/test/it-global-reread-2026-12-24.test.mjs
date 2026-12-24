@@ -75,7 +75,7 @@ test('each control names the article, chapter or document, and a source of that 
 
 test('limits that a reader needs while collecting evidence stand in the steps', () => {
   assert.match(hints('it-nis2-transposition'), /2024\/2690/);
-  assert.match(hints('it-nis2-transposition'), /Legislative Decree 65\/2018.*1% of national users or one million.*already adopted for those systems.*\(determination 379907\/2025, Art\. 1, 5 and 6\)/);
+  assert.match(hints('it-nis2-transposition'), /identified before 16 October 2024.*Legislative Decree 65\/2018.*1% of national users or one million.*measures adopted before that date under Decree 65\/2018 or the ministerial decree of 12 December 2018.*\(determination 379907\/2025, Art\. 1, 5 and 6\)/);
   assert.doesNotMatch(control('gbl-iso27701-minimisation').instrument, /limitation|minimisation/, 'a name that reads like a clause of a text not read');
   assert.match(hints('it-agid-cloud-qualification'), /30 June 2026/);
   assert.match(hints('it-agid-interoperability'), /Art\. 50-ter\(2-bis\)/);

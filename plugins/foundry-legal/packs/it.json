@@ -493,7 +493,7 @@
         "ask: has anyone determined in writing whether the entity is essential, important or out of scope, and in which year ACN first listed it",
         "doc: registration with ACN in January and February; an entity already listed repeats it only if its data changed (determination 314287/2026, Art. 11)",
         "doc: an incident runbook naming CSIRT Italia and the deadlines; trust service providers notify within 24 hours (Art. 25(6))",
-        "ask: was the entity identified as an operator of essential services under Legislative Decree 65/2018, or is it a telecom operator with at least 1% of national users or one million users; it keeps the security measures already adopted for those systems, as far as they do not conflict with the law and the NIS decree (determination 379907/2025, Art. 1, 5 and 6)",
+        "ask: was the entity identified before 16 October 2024 as an operator of essential services under Legislative Decree 65/2018, or is it a telecom operator with at least 1% of national users or one million users; for the systems behind those essential services, or for its critical network access systems of that same size, it keeps the measures adopted before that date under Decree 65/2018 or the ministerial decree of 12 December 2018, as far as they do not conflict with the law and the NIS decree (determination 379907/2025, Art. 1, 5 and 6)",
         "doc: approval of the measures and training of the management body (Art. 23)",
         "ask: is the entity a cloud, DNS, data centre, managed service or similar provider: Implementing Regulation (EU) 2024/2690 then sets technical requirements too"
       ],
