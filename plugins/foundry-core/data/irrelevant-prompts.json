@@ -1,0 +1,27 @@
+{
+  "_comment": "Twenty prompts that no recorded project fact should answer. `foundry tokens --budget` sends each one through the same retrieval the UserPromptSubmit hook runs and averages the tokens it would inject. Written and committed on 2026-12-24 before the first measurement, so the set was not chosen to give a good figure. Frozen: test/token-overhead.test.mjs pins the hash. To change the set, add irrelevant-prompts.v2.json and say so beside the figure.",
+  "version": 1,
+  "frozen": "2026-12-24",
+  "prompts": [
+    "Explain the difference between TCP and UDP in two sentences.",
+    "What is the capital of Australia, and why is it not Sydney?",
+    "Rename the variable x to total in the function I just pasted.",
+    "Can you translate this error message into plain English for me?",
+    "Write a short birthday message for a colleague who likes sailing.",
+    "How do I undo my last commit without losing the changes in my files?",
+    "Give me a regular expression that matches a date written as day, month and year.",
+    "What does the spread operator do in JavaScript when it is used inside a function call?",
+    "Convert this list of temperatures from Fahrenheit to Celsius and sort it from low to high.",
+    "Why does my laptop fan run so loudly when I only have a browser window open?",
+    "Summarise the plot of The Odyssey in five lines, without giving away the ending.",
+    "Add a dark background to the header and make the text a little larger.",
+    "I need a function that removes duplicate items from an array while keeping the original order. Please write it and explain how it works.",
+    "Which sorting algorithm would you use for a list that is already almost sorted, and what is its worst case?",
+    "The page shows a blank screen after I log in. Where should I start looking for the problem?",
+    "Please add a comment above this loop that says what it does, then stop.",
+    "Is it better to use a map or a plain object when the keys are numbers?",
+    "Draft a polite reply to a customer who asks when their parcel will arrive. Keep it under eighty words and do not promise a day.",
+    "How many litres of paint do I need for a room of four metres by five, with two coats on the walls?",
+    "Show me how to read a file line by line in Python and count the lines that are empty."
+  ]
+}
