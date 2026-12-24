@@ -24,10 +24,10 @@ Versione 0.3.5, pre-1.0, un solo maintainer.
 
 ## I reparti
 
-Ogni plugin è un reparto con i propri agenti e le proprie skill; tutti condividono il kernel, `emberdoor-core`. Ogni plugin tranne `emberdoor-workflow` è stabile nel suo manifest, che descrive l'interfaccia, non un risultato misurato: la valutazione dei risultati (milestone M84) non è stata eseguita. La [pagina dei plugin](https://emberdoor.federicocalo.dev/it/plugins/) indica lo stato di ciascuno.
+Ogni plugin è un reparto con i propri agenti e le proprie skill; tutti condividono il kernel, `emberdoor-core`. Ogni plugin tranne `emberdoor-delivery` e `emberdoor-workflow`, che sono in incubazione, è stabile nel suo manifest, che descrive l'interfaccia, non un risultato misurato: la valutazione dei risultati (milestone M84) non è stata eseguita. La [pagina dei plugin](https://emberdoor.federicocalo.dev/it/plugins/) indica lo stato di ciascuno.
 
 - **Kernel:** `emberdoor-core`, i gate, i contratti tra agenti, la memoria governata e il comando `emberdoor`.
-- **Tecnici:** `emberdoor-dev` (ingegneria), `emberdoor-quality` (test, prestazioni, affidabilità), `emberdoor-workflow` (dal design al branch chiuso; in incubazione), `emberdoor-ops` (pipeline, container, cloud, rilasci), `emberdoor-ai` (sistemi LLM), `emberdoor-data` (data science).
+- **Tecnici:** `emberdoor-dev` (ingegneria), `emberdoor-quality` (test, prestazioni, affidabilità), `emberdoor-workflow` (dal design al branch chiuso; in incubazione), `emberdoor-ops` (pipeline, container, cloud, rilasci), `emberdoor-delivery` (in incubazione: un controllo della strada verso la produzione), `emberdoor-ai` (sistemi LLM), `emberdoor-data` (data science).
 - **Economici e di gestione:** `emberdoor-economics` (costi, business case, finanziamenti), `emberdoor-pmo` (roadmap, backlog, rischi, reportistica), `emberdoor-business` (una flotta di agenti gestita come attività).
 - **Sociali e di comunità:** `emberdoor-growth` (posizionamento, lancio, pubblico), `emberdoor-oss` (governance, RFC, triage, avvisi).
 - **Conoscenza e conformità:** `emberdoor-research` (ricerca di dominio, documentazione), `emberdoor-legal` (pack di conformità).
@@ -55,7 +55,7 @@ Regole applicate, non suggerite: così è garantito il lavoro dei reparti. I gat
 | Le nove regole Bash, da [`rm-recursive-force`](https://emberdoor.federicocalo.dev/it/reference/gates/rm-recursive-force/) a [`git-push-force`](https://emberdoor.federicocalo.dev/it/reference/gates/git-push-force/) | Un comando Bash o PowerShell corrisponde nel testo a un pattern distruttivo | Indirezione tramite variabile, alias o heredoc; ciò che fa un processo figlio |
 | [`secrets`](https://emberdoor.federicocalo.dev/it/reference/gates/secrets/) | Il contenuto di Write, Edit o NotebookEdit, o il contenuto che un comando di shell scrive in linea (`echo`, `printf`, un heredoc, uno script di `sed -i`), corrisponde a uno di dieci formati di segreto | Un segreto in un altro formato; il contenuto che un comando di shell prende da una variabile, da un file o da un processo figlio |
 | [`subagent-firewall`](https://emberdoor.federicocalo.dev/it/reference/gates/subagent-firewall/) | La risposta di un subagente supera 900 token stimati (tre volte `handoffSummaryTokenBudget`, predefinito 300) | Una risposta sotto quella soglia, per quanto lunga sembri |
-| [Validazione dei contratti](https://emberdoor.federicocalo.dev/it/concepts/contracts/) | `blackboard_write` riceve un artefatto che non rispetta il suo JSON Schema versionato (diciannove schemi) | Se un artefatto valido è vero |
+| [Validazione dei contratti](https://emberdoor.federicocalo.dev/it/concepts/contracts/) | `blackboard_write` riceve un artefatto che non rispetta il suo JSON Schema versionato (ventuno schemi) | Se un artefatto valido è vero |
 
 Tutti i 21 gate sono elencati in [Gate](https://emberdoor.federicocalo.dev/it/reference/gates/). Leggi i [Limiti](https://emberdoor.federicocalo.dev/it/start/limits/) prima di affidarti a uno di essi: le regole Bash cercano nel testo grezzo del comando, e le modalità auto e bypassPermissions di Claude Code instradano molte modifiche tramite Bash ([anthropics/claude-code#89251](https://github.com/anthropics/claude-code/issues/89251), aperta). Un file scritto tramite la shell è giudicato dalle regole dei segreti e dei percorsi protetti solo quando il comando stesso nomina la destinazione e il contenuto (`sed -i`, un heredoc, `tee`, una redirezione, `cp`, `mv`); una scrittura fatta da un processo figlio (`npm install`, uno script, `make`), dal codice in linea di un altro programma o tramite una variabile non è giudicata.
 
@@ -116,15 +116,15 @@ Senza nome elenca i cinque profili. Il comando rifiuta di girare fuori da un rep
 
 ## Che cosa c'è nel repository
 
-Quattordici plugin, 82 agenti, 98 skill e diciannove schemi di contratto. `emberdoor-core` è il kernel: gate, contratti, memoria governata, server MCP e CLI. Gli altri sono reparti, elencati nella [pagina Plugin](https://emberdoor.federicocalo.dev/it/plugins/). Ogni plugin dichiara `dependencies: [emberdoor-core]`.
+Quindici plugin, 82 agenti, 99 skill e ventuno schemi di contratto. `emberdoor-core` è il kernel: gate, contratti, memoria governata, server MCP e CLI. Gli altri sono reparti, elencati nella [pagina Plugin](https://emberdoor.federicocalo.dev/it/plugins/). Ogni plugin dichiara `dependencies: [emberdoor-core]`.
 
 Dalla radice del repository, ogni comando produce il numero accanto:
 
 ```bash
-ls -d plugins/*/.claude-plugin | wc -l # 14 plugins
+ls -d plugins/*/.claude-plugin | wc -l # 15 plugins
 ls -d plugins/*/agents/* | wc -l        # 82 agents
-ls -d plugins/*/skills/* | wc -l        # 98 skills
-ls plugins/emberdoor-core/schemas | wc -l # 19 schemas
+ls -d plugins/*/skills/* | wc -l        # 99 skills
+ls plugins/emberdoor-core/schemas | wc -l # 21 schemas
 node --test 'plugins/*/test/*.test.mjs' # 5939 tests, 0 failures
 ```
 

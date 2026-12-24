@@ -23,7 +23,7 @@ import { refusedWrites } from '../lib/safe-write.mjs';
 import { secondFolder, secondFolderReason } from '../lib/state-folder-rules.mjs';
 import { stateName } from '../lib/state-folders.mjs';
 import {
-  isSwitchboardFile, writeNames, secretExempt, secretIn, secretReason, protectedGlob, protectedReason, switchboardReason,
+  isSwitchboardFile, writeNames, secretExempt, secretIn, secretReason, protectedGlob, protectedReason, switchboardReason, isAlwaysAsked,
 } from '../lib/write-rules.mjs';
 import { hardLinkedSettings } from '../lib/settings-link.mjs';
 
@@ -115,7 +115,7 @@ if (names.some(isSwitchboardFile) || isSwitchboardFile(file) || hardLinkedSettin
 }
 
 const hit = protectedGlob(cfg.protectedPaths, names);
-if (hit && !policyOverride(policy, 'protected-path')) {
+if (hit && (isAlwaysAsked(hit) || !policyOverride(policy, 'protected-path'))) {
   recordMetric(root, { kind: 'gate_escalated', gate: 'protected-path', file: rel });
   decide('PreToolUse', 'ask', protectedReason({ ...where, hit }));
 }

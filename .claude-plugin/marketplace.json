@@ -205,6 +205,19 @@
         "debugging",
         "code-review"
       ]
+    },
+    {
+      "name": "emberdoor-delivery",
+      "source": "./plugins/emberdoor-delivery",
+      "description": "[incubating] Delivery on your own platforms: one file for tracker, chat, components and environments, and a check of what is missing, what is not enforced and what costs money.",
+      "category": "delivery",
+      "tags": [
+        "delivery",
+        "environments",
+        "approvals",
+        "promotion",
+        "audit-trail"
+      ]
     }
   ],
   "renames": {

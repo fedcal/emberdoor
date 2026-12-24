@@ -24,10 +24,10 @@ Version 0.3.5, pre-1.0, one maintainer.
 
 ## The departments
 
-Each plugin is a department with its own agents and skills; all share the kernel, `emberdoor-core`. Every plugin but `emberdoor-workflow` is stable in its manifest, which describes the interface, not a measured outcome: the outcome evaluation (milestone M84) has not run. The [plugins page](https://emberdoor.federicocalo.dev/en/plugins/) states the status of each.
+Each plugin is a department with its own agents and skills; all share the kernel, `emberdoor-core`. Every plugin but `emberdoor-delivery` and `emberdoor-workflow`, which are incubating, is stable in its manifest, which describes the interface, not a measured outcome: the outcome evaluation (milestone M84) has not run. The [plugins page](https://emberdoor.federicocalo.dev/en/plugins/) states the status of each.
 
 - **Kernel:** `emberdoor-core`, the gates, the contracts between agents, governed memory and the `emberdoor` command.
-- **Technical:** `emberdoor-dev` (engineering), `emberdoor-quality` (testing, performance, reliability), `emberdoor-workflow` (design to finished branch; incubating), `emberdoor-ops` (pipelines, containers, cloud, releases), `emberdoor-ai` (LLM systems), `emberdoor-data` (data science).
+- **Technical:** `emberdoor-dev` (engineering), `emberdoor-quality` (testing, performance, reliability), `emberdoor-workflow` (design to finished branch; incubating), `emberdoor-ops` (pipelines, containers, cloud, releases), `emberdoor-delivery` (incubating: a check of the way to production), `emberdoor-ai` (LLM systems), `emberdoor-data` (data science).
 - **Economic and management:** `emberdoor-economics` (costs, business cases, funding), `emberdoor-pmo` (roadmap, backlog, risk, reporting), `emberdoor-business` (an agent fleet run as a business).
 - **Social and community:** `emberdoor-growth` (positioning, launch, audience), `emberdoor-oss` (governance, RFCs, triage, advisories).
 - **Knowledge and compliance:** `emberdoor-research` (domain research, documentation), `emberdoor-legal` (compliance packs).
@@ -55,7 +55,7 @@ Rules applied, not suggested: this is how the work of the departments is guarant
 | The nine Bash rules, from [`rm-recursive-force`](https://emberdoor.federicocalo.dev/en/reference/gates/rm-recursive-force/) to [`git-push-force`](https://emberdoor.federicocalo.dev/en/reference/gates/git-push-force/) | A Bash or PowerShell command matches a destructive pattern on its text | Indirection through a variable, an alias or a heredoc; what a child process does |
 | [`secrets`](https://emberdoor.federicocalo.dev/en/reference/gates/secrets/) | Write, Edit or NotebookEdit content, or content a shell command writes inline (`echo`, `printf`, a heredoc, a `sed -i` script), matches one of ten secret formats | A secret in another format; content a shell command takes from a variable, a file or a child process |
 | [`subagent-firewall`](https://emberdoor.federicocalo.dev/en/reference/gates/subagent-firewall/) | A subagent reply exceeds 900 estimated tokens (three times `handoffSummaryTokenBudget`, default 300) | A reply under that line, however long it feels |
-| [Contract validation](https://emberdoor.federicocalo.dev/en/concepts/contracts/) | `blackboard_write` receives an artifact that fails its versioned JSON Schema (nineteen schemas) | Whether a valid artifact is true |
+| [Contract validation](https://emberdoor.federicocalo.dev/en/concepts/contracts/) | `blackboard_write` receives an artifact that fails its versioned JSON Schema (twenty-one schemas) | Whether a valid artifact is true |
 
 All 21 gates are listed under [Gates](https://emberdoor.federicocalo.dev/en/reference/gates/). Read the [Limits](https://emberdoor.federicocalo.dev/en/start/limits/) before you rely on one: the Bash rules match raw command text, and Claude Code's auto and bypassPermissions modes route many edits through Bash ([anthropics/claude-code#89251](https://github.com/anthropics/claude-code/issues/89251), open). A file written through the shell is judged by the secret and protected-path rules only when the command itself names the target and the content (`sed -i`, a heredoc, `tee`, a redirection, `cp`, `mv`); a write made by a child process (`npm install`, a script, `make`), by another program's inline code or through a variable is not judged.
 
@@ -116,15 +116,15 @@ Without a name it lists the five profiles. The command refuses to run outside a 
 
 ## What is in the repository
 
-Fourteen plugins, 82 agents, 98 skills and nineteen contract schemas. `emberdoor-core` is the kernel: gates, contracts, governed memory, MCP server and CLI. The others are departments, listed on the [Plugins page](https://emberdoor.federicocalo.dev/en/plugins/). Every plugin declares `dependencies: [emberdoor-core]`.
+Fifteen plugins, 82 agents, 99 skills and twenty-one contract schemas. `emberdoor-core` is the kernel: gates, contracts, governed memory, MCP server and CLI. The others are departments, listed on the [Plugins page](https://emberdoor.federicocalo.dev/en/plugins/). Every plugin declares `dependencies: [emberdoor-core]`.
 
 Run from the repository root, each command produces the number beside it:
 
 ```bash
-ls -d plugins/*/.claude-plugin | wc -l # 14 plugins
+ls -d plugins/*/.claude-plugin | wc -l # 15 plugins
 ls -d plugins/*/agents/* | wc -l        # 82 agents
-ls -d plugins/*/skills/* | wc -l        # 98 skills
-ls plugins/emberdoor-core/schemas | wc -l # 19 schemas
+ls -d plugins/*/skills/* | wc -l        # 99 skills
+ls plugins/emberdoor-core/schemas | wc -l # 21 schemas
 node --test 'plugins/*/test/*.test.mjs' # 5939 tests, 0 failures
 ```
 
