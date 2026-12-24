@@ -48,6 +48,7 @@ Ogni pagina di plugin elenca i suoi agenti (modello, effort, limite di turni, re
 | [`emberdoor-people`](/it/plugins/people/) | Competenze e ore: che cosa serve a un piano, chi può mostrarlo, che cosa manca. Non valuta mai una persona. |
 | [`emberdoor-tax`](/it/plugins/tax/) | Fisco: i fatti, i testi datati, le scadenze e le domande da portare al consulente. Non dà pareri fiscali. |
 | [`emberdoor-deals`](/it/plugins/deals/) | Prepara una vendita, un acquisto o una raccolta: la data room, con una risposta per ogni documento. |
+| [`emberdoor-accounting`](/it/plugins/accounting/) | Contabilità controllata al centesimo prima che la veda il commercialista. Non presenta nulla. |
 | [`emberdoor-assurance`](/it/plugins/assurance/) | Il fascicolo per una verifica: richieste, prove sui controlli, piano di audit. |
 | [`emberdoor-risk`](/it/plugins/risk/) | Rischi, obblighi e continuità dell'intera attività. |
 | [`emberdoor-sales`](/it/plugins/sales/) | Controlla prezzi e offerte rispetto al minimo che scegli. In incubazione: non decide nessun prezzo. |

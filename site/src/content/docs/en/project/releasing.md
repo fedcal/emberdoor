@@ -12,7 +12,7 @@ step exists. For what a user does with a release, see [Update Emberdoor](/en/sta
 
 ## What "published" means here
 
-`fedcal/emberdoor` is itself the marketplace: `.claude-plugin/marketplace.json` lists 26 plugins
+`fedcal/emberdoor` is itself the marketplace: `.claude-plugin/marketplace.json` lists 27 plugins
 under `plugins/`, all at one version. Users read `marketplace.json` from the default branch, so
 **pushing it to `main` publishes it**; there is no separate upload. Two further things make a
 release usable and checkable, and both are now automated:

@@ -48,7 +48,7 @@ Ogni numero è letto dal repository quando la pagina viene generata.
 | --- | --- | --- | --- |
 | Ultima versione del framework | 0.3.5, prima della 1.0 | 24 dicembre 2026 | [`CHANGELOG.md`](https://github.com/fedcal/emberdoor/blob/main/CHANGELOG.md) |
 | Licenza | Apache-2.0 | 24 dicembre 2026 | [`LICENSE`](https://github.com/fedcal/emberdoor/blob/main/LICENSE) |
-| Plugin | 26 | 24 dicembre 2026 | [`.claude-plugin/marketplace.json`](https://github.com/fedcal/emberdoor/blob/main/.claude-plugin/marketplace.json) |
+| Plugin | 27 | 24 dicembre 2026 | [`.claude-plugin/marketplace.json`](https://github.com/fedcal/emberdoor/blob/main/.claude-plugin/marketplace.json) |
 | Controlli su ciò che fa l’agente | 22 | 24 dicembre 2026 | [elenco dei controlli](/it/reference/gates/) |
 | Test automatici | 5218 superati, 0 falliti, su macOS | 24 dicembre 2026 | [`site/scripts/data/test-count.json`](https://github.com/fedcal/emberdoor/blob/main/site/scripts/data/test-count.json) |
 | Funziona con | solo Claude Code | 24 dicembre 2026 | [`README.md`](https://github.com/fedcal/emberdoor/blob/main/README.md) |
