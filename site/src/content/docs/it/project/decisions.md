@@ -2,16 +2,16 @@
 title: "Registro delle decisioni"
 description: "Ogni decisione del maintainer registrata in ROADMAP.md, che cosa sostituisce, e i registri delle decisioni architetturali accettati."
 editUrl: "https://github.com/fedcal/foundry/edit/main/ROADMAP.md"
-last_reviewed: "2026-12-17"
+last_reviewed: "2026-12-24"
 ---
 
 <!-- Generated from ROADMAP.md by site/scripts/gen-roadmap.mjs. Do not edit; edit ROADMAP.md. -->
 
-Questa pagina è generata dalla sezione 7.2 di [`ROADMAP.md`](https://github.com/fedcal/foundry/blob/main/ROADMAP.md) e dall'indice di `docs/adr/README.md` a ogni build. Elenca le 95 decisioni che la roadmap registra, numerate da D1. La roadmap è stata rivista l'ultima volta il 2026-12-17. Una decisione sostituita resta qui, segnata, perché la roadmap non cancella nulla. La [sezione 7.2](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#72-maintainer-decisions-and-remaining-open-questions) contiene le domande aperte.
+Questa pagina è generata dalla sezione 7.2 di [`ROADMAP.md`](https://github.com/fedcal/foundry/blob/main/ROADMAP.md) e dall'indice di `docs/adr/README.md` a ogni build. Elenca le 106 decisioni che la roadmap registra, numerate da D1. La roadmap è stata rivista l'ultima volta il 2026-12-24. Una decisione sostituita resta qui, segnata, perché la roadmap non cancella nulla. La [sezione 7.2](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#72-maintainer-decisions-and-remaining-open-questions) contiene le domande aperte.
 
 ## Decisioni del maintainer
 
-95 decisioni: 80 in vigore, 15 superate o ristrette. Un numero mancante nella colonna Id non è nella tabella delle decisioni della roadmap.
+106 decisioni: 91 in vigore, 15 superate o ristrette. Un numero mancante nella colonna Id non è nella tabella delle decisioni della roadmap.
 
 | Id | Data | Argomento | Decisione | Sostituzione |
 | --- | --- | --- | --- | --- |
@@ -110,6 +110,17 @@ Questa pagina è generata dalla sezione 7.2 di [`ROADMAP.md`](https://github.com
 | <a id="d103"></a>**D103** | 2026-12-17 | <span lang="en">Operations become capabilities (maintainer, revision 2k, 2026-12-17)</span> | <span lang="en">**Every operation done on Foundry that matters in any project is implemented in the plugin.** In the maintainer's words: "tutte le cose che facciamo che sono operazioni che in qualsiasi progetto sono importanti da fare (visione a lungo termine) devono essere implementate nel plugin". Adapting to a platform update is the first operation entered under it; its shape in M139 is the planner's (Q164 to Q167).</span> | **in vigore** <!-- count-exempt --> |
 | <a id="d120"></a>**D120** | 2026-12-17 | <span lang="en">Design and craft (maintainer, revision 2n, 2026-12-17, relayed by the coordinator)</span> | <span lang="en">"Another very important thing I keep meeting in my work, besides glassmorphism, accessible UI and UX, mobile first and so on, is colour coding, the creation of palettes for logos and for all the alerts, reusable code, very advanced software patterns. Are all these in the plugin we are building? If the answer is no, we must plan to include everything." (translated)</span> | **in vigore** <!-- count-exempt --> |
 | <a id="d121"></a>**D121** | 2026-12-17 | <span lang="en">Existing assets (maintainer, revision 2n, 2026-12-17, relayed by the coordinator)</span> | <span lang="en">**Strengthen what is already there:** "Let us also strengthen what is already there." (translated)</span> | **in vigore** <!-- count-exempt --> |
+| <a id="d122"></a>**D122** | 2026-12-24 | <span lang="en">Integration only (maintainer, revision 2o, 2026-12-24, relayed by the coordinator)</span> | <span lang="en">**Foundry provides the integration only.** Accounts, plans, CI minutes and models are chosen and paid for by whoever uses it.</span> | **in vigore** <!-- count-exempt --> |
+| <a id="d123"></a>**D123** | 2026-12-24 | <span lang="en">The delivery cycle (maintainer, revision 2o, 2026-12-24, relayed by the coordinator)</span> | <span lang="en">**Accepted, with its limits: a task goes from the tracker through analysis, development, tests, deployment to development, merge and acceptance to production.** The core does not depend on a technology and reaches each platform through an adapter. The pilot is Jira, Slack, GitHub, Spring Boot, Angular and three environments; then .NET, Teams, GitLab and Azure DevOps. In his words: "I accept; create the system in the roadmap with an in-depth analysis" (translated)</span> | **in vigore** <!-- count-exempt --> |
+| <a id="d124"></a>**D124** | 2026-12-24 | <span lang="en">One project at a time (maintainer, revision 2o, 2026-12-24, relayed by the coordinator)</span> | <span lang="en">**Configuration and history are kept for each project.** Test data for a task is thrown away with the task.</span> | **in vigore** <!-- count-exempt --> |
+| <a id="d125"></a>**D125** | 2026-12-24 | <span lang="en">Credentials (maintainer, revision 2o, 2026-12-24, relayed by the coordinator)</span> | <span lang="en">**Credentials stay with the user.** Foundry's files hold their names, never their values.</span> | **in vigore** <!-- count-exempt --> |
+| <a id="d126"></a>**D126** | 2026-12-24 | <span lang="en">Production (maintainer, revision 2o, 2026-12-24, relayed by the coordinator)</span> | <span lang="en">**A person always approves production, and a rollback has been rehearsed before.**</span> | **in vigore** <!-- count-exempt --> |
+| <a id="d127"></a>**D127** | 2026-12-24 | <span lang="en">Who deploys, and what (maintainer, revision 2o, 2026-12-24, relayed by the coordinator)</span> | <span lang="en">**The user's CI deploys, not a session.** The artefact that was tested is the one that is promoted, by its digest, and it is never built again.</span> | **in vigore** <!-- count-exempt --> |
+| <a id="d128"></a>**D128** | 2026-12-24 | <span lang="en">Desktop application (maintainer, revision 2o, 2026-12-24, relayed by the coordinator)</span> | <span lang="en">**A desktop application for Windows, macOS and Linux, open to users.** It configures a project, shows the cycle and leads to the approval. Its name is provisional (Q197).</span> | **in vigore** <!-- count-exempt --> |
+| <a id="d129"></a>**D129** | 2026-12-24 | <span lang="en">How to integrate (maintainer, revision 2o, 2026-12-24, relayed by the coordinator)</span> | <span lang="en">**The site and the application both show how to connect Foundry to each platform.** That one data file feeds both is the planner's way of doing it.</span> | **in vigore** <!-- count-exempt --> |
+| <a id="d130"></a>**D130** | 2026-12-24 | <span lang="en">Sites made with Foundry (maintainer, revision 2o, 2026-12-24, relayed by the coordinator)</span> | <span lang="en">**Five ideas, in this order:** look at the real page on phone, tablet and computer; settle a visual direction before the code; rules for type; no invented reviews or numbers; point out the look that seems "made by AI", as advice only. REQ-ECCS-029 leaves §9.</span> | **in vigore** <!-- count-exempt --> |
+| <a id="d131"></a>**D131** | 2026-12-24 | <span lang="en">Proof by script (maintainer, revision 2o, 2026-12-24, relayed by the coordinator)</span> | <span lang="en">**Things must also be proven by script.** (translated) Applied as: each exit box of §5.21 to §5.23 names who or what proves it, and a command says clean, not clean or could not measure.</span> | **in vigore** <!-- count-exempt --> |
+| <a id="d132"></a>**D132** | 2026-12-24 | <span lang="en">Build first, try at the end (maintainer, revision 2o, 2026-12-24, relayed by the coordinator)</span> | <span lang="en">**"Develop everything, at the end we do the tests."** (translated) The coordinator read it so: the slices are built on ADR-0009 now, which stays without a decision; the trial by script and the one with real accounts come at the end and block the first release of the cycle, not the building; unit tests, checks before a commit, independent review and CI stay with each slice.</span> | **in vigore** <!-- count-exempt --> |
 
 ## Registri delle decisioni architetturali
 
@@ -128,4 +139,4 @@ Questa pagina è generata dalla sezione 7.2 di [`ROADMAP.md`](https://github.com
 
 ## Domande aperte
 
-67 domande sono aperte; vedi la [sezione 7.2 di ROADMAP.md](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#72-maintainer-decisions-and-remaining-open-questions).
+79 domande sono aperte; vedi la [sezione 7.2 di ROADMAP.md](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#72-maintainer-decisions-and-remaining-open-questions).

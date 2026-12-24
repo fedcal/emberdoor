@@ -8,7 +8,8 @@
 - **Decision class:** one-way door (the tenant file, the layout of the record and the state names become things users' repositories contain)
 - **Supersedes:** —
 - **Superseded by:** —
-- **Review by:** the end of DC-0, which can cancel it, and again the end of DC-5
+- **Review by:** the end of the closing trial (M163 by script, M164 with real accounts), before the first release of the cycle
+- **Building before the decision:** on 2026-12-24 the maintainer said "develop everything, at the end we do the tests" (relayed by the coordinator, who read it as leave to build on this record now). That is not an acceptance: the status stays `proposed`, the formats can change, and they are frozen only at the first release, after the trial (`ROADMAP.md` D132, Q192)
 
 Number 0008 is taken by a record on branch `wave1/m95`, not merged when this was written. A first draft
 of this record proposed an engine that moved the board, sent messages and deployed.
@@ -119,7 +120,7 @@ D4/A, D, E: nothing to host, study §3.3 · D5/D, E: approval notices in the ven
 non-forced push is refused, so no step is overwritten (S23).
 
 **Sensitivity:** E leads D by 55 points, and all of it comes from D3 and D6: without those two drivers D scores 295 and E 280. **If one
-record and one rule across platforms are worth nothing to users, option D is better, and cheaper.** DC-0 tests exactly that.
+record and one rule across platforms are worth nothing to users, option D is better, and cheaper.** M164 tests exactly that.
 Capping every score at 3 keeps E first: E 300, B 260, D 240, C 215, A 195. So does removing D1: E 280, A 230, D 225, B 195, C 140.
 
 ## Decision outcome
@@ -450,14 +451,16 @@ test, the forge's queue, and reading every fact again before the pivot.
 **The strongest argument against this decision.** Option D may be enough. The platforms do almost all of the work, move faster than a volunteer project, and one of
 them may add the missing check: comparing a digest with its evidence is not hard for whoever owns the pipeline, the registry and the approval. On GitHub alone, required
 checks, attestations and environments already come close. Foundry would then be a second record that someone must trust and keep alive. No user has asked for it. The answer is
-that the record is worth something only **across** vendors and across clients, and that is not proven. **So DC-0 comes first, with no code. If the steps still done by hand are two or fewer, or are all settings
-of a platform, choose option D and stop.**
+that the record is worth something only **across** vendors and across clients, and that is not proven. **So M164 runs the same
+ticket twice, first with the platforms alone. If the steps they leave are two or fewer, or are all settings
+of a platform, choose option D and release the set-up instructions only.** This test was to come before any code;
+since D132 it comes before the first release, so what it can save is the upkeep, not the building.
 
 **Risks**
 
 | Risk | Detection signal | Mitigation | Owner |
 |---|---|---|---|
-| Users do not need the record | DC-0, and the interviews prepared by M87 | the stop rule above | maintainer |
+| Users do not need the record | M164, and the interviews prepared by M87 | the stop rule above | maintainer |
 | Someone with write access forges the record | `verify-ledger` exits 1; the promotion check finds a different fact | protected branch; facts read again from their owners | release engineer |
 | A branch publishes a digest that is not from its tree | provenance check fails, or `unavailable` in the record | attestations where offered; required review on build files | supply-chain guardian |
 | A plan's limits change and the check tells an old truth | the date beside each plan fact; a monthly look at the pages | read the rule itself whenever the platform allows | integration architect |
@@ -470,7 +473,7 @@ of a platform, choose option D and stop.**
 node --test plugins/foundry-delivery/test/architecture.test.mjs
 ```
 
-This file does not exist yet: the record is `proposed`, and DC-2 writes the test. It must fail when: the core names a provider, a build tool or a
+This file did not exist when the record was written: M153 writes the test. It must fail when: the core names a provider, a build tool or a
 cloud; an operation has no tier; the engine writes anything but the record and its check; a capability marked "Foundry" is not in the list of REQ-DELIV-067; a generated pipeline
 calls a model, has a schedule, or deploys to production without a platform approval; an import is neither Node's nor Foundry's; or a pair of states outside the two tables is
 accepted. The record becomes `accepted` only with the command passing. Wired into: the repository's test job, through `plugins/*/test/*.test.mjs`.
@@ -482,13 +485,15 @@ Failure means: give the work back to the platform, move the provider's knowledge
   1.0. The schemas must be in `plugins/foundry-core/schemas/` (fact-0015). The alternative is `foundry-ops` (open question 6).
 - **What it reuses:** `lib/stacks.mjs` and `data/stacks.json` (M94), `lib/config-layers.mjs` (M95) for the guard on the file, `check-result.v1`, and `connectors.json` (M70) for
   provider and plan facts, if M70 accepts these rows.
-- **Order:** [`delivery-cycle-milestones.md`](../requirements/delivery-cycle-milestones.md).
+- **Order:** `ROADMAP.md` §5.21; the names used before are in [`delivery-cycle-milestones.md`](../requirements/delivery-cycle-milestones.md).
 - **What changes in existing assets:** `sync-tracker`, `jira-setup`, `slack-workflow`, `scaffold-pipeline` and `release` stay as the instructions a session follows. The seven defects of the inventory are fixed on their own.
 - **Exit path if we are wrong:** remove the step from the pipeline. The record stays readable as plain files.
 
 ### Open questions for the maintainer
 
-1. DC-0 needs a paid Jira plan for about a month and some API use, both at the maintainer's cost. Is that approved, and with which limit?
+They are Q186 to Q191 of `ROADMAP.md` §7.2, in this order, each with what it blocks and what holds with no answer.
+
+1. M164 needs a paid Jira plan for about a month and some API use, both at the maintainer's cost. Is that approved, and with which limit?
 2. Is the pilot repository public or private? Public gives real approvals on any plan. Private below Enterprise means manual production, which most customers would have.
 3. Who accepts and who approves production in the pilot, and where does it run?
 4. A pull request made without Foundry has no receipt, so it can never be promoted (A8). Keep that, or allow a named person's acceptance, recorded as `no receipt`? Proposed: keep it in the pilot, decide after.

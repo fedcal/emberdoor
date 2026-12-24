@@ -4,8 +4,9 @@ This file says what exists today for each phase of a delivery, what is missing, 
 must do so that a task goes from the tracker to production. The architecture is
 [ADR-0009](../adr/0009-record-and-check-delivery-on-the-users-platforms.md) (proposed), the contract
 proposals are in [`delivery-cycle-contracts.md`](delivery-cycle-contracts.md), and the slices are in
-[`delivery-cycle-milestones.md`](delivery-cycle-milestones.md). `DC-0` to `DC-11` are placeholder
-ids: the roadmap's owner assigns the milestone numbers.
+§5.21 of [`ROADMAP.md`](../../ROADMAP.md) (M152 to M164; the names used before are in
+[`delivery-cycle-milestones.md`](delivery-cycle-milestones.md)). The slices are built first and tried at the end: M163 by
+script, M164 with real accounts. Both block the first release, not the building.
 
 ## What was asked
 
@@ -71,12 +72,12 @@ None of these was said by the maintainer. Each needs an answer before the slice 
 
 | Assumption | Whose | Needed by |
 |---|---|---|
-| A tenant is one project with one repository. Several repositories per project come later | this analysis | DC-1 |
-| Deployment to development happens before the merge, in the order the maintainer listed the phases | this analysis | DC-3 |
-| Foundry never starts a paid model from an event. A person starts a session, or the user's own platform does (its cost, its limits) | this analysis | DC-2 |
-| Foundry never merges. A person does, or the platform under the user's own rules | this analysis | DC-4 |
-| "Never replaced by a gate that only looks like one" also covers acceptance: without a platform approval there, acceptance is `manual`; what a person did in the tracker is recorded as `stated`, never `enforced` | this analysis | DC-5 |
-| A project with long-lived environment branches (GitFlow) is not supported in the first slices | this analysis | DC-3 |
+| A tenant is one project with one repository. Several repositories per project come later | this analysis | M152 |
+| Deployment to development happens before the merge, in the order the maintainer listed the phases | this analysis | M154 |
+| Foundry never starts a paid model from an event. A person starts a session, or the user's own platform does (its cost, its limits) | this analysis | M153 |
+| Foundry never merges. A person does, or the platform under the user's own rules | this analysis | M155 |
+| "Never replaced by a gate that only looks like one" also covers acceptance: without a platform approval there, acceptance is `manual`; what a person did in the tracker is recorded as `stated`, never `enforced` | this analysis | M156 |
+| A project with long-lived environment branches (GitFlow) is not supported in the first slices | this analysis | M154 |
 
 ## Words used here
 
@@ -161,73 +162,74 @@ to the next by a program**.
 
 | | Connect and check | Record | Rule | On the developer's machine |
 |---|---|---|---|---|
-| **DC-0** | the user's platforms alone, on one real ticket | what is still done by hand | | |
-| **DC-1** | tenant file; what is missing, what a plan does not enforce, what will cost | | | |
-| **DC-2** | | tasks and releases, `status` | | |
-| **DC-3** | | evidence | the promotion check | the receipt |
-| **DC-4** | GitHub: pipeline, queue, required check | development, functional tests | merge only after tests | commands that act outside are asked |
-| **DC-5** | GitHub: approvals | acceptance, production, rollback, hotfix | rehearsal, rollback, hotfix | |
-| **DC-6** | Jira: items linked to requirements, board rules | who had the task | reassignment | `pick` |
-| **DC-7** | Slack and Teams: the vendors' apps | | | |
-| **DC-8** | the repository set up from the file | | | throwaway data per task |
-| **DC-9** to **DC-11** | .NET, GitLab, Azure DevOps | the desktop view | | |
+| **M152** | tenant file; what is missing, what a plan does not enforce, what will cost | | | |
+| **M153** | | tasks and releases, `status` | | |
+| **M154** | | evidence | the promotion check | the receipt |
+| **M155** | GitHub: pipeline, queue, required check | development, functional tests | merge only after tests | commands that act outside are asked |
+| **M156** | GitHub: approvals | acceptance, production, rollback, hotfix | rehearsal, rollback, hotfix | |
+| **M157** | Jira: items linked to requirements, board rules | who had the task | reassignment | `pick` |
+| **M158** | Slack and Teams: the vendors' apps | | | |
+| **M159** | the repository set up from the file | | | throwaway data per task |
+| **M160** to **M162** | .NET, GitLab, Azure DevOps | what the desktop view reads | | |
+| **M163** | all of the above by script, with stand-ins for the platforms | | every refusal tried with a planted fault | |
+| **M164** | the user's platforms alone on one real ticket, then with the cycle | what is still done by hand, in both runs | | |
 
 ## Counts
 
 64 requirements in force: 58 `must` (91%), 5 `should`, 1 `could`. 3 more are withdrawn (022, 024, 056) and keep their ids. The
 share of `must` is high because most of them are refusals: a release rule is safe only if all of them hold.
-No slice needs the `must` of a later one. No effort was estimated. DC-0 is a test and carries none.
+No slice needs the `must` of a later one. No effort was estimated. M163 and M164 are trials and carry none.
 
 | Slice | must | should | could | Ids |
 |---|---|---|---|---|
-| DC-1 | 10 | 0 | 0 | 001, 002, 003, 005, 006, 008, 059, 065, 066, 067 |
-| DC-2 | 12 | 0 | 0 | 007, 010, 012, 013, 016, 017, 018, 019, 020, 025, 054, 057 |
-| DC-3 | 8 | 1 | 0 | 004, 015, 030, 032, 035, 036, 038, 039, 040 |
-| DC-4 | 9 | 0 | 0 | 014, 021, 031, 033, 034, 037, 049, 052, 058 |
-| DC-5 | 8 | 1 | 0 | 041, 042, 043, 044, 045, 046, 047, 048, 063 |
-| DC-6 | 7 | 0 | 0 | 011, 023, 026, 027, 028, 062, 064 |
-| DC-7 | 2 | 1 | 0 | 050, 051, 053 |
-| DC-8 | 1 | 1 | 0 | 009, 029 |
-| DC-9 | 1 | 0 | 0 | 060 |
-| DC-10 | 0 | 1 | 0 | 061 |
-| DC-11 | 0 | 0 | 1 | 055 |
+| M152 | 10 | 0 | 0 | 001, 002, 003, 005, 006, 008, 059, 065, 066, 067 |
+| M153 | 12 | 0 | 0 | 007, 010, 012, 013, 016, 017, 018, 019, 020, 025, 054, 057 |
+| M154 | 8 | 1 | 0 | 004, 015, 030, 032, 035, 036, 038, 039, 040 |
+| M155 | 9 | 0 | 0 | 014, 021, 031, 033, 034, 037, 049, 052, 058 |
+| M156 | 8 | 1 | 0 | 041, 042, 043, 044, 045, 046, 047, 048, 063 |
+| M157 | 7 | 0 | 0 | 011, 023, 026, 027, 028, 062, 064 |
+| M158 | 2 | 1 | 0 | 050, 051, 053 |
+| M159 | 1 | 1 | 0 | 009, 029 |
+| M160 | 1 | 0 | 0 | 060 |
+| M161 | 0 | 1 | 0 | 061 |
+| M162 | 0 | 0 | 1 | 055 |
 
 ## Tenant and environments
 
 ### REQ-DELIV-001 · One tenant file per project
-Kind: functional · Priority: must · Milestone: DC-1 · Source: A1, A3
+Kind: functional · Priority: must · Milestone: M152 · Source: A1, A3
 
 A project lead writes one tracked file, `.foundry/delivery.json`, that names the tracker project, the chat channels, the components, the environments, the people who approve and the spending limits.
 - **Given** a valid file, **when** `foundry delivery check` runs offline, **then** it exits 0 and prints every capability with its state.
 - **Given** a file with an unknown key, **when** the check runs, **then** it exits 1 and names the key and its path.
 
 ### REQ-DELIV-002 · A partial configuration is reported per capability
-Kind: functional · Priority: must · Milestone: DC-1 · Source: failure path "partial tenant configuration"
+Kind: functional · Priority: must · Milestone: M152 · Source: failure path "partial tenant configuration"
 
 - **Given** a tenant with a tracker and a development environment but no acceptance environment, **when** the check runs, **then** `tracker` and `environment:development` are `configured`, `environment:acceptance` is `absent`, and the exit code is 1 with the missing keys listed.
 - **Given** the same tenant, **when** a promotion to acceptance is asked, **then** it is refused with exit 1 and names the missing keys, and work up to the merge still goes on.
 - **Given** a capability that is `partial` (a tracker with no credential name), **when** the engine needs it, **then** it treats it as absent and never tries with what it has.
 
 ### REQ-DELIV-003 · Names of credentials, never values
-Kind: constraint · Priority: must · Milestone: DC-1 · Source: A7
+Kind: constraint · Priority: must · Milestone: M152 · Source: A7
 
 - **Given** a tenant file with a value shaped like a secret where a name is expected, **when** the check runs, **then** it exits 1, names the key and does not print the value.
 - **Given** any command of the cycle, **when** a named credential is missing from the environment of the process, **then** the output gives its name and the capability it blocks, with exit 2.
 - **Given** the fixture run with marker values as credentials, **when** output, record, check titles and summaries are searched for the markers, **then** none is found.
 
 ### REQ-DELIV-004 · Nothing deploys to an environment that is not configured
-Kind: constraint · Priority: must · Milestone: DC-3 · Source: A5
+Kind: constraint · Priority: must · Milestone: M154 · Source: A5
 
 - **Given** an environment that is absent or partial, **when** a deployment to it is asked by an event, a person or a schedule, **then** no deploy command starts and the refusal is recorded.
 
 ### REQ-DELIV-005 · The user defines the environments
-Kind: functional · Priority: must · Milestone: DC-1 · Source: request 2
+Kind: functional · Priority: must · Milestone: M152 · Source: request 2
 
 - **Given** a tenant with two, three or four environments with any names, **when** the check runs, **then** each is accepted with its order and its role (`development`, `acceptance`, `production` or `other`).
 - **Given** two environments with role `production` and no component split, or none, **when** the check runs, **then** it says so: the first exits 1, the second reports the capability `production` as absent.
 
 ### REQ-DELIV-006 · What the plan does not enforce is said before the cycle starts
-Kind: constraint · Priority: must · Milestone: DC-1 · Source: A4, A10, S1, S5, S12, S13, S31
+Kind: constraint · Priority: must · Milestone: M152 · Source: A4, A10, S1, S5, S12, S13, S31
 
 On GitHub, required reviewers on a private repository need Enterprise; on GitLab, deployment approvals need Premium or Ultimate; Jira's approval steps need Premium (S31).
 - **Given** a private GitHub repository where the environment has no required reviewer, **when** `check --online` runs, **then** `approval:production` is `manual`, with the plan that offers it and the sentence "anyone who can run the workflow can deploy".
@@ -237,20 +239,20 @@ On GitHub, required reviewers on a private repository need Enterprise; on GitLab
 - **Given** the plan facts, **when** a test reads their data file, **then** each has a source and the date it was read, and the check prints both.
 
 ### REQ-DELIV-007 · Tenants do not mix
-Kind: constraint · Priority: must · Milestone: DC-2 · Source: request 1, A3
+Kind: constraint · Priority: must · Milestone: M153 · Source: request 1, A3
 
 - **Given** two fixture tenants, **when** a run of tenant A is asked about a task of tenant B, **then** it exits 1 and B's record does not change.
 - **Given** any run, **when** it starts, **then** it loads exactly one tenant file and the credentials named by it, and no command accepts two tenants.
 
 ### REQ-DELIV-008 · The tenant file is a switchboard file
-Kind: constraint · Priority: must · Milestone: DC-1 · Source: A9, fact-0025, ADR-0006
+Kind: constraint · Priority: must · Milestone: M152 · Source: A9, fact-0025, ADR-0006
 
 - **Given** an agent that writes `.foundry/delivery.json` with a file tool or the shell, **when** the guard runs, **then** the person is asked, as for `.foundry/config.json`.
 - **Given** a pull request that changes the file, **when** the engine runs for that pull request, **then** it uses the version on the default branch.
 - **Given** a personal or global configuration layer that sets a delivery key, **when** the configuration resolves, **then** the key is ignored and reported.
 
 ### REQ-DELIV-009 · Set up the repository from the tenant file
-Kind: functional · Priority: should · Milestone: DC-8 · Source: request 1
+Kind: functional · Priority: should · Milestone: M159 · Source: request 1
 
 - **Given** a tenant file, **when** `foundry delivery setup --plan` runs, **then** it lists what would be created on the user's platform (environments, rules, labels, the record's branch, the pipeline) and writes nothing.
 - **Given** the plan was applied, **when** it runs again, **then** it finds nothing to change.
@@ -259,38 +261,38 @@ Kind: functional · Priority: should · Milestone: DC-8 · Source: request 1
 ## Operations and adapters
 
 ### REQ-DELIV-010 · One table of neutral operations, each with its tier
-Kind: functional · Priority: must · Milestone: DC-2 · Source: A1, A9
+Kind: functional · Priority: must · Milestone: M153 · Source: A1, A9
 
 - **Given** the operation table, **when** its test runs, **then** every operation declares a tier (`read`, `outward`, `irreversible`), its timeout and who performs it (Foundry in CI, a session, or the platform), and an operation without them fails the test.
 - **Given** an adapter that performs a call not mapped to an operation, **when** the adapter suite runs against a recording server, **then** the test fails.
 
 ### REQ-DELIV-011 · Every adapter passes the same suite
-Kind: functional · Priority: must · Milestone: DC-6 · Source: A1, A2
+Kind: functional · Priority: must · Milestone: M157 · Source: A1, A2
 
 - **Given** the conformance suite, **when** it runs on the Jira, the GitHub and the fixture adapters, **then** all pass the same cases: found, not found, time-out, rate limit, unknown value, changed since last read.
 - **Given** a provider state with no mapping, **when** it is read, **then** it becomes `unmapped`, the native value is kept, and the task does not move.
 
 ### REQ-DELIV-012 · What a provider cannot do is said
-Kind: functional · Priority: must · Milestone: DC-2 · Source: `tracker-operator.md`
+Kind: functional · Priority: must · Milestone: M153 · Source: `tracker-operator.md`
 
 - **Given** an adapter that does not support an operation, **when** it is asked, **then** the result is `unsupported` with the provider's name, exit 2, and no nearby operation is done instead.
 - **Given** an answer that cannot be parsed, **when** it is read, **then** the run exits 2 with the provider, the operation and the reason, and nothing is recorded as a fact.
 
 ### REQ-DELIV-013 · In CI, Foundry writes only its record and its own check
-Kind: constraint · Priority: must · Milestone: DC-2 · Source: A9, A10, D51, D81
+Kind: constraint · Priority: must · Milestone: M153 · Source: A9, A10, D51, D81
 
 - **Given** a complete fixture cycle against a recording server, **when** the calls made by the engine are listed, **then** the only writes are pushes to the record's branch and the result of the check `foundry/delivery`.
 - **Given** the engine's credentials, **when** the check reads their names, **then** none is needed that can write to the tracker, the chat, the registry or an environment.
 
 ### REQ-DELIV-014 · From a session, an outward operation is asked
-Kind: constraint · Priority: must · Milestone: DC-4 · Source: A9, fact-0021
+Kind: constraint · Priority: must · Milestone: M155 · Source: A9, fact-0021
 
 - **Given** a session that calls a provider's MCP server, **when** the call is outward, **then** the M17 gate asks, as today.
 - **Given** a session that runs an outward `foundry delivery` command (`setup --apply`), or the project's deploy command, through the shell, **when** the guard runs, **then** it asks and names the operation. In a headless run that is a denial.
 - **Given** a connector tool that can start any workflow, **when** it is classified, **then** its tier is `irreversible`.
 
 ### REQ-DELIV-015 · No dependence on a technology
-Kind: constraint · Priority: must · Milestone: DC-3 · Source: request 2, A1
+Kind: constraint · Priority: must · Milestone: M154 · Source: request 2, A1
 
 - **Given** the engine's source, **when** a test searches it for names of build tools, orchestrators and clouds, **then** it finds them only in data files and adapters.
 - **Given** a fixture project whose deploy, observe and verify commands are shell scripts, **when** the cycle runs, **then** it reaches production in the fixture with no change to the engine.
@@ -298,31 +300,31 @@ Kind: constraint · Priority: must · Milestone: DC-3 · Source: request 2, A1
 ## State and events
 
 ### REQ-DELIV-016 · A task and a release move only along their state machine
-Kind: functional · Priority: must · Milestone: DC-2 · Source: ADR-0009
+Kind: functional · Priority: must · Milestone: M153 · Source: ADR-0009
 
 - **Given** the two transition tables, **when** the test tries every pair of states, **then** each pair not in the table is refused with exit 1 and the record does not change.
 - **Given** a task, **when** `foundry delivery status <item>` runs, **then** it prints the state, since when, who acts next and what is missing.
 - **Given** a state in the record, **when** it is examined, **then** it names the fact it was computed from and the platform that holds it.
 
 ### REQ-DELIV-017 · The ledger is append-only and written with compare-and-set
-Kind: functional · Priority: must · Milestone: DC-2 · Source: A3
+Kind: functional · Priority: must · Milestone: M153 · Source: A3
 
 - **Given** two writers that append to the same task at once, **when** both push, **then** one is refused, reads again and recomputes, and the ledger holds no lost and no doubled step.
 - **Given** a rewritten or deleted entry, **when** `foundry delivery verify-ledger` runs, **then** it exits 1 and names the entry.
 
 ### REQ-DELIV-018 · A fact seen twice changes nothing the second time
-Kind: functional · Priority: must · Milestone: DC-2 · Source: failure path "event delivered twice", S14
+Kind: functional · Priority: must · Milestone: M153 · Source: failure path "event delivered twice", S14
 
 - **Given** the same event twice, one after the other or at once, **when** both start a run, **then** there is one transition in the record and one result of the check for that commit.
 - **Given** two different transport ids for the same fact, **when** both are handled, **then** the result is the same: the key comes from the fact, not from the header.
 
 ### REQ-DELIV-019 · Events out of order do not move a task backwards
-Kind: functional · Priority: must · Milestone: DC-2 · Source: S14
+Kind: functional · Priority: must · Milestone: M153 · Source: S14
 
 - **Given** the events "assigned" and "closed" received in reverse, **when** both are handled, **then** the final state equals the one obtained in order, because the engine reads the current fact and not the event's text.
 
 ### REQ-DELIV-020 · A lost event or a killed run is recovered from the facts
-Kind: functional · Priority: must · Milestone: DC-2 · Source: S15, A10
+Kind: functional · Priority: must · Milestone: M153 · Source: S15, A10
 
 GitHub does not redeliver a failed webhook by itself.
 - **Given** a run that never started, or was killed at any point, **when** the next run or `foundry delivery reconcile` happens, **then** the record reaches the state it would have reached, because it is computed from the platforms' present facts.
@@ -330,7 +332,7 @@ GitHub does not redeliver a failed webhook by itself.
 - **Given** the promotion check, **when** it starts, **then** it always reconciles first, so a gap never lets a release through.
 
 ### REQ-DELIV-021 · The cycle goes on with no session open
-Kind: functional · Priority: must · Milestone: DC-4 · Source: A5
+Kind: functional · Priority: must · Milestone: M155 · Source: A5
 
 - **Given** a pull request that was pushed, **when** no Claude process is running on any developer's machine, **then** build, deployment, tests, approval and record happen on the user's platform.
 - **Given** the pipeline that Foundry generates, **when** a test reads it, **then** no step calls a model.
@@ -340,7 +342,7 @@ Kind: functional · Priority: must · Milestone: DC-4 · Source: A5
 Withdrawn on 2026-12-24 by A10. Foundry sends no message, so there is no pair to keep together. A killed run is covered by REQ-DELIV-020.
 
 ### REQ-DELIV-023 · The tracker is down
-Kind: functional · Priority: must · Milestone: DC-6 · Source: failure path "tracker down"
+Kind: functional · Priority: must · Milestone: M157 · Source: failure path "tracker down"
 
 - **Given** a tracker that times out or answers 5xx, **when** a run needs it, **then** the record says `tracker: could-not-measure`, no task changes state for that reason, and build, tests, promotion and rollback go on: none of their conditions is in the tracker.
 - **Given** the tracker answers again, **when** the next run starts, **then** the missing facts are read and recorded.
@@ -351,7 +353,7 @@ Kind: functional · Priority: must · Milestone: DC-6 · Source: failure path "t
 Withdrawn on 2026-12-24 by A10. There is no queue. What cannot be read makes the run fail in the user's CI, where it is seen and re-run (REQ-DELIV-012, -020).
 
 ### REQ-DELIV-025 · The ledger holds little about people
-Kind: constraint · Priority: must · Milestone: DC-2 · Source: A3, A7
+Kind: constraint · Priority: must · Milestone: M153 · Source: A3, A7
 
 - **Given** the ledger of the fixture run, **when** it is searched, **then** it holds provider account ids and no e-mail address, display name, comment text or message text.
 - **Given** a public repository, **when** the check runs, **then** it warns that the record is public and lists the fields it will hold.
@@ -359,7 +361,7 @@ Kind: constraint · Priority: must · Milestone: DC-2 · Source: A3, A7
 ## The cycle of a task
 
 ### REQ-DELIV-026 · Items are created from requirements, once
-Kind: functional · Priority: must · Milestone: DC-6 · Source: request 1
+Kind: functional · Priority: must · Milestone: M157 · Source: request 1
 
 A session creates them through the tracker's official MCP server, under the M17 gate. Foundry adds the link and the check.
 - **Given** a set of `requirement.v1` files, **when** the plan is shown and a person confirms it, **then** one item exists for each task, linked to its requirement, with the assignee the person chose.
@@ -367,13 +369,13 @@ A session creates them through the tracker's official MCP server, under the M17 
 - **Given** an assignee who cannot be assigned in that project, **when** the plan is shown, **then** it says so before anything is written.
 
 ### REQ-DELIV-027 · A person picks a task and gets a brief
-Kind: functional · Priority: must · Milestone: DC-6 · Source: request 1, A10
+Kind: functional · Priority: must · Milestone: M157 · Source: request 1, A10
 
 - **Given** an item assigned to the developer, **when** `foundry delivery pick <item>` runs, **then** the branch, whose name holds the item's key, and the worktree exist, with a brief of requirement, criteria, components and possible overlaps, and no model is started.
 - **Given** a pull request opened by the platform's own agent (Claude Agent for Jira, Copilot), **when** the check runs, **then** it follows the same rules as any other, the receipt included.
 
 ### REQ-DELIV-028 · A task is reassigned while it is being worked on
-Kind: functional · Priority: must · Milestone: DC-6 · Source: failure path "reassigned mid-flight"
+Kind: functional · Priority: must · Milestone: M157 · Source: failure path "reassigned mid-flight"
 
 - **Given** a picked task, **when** its assignee changes in the tracker, **then** the next run records a new assignment number, and `status` names both people. The tracker tells them; Foundry sends nothing.
 - **Given** a worktree picked under the old number, **when** its owner runs a `foundry delivery` command, **then** it exits 1 and says who has the task now.
@@ -381,34 +383,34 @@ Kind: functional · Priority: must · Milestone: DC-6 · Source: failure path "r
 - **Given** a task already merged, **when** it is reassigned, **then** the delivery does not change.
 
 ### REQ-DELIV-029 · Test data of a task is throwaway
-Kind: functional · Priority: must · Milestone: DC-8 · Source: A3
+Kind: functional · Priority: must · Milestone: M159 · Source: A3
 
 - **Given** two tasks open on one machine, **when** both run their tests at once, **then** each uses its own branch, worktree, database and file area, and neither sees the other's rows or files.
 - **Given** a task closed or cancelled, **when** `foundry delivery clean <item>` runs, **then** the database and files are gone; a worktree with uncommitted work is kept and named.
 - **Given** a database address that is not marked throwaway in the tenant file, **when** a task area is created or removed, **then** the command refuses.
 
 ### REQ-DELIV-030 · Unit test evidence in one form for every stack
-Kind: functional · Priority: must · Milestone: DC-3 · Source: request 1
+Kind: functional · Priority: must · Milestone: M154 · Source: request 1
 
 - **Given** JUnit XML from Maven, Gradle and a frontend runner, **when** it is read, **then** the evidence holds passed, failed, skipped, the suite and the commit.
 - **Given** zero tests, or no result file, **when** the evidence is built, **then** it is `could-not-measure` and the task does not move.
 - **Given** a result file older than the build of that commit, **when** it is read, **then** it is refused.
 
 ### REQ-DELIV-031 · End-to-end tests before any deployment
-Kind: functional · Priority: must · Milestone: DC-4 · Source: request 1
+Kind: functional · Priority: must · Milestone: M155 · Source: request 1
 
 - **Given** a candidate, **when** its end-to-end suite runs in the user's CI, **then** it runs on the built artefacts, by digest, on a stack created for that run and removed after it, also when it fails.
 - **Given** a project with no end-to-end suite, **when** the check runs, **then** the phase is `absent`; it is skipped only if the tenant file says so with a reason, and the promotion record shows the skip.
 
 ### REQ-DELIV-032 · Two tasks touch the same files
-Kind: functional · Priority: must · Milestone: DC-3 · Source: failure path, D68
+Kind: functional · Priority: must · Milestone: M154 · Source: failure path, D68
 
 - **Given** both are ready and the first is merged, **when** the second is examined, **then** its candidate is void, because the merged tree would differ from the tested one, and it must be updated, built and tested again.
 - **Given** two open tasks whose changed files overlap, **when** `status` runs, **then** it shows the pair and the files.
-- **Given** a tenant with `overlap: refuse`, **when** a task whose declared files overlap an open one is picked (DC-6), **then** the pick is refused.
+- **Given** a tenant with `overlap: refuse`, **when** a task whose declared files overlap an open one is picked (M157), **then** the pick is refused.
 
 ### REQ-DELIV-033 · The forge's queue protects a shared environment
-Kind: functional · Priority: must · Milestone: DC-4 · Source: A3, A10, S3, S12
+Kind: functional · Priority: must · Milestone: M155 · Source: A3, A10, S3, S12
 
 Foundry has no queue. It writes the forge's correctly and checks it.
 - **Given** a GitHub deploy workflow whose concurrency group can drop a waiting run (no `queue: max`), **when** the check runs, **then** it exits 1 and names the file.
@@ -416,13 +418,13 @@ Foundry has no queue. It writes the forge's correctly and checks it.
 - **Given** a queued deployment that starts, **when** the task has a newer commit, **then** the promotion check refuses the older one and the next goes on.
 
 ### REQ-DELIV-034 · Functional tests run against the deployed environment
-Kind: functional · Priority: must · Milestone: DC-4 · Source: request 1
+Kind: functional · Priority: must · Milestone: M155 · Source: request 1
 
 - **Given** a deployment, **when** the functional tests start, **then** the digest observed in the environment equals the candidate's, before and after the tests. If it differs, the verdict is `could-not-measure`.
 - **Given** the tests write data, **when** they end, **then** data with the run's prefix is removed, or the leftovers are listed.
 
 ### REQ-DELIV-035 · A promotion needs a receipt that matches the build
-Kind: functional · Priority: must · Milestone: DC-3 · Source: A8
+Kind: functional · Priority: must · Milestone: M154 · Source: A8
 
 - **Given** a receipt with state `verified` or `accepted`, no uncommitted file, and a commit equal to the candidate's source commit, **when** the promotion check runs, **then** the receipt condition holds.
 - **Given** a receipt for another commit, with uncommitted files, or with state `completed`, `blocked` or `not-verified`, **when** it runs, **then** it exits 1 with the reason.
@@ -430,13 +432,13 @@ Kind: functional · Priority: must · Milestone: DC-3 · Source: A8
 - **Given** the receipt is published, **when** its copy is read, **then** it has no absolute path, no user name and no command argument beyond the runner's name.
 
 ### REQ-DELIV-036 · A clean update from the main branch does not void a receipt
-Kind: functional · Priority: should · Milestone: DC-3 · Source: ADR-0009
+Kind: functional · Priority: should · Milestone: M154 · Source: ADR-0009
 
 - **Given** a receipt for commit R and a source commit whose tree equals the one `git merge-tree` computes from R and the main branch with no conflict, **when** the check runs, **then** the receipt is carried over, provided that CI tested the new commit.
 - **Given** a conflict solved by hand, **when** the check runs, **then** a new receipt is needed.
 
 ### REQ-DELIV-037 · The merge comes after the functional tests, and a person does it
-Kind: functional · Priority: must · Milestone: DC-4 · Source: request 1
+Kind: functional · Priority: must · Milestone: M155 · Source: request 1
 
 - **Given** a task whose functional tests passed, **when** the engine reports, **then** a required check on the pull request is green and the task is `mergeable`. The engine does not merge.
 - **Given** a new commit on the branch, **when** it is pushed, **then** the check is red again until the new candidate has passed.
@@ -444,7 +446,7 @@ Kind: functional · Priority: must · Milestone: DC-4 · Source: request 1
 ## Artefact and promotion
 
 ### REQ-DELIV-038 · Built once, promoted by digest
-Kind: constraint · Priority: must · Milestone: DC-3 · Source: A6
+Kind: constraint · Priority: must · Milestone: M154 · Source: A6
 
 A deployment before the merge builds one commit, and the merge makes another. The rule that joins them is the source tree.
 - **Given** a candidate tested before the merge and a merged commit with the **same tree**, by squash, merge commit or rebase, **when** the release is cut, **then** the same digests are promoted and nothing is built.
@@ -452,20 +454,20 @@ A deployment before the merge builds one commit, and the merge makes another. Th
 - **Given** acceptance and production, **when** both digests are observed, **then** they are equal for every component.
 
 ### REQ-DELIV-039 · One build serves every environment
-Kind: constraint · Priority: must · Milestone: DC-3 · Source: A6
+Kind: constraint · Priority: must · Milestone: M154 · Source: A6
 
 - **Given** a component, **when** its artefact is searched for the addresses of the tenant's environments, **then** none is found.
 - **Given** the Angular pilot, **when** the same digest runs in two environments, **then** each calls its own API address, read at start.
 
 ### REQ-DELIV-040 · A promotion record is checked against facts
-Kind: functional · Priority: must · Milestone: DC-3 · Source: A6, A8
+Kind: functional · Priority: must · Milestone: M154 · Source: A6, A8
 
 - **Given** a promotion, **when** it is checked, **then** the source tree, the digests in the registry, the CI results and the approval are read again from their own systems, and a ledger entry alone is never enough.
 - **Given** a ledger edited by hand to say `accepted`, **when** the promotion is checked, **then** it is refused.
 - **Given** a repository where attestations are available, **when** the check runs, **then** the build's provenance is verified; where they are not, the record says `provenance: unavailable` and never "verified".
 
 ### REQ-DELIV-041 · Acceptance is given by a named person
-Kind: functional · Priority: must · Milestone: DC-5 · Source: request 1, A10
+Kind: functional · Priority: must · Milestone: M156 · Source: request 1, A10
 
 Foundry has no command to accept or reject: it reads what a person did on a platform.
 - **Given** an acceptance environment with a platform approval, **when** a person approves there, **then** the release is `accepted`, with who, when and the digests, and marked `enforced`.
@@ -474,7 +476,7 @@ Foundry has no command to accept or reject: it reads what a person did on a plat
 - **Given** a rejection on the platform, **when** it is read, **then** the release is `rejected`, and those digests are refused for production.
 
 ### REQ-DELIV-042 · A person always approves production, or production is manual
-Kind: constraint · Priority: must · Milestone: DC-5 · Source: A4, A10
+Kind: constraint · Priority: must · Milestone: M156 · Source: A4, A10
 
 - **Given** a platform approval on production, **when** nobody has approved, **then** the environment's secrets are not reachable and nothing deploys: the platform enforces it, and `check --online` has read the rule.
 - **Given** no platform approval, **when** the pipeline is generated, **then** it holds **no production deploy job**. A person deploys with their own means; `promote --check` answers before, and `observe` records after.
@@ -484,20 +486,20 @@ Kind: constraint · Priority: must · Milestone: DC-5 · Source: A4, A10
 - **Given** any setting, file or command of Foundry, **when** the test tries each, **then** none approves or deploys to production.
 
 ### REQ-DELIV-043 · The approver does not answer
-Kind: functional · Priority: must · Milestone: DC-5 · Source: failure path, S2, A10
+Kind: functional · Priority: must · Milestone: M156 · Source: failure path, S2, A10
 
 Foundry sends no reminder: the vendors' chat apps show the pending approval. On GitHub it ends after 30 days.
 - **Given** a release waiting for approval, **when** `status` runs, **then** it shows since when, who can approve and when the platform's limit ends.
 - **Given** the limit has passed, **when** the next run reads it, **then** the release is `approval-expired`. It never deploys, and starting again runs every check again.
 
 ### REQ-DELIV-044 · A rollback was rehearsed
-Kind: constraint · Priority: must · Milestone: DC-5 · Source: A4
+Kind: constraint · Priority: must · Milestone: M156 · Source: A4
 
 - **Given** a production environment, **when** no rehearsal is recorded with the same deploy definition within `rollback.rehearsalMaxAgeDays`, **then** the promotion to production is refused.
 - **Given** the rehearsal job of the user's pipeline, **when** it runs on a non-production environment, **then** it deploys the candidate, returns to the previous digest, verifies it, and the time is recorded.
 
 ### REQ-DELIV-045 · A deployment fails
-Kind: functional · Priority: must · Milestone: DC-5 · Source: failure path "failed deployment"
+Kind: functional · Priority: must · Milestone: M156 · Source: failure path "failed deployment"
 
 The user's pipeline does the rollback; Foundry generates the step, gives it the previous digests and checks the result.
 - **Given** a deploy or verify command that fails, **when** the release is reversible, **then** the pipeline deploys the previous digests, they are observed, the release is `rolled-back`, and its digests are refused until a person clears them with a reason.
@@ -505,32 +507,32 @@ The user's pipeline does the rollback; Foundry generates the step, gives it the 
 - **Given** two components with one deployed and one failed, **when** the rollback runs, **then** both return to their earlier digests in reverse order.
 
 ### REQ-DELIV-046 · The rollback fails too
-Kind: functional · Priority: must · Milestone: DC-5 · Source: failure path "failed rollback"
+Kind: functional · Priority: must · Milestone: M156 · Source: failure path "failed rollback"
 
 - **Given** a rollback that fails or whose digest cannot be observed, **when** it ends, **then** the run fails, the release is `rollback-failed`, the environment is `halted`, and every promotion to it is refused. The run's title and summary give the digests observed and the runbook's path, so the chat app that shows the run shows them.
 - **Given** a halted environment, **when** a person runs `foundry delivery resume <environment>` with a reason, **then** the digests are observed first, and promotions are examined again only if they are known.
 
 ### REQ-DELIV-047 · A release that cannot go back is said to be so
-Kind: functional · Priority: should · Milestone: DC-5 · Source: `release-engineer.md`
+Kind: functional · Priority: should · Milestone: M156 · Source: `release-engineer.md`
 
 - **Given** a release marked `forward-only`, **when** it asks for production, **then** it is refused unless it names a tested switch-off or repair path, and the output of `promote --check` says "cannot be rolled back" in its first line (REQ-DELIV-063 says where it is seen).
 
 ### REQ-DELIV-048 · A hotfix has a short path that skips no approval
-Kind: functional · Priority: must · Milestone: DC-5 · Source: ADR-0009
+Kind: functional · Priority: must · Milestone: M156 · Source: ADR-0009
 
 - **Given** a fault in production, **when** `foundry delivery hotfix <item>` runs, **then** the branch starts from the source commit of the digests running in production, not from the main branch.
 - **Given** a hotfix, **when** it is promoted, **then** receipt, CI tests, acceptance and production approval are still needed; only development and its wait are skipped, and the record says so.
 - **Given** a hotfix in production whose change is not in the main branch, **when** the next normal release is examined, **then** it is refused.
 
 ### REQ-DELIV-049 · The outcome of a deployment is unknown
-Kind: functional · Priority: must · Milestone: DC-4 · Source: ADR-0009
+Kind: functional · Priority: must · Milestone: M155 · Source: ADR-0009
 
 - **Given** a deploy command that times out, **when** the pipeline goes on, **then** its next step observes the environment: the new digest means go on to verification, the old one means the deployment failed, and anything else means `halted`. It never deploys again without observing.
 
 ## Communication
 
 ### REQ-DELIV-050 · Messages come from the vendors' own apps
-Kind: functional · Priority: must · Milestone: DC-7 · Source: request 1, A10, S27, S28
+Kind: functional · Priority: must · Milestone: M158 · Source: request 1, A10, S27, S28
 
 - **Given** a tenant with a Slack or Teams channel, **when** `foundry delivery check --online` runs or its guide is followed, **then** the user gets the exact subscription (repository, `workflows`, `deployments`) for that channel, and what each event will show.
 - **Given** a refusal by Foundry, **when** the run ends, **then** its title and summary say what a person must do, in plain words, so that the vendor's app carries it with a link.
@@ -538,32 +540,32 @@ Kind: functional · Priority: must · Milestone: DC-7 · Source: request 1, A10,
 - **Given** a session asked to post a message, **when** it uses the chat's official MCP server, **then** the M17 gate asks.
 
 ### REQ-DELIV-051 · The chat is down
-Kind: functional · Priority: must · Milestone: DC-7 · Source: A10
+Kind: functional · Priority: must · Milestone: M158 · Source: A10
 
 - **Given** a chat that does not answer, **when** the fixture cycle runs, **then** nothing waits for it: no run calls a chat.
 
 ### REQ-DELIV-052 · What Foundry publishes carries no secret, and what it reads is not a command
-Kind: constraint · Priority: must · Milestone: DC-4 · Source: A7
+Kind: constraint · Priority: must · Milestone: M155 · Source: A7
 
 - **Given** a log line or an item title with a marker secret, a mention of everyone or markup, **when** a check title, a summary or a record is written, **then** the secret is absent, the mention does not notify, and the markup is shown as text.
 - **Given** text from a tracker item in a developer's brief, **when** the brief is written, **then** it is marked as data from outside.
 
 ### REQ-DELIV-053 · Teams is connected like Slack
-Kind: functional · Priority: should · Milestone: DC-7 · Source: A2, S28
+Kind: functional · Priority: should · Milestone: M158 · Source: A2, S28
 
 - **Given** a tenant with a Teams channel, **when** the guide is followed, **then** the vendor's app shows workflow runs and approval notices there, with no code of Foundry between them.
 
 ## Seeing and running it
 
 ### REQ-DELIV-054 · One view of every task and release
-Kind: functional · Priority: must · Milestone: DC-2 · Source: request 1
+Kind: functional · Priority: must · Milestone: M153 · Source: request 1
 
 - **Given** a record, **when** `foundry delivery status` runs offline, **then** it lists tasks and releases with state, age, next actor, and what is blocked and why; `--json` gives the same data.
 - **Given** a digest in production, **when** `foundry delivery why <digest>` runs, **then** it prints ticket, commit, tests, receipt, approver and environments, each with a link to the platform that holds it, or `missing`.
 - **Given** a record that is not up to date with the remote, **when** it runs, **then** it prints the time of the last fetch.
 
 ### REQ-DELIV-055 · The desktop application shows and asks, and is not the engine
-Kind: functional · Priority: could · Milestone: DC-11 · Source: coordinator background 2026-12-24
+Kind: functional · Priority: could · Milestone: M162 · Source: coordinator background 2026-12-24
 
 - **Given** the application closed or the computer off, **when** a cycle is in progress, **then** it goes on.
 - **Given** the application, **when** it shows a tenant or prepares a change, **then** it uses the same files and the same `--json` output as the command line, and stores no credential.
@@ -573,60 +575,60 @@ Kind: functional · Priority: could · Milestone: DC-11 · Source: coordinator b
 Withdrawn on 2026-12-24 by A10. The platforms report them, and `flow-analyst` reads them. The record keeps the times of its steps, so nothing is lost.
 
 ### REQ-DELIV-057 · One retry policy, in one place
-Kind: non-functional · Priority: must · Milestone: DC-2 · Source: ADR-0009, S19
+Kind: non-functional · Priority: must · Milestone: M153 · Source: ADR-0009, S19
 
 - **Given** a provider that answers 429 with `Retry-After`, **when** the adapter retries a read, **then** it waits at least that long; with 400, 401, 403, 404 or 422 it does not retry.
 - **Given** a provider that always fails, **when** one run ends, **then** at most 3 attempts were made for each call, retries were at most 10% of calls or 3 if greater, and the run ended within its time limit.
 
 ### REQ-DELIV-058 · Foundry adds no run of its own by default
-Kind: non-functional · Priority: must · Milestone: DC-4 · Source: A10, S4
+Kind: non-functional · Priority: must · Milestone: M155 · Source: A10, S4
 
 - **Given** the generated pipeline, **when** a test reads it, **then** Foundry is a step of jobs that would run anyway, and there is no schedule.
 - **Given** a tenant that asks for a scheduled reconcile, **when** the check runs, **then** it prints the runs a month and that they use the user's CI minutes.
 
 ### REQ-DELIV-059 · No runtime dependency
-Kind: constraint · Priority: must · Milestone: DC-1 · Source: fact-0002
+Kind: constraint · Priority: must · Milestone: M152 · Source: fact-0002
 
 - **Given** the engine and adapters, **when** the test reads their imports, **then** only Node's standard library and files of the plugins appear.
 
 ### REQ-DELIV-060 · A second stack is added as data
-Kind: functional · Priority: must · Milestone: DC-9 · Source: A2, S20
+Kind: functional · Priority: must · Milestone: M160 · Source: A2, S20
 
 - **Given** a .NET project, **when** it goes through the cycle, **then** `git diff` between the two releases shows changes in data files, templates and one result parser (TRX), and none in the state machine or the promotion check.
 
 ### REQ-DELIV-061 · A second forge and tracker pass the same suite
-Kind: functional · Priority: should · Milestone: DC-10 · Source: A2, S12, S13
+Kind: functional · Priority: should · Milestone: M161 · Source: A2, S12, S13
 
 - **Given** the GitLab and the Azure DevOps adapters, **when** the conformance suite runs, **then** they pass it, and each operation or plan limit they cannot meet is listed in the adapter's data.
 
 ### REQ-DELIV-062 · People are not scored
-Kind: constraint · Priority: must · Milestone: DC-6 · Source: `docs/research/delivery-system.md` §7
+Kind: constraint · Priority: must · Milestone: M157 · Source: `docs/research/delivery-system.md` §7
 
 - **Given** the assignment plan, **when** it proposes an assignee, **then** the reason is a rule a person wrote (component, role, stated availability) or a person's choice, and never speed, quality or past results.
 - **Given** any report of the cycle, **when** its output and its `--json` are searched, **then** no figure is grouped by person.
 
 ### REQ-DELIV-063 · An approval shows what will really change
-Kind: functional · Priority: must · Milestone: DC-5 · Source: `docs/research/delivery-system.md` §6
+Kind: functional · Priority: must · Milestone: M156 · Source: `docs/research/delivery-system.md` §6
 
 Foundry writes this in the summary of the check job that runs just before the platform's waiting job; when production is manual, in the output of `promote --check`.
 - **Given** a release about to be accepted or approved, **when** that text is written, **then** it states the environment's name, each component with its present and its new digest, the tasks included, whether it can be rolled back, and the last rehearsal.
 - **Given** a component deployed to several targets, **when** the deployment is verified, **then** every target reports the same digest, or the release does not become `live`.
 
 ### REQ-DELIV-064 · A session that reads tickets holds no deployment credential
-Kind: constraint · Priority: must · Milestone: DC-6 · Source: `docs/research/delivery-system.md` §6, S13
+Kind: constraint · Priority: must · Milestone: M157 · Source: `docs/research/delivery-system.md` §6, S13
 
 - **Given** `foundry delivery pick`, **when** a credential named by an environment of the tenant is set in the shell, **then** it names the variable, prints no value and exits 1.
 - **Given** a ticket whose text asks for a transition, an approval or a change of the tenant file, **when** the engine reads it, **then** nothing changes: the text is never a command.
 
 ### REQ-DELIV-065 · The user's own accounts, and nothing in between
-Kind: constraint · Priority: must · Milestone: DC-1 · Source: A10
+Kind: constraint · Priority: must · Milestone: M152 · Source: A10
 
 - **Given** a complete fixture cycle, **when** every network address is listed, **then** each belongs to a platform named in the tenant file. None belongs to Foundry.
 - **Given** the released files, **when** a test searches them, **then** there is no shared key, client secret or account of Foundry, and no usage report is sent anywhere.
 - **Given** a capability with no account behind it, **when** the check runs, **then** it says which account the user must create and links to the vendor's page.
 
 ### REQ-DELIV-066 · A cost is shown before it is made, and has a limit
-Kind: constraint · Priority: must · Milestone: DC-1 · Source: A10, S29, S30
+Kind: constraint · Priority: must · Milestone: M152 · Source: A10, S29, S30
 
 - **Given** a command that will start a model or create something that uses paid CI time, **when** it is run, **then** it first prints what will be used, the price and its date from the user's price file, or "price unknown", and waits for a yes. In a headless run with no limit set, it stops with exit 1.
 - **Given** `limits.modelUsdPerRun`, **when** Foundry starts a headless Claude run, **then** it passes the limit to Claude Code (`--max-budget-usd`), and says that the figure is an estimate and not the bill.
@@ -634,7 +636,7 @@ Kind: constraint · Priority: must · Milestone: DC-1 · Source: A10, S29, S30
 - **Given** a cost that comes from the vendor's side (credits of a vendor's agent), **when** the check runs, **then** it says that Foundry cannot see or stop it.
 
 ### REQ-DELIV-067 · Foundry rebuilds nothing a platform offers
-Kind: constraint · Priority: must · Milestone: DC-1 · Source: A10
+Kind: constraint · Priority: must · Milestone: M152 · Source: A10
 
 - **Given** the list of capabilities, **when** the check prints it, **then** each says who does it: the platform's name, Foundry, or nobody.
 - **Given** the capabilities marked "Foundry", **when** the architecture test runs, **then** they are only: record, promotion rule, plan and cost check, gates on the machine, throwaway data. Another one fails the test until a decision record adds it.
@@ -705,6 +707,6 @@ say why Foundry should not build those parts, and an optional push from the trac
 - How many automation steps each Jira plan includes, and whether "Send web request" is on every plan.
 - Rate limits of the Atlassian MCP server.
 - Posting to a Teams channel through Microsoft's Work IQ MCP server: only a search summary was read.
-- Whether the GitHub apps for Slack and Teams show the title of a failed check; DC-0 looks.
+- Whether the GitHub apps for Slack and Teams show the title of a failed check; M164 looks at it, at the end.
 - Whether a repository's plan can be read by its token. The check therefore reads the protection rules, and only names the plan that would offer them.
 - Nothing here was tried against a real Jira, Slack, Teams, GitLab or Azure DevOps account.
