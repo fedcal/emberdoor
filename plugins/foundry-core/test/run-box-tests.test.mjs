@@ -6,6 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { proofOf } from '../../../scripts/lib/box-proof.mjs';
 
 const SCRIPT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'scripts', 'run-box-tests.mjs');
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'foundry-box-'));
@@ -41,6 +42,59 @@ describe('exit codes, with the number of tests and of skipped ones', () => {
   is('a test marked to do: 2', "test('a', () => {}); test('b', { todo: true }, () => {});", 2, /1 skipped/);
   is('a failure and a skip: the failure wins, 1', "test('a', { skip: true }, () => {}); test('b', () => { throw new Error('no'); });", 1, /1 failed/);
   is('a file that crashes: 1', "throw new Error('crash');", 1, /failed/, true);
+});
+
+describe('a file holds only when the runner says that it reached its end', () => {
+  const late = "const wait = () => new Promise((r) => setTimeout(r, 300));\n";
+  const never = "test('never reached', () => { throw new Error('no'); });";
+  is('code under test ends the process while a test waits: 2', `${late}test('a', () => {}); test('b', async () => { setImmediate(() => process.exit(0)); await wait(); }); ${never}`, 2, /1 test ran.*could not measure/);
+  is('the file ends the process between two tests, so that the second is never announced: 2', `${late}await test('a', () => {}); await wait(); process.exit(0); ${never}`, 2, /1 test ran.*could not measure/);
+  is('the process ends at once inside a test: 2', `test('a', () => {}); test('b', () => { process.exit(0); }); ${never}`, 2, /could not measure/);
+  is('a hook of the file throws after the tests: 1', "import { after } from 'node:test'; test('a', () => {}); after(() => { throw new Error('no'); });", 1, /1 failed/);
+  is('a hook of a suite throws after its tests: 2', "import { after } from 'node:test'; describe('s', () => { test('a', () => {}); after(() => { throw new Error('no'); }); });", 2, /could not measure/);
+  is('the body of a suite throws: 2', "test('a', () => {}); describe('s', () => { throw new Error('no'); });", 2, /could not measure/);
+
+  test('the file that did not reach its end is named, and not the good one', () => {
+    const good = file("test('a', () => {});");
+    const cut = file(`${late}await test('a', () => {}); await wait(); process.exit(0);`);
+    const r = box(good, cut);
+    assert.equal(r.code, 2, r.all);
+    assert.match(r.all, new RegExp(`not run to its end: .*${path.basename(cut)}`));
+    assert.doesNotMatch(r.all, new RegExp(`not run to its end: .*${path.basename(good)}`));
+  });
+});
+
+// The cases above need several of these rules at once on this version of Node, so each one is asked alone here.
+describe('each part of the proof is needed by itself', () => {
+  const [one, two] = ['one.test.mjs', 'two.test.mjs'].map((f) => path.join(dir, f));
+  const passed = (f) => ({ file: f, name: 'a', top: true, suite: false, failed: false, skipped: false });
+  const summary = (f, count) => ({ file: f, success: true, passed: count });
+  const run = (edit = () => {}) => {
+    const r = { status: 0, results: [passed(one), passed(two)], summaries: [summary(one, 1), summary(two, 1), summary(null, 2)] };
+    edit(r);
+    return proofOf([one, two], r);
+  };
+  const spoiled = {
+    'the runner did not exit with 0': (r) => { r.status = null; },
+    'no summary of one file': (r) => { r.summaries.splice(1, 1); },
+    'two summaries of one file': (r) => { r.summaries.push(summary(two, 1)); },
+    'the summary of one file says no': (r) => { r.summaries[1].success = false; },
+    'no summary of the whole run': (r) => { r.summaries.pop(); },
+    'the summary of the whole run says no': (r) => { r.summaries[2].success = false; },
+    'the summary counts a test that was not seen': (r) => { r.summaries[1].passed = 2; },
+    'one test proves nothing': (r) => { r.results.push({ ...passed(two), skipped: true }); },
+    'one file ran nothing, and its summary agrees': (r) => { r.results.pop(); r.summaries[1].passed = 0; },
+    'nothing was written at all': (r) => { Object.assign(r, { results: [], summaries: [] }); },
+  };
+
+  test('a whole one is 0', () => assert.deepEqual(run(), { ran: 2, skipped: 0, failed: 0, empty: [], cut: [], code: 0 }));
+  for (const [name, edit] of Object.entries(spoiled)) test(`${name}: 2`, () => assert.equal(run(edit).code, 2));
+  test('a failed test is 1, whatever else is missing', () => assert.equal(run((r) => { r.results[0].failed = true; r.summaries = []; }).code, 1));
+});
+
+describe('a test that is expected to fail proves nothing', () => {
+  is('among others: 2', "test('a', () => {}); test('b', { expectFailure: true }, () => { throw new Error('no'); });", 2, /1 test ran, 1 skipped/);
+  is('alone: 2', "test('b', { expectFailure: true }, () => { throw new Error('no'); });", 2, /0 tests ran, 1 skipped/);
 });
 
 describe('what was asked', () => {

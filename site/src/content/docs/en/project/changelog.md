@@ -33,8 +33,10 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
 
 ### Added
 
-- `scripts/run-box-tests.mjs` runs the tests that prove an exit box of the roadmap. It exits 2 when no test ran
-  or any was skipped, where Node's own runner reports success.
+- `scripts/run-box-tests.mjs` runs the tests that prove an exit box of the roadmap. It says that the box
+  holds only when the runner's own summary shows that every named file ran to its end and passed. It exits 2 when
+  no test ran, one was skipped or expected to fail, or a file stopped early, where Node's own runner can report
+  success.
 
 ### Fixed
 

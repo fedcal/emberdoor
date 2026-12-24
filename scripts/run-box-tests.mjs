@@ -4,24 +4,33 @@
  *
  *   node scripts/run-box-tests.mjs <file.test.mjs> [more files]
  *
- * Node's own runner exits 0 on an empty file and on a file whose tests are all skipped. This one
- * exits 0 only when, in every file named, at least one test ran and none was skipped:
+ * Node's own runner exits 0 on an empty file, on a file whose tests are all skipped, and on a file that
+ * ended its process before its last test. This one exits 0 only on proof: for every file named, the
+ * runner's own summary says that the file reached its end and that all went well, at least one test
+ * ran, and the summary counts as many passed tests as were seen here (lib/box-proof.mjs).
  *
- *   0   every test passed, none was skipped
- *   1   a test failed, or a file crashed
- *   2   could not measure: a file with no test, any test skipped or marked to do, a file that is not
- *       there, or a runner that did not finish
+ *   0   every test of every file ran and passed
+ *   1   a test failed, or a file crashed: while it was being loaded, or in one of its own hooks
+ *   2   could not measure: a file with no test, a test that is skipped, marked to do or expected to
+ *       fail, a suite that failed outside its tests, a file that is not there or did not reach its
+ *       end, or a runner that did not finish or gives no summary for each file
  *
- * The last line gives the number of tests that ran, of those skipped and of those failed.
- * Node standard library only.
+ * The last line gives the number of tests that ran, of those that prove nothing ("skipped": also those
+ * marked to do or expected to fail) and of those failed. Node standard library only.
  */
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { pathToFileURL, fileURLToPath } from 'node:url';
+import { proofOf } from './lib/box-proof.mjs';
 
 const REPORTER = pathToFileURL(path.join(path.dirname(fileURLToPath(import.meta.url)), 'lib', 'box-reporter.mjs')).href;
+
+/** The lines of the reporter, or none: a file that was cut in the middle of a line proves nothing. */
+function eventsIn(file) {
+  try { return fs.readFileSync(file, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l)); } catch { return []; }
+}
 
 /** Run the files with Node's runner: what a person reads goes to the screen, the results to a file. */
 function runFiles(files) {
@@ -35,31 +44,12 @@ function runFiles(files) {
       '--test', '--test-reporter=spec', '--test-reporter-destination=stdout',
       `--test-reporter=${REPORTER}`, `--test-reporter-destination=${results}`, ...files,
     ], { env, stdio: ['ignore', 'inherit', 'inherit'] });
-    const lines = fs.existsSync(results) ? fs.readFileSync(results, 'utf8').split('\n').filter(Boolean) : [];
-    return { status: child.status, events: lines.map((l) => JSON.parse(l)) };
+    const events = eventsIn(results);
+    const of = (kind) => events.filter((e) => e[kind]).map((e) => e[kind]);
+    return { status: child.status, results: of('result'), summaries: of('summary') };
   } finally {
     fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5 });
   }
-}
-
-/** One spelling for one file: links resolved, and no capitals where the system ignores them. */
-function sameName(file) {
-  const real = fs.existsSync(file) ? fs.realpathSync.native(file) : path.resolve(file);
-  return process.platform === 'win32' ? real.toLowerCase() : real;
-}
-
-/** Node reports a file with no test as one passed test that has the name of the file. */
-const isFileItself = (e) => e.top && !e.suite && path.basename(e.name) === path.basename(e.file ?? e.name) && /\.[cm]?js$/.test(e.name);
-
-function count(files, { status, events }) {
-  // A skipped suite counts as one skipped: the runner does not say how many tests it held.
-  const skipped = events.filter((e) => e.skipped).length;
-  const failed = events.filter((e) => e.failed && !e.suite).length;
-  const ran = events.filter((e) => !e.suite && !e.skipped && !isFileItself(e));
-  const seen = new Set([...ran, ...events.filter((e) => e.failed)].filter((e) => e.file).map((e) => sameName(e.file)));
-  const empty = files.filter((f) => !seen.has(sameName(f)));
-  const finished = status === 0 || failed > 0;
-  return { ran: ran.length, skipped, failed, empty, finished };
 }
 
 function main(args) {
@@ -69,12 +59,12 @@ function main(args) {
     console.error(missing.length ? `run-box-tests: not there: ${missing.join(', ')}` : 'usage: node scripts/run-box-tests.mjs <file.test.mjs> [more files]');
     return 2;
   }
-  const c = count(files, runFiles(files));
-  for (const f of c.empty) console.log(`no test ran in ${f}`);
-  const code = c.failed ? 1 : c.empty.length || c.skipped || !c.finished ? 2 : 0;
-  const verdict = ['the box holds', 'the box does not hold', 'could not measure'][code];
-  console.log(`${c.ran} test${c.ran === 1 ? '' : 's'} ran, ${c.skipped} skipped, ${c.failed} failed: ${verdict} (exit ${code})`);
-  return code;
+  const p = proofOf(files, runFiles(files));
+  for (const f of p.empty) console.log(`no test ran in ${f}`);
+  if (!p.failed) for (const f of p.cut) console.log(`no proof that all of it ran, or not run to its end: ${f}`);
+  const verdict = ['the box holds', 'the box does not hold', 'could not measure'][p.code];
+  console.log(`${p.ran} test${p.ran === 1 ? '' : 's'} ran, ${p.skipped} skipped, ${p.failed} failed: ${verdict} (exit ${p.code})`);
+  return p.code;
 }
 
 process.exitCode = main(process.argv.slice(2));
