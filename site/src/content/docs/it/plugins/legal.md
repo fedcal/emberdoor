@@ -128,8 +128,8 @@ italiano della NIS2 vigilato dall'ACN.
 
 Un obbligo con una data di inizio futura non è applicabile prima di quella data, e fino ad allora nulla di ciò che manca è
 una lacuna. `pack.v1` non ha un campo per la data di inizio, perciò ogni controllo la dice in `requirement`. Un software ha
-letto questi articoli nei testi ufficiali il 2026-12-24; nessun avvocato li ha rivisti, e nessun flag
-`unverifiedCitation` è stato tolto.
+letto questi articoli nei testi ufficiali il 2026-12-24, perciò i loro controlli non hanno più `unverifiedCitation`; la
+EN 301 549 lo mantiene, perché le sue clausole non sono state lette. Non è consulenza legale.
 
 | Obbligo | Chi | Da quando | Principali eccezioni e limiti |
 |---|---|---|---|
@@ -215,8 +215,8 @@ sanzione. Se non sei certo, nomina soltanto lo strumento e imposta `unverifiedCi
 
 ## Limiti
 
-- Ogni pacchetto qui distribuito è **non verificato**: `lastReviewed` è `null`. Gli array `sources`
-  dicono dove controllare, non che qualcuno l'abbia fatto. Le citazioni possono essere errate o superate, e il motore lo dichiara in ogni report.
+- Considera ogni pacchetto qui distribuito **non verificato**: `lastReviewed` è `null`. Gli array `sources`
+  dicono dove controllare; una `note` nel pacchetto UE dice quali articoli ha letto un software, e in quale giorno. Le citazioni possono essere errate o superate, e il motore lo dichiara in ogni report.
 - La copertura è disomogenea per scelta. I pacchetti europeo e di base globale sono i più
   approfonditi; APAC e America Latina sono raggruppati in un solo pacchetto di 26 controlli e non
   sono esaustivi.

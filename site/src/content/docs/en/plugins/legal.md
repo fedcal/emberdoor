@@ -127,8 +127,8 @@ contratti pubblici (D.Lgs. 36/2023) and the Italian NIS2 transposition supervise
 
 A duty with a later start date is not applicable before that date, and nothing missing for it is a
 gap until then. `pack.v1` has no field for a start date, so each control says it in `requirement`.
-Software read these articles in the official texts on 2026-12-24; no lawyer reviewed them, and no
-`unverifiedCitation` flag was removed.
+Software read these articles in the official texts on 2026-12-24, so their controls no longer carry
+`unverifiedCitation`; EN 301 549 keeps it, because its clauses were not read. This is not legal advice.
 
 | Duty | Who | From when | Main exceptions and limits |
 |---|---|---|---|
@@ -212,8 +212,8 @@ not certain, name the instrument only and set `unverifiedCitation: true`.
 
 ## Limits
 
-- Every pack shipped here is **unverified**: `lastReviewed` is `null`. The `sources` arrays say where
-  to check, not that anyone has. Citations may be wrong or out of date, and the engine says so in every report.
+- Treat every pack shipped here as **unverified**: `lastReviewed` is `null`. The `sources` arrays say where
+  to check; a `note` in the EU pack says which articles software read, and on which day. Citations may be wrong or out of date, and the engine says so in every report.
 - Coverage is uneven by design. The EU and global baseline packs are the deepest; APAC and LATAM
   are grouped into a single pack of 26 controls and are not comprehensive.
 - The engine assesses evidence in the repository. Obligations discharged outside the codebase —

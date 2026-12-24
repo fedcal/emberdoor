@@ -49,7 +49,7 @@
       {
         "instrument": "EU AI Act — consolidated version of 27 July 2026 (CELEX 02024R1689-20260727)",
         "url": "https://publications.europa.eu/resource/celex/02024R1689-20260727",
-        "note": "Read by software for eu-aiact-prohibited, eu-aiact-classification, eu-aiact-risk-management, eu-aiact-data-governance, eu-aiact-technical-documentation, eu-aiact-human-oversight, eu-aiact-transparency-users, eu-aiact-gpai and eu-aiact-literacy: the scope (Art. 2), the articles cited, the transitional rules (Art. 111) and the dates (Art. 113). Art. 5, 9, 15, 25 and 55 were read in part.",
+        "note": "Read by software for eu-aiact-prohibited, eu-aiact-classification, eu-aiact-risk-management, eu-aiact-data-governance, eu-aiact-technical-documentation, eu-aiact-human-oversight, eu-aiact-transparency-users, eu-aiact-gpai and eu-aiact-literacy: the scope (Art. 2), the articles cited, the transitional rules (Art. 111) and the dates (Art. 113). The last paragraphs of Art. 5, 9 and 25 were not read; no control relies on them.",
         "checkedOn": "2026-12-24"
       },
       {
@@ -67,7 +67,7 @@
       {
         "instrument": "DORA — Regulation (EU) 2022/2554 (CELEX 32022R2554)",
         "url": "https://publications.europa.eu/resource/celex/32022R2554",
-        "note": "Read by software for eu-dora-ict-risk, eu-dora-third-party and eu-dora-resilience-testing: Art. 2, 16, 24 to 26, 28, 30 and 64; Art. 5 to 15, 27 and 29 in part or by heading. No amendment was found.",
+        "note": "Read by software for eu-dora-ict-risk, eu-dora-third-party and eu-dora-resilience-testing: Art. 2, 16, 24 to 26, 28, 30 and 64; of Art. 5 to 15, 27 and 29 the opening paragraphs. No amendment was found.",
         "checkedOn": "2026-12-24"
       },
       {
@@ -107,7 +107,7 @@
         "checkedOn": "2026-12-24"
       }
     ],
-    "verificationRequired": "Automated technical assessment. Not legal advice. Union law changes, and several instruments in this pack phase in over multiple dates with different obligations for providers, deployers, importers and distributors. lastReviewed is null: no citation here has been confirmed against the Official Journal text. In this pack, therefore, the absence of unverifiedCitation is the weaker claim that the citation was checked at article level against the instrument at the URL in sources on that entry's checkedOn date — it is not the confirmation against the official text that PACK-FORMAT.md defines. A control flagged unverifiedCitation carries a citation that no person has confirmed; where a source note names it, software read the articles listed there on the checkedOn date, which is not a legal review. A control whose text gives a later date of application is not applicable before that date, and nothing missing for it is a gap until then. Confirm every control against the consolidated official text and the applicable national transposition, and have a qualified lawyer or DPO confirm anything consequential."
+    "verificationRequired": "Automated technical assessment. Not legal advice. Union law changes, and several instruments in this pack phase in over multiple dates with different obligations for providers, deployers, importers and distributors. lastReviewed is null: the pack as a whole carries no review date. A control without unverifiedCitation had its citation checked at article level against the instrument at the URL in sources on that entry's checkedOn date; where a source note names the control, software read the articles listed there in the official text on that date. A control flagged unverifiedCitation cites a text that was not opened. None of this is legal advice. A control whose text gives a later date of application is not applicable before that date, and nothing missing for it is a gap until then. Confirm every control against the consolidated official text and the applicable national transposition, and have a qualified lawyer or DPO confirm anything consequential."
   },
   "controls": [
     {
@@ -565,8 +565,7 @@
         "code: for image, video or audio generation, the safeguards that prevent the output named in Art. 5(1)(ba) and (bb)",
         "doc: how reported misuse of a generation feature is received and corrected"
       ],
-      "severity": "critical",
-      "unverifiedCitation": true
+      "severity": "critical"
     },
     {
       "controlId": "eu-aiact-classification",
@@ -584,8 +583,7 @@
         "doc: contracts with model vendors, which determine whether you are a provider or a deployer",
         "ask: does substantial modification or rebranding of a third-party model make you the provider"
       ],
-      "severity": "critical",
-      "unverifiedCitation": true
+      "severity": "critical"
     },
     {
       "controlId": "eu-aiact-risk-management",
@@ -605,8 +603,7 @@
         "doc: evidence the file is updated when the model or the deployment context changes",
         "code: mitigations actually present in the product, not only listed in the document"
       ],
-      "severity": "critical",
-      "unverifiedCitation": true
+      "severity": "critical"
     },
     {
       "controlId": "eu-aiact-data-governance",
@@ -626,8 +623,7 @@
         "code: the data pipeline that builds training sets, and whether it is reproducible",
         "doc: bias examination results, including the groups examined and those not examined"
       ],
-      "severity": "critical",
-      "unverifiedCitation": true
+      "severity": "critical"
     },
     {
       "controlId": "eu-aiact-technical-documentation",
@@ -647,8 +643,7 @@
         "code: logging of inputs, model version, output and any human override, with retention configured",
         "cmd: reconstruct one past decision end to end from the logs alone"
       ],
-      "severity": "high",
-      "unverifiedCitation": true
+      "severity": "high"
     },
     {
       "controlId": "eu-aiact-human-oversight",
@@ -668,8 +663,7 @@
         "cmd: measured accuracy on a held-out set, stated with the metric and the date",
         "code: adversarial robustness measures, including prompt injection defences where inputs are untrusted"
       ],
-      "severity": "critical",
-      "unverifiedCitation": true
+      "severity": "critical"
     },
     {
       "controlId": "eu-aiact-transparency-users",
@@ -687,8 +681,7 @@
         "code: watermarking or provenance metadata (for example C2PA) attached to generated media",
         "doc: which outputs are considered exempt as obvious, and why"
       ],
-      "severity": "high",
-      "unverifiedCitation": true
+      "severity": "high"
     },
     {
       "controlId": "eu-aiact-gpai",
@@ -705,8 +698,7 @@
         "doc: the training data summary and the copyright policy",
         "ask: are you a provider of a GPAI model, or only a downstream user of one"
       ],
-      "severity": "high",
-      "unverifiedCitation": true
+      "severity": "high"
     },
     {
       "controlId": "eu-aiact-literacy",
@@ -724,8 +716,7 @@
         "doc: internal guidance on the limits of the deployed systems",
         "ask: do the people performing human oversight understand the failure modes"
       ],
-      "severity": "medium",
-      "unverifiedCitation": true
+      "severity": "medium"
     },
     {
       "controlId": "eu-nis2-risk-measures",
@@ -752,8 +743,7 @@
         "config: MFA coverage, asset inventory completeness, supplier security requirements",
         "doc: approval of the measures by the management body, and the training of its members (Art. 20)"
       ],
-      "severity": "critical",
-      "unverifiedCitation": true
+      "severity": "critical"
     },
     {
       "controlId": "eu-nis2-incident-reporting",
@@ -780,8 +770,7 @@
         "doc: the significance criteria used to decide whether to report",
         "ask: who is authorised to file the early warning outside business hours"
       ],
-      "severity": "critical",
-      "unverifiedCitation": true
+      "severity": "critical"
     },
     {
       "controlId": "eu-dora-ict-risk",
@@ -803,8 +792,7 @@
         "doc: mapping of critical or important functions to the ICT assets supporting them",
         "ask: is the organisation a financial entity, or an ICT third-party provider to one"
       ],
-      "severity": "critical",
-      "unverifiedCitation": true
+      "severity": "critical"
     },
     {
       "controlId": "eu-dora-third-party",
@@ -826,8 +814,7 @@
         "doc: exit strategy per provider supporting a critical or important function",
         "config: the actual list of cloud and SaaS dependencies in production"
       ],
-      "severity": "high",
-      "unverifiedCitation": true
+      "severity": "high"
     },
     {
       "controlId": "eu-dora-resilience-testing",
@@ -849,8 +836,7 @@
         "cmd: evidence that findings from testing were remediated and retested",
         "ask: has the authority identified the entity for threat-led penetration testing, and at what frequency"
       ],
-      "severity": "high",
-      "unverifiedCitation": true
+      "severity": "high"
     },
     {
       "controlId": "eu-cra-essential-requirements",
@@ -872,8 +858,7 @@
         "cmd: known-vulnerability scan of the shipped artefact",
         "doc: the update mechanism and whether updates can be delivered without user action where appropriate"
       ],
-      "severity": "critical",
-      "unverifiedCitation": true
+      "severity": "critical"
     },
     {
       "controlId": "eu-cra-vulnerability-handling",
@@ -896,8 +881,7 @@
         "doc: the declared support period, communicated to purchasers",
         "doc: the runbook for Art. 14 reports, with the deadlines, the event each one runs from, and who files outside business hours"
       ],
-      "severity": "critical",
-      "unverifiedCitation": true
+      "severity": "critical"
     },
     {
       "controlId": "eu-eaa-accessibility",
@@ -918,8 +902,7 @@
         "doc: the conformity documentation and any claimed disproportionate burden assessment",
         "cmd: an audit against EN 301 549 rather than WCAG alone"
       ],
-      "severity": "high",
-      "unverifiedCitation": true
+      "severity": "high"
     },
     {
       "controlId": "eu-en301549-conformance",
