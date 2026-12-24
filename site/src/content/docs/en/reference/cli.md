@@ -72,6 +72,8 @@ foundry — Foundry for Claude Code
                                 --choose <answer> --by "Your Name" [--reason "..."] [--expires YYYY-MM-DD]
   foundry signoff check [file]  was each document put forward signed by a person, as it is now?
   foundry departments           the departments, and which are on in this project [--json]
+  foundry document check <file> what a Word, Excel or PowerPoint file leaves behind for its reader
+                                (exit 0 nothing found, review it; 1 found; 2 could-not-measure)
   foundry runbooks              list available runbooks
   foundry validate <id> <file>  validate a JSON artifact against a contract
   foundry profile [name]        list or apply a project profile
