@@ -46,6 +46,8 @@ Supplementary inputs, all optional:
 `compliance-check.v1` — one per privacy control assessed, written to
 `.emberdoor/blackboard/<wave>/privacy-engineer.json` via `mcp__plugin_emberdoor-core_emberdoor__blackboard_write`, each with
 `disclaimer: "Automated technical assessment. Not legal advice."`.
+A duty the pack dates after today is not a gap: report it as "applies from <day>", by the rule in
+`${CLAUDE_PLUGIN_ROOT}/skills/compliance-scan/references/evidence-standards.md`.
 
 Secondary outputs:
 
