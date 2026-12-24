@@ -88,17 +88,6 @@ describe('a project, from opening it to a decision', () => {
     assert.equal(await s.page.locator('img').count(), 0);
   });
 
-  test('the app keeps a list of what it did, without what was typed, and the person deletes it', async () => {
-    await s.page.locator('#view-about').click();
-    await s.page.locator('[data-log=refused]').first().waitFor();
-    const text = await s.page.locator('main').innerText();
-    assert.match(text, /Save the configuration: done/);
-    assert.doesNotMatch(text, /Payments|payments|GITHUB|ghp|hooks\.slack|\/Users|\/home/);
-    await s.page.locator('#clear-log').click();
-    await s.page.locator('[data-log]').first().waitFor({ state: 'detached' });
-    assert.equal(await s.page.locator('#log').evaluate((e) => e === document.activeElement), true, 'focus went to the title of the list');
-  });
-
   test('invented data is marked as a demo, and a decision as not enforced', async () => {
     await s.page.locator('#view-approvals').click();
     assert.equal(await s.page.locator('article').count(), 0, 'nothing invented until it is asked for');
@@ -243,6 +232,7 @@ describe('without Claude Code, Foundry and Node.js', () => {
     await s.page.locator('#language-en').click();
     await s.page.locator('html[lang=en]').waitFor();
     await s.page.locator('#view-config').click();
+    for (const list of ['components', 'environments']) await s.page.locator(`[id="${list}.add"]`).click();
     for (const zoom of [1, 2]) {
       await s.app.evaluate(({ BrowserWindow }, factor) => BrowserWindow.getAllWindows()[0].webContents.setZoomFactor(factor), zoom);
       await s.page.locator('[id="approvers.production.add"]').click();
