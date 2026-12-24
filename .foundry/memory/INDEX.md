@@ -16,12 +16,19 @@ Retrieval: ask the `foundry` MCP server (`memory_search`) for the full text of a
 - **fact-0034** · decision · Foundry does not depend on superpowers; it absorbs its disciplines `superpowers` `independence` `m92` `d28`
 - **fact-0035** · decision · P0 parity work starts alongside Track V; breadth waits for the gate `roadmap` `track-v` `d26` `ordering`
 - **fact-0036** · decision · Configuration has global, team and local layers; local is untracked `config` `teams` `m95` `d29`
+- **fact-0038** · decision · Foundry is sometimes developed without its own agents, skills and MCP `development` `independence` `viewpoint`
+- **fact-0040** · decision · Cross-platform desktop app will be distributed; plugins work without it `desktop` `distribution` `plugins`
+- **fact-0041** · decision · Site work follows five rules written in our own words `site` `design` `docs` `review`
+- **fact-0046** · decision · End-to-end delivery cycle accepted with its limits; pilot stack fixed `delivery` `pilot` `adapters` `roadmap`
 - **fact-0002** · constraint · The kernel has zero runtime dependencies and stays Node standard library only `dependencies` `kernel`
 - **fact-0006** · constraint · Compliance output never asserts compliance from absence of evidence `compliance` `honesty`
 - **fact-0015** · constraint · A contract schema is validated only if it lives in the kernel schemas directory `contracts` `kernel` `mcp`
 - **fact-0020** · constraint · A regex matcher on PreToolUse fires in Claude Code 2.1.337 `hooks` `connectors` `m17` `spike`
 - **fact-0021** · constraint · Headless claude -p turns a PreToolUse ask into a denial `hooks` `connectors` `m17` `spike`
 - **fact-0027** · constraint · In auto and bypass modes the model edits via Bash, so Write/Edit hooks miss it `hooks` `claude-code` `m82` `bash`
+- **fact-0039** · constraint · Credentials stay in the user secret manager; a person approves production `secrets` `credentials` `production` `rollback`
+- **fact-0044** · constraint · SubagentStop on Claude Code 2.1.358 receives the handback text; a deny drops it `hooks` `subagents` `claude-code` `measured`
+- **fact-0047** · constraint · A Claude-built product may not offer claude.ai login or hold Claude credentials `legal` `claude` `credentials` `auth`
 - **fact-0003** · convention · Published contract schemas are never edited; a breaking change adds vN+1 `contracts` `versioning`
 - **fact-0007** · convention · GitHub Actions are pinned by commit SHA, never by moving tag `ci` `security`
 - **fact-0010** · convention · Every plugin's tests run from one glob: plugins/*/test/*.test.mjs `testing` `ci` `hooks`
@@ -31,7 +38,9 @@ Retrieval: ask the `foundry` MCP server (`memory_search`) for the full text of a
 - **fact-0029** · convention · Remove re-added CHANGELOG bullets by hand before tagging a release `release` `changelog`
 - **fact-0030** · convention · Node subprocess tests get a 3 s budget and accept both path separators `testing` `windows` `flaky`
 - **fact-0037** · convention · GitHub issues and milestones are generated from ROADMAP.md `github` `roadmap` `sync` `pmo`
+- **fact-0042** · convention · External repositories are absorbed, connected or left, never copied `external` `supply-chain` `scanner` `m96`
+- **fact-0043** · convention · No branch reaches main without a non-author review and green CI on three systems `merge` `review` `ci`
+- **fact-0045** · convention · Agent effort values change only after a measurement `models` `effort` `cost`
 - **fact-0005** · risk · Bundled Claude Code documentation in plugin caches can be many months stale `documentation` `verification`
 - **fact-0028** · risk · User pain ranks trust first, then rules not sticking, then plugin token cost `positioning` `user-pain` `validation`
 - **fact-0031** · risk · The name "foundry" is crowded by foundry-rs in search `naming` `discoverability` `launch`
-- **fact-0032** · risk · AUTHORING.md verification line lags the installed Claude Code runtime `authoring` `claude-code` `staleness`
