@@ -75,7 +75,7 @@ document with no fingerprint, and would then not see a later change.
 |---|---|---|
 | 0 | every item is answered, nothing changed, no extra file | say so, with the number of items and the boundary sentence it prints |
 | 1 | an open item, a changed document, a file nobody indexed | go through them with the owner; never change a state to silence a finding |
-| 2 | could not measure | ask what it asks; an empty list is not a complete room |
+| 2 | could not measure, for example a file that cannot be read; it wins over 1 | ask what it asks; an empty list is not a complete room |
 
 A changed document: show the owner both facts (which file, who may have opened it). Only after their answer run the
 script with `--accept <row id>`.

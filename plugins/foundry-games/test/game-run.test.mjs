@@ -58,7 +58,7 @@ describe('the six faults of GM-1, each with exit code 0 from the engine unless i
   test('3. an import that failed', () => {
     const g = game({ scenario: { import: { err: 'ERROR: Error importing res://icon.png.\n', code: 1 } } });
     const r = check(g);
-    is(r, 1, /import did not finish \(exit 1\)/);
+    is(r, 2, /import did not finish \(exit 1\)/); // a defect, and the run was not measured: 2 wins
     assert.deepEqual(g.calls().map((c) => c.step), ['version', 'import'], 'nothing is run after a failed import');
   });
   test('4. no test found, by GUT and by gdUnit4', () => {

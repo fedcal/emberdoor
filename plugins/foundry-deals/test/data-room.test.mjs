@@ -119,3 +119,11 @@ test('a document outside the project is refused, not fingerprinted', () => {
   assert.equal(r.code, 1);
   assert.match(r.out, /outside the project/);
 });
+
+test('a document that cannot be read is not measured: 2, not 1', () => {
+  const root = room(thirty, [0]);
+  fs.rmSync(path.join(root, 'data-room', `${thirty[0].id}.txt`));
+  const r = index(root);
+  assert.equal(r.code, 2, r.out);
+  assert.match(r.out, /cannot be read/);
+});

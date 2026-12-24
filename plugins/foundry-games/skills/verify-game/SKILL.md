@@ -98,5 +98,6 @@ from. If the user does not know, the defect stays.
 
 ## Report
 
-Give both results, the defects as printed, what was not measured, and the `Not looked at` line. Never
+Each command exits 0, 1 (defects) or 2 (something not measured); 2 wins over 1 and the defects are still
+printed. Give both results, the defects as printed, what was not measured, and the `Not looked at` line. Never
 write that the game works, is correct or is cleared for release: write what ran and what was declared.

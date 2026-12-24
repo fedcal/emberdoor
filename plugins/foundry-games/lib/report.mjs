@@ -1,12 +1,12 @@
 // The answer of both checks of this plugin. Node standard library only.
 // 0: what was checked is clean. 1: defects. 2: something could not be measured.
-// A defect is a fact whatever else could not be measured, so 1 wins over 2; both are printed.
+// 2 wins over 1, as in the kernel's register engine; the defects found are still printed.
 
 export const createReport = () => ({ findings: [], unmeasured: [], notes: [] });
 export const defect = (report, where, message) => { report.findings.push({ where, message }); };
 export const unmeasured = (report, where, message) => { report.unmeasured.push({ where, message }); };
 export const note = (report, message) => { report.notes.push(message); };
-export const exitCode = (report) => (report.findings.length ? 1 : report.unmeasured.length ? 2 : 0);
+export const exitCode = (report) => (report.unmeasured.length ? 2 : report.findings.length ? 1 : 0);
 
 export function print(report, { title, notLookedAt, json = false, extra = {} }) {
   const code = exitCode(report);

@@ -52,4 +52,5 @@ node ${CLAUDE_PLUGIN_ROOT}/scripts/experience-metrics.mjs --study <study.json> -
 |---|---|
 | 0 | each line as printed, with its definition, n, window and response rate, then the boundary line |
 | 1 | the defect. No figure from this run may be quoted |
+| 1 and 2 at once | the exit is 2 and the defect is still printed: report both |
 | 2 | which figure was withheld or missing and why. Quote only the lines that were printed |

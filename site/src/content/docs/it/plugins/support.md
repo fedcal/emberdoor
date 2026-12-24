@@ -31,7 +31,7 @@ predefinito.
 |---|---|
 | 0 | tutti gli indicatori stampati |
 | 1 | un difetto: un valore scritto a mano, un voto fuori scala, più risposte che persone interpellate, o una colonna che potrebbe contenere dati personali. Non viene stampato nulla |
-| 2 | un indicatore è stato trattenuto o non è calcolabile. Non è un esito positivo |
+| 2 | un indicatore è stato trattenuto o non è calcolabile. Non è un esito positivo. Prevale su 1, e i difetti vengono comunque stampati |
 
 ## Limiti
 

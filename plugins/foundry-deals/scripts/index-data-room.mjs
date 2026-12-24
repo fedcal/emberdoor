@@ -61,7 +61,7 @@ function documentOf(row, root) {
     if (!inside || inside.startsWith('..') || path.isAbsolute(inside)) return { rel, problem: 'is outside the project' };
     return { rel, now: crypto.createHash('sha256').update(fs.readFileSync(full)).digest('hex'), before: d.sha256?.toLowerCase() };
   } catch (e) {
-    return { rel, problem: `cannot be read (${e.code})` };
+    return { rel, problem: `cannot be read (${e.code})`, unread: true };
   }
 }
 
@@ -75,12 +75,12 @@ function main() {
   const unknown = [...args.accept].filter((id) => !got.doc.rows.some((r) => r?.id === id));
   if (unknown.length) { console.error(`could not measure: no row is named ${unknown.join(', ')}`); return 2; }
 
-  let [added, matching, problems] = [0, 0, 0];
+  let [added, matching, problems, unread] = [0, 0, 0, 0];
   const say = (row, text) => { problems += 1; console.log(`${row.id}  ${text}`); };
   const rows = got.doc.rows.map((row) => {
     const d = documentOf(row, root);
     if (!d) return row;
-    if (d.problem) { say(row, `${d.rel} ${d.problem}`); return row; }
+    if (d.problem) { say(row, `${d.rel} ${d.problem}`); if (d.unread) unread += 1; return row; }
     if (d.before === d.now) { matching += 1; return row; }
     if (d.before && !args.accept.has(row.id)) { say(row, `${d.rel} changed after it was indexed: look at it, then --accept ${row.id}`); return row; }
     if (args.check) { say(row, `${d.rel} has no fingerprint yet`); return row; }
@@ -90,7 +90,7 @@ function main() {
   if (added) fs.writeFileSync(file, `${JSON.stringify({ ...got.doc, rows }, null, 2)}\n`);
   const open = rows.filter((r) => r?.state === 'open').length;
   console.log(`${matching} unchanged, ${added} recorded, ${problems} to look at, ${open} of ${rows.length} items still open`);
-  return problems ? 1 : 0;
+  return unread ? 2 : problems ? 1 : 0; // 2 wins over 1: a file nobody could read was not checked
 }
 
 process.exitCode = main();

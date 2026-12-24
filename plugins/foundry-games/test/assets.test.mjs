@@ -153,3 +153,9 @@ describe('made with AI, and the credits page', () => {
     assert.ok(!fs.existsSync(path.join(dirty, 'C.md')));
   });
 });
+
+test('a defect and something not measured in one run: 2, and the defect is still printed', () => {
+  const r = run(project({ files: { 'sound/step.wav': 'w', 'art/thing.xyz': 'x' } }));
+  is(r, 2, /DEFECT {6}sound\/step\.wav/);
+  assert.match(r.out, /UNMEASURED {2}art\/thing\.xyz/);
+});

@@ -42,7 +42,7 @@ export function run(argv) {
   compute(opts, out);
   // A defect makes every figure suspect, so none is shown beside it.
   if (out.findings.length) out.figures = [];
-  out.code = out.findings.length ? 1 : out.unmeasured.length ? 2 : 0;
+  out.code = out.unmeasured.length ? 2 : out.findings.length ? 1 : 0; // 2 wins over 1
   print(out, json);
   return out.code;
 }

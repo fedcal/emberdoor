@@ -28,7 +28,8 @@ It asks the engine for its version, imports the project, runs it without a windo
 frames you chose, then runs the tests with GUT or gdUnit4 if the addon is in the project. A script
 error gives 1 even when the engine ends with exit code 0. These give 2 and never 0: no engine,
 another major version, a time limit reached, a runner that found no test or printed no summary, and
-a run whose end marker is missing.
+a run whose end marker is missing. When a run has both a defect and something not measured, the result is 2
+and the defect is still printed.
 
 You choose, in `.foundry/config.json`:
 
