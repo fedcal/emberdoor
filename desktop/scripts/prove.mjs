@@ -116,6 +116,8 @@ function screens(s, watched) {
     }],
     ['approvals', async () => {
       await view('approvals');
+      await page.locator('#open-example').click();
+      await page.locator('#example').waitFor();
       assert.equal(await page.locator('article [data-demo]').count(), await page.locator('article').count(), 'each card says demo');
     }],
     ['approval-refused', async () => {

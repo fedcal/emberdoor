@@ -8,6 +8,7 @@ import { claudeLink } from '../computer/claude-link.mjs';
 import { noticesInside } from '../core/about.mjs';
 import { readContributors } from '../core/contributors.mjs';
 import { createDemoCycle } from '../core/demo-cycle.mjs';
+import { createDelivery } from '../computer/delivery-file.mjs';
 import * as files from '../computer/files.mjs';
 import { guidesFor, readGuides, systemOf } from '../core/guides.mjs';
 import { createJsonStore } from '../computer/json-store.mjs';
@@ -118,6 +119,7 @@ async function start() {
     settings,
     onSettings: applySettings,
     store: createProjects(store),
+    delivery: createDelivery(),
     log,
     workbench: createWorkbench({ env: process.env, platform: process.platform, home: os.homedir(), files, run }),
     openClaude,

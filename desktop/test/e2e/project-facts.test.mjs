@@ -1,0 +1,91 @@
+/** A project with a delivery file: what the app shows is the project's, and nothing is invented under it. */
+import { after, before, describe, test } from 'node:test';
+import assert from 'node:assert/strict';
+import { cp, mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { launch } from './launch.mjs';
+
+const FIXTURE = fileURLToPath(new URL('../delivery.fixture.json', import.meta.url));
+
+describe('a project that has a delivery file', () => {
+  let s;
+  let file;
+  before(async () => {
+    s = await launch({ claude: false });
+    file = path.join(s.project, '.foundry', 'delivery.json');
+    await mkdir(path.dirname(file), { recursive: true });
+    await cp(FIXTURE, file);
+    await s.chooseFolder(s.project);
+    await s.page.locator('#choose').click();
+    await s.page.locator('[data-program=node]').waitFor();
+  });
+  after(() => s?.close());
+
+  test('its environments are shown by name, with links, and nothing invented is there', async () => {
+    await s.page.locator('#view-approvals').click();
+    await s.page.locator('[data-environment=produzione]').waitFor();
+    assert.deepEqual(await s.page.locator('[data-environment]').evaluateAll((all) => all.map((e) => e.dataset.environment)), ['sviluppo', 'collaudo', 'produzione']);
+    assert.deepEqual([await s.page.locator('article').count(), await s.page.locator('[data-demo]').count()], [0, 0]);
+    assert.doesNotMatch(await s.page.locator('main').innerText(), /PAY-|Dario/);
+    await s.page.locator('#open-runs').click();
+    await s.page.locator('#open-produzione').click();
+    await s.page.locator('#status', { hasText: 'Opened' }).waitFor();
+    assert.deepEqual((await s.opened()).slice(-2), ['https://github.com/acme/room-booking/actions', 'https://rooms.example.com']);
+  });
+
+  test('the example takes the place of the project, and opening a project closes it', async () => {
+    await s.page.locator('#open-example').click();
+    await s.page.locator('article').first().waitFor();
+    assert.equal(await s.page.locator('[data-environment]').count(), 0, 'the two are never on one page');
+    const other = path.join(s.home, 'other');
+    await mkdir(other);
+    await s.chooseFolder(other);
+    await s.page.locator('#view-project').click();
+    await s.page.locator('#choose').click();
+    await s.page.getByText(other).first().waitFor();
+    await s.page.locator('#view-approvals').click();
+    await s.page.locator('#open-example').waitFor();
+    assert.equal(await s.page.locator('article').count(), 0);
+    await s.chooseFolder(s.project);
+    await s.page.locator('#view-project').click();
+    await s.page.locator('#choose').click();
+    await s.page.getByText(s.project).first().waitFor();
+  });
+
+  test('the configuration proposes them, and a change of the file is offered, not imposed', async () => {
+    const names = () => s.page.locator('[id^="environments."][id$=".name"]').evaluateAll((all) => all.map((e) => e.value ?? "").filter(Boolean));
+    await s.page.locator('#view-config').click();
+    await s.page.getByText('The environments come from').waitFor();
+    assert.deepEqual(await names(), ['sviluppo', 'Collaudo clienti', 'produzione']);
+    await s.page.locator('[id="tenant.name"]').fill('Rooms');
+    await s.page.locator('#approvers').click();
+    await s.page.locator('[id="approvers.0.name"]').fill('Bianca Neri');
+    await s.page.locator('[id="approvers.0.contact"]').fill('bianca@example.com');
+    await s.page.locator('#save').click();
+    await s.page.locator('#status', { hasText: 'Saved' }).waitFor();
+    const before = await readFile(file, 'utf8');
+    await writeFile(file, before.replace('"id": "sviluppo"', '"id": "prove"'));
+    await s.page.locator('#view-approvals').click();
+    await s.page.locator('[data-environment=prove]').waitFor();
+    await s.page.locator('#view-config').click();
+    assert.equal((await names())[0], 'sviluppo', 'what was saved stays');
+    await s.page.locator('#use-environments').click();
+    assert.equal((await names())[0], 'prove');
+    assert.deepEqual(await readdir(path.dirname(file)), ['delivery.json'], 'the app writes nothing in the project');
+  });
+
+  test('a configuration that this version does not know whole is said, and the old file stays', async () => {
+    const folder = path.join(s.data, 'projects');
+    const [name] = await readdir(folder);
+    const old = JSON.parse(await readFile(path.join(folder, name), 'utf8'));
+    await writeFile(path.join(folder, name), JSON.stringify({ ...old, value: { ...old.value, region: 'eu' } }));
+    const loaded = await s.script("window.foundry.ask('config.load')");
+    assert.equal(loaded.data.state, 'more');
+    const reply = await s.script("window.foundry.ask('config.load').then((r) => window.foundry.ask('config.save', r.data.config))");
+    assert.deepEqual(reply.data, { errors: [], kept: true });
+    const kept = (await readdir(folder)).filter((n) => n.endsWith('.kept'));
+    assert.equal(kept.length, 1);
+    assert.match(await readFile(path.join(folder, kept[0]), 'utf8'), /"region":"eu"/);
+  });
+});

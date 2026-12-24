@@ -1,6 +1,7 @@
 import { STORES } from '../../core/credential-stores.mjs';
 import { PLATFORMS } from '../../core/platforms.mjs';
 import { valueAt } from '../../core/at.mjs';
+import { namesOthers } from '../../core/config.mjs';
 import { Button, Choice, Field, Frame, Heading, InnerLink, List, Message, Problem, Section, Stack, Words } from '../../ui/kit.jsx';
 import { useInterface } from '../../ui/platform.mjs';
 
@@ -123,6 +124,14 @@ function ErrorSummary() {
   );
 }
 
+/** The project's own file names other environments than this configuration. */
+function OtherNames() {
+  const { t, session, state: { delivery, draft } } = useInterface();
+  if (!namesOthers(delivery, draft)) return null;
+  const names = delivery.environments.map(({ name }) => name).join(', ');
+  return <Message tone="info" body={<><Words>{t('config.other-environments', { names })}</Words><Button id="use-environments" onPress={session.useProjectEnvironments}>{t('config.other-environments.use')}</Button></>} />;
+}
+
 function Form() {
   const { t, session, state } = useInterface();
   if (!state.project) return <><Words>{t('error.no-project')}</Words><Button id="choose" primary onPress={session.chooseProject}>{t('project.choose')}</Button></>;
@@ -134,6 +143,8 @@ function Form() {
       <Words quiet>{t('config.guard')}</Words>
       {state.unsaved && <Message tone="info">{t('config.unsaved')}</Message>}
       {state.saved === 'unreadable' && <Message tone="warning">{t('config.unreadable')}</Message>}
+      {state.saved === 'proposed' && !state.unsaved && <Message tone="info">{t('config.proposed')}</Message>}
+      <OtherNames />
       {state.saved === 'more' && <Message tone="warning">{t('config.more')}</Message>}
       {state.saved === 'migrated' && <Message tone="info">{t('config.migrated')}</Message>}
       {state.errors.length > 0 && <ErrorSummary />}

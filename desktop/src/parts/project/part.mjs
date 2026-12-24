@@ -25,7 +25,7 @@ export default definePart({
       });
     },
     look: () => look(kit),
-    runDoctor: () => kit.act('project.doctor', undefined, (doctor) => { kit.change({ doctor }); kit.say(doctorSummary(doctor)); }, 'doctor.running'),
+    runDoctor: () => kit.act('project.doctor', undefined, (doctor) => { kit.change({ doctor }); kit.say(...doctorSummary(doctor)); }, 'doctor.running'),
     openClaude: () => kit.act('project.startClaude', undefined, ({ outcome }) => kit.say(`project.claude.${outcome}`)),
   }),
 });

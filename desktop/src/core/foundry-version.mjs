@@ -1,15 +1,15 @@
 /**
- * The last version of the Foundry plugin that is too old for this app to run its checks. The app needs a
- * later one, and asks the person to update. Before each release of the app, look at whether it has to grow.
+ * The first version of the Foundry plugin whose checks this app runs. The app asks for it by this number, so it
+ * has to be one that people can install: look at it before each release of the app.
  */
-export const LAST_TOO_OLD = '0.3.4';
+export const FIRST_GOOD = '0.3.5';
 
 const numbers = (version) => version.split('.').map(Number);
 
-/** True for a version that is known, has three numbers, and is later than the last one that is too old. */
+/** True for a version that is known, has three numbers, and is not before the first good one. */
 export function isNewEnough(version) {
   if (!/^\d{1,6}\.\d{1,6}\.\d{1,6}$/.test(version ?? '')) return false;
-  const [mine, last] = [numbers(version), numbers(LAST_TOO_OLD)];
-  const first = mine.findIndex((n, i) => n !== last[i]);
-  return first !== -1 && mine[first] > last[first];
+  const [mine, needed] = [numbers(version), numbers(FIRST_GOOD)];
+  const first = mine.findIndex((n, i) => n !== needed[i]);
+  return first === -1 || mine[first] > needed[first];
 }

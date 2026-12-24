@@ -12,8 +12,18 @@ export default definePart({
   id: 'approvals', place: 'main', words, screen: () => import('./screen.jsx'),
   commands: ['cycle.read', 'cycle.openPlatform', 'cycle.ask'],
   state: { cycle: null },
-  onReady: load,
+  perProject: { example: false },
+  /** The file may have been changed in another program while this page was away. */
+  async onShow(kit) {
+    const { project } = kit.get();
+    if (!project) return;
+    const reply = await kit.request('delivery.read');
+    if (reply.ok && kit.get().project === project) kit.change({ delivery: reply.data });
+  },
   actions: (kit) => ({
+    /** Invented data is shown when a person asks for it, and never under a project of theirs. */
+    openExample: () => kit.act('cycle.read', undefined, (cycle) => { kit.change({ cycle, example: true }); kit.moveTo('example'); }),
+    closeExample() { kit.change({ example: false }); kit.moveTo('open-example'); },
     /** Asks for a decision. The answer is given in a dialog of the system, never in the window. */
     askFor: (id, decision) => kit.act('cycle.ask', { id, decision }, async ({ outcome, reason }) => {
       await load(kit);

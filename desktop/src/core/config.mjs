@@ -167,6 +167,26 @@ export function validateConfig(input, platforms = PLATFORMS) {
 /** What can be kept of a configuration that is not valid: each wrong field is empty, the rest is as it was. */
 export const withoutWrong = (input) => readConfig(input, PLATFORMS).value;
 
+/**
+ * The environments that a project names (core/delivery-file.mjs), in the form of this configuration. One that is there
+ * already, by name, keeps what was written about it. What does not fit a field is left empty.
+ */
+export function environmentsOf(delivery, existing = []) {
+  const known = new Map(existing.map((environment) => [environment.name.toLowerCase(), environment]));
+  const named = delivery.environments.map(({ name, role, approval, url }) => ({ ...emptyEnvironment(name, approval !== null || role === 'production'), url }));
+  const { environments } = withoutWrong({ ...emptyConfig(), environments: named });
+  return environments.map((environment) => known.get(environment.name.toLowerCase()) ?? environment);
+}
+
+/** What a new configuration starts from when the project has a delivery file. */
+export const configFrom = (delivery) => withoutWrong({ ...emptyConfig(), tenant: { name: '', id: delivery.tenant }, environments: environmentsOf(delivery) });
+
+/** Whether the project names other environments than the configuration, or in another order. */
+export function namesOthers(delivery, config) {
+  const names = (list) => list.map(({ name }) => name.toLowerCase()).join('\n');
+  return delivery?.state === 'found' && delivery.environments.length > 0 && names(delivery.environments) !== names(config.environments);
+}
+
 /** A credential was one text, `keychain:jira-token` or `op://Team/Jira/token`. */
 function credentialFromText(raw) {
   if (typeof raw !== 'string') return raw;

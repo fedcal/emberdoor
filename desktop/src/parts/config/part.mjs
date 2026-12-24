@@ -1,5 +1,5 @@
 import { replaceAt, valueAt } from '../../core/at.mjs';
-import { emptyApprover, emptyConfig, emptyEnvironment } from '../../core/config.mjs';
+import { emptyApprover, emptyConfig, emptyEnvironment, environmentsOf } from '../../core/config.mjs';
 import { definePart } from '../../core/part.mjs';
 import words from './words.mjs';
 
@@ -23,6 +23,8 @@ function actions(kit) {
     addItem: (name) => setList(name, (list) => [...list, NEW_ITEM[name]()], `${name}.${draft()[name].length}.name`),
     removeItem: (name, index) => { setList(name, (list) => list.filter((_, i) => i !== index), name); say(`config.${name}.removed`); },
     moveEarlier: (name, index) => { setList(name, (list) => list.with(index - 1, list[index]).with(index, list[index - 1]), `${name}.${index - 1}.name`); say('config.moved', { number: index }); },
+    /** Takes the environments from the project's own file, and keeps what was written about those with the same name. */
+    useProjectEnvironments: () => { setList('environments', (list) => environmentsOf(kit.get().delivery, list), 'environments'); say('config.environments.taken'); },
     save() {
       const sent = draft();
       return kit.act('config.save', { ...emptyConfig(), ...sent }, ({ errors, kept }) => {

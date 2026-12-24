@@ -6,6 +6,7 @@
  * The exit code decides; the text only explains. When the two disagree, or a line has a shape this
  * file does not know, the verdict is `unreadable`: a check nobody could read is never shown as passed.
  */
+import { FIRST_GOOD } from './foundry-version.mjs';
 
 const TAGS = { '  ok  ': 'ok', ' FAIL ': 'fail', ' CNM  ': 'cnm', ' note ': 'note' };
 const DETAIL = ' '.repeat(9);
@@ -28,5 +29,5 @@ export function parseDoctor({ stdout, code }) {
   return { verdict: consistent ? VERDICT[code] : 'unreadable', checks, unparsed };
 }
 
-/** The sentence that sums up a run. */
-export const doctorSummary = ({ verdict, reason }) => (verdict === 'not-run' ? `doctor.not-run.${reason}` : `doctor.${verdict}`);
+/** The sentence that sums up a run, as `[key, values]`. */
+export const doctorSummary = ({ verdict, reason }) => [verdict === 'not-run' ? `doctor.not-run.${reason}` : `doctor.${verdict}`, { version: FIRST_GOOD }];

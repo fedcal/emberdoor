@@ -1,3 +1,4 @@
+import { readDelivery } from '../src/core/delivery-file.mjs';
 import { createMemoryStore } from './memory-store.mjs';
 
 /**
@@ -10,6 +11,7 @@ export const testHost = (more = {}) => ({
   about: { version: '0.0.0', person: 'maria' }, guides: null, contributors: null, notices: null,
   settings: { get: () => ({ language: 'it', theme: 'system' }), change: async (c) => c }, onSettings: () => {},
   store: { load: async () => ({}), save: async () => ({ errors: [] }) },
+  delivery: { read: async () => readDelivery(null) },
   workbench: { inspect: async (p) => p, doctor: async (p) => p },
   log: { read: async () => [], clear: async () => {} },
   openClaude: async () => ({ outcome: 'opened' }), openPage: async () => {}, chooseFolder: async () => null,

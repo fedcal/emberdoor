@@ -58,10 +58,12 @@ as it is, then drives the same `app.asar` with the Electron it was built from.
 `test/unit/boundaries.test.mjs` reads the imports and fails when a folder uses another it may not.
 
 - **To add a page, or anything with a command:** [one folder and one line](docs/add-a-part.md).
-- **To add a platform:** an entry in `src/core/platforms.mjs` and its texts in `src/locales`.
+- **To add a platform:** an entry in `src/core/platforms.mjs` and its texts in `src/parts/config/words.mjs`.
 - **To add a language:** `src/core/preferences.mjs`, a file of texts, and `src/locales/index.mjs`.
 - **To keep data in another way:** a store with the port described in `src/services/records.mjs`, and one line in `test/unit/data-store.test.mjs`.
-- **To change what is stored:** raise the format and add a migration beside it, with a test that starts from the old file.
+- **To change what is stored:** raise the format and add a migration beside it, with a test that starts from the old file. A field or a platform added without a new format is safe too: an app that does not know it says so, and keeps the old file beside the one it saves (`.kept`).
+- **To read more of a project's delivery:** `src/core/delivery-file.mjs`, the only place that knows the format of `.foundry/delivery.json`.
+- **Before a release:** `FIRST_GOOD` in `src/core/foundry-version.mjs` is the version of the plugin that the app asks for. It has to be one that people can install.
 
 Why it is built this way: [ADR-0010](../docs/adr/0010-write-the-desktop-interface-in-react-native.md). What it
 must do: [requirements](../docs/requirements/desktop-app.md). What can go wrong:

@@ -2,6 +2,10 @@ export default {
   en: {
     'approvals.view': 'Approvals',
     'approvals.title': 'Approvals',
+    'approvals.example': 'Example with invented data',
+    'approvals.example.explain': 'See how a decision works here, on a product that does not exist.',
+    'approvals.example.open': 'Open the example',
+    'approvals.example.close': 'Close the example',
     'approvals.demo': 'Demo: everything on this page is invented. The delivery cycle is not connected, so a decision here deploys nothing.',
     'approvals.demo.badge': 'Demo',
     'approvals.not-enforced': 'Not enforced',
@@ -63,6 +67,10 @@ export default {
   it: {
     'approvals.view': 'Approvazioni',
     'approvals.title': 'Approvazioni',
+    'approvals.example': 'Esempio con dati inventati',
+    'approvals.example.explain': 'Guarda come funziona qui una decisione, su un prodotto che non esiste.',
+    'approvals.example.open': 'Apri l’esempio',
+    'approvals.example.close': 'Chiudi l’esempio',
     'approvals.demo': 'Demo: tutto in questa pagina è inventato. Il ciclo di consegna non è collegato, quindi una decisione qui non pubblica nulla.',
     'approvals.demo.badge': 'Demo',
     'approvals.not-enforced': 'Non vincolante',

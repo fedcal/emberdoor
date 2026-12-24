@@ -7,6 +7,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { rolldown } from 'rolldown';
 import { createDemoCycle } from '../../src/core/demo-cycle.mjs';
+import { readDelivery } from '../../src/core/delivery-file.mjs';
 import { emptyConfig } from '../../src/core/config.mjs';
 import { readContributors } from '../../src/core/contributors.mjs';
 import { guidesFor, readGuides } from '../../src/core/guides.mjs';
@@ -34,7 +35,7 @@ const cycle = createDemoCycle();
 const found = { state: 'found', version: '1.0', enabled: true };
 const ANSWERS = {
   'app.state': { settings: { language: 'en', theme: 'system' }, person: 'maria', project: null }, 'limits.read': PLATFORM_LIMITS, 'guides.read': guides, 'about.read': { notices: 'MIT' }, 'log.read': [{ at: '2026-12-24T10:00:00.000Z', operation: 'project.doctor', outcome: 'refused', reason: 'too-old' }], 'contributors.read': readContributors(JSON.parse(await readFile(at('../../src/data/contributors.fixture.json'), 'utf8'))),
-  'cycle.read': cycle.read(), 'project.choose': { name: 'payments', path: '/work/payments' }, 'config.load': { state: 'unreadable', config: { ...emptyConfig(), approvers: [{ name: '', contact: '' }] } },
+  'cycle.read': cycle.read(), 'delivery.read': readDelivery(await readFile(at('../delivery.fixture.json'), 'utf8')), 'project.choose': { name: 'payments', path: '/work/payments' }, 'config.load': { state: 'unreadable', config: { ...emptyConfig(), approvers: [{ name: '', contact: '' }] } },
   'project.inspect': { claude: found, foundry: { state: 'found', enabled: false }, node: { state: 'absent' } },
   'project.doctor': { verdict: 'failed', checks: [{ status: 'fail', label: 'one', detail: 'more' }], unparsed: ['odd'] },
   'config.save': { errors: [{ field: 'approvers.0.name', code: 'required' }, { field: 'approvers', code: 'approver-needed' }, { field: 'tenant.id', code: 'slug' }] },
@@ -60,6 +61,9 @@ test('there is no DOM here', () => assert.deepEqual([typeof document, typeof win
 test('every screen can be drawn with React Native alone, empty and full, in both languages', async () => {
   const session = createSession({ ask, parts: PARTS });
   await session.start();
+  session.show('approvals');
+  await session.openExample();
+  const example = drawing.draw(session, ask);
   const look = () => Object.fromEntries(VIEWS.map((view) => { session.show(view); return [view, drawing.draw(session, ask)]; }));
   const empty = look();
   await session.chooseProject();
@@ -69,6 +73,10 @@ test('every screen can be drawn with React Native alone, empty and full, in both
   const full = look();
   await session.changeSetting('language', 'it');
   const italian = look();
+  await session.openExample();
+  session.show('approvals');
+  const italianExample = drawing.draw(session, ask);
+  session.closeExample();
   session.toggleNotices();
   for (const view of MORE_VIEWS) { await session.show(view); italian[view] = drawing.draw(session, ask); }
   assert.match(italian.contributors, /persone sono inventate[\s\S]*Ha creato Foundry[\s\S]*codice, documentazione[\s\S]*Example Person/);
@@ -77,7 +85,10 @@ test('every screen can be drawn with React Native alone, empty and full, in both
     assert.deepEqual(textsOutsideText(page), []);
     assert.doesNotMatch(page, SHOWN_KEY, 'a missing text shows its key');
   }
-  assert.match(full.approvals, /Version 1\.8\.0: acceptance to production/);
+  for (const page of [example, italianExample]) { assert.deepEqual(textsOutsideText(page), []); assert.doesNotMatch(page, SHOWN_KEY); }
+  assert.match(example, /Version 1\.8\.0: acceptance to production/);
+  for (const page of [full.approvals, italian.approvals]) assert.doesNotMatch(page, /PAY-|1\.8\.0|Dario Conti/, 'nothing invented under a project');
+  assert.match(full.approvals, /sviluppo[\s\S]*collaudo[\s\S]*produzione[\s\S]*the last deployment/i);
   assert.match(italian.config, /id="config-errors"/);
   assert.match(italian.approvals, /Approvazioni/);
 });
@@ -91,6 +102,7 @@ test('the page says what the app does not check, and where a link leads', async 
     const session = createSession({ ask: answer, parts: PARTS });
     await session.start();
     await session.chooseProject();
+    await session.openExample();
     return Object.fromEntries(['project', 'approvals'].map((view) => { session.show(view); return [view, drawing.draw(session, answer)]; }));
   };
   const wrong = await drawn({ source: 'forge', marketplace: 'somebody-else' });
@@ -111,6 +123,7 @@ test('the names a team gives to its environments, stages and tests are shown as 
   const session = createSession({ ask: answer, parts: PARTS });
   await session.start();
   session.show('approvals');
+  await session.openExample();
   const page = drawing.draw(session, answer);
   for (const name of ['pre-production', 'live-eu', 'security-review', 'load', 'chaos', 'half-done']) assert.match(page, new RegExp(`\\b${name}\\b`), name);
   assert.doesNotMatch(page, /\b(?:environment|stage|evidence|approvals)\.[a-z]/);

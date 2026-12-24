@@ -53,7 +53,7 @@ function DoctorResult({ doctor }) {
   });
   return (
     <Stack id="doctor-result" data={{ verdict: doctor.verdict }}>
-      <Message tone={VERDICT_TONE[doctor.verdict]}>{t(doctorSummary(doctor))}</Message>
+      <Message tone={VERDICT_TONE[doctor.verdict]}>{t(...doctorSummary(doctor))}</Message>
       {doctor.checks.length > 0 && <><Words quiet>{t('doctor.english')}</Words><List kind="lines" items={doctor.checks.toSorted((a, b) => FIRST.indexOf(a.status) - FIRST.indexOf(b.status)).map(line)} /></>}
       {doctor.unparsed.length > 0 && <><Heading level={3}>{t('doctor.unparsed')}</Heading><Code>{doctor.unparsed.join('\n')}</Code></>}
     </Stack>

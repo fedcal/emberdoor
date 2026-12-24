@@ -145,6 +145,11 @@ describe('a project, from opening it to a decision', () => {
 
   test('invented data is marked as a demo, and a decision as not enforced', async () => {
     await s.page.locator('#view-approvals').click();
+    assert.equal(await s.page.locator('article').count(), 0, 'nothing invented until it is asked for');
+    assert.match(await s.page.locator('main').innerText(), /This project has no \.foundry\/delivery\.json/);
+    await s.page.locator('#open-example').click();
+    await s.page.locator('#example').waitFor();
+    assert.equal(await s.page.locator('#example').evaluate((e) => e === document.activeElement), true, 'focus went to the title of the example');
     const cards = await s.page.locator('article').count();
     assert.equal(await s.page.locator('article [data-demo]').count(), cards);
     assert.equal(await s.page.locator('article [data-enforced=false]').count(), cards - 1);
@@ -227,7 +232,11 @@ describe('without Claude Code, Foundry and Node.js', () => {
     await press('view-config');
     await s.page.locator('#config').waitFor();
     await press('view-approvals');
+    await press('open-example');
+    await s.page.locator('#example').waitFor();
     assert.equal(await s.page.locator('article').count(), 3);
+    await press('close-example');
+    assert.equal(await s.page.locator('#open-example').evaluate((e) => e === document.activeElement), true);
   });
 
   test('no WCAG 2.2 AA problem that a program can find, in both languages and both themes', async () => {

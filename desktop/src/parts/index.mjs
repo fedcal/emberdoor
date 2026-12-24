@@ -6,9 +6,10 @@ import approvals from './approvals/part.mjs';
 import config from './config/part.mjs';
 import connect from './connect/part.mjs';
 import contributors from './contributors/part.mjs';
+import delivery from './delivery/part.mjs';
 import project from './project/part.mjs';
 
-export const PARTS = Object.freeze([app, project, connect, config, approvals, contributors, about]);
+export const PARTS = Object.freeze([app, delivery, project, connect, config, approvals, contributors, about]);
 
 export const VIEWS = Object.freeze(inPlace(PARTS, 'main'));
 /** Pages about the app itself, reached from the foot of the page. */
