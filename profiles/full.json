@@ -12,15 +12,10 @@
     "foundry-ops",
     "foundry-pmo",
     "foundry-business",
-    "foundry-people",
     "foundry-economics",
-    "foundry-deals",
     "foundry-legal",
     "foundry-growth",
-    "foundry-oss",
-    "foundry-security",
-    "foundry-service",
-    "foundry-platforms"
+    "foundry-oss"
   ],
   "foundryConfig": {
     "enforcement": "gate",

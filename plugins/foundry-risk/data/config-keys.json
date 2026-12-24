@@ -1,0 +1,13 @@
+{
+  "_comment": "The .foundry/config.json keys this plugin reads. The kernel loads this file from enabled plugins and type-checks the keys in `foundry doctor` (foundry-core/lib/plugin-config.mjs).",
+  "namespace": "risk",
+  "keys": {
+    "exerciseIntervalDays": {
+      "type": "number",
+      "readBy": [
+        "registers/critical-activities.json"
+      ],
+      "description": "Days after which a recovery exercise must be repeated. It has no default: while it is absent, the check of critical-activities answers 2."
+    }
+  }
+}

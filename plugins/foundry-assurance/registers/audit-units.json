@@ -1,0 +1,160 @@
+{
+  "format": "register.1",
+  "id": "audit-units",
+  "title": "Audit universe and plan",
+  "purpose": "Which parts of the business can be examined, how risky is each, and when is it examined next?",
+  "boundary": "A clean check says each unit has a rating, a last examination or a plain \"never\", and a plan or a reason. It does not say the rating is right or that no unit is missing.",
+  "requirements": [
+    "REQ-CONS-FIN-014"
+  ],
+  "fields": {
+    "unit": {
+      "type": "text",
+      "about": "The process, site, system or team that can be examined.",
+      "required": true
+    },
+    "owner": {
+      "type": "person",
+      "about": "Who answers for it.",
+      "required": true
+    },
+    "riskRating": {
+      "type": "choice",
+      "about": "How much it matters if it goes wrong.",
+      "required": true,
+      "values": [
+        "high",
+        "medium",
+        "low"
+      ]
+    },
+    "ratingReason": {
+      "type": "text",
+      "about": "Why that rating, from facts.",
+      "required": true
+    },
+    "examinedBefore": {
+      "type": "boolean",
+      "about": "Has anyone independent ever examined it?",
+      "required": true
+    },
+    "lastExamined": {
+      "type": "date",
+      "about": "The day the last examination ended.",
+      "notFuture": true
+    },
+    "lastReport": {
+      "type": "evidence",
+      "about": "The report of that examination."
+    },
+    "plannedFor": {
+      "type": "date",
+      "about": "The day the next examination ends at the latest."
+    },
+    "examiner": {
+      "type": "person",
+      "about": "Who will examine it. Never the owner."
+    },
+    "criterion": {
+      "type": "text",
+      "about": "What it will be examined against: a policy, a contract, a control list."
+    },
+    "notPlannedBecause": {
+      "type": "text",
+      "about": "Why there is no examination planned."
+    },
+    "decidedBy": {
+      "type": "person",
+      "about": "Who decided not to plan one."
+    }
+  },
+  "rules": [
+    {
+      "id": "last-examination-undated",
+      "kind": "need",
+      "when": {
+        "examinedBefore": true
+      },
+      "fields": [
+        "lastExamined"
+      ],
+      "why": "It was examined, and the day is not recorded."
+    },
+    {
+      "id": "not-in-the-plan",
+      "kind": "need",
+      "when": {
+        "plannedFor": {
+          "filled": false
+        }
+      },
+      "fields": [
+        "notPlannedBecause",
+        "decidedBy"
+      ],
+      "why": "A unit is in the plan, or a person decided to leave it out."
+    },
+    {
+      "id": "planned-by-nobody",
+      "kind": "need",
+      "when": {
+        "plannedFor": {
+          "filled": true
+        }
+      },
+      "fields": [
+        "examiner",
+        "criterion"
+      ],
+      "why": "An examination needs a person and something to examine against."
+    },
+    {
+      "id": "examiner-owns-the-unit",
+      "kind": "compare",
+      "field": "examiner",
+      "is": "!=",
+      "than": {
+        "field": "owner"
+      },
+      "why": "Nobody can examine their own work."
+    },
+    {
+      "id": "examination-overdue",
+      "kind": "due",
+      "field": "plannedFor",
+      "why": "The planned day has passed. Record the examination, or a new day with its reason."
+    },
+    {
+      "id": "unit-twice",
+      "kind": "unique",
+      "fields": [
+        "unit"
+      ],
+      "why": "Two rows for one unit can disagree."
+    }
+  ],
+  "example": [
+    {
+      "id": "unit-payments",
+      "unit": "Payments to suppliers",
+      "owner": "Ada Example",
+      "riskRating": "high",
+      "ratingReason": "All money leaves through it, and one person can start a payment",
+      "examinedBefore": false,
+      "plannedFor": "2099-03-31",
+      "examiner": "Bruno Example",
+      "criterion": "The payment policy, version 2"
+    },
+    {
+      "id": "unit-travel",
+      "unit": "Travel expenses",
+      "owner": "Bruno Example",
+      "riskRating": "low",
+      "ratingReason": "Four trips in 2026",
+      "examinedBefore": true,
+      "lastExamined": "2026-02-10",
+      "notPlannedBecause": "Examined this year and nothing changed",
+      "decidedBy": "Ada Example"
+    }
+  ]
+}

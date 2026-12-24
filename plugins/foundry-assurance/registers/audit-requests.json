@@ -1,0 +1,139 @@
+{
+  "format": "register.1",
+  "id": "audit-requests",
+  "title": "Audit request list",
+  "purpose": "Which documents did the examiner ask for, and is each one ready?",
+  "boundary": "A clean check says every request has a file or a reason. It does not say the files are right, or enough for the examiner.",
+  "requirements": [
+    "REQ-CONS-FIN-014"
+  ],
+  "regulated": [
+    "audit-opinion",
+    "assurance-report"
+  ],
+  "fields": {
+    "item": {
+      "type": "text",
+      "about": "What was asked for, in the examiner's words.",
+      "required": true
+    },
+    "askedBy": {
+      "type": "text",
+      "about": "The person or firm who asked.",
+      "required": true
+    },
+    "askedOn": {
+      "type": "date",
+      "about": "The day they asked.",
+      "required": true,
+      "notFuture": true
+    },
+    "neededBy": {
+      "type": "date",
+      "about": "The day they need it. Leave out when they gave none."
+    },
+    "owner": {
+      "type": "person",
+      "about": "Who gets the document.",
+      "required": true
+    },
+    "state": {
+      "type": "choice",
+      "about": "Where it stands.",
+      "required": true,
+      "values": [
+        "waiting",
+        "ready",
+        "not-applicable"
+      ]
+    },
+    "file": {
+      "type": "evidence",
+      "about": "The document, with path and sha256, so that a later change is seen."
+    },
+    "reason": {
+      "type": "text",
+      "about": "Why the request does not apply here."
+    },
+    "decidedBy": {
+      "type": "person",
+      "about": "Who decided that it does not apply."
+    }
+  },
+  "rules": [
+    {
+      "id": "still-waiting",
+      "kind": "forbid",
+      "when": {
+        "state": "waiting"
+      },
+      "why": "This was asked for and is not ready."
+    },
+    {
+      "id": "needed-by-passed",
+      "kind": "due",
+      "field": "neededBy",
+      "when": {
+        "state": "waiting"
+      },
+      "why": "The examiner needed it by this day."
+    },
+    {
+      "id": "ready-without-file",
+      "kind": "need",
+      "when": {
+        "state": "ready"
+      },
+      "fields": [
+        "file"
+      ],
+      "why": "Ready means the file is here."
+    },
+    {
+      "id": "set-aside-without-reason",
+      "kind": "need",
+      "when": {
+        "state": "not-applicable"
+      },
+      "fields": [
+        "reason",
+        "decidedBy"
+      ],
+      "why": "The examiner will ask why, and who said so."
+    },
+    {
+      "id": "asked-twice",
+      "kind": "unique",
+      "fields": [
+        "askedBy",
+        "item"
+      ],
+      "why": "Two rows for one request can disagree."
+    }
+  ],
+  "example": [
+    {
+      "id": "pbc-01",
+      "item": "Bank statements for the year",
+      "askedBy": "Example Audit Firm",
+      "askedOn": "2026-12-01",
+      "neededBy": "2099-01-31",
+      "owner": "Ada Example",
+      "state": "ready",
+      "file": {
+        "path": "audit/bank-statements.pdf",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+      }
+    },
+    {
+      "id": "pbc-02",
+      "item": "Lease contracts",
+      "askedBy": "Example Audit Firm",
+      "askedOn": "2026-12-01",
+      "owner": "Ada Example",
+      "state": "not-applicable",
+      "reason": "The company leases nothing",
+      "decidedBy": "Ada Example"
+    }
+  ]
+}
