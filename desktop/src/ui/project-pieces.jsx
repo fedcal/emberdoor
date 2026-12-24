@@ -5,11 +5,11 @@
 import { titleOf } from '../core/form-places.mjs';
 import { nextStep } from '../core/next-step.mjs';
 import { canBeDecided, stepsOf } from '../core/release.mjs';
-import { canBeAsked } from '../core/remote-view.mjs';
+import { canBeAsked, heldIn } from '../core/remote-view.mjs';
 import { Button } from './controls.jsx';
 import { CycleLine, FourAnswers } from './path.jsx';
 import { useInterface } from './platform.mjs';
-import { AskRemote, LatestRelease, ReadingNotes, RemoteAnswer, RemoteDecisions, useRemoteStep } from './remote-pieces.jsx';
+import { AskRemote, LatestRelease, ReadingNotes, RemoteAnswer, RemoteDecisions, SeeDecisions, useRemoteStep } from './remote-pieces.jsx';
 import { Badge, Message, Row, Section } from './surfaces.jsx';
 import { Heading, Words } from './text.jsx';
 
@@ -97,11 +97,12 @@ export function Environments({ primary, lead }) {
       <ReadingNotes />
       {steps.length > 0 ? <CycleLine steps={steps} label={t('delivery.environments')} /> : <Words>{t('delivery.environments.none')}</Words>}
       <MoreEnvironments />
+      {primary && <SeeDecisions />}
       <LatestRelease />
       {!read && <Words quiet small>{t(platformWords(platform, 'not-measured'), { platform })}</Words>}
       <RemoteAnswer />
       <AskRemote primary={primary && toAsk} />
-      {platform && <PlatformPages delivery={delivery} primary={primary && !toAsk} />}
+      {platform && <PlatformPages delivery={delivery} primary={primary && !toAsk && heldIn(remote).mine.length === 0} />}
     </Section>
   );
 }

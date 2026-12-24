@@ -3,7 +3,7 @@ import { checkOf, connectionOf } from '../../core/connection.mjs';
 import { FIRST } from '../../core/guides.mjs';
 import { writtenFor } from '../../core/delivery-form.mjs';
 import { mayBeRepeated, titleOf } from '../../core/form-places.mjs';
-import { when } from '../../core/when.mjs';
+import { dayOf, when } from '../../core/when.mjs';
 import { Badge, Button, Code, Facts, Frame, Heading, Link, List, Message, Panel, Panels, Section, Stack, Words } from '../../ui/kit.jsx';
 import { useInterface } from '../../ui/platform.mjs';
 
@@ -136,7 +136,7 @@ function PlatformCard({ guide }) {
 }
 
 export default function ConnectScreen() {
-  const { t, state: { guides, delivery } } = useInterface();
+  const { t, state: { guides, delivery, settings: { language } } } = useInterface();
   const say = useSay();
   if (!guides) return <Message tone="warning">{t('connect.unreadable')}</Message>;
   if (guides.newer) return <Message tone="info">{t('connect.newer')}</Message>;
@@ -153,7 +153,7 @@ export default function ConnectScreen() {
         </Panel>
       </Panels>
       <Section id="before" title={t('connect.before')}>{guides.common.sections.map((section) => <Part key={section.part} {...section} level={3} owner={guides.common} />)}</Section>
-      <Words quiet>{t('connect.checkedOn', { date: guides.checkedOn })}</Words>
+      <Words quiet>{t('connect.checkedOn', { date: dayOf(guides.checkedOn, language) })}</Words>
     </>
   );
 }

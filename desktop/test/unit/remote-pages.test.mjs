@@ -48,7 +48,7 @@ test('before anybody asks, every page offers to read, says what that does, and s
   const { project, cycle, approvals } = await pages(null);
   for (const page of [project, cycle, approvals]) {
     assert.match(page, /id="ask-remote"[\s\S]*Read from GitHub[\s\S]*with your own account, only when you press the button/);
-    assert.doesNotMatch(page, /v1\.4\.0|on GitHub, read at/);
+    assert.doesNotMatch(page, /v1\.4\.0|on GitHub, read on/);
   }
   assert.match(cycle, /Not measured: which version runs/);
   assert.match(approvals, /I do not know whether a decision waits for you/);
@@ -61,12 +61,14 @@ test('a project on another platform is not offered a reading that the app cannot
 
 test('what was read is shown with where and when, and never as what runs now', async () => {
   const { project, cycle, approvals } = await pages(EXAMPLE);
-  for (const page of [project, cycle, approvals]) assert.match(page, /acme\/room-booking on GitHub, read at Dec 24, 2026/);
+  for (const page of [project, cycle, approvals]) assert.match(page, /acme\/room-booking on GitHub, read on Dec 24, 2026/);
   assert.match(cycle, /Latest release[\s\S]*v1\.4\.0[\s\S]*What runs in an environment now is not measured/);
   assert.match(cycle, /Last deployment that succeeded[\s\S]*commit ccccccc[\s\S]*Passed: 1 · Failed: 1 · Skipped: 1[\s\S]*After that one[\s\S]*commit ddddddd[\s\S]*failed/);
   assert.match(cycle, /No deployment under the name Collaudo clienti/);
   assert.match(cycle, /The last attempt failed: commit ddddddd[\s\S]*No deployment under this name[\s\S]*v1\.5\.0 waits for you/, 'the line of the environments');
   assert.match(project, /What waits for you[\s\S]*v1\.5\.0 to production[\s\S]*id="see-decisions"[\s\S]*id="doctor"/, 'on Home it comes before the checks');
+  assert.match(cycle, /v1\.5\.0 waits for you[\s\S]*id="see-decisions"[\s\S]*Latest release/, 'in the cycle the way to it is beside the line');
+  assert.doesNotMatch((await pages(withWaiting({ items: [], state: 'none' }))).cycle, /see-decisions/);
   assert.match(approvals, /What waits for you[\s\S]*You may approve it\. The decision is taken on GitHub[\s\S]*Decide on GitHub/);
 });
 
@@ -160,6 +162,8 @@ test('why nothing was read is said on each page with what to do, and no fact is 
       assert.equal(/id="fix-remote"/.test(page), ['no-file', 'no-repository', 'no-program', 'signed-out'].includes(state), state);
       assert.equal(/You can read again after|Puoi leggere di nuovo dopo/.test(page), state === 'limit');
       assert.doesNotMatch(page, /v1\.4\.0|v1\.5\.0|Nothing waits|Nulla aspetta/);
+      assert.doesNotMatch(page, /, read on |, letto il /, 'what failed was not read');
+      assert.equal(page.match(/, last tried on |, ultimo tentativo il /g)?.length ?? 0, remote.repository ? 1 : 0, `${name} ${state}`);
     }
   }
 });

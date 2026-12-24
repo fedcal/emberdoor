@@ -1,3 +1,4 @@
+import { dayOf } from '../../core/when.mjs';
 import { Button, Frame, List, Message, Section, Words } from '../../ui/kit.jsx';
 import { useInterface } from '../../ui/platform.mjs';
 
@@ -18,7 +19,7 @@ export default function ContributorsScreen() {
         <Words strong>{name}</Words>
         {isCreator && <Words>{t('contributors.creator')}</Words>}
         <Words>{did.map((kind) => kind[language] ?? kind.en).join(', ')}</Words>
-        {since !== '' && <Words quiet>{t('contributors.since', { date: since })}</Words>}
+        {since !== '' && <Words quiet>{t('contributors.since', { date: dayOf(since, language) })}</Words>}
         <Pages name={name} pages={pages} />
       </>
     ),

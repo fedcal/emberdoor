@@ -47,7 +47,7 @@ describe('reading a project from its platform', { skip: process.platform === 'wi
   });
 
   test('each page shows what was read, with when, and what waits for this person comes first', async () => {
-    assert.match(await text('cycle'), /The last attempt failed[\s\S]*v1\.5\.0 waits for you[\s\S]*Latest release[\s\S]*v1\.4\.0[\s\S]*not measured[\s\S]*acme\/room-booking on GitHub, read at/);
+    assert.match(await text('cycle'), /The last attempt failed[\s\S]*v1\.5\.0 waits for you[\s\S]*Latest release[\s\S]*v1\.4\.0[\s\S]*not measured[\s\S]*acme\/room-booking on GitHub, read on/);
     const home = await text('project');
     assert.ok(home.indexOf('What waits for you') < home.indexOf('Check this project'));
     assert.equal(await s.page.locator('#view-approvals').innerText().then((words) => /1/.test(words)), true, 'the navigation has the number');

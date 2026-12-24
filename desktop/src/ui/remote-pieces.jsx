@@ -45,7 +45,7 @@ export function AskRemote({ primary }) {
 /** Where it was read and when, beside everything that comes from it. */
 export function RemoteFrom() {
   const { remote, say, time } = useRemote();
-  return remote?.repository ? <Words quiet small>{say('from', { repository: visible(remote.repository), time: time(remote.at) })}</Words> : null;
+  return remote?.state === 'read' ? <Words quiet small>{say('from', { repository: visible(remote.repository), time: time(remote.at) })}</Words> : null;
 }
 
 /** Before the facts of a reading: whether it broke off, and whether the project has another name there now. */
@@ -68,15 +68,15 @@ export function RemoteAnswer() {
   const { remote, say, time } = useRemote();
   if (!remote) return null;
   const { state, repository, until } = remote;
-  const from = <RemoteFrom />;
   const later = until && <Words>{say('until', { time: time(until, 'hour') })}</Words>;
-  if (state === 'read') return <><Words quiet small>{say('limits')}</Words>{from}</>;
+  if (state === 'read') return <><Words quiet small>{say('limits')}</Words><RemoteFrom /></>;
   const [view, place, fix] = FIX[state] ?? [];
   const go = async () => { await session.show(view); if (place) session.moveTo(place); };
   return (
     <Stack id="remote-problem" data={{ remote: state }}>
       <Message tone="warning"><Words>{say(`why.${state}`, { repository: visible(repository ?? '') })}</Words></Message>
-      {later}{from}
+      {later}
+      {repository && <Words quiet small>{say('tried', { repository: visible(repository), time: time(remote.at) })}</Words>}
       {view && <Button id="fix-remote" onPress={go}>{say(`fix.${fix}`)}</Button>}
     </Stack>
   );
@@ -167,14 +167,20 @@ function Untried() {
   return <Message id="untried" tone="info">{say('untried')}</Message>;
 }
 
+/** The way to what this person may decide; nothing when nothing is known to wait for them. */
+export function SeeDecisions() {
+  const { session } = useInterface();
+  const { remote, say } = useRemote();
+  return heldIn(remote).mine.length > 0 && <Row><Button id="see-decisions" primary onPress={() => session.show('approvals')}>{say('see-decisions')}</Button></Row>;
+}
+
 /** On Home, before anything else: what this person may decide. Nothing is there when nothing is known to wait for them. */
 export function WaitsForYou() {
-  const { session } = useInterface();
   const { remote, say, what } = useRemote();
   const { mine } = heldIn(remote);
   if (mine.length === 0) return null;
   const items = mine.map((item) => ({ key: item.id, content: <Words>{say('held', { what: what(item), name: visible(item.name) })}</Words> }));
-  return <Section id="waits-for-you" lead calls title={say('decisions.yours')}><List items={items} /><Untried /><RemoteFrom /><Button id="see-decisions" primary onPress={() => session.show('approvals')}>{say('see-decisions')}</Button></Section>;
+  return <Section id="waits-for-you" lead calls title={say('decisions.yours')}><List items={items} /><Untried /><RemoteFrom /><SeeDecisions /></Section>;
 }
 
 /** The decisions of the project as the platform has them. `children` are the ways to its pages. */
