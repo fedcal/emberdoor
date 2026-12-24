@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "foundry-risk",
+  "displayName": "Foundry Risk",
+  "version": "0.3.4",
+  "description": "Risks, obligations and continuity of the whole business, as records with an owner and a date a check can read.",
+  "author": {
+    "name": "Federico Calò",
+    "url": "https://federicocalo.dev"
+  },
+  "homepage": "https://fedcal.github.io/foundry",
+  "repository": "https://github.com/fedcal/foundry",
+  "license": "Apache-2.0",
+  "keywords": [
+    "claude-code",
+    "foundry",
+    "risk",
+    "obligations",
+    "continuity",
+    "register"
+  ],
+  "metadata": {
+    "foundry.vertical": "risk",
+    "foundry.contracts": "v1",
+    "foundry": {
+      "status": "incubating"
+    }
+  },
+  "dependencies": [
+    {
+      "name": "foundry-core",
+      "version": "^0.3.0"
+    }
+  ],
+  "defaultEnabled": false
+}
