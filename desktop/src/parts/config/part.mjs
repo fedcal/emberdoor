@@ -25,11 +25,11 @@ function actions(kit) {
     moveEarlier: (name, index) => { setList(name, (list) => list.with(index - 1, list[index]).with(index, list[index - 1]), `${name}.${index - 1}.name`); say('config.moved', { number: index }); },
     save() {
       const sent = draft();
-      return kit.act('config.save', { ...emptyConfig(), ...sent }, ({ errors }) => {
+      return kit.act('config.save', { ...emptyConfig(), ...sent }, ({ errors, kept }) => {
         const good = errors.length === 0;
         // What was typed while it was being saved is still to be saved.
         change({ errors, saved: good ? 'saved' : kit.get().saved, unsaved: !good || draft() !== sent });
-        if (good) say('config.saved');
+        if (good) say(kept ? 'config.saved.kept' : 'config.saved');
         else moveTo('config-errors');
       });
     },

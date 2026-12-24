@@ -4,20 +4,25 @@
  * the same tests (test/unit/data-store.test.mjs):
  *
  *   read(collection, id?)            -> { state: 'absent' | 'found' | 'damaged', content }
- *   write(collection, id, content)   whole or not at all; what was damaged is kept aside
+ *   write(collection, id, content, { keep })   whole or not at all. What was there stays beside it when it
+ *                                    was damaged, or when `keep` asks for it
  *   remove(collection, id?)
  *   list(collection)                 -> the documents that can be read
  *   subscribe(listener)              -> a function that stops it; the listener gets { collection, id }
  *
  * The format is handled here, once for every store. A document is `{ format, id, value }`. An older one is
- * brought forward step by step; one from a newer app is never read, changed or replaced.
+ * brought forward step by step; one from a newer app is never read, changed or replaced. Whenever the old one
+ * could not be read whole, or had an older form, saving leaves a copy of it beside the new one.
  */
 export class NewerFormat extends Error {}
 
 const formatOf = (content) => (Number.isInteger(content?.format) ? content.format : 1);
 
-/** `migrations[n]` makes a document of format n + 1 out of one of format n. */
-export function createRecords(store, { collection, format, migrations = {} }) {
+/**
+ * `migrations[n]` makes a document of format n + 1 out of one of format n. `isWhole(value)` is false when
+ * saving would lose something of the value that is there.
+ */
+export function createRecords(store, { collection, format, migrations = {}, isWhole = () => true }) {
   /** `{ state: 'absent' | 'found' | 'damaged' | 'newer', value, migrated }` */
   async function load(id) {
     const { state, content } = await store.read(collection, id);
@@ -33,9 +38,13 @@ export function createRecords(store, { collection, format, migrations = {} }) {
     }
   }
 
+  /** `{ kept }`: whether a copy of the old document was left beside the new one. */
   async function save(id, value) {
-    if ((await load(id)).state === 'newer') throw new NewerFormat(collection);
-    await store.write(collection, id, { format, id: id ?? null, value });
+    const old = await load(id);
+    if (old.state === 'newer') throw new NewerFormat(collection);
+    const kept = old.state === 'damaged' || old.migrated || (old.state === 'found' && !isWhole(old.value));
+    await store.write(collection, id, { format, id: id ?? null, value }, { keep: kept });
+    return { kept };
   }
 
   return { load, save };

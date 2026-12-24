@@ -4,11 +4,14 @@
  * have a folder, where the name of a file says nothing about the project it is for.
  */
 import { createHash, randomUUID } from 'node:crypto';
-import { readdir, readFile, rename, unlink } from 'node:fs/promises';
+import { copyFile, readdir, readFile, rename, unlink } from 'node:fs/promises';
 import path from 'node:path';
 import { writeJson } from './files.mjs';
 
 const missing = (error) => error.code === 'ENOENT';
+
+/** A copy, so that there is a document at every moment. One that may not be read can still be moved. */
+const leaveBeside = (file, kept) => copyFile(file, kept).catch(() => rename(file, kept));
 
 export function createJsonStore(directory) {
   const listeners = new Set();
@@ -29,9 +32,9 @@ export function createJsonStore(directory) {
 
   return {
     read: (collection, id) => readDocument(fileOf(collection, id)),
-    async write(collection, id, content) {
+    async write(collection, id, content, { keep = false } = {}) {
       const file = fileOf(collection, id);
-      if ((await readDocument(file)).state === 'damaged') await rename(file, `${file}.${randomUUID()}.unreadable`);
+      if (keep || (await readDocument(file)).state === 'damaged') await leaveBeside(file, `${file}.${randomUUID()}.kept`);
       await writeJson(file, content);
       tell({ collection, id });
     },

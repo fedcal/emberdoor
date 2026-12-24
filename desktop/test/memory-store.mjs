@@ -10,9 +10,9 @@ export function createMemoryStore() {
   return {
     store: {
       read: async (collection, id) => read(keyOf(collection, id)),
-      async write(collection, id, content) {
+      async write(collection, id, content, { keep = false } = {}) {
         const key = keyOf(collection, id);
-        if (read(key).state === 'damaged') aside.push(kept.get(key));
+        if (keep || read(key).state === 'damaged') aside.push(kept.get(key));
         kept.set(key, JSON.stringify(content));
         tell({ collection, id });
       },

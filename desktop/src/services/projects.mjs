@@ -10,28 +10,41 @@ import { createRecords } from './records.mjs';
 
 const STATES = { absent: 'new', damaged: 'unreadable', newer: 'newer' };
 
+const isObject = (value) => typeof value === 'object' && value !== null;
+/** Whether `stored` has something that `read` has no place for. */
+const losesFrom = (stored, read) => isObject(stored) && Object.entries(stored).some(([key, value]) => !isObject(read) || !Object.hasOwn(read, key) || losesFrom(value, read[key]));
+
+/** Whether this version understands all of a saved configuration. */
+function isWhole(stored) {
+  const { value } = validateConfig(stored);
+  return value !== null && !losesFrom(stored, value);
+}
+
 export function createProjects(store) {
   const records = createRecords(store, {
-    collection: 'projects', format: 2,
+    collection: 'projects', format: 2, isWhole,
     // Format 1 was `{ project, config }`, with fixed environments and a credential written as one text.
     migrations: { 1: ({ project, config }) => ({ id: project, value: migrateConfig(config) }) },
   });
 
-  /** `{ state: 'new' | 'saved' | 'migrated' | 'unreadable' | 'newer', config }`. Nothing is hidden and nothing is written. */
+  /**
+   * `{ state: 'new' | 'saved' | 'more' | 'migrated' | 'unreadable' | 'newer', config }`. Nothing is hidden and nothing is
+   * written. `more` has something this version does not know.
+   */
   async function load(project) {
     const { state, value, migrated } = await records.load(project);
     if (state !== 'found') return { state: STATES[state], config: emptyConfig() };
     if (migrated) return { state: 'migrated', config: withoutWrong(value) };
     const { value: config } = validateConfig(value);
-    return config ? { state: 'saved', config } : { state: 'unreadable', config: withoutWrong(value) };
+    return config ? { state: isWhole(value) ? 'saved' : 'more', config } : { state: 'unreadable', config: withoutWrong(value) };
   }
 
-  /** `{ errors }`, empty when saved. It throws `NewerFormat` when the file is from a newer app: then nothing was touched. */
+  /** `{ errors, kept }`: no errors when saved, `kept` when the old one stays beside it. It throws `NewerFormat` when the file is from a newer app: then nothing was touched. */
   async function save(project, input) {
     const { value, errors } = validateConfig(input);
     if (!value) return { errors };
-    await records.save(project, value);
-    return { errors: [] };
+    const { kept } = await records.save(project, value);
+    return { errors: [], kept };
   }
 
   return { load, save };

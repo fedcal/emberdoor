@@ -134,6 +134,7 @@ function Form() {
       <Words quiet>{t('config.guard')}</Words>
       {state.unsaved && <Message tone="info">{t('config.unsaved')}</Message>}
       {state.saved === 'unreadable' && <Message tone="warning">{t('config.unreadable')}</Message>}
+      {state.saved === 'more' && <Message tone="warning">{t('config.more')}</Message>}
       {state.saved === 'migrated' && <Message tone="info">{t('config.migrated')}</Message>}
       {state.errors.length > 0 && <ErrorSummary />}
       <Stack id="config" role="form" labelledBy="title">
