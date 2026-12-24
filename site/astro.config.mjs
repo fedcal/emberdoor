@@ -1,6 +1,7 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
+import { waiting } from '../brand/source/press.mjs';
 
 // Published to GitHub Pages as a project site. To move to a custom domain,
 // put the hostname in site/public/CNAME and set `site` to it with base '/'.
@@ -122,6 +123,8 @@ export default defineConfig({
               translations: { it: 'Rilasci' },
               items: [{ slug: 'project/changelog' }, { slug: 'project/releasing' }],
             },
+            // A draft is not built, and a link to it would stop the build.
+            ...(waiting().length === 0 ? [{ slug: 'project/press' }] : []),
             { slug: 'project/faq' },
           ],
         },

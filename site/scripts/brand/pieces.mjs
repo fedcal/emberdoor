@@ -1,10 +1,12 @@
 // The files with words, and the whole list. `named: true` marks what changes when the app's name changes.
 import { APP, COPPER as C, FONT, FRAMEWORK, SLATE as S } from '../../../brand/source/brand.mjs';
+import { sheet } from '../../../brand/source/press.mjs';
 import { GITHUB_MAX_BYTES, LINKEDIN_MAX_BYTES } from '../../../brand/source/sizes.mjs';
 import { appTile, document, frameworkTile, oneInk, place, THEME } from './art.mjs';
 import * as cards from './cards.mjs';
 import { icon, icons, image } from './icons.mjs';
 import { animated, animatedPage } from './motion.mjs';
+import { html } from './sheet.mjs';
 import { block } from './text.mjs';
 
 /** Logos: three layouts, four colourings, for the app and for the framework. */
@@ -24,6 +26,16 @@ const logos = (f) => ['app', 'framework'].flatMap((who) => ['orizzontale', 'vert
   const more = { back: ['su-scuro', 'bianco'].includes(c[0]) ? 'dark' : 'light', named: who === 'app' && layout !== 'simbolo' }; const g = who === 'app' ? 'Logo dell’app' : 'Logo del framework';
   return [image(g, `logo/${who}/${layout}-${c[0]}.svg`, label, w, h, svg, more), image(g, `logo/${who}/${layout}-${c[0]}.png`, label, w * 2, h * 2, svg, more)];
 })));
+
+/** The app's name with its line under it, for the first time it is met. */
+const lined = (f) => (APP.under ? ['it', 'en'] : []).flatMap((lang) => COLOURS.flatMap(([colour, theme, ink]) => {
+  const words = theme === 'dark' ? THEME.dark.text : ink; const soft = theme ? THEME[theme].muted : ink; const x = 312; const size = 108; const small = 46; const top = 62;
+  const symbol = theme ? appTile(`r${lang}${colour.length}`, theme) : `<g transform="translate(16 16) scale(1.35) translate(-16 -16)">${oneInk('app', ink)}</g>`;
+  const name = block(f, { text: APP.name, x, y: top, size, weight: 650, fill: words }); const line = block(f, { text: APP.under[lang], x: x + 4, y: name.bottom + 42, size: small, weight: 500, fill: soft });
+  const w = Math.ceil(x + Math.max(name.box.w, line.box.w + 4) + 4); const svg = document(w, 256, place(symbol, 0, 0, 256) + name.svg + line.svg, `${APP.name}, ${APP.under[lang]}`);
+  const more = { back: ['su-scuro', 'bianco'].includes(colour) ? 'dark' : 'light', named: true }; const label = `Logo dell’app con la riga sotto il nome, ${lang === 'it' ? 'in italiano' : 'in inglese'}, ${colour.replace('-', ' ')}`;
+  return [image('Logo dell’app', `logo/app/con-riga-${colour}.${lang}.svg`, label, w, 256, svg, more), image('Logo dell’app', `logo/app/con-riga-${colour}.${lang}.png`, label, w * 2, 512, svg, more)];
+}));
 
 const pic = (group, path, purpose, c, more = {}) => image(group, path, purpose, c.w * (more.scale ?? 1), c.h * (more.scale ?? 1), document(c.w, c.h, c.under + c.words), { card: c, ...more });
 const social = (f) => { const g = 'Immagini social'; return [
@@ -52,4 +64,7 @@ function video(f) {
     text('video/logo-animato.html', 'Logo animato in una pagina, con il tasto per rivederlo', animatedPage(moving), { svg: moving }),
   ];
 }
-export const pieces = (f) => [...icons(), ...video(f), ...logos(f), ...social(f)];
+const press = (facts) => [['it', 'scheda-stampa.it.html', 'Scheda per la stampa e regole dei loghi, in italiano'], ['en', 'press-sheet.en.html', 'La stessa scheda, in inglese']]
+  .map(([lang, file, purpose]) => text(`press/${file}`, purpose, html(sheet(lang, facts), lang), { group: 'Stampa', named: true }));
+/** @param facts the figures of the press sheet, from `readFacts` */
+export const pieces = (f, facts) => [...icons(), ...video(f), ...logos(f), ...lined(f), ...social(f), ...press(facts)];

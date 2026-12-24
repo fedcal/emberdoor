@@ -5,21 +5,25 @@
 export { PALETTE, BRAND as COPPER, NEUTRAL as SLATE } from '../../desktop/src/ui/palette.mjs';
 
 export const APP = Object.freeze({
-  /** Provisional: the maintainer is choosing another name, in English. This line is the only place to change it. */
-  name: 'Foundry Desktop',
+  /** Chosen by the maintainer on 2026-12-24. For the kit and the press sheet this line is the only place to change it. */
+  name: 'Emberdoor',
+  /** The line under the name: { it: '…', en: '…' }. `null` while the maintainer decides it: nothing that prints it is made. */
+  under: null,
   /** Reverse-DNS identifier. It names the Linux icon files and does not change with the name. */
   id: 'dev.federicocalo.foundry',
+  /** Address of the page of the preview, once it can be downloaded. */
+  download: null,
 });
 
 export const FRAMEWORK = Object.freeze({ name: 'Foundry' });
 export const LINKS = Object.freeze({ code: 'github.com/fedcal/foundry', site: 'fedcal.github.io/foundry' });
 export const FONT = Object.freeze({ family: 'Sora', file: 'fonts/Sora.ttf', licence: 'fonts/Sora-OFL.txt', videoName: 'Sora-Regular_SemiBold' });
 
-/** Words on the images. `{app}` becomes the name of the app. */
+/** Words on the images. `{app}` and `{framework}` become the two names. */
 export const WORDS = Object.freeze({
   it: {
     promise: 'Regole applicate, non suggerite.',
-    what: 'Foundry: framework open source e app desktop. Prima versione.',
+    what: '{framework}: framework open source e app desktop. Prima versione.',
     problem: 'Mai push forzati.',
     problemWhy: 'L’hai scritto nelle istruzioni del tuo agente. Resta un consiglio: può ignorarlo.',
     limits: 'Che cosa non fa ancora',
@@ -31,7 +35,7 @@ export const WORDS = Object.freeze({
   },
   en: {
     promise: 'Rules applied, not suggested.',
-    what: 'Foundry: an open source framework and a desktop app. First version.',
+    what: '{framework}: an open source framework and a desktop app. First version.',
     problem: 'Never force-push.',
     problemWhy: 'You wrote it in your agent’s instructions. It is still advice: the agent can ignore it.',
     limits: 'What it does not do yet',

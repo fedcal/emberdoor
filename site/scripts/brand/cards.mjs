@@ -7,7 +7,7 @@ import { block } from './text.mjs';
 const T = THEME.dark;
 const HEAD = 650;
 const BODY = 450;
-const say = (text) => text.replaceAll('{app}', APP.name);
+const say = (text) => text.replaceAll('{app}', APP.name).replaceAll('{framework}', FRAMEWORK.name);
 const card = (w, h, margin, under, blocks) => ({ w, h, margin, under, words: blocks.map((b) => b.svg).join(''), boxes: blocks.map((b) => b.box) });
 /** The framework's mark and its name, as a small signature. */
 const signature = (f, x, y, size) => { const s = size * 0.62; const cap = f.capHeight(s, HEAD);
@@ -17,7 +17,7 @@ const signature = (f, x, y, size) => { const s = size * 0.62; const cap = f.capH
 function portrait(f, words, w, h, { head, sub, size, margin, floor, foot, id, echoes = 3 }) {
   const max = w - margin * 2; const sig = signature(f, margin, margin, 76 * (w / 1080));
   const title = block(f, { text: words.promise, x: margin, y: margin + 150 * (w / 1080), size: head, weight: HEAD, max, leading: 1.1, balance: true, fill: T.text });
-  const what = block(f, { text: words.what, x: margin, y: title.bottom + head * 0.62, size: sub, weight: BODY, max, leading: 1.34, fill: T.muted });
+  const what = block(f, { text: say(words.what), x: margin, y: title.bottom + head * 0.62, size: sub, weight: BODY, max, leading: 1.34, fill: T.muted });
   const last = foot ? [block(f, { text: foot, x: margin, y: h - margin - f.capHeight(sub, BODY), size: sub, weight: BODY, fill: C[300] })] : [];
   const under = room(`${id}r`, w, h, { x: w / 2, y: floor - size * 0.25 }) + scene(`${id}s`, { cx: w / 2, floor, size, echoes, step: 1.2 }) + sig.tile;
   return card(w, h, margin, under, [sig.name, title, what, ...last]);
@@ -26,7 +26,7 @@ function portrait(f, words, w, h, { head, sub, size, margin, floor, foot, id, ec
 function wide(f, words, w, h, { id, margin, head, sub, size, foot = LINKS.code, text = words.promise, what = words.what }) {
   const max = w * 0.56 - margin; const sig = signature(f, margin, margin, head * 0.74);
   const title = block(f, { text, x: margin, y: margin + head * 1.75, size: head, weight: HEAD, max, leading: 1.1, balance: true, fill: T.text });
-  const more = block(f, { text: what, x: margin, y: title.bottom + head * 0.55, size: sub, weight: BODY, max, leading: 1.36, fill: T.muted });
+  const more = block(f, { text: say(what), x: margin, y: title.bottom + head * 0.55, size: sub, weight: BODY, max, leading: 1.36, fill: T.muted });
   const last = block(f, { text: foot, x: margin, y: h - margin - f.capHeight(sub, BODY), size: sub, weight: BODY, fill: C[300] });
   const cx = w * 0.785; const floor = h * 0.5 + size * 0.36;
   return card(w, h, margin, room(`${id}r`, w, h, { x: cx, y: h * 0.5 }) + scene(`${id}s`, { cx, floor, size, echoes: 3, step: 1.23 }) + sig.tile, [sig.name, title, more, last]);
@@ -81,7 +81,8 @@ export function closing(f, lang) {
 /** Transparent: only the plate and the words. The picture behind is the film, so the plate is nearly solid. */
 export function lowerThird(f, lang) {
   const w = 1080; const h = 140; const name = block(f, { text: say(WORDS[lang].lowerThird), x: 190, y: 31, size: 38, weight: HEAD, fill: T.text });
-  const sub = block(f, { text: WORDS[lang].lowerThirdSub, x: 190, y: 82, size: 30, weight: 500, fill: C[300] }); const wide_ = Math.max(name.box.x + name.box.w, sub.box.x + sub.box.w) + 44 - 60;
+  const line = APP.under?.[lang]; const under_ = line ? `${line[0].toUpperCase()}${line.slice(1)}. ` : '';
+  const sub = block(f, { text: under_ + WORDS[lang].lowerThirdSub, x: 190, y: 82, size: 30, weight: 500, fill: C[300] }); const wide_ = Math.max(name.box.x + name.box.w, sub.box.x + sub.box.w) + 44 - 60;
   const under = `<rect x="60" y="8" width="${wide_}" height="116" rx="26" fill="${S[900]}" fill-opacity=".96"/><rect x="61" y="9" width="${wide_ - 2}" height="114" rx="25" fill="none" stroke="${S[400]}" stroke-opacity=".6" stroke-width="2"/>${place(appTile('lt', 'dark'), 82, 26, 80)}`;
   return { ...card(w, h, 60, under, [name, sub]), clear: true, marginY: 0 };
 }
