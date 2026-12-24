@@ -138,7 +138,7 @@ No key is specific to this plugin. It follows `enforcement`, `protectedPaths`, `
 
 ## What it ships
 
-Thirteen governance templates in `templates/` (counted from the directory: ten top-level files and three under `ISSUE_TEMPLATE/`), used by `bootstrap-oss`:
+Thirteen governance templates in `templates/` (counted from the directory: ten top-level files and three under `ISSUE_TEMPLATE/`, plus `labels.json`), used by `bootstrap-oss`:
 
 | File | Purpose |
 |---|---|
@@ -156,7 +156,7 @@ Thirteen governance templates in `templates/` (counted from the directory: ten t
 | `ISSUE_TEMPLATE/feature_request.yml` | structured proposal intake |
 | `ISSUE_TEMPLATE/config.yml` | issue chooser configuration |
 
-`templates/labels.json` is the label taxonomy that `triage-inbox` and the `foundry-pmo:github-setup` skill both apply, so the two plugins agree on what a label means. <!-- count-exempt -->
+`templates/labels.json` is the label taxonomy that `triage-inbox` starts from. The `foundry-pmo:github-setup` skill ships its own, different `labels.json` (for example `type:feat` where this one has `type:feature`). Pick one before you use both on the same repository.
 
 ## Limits
 

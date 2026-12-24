@@ -1,12 +1,12 @@
 ---
 title: foundry-dev
-description: Architecture, domain modelling, protocols, data, security, identity, UX and accessibility, Angular and Spring Boot.
+description: Architecture, domain modelling, protocols, data, security, identity, UX and accessibility, Angular, Spring Boot and Python.
 sidebar:
   order: 3
 last_reviewed: "2026-12-08"
 ---
 
-`foundry-dev` is for engineers who make or review design decisions and then implement them: component boundaries, API contracts, schema changes, authentication, threat models, Angular and Spring Boot code. It ships 19 agents and 19 skills. It assumes Angular on the frontend and Spring Boot 3 with PostgreSQL on the backend; the architecture, security, identity and API agents, the palette and the visual styles carry no stack assumption.
+`foundry-dev` is for engineers who make or review design decisions and then implement them: component boundaries, API contracts, schema changes, authentication, threat models, and Angular, Spring Boot and Python code. It ships 19 agents and 19 skills. Its implementation agents cover Angular, Spring Boot 3, FastAPI and general Python, and its database work assumes PostgreSQL. The architecture, security, identity and API agents, the palette and the visual styles carry no stack assumption.
 
 ## Enable it
 
@@ -200,6 +200,21 @@ The skill forks into `appsec-reviewer` (`context: fork`) with the tools `Read Gr
 
 Output: `.foundry/blackboard/w4/appsec-reviewer.json`, validated against `review.v1`, `verdict: block` when a confirmed finding warrants it. The reply carries only the path, verdict, counts by severity and the refutation rate. Without `--base` the diff is `HEAD~1`, stated in `summary`. The default ASVS level is 2 (`--asvs 1|2|3`).
 
+## Measured checks
+
+These checker scripts back the design and accessibility skills. They need Node 22 or later and no packages. Paths are relative to the plugin directory. Each exits `0` when clean, `1` when it found something and `2` when it could not measure, so a CI job must treat `2` as a failure.
+
+| Script | What it checks |
+|---|---|
+| `skills/design-tokens/scripts/check-token-contrast.mjs` | the WCAG 2.2 contrast of every pair in the manifest, per theme; `--complete` also fails a theme that lacks a colour token |
+| `skills/design-palette/scripts/check-palette.mjs` | contrast, the distance between state colours in typical and three simulated colour visions, and a cue other than colour for each state (`--manifest` is the input) |
+| `skills/apply-visual-style/scripts/check-glass.mjs` | text on a translucent surface over the darkest and lightest background it can meet |
+| `skills/audit-accessibility/scripts/static-scan.mjs` | candidates for three defects (a click handler on a non-control, a positive `tabindex`, a removed focus outline) in HTML, JSX, TSX, Vue, Svelte, Astro, Angular and stylesheets; it does not see `addEventListener` |
+
+A limit below the default needs a record of who decided it: a name, a past date and a reason of at least three words. In a manifest the record is `loweredBy`; for `check-glass.mjs --min` below 4.5 it is `--lowered-by 'person, YYYY-MM-DD, reason'`. Every run prints the record, and without it the run exits `2`. The palette separation default, 0.08, is Foundry's own number, not a standard.
+
+`/foundry-dev:design-palette` shows options with their numbers and writes files only after you choose one. `/foundry-dev:apply-visual-style` offers a plain option next to the style and waits for your choice.
+
 ## Hooks
 
 <!-- gen:hooks:start -->
@@ -238,5 +253,5 @@ and a stale pinned version number is worse than no number because it is confiden
 - `audit-accessibility` runs an automated pass first; automation cannot decide most WCAG criteria. The manual checklist needs a human or a browser session.
 - `design-palette` and `apply-visual-style` read tokens and stylesheets, not the rendered page. The colour-vision check is a model, and its result for tritan vision is an approximation. The only visual style with a recipe is glassmorphism.
 - `supply-chain-guardian` needs an SBOM generator and a vulnerability source in the environment. It names their absence instead of guessing.
-- On a codebase with neither Angular nor Spring, the Angular and Spring agents lose most of their value.
+- There is no implementation agent for other stacks: outside Angular, Spring and Python, only the stack-neutral agents and skills apply.
 - `security-review` and `threat-model` are defensive: they produce weakness classes, detections and mitigations, never exploit code.

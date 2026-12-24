@@ -1,9 +1,9 @@
 ---
 title: Il progetto Foundry
-description: Che cosa è Foundry, per chi è e per chi no, i tredici dipartimenti che esistono oggi e uno stato onesto con cifre datate 2026-12-08.
+description: Che cosa è Foundry, per chi è e per chi no, i tredici dipartimenti che esistono oggi e uno stato onesto con cifre datate 2026-12-24.
 sidebar:
   order: 1
-last_reviewed: "2026-12-08"
+last_reviewed: "2026-12-24"
 ---
 
 import status from '../../../../data/project-status.json';
@@ -27,18 +27,18 @@ L'elenco viene dal [README](https://github.com/fedcal/foundry/blob/main/README.m
 
 ## Che cosa esiste oggi
 
-Sono distribuiti tredici plugin, ciascuno un dipartimento con i propri agenti e le proprie skill. Ogni plugin dipende dal kernel, `foundry-core`, che contiene i gate, i contratti tra agenti e la memoria governata. Conteggio del 2026-12-08, dalla radice del repository:
+Sono distribuiti tredici plugin, ciascuno un dipartimento con i propri agenti e le proprie skill. Ogni plugin dipende dal kernel, `foundry-core`, che contiene i gate, i contratti tra agenti e la memoria governata. Conteggio del 2026-12-24, dalla radice del repository:
 
 ```bash
 ls plugins | wc -l                # 13
 ls -d plugins/*/agents/* | wc -l  # 81
-ls -d plugins/*/skills/* | wc -l  # 84
+ls -d plugins/*/skills/* | wc -l  # 86
 ```
 
 | Plugin | Dipartimento | Agenti | Skill |
 |---|---|---|---|
 | `foundry-core` | Kernel: memoria governata, contratti, gate, orchestrazione | 4 | 8 |
-| `foundry-dev` | Ingegneria: architettura, revisione di sicurezza, Angular, Spring Boot, database, API | 19 | 17 |
+| `foundry-dev` | Ingegneria: architettura, revisione di sicurezza, Angular, Spring Boot, database, API | 19 | 19 |
 | `foundry-quality` | Qualità: strategia di test, test di contratto e end-to-end, prestazioni, osservabilità, SRE | 6 | 5 |
 | `foundry-research` | Ricerca e documentazione: ricerca di dominio, scouting tecnico, ingegneria della documentazione | 5 | 5 |
 | `foundry-ai` | Ingegneria dell'IA: retrieval, valutazione, prompt, progettazione di agenti | 4 | 4 |
@@ -55,7 +55,7 @@ La tabella conta i file per directory; la pagina di ogni plugin sotto [Plugin](/
 
 ## Stato
 
-Le cifre seguenti sono del 2026-12-08.
+Le cifre seguenti sono del 2026-12-24.
 
 | Fatto | Stato | Fonte |
 |---|---|---|

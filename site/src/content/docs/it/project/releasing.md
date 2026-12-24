@@ -3,7 +3,7 @@ title: Processo di release
 description: "Come una release arriva agli utenti: bump in lockstep, gate, tag di release e per plugin, release GitHub, installazione di prova, directory Anthropic."
 sidebar:
   order: 5
-last_reviewed: "2026-12-08"
+last_reviewed: "2026-12-24"
 ---
 
 Questa pagina è per i maintainer. La procedura passo per passo e normativa è il runbook
@@ -123,11 +123,12 @@ sincronizzazione dell'account. Che cosa dice la documentazione ufficiale (consul
 **Foundry oggi non è elencato nella directory di Anthropic.** Non è stato inviato nulla. Ciò che si sa
 sulla possibilità di farlo:
 
-- `claude plugin validate plugins/foundry-core --strict` fallisce per un solo avviso: *«bin: claude.ai
-  refuses a plugin with files in its bin/ folder, though Claude Code loads it. To publish there, move
-  the files to another folder and run them by path.»* `foundry-core` distribuisce lì la sua CLI
-  (`bin/foundry.mjs`). Claude Code non ne risente; la directory sì. Spostarla è una decisione sul
-  comando `foundry` nel `PATH` e non è stata presa. Nessun altro plugin ha una directory `bin/`.
+- `claude plugin validate plugins/foundry-core --strict` passa su Claude Code 2.1.358 (eseguito il
+  2026-12-24), con un solo avviso dei controlli della directory, l'icona mancante, e una nota su `bin/`:
+  *«Claude Code loads plugins with files in bin/, but claude.ai refuses them. To publish there, move the
+  files elsewhere and run them by path.»* `foundry-core` distribuisce lì la sua CLI (`bin/foundry.mjs`).
+  Claude Code non ne risente; la directory sì. Spostarla è una decisione sul comando `foundry` nel `PATH`
+  e non è stata presa. Nessun altro plugin ha una directory `bin/`.
 - Quali componenti si caricano fuori da Claude Code è una domanda a cui questo progetto **non ha
   risposto**. La [tabella ufficiale del supporto dei componenti](https://claude.com/docs/plugins/platform-support#compare-component-support-by-app)
   li elenca per app; non è stata confrontata con gli hook, il server MCP e i workflow di Foundry, che

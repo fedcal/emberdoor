@@ -3,7 +3,7 @@ title: Memoria
 description: "I quattro livelli, lo schema di un fatto, deduplicazione e catene di supersedes, scadenza invece di cancellazione e cosa accade se l'indice supera il budget."
 sidebar:
   order: 2
-last_reviewed: "2026-12-08"
+last_reviewed: "2026-12-24"
 ---
 
 Un agente capace che dimentica la decisione della settimana scorsa non è un collega. La memoria di
@@ -35,6 +35,8 @@ Un fatto è un file markdown il cui frontmatter porta i metadati e il cui corpo 
 
 ```markdown
 ---
+schema: fact.v1
+producedBy: foundry
 id: fact-0004
 type: decision
 scope: project
@@ -71,11 +73,10 @@ contenere letteralmente una riga `**Why:**` — `foundry doctor` cerca esattamen
 fallisce se manca — e per convenzione una riga `**How to apply:**`, così che una decisione
 registrata cambi il comportamento invece di limitarsi a esistere.
 
-:::note[Lo schema fact.v1 non è il formato del file]
-Lo schema `fact.v1` richiede `schema` e `producedBy`, che `memory_write` non scrive nel frontmatter.
-Descrive un fatto come **artefatto del blackboard**, non il file sotto `.foundry/memory/facts/`.
-Validare un file di fatto contro `fact.v1` segnala due proprietà obbligatorie mancanti, ed è il
-comportamento atteso.
+:::note[I fatti vengono validati in scrittura]
+`memory_write` scrive `schema` e `producedBy` nel frontmatter e valida frontmatter e corpo contro
+`fact.v1` prima di scrivere. Un titolo oltre 80 caratteri o un corpo oltre 900 viene rifiutato. Il
+file è markdown, quindi `foundry validate`, che legge JSON, non può controllarlo.
 :::
 
 ## Perché viene caricato solo l'indice
@@ -96,7 +97,7 @@ essere decine di migliaia di token su disco e un paio di migliaia nell'indice; l
 a ogni sessione, ogni giorno, per tutta la vita del progetto.
 
 Funziona solo se nessuno lo aggira. Un agente che legge `.foundry/memory/facts/` con lo strumento
-Read carica tutto e annulla il progetto — per questo ogni asset del kernel lo dice esplicitamente e
+Read carica tutto e annulla il design — per questo ogni asset del kernel lo dice esplicitamente e
 la descrizione dello strumento MCP lo ripete.
 
 ### Come funziona il punteggio di recupero
@@ -112,7 +113,7 @@ migliaia di fatti.
 | Il tipo del fatto è `decision` o `constraint` | × 1,2 |
 | Confidenza `high` / `medium` / `low` | × 1,15 / × 1,0 / × 0,8 |
 
-Il confronto è per sottostringa: un termine corrisponde se titolo, tag o corpo (in minuscolo) lo contengono, quindi `auth` trova anche `authentication`. I termini di due caratteri o meno vengono scartati e l'alfabeto dei termini è `a-z`, `0-9`, `à-ÿ`, `_`, `.` e `-`. Il limite di default è 8 fatti con punteggio minimo 1 (`memoryRetrieval.maxFacts` e `memoryRetrieval.minScore` in `.foundry/config.json`). L'hook `UserPromptSubmit` è più severo e ignora `memoryRetrieval.minScore`: prende al massimo 5 fatti (o `maxFacts` se minore) con punteggio 3 o superiore, dove il 3 è fisso in `hooks/prompt-context.mjs`.
+Il confronto è per sottostringa: un termine corrisponde se titolo, tag o corpo (in minuscolo) lo contengono, quindi `auth` trova anche `authentication`. I termini di due caratteri o meno vengono scartati e l'alfabeto dei termini è `a-z`, `0-9`, `à-ÿ`, `_`, `.` e `-`. Il limite di default è 8 fatti con punteggio minimo 1 (`memoryRetrieval.maxFacts` e `memoryRetrieval.minScore` in `.foundry/config.json`). L'hook `UserPromptSubmit` è più severo: prende al massimo 5 fatti (o `maxFacts` se minore) con punteggio pari almeno a `memoryRetrieval.promptMinScore` (default 3). Non legge `minScore`.
 
 La conseguenza va detta chiaramente: **i sinonimi non corrispondono**. Una domanda sul "nostro
 archivio dati" non trova un fatto intitolato "PostgreSQL 16 …" se nessuna di quelle parole è nel
@@ -138,7 +139,7 @@ Un fatto è **superato** quando il suo id compare nel campo `supersedes` di un a
 superati spariscono dall'indice e dai risultati di ricerca, ma il file resta su disco e in git,
 così la catena dalla decisione corrente a quella che ha sostituito resta leggibile nel repository.
 
-Due limiti di questo progetto, detti insieme a esso:
+Due limiti di questa soluzione, detti insieme a essa:
 
 - La catena si risolve per presenza, non per profondità. Se fact-0009 supera fact-0004, che aveva
   superato fact-0002, i tre file restano tutti e solo fact-0009 è attivo.
@@ -170,6 +171,9 @@ Prune candidates (nothing is deleted automatically):
 Retire a fact by setting `expires`, not by deleting it: the history of a decision is part of its value.
 ```
 
+Quando servono, il report contiene anche una sezione `duplicate titles` e una che elenca i fatti
+rimasti fuori dal budget dell'indice.
+
 Imposta `expires` quando registri un fatto che ha già un orizzonte: una dipendenza fissata in attesa
 di aggiornamento, un workaround per un bug che verrà corretto, un obiettivo di performance valido
 per un trimestre. Un fatto che scade da solo non diventa mai l'affermazione stantia che nessuno osa
@@ -200,9 +204,7 @@ Tre cose da sapere sul limite:
 
 - `foundry doctor` fallisce quando qualcosa è stato scartato: un indice fuori budget è un errore
   visibile, non un troncamento silenzioso.
-- La nota di omissione viene aggiunta dopo il controllo di budget, quindi il file finito può
-  superare il budget di qualche token. Il limite controlla la crescita; non è un tetto rigido sul
-  file.
+- Il budget è misurato sul file finito, intestazione e nota di omissione comprese.
 - Alzare il budget è quasi sempre la soluzione sbagliata. Consolidare sei fatti stretti in uno
   ampio costa un'ora una volta sola; un indice più grande costa token a ogni sessione, per sempre.
 
