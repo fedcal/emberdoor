@@ -17,14 +17,21 @@ function read(file) {
   return { finished: !Number.isNaN(total('tests')), tests: total('tests') || 0, pass: total('pass') || 0, fail: total('fail') || 0, skipped: total('skipped') || 0, failed };
 }
 
-const sums = { control: { pass: 0, fail: 0, skipped: 0 }, wine: { pass: 0, fail: 0, skipped: 0 } };
+function emulatorDied(file) {
+  try { return readFileSync(file, 'utf8').includes('rosetta error'); } catch { return false; }
+}
+
+const sums ={ control: { pass: 0, fail: 0, skipped: 0 }, wine: { pass: 0, fail: 0, skipped: 0 } };
 const only = [];
 const unfinished = [];
 for (const name of readdirSync(control).filter((f) => f.endsWith('.tap')).sort()) {
   const a = read(path.join(control, name));
   const b = read(path.join(wine, name));
   for (const [key, seen] of [['control', a], ['wine', b]]) for (const n of ['pass', 'fail', 'skipped']) sums[key][n] += seen[n];
-  if (!b.finished || !a.finished) unfinished.push(`${name}${a.finished ? ' under Wine' : ' in the control'}`);
+  // The emulator under Wine can die before a test is run: the runner then calls the whole file failed.
+  const died = b.failed.some((t) => t.endsWith('.test.mjs')) && emulatorDied(path.join(wine, name.replace('.tap', '.err')));
+  if (!b.finished || !a.finished || died) unfinished.push(`${name}${a.finished ? ' under Wine' : ' in the control'}`);
+  if (died) continue;
   only.push(...b.failed.filter((t) => !a.failed.includes(t)).map((t) => `${name.replace('.tap', '')}: ${t}`));
 }
 
