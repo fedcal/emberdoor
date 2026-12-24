@@ -51,7 +51,12 @@ unit_tests() {
   for file in test/unit/*.test.mjs; do
     name=$(basename "$file" .test.mjs)
     timeout 180 node --test --test-reporter=tap "$file" < /dev/null > "$control/$name.tap" 2>&1
-    (cd "$copy/desktop" && timeout -k 10 240 wine /opt/node-win/node.exe --test --test-reporter=tap "$file" < /dev/null > "$under/$name.tap" 2> "$under/$name.err")
+    # Under an emulator, Wine sometimes dies with no word of the test: a file that did not finish is run once more.
+    for attempt in first second; do
+      (cd "$copy/desktop" && timeout -k 10 240 wine /opt/node-win/node.exe --test --test-reporter=tap "$file" < /dev/null > "$under/$name.tap" 2> "$under/$name.err")
+      grep -q '^# tests' "$under/$name.tap" && break
+      echo "$name did not finish under Wine, $attempt time: $(grep -m 1 'rosetta error' "$under/$name.err")"
+    done
     echo "ran $name"
   done
   wineserver -k 2> /dev/null
@@ -61,7 +66,35 @@ unit_tests() {
 probes() {
   local dir; dir=$(mktemp -d)
   cp scripts/windows/probe.mjs "$dir/"
-  (cd "$dir" && timeout -k 10 120 wine /opt/node-win/node.exe probe.mjs < /dev/null) || return 2
+  local code
+  # To a file: Node for Windows under Wine cannot open a pipe as its output.
+  (cd "$dir" && timeout -k 10 120 wine /opt/node-win/node.exe probe.mjs < /dev/null > said.txt 2>&1); code=$?
+  cat "$dir/said.txt"
+  [ "$code" -eq 0 ] || return 2
+}
+
+# The same Electron as Microsoft Windows would get, with a page of one line and none of our code: what it does under
+# Wine is Wine's doing, and the emulator's.
+bare_electron() {
+  local dir zip code
+  dir=$(mktemp -d)
+  zip=$(find "$HOME/.cache/electron" -name 'electron-v*-win32-x64.zip' 2> /dev/null | head -1)
+  [ -n "$zip" ] || { echo 'the downloaded Electron is not here'; return 2; }
+  mkdir "$dir/electron" "$dir/app"
+  unzip -q "$zip" -d "$dir/electron" || return 2
+  printf '{"name":"bare","main":"main.js"}\n' > "$dir/app/package.json"
+  cat > "$dir/app/main.js" << 'JS'
+const { app, BrowserWindow } = require('electron');
+app.whenReady().then(async () => {
+  const window = new BrowserWindow({ show: false, webPreferences: { sandbox: true } });
+  await window.loadURL('data:text/html,<h1>bare</h1>');
+  app.exit(0);
+});
+JS
+  (cd "$dir/electron" && timeout -k 10 200 wine ./electron.exe "Z:${dir//\//\\}\\app" < /dev/null > "$PROOF/bare-electron.txt" 2>&1); code=$?
+  wineserver -k 2> /dev/null
+  echo "Electron without our code ended with exit $code (0: it showed its page). The last lines it wrote:"
+  grep -v '^ALSA' "$PROOF/bare-electron.txt" | tail -n 8
 }
 
 # Runs inside the virtual display. It never adds a switch beyond the app's own --self-check: the app refuses others.
@@ -87,6 +120,9 @@ see_the_app() {
   import -window root "$PROOF/window.png" && echo "picture of the virtual display: window.png"
   echo 'started without arguments, it wrote at the end:'; tail -n 25 "$PROOF/start.txt"
   wineserver -k 2> /dev/null; wait "$pid" 2> /dev/null
+  echo "folders in the person's roaming data after the starts:"
+  /bin/ls "${WINEPREFIX:-$HOME/.wine}"/drive_c/users/*/AppData/Roaming
+  bare_electron
   # Only the app's own self-check says that the page was shown. Anything else did not measure the app.
   [ "$code" -eq 0 ] && return 0
   return 2
@@ -102,7 +138,8 @@ wine_runs() {
   timeout 120 wine /opt/node-win/node.exe -p 'process.version + " " + process.platform + " " + require("os").release()' < /dev/null > "$PROOF/wine-node.txt" 2>&1
 }
 if wine_runs; then WINE_RUNS=1; else WINE_RUNS=; fi
-echo "$(wine --version), on $(uname -m). Node for Windows under it: ${WINE_RUNS:+runs, }${WINE_RUNS:-does NOT run: }$(tail -n 3 "$PROOF/wine-node.txt" "$PROOF/wineboot.log" 2> /dev/null | grep -v '^==>' | grep . | tail -n 3 | tr -d '\r')"
+if [ -n "$WINE_RUNS" ]; then said="runs: $(tail -n 1 "$PROOF/wine-node.txt" | tr -d '\r')"; else said='does NOT run'; fi
+echo "$(wine --version), on $(uname -m). Node for Windows under it $said"
 # Gives a step its result when Wine does not run.
 under_wine() { if [ -n "$WINE_RUNS" ]; then "$@"; else echo 'Wine does not run here:'; cat "$PROOF/wineboot.log"; return 2; fi; }
 

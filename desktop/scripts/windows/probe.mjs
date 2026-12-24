@@ -22,6 +22,11 @@ await say('rename over a file that is open', async () => {
   const held = await open(at('a'), 'r');
   try { await writeFile(at('b'), 'new'); await rename(at('b'), at('a')); return `done, now ${await readFile(at('a'), 'utf8')}`; } finally { await held.close(); }
 });
+await say('40 renames at once onto one file', async () => {
+  const done = await Promise.allSettled(Array.from({ length: 40 }, async (_, i) => { await writeFile(at(`c${i}`), String(i)); await rename(at(`c${i}`), at('a')); }));
+  const refused = done.filter((d) => d.status === 'rejected').map((d) => d.reason.code);
+  return `${refused.length} refused ${[...new Set(refused)].join(' ')}`;
+});
 await say('a file with another case', async () => `found, ${await readFile(at('A'), 'utf8')}`);
 await say('realpath of another case', async () => path.basename(await realpath(at('A'))));
 await say('a file link', async () => { await symlink(at('a'), at('link'), 'file'); return await realpath(at('link')) === await realpath(at('a')) ? 'followed' : 'made, not followed'; });
