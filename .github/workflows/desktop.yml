@@ -45,10 +45,12 @@ jobs:
           cache-dependency-path: desktop/package-lock.json
       - name: Install the locked dependencies without running their install scripts
         run: npm ci --ignore-scripts
-      - name: Licences match the recorded list, and nothing ships as a runtime dependency
+      - name: Licences match the recorded list, and nothing ships as a runtime dependency (builds the window to know what is inside)
         run: npm run licences
-      - name: Unit tests
-        run: npm test
+      - name: No dependency with a known vulnerability of high severity
+        run: npm run vulnerabilities
+      - name: Unit tests, with a coverage threshold for the core and the services
+        run: npm run test:coverage
       - name: Fetch the Electron binary (checked against the checksums in the locked package)
         run: node node_modules/electron/install.js
       - name: Give Chromium's sandbox helper the owner and mode it needs (Linux)
@@ -58,10 +60,10 @@ jobs:
         run: |
           sudo chown root:root node_modules/electron/dist/chrome-sandbox
           sudo chmod 4755 node_modules/electron/dist/chrome-sandbox
-      - name: End-to-end test of the unpackaged app (Linux, virtual display)
+      - name: End-to-end test of the unpackaged app, with keyboard and contrast (Linux, virtual display)
         if: runner.os == 'Linux'
         run: xvfb-run --auto-servernum npm run test:e2e
-      - name: End-to-end test of the unpackaged app (macOS and Windows)
+      - name: End-to-end test of the unpackaged app, with keyboard and contrast (macOS and Windows)
         if: runner.os != 'Linux'
         run: npm run test:e2e
       - name: Build the unsigned package and set its fuses
@@ -71,10 +73,10 @@ jobs:
         run: |
           sudo chown root:root out/*/chrome-sandbox
           sudo chmod 4755 out/*/chrome-sandbox
-      - name: Start the packaged app and check its hardening (Linux, virtual display)
+      - name: Start the packaged app and check its hardening, size and start-up time (Linux, virtual display)
         if: runner.os == 'Linux'
         run: xvfb-run --auto-servernum node scripts/check-package.mjs
-      - name: Start the packaged app and check its hardening (macOS and Windows)
+      - name: Start the packaged app and check its hardening, size and start-up time (macOS and Windows)
         if: runner.os != 'Linux'
         run: node scripts/check-package.mjs
       - name: Use the built app, screen by screen (Linux, virtual display)

@@ -107,6 +107,8 @@ for (const [name, create] of Object.entries(STORES)) {
       assert.equal(await raw('things', 'a'), '{"old":7}');
       await plant('things', 'b', '{"format":2,"value":[1]}');
       assert.deepEqual((await records.load('b')).value, { list: [1] });
+      const failing = createRecords(store, { collection: 'things', format: 2, migrations: { 1: () => { throw new Error('no'); } } });
+      assert.deepEqual(await failing.load('a'), { state: 'damaged', value: null, migrated: false });
     });
 
     test('a document from a newer app is not read, and saving leaves it as it is', async () => {
