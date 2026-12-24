@@ -17,6 +17,7 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
+import { SUPPORTED_AI_AGENT } from './runtime-fixture.mjs';
 import { STATE_DIRS } from '../lib/names.mjs';
 import { NEW_STATE_DIR, stateBase, stateBases, stateFiles } from '../lib/state-folders.mjs';
 import {
@@ -429,7 +430,8 @@ describe('the plugins that carry their own copy of the lookup', () => {
 /* ------------------------------------------------------------------ helpers */
 
 function run(file, root, args, input) {
-  const env = { ...process.env, HOME: root, USERPROFILE: root };
+  // The version a session would give: without it a strict project stops before the rule under test.
+  const env = { ...process.env, HOME: root, USERPROFILE: root, AI_AGENT: SUPPORTED_AI_AGENT };
   for (const k of Object.keys(env)) if (/_PROJECT_DIR$|_PROFILES_DIR$|^CLAUDECODE$/.test(k)) delete env[k];
   return spawnSync(process.execPath, [file, ...args], { cwd: root, env, encoding: 'utf8', input });
 }

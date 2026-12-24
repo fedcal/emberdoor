@@ -160,7 +160,8 @@ jobs:
         run: |
           set -euo pipefail
           fail=0
-          for dir in plugins/*/; do
+          # The marketplace lists what is shipped: plugins/ also holds pointers at former names.
+          for dir in $(jq -r '.plugins[].source' .claude-plugin/marketplace.json); do
             echo "--- ${dir}"
             claude plugin validate "$dir" --strict || fail=1
           done

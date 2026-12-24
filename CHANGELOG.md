@@ -53,6 +53,20 @@ lockstep: one release number, one tag `vX.Y.Z`.
 - A how-to page, "Give a site a direction before the code", in English and Italian.
 - A tutorial for people who are not designers, "From 'I want a site' to a checked page", in English and
   Italian. A test runs its example files and compares each output it prints.
+
+### Changed
+
+- `apply-visual-style` answers a named effect only. "Something modern" now starts with `design-direction`.
+  `design-tokens`, `ux-review` and `ux-architect` name the new owners.
+- `design-direction`, `design-palette`, `design-typography`, `check-rendered-page` and `check-claim-sources` name
+  the step that comes next. The line length limit is written in `design-typography` only; `ux-review` gave
+  another figure.
+- `npm run refresh:tests` prints the name, the place and the error of each test that failed.
+
+## [0.3.5] — 2026-12-24
+
+### Added
+
 - A **Contributors** page in English and Italian, generated from `scripts/data/contributors.json`, the
   one list meant for both the site and the desktop app. `scripts/contributors.mjs` proposes additions from
   GitHub's public data, writes only with `--apply` and leaves out whoever asked. The site footer and the
@@ -179,12 +193,6 @@ Fixes from the independent review of M100, before release:
   kept. Both fields are `null` until the first CI run is merged.
 - ROADMAP: M100's box "each blocking gate has a benign corpus" is unticked. The corpus covers the
   guard-bash rules only, and `emberdoor gates corpus` now says so.
-- `apply-visual-style` answers a named effect only. "Something modern" now starts with `design-direction`.
-  `design-tokens`, `ux-review` and `ux-architect` name the new owners.
-- `design-direction`, `design-palette`, `design-typography`, `check-rendered-page` and `check-claim-sources` name
-  the step that comes next. The line length limit is written in `design-typography` only; `ux-review` gave
-  another figure.
-- `npm run refresh:tests` prints the name, the place and the error of each test that failed.
 - **The model registry resolves `opus` and `best` to Claude Opus 5.6 and `sonnet` to Claude Sonnet 5.6**
   (Claude Code 2.1.354 and later), with the providers and plans that still get an older model. Opus 5.5
   and Sonnet 5.5 are now `legacy`. Mythos 5 and 5.1 are listed, and the replacements for Opus 4.5 and
