@@ -16,6 +16,8 @@ export const ZIP_MB = 9;
 export const SUPPLIED = Object.freeze({ contact: undefined, biography: undefined, photo: undefined, screens: undefined });
 export const waiting = () => Object.keys(SUPPLIED).filter((k) => SUPPLIED[k] === undefined);
 
+/** The app cannot run the checks of this version of the plugin, nor of the ones before. */
+const APP_NEEDS_MORE_THAN = '0.3.4';
 const CODE = `https://${LINKS.code}`;
 const SITE = `https://${LINKS.site}`;
 const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(', ');
@@ -28,18 +30,20 @@ export const SMALLEST = Object.freeze({ icon: 16, symbol: 32, horizontal: 32, ve
 export const DESCRIPTIONS = Object.freeze({
   en: {
     line: '{framework} is an open source framework for Claude Code: some rules are checks that run when the agent acts, not sentences in a file.',
-    short: '{framework} is an open source framework for Claude Code. Some rules become checks that run before or after the agent acts: they deny destructive commands they recognise and block secrets in known formats. They are not a sandbox. {app}, its desktop app, is a first version. Free.',
-    long: 'Writing “never force-push” in the instructions of a coding agent is advice, not a rule. {framework} is an open source framework for Claude Code in which some rules are checks that run before or after the agent acts. It denies destructive commands it recognises, blocks secrets in formats it knows, refuses an answer that claims in English that the tests pass when no test, build or lint run succeeded in that turn, and validates the handoffs between agents. {app}, its desktop app, is a first version: it opens a project, shows what is installed and keeps the configuration on the computer. It does not run agents, and its approvals are a demo with invented data. The checks are not a sandbox and do not see everything. Whether {framework} improves a project has not been measured. Free under Apache-2.0, made by one person with AI help, not affiliated with Anthropic.',
+    short: '{framework} is an open source framework for Claude Code. Some rules become checks that run before or after the agent acts: they deny destructive commands they recognise and block secrets in known formats. Not a sandbox. {app}, its desktop app, is a first version, {state}. Free.',
+    long: 'Writing “never force-push” in the instructions of a coding agent is advice, not a rule. {framework} is an open source framework for Claude Code in which some rules are checks that run before or after the agent acts. It denies destructive commands it recognises, blocks secrets in formats it knows, refuses an answer that claims in English that the tests pass when no test, build or lint run succeeded in that turn, and validates the handoffs between agents. {app}, its desktop app, is a first version, {state}: it opens a project, shows what is installed and keeps the configuration locally. It does not run agents, and its approvals are a demo with invented data. The checks are not a sandbox and do not see everything. Whether {framework} improves a project has not been measured. Free under Apache-2.0, made by one person with AI help, not affiliated with Anthropic.',
   },
   it: {
     line: '{framework} è un framework open source per Claude Code: alcune regole sono controlli che girano quando l’agente agisce, non frasi in un file.',
-    short: '{framework} è un framework open source per Claude Code. Alcune regole diventano controlli che girano prima o dopo l’azione dell’agente: negano comandi distruttivi che riconoscono e bloccano segreti in formati noti. Non sono una sandbox. {app}, la sua app desktop, è una prima versione. Gratis.',
-    long: 'Scrivere «mai push forzati» nelle istruzioni di un agente che programma è un consiglio, non una regola. {framework} è un framework open source per Claude Code in cui alcune regole sono controlli che girano prima o dopo l’azione dell’agente. Nega i comandi distruttivi che riconosce, blocca i segreti nei formati che conosce, rifiuta la risposta che dichiara in inglese che i test passano se in quel turno nessun test, build o lint è riuscito, e controlla i passaggi di consegne tra agenti. {app}, la sua app per computer, è una prima versione: apre un progetto, mostra che cosa è installato e tiene la configurazione sul computer. Non avvia agenti, e le approvazioni sono una demo con dati inventati. I controlli non sono una sandbox e non vedono tutto. Non è stato misurato se {framework} migliora un progetto. Gratis (Apache-2.0), fatto da una persona con l’aiuto dell’IA, indipendente da Anthropic.',
+    short: '{framework} è un framework open source per Claude Code. Alcune regole diventano controlli che girano prima o dopo l’azione dell’agente: negano comandi distruttivi che riconoscono e bloccano segreti in formati noti. Non sono una sandbox. {app}, la sua app desktop, è una prima versione, {state}. Gratis.',
+    long: 'Scrivere «mai push forzati» nelle istruzioni di un agente è un consiglio, non una regola. {framework} è un framework open source per Claude Code in cui alcune regole sono controlli che girano prima o dopo l’azione dell’agente. Nega i comandi distruttivi che riconosce, blocca i segreti nei formati che conosce, rifiuta la risposta che dichiara in inglese che i test passano se in quel turno nessun test, build o lint è riuscito, e controlla i passaggi di consegne tra agenti. {app}, la sua app desktop, è una prima versione, {state}: apre un progetto, mostra che cosa è installato e tiene la configurazione sul computer. Non avvia agenti, e le approvazioni sono una demo con dati inventati. I controlli non sono una sandbox e non vedono tutto. Non è stato misurato se {framework} migliora un progetto. Gratis (Apache-2.0), fatto da una persona con l’aiuto dell’IA, indipendente da Anthropic.',
   },
 });
 
-/** Puts the two names in a text. */
-export const named = (s) => s.replaceAll('{app}', APP.name).replaceAll('{framework}', FRAMEWORK.name);
+/** Whether the app can be downloaded, in the descriptions. */
+const STATE = { en: APP.download ? 'for Linux' : 'not yet downloadable', it: APP.download ? 'per Linux' : 'non ancora scaricabile' };
+/** Puts the two names, and the state of the app, in a text. */
+export const named = (s, lang) => s.replaceAll('{app}', APP.name).replaceAll('{framework}', FRAMEWORK.name).replaceAll('{state}', STATE[lang]);
 const day = (lang, iso) => new Date(`${iso}T00:00:00Z`).toLocaleDateString(lang === 'it' ? 'it-IT' : 'en-GB', { timeZone: 'UTC', day: 'numeric', month: 'long', year: 'numeric' }).replaceAll(' ', '\u00a0');
 const src = (file) => `[\`${file}\`](${CODE}/blob/main/${file})`;
 const COLOURS = [[COPPER[500], 'copper'], [COPPER[400], 'ball'], [COPPER[300], 'accent'], [SLATE[900], 'dark'], [SLATE[50], 'light']];
@@ -56,14 +60,14 @@ const TEXT = {
     facts: ['Facts', 'Each figure is read from the repository when this page is made.', ['Fact', 'Value', 'Date', 'Source'], [
       ['Latest version of the framework', `${f.version}, before 1.0`, d(f.released), src('CHANGELOG.md')],
       ['Licence', 'Apache-2.0', d(f.released), src('LICENSE')],
-      ['Plugins', `${f.plugins}`, d(f.released), src('.claude-plugin/marketplace.json')],
-      ['Checks on what the agent does', `${f.gates}`, d(f.released), `[list of the checks](${SITE}/en/reference/gates/)`],
+      ['Plugins', `${f.plugins}`, d(f.pluginsOn), src('.claude-plugin/marketplace.json')],
+      ['Checks on what the agent does', `${f.gates}`, d(f.gatesOn), `[list of the checks](${SITE}/en/reference/gates/)`],
       ['Automatic tests', `${f.tests.passed} passed, ${f.tests.failed} failed, on ${f.tests.platform}`, d(f.tests.date), src('site/scripts/data/test-count.json')],
       ['Works with', 'Claude Code only', d(REVIEWED), src('README.md')],
       ['Desktop app', APP.download ? `First preview, for Linux: [page of the preview](${APP.download}). Mac later.` : 'First version. No package to download yet: Linux is planned first, Mac later. So far it has been tried only on a Mac.', d(REVIEWED), src('desktop/README.md')],
     ], `The tests show that the checks do what they are written for, not that projects turn out better.`],
     does: ['What it does, and what it does not do', `**${FRAMEWORK.name}, the framework**, does this today:`, ['denies the destructive commands it recognises, such as a force push;', 'blocks the writing of secrets in the formats it knows;', 'refuses an answer that claims, in English, that the tests pass, if no test, build or lint run succeeded in that turn;', 'validates the format of the handoffs between agents.'],
-      `**${APP.name}, the desktop app**, opens a project, shows what is installed, keeps the configuration on the computer and runs the checks of ${FRAMEWORK.name}, if the project uses a plugin newer than 0.3.4.`, 'What they do **not** do:', ['the app does not run agents and does not release anything; the approvals are a demo with invented data;', 'the framework does not turn the text of your `CLAUDE.md` into rules;', `the checks are not a sandbox and do not see everything: [the limits are written down](${SITE}/en/start/limits/);`, 'nobody has measured yet whether they improve the result of a project.']],
+      `**${APP.name}, the desktop app**, opens a project, shows what is installed, keeps the configuration on the computer and runs the checks of ${FRAMEWORK.name}.${f.version === APP_NEEDS_MORE_THAN ? ` The checks need a plugin newer than ${f.version}, the latest one released: they will work from the next version.` : ''}`, 'What they do **not** do:', ['the app does not run agents and does not release anything; the approvals are a demo with invented data;', 'the framework does not turn the text of your `CLAUDE.md` into rules;', `the checks are not a sandbox and do not see everything: [the limits are written down](${SITE}/en/start/limits/);`, 'nobody has measured yet whether they improve the result of a project.']],
     who: ['Who makes it', `Created by [federicocalo.dev](https://federicocalo.dev), with AI help. One person maintains it, and [the project is open to contributors](${SITE}/en/project/contributing/).`, { contact: 'Press contact', biography: 'Short biography', photo: 'Photo' }],
     screens: ['Pictures of the app', 'Every picture shows the real app. The projects and names inside it are examples.'],
     marks: ['The logos', `${APP.name} has a door in the shape of an arch, with a glowing ball on its threshold: the rules, and the person who decides. ${FRAMEWORK.name} has a white F on copper.`, [`Symbol of ${APP.name}, for dark backgrounds`, `Symbol of ${APP.name}, for light backgrounds`, `Symbol of ${FRAMEWORK.name}`]],
@@ -96,14 +100,14 @@ const TEXT = {
     facts: ['I dati', 'Ogni numero è letto dal repository quando la pagina viene generata.', ['Dato', 'Valore', 'Data', 'Fonte'], [
       ['Ultima versione del framework', `${f.version}, prima della 1.0`, d(f.released), src('CHANGELOG.md')],
       ['Licenza', 'Apache-2.0', d(f.released), src('LICENSE')],
-      ['Plugin', `${f.plugins}`, d(f.released), src('.claude-plugin/marketplace.json')],
-      ['Controlli su ciò che fa l’agente', `${f.gates}`, d(f.released), `[elenco dei controlli](${SITE}/it/reference/gates/)`],
+      ['Plugin', `${f.plugins}`, d(f.pluginsOn), src('.claude-plugin/marketplace.json')],
+      ['Controlli su ciò che fa l’agente', `${f.gates}`, d(f.gatesOn), `[elenco dei controlli](${SITE}/it/reference/gates/)`],
       ['Test automatici', `${f.tests.passed} superati, ${f.tests.failed} falliti, su ${f.tests.platform}`, d(f.tests.date), src('site/scripts/data/test-count.json')],
       ['Funziona con', 'solo Claude Code', d(REVIEWED), src('README.md')],
       ['App per computer', APP.download ? `Prima anteprima, per Linux: [pagina dell’anteprima](${APP.download}). Mac più avanti.` : 'Prima versione. Non c’è ancora un pacchetto da scaricare: è previsto prima per Linux, poi per Mac. Finora è stata provata solo su un Mac.', d(REVIEWED), src('desktop/README.md')],
     ], 'I test mostrano che i controlli fanno quello per cui sono scritti, non che i progetti vengano meglio.'],
     does: ['Che cosa fa e che cosa non fa', `**${FRAMEWORK.name}, il framework**, oggi fa questo:`, ['nega i comandi distruttivi che riconosce, come un push forzato;', 'blocca la scrittura di segreti nei formati che conosce;', 'rifiuta la risposta che dichiara, in inglese, che i test passano, se in quel turno nessun test, build o lint è riuscito;', 'controlla il formato dei passaggi di consegne tra agenti.'],
-      `**${APP.name}, l’app per computer**, apre un progetto, mostra che cosa è installato, tiene la configurazione sul computer e lancia i controlli di ${FRAMEWORK.name}, se il progetto usa un plugin più recente della 0.3.4.`, 'Che cosa **non** fanno:', ['l’app non avvia agenti e non rilascia niente; le approvazioni sono una demo con dati inventati;', 'il framework non trasforma il testo del tuo `CLAUDE.md` in regole;', `i controlli non sono una sandbox e non vedono tutto: [i limiti sono scritti](${SITE}/it/start/limits/);`, 'nessuno ha ancora misurato se migliorano il risultato di un progetto.']],
+      `**${APP.name}, l’app per computer**, apre un progetto, mostra che cosa è installato, tiene la configurazione sul computer e lancia i controlli di ${FRAMEWORK.name}.${f.version === APP_NEEDS_MORE_THAN ? ` I controlli chiedono un plugin più recente della ${f.version}, l’ultima uscita: funzioneranno dalla prossima versione.` : ''}`, 'Che cosa **non** fanno:', ['l’app non avvia agenti e non rilascia niente; le approvazioni sono una demo con dati inventati;', 'il framework non trasforma il testo del tuo `CLAUDE.md` in regole;', `i controlli non sono una sandbox e non vedono tutto: [i limiti sono scritti](${SITE}/it/start/limits/);`, 'nessuno ha ancora misurato se migliorano il risultato di un progetto.']],
     who: ['Chi lo fa', `Creato da [federicocalo.dev](https://federicocalo.dev), con l’aiuto dell’IA. Lo mantiene una persona, e [il progetto è aperto a chi vuole contribuire](${SITE}/it/project/contributing/).`, { contact: 'Contatto per la stampa', biography: 'Breve biografia', photo: 'Foto' }],
     screens: ['Immagini dell’app', 'Ogni immagine mostra l’app vera. I progetti e i nomi che si vedono sono esempi.'],
     marks: ['I loghi', `${APP.name} ha una porta ad arco, con una sfera accesa sulla soglia: le regole, e la persona che decide. ${FRAMEWORK.name} ha una F bianca su rame.`, [`Simbolo di ${APP.name}, per fondi scuri`, `Simbolo di ${APP.name}, per fondi chiari`, `Simbolo di ${FRAMEWORK.name}`]],
@@ -132,11 +136,11 @@ const TEXT = {
  * Inline marks in the strings: **strong**, *emphasis*, `code`, [text](address).
  */
 export function sheet(lang, facts) {
-  const t = TEXT[lang](facts, (iso) => day(lang, iso)); const say = DESCRIPTIONS[lang]; const app = named;
+  const t = TEXT[lang](facts, (iso) => day(lang, iso)); const say = DESCRIPTIONS[lang]; const app = (s) => named(s, lang);
   const own = Object.entries(t.who[2]).filter(([k]) => SUPPLIED[k] !== null).map(([k, label]) => `**${label}:** ${SUPPLIED[k]?.[lang] ?? t.todo}`);
   const screens = SUPPLIED.screens === null ? [] : [{ h2: t.screens[0] }, { p: t.screens[1] }, { p: SUPPLIED.screens?.[lang] ?? t.todo }];
   const colours = COLOURS.map(([hex, key]) => [t.colours[2][key][0], `\`${hex}\``, rgb(hex), t.colours[2][key][1]]);
-  return { title: t.title, description: named(t.description), reviewed: REVIEWED, draft: waiting().length > 0, blocks: [
+  return { title: t.title, description: named(t.description, lang), reviewed: REVIEWED, draft: waiting().length > 0, blocks: [
     { p: t.intro },
     { h2: t.say[0] }, { h3: t.say[1] }, { quote: app(say.line) }, { h3: t.say[2] }, { quote: app(say.short) }, { h3: t.say[3] }, { quote: app(say.long) },
     { h2: t.download[0] }, { p: t.download[1] }, { table: [t.download[2], t.download[3].map(([a, b]) => [`\`${a}\``, b])] },

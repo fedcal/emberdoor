@@ -19,11 +19,11 @@ Per chi scrive, parla o fa un video su Foundry. Ogni testo di questa pagina si p
 
 ### In 50 parole
 
-> Foundry è un framework open source per Claude Code. Alcune regole diventano controlli che girano prima o dopo l’azione dell’agente: negano comandi distruttivi che riconoscono e bloccano segreti in formati noti. Non sono una sandbox. Emberdoor, la sua app desktop, è una prima versione. Gratis.
+> Foundry è un framework open source per Claude Code. Alcune regole diventano controlli che girano prima o dopo l’azione dell’agente: negano comandi distruttivi che riconoscono e bloccano segreti in formati noti. Non sono una sandbox. Emberdoor, la sua app desktop, è una prima versione, non ancora scaricabile. Gratis.
 
 ### In 150 parole
 
-> Scrivere «mai push forzati» nelle istruzioni di un agente che programma è un consiglio, non una regola. Foundry è un framework open source per Claude Code in cui alcune regole sono controlli che girano prima o dopo l’azione dell’agente. Nega i comandi distruttivi che riconosce, blocca i segreti nei formati che conosce, rifiuta la risposta che dichiara in inglese che i test passano se in quel turno nessun test, build o lint è riuscito, e controlla i passaggi di consegne tra agenti. Emberdoor, la sua app per computer, è una prima versione: apre un progetto, mostra che cosa è installato e tiene la configurazione sul computer. Non avvia agenti, e le approvazioni sono una demo con dati inventati. I controlli non sono una sandbox e non vedono tutto. Non è stato misurato se Foundry migliora un progetto. Gratis (Apache-2.0), fatto da una persona con l’aiuto dell’IA, indipendente da Anthropic.
+> Scrivere «mai push forzati» nelle istruzioni di un agente è un consiglio, non una regola. Foundry è un framework open source per Claude Code in cui alcune regole sono controlli che girano prima o dopo l’azione dell’agente. Nega i comandi distruttivi che riconosce, blocca i segreti nei formati che conosce, rifiuta la risposta che dichiara in inglese che i test passano se in quel turno nessun test, build o lint è riuscito, e controlla i passaggi di consegne tra agenti. Emberdoor, la sua app desktop, è una prima versione, non ancora scaricabile: apre un progetto, mostra che cosa è installato e tiene la configurazione sul computer. Non avvia agenti, e le approvazioni sono una demo con dati inventati. I controlli non sono una sandbox e non vedono tutto. Non è stato misurato se Foundry migliora un progetto. Gratis (Apache-2.0), fatto da una persona con l’aiuto dell’IA, indipendente da Anthropic.
 
 ## Scarica il kit
 
@@ -48,8 +48,8 @@ Ogni numero è letto dal repository quando la pagina viene generata.
 | --- | --- | --- | --- |
 | Ultima versione del framework | 0.3.4, prima della 1.0 | 18 dicembre 2026 | [`CHANGELOG.md`](https://github.com/fedcal/foundry/blob/main/CHANGELOG.md) |
 | Licenza | Apache-2.0 | 18 dicembre 2026 | [`LICENSE`](https://github.com/fedcal/foundry/blob/main/LICENSE) |
-| Plugin | 13 | 18 dicembre 2026 | [`.claude-plugin/marketplace.json`](https://github.com/fedcal/foundry/blob/main/.claude-plugin/marketplace.json) |
-| Controlli su ciò che fa l’agente | 20 | 18 dicembre 2026 | [elenco dei controlli](/foundry/it/reference/gates/) |
+| Plugin | 13 | 17 dicembre 2026 | [`.claude-plugin/marketplace.json`](https://github.com/fedcal/foundry/blob/main/.claude-plugin/marketplace.json) |
+| Controlli su ciò che fa l’agente | 20 | 17 dicembre 2026 | [elenco dei controlli](/foundry/it/reference/gates/) |
 | Test automatici | 2882 superati, 0 falliti, su macOS | 17 dicembre 2026 | [`site/scripts/data/test-count.json`](https://github.com/fedcal/foundry/blob/main/site/scripts/data/test-count.json) |
 | Funziona con | solo Claude Code | 24 dicembre 2026 | [`README.md`](https://github.com/fedcal/foundry/blob/main/README.md) |
 | App per computer | Prima versione. Non c’è ancora un pacchetto da scaricare: è previsto prima per Linux, poi per Mac. Finora è stata provata solo su un Mac. | 24 dicembre 2026 | [`desktop/README.md`](https://github.com/fedcal/foundry/blob/main/desktop/README.md) |
@@ -65,7 +65,7 @@ I test mostrano che i controlli fanno quello per cui sono scritti, non che i pro
 - rifiuta la risposta che dichiara, in inglese, che i test passano, se in quel turno nessun test, build o lint è riuscito;
 - controlla il formato dei passaggi di consegne tra agenti.
 
-**Emberdoor, l’app per computer**, apre un progetto, mostra che cosa è installato, tiene la configurazione sul computer e lancia i controlli di Foundry, se il progetto usa un plugin più recente della 0.3.4.
+**Emberdoor, l’app per computer**, apre un progetto, mostra che cosa è installato, tiene la configurazione sul computer e lancia i controlli di Foundry. I controlli chiedono un plugin più recente della 0.3.4, l’ultima uscita: funzioneranno dalla prossima versione.
 
 Che cosa **non** fanno:
 

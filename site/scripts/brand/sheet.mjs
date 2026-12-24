@@ -3,6 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { LINKS, SLATE as S, COPPER as C } from '../../../brand/source/brand.mjs';
+import { reviewDate } from '../lib/gen-util.mjs';
 import { appTile, document, frameworkTile } from './art.mjs';
 
 /** Every figure of the sheet. A source that no longer says what is expected stops the generator. */
@@ -12,8 +13,8 @@ export function readFacts(root) {
   const released = need(new RegExp(`^## \\[${version.replaceAll('.', '\\.')}\\] [—-] (\\d{4}-\\d{2}-\\d{2})`, 'm').exec(text('CHANGELOG.md')), `no dated heading for ${version} in CHANGELOG.md`)[1];
   need(/Apache License\s+Version 2\.0/.test(text('LICENSE')), 'LICENSE is no longer Apache-2.0'); need(version.startsWith('0.'), 'the version is past 1.0: rewrite "before 1.0"');
   const plugins = need(JSON.parse(text('.claude-plugin/marketplace.json')).plugins.length, 'no plugin in the marketplace');
-  const gates = need(fs.readdirSync(path.join(root, 'site/src/content/docs/en/reference/gates')).filter((f) => f.endsWith('.md') && f !== 'index.md').length, 'no page of the checks');
-  return { version, released, plugins, gates, tests: JSON.parse(text('site/scripts/data/test-count.json')) };
+  const list = 'site/src/content/docs/en/reference/gates'; const gates = need(fs.readdirSync(path.join(root, list)).filter((f) => f.endsWith('.md') && f !== 'index.md').length, 'no page of the checks');
+  return { version, released, plugins, pluginsOn: reviewDate(['.claude-plugin/marketplace.json']), gates, gatesOn: reviewDate([list]), tests: JSON.parse(text('site/scripts/data/test-count.json')) };
 }
 
 const marks = () => [document(32, 32, appTile('pd', 'dark')), document(32, 32, appTile('pl', 'light')), document(32, 32, frameworkTile())].map((svg) => `data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}`);

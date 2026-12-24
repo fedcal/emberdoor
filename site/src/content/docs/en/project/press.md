@@ -19,11 +19,11 @@ For anyone who writes, talks or makes a video about Foundry. Every text on this 
 
 ### In 50 words
 
-> Foundry is an open source framework for Claude Code. Some rules become checks that run before or after the agent acts: they deny destructive commands they recognise and block secrets in known formats. They are not a sandbox. Emberdoor, its desktop app, is a first version. Free.
+> Foundry is an open source framework for Claude Code. Some rules become checks that run before or after the agent acts: they deny destructive commands they recognise and block secrets in known formats. Not a sandbox. Emberdoor, its desktop app, is a first version, not yet downloadable. Free.
 
 ### In 150 words
 
-> Writing “never force-push” in the instructions of a coding agent is advice, not a rule. Foundry is an open source framework for Claude Code in which some rules are checks that run before or after the agent acts. It denies destructive commands it recognises, blocks secrets in formats it knows, refuses an answer that claims in English that the tests pass when no test, build or lint run succeeded in that turn, and validates the handoffs between agents. Emberdoor, its desktop app, is a first version: it opens a project, shows what is installed and keeps the configuration on the computer. It does not run agents, and its approvals are a demo with invented data. The checks are not a sandbox and do not see everything. Whether Foundry improves a project has not been measured. Free under Apache-2.0, made by one person with AI help, not affiliated with Anthropic.
+> Writing “never force-push” in the instructions of a coding agent is advice, not a rule. Foundry is an open source framework for Claude Code in which some rules are checks that run before or after the agent acts. It denies destructive commands it recognises, blocks secrets in formats it knows, refuses an answer that claims in English that the tests pass when no test, build or lint run succeeded in that turn, and validates the handoffs between agents. Emberdoor, its desktop app, is a first version, not yet downloadable: it opens a project, shows what is installed and keeps the configuration locally. It does not run agents, and its approvals are a demo with invented data. The checks are not a sandbox and do not see everything. Whether Foundry improves a project has not been measured. Free under Apache-2.0, made by one person with AI help, not affiliated with Anthropic.
 
 ## Download the kit
 
@@ -48,8 +48,8 @@ Each figure is read from the repository when this page is made.
 | --- | --- | --- | --- |
 | Latest version of the framework | 0.3.4, before 1.0 | 18 December 2026 | [`CHANGELOG.md`](https://github.com/fedcal/foundry/blob/main/CHANGELOG.md) |
 | Licence | Apache-2.0 | 18 December 2026 | [`LICENSE`](https://github.com/fedcal/foundry/blob/main/LICENSE) |
-| Plugins | 13 | 18 December 2026 | [`.claude-plugin/marketplace.json`](https://github.com/fedcal/foundry/blob/main/.claude-plugin/marketplace.json) |
-| Checks on what the agent does | 20 | 18 December 2026 | [list of the checks](/foundry/en/reference/gates/) |
+| Plugins | 13 | 17 December 2026 | [`.claude-plugin/marketplace.json`](https://github.com/fedcal/foundry/blob/main/.claude-plugin/marketplace.json) |
+| Checks on what the agent does | 20 | 17 December 2026 | [list of the checks](/foundry/en/reference/gates/) |
 | Automatic tests | 2882 passed, 0 failed, on macOS | 17 December 2026 | [`site/scripts/data/test-count.json`](https://github.com/fedcal/foundry/blob/main/site/scripts/data/test-count.json) |
 | Works with | Claude Code only | 24 December 2026 | [`README.md`](https://github.com/fedcal/foundry/blob/main/README.md) |
 | Desktop app | First version. No package to download yet: Linux is planned first, Mac later. So far it has been tried only on a Mac. | 24 December 2026 | [`desktop/README.md`](https://github.com/fedcal/foundry/blob/main/desktop/README.md) |
@@ -65,7 +65,7 @@ The tests show that the checks do what they are written for, not that projects t
 - refuses an answer that claims, in English, that the tests pass, if no test, build or lint run succeeded in that turn;
 - validates the format of the handoffs between agents.
 
-**Emberdoor, the desktop app**, opens a project, shows what is installed, keeps the configuration on the computer and runs the checks of Foundry, if the project uses a plugin newer than 0.3.4.
+**Emberdoor, the desktop app**, opens a project, shows what is installed, keeps the configuration on the computer and runs the checks of Foundry. The checks need a plugin newer than 0.3.4, the latest one released: they will work from the next version.
 
 What they do **not** do:
 

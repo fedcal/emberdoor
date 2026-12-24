@@ -8,20 +8,21 @@ import { DESCRIPTIONS, named, sheet, SUPPLIED, waiting } from '../../brand/sourc
 import { html, markdown, readFacts } from '../scripts/brand/sheet.mjs';
 
 const facts = readFacts(path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..'));
-const made = { version: '0.9.8', released: '2020-02-03', plugins: 777, gates: 888, tests: { passed: 999, failed: 5, date: '2020-02-04', platform: 'Plan 9' } };
-const words = (s) => named(s).trim().split(/\s+/).length;
+const made = { version: '0.9.8', released: '2020-02-03', plugins: 777, pluginsOn: '2020-02-05', gates: 888, gatesOn: '2020-02-06', tests: { passed: 999, failed: 5, date: '2020-02-04', platform: 'Plan 9' } };
+const words = (s, lang) => named(s, lang).trim().split(/\s+/).length;
 
 for (const lang of ['en', 'it']) {
   const page = markdown(sheet(lang, facts), 9);
   test(`${lang}: the descriptions keep their length`, () => {
     const { line, short, long } = DESCRIPTIONS[lang];
-    assert.ok(words(line) <= 25, `line: ${words(line)}`); assert.ok(words(short) >= 40 && words(short) <= 50, `short: ${words(short)}`); assert.ok(words(long) >= 135 && words(long) <= 150, `long: ${words(long)}`);
+    assert.ok(words(line, lang) <= 25, `line: ${words(line, lang)}`); assert.ok(words(short, lang) >= 40 && words(short, lang) <= 50, `short: ${words(short, lang)}`); assert.ok(words(long, lang) >= 135 && words(long, lang) <= 150, `long: ${words(long, lang)}`);
   });
   test(`${lang}: no name is left to fill and no address is invented`, () => {
     for (const text of [page, html(sheet(lang, facts), lang)]) { assert.doesNotMatch(text, /\{\w+\}|undefined|\[object/); assert.doesNotMatch(text, /[\w.]+@[\w-]+\.\w|mailto:/); assert.doesNotMatch(text, /[®™]/); }
   });
   test(`${lang}: every figure follows the repository`, () => {
     const text = markdown(sheet(lang, made), 9); for (const value of ['0.9.8', '2020', '777', '888', '999', 'Plan 9']) assert.ok(text.includes(value), value);
+    const told = /newer than|più recente della/; assert.doesNotMatch(text, told); assert.match(markdown(sheet(lang, { ...made, version: '0.3.4' }), 9), told);
   });
   test(`${lang}: what is missing is visible, and keeps the page a draft`, () => {
     const missing = Object.values(SUPPLIED).filter((v) => v === undefined).length; const mark = lang === 'it' ? 'Da completare' : 'To be supplied';
