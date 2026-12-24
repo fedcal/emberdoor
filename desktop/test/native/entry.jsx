@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { Pressable, Text, View } from 'react-native';
 import { loadScreens } from '../../src/core/part.mjs';
 import { PARTS } from '../../src/parts/index.mjs';
+import { strictTranslator } from '../strict-texts.mjs';
 import { App } from '../../src/ui/app.jsx';
 
 /** A second adapter, with only what React Native has on every platform. */
@@ -18,7 +19,7 @@ const nativePlatform = (ask) => ({
 });
 
 const screens = await loadScreens(PARTS);
-export const draw = (session, ask) => renderToStaticMarkup(<App session={session} platform={nativePlatform(ask)} parts={PARTS} screens={screens} />);
+export const draw = (session, ask) => renderToStaticMarkup(<App session={session} platform={nativePlatform(ask)} parts={PARTS} screens={screens} translate={strictTranslator} />);
 export const drawRaw = (children) => renderToStaticMarkup(createElement(View, null, children));
 export { nativePlatform };
 export const drawWrong = (props) => renderToStaticMarkup(createElement(View, props));

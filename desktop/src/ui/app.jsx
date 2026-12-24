@@ -9,12 +9,12 @@ import { PageFrame } from './frame.jsx';
 import { InterfaceContext } from './platform.mjs';
 import { coloursFor } from './theme.mjs';
 
-export function App({ session, platform, parts, screens }) {
+export function App({ session, platform, parts, screens, translate = translator }) {
   const state = useSyncExternalStore(session.subscribe, session.getState, session.getState);
   const { language, theme } = state.settings;
   const system = useColorScheme();
   const colour = coloursFor({ dark: (theme === 'system' ? system : theme) === 'dark', more: platform.useMoreContrast() });
-  const t = translator(language);
+  const t = translate(language);
   const title = t(`${state.view}.title`);
   const Screen = screens[state.view];
 

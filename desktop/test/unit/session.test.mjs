@@ -5,6 +5,7 @@ import { replaceAt, valueAt } from '../../src/core/at.mjs';
 import { definePart } from '../../src/core/part.mjs';
 import { createSession, isWorking } from '../../src/core/session.mjs';
 import { connect } from '../../src/main/wiring.mjs';
+import { strictTranslator } from '../strict-texts.mjs';
 import { PARTS } from '../../src/parts/index.mjs';
 
 /** A window's logic with scripted answers; `asked` is every question it put. */
@@ -22,6 +23,8 @@ function setup(answers = {}, parts = PARTS) {
     const data = typeof answer === 'function' ? await answer(input) : answer;
     return data?.error ? { ok: false, error: data.error } : { ok: true, data };
   } });
+  // Whatever is said has a text, and everything that the text names.
+  session.subscribe(() => { const { status } = session.getState(); if (status) strictTranslator('it')(status.key, status.values); });
   return { session, asked, heard, state: session.getState };
 }
 

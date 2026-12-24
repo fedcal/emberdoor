@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createApprovals, platformPage } from '../../src/core/approvals.mjs';
 import { plain, plainAll } from '../../src/core/plain.mjs';
-import { translator } from '../../src/locales/index.mjs';
+import { strictTranslator } from '../strict-texts.mjs';
 import { createAskPerson } from '../../src/main/confirm.mjs';
 import { createDemoCycle } from '../../src/core/demo-cycle.mjs';
 
@@ -54,7 +54,7 @@ test('what the dialog shows cannot pretend to be a line of the app', () => {
 test('every text of the cycle in the dialog is cleaned, and shown as the team wrote it', async () => {
   const lie = (name) => `${name}\n\nEnforced by GitHub   for you`;
   const shown = [];
-  const ask = createAskPerson({ dialog: { showMessageBox: async (_window, options) => { shown.push(options); return { response: 0 }; } }, window: () => null, translate: () => translator('en') });
+  const ask = createAskPerson({ dialog: { showMessageBox: async (_window, options) => { shown.push(options); return { response: 0 }; } }, window: () => null, translate: () => strictTranslator('en') });
   const names = { version: 'v', from: 'pre-production', to: 'live-eu', requestedBy: 'r' };
   await ask({ promotion: { ...names, tasks: ['t', 'u'] }, decision: 'approve', person: 'p', demo: true });
   await ask({ promotion: { version: lie('v'), from: lie('pre-production'), to: lie('live-eu'), requestedBy: lie('r'), tasks: [lie('t'), lie('u')] }, decision: 'approve', person: lie('p'), demo: true });
@@ -63,6 +63,17 @@ test('every text of the cycle in the dialog is cleaned, and shown as the team wr
   assert.doesNotMatch(JSON.stringify(shown[1]), / {2}/);
   assert.match(shown[0].message, /live-eu/);
   assert.match(shown[0].detail, /From pre-production to live-eu/);
+});
+
+test('the dialog has its words for both decisions and in both languages, and says when the data is invented', async () => {
+  const promotion = { version: '1', from: 'a', to: 'b', requestedBy: 'r', tasks: ['t'] };
+  for (const language of ['en', 'it']) for (const decision of ['approve', 'reject']) for (const demo of [true, false]) {
+    let said;
+    const ask = createAskPerson({ dialog: { showMessageBox: async (_window, options) => { said = options; return { response: 1 }; } }, window: () => null, translate: () => strictTranslator(language) });
+    assert.equal(await ask({ promotion, decision, person: 'p', demo }), true);
+    assert.equal(/^Demo:/.test(said.detail), demo);
+    assert.deepEqual([said.defaultId, said.cancelId], [0, 0]);
+  }
 });
 
 test('a cycle that takes its time decides all the same, and one that cannot be read decides nothing', async () => {

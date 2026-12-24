@@ -129,6 +129,32 @@ test('the names a team gives to its environments, stages and tests are shown as 
   assert.doesNotMatch(page, /\b(?:environment|stage|evidence|approvals)\.[a-z]/);
 });
 
+test('every state that a page can be in has its words, in both languages', async () => {
+  const drawn = [];
+  const states = [
+    ...['absent', 'unreadable', 'newer'].map((state) => ({ 'delivery.read': { ...readDelivery(null), state } })),
+    { 'delivery.read': { ...ANSWERS['delivery.read'], pages: [], environments: ['development', 'other', 'their-own'].map((role) => ({ id: role, name: role, role, approval: 'ticket', url: '', opens: false })) } },
+    { 'delivery.read': { ...ANSWERS['delivery.read'], environments: [] } },
+    ...['new', 'proposed', 'saved', 'more', 'migrated', 'unreadable', 'newer'].map((state) => ({ 'config.load': { state, config: emptyConfig() } })),
+    ...['passed', 'failed', 'not-measured', 'unreadable'].map((verdict) => ({ 'project.inspect': { claude: found, foundry: found, node: found }, 'project.doctor': { verdict, checks: ['ok', 'fail', 'cnm', 'note'].map((status) => ({ status, label: status, detail: '' })), unparsed: [] } })),
+    { 'project.doctor': { verdict: 'not-run', reason: 'too-old', checks: [], unparsed: [] }, 'project.inspect': { claude: { state: 'absent' }, foundry: { state: 'unknown' }, node: { state: 'old', version: '18.0.0' } } },
+    { 'project.inspect': { claude: { state: 'unknown' }, foundry: { state: 'absent' }, node: { state: 'unknown' } } },
+    { 'project.inspect': { claude: { state: 'found', version: '1.0' }, foundry: { state: 'unknown', reason: 'cannot-ask' }, node: found } },
+    { 'guides.read': null, 'contributors.read': null, 'about.read': null },
+  ];
+  for (const language of ['en', 'it']) for (const more of states) {
+    const answers = { ...ANSWERS, ...more, 'app.state': { ...ANSWERS['app.state'], settings: { language, theme: 'system' } } };
+    const answer = async (command) => ({ ok: true, data: answers[command] });
+    const session = createSession({ ask: answer, parts: PARTS });
+    await session.start();
+    await session.chooseProject();
+    await session.runDoctor();
+    for (const view of [...VIEWS, ...MORE_VIEWS]) { await session.show(view); drawn.push(drawing.draw(session, answer)); }
+  }
+  assert.equal(drawn.length, 2 * states.length * (VIEWS.length + MORE_VIEWS.length));
+  assert.match(drawn.join(), /their-own/);
+});
+
 test('the stand-in is strict', () => {
   for (const props of [{ className: 'x' }, { 'aria-current': 'page' }, { dataSet: {} }, { onClick() {} }, { role: 'paragraph' }, { style: { display: 'grid' } }, { style: { position: 'sticky' } }, { style: { color: 'red' } }, { style: { padding: '1rem' } }, { style: { backgroundColor: 'var(--x)' } }]) {
     assert.throws(() => drawing.drawWrong(props), undefined, JSON.stringify(props));
