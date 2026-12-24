@@ -1,0 +1,229 @@
+{
+  "schema": "pack.v3",
+  "pack": {
+    "id": "node-typescript",
+    "kind": "stack",
+    "name": "Node.js and TypeScript",
+    "scope": "A Node.js project, in JavaScript or TypeScript: how it installs, compiles and publishes, and the defects its own compiler and linter report.",
+    "lastReviewed": null
+  },
+  "boundary": {
+    "never": [
+      "says that code is correct or secure: it reports what these checks can see",
+      "downloads a tool or a package, or changes a file of the project",
+      "turns an item of the reading list into a finding: no tool looked at it"
+    ],
+    "notCovered": [
+      "Known vulnerabilities in the installed packages: the audit command is shown, and it asks a registry, so the pack does not run it",
+      "Frameworks on top of Node.js, such as React, Vue, Angular or NestJS",
+      "Deno and Bun as runtimes",
+      "The CI workflow template and the container image review of milestone M46"
+    ]
+  },
+  "stack": {
+    "detect": [
+      { "kind": "glob", "target": "{package.json,tsconfig.json}" },
+      { "kind": "glob", "target": "*/{package.json,tsconfig.json}" },
+      { "kind": "glob", "target": "*/*/{package.json,tsconfig.json}" }
+    ],
+    "variables": [
+      {
+        "name": "pm",
+        "default": "npm",
+        "when": [
+          { "value": "pnpm", "needs": [{ "kind": "glob", "target": "pnpm-lock.yaml" }] },
+          { "value": "yarn", "needs": [{ "kind": "glob", "target": "yarn.lock" }] },
+          { "value": "bun", "needs": [{ "kind": "glob", "target": "{bun.lock,bun.lockb}" }] }
+        ]
+      }
+    ],
+    "verify": [
+      { "kind": "typecheck", "command": "{pm} run typecheck", "needs": [{ "kind": "json-path", "target": "package.json", "path": "$.scripts.typecheck" }] },
+      { "kind": "lint", "command": "{pm} run lint", "needs": [{ "kind": "json-path", "target": "package.json", "path": "$.scripts.lint" }] },
+      { "kind": "test", "command": "{pm} run test", "needs": [{ "kind": "json-path", "target": "package.json", "path": "$.scripts.test" }] },
+      { "kind": "build", "command": "{pm} run build", "needs": [{ "kind": "json-path", "target": "package.json", "path": "$.scripts.build" }] },
+      { "kind": "audit", "command": "npm audit", "needs": [{ "kind": "glob", "target": "{package-lock.json,npm-shrinkwrap.json}" }] },
+      { "kind": "audit", "command": "pnpm audit", "needs": [{ "kind": "glob", "target": "pnpm-lock.yaml" }] }
+    ],
+    "lifecycle": ["node"],
+    "idioms": "references/node-typescript.md",
+    "checks": [
+      {
+        "id": "lockfile",
+        "title": "Dependencies are declared and no lockfile fixes their versions",
+        "severity": "high",
+        "kind": "script",
+        "target": "scripts/node-typescript/check.mjs",
+        "args": ["lockfile"],
+        "needs": [{ "kind": "glob", "target": "package.json" }],
+        "failureMode": "Two installs of the same commit get different packages, so a build that passed yesterday fails today, or brings in a version nobody tested.",
+        "remedy": "Run the install of the package manager the project uses and commit the lockfile it writes.",
+        "source": { "title": "npm ci, npm CLI 11", "url": "https://docs.npmjs.com/cli/v11/commands/npm-ci", "checkedOn": "2026-12-24" }
+      },
+      {
+        "id": "ci-install",
+        "title": "A CI workflow installs with npm install, which may change the lockfile",
+        "severity": "medium",
+        "kind": "regex",
+        "target": ".github/workflows/*.{yml,yaml}",
+        "pattern": "^(?![ \\t]*#).*\\bnpm (?:install|i)(?: --(?!global\\b)[a-z][a-z-]*(?:=[^ \\n]+)?)*[ \\t]*(?=$|&&|\\|\\||;|[\"'])",
+        "flags": "m",
+        "expect": "absent",
+        "heuristic": true,
+        "needs": [{ "kind": "glob", "target": ".github/workflows/*.{yml,yaml}" }],
+        "failureMode": "When package.json and the lockfile disagree, npm install resolves again instead of failing, so CI tests versions that are not the committed ones.",
+        "remedy": "Use npm ci in CI: it installs the lockfile exactly and stops when it does not match package.json.",
+        "source": { "title": "npm ci, npm CLI 11", "url": "https://docs.npmjs.com/cli/v11/commands/npm-ci", "checkedOn": "2026-12-24" }
+      },
+      {
+        "id": "provenance",
+        "title": "The package is published without proof of where it was built",
+        "severity": "medium",
+        "kind": "script",
+        "target": "scripts/node-typescript/check.mjs",
+        "args": ["provenance"],
+        "needs": [{ "kind": "glob", "target": "package.json" }],
+        "failureMode": "Whoever installs the package cannot check that it comes from this repository, so a version published with a stolen token looks like any other.",
+        "remedy": "Publish from CI with trusted publishing, or with npm publish --provenance, and fill in repository in package.json.",
+        "source": { "title": "Generating provenance statements, npm Docs", "url": "https://docs.npmjs.com/generating-provenance-statements", "checkedOn": "2026-12-24" }
+      },
+      {
+        "id": "strict",
+        "title": "TypeScript runs without strict",
+        "severity": "low",
+        "kind": "script",
+        "target": "scripts/node-typescript/check.mjs",
+        "args": ["strict"],
+        "needs": [{ "kind": "glob", "target": "tsconfig.json" }],
+        "failureMode": "null, undefined and untyped values pass the compiler without a word and fail at run time.",
+        "remedy": "Set \"strict\": true. On a large code base turn its options on one at a time.",
+        "source": { "title": "TSConfig reference: strict", "url": "https://www.typescriptlang.org/tsconfig/strict.html", "checkedOn": "2026-12-24" }
+      },
+      {
+        "id": "module-format",
+        "title": "package.json says ES modules and tsconfig.json emits CommonJS",
+        "severity": "high",
+        "kind": "script",
+        "target": "scripts/node-typescript/check.mjs",
+        "args": ["module"],
+        "needs": [{ "kind": "glob", "target": "tsconfig.json" }],
+        "failureMode": "Node.js reads the emitted .js files as ES modules, meets require or exports, and stops when it loads them.",
+        "remedy": "Set module to node16, node18 or nodenext, which follow package.json, or remove \"type\": \"module\".",
+        "source": { "title": "TypeScript handbook: modules reference", "url": "https://www.typescriptlang.org/docs/handbook/modules/reference.html", "checkedOn": "2026-12-24" }
+      }
+    ],
+    "tools": [
+      {
+        "id": "tsc",
+        "title": "The TypeScript compiler reports an error",
+        "from": "npm-package",
+        "name": "typescript",
+        "bin": "tsc",
+        "args": ["--noEmit", "--pretty", "false", "--listFiles", "--incremental", "--tsBuildInfoFile", "{temp}/tsbuildinfo"],
+        "needs": [{ "kind": "regex", "target": "tsconfig.json", "pattern": "^(?![\\s\\S]*\"files\"\\s*:\\s*\\[\\s*\\])" }],
+        "exit": { "clean": [0], "findings": [1, 2] },
+        "output": {
+          "format": "lines",
+          "pattern": "^(?<file>.+?)\\((?<line>\\d+),\\d+\\): (?<severity>error|warning) (?<code>TS\\d+): (?<message>.+)$",
+          "looked": "^(?!.*[\\\\/]node_modules[\\\\/])(?:[A-Za-z]:)?[\\\\/].+\\.[cm]?[jt]sx?$",
+          "stopped": "^error TS\\d+: ",
+          "severities": [{ "said": "error", "severity": "high" }, { "said": "*", "severity": "medium" }]
+        },
+        "failureMode": "The code does not hold to its own types at this place: the value that arrives at run time is not the one the code expects.",
+        "source": { "title": "TSConfig reference: strict", "url": "https://www.typescriptlang.org/tsconfig/strict.html", "checkedOn": "2026-12-24" }
+      },
+      {
+        "id": "tsc-parts",
+        "title": "The TypeScript compiler reports an error in one of the projects tsconfig.json lists",
+        "from": "npm-package",
+        "name": "typescript",
+        "bin": "tsc",
+        "args": ["--project", "{file}", "--noEmit", "--pretty", "false", "--listFiles", "--incremental", "--tsBuildInfoFile", "{temp}/tsbuildinfo"],
+        "forEach": "tsconfig.{app,node,spec,test,lib,server,worker}.json",
+        "needs": [{ "kind": "regex", "target": "tsconfig.json", "pattern": "\"files\"\\s*:\\s*\\[\\s*\\]" }],
+        "exit": { "clean": [0], "findings": [1, 2] },
+        "output": {
+          "format": "lines",
+          "pattern": "^(?<file>.+?)\\((?<line>\\d+),\\d+\\): (?<severity>error|warning) (?<code>TS\\d+): (?<message>.+)$",
+          "looked": "^(?!.*[\\\\/]node_modules[\\\\/])(?:[A-Za-z]:)?[\\\\/].+\\.[cm]?[jt]sx?$",
+          "stopped": "^error TS\\d+: ",
+          "severities": [{ "said": "error", "severity": "high" }, { "said": "*", "severity": "medium" }]
+        },
+        "failureMode": "The code does not hold to its own types at this place: the value that arrives at run time is not the one the code expects.",
+        "source": { "title": "TSConfig reference: strict", "url": "https://www.typescriptlang.org/tsconfig/strict.html", "checkedOn": "2026-12-24" }
+      },
+      {
+        "id": "eslint",
+        "title": "ESLint reports a problem under the project's own rules",
+        "from": "npm-package",
+        "name": "eslint",
+        "args": ["--format", "json", "--cache", "--cache-location", "{temp}/eslintcache", "."],
+        "needs": [
+          { "kind": "glob", "target": "eslint.config.{js,mjs,cjs,ts,mts,cts}" },
+          { "kind": "glob", "target": ".eslintrc.{js,cjs,json,yml,yaml}" },
+          { "kind": "glob", "target": ".eslintrc" },
+          { "kind": "json-path", "target": "package.json", "path": "$.eslintConfig" }
+        ],
+        "exit": { "clean": [0], "findings": [1] },
+        "output": {
+          "format": "json",
+          "each": "messages",
+          "fields": { "file": "filePath", "line": "line", "code": "ruleId", "message": "message", "severity": "severity" },
+          "severities": [{ "said": "2", "severity": "medium" }, { "said": "1", "severity": "low" }]
+        },
+        "failureMode": "The code breaks a rule this project chose for itself; what goes wrong is what the named rule guards against.",
+        "source": { "title": "ESLint: formatters reference", "url": "https://eslint.org/docs/latest/use/formatters/", "checkedOn": "2026-12-24" }
+      }
+    ],
+    "reading": [
+      {
+        "id": "unhandled-rejection",
+        "title": "A promise nobody waits for and nobody catches",
+        "severity": "high",
+        "look": "Calls that return a promise and are neither awaited, returned nor given a catch: event handlers, timers, forEach with an async function, middleware. The rule no-floating-promises of typescript-eslint finds most of them: when the project has it switched on, read its findings instead.",
+        "failureMode": "An unhandled rejection is raised as an uncaught exception, so one failed request ends the process for every user.",
+        "source": { "title": "Node.js: process, unhandledRejection", "url": "https://nodejs.org/api/process.html", "checkedOn": "2026-12-24" }
+      },
+      {
+        "id": "blocked-event-loop",
+        "title": "Work that blocks every other request",
+        "severity": "high",
+        "look": "In code a server runs per request: functions ending in Sync, JSON.parse or a regular expression over input of any size, loops over a list the caller controls.",
+        "failureMode": "While it runs no other request is answered; with input chosen for the purpose the service stops answering at all.",
+        "source": { "title": "Node.js: do not block the event loop", "url": "https://nodejs.org/en/learn/asynchronous-work/dont-block-the-event-loop", "checkedOn": "2026-12-24" }
+      },
+      {
+        "id": "unchecked-input",
+        "title": "A type is claimed for data from outside, and nothing checks it",
+        "severity": "high",
+        "look": "The words as and any, and a type argument, on JSON.parse, a request body, an environment variable, a fetch response or a database row. A type is removed at compile time, so it checks nothing there.",
+        "failureMode": "Data of another shape passes the compiler and fails, or is stored, far from where it came in.",
+        "source": { "title": "TypeScript handbook: everyday types", "url": "https://www.typescriptlang.org/docs/handbook/2/everyday-types.html", "checkedOn": "2026-12-24" }
+      },
+      {
+        "id": "polluted-prototype",
+        "title": "Keys from a request are written into an object",
+        "severity": "high",
+        "look": "Deep merges, assignments of the form target[key] = value, and set-by-path helpers where the key comes from input.",
+        "failureMode": "A key such as __proto__ changes every object of the process, which can grant a right or switch a check off.",
+        "source": { "title": "Node.js: security best practices", "url": "https://nodejs.org/en/learn/getting-started/security-best-practices", "checkedOn": "2026-12-24" }
+      },
+      {
+        "id": "continues-after-uncaught",
+        "title": "The process goes on after an uncaught exception",
+        "severity": "medium",
+        "look": "A handler for uncaughtException or unhandledRejection that logs and returns, without ending the process.",
+        "failureMode": "The process goes on in a state nobody knows: open transactions, half-written data, leaked connections.",
+        "source": { "title": "Node.js: process, uncaughtException", "url": "https://nodejs.org/api/process.html", "checkedOn": "2026-12-24" }
+      },
+      {
+        "id": "published-files",
+        "title": "The published package holds files nobody meant to publish",
+        "severity": "medium",
+        "look": "Only for a package that is published: files in package.json or an .npmignore, against what npm pack --dry-run lists. Look for .env files, keys, test data and source maps.",
+        "failureMode": "A secret in a published package is public, and stays in every copy after the version is removed.",
+        "source": { "title": "Node.js: security best practices", "url": "https://nodejs.org/en/learn/getting-started/security-best-practices", "checkedOn": "2026-12-24" }
+      }
+    ]
+  }
+}

@@ -262,6 +262,12 @@ const CONFIG_RULES = {
     check: (v) => isPlainObject(v) && Object.keys(v).every((k) => k === 'unsupported') && ['warn', 'block'].includes(v.unsupported),
     expected: 'an object of the form { "unsupported": "warn" } or { "unsupported": "block" }',
   },
+  // M104: the stack packs this project chose. Absent means none: a pack that matches is proposed, never run.
+  stacks: {
+    check: (v) => isPlainObject(v) && Object.keys(v).every((k) => k === 'packs') && Array.isArray(v.packs)
+      && v.packs.every((id) => typeof id === 'string' && /^[a-z0-9][a-z0-9-]*$/.test(id)),
+    expected: 'an object of the form { "packs": ["<pack id>", ...] }',
+  },
 };
 
 /** The top-level settings the kernel owns. A plugin declaration cannot claim one (lib/plugin-config.mjs). */
