@@ -8,7 +8,8 @@ access to Claude. Out of scope: an attacker who already has administrator rights
 ```mermaid
 flowchart LR
   person((Person)) -->|answers| dialog[System dialog]
-  page[Window: sandboxed page] -->|one function, a fixed list| main[Main process]
+  page[Window: sandboxed page] -->|asks: one function, a fixed list| main[Main process]
+  main -->|says: zoom and full screen, nothing else| page
   main --> dialog
   main -->|fixed arguments, no shell| tools[node and claude of the person]
   tools --> project[(Project folder)]
@@ -39,6 +40,7 @@ The project folder is untrusted: it can come from anyone. The page is treated as
 | T15 | Another window with the same page and bridge gives commands | the main process answers its own window only | `wiring.test.mjs` "a message from anywhere else"; e2e "a message from another window is refused" |
 | T16 | The files of the app are read or damaged | on macOS and Linux only the person can read them; on Windows they have the protection of the person's own folder. A damaged file is kept aside, one from a newer app is not touched. **Left over:** a program running as the same person can read and change them | `data-store.test.mjs` |
 | T17 | The app asks the system for more than it needs | on macOS the texts that ask for camera, microphone and Bluetooth are taken out of the package | `check-package.mjs` |
+| T18 | A script in the page uses the size of the window to deceive: full screen, or a zoom that hides something | it can ask only for the eight zooms and for full screen on or off; anything else is refused in the main process. A copy of a system dialog drawn in full screen decides nothing, as in T2. **Left over:** it can look like one | `window.test.mjs` "anything else is refused"; e2e "a value outside the list is refused" |
 
 ## Shown to matter
 

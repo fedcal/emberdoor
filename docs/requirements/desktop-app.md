@@ -18,7 +18,7 @@ The maintainer, 2026-12-24, relayed by the coordinator:
 
 ## Counts
 
-44 requirements. By slice: DA-1 25, DA-2 5, DA-3 4, DA-4 3, DA-5 6, DA-6 1. By priority: 41 `must`, 2 `should`, 1 `could`. Built and tested on macOS arm64: 23; built with a limit that its state names, or written and not run: 8; planned: 13.
+48 requirements. By slice: DA-1 29, DA-2 5, DA-3 4, DA-4 3, DA-5 6, DA-6 1. By priority: 45 `must`, 2 `should`, 1 `could`. Built and tested on macOS arm64: 25; built with a limit that its state names, or written and not run: 10; planned: 13.
 
 ## What is an assumption, and whose
 
@@ -434,3 +434,45 @@ As a person who does not use a terminal, I want to start a project from the app 
 
 - **Given** an empty folder, **when** the person asks to create a project, **then** the app shows what will be written, and writes it only after they accept.
 - **Given** a folder that already has files, **when** the person asks the same, **then** no file is replaced.
+
+### REQ-DESK-045 · The window has a size that suits the screen, and keeps it
+
+Priority: must · Slice: DA-1 · State: built; unplugging a screen is tested with invented screens only
+
+As a person with my own screen, I want the window to open where and how I left it.
+
+- **Given** the first start, **when** the window opens, **then** it is 1280 by 800, and it cannot be made smaller than 960 by 640.
+- **Given** a screen that has less room than that, **when** the window opens, **then** its size and its minimum are the room there is.
+- **Given** a window that was moved, resized, maximised or in full screen, **when** the app starts again, **then** it is as it was.
+- **Given** a place on a screen that is no longer there, **when** the window opens or the screen goes, **then** the window is whole on a screen that is.
+- **Given** a remembered value that is damaged, **when** the app starts, **then** that value is the usual one.
+
+### REQ-DESK-046 · The person chooses how large everything is
+
+Priority: must · Slice: DA-1 · State: built
+
+As a person who reads better with larger or smaller text, I want to set it once.
+
+- **Given** 80, 90, 100, 110, 125, 150, 175 and 200%, **when** the person uses the keys, the wheel with Control, a pinch, the menu or the page, **then** the zoom goes to the next of these.
+- **Given** a keyboard of another country, or the keys of the number pad, **when** plus, minus or zero is pressed with Control, or with Command on macOS, **then** it works the same.
+- **Given** any other value, **when** the page asks for it, **then** the app refuses and nothing changes.
+- **Given** a zoom that was chosen, **when** the app starts again, **then** it is the same, and the foot of the page shows it.
+
+### REQ-DESK-047 · Full screen, with a way out that can be seen
+
+Priority: must · Slice: DA-1 · State: built; the system's own full screen has a test that was not run
+
+As a person who presents or who wants no distraction, I want the whole screen.
+
+- **Given** the menu, F11 on Windows and Linux, Control, Command and F on macOS, or the page, **when** one is used, **then** the window fills the screen or goes back.
+- **Given** full screen, **when** any page is shown, **then** a button to leave stays in view.
+- **Given** full screen with a list, a menu or a dialog open, **when** Escape is pressed, **then** only that closes. With nothing open, Escape leaves full screen.
+
+### REQ-DESK-048 · Every page fits the window
+
+Priority: must · Slice: DA-1 · State: built
+
+As a person with any window, I want to reach what I came for.
+
+- **Given** 960 by 640, 1440 by 900 or the whole screen, at 100% or 200%, **when** each page is shown, **then** nothing scrolls sideways, nothing is cut, and the main action is reached with the keyboard.
+- **Given** a new margin or padding written as a number, **when** the tests run, **then** they fail; the 27 of today wait for the tokens of the design.
