@@ -1,0 +1,189 @@
+---
+title: Release, withdraw and repair the Foundry Desktop app
+trigger: desktop release, release the app, desktop-v tag, app update, withdraw a desktop version, rollback desktop, signing key, code signing, notarisation, MSIX, Microsoft Store, SignPath, false positive
+owner: maintainer
+lastVerified: null
+risk: high
+---
+
+# Release, withdraw and repair the Foundry Desktop app
+
+**Never run.** No step below has been executed against GitHub, Apple or Microsoft: it is written from
+the workflow files and from the vendors' documentation read on 2026-12-24. Set `lastVerified` only
+after a real release has followed it.
+
+The plugins have their own runbook, `publish-release`. The two share a repository and nothing else:
+
+| | Plugins | Desktop app |
+|---|---|---|
+| Tag | `vX.Y.Z` | `desktop-vX.Y.Z`, or `desktop-vX.Y.Z-beta.N` |
+| Workflow | `release.yml` | `desktop-release.yml`, `desktop-manifest.yml` |
+| Notes | `CHANGELOG.md` | `desktop/release-notes/X.Y.Z.en.md` and `.it.md` |
+| GitHub "latest release" | yes | never (`--latest=false`) |
+| Who reads it | Claude Code, from `marketplace.json` on `main` | the installed app, from `site/public/desktop/` |
+
+## Who approves
+
+Only the maintainer. He creates the accounts and keys, approves each job of the environment
+`desktop-release` (twice for a release: signing, then drafting), publishes the draft and merges the
+manifest. An agent may prepare branches, notes and checks. No agent creates, reads or handles a release
+certificate, key or password.
+
+## Once, before the first release
+
+1. **Protect the environment.** Settings, Environments, New: `desktop-release`. Add yourself as
+   required reviewer. Leave "Prevent self-review" off (with one maintainer nothing could ever be
+   approved). Under deployment branches and tags allow the tags `desktop-v*` and the branch `main`
+   (for `desktop-manifest.yml`). The `guard` job refuses to go on without a required reviewer, because a
+   workflow that names a missing environment creates an unprotected one.
+2. **Protect the tags.** A tag ruleset for `desktop-v*` that blocks updates and deletions.
+3. **Make two update keys**, on your own computer, not in CI, with the network off if you can:
+
+   ```bash
+   cd "$(mktemp -d)"
+   node -e 'const {generateKeyPairSync:g}=require("node:crypto"),{writeFileSync:w}=require("node:fs");
+   for (const n of ["primary","backup"]) { const k=g("ed25519");
+     w(n+".pem", k.privateKey.export({format:"pem",type:"pkcs8"}), {mode:0o600});
+     console.log(n, k.publicKey.export({format:"der",type:"spki"}).toString("base64")) }'
+   ```
+
+   Put **both** public lines in `keys` of `desktop/src/data/update.json` (pull request). Put
+   `primary.pem` in the environment secret `DESKTOP_UPDATE_SIGNING_KEY`. Move `backup.pem` to an
+   encrypted removable disk and delete both files from the computer. The backup key is never put online.
+4. **Secrets of the environment** `desktop-release` (names only; never write a value anywhere else):
+   `DESKTOP_UPDATE_SIGNING_KEY`, and for macOS `MACOS_CERTIFICATE_P12_BASE64`,
+   `MACOS_CERTIFICATE_PASSWORD`, `APPLE_API_KEY_P8_BASE64`, `APPLE_API_KEY_ID`, `APPLE_API_ISSUER_ID`.
+5. **Repository variables** (not secrets): `DESKTOP_DEB_MAINTAINER` (`Name <public address>`, published
+   in the package), `DESKTOP_RELEASE_MACOS` (`true` once the Apple secrets exist), `DESKTOP_ROLLOUT`
+   (empty means 100), and for the Store `MSIX_IDENTITY_NAME`, `MSIX_PUBLISHER`,
+   `MSIX_PUBLISHER_NAME` (copied from Partner Center).
+6. **Privacy and security pages** for the app, linked from the download page.
+
+## Preconditions of each release
+
+- `main` is green (`Validate`, `Desktop app`).
+- The Electron major in `desktop/package.json` is one of the latest three
+  (<https://www.electronjs.org/docs/latest/tutorial/electron-timelines>). No script checks this yet.
+- `LAST_TOO_OLD` in `desktop/src/core/foundry-version.mjs` still says which plugin versions are too old.
+- `node desktop/scripts/rehearse-update.mjs` exits 0. Exit 2 means nothing was measured: do not go on.
+- The real integration guides and contributors file are on `main` (`npm run package -- --distribute`
+  refuses the examples).
+
+## Steps
+
+1. **Version and notes**, in a pull request: `version` in `desktop/package.json`, and
+   `desktop/release-notes/X.Y.Z.en.md` and `.it.md` (plain text). A beta is `X.Y.Z-beta.N`. Merge when
+   green.
+2. **Tag the merged commit** (point of no return for the number):
+
+   ```bash
+   git fetch origin
+   git tag -a desktop-vX.Y.Z -m "Foundry Desktop X.Y.Z" origin/main
+   git push origin desktop-vX.Y.Z
+   gh run list --repo fedcal/foundry --workflow desktop-release.yml --limit 3
+   ```
+3. **Approve** `sign-macos` (when macOS is in), then `draft`, in the run's page. Read the `guard` and
+   `build` results before approving.
+4. **Check the draft** on a computer that never had the app:
+
+   ```bash
+   gh release download desktop-vX.Y.Z --repo fedcal/foundry --dir check && cd check
+   shasum -a 256 -c SHA256SUMS                  # Linux: sha256sum -c SHA256SUMS
+   gh attestation verify <package> --repo fedcal/foundry
+   ```
+
+   Install and start each package. macOS: it opens with no warning beyond "downloaded from the
+   internet", and `spctl --assess --type execute -vv "/Applications/Foundry Desktop.app"` says
+   `Notarized Developer ID`. Linux: `sudo apt install ./foundry-desktop_X.Y.Z_amd64.deb`, and
+   `ps aux | grep -- --no-sandbox` finds nothing of ours.
+5. **Publish, by command.** The web form can mark a release as the latest of the repository:
+
+   ```bash
+   gh release edit desktop-vX.Y.Z --repo fedcal/foundry --draft=false --latest=false
+   gh api repos/fedcal/foundry/releases/latest --jq .tag_name     # must still be a plugin tag, vA.B.C
+   ```
+6. **Offer it to installed apps.** Nothing happens until this is merged and Pages has deployed:
+
+   ```bash
+   gh release download desktop-vX.Y.Z --repo fedcal/foundry --pattern 'stable.json*' --dir site/public/desktop --clobber
+   ```
+
+   Use `beta.json*` for a beta. Commit both files on a branch, open a pull request, check that only they
+   changed, merge. Then `curl -s https://fedcal.github.io/foundry/desktop/stable.json | head -5`.
+7. **See it arrive.** On a computer with the previous version: About, "Check now". The new version is
+   found, downloaded and, on macOS, installed only after "Restart to update".
+8. **The Store** (when the account exists): download the `store-windows` artefact of the run, add it to a
+   new submission in Partner Center. The Store signs it, reviews it and updates installed copies; the
+   app's own updater is off there.
+
+## Staged release
+
+Set `DESKTOP_ROLLOUT` (for example `10`) before the tag. To widen it: run `desktop-manifest.yml` with
+the channel and the new share, approve, download the artefact `manifest-<channel>` into
+`site/public/desktop/`, pull request, merge. "Check now" reaches any share above 0.
+
+## Rollback: a bad version
+
+1. **Stop offering it** (minutes, the time of a pull request and a Pages deploy): run
+   `desktop-manifest.yml` with `withdraw: X.Y.Z`, approve, merge the artefact. Apps that have not
+   installed it delete the download. Apps that have it say that it was withdrawn.
+2. **Mark the release**, never delete it or its tag:
+   `gh release edit desktop-vX.Y.Z --repo fedcal/foundry --prerelease --latest=false` and add a first
+   line to its notes saying that it is withdrawn and why. Do not describe an unfixed security defect.
+3. **Publish the correction** as the next number. The updater never goes back to an earlier version.
+4. **If the app no longer starts**, tell people, in the release notes and on the site: quit it, download
+   the latest good package from the release page, and install it over the old one. By hand an earlier
+   version can be installed too. Settings and projects stay: they are outside the app. A file written by
+   a newer version is left untouched and not read by an older one.
+5. Store: submit a higher version number; a submission cannot be replaced by a lower one.
+
+## A key or certificate is lost or stolen
+
+| What | Do |
+|---|---|
+| Primary update key lost | Sign the next manifest with the backup key, on your computer: `DESKTOP_UPDATE_SIGNING_KEY="$(cat backup.pem)" node desktop/scripts/release/sign.mjs <manifest>`. In that release pin the backup and a new key; put the new private key in the environment. |
+| Primary update key stolen | Delete the secret at once. A stolen key alone changes nothing: installed apps read only this repository's site. Check the repository for access you did not give, then release as above, without the stolen key among the pins. |
+| Both keys lost | Installed apps can never be updated by themselves. Release with new pins and tell people to download it by hand. |
+| Apple Developer ID stolen or misused | Ask Apple to revoke it (developer account, or <product-security@apple.com> if it was used for malware), make a new one, sign a new release. Revoking stops already distributed copies signed with it from being installed or, if Apple decides, from running: read Apple's page before asking. |
+| App Store Connect API key stolen | Revoke it in App Store Connect and create a new one. |
+| GitHub account or repository compromised | Treat every key in the environment as stolen. |
+
+## Not being taken for malware
+
+| What must be true | How it is checked, or the step |
+|---|---|
+| Every executable in a signed package is signed | macOS: `codesign --verify --deep --strict` and `spctl` in the workflow. Store: the Store signs the package. No other Windows package is published. |
+| No packer, no obfuscation | The window is minified by the bundler and nothing else; the source is public. No step compresses or encrypts an executable. |
+| Nothing starts with the computer, no hidden window, no service | `desktop/test/unit/boundaries.test.mjs` (no port, no link); no code calls `setLoginItemSettings`. |
+| Writes only in its own folders and in the project the person chose | `desktop/scripts/prove.mjs` looks at what it left. |
+| Product name, version, publisher and copyright are right | **Not automated.** Look at the file's properties in step 4. |
+| Reproducible origin | Built by the workflow from the tag, with attestation, checksums and SBOM. |
+| Scanned before publishing | Optional and by hand. A public multi-scanner makes the file visible to others: only ever upload a file that is about to be public. |
+| A false positive is reported | Microsoft: <https://www.microsoft.com/en-us/wdsi/filesubmission> as software developer. Other vendors: each has its own form; answer the person who reports it with the checksum and the attestation command. |
+| Nobody is told to switch a protection off | Review of the pages and release notes. |
+
+## Known traps
+
+- **GitHub's asset host.** Downloads are redirected to `release-assets.githubusercontent.com`
+  (measured 2026-12-24). The app refuses any other host: if GitHub changes it, updates stop with
+  "a place this app does not trust", and only a new release with the new host in `update.json` or a
+  manual download fixes it.
+- **Immutable releases**, if enabled, lock assets and tag at publication: attach everything to the draft.
+- **A draft is invisible** to the app and to users; the manifest must not be merged before step 5.
+- **The manifest's date** must move forward: an app refuses one older than it has seen. Do not restore an
+  old file with `git revert`; use `desktop-manifest.yml`.
+- **A first release** has no earlier installed copy: step 7 starts with the second.
+
+## Definition of done
+
+- [ ] Workflow green, both approvals given by the maintainer.
+- [ ] Each package installed and started on a computer that never had it.
+- [ ] Checksums and attestation verified from the downloaded files.
+- [ ] Published with `--latest=false`; the repository's latest release is still a plugin one.
+- [ ] Manifest merged and served; an earlier version found the update (from the second release).
+- [ ] Release report: version, share, what is signed and what is not.
+- [ ] This runbook updated, `lastVerified` set.
+
+## Changelog
+
+- 2026-12-24 - Written with the workflow and the updater. Nothing executed against GitHub or a vendor.
