@@ -60,13 +60,13 @@ The count follows the roadmap's own rule: every line that starts, after optional
 
 ## Being worked on now
 
-150 of 182 milestones are current work. The start-now table of ROADMAP.md (section 5.14.1) is the one place that says so; whether a milestone is finished is read from its boxes, not from that table.
+156 of 182 milestones are current work. The start-now table of ROADMAP.md (section 5.14.1) is the one place that says so; whether a milestone is finished is read from its boxes, not from that table.
 
 | Order | Milestones | Count |
 | --- | --- | --- |
-| current work | M01–M62, M66, M68–M104, M106, M107, M109–M134, M148, M152–M159, M162, M165–M169, M172–M176, M179, M180 | 150 |
-| later, ordered by its own gate or trigger | M63–M65, M67, M105, M160, M161, M163, M164, M170, M171, M177, M178, M182, M183, M185, M186 | 17 |
-| order is an open question | M135–M140, M145–M147, M149–M151, M181, M184 | 14 |
+| current work | M01–M62, M66, M68–M104, M106, M107, M109–M134, M148–M150, M152–M159, M162, M165–M169, M172–M176, M179–M181, M184–M186 | 156 |
+| later, ordered by its own gate or trigger | M63–M65, M67, M105, M160, M161, M163, M164, M170, M171, M177, M178, M182, M183 | 15 |
+| order is an open question | M135–M140, M145–M147, M151 | 10 |
 | after the token measurement of M107 | M108 | 1 |
 
 ### What orders the current work
@@ -87,14 +87,16 @@ The count follows the roadmap's own rule: every line that starts, after optional
 | D143 | M180 |
 | D143, D144 | M176 |
 | D145 | M179 |
-| D146 | M175 |
+| D146, D150 | M175 |
 | D26, D28 | M93 |
 | D26, D28, D33 | M92 |
 | D26, D29, D34 | M95 |
 | D32, D92 | M109 |
+| D120, D148 | M149, M150 |
 | D26 | M94, M100 |
 | D123, D132, D134 | M157–M159 |
 | D123, D132 | M152–M155 |
+| D142, D148 | M181, M184–M186 |
 | D31 | M96–M99, M101–M103, M107 |
 | D24 | M82–M91 |
 | the roadmap's base order | M01–M17, M68–M70, M73 |
@@ -348,8 +350,8 @@ The P0 set, marked in the milestone headings: M92–M95, M100.
 | <a id="m146"></a>**M146** | The rest of colour: logos, briefs, chart series, domain states | not started, 0 of 8 | order is an open question | unassigned (D120; order: Q180) | [M145](#m145), [M94](#m94), [M128](#m128) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M146+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m146--the-rest-of-colour-logos-briefs-chart-series-domain-states--target-unassigned-d120-order-q180) |
 | <a id="m147"></a>**M147** | Visual styles as recipes, glassmorphism first | not started, 0 of 6 | order is an open question | unassigned (D120; order: Q180) | [M145](#m145) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M147+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m147--visual-styles-as-recipes-glassmorphism-first--target-unassigned-d120-order-q180) |
 | <a id="m148"></a>**M148** | Mobile first and responsive, checked on a page | not started, 0 of 7 | current work | unassigned (D120; order: Q180) | [M94](#m94), [M151](#m151) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M148+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m148--mobile-first-and-responsive-checked-on-a-page--target-unassigned-d120-order-q180) |
-| <a id="m149"></a>**M149** | Reuse before writing | not started, 0 of 6 | order is an open question | unassigned (D120; order: Q180) | [M94](#m94), [M137](#m137), [M107](#m107) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M149+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m149--reuse-before-writing--target-unassigned-d120-order-q180) |
-| <a id="m150"></a>**M150** | Choosing a software pattern | not started, 0 of 7 | order is an open question | unassigned (D120; order: Q180) | [M149](#m149) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M150+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m150--choosing-a-software-pattern--target-unassigned-d120-order-q180) |
+| <a id="m149"></a>**M149** | Reuse before writing | not started, 0 of 6 | current work | unassigned (D120; order: Q180) | [M94](#m94), [M137](#m137), [M107](#m107) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M149+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m149--reuse-before-writing--target-unassigned-d120-order-q180) |
+| <a id="m150"></a>**M150** | Choosing a software pattern | not started, 0 of 7 | current work | unassigned (D120; order: Q180) | [M149](#m149) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M150+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m150--choosing-a-software-pattern--target-unassigned-d120-order-q180) |
 | <a id="m151"></a>**M151** | The existing design and frontend assets, strengthened | not started, 0 of 8 | order is an open question | unassigned (D121; order: Q180) | [M147](#m147), [M150](#m150), [M94](#m94), [M104](#m104) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M151+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m151--the-existing-design-and-frontend-assets-strengthened--target-unassigned-d121-order-q180) |
 
 ### 5.21 Revision 2o milestones: the end-to-end delivery cycle (M152–M164)
@@ -422,12 +424,12 @@ The P0 set, marked in the milestone headings: M92–M95, M100.
 
 | Id | Milestone | Status | Order | Target | Depends on | GitHub |
 | --- | --- | --- | --- | --- | --- | --- |
-| <a id="m181"></a>**M181** | A post that a program can judge before a person publishes it | not started, 0 of 10 | order is an open question | unassigned (D142; start: Q208) | none | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M181+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m181--a-post-that-a-program-can-judge-before-a-person-publishes-it--target-unassigned-d142-start-q208) |
+| <a id="m181"></a>**M181** | A post that a program can judge before a person publishes it | not started, 0 of 10 | current work | unassigned (D142, D148) | none | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M181+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m181--a-post-that-a-program-can-judge-before-a-person-publishes-it--target-unassigned-d142-d148) |
 | <a id="m182"></a>**M182** | One message as a set of images, each measured | not started, 0 of 6 | later, ordered by its own gate or trigger | unassigned (D142) | [M181](#m181) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M182+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m182--one-message-as-a-set-of-images-each-measured--target-unassigned-d142) |
 | <a id="m183"></a>**M183** | A video and its subtitles, checked before delivery | not started, 0 of 8 | later, ordered by its own gate or trigger | unassigned (D142) | [M181](#m181) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M183+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m183--a-video-and-its-subtitles-checked-before-delivery--target-unassigned-d142) |
-| <a id="m184"></a>**M184** | A game that is said to run, runs | not started, 0 of 9 | order is an open question | unassigned (D142; start: Q213) | [M94](#m94) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M184+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m184--a-game-that-is-said-to-run-runs--target-unassigned-d142-start-q213) |
-| <a id="m185"></a>**M185** | One page that says where Foundry works, and where it only advises | not started, 0 of 7 | later, ordered by its own gate or trigger | unassigned (D142) | none | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M185+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m185--one-page-that-says-where-foundry-works-and-where-it-only-advises--target-unassigned-d142) |
-| <a id="m186"></a>**M186** | What an office file still holds, before it is sent | not started, 0 of 7 | later, ordered by its own gate or trigger | unassigned (D142) | [M11](#m11) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M186+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m186--what-an-office-file-still-holds-before-it-is-sent--target-unassigned-d142) |
+| <a id="m184"></a>**M184** | A game that is said to run, runs | not started, 0 of 9 | current work | unassigned (D142, D148) | [M94](#m94) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M184+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m184--a-game-that-is-said-to-run-runs--target-unassigned-d142-d148) |
+| <a id="m185"></a>**M185** | One page that says where Foundry works, and where it only advises | not started, 0 of 7 | current work | unassigned (D142) | none | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M185+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m185--one-page-that-says-where-foundry-works-and-where-it-only-advises--target-unassigned-d142) |
+| <a id="m186"></a>**M186** | What an office file still holds, before it is sent | not started, 0 of 7 | current work | unassigned (D142) | [M11](#m11) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M186+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m186--what-an-office-file-still-holds-before-it-is-sent--target-unassigned-d142) |
 
 ## Not now
 
@@ -497,4 +499,4 @@ The P0 set, marked in the milestone headings: M92–M95, M100.
 
 ## Open questions
 
-102 questions are open. Each is stated as a question with the milestone it blocks; none is answered until the maintainer answers it. They are listed in [section 7.2 of ROADMAP.md](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#72-maintainer-decisions-and-remaining-open-questions).
+99 questions are open. Each is stated as a question with the milestone it blocks; none is answered until the maintainer answers it. They are listed in [section 7.2 of ROADMAP.md](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#72-maintainer-decisions-and-remaining-open-questions).
