@@ -116,6 +116,17 @@ describe('a project without the file', () => {
     await s.page.locator('#review-form').click();
     await status(s, 'There is nothing to change');
   });
+
+  test('the app keeps a list of what it did, without what was typed, and the person deletes it', async () => {
+    await s.page.locator('#view-about').click();
+    await s.page.locator('[data-log=refused]').first().waitFor();
+    const text = await s.page.locator('main').innerText();
+    assert.match(text, /Write the delivery file of the project: done/);
+    assert.doesNotMatch(text, /payments|GITHUB_READ|ghp_|\/Users|\/home/i);
+    await s.page.locator('#clear-log').click();
+    await s.page.locator('[data-log]').first().waitFor({ state: 'detached' });
+    assert.equal(await s.page.locator('#log').evaluate((e) => e === document.activeElement), true, 'focus went to the title of the list');
+  });
 });
 
 describe('a project with the file', () => {
