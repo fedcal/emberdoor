@@ -110,3 +110,11 @@ test('catalogue: no price book, no settings or no export: 2', () => {
   assert.equal(listing('MUG-1;Mug;20;EUR;in-stock', { sales: undefined }).status, 2);
   assert.equal(run('check-catalogue.mjs', '--root', project({ prices: [mug], sales: catalogue })).status, 2);
 });
+
+test('the promotion register check exits 0, 1 and 2 through the kernel command', () => {
+  const cli = path.join(ROOT, '..', 'foundry-core', 'bin', 'foundry.mjs');
+  const check = (dir) => spawnSync(process.execPath, [cli, 'register', 'check', 'promotions', '--plugins-dir', path.join(ROOT, '..'), '--on', '2026-12-24'], { cwd: dir, encoding: 'utf8', env: { ...process.env, CLAUDE_PROJECT_DIR: dir } });
+  assert.equal(check(project({ offers: [offer('a')] })).status, 0);
+  assert.equal(check(project({ offers: [offer('a', { starts: '2026-12-01', ends: '2026-12-23', state: 'live', approvedBy: 'Ada Example' })] })).status, 1);
+  assert.equal(check(project({})).status, 2);
+});
