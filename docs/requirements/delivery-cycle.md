@@ -33,6 +33,7 @@ Accepted by the maintainer on 2026-12-24, as relayed by the coordinator:
 | A8 | A promotion needs the verification receipt (`receipt.v1`, branch `wave1/m94`) |
 | A9 | Foundry never widens permissions, and external writes follow the connector tiers of M17 |
 | **A10** | **Foundry provides only the integration; the costs are borne by whoever uses the software** ("Noi dobbiamo fornire solo l'integrazione, i costi sono a carico di chi utilizza il software") |
+| **A11** | **Foundry prepares the platforms' own automations (Jira's rules, the official apps for Slack and Teams) and checks that they are active. It does not move tasks or send messages itself** (`ROADMAP.md` D134; the first of two options explained with their consequences). Creating items from requirements stays, after a confirmation |
 
 ### What A10 means here
 
@@ -47,7 +48,7 @@ As relayed by the coordinator, and applied to every requirement below:
    something that only looks like one: production is then manual.
 4. **Before anything that spends the user's money**, the user sees it and can set a limit.
 
-### What was cut or moved because of A10
+### What was cut or moved because of A10, confirmed by A11 for tasks and messages
 
 | First draft | Now | Who does it instead (source) |
 |---|---|---|
@@ -68,7 +69,7 @@ A requirement cites these keys as its source, or an external source `S1` to `S31
 
 ## What is an assumption, and whose
 
-None of these was said by the maintainer. Each needs an answer before the slice named.
+None of these was said by the maintainer. They are asked in Q199 of `ROADMAP.md` §7.2. With no answer, the first release is built this way.
 
 | Assumption | Whose | Needed by |
 |---|---|---|
@@ -176,7 +177,7 @@ to the next by a program**.
 
 ## Counts
 
-64 requirements in force: 58 `must` (91%), 5 `should`, 1 `could`. 3 more are withdrawn (022, 024, 056) and keep their ids. The
+65 requirements in force: 59 `must` (91%), 5 `should`, 1 `could`. 3 more are withdrawn (022, 024, 056) and keep their ids. The
 share of `must` is high because most of them are refusals: a release rule is safe only if all of them hold.
 No slice needs the `must` of a later one. No effort was estimated. M163 and M164 are trials and carry none.
 
@@ -187,7 +188,7 @@ No slice needs the `must` of a later one. No effort was estimated. M163 and M164
 | M154 | 8 | 1 | 0 | 004, 015, 030, 032, 035, 036, 038, 039, 040 |
 | M155 | 9 | 0 | 0 | 014, 021, 031, 033, 034, 037, 049, 052, 058 |
 | M156 | 8 | 1 | 0 | 041, 042, 043, 044, 045, 046, 047, 048, 063 |
-| M157 | 7 | 0 | 0 | 011, 023, 026, 027, 028, 062, 064 |
+| M157 | 8 | 0 | 0 | 011, 023, 026, 027, 028, 062, 064, 068 |
 | M158 | 2 | 1 | 0 | 050, 051, 053 |
 | M159 | 1 | 1 | 0 | 009, 029 |
 | M160 | 1 | 0 | 0 | 060 |
@@ -283,6 +284,7 @@ Kind: constraint · Priority: must · Milestone: M153 · Source: A9, A10, D51, D
 
 - **Given** a complete fixture cycle against a recording server, **when** the calls made by the engine are listed, **then** the only writes are pushes to the record's branch and the result of the check `foundry/delivery`.
 - **Given** the engine's credentials, **when** the check reads their names, **then** none is needed that can write to the tracker, the chat, the registry or an environment.
+- **Given** the generated pipeline, **when** its jobs are read, **then** the one that writes the record is separate from build and test, runs no code of the pull request, and can write to this repository only. `check` reports a main branch that is not protected. (Closes in M155.)
 
 ### REQ-DELIV-014 · From a session, an outward operation is asked
 Kind: constraint · Priority: must · Milestone: M155 · Source: A9, fact-0021
@@ -464,6 +466,8 @@ Kind: functional · Priority: must · Milestone: M154 · Source: A6, A8
 
 - **Given** a promotion, **when** it is checked, **then** the source tree, the digests in the registry, the CI results and the approval are read again from their own systems, and a ledger entry alone is never enough.
 - **Given** a ledger edited by hand to say `accepted`, **when** the promotion is checked, **then** it is refused.
+- **Given** a rehearsal or the end of a halt written in the record, **when** the CI run it names does not exist, is not the generated pipeline as it is on the main branch, or did something else, **then** the promotion is refused. (Closes in M156.)
+- **Given** a receipt, **when** the answer is printed, **then** it says that no platform confirms the receipt. Beside a red or absent CI run it opens nothing.
 - **Given** a repository where attestations are available, **when** the check runs, **then** the build's provenance is verified; where they are not, the record says `provenance: unavailable` and never "verified".
 
 ### REQ-DELIV-041 · Acceptance is given by a named person
@@ -510,7 +514,7 @@ The user's pipeline does the rollback; Foundry generates the step, gives it the 
 Kind: functional · Priority: must · Milestone: M156 · Source: failure path "failed rollback"
 
 - **Given** a rollback that fails or whose digest cannot be observed, **when** it ends, **then** the run fails, the release is `rollback-failed`, the environment is `halted`, and every promotion to it is refused. The run's title and summary give the digests observed and the runbook's path, so the chat app that shows the run shows them.
-- **Given** a halted environment, **when** a person runs `foundry delivery resume <environment>` with a reason, **then** the digests are observed first, and promotions are examined again only if they are known.
+- **Given** a halted environment, **when** a person starts the pipeline's `resume` job on the platform with a reason (it runs `foundry delivery resume <environment>`), **then** the digests are observed first, and promotions are examined again only if they are known.
 
 ### REQ-DELIV-047 · A release that cannot go back is said to be so
 Kind: functional · Priority: should · Milestone: M156 · Source: `release-engineer.md`
@@ -535,6 +539,7 @@ Kind: functional · Priority: must · Milestone: M155 · Source: ADR-0009
 Kind: functional · Priority: must · Milestone: M158 · Source: request 1, A10, S27, S28
 
 - **Given** a tenant with a Slack or Teams channel, **when** `foundry delivery check --online` runs or its guide is followed, **then** the user gets the exact subscription (repository, `workflows`, `deployments`) for that channel, and what each event will show.
+- **Given** that subscription, **when** the check runs, **then** it says `active` and how it was seen, or `missing` with the plan or the permission that is missing. What the platform does not let a program read is `could-not-measure`, until a person confirms a test notice, with name and date.
 - **Given** a refusal by Foundry, **when** the run ends, **then** its title and summary say what a person must do, in plain words, so that the vendor's app carries it with a link.
 - **Given** a reaction or a reply in a chat, **when** a run looks for an approval, **then** it never counts. Only the platform's own approval does, also when it was given from the vendor's app.
 - **Given** a session asked to post a message, **when** it uses the chat's official MCP server, **then** the M17 gate asks.
@@ -641,6 +646,14 @@ Kind: constraint · Priority: must · Milestone: M152 · Source: A10
 - **Given** the list of capabilities, **when** the check prints it, **then** each says who does it: the platform's name, Foundry, or nobody.
 - **Given** the capabilities marked "Foundry", **when** the architecture test runs, **then** they are only: record, promotion rule, plan and cost check, gates on the machine, throwaway data. Another one fails the test until a decision record adds it.
 
+### REQ-DELIV-068 · The automations that move the board are prepared, and seen to be active
+Kind: functional · Priority: must · Milestone: M157 · Source: A11, S25, S26
+
+A person switches them on, in the tracker. Foundry does not move the item.
+- **Given** a tenant with a tracker and a forge, **when** the guide is followed, **then** the user gets the exact rule for each change of column (trigger, condition, target column), and the plan and the permission it needs.
+- **Given** those rules, **when** `foundry delivery check --online` runs, **then** each is `active`, with how it was seen (its setting was read, or a test item moved), or `missing`, exit 1, with the plan or the permission that is missing.
+- **Given** a platform that lets a program see neither, **when** the check runs, **then** the rule is `could-not-measure`, exit 2, and never `active`.
+
 ## Failure paths, and where each is answered
 
 | Failure | Requirement | The state it ends in |
@@ -667,7 +680,7 @@ tool's summary of the page was read, which is weaker; re-read it before writing 
 |---|---|---|---|
 | S1 | Environments: reviewers (six at most, one approval is enough), self-review can be blocked, administrators can bypass by default. On Free, Pro and Team, reviewers and wait timers exist only for public repositories; environments and their secrets on private repositories need Pro, Team or Enterprise | <https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments>; `github/docs`, `data/reusables/gated-features/environments.md` | raw |
 | S2 | A pending approval lasts 30 days; a run at most 35 days | <https://docs.github.com/en/actions/reference/limits> | raw |
-| S3 | One running and one pending job per concurrency group; a newer one replaces the pending one; `queue: max` keeps up to 100; order is not guaranteed | <https://docs.github.com/en/actions/concepts/workflows-and-actions/concurrency> | raw |
+| S3 | One running and one pending job per concurrency group; a newer one replaces the pending one; `queue: max` keeps up to 100; order is not guaranteed | <https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax> | raw |
 | S4 | Standard Linux runner $0.006 a minute; $12 a month included on Free; public repositories free | <https://docs.github.com/en/billing/concepts/product-billing/github-actions> | raw |
 | S5 | Artifact attestations on private repositories need Enterprise Cloud | `github/docs`, `data/reusables/gated-features/attestations.md` | raw |
 | S6 | Merge queue: public repositories owned by an organisation, or private ones on Enterprise Cloud. Rulesets on private repositories: Pro, Team, Enterprise Cloud | `github/docs`, `merge-queue.md` and `repo-rules.md` in the same directory | raw |

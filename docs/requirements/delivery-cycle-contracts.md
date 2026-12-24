@@ -1,9 +1,10 @@
 # Contract proposals for the delivery cycle (2026-12-24)
 
-Text only. **No schema file exists for any of these**, and none is added until
-[ADR-0009](../adr/0009-record-and-check-delivery-on-the-users-platforms.md) is accepted. Each becomes a new file in
-`plugins/foundry-core/schemas/` (fact-0015), JSON Schema 2020-12, `additionalProperties: false`, in the
-slice named. No published schema is edited (fact-0003).
+Text only. **No schema file for any of these is on `main`, and none is published** until the first release of the cycle, after the
+closing trial and once [ADR-0009](../adr/0009-record-and-check-delivery-on-the-users-platforms.md) is accepted. Each slice
+writes its own on the branch of the cycle (`release/delivery`, `ROADMAP.md` §5.21), where it can still change: a new file in
+`plugins/foundry-core/schemas/` (fact-0015), JSON Schema 2020-12, `additionalProperties: false`. No published
+schema is edited (fact-0003).
 
 ## Overlap with what exists
 
@@ -148,7 +149,8 @@ One file of the record. The state names are those of ADR-0009, sections 4 and 5.
 
 `subject.kind` is `task`, `release` or `environment`. `actor.kind` is `engine` or `person`; a person
 has an `accountId`. `previous` is the hash of the step before, `null` for `seq` 1. `cause.ref` names the
-fact on the platform that holds it.
+fact on the platform that holds it. For a rehearsal and for the end of a halt, which only the record holds, it names the CI run that did it,
+and the promotion check reads that run (REQ-DELIV-040).
 
 ## promotion.v1
 

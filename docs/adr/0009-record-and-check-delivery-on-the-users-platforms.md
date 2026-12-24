@@ -13,7 +13,8 @@
 
 Number 0008 is taken by a record on branch `wave1/m95`, not merged when this was written. A first draft
 of this record proposed an engine that moved the board, sent messages and deployed.
-Decision A10 of the same day excludes it. It stays here as option B.
+The maintainer excluded it the same day: Foundry provides the integration only (A10), and moves no task and sends no message
+itself (A11, `ROADMAP.md` D134). It stays here as option B.
 
 ## Context
 
@@ -29,12 +30,12 @@ with no session open. The same day two things narrowed it. The market study
 ([`delivery-system.md`](../research/delivery-system.md) §3) found that the user's platforms already start work from a ticket, move
 the board, notify the chat, hold production for an approval and queue deployments. And the maintainer
 decided that Foundry provides only the integration, at the user's own cost (A10). What is left to
-decide is what Foundry itself holds, where, and which rule it applies. The 64 requirements in force are in
-`REQ-DELIV-001` to `-067`; the contracts are in [`delivery-cycle-contracts.md`](../requirements/delivery-cycle-contracts.md).
+decide is what Foundry itself holds, where, and which rule it applies. The 65 requirements in force are in
+`REQ-DELIV-001` to `-068`; the contracts are in [`delivery-cycle-contracts.md`](../requirements/delivery-cycle-contracts.md).
 
 Constraints treated as fixed (not decided here):
 
-- The ten decisions A1 to A10 of the maintainer (`delivery-cycle.md`, "What was asked").
+- The eleven decisions A1 to A11 of the maintainer (`delivery-cycle.md`, "What was asked").
 - No runtime dependency: Node's standard library only (fact-0002).
 - Foundry never widens permissions (fact-0025). A headless session turns "ask" into a denial (fact-0021).
 - Published contracts are never edited (fact-0003), and only schemas in the kernel's directory are validated (fact-0015).
@@ -98,7 +99,7 @@ Jira automation, the GitHub apps for Jira, Slack and Teams, forge environments. 
 As D, and Foundry adds one step to the user's own pipeline. The step reads facts, writes them to a branch of the project's
 repository and answers one question: may these digests go to this environment? It also checks the configuration and the plans before the start.
 
-- **Pros:** the platforms do what they are good at; in CI Foundry needs only read access outside its own branch and check; the refusal is the same on every platform.
+- **Pros:** the platforms do what they are good at; in CI Foundry needs only read access to everything outside the project's own repository; the refusal is the same on every platform.
 - **Cons:** depends on the vendors' integrations and their gaps; a git branch is not a database; the user must connect several things.
 - **Cost:** build medium · run: seconds in jobs that run anyway · reverse: delete the step and the branch.
 
@@ -107,21 +108,25 @@ repository and answers one question: may these digests go to this environment? I
 | Driver | Weight | A | B | C | D | E |
 |---|---|---|---|---|---|---|
 | D1 survives a closed session | 25 | 0 | 4 | 4 | 4 | 4 |
-| D2 credentials at risk | 20 | 4 | 3 | 1 | 4 | 4 |
+| D2 credentials at risk | 20 | 4 | 3 | 1 | 4 | 3 |
 | D3 neutrality | 20 | 3 | 3 | 3 | 1 | 3 |
 | D4 nothing hosted or duplicated | 15 | 4 | 1 | 0 | 5 | 4 |
 | D5 the person is told | 10 | 1 | 2 | 3 | 4 | 4 |
 | D6 evidence | 10 | 2 | 4 | 3 | 1 | 4 |
-| **Weighted total** | **100** | **230** | **295** | **240** | **325** | **380** |
+| **Weighted total** | **100** | **230** | **295** | **240** | **325** | **360** |
 
 Evidence for each 4 and 5: D1/B to E: CI, servers and vendor apps run without a session (S7) · D2/A: the M17 gate and its
-tests; D2/D, E: environment secrets stay behind the platform's approval (S1), and our step holds no write token (REQ-DELIV-013) ·
+tests; D2/D: environment secrets stay behind the platform's approval (S1), and no program of ours runs ·
 D4/A, D, E: nothing to host, study §3.3 · D5/D, E: approval notices in the vendors' apps (S27, S28) · D6/B, E: a second
 non-forced push is refused, so no step is overwritten (S23).
 
-**Sensitivity:** E leads D by 55 points, and all of it comes from D3 and D6: without those two drivers D scores 295 and E 280. **If one
+**Corrected after a review on 2026-12-24.** D2/E was 4, with the reason "our step holds no write token". That was wrong: the step
+writes the record to the project's repository, and on GitHub the right it needs (*contents: write*) covers the repository and not one branch. E is 3 and its
+total goes from 380 to 360. B keeps its 3, which flatters it: it would also hold tokens for the tracker and the chat.
+
+**Sensitivity:** E leads D by 35 points, and all of it comes from D3 and D6: without those two drivers D scores 295 and E 260. **If one
 record and one rule across platforms are worth nothing to users, option D is better, and cheaper.** M164 tests exactly that.
-Capping every score at 3 keeps E first: E 300, B 260, D 240, C 215, A 195. So does removing D1: E 280, A 230, D 225, B 195, C 140.
+Capping every score at 3 keeps E first: E 300, B 260, D 240, C 215, A 195. So does removing D1: E 260, A 230, D 225, B 195, C 140.
 
 ## Decision outcome
 
@@ -129,8 +134,9 @@ Capping every score at 3 keeps E first: E 300, B 260, D 240, C 215, A 195. So do
 
 We will let the user's own platforms run the delivery, and add one step to their pipeline that keeps an
 append-only record on a branch of the project's repository and refuses a promotion whose artefact, tests,
-receipt or rehearsal do not match, because that is the part no platform read offers and it needs no
-service, no write token and no cost of ours.
+receipt or rehearsal do not match, because that is the part no platform read offers. It needs no
+service, no cost of ours, and no token for the tracker, the chat, the registry or an environment. It does need to write to the project's
+own repository.
 
 Option D stays the fallback: removing the step leaves exactly that.
 
@@ -159,6 +165,23 @@ not measure. The pipeline stops on 1 and 2.
 
 It runs inside jobs that exist anyway: after the build, after the functional tests, before and after each deployment. There is
 no schedule by default, because it would spend the user's minutes (REQ-DELIV-058).
+
+**The least permission.** The job that writes the record is separate from build and test, and runs no code of the pull request: it reads git objects
+and results. It has the right to write to this repository, and no other token. On GitHub that is *contents: write*, plus the right to set a
+check if the check is not simply the job's own result. That right reaches every branch without protection. So whoever takes this job could write to them,
+and `check` reports a main branch that is not protected. Dependencies of the project are installed and run in build and test, never in this job.
+
+**How the step gets there.** The plugin is installed by Claude Code on a person's machine, not on a CI runner. The pipeline must fetch Foundry itself, at one exact version.
+
+| Way | For | Against |
+|---|---|---|
+| **A copy committed in the project**, with the commit it comes from and the hash of each file | works on every forge and with no network; an update is a pull request that shows every line | many files of ours in the user's repository; a pull request could change the copy, so it must be read from the main branch, like the tenant file (REQ-DELIV-008) |
+| **An action pinned by commit** | short; the usual way on GitHub | GitHub only, so GitLab and Azure DevOps need another; an organisation can forbid actions from outside |
+| **Fetching Foundry's public repository at one commit**, then running it with Node | the same two lines on every forge; git names a commit by the hash of its content, so another content cannot answer to that name | needs the network and the public repository at every run |
+
+**Proposed: the third, with the first for a runner that cannot reach the public repository.** In both the pipeline holds the full commit, never a tag or a branch;
+what was fetched is compared with it before it runs, and a difference stops the pipeline with exit 2. The runner needs git and Node, and no Claude Code. The version changes only
+by a pull request a person merges. The choice is settled in M155, before the first pipeline is generated for anyone, because changing it later means changing every user's pipeline.
 
 An event only says where to look. Its content is never taken as the fact, so a duplicated, late or lost event is harmless.
 
@@ -333,8 +356,20 @@ environments/<name>/<seq>.json deployments, rehearsals, halts
 One file per step: two subjects never conflict, and two writers of the same step always do. Each entry holds the hash of the one
 before it for the same subject.
 
-The record never overrides a platform. Before a promotion each fact is read again from its owner (REQ-DELIV-040), so a
-forged entry can delay a release, but not cause one.
+The record never overrides a platform. Before a promotion the tree, the digests, the CI results and the approval are read again from their owners
+(REQ-DELIV-040), so a forged entry about them causes nothing but a delay.
+
+**Three facts have no other owner: the receipt, the rehearsal and the end of a halt.** The chain of hashes has no signature, so whoever can push to the
+branch can add a well-formed entry that says one of them is true. **A forged entry can therefore help to cause a release.** What stands against it:
+
+| Fact | What the check asks for | What stays possible |
+|---|---|---|
+| Rehearsal | the CI run named in `cause.ref` is read from the forge: it exists, it is the generated pipeline as it is on the main branch, its rehearsal job ended well, with these digests | none by editing the record |
+| End of a halt | the same, for the pipeline's `resume` job. A person starts it on the platform, so the forge says who. A halt deleted from the record is computed again from the failed run | someone with the right to start the job starts it: it is their act, with their name |
+| Receipt | **nothing outside the developer's machine can confirm it.** CI's own run on the same commit must be green, and a receipt never replaces it | a false receipt beside a green run. The answer says that no platform confirms the receipt |
+
+**The barrier that remains is the platform's approval**, given by a person who sees the digests and the evidence. Where production is `manual` there is no such
+barrier: the person who deploys is the only one, and `check` and the limits page say so.
 
 It is history and is not pruned (A3). That can conflict with a duty to limit how long data about people is kept, or to erase it:
 account ids stay in git history. A closed record can be archived under another name and a new one started from a snapshot
@@ -436,12 +471,13 @@ test, the forge's queue, and reading every fact again before the pivot.
 
 **Positive**
 
-- In CI Foundry holds no token that can write to a tracker, a chat, a registry or an environment. A stolen job log or a hostile ticket finds nothing to use.
+- In CI Foundry holds no token that can write to a tracker, a chat, a registry or an environment. What it does hold can write to the project's own repository, in a job that runs no code of the pull request (§2).
 - The digests in production are the ones that were tested, and `why <digest>` shows ticket, commit, tests, approver and environment in one place.
 - If Foundry is removed or stops being maintained, the user's delivery still works.
 
 **Negative**
 
+- The user's pipeline gets a job that can write to the repository. Without protection on the main branch, whoever takes that job can write there.
 - We accept functional completeness below the original request, in exchange for security and maintainability: the board, the messages and the reminders are as good as the vendors' apps, and where a pair has no app, that part is missing.
 - We accept performance efficiency lost for the correctness of the artefact: each merge voids the tested candidates of every other open pull request. With N of them ready, one merge can cost N builds and N functional runs, **on the user's bill**. `check` says it.
 - On a private GitHub repository below Enterprise production is manual. Many teams are in that case.
@@ -461,7 +497,7 @@ since D132 it comes before the first release, so what it can save is the upkeep,
 | Risk | Detection signal | Mitigation | Owner |
 |---|---|---|---|
 | Users do not need the record | M164, and the interviews prepared by M87 | the stop rule above | maintainer |
-| Someone with write access forges the record | `verify-ledger` exits 1; the promotion check finds a different fact | protected branch; facts read again from their owners | release engineer |
+| Someone with write access forges the record | the promotion check finds a different fact, or no CI run behind the entry. `verify-ledger` finds an edited entry, not a well-formed added one | facts read again from their owners; the run behind a rehearsal or the end of a halt is read; protected branch; the platform's approval. A forged receipt beside a green run is not found | release engineer |
 | A branch publishes a digest that is not from its tree | provenance check fails, or `unavailable` in the record | attestations where offered; required review on build files | supply-chain guardian |
 | A plan's limits change and the check tells an old truth | the date beside each plan fact; a monthly look at the pages | read the rule itself whenever the platform allows | integration architect |
 | Rebuilds after each merge cost the user too much | candidates voided per release, from the record | small pull requests; the user's CI budget | maintainer, at the review |
@@ -473,7 +509,7 @@ since D132 it comes before the first release, so what it can save is the upkeep,
 node --test plugins/foundry-delivery/test/architecture.test.mjs
 ```
 
-This file did not exist when the record was written: M153 writes the test. It must fail when: the core names a provider, a build tool or a
+This file did not exist when the record was written: M153 writes the test for the core, the operations and the states; its rules on a generated pipeline are added in M155. It must fail when: the core names a provider, a build tool or a
 cloud; an operation has no tier; the engine writes anything but the record and its check; a capability marked "Foundry" is not in the list of REQ-DELIV-067; a generated pipeline
 calls a model, has a schedule, or deploys to production without a platform approval; an import is neither Node's nor Foundry's; or a pair of states outside the two tables is
 accepted. The record becomes `accepted` only with the command passing. Wired into: the repository's test job, through `plugins/*/test/*.test.mjs`.
@@ -491,7 +527,7 @@ Failure means: give the work back to the platform, move the provider's knowledge
 
 ### Open questions for the maintainer
 
-They are Q186 to Q191 of `ROADMAP.md` §7.2, in this order, each with what it blocks and what holds with no answer.
+They are Q186 to Q191 of `ROADMAP.md` §7.2, in this order, each with what it blocks and what holds with no answer. Q199 asks about the six assumptions of `delivery-cycle.md`.
 
 1. M164 needs a paid Jira plan for about a month and some API use, both at the maintainer's cost. Is that approved, and with which limit?
 2. Is the pilot repository public or private? Public gives real approvals on any plan. Private below Enterprise means manual production, which most customers would have.
@@ -504,6 +540,6 @@ They are Q186 to Q191 of `ROADMAP.md` §7.2, in this order, each with what it bl
 
 - Supersedes / superseded by: —
 - Depends on: ADR-0006 and ADR-0008 (configuration layers; the second on `wave1/m95`)
-- Requirements: `REQ-DELIV-001` to `REQ-DELIV-067`, less -022, -024 and -056, withdrawn
+- Requirements: `REQ-DELIV-001` to `REQ-DELIV-068`, less -022, -024 and -056, withdrawn
 - Roadmap: M17 (tiers), M48 (.NET), M63 (contract v2), M70 (connectors), M94 (receipts and stacks), M95 (layers), M101 (overlap), M110 (engagement), M136 (unattended runs, not needed here)
 - Memory facts: fact-0002, fact-0003, fact-0015, fact-0021, fact-0025
