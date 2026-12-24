@@ -19,6 +19,14 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
 
 ## [Unreleased]
 
+### Changed
+
+- **The model registry resolves `opus` and `best` to Claude Opus 5.6 and `sonnet` to Claude Sonnet 5.6**
+  (Claude Code 2.1.354 and later), with the providers and plans that still get an older model. Opus 5.5
+  and Sonnet 5.5 are now `legacy`. Mythos 5 and 5.1 are listed, and the replacements for Opus 4.5 and
+  Sonnet 4.5 are the 5.6 models. The pricing template has entries for both new models, at zero. No
+  agent's `model:` or `effort:` changed, and none was re-measured on 5.6.
+
 ## [0.3.4] — 2026-12-18
 
 ### Added
