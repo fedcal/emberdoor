@@ -10657,7 +10657,7 @@ them**.
 **Scope.** One set of tokens (colour, glass, type, space, movement) and the components made from them; every screen, with its empty, loading
 and error states, as a clickable prototype in Italian; the tasks of the person who uses it, walked step by step. The look is very
 modern and a little futuristic, with glass on small layers and other fitting patterns (D136). The palette keeps the colours the
-maintainer said he likes.
+maintainer said they like.
 
 **What every screen answers.** The person has to be part of the cycle (D136). The coordinator reads that so: in every step the person sees
 **what is happening, what waits for them, what they can decide, what happens if they do nothing, and how to stop**.
@@ -10672,7 +10672,7 @@ maintainer said he likes.
 - [ ] *Script, `npm --prefix desktop run test:e2e`.* On every screen of the prototype, every action is reached and done with the keyboard only, with a focus that can be seen, and at 200% nothing is cut or lost.
 - [ ] *Script, `npm --prefix desktop test`.* The list of screens holds, for each one, the five answers above and its empty, loading and error states. A screen with one missing exits 1.
 - [ ] *Person.* The person's tasks are walked step by step on the prototype by someone who did not design it: connect a platform, set up a project, follow a task, answer an approval, find why something was refused, stop. Each place where they stopped is corrected.
-- [ ] *Person.* The maintainer has used the prototype and approved each screen, with the date, before that screen is built. What he refuses is designed again.
+- [ ] *Person.* The maintainer has used the prototype and approved each screen, with the date, before that screen is built. What they refuse is designed again.
 
 **Owner.** Agents design; **the maintainer approves**.
 **If not met:** a screen that is not approved is not built. What M165 needs to be tried stays plain.
