@@ -20,6 +20,7 @@ const STARTED = {
   'plugins/foundry-business/scripts/review-due.mjs': ['--no-such-option'],
   'plugins/foundry-games/scripts/check-assets.mjs': [],
   'plugins/foundry-games/scripts/run-game.mjs': [],
+  'plugins/foundry-infra/scripts/check-host.mjs': [],
   'plugins/foundry-marketing/scripts/check-image-set.mjs': [],
   'plugins/foundry-marketing/scripts/check-post.mjs': [],
   'plugins/foundry-marketing/scripts/check-subtitles.mjs': [],
