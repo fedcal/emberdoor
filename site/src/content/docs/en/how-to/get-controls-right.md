@@ -64,12 +64,12 @@ FINDING  vague-text  bad-form.html:13  button: "Submit" does not say what happen
 | 2 | no finding, but something could not be checked; treat it as a failure in CI |
 
 If the script does not recognise your main button, name it: `--main '.my-button'`. If a control is right as it
-is, excuse it with a reason: `--allow '#theme=its icon and place are known'`.
+is, excuse it with a reason: `--allow '#language=the value shown already says that it is a language'`.
 
 ## Limits
 
 - The script reads the page. It does not press keys, and it does not hear a screen reader. Do both by hand.
-- A menu that a script draws later is not seen.
+- A menu that a script draws later is not seen. Neither is a clickable element that has no role.
 - Without the page check of Foundry and a Chromium browser, sizes come from the styles. A size they do not
   settle is reported as `NOT CHECKED`.
 - The lists of vague words cover English, Italian, French, German, Spanish and Portuguese, and are Foundry's

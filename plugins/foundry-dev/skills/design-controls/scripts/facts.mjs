@@ -18,7 +18,8 @@ const isLink = (n) => !isButton(n) && ((n.tag === 'a' && n.attrs.has('href')) ||
 const styledAsButton = (n) => classesOf(n).some((c) => /^(btn|button|cta)([-_]|$)/i.test(c));
 
 const words = (token) => token.replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase().split(/[-_:\s]+/);
-const NOT_A_FILL = ['text', 'border', 'ring', 'outline', 'hover', 'focus', 'active', 'dark', 'from', 'to', 'via', 'fill', 'stroke', 'link', 'non', 'not', 'light', 'subtle', 'soft', 'ghost'];
+const NOT_A_FILL = ['text', 'border', 'ring', 'outline', 'hover', 'focus', 'active', 'dark', 'from', 'to', 'via', 'fill', 'stroke', 'link', 'non', 'not', 'light', 'subtle', 'soft', 'ghost',
+  'nav', 'navigation', 'navbar', 'menu', 'sidebar', 'toggle', 'header', 'footer', 'content', 'area', 'column', 'title', 'logo'];
 /** A control marked as the main action by the names in common use. */
 const markedMain = (n) => classesOf(n).some((c) => { const w = words(c); return (w.includes('primary') || w.includes('cta')) && !w.some((x) => NOT_A_FILL.includes(x)); })
   || ['data-variant', 'data-priority', 'variant', 'color'].some((a) => /^(primary|main)$/i.test(attr(n, a) ?? ''));
@@ -57,14 +58,26 @@ export function factsOf({ nodes }, style, { main, measured } = {}) {
     seen.set(n, result);
     return result;
   };
+  const FAR = /-\d{3,}(\.\d+)?(px|rem|em|vw|vh|%)?/;
+  /**
+   * Also hidden by a trick: pushed far away, transparent, or with letters of no size. Asked of a label only: a button
+   * may be transparent until the pointer is near, and is still to be judged.
+   */
+  const hiddenLabel = (n) => {
+    if (unseen(n)) return true;
+    const d = (...names) => style.declared(n, ...names) ?? '';
+    return (/^(absolute|fixed|relative)$/.test(d('position')) && ['left', 'right', 'top', 'bottom', 'inset'].some((p) => FAR.test(d(p)))) || FAR.test(d('text-indent')) || FAR.test(d('transform'))
+      || /^0*\.?0+%?$/.test(d('opacity')) || px(d('font-size')) === 0;
+  };
   const holds = (a, b) => a.index <= b.index && b.index < a.end;
   /**
    * The text a person sees in `n` when `n` itself is on the screen. For a label, `field` is what it labels: a part
    * that hides both (a closed panel) hides nothing from the person who opened it.
    */
   const visibleText = (n, field = n) => {
-    for (const a of up(n)) { if (holds(a, field)) break; if (unseen(a)) return ''; }
-    return textOf(n, (x) => unseen(x) || attr(x, 'aria-hidden') === 'true' || ['select', 'svg', 'datalist'].includes(x.tag));
+    const out = field === n ? unseen : hiddenLabel;
+    for (const a of up(n)) { if (holds(a, field)) break; if (out(a)) return ''; }
+    return textOf(n, (x) => out(x) || attr(x, 'aria-hidden') === 'true' || ['select', 'svg', 'datalist'].includes(x.tag));
   };
   /** Clipped away or not displayed, other than by `hidden`, which a script takes off. */
   const offScreen = (n) => closest(n, (a) => !a.attrs.has('hidden') && unseen(a)) !== null;
@@ -113,11 +126,13 @@ export function factsOf({ nodes }, style, { main, measured } = {}) {
   const leftToBrowser = (n) => n.tag === 'input' && ['checkbox', 'radio', 'range', 'color', 'file'].includes(typeOf(n))
     && !['width', 'inline-size', 'height', 'block-size', 'appearance', '-webkit-appearance'].some((p) => style.declared(n, p) !== undefined);
 
-  const viewOf = (n) => closest(n, (x) => x.tag === 'dialog' || ['dialog', 'alertdialog', 'menu'].includes(roleOf(x)) || x.attrs.has('popover') || x.attrs.has('hidden'));
+  /** The header, the footer and the navigation of the site: they come with every page and have their own actions. */
+  const isFrame = (x) => x.tag === 'nav' || ['navigation', 'banner', 'contentinfo'].includes(roleOf(x)) || (['header', 'footer'].includes(x.tag) && !closest(x.parent, (a) => ['main', 'article', 'section', 'aside', 'form', 'dialog'].includes(a.tag)));
+  const viewOf = (n) => closest(n, (x) => isFrame(x) || x.tag === 'dialog' || ['dialog', 'alertdialog', 'menu'].includes(roleOf(x)) || x.attrs.has('popover') || x.attrs.has('hidden'));
   const isMain = main ? (n) => main.some((s) => matches(n, s) === true) : markedMain;
   const controls = nodes.filter((n) => (isField(n) || isButton(n) || isLink(n)) && !isGone(n));
   return {
-    nodes, ids, style, offScreen, holds, visibleText, nameOf, labelsOf, referenced, spoken, sizeOf, inSentence, leftToBrowser, viewOf, isMain, isDanger: markedDanger, typeOf, roleOf, isGone,
+    nodes, ids, style, offScreen, holds, visibleText, nameOf, labelsOf, referenced, spoken, sizeOf, inSentence, leftToBrowser, viewOf, isFrame, isMain, isDanger: markedDanger, typeOf, roleOf, isGone,
     fields: controls.filter(isField), buttons: controls.filter(isButton), links: controls.filter(isLink),
     buttonLike: controls.filter((n) => isButton(n) || (isLink(n) && styledAsButton(n)) || (isLink(n) && isMain(n))),
     langOf: (n) => (attr(closest(n, (x) => x.attrs.has('lang')) ?? { attrs: new Map() }, 'lang') ?? '').toLowerCase().split('-')[0],

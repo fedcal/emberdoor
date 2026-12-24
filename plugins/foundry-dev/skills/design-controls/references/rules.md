@@ -28,13 +28,13 @@ A platform or a design system that the project already uses wins over an [ours] 
 | 2.1 | When it is closed, the control shows its label **and** the value chosen. If nothing is chosen it says so, and no answer is chosen for the person. A setting may have a default. | A value preselected in a question gets sent unread [GOV.UK select]. |
 | 2.2 | The chosen row has a mark that is not only a colour. The row the keyboard is on looks different from the chosen one. | [1.4.1 A]; two states are two facts [ours] |
 | 2.3 | The suggestions of a combobox are as wide as the field. A menu is as wide as its longest row, up to the edge of the screen. Long texts go to a second line; if they are cut, the whole text can be had without a pointer. | [1.4.10 AA]; a cut name cannot be told from another [ours] |
-| 2.4 | The list opens below, or above when there is more room there. It never leaves the screen, and it scrolls inside itself. | [ours] |
+| 2.4 | The list opens below, or above when there is more room there. It is never higher than the room it has, at 400 % zoom too, and it scrolls inside itself. | [ours] |
 | 2.5 | Groups have a visible name and are never empty. Frequent or recent choices come first; the rest is in an order people know. | [APG listbox], [Apple menus] |
 | 2.6 | Nothing found: say what was looked for and what to do. An empty box is never shown. | [ours] |
-| 2.7 | Loading: a sign and a sentence after about 300 ms, inside the open list. A late answer to an older question is thrown away. | A sign that only flashes is noise [ours]. |
+| 2.7 | Loading: a sign and a sentence after about 300 ms, inside the open list. A late answer to an older question is thrown away, and so is its loading sign. | A sign that only flashes is noise [ours]. |
 | 2.8 | It did not load: say so, keep the text typed, and say how to try again. | [ours] |
 | 2.9 | A combobox says how many suggestions there are, or that there are none, to a screen reader, without moving the focus. | [4.1.3 AA] |
-| 2.10 | What was typed is never deleted. If only a listed value is accepted, say it as an error of the field. | [3.3.1 A], [GOV.UK error message] |
+| 2.10 | What was typed is never deleted. A listed name typed in full counts as chosen. If only a listed value is accepted, say it as an error of the field, and do not send the form. | [3.3.1 A], [GOV.UK error message] |
 | 2.11 | A menu shows unavailable actions as unavailable, in their place, and if possible with the reason. | A command that disappears is searched for [Apple menus]. |
 | 2.12 | A dangerous action is last in the menu, after a separator. | [ours] |
 
@@ -61,17 +61,17 @@ of a menu, and going back to the text at the end of a combobox, are two of the w
 | # | Rule | Why, and source |
 |---|---|---|
 | 3.1 | One main action for each view. An open dialog is a view of its own. All the others are lighter. | Apple allows one or two; GOV.UK says one [Apple buttons, GOV.UK button]. |
-| 3.2 | The text is a verb and its object: "Save the invoice", "Send 3 invitations". Not "OK", "Submit", "Yes". | It can be understood without the rest of the screen. Apple and GOV.UK ask for it; Microsoft accepts "OK" and "Yes" as standard. The list of the check is [ours]. |
-| 3.3 | The same action has the same words everywhere: the button, the title of the dialog, the message after it. | [3.2.4 AA] |
+| 3.2 | The text is a verb and its object: "Save the invoice", "Send 3 invitations". Not "OK", "Submit", "Yes". | It can be understood without the rest of the screen. Apple and GOV.UK ask for it. Microsoft accepts "OK" and "Yes" as standard, and Apple accepts "OK" where a dialog only informs. The check lets "Yes" pass under a question that is on the screen, and "OK" as the only choice of a dialog. Its list is [ours]. |
+| 3.3 | The same action has the same words everywhere: the button, the title of the dialog, the message after it. | [ours]. For the same function on several pages, naming it alike is [3.2.4 AA] |
 | 3.4 | Weight comes from colour and border, not from size. | Buttons in a row stay a row [Apple buttons]. |
 | 3.5 | "…" at the end means that another question comes before anything happens. | [Apple menus], [APG button] |
 | 3.6 | An icon with no text only when everybody knows it (close, search). It has a name for a screen reader. In a menu, all rows of a group have an icon or none has. | [4.1.2 A], [Apple menus] |
-| 3.7 | What can be undone is done at once, and offers the way back. What cannot be undone asks first. | A question asked every time is answered without reading [Apple alerts]. For legal and money matters one of the two, or a check, is required [3.3.4 AA]. |
-| 3.8 | The question names the object and the consequence: "Delete invoice 2026-118? It cannot be brought back." Its buttons are the two outcomes: "Keep the invoice", "Delete the invoice". | [Apple alerts], [Microsoft] |
-| 3.9 | In that question the focus starts on the safe answer. The dangerous one is never the default. | [Apple buttons], [Microsoft] |
+| 3.7 | What can be undone is done at once, and offers the way back. What cannot be undone asks first. | A question asked every time is answered without reading [Apple alerts]. A way back, a check or a confirmation is required where a page makes a legal commitment or a payment, **changes or deletes data that the person controls**, or sends the answers of a test [3.3.4 AA]. |
+| 3.8 | The question names the object and the consequence: "Delete invoice 2026-118? It cannot be brought back." Its buttons are the two outcomes: "Keep the invoice", "Delete the invoice". | Naming object and consequence: [Apple alerts]. The two outcomes as buttons: [ours], and it departs from others: Apple always calls the way out "Cancel", and Microsoft does so unless the word is unclear. In a product that follows a platform, write "Cancel" |
+| 3.9 | In that question the focus starts on the safe answer. The dangerous one is never the default. | [ours] for the focus; the rest is [Apple buttons], [Microsoft] |
 | 3.10 | The dangerous look is only for the final confirmation, and never red alone. | Red everywhere warns of nothing [GOV.UK button]; [1.4.1 A] |
 | 3.11 | A second press while the first is being done does nothing, and the server also refuses the double. | People double-click [GOV.UK button]. |
-| 3.12 | Do not disable the button that sends a form. Let it be pressed, and say what is missing. | A disabled button cannot explain itself [GOV.UK button]. |
+| 3.12 | Do not disable the button that sends a form. Let it be pressed, and say what is missing. | It has poor contrast and confuses people [GOV.UK button]; and it cannot say what is missing [ours]. |
 | 3.13 | It goes to a page: a link. It does something: a button. | They answer to different keys and are announced differently [APG button]. |
 
 ## 4. Fields and words
@@ -89,7 +89,7 @@ of a menu, and going back to the text at the end of a combobox, are two of the w
 | 4.9 | Accept spaces, dashes and any usual form of a number, and tidy it yourself. | [ours] |
 | 4.10 | Give the field its type, its keyboard and its `autocomplete`. Nothing asked before is asked again. | [1.3.5 AA], [3.3.7 A] |
 | 4.11 | Mark the fewer: "(optional)" in words when most are required, or the opposite. | [ours] |
-| 4.12 | One thing has one word in the whole product. Keep the list. | [3.2.4 AA] |
+| 4.12 | One thing has one word in the whole product. Keep the list. | [ours]; [3.2.4 AA] asks it only of components with the same function |
 | 4.13 | Leave room for other languages. A short word can become three times as long: "views" is "visualizzazioni" in Italian. No fixed width on a button or a label. | [W3C text size] |
 | 4.14 | Sentence case, no full stop on a button. | [GOV.UK button] for the case; the stop is [ours] |
 
@@ -105,7 +105,7 @@ of a menu, and going back to the text at the end of a combobox, are two of the w
 | 5.6 | A message with an error or a choice stays until it is closed. No message that matters leaves on a timer. | [2.2.1 A], [APG alert] |
 | 5.7 | Kind is told by a word and an icon, then by a colour. | [1.4.1 A] |
 | 5.8 | It is announced without taking the focus: `role="status"`; `role="alert"` only for what cannot wait. The region is on the page before the message. | [4.1.3 AA], [APG alert]; the last part is [ours], from use |
-| 5.9 | A dialog that opens takes the focus, and gives it back to what opened it. | [APG button] |
+| 5.9 | A dialog that opens takes the focus, and gives it back to what opened it. A message that is closed gives it back too: the focus is never lost with the part that held it. | [APG button]; [2.4.3 A] for the order of focus |
 
 ## 6. States, size, movement
 

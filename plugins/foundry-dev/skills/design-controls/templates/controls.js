@@ -48,13 +48,20 @@
     return { native: true };
   }
 
-  /** Below when there is room, above when there is more room there. */
-  const sideFor = ({ top, bottom }, height, windowHeight) => (windowHeight - bottom < height && top > windowHeight - bottom ? 'top' : 'bottom');
+  /** Below when there is room, above when there is more room there; and how high the list may be on that side. */
+  const GAP = 8; // between the control and the list, and between the list and the edge of the window
+  const roomFor = ({ top, bottom }, height, windowHeight) => {
+    const [above, below] = [top - GAP, windowHeight - bottom - GAP];
+    return below < height && above > below ? { side: 'top', room: above } : { side: 'bottom', room: below };
+  };
 
   // ---------- From here on, the page ----------
 
   const place = (anchor, popup) => {
-    popup.dataset.side = sideFor(anchor.getBoundingClientRect(), popup.offsetHeight, innerHeight);
+    popup.style.maxHeight = ''; // back to the height of the stylesheet, to measure it
+    const { side, room } = roomFor(anchor.getBoundingClientRect(), popup.offsetHeight, innerHeight);
+    popup.dataset.side = side;
+    if (popup.offsetHeight > room) popup.style.maxHeight = `${Math.max(room, 0)}px`;
     popup.dataset.align = 'start';
     if (popup.getBoundingClientRect().right > document.documentElement.clientWidth) popup.dataset.align = 'end';
   };
@@ -96,7 +103,8 @@
 
   /**
    * An input with suggestions. `load(text)` returns a promise of `[{ label, group }]`. `texts` holds the sentences, so
-   * that they can be translated: `loading`, `none(text)`, `found(count)`, `failed`, `unknown(text)`.
+   * that they can be translated: `loading`, `none(text)`, `found(count)`, `failed`, `unknown(text)`, and `missing` when
+   * the field may not stay empty. Returns `check(sending)`: call it before the form is sent.
    */
   function combobox(root, { load, texts }) {
     const input = root.querySelector('[role="combobox"]');
@@ -104,16 +112,18 @@
     const list = root.querySelector('[role="listbox"]');
     const note = root.querySelector('.popup-note');
     const status = root.querySelector('[role="status"]');
-    let state = { open: false, active: -1, options: [], chosen: input.value, asked: 0 };
+    // `options` are the rows on the screen, always: both change in `fill` and nowhere else.
+    let state = { open: false, active: -1, options: [], chosen: input.value.trim(), asked: 0 };
+    let slow; // one timer: it belongs to the newest question
     const rows = () => [...list.querySelectorAll('[role="option"]')];
 
     const draw = () => {
-      popup.hidden = !state.open;
+      popup.hidden = !state.open || (state.options.length === 0 && note.hidden); // never an empty box
       input.setAttribute('aria-expanded', String(state.open && state.options.length > 0));
+      if (!popup.hidden) place(input, popup);
       rows().forEach((row, i) => { row.dataset.active = String(i === state.active); if (i === state.active) row.scrollIntoView({ block: 'nearest' }); });
       if (state.active >= 0) input.setAttribute('aria-activedescendant', rows()[state.active].id);
       else input.removeAttribute('aria-activedescendant');
-      if (state.open) place(input, popup);
     };
     const set = (change) => { state = { ...state, ...change }; draw(); };
     const row = (option, i) => {
@@ -141,6 +151,7 @@
         group.append(title, inner);
         return [group];
       }));
+      state = { ...state, options, active: -1 };
     };
     const tell = (text, busy = false) => {
       note.hidden = !text;
@@ -150,37 +161,67 @@
     };
     const show = async (active) => {
       const asked = state.asked + 1; // a slow answer to an old question is thrown away
-      set({ open: true, active: -1, options: [], asked });
-      const slow = setTimeout(() => { tell(texts.loading, true); draw(); status.textContent = texts.loading; }, 300);
-      let options = null;
-      try { options = await load(input.value.trim()); } catch { /* told to the person below */ }
+      const text = input.value.trim();
       clearTimeout(slow);
-      if (asked !== state.asked || !state.open) return;
+      slow = setTimeout(() => { fill([]); tell(texts.loading, true); draw(); status.textContent = texts.loading; }, 300);
+      set({ open: true, active: -1, asked });
+      let options = null;
+      try { options = await load(text); } catch { /* told to the person below */ }
+      if (asked !== state.asked) return;
+      clearTimeout(slow);
       fill(options ?? []);
-      const text = options === null ? texts.failed : options.length === 0 ? texts.none(input.value.trim()) : '';
-      tell(text);
-      status.textContent = text || texts.found(options.length);
-      set({ options: options ?? [], active: options?.length ? (active === 'last' ? options.length - 1 : active) : -1 });
+      const problem = options === null ? texts.failed : options.length === 0 ? texts.none(text) : '';
+      tell(problem);
+      status.textContent = problem || texts.found(options.length);
+      set({ active: !options?.length ? -1 : active === 'last' ? options.length - 1 : active });
     };
-    const pick = (i) => { input.value = state.options[i].label; error(input, ''); set({ chosen: input.value, open: false, active: -1 }); };
+    const close = () => {
+      clearTimeout(slow);
+      fill([]);
+      tell('');
+      status.textContent = '';
+      set({ open: false, asked: state.asked + 1 });
+    };
+    const take = (label) => { input.value = label; error(input, ''); set({ chosen: label }); };
+    const pick = (i) => { take(state.options[i].label); close(); };
+    const named = (options, text) => options.find((o) => o.label.toLocaleLowerCase() === text.toLocaleLowerCase());
 
-    input.addEventListener('input', () => { set({ chosen: '' }); show(-1); });
+    /** True when the field may be sent. A name typed in full counts as chosen. The error stands at the field. */
+    const check = async (sending = false) => {
+      const text = input.value.trim();
+      if (text && text !== state.chosen) {
+        let found = named(state.options, text);
+        let problem = texts.unknown(text);
+        if (!found) try { found = named(await load(text), text); } catch { problem = texts.failed; }
+        if (input.value.trim() !== text) return false; // changed in the meantime: this answer is about another text
+        if (!found) { error(input, problem); return false; }
+        take(found.label);
+      }
+      const missing = !text && sending ? texts.missing ?? '' : '';
+      error(input, missing);
+      return !missing;
+    };
+
+    input.addEventListener('input', () => { error(input, ''); set({ chosen: '' }); show(-1); }); // the old error was about the old text
     input.addEventListener('click', () => { if (!state.open) show(-1); });
     input.addEventListener('keydown', (e) => {
       const next = comboboxKey(e.key, { open: state.open, active: state.active, count: state.options.length, text: input.value }, e);
       if (!next.native) e.preventDefault();
       if (next.pick !== undefined) return pick(next.pick);
-      if (next.clear) { input.value = ''; return set({ chosen: '' }); }
+      if (next.clear) return take('');
       if (next.open === true) return show(next.active);
-      const { native, ...change } = next;
-      return Object.keys(change).length ? set(change) : undefined;
+      if (next.open === false) return close();
+      return next.active === undefined ? undefined : set({ active: next.active });
     });
     list.addEventListener('pointerdown', (e) => e.preventDefault()); // the focus stays in the field
     list.addEventListener('click', (e) => { const i = rows().indexOf(e.target.closest('[role="option"]')); if (i >= 0) pick(i); });
-    input.addEventListener('blur', () => {
-      set({ open: false, active: -1, asked: state.asked + 1 });
-      if (input.value.trim() && !state.chosen) error(input, texts.unknown(input.value.trim())); // what was typed stays
+    input.addEventListener('blur', async () => {
+      const checked = check(); // before the rows go: it reads them first
+      close();
+      // The person is already elsewhere, so the error is also announced.
+      if (!await checked && document.activeElement !== input) status.textContent = document.getElementById(input.getAttribute('aria-errormessage')).textContent;
     });
+    return { check };
   }
 
   /** Shows, changes or takes away the error of a field. The field keeps what the person typed. */
@@ -201,6 +242,18 @@
     try { return await work(); } finally { button.removeAttribute('aria-busy'); button.removeAttribute('aria-disabled'); }
   }
 
+  const cameFrom = new WeakMap();
+  /** Changes what a region holds. If the focus was in there it goes back to where the person was, never to nowhere. */
+  function replaceIn(region, ...content) {
+    const inside = region.contains(document.activeElement);
+    if (!inside) cameFrom.set(region, document.activeElement);
+    region.replaceChildren(...content);
+    if (!inside) return;
+    const back = cameFrom.get(region);
+    if (back !== document.body) back?.focus();
+    if (document.activeElement === document.body) { region.tabIndex = -1; region.focus(); } // what caused it is gone
+  }
+
   /**
    * Puts a message in a region that is already on the page, so that it is announced. It stays until the person closes
    * it or another one takes its place: no message leaves on a timer.
@@ -212,10 +265,10 @@
     box.querySelector('strong').textContent = `${word}:`;
     box.querySelector('p span').textContent = text;
     const [extra, close] = box.querySelectorAll('button');
-    if (action) { extra.textContent = action.label; extra.addEventListener('click', () => { region.replaceChildren(); action.run(); }); } else extra.remove();
-    close.addEventListener('click', () => region.replaceChildren());
-    region.replaceChildren(box);
+    if (action) { extra.textContent = action.label; extra.addEventListener('click', () => { replaceIn(region); action.run(); }); } else extra.remove();
+    close.addEventListener('click', () => replaceIn(region));
+    replaceIn(region, box);
   }
 
-  globalThis.FoundryControls = { menuKey, comboboxKey, sideFor, menu, combobox, error, busy, say };
+  globalThis.FoundryControls = { menuKey, comboboxKey, roomFor, menu, combobox, error, busy, say };
 })();

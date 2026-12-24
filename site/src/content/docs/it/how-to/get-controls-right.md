@@ -13,7 +13,7 @@ Prerequisiti: il plugin `foundry-dev` e Node.js 22 o successivo. Non si installa
 
 ## Costruire con le regole
 
-Chiedi ciò che ti serve. Claude usa la skill da solo quando il lavoro tocca questi controlli; puoi anche
+Chiedi ciò che ti serve. Claude usa la skill da solo quando il lavoro tocca questi elementi; puoi anche
 chiamarla:
 
 ```text title="Prompt di Claude Code"
@@ -64,13 +64,13 @@ FINDING  vague-text  bad-form.html:13  button: "Submit" does not say what happen
 | 1 | almeno un problema |
 | 2 | nessun problema, ma qualcosa non è stato controllato; in CI trattalo come un fallimento |
 
-Se lo script non riconosce il tuo pulsante principale, indicalo: `--main '.mio-pulsante'`. Se un controllo va
-bene così com'è, escludilo con un motivo: `--allow '#theme=icona e posizione sono note'`.
+Se lo script non riconosce il tuo pulsante principale, indicalo: `--main '.mio-pulsante'`. Se un elemento va
+bene così com'è, escludilo con un motivo: `--allow '#language=il valore mostrato dice già che è una lingua'`.
 
 ## Limiti
 
 - Lo script legge la pagina. Non preme tasti e non ascolta uno screen reader: fallo a mano.
-- Un menu che uno script disegna più tardi non viene visto.
+- Un menu che uno script disegna più tardi non viene visto, e nemmeno un elemento cliccabile senza ruolo.
 - Senza il controllo di pagina di Foundry e un browser Chromium, le misure vengono dagli stili. Una misura che
   gli stili non stabiliscono è segnalata come `NOT CHECKED`.
 - Gli elenchi di parole vaghe coprono inglese, italiano, francese, tedesco, spagnolo e portoghese, e sono un

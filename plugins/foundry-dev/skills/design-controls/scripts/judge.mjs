@@ -21,15 +21,29 @@ export function clean(value, max = 60) {
 export const quoted = (value, max) => JSON.stringify(clean(value, max));
 const plain = (text) => text.toLowerCase().normalize('NFC').replace(/[^\p{L}\p{N}' ]+/gu, ' ').replace(/\s+/g, ' ').trim();
 
+const wordsOf = (text) => plain(text).split(' ').filter((w) => [...w].length > 3);
+/**
+ * WCAG technique G167: a button beside a single field can be its label. The button must act on that field (it sends the
+ * same form or search, or stands next to it) and say what the field is: a search, or a word of the field's own name.
+ */
+function labelledByButton(f, n) {
+  const isSearch = (x) => x.tag === 'search' || f.roleOf(x) === 'search';
+  const home = closest(n.parent, (x) => x.tag === 'form' || isSearch(x));
+  if (home && f.fields.filter((o) => f.holds(home, o)).length !== 1) return false;
+  const beside = (n.parent?.parts ?? []).filter((x) => typeof x !== 'string');
+  const at = beside.indexOf(n);
+  const acting = f.buttons.filter((b) => (home ? f.holds(home, b) && (isSearch(home) || ['submit', 'image'].includes(f.typeOf(b))) : b === beside[at - 1] || b === beside[at + 1]));
+  const search = Boolean(home && isSearch(home)) || f.typeOf(n) === 'search' || f.roleOf(n) === 'searchbox';
+  const own = wordsOf([f.nameOf(n), ...f.labelsOf(n).map((l) => f.spoken(l))].join(' '));
+  return acting.some((b) => (search ? Boolean(f.nameOf(b)) : wordsOf(f.visibleText(b)).some((w) => own.includes(w))));
+}
+
 function labels(f) {
   return f.fields.flatMap((n) => {
     if (f.labelsOf(n).some((l) => f.visibleText(l, n))) return [];
     const placeholder = attr(n, 'placeholder')?.trim();
     const name = f.nameOf(n) && !(n.tag === 'select' && !attr(n, 'aria-label') && !attr(n, 'aria-labelledby'));
-    // WCAG technique G167: one field labelled by the button beside it, such as a search field.
-    const home = closest(n.parent, (x) => x.tag === 'form' || f.buttons.some((b) => f.holds(x, b)));
-    const alone = home && f.fields.filter((o) => f.holds(home, o)).length === 1 && f.buttons.some((b) => f.holds(home, b) && f.nameOf(b));
-    if (alone && (name || f.labelsOf(n).some((l) => f.spoken(l)))) return [];
+    if ((name || f.labelsOf(n).some((l) => f.spoken(l))) && labelledByButton(f, n)) return [];
     return [placeholder
       ? finding('placeholder-as-label', n, `the placeholder ${quoted(placeholder)} is the only visible label, and it goes when a person types`)
       : finding('no-visible-label', n, 'no label tied to it that can be seen')];
@@ -55,6 +69,16 @@ function errors(f) {
   return [...dangling, ...silent.map((n) => finding('error-not-tied', n, 'aria-invalid is set and nothing says what is wrong (aria-describedby)')), ...loose];
 }
 
+/** "Yes" under a question on the screen, and "OK" as the only choice of a dialog that informs, say enough. */
+function answers(f, n, text, lists) {
+  const asked = closest(n.parent, (x) => ['fieldset', 'dialog'].includes(x.tag) || ['group', 'radiogroup', 'dialog', 'alertdialog'].includes(f.roleOf(x)));
+  if (!asked) return false;
+  const legend = asked.parts.find((x) => x.tag === 'legend');
+  if (lists.some((l) => l.answer?.includes(text)) && /[?\uff1f]/.test(`${f.nameOf(legend ?? { ...asked, parts: [] })}`)) return true;
+  const isDialog = asked.tag === 'dialog' || /dialog$/.test(f.roleOf(asked));
+  return isDialog && lists.some((l) => l.acknowledge?.includes(text)) && f.buttonLike.filter((b) => f.holds(asked, b) && f.visibleText(b)).length === 1;
+}
+
 function texts(f, words) {
   const missing = new Map();
   const judged = [...f.buttons, ...f.links].flatMap((n) => {
@@ -68,6 +92,7 @@ function texts(f, words) {
     if (lists.length === 0) { missing.set(lang, (missing.get(lang) ?? 0) + 1); return []; }
     const asButton = f.buttonLike.includes(n);
     if (!lists.some((l) => l[asButton ? 'button' : 'link'].includes(plain(text)))) return [];
+    if (asButton && answers(f, n, plain(text), lists)) return [];
     const longer = plain(f.nameOf(n)).length > plain(text).length;
     if (!asButton || longer) return [advice('vague-link', n, `${quoted(text)} does not say where it leads or what it does by itself`)];
     return [finding('vague-text', n, `${quoted(text)} does not say what happens: a verb and its object do`)];
@@ -75,15 +100,33 @@ function texts(f, words) {
   return [...judged, ...[...missing].map(([lang, count]) => unchecked('vague-text', null, `${count} text(s) in the language ${quoted(lang)}, for which there is no word list (--words)`))];
 }
 
+/**
+ * Two actions that stand in two cards of the same kind, each card with a text of its own: the same choice, offered
+ * for two things. They count as one.
+ */
+function parallel(f, a, b) {
+  const shared = closest(a.parent, (x) => f.holds(x, b));
+  const card = (n) => shared?.parts.find((x) => typeof x !== 'string' && f.holds(x, n));
+  const [x, y] = [card(a), card(b)];
+  return Boolean(x && y) && x !== a && y !== b && x.tag === y.tag && classesOf(x).join(' ') === classesOf(y).join(' ')
+    && [[x, a], [y, b]].every(([home, n]) => f.visibleText(home) !== f.visibleText(n));
+}
+
 function mainActions(f, { main }) {
   if (main === 'none') return [];
   return [...Map.groupBy(f.buttonLike.filter((n) => f.roleOf(n) !== 'menuitem' && f.roleOf(n) !== 'tab'), f.viewOf).entries()].flatMap(([view, list]) => {
     const where = view ? `in ${view.tag}${attr(view, 'id') ? `#${attr(view, 'id')}` : ''}` : 'on the page';
-    const mains = [...new Map(list.filter(f.isMain).map((n) => [plain(f.nameOf(n)), n])).values()];
-    if (mains.length > 1) return [finding('main-actions', mains[1], `${mains.length} different main actions ${where}: ${mains.slice(0, 4).map((n) => quoted(f.nameOf(n), 40)).join(', ')}`)];
     const seen = list.filter((n) => f.visibleText(n));
-    if (mains.length === 0 && seen.length > 1 && !seen.some(f.isDanger)) return [unchecked('main-actions', seen[0], `${seen.length} buttons ${where} and none recognised as the main one: name it with --main '<selector>', or --main none`)];
-    return [];
+    // An icon in the main colour is not the main action, unless it was named with --main.
+    const named = [...new Map((main ? list : seen).filter(f.isMain).map((n) => [plain(f.nameOf(n)), n])).values()];
+    const mains = named.reduce((kept, n) => (kept.some((k) => parallel(f, k, n)) ? kept : [...kept, n]), []);
+    if (mains.length > 1) return [finding('main-actions', mains[1], `${mains.length} different main actions ${where}: ${mains.slice(0, 4).map((n) => quoted(f.nameOf(n), 40)).join(', ')}`)];
+    if (mains.length === 1 || seen.length < 2 || seen.some(f.isDanger) || (view && f.isFrame(view))) return [];
+    // A form and a dialog lead to one thing. Other buttons, such as those of a pagination, may be equals.
+    const mustLead = (view && (view.tag === 'dialog' || /dialog$/.test(f.roleOf(view)))) || Map.groupBy(seen, (n) => closest(n, (x) => x.tag === 'form')).entries().some(([form, own]) => form && own.length > 1);
+    return [mustLead
+      ? unchecked('main-actions', seen[0], `${seen.length} buttons ${where} and none recognised as the main one: name it with --main '<selector>', or --main none`)
+      : advice('main-actions', seen[0], `${seen.length} buttons ${where} and none recognised as the main one: if one matters most, it does not show`)];
   });
 }
 

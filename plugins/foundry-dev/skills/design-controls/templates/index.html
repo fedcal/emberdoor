@@ -178,7 +178,7 @@
   const asked = new URLSearchParams(location.search).get('theme');
   if (['light', 'dark'].includes(asked)) { $('theme').value = asked; paint(asked); }
 
-  combobox($('customer-field'), {
+  const customer = combobox($('customer-field'), {
     load: async (text) => { await wait(text.length === 1 ? 900 : 60); return customers.filter((c) => c.label.toLowerCase().includes(text.toLowerCase())); },
     texts: {
       loading: 'Looking for customers…',
@@ -186,6 +186,7 @@
       found: (n) => (n === 1 ? '1 customer in the list.' : `${n} customers in the list.`),
       failed: 'The customers did not load. Check the connection, then type again.',
       unknown: (text) => `“${text}” is not in the list of customers. Choose one from the list, or empty the field.`,
+      missing: 'Choose the customer who receives the invoice. Press the down arrow for the whole list.',
     },
   });
 
@@ -198,15 +199,26 @@
   });
   $('confirm').addEventListener('close', () => { if ($('confirm').returnValue === 'delete') done('Invoice 2026-118 was deleted.'); });
 
+  const email = $('email');
+  const emailProblem = () => {
+    const typed = email.value.trim();
+    if (!typed) return 'Enter the email that receives the receipt, for example accounts@example.com.';
+    return email.validity.valid ? '' : `“${typed}” is not a complete email address. Write it like accounts@example.com.`;
+  };
+  // Judged when the form is sent; an error that is there goes as soon as it is put right.
+  email.addEventListener('input', () => { if (email.hasAttribute('aria-invalid') && !emailProblem()) error(email, ''); });
+
   document.querySelector('form').addEventListener('submit', (e) => {
     e.preventDefault();
-    const email = $('email');
-    const typed = email.value.trim();
-    const wrong = !typed ? 'Enter the email that receives the receipt, for example accounts@example.com.'
-      : email.validity.valid ? '' : `“${typed}” is not a complete email address. Write it like accounts@example.com.`;
-    error(email, wrong);
-    if (wrong) email.focus();
-    else busy($('save'), async () => { await wait(1500); done('Invoice 2026-118 was saved.'); });
+    busy($('save'), async () => {
+      const known = await customer.check(true);
+      const problem = emailProblem();
+      error(email, problem);
+      const wrong = known ? problem && email : $('customer');
+      if (wrong) return wrong.focus();
+      await wait(1500);
+      return done('Invoice 2026-118 was saved.');
+    });
   });
 </script>
 </body>

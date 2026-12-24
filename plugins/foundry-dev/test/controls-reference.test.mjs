@@ -10,7 +10,7 @@ const SKILLS = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'sk
 const TEMPLATES = path.join(SKILLS, 'design-controls', 'templates');
 const read = (f) => fs.readFileSync(path.join(TEMPLATES, f), 'utf8');
 await import('../skills/design-controls/templates/controls.js');
-const { menuKey, comboboxKey, sideFor } = globalThis.FoundryControls;
+const { menuKey, comboboxKey, roomFor } = globalThis.FoundryControls;
 
 describe('a menu of actions, by the Menu Button pattern', () => {
   const labels = ['Archive', 'Copy', 'Cancel', 'Delete'];
@@ -61,10 +61,12 @@ describe('a combobox, by the Combobox pattern', () => {
   test('the keys that edit text stay with the browser', () => { for (const k of ['Home', 'End', 'ArrowLeft', 'ArrowRight', 'a', 'Backspace', ' ']) assert.equal(key(k, { active: 1 }).native, true, k); });
 });
 
-test('a list opens above only when there is more room above', () => {
-  assert.equal(sideFor({ top: 100, bottom: 140 }, 300, 800), 'bottom');
-  assert.equal(sideFor({ top: 600, bottom: 640 }, 300, 800), 'top');
-  assert.equal(sideFor({ top: 100, bottom: 140 }, 900, 400), 'bottom');
+test('a list opens where there is more room, and is never higher than that room', () => {
+  assert.equal(roomFor({ top: 100, bottom: 140 }, 300, 800).side, 'bottom');
+  assert.equal(roomFor({ top: 600, bottom: 640 }, 300, 800).side, 'top');
+  assert.equal(roomFor({ top: 100, bottom: 140 }, 900, 400).side, 'bottom');
+  assert.deepEqual(roomFor({ top: 100, bottom: 144 }, 300, 256), { side: 'bottom', room: 104 }); // 400 % zoom
+  assert.deepEqual(roomFor({ top: 180, bottom: 224 }, 300, 256), { side: 'top', room: 172 });
 });
 
 describe('the reference obeys the other skills', () => {
@@ -89,6 +91,7 @@ describe('the reference obeys the other skills', () => {
     }
   });
   test('the quick accessibility scan', () => { const r = run('audit-accessibility/scripts/static-scan.mjs', TEMPLATES); assert.equal(r.status, 0, r.stdout); });
+  test('forced colours give the select its arrow back', () => assert.match(read('controls.css'), /@media \(forced-colors: active\) \{\s*select\.input \{ appearance: auto; \}/));
   test('components use roles only: no colour, no primitive, no request to another site', () => {
     const css = read('controls.css').replace(/\/\*[\s\S]*?\*\//g, '');
     assert.doesNotMatch(css.replace(/::backdrop \{[^}]*\}/, ''), /#[0-9a-f]{3,8}\b|\b(rgb|hsl|oklch)a?\(/i);

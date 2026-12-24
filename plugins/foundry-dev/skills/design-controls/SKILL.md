@@ -67,7 +67,7 @@ product. Texts that are written last are the ones that say "Invalid input".
 |---|---|
 | `tokens.css`, `tokens.manifest.json` | Roles for light and dark. Swap in your own; keep the role names, or map them |
 | `controls.css` | Every state of buttons, fields, lists, messages, progress, dialog |
-| `controls.js` | `menuKey`, `comboboxKey`, `sideFor` decide and touch no page: keep them in any framework. The rest binds them to HTML |
+| `controls.js` | `menuKey`, `comboboxKey`, `roomFor` decide and touch no page: keep them in any framework. The rest binds them to HTML |
 | `index.html` | The markup, the texts, and every state side by side |
 
 In a component framework keep the markup, the attributes and the three functions, and let the framework
@@ -91,8 +91,8 @@ Exit 0: nothing found. 1: findings. 2: something could not be checked. **2 is no
 | | `vague-text`, `main-actions` | rules 3.1, 3.2 |
 | | `hidden-shown`, `focus-removed`, `no-disabled-style`, `no-busy-style` | rules 6.1, 6.2, 6.8 |
 | | `target-size`: under 24 px, with no free space around | rule 6.4 |
-| `ADVICE` | `target-44`, `vague-link`, `title-only`, `no-focus-style`, `no-disabled-style`, `no-reduced-motion` | judge it; it does not change the exit code |
-| `NOT CHECKED` | `stylesheet` not read, `vague-text` in a language with no list, `main-actions` with no recognised main button, `target-size` not settled by the styles | give what is missing, or look by hand and say so |
+| `ADVICE` | `main-actions` for equal buttons outside a form, `target-44`, `vague-link`, `title-only`, `no-focus-style`, `no-disabled-style`, `no-reduced-motion` | judge it; it does not change the exit code |
+| `NOT CHECKED` | `stylesheet` not read, `vague-text` in a language with no list, `main-actions` in a form or a dialog with no recognised main button, `target-size` not settled by the styles | give what is missing, or look by hand and say so |
 
 - `--main '<selector>'` names the main button when its class is not one the script knows. `--main none` says
   that the view has none, and is printed.

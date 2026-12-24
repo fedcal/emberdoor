@@ -106,9 +106,20 @@ function partMatches(node, p, state) {
   return p.pseudo in known ? known[p.pseudo] : null;
 }
 
+const places = new WeakMap();
+/** The elements of a parent, and where each one stands. */
+function childrenOf(parent) {
+  if (!places.has(parent)) { const list = parent.parts.filter((x) => typeof x !== 'string'); places.set(parent, { list, at: new Map(list.map((x, i) => [x, i])) }); }
+  return places.get(parent);
+}
+/** Steps for one question. A chain such as `a ~ b ~ c` on a long list has more ways than can be tried: past this, it cannot be told. */
+const MAX_STEPS = 2000;
+
 export function matches(node, selector, state = null) {
   if (!selector.compounds) return null;
+  let steps = 0;
   const from = (n, i) => {
+    if ((steps += 1) > MAX_STEPS) return null;
     const { parts } = selector.compounds[i];
     // The state belongs to the element itself, or to what it stands in (a busy form).
     const here = all(parts.map((p) => partMatches(n, p, i === 0 || state === 'busy' || state === 'focus' ? state : null)));
@@ -116,10 +127,12 @@ export function matches(node, selector, state = null) {
     const { combinator } = selector.compounds[i];
     const parent = n.parent?.tag === '#root' ? null : n.parent;
     if (combinator === '>') return parent ? from(parent, i + 1) : false;
-    if (combinator === ' ') { let r = false; for (let a = parent, k = 0; a && a.tag !== '#root' && k < 200; a = a.parent, k += 1) { const h = from(a, i + 1); if (h === true) return true; if (h === null) r = null; } return r; }
-    const brothers = (n.parent?.parts ?? []).filter((x) => typeof x !== 'string');
-    const before = brothers.slice(0, brothers.indexOf(n));
-    return any((combinator === '+' ? before.slice(-1) : before).map((b) => from(b, i + 1)));
+    const search = (next) => { let r = false; for (let a = next(n); a && steps <= MAX_STEPS; a = next(a)) { const h = from(a, i + 1); if (h === true) return true; if (h === null) r = null; } return steps > MAX_STEPS ? null : r; };
+    if (combinator === ' ') return search((a) => (a.parent && a.parent.tag !== '#root' ? a.parent : null));
+    if (!n.parent) return false;
+    const { list, at } = childrenOf(n.parent);
+    if (combinator === '+') { const b = list[at.get(n) - 1]; return b ? from(b, i + 1) : false; }
+    return search((b) => list[at.get(b) - 1]);
   };
   return from(node, 0);
 }
