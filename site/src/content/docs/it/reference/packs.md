@@ -12,7 +12,7 @@ Il loader del kernel (`plugins/foundry-core/lib/packs.mjs`) legge la directory `
 
 | Pack | Plugin | Formato | Controlli | Parent | Ultima revisione | Fonti |
 |---|---|---|---|---|---|---|
-| `eu` | foundry-legal | pack.v1 | 39 |  | non impostata | 17 |
+| `eu` | foundry-legal | pack.v1 | 39 |  | non impostata | 18 |
 | `global-baseline` | foundry-legal | pack.v1 | 40 |  | non impostata | 7 |
 | `it` | foundry-legal | pack.v1 | 16 |  | non impostata | 2 |
 | `north-america` | foundry-legal | pack.v1 | 26 |  | non impostata | 4 |
