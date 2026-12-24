@@ -7,10 +7,13 @@
  * the returned summary and sends the agent back to write an artifact instead.
  */
 import { readHookInput, projectRoot, config, estimateTokens, decide, noOpinion, recordMetric, foundryInitialised } from '../lib/foundry.mjs';
+import { describeStop } from '../lib/subagent-stop.mjs';
 
 const input = await readHookInput();
 const message = String(input.last_assistant_message || '');
-if (!message) noOpinion();
+// A subagent that ends with no closing text is still a return: it handed its report over with
+// SubagentHandback, or it was stopped in the middle of its work, which is the one worth recording.
+if (!message && !input.agent_type) noOpinion();
 
 const root = projectRoot(input.cwd);
 // SubagentStop carries no matcher, so without this guard installing foundry-core armed a hard
@@ -33,7 +36,7 @@ const tokens = estimateTokens(message);
 const budget = cfg.handoffSummaryTokenBudget;
 const hardLimit = budget * HARD_LIMIT_MULTIPLIER;
 
-recordMetric(root, { kind: 'subagent_return', agent: input.agent_type, tokens });
+recordMetric(root, { kind: 'subagent_return', agent: input.agent_type, tokens, ...describeStop(input, { root }) });
 
 if (tokens <= hardLimit) noOpinion();
 

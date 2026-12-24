@@ -33,6 +33,7 @@ import { listCandidates } from '../lib/corrections.mjs';
 import { ingestUsageFile, readEvents, summarizeUsage } from '../lib/usage.mjs';
 import { enabledPluginNames as enabledPluginsIn } from '../lib/plugins.mjs';
 import { packsCommand } from '../lib/packs-cli.mjs';
+import { orchestrationCommand } from '../lib/orchestration-report.mjs';
 import { securityCommand, doctorSecurityCheck } from '../lib/security-view.mjs';
 import { rulesCommand, gatesWithRulesCommand, doctorRulesChecks } from '../lib/user-rules-cli.mjs';
 import {
@@ -73,6 +74,7 @@ const commands = {
   runbooks,
   packs: async (args) => { process.exitCode = await packsCommand(args, { root: ROOT }); },
   gates: (args) => { process.exitCode = gatesWithRulesCommand(args, { root: ROOT }); },
+  orchestration: (args) => { process.exitCode = orchestrationCommand(args, { root: ROOT }); },
   security: (args) => { process.exitCode = securityCommand(args, { root: ROOT }); },
   rules: (args) => { process.exitCode = rulesCommand(args, { root: ROOT }); },
   validateCmd,
@@ -1066,6 +1068,9 @@ function help() {
                                 from the local metrics log: counts and ids only, nothing is transmitted
                                 (exit 0 measured, 2 could-not-measure) [--json]
                                 [--rules] adds one row per rule of .foundry/rules.json, by its id
+  foundry orchestration report  how many subagents left their work on disk, ran out of turns or were
+                                taken up again, per wave, from the local metrics log
+                                (exit 0 measured, 2 could-not-measure) [--wave <name>] [--json]
   foundry security              what the gates deny, ask and miss in this project, one line per
                                 category (exit 0 printed, 1 a security key nobody reads is set,
                                 2 could-not-measure) [--table] every level, labelled enforced,
