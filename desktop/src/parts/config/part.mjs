@@ -1,11 +1,13 @@
 import { replaceAt, valueAt } from '../../core/at.mjs';
 import { emptyApprover, emptyConfig, emptyEnvironment, environmentsOf } from '../../core/config.mjs';
 import { definePart, joinOnce } from '../../core/part.mjs';
+import checkWords from './check-words.mjs';
 import formWords from './form-words.mjs';
 import { formActions, loadForm } from './form.mjs';
 import ownWords from './words.mjs';
 
-const words = { en: joinOnce('text', [ownWords.en, formWords.en]), it: joinOnce('text', [ownWords.it, formWords.it]) };
+const wordsIn = (language) => joinOnce('text', [ownWords, formWords, checkWords].map((words) => words[language]));
+const words = { en: wordsIn('en'), it: wordsIn('it') };
 
 /** The lists a person makes longer and shorter, and what a new item is. */
 const NEW_ITEM = Object.freeze({ approvers: emptyApprover, environments: emptyEnvironment });
@@ -54,7 +56,7 @@ function actions(kit) {
 export default definePart({
   id: 'config', place: 'main', words, screen: () => import('./screen.jsx'),
   icon: 'M6 3h9l4 4v14H6zM15 3v4h4M9 12h7M9 16h7', actions,
-  commands: ['config.load', 'config.save', 'limits.read', 'limits.open', 'config.open', 'config.review', 'config.write'],
+  commands: ['config.load', 'config.save', 'limits.read', 'limits.open', 'config.open', 'config.review', 'config.write', 'config.check'],
   quiet: ['config.open', 'config.review'],
   state: { limits: [] },
   perProject: { draft: null, saved: null, unsaved: false, errors: [], form: null },

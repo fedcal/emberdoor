@@ -1,8 +1,9 @@
 /**
- * What the app does with the programs on this computer: look for them, and run `foundry doctor`.
+ * What the app does with the programs on this computer: look for them, and run `foundry doctor` and `foundry delivery check`.
  * The CLI that runs is the installed plugin's, never a copy inside the project being looked at.
  */
 import path from 'node:path';
+import { notChecked, parseCheck } from '../core/delivery-check.mjs';
 import { isNewEnough } from '../core/foundry-version.mjs';
 import { PRODUCT } from '../core/identity.mjs';
 import { visible } from '../core/plain.mjs';
@@ -14,6 +15,23 @@ const DOCTOR_BUDGET_MS = 60_000;
 const notRun = (reason) => ({ verdict: 'not-run', reason, checks: [], unparsed: [], examined: null });
 /** Why a started program gave no result; anything else means that it never started. */
 const UNFINISHED = { timeout: 'timeout', ERR_CHILD_PROCESS_STDIO_MAXBUFFER: 'too-much', stopped: 'stopped' };
+
+/** Why the plugin's program is not started, or null. What Claude Code does not run, or did not get from us, this app does not run either. */
+function whyNot(foundry, node) {
+  if (foundry.state !== 'found') return foundry.reason === 'cannot-ask' ? 'cannot-ask' : 'foundry';
+  if (!foundry.enabled) return 'disabled';
+  if (foundry.marketplace !== PRODUCT.marketplace) return 'other-marketplace';
+  if (!isNewEnough(foundry.version)) return 'too-old';
+  if (node.state !== 'found') return node.state === 'old' ? 'node-old' : 'node';
+  return null;
+}
+
+/** The checks look at the nearest folder with the product or Git in it, which may not be the one that is open. */
+async function examinedBy(files, stateFolder, project) {
+  if (!stateFolder || !path.isAbsolute(stateFolder)) return null;
+  const folder = path.dirname(stateFolder);
+  return { folder: visible(folder), here: await files.samePlace(folder, project) };
+}
 
 export function createWorkbench({ env, platform, home, files, run }) {
   let shell = null;
@@ -39,26 +57,27 @@ export function createWorkbench({ env, platform, home, files, run }) {
     return { node: show(node), claude: show(claude), foundry: show(foundry) };
   }
 
-  /** The checks look at the nearest folder with the product or Git in it, which may not be the one that is open. */
-  async function examinedBy(stateFolder, project) {
-    if (!stateFolder || !path.isAbsolute(stateFolder)) return null;
-    const folder = path.dirname(stateFolder);
-    return { folder: visible(folder), here: await files.samePlace(folder, project) };
+  /** Runs the plugin's own program in the project: `{ refused }` with why it did not, or what it printed. */
+  async function ask(project, args) {
+    const { machine, node, foundry } = await look(project, { again: false });
+    const refused = whyNot(foundry, node);
+    if (refused) return { refused };
+    const result = await run(node.program, [foundry.cli, ...args], { cwd: project, env: machine.env, timeoutMs: DOCTOR_BUDGET_MS });
+    return result.reason ? { refused: UNFINISHED[result.reason] ?? 'failed' } : result;
   }
 
   async function doctor(project) {
-    const { machine, node, foundry } = await look(project, { again: false });
-    if (foundry.state !== 'found') return notRun(foundry.reason === 'cannot-ask' ? 'cannot-ask' : 'foundry');
-    // What Claude Code does not run, or did not get from us, this app does not run either.
-    if (!foundry.enabled) return notRun('disabled');
-    if (foundry.marketplace !== PRODUCT.marketplace) return notRun('other-marketplace');
-    if (!isNewEnough(foundry.version)) return notRun('too-old');
-    if (node.state !== 'found') return notRun(node.state === 'old' ? 'node-old' : 'node');
-    const result = await run(node.program, [foundry.cli, 'doctor'], { cwd: project, env: machine.env, timeoutMs: DOCTOR_BUDGET_MS });
-    if (result.reason) return notRun(UNFINISHED[result.reason] ?? 'failed');
+    const result = await ask(project, ['doctor']);
+    if (result.refused) return notRun(result.refused);
     const { stateFolder, ...parsed } = parseDoctor(result);
-    return { ...parsed, examined: await examinedBy(stateFolder, project) };
+    return { ...parsed, examined: await examinedBy(files, stateFolder, project) };
   }
 
-  return { inspect, doctor, describe: () => describeMachine({ again: false }) };
+  /** Offline: it reads the delivery file, and asks no platform. */
+  async function checkDelivery(project) {
+    const result = await ask(project, ['delivery', 'check', '--json']);
+    return result.refused ? notChecked(result.refused) : parseCheck(result);
+  }
+
+  return { inspect, doctor, checkDelivery, describe: () => describeMachine({ again: false }) };
 }
