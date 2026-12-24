@@ -70,7 +70,7 @@ blocked. The [changelog](/en/project/changelog/) says what each release changed.
 Append `#<ref>` to the marketplace source to pin it to a branch or tag:
 
 ```bash
-claude plugin marketplace add fedcal/emberdoor#v0.3.4
+claude plugin marketplace add fedcal/emberdoor#v0.3.5
 ```
 
 You then read the catalog as it stood at that tag, and install the versions it lists. Emberdoor's own
@@ -100,7 +100,7 @@ What the documentation says happens, and why the tags matter:
 - `claude plugin list` shows a tag-resolved dependency with a 12-character commit suffix on its
   version, such as `2.1.0-8713c5b11005`.
 
-The tags exist from release 0.2.9 onward, created by the release workflow (see
+The tags exist from release 0.2.9 onward (with the present names from 0.3.5), created by the release workflow (see
 [Release process](/en/project/releasing/)); the 0.2.9 tags were created by hand after the
 release. Releases before 0.2.9 have no per-plugin tags, and so fall under the second case.
 

@@ -7,6 +7,12 @@ lockstep: one release number, one tag `vX.Y.Z`.
 
 ## [Unreleased]
 
+### Fixed
+
+- **The EU pack says whom each AI Act, NIS2, DORA, Cyber Resilience Act and accessibility control binds, from when, with which exceptions and in which article** (#357); a duty that does not apply yet is no longer worded as a present gap. Software read the cited articles in the official texts on 2026-12-24, so 17 controls lose `unverifiedCitation`; `eu-en301549-conformance` keeps it. Not legal advice.
+
+## [0.3.5] — 2026-12-24
+
 ### Added
 
 - A **Contributors** page in English and Italian, generated from `scripts/data/contributors.json`, the
@@ -151,7 +157,6 @@ Fixes from the independent review of M100, before release:
 
 ### Fixed
 
-- **The EU pack says whom each AI Act, NIS2, DORA, Cyber Resilience Act and accessibility control binds, from when, with which exceptions and in which article** (#357); a duty that does not apply yet is no longer worded as a present gap. Software read the cited articles in the official texts on 2026-12-24, so 17 controls lose `unverifiedCitation`; `eu-en301549-conformance` keeps it. Not legal advice.
 - Documentation site: the header no longer cuts the title and the links at tablet width. Below 80rem the
   links have a row of their own, and the home page menu closes when focus leaves it. The footer no
   longer joins words and links. `site/scripts/check-header.mjs` pins the rules in the build (#308).
