@@ -58,6 +58,7 @@ Usate dagli script di un checkout di Foundry e dalla CI. Non influiscono su un p
 | `FOUNDRY_LIB_URL` | CI e script del repository | `scripts/quickstart-timing.mjs` | `scripts/quickstart-timing.mjs` passa l'URL del file `lib/foundry.mjs` al proprio processo figlio. Strumento del repository; non per gli utenti. |
 | `GITHUB_STEP_SUMMARY` | CI e script del repository | `scripts/quickstart-timing.mjs` | File di GitHub Actions a cui `scripts/quickstart-timing.mjs` aggiunge la propria tabella, se impostato. |
 | `GITHUB_ACTIONS` | CI e script del repository | `scripts/refresh-lifecycle.mjs` | Impostata da GitHub Actions. `scripts/refresh-lifecycle.mjs` registra `verifiedOn` solo quando vale `true`, salva l'indirizzo dell'esecuzione (da `GITHUB_SERVER_URL`, `GITHUB_REPOSITORY` e `GITHUB_RUN_ID`) e stampa gli errori come annotazioni. |
+| `GITHUB_EVENT_PATH` | CI e script del repository | `scripts/mac-runner-hook.mjs` | Impostata dal runner di GitHub Actions. `scripts/mac-runner-hook.mjs`, l'hook di avvio job del runner dei maintainer, legge da lì il contenuto dell'evento per confrontare il commit e il repository di origine di una pull request con quelli attesi. |
 | `RUNNER_OS` | CI e script del repository | `scripts/quickstart-timing.mjs` | Nome del runner di GitHub Actions usato da `scripts/quickstart-timing.mjs` per etichettare la tabella; ripiega su `os.type()`. |
 <!-- /gen:internal -->
 

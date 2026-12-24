@@ -116,6 +116,11 @@ const VARS = [
     it: 'Impostata da GitHub Actions. `scripts/refresh-lifecycle.mjs` registra `verifiedOn` solo quando vale `true`, salva l\'indirizzo dell\'esecuzione (da `GITHUB_SERVER_URL`, `GITHUB_REPOSITORY` e `GITHUB_RUN_ID`) e stampa gli errori come annotazioni.',
   },
   {
+    name: 'GITHUB_EVENT_PATH', audience: 'internal',
+    en: 'Set by the GitHub Actions runner. `scripts/mac-runner-hook.mjs`, the job-started hook of the maintainers\' own runner, reads the event payload from it to compare a pull request\'s head commit and head repository with the expected ones.',
+    it: 'Impostata dal runner di GitHub Actions. `scripts/mac-runner-hook.mjs`, l\'hook di avvio job del runner dei maintainer, legge da lì il contenuto dell\'evento per confrontare il commit e il repository di origine di una pull request con quelli attesi.',
+  },
+  {
     name: 'RUNNER_OS', audience: 'internal',
     en: 'GitHub Actions runner name used by `scripts/quickstart-timing.mjs` to label its table; falls back to `os.type()`.',
     it: 'Nome del runner di GitHub Actions usato da `scripts/quickstart-timing.mjs` per etichettare la tabella; ripiega su `os.type()`.',
