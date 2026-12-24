@@ -14,6 +14,9 @@ lockstep: one release number, one tag `vX.Y.Z`.
   and Sonnet 5.5 are now `legacy`. Mythos 5 and 5.1 are listed, and the replacements for Opus 4.5 and
   Sonnet 4.5 are the 5.6 models. The pricing template has entries for both new models, at zero. No
   agent's `model:` or `effort:` changed, and none was re-measured on 5.6.
+- **Checked against Claude Code 2.1.358**: manifest validation passes on every plugin and on the
+  marketplace. `AUTHORING.md` §1.5 records what changed for hooks after 2.1.352; no hook was run on the
+  new version.
 
 ## [0.3.4] — 2026-12-18
 

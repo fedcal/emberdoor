@@ -70,7 +70,7 @@ From inside a Claude Code session:
 /plugin enable  foundry-dev@foundry
 ```
 
-`foundry-core` is the kernel and is enabled on install. Every other plugin ships with `defaultEnabled: false`, so install it and then enable it, or none of its agents and skills load. Requirements: Node.js 22 or later, and Claude Code 2.1.352, the newest version Foundry was checked on (see [Requirements](#requirements)).
+`foundry-core` is the kernel and is enabled on install. Every other plugin ships with `defaultEnabled: false`, so install it and then enable it, or none of its agents and skills load. Requirements: Node.js 22 or later, and Claude Code 2.1.358, the newest version Foundry was checked on (see [Requirements](#requirements)).
 
 ## First success
 
@@ -132,7 +132,7 @@ The test count was measured on 2026-12-17 (macOS, Node v26.13.1, 31 s). CI runs 
 
 ## Requirements
 
-- Claude Code **2.1.352**, the newest version Foundry was checked on (2026-12-17). Its hook contract was last read out of the binary on 2.1.332. Only 2.1.247, 2.1.250, 2.1.330, 2.1.332, 2.1.337, 2.1.339 and 2.1.352 were ever checked, so no minimum version is claimed. Gating commands that skills inject while they load (`PreSkillShellCommand`) needs 2.1.332 or later; older versions run them ungated, and `foundry doctor` and the session start say so (the compatibility preflight).
+- Claude Code **2.1.358**, the newest version Foundry was checked on (2026-12-24: manifest validation and reading only). Its hook contract was last read out of the binary on 2.1.332. Only 2.1.247, 2.1.250, 2.1.330, 2.1.332, 2.1.337, 2.1.339, 2.1.352 and 2.1.358 were ever checked, so no minimum version is claimed. Gating commands that skills inject while they load (`PreSkillShellCommand`) needs 2.1.332 or later; older versions run them ungated, and `foundry doctor` and the session start say so (the compatibility preflight).
 - Node.js **22+**. The kernel has no runtime dependencies, and `npm install` is never required to use Foundry.
 - No other plugin is required. Foundry is self-contained: test-first, debugging, design, planning, review and completion are its own disciplines, and nothing is detected or installed alongside it.
 
