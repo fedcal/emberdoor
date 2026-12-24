@@ -51,7 +51,7 @@ describe('REQ-ADOPT-004: no environment value leaves its file', () => {
       `CONT=one \\`, `${secret()}=`,
       `KEY=-----BEGIN ${'PRIVATE'} KEY-----`, `${secret()}=`, `-----END ${'PRIVATE'} KEY-----`,
       `${secret()} is malformed`, `: ${secret()}=x`, `=${secret()}`, `bad-${secret()}=${secret()}`,
-      `aGVsbG8${'gd29ybGQgdGhpcyBpcw'}==`,
+      `${secret(['aGVsbG8', 'gd29ybGQgdGhpcyBpcw'].join(''))}==`,
       `OPEN="${secret()}`, `${secret()}=`,
     ].join('\n'),
     '.env.example': `API_TOKEN=${secret()}\nNEEDED=\n`,

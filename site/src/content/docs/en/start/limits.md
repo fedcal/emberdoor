@@ -153,6 +153,18 @@ code is harmless: on one reviewer's set of 127 malicious samples, an earlier bui
 
 The full list is on [the scan page](/foundry/en/how-to/scan-agent-surface/#what-it-does-not-see).
 
+## What `foundry inventory` does not do
+
+[`foundry inventory`](/foundry/en/how-to/inventory-a-repository/) records the files of a repository. It
+does not understand them.
+
+- Existing documents are listed and not converted.
+- It keeps environment values out of its own output and files. It does not stop an agent from opening a
+  `.env` file with its own tools.
+- Reads of a variable are matched text, so its two mismatch lists are a place to look, not a proof.
+- Public interfaces are not measured, and commands are read from `package.json` only.
+- It has not been run on Windows.
+
 ## What Foundry is not
 
 - **Not a sandbox.** See the bypass classes above.
