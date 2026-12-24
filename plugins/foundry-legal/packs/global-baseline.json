@@ -309,7 +309,7 @@
       "controlId": "gbl-iso27701-role",
       "theme": "privacy",
       "instrument": "ISO/IEC 27701:2025 (Privacy information management systems — requirements and guidance)",
-      "requirement": "The organisation determines and documents its role for each processing activity (PII controller, PII processor, or both) and applies the corresponding set of PIMS controls.",
+      "requirement": "Not verified: the text is sold. Our own check, not what a clause says: the organisation's role (PII controller, PII processor or both) is documented for each processing activity.",
       "appliesWhen": {
         "allOf": [
           "data.personal"
@@ -319,7 +319,7 @@
         "doc: a statement of role per processing activity",
         "doc: customer-facing contracts that assign controller/processor roles",
         "ask: are there activities where the organisation is a controller over its own customers' end users",
-        "ask: which edition is the organisation certified or contracted against; the clauses of the 2025 edition were not opened for this pack"
+        "ask: which edition is the organisation certified or contracted against, and what does its text say; the clauses of the 2025 edition are not verified here: the text is sold"
       ],
       "severity": "medium",
       "unverifiedCitation": true
@@ -328,7 +328,7 @@
       "controlId": "gbl-iso27701-minimisation",
       "theme": "privacy",
       "instrument": "ISO/IEC 27701:2025 — collection limitation and data minimisation",
-      "requirement": "Collection of personally identifiable information is limited to what is relevant, proportional and necessary for the identified purposes, and purposes are documented before collection.",
+      "requirement": "Not verified: the text is sold. Our own check, not what a clause says: each field of personal data collected serves a purpose that is documented.",
       "appliesWhen": {
         "allOf": [
           "data.personal"
@@ -338,7 +338,7 @@
         "code: request/response DTOs and form fields, checked field by field against a stated purpose",
         "code: analytics and telemetry payloads, which are the usual source of over-collection",
         "ask: which fields could be removed without breaking a stated purpose",
-        "ask: which clause of the edition in use sets this; the clauses of the 2025 edition were not opened for this pack"
+        "ask: which edition is the organisation certified or contracted against, and what does its text say on this; the clauses of the 2025 edition are not verified here: the text is sold"
       ],
       "severity": "medium",
       "unverifiedCitation": true

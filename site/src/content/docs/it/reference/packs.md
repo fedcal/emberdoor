@@ -15,8 +15,8 @@ Il loader del kernel (`plugins/foundry-core/lib/packs.mjs`) legge la directory `
 | `eu` | foundry-legal | pack.v1 | 39 |  | non impostata | 8 |
 | `global-baseline` | foundry-legal | pack.v1 | 40 |  | non impostata | 11 |
 | `it` | foundry-legal | pack.v1 | 16 |  | non impostata | 25 |
-| `north-america` | foundry-legal | pack.v1 | 26 |  | non impostata | 32 |
-| `uk-apac-latam` | foundry-legal | pack.v1 | 26 |  | non impostata | 31 |
+| `north-america` | foundry-legal | pack.v1 | 26 |  | non impostata | 33 |
+| `uk-apac-latam` | foundry-legal | pack.v1 | 26 |  | non impostata | 33 |
 
 ## eu
 
@@ -203,8 +203,8 @@ Controlli per severità: critical 2, high 21, medium 3, low 0. Temi: `accessibil
 | `br-lgpd-security-and-incidents` | resilience | high | Brazil — LGPD Art. 46 and 48 (security measures and incident communication) and Resolution CD/ANPD 15/2024 | tutti di `data.personal`, `markets.brazil` |
 | `br-lgpd-transfers` | privacy | high | Brazil — LGPD Art. 33 (international transfer of personal data) and Resolution CD/ANPD 19/2024 | tutti di `data.personal`, `markets.brazil` |
 | `in-dpdp-notice-consent` | privacy | high | India — Digital Personal Data Protection Act, 2023, sections 4, 5 and 7, and Rules, 2025, rule 3 | tutti di `data.personal`, `markets.india` |
-| `in-dpdp-fiduciary-duties` | privacy | high | India — Digital Personal Data Protection Act, 2023, sections 8, 10 and 17 (duties of a Data Fiduciary), and Rules, 2025, rule 8 | tutti di `data.personal`, `markets.india` |
-| `in-dpdp-children` | privacy | high | India — Digital Personal Data Protection Act, 2023, section 9 (personal data of children), and Rules, 2025, rule 12 and Fourth Schedule | tutti di `markets.india`; almeno uno di `data.children`, `users.minors` |
+| `in-dpdp-fiduciary-duties` | privacy | high | India — Digital Personal Data Protection Act, 2023, sections 8, 10 and 17 (duties of a Data Fiduciary), as amended by Order S.O. 5458(E) of 5 October 2026, and Rules, 2025, rule 8 | tutti di `data.personal`, `markets.india` |
+| `in-dpdp-children` | privacy | high | India — Digital Personal Data Protection Act, 2023, section 9 (personal data of children), as amended by Order S.O. 5458(E) of 5 October 2026, and Rules, 2025, rule 12 and Fourth Schedule | tutti di `markets.india`; almeno uno di `data.children`, `users.minors` |
 | `in-dpdp-breach` | resilience | high | India — Digital Personal Data Protection Act, 2023, section 8(6) (personal data breach), and Rules, 2025, rule 7 | tutti di `data.personal`, `markets.india` |
 | `jp-appi-purpose-and-consent` | privacy | high | Japan — Act on the Protection of Personal Information (APPI), Art. 17, 18, 20(2), 21 and 22 | tutti di `data.personal`, `markets.japan` |
 | `jp-appi-third-party-and-transfers` | privacy | high | Japan — APPI Art. 27 to 30 (provision to third parties and cross-border transfer) and Commission rules Art. 15 | tutti di `data.personal`, `markets.japan` |

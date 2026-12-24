@@ -15,29 +15,29 @@ const INDIA = /^Not applicable yet: from 13 May 2027, the government's own readi
 
 /** Per control: what decides whether something is a gap, so it must stand in `requirement`. */
 const REQUIREMENT = {
-  'na-state-ai-discrimination': [/from 1 January 2027/, /within 30 days/, /commercially reasonable/, /2024 text.*is replaced from that date/, /whether it is enforced now was not established/],
+  'na-state-ai-discrimination': [/from 1 January 2027/, /within 30 days/, /commercially reasonable/, /2024 text.*started on 30 June 2026.*is replaced from that date/, /whether it is enforced now was not established/, /Before 1 January 2027 nothing missing under the new text is a gap/],
   'na-sox-records-retention': [/^Auditors of issuers keep.*seven years/, /anyone, the issuer included/, /set no general retention period for the issuer's own records/],
   'na-marketing-communications': [/unless the recipient agreed beforehand/, /10 business days/, /autodialer or an artificial or prerecorded voice/, /do-not-call/],
   'na-biometric-statutes': [/^State law differs/, /Illinois.*private right of action/, /Texas requires notice and consent/, /Washington accepts notice, consent or a mechanism/],
   'na-state-health-data': [/^In Washington/, /or be necessary for a product or service the consumer requested/, /signed authorization/, /geofences/],
-  'na-glba-safeguards': [/under FTC jurisdiction/, /within 30 days.*at least 500 consumers/, /fewer than 5,000 consumers are exempt/],
-  'na-state-privacy-patchwork': [/thresholds/, /but not Utah/],
+  'na-glba-safeguards': [/under FTC jurisdiction/, /as soon as possible, and within 30 days of discovery.*unencrypted information of at least 500 consumers/, /fewer than 5,000 consumers are exempt/],
+  'na-state-privacy-patchwork': [/^Each within its own scope and thresholds/, /but not Utah/, /under listed conditions, Texas \(§ 541\.055\(e\)\)/],
   'na-state-breach-notification': [/access to or acquisition of/, /depending on the state/, /no-harm exceptions/],
   'na-section-508': [/^Federal agencies/, /WCAG 2\.0 Level A and AA/, /undue burden/, /does not bind state and local bodies/],
   'na-ada-title-iii-web': [/WCAG 2\.1 Level AA/, /26 April 2027/, /26 April 2028/, /not a gap under that rule/, /Title III has no wording on websites/],
   'na-nyc-ll144-aedt': [/employment agencies/, /substantially assists or replaces/, /from the past year/, /at least 10 business days/],
-  'ca-accessibility': [/except the smallest private ones/, /phase in from 5 December 2027.*not a gap/, /50 or more employees.*WCAG 2\.0 Level AA/],
-  'uk-gdpr-reform': [/since 5 February 2026/, /Art\. 30\) did not change/],
+  'ca-accessibility': [/except the smallest private ones/, /phase in from 5 December 2027, and until the date that applies to the entity their absence is not a gap/, /50 or more employees.*WCAG 2\.0 Level AA/],
+  'uk-gdpr-reform': [/since 5 February 2026/, /Since 19 June 2026.*within 30 days.*s\. 164A/, /Art\. 30\) did not change/],
   'uk-pecr-cookies': [/unless a Schedule A1 exception applies/, /soft opt-in/, /telephone marketing has its own rules/],
   'uk-international-transfers': [/regulations approving it/, /not materially lower/, /EU clauses alone do not cover a UK transfer/],
-  'br-lgpd-rights-and-dpo': [/controller appoints an encarregado/, /small agents may offer a contact channel/],
+  'br-lgpd-rights-and-dpo': [/controller appoints an encarregado and publishes the encarregado's identity and contact details/, /small agents may offer a contact channel/],
   'br-lgpd-security-and-incidents': [/communicated by the controller/],
   'in-dpdp-notice-consent': [INDIA, /Eighth Schedule/],
-  'in-dpdp-fiduciary-duties': [INDIA, /unless a law requires retention/, /notified as Significant Data Fiduciaries/],
+  'in-dpdp-fiduciary-duties': [INDIA, /unless a law requires retention/, /notified as Significant Data Fiduciaries/, /data protection impact assessments and data audits/],
   'in-dpdp-children': [INDIA, /are prohibited, except/],
   'in-dpdp-breach': [INDIA, /any personal data breach/, /72 hours/],
   'jp-appi-purpose-and-consent': [/with listed exceptions/, /endeavours to keep/],
-  'jp-appi-third-party-and-transfers': [/designated as equivalent/, /with listed exceptions/],
+  'jp-appi-third-party-and-transfers': [/unless a listed exception applies, the country is designated as equivalent, or the recipient/, /with listed exceptions/],
   'jp-appi-incident-report': [/Commission's rules designate/],
   'au-privacy-cross-border': [/APP entity/, /Exceptions include/],
   'au-notifiable-breaches': [/within 30 days/, /remedial action/],
@@ -88,7 +88,18 @@ test('the flag stays where a cited text was not opened, and a step names that te
 test('the predicates follow the party the text binds', () => {
   const { appliesWhen } = control('na-section-508');
   assert.deepEqual(appliesWhen, { allOf: ['markets.us'], anyOf: ['org.sells-to-us-federal', 'org.public-body'] });
-  assert.match(hints('na-section-508'), /is the public body a federal agency/);
+  assert.match(hints('na-section-508'), /^ask: is the public body a federal agency of the United States.*state, local or foreign body/);
+});
+
+test('limits that a reader needs while collecting evidence stand in the steps', () => {
+  assert.match(hints('na-state-privacy-patchwork'), /Connecticut.*since 1 July 2026.*sensitive data/);
+  assert.match(hints('ca-accessibility'), /5 December 2027.*staff training there and in private entities with 100 or more employees; 5 December 2028/);
+  assert.match(hints('jp-appi-third-party-and-transfers'), /for a recipient abroad.*Art\. 28\(1\)/);
+  for (const id of ['in-dpdp-fiduciary-duties', 'in-dpdp-children']) assert.match(control(id).instrument, /S\.O\. 5458\(E\) of 5 October 2026/, id);
+});
+
+test('a later date holds back only the duty that carries it', () => {
+  for (const { pack } of [na, uk]) assert.match(pack.verificationRequired, /A duty that a control dates later is not due before that date.*the control's other duties apply now\./);
 });
 
 test('texts read in Portuguese, Japanese and Chinese say that the English words are ours', () => {

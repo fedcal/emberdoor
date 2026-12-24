@@ -11,7 +11,7 @@ const controls = [...it.controls, ...gbl.controls];
 const reread = [...it.pack.sources, ...gbl.pack.sources].filter((s) => s.checkedOn === DAY);
 const control = (id) => controls.find((c) => c.controlId === id);
 const hints = (id) => control(id).evidenceHints.join('\n');
-const EAA_SERVICES = /Since 28 June 2025.*Legislative Decree 82\/2022.*Art\. 25\(3\)/;
+const EAA_SERVICES = /Since 28 June 2025.*to providers of services covered by Legislative Decree 82\/2022.*Art\. 25\(3\)/;
 
 /** Per control: what decides whether something is a gap, so it must stand in `requirement`. */
 const REQUIREMENT = {
@@ -26,7 +26,7 @@ const REQUIREMENT = {
   'it-agid-interoperability': [/Art\. 2\(2\)/, /should use/, /private parties/, /already active may stay in use \(Art\. 50-ter\(7\)\)/],
   'it-public-procurement-documentation': [/Art\. 91/, /Law 136\/2010 Art\. 3/, /contracting authority's task \(Art\. 115, 116\)/],
   'it-agid-cloud-qualification': [/ordinary, critical or strategic/, /private providers are qualified \(Art\. 17\)/, /public ones.*Art\. 15/, /in the EU.*documented exceptions/],
-  'it-nis2-transposition': [/24 hours.*72 hours.*one month/, /1 January 2027.*31 July 2027/, /nothing missing is a gap/, /Art\. 3\(14\), 3\(15\) and 32\(3\)/],
+  'it-nis2-transposition': [/24 hours.*72 hours.*one month/, /1 January 2027.*31 July 2027/, /^Essential and important entities register with ACN/, /Art\. 3\(14\).*Art\. 32\(3\).*exempt from these measures and reports, not from registration/, /Art\. 3\(15\) are outside the decree/, /not a gap; registration is already due/],
   'it-digital-preservation': [/person responsible for preservation/, /outside preservation service is optional/, /private parties \(CAD Art\. 2\(3\)\)/],
   'gbl-asvs-authn-session': [/From Level 2.*6\.3\.3.*11\.4\.2.*7\.3/],
   'gbl-asvs-access-control': [/explicit permission/, /trusted service layer, not by client-side code \(8\.3\.1\)/],
@@ -75,6 +75,7 @@ test('each control names the article, chapter or document, and a source of that 
 
 test('limits that a reader needs while collecting evidence stand in the steps', () => {
   assert.match(hints('it-nis2-transposition'), /2024\/2690/);
+  assert.match(hints('it-nis2-transposition'), /before NIS2; its earlier measures stay due \(determination 379907\/2025, Art\. 5 and 6\)/);
   assert.match(hints('it-agid-cloud-qualification'), /30 June 2026/);
   assert.match(hints('it-agid-interoperability'), /Art\. 50-ter\(2-bis\)/);
   assert.match(hints('it-public-procurement-documentation'), /EUR 40,000/);
@@ -96,8 +97,15 @@ test('the predicates follow the scope of the texts', () => {
 
 test('the flag stays only on the two controls whose cited text was not opened', () => {
   assert.deepEqual(controls.filter((c) => c.unverifiedCitation).map((c) => c.controlId), ['gbl-iso27701-role', 'gbl-iso27701-minimisation']);
-  for (const id of ['gbl-iso27701-role', 'gbl-iso27701-minimisation']) assert.match(control(id).instrument, /ISO\/IEC 27701:2025/);
+  for (const id of ['gbl-iso27701-role', 'gbl-iso27701-minimisation']) {
+    assert.match(control(id).instrument, /ISO\/IEC 27701:2025/);
+    assert.match(control(id).requirement, /^Not verified: the text is sold\. Our own check, not what a clause says: /);
+  }
   assert.match(reread.find((s) => s.note.includes('gbl-iso27701-role')).note, /clauses.*were not read/);
+});
+
+test('a later date holds back only the duty that carries it', () => {
+  assert.match(it.pack.verificationRequired, /A duty that a control dates later is not due before that date.*the control's other duties apply now\./);
 });
 
 test('the packs claim a reading by software and nothing more', () => {
