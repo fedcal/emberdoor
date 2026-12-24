@@ -14,7 +14,7 @@ La base comune su cui girano tutti i reparti.
 
 | Plugin | Che cosa copre | Stato | Abilitato all'installazione | Agenti | Skill |
 |---|---|---|---|---|---|
-| [`foundry-core`](/foundry/it/plugins/core/) | Il kernel: i gate, i contratti tra agenti, la memoria governata e il comando `foundry`. | stabile | sì | 4 | 8 |
+| [`foundry-core`](/foundry/it/plugins/core/) | Il kernel: i gate, i contratti tra agenti, la memoria governata e il comando `foundry`. | stabile | sì | 4 | 9 |
 
 ## Reparti tecnici
 

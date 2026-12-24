@@ -213,14 +213,14 @@ impieghi qui è quello di leggere e di scegliere i tuoi fatti.
      facts, retrieved on demand     ~61 tokens across 1 facts [estimated]
      runbooks, retrieved on demand  ~0 tokens [estimated]
      blackboard artifacts           ~0 tokens (never loaded wholesale) [estimated]
-     plugin surface (upper bound)    ~21408 tokens — 81 agent and 89 skill descriptions across all 14 plugins in the tree [estimated]
+     plugin surface (upper bound)    ~21479 tokens — 81 agent and 90 skill descriptions across all 14 plugins in the tree [estimated]
                                     no settings file names an enabled plugin, so this is a ceiling, not a measurement
 
      eager loading would cost       ~61 tokens per session [estimated]
      index-first costs              ~76 tokens per session [estimated]
      saving                         ~0 tokens per session (-25%) [estimated]
 
-     The saving above is about memory only. Foundry would add at most ~21408 tokens [estimated]
+     The saving above is about memory only. Foundry would add at most ~21479 tokens [estimated]
      of plugin surface to every session; disable the verticals you are not using.
 
    Estimates use ~4 characters per token. For billed usage see /cost and /usage.
@@ -264,10 +264,7 @@ impieghi qui è quello di leggere e di scegliere i tuoi fatti.
      ok   0 runbooks, all mutating ones document rollback
      ok   no expired gate overrides still in the file
      ok   no blackboard artifacts to validate (0 checked — nothing was measured)
-    FAIL  hook integrity: drift — a hook script changed since its manifest was written
-            foundry-core/lib/check-kinds.mjs: file sha256 differs from hooks/integrity.json
-            foundry-core/lib/switchboard-write.mjs: file sha256 differs from hooks/integrity.json
-            foundry-core/lib/write-rules.mjs: file sha256 differs from hooks/integrity.json
+     ok   hook integrity: match (foundry-core: 44 files, 17 entries)
      ok   MCP server "foundry" answers: 9 tools
             memory_search, memory_write, memory_index, runbook_list, runbook_get, contract_validate, blackboard_write, blackboard_read, token_report
      ok   connector tiers: Tier 1 available through 1 healthy server(s); 0 Tier 2 tool(s), each gated with ask
@@ -275,9 +272,9 @@ impieghi qui è quello di leggere e di scegliere i tuoi fatti.
      ok   no hook event overlaps another plugin or settings layer (0 other plugins read)
      ok   no rule files found (looked in /tmp/foundry-docs/home/.claude/rules, /home/me/acme-api/.claude/rules)
 
-   1 check(s) failed.
+   All checks passed.
    $ echo $?
-   1
+   0
    ```
    {/* /gen:doctor */}
 

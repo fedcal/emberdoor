@@ -9,7 +9,7 @@
  * document is part of it: change one character and the old signature no longer answers.
  *
  * A DECISION is a line of .foundry/decisions.jsonl. `foundry decide` is its only writer and works
- * only where a person can type the id back; an agent has no such terminal and is refused. The file
+ * only in a terminal, where the id is typed back; an agent's shell has none and is refused. The file
  * is on the kernel's protected list, so an agent's write to it is asked. Text that says "approved
  * by the user" anywhere else is never read. This stops an agent that acts in good faith; a program
  * run by the user's own account can always imitate the user, and no local file can prevent that.
@@ -152,7 +152,7 @@ export async function decide(root, id, answer, io) {
   if (!item) return { code: 2, message: `nothing with the id ${JSON.stringify(id)} waits for a decision (see foundry decisions)` };
   const wrong = answerProblems(item, answer, on);
   if (wrong.length) return { code: 2, message: wrong.join('\n') };
-  if (!io.interactive) return { code: 2, message: 'a decision is recorded only by a person, in a terminal of their own. An agent cannot do this: ask the person to run the command.' };
+  if (!io.interactive) return { code: 2, message: 'a decision is recorded only by a person, in a terminal of their own. An agent must not do this: ask the person to run the command.' };
   const typed = await io.ask(`${item.question}\n  about     ${item.subject}\n  prepared  ${item.from}\n  answer    ${answer.choose}\n  by        ${answer.by}\nType ${id} to record this as your decision: `);
   if (typed.trim() !== id) return { code: 1, message: 'nothing was recorded' };
   if (!queue(root, on).items.some((i) => i.id === id)) return { code: 1, message: 'it changed while you were reading: nothing was recorded. Read it again.' };

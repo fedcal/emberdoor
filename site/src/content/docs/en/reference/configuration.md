@@ -14,7 +14,7 @@ The tables on this page are generated from `plugins/foundry-core/lib/foundry.mjs
 they still match the code.
 
 :::caution[Claude Code asks before it writes this file]
-A write to `.foundry/config.json`, `overrides.json` or `approvals.json` from a Claude Code session is
+A write to `.foundry/config.json`, `overrides.json`, `approvals.json` or `decisions.jsonl` from a Claude Code session is
 always confirmed by a person, and `guard-bash` rule `foundry-config-write` denies a shell command that
 writes them. Edit the file in your editor or in a reviewed commit.
 :::

@@ -1,12 +1,12 @@
 ---
 title: foundry-config
-description: "Chiede sempre conferma prima che una Write, Edit o NotebookEdit tocchi .foundry/config.json, overrides.json o approvals.json."
+description: "Chiede sempre conferma prima che una Write, Edit o NotebookEdit tocchi .foundry/config.json, overrides.json, approvals.json o decisions.jsonl."
 sidebar:
   order: 17
 last_reviewed: "2026-12-24"
 ---
 
-Chiede sempre conferma prima che una Write, Edit o NotebookEdit tocchi `.foundry/config.json`, `overrides.json` o `approvals.json`.
+Chiede sempre conferma prima che una Write, Edit o NotebookEdit tocchi `.foundry/config.json`, `overrides.json`, `approvals.json` o `decisions.jsonl`.
 
 ## In breve
 

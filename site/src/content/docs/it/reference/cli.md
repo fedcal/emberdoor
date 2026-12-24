@@ -59,7 +59,7 @@ foundry — Foundry for Claude Code
   foundry notice check <file>   find phrases only a professional may write, and missing notices
                                 [--acts <id>,...]; 'stamp' adds the notices, 'list' names the acts
   foundry decisions             what waits for you (exit 0 nothing, 1 something, 2 could-not-measure) [--json]
-  foundry decide <id>           record your own answer, in your own terminal; an agent is refused
+  foundry decide <id>           record your own answer; refused where there is no terminal
                                 --choose <answer> --by "Your Name" [--reason "..."] [--expires YYYY-MM-DD]
   foundry signoff check [file]  was each document put forward signed by a person, as it is now?
   foundry departments           the departments, and which are on in this project [--json]
@@ -149,10 +149,7 @@ $ foundry doctor
   ok   0 runbooks, all mutating ones document rollback
   ok   no expired gate overrides still in the file
   ok   no blackboard artifacts to validate (0 checked — nothing was measured)
- FAIL  hook integrity: drift — a hook script changed since its manifest was written
-         foundry-core/lib/check-kinds.mjs: file sha256 differs from hooks/integrity.json
-         foundry-core/lib/switchboard-write.mjs: file sha256 differs from hooks/integrity.json
-         foundry-core/lib/write-rules.mjs: file sha256 differs from hooks/integrity.json
+  ok   hook integrity: match (foundry-core: 44 files, 17 entries)
   ok   MCP server "foundry" answers: 9 tools
          memory_search, memory_write, memory_index, runbook_list, runbook_get, contract_validate, blackboard_write, blackboard_read, token_report
   ok   connector tiers: Tier 1 available through 1 healthy server(s); 0 Tier 2 tool(s), each gated with ask
@@ -160,8 +157,8 @@ $ foundry doctor
   ok   no hook event overlaps another plugin or settings layer (0 other plugins read)
   ok   no rule files found (looked in /tmp/foundry-docs/home/.claude/rules, /home/me/project/.claude/rules)
 
-1 check(s) failed.
-[exit 1]
+All checks passed.
+[exit 0]
 ```
 <!-- /gen:doctor -->
 
@@ -405,6 +402,56 @@ plugin abilitato. È così che `compliance-engine` legge i pacchetti.
 cartella di plugin. Codici di uscita: `0` pulito, `1` un pacchetto non caricato o un controllo
 fallito, `2` impossibile misurare (nessun pacchetto, riferimento sconosciuto, profilo illeggibile,
 un controllo che non ha potuto misurare).
+
+## `foundry register`
+
+Controlla gli elenchi che un progetto tiene. Il formato, i campi e le regole sono in
+[Registri](/foundry/it/reference/registers/).
+
+| Comando | Che cosa fa |
+|---|---|
+| `foundry register [list]` | tutti i registri descritti dai plugin attivi, e quali tiene questo progetto |
+| `foundry register show <id>` | i suoi campi e le sue regole, a parole |
+| `foundry register example <id> [--csv]` | un file da cui partire, o l'intestazione di un foglio di calcolo |
+| `foundry register check [<id>] [--file <path>] [--on YYYY-MM-DD] [--json]` | controlla un registro, o tutti quelli di questo progetto |
+
+Codici di uscita: `0` pulito, `1` segnalazioni, `2` non misurabile. Un registro vuoto o assente dà `2`.
+
+## `foundry decisions`, `foundry decide` e `foundry signoff`
+
+Che cosa aspetta una persona, la sua risposta e i documenti che ha firmato. I passi sono in
+[Rispondere a ciò che ti aspetta](/foundry/it/how-to/answer-what-waits/).
+
+| Comando | Codici di uscita |
+|---|---|
+| `foundry decisions [--json]` | `0` non aspetta nulla, `1` qualcosa aspetta, `2` un file non si è potuto leggere |
+| `foundry decide <id> --choose <risposta> --by "Il tuo nome" [--reason "..."] [--expires YYYY-MM-DD]` | `0` registrata, `1` non confermata, `2` rifiutata: id sconosciuto, risposta mancante, o nessun terminale |
+| `foundry signoff check [<file>]` | `0` ogni documento è firmato così com'è ora, `1` uno non lo è, `2` nulla è stato presentato o un file non si è potuto leggere |
+
+## `foundry notice`
+
+Trova le frasi che rivendicano un atto riservato a una professione e aggiunge l'avviso che quel lavoro porta.
+
+| Comando | Che cosa fa |
+|---|---|
+| `foundry notice [list] [--json]` | gli atti riservati, chi può compierli e l'avviso di ciascuno |
+| `foundry notice check <file> [--acts <id,...>] [--json]` | `1` quando trova una frase elencata o manca un avviso |
+| `foundry notice stamp <file> --acts <id,...>` | aggiunge gli avvisi, una volta sola |
+
+Il codice di uscita `0` di `check` significa che nessuna frase elencata è stata trovata. Non è una revisione.
+
+## `foundry departments`
+
+Stampa i reparti per area di lavoro, ciascuno con il suo responsabile e se il plugin è attivo, installato o
+previsto. `--json` lo stampa per un programma; `--plugins-dir <dir>` controlla invece un albero di sorgenti.
+Un progetto aggiunge i propri in `.foundry/departments.json`:
+
+```json
+{ "departments": [{ "id": "night-shift", "owner": "Ada Example", "line": "people" }] }
+```
+
+Codici di uscita: `0` pulito, `1` un problema, per esempio una riga che ridefinisce un reparto di Foundry,
+`2` un file illeggibile.
 
 ## `foundry validate <schema-id> <percorso-json>`
 
