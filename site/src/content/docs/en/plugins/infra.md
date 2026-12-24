@@ -160,6 +160,7 @@ This plugin registers no hooks.
 - `firewall-lets-ssh-in` answers for IPv4 and says what it saw for IPv6. A ufw row whose form the check does not know leaves both firewall questions unmeasured.
 - `firewall-closed-by-default` means no rule opens every port to everybody. Rules that open every port but one still pass it.
 - An agent in a subfolder of `.claude/agents`, or whose `name:` differs from its file name, is not recognised as an agent, so its name can accept a port.
+- With ufw off, `ufw show added` does not say when a rule is for one address family only, so the answer for IPv4 or IPv6 can be wrong.
 - An accepted port is a decision somebody wrote down. It does not say that the port is safe. Two hosts with the same name
   share their accepted ports.
 - A clean answer is about these nine rules on the day of the export. It does not say that the host is secure.

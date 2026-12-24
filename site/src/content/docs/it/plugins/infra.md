@@ -159,6 +159,7 @@ Questo plugin non registra hook.
 - `firewall-lets-ssh-in` risponde per IPv4 e dice cosa ha visto per IPv6. Una riga di ufw in una forma che il controllo non conosce lascia senza misura entrambe le domande sul firewall.
 - `firewall-closed-by-default` significa che nessuna regola apre tutte le porte a chiunque. Regole che ne aprono tutte tranne una lo superano comunque.
 - Un agente in una sottocartella di `.claude/agents`, o con un `name:` diverso dal nome del file, non viene riconosciuto come agente, quindi il suo nome può accettare una porta.
+- Con ufw spento, `ufw show added` non dice quando una regola vale per una sola famiglia di indirizzi, quindi la risposta per IPv4 o IPv6 può essere sbagliata.
 - Una porta accettata è una decisione che qualcuno ha scritto. Non dice che la porta è sicura. Due server con lo stesso nome
   condividono le porte accettate.
 - Una risposta pulita riguarda queste nove regole nel giorno della raccolta. Non dice che il server è sicuro.
