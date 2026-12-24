@@ -155,6 +155,7 @@ test('exit 1: a seal taken out breaks the chain; seals written again are seen wi
   const kept = seals.at(-1).sha256;
   const other = sealedMonth();
   assert.equal(check(other, '--kept-seal', kept).exit, 0);
+  assert.equal(check(other, '--kept-seal', ` ${kept.toUpperCase()}`).exit, 0, 'capital letters are the same fingerprint');
   other.edit('journal.csv', 'Stickers', 'Badges');
   other.remove('journal-seals.json');
   assert.equal(other.run('seal-journal.mjs', 'entries', '--by', 'Ada Example').exit, 0);

@@ -32,6 +32,11 @@ function readMoney(root) {
   return { money: questions.length ? null : { currency, decimals }, questions };
 }
 
+const MAX_LISTED = 1_000;
+/** The first of a long list, and how many more there are: nobody reads a million findings, and they would not fit. */
+export const listed = (list, more) => (list.length > MAX_LISTED ? [...list.slice(0, MAX_LISTED), more(list.length - MAX_LISTED)] : list);
+export const moreFindings = (at) => (n) => ({ at, rule: 'more-findings', message: `${n} more findings are not listed`, why: 'Put the first ones right, then check again.' });
+
 const MAX_NAMED = 5;
 /** What LibreOffice and Excel put beside a file while it is open. */
 const OPEN_MARK = /^(\.~lock\.|~\$)/;
@@ -65,9 +70,9 @@ function readRegister(root, id, place, on, loaded) {
   const changed = r.file && !r.unmeasured.length && !read.rows ? [`it could not be read a second time: ${read.error}`] : [];
   return {
     rows: read.rows ?? [],
-    unmeasured: [...r.unmeasured, ...changed].map((u) => `${id}: ${u}`),
-    findings: r.findings.map((f) => ({
-      at: `${r.file}${f.line ? `:${f.line}` : ''}  ${f.id ?? '(whole register)'}  ${f.field ?? ''}`.trimEnd(), rule: f.rule, message: f.message, why: f.why,
+    unmeasured: listed([...r.unmeasured, ...changed], (n) => `${n} more reasons`).map((u) => `${id}: ${u}`),
+    findings: listed(r.findings, moreFindings(null)).map((f) => ({
+      at: f.rule === 'more-findings' ? r.file : `${r.file}${f.line ? `:${f.line}` : ''}  ${f.id ?? '(whole register)'}  ${f.field ?? ''}`.trimEnd(), rule: f.rule, message: f.message, why: f.why,
     })),
     notices: r.d ? kernel.noticesFor(r.d.regulated) : [],
   };

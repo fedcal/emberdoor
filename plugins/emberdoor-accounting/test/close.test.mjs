@@ -164,6 +164,8 @@ test('two rows with one number are found, with or without a series and a rate, a
     ['a series and a rate', { series: 'A', ...rate('200') }, { series: 'A', ...rate('200') }],
     ['one rate in two spellings', { series: 'A', ...rate('200') }, { series: 'A', ...rate('200.00') }],
     ['spaces around the number', {}, { number: ' 2026-1 ' }],
+    ['a character nobody sees', {}, { number: '2026\u200b-1' }],
+    ['a character nobody sees, with a series and a rate', { series: 'A', ...rate('200') }, { series: 'A', number: '2026-1\u2060', ...rate('200') }],
   ]) {
     const r = twoRows(one, two);
     assert.equal(r.exit, 1, label);

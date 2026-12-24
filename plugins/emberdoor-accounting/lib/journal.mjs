@@ -149,7 +149,7 @@ function sealFindings(seals, entries, periods, money, keptSeal) {
     if (!e) findings.push({ at, rule: 'sealed-entry-gone', message: `it was sealed on ${s.sealedOn} and is no longer in the journal`, why: again });
     else if (fingerprint(s.previous, 'entry', entryValue(e, money)) !== s.sha256) findings.push({ at, rule: 'sealed-entry-changed', message: `it is not what was sealed on ${s.sealedOn}`, why: again });
   });
-  if (keptSeal !== undefined && !seals.some((s) => s.sha256 === keptSeal)) findings.push({ at: 'the chain', rule: 'kept-seal-missing', message: 'the seal you kept is not in it', why: 'The seals were written again after the day you noted that one.' });
+  if (keptSeal !== undefined && !seals.some((s) => s.sha256 === keptSeal.trim().toLowerCase())) findings.push({ at: 'the chain', rule: 'kept-seal-missing', message: 'the seal you kept is not in it', why: 'The seals were written again after the day you noted that one.' });
   // In the order in which they were closed: an entry sealed before the first of them was sealed before the others.
   const ranges = [...closed].filter(([id]) => byId.has(id) && isRange(byId.get(id))).sort(([, a], [, b]) => a - b)
     .map(([id, place]) => ({ id, place, first: byId.get(id).first, last: byId.get(id).last }));

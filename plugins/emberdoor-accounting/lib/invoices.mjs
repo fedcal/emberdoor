@@ -20,6 +20,9 @@ function rateOf(value) {
   return `${whole.slice(start)}.${part.slice(0, end)}`;
 }
 
+/** Two texts that a person reads as one: other widths of a letter, and characters nobody sees, do not count. */
+const asRead = (v) => (typeof v === 'string' ? kernel.normal(v.normalize('NFKC').replace(/[\p{Cf}\p{Cc}]/gu, '')) : v);
+
 /**
  * Two rows for one invoice number and one rate. A field left out counts as a value here: the rule
  * same-number-twice of the register skips such a row. What that rule reports is not said again.
@@ -28,8 +31,9 @@ function sameNumber(rows) {
   const first = new Map();
   const reported = new Set();
   return rows.filter((r) => kernel.isFilled(r.issuer) && kernel.isFilled(r.number)).flatMap((r) => {
-    const parts = [r.issuer, kernel.isFilled(r.series) ? r.series : null, r.number].map((v) => kernel.normal(v));
-    const [key, written] = [rateOf(r.taxRate), kernel.normal(r.taxRate)].map((rate) => JSON.stringify([...parts, rate ?? null]));
+    const parts = [r.issuer, kernel.isFilled(r.series) ? r.series : null, r.number];
+    const key = JSON.stringify([...parts.map(asRead), rateOf(r.taxRate)]);
+    const written = JSON.stringify([...parts, r.taxRate ?? null].map((v) => kernel.normal(v)));
     const byEngine = kernel.isFilled(r.series) && kernel.isFilled(r.taxRate) && reported.has(written);
     reported.add(written);
     if (!first.has(key)) { first.set(key, r); return []; }
