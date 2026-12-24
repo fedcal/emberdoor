@@ -108,6 +108,8 @@ see_window() {
 
   [ -d "$home/.config/$APP_ID" ] || { echo "its data are not in .config/$APP_ID:"; ls -A "$home/.config"; return 1; }
   others=$(find "$home" -mindepth 1 -maxdepth 2 ! -path "$home/.config" ! -path "$home/.config/$APP_ID" ! -path "$home/.cache" ! -path "$home/.cache/mesa_shader_cache*" ! -path "$home/.cache/fontconfig" ! -path "$home/.cache/dconf")
+  # What imitates the processor keeps a cache too, in the home of whoever it runs for.
+  if emulated; then others=$(grep -vxF "$home/.cache/rosetta" <<<"$others"); fi
   if [ -n "$others" ]; then echo 'it left more than its own folder and what the system keeps for every program:'; echo "$others"; return 1; fi
   kill "$pid"
   for _ in $(seq 40); do kill -0 "$pid" 2>/dev/null || return 0; sleep 0.5; done
