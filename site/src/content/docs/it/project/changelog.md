@@ -21,6 +21,31 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
 
 ### Added
 
+- `foundry-dev`: the `check-rendered-page` skill. A built file or a URL is opened at phone, tablet and
+  desktop widths in a Chromium-family browser already on the machine, and hidden, covered or cut text,
+  broken images, script errors, failed requests and sideways scroll are named with their element. One
+  picture per width is saved and the skill writes what it sees apart from what was measured. Exit 0 clean,
+  1 findings, 2 not measured: also when the page was still loading or sent the browser to another address. Nothing is installed and no debugging port is opened. See the
+  [how-to](https://fedcal.github.io/foundry/en/how-to/check-a-page/).
+- `foundry-growth`: the `check-claim-sources` skill. A number offered as proof, a customer quotation, a
+  customer logo or a rating that `claims.json` does not cover is a finding with its place, in English and
+  Italian; each review needs a source of its own, and marked empty slots are listed for the owner. It does not verify that a claim is true.
+- **`/foundry-dev:design-direction`** settles what a site or page is for before any code: who it serves, the
+  one action, what only this business can say, what it must not look like, one memorable element. It asks only
+  for what the person has not said, in one message, and offers two concrete directions.
+  `check-direction.mjs` finds an empty answer, an answer made only of generic words (English and Italian; a
+  project can add a language), more than one action, and a record that no person approved. On an existing page
+  the skill first says how much must change, and `compare-words.mjs` shows that a refinement kept the words.
+- **`check-look.mjs`** lists four signs of a default generated look as advice. The rules are data with a reason,
+  sources, a date and an expiry. An expired rule is reported and not applied, a rule with no source or no
+  expiry fails the build, a project switches one off with a reason, and no sign changes the exit code.
+- **`/foundry-dev:design-typography`** and **`check-type.mjs`** set and measure type on any stack: at most two
+  families, visible steps between sizes, line length in characters, headings close to their own text, and
+  a licence row for each font sent to visitors. System fonts are a complete choice. The limits are house rules
+  that a project can change, and each run says what stays a matter of taste.
+- A how-to page, "Give a site a direction before the code", in English and Italian.
+- A tutorial for people who are not designers, "From 'I want a site' to a checked page", in English and
+  Italian. A test runs its example files and compares each output it prints.
 - A **Contributors** page in English and Italian, generated from `scripts/data/contributors.json`, the
   one list meant for both the site and the desktop app. `scripts/contributors.mjs` proposes additions from
   GitHub's public data, writes only with `--apply` and leaves out whoever asked. The site footer and the
@@ -131,6 +156,12 @@ Fixes from the independent review of M100, before release:
   kept. Both fields are `null` until the first CI run is merged.
 - ROADMAP: M100's box "each blocking gate has a benign corpus" is unticked. The corpus covers the
   guard-bash rules only, and `foundry gates corpus` now says so.
+- `apply-visual-style` answers a named effect only. "Something modern" now starts with `design-direction`.
+  `design-tokens`, `ux-review` and `ux-architect` name the new owners.
+- `design-direction`, `design-palette`, `design-typography`, `check-rendered-page` and `check-claim-sources` name
+  the step that comes next. The line length limit is written in `design-typography` only; `ux-review` gave
+  another figure.
+- `npm run refresh:tests` prints the name, the place and the error of each test that failed.
 - **The model registry resolves `opus` and `best` to Claude Opus 5.6 and `sonnet` to Claude Sonnet 5.6**
   (Claude Code 2.1.354 and later), with the providers and plans that still get an older model. Opus 5.5
   and Sonnet 5.5 are now `legacy`. Mythos 5 and 5.1 are listed, and the replacements for Opus 4.5 and

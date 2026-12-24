@@ -116,14 +116,14 @@ Without a name it lists the five profiles. The command refuses to run outside a 
 
 ## What is in the repository
 
-Fourteen plugins, 82 agents, 94 skills and nineteen contract schemas. The showcase is `foundry-core` (kernel: gates, contracts, governed memory, MCP server, CLI), `foundry-dev` and `foundry-quality`. Every other plugin is an extension, listed on the [Extensions page](https://fedcal.github.io/foundry/en/plugins/extensions/). Every plugin declares `dependencies: [foundry-core]`.
+Fourteen plugins, 82 agents, 98 skills and nineteen contract schemas. The showcase is `foundry-core` (kernel: gates, contracts, governed memory, MCP server, CLI), `foundry-dev` and `foundry-quality`. Every other plugin is an extension, listed on the [Extensions page](https://fedcal.github.io/foundry/en/plugins/extensions/). Every plugin declares `dependencies: [foundry-core]`.
 
 Run from the repository root, each command produces the number beside it:
 
 ```bash
 ls plugins | wc -l                      # 14 plugins
 ls -d plugins/*/agents/* | wc -l        # 82 agents
-ls -d plugins/*/skills/* | wc -l        # 94 skills
+ls -d plugins/*/skills/* | wc -l        # 98 skills
 ls plugins/foundry-core/schemas | wc -l # 19 schemas
 node --test 'plugins/*/test/*.test.mjs' # 4424 tests, 0 failures
 ```
