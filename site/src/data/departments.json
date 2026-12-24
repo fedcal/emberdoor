@@ -87,6 +87,10 @@
       "en": "Cash forecast, cost engineering, business cases, AI spend and funding.",
       "it": "Previsione di cassa, ingegneria dei costi, business case, spesa per l'AI e finanziamenti."
     },
+    "tax": {
+      "en": "Tax: the facts, dated texts, dates and questions to take to the adviser. It gives no tax advice.",
+      "it": "Fisco: i fatti, i testi datati, le scadenze e le domande da portare al consulente. Non dà pareri fiscali."
+    },
     "deals": {
       "en": "Prepare a sale, a purchase or a funding round: the data room, with every document answered for.",
       "it": "Prepara una vendita, un acquisto o una raccolta: la data room, con una risposta per ogni documento."

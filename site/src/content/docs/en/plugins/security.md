@@ -9,10 +9,17 @@ last_reviewed: "2026-12-24"
 `foundry-security` is `incubating` and off by default. Its first part is the alert queue. It contains no offensive
 tool and no offensive skill.
 
-```text
+## Enable it
+
+<!-- gen:enable:start -->
+Install and enable it with the three lines below. The plugin ships `defaultEnabled: false`, so nothing loads until `/plugin enable` runs, and it depends on `foundry-core`, which the install pulls in. Restart Claude Code or run `/reload-plugins` afterwards.
+
+```text title="Claude Code prompt"
+/plugin marketplace add fedcal/foundry
 /plugin install foundry-security@foundry
 /plugin enable foundry-security@foundry
 ```
+<!-- gen:enable:end -->
 
 ## Triage your alerts
 
@@ -35,6 +42,40 @@ foundry register check alert-queue
 | `escalation-unanswered` | escalated more than 24 hours ago, with no incident record and not closed |
 
 The check exits 0 when clean, 1 with findings and 2 when it cannot measure.
+
+## Agents
+
+<!-- gen:agents:start -->
+| Agent | Model | Effort | Max turns | Tools | Notes |
+|---|---|---|---|---|---|
+
+| Agent | Use it when | Writes |
+|---|---|---|
+<!-- gen:agents:end -->
+
+## Skills
+
+<!-- gen:skills:start -->
+| Skill | Invocation | Example |
+|---|---|---|
+| `triage-alerts` | `/foundry-security:triage-alerts` (no arguments) | `/foundry-security:triage-alerts` |
+
+| Skill | Use it when | Input → output |
+|---|---|---|
+| `triage-alerts` | Use when alerts arrive and nobody can tell the ignored ones from the judged ones. Defensive only, it reads saved alerts and logs, changes nothing and probes nothing. Not for writing detection rules or running an incident. | saved alerts -> alert-queue register, escalations as handoffs |
+
+| Skill | Model | Effort | Invoked by | Tools | Declared agent | Forks |
+|---|---|---|---|---|---|---|
+| `triage-alerts` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit`, `mcp:blackboard_write` |  | no |
+
+Claude Code reads `agent` together with `context: fork`. Where the Forks column says no, the skill only names the agent in its own text.
+<!-- gen:skills:end -->
+
+## Hooks
+
+<!-- gen:hooks:start -->
+This plugin registers no hooks.
+<!-- gen:hooks:end -->
 
 ## Never
 

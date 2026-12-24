@@ -9,10 +9,17 @@ last_reviewed: "2026-12-24"
 `foundry-service` is `incubating` and off by default. It needs the `landscape` register of `foundry-dev`, which it
 installs as a dependency.
 
-```text
+## Enable it
+
+<!-- gen:enable:start -->
+Install and enable it with the three lines below. The plugin ships `defaultEnabled: false`, so nothing loads until `/plugin enable` runs, and it depends on `foundry-core, foundry-dev`, which the install pulls in. Restart Claude Code or run `/reload-plugins` afterwards.
+
+```text title="Claude Code prompt"
+/plugin marketplace add fedcal/foundry
 /plugin install foundry-service@foundry
 /plugin enable foundry-service@foundry
 ```
+<!-- gen:enable:end -->
 
 ## Take a system into operation
 
@@ -33,6 +40,40 @@ A system marked `run` in the landscape with no service entry is a finding. In th
 reason and an end date. A service declared `in-service` with no review is a finding too.
 
 The checks exit 0 when clean, 1 with findings and 2 when they cannot measure.
+
+## Agents
+
+<!-- gen:agents:start -->
+| Agent | Model | Effort | Max turns | Tools | Notes |
+|---|---|---|---|---|---|
+
+| Agent | Use it when | Writes |
+|---|---|---|
+<!-- gen:agents:end -->
+
+## Skills
+
+<!-- gen:skills:start -->
+| Skill | Invocation | Example |
+|---|---|---|
+| `transition-to-run` | `/foundry-service:transition-to-run` (no arguments) | `/foundry-service:transition-to-run` |
+
+| Skill | Use it when | Input → output |
+|---|---|---|
+| `transition-to-run` | Use before declaring a system in service, or when a system others use has no written contract. Not for writing the objectives (use define-slo), deploying, or running an incident. | landscape, runbooks and SLO files -> services and readiness registers |
+
+| Skill | Model | Effort | Invoked by | Tools | Declared agent | Forks |
+|---|---|---|---|---|---|---|
+| `transition-to-run` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit` |  | no |
+
+Claude Code reads `agent` together with `context: fork`. Where the Forks column says no, the skill only names the agent in its own text.
+<!-- gen:skills:end -->
+
+## Hooks
+
+<!-- gen:hooks:start -->
+This plugin registers no hooks.
+<!-- gen:hooks:end -->
 
 ## Never
 

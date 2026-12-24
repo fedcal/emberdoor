@@ -9,10 +9,17 @@ last_reviewed: "2026-12-24"
 `foundry-service` è `incubating` e spento di default. Usa il registro `landscape` di `foundry-dev`, che installa
 come dipendenza.
 
-```text
+## Abilitarlo
+
+<!-- gen:enable:start -->
+Installalo e abilitalo con le tre righe qui sotto. Il plugin ha `defaultEnabled: false`: finché non esegui `/plugin enable` non carica nulla, e dipende da `foundry-core, foundry-dev`, che l'installazione porta con sé. Poi riavvia Claude Code o esegui `/reload-plugins`.
+
+```text title="Prompt di Claude Code"
+/plugin marketplace add fedcal/foundry
 /plugin install foundry-service@foundry
 /plugin enable foundry-service@foundry
 ```
+<!-- gen:enable:end -->
 
 ## Portare un sistema in esercizio
 
@@ -34,6 +41,40 @@ una persona non la accetta con un motivo e una data di scadenza. Anche un serviz
 revisione è un rilievo.
 
 I controlli escono con 0 se sono puliti, 1 con rilievi e 2 quando non possono misurare.
+
+## Agenti
+
+<!-- gen:agents:start -->
+| Agente | Modello | Effort | Turni max | Strumenti | Note |
+|---|---|---|---|---|---|
+
+| Agente | Quando usarlo | Scrive |
+|---|---|---|
+<!-- gen:agents:end -->
+
+## Skill
+
+<!-- gen:skills:start -->
+| Skill | Invocazione | Esempio |
+|---|---|---|
+| `transition-to-run` | `/foundry-service:transition-to-run` (nessun argomento) | `/foundry-service:transition-to-run` |
+
+| Skill | Quando usarlo | Input → output |
+|---|---|---|
+| `transition-to-run` | Use before declaring a system in service, or when a system others use has no written contract. Not for writing the objectives (use define-slo), deploying, or running an incident. | landscape, runbooks and SLO files -> services and readiness registers |
+
+| Skill | Modello | Effort | Invocata da | Strumenti | Agente dichiarato | Fork |
+|---|---|---|---|---|---|---|
+| `transition-to-run` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit` |  | no |
+
+Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice no, la skill nomina l'agente soltanto nel proprio testo.
+<!-- gen:skills:end -->
+
+## Hook
+
+<!-- gen:hooks:start -->
+Questo plugin non registra hook.
+<!-- gen:hooks:end -->
 
 ## Mai
 

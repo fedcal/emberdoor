@@ -9,10 +9,17 @@ last_reviewed: "2026-12-24"
 `foundry-security` è `incubating` e spento di default. La sua prima parte è la coda degli allarmi. Non contiene
 strumenti né skill offensive.
 
-```text
+## Abilitarlo
+
+<!-- gen:enable:start -->
+Installalo e abilitalo con le tre righe qui sotto. Il plugin ha `defaultEnabled: false`: finché non esegui `/plugin enable` non carica nulla, e dipende da `foundry-core`, che l'installazione porta con sé. Poi riavvia Claude Code o esegui `/reload-plugins`.
+
+```text title="Prompt di Claude Code"
+/plugin marketplace add fedcal/foundry
 /plugin install foundry-security@foundry
 /plugin enable foundry-security@foundry
 ```
+<!-- gen:enable:end -->
 
 ## Smistare gli allarmi
 
@@ -36,6 +43,40 @@ foundry register check alert-queue
 | `escalation-unanswered` | inoltrato da più di 24 ore, senza scheda di incidente e non chiuso |
 
 Il controllo esce con 0 se è pulito, 1 con rilievi e 2 quando non può misurare.
+
+## Agenti
+
+<!-- gen:agents:start -->
+| Agente | Modello | Effort | Turni max | Strumenti | Note |
+|---|---|---|---|---|---|
+
+| Agente | Quando usarlo | Scrive |
+|---|---|---|
+<!-- gen:agents:end -->
+
+## Skill
+
+<!-- gen:skills:start -->
+| Skill | Invocazione | Esempio |
+|---|---|---|
+| `triage-alerts` | `/foundry-security:triage-alerts` (nessun argomento) | `/foundry-security:triage-alerts` |
+
+| Skill | Quando usarlo | Input → output |
+|---|---|---|
+| `triage-alerts` | Use when alerts arrive and nobody can tell the ignored ones from the judged ones. Defensive only, it reads saved alerts and logs, changes nothing and probes nothing. Not for writing detection rules or running an incident. | saved alerts -> alert-queue register, escalations as handoffs |
+
+| Skill | Modello | Effort | Invocata da | Strumenti | Agente dichiarato | Fork |
+|---|---|---|---|---|---|---|
+| `triage-alerts` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit`, `mcp:blackboard_write` |  | no |
+
+Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice no, la skill nomina l'agente soltanto nel proprio testo.
+<!-- gen:skills:end -->
+
+## Hook
+
+<!-- gen:hooks:start -->
+Questo plugin non registra hook.
+<!-- gen:hooks:end -->
 
 ## Mai
 
