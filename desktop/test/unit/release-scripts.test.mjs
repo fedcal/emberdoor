@@ -170,5 +170,6 @@ test('every icon and every paper that a package takes is there', () => {
   assert.deepEqual(['/build/icon.png', '/build/window/app.js', '/build/packages.json', '/NOTICE', '/build/iconXpng'].map(isShipped), [true, true, false, false, false]);
   const inside = ['/src/core/.env', '/src/.DS_Store', '/src/main/key.pem', '/src/core/a.mjs.orig', '/src/parts/x/screen.jsx', '/src/parts/x', '/src/preload/preload.cjs', '/src/data/update.json'];
   assert.deepEqual(inside.map(isShipped), [false, false, false, false, false, true, true, true]);
+  assert.equal(isShipped('/src/core/next-step.mjs'), false, 'the window has it in its own file already');
   assert.deepEqual(strays(['/src/core', '/src/core/a.mjs', '/src/core/secrets.json', '/src/core/id_rsa', '/src/data/guides.json', '/build/icon.png'], ['/src/core/a.mjs']), ['/src/core/secrets.json', '/src/core/id_rsa']);
 });

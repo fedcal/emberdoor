@@ -20,8 +20,10 @@ const APP = fileURLToPath(new URL('../', import.meta.url));
 const manifest = JSON.parse(readFileSync(path.join(APP, 'package.json'), 'utf8'));
 /** Only these go into the package; everything else in desktop/ stays out. The screens are in build/window. */
 const SHIPPED = /^$|^\/(?:package\.json|THIRD-PARTY-NOTICES\.md|src|build)$|^\/src\/(?:main|preload|core|services|computer|locales|data|parts)($|\/)|^\/build\/(?:icon\.png$|window($|\/))/;
+/** Only the window uses them, and it has them inside its own file. If the rest of the app needs one, it does not start and the check says so. */
+const IN_THE_WINDOW = new Set(['form-places', 'next-step', 'when'].map((name) => `/src/core/${name}.mjs`));
 /** By the name alone: no hidden file, and no kind of file that the app does not read. A name without an ending is a folder. */
-export const isShipped = (file) => SHIPPED.test(file) && !/\/\./.test(file) && (!file.startsWith('/src/') || /^(?:|\.mjs|\.cjs|\.json)$/.test(path.posix.extname(file)));
+export const isShipped = (file) => SHIPPED.test(file) && !IN_THE_WINDOW.has(file) && !/\/\./.test(file) && (!file.startsWith('/src/') || /^(?:|\.mjs|\.cjs|\.json)$/.test(path.posix.extname(file)));
 /** Made when the app is built, so git does not have them. */
 const MADE = ['/src/data/guides.json', '/src/data/contributors.json', '/src/data/build.json'];
 /** What is inside `src` and nobody committed: `inside` are the paths in the package, `tracked` those that git has. */
