@@ -1,6 +1,6 @@
 {
-  "name": "foundry-desktop",
-  "productName": "Foundry Desktop",
+  "name": "emberdoor",
+  "productName": "Emberdoor",
   "version": "0.1.0-beta.1",
   "private": true,
   "description": "Desktop app to configure a Foundry project and to see and approve its delivery cycle.",

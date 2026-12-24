@@ -31,7 +31,7 @@ async function folderWith(...names) {
 }
 
 test('the manifest lists the signed packages that are there, and reads back as the app reads it', async () => {
-  const folder = await folderWith('Foundry-Desktop-0.2.0-mac-arm64.zip', 'foundry-desktop_0.2.0_amd64.deb', 'SHA256SUMS');
+  const folder = await folderWith('Emberdoor-0.2.0-mac-arm64.zip', 'emberdoor_0.2.0_amd64.deb', 'SHA256SUMS');
   const manifest = await newManifest({ version: '0.2.0', folder, notes, rollout: 10 });
   assert.deepEqual(Object.keys(manifest.files), ['darwin-arm64', 'linux-x64']);
   assert.equal(readManifest(JSON.stringify(manifest), 'stable').rollout, 10);
@@ -39,7 +39,7 @@ test('the manifest lists the signed packages that are there, and reads back as t
 });
 
 test('a package marked unsigned is never offered, and an empty folder measures nothing', async () => {
-  const marked = await folderWith('foundry-desktop_0.2.0_amd64.deb', 'Foundry-Desktop-0.2.0-win-x64-UNSIGNED.zip');
+  const marked = await folderWith('emberdoor_0.2.0_amd64.deb', 'Emberdoor-0.2.0-win-x64-UNSIGNED.zip');
   await assert.rejects(newManifest({ version: '0.2.0', folder: marked, notes }), /unsigned/);
   const empty = await folderWith();
   await assert.rejects(newManifest({ version: '0.2.0', folder: empty, notes }), /no package/);
@@ -70,7 +70,7 @@ test('a manifest is signed only with a key the app trusts', () => {
 
 test('the Debian package keeps the sandbox and orders a beta before its release', () => {
   assert.equal(debVersion('0.2.0-beta.1'), '0.2.0~beta.1');
-  assert.match(control('0.2.0', 100, 'A <a@example.com>'), /^Package: foundry-desktop\nVersion: 0\.2\.0\n/);
+  assert.match(control('0.2.0', 100, 'A <a@example.com>'), /^Package: emberdoor\nVersion: 0\.2\.0\n/);
   assert.match(POSTINST, /chmod 4755 .*chrome-sandbox/);
   assert.doesNotMatch(POSTINST, /no-sandbox/);
 });

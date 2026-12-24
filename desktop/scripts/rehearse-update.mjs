@@ -21,7 +21,7 @@ import { createUpdater } from '../src/core/update/updater.mjs';
 const TARGET = 'linux-x64';
 const [INSTALLED, NEXT] = ['1.0.0', '1.1.0'];
 const PACKAGE = randomBytes(300 * 1024);
-const NAME = `Foundry-Desktop-${NEXT}-${TARGET}.deb`;
+const NAME = `Emberdoor-${NEXT}-${TARGET}.deb`;
 
 const keyPair = () => {
   const { publicKey, privateKey } = generateKeyPairSync('ed25519');

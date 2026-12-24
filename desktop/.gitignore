@@ -6,4 +6,4 @@ build/
 src/data/build.json
 notes.md
 said.txt
-release/
+/release/

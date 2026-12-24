@@ -4,4 +4,4 @@
  * the bundle and the folder with the person's data, and stays from the first release on.
  * package.json repeats `name` and `slug`, and a test holds the two together.
  */
-export const APP = Object.freeze({ name: 'Foundry Desktop', slug: 'foundry-desktop', file: 'Foundry-Desktop', id: 'dev.federicocalo.foundry' });
+export const APP = Object.freeze({ name: 'Emberdoor', slug: 'emberdoor', file: 'Emberdoor', id: 'dev.federicocalo.foundry' });

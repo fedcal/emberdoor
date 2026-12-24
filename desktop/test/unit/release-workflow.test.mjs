@@ -55,7 +55,7 @@ test('the plugins release workflow does not start on a tag of the app', () => {
 });
 
 test('the workflow takes the app’s name from one place, and keeps the names that the manifest offers', () => {
-  assert.doesNotMatch(release.replace(/^\s*#.*$/gm, ''), /Foundry Desktop|Foundry-Desktop|foundry-desktop/);
+  assert.doesNotMatch(release.replace(/^\s*#.*$/gm, ''), /Emberdoor|emberdoor|Foundry Desktop|foundry-desktop/);
   assert.ok(release.includes('out/$APP_FILE-$VERSION-mac-arm64.zip') && release.includes('out/*.deb'));
   assert.equal(PACKAGES.length, 2);
 });
@@ -73,4 +73,9 @@ test('a dry run goes through the guard and the draft job, and neither signs nor 
   assert.match(draft, /if: needs\.guard\.outputs\.release == 'true' && steps\.assemble/);
   assert.match(draft, /if \[ "\$RELEASE" != true \]; then\n.*\n +ls desktop\/release\n +exit 0\n/);
   assert.equal(draft.match(/secrets\./g).length, 1);
+});
+
+test('a dry run attests nothing: an unsigned file never gets this repository’s provenance', () => {
+  const uses = [...release.matchAll(/uses: actions\/attest[\w-]*@.*\n(.*)\n/g)].map((m) => m[1].trim());
+  assert.deepEqual(uses, ["if: needs.guard.outputs.release == 'true'"]);
 });

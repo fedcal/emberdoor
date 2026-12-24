@@ -1,13 +1,13 @@
 ---
 title: Installare, aggiornare e rimuovere l'app desktop
-description: Come ottenere Foundry Desktop su macOS, Windows e Linux, controllare ciò che hai scaricato, tenerla aggiornata o fermare gli aggiornamenti, e rimuoverla. L'app non è ancora disponibile.
+description: Come ottenere Emberdoor, l’app di Foundry, su macOS, Windows e Linux, controllare ciò che hai scaricato, tenerla aggiornata o fermare gli aggiornamenti, e rimuoverla. L'app non è ancora disponibile.
 sidebar:
   order: 4
 last_reviewed: "2026-12-24"
 ---
 
 :::caution[Non ancora disponibile]
-Nessuna versione di Foundry Desktop è stata rilasciata. Non c'è niente da scaricare, le pagine negli store
+Nessuna versione di Emberdoor, l’app di Foundry, è stata rilasciata. Non c'è niente da scaricare, le pagine negli store
 non esistono e le firme descritte qui non sono state fatte. Questa pagina dice come dovrà funzionare.
 :::
 
@@ -20,12 +20,12 @@ gratuita e non richiede un proprio account. Non serve per usare i plugin di Foun
 |---|---|---|
 | macOS (Apple silicon) | più avanti: arriva quando l’app sarà firmata e notarizzata da Apple | per ora non c’è niente da scaricare |
 | Windows | Microsoft Store | la installa lo Store |
-| Linux (Debian, Ubuntu, 64 bit) | `foundry-desktop_<versione>_amd64.deb` dalla pagina dei rilasci | si installa con il gestore dei pacchetti |
+| Linux (Debian, Ubuntu, 64 bit) | `emberdoor_<versione>_amd64.deb` dalla pagina dei rilasci | si installa con il gestore dei pacchetti |
 
-Quando ci sarà la versione per macOS: apri lo zip e sposta **Foundry Desktop** nella cartella Applicazioni. Su Linux:
+Quando ci sarà la versione per macOS: apri lo zip e sposta **Emberdoor** nella cartella Applicazioni. Su Linux:
 
 ```bash
-sudo apt install ./foundry-desktop_<versione>_amd64.deb
+sudo apt install ./emberdoor_<versione>_amd64.deb
 ```
 
 I rilasci dell'app sono quelli con un tag che inizia per `desktop-v`. Gli altri sono i plugin di Foundry.
@@ -49,7 +49,7 @@ di questo repository; richiede la [GitHub CLI](https://cli.github.com/). Su macO
 sistema, dopo l'installazione:
 
 ```bash
-spctl --assess --type execute -vv "/Applications/Foundry Desktop.app"
+spctl --assess --type execute -vv "/Applications/Emberdoor.app"
 ```
 
 ## Aggiornarla
@@ -80,9 +80,9 @@ Un amministratore può disattivare gli aggiornamenti per tutti con un file che c
 
 | Sistema | File |
 |---|---|
-| macOS | `/Library/Application Support/Foundry Desktop/policy.json` |
-| Windows | `%ProgramData%\Foundry Desktop\policy.json` |
-| Linux | `/etc/foundry-desktop/policy.json` |
+| macOS | `/Library/Application Support/Emberdoor/policy.json` |
+| Windows | `%ProgramData%\Emberdoor\policy.json` |
+| Linux | `/etc/emberdoor/policy.json` |
 
 Il file può solo disattivare. Se c'è ma non si può leggere o capire, gli aggiornamenti restano disattivati.
 Su Windows gli aggiornamenti dello Store dipendono dai criteri dello Store, non da questo file.
@@ -97,7 +97,7 @@ sull'aggiornamento senza una firma valida (ignorate).
 
 Per cercare una versione l'app chiede a `fedcal.github.io`; per scaricare, a `github.com`, che passa il
 download a `release-assets.githubusercontent.com`. GitHub vede il tuo indirizzo internet, l'ora, che la
-richiesta viene da Foundry Desktop e quale file è chiesto.
+richiesta viene da Emberdoor e quale file è chiesto.
 [GitHub Pages registra l'indirizzo del visitatore](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages).
 L'app non invia identificativi, niente su di te o sui tuoi progetti, né statistiche.
 
@@ -112,6 +112,6 @@ restano: non fanno parte dell'app. Controlla nei rilasci se una versione è indi
 |---|---|---|
 | macOS | spostala da Applicazioni nel Cestino | `~/Library/Application Support/dev.federicocalo.foundry` |
 | Windows | Impostazioni, App, App installate, Disinstalla | rimossi con il pacchetto dello Store |
-| Linux | `sudo apt remove foundry-desktop` | `~/.config/dev.federicocalo.foundry` |
+| Linux | `sudo apt remove emberdoor` | `~/.config/dev.federicocalo.foundry` |
 
 Rimuovere l'app non cambia niente nei tuoi progetti né in Claude Code.

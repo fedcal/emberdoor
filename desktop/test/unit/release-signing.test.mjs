@@ -45,7 +45,7 @@ test('signs, notarises, staples, asks the system, and only then makes the archiv
   assert.ok(at('xcrun notarytool') < at('xcrun stapler'));
   assert.ok(at('xcrun stapler') < at('spctl --assess'));
   const last = machine.calls.filter(([program]) => program === 'ditto').at(-1);
-  assert.match(last.at(-1), /Foundry-Desktop-1\.2\.3-mac-arm64\.zip$/);
+  assert.match(last.at(-1), /Emberdoor-1\.2\.3-mac-arm64\.zip$/);
   assert.ok(at('spctl --assess') < machine.calls.indexOf(last));
   assert.equal(at('security delete-keychain') > -1, true);
   assert.equal(machine.signed[0].identity, '0123456789ABCDEF0123456789ABCDEF01234567');
@@ -70,12 +70,12 @@ test('a command that fails is reported without its arguments, which hold passwor
 });
 
 test('the app asks macOS for compiling code while it runs, and for no device', () => {
-  const app = '/x/Foundry Desktop.app';
+  const app = '/x/Emberdoor.app';
   const minimal = { entitlements: ['com.apple.security.cs.allow-jit'] };
   assert.deepEqual(entitlementsFor(app), minimal);
-  assert.deepEqual(entitlementsFor(`${app}/Contents/MacOS/Foundry Desktop`), minimal);
-  assert.deepEqual(entitlementsFor(`${app}/Contents/Frameworks/Foundry Desktop Helper.app`), minimal);
-  assert.deepEqual(entitlementsFor(`${app}/Contents/Frameworks/Foundry Desktop Helper (Renderer).app`), {});
+  assert.deepEqual(entitlementsFor(`${app}/Contents/MacOS/Emberdoor`), minimal);
+  assert.deepEqual(entitlementsFor(`${app}/Contents/Frameworks/Emberdoor Helper.app`), minimal);
+  assert.deepEqual(entitlementsFor(`${app}/Contents/Frameworks/Emberdoor Helper (Renderer).app`), {});
 });
 
 test('the Store version never starts with 0 and keeps the order of the app versions', () => {
@@ -103,12 +103,12 @@ test('the layout needs real logos: without them nothing is written', async (t) =
   const [app, assets, out] = ['app', 'assets', 'out'].map((name) => path.join(root, name));
   await mkdir(app);
   await mkdir(assets);
-  await writeFile(path.join(app, 'Foundry Desktop.exe'), 'program');
+  await writeFile(path.join(app, 'Emberdoor.exe'), 'program');
   const options = { version: '0.1.0', env: IDENTITY_ENV, app, assets, out };
   await assert.rejects(() => layOut(options), new RegExp(LOGOS[0]));
   assert.equal(existsSync(out), false);
   for (const name of LOGOS) await writeFile(path.join(assets, name), 'png');
   await layOut(options);
   assert.match(await readFile(path.join(out, 'AppxManifest.xml'), 'utf8'), /runFullTrust/);
-  assert.ok(existsSync(path.join(out, 'Assets', LOGOS[0])) && existsSync(path.join(out, 'Foundry Desktop.exe')));
+  assert.ok(existsSync(path.join(out, 'Assets', LOGOS[0])) && existsSync(path.join(out, 'Emberdoor.exe')));
 });

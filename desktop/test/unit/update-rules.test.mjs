@@ -4,7 +4,7 @@ import { compareVersions, isVersion } from '../../src/core/update/version.mjs';
 import { readManifest } from '../../src/core/update/manifest.mjs';
 import { offerFrom } from '../../src/core/update/policy.mjs';
 
-const file = { name: 'Foundry-Desktop-1.2.0-mac-arm64.zip', size: 10, sha256: 'a'.repeat(64) };
+const file = { name: 'Emberdoor-1.2.0-mac-arm64.zip', size: 10, sha256: 'a'.repeat(64) };
 const manifest = (over = {}) => ({
   schema: 1, channel: 'stable', version: '1.2.0', released: '2027-01-02T00:00:00Z', rollout: 100, withdrawn: [],
   plugins: { after: '0.3.4' }, notes: { en: 'Fixes.', it: 'Correzioni.' }, files: { 'darwin-arm64': file }, ...over,

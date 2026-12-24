@@ -132,6 +132,20 @@ test('the name of the app is written in one place, and its data folder does not 
   assert.match(text('src/main/main.mjs'), /dataDirectory\(app\.getPath\('appData'\)\)/);
   assert.ok(organisationFile('linux', {}).includes(APP.slug));
   const named = ['scripts/release/deb.mjs', 'scripts/release/msix.mjs', 'scripts/release/sign-mac.mjs', 'scripts/release/manifest.mjs', 'scripts/package.mjs', 'src/computer/update/system.mjs', 'src/main/updates.mjs', 'src/locales/updates.mjs', '../.github/workflows/desktop-release.yml', 'release-notes/0.1.0-beta.1.en.md', 'release-notes/0.1.0-beta.1.it.md'];
-  for (const file of named) assert.doesNotMatch(text(file).replace(/^\s*(?:#|\*|\/\*\*|\/\/).*$/gm, ''), /Foundry Desktop|Foundry-Desktop|foundry-desktop(?!-(?:check|package|deb|release)\b)|FoundryDesktop(?![\w])/, file);
+  for (const file of named) assert.doesNotMatch(text(file).replace(/^\s*(?:#|\*|\/\*\*|\/\/).*$/gm, ''), /Emberdoor|emberdoor|Foundry Desktop|Foundry-Desktop|foundry-desktop(?!-(?:check|package|deb|release)\b)|FoundryDesktop(?![\w])/, file);
   assert.match(readNotes('0.1.0-beta.1').en, new RegExp(APP.name));
+});
+
+test('a release fetches the tags again before it looks at what kind its tag is', () => {
+  const machine = computer();
+  guarded(machine);
+  const at = (step) => machine.calls.findIndex((call) => call.includes(step));
+  assert.ok(at('fetch --force --tags origin') >= 0 && at('fetch --force --tags origin') < at('cat-file'));
+});
+
+test('with nothing said otherwise, the organisation’s file is the system’s own', () => {
+  assert.equal(organisationFile('darwin', {}), `/Library/Application Support/${APP.name}/policy.json`);
+  assert.equal(organisationFile('linux', {}), `/etc/${APP.slug}/policy.json`);
+  assert.equal(organisationFile('win32', { ProgramData: 'D:\\Data' }), `D:\\Data\\${APP.name}\\policy.json`);
+  assert.match(text('src/main/updates.mjs'), /organisationForbids\(organisationPath \?\? organisationFile\(process\.platform, process\.env\)\)/);
 });

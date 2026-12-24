@@ -1,12 +1,12 @@
 ---
-title: Release, withdraw and repair the Foundry Desktop app
+title: Release, withdraw and repair Emberdoor, the desktop app
 trigger: desktop release, release the app, desktop-v tag, app update, withdraw a desktop version, rollback desktop, signing key, code signing, notarisation, MSIX, Microsoft Store, SignPath, false positive
 owner: maintainer
 lastVerified: null
 risk: high
 ---
 
-# Release, withdraw and repair the Foundry Desktop app
+# Release, withdraw and repair Emberdoor, the desktop app
 
 **Never run.** No step below has been executed against GitHub, Apple or Microsoft: it is written from
 the workflow files and from the vendors' documentation read on 2026-12-24. Set `lastVerified` only
@@ -111,7 +111,7 @@ certificate, key or password.
 
    ```bash
    git fetch origin
-   git tag -a desktop-vX.Y.Z -m "Foundry Desktop X.Y.Z" origin/main
+   git tag -a desktop-vX.Y.Z -m "Emberdoor X.Y.Z" origin/main
    git push origin desktop-vX.Y.Z
    gh run list --repo fedcal/foundry --workflow desktop-release.yml --limit 3
    ```
@@ -127,8 +127,8 @@ certificate, key or password.
    ```
 
    Install and start each package. macOS: it opens with no warning beyond "downloaded from the
-   internet", and `spctl --assess --type execute -vv "/Applications/Foundry Desktop.app"` says
-   `Notarized Developer ID`. Linux: `sudo apt install ./foundry-desktop_X.Y.Z_amd64.deb`, and
+   internet", and `spctl --assess --type execute -vv "/Applications/Emberdoor.app"` says
+   `Notarized Developer ID`. Linux: `sudo apt install ./emberdoor_X.Y.Z_amd64.deb`, and
    `ps aux | grep -- --no-sandbox` finds nothing of ours.
 5. **Publish, by command.** The web form can mark a release as the latest of the repository:
 

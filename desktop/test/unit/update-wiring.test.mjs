@@ -60,13 +60,13 @@ test('the organisation can switch updates off, and a file that cannot be read do
   }
   await rm(directory, { recursive: true, force: true });
   assert.match(organisationFile('linux', {}), /^\/etc\//);
-  assert.match(organisationFile('win32', { ProgramData: 'D:\\Data' }), /^D:\\Data\\Foundry Desktop\\/);
+  assert.match(organisationFile('win32', { ProgramData: 'D:\\Data' }), /^D:\\Data\\Emberdoor\\/);
 });
 
 test('an app on a disk image or moved aside by the system cannot be replaced', async () => {
-  assert.equal(await replaceable('/Volumes/Foundry/Foundry Desktop.app/Contents/MacOS/Foundry Desktop'), false);
-  assert.equal(await replaceable('/private/var/folders/x/AppTranslocation/1/d/Foundry Desktop.app/Contents/MacOS/x'), false);
-  assert.equal(await replaceable('/nowhere/Foundry Desktop.app/Contents/MacOS/x'), false);
+  assert.equal(await replaceable('/Volumes/Foundry/Emberdoor.app/Contents/MacOS/Emberdoor'), false);
+  assert.equal(await replaceable('/private/var/folders/x/AppTranslocation/1/d/Emberdoor.app/Contents/MacOS/x'), false);
+  assert.equal(await replaceable('/nowhere/Emberdoor.app/Contents/MacOS/x'), false);
 });
 
 test('the share of an installation stays the same for a release and is a number from 0 to 99', async () => {
