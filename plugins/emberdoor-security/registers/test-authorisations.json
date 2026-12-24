@@ -219,6 +219,7 @@
           "past": true
         }
       },
+      "permission": true,
       "why": "The permission has run out. Ask for a new one, or write that it has ended."
     },
     {

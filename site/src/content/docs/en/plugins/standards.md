@@ -55,6 +55,9 @@ After `old-edition:` comes the `id` of the entry in the list. The exception hold
 edition in the project, until its last day. Without a reason or a last day it excuses nothing. What it excuses
 is still printed, and the last line counts it: `excused by hand: 1`.
 
+Whether it has ended is judged on the real day. `--on` only chooses the day the editions are judged on, and when
+that is not today the last line says so.
+
 ## The list
 
 The list is `data/standards.json` in the plugin. Each entry has the number, the edition, the title, the

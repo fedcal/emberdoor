@@ -3,6 +3,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, test } from 'node:test';
 import { findClaims } from '../lib/claims.mjs';
+import { createReport } from '../lib/report.mjs';
+import { checkRights } from '../lib/rights.mjs';
 import { COUNTERS } from '../lib/text.mjs';
 import { checkPost, mp4, ON, PLUGIN, png, postPackage, put, row, run, tmp } from './helpers.mjs';
 
@@ -156,9 +158,17 @@ describe('who pays and how it was made', () => {
 describe('rights', () => {
   const rows = (extra) => [row('r1', 'media/pic.png', extra)];
   test('no row', () => expect(checkPost(postPackage({ rows: [] })), 1, /is not in the asset-rights register/));
-  test('expired yesterday; expiring today passes', () => {
+  test('expired is found; still running passes', () => {
     expect(checkPost(postPackage({ rows: rows({ expires: '2026-12-23' }) })), 1, /expired on 2026-12-23/);
-    expect(checkPost(postPackage({ rows: rows({ expires: ON }) })), 0);
+    expect(checkPost(postPackage({ rows: rows({ expires: '2099-01-01' }) })), 0);
+  });
+  test('what has ended stays ended for a day in the past; a day to come must be covered too', () => {
+    const judged = (expires, on) => {
+      const report = createReport();
+      checkRights(report, 'x', { rights: { rows: [{ ...row('r1', 'media/pic.png'), expires }] }, ref: 'r1', file: 'media/pic.png', use: 'social', commercial: true, on });
+      return report.findings.length;
+    };
+    assert.deepEqual([judged('2026-03-01', '2026-02-01'), judged('2098-01-01', '2026-02-01'), judged('2098-01-01', '2098-01-01'), judged('2098-01-01', '2098-01-02')], [1, 0, 0, 1]);
   });
   test('non-commercial licence in a commercial post', () => {
     const extra = { origin: 'licensed', licence: { title: 'CC BY-NC', url: 'https://example.com', checkedOn: ON }, commercialUse: 'not-allowed' };
@@ -168,6 +178,14 @@ describe('rights', () => {
 });
 
 describe('approval', () => {
+  test('an approval dated after today is not one, whatever --on says; another day than today is said', () => {
+    const dir = postPackage();
+    const pack = JSON.parse(fs.readFileSync(path.join(dir, 'post.json'), 'utf8'));
+    put(dir, 'post.json', { ...pack, approval: { ...pack.approval, on: '2098-01-01' } });
+    const r = checkPost(dir, '2099-01-01');
+    assert.match(r.out, /approval\.on is missing or in the future/);
+    assert.match(r.out, /this answer is about 2099-01-01, not about today/);
+  });
   test('not approved', () => expect(checkPost(postPackage({ approve: false })), 1, /nobody has approved/));
   test('one character changed after approval', () => {
     const dir = postPackage();

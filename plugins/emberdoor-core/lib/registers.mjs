@@ -171,12 +171,14 @@ const fits = (v, type) => (type === 'list' ? Array.isArray(v) && v.length > 0 &&
  * Check rows against a description that descriptionProblems() accepts.
  * opts: on, now, root, settings { name: value }, others { registerId: rows[] }, whyNot { registerId:
  * why its rows are not there }, agents Set of agentSlug(name), lines[], emptyBecause, maxWalk, and
- * `files: false` to ask the file system nothing.
+ * `files: false` to ask the file system nothing. realDay is the day it really is: the end of a permission
+ * is judged on the later of the two, so an `on` in the past brings no ended one back.
  */
 export function checkRows(d, rows, opts = {}) {
   const { on = today(), root = process.cwd(), settings = {}, others = {}, whyNot = {}, agents = new Set(), lines = [], files = true, maxWalk = MAX_WALK } = opts;
   const now = opts.now ?? (opts.on ? instant(on) + DAY_MS : Date.now());
   const known = { ...BUILT_IN, ...d.fields };
+  const dayFor = (rule) => (rule.permission && opts.realDay > on ? opts.realDay : on);
   const findings = [];
   const unmeasured = [];
   const wrapped = rows.map((row, i) => ({ row, n: i + 1, line: lines[i] ?? null, label: isFilled(row.id) ? brief(row.id) : `number ${i + 1}` }));
@@ -222,6 +224,7 @@ export function checkRows(d, rows, opts = {}) {
 
   const unset = new Set();
   for (const rule of d.rules) {
+    const on = dayFor(rule);
     const absent = settingsOf(rule).filter((s) => !fits(settings[s], d.settings[s].type));
     for (const s of absent) if (!unset.has(s)) { unset.add(s); unmeasured.push(`${d.settings[s].ask} (set ${d.settings[s].key} in .emberdoor/config.json)`); }
     if (absent.length || (rule.kind === 'covered' && !hasOther(rule.register)) || (rule.kind === 'files' && !files)) continue;
@@ -245,7 +248,7 @@ export function checkExample(d) {
 const dig = (o, key) => key.split('.').reduce((cur, k) => (isObject(cur) && Object.hasOwn(cur, k) ? cur[k] : undefined), o);
 
 /** Load, read and check one register of a project. */
-export function checkRegister(id, { root = process.cwd(), on, file = null, loaded = loadDescriptions({ root }) } = {}) {
+export function checkRegister(id, { root = process.cwd(), on, realDay, file = null, loaded = loadDescriptions({ root }) } = {}) {
   const known = loaded.registers.get(id);
   const fail = (...unmeasured) => ({ id: brief(id), code: 2, on: on ?? today(), rows: 0, findings: [], unmeasured, file: null, d: known?.d ?? null });
   if (!known) {
@@ -263,7 +266,7 @@ export function checkRegister(id, { root = process.cwd(), on, file = null, loade
   const { others, whyNot } = otherRegisters(d, root, loaded);
   const cfg = config(root);
   const settings = Object.fromEntries(Object.entries(d.settings ?? {}).map(([name, s]) => [name, dig(cfg, s.key)]));
-  const r = checkRows(d, read.rows, { on, root, settings, others, whyNot, agents: loaded.agents, lines: read.lines, emptyBecause: read.emptyBecause });
+  const r = checkRows(d, read.rows, { on, realDay, root, settings, others, whyNot, agents: loaded.agents, lines: read.lines, emptyBecause: read.emptyBecause });
   // A name can only be compared with the names of the agents that were read.
   const unread = Object.values(d.fields).some((s) => (s.type === 'list' ? s.of : s).type === 'person') ? loaded.agentProblems ?? [] : [];
   return {

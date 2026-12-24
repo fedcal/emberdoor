@@ -22,7 +22,7 @@
   "rules": [
     { "id": "no-permission-on-file", "kind": "need", "when": { "origin": { "not": "made-here" } }, "fields": ["licence"], "why": "Someone else's work needs a written permission you can show." },
     { "id": "commercial-use-not-recorded", "kind": "need", "when": { "origin": { "not": "made-here" } }, "fields": ["commercialUse"], "why": "Many free licences forbid commercial use." },
-    { "id": "used-after-expiry", "kind": "forbid", "when": { "inUse": true, "expires": { "past": true } }, "why": "The permission has ended and the asset is still published." },
+    { "id": "used-after-expiry", "kind": "forbid", "when": { "inUse": true, "expires": { "past": true } }, "permission": true, "why": "The permission has ended and the asset is still published." },
     { "id": "one-row-per-file", "kind": "unique", "fields": ["file"], "why": "Two rows for one file can disagree." },
     { "id": "asset-without-row", "kind": "files", "match": { "setting": "assetFiles" }, "field": "file", "why": "This file is in the project and nobody recorded the right to use it." }
   ],
