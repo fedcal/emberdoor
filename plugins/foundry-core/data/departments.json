@@ -357,8 +357,7 @@
       "id": "foundry-graph",
       "line": "technology",
       "owner": "any developer who must orient",
-      "status": "planned",
-      "milestone": "M107",
+      "status": "shipped",
       "emits": [],
       "accepts": []
     },
