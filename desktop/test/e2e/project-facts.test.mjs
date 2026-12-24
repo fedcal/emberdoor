@@ -67,10 +67,16 @@ describe('a project that has a delivery file', () => {
     await s.page.locator('#open-example').waitFor();
   });
 
-  test('Home says that releases are not read, and leads to where they are', async () => {
+  test('Home begins with what can be done, and says small what is not read and where it is', async () => {
     await s.page.locator('#view-project').click();
     const text = await s.page.locator('main').innerText();
-    assert.match(text, /Not measured[\s\S]*Releases and decisions are on GitHub[\s\S]*Version not read/);
+    assert.match(text, /Check this project[\s\S]*What to connect next[\s\S]*GitHub is in the configuration\. Still to write: Code: Main branch[\s\S]*From sviluppo to produzione[\s\S]*Version not read[\s\S]*Not measured: which version runs[^\n]*You see it on GitHub/);
+    const sizes = await s.page.locator('main h2').evaluateAll((all) => all.map((e) => [e.id, Number.parseFloat(getComputedStyle(e).fontSize)]));
+    assert.deepEqual(sizes.filter(([, size]) => size === Math.max(...sizes.map((one) => one[1]))).map(([id]) => id), ['doctor'], 'the biggest sentence is something to do');
+    await s.page.locator('#go-next').click();
+    await s.page.locator('[id="forge.defaultBranch"]').waitFor();
+    assert.equal(await s.page.evaluate(() => document.activeElement.id), 'forge.defaultBranch', 'it leads to the field that is missing');
+    await s.page.locator('#view-project').click();
     await s.page.locator('#open-deployments').click();
     await s.page.locator('#status', { hasText: 'Opened' }).waitFor();
     assert.equal((await s.opened()).at(-1), 'https://github.com/acme/room-booking/deployments');

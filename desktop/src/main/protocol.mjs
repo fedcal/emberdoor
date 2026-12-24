@@ -4,6 +4,14 @@
  */
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
+import { performance } from 'node:perf_hooks';
+
+/**
+ * The runtime makes this global when somebody first asks for it, and its fetch library, which the answers below need,
+ * asks once and does not load without it. On Linux that was seen to come too early, about once in 25 starts of the
+ * tests: the app then ended before it had a window. Why it comes too early is not known. Here it is there before.
+ */
+globalThis.performance ??= performance;
 
 export const ORIGIN = 'app://desktop';
 export const START_PAGE = `${ORIGIN}/index.html`;

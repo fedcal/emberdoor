@@ -1,9 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { promisify } from 'node:util';
 import { claudeLink } from '../../src/computer/claude-link.mjs';
 import { createAskPerson } from '../../src/main/confirm.mjs';
 import { isAllowedRequest, isTrustedSender, lockContents, lockSession, NOWHERE, refusedArgument, resolverRules, windowPreferences } from '../../src/main/hardening.mjs';
@@ -163,4 +165,13 @@ test('the menu has the zoom and full screen on every system, and a package has n
     assert.equal(items.find(({ role }) => role === 'togglefullscreen').accelerator, platform === 'darwin' ? 'Ctrl+Cmd+F' : 'F11');
     assert.doesNotMatch(JSON.stringify(template), /toggleDevTools|"menu\.|"(?:zoomIn|zoomOut|resetZoom)"/);
   }
+});
+
+test('the pages are served also when the runtime has no clock yet: without one its fetch library does not load, and the app ends at start', async () => {
+  const code = `
+    Object.defineProperty(globalThis, 'performance', { value: undefined, writable: true, configurable: true });
+    const { createPageHandler } = await import(${JSON.stringify(new URL('../../src/main/protocol.mjs', import.meta.url).href)});
+    console.log((await createPageHandler('/nowhere')({ url: 'app://desktop/other', method: 'GET' })).status);`;
+  const { stdout } = await promisify(execFile)(process.execPath, ['--input-type=module', '-e', code]);
+  assert.equal(stdout.trim(), '404');
 });
