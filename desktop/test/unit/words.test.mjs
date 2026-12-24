@@ -22,8 +22,8 @@ test('a missing key shows itself, and an unknown language falls back to English'
 
 /** Every fixed key in the code, and the keys built from the values a field, a code or a state can have. */
 test('every key the app uses exists', () => {
-  const files = [...readdirSync(new URL('../../src/renderer/', import.meta.url)).filter((f) => f.endsWith('.mjs')).map((f) => `renderer/${f}`), 'main/main.mjs', 'main/confirm.mjs', 'main/menu.mjs'];
-  const fixed = files.flatMap((f) => [...read(f).matchAll(/\bt\('([a-zA-Z.-]+)'/g)].map((m) => m[1]));
+  const files = [...readdirSync(new URL('../../src/ui/', import.meta.url)).filter((f) => f.endsWith('.jsx')).map((f) => `ui/${f}`), 'core/session.mjs', 'main/main.mjs', 'main/confirm.mjs', 'main/menu.mjs'];
+  const fixed = files.flatMap((f) => [...read(f).matchAll(/(?:\b(?:t|say)\(|key: |, |hint=)['"]((?:app|error|project|doctor|connect|config|limits|approvals|confirm|menu)\.[a-zA-Z.-]*[a-zA-Z])['"]/g)].map((m) => m[1]));
   const paths = (value, prefix) => (Array.isArray(value) ? [] : typeof value === 'object' ? Object.entries(value).flatMap(([k, v]) => paths(v, `${prefix}.${k}`)) : [prefix]);
   const { schema, ...shown } = emptyConfig();
   const codes = [...read('core/config.mjs').matchAll(/(?:code: |fail\([^,]+, )'([a-z-]+)'/g)].map((m) => `invalid.${m[1]}`);

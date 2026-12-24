@@ -4,7 +4,7 @@
  */
 import path from 'node:path';
 import { childEnvironment, resolveSearchPath } from './environment.mjs';
-import { parseDoctor } from './doctor-output.mjs';
+import { parseDoctor } from '../core/doctor-output.mjs';
 import { locateClaude, locateFoundry, locateNode } from './locate.mjs';
 
 const DOCTOR_BUDGET_MS = 60_000;

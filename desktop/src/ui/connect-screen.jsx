@@ -1,0 +1,79 @@
+import { connectionOf } from '../core/connection.mjs';
+import { Badge, Button, Code, Frame, Heading, List, Message, Section, Stack, Words } from './kit.jsx';
+import { useInterface } from './platform.mjs';
+
+const TONE = { connected: 'success', 'not-connected': 'warning', unchecked: 'neutral' };
+
+/** The guides carry both languages themselves. */
+const useSay = () => { const { state } = useInterface(); return (text) => text[state.settings.language]; };
+
+/** A titled list of items: sentences, then the commands or names to copy, which are never translated. */
+function Part({ part, items, level }) {
+  const { t } = useInterface();
+  const say = useSay();
+  if (items.length === 0) return null;
+  const content = ({ texts, code }) => <>{texts.map((text) => <Words key={text.en}>{say(text)}</Words>)}{code.map((line) => <Code key={line} framed>{line}</Code>)}</>;
+  return (
+    <Stack space="tight" data={{ part }}>
+      <Heading level={level}>{t(`connect.part.${part}`)}</Heading>
+      <List kind={part === 'steps' ? 'numbers' : 'bullets'} items={items.map((item, i) => ({ key: i, content: content(item) }))} />
+    </Stack>
+  );
+}
+
+function GuideBody({ guide }) {
+  const { t, session } = useInterface();
+  const link = ({ id, title, read }) => ({
+    key: id,
+    content: (
+      <>
+        <Button id={`link-${guide.id}-${id}`} meaning={{ language: 'en' }} onPress={() => session.openGuidePage(id)}>{title}</Button>
+        <Words quiet>{t('connect.link.read', { date: read })}</Words>
+      </>
+    ),
+  });
+  return (
+    <Stack id={`guide-${guide.id}`}>
+      {guide.sections.map((section) => <Part key={section.part} {...section} level={4} />)}
+      {guide.links.length > 0 && <Stack space="tight"><Heading level={4}>{t('connect.links')}</Heading><List items={guide.links.map(link)} /></Stack>}
+    </Stack>
+  );
+}
+
+function PlatformCard({ guide }) {
+  const { t, session, state } = useInterface();
+  const say = useSay();
+  const open = state.openGuide === guide.id;
+  const { state: connection, why } = connectionOf(guide.id, state);
+  const name = say(guide.name);
+  const verb = open ? 'connect.hide' : 'connect.show';
+  return (
+    <Frame role="article" labelledBy={`platform-${guide.id}`} raised data={{ platform: guide.id, connection }}>
+      <Heading level={3} id={`platform-${guide.id}`}>{name}</Heading>
+      <Badge tone={TONE[connection]}>{t(`connect.state.${connection}`)}</Badge>
+      <Words quiet>{t(`connect.why.${why}`)}</Words>
+      <Words>{say(guide.summary)}</Words>
+      <Button id={`toggle-${guide.id}`} expanded={open} name={t(`${verb}.name`, { name })} meaning={{ controls: open ? `guide-${guide.id}` : undefined }}
+        onPress={() => session.toggleGuide(guide.id)}>{t(verb)}</Button>
+      {open && <GuideBody guide={guide} />}
+    </Frame>
+  );
+}
+
+export function ConnectScreen() {
+  const { t, state: { guides } } = useInterface();
+  const say = useSay();
+  if (!guides) return <Message tone="warning">{t('connect.unreadable')}</Message>;
+  const missing = ({ id, name, reason }) => ({ key: id, data: { unavailable: id }, content: <><Words strong>{say(name)}</Words><Words>{say(reason)}</Words></> });
+  return (
+    <>
+      {guides.fixture && <Message tone="info">{t('connect.fixture')}</Message>}
+      <Words>{t('connect.explain')}</Words>
+      <Words>{say(guides.common.costs)}</Words>
+      <Section id="platforms" title={t('connect.platforms')}>{guides.guides.map((guide) => <PlatformCard key={guide.id} guide={guide} />)}</Section>
+      <Section id="unavailable" title={t('connect.unavailable')}><List kind="lines" items={guides.unavailable.map(missing)} /></Section>
+      <Section id="before" title={t('connect.before')}>{guides.common.sections.map((section) => <Part key={section.part} {...section} level={3} />)}</Section>
+      <Words quiet>{t('connect.checkedOn', { date: guides.checkedOn })}</Words>
+    </>
+  );
+}

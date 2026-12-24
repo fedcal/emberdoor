@@ -8,7 +8,7 @@
 import { createHash } from 'node:crypto';
 import { readFile, rename } from 'node:fs/promises';
 import path from 'node:path';
-import { emptyConfig, validateConfig } from './config.mjs';
+import { emptyConfig, validateConfig } from '../core/config.mjs';
 import { writeJson } from './files.mjs';
 
 export function createProjectStore(directory) {

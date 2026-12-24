@@ -1,17 +1,16 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readdirSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { claudeLink } from '../../src/core/claude-link.mjs';
+import { claudeLink } from '../../src/computer/claude-link.mjs';
 import { createAskPerson } from '../../src/main/confirm.mjs';
 import { isAllowedRequest, isTrustedSender, lockContents, lockSession, refusedSwitch, windowPreferences } from '../../src/main/hardening.mjs';
 import { menuTemplate } from '../../src/main/menu.mjs';
 import { CONTENT_SECURITY_POLICY, createPageHandler, PAGES } from '../../src/main/protocol.mjs';
 import { translator } from '../../src/locales/index.mjs';
 
-const SOURCE = fileURLToPath(new URL('../../src/', import.meta.url));
-const get = createPageHandler(SOURCE);
 
 test('the window is isolated and has no Node.js', () => {
   const p = windowPreferences('/p.cjs', { developerTools: false });
@@ -28,7 +27,7 @@ test('switches that open the window to another program are refused, with every p
 });
 
 test('only the pages of the app are reachable', () => {
-  assert.equal(isAllowedRequest('app://desktop/app.mjs'), true);
+  assert.equal(isAllowedRequest('app://desktop/app.js'), true);
   for (const url of ['https://example.com/', 'http://127.0.0.1/', 'file:///etc/passwd', 'app://desktop.evil/', 'ws://example.com/', 'data:text/html,x']) assert.equal(isAllowedRequest(url), false, url);
 });
 
@@ -63,21 +62,26 @@ test('a command is taken only from our own page in the main frame of our own win
   assert.equal(isTrustedSender({ sender: contents, senderFrame: mainFrame }, contents), false);
 });
 
-test('every page of the list is served with the policy, and nothing else is', async () => {
-  for (const page of Object.keys(PAGES)) {
+test('every page of the list is served with the policy, and nothing else is', async (t) => {
+  const directory = mkdtempSync(path.join(os.tmpdir(), 'foundry-pages-'));
+  t.after(() => rmSync(directory, { recursive: true }));
+  for (const page of [...PAGES, '/other.js']) writeFileSync(path.join(directory, page), page);
+  const get = createPageHandler(directory);
+  for (const page of PAGES) {
     const response = await get({ url: `app://desktop${page}`, method: 'GET' });
     assert.deepEqual([response.status, response.headers.get('content-security-policy')], [200, CONTENT_SECURITY_POLICY], page);
   }
-  for (const url of ['app://desktop/', 'app://desktop/../main/main.mjs', 'app://desktop/%2e%2e/main/main.mjs', 'app://desktop/constructor', 'app://other/index.html', 'nonsense']) {
+  for (const url of ['app://desktop/', 'app://desktop/other.js', 'app://desktop/../main/main.mjs', 'app://desktop/%2e%2e/main/main.mjs', 'app://desktop/constructor', 'app://other/index.html', 'nonsense']) {
     assert.equal((await get({ url, method: 'GET' })).status, 404, url);
   }
   assert.equal((await get({ url: 'app://desktop/index.html', method: 'POST' })).status, 404);
   assert.doesNotMatch(CONTENT_SECURITY_POLICY, /unsafe|http|\*/);
 });
 
-test('every file of the window is in the list of pages', () => {
-  const files = ['renderer', 'locales'].flatMap((d) => readdirSync(path.join(SOURCE, d)).map((f) => `${d}/${f}`));
-  assert.deepEqual(files.sort(), Object.values(PAGES).sort());
+test('the only thing the policy allows beyond our own files is a style block with nothing in it', () => {
+  const allowed = CONTENT_SECURITY_POLICY.split('; ').flatMap((rule) => rule.split(' ').slice(1)).filter((source) => !["'none'", "'self'", "'script'"].includes(source));
+  assert.deepEqual(allowed, [`'sha256-${createHash('sha256').update('').digest('base64')}'`]);
+  assert.match(CONTENT_SECURITY_POLICY, /script-src 'self';/);
 });
 
 const promotion = { version: '1.8.0', from: 'acceptance', to: 'production', tasks: ['PAY-41'], requestedBy: 'Dario Conti' };

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { FIRST, linkOf, readGuides } from '../../src/core/guides.mjs';
 import en from '../../src/locales/en.mjs';
-import { connectionOf } from '../../src/renderer/connection.mjs';
+import { connectionOf } from '../../src/core/connection.mjs';
 
 const SHARED = new URL('../../../plugins/foundry-core/data/integrations.json', import.meta.url);
 const load = (url) => JSON.parse(readFileSync(url, 'utf8'));
@@ -66,7 +66,7 @@ test('a platform is connected only after a check that passed', () => {
 });
 
 test('every reason has its words', () => {
-  const reasons = [...readFileSync(new URL('../../src/renderer/connection.mjs', import.meta.url), 'utf8').matchAll(/'((?:no|plugin|checks)-[a-z-]+)'/g)].map((m) => m[1]);
+  const reasons = [...readFileSync(new URL('../../src/core/connection.mjs', import.meta.url), 'utf8').matchAll(/'((?:no|plugin|checks)-[a-z-]+)'/g)].map((m) => m[1]);
   assert.ok(reasons.length >= 8);
   for (const reason of reasons) assert.ok(`connect.why.${reason}` in en, reason);
 });

@@ -8,36 +8,29 @@ import path from 'node:path';
 export const ORIGIN = 'app://desktop';
 export const START_PAGE = `${ORIGIN}/index.html`;
 
+/**
+ * The hash of no text at all. react-native-web keeps its rules in a style block that is empty when the
+ * page is read, and fills it through the CSSOM. A block with any text in it, and any `style` attribute,
+ * are still refused, and nothing changes for scripts.
+ */
+const EMPTY_STYLE_BLOCK = "'sha256-47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU='";
+
 export const CONTENT_SECURITY_POLICY = [
-  "default-src 'none'", "script-src 'self'", "style-src 'self'", "img-src 'self'", "base-uri 'none'", "form-action 'none'",
+  "default-src 'none'", "script-src 'self'", `style-src 'self' ${EMPTY_STYLE_BLOCK}`, "img-src 'self'", "base-uri 'none'", "form-action 'none'",
   "frame-ancestors 'none'", "require-trusted-types-for 'script'", "trusted-types 'none'",
 ].join('; ');
 
-const TYPES = { '.html': 'text/html; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8' };
 
-/** Address -> file below src/. */
-export const PAGES = Object.freeze({
-  '/index.html': 'renderer/index.html',
-  '/app.css': 'renderer/app.css',
-  '/palette.css': 'renderer/palette.css',
-  '/app.mjs': 'renderer/app.mjs',
-  '/dom.mjs': 'renderer/dom.mjs',
-  '/project-view.mjs': 'renderer/project-view.mjs',
-  '/connect-view.mjs': 'renderer/connect-view.mjs',
-  '/connection.mjs': 'renderer/connection.mjs',
-  '/config-view.mjs': 'renderer/config-view.mjs',
-  '/approvals-view.mjs': 'renderer/approvals-view.mjs',
-  '/locales/index.mjs': 'locales/index.mjs',
-  '/locales/en.mjs': 'locales/en.mjs',
-  '/locales/it.mjs': 'locales/it.mjs',
-});
+/** The files of the window, made by scripts/window.mjs. */
+export const PAGES = Object.freeze(['/index.html', '/base.css', '/app.js']);
 
-export function createPageHandler(sourceDirectory) {
+export function createPageHandler(directory) {
   return async function handle(request) {
     const url = URL.canParse(request.url) ? new URL(request.url) : null;
-    const page = url && url.host === 'desktop' && request.method === 'GET' && Object.hasOwn(PAGES, url.pathname) ? PAGES[url.pathname] : null;
+    const page = url && url.host === 'desktop' && request.method === 'GET' ? PAGES.find((name) => name === url.pathname) : undefined;
     if (!page) return new Response('Not found', { status: 404 });
-    return new Response(await readFile(path.join(sourceDirectory, page)), {
+    return new Response(await readFile(path.join(directory, page)), {
       headers: { 'content-type': TYPES[path.extname(page)], 'content-security-policy': CONTENT_SECURITY_POLICY, 'x-content-type-options': 'nosniff' },
     });
   };

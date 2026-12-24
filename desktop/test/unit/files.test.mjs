@@ -4,9 +4,9 @@ import { mkdir, mkdtemp, readdir, rm, stat, symlink, writeFile } from 'node:fs/p
 import os from 'node:os';
 import path from 'node:path';
 import { emptyConfig } from '../../src/core/config.mjs';
-import { resolveInside } from '../../src/core/files.mjs';
-import { createProjectStore } from '../../src/core/project-store.mjs';
-import { createSettings } from '../../src/core/settings.mjs';
+import { resolveInside } from '../../src/computer/files.mjs';
+import { createProjectStore } from '../../src/computer/project-store.mjs';
+import { createSettings } from '../../src/computer/settings.mjs';
 
 async function folder(t) {
   const dir = await mkdtemp(path.join(os.tmpdir(), 'foundry-desktop-'));

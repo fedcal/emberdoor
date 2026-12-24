@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { locateClaude, locateFoundry, locateNode } from '../../src/core/locate.mjs';
+import { locateClaude, locateFoundry, locateNode } from '../../src/computer/locate.mjs';
 
 const reply = (stdout, code = 0, reason = null) => ({ stdout, stderr: '', code, reason });
 function machine({ present = [], platform = 'linux', searchPath = '/a:/b', answers = {}, json = {}, inside = (d, f) => f } = {}) {

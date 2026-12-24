@@ -5,14 +5,14 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createApprovals } from '../core/approvals.mjs';
-import { claudeLink } from '../core/claude-link.mjs';
+import { claudeLink } from '../computer/claude-link.mjs';
 import { createDemoCycle } from '../core/demo-cycle.mjs';
-import * as files from '../core/files.mjs';
+import * as files from '../computer/files.mjs';
 import { readGuides } from '../core/guides.mjs';
-import { createProjectStore } from '../core/project-store.mjs';
-import { run } from '../core/run.mjs';
-import { createSettings } from '../core/settings.mjs';
-import { createWorkbench } from '../core/workbench.mjs';
+import { createProjectStore } from '../computer/project-store.mjs';
+import { run } from '../computer/run.mjs';
+import { createSettings } from '../computer/settings.mjs';
+import { createWorkbench } from '../computer/workbench.mjs';
 import { translator } from '../locales/index.mjs';
 import { answer, createCommands } from './commands.mjs';
 import { createAskPerson } from './confirm.mjs';
@@ -22,6 +22,7 @@ import { createPageHandler, START_PAGE } from './protocol.mjs';
 import { selfCheck } from './self-check.mjs';
 
 const SOURCE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const WINDOW = path.join(SOURCE, '..', 'build', 'window');
 const REFUSED = 3;
 const checking = process.argv.includes('--self-check');
 const developerTools = !app.isPackaged;
@@ -63,7 +64,7 @@ async function openClaude(project) {
 }
 
 async function start() {
-  protocol.handle('app', createPageHandler(SOURCE));
+  protocol.handle('app', createPageHandler(WINDOW));
   lockSession(session.defaultSession);
 
   const settings = createSettings(path.join(app.getPath('userData'), 'settings.json'), app.getLocale());

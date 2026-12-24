@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { childEnvironment, resolveSearchPath, searchDirectories } from '../../src/core/environment.mjs';
+import { childEnvironment, resolveSearchPath, searchDirectories } from '../../src/computer/environment.mjs';
 
 test('keys and tokens in the app environment are not passed to the programs it starts', () => {
   const env = childEnvironment({ HOME: '/h', ANTHROPIC_API_KEY: 'x', GITHUB_TOKEN: 'y', NODE_OPTIONS: '--inspect', AI_AGENT: 'z', PATH: '/old' }, '/new');
