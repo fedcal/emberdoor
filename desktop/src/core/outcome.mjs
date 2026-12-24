@@ -13,7 +13,7 @@ export function outcomeOf(reply) {
   const { data } = reply;
   if (data === null) return refused('cancelled');
   if (data?.errors?.length > 0) return refused('to-correct');
-  if (data?.verdict === 'not-run' || data?.outcome === 'refused') return refused(data.reason);
+  if (data?.verdict === 'not-run' || data?.verdict === 'not-checked' || data?.outcome === 'refused') return refused(data.reason);
   const state = data?.verdict ?? data?.outcome ?? data?.state;
   if (state === 'unreadable') return UNKNOWN;
   return REFUSALS.includes(state) ? refused(state) : { outcome: 'done', reason: null };

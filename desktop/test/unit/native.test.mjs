@@ -39,7 +39,7 @@ const found = { state: 'found', version: '1.0', enabled: true };
 const ANSWERS = {
   'updates.restart': { refused: 'busy' }, 'updates.read': { phase: 'available', version: '0.2.0', notes: { en: 'Faster.', it: 'Più veloce.' }, withdrawn: true, current: '0.1.0', enabled: true, channel: 'beta', asks: { feed: 'feed.example', downloads: 'files.example' } },
   'app.state': { settings: defaultPreferences('en'), person: 'maria', version: '0.0.0', project: null }, 'guides.read': guides, 'about.read': { notices: 'MIT' }, 'log.read': [{ at: '2026-12-24T10:00:00.000Z', operation: 'project.doctor', outcome: 'refused', reason: 'too-old' }], 'contributors.read': readContributors(JSON.parse(await readFile(at('../../src/data/contributors.fixture.json'), 'utf8'))),
-  'display.read': { zoom: 100, zooms: [100], fullScreen: false }, 'cycle.read': cycle.read(), 'delivery.read': readDelivery(FILE), 'project.choose': { name: 'payments', path: '/work/payments' }, 'config.open': opened, 'limits.read': [], 'config.load': { state: 'new', config: null }, // the last two go with the first form
+  'display.read': { zoom: 100, zooms: [100], fullScreen: false }, 'cycle.read': cycle.read(), 'delivery.read': readDelivery(FILE), 'project.choose': { name: 'payments', path: '/work/payments' }, 'config.open': opened,
  
   'project.inspect': { claude: found, foundry: { state: 'found', enabled: false }, node: { state: 'absent' } },
   'project.doctor': { verdict: 'failed', checks: [{ status: 'fail', label: 'one', detail: 'more' }], unparsed: ['odd'] },

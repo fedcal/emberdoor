@@ -51,12 +51,14 @@ function ofProduct({ project, programs, doctor }) {
   if (state === 'absent') return { state: 'not-connected', why: 'plugin-absent' };
   if (state !== 'found') return { state: 'unchecked', why: 'no-claude' };
   if (!enabled) return { state: 'not-connected', why: 'plugin-off' };
-  return AFTER_CHECKS[doctor?.verdict] ?? { state: 'unchecked', why: doctor ? 'checks-unclear' : 'checks-not-run' };
+  if (!doctor || doctor.verdict === 'not-run') return { state: 'unchecked', why: 'checks-not-run' };
+  const after = Object.hasOwn(AFTER_CHECKS, doctor.verdict) ? AFTER_CHECKS[doctor.verdict] : { state: 'unchecked', why: 'checks-unclear' };
+  return { ...after, checkedAt: doctor.at ?? null };
 }
 
 /** For a guide by its id, from what the window knows. `checkedAt` is null when no check was made. */
 export function connectionOf(id, known) {
-  if (id === FIRST) return { ...ofProduct(known), checkedAt: null };
+  if (id === FIRST) return { checkedAt: null, ...ofProduct(known) };
   const made = known.connections?.[id];
   if (isResult(made)) return { state: made.state, why: made.why, checkedAt: made.checkedAt };
   const guide = known.guides?.guides.find((one) => one.id === id);

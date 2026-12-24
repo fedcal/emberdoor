@@ -22,17 +22,28 @@ const GAP = /[ \t\r\n]+|\/\/[^\r\n]*|\/\*[\s\S]*?\*\//y;
 const CLOSES = { '{': '}', '[': ']' };
 
 const lineAt = (text, offset) => text.slice(0, offset).split('\n').length;
+/** `lineAt` for who asks many times: the text is read once, and each answer is looked up. */
+export function linesOf(text) {
+  const starts = [0];
+  for (let at = text.indexOf('\n'); at >= 0; at = text.indexOf('\n', at + 1)) starts.push(at + 1);
+  return (offset) => {
+    let [low, high] = [0, starts.length];
+    while (low < high) { const middle = (low + high) >> 1; if (starts[middle] <= offset) low = middle + 1; else high = middle; }
+    return low;
+  };
+}
 const match = (pattern, text, at) => { pattern.lastIndex = at; return pattern.exec(text)?.[0] ?? null; };
 
 /** One pass over the text. `at` is where it is; `skip` goes over what is no value and keeps the comments. */
 function reader(text) {
   const comments = [];
+  const line = linesOf(text);
   let at = text.startsWith('\uFEFF') ? 1 : 0;
   let strict = true;
   const wrong = (code = 'syntax', where = at) => { throw new JsonProblem(code, lineAt(text, where)); };
   const skip = () => {
     for (let gap = match(GAP, text, at); gap !== null; gap = match(GAP, text, at)) {
-      if (gap[0] === '/') comments.push({ start: at, end: at + gap.length, text: gap, line: lineAt(text, at) });
+      if (gap[0] === '/') comments.push({ start: at, end: at + gap.length, text: gap, line: line(at) });
       at += gap.length;
     }
   };
@@ -44,12 +55,13 @@ function reader(text) {
   };
 
   /** What is before the colon, for an object; the place in the list, for an array. */
-  const keyOf = (open, members) => {
+  const keyOf = (open, members, keys) => {
     if (open === '[') return { key: members.length, from: at };
     const from = at;
     if (text[at] !== '"') wrong();
     const { value: key } = token();
-    if (members.some((member) => member.key === key)) wrong('twice', from);
+    if (keys.has(key)) wrong('twice', from);
+    keys.add(key);
     skip();
     if (text[at] !== ':') wrong();
     at += 1;
@@ -60,11 +72,11 @@ function reader(text) {
   const container = (depth) => {
     const [start, open] = [at, text[at]];
     if (depth > DEEPEST) wrong();
-    const members = [];
+    const [members, keys] = [[], new Set()];
     at += 1;
     skip();
     while (text[at] !== CLOSES[open]) {
-      const { key, from } = keyOf(open, members);
+      const { key, from } = keyOf(open, members, keys);
       const node = read(depth + 1);
       const end = at;
       skip();
@@ -154,16 +166,30 @@ export function setAt(text, path, value) {
   return `${text.slice(0, member.node.start)}${next}${text.slice(member.node.end)}`;
 }
 
-/** Takes out one range; a line that had nothing else goes away, and so do the spaces that are left over. */
-function cutOne(text, { start, end }) {
-  const lineStart = text.lastIndexOf('\n', start - 1) + 1;
-  const [, after, eol] = /^([ \t]*)(\r?\n)?/.exec(text.slice(end));
-  const alone = /^[ \t]*$/.test(text.slice(lineStart, start));
-  if (alone && eol !== undefined) return `${text.slice(0, lineStart)}${text.slice(end + after.length + eol.length)}`;
-  if (eol !== undefined) return `${text.slice(0, lineStart)}${text.slice(lineStart, start).trimEnd()}${text.slice(end + after.length)}`;
-  return `${text.slice(0, start)}${text.slice(/[ \t]/.test(text[start - 1] ?? ' ') ? end + after.length : end)}`;
+const isBlank = (char) => char === ' ' || char === '\t';
+
+/**
+ * Takes out ranges; a line that had nothing else goes away, and so do the spaces that are left over. It goes from the
+ * last range to the first and reads each character once: before `head` nothing is touched yet, and what is kept after it
+ * is `blanks`, the end of a line `eol` if it comes next, and `tail`, whose last piece is the first in the text.
+ */
+function cut(text, ranges) {
+  const tail = [];
+  let [head, blanks, eol] = [text.length, '', ''];
+  for (const { start, end } of ranges.toSorted((a, b) => b.start - a.start)) {
+    const between = text.slice(end, head);
+    const [found, spaces, newline = ''] = /^([ \t]*)(\r?\n)?/.exec(between);
+    if (found.length === between.length && newline === '') blanks = between + blanks;
+    else { tail.push(between.slice(found.length) + blanks + eol); [blanks, eol] = [spaces, newline]; }
+    let before = start;
+    while (before > 0 && isBlank(text[before - 1])) before -= 1;
+    const alone = before === 0 || text[before - 1] === '\n';
+    if (alone && eol !== '') [head, blanks, eol] = [before, '', ''];
+    else if (eol !== '') [head, blanks] = [before, ''];
+    else [head, blanks] = [start, start === 0 || before < start ? '' : blanks];
+  }
+  return `${text.slice(0, head)}${blanks}${eol}${tail.toReversed().join('')}`;
 }
-const cut = (text, ranges) => ranges.toSorted((a, b) => b.start - a.start).reduce(cutOne, text);
 
 export function removeAt(text, path) {
   const { container, member } = find(readText(text).root, path);

@@ -110,8 +110,9 @@ function secretsIn(file) {
 
 /** Comments that were there and are not any more, with the same one counted as often as it was written. */
 function commentsLost(before, after) {
-  const left = after.map(({ text }) => text);
-  return before.filter(({ text }) => { const at = left.indexOf(text); if (at >= 0) left.splice(at, 1); return at < 0; });
+  const left = new Map();
+  for (const { text } of after) left.set(text, (left.get(text) ?? 0) + 1);
+  return before.filter(({ text }) => { const count = left.get(text) ?? 0; left.set(text, count - 1); return count <= 0; });
 }
 
 /** The edits, what they take with them, and the new text; the text is read again and must say what was meant. */

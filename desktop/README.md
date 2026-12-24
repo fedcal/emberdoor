@@ -80,7 +80,7 @@ measured. How a release is made, withdrawn and signed: `.foundry/runbooks/deskto
 `test/unit/boundaries.test.mjs` reads the imports and fails when a folder uses another it may not.
 
 - **To add a page, or anything with a command:** [one folder and one line](docs/add-a-part.md).
-- **To add a platform:** an entry in `src/core/platforms.mjs` and its texts in `src/parts/config/words.mjs`.
+- **To add a platform:** its guide is in the shared file, `plugins/foundry-core/data/integrations.json`. In the form, its name and what it needs are in `src/core/delivery-fields.mjs`, and have to be those of the command line (`test/unit/delivery-contract.test.mjs`).
 - **To add a language:** `src/core/preferences.mjs`, a file of texts, and `src/locales/index.mjs`.
 - **To keep data in another way:** a store with the port described in `src/services/records.mjs`, and one line in `test/unit/data-store.test.mjs`.
 - **To draw something about the window:** `platform.useWindowState()` gives the zoom and full screen, and `platform.changeWindow()` asks for another. `src/main/window.mjs` is the one place that changes them.

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { emptyConfig } from '../../src/core/config.mjs';
+import { openForm } from '../../src/core/delivery-form.mjs';
 import { replaceAt, valueAt } from '../../src/core/at.mjs';
 import { definePart } from '../../src/core/part.mjs';
 import { defaultPreferences } from '../../src/core/preferences.mjs';
@@ -9,6 +9,7 @@ import { connect } from '../../src/main/wiring.mjs';
 import { strictTranslator } from '../strict-texts.mjs';
 import { PARTS } from '../../src/parts/index.mjs';
 
+const NOT_CHECKED = { verdict: 'not-checked', reason: 'no-check', count: 0 };
 /** Long enough for every answer that is there to be used. */
 const turn = () => new Promise((resolve) => { setTimeout(resolve, 5); });
 
@@ -16,8 +17,9 @@ const turn = () => new Promise((resolve) => { setTimeout(resolve, 5); });
 function setup(answers = {}, parts = PARTS) {
   const asked = [];
   const defaults = {
-    'app.state': { settings: { language: 'en', theme: 'system' }, person: 'maria', project: null }, 'limits.read': [], 'guides.read': null, 'about.read': null, 'contributors.read': null, 'log.read': [], 'cycle.read': { promotions: [] },
-    'project.choose': { name: 'payments', path: '/work/payments' }, 'config.load': { state: 'new', config: emptyConfig() }, 'project.inspect': { claude: { state: 'absent' } },
+    'app.state': { settings: { language: 'en', theme: 'system' }, person: 'maria', project: null }, 'guides.read': null, 'about.read': null, 'contributors.read': null, 'log.read': [], 'cycle.read': { promotions: [] },
+    'project.choose': { name: 'payments', path: '/work/payments' }, 'config.open': openForm(null), 'project.inspect': { claude: { state: 'absent' } }, 'config.check': NOT_CHECKED,
+    'config.review': { outcome: 'shown', review: { id: 1, creates: true, added: 1, removed: 0, lines: [], lost: [] } }, 'config.write': { outcome: 'written', form: openForm(null), delivery: null },
   };
   const heard = new Map();
   const listen = (name, hear) => { heard.set(name, hear); };
@@ -44,21 +46,22 @@ test('opening a project loads its configuration, looks for the programs and move
   const { session, state } = setup();
   await session.start();
   await session.chooseProject();
-  assert.deepEqual([state().project.name, state().saved, state().programs, state().focus.id], ['payments', 'new', { claude: { state: 'absent' } }, 'title']);
+  assert.deepEqual([state().project.name, state().form.state, state().programs, state().focus.id], ['payments', 'absent',{ claude: { state: 'absent' } }, 'title']);
 });
 
 test('a new window of an app with a project already open shows all of it', async () => {
   const { session, state } = setup({ 'app.state': { settings: { language: 'en', theme: 'system' }, person: 'maria', project: { name: 'payments', path: '/work/payments' } } });
   await session.start();
-  assert.deepEqual([state().saved, state().programs, state().busy, state().status], ['new', { claude: { state: 'absent' } }, false, null]);
+  assert.deepEqual([state().form.state, state().programs, state().busy, state().status], ['absent',{ claude: { state: 'absent' } }, false, null]);
 });
 
 test('what was said on one page does not follow to the next', async () => {
-  const { session, state } = setup({ 'config.save': { errors: [] } });
+  const { session, state } = setup();
   await session.start();
   await session.chooseProject();
-  await session.save();
-  assert.equal(state().status.key, 'config.saved');
+  await session.reviewForm();
+  await session.writeForm();
+  assert.equal(state().status.key, 'form.written');
   session.show('approvals');
   assert.equal(state().status, null);
 });
@@ -68,10 +71,8 @@ test('changes that were not saved are lost only when asked twice', async () => {
   const { session, asked, state } = setup({ 'project.choose': () => ({ name: 'x', path }) });
   await session.start();
   await session.chooseProject();
-  session.setStore('tools.jira.credential', 'env');
-  session.setField('tools.jira.credential.name', 'JIRA_TOKEN');
-  session.setStore('tools.jira.credential', '');
-  assert.deepEqual([valueAt(state().draft, 'tools.jira.credential'), state().unsaved], [{ store: '', name: '' }, true]);
+  session.setFormField('tenant', 'pay');
+  assert.deepEqual([state().form.draft.tenant, state().unsaved], ['pay', true]);
   path = '/two';
   const before = asked.length;
   await session.chooseProject();
@@ -98,38 +99,11 @@ test('a problem is said, and an answer that never comes back is a problem too', 
   assert.deepEqual([state().status, state().busy], [{ key: 'error.unexpected' }, false]);
 });
 
-test('a refused configuration moves the reader to the errors, and a saved one says so', async () => {
-  let errors = [{ field: 'tenant.id', code: 'slug' }];
-  const { session, state } = setup({ 'config.save': () => ({ errors }) });
-  await session.start();
-  await session.chooseProject();
-  session.setField('tenant.id', 'Not a slug');
-  await session.save();
-  assert.deepEqual([state().errors, state().focus.id], [errors, 'config-errors']);
-  errors = [];
-  await session.save();
-  assert.deepEqual([state().errors, state().status.key, state().saved], [[], 'config.saved', 'saved']);
-});
-
 test('a decision is read back from the cycle, never assumed', async () => {
   const { session, asked, state } = setup({ 'cycle.ask': { outcome: 'refused', reason: 'blocked' } });
   await session.askFor('promo-4', 'approve');
   assert.deepEqual(asked, ['cycle.ask', 'cycle.read']);
   assert.deepEqual([state().status.key, state().focus.id], ['approvals.refused.blocked', 'title-promo-4']);
-});
-
-test('an item is added, moved and removed, and the reader goes with it', async () => {
-  const { session, state } = setup();
-  await session.start();
-  await session.chooseProject();
-  const names = () => state().draft.environments.map((e) => e.name);
-  session.addItem('environments');
-  assert.equal(state().focus.id, 'environments.3.name');
-  session.setField('environments.3.name', 'pre-production');
-  session.moveEarlier('environments', 3);
-  assert.deepEqual([names(), state().focus.id], [['development', 'acceptance', 'pre-production', 'production'], 'environments.2.name']);
-  session.removeItem('environments', 0);
-  assert.deepEqual([names(), state().focus.id, state().status.key], [['acceptance', 'pre-production', 'production'], 'environments', 'config.environments.removed']);
 });
 
 test('the log is read when its page is shown, the last first, and read again once deleted', async () => {
@@ -143,14 +117,15 @@ test('the log is read when its page is shown, the last first, and read again onc
 
 test('operations go on side by side: a save during the checks saves, and neither says that the other is over', async () => {
   let finish;
-  const { session, asked, state } = setup({ 'project.doctor': () => new Promise((resolve) => { finish = resolve; }), 'config.save': { errors: [] } });
+  const { session, asked, state } = setup({ 'project.doctor': () => new Promise((resolve) => { finish = resolve; }) });
   await session.start();
   await session.chooseProject();
   const checks = session.runDoctor();
-  session.setField('tenant.name', 'Payments');
-  await session.save();
-  assert.deepEqual([asked.at(-1), state().unsaved, state().status.key, state().busy], ['config.save', false, 'config.saved', true]);
-  assert.deepEqual([isWorking(state(), 'project.doctor'), isWorking(state(), 'config.save')], [true, false]);
+  session.setFormField('tenant', 'payments');
+  await session.reviewForm();
+  await session.writeForm();
+  assert.deepEqual([asked.slice(-2), state().unsaved, state().status.key, state().busy], [['config.write', 'config.check'], false, 'form.written', true]);
+  assert.deepEqual([isWorking(state(), 'project.doctor'), isWorking(state(), 'config.write')], [true, false]);
   await session.runDoctor();
   assert.deepEqual([asked.filter((c) => c === 'project.doctor').length, state().status.key], [1, 'error.busy'], 'the same one twice is said, not dropped in silence');
   session.show('config');
@@ -177,7 +152,7 @@ test('an answer about a project that is no longer open is dropped, and the new o
 
 test('what is read for one project is never shown under the next, not even until its own is there', async () => {
   const cases = {
-    'config.load': { late: { state: 'saved', config: emptyConfig() }, shown: (state) => state.saved, begin: (session) => session.chooseProject() },
+    'config.open': { late: openForm(null), shown: (state) => state.form, begin: (session) => session.chooseProject() },
     'delivery.read': { late: { state: 'found', of: '/one' }, shown: (state) => state.delivery, begin: (session) => session.chooseProject() },
     'delivery.read again': { late: { state: 'found', of: '/one' }, shown: (state) => state.delivery, begin: async (session, answers) => { const opening = session.chooseProject(); await turn(); answers.shift()({ state: 'absent' }); await opening; return session.show('approvals'); } },
   };
@@ -195,7 +170,7 @@ test('what is read for one project is never shown under the next, not even until
     answers.shift()(late);
     await turn();
     assert.equal(shown(state()), null, name);
-    answers.shift()({ state: 'new', config: emptyConfig() });
+    answers.shift()(openForm(null));
     await Promise.all([first, second]);
     assert.notEqual(shown(state()), null, `${name}: its own is shown`);
   }
@@ -213,19 +188,6 @@ test('a problem with a project that is no longer open is not said', async () => 
   refuse();
   await checks;
   assert.equal(state().status, null);
-});
-
-test('what is typed while a save is going on is still to be saved', async () => {
-  let finish;
-  const { session, state } = setup({ 'config.save': () => new Promise((resolve) => { finish = resolve; }) });
-  await session.start();
-  await session.chooseProject();
-  session.setField('tenant.name', 'One');
-  const saving = session.save();
-  session.setField('tenant.name', 'Two');
-  finish({ errors: [] });
-  await saving;
-  assert.deepEqual([state().unsaved, state().draft.tenant.name], [true, 'Two']);
 });
 
 test('two quick choices are both kept', async () => {
@@ -260,7 +222,7 @@ test('a part adds its state, its actions and its news, and hears what has change
 
 test('two parts cannot have the same name for something, and a part has to be whole', () => {
   assert.throws(() => setup({}, [...PARTS, invented({ state: { cycle: 1 } })]), /same state: cycle/);
-  assert.throws(() => setup({}, [...PARTS, invented({ actions: () => ({ save() {} }) })]), /same action: save/);
+  assert.throws(() => setup({}, [...PARTS, invented({ actions: () => ({ writeForm() {} }) })]), /same action: writeForm/);
   for (const wrong of [{ id: 'Not a name' }, { place: 'main' }, { place: 'main', screen: () => {} }, { place: 'foot', icon: 'M0 0', screen: () => {} }, { screen: () => {} }, { place: 'ceiling', screen: () => {} }, { quiet: ['x.y'] }]) assert.throws(() => invented(wrong), /the part /, JSON.stringify(wrong));
 });
 

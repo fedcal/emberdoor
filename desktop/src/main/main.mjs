@@ -23,7 +23,6 @@ import { commandsOf, newsOf } from '../core/part.mjs';
 import { translator } from '../locales/index.mjs';
 import { PARTS } from '../parts/index.mjs';
 import { createLog } from '../services/log.mjs';
-import { createProjects } from '../services/projects.mjs';
 import { createSettings } from '../services/settings.mjs';
 import { createWindowMemory } from '../services/window-memory.mjs';
 import { createAskPerson, createAskToWrite, createMayLeave } from './confirm.mjs';
@@ -133,7 +132,6 @@ async function start() {
     about: { version: app.getVersion(), person },
     settings,
     onSettings: applySettings,
-    store: createProjects(store),
     delivery: createDelivery(),
     writer: createDeliveryWriter(),
     askToWrite: createAskToWrite({ dialog, window: () => window, translate }),

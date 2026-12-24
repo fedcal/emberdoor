@@ -10,7 +10,7 @@
  */
 import { replaceAt, valueAt } from './at.mjs';
 import { emptyItem, FORM, fromFile, isOfKind, isSecretIn, listOf, NEEDS, problemOf } from './delivery-fields.mjs';
-import { JsonProblem, readText, valueOf } from './json-text.mjs';
+import { JsonProblem, linesOf, readText, valueOf } from './json-text.mjs';
 import { looksLikeToken, withoutTokens } from './secrets.mjs';
 
 export const FORMATS = Object.freeze({ file: 'tenant.v1', environments: 'environment.v1' });
@@ -119,7 +119,7 @@ export function hiddenIn(file) {
 export function hiddenSecrets({ root, comments }, text) {
   const fields = new Set(FORM.flatMap(({ id, list, fields: all }) => all.map((field) => (list ? `${id}.*.${field.id}` : field.id))));
   const found = [];
-  const lineOf = (offset) => text.slice(0, offset).split('\n').length;
+  const lineOf = linesOf(text);
   const walk = (node, general, name) => {
     if (node.type === 'value') { if (!fields.has(general) && looksLikeToken(node.value)) found.push({ field: name, code: 'hidden-secret', line: lineOf(node.start) }); return; }
     for (const { key, node: inner, start } of node.members) {
@@ -247,7 +247,8 @@ export const removeItem = (draft, list, index) => replaceAt(draft, list, valueAt
 
 /**
  * What the file says for a platform: `{ written: [{ field, value }], missing: [field] }`, or null when the file does
- * not name it. `missing` is what the cycle needs of it.
+ * not name it. `missing` is what the cycle needs of it. A value is as it was typed, mistakes included: who shows it asks
+ * `mayBeRepeated` (form-places.mjs) first.
  */
 export function writtenFor(platform, draft) {
   const groups = Object.keys(NEEDS).filter((id) => draft && valueAt(draft, `${id}.provider`) === platform);

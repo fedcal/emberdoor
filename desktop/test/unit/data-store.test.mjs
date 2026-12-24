@@ -6,11 +6,9 @@ import { mkdir, mkdtemp, readdir, readFile, rename, rm, stat, unlink, writeFile 
 import os from 'node:os';
 import path from 'node:path';
 import { createJsonStore } from '../../src/computer/json-store.mjs';
-import { emptyConfig } from '../../src/core/config.mjs';
 import { defaultPreferences } from '../../src/core/preferences.mjs';
 import { createLog } from '../../src/services/log.mjs';
-import { createProjects } from '../../src/services/projects.mjs';
-import { createRecords, NewerFormat } from '../../src/services/records.mjs';
+import { createRecords, losesFrom, NewerFormat } from '../../src/services/records.mjs';
 import { createSettings } from '../../src/services/settings.mjs';
 import { createMemoryStore } from '../memory-store.mjs';
 
@@ -32,16 +30,12 @@ function createFiles() {
 }
 
 const STORES = { 'files': createFiles, 'memory': createMemoryStore };
-const OLD_PROJECT = JSON.stringify({
-  project: '/work/pay',
-  config: {
-    schema: 1, tenant: { name: 'Payments', id: 'payments' }, approvers: [{ name: 'Bianca Neri', contact: 'bianca@example.com' }],
-    tools: {
-      jira: { site: 'https://acme.example', project: 'PAY', credential: 'keychain:hunter2' }, slack: { channel: '#pay', credential: 'env:SLACK_TOKEN' },
-      teams: { channel: '', credential: '' }, repository: { url: 'https://github.com/acme/pay', credential: 'op://Team/GitHub/token' },
-    },
-    environments: { development: { url: 'http://localhost:3000', credential: '' }, acceptance: { url: '', credential: '' }, production: { url: 'https://pay.example.com', credential: 'vault:kv/pay/deploy' } },
-  },
+/** Documents with an identifier, a second format and a form of their own: what a part of the app that keeps some would have. */
+const GOOD = { title: 'Pay', list: [{ name: 'a' }] };
+const written = (value) => JSON.stringify({ format: 2, id: '/p', value });
+const createNotes = (store) => createRecords(store, {
+  collection: 'notes', format: 2, migrations: { 1: ({ old }) => ({ value: { title: old.title, list: [] } }) },
+  isWhole: (value) => !losesFrom(value, { title: '', list: value.list.map(() => ({ name: '' })) }),
 });
 const NEWER = JSON.stringify({ format: 99, id: '/work/pay', value: { anything: true } });
 
@@ -79,12 +73,6 @@ for (const [name, create] of Object.entries(STORES)) {
       assert.deepEqual(seen, [{ collection: 'things', id: 'a' }, { collection: 'things', id: 'a' }]);
     });
 
-    test('a configuration that is not valid is not written', async () => {
-      const { store, raw } = create();
-      assert.ok((await createProjects(store).save('/p', emptyConfig())).errors.length > 0);
-      assert.equal(await raw('projects', '/p'), null);
-    });
-
     test('a damaged document is reported, and kept aside when a new one is written', async () => {
       const { store, plant, aside } = create();
       await plant('things', 'a', '{"half": ');
@@ -115,83 +103,62 @@ for (const [name, create] of Object.entries(STORES)) {
 
     test('a document from a newer app is not read, and saving leaves it as it is', async () => {
       const { store, plant, raw } = create();
-      await plant('projects', '/work/pay', NEWER);
+      await plant('notes', '/work/pay', NEWER);
       await plant('settings', undefined, NEWER);
-      const projects = createProjects(store);
-      assert.equal((await projects.load('/work/pay')).state, 'newer');
-      await assert.rejects(projects.save('/work/pay', { ...emptyConfig(), tenant: { name: 'Pay', id: 'pay' } }), NewerFormat);
+      const notes = createNotes(store);
+      assert.equal((await notes.load('/work/pay')).state, 'newer');
+      await assert.rejects(notes.save('/work/pay', GOOD), NewerFormat);
       const settings = createSettings(store, 'it-IT');
       await settings.load();
       await assert.rejects(settings.change({ theme: 'dark' }), NewerFormat);
-      assert.deepEqual([settings.get(), await raw('projects', '/work/pay'), await raw('settings', undefined)], [defaultPreferences('it'), NEWER, NEWER]);
+      assert.deepEqual([settings.get(), await raw('notes', '/work/pay'),await raw('settings', undefined)], [defaultPreferences('it'), NEWER, NEWER]);
     });
 
-    test('a project saved by the first version is brought forward; what no longer fits is left empty and said', async () => {
-      const { store, plant } = create();
-      await plant('projects', '/work/pay', OLD_PROJECT);
-      const projects = createProjects(store);
-      const { state, config } = await projects.load('/work/pay');
-      assert.equal(state, 'migrated');
-      assert.deepEqual(config.tools.slack.credential, { store: 'env', name: 'SLACK_TOKEN' });
-      assert.deepEqual(config.tools.repository.credential, { store: 'op', name: 'Team/GitHub/token' });
-      assert.deepEqual(config.tools.jira.credential, { store: 'keychain', name: '' }, 'a single word may be a password');
-      assert.deepEqual(config.environments.map((e) => [e.name, e.url, e.needsApproval]), [['development', 'http://localhost:3000', false], ['acceptance', '', false], ['production', 'https://pay.example.com', true]]);
-      assert.deepEqual(config.environments[2].credential, { store: 'vault', name: 'kv/pay/deploy' });
-      const corrected = { ...config, tools: { ...config.tools, jira: { ...config.tools.jira, credential: { store: 'keychain', name: 'jira-token' } } } };
-      assert.deepEqual(await projects.save('/work/pay', corrected), { errors: [], kept: true });
-      assert.deepEqual(await projects.load('/work/pay'), { state: 'saved', config: corrected });
-    });
-
-    test('a saved configuration is never lost: what this version cannot keep whole stays beside the new one', async () => {
-      const good = { ...emptyConfig(), tenant: { name: 'Pay', id: 'pay' } };
-      const written = (value, format = 2) => JSON.stringify({ format, id: '/p', value });
+    test('a document is never lost: what this version cannot keep whole stays beside the new one', async () => {
       const olds = {
-        'no longer valid': [written({ ...good, tenant: { name: 'Pay', id: 'NOT A SLUG ANY MORE' } }), 'unreadable'],
-        'with things this version does not know': [written({ ...good, region: 'eu', tools: { ...good.tools, gitea: { url: 'https://git.example' } } }), 'more'],
-        'with one unknown field in a list': [written({ ...good, environments: [{ ...good.environments[0], replicas: 3 }] }), 'more'],
-        'whose old form cannot be read': [JSON.stringify({ project: '/p' }), 'unreadable'],
-        'of an older version': [OLD_PROJECT, 'migrated'],
-        'of an older version that fits whole': [OLD_PROJECT.replace('keychain:hunter2', ''), 'migrated'],
+        'with things this version does not know': [written({ ...GOOD, region: 'eu' }), 'found'],
+        'with one unknown field in a list': [written({ ...GOOD, list: [{ name: 'a', replicas: 3 }] }), 'found'],
+        'whose old form cannot be read': ['{"old":null}', 'damaged'],
+        'that is not whole': ['{"format":2,', 'damaged'],
+        'of an older version': ['{"old":{"title":"Pay"}}', 'found'],
       };
       for (const [what, [text, state]] of Object.entries(olds)) {
         const { store, plant, aside } = create();
-        const projects = createProjects(store);
-        await plant('projects', '/p', text);
-        assert.equal((await projects.load('/p')).state, state, what);
+        const notes = createNotes(store);
+        await plant('notes', '/p', text);
+        assert.equal((await notes.load('/p')).state, state, what);
         assert.deepEqual(await aside(), [], 'reading changes nothing');
-        assert.deepEqual(await projects.save('/p', good), { errors: [], kept: true }, what);
+        assert.deepEqual(await notes.save('/p', GOOD), { kept: true }, what);
         assert.deepEqual((await aside()).map(String), [text], what);
-        assert.deepEqual([await projects.save('/p', good), (await aside()).length], [{ errors: [], kept: false }, 1], 'one copy, not one for each save');
-        assert.equal((await projects.load('/p')).state, 'saved');
+        assert.deepEqual([await notes.save('/p', GOOD), (await aside()).length], [{ kept: false }, 1], 'one copy, not one for each save');
+        assert.deepEqual(await notes.load('/p'), { state: 'found', value: GOOD, migrated: false });
       }
     });
 
     test('when only the one left beside is there, it is said and offered, and never shown as new and empty', async () => {
       const { store, plant, lose } = create();
-      const good = { ...emptyConfig(), tenant: { name: 'Pay', id: 'pay' } };
-      await plant('projects', '/p', JSON.stringify({ format: 2, id: '/p', value: { ...good, region: 'eu' } }));
-      const projects = createProjects(store);
-      await projects.save('/p', { ...good, tenant: { name: 'Later', id: 'later' } });
-      await lose('projects', '/p');
-      assert.deepEqual(await projects.load('/p'), { state: 'aside', config: good });
-      assert.deepEqual(await projects.save('/p', good), { errors: [], kept: false }, 'there is nothing in its place to keep');
-      assert.equal((await projects.load('/p')).state, 'saved');
-      await store.remove('projects', '/p');
-      assert.equal((await projects.load('/p')).state, 'new', 'what a person deletes is gone with what was beside it');
+      const older = { ...GOOD, region: 'eu' };
+      await plant('notes', '/p', written(older));
+      const notes = createNotes(store);
+      await notes.save('/p', { ...GOOD, title: 'Later' });
+      await lose('notes', '/p');
+      assert.deepEqual(await notes.load('/p'), { state: 'found', value: older, migrated: false, aside: true });
+      assert.deepEqual(await notes.save('/p', GOOD), { kept: false }, 'there is nothing in its place to keep');
+      assert.deepEqual(await notes.load('/p'), { state: 'found', value: GOOD, migrated: false });
+      await store.remove('notes', '/p');
+      assert.equal((await notes.load('/p')).state, 'absent', 'what a person deletes is gone with what was beside it');
     });
 
     test('a file that another program changed is not replaced without a copy', async () => {
       const { store, plant, aside } = create();
-      const good = { ...emptyConfig(), tenant: { name: 'Pay', id: 'pay' } };
-      const written = (name) => JSON.stringify({ format: 2, id: '/p', value: { ...good, tenant: { name, id: 'pay' } } });
-      const projects = createProjects(store);
-      await projects.save('/p', good);
-      await projects.load('/p');
-      assert.deepEqual(await projects.save('/p', good), { errors: [], kept: false });
-      await plant('projects', '/p', written('By hand'));
-      assert.deepEqual([await projects.save('/p', good), await aside()], [{ errors: [], kept: true }, [written('By hand')]]);
-      await plant('projects', '/p', written('Before this app was started'));
-      assert.equal((await createProjects(store).save('/p', good)).kept, true, 'and when it was never read');
+      const notes = createNotes(store);
+      await notes.save('/p', GOOD);
+      await notes.load('/p');
+      assert.deepEqual(await notes.save('/p', GOOD), { kept: false });
+      await plant('notes', '/p', written({ ...GOOD, title: 'By hand' }));
+      assert.deepEqual([await notes.save('/p', GOOD), await aside()], [{ kept: true }, [written({ ...GOOD, title: 'By hand' })]]);
+      await plant('notes', '/p', written({ ...GOOD, title: 'Before this app was started' }));
+      assert.equal((await createNotes(store).save('/p', GOOD)).kept, true, 'and when it was never read');
       await plant('settings', undefined, '{"format":2,"id":null,"value":{"language":"it","theme":"dark","font":"large"}}');
       const settings = createSettings(store, 'en-US');
       await settings.load();

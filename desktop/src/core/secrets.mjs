@@ -1,11 +1,15 @@
 /**
  * What looks like a credential. A second barrier, after the form of each field: a help, not a guarantee.
  */
-/** Shapes that a platform gives to its credentials, and to nothing else. */
+/**
+ * Shapes that a platform gives to its credentials, and to nothing else. Each reads a text once, however long: a signed
+ * token is looked for from its first dot, because one that starts at each `eyJ` reads `eyJ-eyJ-eyJ-` over and over. What
+ * comes before that dot names the algorithm, and is no secret.
+ */
 const TOKEN_SHAPES = [
   /\bgh[pousr]_[A-Za-z0-9]{20,}/, /\bgithub_pat_[A-Za-z0-9_]{20,}/, /\bgl(?:pat|dt|ptt|rt|soat)-[\w-]{16,}/, /\bx(?:ox[a-z]|app)-[\w-]{10,}/,
   /\b(?:AKIA|ASIA)[0-9A-Z]{16}\b/, /\bsk-[\w-]{20,}/, /\b[rs]k_(?:live|test)_\w{10,}/, /\bAIza[\w-]{30,}/, /\bnpm_\w{20,}/, /\bhv[sbr]\.[\w-]{20,}/,
-  /\bATATT[\w=-]{20,}/, /-----BEGIN [A-Z ]*PRIVATE KEY/, /\beyJ[\w-]{6,}\.eyJ[\w-]{6,}\.[\w-]{6,}/, /:\/\/[^\s/:@]+:[^\s/@]+@/,
+  /\bATATT[\w=-]{20,}/, /-----BEGIN [A-Z ]*PRIVATE KEY/, /(?<=\beyJ[\w-]{6,})\.eyJ[\w-]{6,}\.[\w-]{6,}/, /:\/\/[^\s/:@]+:[^\s/@]+@/,
 ];
 const SECRET_SHAPES = [
   ...TOKEN_SHAPES, /\b(?:Bearer|Basic) +\S{8,}/i,

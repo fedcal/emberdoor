@@ -9,9 +9,10 @@
  */
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
-import { mkdir, readdir, rm, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { DELIVERY_FILE } from '../src/core/delivery-file.mjs';
 import { PRODUCT } from '../src/core/identity.mjs';
 import { outputDirectory, programIn, resourcesDirectory, startPackage } from './package.mjs';
 import { proveDelivery } from './prove-delivery.mjs';
@@ -104,18 +105,30 @@ function screens(s, watched) {
     }],
     ['form-refused', async () => {
       await view('config');
-      await field('tenant.name').fill('Payments');
-      await field('tenant.id').fill('payments');
-      await field('tools.repository.credential.store').selectOption('env');
-      await field('tools.repository.credential.name').fill(CANARY);
-      await page.locator('#save').click();
+      await field('tenant').fill('payments');
+      await page.locator('[id="forge.provider"] input').nth(1).check();
+      await field('forge.repository').fill('acme/payments');
+      await field('forge.credentials.token').fill(CANARY);
+      await page.locator('#review-form').click();
       await page.locator('#config-errors').waitFor();
-    }, () => [field('tools.repository.credential.name')]],
-    ['form-saved', async () => {
-      await field('tools.repository.credential.name').fill('GITHUB_TOKEN');
-      await page.locator('#save').click();
-      await page.locator('#config-errors').waitFor({ state: 'detached' });
-      assert.equal((await s.configuration()).data.state, 'saved');
+      assert.equal(await field('forge.credentials.token').getAttribute('aria-invalid'), 'true');
+    }, () => [field('forge.credentials.token')]],
+    ['form-difference', async () => {
+      await field('forge.credentials.token').fill('GITHUB_READ_TOKEN');
+      await field('components.add').click();
+      for (const [name, value] of [['id', 'app'], ['path', '.'], ['stack', 'node']]) await field(`components.0.${name}`).fill(value);
+      await field('environments.add').click();
+      await field('environments.0.id').fill('live');
+      await page.locator('[id="environments.0.role"] input').nth(2).check();
+      await page.locator('#review-form').click();
+      await page.locator('#write-form').waitFor();
+      assert.equal(existsSync(path.join(s.project, DELIVERY_FILE)), false, 'showing the difference writes nothing');
+    }],
+    ['form-written', async () => {
+      await s.answerDialogs(1);
+      await page.locator('#write-form').click();
+      await page.locator('#review-form').waitFor();
+      assert.equal(JSON.parse(await readFile(path.join(s.project, DELIVERY_FILE), 'utf8')).tenant, 'payments');
     }],
     ['approvals', async () => {
       await view('approvals');

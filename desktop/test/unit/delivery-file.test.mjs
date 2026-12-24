@@ -6,8 +6,8 @@ import { mkdir, mkdtemp, open, realpath, rm, symlink, writeFile } from 'node:fs/
 import os from 'node:os';
 import path from 'node:path';
 import { createDelivery } from '../../src/computer/delivery-file.mjs';
-import { configFrom, emptyConfig, environmentsOf, namesOthers } from '../../src/core/config.mjs';
 import { addressIn, readDelivery } from '../../src/core/delivery-file.mjs';
+import { openForm } from '../../src/core/delivery-form.mjs';
 import { createCommands } from '../../src/main/commands.mjs';
 import { PARTS } from '../../src/parts/index.mjs';
 import { testHost } from '../host.mjs';
@@ -43,8 +43,6 @@ test('whatever a field holds, the answer is a state, and every name is a text', 
     assert.ok(['found', 'unreadable'].includes(facts.state), where);
     for (const one of facts.environments) assert.ok([one.id, one.name, one.role, one.url].every((t) => typeof t === 'string') && one.id !== '' && one.name !== '', where);
     assert.equal(typeof facts.tenant, 'string', where);
-    configFrom(facts);
-    namesOthers(facts, emptyConfig());
   }
 });
 
@@ -71,9 +69,10 @@ test('an address is shown as the one that opens, and marked when its letters can
 
 test('a project cannot hold the app up with a very long name', () => {
   const started = performance.now();
-  const facts = change((f) => { f.environments[0].label = 'eyJ-'.repeat(60_000); });
-  configFrom(facts);
-  environmentsOf(facts);
+  const file = JSON.parse(text);
+  file.environments[0].label = 'eyJ-'.repeat(60_000);
+  assert.equal(readDelivery(JSON.stringify(file)).environments.length, 3);
+  assert.equal(openForm(JSON.stringify(file)).errors[0].code, 'long');
   assert.ok(performance.now() - started < 200);
 });
 
@@ -127,38 +126,6 @@ test('an address is opened as it was shown, and not after another project is ope
   folder = '/two';
   await commands['project.choose']();
   await assert.rejects(open('environment.produzione'), /unexpected/);
-});
-
-test('a new configuration starts from the names of the project, and a saved one is not replaced', async () => {
-  const saved = { state: 'saved', config: { ...emptyConfig(), tenant: { name: 'Mine', id: 'mine' } } };
-  const load = async (store, facts) => {
-    const commands = await createCommands(PARTS, testHost({ cycle: { read() {} }, approvals: {}, delivery: { read: async () => facts }, store: { load: async () => store }, chooseFolder: async () => '/p' }));
-    await commands['project.choose']();
-    return commands['config.load']({ project: '/p' });
-  };
-  const fresh = { state: 'new', config: emptyConfig() };
-  const { state, config } = await load(fresh, readDelivery(text));
-  assert.deepEqual([state, config.tenant.id], ['proposed', 'room-booking']);
-  assert.deepEqual(config.environments.map((e) => [e.name, e.url, e.needsApproval]), [['sviluppo', 'http://127.0.0.1:4101', false], ['Collaudo clienti', '', true], ['produzione', 'https://rooms.example.com', true]]);
-  assert.deepEqual(await load(saved, readDelivery(text)), saved);
-  for (const nothing of [null, '{', text.replace('tenant.v1', 'tenant.v2')]) assert.deepEqual(await load(fresh, readDelivery(nothing)), fresh);
-});
-
-test('a delivery file that cannot be read never takes the saved configuration away', async () => {
-  const saved = { state: 'saved', config: emptyConfig() };
-  const commands = await createCommands(PARTS, testHost({ cycle: { read() {} }, approvals: {}, delivery: { read: async () => { throw new Error('disk'); } }, store: { load: async () => saved }, chooseFolder: async () => '/p' }));
-  await commands['project.choose']();
-  assert.deepEqual(await commands['config.load']({ project: '/p' }), saved);
-});
-
-test('taking the names of the project keeps what was written about an environment with the same name', () => {
-  const facts = readDelivery(text);
-  const mine = { ...configFrom(facts), environments: [{ name: 'Produzione', url: 'https://mine.example', needsApproval: true, credential: { store: 'env', name: 'DEPLOY' } }, { name: 'old', url: '', needsApproval: false, credential: { store: '', name: '' } }] };
-  assert.equal(namesOthers(facts, mine), true);
-  const taken = environmentsOf(facts, mine.environments);
-  assert.deepEqual(taken.map((e) => e.url), ['http://127.0.0.1:4101', '', 'https://mine.example']);
-  assert.equal(namesOthers(facts, { environments: taken }), false);
-  for (const none of [null, readDelivery(null), readDelivery('{')]) assert.equal(namesOthers(none, mine), false);
 });
 
 /** The contracts are published by the plugins. Until they are on this branch there is nothing to compare with. */

@@ -3,8 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { STORES } from '../../src/core/credential-stores.mjs';
-import { PLATFORMS } from '../../src/core/platforms.mjs';
+import { FORM } from '../../src/core/delivery-fields.mjs';
 import { LANGUAGES } from '../../src/core/preferences.mjs';
 import { PARTS } from '../../src/parts/index.mjs';
 
@@ -95,9 +94,11 @@ test('the logic and the screens name nothing that only a browser, Electron or No
 });
 
 test('no screen names a platform, an environment, a language or a place for credentials: they are data', () => {
-  const ids = [...PLATFORMS.map((p) => p.id), ...STORES, ...LANGUAGES, 'development', 'acceptance', 'production'];
+  const choicesOf = (wanted) => FORM.flatMap(({ fields }) => fields.filter(wanted).flatMap(({ choices }) => choices));
+  const ids = [...new Set([...choicesOf(({ known }) => known), ...choicesOf(({ id }) => id === 'role'), ...LANGUAGES])];
+  assert.ok(['jira', 'slack', 'production', 'it'].every((one) => ids.includes(one)));
   const named = new RegExp(`['"\`.](?:${ids.join('|')})['"\`.]`);
-  for (const wrong of ["platform === 'jira'", "t('config.tools.slack.channel')", "['production']"]) assert.match(wrong, named);
+  for (const wrong of ["platform === 'jira'", "t('form.chat.slack.channel')", "['production']"]) assert.match(wrong, named);
   // `language: 'en'` marks the words of a program, for a screen reader.
   const screens = [...sources(path.join(APP, 'src', 'ui')), ...PARTS_OF_APP()].filter((f) => f.endsWith('.jsx') && path.basename(f) !== 'kit.jsx');
   assert.ok(screens.length > 6);

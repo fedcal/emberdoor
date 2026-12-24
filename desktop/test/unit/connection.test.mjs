@@ -87,6 +87,14 @@ test('an answer that the app does not know is never shown as connected', () => {
   }
 });
 
+test('the product: checks that did not run are not an unclear answer, and the time is that of the checks', () => {
+  const at = (doctor) => connectionOf('foundry', { project: {}, programs: { foundry: { state: 'found', enabled: true } }, doctor });
+  assert.deepEqual(at({ verdict: 'passed', at: NOW }), { state: 'connected', why: 'checks-passed', checkedAt: NOW });
+  assert.deepEqual(at({ verdict: 'not-run', reason: 'too-old', at: null }), { state: 'unchecked', why: 'checks-not-run', checkedAt: null });
+  assert.deepEqual(at(null), { state: 'unchecked', why: 'checks-not-run', checkedAt: null });
+  for (const verdict of ['not-measured', 'unreadable', 'constructor']) assert.deepEqual(at({ verdict, at: NOW }), { state: 'unchecked', why: 'checks-unclear', checkedAt: NOW }, verdict);
+});
+
 test('the window names a guide of the list, and nothing else can be started', async () => {
   const asked = [];
   const host = testHost({ cycle: { read() {} }, approvals: {}, guides: SHARED, connections: { check: async (guide) => { asked.push(guide.id); return checkOf(guide) && { state: 'connected', why: 'check-passed', checkedAt: NOW }; } } });
