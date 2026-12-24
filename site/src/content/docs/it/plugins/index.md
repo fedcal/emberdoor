@@ -6,7 +6,7 @@ sidebar:
 last_reviewed: "2026-12-24"
 ---
 
-Foundry include 24 plugin. Ciascuno è un reparto: un insieme di agenti e skill per un tipo di lavoro. `foundry-core` è il kernel condiviso dagli altri. Questa pagina è generata dal `plugin.json` e dall'albero di directory di ogni plugin.
+Foundry include 25 plugin. Ciascuno è un reparto: un insieme di agenti e skill per un tipo di lavoro. `foundry-core` è il kernel condiviso dagli altri. Questa pagina è generata dal `plugin.json` e dall'albero di directory di ogni plugin.
 
 ## Kernel
 
@@ -30,6 +30,7 @@ Costruiscono, collaudano, rilasciano e fanno funzionare il software.
 | [`foundry-security`](/foundry/it/plugins/security/) | Sicurezza operativa difensiva: la coda degli allarmi e le escalation. | in incubazione | no | 0 | 1 |
 | [`foundry-service`](/foundry/it/plugins/service/) | Gestione dei servizi: definizioni di servizio e revisione di prontezza. | in incubazione | no | 0 | 1 |
 | [`foundry-platforms`](/foundry/it/plugins/platforms/) | Piattaforme dei fornitori: profilo della piattaforma e registro delle personalizzazioni. | in incubazione | no | 0 | 1 |
+| [`foundry-games`](/foundry/it/plugins/games/) | Controlli per un gioco Godot: un avvio a cui si può credere e una licenza per ogni risorsa. | in incubazione | no | 0 | 1 |
 
 ## Reparti economici e di gestione
 
@@ -69,4 +70,4 @@ Stabiliscono che cosa è vero e che cosa è consentito.
 
 ## Come leggere lo stato
 
-Lo stato è il valore `metadata.foundry.status` nel manifest del plugin. Descrive la maturità dell'interfaccia, non un risultato valutato: nessuna valutazione dei risultati ha misurato che cosa produce un reparto. [Limiti](/foundry/it/start/limits/) elenca che cosa è misurato e che cosa no. Alla installazione è abilitato solo `foundry-core`; gli altri plugin si abilitano a mano, come descritto in [Estensioni](/foundry/it/plugins/extensions/).
+Lo stato è il valore `metadata.foundry.status` nel manifest del plugin. Descrive la maturità dell'interfaccia, non un risultato valutato: nessuna valutazione dei risultati ha misurato che cosa produce un reparto. [Limiti](/foundry/it/start/limits/) elenca che cosa è misurato e che cosa no. All'installazione è abilitato solo `foundry-core`; gli altri plugin si abilitano a mano, come descritto in [Estensioni](/foundry/it/plugins/extensions/).

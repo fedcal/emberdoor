@@ -125,6 +125,10 @@ un'impostazione sconosciuta, e lo è anche una chiave dichiarata il cui plugin �
 | `architecture.deployableUnits` | `array` | `foundry-dev` | `registers/landscape.json` | `config.json: "architecture.deployableUnits" must be an array, got null — declared by foundry-dev` |
 | `finance.treasury` | `object` | `foundry-economics` | `scripts/cash-forecast.mjs` | `config.json: "finance.treasury" must be an object, got null — declared by foundry-economics` |
 | `finance.tolerances` | `object` | `foundry-economics` | `scripts/cash-forecast-check.mjs` | `config.json: "finance.tolerances" must be an object, got null — declared by foundry-economics` |
+| `games.engine` | `string` | `foundry-games` | `scripts/run-game.mjs` | `config.json: "games.engine" must be a string, got null — declared by foundry-games` |
+| `games.run` | `object` | `foundry-games` | `scripts/run-game.mjs` | `config.json: "games.run" must be an object, got null — declared by foundry-games` |
+| `games.tests` | `object` | `foundry-games` | `scripts/run-game.mjs` | `config.json: "games.tests" must be an object, got null — declared by foundry-games` |
+| `games.assets` | `object` | `foundry-games` | `scripts/check-assets.mjs` | `config.json: "games.assets" must be an object, got null — declared by foundry-games` |
 | `growth.claimGuard` | `boolean` | `foundry-growth` | `hooks/guard-claims.mjs` | `config.json: "growth.claimGuard" must be true or false, got null — declared by foundry-growth` |
 | `marketing.limitMaxAgeDays` | `number` | `foundry-marketing` | `lib/publication.mjs` | `config.json: "marketing.limitMaxAgeDays" must be a number, got null — declared by foundry-marketing` |
 | `marketing.disclosureWording` | `array` | `foundry-marketing` | `lib/publication.mjs` | `config.json: "marketing.disclosureWording" must be an array, got null — declared by foundry-marketing` |

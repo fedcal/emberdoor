@@ -3,7 +3,7 @@ title: Comunità e supporto
 description: Dove fare ogni tipo di domanda, che cosa includere in una segnalazione, la politica di supporto, come diventare tester e che cosa non verrà accettato.
 sidebar:
   order: 6
-last_reviewed: "2026-12-08"
+last_reviewed: "2026-12-24"
 ---
 
 Foundry è un progetto open source personale. Non esistono contratti di supporto né reperibilità. Risponde un solo maintainer, quindi ogni canale qui sotto è best effort, salvo dove questa pagina dice altro.
@@ -23,7 +23,7 @@ Cerca prima nella documentazione, in particolare [Risolvere un errore di Foundry
 
 ## Che cosa includere
 
-Esegui `foundry doctor` e incolla l'output completo. Non esiste un comando `foundry` nudo nel `PATH`. Dentro lo strumento Bash di Claude Code esegui `node "${CLAUDE_PLUGIN_ROOT}/bin/foundry.mjs" doctor`. In un checkout di questo repository esegui `node plugins/foundry-core/bin/foundry.mjs doctor`. Aggiungi:
+Esegui `foundry doctor` e incolla l'output completo. Non esiste un comando `foundry` nudo. In una sessione di Claude Code chiedi a Claude di eseguire `foundry.mjs doctor`: la directory `bin/` del plugin è nel `PATH` del solo strumento Bash di Claude. In un checkout di questo repository esegui `node plugins/foundry-core/bin/foundry.mjs doctor`. Aggiungi:
 
 - l'output di `node --version` e `claude --version`;
 - il tuo sistema operativo;

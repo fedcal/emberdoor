@@ -3,7 +3,7 @@ title: Architettura
 description: Un kernel e dodici verticali, perché ogni verticale dichiara una dipendenza dal kernel e che cosa vive davvero in ciascuna directory.
 sidebar:
   order: 1
-last_reviewed: "2026-12-08"
+last_reviewed: "2026-12-24"
 ---
 
 import { FileTree, Aside } from '@astrojs/starlight/components';
@@ -55,7 +55,7 @@ verticale che fissa il vecchio intervallo continua a funzionare con il vecchio k
 | `foundry-research` | 5 | 5 | Ricerca di dominio, valutazione tecnologica, verifica delle evidenze, ingegneria della documentazione |
 | `foundry-ai` | 4 | 4 | Pipeline di retrieval misurate su set di query etichettate, suite di valutazione LLM, architettura di agenti e strumenti, prompt engineering |
 | `foundry-data` | 4 | 4 | Analisi esplorativa che arriva a un verdetto, baseline prima dei modelli, valutazione oltre l'accuratezza, MLOps dal notebook alla produzione |
-| `foundry-dev` | 19 | 17 | Architettura, modellazione del dominio, protocolli, integrazioni, identità, sicurezza, supply chain, UX e accessibilità, Angular, Spring Boot, database e migrazioni, versionamento delle API |
+| `foundry-dev` | 19 | 19 | Architettura, modellazione del dominio, protocolli, integrazioni, identità, sicurezza, supply chain, UX e accessibilità, Angular, Spring Boot, database e migrazioni, versionamento delle API, palette di colori e stili visivi |
 | `foundry-quality` | 6 | 5 | Strategia di test, contract ed E2E testing, performance, observability, pratica SRE |
 | `foundry-ops` | 6 | 5 | GitHub Actions, container, Kubernetes, Terraform, target cloud e PaaS, release engineering |
 | `foundry-pmo` | 10 | 12 | Roadmap, backlog, requisiti, rischi, operazioni su GitHub, rendicontazione della delivery |
@@ -77,9 +77,9 @@ e gli altri quattro per lavorare.
 
 - plugins/foundry-core/
   - .claude-plugin/
-    - plugin.json Manifest del kernel; `defaultEnabled: true`, `metadata.foundry.contracts: v1`
+    - plugin.json Manifest del kernel; `defaultEnabled: true`, `metadata["foundry.contracts"]: "v1"`
   - lib/
-    - foundry.mjs Tutto il kernel: percorsi, config, memoria, indice, validatore, stima dei token, plumbing degli hook
+    - foundry.mjs Il nucleo condiviso: percorsi, config, memoria, indice, validatore, stima dei token, infrastruttura degli hook; gli altri moduli di `lib/` gli stanno accanto
   - bin/
     - foundry.mjs CLI — `init`, `doctor`, `memory`, `tokens`, `usage ingest`, `models audit`, `gates report`, `packs`, `runbooks`, `validate`, `profile`, `uninstall`, `repair`
   - mcp/
@@ -96,9 +96,14 @@ e gli altri quattro per lavorare.
     - stop-verify.mjs
     - precompact-persist.mjs
     - session-end.mjs
+    - connector-gate.mjs
+    - track-read.mjs
+    - lateral-inject.mjs
+    - strike-check.mjs
+    - model-switch.mjs
   - schemas/ Quindici contratti JSON Schema 2020-12, versionati nel nome del file
   - agents/ foundry-orchestrator, memory-curator, context-broker, runbook-author
-  - skills/ orchestrate, memory, token-budget, runbook, contracts, handoff, foundry-init
+  - skills/ orchestrate, memory, token-budget, runbook, contracts, handoff, foundry-init, audit-agent-surface
   - workflows/ feature-delivery.js, audit-sweep.js, compliance-sweep.js
   - playbooks/ feature-delivery.yaml, audit.yaml
   - output-styles/ foundry-senior-engineer, foundry-pmo, foundry-analyst
@@ -107,14 +112,14 @@ e gli altri quattro per lavorare.
 
 </FileTree>
 
-Ogni hook, la CLI e il server MCP importano lo stesso `lib/foundry.mjs`. È deliberato: la risposta
+Gli hook del kernel, la CLI e il server MCP condividono `lib/foundry.mjs`. È deliberato: la risposta
 che ottieni da `foundry memory search` a riga di comando e quella che un agente ottiene da
 `memory_search` vengono da un'unica implementazione, quindi non possono divergere.
 
 Il kernel ha **zero dipendenze a runtime**. Tutto è libreria standard di Node — `node:fs`,
 `node:path`, `node:crypto`, `node:test`. In nessun punto dell'uso di Foundry esiste un passo
-`npm install`, incluso il validatore JSON Schema, che è un centinaio di righe e copre il
-sottoinsieme di parole chiave che i dieci contratti usano davvero.
+`npm install`, incluso il validatore JSON Schema, che implementa solo il
+sottoinsieme di parole chiave usato dai quindici contratti.
 
 ## Il repository
 
@@ -148,7 +153,7 @@ asset che lo ignora non viene integrato.
     - INDEX.md L'unico file di memoria caricato di default
     - facts/ Un file per fatto
   - runbooks/ Procedure che qualcuno ripeterà
-  - blackboard/ Artefatti validati che gli agenti si passano, una directory per ondata
+  - blackboard/ Artefatti validati che gli agenti si passano, una directory per ondata; in gitignore
   - scratch/ Locale alla sessione, in gitignore
   - metrics/ events.jsonl, in gitignore
 - docs/adr/ Decisioni architetturali — fuori da `.foundry/`, perché sono pubbliche
@@ -156,9 +161,12 @@ asset che lo ignora non viene integrato.
 
 </FileTree>
 
-`foundry init` aggiunge `.foundry/scratch/` e `.foundry/metrics/` al `.gitignore`. Tutto il resto
-sotto `.foundry/` è pensato per essere committato: memoria, runbook e artefatti del blackboard sono
-conoscenza di progetto, e rivederne una modifica in una pull request è esattamente il punto.
+`foundry init` aggiunge quattro voci al `.gitignore`: `.foundry/scratch/`, `.foundry/metrics/`,
+`.foundry/blackboard/` e `.foundry/install-state.json` (locale alla macchina). Gli artefatti di
+ondata contengono output intermedi, come estratti di codice e finding grezzi: restano sulla
+macchina invece di arrivare in una pull request. Tutto il resto sotto `.foundry/` è pensato per
+essere committato: memoria e runbook sono conoscenza di progetto, e rivederne una modifica in una
+pull request è esattamente il punto.
 
 Da leggere dopo: [Memoria](/foundry/it/concepts/memory/) per i livelli e il ciclo di vita di un
 fatto, oppure [Contratti](/foundry/it/concepts/contracts/) per che cosa impongono gli schemi.

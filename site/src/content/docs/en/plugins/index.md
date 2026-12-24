@@ -6,7 +6,7 @@ sidebar:
 last_reviewed: "2026-12-24"
 ---
 
-Foundry ships 24 plugins. Each one is a department: a set of agents and skills for one kind of work. `foundry-core` is the kernel the others share. This page is generated from each plugin's `plugin.json` and directory tree.
+Foundry ships 25 plugins. Each one is a department: a set of agents and skills for one kind of work. `foundry-core` is the kernel the others share. This page is generated from each plugin's `plugin.json` and directory tree.
 
 ## Kernel
 
@@ -30,6 +30,7 @@ Build, test, ship and run the software.
 | [`foundry-security`](/foundry/en/plugins/security/) | Defensive security operations: the alert queue and its escalations. | incubating | no | 0 | 1 |
 | [`foundry-service`](/foundry/en/plugins/service/) | Service management: service definitions and the readiness review. | incubating | no | 0 | 1 |
 | [`foundry-platforms`](/foundry/en/plugins/platforms/) | Vendor platforms: platform profile and customisation register. | incubating | no | 0 | 1 |
+| [`foundry-games`](/foundry/en/plugins/games/) | Checks for a Godot game: a run that can be believed and a licence for every asset. | incubating | no | 0 | 1 |
 
 ## Economic and management departments
 

@@ -28,6 +28,8 @@
  *
  * WHAT A FIGURE IS COMPARED WITH:
  *   plugins                         the number of directories under plugins/ (always the total).
+ *   table rows and commands         a `| `foundry-x` | ... | agents | skills |` row is checked against that
+ *                                   plugin; the `# N` after `ls plugins... | wc -l` against the total.
  *   agents, skills, hooks, ...      the repository total, or, because prose legitimately says "the kernel
  *                                   registers nine hooks", the count of any single plugin; on a page that
  *                                   belongs to one plugin (docs/<lang>/plugins/<slug>.md, a plugin README)
@@ -173,6 +175,28 @@ function listPlugins(root) {
   return fs.readdirSync(dir, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name).sort();
 }
 
+const PLUGIN_ROW = /^\|\s*`(foundry-[a-z]+)`\s*\|[^|]*\|\s*(\d+)\s*\|\s*(\d+)\s*\|\s*$/;
+const COUNT_COMMAND = /^\s*ls (?:-d )?plugins(?:\/\*\/(agents|skills)\/\*)? \| wc -l\s+# (\d+)/;
+
+/** Figures that carry no noun: a per-plugin table row, and the comment of a counting command. */
+function bareFigureErrors(lines, { rel, exempt, tally, perPlugin }) {
+  return lines.flatMap((line, i) => {
+    if (exempt.has(i + 1)) return [];
+    const row = PLUGIN_ROW.exec(line);
+    if (row) {
+      const [, name, agents, skills] = row;
+      const own = perPlugin[name];
+      if (!own || (own.agents === Number(agents) && own.skills === Number(skills))) return [];
+      return [`${rel}:${i + 1}: the row says ${agents} agents and ${skills} skills, ${name} has ${own.agents} agents and ${own.skills} skills`];
+    }
+    const command = COUNT_COMMAND.exec(line);
+    if (!command) return [];
+    const kind = command[1] ?? 'plugins';
+    if (Number(command[2]) === tally[kind]) return [];
+    return [`${rel}:${i + 1}: the comment says ${command[2]}, the tree has ${tally[kind]} ${kind}`];
+  });
+}
+
 /** Plugin a page speaks for, or null: docs/<lang>/plugins/<slug>.md -> foundry-<slug>; plugins/<p>/README*.md -> <p>. */
 function scopeOf(relPath, perPlugin) {
   const norm = relPath.split(path.sep).join('/');
@@ -264,6 +288,8 @@ export function checkCounts({ root, tally, perPlugin }) {
         errors.push(`${rel}:${fig.line}: "${fig.text}" says ${fig.value}, ${where}. Fix the figure, or mark the line <!-- ${EXEMPT_MARKER} --> if it is not a current count`);
       }
     }
+
+    errors.push(...bareFigureErrors(text.split(/\r?\n/), { rel, exempt, tally, perPlugin }));
 
     for (const claim of parseVersionClaims(text)) {
       if (exempt.has(claim.line)) continue;

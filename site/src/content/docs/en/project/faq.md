@@ -3,7 +3,7 @@ title: FAQ
 description: Straight answers about production readiness, the maintainer, data, paid versions, cost, language, affiliation, partial installs and turning gates off.
 sidebar:
   order: 4
-last_reviewed: "2026-12-08"
+last_reviewed: "2026-12-24"
 ---
 
 ## Is Foundry ready for production?
@@ -114,8 +114,8 @@ An override with a past `expires` date stops applying on its own. Using one reco
 `gate_override_used` metric with your reason, so the decision stays auditable.
 
 Overridable ids: `rm-recursive-force`, `git-push-force`, `git-reset-hard-remote`,
-`git-clean-force`, `db-drop`, `chmod-777`, `curl-pipe-shell`, `history-rewrite`, and
-`protected-path`.
+`git-clean-force`, `db-drop`, `chmod-777`, `curl-pipe-shell`, `history-rewrite`,
+`protected-path`, `read-before-write`, `growth-claim-substantiation` and `runtime-unsupported`.
 
 ### One category, permanently
 
@@ -145,9 +145,10 @@ silently disable a gate whose own flag says it is on.
 `off` disables the Bash rules, the write gate, the completion check, the subagent firewall and the connector gate. Context injection, contract validation and metrics keep running
 regardless — they never block anything.
 
-Three gates have no per-rule override by design: credential detection (fix the value, or make the
-placeholder obviously fake), the context firewall (raise the budget instead), and
-verify-before-claiming (set `verifyOnStop: false`).
+Some gates have no per-rule override by design, among them credential detection (fix the value, or make
+the placeholder obviously fake), the context firewall (raise the budget instead) and
+verify-before-claiming (set `verifyOnStop: false`). The [Limits](/foundry/en/start/limits/) table marks
+each rule.
 
 Full details, including every rule and every message, are in
 [Hooks and gates](/foundry/en/reference/hooks/).

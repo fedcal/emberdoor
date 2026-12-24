@@ -364,6 +364,16 @@ Gli agenti scrivono l'artefatto con lo strumento `blackboard_write` del server M
 | Agente | Quando usarlo | Scrive |
 |---|---|---|
 
+## foundry-games
+
+0 agenti. [Pagina del plugin](/foundry/it/plugins/games/)
+
+| Agente | Modello | Effort | Turni max | Strumenti | Note |
+|---|---|---|---|---|---|
+
+| Agente | Quando usarlo | Scrive |
+|---|---|---|
+
 ## foundry-oss
 
 4 agenti. [Pagina del plugin](/foundry/it/plugins/oss/)

@@ -59,6 +59,8 @@ deliberately rather than installing `full`.
 | `runbook-author` | Use immediately after finishing a task that was error-prone or that someone will have to repeat, and whenever an existing runbook proved wrong or incomplete. Put the commands actually run, their output and the failed attempts into the dispatch prompt; this agent cannot see the session. | `.foundry/runbooks/<slug>.md` |
 <!-- gen:agents:end -->
 
+All four can search and fetch the web (`WebSearch`, `WebFetch`) and cite what they use, as every Foundry agent can; the validator fails an agent that lacks either tool.
+
 ## Skills
 
 <!-- gen:skills:start -->

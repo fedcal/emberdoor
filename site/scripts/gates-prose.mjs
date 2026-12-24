@@ -277,7 +277,7 @@ export const GATES = {
     input: 'mcp__acme__send_invoice',
   },
   'strike-check': {
-    kind: 'stop', script: 'strike-check.mjs', override: null,
+    kind: 'stop-strike', script: 'strike-check.mjs', override: null,
     en: {
       summary: 'Notices a pilot subagent whose reply lacks the `STRIKE:` trace line of the lateral protocol.',
       fires: 'Only when all hold: `foundry init` ran, `lateral.enabled` is `true`, `lateralStrike` is `warn` or `block`, the agent is listed in `data/lateral-pilot.json`, `stop_hook_active` is not set, and the reply has neither `STRIKE: skip (clear) - <why>` nor `STRIKE: scan - <path>`. At `warn` it adds context for the subagent; at `block` it denies the stop. It records `strike_trace`.',

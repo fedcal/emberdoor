@@ -130,7 +130,7 @@ Questo plugin non registra hook.
 
 ## Hook e gate che toccano il lavoro di questo plugin
 
-Questo plugin non registra hook. `foundry-core` agisce così ([riferimento hook](/foundry/it/reference/hooks/)): `guard-bash` valuta ogni comando `gh`, quindi un force push o una riscrittura della cronologia in un passo di rilascio viene negato; `guard-write` chiede conferma prima di scrivere su un percorso di `protectedPaths`; `validate-contract` controlla gli artefatti `review.v1` e `adr.v1`.
+Questo plugin non registra hook. `foundry-core` agisce così ([riferimento hook](/foundry/it/reference/hooks/)): `guard-bash` valuta ogni comando `gh`, quindi un force push o una riscrittura della cronologia in un passo di rilascio viene bloccato; `guard-write` chiede conferma prima di scrivere su un percorso di `protectedPaths`; `validate-contract` controlla gli artefatti `review.v1` e `adr.v1`.
 
 ## Configurazione
 
@@ -138,7 +138,7 @@ Nessuna chiave è specifica di questo plugin. Segue `enforcement`, `protectedPat
 
 ## Che cosa contiene
 
-Tredici template di governance in `templates/` (contati dalla directory: dieci file di primo livello e tre sotto `ISSUE_TEMPLATE/`), usati da `bootstrap-oss`:
+Tredici template di governance in `templates/` (contati dalla directory: dieci file di primo livello e tre sotto `ISSUE_TEMPLATE/`, più `labels.json`), usati da `bootstrap-oss`:
 
 | File | Scopo |
 |---|---|
@@ -156,7 +156,7 @@ Tredici template di governance in `templates/` (contati dalla directory: dieci f
 | `ISSUE_TEMPLATE/feature_request.yml` | raccolta strutturata delle proposte |
 | `ISSUE_TEMPLATE/config.yml` | configurazione del selettore di issue |
 
-`templates/labels.json` è la tassonomia di label che `triage-inbox` e la skill `foundry-pmo:github-setup` applicano entrambe, così i due plugin concordano sul significato di una label. <!-- count-exempt -->
+`templates/labels.json` è la tassonomia di label da cui parte `triage-inbox`. La skill `foundry-pmo:github-setup` ha un proprio `labels.json`, diverso (per esempio `type:feat` dove questo ha `type:feature`). Scegline uno prima di usarle entrambe sullo stesso repository.
 
 ## Limiti
 
