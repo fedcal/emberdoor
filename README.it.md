@@ -70,7 +70,7 @@ Dentro una sessione di Claude Code:
 /plugin enable  foundry-dev@foundry
 ```
 
-`foundry-core` è il kernel ed è abilitato all'installazione. Ogni altro plugin ha `defaultEnabled: false`: installalo e poi abilitalo, altrimenti nessuno dei suoi agenti e skill viene caricato. Requisiti: Node.js 22 o successivo e Claude Code 2.1.352, la versione più recente su cui Foundry è stato controllato (vedi [Requisiti](#requisiti)).
+`foundry-core` è il kernel ed è abilitato all'installazione. Ogni altro plugin ha `defaultEnabled: false`: installalo e poi abilitalo, altrimenti nessuno dei suoi agenti e skill viene caricato. Requisiti: Node.js 22 o successivo e Claude Code 2.1.358, la versione più recente su cui Foundry è stato controllato (vedi [Requisiti](#requisiti)).
 
 ## Primo successo
 
@@ -125,14 +125,14 @@ ls plugins | wc -l                      # 13 plugins
 ls -d plugins/*/agents/* | wc -l        # 81 agents
 ls -d plugins/*/skills/* | wc -l        # 86 skills
 ls plugins/foundry-core/schemas | wc -l # 15 schemas
-node --test 'plugins/*/test/*.test.mjs' # 2907 tests, 0 failures
+node --test 'plugins/*/test/*.test.mjs' # 2910 tests, 0 failures
 ```
 
 Il conteggio dei test è stato misurato il 2026-12-24 (macOS, Node v26.13.1, 53 s). La CI gira su Linux, Windows e macOS. I test che passano mostrano che i gate fanno ciò per cui sono scritti. Non mostrano che i gate migliorino gli esiti: non esiste alcuna esecuzione sugli esiti.
 
 ## Requisiti
 
-- Claude Code **2.1.352**, la versione più recente su cui Foundry è stato controllato (2026-12-17). Il contratto degli hook è stato letto dal binario l'ultima volta sulla 2.1.332. Sono state controllate solo le versioni 2.1.247, 2.1.250, 2.1.330, 2.1.332, 2.1.337, 2.1.339 e 2.1.352, quindi non si dichiara alcuna versione minima. I comandi che le skill iniettano durante il caricamento (`PreSkillShellCommand`) richiedono la 2.1.332 o successiva; le versioni precedenti li eseguono senza gate, e `foundry doctor` e l'avvio della sessione lo dicono (il preflight di compatibilità).
+- Claude Code **2.1.358**, la versione più recente su cui Foundry è stato controllato (2026-12-24: solo validazione dei manifest e lettura). Il contratto degli hook è stato letto dal binario l'ultima volta sulla 2.1.332. Sono state controllate solo le versioni 2.1.247, 2.1.250, 2.1.330, 2.1.332, 2.1.337, 2.1.339, 2.1.352 e 2.1.358, quindi non si dichiara alcuna versione minima. I comandi che le skill iniettano durante il caricamento (`PreSkillShellCommand`) richiedono la 2.1.332 o successiva; le versioni precedenti li eseguono senza gate, e `foundry doctor` e l'avvio della sessione lo dicono (il preflight di compatibilità).
 - Node.js **22+**. Il kernel non ha dipendenze a runtime e `npm install` non serve mai per usare Foundry.
 - Nessun altro plugin è richiesto. Foundry è autosufficiente: sviluppo guidato dai test, debugging, progettazione, pianificazione, revisione e verifica del completamento sono discipline proprie, e nulla viene rilevato o installato accanto a Foundry.
 
