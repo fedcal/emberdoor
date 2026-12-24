@@ -32,9 +32,9 @@ name it with `--include <file>`; once in the chain it stays covered.
 
 | Exit | Meaning |
 |---|---|
-| 0 | every link holds and every sealed record is as it was |
+| 0 | every link holds and every sealed record is as it was, line ends apart (see the last section) |
 | 1 | something does not hold; the line `BREAKS` names the first link, the file and the line |
-| 2 | it could not be measured: no chain, something that could not be read, a sealed file not on this computer, no answer from git, a chain in a second state folder, a bad argument. `BREAKS` lines can be printed too |
+| 2 | it could not be measured: no chain, something that could not be read, a sealed file not on this computer, for `seal` no answer from git, a chain in a second state folder, a bad argument. `BREAKS` lines can be printed too |
 
 A link or a folder where a record should be is never passed over: it is `BREAKS` if the path was sealed and
 `UNREAD` if it was not. A record that may not be read is `UNREAD`. A project has one chain. If another state folder holds a
@@ -64,14 +64,19 @@ The check compares the chain with the records themselves. A clone holds the reco
 commit the ledger and the approvals together with the chain: read the ledger first, it records commands and
 can hold secrets. A tracked record that is absent is reported as gone, and `check` answers 1.
 
-A sealed file that is absent and ignored by git, such as a receipt somebody named, was never in the copy:
-`check` says `not on this computer` and answers 2. `seal` still adds what is there. There is no way to
-accept such a file as gone, so a chain that holds one answers 2 in every place where the file is missing,
-including your own computer if you delete it. A file you name that git neither tracks nor ignores reads as
-gone in a copy: commit it, or do not name it.
+Each link says whether the file was tracked by git when it was sealed, and the link's hash covers that note.
+A missing file is judged by the note, not by what git says today: ignoring or untracking a file afterwards
+changes nothing. A file that was tracked at any of its seals and is absent is gone, and `check` answers 1.
 
-To answer these two questions `check` and `seal` ask git. Where git cannot answer, as in a folder that is
-not a repository, they answer 2; `seal` still takes the files you name.
+A file that git did not track at any of its seals, such as a receipt somebody named, is `not on this computer`
+when it is absent: `check` and `anchor` answer 2, and `anchor` prints no anchor. `seal` still adds what is
+there, and answers 2 too. There is no way to accept such a file as gone, so a chain that holds one answers 2 in
+every place where the file is missing, including your own computer if you delete it.
+
+`check` asks git nothing to judge a record; it reads git only for `--anchor-commit`. `seal` asks git which
+records it tracks. Where git cannot answer, as in a folder that is not a repository, `seal` seals nothing and
+answers 2 unless every record it would take is already in the chain or named with `--include`. A file sealed
+there carries no note and is judged as tracked.
 
 ## Keep an anchor outside
 
@@ -119,6 +124,8 @@ yet. The command warns when the public key is inside the project.
 
 - That a record was true. A line written falsely is chained as faithfully as a true one.
 - Anything about a change made before the record was sealed.
+- A change of line ends. CRLF and LF are read as the same, in a binary file named with `--include` too, and
+  so is the last line feed of a ledger.
 - Anything about lines added after the last seal: they are reported as not covered.
 - Without an anchor, that the chain was not rewritten or cut; with one, anything about the links after it.
 - That something happened at all if no record of it was written.
