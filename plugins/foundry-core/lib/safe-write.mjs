@@ -163,18 +163,25 @@ function rename(from, to) {
   }
 }
 
-/** Replace `file` with `data`, or create it. `exclusive` creates it and throws EEXIST when it is there. */
-export function safeWrite(root, file, data, { exclusive = false } = {}) {
+/**
+ * Replace `file` with `data`, or create it. `exclusive` creates it and throws EEXIST when it is there.
+ * `mode` is for a new file; one that is replaced keeps its own. With `verify`, the new text is
+ * flushed to the disk, read back and handed to it before it takes the place of the old one: when
+ * `verify` throws, or the write stops half way, the old file is whole.
+ */
+export function safeWrite(root, file, data, { exclusive = false, mode = 0o666, verify = null } = {}) {
   const { dir, full, now } = locate(root, file, true);
   if (exclusive) { fs.writeFileSync(full, data, { flag: 'wx' }); return; }
   if (now) fs.accessSync(full, fs.constants.W_OK); // a rename would replace a read-only file
   const tmp = path.join(dir, `.${path.basename(file)}.${crypto.randomUUID()}.tmp`);
-  const fd = fs.openSync(tmp, 'wx');
+  const fd = fs.openSync(tmp, 'wx', mode);
   try {
     try {
       if (now) fs.fchmodSync(fd, now.mode & 0o777);
       fs.writeFileSync(fd, data);
+      if (verify) fs.fsyncSync(fd);
     } finally { fs.closeSync(fd); }
+    if (verify) verify(fs.readFileSync(tmp, 'utf8'));
     rename(tmp, full);
   } catch (err) {
     try { fs.unlinkSync(tmp); } catch { /* already gone */ }
