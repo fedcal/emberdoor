@@ -27,7 +27,7 @@ shell che li scrive. Modifica il file nel tuo editor o in un commit rivisto.
 | `indexTokenBudget` | `number` | `4000` | a positive number | hook session-start (dimensione dell'indice); `foundry doctor`, `foundry tokens`; `token_report` |
 | `handoffSummaryTokenBudget` | `number` | `300` | a positive number | hook subagent-firewall (limite rigido); testo di risposta di `blackboard_write` |
 | `enforcement` | `string` | `"gate"` | one of "gate", "warn", "off" | ogni hook bloccante |
-| `protectedPaths` | `string[]` | 41 globs, [elenco sotto](#percorsi-protetti-predefiniti) | an array of glob strings (note the plural: ["**/*.lock"], not "**/*.lock") | hook guard-write (gate protected-path) |
+| `protectedPaths` | `string[]` | 44 globs, [elenco sotto](#percorsi-protetti-predefiniti) | an array of glob strings (note the plural: ["**/*.lock"], not "**/*.lock") | hook guard-write (gate protected-path) |
 | `readBeforeWrite` | `boolean` | `true` | true or false | hook guard-write (gate read-before-write) |
 | `hookTiming` | `boolean` | `true` | true or false | ogni hook (evento hook_timing, lib/foundry.mjs) |
 | `secretScan` | `boolean` | `true` | true or false | hook guard-write (scansione dei segreti nel testo scritto). Non letta da guard-bash |
@@ -140,6 +140,9 @@ db/migrations/**
 **/.foundry/config.json
 **/.foundry/overrides.json
 **/.foundry/approvals.json
+**/.emberdoor/config.json
+**/.emberdoor/overrides.json
+**/.emberdoor/approvals.json
 **/.eslintrc
 **/.eslintrc.*
 **/eslint.config.*

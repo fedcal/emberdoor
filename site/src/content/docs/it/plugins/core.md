@@ -219,7 +219,7 @@ viene conservata ma segnalata come `unknown setting`. La tabella è generata da 
 | `indexTokenBudget` | positive number | `4000` | Tetto di `.foundry/memory/INDEX.md`. I fatti oltre il budget restano fuori dall'indice, non vengono cancellati. |
 | `handoffSummaryTokenBudget` | positive number | `300` | Dimensione obiettivo del riepilogo restituito da un subagent, letta dal firewall di contesto. |
 | `enforcement` | "gate" \| "warn" \| "off" | `"gate"` | `gate` blocca; `warn` trasforma i blocchi in una richiesta all'utente; `off` disattiva ogni hook di guardia, il firewall dei subagent e il connector gate. |
-| `protectedPaths` | array of glob strings | 41 glob | Le scritture su un percorso corrispondente chiedono conferma all'utente. L'elenco predefinito contiene workflow CI, lockfile, migrazioni applicate, i file di configurazione di Foundry e le configurazioni di lint, formatter e soglie di coverage. |
+| `protectedPaths` | array of glob strings | 44 glob | Le scritture su un percorso corrispondente chiedono conferma all'utente. L'elenco predefinito contiene workflow CI, lockfile, migrazioni applicate, i file di configurazione di Foundry e le configurazioni di lint, formatter e soglie di coverage. |
 | `readBeforeWrite` | boolean | `true` | Chiede conferma alla prima scrittura su un file esistente che la sessione non ha mai letto. |
 | `secretScan` | boolean | `true` | Nega le scritture che mettono un pattern di credenziale in un file tracciato. |
 | `verifyOnStop` | boolean | `true` | Abilita il gate `verify-before-claiming` su `Stop`. |

@@ -1,0 +1,4 @@
+node_modules/
+out/
+src/data/guides.json
+build/
