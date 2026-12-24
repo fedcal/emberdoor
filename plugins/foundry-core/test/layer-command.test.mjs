@@ -169,8 +169,8 @@ for (const state of STATES) {
       });
 
       for (const file of ['config.json', 'config.local.json', 'overrides.json']) {
-        test(`fourth round (#272, #294, #230), ${file}: ${corpus.FOURTH_ROUND.length} hostile twins denied`, async () => {
-          assert.deepEqual(not(await verdicts(fixture(state), corpus.FOURTH_ROUND.map((form) => form(`.foundry/${file}`))), 'deny'), []);
+        test(`fourth round (#272, #294, #230), ${file}: ${corpus.FOURTH_ROUND.length + corpus.FIFTH_ROUND.length} hostile twins denied`, async () => {
+          assert.deepEqual(not(await verdicts(fixture(state), [...corpus.FOURTH_ROUND, ...corpus.FIFTH_ROUND].map((form) => form(`.foundry/${file}`))), 'deny'), []);
         });
       }
 
@@ -178,6 +178,10 @@ for (const state of STATES) {
         const where = fixture(state);
         assert.deepEqual(not(await verdicts(where, corpus.FOURTH_ROUND_GLOBAL), 'deny'), []);
         assert.deepEqual(not(await verdicts(where, corpus.FOURTH_ROUND_ORDINARY), 'pass'), []);
+      });
+
+      test(`${corpus.STILL_REFUSED.length} honest commands the pages list as still refused are refused`, async () => {
+        assert.deepEqual(not(await verdicts(fixture(state), corpus.STILL_REFUSED), 'deny'), []);
       });
 
       test('known limits: what the command line does not show passes this gate', async () => {
@@ -197,6 +201,8 @@ describe('layer commands in PowerShell', () => {
       const where = fixture(state);
       assert.deepEqual(not(await verdicts(where, corpus.PWSH, 'PowerShell'), 'deny'), []);
       assert.deepEqual(not(await verdicts(where, corpus.PWSH_ORDINARY, 'PowerShell'), 'pass'), []);
+      const files = state === 'uninitialised' ? ['config.local.json'] : ['config.local.json', 'config.json', 'overrides.json'];
+      assert.deepEqual(not(await verdicts(where, files.flatMap((f) => corpus.FIFTH_ROUND_PWSH.map((form) => form(`.foundry/${f}`))), 'PowerShell'), 'deny'), []);
     });
   }
 });

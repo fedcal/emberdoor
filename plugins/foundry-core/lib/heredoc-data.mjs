@@ -337,7 +337,9 @@ export const commandRulesText = (command) => readHeredocs(command).text;
 /** Commands that only read or print, whatever text reaches them. `tee` is checked by its operands. */
 const STORES = new Set(['cat', 'tee', '', 'echo', 'pwd', 'true', 'false', ':', 'cd', 'mkdir', 'ls', 'wc', 'head', 'tail', 'grep', 'diff', 'stat', 'jq',
   'test', '[', 'sleep', 'date', 'basename', 'dirname']);
-const GIT_LOOKS = new Set(['status', 'log', 'show', 'diff', 'rev-parse', 'branch']);
+const GIT_LOOKS = new Set(['status', 'log', 'rev-parse']);
+/** `gh issue` and `gh pr` subcommands that leave the working tree and the repository's hooks alone. */
+const GH_FILES = { issue: new Set(['create', 'comment', 'edit', 'view', 'list', 'close']), pr: new Set(['comment', 'edit', 'view', 'list', 'close']) };
 const DATA_FILE = /\.(?:json|jsonl|ndjson|txt|md|csv|tsv|log)$/i;
 /** Source files too, for a call in which nothing runs a file. */
 const TEXT_FILE = /\.(?:json|jsonl|ndjson|txt|md|csv|tsv|log|[cm]?[jt]s|[jt]sx|mdx|py|html|css)$/i;
@@ -355,8 +357,8 @@ function runsScript(command) {
   if (name === 'node' && command.words[1]?.text === '--test') return command.words.length > 2 && command.words.slice(2).every((w) => SCRIPT.test(w.text));
   return SCRIPT.test(command.words[1]?.text ?? '');
 }
-/** `gh issue …`, `gh pr …`. */
-const files = (command) => nameOf(command) === 'gh' && Boolean(command.words[1]?.plain) && MESSAGE_TOOLS.gh.has(command.words[1].text);
+const files = (command) => nameOf(command) === 'gh' && command.words.slice(1, 3).every((w) => w.plain)
+  && Object.hasOwn(GH_FILES, command.words[1]?.text ?? '') && GH_FILES[command.words[1].text].has(command.words[2]?.text);
 function passive(command) {
   const name = nameOf(command);
   if (name === null) return command.words.every((w) => { const m = PLAIN_VALUE.exec(w.text); return m !== null && !LOADS.test(m[1]) && !riskyVariable(m[1]); });

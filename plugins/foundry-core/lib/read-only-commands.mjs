@@ -140,19 +140,26 @@ export function xargsCommand(args) {
 }
 
 const MOST_NESTED = 2;
+/** Commands that print or look and take no argument they evaluate, load or write. */
+const PRINTS = new Set(['cat', 'echo', 'grep', 'head', 'jq', 'ls', 'pwd', 'tail', 'wc', 'cd']);
+/** Everything the shell could read as more than a word: only `$(`, quotes, pipes and separators are left. */
+// A `#` can start a comment whose quotes the shell does not see; other scripts have their own spaces.
+const MORE_THAN_WORDS = /[\\`<>{}=!#]|[^\n\t\x20-\x7e]|\$(?!\()|(?<!\$)\(|\(\(/;
+const GIT_ROOT = /^--show-(?:toplevel|cdup|prefix)$/;
+
 /**
- * Does every command of the text, the ones inside its substitutions included, only read, with
- * nothing redirected to a file? `partsOf(args)` is gitParts(). For a text whose directory cannot be
- * followed (issue #230: `cd "$(git rev-parse --show-toplevel)" && cat FILE`): where nothing writes,
- * it does not matter where it runs.
+ * Does the text do nothing but print? For a command whose directory cannot be followed (issue #230:
+ * `cd "$(git rev-parse --show-toplevel)" && cat FILE`): where nothing can write, it does not matter
+ * where it runs. So this is a proof and not a search. Every command, the ones inside its
+ * substitutions included, is one of PRINTS or asks git for the project's root, and the text has no variable, no
+ * assignment, no redirection but to /dev/null, no arithmetic, no glob qualifier and no escape.
  */
-export function everyPartReads(text, partsOf, depth = 0) {
-  const bodies = quotedSubstitutions(text);
-  if (bodies === null || (bodies.length && depth >= MOST_NESTED)) return false;
-  if (!bodies.every((b) => everyPartReads(b, partsOf, depth + 1))) return false;
-  return quoteReadings(text).every((reading) => tokenize(text, reading).segments.every((ws) => {
-    const seg = parse(ws);
-    if (seg.found.some((t) => t !== '/dev/null')) return false;
-    return readsOnly(seg, { git: seg.name === 'git' ? partsOf(seg.args) : null })?.writes.length === 0;
+export function onlyPrints(text, depth = 0) {
+  const plain = String(text).replace(/\s2?>\s?\/dev\/null(?=$|[\s;&|)])/g, ' ');
+  if (MORE_THAN_WORDS.test(plain)) return false;
+  const bodies = quotedSubstitutions(plain);
+  if (bodies === null || (bodies.length && depth >= MOST_NESTED) || !bodies.every((b) => onlyPrints(b, depth + 1))) return false;
+  return quoteReadings(plain).every((reading) => tokenize(plain, reading).segments.every((ws) => {
+    return ws.length === 0 || PRINTS.has(ws[0]) || (ws[0] === 'git' && ws[1] === 'rev-parse' && ws.length === 3 && GIT_ROOT.test(ws[2]));
   }));
 }

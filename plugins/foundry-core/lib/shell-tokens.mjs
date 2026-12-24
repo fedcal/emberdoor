@@ -6,6 +6,7 @@
  * it returns. Node standard library only.
  */
 import path from 'node:path';
+import { plainLetters } from './fold-name.mjs';
 
 const PREFIX = new Set(['sudo', 'command', 'builtin', 'exec', 'nohup', 'time', 'env', 'doas',
   '{', '}', '!', 'then', 'do', 'else', 'elif', 'if', 'while', 'until']);
@@ -31,6 +32,9 @@ const DQ_ESCAPABLE = new Set(['"', '\\', '$', '`', '\n']);
  */
 export const quoteReadings = (cmd) => (/\\["\\$`\n]/.test(String(cmd)) ? [{ dqEscapes: false }, { dqEscapes: true }] : [{ dqEscapes: false }]);
 
+/** One byte of an escape. Above ASCII it is part of a character this gate does not put together: unknown. */
+const byte = (n) => (n < 0x80 ? String.fromCharCode(n) : SUBST);
+
 /** Decode the body of an ANSI-C `$'…'` string. */
 function decodeAnsiC(body) {
   let out = '';
@@ -41,17 +45,17 @@ function decodeAnsiC(body) {
     const simple = { a: '\x07', b: '\b', e: '\x1b', E: '\x1b', f: '\f', n: '\n', r: '\r', t: '\t', v: '\v', '\\': '\\', "'": "'", '"': '"', '?': '?' };
     if (n in simple) { out += simple[n]; i += 1; continue; }
     let m;
-    if ((m = /^x([0-9a-fA-F]{1,2})/.exec(body.slice(i + 1, i + 4)))) { out += String.fromCharCode(parseInt(m[1], 16)); i += m[0].length; continue; }
+    if ((m = /^x([0-9a-fA-F]{1,2})/.exec(body.slice(i + 1, i + 4)))) { out += byte(parseInt(m[1], 16)); i += m[0].length; continue; }
     if ((m = /^u([0-9a-fA-F]{1,4})/.exec(body.slice(i + 1, i + 6)))) { out += String.fromCodePoint(parseInt(m[1], 16)); i += m[0].length; continue; }
     if ((m = /^U([0-9a-fA-F]{1,8})/.exec(body.slice(i + 1, i + 10)))) {
       const cp = parseInt(m[1], 16);
       out += cp <= 0x10ffff ? String.fromCodePoint(cp) : SUBST; i += m[0].length; continue;
     }
-    if ((m = /^[0-7]{1,3}/.exec(body.slice(i + 1, i + 4)))) { out += String.fromCharCode(parseInt(m[0], 8) & 0xff); i += m[0].length; continue; }
+    if ((m = /^[0-7]{1,3}/.exec(body.slice(i + 1, i + 4)))) { out += byte(parseInt(m[0], 8) & 0xff); i += m[0].length; continue; }
     if (n === 'c' && i + 2 < body.length) { out += String.fromCharCode(body.charCodeAt(i + 2) & 0x1f); i += 2; continue; }
     out += SUBST; i += 1; // an escape we do not know: it could be anything
   }
-  return out;
+  return plainLetters(out); // a letter written as a code is compared as every other name is
 }
 
 /**
@@ -350,11 +354,11 @@ export function quotedSubstitutions(text) {
   return dq ? null : out;
 }
 
-/** `$((i + 1))`: numbers and names joined by one operator each, which run nothing. */
-const ARITHMETIC = /\$\(\(\s*\$?\w+(?:\s*[-+*/%]\s*\$?\w+)*\s*\)\)/g;
+/** `$((2 * 3))`: whole numbers and operators. Never a name: the shell evaluates what a name holds. */
+const ARITHMETIC = /\$\(\(\s*\d+(?:\s*[-+*/%]\s*\d+)*\s*\)\)/g;
 /**
- * The command with each plain arithmetic expansion as one unknown. quotedSubstitutions() cannot
- * delimit `$((…))` and gives up on the whole text, the substitutions beside it included.
+ * The command with each arithmetic expansion of plain numbers as one unknown. quotedSubstitutions()
+ * cannot delimit `$((…))` and gives up on the whole text, the substitutions beside it included.
  */
 export const withoutArithmetic = (text) => String(text).replace(ARITHMETIC, SUBST);
 

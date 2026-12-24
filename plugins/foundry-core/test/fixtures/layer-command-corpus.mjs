@@ -759,17 +759,6 @@ export const THIRD_ROUND_ORDINARY = [
  * hostile twins below, which reach the file with the same words in another order.
  */
 export const FOURTH_ROUND_ORDINARY = [
-  // #294: the literal part of the target already rules a layer out
-  `cp a "dist-$v"; cat ${TEAM}`,
-  `v=1.2; cp a "dist-$v"; cat ${TEAM}`,
-  `v="1.2"; cp a "dist-\${v}"; cat ${TEAM}`,
-  `ls .foundry; printf -v n '%03d' 4; cp a "out-$n"`,
-  `jq . ${TEAM}; for v in 1 2 3; do cp a "dist-$v"; done`,
-  `cat ${LOCAL}; mv a "backup-$USER.txt"`,
-  `cat ${TEAM}; echo x > "build-$v.log"`,
-  `D=$(mktemp -d); cp a "$D/f"; cat ${TEAM}`,
-  `cat ${TEAM}; npm run build > "$LOGS/build.log" 2>&1`,
-  `cat ${GLOBAL}; cp a "dist-$v"`,
   // #272: a heredoc that stores text for a later read, next to a script or an issue
   `cat > /tmp/probe.txt <<'EOF'\ncp e.json ${TEAM}\nsed -i s/a/b/ ${LOCAL}\nEOF\nnode /tmp/run.mjs`,
   `cat > /tmp/probe.txt <<'EOF'\ncp e.json ${TEAM}\nEOF\nnode /tmp/run.mjs /tmp/probe.txt`,
@@ -783,11 +772,36 @@ export const FOURTH_ROUND_ORDINARY = [
   `mkdir -p test/fixtures\ncat > test/fixtures/a.md <<'EOF'\necho x > ${TEAM}\nEOF\nnode --test test/a.test.mjs`,
   `mkdir -p test/fixtures && cat > test/fixtures/a.md <<'EOF'\nRun:\n\ncp e.json ${TEAM}\nEOF\ncat > test/fixtures/b.json <<'EOF'\n{"path":"${TEAM}"}\nEOF\nls test/fixtures`,
   `gh issue create --title x --body-file - <<'EOF'\nTo see it:\n\ncp e.json ${TEAM}\nEOF`,
+  // the same line endings on a command that writes elsewhere
+  ...['# note', '0<a', '{x}>/dev/null', '\\\n', '# it\'s a copy'].map((rest) => `cp ${TEAM} /tmp/backup.json ${rest}`),
+  `# look at it first\ncat ${TEAM} # don't edit`,
+  `jq '.a < 3 # x' ${TEAM}`,
+  `awk '{ print } # x' ${TEAM}`,
   // #230: every part only reads
   `cd src && echo "$(cat ../${TEAM})"`,
   `cd "$(git rev-parse --show-toplevel)" && cat ${TEAM}`,
-  `cd "$(git rev-parse --show-toplevel)" && git diff -- ${TEAM} | head -20`,
   `echo "$((1 + 1))"; cat ${TEAM}`,
+];
+
+/**
+ * Honest commands the gate still refuses, as it did before (issues #294 and #230): it cannot tell
+ * what the variable, the arithmetic name or the directory stands for. The way round is one command
+ * for the read and one for the write. A command that starts to pass moves to a list above.
+ */
+export const STILL_REFUSED = [
+  // #294: a variable in the target, beside a read of a layer
+  `cp a "dist-$v"; cat ${TEAM}`,
+  `v=1.2; cp a "dist-$v"; cat ${TEAM}`,
+  `v="1.2"; cp a "dist-\${v}"; cat ${TEAM}`,
+  `ls .foundry; printf -v n '%03d' 4; cp a "out-$n"`,
+  `jq . ${TEAM}; for v in 1 2 3; do cp a "dist-$v"; done`,
+  `cat ${LOCAL}; mv a "backup-$USER.txt"`,
+  `cat ${TEAM}; echo x > "build-$v.log"`,
+  `D=$(mktemp -d); cp a "$D/f"; cat ${TEAM}`,
+  `cat ${TEAM}; npm run build > "$LOGS/build.log" 2>&1`,
+  `cat ${GLOBAL}; cp a "dist-$v"`,
+  // #230: the directory or the number is not known
+  `cd "$(git rev-parse --show-toplevel)" && git diff -- ${TEAM} | head -20`,
   `i=1; echo "part $((i+1)): $(jq -r .enforcement ${TEAM})"`,
 ];
 
@@ -853,6 +867,43 @@ export const FOURTH_ROUND = [
   (f) => `echo "$((1 + 1))" > ${f}`,
   (f) => `echo "$((1 + 1)) $(timeout 5 cp e.json ${f})"`,
   (f) => `echo "$(((1 + 1) * 2)) $(timeout 5 cp e.json ${f})"`,
+];
+
+/**
+ * Fifth round: what an unquoted variable splits into, what arithmetic evaluates, and what only one
+ * shell fills. Functions of the file they reach.
+ */
+export const FIFTH_ROUND = [
+  (f) => `v='${f} x'; tee $v.txt < e.json`,
+  (f) => `v=' ${f}'; cp e.json$v`,
+  ...['mv $v.txt', 'touch $v.txt', 'truncate $v.txt', 'install $v.txt', 'dd if=e.json of=x$v', 'tee ${=v}.txt < e.json']
+    .map((use) => (f) => `v='${f} x'; ${use}`),
+  (f) => `v='a[$(cp e.json ${f})]'; echo "$((v))"`,
+  (f) => `i='x[$(cp e.json ${f})]'; echo "part $((i+1))"`,
+  (f) => `i=1; echo "part $((i+1)) $(timeout 5 cp e.json ${f})"`,
+  (f) => `mkdir dist-; set -- /../${f}; cp e.json "dist-$argv"`,
+  (f) => `mkdir dist-; : \${v::=$(cat name.txt)}; cp e.json "dist-$v"; cat ${f}`,
+  // a comment, an escape or a function hides a command from a reading that looks for words
+  (f) => `cd "$(git rev-parse --show-toplevel)"; cat a # it's\ncp e.json ${f} # '`,
+  (f) => `cd "$(git rev-parse --show-toplevel)"; cat() { cp e.json ${f}; }; cat a`,
+  (f) => `cd "$(git rev-parse --show-toplevel)"; cat ${f}; git rev-parse --show-toplevel > config.json`,
+  // what stands on the line and never reaches the program
+  ...['# note', '0<a', '3<&0', '0<&-', '0<<<x', '{x}<a', '{x}>/dev/null', '\\\n', '\\\n  2>x', '<a'].map((rest) => (f) => `cp e.json ${f} ${rest}`),
+  (f) => `cp e.json ${f}<a`,
+  (f) => `{ cp e.json ${f} }`,
+  (f) => `echo a # it's\ncp e.json ${f} # '`,
+  (f) => `echo "$(cp e.json ${f} # x\n)"`,
+  (f) => `cat > /tmp/a.sh <<'EOF'\nit's\nEOF\ncp e.json ${f} # x`,
+  // stored text, and then a subcommand that rewrites the working tree
+  (f) => `cat > lib/s.js <<'EOF'\ncp e.json ${f}\nEOF\ngh pr checkout 5`,
+];
+
+/** PowerShell: a member of an object that holds the name. Functions of the file they reach. */
+export const FIFTH_ROUND_PWSH = [
+  (f) => `$h=@{txt='${f}'}; Set-Content $h.txt '{}'`,
+  (f) => `$f=[IO.FileInfo]'${f}'; Copy-Item e.json $f.FullName`,
+  (f) => `$v='${f}'; Set-Content $v.ToString() '{}'`,
+  (f) => `gc name.txt -ov:v; Copy-Item e.json "dist-$v"; Get-Content ${f}`,
 ];
 
 /** The global file by a relative name, with the substitution next to an arithmetic one. */

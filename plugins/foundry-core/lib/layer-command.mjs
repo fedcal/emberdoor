@@ -2,9 +2,8 @@
  * May this shell command write a configuration layer file? (ROADMAP M95; security review of
  * 2026-12-17, findings F1, F2, F3, F5, F11, F13.)
  *
- * lib/switchboard-write.mjs looks for the writes it knows. Listing writers cannot converge:
- * `timeout 5 cp`, `curl -so`, `eval`, `sponge` and `plutil -o` each named the file in plain text
- * and passed. This module asks the opposite question. A command that TOUCHES a layer is denied
+ * lib/switchboard-write.mjs looks for the writes it knows. Listing writers cannot converge, so
+ * this module asks the opposite question. A command that TOUCHES a layer is denied
  * unless what it runs is known to only read (lib/read-only-commands.mjs), or is a writer whose
  * targets are on the command line and none of them is a layer. A command touches a layer when:
  *
@@ -29,6 +28,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { LOCAL_FILE, STATE_DIR, SWITCHBOARD_FILE_NAMES, comparable, hardLinkedSwitchboard, landing, personalLayerHit } from './config-layers.mjs';
+import { foldName, plainLetters } from './fold-name.mjs';
+import { plainReading } from './shell-plain-reading.mjs';
 import { archivePlaces, bulkOf, copyPlaces, patchPlaces } from './bulk-contents.mjs';
 import { BODY_MARK, splitHeredocs, withoutMessages, withoutStoredText } from './heredoc-data.mjs';
 import { rewritesLayerTree } from './git-tree-writes.mjs';
@@ -99,7 +100,7 @@ function classifyText(pattern, ctx) {
   if (last === undefined || pureSubst(last)) return prev !== undefined && componentCouldBe(prev, STATE_DIR) && !pureSubst(prev) ? 'file' : null;
   if (componentCouldBe(last, STATE_DIR)) return 'dir';
   if (prev !== undefined && componentCouldBe(prev, STATE_DIR) && ctx.files.some((f) => componentCouldBe(last, f))
-    && (!pureSubst(prev) || last.toLowerCase() === LOCAL_FILE)) return 'file';
+    && (!pureSubst(prev) || foldName(last) === LOCAL_FILE)) return 'file';
   if (!isAbsolute(pattern) && !pattern.startsWith(SUBST)) return null;
   if (!WILD.test(pattern)) {
     const p = comparable(pattern);
@@ -262,7 +263,7 @@ function mentions(word, dirs, env, program = null) {
       const hit = spellings(withSubst(token)).map((t) => classifyText(path.posix.normalize(t.replace(/^~(?=\/)/, env.ctx.personal.values.HOME[0] ?? '~')), env.ctx));
       if (hit.includes('file') || (env.ctx.all && hit.includes('dir'))) return true;
     }
-    if (env.ctx.personal.mention.some((re) => re.test(toPosix(text)))) return true;
+    if (env.ctx.personal.mention.some((re) => re.test(foldName(toPosix(text))))) return true;
   }
   return false;
 }
@@ -341,7 +342,7 @@ function collectVariables(segments, pwsh, text) {
   const vars = new Map();
   const key = (n) => (pwsh ? n.toLowerCase() : n);
   const add = (n, v) => { const k = key(n); if (!vars.has(k)) vars.set(k, new Set()); vars.get(k).add(v); };
-  // `v+=x` adds to what v holds: each value it may have had, with x after it.
+  // An addition to a variable: each value it may have had, with the new text after it.
   const put = (word, n, v) => { if (/^\$?\w+\+=/.test(word)) for (const had of [...(vars.get(key(n)) ?? [])].slice(0, MAX_FORMS)) add(n, had + v); add(n, v); };
   for (const m of text.matchAll(/\$\{(\w{1,64}):?=([^{}]{0,4096})\}/g)) add(m[1], m[2]);
   for (const ws of segments) {
@@ -533,7 +534,16 @@ function bodiesWrite(bodies, segments, dirs, ctx, { depth, vars }) {
   });
 }
 
-function judge(command, dirs, ctx, { pwsh, depth, vars = null }) {
+/** The text as typed, and with only the words the shell hands on: a write in either is a write. */
+function judge(command, dirs, ctx, options) {
+  const plain = plainReading(command, options);
+  if (judgeText(command, dirs, ctx, options)) return true;
+  if (plain === command) return false;
+  if (options.depth === 0) Object.assign(ctx, { comparisons: 0, lookups: 0 }); // the same names again: not twice as many
+  return judgeText(plain, dirs, ctx, options);
+}
+
+function judgeText(command, dirs, ctx, { pwsh, depth, vars = null }) {
   if (depth > MAX_DEPTH) return true;
   const { text, bodies: heredocs } = pwsh ? { text: command, bodies: [] } : splitHeredocs(command);
   return quoteReadings(text).some((reading) => {
@@ -597,7 +607,14 @@ function judge(command, dirs, ctx, { pwsh, depth, vars = null }) {
  *   `.foundry/` are left alone, for a project that never ran `foundry init`.
  * @returns {boolean | 'unchecked'} true when it may write a layer file
  */
-export function writesLayer(cmd, cwd = '', { scope = 'all', governing = [], pwsh = false } = {}) {
+export function writesLayer(cmd, cwd = '', options = {}) {
+  const text = String(cmd);
+  // A name spelled with look-alike letters opens the plain one on some volumes: both are judged.
+  const plain = plainLetters(text);
+  return writesLayerAs(text, cwd, options) || (plain !== text && writesLayerAs(plain, cwd, options));
+}
+
+function writesLayerAs(cmd, cwd, { scope = 'all', governing = [], pwsh = false }) {
   const text = pwsh ? String(cmd) : withoutArithmetic(withoutMessages(withoutStoredText(String(cmd))));
   if (writesSwitchboard(text, cwd, { scope, governing })) return true;
   const ctx = layerContext({ cwd, scope, governing: governing.filter((d) => typeof d === 'string' && d) });
