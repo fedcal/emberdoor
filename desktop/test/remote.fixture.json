@@ -1,0 +1,36 @@
+{
+  "platform": "GitHub",
+  "repository": "acme/room-booking",
+  "asked": null,
+  "at": "2026-12-24T18:00:00.000Z",
+  "state": "read",
+  "ended": null,
+  "until": null,
+  "versions": "read",
+  "release": { "state": "read", "version": "v1.4.0", "at": "2026-12-20T10:00:00Z" },
+  "environments": [
+    {
+      "id": "sviluppo", "name": "sviluppo", "state": "read", "more": false,
+      "last": { "version": null, "commit": "cccccccccccccccccccccccccccccccccccccccc", "at": "2026-12-23T09:05:00Z", "inactive": false },
+      "later": { "state": "failure", "version": null, "commit": "dddddddddddddddddddddddddddddddddddddddd", "at": "2026-12-24T09:05:00Z" },
+      "checks": { "state": "read", "result": "failed", "passed": 1, "failed": 1, "running": 0, "skipped": 1, "unclear": 0 }
+    },
+    { "id": "collaudo", "name": "Collaudo clienti", "state": "none", "more": false, "last": null, "later": null, "checks": null },
+    {
+      "id": "produzione", "name": "production", "state": "read", "more": false,
+      "last": { "version": "v1.4.0", "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "at": "2026-12-20T11:05:00Z", "inactive": false },
+      "later": null,
+      "checks": { "state": "read", "result": "passed", "passed": 3, "failed": 0, "running": 0, "skipped": 0, "unclear": 0 }
+    }
+  ],
+  "waiting": {
+    "state": "read",
+    "more": false,
+    "items": [
+      {
+        "id": "701-31", "environments": ["produzione"], "name": "production", "version": "v1.5.0",
+        "commit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "startedAt": "2026-12-24T08:00:00Z", "reason": "review", "mine": true
+      }
+    ]
+  }
+}

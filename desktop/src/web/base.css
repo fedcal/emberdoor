@@ -1,0 +1,30 @@
+/*
+ * What the page around the interface needs, and the browser's own controls. Every value comes from `surround` of
+ * src/ui/theme.mjs, which src/web/platform.jsx writes here as custom properties.
+ */
+:root { color-scheme: light dark; background: var(--base); }
+:root[data-theme='light'] { color-scheme: light; }
+:root[data-theme='dark'] { color-scheme: dark; }
+html, body, #root { height: 100%; }
+#root { display: flex; flex-direction: column; }
+/* A long path or address breaks where it must, and never makes its sheet wider than the window. */
+body [class] { overflow-wrap: anywhere; }
+
+:focus-visible { outline: var(--ring-width) solid var(--ring); outline-offset: var(--ring-gap); }
+/* The scrolling page takes the first focus so that the keyboard scrolls it. It is not a control. */
+#page:focus-visible { outline: none; }
+
+/* The radio button lies over the whole choice. Its focus is drawn around the choice, because it is not seen itself. */
+input[type='radio'] { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+:has(> input[type='radio']:focus-visible) { outline: var(--ring-width) solid var(--ring); outline-offset: 0; }
+
+select { box-sizing: border-box; width: 100%; max-width: 100%; min-width: 0; min-height: var(--control); padding: 6px 14px; border: 1px solid var(--edge); border-radius: 10px; color: var(--text); background: var(--field); font: 16px/1.5 system-ui, sans-serif; }
+select[aria-invalid] { border: 2px solid var(--wrong); }
+@supports (appearance: base-select) {
+  select, ::picker(select) { appearance: base-select; }
+  select { display: flex; align-items: center; justify-content: space-between; }
+  ::picker(select) { max-height: 360px; margin-block: var(--gap); padding: var(--inset); border: 1px solid var(--edge); border-radius: 16px; color: var(--text); background: var(--menu); box-shadow: 0 16px 48px rgb(0 0 0 / 0.28); }
+  option { min-height: var(--option); padding: 4px 10px; border-radius: 6px; }
+  option:checked { background: var(--chosen); font-weight: 600; }
+  option:hover, option:focus-visible { box-shadow: inset 3px 0 0 var(--text); background-image: linear-gradient(var(--tint), var(--tint)); outline: none; }
+}

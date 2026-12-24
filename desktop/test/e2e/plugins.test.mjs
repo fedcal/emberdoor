@@ -1,0 +1,84 @@
+/** The page of the plugins in the real app, with a stand-in for Claude Code: what it asks, what it shows, what it never does. */
+import { after, before, describe, test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+import { PRODUCT } from '../../src/core/identity.mjs';
+import { loadAxe, runAxe } from './axe.mjs';
+import { goTo, launch } from './launch.mjs';
+
+const WINDOWS = process.platform === 'win32';
+const CORE = `${PRODUCT.plugin}@${PRODUCT.marketplace}`;
+
+describe('the plugins of Claude Code', { skip: WINDOWS && 'the stand-in is a shell script' }, () => {
+  let s;
+  const main = () => s.page.locator('main').innerText();
+  const listIs = (list) => writeFile(path.join(s.home, 'plugins.json'), typeof list === 'string' ? list : JSON.stringify(list));
+  const lookAgain = async () => { await s.page.locator('#look-for-plugins').press('Enter'); await s.page.locator('#status', { hasText: /list of the plugins/ }).waitFor(); };
+  before(async () => { s = await launch({ emberdoor: '0.0.1' }); });
+  after(() => s?.close());
+
+  test('are asked for when the page opens, also with no project, and never before', async () => {
+    assert.deepEqual(await s.questions(), []);
+    await goTo(s.page, 'plugins');
+    await s.page.locator(`[data-plugin=${PRODUCT.plugin}]`).waitFor();
+    assert.deepEqual(await s.questions(), ['--version', 'plugin list --json']);
+    assert.match(await main(), /No project is open[\s\S]*Read on/);
+    assert.equal(await s.page.locator(`[data-plugin=${PRODUCT.plugin}]`).getAttribute('data-state'), 'on');
+  });
+
+  test('the commands are there to copy, and none of them is run', async () => {
+    await s.page.locator('#plugin-commands-0').press('Enter');
+    const text = await main();
+    for (const command of [`claude plugin marketplace update ${PRODUCT.marketplace}`, `claude plugin update ${CORE} --scope user`, `claude plugin disable ${CORE}`, `claude plugin uninstall ${CORE} --scope user`]) assert.ok(text.includes(command), command);
+    const chosen = await s.page.getByText(`claude plugin disable ${CORE}`).evaluate((e) => { getSelection().selectAllChildren(e); return String(getSelection()); });
+    assert.equal(chosen, `claude plugin disable ${CORE}`, 'it can be selected whole');
+    assert.deepEqual([...new Set(await s.questions())], ['--version', 'plugin list --json']);
+  });
+
+  test('a list that changed is seen when the person looks again, and the button keeps the focus', async () => {
+    await listIs([{ id: CORE, version: '99.0.0', scope: 'user', enabled: false, installPath: '/x' }, { id: 'formatter@tools', version: '1.2.3', scope: 'user', enabled: true, installPath: '/x' }]);
+    await lookAgain();
+    await s.page.locator('[data-other=formatter][data-state=on]').waitFor();
+    assert.equal(await s.page.locator(`[data-plugin=${PRODUCT.plugin}]`).getAttribute('data-state'), 'off');
+    assert.equal(await s.page.locator('#look-for-plugins').evaluate((e) => e === document.activeElement), true);
+  });
+
+  test('no WCAG 2.2 AA problem that a program can find, with a list and without', async () => {
+    await loadAxe(s);
+    assert.deepEqual((await runAxe(s)).wrong, []);
+    await listIs('Installed plugins:');
+    await lookAgain();
+    await s.page.locator('[data-unknown=odd]').waitFor();
+    assert.match(await main(), /form that this app does not know[\s\S]*9\.8\.7/);
+    assert.deepEqual((await runAxe(s)).wrong, []);
+  });
+});
+
+describe('the plugin on Home', { skip: WINDOWS && 'the stand-in is a shell script' }, () => {
+  let s;
+  before(async () => { s = await launch(); });
+  after(() => s?.close());
+
+  test('is not shown as on when it is off, or when nobody says, and Plugins says the same', async () => {
+    const list = path.join(s.home, 'plugins.json');
+    const [ours] = JSON.parse(await readFile(list, 'utf8'));
+    const say = async (more, on) => {
+      await writeFile(list, JSON.stringify([{ ...ours, ...more }]));
+      await goTo(s.page, 'project');
+      await s.page.locator('#look-again').press('Enter');
+      await s.page.locator(`[data-program=emberdoor][data-on=${on}]`).waitFor();
+      const home = await s.page.locator('[data-program=emberdoor]').innerText();
+      await goTo(s.page, 'plugins');
+      await s.page.locator('#look-for-plugins').press('Enter');
+      await s.page.locator(`[data-plugin=${PRODUCT.plugin}][data-state=${on}]`).waitFor();
+      return home;
+    };
+    await s.chooseFolder(s.project);
+    await s.page.locator('#choose').click();
+    await s.page.locator('[data-program=emberdoor][data-on=on]').waitFor();
+    assert.match(await say({ enabled: false, projectEnabled: true }, 'off'), /switched off for this project/);
+    assert.match(await say({ enabled: undefined, projectEnabled: true }, 'unknown'), /did not say whether it is on/);
+    assert.doesNotMatch(await say({ enabled: true }, 'on'), /switched off|did not say/);
+  });
+});

@@ -1,0 +1,85 @@
+name: Desktop app
+
+# Builds and tests the desktop app (desktop/) on the three systems it is meant for.
+# It publishes nothing: no release, no uploaded artefact, no signing identity, no secret.
+# The end-to-end test runs the real `emberdoor doctor`, so a change of the kernel starts it too,
+# and so does a change of the list of versions on the site: a test asks for its two signatures.
+# Actions are pinned by commit SHA: a moving tag is a supply-chain hole.
+
+on:
+  push:
+    branches: [main]
+    paths: ['desktop/**', 'plugins/emberdoor-core/**', 'brand/kit/app-icons/**', 'brand/source/palette.mjs', 'site/public/desktop/**', '.github/workflows/desktop.yml']
+  pull_request:
+    paths: ['desktop/**', 'plugins/emberdoor-core/**', 'brand/kit/app-icons/**', 'brand/source/palette.mjs', 'site/public/desktop/**', '.github/workflows/desktop.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build and test, unsigned (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: bash
+        working-directory: desktop
+    strategy:
+      # The point is to learn which system breaks, not to stop at the first.
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+      - name: Install the locked dependencies without running their install scripts
+        run: npm ci --ignore-scripts
+      - name: Licences match the recorded list, and nothing ships as a runtime dependency (builds the window to know what is inside)
+        run: npm run licences
+      - name: No dependency with a known vulnerability of high severity
+        run: npm run vulnerabilities
+      - name: Unit tests, with a coverage threshold for the core and the services
+        run: npm run test:coverage
+      - name: Fetch the Electron binary (checked against the checksums in the locked package)
+        run: node node_modules/electron/install.js
+      - name: End-to-end test of the unpackaged app, with keyboard and contrast
+        run: npm run test:e2e
+      - name: Build the unsigned package and set its fuses
+        run: npm run package
+      - name: Start the packaged app and check its hardening, size and start-up time
+        run: node scripts/check-package.mjs
+      - name: Use the built app, screen by screen
+        run: node scripts/prove.mjs
+
+  linux:
+    # Ubuntu 24.04 restricts unprivileged user namespaces, so Chromium falls back to its setuid helper. The
+    # alternative, --no-sandbox, would test an app that is not the one that ships.
+    name: Build, test, install and remove, unsigned (ubuntu-latest)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+      # The only place where the x64 package runs on a real x64 processor: elsewhere it is imitated or ARM.
+      - name: This is the kind of processor that the package is for
+        run: test "$(uname -m)" = x86_64
+      - name: Everything that has to be true on Linux (the same script runs in a container)
+        run: desktop/scripts/linux/check.sh

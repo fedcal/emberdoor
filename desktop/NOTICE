@@ -1,0 +1,26 @@
+Emberdoor, the desktop app
+Copyright 2026 Federico Calò
+
+This product includes software developed by Federico Calò (https://federicocalo.dev/).
+
+Licensed under the Apache License, Version 2.0. The licence is in LICENSE.emberdoor.txt, and at
+http://www.apache.org/licenses/LICENSE-2.0
+
+Emberdoor is an independent open source project. It is not affiliated with, endorsed by, or sponsored by
+Anthropic. "Claude" and "Claude Code" are trademarks of Anthropic, PBC, used here only to identify the
+tool that Emberdoor extends.
+
+It contains software by others, each under its own licence:
+
+- Electron 45.8.2 (MIT). Its licence is in LICENSE.
+- Chromium, Node.js and the other parts of Electron, among them FFmpeg, a library in a file of its own under
+  the GNU Lesser General Public License, version 2.1 or later. Their licences are in LICENSES.chromium.html.
+- @react-native/normalize-colors 0.89.1 (MIT)
+- invariant 2.2.4 (MIT)
+- react 19.3.1 (MIT)
+- react-dom 19.3.1 (MIT)
+- react-native-web 0.22.0 (MIT)
+- scheduler 0.28.0 (MIT)
+- styleq 0.2.1 (MIT)
+
+The full texts for these last 7 are in THIRD-PARTY-NOTICES.md.
