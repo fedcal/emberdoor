@@ -27,7 +27,7 @@ Questa pagina è generata da [`ROADMAP.md`](https://github.com/fedcal/foundry/bl
 
 ## Progresso
 
-88 caselle dei criteri di uscita su 1007 sono spuntate (9%).
+90 caselle dei criteri di uscita su 1007 sono spuntate (9%).
 
 Il conteggio segue la regola della roadmap: ogni riga che inizia, dopo spazi facoltativi, con `- [x]` o `- [ ]`, contata sotto il titolo `### 5.n` che la precede. Le caselle dei gate appartengono alla loro sezione, quindi la colonna delle milestone è più bassa di quella delle sezioni.
 
@@ -43,7 +43,7 @@ Il conteggio segue la regola della roadmap: ogni riga che inizia, dopo spazi fac
 | <span lang="en">5.9 Track E: real-world evidence (parallel; gates stable promotions and 1.0.0)</span> | 1 | 9 | 11% | — |
 | <span lang="en">5.10 1.0.0: Declare stability</span> | 0 | 6 | 0% | — |
 | <span lang="en">5.13 Track V: market validation (revision 2d; gates Phases 2–5, the standards work and multi-harness breadth)</span> | 8 | 93 | 9% | 8 / 88 |
-| <span lang="en">5.14 Revision 2e milestones: owned disciplines, evidence and trust (M92–M110)</span> | 7 | 192 | 4% | 7 / 192 |
+| <span lang="en">5.14 Revision 2e milestones: owned disciplines, evidence and trust (M92–M110)</span> | 9 | 192 | 5% | 9 / 192 |
 | <span lang="en">5.15 Revision 2g milestones: the firm layer and the departments (M111–M134)</span> | 1 | 138 | 1% | 1 / 138 |
 | <span lang="en">5.16 Revision 2i milestones: what the analyses declined, and unattended runs (M135–M136)</span> | 0 | 10 | 0% | 0 / 10 |
 | <span lang="en">5.17 Revision 2j milestones: adopting an existing repository (M137–M138)</span> | 0 | 26 | 0% | 0 / 26 |
@@ -53,7 +53,7 @@ Il conteggio segue la regola della roadmap: ogni riga che inizia, dopo spazi fac
 | <span lang="en">5.21 Revision 2o milestones: the end-to-end delivery cycle (M152–M164)</span> | 0 | 85 | 0% | 0 / 85 |
 | <span lang="en">5.22 Revision 2o milestones: the integration guides and the desktop application (M165–M171, M173, M174)</span> | 0 | 50 | 0% | 0 / 50 |
 | <span lang="en">5.23 Revision 2o milestones: a direction before the code, type, and the generated look (M172)</span> | 0 | 5 | 0% | 0 / 5 |
-| **Tutta la sezione 5** | **88** | **1007** | **9%** | **82 / 950** |
+| **Tutta la sezione 5** | **90** | **1007** | **9%** | **84 / 950** |
 
 ## In lavorazione adesso
 
@@ -242,7 +242,7 @@ L'insieme P0, indicato nei titoli delle milestone: M92–M95, M100.
 
 ### <span lang="en">5.14 Revision 2e milestones: owned disciplines, evidence and trust (M92–M110)</span>
 
-19 milestone; 7 caselle su 192 spuntate.
+19 milestone; 9 caselle su 192 spuntate.
 
 | Id | Milestone | Stato | Ordine | Obiettivo | Dipende da | GitHub |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -260,7 +260,7 @@ L'insieme P0, indicato nei titoli delle milestone: M92–M95, M100.
 | <a id="m103"></a>**M103** | <span lang="en">Catalogue quality gates: activation testing, collisions, freshness</span> | non iniziata, 0 di 8 | lavoro in corso | <span lang="en">unassigned (D31: starts now)</span> | [M84](#m84), [M88](#m88), [M104](#m104), [M105](#m105) | [Ricerca issue](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M103+%C2%B7%22) · [Sezione](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m103--catalogue-quality-gates-activation-testing-collisions-freshness--target-unassigned-d31-starts-now) |
 | <a id="m104"></a>**M104** | <span lang="en">Stack packs as data</span> | non iniziata, 0 di 6 | lavoro in corso | <span lang="en">unassigned (D39: starts now)</span> | [M12](#m12), [M44](#m44), [M94](#m94), [M93](#m93), [M103](#m103) | [Ricerca issue](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M104+%C2%B7%22) · [Sezione](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m104--stack-packs-as-data--target-unassigned-d39-starts-now) |
 | <a id="m105"></a>**M105** | <span lang="en">Pilot harness, and the portability decision</span> | non iniziata, 0 di 4 | più avanti, con un proprio gate o trigger | <span lang="en">unassigned (not started: D54, Claude Code only for now)</span> | [M103](#m103), [M96](#m96) | [Ricerca issue](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M105+%C2%B7%22) · [Sezione](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m105--pilot-harness-and-the-portability-decision--target-unassigned-not-started-d54-claude-code-only-for-now) |
-| <a id="m106"></a>**M106** | <span lang="en">Business shared context: organisation profile, metric registry, readable artefacts</span> | non iniziata, 0 di 6 | lavoro in corso | <span lang="en">unassigned (D39: starts now; opens Phase 2)</span> | [M16](#m16), [M17](#m17), [M24](#m24), [M27](#m27), [M31](#m31), [M32](#m32) | [Ricerca issue](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M106+%C2%B7%22) · [Sezione](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m106--business-shared-context-organisation-profile-metric-registry-readable-artefacts--target-unassigned-d39-starts-now-opens-phase-2) |
+| <a id="m106"></a>**M106** | <span lang="en">Business shared context: organisation profile, metric registry, readable artefacts</span> | in corso, 2 di 6 | lavoro in corso | <span lang="en">unassigned (D39: starts now; opens Phase 2)</span> | [M16](#m16), [M17](#m17), [M24](#m24), [M27](#m27), [M31](#m31), [M32](#m32) | [Ricerca issue](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M106+%C2%B7%22) · [Sezione](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m106--business-shared-context-organisation-profile-metric-registry-readable-artefacts--target-unassigned-d39-starts-now-opens-phase-2) |
 | <a id="m107"></a>**M107** | <span lang="en">Project graph, the walking skeleton (`foundry-graph`)</span> | non iniziata, 0 di 16 | lavoro in corso | <span lang="en">unassigned (D31: starts now)</span> | [M04](#m04), [M06](#m06), [M07](#m07), [M10](#m10), [M11](#m11), [M69](#m69), [M95](#m95), [M82](#m82) | [Ricerca issue](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M107+%C2%B7%22) · [Sezione](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m107--project-graph-the-walking-skeleton-foundry-graph--target-unassigned-d31-starts-now) |
 | <a id="m108"></a>**M108** | <span lang="en">Project graph: depth, consumers and outputs</span> | non iniziata, 0 di 14 | dopo la misura dei token di M107 | <span lang="en">unassigned (D31: after M107's token measurement)</span> | [M107](#m107), [M82](#m82), [M95](#m95), [M100](#m100), [M93](#m93), [M13](#m13), [M14](#m14), [M66](#m66), [M15](#m15) | [Ricerca issue](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M108+%C2%B7%22) · [Sezione](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m108--project-graph-depth-consumers-and-outputs--target-unassigned-d31-after-m107s-token-measurement) |
 | <a id="m109"></a>**M109** | <span lang="en">Project graph: the rest of the source's surface, with consented sending</span> | non iniziata, 0 di 18 | lavoro in corso | <span lang="en">unassigned (D92: starts with M107 and M108)</span> | [M107](#m107), [M108](#m108), [M95](#m95), [M17](#m17), [M100](#m100), [M102](#m102), [M105](#m105) | [Ricerca issue](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M109+%C2%B7%22) · [Sezione](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m109--project-graph-the-rest-of-the-sources-surface-with-consented-sending--target-unassigned-d92-starts-with-m107-and-m108) |

@@ -3,7 +3,7 @@ title: "Plugins"
 description: "Every Foundry plugin presented as the department it is, grouped by kind, with its status, default enablement and the agents and skills it ships."
 sidebar:
   order: 0
-last_reviewed: "2026-12-08"
+last_reviewed: "2026-12-24"
 ---
 
 Foundry ships 13 plugins. Each one is a department: a set of agents and skills for one kind of work. `foundry-core` is the kernel the others share. This page is generated from each plugin's `plugin.json` and directory tree.
@@ -36,7 +36,7 @@ Cost, plan and govern the work.
 |---|---|---|---|---|---|
 | [`foundry-economics`](/foundry/en/plugins/economics/) | Cost engineering, business cases, AI spend and funding. | stable | no | 5 | 5 |
 | [`foundry-pmo`](/foundry/en/plugins/pmo/) | Project management: roadmap, backlog, requirements, risk, flow metrics and reporting. | stable | no | 10 | 12 |
-| [`foundry-business`](/foundry/en/plugins/business/) | Governance of a business run as an agent fleet: role design, action ledger, decision review. | stable | no | 3 | 4 |
+| [`foundry-business`](/foundry/en/plugins/business/) | Governance of a business run as an agent fleet: role design, action ledger, decision review. | stable | no | 3 | 5 |
 
 ## Social and community departments
 
