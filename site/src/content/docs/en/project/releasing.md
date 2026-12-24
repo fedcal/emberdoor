@@ -1,6 +1,6 @@
 ---
 title: Release process
-description: "How a Foundry release reaches users: lockstep bump, gates, release tag, per-plugin tags, GitHub release, smoke install, and Anthropic's directory."
+description: "How an Emberdoor release reaches users: lockstep bump, gates, release tag, per-plugin tags, GitHub release, smoke install, and Anthropic's directory."
 sidebar:
   order: 5
 last_reviewed: "2026-12-24"
@@ -8,18 +8,18 @@ last_reviewed: "2026-12-24"
 
 This page is for maintainers. The authoritative, step-by-step procedure is the `publish-release`
 runbook (`.foundry/runbooks/publish-release.md`); this page explains the shape of it and why each
-step exists. For what a user does with a release, see [Update Foundry](/foundry/en/start/updating/).
+step exists. For what a user does with a release, see [Update Emberdoor](/en/start/updating/).
 
 ## What "published" means here
 
-`fedcal/foundry` is itself the marketplace: `.claude-plugin/marketplace.json` lists fourteen plugins
+`fedcal/emberdoor` is itself the marketplace: `.claude-plugin/marketplace.json` lists fourteen plugins
 under `plugins/`, all at one version. Users read `marketplace.json` from the default branch, so
 **pushing it to `main` publishes it**; there is no separate upload. Two further things make a
 release usable and checkable, and both are now automated:
 
 - A user's `claude plugin update` installs a new copy only when `version` in `plugin.json` changed,
   so every release bumps all fourteen.
-- A dependency range such as `foundry-core ^0.3.0` resolves against git tags named
+- A dependency range such as `emberdoor-core ^0.3.0` resolves against git tags named
   `<plugin-name>--v<version>` on this repository, so every release also carries fourteen of those.
 
 Sources: [publish](https://code.claude.com/docs/en/plugins/publish) and
@@ -30,7 +30,7 @@ Sources: [publish](https://code.claude.com/docs/en/plugins/publish) and
 Numbering rolls over after patch 10: `0.2.9`, `0.2.10`, `0.3.0`, `0.3.1` … `0.3.10`, `0.4.0` …, so
 a minor holds at most eleven releases and there is no `0.2.11`. A version number does not mark a
 roadmap phase; phases are named in the roadmap. Because a caret on `0.x` pins the minor, **every
-release that starts a new minor rewrites all thirteen `foundry-core` ranges in the same commit** (`^0.3.0`
+release that starts a new minor rewrites all thirteen `emberdoor-core` ranges in the same commit** (`^0.3.0`
 now, `^0.4.0` at the next minor), and users update the kernel and the verticals together
 (`ADR-0007`, `docs/adr/`). Work out the number from this rule before the bump commit.
 
@@ -48,7 +48,7 @@ now, `^0.4.0` at the next minor), and users update the kernel and the verticals 
 4. **Tag** that commit, annotated, and push the tag:
 
    ```bash
-   git tag -a "vX.Y.Z" -m "Foundry vX.Y.Z"
+   git tag -a "vX.Y.Z" -m "Emberdoor vX.Y.Z"
    git push origin "vX.Y.Z"
    ```
 
@@ -60,7 +60,7 @@ now, `^0.4.0` at the next minor), and users update the kernel and the verticals 
    | `verify` | Runs `release-tags.mjs --check --tag vX.Y.Z` on the tagged commit. | The tag is lightweight, malformed or off `main`; the manifests, marketplace and changelog disagree; no `Validate` run succeeded on that commit. |
    | `plugin-tags` | Creates and pushes the fourteen `<plugin>--vX.Y.Z` annotated tags on the same commit (`contents: write`, this job and `release` only). | A tag of that name exists on a different commit. |
    | `release` | Creates the GitHub release if it does not exist, with notes cut from `[X.Y.Z]` only. | That section is empty. |
-   | `smoke-install` | In an empty configuration directory: adds `fedcal/foundry#vX.Y.Z`, installs `foundry-core` and `foundry-dev`, and checks that `claude plugin list --json` reports X.Y.Z for both. | An install fails or reports another version. |
+   | `smoke-install` | In an empty configuration directory: adds `fedcal/emberdoor#vX.Y.Z`, installs `emberdoor-core` and `emberdoor-dev`, and checks that `claude plugin list --json` reports X.Y.Z for both. | An install fails or reports another version. |
 
    Re-running skips tags that already sit on the same commit and leaves an existing release alone.
    Nothing in it moves or deletes a tag.
@@ -78,7 +78,7 @@ node scripts/release-tags.mjs --create --push      # create and push; skips same
 It uses plain `git`, so it needs no `claude` binary. `claude plugin tag --push` from each plugin
 directory creates the same tags; use the script because it does all fourteen and refuses to move one.
 
-The job table above mirrors the four jobs in `.github/workflows/release.yml` (`verify`, `plugin-tags`, `release`, `smoke-install`). The step-by-step procedure is the `publish-release` runbook: read it with the `runbook_get` tool of the `foundry` MCP server, name `publish-release`.
+The job table above mirrors the four jobs in `.github/workflows/release.yml` (`verify`, `plugin-tags`, `release`, `smoke-install`). The step-by-step procedure is the `publish-release` runbook: read it with the `runbook_get` tool of the `emberdoor` MCP server, name `publish-release`.
 
 ## What the smoke install does and does not prove
 
@@ -122,19 +122,19 @@ What the official documentation says (retrieved 2026-12-07):
 - The portal applies directory rules that `claude plugin validate` does not check, and also runs a
   safety scan and policy review, so a clean local run does not guarantee acceptance.
 
-**Foundry is not listed in Anthropic's directory today.** Nothing has been submitted. What is known
+**Emberdoor is not listed in Anthropic's directory today.** Nothing has been submitted. What is known
 about whether it could be:
 
-- `claude plugin validate plugins/foundry-core --strict` passes on Claude Code 2.1.358 (run
+- `claude plugin validate plugins/emberdoor-core --strict` passes on Claude Code 2.1.358 (run
   2026-12-24), with one directory-check warning, a missing icon, and a note about `bin/`: *"Claude Code
   loads plugins with files in bin/, but claude.ai refuses them. To publish there, move the files
-  elsewhere and run them by path."* `foundry-core` ships its CLI there (`bin/foundry.mjs`). Claude Code
-  is unaffected; the directory is. Moving it is a decision about the `foundry` command on the path, and
+  elsewhere and run them by path."* `emberdoor-core` ships its CLI there (`bin/emberdoor.mjs`). Claude Code
+  is unaffected; the directory is. Moving it is a decision about the `emberdoor` command on the path, and
   has not been taken. No other plugin has a `bin/` directory.
 - Which components load outside Claude Code is a question this project has **not answered**. The
   official [component support table](https://claude.com/docs/plugins/platform-support#compare-component-support-by-app)
-  lists it per app; it has not been compared against Foundry's hooks, MCP server and workflows, which
+  lists it per app; it has not been compared against Emberdoor's hooks, MCP server and workflows, which
   carry the gates. A plugin whose gates only run in Claude Code would reach claude.ai users without
   them.
 
-Until both are answered, this marketplace is the only supported way to install Foundry.
+Until both are answered, this marketplace is the only supported way to install Emberdoor.

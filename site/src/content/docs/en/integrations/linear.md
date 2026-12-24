@@ -9,9 +9,9 @@ last_reviewed: "2026-12-24"
 
 Read Linear issues and their history into one common format, through Linear's API with your own key.
 
-## What Foundry can do
+## What Emberdoor can do
 
-- Read issues, cycles and history and normalise them (`/foundry-pmo:sync-tracker`).
+- Read issues, cycles and history and normalise them (`/emberdoor-pmo:sync-tracker`).
 
 ## What it cannot do
 
@@ -29,11 +29,11 @@ Read Linear issues and their history into one common format, through Linear's AP
 
 ## Before you start
 
-- Foundry added to your project, with these plugins installed and enabled. Each installs switched off until you enable it. [Add Foundry to an existing project](/foundry/en/integrations/add-to-existing-project/).
+- Emberdoor added to your project, with these plugins installed and enabled. Each installs switched off until you enable it. [Add Emberdoor to an existing project](/en/integrations/add-to-existing-project/).
 
   ```text title="Claude Code prompt"
-  /plugin install foundry-pmo@foundry
-  /plugin enable foundry-pmo@foundry
+  /plugin install emberdoor-pmo@emberdoor
+  /plugin enable emberdoor-pmo@emberdoor
   /reload-plugins
   ```
 
@@ -53,13 +53,13 @@ Read Linear issues and their history into one common format, through Linear's AP
 |---|---|
 | `Read` | Enough to read issues and history. Limit the key to the teams you need. |
 
-Read [where a token goes](/foundry/en/integrations/#where-a-token-goes) before you create one.
+Read [where a token goes](/en/integrations/#where-a-token-goes) before you create one.
 
 ## Steps
 
 1. In Linear open Settings, Account, Security & Access and create a personal API key with the Read permission only, limited to your teams. Source: [Linear: API and webhooks](https://linear.app/docs/api-and-webhooks), [Linear: GraphQL API](https://linear.app/developers/graphql).
 
-2. Open a terminal and go to your project folder: a new terminal opens elsewhere, where Foundry is not set up and its gates stay silent. Do the steps that follow in this same window.
+2. Open a terminal and go to your project folder: a new terminal opens elsewhere, where Emberdoor is not set up and its gates stay silent. Do the steps that follow in this same window.
 
    ```bash title="Terminal"
    cd "/path/to/your/project"
@@ -94,8 +94,8 @@ Read [where a token goes](/foundry/en/integrations/#where-a-token-goes) before y
    ```
 
    ```text title="Claude Code prompt"
-   /foundry-pmo:sync-tracker --provider linear --dry-run
-   /foundry-pmo:sync-tracker --provider linear
+   /emberdoor-pmo:sync-tracker --provider linear --dry-run
+   /emberdoor-pmo:sync-tracker --provider linear
    ```
 
 ## Disconnect and revoke
@@ -116,7 +116,7 @@ Read [where a token goes](/foundry/en/integrations/#where-a-token-goes) before y
 
 The free plan includes API access and limits the number of issues and teams.
 
-**If missing.** No protection Foundry relies on is known to be missing. The limit concerns how many issues and teams you can have. Source: [Linear: pricing](https://linear.app/pricing).
+**If missing.** No protection Emberdoor relies on is known to be missing. The limit concerns how many issues and teams you can have. Source: [Linear: pricing](https://linear.app/pricing).
 
 ## Common errors
 
@@ -141,4 +141,4 @@ The free plan includes API access and limits the number of issues and teams.
 - [Claude Code: environment variables](https://code.claude.com/docs/en/env-vars), read on 2026-12-24
 - [PowerShell: Invoke-RestMethod](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/invoke-restmethod), read on 2026-12-24
 
-Foundry is an independent project. It is not an official product of, or endorsed by, any provider named here. This page is generated from `plugins/foundry-core/data/integrations.json`; do not edit it by hand.
+Emberdoor is an independent project. It is not an official product of, or endorsed by, any provider named here. This page is generated from `plugins/emberdoor-core/data/integrations.json`; do not edit it by hand.

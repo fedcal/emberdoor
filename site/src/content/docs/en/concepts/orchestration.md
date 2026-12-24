@@ -26,11 +26,11 @@ becomes more expensive than doing the work directly.
 
 | Mechanism | How it runs | Right when | Wrong when |
 |---|---|---|---|
-| **In-session fan-out** | `Agent` calls from the `foundry-orchestrator` agent | 2–6 specialists, and you want to steer between waves | The item list is only known at runtime, or the work exceeds one context |
+| **In-session fan-out** | `Agent` calls from the `emberdoor-orchestrator` agent | 2–6 specialists, and you want to steer between waves | The item list is only known at runtime, or the work exceeds one context |
 | **Dynamic workflow** | A script in `workflows/`, run with the `Workflow` tool | The item list is discovered at runtime and the same treatment applies to each item: audit sweep, migration, per-file review | The steps need human judgement between them |
 | **Headless fan-out** | `claude -p` processes | CI, or work larger than a single session's context | You want to intervene mid-run; the CLI is not authenticated |
 
-`foundry-core` ships three workflows — `feature-delivery.js`, `audit-sweep.js` and
+`emberdoor-core` ships three workflows — `feature-delivery.js`, `audit-sweep.js` and
 `compliance-sweep.js` — and two playbooks, `feature-delivery.yaml` and `audit.yaml`.
 
 The headless driver ships with the kernel at `${CLAUDE_PLUGIN_ROOT}/scripts/fanout.mjs`. It reads a
@@ -48,7 +48,7 @@ node "${CLAUDE_PLUGIN_ROOT}/scripts/fanout.mjs" \
 
 `--items` takes a file or `-` for stdin. `{{item}}` and `{{index}}` are substituted into the
 prompt. `--dry-run` prints the commands without running them, `--model` and `--mcp-config` are
-passed through, and the process exits 1 if any item failed; `--concurrency` defaults to 4 and the output is `{ items, failures, results }`. Step by step: [Run a headless fan-out](/foundry/en/how-to/run-headless-fanout/).
+passed through, and the process exits 1 if any item failed; `--concurrency` defaults to 4 and the output is `{ items, failures, results }`. Step by step: [Run a headless fan-out](/en/how-to/run-headless-fanout/).
 
 :::caution[It needs an authenticated CLI]
 Each item is a real `claude -p` process, so `claude` must be on `PATH` and authenticated — in CI
@@ -117,7 +117,7 @@ conversation only — you cannot nest a workflow inside a fan-out.
 
 ### SendMessage
 
-Agents communicate with `SendMessage`; `foundry-orchestrator` declares no `tools` list, so it
+Agents communicate with `SendMessage`; `emberdoor-orchestrator` declares no `tools` list, so it
 inherits it, with `Agent`, from the session. The rule that matters is not about the tool but about what you put in it: pass
 artifact **paths**, never artifact contents. Pasting a file into a dispatch prompt charges the
 parent for it and then charges the child for it again.
@@ -134,7 +134,7 @@ The `SubagentStop` hook measures the returned message and denies anything over t
 `handoffSummaryTokenBudget` — 900 tokens by default — with instructions to write the full output to
 the blackboard and reply with the path, a summary within budget, and any blocking question.
 
-It runs at `enforcement: gate` and `warn`, and not at `off`. The orchestrator returns `handoff.v2`. See [Gates](/foundry/en/concepts/gates/) for the full matrix.
+It runs at `enforcement: gate` and `warn`, and not at `off`. The orchestrator returns `handoff.v2`. See [Gates](/en/concepts/gates/) for the full matrix.
 
 ## Worktree isolation for concurrent writers
 
@@ -145,18 +145,18 @@ nothing when there is nothing to conflict over.
 Worktrees are created at `.claude/worktrees/<name>/`. Gitignored files that are nevertheless needed
 inside them go in `.worktreeinclude` at the repository root.
 
-**Foundry registers no `WorktreeCreate` hook, and nothing links Foundry state into a worktree.**
+**Emberdoor registers no `WorktreeCreate` hook, and nothing links Emberdoor state into a worktree.**
 The event exists, but a hook on it aborts worktree creation on any non-zero exit — too heavy a
 failure mode for a convenience. So know what actually arrives:
 
-- Whatever of `.foundry/` is **committed** — memory, runbooks, config — arrives through git, like
+- Whatever of `.emberdoor/` is **committed** — memory, runbooks, config — arrives through git, like
   any other tracked file.
-- `.foundry/blackboard/` is gitignored, so it is **absent from a fresh worktree and per-worktree
+- `.emberdoor/blackboard/` is gitignored, so it is **absent from a fresh worktree and per-worktree
   once created**. An artifact an agent writes there is invisible to the main checkout and to its
   sibling agents. An isolated agent must therefore hand its artifact back in its return value, or
   write it under the main checkout, which it resolves from the hook `cwd` — not from
   `${CLAUDE_PROJECT_DIR}`, which does not follow a worktree.
-- In a project where `.foundry/` is gitignored entirely, a worktree agent starts with **no Foundry
+- In a project where `.emberdoor/` is gitignored entirely, a worktree agent starts with **no Emberdoor
   state at all**. List what must travel in `.worktreeinclude`, as real files: the runtime copies
   entries one by one and **skips symlinks**, logging `Skipping symlink in .worktreeinclude`, so a
   directory holding any arrives incomplete while appearing to have been copied.
@@ -170,7 +170,7 @@ artifacts through the blackboard — they would each be writing into a private c
 1. **Recall.** `memory_search` for prior decisions in this area. A plan that contradicts a recorded
    decision without acknowledging it is wrong by construction.
 2. **Plan.** Load a playbook or derive the waves. Write `plan.v1` to
-   `.foundry/blackboard/plan/orchestrator.json`.
+   `.emberdoor/blackboard/plan/orchestrator.json`.
 3. **Dispatch.** One agent per task, the most specific one available, given paths and an output
    contract. Never spawn an agent whose output you cannot describe in advance — if you cannot state
    its contract, the task is not defined yet.

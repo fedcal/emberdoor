@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "emberdoor-legal",
+  "displayName": "Emberdoor Legal",
+  "version": "0.3.4",
+  "description": "Compliance engine with pluggable jurisdiction packs: global baseline, EU/Italy, North America, UK/APAC/LATAM, plus OSS licensing and IP.",
+  "author": {
+    "name": "Federico Calò",
+    "url": "https://federicocalo.dev"
+  },
+  "homepage": "https://emberdoor.federicocalo.dev",
+  "repository": "https://github.com/fedcal/emberdoor",
+  "license": "Apache-2.0",
+  "keywords": [
+    "claude-code",
+    "emberdoor",
+    "gdpr",
+    "ai-act",
+    "nis2",
+    "accessibility",
+    "licensing",
+    "compliance"
+  ],
+  "metadata": {
+    "emberdoor.vertical": "compliance",
+    "emberdoor.contracts": "v1",
+    "emberdoor": {
+      "status": "stable"
+    }
+  },
+  "dependencies": [
+    {
+      "name": "emberdoor-core",
+      "version": "^0.3.0"
+    }
+  ],
+  "defaultEnabled": false
+}

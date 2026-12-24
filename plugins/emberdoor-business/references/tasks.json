@@ -1,0 +1,116 @@
+{
+  "plugin": "emberdoor-business",
+  "updated": "2026-11-30",
+  "coverageRule": "A task is covered when a check or a skill exists for it and a listed test exercises it on a fixture (ROADMAP 2.2, strict reading: a hook alone does not cover a task). Uncovered tasks stay listed with a reason.",
+  "tasks": [
+    {
+      "id": "lint-role-fleet",
+      "title": "Lint a fleet of agent role files for measured drift: names, descriptions, dormancy markers, unverifiable triggers, roster drift, discarded frontmatter keys",
+      "driver": "R",
+      "source": "references/evidence.md, audit of a 121-role fleet (2026-10-29)",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/fleet-lint.mjs"
+        },
+        {
+          "type": "skill",
+          "path": "skills/audit-agent-fleet/SKILL.md"
+        }
+      ],
+      "tests": [
+        "test/fleet-lint.test.mjs"
+      ]
+    },
+    {
+      "id": "find-overdue-parked-work",
+      "title": "Find parked work, decisions and pending ledger rows whose promised review date has passed",
+      "driver": "R",
+      "source": "references/evidence.md and the scripts/review-due.mjs header: 41 of 46 parked threads carried no review date",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/review-due.mjs"
+        }
+      ],
+      "tests": [
+        "test/review-due.test.mjs"
+      ]
+    },
+    {
+      "id": "record-outward-actions",
+      "title": "Keep a machine-written ledger of outward and irreversible actions taken by agents",
+      "driver": "R",
+      "source": "references/evidence.md: the hand-written action trail stopped after three days",
+      "covered": false,
+      "reason": "Implemented by the action-ledger hook and exercised by its fixture tests, but ROADMAP 2.2 counts only a check or a skill.",
+      "assets": [
+        {
+          "type": "hook",
+          "path": "hooks/action-ledger.mjs"
+        }
+      ],
+      "tests": [
+        "test/action-ledger.test.mjs"
+      ]
+    },
+    {
+      "id": "audit-tool-grants-and-rot",
+      "title": "Measure uniform tool grants and the share of role text that will rot (dates, decision codes, paths, product names)",
+      "driver": "R",
+      "source": "references/evidence.md: 121 of 121 roles could write and run Bash; at least 18.8% of role lines will rot",
+      "covered": false,
+      "reason": "Measured by shell recipes in the audit skill, run by hand; no check script and no fixture test.",
+      "assets": [
+        {
+          "type": "skill",
+          "path": "skills/audit-agent-fleet/SKILL.md"
+        }
+      ]
+    },
+    {
+      "id": "review-decisions-to-outcome",
+      "title": "Close, renew or supersede overdue decisions by measuring their expected result",
+      "driver": "H",
+      "source": "references/evidence.md: the dormancy decision's outcome and lesson were still empty 36 days later",
+      "covered": false,
+      "reason": "The overdue list comes from review-due.mjs, but the measure-and-close step is a skill with no fixture test.",
+      "assets": [
+        {
+          "type": "skill",
+          "path": "skills/review-decisions/SKILL.md"
+        }
+      ]
+    },
+    {
+      "id": "design-role-fleet",
+      "title": "Turn real business functions into the smallest set of roles with write perimeters and falsifiable dormancy triggers",
+      "driver": "H",
+      "source": "references/evidence.md: 47 of 121 roles dormant, 1 of 47 with any trace",
+      "covered": false,
+      "reason": "Skill only; design output is judgement and has no fixture test.",
+      "assets": [
+        {
+          "type": "skill",
+          "path": "skills/design-role-fleet/SKILL.md"
+        }
+      ]
+    },
+    {
+      "id": "grade-evidence",
+      "title": "Grade the evidence behind business claims A to E and report UNKNOWN where none is valid",
+      "driver": "H",
+      "source": "references/evidence.md: 38 SYNTHETIC lines across 12 role files",
+      "covered": false,
+      "reason": "Skill only; no fixture test exercises the grading.",
+      "assets": [
+        {
+          "type": "skill",
+          "path": "skills/grade-evidence/SKILL.md"
+        }
+      ]
+    }
+  ]
+}

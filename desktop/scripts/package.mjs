@@ -47,7 +47,7 @@ export function resourcesDirectory() {
  * did not start. Its temporary files go to a folder of their own, which is removed afterwards.
  */
 export async function startPackage(args, { env = {}, budgetMs }) {
-  const temporary = await mkdtemp(path.join(os.tmpdir(), 'foundry-desktop-package-'));
+  const temporary = await mkdtemp(path.join(os.tmpdir(), 'emberdoor-desktop-package-'));
   const code = await new Promise((resolve) => {
     const child = spawn(programIn(outputDirectory()), args, { env: { ...process.env, TMPDIR: temporary, TEMP: temporary, TMP: temporary, ...env }, stdio: 'ignore' });
     const timer = setTimeout(() => child.kill('SIGKILL'), budgetMs);
@@ -62,12 +62,12 @@ async function build() {
   const [directory] = await packager({
     dir: APP, out: path.join(APP, 'out'), overwrite: true, asar: true, prune: true, quiet: true,
     platform: process.platform, arch: process.arch, name: manifest.productName, executableName: manifest.productName,
-    appBundleId: 'io.github.fedcal.foundry-desktop', electronVersion: manifest.devDependencies.electron,
+    appBundleId: 'io.github.fedcal.emberdoor-desktop', electronVersion: manifest.devDependencies.electron,
     ignore: (file) => !SHIPPED.test(file),
   });
   // On Apple silicon a changed binary needs a new ad-hoc signature, or the system will not start it.
   await flipFuses(programIn(directory), { ...FUSES, resetAdHocDarwinSignature: process.platform === 'darwin' && process.arch === 'arm64' });
-  for (const [from, to] of [['../LICENSE', 'LICENSE.foundry.txt'], ['THIRD-PARTY-NOTICES.md', 'THIRD-PARTY-NOTICES.md']]) await cp(path.join(APP, from), path.join(directory, to));
+  for (const [from, to] of [['../LICENSE', 'LICENSE.emberdoor.txt'], ['THIRD-PARTY-NOTICES.md', 'THIRD-PARTY-NOTICES.md']]) await cp(path.join(APP, from), path.join(directory, to));
   console.log(`built ${path.relative(APP, directory)}, unsigned`);
 }
 

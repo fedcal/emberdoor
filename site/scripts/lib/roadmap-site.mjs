@@ -4,7 +4,7 @@
 import { parseRoadmap, parseHeadings, plainHeading } from '../../../scripts/lib/roadmap-parse.mjs';
 import { cell } from './table-cell.mjs';
 
-export const REPO_URL = 'https://github.com/fedcal/foundry';
+export const REPO_URL = 'https://github.com/fedcal/emberdoor';
 export const ROADMAP_URL = `${REPO_URL}/blob/main/ROADMAP.md`;
 
 /** The five values the start-now table may use (ROADMAP.md §5.14.1). */

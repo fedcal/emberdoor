@@ -9,7 +9,7 @@ import { appTile, document } from './art.mjs';
 /** Every figure of the sheet. A source that no longer says what is expected stops the generator. */
 export function readFacts(root) {
   const text = (file) => fs.readFileSync(path.join(root, file), 'utf8').replaceAll('\r\n', '\n'); const need = (value, what) => { if (!value) throw new Error(`press sheet: ${what}`); return value; };
-  const { version } = JSON.parse(text('plugins/foundry-core/.claude-plugin/plugin.json'));
+  const { version } = JSON.parse(text('plugins/emberdoor-core/.claude-plugin/plugin.json'));
   const released = need(new RegExp(`^## \\[${version.replaceAll('.', '\\.')}\\] [—-] (\\d{4}-\\d{2}-\\d{2})`, 'm').exec(text('CHANGELOG.md')), `no dated heading for ${version} in CHANGELOG.md`)[1];
   need(/Apache License\s+Version 2\.0/.test(text('LICENSE')), 'LICENSE is no longer Apache-2.0'); need(version.startsWith('0.'), 'the version is past 1.0: rewrite "before 1.0"');
   const plugins = need(JSON.parse(text('.claude-plugin/marketplace.json')).plugins.length, 'no plugin in the marketplace');
