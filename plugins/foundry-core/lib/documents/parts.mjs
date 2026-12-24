@@ -64,7 +64,7 @@ export function isOpaqueMetadata(name, type, content, links = new Set()) {
 }
 
 /**
- * 'read', 'skip', 'embedded' (skipped and counted) or 'unknown'. The proof is the declared content
+ * 'read', 'skip', 'embedded' (skipped and named) or 'unknown'. The proof is the declared content
  * type, then what the part holds (`content()`, the result of beginsAs). Its name proves nothing, and
  * a part whose content is not what its type says is 'unknown'.
  */

@@ -147,6 +147,19 @@ test('exit 0 says what was and was not looked at, and no output calls a file saf
   }
 });
 
+test('an embedded workbook is named as not checked, also when nothing else is found', () => {
+  const book = (name) => pptx({
+    parts: { [`ppt/embeddings/${name}`]: [`application/vnd.openxmlformats-officedocument.spreadsheetml.sheet`, xlsx()] },
+    extraRels: { 'ppt/slides/_rels/slide1.xml.rels': [['rId5', 'package', `../embeddings/${name}`]] },
+  });
+  const r = check(book('Sheet1.xlsx'));
+  assert.equal(r.status, 0, r.stdout);
+  assert.match(r.stdout, /Embedded files not checked: 1 \(ppt\/embeddings\/Sheet1\.xlsx\)\./);
+  assert.match(r.stdout, /Result: review\. .*1 embedded file\(s\) not checked.*Exit 0\.$/m);
+  assert.doesNotMatch(check(book('a\u202eb\u001bc.xlsx')).stdout, /[\u001b\u202e]/);
+  assert.doesNotMatch(check(pptx()).stdout, /mbedded file/);
+});
+
 const PART = '[Content_Types].xml';
 const bomb = Buffer.alloc(8 * 1024 * 1024, 0x20);
 const whole = docx();

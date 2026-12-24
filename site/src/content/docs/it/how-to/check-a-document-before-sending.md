@@ -55,8 +55,8 @@ e un'esecuzione interrotta dopo 60 secondi.
 ## Che cosa non guarda
 
 - Testo bianco su bianco, testo dentro le immagini e tutto ciò che è coperto da un'altra forma.
-- Dati dentro oggetti incorporati, per esempio la cartella di lavoro dietro un grafico. L'output conta i file
-  incorporati.
+- Dati dentro oggetti incorporati, per esempio la cartella di lavoro dietro un grafico. L'output indica
+  ogni file incorporato come non controllato e il codice di uscita non cambia: se conta, controllalo da solo.
 - Metadati delle immagini, comprese le immagini in formato SVG.
 - Disegni VML, il tipo più vecchio di forma, e i dati che altri programmi conservano come XML personalizzato.
 - Le copie dei valori conservate da grafici e tabelle pivot.

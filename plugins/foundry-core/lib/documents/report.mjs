@@ -6,6 +6,9 @@
 import { CLASSES, CLASSES_OF, NOT_LOOKED_AT } from './inspect.mjs';
 
 const PER_CLASS = 20;
+
+/** Files inside the file, which nobody opened: named, so that a person can check each one alone. */
+const namesOf = (list) => [...list.slice(0, PER_CLASS).map(printable), ...(list.length > PER_CLASS ? [`and ${list.length - PER_CLASS} more`] : [])].join(', ');
 const KIND = { word: 'Word document', excel: 'Excel workbook', powerpoint: 'PowerPoint presentation' };
 
 /** Text from a file may hold terminal control sequences or direction overrides. */
@@ -28,20 +31,22 @@ function lines(findings, show) {
   return out;
 }
 
-export function report({ kind, findings, allowed, embedded, opaque = [] },{ show = false, allow = [] } = {}) {
+export function report({ kind, findings, allowed, embedded = [], opaque = [] },{ show = false, allow = [] } = {}) {
   const out = [`document check: ${KIND[kind]}`];
   if (findings.length) out.push('', 'Found:', ...lines(findings, show));
   if (allowed.length) out.push('', 'Allowed for this run:', ...lines(allowed, show));
+  const inside = embedded.length ? `, ${embedded.length} embedded file(s) not checked` : '';
   const classes = [...new Set(findings.map((f) => f.class))];
   out.push(
     '',
     `Looked at: ${CLASSES_OF[kind].join(', ')}.`,
-    `Not looked at: ${NOT_LOOKED_AT.join(', ')}.${embedded ? ` Embedded files not opened: ${embedded}.` : ''}`,
+    `Not looked at: ${NOT_LOOKED_AT.join(', ')}.`,
+    ...(embedded.length ? [`Embedded files not checked: ${embedded.length} (${namesOf(embedded)}).`] : []),
     ...(opaque.length ? [`Parts not looked at: ${opaque.join(', ')}.`] : []),
     ...(allow.length ?[`Allowed: ${allow.join(', ')}.`] : []),
     findings.length
-      ? `Result: ${findings.length} item(s) in ${classes.length} class(es). Exit 1.`
-      : 'Result: review. Nothing found in the classes looked at; a person still has to read the file. Exit 0.',
+      ? `Result: ${findings.length} item(s) in ${classes.length} class(es)${inside}. Exit 1.`
+      : `Result: review. Nothing found in the classes looked at${inside}; a person still has to read the file. Exit 0.`,
   );
   return out.join('\n');
 }

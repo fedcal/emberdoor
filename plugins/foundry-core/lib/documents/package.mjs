@@ -136,7 +136,7 @@ export function openPackage(buf, limits) {
   // Every part that can hold what is looked for is read now, so that one damaged part makes the
   // whole answer could-not-measure; so does a part whose kind nobody knows.
   const parts = [];
-  let embedded = 0;
+  const embedded = [];
   const opaque = [];
   // Refused after the reading, so that a file also imported by an element is reported as that.
   let unread = false;
@@ -157,7 +157,7 @@ export function openPackage(buf, limits) {
     if (damaged) return damaged;
     if (closed) opaque.push(name);
     if (what === 'unknown') unread = true;
-    if (what === 'embedded') embedded += 1;
+    if (what === 'embedded') embedded.push(name);
     if (what !== 'read') continue;
     const tree = xml(name);
     if (!tree.ok) return tree;

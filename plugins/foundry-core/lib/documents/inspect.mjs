@@ -2,7 +2,7 @@
  * DOC-1: what an office file would show a recipient that its author may not have
  * meant to send. A heuristic check: finding nothing is never a pass.
  *
- *   inspectDocument(bytes, options)  { ok, value: { kind, findings, allowed, embedded } } or
+ *   inspectDocument(bytes, options)  { ok, value: { kind, findings, allowed, embedded, opaque } } or
  *                                    a could-not-measure value. Never writes and never changes a file.
  */
 import { ok, guard } from '../parse/result.mjs';

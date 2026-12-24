@@ -55,7 +55,8 @@ a run stopped after 60 seconds.
 ## What it does not look at
 
 - White text on white, text inside pictures and anything covered by another shape.
-- Data inside embedded objects, such as the workbook behind a chart. The output counts the embedded files.
+- Data inside embedded objects, such as the workbook behind a chart. The output names
+  each embedded file as not checked, and the exit code does not change: check it alone if it matters.
 - Picture metadata, including images written as SVG.
 - VML drawings, the older kind of shape, and the data other programs keep as custom XML.
 - Values that charts and pivot tables keep a copy of.
