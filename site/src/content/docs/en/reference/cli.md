@@ -621,18 +621,25 @@ foundry migrate [--dry-run | --apply]
 
 Written with `--apply`, never through a link:
 
-- each `deny`, `ask` and `allow` rule on one of our tools, skills, agents or commands gets one equal
-  rule under the present name, in the same settings file: the project's `settings.json` and
-  `settings.local.json`, and your own `settings.json`. The old rule stays and no wildcard is added;
-- agent memory folders are renamed; when both names exist, neither is touched;
+- each `deny` and `ask` rule on one of our tools, skills, agents or commands gets one equal rule under
+  the present name, in the same settings file: the project's `settings.json` and
+  `settings.local.json`, and your own `settings.json`. The old rule stays;
+- the memory folders of our agents are copied and the originals stay. None is copied while a rule may
+  be about them, or while a settings file cannot be read;
 - hook, MCP and `CLAUDE.md` entries of a local install point at this checkout.
 
-`allow` rules come last. One is held back, with the reason, while a `deny` or `ask` rule of the same
-kind has no equivalent, because the copy could go past it. Inside a Claude Code session no `allow`
-rule is written: run the command in your own terminal.
+The former content of each changed file is kept where git does not show it, and the command prints
+where. With no such place, the file is not changed.
 
-Only listed: managed settings, rules that hold a path, names in `config.json`, `overrides.json` and
-`approvals.json`, and the state folder, which keeps working under its name.
+`allow` rules are only printed, as JSON under the present name: nothing is allowed until you add it
+yourself.
+
+Listed first, with file and line, for you to change: `deny` and `ask` rules that cannot be translated,
+rules in the settings of folders inside the project, and hooks and agents of yours that name one of
+our tools under its former name.
+
+Only listed: managed settings, names in `config.json`, `overrides.json` and `approvals.json`, and the
+state folder, which keeps working under its name.
 
 | Exit | Meaning |
 |---|---|

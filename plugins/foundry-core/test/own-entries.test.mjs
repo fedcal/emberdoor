@@ -278,7 +278,7 @@ describe('migrate', () => {
     assert.equal(snapshot(dir), before);
   });
 
-  test('--apply copies the memory and gives every rule its equivalent under the present name', () => {
+  test('--apply copies the memory and gives every deny and ask rule its equivalent under the present name', () => {
     const dir = old();
     const r = migrate(dir, '--apply');
     assert.equal(r.status, 0, r.stdout + r.stderr);
@@ -288,9 +288,12 @@ describe('migrate', () => {
     const p = read(settingsFile(dir)).permissions;
     assert.deepEqual(p.deny, [tool(OTHER), 'Bash(rm *)', tool(NOW)], 'the old rule stays');
     assert.deepEqual(p.ask, [`Skill(${OTHER}-dev:*)`, `Skill(${NOW}-dev:*)`]);
-    assert.deepEqual(p.allow, [`mcp__${OTHER}__memory_search`, `mcp__${NOW}__memory_search`]);
+    assert.deepEqual(p.allow, [`mcp__${OTHER}__memory_search`], 'an allow rule is printed, never written');
+    assert.ok(r.stdout.includes(`"mcp__${NOW}__memory_search"`), r.stdout);
     assert.ok(allHooks(read(settingsFile(dir))).every(({ h }) => fs.existsSync(h.args[0])), 'every hook points at a script that exists');
     assert.deepEqual(Object.keys(read(path.join(dir, '.mcp.json')).mcpServers), [NOW]);
+    const s = read(settingsFile(dir));
+    put(settingsFile(dir), { ...s, permissions: { ...s.permissions, allow: [...p.allow, `mcp__${NOW}__memory_search`] } });
     const again = migrate(dir);
     assert.equal(again.status, 0, again.stdout);
     assert.match(again.stdout, /nothing to migrate/i);

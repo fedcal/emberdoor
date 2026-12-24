@@ -65,32 +65,33 @@ Prima guarda che cosa cambierebbe. Questo comando non scrive niente:
 emberdoor migrate
 ```
 
-`emberdoor` sta per `node /percorso/di/plugins/emberdoor-core/bin/emberdoor.mjs`. Poi, nel tuo
-terminale e non dentro una sessione di Claude Code:
+`emberdoor` sta per `node /percorso/di/plugins/emberdoor-core/bin/emberdoor.mjs`. Poi:
 
 ```bash
 emberdoor migrate --apply
 ```
 
-- Ogni regola `deny`, `ask` e `allow` su un nostro strumento, skill, agente o comando riceve una
-  regola uguale con il nuovo nome, nello stesso file di impostazioni. Non è mai più ampia, e quella
-  vecchia resta.
-- Le regole `deny` e `ask` che non si possono tradurre, come `Edit(.foundry/**)` o `Bash(found*)`,
-  sono elencate per prime e restano come sono. Aggiungi tu la stessa regola con il nuovo nome.
-- Una regola `allow` non viene copiata finché una di quelle potrebbe riguardare la stessa chiamata, o
-  finché uno dei tuoi file di impostazioni non si può leggere. Il comando nomina entrambe le regole.
+- Ogni regola `deny` e `ask` su un nostro strumento, skill, agente o comando riceve una regola uguale
+  con il nuovo nome, nello stesso file di impostazioni. Quella vecchia resta.
+- Le regole `allow` non vengono mai scritte. Il comando stampa le tue con il nuovo nome, pronte da
+  incollare: niente è consentito finché non le aggiungi tu.
+- Quello che devi cambiare a mano viene per primo, con il file e la riga: le regole `deny` e `ask` che
+  non si possono tradurre, come `Edit(.foundry/**)` o `Bash(found*)`; le regole nelle impostazioni
+  delle cartelle interne al progetto; i tuoi hook e i tuoi agenti che nominano un nostro strumento.
+  Finché non aggiungi lo stesso con il nuovo nome, per quel nome non valgono.
 - Conta solo ciò che forniscono i nostri plugin. Un tuo server chiamato `foundry` non viene toccato, e
   nemmeno le sue regole.
 - Valgono le tue impostazioni e quelle del progetto. Le impostazioni gestite dalla tua organizzazione
   sono solo elencate: manda l'elenco a chi le gestisce.
-- Una regola `allow` nelle tue impostazioni personali vale in ogni progetto. Esegui il comando anche
-  negli altri, così vengono portate con te anche le loro regole `deny`.
+- Una regola `allow` nelle tue impostazioni personali vale in ogni progetto. Prima di incollarne una
+  lì, esegui il comando anche negli altri, così vengono portate con te anche le loro regole `deny`.
 - La memoria dei nostri agenti viene copiata con il nuovo nome. L'originale resta, perché un collega
-  fermo a una versione precedente la legge ancora.
-- Ogni file modificato viene sostituito per intero, e il contenuto di prima resta accanto con
-  `.before-migrate` alla fine del nome. Può contenere gli stessi segreti: cancellalo quando non ti
+  fermo a una versione precedente la legge ancora. Niente viene copiato finché una tua regola potrebbe
+  riguardare quelle cartelle, o finché un file di impostazioni non si può leggere: il comando dice
+  quale, e come copiarla tu.
+- Ogni file modificato viene sostituito per intero. Il comando stampa dove conserva il contenuto di
+  prima, in un posto che git non mostra. Può contenere gli stessi segreti: cancellalo quando non ti
   serve più.
-- Dentro una sessione di Claude Code il comando non aggiunge mai una regola `allow`: lo fai solo tu.
 
 Un plugin non può leggere le regole distribuite da un server di gestione, da un profilo del
 dispositivo o dalla riga di comando, quindi niente le elenca. Se le usi, aggiungi tu i nuovi nomi.

@@ -625,21 +625,25 @@ foundry migrate [--dry-run | --apply]
 
 Con `--apply` scrive, mai attraverso un link:
 
-- ogni regola `deny`, `ask` e `allow` su un nostro strumento, skill, agente o comando riceve una
-  regola uguale con il nome attuale, nello stesso file di impostazioni: `settings.json` e
-  `settings.local.json` del progetto, e il tuo `settings.json` personale. La regola vecchia resta e
-  non viene aggiunto alcun carattere jolly;
-- le cartelle di memoria degli agenti vengono rinominate; se esistono entrambi i nomi, nessuna delle
-  due viene toccata;
+- ogni regola `deny` e `ask` su un nostro strumento, skill, agente o comando riceve una regola uguale
+  con il nome attuale, nello stesso file di impostazioni: `settings.json` e `settings.local.json` del
+  progetto, e il tuo `settings.json` personale. La regola vecchia resta;
+- le cartelle di memoria dei nostri agenti vengono copiate e gli originali restano. Nessuna viene
+  copiata finché una regola potrebbe riguardarle, o finché un file di impostazioni non si può leggere;
 - le voci di hook, MCP e `CLAUDE.md` di un'installazione locale puntano a questo checkout.
 
-Le regole `allow` arrivano per ultime. Una viene trattenuta, con il motivo, finché una regola `deny`
-o `ask` dello stesso tipo non ha un equivalente, perché la copia potrebbe scavalcarla. Dentro una
-sessione di Claude Code non viene scritta alcuna regola `allow`: esegui il comando nel tuo terminale.
+Il contenuto precedente di ogni file modificato viene conservato dove git non lo mostra, e il comando
+stampa dove. Se un posto così non c'è, il file non viene modificato.
 
-Solo elencati: le impostazioni gestite, le regole che contengono un percorso, i nomi in
-`config.json`, `overrides.json` e `approvals.json`, e la cartella di stato, che continua a funzionare
-con il suo nome.
+Le regole `allow` sono solo stampate, in JSON e con il nome attuale: niente è consentito finché non le
+aggiungi tu.
+
+Elencate per prime, con file e riga, perché le cambi tu: le regole `deny` e `ask` che non si possono
+tradurre, le regole nelle impostazioni delle cartelle interne al progetto, e i tuoi hook e agenti che
+nominano un nostro strumento con il nome precedente.
+
+Solo elencati: le impostazioni gestite, i nomi in `config.json`, `overrides.json` e `approvals.json`,
+e la cartella di stato, che continua a funzionare con il suo nome.
 
 | Uscita | Significato |
 |---|---|

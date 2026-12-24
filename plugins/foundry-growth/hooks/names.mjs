@@ -7,8 +7,8 @@
  * must leave this file alone.
  *
  * An alias may only ever TIGHTEN: it makes a deny, an ask, a stricter class or a lower limit apply
- * under the present name too. It never carries an allow rule, an exemption or an approval over; only
- * a person who runs `migrate --apply` copies an allow rule, one for one (lib/allow-rules.mjs).
+ * under the present name too. It never carries an allow rule, an exemption or an approval over:
+ * `migrate` prints the allow rules under the present name, and a person adds them (lib/rule-twins.mjs).
  *
  * This file is VENDORED: foundry-business ships a byte-identical copy as `hooks/names.mjs`, for the
  * reason given in outward-tools.mjs. `test/names.test.mjs` fails when the copies differ.
@@ -145,6 +145,3 @@ export function ruleNamed(product, rule, { server = false } = {}) {
   const item = ITEM.exec(text);
   return item ? item[1] + idNamed(product, item[2]) : text;
 }
-
-/** Does `text` hold `name` as a word of its own, or as the first part of the name of a plugin of ours? */
-export const spellsOwnName = (text, name) => new RegExp(`(?<![\\w-])${name}(?:-(?:${OWN}))?(?![\\w-])`, 'i').test(String(text));

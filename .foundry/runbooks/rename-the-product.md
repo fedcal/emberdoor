@@ -28,7 +28,7 @@ risk: high
 ## Preconditions
 
 - Clean tree, in a worktree of its own.
-- The security fix of the release is final and merged. The script refuses to run while a file named in
+- The kernel work of the release is final and merged. The script refuses to run while a file named in
   `requires` spells the old name instead of reading `lib/names.mjs`.
 - `site/node_modules` is installed (`npm ci` in `site/`).
 

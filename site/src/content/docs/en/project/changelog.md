@@ -64,58 +64,7 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
 
 ### Security
 
-- **Foundry no longer writes outside a project through links the project carries.** Opening a session,
-  running a command or a hook in a project prepared by someone else could change a file of yours
-  outside it, or bring its text into the session. Foundry's writes to its state and to a project's
-  settings now check each folder on the way, never follow a link at the file itself, and name the path
-  they refuse. Facts, runbooks, artifacts and the index are read only when they really are in the project;
-  the settings are still read through a link, because the gates need them. If you linked `.foundry/` or a
-  folder in it to a place outside the project, [replace the link with a real folder](https://fedcal.github.io/foundry/en/reference/cli/#links-in-a-project).
-- **A link inside `.foundry/` no longer leads a Foundry tool to the project's settings.** `blackboard_write`
-  could replace `.foundry/config.json` or `.claude/settings.json` without a question. Below `.foundry/` no
-  folder may be a link for writing now, not even one that stays in the project; `.foundry/` itself still may.
-- **`memory_write` no longer creates or deletes its lock folder outside the project** through a linked folder.
-- **Foundry no longer starts a `git`, `node` or `claude` that belongs to the project.** It looks them up
-  outside it, also when it runs from a subfolder of a project with `.git` or `.foundry`. Your home folder does not count as a project here, even
-  under git. `foundry doctor` still says which `node` the hooks find, and names one that belongs to the
-  project without starting it.
-- **Foundry's git calls no longer start programs that a project's own git configuration names.** Opening
-  a session in a project received as an archive, or in a folder that holds its own git data, could start
-  one. The session start still says the branch and the last commit, and no longer counts changed files.
-- **`memory_write` and `blackboard_write` refuse a credential**, with the same check as the write gate. The
-  answer names the kind of credential, never the value. Facts stored before are not checked again.
-- **The action ledger of `foundry-business` masks credentials in the shapes it used to record in clear**, such
-  as `DB_PASSWORD=…`, `--token …` or `curl -u`. When in doubt it keeps the program's name and not the
-  arguments. Rows already written are not changed: [check yours](https://fedcal.github.io/foundry/en/plugins/business/#credentials-in-the-ledger),
-  and revoke any credential you find.
-- **A gate override needs a real date.** An `expires` that was not a `YYYY-MM-DD` date, such as `"never"`, never
-  ran out. Such an entry, or one with a date that does not exist, no longer applies, and `foundry doctor` names it.
-- **Every shell rule reads the commands inside a command**, such as those in a substitution, in a group or in an
-  option that starts a program, nested too. Some of them were read by a few rules only, or not at all when the
-  command around them just prints.
-- **Comments and commands written over several lines are read as the shell reads them** by every shell rule. Both are
-  ordinary, so expect a question or a refusal you did not see before.
-- **The shell gate is registered for the Monitor tool by name.** Claude Code's documentation says that from 2.1.314 the
-  `Bash` registration already covered it. The action ledger of `foundry-business` now records Monitor and PowerShell too.
-- **A settings file is recognised under another name of the same file on disk**, a hard link.
-- **A write to a protected path is asked about in more forms**: less common redirections, more spellings of
-  the output option of `sort`, and a write after a `cd` that fails.
-- **An override lifts only the rule it names.** With one in place, a command that broke a second rule was
-  not always stopped for it. Every rule now answers on its own, and each override used is recorded.
-- A contract now refuses an unknown key called like something every object has, such as `constructor`.
-- **A setting called `constructor` or `toString` no longer stops the hooks.** The shell gate refused every
-  command and the completion gate ended with an error. It is now reported like any unknown setting.
-- **A state file that is not a plain file, or is over 5 MB, is not read.** A pipe or a device in its place made
-  the hooks wait until their time ran out. The gates then use the built-in settings.
-- **Text from a project can no longer send control characters to the terminal**, nor add lines of its own to
-  the question about an outward tool.
-- **The shell gate lets a command name Foundry's own settings only when it is proven to read them.** For
-  `config.json`, `overrides.json` and `approvals.json` in `.foundry/` it used to look for the ways of writing
-  it knows, and some were missing. Now it refuses what it cannot prove harmless, so a few ordinary
-  commands are refused too: read these files with the Read tool, or with a plain `cat` in a command of its own.
-- **The gates recognise Foundry's own files under names that macOS treats as the same.** macOS opens
-  some look-alike characters as the plain letter. The checks on `config.json`, `overrides.json` and
-  `approvals.json`, and on `protectedPaths` where the system ignores case, now compare names the same way.
+- Security corrections: details in the advisory published after the release.
 
 Fixes from the independent review of M100, before release:
 
@@ -177,11 +126,11 @@ Fixes from the independent review of M100, before release:
   counts only when both have it. Both folders are protected, and a write that would create the second
   one is refused with the name of the right one (gate `second-state-folder`).
 - **`deny` and `ask` rules on the earlier tool names still apply** to the plugins' own tools. The new
-  command `migrate` previews what a project keeps under the earlier name; with `--apply`, run by a
-  person outside a Claude Code session, it adds one equal rule per `allow`, `ask` and `deny`, in the
-  same file and never wider. An `allow` rule is copied only when no `deny` or `ask` rule that could
-  cover the same call was left behind; rules it cannot translate are listed first. It copies the memory
-  of our agents and keeps the original, and keeps the former content beside each file it changes.
+  command `migrate` previews what a project keeps under the earlier name; with `--apply` it
+  adds one equal rule per `deny` and `ask`, in the same file. `allow` rules are only printed, ready to
+  paste: nothing is allowed until a person adds it. Rules it cannot translate, rules in folders inside
+  the project, and hooks and agents that name an earlier tool are listed first, with file and line. It
+  copies the memory of our agents, unless a rule may be about it, and keeps the originals.
 - The earlier command and variables work until 0.5.0.
 - **Documentation brought in step with the code**: the site in English and Italian, the READMEs, the root
   files and the runbooks. The counts gate of `validate-assets` now also checks the table rows of each

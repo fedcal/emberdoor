@@ -65,31 +65,31 @@ First look at what would change. This writes nothing:
 emberdoor migrate
 ```
 
-`emberdoor` stands for `node /path/to/plugins/emberdoor-core/bin/emberdoor.mjs`. Then, in your own
-terminal and not inside a Claude Code session:
+`emberdoor` stands for `node /path/to/plugins/emberdoor-core/bin/emberdoor.mjs`. Then:
 
 ```bash
 emberdoor migrate --apply
 ```
 
-- Each `deny`, `ask` and `allow` rule on one of our tools, skills, agents or commands gets one equal
-  rule under the new name, in the same settings file. It is never wider, and the old rule stays.
-- `deny` and `ask` rules that cannot be translated, such as `Edit(.foundry/**)` or `Bash(found*)`,
-  are listed first and left as they are. Add the same rule under the new name yourself.
-- An `allow` rule is not copied while one of those could cover the same call, or while one of your
-  settings files cannot be read. The command names both rules.
+- Each `deny` and `ask` rule on one of our tools, skills, agents or commands gets one equal rule under
+  the new name, in the same settings file. The old rule stays.
+- `allow` rules are never written. The command prints yours under the new name, ready to paste:
+  nothing is allowed until you add it yourself.
+- What you have to change by hand comes first, with its file and line: `deny` and `ask` rules that
+  cannot be translated, such as `Edit(.foundry/**)` or `Bash(found*)`; rules in the settings of
+  folders inside the project; hooks and agents of yours that name one of our tools. Until you add the
+  same under the new name, they do not apply to it.
 - Only what our plugins provide counts. A server of your own called `foundry` is left alone, with its
   rules.
 - It covers your own settings and the project's. Settings managed by your organisation are only
   listed: send the list to whoever manages them.
-- An `allow` rule in your own settings holds in every project. Run the command in the others too, so
-  that their `deny` rules are carried over as well.
+- An `allow` rule in your own settings holds in every project. Before you paste one there, run the
+  command in the others too, so that their `deny` rules are carried over.
 - The memory of our agents is copied to the new name. The original stays, because a colleague on an
-  earlier release still reads it.
-- Each file it changes is replaced whole, and its former content stays beside it with
-  `.before-migrate` at the end of the name. It may hold the same secrets: delete it when you no
-  longer need it.
-- Inside a Claude Code session the command never adds an `allow` rule: only you do.
+  earlier release still reads it. Nothing is copied while one of your rules may be about these
+  folders, or while a settings file cannot be read: the command says which, and how to copy it yourself.
+- Each file it changes is replaced whole. The command prints where it keeps the former content, a
+  place that git does not show. It may hold the same secrets: delete it when you no longer need it.
 
 Rules delivered by a management server, a device profile or the command line cannot be read by a
 plugin, so nothing lists them. If you use them, add the new names yourself.

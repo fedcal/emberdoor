@@ -97,7 +97,7 @@ Evidence:
 
 - C, D1, D2, D4, D5: nothing changes.
 - D1/A, D1/B: hook for old rules, stubs and folder rules, with tests in
-  `plugins/foundry-core/test/state-folders.test.mjs`, `names.test.mjs`, `allow-rules.test.mjs` and
+  `plugins/foundry-core/test/state-folders.test.mjs`, `names.test.mjs`, `migrate-safety.test.mjs` and
   `switchboard-names.test.mjs`; full suite on the renamed tree 4742 of 4742; 18 rules broken on purpose
   before the rename, all caught.
 - D2: trial on Claude Code 2.1.358 with a throwaway home and a marketplace added from a folder.
