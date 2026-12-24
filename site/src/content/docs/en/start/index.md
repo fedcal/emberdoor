@@ -3,7 +3,7 @@ title: Documentation overview
 description: "Four ways into the Foundry documentation, by what you want to do: try it, judge it, do a task with it, or understand how it works."
 sidebar:
   order: 0
-last_reviewed: "2026-12-08"
+last_reviewed: "2026-12-24"
 ---
 
 The documentation has four doors. Pick the one that matches what you want to do now.

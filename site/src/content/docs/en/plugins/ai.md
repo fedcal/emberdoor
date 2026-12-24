@@ -36,6 +36,8 @@ Install and enable it with the three lines below. The plugin ships `defaultEnabl
 | a production prompt: structure, structured output, injection resistance, versioning | `prompt-engineer` | `llm-evaluator` |
 | is the change an improvement; a judge score about to gate a release | `llm-evaluator` (`finding.v1`) | `prompt-engineer` |
 
+`prompt-engineer`, `agent-architect` and `harden-prompt` follow the current Claude API: they do not suggest a forced tool call, a reasoning field in the response or a fixed `temperature`, and they say when earlier turns must not be rewritten. No eval compares this guidance with the earlier one.
+
 ## Agents
 
 <!-- gen:agents:start -->

@@ -18,9 +18,10 @@ Search the [documentation site](https://fedcal.github.io/foundry/) first, in par
 
 ## What to include
 
-Run `foundry doctor` and paste the whole output. There is no bare `foundry` command on PATH. Inside
-Claude Code's Bash tool, run `node "${CLAUDE_PLUGIN_ROOT}/bin/foundry.mjs" doctor`; in a checkout of
-this repository, run `node plugins/foundry-core/bin/foundry.mjs doctor`. Add:
+Run `foundry doctor` and paste the whole output. There is no bare `foundry` command. Inside a Claude
+Code session, ask Claude to run `foundry.mjs doctor`: the plugin's `bin/` directory is on the `PATH`
+of its Bash tool only. In a checkout of this repository, run
+`node plugins/foundry-core/bin/foundry.mjs doctor`. Add:
 
 - the output of `node --version` and `claude --version`;
 - your operating system;

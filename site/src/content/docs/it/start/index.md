@@ -3,7 +3,7 @@ title: Panoramica della documentazione
 description: "Quattro modi di entrare nella documentazione di Foundry, secondo ciò che vuoi fare: provarlo, valutarlo, svolgere un compito o capire come funziona."
 sidebar:
   order: 0
-last_reviewed: "2026-12-08"
+last_reviewed: "2026-12-24"
 ---
 
 La documentazione ha quattro porte. Scegli quella che corrisponde a ciò che vuoi fare adesso.

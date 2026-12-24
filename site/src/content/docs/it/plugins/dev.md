@@ -1,12 +1,12 @@
 ---
 title: foundry-dev
-description: Architettura, modellazione del dominio, protocolli, dati, sicurezza, identità, UX e accessibilità, Angular e Spring Boot.
+description: Architettura, modellazione del dominio, protocolli, dati, sicurezza, identità, UX e accessibilità, Angular, Spring Boot e Python.
 sidebar:
   order: 3
 last_reviewed: "2026-12-08"
 ---
 
-`foundry-dev` serve a chi prende o rivede decisioni di progetto e poi le implementa: confini dei componenti, contratti API, modifiche di schema, autenticazione, threat model, codice Angular e Spring Boot. Contiene 19 agenti e 22 skill. Presuppone Angular sul frontend e Spring Boot 3 con PostgreSQL sul backend; gli agenti di architettura, sicurezza, identità e API, la palette e gli stili visivi non presuppongono uno stack.
+`foundry-dev` serve a chi prende o rivede decisioni di progetto e poi le implementa: confini dei componenti, contratti API, modifiche di schema, autenticazione, threat model, codice Angular, Spring Boot e Python. Contiene 19 agenti e 22 skill. Gli agenti di implementazione coprono Angular, Spring Boot 3, FastAPI e Python in generale, e il lavoro sul database presuppone PostgreSQL. Gli agenti di architettura, sicurezza, identità e API, la palette e gli stili visivi non presuppongono uno stack.
 
 ## Abilitarlo
 
@@ -202,7 +202,7 @@ Output: l'array `risk.v1` in `.foundry/blackboard/w1/security-architect.json` e 
 /foundry-dev:security-review --diff --base origin/main --wave w4
 ```
 
-La skill si biforca in `appsec-reviewer` (`context: fork`) con gli strumenti `Read Grep Glob Bash Write TodoWrite`. In modalità diff le righe modificate sono il punto di partenza, non il perimetro: un'annotazione di autorizzazione cancellata riguarda ogni rotta sotto di essa, quindi il revisore legge la catena di filtri circostante. Passi:
+La skill viene eseguita in un fork da `appsec-reviewer` (`context: fork`) con gli strumenti `Read Grep Glob Bash Write TodoWrite`. In modalità diff le righe modificate sono il punto di partenza, non il perimetro: un'annotazione di autorizzazione cancellata riguarda ogni rotta sotto di essa, quindi il revisore legge la catena di filtri circostante. Passi:
 
 1. Elencare le sorgenti non fidate (10 min).
 2. Percorrere 15 classi di vulnerabilità (injection, autorizzazione a livello di oggetto, mass assignment, SSRF, deserializzazione, JWT, CORS, segreti e altre nove). Una classe senza esito è registrata come "none found; patterns searched: …", mai saltata.
@@ -210,6 +210,21 @@ La skill si biforca in `appsec-reviewer` (`context: fork`) con gli strumenti `Re
 4. Scrivere `review.v1`.
 
 Output: `.foundry/blackboard/w4/appsec-reviewer.json`, validato contro `review.v1`, con `verdict: block` quando un finding confermato lo giustifica. La risposta contiene solo percorso, verdetto, conteggi per gravità e tasso di confutazione. Senza `--base` il diff è `HEAD~1`, dichiarato in `summary`. Il livello ASVS predefinito è 2 (`--asvs 1|2|3`).
+
+## Controlli misurati
+
+Questi script di controllo sostengono le skill di design e accessibilità. Richiedono Node 22 o successivo e nessun pacchetto. I percorsi sono relativi alla directory del plugin. Ognuno esce con `0` se è tutto a posto, `1` se ha trovato qualcosa e `2` se non è riuscito a misurare: in CI il codice `2` va trattato come un fallimento.
+
+| Script | Che cosa controlla |
+|---|---|
+| `skills/design-tokens/scripts/check-token-contrast.mjs` | il contrasto WCAG 2.2 di ogni coppia del manifest, per tema; con `--complete` fallisce anche un tema a cui manca un token di colore |
+| `skills/design-palette/scripts/check-palette.mjs` | il contrasto, la distanza tra i colori di stato nella visione tipica e in tre visioni simulate, e un segnale diverso dal colore per ogni stato (l'input è `--manifest`) |
+| `skills/apply-visual-style/scripts/check-glass.mjs` | il testo su una superficie traslucida, sopra lo sfondo più scuro e quello più chiaro che può incontrare |
+| `skills/audit-accessibility/scripts/static-scan.mjs` | i candidati per tre difetti (un gestore di click su un elemento che non è un controllo, un `tabindex` positivo, un contorno di focus rimosso) in HTML, JSX, TSX, Vue, Svelte, Astro, Angular e fogli di stile; non vede `addEventListener` |
+
+Un limite più basso di quello predefinito richiede la registrazione di chi l'ha deciso: un nome, una data passata e un motivo di almeno tre parole. Nel manifest la registrazione è `loweredBy`; per `check-glass.mjs --min` sotto 4.5 è `--lowered-by 'persona, AAAA-MM-GG, motivo'`. Ogni esecuzione la stampa, e senza di essa l'esecuzione esce con `2`. La separazione predefinita della palette, 0.08, è un numero scelto da Foundry, non da uno standard.
+
+`/foundry-dev:design-palette` mostra le opzioni con i loro numeri e scrive i file solo dopo la tua scelta. `/foundry-dev:apply-visual-style` affianca allo stile un'opzione semplice e aspetta che tu scelga.
 
 ## Hook
 
@@ -222,8 +237,8 @@ Questo plugin non registra hook.
 Questo plugin non registra hook propri. Questi gate di `foundry-core` agiscono sul suo lavoro ([riferimento hook](/foundry/it/reference/hooks/)):
 
 - `validate-contract` (PostToolUse su `Write`/`Edit`) valida ogni `.foundry/blackboard/**/*.json` scritto dagli agenti e rimanda indietro gli errori di schema perché l'agente li corregga.
-- `subagent-firewall` (SubagentStop) nega una risposta oltre 3 volte `handoffSummaryTokenBudget` (default 300, quindi 900 token) e rimanda l'agente a scrivere un artefatto.
-- `guard-write` chiede conferma prima di una scrittura su un percorso di `protectedPaths` (migrazioni applicate, lockfile, workflow CI); `write-migration` e `secret-hygiene` lo incontrano più spesso. `secretScan` nega un pattern di credenziale scritto in un file tracciato.
+- `subagent-firewall` (SubagentStop) rifiuta una risposta oltre 3 volte `handoffSummaryTokenBudget` (default 300, quindi 900 token) e rimanda l'agente a scrivere un artefatto.
+- `guard-write` chiede conferma prima di una scrittura su un percorso di `protectedPaths` (migrazioni applicate, lockfile, workflow CI); `write-migration` e `secret-hygiene` lo incontrano più spesso. `secretScan` blocca un pattern di credenziale scritto in un file tracciato.
 - `security-review` applica la disciplina di revisione propria di Foundry: ogni finding è verificato sul percorso di codice reale prima di essere riportato.
 
 ## Configurazione
@@ -236,8 +251,8 @@ Nessuna chiave è specifica di questo plugin. Il comportamento segue le chiavi d
 deliberatamente alcun numero di versione: dice a un agente come leggere dai file su disco le
 versioni che il progetto usa davvero, e quale endpoint upstream interrogare per sapere "che cosa è
 attuale oggi". Il campo `verifiedOn` è `null` in questo repository, il che obbliga un agente a
-trattare ogni affermazione su una "release corrente" come ignota e a risolverla in diretta prima di
-asserirla.
+trattare ogni affermazione su una "release corrente" come ignota e a verificarla al momento prima di
+affermarla.
 
 La ragione è scritta nel file: un asset di marketplace sopravvive alla release contro cui è stato
 scritto, e un numero di versione fissato e ormai vecchio è peggio di nessun numero perché è
@@ -252,5 +267,5 @@ sbagliato con sicurezza.
 - `design-palette` e `apply-visual-style` leggono token e fogli di stile, non la pagina renderizzata. Il controllo sulla visione dei colori è un modello, e il risultato per la visione tritan è un'approssimazione. L'unico stile visivo con una ricetta è il glassmorphism.
 - `design-direction` trova una risposta vuota o generica, non una risposta debole, e i suoi segnali dell'aspetto generato sono opinioni datate che non fanno mai fallire una build. `design-typography` misura i fogli di stile; i suoi limiti sono regole di Foundry, e il gusto resta a una persona.
 - `supply-chain-guardian` richiede nell'ambiente un generatore di SBOM e una fonte di vulnerabilità. Ne dichiara l'assenza invece di indovinare.
-- Su un codebase senza Angular né Spring, gli agenti Angular e Spring perdono quasi tutto il loro valore.
+- Per gli altri stack non c'è un agente di implementazione: fuori da Angular, Spring e Python valgono solo gli agenti e le skill indipendenti dallo stack.
 - `security-review` e `threat-model` sono difensivi: producono classi di debolezza, rilevamenti e mitigazioni, mai codice di exploit.
