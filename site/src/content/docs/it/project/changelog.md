@@ -39,7 +39,8 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
   read. The warning names the run, and the receipt says `not-verified`.
 - **What 0.3.5 refused is still refused, and nothing more by default** (M94): one of a short list of English
   phrases, such as "all tests pass", with no check behind it, whatever else the message says. Only a run that
-  proves the claim lets that first stop through. `verify.refuse: "claims"` also refuses a message
+  proves the claim lets that first stop through. One loss is known: a runner that 0.3.5 did not know, such as
+  `tox`, that exits 0 and shows only a count of passed tests is believed, even if a script just printed it. `verify.refuse: "claims"` also refuses a message
   that says in other words, or in a subagent's reply, that tests, a build or checks passed when the record
   contradicts it or holds nothing. On 628 recorded stops that rule made 6 refusals, of which 1 was right, so it
   is not the default.

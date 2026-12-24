@@ -460,7 +460,7 @@ Each row ties a requirement to the text of `docs/research/parity/superpowers.md`
 | REQ-SP-012 | A plan is parsed and linted against `plan.v2`, so a malformed plan fails before execution. | Planned, M93 |
 | REQ-SP-013 | The execution ledger is machine-written and re-injected after compaction. | Planned, M93 |
 | REQ-SP-014 | Test-first order is read from the transcript by a gate, and its false-block count is printed. | Planned, M94 |
-| REQ-SP-015 | A completion claim needs a receipt: the right kind of command, success, started after the last edit, subagents covered. The base Stop gate is in code today. | Base gate in code today (`plugins/emberdoor-core/hooks/stop-verify.mjs`); receipts planned, M94 |
+| REQ-SP-015 | A completion claim needs a receipt: the right kind of command, success, started after the last edit, subagents covered. The base Stop gate is in code today. | Base gate in code today (`plugins/emberdoor-core/hooks/stop-verify.mjs`); receipts too; every unproved claim is refused only with `verify.refuse: "claims"`; M94 is not finished |
 | REQ-SP-016 | Hypotheses are recorded and the stop after N failed fixes is counted by a hook. | Planned, M93 |
 | REQ-SP-017 | One reviewer covers spec and quality from a review package with a fixed commit range. | Planned, M93 |
 | REQ-SP-018 | Each finding ends as accepted, rejected with evidence, or deferred. | Planned, M93 |
@@ -534,7 +534,7 @@ Each milestone id below was checked in `ROADMAP.md` on 2026-12-08: the id exists
 | M89 | Published limits | 0 of 6 |
 | M92 | Independence from superpowers | 0 of 7 |
 | M93 | Emberdoor-owned discipline pipeline | 0 of 11 |
-| M94 | Verification receipts and the stack-aware completion gate | 0 of 8 |
+| M94 | Verification receipts and the stack-aware completion gate | 3 of 8 (2026-12-24) |
 | M100 | Gate telemetry and runtime cost, measured | 0 of 10 |
 | M101 | Orchestration that stops safely: budgets, checkpoints, stop reasons, salvage | 0 of 8 |
 | M102 | Learning within the one memory model, and memory that stays fast | 0 of 6 |

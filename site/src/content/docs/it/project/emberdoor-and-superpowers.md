@@ -460,7 +460,7 @@ Ogni riga lega un requisito al testo della sezione 4 di `docs/research/parity/su
 | REQ-SP-012 | Un piano è letto e controllato contro `plan.v2`, quindi un piano malformato fallisce prima dell'esecuzione. | Pianificato, M93 |
 | REQ-SP-013 | Il registro di esecuzione è scritto a macchina e reiniettato dopo la compattazione. | Pianificato, M93 |
 | REQ-SP-014 | L'ordine test-first è letto dalla trascrizione da un gate, e il suo numero di falsi blocchi è stampato. | Pianificato, M94 |
-| REQ-SP-015 | Un'affermazione di completamento richiede una ricevuta: il tipo giusto di comando, riuscito, avviato dopo l'ultima modifica, subagent coperti. Il gate Stop di base esiste oggi nel codice. | Gate di base nel codice oggi (`plugins/emberdoor-core/hooks/stop-verify.mjs`); ricevute pianificate, M94 |
+| REQ-SP-015 | Un'affermazione di completamento richiede una ricevuta: il tipo giusto di comando, riuscito, avviato dopo l'ultima modifica, subagent coperti. Il gate Stop di base esiste oggi nel codice. | Gate di base nel codice oggi (`plugins/emberdoor-core/hooks/stop-verify.mjs`); anche le ricevute; ogni dichiarazione non provata è rifiutata solo con `verify.refuse: "claims"`; M94 non è finita |
 | REQ-SP-016 | Le ipotesi sono registrate e l'arresto dopo N correzioni fallite è contato da un hook. | Pianificato, M93 |
 | REQ-SP-017 | Un solo revisore copre specifica e qualità da un pacchetto di revisione con intervallo di commit fisso. | Pianificato, M93 |
 | REQ-SP-018 | Ogni rilievo finisce come accettato, respinto con prove o rinviato. | Pianificato, M93 |
@@ -534,7 +534,7 @@ Ogni id di milestone qui sotto è stato controllato in `ROADMAP.md` il 2026-12-0
 | M89 | Limiti pubblicati | 0 di 6 |
 | M92 | Indipendenza da superpowers | 0 di 7 |
 | M93 | Pipeline di discipline di proprietà di Emberdoor | 0 di 11 |
-| M94 | Ricevute di verifica e gate di completamento consapevole dello stack | 0 di 8 |
+| M94 | Ricevute di verifica e gate di completamento consapevole dello stack | 3 di 8 (2026-12-24) |
 | M100 | Telemetria dei gate e costo a runtime, misurati | 0 di 10 |
 | M101 | Orchestrazione che si ferma in sicurezza: budget, punti di controllo, motivi di arresto, recupero | 0 di 8 |
 | M102 | Apprendimento dentro l'unico modello di memoria, e memoria che resta veloce | 0 di 6 |
