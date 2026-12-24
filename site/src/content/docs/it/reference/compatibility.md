@@ -10,7 +10,7 @@ last_reviewed: "2026-12-17"
 
 | Requisito | Versione | Cosa succede sotto |
 |---|---|---|
-| Claude Code, il più recente controllato | **2.1.352** | La CI valida ogni manifest con questa versione. I campi di hook, manifest e agenti usati da Foundry sono stati letti dal binario l'ultima volta sulla 2.1.332; sulla 2.1.352 sono stati eseguiti i controlli elencati [più sotto](#versioni-controllate) |
+| Claude Code, il più recente controllato | **2.1.358** | La CI valida ogni manifest con la 2.1.352. I campi di hook, manifest e agenti usati da Foundry sono stati letti dal binario l'ultima volta sulla 2.1.332; sulla 2.1.352 sono stati eseguiti i controlli elencati [più sotto](#versioni-controllate) |
 | Node.js | **22 o successiva**, sul `node` che il PATH risolve | Ogni voce di hook esegue `node` dal PATH. Se non parte, ogni chiamata soggetta a gate (Bash, PowerShell, Write, Edit, NotebookEdit, `mcp__*`) è bloccata in ogni progetto, inizializzato o no; per recuperare disabilita il plugin con `/plugin`. `foundry doctor` controlla prima il runtime |
 
 Non ci sono altre dipendenze a runtime. `npm install` non è mai necessario per usare Foundry: ogni
@@ -29,7 +29,7 @@ da quel file.
 | i comandi shell che una skill inietta durante il caricamento sono controllati da guard-bash (`PreSkillShellCommand`) | **2.1.332** o successiva | tracciato nel binario | **INACTIVE**: `foundry doctor` fallisce (exit 1) | Sotto il minimo la voce è ignorata con un avviso, gli altri hook si caricano comunque e un comando shell che una skill inietta durante il caricamento viene eseguito senza alcun hook (tracciato sulla 2.1.330; le versioni precedenti non sono state tracciate) |
 | in modalità headless (`claude -p`) un gate che chiede conferma riceve un diniego | misurato su **2.1.337** | una sola misura, su quella versione | **could-not-measure**: `foundry doctor` esce con 2 | Sulla 2.1.337, in `claude -p` con modalità di permesso `default` o `dontAsk`, ogni `ask` di un hook (percorso protetto, read-before-write, connector gate) diventa un diniego. `bypassPermissions` non è stato misurato, e nemmeno alcuna versione precedente: sotto la 2.1.337 il preflight riporta could-not-measure, non inactive |
 
-Fonte: `plugins/foundry-core/data/runtime-support.json`, rivisto il 2026-12-17; ogni minimo è quello dichiarato in `AUTHORING.md`, e un test fallisce se differiscono. La versione più recente su cui è stato verificato qualcosa è la 2.1.352: su una più recente `foundry doctor` aggiunge una nota, perché un minimo non è un test di quella versione.
+Fonte: `plugins/foundry-core/data/runtime-support.json`, rivisto il 2026-12-17; ogni minimo è quello dichiarato in `AUTHORING.md`, e un test fallisce se differiscono. La versione più recente su cui è stato verificato qualcosa è la 2.1.358: su una più recente `foundry doctor` aggiunge una nota, perché un minimo non è un test di quella versione.
 <!-- /gen:floors -->
 
 ### Il preflight
@@ -114,9 +114,10 @@ Queste versioni di Claude Code sono state controllate. I minimi indicati sopra v
 | 2.1.339 | Che cosa riceve un hook: l'input di `SessionStart` e `UserPromptSubmit` non ha un campo versione; l'ambiente dell'hook contiene `AI_AGENT=claude-code_2-1-339_harness` | 2026-12-08 |
 | 2.1.352 | `claude plugin validate --strict` passa su ogni plugin e sul marketplace; lo stesso validatore accetta ogni evento elencato nel §1.5 di `AUTHORING.md` (35) e ne segnala uno inventato; i valori di `--effort`; la forma di `AI_AGENT` in uno strumento | 2026-12-17 |
 | 2.1.352, solo letto | Le pagine di documentazione citate da `AUTHORING.md` e le voci del changelog dalla 2.1.333 alla 2.1.352 che riguardano ciò che Foundry usa, trovate con una ricerca. Nulla di quanto letto lì è stato provato, se non lo dice la riga sopra. Il binario contiene bytecode compilato, quindi le tracce fatte sulla 2.1.332 non si sono potute ripetere | 2026-12-17 |
+| 2.1.358 | `claude plugin validate --strict` passa su ogni plugin e sul marketplace; le scelte di `--effort` sono invariate. È stato letto il changelog dalla 2.1.353 alla 2.1.358; nessun hook è stato eseguito | 2026-12-24 |
 
 L'intestazione di `AUTHORING.md` indica che cosa è stato tracciato sulla 2.1.332 e che cosa è stato eseguito o
-letto sulla 2.1.352; la 2.1.250 è la base precedente. Le versioni assenti da questa tabella non sono state controllate.
+letto sulla 2.1.352 e sulla 2.1.358; la 2.1.250 è la base precedente. Le versioni assenti da questa tabella non sono state controllate.
 
 Il gate `PreSkillShellCommand`, che applica `guard-bash` ai comandi che le skill iniettano mentre si
 caricano, richiede Claude Code **2.1.332 o successivo**. Sui runtime più vecchi la voce viene
@@ -160,7 +161,7 @@ sottoscrizioni.
 /help
 ```
 
-La versione è mostrata nell'intestazione. La versione più recente su cui Foundry è stato controllato è la 2.1.352. `foundry doctor` stampa la versione che ha letto e lo stato di ogni protezione su di essa (vedi [il preflight](#il-preflight)).
+La versione è mostrata nell'intestazione. La versione più recente su cui Foundry è stato controllato è la 2.1.358. `foundry doctor` stampa la versione che ha letto e lo stato di ogni protezione su di essa (vedi [il preflight](#il-preflight)).
 
 ### Node.js
 

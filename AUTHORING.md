@@ -28,6 +28,12 @@ rests on:
   bytecode, so the traces above could **not** be repeated: a statement marked "traced" or "2.1.332
   binary" has not been re-traced since, and one marked "changelog" or "docs" was read, not tested.
 
+Checked on **2026-12-24** against Claude Code **2.1.358**, a narrower round: `claude plugin validate --strict`
+passes on every plugin and on the marketplace (its only warnings come from the plugin-directory checks, which
+do not change the result), and `claude --help` lists the same `--effort` choices. The changelog entries from
+2.1.353 to 2.1.358 were read, with the model configuration page and parts of the hooks, sub-agents, skills and
+settings pages. No hook test was run on it; one `SubagentStop` observation from a real session is in §1.5.
+
 The earlier baseline was 2.1.250 on 2026-08-28. §2 (model and effort
 routing) is maintained separately. Do not author against memory of older schemas, and do
 not add a field here without confirming the loader actually reads it: a key the loader discards is
@@ -478,6 +484,24 @@ field; a `Bash` matcher on `PreToolUse` also fires for `Monitor`, but its `allow
 and `Stop` hooks receive `model` and `context_window.context_window_size` (2.1.345), and `UserPromptSubmit`
 receives `attachments` (2.1.348). Whether `prompt_id` stays the same when a `Stop` hook makes Claude
 continue is not documented: [UNVERIFIED].
+
+**Changes after 2.1.352 (changelog and docs, read 2026-12-24, not tested).**
+
+- A subagent that reports through `SubagentHandback` can be blocked by a `SubagentStop` hook (2.1.353).
+  What `last_assistant_message` holds for it is stated two ways: the 2.1.353 changelog says the report,
+  the hooks reference says the closing text only, with the report in `tool_input.message` of a
+  `PreToolUse` or `PostToolUse` hook on `SubagentHandback`. Observed on 2.1.358 (2026-12-24, one real
+  session, three reports): the hook received the report, not the closing text, and its `deny` stopped the
+  delivery of one report until the agent sent a shorter one. The changelog matches. A gate must still not
+  take an empty value as a short or clean report. In the same session `SubagentStop` also fired, with an
+  empty `agent_type`, for the summary written at each of two context compactions.
+- 2.1.354 reverted letting `SubagentStop` block structured output or read it in `last_assistant_message`;
+  the changelog points to `PreToolUse` on `StructuredOutput`.
+- An `mcp_tool` hook can block the guarded action when its server connection or session is lost (2.1.353);
+  from 2.1.354 it retries first, so it can run twice, and `onFailure` decides. Foundry ships none.
+- `disableAllHooks` in user settings now wins over a project's `.claude/settings.json`, not over
+  `settings.local.json` (changelog 2.1.353). The hooks reference still says a project `false` overrides a
+  user `true`: [UNVERIFIED].
 
 **A `Bash` result without an error is not proof that the command finished.** A command can move to the
 background: because it was started there, at its timeout, when the user or a message moves it. The result
