@@ -678,7 +678,10 @@ Applied profile "angular-spring-enterprise".
 Restart Claude Code, or run /reload-plugins, for the change to take effect.
 ```
 
-An unknown name prints `No profile "<name>".` and exits `1`.
+An unknown name prints `No profile "<name>".` and exits `1`. If `.claude/settings.json`,
+`.claude/settings.local.json` or `config.json` is not a JSON object, the command names the file, writes
+nothing and exits `1`. If it cannot tell under which name the marketplace is registered on this
+computer, it writes nothing and exits `2`.
 
 `--scale <id>` (or `--scale=<id>`) also writes `scale` into `.emberdoor/config.json` and enables the
 plugins that scale lists in `profiles/scales.json` (`sme` and `enterprise` add `emberdoor-business`).

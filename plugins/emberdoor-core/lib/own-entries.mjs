@@ -136,12 +136,16 @@ export function repointServers(existing, shipped) {
 }
 
 /**
- * `enabledPlugins` as a record with our keys under the present name and `marketplace`, the name our
- * marketplace has on this computer (marketplace.mjs); nobody else's key changes.
+ * `enabledPlugins` as a record with our plugins under their present name. The part after the `@` stays:
+ * the settings of a project are shared, and an id that is not found here works on another computer.
  */
-export function presentPluginKeys(enabled, product, marketplace) {
+export function presentPluginKeys(enabled, product) {
   const entries = Array.isArray(enabled) ? enabled.map((k) => [k, true]) : Object.entries(isObj(enabled) ? enabled : {});
-  const present = (key) => (isOwnPluginKey(key) ? `${pluginNamed(product, ownPlugin(key.slice(0, key.lastIndexOf('@'))))}@${marketplace}` : key);
+  const present = (key) => {
+    if (!isOwnPluginKey(key)) return key;
+    const [name, marketplace] = key.split('@');
+    return `${pluginNamed(product, ownPlugin(name))}@${marketplace}`;
+  };
   const own = new Set(entries.map(([k]) => k));
   const off = new Set(entries.filter(([k, on]) => on === false && isOwnPluginKey(k)).map(([k]) => present(k)));
   // A key already spelled the present way wins over the same plugin under a former name, except that
@@ -187,10 +191,10 @@ export function rewireInstructions(text, product, stateDir) {
 
 /**
  * The `merged` part and plugin names of an install record, under the present paths and names. The
- * recorded `enabledPlugins` follow only a caller that rewrites those of the settings, which gives
- * `marketplace`: for any other they still name what the settings hold.
+ * recorded `enabledPlugins` follow only a caller that rewrites those of the settings, which sets
+ * `pluginIds`: for any other they still name what the settings hold.
  */
-export function repointRecord(state, { product, locate, marketplace = null }) {
+export function repointRecord(state, { product, locate, pluginIds = false }) {
   const merged = isObj(state?.merged) ? state.merged : {};
   const key = (recorded) => {
     try {
@@ -211,7 +215,7 @@ export function repointRecord(state, { product, locate, marketplace = null }) {
         settings: {
           ...merged.settings,
           hooks: unique((merged.settings.hooks || []).map((h) => ({ ...h, key: key(h.key) }))),
-          ...(marketplace ? { enabledPlugins: Object.keys(presentPluginKeys(merged.settings.enabledPlugins || [], product, marketplace)) } : {}),
+          ...(pluginIds ? { enabledPlugins: Object.keys(presentPluginKeys(merged.settings.enabledPlugins || [], product)) } : {}),
         },
       } : {}),
       ...(merged.mcp ? { mcp: { ...merged.mcp, servers: unique((merged.mcp.servers || []).map((n) => (PRODUCT_NAMES.includes(n) ? product : n))) } } : {}),

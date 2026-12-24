@@ -5,9 +5,9 @@
  * renamed still has the former name, and there only `<plugin>@<former name>` works. Whatever writes
  * or prints a plugin id asks here. Node standard library only; reads, never writes.
  */
-import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { readObject } from './json-object.mjs';
 import { MARKETPLACE_ID, PRODUCT_NAMES, isOwnPluginKey, ownPlugin } from './names.mjs';
 import { userSettingsFile } from './renamed-rules.mjs';
 
@@ -25,15 +25,13 @@ export function pluginsHome(env = process.env, home = os.homedir()) {
 
 /** A JSON object, or null when there is no such file. Anything else is not known. */
 function readRecord(file) {
-  let text;
-  try { text = fs.readFileSync(file, 'utf8'); } catch (err) {
-    if (err.code === 'ENOENT' || err.code === 'ENOTDIR') return null;
-    throw new MarketplaceUnknown(`cannot read ${file} (${err.code})`);
-  }
-  let value;
-  try { value = JSON.parse(text.replace(/^\uFEFF/, '')); } catch { throw new MarketplaceUnknown(`${file} is not valid JSON`); }
-  if (!isObj(value)) throw new MarketplaceUnknown(`${file} is not a JSON object`);
-  return value;
+  try { return readObject(file); } catch (err) { throw new MarketplaceUnknown(err.message); }
+}
+
+/** The part of a registered source that a project may share: never a header, a path or a second address. */
+function shared({ source, repo, url, ref }) {
+  const kept = repo === undefined ? { source, url, ref } : { source, repo, ref };
+  return Object.fromEntries(Object.entries(kept).filter(([, v]) => typeof v === 'string'));
 }
 
 /** The plugin names the registered copy lists, or null when it cannot be read. */
@@ -62,9 +60,11 @@ function inUse(ids, dir) {
 }
 
 /**
- * `{ id, registered, stale, source }`. `id` is the name to write after the `@`: the registered one,
- * or the present name when ours is not registered. `stale`: the registered copy does not list
- * `plugin`, so it has to be updated first. `source` is what a project may declare for it.
+ * `{ id, names, registered, stale, source }`. `id` is the name that works on this computer: the
+ * registered one, or the present name when ours is not registered. `names` are the ones to write
+ * into a project, which other computers share: a former `id` and the present name, unless somebody
+ * else's marketplace has the present name here. `stale`: the registered copy does not list `plugin`,
+ * so it has to be updated first. `source` is what a project may declare for `id`.
  * Throws MarketplaceUnknown when the name cannot be established.
  */
 export function marketplaceInUse({ env = process.env, home = os.homedir(), plugin } = {}) {
@@ -74,24 +74,67 @@ export function marketplaceInUse({ env = process.env, home = os.homedir(), plugi
   const ours = named.filter((id) => isOurs(id, known[id]));
   if (!ours.length) {
     if (named.includes(MARKETPLACE_ID)) throw new MarketplaceUnknown(`another marketplace is registered as "${MARKETPLACE_ID}"`);
-    return { id: MARKETPLACE_ID, registered: false, stale: false, source: DEFAULT_SOURCE };
+    return { id: MARKETPLACE_ID, names: [MARKETPLACE_ID], registered: false, stale: false, source: DEFAULT_SOURCE };
   }
   const id = ours.length > 1 ? inUse(ours, dir) : ours[0];
   const names = listed(known[id]);
   // A folder of this computer means nothing to the other people of a project.
   const { source } = known[id];
   const shareable = REPO.test(String(source?.repo ?? source?.url ?? ''));
-  return { id, registered: true, stale: Boolean(plugin && names && !names.includes(plugin)), source: shareable ? source : DEFAULT_SOURCE };
+  const taken = named.includes(MARKETPLACE_ID) && !ours.includes(MARKETPLACE_ID);
+  return {
+    id,
+    names: id === MARKETPLACE_ID || taken ? [id] : [id, MARKETPLACE_ID],
+    registered: true,
+    stale: Boolean(plugin && names && !names.includes(plugin)),
+    source: shareable ? shared(source) : DEFAULT_SOURCE,
+  };
 }
 
-/** The declaration of the marketplace in a project's settings; one that is there already stays as it is. */
-export const declareMarketplace = (current, { id, source }) => ({ ...(isObj(current) ? current : {}), [id]: current?.[id] ?? { source } });
+/** A project's marketplaces with ours declared under each of its names; one that is there stays as it is. */
+export const declareMarketplace = (current, { id, names, source }) => ({
+  ...(isObj(current) ? current : {}),
+  ...Object.fromEntries(names.map((name) => [name, current?.[name] ?? { source: name === id ? source : DEFAULT_SOURCE }])),
+});
+
+/**
+ * Which `enabledPlugins` ids enabling `plugins` adds to a project, under each of `names`.
+ * `scopes` are the `enabledPlugins` of the project, the file to write first, then settings.local.json.
+ * Returns { ids, off }. `off` are the plugins somebody switched off in one of them, whatever name of
+ * the plugin or the marketplace they used: none of their ids is added. A plugin the first file has
+ * under a marketplace, by any of its names, is not added there again.
+ */
+export function pluginIdsToAdd(plugins, names, scopes) {
+  const plain = (name) => ownPlugin(name) ?? name;
+  const ours = (enabled) => (Array.isArray(enabled) ? enabled.map((k) => [k, true]) : Object.entries(isObj(enabled) ? enabled : {}))
+    .map(([key, on]) => [String(key).split('@'), on])
+    .filter(([parts]) => parts.length === 2 && PRODUCT_NAMES.includes(parts[1]))
+    .map(([[name, marketplace], on]) => ({ plugin: plain(name), marketplace, on }));
+  const switchedOff = new Set(scopes.flatMap(ours).filter((e) => e.on === false).map((e) => e.plugin));
+  const there = new Set(ours(scopes[0]).map((e) => `${e.plugin}@${e.marketplace}`));
+  return {
+    ids: plugins.filter((p) => !switchedOff.has(plain(p)))
+      .flatMap((p) => names.filter((n) => !there.has(`${plain(p)}@${n}`)).map((n) => `${p}@${n}`)),
+    off: plugins.filter((p) => switchedOff.has(plain(p))),
+  };
+}
+
+/** What a person is told about the plugins of `pluginIdsToAdd().off`. */
+export const offLines = (off) => (off.length ? [
+  `left off, because this project or you switched them off: ${off.join(', ')}`,
+  '  to turn one on, change its entry in .claude/settings.json or .claude/settings.local.json yourself',
+] : []);
 
 /** What a person is told about the name, one line each. */
-export function marketplaceLines({ id, registered, stale }) {
+export function marketplaceLines({ id, names, registered, stale }) {
   if (!registered) return [`marketplace: ${id} (not registered on this computer yet)`];
   const lines = [`marketplace: ${id} (the name it is registered under on this computer)`];
-  if (id !== MARKETPLACE_ID) lines.push(`  on a computer that registered it as ${MARKETPLACE_ID}, plugin ids ending in @${id} are not found`);
+  if (names.length > 1) {
+    lines.push(`  plugin ids are written under both names, ${names.join(' and ')}, so that the project also works where it is registered as ${MARKETPLACE_ID}`);
+    lines.push(`  the price: Claude Code registers the second marketplace here too, and where ${id} is not registered every session logs a failed install of it`);
+  } else if (id !== MARKETPLACE_ID) {
+    lines.push(`  another marketplace is registered here as ${MARKETPLACE_ID}, so no id is written under that name: where ours is registered as ${MARKETPLACE_ID}, ids ending in @${id} are not found`);
+  }
   if (stale) lines.push(`  its copy here is older than this release; first run: claude plugin marketplace update ${id}`);
   return lines;
 }

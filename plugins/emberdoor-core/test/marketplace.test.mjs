@@ -55,16 +55,53 @@ const COMMANDS = [
 const ownIds = (settings) => Object.keys(settings.enabledPlugins).filter((k) => PRODUCT_NAMES.some((n) => k.startsWith(`${n}-`)));
 
 for (const [name, apply] of COMMANDS) describe(`${name} and the name of the marketplace`, () => {
-  test('registered under the former name: ids and marketplace use it, and the output says so', () => {
+  test('registered under the former name: ids and marketplaces under both names, and the output gives the price', () => {
     const dir = project();
-    const r = apply(dir, envOf(homeWith({ [OLD]: github(`fedcal/${OLD}`) })));
+    const env = envOf(homeWith({ [OLD]: github(`fedcal/${OLD}`) }));
+    const r = apply(dir, env);
     assert.equal(r.status, 0, r.all);
     const settings = settingsOf(dir);
-    assert.ok(settings.enabledPlugins[`${CORE}@${OLD}`]);
-    assert.deepEqual(ownIds(settings).filter((k) => !k.endsWith(`@${OLD}`)), []);
-    assert.deepEqual(settings.extraKnownMarketplaces, { [OLD]: github(`fedcal/${OLD}`) });
+    const under = (id) => ownIds(settings).filter((k) => k.endsWith(`@${id}`)).map((k) => k.split('@')[0]).sort();
+    assert.ok(under(OLD).includes(CORE));
+    assert.deepEqual(under(NOW), under(OLD));
+    assert.equal(ownIds(settings).length, 2 * under(OLD).length);
+    assert.deepEqual(settings.extraKnownMarketplaces, { [OLD]: github(`fedcal/${OLD}`), [NOW]: github(`fedcal/${NOW}`) });
     assert.match(r.stdout, new RegExp(`marketplace: +${OLD} \\(the name it is registered under`));
-    assert.ok(!r.stdout.includes(`${CORE}@${NOW}`), r.stdout);
+    assert.match(r.stdout, new RegExp(`written under both names, ${OLD} and ${NOW}`));
+    assert.match(r.stdout, /the price: .*second marketplace.*failed install/);
+    const before = settings;
+    assert.equal(apply(dir, env).status, 0);
+    assert.deepEqual(settingsOf(dir), before, 'a second run adds nothing');
+  });
+  test('the ids other people of the project use stay, and what is switched off stays off under every name', () => {
+    const [ops, legal] = [`${NOW}-ops`, `${NOW}-legal`];
+    // startup-mvp wants economics: switched off under one name, it is added under none.
+    const economics = `${NOW}-economics`;
+    for (const off of [`${economics}@${NOW}`, `${economics}@${OLD}`, `${OLD}-economics@${OLD}`]) {
+      const dir = project({ enabledPlugins: { [`${CORE}@${NOW}`]: true, [`${legal}@${NOW}`]: true, [`${ops}@${NOW}`]: false, [off]: false } });
+      const r = apply(dir, envOf(homeWith({ [OLD]: github(`fedcal/${OLD}`) })));
+      assert.equal(r.status, 0, r.all);
+      const { enabledPlugins } = settingsOf(dir);
+      assert.deepEqual([`${CORE}@${NOW}`, `${CORE}@${OLD}`, `${legal}@${NOW}`, `${ops}@${NOW}`].map((k) => enabledPlugins[k]), [true, true, true, false]);
+      const values = Object.entries(enabledPlugins).filter(([k]) => k.includes('-economics@')).map(([, on]) => on);
+      assert.deepEqual(values, [false], off);
+      assert.match(r.stdout, /left off.*economics/);
+    }
+  });
+  test('switched off for this person only, in settings.local.json: not turned on under the other name', () => {
+    const dir = project();
+    put(path.join(dir, '.claude', 'settings.local.json'), { enabledPlugins: { [`${NOW}-economics@${NOW}`]: false } });
+    const r = apply(dir, envOf(homeWith({ [OLD]: github(`fedcal/${OLD}`) })));
+    assert.equal(r.status, 0, r.all);
+    assert.deepEqual(ownIds(settingsOf(dir)).filter((k) => k.includes('-economics@')), []);
+    assert.match(r.stdout, /left off.*economics/);
+  });
+  test('the present name taken by somebody else here: no id points at theirs', () => {
+    const dir = project();
+    const r = apply(dir, envOf(homeWith({ [OLD]: github(`fedcal/${OLD}`), [NOW]: folder('forge') })));
+    assert.equal(r.status, 0, r.all);
+    assert.deepEqual(ownIds(settingsOf(dir)).filter((k) => !k.endsWith(`@${OLD}`)), []);
+    assert.deepEqual(Object.keys(settingsOf(dir).extraKnownMarketplaces), [OLD]);
   });
   test('registered under the present name, or not at all: the present name', () => {
     for (const known of [{ [NOW]: github(`fedcal/${NOW}`) }, { other: github('a/b') }, undefined]) {
@@ -91,7 +128,7 @@ for (const [name, apply] of COMMANDS) describe(`${name} and the name of the mark
     const r = apply(dir, envOf(homeWith({ [OLD]: github(`fedcal/${OLD}`) })));
     assert.equal(r.status, 0, r.all);
     const settings = settingsOf(dir);
-    assert.deepEqual(settings.extraKnownMarketplaces, mine);
+    assert.deepEqual(settings.extraKnownMarketplaces, { ...mine, [NOW]: github(`fedcal/${NOW}`) });
     assert.deepEqual([settings.enabledPlugins['x@theirs'], settings.enabledPlugins['y@theirs']], [true, false]);
     assert.ok(settings.permissions.deny.includes('Bash(rm:*)'));
     assert.deepEqual(settings.permissions.allow ?? [], []);
@@ -109,7 +146,95 @@ describe('emberdoor profile keeps entries of ours it did not write', () => {
   });
 });
 
+describe('a file of the project that is not a readable JSON object', () => {
+  const INSTALL = path.join(REPO, 'scripts', 'install.mjs');
+  const tree = (dir) => fs.readdirSync(dir, { recursive: true }).map(String).filter((f) => !f.startsWith('.git')).sort();
+  const STATE = `.${NOW}`;
+  const LOCAL = path.join('.claude', 'settings.local.json');
+  const files = [path.join('.claude', 'settings.json'), LOCAL, path.join(STATE, 'config.json'), '.mcp.json'];
+  // Local mode writes no plugin id: for an unreadable settings.local.json see own-entries.test.mjs.
+  for (const file of files) for (const mode of file === LOCAL ? ['marketplace'] : ['marketplace', 'local']) {
+    test(`the installer in ${mode} mode stops before the first write: ${file}`, () => {
+      for (const text of ['{ "permissions": { "deny": ["Bash(rm:*)"] }, "hooks": {}, }', '[]', 'null', '']) {
+        const dir = project();
+        put(path.join(dir, file), text);
+        const before = tree(dir);
+        const r = start([INSTALL, '--target', dir, '--mode', mode, '--profile', 'startup-mvp'], dir, envOf(homeWith()));
+        assert.equal(r.status, 2, r.all);
+        assert.ok(r.stderr.includes(path.join(dir, file)), r.stderr);
+        assert.match(r.stderr, /Nothing was written/);
+        assert.equal(fs.readFileSync(path.join(dir, file), 'utf8'), text);
+        assert.deepEqual(tree(dir), before);
+      }
+    });
+  }
+  test('a file it may not read stops it too', { skip: process.platform === 'win32' || process.getuid?.() === 0 }, () => {
+    const dir = project({ mine: 1 });
+    const file = path.join(dir, '.claude', 'settings.json');
+    fs.chmodSync(file, 0o000);
+    const r = start([INSTALL, '--target', dir], dir, envOf(homeWith()));
+    fs.chmodSync(file, 0o644);
+    assert.equal(r.status, 2, r.all);
+    assert.deepEqual(read(file), { mine: 1 });
+  });
+  test('a byte order mark is not a mistake: the file is merged', () => {
+    const dir = project('\uFEFF{ "mine": 1 }');
+    assert.equal(start([INSTALL, '--target', dir], dir, envOf(homeWith())).status, 0);
+    assert.equal(settingsOf(dir).mine, 1);
+  });
+  test('emberdoor profile stops for each file it would write or has to ask', () => {
+    for (const file of files.slice(0, 3)) {
+      const dir = project();
+      put(path.join(dir, file), '{ "mine": 1, }');
+      const before = tree(dir);
+      const r = COMMANDS[0][1](dir, envOf(homeWith()));
+      assert.equal(r.status, 1, r.all);
+      assert.ok(r.stderr.includes(path.join(dir, file)), r.stderr);
+      assert.equal(fs.readFileSync(path.join(dir, file), 'utf8'), '{ "mine": 1, }');
+      assert.deepEqual(tree(dir), before);
+    }
+  });
+});
+
 describe('the installer', () => {
+  const INSTALL = path.join(REPO, 'scripts', 'install.mjs');
+  const uninstall = (dir, env) => {
+    put(path.join(dir, `.${NOW}`, 'config.json'), { enforcement: 'off' });
+    const r = start([path.join(HERE, '..', 'bin', 'emberdoor.mjs'), 'uninstall', '--apply'], dir, env);
+    assert.equal(r.status, 0, r.all);
+  };
+  test('ids of a former plugin name are brought up to date and keep their marketplace; uninstall leaves what was there', () => {
+    const theirs = { [`${CORE}@${NOW}`]: true, [`${NOW}-legal@${NOW}`]: true, [`${NOW}-ops@${NOW}`]: false };
+    const dir = project({ enabledPlugins: { ...theirs, [`${OLD}-dev@${OLD}`]: true, [`${OLD}-pmo@${OLD}`]: false, [`${NOW}-pmo@${OLD}`]: true } });
+    const env = envOf(homeWith({ [OLD]: github(`fedcal/${OLD}`) }));
+    for (const _ of [1, 2]) assert.equal(start([INSTALL, '--target', dir, '--plugins', CORE], dir, env).status, 0);
+    const kept = { ...theirs, [`${NOW}-dev@${OLD}`]: true, [`${NOW}-pmo@${OLD}`]: false };
+    assert.deepEqual(settingsOf(dir).enabledPlugins, { ...kept, [`${CORE}@${OLD}`]: true });
+    uninstall(dir, env);
+    assert.deepEqual(settingsOf(dir).enabledPlugins, kept);
+  });
+  test('a plugin that is switched off is not printed as one to install, and uninstall keeps the switch', () => {
+    const off = { [`${NOW}-dev@${NOW}`]: false };
+    const dir = project({ enabledPlugins: off });
+    const env = envOf(homeWith({ [OLD]: github(`fedcal/${OLD}`) }));
+    const r = start([INSTALL, '--target', dir, '--plugins', `${CORE},${NOW}-dev`], dir, env);
+    assert.equal(r.status, 0, r.all);
+    assert.ok(!r.stdout.includes(`/plugin install ${NOW}-dev`), r.stdout);
+    uninstall(dir, env);
+    assert.deepEqual(settingsOf(dir).enabledPlugins, off);
+  });
+  test('uninstall follows an id that Claude Code renamed after the install, in the same marketplace only', () => {
+    const dir = project();
+    const env = envOf(homeWith({ [OLD]: github(`fedcal/${OLD}`) }));
+    assert.equal(start([INSTALL, '--target', dir, '--plugins', CORE], dir, env).status, 0);
+    const record = path.join(dir, `.${NOW}`, 'install-state.json');
+    const state = read(record);
+    state.merged.settings.enabledPlugins = [`${OLD}-core@${OLD}`];
+    put(record, state);
+    put(path.join(dir, '.claude', 'settings.json'), { enabledPlugins: { [`${CORE}@${OLD}`]: true, [`${CORE}@${NOW}`]: true, 'x@y': true } });
+    uninstall(dir, env);
+    assert.deepEqual(settingsOf(dir).enabledPlugins, { [`${CORE}@${NOW}`]: true, 'x@y': true });
+  });
   test('prints commands that work: an update for a registered marketplace, an add for none', () => {
     const run = (known) => COMMANDS[1][1](project(), envOf(homeWith(known))).stdout;
     const old = run({ [OLD]: github(`fedcal/${OLD}`) });
@@ -154,6 +279,15 @@ describe('marketplaceInUse', () => {
     assert.throws(() => at({ [OLD]: github('someone/fork') }), MarketplaceUnknown);
     assert.throws(() => at({ [NOW]: folder('forge') }), MarketplaceUnknown);
   });
+  test('only what a project may share is copied from the registered source', () => {
+    const extra = { headers: { Authorization: 'x' }, path: '/mine', autoUpdate: true };
+    const source = (s) => at({ [OLD]: { source: { ...s, ...extra } } }).source;
+    const repo = `fedcal/${OLD}`;
+    assert.deepEqual(source({ source: 'github', repo, ref: 'v1' }), { source: 'github', repo, ref: 'v1' });
+    assert.deepEqual(source({ source: 'github', repo, url: 'https://x:y@example.test/' }), { source: 'github', repo });
+    const url = `https://github.com/${repo}.git`;
+    assert.deepEqual(source({ source: 'git', url, ref: { a: 1 } }), { source: 'git', url });
+  });
   test('a repository whose name only starts like ours is not ours by its address', () => {
     for (const repo of [`fedcal/${NOW}-x`, `evil/fedcal/${NOW}`]) assert.throws(() => at({ [NOW]: github(repo) }), MarketplaceUnknown, repo);
   });
@@ -172,4 +306,10 @@ describe('marketplaceInUse', () => {
     assert.equal(marketplaceInUse({ env: { CLAUDE_CONFIG_DIR: claude }, home: tmp() }).id, OLD);
     assert.equal(marketplaceInUse({ env: { CLAUDE_CODE_PLUGIN_CACHE_DIR: path.join(claude, 'plugins') }, home: tmp() }).id, OLD);
   });
+});
+
+test('the setup skill writes no plugin id by hand', () => {
+  const text = fs.readFileSync(path.join(HERE, '..', 'skills', `${NOW}-init`, 'SKILL.md'), 'utf8');
+  assert.doesNotMatch(text, new RegExp(`@(?:${PRODUCT_NAMES.join('|')})\\b|"extraKnownMarketplaces"|"enabledPlugins"`));
+  assert.match(text, /profile <name>/);
 });
