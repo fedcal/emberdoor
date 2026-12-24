@@ -49,6 +49,20 @@ Generated from the pages under [Gates](/foundry/en/reference/gates/). A rule wit
 
 <!-- gen:gates:end -->
 
+## What the completion gate refuses
+
+By default `verify-before-claiming` refuses little. It reads every claim, writes `verified` only on proof, and warns you about the rest; it refuses only a stop that the gate of 0.3.4 refused: one of a short list of English phrases, such as "all tests pass" or "ready to merge", in the main session, with no check behind it. So a false claim in another language, in other words or by a subagent ends as `not-verified` with a warning, and the turn is allowed to end.
+
+The reason is a measurement. On 2026-12-24 the rule was replayed on 628 stops recorded on one machine, in the sessions that built Foundry. The new rule, which refuses a message that says tests, a build or checks passed when the record contradicts it or holds nothing, refused 6 of them. All 6 were read: 1 was right and 5 were not, for instance a sentence that described a plan or a design. The bar set beforehand was 8 right in 10. Six cases from one project say little about yours, but they are not enough to stop your work. At the default the same stops gave 0 refusals and 164 warnings; the warnings were not judged one by one.
+
+`verify.refuse` in `.foundry/config.json` asks for more:
+
+| Value | What is refused | Refused of the 628 |
+|---|---|---|
+| `"phrases"` (default) | what the gate of 0.3.4 refused | 0 |
+| `"claims"` | also a message that says tests, a build or checks passed, when the record contradicts it or holds nothing; subagents included | 6 |
+| `"edits"` | also a turn that edited code and started no check after it, whatever the message says | 20 |
+
 ## What the completion gate does not prove
 
 `verify-before-claiming` (`hooks/stop-verify.mjs`) proves one thing: for each kind of claim, a command of the kind it needs ran in the checkout that was edited, after the last edit of the turn, finished, and passed: exit code 0, or the complete summary of a known runner that no other command of the line may have printed. In doubt it says `not-verified`. The [gate page](/foundry/en/reference/gates/verify-before-claiming/) states the rule. It does not prove:

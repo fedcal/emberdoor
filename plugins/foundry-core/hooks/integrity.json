@@ -13,7 +13,7 @@
     "hooks/receipt-relay.mjs": "4f3a97a3b4bb880fbe91c8d1a0f2cd20c5a634b40dbb1187eb4f2d0101effaae",
     "hooks/session-end.mjs": "6a56458f015c0e3f469c8a22dc7e69ffc44be822e634f7dee41f5c6bec072ecc",
     "hooks/session-start.mjs": "8c80c15fd3998cdfed0241267f7ab97e2b6f5b08fadf48c165c59aba4d7d0795",
-    "hooks/stop-verify.mjs": "53ec6d3d3aca6a62313f505b7f28c2a5774c9993554f567b9d64949e41c6381d",
+    "hooks/stop-verify.mjs": "9d68d174c925a65079ce5578fa12e89a6bdefc961a0aef9ed1f4e453ecde4162",
     "hooks/strike-check.mjs": "2f47124f86b19c23f5cc5927deecd3c567dcd3196387cc5a449cb0f4f57217a1",
     "hooks/subagent-firewall.mjs": "a04d4738103c44b1f63e2f02b5bd68f0ccdc5f85b7bc1ef6da38932217c2e5f1",
     "hooks/track-read.mjs": "7327b907114e42e813f2ba30a3c47748a66c6abb90eb71da35d60dee3d08c6b1",

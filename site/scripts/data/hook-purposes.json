@@ -40,8 +40,8 @@
     "it": "Verifica che un agente pilota chiuda la risposta con una riga `STRIKE:`; non fa nulla con `lateralStrike: \"off\"`."
   },
   "stop-verify.mjs": {
-    "en": "Denies a completion claim that no verification receipt backs: the hook rebuilds the receipt from the transcript and git, and a command of the claimed kind must have exited 0 after the last edit. Runs on `Stop` and `SubagentStop`.",
-    "it": "Nega una dichiarazione di completamento che nessuna ricevuta di verifica sostiene: l'hook ricostruisce la ricevuta dal transcript e da git, e un comando del tipo dichiarato deve essere terminato con 0 dopo l'ultima modifica. Gira su `Stop` e `SubagentStop`."
+    "en": "Checks a completion claim against a receipt that the hook rebuilds from the transcript and git: a command of the claimed kind must have passed after the last edit. A claim nothing backs ends as `not-verified` with a warning, or is refused: by default only what the gate of 0.3.4 refused, and more with `verify.refuse`. Runs on `Stop` and `SubagentStop`.",
+    "it": "Confronta una dichiarazione di completamento con una ricevuta che l'hook ricostruisce dal transcript e da git: un comando del tipo dichiarato deve essere riuscito dopo l'ultima modifica. Una dichiarazione che nulla sostiene finisce come `not-verified` con un avviso, oppure è rifiutata: per impostazione predefinita solo ciò che rifiutava il gate della 0.3.4, e di più con `verify.refuse`. Gira su `Stop` e `SubagentStop`."
   },
   "receipt-relay.mjs": {
     "en": "Tells the parent, once, when a subagent returned without a `verified` receipt, and why; never blocks.",

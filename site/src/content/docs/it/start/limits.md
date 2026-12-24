@@ -51,6 +51,20 @@ Generata dalle pagine sotto [Gate](/foundry/it/reference/gates/). Una regola con
 
 <!-- gen:gates:end -->
 
+## Che cosa rifiuta il gate di completamento
+
+Per impostazione predefinita `verify-before-claiming` rifiuta poco. Legge ogni dichiarazione, scrive `verified` solo davanti a una prova e per il resto ti avvisa; rifiuta soltanto uno stop che il gate della 0.3.4 rifiutava: una frase di un breve elenco in inglese, come "all tests pass" o "ready to merge", nella sessione principale, senza alcun controllo a sostegno. Quindi una dichiarazione falsa in un'altra lingua, con altre parole o fatta da un subagente finisce come `not-verified` con un avviso, e il turno può chiudersi.
+
+Il motivo è una misura. Il 2026-12-24 la regola è stata rieseguita su 628 stop registrati su una sola macchina, nelle sessioni che hanno costruito Foundry. La regola nuova, che rifiuta un messaggio che dice che test, build o controlli sono passati quando la registrazione lo contraddice o non contiene nulla, ne ha rifiutati 6. Sono stati letti tutti e 6: 1 era giusto e 5 no, per esempio una frase che descriveva un piano o un progetto. La soglia fissata prima era 8 giusti su 10. Sei casi di un solo progetto dicono poco sul tuo, ma non bastano per fermare il tuo lavoro. Con il valore predefinito gli stessi stop hanno dato 0 rifiuti e 164 avvisi; gli avvisi non sono stati giudicati uno per uno.
+
+`verify.refuse` in `.foundry/config.json` chiede di più:
+
+| Valore | Che cosa viene rifiutato | Rifiutati dei 628 |
+|---|---|---|
+| `"phrases"` (predefinito) | ciò che rifiutava il gate della 0.3.4 | 0 |
+| `"claims"` | anche un messaggio che dice che test, build o controlli sono passati, quando la registrazione lo contraddice o non contiene nulla; subagenti compresi | 6 |
+| `"edits"` | anche un turno che ha modificato codice e non ha avviato alcun controllo dopo, qualunque cosa dica il messaggio | 20 |
+
 ## Che cosa il gate di completamento non dimostra
 
 `verify-before-claiming` (`hooks/stop-verify.mjs`) dimostra una cosa sola: per ogni tipo di dichiarazione, un comando del tipo richiesto è stato eseguito nel checkout modificato, dopo l'ultima modifica del turno, è terminato ed è riuscito: codice di uscita 0, oppure il riepilogo completo di un runner noto che nessun altro comando della riga può aver stampato. Nel dubbio dice `not-verified`. La [pagina del gate](/foundry/it/reference/gates/verify-before-claiming/) riporta la regola. Non dimostra:

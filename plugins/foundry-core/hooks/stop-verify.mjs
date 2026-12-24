@@ -5,7 +5,9 @@
  * The receipt is rebuilt here, from the transcript and git (lib/receipt-build.mjs): which
  * verification commands ran in this turn, how each ended, and whether it ran after the last
  * edit. The agent cannot assert a command it did not run. A claim with no receipt in state
- * `verified` is blocked, and the reason says what is missing and which command would supply it.
+ * `verified` ends with a warning to the person, or is refused where `verify.refuse` says so
+ * (lib/refusal-rule.mjs) and where the gate of 0.3.4 refused it; the reason says what is missing
+ * and which command would supply it.
  * On SubagentStop the receipt is kept so that hooks/receipt-relay.mjs can tell the parent.
  *
  * `"verify": { "gate": "phrase" }` selects the phrase-matching gate this one replaced
