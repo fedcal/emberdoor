@@ -1,6 +1,6 @@
 ---
 title: Accorgersi di un registro alterato
-description: Concatenare azioni, approvazioni e ricevute con emberdoor records, vedere dove la catena si rompe, tenere un'ancora esterna e sapere cosa non dimostra.
+description: Concatenare azioni, decisioni e approvazioni con emberdoor records, vedere dove la catena si rompe, tenere un'ancora esterna e sapere cosa non dimostra.
 sidebar:
   order: 6
 last_reviewed: "2026-12-24"
@@ -19,20 +19,22 @@ emberdoor records seal      # concatena tutto ciò che non è ancora coperto
 emberdoor records check     # confronta i registri con la catena
 ```
 
-Un record è coperto dal momento in cui lo sigilli. Nulla viene sigillato da solo: esegui `seal` dopo
-il lavoro che vuoi conservare, per esempio prima di un commit.
+Un record è coperto dal momento in cui lo sigilli. Nulla viene sigillato da solo. In modo predefinito
+`seal` sigilla solo i record che git traccia: prima `git add`, poi `seal`, poi il commit insieme alla catena.
+Dice quanti ne ha lasciati fuori e perché. Un file che git non traccia, come una ricevuta di completamento,
+viene sigillato solo se lo indichi con `--include <file>`; una volta nella catena resta coperto.
 
 | Record | Come viene concatenato |
 |---|---|
 | `.emberdoor/audit/actions.jsonl`, `.emberdoor/decisions.jsonl` | un anello per ogni riga completa |
-| `.emberdoor/approvals.json`, ricevute in `.emberdoor/scratch/receipts/` | un anello per l'intero file, se il file esiste |
+| `.emberdoor/approvals.json`, ricevute in `.emberdoor/scratch/receipts/` | un anello per l'intero file, se il file esiste; git ignora le ricevute, quindi vanno indicate |
 | Qualsiasi altro file indicato con `--include <file>` | per riga se finisce in `.jsonl`, altrimenti intero; una volta sigillato viene controllato senza indicarlo di nuovo |
 
 | Uscita | Significato |
 |---|---|
 | 0 | ogni anello tiene e ogni record sigillato è com'era |
 | 1 | qualcosa non tiene; la riga `BREAKS` indica il primo anello, il file e la riga |
-| 2 | non è stato possibile misurare: nessuna catena, qualcosa che non si è potuto leggere, una catena in una seconda cartella di stato, un argomento errato. Possono comparire anche righe `BREAKS` |
+| 2 | non è stato possibile misurare: nessuna catena, qualcosa che non si è potuto leggere, un file sigillato che non è su questo computer, nessuna risposta da git, una catena in una seconda cartella di stato, un argomento errato. Possono comparire anche righe `BREAKS` |
 
 Un collegamento o una cartella dove dovrebbe esserci un record non viene mai ignorato: è `BREAKS` se il
 percorso era sigillato e `UNREAD` se non lo era. Un record che non si ha il permesso di leggere è `UNREAD`. Un progetto ha una sola catena. Se un'altra
@@ -57,15 +59,21 @@ L'impronta precedente resta nella catena. Una **riga** di un registro alterata o
 accettata in questo modo. Se ne trovi una, scopri cosa è successo; per ricominciare devi spostare tu il
 file della catena, e un'ancora che hai conservato mostrerà che l'hai fatto.
 
-## Dove funziona il controllo
+## In una copia del progetto
 
-Il controllo confronta la catena con i record stessi, quindi funziona solo dove si trovano i record. In una
-copia del progetto che ha la catena ma non un record sigillato, per esempio un clone, il record risulta
-sparito e `check` risponde 1. Controlla sulla macchina che conserva i record, oppure fai il commit del
-registro delle azioni e delle approvazioni insieme alla catena: prima leggi il registro, contiene comandi e
-può contenere segreti. Le ricevute stanno in `.emberdoor/scratch/`, che `init` tiene fuori da git: quando
-una ricevuta è sigillata, controlla su quella macchina. Non eseguire `seal --accept-changed` in una copia:
-può registrare i file mancanti come rimossi.
+Il controllo confronta la catena con i record stessi. Un clone contiene i record che git traccia, quindi fai
+il commit del registro delle azioni e delle approvazioni insieme alla catena: prima leggi il registro,
+contiene comandi e può contenere segreti. Un record tracciato che manca è segnalato come sparito, e `check`
+risponde 1.
+
+Un file sigillato che manca ed è ignorato da git, come una ricevuta che qualcuno ha indicato, nella copia non
+è mai arrivato: `check` scrive `not on this computer` e risponde 2. `seal` aggiunge comunque ciò che c'è. Non
+c'è modo di accettare un file così come rimosso, quindi una catena che ne contiene uno risponde 2 ovunque il
+file manchi, anche sul tuo computer se lo cancelli. Un file indicato da te che git non traccia e non ignora
+in una copia risulta sparito: fanne il commit, oppure non indicarlo.
+
+Per rispondere a queste due domande `check` e `seal` interrogano git. Dove git non può rispondere, come in una
+cartella che non è un repository, rispondono 2; `seal` prende comunque i file che indichi.
 
 ## Tenere un'ancora all'esterno
 
@@ -83,7 +91,7 @@ emberdoor records anchor                       # stampa <numero anello>:<hash>
 emberdoor records check --anchor 12:9f2c...    # la riga che hai conservato
 ```
 
-Oppure fai il commit della catena e confrontala con un commit. Git viene letto solo se lo chiedi:
+Oppure fai il commit della catena e confrontala con un commit:
 
 ```bash
 git add .emberdoor/audit/chain.jsonl && git commit -m "record anchor"

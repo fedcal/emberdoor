@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { createPublicKey, generateKeyPairSync, sign } from 'node:crypto';
+import { createPublicKey, createHash, generateKeyPairSync, sign } from 'node:crypto';
 import { spawnSync, execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { verifyBytes, checkSignature, signedBytes } from '../lib/record-signature.mjs';
@@ -47,8 +47,16 @@ function run(dir, ...args) {
   return { code: r.status, out: `${r.stdout}${r.stderr}` };
 }
 const ledger = (...ns) => ns.map((n) => `${row(n)}\n`).join('');
+const gitEnv = () => Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^GIT_/.test(k)));
+const git = (dir, ...args) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'core.hooksPath=/dev/null', ...args], { cwd: dir, env: gitEnv(), encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+/** Make `dir` a repository that tracks everything in it now, ignored names included. */
+function track(dir) {
+  git(dir, 'init', '-q');
+  git(dir, 'add', '-A', '-f');
+}
 function sealed(t, files = { [LEDGER]: ledger(1, 2, 3) }) {
   const dir = project(t, files);
+  track(dir);
   const r = run(dir, 'seal');
   assert.equal(r.code, 0, r.out);
   return dir;
@@ -146,6 +154,7 @@ test('approvals and receipts: a change is reported as a change, and is accepted 
 
 test('a named file is chained; a named file that is missing or outside the project is not passed over', (t) => {
   const dir = project(t, { 'evidence/review.json': '{"ok":true}\n' });
+  track(dir);
   assert.equal(run(dir, 'seal', '--include', 'evidence/review.json').code, 0);
   write(dir, 'evidence/review.json', '{"ok":false}\n');
   assert.equal(run(dir, 'check').code, 1, 'a sealed file is checked without being named again');
@@ -195,12 +204,9 @@ test('record and chain both rewritten pass without an anchor and fail with one',
 
 test('the chain committed in git is an anchor, only when asked', (t) => {
   const dir = sealed(t);
-  const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^GIT_/.test(k)));
-  const git = (...args) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'core.hooksPath=/dev/null', ...args], { cwd: dir, env, stdio: 'ignore' });
-  git('init', '-q');
-  git('add', '-f', CHAIN);
-  git('commit', '-qm', 'anchor');
-  const kept = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: dir, env, encoding: 'utf8' }).trim();
+  git(dir, 'add', '-f', CHAIN);
+  git(dir, 'commit', '-qm', 'anchor');
+  const kept = git(dir, 'rev-parse', 'HEAD').trim();
   fs.appendFileSync(path.join(dir, LEDGER), `${row(4)}\n`);
   assert.equal(run(dir, 'seal').code, 0);
   assert.equal(run(dir, 'check', '--anchor-commit', 'HEAD').code, 0, 'a longer chain still starts with the committed one');
@@ -209,8 +215,8 @@ test('the chain committed in git is an anchor, only when asked', (t) => {
   run(dir, 'seal');
   const r = run(dir, 'check', '--anchor-commit', 'HEAD');
   assert.equal(r.code, 1, r.out);
-  git('add', '-f', CHAIN);
-  git('commit', '-qm', 'rewritten on top, no history changed');
+  git(dir, 'add', '-f', CHAIN);
+  git(dir, 'commit', '-qm', 'rewritten on top, no history changed');
   assert.equal(run(dir, 'check', '--anchor-commit', 'HEAD').code, 0, 'HEAD follows whoever commits');
   assert.equal(run(dir, 'check', '--anchor-commit', kept).code, 1, 'the id kept elsewhere does not');
   assert.equal(run(dir, 'check', '--anchor-commit', 'no-such-rev').code, 2);
@@ -275,11 +281,13 @@ test('the state folder is found under every name, and with several of them every
     const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'records-')));
     t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
     write(dir, `${name}/audit/actions.jsonl`, ledger(1, 2));
+    track(dir);
     assert.equal(run(dir, 'seal').code, 0, name);
     assert.equal(fs.existsSync(path.join(dir, name, 'audit', 'chain.jsonl')), true, name);
     assert.match(run(dir, 'check').out, /2 links; as sealed: 2 rows/, name);
   }
   const both = project(t, Object.fromEntries(dirs.map((name, i) => [`${name}/audit/actions.jsonl`, ledger(i + 1)])));
+  track(both);
   assert.equal(run(both, 'seal').code, 0);
   assert.match(run(both, 'check').out, new RegExp(`${dirs.length} links; as sealed: ${dirs.length} rows`));
 });
@@ -359,6 +367,7 @@ test('a chain in a second state folder stops the check and the seal, and is name
   const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'records-')));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   write(dir, '.foundry/audit/actions.jsonl', ledger(1, 2, 3));
+  track(dir);
   assert.equal(run(dir, 'seal').code, 0);
   write(dir, '.foundry/audit/actions.jsonl', ledger(1, 9, 3));
   write(dir, '.emberdoor/config.json', '{}\n');
@@ -410,13 +419,13 @@ test('an anchor or a signature says nothing about later links, and the output sa
 const PAGES = {
   en: {
     later: [/links after the anchored or signed one can still be cut or rewritten/i, /new anchor after each seal/i],
-    copy: [/works only where the records are/i, /receipts/i],
+    copy: [/seals only the records that git tracks/i, /not on this computer/i, /--include/],
     moving: [/a branch name or `HEAD` follows whoever can commit/i],
     agent: [/the agent whose actions are recorded/i],
   },
   it: {
     later: [/gli anelli successivi a quello ancorato o firmato si possono ancora tagliare o riscrivere/i, /nuova ancora dopo ogni sigillo/i],
-    copy: [/funziona solo dove si trovano i record/i, /ricevute/i],
+    copy: [/sigilla solo i record che git traccia/i, /not on this computer/i, /--include/],
     moving: [/un nome di ramo o `HEAD` segue chiunque possa fare commit/i],
     agent: [/l'agente di cui si registrano le azioni/i],
   },
@@ -427,5 +436,135 @@ for (const [lang, claims] of Object.entries(PAGES)) {
     const text = fs.readFileSync(file, 'utf8').replace(/\s+/g, ' ');
     for (const claim of Object.values(claims).flat()) assert.match(text, claim);
     assert.doesNotMatch(text, /--anchor-commit (HEAD|main)\b/);
+    assert.doesNotMatch(text, /once a receipt is sealed|quando una ricevuta è sigillata|Git is read only when you ask|Git viene letto solo se lo chiedi/i);
   });
 }
+
+// ---- By default only what git tracks is sealed ------------------------------------------------------
+
+const IGNORE = '.emberdoor/scratch/\n';
+/** A project as `init` leaves it, records added to git. */
+function initialised(t, files) {
+  const dir = project(t, { '.gitignore': IGNORE, ...files });
+  git(dir, 'init', '-q');
+  git(dir, 'add', '-A');
+  return dir;
+}
+const clone = (t, dir) => {
+  git(dir, 'add', '-A');
+  git(dir, 'commit', '-qm', 'records');
+  const into = path.join(project(t), 'clone');
+  git(dir, 'clone', '-q', dir, into);
+  return into;
+};
+
+test('seal takes what git tracks, says what it left out and why, and takes an ignored file only when named', (t) => {
+  const dir = initialised(t, { [LEDGER]: ledger(1, 2), [RECEIPT]: '{}\n' });
+  write(dir, APPROVALS, '{}\n'); // present, not yet added
+  const r = run(dir, 'seal');
+  assert.equal(r.code, 0, r.out);
+  assert.match(r.out, /Sealed 2 new links/);
+  assert.match(r.out, /Left out 2 records that git does not track: 1 ignored by git, 1 not added to git yet/);
+  assert.doesNotMatch(read(dir, CHAIN), /receipts|approvals/);
+  const named = run(dir, 'seal', '--include', RECEIPT);
+  assert.equal(named.code, 0, named.out);
+  assert.match(named.out, /Sealed 1 new link; 3 links/);
+  const own = '.emberdoor/scratch/own.jsonl';
+  write(dir, own, `${row(1)}\n`);
+  assert.equal(run(dir, 'seal', '--include', own).code, 0);
+  fs.appendFileSync(path.join(dir, own), `${row(2)}\n`);
+  assert.match(run(dir, 'seal').out, /Sealed 1 new link; 5 links/, 'once in the chain it stays covered');
+  write(dir, 'note.json', '{}\n');
+  assert.equal(run(dir, 'seal', '--include', 'note.json').code, 0);
+  fs.rmSync(path.join(dir, 'note.json'));
+  assert.equal(run(dir, 'check').code, 1, 'neither tracked nor ignored, and absent: gone');
+});
+
+test('with nothing tracked, nothing is sealed or created, and the reason is given', (t) => {
+  const dir = initialised(t, { [RECEIPT]: '{}\n' });
+  const r = run(dir, 'seal');
+  assert.equal(r.code, 2, r.out);
+  assert.match(r.out, /Left out 1 record that git does not track: 1 ignored by git/);
+  assert.equal(fs.existsSync(path.join(dir, '.emberdoor', 'audit')), false);
+});
+
+test('a copy of the project passes on what it holds, and says which sealed files are not on this computer', (t) => {
+  const dir = initialised(t, { [LEDGER]: ledger(1, 2), [APPROVALS]: '{}\n', [RECEIPT]: '{}\n' });
+  assert.equal(run(dir, 'seal').code, 0);
+  const plain = clone(t, dir);
+  assert.equal(run(plain, 'check').code, 0, run(plain, 'check').out);
+
+  assert.equal(run(dir, 'seal', '--include', RECEIPT).code, 0);
+  const other = clone(t, dir);
+  const r = run(other, 'check');
+  unread(r, RECEIPT);
+  assert.match(r.out, /not on this computer/);
+  assert.doesNotMatch(r.out, /BREAKS|is gone/);
+  fs.appendFileSync(path.join(other, LEDGER), `${row(3)}\n`);
+  assert.equal(run(other, 'seal', '--accept-changed').code, 0, 'the rest can still be sealed');
+  assert.doesNotMatch(read(other, CHAIN), /"gone"/);
+  assert.equal(run(other, 'check').code, 2);
+  assert.equal(run(other, 'anchor').code, 0);
+
+  fs.rmSync(path.join(other, APPROVALS));
+  const gone = run(other, 'check');
+  assert.match(gone.out, /BREAKS .*approvals\.json: the file sealed on .* is gone/);
+});
+
+test('when git cannot answer, the answer is 2', (t) => {
+  const dir = project(t, { [APPROVALS]: '{}\n' });
+  const refused = run(dir, 'seal');
+  unread(refused, APPROVALS);
+  assert.match(refused.out, /git cannot say .*--include/);
+  assert.equal(fs.existsSync(path.join(dir, '.emberdoor', 'audit')), false);
+  assert.equal(run(dir, 'seal', '--include', APPROVALS).code, 0, 'a named file needs no git');
+  assert.equal(run(dir, 'check').code, 0, 'nor does a check that finds every sealed file');
+  fs.rmSync(path.join(dir, APPROVALS));
+  const r = run(dir, 'check');
+  unread(r, APPROVALS);
+  assert.match(r.out, /git cannot say/);
+});
+
+test('a break together with something unread is 2 for every command, with the break still printed', (t) => {
+  const dir = sealed(t);
+  write(dir, LEDGER, ledger(1, 9, 3));
+  write(dir, '.foundry/audit/chain.jsonl', '');
+  write(dir, '.emberdoor/config.json', '{}\n');
+  for (const command of ['check', 'anchor', 'seal']) {
+    const r = run(dir, command);
+    assert.equal(r.code, 2, `${command}: ${r.out}`);
+    assert.match(r.out, /BREAKS/);
+  }
+});
+
+test('control characters in the chain do not reach the terminal', (t) => {
+  const dir = sealed(t, { [APPROVALS]: '{}\n' });
+  const link = JSON.parse(read(dir, CHAIN));
+  const l = { ...link, at: '\u001b[2J\u202e' };
+  const hash = createHash('sha256').update(`record-chain.1\n${JSON.stringify([l.v, l.seq, l.at, l.prev, l.path, l.kind, l.row, l.digest])}`).digest('hex');
+  write(dir, CHAIN, `${JSON.stringify({ ...l, hash })}\n`);
+  write(dir, APPROVALS, '{"x":1}\n');
+  for (const args of [['check'], ['seal'], ['seal', '--accept-changed']]) {
+    const r = run(dir, ...args);
+    assert.match(r.out, /sealed on \?/, r.out);
+    assert.doesNotMatch(r.out, /[\u001b\u202e]/);
+  }
+});
+
+test('the chain cannot be named for inclusion under another casing', (t) => {
+  const dir = sealed(t);
+  const r = run(dir, 'seal', '--include', '.emberdoor/audit/CHAIN.jsonl');
+  assert.equal(r.code, 2, r.out);
+  assert.match(r.out, /--include takes/);
+});
+
+test('a renamed state folder is named, with the way to put it right', (t) => {
+  const dir = initialised(t, { [LEDGER]: ledger(1, 2), [APPROVALS]: '{}\n' });
+  assert.equal(run(dir, 'seal').code, 0);
+  fs.renameSync(path.join(dir, '.emberdoor'), path.join(dir, '.foundry'));
+  const r = run(dir, 'check');
+  assert.equal(r.code, 1, r.out);
+  assert.match(r.out, /the chain expects the folder \.emberdoor\/.*rename \.foundry\/ back to \.emberdoor\//);
+  fs.renameSync(path.join(dir, '.foundry'), path.join(dir, '.emberdoor'));
+  assert.equal(run(dir, 'check').code, 0);
+});

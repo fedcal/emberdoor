@@ -6,6 +6,7 @@
  * registers, 2 wins over 1 and the findings are still printed.
  */
 import path from 'node:path';
+import { foldName } from './fold-name.mjs';
 import { verify, seal, anchorOf, checkAnchor, checkCommittedAnchor, chainRel, LIMIT } from './record-chain.mjs';
 import { checkSignature } from './record-signature.mjs';
 
@@ -31,7 +32,7 @@ function parse(sub, args, root) {
     if (value === undefined || value === '' || value.startsWith('--')) return { wrong: `${flag} takes a value` };
     if (flag === '--include') {
       const rel = path.relative(root, path.resolve(root, value)).split(path.sep).join('/');
-      if (!rel || rel.startsWith('..') || path.isAbsolute(rel) || rel === chainRel(root)) return { wrong: `--include takes a file inside the project, not ${value}` };
+      if (!rel || rel.startsWith('..') || path.isAbsolute(rel) || foldName(rel) === foldName(chainRel(root))) return { wrong: `--include takes a file inside the project, not ${value}` };
       options.include.push(rel);
     } else {
       const key = flag.slice(2).replace(/-(\w)/g, (_, c) => c.toUpperCase());
@@ -48,9 +49,9 @@ const times = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 function printState(state, out) {
   for (const [i, b] of state.breaks.entries()) {
-    out(`${i ? 'ALSO   ' : 'BREAKS '} ${b.seq ? `at link ${b.seq}: ` : ''}${where(b)}: ${b.why}`);
+    out(`${i ? 'ALSO   ' : 'BREAKS '} ${b.seq ? `at link ${b.seq}: ` : ''}${where(b)}: ${printable(b.why)}`);
   }
-  for (const u of state.unreadable) out(`UNREAD  ${printable(u.path)}: ${u.why}`);
+  for (const u of [...state.unreadable, ...(state.away ?? [])]) out(`UNREAD  ${printable(u.path)}: ${printable(u.why)}`);
   for (const u of state.uncovered ?? []) {
     const rows = u.from ? ` rows ${u.from}-${u.to}` : '';
     out(`not covered  ${printable(u.path)}${rows}${u.unterminated ? ' (the last row is not terminated yet)' : ''}`);
@@ -61,7 +62,7 @@ function check(root, options, out) {
   const state = verify(root, { include: options.include });
   printState(state, out);
   let broken = state.breaks.length > 0;
-  let unmeasured = state.unreadable.length > 0;
+  let unmeasured = state.unreadable.length > 0 || state.away.length > 0;
   const outside = [];
   if (options.anchor !== undefined) outside.push(['anchor', checkAnchor(state.links, options.anchor)]);
   if (options.anchorCommit !== undefined) outside.push([`chain committed at ${options.anchorCommit}`, checkCommittedAnchor(root, options.anchorCommit)]);
@@ -71,9 +72,9 @@ function check(root, options, out) {
       : { status: 'unreadable', why: '--signature and --public-key go together' }]);
   }
   for (const [name, r] of outside) {
-    if (r.warning) out(`WARNING ${r.warning}`);
-    if (r.status === 'ok') out(`${name}: holds up to link ${r.seq}; it says nothing about later links`);
-    else out(`${r.status === 'mismatch' ? 'BREAKS ' : 'UNREAD '} ${name}: ${r.why}`);
+    if (r.warning) out(`WARNING ${printable(r.warning)}`);
+    if (r.status === 'ok') out(`${printable(name)}: holds up to link ${r.seq}; it says nothing about later links`);
+    else out(`${r.status === 'mismatch' ? 'BREAKS ' : 'UNREAD '} ${printable(name)}: ${printable(r.why)}`);
     broken ||= r.status === 'mismatch';
     unmeasured ||= r.status === 'unreadable';
   }
@@ -93,9 +94,17 @@ function check(root, options, out) {
   return unmeasured ? 2 : broken ? 1 : 0;
 }
 
+/** How many records a seal left out, and why. */
+function printLeftOut({ leftOut = [] }, out) {
+  if (!leftOut.length) return;
+  const ignored = leftOut.filter((u) => u.ignored).length;
+  const why = [ignored && `${ignored} ignored by git`, leftOut.length - ignored && `${leftOut.length - ignored} not added to git yet`];
+  out(`Left out ${times(leftOut.length, 'record')} that git does not track: ${why.filter(Boolean).join(', ')}. \`git add\` what every copy of the project should hold, or name a file with --include.`);
+}
+
 function sealCommand(root, options, out, errOut) {
   const r = seal(root, options);
-  if (r.status === 'busy') { errOut(`could not measure: another seal holds ${r.state.lock}. If none is running, remove that file.`); return 2; }
+  if (r.status === 'busy') { errOut(`could not measure: another seal holds ${printable(r.state.lock)}. If none is running, remove that file.`); return 2; }
   if (r.status !== 'sealed') {
     printState(r.state, out);
     out(`Nothing was sealed.${r.status === 'broken' && r.state.breaks.every((b) => b.file)
@@ -103,8 +112,10 @@ function sealCommand(root, options, out, errOut) {
     return r.status === 'broken' ? 1 : 2;
   }
   const links = [...r.state.links, ...r.added];
-  if (!links.length) { errOut('could not measure: there is no record to seal (no action ledger, decisions, approvals or receipts; --include names others).'); return 2; }
-  for (const b of r.state.breaks) out(`accepted  ${where(b)}: ${b.why}`);
+  printLeftOut(r.state, out);
+  if (!links.length) { errOut('could not measure: there is no record to seal. A record that git tracks is taken (action ledger, decisions, approvals, receipts); --include names any file.'); return 2; }
+  for (const u of r.state.away ?? []) out(`not checked  ${printable(u.path)}: ${printable(u.why)}`);
+  for (const b of r.state.breaks) out(`accepted  ${where(b)}: ${printable(b.why)}`);
   out(`Sealed ${times(r.added.length, 'new link')}; ${times(links.length, 'link')} in ${chainRel(root)}.`);
   out(`Anchor: ${anchorOf(links)}`);
   return 0;
@@ -122,12 +133,12 @@ export function recordsCommand(args, { root, out = console.log, errOut = console
     if (state.breaks.length || state.unreadable.length || !state.links.length) {
       printState(state, out);
       errOut('could not measure: there is no chain that holds to take an anchor from.');
-      return state.breaks.length ? 1 : 2;
+      return state.unreadable.length || !state.breaks.length ? 2 : 1;
     }
     out(anchorOf(state.links));
     return 0;
   } catch (err) {
-    errOut(`could not measure: ${err.code || err.message}`);
+    errOut(`could not measure: ${printable(err.code || err.message)}`);
     return 2;
   }
 }
