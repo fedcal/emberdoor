@@ -27,7 +27,7 @@ Build, test, ship and run the software.
 | [`foundry-ops`](/foundry/en/plugins/ops/) | Delivery and deploy: pipelines, containers, Kubernetes, Terraform, cloud and releases. | stable | no | 6 | 5 |
 | [`foundry-ai`](/foundry/en/plugins/ai/) | AI engineering: retrieval pipelines, LLM evaluation, prompts and agent design. | stable | no | 4 | 4 |
 | [`foundry-data`](/foundry/en/plugins/data/) | Data science and classical machine learning: analysis, training, evaluation and MLOps. | stable | no | 4 | 4 |
-| [`foundry-security`](/foundry/en/plugins/security/) | Defensive security operations: the alert queue, vulnerability triage, the record of an incident and the written permission without which no active test is prepared. | incubating | no | 0 | 4 |
+| [`foundry-security`](/foundry/en/plugins/security/) | Defensive security operations: the alert queue, vulnerability triage, the record of an incident and a check of the written permission for an active test. | incubating | no | 0 | 4 |
 | [`foundry-service`](/foundry/en/plugins/service/) | Service management: service definitions and the readiness review. | incubating | no | 0 | 1 |
 | [`foundry-platforms`](/foundry/en/plugins/platforms/) | Vendor platforms: platform profile and customisation register. | incubating | no | 0 | 1 |
 | [`foundry-games`](/foundry/en/plugins/games/) | Checks for a Godot game: a run that can be believed and a licence for every asset. | incubating | no | 0 | 1 |

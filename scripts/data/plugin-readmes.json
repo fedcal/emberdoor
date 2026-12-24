@@ -497,7 +497,7 @@
     "config": { "keys": ["growth.claimGuard"], "note": "`growth.claimGuard: false` or `enforcement: \"off\"` disables the claim gate; a time-boxed entry in `.foundry/overrides.json` overrides it once." }
   },
   "foundry-security": {
-    "summary": "foundry-security is a plugin for defensive security operations. It holds an alert queue, a triage of reported vulnerabilities, the record of an incident and the written permission without which no active test is prepared.",
+    "summary": "foundry-security is a plugin for defensive security operations. It holds an alert queue, a triage of reported vulnerabilities, the record of an incident and a check of the written permission for an active test.",
     "forWho": [
       "Alerts arrive from a host, a pipeline or a provider and nobody can tell the ignored ones from the judged ones.",
       "The same rule fires wrongly again and again.",
@@ -521,13 +521,15 @@
       "The incident check computes notification periods from the texts it names. It never decides whether one applies, and national law was not read.",
       "Vulnerability triage compares with two lists you download. It does not scan, and it leaves dependencies of your code to `foundry-dev`.",
       "It reads saved alerts and logs only, and never claims a system is secure.",
-      "The three limits have no default: until you choose them the check answers 2."
+      "The limits of the alert queue and of an incident have no default: until you choose them the check answers 2."
     ],
     "config": {
       "keys": [
-        "security.alertQueue"
+        "security.alertQueue",
+        "security.vulnerabilityLists",
+        "security.incidents"
       ],
-      "note": "Inside it: `maxOpenAgeHours`, `maxFalsePositives` and `escalationMaxHours`. None has a default."
+      "note": "Inside `alertQueue`: `maxOpenAgeHours`, `maxFalsePositives` and `escalationMaxHours`. Inside `incidents`: `maxTimelineGapMinutes`, `regimes` and, for the SEC, `businessHolidays`. None has a default. Inside `vulnerabilityLists`: `maxKevAgeDays` and `maxEpssAgeDays`, 7 when you write nothing."
     }
   },
   "foundry-service": {

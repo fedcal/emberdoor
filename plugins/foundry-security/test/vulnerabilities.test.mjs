@@ -111,7 +111,8 @@ test('what looks like a CVE number and is not one is a finding, and small letter
   }
   const small = await check({ rows: [reachable({ vulnerability: 'cve-2099-0001' })] });
   assert.equal(small.code, 0);
-  assert.equal(small.report.groups.reachable[0].exploitation.kev, 'listed');
+  const { kev, epss } = small.report.groups.reachable[0].exploitation;
+  assert.deepEqual([kev, epss?.probability], ['listed', 0.42]);
   assert.equal((await check({ rows: [reachable({ vulnerability: 'CVE-2099-10001' })] })).code, 0);
 });
 

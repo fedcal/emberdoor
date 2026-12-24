@@ -38,9 +38,9 @@ function parseHost(raw) {
   const host = raw.toLowerCase().replace(/\.$/, '');
   if (!HOST.test(host)) return unclear('it is not an address, a full host name or a web address');
   const labels = host.split('.');
-  // "192.0.2.1-20", "0xC0.0.2.1" and "3221225985" look like names and are read as addresses by some tools.
-  if (/^\d|^0x/.test(labels.at(-1)) || (labels.length > 1 && !LAST_LABEL.test(labels.at(-1)))) return unclear('it looks like a number or a range: write each address or a block');
-  if (labels.length === 1) return unclear('one word is not a full host name: write the whole name, or the address');
+  // "3221225985", "192.0.2.1-20" and "0xC0.0.2.1" look like names and are read as addresses by some tools.
+  if (labels.length === 1) return unclear('one word or one number is not a full host name: write the whole name, or the address');
+  if (!LAST_LABEL.test(labels.at(-1))) return unclear('it looks like a number or a range: write each address or a block');
   return { kind: 'host', host };
 }
 
@@ -58,10 +58,11 @@ function parseUrl(text, ip) {
   const written = WEB.exec(text);
   let url;
   try { url = new URL(text); } catch { return unclear('the web address cannot be read'); }
-  if (!written || url.username || url.password) return unclear('its host cannot be read in one way: write a plain address or a full name, with no user name');
+  if (!written) return unclear('its host cannot be read in one way: write a plain address or a full name, with no user name');
   const bare = written[1].replace(/^\[|\]$/g, '');
   const at = parseNet(bare, ip) ?? parseHost(bare);
   if (at.unclear) return at;
+  // A second look, for a way of writing a host that the two readers above do not know: no case is known today.
   if (at.version !== 6 && url.hostname.replace(/\.$/, '') !== bare.toLowerCase().replace(/\.$/, '')) return unclear('its host is read differently from how it is written');
   const problem = pathProblem(text.slice(written[0].length).replace(/[?#].*$/, ''));
   if (problem) return unclear(problem);

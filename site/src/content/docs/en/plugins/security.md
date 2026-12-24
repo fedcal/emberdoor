@@ -7,7 +7,7 @@ last_reviewed: "2026-12-24"
 ---
 
 `foundry-security` is `incubating` and off by default. It holds four things: the alert queue, the triage of reported
-vulnerabilities, the record of an incident, and the written permission without which no active test is prepared. It
+vulnerabilities, the record of an incident, and a check of the written permission for an active test. It
 contains no offensive tool and no offensive skill.
 
 ## Enable it
@@ -59,7 +59,10 @@ You download two public lists and record each copy, with the last day you trust 
 - [KEV](https://www.cisa.gov/known-exploited-vulnerabilities-catalog), the CISA catalogue of vulnerabilities known to be
   exploited, as JSON;
 - [EPSS](https://www.first.org/epss/data), the FIRST estimate of the probability of exploitation in the next 30 days, as
-  CSV, packed or not.
+  CSV. Keep the `.csv.gz` file as it is: a cut one does not open, while a cut plain file looks like a shorter list.
+
+The date written inside each list counts, not the day you downloaded it. A list older than 7 days gives exit 2, whatever
+last day you recorded. Change the limit with `maxKevAgeDays` and `maxEpssAgeDays` under `security.vulnerabilityLists`.
 
 ```bash
 node "${CLAUDE_PLUGIN_ROOT}/scripts/triage-vulnerabilities.mjs"
@@ -69,9 +72,10 @@ node "${CLAUDE_PLUGIN_ROOT}/scripts/triage-vulnerabilities.mjs"
 |---|---|
 | `0` | each row has an answer with evidence, or a person and a day for finding it |
 | `1` | findings, for example `answer-without-evidence`, `nobody-has-it`, `exploited-and-nobody-looked` |
-| `2` | could not measure: no rows, or a list that is absent, past its day, cut or unreadable |
+| `2` | could not measure: no rows, or a list that is absent, too old, undated, cut or unreadable |
 
-Rows are ordered by known exploitation, public exposure and EPSS probability. The CVSS score is printed with its suffix
+Rows are ordered by known exploitation, public exposure and EPSS probability; one with no EPSS score stands before those
+that have one. The CVSS score is printed with its suffix
 (`CVSS-B` when it has none) and changes neither the order nor the severity: a person writes the severity and says what
 it rests on. With `--json` you also get a `finding.v1` for each reachable row still open.
 
@@ -128,13 +132,13 @@ node "${CLAUDE_PLUGIN_ROOT}/scripts/check-test-authorisation.mjs" --test test-1
 
 | Exit | Meaning |
 |---|---|
-| `0` | the permission covers this test. It prints when to stop and whom to call |
+| `0` | the permission covers this test. It prints, also with `--json`, when to stop, whom to call and what is forbidden |
 | `1` | not covered, with every reason |
-| `2` | could not measure: no permission, no planned test, an unreadable file. It is not a permission |
+| `2` | could not tell: no permission, no planned test, an unreadable file, or a doubt only the owner can settle. It is not a permission |
 
 A test is covered only when all of this holds:
 
-- the permission is in force, its window is not over, and the whole test is inside the window, the allowed days and the
+- the permission is in force and was not withdrawn, here or in another row for the same document, its window is not over, and the whole test is inside the window, the allowed days and the
   allowed hours of the place;
 - the signed file is there and has the recorded `sha256`;
 - the activity is one the document names;
@@ -142,9 +146,22 @@ A test is covered only when all of this holds:
 - the owner, the tester and the emergency contact are recorded, with the rule that stops the test and, for hosted
   systems, what the provider said.
 
-Targets are addresses, blocks, full host names or web addresses. A wildcard, a range or a path that can be read in two
-ways is refused. Names are never looked up: when a target is a name and an exclusion is an address, the check asks you to
-ask the owner. The time is that of your computer, and there is no option to judge at another time.
+Targets are addresses, blocks, full host names or web addresses. What can be read in two ways gives exit 2: a wildcard, a
+range such as `192.0.2.1-20`, a host written as a number, a path with `..`, a time zone such as `BST` instead of
+`Europe/London`. An exclusion begins with what it is:
+
+| Exclusion | What it keeps out |
+|---|---|
+| `host:pay.example.com` | that name and the names below it |
+| `address:192.0.2.10` | that address |
+| `range:192.0.2.8/29` | the block |
+| `path:/payments` | that path on any web target |
+| `path:https://shop.example.com/payments` | that path on that host |
+
+Names are never looked up. When a target is a name and an exclusion is an address, or one is version 4 and the other
+version 6, the check answers 2 until the owner's reply is recorded in `addresses`, for example
+`shop.example.com = 192.0.2.3`, with who gave it. The time is that of your computer, and there is no option to judge at
+another time.
 
 The check runs when you or the skill call it. It does not stop a command somebody types without it. It does not say that
 the signature is genuine, that the signer had the right to sign, or that a test is lawful: a person reads the document,

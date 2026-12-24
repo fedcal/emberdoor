@@ -146,6 +146,7 @@ unknown setting, and so is a declared key whose plugin is disabled.
 | `sales.promotions` | `object` | `foundry-sales` | `scripts/check-price-floor.mjs` | `config.json: "sales.promotions" must be an object, got null — declared by foundry-sales` |
 | `sales.catalogue` | `object` | `foundry-sales` | `scripts/check-catalogue.mjs` | `config.json: "sales.catalogue" must be an object, got null — declared by foundry-sales` |
 | `security.alertQueue` | `object` | `foundry-security` | `registers/alert-queue.json` | `config.json: "security.alertQueue" must be an object, got null — declared by foundry-security` |
+| `security.vulnerabilityLists` | `object` | `foundry-security` | `scripts/triage-vulnerabilities.mjs` | `config.json: "security.vulnerabilityLists" must be an object, got null — declared by foundry-security` |
 | `security.incidents` | `object` | `foundry-security` | `scripts/check-incident.mjs` | `config.json: "security.incidents" must be an object, got null — declared by foundry-security` |
 | `support.experience` | `object` | `foundry-support` | `scripts/experience-metrics.mjs` | `config.json: "support.experience" must be an object, got null — declared by foundry-support` |
 <!-- /gen:pluginKeys -->

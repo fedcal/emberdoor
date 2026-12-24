@@ -167,7 +167,7 @@ test('every contact, the stop rule and the last day are required, and the provid
 test('two permissions with one name cover nothing', () => refused('duplicate-id', { auths: [auth(), auth({ allowedActivities: ['credential-testing'] })] }));
 
 test('one document recorded twice, or two names that differ in letter case, do not give a second life', async () => {
-  for (const other of [{ state: 'withdrawn', withdrawnOn: '2027-01-07' }, { state: 'ended' }]) {
+  for (const other of [{ state: 'withdrawn', withdrawnOn: '2027-01-07' }, { state: 'ended' }, { state: 'in-force', withdrawnOn: '2027-01-07' }]) {
     await refused('not-in-force', { auths: [auth({ id: 'old', ...other, document: { path: DOC, sha256: sha(SIGNED).toUpperCase() } }), auth()] });
   }
   assert.equal((await check({ auths: [auth({ id: 'copy' }), auth()] })).code, 0, 'both in force');

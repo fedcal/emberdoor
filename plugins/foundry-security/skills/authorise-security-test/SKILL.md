@@ -35,8 +35,13 @@ permission readable by a program, so that "I thought it was included" is found b
    - `document` holds the path and the `sha256` of the signed file (`shasum -a 256 <file>`; on Windows `certutil -hashfile <file> SHA256`).
    - `inScope` and `outOfScope` take addresses, blocks, full host names or web addresses, one by one. No wildcard,
      no range such as `192.0.2.1-20`. "All our servers" is a question for the owner.
-   - A name covers that name only, not the names below it, and is never looked up. A web address covers everything
-     below its path.
+   - Each entry of `outOfScope` begins with what it is: `host:`, `address:`, `range:` or `path:`. "The payments" in the
+     document is a question for the owner: which host, which address or which path?
+   - In scope, a name covers that name only. Out of scope, it also covers the names below it. A web address covers
+     everything below its path.
+   - No name is looked up. When the check answers `same-machine-not-known`, ask the owner which addresses the system has
+     and record the reply in `addresses`, with who gave it. Never look the name up yourself and never guess.
+   - `timeZone` is the area and the city, such as `Europe/London`, never a short form such as BST.
    - Cloud or hosting provider: `hosting` is `third-party`, with the provider's answer or its rules in `providerNotice`.
 3. Write the planned test in `.foundry/registers/security-tests.json`: one row for each sitting and kind of activity.
 4. Ask the check:
@@ -53,7 +58,7 @@ permission readable by a program, so that "I thought it was included" is found b
 |---|---|---|
 | 0 | the permission covers this test, from the time printed until the time printed | show the person the stop rule, the emergency contact and the prohibitions it prints |
 | 1 | not covered, with every reason | tell the user which reason, and who can change it: the person who signed. Never change a target, a date, an activity or a fingerprint to make it pass |
-| 2 | could not measure: no permission, no planned test, an unreadable file | say what is missing. It is not a permission |
+| 2 | could not tell: no permission, no planned test, an unreadable file, or something that can be read in two ways or that only the owner knows | say what is missing or ask the owner. It is not a permission |
 
 A changed document (`evidence-changed`) means a new reading by a person, not a new fingerprint.
 

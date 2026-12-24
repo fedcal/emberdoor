@@ -301,7 +301,7 @@
     {
       "name": "foundry-security",
       "source": "./plugins/foundry-security",
-      "description": "[incubating] Defensive security operations: the alert queue, vulnerability triage, the record of an incident and the written permission without which no active test is prepared.",
+      "description": "[incubating] Defensive security operations: the alert queue, vulnerability triage, the record of an incident and a check of the written permission for an active test.",
       "category": "security",
       "tags": [
         "security-operations",

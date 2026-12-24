@@ -30,10 +30,14 @@ The user downloads them, in a browser or with their own command, into a folder o
 - KEV, the catalogue of vulnerabilities known to be exploited: the JSON file linked from
   https://www.cisa.gov/known-exploited-vulnerabilities-catalog
 - EPSS, the estimated probability of exploitation in the next 30 days: the daily CSV linked from
-  https://www.first.org/epss/data (the packed `.csv.gz` is read as it is)
+  https://www.first.org/epss/data (the packed `.csv.gz`, saved as it is and not unpacked)
 
 Record both in `.foundry/registers/vulnerability-snapshots.json` (`foundry.mjs register example vulnerability-snapshots`),
-with the day of the download and the last day the user wants to trust each copy. Ask for that day; do not choose it.
+with the day of the download and the last day the user wants to trust each copy. Ask for that day; do not choose it. The
+example is expired on purpose: never keep its days, ask for a fresh copy.
+
+The date inside each list decides its age. Above 7 days, or the user's own limit in `security.vulnerabilityLists`, the
+check answers 2: ask for a fresh download. Never change a date in the list or in the register to pass.
 
 ## 2. One row per vulnerability and machine
 
@@ -67,7 +71,7 @@ node "${CLAUDE_PLUGIN_ROOT}/scripts/triage-vulnerabilities.mjs"
 |---|---|---|
 | 0 | each row has an answer with evidence, or a person and a day | show the first group in full and the size of the other two |
 | 1 | findings, one per line | correct the row with the user, or report it. Never change an answer, a date or a severity to silence a rule |
-| 2 | could not measure: no rows, or a list that is absent, expired or cut | say which, and ask for a new copy. Never report a triage without the lists |
+| 2 | could not measure: no rows, or a list that is absent, too old, undated or cut | say which, and ask for a new copy. Never report a triage without the lists |
 
 A `not-reachable` whose evidence is gone or whose day has passed is counted with the undetermined ones.
 `exploited-and-nobody-looked` comes first: it is known to be exploited and nobody knows whether it can be reached here.

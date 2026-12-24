@@ -7,7 +7,7 @@ last_reviewed: "2026-12-24"
 ---
 
 `foundry-security` è `incubating` e spento di default. Contiene quattro cose: la coda degli allarmi, il triage delle
-vulnerabilità segnalate, il registro di un incidente e il permesso scritto senza il quale nessun test attivo si prepara.
+vulnerabilità segnalate, il registro di un incidente e il controllo del permesso scritto per un test attivo.
 Non contiene strumenti né skill offensive.
 
 ## Abilitarlo
@@ -61,7 +61,12 @@ Scarichi tu due elenchi pubblici e registri ogni copia, con l'ultimo giorno in c
 - [KEV](https://www.cisa.gov/known-exploited-vulnerabilities-catalog), il catalogo CISA delle vulnerabilità già
   sfruttate, in JSON;
 - [EPSS](https://www.first.org/epss/data), la stima di FIRST della probabilità di sfruttamento nei prossimi 30 giorni, in
-  CSV, compresso o no.
+  CSV. Conserva il file `.csv.gz` così com'è: se è tagliato non si apre, mentre un testo tagliato sembra solo un elenco
+  più corto.
+
+Conta la data scritta dentro ogni elenco, non il giorno in cui l'hai scaricato. Un elenco più vecchio di 7 giorni dà il
+codice 2, qualunque ultimo giorno tu abbia registrato. Cambi il limite con `maxKevAgeDays` e `maxEpssAgeDays` sotto
+`security.vulnerabilityLists`.
 
 ```bash
 node "${CLAUDE_PLUGIN_ROOT}/scripts/triage-vulnerabilities.mjs"
@@ -71,9 +76,10 @@ node "${CLAUDE_PLUGIN_ROOT}/scripts/triage-vulnerabilities.mjs"
 |---|---|
 | `0` | ogni riga ha una risposta con una prova, oppure una persona e un giorno per trovarla |
 | `1` | rilievi, per esempio `answer-without-evidence`, `nobody-has-it`, `exploited-and-nobody-looked` |
-| `2` | non misurabile: nessuna riga, oppure un elenco assente, scaduto, tagliato o illeggibile |
+| `2` | non misurabile: nessuna riga, oppure un elenco assente, troppo vecchio, senza data, tagliato o illeggibile |
 
-L'ordine segue lo sfruttamento noto, l'esposizione pubblica e la probabilità EPSS. Il punteggio CVSS è scritto con il suo
+L'ordine segue lo sfruttamento noto, l'esposizione pubblica e la probabilità EPSS; una riga senza punteggio EPSS sta prima
+di quelle che lo hanno. Il punteggio CVSS è scritto con il suo
 suffisso (`CVSS-B` quando non ne ha) e non cambia né l'ordine né la gravità: la gravità la scrive una persona, che dice su
 che cosa si basa. Con `--json` ottieni anche un `finding.v1` per ogni riga raggiungibile ancora aperta.
 
@@ -131,13 +137,13 @@ node "${CLAUDE_PLUGIN_ROOT}/scripts/check-test-authorisation.mjs" --test test-1
 
 | Codice | Significato |
 |---|---|
-| `0` | il permesso copre questo test. Stampa quando fermarsi e chi chiamare |
+| `0` | il permesso copre questo test. Stampa, anche con `--json`, quando fermarsi, chi chiamare e che cosa è vietato |
 | `1` | non coperto, con tutti i motivi |
-| `2` | non misurabile: nessun permesso, nessun test previsto, un file illeggibile. Non è un permesso |
+| `2` | non si può dire: nessun permesso, nessun test previsto, un file illeggibile, o un dubbio che solo il responsabile può sciogliere. Non è un permesso |
 
 Un test è coperto solo se vale tutto questo:
 
-- il permesso è in vigore, la sua finestra non è finita e l'intero test sta dentro la finestra, i giorni e gli orari
+- il permesso è in vigore e non è stato ritirato, qui o in un'altra riga per lo stesso documento, la sua finestra non è finita e l'intero test sta dentro la finestra, i giorni e gli orari
   consentiti del luogo;
 - il file firmato esiste e ha lo `sha256` registrato;
 - l'attività è una di quelle che il documento nomina;
@@ -145,10 +151,22 @@ Un test è coperto solo se vale tutto questo:
 - sono registrati il responsabile dei sistemi, chi conduce il test e il contatto di emergenza, con la regola che ferma il
   test e, per i sistemi ospitati, che cosa ha detto il fornitore.
 
-I bersagli sono indirizzi, blocchi, nomi di host completi o indirizzi web. Un carattere jolly, un intervallo o un percorso
-che si può leggere in due modi viene rifiutato. I nomi non vengono mai risolti: quando un bersaglio è un nome e
-un'esclusione è un indirizzo, il controllo ti dice di chiedere al responsabile. L'ora è quella del tuo computer e non c'è
-un'opzione per giudicare in un altro momento.
+I bersagli sono indirizzi, blocchi, nomi di host completi o indirizzi web. Ciò che si può leggere in due modi dà il codice
+2: un carattere jolly, un intervallo come `192.0.2.1-20`, un host scritto come numero, un percorso con `..`, un fuso orario
+come `BST` invece di `Europe/London`. Un'esclusione comincia con ciò che è:
+
+| Esclusione | Che cosa tiene fuori |
+|---|---|
+| `host:pay.example.com` | quel nome e i nomi sotto di esso |
+| `address:192.0.2.10` | quell'indirizzo |
+| `range:192.0.2.8/29` | il blocco |
+| `path:/payments` | quel percorso su qualunque bersaglio web |
+| `path:https://shop.example.com/payments` | quel percorso su quell'host |
+
+I nomi non vengono mai risolti. Quando un bersaglio è un nome e un'esclusione è un indirizzo, o uno è in versione 4 e
+l'altro in versione 6, il controllo risponde 2 finché la risposta del responsabile non è registrata in `addresses`, per
+esempio `shop.example.com = 192.0.2.3`, con chi l'ha data. L'ora è quella del tuo computer e non c'è un'opzione per
+giudicare in un altro momento.
 
 Il controllo parte quando lo chiami tu o la skill. Non ferma un comando che qualcuno scrive senza passare di qui. Non dice
 che la firma è autentica, che chi ha firmato ne aveva il diritto o che un test è lecito: il documento lo legge una

@@ -41,7 +41,7 @@ Every plugin page lists its agents (model, effort, turn limit, tool restrictions
 | [`foundry-legal`](/foundry/en/plugins/legal/) | compliance engine and jurisdiction packs |
 | [`foundry-growth`](/foundry/en/plugins/growth/) | positioning, launch, audience, fundraising narrative |
 | [`foundry-oss`](/foundry/en/plugins/oss/) | governance, RFC process, triage, semantic versioning, security advisories |
-| [`foundry-security`](/foundry/en/plugins/security/) | Defensive security operations: the alert queue, vulnerability triage, the record of an incident and the written permission without which no active test is prepared. |
+| [`foundry-security`](/foundry/en/plugins/security/) | Defensive security operations: the alert queue, vulnerability triage, the record of an incident and a check of the written permission for an active test. |
 | [`foundry-service`](/foundry/en/plugins/service/) | Service management: service definitions and the readiness review. |
 | [`foundry-platforms`](/foundry/en/plugins/platforms/) | Vendor platforms: platform profile and customisation register. |
 | [`foundry-people`](/foundry/en/plugins/people/) | Skills and hours: what a plan needs, who can show it, what is missing. It never rates a person. |

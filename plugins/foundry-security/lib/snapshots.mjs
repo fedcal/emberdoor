@@ -29,7 +29,6 @@ export function readKev(bytes) {
   if (!Array.isArray(list) || !list.length) return { error: 'it holds no list of vulnerabilities' };
   if (doc.count !== list.length) return { error: `it announces ${doc.count} entries and holds ${list.length}: the copy is not whole` };
   if (list.some((v) => !CVE.test(v?.cveID) || !dayOf(v.dateAdded))) return { error: 'an entry has no CVE number or no date' };
-  if (!dayOf(doc.dateReleased)) return { error: 'it does not say when it was released' };
   return { ok: true, date: dayOf(doc.dateReleased), byCve: new Map(list.map((v) => [v.cveID, v])) };
 }
 
