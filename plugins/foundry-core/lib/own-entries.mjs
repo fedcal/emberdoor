@@ -54,7 +54,8 @@ export function projectServerIsOurs(root) {
 export function hookLocator(pluginsDir, product, shorts = null) {
   return (short, file) => {
     if (shorts && !shorts.includes(short)) return null;
-    const full = path.join(pluginsDir, pluginNamed(product, short), 'hooks', file);
+    // Spelled as `${CLAUDE_PLUGIN_ROOT}/hooks/...` resolves, on Windows too: equal scripts, equal text.
+    const full = `${path.join(pluginsDir, pluginNamed(product, short))}/hooks/${file}`;
     return fs.existsSync(full) ? full : null;
   };
 }
