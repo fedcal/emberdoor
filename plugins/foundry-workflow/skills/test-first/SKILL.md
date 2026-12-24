@@ -9,8 +9,9 @@ metadata:
 
 # Test first
 
-This is advice: no hook checks the order. Not for throwaway spikes, generated files or pure
-configuration; say so when you skip it.
+This is advice: no hook checks the order. It protects behaviour that someone will rely on. A
+setting only the loader reads, output a tool rewrites on every run and an experiment you will
+delete have none: skip those, and say which you skipped.
 
 1. **Find how this project tests**: its test command and the nearest existing test. Follow them.
 2. **Red.** Choose the next thing the code should do and test only that, named after it.
