@@ -26,7 +26,8 @@ node --test 'plugins/*/test/*.test.mjs'  # unit tests, every plugin
 ## Conventions specific to this repository
 
 - Assets are English. Only `site/src/content/docs/it/` is Italian.
-- The kernel has **no runtime dependencies**. `npm` is allowed only under `site/`.
+- The kernel has **no runtime dependencies**. `npm` is allowed only under `site/`
+  and `desktop/`; no plugin may depend on either.
 - Never edit a published contract schema; add `vN+1`.
 - GitHub Actions are pinned by commit SHA with the version in a trailing comment.
 - Never assert a version number, price, action SHA or legal citation that was not verified.
