@@ -1,6 +1,6 @@
 ---
 title: Notice an altered record
-description: Chain the action ledger, approvals and receipts with emberdoor records, check where the chain breaks, keep an anchor outside, and know what none of it proves.
+description: Chain the action ledger, decisions and approvals with emberdoor records, check where the chain breaks, keep an anchor outside, and know what none of it proves.
 sidebar:
   order: 6
 last_reviewed: "2026-12-24"
@@ -19,20 +19,22 @@ emberdoor records seal      # chain everything that is not covered yet
 emberdoor records check     # compare the records with the chain
 ```
 
-A record is covered from the moment you seal it. Nothing seals on its own: run `seal` after the work
-you want to keep, for example before a commit.
+A record is covered from the moment you seal it. Nothing seals on its own. By default `seal` seals only the
+records that git tracks: `git add` them first, then run `seal`, then commit them with the chain. It says how
+many it left out and why. A file git does not track, such as a completion receipt, is sealed only when you
+name it with `--include <file>`; once in the chain it stays covered.
 
 | Record | How it is chained |
 |---|---|
 | `.emberdoor/audit/actions.jsonl`, `.emberdoor/decisions.jsonl` | one link for each complete line |
-| `.emberdoor/approvals.json`, receipts in `.emberdoor/scratch/receipts/` | one link for the whole file, when the file exists |
+| `.emberdoor/approvals.json`, receipts in `.emberdoor/scratch/receipts/` | one link for the whole file, when the file exists; receipts are ignored by git, so name them |
 | Any other file you name with `--include <file>` | by line if it ends in `.jsonl`, otherwise whole; once sealed it is checked without naming it again |
 
 | Exit | Meaning |
 |---|---|
 | 0 | every link holds and every sealed record is as it was |
 | 1 | something does not hold; the line `BREAKS` names the first link, the file and the line |
-| 2 | it could not be measured: no chain, something that could not be read, a chain in a second state folder, a bad argument. `BREAKS` lines can be printed too |
+| 2 | it could not be measured: no chain, something that could not be read, a sealed file not on this computer, no answer from git, a chain in a second state folder, a bad argument. `BREAKS` lines can be printed too |
 
 A link or a folder where a record should be is never passed over: it is `BREAKS` if the path was sealed and
 `UNREAD` if it was not. A record that may not be read is `UNREAD`. A project has one chain. If another state folder holds a
@@ -56,14 +58,20 @@ The earlier digest stays in the chain. An altered or removed **line** of a ledge
 this way. If you find one, find out what happened; to start over, you have to move the chain file away
 yourself, and an anchor you kept will show that you did.
 
-## Where the check works
+## In a copy of the project
 
-The check compares the chain with the records themselves, so it works only where the records are. In a copy
-of the project that has the chain and not a sealed record, such as a clone, the record reads as gone and
-`check` answers 1. Check on the machine that holds the records, or commit the ledger and the approvals
-together with the chain: read the ledger first, it records commands and can hold secrets. Receipts live in
-`.emberdoor/scratch/`, which `init` keeps out of git, so once a receipt is sealed, check on that machine.
-Do not run `seal --accept-changed` in a copy: it can record the missing files as removed.
+The check compares the chain with the records themselves. A clone holds the records that git tracks, so
+commit the ledger and the approvals together with the chain: read the ledger first, it records commands and
+can hold secrets. A tracked record that is absent is reported as gone, and `check` answers 1.
+
+A sealed file that is absent and ignored by git, such as a receipt somebody named, was never in the copy:
+`check` says `not on this computer` and answers 2. `seal` still adds what is there. There is no way to
+accept such a file as gone, so a chain that holds one answers 2 in every place where the file is missing,
+including your own computer if you delete it. A file you name that git neither tracks nor ignores reads as
+gone in a copy: commit it, or do not name it.
+
+To answer these two questions `check` and `seal` ask git. Where git cannot answer, as in a folder that is
+not a repository, they answer 2; `seal` still takes the files you name.
 
 ## Keep an anchor outside
 
@@ -80,7 +88,7 @@ emberdoor records anchor                       # prints <link number>:<hash>
 emberdoor records check --anchor 12:9f2c...    # the line you kept
 ```
 
-Or commit the chain and compare with a commit. Git is read only when you ask:
+Or commit the chain and compare with a commit:
 
 ```bash
 git add .emberdoor/audit/chain.jsonl && git commit -m "record anchor"

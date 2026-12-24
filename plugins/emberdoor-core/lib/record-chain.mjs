@@ -17,6 +17,11 @@
  * A link or a folder there is a break where a link names that path, and "not read" where none does. A
  * file that may not be read is "not read" either way, and so is a chain in a second state folder.
  *
+ * BY DEFAULT ONLY WHAT GIT TRACKS IS SEALED, so that a copy of the project does not fail over files
+ * that never left one computer. A file git does not track is sealed when it is named, or when the
+ * chain already holds it. A sealed file that is absent and ignored by git is "not on this computer",
+ * not removed. Git is asked only these two questions, and no answer is "not read".
+ *
  * WHAT THIS CANNOT PROVE. Somebody who can write the chain can rewrite a record and then the whole
  * chain, or cut its last links; both verify. Only a copy of a link kept somewhere that person
  * cannot write (an anchor) shows it, and only up to the link it names. And a record altered before it was
@@ -119,6 +124,29 @@ export function defaultSources(root) {
   return found.sort();
 }
 
+/** Is this file in git's index? null when git cannot say. */
+function tracked(root, rel) {
+  try { return runGit(root, ['--literal-pathspecs', 'ls-files', '-z', '--', rel]) !== ''; } catch { return null; }
+}
+
+/** Does git ignore this path? A tracked file is never ignored. null when git cannot say. */
+function ignored(root, rel) {
+  try {
+    runGit(root, ['check-ignore', '-q', '--', `./${rel}`]);
+    return true;
+  } catch (err) {
+    return err.status === 1 ? false : null;
+  }
+}
+
+/** Where a sealed path names a state folder that is not there: which one, and how to put it right. */
+function renamedFolder(root, rel) {
+  const [dir] = rel.split('/');
+  const here = path.basename(paths(root).base);
+  if (!STATE_DIRS.includes(dir) || dir === here || standsAt(root, dir).state !== 'absent') return '';
+  return `; the chain expects the folder ${dir}/, which is not there: if ${here}/ is that folder renamed, rename ${here}/ back to ${dir}/`;
+}
+
 const shapeProblem = (l, seq, prev) => {
   if (l === null || typeof l !== 'object' || l.v !== 1 || !['row', 'file', 'gone'].includes(l.kind)
     || typeof l.path !== 'string' || !l.path || typeof l.hash !== 'string') return 'it is not a link of this format';
@@ -153,11 +181,12 @@ export function parseChain(buffer) {
 
 /**
  * Compare the records with the chain. `breaks` are in chain order, the first is where it breaks.
- * `uncovered` lists what no link covers; `unreadable` what could not be looked at.
+ * `uncovered` lists what no link covers; `unreadable` what could not be looked at; `away` the sealed
+ * files that are not on this computer. Neither of the last two was checked.
  */
 export function verify(root, { include = [] } = {}) {
   const chain = readRecord(root, chainRel(root));
-  const result = { exists: chain.state !== 'absent', links: [], breaks: [], uncovered: [], unreadable: [], covered: { rows: 0, files: 0 } };
+  const result = { exists: chain.state !== 'absent', links: [], breaks: [], uncovered: [], unreadable: [], away: [], covered: { rows: 0, files: 0 } };
   for (const dir of STATE_DIRS) {
     const rel = `${dir}/audit/chain.jsonl`;
     if (rel === chainRel(root)) continue;
@@ -185,11 +214,17 @@ export function verify(root, { include = [] } = {}) {
       continue;
     }
     if (record.state === 'absent' && !links.length) { result.unreadable.push({ path: rel, why: 'there is no such file' }); continue; }
+    if (record.state === 'absent' && links.at(-1).kind !== 'gone') {
+      const local = ignored(root, rel);
+      if (local === null) result.unreadable.push({ path: rel, why: 'it is not here, and git cannot say whether it was ever on this computer' });
+      else if (local) result.away.push({ path: rel, why: `not on this computer: git ignores it, so it was not checked${renamedFolder(root, rel)}` });
+      if (local !== false) continue;
+    }
     if (isRows(rel)) checkRows(rel, links, record, result);
     else checkFile(rel, links, record, result);
   }
-  result.breaks.sort((a, b) => a.seq - b.seq);
-  return result;
+  const breaks = result.breaks.map((b) => ({ ...b, why: `${b.why}${renamedFolder(root, b.path)}` })).sort((a, b) => a.seq - b.seq);
+  return { ...result, breaks };
 }
 
 function checkRows(rel, links, record, result) {
@@ -221,6 +256,20 @@ function checkFile(rel, links, record, result) {
   if (record.state === 'absent') changed(`the file sealed on ${last.at} is gone`);
   else if (sha(lf(record.buffer)) !== last.digest) changed(`the file changed since it was sealed on ${last.at}`);
   else result.covered.files += 1;
+}
+
+/** What a seal takes of the uncovered records: the named, those the chain already holds, those git tracks. */
+function choose(root, state, include) {
+  const known = new Set([...include, ...state.links.map((l) => l.path)]);
+  const asked = state.uncovered.map((u) => ({ u, is: known.has(u.path) || tracked(root, u.path) }));
+  const unanswered = asked.filter((a) => a.is === null)
+    .map((a) => ({ path: a.u.path, why: 'git cannot say whether it is tracked, so it is not sealed: name it with --include' }));
+  return {
+    ...state,
+    uncovered: asked.filter((a) => a.is === true).map((a) => a.u),
+    unreadable: [...state.unreadable, ...unanswered],
+    leftOut: asked.filter((a) => a.is === false).map((a) => ({ path: a.u.path, ignored: ignored(root, a.u.path) === true })),
+  };
 }
 
 /** The links a seal would add to a verified chain. */
@@ -261,7 +310,7 @@ export function seal(root, { include = [], acceptChanged = false, at = new Date(
   const file = chainFile(root);
   if (!confined(root, file).ok) return { status: 'unreadable', added: [], state: { unreadable: [{ path: chainRel(root), why: 'the chain path is a link or leaves the project' }], breaks: [] } };
   // A project with nothing to seal is left as it was.
-  const before = verify(root, { include });
+  const before = choose(root, verify(root, { include }), include);
   if (before.unreadable.length) return { status: 'unreadable', added: [], state: before };
   if (!before.exists && !before.uncovered.length) return { status: 'sealed', added: [], state: before };
   mkdirConfined(root, path.dirname(file));
@@ -271,7 +320,7 @@ export function seal(root, { include = [], acceptChanged = false, at = new Date(
     return { status: 'busy', added: [], state: { lock: posix(path.relative(root, lock)) } };
   }
   try {
-    const state = verify(root, { include });
+    const state = choose(root, verify(root, { include }), include);
     if (state.unreadable.length) return { status: 'unreadable', added: [], state };
     if (state.breaks.some((b) => !b.file) || (state.breaks.length && !acceptChanged)) return { status: 'broken', added: [], state };
     const added = newLinks(root, state, { include, acceptChanged, at });
@@ -294,7 +343,7 @@ export function checkAnchor(links, text) {
   return { status: 'mismatch', why: `link ${seq} of the chain is not the anchored one: the chain was rewritten or cut` };
 }
 
-/** Is the chain as committed at `rev` still the start of the chain here? Git is read only when asked. */
+/** Is the chain as committed at `rev` still the start of the chain here? Read from git only when a rev is given. */
 export function checkCommittedAnchor(root, rev) {
   if (!/^[A-Za-z0-9_][A-Za-z0-9_./~^@{}-]*$/.test(String(rev))) return { status: 'unreadable', why: 'that is not a commit, tag or branch name' };
   let then;
