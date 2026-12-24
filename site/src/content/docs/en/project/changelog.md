@@ -53,7 +53,10 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
   clears a failure of the same tool in the same directory only. A runner's summary counts only when no other
   command of the line may have printed it and no unknown text follows it. An exit code the line prints outranks
   the summary. Naming `main` or the CI no longer waives a claim, and a write the line does not name warns
-  instead of refusing.
+  instead of refusing. A script such as `npm test` that exits 0 must show a test that ran. A pass speaks for the
+  languages of its stack: the warning names the edited files that no test which ran covers, and a command declared
+  in `verify.profiles` may cover them all. Whatever may change the files after a pass, such as a removed directory,
+  an install, a script or a subagent, puts that pass in doubt; `git branch -f` does not.
 
 ### Fixed
 

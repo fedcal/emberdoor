@@ -6955,6 +6955,14 @@ tests inside a script the gate does not read, 3 edited only scratch or settings 
 the count to a subagent. The author did both readings, on one Node project. Tests:
 `test/verify-gate-review-5.test.mjs`. An independent review of this round is still to be done.
 
+**Never `verified` in doubt (2026-12-24).** Three cases that still said `verified` now say `not-verified` with a
+warning: a script that exits 0 and shows no test that ran; an edit in a language or a directory that no
+test which ran speaks for; and anything after a pass that may have changed the files, such as a removed
+directory, an install, a script or a subagent. On the same 628 frozen stops, refusals stay at 49, `verified`
+receipts go from 27 to 19, and warnings with a `not-verified` receipt from 98 to 106. All 8 stops that moved
+had something run after the tests that may have changed the files. The refusal target is still not met.
+Tests: `test/verify-gate-review-6.test.mjs`. The independent review is still to be done.
+
 **Owner.** Agents; the maintainer reviews the gate change and releases it.
 **If not met:** limit 4 of M89 stays as written, and no page says "no done without a passing test
 run" without it.
