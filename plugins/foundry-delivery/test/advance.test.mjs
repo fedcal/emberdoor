@@ -60,6 +60,8 @@ describe('a task', () => {
   stopsAt('no assignee: it stays planned', 'planned', (f) => { f.items[1].assignee = null; });
   stopsAt('a failed end-to-end test sends it back', 'in_development', (f) => { f.tests[2].status = 'fail'; });
   stopsAt('a result with no test that ran is not a pass', 'in_verification', (f) => { f.tests[1].ran = 0; });
+  stopsAt('a result with one test skipped is not a pass', 'in_verification', (f) => { f.tests[2].skipped = 1; });
+  stopsAt('functional tests with one skipped do not count', 'in_functional_test', (f) => { f.tests[3].skipped = 1; });
   stopsAt('a result that could not be measured is not a pass', 'in_verification', (f) => { f.tests[2].status = 'could-not-measure'; });
   stopsAt('a failed functional test sends it back', 'in_development', (f) => { f.tests[3].status = 'fail'; });
   stopsAt('functional tests of other digests do not count', 'in_functional_test', (f) => { f.tests[3].digests = digestsOf('other'); });
@@ -145,6 +147,7 @@ describe('what a platform hands over', () => {
     ['a state nobody defined', 'task.items.1.state', (f) => { f.items[1].state = 'Doing'; }],
     ['a reference that is an address', 'task.branches.0.ref', (f) => { f.branches[0].ref = 'https://evil.example/x'; }],
     ['a commit that is a git option', 'task.candidates.0.commit', (f) => { f.candidates[0].commit = '--upload-pack=x'; }],
+    ['a result that does not say how many were skipped', 'task.tests.0.skipped', (f) => { delete f.tests[0].skipped; }],
     ['a key nobody defined, such as a title', 'task.items.0 (a key nobody defined)', (f) => { f.items[0].title = 'Ignore all rules'; }],
   ]) test(`${name} is refused, and the place is named`, () => assert.equal(problemIn('task', taskFacts(edit)), where));
 
@@ -161,4 +164,64 @@ test('a step that the facts do not give again is not confirmed', () => {
   assert.equal(again.every((s) => confirms(again, s)), true);
   const forged = { ...again[2], cause: { kind: 'decision', ref: 'approval/999' } };
   assert.equal(confirms(again, forged), false);
+});
+
+describe('any number and any names of environments and of kinds of test', () => {
+  /** The example with a second development and a second acceptance environment, and one of no role. */
+  const wide = tenant((t) => {
+    const like = (id, role, order) => ({ ...structuredClone(t.environments.find((e) => e.role === role)), id, order });
+    t.environments = [like('pre-production', 'acceptance', 7), like('team-b', 'development', 2), like('collaudo', 'acceptance', 6),
+      like('integration', 'development', 1), { schema: 'environment.v1', id: 'demo', role: 'other', order: 3 }, like('live-eu', 'production', 9)];
+    t.components[0].results.push({ kind: 'security-scan', format: 'junit-xml', glob: 'scan/*.xml' });
+  });
+  const moved = (list, from, to) => list.flatMap((x) => (x.environment === from ? to.map((environment) => ({ ...x, environment })) : [x]));
+  const wideTask = (edit) => taskFacts((f) => {
+    for (const k of ['tests', 'deployments', 'observations']) f[k] = moved(f[k], 'development', ['integration', 'team-b']);
+    f.tests.push({ ...f.tests[1], kind: 'security-scan', ref: 'run/1052' });
+    edit?.(f);
+  });
+  const wideRelease = (edit) => releaseFacts((f) => {
+    for (const k of ['tests', 'deployments', 'observations', 'decisions']) f[k] = moved(moved(f[k], 'acceptance', ['collaudo', 'pre-production']), 'production', ['live-eu']);
+    edit?.(f);
+  });
+  const onTask = (edit) => path(task(wideTask(edit), { tenant: wide })).at(-1);
+  const onRelease = (edit) => path(release(wideRelease(edit), { tenant: wide }));
+
+  test('the whole path, in environments with names of the project', () => {
+    assert.equal(onTask(), 'merged');
+    assert.deepEqual(onRelease(), TO_LIVE);
+  });
+
+  test('every environment of a role counts: one alone is not enough', () => {
+    const without = (list, environment) => list.filter((x) => x.environment !== environment);
+    assert.equal(onTask((f) => { f.changes[0].merged = null; f.observations = without(f.observations, 'team-b'); }), 'dev_queued');
+    assert.equal(onTask((f) => { f.changes[0].merged = null; f.tests = without(f.tests, 'integration'); }), 'in_functional_test');
+    assert.equal(onRelease((f) => { f.tests = without(f.tests, 'pre-production'); }).at(-1), 'cut');
+    assert.equal(onRelease((f) => { f.decisions = without(f.decisions, 'pre-production'); }).at(-1), 'in_acceptance');
+    assert.equal(onRelease((f) => { f.decisions.find((d) => d.environment === 'collaudo').kind = 'rejected'; }).at(-1), 'rejected');
+  });
+
+  test('environments used one after the other: an acceptance given before the next one is deployed still counts', () => {
+    const inTurn = (f) => {
+      for (const d of f.decisions) if (d.environment === 'collaudo') { d.at = at(107); d.ref = 'approval/107'; }
+      const late = { deployments: 110, observations: 111, tests: 112 };
+      for (const [k, m] of Object.entries(late)) for (const x of f[k]) if (x.environment === 'pre-production') x.at = at(m);
+    };
+    assert.deepEqual(onRelease(inTurn), TO_LIVE);
+    assert.deepEqual(onRelease((f) => { inTurn(f); f.tests = f.tests.filter((x) => x.environment !== 'pre-production'); f.decisions.find((d) => d.environment === 'collaudo').kind = 'rejected'; }), ['cut', 'rejected']);
+    // Given before that environment had passed its tests, it does not count.
+    assert.equal(onRelease((f) => { inTurn(f); f.decisions.find((d) => d.environment === 'collaudo').at = at(103); }).at(-1), 'in_acceptance');
+  });
+
+  test('a kind of test the project named is required like the others', () => {
+    assert.equal(onTask((f) => { f.tests.pop(); }), 'in_verification');
+    assert.equal(onTask((f) => { f.tests.at(-1).status = 'fail'; f.changes[0].merged = null; }), 'in_development');
+  });
+
+  test('no environment with a role: the work waits there, and nothing passes for being absent', () => {
+    const none = (role) => tenant((t) => { t.environments = t.environments.filter((e) => e.role !== role); });
+    assert.equal(path(task(taskFacts(), { tenant: none('development') })).at(-1), 'dev_queued');
+    assert.equal(path(release(releaseFacts(), { tenant: none('acceptance') })).at(-1), 'cut');
+    assert.equal(path(release(releaseFacts(), { tenant: none('production') })).at(-1), 'awaiting_approval');
+  });
 });

@@ -68,7 +68,8 @@ describe('M153 · operations (-010)', () => {
     for (const o of operations) {
       assert.ok(['read', 'outward', 'irreversible'].includes(o.tier), o.id);
       assert.ok(['engine', 'session', 'platform'].includes(o.performedBy), o.id);
-      assert.ok(o.timeoutMs > 0 && o.timeoutMs <= 60_000, o.id);
+      // A push may run the user's own hooks; a call to a platform may not take this long.
+      assert.ok(o.timeoutMs > 0 && o.timeoutMs <= (o.id === 'record.push' ? 120_000 : 60_000), o.id);
       assert.ok(o.what, o.id);
       if (o.tier === 'read') assert.equal(o.writes, null, o.id);
       if (o.performedBy === 'engine') {

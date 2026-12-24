@@ -393,6 +393,9 @@
       "text": "Describe the delivery of this project. The skill reads the repository, asks for what it does not say, writes `.foundry/delivery.json` after you confirm, and runs `foundry delivery check`: a private repository on a plan without required reviewers is reported as `manual`, with the plan that offers them and the page that says so."
     },
     "limits": [
+      "No platform can be read into the record yet: `foundry delivery reconcile` answers `unsupported`, exit 2, on a real project.",
+      "A step of the record states a fact and does not prove it: whoever can write to the branch can add one.",
+      "Whether the automations of the tracker and the chat are active is reported as `not-checkable`: this version reads none.",
       "Offline, the check reads the file only: an approval is shown as configured, never as enforced.",
       "`--online` reads GitHub only. GitLab and Azure DevOps are reported as unsupported, exit 2.",
       "The facts about plans carry the date they were read. A vendor may have changed its plans since.",

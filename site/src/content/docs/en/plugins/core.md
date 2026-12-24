@@ -128,8 +128,8 @@ Claude Code reads `agent` together with `context: fork`. Where the Forks column 
 
 ### Contracts
 
-Seventeen JSON Schema 2020-12 files in `plugins/foundry-core/schemas/`: `adr.v1`, `check-result.v1`,
-`compliance-check.v1`, `environment.v1`, `estimate.v1`, `fact.v1`, `finding.v1`, `handoff.v1`, `handoff.v2`, `pack.v2`,
+Eighteen JSON Schema 2020-12 files in `plugins/foundry-core/schemas/`: `adr.v1`, `check-result.v1`,
+`compliance-check.v1`, `delivery-step.v1`, `environment.v1`, `estimate.v1`, `fact.v1`, `finding.v1`, `handoff.v1`, `handoff.v2`, `pack.v2`,
 `plan.v1`, `requirement.v1`, `review.v1`, `risk.v1`, `strike.v1`, `tenant.v1` and `tracker-item.v1`. The
 `context-broker` and `foundry-orchestrator` agents return `handoff.v2`; the other core agents
 write `fact.v1` entries or a runbook file. Field lists are in [Contracts](/foundry/en/reference/contracts/).

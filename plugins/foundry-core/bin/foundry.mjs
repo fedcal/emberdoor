@@ -1064,6 +1064,7 @@ function help() {
                                 (exit 0 measured, 2 could-not-measure) [--json]
   foundry delivery check        what is configured and missing on the way to production, from .foundry/delivery.json
                                 (plugin foundry-delivery, incubating; exit 0 ready, 1 findings, 2 could-not-measure)
+  foundry delivery status       the recorded state of tasks and releases; also why, verify-ledger, reconcile and help
                                 [--online] asks your forge with your read-only token [--json]
   foundry packs [list]          every pack the kernel loader reads from enabled plugins
   foundry packs show <ref>      one resolved pack as JSON [--profile <file>] [--control <id>]

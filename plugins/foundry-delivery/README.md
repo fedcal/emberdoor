@@ -74,6 +74,9 @@ foundry-delivery reads no key of its own from the project config under `.foundry
 
 ## Limits
 
+- No platform can be read into the record yet: `foundry delivery reconcile` answers `unsupported`, exit 2, on a real project.
+- A step of the record states a fact and does not prove it: whoever can write to the branch can add one.
+- Whether the automations of the tracker and the chat are active is reported as `not-checkable`: this version reads none.
 - Offline, the check reads the file only: an approval is shown as configured, never as enforced.
 - `--online` reads GitHub only. GitLab and Azure DevOps are reported as unsupported, exit 2.
 - The facts about plans carry the date they were read. A vendor may have changed its plans since.

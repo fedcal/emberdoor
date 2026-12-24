@@ -1,6 +1,6 @@
 ---
 title: Contracts between agents
-description: "The seventeen versioned schemas agents hand each other, how a validation failure reaches its author, how to read a JSON-pointer error, why versions stay fixed."
+description: "The eighteen versioned schemas agents hand each other, how a validation failure reaches its author, how to read a JSON-pointer error, why versions stay fixed."
 sidebar:
   order: 4
 last_reviewed: "2026-12-08"
@@ -39,11 +39,11 @@ the schema refuses it — with no human in the loop, because the rejection goes 
 agent that wrote it.
 
 Every artifact schema requires `schema` and `producedBy`; `pack.v2` describes a data file a plugin ships, so it
-requires `schema` only. Every one of the seventeen sets
+requires `schema` only. Every one of the eighteen sets
 `additionalProperties: false`. An unexpected field is an error rather than a silently ignored one,
 so a typo in a property name is caught instead of dropped.
 
-## The seventeen contracts
+## The eighteen contracts
 
 They live in `plugins/foundry-core/schemas/` as JSON Schema 2020-12, named
 `<noun>.v<major>.schema.json`.
@@ -67,6 +67,7 @@ They live in `plugins/foundry-core/schemas/` as JSON Schema 2020-12, named
 | `strike.v1` | The trace of one "Scan wide, strike narrow" pass (opt-in pilot, M13): skip or scan, the angles, the chosen one, the inversion checks | `mode`, `class`, `why` |
 | `tenant.v1` | Incubating. The delivery file of a project, `.foundry/delivery.json`, written by a person and read by `foundry-delivery` (no `producedBy`) | `tenant`, `components`, `environments` |
 | `environment.v1` | Incubating. One environment inside `tenant.v1`: its role, its order, and the commands and approval it uses (no `producedBy`) | `id`, `role`, `order` |
+| `delivery-step.v1` | Incubating. One step of a task or a release in the record of `foundry-delivery`. It states what was read and does not prove it (no `producedBy`) | `subject`, `seq`, `previous`, `from`, `to`, `at`, `cause`, `actor`, `evidence` |
 
 Three of these encode a rule rather than a shape. `adr.v1` requires at least two options, because a
 decision record with one option is a justification written after the fact. `compliance-check.v1`
@@ -150,7 +151,7 @@ segment per level: `/<property>` for an object key, `/<index>` for an array posi
 | `#/probability: above maximum 1` | The `probability` field | A numeric bound |
 | `#/schema: must equal "finding.v1"` | The `schema` field | The artifact declares a different contract from the one it is being checked against |
 
-The validator covers the keyword subset the seventeen contracts use: `const`, `enum`, `type`, `required`,
+The validator covers the keyword subset the eighteen contracts use: `const`, `enum`, `type`, `required`,
 `properties`, `additionalProperties: false`, `minLength`/`maxLength`/`pattern`/`format`
 (`date`, `date-time`, `uri`), `minimum`/`maximum`, `minItems`/`maxItems`/`items`, and `$ref`
 resolved by filename within the same schema directory.

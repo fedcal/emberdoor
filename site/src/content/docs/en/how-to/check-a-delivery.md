@@ -32,8 +32,9 @@ A complete one, for Spring Boot, Angular and three environments, is in
 `plugins/foundry-delivery/examples/spring-boot-angular/delivery.json`. You can also run the skill
 `/foundry-delivery:check-delivery`: it reads the repository and asks for what it does not find.
 
-Your environments can have any name and number. What counts is the `role`: one `development`, one `acceptance`, one
-`production`, and `other` for the rest. Only one environment can be production.
+Your environments can have any name and number. What counts is the `role`: `development`, `acceptance`, `production`, or `other` for the rest.
+You need at least one of each of the first three. Several can be `development` or `acceptance`: the work then has to pass in every one, in the
+number of `order`. Only one environment can be production. The `kind` of a test result can be any name too, such as `security-scan`; each kind you name has to pass.
 
 **Never write a credential in this file.** A key such as `credentials.token` holds the *name* of a variable. The value
 stays in the secret store of your platform.
@@ -46,7 +47,7 @@ foundry delivery check
 
 | Exit code | Meaning |
 |---|---|
-| `0` | everything that was asked is configured |
+| `0` | everything this command can check is in order |
 | `1` | something is missing, wrong or not enforced |
 | `2` | something could not be measured. This is not a pass |
 
@@ -85,7 +86,8 @@ use. Foundry pays nothing and counts no minutes. Set a budget that stops usage o
 The tracker, the chat, the forge and their plans are yours. For a part that is missing, the check names the account to
 create and links to the vendor's page. The tracker and the chat are optional.
 
-For the chat, install your vendor's own app and send the subscription command that the check prints. Foundry sends no message.
+The platforms' own automations move the items and send the notices; Foundry does neither. The lines `automation:tracker` and `automation:chat` say how to set them up and
+which permission that needs. They are `configured`, `missing`, or `not-checkable` when no program could read them. This version can read none, so look at them yourself: the check lists them at the end.
 
 ## For another program
 

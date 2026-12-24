@@ -36,16 +36,41 @@ Install and enable it with the three lines below. The plugin ships `defaultEnabl
 - Says which plan of your vendor offers what is missing, with the page that says so and the day it was read.
 - With `--online`, reads from GitHub whether an environment really holds a deployment for a person. It makes read-only
   calls, with your own token.
+- Says, for the tracker and the chat, whether the platform's own automation is configured, missing or not checkable, how to set it up and which
+  permission that needs. In this version every one is `not-checkable`: you have to look at it yourself.
 - Asks you before Claude writes `.foundry/delivery.json`, every time. An override does not remove the question.
 
 [Check a delivery](/foundry/en/how-to/check-a-delivery/) goes through it step by step.
 
 ## What it does not do yet
 
-- It keeps no record of tasks and releases.
+- It cannot fill the record from a real platform: `foundry delivery reconcile` answers `unsupported`, exit code 2. The readers come next.
 - It does not refuse a build that was not tested. Until it does, only the rules of your forge protect production.
 - It gives no database or files to each task.
 - `--online` reads GitHub only. GitLab and Azure DevOps are reported as unsupported, with exit code 2.
+
+## The record
+
+The record is one history of every task and release, on the branch `foundry/delivery` of your own repository. Each step is one small file, chained to the
+one before. The commands that work on it are built and tested against a simulated platform:
+
+| Command | What it does |
+|---|---|
+| `foundry delivery reconcile` | reads the platforms, computes the states again, and adds only what is new. It never merges or forces a push |
+| `foundry delivery status` | shows the state of each task and release, since when, and who acts next |
+| `foundry delivery why <digest>` | shows how a digest got where it is: item, commit, tests, receipt, approver, environments, or `missing` |
+| `foundry delivery verify-ledger` | finds a step that was edited, removed or reordered, and a branch that was rewritten since you last read it |
+
+**A step states a fact and does not prove it.** Anyone who can write to the branch can add a well-formed step. So `reconcile` never starts from the recorded state
+alone: it computes the history again from the platforms and refuses when the two disagree. `why` gives the link to the platform that holds each fact, and marks the ones that only the record holds.
+
+**What it needs.** The job that writes the record needs permission to write to the repository. On GitHub that is `contents: write`, and `checks: write` for the
+check on the commit, and nothing more. The permission covers every branch without protection, so protect the main one and keep this job apart from build and test.
+
+**When you rewrote the branch yourself.** This clone keeps reporting it, and nothing is added. Check the branch, then run
+`git update-ref -d refs/foundry/delivery`: the clone starts again from what the branch holds now.
+
+**What it holds.** Keys, commits, digests, references and account ids; no name, address or message. On a public repository the record is public.
 
 ## What it will never do
 
@@ -88,7 +113,7 @@ itself, such as `node -e` or `python -c`, is not seen by those gates.
 
 ## Contracts
 
-The file follows `tenant.v1`, and each environment in it follows `environment.v1`. The fields are in
+The file follows `tenant.v1`, and each environment in it follows `environment.v1`. A step of the record follows `delivery-step.v1`. The fields are in
 [Contracts](/foundry/en/reference/contracts/). An example for Spring Boot, Angular and three environments is in
 `plugins/foundry-delivery/examples/spring-boot-angular/delivery.json`. The output of `--json` is described in
 `plugins/foundry-delivery/references/json-output.md`.

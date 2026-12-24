@@ -36,16 +36,41 @@ Installalo e abilitalo con le tre righe qui sotto. Il plugin ha `defaultEnabled:
 - Dice quale piano del tuo fornitore offre ciò che manca, con la pagina che lo afferma e il giorno in cui è stata letta.
 - Con `--online` legge da GitHub se un ambiente ferma davvero un rilascio in attesa di una persona. Fa chiamate di sola
   lettura, con il tuo token.
+- Dice, per il tracker e la chat, se l'automazione della piattaforma è configurata, mancante o non verificabile, come attivarla e quale permesso
+  serve. In questa versione sono tutte `not-checkable`: devi controllarle tu.
 - Chiede conferma prima che Claude scriva `.foundry/delivery.json`, ogni volta. Un override non elimina la domanda.
 
 [Controllare una consegna](/foundry/it/how-to/check-a-delivery/) lo spiega passo per passo.
 
 ## Che cosa non fa ancora
 
-- Non tiene un registro delle attività e dei rilasci.
+- Non può riempire il registro da una piattaforma reale: `foundry delivery reconcile` risponde `unsupported`, codice di uscita 2. I lettori sono il prossimo passo.
 - Non rifiuta una build che non è stata provata. Finché non lo farà, la produzione è protetta solo dalle regole della tua forge.
 - Non dà un database o dei file separati a ogni attività.
 - `--online` legge solo GitHub. GitLab e Azure DevOps risultano non supportati, con codice di uscita 2.
+
+## Il registro
+
+Il registro è un'unica storia di ogni attività e rilascio, sul branch `foundry/delivery` del tuo repository. Ogni passo è un piccolo file, legato a quello
+precedente. I comandi che lo usano sono costruiti e provati su una piattaforma simulata:
+
+| Comando | Che cosa fa |
+|---|---|
+| `foundry delivery reconcile` | legge le piattaforme, ricalcola gli stati e aggiunge solo ciò che è nuovo. Non fa mai merge né push forzati |
+| `foundry delivery status` | mostra lo stato di ogni attività e rilascio, da quando, e chi deve agire |
+| `foundry delivery why <digest>` | mostra come un digest è arrivato dov'è: ticket, commit, test, ricevuta, chi ha approvato, ambienti, oppure `missing` |
+| `foundry delivery verify-ledger` | trova un passo modificato, rimosso o fuori ordine, e un branch riscritto dopo la tua ultima lettura |
+
+**Un passo dichiara un fatto e non lo dimostra.** Chi può scrivere sul branch può aggiungere un passo ben formato. Per questo `reconcile` non parte mai dal solo stato
+registrato: ricalcola la storia dalle piattaforme e rifiuta quando le due non concordano. `why` dà il link alla piattaforma che conserva ogni fatto, e segna quelli che si trovano solo nel registro.
+
+**Che cosa gli serve.** Il job che scrive il registro ha bisogno del permesso di scrivere nel repository. Su GitHub è `contents: write`, più `checks: write` per il
+controllo sul commit, e nient'altro. Il permesso vale per ogni branch non protetto: proteggi quello principale e tieni questo job separato da build e test.
+
+**Se sei stato tu a riscrivere il branch.** Questo clone continua a segnalarlo e non viene aggiunto nulla. Controlla il branch, poi esegui
+`git update-ref -d refs/foundry/delivery`: il clone riparte da ciò che il branch contiene ora.
+
+**Che cosa contiene.** Chiavi, commit, digest, riferimenti e id di account; nessun nome, indirizzo o messaggio. Su un repository pubblico il registro è pubblico.
 
 ## Che cosa non farà mai
 
@@ -89,7 +114,7 @@ programma che scrive il file da sé, come `node -e` o `python -c`.
 
 ## Contratti
 
-Il file segue `tenant.v1` e ogni suo ambiente segue `environment.v1`. I campi sono in
+Il file segue `tenant.v1` e ogni suo ambiente segue `environment.v1`. Un passo del registro segue `delivery-step.v1`. I campi sono in
 [Contratti](/foundry/it/reference/contracts/). Un esempio per Spring Boot, Angular e tre ambienti è in
 `plugins/foundry-delivery/examples/spring-boot-angular/delivery.json`. L'output di `--json` è descritto in
 `plugins/foundry-delivery/references/json-output.md`.

@@ -29,18 +29,21 @@ function evidence([kind, f]) {
   return { kind, ref: f.ref, ...Object.fromEntries(Object.entries(keep).filter(([, v]) => v !== undefined && v !== null)) };
 }
 
-const roleOf = (tenant, role) => tenant.environments.find((e) => e.role === role) ?? null;
+/** The environments with a role, in promotion order. */
+const withRole = (tenant, role) => tenant.environments.filter((e) => e.role === role).sort((a, b) => a.order - b.order);
+
+/** The kinds of test a candidate has to pass: the ones the project names, unit tests and end-to-end tests unless skipped. */
+const requiredKinds = (t) => [...new Set(['unit', ...t.components.flatMap((c) => (c.results ?? []).map((r) => r.kind)), ...(t.endToEnd?.skip === true ? [] : ['end-to-end'])])];
 
 /** What the rules need beside the facts, at one moment. */
 function context({ kind, tenant, releases, seams }, steps, time) {
   const last = steps.at(-1);
   const common = { enteredAt: last?.at ?? '' };
-  if (kind === 'release') return { ...common, acceptance: roleOf(tenant, 'acceptance'), production: roleOf(tenant, 'production'), promotion: seams.promotion };
-  const skipped = tenant.endToEnd?.skip === true;
+  if (kind === 'release') return { ...common, cutAt: steps.findLast((s) => s.to === 'cut')?.at ?? '', acceptance: withRole(tenant, 'acceptance'), production: withRole(tenant, 'production')[0] ?? null, promotion: seams.promotion };
   return {
     ...common,
-    required: skipped ? ['unit'] : ['unit', 'end-to-end'],
-    development: roleOf(tenant, 'development')?.id ?? null,
+    required: requiredKinds(tenant),
+    development: withRole(tenant, 'development').map((e) => e.id),
     before: last?.to === 'blocked' ? last.from : null,
     reworkSince: steps.findLast((s) => s.from === 'in_release' && s.to === 'in_development')?.at ?? null,
     releases: viewAt(releases, time),

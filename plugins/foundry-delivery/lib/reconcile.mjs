@@ -18,7 +18,7 @@ import { fileOf, readLedger } from './ledger.mjs';
 import { openAdapter } from './adapters/index.mjs';
 import { isFinal, waitsFor } from './states.mjs';
 import { lastOf, problemIn } from './facts.mjs';
-import { isItemKey } from './ids.mjs';
+import { caseTwin, isItemKey } from './ids.mjs';
 import { utcSeconds } from './text.mjs';
 import { settle } from './settle.mjs';
 
@@ -61,12 +61,18 @@ function factReader(adapter, tenant) {
 
 const carries = (steps, id) => steps[0]?.evidence.some((e) => e.kind === 'item' && e.ref === `item/${id}`);
 
+/** A key that is another one in other capitals: two folders on one system, one on another. */
+function twinOf(ledger, kind, id) {
+  const twin = caseTwin(id, [...ledger.subjects[kind].keys()]);
+  return twin ? { outcome: 'refused', reason: `${id} differs from ${twin} only by capital letters` } : null;
+}
+
 /** Settle the releases first, then the tasks they carry. */
 async function plan({ wanted, ledger, tenant, readFacts, seams, actor }) {
   const releases = new Map();
   const release = async (id) => {
     if (!releases.has(id)) {
-      const read = await readFacts('release', id);
+      const read = twinOf(ledger, 'release', id) ?? await readFacts('release', id);
       const steps = ledger.subjects.release.get(id) ?? [];
       const r = read.outcome === 'ok' ? settle({ kind: 'release', id, tenant, facts: read.facts, steps, seams, actor }) : { ...read, added: [], steps, unconfirmed: [] };
       releases.set(id, { kind: 'release', id, ...r });
@@ -76,7 +82,7 @@ async function plan({ wanted, ledger, tenant, readFacts, seams, actor }) {
   const task = async (id) => {
     const steps = ledger.subjects.task.get(id) ?? [];
     const none = (r) => ({ kind: 'task', id, outcome: r.outcome, reason: r.reason, added: [], steps, unconfirmed: [], facts: null });
-    const read = await readFacts('task', id);
+    const read = twinOf(ledger, 'task', id) ?? await readFacts('task', id);
     if (read.outcome !== 'ok') return none(read);
     const carriers = [];
     for (const [rid, s] of ledger.subjects.release) if (carries(s, id)) carriers.push(await release(rid));

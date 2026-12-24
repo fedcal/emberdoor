@@ -18,7 +18,7 @@ export const PASSING = {
   promotion: () => ({ status: 'pass', ref: 'promotion/r-7' }),
 };
 
-const test = (n, kind, status, more = {}) => ({ kind, status, ran: 12, at: at(n), ref: `run/${1000 + n}`, ...more });
+const test = (n, kind, status, more = {}) => ({ kind, status, ran: 12, skipped: 0, at: at(n), ref: `run/${1000 + n}`, ...more });
 const copy = (value, edit) => { const v = structuredClone(value); edit?.(v); return v; };
 
 export const taskFacts = (edit) => copy({

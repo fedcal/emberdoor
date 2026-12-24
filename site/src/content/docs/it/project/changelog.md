@@ -26,7 +26,12 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
   user's plan does not enforce and what costs money. `--online` asks GitHub, with the user's own read-only token,
   whether an environment really holds a deployment for a person. It exits 0, 1 or 2; 2 is never a pass. The delivery
   cycle itself is not available, and the formats can change until its first release.
-- Two incubating contracts, `tenant.v1` and `environment.v1`.
+- `foundry delivery reconcile`, `status`, `why` and `verify-ledger`: one record of tasks and releases on the branch
+  `foundry/delivery` of the user's repository, computed from facts and never merged or forced. No platform can be read
+  into it yet, so `reconcile` answers unsupported, exit 2, on a real project.
+- Three incubating contracts, `tenant.v1`, `environment.v1` and `delivery-step.v1`.
+- `scripts/run-box-tests.mjs` runs the tests of an exit box of the roadmap. It exits 2 when no test ran or any was
+  skipped, which Node's own runner reports as a pass.
 - A write to `.foundry/delivery.json`, by a file tool or by a shell command, is always asked. A project's own
   `protectedPaths` cannot leave it out, and an override for `protected-path` does not cover it.
 

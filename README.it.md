@@ -55,7 +55,7 @@ Regole applicate, non suggerite: così è garantito il lavoro dei reparti. I gat
 | Le nove regole Bash, da [`rm-recursive-force`](https://fedcal.github.io/foundry/it/reference/gates/rm-recursive-force/) a [`git-push-force`](https://fedcal.github.io/foundry/it/reference/gates/git-push-force/) | Un comando Bash o PowerShell corrisponde nel testo a un pattern distruttivo | Indirezione tramite variabile, alias o heredoc; ciò che fa un processo figlio |
 | [`secrets`](https://fedcal.github.io/foundry/it/reference/gates/secrets/) | Il contenuto di Write, Edit o NotebookEdit, o il contenuto che un comando di shell scrive in linea (`echo`, `printf`, un heredoc, uno script di `sed -i`), corrisponde a uno di dieci formati di segreto | Un segreto in un altro formato; il contenuto che un comando di shell prende da una variabile, da un file o da un processo figlio |
 | [`subagent-firewall`](https://fedcal.github.io/foundry/it/reference/gates/subagent-firewall/) | La risposta di un subagente supera 900 token stimati (tre volte `handoffSummaryTokenBudget`, predefinito 300) | Una risposta sotto quella soglia, per quanto lunga sembri |
-| [Validazione dei contratti](https://fedcal.github.io/foundry/it/concepts/contracts/) | `blackboard_write` riceve un artefatto che non rispetta il suo JSON Schema versionato (diciassette schemi) | Se un artefatto valido è vero |
+| [Validazione dei contratti](https://fedcal.github.io/foundry/it/concepts/contracts/) | `blackboard_write` riceve un artefatto che non rispetta il suo JSON Schema versionato (diciotto schemi) | Se un artefatto valido è vero |
 
 Tutti i 20 gate sono elencati in [Gate](https://fedcal.github.io/foundry/it/reference/gates/). Leggi i [Limiti](https://fedcal.github.io/foundry/it/start/limits/) prima di affidarti a uno di essi: le regole Bash cercano nel testo grezzo del comando, e le modalità auto e bypassPermissions di Claude Code instradano molte modifiche tramite Bash ([anthropics/claude-code#89251](https://github.com/anthropics/claude-code/issues/89251), aperta). Un file scritto tramite la shell è giudicato dalle regole dei segreti e dei percorsi protetti solo quando il comando stesso nomina la destinazione e il contenuto (`sed -i`, un heredoc, `tee`, una redirezione, `cp`, `mv`); una scrittura fatta da un processo figlio (`npm install`, uno script, `make`), dal codice in linea di un altro programma o tramite una variabile non è giudicata.
 
@@ -116,7 +116,7 @@ Senza nome elenca i cinque profili. Il comando rifiuta di girare fuori da un rep
 
 ## Che cosa c'è nel repository
 
-Quattordici plugin, 81 agenti, 87 skill e diciassette schemi di contratto. La vetrina è `foundry-core` (kernel: gate, contratti, memoria governata, server MCP, CLI), `foundry-dev` e `foundry-quality`. Ogni altro plugin è un'estensione, elencata nella [pagina Estensioni](https://fedcal.github.io/foundry/it/plugins/extensions/). Ogni plugin dichiara `dependencies: [foundry-core]`.
+Quattordici plugin, 81 agenti, 87 skill e diciotto schemi di contratto. La vetrina è `foundry-core` (kernel: gate, contratti, memoria governata, server MCP, CLI), `foundry-dev` e `foundry-quality`. Ogni altro plugin è un'estensione, elencata nella [pagina Estensioni](https://fedcal.github.io/foundry/it/plugins/extensions/). Ogni plugin dichiara `dependencies: [foundry-core]`.
 
 Dalla radice del repository, ogni comando produce il numero accanto:
 
@@ -124,7 +124,7 @@ Dalla radice del repository, ogni comando produce il numero accanto:
 ls plugins | wc -l                      # 14 plugins
 ls -d plugins/*/agents/* | wc -l        # 81 agents
 ls -d plugins/*/skills/* | wc -l        # 87 skills
-ls plugins/foundry-core/schemas | wc -l # 17 schemas
+ls plugins/foundry-core/schemas | wc -l # 18 schemas
 node --test 'plugins/*/test/*.test.mjs' # 2907 tests, 0 failures
 ```
 

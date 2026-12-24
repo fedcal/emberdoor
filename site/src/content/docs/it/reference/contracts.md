@@ -1,6 +1,6 @@
 ---
 title: Schemi dei contratti
-description: I diciassette schemi JSON versionati con cui gli agenti si passano il lavoro, con i campi obbligatori e un esempio valido per ciascuno.
+description: I diciotto schemi JSON versionati con cui gli agenti si passano il lavoro, con i campi obbligatori e un esempio valido per ciascuno.
 sidebar:
   order: 4
 last_reviewed: "2026-12-08"
@@ -30,7 +30,7 @@ Puoi validare qualsiasi cosa in qualsiasi momento:
 node plugins/foundry-core/bin/foundry.mjs validate finding.v1 .foundry/blackboard/audit/appsec-reviewer.json
 ```
 
-## I diciassette contratti
+## I diciotto contratti
 
 | Contratto | Scopo | Produttore tipico |
 |---|---|---|
@@ -51,6 +51,7 @@ node plugins/foundry-core/bin/foundry.mjs validate finding.v1 .foundry/blackboar
 | `strike.v1` | La traccia di un passaggio "Scan wide, strike narrow"; pilota opzionale, spento per default | un agente pilota, con `blackboard_write` sotto `<agente>.strike` |
 | `tenant.v1` | In incubazione. Il file di consegna di un progetto | una persona; lo legge `foundry-delivery` |
 | `environment.v1` | In incubazione. Un ambiente dentro `tenant.v1` | una persona; lo legge `foundry-delivery` |
+| `delivery-step.v1` | In incubazione. Un passo del registro della consegna | `foundry delivery reconcile` |
 
 ---
 
@@ -625,6 +626,29 @@ può cambiare fino al primo rilascio del ciclo di consegna.
 }
 ```
 
+## `delivery-step.v1`
+
+**In incubazione.** Un passo di un'attività o di un rilascio: un file sul branch `foundry/delivery`, legato al passo precedente dal suo hash.
+Contiene chiavi, commit, digest, riferimenti e id di account, e nessun nome, indirizzo o messaggio. Un passo dichiara ciò che è stato letto dalle
+piattaforme. Da solo non è una prova, perché chi può scrivere sul branch può aggiungerne uno.
+
+```json
+{
+  "schema": "delivery-step.v1",
+  "tenant": "orders",
+  "subject": { "kind": "task", "id": "ORD-142" },
+  "seq": 1,
+  "previous": null,
+  "from": null,
+  "to": "planned",
+  "assignment": 0,
+  "at": "2026-12-01T08:00:00Z",
+  "cause": { "kind": "item", "ref": "item/ORD-142" },
+  "actor": { "kind": "engine" },
+  "evidence": [{ "kind": "item", "ref": "item/ORD-142" }]
+}
+```
+
 ## `environment.v1`
 
 **In incubazione.** Un ambiente dentro `tenant.v1`. Obbligatori: `schema`, `id`, `role`, `order`. Un comando è un elenco di argomenti, mai una riga
@@ -666,6 +690,7 @@ tutti gli schemi della directory; `handoff.v1` resta valido accanto a `handoff.v
 | `adr.v1` | `schemas/adr.v1.schema.json` | `schema`, `producedBy`, `number`, `title`, `status`, `date`, `context`, `options`, `decision` | 13 |
 | `check-result.v1` | `schemas/check-result.v1.schema.json` | `schema`, `producedBy`, `checkId`, `plugin`, `kind`, `target`, `status`, `exitCode`, `reason`, `evidence`, `startedAt`, `finishedAt`, `durationMs`, `tool` | 20 |
 | `compliance-check.v1` | `schemas/compliance-check.v1.schema.json` | `schema`, `producedBy`, `controlId`, `jurisdiction`, `instrument`, `requirement`, `status`, `rationale`, `assessedOn`, `disclaimer` | 13 |
+| `delivery-step.v1` | `schemas/delivery-step.v1.schema.json` | `schema`, `tenant`, `subject`, `seq`, `previous`, `from`, `to`, `at`, `cause`, `actor`, `evidence` | 12 |
 | `environment.v1` | `schemas/environment.v1.schema.json` | `schema`, `id`, `role`, `order` | 13 |
 | `estimate.v1` | `schemas/estimate.v1.schema.json` | `schema`, `producedBy`, `scope`, `items`, `assumptions` | 9 |
 | `fact.v1` | `schemas/fact.v1.schema.json` | `schema`, `producedBy`, `id`, `type`, `scope`, `title`, `body`, `confidence`, `source`, `created` | 14 |
@@ -749,6 +774,25 @@ proprietà aggiuntive rifiutate.
 | `evidence` | `array<object>` | no | — |
 | `assessedOn` | `string` | sì | format date |
 | `disclaimer` | `const "Automated technical assessment. Not legal advice."` | sì | — |
+
+### `delivery-step.v1` campi
+
+proprietà aggiuntive rifiutate.
+
+| Campo | Tipo | Obbligatorio | Vincoli |
+|---|---|---|---|
+| `schema` | `const "delivery-step.v1"` | sì | — |
+| `tenant` | `string` | sì | pattern `^[a-z0-9][a-z0-9-]{0,62}$` |
+| `subject` | `object` | sì | — |
+| `seq` | `integer` | sì | 1–∞ |
+| `previous` | `string\|null` | sì | pattern `^sha256:[a-f0-9]{64}$` |
+| `from` | `string\|null` | sì | pattern `^[a-z][a-z_]{1,30}$` |
+| `to` | `string` | sì | pattern `^[a-z][a-z_]{1,30}$` |
+| `assignment` | `integer` | no | 0–∞ |
+| `at` | `string` | sì | pattern `^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$` |
+| `cause` | `object` | sì | — |
+| `actor` | `object` | sì | — |
+| `evidence` | `array<object>` | sì | items 0–1000 |
 
 ### `environment.v1` campi
 

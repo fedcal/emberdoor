@@ -156,6 +156,12 @@ const VALID = {
     invertChecks: [{ cause: 'outbox not drained', check: 'node --test test/outbox.test.mjs', result: 'pass' }],
     reScans: 0,
   },
+  'delivery-step.v1': {
+    schema: 'delivery-step.v1', tenant: 'orders', subject: { kind: 'task', id: 'ORD-142' }, seq: 2,
+    previous: `sha256:${'a'.repeat(64)}`, from: 'planned', to: 'assigned', assignment: 1, at: '2026-12-01T08:05:00Z',
+    cause: { kind: 'item', ref: 'item/ORD-142' }, actor: { kind: 'engine', run: 'run/77', tenantFileCommit: 'b'.repeat(40) },
+    evidence: [{ kind: 'item', ref: 'item/ORD-142', account: { provider: 'jira', accountId: '557058:aa' } }],
+  },
   'environment.v1': {
     schema: 'environment.v1', id: 'production', role: 'production', order: 3, forgeEnvironment: 'production',
     commands: { deploy: ['node', 'deploy.mjs'], observe: ['node', 'observe.mjs'] }, approval: 'platform',
@@ -335,6 +341,16 @@ const INVALID = {
     ['two re-scans', (d) => ({ ...d, reScans: 2 }), 'above maximum 1'],
     ['why over maxLength', (d) => ({ ...d, why: 'x'.repeat(301) }), 'longer than 300'],
     ['unexpected property', (d) => ({ ...d, persona: 'world-class architect' }), 'unexpected property "persona"'],
+  ],
+  'delivery-step.v1': [
+    ['missing previous', (d) => without(d, 'previous'), 'missing required property "previous"'],
+    ['previous is not a hash', (d) => ({ ...d, previous: 'abc' }), '#/previous'],
+    ['a time that is not UTC to the second', (d) => ({ ...d, at: '2026-12-01T08:05:00+01:00' }), '#/at'],
+    ['a key that is a path', (d) => ({ ...d, subject: { kind: 'task', id: '../x' } }), '#/subject/id'],
+    ['an address in place of a reference', (d) => ({ ...d, cause: { kind: 'item', ref: 'https://example.org/x' } }), '#/cause/ref'],
+    ['a name beside an account', (d) => ({ ...d, evidence: [{ ...d.evidence[0], account: { provider: 'jira', accountId: '1', name: 'x' } }] }), 'unexpected property "name"'],
+    ['a kind of subject nobody defined', (d) => ({ ...d, subject: { kind: 'environment', id: 'x' } }), '#/subject/kind: must be one of'],
+    ['a title', (d) => ({ ...d, title: 'x' }), 'unexpected property "title"'],
   ],
   'environment.v1': [
     ['missing role', (d) => without(d, 'role'), 'missing required property "role"'],

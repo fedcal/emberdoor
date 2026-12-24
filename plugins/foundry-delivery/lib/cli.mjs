@@ -8,30 +8,73 @@
  * With --json the standard output holds one JSON document and nothing else; its shape is documented
  * in references/json-output.md, because other programs read it.
  */
-import { cleanDeep } from './text.mjs';
+import { clean, cleanDeep } from './text.mjs';
 import { check } from './check.mjs';
-import { renderCheck } from './render.mjs';
+import { reconcile } from './reconcile.mjs';
+import { status } from './status.mjs';
+import { why } from './why.mjs';
+import { verifyLedger } from './verify-ledger.mjs';
+import { isRemoteName } from './record-git.mjs';
+import { renderCheck, renderReconcile, renderStatus, renderVerify, renderWhy } from './render.mjs';
 
 export const USAGE = `foundry delivery — check and record a delivery that your own platforms run
 
   foundry delivery check [--online] [--json]
         what is configured, what is missing, what your plan does not enforce and what costs money.
         Offline by default; --online reads your forge with your own read-only token
+  foundry delivery reconcile [--task <key>] [--release <id>] [--remote <name>] [--json]
+        read the platforms, compute the state again, and add what is new to the record (a branch of
+        your repository) and to the check on the commit. No platform can be read yet: exit 2
+  foundry delivery status [<item or release>] [--fetch] [--remote <name>] [--json]
+        the recorded state of every task and release, since when, and who acts next
+  foundry delivery why <digest, commit, item or release> [--fetch] [--remote <name>] [--json]
+        how it got where it is: each fact with its link, or missing
+  foundry delivery verify-ledger [--fetch] [--remote <name>] [--json]
+        whether the record is as it was written, and what that proves
 
   Exit: 0 clean, 1 findings or refused, 2 could not measure
   The file is .foundry/delivery.json (contract tenant.v1).`;
 
+/** `flags` stand alone, `values` take the next argument, `key` is the one word a command may take. */
 const COMMANDS = {
-  check: { flags: ['--online'], run: (ctx, o) => check(ctx, { online: o.has('--online') }), render: renderCheck },
+  check: { flags: ['online'], run: check, render: renderCheck },
+  reconcile: { values: ['task', 'release', 'remote'], run: reconcile, render: renderReconcile },
+  status: { flags: ['fetch'], values: ['remote'], key: 'optional', run: status, render: renderStatus },
+  why: { flags: ['fetch'], values: ['remote'], key: 'required', run: why, render: renderWhy },
+  'verify-ledger': { flags: ['fetch'], values: ['remote'], run: verifyLedger, render: renderVerify },
 };
+
+/** The arguments of one command as options, or null when one of them is not known. */
+function parse(command, args) {
+  const options = {};
+  for (let i = 0; i < args.length; i += 1) {
+    const name = args[i].startsWith('--') ? args[i].slice(2) : null;
+    if (name === 'json' || command.flags?.includes(name)) options[name] = true;
+    else if (command.values?.includes(name) && args[i + 1] !== undefined && !args[i + 1].startsWith('-')) options[name] = args[i += 1];
+    else if (name === null && command.key && options.key === undefined && args[i] !== '' && !args[i].startsWith('-')) options.key = args[i];
+    else return null;
+  }
+  if (command.key === 'required' && options.key === undefined) return null;
+  return options.remote === undefined || isRemoteName(options.remote) ? options : null;
+}
 
 export async function run(args, { root, kernel, env = process.env, out = console.log, errOut = console.error, http = {} }) {
   const [name, ...rest] = args;
   if (name === undefined || name === 'help' || name === '--help' || name === '-h') { out(USAGE); return 0; }
   const command = Object.hasOwn(COMMANDS, name) ? COMMANDS[name] : null;
-  const unknown = command ? rest.filter((a) => a !== '--json' && !command.flags.includes(a)) : [name];
-  if (unknown.length) { errOut(`Unknown argument.\n\n${USAGE}`); return 2; }
-  const report = await command.run({ root, kernel, env, http }, new Set(rest));
-  out(rest.includes('--json') ? JSON.stringify(cleanDeep(report), null, 2) : command.render(report));
+  const options = command ? parse(command, rest) : null;
+  if (!options) { errOut(`Unknown argument.\n\n${USAGE}`); return 2; }
+  const { json, ...asked } = options;
+  let report;
+  try {
+    report = await command.run({ root, kernel, env, http }, asked);
+  } catch (err) {
+    // A crash is never a refusal: nothing was measured.
+    const reason = clean(err?.message ?? 'unknown error', 300);
+    if (json) out(JSON.stringify({ command: name, format: 1, verdict: 'could-not-measure', exitCode: 2, reason }, null, 2));
+    else errOut(`foundry delivery ${name}: ${reason} (exit 2)`);
+    return 2;
+  }
+  out(json ? JSON.stringify(cleanDeep(report), null, 2) : command.render(report));
   return report.exitCode;
 }

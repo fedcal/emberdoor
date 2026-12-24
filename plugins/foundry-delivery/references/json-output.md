@@ -14,6 +14,7 @@ when a field changes its meaning or goes away; a new field does not raise it. Ig
   not measure. **2 is not a pass**, and must not be drawn as one.
 - Every string may come from a ticket, a branch name or a platform. Control characters are already
   removed. Show it as text, never as markup, and never as a command.
+- After an unexpected error the document holds only `command`, `format`, `verdict`, `exitCode` 2 and `reason`.
 - No credential value is ever in the output. Names of variables are.
 - Dates are UTC, in the form `2026-12-24T10:00:00Z`; a day alone is `2026-12-24`.
 
@@ -29,6 +30,7 @@ when a field changes its meaning or goes away; a new field does not raise it. Ig
 | `problems[]` | `{ path, message }` | what is wrong in the file. When there is one, nothing else was checked and `capabilities` is empty |
 | `capabilities[]` | object | one part of the delivery, below |
 | `costs[]` | `{ what, limit, note, page }` | what costs money, on whose account. `limit` and `page` may be null |
+| `notCheckable[]` | string | ids of the parts that no program could check. They do not change the exit code; show them, so that a person looks |
 | `planFacts[]` | `{ id, statement, source, readOn }` | what a vendor's plan offers, where that was read and when |
 | `reads[]` | `{ operation, host, method, path, attempts, outcome }` | every call that was made. Empty offline |
 
@@ -36,12 +38,14 @@ A capability:
 
 | Field | Type | Meaning |
 |---|---|---|
-| `id` | string | `tracker`, `chat`, `forge`, `ci`, `component:<id>`, `end-to-end`, `environment:<id>`, `approval:<id>`, `rollback:<id>`, or a part of Foundry. For an environment that is not there, `<id>` is its role |
+| `id` | string | `tracker`, `chat`, `forge`, `ci`, `automation:tracker`, `automation:chat`, `component:<id>`, `end-to-end`, `environment:<id>`, `approval:<id>`, `rollback:<id>`, or a part of Foundry. For an environment that is not there, `<id>` is its role |
 | `role` | string | only on what belongs to an environment |
 | `state` | string | below |
 | `finding` | boolean | the reason for exit 1 |
 | `doneBy` | `{ kind, name }` | `platform`, `person`, `foundry` or `nobody` |
 | `missing[]` | string | keys of the tenant file |
+| `needs` | string or null | the plan, permission or preparation an automation needs |
+| `reason` | string or null | why it could not be checked |
 | `accounts[]` | `{ what, page }` | an account the user has to create |
 | `notes[]` | string | sentences for a person |
 | `plan` | object or null | `{ offeredBy, statement, source, readOn }`: the plan that offers what is missing |
@@ -57,3 +61,76 @@ A capability:
 | `available` | a part of Foundry that works today |
 | `not-built` | a part of Foundry that this version does not have |
 | `could-not-measure` | the platform was asked and gave no usable answer, or cannot be asked |
+| `missing` | only for an automation: there is none, or the platform says it is not active |
+| `not-checkable` | only for an automation: this version has no way to read it; `reason` says why |
+
+## What the commands of the record have in common
+
+| Field | Type | Meaning |
+|---|---|---|
+| `tenant` | string or null | null when no valid tenant file was read |
+| `record` | object | `{ branch, tip, fetchedAt }`: the branch, its last commit, and when this clone last read it. `reconcile` has no `fetchedAt` |
+| `reason` | string or null | one sentence when the command could not do its work |
+| `problems[]` | `{ path, message }` | what is wrong in the record |
+
+**A recorded step states a fact and does not prove it.** Whoever can write to the branch can add a well-formed
+step. A program that shows the record must not draw a step as verified.
+
+States of a task: `planned`, `assigned`, `in_development`, `in_verification`, `dev_queued`, `in_functional_test`,
+`mergeable`, `merged`, `in_release`, `delivered`, `blocked`, `cancelled`. States of a release: `cut`,
+`in_acceptance`, `accepted`, `awaiting_approval`, `approval_expired`, `deploying`, `verifying`, `live`,
+`rolling_back`, `rolled_back`, `rollback_failed`, `rejected`, `superseded`. Environments and kinds of test have the
+names the project gave them: do not expect a fixed list.
+
+`waitsFor` is `{ actor, needs }`: who acts next and what the state waits for. It is null in a final state.
+
+## `status`
+
+`verdict` is `shown`, `findings`, `unknown` (the item asked for is not in the record) or `could-not-measure`.
+`tasks[]` and `releases[]` hold:
+
+| Field | Type | Meaning |
+|---|---|---|
+| `id`, `state`, `since` | string | the key, the recorded state, and when the platform said it began |
+| `ageSeconds` | number | from `since` to now |
+| `waitsFor` | object or null | above |
+| `cause` | `{ kind, ref, link }` | the fact behind the last step. `link` is null when no page is known |
+| `steps` | number | how many steps are recorded |
+| `link` | string or null | the page of the item or release |
+| `assignment`, `assignee` | number, object or null | tasks only. `assignee` is `{ provider, accountId }`; the record has no name |
+| `items[]` | string | releases only: the keys it carries |
+
+## `why`
+
+`verdict` is `complete`, `incomplete` (exit 1), `unknown`, `findings` or `could-not-measure`. `query` is what was asked and
+`missing` the number of facts that are not there. `subjects[]` is `{ kind, id, state, facts[] }`, releases first, then the tasks they
+carry. A fact:
+
+| Field | Type | Meaning |
+|---|---|---|
+| `fact` | string | its name, such as `item`, `receipt` or `seen in production` |
+| `status` | `recorded`, `missing` | |
+| `ref`, `link` | string or null | the reference in the record and the page that holds it |
+| `at` | string or null | time of the step |
+| `heldBy` | `platform`, `record-only`, null | where to ask: at the link, or nowhere but the record |
+| `step`, `detail` | number, object | the step and its commit, tree, digests, environment, account, enforcement |
+
+## `verify-ledger`
+
+`verdict` is `intact`, `findings` or `could-not-measure`. `steps` is the number of steps read. `proves[]` and `doesNotProve[]`
+are sentences: show both. `proves` is empty unless the verdict is `intact`.
+
+## `reconcile`
+
+`verdict` is `ok`, `refused`, `could-not-measure` or `unsupported` (no adapter reads this platform: every real project today).
+`calls[]` has the form of `reads[]` in `check`; a push has `host: null`. `subjects[]`:
+
+| Field | Type | Meaning |
+|---|---|---|
+| `kind`, `id`, `state` | string | the task or release and its recorded state after the run |
+| `outcome` | `ok`, `refused`, `could-not-measure` | |
+| `reason` | string or null | why it was not `ok` |
+| `added[]` | `{ seq, from, to, at, cause }` | the steps this run wrote |
+| `unconfirmed[]` | number | recorded steps that the platforms do not give again |
+| `waitsFor` | object or null | above |
+| `check` | `written`, `unchanged`, `none`, `could-not-measure` | the check on the last commit |

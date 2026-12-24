@@ -7,10 +7,11 @@
  * capability = {
  *   id, role,          `role` only for what belongs to an environment
  *   state,             configured, partial, absent, skipped, enforced, manual, available,
- *                      not-built, could-not-measure
+ *                      not-built, could-not-measure; for an automation also missing, not-checkable
  *   finding,           true when `check` must exit 1 because of it
  *   doneBy,            { kind: platform | foundry | person | nobody, name }
  *   missing,           keys of the tenant file, as dotted paths
+ *   needs, reason      the plan or permission an automation needs, and why it could not be checked
  *   accounts,          [{ what, page }] the account the user has to create
  *   notes,             sentences
  *   plan }             { offeredBy, statement, source, readOn } or null
@@ -24,7 +25,7 @@ export const REQUIRED_ROLES = Object.freeze(['development', 'acceptance', 'produ
 
 /** Everything Foundry itself does. */
 export const FOUNDRY_PARTS = Object.freeze([
-  { id: 'record', state: 'not-built', note: 'One history of tasks and releases, on a branch of your repository. It comes with a later version of this plugin.' },
+  { id: 'record', state: 'available', note: 'One history of tasks and releases, on the branch foundry/delivery of your repository. No platform can be read into it yet: the readers come with later versions of this plugin.' },
   { id: 'promotion-rule', state: 'not-built', note: 'May these digests go to this environment? It comes with a later version of this plugin: today nothing refuses a build that was not tested.' },
   { id: 'plan-and-cost-check', state: 'available', note: 'This command.' },
   { id: 'machine-gates', state: 'available', note: 'The gates of foundry-core on the developer\'s machine.' },
@@ -36,7 +37,7 @@ const has = (o, dotted) => {
   return v !== undefined && !(v && typeof v === 'object' && !Object.keys(v).length);
 };
 const cap = (id, state, doneBy, extra = {}) => ({
-  id, state, finding: false, doneBy, missing: [], accounts: [], notes: [], plan: null, ...extra,
+  id, state, finding: false, doneBy, missing: [], needs: null, reason: null, accounts: [], notes: [], plan: null, ...extra,
 });
 const platform = (name) => ({ kind: 'platform', name });
 const FOUNDRY = { kind: 'foundry', name: 'Foundry' };
@@ -63,13 +64,47 @@ function connection(t, group, platforms, { required = false } = {}) {
   return cap(group, missing.length ? 'partial' : 'configured', platform(p.name), { finding: missing.length > 0, missing });
 }
 
-function chatNotes(t, platforms) {
-  if (!t.chat) return [];
-  const notes = ['Foundry sends no message and holds no chat credential: the vendor\'s own app does it.'];
-  const sub = platforms.chat[t.chat.provider].subscribe?.[t.forge?.provider];
-  if (sub && t.forge?.repository) notes.push(`In the channel, subscribe with: ${sub.command.replace('{repository}', t.forge.repository)} (guide: ${sub.guide})`);
-  else notes.push('No subscription command is known for this pair of chat and forge: follow the vendor\'s guide.');
-  return notes;
+/** The vendor's own automation for this tracker, or its notices for this pair of chat and forge. */
+function automationData(t, kind, platforms) {
+  const p = platforms[kind][t[kind].provider];
+  if (kind === 'tracker') return p.automation ?? null;
+  const sub = p.subscribe?.[t.forge?.provider];
+  return sub && t.forge.repository ? { ...sub, what: `in the channel, ${sub.command.replace('{repository}', t.forge.repository)}` } : null;
+}
+
+const NO_WRITE = {
+  tracker: 'Foundry moves no item: the platform\'s own automation does it, once a person has set it up.',
+  chat: 'Foundry sends no message and holds no chat credential: the vendor\'s own app does it.',
+};
+
+/**
+ * Whether the platform's automation is active: configured, missing or not-checkable. Only an adapter
+ * that read it says configured or missing; without one the state is not-checkable, with the reason.
+ */
+function automation(t, kind, { platforms, online }) {
+  const id = `automation:${kind}`;
+  if (!t[kind]) return cap(id, 'missing', NOBODY, { missing: [`${kind}.provider`], notes: [NO_WRITE[kind]] });
+  const known = automationData(t, kind, platforms);
+  const vendor = platform(platforms[kind][t[kind].provider].name);
+  const notes = [NO_WRITE[kind], ...(known ? [`To set up: ${known.what} (guide: ${known.guide})`] : [])];
+  const read = online?.automations?.[kind];
+  if (read?.status === 'configured') return cap(id, 'configured', vendor, { notes });
+  if (read?.status === 'missing') return cap(id, 'missing', vendor, { finding: true, notes, needs: read.needs ?? known?.needs ?? null });
+  const reason = read?.reason ?? known?.reason ?? 'this version has no guide for this pair of platforms: follow the vendor\'s';
+  return cap(id, 'not-checkable', vendor, { notes, reason, needs: known?.needs ?? null });
+}
+
+const RECORD_FIELDS = 'tenant, subject, seq, previous, from, to, assignment, at, cause, actor, evidence';
+
+/** What the user has to know before a record is written in the repository (REQ-DELIV-025). */
+function recordNotes(forge, online) {
+  const fields = `It holds ${RECORD_FIELDS}: keys, commits, digests, references and account ids, and no name, address or message.`;
+  const open = online?.private === false ? 'This repository is public, so the record is public.' : 'If the repository is public, the record is public.';
+  return [
+    ...(online?.private === true ? [] : [open]), fields,
+    `The job that writes it needs the permission to write to the repository${forge?.recordPermission ? ` (${forge.recordPermission})` : ''}, and nothing more. ` +
+      'That permission is not limited to one branch: it covers every branch without protection, so protect the main one and keep that job apart from build and test.',
+  ];
 }
 
 function component(c, i) {
@@ -175,11 +210,11 @@ function enforcedNotes(t, env, rule) {
 export function buildCapabilities(t, { platforms, facts, online = null }) {
   const forge = t.forge ? platforms.forge[t.forge.provider] : null;
   const forgeName = forge?.name ?? 'your forge';
-  const chat = connection(t, 'chat', platforms);
   const absentRoles = REQUIRED_ROLES.filter((role) => !t.environments.some((e) => e.role === role));
   return [
     connection(t, 'tracker', platforms),
-    { ...chat, notes: [...chat.notes, ...chatNotes(t, platforms)] },
+    connection(t, 'chat', platforms),
+    ...['tracker', 'chat'].map((kind) => automation(t, kind, { platforms, online })),
     connection(t, 'forge', platforms, { required: true }),
     forge
       ? cap('ci', 'configured', platform(forge.ci), { notes: ['It runs your builds, tests and deployments, on your account.'] })
@@ -193,6 +228,6 @@ export function buildCapabilities(t, { platforms, facts, online = null }) {
     })),
     ...t.environments.filter((e) => e.role === 'acceptance' || e.role === 'production')
       .map((e) => approval(t, e, { facts, online, forgeName })),
-    ...FOUNDRY_PARTS.map((p) => cap(p.id, p.state, FOUNDRY, { notes: [p.note] })),
+    ...FOUNDRY_PARTS.map((p) => cap(p.id, p.state, FOUNDRY, { notes: [p.note, ...(p.id === 'record' ? recordNotes(forge, online) : [])] })),
   ];
 }

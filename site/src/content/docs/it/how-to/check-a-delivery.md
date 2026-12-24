@@ -32,8 +32,9 @@ Uno completo, per Spring Boot, Angular e tre ambienti, è in
 `plugins/foundry-delivery/examples/spring-boot-angular/delivery.json`. Puoi anche usare la skill
 `/foundry-delivery:check-delivery`: legge il repository e chiede ciò che non trova.
 
-Gli ambienti possono avere qualsiasi nome e numero. Conta il `role`: uno `development`, uno `acceptance`, uno `production`, e
-`other` per gli altri. Un solo ambiente può essere di produzione.
+Gli ambienti possono avere qualsiasi nome e numero. Conta il `role`: `development`, `acceptance`, `production`, oppure `other` per gli altri.
+Dei primi tre ne serve almeno uno ciascuno. Più ambienti possono essere `development` o `acceptance`: il lavoro deve allora passare in tutti, nell'ordine
+dato da `order`. Un solo ambiente può essere di produzione. Anche il `kind` di un risultato dei test può avere qualsiasi nome, per esempio `security-scan`: ogni tipo che indichi deve passare.
 
 **Non scrivere mai una credenziale in questo file.** Una chiave come `credentials.token` contiene il *nome* di una variabile.
 Il valore resta tra i segreti della tua piattaforma.
@@ -46,7 +47,7 @@ foundry delivery check
 
 | Codice di uscita | Significato |
 |---|---|
-| `0` | tutto ciò che è stato chiesto è configurato |
+| `0` | tutto ciò che questo comando può controllare è in ordine |
 | `1` | qualcosa manca, è sbagliato o non è imposto |
 | `2` | qualcosa non si è potuto misurare. Non è un esito positivo |
 
@@ -86,7 +87,8 @@ versione ne avvia una.
 Il tracker, la chat, la forge e i loro piani sono tuoi. Per una parte mancante il controllo indica l'account da creare e la pagina
 del fornitore. Il tracker e la chat sono facoltativi.
 
-Per la chat, installa l'app del tuo fornitore e invia il comando di iscrizione che il controllo mostra. Foundry non invia messaggi.
+Sono le automazioni delle piattaforme a spostare i ticket e a inviare gli avvisi; Foundry non fa né l'uno né l'altro. Le righe `automation:tracker` e `automation:chat` dicono come attivarle e
+quale permesso serve. Sono `configured`, `missing`, oppure `not-checkable` quando nessun programma ha potuto leggerle. Questa versione non ne legge alcuna, quindi controllale tu: il controllo le elenca alla fine.
 
 ## Per un altro programma
 

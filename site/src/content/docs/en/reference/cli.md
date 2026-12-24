@@ -59,6 +59,7 @@ foundry — Foundry for Claude Code
                                 (exit 0 measured, 2 could-not-measure) [--json]
   foundry delivery check        what is configured and missing on the way to production, from .foundry/delivery.json
                                 (plugin foundry-delivery, incubating; exit 0 ready, 1 findings, 2 could-not-measure)
+  foundry delivery status       the recorded state of tasks and releases; also why, verify-ledger, reconcile and help
                                 [--online] asks your forge with your read-only token [--json]
   foundry packs [list]          every pack the kernel loader reads from enabled plugins
   foundry packs show <ref>      one resolved pack as JSON [--profile <file>] [--control <id>]
@@ -389,11 +390,16 @@ short enough to check by eye.
 
 ```
 foundry delivery check [--online] [--json]
+foundry delivery reconcile [--task <key>] [--release <id>] [--remote <name>] [--json]
+foundry delivery status [<item or release>] [--fetch] [--remote <name>] [--json]
+foundry delivery why <digest, commit, item or release> [--fetch] [--remote <name>] [--json]
+foundry delivery verify-ledger [--fetch] [--remote <name>] [--json]
 ```
 
 Provided by the plugin [`foundry-delivery`](/foundry/en/plugins/delivery/), which is incubating and off by default. The kernel
 starts it only when the plugin is installed and enabled; otherwise it says so and exits `2`. The page
-[Check a delivery](/foundry/en/how-to/check-a-delivery/) shows how to use it.
+[Check a delivery](/foundry/en/how-to/check-a-delivery/) shows how to use `check`. The other four read and write the record; in this version
+`reconcile` answers `unsupported` with exit `2` on a real project, because no platform can be read into the record yet.
 
 ## `foundry packs`
 
@@ -654,7 +660,7 @@ INVALID against strike.v1: tmp/broken.json is not valid JSON (Expected property 
 [exit 1]
 
 $ foundry validate nope.v9 tmp/good.json
-Unknown contract "nope.v9". Available: adr.v1, check-result.v1, compliance-check.v1, environment.v1, estimate.v1, fact.v1, finding.v1, handoff.v1, handoff.v2, pack.v2, plan.v1, requirement.v1, review.v1, risk.v1, strike.v1, tenant.v1, tracker-item.v1
+Unknown contract "nope.v9". Available: adr.v1, check-result.v1, compliance-check.v1, delivery-step.v1, environment.v1, estimate.v1, fact.v1, finding.v1, handoff.v1, handoff.v2, pack.v2, plan.v1, requirement.v1, review.v1, risk.v1, strike.v1, tenant.v1, tracker-item.v1
 [exit 1]
 
 $ foundry validate strike.v1

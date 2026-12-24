@@ -28,7 +28,7 @@
         "production",
         "other"
       ],
-      "description": "what the cycle uses it for. At most one environment has the role production"
+      "description": "what the cycle uses it for. Several environments may have the role development or acceptance: a task or a release has to pass in each of them, in order. At most one is production. `other` is checked and never blocks"
     },
     "order": {
       "type": "integer",

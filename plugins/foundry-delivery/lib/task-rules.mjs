@@ -4,15 +4,16 @@
  *
  *   nextTask(state, view, ctx) -> null | { to, cause: [kind, fact], uses: [[kind, fact], ...] }
  *
- * ctx = { required: [kind], development: environment id | null, before, reworkSince, releases, receipt }
+ * ctx = { required: [kind], development: [environment id], before, reworkSince, releases, receipt }
  *   required      the kinds of test a candidate needs, from the tenant file
+ *   development   the environments with that role, in order: the task has to pass in each. None: it waits
  *   before        the state a blocked task was in
  *   reworkSince   when a rejected release sent the task back; a change merged before it does not count
  *   releases      the steps of the releases that contain the task, as facts { id, to, at, ref }
  *   receipt       (candidate) => { status, ref?, at? }: lib/seams.mjs
  */
 import { BEFORE_MERGE } from './states.mjs';
-import { failed, firstOf, lastOf, passed, sameDigests } from './facts.mjs';
+import { firstOf, lastOf, outcomeOf, passed, sameDigests } from './facts.mjs';
 
 const READY = ['ready', 'in-progress', 'done', 'accepted'];
 const step = (to, cause, ...uses) => ({ to, cause, uses: [cause, ...uses].filter(([, f]) => f) });
@@ -33,28 +34,29 @@ const resultOf = (v, kind, match) => lastOf(v.tests, (t) => t.kind === kind && m
 /** The last thing that failed for the last commit, or null: a red result, or a failed deployment. */
 function failureOf(v, c, { head, candidate }) {
   if (!head) return null;
-  const kinds = [...new Set(v.tests.map((t) => t.kind))];
-  const red = kinds.map((k) => resultOf(v, k, (t) => t.commit === head.commit && (k !== 'functional' || t.environment === c.development))).find(failed);
+  const red = outcomeOf(v.tests.filter((t) => t.commit === head.commit && (!t.environment || c.development.includes(t.environment)))).failure;
   if (red) return ['test', red];
-  const deployed = candidate && lastOf(v.deployments, (d) => d.environment === c.development && sameDigests(d.digests, candidate.digests));
-  return deployed?.status === 'failed' ? ['deployment', deployed] : null;
+  const deployed = candidate && c.development
+    .map((env) => lastOf(v.deployments, (d) => d.environment === env && sameDigests(d.digests, candidate.digests))).find((d) => d?.status === 'failed');
+  return deployed ? ['deployment', deployed] : null;
 }
 
 /** in_verification: the candidate, every required kind of test, and the receipt. */
 function verified(v, c, now) {
   const { candidate } = now;
   if (!candidate) return null;
-  const results = c.required.map((k) => resultOf(v, k, (t) => t.commit === candidate.commit && (!t.tree || t.tree === candidate.tree)));
+  const results = c.required.map((k) => resultOf(v, k, (t) => !t.environment && t.commit === candidate.commit && (!t.tree || t.tree === candidate.tree)));
   if (!results.length || !results.every(passed)) return null;
   const receipt = c.receipt(candidate);
   if (receipt.status !== 'pass') return null;
   return step('dev_queued', ['candidate', candidate], ...results.map((t) => ['test', t]), ['receipt', receipt.ref ? { ...receipt, at: receipt.at ?? candidate.at } : null]);
 }
 
-const running = (v, c, candidate) => {
-  const seen = lastOf(v.observations, (o) => o.environment === c.development);
-  return seen && sameDigests(seen.digests, candidate.digests) ? seen : null;
-};
+/** What each development environment gives through `read`, or null unless every one gives something. */
+function inEach(c, read) {
+  const found = c.development.map(read);
+  return found.length && found.every(Boolean) ? found : null;
+}
 
 const laterOf = (a, b) => (b && b.at > a.at ? b.at : a.at);
 const commitFact = (head, base) => ['commit', { ...head, at: laterOf(head, base), ref: `commit/${head.commit}` }];
@@ -85,12 +87,15 @@ const RULES = {
     return failure ? step('in_development', failure) : verified(v, c, now);
   },
   dev_queued: (v, c, now) => whileCurrent(v, c, now, (candidate) => {
-    const seen = running(v, c, candidate);
-    return seen ? step('in_functional_test', ['observation', seen]) : null;
+    const seen = inEach(c, (env) => {
+      const o = lastOf(v.observations, (x) => x.environment === env);
+      return o && sameDigests(o.digests, candidate.digests) ? o : null;
+    });
+    return seen ? step('in_functional_test', ...seen.reverse().map((o) => ['observation', o])) : null;
   }),
   in_functional_test: (v, c, now) => whileCurrent(v, c, now, (candidate) => {
-    const t = resultOf(v, 'functional', (x) => x.environment === c.development && sameDigests(x.digests, candidate.digests));
-    return passed(t) ? step('mergeable', ['test', t], ['candidate', candidate]) : null;
+    const passes = inEach(c, (env) => outcomeOf(v.tests.filter((x) => x.environment === env && sameDigests(x.digests, candidate.digests))).pass);
+    return passes ? step('mergeable', ...passes.reverse().map((t) => ['test', t]), ['candidate', candidate]) : null;
   }),
   mergeable: (v, c, now) => {
     const { change, head, base } = now;

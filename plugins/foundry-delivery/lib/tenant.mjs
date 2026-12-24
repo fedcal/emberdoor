@@ -13,6 +13,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { loadPlatforms } from './data.mjs';
 import { clean } from './text.mjs';
 
 export const TENANT_FILE = '.foundry/delivery.json';
@@ -45,6 +46,10 @@ function crossRules(t) {
   if (repeated(t.environments.map((e) => e.order)).length) add('environments', 'two environments have the same order');
   const live = t.environments.filter((e) => e.role === 'production').map((e) => e.id);
   if (live.length > 1) add('environments', `more than one environment has the role production: ${live.join(', ')}`);
+  const platforms = loadPlatforms();
+  for (const group of ['tracker', 'chat', 'forge']) {
+    if (t[group] && !Object.hasOwn(platforms[group], t[group].provider)) add(`${group}.provider`, `not a platform this version knows. Known: ${Object.keys(platforms[group]).join(', ')}`);
+  }
   for (const v of Object.values(t.tracker?.stateMap ?? {})) {
     if (!ITEM_STATES.includes(v)) { add('tracker.stateMap', `every value must be one of ${ITEM_STATES.join(', ')}`); break; }
   }

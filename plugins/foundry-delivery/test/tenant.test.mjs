@@ -140,3 +140,23 @@ describe('arguments', () => {
     }
   });
 });
+
+describe('platforms are data, and environments are the project\'s', () => {
+  test('a platform nobody listed is a problem that names the known ones', () => {
+    const r = check(tenant((t) => { t.tracker.provider = 'trello'; }));
+    assert.equal(r.status, 1, r.all);
+    assert.match(problem(r, 'tracker.provider').message, /Known: jira, github/);
+    assert.equal(check(tenant((t) => { t.forge.provider = 'constructor'; })).status, 1);
+  });
+
+  test('seven environments with names of their own, and a kind of test of their own, exit 0', () => {
+    const r = check(tenant((t) => {
+      const like = (id, role, order) => ({ ...structuredClone(t.environments.find((e) => e.role === role)), id, order });
+      t.environments = [like('integration', 'development', 1), like('team-b', 'development', 2), { schema: 'environment.v1', id: 'demo', role: 'other', order: 3, forgeEnvironment: 'demo', commands: { deploy: ['node', 'd.mjs'], observe: ['node', 'o.mjs'] } },
+        like('collaudo', 'acceptance', 4), like('pre-production', 'acceptance', 5), like('load', 'acceptance', 6), like('live-eu', 'production', 7)];
+      t.components[0].results.push({ kind: 'security-scan', format: 'junit-xml', glob: 'scan/*.xml' });
+    }));
+    assert.equal(r.status, 0, r.all);
+    for (const id of ['environment:collaudo', 'environment:demo', 'approval:load', 'approval:live-eu']) assert.ok(cap(r, id), id);
+  });
+});

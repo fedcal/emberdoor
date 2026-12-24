@@ -14,7 +14,9 @@ export function renderCheck(r) {
     out.push(`  ${c.state.padEnd(WIDTH)}${clean(c.id)}  [${clean(c.doneBy.name)}]${c.finding ? '  <- to fix' : ''}`);
     const line = (s) => out.push(`  ${' '.repeat(WIDTH)}  ${clean(s, 500)}`);
     if (c.missing.length) line(`missing: ${c.missing.join('; ')}`);
+    if (c.reason) line(`Not checked: ${c.reason}`);
     for (const n of c.notes) line(n);
+    if (c.needs) line(`Needs: ${c.needs}`);
     if (c.plan) line(`Offered by: ${c.plan.offeredBy} (${c.plan.source}, read ${c.plan.readOn})`);
     for (const a of c.accounts) line(`You need ${a.what}: ${a.page}`);
   }
@@ -22,7 +24,68 @@ export function renderCheck(r) {
   for (const c of r.costs) out.push(`  - ${clean(c.what)}: ${c.limit ? `limit ${c.limit}. ` : ''}${clean(c.note, 500)}${c.page ? ` ${c.page}` : ''}`);
   if (r.planFacts.length) out.push('', 'What the plans offer, as the vendors\' pages said on the date shown');
   for (const f of r.planFacts) out.push(`  - ${f.statement} (${f.source}, read ${f.readOn})`);
-  const word = { ready: 'Ready: everything that was asked is configured.', findings: 'There is something to fix.', 'could-not-measure': 'Could not measure everything: this is not a pass.' };
+  if (r.notCheckable.length) out.push('', `Look at these yourself, no program checked them: ${r.notCheckable.join(', ')}`);
+  const word = { ready: 'Ready: everything this command can check is in order.', findings: 'There is something to fix.', 'could-not-measure': 'Could not measure everything: this is not a pass.' };
   out.push('', `${word[r.verdict]} (exit ${r.exitCode})`);
+  return out.join('\n');
+}
+
+const age = (seconds) => (seconds < 3600 ? `${Math.floor(seconds / 60)} min` : seconds < 172_800 ? `${Math.floor(seconds / 3600)} h` : `${Math.floor(seconds / 86_400)} days`);
+const heading = (r, what) => [`${what} of ${r.tenant ? clean(r.tenant) : '(no tenant)'}`, `Record: ${r.record.branch}, last read ${r.record.fetchedAt ? clean(r.record.fetchedAt) : 'never'}`, ''];
+const ending = (r, words) => `${words[r.verdict] ?? r.verdict}${r.reason ? `: ${clean(r.reason, 400)}` : ''} (exit ${r.exitCode})`;
+const problemLines = (problems) => problems.map((p) => `  problem   ${clean(p.path)}: ${clean(p.message, 400)}`);
+
+export function renderStatus(r) {
+  const out = [...heading(r, 'Recorded state'), ...problemLines(r.problems)];
+  for (const [title, list] of [['Tasks', r.tasks], ['Releases', r.releases]]) {
+    if (!list.length) continue;
+    out.push(title);
+    for (const x of list) {
+      const who = x.assignee ? `, assignee ${x.assignee.provider} ${x.assignee.accountId}` : '';
+      out.push(`  ${clean(x.id)}  ${x.state}  since ${x.since} (${age(x.ageSeconds)})${who}${x.items ? `, items ${x.items.join(', ') || 'none'}` : ''}`);
+      if (x.waitsFor) out.push(`      next: ${x.waitsFor.actor}. Waits for ${x.waitsFor.needs}`);
+      out.push(`      because of ${x.cause.kind} ${x.cause.ref}${x.cause.link ? ` ${x.cause.link}` : ''}`);
+    }
+    out.push('');
+  }
+  if (!r.tasks.length && !r.releases.length && r.verdict === 'shown') out.push('Nothing is recorded yet.', '');
+  out.push(ending(r, { shown: 'This is what the record holds; reconcile asks the platforms again', findings: 'The record has problems: run foundry delivery verify-ledger', unknown: 'Not found', 'could-not-measure': 'Could not measure' }));
+  return out.join('\n');
+}
+
+function whyLine(f) {
+  if (f.status === 'missing') return `  ${f.fact.padEnd(32)}missing`;
+  const d = f.detail;
+  const parts = [f.ref, f.at, d.commit && `commit ${d.commit}`, d.tree && `tree ${d.tree}`, d.environment, d.enforcement, d.account && `${d.account.provider} ${d.account.accountId}`,
+    f.link ?? 'no link known', f.heldBy === 'record-only' && 'only the record says so'];
+  return `  ${f.fact.padEnd(32)}${parts.filter(Boolean).map((x) => clean(x)).join('  ')}`;
+}
+
+export function renderWhy(r) {
+  const out = [...heading(r, `Why ${r.query}, in the delivery`)];
+  for (const s of r.subjects) out.push(`${s.kind} ${clean(s.id)}: ${s.state ?? 'not in the record'}`, ...s.facts.map(whyLine), '');
+  if (r.subjects.length) out.push('The record states these facts. To check one, open its link: the platform holds it, unless the line says otherwise.');
+  out.push(ending(r, { complete: 'Every fact is recorded', incomplete: `${r.missing} missing`, unknown: 'Not found', findings: 'Not explained', 'could-not-measure': 'Could not measure' }));
+  return out.join('\n');
+}
+
+export function renderVerify(r) {
+  const out = [...heading(r, 'Verification of the record'), ...problemLines(r.problems), `  ${r.steps} steps read`, ''];
+  if (r.proves.length) out.push('This proves:', ...r.proves.map((s) => `  - ${s}`));
+  out.push('This does not prove:', ...r.doesNotProve.map((s) => `  - ${s}`), '');
+  out.push(ending(r, { intact: 'Intact', findings: 'The record was changed, or holds what is not a step', 'could-not-measure': 'Could not measure' }));
+  return out.join('\n');
+}
+
+export function renderReconcile(r) {
+  const out = [`Reconciliation of ${r.tenant ? clean(r.tenant) : '(no tenant)'}`, '', ...problemLines(r.problems)];
+  for (const s of r.subjects) {
+    out.push(`  ${s.kind} ${clean(s.id)}: ${s.state ?? 'nothing recorded'}  [${s.outcome}]`);
+    for (const a of s.added) out.push(`      ${a.from ?? '(start)'} -> ${a.to}  ${a.at}  ${a.cause.kind} ${clean(a.cause.ref)}`);
+    if (s.reason) out.push(`      ${clean(s.reason, 400)}`);
+    if (s.unconfirmed.length) out.push(`      the platforms do not give again the recorded steps ${s.unconfirmed.join(', ')}`);
+    if (s.waitsFor) out.push(`      next: ${s.waitsFor.actor}. Waits for ${s.waitsFor.needs}`);
+  }
+  out.push('', ending(r, { ok: 'Done', refused: 'Refused', 'could-not-measure': 'Could not measure', unsupported: 'Not supported' }));
   return out.join('\n');
 }

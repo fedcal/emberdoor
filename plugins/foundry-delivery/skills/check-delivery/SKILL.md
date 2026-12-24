@@ -44,14 +44,15 @@ one file and reports what is missing. It deploys nothing, approves nothing and c
 
    | Exit | Meaning |
    |---|---|
-   | 0 | everything that was asked is configured |
+   | 0 | everything the command can check is in order |
    | 1 | something is missing, wrong or not enforced |
    | 2 | something could not be measured. This is not a pass |
 
 6. **With `--online`**, only when the user asks for it: the check reads the repository's visibility and
    the protection rules of each environment, with the user's own read-only token. Name the variable that
    must be set. Do not read it, print it or ask for its value.
-7. **Report** in this order: what must be fixed, what the plan does not enforce (with the source and the
+7. **Report** in this order: what must be fixed, what is `not-checkable` and the user has to look at (the
+   automations of tracker and chat, with the guide and the permission the check prints), what the plan does not enforce (with the source and the
    date the check prints), what will cost money, what could not be measured.
 
 ## Rules

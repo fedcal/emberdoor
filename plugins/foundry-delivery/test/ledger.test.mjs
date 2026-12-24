@@ -218,6 +218,17 @@ describe('what is not recorded', () => {
     assert.deepEqual(p.server.calls, []);
   });
 
+  test('a key that differs from a recorded one only by capitals is refused: it would be one folder on some systems', async () => {
+    await open({ tasks: { 'ORD-142': taskFacts(), 'ord-142': taskFacts((f) => { f.id = 'ord-142'; }) } });
+    const root = p.clone();
+    await reconcile(p.ctx(root), { task: 'ORD-142' });
+    const before = p.record();
+    const r = await reconcile(p.ctx(root), { task: 'ord-142' });
+    assert.equal(r.exitCode, 1, JSON.stringify(r));
+    assert.match(r.subjects[0].reason, /differs from ORD-142 only by capital letters/);
+    assert.deepEqual(p.record(), before);
+  });
+
   test('without an adapter nothing is guessed: unsupported, exit 2, nothing written', async () => {
     await open();
     const r = await reconcile(p.ctx(p.clone(), { http: {} }), all);

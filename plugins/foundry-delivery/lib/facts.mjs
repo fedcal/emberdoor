@@ -15,7 +15,9 @@
  *   changes      { heads: [{ commit, at }], bases: [{ tree, at }], merged: { commit, at }|null, closed: { at }|null }
  *                `bases`: the source tree the merge would give, each time it changed
  *   candidates   { commit, tree, digests }
- *   tests        { kind, status, ran, commit, tree?, environment?, digests? }   ran: tests that really ran
+ *   tests        { kind, status, ran, skipped, commit, tree?, environment?, digests? }
+ *                `kind` is the project's own name; with an `environment` it ran against what is deployed
+ *                there. With no test that ran, or any skipped, a `pass` is not one
  *   deployments  { environment, status, digests, rollback? }
  *   observations { environment, digests }                  what runs there, as the project's `observe` said
  * release = { id, commit, tree, digests, previous: digests|null, items: [key], at, ref,
@@ -32,6 +34,7 @@ const COMMIT = re(/^[a-f0-9]{40,64}$/);
 const TIME = (v) => re(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/)(v) && !Number.isNaN(Date.parse(v));
 const REF = re(/^[a-z][a-z-]{1,30}\/[A-Za-z0-9][A-Za-z0-9._/-]{0,199}$/);
 const NAME = re(/^[a-z0-9][a-z0-9-]{0,62}$/);
+const COUNT = (v) => Number.isSafeInteger(v) && v >= 0;
 const MAX_LIST = 900;
 
 /** Run one check: a predicate gives a boolean, a shape gives null or the path of the problem. */
@@ -61,8 +64,8 @@ const account = shape({ provider: NAME, accountId: re(/^[A-Za-z0-9][A-Za-z0-9:_-
 const digests = listOf(shape({ component: NAME, digest: re(/^sha256:[a-f0-9]{64}$/) }));
 const fact = (fields) => shape({ at: TIME, ref: REF, ...fields });
 const test = fact({
-  kind: oneOf('unit', 'integration', 'end-to-end', 'functional', 'smoke'), status: oneOf('pass', 'fail', 'could-not-measure'),
-  ran: (v) => Number.isSafeInteger(v) && v >= 0, commit: maybe(COMMIT), tree: maybe(COMMIT), environment: maybe(NAME), digests: maybe(digests),
+  kind: NAME, status: oneOf('pass', 'fail', 'could-not-measure'),
+  ran: COUNT, skipped: COUNT, commit: maybe(COMMIT), tree: maybe(COMMIT), environment: maybe(NAME), digests: maybe(digests),
 });
 const deployment = fact({ environment: NAME, status: oneOf('started', 'succeeded', 'failed'), digests, rollback: maybe((v) => typeof v === 'boolean') });
 const observation = fact({ environment: NAME, digests });
@@ -127,6 +130,12 @@ const byComponent = (list) => [...list].map((d) => `${d.component}=${d.digest}`)
 /** The same digests for the same components. Nothing is never equal to nothing. */
 export const sameDigests = (a, b) => Boolean(a?.length && b?.length) && byComponent(a) === byComponent(b);
 
-/** A result counts as passed only when at least one test ran. */
-export const passed = (t) => t?.status === 'pass' && t.ran > 0;
+/** A result counts as passed only when at least one test ran and none was skipped. */
+export const passed = (t) => t?.status === 'pass' && t.ran > 0 && t.skipped === 0;
 export const failed = (t) => t?.status === 'fail';
+
+/** The last result of each kind among `tests`: which one failed, or whether all passed and at least one is there. */
+export function outcomeOf(tests) {
+  const last = [...new Set(tests.map((t) => t.kind))].map((kind) => lastOf(tests, (t) => t.kind === kind));
+  return { failure: last.find(failed) ?? null, pass: last.length > 0 && last.every(passed) ? lastOf(last) : null };
+}

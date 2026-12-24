@@ -1,5 +1,5 @@
 {
-  "_comment": "Everything the check says about a vendor, so that no provider's name is written in the code outside lib/adapters/. `needs` are the keys of .foundry/delivery.json without which the part is partial. Links are pages of the vendor.",
+  "_comment": "Everything the check says about a vendor, so that no provider's name is written in the code outside lib/adapters/. `needs` are the keys of .foundry/delivery.json without which the part is partial. Links are pages of the vendor. `automation` and `subscribe` are what moves a task and what sends a notice: always the vendor's, never Foundry. `recordPermission` is the least a job needs to write the record.",
   "tracker": {
     "jira": {
       "name": "Jira",
@@ -11,7 +11,13 @@
         "stateMap"
       ],
       "account": "an Atlassian site with a read-only account",
-      "accountPage": "https://www.atlassian.com/software/jira"
+      "accountPage": "https://www.atlassian.com/software/jira",
+      "automation": {
+        "what": "Jira's automation flows: the triggers Branch created, Pull request merged and Deployment successful move the item",
+        "guide": "https://support.atlassian.com/cloud-automation/docs/jira-automation-triggers/",
+        "needs": "a person who may administer the space, and the source code tool connected to Jira. The steps in a month are limited by the plan",
+        "reason": "this version does not read whether it is active"
+      }
     },
     "github": {
       "name": "GitHub Issues",
@@ -21,7 +27,13 @@
         "stateMap"
       ],
       "account": "a GitHub account with a read-only token",
-      "accountPage": "https://github.com/signup"
+      "accountPage": "https://github.com/signup",
+      "automation": {
+        "what": "a GitHub project that holds the items: by default an item goes to Done when it is closed or its pull request is merged",
+        "guide": "https://docs.github.com/en/issues/planning-and-tracking-with-projects/automating-your-project/using-the-built-in-automations",
+        "needs": "a GitHub project with the items in it",
+        "reason": "this version does not read whether it is active"
+      }
     },
     "gitlab": {
       "name": "GitLab issues",
@@ -31,7 +43,13 @@
         "stateMap"
       ],
       "account": "a GitLab account with a read-only token",
-      "accountPage": "https://gitlab.com/users/sign_up"
+      "accountPage": "https://gitlab.com/users/sign_up",
+      "automation": {
+        "what": "a closing pattern in the merge request closes the issue at the merge",
+        "guide": "https://docs.gitlab.com/user/project/issues/managing_issues/",
+        "needs": "the item's key in the description of each merge request",
+        "reason": "this version does not read whether it is active"
+      }
     },
     "azure-devops": {
       "name": "Azure Boards",
@@ -42,7 +60,13 @@
         "stateMap"
       ],
       "account": "an Azure DevOps organisation with a read-only token",
-      "accountPage": "https://azure.microsoft.com/en-us/products/devops"
+      "accountPage": "https://azure.microsoft.com/en-us/products/devops",
+      "automation": {
+        "what": "the option Complete associated work items after merging, on each pull request",
+        "guide": "https://learn.microsoft.com/en-us/azure/devops/repos/git/complete-pull-requests?view=azure-devops",
+        "needs": "the work item linked to the pull request",
+        "reason": "this version does not read whether it is active"
+      }
     }
   },
   "chat": {
@@ -57,7 +81,9 @@
       "subscribe": {
         "github": {
           "command": "/github subscribe {repository} workflows deployments",
-          "guide": "https://docs.github.com/en/integrations/how-tos/slack/customize-notifications"
+          "guide": "https://docs.github.com/en/integrations/how-tos/slack/customize-notifications",
+          "needs": "a person with permission to install apps in the Slack workspace",
+          "reason": "this version does not read whether it is active. In the channel, `/github subscribe list features` shows it"
         }
       }
     },
@@ -72,7 +98,9 @@
       "subscribe": {
         "github": {
           "command": "@GitHub subscribe {repository} workflows deployments",
-          "guide": "https://docs.github.com/en/integrations/how-tos/teams/customize-notifications"
+          "guide": "https://docs.github.com/en/integrations/how-tos/teams/customize-notifications",
+          "needs": "a person with permission to install apps in the Teams workspace",
+          "reason": "this version does not read whether it is active. In the channel, `@GitHub subscribe list features` shows it"
         }
       }
     }
@@ -95,7 +123,8 @@
         "run": "https://github.com/{repository}/actions/runs/{id}",
         "commit": "https://github.com/{repository}/commit/{id}",
         "release": "https://github.com/{repository}/releases/tag/{id}"
-      }
+      },
+      "recordPermission": "contents: write, and checks: write for the check on the commit"
     },
     "gitlab": {
       "name": "GitLab",

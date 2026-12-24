@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://fedcal.github.io/foundry/schemas/tenant.v1.schema.json",
   "title": "Delivery tenant",
-  "description": "The one file of a project's delivery, `.foundry/delivery.json`, tracked by git: which tracker, chat and forge the user connected, the components, the environments, who is expected to approve and the spending limits. Every account named here is the user's, and a credential is only ever the name of a variable. The rules that need more than one field (values of stateMap, a command or a skip in endToEnd, unique ids and orders, one production environment, no value shaped like a secret anywhere) are enforced by foundry-delivery (lib/tenant.mjs), because the validator subset has no conditionals. INCUBATING: docs/adr/0009 is still proposed, so this contract may change until the first release that ships foundry-delivery; after that a change is a v2.",
+  "description": "The one file of a project's delivery, `.foundry/delivery.json`, tracked by git: which tracker, chat and forge the user connected, the components, the environments, who is expected to approve and the spending limits. Every account named here is the user's, and a credential is only ever the name of a variable. The rules that need more than one field (a known platform, values of stateMap, a command or a skip in endToEnd, unique ids and orders, one production environment, no value shaped like a secret anywhere) are enforced by foundry-delivery (lib/tenant.mjs), because the validator subset has no conditionals. INCUBATING: docs/adr/0009 is still proposed, so this contract may change until the first release that ships foundry-delivery; after that a change is a v2.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -29,12 +29,8 @@
       "properties": {
         "provider": {
           "type": "string",
-          "enum": [
-            "jira",
-            "github",
-            "gitlab",
-            "azure-devops"
-          ]
+          "pattern": "^[a-z0-9][a-z0-9-]{0,62}$",
+          "description": "a platform listed in foundry-delivery's data/platforms.json; the check names the known ones. A new platform is a new entry there, not a new contract"
         },
         "site": {
           "type": "string",
@@ -80,10 +76,8 @@
       "properties": {
         "provider": {
           "type": "string",
-          "enum": [
-            "slack",
-            "teams"
-          ]
+          "pattern": "^[a-z0-9][a-z0-9-]{0,62}$",
+          "description": "a platform listed in foundry-delivery's data/platforms.json; the check names the known ones. A new platform is a new entry there, not a new contract"
         },
         "channel": {
           "type": "string",
@@ -107,11 +101,8 @@
       "properties": {
         "provider": {
           "type": "string",
-          "enum": [
-            "github",
-            "gitlab",
-            "azure-devops"
-          ]
+          "pattern": "^[a-z0-9][a-z0-9-]{0,62}$",
+          "description": "a platform listed in foundry-delivery's data/platforms.json; the check names the known ones. A new platform is a new entry there, not a new contract"
         },
         "repository": {
           "type": "string",
@@ -195,11 +186,8 @@
               "properties": {
                 "kind": {
                   "type": "string",
-                  "enum": [
-                    "unit",
-                    "integration",
-                    "end-to-end"
-                  ]
+                  "pattern": "^[a-z0-9][a-z0-9-]{0,62}$",
+                  "description": "unit, integration, or any name the project gives to a step of its verification. Every kind named here must pass before a task goes on"
                 },
                 "format": {
                   "type": "string",
