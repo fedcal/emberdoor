@@ -276,6 +276,7 @@
 }
 .stage__who,
 .stage__note {
+  max-width: 32rem;
   display: block;
   color: var(--text-muted);
   font-size: var(--sl-text-sm);
@@ -502,6 +503,7 @@
   white-space: nowrap;
 }
 .group__line {
+  max-width: 34rem;
   grid-column: 1 / -1;
 }
 @media (min-width: 60rem) {
