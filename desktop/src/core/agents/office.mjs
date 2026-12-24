@@ -34,6 +34,7 @@ const CHANGES = {
   PostToolUse: returned,
   PostToolUseFailure: returned,
   PermissionDenied: returned,
+  PermissionWithdrawn: (agent) => (agent.state === 'waiting' ? working(agent.calls) : {}),
   PermissionRequest: (_agent, event) => ({ state: 'waiting', waitingFor: event.waiting_for ?? 'permission' }),
   SubagentStop: over('ended'),
   Stop: over('idle'),

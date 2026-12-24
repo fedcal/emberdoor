@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { argumentsFor, signInOf } from '../../src/computer/agents/claude-session.mjs';
 import { createLines } from '../../src/computer/agents/lines.mjs';
 import { ENDINGS, SESSION_PARTS } from '../../src/core/agents/port.mjs';
-import { play, SESSION } from '../stand-in/start.mjs';
+import { play, SESSION, soon, untilTrue } from '../stand-in/start.mjs';
 
 const conversation = (news) => news.filter((n) => n.say === 'text').map((n) => [n.who, n.from, n.text]);
 
@@ -88,12 +88,13 @@ test('anything that is not a yes is a no', async (t) => {
   }
 });
 
-test('a call that is withdrawn can no longer be answered', async (t) => {
-  const { session, said, answers } = play(t, 'withdrawn');
+test('a call that is withdrawn can no longer be answered, and nobody is shown as waiting for it', async (t) => {
+  const { session, said, answers, events } = play(t, 'withdrawn');
   await said('ready');
   session.send('go');
   await said('withdrawn');
   assert.equal(session.answer('ask-call-1', true), false);
+  assert.equal(events('PermissionWithdrawn').length, 1);
   await said('turn');
   assert.deepEqual(answers(), []);
 });
@@ -120,7 +121,7 @@ test('a request this app does not know gets an answer, so the program is not lef
   const { session, said, answers } = play(t, 'other');
   await said('ready');
   session.send('go');
-  while (answers().length === 0) await new Promise((resolve) => { setTimeout(resolve, 20); });
+  await untilTrue(() => answers().length > 0);
   assert.deepEqual([answers()[0].subtype, answers()[0].request_id], ['error', 'other-1']);
 });
 
@@ -205,9 +206,9 @@ test('one that does not leave is made to: asked, then told, then stopped, and on
   await until((n) => n.event?.event === 'PreToolUse');
   const over = session.end();
   assert.deepEqual(clock.pass(), [5000]);
-  while (!given().some((g) => g.signal === 'SIGTERM')) await new Promise((resolve) => { setTimeout(resolve, 20); });
+  await untilTrue(() => given().some((g) => g.signal === 'SIGTERM'));
   assert.deepEqual(clock.pass(), [5000]);
-  await over;
+  await soon(over, 'the end');
   assert.equal((await said('over')).reason, 'ended');
 });
 

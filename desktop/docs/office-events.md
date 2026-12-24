@@ -29,7 +29,8 @@ One JSON object a line. A field that is not in this table is dropped. A name tha
 M66 lists `SessionStart`, `SubagentStart`, `SubagentStop`, `PreToolUse`, `PostToolUse`, `TaskCreated`,
 `TaskCompleted` and `Stop`. This version also reads `UserPromptSubmit`, `PostToolUseFailure`,
 `PermissionRequest`, `PermissionDenied`, `StopFailure` and `SessionEnd`, which are hooks too, and
-`ToolProgress`, which is not a hook: the program says that something goes on.
+two that are not hooks: `ToolProgress`, when the program says that something goes on, and
+`PermissionWithdrawn`, when a question no longer waits for an answer.
 
 It never holds a prompt, an answer, a description, what a tool was given or gave back, or a path. The app
 writes none of these events to disk.

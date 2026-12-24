@@ -8,7 +8,7 @@ import * as agentWords from '../../src/locales/agents.mjs';
 import { assembleAgents } from '../../src/main/agents/index.mjs';
 import { AGENT_COMMANDS, createAgentCommands, endBeforeQuit } from '../../src/main/agents/commands.mjs';
 import { connect } from '../../src/main/wiring.mjs';
-import { handClock, spawnStandIn, temporaryFolder } from '../stand-in/start.mjs';
+import { handClock, soon, spawnStandIn, temporaryFolder } from '../stand-in/start.mjs';
 
 const YES = 1;
 const [LATER, DENY, ALLOW] = [0, 1, 2];
@@ -31,7 +31,8 @@ function setup(t, plays, { says = () => YES, version = '2.1.358', elsewhere = '[
   t.after(() => desk.endAll());
   const ask = async (name, input) => { const reply = await handlers.get(name)({}, input); assert.equal(reply.ok, true, `${name}: ${reply.error}`); return reply.data; };
   /** Reads as the window does, from the last version it saw, until something fits. */
-  async function see(fits, open = null) {
+  const see = (fits, open = null) => soon(look(fits, open), String(fits));
+  async function look(fits, open) {
     for (let seen = await ask('agents.read', { open }); ; seen = await ask('agents.read', { after: seen.version, open })) if (fits(seen)) return seen;
   }
   async function begin(options) {
@@ -55,7 +56,7 @@ test('the commands are the listed ones, and they are never given the function th
 test('a session starts after a yes in a dialog that says what will run, in the project, as asked', async (t) => {
   const { begin, dialogs, started, folder } = setup(t, 'normal');
   await begin({ limitUsd: 3 });
-  assert.match(dialogs[0].detail, /runs the programs that the project sets up[\s\S]*3 US dollars/);
+  assert.match(dialogs[0].detail, /runs the programs that the project sets up[\s\S]*already allow[\s\S]*3 US dollars/);
   assert.deepEqual([dialogs[0].defaultId, dialogs[0].cancelId, dialogs[0].noLink], [0, 0, true]);
   assert.deepEqual([started[0].program, started[0].options.cwd], ['/programs/claude', folder]);
   assert.deepEqual(Object.keys(started[0].options.env).sort(), ['CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS', 'PATH']);

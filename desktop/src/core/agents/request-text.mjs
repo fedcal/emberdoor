@@ -19,7 +19,7 @@ const sizeOf = (fields) => fields.reduce((sum, { name, text }) => sum + name.len
  */
 export function describeCall({ tool, input, reason, path }) {
   const fields = Object.entries(input).map(([name, value]) => ({ name: visible(name), text: wordsOf(value) }));
-  const texts = sizeOf(fields) > LONGEST ? FILE_TEXTS[tool] ?? [] : [];
+  const texts = sizeOf(fields) > LONGEST && Object.hasOwn(FILE_TEXTS, tool) ? FILE_TEXTS[tool] : [];
   const shown = fields.filter(({ name }) => !texts.includes(name));
   const whole = sizeOf(shown) <= LONGEST;
   return Object.freeze({

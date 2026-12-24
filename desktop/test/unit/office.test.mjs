@@ -92,3 +92,8 @@ test('a name that every object has is a name like the others', () => {
     assert.deepEqual(view(office, START).sessions.map((s) => [s.id, s.agents.map((a) => a.id)]), [[name, ['main', name]]]);
   }
 });
+
+test('one whose question is withdrawn waits for nobody', () => {
+  const asked = [line(0, 'SubagentStart', agent), line(1, 'PreToolUse', { ...agent, tool_name: 'Bash', tool_use_id: 't' }), line(1, 'PermissionRequest', agent)];
+  assert.deepEqual([person(replay([...asked, line(2, 'PermissionWithdrawn', agent)]), 'a-1', 2).shown, person(replay([line(0, 'SubagentStart', agent), line(2, 'PermissionWithdrawn', agent)]), 'a-1', 2).waitingFor], ['tool', null]);
+});

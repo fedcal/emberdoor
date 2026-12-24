@@ -30,7 +30,7 @@ export function createAgentDialogs({ dialog, window, translate }) {
     const t = translate();
     const title = t('agents.start.title');
     const detail = [
-      t('agents.ask.project', { project: visible(project) }), t('agents.start.runs'), t('agents.start.uses'),
+      t('agents.ask.project', { project: visible(project) }), t('agents.start.runs'), t('agents.start.rules'), t('agents.start.uses'),
       limitUsd === null ? t('agents.start.no-limit') : t('agents.start.limit', { limit: limitUsd }),
     ].join('\n\n');
     const { response } = await dialog.showMessageBox(window(), { type: 'question', title, message: title, detail, buttons: [t('agents.start.no'), t('agents.start.yes')], defaultId: 0, cancelId: 0, noLink: true });

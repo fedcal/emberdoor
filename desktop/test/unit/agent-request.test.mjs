@@ -31,6 +31,7 @@ test('a long text for a file is given by its length, with the file it goes to; a
   assert.deepEqual([fields, counted, whole], [[{ name: 'file_path', text: '/p/a.txt' }], [{ name: 'content', length: 5000 }], true]);
   assert.equal(describeCall(call('Write', { file_path: '/p/a.txt', content: 'hello' })).counted.length, 0);
   assert.equal(describeCall(call('mcp__x__write', { content: 'x'.repeat(5000) })).whole, false, 'only for the tools of the program that write files');
+  assert.equal(describeCall(call('constructor', { content: 'x'.repeat(5000) })).whole, false);
 });
 
 test('one question at a time, and a dialog that breaks answers nothing', async () => {

@@ -20,6 +20,7 @@ const ASKING_MODES = ['default', 'plan'];
 const GATES = 'foundry-core';
 /** What the office is told of the end; a trouble that is not here has failed. */
 const OUTCOME = { ended: 'stopped', finished: 'completed', limit: 'budget', crashed: 'crashed', 'no-gates': 'refused', mode: 'refused' };
+const whose = ({ agent, tool, call }) => ({ agent_id: agent === 'main' ? undefined : agent, tool_name: tool, tool_use_id: call });
 const isGates = (name) => typeof name === 'string' && (name === GATES || name.startsWith(`${GATES}@`));
 
 /** Every start is this list. The mode is written out, so a setting that asks less does not count here. */
@@ -112,7 +113,13 @@ export function startClaudeSession({ program, cwd, env, spawn, after, newId, onN
       write({ type: 'control_response', response: { subtype: 'error', request_id: requestId, error: 'This program does not support that request.' } });
     },
     ask(news) { waiting.set(news.request.id, news.request); onNews(news); },
-    withdrawn(news) { if (waiting.delete(news.id)) onNews(news); },
+    withdrawn(news) {
+      const call = waiting.get(news.id);
+      if (!call) return;
+      waiting.delete(news.id);
+      onNews(news);
+      onNews({ say: 'event', event: { event: 'PermissionWithdrawn', ...whose(call) } });
+    },
     turn(news) {
       if (phase === 'working') phase = 'ready';
       onNews(news);
@@ -157,7 +164,7 @@ export function startClaudeSession({ program, cwd, env, spawn, after, newId, onN
         ? { behavior: 'allow', updatedInput: call.input, decisionClassification: 'user_temporary' }
         : { behavior: 'deny', message: 'The person refused this call.', decisionClassification: 'user_reject' };
       write({ type: 'control_response', response: { subtype: 'success', request_id: requestId, response } });
-      onNews({ say: 'event', event: { event: yes === true ? 'PreToolUse' : 'PermissionDenied', agent_id: call.agent === 'main' ? undefined : call.agent, tool_name: call.tool, tool_use_id: call.call } });
+      onNews({ say: 'event', event: { event: yes === true ? 'PreToolUse' : 'PermissionDenied', ...whose(call) } });
       return true;
     },
     /** Also between two messages: what ends in the background can start a turn of its own. */

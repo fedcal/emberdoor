@@ -12,10 +12,10 @@ const RECORDED = ['ts', 'event', 'session_id', 'agent_id', 'agent_type', 'tool_n
 const ADDED = ['v', 'project', 'parent_agent_id', 'outcome', 'waiting_for'];
 export const FIELDS = Object.freeze([...RECORDED, ...ADDED]);
 
-/** The names are those of the documented hooks. ToolProgress is the one that is not: the program says that a call goes on. */
+/** The names of the documented hooks, and two that are not hooks: a call goes on, and a question no longer waits. */
 export const EVENTS = Object.freeze([
   'SessionStart', 'SubagentStart', 'SubagentStop', 'PreToolUse', 'PostToolUse', 'TaskCreated', 'TaskCompleted', 'Stop',
-  'UserPromptSubmit', 'PostToolUseFailure', 'PermissionRequest', 'PermissionDenied', 'StopFailure', 'SessionEnd', 'ToolProgress',
+  'UserPromptSubmit', 'PostToolUseFailure', 'PermissionRequest', 'PermissionDenied', 'StopFailure', 'SessionEnd', 'ToolProgress', 'PermissionWithdrawn',
 ]);
 export const OUTCOMES = Object.freeze(['completed', 'failed', 'stopped', 'limit', 'budget', 'turns', 'sign-in', 'crashed', 'refused']);
 export const WAITS = Object.freeze(['permission', 'input']);
