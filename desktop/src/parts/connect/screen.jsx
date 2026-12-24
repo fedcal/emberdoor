@@ -1,5 +1,6 @@
 import { connectionOf } from '../../core/connection.mjs';
-import { Badge, Button, Code, Frame, Heading, List, Message, Section, Stack, Words } from '../../ui/kit.jsx';
+import { setupOf } from '../../core/setup.mjs';
+import { Badge, Button, Code, Facts, Frame, Heading, Link, List, Message, Panel, Panels, Section, Stack, Words } from '../../ui/kit.jsx';
 import { useInterface } from '../../ui/platform.mjs';
 
 const TONE = { connected: 'success', 'not-connected': 'warning', unchecked: 'neutral' };
@@ -52,6 +53,28 @@ function GuideBody({ guide }) {
   );
 }
 
+/** What the project's configuration has for this platform. It is what somebody wrote, and proves no connection. */
+function Written({ guide, name }) {
+  const { t, session, state: { draft, unsaved } } = useInterface();
+  const setup = setupOf(guide, draft);
+  if (!setup) return null;
+  const { written, missing, credential } = setup;
+  const nameOf = (field) => t(`config.${field.replace(/\.store$/, '')}`);
+  const complete = async () => { await session.show('config'); session.moveTo(missing[0] ?? written[0].field); };
+  const pairs = [
+    ...written.map(({ field, value }) => [nameOf(field), value]),
+    ...(credential ? [[nameOf(credential.field), t('connect.credential', { store: t(`config.store.${credential.store}`), name: credential.name })]] : []),
+    ...(missing.length > 0 ? [[t('connect.missing'), missing.map(nameOf).join(', ')]] : []),
+  ];
+  return (
+    <Frame well data={{ setup: guide, missing: String(missing.length) }}>
+      <Words label>{t(unsaved ? 'connect.written.unsaved' : 'connect.written')}</Words>
+      <Facts pairs={pairs} />
+      <Link id={`complete-${guide}`} name={t('connect.complete.name', { name })} onPress={complete}>{t('connect.complete')}</Link>
+    </Frame>
+  );
+}
+
 function PlatformCard({ guide }) {
   const { t, session, state } = useInterface();
   const say = useSay();
@@ -65,6 +88,7 @@ function PlatformCard({ guide }) {
       <Badge tone={TONE[connection]}>{t(`connect.state.${connection}`)}</Badge>
       <Words quiet>{t(`connect.why.${why}`)}</Words>
       <Words>{say(guide.summary)}</Words>
+      <Written guide={guide.id} name={name} />
       <Button id={`toggle-${guide.id}`} expanded={open} name={t(`${verb}.name`, { name })} meaning={{ controls: open ? `guide-${guide.id}` : undefined }}
         onPress={() => session.toggleGuide(guide.id)}>{t(verb)}</Button>
       {open && <GuideBody guide={guide} />}
@@ -81,10 +105,13 @@ export default function ConnectScreen() {
   return (
     <>
       {guides.fixture && <Message tone="info">{t('connect.fixture')}</Message>}
-      <Words>{t('connect.explain')}</Words>
-      <Words>{say(guides.common.costs)}</Words>
-      <Section bare id="platforms" title={t('connect.platforms')}>{guides.guides.map((guide) => <PlatformCard key={guide.id} guide={guide} />)}</Section>
-      <Section id="unavailable" title={t('connect.unavailable')}><List kind="lines" items={guides.unavailable.map(missing)} /></Section>
+      <Panels>
+        <Panel as="main"><Section bare id="platforms" title={t('connect.platforms')}>{guides.guides.map((guide) => <PlatformCard key={guide.id} guide={guide} />)}</Section></Panel>
+        <Panel as="side">
+          <Section id="costs" title={t('connect.costs')}><Words>{say(guides.common.costs)}</Words></Section>
+          <Section id="unavailable" title={t('connect.unavailable')}><List kind="lines" items={guides.unavailable.map(missing)} /></Section>
+        </Panel>
+      </Panels>
       <Section id="before" title={t('connect.before')}>{guides.common.sections.map((section) => <Part key={section.part} {...section} level={3} />)}</Section>
       <Words quiet>{t('connect.checkedOn', { date: guides.checkedOn })}</Words>
     </>
