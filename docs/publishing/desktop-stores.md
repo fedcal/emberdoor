@@ -23,7 +23,7 @@ below assumes these are fixed. See [the changes the app needs](desktop/app-chang
 | Microsoft Store (MSIX) | Yes, after the common fixes; not tried | `runFullTrust` must be justified; no MSIX build exists | Package, listing, privacy policy, notes | 0 for an individual account `[M2]` |
 | winget | Yes, once a release is public | No release exists | A manifest and a pull request | Not found (no fee stated) |
 | Mac App Store | **No, as it is** | Sandbox cannot run `node`, `claude`; store-only updates | A reduced second app; not advised | 99 USD a year `[A9]` |
-| Homebrew, official cask | **No, for now** | Too few stars and forks; needs notarisation | Own tap instead | 99 USD a year for notarisation `[A9]` |
+| Homebrew, official cask | **No, for now** | Too few stars and forks; needs notarisation | Own tap instead | Notarisation needs the Apple programme: 99 USD a year `[A9]` (the need is recorded in ADR-0010 `[R2]`, not re-read) |
 | Snap Store | Only as *classic*, on request | Manual approval; one listed refusal reason applies | Classic request, snap recipe | Not found |
 | Flathub | **Unlikely** | Host-dependent app, host commands, AI-content rules | Not advised now | Not found |
 | AppImage, and its catalogue | Yes | No AppImage build exists | Build; optional catalogue entry | None stated |
@@ -107,7 +107,7 @@ Verdict: **not as it is**.
 
 **What a store version would lose:** finding Node.js and Claude Code, `foundry doctor`, a terminal,
 agents started from the app, and updates outside the store. It would keep the configuration form, the
-approvals read over the network, and the About page. **Not worth it**: it is a second product to keep,
+approvals screen (demo data today), and the About page. **Not worth it**: it is a second product to keep,
 and the direct, notarised download serves the same people.
 
 ### Homebrew
@@ -144,7 +144,7 @@ and the direct, notarised download serves the same people.
 | "Submitters must disclose any AI-generated code, documentation, packaging, or other material ... The disclosure must identify the affected parts and approximate extent." Much of this repository is written with AI | to do, and at the reviewers' discretion | `[F1]` |
 | "Flathub manifests must not contain AI-generated or AI-assisted content." | to do: a person writes manifest and metainfo by hand. **Do not copy the drafts here into them** | `[F1]` |
 | "AI tools or agents must not open or automate Flathub submission pull requests, or generate their commit messages, descriptions, review comments, or replies. Submitters must not request AI-agent reviews." | information: no agent may take part | `[F1]` |
-| Application id: `io.github.fedcal.foundry-desktop` fits the rules (four parts, hyphen only in the last) | done | `[F1]` |
+| Application id: `io.github.fedcal.foundry-desktop` has an allowed form (four parts, hyphen only in the last). But Flathub derives the repository address from it, `github.com/fedcal/foundry-desktop`, and the project is at `fedcal/foundry`. Such a mismatch needs an exception, a repository of that name, or another id | to ask, **before the first release fixes the id** | `[F1]` |
 | Icon SVG or PNG of at least 256x256, square; name under 20 characters (ideally 15: "Foundry Desktop" is 15); summary at most 35; at least one screenshot in English | to do | `[F3]` |
 
 ### AppImage, AppImageHub and distributions
@@ -185,7 +185,7 @@ and the direct, notarised download serves the same people.
 | Store | Documents and time | Shown in public |
 |---|---|---|
 | Apple | Apple Account with two-factor authentication, legal name, age of majority. 99 USD a year. Fee waivers exclude individuals `[A10]`. Verification time: not found | "your personal legal name will be listed as the seller" `[A9]` |
-| Microsoft | Personal Microsoft account, government ID and selfie, no fee `[M2]`. Verification time for individuals: not found | Publisher display name and support contact; exact fields for individuals: not found |
+| Microsoft | Personal Microsoft account, government ID and selfie, no fee `[M2]`. Verification time for individuals: not found | Publisher display name and support contact; exact fields for individuals: not found. **If distribution relates to your profession**, the account is a company account `[M2]`: DUNS number or business documents, and a required phone number, physical address and e-mail (a P.O. box is possible) `[M11]` |
 | Google | Legal name and address, verified e-mail and phone `[G4]` | See the Google Play table |
 | Snap, Flathub | Snap: an Ubuntu One account `[S2]`. Flathub: a GitHub pull request | Not found |
 | winget, Homebrew, AppImageHub | A GitHub account | The pull request and its author |
@@ -223,7 +223,9 @@ a profession is the question to ask. It decides what of your address and phone b
 | Microsoft's product | Microsoft Learn documents a product called "Microsoft Foundry" `[N1]` |
 | Project record | foundry-rs crowds search results (fact-0031) |
 | TMview (EU and national registers) | **Not readable**: the automated request was rejected. Search by hand at <https://www.tmdn.org/tmview/> |
-| USPTO, EUIPO, UIBM | **Not read**: script-only or not attempted. <https://tmsearch.uspto.gov/>, <https://euipo.europa.eu/eSearch/>, <https://www.uibm.gov.it/bancadati/> |
+| USPTO | **Not readable**: the search page returns no results to a program. <https://tmsearch.uspto.gov/> |
+| EUIPO eSearch | **Not readable**: connection reset. <https://euipo.europa.eu/eSearch/> |
+| UIBM (Italy) | **Not read**: the page has a search form, which was not run. Search by hand at <https://www.uibm.gov.it/bancadati/>, "Marchi" |
 
 Search classes 9 and 42 first. Consider a more distinctive name before the first signed release:
 ADR-0010 records that the identifier, the signing identity and the update channel stay with every
@@ -297,7 +299,7 @@ the person's own unmodified Claude Code is the other case. **To ask Anthropic be
 demonstration that works with nothing installed: today the approvals are demo data, but the project
 page reports missing programs. See [the notes for the reviewer](desktop/reviewer-notes.md).
 
-**Updates and withdrawal.** Store builds update only through their store. Apple removes an app within
+**Updates and withdrawal.** The Mac App Store and Google Play forbid updating any other way `[A1]` `[G1]`. A Microsoft Store MSIX cannot write into its install folder `[M5]`; a rule that forbids a desktop app's own updater was not found (10.2.5 names games and Xbox `[M1]`). Snap: rule not found. Apple removes an app within
 24 hours, and people who already have it keep receiving updates in the described case `[A14]`.
 Microsoft asks for notice on the product page (10.4.3) `[M1]`. winget, Snap and Flathub withdrawal
 rules: not found.
@@ -366,6 +368,7 @@ All read on 2026-12-24.
 | M8 | <https://learn.microsoft.com/en-us/windows/apps/publish/publish-your-app/msix/screenshots-and-images> |
 | M9 | <https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/code-signing-options> |
 | M10 | <https://learn.microsoft.com/en-us/windows/apps/design/style/iconography/app-icon-construction> |
+| M11 | <https://learn.microsoft.com/en-us/windows/apps/publish/store-business-verification-reqs> |
 | W1 | <https://learn.microsoft.com/en-us/windows/package-manager/package/windows-package-manager-policies> |
 | W2 | <https://learn.microsoft.com/en-us/windows/package-manager/package/repository> |
 | W3 | `manifests/f` of <https://github.com/microsoft/winget-pkgs> |
