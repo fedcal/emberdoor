@@ -23,9 +23,27 @@ export function parseArgs(argv, names) {
   return out;
 }
 
-export function print(report, json) {
-  const code = codeOf(report);
-  if (json) { console.log(JSON.stringify({ code, ...report }, null, 2)); return code; }
+const MAX_SHOWN = 1_000;
+
+/**
+ * The report as it may be shown: every text goes through the kernel's one cleaning function and is cut, and
+ * what a clean answer means is left out of every other answer. What is stored is never touched. Without a
+ * kernel the only text is kernelProblem, which holds nothing of a register or of an argument.
+ */
+function shown({ says, boundaries, findings, ...lists }, code) {
+  const line = (s, max = MAX_SHOWN) => (kernel ? kernel.cut(kernel.clean(s), max) : String(s));
+  const lines = (list) => list.map((s) => line(s));
+  return {
+    findings: findings.map((f) => ({ at: line(f.at, MAX_SHOWN / 2), rule: line(f.rule), message: line(f.message), ...(f.why ? { why: line(f.why) } : {}) })),
+    ...Object.fromEntries(Object.entries(lists).map(([name, list]) => [name, lines(list)])),
+    boundaries: lines([...(code === 0 ? says : []), ...boundaries]),
+  };
+}
+
+export function print(whole, json) {
+  const code = codeOf(whole);
+  const report = shown(whole, code);
+  if (json) { console.log(kernel ? kernel.printJson({ code, ...report }) : JSON.stringify({ code, ...report }, null, 2)); return code; }
   for (const f of report.findings) console.log(`${f.at}  ${f.rule}: ${f.message}${f.why ? `. ${f.why}` : ''}`);
   for (const u of report.unmeasured) console.log(`could not measure: ${u}`);
   for (const n of report.notes) console.log(n);
@@ -47,8 +65,8 @@ export function attempt(work, input) {
 export function run({ usage, names = [], words = [0, 0], work }) {
   const args = parseArgs(process.argv.slice(2), ['root', ...names]);
   if (args.help) { console.log(`usage: ${usage}`); return; }
-  const wrong = args.error ?? (args.rest.length < words[0] || args.rest.length > words[1] ? `usage: ${usage}` : null)
-    ?? kernelProblem
+  // The kernel first: without it nothing cleans the text of an argument before it is shown.
+  const wrong = kernelProblem ?? args.error ?? (args.rest.length < words[0] || args.rest.length > words[1] ? `usage: ${usage}` : null)
     ?? (args.on !== undefined && !kernel.isDate(args.on) ? '--on must be a real day as YYYY-MM-DD' : null);
   const report = wrong ? { ...newReport(), unmeasured: [wrong] } : attempt(work, { root: path.resolve(args.root ?? '.'), args });
   process.exitCode = print(report, process.argv.includes('--json')); // also when the arguments are wrong

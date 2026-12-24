@@ -5,7 +5,8 @@
  *   entriesOf(rows, money)               { entries: Map number -> entry, findings }
  *   fingerprint(previous, what, value)   the seal of one thing, chained to the seal before it
  *   entryValue(entry, money)             what a seal of an entry covers
- *   journalFindings(books, options)      { findings, entries, closed: Map period -> place in the chain, open: [] }
+ *   firstRangeOf(days, ranges)           Map day -> the first of the ranges that holds it
+ *   journalFindings(books, options)      { findings, entries, sealed, closed: Map period -> place in the chain, unsealed: [] }
  *
  * WHAT A SEAL COVERS: number, day, kind, document, people, correction and, for each line, account, side,
  * amount and description, with the currency. Not the order of the lines, the ids of the rows or the notes.
@@ -24,7 +25,7 @@ function side(row, name, money, findings) {
   if (!kernel.isFilled(row[name])) return 0n;
   const units = parseAmount(row[name], money.decimals);
   if (units !== null && units >= 0n) return units;
-  findings.push({ at: `entry ${text(row.entry)}  ${text(row.id) ?? ''}  ${name}`, rule: 'unreadable-amount', message: `${JSON.stringify(row[name])} is not an amount in ${money.currency} with at most ${money.decimals} decimals`, why: 'Nothing is rounded or guessed, so this entry was not added up.' });
+  findings.push({ at: `entry ${text(row.entry)}  ${text(row.id) ?? ''}  ${name}`, rule: 'unreadable-amount', message: `${kernel.show(row[name])} is not an amount in ${money.currency} with at most ${money.decimals} decimals`, why: 'Nothing is rounded or guessed, so this entry was not added up.' });
   return null;
 }
 
@@ -35,11 +36,12 @@ export function entriesOf(rows, money) {
     const number = text(row.entry);
     if (number === null) continue; // the engine reports it
     const line = { account: text(row.account), debit: side(row, 'debit', money, findings), credit: side(row, 'credit', money, findings), description: text(row.description) };
-    const entry = entries.get(number) ?? {
+    const entry = entries.get(number);
+    if (entry) entry.lines.push(line); // a new list for every line would take a time that grows with the square
+    else entries.set(number, {
       number, date: text(row.date), kind: text(row.kind), document: plain(row.document),
-      preparedBy: text(row.preparedBy), approvedBy: text(row.approvedBy), corrects: text(row.corrects), lines: [],
-    };
-    entries.set(number, { ...entry, lines: [...entry.lines, line] });
+      preparedBy: text(row.preparedBy), approvedBy: text(row.approvedBy), corrects: text(row.corrects), lines: [line],
+    });
   }
   return { entries, findings };
 }
@@ -59,21 +61,55 @@ function balanceFindings(entries, money) {
   return [...entries.values()].filter(readable).flatMap((e) => {
     const [debit, credit] = [sum(e.lines.map((l) => l.debit)), sum(e.lines.map((l) => l.credit))];
     if (debit === credit) return [];
-    const show = (u) => formatAmount(u, money.decimals);
+    const show = (u) => kernel.brief(formatAmount(u, money.decimals));
     return [{ at: `entry ${e.number}`, rule: 'does-not-balance', message: `debit ${show(debit)}, credit ${show(credit)}, difference ${show(size(debit - credit))} ${money.currency}`, why: 'What leaves one account arrives in another, to the last cent.' }];
   });
 }
 
-const holds = (p, date) => date >= p.first && date <= p.last;
+const isRange = (p) => kernel.isDate(p.first) && kernel.isDate(p.last);
 
-function periodFindings(entries, periods) {
-  const usable = periods.filter((p) => kernel.isDate(p.first) && kernel.isDate(p.last));
-  const out = usable.flatMap((p, i) => usable.slice(i + 1).filter((q) => p.first <= q.last && q.first <= p.last)
-    .map((q) => ({ at: `period ${q.id}`, rule: 'periods-overlap', message: `it shares days with ${p.id}`, why: 'A day belongs to one period, or nobody can close it.' })));
-  for (const e of entries.values()) {
-    if (kernel.isDate(e.date) && !usable.some((p) => holds(p, e.date))) out.push({ at: `entry ${e.number}`, rule: 'day-in-no-period', message: `${e.date} is in no period of the register accounting-periods`, why: 'An entry outside every period is never closed.' });
+/**
+ * Map day -> the first of `ranges` that holds it. A day that has its range is skipped from then on, so
+ * the work grows with the days and the ranges, and not with one times the other.
+ */
+export function firstRangeOf(days, ranges) {
+  const sorted = [...new Set(days)].sort();
+  const next = Array.from({ length: sorted.length + 1 }, (_, i) => i); // the first day from i on without a range
+  const free = (from) => {
+    let end = from;
+    while (next[end] !== end) end = next[end];
+    for (let i = from; next[i] !== end;) { const after = next[i]; next[i] = end; i = after; }
+    return end;
+  };
+  const firstFrom = (day) => {
+    let [low, high] = [0, sorted.length];
+    while (low < high) { const mid = (low + high) >> 1; if (sorted[mid] < day) low = mid + 1; else high = mid; }
+    return low;
+  };
+  const out = new Map();
+  for (const r of ranges) {
+    for (let i = free(firstFrom(r.first)); i < sorted.length && sorted[i] <= r.last; i = free(i)) { out.set(sorted[i], r); next[i] = i + 1; }
   }
   return out;
+}
+
+/** Sorted by its first day, a period can only share days with the one before it that ends last. */
+function overlaps(periods) {
+  const out = [];
+  let longest = null;
+  for (const p of periods.filter((x) => x.first <= x.last).sort((a, b) => (a.first < b.first ? -1 : a.first > b.first ? 1 : 0))) {
+    if (longest && p.first <= longest.last) out.push({ at: `period ${p.id}`, rule: 'periods-overlap', message: `it shares days with ${kernel.brief(longest.id)}`, why: 'A day belongs to one period, or nobody can close it.' });
+    if (!longest || p.last > longest.last) longest = p;
+  }
+  return out;
+}
+
+function periodFindings(entries, periods) {
+  const usable = periods.filter(isRange);
+  const dated = [...entries.values()].filter((e) => kernel.isDate(e.date));
+  const place = firstRangeOf(dated.map((e) => e.date), usable);
+  return [...overlaps(usable), ...dated.filter((e) => !place.has(e.date))
+    .map((e) => ({ at: `entry ${e.number}`, rule: 'day-in-no-period', message: `${e.date} is in no period of the register accounting-periods`, why: 'An entry outside every period is never closed.' }))];
 }
 
 function correctionFindings(entries) {
@@ -82,8 +118,8 @@ function correctionFindings(entries) {
     const original = entries.get(e.corrects);
     const why = 'A correction is read next to the entry it corrects.';
     if (e.corrects === e.number) return [{ at, rule: 'corrects-itself', message: 'it names its own number', why }];
-    if (!original) return [{ at, rule: 'corrects-unknown', message: `there is no entry ${e.corrects}`, why }];
-    return original.date > e.date ? [{ at, rule: 'corrects-the-future', message: `it is dated ${e.date}, and entry ${e.corrects} is dated ${original.date}`, why }] : [];
+    if (!original) return [{ at, rule: 'corrects-unknown', message: `there is no entry ${kernel.brief(e.corrects)}`, why }];
+    return original.date > e.date ? [{ at, rule: 'corrects-the-future', message: `it is dated ${e.date}, and entry ${kernel.brief(e.corrects)} is dated ${original.date}`, why }] : [];
   });
 }
 
@@ -92,6 +128,8 @@ function sealFindings(seals, entries, periods, money, keptSeal) {
   const findings = [];
   const sealed = new Map();
   const closed = new Map();
+  const byId = new Map();
+  for (const p of periods) if (!byId.has(text(p.id))) byId.set(text(p.id), p);
   let previous = START;
   const again = 'A sealed entry is final: put it back as it was, and write the change as a new entry of kind correction.';
   seals.forEach((s, i) => {
@@ -101,7 +139,7 @@ function sealFindings(seals, entries, periods, money, keptSeal) {
     previous = s.sha256;
     if (s.covers === 'period') {
       closed.set(of, i);
-      const p = periods.find((x) => text(x.id) === of);
+      const p = byId.get(of);
       if (!p) findings.push({ at, rule: 'closed-period-gone', message: `it was closed on ${s.sealedOn} and is no longer in the register`, why: 'A closed period stays closed.' });
       else if (fingerprint(s.previous, 'period', periodValue(p)) !== s.sha256) findings.push({ at, rule: 'closed-period-changed', message: `its days changed after it was closed on ${s.sealedOn}`, why: 'A closed period stays closed.' });
       return;
@@ -112,12 +150,14 @@ function sealFindings(seals, entries, periods, money, keptSeal) {
     else if (fingerprint(s.previous, 'entry', entryValue(e, money)) !== s.sha256) findings.push({ at, rule: 'sealed-entry-changed', message: `it is not what was sealed on ${s.sealedOn}`, why: again });
   });
   if (keptSeal !== undefined && !seals.some((s) => s.sha256 === keptSeal)) findings.push({ at: 'the chain', rule: 'kept-seal-missing', message: 'the seal you kept is not in it', why: 'The seals were written again after the day you noted that one.' });
-  for (const [id, place] of closed) {
-    const p = periods.find((x) => text(x.id) === id);
-    if (!p) continue;
-    for (const e of entries.values()) {
-      if (holds(p, e.date) && !(sealed.get(e.number) < place)) findings.push({ at: `entry ${e.number}`, rule: 'inside-a-closed-period', message: `it is dated ${e.date}, and ${id} was closed on ${seals[place].sealedOn}`, why: 'Write it in an open period, with its document.' });
-    }
+  // In the order in which they were closed: an entry sealed before the first of them was sealed before the others.
+  const ranges = [...closed].filter(([id]) => byId.has(id) && isRange(byId.get(id))).sort(([, a], [, b]) => a - b)
+    .map(([id, place]) => ({ id, place, first: byId.get(id).first, last: byId.get(id).last }));
+  const dated = [...entries.values()].filter((e) => kernel.isDate(e.date));
+  const range = firstRangeOf(dated.map((e) => e.date), ranges);
+  for (const e of dated) {
+    const { id, place } = range.get(e.date) ?? {};
+    if (id !== undefined && !(sealed.get(e.number) < place)) findings.push({ at: `entry ${e.number}`, rule: 'inside-a-closed-period', message: `it is dated ${e.date}, and ${kernel.brief(id)} was closed on ${seals[place].sealedOn}`, why: 'Write it in an open period, with its document.' });
   }
   return { findings, sealed, closed };
 }
@@ -130,6 +170,7 @@ export function journalFindings({ rows, money }, { keptSeal } = {}) {
   return {
     findings: [...findings, ...balanceFindings(entries, money), ...periodFindings(entries, periods), ...correctionFindings(entries), ...seals.findings],
     entries,
+    sealed: seals.sealed,
     closed: seals.closed,
     unsealed: [...entries.values()].filter((e) => !seals.sealed.has(e.number)),
   };
