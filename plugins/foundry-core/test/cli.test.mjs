@@ -188,7 +188,7 @@ describe('foundry doctor', () => {
     const dir = makeProject();
     const r = runCli(dir, ['doctor']);
     assert.notEqual(r.status, 0, 'doctor must report the missing state as a failing check');
-    assert.match(r.stdout, /FAIL.*\.foundry state directory exists/);
+    assert.match(r.stdout, /FAIL.*project state directory exists/);
 
     assert.equal(
       fs.existsSync(path.join(dir, '.foundry')),
@@ -1694,7 +1694,7 @@ function pluginSkillNames(...pluginNames) {
 function hookKeysByEvent(settings) {
   const out = {};
   for (const [event, entries] of Object.entries(settings.hooks || {})) {
-    out[event] = entries.flatMap((e) => (e.hooks || []).map((h) => JSON.stringify([h.type, h.command, h.args || []])));
+    out[event] = entries.flatMap((e) => (e.hooks || []).map((h) => JSON.stringify([e.matcher || '', h.type, h.command, h.args || []])));
   }
   return out;
 }

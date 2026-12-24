@@ -68,6 +68,8 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
 
 ### Security
 
+- Security corrections: details in the advisory published after the release.
+
 Fixes from the independent review of M100, before release:
 
 - **Transcript commands printed credentials** (F1 and N1, critical). Redaction alone does not solve this:
@@ -120,6 +122,20 @@ Fixes from the independent review of M100, before release:
 
 ### Changed
 
+- **`foundry doctor` and `foundry memory prune` only read.** They no longer create folders or rebuild the
+  memory index; doctor prints a note when the index is old, and `foundry memory index` rebuilds it.
+- **Emberdoor is the new name of Foundry: plugins, marketplace, command, MCP server, site and texts.** If you already use it, run `claude plugin marketplace update foundry` once and restart Claude Code; the page "If you used the earlier name" of the documentation says what keeps working.
+- **A project keeps the state folder it has**; a new one gets a folder with the present name. When both
+  exist, both are read, the strictest value of each setting applies, and an override or an approval
+  counts only when both have it. Both folders are protected, and a write that would create the second
+  one is refused with the name of the right one (gate `second-state-folder`).
+- **`deny` and `ask` rules on the earlier tool names still apply** to the plugins' own tools. The new
+  command `migrate` previews what a project keeps under the earlier name; with `--apply` it
+  adds one equal rule per `deny` and `ask`, in the same file. `allow` rules are only printed, ready to
+  paste: nothing is allowed until a person adds it. Rules it cannot translate, rules in folders inside
+  the project, and hooks and agents that name an earlier tool are listed first, with file and line. The
+  memory folders of our agents are listed with both names and never copied.
+- The earlier command and variables work until 0.5.0.
 - **Documentation brought in step with the code**: the site in English and Italian, the READMEs, the root
   files and the runbooks. The counts gate of `validate-assets` now also checks the table rows of each
   plugin and the number of commands.
@@ -173,6 +189,11 @@ Fixes from the independent review of M100, before release:
   is packed into one file with a digest, and `runtime-settings.md` shows settings read at start,
   what a browser must never get, and a step that refuses in production a build acceptance is not
   running. That step is shown, not run by any template, so #316 stays open. Never run on GitHub.
+- **The refusal of `foundry-config-write` says what to do instead** (#272). It also stops harmless commands whose
+  text only names Foundry's configuration. The message now sends you to the Write or Edit tool for an ordinary
+  file, and to `--body-file` or `git commit -F` for an issue, a pull request or a commit. Fewer such commands are
+  stopped: other work goes on beside a plain read, and beside a saved text that names the files. 99 of them are
+  now tests: 12 go on and 87 are still refused.
 - The script that puts roadmap issues on the Projects board is now `scripts/project-fill.mjs`, tracked
   and tested instead of living in ignored scratch. It is a dry run unless `--apply` is given, keeps the
   values already on the board and names the labels that have no Phase option (#226).

@@ -1,0 +1,193 @@
+{
+  "_comment": "The one source of the rename. To use another name change \"to\" alone: $to and $To stand for it below. rename.mjs reads it for the inventory, the rewrite and the stray-name check. Rules are tried in order; the first that covers a match decides. Every path is relative to the repository root.",
+  "from": "foundry",
+  "to": "emberdoor",
+  "classes": {
+    "rename": "becomes the new name",
+    "history": "says what was true then; keeps the old name",
+    "third-party": "somebody else's product, or the word as a word",
+    "compat": "keeps the old name on purpose, so that existing installs go on working",
+    "frozen": "inside a published contract schema, never edited",
+    "vnext": "the name is part of what a published schema accepts: needs vN+1"
+  },
+  "neverTouch": [
+    "^\\.foundry/(?:config|overrides|approvals)\\.json$",
+    "^scripts/rename/",
+    "^docs/adr/0012-"
+  ],
+  "compatPaths": [
+    "/names\\.mjs$",
+    "^desktop/src/core/identity\\.mjs$",
+    "^site/src/content/docs/(?:en|it)/start/upgrade\\.md$"
+  ],
+  "publishedSchemas": [
+    "adr.v1", "check-result.v1", "compliance-check.v1", "estimate.v1", "fact.v1", "finding.v1",
+    "handoff.v1", "handoff.v2", "pack.v2", "plan.v1", "requirement.v1", "review.v1", "risk.v1",
+    "strike.v1", "tracker-item.v1"
+  ],
+  "releasedPlugins": ["ai", "business", "core", "data", "dev", "economics", "growth", "legal", "ops", "oss", "pmo", "quality", "research", "workflow"],
+  "historyPaths": [
+    "^evals/perf/results/",
+    "^evals/lateral-strike/dataset\\."
+  ],
+  "historySections": [
+    { "path": "^CHANGELOG\\.md$", "from": "^## \\[\\d" },
+    { "path": "^site/src/content/docs/(?:en|it)/project/changelog\\.md$", "from": "^## \\[\\d" }
+  ],
+  "keepLines": [
+    { "path": "^\\.foundry/memory/facts/fact-0031\\.md$", "re": "", "why": "the fact is about the old name; the memory curator retires it" },
+    { "path": "^\\.foundry/memory/INDEX\\.md$", "re": "fact-0031", "why": "same" },
+    { "path": "^docs/adr/README\\.md$", "re": "0012-", "why": "the decision about the name" },
+    { "path": "^(?:CHANGELOG\\.md|site/src/content/docs/(?:en|it)/project/changelog\\.md)$", "re": "is the new name of", "why": "the changelog entry of the rename, on one line" },
+    { "path": "^ROADMAP\\.md$", "re": "^\\| R25 \\|", "why": "the risk is the old name" },
+    { "path": "^docs/research/parity/competitors-and-communication\\.md$", "re": "gh search repos foundry", "why": "a search for the old name, and what it found" }
+  ],
+  "rules": [
+    { "id": "third-party-names", "class": "third-party", "kind": "third-party product", "re": "\\bfoundry-rs(?:/foundry)?\\b|\\b(?:Microsoft|Azure AI|Palantir|Cloud) Foundry\\b|\\bllm-foundry\\b|\\bFoundry VTT\\b|\\b(?:CLAUDE_CODE_USE|ANTHROPIC)_FOUNDRY\\w*" },
+    { "id": "schema-address", "class": "compat", "kind": "schema id", "re": "https://fedcal\\.github\\.io/foundry/schemas/(?:$PUBLISHED)\\.schema\\.json" },
+    { "id": "released-tag", "class": "history", "kind": "released tag", "re": "\\bfoundry-[a-z]+--v0\\.[0-2]\\.\\d+|\\bfoundry-[a-z]+--v0\\.3\\.[0-4]\\b" },
+    { "id": "own-folder", "class": "compat", "kind": "this repository's own state folder, moved last", "path": "^\\.foundry/runbooks/|^\\.gitignore$|^CLAUDE\\.md$|^\\.github/", "re": "\\.foundry\\b(?!\\.)" },
+    { "id": "own-folder-files", "class": "compat", "kind": "this repository's own state folder, moved last", "re": "\\.foundry/(?:runbooks/(?:author-new-plugin|change-lateral-protocol|first-publication|publish-release|sync-roadmap-to-github)\\b|scratch/(?:positioning|m17|20\\d\\d)|memory/facts/fact-0004)" },
+    { "id": "renames-map-key", "class": "compat", "kind": "old plugin name in the renames map", "path": "^\\.claude-plugin/marketplace\\.json$", "re": "\"foundry-[a-z]+\": \"$to-[a-z]+\"" },
+    { "id": "state-folder", "class": "rename", "kind": "state folder", "re": "(?<![\\w\\])?])\\.foundry(?!-)\\b", "flags": "gi" },
+    { "id": "mcp-tool", "class": "rename", "kind": "MCP tool name", "re": "\\bmcp__(?:plugin_foundry-core_)?foundry__\\w*" },
+    { "id": "mcp-uri", "class": "rename", "kind": "MCP resource address", "re": "\\bfoundry:(?:\\\\?/){2}" },
+    { "id": "repository-url", "class": "rename", "kind": "repository address", "re": "\\bfedcal/foundry\\b" },
+    { "id": "site-url", "class": "rename", "kind": "site address", "re": "\\bfedcal\\.github\\.io/foundry\\b", "with": "$to.federicocalo.dev" },
+    { "id": "site-url-pattern", "class": "rename", "kind": "site address", "re": "\\bfedcal\\\\\\.github\\\\\\.io\\\\/foundry\\b", "with": "$to\\.federicocalo\\.dev" },
+    { "id": "site-dev", "class": "rename", "kind": "site address", "re": "(?<=localhost:4321)/foundry\\b", "with": "" },
+    { "id": "site-base", "class": "rename", "kind": "site address", "re": "(?<![\\w.}>*~])/foundry(?=/(?:en|it|og|apple|favicon|_astro|\\$\\{)|['\"`])", "with": "" },
+    { "id": "asset-ref", "class": "rename", "kind": "skill, agent or command reference", "re": "\\bfoundry-[a-z]+:[a-z][\\w-]*" },
+    { "id": "metadata-key", "class": "rename", "kind": "manifest key", "re": "\\bfoundry\\.(?:vertical|io|contracts|status)\\b|\\bmetadata\\??\\\\?\\.foundry\\b" },
+    { "id": "kernel-file", "class": "rename", "kind": "file or folder path", "re": "\\bfoundry\\.(?:mjs|css)\\b|\\bplugins/foundry-[a-z]+" },
+    { "id": "plugin-name", "class": "rename", "kind": "plugin name", "re": "\\bfoundry-(?:core|research|dev|quality|ops|pmo|business|economics|legal|oss|ai|data|growth|workflow)\\b" },
+    { "id": "hyphenated", "class": "rename", "kind": "other hyphenated name", "re": "\\bfoundry-[a-z<$*{]" },
+    { "id": "command", "class": "rename", "kind": "command", "re": "\\bfoundry (?:init|doctor|status|memory|profile|uninstall|repair|usage|index|gates|routing|wave|corrections|validate|scan|eol|worktrees|token|check|packs?|help|metrics|scale|integrity|runbooks?|contracts?|blackboard|migrate)\\b" },
+    { "id": "identifier", "class": "rename", "kind": "identifier in code", "re": "[a-z]Foundry\\w*|\\bfoundry[A-Z]\\w*|\\w*FOUNDRY_\\w+|\\bFoundry[A-Z]\\w*" },
+    { "id": "italian-text", "class": "rename", "kind": "visible text, Italian", "path": "^site/src/content/docs/it/|\\.it\\.md$", "re": "Foundry" },
+    { "id": "visible-text", "class": "rename", "kind": "visible text, English and code comments", "re": "Foundry" },
+    { "id": "bare", "class": "rename", "kind": "bare lower-case name", "re": "foundry", "flags": "gi" }
+  ],
+  "articles": {
+    "_comment": "Applied only when the new name starts with a vowel. English only: Italian 'a' and 'un' before a proper name stay.",
+    "skipPath": "^site/src/content/docs/it/(?!.*(?:changelog|authoring)\\.md$)|\\.it\\.md$",
+    "skipLine": "\\b(?:il|lo|gli|della|delle|degli|che|sono|appartengono|perché|quando|nel|viene|è)\\b"
+  },
+  "paths": {
+    "_comment": "A path segment that holds the old name is renamed, except these. The folder of this repository's own state moves last, by hand.",
+    "keep": ["^\\.foundry$"]
+  },
+  "requires": [
+    { "path": "^plugins/[a-z]+-core/lib/switchboard-write\\.mjs$", "has": "names.mjs", "why": "it must read the folder and command names from the compatibility module; with one name spelled in it, the rename would leave the other folder unprotected" },
+    { "path": "^plugins/[a-z]+-core/lib/stored-text\\.mjs$", "has": "names.mjs", "why": "same, for the scratch folder" },
+    { "path": "^plugins/[a-z]+-[a-z]+/(?:lib|hooks)/safe-write\\.mjs$", "has": "names.mjs", "why": "same, for the folder below which no link is followed" }
+  ],
+  "creates": [
+    { "path": "site/src/content/docs/en/start/upgrade.md", "beside": "site/src/content/docs/en/start/index.md", "from": "pages/upgrade.en.md", "why": "the one page that says the earlier name, for people who already use it" },
+    { "path": "site/src/content/docs/it/start/upgrade.md", "beside": "site/src/content/docs/it/start/index.md", "from": "pages/upgrade.it.md", "why": "same" }
+  ],
+  "edits": [
+    {
+      "id": "renames-map",
+      "why": "Claude Code follows this map and moves an existing install to the new plugin names (code.claude.com/docs/en/plugins/host-marketplace.md).",
+      "path": "^\\.claude-plugin/marketplace\\.json$",
+      "do": "marketplace-renames"
+    },
+    {
+      "id": "marketplace-id",
+      "why": "This release is published under the new marketplace id.",
+      "path": "^plugins/.*/names\\.mjs$",
+      "from": "export const MARKETPLACE_ID = 'foundry';",
+      "to": "export const MARKETPLACE_ID = '$to';"
+    },
+    {
+      "id": "new-state-folder",
+      "why": "`init` creates the folder under the new name; the shell-write rules protect both.",
+      "path": "^plugins/.*/state-folders\\.mjs$",
+      "from": "export const NEW_STATE_DIR = STATE_DIRS[0];",
+      "to": "export const NEW_STATE_DIR = STATE_DIRS.at(-1);"
+    },
+    {
+      "id": "ignore-both-folders",
+      "why": "This repository's folder keeps its old name until the last step; both stay ignored.",
+      "path": "^\\.gitignore$",
+      "from": "# $To session-local state\n.foundry/scratch/",
+      "to": "# $To session-local state\n.$to/scratch/\n.$to/metrics/\n.$to/blackboard/\n.$to/install-state.json\n.foundry/scratch/"
+    },
+    {
+      "id": "readme-en-not-foundry-rs",
+      "why": "The sentence that told the old name apart from another product makes no sense with the new one.",
+      "path": "^README\\.md$",
+      "from": " $To is not [foundry-rs](https://github.com/foundry-rs/foundry), the Ethereum toolkit.",
+      "to": ""
+    },
+    {
+      "id": "site-en-not-foundry-rs",
+      "why": "Same sentence, project page of the site.",
+      "path": "^site/src/content/docs/en/project/index\\.mdx$",
+      "from": " It is not [foundry-rs](https://github.com/foundry-rs/foundry), the Ethereum toolkit.",
+      "to": ""
+    },
+    {
+      "id": "site-it-not-foundry-rs",
+      "why": "Same sentence, project page of the site, Italian.",
+      "path": "^site/src/content/docs/it/project/index\\.mdx$",
+      "from": " Non è [foundry-rs](https://github.com/foundry-rs/foundry), il toolkit per Ethereum.",
+      "to": ""
+    },
+    {
+      "id": "readme-it-not-foundry-rs",
+      "why": "Same sentence, Italian.",
+      "path": "^README\\.it\\.md$",
+      "from": " $To non è [foundry-rs](https://github.com/foundry-rs/foundry), il toolkit per Ethereum.",
+      "to": ""
+    },
+    {
+      "id": "site-origin",
+      "why": "The site has its own domain.",
+      "path": "^site/astro\\.config\\.mjs$",
+      "from": "site: 'https://fedcal.github.io',\n  base: '',",
+      "to": "site: 'https://$to.federicocalo.dev',\n  base: '/',"
+    },
+    {
+      "id": "site-origin-comment",
+      "why": "Same.",
+      "path": "^site/astro\\.config\\.mjs$",
+      "from": "// Published to GitHub Pages as a project site. To move to a custom domain,\n// put the hostname in site/public/CNAME and set `site` to it with base '/'.",
+      "to": "// Published to GitHub Pages on its own domain, which is set in the repository's Pages settings: `site`\n// repeats it and the base path is '/'. A CNAME file would be ignored, because a workflow publishes."
+    },
+    {
+      "id": "site-root-page",
+      "why": "The comment explained the base path of a project site.",
+      "path": "^site/public/index\\.html$",
+      "from": "page is generated at the site root. Without this file the repository homepage\n      URL returns 404. The base path is part of every internal link on a project\n      Pages site: /en/, never /en/.",
+      "to": "page is generated at the site root. Without this file the root returns 404."
+    },
+    {
+      "id": "site-readme-domain",
+      "why": "The section told how to move to a custom domain; the move is made.",
+      "path": "^site/README\\.md$",
+      "from": "## Moving to a custom domain\n\nThe site is published at `https://$to.federicocalo.dev` as a project site. To serve it from a\nsubdomain instead:\n\n1. Add a DNS `CNAME` record pointing your subdomain (for example `docs.federicocalo.dev`) at\n   `fedcal.github.io`.\n2. Create `site/public/CNAME` containing only that hostname.\n3. In `astro.config.mjs`, set `site` to `https://<your-subdomain>` and change `base` to `'/'`.\n4. Update the internal links, which currently include the `` base — a repository-wide\n   search for `/$to/` finds them.\n5. Push. GitHub Pages picks up the `CNAME` file from the built artifact and issues a certificate,\n   which can take up to an hour on first setup.\n\nDo not add `public/CNAME` before the DNS record resolves: Pages will serve the site on a hostname\nthat does not exist yet, and the default `github.io` URL stops working in the meantime.",
+      "to": "## The domain\n\nThe site is published at `https://$to.federicocalo.dev`. Three things must agree: the custom\ndomain in the repository's Pages settings; the DNS `CNAME` record of that host, which points at\n`fedcal.github.io`; and `site` in `astro.config.mjs`, with `base` at `'/'`. There is no `CNAME` file:\na workflow publishes the site, and GitHub ignores the file then.\n\nTo change the host, set the domain in the settings **before** the DNS record: a record that points at\nGitHub with no repository claiming it lets somebody else publish there. DNS and the certificate can\ntake up to 24 hours each. The runbook `rename-the-product` has the steps and the way back."
+    },
+    {
+      "id": "site-readme-links",
+      "why": "Internal links carry no base path any more.",
+      "path": "^site/README\\.md$",
+      "from": "- Internal links carry the base path: `/en/...`, `/it/...`. A link written as\n  `/en/...` works in `astro dev` and 404s in production.",
+      "to": "- Internal links start at the site root: `/en/...`, `/it/...`."
+    }
+  ],
+  "regenerate": [
+    { "run": ["node", "scripts/hook-integrity.mjs", "--write"], "why": "hook files changed; read the hook diff first" },
+    { "run": ["node", "scripts/gen-plugin-readmes.mjs"], "why": "plugin READMEs are generated" },
+    { "run": ["node", "site/scripts/make-brand.mjs"], "why": "the pictures and their manifest carry the name; commit the manifest" },
+    { "run": ["npm", "run", "gen"], "cwd": "site", "why": "site pages are generated; run again after committing, because dates come from history" }
+  ],
+  "byHand": [
+    { "what": ".foundry/config.json, overrides.json, approvals.json", "why": "a script never writes the files that decide whether the gates are on" },
+    { "what": "ROADMAP.md, risk R25, and memory fact fact-0031", "why": "both are about the old name: close them, do not rename them" },
+    { "what": "stubs at the old hook and command paths", "why": "local installs hold absolute paths to the old folders; stubs.mjs, in a commit of its own" },
+    { "what": "the state folder of this repository", "why": "last: people on an earlier release look only for the old folder" }
+  ]
+}

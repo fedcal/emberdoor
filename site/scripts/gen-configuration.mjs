@@ -16,6 +16,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { CORE, code, fence, run, table } from './lib/b3.mjs';
 import { readConfig, DEFAULT_PROTECTED_PATHS, KERNEL_CONFIG_KEYS } from '../../plugins/foundry-core/lib/foundry.mjs';
+import { STATE_DIRS } from '../../plugins/foundry-core/lib/names.mjs';
+import { ALWAYS_PROTECTED } from '../../plugins/foundry-core/lib/write-rules.mjs';
 import { loadPluginConfigKeys } from '../../plugins/foundry-core/lib/plugin-config.mjs';
 
 const read = (rel) => fs.readFileSync(path.join(CORE, rel), 'utf8');
@@ -57,7 +59,7 @@ const READERS = {
   protectedPaths: { files: ['hooks/guard-write.mjs'], en: 'guard-write hook (protected-path gate)', it: 'hook guard-write (gate protected-path)' },
   readBeforeWrite: { files: ['hooks/guard-write.mjs'], en: 'guard-write hook (read-before-write gate)', it: 'hook guard-write (gate read-before-write)' },
   hookTiming: { files: ['lib/foundry.mjs'], en: 'every hook (hook_timing event, lib/foundry.mjs)', it: 'ogni hook (evento hook_timing, lib/foundry.mjs)' },
-  secretScan: { files: ['hooks/guard-write.mjs'], en: 'guard-write hook (secret scan of written text). Not read by guard-bash', it: 'hook guard-write (scansione dei segreti nel testo scritto). Non letta da guard-bash' },
+  secretScan: { files: ['lib/write-rules.mjs'], en: 'guard-write and guard-bash hooks, `memory_write`, `blackboard_write` (the search for credentials)', it: 'hook guard-write e guard-bash, `memory_write`, `blackboard_write` (la ricerca di credenziali)' },
   verifyOnStop: { files: ['hooks/stop-verify.mjs'], en: 'stop-verify hook', it: 'hook stop-verify' },
   memoryRetrieval: { files: ['hooks/prompt-context.mjs', 'mcp/server.mjs'], en: '`maxFacts`: prompt-context hook, `memory_search`. `minScore`: `memory_search` only. `promptMinScore`: prompt-context hook only', it: '`maxFacts`: hook prompt-context, `memory_search`. `minScore`: solo `memory_search`. `promptMinScore`: solo hook prompt-context' },
   tokenBudgets: { files: ['hooks/session-end.mjs'], en: 'session-end hook (warn only)', it: 'hook session-end (solo avviso)' },
@@ -204,13 +206,17 @@ function pluginKeysBlock(lang) {
     : ['Key', 'Type', 'Declared by', 'Read by', 'Message for a wrong type (probe value: `null`)'], rows);
 }
 
-function protectedBlock() {
-  return fence(DEFAULT_PROTECTED_PATHS.join('\n'));
+/** The default list; that the state folder's files need no line in it is said only while it is true. */
+function protectedBlock(lang) {
+  if (ALWAYS_PROTECTED.length !== STATE_DIRS.length * 3) throw new Error('gen-configuration: the state folder is no longer protected under every name');
+  return `${fence(DEFAULT_PROTECTED_PATHS.join('\n'))}\n\n${lang === 'it'
+    ? 'I tre file della cartella di stato sono protetti anche se il tuo elenco non li contiene, con ogni nome che la cartella ha avuto.'
+    : 'The three files of the state folder are protected even when your list leaves them out, under every name the folder has had.'}`;
 }
 
 /** `foundry init` writes this file; capture it by reading the literal from bin/foundry.mjs behaviour. */
 function initBlock() {
-  const m = /fs\.writeFileSync\(P\.config, JSON\.stringify\(\{([\s\S]*?)\}, null, 2\)/.exec(binSrc);
+  const m = /safeWrite\(ROOT, P\.config, JSON\.stringify\(\{([\s\S]*?)\}, null, 2\)/.exec(binSrc);
   if (!m) throw new Error('gen-configuration: init config literal not found');
   const keys = [...m[1].matchAll(/^\s+(\w+):/gm)].map((x) => x[1]);
   const obj = {};
@@ -223,7 +229,7 @@ run({
     keys: keysBlock(lang),
     messages: messagesBlock(lang),
     pluginKeys: pluginKeysBlock(lang),
-    protected: protectedBlock(),
+    protected: protectedBlock(lang),
     init: initBlock(),
   }),
 });

@@ -14,7 +14,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { safeAppend, readPlain } from './safe-write.mjs';
 import { projectRoot, foundryInitialised } from './foundry.mjs';
+import { stateBase } from './state-folders.mjs';
 
 const LEDGER_NAME = 'read-ledger.txt';
 const SAFE_SESSION = /^[A-Za-z0-9_-]{1,128}$/;
@@ -61,7 +63,7 @@ export function ledgerKey(file, root, opts = {}) {
 export function ledgerFile(root, sessionId) {
   const dir = sessionDirName(sessionId);
   if (!dir) return null;
-  return path.join(root, '.foundry', 'scratch', dir, LEDGER_NAME);
+  return path.join(stateBase(root), 'scratch', dir, LEDGER_NAME);
 }
 
 /** Record that the session has seen `file`. Never throws: telemetry must not break a session. */
@@ -69,8 +71,7 @@ export function markKnown(root, sessionId, file) {
   const ledger = ledgerFile(root, sessionId);
   if (!ledger || !file) return false;
   try {
-    fs.mkdirSync(path.dirname(ledger), { recursive: true });
-    fs.appendFileSync(ledger, `${ledgerKey(file, root)}\n`);
+    safeAppend(root, ledger, `${ledgerKey(file, root)}\n`);
     return true;
   } catch {
     return false;
@@ -86,7 +87,7 @@ export function isKnown(root, sessionId, file) {
   if (!ledger) return false;
   let text;
   try {
-    text = fs.readFileSync(ledger, 'utf8');
+    text = readPlain(ledger);
   } catch {
     return false;
   }

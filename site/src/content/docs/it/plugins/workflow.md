@@ -40,7 +40,7 @@ Un design registra almeno due approcci, qualunque sia la sua dimensione. Quando 
 
 ## Tre script
 
-`request-review` esegue `review-package.mjs`. Lo script scrive in un unico file un intervallo di commit, rifiuta un intervallo la cui base non è antenata della testa e indica la directory di questo giro di revisione, così nessun giro ne sovrascrive uno precedente.
+`request-review` esegue `review-package.mjs`. Lo script scrive in un unico file un intervallo di commit, rifiuta un intervallo la cui base non è antenata della testa e indica la directory di questo giro di revisione, così nessun giro ne sovrascrive uno precedente. Il file dice anche quanti percorsi non ancora in un commit sono rimasti fuori. Se le impostazioni Git del progetto indicano un programma filtro, dice che non li ha contati, perché contarli lo avvierebbe.
 
 `finish-branch` esegue `review-status.mjs` sui file di tutti i giri. Esce con 0 quando non resta nulla, e con 1 finché vale uno di questi casi:
 
@@ -51,7 +51,7 @@ Un design registra almeno due approcci, qualunque sia la sua dimensione. Quando 
 
 Ogni revisione indica il suo autore: `reviewer`, `person` o `self`, con il nome di un agente o di un ruolo e mai un indirizzo privato. Lo script legge questo campo, non i nomi dei file. Solo un `reviewer` revisiona i commit. Un'autorevisione conta solo se sullo stesso commit esiste il record di una persona che non ha chiesto modifiche. Il record di una persona, da solo, aggiunge finding e non revisiona nulla.
 
-Esce con 2 quando non è in grado di stabilirlo: un file che non riesce a leggere, un giro che non gli è stato passato ma porta lo stesso nome di branch o ha revisionato un commit di questo branch, due commit o due tipi di autore nella directory di uno stesso giro, nessun commit tra base e testa, oppure un Git precedente alla 2.38 quando occorre ricalcolare un merge. Legge ciò che c'è nel repository e nei file di revisione. Non esegue nessuno dei tuoi test. Per ricalcolare un merge, Git scrive oggetti tree ed esegue gli eventuali merge driver configurati nel repository.
+Esce con 2 quando non è in grado di stabilirlo: un file che non riesce a leggere, un giro che non gli è stato passato ma porta lo stesso nome di branch o ha revisionato un commit di questo branch, due commit o due tipi di autore nella directory di uno stesso giro, nessun commit tra base e testa, un Git precedente alla 2.38 quando occorre ricalcolare un merge, oppure un merge da ricalcolare in un progetto le cui impostazioni Git indicano un programma di merge. Legge ciò che c'è nel repository e nei file di revisione. Non esegue nessuno dei tuoi test. Per ricalcolare un merge, Git scrive oggetti tree. Non avvia nessun programma di merge indicato dal progetto.
 
 ### Controlli che lo schema non può esprimere
 
@@ -129,4 +129,4 @@ Questo plugin non registra hook.
 - `review-status.mjs` si fida di `base` e `head` come li dichiara ciascun file di revisione.
 - Un giro cancellato dal disco non viene rilevato.
 - Un giro omesso non viene rilevato se il suo branch è stato sia rinominato sia riscritto.
-- Un merge driver configurato nel repository conta come parte del merge automatico di Git: ciò che scrive passa senza revisione.
+- Un merge driver nelle impostazioni Git del tuo account conta come parte del merge automatico di Git: ciò che scrive passa senza revisione.

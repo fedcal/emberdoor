@@ -136,7 +136,7 @@ function assertSkillDeny(out) {
 describe('hooks.json registers guard-bash for skill-injected commands', () => {
   const cfg = JSON.parse(fs.readFileSync(HOOKS_JSON, 'utf8'));
   const scriptsOn = (event, matcher) => (cfg.hooks[event] || [])
-    .filter((e) => e.matcher === matcher)
+    .filter((e) => matcherCovers(e.matcher, matcher))
     .flatMap((e) => e.hooks)
     .filter((h) => h.type === 'command')
     .map((h) => h.args.join(' '));

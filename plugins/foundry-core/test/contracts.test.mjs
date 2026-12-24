@@ -447,3 +447,10 @@ describe('handoff.v2 against handoff.v1', () => {
     assert.deepEqual(required('handoff.v2').filter((r) => !required('handoff.v1').includes(r)), ['to']);
   });
 });
+
+test('a closed contract refuses an unknown key called like something every object has', () => {
+  const schema = { type: 'object', required: ['toString'], properties: { name: { type: 'string' } }, additionalProperties: false };
+  const errors = validate(schema, JSON.parse('{"name":"x","constructor":"a","valueOf":"b","__proto__":"c"}'));
+  for (const key of ['constructor', 'valueOf', '__proto__']) assert.ok(errors.some((e) => e.includes(`unexpected property "${key}"`)), `${key}: ${errors}`);
+  assert.ok(errors.some((e) => e.includes('missing required property "toString"')), String(errors));
+});

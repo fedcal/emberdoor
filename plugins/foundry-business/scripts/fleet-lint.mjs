@@ -72,6 +72,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { stateFiles } from '../hooks/state-folders.mjs';
 
 const MIN_DESCRIPTION = 40;
 const FORBIDDEN_KEYS = ['permissionMode', 'mcpServers', 'hooks'];
@@ -146,8 +147,8 @@ const USAGE = 'usage: node fleet-lint.mjs [<dir>...] [--json] [--roster <file>] 
 function findConfig(start) {
   let dir = path.resolve(start);
   for (;;) {
-    const file = path.join(dir, '.foundry', 'config.json');
-    if (fs.existsSync(file)) return file;
+    const file = stateFiles(dir, 'config.json').find((f) => fs.existsSync(f));
+    if (file) return file;
     const parent = path.dirname(dir);
     if (parent === dir) return null;
     dir = parent;

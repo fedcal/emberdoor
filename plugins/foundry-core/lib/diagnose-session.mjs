@@ -631,7 +631,7 @@ const COULD_NOT = Object.freeze({
   'line-out-of-range': 'the requested line is past the end of the file.',
   'audit-failed': 'the output still matched a credential pattern after redaction, so nothing is printed.',
   'internal-error': 'the report could not be built, so nothing is printed.',
-  'export-off': 'export is off. Set "diagnose": { "export": true } in .foundry/config.json to write a diagnosis to a file.',
+  'export-off': 'export is off. Set "diagnose": { "export": true } in the project\'s config.json to write a diagnosis to a file.',
 });
 
 function couldNot(reason, out) {

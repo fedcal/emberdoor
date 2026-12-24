@@ -2,14 +2,18 @@
   "algorithm": "sha256",
   "normalisation": "CRLF to LF before hashing; bytes otherwise exact",
   "files": {
-    "hooks/action-ledger.mjs": "c3f20a4612eccdac7012af5af03c49c3845b7e5e6f777e916f69306acad1cd84",
-    "hooks/hooks.json": "f7638f73c30feb6393f652872eac47a0959cbd79c12655ccb5e6267ede32538c",
-    "hooks/outward-tools.mjs": "09e8fadcc58f04f41d4324c43646423b396fe11ba7e7227dbb6f043d7934a824"
+    "hooks/action-ledger.mjs": "ef10262b4a2589de72a21025a86b220387ecb64ef9b4a0eb420859c1436b3305",
+    "hooks/command-redaction.mjs": "616e68095d4d777afeb9620f95ea8c2f0d485da7ba68d6be65879ca1a4f16e06",
+    "hooks/hooks.json": "e060a5d63ea7a92a50fbc00914c9677a716aacf169960f25da3e84095173fefe",
+    "hooks/names.mjs": "7bef8a49869eaf28e0d1e966b5db112a21ae52709a4eac1fe3316525091bcb2f",
+    "hooks/outward-tools.mjs": "8d7b4c3776fd21977acebb279796c94ebe5b72fe6057b00ccab30e0e4e4d57b2",
+    "hooks/safe-write.mjs": "7778948b14075e41f7122b246fec64791f4c154d557092a901ff6dce8e8e2a7c",
+    "hooks/state-folders.mjs": "a7aff78dbe226865b5b3b709388de3896ac8f779f6f4df725d30c647fe7f3f50"
   },
   "entries": {
-    "PostToolUse#0.0": "dbc9698f4a67210eb14bbef83e1f4393cdcd1a1d1757c92ec590e7a1a6517873",
+    "PostToolUse#0.0": "d69efcc3cb98a227650ef4e17d7d67b95fa6d728fd6ca670555a1c601312903a",
     "PostToolUse#1.0": "37dac511d286dec79584af8760deccfb38699f0cbd64d7e72a0899003ea71523",
-    "PostToolUseFailure#0.0": "dbc9698f4a67210eb14bbef83e1f4393cdcd1a1d1757c92ec590e7a1a6517873",
+    "PostToolUseFailure#0.0": "d69efcc3cb98a227650ef4e17d7d67b95fa6d728fd6ca670555a1c601312903a",
     "PostToolUseFailure#1.0": "37dac511d286dec79584af8760deccfb38699f0cbd64d7e72a0899003ea71523",
     "PreSkillShellCommand#0.0": "73a66c457ef6570819db108ae26887d104e6524c0ee82a09a7938eaba1f7800e"
   }

@@ -27,6 +27,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { paths } from './foundry.mjs';
+import { PRODUCT_NAMES, idNamed } from './names.mjs';
 import { SECRETS } from './secrets.mjs';
 import { readLabelFile, renderLabelReport } from './gate-labels.mjs';
 import { corpusCommand } from './gate-corpus.mjs';
@@ -55,7 +56,7 @@ const SHELL_GATES = ['chmod-777', 'command-too-long', 'curl-pipe-shell', 'db-dro
   'git-clean-force', 'git-push-force', 'git-reset-hard-remote', 'history-rewrite', 'rm-recursive-force'];
 // guard-write, connector-gate, stop-verify, the fail-closed path, foundry-growth's guard-claims,
 // and the M95 preflight block shared by the three PreToolUse gates (lib/preflight.mjs).
-const FIXED_GATES = ['connector', 'connector-approver', 'foundry-config', 'growth-claim-substantiation',
+const FIXED_GATES = ['connector', 'connector-approver', 'second-state-folder', 'foundry-config','growth-claim-substantiation',
   'protected-path', 'read-before-write', 'runtime-unsupported', 'unreadable-input', 'verify-before-claiming'];
 
 /**
@@ -110,9 +111,13 @@ function columnOf(kind) {
   return typeof kind === 'string' && Object.hasOwn(EVENT_COLUMNS, kind) ? EVENT_COLUMNS[kind] : null;
 }
 
-/** The built-in gate id, or null for anything else. The value is never coerced to a string. */
+/**
+ * The built-in gate id, or null for anything else. The value is never coerced to a string. A log
+ * written under an earlier product name counts under the id the gate has now.
+ */
 function ruleOf(gate) {
-  return typeof gate === 'string' && RULE_ID.test(gate) && BUILT_IN.has(gate) ? gate : null;
+  if (typeof gate !== 'string' || !RULE_ID.test(gate)) return null;
+  return PRODUCT_NAMES.map((name) => idNamed(name, gate)).find((id) => BUILT_IN.has(id)) ?? null;
 }
 
 /**
