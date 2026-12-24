@@ -24,8 +24,8 @@ It reads the files git knows and prints the file, the line and the newer edition
 are not findings:
 
 - **A newer edition exists.** The publisher has not withdrawn the older one, and a law or a contract may name
-  it. EN 301 549 V3.2.1 is an example: V4.1.1 is published, and the Official Journal still names V3.2.1 for
-  the Web Accessibility Directive.
+  it. EN 301 549 V3.2.1 is an example: V4.1.1 is published, and on 24 December 2026 the Official Journal
+  named V3.2.1 for the Web Accessibility Directive.
 - **Named as old.** The line itself says that the edition was withdrawn, or names the one that replaced it.
 
 Add `--all` to see who cites each entry of the list, the current editions too.

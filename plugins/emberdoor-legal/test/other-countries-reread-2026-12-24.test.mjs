@@ -11,11 +11,11 @@ const controls = [...na.controls, ...uk.controls];
 const reread = [...na.pack.sources, ...uk.pack.sources].filter((s) => s.checkedOn === DAY);
 const control = (id) => controls.find((c) => c.controlId === id);
 const hints = (id) => control(id).evidenceHints.join('\n');
-const INDIA = /^Not applicable yet: from 13 May 2027, the government's own reading of the eighteen-month term.*until then nothing missing is a gap/;
+const INDIA = /^Applies from 13 May 2027, the government's own reading of the eighteen-month term.*before that day nothing missing is a gap/;
 
 /** Per control: what decides whether something is a gap, so it must stand in `requirement`. */
 const REQUIREMENT = {
-  'na-state-ai-discrimination': [/from 1 January 2027/, /within 30 days/, /commercially reasonable/, /2024 text.*started on 30 June 2026.*is replaced from that date/, /whether it is enforced now was not established/, /Before 1 January 2027 nothing missing under the new text is a gap/],
+  'na-state-ai-discrimination': [/from 1 January 2027/, /within 30 days/, /commercially reasonable/, /2024 text.*started on 30 June 2026.*is replaced from that date/, /whether it was being enforced on 24 December 2026 was not established/, /Before 1 January 2027 nothing missing under the new text is a gap/],
   'na-sox-records-retention': [/^Auditors of issuers keep.*seven years/, /anyone, the issuer included/, /set no general retention period for the issuer's own records/],
   'na-marketing-communications': [/unless the recipient agreed beforehand/, /10 business days/, /autodialer or an artificial or prerecorded voice/, /do-not-call/],
   'na-biometric-statutes': [/^State law differs/, /Illinois.*private right of action/, /Texas requires notice and consent/, /Washington accepts notice, consent or a mechanism/],
