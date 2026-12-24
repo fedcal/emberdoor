@@ -18,15 +18,26 @@ Nel terminale:
 claude plugin marketplace update foundry
 ```
 
-Poi riavvia Claude Code. I plugin installati tornano con il nuovo nome, per esempio
-`emberdoor-core` al posto di `foundry-core`, e conservano i loro dati. Misurato su Claude Code
-2.1.358 con un marketplace aggiunto da una cartella.
+Poi riavvia Claude Code. I plugin che avevi abilitato tornano con il nuovo nome, per esempio
+`emberdoor-core` al posto di `foundry-core`. Un plugin installato ma disabilitato resta in elenco con
+il nome e la versione precedenti: se lo vuoi, installalo con il nuovo nome. Misurato il 2026-12-24 con
+Claude Code 2.1.358 e un marketplace aggiunto come repository.
 
-- Sul tuo computer il marketplace resta registrato come `foundry`. È previsto: Claude Code conserva
-  il nome con cui è stato aggiunto.
 - Non rimuovere il marketplace per aggiungerlo di nuovo: cancelleresti i dati salvati dai plugin.
-- `claude plugin install emberdoor-dev@emberdoor` si ferma con un messaggio chiaro se salti
-  l'aggiornamento qui sopra.
+
+## Scrivi `@foundry`, non `@emberdoor`
+
+Sul tuo computer il marketplace resta registrato come `foundry`, perché Claude Code conserva il nome
+con cui è stato aggiunto. Ogni comando che nomina il marketplace prende quel nome:
+
+```bash
+claude plugin marketplace update foundry
+claude plugin update emberdoor-core@foundry
+claude plugin install emberdoor-research@foundry
+```
+
+Dove questo sito scrive `@emberdoor` o `marketplace update emberdoor`, scrivi `foundry`. Con
+`emberdoor` Claude Code risponde che il marketplace o il plugin non si trova.
 
 Un computer nuovo parte dal nuovo indirizzo:
 
@@ -65,7 +76,9 @@ Prima guarda che cosa cambierebbe. Questo comando non scrive niente:
 emberdoor migrate
 ```
 
-`emberdoor` sta per `node /percorso/di/plugins/emberdoor-core/bin/emberdoor.mjs`. Poi:
+`emberdoor` sta per
+`node ~/.claude/plugins/marketplaces/foundry/plugins/emberdoor-core/bin/emberdoor.mjs`, la copia del
+marketplace che Claude Code conserva (in un checkout: `node plugins/emberdoor-core/bin/emberdoor.mjs`). Poi:
 
 ```bash
 emberdoor migrate --apply

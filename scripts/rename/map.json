@@ -39,6 +39,7 @@
     { "path": "^\\.foundry/memory/INDEX\\.md$", "re": "fact-0031", "why": "same" },
     { "path": "^docs/adr/README\\.md$", "re": "0012-", "why": "the decision about the name" },
     { "path": "^(?:CHANGELOG\\.md|site/src/content/docs/(?:en|it)/project/changelog\\.md)$", "re": "is the new name of", "why": "the changelog entry of the rename, on one line" },
+    { "path": "^site/(?:scripts/gen-integrations\\.mjs|src/content/docs/(?:en|it)/(?:integrations/[a-z-]+\\.md|project/(?:faq|story)\\.md|start/(?:index|updating)\\.md|start/(?:installation|quickstart)\\.mdx))$", "re": "called Foundry|si chiamava Foundry|(?:name|nome) (?:of|di) Foundry|(?:from|da) Foundry|to Foundry\\?|fatto Foundry\\?|`foundry`|@foundry|marketplaces/foundry/", "why": "signposts and commands for people who installed it under the earlier name" },
     { "path": "^ROADMAP\\.md$", "re": "^\\| R25 \\|", "why": "the risk is the old name" },
     { "path": "^docs/research/parity/competitors-and-communication\\.md$", "re": "gh search repos foundry", "why": "a search for the old name, and what it found" }
   ],

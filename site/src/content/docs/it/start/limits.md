@@ -9,7 +9,8 @@ last_reviewed: "2026-12-24"
 Emberdoor applica un insieme fisso di regole tramite gli hook di Claude Code. Questa pagina dice dove
 quelle regole si fermano. L'elenco delle classi di aggiramento è stato rivisto l'ultima volta il
 2026-12-05; le correzioni di sicurezza dei commit `fdbe3cf`, `c1ea8c2` e `e42bd85` di quel giorno
-mostrano che la superficie si sta ancora chiudendo.
+mostrano che la superficie si sta ancora chiudendo. La release 0.3.5 ha cambiato il modo in cui i gate leggono i comandi di shell,
+e da allora l'elenco non è stato rivisto.
 
 ## Quali regole sono applicate
 

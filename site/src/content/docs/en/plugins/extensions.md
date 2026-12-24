@@ -6,7 +6,7 @@ sidebar:
 last_reviewed: "2026-12-08"
 ---
 
-Extensions are the Emberdoor plugins outside the showcase of [`emberdoor-core`](/en/plugins/core/),
+Extensions are the Emberdoor plugins other than [`emberdoor-core`](/en/plugins/core/),
 [`emberdoor-dev`](/en/plugins/dev/) and [`emberdoor-quality`](/en/plugins/quality/).
 Nothing was removed. The gates and contracts live in `emberdoor-core`; an extension adds agents and
 skills for one domain.

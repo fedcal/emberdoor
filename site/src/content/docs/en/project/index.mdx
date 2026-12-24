@@ -30,7 +30,7 @@ The list comes from the [README](https://github.com/fedcal/emberdoor/blob/main/R
 Fourteen plugins ship, each one a department with its own agents and skills. Every plugin depends on the kernel, `emberdoor-core`, which holds the gates, the contracts between agents and the governed memory. Counted on 2026-12-24 from the repository root:
 
 ```bash
-ls plugins | wc -l                # 14
+ls -d plugins/*/.claude-plugin | wc -l # 14
 ls -d plugins/*/agents/* | wc -l  # 82
 ls -d plugins/*/skills/* | wc -l  # 94
 ```
@@ -52,7 +52,7 @@ ls -d plugins/*/skills/* | wc -l  # 94
 | `emberdoor-growth` | Growth: positioning, launch, audience, fundraising, reputation | 6 | 6 |
 | `emberdoor-business` | Business governance for a company run as an agent fleet | 3 | 4 |
 
-The table counts files by directory; each plugin page under [Plugins](/en/plugins/extensions/) lists them. Ten more departments are planned and not built: accounting, marketing, sales, support, people, procurement, security, infrastructure, mobile and standards. They wait on the Track V gate and are described in section 3.3 of the [roadmap](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md).
+The table counts files by directory; each plugin page under [Plugins](/en/plugins/extensions/) lists them. More departments are planned and not built, among them accounting, marketing, sales, support, people, procurement, security, infrastructure, mobile and standards. They wait on the Track V gate and are described in section 3.3 of the [roadmap](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md).
 
 ## Status
 
