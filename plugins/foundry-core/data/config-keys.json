@@ -1,0 +1,16 @@
+{
+  "_comment": "The .foundry/config.json keys of the repository inventory. The kernel loads this file from enabled plugins and type-checks the keys in `foundry doctor` (lib/plugin-config.mjs).",
+  "namespace": "inventory",
+  "keys": {
+    "readingBudget": {
+      "type": "number",
+      "readBy": ["lib/inventory/cli.mjs"],
+      "description": "Estimated tokens the reading list may hold. No default: without it the build prints its estimate and makes no list. --budget wins."
+    },
+    "maxFileBytes": {
+      "type": "number",
+      "readBy": ["lib/inventory/cli.mjs"],
+      "description": "A larger file is listed as skipped (too-large) and not opened. Default 1000000."
+    }
+  }
+}

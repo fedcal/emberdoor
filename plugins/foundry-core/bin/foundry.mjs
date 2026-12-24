@@ -35,6 +35,7 @@ import { enabledPluginNames as enabledPluginsIn } from '../lib/plugins.mjs';
 import { packsCommand } from '../lib/packs-cli.mjs';
 import { gatesCommand } from '../lib/gates-report.mjs';
 import { scanCommand } from '../lib/scan/cli.mjs';
+import { inventoryCommand, inventoryCheck } from '../lib/inventory/cli.mjs';
 import {
   loadRegistry, loadClasses, readAgentDirs, defaultAgentDirs, readSettings, auditModels, isoToday, REGISTRY_FILE, CLASSES_FILE,
   ADVERSARIAL_CLASS,
@@ -74,6 +75,7 @@ const commands = {
   packs: async (args) => { process.exitCode = await packsCommand(args, { root: ROOT }); },
   gates: (args) => { process.exitCode = gatesCommand(args, { root: ROOT }); },
   scan: (args) => { process.exitCode = scanCommand(args, { root: ROOT }); },
+  inventory: (args) => { process.exitCode = inventoryCommand(args, { root: ROOT }); },
   validateCmd,
   profile,
   uninstall: () => installRecord('uninstall'),
@@ -206,6 +208,9 @@ async function doctor() {
   let gateCfg = cfg;
   try { gateCfg = gatePolicy(ROOT)?.cfg ?? cfg; } catch { /* the nearest configuration then */ }
   checks.push(...doctorPreflightChecks(runPreflight({ cfg: gateCfg })));
+
+  // M137: whether this project has a record of its own files.
+  checks.push(inventoryCheck(ROOT));
 
   // M16 / M68: the active scale, what it drives, and every model override in effect.
   checks.push(...scaleChecks(cfg));
@@ -1066,6 +1071,11 @@ function help() {
   foundry packs show <ref>      one resolved pack as JSON [--profile <file>] [--control <id>]
   foundry packs check <ref>     run its checks[] into check-result.v1 (exit 0 clean, 1 failed,
                                 2 could-not-measure) [--control <id>] [--plugins-dir <dir>]
+  foundry inventory build       one entry for every file git knows, with modules, entry points and the NAMES
+                                of environment variables, never a value; --budget <tokens> makes a reading
+                                list (exit 0 every file accounted for, 2 a file could not be read)
+  foundry inventory status      is the inventory still true (exit 0 fresh, 1 a file changed, 2 none usable)
+  foundry inventory show [modules|env|reading|files|ignored]   what was found [--json]
   foundry scan                  what the agent configuration lets code do, read offline; --path <dir> for a
                                 repository or plugin not yet installed (exit 0 no known pattern found,
                                 1 findings, 2 could-not-measure)

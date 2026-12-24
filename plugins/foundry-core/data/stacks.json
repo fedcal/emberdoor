@@ -1,0 +1,1775 @@
+{
+  "_": "Stack detection as data (ROADMAP M94). markers: file names at the project root, or *.ext. profile: per kind, the first entry whose `when` holds is the project's verify command; a kind with no entry that holds is absent, never guessed. recognise: per kind, the shell commands that count as that kind when they appear in a transcript. A pattern is the command name followed by its first operands in order; an option token (--test) may sit anywhere; `*` stands for any operands; an operand also matches with a `:suffix` (test:unit). An entry is a string, or {cmd, runner} when the runner's output can be parsed (runners). wrappers are stripped before matching. lib/stacks.mjs reads this file. This file is optional precision, not a requirement: a project declares its own commands in verify.profiles, or a whole stack in verify.stacks (.foundry/config.json, same shape as an entry of `stacks`), and both come before this data. neutral: the rule for a project with no recognised stack and nothing declared — a step a CI workflow runs is a check the project itself defines; `ignore` lists the set-up commands that are not checks, `kindWords` the words that tell a test from a lint or a build, `notChecks` the words that make a step something other than a check (deploy, init, configure, apply…), and a step no word names is of kind `check`: it is recorded, and it never verifies a claim — what it proves is unknown, so a claim backed by nothing else is reported with a warning, not verified. A CI step that only asks a tool for its version or its help, or installs something, is set-up too. neutralisers: options that make a recognised command run no check or ignore its failures (help, version, dry run, collect only, skip tests, ignore failures) — `patterns` (regular expressions on the option name, for every tool: no list names every tool), `any` for every command, `by` per command name (a string is an option or a word, `{re}` a pattern on the whole word, `{option, value}` an option whose value says it, glued or not), `filterOption`/`filterNothing` a test filter that matches no test; a run that carries one never counts. `maySkip`: options that allow a run to execute no test; such a run counts only when its output is not empty. An option set to false, 0, no or off is not set. environment: variables that change which program runs (`program`), that hold options of a tool (`optionVariables`, and any name matching `optionName`), and the directories where tools are installed (`toolDirs`), so that `PATH=/opt/homebrew/bin:$PATH npm test` counts and `PATH=/tmp/x:$PATH npm test` does not. noTests: lines that say no test ran; they contradict a pass only when the output shows no test that ran. A runner may set `anchored` (its summary can be read when the runner is not known, as for `npm test`), `alwaysPrints` (an empty output is not a pass), `sum` (one summary per unit, added up), `summary` (one pattern with named groups total, failed, errors, skipped) and `ran` (a line that shows tests ran). extensions (of a stack): the languages its tests speak for; a stack without them may test everything. testsRan: lines that show a test ran and passed, for a script whose runner is not known. programs: tools that may change files the gate does not see: always (`tasks`), or unless the subcommand only reads (`tools`, `reads`). valueOptions: per command, the options that take a value, so `pnpm --filter web test` is read as `pnpm test`. docExtensions, nonCodeExtensions, nonCodeNames: files whose edit is not a claim that code is done. rewriters: commands that rewrite files they are not given by name (formatters, fixers); such a run is an edit of files not known, unless it carries --check, --diff or a dry-run option. Runner patterns are written to run in linear time: bounded digit runs, no \\s after ^, no lazy dot.",
+  "version": 1,
+  "kinds": [
+    "test",
+    "build",
+    "lint",
+    "typecheck"
+  ],
+  "docExtensions": [
+    "md",
+    "mdx",
+    "markdown",
+    "rst",
+    "adoc"
+  ],
+  "scratchPrefixes": [
+    "/tmp/",
+    "/private/tmp/",
+    "/var/tmp/",
+    "/var/folders/",
+    "/dev/"
+  ],
+  "wrappers": [
+    [
+      "npx"
+    ],
+    [
+      "pnpm",
+      "exec"
+    ],
+    [
+      "pnpm",
+      "dlx"
+    ],
+    [
+      "yarn",
+      "exec"
+    ],
+    [
+      "yarn",
+      "dlx"
+    ],
+    [
+      "bunx"
+    ],
+    [
+      "bun",
+      "x"
+    ],
+    [
+      "poetry",
+      "run"
+    ],
+    [
+      "uv",
+      "run"
+    ],
+    [
+      "pipenv",
+      "run"
+    ],
+    [
+      "hatch",
+      "run"
+    ],
+    [
+      "pdm",
+      "run"
+    ],
+    [
+      "python",
+      "-m"
+    ],
+    [
+      "python3",
+      "-m"
+    ],
+    [
+      "py",
+      "-m"
+    ],
+    [
+      "bundle",
+      "exec"
+    ],
+    [
+      "dotnet",
+      "tool",
+      "run"
+    ],
+    [
+      "xvfb-run"
+    ],
+    [
+      "npm",
+      "exec"
+    ],
+    [
+      "npm",
+      "x"
+    ],
+    [
+      "docker",
+      "compose",
+      "run",
+      "<arg>"
+    ],
+    [
+      "docker-compose",
+      "run",
+      "<arg>"
+    ],
+    [
+      "yarn"
+    ],
+    [
+      "pnpm"
+    ],
+    [
+      "bun",
+      "run"
+    ],
+    [
+      "php"
+    ]
+  ],
+  "stacks": [
+    {
+      "id": "node",
+      "extensions": ["js", "mjs", "cjs", "jsx", "ts", "mts", "cts", "tsx", "vue", "svelte", "astro"],
+      "name": "Node.js",
+      "markers": [
+        "package.json"
+      ],
+      "vars": {
+        "pm": {
+          "default": "npm",
+          "when": [
+            {
+              "file": "pnpm-lock.yaml",
+              "value": "pnpm"
+            },
+            {
+              "file": "yarn.lock",
+              "value": "yarn"
+            },
+            {
+              "file": "bun.lockb",
+              "value": "bun"
+            },
+            {
+              "file": "bun.lock",
+              "value": "bun"
+            }
+          ]
+        }
+      },
+      "profile": {
+        "test": [
+          {
+            "cmd": "{pm} test",
+            "when": {
+              "json": "package.json",
+              "path": "scripts.test"
+            }
+          }
+        ],
+        "build": [
+          {
+            "cmd": "{pm} run build",
+            "when": {
+              "json": "package.json",
+              "path": "scripts.build"
+            }
+          }
+        ],
+        "lint": [
+          {
+            "cmd": "{pm} run lint",
+            "when": {
+              "json": "package.json",
+              "path": "scripts.lint"
+            }
+          }
+        ],
+        "typecheck": [
+          {
+            "cmd": "{pm} run typecheck",
+            "when": {
+              "json": "package.json",
+              "path": "scripts.typecheck"
+            }
+          }
+        ]
+      },
+      "recognise": {
+        "test": [
+          "npm test",
+          "npm t",
+          "npm run test",
+          "npm run e2e",
+          "npm run ci",
+          "pnpm test",
+          "pnpm run test",
+          "pnpm t",
+          "yarn test",
+          "yarn run test",
+          "bun test",
+          "bun run test",
+          {
+            "cmd": "node --test",
+            "runner": "node-test"
+          },
+          {
+            "cmd": "jest",
+            "runner": "jest"
+          },
+          {
+            "cmd": "vitest",
+            "runner": "vitest"
+          },
+          {
+            "cmd": "mocha",
+            "runner": "mocha"
+          },
+          "ava",
+          "playwright test",
+          "cypress run",
+          "ng test",
+          "ng e2e",
+          "nx test",
+          "nx * test",
+          "turbo test",
+          "turbo run test"
+        ],
+        "build": [
+          "npm run build",
+          "pnpm build",
+          "pnpm run build",
+          "yarn build",
+          "yarn run build",
+          "bun run build",
+          "ng build",
+          "vite build",
+          "next build",
+          "nx build",
+          "turbo build",
+          "turbo run build",
+          "webpack",
+          "rollup",
+          "esbuild",
+          "tsc --build",
+          "tsc -b"
+        ],
+        "lint": [
+          "npm run lint",
+          "pnpm lint",
+          "pnpm run lint",
+          "yarn lint",
+          "yarn run lint",
+          "bun run lint",
+          "eslint",
+          "biome check",
+          "biome lint",
+          "prettier --check",
+          "ng lint",
+          "oxlint",
+          "stylelint"
+        ],
+        "typecheck": [
+          "npm run typecheck",
+          "npm run type-check",
+          "pnpm typecheck",
+          "pnpm run typecheck",
+          "yarn typecheck",
+          "yarn run typecheck",
+          "tsc",
+          "vue-tsc",
+          "flow check"
+        ]
+      }
+    },
+    {
+      "id": "deno",
+      "extensions": ["js", "mjs", "jsx", "ts", "mts", "tsx"],
+      "name": "Deno",
+      "markers": [
+        "deno.json",
+        "deno.jsonc"
+      ],
+      "profile": {
+        "test": [
+          {
+            "cmd": "deno test"
+          }
+        ],
+        "lint": [
+          {
+            "cmd": "deno lint"
+          }
+        ],
+        "typecheck": [
+          {
+            "cmd": "deno check ."
+          }
+        ]
+      },
+      "recognise": {
+        "test": [
+          "deno test",
+          "deno task test"
+        ],
+        "lint": [
+          "deno lint"
+        ],
+        "typecheck": [
+          "deno check"
+        ]
+      }
+    },
+    {
+      "id": "python",
+      "extensions": ["py", "pyi"],
+      "name": "Python",
+      "markers": [
+        "pyproject.toml",
+        "setup.py",
+        "setup.cfg",
+        "requirements.txt",
+        "Pipfile"
+      ],
+      "profile": {
+        "test": [
+          {
+            "cmd": "python -m pytest",
+            "when": {
+              "any": [
+                {
+                  "text": "pyproject.toml",
+                  "contains": "[tool.pytest"
+                },
+                {
+                  "file": "pytest.ini"
+                },
+                {
+                  "file": "conftest.py"
+                },
+                {
+                  "file": "tests"
+                }
+              ]
+            }
+          }
+        ],
+        "lint": [
+          {
+            "cmd": "ruff check .",
+            "when": {
+              "any": [
+                {
+                  "text": "pyproject.toml",
+                  "contains": "[tool.ruff"
+                },
+                {
+                  "file": "ruff.toml"
+                },
+                {
+                  "file": ".ruff.toml"
+                }
+              ]
+            }
+          },
+          {
+            "cmd": "flake8",
+            "when": {
+              "file": ".flake8"
+            }
+          }
+        ],
+        "typecheck": [
+          {
+            "cmd": "mypy .",
+            "when": {
+              "any": [
+                {
+                  "text": "pyproject.toml",
+                  "contains": "[tool.mypy"
+                },
+                {
+                  "file": "mypy.ini"
+                }
+              ]
+            }
+          },
+          {
+            "cmd": "pyright",
+            "when": {
+              "file": "pyrightconfig.json"
+            }
+          }
+        ]
+      },
+      "recognise": {
+        "test": [
+          {
+            "cmd": "pytest",
+            "runner": "pytest"
+          },
+          "unittest",
+          "python -m unittest",
+          "python3 -m unittest",
+          "nox",
+          "nose2"
+        ],
+        "build": [
+          "python -m build",
+          "python3 -m build",
+          "poetry build",
+          "uv build",
+          "hatch build"
+        ],
+        "lint": [
+          "ruff check",
+          "flake8",
+          "pylint",
+          "ruff format --check",
+          "black --check"
+        ],
+        "typecheck": [
+          "mypy",
+          "pyright",
+          "pyre check",
+          "ty check"
+        ]
+      }
+    },
+    {
+      "id": "tox",
+      "extensions": ["py", "pyi"],
+      "name": "tox",
+      "markers": [
+        "tox.ini"
+      ],
+      "profile": {
+        "test": [
+          {
+            "cmd": "tox"
+          }
+        ]
+      },
+      "recognise": {
+        "test": [
+          "tox"
+        ]
+      }
+    },
+    {
+      "id": "go",
+      "extensions": ["go"],
+      "name": "Go",
+      "markers": [
+        "go.mod"
+      ],
+      "profile": {
+        "test": [
+          {
+            "cmd": "go test ./..."
+          }
+        ],
+        "build": [
+          {
+            "cmd": "go build ./..."
+          }
+        ],
+        "lint": [
+          {
+            "cmd": "go vet ./..."
+          }
+        ]
+      },
+      "recognise": {
+        "test": [
+          {
+            "cmd": "go test",
+            "runner": "go-test"
+          },
+          "gotestsum"
+        ],
+        "build": [
+          "go build",
+          "go install"
+        ],
+        "lint": [
+          "go vet",
+          "golangci-lint run",
+          "staticcheck"
+        ]
+      }
+    },
+    {
+      "id": "rust",
+      "extensions": ["rs"],
+      "name": "Rust",
+      "markers": [
+        "Cargo.toml"
+      ],
+      "profile": {
+        "test": [
+          {
+            "cmd": "cargo test"
+          }
+        ],
+        "build": [
+          {
+            "cmd": "cargo build"
+          }
+        ],
+        "lint": [
+          {
+            "cmd": "cargo clippy"
+          }
+        ],
+        "typecheck": [
+          {
+            "cmd": "cargo check"
+          }
+        ]
+      },
+      "recognise": {
+        "test": [
+          {
+            "cmd": "cargo test",
+            "runner": "cargo-test"
+          },
+          "cargo nextest run"
+        ],
+        "build": [
+          "cargo build"
+        ],
+        "lint": [
+          "cargo clippy",
+          "cargo fmt --check"
+        ],
+        "typecheck": [
+          "cargo check"
+        ]
+      }
+    },
+    {
+      "id": "maven",
+      "extensions": ["java", "kt", "kts", "scala", "groovy"],
+      "name": "Maven",
+      "markers": [
+        "pom.xml"
+      ],
+      "vars": {
+        "mvn": {
+          "default": "mvn",
+          "when": [
+            {
+              "file": "mvnw",
+              "value": "./mvnw"
+            }
+          ]
+        }
+      },
+      "profile": {
+        "test": [
+          {
+            "cmd": "{mvn} test"
+          }
+        ],
+        "build": [
+          {
+            "cmd": "{mvn} package"
+          }
+        ]
+      },
+      "recognise": {
+        "test": [
+          {
+            "cmd": "mvn * test",
+            "runner": "maven"
+          },
+          {
+            "cmd": "mvn * verify",
+            "runner": "maven"
+          },
+          {
+            "cmd": "mvn * install",
+            "runner": "maven"
+          },
+          {
+            "cmd": "mvnw * test",
+            "runner": "maven"
+          },
+          {
+            "cmd": "mvnw * verify",
+            "runner": "maven"
+          },
+          {
+            "cmd": "mvnw * install",
+            "runner": "maven"
+          },
+          {
+            "cmd": "mvnd * test",
+            "runner": "maven"
+          },
+          {
+            "cmd": "mvnd * verify",
+            "runner": "maven"
+          }
+        ],
+        "build": [
+          "mvn * package",
+          "mvn * compile",
+          "mvnw * package",
+          "mvnw * compile"
+        ],
+        "lint": [
+          "mvn * checkstyle:check",
+          "mvn * spotless:check",
+          "mvnw * checkstyle:check",
+          "mvnw * spotless:check"
+        ]
+      }
+    },
+    {
+      "id": "gradle",
+      "extensions": ["java", "kt", "kts", "scala", "groovy"],
+      "name": "Gradle",
+      "markers": [
+        "build.gradle",
+        "build.gradle.kts",
+        "settings.gradle",
+        "settings.gradle.kts"
+      ],
+      "vars": {
+        "gradle": {
+          "default": "gradle",
+          "when": [
+            {
+              "file": "gradlew",
+              "value": "./gradlew"
+            }
+          ]
+        }
+      },
+      "profile": {
+        "test": [
+          {
+            "cmd": "{gradle} test"
+          }
+        ],
+        "build": [
+          {
+            "cmd": "{gradle} build"
+          }
+        ]
+      },
+      "recognise": {
+        "test": [
+          "gradle * test",
+          "gradle * check",
+          "gradlew * test",
+          "gradlew * check"
+        ],
+        "build": [
+          "gradle * build",
+          "gradle * assemble",
+          "gradlew * build",
+          "gradlew * assemble"
+        ],
+        "lint": [
+          "gradle * lint",
+          "gradle * ktlintCheck",
+          "gradle * detekt",
+          "gradlew * lint",
+          "gradlew * ktlintCheck",
+          "gradlew * detekt"
+        ]
+      }
+    },
+    {
+      "id": "dotnet",
+      "extensions": ["cs", "fs", "vb", "razor", "cshtml"],
+      "name": ".NET",
+      "markers": [
+        "*.sln",
+        "*.csproj",
+        "*.fsproj",
+        "*.vbproj"
+      ],
+      "profile": {
+        "test": [
+          {
+            "cmd": "dotnet test"
+          }
+        ],
+        "build": [
+          {
+            "cmd": "dotnet build"
+          }
+        ]
+      },
+      "recognise": {
+        "test": [
+          "dotnet test"
+        ],
+        "build": [
+          "dotnet build",
+          "dotnet publish",
+          "msbuild"
+        ],
+        "lint": [
+          "dotnet format --verify-no-changes"
+        ]
+      }
+    },
+    {
+      "id": "ruby",
+      "extensions": ["rb", "erb", "rake"],
+      "name": "Ruby",
+      "markers": [
+        "Gemfile"
+      ],
+      "profile": {
+        "test": [
+          {
+            "cmd": "bundle exec rspec",
+            "when": {
+              "any": [
+                {
+                  "file": ".rspec"
+                },
+                {
+                  "file": "spec"
+                }
+              ]
+            }
+          },
+          {
+            "cmd": "bundle exec rake test",
+            "when": {
+              "file": "Rakefile"
+            }
+          }
+        ],
+        "lint": [
+          {
+            "cmd": "bundle exec rubocop",
+            "when": {
+              "file": ".rubocop.yml"
+            }
+          }
+        ]
+      },
+      "recognise": {
+        "test": [
+          {
+            "cmd": "rspec",
+            "runner": "rspec"
+          },
+          "rake test",
+          "rake spec",
+          "rails test",
+          "minitest"
+        ],
+        "lint": [
+          "rubocop",
+          "standardrb"
+        ],
+        "typecheck": [
+          "srb tc",
+          "steep check"
+        ]
+      }
+    },
+    {
+      "id": "swift",
+      "extensions": ["swift"],
+      "name": "Swift",
+      "markers": [
+        "Package.swift"
+      ],
+      "profile": {
+        "test": [
+          {
+            "cmd": "swift test"
+          }
+        ],
+        "build": [
+          {
+            "cmd": "swift build"
+          }
+        ]
+      },
+      "recognise": {
+        "test": [
+          "swift test",
+          "xcodebuild * test"
+        ],
+        "build": [
+          "swift build",
+          "xcodebuild * build"
+        ],
+        "lint": [
+          "swiftlint"
+        ]
+      }
+    },
+    {
+      "id": "bazel",
+      "name": "Bazel",
+      "markers": [
+        "WORKSPACE",
+        "WORKSPACE.bazel",
+        "MODULE.bazel"
+      ],
+      "profile": {
+        "test": [
+          {
+            "cmd": "bazel test //..."
+          }
+        ],
+        "build": [
+          {
+            "cmd": "bazel build //..."
+          }
+        ]
+      },
+      "recognise": {
+        "test": [
+          "bazel test",
+          "bazelisk test"
+        ],
+        "build": [
+          "bazel build",
+          "bazelisk build"
+        ]
+      }
+    },
+    {
+      "id": "php",
+      "extensions": ["php"],
+      "name": "PHP",
+      "markers": [
+        "composer.json"
+      ],
+      "profile": {
+        "test": [
+          {
+            "cmd": "composer test",
+            "when": {
+              "json": "composer.json",
+              "path": "scripts.test"
+            }
+          },
+          {
+            "cmd": "vendor/bin/phpunit",
+            "when": {
+              "any": [
+                {
+                  "file": "phpunit.xml"
+                },
+                {
+                  "file": "phpunit.xml.dist"
+                }
+              ]
+            }
+          }
+        ],
+        "lint": [
+          {
+            "cmd": "composer lint",
+            "when": {
+              "json": "composer.json",
+              "path": "scripts.lint"
+            }
+          }
+        ]
+      },
+      "recognise": {
+        "test": [
+          "composer test",
+          "composer run test",
+          "phpunit",
+          "pest",
+          "artisan test"
+        ],
+        "lint": [
+          "composer lint",
+          "phpcs",
+          "php-cs-fixer fix --dry-run",
+          "pint --test"
+        ],
+        "typecheck": [
+          "phpstan analyse",
+          "phpstan analyze",
+          "psalm"
+        ]
+      }
+    },
+    {
+      "id": "elixir",
+      "extensions": ["ex", "exs"],
+      "name": "Elixir",
+      "markers": [
+        "mix.exs"
+      ],
+      "profile": {
+        "test": [
+          {
+            "cmd": "mix test"
+          }
+        ],
+        "build": [
+          {
+            "cmd": "mix compile"
+          }
+        ]
+      },
+      "recognise": {
+        "test": [
+          "mix test"
+        ],
+        "build": [
+          "mix compile"
+        ],
+        "lint": [
+          "mix credo",
+          "mix format --check-formatted"
+        ],
+        "typecheck": [
+          "mix dialyzer"
+        ]
+      }
+    },
+    {
+      "id": "make",
+      "name": "Make",
+      "markers": [
+        "Makefile",
+        "makefile",
+        "GNUmakefile"
+      ],
+      "profile": {
+        "test": [
+          {
+            "cmd": "make test",
+            "when": {
+              "any": [
+                {
+                  "line": "Makefile",
+                  "matches": "^test:"
+                },
+                {
+                  "line": "makefile",
+                  "matches": "^test:"
+                },
+                {
+                  "line": "GNUmakefile",
+                  "matches": "^test:"
+                }
+              ]
+            }
+          }
+        ],
+        "build": [
+          {
+            "cmd": "make build",
+            "when": {
+              "any": [
+                {
+                  "line": "Makefile",
+                  "matches": "^build:"
+                },
+                {
+                  "line": "makefile",
+                  "matches": "^build:"
+                },
+                {
+                  "line": "GNUmakefile",
+                  "matches": "^build:"
+                }
+              ]
+            }
+          }
+        ],
+        "lint": [
+          {
+            "cmd": "make lint",
+            "when": {
+              "any": [
+                {
+                  "line": "Makefile",
+                  "matches": "^lint:"
+                },
+                {
+                  "line": "makefile",
+                  "matches": "^lint:"
+                },
+                {
+                  "line": "GNUmakefile",
+                  "matches": "^lint:"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "recognise": {
+        "test": [
+          "make * test",
+          "make * check",
+          "make * verify",
+          "just test",
+          "task test",
+          "ctest"
+        ],
+        "build": [
+          "make * build",
+          "make * all",
+          "just build",
+          "task build"
+        ],
+        "lint": [
+          "make * lint",
+          "just lint",
+          "task lint"
+        ]
+      }
+    }
+  ],
+  "runners": {
+    "node-test": {
+      "after": "^(?:#|ℹ) (?:cancelled|skipped|todo|duration_ms) [\\d.]+$",
+      "passed": "^(?:#|ℹ) pass (\\d{1,9})",
+      "failed": "^(?:#|ℹ) fail (\\d{1,9})",
+      "skipped": "^(?:#|ℹ) skipped (\\d{1,9})",
+      "failedTest": "^[ \\t]*not ok \\d{1,9} - (\\S[^\\n]*)[ \\t]*$",
+      "anchored": true,
+      "alwaysPrints": true
+    },
+    "pytest": {
+      "passed": "^(?:=+ )?(?:\\d{1,9} [a-z]{1,12}, ){0,8}(\\d{1,9}) passed(?:, \\d{1,9} [a-z]{1,12}){0,8} in [\\d.]{1,12}s",
+      "failed": "^(?:=+ )?(?:\\d{1,9} [a-z]{1,12}, ){0,8}(\\d{1,9}) failed(?:, \\d{1,9} [a-z]{1,12}){0,8} in [\\d.]{1,12}s",
+      "skipped": "^(?:=+ )?(?:\\d{1,9} [a-z]{1,12}, ){0,8}(\\d{1,9}) skipped(?:, \\d{1,9} [a-z]{1,12}){0,8} in [\\d.]{1,12}s",
+      "failedTest": "^FAILED (\\S+)",
+      "anchored": true,
+      "alwaysPrints": true
+    },
+    "jest": {
+      "after": "^(?:Snapshots:|Time:|Ran all test suites)",
+      "passed": "^Tests:[^\\n]*?(\\d{1,9}) passed",
+      "failed": "^Tests:[^\\n]*?(\\d{1,9}) failed",
+      "skipped": "^Tests:[^\\n]*?(\\d{1,9}) skipped",
+      "failedTest": "^[ \\t]*● (\\S[^\\n]*)[ \\t]*$",
+      "anchored": true,
+      "alwaysPrints": true
+    },
+    "vitest": {
+      "after": "^[ \\t]*(?:Start at|Duration)[ \\t]",
+      "passed": "^[ \\t]*Tests[ \\t][^\\n]*?(\\d{1,9}) passed",
+      "failed": "^[ \\t]*Tests[ \\t][^\\n]*?(\\d{1,9}) failed",
+      "skipped": "^[ \\t]*Tests[ \\t][^\\n]*?(\\d{1,9}) skipped",
+      "failedTest": "^[ \\t]*(?:FAIL|×)[ \\t]+(\\S[^\\n]*)[ \\t]*$",
+      "anchored": true,
+      "alwaysPrints": true
+    },
+    "mocha": {
+      "after": "^[ \\t]*\\d{1,9} pending$",
+      "passed": "(\\d{1,9}) passing",
+      "failed": "(\\d{1,9}) failing",
+      "skipped": "(\\d{1,9}) pending",
+      "failedTest": "^[ \\t]*\\d{1,9}\\) (\\S[^\\n]*)[ \\t]*$",
+      "alwaysPrints": true
+    },
+    "cargo-test": {
+      "passed": "^test result: [^\\n]*?(\\d{1,9}) passed",
+      "failed": "^test result: [^\\n]*?(\\d{1,9}) failed",
+      "skipped": "^test result: [^\\n]*?(\\d{1,9}) ignored",
+      "failedTest": "^test (\\S+) \\.\\.\\. FAILED",
+      "sum": true,
+      "anchored": true,
+      "alwaysPrints": true
+    },
+    "go-test": {
+      "failedTest": "^[ \\t]*--- FAIL: (\\S+)",
+      "ran": "^ok[ \\t]+\\S{1,300}[ \\t]+(?:[\\d.]{1,12}s|\\(cached\\))(?:[ \\t]+coverage:[^\\n]{0,200})?[ \\t]*$",
+      "failedPackage": "^FAIL[ \\t]+\\S",
+      "alwaysPrints": true
+    },
+    "rspec": {
+      "failedTest": "^rspec (\\S+)"
+    },
+    "maven": {
+      "after": "^\\[INFO\\]",
+      "summary": "^\\[(?:INFO|ERROR|WARNING)\\] Tests run: (?<total>\\d{1,9}), Failures: (?<failed>\\d{1,9}), Errors: (?<errors>\\d{1,9}), Skipped: (?<skipped>\\d{1,9})[ \\t]*$",
+      "sum": true,
+      "anchored": true,
+      "alwaysPrints": true,
+      "failedTest": "^\\[ERROR\\][ \\t]+(\\S+\\.\\S+:\\d+)"
+    }
+  },
+  "neutral": {
+    "ignore": [
+      "echo",
+      "printf",
+      "cd",
+      "pushd",
+      "popd",
+      "git",
+      "gh",
+      "mkdir",
+      "cp",
+      "mv",
+      "rm",
+      "ln",
+      "chmod",
+      "chown",
+      "cat",
+      "ls",
+      "pwd",
+      "env",
+      "export",
+      "set",
+      "unset",
+      "source",
+      ".",
+      "sleep",
+      "exit",
+      "true",
+      "false",
+      "test",
+      "[",
+      "[[",
+      "if",
+      "then",
+      "else",
+      "fi",
+      "for",
+      "do",
+      "done",
+      "while",
+      "case",
+      "esac",
+      "curl",
+      "wget",
+      "tar",
+      "unzip",
+      "zip",
+      "sudo",
+      "apt",
+      "apt-get",
+      "yum",
+      "dnf",
+      "apk",
+      "brew",
+      "choco",
+      "corepack",
+      "nvm",
+      "docker login",
+      "npm ci",
+      "npm install",
+      "npm i",
+      "pnpm install",
+      "pnpm i",
+      "yarn install",
+      "bun install",
+      "pip install",
+      "pip3 install",
+      "python -m pip",
+      "bundle install",
+      "composer install",
+      "go mod",
+      "cargo fetch",
+      "dotnet restore",
+      "mix deps.get",
+      "grep",
+      "egrep",
+      "rg",
+      "sed",
+      "awk",
+      "jq",
+      "yq",
+      "head",
+      "tail",
+      "wc",
+      "read",
+      "local",
+      "return",
+      "tr",
+      "cut",
+      "sort",
+      "uniq",
+      "xargs",
+      "date",
+      "tee",
+      "touch",
+      "find",
+      "basename",
+      "dirname",
+      "shasum",
+      "sha256sum",
+      "which",
+      "command",
+      "type",
+      "kill",
+      "wait",
+      "trap",
+      "declare",
+      "readonly",
+      "shift",
+      "break",
+      "continue",
+      "eval",
+      "exec",
+      "elif",
+      "until",
+      "function",
+      "select",
+      "time",
+      "in",
+      "npm config",
+      "npm pack",
+      "npm publish",
+      "git config"
+    ],
+    "kindWords": {
+      "test": [
+        "test",
+        "tests",
+        "spec",
+        "specs",
+        "e2e",
+        "unittest"
+      ],
+      "lint": [
+        "lint",
+        "linter",
+        "fmt",
+        "format",
+        "style",
+        "tidy"
+      ],
+      "build": [
+        "build",
+        "compile",
+        "package",
+        "assemble",
+        "bundle"
+      ],
+      "typecheck": [
+        "typecheck",
+        "type-check",
+        "types",
+        "tsc"
+      ]
+    },
+    "notChecks": [
+      "deploy",
+      "setup",
+      "install",
+      "init",
+      "clean",
+      "apply",
+      "upload",
+      "publish",
+      "configure",
+      "release",
+      "push",
+      "login",
+      "cache",
+      "bootstrap",
+      "provision",
+      "migrate",
+      "seed",
+      "destroy",
+      "teardown",
+      "download",
+      "fetch",
+      "restore",
+      "sign",
+      "tag",
+      "notify",
+      "comment"
+    ]
+  },
+  "neutralisers": {
+    "any": [
+      "--help",
+      "-h",
+      "-?",
+      "--version",
+      "--dry-run",
+      "--collect-only",
+      "--co",
+      "--no-run",
+      "--list",
+      "--list-tests",
+      "--listTests",
+      "-DskipTests",
+      "-Dmaven.test.skip",
+      "--setup-plan",
+      "--setup-only",
+      "--fail-never",
+      "--ignore-errors"
+    ],
+    "maySkip": [
+      "--if-present",
+      "--passWithNoTests",
+      "--pass-with-no-tests",
+      "--allow-no-tests",
+      "--no-tests=pass"
+    ],
+    "patterns": [
+      "ignore[-_.]?(?:test[-_.]?)?(?:failures?|errors?)",
+      "failures?[-_.]?ignore",
+      "fail[-_.]?never",
+      "exit[-_.]?zero",
+      "allow[-_.]?fail",
+      "skip[-_.]?tests?(?![a-z])",
+      "test[-_.]?skip",
+      "^-{1,2}no[-_.]?tests?$",
+      "collect[-_.]?only",
+      "dry[-_.]?run",
+      "^-{1,2}list(?:[-_.]?(?:tests|files|envs|specs))?$",
+      "^-{1,2}(?:help|version)$"
+    ],
+    "filterOption": "^-{1,2}(?:run|bench|k|t|g|grep|filter|testNamePattern|test-name-pattern|tests|only|match|Dtest|Dit\\.test)$",
+    "filterNothing": "^(?:\\^\\${1,4}|\\$\\^|\\^\\(\\?!\\)|NONE|None|none|nothing)$",
+    "by": {
+      "make": [
+        "--just-print",
+        "--recon",
+        "--question",
+        "--touch",
+        {
+          "re": "^-[BdehikLnpqrRsStvw]{0,20}[inqt]"
+        },
+        {
+          "re": "^(?:SHELL|MAKESHELL)="
+        }
+      ],
+      "gmake": [
+        "--just-print",
+        "--recon",
+        "--question",
+        "--touch",
+        {
+          "re": "^-[BdehikLnpqrRsStvw]{0,20}[inqt]"
+        },
+        {
+          "re": "^(?:SHELL|MAKESHELL)="
+        }
+      ],
+      "gradle": [
+        "-m",
+        {
+          "option": [
+            "-x",
+            "--exclude-task"
+          ],
+          "value": "^:?(?:[\\w-]{1,80}:){0,10}(?:test|check)$"
+        }
+      ],
+      "gradlew": [
+        "-m",
+        {
+          "option": [
+            "-x",
+            "--exclude-task"
+          ],
+          "value": "^:?(?:[\\w-]{1,80}:){0,10}(?:test|check)$"
+        }
+      ],
+      "go": [
+        "-list",
+        "-c",
+        "-n",
+        {
+          "option": [
+            "-exec"
+          ],
+          "value": "."
+        }
+      ],
+      "tsc": [
+        "-v",
+        "--showConfig",
+        "--listFilesOnly",
+        "--init",
+        "--all"
+      ],
+      "eslint": [
+        "-v",
+        "--print-config",
+        "--init",
+        "--env-info"
+      ],
+      "jest": [
+        "-v",
+        "--showConfig",
+        "--clearCache",
+        "--listTests"
+      ],
+      "vitest": [
+        "list",
+        "-v"
+      ],
+      "pytest": [
+        "--fixtures",
+        "--markers",
+        "-V"
+      ],
+      "dotnet": [
+        "-t",
+        "--list-tests"
+      ],
+      "cargo": [
+        "-V",
+        "--no-run"
+      ],
+      "mvn": [
+        "-v",
+        "-fn",
+        "-Dmaven.test.skip.exec"
+      ],
+      "mvnw": [
+        "-v",
+        "-fn",
+        "-Dmaven.test.skip.exec"
+      ],
+      "mvnd": [
+        "-v",
+        "-fn",
+        "-Dmaven.test.skip.exec"
+      ],
+      "npm": [
+        "-v",
+        "--script-shell"
+      ],
+      "pnpm": [
+        "-v"
+      ],
+      "yarn": [
+        "-v"
+      ],
+      "rspec": [
+        "-v"
+      ],
+      "tox": [
+        "-l",
+        "-a",
+        "--showconfig"
+      ],
+      "nox": [
+        "-l"
+      ],
+      "bazel": [
+        "--nobuild"
+      ],
+      "bazelisk": [
+        "--nobuild"
+      ],
+      "swift": [
+        {
+          "re": "^list$"
+        }
+      ],
+      "node": [
+        {
+          "re": "^--?(?:r|require|import|(?:experimental-)?loader)(?:=|$)"
+        }
+      ],
+      "ruff": [
+        "--show-settings"
+      ],
+      "mypy": [
+        "-V"
+      ]
+    }
+  },
+  "valueOptions": {
+    "pnpm": [
+      "--filter",
+      "-F",
+      "-C",
+      "--dir"
+    ],
+    "npm": [
+      "--prefix",
+      "-w",
+      "--workspace",
+      "-C"
+    ],
+    "yarn": [
+      "--cwd"
+    ],
+    "make": [
+      "-C",
+      "--directory",
+      "-f",
+      "--file",
+      "-j"
+    ],
+    "gmake": [
+      "-C",
+      "--directory",
+      "-f",
+      "--file",
+      "-j"
+    ],
+    "gradle": [
+      "-p",
+      "--project-dir"
+    ],
+    "gradlew": [
+      "-p",
+      "--project-dir"
+    ],
+    "mvn": [
+      "-f",
+      "--file",
+      "-pl",
+      "--projects",
+      "-P"
+    ],
+    "mvnw": [
+      "-f",
+      "--file",
+      "-pl",
+      "--projects",
+      "-P"
+    ],
+    "cargo": [
+      "-p",
+      "--package",
+      "--manifest-path"
+    ],
+    "go": [
+      "-C"
+    ],
+    "bun": [
+      "--cwd"
+    ],
+    "deno": [
+      "--config",
+      "-c"
+    ]
+  },
+  "nonCodeExtensions": [
+    "svg",
+    "png",
+    "jpg",
+    "jpeg",
+    "gif",
+    "webp",
+    "ico",
+    "pdf",
+    "drawio",
+    "excalidraw",
+    "log",
+    "csv",
+    "tsv",
+    "jsonl",
+    "ndjson",
+    "parquet",
+    "bak",
+    "orig"
+  ],
+  "nonCodeNames": [
+    "readme",
+    "license",
+    "licence",
+    "copying",
+    "notice",
+    "authors",
+    "contributors",
+    "changelog",
+    "history",
+    "news",
+    ".gitignore",
+    ".gitattributes",
+    ".gitkeep",
+    ".editorconfig",
+    ".dockerignore",
+    ".npmignore",
+    ".prettierignore",
+    ".eslintignore",
+    "codeowners"
+  ],
+  "rewriters": [
+    [
+      "prettier",
+      "--write"
+    ],
+    [
+      "prettier",
+      "-w"
+    ],
+    [
+      "eslint",
+      "--fix"
+    ],
+    [
+      "biome",
+      "--write"
+    ],
+    [
+      "standard",
+      "--fix"
+    ],
+    [
+      "ruff",
+      "--fix"
+    ],
+    [
+      "ruff",
+      "format"
+    ],
+    [
+      "black"
+    ],
+    [
+      "isort"
+    ],
+    [
+      "autopep8",
+      "-i"
+    ],
+    [
+      "autopep8",
+      "--in-place"
+    ],
+    [
+      "gofmt",
+      "-w"
+    ],
+    [
+      "go",
+      "fmt"
+    ],
+    [
+      "cargo",
+      "fmt"
+    ],
+    [
+      "rustfmt"
+    ],
+    [
+      "dotnet",
+      "format"
+    ],
+    [
+      "rubocop",
+      "-a"
+    ],
+    [
+      "rubocop",
+      "-A"
+    ],
+    [
+      "mix",
+      "format"
+    ],
+    [
+      "npm",
+      "format"
+    ],
+    [
+      "pnpm",
+      "format"
+    ],
+    [
+      "yarn",
+      "format"
+    ],
+    [
+      "bun",
+      "format"
+    ]
+  ],
+  "environment": {
+    "program": [
+      "BASH_ENV",
+      "ENV",
+      "LD_PRELOAD",
+      "LD_LIBRARY_PATH",
+      "LD_AUDIT",
+      "DYLD_INSERT_LIBRARIES",
+      "DYLD_LIBRARY_PATH",
+      "DYLD_FRAMEWORK_PATH",
+      "PYTHONPATH",
+      "PYTHONSTARTUP",
+      "PYTHONHOME",
+      "PYTHONUSERBASE",
+      "PYTEST_PLUGINS",
+      "NODE_PATH",
+      "RUBYLIB",
+      "RUBYOPT",
+      "PERL5LIB",
+      "PERL5OPT",
+      "SHELL",
+      "SHELLOPTS",
+      "BASHOPTS",
+      "PROMPT_COMMAND",
+      "IFS",
+      "GIT_EXEC_PATH",
+      "JAVA_TOOL_OPTIONS",
+      "_JAVA_OPTIONS",
+      "JDK_JAVA_OPTIONS",
+      "RUSTC_WRAPPER",
+      "RUSTC",
+      "CARGO_BUILD_RUSTC_WRAPPER",
+      "GOROOT",
+      "GRADLE_USER_HOME",
+      "MAVEN_HOME",
+      "M2_HOME",
+      "MAKESHELL",
+      "npm_config_script_shell",
+      "NPM_CONFIG_SCRIPT_SHELL"
+    ],
+    "optionVariables": {
+      "MAKEFLAGS": "make",
+      "MFLAGS": "make",
+      "GNUMAKEFLAGS": "make",
+      "MAVEN_ARGS": "mvn",
+      "MAVEN_OPTS": "mvn",
+      "MAVEN_CONFIG": "mvn",
+      "GRADLE_OPTS": "gradle",
+      "PYTEST_ADDOPTS": "pytest",
+      "GOFLAGS": "go",
+      "NODE_OPTIONS": "node",
+      "JEST_OPTIONS": "jest"
+    },
+    "optionName": "(?:^|_)(?:OPTS|OPTIONS|ARGS|FLAGS|ADDOPTS)$",
+    "toolDirs": [
+      "^/(?:usr/(?:local/)?(?:s?bin|lib|libexec|share|opt)|s?bin|opt|nix|snap|Applications|Library/(?:Frameworks|Java)|usr/local)/",
+      "^/(?:Users|home)/[^/]{1,200}/(?:\\.[^/]{1,200}|go|sdk|bin|Library)/",
+      "^/root/\\.[^/]{1,200}/",
+      "^[a-z]:/(?:program files(?: \\(x86\\))?|programdata|tools|users/[^/]{1,200}/(?:\\.[^/]{1,200}|appdata|scoop|go))/"
+    ]
+  },
+  "testsRan": [
+    "\\b[1-9]\\d{0,8} (?:tests? |specs? |examples? |scenarios? )?(?:passed|passing|succeeded)\\b",
+    "\\bPassed:[ \\t]{0,8}[1-9]\\d{0,8}\\b",
+    "^OK \\([1-9]\\d{0,8} tests?\\b",
+    "^[1-9]\\d{0,8} (?:runs|tests|examples|scenarios), [^\\n]{0,80}\\b0 fail(?:ures|ed)\\b",
+    "^[ \\t]{0,8}Executed [1-9]\\d{0,8} tests?, with 0 failures",
+    "^100% tests passed, 0 tests failed out of [1-9]",
+    "^[ \\t]{0,8}ok [1-9]\\d{0,8}\\b",
+    "^Ran [1-9]\\d{0,8} tests? in "
+  ],
+  "programs": {
+    "tasks": ["make", "gmake", "just", "task", "rake", "ant", "ninja", "turbo", "nx", "lerna"],
+    "tools": ["npm", "pnpm", "yarn", "bun", "npx", "bunx", "deno", "tsx", "ts-node", "cmake", "bazel", "bazelisk", "mvn", "mvnw", "gradle", "gradlew", "pip", "pip3", "pipx", "pipenv", "poetry", "uv", "pdm", "hatch", "bundle", "gem", "composer", "mix", "cargo", "go", "dotnet", "swift", "flutter", "dart", "sbt"],
+    "reads": ["ls", "list", "ll", "la", "why", "info", "show", "view", "search", "outdated", "licenses", "help", "env", "tree", "metadata", "freeze", "whoami", "ping", "root", "prefix", "bin", "login", "query", "vet"]
+  },
+  "noTests": [
+    "^No tests found",
+    "\\[no tests to run\\]",
+    "^=+ no tests ran",
+    "^collected 0 items",
+    "^No test files found",
+    "^0 passing",
+    "^No specs found",
+    "^Ran 0 tests",
+    "^Tests run: 0,",
+    "^No tests were executed",
+    "^No test cases found, abort test run!"
+  ]
+}

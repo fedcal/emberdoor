@@ -1,0 +1,79 @@
+{
+  "_": "What `inventory build` looks for (ROADMAP M137). classes: the first pattern that matches the path, case ignored unless the class says exact-case, gives the class; no match with a known language is `source`, anything else is `other`. languages: by extension. envReaders: how a language reads an environment variable. `dot` is followed by the name; `open` is followed by the argument, which is a name only when it is a quoted identifier, and a dynamic read otherwise; `bare` is the whole environment handed on, a dynamic read. A language with no reader is reported as not measured. sensitiveNames: files never opened. entryPoints: file names that start a program by convention, relative to the module. Patterns are written to run in linear time.",
+  "version": 1,
+  "classes": [
+    ["environment", ["(^|/)\\.env(\\.[^/]*)?$", "(^|/)[^/]*\\.env$", "(^|/)\\.envrc$"]],
+    ["agent-instructions", ["(^|/)(CLAUDE|CLAUDE\\.local|AGENTS|GEMINI)\\.md$", "(^|/)\\.cursorrules$", "(^|/)\\.cursor/rules/", "(^|/)copilot-instructions\\.md$", "(^|/)\\.claude/(agents|skills|commands|rules)/.*\\.md$"], "exact-case"],
+    ["licence", ["(^|/)(licen[cs]e|copying|notice|copyright|third[-_]party[-_](notices|licen[cs]es))([-_.][^/]*)?$"]],
+    ["changelog", ["(^|/)(changelog|changes|history|release[-_]notes)(\\.[^/]*)?$"]],
+    ["issue-template", ["(^|/)issue_template(/|\\.)", "(^|/)pull_request_template(/|\\.)"]],
+    ["decision-record", ["(^|/)(adr|adrs|decisions)/[^/]+\\.(md|rst|adoc|txt)$"]],
+    ["ci", ["^\\.github/(workflows|actions)/", "(^|/)\\.gitlab-ci\\.yml$", "(^|/)\\.gitlab/ci/", "(^|/)jenkinsfile$", "(^|/)\\.circleci/", "(^|/)azure-pipelines\\.ya?ml$", "(^|/)bitbucket-pipelines\\.yml$", "(^|/)\\.travis\\.yml$"]],
+    ["test", ["(^|/)(tests?|__tests__|specs?|e2e)/", "(^|/)test_[^/]*\\.py$", "(^|/)[^/]*[._-](test|spec)\\.[^/.]+$", "(^|/)[^/]*_test\\.(go|py)$", "(^|/)[^/]*(test|tests|it)\\.(java|kt|cs)$", "(^|/)conftest\\.py$"]],
+    ["build", ["(^|/)(package\\.json|pyproject\\.toml|setup\\.(py|cfg)|pom\\.xml|build\\.gradle(\\.kts)?|settings\\.gradle(\\.kts)?|go\\.mod|cargo\\.toml|gemfile|composer\\.json|mix\\.exs|package\\.swift|makefile|gnumakefile|cmakelists\\.txt|tsconfig[^/]*\\.json|requirements[^/]*\\.txt|pipfile)$", "(^|/)([^/]*\\.)?(dockerfile|containerfile)(\\.[^/]*)?$", "(^|/)(docker-)?compose[^/]*\\.ya?ml$", "\\.(csproj|fsproj|vbproj|sln)$"]],
+    ["document", ["\\.(md|mdx|markdown|rst|adoc|asciidoc|org|wiki|mediawiki|textile|txt|pdf|docx?|odt|rtf)$", "(^|/)docs?/.*\\.html?$", "(^|/)(readme|contributing|authors|install|security)$"]],
+    ["data", ["\\.(json|jsonl|ya?ml|toml|csv|tsv|xml|ini|cfg|conf|properties|lock|sql|svg|png|jpe?g|gif|webp|avif|ico|woff2?|ttf|otf|parquet|sqlite|db)$", "(^|/)(yarn\\.lock|go\\.sum|pnpm-lock\\.yaml)$"]]
+  ],
+  "readFirst": {
+    "readme": "(^|/)readme[^/]*$",
+    "contribution": "(^|/)(contributing|code_of_conduct|governance|maintainers|authoring)[^/]*$"
+  },
+  "languages": {
+    "javascript": ["js", "mjs", "cjs", "jsx"],
+    "typescript": ["ts", "mts", "cts", "tsx"],
+    "vue": ["vue"],
+    "svelte": ["svelte"],
+    "python": ["py", "pyi"],
+    "go": ["go"],
+    "rust": ["rs"],
+    "java": ["java"],
+    "kotlin": ["kt", "kts"],
+    "scala": ["scala"],
+    "csharp": ["cs"],
+    "ruby": ["rb", "rake"],
+    "php": ["php"],
+    "swift": ["swift"],
+    "elixir": ["ex", "exs"],
+    "c": ["c", "h"],
+    "cpp": ["cc", "cpp", "cxx", "hpp"],
+    "shell": ["sh", "bash", "zsh"],
+    "powershell": ["ps1", "psm1"]
+  },
+  "envReaders": {
+    "javascript": {
+      "dot": ["\\b(?:process|import\\.meta|Bun)\\.env\\s*(?:\\?\\.|\\.)\\s*"],
+      "open": ["\\b(?:process|import\\.meta|Bun)\\.env\\s*(?:\\?\\.)?\\s*\\[", "\\bDeno\\.env\\.(?:get|has)\\("],
+      "bare": ["\\b(?:process|import\\.meta|Bun)\\.env\\b(?!\\s*(?:\\?\\.|\\.|\\[))", "\\bDeno\\.env\\.toObject\\("],
+      "destructured": true
+    },
+    "typescript": { "like": "javascript" },
+    "vue": { "like": "javascript" },
+    "svelte": { "like": "javascript" },
+    "python": {
+      "open": ["\\benviron\\s*\\[", "\\benviron\\.(?:get|pop|setdefault)\\(", "\\bgetenvb?\\("],
+      "bare": ["\\bos\\.environ\\b(?!\\s*(?:\\[|\\.(?:get|pop|setdefault)\\())"]
+    },
+    "go": { "open": ["\\bos\\.(?:Getenv|LookupEnv)\\("], "bare": ["\\bos\\.Environ\\("] },
+    "rust": { "open": ["\\benv::var(?:_os)?\\(", "\\b(?:option_)?env!\\("], "bare": ["\\benv::vars(?:_os)?\\("] },
+    "java": { "open": ["\\bSystem\\.getenv\\((?!\\s*\\))"], "bare": ["\\bSystem\\.getenv\\(\\s*\\)"] },
+    "kotlin": { "like": "java" },
+    "scala": { "like": "java" },
+    "csharp": { "open": ["\\bEnvironment\\.GetEnvironmentVariable\\("], "bare": ["\\bEnvironment\\.GetEnvironmentVariables\\("] },
+    "ruby": { "open": ["\\bENV\\s*\\[", "\\bENV\\.fetch\\("], "bare": ["\\bENV\\.(?:to_h|each)\\b"] },
+    "php": { "open": ["\\bgetenv\\((?!\\s*\\))", "\\$_ENV\\s*\\["], "bare": ["\\bgetenv\\(\\s*\\)"] }
+  },
+  "sensitiveNames": ["(^|/)\\.(ssh|aws|gnupg|azure|kube)/", "\\.(pem|key|p12|pfx|keystore|jks|secret|tfstate|tfvars)$", "\\.tfstate\\.[^/]*$", "(^|/)id_(rsa|dsa|ecdsa|ed25519)[^/]*$", "(^|/)\\.(npmrc|pypirc|netrc|htpasswd)$", "(^|/)(credentials|secrets)(\\.(json|ya?ml|toml|ini|properties))?$", "(^|/)service-account[^/]*\\.json$"],
+  "entryPoints": {
+    "node": ["^(src/)?(index|main|server|cli)\\.[cm]?[jt]sx?$"],
+    "python": ["^(src/)?([^/]+/)?__main__\\.py$", "^manage\\.py$", "^(src/|app/)?(main|app|cli)\\.py$"],
+    "go": ["^main\\.go$", "^cmd/[^/]+/main\\.go$"],
+    "rust": ["^src/main\\.rs$", "^src/bin/[^/]+\\.rs$"]
+  },
+  "scriptKinds": {
+    "test": "^test(:|$)",
+    "build": "^build(:|$)",
+    "lint": "^lint(:|$)",
+    "typecheck": "^(typecheck|check-types)(:|$)",
+    "run": "^(start|dev|serve|preview)(:|$)"
+  }
+}
