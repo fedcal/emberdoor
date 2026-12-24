@@ -269,6 +269,7 @@ describe('could not measure', () => {
     assert.equal(r.code, 2);
     const wide = Array.from({ length: 20000 }, (_, i) => `h2.a${i}{margin:0 0 1px;font-size:${16 + i}px}`).join('');
     assert.equal(check({ 's.css': wide }).code, 1);
+    assert.notEqual(check({ 's.css': `${'h2'.repeat(100000)}{margin:1px;font-size:20px}` }).code, null);
     const doubling = Array.from({ length: 30 }, (_, i) => `--t${i}:var(--t${i + 1}) var(--t${i + 1});`).join('');
     assert.equal(check({ 's.css': `:root{${doubling}--t30:${'x'.repeat(100000)}}p{font-family:var(--t0)}` }).code, 2);
   });

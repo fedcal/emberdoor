@@ -186,7 +186,7 @@ function headingSpace(rules, sizeOf, root) {
   return targets.map((selector) => {
     const [above, below] = marginsOf(selector);
     const inside = space(selector, paddings, () => 0);
-    const [paragraphAbove, paragraphBelow] = marginsOf(selector.replace(/h[2-6][^\s>+~]*$/i, 'p'));
+    const [paragraphAbove, paragraphBelow] = marginsOf(selector.replace(/h[2-6][^\s>+~]{0,200}$/i, 'p'));
     const readable = [above, below, ...inside, paragraphAbove, paragraphBelow].every(Number.isFinite) && [above, below, ...inside].some((v) => v !== 0);
     return { name: selector, above: readable ? Math.max(above, paragraphBelow) + inside[0] : null, below: readable ? Math.max(below, paragraphAbove) + inside[1] : null };
   });

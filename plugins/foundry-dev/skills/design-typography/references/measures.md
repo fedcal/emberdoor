@@ -77,7 +77,8 @@ not measured.
 }
 ```
 
-`role` is `text`, `code` or `icon`; only `text` counts towards the two families.
+`role` is `text`, `code` or `icon`; only `text` counts towards the two families. `read`, the day somebody opened
+the licence, is for people: the check does not use it.
 
 A product with no stylesheet, such as a phone app, writes its values instead, in pixels or in the unit of the
 platform:

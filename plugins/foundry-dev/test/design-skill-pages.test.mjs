@@ -43,10 +43,14 @@ describe('one request, one skill', () => {
   });
 });
 
+/** The day the shipped look rules were written: a run on the real date would turn red when they expire. */
+const RULES_DAY = JSON.parse(page('design-direction/data/look-rules.json')).rules[0].date;
+
 /** Runs a printed command the way it is written, without a shell: `node "<script>" args`. */
 function runPrinted(skill, line, cwd) {
   const words = [...line.matchAll(/"([^"]*)"|(\S+)/g)].map((m) => (m[1] ?? m[2]).replace('${CLAUDE_SKILL_DIR}', path.join(SKILLS, skill)));
   assert.equal(words[0], 'node');
+  if (words[1].endsWith('check-look.mjs')) words.push('--today', RULES_DAY);
   return spawnSync(process.execPath, words.slice(1), { cwd, encoding: 'utf8' });
 }
 const commands = (text) => [...text.matchAll(/```bash\n([\s\S]*?)```/g)].flatMap((m) => m[1].split('\n')).filter((l) => l.startsWith('node '));
@@ -91,6 +95,9 @@ describe('design-typography, as printed', () => {
     fs.writeFileSync(path.join(root, 'src', 'styles', 's.css'), blocks(page('design-typography/SKILL.md'), 'css')[0]);
     const [line] = commands(page('design-typography/SKILL.md'));
     assert.equal(runPrinted('design-typography', line, root).status, 0);
+    fs.writeFileSync(path.join(root, 'src', 'styles', 'type.manifest.json'), blocks(page('design-typography/SKILL.md'), 'json')[0]);
+    fs.appendFileSync(path.join(root, 'src', 'styles', 's.css'), '@font-face{font-family:"Example Serif";src:url(e.woff2)}h1{font-family:"Example Serif",serif}');
+    assert.equal(runPrinted('design-typography', line, root).status, 0, 'the licence row on the page covers its font');
     const values = blocks(page('design-typography/references/measures.md'), 'json').find((b) => b.includes('"values"'));
     fs.writeFileSync(path.join(root, 'app.json'), values);
     const r = runPrinted('design-typography', 'node "${CLAUDE_SKILL_DIR}/scripts/check-type.mjs" --manifest app.json', root);

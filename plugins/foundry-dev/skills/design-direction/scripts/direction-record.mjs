@@ -63,7 +63,7 @@ export function parseRecord(text, languages) {
   for (const s of sections) {
     const id = Object.values(languages).map((l) => idIn(l, s)).find(Boolean);
     const body = without(s.lines.join('\n'), '<!--', '-->');
-    const items = body.split('\n').filter((l) => /^ {0,3}(?:[-*+]|\d{1,3}[.)])[ \t]+\S/.test(l)).length;
+    const items = body.split('\n').filter((l) => /^ {0,3}(?:[-*+]|\d{1,3}[.)])[ \t]{1,20}\S/.test(l)).length;
     if (id && !fields[id]) fields[id] = { heading: s.heading, text: body, items };
     if (Object.values(languages).some((l) => l.kept && plain(l.kept) === plain(s.heading))) kept.push(...keptChoices(body));
   }
@@ -100,10 +100,10 @@ export function writtenText(text) {
 /** The words that carry something: not function words, not generic ones. A plain number counts, `100%` and `24/7` do not. */
 export function concreteWords(text, language) {
   const cleaned = text.replace(/\d{1,9}(?:[.,]\d{1,9})? ?%|24\/7|24h/g, ' ');
-  return (cleaned.match(/[\p{L}\p{M}]+|\p{N}+/gu) ?? []).map(plain).filter((w) => !language.function.has(w) && !language.generic.has(w));
+  return (cleaned.match(/[\p{L}\p{M}]{1,200}|\p{N}{1,200}/gu) ?? []).map(plain).filter((w) => !language.function.has(w) && !language.generic.has(w));
 }
 
-export const normalised = (text) => (text.match(/[\p{L}\p{M}\p{N}]+/gu) ?? []).map(plain).join(' ');
+export const normalised = (text) => (text.match(/[\p{L}\p{M}\p{N}]{1,200}/gu) ?? []).map(plain).join(' ');
 
 /** The day the check runs, or the one given for a test. */
 export function readDay(value) {
