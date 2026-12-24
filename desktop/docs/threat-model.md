@@ -23,22 +23,31 @@ The project folder is untrusted: it can come from anyone. The page is treated as
 | Id | Threat | What stops it | Test |
 |---|---|---|---|
 | T1 | **A program running as the same person** moves the mouse, or replaces the app, and approves | **Nothing in the app can.** The app says "Not enforced" and notes the decision; for production the forge's own approval, by a signed-in account, is the one that counts | the e2e test finds "not enforced" on each card |
-| T2 | A script in the page approves | the page can only ask; the answer comes from a system dialog whose default is Cancel | `commands.test.mjs` "no command decides"; e2e "neither a script in the page…" |
+| T2 | A script in the page approves | the page can only ask; the answer comes from a system dialog whose default is Cancel. The commands are not given the function that decides, and refuse to be made with it | `wiring.test.mjs` "no command decides"; `commands.test.mjs` "cannot be made with a cycle that can decide"; e2e "neither a script in the page…" |
 | T3 | A link, an argument or a second start opens a project or an approval | no link is registered, no port is open, arguments of a second start are ignored | `boundaries.test.mjs` "listens on no port" |
-| T4 | Another program drives the window through a debugger port | the packaged app leaves with code 3 when it sees such a switch; the inspector fuse is off. **Left over:** Chromium may open the port for the moment before the app leaves | `check-package.mjs` |
+| T4 | Another program drives the window through a debugger port | the packaged app accepts no switch but its own check, and leaves with code 3; the inspector fuse is off. **Left over:** Chromium may open the port for the moment before the app leaves | `check-package.mjs` |
 | T5 | What the person reads changes while the dialog is open | the revision is compared after the answer | `approvals.test.mjs` |
 | T6 | Text from a project or the doctor becomes code in the page | text is inserted as text; Trusted Types and the content security policy refuse the rest | `boundaries.test.mjs`; e2e "html: blocked" |
 | T7 | An opened project gets its own code run | the doctor comes only from Claude Code's plugin directory, compared after links are resolved. **Left over:** `claude plugin list` runs in the project folder, and what the person's own Claude Code reads there is its own behaviour | `locate.test.mjs` |
-| T8 | Input becomes a shell command | programs start with a fixed argument list and no shell; the only shell line is a constant that prints PATH; `claude.cmd` is never started | `boundaries.test.mjs`, `locate.test.mjs` |
-| T9 | A secret typed by mistake is saved, shown or logged | known shapes are refused, the value is not repeated in the error, only references are accepted. **Left over:** a secret with no known shape, typed in a free text field such as a name | e2e "a password in a credential field…" |
-| T10 | The app's own environment leaks keys to child programs | an allow-list of variables | `environment.test.mjs` |
-| T11 | The page sends data out | every request that is not the app's own page is cancelled; `default-src 'none'` | e2e "cannot reach the network" |
-| T12 | A look-alike address is opened in the browser | the page gives an id, never an address; addresses are https, and come from the guides' file or from the cycle. **Left over:** the host of a release's page is not yet compared with the project's repository | `commands.test.mjs` "a page is opened by its id" |
+| T8 | Input becomes a shell command, or a program is found in the wrong place | programs start by their full path, with a fixed argument list and no shell; only absolute folders of PATH are searched and passed on; the only shell line is a constant that asks for two variables; `claude.cmd` is never started. **Left over:** not tried on Windows | `boundaries.test.mjs`, `locate.test.mjs`, `environment.test.mjs` |
+| T9 | A secret typed by mistake is saved, shown or logged | no field can hold one: a credential is a place from a list and a name in a strict form, an address has no user, query or fragment, a channel is no address. A detector of known shapes is the second barrier. The value is not repeated in the error, and the log has codes only. **Left over:** a secret made of plain words with separators | `config.test.mjs` "no real credential fits in any field"; `wiring.test.mjs` "nothing of what was typed"; e2e "a password in a credential field…" |
+| T10 | The app's own environment leaks keys to child programs | an allow-list of variables | `environment.test.mjs`; e2e "are given no token of the app" |
+| T11 | The page sends data out | the session cancels every request that is not the app's own page, and every permission; `default-src 'none'` | e2e "cannot reach the network"; `npm run prove` plants a request and has to see it stopped |
+| T12 | A look-alike address is opened in the browser | the page gives an id, never an address; addresses are https, and come from the app's own lists or from the cycle. The host of a release's page is shown beside its button, with a warning when it is not the host of the project's repository | `commands.test.mjs` "a page is opened by its id"; `about.test.mjs` |
 | T13 | The app is changed after it is built | the archive's hash is checked at start (macOS and Windows). **Left over:** builds are unsigned, so nothing proves who made them. No public download until they are signed | `check-package.mjs` reads the fuse, not a tampered archive |
-| T14 | A dependency carries hostile code | none is shipped; those that build are pinned with checksums and installed without their scripts. **Left over:** Electron itself is trusted | `licences.mjs --check` |
+| T14 | A dependency carries hostile code | seven packages are inside the window, all MIT, pinned with checksums, built in and never installed at run time. The rest only build. Install scripts do not run, and a known vulnerability of high severity stops the workflow. **Left over:** Electron itself is trusted | `licences.mjs --check`, `npm run vulnerabilities` |
+| T15 | Another window with the same page and bridge gives commands | the main process answers its own window only | `wiring.test.mjs` "a message from anywhere else"; e2e "a message from another window is refused" |
+| T16 | The files of the app are read or damaged | on macOS and Linux only the person can read them; on Windows they have the protection of the person's own folder. A damaged file is kept aside, one from a newer app is not touched. **Left over:** a program running as the same person can read and change them | `data-store.test.mjs` |
+| T17 | The app asks the system for more than it needs | on macOS the texts that ask for camera, microphone and Bluetooth are taken out of the package | `check-package.mjs` |
+
+## Shown to matter
+
+These were taken out one at a time, to see a test fail for that reason alone: the commands without the function
+that decides, their refusal to be made with it, the sender check, the session that stops requests, and the list of variables for
+child programs.
 
 ## Not done
 
-No person outside the project has reviewed this. Windows and Linux were not run. The integrity check
+No person outside the project has reviewed this. The report of `foundry doctor` is trusted as the plugin prints it. Windows and Linux were not run. The integrity check
 was not tried against a changed archive. Storing secrets in the system's credential store is not
 built, because the app holds none.
