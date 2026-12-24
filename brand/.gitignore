@@ -1,0 +1,7 @@
+# The kit is generated: node site/scripts/make-brand.mjs
+# In git there is only what the app and the site are built from, with the list of the kit.
+/kit/*
+!/kit/app-icons/
+!/kit/tray/
+!/kit/web/
+!/kit/manifest.json
