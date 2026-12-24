@@ -1,7 +1,8 @@
 ---
 name: request-sign-off
 description: Put a finished document before the person who must sign it, with the notice a regulated text carries, and check that the signed text has not changed. Use when terms, a tax or legal draft or any outward text is ready, or when someone asks who approved a document. Not for code review.
-allowed-tools: Read Edit Write Bash(foundry *)
+allowed-tools: Read Edit Write Bash(foundry notice *) Bash(foundry register *) Bash(foundry decisions *) Bash(foundry signoff *)
+disallowed-tools: Bash(foundry decide *)
 argument-hint: "<file>"
 metadata:
   foundry.vertical: core

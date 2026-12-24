@@ -13,14 +13,18 @@ lockstep: one release number, one tag `vX.Y.Z`.
   `registers/<id>.json`: fields, allowed values, required evidence, review dates and rules between rows.
   One engine checks the rows a project keeps, in JSON or in a spreadsheet, and answers 0 clean, 1 findings
   with file, line and row, or 2 could not measure. An empty register is 2 unless someone writes why it is
-  empty. The first two are the obligations calendar (`foundry-business`) and `sign-offs` (`foundry-core`).
+  empty, and so is anything it did not read: a file with a strange name, a glob that matches nothing, an
+  empty register another one must cover, one id described by two plugins. The first two registers are the
+  obligations calendar and `sign-offs`, both in `foundry-core`.
 - **What waits for you** (`foundry decisions`, `foundry decide`). Questions addressed to the user and
   proposed decisions are read from the blackboard. An answer is recorded only from a terminal, where its
-  id is typed back. The shell of an agent has none and is refused, and a direct write to
-  `.foundry/decisions.jsonl` is asked like the rest of Foundry's own configuration. This is a guard, not a
-  lock: a program that fakes a terminal under your account can pass it.
+  id is typed back. When an agent runs the command, the new gate `person-decision` asks you and shows the
+  question and the chosen answer; a shell opened by Claude Code is refused, and so is the name of an agent.
+  An edit of `.foundry/decisions.jsonl` is asked, and a shell command that writes it is denied. This is a
+  guard, not a lock: a program under your account can pass it, and the record does not show it afterwards.
 - **Signatures bound to the document** (`foundry signoff check`, skill `request-sign-off`). A signature
-  answers for the text that was read: after any change the document waits again.
+  holds for the full SHA-256 of the file, the question, its author and the reader it was meant for: when one
+  of them changes, the document waits again.
 - **Notices for reserved professional acts** (`foundry notice`). A register of 19 acts with the notice each
   one carries and the phrases that would claim it. Finding no phrase does not make a text safe to rely on.
 - **The department directory** (`foundry departments`): which departments exist or are planned, who each one

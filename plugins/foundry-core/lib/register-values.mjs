@@ -8,31 +8,50 @@
  *   matches(when, row, on)            a condition against a row. An absent condition matches.
  *   instant(value)                    milliseconds for a date or a time, or null.
  *   normal(value, spec)               a comparable form: people ignore case and outer spaces.
+ *   clean, brief, show, printJson     a value as it may be printed.
+ *   agentSlug(name)                   the form in which ctx.agents holds the names of agents.
  *
- * ctx: { on, root, files }. `files: false` skips every question to the file system, which is how
- * the example rows of a description are checked.
+ * ctx: { on, root, files, agents }. `files: false` skips every question to the file system, which is
+ * how the example rows of a description are checked. A problem with `unmeasured: true` says that
+ * the value could not be judged, which is not the same as wrong.
  */
 
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import vm from 'node:vm';
 
 import { confineTarget } from './check-kinds.mjs';
+import { clean, cut } from './printable.mjs';
+import { readBytes, why } from './read-whole.mjs';
+
+export { clean };
 
 export const DAY_MS = 86_400_000;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})$/;
 const SHOW_MAX = 100;
-// A model, or a role with no name behind it, is not a person who can answer for a decision.
-const NOT_A_PERSON = /^(claude([ -](code|opus|sonnet|haiku|fable)\b.*)?|gpt\b.*|gemini|copilot|foundry(-.*)?|(the )?(ai|agent|assistant|bot|model|system|user|owner|maintainer|someone|tbd|todo|n\/a|unknown))$/i;
+const PATTERN_VALUE_MAX = 200;
+const PATTERN_MS = 250;
+// A model, or a role with no name behind it, is not a person who can answer for a decision. "Claude
+// Monet" is a person; "Claude 5", "an agent" and "the user" are not.
+const NOT_A_PERSON = new RegExp(`^(${[
+  'claude([ -](code|opus|sonnet|haiku|fable|mythos|ai|agent|assistant|desktop|\\d).*)?',
+  '(opus|sonnet|haiku|fable|mythos|gemini|copilot|codex|cursor|llama|mistral)([ -]?\\d.*)?', '(chat)?gpt.*',
+  'foundry([-:].*)?', 'emberdoor([-:].*)?', 'general-purpose',
+  "((an?|the|my|your|our|this) )?(ai|llm|(ai |coding |sub)?agent|assistant|bot|model|system|user|owner|maintainer|human|person|someone|somebody|anyone|nobody|me|tbd|todo|n\\/a|none|unknown)",
+].join('|')})$`, 'i');
+const LETTERS = /\p{L}.*\p{L}/u;
 
 export const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 
+/** Text as it is printed, bounded. */
+export const brief = (v) => cut(clean(v), 2 * SHOW_MAX);
 /** A value as it is printed: one line, no control character, bounded. */
-export function show(v) {
-  const s = JSON.stringify(v) ?? 'nothing';
-  return s.length <= SHOW_MAX ? s : `${s.slice(0, SHOW_MAX - 1)}…`;
-}
+export const show = (v) => cut(clean(JSON.stringify(v) ?? 'nothing'), SHOW_MAX);
+/** JSON for a program that a person may also look at: the same characters, written as \u escapes. */
+export const printJson = (v) => JSON.stringify(v, null, 2).replace(/[^\n]/gu, (c) => (/[\p{Cc}\p{Cf}\u2028\u2029]/u.test(c)
+  ? Array.from({ length: c.length }, (_, i) => `\\u${c.charCodeAt(i).toString(16).padStart(4, '0')}`).join('') : c));
 
 export function isFilled(v) {
   if (v === undefined || v === null) return false;
@@ -80,12 +99,13 @@ const isLink = (v) => {
 
 const bad = (message) => [{ rule: 'wrong-value', message }];
 
-function pathProblems(v, ctx, rule) {
+function pathProblems(v, ctx, rule, file = false) {
   if (typeof v !== 'string') return bad(`must be a path, got ${show(v)}`);
   if (!confineTarget(v)) return bad(`${show(v)} must be a path inside the project, relative to its root`);
   if (ctx.files === false) return [];
   const at = locate(v, ctx.root);
-  return at.problem ? [{ rule, message: `${v} ${at.problem}` }] : [];
+  if (at.problem) return [{ rule, message: `${clean(v)} ${at.problem}` }];
+  return file && !fs.statSync(at.file).isFile() ? [{ rule, message: `${clean(v)} is not a file` }] : [];
 }
 
 function evidenceProblems(v, ctx) {
@@ -103,11 +123,11 @@ function evidenceProblems(v, ctx) {
   if (!/^[0-9a-f]{64}$/i.test(v.sha256)) return bad('sha256 must be 64 hexadecimal characters');
   if (ctx.files === false) return [];
   let bytes;
-  try { bytes = fs.readFileSync(locate(v.path, ctx.root).file); } catch (e) {
-    return [{ rule: 'evidence-missing', message: `${v.path} cannot be read as a file (${e.code})` }];
+  try { bytes = readBytes(locate(v.path, ctx.root).file); } catch (e) {
+    return [{ rule: 'evidence-missing', message: `${clean(v.path)} cannot be read as a file (${why(e)})` }];
   }
   const now = crypto.createHash('sha256').update(bytes).digest('hex');
-  return now === v.sha256.toLowerCase() ? [] : [{ rule: 'evidence-changed', message: `${v.path} changed after its fingerprint was recorded` }];
+  return now === v.sha256.toLowerCase() ? [] : [{ rule: 'evidence-changed', message: `${clean(v.path)} changed after its fingerprint was recorded` }];
 }
 
 function sourceProblems(v, ctx) {
@@ -130,11 +150,40 @@ function moment(v, spec, ctx, ok, shape) {
   return spec.notFuture && isFuture(v, ctx.on) ? bad(`${v} is in the future`) : [];
 }
 
+const box = vm.createContext(Object.create(null));
+const scripts = new Map();
+/** true, false, or null when the pattern took too long: a repeat inside a repeat can run for hours. */
+function fitsPattern(pattern, v) {
+  if (!scripts.has(pattern)) scripts.set(pattern, new vm.Script(`new RegExp(${JSON.stringify(`^(?:${pattern})$`)}, 'u').test(v)`));
+  box.v = v;
+  try { return scripts.get(pattern).runInContext(box, { timeout: PATTERN_MS }); } catch (e) {
+    if (e.code === 'ERR_SCRIPT_EXECUTION_TIMEOUT') return null;
+    throw e;
+  }
+}
+
+function textProblems(v, s) {
+  if (typeof v !== 'string') return bad(`must be text, got ${show(v)}`);
+  if (!s.pattern) return [];
+  if (v.length > PATTERN_VALUE_MAX) return bad(`${show(v)} is longer than ${PATTERN_VALUE_MAX} characters, and must have the form ${s.pattern}`);
+  const fits = fitsPattern(s.pattern, v);
+  if (fits === null) return [{ rule: 'wrong-value', message: `the form of ${show(v)} took too long to check`, unmeasured: true }];
+  return fits ? [] : bad(`${show(v)} does not have the expected form`);
+}
+
+/** The spellings of a name that would hide an agent: capitals, spaces, a plugin in front. */
+export const agentSlug = (s) => s.normalize('NFKC').toLowerCase().trim().split(':').at(-1).replace(/[\s_.-]+/g, '-');
+
+function personProblems(v, agents) {
+  if (typeof v !== 'string') return bad(`must be the name of a person, got ${show(v)}`);
+  const name = v.normalize('NFKC').trim().replace(/\s+/g, ' ');
+  const problem = (what) => [{ rule: 'not-a-person', message: `${show(v)} is ${what}` }];
+  if (agents?.has(agentSlug(name))) return problem('the name of an agent');
+  return NOT_A_PERSON.test(name) || !LETTERS.test(name) ? problem('not the name of a person') : [];
+}
+
 const TYPES = {
-  text: (v, s) => {
-    if (typeof v !== 'string') return bad(`must be text, got ${show(v)}`);
-    return s.pattern && !new RegExp(`^(?:${s.pattern})$`, 'u').test(v) ? bad(`${show(v)} does not have the expected form`) : [];
-  },
+  text: textProblems,
   number: (v, s) => {
     if (typeof v !== 'number' || !Number.isFinite(v)) return bad(`must be a number, got ${show(v)}`);
     if (s.whole && !Number.isInteger(v)) return bad(`must be a whole number, got ${v}`);
@@ -145,11 +194,8 @@ const TYPES = {
   date: (v, s, c) => moment(v, s, c, isDate(v), 'a real day as YYYY-MM-DD'),
   time: (v, s, c) => moment(v, s, c, instant(v) !== null && !isDate(v), 'a date and time with a zone, such as 2026-12-24T09:00:00Z'),
   choice: (v, s) => (s.values.includes(v) ? [] : bad(`must be one of ${s.values.join(', ')}, got ${show(v)}`)),
-  person: (v) => {
-    if (typeof v !== 'string') return bad(`must be the name of a person, got ${show(v)}`);
-    return NOT_A_PERSON.test(v.trim()) ? [{ rule: 'not-a-person', message: `${show(v)} is not the name of a person` }] : [];
-  },
-  path: (v, s, c) => pathProblems(v, c, 'file-missing'),
+  person: (v, s, c) => personProblems(v, c.agents),
+  path: (v, s, c) => pathProblems(v, c, 'file-missing', s.file),
   link: (v) => (isLink(v) ? [] : bad(`must be a web address, got ${show(v)}`)),
   evidence: (v, s, c) => evidenceProblems(v, c),
   source: (v, s, c) => sourceProblems(v, c),
@@ -189,8 +235,7 @@ export const COMPARISONS = Object.freeze(['=', '!=', ...Object.keys(ORDER)]);
 
 /** true or false, or null when the two sides cannot be ordered. Dates and times compare as moments. */
 export function compare(a, is, b) {
-  if (is === '=') return a === b;
-  if (is === '!=') return a !== b;
   const [x, y] = typeof a === 'number' && typeof b === 'number' ? [a, b] : [instant(a), instant(b)];
+  if (is === '=' || is === '!=') return (x !== null && y !== null ? x === y : a === b) === (is === '=');
   return x === null || y === null ? null : ORDER[is](x, y);
 }

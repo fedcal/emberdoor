@@ -160,7 +160,7 @@ $ foundry doctor
   ok   0 runbooks, all mutating ones document rollback
   ok   no expired gate overrides still in the file
   ok   no blackboard artifacts to validate (0 checked — nothing was measured)
-  ok   hook integrity: match (foundry-core: 44 files, 17 entries)
+  ok   hook integrity: match (foundry-core: 46 files, 17 entries)
   ok   MCP server "foundry" answers: 9 tools
          memory_search, memory_write, memory_index, runbook_list, runbook_get, contract_validate, blackboard_write, blackboard_read, token_report
   ok   connector tiers: Tier 1 available through 1 healthy server(s); 0 Tier 2 tool(s), each gated with ask
@@ -429,8 +429,8 @@ What waits for a person, the person's own answer, and the documents they signed.
 
 | Command | Exit codes |
 |---|---|
-| `foundry decisions [--json]` | `0` nothing waits, `1` something waits, `2` a record could not be read |
-| `foundry decide <id> --choose <answer> --by "Your Name" [--reason "..."] [--expires YYYY-MM-DD]` | `0` recorded, `1` not confirmed, `2` refused: an unknown id, a missing answer, or no terminal |
+| `foundry decisions [--json]` | `0` nothing waits, `1` something waits, `2` something could not be read, and it is named |
+| `foundry decide <id> --choose <answer> --by "Your Name" [--reason "..."] [--expires YYYY-MM-DD]` | `0` recorded, `1` not confirmed, `2` refused: an unknown id, a missing answer, the name of an agent, no terminal, or a shell opened by Claude Code |
 | `foundry signoff check [<file>]` | `0` every document is signed as it is now, `1` one is not, `2` nothing was put forward or a record could not be read |
 
 ## `foundry notice`

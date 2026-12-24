@@ -46,7 +46,7 @@ Una skill si invoca come `/<plugin>:<skill> <argomenti>`. Nella colonna Invocazi
 | `handoff` | `haiku` | `low` | tu o Claude | tutti gli strumenti |  | no |
 | `memory` | ereditato | ereditato | tu o Claude | tutti gli strumenti |  | no |
 | `orchestrate` | ereditato | ereditato | tu o Claude | tutti gli strumenti |  | no |
-| `request-sign-off` | ereditato | ereditato | tu o Claude | Strumenti consentiti: `Read`, `Edit`, `Write`, `Bash(foundry`, `*)` |  | no |
+| `request-sign-off` | ereditato | ereditato | tu o Claude | Strumenti consentiti: `Read`, `Edit`, `Write`, `Bash(foundry notice *)`, `Bash(foundry register *)`, `Bash(foundry decisions *)`, `Bash(foundry signoff *)`; Strumenti vietati: `Bash(foundry decide *)` |  | no |
 | `runbook` | ereditato | ereditato | tu o Claude | tutti gli strumenti |  | no |
 | `token-budget` | `haiku` | `low` | tu o Claude | tutti gli strumenti |  | no |
 

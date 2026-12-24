@@ -239,9 +239,8 @@ test('loading: a wrong, misnamed or repeated description is reported and never u
   plug('one', { 'tech-debt.json': load('tech-debt') });
   plug('two', { 'tech-debt.json': load('tech-debt'), 'rights.json': load('asset-rights'), 'broken.json': '{' });
   const l = loadDescriptions({ pluginsDir: plugins, enabled: null });
-  assert.deepEqual([...l.registers.keys()], ['tech-debt']);
-  assert.equal(l.registers.get('tech-debt').plugin, 'one');
-  assert.deepEqual(l.problems.map((p) => p.id ?? path.basename(p.file)).sort(), ['broken.json', 'rights', 'tech-debt']);
+  assert.deepEqual([...l.registers.keys()], [], 'two plugins describe tech-debt, so neither is used');
+  assert.deepEqual(l.problems.map((p) => p.id ?? path.basename(p.file)).sort(), ['broken', 'rights', 'tech-debt']);
   assert.equal(loadDescriptions({ pluginsDir: plugins, enabled: new Set(['two']) }).registers.get('tech-debt').plugin, 'two');
   assert.match(checkRegister('rights', { root: temp(), loaded: l }).unmeasured[0], /description cannot be used/);
 });
@@ -286,6 +285,22 @@ test('the command: result, line, notice, and the limit read from the project con
   assert.deepEqual(JSON.parse(both.out).map((r) => [r.id, r.code]), [['asset-rights', 0], ['tech-debt', 0]]);
   put(root, '.foundry/registers/tech-debt.csv', 'id');
   assert.match(cli('check', 'tech-debt').out, /both tech-debt\.json and tech-debt\.csv exist/);
+});
+
+test('one name in two forms of the same letters is one person', () => {
+  const d = desc({ a: { type: 'person' }, b: { type: 'person' } }, [{ kind: 'compare', field: 'a', is: '!=', than: { field: 'b' } }]);
+  assert.equal(run(d, [{ id: 'r', a: 'Nicol\u00f2', b: 'Nicolo\u0300' }]).code, 1);
+});
+
+test('too many files to look through is not a pass', async () => {
+  const { MAX_WALK } = await import('../lib/check-kinds.mjs');
+  assert.ok(MAX_WALK > 0);
+  const root = temp();
+  for (let i = 0; i < 6; i += 1) put(root, `assets/${i}.png`, 'x');
+  const d = load('asset-rights');
+  const r = checkRows(d, [{ ...d.example[0], file: 'assets' }], { on: ON, root, settings: { assetFiles: ['assets/*.png'] }, maxWalk: 3 });
+  assert.equal(r.code, 2);
+  assert.match(r.unmeasured.join(), /too many files/);
 });
 
 test('today is the day where the person is', () => assert.equal(today(new Date(2026, 11, 25, 0, 30)), '2026-12-25'));

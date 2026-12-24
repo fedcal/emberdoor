@@ -46,7 +46,7 @@ A skill is invoked as `/<plugin>:<skill> <arguments>`. In the invocation column,
 | `handoff` | `haiku` | `low` | you or Claude | all tools |  | no |
 | `memory` | inherited | inherited | you or Claude | all tools |  | no |
 | `orchestrate` | inherited | inherited | you or Claude | all tools |  | no |
-| `request-sign-off` | inherited | inherited | you or Claude | Allowed tools: `Read`, `Edit`, `Write`, `Bash(foundry`, `*)` |  | no |
+| `request-sign-off` | inherited | inherited | you or Claude | Allowed tools: `Read`, `Edit`, `Write`, `Bash(foundry notice *)`, `Bash(foundry register *)`, `Bash(foundry decisions *)`, `Bash(foundry signoff *)`; Disallowed tools: `Bash(foundry decide *)` |  | no |
 | `runbook` | inherited | inherited | you or Claude | all tools |  | no |
 | `token-budget` | `haiku` | `low` | you or Claude | all tools |  | no |
 

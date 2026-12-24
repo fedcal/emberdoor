@@ -3,12 +3,11 @@
  * 1 findings, 2 could not measure (see that module). `list`, `show` and `example` answer 0 or 2.
  */
 
-import fs from 'node:fs';
 import path from 'node:path';
 
-import { paths } from './foundry.mjs';
-import { ID } from './register-description.mjs';
-import { checkRegister, loadDescriptions, rowsFile } from './registers.mjs';
+import { keptRegisters } from './register-rows.mjs';
+import { brief, isObject, printJson } from './register-values.mjs';
+import { checkRegister, loadDescriptions, rowsFile, today } from './registers.mjs';
 import { noticesFor } from './reserved-acts.mjs';
 
 const USAGE = `usage: foundry register list [--json]
@@ -46,13 +45,17 @@ function describe(d) {
   ].join('\n');
 }
 
-const cell = (v) => (/[",;\n]/.test(v) ? `"${v.replaceAll('"', '""')}"` : v);
+const cell = (v) => (/[",;\n\r]/.test(v) ? `"${v.replaceAll('"', '""')}"` : v);
+/** Text a spreadsheet would run as a formula gets a quote in front, which the spreadsheet does not show. */
+const written = (v) => (typeof v === 'string' && /^[=+@\t\r-]/.test(v) ? `'${v}` : String(v));
 
-/** The header and the example rows as a spreadsheet reads them. */
+/** The header and the example rows as a spreadsheet reads them, or null when cells cannot hold them. */
 function toCsv(d) {
+  const lists = d.example.flatMap((row) => Object.values(row)).filter(Array.isArray).flat();
+  if (lists.some((v) => isObject(v) || String(v).includes(';'))) return null;
   const flat = d.example.map((row) => Object.fromEntries(Object.entries(row).flatMap(([k, v]) => {
-    if (Array.isArray(v)) return [[k, v.join(';')]];
-    return typeof v === 'object' ? Object.entries(v).map(([p, x]) => [`${k}.${p}`, String(x)]) : [[k, String(v)]];
+    if (Array.isArray(v)) return [[k, written(v.join(';'))]];
+    return isObject(v) ? Object.entries(v).map(([p, x]) => [`${k}.${p}`, written(x)]) : [[k, written(v)]];
   })));
   const parts = { source: ['title', 'url', 'checkedOn'] };
   const used = new Set(flat.flatMap(Object.keys));
@@ -63,19 +66,14 @@ function toCsv(d) {
   return [names, ...flat.map((r) => names.map((n) => r[n] ?? ''))].map((r) => r.map(cell).join(',')).join('\n');
 }
 
-/** Registers this project keeps: every <id>.json or <id>.csv in .foundry/registers. */
-function kept(root) {
-  let names = [];
-  try { names = fs.readdirSync(path.join(paths(root).base, 'registers')); } catch { return []; }
-  return [...new Set(names.filter((n) => /\.(json|csv)$/.test(n)).map((n) => n.replace(/\.(json|csv)$/, '')))].filter((n) => ID.test(n)).sort();
-}
-
 function render(r) {
   const out = r.findings.map((f) => {
     const at = f.line ? `:${f.line}` : f.row ? ` row ${f.row}` : '';
     return `${r.file}${at}  ${f.id ?? '(whole register)'}  ${f.field ?? ''}  ${f.rule}: ${f.message}${f.why ? `. ${f.why}` : ''}`;
   });
   out.push(...r.unmeasured.map((u) => `could not measure: ${u}`));
+  if (r.on && r.on !== today()) out.push(`judged as if it were ${r.on}, not today`);
+  if (r.emptyBecause) out.push(`empty because: ${r.emptyBecause}`);
   const verdict = ['every rule holds', 'there is something to look at', 'COULD NOT MEASURE, this is not a pass'][r.code];
   out.push(`${r.id}: ${r.rows} row${r.rows === 1 ? '' : 's'}, ${r.findings.length} finding${r.findings.length === 1 ? '' : 's'} -> ${verdict}`);
   if (r.d) out.push(r.d.boundary, ...noticesFor(r.d.regulated).map((n) => `Notice: ${n}`));
@@ -93,10 +91,10 @@ export function registerCommand(args, { root, out = console.log, errOut = consol
   const loaded = loadDescriptions({ root, ...(o.pluginsDir ? { pluginsDir: path.resolve(o.pluginsDir), enabled: null } : {}) });
   if (sub === 'list') {
     const rows = [...loaded.registers.values()].map(({ d, plugin }) => ({ id: d.id, title: d.title, plugin, kept: !rowsFile(root, d.id).missing }));
-    if (o.json) out(JSON.stringify({ registers: rows, problems: loaded.problems }, null, 2));
+    if (o.json) out(printJson({ registers: rows, problems: loaded.problems }));
     else {
       for (const r of rows) out(`${r.kept ? 'kept ' : '     '}${r.id.padEnd(26)} ${r.title}  (${r.plugin})`);
-      for (const p of loaded.problems) out(`not loaded: ${p.file}: ${p.message}`);
+      for (const p of loaded.problems) out(`not loaded: ${brief(p.file)}: ${p.message}`);
       if (!rows.length) out('no enabled plugin describes a register');
     }
     return loaded.problems.length || !rows.length ? 2 : 0;
@@ -104,14 +102,19 @@ export function registerCommand(args, { root, out = console.log, errOut = consol
   if (sub !== 'check') {
     const entry = loaded.registers.get(id);
     if (!entry) { errOut(checkRegister(id, { root, loaded }).unmeasured[0]); return 2; }
-    out(sub === 'show' ? describe(entry.d) : o.csv ? toCsv(entry.d) : JSON.stringify({ register: id, rows: entry.d.example }, null, 2));
+    const text = sub === 'show' ? describe(entry.d) : o.csv ? toCsv(entry.d) : printJson({ register: id, rows: entry.d.example });
+    if (text === null) { errOut(`the rows of ${id} hold lists that a spreadsheet cell cannot: keep this register as JSON`); return 2; }
+    out(text);
     return 0;
   }
   if (o.file && !id) { errOut('--file needs the id of a register'); return 2; }
-  const ids = id ? [id] : kept(root);
-  if (!ids.length) { errOut('could not measure: this project keeps no register in .foundry/registers'); return 2; }
-  const results = ids.map((x) => checkRegister(x, { root, on: o.on, file: o.file, loaded }));
-  if (o.json) out(JSON.stringify(results.map(({ d, ...r }) => ({ ...r, boundary: d?.boundary ?? null, notices: noticesFor(d?.regulated) })), null, 2));
+  const { ids, strange } = id ? { ids: [id], strange: [] } : keptRegisters(root);
+  if (!ids.length && !strange.length) { errOut('could not measure: this project keeps no register in .foundry/registers'); return 2; }
+  const results = [
+    ...ids.map((x) => checkRegister(x, { root, on: o.on, file: o.file, loaded })),
+    ...strange.map(({ name, message }) => ({ id: brief(name), code: 2, on: null, rows: 0, findings: [], unmeasured: [`${brief(name)} ${message}`], file: null, d: null })),
+  ];
+  if (o.json) out(printJson(results.map(({ d, ...r }) => ({ ...r, boundary: d?.boundary ?? null, notices: noticesFor(d?.regulated) }))));
   else out(results.map(render).join('\n\n'));
   return Math.max(...results.map((r) => r.code));
 }

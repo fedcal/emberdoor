@@ -78,3 +78,61 @@ test('the command: missing notice 1, stamped 0, a claim 1, not text 2, no regist
   assert.equal(run(['stamp', f]).code, 2);
   assert.equal(run(['check', f], { actsFile: path.join(root, 'none.json') }).code, 2);
 });
+
+test('L2: a notice no reader sees is not a notice, and a tag does not hide a phrase', () => {
+  const notice = noticesFor(['legal-advice'])[0];
+  const check = (name, text, ...more) => run(['check', put(name, text), ...more]).code;
+  const acts = ['--acts', 'legal-advice'];
+  assert.equal(check('d.md', `${notice}\n`, ...acts), 0);
+  assert.equal(check('d.md', `<!-- ${notice} -->\n`, ...acts), 1);
+  assert.equal(check('d.md', `<!--\n${notice}`, ...acts), 1);
+  assert.equal(check('d.md', `---\nnote: ${notice}\n---\n`, ...acts), 1);
+  assert.equal(check('d.md', `[//]: # (${notice})\n`, ...acts), 1);
+  assert.equal(check('d.html', `<p>${notice}</p>`, ...acts), 0);
+  assert.equal(check('d.html', `<p title="${notice}">x</p>`, ...acts), 1);
+  assert.equal(check('d.html', '<p>This clause is <b>enforce</b>able</p>'), 1);
+  assert.equal(check('d.html', '<p>This clause<br>is enforceable</p>'), 1);
+  assert.equal(check('d.md', '<!-- this clause is enforceable -->'), 1, 'a claim in a comment is still said');
+  const text = `<!-- ${notice} -->\n`;
+  assert.notEqual(stampNotices(text, ['legal-advice']), text);
+});
+
+test('L3: a notice is never written through a link or outside the project', { skip: process.platform === 'win32' }, () => {
+  const other = fs.mkdtempSync(path.join(os.tmpdir(), 'acts-out-'));
+  after(() => fs.rmSync(other, { recursive: true, force: true }));
+  fs.writeFileSync(path.join(other, 'o.md'), 'o');
+  fs.writeFileSync(path.join(root, 'config.json'), '{}');
+  fs.symlinkSync(path.join(root, 'config.json'), path.join(root, 'l.md'));
+  fs.symlinkSync(other, path.join(root, 'way'));
+  for (const f of ['l.md', 'way/o.md', path.join(other, 'o.md')]) assert.equal(run(['stamp', f, '--acts', 'legal-advice']).code, 2, f);
+  assert.equal(fs.readFileSync(path.join(root, 'config.json'), 'utf8'), '{}');
+  assert.equal(fs.readFileSync(path.join(other, 'o.md'), 'utf8'), 'o');
+});
+
+test('one unread file among several gives 2, and the claim found is still printed', () => {
+  put('claim.md', 'This clause is enforceable');
+  const r = run(['check', 'claim.md', 'none.md']);
+  assert.equal(r.code, 2);
+  assert.match(r.text, /claim\.md:1/);
+});
+
+test('an expired or unusable register of acts is not used', () => {
+  put('claim.md', 'x');
+  const file = path.join(root, 'acts.json');
+  fs.writeFileSync(file, JSON.stringify(change(0, { sources: [{ ...doc.acts[0].sources[0], expires: '2020-01-01' }] })));
+  assert.equal(run(['check', 'claim.md'], { actsFile: file }).code, 2);
+  assert.equal(run(['list'], { actsFile: file }).code, 2);
+  fs.writeFileSync(file, '{}');
+  assert.equal(run(['check', 'claim.md'], { actsFile: file }).code, 2);
+});
+
+test('bare notice lists the acts, --json for a program, and a file name cannot redraw the terminal', () => {
+  assert.equal(run([]).code, 0);
+  assert.equal(JSON.parse(run(['--json']).text).length, doc.acts.length);
+  assert.equal(JSON.parse(run(['list', '--json']).text)[0].id, doc.acts[0].id);
+  assert.equal(/[\p{Cc}\p{Cf}]/u.test(run(['check', 'a\u001b[2K\u202e.md']).text.replaceAll('\n', '')), false);
+});
+
+test('a letter written in another width is the same letter', () => {
+  assert.equal(findClaims('this clause is \uff45nforceable').length, 1);
+});

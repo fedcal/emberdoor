@@ -1,0 +1,41 @@
+---
+title: person-decision
+description: "Asks you before a shell command runs foundry decide, which records your decision, and shows the question and the chosen answer."
+sidebar:
+  order: 16
+last_reviewed: "2026-12-24"
+---
+
+Asks you before a shell command runs `foundry decide`, which records your decision, and shows the question and the chosen answer.
+
+## At a glance
+
+| | |
+|---|---|
+| Hook script | `guard-bash.mjs` |
+| Registered on | `PreToolUse` (matcher `Bash`, 15 s); `PreToolUse` (matcher `PowerShell`, 15 s); `PreSkillShellCommand` (matcher `Bash`, 15 s); `PreSkillShellCommand` (matcher `PowerShell`, 15 s) |
+| Decision | ask at `gate` and at `warn` |
+| Override id | none |
+| Config switch | `enforcement: "off"` |
+
+## When it fires
+
+A Bash or PowerShell command holds the word `decide` together with the `foundry` command, the id of an item (`d-…`) or `--choose`; or `--choose` with one of the first two; or a call of `decide` from `lib/decisions.mjs`. The words are looked for anywhere: inside `bash -c`, behind `npx` or `script`, in a heredoc given to Python. The question comes from `foundry decisions --json`, stopped after 3 seconds; if it cannot be read, you are asked without it. If the same command also writes a protected path, one prompt holds both questions. A command a skill injects while loading cannot prompt, so there it is a deny.
+
+## Example
+
+Input:
+
+```text
+foundry decide d-3f9a1c20be --choose sign --by "Ada Example"
+```
+
+Result (exit 0, stdout):
+
+```text
+{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"ask","permissionDecisionReason":"Foundry gate `person-decision`: `foundry decide` records the decision of a person, and here a program would answer in their place.\nquestion: May we publish these terms?\nabout: docs/terms.md\nprepared by: compliance-engine\nanswer: sign\nSay no, and run the command yourself in a terminal of your own if this is your decision."}}
+```
+
+## Does not catch
+
+A command whose words are put together while it runs, and a script that makes the call from a file. The command itself is the second barrier: it refuses a shell opened by Claude Code, and any input or output that is not a terminal. Neither is a lock: a program that runs under your account can pass both, and the record does not show it afterwards. A command that only prints or searches the words (`grep`, `echo`, `git commit -m`) is not asked; the same words in a longer command (`git add . && git commit -m "…"`) are. In headless mode (`claude -p`) the ask is a denial. There is no override.

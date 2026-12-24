@@ -149,7 +149,7 @@ $ foundry doctor
   ok   0 runbooks, all mutating ones document rollback
   ok   no expired gate overrides still in the file
   ok   no blackboard artifacts to validate (0 checked — nothing was measured)
-  ok   hook integrity: match (foundry-core: 44 files, 17 entries)
+  ok   hook integrity: match (foundry-core: 46 files, 17 entries)
   ok   MCP server "foundry" answers: 9 tools
          memory_search, memory_write, memory_index, runbook_list, runbook_get, contract_validate, blackboard_write, blackboard_read, token_report
   ok   connector tiers: Tier 1 available through 1 healthy server(s); 0 Tier 2 tool(s), each gated with ask
@@ -424,8 +424,8 @@ Che cosa aspetta una persona, la sua risposta e i documenti che ha firmato. I pa
 
 | Comando | Codici di uscita |
 |---|---|
-| `foundry decisions [--json]` | `0` non aspetta nulla, `1` qualcosa aspetta, `2` un file non si è potuto leggere |
-| `foundry decide <id> --choose <risposta> --by "Il tuo nome" [--reason "..."] [--expires YYYY-MM-DD]` | `0` registrata, `1` non confermata, `2` rifiutata: id sconosciuto, risposta mancante, o nessun terminale |
+| `foundry decisions [--json]` | `0` non aspetta nulla, `1` qualcosa aspetta, `2` qualcosa non si è potuto leggere, e viene nominato |
+| `foundry decide <id> --choose <risposta> --by "Il tuo nome" [--reason "..."] [--expires YYYY-MM-DD]` | `0` registrata, `1` non confermata, `2` rifiutata: id sconosciuto, risposta mancante, nome di un agente, nessun terminale, o una shell aperta da Claude Code |
 | `foundry signoff check [<file>]` | `0` ogni documento è firmato così com'è ora, `1` uno non lo è, `2` nulla è stato presentato o un file non si è potuto leggere |
 
 ## `foundry notice`

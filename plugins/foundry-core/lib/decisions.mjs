@@ -5,8 +5,10 @@
  *   question   a handoff.v2 on the blackboard addressed to `user`, status awaiting-reply or blocked;
  *   proposal   an adr.v1 on the blackboard with status proposed;
  *   sign-off   a row of the register sign-offs (registers/sign-offs.json).
- * An item's id is a hash of its kind, its place and what it asks. For a sign-off the content of the
- * document is part of it: change one character and the old signature no longer answers.
+ * An answer holds for its BINDING: kind, place, question, who prepared it, who should read it, the
+ * day, and the full SHA-256 of the document (for a proposal or a question: of the whole artifact).
+ * Change any of them and the old answer no longer counts. The short id is a label for the terminal,
+ * a hash of the binding: it is never what an answer is compared by.
  *
  * A DECISION is a line of .foundry/decisions.jsonl. `foundry decide` is its only writer and works
  * only in a terminal, where the id is typed back; an agent's shell has none and is refused. The file
@@ -25,8 +27,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import { paths } from './foundry.mjs';
-import { readRows, rowsFile, checkRows, today } from './registers.mjs';
-import { isDate, isFilled, isObject, isPast, normal, valueProblems } from './register-values.mjs';
+import { entry, readBytes, readText, why } from './read-whole.mjs';
+import { agentNames, checkRows, readRows, rowsFile, today } from './registers.mjs';
+import { clean, instant, isDate, isFilled, isObject, isPast, normal, valueProblems } from './register-values.mjs';
 
 export const DECISIONS_FILE = 'decisions.jsonl';
 const SIGN_OFFS = JSON.parse(fs.readFileSync(new URL('../registers/sign-offs.json', import.meta.url), 'utf8'));
@@ -35,59 +38,85 @@ const ANSWERABLE = new Set(['awaiting-reply', 'blocked']);
 const MAX_DEPTH = 6;
 const MAX_TEXT = 2000;
 
-const hash = (...parts) => crypto.createHash('sha256').update(JSON.stringify(parts)).digest('hex');
-const itemId = (...parts) => `d-${hash(...parts).slice(0, 10)}`;
-/** Text an agent wrote is shown to the person who decides: no control or direction character may alter what they read. */
-const clean = (s) => String(s).replace(/[\p{Cc}\p{Cf}\u2028\u2029]+/gu, ' ').trim();
+const sha256 = (data) => crypto.createHash('sha256').update(data).digest('hex');
 const rel = (root, f) => path.relative(root, f).split(path.sep).join('/');
 const PERSON = { type: 'person' };
 const sameName = (a, b) => normal(a, PERSON) === normal(b, PERSON);
-const personProblem = (name) => (isFilled(name) ? valueProblems(PERSON, name, {})[0]?.message : 'needs the name of a person') ?? null;
+const personProblem = (name, agents) => (isFilled(name) ? valueProblems(PERSON, name, { agents })[0]?.message : 'needs the name of a person') ?? null;
 
-export function readDecisions(root) {
+/** What an answer holds for, as one text. Two items or an item and a decision are the same only if all of it is. */
+const BOUND = ['kind', 'subject', 'question', 'from', 'reader', 'since', 'sha256'];
+const binding = (x) => JSON.stringify(BOUND.map((k) => x[k] ?? null));
+
+function isDecision(r, agents) {
+  return isObject(r) && ['id', 'subject', 'question', 'from', 'choice'].every((k) => isFilled(r[k]) && typeof r[k] === 'string')
+    && Object.hasOwn(CHOICES, r.kind) && (CHOICES[r.kind]?.includes(r.choice) ?? true)
+    && /^[0-9a-f]{64}$/.test(r.sha256) && instant(r.at) !== null && !isDate(r.at)
+    && !personProblem(r.by, agents) && (r.expires === undefined || isDate(r.expires));
+}
+
+export function readDecisions(root, agents = new Set()) {
   const file = path.join(paths(root).base, DECISIONS_FILE);
   let text;
-  try { text = fs.readFileSync(file, 'utf8'); } catch (e) {
-    return e.code === 'ENOENT' ? { rows: [], problems: [] } : { rows: [], problems: [`.foundry/${DECISIONS_FILE} cannot be read (${e.code})`] };
-  }
+  try {
+    const at = entry(file);
+    if (!at) return { rows: [], problems: [] };
+    if (at.isSymbolicLink()) return { rows: [], problems: [`.foundry/${DECISIONS_FILE} is a link, so it was not read`] };
+    text = readText(file);
+  } catch (e) { return { rows: [], problems: [`.foundry/${DECISIONS_FILE} cannot be read (${why(e)})`] }; }
   const rows = [];
   const problems = [];
   text.split(/\r?\n/).forEach((line, i) => {
     if (!line.trim()) return;
     let r = null;
     try { r = JSON.parse(line); } catch { /* reported below */ }
-    const ok = isObject(r) && ['id', 'kind', 'subject', 'choice', 'at'].every((k) => typeof r[k] === 'string') && !personProblem(r.by) && (r.expires === undefined || isDate(r.expires));
-    if (ok) rows.push(r); else problems.push(`.foundry/${DECISIONS_FILE}:${i + 1} is not a decision with an id, a choice and the name of a person`);
+    if (isDecision(r, agents)) rows.push(r);
+    else problems.push(`.foundry/${DECISIONS_FILE}:${i + 1} is not a decision with a choice, a time, the fingerprint of what was read and the name of a person`);
   });
   return { rows, problems };
 }
 
+/** Every artifact on the blackboard as [subject, artifact]. What cannot be read is said, never skipped. */
 function blackboard(root, unmeasured) {
   const out = [];
+  const say = (f, what) => unmeasured.push(`${clean(rel(root, f))} ${what}`);
+  const readFile = (f) => {
+    let doc;
+    try { doc = JSON.parse(readText(f).replace(/^\uFEFF/, '')); } catch (e) { say(f, `cannot be read as JSON (${e instanceof SyntaxError ? 'syntax' : why(e)})`); return; }
+    // blackboard_write stores several artifacts of one agent as a list.
+    const all = Array.isArray(doc) ? doc.map((d, i) => [`${rel(root, f)}#${i}`, d]) : [[rel(root, f), doc]];
+    if (!all.every(([, d]) => isObject(d))) say(f, 'holds something that is not an artifact');
+    out.push(...all.filter(([, d]) => isObject(d)));
+  };
   const walk = (dir, depth) => {
     let entries;
-    try { entries = fs.readdirSync(dir, { withFileTypes: true }); } catch (e) { if (e.code !== 'ENOENT') unmeasured.push(`${rel(root, dir)} cannot be read (${e.code})`); return; }
+    try { entries = fs.readdirSync(dir, { withFileTypes: true }); } catch (e) { say(dir, `cannot be read (${why(e)})`); return; }
     for (const e of entries.sort((a, b) => a.name.localeCompare(b.name))) {
       const f = path.join(dir, e.name);
-      if (e.isDirectory() && depth < MAX_DEPTH) walk(f, depth + 1);
-      else if (e.isFile() && e.name.endsWith('.json')) {
-        try { out.push([f, JSON.parse(fs.readFileSync(f, 'utf8'))]); } catch (err) { unmeasured.push(`${rel(root, f)} cannot be read as JSON (${err.code ?? 'syntax'})`); }
-      }
+      if (e.isSymbolicLink()) say(f, 'is a link, which is not followed');
+      else if (e.isDirectory()) { if (depth < MAX_DEPTH) walk(f, depth + 1); else say(f, 'is nested too deep to be read'); }
+      else if (/\.json$/i.test(e.name)) readFile(f);
     }
   };
-  walk(paths(root).blackboard, 0);
-  return out.filter(([, d]) => isObject(d));
+  const base = paths(root).blackboard;
+  try {
+    const at = entry(base);
+    if (at?.isSymbolicLink()) say(base, 'is a link, which is not followed');
+    else if (at) walk(base, 0);
+  } catch (e) { say(base, `cannot be read (${why(e)})`); }
+  return out;
 }
 
+const forThePerson = (to) => [].concat(to ?? []).some((x) => typeof x === 'string' && x.trim().toLowerCase() === 'user');
+
 function fromBlackboard(root, unmeasured) {
-  return blackboard(root, unmeasured).flatMap(([f, d]) => {
-    const subject = rel(root, f);
-    if (d.schema === 'handoff.v2' && Array.isArray(d.to) && d.to.includes('user') && ANSWERABLE.has(d.status)) {
-      const ask = d.requestedAction || d.summary;
-      return [{ id: itemId('question', subject, ask), kind: 'question', subject, question: String(ask), from: d.producedBy, since: null, choices: null }];
+  return blackboard(root, unmeasured).flatMap(([subject, d]) => {
+    const base = { subject, from: d.producedBy, sha256: sha256(JSON.stringify(d)) };
+    if (d.schema === 'handoff.v2' && forThePerson(d.to) && ANSWERABLE.has(d.status)) {
+      return [{ ...base, kind: 'question', question: d.requestedAction || d.summary, since: null, choices: null }];
     }
     if (d.schema === 'adr.v1' && d.status === 'proposed') {
-      return [{ id: itemId('proposal', subject, d.title, d.decision), kind: 'proposal', subject, question: `Accept this decision? ${d.title}`, from: d.producedBy, since: isDate(d.date) ? d.date : null, choices: CHOICES.proposal }];
+      return [{ ...base, kind: 'proposal', question: `Accept this decision? ${d.title}`, since: isDate(d.date) ? d.date : null, choices: CHOICES.proposal }];
     }
     return [];
   });
@@ -98,28 +127,31 @@ function fromSignOffs(root, on, unmeasured) {
   if (at.missing) return [];
   const read = at.file ? readRows(at.file, SIGN_OFFS) : at;
   if (read.error) { unmeasured.push(`register sign-offs: ${read.error}`); return []; }
-  const { findings } = checkRows(SIGN_OFFS, read.rows, { on, root, lines: read.lines, emptyBecause: 'x' });
+  const { findings, unmeasured: unsure } = checkRows(SIGN_OFFS, read.rows, { on, root, lines: read.lines, emptyBecause: 'x' });
   if (findings.length) unmeasured.push(`register sign-offs has ${findings.length} finding${findings.length === 1 ? '' : 's'}: run foundry register check sign-offs`);
+  unmeasured.push(...unsure.map((u) => `register sign-offs: ${u}`));
   const broken = new Set(findings.map((f) => f.row));
   return read.rows.flatMap((r, i) => {
     if (broken.has(i + 1)) return [];
     let content;
-    try { content = hash(fs.readFileSync(path.join(root, r.file)).toString('base64')); } catch (e) { unmeasured.push(`${r.file} cannot be read (${e.code})`); return []; }
+    try { content = sha256(readBytes(path.join(root, r.file))); } catch (e) { unmeasured.push(`${clean(r.file)} cannot be read (${why(e)})`); return []; }
     const subject = path.posix.normalize(r.file.replaceAll('\\', '/'));
-    return [{ id: itemId('sign-off', subject, r.question, content), kind: 'sign-off', subject, question: r.question, from: r.preparedBy, since: r.askedOn, choices: CHOICES['sign-off'], reader: r.reader }];
+    return [{ kind: 'sign-off', subject, sha256: content, question: r.question, from: r.preparedBy, since: r.askedOn, choices: CHOICES['sign-off'], reader: r.reader }];
   });
 }
 
 export function queue(root, on = today()) {
   if (!fs.existsSync(paths(root).base)) return { items: [], waiting: [], unmeasured: ['this project has no .foundry directory (run foundry init)'] };
-  const { rows, problems } = readDecisions(root);
+  const { rows, problems } = readDecisions(root, agentNames({ root }).agents);
   const unmeasured = [...problems];
   const items = [...fromBlackboard(root, unmeasured), ...fromSignOffs(root, on, unmeasured)].map((raw) => {
+    // The person sees the cleaned text, so the cleaned text is what the answer is bound to.
     const item = { ...raw, subject: clean(raw.subject), question: clean(raw.question), from: clean(raw.from), ...(raw.reader ? { reader: clean(raw.reader) } : {}) };
-    // The last word counts: a later line for the same id replaces an earlier one.
-    const decision = rows.filter((r) => r.id === item.id && r.kind === item.kind && !(item.kind === 'sign-off' && sameName(r.by, item.from))).at(-1) ?? null;
-    const earlier = rows.some((r) => r.kind === item.kind && r.subject === item.subject && r.id !== item.id);
-    return { ...item, decision, expired: Boolean(decision?.expires) && isPast(decision.expires, on), earlier };
+    const bound = binding(item);
+    // The last word counts: a later line for the same thing replaces an earlier one.
+    const decision = rows.filter((r) => binding(r) === bound && !(item.kind === 'sign-off' && sameName(r.by, item.from))).at(-1) ?? null;
+    const earlier = rows.some((r) => r.kind === item.kind && r.subject === item.subject && binding(r) !== bound);
+    return { id: `d-${sha256(bound).slice(0, 10)}`, ...item, decision, expired: Boolean(decision?.expires) && isPast(decision.expires, on), earlier };
   });
   return { items, waiting: items.filter((i) => !i.decision || i.expired), unmeasured };
 }
@@ -131,11 +163,11 @@ export function signoffState(item) {
 }
 
 /** Every reason an answer cannot be recorded. */
-function answerProblems(item, { choose, by, reason, expires }, on) {
+function answerProblems(item, { choose, by, reason, expires }, on, agents) {
   const out = [];
   if (!isFilled(choose)) out.push(`choose one: --choose ${item.choices ? item.choices.join(' | ') : '"your answer"'}`);
   else if (item.choices && !item.choices.includes(choose)) out.push(`--choose must be ${item.choices.join(' or ')}`);
-  const who = personProblem(by);
+  const who = personProblem(by, agents);
   if (who) out.push(`--by ${who}`);
   if (item.kind === 'sign-off' && isFilled(by) && sameName(by, item.from)) out.push('whoever prepared a document cannot sign it');
   if (['refuse', 'reject'].includes(choose) && !isFilled(reason)) out.push('say why: --reason "..."');
@@ -144,28 +176,44 @@ function answerProblems(item, { choose, by, reason, expires }, on) {
   return out;
 }
 
+/** Everything that will be recorded, as the person reads it before typing the id. */
+function question(item, answer) {
+  const lines = [['about', item.subject], ['prepared', item.from], ['since', item.since], ['for', item.reader], ['sha256', item.sha256],
+    ['answer', answer.choose], ['reason', answer.reason], ['expires', answer.expires], ['by', answer.by]];
+  return `${item.question}\n${lines.filter(([, v]) => isFilled(v)).map(([k, v]) => `  ${k.padEnd(9)} ${v}\n`).join('')}Type ${item.id} to record this as your decision: `;
+}
+
+function record(root, row) {
+  const file = path.join(paths(root).base, DECISIONS_FILE);
+  const refuse = (what) => ({ code: 2, message: `.foundry/${DECISIONS_FILE} ${what}: nothing was recorded` });
+  try {
+    const at = entry(file);
+    if (at?.isSymbolicLink()) return refuse('is a link');
+    const last = at ? readText(file) : '';
+    fs.appendFileSync(file, `${last && !last.endsWith('\n') ? '\n' : ''}${JSON.stringify(row)}\n`);
+  } catch (e) { return refuse(`cannot be read and written (${why(e)})`); }
+  return { code: 0, message: `recorded in .foundry/${DECISIONS_FILE}` };
+}
+
 /** io: { interactive, ask(text) -> Promise<string>, now }. Without a person at a terminal, nothing is recorded. */
-export async function decide(root, id, answer, io) {
+export async function decide(root, id, given, io) {
   const on = today(io.now);
-  const { items } = queue(root, on);
-  const item = items.find((i) => i.id === id);
-  if (!item) return { code: 2, message: `nothing with the id ${JSON.stringify(id)} waits for a decision (see foundry decisions)` };
-  const wrong = answerProblems(item, answer, on);
+  const look = io.queue ?? (() => queue(root, on));
+  const found = look().items.filter((i) => i.id === id);
+  if (!found.length) return { code: 2, message: `nothing with the id ${JSON.stringify(id)} waits for a decision (see foundry decisions)` };
+  if (found.length > 1) return { code: 2, message: `two things have the id ${id}, so it cannot say which one you mean: change the text of one of them` };
+  const [item] = found;
+  const { agents, problems } = agentNames({ root });
+  if (problems.length) return { code: 2, message: `the names of the agents could not be read, so a name cannot be told from theirs: ${problems.map((p) => p.file).join(', ')}` };
+  const wrong = answerProblems(item, given, on, agents);
   if (wrong.length) return { code: 2, message: wrong.join('\n') };
   if (!io.interactive) return { code: 2, message: 'a decision is recorded only by a person, in a terminal of their own. An agent must not do this: ask the person to run the command.' };
-  const typed = await io.ask(`${item.question}\n  about     ${item.subject}\n  prepared  ${item.from}\n  answer    ${answer.choose}\n  by        ${answer.by}\nType ${id} to record this as your decision: `);
+  const answer = Object.fromEntries(Object.entries(given).map(([k, v]) => [k, clean(v)]));
+  const typed = await io.ask(question(item, answer));
   if (typed.trim() !== id) return { code: 1, message: 'nothing was recorded' };
-  if (!queue(root, on).items.some((i) => i.id === id)) return { code: 1, message: 'it changed while you were reading: nothing was recorded. Read it again.' };
-  const row = {
-    at: (io.now ?? new Date()).toISOString(), id, kind: item.kind, subject: item.subject, question: item.question, choice: answer.choose, by: answer.by.trim(),
-    ...(isFilled(answer.reason) ? { reason: answer.reason } : {}), ...(answer.expires ? { expires: answer.expires } : {}),
-  };
-  const file = path.join(paths(root).base, DECISIONS_FILE);
-  let last = '';
-  try {
-    if (fs.lstatSync(file).isSymbolicLink()) return { code: 2, message: `.foundry/${DECISIONS_FILE} is a link: nothing was recorded` };
-    last = fs.readFileSync(file, 'utf8');
-  } catch (e) { if (e.code !== 'ENOENT') throw e; }
-  fs.appendFileSync(file, `${last && !last.endsWith('\n') ? '\n' : ''}${JSON.stringify(row)}\n`);
-  return { code: 0, message: `recorded in .foundry/${DECISIONS_FILE}` };
+  if (!look().items.some((i) => binding(i) === binding(item))) return { code: 1, message: 'it changed while you were reading: nothing was recorded. Read it again.' };
+  return record(root, {
+    at: (io.now ?? new Date()).toISOString(), id, ...Object.fromEntries(BOUND.filter((k) => item[k]).map((k) => [k, item[k]])), choice: answer.choose, by: answer.by,
+    ...(answer.reason ? { reason: answer.reason } : {}), ...(answer.expires ? { expires: answer.expires } : {}),
+  });
 }

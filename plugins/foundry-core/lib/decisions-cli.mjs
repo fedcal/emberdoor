@@ -9,8 +9,11 @@ import readline from 'node:readline/promises';
 
 import { decide, queue, signoffState } from './decisions.mjs';
 import { confineTarget } from './check-kinds.mjs';
+import { brief, clean, printJson } from './register-values.mjs';
 
-const line = (s) => String(s).replace(/\s+/g, ' ').trim();
+const line = (s) => clean(s).replace(/\s+/g, ' ');
+/** Set by Claude Code in every shell it opens, for an agent and for the person who types "!" there. */
+const AGENT_SHELL = ['CLAUDECODE', 'CLAUDE_CODE_SESSION_ID', 'AI_AGENT'];
 const SAID = {
   waiting: 'waits for a person', signed: 'signed', refused: 'refused', expired: 'the signature has expired',
   changed: 'changed after a person answered: it must be read again',
@@ -20,7 +23,7 @@ export function decisionsCommand(args, { root, out = console.log, errOut = conso
   if (args.some((a) => a !== '--json')) { errOut('usage: foundry decisions [--json]'); return 2; }
   const q = queue(root);
   const code = q.unmeasured.length ? 2 : q.waiting.length ? 1 : 0;
-  if (args.length) { out(JSON.stringify({ code, waiting: q.waiting, unmeasured: q.unmeasured }, null, 2)); return code; }
+  if (args.length) { out(printJson({ code, waiting: q.waiting, unmeasured: q.unmeasured })); return code; }
   for (const i of q.waiting) {
     out(`${i.id}  ${line(i.question)}`);
     out(`    ${i.subject}, from ${i.from}${i.since ? `, since ${i.since}` : ''}${i.reader ? `, for ${i.reader}` : ''}${i.expired ? ', the last answer has expired' : i.earlier ? ', changed since the last answer' : ''}`);
@@ -38,7 +41,7 @@ export function signoffCommand(args, { root, out = console.log, errOut = console
   const all = q.items.filter((i) => i.kind === 'sign-off');
   const items = file ? all.filter((i) => i.subject === confineTarget(file)) : all;
   for (const u of q.unmeasured) errOut(`could not measure: ${u}`);
-  if (!items.length) { errOut(`could not measure: ${file ? `nobody asked for a signature on ${file}` : 'no document was put forward for a signature'} (register sign-offs)`); return 2; }
+  if (!items.length) { errOut(`could not measure: ${file ? `nobody asked for a signature on ${brief(file)}` : 'no document was put forward for a signature'} (register sign-offs)`); return 2; }
   const states = items.map((i) => [i, signoffState(i)]);
   for (const [i, s] of states) {
     const d = i.decision;
@@ -48,7 +51,11 @@ export function signoffCommand(args, { root, out = console.log, errOut = console
   return q.unmeasured.length ? 2 : states.every(([, s]) => s === 'signed') ? 0 : 1;
 }
 
-export async function decideCommand(args, { root, out = console.log, errOut = console.error, io } = {}) {
+export async function decideCommand(args, { root, out = console.log, errOut = console.error, io, env = process.env, tty = { stdin: process.stdin.isTTY, stdout: process.stdout.isTTY } } = {}) {
+  if (AGENT_SHELL.some((k) => env[k])) {
+    errOut('this shell was opened by an agent. A decision is recorded only by a person, in a terminal of their own: open a terminal of your own and run the command there.');
+    return 2;
+  }
   const answer = {};
   let id;
   let wrong = false;
@@ -59,7 +66,7 @@ export async function decideCommand(args, { root, out = console.log, errOut = co
   }
   if (wrong || !id) { errOut('usage: foundry decide <id> --choose <answer> --by "Your Name" [--reason "..."] [--expires YYYY-MM-DD]'); return 2; }
   const terminal = io ?? {
-    interactive: Boolean(process.stdin.isTTY && process.stdout.isTTY),
+    interactive: Boolean(tty.stdin && tty.stdout),
     ask: async (text) => {
       const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
       try { return await rl.question(text); } finally { rl.close(); }

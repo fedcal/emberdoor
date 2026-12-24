@@ -49,7 +49,8 @@ Se non ci sono righe, scrivi perché, altrimenti il controllo risponde che non h
 `foundry register example obligations --csv` stampa l'intestazione. Salva il foglio come
 `.foundry/registers/obligations.csv`; tieni il CSV oppure il JSON, mai entrambi. Una cella vuota è un
 valore assente, gli elementi di un elenco sono separati da `;` e le parti di una fonte sono colonne come
-`source.url`. Un foglio che separa le celle con `;` e scrive `3,5` viene letto così com'è. Le date sono
+`source.url`. Un foglio che separa le celle con `;` e scrive `3,5` viene letto così com'è; lì un numero con il
+punto, come `1.500`, è una segnalazione, perché può voler dire due cose. Salva il foglio in UTF-8. Le date sono
 sempre nella forma `2027-03-01`.
 
 ## I tre risultati
@@ -57,10 +58,12 @@ sempre nella forma `2027-03-01`.
 | Codice | Significato | Che cosa fare |
 |---|---|---|
 | `0` | le righe rispettano ogni regola | leggi la frase finale: dice che cosa questo non dimostra |
-| `1` | segnalazioni, ciascuna con file, linea, riga, campo e motivo | correggi la riga, oppure prendi atto che è vera e agisci |
-| `2` | non misurabile: manca il file, nessuna riga, file illeggibile, un limite che nessuno ha scelto, manca un altro registro | fornisci ciò che manca; non è un esito positivo |
+| `1` | segnalazioni, ciascuna con file, riga del file, numero della voce, campo e motivo | correggi la riga, oppure prendi atto che è vera e agisci |
+| `2` | non misurabile: manca il file, nessuna riga, file illeggibile, un limite che nessuno ha scelto, un altro registro manca o è vuoto senza un motivo, uno schema di ricerca che non trova nulla, uno stesso id descritto da più plugin | fornisci ciò che manca; non è un esito positivo |
 
-`2` prevale su `1` e le segnalazioni vengono stampate comunque. Una segnalazione è fatta così:
+`2` prevale su `1` e le segnalazioni vengono stampate comunque. Senza un id, `check` risponde `2` anche per ogni
+file in `.foundry/registers` che non può leggere come registro, per esempio `Obligations.json`, una cartella di
+lavoro o una sottocartella, e lo nomina. Una segnalazione è fatta così:
 
 ```text
 .foundry/registers/obligations.json:4  domain-2027  due  past-due: 2027-03-01, 1 day ago. The date has passed and nothing shows it was done.
@@ -68,7 +71,7 @@ sempre nella forma `2027-03-01`.
 
 | Opzione di `check` | Effetto |
 |---|---|
-| `--on YYYY-MM-DD` | giudica le date come se fosse quel giorno |
+| `--on YYYY-MM-DD` | giudica le date come se fosse quel giorno; il risultato lo dice |
 | `--file <path>` | legge le righe da un altro posto |
 | `--json` | stampa il risultato per un programma |
 | `--plugins-dir <dir>` | legge le descrizioni da un albero di sorgenti |
@@ -122,14 +125,14 @@ nessuno ha dichiarato è una segnalazione.
 
 | `type` | Valore | Chiavi in più |
 |---|---|---|
-| `text` | testo | `pattern` |
+| `text` | testo; con un `pattern`, al massimo 200 caratteri | `pattern`: deve corrispondere tutto il valore; al massimo 200 caratteri |
 | `number` | un numero | `min`, `max`, `whole` |
 | `boolean` | `true` o `false` | |
 | `date` | un giorno reale, `YYYY-MM-DD` | `notFuture` |
 | `time` | data e ora con il fuso | `notFuture` |
 | `choice` | uno dei `values`; le parole che suonano come un verdetto, come "compliant" o "approved", sono rifiutate | `values` |
 | `person` | il nome di una persona; il nome di un agente o di un modello è una segnalazione | |
-| `path` | un file o una cartella del progetto che esiste | |
+| `path` | un file o una cartella del progetto che esiste | `file`: `true` quando una cartella non va bene |
 | `link` | un indirizzo web | |
 | `evidence` | un percorso, un indirizzo, `{ "path", "sha256" }` (segnalazione se il file è cambiato), oppure `{ "command", "output", "on" }` | |
 | `source` | `{ "title", "url" o "path", "checkedOn", "expires" }`; una fonte senza data, o scaduta, è una segnalazione | |
@@ -140,7 +143,8 @@ nessuno ha dichiarato è una segnalazione.
 
 `when` è un oggetto e tutte le sue voci devono valere: `{ "state": "open" }`, `{ "state": ["open", "late"] }`,
 `{ "state": { "not": "closed" } }`, `{ "evidence": { "filled": false } }`, `{ "expires": { "past": true } }`.
-Oggi non è ancora passato.
+Oggi non è ancora passato. Un valore deve essere uno di quelli che il campo può contenere; di un elenco, di una
+prova o di una fonte si può chiedere solo se è compilata.
 
 ### Regole
 
@@ -150,16 +154,17 @@ Oggi non è ancora passato.
 | `forbid` | `when` | una riga corrisponde |
 | `due` | `field`, `when` | la data è precedente a oggi |
 | `age` | `field`, `max`, `unit`, `when` | la riga è più vecchia del limite in `days` o `hours` |
-| `compare` | `field`, `is`, `than`, `when` | il confronto non vale |
+| `compare` | `field`, `is`, `than`, `when` | il confronto non vale; `<`, `<=`, `>` e `>=` vogliono numeri o date da entrambe le parti |
 | `unique` | `fields`, `when` | due righe hanno gli stessi valori |
 | `agree` | `by`, `fields`, `when` | righe sulla stessa cosa dicono cose diverse |
 | `count` | `by`, `when`, `min`, `max` | le righe interessate sono troppo poche o troppe, nel file o in un gruppo |
 | `total` | `field`, `by`, `is`, `than`, `when` | la somma non vale |
 | `covered` | `register`, `field`, `when` | una riga dell'altro registro non è nominata da nessuna riga qui |
-| `files` | `match`, `field` | un file che corrisponde ai modelli non è nominato da nessuna riga; una riga può nominare una cartella |
+| `files` | `match`, `field` | un file che corrisponde agli schemi di ricerca (glob) non è nominato da nessuna riga; una riga può nominare una cartella. Ogni schema deve trovare qualcosa |
 
 Ogni regola ha un `id`, stampato come motivo, e un `why`, la frase che la persona legge. Un limite è un
-valore oppure `{ "setting": "name" }`; `than` accetta anche `{ "field": "name" }`.
+valore oppure `{ "setting": "name" }`; `than` accetta anche `{ "field": "name" }`. Una regola che non potrebbe
+mai scattare viene rifiutata quando la descrizione si carica, e `foundry register list` dice perché.
 
 ## Limiti
 

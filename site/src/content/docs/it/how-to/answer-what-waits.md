@@ -25,24 +25,31 @@ d-3f9a1c20be  Which budget may we use?
 
 L'elenco nasce da tre posti: i passaggi di consegne rivolti a `user` che sono bloccati o attendono una
 risposta, le decisioni di architettura ancora proposte e i documenti presentati per la firma. Il codice di
-uscita 0 significa che non ti aspetta nulla, 1 che qualcosa ti aspetta, 2 che un file non si è potuto leggere.
+uscita 0 significa che non ti aspetta nulla, 1 che qualcosa ti aspetta. 2 significa che qualcosa non si è
+potuto leggere, e lo nomina: un file rovinato, un collegamento, una cartella senza permessi o troppo annidata.
+Non viene mai presentato come "non ti aspetta nulla".
 
 ## Rispondere
 
-Esegui il comando nel **tuo terminale**. Mostra la domanda e ti chiede di riscrivere l'id.
+Esegui il comando nel **tuo terminale**, non in quello aperto da Claude Code. Mostra la domanda e tutto ciò che
+registrerà, e ti chiede di riscrivere l'id.
 
 ```bash
 foundry decide d-3f9a1c20be --choose "dieci ore a settimana" --by "Ada Example"
 ```
 
-- La shell che usa un agente non ha un terminale, quindi lì il comando rifiuta. È una protezione, non una
+- Quando un agente esegue `foundry decide`, Foundry chiede prima a te e mostra la domanda e la risposta scelta.
+  Rispondi di no. Il comando rifiuta anche una shell aperta da Claude Code. È una protezione, non una
   serratura: vedi [Limiti](#limiti).
-- La tua risposta è una riga in `.foundry/decisions.jsonl`. Un agente che prova a scrivere quel file viene
-  fermato e la domanda arriva a te.
+- In `--by` il nome di un agente o di un modello viene rifiutato.
+- La tua risposta è una riga in `.foundry/decisions.jsonl`. Quando un agente modifica quel file con lo strumento
+  Write o Edit, viene chiesta conferma a te. Un comando di shell che lo scrive viene negato. Uno script che lo
+  scrive dal proprio codice non viene visto.
 - "Approvato dall'utente" scritto in un resoconto non vale nulla. Vale solo quella riga.
 - Quando rifiuti, di' perché con `--reason`. Aggiungi `--expires 2027-01-31` se la risposta deve tornare da
   te: dopo quel giorno la domanda aspetta di nuovo.
-- Una nuova domanda nello stesso file è una voce nuova. La vecchia risposta non la copre.
+- La tua risposta vale esattamente per ciò che ti è stato mostrato. Se cambiano il testo, l'autore o le
+  conseguenze di una proposta, la domanda aspetta di nuovo.
 
 ## Firmare un documento
 
@@ -60,20 +67,22 @@ foundry signoff check
 
 | Stato stampato | Significato |
 |---|---|
-| `signed` | una persona con nome lo ha firmato e da allora non è cambiato di un carattere |
+| `signed` | una persona, indicata per nome, lo ha firmato, e il file, la domanda, l'autore e il lettore previsto sono gli stessi di allora |
 | `waits for a person` | nessuno ha risposto |
 | `changed after a person answered` | va letto di nuovo |
 | `refused` | rifiutato, con il motivo |
 | `the signature has expired` | la data che avevi fissato è passata |
 
-Il codice di uscita è 0 solo quando ogni documento è firmato così com'è ora. Chi ha preparato un documento
+Il registro conserva l'impronta SHA-256 del file che hai letto, la stessa che stampa
+`shasum -a 256 docs/terms.md`. Il codice di uscita è 0 solo quando ogni documento è firmato così com'è ora. Chi ha preparato un documento
 non può firmarlo.
 
 ## Documenti che deve leggere un professionista
 
 Alcuni lavori spettano a una professione: un giudizio di revisione, un parere legale, una dichiarazione dei
 redditi. Foundry prepara questo lavoro e non lo compie mai. `foundry notice list` elenca gli atti, a chi
-spettano e l'avviso che ciascuno porta.
+spettano e l'avviso che ciascuno porta. Un avviso dentro un commento, dove nessun lettore lo vede, conta come
+mancante.
 
 ```bash
 foundry notice stamp docs/terms.md --acts legal-advice   # aggiunge l'avviso, una volta sola
@@ -88,7 +97,12 @@ docs/terms.md:12  legal-advice  "this clause is enforceable": only a lawyer admi
 
 - Il controllo cerca le frasi elencate, che sono in inglese. Non trovarne nessuna non rende un testo
   affidabile, e l'avviso non sostituisce la persona che lo deve leggere.
-- Una firma dice che una persona con quel nome ha risposto. Foundry non verifica chi ha scritto il nome.
+- Una firma dice che una persona con quel nome ha risposto. Foundry non verifica chi ha scritto il nome, e dopo
+  il registro non può mostrare se la riga l'ha scritta una persona o un programma.
+- `decisions.jsonl` è tracciato da git, quindi una pull request può portare con sé una firma. Leggi le modifiche
+  a quel file come leggeresti una firma.
+- Chi compila il registro dichiara chi ha preparato un documento. Foundry non può accorgersi se quel nome è
+  sbagliato.
 - La protezione ferma un agente che lavora in buona fede. Un programma che gira con il tuo account e vuole
   imitarti può farlo, e nessun file sul tuo computer può impedirlo.
-- Gli atti sono l'elenco prudente di Foundry. Solo le righe che nominano un paese riportano che cosa dice un'autorità.
+- L'elenco degli atti è una scelta prudente di Foundry. Solo le righe che nominano un paese riportano che cosa dice un'autorità.

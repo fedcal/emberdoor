@@ -1,7 +1,7 @@
 /**
  * `foundry notice`: the professional boundary on finished files (ROADMAP M112).
  *
- *   foundry notice list                              the acts Foundry never performs
+ *   foundry notice [list] [--json]                   the acts Foundry never performs
  *   foundry notice check <file>... [--acts a,b]      phrases that claim one, and notices that are missing
  *   foundry notice stamp <file>... --acts a,b        put the missing notices at the top
  *
@@ -12,10 +12,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
+import { entry, readText, why } from './read-whole.mjs';
+import { brief, printJson } from './register-values.mjs';
 import { today } from './registers.mjs';
-import { ACTS_FILE, actProblems, findClaims, loadActs, noticesFor, stampNotices } from './reserved-acts.mjs';
+import { ACTS_FILE, actProblems, claimsInFile, loadActs, missingNotices, stampNotices } from './reserved-acts.mjs';
 
-const USAGE = `usage: foundry notice list
+const USAGE = `usage: foundry notice [list] [--json]
        foundry notice check <file>... [--acts <id>,<id>] [--json]
        foundry notice stamp <file>... --acts <id>,<id>
 exit 0 nothing found | 1 something found | 2 could not measure`;
@@ -23,25 +25,34 @@ const LIMIT = 'This looks for phrases. Finding none does not make a text safe to
 const TEXT = new Set(['.md', '.mdx', '.markdown', '.txt', '.html', '.htm', '.rst', '.adoc', '.tex', '.csv', '.json']);
 const STAMP = new Set(['.md', '.mdx', '.markdown', '.txt']);
 
+/** Why this command must not write to a file, or null. A notice is added only to a file of the project. */
+function notOurs(root, file) {
+  if (entry(file)?.isSymbolicLink()) return 'is a link, so nothing was written';
+  const base = fs.realpathSync(root);
+  return fs.realpathSync(file).startsWith(base + path.sep) ? null : 'is outside the project, so nothing was written';
+}
+
 export function noticeCommand(args, { root, out = console.log, errOut = console.error, actsFile = ACTS_FILE, on = today() } = {}) {
   const files = [];
   let acts = [];
   let json = false;
   let wrong = null;
-  const [sub, ...rest] = args;
+  const [sub, ...rest] = !args.length || args[0].startsWith('--') ? ['list', ...args] : args;
   for (let i = 0; i < rest.length; i += 1) {
     if (rest[i] === '--json') json = true;
     else if (rest[i] === '--acts') { i += 1; acts = (rest[i] ?? '').split(',').map((s) => s.trim()).filter(Boolean); if (!acts.length) wrong = '--acts needs at least one id'; }
-    else if (rest[i].startsWith('--')) wrong = `unknown option ${rest[i]}`;
+    else if (rest[i].startsWith('--')) wrong = `unknown option ${brief(rest[i])}`;
     else files.push(rest[i]);
   }
   let doc;
-  try { doc = loadActs(actsFile); } catch (e) { errOut(`could not measure: the register of reserved acts cannot be read (${e.message})`); return 2; }
+  try { doc = loadActs(actsFile); } catch (e) { errOut(`could not measure: the register of reserved acts cannot be read (${e.code ?? 'not a register of acts'})`); return 2; }
   const problems = actProblems(doc, on);
   if (problems.length) { errOut(`could not measure: the register of reserved acts cannot be used: ${problems.join('; ')}`); return 2; }
   const strange = acts.filter((a) => !doc.acts.some((x) => x.id === a));
-  if (strange.length) wrong = `not a reserved act: ${strange.join(', ')} (see foundry notice list)`;
+  if (strange.length) wrong = `not a reserved act: ${strange.map(brief).join(', ')} (see foundry notice list)`;
+  if (sub === 'list' && (files.length || acts.length)) wrong ??= 'list takes no file and no act';
   if (sub === 'list' && !wrong) {
+    if (json) { out(printJson(doc.acts)); return 0; }
     for (const a of doc.acts) out(`${a.id.padEnd(30)} ${a.act}. Belongs to: ${a.profession}.\n${' '.repeat(31)}${a.notice}`);
     return 0;
   }
@@ -49,23 +60,27 @@ export function noticeCommand(args, { root, out = console.log, errOut = console.
 
   const findings = [];
   const unmeasured = [];
-  for (const f of files) {
-    const file = path.resolve(root, f);
+  for (const given of files) {
+    const f = brief(given);
+    const file = path.resolve(root, given);
     const ext = path.extname(file).toLowerCase();
     if (!(sub === 'stamp' ? STAMP : TEXT).has(ext)) { unmeasured.push(`${f}: ${sub === 'stamp' ? 'a notice can only be added to a Markdown or text file' : 'not a text format this command reads'}`); continue; }
     let text;
-    try { text = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(fs.readFileSync(file)); } catch (e) { unmeasured.push(`${f}: cannot be read as text (${e.code ?? 'not UTF-8'})`); continue; }
+    let refused = null;
+    try { text = readText(file); refused = sub === 'stamp' ? notOurs(root, file) : null; } catch (e) { refused = `cannot be read as text (${why(e)})`; }
+    if (refused) { unmeasured.push(`${f}: ${refused}`); continue; }
     if (sub === 'stamp') {
-      const next = stampNotices(text, acts);
+      const next = stampNotices(text, acts, ext);
       if (next !== text) fs.writeFileSync(file, next);
       out(next === text ? `${f}: the notice was already there` : `${f}: notice added`);
       continue;
     }
-    for (const c of findClaims(text, doc.acts)) findings.push({ file: f, ...c });
-    if (stampNotices(text, acts) !== text) findings.push({ file: f, line: 1, act: acts.join(','), phrase: null, excerpt: `the notice is missing: ${noticesFor(acts).join(' ')}` });
+    for (const c of claimsInFile(text, ext, doc.acts)) findings.push({ file: f, ...c });
+    const missing = missingNotices(text, acts, ext);
+    if (missing.length) findings.push({ file: f, line: 1, act: acts.join(','), phrase: null, excerpt: `the notice is missing: ${missing.join(' ')}` });
   }
   const code = unmeasured.length ? 2 : findings.length ? 1 : 0;
-  if (json) { out(JSON.stringify({ code, heuristic: true, findings, unmeasured, limit: LIMIT }, null, 2)); return code; }
+  if (json) { out(printJson({ code, heuristic: true, findings, unmeasured, limit: LIMIT })); return code; }
   for (const c of findings) out(`${c.file}:${c.line}  ${c.act}  ${c.phrase ? `"${c.phrase}": only ${doc.acts.find((a) => a.id === c.act).profession} can say this` : c.excerpt}`);
   for (const u of unmeasured) errOut(`could not measure: ${u}`);
   if (sub === 'check') out(`${files.length} file${files.length === 1 ? '' : 's'}, ${findings.length} finding${findings.length === 1 ? '' : 's'}. ${LIMIT}`);

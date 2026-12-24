@@ -206,6 +206,20 @@ export const GATES = {
     },
     input: 'Write .github/workflows/ci.yml',
   },
+  'person-decision': {
+    kind: 'ask-write', script: 'guard-bash.mjs', override: null,
+    en: {
+      summary: 'Asks you before a shell command runs `foundry decide`, which records your decision, and shows the question and the chosen answer.',
+      fires: 'A Bash or PowerShell command holds the word `decide` together with the `foundry` command, the id of an item (`d-…`) or `--choose`; or `--choose` with one of the first two; or a call of `decide` from `lib/decisions.mjs`. The words are looked for anywhere: inside `bash -c`, behind `npx` or `script`, in a heredoc given to Python. The question comes from `foundry decisions --json`, stopped after 3 seconds; if it cannot be read, you are asked without it. If the same command also writes a protected path, one prompt holds both questions. A command a skill injects while loading cannot prompt, so there it is a deny.',
+      miss: 'A command whose words are put together while it runs, and a script that makes the call from a file. The command itself is the second barrier: it refuses a shell opened by Claude Code, and any input or output that is not a terminal. Neither is a lock: a program that runs under your account can pass both, and the record does not show it afterwards. A command that only prints or searches the words (`grep`, `echo`, `git commit -m`) is not asked; the same words in a longer command (`git add . && git commit -m "…"`) are. In headless mode (`claude -p`) the ask is a denial. There is no override.',
+    },
+    it: {
+      summary: 'Chiede conferma prima che un comando di shell esegua `foundry decide`, che registra una tua decisione, e mostra la domanda e la risposta scelta.',
+      fires: 'Un comando Bash o PowerShell contiene la parola `decide` insieme al comando `foundry`, all\'id di una voce (`d-…`) o a `--choose`; oppure `--choose` con uno dei primi due; oppure una chiamata a `decide` di `lib/decisions.mjs`. Le parole sono cercate ovunque: dentro `bash -c`, dietro `npx` o `script`, in un heredoc passato a Python. La domanda viene da `foundry decisions --json`, fermato dopo 3 secondi; se non si riesce a leggerla, la conferma viene chiesta senza. Se lo stesso comando scrive anche un percorso protetto, una sola richiesta contiene entrambe le domande. Un comando che una skill inietta mentre si carica non può chiedere conferma, quindi lì è un diniego.',
+      miss: 'Un comando le cui parole vengono composte mentre è in esecuzione, e uno script che fa la chiamata da un file. La seconda barriera è il comando stesso: rifiuta una shell aperta da Claude Code e qualunque input o output che non sia un terminale. Nessuna delle due è una serratura: un programma che gira con il tuo account può superarle entrambe, e dopo il registro non lo mostra. Un comando che si limita a stampare o cercare quelle parole (`grep`, `echo`, `git commit -m`) non fa scattare la richiesta; le stesse parole in un comando più lungo (`git add . && git commit -m "…"`) sì. In modalità headless (`claude -p`) la richiesta è un diniego. Non esiste un override.',
+    },
+    input: 'foundry decide d-3f9a1c20be --choose sign --by "Ada Example"',
+  },
   'read-before-write': {
     kind: 'ask-write', script: 'guard-write.mjs (ledger: track-read.mjs)', override: 'read-before-write',
     en: {
@@ -224,12 +238,12 @@ export const GATES = {
     kind: 'ask-write', script: 'guard-write.mjs', override: null,
     en: {
       summary: 'Always asks before a Write, Edit or NotebookEdit touches `.foundry/config.json`, `overrides.json`, `approvals.json` or `decisions.jsonl`.',
-      fires: 'The path matches `**/.foundry/(config|overrides|approvals).json`, checked on its own so a project\'s custom `protectedPaths` cannot drop it and a `protected-path` override cannot silence it.',
+      fires: 'The path matches `**/.foundry/(config|overrides|approvals).json` or `**/.foundry/decisions.jsonl`, checked on its own so a project\'s custom `protectedPaths` cannot drop it and a `protected-path` override cannot silence it.',
       miss: 'It asks; it does not deny. In headless mode (`claude -p`) the ask cannot be answered. Bash writes to the same files are denied by `foundry-config-write`. No override and no config key switches it off other than `enforcement: "off"`.',
     },
     it: {
       summary: 'Chiede sempre conferma prima che una Write, Edit o NotebookEdit tocchi `.foundry/config.json`, `overrides.json`, `approvals.json` o `decisions.jsonl`.',
-      fires: 'Il percorso corrisponde a `**/.foundry/(config|overrides|approvals).json`, verificato a parte: un `protectedPaths` personalizzato non può toglierlo e un override di `protected-path` non può silenziarlo.',
+      fires: 'Il percorso corrisponde a `**/.foundry/(config|overrides|approvals).json` o a `**/.foundry/decisions.jsonl`, verificato a parte: un `protectedPaths` personalizzato non può toglierlo e un override di `protected-path` non può silenziarlo.',
       miss: 'Chiede, non nega. In modalità headless (`claude -p`) la richiesta non può essere confermata. Le scritture Bash sugli stessi file sono negate da `foundry-config-write`. Nessun override né chiave di configurazione lo spegne, tranne `enforcement: "off"`.',
     },
     input: 'Write .foundry/config.json',

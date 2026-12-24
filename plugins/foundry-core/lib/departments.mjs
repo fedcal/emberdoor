@@ -19,12 +19,20 @@ import { fileURLToPath } from 'node:url';
 
 import { paths } from './foundry.mjs';
 import { defaultPluginsDir, enabledPluginNames, pluginRoots } from './plugins.mjs';
-import { isFilled, isObject } from './register-values.mjs';
+import { entry, readText, why } from './read-whole.mjs';
+import { parseJson } from './register-rows.mjs';
+import { brief, isFilled, isObject, printJson } from './register-values.mjs';
 
 const FILE = fileURLToPath(new URL('../data/departments.json', import.meta.url));
 const SCHEMAS = fileURLToPath(new URL('../schemas/', import.meta.url));
 const ID = /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/;
-const read = (f) => JSON.parse(fs.readFileSync(f, 'utf8').replace(/^\uFEFF/, ''));
+function read(f) {
+  let text;
+  try { text = readText(f); } catch (e) { throw new Error(`${path.basename(f)} cannot be read (${why(e)})`); }
+  const { doc, error } = parseJson(text.replace(/^\uFEFF/, ''));
+  if (error) throw new Error(`${path.basename(f)} ${error}`);
+  return doc;
+}
 
 function rowProblems(r, lines, own) {
   if (!isObject(r) || !ID.test(r.id ?? '')) return [`a department has no usable id: ${JSON.stringify(r?.id)}`];
@@ -46,7 +54,7 @@ export function directory({ root = process.cwd(), pluginsDir = defaultPluginsDir
 
   let own = [];
   const mine = path.join(paths(root).base, 'departments.json');
-  if (fs.existsSync(mine)) {
+  if (entry(mine)) { // a link that leads nowhere is there, and cannot be read
     own = read(mine)?.departments;
     if (!Array.isArray(own)) throw new Error('.foundry/departments.json must hold a "departments" list');
     problems.push(...own.flatMap((r) => rowProblems(r, lines, true)));
@@ -71,10 +79,10 @@ export function departmentsCommand(args, { root, out = console.log, errOut = con
   if (extra.length || (at >= 0 && !args[at + 1])) { errOut('usage: foundry departments [--json] [--plugins-dir <dir>]'); return 2; }
   let d;
   try { d = directory({ root, ...(at >= 0 ? { pluginsDir: path.resolve(args[at + 1]), enabled: null, source: true } : {}) }); } catch (e) {
-    errOut(`could not measure: ${e.message}`);
+    errOut(`could not measure: ${brief(e.message)}`);
     return 2;
   }
-  if (args.includes('--json')) out(JSON.stringify(d, null, 2));
+  if (args.includes('--json')) out(printJson(d));
   else {
     for (const [line, title] of Object.entries(d.lines)) {
       const rows = d.rows.filter((r) => r.line === line);
@@ -82,10 +90,10 @@ export function departmentsCommand(args, { root, out = console.log, errOut = con
       out(`\n${title}`);
       for (const r of rows) {
         const state = r.status === 'project' ? 'yours' : r.enabled ? 'on' : r.installed ? 'installed, off' : r.status === 'planned' ? `planned (${r.milestone})` : 'not installed';
-        out(`  ${r.id.padEnd(24)} ${(state + (r.marker && r.marker !== 'stable' ? `, ${r.marker}` : '')).padEnd(26)} ${r.owner}`);
+        out(`  ${r.id.padEnd(24)} ${(state + (r.marker && r.marker !== 'stable' ? `, ${r.marker}` : '')).padEnd(26)} ${brief(r.owner)}`);
       }
     }
-    for (const p of d.problems) out(`problem: ${p}`);
+    for (const p of d.problems) out(`problem: ${brief(p)}`);
   }
   return d.problems.length ? 1 : 0;
 }
