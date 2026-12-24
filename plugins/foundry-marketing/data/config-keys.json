@@ -2,9 +2,48 @@
   "_comment": "The .foundry/config.json keys this plugin reads. The kernel loads this file from enabled plugins and type-checks the keys in `foundry doctor` (foundry-core/lib/plugin-config.mjs).",
   "namespace": "marketing",
   "keys": {
-    "limitMaxAgeDays": { "type": "number", "readBy": ["lib/publication.mjs"], "description": "Days after which a channel limit must be read again. Absent, 90 is used and printed as a proposed default." },
-    "disclosureWording": { "type": "array", "readBy": ["lib/publication.mjs"], "description": "Wording accepted at the start of a paid post. Absent, the wording named in AGCOM's FAQ." },
-    "approvers": { "type": "array", "readBy": ["scripts/check-post.mjs", "scripts/check-video.mjs"], "description": "Who may approve. Absent or empty, any name is recorded." },
-    "assetFiles": { "type": "array", "readBy": ["registers/asset-rights.json"], "description": "Globs of the files that need a rights row." }
+    "limitMaxAgeDays": {
+      "type": "number",
+      "readBy": [
+        "lib/publication.mjs"
+      ],
+      "description": "Days after which a channel limit must be read again. Absent, 90 is used and printed as a proposed default."
+    },
+    "disclosureWording": {
+      "type": "array",
+      "readBy": [
+        "lib/publication.mjs"
+      ],
+      "description": "Wording accepted at the start of a paid post. Absent, the wording named in AGCOM's FAQ."
+    },
+    "approvers": {
+      "type": "array",
+      "readBy": [
+        "scripts/check-post.mjs",
+        "scripts/check-video.mjs"
+      ],
+      "description": "Who may approve. Absent or empty, any name is recorded."
+    },
+    "assetFiles": {
+      "type": "array",
+      "readBy": [
+        "registers/asset-rights.json"
+      ],
+      "description": "Globs of the files that need a rights row."
+    },
+    "phoneWidth": {
+      "type": "number",
+      "readBy": [
+        "scripts/check-image-set.mjs"
+      ],
+      "description": "Width in CSS pixels at which a phone shows an image. Absent, 360 (a proposed default)."
+    },
+    "minTextPx": {
+      "type": "number",
+      "readBy": [
+        "scripts/check-image-set.mjs"
+      ],
+      "description": "Smallest text at that width. Absent, 11 (a proposed default)."
+    }
   }
 }
