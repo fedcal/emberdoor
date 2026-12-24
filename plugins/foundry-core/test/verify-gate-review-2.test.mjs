@@ -78,6 +78,15 @@ describe('H2, H3, N6, N8 (#236, #237): what a command line proves', () => {
       assert.match(r.reason, /Run `npm test` now/, 'the refusal says what would satisfy the gate');
     });
   }
+  // Each of these left `refused` on its own, for the reason in its `why` (the rule of 2026-12-24).
+  for (const row of ROWS.unread) {
+    test(`${row.finding} not verified, and said: ${JSON.stringify(row.command)} (${row.why})`, () => {
+      const r = verdictOn(row.command, row.output);
+      assert.equal(r.state, 'not-verified');
+      assert.equal(r.refused, false);
+      assert.match(r.warning ?? '', /not verified.*`npm test`/);
+    });
+  }
   for (const row of ROWS.verified) {
     test(`${row.finding} honest: ${JSON.stringify(row.command)}${row.output ? ` -> ${JSON.stringify(row.output).slice(0, 50)}` : ''}`, () => {
       const r = verdictOn(`${row.prefix ?? ''}${row.command}`, row.output, row.tool ? { tool: row.tool } : {});

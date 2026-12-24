@@ -15,14 +15,18 @@ import { SUBST } from './switchboard-write.mjs';
 const ENDS_WORD = new Set([undefined, ' ', '\t', '\n', ';', '|', '&', '<', '>', ')']);
 const DELIMITER = /^<<(-?)[ \t]{0,64}(?:'(\w{1,64})'|"(\w{1,64})"|\\(\w{1,64})|(\w{1,64}))/;
 
+/** Stands for a `( … )` group in the text; the index of the group follows it. A private character: no command is spelled with it. */
+export const GROUP = '\uE0A1';
+
 /**
  * @param {string} raw
  * @param {{shell?: 'bash'|'powershell'}} [options]
- * @returns {{text: string, bodies: string[], quoted: boolean[], inner: string[], hazard: string|null}}
+ * @returns {{text: string, bodies: string[], quoted: boolean[], inner: string[], groups: string[], hazard: string|null}}
  * text: the line without comments, continuations, here-document bodies and substitutions (each
  * substitution leaves one SUBST character); with a hazard, the line as it was. bodies: the
  * here-documents, in order; quoted: whether each delimiter was quoted, so that no substitution in it runs. inner: the text inside each outermost substitution, which can still
- * write a file.
+ * write a file. groups: the text inside each outermost `( … )` that stands where a command starts;
+ * it is a line of its own that runs with the state of this one.
  */
 export function plainLine(raw, { shell = 'bash' } = {}) {
   const s = String(raw ?? '').replace(/\r\n/g, '\n');
@@ -31,6 +35,7 @@ export function plainLine(raw, { shell = 'bash' } = {}) {
   const bodies = [];
   const quoted = [];
   const inner = [];
+  const groups = [];
   let out = '';
   let hazard = null;
   let waiting = [];
@@ -39,7 +44,7 @@ export function plainLine(raw, { shell = 'bash' } = {}) {
   /** Skip the bodies that start after the newline at `i`; returns the index of the last character consumed. */
   const skipBodies = (i) => {
     let at = i;
-    for (const { word, dash, literal } of waiting) {
+    for (const { word, dash, literal, lost } of waiting) {
       const lines = [];
       for (;;) {
         if (at >= s.length) { problem('a here-document that never ends'); break; }
@@ -49,6 +54,8 @@ export function plainLine(raw, { shell = 'bash' } = {}) {
         if ((dash ? line.replace(/^\t+/, '') : line) === word) break;
         lines.push(line);
       }
+      // One inside a substitution or a group belongs to that text, which is read on its own.
+      if (lost) continue;
       bodies.push(lines.join('\n'));
       quoted.push(literal);
     }
@@ -61,6 +68,8 @@ export function plainLine(raw, { shell = 'bash' } = {}) {
   const dropped = () => stack.some((c) => c.kind === 'sub');
   const put = (text) => { if (!dropped()) out += text; };
   let wordStart = true;
+  /** Does a command start here? Only blanks since the start of the line or the last separator. */
+  const commandStarts = () => /(?:^|[;\n|]|&&)[ \t]*$/.test(out.slice(-200));
   for (let i = 0; i < s.length; i += 1) {
     const ch = s[i];
     const here = stack[stack.length - 1];
@@ -104,7 +113,7 @@ export function plainLine(raw, { shell = 'bash' } = {}) {
       if (s[i + 2] === '<') { put('<<<'); i += 2; wordStart = true; continue; }
       const m = DELIMITER.exec(s.slice(i, i + 140));
       if (!m || !ENDS_WORD.has(s[i + m[0].length])) { problem('a here-document'); break; }
-      waiting.push({ word: m[2] ?? m[3] ?? m[4] ?? m[5], dash: m[1] === '-', literal: m[5] === undefined });
+      waiting.push({ word: m[2] ?? m[3] ?? m[4] ?? m[5], dash: m[1] === '-', literal: m[5] === undefined, lost: dropped() });
       put('<<EOF');
       i += m[0].length - 1;
       wordStart = false;
@@ -119,9 +128,20 @@ export function plainLine(raw, { shell = 'bash' } = {}) {
       continue;
     }
     if (ch === '(' || ch === ')') {
-      if (here.kind !== 'sub') { problem('a subshell or a function'); break; }
+      if (here.kind !== 'sub') {
+        if (!posix || ch === ')' || s[i + 1] === '(' || !commandStarts()) { problem('a subshell or a function'); break; }
+        put(`${GROUP}${groups.length} `);
+        stack.push({ kind: 'sub', depth: 1, from: i + 1, group: true });
+        wordStart = true;
+        continue;
+      }
       here.depth += ch === '(' ? 1 : -1;
-      if (here.depth === 0) { stack.pop(); if (!dropped()) inner.push(s.slice(here.from, i)); wordStart = false; } else wordStart = true;
+      if (here.depth === 0) {
+        stack.pop();
+        if (!dropped()) (here.group ? groups : inner).push(s.slice(here.from, i));
+        if (here.group && !/^[ \t]*(?:$|[;\n|&)]|\d?[<>])/.test(s.slice(i + 1, i + 200))) { problem('a subshell or a function'); break; }
+        wordStart = here.group === true;
+      } else wordStart = true;
       continue;
     }
     put(ch);
@@ -130,5 +150,5 @@ export function plainLine(raw, { shell = 'bash' } = {}) {
   }
   if (!hazard && stack.length > 1) problem(stack.some((c) => c.kind === 'sub') ? 'a substitution that never ends' : 'a quote that never ends');
   if (waiting.length) problem('a here-document that never ends');
-  return { text: hazard ? s : out, bodies, quoted, inner, hazard };
+  return { text: hazard ? s : out, bodies, quoted, inner, groups, hazard };
 }

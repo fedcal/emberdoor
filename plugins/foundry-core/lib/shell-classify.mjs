@@ -91,8 +91,10 @@ export function unwrap(name, args, data) {
   if (toolName(tokens[0] ?? '') === 'yarn' && tokens[1] === 'workspace' && tokens.length > 3) tokens = [tokens[0], ...tokens.slice(3)];
   for (let depth = 0; depth < 3; depth += 1) {
     // `yarn test` is a command of its own; `yarn jest` runs jest.
-    if (depth === 0 && data.patterns.some((p) => matches(p, toolName(tokens[0] ?? ''), withoutValued(toolName(tokens[0] ?? ''), tokens.slice(1), data)))) break;
-    const w = data.wrappers.find((wr) => wr.every((t, i) => (i === 0 ? toolName(tokens[0] ?? '') === t : t === '<arg>' ? tokens[i] !== undefined && !isOptionToken(tokens[i]) : (tokens[i] ?? '').toLowerCase() === t)));
+    const tool = toolName(tokens[0] ?? ''); // once: a word can be 200,000 characters long
+    const own = depth === 0 ? withoutValued(tool, tokens.slice(1), data) : [];
+    if (depth === 0 && data.patterns.some((p) => matches(p, tool, own))) break;
+    const w = data.wrappers.find((wr) => wr.every((t, i) => (i === 0 ? tool === t : t === '<arg>' ? tokens[i] !== undefined && !isOptionToken(tokens[i]) : (tokens[i] ?? '').toLowerCase() === t)));
     if (!w) break;
     tokens = tokens.slice(w.length);
     // A wrapper's own options come before the command it runs: `npx --yes jest`, `npm exec -- jest`.

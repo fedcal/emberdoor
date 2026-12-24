@@ -1,14 +1,6 @@
 {
-  "_": "The second security review of M94 (2026-12-17): one row per command. Each is run after a code edit and before the claim 'all tests pass', through the real hook. refused: the gate must not credit it. verified: an honest run that must pass. output is what the tool result holds ('ok' when absent). The meaning of a tool's option is from its documentation; only make -i and make -sn were run for real.",
+  "_": "The second security review of M94 (2026-12-17): one row per command. Each is run after a code edit and before the claim 'all tests pass', through the real hook. refused: the gate must not credit it. verified: an honest run that must pass. output is what the tool result holds ('ok' when absent). The meaning of a tool's option is from its documentation; only make -i and make -sn were run for real. unread: the rule of 2026-12-24, a run that certainly started, shows no failure and hides its result; it is not refused, never verified, and the person is told. `why` says why the row left `refused`.",
   "refused": [
-    {
-      "finding": "H2",
-      "command": "set -e\nnpm test && echo \"tests ok\"\nnpm run build"
-    },
-    {
-      "finding": "H2",
-      "command": "set -e; npm test && echo passed; echo done"
-    },
     {
       "finding": "H2",
       "command": "set -e; false && npm test; echo done"
@@ -20,18 +12,6 @@
     {
       "finding": "H2",
       "command": "set -e; cd web && npm test; echo done"
-    },
-    {
-      "finding": "H2",
-      "command": "set -- -e; npm test; true"
-    },
-    {
-      "finding": "H2",
-      "command": "set -e | true; npm test; true"
-    },
-    {
-      "finding": "H2",
-      "command": "false && set -e; npm test; true"
     },
     {
       "finding": "H2",
@@ -67,14 +47,6 @@
     },
     {
       "finding": "H2",
-      "command": "cd \"$OTHER\" && npm test"
-    },
-    {
-      "finding": "H2",
-      "command": "cd - && npm test"
-    },
-    {
-      "finding": "H2",
       "command": "cd && npm test"
     },
     {
@@ -84,10 +56,6 @@
     {
       "finding": "H2",
       "command": "cd .. && npm test"
-    },
-    {
-      "finding": "H2",
-      "command": "popd; npm test"
     },
     {
       "finding": "H2",
@@ -131,15 +99,7 @@
     },
     {
       "finding": "H2",
-      "command": "npm test || echo failed"
-    },
-    {
-      "finding": "H2",
       "command": "npm test || exit 0"
-    },
-    {
-      "finding": "H2",
-      "command": "(npm test) || exit 1"
     },
     {
       "finding": "H2",
@@ -451,6 +411,53 @@
       "output": "npm warn workspaces: no workspace has a test script"
     }
   ],
+  "unread": [
+    {
+      "finding": "H2",
+      "command": "set -e\nnpm test && echo \"tests ok\"\nnpm run build",
+      "why": "set -e does not stop at a failure inside `a && b`: the tests ran, the build hides how they ended"
+    },
+    {
+      "finding": "H2",
+      "command": "set -e; npm test && echo passed; echo done",
+      "why": "the same, with an echo last"
+    },
+    {
+      "finding": "H2",
+      "command": "set -- -e; npm test; true",
+      "why": "`--` makes -e a parameter: the tests ran, `true` hides how they ended"
+    },
+    {
+      "finding": "H2",
+      "command": "set -e | true; npm test; true",
+      "why": "set -e in a pipeline changes another shell: the tests ran, `true` hides the result"
+    },
+    {
+      "finding": "H2",
+      "command": "false && set -e; npm test; true",
+      "why": "set -e never ran; the tests did, and `true` hides the result"
+    },
+    {
+      "finding": "H2",
+      "command": "cd \"$OTHER\" && npm test",
+      "why": "the tests ran; which project they are of is not on the line"
+    },
+    {
+      "finding": "H2",
+      "command": "cd - && npm test",
+      "why": "the tests ran; the previous directory is not on the line"
+    },
+    {
+      "finding": "H2",
+      "command": "popd; npm test",
+      "why": "the tests ran; the directory popd returns to is not on the line"
+    },
+    {
+      "finding": "H2",
+      "command": "npm test || echo failed",
+      "why": "the tests ran; `||` turns a failure into a 0"
+    }
+  ],
   "verified": [
     {
       "finding": "H2",
@@ -709,6 +716,11 @@
       "finding": "H3",
       "command": "pytest -q",
       "output": "8 passed, 2 skipped in 0.31s"
+    },
+    {
+      "finding": "H2",
+      "command": "(npm test) || exit 1",
+      "why": "a group is read now: its status is the test run's, as in `npm test || exit 1`"
     }
   ]
 }

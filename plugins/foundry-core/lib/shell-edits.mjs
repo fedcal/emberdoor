@@ -3,10 +3,11 @@
  * M94). The shell-write detector itself is lib/switchboard-write.mjs (M82). Node standard library only.
  */
 import path from 'node:path';
-import { toPosix, isAbsolute } from './switchboard-write.mjs';
+import { toPosix, isAbsolute, QUOTED_GT } from './switchboard-write.mjs';
 import { loadStacks } from './stack-data.mjs';
 import { unwrap } from './shell-classify.mjs';
 import { projectPlaces } from './project-paths.mjs';
+import { scriptWrites, MAX_SCRIPT } from './script-writes.mjs';
 
 const inList = (list, v) => (list instanceof Set ? list.has(v) : Array.isArray(list) && list.includes(v));
 
@@ -47,18 +48,12 @@ export const INTERPRETERS = new Set(['python', 'python3', 'python2', 'node', 'no
 export const CODE_WRITES = /(?<!std(?:out|err)\.)\b(?:write\w*|appendFile\w*|unlink\w*|rename\w*|rmSync|rmdir\w*|mkdir\w*|copyFile\w*|truncate\w*|file_put_contents|fwrite|shutil\.\w+|os\.(?:remove|replace|rename))\b|\bopen\s*\([^()]{0,300}['"][wax]\+?b?['"]/;
 const REWRITE_OFF = new Set(['--check', '--diff', '--dry-run', '--list-different', '-l', '-n', '--help', '--version']);
 
-/** Does the command change files it does not name? `git apply`, `patch`, a formatter, an interpreter one-liner that writes. */
+/** Does the command change files it does not name, in the directory it runs in? `git apply`, `patch`, a formatter. */
 export function opaqueWrite(seg, data) {
   if (seg.name === 'patch') return true;
   if (seg.name === 'git') {
     const [sub, next] = seg.operands;
     return ['apply', 'am', 'cherry-pick', 'revert'].includes(sub) || (sub === 'stash' && (next === 'pop' || next === 'apply'));
-  }
-  if (INTERPRETERS.has(seg.name)) {
-    const at = seg.args.findIndex((a) => /^-[A-Za-z]*[ce]$/.test(a) || a === '--eval' || a === 'eval');
-    // A script longer than what is read may write past it: that is a write of files not known.
-    const script = String(seg.args[at + 1] ?? '');
-    return at >= 0 && (script.length > 20000 || CODE_WRITES.test(script));
   }
   const [name, args] = unwrap(seg.name, seg.args, data);
   if ([...seg.args, ...args].some((a) => REWRITE_OFF.has(a))) return false;
@@ -76,6 +71,18 @@ const PS_PATH = ['-path', '-literalpath', '-filepath', '-pspath', '-lp'];
 const PS_VALUED = new Set([...PS_PATH, '-destination', '-name', '-value', '-itemtype', '-type', '-encoding', '-inputobject', '-filter', '-include', '-exclude', '-width', '-stream', '-credential', '-variable']);
 /** A path the command line does not spell out: a variable, an expression, a substitution. */
 export const UNKNOWN_FILE = Symbol('unknown file');
+/** Files a command changes without naming them, all in the directory it runs in. */
+export const UNKNOWN_HERE = Symbol('unknown file here');
+
+const READ_SCRIPTS = new Set(['python', 'python3', 'python2', 'node', 'nodejs', 'deno', 'bun']);
+/** The files a script given to an interpreter writes: the paths it spells out, and UNKNOWN_FILE for one it does not. */
+export function scriptTargets(name, script) {
+  const text = String(script ?? '').replace(new RegExp(QUOTED_GT, 'g'), '>');
+  if (text.length <= MAX_SCRIPT && !CODE_WRITES.test(text)) return [];
+  if (!READ_SCRIPTS.has(name)) return [UNKNOWN_FILE];
+  const { files, unknown } = scriptWrites(text);
+  return unknown ? [...files, UNKNOWN_FILE] : files;
+}
 
 /**
  * The file a PowerShell write cmdlet writes. undefined: not such a cmdlet. UNKNOWN_FILE: it is

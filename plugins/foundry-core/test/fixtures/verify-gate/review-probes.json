@@ -43,7 +43,9 @@
   },
   {
    "finding": "H2",
-   "command": "echo $(npm test)"
+   "command": "echo $(npm test)",
+   "then": "unread",
+   "why": "the tests ran in a substitution; echo hides how they ended"
   },
   {
    "finding": "H2",
@@ -67,15 +69,21 @@
   },
   {
    "finding": "H2",
-   "command": "set -e; set +e; npm test; true"
+   "command": "set -e; set +e; npm test; true",
+   "then": "unread",
+   "why": "the tests ran; `true` hides the result"
   },
   {
    "finding": "H2",
-   "command": "set -e; (npm test; true)"
+   "command": "set -e; (npm test; true)",
+   "then": "verified",
+   "why": "a subshell inherits set -e, so a failing test run ends the line with an error (checked in bash and zsh)"
   },
   {
    "finding": "H2",
-   "command": "set -o pipefail; set +o pipefail; npm test | cat"
+   "command": "set -o pipefail; set +o pipefail; npm test | cat",
+   "then": "unread",
+   "why": "the tests ran; cat hides the result"
   },
   {
    "finding": "H2",

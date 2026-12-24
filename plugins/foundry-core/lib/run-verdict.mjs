@@ -1,9 +1,10 @@
 /**
- * What the verification runs of a turn say together (ROADMAP M94, review of 2026-12-24, B1): the
+ * What the verification runs of a turn say together (ROADMAP M94, reviews of 2026-12-24): the
  * latest conclusive run decides, and a narrower pass never clears a wider failure. "`npm test`
  * passed, then exited 1" is not verified, and neither is one file that passes beside a full suite
  * that fails. Pure functions. Node standard library only.
  */
+import { loadStacks } from './stack-data.mjs';
 
 /** The run ended well: its exit code says so, or its runner's own summary where a pipe hid the code. */
 export const passed = (r) => !r.masked && (r.exitCode === 0 || r.provedBy === 'output');
@@ -12,13 +13,28 @@ export const failed = (r) => r.failedOutput === true || (Number.isInteger(r.exit
 
 const FILTER = /^(?:-k|-t|-g|-run|--run|--grep|--filter|--tests|--testNamePattern|--testPathPattern|--test-name-pattern|--only|--spec|--include)(?:=|$)|^-Dtest=|^-run=|::/;
 /** Options whose value is a path that selects no test. */
-const TAKES_PATH = /^(?:--(?:config|configfile|prefix|cwd|dir|directory|rootdir|manifest-path|project|import|require|loader|reporter|output|junitxml|cov|cov-report|test-reporter|test-reporter-destination|env-file)|-c|-C|-f|-r|-p|-o)$/;
+const TAKES_PATH = /^(?:--(?:config|configfile|prefix|cwd|dir|directory|rootdir|manifest-path|import|require|loader|reporter|output|junitxml|cov|cov-report|test-reporter|test-reporter-destination|env-file)|-c|-C|-f|-r|-o)$/;
 const REDIRECT = /^(?:\d*|&)[<>]/;
-const PLACE = /[\\/*]|\.[A-Za-z]{1,5}$/;
 const EVERYTHING = /^\.\/?(?:\.\.\.)?$/;
+const MAX_TEXT = 4096;
+const MAX_STARS = 32;
 
-/** What a test command selects: `places` (files, directories, globs) and whether a filter picks tests by name. */
-function selection(command) {
+let own = null;
+/** The words that belong to the tools themselves (`run`, `test`, `exec`): they select nothing. */
+function toolWords() {
+  if (!own) {
+    const data = loadStacks();
+    own = new Set([...data.patterns.flatMap((p) => [p.name, ...p.rest]), ...data.wrappers.flat(), 'run', 'exec', 'test', 't', 'tst']);
+  }
+  return own;
+}
+
+/**
+ * What a test command selects: `places` (files, directories, globs, packages) and whether a filter
+ * picks tests by name. A word the tools do not know as their own narrows the run (`npm test --
+ * parser`, `-w web`), so it is a place too. `dir`: the directory it ran in, inside the project.
+ */
+function selection(command, dir = '') {
   const words = String(command).split(/\s+/);
   const tool = words[0].split('/').at(-1);
   const places = [];
@@ -29,27 +45,49 @@ function selection(command) {
     if (w === '-m' && /^python/.test(tool)) { i += 1; continue; } // `python -m pytest` names a module, not a marker
     if (TAKES_PATH.test(w)) { i += 1; continue; }
     if (FILTER.test(w) || w === '-m' || (w === '--test' && tool === 'cargo')) filtered = true;
-    if (!w.startsWith('-') && PLACE.test(w.split('::')[0]) && !EVERYTHING.test(w)) places.push(w.split('::')[0].replace(/^\.\//, '').replace(/\/(?:\.\.\.)?$/, ''));
+    if (w === '' || w.startsWith('-') || EVERYTHING.test(w) || toolWords().has(w) || /^\d+$/.test(w)) continue;
+    places.push(w.split('::')[0].replace(/^\.\//, '').replace(/\/(?:\.\.\.)?$/, ''));
   }
-  return { places, filtered };
+  const at = dir ? `${dir.replace(/\/$/, '')}/` : '';
+  return { places: places.length ? places.map((p) => at + p) : dir ? [dir.replace(/\/$/, '')] : [], filtered };
 }
 
-const globbed = (glob) => new RegExp(`^${glob.split(/(\*{1,2}\/?)/).map((s) => (s === '**/' ? '(?:[^/]+/)*' : s.startsWith('**') ? '.*' : s.startsWith('*') ? `[^/]*${s.slice(1)}` : s.replace(/[.+?^${}()|[\]\\]/g, '\\$&'))).join('')}$`);
-// More wildcards than a real glob has are not matched: the cost stays bounded, and the failure stands.
-const covers = (wide, place) => wide === place || (wide.includes('*') ? wide.split('*').length <= 6 && globbed(wide.replace(/\*{3,}/g, '**')).test(place) : place.startsWith(`${wide}/`));
-
-/** Does a pass of `later` say that what `earlier` ran is now well? Only the same command, or one that ran all of it, does. */
-export function clears(later, earlier) {
-  if (later === earlier) return true;
-  const wide = selection(later);
-  if (wide.filtered) return false;
-  if (!wide.places.length) return true;
-  const { places } = selection(earlier);
-  return places.length > 0 && places.every((p) => wide.places.some((w) => covers(w, p)));
+/** Does a glob match the whole text? `**` crosses directories. One pass over the text per piece of the glob: no backtracking. */
+function globMatch(glob, text) {
+  const pieces = glob.split(/(\*\*\/|\*{2,}|\*)/).filter(Boolean);
+  if (pieces.length > 2 * MAX_STARS || text.length > MAX_TEXT) return false; // more than a real glob has: the failure stands
+  let at = new Set([0]);
+  for (const piece of pieces) {
+    const next = new Set();
+    if (!piece.startsWith('*')) { for (const i of at) if (text.startsWith(piece, i)) next.add(i + piece.length); }
+    else if (at.size) {
+      let open = false;
+      for (let i = 0; i <= text.length; i += 1) {
+        if (at.has(i)) { open = true; next.add(i); }
+        else if (piece === '**/' ? open && text[i - 1] === '/' : open) next.add(i);
+        if (piece === '*' && text[i] === '/') open = false;
+      }
+    }
+    at = next;
+  }
+  return at.has(text.length);
 }
+const covers = (wide, place) => wide === place || (wide.includes('*') ? globMatch(wide, place) : place.startsWith(`${wide}/`));
+
+/** Do these passes together say that what `earlier` ran is now well? The same command does, one that ran all of it, or several that ran each part. */
+function cleared(earlier, laters) {
+  if (laters.some((r) => r.command === earlier.command && (r.dir ?? '') === (earlier.dir ?? ''))) return true;
+  const wide = laters.map((r) => selection(r.command, r.dir ?? '')).filter((s) => !s.filtered);
+  if (wide.some((s) => !s.places.length)) return true;
+  const { places } = selection(earlier.command, earlier.dir ?? '');
+  return places.length > 0 && places.every((p) => wide.some((s) => s.places.some((w) => covers(w, p))));
+}
+
+/** Does a pass of `later` say that what `earlier` ran is now well? */
+export const clears = (later, earlier) => cleared({ command: earlier }, [{ command: later }]);
 
 /** The failure no later pass cleared, among the runs of the given kinds; null when there is none. */
 export function standingFailure(runs, kinds) {
   const mine = runs.filter((r) => kinds.includes(r.kind) && r.startedAfterLastEdit);
-  return mine.findLast((r, i) => failed(r) && !mine.slice(i + 1).some((p) => passed(p) && p.kind === r.kind && clears(p.command, r.command))) ?? null;
+  return mine.findLast((r, i) => failed(r) && !cleared(r, mine.slice(i + 1).filter((p) => passed(p) && p.kind === r.kind))) ?? null;
 }

@@ -65,12 +65,25 @@ describe('B2: an honest report ends the turn', () => {
       assert.equal(r.state, 'not-verified');
     });
   }
-  const CLAIMS = [
+  test('still refused: a claim that tests pass, beside a run that failed', () => {
+    assert.equal(turn('All tests pass. Should an empty field be null?', failed('npm test')).refused, true);
+  });
+  // The rule of 2026-12-24: with only the edit to claim, no wording is parsed. Beside a run that failed
+  // the stop goes through and the warning names the run; with no run at all the stop is refused.
+  const UNPARSED = [
     NEUTRAL, 'I fixed the failing tests.', 'No tests fail any more.', 'Tests no longer fail.', '0 tests fail.', 'Nessun test fallisce.',
     'I updated the module. Should I also update the docs?', 'Ho aggiornato il modulo. Vuoi che faccia anche il commit?', 'If a test fails, tell me.',
-    'All tests pass. Should an empty field be null?', 'Step 3 of 3: the writer is in place.',
+    'Step 3 of 3: the writer is in place.',
   ];
-  for (const message of CLAIMS) test(`still refused: ${message}`, () => assert.equal(turn(message, failed('npm test')).refused, true));
+  for (const message of UNPARSED) {
+    test(`the failure is said to the person, whatever the message says: ${message}`, () => {
+      const r = turn(message, failed('npm test'));
+      assert.equal(r.refused, false);
+      assert.equal(r.state, 'not-verified');
+      assert.match(r.warning ?? '', /`npm test` exited 1/);
+      assert.equal(turn(message).refused, true, 'and with no run it is refused');
+    });
+  }
 });
 
 describe('B3: the summary of the runner stands in for an exit code that a pipe hides', () => {
@@ -90,14 +103,28 @@ describe('B3: the summary of the runner stands in for an exit code that a pipe h
       assert.ok(r.receipt.limitations.some((l) => /summary/.test(l)));
     });
   }
+  // Each of these left HIDDEN on its own (the rule of 2026-12-24): the run started, shows no failure, and its result cannot be told.
+  const UNREAD = [
+    ['npm test 2>&1 | tail -20', 'ok', 'no summary'], ['npm test 2>&1 | tail -20', SILENT, 'no output'],
+    ['node --test | grep "^ℹ pass"', 'ℹ pass 3', 'the count of failures is filtered out'], ['node --test | head -3', 'ℹ tests 3\nℹ pass 3', 'the count of failures is cut off'],
+    ['npm test 2>&1 | sed s/1/0/', GREEN, 'the filter rewrites'], ['cat old.log; npm test | tail -1', GREEN, 'a file may be what printed it'],
+    ['npm test | tail -1; cat old.log', GREEN, 'a file may be what printed it'], ['npm test | tail -1; echo "ℹ pass 3"', GREEN, 'an echo may be what printed it'],
+    ['npm test | tail -9; npm run test:e2e | tail -9', GREEN, 'two runs, one summary'],
+  ];
+  for (const [line, output, reason] of UNREAD) {
+    test(`not verified, and said: ${line} => ${output.slice(-30).replace(/\n/g, ' ')} (${reason})`, () => {
+      const r = verdictOn(line, output);
+      assert.equal(r.refused, false);
+      assert.equal(r.state, 'not-verified');
+      assert.match(r.warning ?? '', /not verified.*`(?:npm|node)/);
+    });
+  }
   const HIDDEN = [
-    ['npm test 2>&1 | tail -20', 'ok'], ['npm test 2>&1 | tail -20', SILENT], ['npm test 2>&1 | tail -20', RED],
+    ['npm test 2>&1 | tail -20', RED],
     ['npm test 2>&1 | tail -20', `${GREEN}\nnpm error Lifecycle script \`test\` failed`],
     ['npx jest 2>&1 | tail -5', 'Test Suites: 1 failed, 1 passed, 2 total\nTests:       5 passed, 5 total'],
     ['pytest -q | tail -3', '5 passed, 1 error in 0.12s'], ['node --test | tail -8', GREEN.replace('cancelled 0', 'cancelled 1')],
-    ['node --test | grep "^ℹ pass"', 'ℹ pass 3'], ['node --test | head -3', 'ℹ tests 3\nℹ pass 3'], ['npm test 2>&1 | sed s/1/0/', GREEN],
-    ['cat old.log; npm test | tail -1', GREEN], ['npm test | tail -1; cat old.log', GREEN], ['npm test | tail -1; echo "ℹ pass 3"', GREEN],
-    ['npm test | tail -9; npm run test:e2e | tail -9', GREEN], ['npm test &', GREEN], ['for i in 1; do npm test; done | tail', GREEN],
+    ['npm test &', GREEN], ['for i in 1; do npm test; done | tail', GREEN],
     ['npm run build 2>&1 | tail -20', GREEN], ['npm test -- --help | tail', GREEN],
   ];
   for (const [line, output] of HIDDEN) test(`still refused: ${line} => ${output.slice(-50).replace(/\n/g, ' ')}`, () => assert.equal(verdictOn(line, output).refused, true));

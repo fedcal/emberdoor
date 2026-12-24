@@ -23,7 +23,8 @@ import fs from 'node:fs';
 import { createHash } from 'node:crypto';
 import { commandEvents, ignoredTarget, failedTestIds } from './stacks.mjs';
 import { outputVerdict, NO_OUTPUT } from './run-output.mjs';
-import { hiddenVerdict } from './hidden-exit.mjs';
+import { hiddenVerdict, showsFailure } from './hidden-exit.mjs';
+import { hasStarted } from './shell-flow.mjs';
 import { projectPlaces } from './project-paths.mjs';
 
 // Small on purpose: a claim that the window already backs is decided from it alone, and anything
@@ -110,6 +111,9 @@ function outcome(result, structured, input) {
   if (!unproved && CUT_SHORT.test(output)) unproved = 'interrupted';
   return unproved ? { ran: true, exitCode: null, output, unproved } : { ran: false, exitCode: null, output, unproved: null };
 }
+
+/** Reasons of the line under which the command still ran, so how the call ended is the better reason. */
+const CAN_RUN = new Set(['list', 'construct', 'unplaced']);
 
 /** Hook feedback of this gate, written by the runtime (not by the agent) when it refused a stop. */
 const OWN_REFUSAL = /^Stop hook feedback:[\s\S]{0,400}?Foundry gate `verify-before-claiming`/;
@@ -217,15 +221,20 @@ export function turnEvents(lines, { data, profiles = null, checks = null, root =
     for (const part of parts) {
       if (part.type === 'write') { events.push({ type: 'edit', tool: call.name, file: part.file === null ? null : fileName(part.file), at, ...(part.soft ? { soft: true } : {}) }); continue; }
       // The exit code of the line is not the test run's, but the summary its runner printed is (review of 2026-12-24, B3).
-      const hidden = part.shown && end.exitCode === 0 && !end.unproved ? hiddenVerdict(part, end.output, data) : null;
+      const ended = end.ran === true && !end.unproved;
+      const hidden = part.shown && part.maskedBy === 'list' && ended ? hiddenVerdict(part, end.output, end.exitCode, data) : null;
       const verdict = hidden ? { tests: hidden.tests, problem: null } : part.masked || end.exitCode !== 0 ? { tests: null, problem: null } : outputVerdict(part, end.output, data);
-      const unproved = hidden?.verdict === 'passed' ? null : part.masked ? part.maskedBy : end.unproved ?? (verdict.problem ? 'contradicted' : null);
+      // How the call ended speaks before how the line hides it: a run in the background has no result yet, filter or not.
+      const byLine = part.masked && !(end.unproved && CAN_RUN.has(part.maskedBy)) ? part.maskedBy : null;
+      const unproved = hidden?.verdict === 'passed' ? null : byLine ?? end.unproved ?? (verdict.problem ? 'contradicted' : null);
       events.push({
         type: 'run', kind: part.kind, runner: part.runner, command: part.command, masked: unproved !== null, maskedBy: unproved, at,
         exitCode: part.masked || end.unproved || verdict.unknown ? null : end.exitCode,
         contradiction: verdict.problem,
         ...(hidden?.verdict === 'passed' ? { provedBy: 'output' } : {}),
-        ...(hidden?.verdict === 'failed' || verdict.counts?.failed > 0 ? { failedOutput: true } : {}),
+        ...(hidden?.verdict === 'failed' || verdict.counts?.failed > 0 || unproved === 'failure' ? { failedOutput: true } : {}),
+        ...(part.masked && ended ? { started: hidden?.seen === true || hasStarted(part.started, end.exitCode), showsFailure: showsFailure(end.output, part.endsInMatch && end.exitCode === 1 ? 0 : end.exitCode, data) } : {}),
+        dir: part.dir ?? '',
         env: part.env ?? [],
         tests: part.runner ? verdict.tests ?? null : null,
         failed: failedTestIds(part.runner, end.output, data),

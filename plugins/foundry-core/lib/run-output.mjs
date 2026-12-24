@@ -55,6 +55,25 @@ export function parseTestCounts(runner, output, data = loadStacks()) {
   return spec ? countsOf(spec, output) : null;
 }
 
+/**
+ * Every line of a summary of a runner the data knows, in output order: where it ends, and how many
+ * failures it counts (null when the line does not say).
+ */
+export function summaries(output, data = loadStacks()) {
+  const text = tailOf(output);
+  const found = [];
+  for (const spec of Object.values(data.runnerPatterns)) {
+    const add_ = (re, count) => { for (const m of each(re, text)) found.push({ end: m.index + m[0].length, failed: count(m) }); };
+    add_(spec.summary, (m) => add(Number(m.groups?.failed ?? 0), Number(m.groups?.errors ?? 0)));
+    add_(spec.failed, (m) => Number(m[1]));
+    for (const re of [spec.passed, spec.skipped, spec.ran]) add_(re, () => null);
+  }
+  return found.sort((a, b) => a.end - b.end);
+}
+
+/** Does this text hold a line that would be read as a runner's summary? */
+export const summaryIn = (text, data = loadStacks()) => summaries(text, data).length > 0;
+
 /** The ids of the tests a known runner reported as failed, in output order, without repeats. */
 export function failedTestIds(runner, output, data = loadStacks()) {
   const spec = runner ? data.runnerPatterns[runner] : null;

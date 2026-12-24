@@ -85,8 +85,11 @@ if (result.outcome === 'degraded') {
   emit({ systemMessage: `Foundry gate \`${GATE}\`: this turn ends as complete, and nothing could verify it — ${result.note}. Declare the command under "verify": { "profiles": { "test": ["<command>"] } } in .foundry/config.json (see \`foundry doctor\`: verify profile).` });
 }
 if (result.outcome === 'not-verified') {
+  // Not refused, and not passed over in silence: the person reads which run and what is missing.
+  // Where a SubagentStop message is shown is not documented; hooks/receipt-relay.mjs tells the parent.
+  if (result.unmeasuredRun) recordMetric(root, { kind: 'gate_could_not_measure', gate: GATE, note: 'a check started after the last edit and its result could not be read' });
   recordMetric(root, { kind: 'gate_not_verified', gate: GATE, ...(event === 'SubagentStop' ? { agent: input.agent_type } : {}) });
-  noOpinion();
+  emit({ systemMessage: `Foundry gate \`${GATE}\`: this ${event === 'SubagentStop' ? 'subagent' : 'turn'} ended and its work is not verified — ${result.note}. The stop was not refused; do not take the work as checked.` });
 }
 if (result.outcome === 'released') {
   recordMetric(root, { kind: 'gate_blocks_exhausted', gate: GATE, ...(event === 'SubagentStop' ? { agent: input.agent_type } : {}) });

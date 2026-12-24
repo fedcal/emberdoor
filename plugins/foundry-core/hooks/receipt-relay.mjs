@@ -74,7 +74,7 @@ if (!derived) {
   const pending = readReceipts(root, input.session_id).filter((r) => genuine(r) && !['verified', 'accepted'].includes(r.receipt.state) && (isOwn(r) || !marked(r.file)));
   pending.sort((a, b) => Number(isOwn(b)) - Number(isOwn(a)));
   for (const { receipt, slot, file } of pending.slice(0, 5)) {
-    const what = receipt.state === 'blocked' ? receipt.reason : 'it stopped without running a verification command after its last edit';
+    const what = receipt.state === 'blocked' ? receipt.reason : receipt.limitations.at(-1);
     lines.push(`> ${clean(receipt.agent ?? 'subagent', 80)} (${clean(file === own ? returned : slot, 80)}${file === own ? ', the agent that just returned' : ''}): ${clean(receipt.state, 20)} — ${clean(what)}`);
     told.push(file);
   }

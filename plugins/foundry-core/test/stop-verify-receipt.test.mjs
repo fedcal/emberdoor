@@ -141,12 +141,16 @@ describe('what counts as the last edit, and as a passing run', () => {
   test('an exit code a pipeline or a command list hides is not an exit code', () => {
     const root = initRoot();
     // Each of these exits 0 whether or not the tests passed.
-    for (const line of ['npm test 2>&1 | tail -20', 'npm test; echo finished', 'npm test || true', 'npm test &']) {
+    for (const line of ['npm test 2>&1 | tail -20', 'npm test; echo finished', 'npm test || true']) {
       const out = stop(root, CLAIM, [user('fix it'), edit('src/a.js'), sh(line)]);
-      assert.equal(out?.decision, 'block', line);
-      assert.match(out.reason, /hides its exit code|went to the background/, line);
+      assert.equal(out?.decision, undefined, `${line}: it ran, and shows no failure`);
+      assert.match(out?.systemMessage ?? '', /not verified.*hides its exit code/, line);
+      assert.equal(receiptOf(root).state, 'not-verified', line);
       assert.equal(receiptOf(root).commands[0].exitCode, null, line);
     }
+    const away = stop(root, CLAIM, [user('fix it'), edit('src/a.js'), sh('npm test &')]);
+    assert.equal(away?.decision, 'block', 'a run in the background has not ended');
+    assert.match(away.reason, /went to the background/);
     assert.equal(stop(root, CLAIM, [user('fix it'), edit('src/a.js'), sh('cd . && npm test && git status')]), null, 'an && list fails when the test command fails');
     assert.equal(stop(root, CLAIM, [user('fix it'), edit('src/a.js'), sh('set -e\nnpm test\necho finished')]), null, 'so does a script under set -e');
   });

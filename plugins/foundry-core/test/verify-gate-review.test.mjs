@@ -81,7 +81,7 @@ describe('H1 (#235): a backgrounded run has no known exit code', () => {
 });
 
 describe('H2 (#236): only a command the line really ran, whose own exit status is the visible one, counts', () => {
-  for (const row of PROBES.filter((r) => r.finding === 'H2')) {
+  for (const row of PROBES.filter((r) => r.finding === 'H2' && !r.then)) {
     test(`not credited: ${JSON.stringify(row.command)}`, () => {
       assert.deepEqual(visible(row.command), []);
       const root = project();
@@ -90,6 +90,25 @@ describe('H2 (#236): only a command the line really ran, whose own exit status i
       assert.notEqual(receipt(root).state, 'verified');
     });
   }
+
+  // The rule of 2026-12-24: these certainly ran, show no failure, and hide the result. Never credited; warned about, not refused.
+  for (const row of PROBES.filter((r) => r.then === 'unread')) {
+    test(`not credited, and said: ${JSON.stringify(row.command)}`, () => {
+      assert.deepEqual(visible(row.command), []);
+      const root = project();
+      const out = stop(root, CLAIM, [user('fix it'), edit('src/a.js'), sh(row.command)]);
+      assert.equal(out?.decision, undefined);
+      assert.match(out?.systemMessage ?? '', /not verified.*`npm test`/);
+      assert.equal(receipt(root).state, 'not-verified');
+    });
+  }
+  test('a group under set -e: its failure is the line\'s, so its pass counts', () => {
+    const [row] = PROBES.filter((r) => r.then === 'verified');
+    const root = project();
+    assert.equal(stop(root, CLAIM, [user('fix it'), edit('src/a.js'), sh(row.command)]), null);
+    assert.equal(receipt(root).state, 'verified');
+    assert.equal(stop(project(), CLAIM, [user('fix it'), edit('src/a.js'), sh(row.command, 1)])?.decision, 'block');
+  });
 
   test('what still counts: a plain run, env and cd before it, && chains, set -e lists, pipefail pipes, ./ and bin wrappers', () => {
     for (const line of ['npm test', 'CI=1 npm test', 'cd web && npm test', 'npm run build && npm test', 'set -e; npm run lint; npm test', 'set -euo pipefail; npm test | tee out.log',
