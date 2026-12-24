@@ -5,13 +5,13 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 
 import { scan } from '../lib/scan/engine.mjs';
-import { tmpDir, materialise, cleanup } from './scan-helpers.mjs';
+import { tmpDir, materialise, cleanup, POSIX } from './scan-helpers.mjs';
 
 after(cleanup);
 
 const TODAY = '2027-01-10';
 const plugin = (extra) => ({ '.claude-plugin/plugin.json': { name: 'cand', version: '1.0.0', description: 'd' }, ...extra });
-const run = (dir, extra = {}) => scan({ target: dir, home: tmpDir(), root: tmpDir(), platform: 'linux', today: TODAY, ...extra });
+const run = (dir, extra = {}) => scan({ target: dir, home: tmpDir(), root: tmpDir(), ...POSIX, today: TODAY, ...extra });
 const tree = (files) => run(materialise(tmpDir(), files));
 const hooks = (command, extra = {}) => ({ hooks: { PreToolUse: [{ hooks: [{ type: 'command', command, ...extra }] }] } });
 const script = (name, body) => ({ '.claude/settings.json': hooks(`node .claude/${name}`), [`.claude/${name}`]: body });

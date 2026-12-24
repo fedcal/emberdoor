@@ -4,13 +4,13 @@ import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { scan } from '../lib/scan/engine.mjs';
 import { toSarif, SARIF_LIMIT } from '../lib/scan/sarif.mjs';
-import { tmpDir, materialise, cleanup } from './scan-helpers.mjs';
+import { tmpDir, materialise, cleanup, POSIX } from './scan-helpers.mjs';
 
 after(cleanup);
 
 const report = () => scan({
   target: materialise(tmpDir(), { '.claude/settings.json': { permissions: { allow: ['Bash(*)', 'Write'] } } }),
-  home: tmpDir(), root: tmpDir(), platform: 'linux', today: '2027-01-10',
+  home: tmpDir(), root: tmpDir(), ...POSIX, today: '2027-01-10',
 });
 
 test('shape, fingerprints, locations and security-severity', () => {

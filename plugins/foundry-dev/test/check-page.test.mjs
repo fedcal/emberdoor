@@ -13,7 +13,7 @@ import { PassThrough } from 'node:stream';
 import { fileURLToPath } from 'node:url';
 import { findBrowser, candidates, browserArgs, createClient, launch, NOT_INSTALLED } from '../skills/check-rendered-page/scripts/browser.mjs';
 import { judgeWidth, verdict, clean } from '../skills/check-rendered-page/scripts/judge.mjs';
-import { localFile, measure } from '../skills/check-rendered-page/scripts/page.mjs';
+import { isLocal, localFile, measure, watch } from '../skills/check-rendered-page/scripts/page.mjs';
 import { main, parseArgs, target } from '../skills/check-rendered-page/scripts/check-page.mjs';
 
 const SKILL = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'skills', 'check-rendered-page');
@@ -506,6 +506,23 @@ describe('what cannot be measured is 2', { skip }, () => {
   test('the page cannot read another file of the machine', async () => {
     const r = await look(doc(`<iframe src="file://${write('secret.txt', 'secret').replace(/\\/g, '/')}"></iframe><script>fetch('../secret.txt').then((r) => { if (r.ok) throw new Error('read it'); });</script>`));
     assert.ok(!r.findings.some((f) => /read it/.test(f.detail)));
+  });
+});
+
+describe("the page's own address", () => {
+  const LOOKALIKE = 'https://page.invalid.example.net/a.png';
+  test('is told by its origin, not by how it starts', () => {
+    assert.ok(isLocal('https://page.invalid/a.png'));
+    for (const url of [LOOKALIKE, 'https://page.invalid@example.net/', 'https://page.invalid:8443/', 'http://page.invalid/', 'data:,x', '']) assert.ok(!isLocal(url), url);
+  });
+  test('a host that only starts the same is outside, and is shown whole', () => {
+    let tell;
+    const { events } = watch({ on: (f) => { tell = f; }, send: async () => {} }, 's', { site: { offline: true } });
+    for (const [requestId, url] of [['1', LOOKALIKE], ['2', 'https://page.invalid/b.png']]) {
+      tell({ sessionId: 's', method: 'Network.requestWillBeSent', params: { requestId, request: { url }, type: 'Image', frameId: 'f', loaderId: 'l' } });
+      tell({ sessionId: 's', method: 'Network.loadingFailed', params: { requestId, errorText: 'failed' } });
+    }
+    assert.deepEqual(events.map((e) => [e.kind, e.url]), [['blocked', LOOKALIKE], ['resource', '/b.png']]);
   });
 });
 

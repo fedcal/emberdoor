@@ -49,6 +49,22 @@ function unapplied(ctx, o, files) {
   }
 }
 
+/**
+ * How file permissions are read, or null where the bits mean nothing. The bits come from the disk of
+ * the machine that runs the scan, so naming another platform does not make them readable on Windows.
+ */
+export function permissionReader(o, host = process.platform) {
+  if ((o.platform ?? host) === 'win32') return null;
+  if (o.permissionsOf) return o.permissionsOf;
+  return host === 'win32' ? null : (file) => fs.statSync(file);
+}
+
+/** Said once for the whole scan, not once per script. Called after the ledger, which it must not silence. */
+function sayUnreadPermissions(ctx, layer) {
+  const [ruleId] = ctx.unreadPermissionRules();
+  if (ruleId) ctx.cnm({ layer, path: '.' }, 'file permissions were not checked: on Windows the mode bits do not say who may write or run a file', ruleId);
+}
+
 /** The one machine-wide rule that needs every settings layer to have been read. */
 function judgeDenyCoverage(ctx) {
   const seen = ctx.settingsSeen.filter((s) => s.at.sourceKind === 'active' || s.at.sourceKind === 'project-local');
@@ -75,7 +91,7 @@ export function scan(options) {
     rules: effective.rules,
     home: realOr(o.home),
     root: realOr(o.root),
-    platform: o.platform ?? process.platform,
+    permissionsOf: permissionReader(o),
     uid: o.uid ?? process.getuid?.() ?? null,
     exampleRoots: [...EXAMPLE_ROOTS, ...(config.exampleRoots ?? [])],
   });
@@ -95,6 +111,7 @@ export function scan(options) {
     ctx.cnm({ layer: o.target ? 'project' : o.scope, path: '.' }, `the time limit of ${Math.max(0, timeMs / 1_000)} s ran out; the rest was not judged`);
   }
   const ledger = ctx.ledger.settle(ctx);
+  sayUnreadPermissions(ctx, o.target ? 'project' : o.scope);
   if (!ctx.judged && !ctx.cnmCount()) ctx.cnm({ layer: o.target ? 'project' : o.scope, path: '.' }, 'nothing to scan was found: no agent configuration was read');
   const results = ctx.results();
   const triage = (f) => accepted(f, { suppressions, baseline, today });

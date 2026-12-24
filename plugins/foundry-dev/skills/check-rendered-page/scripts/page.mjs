@@ -20,6 +20,14 @@ const TYPES = {
   '.wasm': 'application/wasm', '.txt': 'text/plain', '.xml': 'application/xml', '.mp4': 'video/mp4', '.webm': 'video/webm',
 };
 
+/** By origin, not by how the text starts: `https://page.invalid.example.net` is another site. */
+export function isLocal(url) {
+  try { return new URL(url).origin === LOCAL_ORIGIN; } catch { return false; }
+}
+
+/** An address as it is shown: a path for the page's own files, whole for everything else. */
+const shown = (url) => (isLocal(url) ? url.replace(LOCAL_ORIGIN, '') : url);
+
 /** The file a request path names inside `root`, or null. Nothing outside the folder, no dot files. */
 export function localFile(root, base, pathname) {
   if (!pathname.startsWith(base)) return null;
@@ -39,7 +47,7 @@ export function localFile(root, base, pathname) {
 
 async function serve(client, sessionId, { root, base }, params) {
   const url = new URL(params.request.url);
-  const file = url.origin === LOCAL_ORIGIN ? localFile(root, base, url.pathname) : null;
+  const file = isLocal(url) ? localFile(root, base, url.pathname) : null;
   const answer = file
     ? { responseCode: 200, responseHeaders: [{ name: 'Content-Type', value: TYPES[path.extname(file).toLowerCase()] ?? 'application/octet-stream' }], body: fs.readFileSync(file).toString('base64') }
     : { responseCode: 404, responseHeaders: [{ name: 'Content-Type', value: 'text/plain' }], body: Buffer.from('not found').toString('base64') };
@@ -55,7 +63,7 @@ const endsElsewhere = ({ type, request, frameId, loaderId }, mainFrame) => type 
 
 /** Record script errors, failed requests and the main document's status, and keep count of what is in flight. */
 export function watch(client, sessionId, { site }) {
-  const outside = (url) => site.offline && !url.startsWith(LOCAL_ORIGIN) && /^(https?|wss?):/i.test(url);
+  const outside = (url) => site.offline && !isLocal(url) && /^(https?|wss?):/i.test(url);
   const events = [];
   const requests = new Map();
   const state = { loaded: false, status: null, main: null, inflight: new Set(), last: Date.now() };
@@ -63,13 +71,13 @@ export function watch(client, sessionId, { site }) {
   const failed = (id, reason) => {
     const request = requests.get(id);
     if (!request || ICON.test(request.url.split('?')[0]) || request.url.startsWith('data:')) return;
-    push({ kind: outside(request.url) ? 'blocked' : 'resource', url: request.url.replace(LOCAL_ORIGIN, ''), type: request.type, reason });
+    push({ kind: outside(request.url) ? 'blocked' : 'resource', url: shown(request.url), type: request.type, reason });
   };
   const on = {
     'Page.loadEventFired': () => { state.loaded = true; },
     'Page.javascriptDialogOpening': () => { client.send('Page.handleJavaScriptDialog', { accept: false }, sessionId).catch(() => {}); },
     'Fetch.requestPaused': (p) => { serve(client, sessionId, site, p).catch(() => {}); },
-    'Runtime.exceptionThrown': ({ exceptionDetails: d }) => push({ kind: 'script', message: d.exception?.description ?? d.exception?.value ?? d.text, where: `${(d.url ?? '').replace(LOCAL_ORIGIN, '')}:${d.lineNumber + 1}` }),
+    'Runtime.exceptionThrown': ({ exceptionDetails: d }) => push({ kind: 'script', message: d.exception?.description ?? d.exception?.value ?? d.text, where: `${shown(d.url ?? '')}:${d.lineNumber + 1}` }),
     'Runtime.consoleAPICalled': (p) => { if (p.type === 'error') push({ kind: 'console', message: p.args.map((a) => a.value ?? a.description ?? '').join(' ') }); },
     'Network.requestWillBeSent': (p) => { requests.set(p.requestId, { url: p.request.url, type: p.type }); state.main ??= p.frameId; if (!endsElsewhere(p, state.main)) { state.inflight.add(p.requestId); state.last = Date.now(); } },
     'Network.loadingFinished': (p) => { state.inflight.delete(p.requestId); state.last = Date.now(); },
@@ -81,7 +89,7 @@ export function watch(client, sessionId, { site }) {
   };
   const stop = client.on((m) => { if (m.sessionId === sessionId) on[m.method]?.(m.params); });
   /** What is still being asked for; a page that asks again and again may have nothing open at this instant. */
-  const waiting = () => [...(state.inflight.size ? state.inflight : [...requests.keys()].slice(-1))].map((id) => requests.get(id).url.replace(LOCAL_ORIGIN, ''));
+  const waiting = () => [...(state.inflight.size ? state.inflight : [...requests.keys()].slice(-1))].map((id) => shown(requests.get(id).url));
   return { events, state, stop, waiting };
 }
 

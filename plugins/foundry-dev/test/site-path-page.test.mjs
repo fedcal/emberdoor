@@ -32,7 +32,7 @@ const run = (cwd, script, ...args) => {
 
 for (const lang of ['en', 'it']) describe(`from the idea to the checked page, ${lang}`, () => {
   const text = fs.readFileSync(path.join(REPO, 'site', 'src', 'content', 'docs', lang, 'tutorials', 'from-idea-to-checked-page.md'), 'utf8').replace(/\r\n/g, '\n');
-  const file = (name) => new RegExp(`\`\`\`\\w+ title="${name.replace(/[./]/g, '\\$&')}"\\n([\\s\\S]*?)\`\`\``).exec(text)[1];
+  const file = (name) => new RegExp(`\`\`\`\\w+ title="${name.replace(/[\\^$.*+?()[\]{}|/]/g, '\\$&')}"\\n([\\s\\S]*?)\`\`\``).exec(text)[1];
   const outputs = [...text.matchAll(/```text\n([\s\S]*?)```/g)].flatMap((m) => m[1].trim().split('\n'));
   const printed = (start) => { const l = outputs.filter((o) => o.startsWith(start)); assert.ok(l.length, `the page prints no "${start}"`); return l; };
   const project = (edit = {}) => {

@@ -21,6 +21,8 @@ lockstep: one release number, one tag `vX.Y.Z`.
   was not read is named and exits 2, as does a target with no agent configuration. An acceptance is bound
   to the content accepted; a credential only to one value in a test or example folder, for at most 90
   days. The scanned project's decision files apply only when named.
+  On Windows mode bits do not say who may write or run a file: the report says once that file
+  permissions were not checked, and exits 2.
   Limits: see the how-to and the Limits page. Not done in this slice (M96): the exit-code box awaits an
   independent review, SARIF is not validated against a committed schema, the self-scan in CI is
   non-blocking, nothing has run on Windows, and there is no `foundry doctor --security`.
