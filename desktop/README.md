@@ -92,4 +92,4 @@ measured. How a release is made, withdrawn and signed: `.foundry/runbooks/deskto
 
 Why it is built this way: [ADR-0010](../docs/adr/0010-write-the-desktop-interface-in-react-native.md). What it
 must do: [requirements](../docs/requirements/desktop-app.md). What can go wrong:
-[threat model](docs/threat-model.md).
+[threat model](docs/threat-model.md). What only a real Windows can prove: [the list](docs/windows.md).

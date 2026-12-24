@@ -69,8 +69,15 @@ install_package() {
   [ "$(readlink "/usr/bin/$APP_SLUG")" = "$INSTALLED/$APP_NAME" ]
   [ -f "$ENTRY" ] && [ -f "/usr/share/icons/hicolor/256x256/apps/$APP_ID.png" ] && [ -f "/usr/share/doc/$APP_SLUG/copyright" ]
 }
-tools() { sudo apt-get install -y xvfb xauth x11-utils desktop-file-utils procps; desktop-file-validate "$ENTRY"; }
+tools() { sudo apt-get install -y xvfb xauth x11-utils desktop-file-utils procps openssl; desktop-file-validate "$ENTRY"; }
 self_check() { with_display "$INSTALLED/$APP_NAME" --self-check; }
+# With no box this early on Linux, the reason has to reach the terminal.
+refused_start() {
+  local said code=0
+  said=$(with_display "$INSTALLED/$APP_NAME" "$HOME" 2>&1) || code=$?
+  echo "$said"
+  [ "$code" -eq 3 ] && grep -qF 'choose the project inside it' <<<"$said"
+}
 
 # Starts the installed app as a person does and looks at it from outside. Runs inside the virtual display.
 see_window() {
@@ -128,6 +135,7 @@ needed 'the unsigned app and its .deb' package
 needed 'the .deb installs, and asks for all it needs' install_package
 needed 'a display, and a valid entry in the menu' tools
 step 'the installed app starts with its sandbox, shows its page and leaves' self_check
+step 'started with a folder, it does not open and says why' refused_start
 step 'its window has the class and the icon of the entry, its page is in the sandbox, its data are where they belong' with_display "$PWD/scripts/linux/check.sh" --see-window
 step 'the end-to-end tests, hidden' end_to_end
 step 'the hardening of the finished app' finished_app
