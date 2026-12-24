@@ -9,13 +9,14 @@
  * file that the form cannot take whole is not opened in part, so that nothing is ever written over what was not read.
  */
 import { replaceAt, valueAt } from './at.mjs';
-import { emptyItem, FORM, fromFile, isOfKind, isSecretIn, listOf, NEEDS, problemOf } from './delivery-fields.mjs';
+import { emptyItem, FORM, fromFile, isCoveredIn, isOfKind, isSecretIn, listOf, NEEDS, problemOf } from './delivery-fields.mjs';
 import { JsonProblem, linesOf, readText, valueOf } from './json-text.mjs';
-import { looksLikeToken, withoutTokens } from './secrets.mjs';
+import { plain } from './plain.mjs';
+import { COVER, looksLikeToken, withoutTokens } from './secrets.mjs';
 
 export const FORMATS = Object.freeze({ file: 'tenant.v1', environments: 'environment.v1' });
-const COVER = '•••';
-export const covered = (text) => withoutTokens(String(text), COVER);
+/** A name from the file, as it may be shown. */
+export const covered = (text) => plain(withoutTokens(String(text), COVER));
 
 const isRecord = (value) => typeof value === 'object' && value !== null && !Array.isArray(value);
 /** What is at a dotted name, or undefined when nothing is. */
@@ -68,11 +69,11 @@ function needWhole(file) {
   for (const group of FORM) { if (group.list) needList(file, group); else needShape(file, group.fields); }
 }
 
-/** The text of a field as it is shown. A secret is not shown: the field is empty, and its error says why. */
+/** The text of a field as it is shown. What may be a secret is not: the field is empty, and its error says why. */
 function shown(holder, { id, kind }) {
   const value = inFile(holder, id);
   const text = value === undefined ? '' : fromFile(value);
-  return isSecretIn(kind, text) ? '' : text;
+  return isCoveredIn(kind, text) ? '' : text;
 }
 
 const put = (draft, name, value) => {
@@ -184,7 +185,10 @@ const holderOf = (file, group, item) => (group.list ? inFile(file ?? {}, group.i
 function checkField(field, text, holder, writing) {
   const value = inFile(holder, field.id);
   const untouched = text === shown(holder, field);
-  if (untouched && value !== undefined && isSecretIn(field.kind, fromFile(value))) return writing && !field.required ? null : 'secret';
+  if (untouched && value !== undefined && isCoveredIn(field.kind, fromFile(value))) {
+    if (writing && !field.required) return null;
+    return isSecretIn(field.kind, fromFile(value)) ? 'secret' : 'covered';
+  }
   return problemOf(field, text, !untouched);
 }
 

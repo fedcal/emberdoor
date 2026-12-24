@@ -6,13 +6,15 @@
  *
  * Who reads it from the disk adds `folder`, the name of that folder, and `other` (computer/state-folder.mjs).
  *
- * An environment is { id, name, role, approval, url, opens, unusual }: `approval` is null when the file names none,
+ * An environment is { id, name, role, approval, url, covered, opens, unusual }: `approval` is null when the file names none,
+ * `covered` is true when its address says more than where it goes, which may be a credential: then `url` is only the site.
  * `opens` is true when its address may be opened, and `unusual` when the name of the site has letters that can look
  * like others. `url` is then in the form that programs use, `xn--`. `pages` are those of the project on its platform.
  */
 import { PRODUCT } from './identity.mjs';
 import { parseJson } from './parse-json.mjs';
 import { plain } from './plain.mjs';
+import { COVER, looksLikeSecret, looksLikeToken, shownAddress } from './secrets.mjs';
 
 export const DELIVERY_NAME = 'delivery.json';
 /** Where it is in a project that has no folder yet. */
@@ -43,26 +45,33 @@ function mayOpen(address) {
 }
 
 /** The address that really opens: a program may read another site in what is written, or letters may look like others. */
-function trueAddress(address) {
-  if (typeof address !== 'string' || !URL.canParse(address)) return { url: textOr(address, ''), unusual: false };
+function trueAddress(written) {
+  const { text: address, covered } = shownAddress(textOr(written, ''));
+  return { ...readAddress(address), covered };
+}
+function readAddress(address) {
+  if (!URL.canParse(address)) return { url: address, unusual: false };
   const { host, hostname, href } = new URL(address);
   const same = host === '' || href === address || href === `${address}/`;
   return { url: same ? address : href, unusual: hostname.split('.').some((part) => part.startsWith('xn--')) };
 }
 
 const textOr = (value, other) => (typeof value === 'string' && value !== '' ? value : other);
+/** The same for a text that is shown, where a credential may have been typed by mistake. */
+const shownOr = (value, other) => { const text = textOr(value, other); return text !== null && looksLikeSecret(text) ? COVER : text; };
 
 const orderOf = ({ order }) => (Number.isInteger(order) ? order : 0);
 
 function readEnvironment({ id, label, role, approval, url }) {
-  return { id, name: textOr(label, id), role: textOr(role, 'other'), approval: textOr(approval, null), ...trueAddress(url), opens: mayOpen(url) };
+  const address = trueAddress(url);
+  return { id, name: shownOr(label, id), role: shownOr(role, 'other'), approval: shownOr(approval, null), ...address, opens: !address.covered && mayOpen(url) };
 }
 
 function pagesOf(forge) {
   const platform = isRecord(forge) && Object.hasOwn(PLATFORM_PAGES, forge.provider) ? PLATFORM_PAGES[forge.provider] : null;
   if (!platform) return { platform: null, pages: [] };
   const { site = platform.site, repository } = forge;
-  if (![platform.site, `${platform.site}/`].includes(site) || typeof repository !== 'string' || !REPOSITORY.test(repository)) return { platform: platform.name, pages: [] };
+  if (![platform.site, `${platform.site}/`].includes(site) || typeof repository !== 'string' || !REPOSITORY.test(repository) || looksLikeToken(repository)) return { platform: platform.name, pages: [] };
   return { platform: platform.name, pages: Object.entries(platform.pages).map(([id, page]) => ({ id, url: `${platform.site}/${repository}${page}` })) };
 }
 
@@ -79,10 +88,10 @@ export function readDelivery(text) {
   if (!isRecord(file)) return nothing('unreadable');
   if (file.schema !== FORMAT) return nothing(/^tenant\.v\d+$/.test(file.schema) ? 'newer' : 'unreadable');
   const { environments, tenant } = file;
-  const good = Array.isArray(environments) && environments.length <= MAX_ENVIRONMENTS && environments.every((e) => isRecord(e) && typeof e.id === 'string' && ID.test(e.id));
+  const good = Array.isArray(environments) && environments.length <= MAX_ENVIRONMENTS && environments.every((e) => isRecord(e) && typeof e.id === 'string' && ID.test(e.id) && !looksLikeToken(e.id));
   if (!good || new Set(environments.map(({ id }) => id)).size < environments.length) return nothing('unreadable');
   const inOrder = environments.toSorted((a, b) => orderOf(a) - orderOf(b));
-  return { state: 'found', tenant: textOr(tenant, ''), ...pagesOf(file.forge), environments: inOrder.map(readEnvironment) };
+  return { state: 'found', tenant: shownOr(tenant, ''), ...pagesOf(file.forge), environments: inOrder.map(readEnvironment) };
 }
 
 /** The address behind an id that the window gives: `environment.<id>` or the id of a page. Null when it may not be opened. */

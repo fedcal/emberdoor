@@ -112,4 +112,10 @@ after a write, without a notice. A plugin that does not have it yet gives `not-c
   checked again after the question.
 - What is written is made on the computer's side, from the text that was read, for the last difference shown, once.
 - Just before the new file takes the place of the old one, the old one is read again and must be the same, byte for byte.
-- A credential in the file is not sent to the window, nor shown in the difference. One that no field shows stops the writing.
+- What may be a credential in a field of the file is not sent to the window, nor shown in the difference: the known shapes, whatever
+  stands where the name of a variable belongs without having the form of one, and an address that has a user, a password, a query or
+  a part after `#`. The field is empty and says why (`invalid.secret`, `invalid.covered`), and what was there is named as lost.
+- In the difference, a value that no field shows and a comment are covered when they look like a credential or are called one
+  (`password`, `secret`, `token`, `key`). This is a help and not a guarantee: a password that looks like a word, under a name that says
+  nothing, is shown. So is one of capital letters only, written as the name of a variable.
+- A credential of a known shape in a place that no field shows stops the writing.
