@@ -1,90 +1,92 @@
-// Reads what ufw says: `ufw status verbose` while it runs, `ufw show added` for the rules that wait
-// for it to be turned on. The first rule that matches a port decides (ufw(8)). A rule that cannot be
-// read is kept as unknown, so the answer about a port can be "not known" and never a guess.
+// Answers two questions from the rows lib/ufw-rows.mjs read, and from nothing else: who can reach a
+// port, and is what no rule names closed. IPv4 and IPv6 are answered apart. The first rule that
+// matches decides (ufw(8)). A row that was not understood leaves the port without an answer when it comes
+// before the deciding one, and what is closed without one wherever it is.
+// A rule limited to an interface, a source or an address never answers for everybody.
+import { LAST_PORT, addedRow, statusRow } from './ufw-rows.mjs';
 
-const PORTS = /^\d{1,5}(?:[,:]\d{1,5})*(?:\/(tcp|udp))?$/;
-const NAMES = { openssh: '22/tcp', ssh: '22/tcp' };
-const EVERYWHERE = /^(any|anywhere|0\.0\.0\.0\/0)$/i;
-
-/** "22,80:90/tcp" as a test, or null when the text is not a list of ports. */
-function portTest(text) {
-  const spec = NAMES[text.toLowerCase()] ?? text;
-  const m = PORTS.exec(spec);
-  if (!m) return null;
-  if (m[1] === 'udp') return () => false;
-  const ranges = spec.replace(/\/.*$/, '').split(',').map((r) => r.split(':').map(Number));
-  return (port) => ranges.some(([from, to = from]) => port >= from && port <= to);
-}
-
-const rule = (action, covers, from, limited) => ({ opens: /^(allow|limit)$/i.test(action), covers, from, limited });
-
-function statusRule(line) {
-  const m = /^(.+?)\s+(ALLOW|DENY|REJECT|LIMIT)(?:\s+(IN|OUT|FWD))?\s+(.+?)(?:\s+#.*)?$/.exec(line);
-  if (!m) return rule('deny', null);
-  const [, to, action, direction, source] = m;
-  const from = source.replace(/\s+\((log|log-all)\)$/, '');
-  if (direction === 'OUT' || direction === 'FWD' || /\(v6\)/.test(to)) return null;
-  const target = to.replace(/\s+on\s+\S+$/, '').replace(/\s+\([^)]*\)$/, '').trim();
-  const limited = /\s+on\s+\S+$/.test(to) || !EVERYWHERE.test(from.trim());
-  if (/^Anywhere(\/tcp)?$/.test(target)) return rule(action, () => true, from, limited);
-  if (/^Anywhere\/udp$/.test(target)) return null;
-  const parts = target.split(/\s+/);
-  const ports = portTest(parts.at(-1));
-  if (ports) return rule(action, ports, from, limited || parts.length > 1);
-  // An address with no port covers every port of that address.
-  return /^[\d.]+(\/\d+)?$/.test(target) ? rule(action, () => true, from, true) : rule(action, null, from, limited);
-}
+const LOOPBACK = /^(127(\.\d{1,3}){3}|::1)(\/\d{1,3})?$/;
+const FAMILIES = ['v4', 'v6'];
 
 export function readStatus(lines) {
   const state = /^Status: (active|inactive)$/.exec(lines[0] ?? '')?.[1];
   if (!state) return null;
   if (state === 'inactive') return { active: false };
-  const incoming = lines.map((l) => /^Default: (\w+) \(incoming\)/.exec(l)?.[1]).find(Boolean);
+  const incoming = lines.map((l) => /^Default: (allow|deny|reject) \(incoming\)/.exec(l)?.[1]).find(Boolean);
   if (!incoming) return null;
   const start = lines.findIndex((l) => /^--\s+-+\s+-+$/.test(l));
-  return { active: true, incoming, rules: start < 0 ? [] : lines.slice(start + 1).map(statusRule).filter(Boolean) };
-}
-
-function addedRule(line) {
-  const words = (line.match(/'[^']*'|\S+/g) ?? []).map((w) => w.replace(/^'|'$/g, '')).slice(1);
-  if (words[0] === 'route') return null;
-  const action = words.findIndex((w) => /^(allow|deny|reject|limit)$/.test(w));
-  if (action < 0) return rule('deny', null);
-  let rest = words.slice(action + 1);
-  const comment = rest.indexOf('comment');
-  if (comment >= 0) rest = rest.slice(0, comment);
-  if (rest[0] === 'out') return null;
-  if (rest[0] === 'in') rest = rest.slice(1);
-  const onInterface = rest[0] === 'on';
-  if (onInterface) rest = rest.slice(2);
-  rest = rest.filter((w) => w !== 'log' && w !== 'log-all');
-  if (rest.length === 1) return rule(words[action], portTest(rest[0]), 'Anywhere', onInterface);
-  const after = (word) => (rest.includes(word) ? rest[rest.indexOf(word) + 1] : undefined);
-  if (after('proto') === 'udp') return null;
-  const from = after('from') ?? 'any';
-  const to = rest.includes('to') ? rest.slice(rest.indexOf('to') + 1).filter((w, i, all) => i < (all.includes('from') ? all.indexOf('from') : all.length)) : [];
-  const port = ['port', 'app'].map((w) => (to.includes(w) ? to[to.indexOf(w) + 1] : undefined)).find(Boolean);
-  const limited = onInterface || !EVERYWHERE.test(from) || (to.length > 0 && !EVERYWHERE.test(to[0]));
-  return rule(words[action], port === undefined ? () => true : portTest(port), from, limited);
+  // Without the table, a line that holds a rule was never read.
+  if (start < 0 && lines.some((l) => /\b(ALLOW|DENY|REJECT|LIMIT)\b/.test(l))) return null;
+  return { active: true, incoming, rows: start < 0 ? [] : lines.slice(start + 1).map(statusRow) };
 }
 
 /** The rules somebody added, whether the firewall runs or not. Null when this is not that report. */
 export function readAdded(lines) {
   if (!/^Added user rules/.test(lines[0] ?? '')) return null;
-  return lines.slice(1).filter((l) => l !== '(None)').map(addedRule).filter(Boolean);
+  return lines.slice(1).filter((l) => l !== '(None)').map(addedRow);
+}
+
+const opens = (r) => r.action === 'allow' || r.action === 'limit';
+/** Can this rule decide about a new connection of this family from another machine? */
+const fromOutside = (r, family) => r.direction === 'in' && r.families.includes(family) && r.iface !== 'lo'
+  && !LOOPBACK.test(r.source ?? '') && !LOOPBACK.test(r.dest ?? '');
+const limitsOf = (r) => [r.iface && `on ${r.iface}`, r.source && `from ${r.source}`, r.dest && `to ${r.dest}`].filter(Boolean).join(' ');
+
+/**
+ * Does a new TCP connection to this port get in, wherever it comes from? { open, only, except }: open
+ * is true, false or null (not known); `only` holds the limits of the rules that let in some, `except`
+ * those of the rules that turn some away. With either of them the answer is null.
+ */
+export function portAnswer(rows, port, incoming, family) {
+  const only = [];
+  const except = [];
+  const answer = (open) => {
+    const plain = open ? !except.length : !only.length;
+    return { open: plain ? open : null, only, except };
+  };
+  for (const r of rows) {
+    // A row that was not understood may be the one that decides; after the deciding row it cannot.
+    if (!r) return { open: null, only, except };
+    if (!fromOutside(r, family) || !r.protos.includes('tcp') || !r.ports.some(([from, to]) => port >= from && port <= to)) continue;
+    const limits = limitsOf(r);
+    if (limits) (opens(r) ? only : except).push(limits);
+    else return answer(opens(r));
+  }
+  return answer(incoming === 'allow');
+}
+
+/** Do these ranges together hold every port? */
+function holdAll(ranges) {
+  let next = 1;
+  for (const [from, to] of [...ranges].sort((a, b) => a[0] - b[0])) {
+    if (from > next) break;
+    next = Math.max(next, to + 1);
+  }
+  return next > LAST_PORT;
 }
 
 /**
- * Does a new connection to this port get in? { open, from } with open true, false or null (not known).
- * A rule that closes only for some sources does not decide for the others.
+ * What the rules leave open to the outside: { open } when rules for everybody hold every port, in one
+ * piece or several; { unread } when a row was not understood; { limited } the limits of rules that
+ * would hold every port if those limits let everybody through. Only all three empty means closed.
  */
-export function portAnswer(rules, port, incoming) {
-  let unread = false;
-  for (const r of rules) {
-    if (!r.covers) { unread = true; continue; }
-    if (!r.covers(Number(port))) continue;
-    if (r.opens) return { open: unread ? null : true, from: r.from };
-    if (!r.limited) return { open: unread ? null : false };
+export function openness(rows) {
+  const understood = rows.filter(Boolean);
+  const limited = new Set();
+  let open = false;
+  for (const family of FAMILIES) {
+    for (const proto of ['tcp', 'udp']) {
+      const mine = understood.filter((r) => fromOutside(r, family) && r.protos.includes(proto));
+      const everybody = [];
+      for (const r of mine) {
+        if (limitsOf(r)) continue;
+        if (opens(r)) everybody.push(...r.ports);
+        else if (holdAll(r.ports)) break; // nothing after it is ever reached
+      }
+      const opening = mine.filter(opens);
+      if (holdAll(everybody)) open = true;
+      else if (holdAll(opening.flatMap((r) => r.ports))) opening.filter(limitsOf).forEach((r) => limited.add(limitsOf(r)));
+    }
   }
-  return { open: unread ? null : incoming === 'allow' };
+  return { open, unread: understood.length !== rows.length, limited: [...limited] };
 }

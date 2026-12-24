@@ -16,7 +16,8 @@ Version 0.3.5 (from `.claude-plugin/plugin.json`). Status: incubating. Licence: 
 
 ## Not for
 
-- Connecting to a host. It has no way to do it: a person runs the commands and brings back the output.
+- Connecting to a host. Its scripts have no way to do it, and its skill is told never to: a person runs the commands and brings back the output.
+- Guarding the accepted ports. No write gate covers `public-ports.json`: an agent that may edit files can write a row in it, so read the rows before you trust an accepted port.
 - Running backups or restores.
 - Windows Server, Kubernetes, or environments built with Terraform. `emberdoor-ops:provision-environment` does the last.
 
@@ -70,7 +71,7 @@ This plugin registers no hooks.
 ## Configuration
 
 <!-- gen:config:start -->
-emberdoor-infra has no configuration file of its own. It reads `infra.backups` from the project config under `.emberdoor/`. Inside it: `maxRestoreAgeDays`, after how many days a restore must be tried again. It has no default. Key reference: [Configuration](https://emberdoor.federicocalo.dev/en/reference/configuration/).
+emberdoor-infra has no configuration file of its own. It reads `infra.backups` from the project config under `.emberdoor/`. Inside it: `maxRestoreAgeDays`, after how many days a restore must be tried again, and `maxCopyAgeDays`, how old the newest copy may be. Neither has a default. Key reference: [Configuration](https://emberdoor.federicocalo.dev/en/reference/configuration/).
 <!-- gen:config:end -->
 
 ## Limits

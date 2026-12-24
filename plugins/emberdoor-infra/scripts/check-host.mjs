@@ -10,7 +10,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { startedDirectly } from '../lib/entry.mjs';
-import { NotMeasured, openExport } from '../lib/export.mjs';
+import { NotMeasured, SAVED, openExport } from '../lib/export.mjs';
+import { readAdded } from '../lib/firewall.mjs';
 import { judge } from '../lib/host-rules.mjs';
 import { loadKernel } from '../lib/kernel.mjs';
 import { exceptionFor, readPublicPorts } from '../lib/public-ports.mjs';
@@ -19,9 +20,6 @@ const BOUNDARY = 'Boundary: this describes the saved output at the moment it was
 const FIXES = 'skills/audit-linux-host/references/fixes.md';
 const DAY_MS = 86_400_000;
 const { rules: RULES } = JSON.parse(fs.readFileSync(new URL('../data/host-rules.json', import.meta.url), 'utf8'));
-// The export comes from another machine: nothing in it may steer the terminal that shows it.
-const plain = (s) => String(s).replace(/[\u0000-\u001f\u007f-\u009f\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '?');
-
 function folderFrom(argv) {
   const unknown = argv.find((a) => a.startsWith('-') && a !== '--json');
   if (unknown) throw new NotMeasured(`unknown option ${unknown}`);
@@ -50,12 +48,12 @@ function system(exported) {
 
 function hostName(exported) {
   const lines = exported.lines('host.txt') ?? [];
-  if (lines.length !== 1) throw new NotMeasured('host.txt does not hold the name of the host');
+  if (lines.length !== 1 || !/^\S+$/.test(lines[0])) throw new NotMeasured('host.txt does not hold the name of the host');
   return lines[0];
 }
 
 /** The whole answer as data. Never throws for anything the export holds. */
-export async function check(argv, { now = Date.now(), root = process.cwd() } = {}) {
+export async function check(argv, { now = Date.now(), root = process.cwd(), use = () => {} } = {}) {
   const out = { code: 2, host: null, system: null, collected: null, results: [], unmeasured: [], boundary: BOUNDARY };
   const read = (fn, otherwise = null) => {
     try { return fn(); } catch (e) {
@@ -65,14 +63,23 @@ export async function check(argv, { now = Date.now(), root = process.cwd() } = {
     }
   };
   try {
+    // The kernel first: it is what prints a wrong folder name safely.
+    const { parsers, engine, values } = await loadKernel();
+    use(values);
     const dir = folderFrom(argv);
-    const { parsers, engine } = await loadKernel();
     const exported = openExport(dir, parsers);
     out.host = read(() => hostName(exported));
     out.collected = read(() => collectedOn(exported, now));
     out.system = read(() => system(exported));
     // Exceptions that cannot be read accept nothing: the ports stay findings, and the answer is 2.
     const recorded = read(() => readPublicPorts({ root, on: engine.today(new Date(now)), engine }), []);
+    for (const name of SAVED) read(() => exported.lines(name));
+    out.unmeasured.push(...exported.strays());
+    // While ufw runs no rule needs the waiting rules, so their shape is looked at here.
+    read(() => {
+      const added = exported.lines('ufw-added.txt');
+      if (added && !readAdded(added)) throw new NotMeasured('ufw-added.txt does not look like the output of ufw show added');
+    });
     out.results = judge(RULES, exported, parsers, (port) => exceptionFor(recorded, out.host, port));
   } catch (e) {
     out.unmeasured.push(e instanceof NotMeasured ? e.message : `the check stopped: ${e.message}`);
@@ -82,8 +89,8 @@ export async function check(argv, { now = Date.now(), root = process.cwd() } = {
   return out;
 }
 
-function print(out) {
-  const line = (s) => console.log(plain(s));
+function print(out, clean) {
+  const line = (s) => console.log(clean(s));
   if (out.host) line(`Host: ${out.host}`);
   if (out.system) line(`System: ${out.system}`);
   if (out.collected) line(`Collected: ${out.collected.on}, ${out.collected.days} day(s) ago`);
@@ -105,8 +112,10 @@ function print(out) {
 
 if (startedDirectly(import.meta.url)) {
   const argv = process.argv.slice(2);
-  const out = await check(argv);
-  if (argv.includes('--json')) console.log(JSON.stringify(out, null, 2));
-  else print(out);
+  // Without the kernel nothing of the export was read, so there is nothing of it to clean.
+  let printer = { clean: (s) => String(s).replace(/[\p{Cc}\p{Cf}]/gu, ' '), printJson: (v) => JSON.stringify(v, null, 2) };
+  const out = await check(argv, { use: (values) => { printer = values; } });
+  if (argv.includes('--json')) console.log(printer.printJson(out));
+  else print(out, printer.clean);
   process.exitCode = out.code;
 }

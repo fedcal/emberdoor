@@ -29,6 +29,14 @@ async function unmeasured(change, ...expected) {
   return out;
 }
 
+/** Without sshd -T the files still give the finding, and the answer is 2. */
+async function fromFiles(change) {
+  const out = await run(change);
+  assert.deepEqual(having(out, 'finding'), ['ssh-password-login'], JSON.stringify(out, null, 1));
+  assert.equal(out.code, 2, JSON.stringify(out, null, 1));
+  return out;
+}
+
 describe('the rules', () => {
   test('each rule has an evaluator, a dated source and a fix with the way back in', () => {
     assert.deepEqual(rules.map((r) => r.id).sort(), [...EVALUATED].sort());
@@ -53,7 +61,7 @@ describe('SSH', () => {
   const cloudInit = { 'etc-ssh/sshd_config.d/50-cloud-init.conf': 'PasswordAuthentication yes\n', 'etc-ssh/sshd_config': 'Include /etc/ssh/sshd_config.d/*.conf\nPasswordAuthentication no\nKbdInteractiveAuthentication no\n' };
 
   test('M40 box 1: the 50-cloud-init.conf drop-in makes PasswordAuthentication yes effective', async () => {
-    const out = await finds({ ...cloudInit, 'sshd-effective.txt': null }, 'ssh-password-login');
+    const out = await fromFiles({ ...cloudInit, 'sshd-effective.txt': null });
     assert.match(messages(out, 'ssh-password-login'), /passwordauthentication is yes.*50-cloud-init\.conf, line 1/);
   });
 
@@ -63,18 +71,18 @@ describe('SSH', () => {
   });
 
   test('a failed sshd -T falls back to the files and says so', async () => {
-    const out = await finds({ ...cloudInit, 'sshd-effective.txt': '\nexit: 255\n' }, 'ssh-password-login');
+    const out = await fromFiles({ ...cloudInit, 'sshd-effective.txt': '\nexit: 255\n' });
     assert.match(messages(out, 'ssh-password-login'), /no usable output of sshd -T/);
   });
 
   test('settings nobody wrote take the default of OpenSSH, which allows passwords', async () => {
-    const out = await finds({ 'sshd-effective.txt': null, 'etc-ssh/sshd_config': 'X11Forwarding no\n' }, 'ssh-password-login');
+    const out = await fromFiles({ 'sshd-effective.txt': null, 'etc-ssh/sshd_config': 'X11Forwarding no\n' });
     assert.match(messages(out, 'ssh-password-login'), /no file sets it, so the default of OpenSSH counts/);
   });
 
   test('keyboard-interactive login asks for a password too, also under its old name', async () => {
     await finds({ 'sshd-effective.txt': saved(sshdOutput({ kbdinteractiveauthentication: 'yes' })) }, 'ssh-password-login');
-    await finds({ 'sshd-effective.txt': null, 'etc-ssh/sshd_config': 'PasswordAuthentication no\nChallengeResponseAuthentication yes\n' }, 'ssh-password-login');
+    await fromFiles({ 'sshd-effective.txt': null, 'etc-ssh/sshd_config': 'PasswordAuthentication no\nChallengeResponseAuthentication yes\n' });
   });
 
   test('a second factor after a key is not a password login', async () => {
@@ -124,8 +132,16 @@ describe('the firewall', () => {
   });
 
   test('off with the rule waiting, in each way ufw writes it', async () => {
-    for (const rule of ['ufw allow 22/tcp', 'ufw limit 22', 'ufw allow OpenSSH', 'ufw allow ssh', 'ufw allow proto tcp from 203.0.113.7 to any port 22', "ufw allow in on eth0 to any port 22 comment 'my door'", 'ufw allow from 203.0.113.7']) {
+    for (const rule of ['ufw allow 22/tcp', 'ufw limit 22', 'ufw allow OpenSSH', 'ufw allow ssh', 'ufw allow proto tcp from any to any port 22', "ufw allow in to any port 22 comment 'my door'"]) {
       await finds(off(rule), 'firewall-closed-by-default', 'firewall-on');
+    }
+  });
+
+  test('a rule waiting for one source or interface is shown with its limit, and is not measured', async () => {
+    for (const rule of ['ufw allow proto tcp from 203.0.113.7 to any port 22', "ufw allow in on eth0 to any port 22 comment 'my door'", 'ufw allow from 203.0.113.7']) {
+      const out = await run(off(rule));
+      assert.equal(out.code, 2, rule);
+      assert.deepEqual(having(out, 'not-measured'), ['firewall-lets-ssh-in'], rule);
     }
   });
 
@@ -148,7 +164,7 @@ describe('the firewall', () => {
   });
 
   test('a rule that cannot be read, no ufw at all, and another output are each not measured', async () => {
-    await unmeasured({ 'ufw-status.txt': saved(ufwStatus(['My App                     ALLOW IN    Anywhere'])) }, 'firewall-lets-ssh-in');
+    await unmeasured({ 'ufw-status.txt': saved(ufwStatus(['My App                     ALLOW IN    Anywhere'])) }, 'firewall-lets-ssh-in', 'firewall-closed-by-default');
     const ALL = ['firewall-lets-ssh-in', 'firewall-closed-by-default', 'firewall-on'];
     await unmeasured({ 'ufw-status.txt': saved('absent') }, ...ALL);
     await unmeasured({ 'ufw-status.txt': saved('ERROR: you need to be root') }, ...ALL);
@@ -201,7 +217,7 @@ describe('updates', () => {
     await finds(apt(ON[0], SECURITY), id);
     await finds(apt('APT::Periodic::Enable "0";', ...ON, SECURITY), id);
     await finds(apt(...ON, 'Unattended-Upgrade::Allowed-Origins:: "${distro_id}:${distro_codename}-updates";'), id);
-    assert.equal((await run(apt(...ON, SECURITY))).code, 0);
+    assert.equal((await run({ ...apt(...ON, SECURITY), 'os-release.txt': saved('ID=debian\nVERSION_CODENAME=trixie') })).code, 0);
   });
 
   test('a restart that is waiting', async () => {
@@ -276,21 +292,21 @@ describe('as a person runs it', () => {
 describe('collect-host.sh', { skip: process.platform === 'win32' }, () => {
   const COLLECT = path.join(PLUGIN, 'scripts', 'collect-host.sh');
   /** Stand-ins for the programs of a host, so nothing of this machine is read. */
-  function collect({ ufw = `cat <<'E'\n${ufwStatus()}\nE`, args } = {}) {
+  function collect({ ufw = `cat <<'E'\n${ufwStatus()}\nE`, apt = '', args } = {}) {
     const root = folder();
     const bin = path.join(root, 'bin');
     const programs = {
       sshd: `cat <<'E'\n${sshdOutput()}\nE`,
       ufw: `if [ "$1" = show ]; then echo "Added user rules (see 'ufw status' for running firewall):"; echo 'ufw allow 22/tcp'; exit 0; fi\n${ufw}`,
       docker: "echo 'web|127.0.0.1:8080->80/tcp'",
-      'apt-config': `cat <<'E'\nAPT::Periodic::Update-Package-Lists "1";\nAPT::Periodic::Unattended-Upgrade "1";\nUnattended-Upgrade::Allowed-Origins:: "Ubuntu:noble-security";\nE`,
+      'apt-config': `cat <<'E'\n${apt}\nAPT::Periodic::Update-Package-Lists "1";\nAPT::Periodic::Unattended-Upgrade "1";\nUnattended-Upgrade::Allowed-Origins:: "Ubuntu:noble-security";\nE`,
       'dpkg-query': 'echo installed',
     };
     fs.mkdirSync(path.join(root, 'etc', 'ssh', 'sshd_config.d'), { recursive: true });
     fs.mkdirSync(path.join(root, 'run'));
     fs.mkdirSync(bin);
     for (const [name, body] of Object.entries(programs)) fs.writeFileSync(path.join(bin, name), `#!/bin/sh\n${body}\n`, { mode: 0o755 });
-    fs.writeFileSync(path.join(root, 'etc', 'os-release'), 'ID=debian\n');
+    fs.writeFileSync(path.join(root, 'etc', 'os-release'), 'ID=ubuntu\nVERSION_CODENAME=noble\n');
     fs.writeFileSync(path.join(root, 'etc', 'ssh', 'sshd_config'), 'Include /etc/ssh/sshd_config.d/*.conf\n');
     fs.writeFileSync(path.join(root, 'etc', 'ssh', 'sshd_config.d', '10-a.conf'), 'PasswordAuthentication no\n');
     const out = path.join(root, 'host-export');
@@ -310,6 +326,20 @@ describe('collect-host.sh', { skip: process.platform === 'win32' }, () => {
   test('a command that fails on the host is 2, not clean', async () => {
     const { out } = collect({ ufw: "echo 'ERROR: You need to be root to run this script' >&2; exit 1" });
     assert.equal((await check([out])).code, 2);
+  });
+
+  test('a proxy password of the apt configuration stays on the host, and the check still reads the rest', async () => {
+    const { r, out } = collect({ apt: 'Acquire::http::Proxy "http://ann:dummy-pass@proxy.example:3128";' });
+    assert.equal(r.status, 0, r.stderr);
+    assert.doesNotMatch(fs.readFileSync(path.join(out, 'apt-config.txt'), 'utf8'), /dummy-pass/);
+    assert.equal((await check([out])).code, 0);
+  });
+
+  test('it says which command failed, and to keep passwords and the folder out', () => {
+    const { r } = collect({ ufw: 'exit 1' });
+    assert.match(r.stderr, /NOT SAVED: .*ufw-status\.txt/);
+    assert.match(r.stdout, /password/);
+    assert.match(r.stdout, /host-export\/ to your ignore file/);
   });
 
   test('it writes into a new folder only', () => {

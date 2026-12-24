@@ -98,6 +98,18 @@ describe('a recorded exception', () => {
 });
 
 describe('what could not be read accepts nothing', () => {
+  test('agent names that could not be read accept nothing', { skip: process.platform === 'win32' || process.getuid?.() === 0 }, async () => {
+    const root = project([row({ decidedBy: 'My-Reviewer' })]);
+    const agents = path.join(root, '.claude', 'agents');
+    fs.mkdirSync(agents, { recursive: true });
+    fs.chmodSync(agents, 0);
+    try {
+      const out = await check([host(WEB)], { now: NOW, root });
+      assert.equal(out.code, 2, JSON.stringify(out, null, 1));
+      assert.match(said(out, 'finding'), /publishes 443/);
+    } finally { fs.chmodSync(agents, 0o700); }
+  });
+
   test('a register that is broken is 2, and the port is still a finding', async () => {
     for (const text of ['{', JSON.stringify({ register: 'backups', rows: [] })]) {
       const out = await run(text);

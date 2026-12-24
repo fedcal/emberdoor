@@ -12,8 +12,11 @@ export function readPublicPorts({ root, on, engine }) {
   if (place.missing) return [];
   const read = place.error ? place : engine.readRows(place.file, DESCRIPTION);
   if (read.error) throw new NotMeasured(`the recorded exceptions (register ${DESCRIPTION.id}) cannot be used: ${read.error}`);
-  const { agents } = engine.loadDescriptions({ root, enabled: null });
-  const { findings } = engine.checkRows(DESCRIPTION, read.rows, { root, on, agents, lines: read.lines, emptyBecause: read.emptyBecause });
+  const { agents, agentProblems = [] } = engine.loadDescriptions({ root, enabled: null });
+  const { findings, unmeasured } = engine.checkRows(DESCRIPTION, read.rows, { root, on, agents, lines: read.lines, emptyBecause: read.emptyBecause });
+  // A name can only be told from an agent's when the names of the agents were all read.
+  const unread = [...agentProblems.map((p) => `the names of the agents: ${p.message}`), ...unmeasured];
+  if (unread.length) throw new NotMeasured(`the recorded exceptions (register ${DESCRIPTION.id}) cannot be judged: ${unread.join('; ')}`);
   return read.rows.map((row, i) => ({
     row,
     problems: findings.filter((f) => f.row === i + 1).map((f) => `${f.field} ${f.message}`),

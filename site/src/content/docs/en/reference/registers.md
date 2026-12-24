@@ -144,7 +144,7 @@ declared is a finding.
 | `time` | a date and time with a zone | `notFuture` |
 | `choice` | one of `values`; words that read as a ruling, such as "compliant" or "approved", are refused | `values` |
 | `person` | the name of a human; the name of an installed agent or of a well-known model is a finding | |
-| `path` | a file or folder inside the project that exists | `file`: `true` when a folder will not do |
+| `path` | a file or folder inside the project that exists | `file`: `true` asks for a readable file that is not empty |
 | `link` | a web address | |
 | `evidence` | a path, a link, `{ "path", "sha256" }` (a finding when the file has changed), or `{ "command", "output", "on" }` | |
 | `source` | `{ "title", "url" or "path", "checkedOn", "expires" }`; a source with no date, or past its date, is a finding | |
@@ -166,7 +166,7 @@ whether it is filled.
 | `forbid` | `when`, `permission` | a row matches |
 | `due` | `field`, `when`, `permission` | the date is before today |
 | `age` | `field`, `max`, `unit`, `when` | the row is older than the limit in `days` or `hours` |
-| `compare` | `field`, `is`, `than`, `when` | the comparison does not hold; `<`, `<=`, `>` and `>=` need numbers or dates on both sides |
+| `compare` | `field`, `is`, `than`, `when` | the comparison does not hold; `<`, `<=`, `>` and `>=` need numbers or dates on both sides. Two `path` fields are equal when they lead to the same file or to files with the same bytes |
 | `unique` | `fields`, `when` | two rows carry the same values |
 | `agree` | `by`, `fields`, `when` | rows about the same thing say different things |
 | `count` | `by`, `when`, `min`, `max` | too few or too many rows match, in the file or in a group |
