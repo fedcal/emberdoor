@@ -55,7 +55,7 @@ export function checkJournal(root, { on, keptSeal } = {}) {
   const seals = books.rows[SEALS];
   // With something unread the numbers would be too low, and a broken chain has no last seal to send.
   const counted = codeOf(report) === 2 ? [] : [`${plural(j.entries.size, 'entry', 'entries')} in ${plural(books.rows.journal.length, 'line', 'lines')}, ${j.unsealed.length} not sealed yet, ${plural(j.closed.size, 'period', 'periods')} closed.`];
-  const notes = [...counted, ...linkNote(books.rows.journal.map((r) => r.document)), ...(codeOf(report) === 0 && j.entries.size ? sealNotes(seals, keptSeal) : [])];
+  const notes = [...counted, ...books.report.notes, ...linkNote(books.rows.journal.map((r) => r.document)), ...(codeOf(report) === 0 && j.entries.size ? sealNotes(seals, keptSeal) : [])];
   return { report: { ...report, notes, says: journalSays(j.entries, seals, j) }, books, journal: j };
 }
 
@@ -74,7 +74,7 @@ export function checkClose(root, periodId, { on } = {}) {
   const day = `Compared as of ${books.on}, ${on === undefined ? 'today' : 'the day given with --on'}.`;
   const notes = [
     `${kernel.brief(period.id)}, ${period.first} to ${period.last}: ${plural(c.balances.size, 'account', 'accounts')} with entries, in ${money.currency}.`, day,
-    ...c.notes, ...linkNote(more.rows['account-reconciliations'].flatMap((r) => [r.statement, r.openItemsList])),
+    ...c.notes, ...more.report.notes, ...linkNote(more.rows['account-reconciliations'].flatMap((r) => [r.statement, r.openItemsList])),
   ];
   const says = [`This says the journal and the trial balance agree with each other${c.compared ? `, and that ${plural(c.compared, 'account agrees', 'accounts agree')} with the statement you recorded, within the difference you accept (${accepted})` : '. No account was compared with a statement'}.`];
   const notices = [...new Set([...first.report.notices, ...more.report.notices])];
@@ -84,6 +84,6 @@ export function checkClose(root, periodId, { on } = {}) {
 export function checkInvoiceIntents(root, { on } = {}) {
   const { report, rows } = openBooks(root, { need: ['invoice-intents'], on, money: false });
   const { findings, added } = invoiceFindings(rows['invoice-intents']);
-  const notes = [`${plural(added, 'row', 'rows')} added up.`, ...linkNote(rows['invoice-intents'].map((r) => r.basis))];
+  const notes = [`${plural(added, 'row', 'rows')} added up.`, ...report.notes, ...linkNote(rows['invoice-intents'].map((r) => r.basis))];
   return { report: { ...addTo(report, { findings }), says: added ? ['This says that net and tax make each total, and that no two rows have the same issuer, series, number and rate.'] : [], boundaries: [LIMIT.invoices], notes } };
 }

@@ -105,7 +105,7 @@ An intent is not an invoice: nothing is issued.
 |---|---|
 | `0` | every rule holds; read the closing sentences, which say what was compared and what this does not prove |
 | `1` | findings, each with its entry or account |
-| `2` | could not measure: a register is missing, has a strange name or is over a limit (16 MiB for CSV, 64 MiB for JSON, 20,000 characters in a line of a CSV, 10,000 in a value, 200 columns), or nobody chose the currency or the accepted difference |
+| `2` | could not measure: a register is missing, has a strange name or is over a limit (16 MiB for CSV, 64 MiB for JSON, 10,000 characters in a value or in a line of a CSV, 200 columns), or nobody chose the currency or the accepted difference |
 
 ## Agents
 

@@ -107,7 +107,7 @@ l'aliquota non è stata scritta. Un'intenzione non è una fattura: non viene eme
 |---|---|
 | `0` | ogni regola è rispettata; leggi le frasi finali, che dicono che cosa è stato confrontato e che cosa questo non dimostra |
 | `1` | segnalazioni, ciascuna con la sua scrittura o il suo conto |
-| `2` | non misurabile: un registro manca, ha un nome strano o supera un limite (16 MiB per il CSV, 64 MiB per il JSON, 20.000 caratteri in una riga di un CSV, 10.000 in un valore, 200 colonne), oppure nessuno ha scelto la valuta o la differenza accettata |
+| `2` | non misurabile: un registro manca, ha un nome strano o supera un limite (16 MiB per il CSV, 64 MiB per il JSON, 10.000 caratteri in un valore o in una riga di un CSV, 200 colonne), oppure nessuno ha scelto la valuta o la differenza accettata |
 
 ## Agenti
 

@@ -32,18 +32,30 @@ function readMoney(root) {
   return { money: questions.length ? null : { currency, decimals }, questions };
 }
 
-/** Files that look like one of these registers and that nobody read. Silence about them would read as a pass. */
+const MAX_NAMED = 5;
+/** What LibreOffice and Excel put beside a file while it is open. */
+const OPEN_MARK = /^(\.~lock\.|~\$)/;
+
+/**
+ * What lies in the folder and nobody read: { unmeasured, notes }. A name that holds the name of one of these
+ * registers is not measured; any other is a note. Silence about either would read as a pass.
+ */
 function leftOut(root, ids, loaded) {
-  const looksLike = (name) => ids.some((id) => name.toLowerCase().replace(/^[^a-z]+/, '').startsWith(id));
+  const looksLike = (name) => !OPEN_MARK.test(name) && ids.some((id) => name.toLowerCase().includes(id));
   const { ids: kept, strange } = kernel.keptRegisters(root);
   const here = `${kernel.stateName(root)}/registers`;
   const unknown = kept.filter((id) => !loaded.registers.has(id)).map((id) => ({ name: path.basename(kernel.rowsFile(root, id).file ?? id), message: 'does not have the name of a register' }));
   const others = kernel.stateBases(root).filter((base) => base !== kernel.stateBase(root))
     .flatMap((base) => ids.flatMap((id) => ['json', 'csv'].map((ext) => path.join(base, 'registers', `${id}.${ext}`)))).filter((file) => fs.existsSync(file));
-  return [
-    ...[...unknown, ...strange].filter(({ name }) => looksLike(name)).map(({ name, message }) => `${here}/${kernel.brief(name)} was not read: it ${message}. Give it its name back, or move it to another folder`),
-    ...others.map((file) => `${path.relative(root, file).split(path.sep).join('/')} was not read: this project has two state folders, and the registers of ${here} are the ones in use. Keep one`),
-  ];
+  const unread = [...unknown, ...strange];
+  const rest = unread.filter(({ name }) => !looksLike(name)).map(({ name }) => kernel.brief(name));
+  return {
+    notes: rest.length ? [`Not read, because no register has that name, in ${here}: ${rest.slice(0, MAX_NAMED).join(', ')}${rest.length > MAX_NAMED ? ` and ${rest.length - MAX_NAMED} more` : ''}.`] : [],
+    unmeasured: [
+      ...unread.filter(({ name }) => looksLike(name)).map(({ name, message }) => `${here}/${kernel.brief(name)} was not read: it ${message}. Give it its name back, or move it to another folder`),
+      ...others.map((file) => `${path.relative(root, file).split(path.sep).join('/')} was not read: this project has two state folders, and the registers of ${here} are the ones in use. Keep one`),
+    ],
+  };
 }
 
 /** One register, checked and read. */
@@ -71,9 +83,10 @@ export function openBooks(root, { need, may = [], on = kernel.today(), money = t
   if (over.length) return { report: { ...newReport(), unmeasured: over }, rows: none, whole: false, money: null, on, loaded };
   const read = ids.filter((id) => !(may.includes(id) && places.get(id).missing)).map((id) => [id, readRegister(root, id, places.get(id), on, loaded)]);
   const all = (name) => read.flatMap(([, r]) => r[name]);
+  const left = leftOut(root, ids, loaded);
   const asked = money ? readMoney(root) : { money: null, questions: [] };
   return {
-    report: { ...newReport(), findings: all('findings'), unmeasured: [...leftOut(root, ids, loaded), ...all('unmeasured'), ...asked.questions], notices: [...new Set(all('notices'))] },
+    report: { ...newReport(), findings: all('findings'), notes: left.notes, unmeasured: [...left.unmeasured, ...all('unmeasured'), ...asked.questions], notices: [...new Set(all('notices'))] },
     rows: { ...none, ...Object.fromEntries(read.map(([id, r]) => [id, r.rows])) },
     whole: true, money: asked.money, on, loaded,
   };
