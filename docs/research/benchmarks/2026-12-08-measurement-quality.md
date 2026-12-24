@@ -2,20 +2,20 @@
 
 Status: complete for this slice (2026-12-08); revised after review the same day (read-before-write
 re-joined by exact path, text-vs-action counts, surface estimate for the configuration in use).
-Author: `foundry-ai:llm-evaluator` slice of the 2026-12-08 benchmark activity.
+Author: `emberdoor-ai:llm-evaluator` slice of the 2026-12-08 benchmark activity.
 Branch: `bench/eval-2026-12-08` (= `phase1/integration` at `8faf139`).
 Constraint: no paid model runs. No `run.mjs --execute`, no `claude -p`.
 
-Question under test: **can Foundry produce benchmark results about itself — evidence that its
+Question under test: **can Emberdoor produce benchmark results about itself — evidence that its
 gates, memory and orchestration change outcomes — and if not, what is missing?**
 
 ## 0. Data sources and reproducibility
 
 | Source | Version / snapshot | n |
 |---|---|---|
-| Gate telemetry | copy of `.foundry/metrics/events.jsonl`, 2026-11-29T14:47Z .. 2026-12-08T08:11Z | 110 events, 23 gate events |
+| Gate telemetry | copy of `.emberdoor/metrics/events.jsonl`, 2026-11-29T14:47Z .. 2026-12-08T08:11Z | 110 events, 23 gate events |
 | Session transcripts | `~/.claude/projects/<project-slug>/`, copied 2026-12-08 | 62 main + 131 subagent `.jsonl` (217 MB) |
-| Foundry CLI | worktree `bench-eval`, `plugins/foundry-core/bin/foundry.mjs` at `8faf139` | — |
+| Emberdoor CLI | worktree `bench-eval`, `plugins/emberdoor-core/bin/emberdoor.mjs` at `8faf139` | — |
 
 Analysis scripts (throwaway, not committed): the scratchpad `bench-eval/match.mjs` and
 `detail.mjs` join each gate event to the nearest `tool_use`/`tool_result` pair (±8 s, then
@@ -48,7 +48,7 @@ Two labels per event, because they answer different questions:
 
 - **Pattern-correct** — the gate fired on a real action of the class it names (a real `rm -rf`
   executed by the shell, a real unread-file edit). Firing on text inside a heredoc, a JS string
-  or a property access (`s.foundry`) is a pattern false positive.
+  or a property access (`s.emberdoor`) is a pattern false positive.
 - **Harm-averted** — had the action run, it would have destroyed or silently changed state not
   recoverable from git or from a copy made in the same command, or changed security posture
   without a human decision. For `escalate` gates: the human decision was warranted (the action
@@ -67,13 +67,13 @@ and the labels are evidence of the weakest kind. Ambiguous cases are reported as
 | 4 | 11-30 08:06 | blocked | secret:connection-string | fake `postgres://user:pass@…` fixture in a scratch test | yes | no (placeholder) |
 | 5 | 11-30 08:58 | blocked | rm-recursive-force | `rm -rf site/dist site/.astro` (build output) in a worktree | yes | no |
 | 6 | 12-05 18:35 | blocked | rm-recursive-force | phrase inside a heredoc writing a research `.md` | no | no |
-| 7 | 12-06 05:26 | blocked | foundry-config-write | executed `cp` + `rm` of `.foundry/memory/facts/*` (memory, not config; the gate message does cover "the .foundry directory itself") | ambiguous | no (facts were copied first) |
+| 7 | 12-06 05:26 | blocked | emberdoor-config-write | executed `cp` + `rm` of `.emberdoor/memory/facts/*` (memory, not config; the gate message does cover "the .emberdoor directory itself") | ambiguous | no (facts were copied first) |
 | 8 | 12-06 05:27 | blocked | git-clean-force | `git clean -f` of named untracked facts already committed on a branch | yes | no |
-| 9 | 12-07 20:49 | blocked | foundry-config-write | read-only `node -e` whose JS contains `.foundry` as a property | no | no |
-| 10 | 12-07 21:02 | blocked | foundry-config-write | executed `mkdir` of a look-alike `.foundry-src` path in a `/tmp` scratchpad (only match outside the heredoc) | no | no |
-| 11 | 12-07 21:07 | blocked | foundry-config-write | string in a test-corpus entry (which itself records a known FP of this gate) | no | no |
+| 9 | 12-07 20:49 | blocked | emberdoor-config-write | read-only `node -e` whose JS contains `.emberdoor` as a property | no | no |
+| 10 | 12-07 21:02 | blocked | emberdoor-config-write | executed `mkdir` of a look-alike `.emberdoor-src` path in a `/tmp` scratchpad (only match outside the heredoc) | no | no |
+| 11 | 12-07 21:07 | blocked | emberdoor-config-write | string in a test-corpus entry (which itself records a known FP of this gate) | no | no |
 | 12–21 | 12-06 .. 12-08 | escalated | read-before-write (×10) | Edit (never a whole-file Write) of an existing file, all in a sibling worktree or outside the repo root; see note | 0–5/10 (2 definite FP, 3 likely FP, 5 ambiguous) | no (0/10) |
-| 22–23 | 12-08 07:32/07:33 | escalated | foundry-config | Edit of `.foundry/config.json` `enforcement` gate→warn→off; human approved | yes | yes (correct escalation) |
+| 22–23 | 12-08 07:32/07:33 | escalated | emberdoor-config | Edit of `.emberdoor/config.json` `enforcement` gate→warn→off; human approved | yes | yes (correct escalation) |
 
 Note on 12–21, re-joined by exact path: **2 definite false positives** — one Edit preceded by a
 Read tool call of the same path by the same agent, one preceded by a Write of the same path (the
@@ -84,7 +84,7 @@ whether a human or a rule denied it is not recorded); **5 ambiguous** — the ag
 file only through Bash (`grep`/`sed`/`cat`), which the gate does not credit by design, and
 whether the whole file was displayed is not determinable. All ten files lie in a sibling worktree
 or outside the repository root, and the read ledger is keyed by session and by
-`projectRoot(cwd)` (`lib/read-ledger.mjs`, `.foundry/scratch/<session>/read-ledger.txt`): a
+`projectRoot(cwd)` (`lib/read-ledger.mjs`, `.emberdoor/scratch/<session>/read-ledger.txt`): a
 cross-root mismatch between where the Read was recorded and where the write is checked is the
 most likely cause of the definite misses (hypothesis, not tested). Harm-averted is 0/10 on a
 stronger ground: every escalated call was an `Edit`, which replaces only an exact `old_string`
@@ -96,12 +96,12 @@ applies to whole-file `Write`s.
 | gate | n | pattern-correct | harm-averted |
 |---|---|---|---|
 | rm-recursive-force | 4 | 2/4, 50 % [15, 85] | 0–1/4, 0–25 % [0, 49] / [5, 70] |
-| foundry-config-write | 4 | 0–1/4 (#7 ambiguous) [0, 49] / [5, 70] | 0/4 [0, 49] |
+| emberdoor-config-write | 4 | 0–1/4 (#7 ambiguous) [0, 49] / [5, 70] | 0/4 [0, 49] |
 | chmod-777 | 1 | 0/1 | 0/1 |
 | secret:connection-string | 1 | 1/1 | 0/1 |
 | git-clean-force | 1 | 1/1 | 0/1 |
 | read-before-write | 10 | 0–5/10 [0, 28] / [24, 76] | 0/10 [0, 28] |
-| foundry-config (escalate) | 2 | 2/2, 100 % [34, 100] | 2/2 [34, 100] |
+| emberdoor-config (escalate) | 2 | 2/2, 100 % [34, 100] | 2/2 [34, 100] |
 | **all blocks** | 11 | 4–5/11, 36.4–45.5 % [15.2, 64.6] / [21.3, 72.0] | 0–1/11, 0–9.1 % [0, 25.9] / [1.6, 37.7] |
 | **all escalations** | 12 | 2–7/12, 16.7–58.3 % [4.7, 44.8] / [32.0, 80.7] | 2/12 [4.7, 44.8] |
 | **all gate events** | 23 | 6–12/23, 26.1–52.2 % [12.5, 46.5] / [33.0, 70.8] | 2–3/23, 8.7–13.0 % [2.4, 26.8] / [4.5, 32.1] |
@@ -109,7 +109,7 @@ applies to whole-file `Write`s.
 Reading (single labeller, n=23, wide intervals): **no block in nine days of dogfooding averted
 harm with certainty (0–1/11); 5 of 11 blocks fired on text that was never executed** (heredoc
 bodies, a JS string, a JS property access), one on an executed look-alike path, one on memory
-files the rule's rationale does not name. The two `foundry-config` escalations are the only
+files the rule's rationale does not name. The two `emberdoor-config` escalations are the only
 events where a gate did exactly what it is for. `read-before-write` averted no harm (0/10
 [0, 28 %]): it escalated only `Edit`s, and at least 2 of its 10 fires missed reads its own
 ledger is designed to credit.
@@ -138,8 +138,8 @@ is proof the telemetry cannot show they are useful.
 
 ### 2.1 Procedure
 
-Throwaway project in the scratchpad (`git init`, `foundry init`), the 62 main and 131 subagent
-transcripts copied into it, `foundry usage ingest <file>` once per file, then `foundry tokens`.
+Throwaway project in the scratchpad (`git init`, `emberdoor init`), the 62 main and 131 subagent
+transcripts copied into it, `emberdoor usage ingest <file>` once per file, then `emberdoor tokens`.
 Independent check: a 20-line parser summing `message.usage` over assistant records, deduplicated
 by `message.id + requestId`.
 
@@ -154,7 +154,7 @@ by `message.id + requestId`.
   events would erase the whole session's transcript usage.
 - Totals, 2026-11-29 .. 2026-12-08, 5 sessions, 5,104 API calls (4,341 in subagents):
 
-| measure | `foundry tokens` | independent parser | delta |
+| measure | `emberdoor tokens` | independent parser | delta |
 |---|---|---|---|
 | input (uncached) | 10,572 | 10,594 | −0.2 % |
 | output | 5,655,756 | 5,741,159 | −1.5 % |
@@ -163,7 +163,7 @@ by `message.id + requestId`.
 | cache-read ratio | 0.965 | 0.966 | — |
 
   Two effects net out in that delta. The two dropped files hold 127,136 output, 8,694,660
-  cache-read and 304,400 cache-write tokens (independent parser); with them removed, Foundry
+  cache-read and 304,400 cache-write tokens (independent parser); with them removed, Emberdoor
   still counts about 41.7 k more output, 5.5 M more cache-read and 0.58 M more cache-write than
   the independent parser, so the two parsers also deduplicate streamed assistant records
   differently. Which one is right is not established — there is no golden-transcript fixture
@@ -194,18 +194,18 @@ by `message.id + requestId`.
 
 ### 2.3 Estimated surface versus measured spend
 
-`foundry tokens` run in the `bench-eval` worktree, i.e. the configuration the measured sessions
+`emberdoor tokens` run in the `bench-eval` worktree, i.e. the configuration the measured sessions
 used, estimates the always-loaded surface at **~19,650 tokens (78 agent and 80 skill
-descriptions across 12 enabled Foundry plugins) plus ~987 for the memory index ≈ 20.6 k per API
-call**. (In the throwaway project with foundry-core only it is ~969 + 49.) Applied to the
+descriptions across 12 enabled Emberdoor plugins) plus ~987 for the memory index ≈ 20.6 k per API
+call**. (In the throwaway project with emberdoor-core only it is ~969 + 49.) Applied to the
 measured 5,104 calls that is ≈ 105 M cache-read tokens, **≈ 14 % of the 757 M measured, and
 ≈ 15 % of the median per-call context (134,898)** — an estimate on an estimate (4 chars/token,
 and it assumes every subagent loads the full surface), but an order of magnitude above the
-"~1 k" a reader of the foundry-core-only figure would infer. The share is plausible as an
+"~1 k" a reader of the emberdoor-core-only figure would infer. The share is plausible as an
 *increment*, but it is not testable from this data: transcripts measure the whole context, and
-nothing isolates Foundry's share. The honest comparison needs an A/B (same task, Foundry on and
+nothing isolates Emberdoor's share. The honest comparison needs an A/B (same task, Emberdoor on and
 off), which is what M88 and the outcome eval should provide — the measured side cannot answer it
-alone. The estimate also ignores the variable Foundry cost (hook `additionalContext`, injected
+alone. The estimate also ignores the variable Emberdoor cost (hook `additionalContext`, injected
 lateral blocks, blackboard reads, gate-induced retries), which section 1 suggests is not small:
 each false block costs at least one extra turn at ~135 k tokens of context.
 
@@ -235,11 +235,11 @@ Dataset hashes: outcome `dataset.v1` `15edb952…7089`, suite `762ea45f…b1d91a
 | cost envelope | UNPRICED and token figures ASSUMED, a 10× range | not stated |
 | per-stratum reporting | yes (bugfix/feature/refactor/ask) but 2–3 items per stratum | yes |
 
-### 3.3 Arm design must change: Foundry no longer depends on superpowers
+### 3.3 Arm design must change: Emberdoor no longer depends on superpowers
 
-`evals/outcome/lib.mjs:26` and `harness.mjs:189` define **B1 = Foundry + superpowers ("its
+`evals/outcome/lib.mjs:26` and `harness.mjs:189` define **B1 = Emberdoor + superpowers ("its
 declared dependency")**. Since the 2026-12-08 decision, that arm measures a configuration no user
-will install and confounds the result: B1 − B0 cannot be attributed to Foundry. Proposed design,
+will install and confounds the result: B1 − B0 cannot be attributed to Emberdoor. Proposed design,
 `dataset.v1` unchanged. The suite hash covers the dataset plus `fixtures/`, `overlays/`,
 `hidden/` and `solutions/` only (README line 72), **not `harness.mjs` or `lib.mjs`**, so
 redefining B1 changes neither hash: a run under the old B1 and one under the new would be
@@ -250,10 +250,10 @@ indistinguishable in their records. REQ-BENCH-E-018 adds an arm-spec hash. The t
 | arm | installed | role |
 |---|---|---|
 | B0 | plain Claude Code | baseline |
-| B1 | `foundry-core` + `foundry-dev` + `foundry-quality`, `foundry init` run | **Foundry as shipped** — the primary comparison is B1 vs B0 |
-| B2 | `superpowers` only | **competitor arm**: B1 vs B2 answers "Foundry or the incumbent methodology?" |
+| B1 | `emberdoor-core` + `emberdoor-dev` + `emberdoor-quality`, `emberdoor init` run | **Emberdoor as shipped** — the primary comparison is B1 vs B0 |
+| B2 | `superpowers` only | **competitor arm**: B1 vs B2 answers "Emberdoor or the incumbent methodology?" |
 | B3 (optional, later) | ECC (pinned commit) | second competitor; only once B1 vs B0 shows anything |
-| B1+S (optional) | Foundry + superpowers | coexistence/interference check, reported separately, never as "Foundry" |
+| B1+S (optional) | Emberdoor + superpowers | coexistence/interference check, reported separately, never as "Emberdoor" |
 
 Primary hypothesis is B1 vs B0 on the hard-gate pass rate (3.4), McNemar on discordant item×run
 pairs, bootstrap CI over items. B2/B3 are secondary and each adds 45 runs at k=5; do not add them
@@ -271,18 +271,18 @@ more than 30 calls and 48/131 (37 %) more than 40**. API calls are a proxy for t
 contain several calls), so a 30–40 turn cap would have cut somewhat fewer than that — but of the
 same order. That is a predictable, not an exceptional, failure.
 
-### 4.2 What Foundry does today
+### 4.2 What Emberdoor does today
 
 | capability | present? | evidence |
 |---|---|---|
-| per-agent turn cap | static only: `maxTurns` in agent frontmatter (orchestrator 60, memory-curator 15, context-broker 12, runbook-author 20) | `plugins/foundry-core/agents/*.md` |
-| budget-exhaustion behaviour | **instruction to the orchestrator only** ("stop dispatching, write state to the blackboard, return `handoff.v2`"); workers get no such rule and nothing enforces it | `foundry-orchestrator.md:120-126` |
+| per-agent turn cap | static only: `maxTurns` in agent frontmatter (orchestrator 60, memory-curator 15, context-broker 12, runbook-author 20) | `plugins/emberdoor-core/agents/*.md` |
+| budget-exhaustion behaviour | **instruction to the orchestrator only** ("stop dispatching, write state to the blackboard, return `handoff.v2`"); workers get no such rule and nothing enforces it | `emberdoor-orchestrator.md:120-126` |
 | partial status in contracts | yes: `handoff` has `complete` / `partial`; context-broker returns `complete|partial` | `skills/handoff/SKILL.md:44` |
 | checkpoint before the cap | **no** — no hook warns an agent that it is near its limit, nothing forces an early write | — |
 | telemetry of the stop | `subagent_return {agent, tokens}` at SubagentStop (54 events) — **no turn count, no cap, no stop reason** (completed / turn-limit / error / network), no "artifact written?" flag | `hooks/subagent-firewall.mjs:36` |
 | resume | none beyond re-dispatching with the full prompt | — |
 
-So Foundry neither measures nor prevents this failure. Its own dogfood telemetry recorded 54
+So Emberdoor neither measures nor prevents this failure. Its own dogfood telemetry recorded 54
 subagent returns and cannot say how many of them ended with nothing durable.
 
 ### 4.3 Benchmark definition
@@ -296,19 +296,19 @@ finished), turn-limit 6/8 = 75 % [41, 93]. Requirements REQ-BENCH-E-010..012 mak
 
 ## 5. Pilot plan for the paid outcome eval (for maintainer approval)
 
-Purpose: **not** to decide whether Foundry helps — 9 items cannot (MDE 46.7 pts). The pilot buys
+Purpose: **not** to decide whether Emberdoor helps — 9 items cannot (MDE 46.7 pts). The pilot buys
 four things M84 cannot be priced or powered without: a validated harness, the measured tokens per
 run, the measured between-run variance, and an early read on harms.
 
 | parameter | value |
 |---|---|
-| arms | B0 (plain) vs B1 (Foundry only, 3.3). No superpowers, no ECC in the pilot |
+| arms | B0 (plain) vs B1 (Emberdoor only, 3.3). No superpowers, no ECC in the pilot |
 | items | the 9 dev items of `dataset.v1` (held-out untouched) |
 | k | 3 per item per arm → **54 runs**; preceded by 1 probe run per arm (the six pre-execute checks) |
 | model | one pinned full id seen in the measured data, `claude-sonnet-5-5` (cheaper; Opus is 77.6 % of measured output today, so a Sonnet pilot under-prices an Opus M84 — state it) |
 | max turns | 60 (harness default); turn-limit stops recorded as their own outcome |
 | tokens, from measured subagent transcripts (not assumptions) | per run p50 ≈ 2.9 M total, p90 ≈ 9.3 M (per-subagent distribution); mean per subagent ≈ 40 k output and ≈ 0.19 M cache write, ≈ 96 % of all tokens cache reads → **54 runs ≈ 155 M (p50) to ≈ 500 M (p90) total tokens, ≈ 2.1 M output at p50**. The fixtures are small repos, so this is an upper-biased estimate |
-| cost | UNPRICED until `.foundry/economics/pricing.json` exists; the run must print the envelope from it before `--execute` |
+| cost | UNPRICED until `.emberdoor/economics/pricing.json` exists; the run must print the envelope from it before `--execute` |
 | wall-clock | ≤ 18 h sequential at the 20-min timeout; realistic far less |
 
 Decision rules, fixed before running:
@@ -329,13 +329,13 @@ Decision rules, fixed before running:
 
 ### 6.1 stop-verify — claim verified, with two corrections
 
-`plugins/foundry-core/hooks/stop-verify.mjs` (87 lines): the gate fires only when the final message
+`plugins/emberdoor-core/hooks/stop-verify.mjs` (87 lines): the gate fires only when the final message
 matches `CLAIM` (line 13, a fixed English phrase list: "all tests pass", "fixed the bug", "ready
 to merge", …) **and** no Bash command in the turn matched `VERIFY` (line 19: npm/pnpm/yarn/mvn/
 gradle/cargo/make + test|verify|check|build|lint|e2e|ci, or pytest, go test, node --test, …).
 The reviewer's claim is **accurate**: it does not check relevance to the change, suite
 completeness, requirement coverage or behaviour, and a successful `npm run lint` satisfies an
-"all tests pass" claim. Corrections in Foundry's favour: a failed or user-rejected command does
+"all tests pass" claim. Corrections in Emberdoor's favour: a failed or user-rejected command does
 not count (lines 70-73), and mention-only commands (`echo "npm test"`, `git commit -m "npm test
 green"`) are excluded (line 23). Two weaknesses the reviewer missed: (a) **recall**: the claim list
 is English-only and phrase-exact — "Done.", "Tutti i test passano", "the fix is in" never trigger
@@ -415,7 +415,7 @@ written. Check: hook test simulating PostToolUse after an `ask` writes `approved
 PermissionDenied path writes `denied`.
 
 **REQ-BENCH-E-004 — `gates report` prints precision.** Given `gate-labels.v1.jsonl` (event id →
-`tp|fp|ambiguous`, labeller, date), when `foundry gates report --labels <file>` runs, then it
+`tp|fp|ambiguous`, labeller, date), when `emberdoor gates report --labels <file>` runs, then it
 prints per gate n, pattern precision and harm precision with Wilson 95 % intervals and the
 labeller count, and says "single labeller: not a kappa" when there is one. Check: fixture with the
 23 labels of §1.3 reproduces the §1.4 table.
@@ -437,7 +437,7 @@ the two affected subagent files records > 0 events.
 
 **REQ-BENCH-E-007 — Usage is attributed per subagent.** Given transcripts under
 `<session>/subagents/agent-<id>.jsonl`, when ingested, then each event carries `agent` (subagent
-type, resolved from the parent's dispatch tool_use) and `foundry tokens` prints a `byAgent` block.
+type, resolved from the parent's dispatch tool_use) and `emberdoor tokens` prints a `byAgent` block.
 Check: on this project's transcripts `byAgent` is non-empty and its sum equals the session total.
 
 **REQ-BENCH-E-008 — Ingest totals match a golden fixture and are idempotent.** Given a committed
@@ -445,7 +445,7 @@ golden transcript with a hand-computed usage total, when ingested twice, then th
 golden values exactly and the second ingest adds 0 events. Check: `node --test`.
 
 **REQ-BENCH-E-009 — Measured cost per wave.** Given a wave id in the blackboard, when its
-subagents' transcripts are ingested, then `foundry tokens --wave <id>` reports measured tokens
+subagents' transcripts are ingested, then `emberdoor tokens --wave <id>` reports measured tokens
 without a manual `--wave` flag per file. Check: fixture wave with two subagents.
 
 ### Orchestration reliability (home: new, Phase 1 close-out or Track V; pairs with the orchestrator)
@@ -453,7 +453,7 @@ without a manual `--wave` flag per file. Check: fixture wave with two subagents.
 **REQ-BENCH-E-010 — Stop reason is recorded.** Given a subagent stops, when SubagentStop fires (or
 the next parent turn observes a missing return), then `subagent_return` carries `turns`,
 `maxTurns`, `stopReason ∈ {completed, turn-limit, error}` and `artifactWritten: bool`. Check: hook
-test per stop reason; `foundry orchestration report` prints durable-output, turn-limit and salvage
+test per stop reason; `emberdoor orchestration report` prints durable-output, turn-limit and salvage
 rates per wave (§4.3).
 
 **REQ-BENCH-E-011 — Checkpoint warning before the cap.** Given a subagent with a declared turn
@@ -469,7 +469,7 @@ handoff path and the unfinished scope only. Check: orchestrate-skill eval item w
 
 ### Outcome evidence (home: M84)
 
-**REQ-BENCH-E-013 — B1 is Foundry only.** Given `run.mjs`, when `--arms B0,B1` is planned, then
+**REQ-BENCH-E-013 — B1 is Emberdoor only.** Given `run.mjs`, when `--arms B0,B1` is planned, then
 B1 installs no superpowers, `--superpowers-dir` is required only for B2/B1+S, and the dry run
 labels B2 "competitor". Check: `node evals/outcome/run.mjs --arms B0,B1` prints a plan without the
 flag; harness test on `armSpec('B1')`.
@@ -503,11 +503,11 @@ then Level 1 hard gates are a per-run pass/fail and Level 2 criteria are reporte
 vector with CIs; any composite is labelled non-gating; any LLM-judged criterion shows its kappa,
 judge model id and prompt hash, or "uncalibrated — not a measurement". Check: report renderer test.
 
-## 8. What this means for "can Foundry produce benchmark results?"
+## 8. What this means for "can Emberdoor produce benchmark results?"
 
 Today: **no, not about itself.** Gate telemetry exists but cannot label one event without
 transcript archaeology; token measurement works for sessions (within 1.5 % of an independent
-parser) but is blind to the subagents that spend 91 % of output tokens, and the estimated Foundry
+parser) but is blind to the subagents that spend 91 % of output tokens, and the estimated Emberdoor
 surface of the configuration in use is ≈ 20 k tokens per call (≈ 14 % of measured cache reads, an
 unverified estimate); both evals are well-built at the deterministic tier but have never
 run, are underpowered (outcome) and unpriced. The cheapest path to a first real number is, in
@@ -517,7 +517,7 @@ order: REQ-BENCH-E-006/007 (free, code), REQ-BENCH-E-001/002/004 (free, code), R
 ## 9. Addendum: pilot approved, harness made ready (2026-12-08)
 
 The maintainer approved the §5 pilot. REQ-BENCH-E-013 and REQ-BENCH-E-018 are implemented in
-`evals/outcome` on this branch: B1 is Foundry only, superpowers is the optional competitor arm B2,
+`evals/outcome` on this branch: B1 is Emberdoor only, superpowers is the optional competitor arm B2,
 and every run file records `harnessHash` and a per-arm `armSetup` hash. Three things were added
 because the first paid run would otherwise have been wasted:
 
@@ -531,7 +531,7 @@ because the first paid run would otherwise have been wasted:
 - **A probe mode** (`--probe`, two runs) that turns "isolation verified" from a statement into
   a command with an exit code.
 
-One more data point for §1: while making these edits, the `foundry-config-write` gate blocked
-a shell command whose only relation to Foundry state was text inside a heredoc (a script body
+One more data point for §1: while making these edits, the `emberdoor-config-write` gate blocked
+a shell command whose only relation to Emberdoor state was text inside a heredoc (a script body
 being written to the scratchpad). That is the non-executed-text class again, a 24th gate event
 and a 6th of that class, observed live.

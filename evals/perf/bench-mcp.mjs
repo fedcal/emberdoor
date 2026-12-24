@@ -2,8 +2,8 @@
 /**
  * MCP server start-up and per-call latency (evals/perf, items 4 and 5).
  *
- * Speaks newline-delimited JSON-RPC over stdio to plugins/foundry-core/mcp/server.mjs, exactly as
- * test/mcp.test.mjs does; the project is chosen with FOUNDRY_PROJECT_DIR.
+ * Speaks newline-delimited JSON-RPC over stdio to plugins/emberdoor-core/mcp/server.mjs, exactly as
+ * test/mcp.test.mjs does; the project is chosen with EMBERDOOR_PROJECT_DIR.
  *
  * - startup: spawn -> `initialize` reply, over STARTS fresh processes; the first tools/call on each
  *   fresh server is reported separately (first call), never mixed into steady state.
@@ -25,12 +25,12 @@ import { REPO, LIB, RESULTS, stats, machineInfo, freshProject, writeResult, flag
 const f = flags(process.argv.slice(2));
 const STARTS = Number(f.starts || 30);
 const CALLS = Number(f.calls || 500);
-const SERVER = path.join(REPO, 'plugins', 'foundry-core', 'mcp', 'server.mjs');
+const SERVER = path.join(REPO, 'plugins', 'emberdoor-core', 'mcp', 'server.mjs');
 const scratch = scratchRoot(f);
 
 class Client {
   constructor(root) {
-    this.proc = spawn(process.execPath, [SERVER], { env: { ...process.env, FOUNDRY_PROJECT_DIR: root }, stdio: ['pipe', 'pipe', 'pipe'] });
+    this.proc = spawn(process.execPath, [SERVER], { env: { ...process.env, EMBERDOOR_PROJECT_DIR: root }, stdio: ['pipe', 'pipe', 'pipe'] });
     this.buf = ''; this.id = 0; this.pending = new Map();
     this.proc.stderr.resume();
     this.proc.stdout.on('data', (d) => {
@@ -62,7 +62,7 @@ const { writeFact } = await import(pathToFileURL(LIB).href);
 for (let i = 0; i < 19; i += 1) {
   writeFact(proj, { type: 'decision', scope: 'project', confidence: 'high', source: `b${i}`, expires: null, title: `Database rule ${i} for topic${i}`, body: `**Why:** bench ${i}.\n**How to apply:** rule ${i}.`, tags: [`topic${i}`] });
 }
-fs.writeFileSync(path.join(proj, '.foundry', 'runbooks', 'bench-release.md'), '---\ntitle: Bench release\ntrigger: release\n---\n\n# Bench release\n\n1. Run the tests.\n2. Tag.\n');
+fs.writeFileSync(path.join(proj, '.emberdoor', 'runbooks', 'bench-release.md'), '---\ntitle: Bench release\ntrigger: release\n---\n\n# Bench release\n\n1. Run the tests.\n2. Tag.\n');
 const finding = (i) => ({ id: `F-${i}`, severity: 'info', title: 'Bench finding', summary: 'Synthetic finding for the MCP benchmark.', failureScenario: 'none: benchmark fixture', confidence: 'high' });
 
 const CASES = {

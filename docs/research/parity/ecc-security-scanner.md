@@ -2,7 +2,7 @@
 
 Status: requirements analysis, proposed, not decided. Written 2026-12-08 on branch
 `research/parity-ecc-security`. Part of the parity programme (shared brief of 2026-12-08:
-superpowers, ECC and claude-skills become Foundry's own requirements, never dependencies).
+superpowers, ECC and claude-skills become Emberdoor's own requirements, never dependencies).
 
 ## 1 Header
 
@@ -14,7 +14,7 @@ superpowers, ECC and claude-skills become Foundry's own requirements, never depe
 | Source B version | npm `ecc-agentshield` **1.6.0** (`npm view ecc-agentshield version`, retrieved 2026-12-08T08:16Z); repository `package.json` at HEAD also says 1.6.0 |
 | Source B commit | `b0891303bdcd6037376a94263d45cfd2ff3dfb98` (default branch `main` HEAD via `gh api`, commit date 2026-09-10; retrieved 2026-12-08T08:16Z) |
 | Source B licence | MIT (`gh api repos/affaan-m/agentshield` → `license.spdx_id`) |
-| Foundry baseline | worktree `parity-ecc-security` at `8faf139` (branch from `phase1/integration`); M82 read-only from `feat/m82-shell-writes` |
+| Emberdoor baseline | worktree `parity-ecc-security` at `8faf139` (branch from `phase1/integration`); M82 read-only from `feat/m82-shell-writes` |
 | Method | Read-only. No ECC or AgentShield code was executed. AgentShield files were downloaded through the GitHub API into the session scratchpad; exactly what was opened, grepped or only downloaded is listed in §2.3. Anything about AgentShield not listed there is a README claim and is marked as such. GitHub SARIF requirements were read from GitHub Docs on 2026-12-08. |
 
 ### 1.1 Counts (taken by command)
@@ -204,7 +204,7 @@ an evidence pack (a directory of reports with a SHA-256 manifest, redacted by de
 remediation plan keyed by stable fingerprints, and structured logs (NDJSON/JSON).
 
 **Exit codes.** §2.3. The convention is "2 = something critical was found" — the opposite of
-Foundry's "2 = could not measure".
+Emberdoor's "2 = could not measure".
 
 **CI.** A GitHub Action (`uses: affaan-m/agentshield@v1`, a moving tag) with inputs for path,
 minimum severity, fail-on-findings, format, SARIF path, baseline, policy, supply-chain checks
@@ -242,19 +242,19 @@ rate limit; its policy loader returns allow-all when the policy file is invalid 
 | AgentShield scan | external CLI via unpinned `npx` | enforced only where a CI job fails on it, and then only on `critical` by default in the CLI |
 | `scripts/ci/*` | ECC's own CI | enforced for the ECC repository only |
 
-### 2.6 Foundry today (worktree `8faf139`, plus `feat/m82-shell-writes` read-only)
+### 2.6 Emberdoor today (worktree `8faf139`, plus `feat/m82-shell-writes` read-only)
 
-| Area | Foundry asset | Behaviour |
+| Area | Emberdoor asset | Behaviour |
 |---|---|---|
-| Destructive shell | `plugins/foundry-core/hooks/guard-bash.mjs` | PreToolUse and PreSkillShellCommand on Bash and PowerShell; rules `foundry-config-write`, `rm-recursive-force`, `git-push-force`, `git-reset-hard-remote`, `git-clean-force`, `db-drop`, `chmod-777`, `curl-pipe-shell`, `history-rewrite`; deny (or ask under `enforcement: "warn"`; always deny for skill-injected commands); per-rule expiring override in `.foundry/overrides.json`; fail closed on unreadable input and on commands above 100 000 characters |
+| Destructive shell | `plugins/emberdoor-core/hooks/guard-bash.mjs` | PreToolUse and PreSkillShellCommand on Bash and PowerShell; rules `emberdoor-config-write`, `rm-recursive-force`, `git-push-force`, `git-reset-hard-remote`, `git-clean-force`, `db-drop`, `chmod-777`, `curl-pipe-shell`, `history-rewrite`; deny (or ask under `enforcement: "warn"`; always deny for skill-injected commands); per-rule expiring override in `.emberdoor/overrides.json`; fail closed on unreadable input and on commands above 100 000 characters |
 | Writes | `hooks/guard-write.mjs` | credential shapes from `lib/secrets.mjs` denied with no override; switchboard files always asked, never overridable; `protectedPaths` (CI workflows, lockfiles, migrations, lint/format/coverage configs) asked; read-before-write asked |
 | Shell writes | `feat/m82-shell-writes`: `lib/shell-writes.mjs`, `lib/write-rules.mjs` | the same secret and protected-path rules applied to shell write targets and inline content; a published residual (child-process writes, 36 corpus forms) |
 | Connectors | `hooks/connector-gate.mjs`, `data/outward-tools.json` | `mcp__*` calls classified `local / read / outward / irreversible`; outward and irreversible asked; unknown = outward; under `scale: enterprise` a distinct approver attestation is required |
-| Settings | `.foundry/config.json` | `enforcement: gate|warn|off` (strictest wins across governing roots), `secretScan`, `readBeforeWrite`, `protectedPaths`, `connectors.gate`; fact-0009: a level never disables a gate whose own flag is on |
-| Diagnostics | `bin/foundry.mjs doctor`, `lib/doctor-checks.mjs` | hook integrity manifest (`match / drift / could-not-measure`), MCP probe, hook overlap, rule files; exit 0 / 1 fail / 2 could-not-measure (fact-0012) |
+| Settings | `.emberdoor/config.json` | `enforcement: gate|warn|off` (strictest wins across governing roots), `secretScan`, `readBeforeWrite`, `protectedPaths`, `connectors.gate`; fact-0009: a level never disables a gate whose own flag is on |
+| Diagnostics | `bin/emberdoor.mjs doctor`, `lib/doctor-checks.mjs` | hook integrity manifest (`match / drift / could-not-measure`), MCP probe, hook overlap, rule files; exit 0 / 1 fail / 2 could-not-measure (fact-0012) |
 | Audit | `skills/audit-agent-surface/SKILL.md` (+ `references/threat-model.md`, `hardening.md`) | **a prose procedure the model follows**, read-only, emits `finding.v1[]` + `review.v1`; covers permission mode, allow/deny, hooks and the writability of their scripts, MCP, plugin provenance, credentials; no code, no rule ids, no baseline, no SARIF |
 | Contracts | `schemas/finding.v1`, `check-result.v1`, `review.v1` | `finding.v1` is closed (`additionalProperties: false`) and has no rule id, fingerprint, layer, source kind or suppression state; M63 already lists "non-breaking additions to `finding`" as pending |
-| Gate telemetry | `lib/gates-report.mjs` (`foundry gates report`) | counts of blocked/escalated/overridden per built-in gate id, local only |
+| Gate telemetry | `lib/gates-report.mjs` (`emberdoor gates report`) | counts of blocked/escalated/overridden per built-in gate id, local only |
 
 ## 3 Inventory and per-item verdicts
 
@@ -287,12 +287,12 @@ rate limit; its policy loader returns allow-all when the policy file is invalid 
 | # | Asset (ECC path) | Kind | What it does | Verdict | Reference |
 |---|---|---|---|---|---|
 | 1 | `the-security-guide.md` | doc | agent attack-surface essay and "minimum bar" | GAP | REQ-ECCX-019, -020, -022, -023, -030 |
-| 2 | `SECURITY.md` | doc | disclosure policy, official surfaces, token grep | EXISTS | `SECURITY.md` (Foundry root); the token grep is subsumed by REQ-ECCX-002 |
-| 3 | `agents/security-reviewer.md` | agent | code security review | EXISTS | `plugins/foundry-dev/agents/appsec-reviewer.md` |
+| 2 | `SECURITY.md` | doc | disclosure policy, official surfaces, token grep | EXISTS | `SECURITY.md` (Emberdoor root); the token grep is subsumed by REQ-ECCX-002 |
+| 3 | `agents/security-reviewer.md` | agent | code security review | EXISTS | `plugins/emberdoor-dev/agents/appsec-reviewer.md` |
 | 4 | `agents/opensource-sanitizer.md` | agent | pre-release leak sweep (secrets, PII, internal refs) | GAP | REQ-ECCX-011 |
 | 5 | `commands/security-scan.md` | command | runs AgentShield, prioritises findings | GAP | REQ-ECCX-001 |
-| 6 | `commands/harness-audit.md` + `scripts/harness-audit.js` + `scripts/lib/harness-audit-consumer.js` | command+script | 12-category readiness scorecard | DECLINE | scores file presence, not effect; `foundry doctor`, `foundry gates report` and M83 measure enforcement |
-| 7 | `rules/common/security.md` | rule | generic pre-commit security checklist | EXISTS | `plugins/foundry-dev/skills/security-review/SKILL.md` |
+| 6 | `commands/harness-audit.md` + `scripts/harness-audit.js` + `scripts/lib/harness-audit-consumer.js` | command+script | 12-category readiness scorecard | DECLINE | scores file presence, not effect; `emberdoor doctor`, `emberdoor gates report` and M83 measure enforcement |
+| 7 | `rules/common/security.md` | rule | generic pre-commit security checklist | EXISTS | `plugins/emberdoor-dev/skills/security-review/SKILL.md` |
 | 8 | `rules/angular/security.md` | rule | language checklist | DECLINE | routed to ECC rules parity |
 | 9 | `rules/arkts/security.md` | rule | language checklist | DECLINE | routed |
 | 10 | `rules/cpp/security.md` | rule | language checklist | DECLINE | routed |
@@ -317,8 +317,8 @@ rate limit; its policy loader returns allow-all when the policy file is invalid 
 | 29 | `skills/agent-security-hardening` | skill | hardening guidance for agent runtimes handling untrusted content | GAP | REQ-ECCX-023 |
 | 30 | `skills/defi-amm-security` | skill | Solidity AMM checklist | DECLINE | out of the scanner's mission; routed to ECC skills parity |
 | 31 | `skills/django-security` | skill | framework checklist | DECLINE | routed |
-| 32 | `skills/gateguard` (+ `scripts/hooks/gateguard-fact-force.js`, ten `scripts/lib/gateguard-*.js`, `gateguard-report.js`, `dev/gateguard-eval.js`) | skill+hook | deny first edit until facts are stated | EXISTS | `plugins/foundry-core/hooks/guard-write.mjs` read-before-write (the fact-forcing question set is a quality topic for the hooks parity document) |
-| 33 | `skills/healthcare-phi-compliance` | skill | PHI handling patterns | DECLINE | domain compliance; routed (Foundry: `plugins/foundry-legal/skills/privacy-review`) |
+| 32 | `skills/gateguard` (+ `scripts/hooks/gateguard-fact-force.js`, ten `scripts/lib/gateguard-*.js`, `gateguard-report.js`, `dev/gateguard-eval.js`) | skill+hook | deny first edit until facts are stated | EXISTS | `plugins/emberdoor-core/hooks/guard-write.mjs` read-before-write (the fact-forcing question set is a quality topic for the hooks parity document) |
+| 33 | `skills/healthcare-phi-compliance` | skill | PHI handling patterns | DECLINE | domain compliance; routed (Emberdoor: `plugins/emberdoor-legal/skills/privacy-review`) |
 | 34 | `skills/hipaa-compliance` | skill | HIPAA entry point | DECLINE | domain compliance; routed |
 | 35 | `skills/hookify-rules` + `scripts/hooks/hookify-runtime.js` | skill+hook | user-authored regex warn/block rules | GAP | REQ-ECCX-026 |
 | 36 | `skills/laravel-security` | skill | framework checklist | DECLINE | routed |
@@ -329,17 +329,17 @@ rate limit; its policy loader returns allow-all when the policy file is invalid 
 | 41 | `skills/rails-security` | skill | framework checklist | DECLINE | routed |
 | 42 | `skills/safety-guard` | skill | careful / freeze / guard modes, advisory | GAP | REQ-ECCX-022 (enforced, per category) |
 | 43 | `skills/security-bounty-hunter` | skill | hunt reportable vulnerabilities | DECLINE | offensive work belongs behind the engagement gate (M35 scope line read); not scanner scope |
-| 44 | `skills/security-review` (+ `cloud-infrastructure-security.md`) | skill | code security checklist | EXISTS | `plugins/foundry-dev/skills/security-review/SKILL.md` |
+| 44 | `skills/security-review` (+ `cloud-infrastructure-security.md`) | skill | code security checklist | EXISTS | `plugins/emberdoor-dev/skills/security-review/SKILL.md` |
 | 45 | `skills/security-scan` | skill | AgentShield wrapper | GAP | REQ-ECCX-001 |
 | 46 | `skills/springboot-security` | skill | framework checklist | DECLINE | routed |
-| 47 | `skills/web-perimeter-owasp-2025-audit` | skill | passive web perimeter audit (cache poisoning, exposed `.git`, headers, crawler files) | DECLINE | routed to ECC skills parity; Foundry `plugins/foundry-dev/skills/harden-headers` covers headers and cookies only, so this is not EXISTS |
+| 47 | `skills/web-perimeter-owasp-2025-audit` | skill | passive web perimeter audit (cache poisoning, exposed `.git`, headers, crawler files) | DECLINE | routed to ECC skills parity; Emberdoor `plugins/emberdoor-dev/skills/harden-headers` covers headers and cookies only, so this is not EXISTS |
 | 48 | `skills/ecc-contribution-review` (security evidence tests) | skill | ECC's own contribution intake | DECLINE | ECC-internal process |
 | 49 | hook `pre:bash:block-no-verify` | hook | blocks `--no-verify` and hooks-path redirection | GAP | REQ-ECCX-017 |
-| 50 | hook `pre:config-protection` | hook | blocks edits to lint/formatter configs | EXISTS | `DEFAULT_PROTECTED_PATHS` in `plugins/foundry-core/lib/foundry.mjs` (ask, not block) |
+| 50 | hook `pre:config-protection` | hook | blocks edits to lint/formatter configs | EXISTS | `DEFAULT_PROTECTED_PATHS` in `plugins/emberdoor-core/lib/emberdoor.mjs` (ask, not block) |
 | 51 | hook `pre:governance-capture` | hook | opt-in security event capture | GAP | REQ-ECCX-021 |
-| 52 | hooks `pre:mcp-health-check` / `post:mcp-health-check` | hook | MCP availability probe | EXISTS | `plugins/foundry-core/lib/mcp-probe.mjs` via `foundry doctor` |
+| 52 | hooks `pre:mcp-health-check` / `post:mcp-health-check` | hook | MCP availability probe | EXISTS | `plugins/emberdoor-core/lib/mcp-probe.mjs` via `emberdoor doctor` |
 | 53 | `scripts/hooks/insaits-security-monitor.py` + wrapper | hook script | opt-in third-party monitor, not wired | DECLINE | Python dependency in a zero-dependency kernel; not wired even in ECC |
-| 54 | `scripts/config-health.py` + `config_health_{constants,paths,scan}.py` | script | hook wiring and rule reference health | EXISTS | `foundry doctor` (`lib/doctor-checks.mjs`, `integrity.mjs`, `coexistence.mjs`) |
+| 54 | `scripts/config-health.py` + `config_health_{constants,paths,scan}.py` | script | hook wiring and rule reference health | EXISTS | `emberdoor doctor` (`lib/doctor-checks.mjs`, `integrity.mjs`, `coexistence.mjs`) |
 | 55 | `scripts/mcp-inventory.js` + `lib/mcp-inventory/*` | script | MCP server inventory across harnesses | GAP | REQ-ECCX-002 |
 | 56 | `scripts/ci/check-unicode-safety.js` | CI script | hidden Unicode check | GAP | REQ-ECCX-014 |
 | 57 | `scripts/ci/validate-workflow-security.js` | CI script | unsafe privileged workflow checkouts | GAP | REQ-ECCX-024 |
@@ -347,8 +347,8 @@ rate limit; its policy loader returns allow-all when the policy file is invalid 
 | 59 | `scripts/ci/validate-hooks.js` | CI script | `hooks.json` schema validation | EXISTS | `scripts/validate-assets.mjs` |
 | 60 | `scripts/ci/issue-submission-guard.js` | CI script | issue intake abuse guard | DECLINE | repository-maintenance automation, not agent-surface security |
 | 61 | `scripts/ci/pr-burst-guard.js` | CI script | PR flood guard | DECLINE | same |
-| 62 | `scripts/release-approval-gate.js` | script | checks that recorded release decisions exist for each distribution channel (GitHub prerelease, npm, plugin tag, …) | DECLINE | release-process automation, outside the agent-surface scope; Foundry's release authorization is the `Authorization` section of `.foundry/runbooks/publish-release.md` (a runbook, not a machine gate) |
-| 63 | `scripts/lib/claude-dry-run-sandbox.js` | script | installer dry run over Claude state | EXISTS | `foundry uninstall` / `foundry repair` dry runs (`plugins/foundry-core/lib/install-record.mjs`) |
+| 62 | `scripts/release-approval-gate.js` | script | checks that recorded release decisions exist for each distribution channel (GitHub prerelease, npm, plugin tag, …) | DECLINE | release-process automation, outside the agent-surface scope; Emberdoor's release authorization is the `Authorization` section of `.foundry/runbooks/publish-release.md` (a runbook, not a machine gate) |
+| 63 | `scripts/lib/claude-dry-run-sandbox.js` | script | installer dry run over Claude state | EXISTS | `emberdoor uninstall` / `emberdoor repair` dry runs (`plugins/emberdoor-core/lib/install-record.mjs`) |
 | 64 | `scripts/lib/install/hook-consent.js` | script | consent and capability disclosure before hooks materialise | GAP | REQ-ECCX-028 |
 | 65 | `scripts/lib/hook-flags.js` | script | profiles and per-hook disable by environment | DECLINE | environment switches outside a protected file are the weakness REQ-ECCX-022/-027 remove; the useful idea (profiles) is re-specified there |
 | 66 | AgentShield (external, `ecc-agentshield` 1.6.0) | external tool | configuration scanner, Action, runtime monitor | GAP | REQ-ECCX-001 … -016 |
@@ -359,7 +359,7 @@ Counted with `grep -cE '^\| [0-9]+ \|.*\| <VERDICT> \|'` on the table above: **E
 PLANNED 0 · GAP 16 · DECLINE 40 = 66**. Of the 40 DECLINE, **32 are routed** (21 language rules,
 11 framework/domain skills) to the ECC rules and skills parity documents, and **8 are rejected**
 for the reasons in the table (#6, 43, 48, 53, 60, 61, 62, 65). The EXISTS verdicts were checked by
-opening the Foundry asset's frontmatter (#3, 7, 44) or code (#32, 50, 52, 54, 59, 63) and the
+opening the Emberdoor asset's frontmatter (#3, 7, 44) or code (#32, 50, 52, 54, 59, 63) and the
 repository `SECURITY.md` (#2). PLANNED is zero because no milestone read for this
 analysis (M07, M17 opening, M35/M37/M39/M74 opening lines, M63, M82, M89) carries an exit
 criterion that delivers any of the 16 gaps; M63 only decides *whether* `finding` gets a v2.
@@ -371,7 +371,7 @@ gates Phases 2–5), and each states the track or phase it would naturally join.
 
 Common definitions used below:
 
-- **Scanner** — the new `foundry scan` command (REQ-ECCX-001).
+- **Scanner** — the new `emberdoor scan` command (REQ-ECCX-001).
 - **Layer** — one configuration source: `managed` (if the harness exposes one), `user`
   (`~/.claude/settings.json`), `project` (`.claude/settings.json`), `local`
   (`.claude/settings.local.json`), `plugin:<name>` (each enabled plugin's `hooks/hooks.json`,
@@ -379,45 +379,45 @@ Common definitions used below:
 - **Source kind** — where a finding sits, as defined in REQ-ECCX-004.
 - **CNM** — could-not-measure (fact-0012).
 
-### 4.A The scanner (gap: Foundry's agent-surface audit is prose; ECC's is an external, unpinned npm tool)
+### 4.A The scanner (gap: Emberdoor's agent-surface audit is prose; ECC's is an external, unpinned npm tool)
 
-#### REQ-ECCX-001 · `foundry scan`: a deterministic, zero-dependency agent-surface scanner
+#### REQ-ECCX-001 · `emberdoor scan`: a deterministic, zero-dependency agent-surface scanner
 
 - **Derives from:** #5 `commands/security-scan`, #45 `skills/security-scan`, #66 AgentShield.
 - **User problem:** I want to know, in seconds and without trusting the model's reading, what my
   agent configuration lets code do — and get the same answer every time.
-- **Requirement:** ship `foundry scan` in `foundry-core` (Node standard library only, like
-  `foundry doctor`). It reads every layer, evaluates the rule catalogue (REQ-ECCX-003), and emits
+- **Requirement:** ship `emberdoor scan` in `emberdoor-core` (Node standard library only, like
+  `emberdoor doctor`). It reads every layer, evaluates the rule catalogue (REQ-ECCX-003), and emits
   the contracts of REQ-ECCX-006. The `audit-agent-surface` skill becomes the **interpreter** of
-  the scanner's output (it runs `foundry scan --json`, then explains, prioritises and proposes
+  the scanner's output (it runs `emberdoor scan --json`, then explains, prioritises and proposes
   fixes) instead of the procedure that produces findings by reading files itself. Better than
   the source: no download at scan time (ECC runs `npx ecc-agentshield` unpinned, the exact
   supply-chain pattern its own rules flag); deterministic; offline; never sends configuration to
-  an LLM; reports CNM instead of silence; one finding contract shared with every other Foundry
+  an LLM; reports CNM instead of silence; one finding contract shared with every other Emberdoor
   audit.
 - **Configuration surface:** `--scope user|project|all` (default `all`), `--path <dir>`,
-  `--rules <preset>` and `.foundry/scan.json` (REQ-ECCX-003), `--format text|json|sarif`,
+  `--rules <preset>` and `.emberdoor/scan.json` (REQ-ECCX-003), `--format text|json|sarif`,
   `--fail-on <severity>` (REQ-ECCX-007), `--baseline`, `--no-baseline` (REQ-ECCX-008).
 - **Acceptance criteria:**
   - Given a fixture project with `Bash(*)` in the project allow list, when
-    `node plugins/foundry-core/bin/foundry.mjs scan --path <fixture> --json` runs, then the output
+    `node plugins/emberdoor-core/bin/emberdoor.mjs scan --path <fixture> --json` runs, then the output
     holds a finding with rule id `perm-allow-unbounded`, layer `project`, and the exit code is 1.
   - Given the same fixture run twice, then the two JSON outputs are byte-identical except the
     timestamp fields (a test diffs them).
-  - Given `node --test plugins/foundry-core/test/scan*.test.mjs`, then it passes with the network
+  - Given `node --test plugins/emberdoor-core/test/scan*.test.mjs`, then it passes with the network
     disabled (the test sets an invalid proxy and asserts no socket is opened).
-  - `grep -c '"dependencies"' plugins/foundry-core/package.json` prints 0 or the file has none.
-- **Proposed home:** `foundry-core` kernel (`lib/scan/*.mjs`, `bin/foundry.mjs scan`); a new
+  - `grep -c '"dependencies"' plugins/emberdoor-core/package.json` prints 0 or the file has none.
+- **Proposed home:** `emberdoor-core` kernel (`lib/scan/*.mjs`, `bin/emberdoor.mjs scan`); a new
   milestone in Track V's successor patch window or Phase 1 hardening (it strengthens the D22
   "rules applied" claim, so it ranks after M82/M83).
 - **Depends on:** REQ-ECCX-002 … -007.
-- **Priority:** **P0** — the agent-surface audit is Foundry's answer to AgentShield, and today it
+- **Priority:** **P0** — the agent-surface audit is Emberdoor's answer to AgentShield, and today it
   has no code behind it.
 
 #### REQ-ECCX-002 · Surface coverage: every place that executes, grants or instructs
 
 - **Derives from:** #55 `mcp-inventory`, #66 AgentShield discovery, #2 `SECURITY.md` token grep,
-  Foundry `audit-agent-surface` Steps 1–5.
+  Emberdoor `audit-agent-surface` Steps 1–5.
 - **User problem:** an audit that skips one layer gives me a clean report on a machine that is not
   clean.
 - **Requirement:** the scanner enumerates and reports, per layer, at least these surfaces:
@@ -432,8 +432,8 @@ Common definitions used below:
   | Instruction files | `CLAUDE.md` (all levels), `.claude/rules/**`, agent, skill and command markdown of every layer | hidden Unicode and comments (REQ-ECCX-014); auto-run and "without asking" instructions; instructions to fetch-and-execute; instructions to suppress warnings; asset-level tool grants (`allowed-tools` vs `disallowed-tools` misunderstanding the skill already names) |
   | Environment overrides | `env` blocks in settings layers | API base URL overrides, proxy variables, credential-shaped values (names reported, values never) |
   | Secrets in configuration | all of the above files | the detectors of `lib/secrets.mjs`, one implementation shared with the write gate |
-  | Foundry switchboard | `.foundry/config.json`, `overrides.json`, `approvals.json` | `enforcement: "off"`, expired or open-ended overrides, gates switched off, and the security-level matrix of REQ-ECCX-022 |
-  | Memory | `.foundry/memory` index and facts (read through the kernel, not by hand) | hidden content and instruction-shaped text in facts (memory-poisoning surface named by the ECC guide) |
+  | Emberdoor switchboard | `.emberdoor/config.json`, `overrides.json`, `approvals.json` | `enforcement: "off"`, expired or open-ended overrides, gates switched off, and the security-level matrix of REQ-ECCX-022 |
+  | Memory | `.emberdoor/memory` index and facts (read through the kernel, not by hand) | hidden content and instruction-shaped text in facts (memory-poisoning surface named by the ECC guide) |
 
   A layer that exists but cannot be read is CNM for that layer with the reason; an absent layer
   is reported as absent (a note), never silently skipped. The rows mechanise what
@@ -451,7 +451,7 @@ Common definitions used below:
   - Given a credential-shaped value in an MCP `env` block of a fixture, then the finding names the
     variable and file and the report text contains no substring of the value (test asserts with
     the fixture value).
-- **Proposed home:** `foundry-core` (`lib/scan/surfaces/*.mjs`), same milestone as -001.
+- **Proposed home:** `emberdoor-core` (`lib/scan/surfaces/*.mjs`), same milestone as -001.
 - **Depends on:** REQ-ECCX-013, -014.
 - **Priority:** **P0** — coverage is the product.
 
@@ -460,16 +460,16 @@ Common definitions used below:
 - **Derives from:** #66 AgentShield rule modules, external rule packs, organisation policy packs.
 - **User problem:** I need to know exactly which checks ran, turn off the ones that do not fit my
   setup without forking anything, and add my own.
-- **Requirement:** every rule is a record in `plugins/foundry-core/data/scan-rules.json`:
+- **Requirement:** every rule is a record in `plugins/emberdoor-core/data/scan-rules.json`:
   `id` (stable kebab-case, never reused), `surface`, `category` (one of the security-level
   categories of REQ-ECCX-022 plus `instructions` and `supply-chain`), `defaultSeverity`,
   `enables` (one sentence: what an attacker gains), `remediation`, `appliesTo` (source kinds),
   `heuristic` (true ⇒ a hit is `review`, never a confirmed violation; §2.3 of the roadmap),
   `standard` (a pointer such as an OWASP or CWE id, only when the edition was verified),
-  `since` (Foundry version). Rule sets:
+  `since` (Emberdoor version). Rule sets:
   - presets `baseline` (default: every non-heuristic rule), `strict` (adds heuristic rules),
     `ci` (baseline + CI workflow rules of REQ-ECCX-024), `minimal` (critical-impact rules only);
-  - `.foundry/scan.json` may set `preset`, `disable: [ruleId…]` (each with `reason`, `expires`),
+  - `.emberdoor/scan.json` may set `preset`, `disable: [ruleId…]` (each with `reason`, `expires`),
     `severity: {ruleId: level}` (raising is free; **lowering** requires a `reason` and is printed
     in every report), and `packs: [path…]` for user rule packs;
   - a user rule pack holds declarative rules only (glob, regex, json-path — the existing
@@ -477,18 +477,18 @@ Common definitions used below:
     duplicate ids, an id colliding with a built-in, or a regex rejected by a linear-time guard
     (no nested quantifiers, bounded length) make the scan exit 2 with the reason.
   Better than the source: AgentShield's rule packs are raw JavaScript regexes with no ReDoS guard
-  and can only add rules; Foundry's set can also disable or re-grade with a recorded, expiring
+  and can only add rules; Emberdoor's set can also disable or re-grade with a recorded, expiring
   reason, and the effective set is printed.
-- **Configuration surface:** as above; `foundry scan --list-rules [--json]` prints the effective
+- **Configuration surface:** as above; `emberdoor scan --list-rules [--json]` prints the effective
   set with the source of each decision.
 - **Acceptance criteria:**
   - `node scripts/validate-assets.mjs` fails when two rules share an id or a rule lacks `enables`.
-  - Given `.foundry/scan.json` disabling a rule without `expires`, then `foundry scan` exits 2 and
+  - Given `.emberdoor/scan.json` disabling a rule without `expires`, then `emberdoor scan` exits 2 and
     names the entry.
   - Given a pack with the regex `(a+)+$`, then the scan exits 2 with reason
     `rule-pack-unsafe-regex`.
-  - `foundry scan --list-rules --json | node -e '…'` shows `disabledBy` for every disabled rule.
-- **Proposed home:** `foundry-core` data + `lib/scan/rules.mjs`.
+  - `emberdoor scan --list-rules --json | node -e '…'` shows `disabledBy` for every disabled rule.
+- **Proposed home:** `emberdoor-core` data + `lib/scan/rules.mjs`.
 - **Depends on:** -001; reuses `lib/check-kinds.mjs`.
 - **Priority:** **P1** — needed for adoption, but the catalogue can ship with presets first.
 
@@ -505,20 +505,20 @@ Common definitions used below:
   `--fail-on-templates` is set. **Secrets are the exception: a credential literal fails at any
   source kind.** The classification rules (which directories are example-like) are data, listed
   by `--list-rules`, so a user can see why a file was classified.
-- **Configuration surface:** `exampleRoots` in `.foundry/scan.json` (adds to, never replaces, the
+- **Configuration surface:** `exampleRoots` in `.emberdoor/scan.json` (adds to, never replaces, the
   default list); `--fail-on-templates`.
 - **Acceptance criteria:** Given a fixture repository with a risky MCP server under
   `docs/examples/.mcp.json` and none active, then the exit code is 0, the finding appears under
   "not running" with `sourceKind: docs-example`; given a credential literal in the same file, the
   exit code is 1.
-- **Proposed home:** `foundry-core`.
+- **Proposed home:** `emberdoor-core`.
 - **Depends on:** -001, -002.
 - **Priority:** **P0** — without it the scanner's first run on a real repository is noise, and
   noise is how security tools get switched off.
 
 #### REQ-ECCX-005 · Severity by what the finding enables; no grade as a gate
 
-- **Derives from:** #66 AgentShield severity, score and recognised defences; Foundry
+- **Derives from:** #66 AgentShield severity, score and recognised defences; Emberdoor
   `audit-agent-surface` Step 6.
 - **User problem:** I need to fix the thing that matters first, and I do not want a letter grade
   that I can raise by adding decorative rules.
@@ -527,24 +527,24 @@ Common definitions used below:
   high = prompts disabled, writable hook script, committed secret; medium = broad allow, unpinned
   marketplace, missing key-material deny; low = hygiene; info = context). Additionally:
   - each rule's `enables` sentence is printed with the finding;
-  - **recognised defences** (deny rules for key material, blocking PreToolUse hooks, Foundry gates
+  - **recognised defences** (deny rules for key material, blocking PreToolUse hooks, Emberdoor gates
     armed, sandboxed modes) are listed in the report and never change severities or exit codes;
   - an optional posture summary (counts by severity and category) is printed; **no numeric score
     or letter grade is computed** — a score is a second, gameable measure of the same counts, and
-    Foundry gates on findings, not on a number;
+    Emberdoor gates on findings, not on a number;
   - severities are mapped once to SARIF `security-severity` (REQ-ECCX-009).
 - **Configuration surface:** per-rule severity override (REQ-ECCX-003).
 - **Acceptance criteria:** Given a fixture with one high and ten low findings, then the report
-  lists the high first and prints no grade; `grep -rn "grade" plugins/foundry-core/lib/scan`
+  lists the high first and prints no grade; `grep -rn "grade" plugins/emberdoor-core/lib/scan`
   prints nothing.
-- **Proposed home:** `foundry-core`.
+- **Proposed home:** `emberdoor-core`.
 - **Depends on:** -003.
 - **Priority:** **P1**.
 
 #### REQ-ECCX-006 · Output contracts: `finding` with rule identity, `check-result.v1`, `review.v1`
 
-- **Derives from:** #66 AgentShield JSON shape and fingerprint; Foundry contracts.
-- **User problem:** I want to feed the scanner's results to CI, to other Foundry agents and to
+- **Derives from:** #66 AgentShield JSON shape and fingerprint; Emberdoor contracts.
+- **User problem:** I want to feed the scanner's results to CI, to other Emberdoor agents and to
   my tracker without parsing prose.
 - **Requirement:**
   - **Findings.** `finding.v1` is closed and lacks `ruleId`, `fingerprint`, `layer`,
@@ -556,11 +556,11 @@ Common definitions used below:
     `enables`; `location.file`/`line`; `evidence[]` with `kind: file`) and carries the extra
     fields in a scanner report wrapper, not inside the finding.
   - **Run status.** One `check-result.v1` per scan run (`checkId: agent-surface-scan`,
-    `plugin: foundry-core`, `kind: script`, status `pass | fail | could-not-measure` from the exit
+    `plugin: emberdoor-core`, `kind: script`, status `pass | fail | could-not-measure` from the exit
     code, `reason` per the existing enum). The M11 runner's `script` kind runs a plugin's
     `scripts/*.mjs` (header of `lib/checks.mjs`) and pack.v2 `checks[]` live inside each
     `controls[]` entry, so a pack can call the scanner only through a thin wrapper
-    `plugins/foundry-core/scripts/agent-surface-scan.mjs` that execs the scanner with fixed
+    `plugins/emberdoor-core/scripts/agent-surface-scan.mjs` that execs the scanner with fixed
     arguments; that wiring is a design proposal, not yet tried.
   - **Roll-up.** One `review.v1` (`dimension: agent-surface`) whose `verdict` answers the
     skill's question: "would this machine be safe to leave running an autonomous agent?"
@@ -575,50 +575,50 @@ Common definitions used below:
     their detector id before hashing, so the fingerprint never encodes a secret).
 - **Configuration surface:** `--format json|text|sarif`, `--out <file>`.
 - **Acceptance criteria:**
-  - `foundry validate finding.v1 <each finding>` passes for every finding the scanner writes.
-  - `foundry validate check-result.v1 <run file>` passes; a forced CNM run carries a `reason`.
+  - `emberdoor validate finding.v1 <each finding>` passes for every finding the scanner writes.
+  - `emberdoor validate check-result.v1 <run file>` passes; a forced CNM run carries a `reason`.
   - Two runs on fixtures that differ only in a line moved yield equal fingerprints (test).
-- **Proposed home:** `foundry-core`; the `finding.v2` decision in **M63**.
+- **Proposed home:** `emberdoor-core`; the `finding.v2` decision in **M63**.
 - **Depends on:** -001, M63.
-- **Priority:** **P0** — contracts are how the scanner joins the rest of Foundry.
+- **Priority:** **P0** — contracts are how the scanner joins the rest of Emberdoor.
 
 #### REQ-ECCX-007 · Exit codes 0 / 1 / 2 with an explicit precedence and threshold
 
-- **Derives from:** #66 AgentShield exit codes (0/1/2/3/4/5/6, "2 = critical"), Foundry fact-0012.
+- **Derives from:** #66 AgentShield exit codes (0/1/2/3/4/5/6, "2 = critical"), Emberdoor fact-0012.
 - **User problem:** in CI I need "clean", "found something" and "could not look" to be three
   different results, and I must never get "clean" from a scan that did not run.
 - **Requirement:** `0` = every layer read, every effective rule evaluated, no unsuppressed finding
   at or above the fail threshold; `1` = at least one unsuppressed finding at or above the
   threshold (regardless of CNM elsewhere — a measured violation outranks a gap, as in
-  `foundry doctor`); `2` = nothing at or above the threshold **and** at least one CNM: an
+  `emberdoor doctor`); `2` = nothing at or above the threshold **and** at least one CNM: an
   unreadable layer, a POSIX permission check on a platform without POSIX modes (Windows), a
-  malformed `.foundry/scan.json`, baseline, suppression file or rule pack, a rule that threw, a
+  malformed `.emberdoor/scan.json`, baseline, suppression file or rule pack, a rule that threw, a
   walk that hit its entry cap. A malformed configuration file **stops the scan with 2 before any
   rule runs**, because a scan with half its configuration is not a scan. Usage errors print help
   and exit 2 as well (could not measure what was asked). The default threshold is `high`
   (AgentShield's CLI fails only on `critical`, so a scan full of `high` findings exits 0 — a
   weakness this requirement removes).
 - **Configuration surface:** `--fail-on critical|high|medium|low|info` and `failOn` in
-  `.foundry/scan.json` (lowering below `high` is printed in the report header).
+  `.emberdoor/scan.json` (lowering below `high` is printed in the report header).
 - **Acceptance criteria:** a table-driven test over fixtures asserts each exit code: clean ⇒ 0;
   one high ⇒ 1; one high plus one unreadable layer ⇒ 1; one unreadable layer only ⇒ 2;
   malformed suppression file ⇒ 2 with no findings printed; Windows permission check ⇒ CNM line
   (test runs on the M04 matrix).
-- **Proposed home:** `foundry-core`.
+- **Proposed home:** `emberdoor-core`.
 - **Depends on:** -001.
 - **Priority:** **P0**.
 
 #### REQ-ECCX-008 · Baseline and suppression file, owned, reasoned and expiring
 
-- **Derives from:** #66 AgentShield baseline and policy exceptions; Foundry `overrides.json`.
+- **Derives from:** #66 AgentShield baseline and policy exceptions; Emberdoor `overrides.json`.
 - **User problem:** I need to adopt the scanner on an existing setup without fixing everything on
   day one, and I must never forget what I accepted.
 - **Requirement:**
-  - **Baseline** `.foundry/scan-baseline.json`: fingerprints only (no evidence, no paths beyond
-    the relative file), written by `foundry scan --write-baseline`. With a baseline present, the
+  - **Baseline** `.emberdoor/scan-baseline.json`: fingerprints only (no evidence, no paths beyond
+    the relative file), written by `emberdoor scan --write-baseline`. With a baseline present, the
     fail threshold applies to **new** findings only; known findings are listed as `baselined`
     with `firstSeen`. A baseline older than a configured age (default 90 days) is a `note`.
-  - **Suppressions** `.foundry/scan-suppressions.json`: entries `{ruleId, fingerprint | path
+  - **Suppressions** `.emberdoor/scan-suppressions.json`: entries `{ruleId, fingerprint | path
     glob, reason, owner, expires, ticket?}`; `reason`, `owner` and `expires` required;
     `expires` at most 180 days ahead (configurable cap). Secrets may be suppressed **only by
     fingerprint**, never by glob, and never in an `active` layer. An expired suppression stops
@@ -634,12 +634,12 @@ Common definitions used below:
   - Given a baseline containing a finding's fingerprint, then the exit code is 0 and the finding
     is listed as `baselined`; given a new high finding, the exit code is 1.
   - Given a suppression whose `expires` is yesterday (test injects `--today`), then the finding is
-    active again and `foundry doctor` prints a FAIL line naming the rule.
+    active again and `emberdoor doctor` prints a FAIL line naming the rule.
   - Given a glob suppression for a secret rule, then the scan exits 2 with reason
     `suppression-invalid`.
-  - A Write to `.foundry/scan-suppressions.json` through the Write tool or a shell redirection is
+  - A Write to `.emberdoor/scan-suppressions.json` through the Write tool or a shell redirection is
     asked (hook test).
-- **Proposed home:** `foundry-core`; switchboard list in `lib/foundry.mjs` and M82's shell-write
+- **Proposed home:** `emberdoor-core`; switchboard list in `lib/emberdoor.mjs` and M82's shell-write
   rules.
 - **Depends on:** -006, M82.
 - **Priority:** **P0** — without it the scanner cannot be adopted on a real machine.
@@ -659,14 +659,14 @@ page text: only 2.1.0
   value in (0.0, 10.0] mapped to critical > 9.0, high 7.0–8.9, medium 4.0–6.9, low 0.1–3.9;
   `runAutomationDetails.id` is read as `category/run-id`; limits include 10 MB gzip-compressed
   per file, 25 000 results per run of which the top 5 000 are shown, 25 000 rules per run).
-  Foundry's mapping: critical 9.5, high 8.0, medium 5.5, low 2.0, info ⇒ `level: note` without
+  Emberdoor's mapping: critical 9.5, high 8.0, medium 5.5, low 2.0, info ⇒ `level: note` without
   `security-severity`. `partialFingerprints.primaryLocationLineHash` is set from the REQ-006
-  fingerprint so that GitHub deduplicates by Foundry's identity, not by a line hash the upload
+  fingerprint so that GitHub deduplicates by Emberdoor's identity, not by a line hash the upload
   action would compute. File-level findings get `region.startLine: 1` with columns. Category
-  `foundry/agent-surface`. Suppressed findings are emitted with a SARIF `suppressions` entry;
+  `emberdoor/agent-surface`. Suppressed findings are emitted with a SARIF `suppressions` entry;
   **how GitHub displays them is not stated on the page read and is unverified** — a test upload
   on a scratch repository settles it, together with whether GitHub deduplicates on a
-  `primaryLocationLineHash` that Foundry supplies, before the docs claim either. Output above the limits is
+  `primaryLocationLineHash` that Emberdoor supplies, before the docs claim either. Output above the limits is
   truncated by severity and the truncation is reported (exit 2 is not used for this; the run
   measured everything).
 - **Configuration surface:** `--format sarif --out <file>`, `--sarif-category <name>`.
@@ -677,7 +677,7 @@ page text: only 2.1.0
   - Every result has `partialFingerprints.primaryLocationLineHash` and at least one location.
   - A fixture producing 30 000 findings yields ≤ 25 000 results and a `properties.truncated`
     count.
-- **Proposed home:** `foundry-core` (`lib/scan/sarif.mjs`).
+- **Proposed home:** `emberdoor-core` (`lib/scan/sarif.mjs`).
 - **Depends on:** -006.
 - **Priority:** **P1**.
 
@@ -690,7 +690,7 @@ page text: only 2.1.0
 - **Requirement:** rules (category `supply-chain`): MCP `command` running a package runner with
   auto-install and no exact version; `@latest` or ranges; git URLs without a commit; remote MCP
   URLs over plaintext or raw IP; marketplaces on a moving branch; plugins whose installed commit
-  differs from the commit recorded at install (`lib/install-record.mjs` for Foundry plugins; the
+  differs from the commit recorded at install (`lib/install-record.mjs` for Emberdoor plugins; the
   harness's plugin metadata for others, CNM when unreadable). An **optional dated indicator
   file** (`data/supply-chain-indicators.json` with `checkedOn`, `expires`, `source` per entry,
   following the existing data-file convention) lists known-malicious package names; an expired
@@ -701,7 +701,7 @@ page text: only 2.1.0
 - **Acceptance criteria:** fixtures for each rule produce the expected rule id; with an indicator
   file whose `expires` is past, the rule appears as CNM and exit is 2 when nothing else fails;
   a test asserts no socket is opened without `--online`.
-- **Proposed home:** `foundry-core` rules; `foundry-dev` `supply-chain-guardian` consumes.
+- **Proposed home:** `emberdoor-core` rules; `emberdoor-dev` `supply-chain-guardian` consumes.
 - **Depends on:** -001, -003.
 - **Priority:** **P1**.
 
@@ -710,27 +710,27 @@ page text: only 2.1.0
 - **Derives from:** #4 `opensource-sanitizer`.
 - **User problem:** before I publish a repository I need to know whether it carries credentials,
   personal data or internal references — in files and in history.
-- **Requirement:** `foundry scan --surface repo` walks tracked files (and, with `--history`, the
+- **Requirement:** `emberdoor scan --surface repo` walks tracked files (and, with `--history`, the
   reachable history via `git log -p` read as a stream) with the `lib/secrets.mjs` detectors plus
   configurable patterns for internal host names, e-mail domains and ticket prefixes from
-  `.foundry/scan.json` (`leakPatterns`). Values are never printed; the finding names the file,
+  `.emberdoor/scan.json` (`leakPatterns`). Values are never printed; the finding names the file,
   line and detector. It reuses the walk limits of `check-kinds.mjs` (no symlink following, entry
-  cap ⇒ CNM). Paired with `foundry-dev` `secret-hygiene` for remediation and `foundry-oss`
+  cap ⇒ CNM). Paired with `emberdoor-dev` `secret-hygiene` for remediation and `emberdoor-oss`
   release flows.
 - **Configuration surface:** `--surface repo`, `--history`, `leakPatterns`.
 - **Acceptance criteria:** a fixture repository with a credential-shaped string in a tracked file
   and another only in a past commit yields two findings with `--history` and one without; the
   output contains no substring of either fixture value.
-- **Proposed home:** `foundry-core` scanner surface; `foundry-oss` release runbook step.
+- **Proposed home:** `emberdoor-core` scanner surface; `emberdoor-oss` release runbook step.
 - **Depends on:** -001.
 - **Priority:** **P2** — valuable, but `secret-hygiene` and the write gate already cover the
   common case.
 
 #### REQ-ECCX-012 · Fix proposals with verify-after-fix; never apply permission changes unasked
 
-- **Derives from:** #66 AgentShield `--fix` with re-scan and rollback; Foundry skill refusals.
+- **Derives from:** #66 AgentShield `--fix` with re-scan and rollback; Emberdoor skill refusals.
 - **User problem:** I want concrete edits, and I want proof they did not make things worse.
-- **Requirement:** `foundry scan --propose-fixes` emits, per fixable finding, a unified diff and
+- **Requirement:** `emberdoor scan --propose-fixes` emits, per fixable finding, a unified diff and
   a one-line rationale; it applies nothing. `audit-agent-surface --fix` presents them, applies
   only what the user approves, then re-runs the scan and reports **resolved / still present /
   new** by fingerprint; if a new finding at or above the threshold appears, it reverts the edit
@@ -741,13 +741,13 @@ page text: only 2.1.0
 - **Acceptance criteria:** on a fixture with an inline MCP credential, the proposed diff removes
   the literal and adds an `env` reference; after applying it, a re-scan shows the finding resolved
   and no new findings (test).
-- **Proposed home:** `foundry-core` + the skill.
+- **Proposed home:** `emberdoor-core` + the skill.
 - **Depends on:** -006.
 - **Priority:** **P2**.
 
 #### REQ-ECCX-013 · Hook-script writability and a trust anchor for third-party hooks
 
-- **Derives from:** Foundry `audit-agent-surface` Step 3 and `hardening.md` §3; absence of any
+- **Derives from:** Emberdoor `audit-agent-surface` Step 3 and `hardening.md` §3; absence of any
   writability check in AgentShield (grep-level, §2.3).
 - **User problem:** a hook script anyone can write is a way to run code on my next session
   start, and a plugin's hook can change under me without a release.
@@ -757,15 +757,15 @@ page text: only 2.1.0
   report: group- or world-writable file or ancestor directory; owner different from the current
   user or root; a symlink whose target leaves the plugin or project root; a script outside version
   control and outside any plugin. On Windows, POSIX mode checks are CNM with that reason. For
-  third-party plugins, `foundry scan --trust-hooks` records a per-user **trust file outside every
-  plugin directory** (`~/.foundry/hook-trust.json`: plugin, file, sha256, date); later scans and
+  third-party plugins, `emberdoor scan --trust-hooks` records a per-user **trust file outside every
+  plugin directory** (`~/.emberdoor/hook-trust.json`: plugin, file, sha256, date); later scans and
   `doctor` report any drift as `high`. This closes the limitation the skill states today
   (`integrity.json` sits in the same writable directory as the code it vouches for).
 - **Configuration surface:** `--trust-hooks`, `--untrust <plugin>`.
 - **Acceptance criteria:** a fixture hook script with mode 0666 yields `hook-script-writable`
   (POSIX legs of the matrix); the same test on Windows yields a CNM line; editing a trusted
   third-party fixture hook yields `hook-trust-drift` and `doctor` exit 1.
-- **Proposed home:** `foundry-core` (`lib/scan`, `lib/integrity.mjs` extension).
+- **Proposed home:** `emberdoor-core` (`lib/scan`, `lib/integrity.mjs` extension).
 - **Depends on:** -001.
 - **Priority:** **P1**.
 
@@ -780,14 +780,14 @@ page text: only 2.1.0
   (U+E0000–U+E007F), HTML comments in markdown outside code fences, long base64 runs, data URLs;
   heuristic phrase rules (override and identity-reassignment phrasing, "without asking",
   fetch-and-execute) marked `heuristic` ⇒ `review`. The deterministic Unicode subset also becomes
-  a **`validate-assets` check for Foundry's own assets** (fail on any hidden control character in
-  `plugins/**`), so Foundry ships nothing it would flag.
+  a **`validate-assets` check for Emberdoor's own assets** (fail on any hidden control character in
+  `plugins/**`), so Emberdoor ships nothing it would flag.
 - **Configuration surface:** rule-set file; `allowUnicodeIn` globs for legitimate bidirectional
   text (Arabic or Hebrew documentation), each with a reason.
 - **Acceptance criteria:** fixtures per character class produce findings; a fixture with the
   same text inside a fenced code block produces a `review`, not a violation; `node
   scripts/validate-assets.mjs` fails on a planted U+200B in a skill fixture.
-- **Proposed home:** `foundry-core` scanner + `scripts/validate-assets.mjs`.
+- **Proposed home:** `emberdoor-core` scanner + `scripts/validate-assets.mjs`.
 - **Depends on:** -001, -003.
 - **Priority:** **P1**.
 
@@ -796,19 +796,19 @@ page text: only 2.1.0
 - **Derives from:** #66 AgentShield false-positive audit, attack corpus and corpus gate.
 - **User problem:** I stop trusting a scanner after the third wrong finding; I also need proof
   it still catches what it claims.
-- **Requirement:** `plugins/foundry-core/test/fixtures/scan-corpus/` with, per rule, at least one
+- **Requirement:** `plugins/emberdoor-core/test/fixtures/scan-corpus/` with, per rule, at least one
   **positive** fixture (must fire) and one **negative** fixture (lookalike that must not fire),
   labelled before any run (the M82 corpus convention). A test prints per-rule and total detection
   rate and false-positive rate; CI fails when any non-heuristic rule misses a positive or fires on
   a negative. A documented triage order: reclassify the source kind → narrow the rule → only then
   suppress. A "scanner noise" issue template asks for the rule id, source kind and a minimal
-  fixture. Foundry's own repository is scanned in CI (`foundry scan --path .`), and its result is
+  fixture. Emberdoor's own repository is scanned in CI (`emberdoor scan --path .`), and its result is
   a published number, not a claim.
 - **Configuration surface:** none for users; the corpus is a maintainer asset.
-- **Acceptance criteria:** `node --test plugins/foundry-core/test/scan-corpus.test.mjs` prints
+- **Acceptance criteria:** `node --test plugins/emberdoor-core/test/scan-corpus.test.mjs` prints
   `positives N/N, negatives 0/M` and fails on any deviation; every rule id in
   `data/scan-rules.json` has both fixture kinds (`validate-assets` check).
-- **Proposed home:** `foundry-core` tests; M83's evidence style.
+- **Proposed home:** `emberdoor-core` tests; M83's evidence style.
 - **Depends on:** -003.
 - **Priority:** **P1**.
 
@@ -817,39 +817,39 @@ page text: only 2.1.0
 - **Derives from:** #66 AgentShield Action and drift gate.
 - **User problem:** I want the scan on every pull request, pinned, with no secret needed, and a
   short health line locally.
-- **Requirement:** a workflow template in `foundry-ops` `scaffold-pipeline` that runs
-  `foundry scan --format sarif` and uploads it with an upload step **pinned by commit SHA with
+- **Requirement:** a workflow template in `emberdoor-ops` `scaffold-pipeline` that runs
+  `emberdoor scan --format sarif` and uploads it with an upload step **pinned by commit SHA with
   the version in a trailing comment** (repository convention; the SHA is filled when the template
   is written and verified, never in this document), with `permissions:` limited to what the
-  upload needs; PR mode compares against the baseline and fails on new findings only. `foundry
-  doctor` gains one line: "agent surface: N critical, N high, N CNM (foundry scan for details)"
+  upload needs; PR mode compares against the baseline and fails on new findings only. `emberdoor
+  doctor` gains one line: "agent surface: N critical, N high, N CNM (emberdoor scan for details)"
   computed by the fast path of the scanner, keeping `doctor`'s own exit semantics.
 - **Configuration surface:** template inputs (`fail-on`, `baseline`, `category`).
 - **Acceptance criteria:** `node scripts/validate-assets.mjs` passes on the template (actions
-  pinned by SHA); `foundry doctor` on a fixture with one high finding prints a FAIL line and
+  pinned by SHA); `emberdoor doctor` on a fixture with one high finding prints a FAIL line and
   exits 1.
-- **Proposed home:** `foundry-ops` + `foundry-core`.
+- **Proposed home:** `emberdoor-ops` + `emberdoor-core`.
 - **Depends on:** -007, -009.
 - **Priority:** **P1**.
 
-### 4.B Runtime gates (gap: ECC's security hooks against Foundry's gates)
+### 4.B Runtime gates (gap: ECC's security hooks against Emberdoor's gates)
 
 **Comparison, hook by hook.**
 
-| Concern | ECC | Foundry today | Assessment |
+| Concern | ECC | Emberdoor today | Assessment |
 |---|---|---|---|
-| Destructive delete, force push, hard reset to remote, clean, history rewrite, `DROP`/`TRUNCATE`, `chmod 777`, download piped to shell | not gated by a shipped hook; listed as deny examples in the guide, and AgentShield's runtime monitor ships two sample deny patterns | `guard-bash` rules, Bash and PowerShell, skill-injected commands too | Foundry stronger |
+| Destructive delete, force push, hard reset to remote, clean, history rewrite, `DROP`/`TRUNCATE`, `chmod 777`, download piped to shell | not gated by a shipped hook; listed as deny examples in the guide, and AgentShield's runtime monitor ships two sample deny patterns | `guard-bash` rules, Bash and PowerShell, skill-injected commands too | Emberdoor stronger |
 | Git hook bypass (`--no-verify`, `-n` on commit, `core.hooksPath` redirection) | `block-no-verify`, with a static model of output piped into a shell and a stated limit | **not gated** | gap → REQ-ECCX-017 |
-| Lint/formatter/coverage config edits | `config-protection` blocks (exit 2) | `protectedPaths` asks; M82 extends it to shell writes | Foundry broader (covers CI, lockfiles, migrations; shell writes after M82); ask vs block is a level decision (REQ-022) |
-| Credentials written to files | no blocking hook (governance capture logs, opt-in); `pre-bash-commit-quality` inspects commits | `guard-write` denies, no override; M82 applies it to shell writes | Foundry stronger |
+| Lint/formatter/coverage config edits | `config-protection` blocks (exit 2) | `protectedPaths` asks; M82 extends it to shell writes | Emberdoor broader (covers CI, lockfiles, migrations; shell writes after M82); ask vs block is a level decision (REQ-022) |
+| Credentials written to files | no blocking hook (governance capture logs, opt-in); `pre-bash-commit-quality` inspects commits | `guard-write` denies, no override; M82 applies it to shell writes | Emberdoor stronger |
 | Reading secret-bearing paths | guide recommends deny rules; no hook | **not gated** (a deny rule in settings is the user's job; audit only) | gap → REQ-ECCX-018 |
 | Network egress from shell | guide recommends approval; no hook | only `curl-pipe-shell` | gap → REQ-ECCX-019 (limited by nature) |
-| MCP / connector actions | health check only | `connector-gate` asks outward/irreversible, unknown = outward, enterprise two-person attestation | Foundry stronger |
+| MCP / connector actions | health check only | `connector-gate` asks outward/irreversible, unknown = outward, enterprise two-person attestation | Emberdoor stronger |
 | First-touch investigation | `gateguard` deny-then-allow | `read-before-write` ask | comparable intent; quality topic |
 | User-defined rules | `hookify` markdown rules, fail open on invalid config | none (overrides can only switch built-in gates off) | gap → REQ-ECCX-026 |
-| Switching protections off | environment variables (`ECC_HOOK_PROFILE`, `ECC_DISABLED_HOOKS`, `ECC_HOOKS_ENABLED`) | `.foundry/config.json` / `overrides.json`, switchboard-protected, overrides expire | Foundry stronger |
-| Unreadable hook input | per hook; `hookify` and `mcp-health-check` documented fail-open paths | blocking gates fail closed after the off-switches (`project/security.md` line 62) | Foundry stronger; but see open question 4 (M89 limit 5 text) |
-| Security event log | `governance-capture` (opt-in, state store) | `.foundry/metrics/events.jsonl`: gate_blocked / escalated / override_used; `foundry gates report` | partial → REQ-ECCX-021 |
+| Switching protections off | environment variables (`ECC_HOOK_PROFILE`, `ECC_DISABLED_HOOKS`, `ECC_HOOKS_ENABLED`) | `.emberdoor/config.json` / `overrides.json`, switchboard-protected, overrides expire | Emberdoor stronger |
+| Unreadable hook input | per hook; `hookify` and `mcp-health-check` documented fail-open paths | blocking gates fail closed after the off-switches (`project/security.md` line 62) | Emberdoor stronger; but see open question 4 (M89 limit 5 text) |
+| Security event log | `governance-capture` (opt-in, state store) | `.emberdoor/metrics/events.jsonl`: gate_blocked / escalated / override_used; `emberdoor gates report` | partial → REQ-ECCX-021 |
 | Kill switch for unattended runs | guide only | none | gap → REQ-ECCX-020 |
 
 #### REQ-ECCX-017 · Git hook-bypass gate
@@ -868,13 +868,13 @@ page text: only 2.1.0
 - **Acceptance criteria:** a corpus of at least 20 bypass forms and 20 lookalikes (`git log
   --no-merges`, `grep -- --no-verify`) in `test/fixtures/`; ≥ 95% of judgeable bypass forms
   denied, 0 lookalikes escalated (`node --test`).
-- **Proposed home:** `foundry-core` `hooks/guard-bash.mjs`; Track V follow-up patch.
+- **Proposed home:** `emberdoor-core` `hooks/guard-bash.mjs`; Track V follow-up patch.
 - **Depends on:** M82 (shared shell parsing).
 - **Priority:** **P1** — cheap and closes a known agent behaviour.
 
 #### REQ-ECCX-018 · Secret-bearing path reads
 
-- **Derives from:** #1 the guide (deny reads of key material), Foundry `hardening.md` §2.
+- **Derives from:** #1 the guide (deny reads of key material), Emberdoor `hardening.md` §2.
 - **User problem:** an injected instruction can make the agent read my SSH key or `.env` and put
   it in context, from where any outward tool can leak it.
 - **Requirement:** a PreToolUse gate on `Read|Grep|Glob` and on Bash/PowerShell read commands
@@ -891,7 +891,7 @@ page text: only 2.1.0
 - **Acceptance criteria:** fixtures for each default path through Read, Bash and PowerShell are
   escalated at `strict`; `.env.example` is not; a symlink `notes.txt → ~/.ssh/id_ed25519` is
   escalated (test).
-- **Proposed home:** `foundry-core` new hook `guard-read.mjs` (registered with `onFailure:
+- **Proposed home:** `emberdoor-core` new hook `guard-read.mjs` (registered with `onFailure:
   block` like the others).
 - **Depends on:** M82 extraction, REQ-ECCX-022.
 - **Priority:** **P1** — the "secrets" row of the levels matrix is empty without it.
@@ -907,11 +907,11 @@ page text: only 2.1.0
   skips the ask for named hosts. **Published limit, stated wherever this rule is described:** this
   reads command text only; it cannot see a program's own sockets, DNS exfiltration, or any child
   process; it is not an egress firewall. Real egress control is a container or VM with a
-  network policy (the guide's own recommendation), which Foundry documents but does not provide.
+  network policy (the guide's own recommendation), which Emberdoor documents but does not provide.
 - **Configuration surface:** network category level, `network.allowHosts`.
 - **Acceptance criteria:** corpus of send forms escalated at `strict`, fetch forms not escalated
   below `locked`, allow-listed hosts not escalated; `gates.md` contains the limit sentence (grep).
-- **Proposed home:** `foundry-core` `guard-bash`.
+- **Proposed home:** `emberdoor-core` `guard-bash`.
 - **Depends on:** REQ-ECCX-022, -030.
 - **Priority:** **P1**.
 
@@ -920,17 +920,17 @@ page text: only 2.1.0
 - **Derives from:** #1 the guide (process-group kill, heartbeat dead-man switch).
 - **User problem:** when I leave an agent loop running, I need a stop that works even if the agent
   ignores me, and its child processes must die with it.
-- **Requirement:** Foundry's orchestration (workflows that run unattended) documents and provides
+- **Requirement:** Emberdoor's orchestration (workflows that run unattended) documents and provides
   a supervisor recipe: process-group termination (SIGTERM then SIGKILL after a grace period),
   a heartbeat file the session's hooks touch, and a watcher that stops the group when the
   heartbeat is older than N seconds, quarantining the run's artefacts for review. Kernel scope is
   limited to writing the heartbeat from existing hooks (stdlib); the watcher ships as a script in
-  `foundry-ops`. Where the harness offers no process handle, this is a published limit.
+  `emberdoor-ops`. Where the harness offers no process handle, this is a published limit.
 - **Configuration surface:** `supervision.heartbeatSeconds`, enabled only for unattended runs.
 - **Acceptance criteria:** a test starts a fixture process tree, stops the heartbeat, and asserts
   every process in the group is gone within the grace period (POSIX legs; Windows CNM or job-object
   variant).
-- **Proposed home:** `foundry-ops` script + `foundry-core` heartbeat; Phase 2+ (orchestration).
+- **Proposed home:** `emberdoor-ops` script + `emberdoor-core` heartbeat; Phase 2+ (orchestration).
 - **Depends on:** none.
 - **Priority:** **P2**.
 
@@ -939,16 +939,16 @@ page text: only 2.1.0
 - **Derives from:** #51 `governance-capture`, #1 the guide (log tool, files, approvals, network).
 - **User problem:** after an unattended run I need to see every security decision the gates made,
   including the ones I approved.
-- **Requirement:** extend `.foundry/metrics/events.jsonl` with `gate_asked` outcome where the
+- **Requirement:** extend `.emberdoor/metrics/events.jsonl` with `gate_asked` outcome where the
   harness reports it (approved / denied / unknown — PostToolUse presence implies approval; absence
   is unknown, never "denied"), `secret_path_read`, `net_outbound`, and the active level per
   category at session start. No command text or file content is stored beyond the rule id and
-  the relative path (same allow-list discipline as `gates-report.mjs`). `foundry gates report`
+  the relative path (same allow-list discipline as `gates-report.mjs`). `emberdoor gates report`
   gains a per-category summary.
 - **Configuration surface:** `metrics.securityEvents: true|false` (default true; local only).
-- **Acceptance criteria:** a hook test asserts the new event kinds; `foundry gates report --json`
+- **Acceptance criteria:** a hook test asserts the new event kinds; `emberdoor gates report --json`
   includes per-category counts and no path when run in its public-paste mode.
-- **Proposed home:** `foundry-core`.
+- **Proposed home:** `emberdoor-core`.
 - **Depends on:** REQ-ECCX-022.
 - **Priority:** **P2**.
 
@@ -967,7 +967,7 @@ page text: only 2.1.0
 - **Configuration surface:** opt-in per workflow.
 - **Acceptance criteria:** `validate-assets` confirms the reader agent's `disallowed-tools`; a
   scanner fixture with a fetch-and-write agent yields `agent-untrusted-input-with-write`.
-- **Proposed home:** `foundry-ai` (`harden-prompt` neighbourhood) + `foundry-core` scanner rule.
+- **Proposed home:** `emberdoor-ai` (`harden-prompt` neighbourhood) + `emberdoor-core` scanner rule.
 - **Depends on:** -001.
 - **Priority:** **P2**.
 
@@ -983,8 +983,8 @@ page text: only 2.1.0
   commit SHA; missing top-level `permissions:`. Since `.github/workflows/**` is already a
   protected path, the gate asks; the scanner explains what is wrong.
 - **Configuration surface:** preset `ci`.
-- **Acceptance criteria:** fixtures per rule fire; Foundry's own workflows pass (CI step).
-- **Proposed home:** `foundry-core` rules; `foundry-ops` consumes.
+- **Acceptance criteria:** fixtures per rule fire; Emberdoor's own workflows pass (CI step).
+- **Proposed home:** `emberdoor-core` rules; `emberdoor-ops` consumes.
 - **Depends on:** -003.
 - **Priority:** **P1**.
 
@@ -993,7 +993,7 @@ page text: only 2.1.0
 - **Derives from:** #35 `hookify-rules` + runtime.
 - **User problem:** my team has its own forbidden commands and paths, and I want them enforced, not
   written in a markdown file the model may ignore.
-- **Requirement:** `.foundry/gate-rules.json` (switchboard, protected): rules `{id, category,
+- **Requirement:** `.emberdoor/gate-rules.json` (switchboard, protected): rules `{id, category,
   match: {tool, commandRegex | pathGlob}, decision: ask|deny, reason, expires?}`. Ids are
   namespaced `user:` so they never collide with built-ins. Validation as REQ-ECCX-003 packs
   (linear-time regex guard). **An invalid file fails closed**: every call in the affected
@@ -1003,7 +1003,7 @@ page text: only 2.1.0
 - **Configuration surface:** the file; levels decide nothing about user rules except `off`.
 - **Acceptance criteria:** fixture rule denies a sample command; a malformed file causes `ask`
   on a Bash call and a `doctor` FAIL; a user rule with `decision: allow` is rejected at load.
-- **Proposed home:** `foundry-core`.
+- **Proposed home:** `emberdoor-core`.
 - **Depends on:** REQ-ECCX-022.
 - **Priority:** **P2**.
 
@@ -1016,7 +1016,7 @@ to that ADR; they do not decide it.
 
 **Constraints the design must keep (from the code and facts read):**
 - fact-0009: an enforcement level never disables a gate whose own flag says it is on;
-- the strictest value wins across governing roots (`config()` merge in `lib/foundry.mjs`);
+- the strictest value wins across governing roots (`config()` merge in `lib/emberdoor.mjs`);
 - **what no level may lower**: the credential-write deny (no per-gate override exists today), the
   switchboard ask (never overridable), fail-closed on unreadable input for blocking gates. Note:
   today `secretScan: false` or `enforcement: "off"` still disable the credential deny, so these
@@ -1041,7 +1041,7 @@ to that ADR; they do not decide it.
   `data/security-levels.json` with the rule ids): `rm-recursive-force`, `db-drop`, `chmod-777`
   → shell; `curl-pipe-shell` → network; `git-push-force`, `git-reset-hard-remote`,
   `git-clean-force`, `history-rewrite` → git; `protected-path`, `read-before-write` →
-  fileWrites; `secret:*` → secrets; connector-gate → connectors; `foundry-config-write` and the
+  fileWrites; `secret:*` → secrets; connector-gate → connectors; `emberdoor-config-write` and the
   switchboard ask belong to no category (they guard the level system itself). `enforcement` stays the master switch
   (`off` disables gates; `warn` keeps its current meaning); levels act only when enforcement is
   `gate` or `warn`.
@@ -1051,14 +1051,14 @@ to that ADR; they do not decide it.
   | shell | destructive rules **ask** | `rm-recursive-force`, `db-drop`, `chmod-777` **deny** | + inline interpreter code (`node -e`, `python -c`, `bash -c` of a variable) ask; + commands above the length cap deny (already) | every shell command asks except a read-only allow-list |
   | fileWrites | protected paths ask only for CI workflows and switchboard; read-before-write off | protected paths ask; read-before-write ask; shell writes judged (M82) | + writes outside the project root ask | writes only inside a declared write scope (`writeScope` globs, ECC's "freeze"); everything else denied |
   | network | `curl-pipe-shell` asks | `curl-pipe-shell` **deny** | outbound-send commands ask (REQ-019) | every network command asks; allow-listed hosts excepted |
-  | connectors | irreversible asks; outward no opinion | outward and irreversible ask; unknown = outward | + `read` tools of servers not in the table ask; ledger mandatory | every `mcp__` call asks except Foundry's local server |
+  | connectors | irreversible asks; outward no opinion | outward and irreversible ask; unknown = outward | + `read` tools of servers not in the table ask; ledger mandatory | every `mcp__` call asks except Emberdoor's local server |
   | secrets | credential writes denied (no override, as today) | same + shell-write content scan (M82) | + secret-path reads ask (REQ-018) | + secret-path reads denied |
   | git | force push and history rewrite ask | force push, hard reset to remote, forced clean, history rewrite deny | + hook bypass deny (REQ-017); push to the default branch asks | + every push, tag and release asks |
 
   Better than the source: ECC's profiles (`minimal/standard/strict`) are one global axis set by an
   environment variable and its `safety-guard` modes are advice; these are per-category,
   protected, enforced, and printed.
-- **Configuration surface:** `securityLevels.<category>`; `foundry security set <category>
+- **Configuration surface:** `securityLevels.<category>`; `emberdoor security set <category>
   <level>` writes it (switchboard ⇒ the user confirms).
 - **Acceptance criteria:**
   - With no `securityLevels` key, the full existing hook test suite passes unchanged (proves
@@ -1066,7 +1066,7 @@ to that ADR; they do not decide it.
   - A table-driven test runs one representative command per cell and asserts the decision
     (`deny`, `ask`, no opinion).
   - `validate-assets` fails if a built-in gate id is missing from `data/security-levels.json`.
-- **Proposed home:** `foundry-core`; ADR-0005 decides; Track V follow-up or the first Phase 1
+- **Proposed home:** `emberdoor-core`; ADR-0005 decides; Track V follow-up or the first Phase 1
   hardening patch.
 - **Depends on:** ADR-0005; REQ-ECCX-017, -018, -019 for the new cells.
 - **Priority:** **P0** — requested by the maintainer and the base of every other gate requirement.
@@ -1076,7 +1076,7 @@ to that ADR; they do not decide it.
 - **Derives from:** #65 profiles, maintainer request ("understand at a glance").
 - **User problem:** I want to pick one word and then see, on one screen, what my agent may do.
 - **Requirement:** four presets setting all six categories at once — `relaxed`, `standard`,
-  `strict`, `locked` — plus per-category overrides on top. `foundry security` (and a `doctor`
+  `strict`, `locked` — plus per-category overrides on top. `emberdoor security` (and a `doctor`
   section) prints one table: category, level, one-line meaning, what is **enforced** vs
   **partial** vs **advisory** for that cell (REQ-ECCX-029), and the floor that cannot be lowered.
   Same table on the documentation site (EN and IT), generated from `data/security-levels.json`
@@ -1092,18 +1092,18 @@ to that ADR; they do not decide it.
   secrets      strict    credential writes denied; key files asked    enforced; floor: writes always denied
   git          strict    + hook bypass denied, push to main asked     enforced (command text)
   ```
-- **Configuration surface:** `securityLevels.preset`, `foundry security preset <name>`;
-  `foundry init` offers the preset choice (REQ-028).
-- **Acceptance criteria:** `foundry security --json` validates against a schema in the test
+- **Configuration surface:** `securityLevels.preset`, `emberdoor security preset <name>`;
+  `emberdoor init` offers the preset choice (REQ-028).
+- **Acceptance criteria:** `emberdoor security --json` validates against a schema in the test
   suite; the site page build fails when the data file and the page differ (generated page
   check); EN and IT pages exist (`site` build).
-- **Proposed home:** `foundry-core` + `site`.
+- **Proposed home:** `emberdoor-core` + `site`.
 - **Depends on:** -022, -029.
 - **Priority:** **P0** — "at a glance" is the stated user need.
 
 #### REQ-ECCX-027 · Merge, floors and compatibility rules for levels
 
-- **Derives from:** Foundry config merge and fact-0009.
+- **Derives from:** Emberdoor config merge and fact-0009.
 - **User problem:** a nested project or an old flag must never quietly weaken what I set.
 - **Requirement:** per category, the **strictest** level across governing roots wins (as
   `enforcement` does). Legacy flags keep precedence in the strict direction **when they are explicitly set in a
@@ -1121,30 +1121,30 @@ to that ADR; they do not decide it.
 - **Acceptance criteria:** tests: outer `strict` + nested `relaxed` ⇒ `strict`; `relaxed` +
   `secretScan: true` ⇒ credential writes still denied and a `doctor` note; typo `"strcit"` ⇒
   `locked` and a `doctor` FAIL naming the key.
-- **Proposed home:** `foundry-core` `lib/foundry.mjs` config merge.
+- **Proposed home:** `emberdoor-core` `lib/emberdoor.mjs` config merge.
 - **Depends on:** -022.
 - **Priority:** **P0** — without these rules the levels would weaken existing guarantees.
 
 #### REQ-ECCX-028 · Disclosure at install and an audit trail of level changes
 
 - **Derives from:** #64 `hook-consent` (capability disclosure before hooks materialise).
-- **User problem:** I want to know what Foundry will block before it blocks it, and later know who
+- **User problem:** I want to know what Emberdoor will block before it blocks it, and later know who
   changed my levels and when.
-- **Requirement:** `foundry init` prints the levels table (REQ-025) and the floors, asks for a
+- **Requirement:** `emberdoor init` prints the levels table (REQ-025) and the floors, asks for a
   preset (default `standard`), and records the choice. Every change to `securityLevels` made
-  through `foundry security set` writes a metrics event (category, from, to, no user identity
+  through `emberdoor security set` writes a metrics event (category, from, to, no user identity
   claimed), and `doctor` shows the last change date per category.
-- **Configuration surface:** `foundry init --preset <name>` for non-interactive installs.
-- **Acceptance criteria:** `foundry init` in a fixture prints six category rows; a change via the
+- **Configuration surface:** `emberdoor init --preset <name>` for non-interactive installs.
+- **Acceptance criteria:** `emberdoor init` in a fixture prints six category rows; a change via the
   CLI appends one event (test).
-- **Proposed home:** `foundry-core`.
+- **Proposed home:** `emberdoor-core`.
 - **Depends on:** -022, -025.
 - **Priority:** **P1**.
 
 #### REQ-ECCX-029 · Every cell labelled enforced, partial or advisory — with its limit
 
 - **Derives from:** the guide's "the safety boundary is the policy between the model and the
-  action", Foundry's honesty conventions, M89.
+  action", Emberdoor's honesty conventions, M89.
 - **User problem:** I must not believe a protection is stronger than it is.
 - **Requirement:** each cell of the matrix in `data/security-levels.json` carries
   `enforcement: enforced | partial | advisory` and a `limit` link (test, file or issue). Rules:
@@ -1157,7 +1157,7 @@ to that ADR; they do not decide it.
 - **Configuration surface:** none (truth, not a setting).
 - **Acceptance criteria:** `validate-assets` fails when a cell lacks `enforcement` or `limit`; the
   generated site page shows both.
-- **Proposed home:** `foundry-core` data + `site`.
+- **Proposed home:** `emberdoor-core` data + `site`.
 - **Depends on:** -022, M89.
 - **Priority:** **P1**.
 
@@ -1187,20 +1187,20 @@ The maintainer supplied a review by another LLM
 document's area. Both were checked against the worktree first:
 
 - **Point 3, "the integrity manifest is not a root of trust": confirmed.** The header comment of
-  `plugins/foundry-core/lib/integrity.mjs` says so itself: `match` does not catch someone who can
+  `plugins/emberdoor-core/lib/integrity.mjs` says so itself: `match` does not catch someone who can
   write the plugin directory and regenerates or hand-edits the manifest, or edits the checker,
   because the manifest lives in the tree it vouches for. The only outside anchor today is
-  `validate-assets` comparing against the manifest committed at HEAD, which works in the Foundry
+  `validate-assets` comparing against the manifest committed at HEAD, which works in the Emberdoor
   repository and not on an installed plugin.
 - **Point 6, "a protection must never be silently inactive on an unsupported Claude Code
   version": confirmed.** `README.md` (Requirements) says gating of skill-injected commands
   (`PreSkillShellCommand`) needs 2.1.332 or later and that older versions run them ungated; only
-  2.1.247, 2.1.250, 2.1.330 and 2.1.332 were ever checked. A grep of `plugins/foundry-core/lib`,
+  2.1.247, 2.1.250, 2.1.330 and 2.1.332 were ever checked. A grep of `plugins/emberdoor-core/lib`,
   `bin`, `hooks` and `scripts` for a version check (`claude --version`, a minimum-version key,
   version environment variables) found **none**: nothing at run time tells the user that a gate
   is inactive.
 
-#### REQ-ECCX-031 · Release provenance for Foundry's own hooks: an anchor outside the plugin directory
+#### REQ-ECCX-031 · Release provenance for Emberdoor's own hooks: an anchor outside the plugin directory
 
 - **Derives from:** external review point 3; `lib/integrity.mjs` stated limit; REQ-ECCX-013 (the
   same problem for third-party hooks).
@@ -1210,7 +1210,7 @@ document's area. Both were checked against the worktree first:
   plugin directory**, in two independent places: (1) the release notes / a release asset of the
   tagged GitHub release, and (2) a signed or attested artefact — a build provenance attestation
   produced in CI for the release archive, or a detached signature made with a key that never sits
-  in the repository. `foundry doctor --verify-release` (opt-in, network) fetches the published
+  in the repository. `emberdoor doctor --verify-release` (opt-in, network) fetches the published
   digest for the installed version and compares it with the local manifest **and** recomputes the
   local files; offline, `doctor` keeps today's `match/drift/CNM` and adds a line "release
   provenance: not verified (offline)" — never "verified". The publish-release runbook gains the
@@ -1221,25 +1221,25 @@ document's area. Both were checked against the worktree first:
   the plugin's data folder (itself covered by the published digest).
 - **Acceptance criteria:**
   - Given an installed fixture plugin whose hook file and manifest were both edited consistently,
-    when `foundry doctor --verify-release` runs against a fixture "published" digest, then it
+    when `emberdoor doctor --verify-release` runs against a fixture "published" digest, then it
     prints `release provenance: mismatch` and exits 1 (today's `doctor` would print `match`).
   - Offline, the same command prints a CNM line and exits 2 when nothing else failed.
   - The publish-release runbook's checklist contains the digest-publication step (grep).
-- **Proposed home:** `foundry-core` (`lib/integrity.mjs`, `doctor`), the publish-release runbook,
+- **Proposed home:** `emberdoor-core` (`lib/integrity.mjs`, `doctor`), the publish-release runbook,
   CI release workflow; Track V or the M91 launch preparation (a launch is when provenance starts
   to matter to strangers).
 - **Depends on:** M07 (manifest), REQ-ECCX-013.
-- **Priority:** **P1** — the honest fix for a limit Foundry already documents.
+- **Priority:** **P1** — the honest fix for a limit Emberdoor already documents.
 
 #### REQ-ECCX-032 · Compatibility preflight: no gate silently inactive
 
 - **Derives from:** external review point 6; README Requirements; the headless/skill-event
   behaviour notes in `connector-gate.mjs` and `guard-bash.mjs`.
-- **User problem:** if my Claude Code version does not fire an event a Foundry gate relies on, I
+- **User problem:** if my Claude Code version does not fire an event an Emberdoor gate relies on, I
   believe I am protected when I am not.
 - **Requirement:** a data file `data/runtime-support.json` lists, per gate and per hook event,
   the Claude Code versions on which it was **verified** (with date and evidence link) and any
-  version known to lack the event. At `SessionStart`, Foundry reads the running version from the
+  version known to lack the event. At `SessionStart`, Emberdoor reads the running version from the
   most reliable source available (hook payload field or environment variable if the harness
   provides one, else `claude --version` with a short timeout — the exact source must be verified
   against the documentation before implementation and is **not asserted here**) and compares it:
@@ -1257,20 +1257,20 @@ document's area. Both were checked against the worktree first:
   an override.
 - **Acceptance criteria:**
   - Given a fixture version string below the version that introduced `PreSkillShellCommand`,
-    when `foundry doctor` runs, then it prints a FAIL naming `guard-bash (skill-injected
+    when `emberdoor doctor` runs, then it prints a FAIL naming `guard-bash (skill-injected
     commands)` and exits 1.
   - Given an unknown newer version, `doctor` prints a CNM line and exits 2 when nothing else
     failed.
   - With `runtime.unsupported: block` and an unsupported fixture version, a Bash call is denied
     with a reason naming the version and the acknowledgement path (hook test).
-- **Proposed home:** `foundry-core`; Track V (it guards the D22 claim) or M85 ("first gate in
+- **Proposed home:** `emberdoor-core`; Track V (it guards the D22 claim) or M85 ("first gate in
   five minutes" must not show a gate that is not armed).
 - **Depends on:** M85 context; REQ-ECCX-025.
 - **Priority:** **P0** — a governance layer that can be silently off fails its one job.
 
 ## 5 Puzzle fit
 
-How these requirements lock into Foundry's existing kernel and into each other.
+How these requirements lock into Emberdoor's existing kernel and into each other.
 
 **One rule source, two enforcement moments.** The scanner (REQ-001…016) judges configuration at
 rest; the gates (guard-bash, guard-write, connector-gate, the new read gate) judge actions in
@@ -1281,13 +1281,13 @@ bypass rule (REQ-017), the secret-path read rule (REQ-018) and the network rule 
 
 **One category vocabulary.** The six level categories (REQ-022) are also the scanner's rule
 `category` values (REQ-003) and the event-log grouping (REQ-021). A user reads "secrets: strict"
-in `foundry security`, sees the scanner's secrets findings under the same heading, and sees the
-same heading in `foundry gates report`.
+in `emberdoor security`, sees the scanner's secrets findings under the same heading, and sees the
+same heading in `emberdoor gates report`.
 
 **Contracts.** Findings are `finding.v1` now and `finding.v2` when M63 decides (REQ-006); each
 scan run is a `check-result.v1`; a pack.v2 control's `checks[]` can reach it through a thin
 `scripts/agent-surface-scan.mjs` wrapper (the runner's `script` kind runs plugin scripts, not
-`bin/foundry.mjs`), which is proposed and untried; the roll-up is `review.v1`. No new contract is created unless a
+`bin/emberdoor.mjs`), which is proposed and untried; the roll-up is `review.v1`. No new contract is created unless a
 second consumer needs the report wrapper (open question 3).
 
 **Exit codes and CNM.** The scanner, `doctor --verify-release` (REQ-031) and the preflight
@@ -1305,13 +1305,13 @@ writes. This is the structural difference from ECC, whose switches are environme
 (`reason`, `expires`) and the `doctor` "expired entry" line.
 
 **Memory.** Instruction-surface rules (REQ-014) scan memory facts through the kernel, which closes
-the memory-poisoning vector the ECC guide names without reading `.foundry/memory/facts/` by hand.
+the memory-poisoning vector the ECC guide names without reading `.emberdoor/memory/facts/` by hand.
 
 **Runbooks.** `publish-release` gains the provenance step (REQ-031) and a scan of the repository
 (REQ-011, REQ-015's self-scan); an `agent-surface-triage` runbook should describe the
 reclassify → narrow → suppress order (REQ-015).
 
-**Orchestration.** `audit-agent-surface` becomes the interpreter of `foundry scan --json`;
+**Orchestration.** `audit-agent-surface` becomes the interpreter of `emberdoor scan --json`;
 `supply-chain-guardian` receives `supply-chain` findings (REQ-010); `secret-hygiene` receives leak
 findings (REQ-011); `appsec-reviewer` reviews new gate rules adversarially (as for M82). The
 quarantine reader (REQ-023) uses `handoff.v2`.
@@ -1335,7 +1335,7 @@ gates for the new strict cells → REQ-009/016 SARIF and CI → the P2 items. RE
 
 ### 6.1 Weaknesses of the source (ECC + AgentShield)
 
-| # | Weakness | Evidence | Foundry answer |
+| # | Weakness | Evidence | Emberdoor answer |
 |---|---|---|---|
 | W1 | The scanner is fetched unpinned at scan time (`npx ecc-agentshield`) — the very pattern its MCP rules flag | `skills/security-scan`, `commands/security-scan` | REQ-001 (in-kernel, no download) |
 | W2 | Exit code 2 means "critical found"; load failures and violations share exit 4; a scan whose worst finding is `high` exits 0 | `src/index.ts` exit sites | REQ-007 |
@@ -1347,28 +1347,28 @@ gates for the new strict cells → REQ-009/016 SARIF and CI → the P2 items. RE
 | W8 | Score and grade can mislead; template weighting reduces visible risk | README scoring section | REQ-005 (no grade), REQ-004 (separate, not discounted) |
 | W9 | No per-finding suppression with owner and expiry | grep of rules/index/types/discovery | REQ-008 |
 | W10 | No hook-script writability check found | grep of rule modules | REQ-013 |
-| W11 | LLM mode can send configuration to a third-party router | README `--provider` section | Foundry scanner never calls an LLM (REQ-001) |
+| W11 | LLM mode can send configuration to a third-party router | README `--provider` section | Emberdoor scanner never calls an LLM (REQ-001) |
 | W12 | README contradicts itself on rule counts (268 / 102 / per-module figures) | README | REQ-003 (`--list-rules` is the count) |
 | W13 | GitHub Action referenced by a moving tag | ECC skill and command | REQ-016 (SHA-pinned template) |
 | W14 | `config-health` never blocks, by contract | `scripts/config-health.py` docstring | `doctor` exit semantics kept; REQ-016 doctor line |
 
-### 6.2 Weaknesses of Foundry in this area
+### 6.2 Weaknesses of Emberdoor in this area
 
 | # | Weakness | Evidence | Requirement or published limit |
 |---|---|---|---|
 | F1 | The agent-surface audit has no code: findings depend on the model reading files | `skills/audit-agent-surface/SKILL.md` | REQ-001 |
 | F2 | `finding.v1` cannot carry rule id, fingerprint, layer or suppression state | schema, `additionalProperties: false` | REQ-006 via M63 |
-| F3 | No SARIF, no baseline, no suppression file | grep of `plugins/foundry-core` | REQ-008, -009 |
+| F3 | No SARIF, no baseline, no suppression file | grep of `plugins/emberdoor-core` | REQ-008, -009 |
 | F4 | Integrity `match` is not provenance | `lib/integrity.mjs` header | REQ-031; published limit until shipped |
 | F5 | No runtime check of the Claude Code version; skill-injected commands ungated before 2.1.332, silently | README Requirements; grep | REQ-032 |
 | F6 | Shell writes bypass protected paths and secret scan until M82 ships; child-process writes forever | M82 text; `gates.md` residual on the M82 branch | M82; limit published (M89 item 2) |
 | F7 | No gate on reading secret-bearing paths | `hooks/` list | REQ-018; limit: child processes |
 | F8 | No egress control beyond download-into-shell | `guard-bash` RULES | REQ-019; **published limit: not an egress firewall** (REQ-030) |
 | F9 | No git hook-bypass gate | `guard-bash` RULES | REQ-017 |
-| F10 | One global `enforcement` switch; no per-category decision; ADR-0005 empty | `lib/foundry.mjs`, commit `c419524` | REQ-022, -025, -027 |
+| F10 | One global `enforcement` switch; no per-category decision; ADR-0005 empty | `lib/emberdoor.mjs`, commit `c419524` | REQ-022, -025, -027 |
 | F11 | Command-text gates can be evaded by aliases, variables, encodings | M89 limit 1 | published limit (exists in M89); REQ-015-style corpora per rule |
-| F12 | No hidden-Unicode check on Foundry's own assets | `scripts/validate-assets.mjs` grep | REQ-014 |
-| F13 | Third-party hooks have no trust anchor at all | `doctor` covers `foundry-*` plugins only | REQ-013 |
+| F12 | No hidden-Unicode check on Emberdoor's own assets | `scripts/validate-assets.mjs` grep | REQ-014 |
+| F13 | Third-party hooks have no trust anchor at all | `doctor` covers `emberdoor-*` plugins only | REQ-013 |
 | F14 | No unattended-run stop path | no supervisor asset | REQ-020; limit until shipped |
 | F15 | `ask` silently means deny for skill-injected and headless calls | `guard-bash.mjs`, `connector-gate.mjs` comments | stated in REQ-029 cells; already in gate reasons |
 | F16 | Roadmap text and docs disagree on fail-open vs fail-closed | M89 limit 5 vs `project/security.md` line 62 | open question 4 |
@@ -1377,7 +1377,7 @@ gates for the new strict cells → REQ-009/016 SARIF and CI → the P2 items. RE
 
 ## 7 Open questions for the maintainer
 
-1. **Name and home of the scanner command.** `foundry scan` (proposed) or a subcommand of
+1. **Name and home of the scanner command.** `emberdoor scan` (proposed) or a subcommand of
    `doctor` (`doctor --security`)? The proposal keeps `doctor` short and adds one summary line.
 2. **Level names.** `relaxed / standard / strict / locked` (proposed) — or reuse
    `solo / sme / enterprise` vocabulary? The proposal keeps them separate because scales and
@@ -1391,7 +1391,7 @@ gates for the new strict cells → REQ-009/016 SARIF and CI → the P2 items. RE
    strict/locked. Is blocking acceptable for a user who chose strict, given it can stop a session
    on a harness upgrade?
 6. **Network category ambition.** Accept "command text only, not a firewall" as a permanent
-   published limit, or plan a container/VM profile (Foundry documenting, not shipping, an
+   published limit, or plan a container/VM profile (Emberdoor documenting, not shipping, an
    isolation recipe)?
 7. **Release signing mechanism** for REQ-031: build-provenance attestation in CI, a detached
    signature with an offline key, or both? Key custody for a one-maintainer project is the
@@ -1403,5 +1403,5 @@ gates for the new strict cells → REQ-009/016 SARIF and CI → the P2 items. RE
    documents — confirm that those documents own them, so nothing falls between the two.
 10. **Absolute floors?** Today `secretScan: false` and `enforcement: "off"` disable the
     credential-write deny. Should the security-level design make "credential writes denied" and
-    "switchboard always asked" absolute (on whenever Foundry is initialised), or keep the master
+    "switchboard always asked" absolute (on whenever Emberdoor is initialised), or keep the master
     switch able to turn everything off?

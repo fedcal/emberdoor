@@ -23,7 +23,7 @@ legal advice.
 4. **Free to read is not free for an agent.** OpenStax textbooks forbid ingestion into language
    models, and ENISA's and Investopedia's `robots.txt` refuse Claude agents by name. A licence check
    that looks only for "Creative Commons" or "public body" would pass the first two.
-5. **Foundry already has most of the citation rules** (section 5). What is missing is one registry of
+5. **Emberdoor already has most of the citation rules** (section 5). What is missing is one registry of
    sources, one lookup that returns a single term, and one check over any agent's output.
 
 The requirements are in [`../requirements/context-and-sources.md`](../requirements/context-and-sources.md).
@@ -48,9 +48,9 @@ website, the widget and the API may not be used as a source.
 
 ## 3. Sources by subject
 
-"Serves" names Foundry plugins without the `foundry-` prefix. A bold word after a licence means it
+"Serves" names Emberdoor plugins without the `emberdoor-` prefix. A bold word after a licence means it
 was not fully read. "Not stated" means not stated on the pages read. Tiers S1 to S6 are those of
-[`source-ladder.md`](../../plugins/foundry-research/skills/research-domain/references/source-ladder.md).
+[`source-ladder.md`](../../plugins/emberdoor-research/skills/research-domain/references/source-ladder.md).
 The same rows, as data, are in
 [`source-registry.pilot.json`](context-sources/source-registry.pilot.json).
 
@@ -124,7 +124,7 @@ The same rows, as data, are in
 | [Coleman and Vacanti, Orderly Disruption](https://kanbanguides.org/the-kanban-guide/2025.5/) `kanban-guide` | Kanban and flow metrics; en and translations | CC BY-SA 4.0 ([page](https://kanbanguides.org/the-kanban-guide/2025.5/)) | bundle only in a separate file under the same licence | share-alike | edition May 2025 | authors of the guide, S1 | pmo | the 2025 edition |
 | [its 17 authors](https://agilemanifesto.org/) `agile-manifesto` | values and principles; en and translations | may be copied only whole, with its notice ([page](https://agilemanifesto.org/)) | link only | no extracts, no edits | fixed, 2001 | primary, S1 | pmo | nothing the model lacks; the licence limit matters |
 | [European Commission](https://pm2.europa.eu/pm2-methodologies_en) `pm2` | project, programme and portfolio method; en and translations | CC BY 4.0 ([page](https://pm2.europa.eu/pm2-methodologies_en)) | bundle with attribution | credit, state changes | not stated on the pages read | institutional method, S1 | pmo | a full project method that can be bundled, unlike the PMI, AXELOS and ISO texts |
-| [DORA, Google Cloud](https://dora.dev/guides/dora-metrics/) `dora` | software delivery metrics; en | CC BY 4.0 unless marked ([page](https://dora.dev/guides/dora-metrics/)) | bundle with attribution | credit | page dated 2026-01-05 | publisher of the metrics, S4 | pmo, quality, ops | the model now has five metrics, and Foundry still says four keys |
+| [DORA, Google Cloud](https://dora.dev/guides/dora-metrics/) `dora` | software delivery metrics; en | CC BY 4.0 unless marked ([page](https://dora.dev/guides/dora-metrics/)) | bundle with attribution | credit | page dated 2026-01-05 | publisher of the metrics, S4 | pmo, quality, ops | the model now has five metrics, and Emberdoor still says four keys |
 
 ### Software engineering and architecture
 
@@ -186,7 +186,7 @@ The same rows, as data, are in
 These are popular, so someone will suggest them. "Not retrieved" means that nobody has read the
 terms: the row is a default, not a statement of what the terms say.
 
-| Source | What its terms say (where it was read) | Basis | What Foundry may do |
+| Source | What its terms say (where it was read) | Basis | What Emberdoor may do |
 |---|---|---|---|
 | [MAAS MEDIA S.R.L.](https://ascensore.media/glossario) `ascensore` | terms (August 2026) forbid copying and automated extraction without written permission ([page](https://ascensore.media/glossario)) | reported | link only: link to a term page as further reading; no text, no bulk reading. The terms were read by the maintainer's session, not in this sweep |
 | [OpenStax, Rice University](https://openstax.org/books/entrepreneurship/pages/1-introduction) `openstax` | CC BY-NC-SA, and the books may not be ingested into large language models without permission ([page](https://openstax.org/books/entrepreneurship/pages/1-introduction)) | read | agents do not read it: agents must not read it at all: a free book is not an open source for an agent |
@@ -218,7 +218,7 @@ Three traps apply to sources that are open:
 - **Mixed repositories.** PostHog's `/contents/` folder is MIT and the rest of the same repository
   must not be copied.
 
-## 5. What Foundry already has
+## 5. What Emberdoor already has
 
 | Existing rule | Where | What this work adds |
 |---|---|---|
@@ -290,7 +290,7 @@ blog post is S6, and an undated page caps confidence at low. Acquisition cost an
 on Wikipedia because no better open source was opened. The script checks confidence against the tier
 written on the entry; it cannot tell whether that tier is right. A person decides that.
 
-**Same word, other meaning, inside Foundry.** A search of `plugins/` found three collisions, and the
+**Same word, other meaning, inside Emberdoor.** A search of `plugins/` found three collisions, and the
 entries name them: "burn rate" is also an error-budget measure in `sre-planner`, "SAFe" is an agile
 framework in `scrum-facilitator`, and "retention" usually means how long data is kept. The formulas for
 runway and lifetime value in `business-case-analyst` agree with the pilot on runway; for lifetime value
@@ -306,8 +306,8 @@ four). Retrieval is therefore the design, and loading the list is not.
 | Subject | Statements | Rule applied |
 |---|---|---|
 | ARR | PostHog expands it as "annual run rate"; Ascensore's own address reads "annual recurring revenue" | different names for close figures: the entry states both and asks for the method next to the number |
-| Burn rate | SEC: cash spent over time. Wikidata's item: project hours used. Foundry's `sre-planner`: error budget used | not a contradiction but a collision: "cash", "project" and "error-budget burn rate" |
-| DORA metrics | DORA's page, dated 2026-01-05: five. `foundry-pmo` (`flow-analyst`, `forecast-delivery`, `references/dora.md`): four keys | the publisher wins: Foundry's text is out of date. Recorded as REQ-CTX-014 |
+| Burn rate | SEC: cash spent over time. Wikidata's item: project hours used. Emberdoor's `sre-planner`: error budget used | not a contradiction but a collision: "cash", "project" and "error-budget burn rate" |
+| DORA metrics | DORA's page, dated 2026-01-05: five. `emberdoor-pmo` (`flow-analyst`, `forecast-delivery`, `references/dora.md`): four keys | the publisher wins: Emberdoor's text is out of date. Recorded as REQ-CTX-014 |
 | MIMIT page and statute on innovative start-ups | a ministry summary and the law | the law wins (S1 over S4) |
 | GitLab handbook licence | the page footer links CC BY-SA 4.0 and also says "All Rights Reserved" | unresolved: no bundling until the licence file is read |
 
@@ -328,7 +328,7 @@ four). Retrieval is therefore the design, and loading the list is not.
 
 ## 9. Method
 
-Questions were written before the first search: who in Foundry needs a term it cannot derive; when a
+Questions were written before the first search: who in Emberdoor needs a term it cannot derive; when a
 lookup happens; how sources are used today; who decides that text may be bundled; what each publisher
 offers; what each licence permits, including limits on language models; how often each source changes;
 what happens when a link dies or a site refuses; what makes a definition good; which sources are
@@ -346,5 +346,5 @@ because many legal pages had moved. `robots.txt` was read before each
 scripted page request; four machine calls (Cellar, Wikidata and two GitHub repository
 listings) were made without that check. No page was
 crawled, no form submitted, no account created, and nobody was contacted. No project name or data was
-sent in any request. Nothing was written to Foundry's project memory: its server governs another
+sent in any request. Nothing was written to Emberdoor's project memory: its server governs another
 checkout.

@@ -6,7 +6,7 @@ This kit lets the maintainer run the Track V interviews (V1 and V2) the same way
 
 ## Rules that apply to every interview
 
-1. Ask about the problem before you mention Foundry. Foundry appears only in [block 6](#script-30-minutes).
+1. Ask about the problem before you mention Emberdoor. Emberdoor appears only in [block 6](#script-30-minutes).
 2. Ask about the past, not the future. Ask "when did that last happen", never "would you use".
 3. Do not name the pain. The words "ignored rule" and "false done" are yours to code, not to say. Use the neutral prompts in the script.
 4. Do not correct, defend or sell. Silence after an answer is part of the method.
@@ -22,13 +22,13 @@ Run the screener before you book the 30 minutes. Ask the questions in this order
 | S1 | In a normal week, do you use Claude Code on at least 3 days? | Yes | No, or "I tried it once" |
 | S2 | Think of the repository you used it on most in the last 30 days. Does it have automated tests that you can run from a command? | Yes | No tests, or tests nobody runs |
 | S3 | Do you use Claude Code on that repository as the person doing the work, not only as a reviewer or an observer? | Yes | No |
-| S4 | Have you ever contributed to Foundry, or seen its code before today? | No | Yes |
+| S4 | Have you ever contributed to Emberdoor, or seen its code before today? | No | Yes |
 
 Pass rule: S1, S2 and S3 are "pass" **and** S4 is "pass". Anything else fails.
 
 A person who fails the screener is thanked and not interviewed. A failed screener is not counted anywhere. A person who passes counts toward V1 and V2 only after a completed interview that uses this kit and the [coding sheet](#coding-sheet).
 
-Why S4: V1 to V4 count people who did not write Foundry (roadmap §5.13). Colleagues and friends may be interviewed (decision D25) if they pass S1 to S3.
+Why S4: V1 to V4 count people who did not write Emberdoor (roadmap §5.13). Colleagues and friends may be interviewed (decision D25) if they pass S1 to S3.
 
 ## Consent text
 
@@ -36,7 +36,7 @@ Send this with the booking message, and read it aloud at the start of the call. 
 
 > Thank you for your time. I am testing whether a problem I think Claude Code users have is real, before I build more.
 >
-> **Who I am.** I am [full name], the maintainer of Foundry, an individual developer in Italy. I alone am responsible for what I collect. Contact: [email]. Taking part is voluntary; saying no changes nothing between us.
+> **Who I am.** I am [full name], the maintainer of Emberdoor, an individual developer in Italy. I alone am responsible for what I collect. Contact: [email]. Taking part is voluntary; saying no changes nothing between us.
 >
 > **What I ask.** About 30 minutes of questions about how you used Claude Code in the last 30 days. I ask about things that happened, not opinions about a product. Near the end I show you one sentence and ask what you understand by it.
 >
@@ -132,10 +132,10 @@ Ask only if block 3 or 4 produced an incident. Otherwise skip to block 6.
 
 ### Block 6. The sentence (4 minutes)
 
-Do not describe Foundry before this block. Show the card below on the screen or read it once. Do not add or explain anything.
+Do not describe Emberdoor before this block. Show the card below on the screen or read it once. Do not add or explain anything.
 
 > **The D22 sentence (card text, shown cold).**
-> Rules applied, not suggested. The rules Claude Code ignores in CLAUDE.md, Foundry enforces with deterministic hooks, and no "done" passes without a test run that passes.
+> Rules applied, not suggested. The rules Claude Code ignores in CLAUDE.md, Emberdoor enforces with deterministic hooks, and no "done" passes without a test run that passes.
 
 This is the wording of decision D22 in [`ROADMAP.md`](../../ROADMAP.md) §7.2. Do not edit it between interviews. If it must change, the V2 inconclusive rule applies (see [thresholds](#pre-registered-thresholds)).
 
@@ -145,7 +145,7 @@ Ask:
 2. "Who do you think it is for?"
 3. "What, if anything, is unclear?"
 
-After the person has answered all three, and not before, you may answer questions. If asked, state the limit plainly: today the secret and protected-path gates cover Write and Edit tool calls, shell writes are not yet judged, and hooks are a seatbelt, not a sandbox. Link: [limits page](https://fedcal.github.io/foundry/en/start/limits/).
+After the person has answered all three, and not before, you may answer questions. If asked, state the limit plainly: today the secret and protected-path gates cover Write and Edit tool calls, shell writes are not yet judged, and hooks are a seatbelt, not a sandbox. Link: [limits page](https://emberdoor.federicocalo.dev/en/start/limits/).
 
 ### Block 7. Close (2 minutes)
 

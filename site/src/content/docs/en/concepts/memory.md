@@ -6,7 +6,7 @@ sidebar:
 last_reviewed: "2026-12-24"
 ---
 
-A capable agent that forgets last week's decision is not a colleague. Foundry's memory exists to
+A capable agent that forgets last week's decision is not a colleague. Emberdoor's memory exists to
 make the next session cheaper and better informed than this one — and its central constraint is
 that remembering more must not cost more per session.
 
@@ -17,16 +17,16 @@ in git.
 
 | Tier | Path | Lifetime | In git | What belongs there |
 |---|---|---|---|---|
-| T0 scratch | `.foundry/scratch/<session>/` | one session | no | Working files, intermediate output, anything you would delete without asking |
-| T1 facts | `.foundry/memory/facts/<id>.md` | the project | yes | Atomic durable facts, one per file |
-| T2 runbooks | `.foundry/runbooks/<slug>.md` | the project | yes | Procedures someone will repeat |
+| T0 scratch | `.emberdoor/scratch/<session>/` | one session | no | Working files, intermediate output, anything you would delete without asking |
+| T1 facts | `.emberdoor/memory/facts/<id>.md` | the project | yes | Atomic durable facts, one per file |
+| T2 runbooks | `.emberdoor/runbooks/<slug>.md` | the project | yes | Procedures someone will repeat |
 | T3 decisions | `docs/adr/NNNN-<slug>.md` | forever | yes | Architecture decisions, permanent and public |
 
-T3 lives outside `.foundry/` on purpose. An ADR is a document for humans, reviewed in pull requests
-and read by people who have never heard of Foundry.
+T3 lives outside `.emberdoor/` on purpose. An ADR is a document for humans, reviewed in pull requests
+and read by people who have never heard of Emberdoor.
 
-Alongside the tiers sits `.foundry/blackboard/`, which is not memory: it holds validated artifacts
-that agents hand each other within a run. See [Contracts](/foundry/en/concepts/contracts/).
+Alongside the tiers sits `.emberdoor/blackboard/`, which is not memory: it holds validated artifacts
+that agents hand each other within a run. See [Contracts](/en/concepts/contracts/).
 
 ## The fact schema
 
@@ -35,7 +35,7 @@ A fact is a markdown file whose frontmatter carries the metadata and whose body 
 ```markdown
 ---
 schema: fact.v1
-producedBy: foundry
+producedBy: emberdoor
 id: fact-0004
 type: decision
 scope: project
@@ -68,19 +68,19 @@ and run integration tests against `postgres:16-alpine`.
 | `supersedes` | a fact id or `null` | Maintained automatically when a fact replaces one with the same title |
 
 Bodies should stay around 120 words. Facts of type `decision` and `risk` must contain a literal
-`**Why:**` line — `foundry doctor` searches for exactly that string and fails without it — and by
+`**Why:**` line — `emberdoor doctor` searches for exactly that string and fails without it — and by
 convention a `**How to apply:**` line, so that a recorded decision changes behaviour rather than
 just existing.
 
 :::note[Facts are validated on write]
 `memory_write` stamps `schema` and `producedBy` into the frontmatter and validates the frontmatter
 plus the body against `fact.v1` before writing. A title over 80 characters or a body over 900 is
-refused. The file is markdown, so `foundry validate`, which reads JSON, cannot check it.
+refused. The file is markdown, so `emberdoor validate`, which reads JSON, cannot check it.
 :::
 
 ## Why only the index is loaded
 
-`.foundry/memory/INDEX.md` is generated, never hand-edited, and is the only memory file that enters
+`.emberdoor/memory/INDEX.md` is generated, never hand-edited, and is the only memory file that enters
 context by default. The `SessionStart` hook injects it along with the runbook list and a one-line
 git summary. Everything else is fetched on demand.
 
@@ -91,11 +91,11 @@ An index entry is one line:
 ```
 
 That line is enough for the model to know the fact exists and to decide whether to spend tokens
-retrieving it, through the `memory_search` tool of the `foundry` MCP server. A hundred facts might
+retrieving it, through the `memory_search` tool of the `emberdoor` MCP server. A hundred facts might
 be tens of thousands of tokens on disk and a couple of thousand in the index; the difference is paid
 on every session, every day, for as long as the project lives.
 
-This only works if nobody bypasses it. An agent that reads `.foundry/memory/facts/` with the Read
+This only works if nobody bypasses it. An agent that reads `.emberdoor/memory/facts/` with the Read
 tool loads everything and undoes the design — which is why every kernel asset says so explicitly and
 the MCP tool description says it again.
 
@@ -112,7 +112,7 @@ facts.
 | Fact type is `decision` or `constraint` | × 1.2 |
 | Confidence `high` / `medium` / `low` | × 1.15 / × 1.0 / × 0.8 |
 
-Matching is by substring: a term matches when the lower-cased title, tags or body contain it, so `auth` also matches `authentication`. Terms of two characters or fewer are dropped, and the term alphabet is `a-z`, `0-9`, `à-ÿ`, `_`, `.` and `-`. The default limit is 8 facts with a minimum score of 1 (`memoryRetrieval.maxFacts` and `memoryRetrieval.minScore` in `.foundry/config.json`). The `UserPromptSubmit` hook is stricter: it takes at most 5 facts (or `maxFacts` if lower) scoring at least `memoryRetrieval.promptMinScore` (default 3). It does not read `minScore`.
+Matching is by substring: a term matches when the lower-cased title, tags or body contain it, so `auth` also matches `authentication`. Terms of two characters or fewer are dropped, and the term alphabet is `a-z`, `0-9`, `à-ÿ`, `_`, `.` and `-`. The default limit is 8 facts with a minimum score of 1 (`memoryRetrieval.maxFacts` and `memoryRetrieval.minScore` in `.emberdoor/config.json`). The `UserPromptSubmit` hook is stricter: it takes at most 5 facts (or `maxFacts` if lower) scoring at least `memoryRetrieval.promptMinScore` (default 3). It does not read `minScore`.
 
 The consequence is worth stating plainly: **synonyms do not match**. A query about "our data store"
 will not find a fact titled "PostgreSQL 16 …" unless one of those words is in the title, tags or
@@ -142,7 +142,7 @@ Two limits of this design, stated with it:
 - The chain is resolved by presence, not by depth. If fact-0009 supersedes fact-0004, which
   superseded fact-0002, all three files remain and only fact-0009 is active.
 - Matching is on the title. Two facts stating the same thing in different words are two active
-  facts, and `foundry doctor`'s duplicate check will not catch them either, because it also
+  facts, and `emberdoor doctor`'s duplicate check will not catch them either, because it also
   compares titles. That is what the `memory-curator` agent is for.
 
 ## Expiry, not deletion
@@ -150,10 +150,10 @@ Two limits of this design, stated with it:
 A fact whose `expires` date is earlier than today stops being active: it leaves the index, leaves
 search results, and stops influencing anything. The file is untouched.
 
-Nothing in Foundry deletes a fact. `foundry memory prune` only reports:
+Nothing in Emberdoor deletes a fact. `emberdoor memory prune` only reports:
 
 ```bash
-foundry memory prune
+emberdoor memory prune
 ```
 
 ```
@@ -178,7 +178,7 @@ that expires on its own never becomes the stale claim nobody dares delete.
 
 ## The index token budget
 
-`indexTokenBudget` defaults to 4000 and is set per project in `.foundry/config.json`. The shipped
+`indexTokenBudget` defaults to 4000 and is set per project in `.emberdoor/config.json`. The shipped
 profiles range from 2500 (`startup-mvp`) to 6000 (`full`).
 
 When the index is rebuilt, facts are sorted by type and then by id:
@@ -191,7 +191,7 @@ Lines are added until the next one would exceed the budget. Everything after tha
 the index ends with a note naming the count:
 
 ```
-> 14 entries omitted to stay inside the 4000-token index budget. Consolidate or expire facts: `foundry memory prune`.
+> 14 entries omitted to stay inside the 4000-token index budget. Consolidate or expire facts: `emberdoor memory prune`.
 ```
 
 So the entries lost first are `glossary`, `metric` and `domain` — the ones least likely to change a
@@ -199,7 +199,7 @@ decision. Decisions and constraints are never the ones dropped.
 
 Three things to know about the cap:
 
-- `foundry doctor` fails when anything was dropped, so an over-budget index is a visible error, not
+- `emberdoor doctor` fails when anything was dropped, so an over-budget index is a visible error, not
   a silent truncation.
 - The budget is measured on the finished file, header and omission note included.
 - Raising the budget is almost always the wrong fix. Consolidating six narrow facts into one broad
@@ -212,7 +212,7 @@ Three things to know about the cap:
 | Store what `git log`, `package.json` or the CI config already says | It is derivable, and the source is more accurate than a copy of it |
 | Store session state — "currently refactoring the auth module" | It is stale within the hour and the index carries it forever |
 | Write or edit fact files by hand | You bypass the fingerprint check, the id allocation and the supersedes chain |
-| Read `.foundry/memory/facts/` with the Read tool | You load every fact into context, which is precisely the cost the index exists to avoid |
+| Read `.emberdoor/memory/facts/` with the Read tool | You load every fact into context, which is precisely the cost the index exists to avoid |
 | Raise `indexTokenBudget` so more facts fit | The cost is paid on every future session; consolidate instead |
 | Record a decision without its reasoning | It becomes cargo cult, and nobody dares revisit it because nobody knows what it was weighed against |
 | Seed fifty facts on day one | Retrieval quality falls and the index fills with material nobody searches for. Five to fifteen is the working range |

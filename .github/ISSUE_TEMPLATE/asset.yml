@@ -5,13 +5,13 @@ body:
   - type: markdown
     attributes:
       value: |
-        Read [AUTHORING.md](https://github.com/fedcal/foundry/blob/main/AUTHORING.md) first.
+        Read [AUTHORING.md](https://github.com/fedcal/emberdoor/blob/main/AUTHORING.md) first.
         The commonest rejection reason is an asset that would apply to any project unchanged.
   - type: dropdown
     id: vertical
     attributes:
       label: Vertical
-      options: [foundry-core, foundry-research, foundry-dev, foundry-quality, foundry-ops, foundry-pmo, foundry-economics, foundry-legal, foundry-oss]
+      options: [emberdoor-core, emberdoor-research, emberdoor-dev, emberdoor-quality, emberdoor-ops, emberdoor-pmo, emberdoor-economics, emberdoor-legal, emberdoor-oss]
     validations: { required: true }
   - type: textarea
     id: purpose

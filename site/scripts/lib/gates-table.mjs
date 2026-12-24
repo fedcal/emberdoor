@@ -17,7 +17,7 @@ export const DECISION = {
 export const SWITCH = {
   'verify-before-claiming': '`verifyOnStop: false`', 'subagent-firewall': '`enforcement: "off"`', 'strike-check': '`lateralStrike: "off"` (default)',
   secrets: '`secretScan: false`', 'read-before-write': '`readBeforeWrite: false`', 'protected-path': '`protectedPaths: []`', connector: '`connectors.gate: false`',
-  'foundry-config': '`enforcement: "off"`', 'unreadable-input': '`enforcement: "off"`', 'command-too-long': '`enforcement: "off"`',
+  'emberdoor-config': '`enforcement: "off"`', 'unreadable-input': '`enforcement: "off"`', 'command-too-long': '`enforcement: "off"`',
 };
 
 export const START = '<!-- gen:gates:start -->';
@@ -25,11 +25,11 @@ export const END = '<!-- gen:gates:end -->';
 
 const TEXT = {
   en: {
-    intro: 'Generated from the pages under [Gates](/foundry/en/reference/gates/). A rule with an override id accepts an expiring entry in `.foundry/overrides.json`; a rule marked "none" does not.',
+    intro: 'Generated from the pages under [Gates](/en/reference/gates/). A rule with an override id accepts an expiring entry in `.emberdoor/overrides.json`; a rule marked "none" does not.',
     bash: (n) => `The Bash rules (${n}) are`, and: 'and', none: 'none', head: ['Rule', 'Hook script', 'Decision', 'Override', 'Switch'],
   },
   it: {
-    intro: 'Generata dalle pagine sotto [Gate](/foundry/it/reference/gates/). Una regola con un id di deroga accetta una voce a scadenza in `.foundry/overrides.json`; una regola "nessuno" no.',
+    intro: 'Generata dalle pagine sotto [Gate](/it/reference/gates/). Una regola con un id di deroga accetta una voce a scadenza in `.emberdoor/overrides.json`; una regola "nessuno" no.',
     bash: (n) => `Le regole Bash (${n}) sono`, and: 'e', none: 'nessuno', head: ['Regola', 'Script hook', 'Decisione', 'Deroga', 'Interruttore'],
   },
 };
@@ -47,7 +47,7 @@ export function limitsRegion(loc, gates) {
     const scripts = g.script.split(',').map((s) => code(s.trim().replace(/ \(.*/, '')));
     // A Bash or skill rule has no switch of its own: only `enforcement: "off"` turns it off.
     return row([
-      `[${code(id)}](/foundry/${loc}/reference/gates/${id}/)`, scripts.join(', '), DECISION[g.kind][loc],
+      `[${code(id)}](/${loc}/reference/gates/${id}/)`, scripts.join(', '), DECISION[g.kind][loc],
       g.override ? code('overrides.json') : t.none, SWITCH[id] ?? code('enforcement: "off"'),
     ]);
   });

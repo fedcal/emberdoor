@@ -3,8 +3,8 @@ import { topicDirs, topicOf } from './lib/nav';
 
 type Entry = { type: 'link'; href: string; isCurrent: boolean } | { type: 'group'; entries: Entry[] };
 
-const BASE = '/foundry';
-const REPO_EDIT = 'https://github.com/fedcal/foundry/edit/main/';
+const BASE = '';
+const REPO_EDIT = 'https://github.com/fedcal/emberdoor/edit/main/';
 
 // Pages that a generator writes whole: "Edit page" opens the file a person can change.
 // Key: content id without the language prefix (prefix match when it ends with "/").
@@ -31,8 +31,8 @@ const belongsTo = (entries: Entry[], prefixes: string[]): boolean => {
   return inside * 2 > links.length;
 };
 
-// Starlight builds the header logo link as "/foundry/en", which the Pages host answers with a 301
-// to "/foundry/en/". Link to the final URL so the first click costs no redirect.
+// Starlight builds the header logo link as "/en", which the Pages host answers with a 301
+// to "/en/". Link to the final URL so the first click costs no redirect.
 export const onRequest = defineRouteMiddleware((context) => {
   const route = context.locals.starlightRoute;
   if (!route.siteTitleHref.endsWith('/')) route.siteTitleHref += '/';
