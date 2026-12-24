@@ -49,13 +49,15 @@ function Group({ place, onOpen }) {
 
 const Groups = ({ onOpen }) => <><Group place="main" onOpen={onOpen} /><Group place="more" onOpen={onOpen} /></>;
 
+/** Under the example it does not name the project: what the pages show is not the project's. */
 function ProjectButton() {
-  const { t, session, state: { project }, styles } = useInterface();
+  const { t, session, state: { project, example }, styles } = useInterface();
   if (!project) return null;
+  const name = example ? t('app.example') : project.name;
   return (
     <View style={styles.group}>
       <Words hidden quiet style={styles.groupName}>{t('app.project')}</Words>
-      <Button id="change-project" wide starts="project.choose" name={t('app.project.change', { name: project.name })} onPress={() => session.chooseProject()}>{project.name}</Button>
+      <Button id="change-project" wide starts="project.choose" name={t('app.project.change', { name })} onPress={() => session.chooseProject()}>{name}</Button>
     </View>
   );
 }

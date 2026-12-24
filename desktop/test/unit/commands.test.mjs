@@ -130,7 +130,7 @@ test('an unexpected error reaches the log, not the window', async () => {
 });
 
 test('what the cycle says reaches the window cleaned', async () => {
-  const part = PARTS.find(({ id }) => id === 'approvals');
+  const part = PARTS.find(({ id }) => id === 'cycle');
   const commands = await createCommands([part], testHost({ cycle: { read: async () => ({ source: 'forge', tasks: [], promotions: [{ to: 'live\u202Eeu' }] }) }, approvals: {} }));
   assert.equal((await commands['cycle.read']()).promotions[0].to, 'live\uFFFDeu');
 });

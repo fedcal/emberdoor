@@ -99,6 +99,29 @@ describe('a project, from opening it to a decision', () => {
     assert.deepEqual(await readdir(s.project), [], 'nothing was written in the project');
   });
 
+  test('Connections repeats no refused value, and what is written is not called connected', async () => {
+    await s.page.locator('#view-connect').click();
+    assert.doesNotMatch(await s.page.locator('main').innerText(), /ghp_/);
+    assert.equal(await s.page.locator('[data-connection=connected]').count(), 0, 'written is not connected');
+  });
+
+  test('the zoom and full screen can be changed from the foot and from Settings, and the way out is always there', async () => {
+    const zoomIs = (id, value) => s.page.locator(id, { hasText: `${value}%` }).waitFor();
+    await s.page.locator('#zoom-in').click();
+    await zoomIs('#foot', 110);
+    await s.page.locator('#view-settings').click();
+    await zoomIs('main', 110);
+    await s.page.locator('#settings-zoom-reset').click();
+    await zoomIs('#foot', 100);
+    assert.equal(await s.page.locator('#settings-zoom-reset').getAttribute('aria-disabled'), 'true');
+    await s.page.locator('#full-screen').click();
+    await s.page.locator('#full-screen', { hasText: 'Leave full screen' }).waitFor();
+    await s.page.locator('#view-about').click();
+    await s.page.locator('#page').evaluate((e) => { e.scrollTop = e.scrollHeight; });
+    await s.page.locator('#full-screen').click();
+    await s.page.locator('#full-screen', { hasText: /^Full screen$/ }).waitFor();
+  });
+
   test('a save while the checks run is saved, and the button of the checks shows that they go on', async () => {
     await s.page.locator('#view-project').click();
     await s.page.locator('#run-doctor').click();
@@ -249,13 +272,15 @@ describe('without Claude Code, Foundry and Node.js', () => {
         await s.page.locator('#view-settings').click();
         await s.page.locator(`#theme-${theme}`).click();
         await s.page.locator(`html[data-theme=${theme}]`).waitFor();
-        for (const view of VIEWS) {
-          await s.page.locator(`#view-${view}`).click();
+        for (const view of [...VIEWS, 'example']) {
+          if (view === 'example') { await s.page.locator('#view-cycle').click(); await s.page.locator('#open-example').click(); await s.page.locator('#example').waitFor(); }
+          else await s.page.locator(`#view-${view}`).click();
           if (view === 'config') { await s.page.locator('#save').click(); await s.page.locator('#config-errors').waitFor(); }
           if (view === 'connect' && !(await s.page.locator('[id^=guide-]').count())) await s.page.locator('[id^=toggle-]').nth(1).click();
           const found = await s.script(`axe.run(document, { runOnly: ${JSON.stringify(TAGS)} }).then((r) => ({ checked: r.passes.length, wrong: r.violations.map((v) => v.id + ': ' + v.nodes.map((n) => n.target).join(' ')) }))`);
           assert.deepEqual(found.wrong, [], `${language} ${theme} ${view}`);
           assert.ok(found.checked > 10);
+          if (view === 'example') await s.page.locator('#close-example').click();
         }
       }
     }

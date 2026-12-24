@@ -136,7 +136,6 @@ export const pathStyles = ({ roles, aspect, dark }) => {
     nodeStop: { borderColor: roles['border-danger'], backgroundColor: roles['surface-danger'], borderRadius: RADIUS.inner },
     nodeBlind: { borderColor: roles['border-unmeasured'], backgroundColor: roles['surface-unmeasured'], borderRadius: RADIUS.inner },
     nodeTodo: { borderStyle: 'dashed' },
-    nodeOver: { borderColor: roles['text-default'] },
     track: { ...track, flex: 1, borderWidth: LINE, borderColor: aspect.track }, trackUpright: { flex: 1, width: line, minHeight: SPACE.close, borderRadius: RADIUS.round, borderWidth: LINE, borderColor: aspect.track },
     trackLit: { borderColor: aspect.lit, backgroundColor: aspect.lit, boxShadow: glow(aspect.glow, 16) },
     trackCall: { borderColor: aspect.call, backgroundColor: aspect.call, boxShadow: glow(aspect.callGlow, 20) },

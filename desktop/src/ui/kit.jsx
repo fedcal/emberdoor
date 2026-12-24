@@ -5,6 +5,7 @@
 export { Button, Choice, Disclosure, Field, FootButton, Link, Problem } from './controls.jsx';
 export { CycleLine, FourAnswers, Place, STEP_STATES } from './path.jsx';
 export { Badge, Facts, Frame, List, Message, Panel, Panels, Row, Section, Stack, Table, Tiles } from './surfaces.jsx';
-export { Code, Heading, Icon, Words } from './text.jsx';
+export { Code, Heading, Icon, Mark, Words } from './text.jsx';
+export { ExampleNote, ExampleOffer, NotRead, OpenProject, ReleaseWay } from './project-pieces.jsx';
 export { Pieces } from './frame.jsx';
 export { FullScreenButton, ZoomControl } from './window-size.jsx';

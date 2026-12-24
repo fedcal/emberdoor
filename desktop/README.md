@@ -5,8 +5,8 @@ The app of Foundry.
 A window on a project that uses Foundry. It shows what is installed, runs `foundry doctor`, keeps the
 project's configuration, and shows the promotions that wait for a person.
 
-**State: a walking skeleton. It is not distributed.** The approvals page shows what the
-project's own delivery file says. Decisions work only in an example with invented data, marked as a demo. It was run on macOS arm64; Windows and Linux are built only by a workflow that has not run yet.
+**State: a walking skeleton. It is not distributed.** Home and Cycle show what the
+project's own delivery file says, and say that its releases are not read. Decisions work only in an example with invented data, marked as such. It was run on macOS arm64; Windows and Linux are built only by a workflow that has not run yet.
 
 It needs no account. The app itself sends nothing; Claude Code is a separate program, with its own rules. You use your own accounts, plans and Claude Code; the
 app never asks for a sign-in or a token.

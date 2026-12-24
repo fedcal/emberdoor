@@ -44,11 +44,12 @@ export function Frame({ children, role, labelledBy, data, calls, well, card, fil
   );
 }
 
-/** A part of a page, named by its own heading, on a sheet of its own. `bare` is for a part whose content has its own sheets. */
-export function Section({ children, id, title, level = 2, focusable, bare, calls, fill, lead }) {
+/** A part of a page, named by its own heading, on a sheet of its own. `bare` is for a part whose content has its own sheets, `lead` for the first of a page. */
+export function Section({ children, id, title, level = 2, focusable, bare, calls, fill, lead, badge }) {
   const { styles } = useInterface();
   return (
     <View role="region" aria-labelledby={id} style={[styles.stack, !bare && styles.sheet, calls && styles.calls, fill && styles.fill]}>
+      {badge}
       <Heading level={level} id={id} focusable={focusable} lead={lead}>{title}</Heading>
       {children}
     </View>

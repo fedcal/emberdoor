@@ -1,27 +1,21 @@
 /** The line of the cycle, and what goes with it: where a step is, whose turn it is, what proves it. */
 import { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { useInterface } from './platform.mjs';
 import { standsUpright } from './theme.mjs';
 import { Words } from './text.jsx';
 
-/** What each state of a step looks like. Its word is the text `path.<state>`. */
+/** What each state of a step looks like. Its words stand under the name of the step, so the sign is not read out. */
 const NODES = {
   done: { look: 'nodeDone', sign: '✓', text: 'text-default' }, run: { look: 'nodeRun', sign: '···', text: 'text-default' }, wait: { look: 'nodeWait', text: 'text-on-accent' },
   stop: { look: 'nodeStop', sign: '✕', text: 'text-on-danger' }, blind: { look: 'nodeBlind', sign: '?', text: 'text-on-unmeasured' }, todo: { look: 'nodeTodo', sign: '', text: 'text-default' },
 };
 export const STEP_STATES = Object.freeze(Object.keys(NODES));
 
-function Node({ step, onOpen }) {
+function Node({ state }) {
   const { t, colour, styles } = useInterface();
-  const [over, setOver] = useState(false);
-  const { look, sign = t('path.you'), text } = NODES[step.state];
-  const drawn = <Text aria-hidden style={[styles.text, styles.label, { color: colour(text) }]}>{sign}</Text>;
-  if (!onOpen) return <View aria-hidden style={[styles.node, styles[look]]}>{drawn}</View>;
-  return (
-    <Pressable role="button" id={`step-${step.id}`} aria-label={t('path.open', { step: step.name, state: step.say })} onPress={() => onOpen(step.id)}
-      onHoverIn={() => setOver(true)} onHoverOut={() => setOver(false)} style={[styles.node, styles[look], over && styles.nodeOver]}>{drawn}</Pressable>
-  );
+  const { look, sign = t('path.you'), text } = NODES[state];
+  return <View aria-hidden style={[styles.node, styles[look]]}><Text style={[styles.text, styles.label, { color: colour(text) }]}>{sign}</Text></View>;
 }
 
 /** How the stretch after a step looks: lit when it was walked, copper towards the person, broken where nobody knows. */
@@ -31,7 +25,7 @@ function trackOf(step, next) {
 }
 
 /** `steps`: `{ id, name, say, state }`, as many as there are. Upright when a step would not have room for its name. */
-export function CycleLine({ steps, label, onOpen }) {
+export function CycleLine({ steps, label }) {
   const { platform, styles, widthClass } = useInterface();
   const [width, setWidth] = useState(null);
   const upright = width === null ? widthClass === 'narrow' : standsUpright(width, steps.length);
@@ -41,7 +35,7 @@ export function CycleLine({ steps, label, onOpen }) {
     return (
       <View key={one.id} role="listitem" {...platform.semantics({ data: { step: one.id, state: one.state } })} style={[styles.step, upright && styles.stepUpright]}>
         <View style={[styles.stepLine, upright && styles.stepLineUpright]}>
-          <Node step={one} onOpen={onOpen} />
+          <Node state={one.state} />
           {next && <View aria-hidden style={[upright ? styles.trackUpright : styles.track, track && styles[track]]} />}
         </View>
         <View style={[styles.stepWords, upright && styles.stepWordsUpright]}><Words label>{one.name}</Words><Words quiet small>{one.say}</Words></View>

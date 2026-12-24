@@ -39,8 +39,8 @@ export default function AboutScreen() {
       </Panel>
       <Panel as="side">
         <Section id="facts" title={t('about.facts')}>
-          <Facts pairs={[[t('about.version'), version], [t('about.licence'), t('about.licence.name')]]} />
           <Words>{t('about.independent')}</Words>
+          <Facts pairs={[[t('about.version'), version], [t('about.licence'), t('about.licence.name')]]} />
         </Section>
         <Pieces place="about" />
       </Panel>

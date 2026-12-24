@@ -1,7 +1,8 @@
 import { doctorSummary } from '../../core/doctor-output.mjs';
 import { PRODUCT } from '../../core/identity.mjs';
+import { canBeDecided } from '../../core/release.mjs';
 import { isWorking } from '../../core/session.mjs';
-import { Badge, Button, Code, Facts, Frame, Heading, List, Message, Row, Section, Stack, Tiles, Words } from '../../ui/kit.jsx';
+import { Badge, Button, Code, ExampleNote, ExampleOffer, Frame, Heading, Link, List, Message, NotRead, OpenProject, Panel, Panels, ReleaseWay, Row, Section, Stack, Tiles, Words } from '../../ui/kit.jsx';
 import { useInterface } from '../../ui/platform.mjs';
 
 const STATE_TONE = { found: 'success', old: 'warning', absent: 'warning', unknown: 'neutral' };
@@ -61,19 +62,61 @@ function DoctorResult({ doctor }) {
   );
 }
 
-export default function ProjectScreen() {
-  const { t, session, state: { project, doctor } } = useInterface();
-  const choose = <Button id="choose" primary={!project} onPress={session.chooseProject}>{t(project ? 'project.change' : 'project.choose')}</Button>;
-  if (!project) return <><Words>{t('project.none')}</Words>{choose}</>;
+/** The checks are the main thing to do only while the project has no page to open. */
+function Checks() {
+  const { t, session, state: { doctor, delivery } } = useInterface();
+  const first = delivery !== null && !(delivery.platform && delivery.pages.length > 0);
   return (
-    <>
-      <Frame><Facts pairs={[[t('project.folder'), <><Words strong>{project.name}</Words><Words quiet>{project.path}</Words></>]]} />{choose}</Frame>
-      <Section id="installed" title={t('project.installed')}><Programs /></Section>
-      <Section id="doctor" title={t('doctor.title')}>
-        <Words quiet>{t('doctor.explain')}</Words>
-        <Button id="run-doctor" primary starts="project.doctor" onPress={session.runDoctor}>{t('doctor.run')}</Button>
-        {doctor && <DoctorResult doctor={doctor} />}
-      </Section>
-    </>
+    <Section id="doctor" title={t('doctor.title')}>
+      <Words quiet>{t('doctor.explain')}</Words>
+      <Button id="run-doctor" primary={first} starts="project.doctor" onPress={session.runDoctor}>{t('doctor.run')}</Button>
+      {doctor && <DoctorResult doctor={doctor} />}
+    </Section>
+  );
+}
+
+function ProjectFolder() {
+  const { t, session, state: { project, delivery } } = useInterface();
+  const seeEnvironments = async () => { await session.show('cycle'); session.moveTo('environments'); };
+  return (
+    <Section id="folder" title={t('project.folder')}>
+      <Words>{project.path}</Words>
+      {delivery?.environments.length > 0 && <Link id="see-environments" onPress={seeEnvironments}>{t('cycle.see-environments')}</Link>}
+      <Button id="choose" onPress={session.chooseProject}>{t('project.change')}</Button>
+    </Section>
+  );
+}
+
+/** What waits comes first, whole; the decision itself is on its own page. */
+function ExampleHome() {
+  const { t, session, state: { cycle } } = useInterface();
+  const waiting = cycle.promotions.filter(canBeDecided);
+  const card = (item, i) => {
+    const { id, version, from, to } = item;
+    const open = async () => { await session.show('approvals'); session.moveTo(`title-${id}`); };
+    return (
+      <Frame key={id} role="article" labelledBy={`home-${id}`} calls={i === 0}>
+        <Heading level={3} id={`home-${id}`}>{t('approvals.promotion', { version, from, to })}</Heading>
+        <ReleaseWay item={item} answers={i === 0} />
+        <Button id={`decide-${id}`} primary={i === 0} name={t('cycle.decide.name', { version, to })} onPress={open}>{t('cycle.decide')}</Button>
+      </Frame>
+    );
+  };
+  return <><ExampleNote /><Section bare id="waits" title={t(waiting.length > 0 ? 'project.waits' : 'project.waits.none')}>{waiting.map(card)}</Section></>;
+}
+
+export default function HomeScreen() {
+  const { t, state: { project, example } } = useInterface();
+  if (example) return <ExampleHome />;
+  if (!project) return <Panels><Panel as="main"><OpenProject /></Panel><Panel as="side"><ExampleOffer /></Panel></Panels>;
+  return (
+    <Panels>
+      <Panel as="main">
+        <NotRead />
+        <Checks />
+        <Section id="installed" title={t('project.installed')}><Programs /></Section>
+      </Panel>
+      <Panel as="side"><ProjectFolder /><ExampleOffer /></Panel>
+    </Panels>
   );
 }

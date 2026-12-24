@@ -23,7 +23,7 @@ describe('a project that has a delivery file', () => {
   after(() => s?.close());
 
   test('its environments are shown by name, with links, and nothing invented is there', async () => {
-    await s.page.locator('#view-approvals').click();
+    await s.page.locator('#see-environments').click();
     await s.page.locator('[data-environment=produzione]').waitFor();
     assert.deepEqual(await s.page.locator('[data-environment]').evaluateAll((all) => all.map((e) => e.dataset.environment)), ['sviluppo', 'collaudo', 'produzione']);
     assert.deepEqual([await s.page.locator('article').count(), await s.page.locator('[data-demo]').count()], [0, 0]);
@@ -41,16 +41,36 @@ describe('a project that has a delivery file', () => {
     const other = path.join(s.home, 'other');
     await mkdir(other);
     await s.chooseFolder(other);
-    await s.page.locator('#view-project').click();
-    await s.page.locator('#choose').click();
-    await s.page.getByText(other).first().waitFor();
-    await s.page.locator('#view-approvals').click();
-    await s.page.locator('#open-example').waitFor();
-    assert.equal(await s.page.locator('article').count(), 0);
+    for (const view of ['project', 'approvals', 'cycle']) {
+      await s.page.locator(`#view-${view}`).click();
+      await s.page.locator('#example').waitFor();
+      assert.doesNotMatch(await s.page.locator('body').innerText(), /payments|sviluppo/, `${view}: nothing of the project under invented data`);
+    }
+    await s.page.locator('#change-project').click();
+    await s.page.locator('#change-project', { hasText: 'other' }).waitFor();
+    for (const view of ['project', 'approvals', 'cycle']) {
+      await s.page.locator(`#view-${view}`).click();
+      await s.page.locator('#open-example').waitFor();
+      assert.equal(await s.page.locator('article').count(), 0, view);
+    }
     await s.chooseFolder(s.project);
     await s.page.locator('#view-project').click();
     await s.page.locator('#choose').click();
     await s.page.getByText(s.project).first().waitFor();
+    await s.page.locator('#open-example').click();
+    await s.page.locator('#example').waitFor();
+    await s.page.locator('#change-project').click();
+    await s.page.locator('#open-example').waitFor();
+  });
+
+  test('Home says that releases are not read, and leads to where they are', async () => {
+    await s.page.locator('#view-project').click();
+    const text = await s.page.locator('main').innerText();
+    assert.match(text, /Not measured[\s\S]*Releases and decisions are on GitHub[\s\S]*Version not read/);
+    await s.page.locator('#open-deployments').click();
+    await s.page.locator('#status', { hasText: 'Opened' }).waitFor();
+    assert.equal((await s.opened()).at(-1), 'https://github.com/acme/room-booking/deployments');
+    assert.match(await s.page.locator('#foot').innerText(), /Project file read at \d/);
   });
 
   test('the configuration proposes them, and a change of the file is offered, not imposed', async () => {
@@ -66,7 +86,7 @@ describe('a project that has a delivery file', () => {
     await s.page.locator('#status', { hasText: 'Saved' }).waitFor();
     const before = await readFile(file, 'utf8');
     await writeFile(file, before.replace('"id": "sviluppo"', '"id": "prove"'));
-    await s.page.locator('#view-approvals').click();
+    await s.page.locator('#view-cycle').click();
     await s.page.locator('[data-environment=prove]').waitFor();
     await s.page.locator('#view-config').click();
     assert.equal((await names())[0], 'sviluppo', 'what was saved stays');

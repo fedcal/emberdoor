@@ -75,8 +75,7 @@ test('every screen can be drawn with React Native alone, empty and full, in both
   await session.changeSetting('language', 'it');
   const italian = look();
   await session.openExample();
-  session.show('approvals');
-  const italianExample = drawing.draw(session, ask);
+  const italianExample = ['project', 'cycle', 'approvals'].map((view) => { session.show(view); return drawing.draw(session, ask); });
   session.closeExample();
   session.toggleNotices();
   for (const view of MORE_VIEWS) { await session.show(view); italian[view] = drawing.draw(session, ask); }
@@ -86,10 +85,11 @@ test('every screen can be drawn with React Native alone, empty and full, in both
     assert.deepEqual(textsOutsideText(page), []);
     assert.doesNotMatch(page, SHOWN_KEY, 'a missing text shows its key');
   }
-  for (const page of [example, italianExample]) { assert.deepEqual(textsOutsideText(page), []); assert.doesNotMatch(page, SHOWN_KEY); }
+  for (const page of [example, ...italianExample]) { assert.deepEqual(textsOutsideText(page), []); assert.doesNotMatch(page, SHOWN_KEY); }
   assert.match(example, /Version 1\.8\.0: acceptance to production/);
-  for (const page of [full.approvals, italian.approvals]) assert.doesNotMatch(page, /PAY-|1\.8\.0|Dario Conti/, 'nothing invented under a project');
-  assert.match(full.approvals, /sviluppo[\s\S]*collaudo[\s\S]*produzione[\s\S]*the last deployment/i);
+  for (const page of ['approvals', 'cycle', 'project'].flatMap((view) => [full[view], italian[view]])) assert.doesNotMatch(page, /PAY-|1\.8\.0|Dario Conti/, 'nothing invented under a project');
+  assert.match(full.cycle, /sviluppo[\s\S]*collaudo[\s\S]*produzione/i);
+  assert.match(full.approvals, /I do not know whether a decision waits for you/);
   assert.match(italian.config, /id="config-errors"/);
   assert.match(italian.approvals, /Approvazioni/);
 });
@@ -103,8 +103,11 @@ test('the page says what the app does not check, and where a link leads', async 
     const session = createSession({ ask: answer, parts: PARTS });
     await session.start();
     await session.chooseProject();
+    session.show('project');
+    const project = drawing.draw(session, answer);
     await session.openExample();
-    return Object.fromEntries(['project', 'approvals'].map((view) => { session.show(view); return [view, drawing.draw(session, answer)]; }));
+    session.show('approvals');
+    return { project, approvals: drawing.draw(session, answer) };
   };
   const wrong = await drawn({ source: 'forge', marketplace: 'somebody-else' });
   assert.match(wrong.approvals, /Named approvers\. This app does not check them/);
@@ -117,17 +120,33 @@ test('the page says what the app does not check, and where a link leads', async 
   assert.doesNotMatch(right.project, /not the usual marketplace/);
 });
 
+test('a connection says what is written and what is not, and never that it works', async () => {
+  const jira = { site: 'https://acme.example', project: '', credential: { store: 'keychain', name: 'jira-token' } };
+  const [example] = guides.guides.slice(1);
+  const answers = { ...ANSWERS, 'guides.read': { ...guides, guides: [{ ...example, id: 'jira' }, example] }, 'config.load': { state: 'saved', config: { ...emptyConfig(), tools: { ...emptyConfig().tools, jira } } } };
+  const answer = async (command) => ({ ok: true, data: answers[command] });
+  const session = createSession({ ask: answer, parts: PARTS });
+  await session.start();
+  session.show('connect');
+  assert.doesNotMatch(drawing.draw(session, answer), /id="complete-/, 'without a project there is nothing written');
+  await session.chooseProject();
+  const page = drawing.draw(session, answer);
+  assert.match(page, /acme\.example[\s\S]*The credential store of this system, as “jira-token”[\s\S]*Still to write[\s\S]*Jira project key/);
+  assert.equal(page.match(/id="complete-/g).length, 1, 'only for a platform that has a place in the configuration');
+  assert.doesNotMatch(page, />Connected</);
+  assert.doesNotMatch(page, /<x-textinput|role="textbox"/i, 'there is nowhere to type a credential');
+});
+
 test('the names a team gives to its environments, stages and tests are shown as they are', async () => {
   const { promotions: [first] } = ANSWERS['cycle.read'];
   const own = { source: 'forge', tasks: [{ id: 'T-1', title: 'one', assignee: 'x', stage: 'security-review' }], promotions: [{ ...first, from: 'pre-production', to: 'live-eu', evidence: [{ kind: 'load', result: 'passed' }, { kind: 'chaos', result: 'half-done' }] }] };
   const answer = async (command, input) => ({ ok: true, data: command === 'settings.change' ? input : { ...ANSWERS, 'cycle.read': own }[command] });
   const session = createSession({ ask: answer, parts: PARTS });
   await session.start();
-  session.show('approvals');
   await session.openExample();
-  const page = drawing.draw(session, answer);
+  const page = ['approvals', 'cycle', 'project'].map((view) => { session.show(view); return drawing.draw(session, answer); }).join('');
   for (const name of ['pre-production', 'live-eu', 'security-review', 'load', 'chaos', 'half-done']) assert.match(page, new RegExp(`\\b${name}\\b`), name);
-  assert.doesNotMatch(page, /\b(?:environment|stage|evidence|approvals)\.[a-z]/);
+  assert.doesNotMatch(page, /\b(?:environment|stage|evidence|approvals|cycle)\.[a-z]/);
 });
 
 test('every state that a page can be in has its words, in both languages', async () => {

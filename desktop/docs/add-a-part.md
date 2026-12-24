@@ -122,3 +122,10 @@ command it does not know, so a screen has to stand before its data arrive; give 
 - A file of their own in the app's folder becomes a collection of `dataStore`, through `createRecords`.
 - Counting what is going on before a restart becomes `isWorking('<own command>')`. Stopping programs before leaving becomes `onQuit`.
 - A piece added by hand to About, or to the foot, becomes `place: 'about'` or `place: 'foot'`.
+
+## What pages share
+
+`src/ui/project-pieces.jsx` has what more than one page shows of a project: `NotRead` (what the app does not know, and where it is),
+`ExampleOffer` and `ExampleNote` (invented data, only when a person asks for it) and `ReleaseWay` (the line of a release). A page
+that depends on the example reads `state.example`, of the part `cycle`, and never shows it together with facts of the project.
+A page that shows the delivery file has `onShow: readDeliveryOnShow`, so that a change made by another program is seen.
