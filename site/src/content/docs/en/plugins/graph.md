@@ -52,25 +52,34 @@ of characters divided by four. There is no `foundry graph` command yet.
 | 1 | no file of that name or several; `status`: stale |
 | 2 | could not measure: no graph, the tree changed since the build, or part of the scope could not be read |
 
-A query on a changed tree answers nothing and names the changed files. `--allow-stale` prints the old
-answer under a first line reading `STALE`.
+A query rebuilds the graph from the tree and answers only when the stored file is byte for byte that
+rebuild. A changed tree, or a graph file that says something else, answers nothing and names the
+changed files. `--allow-stale` answers from the stored file under a first line reading `STALE`, which
+says it was not verified.
+
+An import that cannot be proven gets no edge: a computed specifier, an alias, a name no manifest
+declares, a workspace package without one certain entry, or anything written after the first JSX tag
+of a file. The answer counts them in a note.
 
 ## What is never read
 
 Files ignored by git, links, nested repositories, `node_modules`, files larger than
-`graph.maxFileBytes`, and names that usually hold secrets (`.env`, keys, credential files). A file
-with a sensitive name is not opened and its name is not printed. The graph holds names, not file
-contents.
+`graph.maxFileBytes`, and names that usually hold secrets (`.env`, keys, credential files, a
+`secrets` folder). A file with a sensitive name is not opened and its name is not printed. The graph
+holds names, not file contents. Front matter, HTML comments and code blocks give no heading, and a
+heading or package name shaped like a credential, or holding a `NAME=value`, is replaced by
+`[redacted]` and counted.
 
 A checkout is treated as untrusted: the git settings that make a file listing run a program are
-forced off, a `.foundry/graph` that is a link is neither written nor read, and a tree over the file or
-time limit is not measured rather than cut.
+forced off, a git configuration that points at another work tree stops the build, a
+`.foundry/graph` that is a link is neither written nor read, and a tree over the file, record or time
+limit is not measured rather than cut. The project's settings can lower a limit, not raise it.
 
 ## The graph file
 
 `graph.v1` is a kernel contract: check a file with `foundry validate graph.v1 .foundry/graph/graph.json`.
-The same tree gives the same bytes, so a team may commit the file and run `build --check` in CI. It
-is not small: check its size and churn before you commit it.
+The file is not for committing: `build` writes a `.gitignore` beside it that ignores the folder. It
+can be rebuilt at any time.
 
 ## Agents
 
@@ -115,7 +124,7 @@ This plugin registers no hooks.
 - There is no symbol, call or inheritance edge.
 - Name matching has no notion of meaning.
 - An impact list is a place to look, not proof that nothing else breaks.
-- A committed graph is trusted as to its edges once its digest matches the tree. `build --check`
-  verifies them.
+- `.vue`, `.svelte`, `.astro` and HTML files can import and are not read for imports. `require.resolve`
+  and workers started with `new URL()` are not seen.
 - Outside a git repository no ignore rules apply.
 - Nothing is claimed about what a session spends with the graph: no model run has measured it.

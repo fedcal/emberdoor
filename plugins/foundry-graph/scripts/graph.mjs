@@ -67,7 +67,9 @@ function projectRoot(given) {
   }
 }
 
-const buildHint = (root) => `build it with: node "${path.join(HERE, 'graph.mjs')}" build --root "${root}"`;
+/** An agent may paste this line into a shell, and a folder can be called `$(…)`. */
+const quoted = (s) => (/^[^"$`\\!\u0000-\u001f]*$/.test(s) ? `"${s}"` : `'${clean(s).replace(/'/g, "'\\''")}'`);
+const buildHint = (root) => `build it with: node ${quoted(path.join(HERE, 'graph.mjs'))} build --root ${quoted(root)}`;
 
 const skippedLine = (skipped) => {
   const reasons = (Array.isArray(skipped) ? skipped : []).filter((s) => s?.count > 0).map((s) => `${s.reason} ${s.count}`);
@@ -112,10 +114,16 @@ function doBuild(root, settings, o, say) {
 /** Why an importer could be missing from an answer. */
 function caveats(graph, command) {
   if (command !== 'importers' && command !== 'imports' && command !== 'show') return [];
-  const count = (r) => graph.build.unresolved.filter((u) => u.reason === r).length;
-  const hidden = ['alias', 'computed'].map((r) => [r, count(r)]).filter(([, n]) => n > 0);
+  const reasons = new Map();
+  for (const u of graph.build.unresolved) reasons.set(u.reason, (reasons.get(u.reason) ?? 0) + 1);
+  // Only these can hide an edge to a file that is there; a missing target or a URL cannot.
+  const hidden = ['alias', 'computed', 'undeclared', 'unproven', 'workspace'].filter((r) => reasons.has(r)).map((r) => `${reasons.get(r)} ${r}`);
+  const blind = graph.nodes.filter((n) => n.kind === 'file' && /\.(?:vue|svelte|astro|html?)$/i.test(n.path)).length;
+  const out = graph.build.skipped.filter((s) => ['excluded', 'oversize', 'unreadable'].includes(s.reason) && s.count > 0).map((s) => `${s.reason} ${s.count}`);
   return [
-    ...(hidden.length ? [`note: not followed anywhere in the tree: ${hidden.map(([r, n]) => `${n} ${r}`).join(', ')} import(s)`] : []),
+    ...(hidden.length ? [clean(`note: not followed anywhere in the tree: ${hidden.join(', ')} import(s)`)] : []),
+    ...(blind ? [`note: ${blind} .vue, .svelte, .astro or HTML file(s) can import and are not read for imports`] : []),
+    ...(out.length ? [`note: files not read at all (${out.join(', ')}) are not in this answer`] : []),
     ...(graph.build.complete ? [] : [`note: ${graph.build.errors.length} file(s) could not be read by an extractor (status names them)`]),
   ];
 }
@@ -144,7 +152,8 @@ function answer(graph, command, text, budget) {
     return { code: 0, lines: withinBudget([], rows.length ? rows : [`${clean(node.path)}: no heading`], [], budget), results: headings };
   }
   const head = found.length ? [] : [`${clean(node.path)}: ${command === 'imports' ? 'imports nothing' : command === 'importers' ? 'no file in the graph imports it' : 'no edge'}`];
-  return { code: 0, lines: withinBudget(head, found.map(line), caveats(graph, command), budget), results: found.map((x) => x.edge) };
+  const notes = [...(found.length ? [] : ['note: an empty answer covers only what was read; it is not proof that nothing uses the file']), ...caveats(graph, command)];
+  return { code: 0, lines: withinBudget(head, found.map(line), notes, budget), results: found.map((x) => x.edge), notes };
 }
 
 export function run(argv, print = (s) => process.stdout.write(`${s}\n`)) {
@@ -160,32 +169,42 @@ export function run(argv, print = (s) => process.stdout.write(`${s}\n`)) {
     const settings = readSettings(root);
     if (command === 'build') return doBuild(root, settings, o, print);
 
-    let graph;
-    try { graph = readGraph(root); } catch (err) {
+    let stored;
+    let storedText;
+    try {
+      storedText = readText(root);
+      stored = readGraph(root, storedText);
+    } catch (err) {
       if (!(err instanceof CouldNotMeasure)) throw err;
       throw new CouldNotMeasure(`${err.message}; ${buildHint(root)}`);
     }
-    const state = freshness(root, settings, graph);
+    const state = freshness(root, settings, storedText, stored);
+    // Answers come from the graph just built. The stored one is used only when asked for, stale.
+    const graph = state.fresh ? state.built : stored;
     const moved = [['changed', state.changed], ['added', state.added], ['removed', state.removed], ['extractor updated', state.extractors]]
       .filter(([, l]) => l.length).map(([k, l]) => `${k}: ${some(l)}`);
 
     if (command === 'status') {
       print(state.fresh ? 'fresh' : 'STALE');
       for (const m of moved) print(m);
-      print(`${graph.nodes.filter((n) => n.kind === 'file').length} files, ${graph.edges.length} edges, ${graph.build.unresolved.length} unresolved imports`);
-      print(skippedLine(graph.build.skipped));
-      for (const l of coverage(graph)) print(l);
+      // Counts and blind spots of the tree as it is now, not as the stored file says it was.
+      const now = state.built;
+      print(`${now.nodes.filter((n) => n.kind === 'file').length} files, ${now.edges.length} edges, ${now.build.unresolved.length} unresolved imports`);
+      print(skippedLine(now.build.skipped));
+      for (const l of coverage(now)) print(l);
       if (!state.fresh) print(buildHint(root));
       return state.fresh ? 0 : 1;
     }
     if (!state.fresh && !o.allowStale) {
-      print(`could not measure: the tree changed since the graph was built (${moved.join('; ') || 'digest differs'})`);
+      print(`could not measure: the stored graph is not what the tree gives (${moved.join('; ') || 'no file changed, so the graph file itself differs'})`);
       print(buildHint(root));
       return 2;
     }
     const result = answer(graph, command, text, o.budget ?? settings.queryBudget);
-    const stale = state.fresh ? [] : ['STALE'];
-    if (o.json) print(JSON.stringify({ fresh: state.fresh, code: result.code, results: result.results ?? [], messages: result.results ? [] : result.lines }));
+    const stale = state.fresh ? [] : ['STALE: from the stored graph, which was not verified against the tree'];
+    // JSON escapes only the first 32 control characters; the others move a cursor all the same.
+    const printable = (json) => json.replace(/[\u007f-\u009f\u2028\u2029\u202a-\u202e\u2066-\u2069]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`);
+    if (o.json) print(printable(JSON.stringify({ fresh: state.fresh, code: result.code, results: result.results ?? [], messages: result.results ? (result.notes ?? []) : result.lines })));
     else for (const l of [...stale, ...result.lines]) print(l);
     return state.fresh || !result.results ? result.code : 0;
   } catch (err) {

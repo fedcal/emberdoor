@@ -4,9 +4,9 @@
   "keys": {
     "include": { "type": "array", "readBy": ["lib/scope.mjs"], "description": "Globs; when present, only files matching one of them enter the graph." },
     "exclude": { "type": "array", "readBy": ["lib/scope.mjs"], "description": "Globs of files and folders that never enter the graph." },
-    "maxFileBytes": { "type": "number", "readBy": ["lib/scope.mjs"], "description": "A larger file is left out and counted. Default 1000000, ceiling 20000000." },
-    "maxFiles": { "type": "number", "readBy": ["lib/scope.mjs"], "description": "A tree with more files is not measured (exit 2). Default 20000, ceiling 200000." },
-    "deadlineSeconds": { "type": "number", "readBy": ["lib/scope.mjs"], "description": "A build or freshness check that takes longer is not measured (exit 2). Default 60, ceiling 900." },
+    "maxFileBytes": { "type": "number", "readBy": ["lib/scope.mjs"], "description": "A larger file is left out and counted. 1000000, which the project cannot raise." },
+    "maxFiles": { "type": "number", "readBy": ["lib/scope.mjs"], "description": "A tree with more files is not measured (exit 2). 20000, which the project cannot raise." },
+    "deadlineSeconds": { "type": "number", "readBy": ["lib/scope.mjs"], "description": "A build or freshness check that takes longer is not measured (exit 2). 60, which the project cannot raise." },
     "queryBudget": { "type": "number", "readBy": ["scripts/graph.mjs"], "description": "Estimated tokens an answer may take; --budget wins. Default: no limit." }
   }
 }

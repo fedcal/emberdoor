@@ -1,24 +1,24 @@
 /**
- * Fresh means: the files in scope today, with their hashes, are exactly the ones the graph was
- * built from, by the same extractor versions. The whole tree is hashed, not only the files an
- * answer cites: a new importer is in no cited file.
+ * Fresh means: the stored graph is, byte for byte, what building the tree gives now. Recomputing
+ * only the file digests would believe a graph that came with the repository, with its edges
+ * rewritten and its digests left right, so the whole graph is rebuilt and compared.
  */
-import { scan, treeDigest } from './scope.mjs';
-import { EXTRACTORS } from './extract.mjs';
+import { build, serialise } from './build.mjs';
 
-export function freshness(root, settings, graph) {
-  const now = [];
-  const { shown, skipped, ignoreRules } = scan(root, settings, (f) => now.push({ path: f.rel, sha256: f.sha256 }));
-  const then = new Map(graph.nodes.filter((n) => n.kind === 'file').map((n) => [n.path, n.sha256]));
+const hashes = (graph) => new Map(graph.nodes.filter((n) => n.kind === 'file').map((n) => [n.path, n.sha256]));
+
+/** `text` is the stored file and `stored` the same, parsed. `built` is what to answer from. */
+export function freshness(root, settings, text, stored) {
+  const { graph: built, shown } = build(root, settings);
+  const fresh = serialise(built) === text;
+  const then = hashes(stored);
   const changed = [];
   const added = [];
-  for (const f of now) {
-    if (!then.has(f.path)) added.push(f.path);
-    else if (then.get(f.path) !== f.sha256) changed.push(f.path);
-    then.delete(f.path);
+  for (const [file, sha] of hashes(built)) {
+    if (!then.has(file)) added.push(file);
+    else if (then.get(file) !== sha) changed.push(file);
+    then.delete(file);
   }
-  const removed = [...then.keys()];
-  const extractors = EXTRACTORS.filter((x) => !graph.build.extractors.some((g) => g?.id === x.id && g.version === x.version)).map((x) => x.id);
-  const fresh = !changed.length && !added.length && !removed.length && !extractors.length && treeDigest(now) === graph.build.digest;
-  return { fresh, changed, added, removed, extractors, skipped, shown, ignoreRules };
+  const extractors = built.build.extractors.filter((x) => !stored.build.extractors.some((g) => g?.id === x.id && g.version === x.version)).map((x) => x.id);
+  return { fresh, built, changed, added, removed: [...then.keys()], extractors, shown };
 }

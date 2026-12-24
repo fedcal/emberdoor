@@ -56,7 +56,7 @@ test('REQ-GRAPH-009: status is 0 fresh, 1 stale, 2 with no graph', () => {
   assert.match(r.text, /build --root/);
   const stale = graph(root, 'importers', 'a.mjs', '--allow-stale');
   assert.equal(stale.code, 0);
-  assert.equal(stale.lines[0], 'STALE');
+  assert.match(stale.lines[0], /^STALE: from the stored graph, which was not verified/);
 });
 
 test('REQ-GRAPH-009: a new importer or a deleted file makes the answer stale', () => {

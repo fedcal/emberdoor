@@ -52,27 +52,36 @@ node scripts/graph.mjs importers src/orders.ts --root /percorso/del/progetto
 | 1 | nessun file con quel nome, o più di uno; `status`: superato |
 | 2 | non misurabile: nessun grafo, albero cambiato dopo la costruzione, o parte dell'ambito non leggibile |
 
-Una domanda su un albero cambiato non riceve risposta e nomina i file cambiati. `--allow-stale`
-stampa la risposta vecchia sotto una prima riga con scritto `STALE`.
+Ogni domanda ricostruisce il grafo dall'albero e riceve risposta solo se il file salvato è identico,
+byte per byte, a quella ricostruzione. Un albero cambiato, o un file del grafo che dice altro, non
+riceve risposta, e i file cambiati vengono nominati. `--allow-stale` risponde dal file salvato sotto
+una prima riga con scritto `STALE`, che dice che non è stato verificato.
+
+Un import che non si può provare non genera una relazione: specificatore calcolato, alias, nome che
+nessun manifest dichiara, pacchetto del workspace senza un punto di ingresso certo, o qualunque cosa
+scritta dopo il primo tag JSX di un file. La risposta li conta in una nota.
 
 ## Cosa non viene mai letto
 
 I file ignorati da git, i collegamenti simbolici, i repository annidati, `node_modules`, i file più
 grandi di `graph.maxFileBytes` e i nomi che di solito contengono segreti (`.env`, chiavi, file di
-credenziali). Un file con un nome sensibile non viene aperto e il suo nome non viene stampato. Il
-grafo contiene nomi, non il contenuto dei file.
+credenziali, una cartella `secrets`). Un file con un nome sensibile non viene aperto e il suo nome
+non viene stampato. Il grafo contiene nomi, non il contenuto dei file. Front matter, commenti HTML e
+blocchi di codice non generano titoli, e un titolo o un nome di pacchetto con la forma di una
+credenziale, o con un `NOME=valore`, viene sostituito da `[redacted]` e contato.
 
 Il checkout è trattato come non fidato: le impostazioni di git che farebbero eseguire un programma
-durante l'elenco dei file sono forzate spente, una cartella `.foundry/graph` che è un collegamento non
-viene né scritta né letta, e un albero oltre il limite di file o di tempo risulta non misurato invece
-che tagliato.
+durante l'elenco dei file sono forzate spente, una configurazione git che punta a un altro albero di
+lavoro ferma la costruzione, una cartella `.foundry/graph` che è un collegamento non viene né scritta
+né letta, e un albero oltre il limite di file, di voci o di tempo risulta non misurato invece che
+tagliato. Le impostazioni del progetto possono abbassare un limite, non alzarlo.
 
 ## Il file del grafo
 
 `graph.v1` è un contratto del kernel: un file si controlla con
-`foundry validate graph.v1 .foundry/graph/graph.json`. Lo stesso albero produce gli stessi byte,
-quindi un team può salvarlo nel repository e lanciare `build --check` in CI. Non è piccolo: prima di
-salvarlo controlla quanto pesa e quanto cambia.
+`foundry validate graph.v1 .foundry/graph/graph.json`. Lo stesso albero produce gli stessi byte.
+Il file non va salvato nel repository: `build` scrive accanto un `.gitignore` che esclude la cartella.
+Si può ricostruire in qualsiasi momento.
 
 ## Agenti
 
@@ -117,8 +126,8 @@ Questo plugin non registra hook.
 - Non esistono relazioni di simboli, chiamate o ereditarietà.
 - La ricerca per nome non capisce il significato.
 - Una lista di impatto è un posto dove guardare, non la prova che nient'altro si rompa.
-- Un grafo salvato nel repository è creduto sulle sue relazioni se l'impronta corrisponde all'albero.
-  `build --check` le verifica.
+- I file `.vue`, `.svelte`, `.astro` e HTML possono importare e non vengono letti per gli import.
+  `require.resolve` e i worker avviati con `new URL()` non sono visti.
 - Fuori da un repository git non si applica nessuna regola di esclusione.
 - Non si afferma nulla su quanto spende una sessione con il grafo: nessuna esecuzione con un modello
   l'ha misurato.

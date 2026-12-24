@@ -5,11 +5,13 @@
  * is ignored) is `CouldNotMeasure`, never a smaller graph.
  */
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { matchesAny, globMatch } from './glob.mjs';
+import { redact } from './redact.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const LISTS = JSON.parse(fs.readFileSync(path.join(HERE, '..', 'data', 'scope.json'), 'utf8'));
@@ -21,7 +23,10 @@ export const SKIP_REASONS = Object.freeze([
   'symlink', 'special', 'nested-repository', 'unusable-name', 'unreadable',
 ]);
 
-const LIMITS = { maxFileBytes: [1_000_000, 20_000_000], maxFiles: [20_000, 200_000], deadlineSeconds: [60, 900] };
+// Defaults and ceilings at once: the settings file belongs to the checkout, which may only lower them.
+const LIMITS = { maxFileBytes: 1_000_000, maxFiles: 20_000, deadlineSeconds: 60 };
+/** One name for every rule comparison: a disk may store an accented name in another form than git. */
+export const nameKey = (s) => s.normalize('NFC');
 const MAX_DEPTH = 64;
 const BINARY_PROBE = 8192;
 
@@ -48,8 +53,8 @@ export function readSettings(root) {
     }
     out[key] = v;
   }
-  for (const [key, [fallback, ceiling]] of Object.entries(LIMITS)) {
-    const v = raw[key] ?? fallback;
+  for (const [key, ceiling] of Object.entries(LIMITS)) {
+    const v = raw[key] ?? ceiling;
     if (typeof v !== 'number' || !(v > 0)) throw new CouldNotMeasure(`graph.${key} must be a positive number`);
     out[key] = Math.min(v, ceiling);
   }
@@ -73,22 +78,32 @@ function insideGitTree(root) {
 
 /**
  * What the repository's own ignore rules leave out, asked to git. The checkout's git configuration
- * is hostile too: the settings that make `ls-files` run a program are forced off, and git is started
+ * is hostile too: the settings that make `ls-files` run a program are forced off, its excludes file
+ * is replaced by the user's own, a work tree that is not this project is refused, and git is started
  * from this plugin's folder so that Windows cannot pick a `git.exe` out of the project.
  */
 function ignoredByGit(root, seconds) {
   if (!insideGitTree(root)) return { rules: 'none', ignored: new Set() };
   const env = { ...process.env, GIT_OPTIONAL_LOCKS: '0' };
   for (const k of ['GIT_DIR', 'GIT_WORK_TREE', 'GIT_INDEX_FILE', 'GIT_COMMON_DIR']) delete env[k];
-  let out;
-  try {
-    out = execFileSync('git', ['-C', root, '-c', 'core.fsmonitor=false', '-c', 'core.hooksPath=/dev/null',
-      '-c', 'core.untrackedCache=false', 'ls-files', '-z', '--others', '--ignored', '--exclude-standard', '--directory'],
+  const git = (args) => execFileSync('git', args,
     { cwd: HERE, env, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, timeout: seconds * 1000, stdio: ['ignore', 'pipe', 'ignore'] });
+  let excludes = path.join(env.XDG_CONFIG_HOME || path.join(os.homedir(), '.config'), 'git', 'ignore');
+  try { excludes = git(['config', '--global', '--path', '--get', 'core.excludesFile']).trim() || excludes; } catch { /* not set: git's default */ }
+  const at = ['-C', root, '-c', 'core.fsmonitor=false', '-c', 'core.hooksPath=/dev/null',
+    '-c', 'core.untrackedCache=false', '-c', `core.excludesFile=${excludes}`];
+  let out;
+  let top;
+  try {
+    top = fs.realpathSync(git([...at, 'rev-parse', '--show-toplevel']).replace(/\r?\n$/, ''));
+    out = git([...at, 'ls-files', '-z', '--others', '--ignored', '--exclude-standard', '--directory']);
   } catch {
     throw new CouldNotMeasure('this is a git repository and git could not list the ignored files, so the scope is unknown');
   }
-  return { rules: 'git', ignored: new Set(out.split('\0').filter(Boolean).map((p) => p.replace(/\/$/, ''))) };
+  if (root !== top && !root.startsWith(top.endsWith(path.sep) ? top : top + path.sep)) {
+    throw new CouldNotMeasure('the git settings of this checkout point at another work tree, so its ignore rules cannot be asked');
+  }
+  return { rules: 'git', ignored: new Set(out.split('\0').filter(Boolean).map((p) => nameKey(p.replace(/\/$/, '')))) };
 }
 
 /** A name that could break a one-line answer, a root-relative id or the "no absolute path" rule. */
@@ -104,6 +119,10 @@ const isSensitiveName = (name) => {
 };
 
 const inDirList = (list, rel, name) => list.some((d) => (d.includes('/') ? rel === d || rel.endsWith(`/${d}`) : name === d));
+
+const onlyMachinery = (dir) => {
+  try { return fs.readdirSync(dir).every((n) => LISTS.machinery.includes(`.foundry/${n}`)); } catch { return false; }
+};
 
 /** Reads a regular file without following a link; null when it grew past the cap meanwhile. */
 function readCapped(file, cap) {
@@ -138,6 +157,9 @@ export function scan(root, settings, onFile) {
   const shown = [];
   let files = 0;
   let entriesSeen = 0;
+  const seen = new Set();
+  const include = settings.include.map(nameKey);
+  const exclude = settings.exclude.map(nameKey);
 
   const skip = (reason, rel) => {
     skipped[reason] += 1;
@@ -160,18 +182,28 @@ export function scan(root, settings, onFile) {
     for (const e of entries) {
       const rel = dirRel ? `${dirRel}/${e.name}` : e.name;
       const full = path.join(realRoot, rel);
-      if (inDirList(LISTS.machinery, rel, e.name)) continue;
-      if (unusable(e.name, !dirRel)) { skip('unusable-name', rel); continue; }
-      if (inDirList(LISTS.excludedDirs, rel, e.name)) { skip('builtin-excluded', rel); continue; }
-      if (LISTS.sensitiveDirs.includes(e.name.toLowerCase()) || (!e.isDirectory() && isSensitiveName(e.name))) { skip('sensitive', rel); continue; }
+      const key = nameKey(rel);
+      const name = nameKey(e.name);
+      if (inDirList(LISTS.machinery, key, name)) continue;
+      // Two names that differ only in their Unicode form would share an id: the second is counted.
+      if (unusable(e.name, !dirRel) || seen.has(key)) { skip('unusable-name', rel); continue; }
+      seen.add(key);
+      // A `.foundry` holding only what is never read is passed over without a count: it ignores
+      // itself, and counting it would make the first build differ from every later one.
+      if (key === '.foundry' && e.isDirectory() && onlyMachinery(path.join(realRoot, rel))) continue;
+      if (inDirList(LISTS.excludedDirs, key, name)) { skip('builtin-excluded', rel); continue; }
+      if (LISTS.sensitiveDirs.includes(name.toLowerCase()) || (!e.isDirectory() && isSensitiveName(name)) || redact(name).redacted) {
+        skip('sensitive', rel);
+        continue;
+      }
       if (e.isSymbolicLink()) {
         let target = null;
         try { target = fs.realpathSync(full); } catch { /* dangling or a loop: it leads nowhere we read */ }
         skip(target !== null && target !== realRoot && !target.startsWith(realRoot + path.sep) ? 'outside-root' : 'symlink', rel);
         continue;
       }
-      if (git.ignored.has(rel)) { skip('ignored', rel); continue; }
-      if (matchesAny(settings.exclude, rel)) { skip('excluded', rel); continue; }
+      if (git.ignored.has(key)) { skip('ignored', rel); continue; }
+      if (matchesAny(exclude, key)) { skip('excluded', rel); continue; }
       if (e.isDirectory()) {
         if (fs.existsSync(path.join(full, '.git'))) { skip('nested-repository', rel); continue; }
         if (depth >= MAX_DEPTH) throw new CouldNotMeasure(`folders nested more than ${MAX_DEPTH} deep`);
@@ -179,7 +211,7 @@ export function scan(root, settings, onFile) {
         continue;
       }
       if (!e.isFile()) { skip('special', rel); continue; }
-      if (settings.include.length && !matchesAny(settings.include, rel)) { skip('excluded', rel); continue; }
+      if (include.length && !matchesAny(include, key)) { skip('excluded', rel); continue; }
       let buf;
       try { buf = readCapped(full, settings.maxFileBytes); } catch { skip('unreadable', rel); continue; }
       if (buf === null) { skip('oversize', rel); continue; }

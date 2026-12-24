@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://fedcal.github.io/foundry/schemas/graph.v1.schema.json",
   "title": "Project graph",
-  "description": "Files of a project and the relations between them. No time, no absolute path, no file content.",
+  "description": "Files of a project and the relations between them: names, never contents, no time, no absolute path. An id is <kind>:<root id>/<name>. For file and directory the name is the root-relative POSIX path; for symbol and heading it is that path, \"#\", the name, and \"~n\" for the nth equal name in the file, counted from 2; for package it is <ecosystem>/<package name>. Inside a path or a name \"%\", \"#\" and \"~\" are written %25, %23 and %7E, and the text is in Unicode NFC, so two things never share an id. A move changes the id; equal sha256 shows the move. A file always has a file node; a test, record or asset is one more node with the same path. Nodes are sorted by id, edges by from, kind, to, evidence and extractor, by code unit. A reader also checks what a schema cannot: ids are unique, the kind is the prefix of the id, every root is declared, every edge ends at a node. An evidence, error or unresolved path with no root belongs to the first root.",
   "type": "object",
   "additionalProperties": false,
   "properties": {
@@ -22,10 +22,16 @@
         "properties": {
           "id": {
             "type": "string",
-            "minLength": 1
+            "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"
           },
           "label": {
-            "type": "string"
+            "type": "string",
+            "pattern": "^(?:\\.|(?:\\.\\./)*(?!\\.\\.?(?:/|$)|[A-Za-z]:)[^/~\\\\:\\u0000-\\u001f][^\\\\\\u0000-\\u001f]*)$"
+          },
+          "digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "description": "Of this root; present when there is more than one."
           }
         },
         "required": [
@@ -75,6 +81,16 @@
               "blind": {
                 "type": "string",
                 "minLength": 1
+              },
+              "status": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]{0,39}$",
+                "description": "ran, unavailable, timed-out or failed. Absent means ran; a reader treats any other word as not run in full."
+              },
+              "toolVersion": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
               }
             },
             "required": [
@@ -122,13 +138,19 @@
             "additionalProperties": false,
             "properties": {
               "path": {
-                "type": "string"
+                "type": "string",
+                "pattern": "^(?![/~]|[A-Za-z]:|\\.\\.?(?:/|$))(?!.*/(?:\\.\\.?)?(?:/|$))[^\\\\\\u0000-\\u001f\\u007f-\\u009f]+$",
+                "description": "Root-relative, as the file system gives it."
               },
               "extractor": {
                 "type": "string"
               },
               "reason": {
                 "type": "string"
+              },
+              "root": {
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"
               }
             },
             "required": [
@@ -145,7 +167,9 @@
             "additionalProperties": false,
             "properties": {
               "path": {
-                "type": "string"
+                "type": "string",
+                "pattern": "^(?![/~]|[A-Za-z]:|\\.\\.?(?:/|$))(?!.*/(?:\\.\\.?)?(?:/|$))[^\\\\\\u0000-\\u001f\\u007f-\\u009f]+$",
+                "description": "Root-relative, as the file system gives it."
               },
               "line": {
                 "type": "integer",
@@ -154,6 +178,10 @@
               "reason": {
                 "type": "string",
                 "minLength": 1
+              },
+              "root": {
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"
               }
             },
             "required": [
@@ -162,6 +190,11 @@
               "reason"
             ]
           }
+        },
+        "redacted": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Names replaced because they had the shape of a credential."
         }
       },
       "required": [
@@ -170,7 +203,8 @@
         "extractors",
         "skipped",
         "extractorErrors",
-        "unresolved"
+        "unresolved",
+        "redacted"
       ]
     },
     "nodes": {
@@ -181,7 +215,7 @@
         "properties": {
           "id": {
             "type": "string",
-            "pattern": "^(file|directory|package|symbol|heading|test|fact|runbook|adr|requirement|asset|concept):[^/]+/."
+            "pattern": "^(?:file|directory|package|symbol|heading|test|fact|runbook|adr|requirement|asset|concept):[a-z0-9][a-z0-9-]{0,63}/[^/\\\\\\u0000-\\u001f][^\\u0000-\\u001f]*$"
           },
           "kind": {
             "type": "string",
@@ -206,7 +240,8 @@
           },
           "path": {
             "type": "string",
-            "minLength": 1
+            "pattern": "^(?![/~]|[A-Za-z]:|\\.\\.?(?:/|$))(?!.*/(?:\\.\\.?)?(?:/|$))[^\\\\\\u0000-\\u001f\\u007f-\\u009f]+$",
+            "description": "Root-relative, as the file system gives it."
           },
           "line": {
             "type": "integer",
@@ -222,10 +257,21 @@
           },
           "sha256": {
             "type": "string",
-            "pattern": "^[0-9a-f]{64}$"
+            "pattern": "^[0-9a-f]{64}$",
+            "description": "Of the bytes read. Absent means the freshness of this file cannot be measured."
           },
           "binary": {
             "type": "boolean"
+          },
+          "type": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{0,39}$",
+            "description": "What the node is within its kind: function, class, interface, skill, hook, table. A reader shows an unknown value as it is."
+          },
+          "sourceUrl": {
+            "type": "string",
+            "maxLength": 2000,
+            "pattern": "^https?://[^/?#@\\s]+(?:[/?][^#\\s]*)?$"
           }
         },
         "required": [
@@ -243,11 +289,11 @@
         "properties": {
           "from": {
             "type": "string",
-            "minLength": 1
+            "pattern": "^(?:file|directory|package|symbol|heading|test|fact|runbook|adr|requirement|asset|concept):[a-z0-9][a-z0-9-]{0,63}/[^/\\\\\\u0000-\\u001f][^\\u0000-\\u001f]*$"
           },
           "to": {
             "type": "string",
-            "minLength": 1
+            "pattern": "^(?:file|directory|package|symbol|heading|test|fact|runbook|adr|requirement|asset|concept):[a-z0-9][a-z0-9-]{0,63}/[^/\\\\\\u0000-\\u001f][^\\u0000-\\u001f]*$"
           },
           "kind": {
             "type": "string",
@@ -280,12 +326,21 @@
             "properties": {
               "path": {
                 "type": "string",
-                "minLength": 1
+                "pattern": "^(?![/~]|[A-Za-z]:|\\.\\.?(?:/|$))(?!.*/(?:\\.\\.?)?(?:/|$))[^\\\\\\u0000-\\u001f\\u007f-\\u009f]+$",
+                "description": "Root-relative, as the file system gives it."
               },
               "line": {
                 "type": "integer",
                 "minimum": 0,
                 "description": "0 when the evidence is that the file exists."
+              },
+              "root": {
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"
+              },
+              "page": {
+                "type": "integer",
+                "minimum": 1
               }
             },
             "required": [
@@ -302,6 +357,27 @@
           },
           "group": {
             "type": "string"
+          },
+          "confidence": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "value": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "assignedBy": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]{0,39}$",
+                "description": "model, or program for a computed value."
+              }
+            },
+            "required": [
+              "value",
+              "assignedBy"
+            ],
+            "description": "Beside the basis, never instead of it. A gate does not read it."
           }
         },
         "required": [
@@ -320,18 +396,29 @@
         "type": "object",
         "additionalProperties": false,
         "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[^\\u0000-\\u001f]{1,1000}$",
+            "description": "Unique in the graph and the same for the same tree."
+          },
           "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "alternativeName": {
             "type": "string",
             "minLength": 1
           },
           "nodes": {
             "type": "array",
             "items": {
-              "type": "string"
+              "type": "string",
+              "pattern": "^(?:file|directory|package|symbol|heading|test|fact|runbook|adr|requirement|asset|concept):[a-z0-9][a-z0-9-]{0,63}/[^/\\\\\\u0000-\\u001f][^\\u0000-\\u001f]*$"
             }
           }
         },
         "required": [
+          "id",
           "name",
           "nodes"
         ]

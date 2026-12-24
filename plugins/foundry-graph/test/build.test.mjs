@@ -89,7 +89,7 @@ test('REQ-GRAPH-002: workflow, markdown and manifest edges, each with its eviden
   assert.equal(find('references', 'file:root/.github/workflows/ci.yml', 'file:root/scripts/no.mjs'), undefined);
   assert.equal(find('references', 'file:root/docs/a.md', 'file:root/scripts/check.mjs').evidence.line, 3);
   assert.equal(find('references', 'file:root/docs/a.md', 'file:root/docs/b.md'), undefined);
-  assert.equal(find('depends-on', 'file:root/package.json', 'package:root/left').evidence.line, 5);
+  assert.equal(find('depends-on', 'file:root/package.json', 'package:root/npm/left').evidence.line, 5);
   assert.equal(find('exports', 'file:root/package.json', 'file:root/scripts/check.mjs').basis, 'declared');
   assert.equal(g.nodes.find((n) => n.name === 'Title').endLine, 8);
   for (const e of g.edges) assert.ok(e.basis && e.evidence.path && Number.isInteger(e.evidence.line) && e.extractor && !('score' in e) && !('confidence' in e));

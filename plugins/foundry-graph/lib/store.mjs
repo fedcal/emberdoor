@@ -30,6 +30,8 @@ export function writeGraph(root, text) {
   if (Buffer.byteLength(text) > MAX_GRAPH_BYTES) throw new CouldNotMeasure(`the graph would exceed ${MAX_GRAPH_BYTES} bytes; set graph.exclude`);
   try {
     const target = graphPath(root, { create: true });
+    // The graph is not for committing: its folder ignores itself. `wx` writes through no link.
+    try { fs.writeFileSync(path.join(path.dirname(target), '.gitignore'), '*\n', { flag: 'wx' }); } catch (err) { if (err.code !== 'EEXIST') throw err; }
     const tmp = `${target}.${crypto.randomBytes(6).toString('hex')}.tmp`;
     fs.writeFileSync(tmp, text, { flag: 'wx' });
     fs.renameSync(tmp, target); // an interrupted build leaves the previous graph
@@ -51,8 +53,25 @@ export function readText(root) {
 const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const BASES = ['parsed', 'matched', 'declared', 'inferred'];
 
-export function readGraph(root) {
-  const text = readText(root);
+/** A root-relative path that cannot leave the project; the pattern of `graph.v1`. */
+// eslint-disable-next-line no-control-regex
+const INSIDE = /^(?![/~]|[A-Za-z]:|\.\.?(?:\/|$))(?!.*\/(?:\.\.?)?(?:\/|$))[^\\\u0000-\u001f\u007f-\u009f]+$/;
+
+/** What a schema cannot check: ids are unique and match their kind, every edge ends at a node. */
+function consistent(g) {
+  const roots = new Set((Array.isArray(g.roots) ? g.roots : []).map((r) => r?.id));
+  const ids = new Set();
+  for (const n of g.nodes) {
+    const m = /^([a-z]+):([a-z0-9][a-z0-9-]{0,63})\//.exec(n.id);
+    if (!m || m[1] !== n.kind || !roots.has(m[2]) || ids.has(n.id)) return false;
+    if (n.path !== undefined && !INSIDE.test(n.path)) return false;
+    if (n.kind === 'file' && n.path === undefined) return false;
+    ids.add(n.id);
+  }
+  return g.edges.every((e) => ids.has(e.from) && ids.has(e.to) && INSIDE.test(e.evidence.path));
+}
+
+export function readGraph(root, text = readText(root)) {
   if (text === null) throw new CouldNotMeasure('there is no graph');
   let g;
   try { g = JSON.parse(text); } catch { throw new CouldNotMeasure(`${GRAPH_REL} is not valid JSON`); }
@@ -61,6 +80,6 @@ export function readGraph(root) {
     && g.nodes.every((n) => isObject(n) && typeof n.id === 'string' && typeof n.kind === 'string' && typeof n.name === 'string' && (n.path === undefined || typeof n.path === 'string'))
     && g.edges.every((e) => isObject(e) && typeof e.from === 'string' && typeof e.to === 'string' && typeof e.kind === 'string'
       && BASES.includes(e.basis) && typeof e.extractor === 'string' && isObject(e.evidence) && typeof e.evidence.path === 'string' && Number.isInteger(e.evidence.line));
-  if (!ok) throw new CouldNotMeasure(`${GRAPH_REL} is not a graph.v1 graph`);
+  if (!ok || !consistent(g)) throw new CouldNotMeasure(`${GRAPH_REL} is not a graph.v1 graph`);
   return g;
 }

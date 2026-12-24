@@ -9,7 +9,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const CLAIM = /(?=.*\bgraph|.*\bgrafo)(?=.*\btokens?\b)(?=.*\b(?:fewer|less|sav\w*|reduc\w*|cheaper|cuts?|lowers?|meno|risparmi\w*|riduc\w*)\b)/i;
+const CLAIM = /(?=.*\bgraph|.*\bgrafo)(?=.*\btokens?\b)(?=.*(?:\b(?:fewer|less|sav\w*|reduc\w*|cheaper|cuts?|lowers?|smaller|half|halv\w*|third|quarter|meno|met[àa]|risparmi\w*|riduc\w*|dimezz\w*)\b|\d\s?%|\b\d+x\b))/i;
 const RUN = /evals\/runs\/graph-[A-Za-z0-9._-]+\.json/;
 
 /** A run backs a claim only when both arms reported usage for at least nine items in ten. */

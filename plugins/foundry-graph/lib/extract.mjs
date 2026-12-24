@@ -4,6 +4,7 @@
  * An extractor returns raw records; resolving them against the file set happens in build.mjs.
  */
 import { tokenize } from './lex.mjs';
+import { redact } from './redact.mjs';
 
 export const EXTRACTORS = Object.freeze([
   {
@@ -12,7 +13,7 @@ export const EXTRACTORS = Object.freeze([
   },
   {
     id: 'js-imports', version: '1', tier: 1, handles: (rel) => /\.(?:[cm]?js|jsx|[cm]?ts|tsx)$/i.test(rel),
-    blind: 'computed specifiers; path aliases (tsconfig paths, bundler aliases); bundler resolution; generated code; require through another name; symbols and calls',
+    blind: 'computed specifiers; path aliases (tsconfig paths, bundler aliases); bundler resolution; generated code; require through another name, require.resolve and new URL() as in workers; imports in .vue, .svelte, .astro and HTML files; anything written after the first JSX tag of a file (not followed, counted); symbols and calls',
   },
   {
     id: 'json-manifest', version: '1', tier: 1, handles: (rel) => /(?:^|\/)package\.json$|(?:^|\/)\.claude-plugin\/plugin\.json$/.test(rel),
@@ -30,13 +31,21 @@ export const EXTRACTORS = Object.freeze([
 
 const MAX_RECORDS = 5000;
 
+const BEFORE_TAG = new Set(['(', '=', '>', '?', ':', '&', '|', ',', '{', ';', '}', 'return']);
+
 export function jsImports(text, rel) {
-  const lexed = tokenize(text, { jsx: /\.(?:jsx|tsx|js)$/i.test(rel) });
+  if (/^\uFEFF?\s{0,100}<(?:\?xml|!DOCTYPE)/i.test(text)) return { error: 'XML, not source code' };
+  const jsx = /\.(?:jsx|tsx|js)$/i.test(rel);
+  const lexed = tokenize(text, { jsx });
   if (lexed.error) return { error: lexed.error };
   const tk = lexed.tokens;
   const found = [];
   const is = (k, v) => tk[k] !== undefined && tk[k].t !== 'str' && tk[k].v === v;
-  const add = (specifier, line, typeOnly = false) => found.push({ specifier, line, typeOnly });
+  // Text inside markup reads like code to a scanner. After the first tag of a file, or inside any
+  // bracket for a static import, nothing proves that the words are an import.
+  let depth = 0;
+  let tagSeen = false;
+  const add = (specifier, line, typeOnly = false, isStatic = false) => found.push({ specifier, line, typeOnly, ...(tagSeen || (isStatic && depth > 0) ? { unproven: true } : {}) });
 
   /** The `from 'x'` that ends an import or export clause starting at `k`, without crossing a statement. */
   const fromClause = (k) => {
@@ -51,6 +60,11 @@ export function jsImports(text, rel) {
   };
 
   for (let k = 0; k < tk.length && found.length <= MAX_RECORDS; k += 1) {
+    if (tk[k].t === 'punct') {
+      if (tk[k].v === '{' || tk[k].v === '(') depth += 1;
+      else if (tk[k].v === '}' || tk[k].v === ')') depth -= 1;
+      else if (jsx && tk[k].v === '<' && (k === 0 || BEFORE_TAG.has(tk[k - 1].v)) && (tk[k + 1]?.t === 'id' || is(k + 1, '>'))) tagSeen = true;
+    }
     if (tk[k].t !== 'id' || is(k - 1, '.')) continue;
     const word = tk[k].v;
     if (word === 'require' || (word === 'import' && is(k + 1, '('))) {
@@ -61,16 +75,16 @@ export function jsImports(text, rel) {
       if (arg?.t === 'str' && (is(k + 3, ')') || is(k + 3, ','))) add(arg.v, tk[k].line);
       else if (!is(k + 2, ')')) add(null, tk[k].line);
     } else if (word === 'import') {
-      if (tk[k + 1]?.t === 'str') { add(tk[k + 1].v, tk[k].line); continue; }
+      if (tk[k + 1]?.t === 'str') { add(tk[k + 1].v, tk[k].line, false, true); continue; }
       if (is(k + 1, '.')) continue;
       const src = fromClause(k + 1);
-      if (src) add(src.v, src.line, is(k + 1, 'type') && !is(k + 2, 'from') && !is(k + 2, ','));
+      if (src) add(src.v, src.line, is(k + 1, 'type') && !is(k + 2, 'from') && !is(k + 2, ','), true);
     } else if (word === 'export') {
       const typeOnly = is(k + 1, 'type');
       const at = typeOnly ? k + 2 : k + 1;
       if (!is(at, '{') && !is(at, '*')) continue;
       const src = fromClause(at);
-      if (src) add(src.v, src.line, typeOnly);
+      if (src) add(src.v, src.line, typeOnly, true);
     }
   }
   return found.length > MAX_RECORDS ? { error: `more than ${MAX_RECORDS} imports` } : { imports: found };
@@ -123,28 +137,72 @@ export function jsonManifest(text, rel) {
     };
     for (const key of ['main', 'module', 'types', 'browser', 'bin', 'exports']) if (doc[key] !== undefined) visit(doc[key], key, 0);
   }
-  return full() ? { error: `more than ${MAX_RECORDS} entries` } : { dependencies, entries };
+  const spaces = doc.workspaces?.packages ?? doc.workspaces;
+  const workspaces = Array.isArray(spaces) ? spaces.filter((w) => typeof w === 'string' && w.length <= 300).slice(0, 100) : [];
+  // What `import 'name'` may load: the root export, under any condition, else `main`.
+  const top = isObject(doc.exports) && doc.exports['.'] !== undefined ? doc.exports['.'] : doc.exports;
+  const main = [];
+  const visitTop = (v, depth) => {
+    if (typeof v === 'string') main.push(v);
+    else if (depth < 4 && isObject(v)) for (const [k, x] of Object.entries(v)) { if (!k.startsWith('.') && k !== 'types') visitTop(x, depth + 1); }
+  };
+  visitTop(top, 0);
+  if (!main.length && typeof doc.main === 'string') main.push(doc.main);
+  const manifest = rel.endsWith('.claude-plugin/plugin.json') ? {} : { name: typeof doc.name === 'string' && doc.name.length <= 214 ? doc.name : null, workspaces, main: main.slice(0, 20) };
+  return full() ? { error: `more than ${MAX_RECORDS} entries` } : { dependencies, entries, ...manifest };
 }
 
-/** Headings with the line range each opens, and every path the text points at. Fenced code is skipped. */
+// A fence may open on a list line or inside a quote.
+const FENCE = /^[ \t]*(?:(?:[-*+]|\d{1,9}[.)])[ \t]+|>[ \t]*)*(`{3,}|~{3,})(.*)$/;
+
+/**
+ * The part of a line outside HTML comments, and whether a comment is still open after it. A comment
+ * mark inside backticks is text.
+ */
+function outsideComments(line, open) {
+  const masked = line.replace(/`[^`]*`/g, (m) => ' '.repeat(m.length));
+  let text = '';
+  let at = 0;
+  let inside = open;
+  while (at < line.length) {
+    const mark = (inside ? line : masked).indexOf(inside ? '-->' : '<!--', at);
+    if (mark === -1) { if (!inside) text += line.slice(at); break; }
+    if (!inside) text += line.slice(at, mark);
+    at = mark + (inside ? 3 : 4);
+    inside = !inside;
+  }
+  return { text, open: inside };
+}
+
+/**
+ * Headings with the line range each opens, and every path the text points at. Front matter, HTML
+ * comments and fenced code are skipped; where one is left open, what follows is dropped.
+ */
 export function markdown(text) {
   const headings = [];
   const links = [];
   let fence = null;
+  let comment = false;
   const lines = text.split('\n');
-  for (let n = 0; n < lines.length; n += 1) {
-    const line = lines[n];
-    const mark = /^ {0,3}(`{3,}|~{3,})/.exec(line)?.[1];
-    if (mark) {
-      if (fence === null) fence = mark;
-      else if (mark[0] === fence[0] && mark.length >= fence.length) fence = null;
+  const front = /^\uFEFF?---[ \t\r]*$/.test(lines[0]) ? lines.findIndex((l, i) => i > 0 && /^(?:---|\.\.\.)[ \t\r]*$/.test(l)) : -1;
+  for (let n = front + 1; n < lines.length; n += 1) {
+    if (fence !== null) {
+      const end = FENCE.exec(lines[n].replace(/\r$/, ''));
+      if (end && end[1][0] === fence[0] && end[1].length >= fence.length && !end[2].trim()) fence = null;
       continue;
     }
-    if (fence !== null || line.length > 4000) continue;
+    if (lines[n].length > 4000) { if (lines[n].includes('<!--')) comment = !lines[n].includes('-->'); continue; }
+    const seen = outsideComments(lines[n].replace(/\r$/, ''), comment);
+    comment = seen.open;
+    const line = seen.text;
+    const mark = FENCE.exec(line);
+    if (mark && !(mark[1][0] === '`' && mark[2].includes('`'))) { fence = mark[1]; continue; }
     const h = /^ {0,3}(#{1,6})[ \t]+(.*)$/.exec(line);
     if (h) {
       const title = h[2].trim().replace(/[ \t]#+$/, '').trim();
-      if (title) headings.push({ level: h[1].length, name: title.slice(0, 200), line: n + 1, endLine: lines.length });
+      // Redacted on the whole title: cutting first could leave half a key that no pattern knows.
+      const safe = redact(title);
+      if (title) headings.push({ level: h[1].length, name: safe.text.slice(0, 200), line: n + 1, endLine: lines.length, ...(safe.redacted ? { redacted: true } : {}) });
     }
     for (const m of line.matchAll(/\]\(\s*<?([^()<>\s]{1,300})/g)) links.push({ target: m[1], line: n + 1, how: 'link' });
     for (const m of line.matchAll(/`([^`\s]{1,300})`/g)) links.push({ target: m[1], line: n + 1, how: 'code' });

@@ -158,8 +158,8 @@ const VALID = {
   },
   'graph.v1': {
     schema: 'graph.v1', producedBy: 'foundry-graph', roots: [{ id: 'root', label: '.' }],
-    build: { complete: true, digest: 'a'.repeat(64), extractors: [], skipped: [], extractorErrors: 0, unresolved: [] },
-    nodes: [{ id: 'file:root/a.mjs', kind: 'file', name: 'a.mjs', path: 'a.mjs' }],
+    build: { complete: true, digest: 'a'.repeat(64), extractors: [], skipped: [], extractorErrors: 0, unresolved: [], redacted: 0 },
+    nodes: [{ id: 'file:root/a.mjs', kind: 'file', name: 'a.mjs', path: 'a.mjs' }, { id: 'file:root/b.mjs', kind: 'file', name: 'b.mjs', path: 'b.mjs' }],
     edges: [{ from: 'file:root/b.mjs', to: 'file:root/a.mjs', kind: 'imports', basis: 'matched', evidence: { path: 'b.mjs', line: 1 }, extractor: 'js-imports' }],
     groups: [],
   },
@@ -334,12 +334,19 @@ const INVALID = {
   ],
   'graph.v1': [
     ['edge without evidence', (d) => ({ ...d, edges: [without(d.edges[0], 'evidence')] }), '#/edges/0: missing required property "evidence"'],
-    ['edge with a score', (d) => ({ ...d, edges: [{ ...d.edges[0], confidence: 0.9 }] }), 'unexpected property "confidence"'],
+    ['edge with a score', (d) => ({ ...d, edges: [{ ...d.edges[0], confidence: 0.9 }] }), '#/edges/0/confidence'],
     ['basis outside enum', (d) => ({ ...d, edges: [{ ...d.edges[0], basis: 'guessed' }] }), 'must be one of'],
     ['node kind outside enum', (d) => ({ ...d, nodes: [{ ...d.nodes[0], kind: 'thing' }] }), 'must be one of'],
     ['node id with no kind', (d) => ({ ...d, nodes: [{ ...d.nodes[0], id: '/abs/a.mjs' }] }), 'does not match'],
     ['digest is not a hash', (d) => ({ ...d, build: { ...d.build, digest: 'x' } }), 'does not match'],
     ['unexpected property', (d) => ({ ...d, builtAt: '2026-12-24' }), 'unexpected property "builtAt"'],
+    ['absolute path', (d) => ({ ...d, nodes: [{ ...d.nodes[0], path: '/etc/passwd' }] }), '#/nodes/0/path: does not match'],
+    ['path that climbs out', (d) => ({ ...d, nodes: [{ ...d.nodes[0], path: '../../x' }] }), '#/nodes/0/path: does not match'],
+    ['evidence out of the project', (d) => ({ ...d, edges: [{ ...d.edges[0], evidence: { path: '../../x', line: 1 } }] }), 'does not match'],
+    ['absolute id', (d) => ({ ...d, nodes: [{ ...d.nodes[0], id: 'file:root//etc/passwd' }] }), '#/nodes/0/id: does not match'],
+    ['absolute root label', (d) => ({ ...d, roots: [{ id: 'root', label: '/home/x' }] }), '#/roots/0/label: does not match'],
+    ['edge end that is any text', (d) => ({ ...d, edges: [{ ...d.edges[0], from: 'somewhere' }] }), '#/edges/0/from: does not match'],
+    ['no redaction count', (d) => ({ ...d, build: without(d.build, 'redacted') }), 'missing required property "redacted"'],
   ],
 };
 
