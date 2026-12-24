@@ -27,6 +27,9 @@ jobs:
           node-version: 22
       - name: Validate plugin manifests, agents, skills, hooks and workflows
         run: node scripts/validate-assets.mjs
+      - name: No former product name outside history and compatibility
+        # Exit 1 when a tracked file holds the old name where scripts/rename/map.json does not keep it.
+        run: node scripts/rename/rename.mjs --check
       - name: Plugin versions, marketplace version and CHANGELOG agree (release gate)
         # Exit 1 when a plugin.json, the marketplace metadata.version, an entry name or the CHANGELOG
         # heading disagree, naming each file; 2 when nothing could be read. The per-plugin tags that

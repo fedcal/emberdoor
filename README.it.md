@@ -149,10 +149,11 @@ Il conteggio dei test è stato misurato il 2026-12-24 (macOS, Node v26.13.1, 218
 
 ## Contribuire
 
-Segnalazioni e traduzioni contano quanto il codice: in [Collaboratori](https://emberdoor.federicocalo.dev/it/project/contributors/) trovi l'elenco e come dare il primo contributo. Leggi prima [AUTHORING.md](./AUTHORING.md): è normativo e la CI lo fa rispettare. Poi [CONTRIBUTING.md](./CONTRIBUTING.md). Prima di un commit devono passare tutti e tre:
+Segnalazioni e traduzioni contano quanto il codice: in [Collaboratori](https://emberdoor.federicocalo.dev/it/project/contributors/) trovi l'elenco e come dare il primo contributo. Leggi prima [AUTHORING.md](./AUTHORING.md): è normativo e la CI lo fa rispettare. Poi [CONTRIBUTING.md](./CONTRIBUTING.md). Prima di un commit devono passare tutti e quattro:
 
 ```bash
 node scripts/validate-assets.mjs
+node scripts/rename/rename.mjs --check
 node --test 'plugins/*/test/*.test.mjs'
 cd site && npm ci && npm run build
 ```

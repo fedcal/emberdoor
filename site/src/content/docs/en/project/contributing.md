@@ -1,6 +1,6 @@
 ---
 title: Contributing
-description: The quality bar for an Emberdoor asset and the three checks to run locally before opening a pull request.
+description: The quality bar for an Emberdoor asset and the four checks to run locally before opening a pull request.
 sidebar:
   order: 1
 last_reviewed: "2026-12-24"
@@ -16,12 +16,13 @@ Contributions are welcome. Two documents govern them:
 
 Who has contributed, and how a contribution is recognised, is on [Contributors](/en/project/contributors/).
 
-## The three local checks
+## The four local checks
 
-Run all three before opening a pull request. They are the same checks CI runs. CI runs the unit tests on every supported Node LTS line (listed in `scripts/data/node-lts.json`) on Linux, macOS and Windows. The oldest line is the floor, so use 22 or later.
+Run all four before opening a pull request. They are the same checks CI runs. CI runs the unit tests on every supported Node LTS line (listed in `scripts/data/node-lts.json`) on Linux, macOS and Windows. The oldest line is the floor, so use 22 or later.
 
 ```bash
 node scripts/validate-assets.mjs                    # every asset against AUTHORING.md
+node scripts/rename/rename.mjs --check          # no former product name left behind
 node --test 'plugins/*/test/*.test.mjs'  # unit tests, every plugin
 cd site && npm ci && npm run build                  # the documentation site
 ```
@@ -29,12 +30,13 @@ cd site && npm ci && npm run build                  # the documentation site
 | Check | What it catches |
 |---|---|
 | `validate-assets.mjs` | A marketplace entry with no plugin directory, a `plugin.json` whose name does not match its directory, missing agent or skill frontmatter, a `model` or `effort` outside the allowed enum, a `SKILL.md` body over 500 lines, and Italian text leaking into an asset. |
+| `rename.mjs --check` | A former product name in a tracked file, outside history and compatibility code. |
 | `node --test` | Regressions in the kernel: path resolution, the memory store, the index builder, the JSON Schema validator, token accounting. |
 | `npm run build` | Invalid frontmatter and any page that does not compile. It does not check links. |
 | `npm run gen:check` (in `site/`) | A generated page (changelog, profiles, troubleshooting) that differs from what its generator produces. Fix with `npm run gen`. |
 | `npm run check:links` (in `site/`, after the build) | Broken internal links and anchors in the built site; exit 1 on any. |
 
-Only the third needs `npm`. The first two use the Node.js standard library, because Emberdoor itself
+Only the site build needs `npm`. The other three use the Node.js standard library, because Emberdoor itself
 has zero runtime dependencies and the tooling holds itself to the same rule.
 
 ## What GitHub does with your pull request
@@ -100,7 +102,7 @@ Use the jurisdiction template for a compliance pack: it asks, per control, wheth
 confirmed against an official text — which is the question that decides whether
 `unverifiedCitation` stays `true`.
 
-Expected exit codes of the three local checks: `node scripts/validate-assets.mjs` exits `0` when clean (warnings, including Italian markers, still exit `0`; only `--strict` fails on them) and non-zero on an error; `node --test` exits `0` when every test passes and `1` otherwise; `npm run build` exits `0` and prints `Complete`. `npm run gen:check` and `npm run check:links` exit `1` on drift or a broken link.
+Expected exit codes of the four local checks: `node scripts/validate-assets.mjs` exits `0` when clean (warnings, including Italian markers, still exit `0`; only `--strict` fails on them) and non-zero on an error; `rename.mjs --check` exits `0` when clean and `1` when a former name is left; `node --test` exits `0` when every test passes and `1` otherwise; `npm run build` exits `0` and prints `Complete`. `npm run gen:check` and `npm run check:links` exit `1` on drift or a broken link.
 
 ## Licence
 
