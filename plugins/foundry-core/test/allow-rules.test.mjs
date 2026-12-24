@@ -38,6 +38,8 @@ function setup({ project, local, user, managed } = {}) {
     fs.writeFileSync(files[k], JSON.stringify({ model: 'kept', permissions }));
   }
   fs.mkdirSync(path.join(base, 'p', '.git'), { recursive: true });
+  // The project declares our server, as a local install writes it: rules on its name are about us.
+  fs.writeFileSync(path.join(base, 'p', '.mcp.json'), fs.readFileSync(path.join(CORE, '.mcp.json'), 'utf8').replaceAll('${CLAUDE_PLUGIN_ROOT}', JSON.stringify(path.resolve(CORE)).slice(1, -1)));
   const root = path.join(base, 'p');
   const plan = () => migrationPlan({ root, userSettings: files.user, managedDirs: [path.dirname(files.managed)] });
   return { root, files, plan, home: path.join(base, 'home'), applyAll: () => { for (const s of plan().steps) s.apply(); } };
@@ -48,16 +50,19 @@ const RULES = (n) => [
   `Skill(${n}-dev:write-adr)`, `Skill(${n}-dev:*)`, `Agent(${n}-dev:spring-engineer)`, `Bash(${n} doctor)`, `Bash(${n}:*)`, `Bash(${n} *)`,
 ];
 
+// A server a project declares is known by that project alone, so its rules are not copied in the person's own file.
+const copied = (level) => RULES(NOW).filter((r) => level !== 'user' || !r.startsWith(`mcp__${NOW}`));
+
 describe('the copies', () => {
   test('one rule for one rule, in the same file and list, with the wildcards it had', () => {
     for (const level of ['project', 'local', 'user']) {
       const s = setup({ [level]: { allow: ['Read', ...RULES(OTHER)], additionalDirectories: ['/x'] } });
       s.applyAll();
       const data = read(s.files[level]);
-      assert.deepEqual(data.permissions.allow, ['Read', ...RULES(OTHER), ...RULES(NOW)], level);
+      assert.deepEqual(data.permissions.allow, ['Read', ...RULES(OTHER), ...copied(level)], level);
       assert.deepEqual([data.model, data.permissions.additionalDirectories], ['kept', ['/x']]);
       const stars = (list) => list.join('').split('*').length - 1;
-      assert.equal(stars(data.permissions.allow), 2 * stars(RULES(OTHER)));
+      assert.equal(stars(data.permissions.allow), stars(RULES(OTHER)) + stars(copied(level)));
       for (const other of ['project', 'local', 'user'].filter((l) => l !== level)) assert.equal(fs.existsSync(s.files[other]), false, `${other} was not created`);
       assert.deepEqual(s.plan().steps, [], 'a second run adds nothing');
     }
@@ -142,17 +147,17 @@ describe('who may add them', () => {
     const s = setup({ user: { allow: RULES(OTHER) } });
     const before = fs.readFileSync(s.files.user, 'utf8');
     const r = run(s, []);
-    for (const rule of RULES(NOW)) assert.ok(r.stdout.includes(`add allow rule ${rule}\n`), rule);
+    for (const rule of copied('user')) assert.ok(r.stdout.includes(`add allow rule ${rule}\n`), rule);
     assert.equal(fs.readFileSync(s.files.user, 'utf8'), before);
   });
 
   test('--apply writes them for a person, and not inside a Claude Code session', () => {
-    const s = setup({ user: { deny: [RULES(OTHER)[0]], allow: [RULES(OTHER)[3]] } });
+    const s = setup({ user: { deny: [RULES(OTHER)[0]], allow: [RULES(OTHER)[4]] } });
     const inside = run(s, ['--apply'], { CLAUDECODE: '1' });
     assert.equal(inside.status, 1);
     assert.match(inside.stdout, /not done .*your own terminal/);
-    assert.deepEqual(read(s.files.user).permissions, { deny: [RULES(OTHER)[0], RULES(NOW)[0]], allow: [RULES(OTHER)[3]] }, 'the stricter rule is added, the permission is not');
+    assert.deepEqual(read(s.files.user).permissions, { deny: [RULES(OTHER)[0], RULES(NOW)[0]], allow: [RULES(OTHER)[4]] }, 'the stricter rule is added, the permission is not');
     assert.equal(run(s, ['--apply']).status, 0);
-    assert.deepEqual(read(s.files.user).permissions.allow, [RULES(OTHER)[3], RULES(NOW)[3]]);
+    assert.deepEqual(read(s.files.user).permissions.allow, [RULES(OTHER)[4], RULES(NOW)[4]]);
   });
 });
