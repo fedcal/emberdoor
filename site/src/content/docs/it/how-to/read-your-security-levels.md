@@ -33,6 +33,9 @@ Sotto la tabella ci sono le protezioni che nessun livello può abbassare, gli ov
 regole e quante volte i gate sono scattati. Una riga che inizia con `FLOOR OFF` nomina l'impostazione che
 ha tolto una di quelle protezioni.
 
+La categoria `network` legge solo il testo dei comandi, non è un firewall in uscita: ferma un download
+passato a una shell, e non vede un programma che apre da sé una connessione.
+
 ## Da dove viene il livello
 
 Oggi i livelli seguono `enforcement`: `gate` è `standard` ovunque, `warn` rende `relaxed` le categorie

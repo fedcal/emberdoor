@@ -7179,12 +7179,12 @@ patterns: REQ-ECCX-017, REQ-ECCP-003, REQ-ECCX-018, -019, -023, REQ-K410E-019.
 
 **Exit criteria:**
 
-- [ ] `docs/adr/0005-*.md` is on `main` with status Accepted. The maintainer accepted it with its
+- [x] `docs/adr/0005-*.md` is on `main` with status Accepted. The maintainer accepted it with its
       author's twelve answers on 2026-12-08 (D45); this milestone no longer waits for a decision,
       only for the file to be merged.
 - [ ] A project that sets nothing has the same effective decisions before and after the change on
       the full existing gate test suite.
-- [ ] `foundry security` **(new)** prints the category × level table with one of `enforced`,
+- [x] `foundry security` **(new)** prints the category × level table with one of `enforced`,
       `partial`, `advisory` in every cell, and a test fails on an unlabelled cell.
 - [ ] A level change is written to the local metrics log with the old value, the new value and
       the layer, and `foundry doctor` shows the last change.
@@ -7196,7 +7196,7 @@ patterns: REQ-ECCX-017, REQ-ECCP-003, REQ-ECCX-018, -019, -023, REQ-K410E-019.
       with its corpus figure. Where the sentence above says "asked at `standard`", this governs.
 - [ ] A read of a secret-bearing path fixture is asked or denied per level; the residual (reads by
       a child process) is on the limits page.
-- [ ] The network category's page states "command text only, not an egress firewall" (M89).
+- [x] The network category's page states "command text only, not an egress firewall" (M89).
 - [ ] Each new gate is reviewed adversarially by `appsec-reviewer`, and the review's bypass
       findings are fixed or published as residuals.
 - [ ] Added by revision 2l: a fixture commit that adds a key-shaped line written outside the session is
@@ -7256,11 +7256,11 @@ enforced, or not mechanisable, using M83's strata, with no model call: REQ-MKT-0
 
 **Exit criteria:**
 
-- [ ] `rules.v1.schema.json` **(new)** validates a fixture per rule kind, and an invalid rules file
+- [x] `rules.v1.schema.json` **(new)** validates a fixture per rule kind, and an invalid rules file
       makes the guards deny with the parse error, not allow.
 - [ ] A fixture rule "no write under `generated/`" denies a Write, an Edit and a shell write
       (M82's forms) to that path, and appears by id in `foundry gates report`.
-- [ ] A rule whose regex exceeds the time limit is handled by its declared policy and reported;
+- [x] A rule whose regex exceeds the time limit is handled by its declared policy and reported;
       it never hangs a session (a test with a pathological pattern).
 - [ ] `foundry rules audit` **(new)** on a fixture CLAUDE.md with ten labelled rules prints the
       three classes with counts that match the labels, and exits 0, 1 or 2 by the check
@@ -7270,9 +7270,9 @@ enforced, or not mechanisable, using M83's strata, with no model call: REQ-MKT-0
       with one exception since revision 2i (D72): a correction repeated 3 times in distinct sessions
       becomes a rule with no acceptance and records its three sessions (M102).
 - [ ] Two installed rule packs whose globs collide are refused with both names.
-- [ ] The limits page states that a user rule is a pattern match with the same evasions as the
+- [x] The limits page states that a user rule is a pattern match with the same evasions as the
       built-in gates (M89 limit 1).
-- [ ] Added by revision 2i (D77): a rule file committed to a fixture repository applies in the first
+- [x] Added by revision 2i (D77): a rule file committed to a fixture repository applies in the first
       session in that repository, with no acceptance step, and its messages reach the model as
       written; the rule documentation and the limits page (M89) state the risk (R49).
 - [ ] Added by revision 2i (D78, D75): a rule pack installs at user scope with no extra flag; the

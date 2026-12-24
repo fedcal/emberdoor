@@ -33,6 +33,9 @@ Below the table are the protections no level can lower, the overrides in force, 
 often gates fired. A line that starts with `FLOOR OFF` names a setting that removed one of those
 protections.
 
+The network category reads command text only, not an egress firewall: it stops a download piped to a
+shell, and a program that opens its own connection is not seen.
+
 ## Where the level comes from
 
 Today the levels follow `enforcement`: `gate` is `standard` everywhere, `warn` makes `shell`, `git` and
