@@ -43,6 +43,7 @@
  * protected file, because the source glob's basename is expanded against the destination.
  * Node standard library only.
  */
+import { step } from './judge-budget.mjs';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -136,6 +137,7 @@ function liftHeredocs(cmd) {
   const stack = [];
   let pending = [];
   let i = 0;
+  step(cmd.length);
   while (i < cmd.length) {
     const quoted = stepQuoting(cmd, i, stack);
     if (quoted) { chunks.push(cmd.slice(i, i + quoted)); i += quoted; continue; }
@@ -206,6 +208,7 @@ function isDirectory(target, cwd) {
 function copyTargets({ name, args, operands }, state) {
   const dirs = optionValues(args, ['-t', '--target-directory']);
   const dest = dirs.length ? dirs[dirs.length - 1] : operands[operands.length - 1];
+  step(dirs.length * operands.length + (dest?.length ?? 0) * operands.length);
   const sources = dirs.length ? operands.filter((o) => !dirs.includes(o)) : operands.slice(0, -1);
   if (dest === undefined) return [];
   const out = name === 'mv' ? sources.map((s) => [s]) : [];
@@ -238,6 +241,7 @@ function fileTargets(seg, state) {
 
 /** What one segment writes: its targets, the content it supplies, and any shell script it runs. */
 function readSegment(ws, seg, { meta, bodies, dialect, state }) {
+  step(ws.length);
   const { name, args, operands } = seg;
   const pwsh = dialect === 'powershell';
   const stdin = stdinTexts(ws, bodies);
@@ -297,7 +301,10 @@ function collect(cmd, cwd, dialect, depth, out, reading, values = new Map()) {
     out.created.push(...piece.created);
     out.notKnown.push(...piece.targets.filter(([t, , filled]) => !filled && notKnown(t, state.values)).map(([t]) => t));
     produced.push(...piece.contents);
-    if (!seg.name && piece.targets.length) group.contents.push(...produced);
+    if (!seg.name && piece.targets.length) {
+      step(produced.reduce((sum, text) => sum + text.length + 1, 0));
+      group.contents.push(...produced);
+    }
     out.scripts.push(...piece.scripts);
     for (const script of piece.scripts) {
       if (depth >= MAX_DEPTH) out.overflow = true;
@@ -332,6 +339,7 @@ function placesAfter(state, before) {
 /* ------------------------------------------------------------------ resolution */
 
 function listDir(dir, budget) {
+  step(dir.length);
   budget.dirs -= 1;
   if (budget.dirs < 0) return null;
   try { return fs.readdirSync(dir, { withFileTypes: true }); } catch { return []; }
@@ -376,6 +384,7 @@ const pureSubst = (part) => part.length > 0 && [...part].every((c) => c === SUBS
 
 /** How a word may be spelled as a path: shell escapes removed, or backslashes as separators. */
 function spellings(word, dialect) {
+  step(word.length);
   const unescaped = clean(word).replace(/\\(.)/g, '$1');
   const separators = toPosix(clean(word));
   return dialect === 'powershell' || process.platform === 'win32' ? [...new Set([separators, unescaped])] : [unescaped];
@@ -402,6 +411,7 @@ function resolveSpelling(spelling, cwd, ctx) {
   if (expanded === null) return { overflow: true };
   const files = [];
   for (const e of expanded) {
+    step(dir.length + e.length);
     const abs = path.posix.normalize(isAbsolute(e) ? e : path.posix.join(dir, e));
     const onDisk = GLOB_CHARS.test(abs) ? expandOnDisk(abs, ctx.budget) : [abs];
     if (onDisk === null) return { overflow: true };

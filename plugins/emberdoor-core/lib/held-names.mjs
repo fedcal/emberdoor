@@ -7,6 +7,7 @@
  * argument, `$1` or `$@`, every word counts. A name is looked for with its ends taken off, as in `yarn.lock.bak`.
  * Node standard library only; reads nothing from disk.
  */
+import { step } from './judge-budget.mjs';
 import path from 'node:path';
 import { SUBST, globCouldBe, tokenize, toPosix, withSubst } from './switchboard-write.mjs';
 import { nestedCommands } from './nested-commands.mjs';
@@ -36,6 +37,7 @@ function givesContent(ws) {
 function valueWords(text, { all = false } = {}) {
   const { segments, meta } = tokenize(text);
   return segments.flatMap((ws, i) => {
+    step(ws.length);
     const values = ws.flatMap((w) => [...(ASSIGNS.test(w) ? [w.replace(ASSIGNS, '')] : []), ...[...w.matchAll(DEFAULT_TEXT)].map((m) => m[1])]);
     const list = i > 0 && meta[i - 1].end === '(' && /=$/.test(segments[i - 1].at(-1) ?? '') ? ws : [];
     const loop = ws.indexOf('for');
@@ -47,6 +49,7 @@ function valueWords(text, { all = false } = {}) {
 
 /** `yarn.lock.bak`: it, and what is left when ends are taken off. */
 function pieces(word) {
+  step(word.length * 8);
   const name = toPosix(word).replace(/\/+$/, '');
   const base = name.slice(name.lastIndexOf('/') + 1);
   const dir = name.slice(0, name.length - base.length);
@@ -81,6 +84,7 @@ export const withUnknown = (target) => withSubst(toPosix(target).replace(OUTPUT,
 /** Can this target, with something in it that is not known, be the file of that name? */
 function couldBeHeld(target, { name, folder }) {
   if (name === null) return true;
+  step(target.length + name.length);
   const t = withUnknown(target);
   if (!t.includes(SUBST)) return false;
   const parts = t.split('/').filter((p) => p && p !== '.');

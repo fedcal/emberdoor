@@ -8,8 +8,11 @@
  * run inside "…", a plain parenthesis does not. Every character lands in one result, so the whole is
  * linear. It never fails. It knows no comments: lib/shell-comments.mjs gives it the text without them. Node standard library only.
  */
+import { step } from './judge-budget.mjs';
+
 export function nestedCommands(command) {
   const cmd = String(command);
+  step(cmd.length);
   const found = [];
   const open = (kind, quoted) => ({ kind, quoted, quote: '', text: [], around: false });
   const stack = [open('', false)];

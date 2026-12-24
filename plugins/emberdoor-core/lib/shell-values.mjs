@@ -14,6 +14,7 @@
  * MAX_VALUES values per name and MAX_FILLED names per word; linear in the command's length.
  * Node standard library only; reads nothing from disk.
  */
+import { step } from './judge-budget.mjs';
 import { cutsUnknown, sameWork, withCuts } from './shell-cuts.mjs';
 
 const ASSIGNED = /^\$?([A-Za-z_]\w*)(\+?)=(.*)$/s;
@@ -35,6 +36,7 @@ function withDefaults(word) {
   if (!word.includes('${') || word.length > MAX_CHARS) return null;
   let text = word;
   for (let round = 0; round < MAX_ROUNDS; round += 1) {
+    step(text.length);
     const next = text.replace(DEFAULT, (_, value) => value);
     if (next === text) break;
     text = next;
@@ -73,6 +75,7 @@ function collect(segments, meta, from, { defaults = false, cuts = false } = {}) 
     if (inside !== null) add(name, inside);
     if (cuts && value.includes('$') && cutsUnknown(value, NONE)) workOut(name, value);
     if (value === '' || value.length > MAX_CHARS || NOT_KNOWN.test(value.replace(REFERENCE, ''))) return;
+    step(value.length);
     const before = values.get(name) ?? [];
     const own = references(value).find((r) => r.name === name);
     const known = own ? before.map((v) => put(value, own, v)) : [value];
@@ -81,6 +84,7 @@ function collect(segments, meta, from, { defaults = false, cuts = false } = {}) 
     values.set(name, after);
   };
   segments.forEach((ws, i) => {
+    step(ws.length);
     ws.forEach((word, k) => {
       if (defaults && word.includes('=') && word.length <= MAX_CHARS) for (const g of word.matchAll(GIVEN)) add(g[1], g[2]);
       const m = word.length <= MAX_CHARS * 2 && ASSIGNED.exec(word);
@@ -93,12 +97,13 @@ function collect(segments, meta, from, { defaults = false, cuts = false } = {}) 
     if (ws[0].startsWith('$') && NAME.test(ws[0]) && ws[1] === '=' && ws[2] !== undefined) add(ws[0].slice(1), ws[2]);
   });
   // Again at the end: a function can be written before the value it cuts.
+  step(cut.size);
   for (const { name, value } of [...cut.values()]) workOut(name, value);
   return values;
 }
 
 /** Both maps in one. */
-const joined = (a, b) => new Map([...new Set([...a.keys(), ...b.keys()])].map((k) => [k, [...new Set([...(a.get(k) ?? []), ...(b.get(k) ?? [])])].slice(-MAX_VALUES)]));
+const joined = (a, b) => step(MAX_VALUES * (a.size + b.size)) ?? new Map([...new Set([...a.keys(), ...b.keys()])].map((k) => [k, [...new Set([...(a.get(k) ?? []), ...(b.get(k) ?? [])])].slice(-MAX_VALUES)]));
 export function withValues(a, b) {
   const values = sameWork(joined(a, b), a);
   for (const more of [withDefaultsOf, withCutsOf]) more.set(values, sameWork(joined(more.get(a) ?? a, more.get(b) ?? b), a));
@@ -156,6 +161,7 @@ function fillIn(word, values) {
   for (let round = 0; round < MAX_ROUNDS && open.length; round += 1) {
     const next = [];
     for (const text of open) {
+      step(text.length * MAX_VALUES);
       const ref = knownIn(text);
       if (!ref) { if (text !== word) done.add(text); continue; }
       next.push(...values.get(ref.name).map((v) => put(text, ref, v)).filter((t) => t.length <= MAX_CHARS));

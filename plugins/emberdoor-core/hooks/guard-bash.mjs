@@ -56,6 +56,7 @@ import { isSwitchboardFile, secretReason, protectedReason } from '../lib/write-r
 import { secondFolderReason } from '../lib/state-folder-rules.mjs';
 import { stateName } from '../lib/state-folders.mjs';
 import { commandRulesText } from '../lib/heredoc-data.mjs';
+import { startBudget, step } from '../lib/judge-budget.mjs';
 import { everyCommand, onlyPrints } from '../lib/run-options.mjs';
 
 // bash executes `r\m -rf x` as `rm -rf x`, so the escapes come out before anything matches.
@@ -323,6 +324,15 @@ if (command.length > MAX_COMMAND_CHARS) {
     'This limit has no override: an override would let through a command no rule has read.');
 }
 
+// And one amount of work for all that follows: every loop that grows with the command asks for it.
+startBudget((past) => {
+  recordMetric(root, { kind: 'gate_blocked', gate: 'command-too-large', tool });
+  decide('PreToolUse', 'deny',
+    `Emberdoor gate \`guard-bash\` denied this command without checking all of it: it is too large to judge ${past === 'time' ? 'in the time a gate has' : 'as one command'}.\n` +
+    'Split it: run its parts in separate calls, with fewer files, variables or nested commands in each. Or write the commands to a script file, read it, and run the script instead.\n' +
+    'This limit has no override: an override would let through a command no rule has read.');
+});
+
 // `full` is the command as the shell receives it; `text` is what the RULES below read: for bash,
 // the command without the heredoc bodies that are data (lib/heredoc-data.mjs).
 const full = tool === POWERSHELL ? normalisePwsh(command) : command;
@@ -380,7 +390,7 @@ const finish = () => { escalateProtectedWrite(); noOpinion(); };
 // A rule with no entry in the twin table still runs its Bash test on the normalised text;
 // test/powershell-gate.test.mjs fails until the twin is written.
 const pwshTwin = (rule) => Boolean(PWSH_TWINS[rule.id]?.(text));
-const reads = (rule) => (rule.test ? (t) => rule.test(t) : (t) => rule.re.test(unescape(t)));
+const reads = (rule) => (t) => { step(t.length); return rule.test ? rule.test(t) : rule.re.test(unescape(t)); };
 const hits = (rule) => (rule.whole ? rule.test(text) : texts.some(reads(rule))) || (tool === POWERSHELL && pwshTwin(rule));
 // Writing Emberdoor's own config is judged before the mention-only exemption: `echo … > file`
 // is an echo stage, and the exemption would otherwise let it through unread.

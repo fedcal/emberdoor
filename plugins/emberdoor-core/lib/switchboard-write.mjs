@@ -41,6 +41,8 @@
  * tracked cwd is capped at MAX_CWD characters, and at most MAX_REALPATH distinct targets touch the
  * disk (past that, a target counts as protected).
  */
+import { deletedByFind } from './find-delete.mjs';
+import { step } from './judge-budget.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { SETTINGS_FILES, hardLinkedSettings } from './settings-link.mjs';
@@ -149,6 +151,7 @@ function decodeAnsiC(body) {
  * is not told the dialect, so callers judge BOTH readings and act on either (`quoteReadings`).
  */
 export function tokenize(cmd, { dqEscapes = false } = {}) {
+  step(cmd.length);
   const out = [];
   let ws = [];
   let cur = '';
@@ -235,13 +238,16 @@ export function expandBraces(component) {
     const next = [];
     let changed = false;
     for (const s of list) {
+      step(s.length);
       // The first `{…}` with a comma and no nested brace, found by index (linear: a regex with
       // two `[^{}]*` around the comma backtracks quadratically on an unclosed `{a,a,a,…`).
       const group = firstBraceGroup(s);
       if (!group) { next.push(s); continue; }
       changed = true;
       const [open, close] = group;
-      for (const alt of s.slice(open + 1, close).split(',')) next.push(`${s.slice(0, open)}${alt}${s.slice(close + 1)}`);
+      const parts = s.slice(open + 1, close).split(',');
+      step(parts.length * s.length);
+      for (const alt of parts) next.push(`${s.slice(0, open)}${alt}${s.slice(close + 1)}`);
       if (next.length > MAX_BRACE_EXPANSIONS || next.length * s.length > MAX_EXPANDED_CHARS) return null;
     }
     list = next;
@@ -256,6 +262,7 @@ export function expandBraces(component) {
  * Windows file systems do). A DP over pattern x name: linear in the pattern, `name` is short.
  */
 export function globCouldBe(word, name) {
+  step(word.length);
   const pattern = foldName(word);
   const tokens = [];
   let fixed = 0;
@@ -279,6 +286,7 @@ export function globCouldBe(word, name) {
   const n = foldName(name);
   if (fixed > n.length) return false;
   if (n.startsWith('.') && tokens.length && !tokens[0].lit && !tokens[0].dot) return false;
+  step(tokens.length * n.length);
   let row = new Array(n.length + 1).fill(false);
   row[0] = true;
   for (const t of tokens) {
@@ -294,6 +302,7 @@ export function globCouldBe(word, name) {
 }
 
 function componentCouldBe(component, name) {
+  step(component.length);
   if (foldName(component) === name) return true;
   if (!/[*?[{\\]/.test(component) && !component.includes(SUBST)) return false;
   const expansions = expandBraces(component);
@@ -307,6 +316,7 @@ const couldBeStateDir = (component) => STATE_DIRS.some((d) => componentCouldBe(c
 
 /** Is a normalised posix path `.emberdoor` itself, or a switchboard file directly in it? */
 export function isSwitchboardPath(p) {
+  step(p.length);
   const parts = p.split('/').filter((x) => x && x !== '.');
   const n = parts.length;
   if (!n) return false;
@@ -326,6 +336,7 @@ export const isAbsolute = (t) => path.posix.isAbsolute(t) || /^[A-Za-z]:\//.test
 
 /** The spellings a word can have: escapes removed (bash), or backslashes as separators (Windows). */
 function spellings(word) {
+  step(word.length);
   return [...new Set([toPosix(word), word.replace(/\\(.)/g, '$1')])].map(withSubst);
 }
 
@@ -343,6 +354,7 @@ export const openedExpansions = (text) => (text.includes('${') ? text.replace(EX
  */
 export function namesSwitchboard(text) {
   const typed = String(text);
+  step(typed.length);
   const opened = openedExpansions(typed);
   return hasSwitchboardPath(typed) || (opened !== typed && hasSwitchboardPath(opened)) || listsSwitchboardPath(typed);
 }
@@ -401,6 +413,7 @@ function realLookup(abs) {
   const tail = [];
   let hops = 0;
   for (;;) {
+    step(cur.length + tail.length);
     try {
       const real = fs.realpathSync.native(cur);
       return toPosix(path.join(real, ...tail));
@@ -425,12 +438,14 @@ function realIsSwitchboard(abs, state) {
 }
 
 export function resolveAgainst(cwd, t) {
+  step((cwd?.length ?? 0) + t.length);
   if (isAbsolute(t)) return path.posix.normalize(t);
   return path.posix.normalize(path.posix.join(cwd || '.', t));
 }
 
 /** `.emberdoor/con`: the folder, and the start of the name of one of the files in it. */
 function startsSwitchboardName(text) {
+  step(text.length);
   if (!DIR_HINT.test(text)) return false;
   return text.split(/[\s=:,;|&<>(){}'"`\uffff]+/).some((word) => word.includes('/') && spellings(word).some((t) => {
     const [dir, last] = path.posix.normalize(t).split('/').slice(-2);
@@ -442,6 +457,7 @@ function startsSwitchboardName(text) {
 const STEMS = SWITCHBOARD_FILES.map((f) => f.replace(/\..*$/, ''));
 /** `.emberdoor/config.json.bak`, `.emberdoor/*.bak`: a file in the folder of which a cut can leave the name of a settings file. */
 function nearSwitchboardFile(text) {
+  step(text.length);
   if (!DIR_HINT.test(text)) return false;
   return text.split(/[\s=:,;|&<>(){}'"`\uffff]+/).some((word) => word.includes('/') && spellings(word).some((t) => {
     const [dir, last] = path.posix.normalize(t).split('/').slice(-2);
@@ -504,6 +520,7 @@ export const isOption = (w) => /^-{1,2}[A-Za-z]/.test(w) || /^\/[A-Za-z]$/.test(
 
 /** A segment's words split into redirection targets and the command proper. */
 export function parse(ws) {
+  step(ws.length);
   const found = [];
   const rest = [];
   for (let i = 0; i < ws.length; i += 1) {
@@ -541,6 +558,7 @@ export function parse(ws) {
 /** Values of `opts` in args: `-o x`, `-ox`, `--output x`, `--output=x`. */
 export function optionValues(args, opts) {
   const out = [];
+  step(args.length * opts.length);
   for (let i = 0; i < args.length; i += 1) {
     const a = args[i];
     for (const o of opts) {
@@ -554,6 +572,7 @@ export function optionValues(args, opts) {
 
 /** git: global -C, then the subcommand and its arguments. */
 export function gitParts(args, state) {
+  step(args.length);
   let cwd = state.cwd;
   let i = 0;
   while (i < args.length && args[i].startsWith('-')) {
@@ -574,6 +593,7 @@ function sortOutputs(args) {
   return args.flatMap((a, i) => {
     const m = /^-[bcCdfghiMmnRrsuVz]+o(.*)$/s.exec(a) ?? /^--o(?:u(?:t(?:p(?:ut?)?)?)?)?(?:=(.*))?$/s.exec(a);
     // `$O`, `-$O`: it may be that option, and then a later word is the file.
+    if (!m && /^-?[$￾]/.test(a)) step(4 * (args.length - i));
     if (!m && /^-?[$￾]/.test(a)) return args.slice(i + 1).filter((t) => !isOption(t));
     return m ? [m[1] || args[i + 1]].filter(Boolean) : [];
   });
@@ -582,6 +602,7 @@ function sortOutputs(args) {
 /** Every (target, cwd) pair a segment names as written. */
 export function writeTargets(seg, state) {
   const { name, args, operands, found } = seg;
+  step(args.length + found.length);
   const list = found.map((t) => [t]);
   const add = (t, cwd) => list.push(cwd === undefined ? [t] : [t, cwd]);
   if (DEST_LAST.has(name) || name === 'mv') {
@@ -591,6 +612,7 @@ export function writeTargets(seg, state) {
     // Into a directory, each source lands at dest/basename(source): `cp -r evil/.emberdoor .` writes
     // ./.emberdoor (re-review of e42bd85, R1 boundary), exactly as the -t form does.
     const dest = dirs.length ? dirs[dirs.length - 1] : operands[operands.length - 1];
+    step(dirs.length * operands.length + (dest?.length ?? 0) * operands.length);
     const sources = dirs.length ? operands.filter((o) => !dirs.includes(o)) : operands.slice(0, -1);
     if (dest !== undefined) {
       for (const src of sources) {
@@ -601,7 +623,7 @@ export function writeTargets(seg, state) {
   }
   if (ALL_OPERANDS.has(name)) for (const t of operands) add(t);
   if (IN_PLACE.has(name) && args.some((a) => /^-[A-Za-z]*i/.test(a) || a.startsWith('--in-place'))) for (const t of operands) add(t);
-  if (name === 'find' && args.includes('-delete')) for (const t of deletedByFind(args)) add(t);
+  if (name === 'find' && args.includes('-delete')) for (const t of deletedByFind(args, (n) => SWITCHBOARD_FILES.filter((f) => globCouldBe(withSubst(n), f)))) add(t);
   if (name === 'dd') for (const a of args) if (a.startsWith('of=')) add(a.slice(3));
   if (Object.hasOwn(OUTPUT_OPTION, name)) for (const t of optionValues(args, OUTPUT_OPTION[name])) add(t);
   if (name === 'sort' || name === 'gsort') for (const t of sortOutputs(args)) add(t);
@@ -642,19 +664,6 @@ export function writeTargets(seg, state) {
     }
   }
   return list;
-}
-
-/** `find a -name b -delete`: `a` and `a/b`, as for `rm a a/b`; from here also the settings files and the workflows that `b` can be. */
-const FIND_NAME = /^-i?(?:name|path|wholename)$/;
-const HERE = /^(?:\.{1,2}|~|\$PWD|\$\{PWD\}|)\/*$/;
-const foundBelow = (name) => [...STATE_DIRS.flatMap((d) => SWITCHBOARD_FILES.filter((f) => globCouldBe(withSubst(name), f)).map((f) => `${d}/${f}`)),
-  ...(/(?:\.ya?ml|\*)$/.test(name) ? [`.github/workflows/${name}`] : [])];
-function deletedByFind(args) {
-  const first = args.findIndex((a) => /^[-(!]/.test(a) && !/^-[HLP]$/.test(a));
-  const named = args.slice(0, first).filter((a) => !/^-[HLP]$/.test(a));
-  const roots = named.length ? named : ['.'];
-  const names = args.filter((a, i) => FIND_NAME.test(args[i - 1] ?? '') && !/^(?:!|-not)$/.test(args[i - 2] ?? ''));
-  return [...named, ...roots.flatMap((r) => names.flatMap((n) => (n.includes('/') ? [n] : [n, ...(HERE.test(r) ? foundBelow(n) : [])].map((x) => `${r}/${x}`))))];
 }
 
 /** `ln SRC… DEST` makes a second name for SRC: a link to the switchboard is a write path to it. */

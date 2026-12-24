@@ -7,6 +7,8 @@
  * matched by a table, not by a regular expression, and all of a command, with the
  * texts it gives to another shell, shares one amount of work (`workOf`): past it every result is a name that is not known. Node standard library only; reads nothing from disk.
  */
+import { step } from './judge-budget.mjs';
+
 const FLAGS = String.raw`(?:\([^()\s]{0,64}\))?`;
 const INDEX = String.raw`(?:\[[^\][\s]{0,64}\])?`;
 /** `${NAME`, an operator that cuts or changes, and its text, which may hold a plain `${…}`. `:-` and its kin are defaults. */
@@ -33,6 +35,7 @@ export function sameWork(values, from) {
 /** Is there work left for this many steps, in the command that `values` belongs to? */
 function spend(values, steps) {
   const work = workOf(values);
+  step(steps);
   work.steps += steps;
   return work.steps <= MAX_WORK;
 }
@@ -159,6 +162,7 @@ export function withCuts(word, values, fill = () => []) {
   for (let round = 0; round < MAX_ROUNDS && open.length; round += 1) {
     const next = [];
     for (const text of open) {
+      step(text.length);
       const m = [...text.matchAll(CUT)].find((x) => inner.has(x[2]) || values.has(x[2] ?? x[4]));
       if (!m) { if (text !== word) done.add(text); continue; }
       const name = m[2] ?? m[4];

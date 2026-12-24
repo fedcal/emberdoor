@@ -43,9 +43,9 @@ let timed = 0;
  * The answer to a long command, and whether the hook used less than `limit` ms of processor time: the clock says how
  * busy the machine is as well.
  */
-export async function askInTime(command, limit) {
+export async function askInTime(command, limit, { tool = 'Bash' } = {}) {
   const file = path.join(ROOT, `docs/time-${timed += 1}`);
-  const said = await askHook('guard-bash.mjs', { tool_name: 'Bash', tool_input: { command } }, ROOT, { flags: ['--import', TELLS_TIME], env: { GATE_TEST_TIME: file } });
+  const said = await askHook('guard-bash.mjs', { tool_name: tool, tool_input: { command } }, ROOT, { flags: ['--import', TELLS_TIME], env: { GATE_TEST_TIME: file } });
   const took = Number(fs.readFileSync(file, 'utf8'));
   return { said, ok: took > 0 && took <= limit, took };
 }

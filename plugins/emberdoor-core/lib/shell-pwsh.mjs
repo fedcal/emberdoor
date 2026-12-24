@@ -30,6 +30,7 @@
  * Node standard library only. Nothing here reads the disk or the environment.
  */
 
+import { step } from './judge-budget.mjs';
 import {
   scanPwsh, naiveStages, stripBackticks, SMART_QUOTE, encodedFlag, decodeEncodedCommand,
 } from './pwsh-scan.mjs';
@@ -99,6 +100,7 @@ const ENDS_SHELL_PARAMS = /^[-/](?:c|comm|comma|comman|command|f|fi|fil|file|cwa
  * it does not. A variable, an expression or a missing value is undecodable.
  */
 function encodedPayloads(stage) {
+  step(stage.length);
   const tokens = rawTokens(stage);
   const found = [];
   let inShell = false;
@@ -118,6 +120,7 @@ function encodedPayloads(stage) {
 
 /** `Start-Process pwsh|powershell|cmd …`: the child's command line, argument list flattened. */
 function startProcessLine(stage) {
+  step(stage.length);
   const tokens = rawTokens(stage);
   const at = tokens.findIndex((t) => START_PROCESS.test(peel(t)));
   if (at < 0) return null;
@@ -194,6 +197,7 @@ function removeItemCalls(cmd) {
   const calls = [];
   for (const statement of statementsOf(cmd)) {
     statement.forEach((stage, position) => {
+      step(stage.length);
       const raw = rawTokens(stage);
       let recurse = false;
       let force = false;
@@ -215,6 +219,7 @@ function removeItemCalls(cmd) {
 /** cmd.exe's own recursive quiet delete, reachable from PowerShell through `cmd /c`. */
 function cmdExeRecursiveQuiet(cmd) {
   return allStages(cmd).some((stage) => {
+    step(stage.length);
     const tokens = words(stage).map((t) => t.toLowerCase());
     // Right to left, remembering which switches follow: linear, where slicing the rest of the
     // stage for every token was quadratic in `rd rd rd ...`.
@@ -269,6 +274,7 @@ const MAX_CALL_ARGS = 4096;
 
 function dotnetRecursiveDelete(cmd) {
   for (const m of cmd.matchAll(DIRECTORY_DELETE)) {
+    step(MAX_CALL_ARGS);
     const open = m.index + m[0].length - 1;
     const args = callArgs(cmd.slice(0, open + MAX_CALL_ARGS + 2), open);
     if (args.length >= MAX_CALL_ARGS || hasSecondArg(args)) return true;

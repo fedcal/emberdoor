@@ -68,7 +68,7 @@ describe('a long command', () => {
     for (const [before, unit] of [...texts.map((u) => [X, u]), [lists, 'sh -c "echo @ > ${A%.x}/${B%.x}/$C/$D"; ']]) {
       const command = `${before}${Array.from({ length: Math.floor(88_000 / unit.length) }, (_, i) => unit.replaceAll('@', String(i))).join('')}`;
       const { said, ok, took } = await askInTime(`${command}echo x > ${STATE}/config.json`, 10_000);
-      assert.match(said, /config-write/, unit);
+      assert.match(said, before === lists ? /config-write|too large to judge/ : /config-write/, unit);
       assert.ok(ok, `${unit} ${Math.round(took)} ms`);
     }
   });
