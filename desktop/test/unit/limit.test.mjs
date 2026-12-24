@@ -6,6 +6,7 @@ import { answer, createCommands } from '../../src/main/commands.mjs';
 import { assemble } from '../../src/main/wiring.mjs';
 import { PARTS } from '../../src/parts/index.mjs';
 import { testHost } from '../host.mjs';
+import { processorMs } from '../processor.mjs';
 
 test('five in ten seconds, and one more when the first is ten seconds old', async () => {
   let at = 0;
@@ -47,9 +48,9 @@ test('a request is small and made of plain things, however it is written', async
   const twice = Array.from({ length: 40 }).reduce((inside) => [inside, inside], 'x');
   const ring = {}; ring.ring = ring;
   for (const good of [undefined, null, 'a', 1, true, {}, { a: [{ b: 'c' }] }, 'x'.repeat(60_000)]) assert.equal(await say(good), true);
-  const started = performance.now();
+  const started = process.cpuUsage();
   for (const bad of ['x'.repeat(70_000), new Map([['a', 'x'.repeat(5e6)]]), new ArrayBuffer(5e6), { a: new Uint8Array(1) }, new Array(1e8), twice, ring, new Date()]) assert.equal(await say(bad), false);
-  assert.ok(performance.now() - started < 200);
+  assert.ok(processorMs(started) < 200);
 });
 
 test('the commands need no service that a test does not look at', async () => {

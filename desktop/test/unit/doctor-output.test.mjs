@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { doctorSummary, parseDoctor } from '../../src/core/doctor-output.mjs';
+import { processorMs } from '../processor.mjs';
 
 const OK = `  ok   config.json present and parses as JSON
  note  scale: not set
@@ -52,7 +53,7 @@ test('the sentence names the folder when it is not the one that is open', () => 
 });
 
 test('a very long output is read at once', () => {
-  const started = performance.now();
+  const started = process.cpuUsage();
   parseDoctor({ stdout: `  ok   x\n${'         a line of detail\n'.repeat(100_000)}`, code: 0 });
-  assert.ok(performance.now() - started < 500);
+  assert.ok(processorMs(started) < 500);
 });
