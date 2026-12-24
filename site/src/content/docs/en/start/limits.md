@@ -20,7 +20,9 @@ and overrides); the rest are fixed. [Gates](/foundry/en/concepts/gates/) lists e
 
 ## Every rule, its switch and its override
 
-Generated from the pages under [Gates](/foundry/en/reference/gates/). A rule with an override id accepts an expiring entry in `.foundry/overrides.json`; a rule marked "none" does not. The nine Bash rules are `foundry-config-write`, `rm-recursive-force`, `git-push-force`, `git-reset-hard-remote`, `git-clean-force`, `db-drop`, `chmod-777`, `curl-pipe-shell` and `history-rewrite`.
+<!-- gen:gates:start -->
+
+Generated from the pages under [Gates](/foundry/en/reference/gates/). A rule with an override id accepts an expiring entry in `.foundry/overrides.json`; a rule marked "none" does not. The Bash rules (9) are `foundry-config-write`, `rm-recursive-force`, `git-push-force`, `git-reset-hard-remote`, `git-clean-force`, `db-drop`, `chmod-777`, `curl-pipe-shell` and `history-rewrite`.
 
 | Rule | Hook script | Decision | Override | Switch |
 |---|---|---|---|---|
@@ -29,8 +31,8 @@ Generated from the pages under [Gates](/foundry/en/reference/gates/). A rule wit
 | [`connector`](/foundry/en/reference/gates/connector/) | `connector-gate.mjs` | ask at `gate` and at `warn`; deny under `scale: enterprise` without an approver | none | `connectors.gate: false` |
 | [`curl-pipe-shell`](/foundry/en/reference/gates/curl-pipe-shell/) | `guard-bash.mjs` | deny; at `warn` ask (a skill-injected command: deny) | `overrides.json` | `enforcement: "off"` |
 | [`db-drop`](/foundry/en/reference/gates/db-drop/) | `guard-bash.mjs` | deny; at `warn` ask (a skill-injected command: deny) | `overrides.json` | `enforcement: "off"` |
-| [`foundry-config-write`](/foundry/en/reference/gates/foundry-config-write/) | `guard-bash.mjs` | deny; at `warn` ask (a skill-injected command: deny) | none | `enforcement: "off"` |
 | [`foundry-config`](/foundry/en/reference/gates/foundry-config/) | `guard-write.mjs` | ask at `gate` and at `warn` | none | `enforcement: "off"` |
+| [`foundry-config-write`](/foundry/en/reference/gates/foundry-config-write/) | `guard-bash.mjs` | deny; at `warn` ask (a skill-injected command: deny) | none | `enforcement: "off"` |
 | [`git-clean-force`](/foundry/en/reference/gates/git-clean-force/) | `guard-bash.mjs` | deny; at `warn` ask (a skill-injected command: deny) | `overrides.json` | `enforcement: "off"` |
 | [`git-push-force`](/foundry/en/reference/gates/git-push-force/) | `guard-bash.mjs` | deny; at `warn` ask (a skill-injected command: deny) | `overrides.json` | `enforcement: "off"` |
 | [`git-reset-hard-remote`](/foundry/en/reference/gates/git-reset-hard-remote/) | `guard-bash.mjs` | deny; at `warn` ask (a skill-injected command: deny) | `overrides.json` | `enforcement: "off"` |
@@ -44,6 +46,8 @@ Generated from the pages under [Gates](/foundry/en/reference/gates/). A rule wit
 | [`subagent-firewall`](/foundry/en/reference/gates/subagent-firewall/) | `subagent-firewall.mjs` | block (strike-check: add context at `warn`) | none | `enforcement: "off"` |
 | [`unreadable-input`](/foundry/en/reference/gates/unreadable-input/) | `guard-bash.mjs`, `guard-write.mjs`, `connector-gate.mjs` | deny at `gate` and at `warn` | none | `enforcement: "off"` |
 | [`verify-before-claiming`](/foundry/en/reference/gates/verify-before-claiming/) | `stop-verify.mjs` | block (strike-check: add context at `warn`) | none | `verifyOnStop: false` |
+
+<!-- gen:gates:end -->
 
 ## What the completion gate does not prove
 
