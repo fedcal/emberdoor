@@ -1,10 +1,10 @@
 ---
 title: How task coverage is measured
-description: Why Foundry counts the share of real, recurring tasks a department covers instead of counting assets, what "covered" means, and the current figures.
+description: Why Emberdoor counts the share of real, recurring tasks a department covers instead of counting assets, what "covered" means, and the current figures.
 last_reviewed: "2026-12-24"
 ---
 
-Foundry measures progress as the share of a department's real, recurring tasks that are covered, not as a count of agents and skills (ROADMAP §2.2). A plugin with forty assets and no tested check for the tasks people actually repeat has covered nothing.
+Emberdoor measures progress as the share of a department's real, recurring tasks that are covered, not as a count of agents and skills (ROADMAP §2.2). A plugin with forty assets and no tested check for the tasks people actually repeat has covered nothing.
 
 ## The catalogue
 
@@ -47,24 +47,24 @@ Output of `node scripts/task-coverage.mjs` (exit 0), generated from the catalogu
 ```text
 Real-task coverage (ROADMAP §2.2)
 
-  foundry-ai         no catalogue
-  foundry-business   2/7 covered (29%)  R 2/4 · H 0/3
-  foundry-core       no catalogue
-  foundry-data       no catalogue
-  foundry-dev        no catalogue
-  foundry-economics  no catalogue
-  foundry-growth     no catalogue
-  foundry-legal      no catalogue
-  foundry-ops        no catalogue
-  foundry-oss        no catalogue
-  foundry-pmo        no catalogue
-  foundry-quality    no catalogue
-  foundry-research   no catalogue
-  foundry-workflow   no catalogue
+  emberdoor-ai         no catalogue
+  emberdoor-business   2/7 covered (29%)  R 2/4 · H 0/3
+  emberdoor-core       no catalogue
+  emberdoor-data       no catalogue
+  emberdoor-dev        no catalogue
+  emberdoor-economics  no catalogue
+  emberdoor-growth     no catalogue
+  emberdoor-legal      no catalogue
+  emberdoor-ops        no catalogue
+  emberdoor-oss        no catalogue
+  emberdoor-pmo        no catalogue
+  emberdoor-quality    no catalogue
+  emberdoor-research   no catalogue
+  emberdoor-workflow   no catalogue
 ```
 
 <!-- gen:task-coverage:end -->
 
-`foundry-business` is the reference catalogue. Its action ledger is a hook with fixture tests, so under the strict reading it stays uncovered; skill-only tasks stay uncovered too until a fixture test exercises them.
+`emberdoor-business` is the reference catalogue. Its action ledger is a hook with fixture tests, so under the strict reading it stays uncovered; skill-only tasks stay uncovered too until a fixture test exercises them.
 
-See [Checks](/foundry/en/reference/checks/) for the runner and the `check-result.v1` contract.
+See [Checks](/en/reference/checks/) for the runner and the `check-result.v1` contract.

@@ -1,22 +1,22 @@
-# Foundry runtime performance benchmarks — 2026-12-08
+# Emberdoor runtime performance benchmarks — 2026-12-08
 
 Status: **complete** for macOS arm64 (one machine). Raw numbers: `evals/perf/results/*.json`.
 
 ## Scope and method
 
-Deterministic, free benchmarks of Foundry's own runtime: no model calls, no network. Every run
-uses a throwaway project created with `foundry init` under a scratch directory; the main
-checkout's `.foundry/` is never touched. Scripts are Node standard library only and live in
+Deterministic, free benchmarks of Emberdoor's own runtime: no model calls, no network. Every run
+uses a throwaway project created with `emberdoor init` under a scratch directory; the main
+checkout's `.emberdoor/` is never touched. Scripts are Node standard library only and live in
 `evals/perf/`:
 
 | Script | Measures |
 |---|---|
 | `evals/perf/bench-hooks.mjs` | every hook registration in `plugins/*/hooks/hooks.json`, cold and warm, plus per-tool-call chains |
-| `evals/perf/bench-cli.mjs` | `foundry` subcommand wall time; memory scaling at 19/200/2,000 facts; `gates report` vs metrics log size |
+| `evals/perf/bench-cli.mjs` | `emberdoor` subcommand wall time; memory scaling at 19/200/2,000 facts; `gates report` vs metrics log size |
 | `evals/perf/bench-mcp.mjs` | MCP server start-up, first call and steady-state per-call latency; `memory_search` scaling |
-| `evals/perf/check-token-surface.mjs` | the `foundry tokens` plugin-surface figure against an independent character count |
+| `evals/perf/check-token-surface.mjs` | the `emberdoor tokens` plugin-surface figure against an independent character count |
 
-Reproduce: `FOUNDRY_BENCH_SCRATCH=<dir> node evals/perf/<script>.mjs` (flags in each file header).
+Reproduce: `EMBERDOOR_BENCH_SCRATCH=<dir> node evals/perf/<script>.mjs` (flags in each file header).
 
 ## Machine
 
@@ -37,53 +37,53 @@ averaged across runs.
 Workload: each of the 37 cases below, spawned as Claude Code spawns a command hook (`node
 <script>`, JSON payload on stdin, `CLAUDE_PLUGIN_ROOT` and `CLAUDE_PROJECT_DIR` set, cwd at the
 project). Closed model, one spawn at a time, cases round-robin, N = 200 warm runs per case after
-one cold run. Project: fresh `foundry init`, 19 facts, read ledger reset each round. All 23
+one cold run. Project: fresh `emberdoor init`, 19 facts, read ledger reset each round. All 23
 registrations in the four `hooks.json` files are covered (the script fails otherwise), and every
 case's decision was identical on all 201 runs (0 mismatches). "Cold" is the first spawn in the run;
 the OS page cache could not be purged. The floor is `node empty.mjs` measured the same way: it is
-Node start-up, which Foundry cannot remove except by not spawning.
+Node start-up, which Emberdoor cannot remove except by not spawning.
 
 ### Per hook (N = 200 warm runs each, plus 1 cold; ms, spawn to exit)
 
 | case | plugin | event | outcome | payload B | cold | p50 | p95 | p99 | max | p50 − floor |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | floor:empty-node | — | floor | exit0:silent | 78 | 18.04 | 17.65 | 19.12 | 20.44 | 21.78 | 0.00 |
-| session-start | foundry-core | SessionStart | exit0:context | 164 | 28.91 | 28.29 | 30.01 | 32.26 | 34.69 | 10.64 |
-| prompt-context:relevant | foundry-core | UserPromptSubmit | exit0:context | 215 | 23.34 | 23.2 | 24.68 | 25.68 | 28.83 | 5.55 |
-| prompt-context:irrelevant | foundry-core | UserPromptSubmit | exit0:silent | 213 | 25.37 | 24.02 | 26.04 | 26.91 | 29.14 | 6.37 |
-| guard-bash:allow-small | foundry-core | PreToolUse | exit0:silent | 200 | 23.7 | 23.51 | 25.24 | 27.12 | 27.86 | 5.86 |
-| guard-bash:allow-95KB | foundry-core | PreToolUse | exit0:silent | 105078 | 35.28 | 34.89 | 37 | 38.84 | 46.02 | 17.24 |
-| guard-bash:block-rm-rf | foundry-core | PreToolUse | deny(exit2) | 204 | 24.1 | 24.45 | 26.24 | 27.26 | 28.52 | 6.80 |
-| guard-bash:block-force-push | foundry-core | PreToolUse | deny(exit2) | 218 | 24.57 | 24.04 | 25.38 | 27.09 | 29.24 | 6.39 |
-| guard-bash:pwsh-allow | foundry-core | PreToolUse | exit0:silent | 213 | 23.67 | 24.17 | 25.66 | 26.29 | 29.25 | 6.52 |
-| guard-bash:skill-shell | foundry-core | PreSkillShellCommand | exit0:silent | 210 | 23.22 | 23.41 | 25.35 | 26.89 | 42.14 | 5.76 |
-| guard-bash:skill-pwsh | foundry-core | PreSkillShellCommand | exit0:silent | 218 | 24.5 | 24.01 | 25.82 | 26.84 | 30.43 | 6.36 |
-| guard-write:allow-new-small | foundry-core | PreToolUse | exit0:silent | 306 | 21.85 | 22.69 | 24.6 | 26.06 | 26.62 | 5.04 |
-| guard-write:allow-new-1MB | foundry-core | PreToolUse | exit0:silent | 1066285 | 26.68 | 25.07 | 26.84 | 28.69 | 29.26 | 7.42 |
-| guard-write:block-secret | foundry-core | PreToolUse | deny(exit2) | 325 | 22.02 | 22.8 | 24.64 | 25.83 | 26.25 | 5.15 |
-| guard-write:escalate-unread-existing | foundry-core | PreToolUse | exit0:ask | 311 | 23.25 | 23.34 | 25 | 25.92 | 48.09 | 5.69 |
-| connector-gate:read | foundry-core | PreToolUse | exit0:silent | 201 | 21.99 | 22.45 | 24.11 | 25.1 | 26.05 | 4.80 |
-| connector-gate:outward | foundry-core | PreToolUse | exit0:ask | 209 | 23.1 | 23.26 | 24.87 | 26.87 | 28.17 | 5.61 |
-| validate-contract:blackboard | foundry-core | PostToolUse | exit0:context | 357 | 22.28 | 22.28 | 24.07 | 25.75 | 26.67 | 4.63 |
-| validate-contract:other | foundry-core | PostToolUse | exit0:silent | 333 | 21.79 | 21.29 | 22.83 | 23.82 | 24.05 | 3.64 |
-| track-read:read | foundry-core | PostToolUse | exit0:silent | 338 | 21.92 | 21.76 | 23.49 | 24.86 | 28.83 | 4.11 |
-| track-read:write | foundry-core | PostToolUse | exit0:silent | 334 | 23.09 | 21.97 | 23.71 | 25.09 | 28.57 | 4.32 |
-| lateral-inject | foundry-core | SubagentStart | exit0:silent | 192 | 22.31 | 21.5 | 23.54 | 24.8 | 58.29 | 3.85 |
-| subagent-firewall | foundry-core | SubagentStop | exit0:silent | 235 | 21.68 | 21.99 | 23.79 | 26.58 | 27.4 | 4.34 |
-| strike-check | foundry-core | SubagentStop | exit0:silent | 235 | 21.32 | 21.45 | 23.51 | 25.55 | 30.98 | 3.80 |
-| stop-verify:transcript-50-lines | foundry-core | Stop | exit0:silent | 299 | 23.02 | 21.83 | 23.26 | 24.8 | 24.86 | 4.18 |
-| stop-verify:transcript-20MB | foundry-core | Stop | exit0:silent | 298 | 26.04 | 26.12 | 27.88 | 28.1 | 32.23 | 8.47 |
-| precompact-persist | foundry-core | PreCompact | exit0:text | 160 | 23.75 | 23.62 | 25.19 | 25.99 | 27.13 | 5.97 |
-| session-end | foundry-core | SessionEnd | exit0:silent | 160 | 23.42 | 22.29 | 24.35 | 25.66 | 26.83 | 4.64 |
-| model-switch | foundry-core | PostModelSwitch | exit0:silent | 148 | 22.02 | 21.58 | 23.12 | 25.74 | 26.66 | 3.93 |
-| action-ledger:bash | foundry-business | PostToolUse | exit0:silent | 260 | 19.38 | 19.1 | 20.75 | 22.3 | 22.88 | 1.45 |
-| action-ledger:outward-bash | foundry-business | PostToolUse | exit0:silent | 275 | 20.98 | 20.03 | 21.81 | 23.09 | 23.96 | 2.38 |
-| action-ledger:mcp | foundry-business | PostToolUse | exit0:silent | 271 | 19.33 | 19.91 | 21.47 | 22.75 | 23.41 | 2.26 |
-| action-ledger:failure | foundry-business | PostToolUseFailure | exit0:silent | 284 | 18.63 | 18.98 | 20.55 | 22 | 39.38 | 1.33 |
-| action-ledger:failure-mcp | foundry-business | PostToolUseFailure | exit0:silent | 277 | 21.33 | 18.92 | 20.89 | 21.53 | 32.34 | 1.27 |
-| action-ledger:skill-shell | foundry-business | PreSkillShellCommand | exit0:silent | 210 | 18.6 | 18.92 | 20.53 | 21.09 | 22.36 | 1.27 |
-| guard-claims:plain | foundry-growth | PreToolUse | exit0:silent | 336 | 18.7 | 19.26 | 20.84 | 21.74 | 21.92 | 1.61 |
-| guard-claims:claims | foundry-growth | PreToolUse | exit0:ask | 377 | 20.3 | 20.49 | 21.93 | 22.64 | 23.99 | 2.84 |
+| session-start | emberdoor-core | SessionStart | exit0:context | 164 | 28.91 | 28.29 | 30.01 | 32.26 | 34.69 | 10.64 |
+| prompt-context:relevant | emberdoor-core | UserPromptSubmit | exit0:context | 215 | 23.34 | 23.2 | 24.68 | 25.68 | 28.83 | 5.55 |
+| prompt-context:irrelevant | emberdoor-core | UserPromptSubmit | exit0:silent | 213 | 25.37 | 24.02 | 26.04 | 26.91 | 29.14 | 6.37 |
+| guard-bash:allow-small | emberdoor-core | PreToolUse | exit0:silent | 200 | 23.7 | 23.51 | 25.24 | 27.12 | 27.86 | 5.86 |
+| guard-bash:allow-95KB | emberdoor-core | PreToolUse | exit0:silent | 105078 | 35.28 | 34.89 | 37 | 38.84 | 46.02 | 17.24 |
+| guard-bash:block-rm-rf | emberdoor-core | PreToolUse | deny(exit2) | 204 | 24.1 | 24.45 | 26.24 | 27.26 | 28.52 | 6.80 |
+| guard-bash:block-force-push | emberdoor-core | PreToolUse | deny(exit2) | 218 | 24.57 | 24.04 | 25.38 | 27.09 | 29.24 | 6.39 |
+| guard-bash:pwsh-allow | emberdoor-core | PreToolUse | exit0:silent | 213 | 23.67 | 24.17 | 25.66 | 26.29 | 29.25 | 6.52 |
+| guard-bash:skill-shell | emberdoor-core | PreSkillShellCommand | exit0:silent | 210 | 23.22 | 23.41 | 25.35 | 26.89 | 42.14 | 5.76 |
+| guard-bash:skill-pwsh | emberdoor-core | PreSkillShellCommand | exit0:silent | 218 | 24.5 | 24.01 | 25.82 | 26.84 | 30.43 | 6.36 |
+| guard-write:allow-new-small | emberdoor-core | PreToolUse | exit0:silent | 306 | 21.85 | 22.69 | 24.6 | 26.06 | 26.62 | 5.04 |
+| guard-write:allow-new-1MB | emberdoor-core | PreToolUse | exit0:silent | 1066285 | 26.68 | 25.07 | 26.84 | 28.69 | 29.26 | 7.42 |
+| guard-write:block-secret | emberdoor-core | PreToolUse | deny(exit2) | 325 | 22.02 | 22.8 | 24.64 | 25.83 | 26.25 | 5.15 |
+| guard-write:escalate-unread-existing | emberdoor-core | PreToolUse | exit0:ask | 311 | 23.25 | 23.34 | 25 | 25.92 | 48.09 | 5.69 |
+| connector-gate:read | emberdoor-core | PreToolUse | exit0:silent | 201 | 21.99 | 22.45 | 24.11 | 25.1 | 26.05 | 4.80 |
+| connector-gate:outward | emberdoor-core | PreToolUse | exit0:ask | 209 | 23.1 | 23.26 | 24.87 | 26.87 | 28.17 | 5.61 |
+| validate-contract:blackboard | emberdoor-core | PostToolUse | exit0:context | 357 | 22.28 | 22.28 | 24.07 | 25.75 | 26.67 | 4.63 |
+| validate-contract:other | emberdoor-core | PostToolUse | exit0:silent | 333 | 21.79 | 21.29 | 22.83 | 23.82 | 24.05 | 3.64 |
+| track-read:read | emberdoor-core | PostToolUse | exit0:silent | 338 | 21.92 | 21.76 | 23.49 | 24.86 | 28.83 | 4.11 |
+| track-read:write | emberdoor-core | PostToolUse | exit0:silent | 334 | 23.09 | 21.97 | 23.71 | 25.09 | 28.57 | 4.32 |
+| lateral-inject | emberdoor-core | SubagentStart | exit0:silent | 192 | 22.31 | 21.5 | 23.54 | 24.8 | 58.29 | 3.85 |
+| subagent-firewall | emberdoor-core | SubagentStop | exit0:silent | 235 | 21.68 | 21.99 | 23.79 | 26.58 | 27.4 | 4.34 |
+| strike-check | emberdoor-core | SubagentStop | exit0:silent | 235 | 21.32 | 21.45 | 23.51 | 25.55 | 30.98 | 3.80 |
+| stop-verify:transcript-50-lines | emberdoor-core | Stop | exit0:silent | 299 | 23.02 | 21.83 | 23.26 | 24.8 | 24.86 | 4.18 |
+| stop-verify:transcript-20MB | emberdoor-core | Stop | exit0:silent | 298 | 26.04 | 26.12 | 27.88 | 28.1 | 32.23 | 8.47 |
+| precompact-persist | emberdoor-core | PreCompact | exit0:text | 160 | 23.75 | 23.62 | 25.19 | 25.99 | 27.13 | 5.97 |
+| session-end | emberdoor-core | SessionEnd | exit0:silent | 160 | 23.42 | 22.29 | 24.35 | 25.66 | 26.83 | 4.64 |
+| model-switch | emberdoor-core | PostModelSwitch | exit0:silent | 148 | 22.02 | 21.58 | 23.12 | 25.74 | 26.66 | 3.93 |
+| action-ledger:bash | emberdoor-business | PostToolUse | exit0:silent | 260 | 19.38 | 19.1 | 20.75 | 22.3 | 22.88 | 1.45 |
+| action-ledger:outward-bash | emberdoor-business | PostToolUse | exit0:silent | 275 | 20.98 | 20.03 | 21.81 | 23.09 | 23.96 | 2.38 |
+| action-ledger:mcp | emberdoor-business | PostToolUse | exit0:silent | 271 | 19.33 | 19.91 | 21.47 | 22.75 | 23.41 | 2.26 |
+| action-ledger:failure | emberdoor-business | PostToolUseFailure | exit0:silent | 284 | 18.63 | 18.98 | 20.55 | 22 | 39.38 | 1.33 |
+| action-ledger:failure-mcp | emberdoor-business | PostToolUseFailure | exit0:silent | 277 | 21.33 | 18.92 | 20.89 | 21.53 | 32.34 | 1.27 |
+| action-ledger:skill-shell | emberdoor-business | PreSkillShellCommand | exit0:silent | 210 | 18.6 | 18.92 | 20.53 | 21.09 | 22.36 | 1.27 |
+| guard-claims:plain | emberdoor-growth | PreToolUse | exit0:silent | 336 | 18.7 | 19.26 | 20.84 | 21.74 | 21.92 | 1.61 |
+| guard-claims:claims | emberdoor-growth | PreToolUse | exit0:ask | 377 | 20.3 | 20.49 | 21.93 | 22.64 | 23.99 | 2.84 |
 
 Decision mismatches across runs: 0. 1-min load average during the run: 1.26–1.94. Metrics log at end: 220497 bytes. Wall time 227.837 s.
 
@@ -114,7 +114,7 @@ The `strike-check` block path was **not reached**: `lateral.enabled: true` and a
 
 **Reading.** Every hook path measured is between 19 and 35 ms p50 on this machine, and the highest p95 is
 37.0 ms (`guard-bash` on a 95 KB command). No hook is near the 100 ms p95 line M66 sets for
-Windows. Of each hook's time, 17.65 ms (p50) is the Node start-up floor. Foundry's own work is
+Windows. Of each hook's time, 17.65 ms (p50) is the Node start-up floor. Emberdoor's own work is
 1–7 ms p50 per hook, with two exceptions:
 - `guard-bash` on a 95 KB, 2,000-line command adds 17.2 ms over the floor, compared with 5.9 ms for
   `ls -la`. The cost grows with command size.
@@ -134,7 +134,7 @@ waits for, and it adds across events:
 ## 3. CLI wall time, and 5. scaling
 
 Workload: each command was spawned 30 times, one at a time, after one cold run. The project was a
-fresh `foundry init` seeded with 19 facts, matching this repository's own memory size on
+fresh `emberdoor init` seeded with 19 facts, matching this repository's own memory size on
 2026-12-08. The timing runs from spawn to exit.
 
 Four rows exited 2 (could-not-measure) in a bare project: `gates report` (no metrics log),
@@ -146,16 +146,16 @@ rows time the discovery path only. §3b times them again with real inputs.
 | command | exit | cold | p50 | p95 | p99 | max |
 | --- | --- | --- | --- | --- | --- | --- |
 | `node (empty script, floor)` | 0 | 19.14 | 17.16 | 18.98 | 19.18 | 19.18 |
-| `foundry --help` | 0 | 24.11 | 24.88 | 26.47 | 26.54 | 26.54 |
-| `foundry doctor` | 0 | 101.16 | 80.48 | 83.97 | 85.46 | 85.46 |
-| `foundry tokens` | 0 | 32.52 | 27.23 | 29.38 | 30.34 | 30.34 |
-| `foundry gates report` | 2 | 24.42 | 24.88 | 25.55 | 26.16 | 26.16 |
-| `foundry memory index` | 0 | 29.95 | 30.09 | 32.03 | 32.54 | 32.54 |
-| `foundry memory search database` | 0 | 26.77 | 26.14 | 27.4 | 27.4 | 27.4 |
-| `foundry models audit` | 2 | 27.18 | 25.89 | 27.11 | 28.44 | 28.44 |
-| `foundry packs list` | 2 | 25.15 | 25.09 | 26.2 | 26.49 | 26.49 |
-| `foundry packs check jurisdiction/global-baseline` | 2 | 26.01 | 25.45 | 26.95 | 27.24 | 27.24 |
-| `foundry runbooks` | 0 | 25.71 | 24.6 | 27.19 | 27.85 | 27.85 |
+| `emberdoor --help` | 0 | 24.11 | 24.88 | 26.47 | 26.54 | 26.54 |
+| `emberdoor doctor` | 0 | 101.16 | 80.48 | 83.97 | 85.46 | 85.46 |
+| `emberdoor tokens` | 0 | 32.52 | 27.23 | 29.38 | 30.34 | 30.34 |
+| `emberdoor gates report` | 2 | 24.42 | 24.88 | 25.55 | 26.16 | 26.16 |
+| `emberdoor memory index` | 0 | 29.95 | 30.09 | 32.03 | 32.54 | 32.54 |
+| `emberdoor memory search database` | 0 | 26.77 | 26.14 | 27.4 | 27.4 | 27.4 |
+| `emberdoor models audit` | 2 | 27.18 | 25.89 | 27.11 | 28.44 | 28.44 |
+| `emberdoor packs list` | 2 | 25.15 | 25.09 | 26.2 | 26.49 | 26.49 |
+| `emberdoor packs check jurisdiction/global-baseline` | 2 | 26.01 | 25.45 | 26.95 | 27.24 | 27.24 |
+| `emberdoor runbooks` | 0 | 25.71 | 24.6 | 27.19 | 27.85 | 27.85 |
 
 ### Memory scaling (ms)
 
@@ -165,7 +165,7 @@ rows time the discovery path only. §3b times them again with real inputs.
 | 200 | 0.61 | 5.07 | 5.71 | 33.66 | 35.58 | 16289 | 29.95 | 31.24 | 30.01 | 26.71 | 28.27 | 28.17 | 32.19 | 30.26 |
 | 2000 | 57.62 | 56.63 | 60.91 | 111.01 | 120.55 | 16226 | 56.82 | 58.8 | 56.58 | 53.36 | 55.75 | 54.03 | 55.05 | 55.73 |
 
-### `foundry gates report` vs metrics log size (ms)
+### `emberdoor gates report` vs metrics log size (ms)
 
 | log | lines | exit | p50 | p95 | p99 | max |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -199,15 +199,15 @@ rows time the discovery path only. §3b times them again with real inputs.
 
 `evals/perf/bench-cli-extra.mjs` runs `models audit` with `--agents` pointed at every plugin's
 `agents/` directory (13 directories, 81 agents). It runs `packs` against the `pack.v2` fixtures in
-`foundry-core/test/fixtures/packs`, because no shipped pack declares `checks[]` today
+`emberdoor-core/test/fixtures/packs`, because no shipped pack declares `checks[]` today
 (`grep -rl '"checks"' plugins` matches only fixtures and the schema).
 
 | command | exit | p50 | p95 | p99 | max | first output |
 | --- | --- | --- | --- | --- | --- | --- |
-| `foundry models audit --agents x13` | 0 | 36.35 | 38.55 | 47.53 | 47.53 | Model audit: 81 agent(s); registry checked 2026-11-30, expires 2027-02-28 / scal |
-| `foundry packs list (fixtures)` | 0 | 27.8 | 31.08 | 33.57 | 33.57 | jurisdiction/fx-na pack.v2 1 controls fx-legal / standard/fx-std pack.v2 2 contr |
-| `foundry packs check standard/fx-std (fixtures)` | 1 | 49.74 | 52.7 | 53.86 | 53.86 | [ / { |
-| `foundry packs check tax/it (fixtures)` | 2 | 28.51 | 31.34 | 34.2 | 34.2 | [ / { |
+| `emberdoor models audit --agents x13` | 0 | 36.35 | 38.55 | 47.53 | 47.53 | Model audit: 81 agent(s); registry checked 2026-11-30, expires 2027-02-28 / scal |
+| `emberdoor packs list (fixtures)` | 0 | 27.8 | 31.08 | 33.57 | 33.57 | jurisdiction/fx-na pack.v2 1 controls fx-legal / standard/fx-std pack.v2 2 contr |
+| `emberdoor packs check standard/fx-std (fixtures)` | 1 | 49.74 | 52.7 | 53.86 | 53.86 | [ / { |
+| `emberdoor packs check tax/it (fixtures)` | 2 | 28.51 | 31.34 | 34.2 | 34.2 | [ / { |
 
 `packs check standard/fx-std` exits 1 because the fixture's checks find gaps, so that run did the
 real work: 49.7 ms p50. `tax/it` exits 2 by fixture design.
@@ -223,8 +223,8 @@ on compact, so this is not a per-tool-call cost.
 
 ## 4. MCP server
 
-Workload: `node plugins/foundry-core/mcp/server.mjs` with newline-delimited JSON-RPC over stdio,
-framed as `test/mcp.test.mjs` frames it, and `FOUNDRY_PROJECT_DIR` pointing at a throwaway
+Workload: `node plugins/emberdoor-core/mcp/server.mjs` with newline-delimited JSON-RPC over stdio,
+framed as `test/mcp.test.mjs` frames it, and `EMBERDOOR_PROJECT_DIR` pointing at a throwaway
 project with 19 facts and one runbook. Start-up was measured over 30 fresh processes. The first
 call on each fresh server is reported apart from steady state. Steady state is one warm server
 with sequential calls (one in flight, closed model) after a discarded warm-up call. Each reply
@@ -266,28 +266,28 @@ Source for the chain model in §2: the Claude Code hooks reference
 (code.claude.com/docs/en/hooks, read 2026-12-08) says "When an event fires, its matching hooks run
 in parallel."
 
-## 7. Context cost: is the `foundry tokens` surface estimate right?
+## 7. Context cost: is the `emberdoor tokens` surface estimate right?
 
 `evals/perf/check-token-surface.mjs` parsed the YAML frontmatter of all 165 agent and skill files
 (81 agents and 84 skills across 13 plugins) with its own parser, including block scalars and
 multi-line continuations. It compared each full `description` with what
-`foundry tokens` reads (`/^description:\s*(.+)$/m`, `bin/foundry.mjs:442`). It also ran
-`foundry tokens` in a throwaway project with `HOME` set to that project, so no settings file
+`emberdoor tokens` reads (`/^description:\s*(.+)$/m`, `bin/emberdoor.mjs:442`). It also ran
+`emberdoor tokens` in a throwaway project with `HOME` set to that project, so no settings file
 enabled a plugin and the CLI printed its "upper bound" mode.
 
 | Figure | Value |
 |---|---|
 | Description characters, my own parse (all plugins) | 82,392 |
-| Description characters, Foundry's regex | 82,392 (0 files undercounted) |
+| Description characters, Emberdoor's regex | 82,392 (0 files undercounted) |
 | Σ ceil(chars / 4), computed independently | 20,663 |
-| `foundry tokens` "plugin surface (upper bound)" | ~20,663 tokens, exit 0 |
-| Largest plugins by description characters | foundry-dev 15,933 · foundry-pmo 10,566 · foundry-growth 9,935 |
+| `emberdoor tokens` "plugin surface (upper bound)" | ~20,663 tokens, exit 0 |
+| Largest plugins by description characters | emberdoor-dev 15,933 · emberdoor-pmo 10,566 · emberdoor-growth 9,935 |
 
 **Verdict.** The character count is exact today because every description is a single line. The
 figure is still an estimate of the wrong quantity, for three reasons:
 
 1. **Characters ÷ 4 is unverified.** No tokenizer and no model call were used, so this benchmark
-   cannot confirm the token count. Only `foundry usage ingest` of measured usage can (M88).
+   cannot confirm the token count. Only `emberdoor usage ingest` of measured usage can (M88).
 2. **The regex silently undercounts a folded description.** A `description: >` block scalar would
    be counted as 1 character. Nothing in `validate-assets.mjs` forbids block scalars: it checks only
    presence, a 40-character minimum and the when-to-use clause (lines 329–391). This is defect D4,
@@ -295,11 +295,11 @@ figure is still an estimate of the wrong quantity, for three reasons:
 3. **What the harness loads is not what the files contain.** The listing also carries the
    `plugin:name` prefix of each entry, which the estimate omits. The harness may also drop
    descriptions. In the session that ran this benchmark, the injected skill listing showed
-   descriptions for `foundry-core`, `foundry-dev` and `foundry-research` skills, but **names only**
-   for the `foundry-quality`, `foundry-ops`, `foundry-pmo`, `foundry-economics`,
-   `foundry-legal`, `foundry-oss`, `foundry-ai`, `foundry-data` and `foundry-growth` skills, and for `foundry-dev:write-migration`. So
+   descriptions for `emberdoor-core`, `emberdoor-dev` and `emberdoor-research` skills, but **names only**
+   for the `emberdoor-quality`, `emberdoor-ops`, `emberdoor-pmo`, `emberdoor-economics`,
+   `emberdoor-legal`, `emberdoor-oss`, `emberdoor-ai`, `emberdoor-data` and `emberdoor-growth` skills, and for `emberdoor-dev:write-migration`. So
    the real eager cost of the full set is **lower** than 20,663, and those skills are routed by
-   name alone. That is a routing-quality cost that no Foundry figure shows. This was observed once,
+   name alone. That is a routing-quality cost that no Emberdoor figure shows. This was observed once,
    on Claude Code's own listing. The truncation rule was not read from documentation.
 
 ## 6. Repository gates
@@ -308,24 +308,24 @@ First run: build `5f85508`, with the `evals/perf/` scripts present, so the new f
 
 | Gate | Runs | Result | Wall time |
 |---|---|---|---|
-| `node scripts/validate-assets.mjs` | 3 | exit 0 each time, "No errors. 1 warning" (`foundry-legal/packs/eu.json` appliesWhen vocabulary) | 0.24 s cold, then 0.16 s and 0.15 s |
+| `node scripts/validate-assets.mjs` | 3 | exit 0 each time, "No errors. 1 warning" (`emberdoor-legal/packs/eu.json` appliesWhen vocabulary) | 0.24 s cold, then 0.16 s and 0.15 s |
 | `node --test 'plugins/*/test/*.test.mjs'` | 1 | exit 0, 2,264 tests in 312 suites, 2,264 pass, 0 fail, 0 skipped | 15.53 s (runner `duration_ms` 15,517.6) |
 | HEAD: `validate-assets.mjs` | 1 | exit 0, "No errors. 1 warning" (same warning) | 0.22 s |
 | HEAD: `node --test 'plugins/*/test/*.test.mjs'` | 1 | exit 0, 2,264 tests, 2,264 pass, 0 fail | 15.43 s |
 | `(cd site && npm run build)` | 0 | **not run**: `site/node_modules` is absent in this worktree, and nothing under `site/` changed (`git diff --stat 8faf139..HEAD -- site` is empty) | — |
 
-No `AKIA…` credential pattern appears in `evals/` or `docs/research/`. The results store hook stderr, so this was checked. No file in the main checkout's `.foundry/` contains the benchmark session id `bench-session-0001`. `action-ledger` did real work in the hook run: 602 rows in the throwaway project's `.foundry/audit/actions.jsonl` (outward `git push`, MCP and failure rows).
+No `AKIA…` credential pattern appears in `evals/` or `docs/research/`. The results store hook stderr, so this was checked. No file in the main checkout's `.emberdoor/` contains the benchmark session id `bench-session-0001`. `action-ledger` did real work in the hook run: 602 rows in the throwaway project's `.emberdoor/audit/actions.jsonl` (outward `git push`, MCP and failure rows).
 
-## Where Foundry is lacking in producing measurements
+## Where Emberdoor is lacking in producing measurements
 
 Each gap below was checked against the code on `bench/perf-2026-12-08` before it was written down.
 
 | # | Gap | Evidence (command and result) |
 |---|---|---|
-| G1 | No hook records its own duration. Hooks run on every tool call, yet nothing measures them in the field. | `grep -rn "duration_ms\|durationMs\|performance.now\|hrtime" plugins/*/hooks plugins/foundry-core/lib plugins/foundry-core/bin plugins/foundry-core/mcp` matches only `lib/checks.mjs:260` (pack checks) and `lib/model-routing.mjs:103`. The metric kinds written by `recordMetric` are `gate_blocked`, `gate_escalated`, `gate_override_used`, `contract_valid`, `contract_violation`, `blackboard_write`, `memory_search`, `memory_write`, `strike_trace` and `subagent_return`. None carries a duration. |
-| G2 | No benchmark command. A user or reviewer cannot ask Foundry "what do you cost me per tool call?" | `foundry --help` lists no `bench`, `perf` or timing subcommand. `doctor` checks integrity but prints no latency. |
+| G1 | No hook records its own duration. Hooks run on every tool call, yet nothing measures them in the field. | `grep -rn "duration_ms\|durationMs\|performance.now\|hrtime" plugins/*/hooks plugins/emberdoor-core/lib plugins/emberdoor-core/bin plugins/emberdoor-core/mcp` matches only `lib/checks.mjs:260` (pack checks) and `lib/model-routing.mjs:103`. The metric kinds written by `recordMetric` are `gate_blocked`, `gate_escalated`, `gate_override_used`, `contract_valid`, `contract_violation`, `blackboard_write`, `memory_search`, `memory_write`, `strike_trace` and `subagent_return`. None carries a duration. |
+| G2 | No benchmark command. A user or reviewer cannot ask Emberdoor "what do you cost me per tool call?" | `emberdoor --help` lists no `bench`, `perf` or timing subcommand. `doctor` checks integrity but prints no latency. |
 | G3 | No performance regression gate in CI. | `.github/workflows/validate.yml` runs `scripts/quickstart-timing.mjs --runs 3`. That script prints a table, and its test asserts only `0 < seconds < 60` per step. No job compares hook or CLI latency with a stored baseline, and no result is retained by commit SHA. |
-| G4 | Token figures are estimates. | `foundry tokens` labels every surface figure `[estimated]` (`Math.ceil(chars / 4)`, `lib/foundry.mjs:409`). Measured figures exist only after `foundry usage ingest`. The estimate counts description text only and cannot see what the harness actually loads (see §7). |
+| G4 | Token figures are estimates. | `emberdoor tokens` labels every surface figure `[estimated]` (`Math.ceil(chars / 4)`, `lib/emberdoor.mjs:409`). Measured figures exist only after `emberdoor usage ingest`. The estimate counts description text only and cannot see what the harness actually loads (see §7). |
 | G5 | The MCP server reports no timing. | `mcp/server.mjs` records `memory_search`, `memory_write` and `blackboard_write` events with no duration, and `token_report` returns estimates. |
 | G6 | No stated latency budget for hooks or the CLI outside M66. | ROADMAP M66 has the only hook-latency criterion: "p95 wall time per hook invocation … reported by `doctor` … ≤ 100 ms on Windows". M66 is opt-in, in Phase 2, and "outside every kernel gate". No Phase 1 or Track V milestone budgets hook latency. |
 | G7 | Benchmarks cover macOS only. | This run used one Apple M6 machine. M04's matrix (3 OS × 3 Node lines) exists in CI, but nothing measures hook latency on its legs. Windows process spawn is the risk M66 names. |
@@ -337,10 +337,10 @@ budget impact at today's 19 facts and grow linearly with the size of the project
 
 | ID | Defect | Evidence (this run) | Attribution | Severity |
 |---|---|---|---|---|
-| D1 | `writeFact`, behind `memory_write`, is O(n) per call, so building a memory is O(n²) | 0.49 → 5.07 → 56.6 ms p50 per call at 19, 200 and 2,000 facts. Seeding 2,000 facts took 57.6 s | `lib/foundry.mjs` `writeFactLocked` calls `activeFacts(root)`, a full read and parse, and then `nextFactId(root)`, which calls `listFacts` and reads and parses everything again. That is two full scans per write (code reading; not CPU-profiled) | low today, medium at about 1k facts |
+| D1 | `writeFact`, behind `memory_write`, is O(n) per call, so building a memory is O(n²) | 0.49 → 5.07 → 56.6 ms p50 per call at 19, 200 and 2,000 facts. Seeding 2,000 facts took 57.6 s | `lib/emberdoor.mjs` `writeFactLocked` calls `activeFacts(root)`, a full read and parse, and then `nextFactId(root)`, which calls `listFacts` and reads and parses everything again. That is two full scans per write (code reading; not CPU-profiled) | low today, medium at about 1k facts |
 | D2 | A `memory_search` that matches nothing scans every fact twice | MCP, 2,000 facts: hit 25.0 ms p50, no hit 46.1 ms p50 | `mcp/server.mjs:164` calls `activeFacts(ROOT)` again only for the count in the message. That is about 46% of no-hit time | low |
 | D3 | The `prompt-context` hook, which runs on **every** user prompt, is O(n) in facts, with no cache or inverted index | 23.5 → 26.7 → 53.4 ms p50 at 19, 200 and 2,000 facts, irrelevant prompt 54.0 ms. Unmeasured linear extrapolation: about 100 ms at about 5k facts | `hooks/prompt-context.mjs` → `searchFacts` → `activeFacts`, which reads every fact file per prompt | low today, medium past 2k facts |
-| D4 | The plugin-surface estimate reads only the first line of `description:` | 0 undercounted files today, but a `description: >` block scalar would count as 1 character, and `validate-assets` does not forbid it | `bin/foundry.mjs:442` regex `/^description:\s*(.+)$/m` | low (latent) |
+| D4 | The plugin-surface estimate reads only the first line of `description:` | 0 undercounted files today, but a `description: >` block scalar would count as 1 character, and `validate-assets` does not forbid it | `bin/emberdoor.mjs:442` regex `/^description:\s*(.+)$/m` | low (latent) |
 | D5 | `guard-bash` cost grows with command length | p50 over the floor: 5.9 ms for `ls -la`, 17.2 ms for a 95 KB, 2,000-line command | Per-segment tokenise and regex passes in `hooks/guard-bash.mjs`, plus the PowerShell twins. Only two sizes were measured, so the growth curve is not established | info |
 | D6 | `stop-verify` reads the whole transcript to keep its last 400 lines | 20 MB transcript: 26.1 ms p50, against 21.8 ms for 50 lines. Memory use is O(file size) | `hooks/stop-verify.mjs:45` `readFileSync(...).split('\n').slice(-400)` | info |
 
@@ -353,16 +353,16 @@ opt-in, sits in Phase 2 and is "outside every kernel gate", so the kernel would 
 hook budget.
 
 **REQ-BENCH-P-001 · Hooks time themselves.** Every hook in every `hooks.json` appends a
-`hook_timing` metric event `{ hook, event, duration_ms, decision }`, measured in process from `performance.timeOrigin` to the decision. This is **in-process time**: it cannot see the spawn and Node start-up (the 17–19 ms floor, about 75% of each hook here), so the REQ-BENCH-P-003 budget is judged on spawn-to-exit from `foundry bench`, never on this event. The allowlist stays counts and ids only, and nothing is
+`hook_timing` metric event `{ hook, event, duration_ms, decision }`, measured in process from `performance.timeOrigin` to the decision. This is **in-process time**: it cannot see the spawn and Node start-up (the 17–19 ms floor, about 75% of each hook here), so the REQ-BENCH-P-003 budget is judged on spawn-to-exit from `emberdoor bench`, never on this event. The allowlist stays counts and ids only, and nothing is
 transmitted.
-- *Given* a project after `foundry init`, *when* `guard-bash.mjs` runs once on `{"tool_input":{"command":"ls"}}`,
-  *then* `grep -c '"kind":"hook_timing"' .foundry/metrics/events.jsonl` prints `1` and the event has a numeric `duration_ms`.
-- *Given* 50 such events per hook, *when* `foundry doctor --json` runs, *then* it prints p50 and p95 per hook and exits 0.
+- *Given* a project after `emberdoor init`, *when* `guard-bash.mjs` runs once on `{"tool_input":{"command":"ls"}}`,
+  *then* `grep -c '"kind":"hook_timing"' .emberdoor/metrics/events.jsonl` prints `1` and the event has a numeric `duration_ms`.
+- *Given* 50 such events per hook, *when* `emberdoor doctor --json` runs, *then* it prints p50 and p95 per hook and exits 0.
 - Home: new M92, with M66 reusing it (M66: "p95 wall time per hook … reported by `doctor`").
 
 **REQ-BENCH-P-002 · A benchmark command.** Promote `evals/perf/bench-hooks.mjs` to
-`foundry bench hooks [--n N] [--json]`, run in a temporary `foundry init` project.
-- *Given* any checkout, *when* `foundry bench hooks --n 20 --json` runs, *then* it exits 0. The
+`emberdoor bench hooks [--n N] [--json]`, run in a temporary `emberdoor init` project.
+- *Given* any checkout, *when* `emberdoor bench hooks --n 20 --json` runs, *then* it exits 0. The
   JSON has p50, p95, p99 and max for every registration in every enabled `hooks.json`, plus the
   Node floor, and it exits 1 if a registration has no case.
 - Home: new M92.
@@ -371,7 +371,7 @@ transmitted.
 spawn to exit, closed model, after warm-up. Per hook: p95 ≤ 100 ms on Windows and ≤ 60 ms on
 Linux and macOS. Per tool call, concurrent per event and summed across events, for the showcase
 set: p95 ≤ 150 ms on Windows. This run measured 51.5 ms p95 for a Write call on macOS.
-- *Given* the M04 matrix, *when* `foundry bench hooks --n 50 --budget` runs on each OS leg, *then*
+- *Given* the M04 matrix, *when* `emberdoor bench hooks --n 50 --budget` runs on each OS leg, *then*
   it exits 1 if any figure is over budget, and the workflow job fails.
 - Home: new M92 for the budget. The CI job runs beside `quickstart-timing.mjs` on the M85/M04 legs. This turns the M66 Windows
   threshold into a kernel gate.
@@ -379,9 +379,9 @@ set: p95 ≤ 150 ms on Windows. This run measured 51.5 ms p95 for a Write call o
 **REQ-BENCH-P-004 · Regression gate with history and a stated noise floor.** Results are stored
 as `evals/perf/results/<sha>.json`, or as a CI artefact retained by SHA. The nightly job on `main`
 compares with the median of the last 7 runs.
-- *Given* 7 stored runs, *when* `foundry bench compare --baseline median7` runs, *then* it exits 1
+- *Given* 7 stored runs, *when* `emberdoor bench compare --baseline median7` runs, *then* it exits 1
   on a p95 regression above 10% or a p99 regression above 15% for any hook.
-- *Given* 5 runs on one commit, *when* `foundry bench noise` runs, *then* it prints the p95 spread,
+- *Given* 5 runs on one commit, *when* `emberdoor bench noise` runs, *then* it prints the p95 spread,
   and the gate threshold is rejected if it is tighter than that spread.
 - Today, `quickstart-timing.mjs` runs in CI with only a `0 < s < 60` assertion and no history.
 - Home: new M92.
@@ -400,9 +400,9 @@ or keep an inverted term index next to `INDEX.md`, so that `prompt-context`, `me
 parses YAML descriptions completely, counts the `plugin:name` prefix, and reports per plugin
 which entries the harness listed **without** a description, taken from measured usage or a
 captured listing.
-- *Given* a fixture skill with `description: >` over three lines, *when* `foundry tokens --json`
+- *Given* a fixture skill with `description: >` over three lines, *when* `emberdoor tokens --json`
   runs, *then* the surface counts the full folded text (fixes D4).
-- *Given* an ingested session, *when* `foundry tokens --budget` runs, *then* the eager figure
+- *Given* an ingested session, *when* `emberdoor tokens --budget` runs, *then* the eager figure
   labelled `[measured]` is compared with the M88 budget (≤ 1,000 for core + dev + quality), and the
   command exits 1 when it is over.
 - Home: M88.
@@ -416,13 +416,13 @@ returns p50 and p95 per MCP tool (in-process time) from `hook_timing`-style even
 **REQ-BENCH-P-008 · Cold start is measured where it hurts.** Measure the first hook spawn after
 boot or after a plugin update on Windows, where antivirus scanning of `node.exe` children is the
 risk M66 names, and record it apart from warm figures.
-- *Given* the Windows M04 leg, *when* `foundry bench hooks --cold` runs in a fresh runner, *then*
+- *Given* the Windows M04 leg, *when* `emberdoor bench hooks --cold` runs in a fresh runner, *then*
   the JSON has a `cold` figure per hook, and the release notes quote it.
 - Home: M85, which already runs timed steps on three operating systems, with M66 reusing the figure.
 
 ## Runbook
 
-No benchmarking runbook exists (`.foundry/runbooks/` has `author-new-plugin`, `change-lateral-protocol` and `publish-release`). The reproduction block below is proposed as the seed of a `run-benchmarks` runbook. It is not created here because runbooks live in the main checkout's `.foundry/`, which this run must not touch.
+No benchmarking runbook exists (`.emberdoor/runbooks/` has `author-new-plugin`, `change-lateral-protocol` and `publish-release`). The reproduction block below is proposed as the seed of a `run-benchmarks` runbook. It is not created here because runbooks live in the main checkout's `.emberdoor/`, which this run must not touch.
 
 ## Raw data and reproduction
 
@@ -432,12 +432,12 @@ evals/perf/report.mjs` re-renders every table above from them. This run did not 
 any machine with:
 
 ```bash
-export FOUNDRY_BENCH_SCRATCH="$(mktemp -d)"
+export EMBERDOOR_BENCH_SCRATCH="$(mktemp -d)"
 node evals/perf/bench-hooks.mjs --n 200 --chain-n 100   # ~4 min
 node evals/perf/bench-cli.mjs --n 30                    # ~2 min (seeding 2,000 facts is ~1 min, D1)
 node evals/perf/bench-mcp.mjs --starts 30 --calls 500
 node evals/perf/bench-cli-extra.mjs --n 30
-git clone -q --no-hardlinks . "$FOUNDRY_BENCH_SCRATCH/gitproj" && node evals/perf/bench-session-git.mjs --repo "$FOUNDRY_BENCH_SCRATCH/gitproj"
+git clone -q --no-hardlinks . "$EMBERDOOR_BENCH_SCRATCH/gitproj" && node evals/perf/bench-session-git.mjs --repo "$EMBERDOOR_BENCH_SCRATCH/gitproj"
 node evals/perf/check-token-surface.mjs
 node evals/perf/report.mjs
 ```

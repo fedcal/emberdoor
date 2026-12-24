@@ -2,7 +2,7 @@
 # heavy.sh <command...>  run a heavy command (full test suite, site build) when a place is free,
 #                        in order of arrival. The exit code is the command's own.
 # heavy.sh --status      who holds a place and who waits.
-# Operator's guide: .foundry/runbooks/run-shell-commands.md
+# Operator's guide: .emberdoor/runbooks/run-shell-commands.md
 #
 # HEAVY_FIRST=1         go to the head of the line (release work only)
 # HEAVY_HOME            queue folder; default: one per repository under $TMPDIR or /tmp

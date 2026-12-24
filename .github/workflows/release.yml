@@ -1,6 +1,6 @@
 name: Release
 
-# Publishing to Foundry's own Claude Code marketplace is the push of `.claude-plugin/marketplace.json`
+# Publishing to Emberdoor's own Claude Code marketplace is the push of `.claude-plugin/marketplace.json`
 # to main: users read it from the default branch. This workflow makes the rest of a GitHub release a
 # checked, repeatable step instead of a list of commands someone remembers:
 #
@@ -136,7 +136,7 @@ jobs:
           test -s "$notes" || { echo "::error::CHANGELOG.md has no body under '## [$VERSION]'"; exit 1; }
           flags=(--verify-tag)
           [[ "$VERSION" == *-* ]] && flags+=(--prerelease)
-          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --title "Foundry $TAG" --notes-file "$notes" "${flags[@]}"
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --title "Emberdoor $TAG" --notes-file "$notes" "${flags[@]}"
 
   smoke-install:
     name: Smoke install of the tag in a clean Claude Code config
@@ -170,13 +170,13 @@ jobs:
           export HOME="$RUNNER_TEMP/home" CLAUDE_CONFIG_DIR="$RUNNER_TEMP/claude-config"
           mkdir -p "$HOME" "$CLAUDE_CONFIG_DIR"
           claude plugin marketplace add "${GITHUB_REPOSITORY}#${TAG}"
-          claude plugin install foundry-core@foundry
-          claude plugin install foundry-dev@foundry
+          claude plugin install emberdoor-core@emberdoor
+          claude plugin install emberdoor-dev@emberdoor
           claude plugin list --json > "$RUNNER_TEMP/plugins.json"
           node -e '
             const want = process.env.VERSION;
             const list = JSON.parse(require("fs").readFileSync(process.env.RUNNER_TEMP + "/plugins.json", "utf8"));
-            const bad = ["foundry-core@foundry", "foundry-dev@foundry"].filter((id) => list.find((p) => p.id === id)?.version !== want);
-            for (const id of ["foundry-core@foundry", "foundry-dev@foundry"]) console.log(id, list.find((p) => p.id === id)?.version ?? "not installed");
+            const bad = ["emberdoor-core@emberdoor", "emberdoor-dev@emberdoor"].filter((id) => list.find((p) => p.id === id)?.version !== want);
+            for (const id of ["emberdoor-core@emberdoor", "emberdoor-dev@emberdoor"]) console.log(id, list.find((p) => p.id === id)?.version ?? "not installed");
             if (bad.length) { console.error("not at " + want + ": " + bad.join(", ")); process.exit(1); }
           '

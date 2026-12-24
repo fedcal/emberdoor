@@ -1,12 +1,12 @@
 ---
 title: Parser condivisi
-description: "I parser della libreria standard in foundry-core/lib/parse condivisi dai controlli di dominio, la convenzione sui risultati e ciò che rifiutano di indovinare."
+description: "I parser della libreria standard in emberdoor-core/lib/parse condivisi dai controlli di dominio, la convenzione sui risultati e ciò che rifiutano di indovinare."
 sidebar:
   order: 7
 last_reviewed: "2026-12-08"
 ---
 
-`plugins/foundry-core/lib/parse/` contiene i parser che i controlli di dominio condividono. Ognuno è
+`plugins/emberdoor-core/lib/parse/` contiene i parser che i controlli di dominio condividono. Ognuno è
 scritto una sola volta, usa solo la libreria standard di Node ed è coperto da fixture per input
 CRLF, con BOM, vuoti e malformati. Si importa tutto da `lib/parse/index.mjs`.
 

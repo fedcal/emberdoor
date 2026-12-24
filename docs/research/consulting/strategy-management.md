@@ -1,4 +1,4 @@
-# Consulting services as Foundry requirements: strategy and management
+# Consulting services as Emberdoor requirements: strategy and management
 
 ## 1. Header
 
@@ -14,8 +14,8 @@
 | Verdicts | EXISTS **17** · PLANNED **24** · GAP **58** · OUT OF REACH **15** |
 | Requirements raised | 40, `REQ-CONS-STRAT-001` to `REQ-CONS-STRAT-040` (section 6) |
 | Departments designed | 11 (section 6.4), hosted by 6 existing or already planned plugins; one new plugin is proposed and left as a question (QS-03) |
-| Foundry baseline | branch `research/consulting-strategy` at `0c23f71`; `ROADMAP.md` of that commit (sections 2.2, 2.3, 3, 4.9 to 4.11, 6 and 9; milestones M15–M17, M23, M24, M27–M33, M59, M61, M72, M76, M78, M79 and M106 in full; of M25 only the line that places REQ-K410B-021; M26, M71, M73–M75, M77, M80 and M81 not read); `AUTHORING.md`; the `author-new-plugin` runbook |
-| Author role | `requirements-analyst` (foundry-pmo), following the `write-requirements` skill |
+| Emberdoor baseline | branch `research/consulting-strategy` at `0c23f71`; `ROADMAP.md` of that commit (sections 2.2, 2.3, 3, 4.9 to 4.11, 6 and 9; milestones M15–M17, M23, M24, M27–M33, M59, M61, M72, M76, M78, M79 and M106 in full; of M25 only the line that places REQ-K410B-021; M26, M71, M73–M75, M77, M80 and M81 not read); `AUTHORING.md`; the `author-new-plugin` runbook |
+| Author role | `requirements-analyst` (emberdoor-pmo), following the `write-requirements` skill |
 | Status | proposed, not decided |
 
 **What this document is.** One research and requirements document. It does not write
@@ -618,7 +618,7 @@ outcomes" [S-sand-vrms]; a "proprietary risk dialogue to remove roadblocks" [S-b
 practices (partner review, independence and conflict checks, document retention): not stated in
 retrieved sources. The MCA "Consulting Excellence" page was retrieved but its principles were not
 extracted [S-mca]; the ICMCI page returned 404 [S-cmc]. Section 6 therefore derives its controls
-from Foundry's own rules, and says so, instead of attributing a review practice to a firm.
+from Emberdoor's own rules, and says so, instead of attributing a review practice to a firm.
 
 **Reference frameworks retrieved for structure** (each read at abstract or landing-page level
 only): APQC Process Classification Framework [S-apqc]; GHG Protocol Corporate Standard, which
@@ -631,23 +631,23 @@ retrieved.
 
 ---
 
-## 5. Mapping to Foundry
+## 5. Mapping to Emberdoor
 
-### 5.1 What Foundry holds today for this slice
+### 5.1 What Emberdoor holds today for this slice
 
 Read from the tree at `0c23f71`:
 
 | Plugin | Assets that touch this slice |
 |---|---|
-| `foundry-business` | agents `decision-steward`, `evidence-grader`, `fleet-architect`; skills `review-decisions`, `grade-evidence`, `design-role-fleet`, `audit-agent-fleet`; checks `scripts/review-due.mjs`, `scripts/fleet-lint.mjs`; hook `action-ledger.mjs` |
-| `foundry-pmo` | ten agents (among them `roadmap-planner`, `risk-manager`, `delivery-reporter`, `flow-analyst`, `requirements-analyst`); twelve skills (`roadmap`, `risk-review`, `status-report`, `forecast-delivery`, `write-requirements` and others) |
-| `foundry-economics` | `business-case-analyst`, `cost-engineer`, `finops-analyst`, `funding-analyst`; `business-plan`, `tco-model`, `budget-tracking`, `estimate-project` |
-| `foundry-growth` | `positioning-strategist`, `launch-strategist`, `collaborator-scout`, `fundraising-strategist`; hook `guard-claims.mjs` |
-| `foundry-research` | `domain-researcher`, `evidence-verifier`, `tech-scout`; `research-domain`, `evaluate-technology` |
+| `emberdoor-business` | agents `decision-steward`, `evidence-grader`, `fleet-architect`; skills `review-decisions`, `grade-evidence`, `design-role-fleet`, `audit-agent-fleet`; checks `scripts/review-due.mjs`, `scripts/fleet-lint.mjs`; hook `action-ledger.mjs` |
+| `emberdoor-pmo` | ten agents (among them `roadmap-planner`, `risk-manager`, `delivery-reporter`, `flow-analyst`, `requirements-analyst`); twelve skills (`roadmap`, `risk-review`, `status-report`, `forecast-delivery`, `write-requirements` and others) |
+| `emberdoor-economics` | `business-case-analyst`, `cost-engineer`, `finops-analyst`, `funding-analyst`; `business-plan`, `tco-model`, `budget-tracking`, `estimate-project` |
+| `emberdoor-growth` | `positioning-strategist`, `launch-strategist`, `collaborator-scout`, `fundraising-strategist`; hook `guard-claims.mjs` |
+| `emberdoor-research` | `domain-researcher`, `evidence-verifier`, `tech-scout`; `research-domain`, `evaluate-technology` |
 
 Planned and read: M24 (sales, with pricing through REQ-K410B-010), M27
-(support), M28 (`foundry-people`), M29 (`foundry-procurement`), M30 (contracts), M31 (product),
-M32 (strategy and OKRs in `foundry-business`), M33 (business operations, home decided there), M61
+(support), M28 (`emberdoor-people`), M29 (`emberdoor-procurement`), M30 (contracts), M31 (product),
+M32 (strategy and OKRs in `emberdoor-business`), M33 (business operations, home decided there), M61
 (ESG and integrity packs), M76, M78 and M79 (flows F22–F41), M106 (organisation profile and metric
 registry). Of M25 only the line placing the competitor register (REQ-K410B-021) was read.
 
@@ -657,69 +657,69 @@ registry). Of M25 only the line placing the competitor register (REQ-K410B-021) 
 |---|---|---|---|---|---|
 | SM-001 | STR | Corporate (enterprise) strategy | **GAP** | REQ-CONS-STRAT-021 | decision-steward makes a decision reviewable but no asset frames the options |
 | SM-002 | STR | Business-unit (single project or product) strategy | **GAP** | REQ-CONS-STRAT-021 | same case type, scoped to one project |
-| SM-003 | STR | Growth strategy | **GAP** | REQ-CONS-STRAT-021 | the execution half exists in foundry-growth (position-project, plan-launch, build-audience) |
+| SM-003 | STR | Growth strategy | **GAP** | REQ-CONS-STRAT-021 | the execution half exists in emberdoor-growth (position-project, plan-launch, build-audience) |
 | SM-004 | STR | Market entry and international expansion | **GAP** | REQ-CONS-STRAT-023 | ROADMAP section 6 row 2 covers the compliance consequences only (M15) |
 | SM-005 | STR | Scenario planning, foresight and geopolitical analysis | **GAP** | REQ-CONS-STRAT-024 | neighbours REQ-K410B-004 (pre-mortem and assumption register, M32) |
 | SM-006 | STR | Strategic planning cycle and goal deployment | **PLANNED** | M32 | okr-lint plus the objective cascade and cadence of REQ-K410B-007 |
 | SM-007 | STR | Innovation strategy and new business building | **GAP** | REQ-CONS-STRAT-025 | structure reference: ISO 56002  [S-iso-56002] |
 | SM-008 | STR | Business model reinvention | **GAP** | REQ-CONS-STRAT-021 | business-plan models the money, not the model choice |
 | SM-009 | STR | Competitive analysis | **PLANNED** | M25 | REQ-K410B-021 competitor evidence register (owner plugin open, Q79) |
-| SM-010 | STR | Regulatory strategy | **GAP** | REQ-CONS-STRAT-023 | regulatory burden is an input from foundry-legal; never a legal opinion |
+| SM-010 | STR | Regulatory strategy | **GAP** | REQ-CONS-STRAT-023 | regulatory burden is an input from emberdoor-legal; never a legal opinion |
 | SM-011 | STR | Tender management and bid strategy | **PLANNED** | M24 | REQ-K410B-011 tender answers bound to evidence |
-| SM-012 | STR | AI strategy (where AI creates value) | **GAP** | REQ-CONS-STRAT-021 | overlaps the technology slice; foundry-ai agent-architect decides whether an agent is warranted |
+| SM-012 | STR | AI strategy (where AI creates value) | **GAP** | REQ-CONS-STRAT-021 | overlaps the technology slice; emberdoor-ai agent-architect decides whether an agent is warranted |
 | SM-013 | STR | Family business strategy | **GAP** | REQ-CONS-STRAT-009 | recorded as outside personal-project scale |
-| SM-014 | STR | Value creation plan (investor-led) | **EXISTS** | `plugins/foundry-economics/skills/business-plan/SKILL.md` | P&L, cash flow, unit economics and the switching value; valuation itself is excluded by that skill |
+| SM-014 | STR | Value creation plan (investor-led) | **EXISTS** | `plugins/emberdoor-economics/skills/business-plan/SKILL.md` | P&L, cash flow, unit economics and the switching value; valuation itself is excluded by that skill |
 | SM-015 | TRF | Enterprise transformation programme | **GAP** | REQ-CONS-STRAT-027 | roadmap and plan.v1 exist; the benefit side does not |
 | SM-016 | TRF | Cost transformation and zero-based redesign | **GAP** | REQ-CONS-STRAT-029 | finops-analyst covers cloud waste; spend aggregation is REQ-K410B-033 (M29) |
 | SM-017 | TRF | Performance improvement and performance management system | **PLANNED** | M32 | OKR lint and cadence; metric registry in M106 |
 | SM-018 | TRF | Turnaround, restructuring and interim management | **OUT OF REACH** | - | an interim manager holds an office in a company and restructuring is insolvency-adjacent professional advice; an agent can hold neither role |
 | SM-019 | TRF | AI value realisation | **GAP** | REQ-CONS-STRAT-027 | cost side exists (ai-spend-report); the benefit side is the register |
-| SM-020 | TRF | Agile enterprise and ways of working | **EXISTS** | `plugins/foundry-pmo/agents/scrum-facilitator.md` | with run-sprint and run-retrospective |
-| SM-021 | ORG | Organisation design and target operating model | **EXISTS** | `plugins/foundry-business/skills/design-role-fleet/SKILL.md` | for the organisation a personal project has: one person, collaborators and an agent fleet |
+| SM-020 | TRF | Agile enterprise and ways of working | **EXISTS** | `plugins/emberdoor-pmo/agents/scrum-facilitator.md` | with run-sprint and run-retrospective |
+| SM-021 | ORG | Organisation design and target operating model | **EXISTS** | `plugins/emberdoor-business/skills/design-role-fleet/SKILL.md` | for the organisation a personal project has: one person, collaborators and an agent fleet |
 | SM-022 | ORG | Governance and decision rights | **GAP** | REQ-CONS-STRAT-030 | decision-steward reviews decisions; nothing records who may take which |
 | SM-023 | ORG | Capability, role and job architecture | **GAP** | REQ-CONS-STRAT-031 | agent roles exist (fleet-lint); the human skills side does not |
-| SM-024 | ORG | Organisational effectiveness diagnostic | **EXISTS** | `plugins/foundry-business/skills/audit-agent-fleet/SKILL.md` | measured drift of the agent organisation; flow-analyst measures the delivery system |
+| SM-024 | ORG | Organisational effectiveness diagnostic | **EXISTS** | `plugins/emberdoor-business/skills/audit-agent-fleet/SKILL.md` | measured drift of the agent organisation; flow-analyst measures the delivery system |
 | SM-025 | ORG | Leadership team effectiveness, board and CEO services | **OUT OF REACH** | - | facilitating a group of people and advising a board need presence in the room; the written half is REQ-K410B-003 (M32) |
 | SM-026 | ORG | Shared services, global business services and capability centres | **GAP** | REQ-CONS-STRAT-009 | recorded as outside personal-project scale |
-| SM-027 | PPL | HR strategy and HR function transformation | **PLANNED** | M28 | foundry-people is the department's home |
+| SM-027 | PPL | HR strategy and HR function transformation | **PLANNED** | M28 | emberdoor-people is the department's home |
 | SM-028 | PPL | Strategic workforce planning | **GAP** | REQ-CONS-STRAT-031 | roadmap-planner sequences by capacity but keeps no skills record |
 | SM-029 | PPL | Talent strategy and skills-based talent practices | **GAP** | REQ-CONS-STRAT-031 | same register |
-| SM-030 | PPL | Talent acquisition, executive search and recruitment outsourcing | **EXISTS** | `plugins/foundry-growth/skills/find-collaborators/SKILL.md` | finding a co-founder, co-maintainer or contractor; running a search firm is not in reach |
+| SM-030 | PPL | Talent acquisition, executive search and recruitment outsourcing | **EXISTS** | `plugins/emberdoor-growth/skills/find-collaborators/SKILL.md` | finding a co-founder, co-maintainer or contractor; running a search firm is not in reach |
 | SM-031 | PPL | Leadership assessment and succession planning | **OUT OF REACH** | - | assessing a person needs validated instruments, consent and employment-law review (M28 flags candidate ranking as high-risk); succession appears only as a bus-factor risk.v1 |
 | SM-032 | PPL | Leadership development and executive coaching | **GAP** | REQ-CONS-STRAT-009 | recorded as outside personal-project scale |
 | SM-033 | PPL | Learning and capability building | **GAP** | REQ-CONS-STRAT-032 | a learning plan bound to the skills register |
-| SM-034 | PPL | Culture change | **OUT OF REACH** | - | nothing in a repository observes a workforce's culture; the community analogue is foundry-oss community-manager |
-| SM-035 | PPL | Behaviour change | **OUT OF REACH** | - | for people; for agents it is what Foundry's hooks already do |
+| SM-034 | PPL | Culture change | **OUT OF REACH** | - | nothing in a repository observes a workforce's culture; the community analogue is emberdoor-oss community-manager |
+| SM-035 | PPL | Behaviour change | **OUT OF REACH** | - | for people; for agents it is what Emberdoor's hooks already do |
 | SM-036 | PPL | Change management | **PLANNED** | M33 | REQ-K410B-024 change-communication consistency, on top of change-impact.v1 (M15) |
-| SM-037 | PPL | Employee experience, engagement and listening | **GAP** | REQ-CONS-STRAT-009 | recorded as outside personal-project scale; contributor experience is foundry-oss community-manager |
+| SM-037 | PPL | Employee experience, engagement and listening | **GAP** | REQ-CONS-STRAT-009 | recorded as outside personal-project scale; contributor experience is emberdoor-oss community-manager |
 | SM-038 | PPL | Employee communication | **PLANNED** | M33 | REQ-K410B-024 |
 | SM-039 | PPL | Total rewards strategy | **PLANNED** | M28 | REQ-K410B-032 pay band register |
 | SM-040 | PPL | Executive compensation | **OUT OF REACH** | - | rests on licensed market data and on advice to a remuneration committee |
 | SM-041 | PPL | Sales compensation | **GAP** | REQ-CONS-STRAT-009 | recorded as outside personal-project scale |
 | SM-042 | PPL | Pay equity and pay transparency | **PLANNED** | M28 | the job-ad pay information check; the statistical analysis and the legal conclusion stay with professionals |
-| SM-043 | PPL | Compensation and benefits benchmarking data | **OUT OF REACH** | - | the data is a licensed survey product; Foundry ships no figure without a dated source |
+| SM-043 | PPL | Compensation and benefits benchmarking data | **OUT OF REACH** | - | the data is a licensed survey product; Emberdoor ships no figure without a dated source |
 | SM-044 | PPL | Workforce analytics and human capital reporting | **PLANNED** | M78 | flow F32; ISO 30414 stays a reporting pointer  [S-iso-30414]; per-person monitoring is refused by existing skills |
 | SM-045 | PPL | Diversity and inclusion strategy | **GAP** | REQ-CONS-STRAT-009 | recorded as outside personal-project scale |
 | SM-046 | PPL | Career transition and outplacement | **GAP** | REQ-CONS-STRAT-009 | recorded as outside personal-project scale |
-| SM-047 | PPL | Work design and the split of work between people and AI | **EXISTS** | `plugins/foundry-business/agents/fleet-architect.md` | each role derived from work that exists; foundry-ai agent-architect decides agent versus code |
+| SM-047 | PPL | Work design and the split of work between people and AI | **EXISTS** | `plugins/emberdoor-business/agents/fleet-architect.md` | each role derived from work that exists; emberdoor-ai agent-architect decides agent versus code |
 | SM-048 | OPS | Operational excellence and continuous improvement | **PLANNED** | M33 | process and SOP register; runbooks are the SOPs |
 | SM-049 | OPS | Process diagnostic, redesign and automation | **GAP** | REQ-CONS-STRAT-033 | structure reference: APQC Process Classification Framework  [S-apqc] |
 | SM-050 | OPS | Manufacturing excellence and production footprint | **OUT OF REACH** | - | a plant floor is not observable from a repository; hardware projects belong to the industry-verticals slice |
 | SM-051 | OPS | Service operations | **PLANNED** | M27 | SLA clock and the queue staffing model of REQ-K410B-013 |
 | SM-052 | OPS | Maintenance, reliability and asset management | **OUT OF REACH** | - | physical assets; the software analogue (dependency and certificate upkeep) is supply-chain-guardian and M44 |
 | SM-053 | OPS | Capital projects excellence | **OUT OF REACH** | - | construction sites, contractors and engineering sign-off |
-| SM-054 | OPS | Product development and R&D excellence | **EXISTS** | `plugins/foundry-pmo/skills/write-requirements/SKILL.md` | with the foundry-dev and foundry-quality disciplines; M31 adds the product links |
+| SM-054 | OPS | Product development and R&D excellence | **EXISTS** | `plugins/emberdoor-pmo/skills/write-requirements/SKILL.md` | with the emberdoor-dev and emberdoor-quality disciplines; M31 adds the product links |
 | SM-055 | SCP | Supply chain strategy and network design | **GAP** | REQ-CONS-STRAT-009 | recorded as outside personal-project scale; a hardware bill of materials belongs to the industry-verticals slice |
 | SM-056 | SCP | Supply chain planning (demand, supply, inventory) | **GAP** | REQ-CONS-STRAT-009 | recorded as outside personal-project scale |
 | SM-057 | SCP | Logistics, distribution and fulfilment | **GAP** | REQ-CONS-STRAT-009 | recorded as outside personal-project scale |
-| SM-058 | SCP | Procurement function and operating model | **PLANNED** | M29 | foundry-procurement |
+| SM-058 | SCP | Procurement function and operating model | **PLANNED** | M29 | emberdoor-procurement |
 | SM-059 | SCP | Strategic sourcing and category management | **GAP** | REQ-CONS-STRAT-034 | evaluate-technology fixes weights before scoring for technology only |
 | SM-060 | SCP | Spend analysis and procurement diagnostics | **PLANNED** | M29 | REQ-K410B-033 spend aggregation |
 | SM-061 | SCP | Supplier relationship and performance management | **PLANNED** | M29 | REQ-K410B-033 vendor scorecards |
 | SM-062 | SCP | Contract analysis and procurement governance | **PLANNED** | M30 | contract register with the notice sweep; M29 renewal sweep |
-| SM-063 | SCP | Supply risk and resilience | **EXISTS** | `plugins/foundry-pmo/agents/risk-manager.md` | risk.v1 has a `vendor` category; software supply chain is supply-chain-guardian |
+| SM-063 | SCP | Supply risk and resilience | **EXISTS** | `plugins/emberdoor-pmo/agents/risk-manager.md` | risk.v1 has a `vendor` category; software supply chain is supply-chain-guardian |
 | SM-064 | SCP | Sustainable supply chain and procurement | **PLANNED** | M76 | flow F25; ISO 20400 is a guidance pointer in M29 (its ISO page returned 403 today) |
-| SM-065 | PMO | Programme and project management office | **EXISTS** | `plugins/foundry-pmo/skills/status-report/SKILL.md` | with roadmap, risk-review, groom-backlog and forecast-delivery |
+| SM-065 | PMO | Programme and project management office | **EXISTS** | `plugins/emberdoor-pmo/skills/status-report/SKILL.md` | with roadmap, risk-review, groom-backlog and forecast-delivery |
 | SM-066 | PMO | Transformation or value realisation office with benefit tracking | **GAP** | REQ-CONS-STRAT-027 | decision-steward measures a decision; no asset ties a milestone to a benefit |
 | SM-067 | PMO | Delivery and impact assurance of a programme in flight | **GAP** | REQ-CONS-STRAT-028 | delivery-reporter reports; nobody independent re-derives the status |
 | SM-068 | PMO | Outcome-linked commercial and delivery models | **GAP** | REQ-CONS-STRAT-009 | recorded as outside personal-project scale; contract terms are a boundary item |
@@ -733,25 +733,25 @@ registry). Of M25 only the line placing the competitor register (REQ-K410B-021) 
 | SM-076 | SUS | Carbon accounting and footprint measurement | **GAP** | REQ-CONS-STRAT-036 | same inventory check |
 | SM-077 | SUS | Carbon credits and offsets | **GAP** | REQ-CONS-STRAT-009 | recorded as outside personal-project scale |
 | SM-078 | SUS | Nature and biodiversity | **GAP** | REQ-CONS-STRAT-009 | recorded as outside personal-project scale |
-| SM-079 | SUS | Sustainability-driven growth and environmental claims | **GAP** | REQ-CONS-STRAT-037 | extends the guard-claims hook of foundry-growth with environmental terms as dated data |
+| SM-079 | SUS | Sustainability-driven growth and environmental claims | **GAP** | REQ-CONS-STRAT-037 | extends the guard-claims hook of emberdoor-growth with environmental terms as dated data |
 | SM-080 | PRC | Pricing strategy | **PLANNED** | M24 | REQ-K410B-010 pricing analysis and versioned price book |
-| SM-081 | PRC | Dynamic pricing | **GAP** | REQ-CONS-STRAT-009 | recorded as outside personal-project scale; a pricing engine is an application built with foundry-dev |
+| SM-081 | PRC | Dynamic pricing | **GAP** | REQ-CONS-STRAT-009 | recorded as outside personal-project scale; a pricing engine is an application built with emberdoor-dev |
 | SM-082 | PRC | Monetisation strategy and recurring revenue models | **GAP** | REQ-CONS-STRAT-038 | business-plan "models a price; it does not set one" |
 | SM-083 | PRC | Revenue management | **PLANNED** | M24 | REQ-K410B-008 revenue metrics and forecast backtest |
 | SM-084 | PRC | Sector pricing and market access | **OUT OF REACH** | - | pharmaceutical and medical-device market access is a regulated negotiation; see the industry-verticals slice |
 | SM-085 | PRC | Commercial and sales excellence | **PLANNED** | M24 | sales-pipeline checks and REQ-K410B-009 |
-| SM-086 | PRC | Go-to-market strategy | **EXISTS** | `plugins/foundry-growth/skills/plan-launch/SKILL.md` | with position-project |
-| SM-087 | PRC | Customer segmentation and value proposition | **EXISTS** | `plugins/foundry-growth/skills/position-project/SKILL.md` | the real user against the imagined one; user research is REQ-K410B-022 (M31) |
+| SM-086 | PRC | Go-to-market strategy | **EXISTS** | `plugins/emberdoor-growth/skills/plan-launch/SKILL.md` | with position-project |
+| SM-087 | PRC | Customer segmentation and value proposition | **EXISTS** | `plugins/emberdoor-growth/skills/position-project/SKILL.md` | the real user against the imagined one; user research is REQ-K410B-022 (M31) |
 | SM-088 | PRC | Product portfolio management | **GAP** | REQ-CONS-STRAT-026 | at personal scale the portfolio is the owner's set of projects |
 | SM-089 | PRC | Sales negotiation and key account management | **GAP** | REQ-CONS-STRAT-009 | recorded as outside personal-project scale |
 | SM-090 | PRC | Pricing tools and enablement | **PLANNED** | M24 | the price book as data |
 | SM-091 | PMI | M&A strategy and deal origination | **GAP** | REQ-CONS-STRAT-009 | recorded as outside personal-project scale |
-| SM-092 | PMI | Commercial, operational and technical due diligence | **EXISTS** | `plugins/foundry-core/workflows/audit-sweep.js` | a codebase audit with adversarial verification; licence-audit covers IP; financial due diligence belongs to the finance slice |
+| SM-092 | PMI | Commercial, operational and technical due diligence | **EXISTS** | `plugins/emberdoor-core/workflows/audit-sweep.js` | a codebase audit with adversarial verification; licence-audit covers IP; financial due diligence belongs to the finance slice |
 | SM-093 | PMI | Post-merger integration and the integration management office | **GAP** | REQ-CONS-STRAT-039 | at personal scale: merging two projects, taking over maintenance, absorbing a fork |
 | SM-094 | PMI | Synergy identification and tracking | **GAP** | REQ-CONS-STRAT-027 | a synergy is a benefit row |
 | SM-095 | PMI | Day-one readiness | **GAP** | REQ-CONS-STRAT-039 | the readiness checklist |
 | SM-096 | PMI | Carve-outs, divestitures and separations | **GAP** | REQ-CONS-STRAT-039 | code-level extraction exists (decompose-service); project-level separation does not |
-| SM-097 | PMI | Joint ventures and alliances | **EXISTS** | `plugins/foundry-growth/agents/collaborator-scout.md` | ownership, licensing, credit, decision rights and exit agreed before the work starts |
+| SM-097 | PMI | Joint ventures and alliances | **EXISTS** | `plugins/emberdoor-growth/agents/collaborator-scout.md` | ownership, licensing, credit, decision rights and exit agreed before the work starts |
 | SM-098 | PMI | M&A capability building | **GAP** | REQ-CONS-STRAT-009 | recorded as outside personal-project scale |
 | SM-099 | PMI | Talent and culture integration | **GAP** | REQ-CONS-STRAT-039 | contributor and maintainer hand-over |
 | SM-100 | PUB | Public-sector strategy and performance | **GAP** | REQ-CONS-STRAT-009 | recorded as outside personal-project scale: the client is a government |
@@ -764,16 +764,16 @@ registry). Of M25 only the line placing the competitor register (REQ-K410B-021) 
 | SM-107 | PUB | Government contract vehicles and tender participation | **PLANNED** | M24 | REQ-K410B-011 |
 | SM-108 | PUB | Social impact and development advisory | **GAP** | REQ-CONS-STRAT-009 | recorded as outside personal-project scale |
 | SM-109 | PUB | Defence, security and space | **GAP** | REQ-CONS-STRAT-009 | recorded as outside personal-project scale |
-| SM-110 | ADV | Analyst inquiry and research subscription | **EXISTS** | `plugins/foundry-research/skills/research-domain/SKILL.md` | with evidence-verifier for a single load-bearing claim |
+| SM-110 | ADV | Analyst inquiry and research subscription | **EXISTS** | `plugins/emberdoor-research/skills/research-domain/SKILL.md` | with evidence-verifier for a single load-bearing claim |
 | SM-111 | ADV | Benchmarking against peers | **OUT OF REACH** | - | peer data is a proprietary product; a benchmark the user supplies is graded by grade-evidence and bound by REQ-CONS-STRAT-003 |
 | SM-112 | ADV | Executive partner and peer advisory | **PLANNED** | M32 | REQ-K410B-003 isolated multi-role deliberation; a human peer is not in reach |
-| SM-113 | ADV | Published foresight and thought leadership | **EXISTS** | `plugins/foundry-growth/skills/build-audience/SKILL.md` | publishing mined from work that already happened |
-| SM-114 | ADV | Vendor and technology selection research | **EXISTS** | `plugins/foundry-research/skills/evaluate-technology/SKILL.md` | overlaps the technology slice |
+| SM-113 | ADV | Published foresight and thought leadership | **EXISTS** | `plugins/emberdoor-growth/skills/build-audience/SKILL.md` | publishing mined from work that already happened |
+| SM-114 | ADV | Vendor and technology selection research | **EXISTS** | `plugins/emberdoor-research/skills/evaluate-technology/SKILL.md` | overlaps the technology slice |
 
 ### 5.3 Reading the verdicts
 
-- **EXISTS (17).** Foundry already does the primary job for one person or a small team. Eight of
-  the seventeen sit in `foundry-growth` and `foundry-business`, which is where a personal project's
+- **EXISTS (17).** Emberdoor already does the primary job for one person or a small team. Eight of
+  the seventeen sit in `emberdoor-growth` and `emberdoor-business`, which is where a personal project's
   "strategy department" has been growing without that name.
 - **PLANNED (24).** All land in Phase 2 (M24–M33) or the flow milestones M76–M79, which
   wait on the Track V gate. No verdict here asks to move a milestone; QS-01 asks the maintainer
@@ -799,10 +799,10 @@ registry). Of M25 only the line placing the competitor register (REQ-K410B-021) 
 
 - Ids `REQ-CONS-STRAT-001` to `-040`. None existed before (`grep -rhoE 'REQ-CONS-[A-Z]+-[0-9]+' docs`
   returned nothing on 2026-12-08).
-- **Owner** of each requirement: the Foundry maintainer, the person who decides whether it is
+- **Owner** of each requirement: the Emberdoor maintainer, the person who decides whether it is
   satisfied.
 - **Priority** is MoSCoW. `must` means the department layer is not released without it. Effort was
-  not estimated (estimation belongs to `foundry-economics`), so the 60% cap is checked by count:
+  not estimated (estimation belongs to `emberdoor-economics`), so the 60% cap is checked by count:
   7 of 40 are `must` (17.5%).
 - **Paths marked (new)** do not exist; the requirement creates them. Paths without the mark were
   checked to exist at `0c23f71`.
@@ -815,7 +815,7 @@ registry). Of M25 only the line placing the competitor register (REQ-K410B-021) 
 - **Vocabulary.** "Engagement" already means the signed offensive scope of `engagement.v1` (M34).
   A consulting engagement is called an **advisory case** here, and its record a **case file**.
   "Pipeline" and "ledger" keep the qualified forms of the Phase 2 shared rules.
-- **Order inside a department** is Foundry's: check first, then contract or gate, then agent. An
+- **Order inside a department** is Emberdoor's: check first, then contract or gate, then agent. An
   agent is proposed only where a task needs judgement a check cannot give, and each proposed agent
   names the check it calls.
 
@@ -845,26 +845,26 @@ requirement are in `REQ-CONS-STRAT-009`.
 
 | REQ | Title | Kind | Host | Extends | Priority |
 |---|---|---|---|---|---|
-| 001 | Department registry as data | functional | `foundry-core` data | section 3 plugin map | must |
-| 002 | Advisory case file | functional | `foundry-business` | `decision-steward`, `review-due.mjs` | must |
-| 003 | Evidence binding for numbers in a deliverable | functional | `foundry-business` | `grade-evidence` | must |
-| 004 | Professional-boundary gate | constraint | `foundry-core` hook | `fact-0006` rule | must |
-| 005 | Usage signal and dormancy contract per department agent | functional | `foundry-business` | `fleet-lint.mjs` | must |
-| 006 | Independent review before release | functional | `foundry-business` | `review.v1` | should |
-| 007 | Hand-offs between departments | functional | `foundry-core` | `handoff.v2`, M15 | should |
-| 008 | Strictness by scale | functional | `foundry-core` | M16 | should |
+| 001 | Department registry as data | functional | `emberdoor-core` data | section 3 plugin map | must |
+| 002 | Advisory case file | functional | `emberdoor-business` | `decision-steward`, `review-due.mjs` | must |
+| 003 | Evidence binding for numbers in a deliverable | functional | `emberdoor-business` | `grade-evidence` | must |
+| 004 | Professional-boundary gate | constraint | `emberdoor-core` hook | `fact-0006` rule | must |
+| 005 | Usage signal and dormancy contract per department agent | functional | `emberdoor-business` | `fleet-lint.mjs` | must |
+| 006 | Independent review before release | functional | `emberdoor-business` | `review.v1` | should |
+| 007 | Hand-offs between departments | functional | `emberdoor-core` | `handoff.v2`, M15 | should |
+| 008 | Strictness by scale | functional | `emberdoor-core` | M16 | should |
 | 009 | Offerings recorded as outside personal-project scale | constraint | this document, then limits page | M89 | wont |
-| 010 | Strategy department | functional | `foundry-business` | M32 | should |
-| 011 | Transformation and programme office department | functional | `foundry-pmo` | shipped | should |
-| 012 | Organisation and operating-model department | functional | `foundry-business` | shipped | should |
-| 013 | People and change department | functional | `foundry-people` | M28 | could |
+| 010 | Strategy department | functional | `emberdoor-business` | M32 | should |
+| 011 | Transformation and programme office department | functional | `emberdoor-pmo` | shipped | should |
+| 012 | Organisation and operating-model department | functional | `emberdoor-business` | shipped | should |
+| 013 | People and change department | functional | `emberdoor-people` | M28 | could |
 | 014 | Operations excellence department | functional | per M33 decision | M33 | could |
-| 015 | Supply chain and procurement department | functional | `foundry-procurement` | M29 | could |
+| 015 | Supply chain and procurement department | functional | `emberdoor-procurement` | M29 | could |
 | 016 | Sustainability and climate department | functional | open (QS-03) | M61, M79 | could |
-| 017 | Pricing and commercial strategy department | functional | `foundry-sales` | M24 | could |
-| 018 | Combination and separation department | functional | `foundry-business` | new | could |
-| 019 | Public-sector advisory department | functional | `foundry-research`, `foundry-economics` | shipped | could |
-| 020 | Research and benchmarking desk | functional | `foundry-research` | shipped | should |
+| 017 | Pricing and commercial strategy department | functional | `emberdoor-sales` | M24 | could |
+| 018 | Combination and separation department | functional | `emberdoor-business` | new | could |
+| 019 | Public-sector advisory department | functional | `emberdoor-research`, `emberdoor-economics` | shipped | could |
+| 020 | Research and benchmarking desk | functional | `emberdoor-research` | shipped | should |
 | 021 | Strategy case: options and a choice | functional | dept 010 | new | must |
 | 022 | Issue tree with a hypothesis register | functional | dept 010 | new | should |
 | 023 | Market-entry assessment | functional | dept 010 | section 6 row 2 | could |
@@ -873,7 +873,7 @@ requirement are in `REQ-CONS-STRAT-009`.
 | 026 | Project portfolio review | functional | dept 010 | `review-due.mjs` | should |
 | 027 | Initiative and benefit register | functional | dept 011 | `plan.v1`, M32 `okr-lint` | must |
 | 028 | Programme health check | functional | dept 011 | `status-report`, M79 F40 | should |
-| 029 | Cost-base review | functional | dept 011, `foundry-economics` | REQ-K410B-033 | should |
+| 029 | Cost-base review | functional | dept 011, `emberdoor-economics` | REQ-K410B-033 | should |
 | 030 | Decision-rights register | functional | dept 012 | new | should |
 | 031 | Skills and capacity register | functional | dept 013 | M28, M72 I6 | should |
 | 032 | Learning plan bound to a skills gap | functional | dept 013 | new | could |
@@ -881,7 +881,7 @@ requirement are in `REQ-CONS-STRAT-009`.
 | 034 | Sourcing event record | functional | dept 015 | M29 | should |
 | 035 | Materiality and target register | functional | dept 016 | M79 F41 | could |
 | 036 | Emissions inventory check | functional | dept 016 | M79 F41 | could |
-| 037 | Environmental-claim terms in the outbound copy gate | regulatory | `foundry-growth` | `guard-claims.mjs` | should |
+| 037 | Environmental-claim terms in the outbound copy gate | regulatory | `emberdoor-growth` | `guard-claims.mjs` | should |
 | 038 | Monetisation options record | functional | dept 017 | REQ-K410B-010 | should |
 | 039 | Combination and separation readiness | functional | dept 018 | new | could |
 | 040 | Policy and consultation-response brief | functional | dept 019 | `research-domain` | could |
@@ -896,8 +896,8 @@ Counted from the table by command: must 7, should 18, could 14, wont 1.
 - **Story:** As the owner of a project, I want one file that lists each department, the plugin
   that hosts it and the assets it consists of, so that I can see which departments are installed
   and which are only planned.
-- **Design.** `plugins/foundry-core/data/departments.json` (new; whether the kernel or
-  `foundry-business` holds it is QS-04). One entry per department: `id`, `serviceLine` (one of the
+- **Design.** `plugins/emberdoor-core/data/departments.json` (new; whether the kernel or
+  `emberdoor-business` holds it is QS-04). One entry per department: `id`, `serviceLine` (one of the
   twelve codes of section 4), `hostPlugin`, `owner`, `status` (`active`, `incubating`, `planned`),
   `agents[]` (the agents the department owns), `borrows[]` (agents owned elsewhere that it calls),
   `skills[]`, `checks[]`, `hooks[]`, `consumes[]`, `emits[]`, `handsTo[]`, `receivesFrom[]`. `scripts/check-departments.mjs` (new) reads it.
@@ -915,7 +915,7 @@ Counted from the table by command: must 7, should 18, could 14, wont 1.
     is unchanged.
   - Given no registry file, when the check runs, then it exits 2 with "could not measure: registry
     missing".
-- **Traces to:** `ROADMAP.md` section 3.1 (coherence rule); `plugins/foundry-business/scripts/fleet-lint.mjs` (roster against disk).
+- **Traces to:** `ROADMAP.md` section 3.1 (coherence rule); `plugins/emberdoor-business/scripts/fleet-lint.mjs` (roster against disk).
 
 #### REQ-CONS-STRAT-002 · Advisory case file
 
@@ -923,18 +923,18 @@ Counted from the table by command: must 7, should 18, could 14, wont 1.
 - **Story:** As the owner of a project, I want each question I put to a department recorded with
   its scope, the person who decides and the outputs I will receive, so that I can tell at the end
   whether the question was answered.
-- **Design.** Directory `.foundry/advisory/<case-id>/` (new; tracked in git, as `.foundry/ims/` is
+- **Design.** Directory `.emberdoor/advisory/<case-id>/` (new; tracked in git, as `.emberdoor/ims/` is
   under D19). `case.json` holds: `id`, `question` (one sentence ending in a question mark),
   `decisionOwner` (a named person), `department`, `opened`, `status` (`open`, `in-review`,
   `released`, `closed`, `abandoned`), `outOfScope[]`, `deliverables[]` (path, acceptance
   statement), `reviewOn`, `professionalReview` (`none-needed` or the profession and the named
-  reviewer, see `-004`). Skill `/foundry-business:open-case "<question>" [--department <id>]` (new)
-  writes it and returns the path. Check `plugins/foundry-business/scripts/case-lint.mjs` (new).
-  A case is data, not a new kernel contract: only `foundry-business` writes it, and the artifacts it
+  reviewer, see `-004`). Skill `/emberdoor-business:open-case "<question>" [--department <id>]` (new)
+  writes it and returns the path. Check `plugins/emberdoor-business/scripts/case-lint.mjs` (new).
+  A case is data, not a new kernel contract: only `emberdoor-business` writes it, and the artifacts it
   points at use existing contracts (`adr.v1`, `plan.v1`, `risk.v1`, `review.v1`, `estimate.v1`).
 - **Acceptance criteria:**
   - Given a case directory whose `case.json` carries each field above, when
-    `node plugins/foundry-business/scripts/case-lint.mjs .foundry/advisory` runs, then it exits 0.
+    `node plugins/emberdoor-business/scripts/case-lint.mjs .emberdoor/advisory` runs, then it exits 0.
   - Given a case whose `decisionOwner` is empty or reads "the team", when the check runs, then it
     exits 1 with reason `NO_DECISION_OWNER`.
   - Given a case with status `released` and a listed deliverable path that does not exist, when the
@@ -943,10 +943,10 @@ Counted from the table by command: must 7, should 18, could 14, wont 1.
     then the case is not listed as overdue; with `--on` one day later it is (boundary: the
     script's existing rule, a review due today is not yet late). This needs an extension:
     `review-due.mjs` today scans the blackboard, `docs/adr`, memory facts and the action ledger,
-    and gains `.foundry/advisory/**` with the date keys `reviewOn`, `checkOn` and `measureOn`.
-  - Given an `.foundry/advisory` directory that does not exist, when the check runs, then it exits
+    and gains `.emberdoor/advisory/**` with the date keys `reviewOn`, `checkOn` and `measureOn`.
+  - Given an `.emberdoor/advisory` directory that does not exist, when the check runs, then it exits
     2.
-- **Traces to:** `plugins/foundry-business/scripts/review-due.mjs`; ISO 20700:2017 as the named
+- **Traces to:** `plugins/emberdoor-business/scripts/review-due.mjs`; ISO 20700:2017 as the named
   guideline for delivery of management consultancy services [S-iso-20700] (abstract only).
 
 #### REQ-CONS-STRAT-003 · Evidence binding for numbers in a deliverable
@@ -956,12 +956,12 @@ Counted from the table by command: must 7, should 18, could 14, wont 1.
   deliverable tied to a graded evidence row, so that I do not decide on a number nobody can trace.
 - **Design.** Each case holds `claims.json` in the format `grade-evidence` already reads. A
   deliverable marks a bound number as `[[claim:<id>]]`. Check
-  `plugins/foundry-business/scripts/claims-bind.mjs` (new) finds numerals with a unit, a currency
+  `plugins/emberdoor-business/scripts/claims-bind.mjs` (new) finds numerals with a unit, a currency
   or a percent sign in `deliverables/*.md`, outside code blocks and outside lines that carry a
   claim marker, and compares the markers with `claims.json`.
 - **Acceptance criteria:**
   - Given a deliverable in which each number carries a marker that resolves to a claim graded A, B
-    or C, when `node plugins/foundry-business/scripts/claims-bind.mjs <case-dir>` runs, then it
+    or C, when `node plugins/emberdoor-business/scripts/claims-bind.mjs <case-dir>` runs, then it
     exits 0.
   - Given a deliverable containing "the market is worth 4 billion" with no marker, when the check
     runs, then it exits 1 and prints the file, the line and `UNBOUND_NUMBER`.
@@ -972,26 +972,26 @@ Counted from the table by command: must 7, should 18, could 14, wont 1.
     to the run date it exits 0 (boundary).
   - Given a case with no `claims.json` and a deliverable with no number, when the check runs, then
     it exits 0; with no `deliverables` directory it exits 2.
-- **Traces to:** `plugins/foundry-business/skills/grade-evidence/SKILL.md`;
-  `plugins/foundry-growth/hooks/guard-claims.mjs` (the outbound sibling).
+- **Traces to:** `plugins/emberdoor-business/skills/grade-evidence/SKILL.md`;
+  `plugins/emberdoor-growth/hooks/guard-claims.mjs` (the outbound sibling).
 
 #### REQ-CONS-STRAT-004 · Professional-boundary gate
 
 - **Kind / priority / owner:** constraint · must · maintainer. Source of authority: the brief,
   section 5 ("output never asserts compliance or a professional opinion from absence of evidence");
   `ROADMAP.md` section 9, the row "Acting as, or replacing, the auditor or certification body".
-- **Design.** Hook `plugins/foundry-core/hooks/guard-deliverable.mjs` (new), `PreToolUse` on
-  `Write|Edit`, exec form, scoped to `.foundry/advisory/*/deliverables/**` and to
-  `.foundry/advisory/*/case.json` (for the release rule of `-006`); shell writes to the same paths
-  fall under the M82 rule. It differs on purpose from `guard-claims.mjs` of `foundry-growth`,
+- **Design.** Hook `plugins/emberdoor-core/hooks/guard-deliverable.mjs` (new), `PreToolUse` on
+  `Write|Edit`, exec form, scoped to `.emberdoor/advisory/*/deliverables/**` and to
+  `.emberdoor/advisory/*/case.json` (for the release rule of `-006`); shell writes to the same paths
+  fall under the M82 rule. It differs on purpose from `guard-claims.mjs` of `emberdoor-growth`,
   which only ever returns `ask`: a professional conclusion is not a judgement the author settles
-  in one sentence. It reads `plugins/foundry-core/data/boundary-terms.json`
+  in one sentence. It reads `plugins/emberdoor-core/data/boundary-terms.json`
   (new): phrase patterns grouped by profession (`audit`, `legal`, `tax`, `investment`, `medical`,
   `safety-certification`, `people-assessment`), each group with `source`, `retrieved`, `expires`.
-  It denies a write that states a professional conclusion as Foundry's own, and a write into a case
+  It denies a write that states a professional conclusion as Emberdoor's own, and a write into a case
   whose `professionalReview` is unset while the text matches a group. It lives in the kernel so
   that disabling a department cannot remove it. The check form is
-  `plugins/foundry-core/scripts/boundary-lint.mjs` (new) for CI.
+  `plugins/emberdoor-core/scripts/boundary-lint.mjs` (new) for CI.
 - **Acceptance criteria:**
   - Given a deliverable draft that says "prepared for review by a qualified tax adviser; not tax
     advice" in a case with `professionalReview: {profession: "tax", reviewer: "A. Example"}`, when
@@ -1000,10 +1000,10 @@ Counted from the table by command: must 7, should 18, could 14, wont 1.
     with `professionalReview` unset, when the write is attempted, then the hook returns `deny` with
     the matched group and the instruction to name a reviewer.
   - Given a draft that quotes the same sentence inside a block quote attributed to a named source,
-    when the write is attempted, then the hook allows it (boundary: quoted text is not Foundry's
+    when the write is attempted, then the hook allows it (boundary: quoted text is not Emberdoor's
     conclusion).
   - Given `boundary-terms.json` missing or past its `expires`, when
-    `node plugins/foundry-core/scripts/boundary-lint.mjs <case-dir>` runs, then it exits 2, and the
+    `node plugins/emberdoor-core/scripts/boundary-lint.mjs <case-dir>` runs, then it exits 2, and the
     hook denies with "could not measure" instead of allowing.
 - **Traces to:** `AUTHORING.md` section 1.5 (`PreToolUse` is blocking and matches on tool name);
   `fact-0006` as cited in `ROADMAP.md` section
@@ -1014,11 +1014,11 @@ Counted from the table by command: must 7, should 18, could 14, wont 1.
 - **Kind / priority / owner:** functional · must · maintainer.
 - **Story:** As the maintainer, I want each department agent to carry a counted usage signal and a
   written reason to exist, so that an unused role is seen and retired instead of kept.
-- **Why.** The audit of 2026-10-29 recorded in `plugins/foundry-business/references/evidence.md`
+- **Why.** The audit of 2026-10-29 recorded in `plugins/emberdoor-business/references/evidence.md`
   found 47 of 121 role files dormant, and only 1 of those 47 with any trace of use.
 - **Design.** Each agent proposed in section 6.4 declares in its body: the one task it alone fits,
   the check it calls, and a usage signal expressed as a command. Check
-  `plugins/foundry-business/scripts/agent-usage.mjs` (new) counts, per agent listed in the
+  `plugins/emberdoor-business/scripts/agent-usage.mjs` (new) counts, per agent listed in the
   registry, the blackboard artifacts whose `producedBy` equals the agent and the `handoff.v2`
   artifacts addressed `to` it, inside a window of `business.usage.windowDays` days. The date of an
   artifact is the modification time of its file: of the contracts involved only `adr.v1` carries
@@ -1029,7 +1029,7 @@ Counted from the table by command: must 7, should 18, could 14, wont 1.
 - **Acceptance criteria:**
   - Given `business.usage.windowDays: 60` and a blackboard holding two artifacts produced by
     `strategy-analyst` whose files were modified inside the window, when
-    `node plugins/foundry-business/scripts/agent-usage.mjs` runs, then it exits 0 and prints
+    `node plugins/emberdoor-business/scripts/agent-usage.mjs` runs, then it exits 0 and prints
     `strategy-analyst 2`.
   - Given an active agent with zero artifacts in the window and no dormancy contract, when the
     check runs, then it exits 1 with `UNUSED_NO_TRIGGER` and the agent's name.
@@ -1041,8 +1041,8 @@ Counted from the table by command: must 7, should 18, could 14, wont 1.
     the maintainer's number (QS-05).
   - Given a blackboard directory with no artifact at all, when the check runs, then it exits 2
     with "could not measure: no local history", and no agent is reported unused.
-- **Traces to:** `plugins/foundry-business/skills/design-role-fleet/SKILL.md` and its
-  `references/dormancy-contract.md`; `plugins/foundry-business/scripts/fleet-lint.mjs`.
+- **Traces to:** `plugins/emberdoor-business/skills/design-role-fleet/SKILL.md` and its
+  `references/dormancy-contract.md`; `plugins/emberdoor-business/scripts/fleet-lint.mjs`.
 
 #### REQ-CONS-STRAT-006 · Independent review before release
 
@@ -1050,7 +1050,7 @@ Counted from the table by command: must 7, should 18, could 14, wont 1.
 - **Story:** As the decision owner, I want a deliverable examined by a reviewer that did not write
   it before I read it as final, so that the author's blind spots are not mine.
 - **Design.** Agent `deliverable-reviewer` (section 6.4.1). Skill
-  `/foundry-business:review-deliverable <case-id>` (new) returns a `review.v1` with `dimension:
+  `/emberdoor-business:review-deliverable <case-id>` (new) returns a `review.v1` with `dimension:
   "advisory-deliverable"`. `guard-deliverable.mjs` denies setting `status: "released"` in
   `case.json` unless a `review.v1` for that case exists with verdict `pass` or
   `pass-with-comments` and a `producedBy` different from the author recorded in the deliverable's
@@ -1066,7 +1066,7 @@ Counted from the table by command: must 7, should 18, could 14, wont 1.
     the author).
   - Given `scale: solo` and `advisory.review: "warn"`, when the edit is attempted without a
     review, then it is allowed and a warning names the missing review.
-- **Traces to:** `plugins/foundry-core/schemas/review.v1.schema.json`; `ROADMAP.md` section 4.9
+- **Traces to:** `plugins/emberdoor-core/schemas/review.v1.schema.json`; `ROADMAP.md` section 4.9
   (two-person rule under `enterprise`).
 
 #### REQ-CONS-STRAT-007 · Hand-offs between departments
@@ -1082,13 +1082,13 @@ Counted from the table by command: must 7, should 18, could 14, wont 1.
   that a hand-off with status `awaiting-reply` past its `reviewBy` is reported.
 - **Acceptance criteria:**
   - Given a case in which `strategy-analyst` hands to `business-case-analyst` with a `reviewBy`
-    date in the future, when `node scripts/check-departments.mjs --routes .foundry/blackboard`
+    date in the future, when `node scripts/check-departments.mjs --routes .emberdoor/blackboard`
     runs, then it exits 0.
   - Given a hand-off addressed to `finance-team`, which no registry entry lists, when the check
     runs, then it exits 1 with `UNKNOWN_ADDRESSEE`.
   - Given a hand-off with status `awaiting-reply` whose `reviewBy` equals the run date, when the
     check runs, then it exits 0; one day later it exits 1 with `REPLY_OVERDUE` (boundary).
-- **Traces to:** `plugins/foundry-core/schemas/handoff.v2.schema.json`; M15; `ROADMAP.md` section 6.
+- **Traces to:** `plugins/emberdoor-core/schemas/handoff.v2.schema.json`; M15; `ROADMAP.md` section 6.
 
 #### REQ-CONS-STRAT-008 · Strictness by scale
 
@@ -1126,27 +1126,27 @@ its configuration keys, and its acceptance criteria. Capability requirements `-0
 (section 6.5) specify the new checks and skills in detail; a department block lists them.
 
 Agent rows follow `AUTHORING.md`: name `<domain>-<role>`, `model` and `effort` from the section 2
-routing table, `tools` omitted to inherit the session's tools (which keeps the `foundry` MCP tools
+routing table, `tools` omitted to inherit the session's tools (which keeps the `emberdoor` MCP tools
 reachable) unless a deny-list is stated, an input and an output contract, and the context firewall
-(full output to `.foundry/blackboard/<wave>/<agent>.json`, a summary of at most 300 tokens to the
+(full output to `.emberdoor/blackboard/<wave>/<agent>.json`, a summary of at most 300 tokens to the
 caller). No agent sets `permissionMode`, `mcpServers` or `hooks`.
 
 #### 6.4.1 Two roles shared by every department
 
 | Agent | Use it when | Model / effort | Tools | Consumes → emits | Check it calls | The task it alone fits | Usage signal |
 |---|---|---|---|---|---|---|---|
-| `deliverable-reviewer` (new, `foundry-business`) | a case is about to move to `released` | `opus` / `xhigh` (adversarial verification row) | deny `Write`, `Edit`, `NotebookEdit`; writes through `blackboard_write` | case file, deliverables, `claims.json` → `review.v1` | `claims-bind.mjs`, `boundary-lint.mjs` | trying to refute a whole deliverable: each recommendation traced to an option record and to graded evidence; `evidence-verifier` takes one claim at a time and reviews no document | `review.v1` artifacts with `dimension: "advisory-deliverable"` per window |
-| `foundry-orchestrator` (exists, `foundry-core`) | a case needs more than one department | as declared | as declared | `plan.v1` waves | `check-departments.mjs --routes` | already the wave coordinator; a playbook `advisory.yaml` (new) gives it the Ask → Review backbone, so no "engagement manager" agent is added | waves run from `advisory.yaml` |
+| `deliverable-reviewer` (new, `emberdoor-business`) | a case is about to move to `released` | `opus` / `xhigh` (adversarial verification row) | deny `Write`, `Edit`, `NotebookEdit`; writes through `blackboard_write` | case file, deliverables, `claims.json` → `review.v1` | `claims-bind.mjs`, `boundary-lint.mjs` | trying to refute a whole deliverable: each recommendation traced to an option record and to graded evidence; `evidence-verifier` takes one claim at a time and reviews no document | `review.v1` artifacts with `dimension: "advisory-deliverable"` per window |
+| `emberdoor-orchestrator` (exists, `emberdoor-core`) | a case needs more than one department | as declared | as declared | `plan.v1` waves | `check-departments.mjs --routes` | already the wave coordinator; a playbook `advisory.yaml` (new) gives it the Ask → Review backbone, so no "engagement manager" agent is added | waves run from `advisory.yaml` |
 
 The four functions of the published ladder (section 4.13) map as follows: analysis → the
 department's analyst agent; module ownership → the skill, which fixes the steps; engagement
-management → `foundry-orchestrator` under `advisory.yaml`; client ownership and quality →
+management → `emberdoor-orchestrator` under `advisory.yaml`; client ownership and quality →
 the human decision owner named in the case file, with `deliverable-reviewer` as the second reader.
 No agent plays "partner": the accountable party is a person.
 
 #### REQ-CONS-STRAT-010 · Strategy department
 
-- **Priority / owner:** should · maintainer. **Service line:** `STR`. **Host:** `foundry-business`,
+- **Priority / owner:** should · maintainer. **Service line:** `STR`. **Host:** `emberdoor-business`,
   which `ROADMAP.md` section 3.2 already names as the home of strategy (M32); the owner test holds
   because the founder who reviews decisions is the one who frames them.
 - **Agents.**
@@ -1157,22 +1157,22 @@ No agent plays "partner": the accountable party is a person.
 | `decision-steward`, `evidence-grader` (exist) | after the choice; before a claim informs it | as declared | as declared | `adr.v1`; `finding.v1` | `review-due.mjs` | unchanged | unchanged |
 | `business-case-analyst`, `positioning-strategist`, `domain-researcher` (exist, other plugins) | the option needs money figures, a claim, or a domain sweep | as declared | as declared | by `handoff.v2` | — | unchanged | unchanged |
 
-- **Skills.** `/foundry-business:open-case "<question>"` → case file path (`-002`);
-  `/foundry-business:frame-strategy <case-id>` → `options.json` and an `adr.v1` (`-021`);
-  `/foundry-business:build-issue-tree <case-id>` → `issue-tree.json` (`-022`);
-  `/foundry-business:assess-market-entry <case-id> --market <code>` → an assessment file and a
-  `handoff.v2` to `foundry-legal` (`-023`); `/foundry-business:plan-scenarios <case-id>` →
-  `scenarios.json` and `risk.v1` rows (`-024`); `/foundry-business:run-idea-funnel [--root <dir>]`
-  → funnel report (`-025`); `/foundry-business:review-portfolio [--on <date>]` → portfolio
+- **Skills.** `/emberdoor-business:open-case "<question>"` → case file path (`-002`);
+  `/emberdoor-business:frame-strategy <case-id>` → `options.json` and an `adr.v1` (`-021`);
+  `/emberdoor-business:build-issue-tree <case-id>` → `issue-tree.json` (`-022`);
+  `/emberdoor-business:assess-market-entry <case-id> --market <code>` → an assessment file and a
+  `handoff.v2` to `emberdoor-legal` (`-023`); `/emberdoor-business:plan-scenarios <case-id>` →
+  `scenarios.json` and `risk.v1` rows (`-024`); `/emberdoor-business:run-idea-funnel [--root <dir>]`
+  → funnel report (`-025`); `/emberdoor-business:review-portfolio [--on <date>]` → portfolio
   dispositions (`-026`). Shipped: `review-decisions`, `grade-evidence`.
 - **Checks and gates.** `strategy-lint.mjs`, `issue-tree-lint.mjs`, `scenario-lint.mjs`,
   `market-entry-lint.mjs`, `funnel-lint.mjs`, `portfolio-lint.mjs` (each new, exit 0/1/2); `okr-lint.mjs` (M32);
   `claims-bind.mjs` and the boundary gate from the firm layer.
 - **Contracts.** Consumes `fact.v1` (domain, metric), `estimate.v1`, `finding.v1`. Emits `adr.v1`,
   `risk.v1`, `handoff.v2`. No new contract.
-- **Communicates.** Receives from the research desk (domain brief), `foundry-economics` (business
-  case), `foundry-legal` (regulatory burden as `compliance-check.v1`). Hands to the transformation
-  and programme office (a chosen option becomes initiatives), to `foundry-growth` (positioning and
+- **Communicates.** Receives from the research desk (domain brief), `emberdoor-economics` (business
+  case), `emberdoor-legal` (regulatory burden as `compliance-check.v1`). Hands to the transformation
+  and programme office (a chosen option becomes initiatives), to `emberdoor-growth` (positioning and
   launch), to pricing (a monetisation question).
 - **Configuration.** `advisory.strategy.minOptions` (integer, the owner's number; unset exits 2),
   `advisory.strategy.criteriaFile`, `business.usage.windowDays`.
@@ -1190,18 +1190,18 @@ No agent plays "partner": the accountable party is a person.
 #### REQ-CONS-STRAT-011 · Transformation and programme office department
 
 - **Priority / owner:** should · maintainer. **Service lines:** `TRF`, `PMO`. **Host:**
-  `foundry-pmo`; the PMO owner already runs `roadmap`, `risk-review` and `status-report`.
+  `emberdoor-pmo`; the PMO owner already runs `roadmap`, `risk-review` and `status-report`.
 - **Agents.**
 
 | Agent | Use it when | Model / effort | Tools | Consumes → emits | Check it calls | The task it alone fits | Usage signal |
 |---|---|---|---|---|---|---|---|
 | `programme-assurer` (new) | a programme reports "on track" and a decision depends on it, or at a gate | `opus` / `xhigh` | deny `Write`, `Edit`, `NotebookEdit` | `plan.v1`, tracker items, benefit register, the last status report → `review.v1` with `finding.v1` | `benefits-lint.mjs`, the gate commands named in `plan.v1` | re-deriving a programme's status from evidence without reading the author's narrative first; `delivery-reporter` writes the report it then tests | `review.v1` with `dimension: "programme-health"` per window |
 | `roadmap-planner`, `risk-manager`, `delivery-reporter`, `flow-analyst`, `scrum-facilitator` (exist) | as today | as declared | as declared | `plan.v1`, `risk.v1` | — | unchanged | unchanged |
-| `cost-engineer`, `finops-analyst` (exist, `foundry-economics`) | the cost-base review needs figures | as declared | as declared | `estimate.v1` | — | unchanged | unchanged |
+| `cost-engineer`, `finops-analyst` (exist, `emberdoor-economics`) | the cost-base review needs figures | as declared | as declared | `estimate.v1` | — | unchanged | unchanged |
 
-- **Skills.** `/foundry-pmo:track-benefits [--root <dir>] [--on <date>]` → benefit register report
-  and overdue measurements (`-027`); `/foundry-pmo:check-programme-health <plan-path>` →
-  `review.v1` (`-028`); `/foundry-economics:review-cost-base <costs.csv>` → dispositions per cost
+- **Skills.** `/emberdoor-pmo:track-benefits [--root <dir>] [--on <date>]` → benefit register report
+  and overdue measurements (`-027`); `/emberdoor-pmo:check-programme-health <plan-path>` →
+  `review.v1` (`-028`); `/emberdoor-economics:review-cost-base <costs.csv>` → dispositions per cost
   line (`-029`). Shipped: `roadmap`, `status-report`, `risk-review`, `forecast-delivery`,
   `run-sprint`, `run-retrospective`, `groom-backlog`.
 - **Checks and gates.** `benefits-lint.mjs`, `cost-base-lint.mjs` (new). Gate: `status-report`
@@ -1226,13 +1226,13 @@ No agent plays "partner": the accountable party is a person.
 
 #### REQ-CONS-STRAT-012 · Organisation and operating-model department
 
-- **Priority / owner:** should · maintainer. **Service line:** `ORG`. **Host:** `foundry-business`.
+- **Priority / owner:** should · maintainer. **Service line:** `ORG`. **Host:** `emberdoor-business`.
   For a personal project the organisation is one person, a few collaborators and an agent fleet,
   and `fleet-architect` already designs that.
 - **Agents.** No new agent. `fleet-architect` (design, shrink, repair the role set), with
-  `governance-architect` of `foundry-oss` when the project is open source and
-  `agent-architect` of `foundry-ai` for the agent-or-code decision.
-- **Skills.** `/foundry-business:map-decision-rights [--root <dir>]` → `decision-rights.json` and
+  `governance-architect` of `emberdoor-oss` when the project is open source and
+  `agent-architect` of `emberdoor-ai` for the agent-or-code decision.
+- **Skills.** `/emberdoor-business:map-decision-rights [--root <dir>]` → `decision-rights.json` and
   its lint result (`-030`). Shipped: `design-role-fleet`, `audit-agent-fleet`.
 - **Checks and gates.** `decision-rights-lint.mjs` (new); `fleet-lint.mjs`,
   `check-departments.mjs`.
@@ -1240,7 +1240,7 @@ No agent plays "partner": the accountable party is a person.
   (a decision type with one holder and no deputy).
 - **Communicates.** Receives from strategy (a choice that changes who does what) and from
   combination and separation. Hands to people and change (roles that need a skill), and to
-  `foundry-oss` (governance documents).
+  `emberdoor-oss` (governance documents).
 - **Configuration.** `advisory.decisionRights.file`.
 - **Acceptance criteria:**
   - Given the registry entry `organisation`, when `check-departments.mjs --department organisation`
@@ -1251,29 +1251,29 @@ No agent plays "partner": the accountable party is a person.
 
 #### REQ-CONS-STRAT-013 · People and change department
 
-- **Priority / owner:** could · maintainer. **Service line:** `PPL`. **Host:** `foundry-people`
+- **Priority / owner:** could · maintainer. **Service line:** `PPL`. **Host:** `emberdoor-people`
   (M28, planned, incubating). This requirement adds to that plugin; it does not scaffold it.
 - **Agents.**
 
 | Agent | Use it when | Model / effort | Tools | Consumes → emits | Check it calls | The task it alone fits | Usage signal |
 |---|---|---|---|---|---|---|---|
 | `capability-planner` (new) | the roadmap needs a skill nobody on the project holds, or one person holds it alone | `sonnet` / `medium` | inherit | `plan.v1`, `skills.csv` → `risk.v1` (category `people`) and `plan.v1` (learning plan) | `skills-lint.mjs` | comparing the skills a plan demands with the skills register and hours stated; `collaborator-scout` finds a person once the gap is named, and never measures the gap | `risk.v1` and `plan.v1` artifacts it produced per window |
-| `collaborator-scout` (exists, `foundry-growth`), `community-manager` (exists, `foundry-oss`) | the gap is closed by a person; the people are contributors | as declared | as declared | — | — | unchanged | unchanged |
-| `ai-governance-analyst`, `privacy-engineer` (exist, `foundry-legal`) | anything ranks or assesses people | as declared (read-only) | as declared | `compliance-check.v1` | — | unchanged | unchanged |
+| `collaborator-scout` (exists, `emberdoor-growth`), `community-manager` (exists, `emberdoor-oss`) | the gap is closed by a person; the people are contributors | as declared | as declared | — | — | unchanged | unchanged |
+| `ai-governance-analyst`, `privacy-engineer` (exist, `emberdoor-legal`) | anything ranks or assesses people | as declared (read-only) | as declared | `compliance-check.v1` | — | unchanged | unchanged |
 
-- **Skills.** `/foundry-people:plan-capacity [--plan <path>]` → gap table, `risk.v1` rows (`-031`);
-  `/foundry-people:plan-learning <skill>` → `plan.v1` with dated milestones (`-032`). Planned
+- **Skills.** `/emberdoor-people:plan-capacity [--plan <path>]` → gap table, `risk.v1` rows (`-031`);
+  `/emberdoor-people:plan-learning <skill>` → `plan.v1` with dated milestones (`-032`). Planned
   elsewhere: the job-ad, onboarding and offboarding checks of M28; the change-communication check
   of REQ-K410B-024 (M33).
 - **Checks and gates.** `skills-lint.mjs` (new). Gate inherited from M28: a prompt or script that
-  ranks people produces a `signal.v1` to `foundry-legal`, never a result.
+  ranks people produces a `signal.v1` to `emberdoor-legal`, never a result.
 - **Contracts.** Consumes `plan.v1`. Emits `risk.v1`, `plan.v1`, `handoff.v2`.
 - **Communicates.** Receives from organisation (roles) and the programme office (plan). Hands to
-  `foundry-growth` (find a collaborator) and `foundry-legal` (anything about assessing people).
+  `emberdoor-growth` (find a collaborator) and `emberdoor-legal` (anything about assessing people).
 - **Configuration.** `advisory.people.skillsFile`, `advisory.people.hoursPerWeek` (the owner's
   number; unset exits 2).
 - **Acceptance criteria:**
-  - Given the registry entry `people-change` with status `planned` while `plugins/foundry-people`
+  - Given the registry entry `people-change` with status `planned` while `plugins/emberdoor-people`
     does not exist, when `check-departments.mjs` runs, then it exits 0 and prints the department as
     planned with its assets not checked (a planned department is not a failure).
   - Given the same entry switched to `active` with the plugin directory absent, when the check
@@ -1282,8 +1282,8 @@ No agent plays "partner": the accountable party is a person.
 #### REQ-CONS-STRAT-014 · Operations excellence department
 
 - **Priority / owner:** could · maintainer. **Service line:** `OPS`. **Host:** the plugin M33
-  decides (default `foundry-business`); this requirement follows that decision and does not reopen
-  it. A Foundry runbook is the SOP, as M33 states.
+  decides (default `emberdoor-business`); this requirement follows that decision and does not reopen
+  it. An Emberdoor runbook is the SOP, as M33 states.
 - **Agents.**
 
 | Agent | Use it when | Model / effort | Tools | Consumes → emits | Check it calls | The task it alone fits | Usage signal |
@@ -1291,12 +1291,12 @@ No agent plays "partner": the accountable party is a person.
 | `process-analyst` (new) | a recurring task has no runbook, or a runbook exists and the task still stalls | `sonnet` / `medium` | inherit | `process/*.json`, runbooks, tracker items → `review.v1` with `finding.v1` | `process-lint.mjs` | reading a process as steps, hand-offs and waits and naming where time is lost; `flow-analyst` measures the board and `runbook-author` writes the runbook, neither maps a process that crosses tools | `review.v1` with `dimension: "process"` per window |
 | `runbook-author`, `flow-analyst`, `cost-engineer` (exist) | the redesign needs a runbook, flow data or an automation estimate | as declared | as declared | — | — | unchanged | unchanged |
 
-- **Skills.** `/foundry-business:map-process <name>` → `process/<name>.json`, findings, automation
+- **Skills.** `/emberdoor-business:map-process <name>` → `process/<name>.json`, findings, automation
   candidates each with an `estimate.v1` request (`-033`).
 - **Checks and gates.** `process-lint.mjs` (new); the process register and `review-due.mjs` of M33.
 - **Contracts.** Emits `review.v1`, `finding.v1`, `handoff.v2`.
 - **Communicates.** Receives from any department that reports a stalled recurring task. Hands to
-  `foundry-economics` (estimate), `foundry-dev` (build the automation), `runbook-author`.
+  `emberdoor-economics` (estimate), `emberdoor-dev` (build the automation), `runbook-author`.
 - **Configuration.** `advisory.process.dir`.
 - **Acceptance criteria:**
   - Given the registry entry `operations`, when `check-departments.mjs --department operations`
@@ -1307,7 +1307,7 @@ No agent plays "partner": the accountable party is a person.
 #### REQ-CONS-STRAT-015 · Supply chain and procurement department
 
 - **Priority / owner:** could · maintainer. **Service line:** `SCP`. **Host:**
-  `foundry-procurement` (M29, planned). Physical supply chain offerings are outside scale (`-009`).
+  `emberdoor-procurement` (M29, planned). Physical supply chain offerings are outside scale (`-009`).
 - **Agents.**
 
 | Agent | Use it when | Model / effort | Tools | Consumes → emits | Check it calls | The task it alone fits | Usage signal |
@@ -1315,7 +1315,7 @@ No agent plays "partner": the accountable party is a person.
 | `sourcing-analyst` (new) | a purchase or a vendor change is above the owner's configured amount, or replaces a vendor with a notice period | `sonnet` / `medium` | inherit | requirements, quotes supplied by the user, `vendors.csv` → `adr.v1` | `sourcing-lint.mjs` | comparing supplier quotes against criteria and weights written before the quotes were read; `tech-scout` does this for technologies only and `cost-engineer` prices one option | `adr.v1` artifacts it produced per window |
 | `cost-engineer` (`tco-model`), `licence-analyst`, `privacy-engineer`, `risk-manager` (exist) | total cost, licence terms, a processor of personal data, supplier risk | as declared | as declared | `estimate.v1`, `compliance-check.v1`, `risk.v1` | — | unchanged | unchanged |
 
-- **Skills.** `/foundry-procurement:run-sourcing-event <name>` → `sourcing/<name>.json`, an
+- **Skills.** `/emberdoor-procurement:run-sourcing-event <name>` → `sourcing/<name>.json`, an
   `adr.v1` (`-034`). Planned elsewhere: vendor register, renewal sweep, spend aggregation and
   scorecards (M29, REQ-K410B-033).
 - **Checks and gates.** `sourcing-lint.mjs` (new). Gate: a connector call that places an order or
@@ -1323,8 +1323,8 @@ No agent plays "partner": the accountable party is a person.
 - **Contracts.** Consumes `estimate.v1`, `compliance-check.v1`. Emits `adr.v1`, `risk.v1`
   (category `vendor`), and after M15 a `change-impact.v1` for "new vendor or sub-processor"
   (`ROADMAP.md` section 6 row 5).
-- **Communicates.** Receives from any department that needs to buy. Hands to `foundry-legal`
-  (contract and DPA), `foundry-economics` (budget), security (vendor review).
+- **Communicates.** Receives from any department that needs to buy. Hands to `emberdoor-legal`
+  (contract and DPA), `emberdoor-economics` (budget), security (vendor review).
 - **Configuration.** `advisory.sourcing.thresholdAmount` and `.currency` (the owner's numbers;
   unset exits 2).
 - **Acceptance criteria:**
@@ -1336,10 +1336,10 @@ No agent plays "partner": the accountable party is a person.
 #### REQ-CONS-STRAT-016 · Sustainability and climate department
 
 - **Priority / owner:** could · maintainer. **Service line:** `SUS`. **Host:** open (QS-03).
-  `foundry-standards` (M55–M61, planned) holds the ISO 14001 and 50001 packs, whose owner is a
+  `emberdoor-standards` (M55–M61, planned) holds the ISO 14001 and 50001 packs, whose owner is a
   management-system manager. The strategy half (materiality, targets, an inventory) has no owner in
-  the plugin map. The options are a new incubating plugin `foundry-sustainability`, or
-  `foundry-business` for the register and `foundry-standards` for the packs. Until QS-03 is
+  the plugin map. The options are a new incubating plugin `emberdoor-sustainability`, or
+  `emberdoor-business` for the register and `emberdoor-standards` for the packs. Until QS-03 is
   answered the registry entry is `planned` with `hostPlugin: null`, and the check accepts that
   only for `planned`.
 - **Agents.**
@@ -1349,16 +1349,16 @@ No agent plays "partner": the accountable party is a person.
 | `sustainability-analyst` (new) | a project must state its environmental footprint or a target, for a funder, a tender or its own site | `sonnet` / `medium` per `AUTHORING.md` section 2: the arithmetic is in the check and the topic ranking is returned as options for the owner | inherit | activity data supplied by the user, emission-factor data file → `finding.v1` list and an inventory file | `emissions-inventory.mjs`, `materiality-lint.mjs` | turning usage data into an inventory with a stated boundary, and saying which rows could not be measured; `compliance-engine` assesses controls and computes nothing | inventory files and `finding.v1` artifacts it produced per window |
 | `compliance-engine` (exists), `finops-analyst` (exists) | a pack control asks for the register; cloud usage data is the activity data | as declared | as declared | `compliance-check.v1` | — | unchanged | unchanged |
 
-- **Skills.** Under the default of QS-03 (no new plugin): `/foundry-business:assess-materiality` →
-  `materiality.json` (`-035`); `/foundry-business:inventory-emissions <activity.csv>` → inventory and `check-result.v1` (`-036`).
-  The environmental-claim terms (`-037`) are data in `foundry-growth`.
+- **Skills.** Under the default of QS-03 (no new plugin): `/emberdoor-business:assess-materiality` →
+  `materiality.json` (`-035`); `/emberdoor-business:inventory-emissions <activity.csv>` → inventory and `check-result.v1` (`-036`).
+  The environmental-claim terms (`-037`) are data in `emberdoor-growth`.
 - **Checks and gates.** `materiality-lint.mjs`, `emissions-inventory.mjs` (new). Gate: a claim such
   as "carbon neutral" in outbound copy makes `guard-claims.mjs` return `ask` unless it is bound to
   an inventory row (`-037`).
 - **Contracts.** Emits `finding.v1`, `check-result.v1`, `risk.v1`. No emission factor is shipped in
   code; factors are a dated data file the user points at.
-- **Communicates.** Receives from `foundry-economics` (cloud usage), procurement (supplier data).
-  Hands to `foundry-growth` (what may be claimed), `foundry-standards` (evidence for F41),
+- **Communicates.** Receives from `emberdoor-economics` (cloud usage), procurement (supplier data).
+  Hands to `emberdoor-growth` (what may be claimed), `emberdoor-standards` (evidence for F41),
   strategy (targets as objectives).
 - **Configuration.** `advisory.sustainability.factorsFile`, `.boundary`, `.reportingPeriod`.
 - **Acceptance criteria:**
@@ -1367,7 +1367,7 @@ No agent plays "partner": the accountable party is a person.
 
 #### REQ-CONS-STRAT-017 · Pricing and commercial strategy department
 
-- **Priority / owner:** could · maintainer. **Service line:** `PRC`. **Host:** `foundry-sales`
+- **Priority / owner:** could · maintainer. **Service line:** `PRC`. **Host:** `emberdoor-sales`
   (M24, planned), where REQ-K410B-010 already places pricing analysis and the versioned price book.
 - **Agents.**
 
@@ -1376,7 +1376,7 @@ No agent plays "partner": the accountable party is a person.
 | `pricing-analyst` (new) | a project is about to charge for the first time, or to change how it charges | `opus` / `high` (economic modelling row) | inherit | graded willingness-to-pay claims, unit economics from `business-plan`, competitor register → `adr.v1` | `monetisation-lint.mjs`, `check-change-impact.mjs` (M15) | comparing monetisation models on the same unit economics and stating which evidence would change the choice; `business-case-analyst` models a given price and `positioning-strategist` does not price | `adr.v1` artifacts it produced per window |
 | `business-case-analyst`, `evidence-grader`, `positioning-strategist` (exist) | figures, evidence, the claim | as declared | as declared | — | — | unchanged | unchanged |
 
-- **Skills.** `/foundry-sales:design-monetisation <case-id>` → `monetisation.json`, an `adr.v1`
+- **Skills.** `/emberdoor-sales:design-monetisation <case-id>` → `monetisation.json`, an `adr.v1`
   (`-038`). Planned elsewhere: price book, deal check, revenue metrics (M24). Shipped:
   `position-project`, `plan-launch` for go-to-market.
 - **Checks and gates.** `monetisation-lint.mjs` (new). Gate from M31 and the Phase 2 gate: a
@@ -1391,25 +1391,25 @@ No agent plays "partner": the accountable party is a person.
 
 #### REQ-CONS-STRAT-018 · Combination and separation department
 
-- **Priority / owner:** could · maintainer. **Service line:** `PMI`. **Host:** `foundry-business`.
+- **Priority / owner:** could · maintainer. **Service line:** `PMI`. **Host:** `emberdoor-business`.
   At personal scale the transactions are: two projects merge, a maintainer takes over a project, a
   fork is absorbed, a module becomes its own project. Deal origination and valuation are not here.
 - **Agents.**
 
 | Agent | Use it when | Model / effort | Tools | Consumes → emits | Check it calls | The task it alone fits | Usage signal |
 |---|---|---|---|---|---|---|---|
-| `integration-planner` (new) | two code bases, communities or products are to become one, or one is to become two | `sonnet` / `medium` | inherit | audit results, licence inventory, both projects' access and release lists → `plan.v1` (waves: before, day one, after) | `combination-lint.mjs` | sequencing a combination so that on day one names, access, licences, releases and announcements agree; `collaborator-scout` agrees terms with a person and `foundry-orchestrator` runs waves it is given | `plan.v1` artifacts it produced per window |
+| `integration-planner` (new) | two code bases, communities or products are to become one, or one is to become two | `sonnet` / `medium` | inherit | audit results, licence inventory, both projects' access and release lists → `plan.v1` (waves: before, day one, after) | `combination-lint.mjs` | sequencing a combination so that on day one names, access, licences, releases and announcements agree; `collaborator-scout` agrees terms with a person and `emberdoor-orchestrator` runs waves it is given | `plan.v1` artifacts it produced per window |
 | `licence-analyst`, `governance-architect`, `release-communicator`, `collaborator-scout` (exist) | IP and licences, who decides afterwards, the announcement, the terms | as declared | as declared | `finding.v1`, `adr.v1` | — | unchanged | unchanged |
 
-- **Skills.** `/foundry-business:plan-combination <case-id> --kind merge|takeover|absorb-fork|split`
-  → `combination.json`, a `plan.v1` (`-039`). Shipped: `foundry-audit-sweep` and `licence-audit`
+- **Skills.** `/emberdoor-business:plan-combination <case-id> --kind merge|takeover|absorb-fork|split`
+  → `combination.json`, a `plan.v1` (`-039`). Shipped: `emberdoor-audit-sweep` and `licence-audit`
   for diligence; `decompose-service` for code-level separation.
 - **Checks and gates.** `combination-lint.mjs` (new). Gate: a day-one item that transfers a
   repository, a package name or a domain is an outward, irreversible action and goes through the
   action ledger and, by connector, through the M17 gate.
 - **Contracts.** Consumes `review.v1`, `finding.v1`. Emits `plan.v1`, `risk.v1`, `handoff.v2`.
-- **Communicates.** Receives from strategy (the decision to combine). Hands to `foundry-legal`
-  (licences, contributor IP), `foundry-oss` (governance, release notes), the programme office
+- **Communicates.** Receives from strategy (the decision to combine). Hands to `emberdoor-legal`
+  (licences, contributor IP), `emberdoor-oss` (governance, release notes), the programme office
   (benefit rows for the expected gains).
 - **Configuration.** `advisory.combination.dayOneDate`.
 - **Acceptance criteria:**
@@ -1421,19 +1421,19 @@ No agent plays "partner": the accountable party is a person.
 - **Priority / owner:** could · maintainer. **Service line:** `PUB`. **Host:** none of its own.
   Advising a government is outside scale (`-009`). What a person meets is the other side of the
   table: answering a consultation, applying for public money, bidding in a tender, building a
-  civic service. Those have owners already: `foundry-research` (evidence), `foundry-economics`
-  (`funding-analyst`), `foundry-sales` after M24 (tender answers, REQ-K410B-011), and the
+  civic service. Those have owners already: `emberdoor-research` (evidence), `emberdoor-economics`
+  (`funding-analyst`), `emberdoor-sales` after M24 (tender answers, REQ-K410B-011), and the
   `pa-italia` profile.
 - **Agents.** No new agent: `domain-researcher`, `evidence-verifier`, `technical-writer`,
   `funding-analyst`, `accessibility-compliance-analyst`.
-- **Skills.** `/foundry-research:write-policy-brief <case-id>` → a brief in which each factual
+- **Skills.** `/emberdoor-research:write-policy-brief <case-id>` → a brief in which each factual
   sentence carries a source tier and two dates (`-040`). Shipped: `research-domain`,
   `prepare-fundraise`.
 - **Checks and gates.** `claims-bind.mjs`; the boundary gate (a brief states a position, never a
   legal conclusion).
 - **Contracts.** Consumes `fact.v1` (domain). Emits a deliverable under the case and `review.v1`.
-- **Communicates.** Receives from strategy. Hands to `foundry-legal` (a legal question raised by
-  the consultation) and `foundry-growth` (publication).
+- **Communicates.** Receives from strategy. Hands to `emberdoor-legal` (a legal question raised by
+  the consultation) and `emberdoor-growth` (publication).
 - **Configuration.** none beyond the case file.
 - **Acceptance criteria:**
   - Given the registry entry `public-sector`, when the check runs, then it prints 0 new agents,
@@ -1442,7 +1442,7 @@ No agent plays "partner": the accountable party is a person.
 
 #### REQ-CONS-STRAT-020 · Research and benchmarking desk
 
-- **Priority / owner:** should · maintainer. **Service line:** `ADV`. **Host:** `foundry-research`,
+- **Priority / owner:** should · maintainer. **Service line:** `ADV`. **Host:** `emberdoor-research`,
   unchanged. It is the desk every other department asks first.
 - **Agents.** No new agent: `domain-researcher`, `evidence-verifier`, `tech-scout`.
 - **Skills.** Shipped: `research-domain`, `evaluate-technology`. No new skill: a benchmark figure
@@ -1463,7 +1463,7 @@ No agent plays "partner": the accountable party is a person.
 Each closes one or more GAP rows of section 5.2. Scripts live in the host plugin's `scripts/`
 directory and tests in its `test/` directory, with fixtures for exit 0, 1 and 2; each writes
 `check-result.v1` when asked for JSON. Files a user keeps are under the case directory or under
-`.foundry/advisory/`.
+`.emberdoor/advisory/`.
 
 #### REQ-CONS-STRAT-021 · Strategy case: options and a choice
 
@@ -1483,7 +1483,7 @@ directory and tests in its `test/` directory, with fixtures for exit 0, 1 and 2;
 - **Acceptance criteria:**
   - Given `advisory.strategy.minOptions: 2` and an `options.json` with three options, one of kind
     `no-change`, weights summing to 1, and each score bound to a claim id, when
-    `node plugins/foundry-business/scripts/strategy-lint.mjs <case-dir>` runs, then it exits 0.
+    `node plugins/emberdoor-business/scripts/strategy-lint.mjs <case-dir>` runs, then it exits 0.
   - Given a file with exactly `minOptions` options including the `no-change` one, when the check
     runs, then it exits 0; with one fewer it exits 1 with `TOO_FEW_OPTIONS` (boundary).
   - Given a file with no option of kind `no-change`, when the check runs, then it exits 1 with
@@ -1496,8 +1496,8 @@ directory and tests in its `test/` directory, with fixtures for exit 0, 1 and 2;
   - Given `chosen` set and an ADR file under `docs/adr/` with no `reviewOn:` line in its first 60
     lines, when the check runs, then it exits 1 with `NO_REVIEW_DATE`.
   - Given no `options.json`, when the check runs, then it exits 2.
-- **Traces to:** `plugins/foundry-core/schemas/adr.v1.schema.json`;
-  `plugins/foundry-research/skills/evaluate-technology/SKILL.md` (weights before scoring);
+- **Traces to:** `plugins/emberdoor-core/schemas/adr.v1.schema.json`;
+  `plugins/emberdoor-research/skills/evaluate-technology/SKILL.md` (weights before scoring);
   Strategy&'s four choices as one published framing [S-sand-efs].
 
 #### REQ-CONS-STRAT-022 · Issue tree with a hypothesis register
@@ -1509,29 +1509,29 @@ directory and tests in its `test/` directory, with fixtures for exit 0, 1 and 2;
   whether the branches are exhaustive is a judgement the reviewer records.
 - **Acceptance criteria:**
   - Given a tree whose leaves each carry a hypothesis, an analysis and a status, when
-    `node plugins/foundry-business/scripts/issue-tree-lint.mjs <case-dir>` runs, then it exits 0.
+    `node plugins/emberdoor-business/scripts/issue-tree-lint.mjs <case-dir>` runs, then it exits 0.
   - Given a leaf with status `confirmed` and an empty `claims[]`, when the check runs, then it
     exits 1 with `CONFIRMED_WITHOUT_EVIDENCE`.
   - Given a node with exactly one child, when the check runs, then it exits 1 with
     `SINGLE_CHILD` (a split into one part is not a split).
-- **Traces to:** `plugins/foundry-business/skills/grade-evidence/SKILL.md`.
+- **Traces to:** `plugins/emberdoor-business/skills/grade-evidence/SKILL.md`.
 
 #### REQ-CONS-STRAT-023 · Market-entry assessment
 
 - **Priority / owner:** could · maintainer. **Closes:** `SM-004`, `SM-010`.
 - **Design.** `market-entry/<market>.json`: demand claims (ids), the alternatives present there,
   cost to serve (an `estimate.v1` reference), `regulatory` (a reference to a `compliance-check.v1`
-  set produced by `foundry-legal`, or `pending` with the `handoff.v2` id), `go` / `no-go` /
+  set produced by `emberdoor-legal`, or `pending` with the `handoff.v2` id), `go` / `no-go` /
   `defer` with a review date. `market-entry-lint.mjs` checks it.
 - **Acceptance criteria:**
   - Given an assessment with `go` and `regulatory: "pending"`, when
-    `node plugins/foundry-business/scripts/market-entry-lint.mjs <case-dir>` runs, then it exits 1
+    `node plugins/emberdoor-business/scripts/market-entry-lint.mjs <case-dir>` runs, then it exits 1
     with `REGULATORY_PENDING`.
   - Given an assessment with `defer`, a review date and each demand claim graded, when the check
     runs, then it exits 0.
   - Given an assessment whose text states that an activity "is permitted" in the market, when the
     boundary gate of `-004` reads it, then the write is denied unless a reviewer is named.
-- **Traces to:** `ROADMAP.md` section 6 row 2; `plugins/foundry-legal` compliance engine.
+- **Traces to:** `ROADMAP.md` section 6 row 2; `plugins/emberdoor-legal` compliance engine.
 
 #### REQ-CONS-STRAT-024 · Scenario set with indicators
 
@@ -1543,24 +1543,24 @@ directory and tests in its `test/` directory, with fixtures for exit 0, 1 and 2;
   `review-due.mjs` extension of `-002`.
 - **Acceptance criteria:**
   - Given two scenarios each with one indicator and a `checkOn` date, when
-    `node plugins/foundry-business/scripts/scenario-lint.mjs <case-dir>` runs, then it exits 0.
+    `node plugins/emberdoor-business/scripts/scenario-lint.mjs <case-dir>` runs, then it exits 0.
   - Given a scenario with no indicator, when the check runs, then it exits 1 with
     `NO_LEADING_INDICATOR`.
   - Given one scenario only, when the check runs, then it exits 1 with `SINGLE_SCENARIO`; given
     `advisory.scenarios.max` unset, it exits 2.
-- **Traces to:** `plugins/foundry-core/schemas/risk.v1.schema.json`; REQ-K410B-004 (M32).
+- **Traces to:** `plugins/emberdoor-core/schemas/risk.v1.schema.json`; REQ-K410B-004 (M32).
 
 #### REQ-CONS-STRAT-025 · Idea funnel with stop criteria
 
 - **Priority / owner:** could · maintainer. **Closes:** `SM-007`.
-- **Design.** `.foundry/advisory/funnel.csv`: `id`, `idea`, `stage` (`idea`, `test`, `build`,
+- **Design.** `.emberdoor/advisory/funnel.csv`: `id`, `idea`, `stage` (`idea`, `test`, `build`,
   `stopped`, `shipped`), `assumptionUnderTest`, `stopIf` (a measurable condition with a date),
   `evidence` (claim ids), `updated`. `funnel-lint.mjs` checks it. Overlap: REQ-K410B-014 (M31)
   pre-registers an experiment and its readout. The funnel is the list across ideas; once M31 ships,
   a row in stage `test` points at the pre-registration and does not restate the criterion.
 - **Acceptance criteria:**
   - Given a row in stage `test` with a `stopIf` condition and date, when
-    `node plugins/foundry-business/scripts/funnel-lint.mjs` runs, then it exits 0.
+    `node plugins/emberdoor-business/scripts/funnel-lint.mjs` runs, then it exits 0.
   - Given a row in stage `build` with empty `evidence`, when the check runs, then it exits 1 with
     `BUILT_WITHOUT_TEST`.
   - Given a row whose `stopIf` date has passed and whose stage is unchanged, when the check runs
@@ -1573,7 +1573,7 @@ directory and tests in its `test/` directory, with fixtures for exit 0, 1 and 2;
 - **Priority / owner:** should · maintainer. **Closes:** `SM-088`.
 - **Story:** As a person with several projects, I want each one given a disposition on a fixed
   date, so that hours go where I decided and not where habit takes them.
-- **Design.** `.foundry/advisory/portfolio.csv`, kept in the repository the owner names as the
+- **Design.** `.emberdoor/advisory/portfolio.csv`, kept in the repository the owner names as the
   portfolio root: `project`, `path`, `purpose`, `metric` (name, source or command), `hoursPerWeek`,
   `disposition` (`invest`, `hold`, `stop`, `hand-over`), `decidedOn`, `reviewOn`.
   `portfolio-lint.mjs` checks it; the skill runs each metric command it is allowed to run and
@@ -1581,13 +1581,13 @@ directory and tests in its `test/` directory, with fixtures for exit 0, 1 and 2;
 - **Acceptance criteria:**
   - Given three rows whose `hoursPerWeek` sum to at most `advisory.people.hoursPerWeek`, each with a
     metric source and a future `reviewOn`, when
-    `node plugins/foundry-business/scripts/portfolio-lint.mjs` runs, then it exits 0.
+    `node plugins/emberdoor-business/scripts/portfolio-lint.mjs` runs, then it exits 0.
   - Given rows whose hours sum to more than the configured hours, when the check runs, then it
     exits 1 with `OVERCOMMITTED` and both figures; a sum equal to the configured hours exits 0
     (boundary).
   - Given a row with disposition `invest` and no metric source, when the check runs, then it exits
     1 with `INVEST_WITHOUT_MEASURE`.
-- **Traces to:** `plugins/foundry-business/scripts/review-due.mjs`.
+- **Traces to:** `plugins/emberdoor-business/scripts/review-due.mjs`.
 
 #### REQ-CONS-STRAT-027 · Initiative and benefit register
 
@@ -1596,7 +1596,7 @@ directory and tests in its `test/` directory, with fixtures for exit 0, 1 and 2;
 - **Story:** As the decision owner, I want each initiative tied to the benefit it was funded for
   and to the measurement that will show it, so that "delivered" and "worked" are two separate
   facts.
-- **Design.** `.foundry/advisory/benefits.csv`: `initiative` (a milestone id of `plan.v1` or a
+- **Design.** `.emberdoor/advisory/benefits.csv`: `initiative` (a milestone id of `plan.v1` or a
   tracker item), `decision` (the `adr.v1` number), `benefit`, `metric`, `unit`, `baseline`,
   `baselineOn`, `target`, `measureBy` (a command or a named source), `measureOn`, `measured`,
   `measuredOn`, `owner`. Status is computed, never typed: `not-due`, `due`, `met`, `missed`,
@@ -1609,7 +1609,7 @@ directory and tests in its `test/` directory, with fixtures for exit 0, 1 and 2;
   computed status.
 - **Acceptance criteria:**
   - Given a row with baseline 40, target 60, a `measureBy` command, a `measureOn` date in the
-    future and a named owner, when `node plugins/foundry-pmo/scripts/benefits-lint.mjs` runs, then
+    future and a named owner, when `node plugins/emberdoor-pmo/scripts/benefits-lint.mjs` runs, then
     it exits 0 and reports the row `not-due`.
   - Given a row with a `status` column typed by hand, when the check runs, then it exits 1 with
     `STATUS_TYPED`.
@@ -1623,8 +1623,8 @@ directory and tests in its `test/` directory, with fixtures for exit 0, 1 and 2;
   - Given an initiative id that matches no milestone of the plan and no tracker item, when the
     check runs, then it exits 1 with `ORPHAN_BENEFIT`.
   - Given no register file, when the check runs, then it exits 2.
-- **Traces to:** `plugins/foundry-core/schemas/plan.v1.schema.json`;
-  `plugins/foundry-business/agents/decision-steward.md` (outcome `unmeasured`, never `met` by
+- **Traces to:** `plugins/emberdoor-core/schemas/plan.v1.schema.json`;
+  `plugins/emberdoor-business/agents/decision-steward.md` (outcome `unmeasured`, never `met` by
   default); Strategy&'s "benefit tracking … and ownership handover" [S-sand-vrms]; M106 metric
   registry, which the `metric` column reads once it exists.
 
@@ -1646,7 +1646,7 @@ directory and tests in its `test/` directory, with fixtures for exit 0, 1 and 2;
   - Given a fixture whose tracker export is older than `advisory.health.maxExportAgeDays`, when the
     skill runs, then the verdict is `block` with `STALE_INPUT`; with the key unset the skill stops
     with exit 2.
-- **Traces to:** `plugins/foundry-pmo/skills/status-report/SKILL.md`; ISO 21502 and PMI's
+- **Traces to:** `plugins/emberdoor-pmo/skills/status-report/SKILL.md`; ISO 21502 and PMI's
   programme and earned-value standards as named references [S-iso-21502] [S-pmi-std].
 
 #### REQ-CONS-STRAT-029 · Cost-base review
@@ -1658,19 +1658,19 @@ directory and tests in its `test/` directory, with fixtures for exit 0, 1 and 2;
   `renegotiate`, `replace`), `decidedBy`, `reviewOn`. `cost-base-lint.mjs` checks the result.
 - **Acceptance criteria:**
   - Given each line classed and disposed with a `reviewOn` date, when
-    `node plugins/foundry-economics/scripts/cost-base-lint.mjs costs.csv` runs, then it exits 0 and
+    `node plugins/emberdoor-economics/scripts/cost-base-lint.mjs costs.csv` runs, then it exits 0 and
     prints totals per class.
   - Given a line with class `unclear` and disposition `keep`, when the check runs, then it exits 1
     with `KEPT_WITHOUT_PURPOSE`.
   - Given a line whose amount has no currency code, when the check runs, then it exits 2 for that
     file: totals across unknown currencies are not computed.
-- **Traces to:** `plugins/foundry-economics/skills/budget-tracking/SKILL.md`; L.E.K.'s framing of
+- **Traces to:** `plugins/emberdoor-economics/skills/budget-tracking/SKILL.md`; L.E.K.'s framing of
   costs "as a portfolio of investments" [S-lek-perf].
 
 #### REQ-CONS-STRAT-030 · Decision-rights register
 
 - **Priority / owner:** should · maintainer. **Closes:** `SM-022`.
-- **Design.** `.foundry/advisory/decision-rights.json`: `decisionTypes[]`, each with `id`,
+- **Design.** `.emberdoor/advisory/decision-rights.json`: `decisionTypes[]`, each with `id`,
   `examples`, `accountable` (exactly one named person or role), `consulted[]`, `informed[]`,
   `mayBeDelegatedToAgent` (boolean), `deputy`. `decision-rights-lint.mjs` checks the register and
   compares it with each ADR Markdown file under `docs/adr/` that carries a `decisionType:` line
@@ -1678,7 +1678,7 @@ directory and tests in its `test/` directory, with fixtures for exit 0, 1 and 2;
   `deciders:` and `producedBy:` lines.
 - **Acceptance criteria:**
   - Given a register in which each type has one accountable holder, when
-    `node plugins/foundry-business/scripts/decision-rights-lint.mjs` runs, then it exits 0.
+    `node plugins/emberdoor-business/scripts/decision-rights-lint.mjs` runs, then it exits 0.
   - Given a type with two accountable holders, or none, when the check runs, then it exits 1 with
     `ACCOUNTABLE_NOT_ONE`.
   - Given a type with `mayBeDelegatedToAgent: false` and an ADR file of that type whose
@@ -1686,23 +1686,23 @@ directory and tests in its `test/` directory, with fixtures for exit 0, 1 and 2;
     runs, then it exits 1 with `AGENT_DECIDED`.
   - Given a type with no `deputy`, when the check runs, then it exits 0 and emits one `risk.v1`
     of category `people`.
-- **Traces to:** `plugins/foundry-oss/agents/governance-architect.md` (bus-factor `risk.v1`).
+- **Traces to:** `plugins/emberdoor-oss/agents/governance-architect.md` (bus-factor `risk.v1`).
 
 #### REQ-CONS-STRAT-031 · Skills and capacity register
 
 - **Priority / owner:** should · maintainer. **Closes:** `SM-023`, `SM-028`, `SM-029`.
-- **Design.** `.foundry/advisory/skills.csv`: `skill`, `holder` (a person or an agent name),
+- **Design.** `.emberdoor/advisory/skills.csv`: `skill`, `holder` (a person or an agent name),
   `level` (`none`, `guided`, `independent`, `can-teach`), `evidence` (a path, a commit, a
   certificate reference), `updated`. A plan declares the skills a milestone needs. `skills-lint.mjs`
   joins the two. Levels describe the holder's own statement with evidence; the register is never
   used to rank people, and a file that holds more than `advisory.people.maxPeople` human holders
-  makes the check stop and ask for `foundry-legal` review. Overlap: M72 plans
-  `.foundry/ims/competence.csv` (element I6) as the competence record of a management system.
+  makes the check stop and ask for `emberdoor-legal` review. Overlap: M72 plans
+  `.emberdoor/ims/competence.csv` (element I6) as the competence record of a management system.
   The two must be one file once M72 ships; this requirement adds the join with what a plan
   demands and the single-holder risk, which I6 does not ask for.
 - **Acceptance criteria:**
   - Given a plan that needs `postgres` at `independent` and a register row giving a human holder
-    that level with an evidence path, when `node plugins/foundry-people/scripts/skills-lint.mjs`
+    that level with an evidence path, when `node plugins/emberdoor-people/scripts/skills-lint.mjs`
     runs, then it exits 0.
   - Given a needed skill held at the needed level by exactly one holder, when the check runs, then
     it exits 0 and emits a `risk.v1` (category `people`) naming the skill.
@@ -1717,13 +1717,13 @@ directory and tests in its `test/` directory, with fixtures for exit 0, 1 and 2;
 
 - **Priority / owner:** could · maintainer. **Closes:** `SM-033`.
 - **Acceptance criteria:**
-  - Given a `SKILL_GAP` finding for `postgres`, when `/foundry-people:plan-learning postgres`
+  - Given a `SKILL_GAP` finding for `postgres`, when `/emberdoor-people:plan-learning postgres`
     runs, then it returns a `plan.v1` whose milestones each name an exercise in the project's own
     repository and a check command that shows the exercise done, and whose last milestone updates
     the register row.
   - Given a skill with no gap finding, when the skill runs, then it stops and says so; it writes
     no plan.
-- **Traces to:** `plugins/foundry-core/schemas/plan.v1.schema.json`.
+- **Traces to:** `plugins/emberdoor-core/schemas/plan.v1.schema.json`.
 
 #### REQ-CONS-STRAT-033 · Process map with a waste check
 
@@ -1734,7 +1734,7 @@ directory and tests in its `test/` directory, with fixtures for exit 0, 1 and 2;
   reports hand-offs, waits and steps with no output, and totals labelled by how they were obtained.
 - **Acceptance criteria:**
   - Given a process whose steps each have an actor, an output and a labelled duration, when
-    `node plugins/foundry-business/scripts/process-lint.mjs process/release.json` (the default host
+    `node plugins/emberdoor-business/scripts/process-lint.mjs process/release.json` (the default host
     of M33) runs, then it exits 0 and prints
     total touch time and total wait time, each marked `measured` or `estimated`.
   - Given a step with no output, when the check runs, then it exits 1 with `STEP_WITHOUT_OUTPUT`.
@@ -1753,7 +1753,7 @@ directory and tests in its `test/` directory, with fixtures for exit 0, 1 and 2;
   a `tco-model` result), `chosen`, `handoffs[]`. `sourcing-lint.mjs` checks it.
 - **Acceptance criteria:**
   - Given two quotes each received after `criteriaFixedAt`, each scored on each criterion, and a
-    `tco` reference, when `node plugins/foundry-procurement/scripts/sourcing-lint.mjs` runs, then
+    `tco` reference, when `node plugins/emberdoor-procurement/scripts/sourcing-lint.mjs` runs, then
     it exits 0.
   - Given a quote with `receivedAt` earlier than `criteriaFixedAt`, when the check runs, then it
     exits 1 with `CRITERIA_AFTER_QUOTES`.
@@ -1761,7 +1761,7 @@ directory and tests in its `test/` directory, with fixtures for exit 0, 1 and 2;
     `SINGLE_SOURCE_UNEXPLAINED`.
   - Given a chosen vendor that fails a `must` requirement, when the check runs, then it exits 1
     with `MUST_NOT_MET`.
-- **Traces to:** `plugins/foundry-economics/skills/tco-model/SKILL.md`; M29.
+- **Traces to:** `plugins/emberdoor-economics/skills/tco-model/SKILL.md`; M29.
 
 #### REQ-CONS-STRAT-035 · Materiality and target register
 
@@ -1772,7 +1772,7 @@ directory and tests in its `test/` directory, with fixtures for exit 0, 1 and 2;
   works from; no text of a standard is shipped). Targets are also rows of the benefit register.
 - **Acceptance criteria:**
   - Given a topic with a reason, evidence and a target that has a baseline and a measurement
-    source, when `node plugins/foundry-business/scripts/materiality-lint.mjs` runs (default of QS-03), then it exits 0.
+    source, when `node plugins/emberdoor-business/scripts/materiality-lint.mjs` runs (default of QS-03), then it exits 0.
   - Given a target with no baseline, when the check runs, then it exits 1 with `NO_BASELINE`.
   - Given a file that says the project "complies with" a named framework, when the boundary gate
     reads it, then the write is denied.
@@ -1789,7 +1789,7 @@ directory and tests in its `test/` directory, with fixtures for exit 0, 1 and 2;
   measure with the reason, and never fills a gap with an average.
 - **Acceptance criteria:**
   - Given an activity row in kWh and a factor for kWh inside its validity dates, when
-    `node plugins/foundry-business/scripts/emissions-inventory.mjs activity.csv` (default of QS-03) runs, then it exits 0 and prints the
+    `node plugins/emberdoor-business/scripts/emissions-inventory.mjs activity.csv` (default of QS-03) runs, then it exits 0 and prints the
     row's result with the factor's source and retrieval date.
   - Given a row whose unit has no factor, when the check runs, then it exits 1, that row is
     reported `could-not-measure`, and the printed total is labelled "partial: n of m rows".
@@ -1802,21 +1802,21 @@ directory and tests in its `test/` directory, with fixtures for exit 0, 1 and 2;
 #### REQ-CONS-STRAT-037 · Environmental-claim terms in the outbound copy gate
 
 - **Priority / owner:** should · maintainer. **Kind:** regulatory; the legal reading is for
-  `foundry-legal`, which this requirement does not replace. **Closes:** `SM-079`.
-- **Design.** `plugins/foundry-growth` gains a data file of environmental claim terms (for example
+  `emberdoor-legal`, which this requirement does not replace. **Closes:** `SM-079`.
+- **Design.** `plugins/emberdoor-growth` gains a data file of environmental claim terms (for example
   "carbon neutral", "net zero", "green", "climate positive"), each with the evidence kind that
   binds it (an inventory row, a target row, a certificate reference), `source`, `retrieved`,
   `expires`. The existing `guard-claims.mjs` reads it and keeps its rule: it returns `ask`, never
   `deny`, for what copy says. No law is cited as fact in the file's messages.
 - **Acceptance criteria:**
   - Given outbound copy with "carbon neutral" and a reference to an inventory file whose total is
-    not partial, when `node --test plugins/foundry-growth/test/guard-claims.test.mjs` runs the
+    not partial, when `node --test plugins/emberdoor-growth/test/guard-claims.test.mjs` runs the
     fixture, then the hook returns no decision and the write proceeds.
   - Given the same copy with no reference, when the fixture runs, then the hook returns `ask` and
     the message names the missing evidence kind.
   - Given the same copy bound to an inventory labelled partial, when the fixture runs, then the
     hook returns `ask` and names the partial total.
-- **Traces to:** `plugins/foundry-growth/hooks/guard-claims.mjs`; `ROADMAP.md` section 6 row 12.
+- **Traces to:** `plugins/emberdoor-growth/hooks/guard-claims.mjs`; `ROADMAP.md` section 6 row 12.
 
 #### REQ-CONS-STRAT-038 · Monetisation options record
 
@@ -1828,12 +1828,12 @@ directory and tests in its `test/` directory, with fixtures for exit 0, 1 and 2;
 - **Acceptance criteria:**
   - Given two paid models and one `free` model sharing one assumptions file, each price point
     bound to a claim graded C or higher, when
-    `node plugins/foundry-sales/scripts/monetisation-lint.mjs <case-dir>` runs, then it exits 0.
+    `node plugins/emberdoor-sales/scripts/monetisation-lint.mjs <case-dir>` runs, then it exits 0.
   - Given a price point bound only to a claim graded D or E, when the check runs, then it exits 1
     with `PRICE_ON_OPINION`.
   - Given models computed from different assumption files, when the check runs, then it exits 1
     with `ASSUMPTIONS_DIFFER`.
-- **Traces to:** `plugins/foundry-economics/skills/business-plan/SKILL.md` ("It models a price; it
+- **Traces to:** `plugins/emberdoor-economics/skills/business-plan/SKILL.md` ("It models a price; it
   does not set one"); REQ-K410B-010; Simon-Kucher's list of monetisation models [S-sk-mon].
 
 #### REQ-CONS-STRAT-039 · Combination and separation readiness
@@ -1847,14 +1847,14 @@ directory and tests in its `test/` directory, with fixtures for exit 0, 1 and 2;
   register), `rollback` (what is still reversible after day one).
 - **Acceptance criteria:**
   - Given a `merge` file in which each group has at least one item and each item has an owner, when
-    `node plugins/foundry-business/scripts/combination-lint.mjs <case-dir>` runs, then it exits 0.
+    `node plugins/emberdoor-business/scripts/combination-lint.mjs <case-dir>` runs, then it exits 0.
   - Given a `licences` group with no audit reference, when the check runs, then it exits 1 with
     `LICENCES_UNCHECKED`.
   - Given an `access` item whose "after" list still holds a person marked as leaving, when the
     check runs with `--on` equal to `dayOne`, then it exits 1 with `ACCESS_NOT_REVOKED`; the day
     before `dayOne` it exits 0 with a warning (boundary).
   - Given an empty `rollback` group, when the check runs, then it exits 1 with `NO_ROLLBACK_STATED`.
-- **Traces to:** `plugins/foundry-legal/skills/licence-audit/SKILL.md`; L.E.K.'s integration
+- **Traces to:** `plugins/emberdoor-legal/skills/licence-audit/SKILL.md`; L.E.K.'s integration
   elements (integration strategy, synergy realisation, integration office, organisation,
   communications) [S-lek-pmi]; EY-Parthenon's "Operating model and Day One readiness" [S-eyp-mai].
 
@@ -1863,12 +1863,12 @@ directory and tests in its `test/` directory, with fixtures for exit 0, 1 and 2;
 - **Priority / owner:** could · maintainer. **Closes:** `SM-105`.
 - **Acceptance criteria:**
   - Given a case of department `public-sector` and a consultation document supplied by the user,
-    when `/foundry-research:write-policy-brief <case-id>` runs, then the deliverable has four
+    when `/emberdoor-research:write-policy-brief <case-id>` runs, then the deliverable has four
     parts (the question asked, the evidence, the position, what is not known), and
     `claims-bind.mjs` exits 0 on it.
   - Given a draft sentence that states what a law requires, when the boundary gate reads it, then
     the write is denied unless the sentence is a quotation with a source and a retrieval date.
-- **Traces to:** `plugins/foundry-research/skills/research-domain/SKILL.md`.
+- **Traces to:** `plugins/emberdoor-research/skills/research-domain/SKILL.md`.
 
 ### 6.6 How the departments talk to each other
 
@@ -1912,7 +1912,7 @@ fold in my fork."**
 
 ```
 owner ── question ──▶ open-case (combination)
-   integration-planner ── handoff.v2 ──▶ foundry-audit-sweep (dev)         review.v1, finding.v1
+   integration-planner ── handoff.v2 ──▶ emberdoor-audit-sweep (dev)         review.v1, finding.v1
    integration-planner ── handoff.v2 ──▶ licence-analyst (legal)           licence inventory, DCO/CLA state
    integration-planner ── handoff.v2 ──▶ governance-architect (oss)        adr.v1: who decides after
    integration-planner ── plan-combination ──▶ combination.json, plan.v1   before / day one / after
@@ -1955,31 +1955,31 @@ to state a programme's current rates or deadlines.
 
 | Department | Host plugin | Exists today | New plugin needed |
 |---|---|---|---|
-| Strategy (`-010`) | `foundry-business` | yes | no |
-| Transformation and programme office (`-011`) | `foundry-pmo` (cost-base review in `foundry-economics`) | yes | no |
-| Organisation and operating model (`-012`) | `foundry-business` | yes | no |
-| People and change (`-013`) | `foundry-people` | no, planned M28 | no (already planned) |
-| Operations excellence (`-014`) | as M33 decides; default `foundry-business` | yes | no |
-| Supply chain and procurement (`-015`) | `foundry-procurement` | no, planned M29 | no (already planned) |
-| Sustainability and climate (`-016`) | open | — | **proposed: `foundry-sustainability`, or none** (QS-03) |
-| Pricing and commercial strategy (`-017`) | `foundry-sales` | no, planned M24 | no (already planned) |
-| Combination and separation (`-018`) | `foundry-business` | yes | no |
-| Public-sector advisory (`-019`) | `foundry-research`, `foundry-economics` | yes | no |
-| Research and benchmarking desk (`-020`) | `foundry-research` | yes | no |
-| Firm layer (`-001` to `-008`) | `foundry-core` (registry, boundary gate), `foundry-business` (case, claims, usage, review) | yes | no |
+| Strategy (`-010`) | `emberdoor-business` | yes | no |
+| Transformation and programme office (`-011`) | `emberdoor-pmo` (cost-base review in `emberdoor-economics`) | yes | no |
+| Organisation and operating model (`-012`) | `emberdoor-business` | yes | no |
+| People and change (`-013`) | `emberdoor-people` | no, planned M28 | no (already planned) |
+| Operations excellence (`-014`) | as M33 decides; default `emberdoor-business` | yes | no |
+| Supply chain and procurement (`-015`) | `emberdoor-procurement` | no, planned M29 | no (already planned) |
+| Sustainability and climate (`-016`) | open | — | **proposed: `emberdoor-sustainability`, or none** (QS-03) |
+| Pricing and commercial strategy (`-017`) | `emberdoor-sales` | no, planned M24 | no (already planned) |
+| Combination and separation (`-018`) | `emberdoor-business` | yes | no |
+| Public-sector advisory (`-019`) | `emberdoor-research`, `emberdoor-economics` | yes | no |
+| Research and benchmarking desk (`-020`) | `emberdoor-research` | yes | no |
+| Firm layer (`-001` to `-008`) | `emberdoor-core` (registry, boundary gate), `emberdoor-business` (case, claims, usage, review) | yes | no |
 
 Eleven departments, six host plugins, three of which the roadmap already plans. At most one
 plugin is added by this slice. If it is, the `author-new-plugin` runbook applies as written: the
 manifest and marketplace entry first; the kernel dependency pinned to the kernel's current minor;
 `incubating` and `defaultEnabled: false`; disjoint write perimeters per authoring agent; each
-cited `references/*.md` written in the same lot; no shipped asset citing `.foundry/blackboard/`;
+cited `references/*.md` written in the same lot; no shipped asset citing `.emberdoor/blackboard/`;
 the plugin count updated in the thirteen places of trap 5, with `profiles/full.json` treated as
 functional; bilingual site pages; the icon decided before any submission; and the full gate list
-(`validate-assets`, the test glob, `foundry doctor`, `claude plugin validate` on the plugin and
+(`validate-assets`, the test glob, `emberdoor doctor`, `claude plugin validate` on the plugin and
 the marketplace, the site build).
 
 The owner test of `ROADMAP.md` section 3.1 applied to the one open case: would the person who
-opens `foundry-standards` to prepare an ISO 14001 audit run a materiality ranking and an
+opens `emberdoor-standards` to prepare an ISO 14001 audit run a materiality ranking and an
 emissions inventory as part of the same job? In a company, often not; for one person, the same
 person does both and also keeps the OKRs. That is why the answer is left to the maintainer.
 
@@ -2002,7 +2002,7 @@ person does both and also keeps the OKRs. That is why the answer is left to the 
 | **Total** | **9** | **21** | **21** | **1** |
 
 Also added: two data files in the kernel (`departments.json`, `boundary-terms.json`), one data
-file in `foundry-growth` (environmental claim terms, extending the existing hook), one playbook
+file in `emberdoor-growth` (environmental claim terms, extending the existing hook), one playbook
 (`advisory.yaml`), one `advisory` block in `profiles/scales.json`. No new contract schema: each
 register is a data file checked by a script, the pattern `ROADMAP.md` section 4.11 records for
 revision 2c. The ratio is 21 checks to 9 agents, and each agent names a check it calls, which is
@@ -2014,12 +2014,12 @@ the rule of section 2.2 of the roadmap (`fact-0019`).
 
 ### 7.1 Regulated and professional work
 
-Foundry's rule, restated from the brief: output never asserts compliance or a professional opinion
+Emberdoor's rule, restated from the brief: output never asserts compliance or a professional opinion
 from absence of evidence, and never states a rate, threshold, deadline or legal citation as fact
 without a dated source. `REQ-CONS-STRAT-004` turns the first half into a gate on advisory
 deliverables; the dated-data rule of `ROADMAP.md` section 2.3 covers the second.
 
-| Where this slice touches it | Offerings | What Foundry may do | What Foundry must never claim |
+| Where this slice touches it | Offerings | What Emberdoor may do | What Emberdoor must never claim |
 |---|---|---|---|
 | Legal advice | regulatory strategy and market entry (`SM-004`, `SM-010`), contract terms (`SM-062`, `SM-068`), licence and IP questions in a combination (`SM-093`–`SM-099`), employment matters in the people line | list the regimes that appear to apply and the evidence found; organise documents; draft questions and a first text for a lawyer; record the lawyer's answer with name and date | that an activity is lawful, permitted or compliant; that a contract clause is enforceable; that a licence allows a use |
 | Statutory audit and assurance | sustainability reporting (`SM-072`), internal control in cost and programme work | assemble the register, the data sources and the calculation trail; show what could not be measured | an opinion, "assured", "verified", "audited", or a statement that a report meets a reporting standard |
@@ -2028,8 +2028,8 @@ deliverables; the dated-data rule of `ROADMAP.md` section 2.3 covers the second.
 | Insolvency and restructuring | turnaround (`SM-018`) | compute runway from the user's figures; list decisions that have dates | advice to directors on duties or on a filing |
 | Medical and clinical | sector pricing and market access (`SM-084`) | nothing in this slice; see the industry-verticals slice | any clinical or reimbursement conclusion |
 | Safety certification | manufacturing, maintenance, capital projects (`SM-050`, `SM-052`, `SM-053`) | nothing in this slice | that a product, plant or procedure is safe or certified |
-| Assessment of people | assessment and succession (`SM-031`), workforce analytics (`SM-044`), the skills register (`-031`) | record what a holder states about their own skills, with evidence; flag single holders as a project risk | a ranking, score or suitability judgement about a person; M28 routes any candidate-ranking prompt to `foundry-legal` as a signal |
-| Environmental claims | `SM-079`, `-036`, `-037` (a question to the author, not a block: `guard-claims.mjs` returns `ask`) | compute an inventory from the user's data with dated factors; label partial totals | "carbon neutral", "net zero" or similar as Foundry's conclusion; a statement that a claim satisfies a consumer or advertising rule |
+| Assessment of people | assessment and succession (`SM-031`), workforce analytics (`SM-044`), the skills register (`-031`) | record what a holder states about their own skills, with evidence; flag single holders as a project risk | a ranking, score or suitability judgement about a person; M28 routes any candidate-ranking prompt to `emberdoor-legal` as a signal |
+| Environmental claims | `SM-079`, `-036`, `-037` (a question to the author, not a block: `guard-claims.mjs` returns `ask`) | compute an inventory from the user's data with dated factors; label partial totals | "carbon neutral", "net zero" or similar as Emberdoor's conclusion; a statement that a claim satisfies a consumer or advertising rule |
 | Standards | references in sections 4.13 and 6.5 | name a standard and the page read today | the content of a clause not read; conformity to a standard; a copy of its text (`ROADMAP.md` section 9) |
 
 Where a case touches one of these rows, `case.json` names the profession and the reviewer, and the
@@ -2068,7 +2068,7 @@ has a use.
 ### 8.1 Role agents that nobody launches
 
 The audit of 2026-10-29 found 47 of 121 role files dormant, holding 37.4% of the lines, with one
-of the 47 showing any trace of use (`plugins/foundry-business/references/evidence.md`;
+of the 47 showing any trace of use (`plugins/emberdoor-business/references/evidence.md`;
 `design-role-fleet/SKILL.md`). The maintainer has chosen complete departments. The design answers
 in four ways:
 
@@ -2081,15 +2081,15 @@ in four ways:
 
 | Agent | Dormant until | `verify:` |
 |---|---|---|
-| `strategy-analyst` | a case names the strategy department | `grep -l '"department": "strategy"' .foundry/advisory/*/case.json` |
-| `deliverable-reviewer` | a case reaches `in-review` | `grep -l '"status": "in-review"' .foundry/advisory/*/case.json` |
-| `programme-assurer` | a `plan.v1` with at least one gate command exists and a status report was produced | `ls .foundry/blackboard/*/roadmap-planner.json .foundry/blackboard/*/delivery-reporter.json` |
-| `capability-planner` | a skills register exists | `test -f .foundry/advisory/skills.csv` |
-| `process-analyst` | a process file exists | `ls .foundry/advisory/process/*.json` |
+| `strategy-analyst` | a case names the strategy department | `grep -l '"department": "strategy"' .emberdoor/advisory/*/case.json` |
+| `deliverable-reviewer` | a case reaches `in-review` | `grep -l '"status": "in-review"' .emberdoor/advisory/*/case.json` |
+| `programme-assurer` | a `plan.v1` with at least one gate command exists and a status report was produced | `ls .emberdoor/blackboard/*/roadmap-planner.json .emberdoor/blackboard/*/delivery-reporter.json` |
+| `capability-planner` | a skills register exists | `test -f .emberdoor/advisory/skills.csv` |
+| `process-analyst` | a process file exists | `ls .emberdoor/advisory/process/*.json` |
 | `sourcing-analyst` | the vendor register of M29 exists | `test -f vendors.csv` |
-| `sustainability-analyst` | an activity file exists | `ls .foundry/advisory/sustainability/activity*.csv` |
-| `pricing-analyst` | a case names the pricing department | `grep -l '"department": "pricing"' .foundry/advisory/*/case.json` |
-| `integration-planner` | a case names the combination department | `grep -l '"department": "combination"' .foundry/advisory/*/case.json` |
+| `sustainability-analyst` | an activity file exists | `ls .emberdoor/advisory/sustainability/activity*.csv` |
+| `pricing-analyst` | a case names the pricing department | `grep -l '"department": "pricing"' .emberdoor/advisory/*/case.json` |
+| `integration-planner` | a case names the combination department | `grep -l '"department": "combination"' .emberdoor/advisory/*/case.json` |
 
 4. **Departments on planned plugins stay `planned` in the registry**, so they are neither
    installed nor counted as active until their host exists.
@@ -2105,10 +2105,10 @@ visible instead of hiding it.
 | W1 | The inventory is built from marketing pages | names of services, few deliverables; a firm's absence from a row proves nothing | every cell sourced; "not stated" written out; section 4.13 says which columns are thin |
 | W2 | McKinsey, TCS, Infosys, Tech Mahindra and HCLTech were not retrieved | the first-named firm and two of the three largest Indian integrators are missing; India is represented by Wipro only | listed as not retrieved with the failure; QS-11 |
 | W3 | BCG and one Accenture page were read through a model-mediated fetch | a heading could be paraphrased | names were asked for verbatim and are quoted; source ids end in `-wf` |
-| W4 | ISO 20700, 21502, 30414 and 56002 were read at abstract level; ISO 20400, ICMCI, CIPS and PeopleCert not at all; MCA principles not extracted | no clause structure can be cited; controls in section 6 are Foundry's own, not a standard's | said in section 4.13; no clause is quoted |
+| W4 | ISO 20700, 21502, 30414 and 56002 were read at abstract level; ISO 20400, ICMCI, CIPS and PeopleCert not at all; MCA principles not extracted | no clause structure can be cited; controls in section 6 are Emberdoor's own, not a standard's | said in section 4.13; no clause is quoted |
 | W5 | `claims-bind.mjs` finds numbers by pattern | a version number or a date can be flagged; an unbound number written in words is missed | QS-07; the reviewer reads the deliverable regardless |
 | W6 | `boundary-terms.json` is a phrase list | a conclusion phrased in unlisted words passes | the reviewer; the `professionalReview` field; terms as dated data that can grow |
-| W7 | Two new kernel files and one kernel hook | the kernel's frozen surface grows for a business feature | QS-04 offers `foundry-business` as the alternative, at the cost of a gate that disappears when the plugin is disabled |
+| W7 | Two new kernel files and one kernel hook | the kernel's frozen surface grows for a business feature | QS-04 offers `emberdoor-business` as the alternative, at the cost of a gate that disappears when the plugin is disabled |
 | W8 | Two agents of the adversarial class (`opus` / `xhigh`) | cost per case; both fall under the gated classes of `AUTHORING.md` section 2 (M68) | QS-08 asks whether to merge them |
 | W9 | Verdict EXISTS rests on a personal-scale reading | `SM-021` (organisation design) exists for an agent fleet, not for a company | the note column says so on each such row |
 | W10 | Overlap with sibling slices | pricing and go-to-market (market slice), turnaround and valuation (finance slice), AI strategy (technology slice), physical operations (industry slice), the firm's own structure (organisation-model slice) may be designed twice | QS-12; ids are prefixed per slice so a merge can be mechanical |
@@ -2126,13 +2126,13 @@ Numbered `QS-nn` so they do not collide with Q1–Q120 of `ROADMAP.md`.
 |---|---|---|---|
 | QS-01 | Today's decision says construction starts now for all service lines; D24 and D26 keep Phase 2 behind the Track V gate. Does the firm layer (`-001` to `-008`) and the three departments on existing plugins start now, with the rest waiting for their milestones? | everything | nothing starts; this document stays research |
 | QS-02 | Is "a complete department" satisfied by a registry entry with its own agents, skills, checks and gates inside a host plugin, or must each department be its own plugin? | `-001`, section 6.7 | registry entry inside a host plugin (section 3.1 of the roadmap) |
-| QS-03 | Sustainability: a new incubating plugin `foundry-sustainability`, or the register in `foundry-business` and the packs in `foundry-standards`? | `-016`, `-035`, `-036` | no new plugin; registry entry stays `planned` |
-| QS-04 | Do `departments.json`, `boundary-terms.json` and `guard-deliverable.mjs` live in `foundry-core` or in `foundry-business`? | `-001`, `-004` | `foundry-core`, because a gate must not disappear with a plugin |
+| QS-03 | Sustainability: a new incubating plugin `emberdoor-sustainability`, or the register in `emberdoor-business` and the packs in `emberdoor-standards`? | `-016`, `-035`, `-036` | no new plugin; registry entry stays `planned` |
+| QS-04 | Do `departments.json`, `boundary-terms.json` and `guard-deliverable.mjs` live in `emberdoor-core` or in `emberdoor-business`? | `-001`, `-004` | `emberdoor-core`, because a gate must not disappear with a plugin |
 | QS-05 | What is the usage window, in days, after which an agent with no artifact must be dormant or fail the check? | `-005` | none; the check exits 2 |
 | QS-06 | Which values does the `advisory` block take per scale (`review` and `claims` for `solo`, `sme`, `enterprise`)? | `-008` | none proposed as fact; `boundary` is `gate` at every scale |
 | QS-07 | May a deliverable mark a number as not a claim (for example a version or a date), and is that marker counted and shown to the reviewer? | `-003` | no marker; versions inside code spans are skipped |
 | QS-08 | Are `programme-assurer` and `deliverable-reviewer` one agent or two? | `-006`, `-028` | two, because their inputs and owners differ |
-| QS-09 | Is `.foundry/advisory/` tracked in git by default, as `.foundry/ims/` is, given that case files can hold commercially sensitive text? | `-002` | tracked; the owner may ignore it |
+| QS-09 | Is `.emberdoor/advisory/` tracked in git by default, as `.emberdoor/ims/` is, given that case files can hold commercially sensitive text? | `-002` | tracked; the owner may ignore it |
 | QS-10 | The owner's numbers: minimum options in a strategy case; maximum scenarios; hours per week; the number of human holders above which the skills register needs legal review; the monthly frequency above which a process needs a runbook; the purchase amount above which a sourcing record is required; the maximum age of a tracker export in a health check | seven checks | each exits 2 until set |
 | QS-11 | Should the five firms not retrieved be tried again by another route the maintainer approves (a browser session he drives, or their printed reports), or is their absence accepted? | W2 | accepted and stated |
 | QS-12 | Which slice owns the overlaps listed in W10? | merge of the consulting documents | this slice keeps the management side and cites the other |

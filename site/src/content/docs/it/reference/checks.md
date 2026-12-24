@@ -6,7 +6,7 @@ sidebar:
 last_reviewed: "2026-12-08"
 ---
 
-Un controllo Foundry è uno script che usa solo la libreria standard di Node ed esce con uno di tre
+Un controllo Emberdoor è uno script che usa solo la libreria standard di Node ed esce con uno di tre
 codici. Il kernel lo esegue, registra l'esito come `check-result.v1` e non trasforma mai «non ho
 potuto guardare» in «ho guardato e non c'è nulla». Questa pagina descrive il runner, il contratto, il
 catalogo dei task che misura i progressi e lo stato dichiarato da ogni plugin.
@@ -39,17 +39,17 @@ Nessun percorso del codice trasforma `review` in `pass`. Il risultato registra `
 
 ## Il runner
 
-`plugins/foundry-core/lib/checks.mjs` esegue un controllo e restituisce un oggetto `check-result.v1`:
+`plugins/emberdoor-core/lib/checks.mjs` esegue un controllo e restituisce un oggetto `check-result.v1`:
 
 ```js
 import { runCheck, writeCheckResult } from './lib/checks.mjs';
 
 const result = await runCheck(
-  { plugin: 'foundry-business', checkId: 'review-due', kind: 'script',
+  { plugin: 'emberdoor-business', checkId: 'review-due', kind: 'script',
     target: 'scripts/review-due.mjs', args: ['--root', projectDir] },
   { pluginDir, timeoutMs: 60000 },
 );
-writeCheckResult(projectDir, result); // .foundry/blackboard/checks/foundry-business.review-due.json
+writeCheckResult(projectDir, result); // .emberdoor/blackboard/checks/emberdoor-business.review-due.json
 ```
 
 - Il controllo viene eseguito come `node --import lib/check-preload.mjs <target> <args>`, tramite
@@ -102,9 +102,9 @@ Campi obbligatori: `schema`, `producedBy`, `checkId`, `plugin`, `kind`, `target`
 `exitCode`, `reason`, `evidence`, `startedAt`, `finishedAt`, `durationMs`, `tool`. Facoltativi:
 `args`, `heuristic`, `signal`, `reasonDetail`, `timeoutMs`, `runtime`. `status` vale `pass`, `review`,
 `fail` o `could-not-measure`. Ogni enum è chiuso. L'elenco dei campi è in
-[Contratti](/foundry/it/reference/contracts/).
+[Contratti](/it/reference/contracts/).
 
-`tool.version` viene letto dal manifest di `foundry-core` al momento dell'esecuzione. `evidence`
+`tool.version` viene letto dal manifest di `emberdoor-core` al momento dell'esecuzione. `evidence`
 contiene il comando eseguito e gli ultimi 600 caratteri di stdout e stderr: si conserva la coda perché
 un controllo stampa il verdetto per ultimo.
 
@@ -125,30 +125,30 @@ pubblicato ha quattro stati. `check-result.v1` è stato pubblicato, quindi cambi
 I `checks[]` di un controllo di pack passano dallo stesso runner:
 
 ```bash
-node plugins/foundry-core/bin/foundry.mjs packs check <ref> [--control <id>] [--plugins-dir <dir>]
+node plugins/emberdoor-core/bin/emberdoor.mjs packs check <ref> [--control <id>] [--plugins-dir <dir>]
 ```
 
 Stampa un array JSON di `check-result.v1`. Exit `0` pulito, `1` se un controllo è fallito, `2` se uno non ha potuto misurare o il pack è ignoto (`no loaded pack "jurisdiction/nope"`). Nessun pack distribuito dichiara ancora `checks[]`, quindi `packs check jurisdiction/it` stampa `[]` ed esce con `0`.
 
 ## Copertura dei task
 
-La copertura si misura per task reale, non per asset. Vedi [Come si misura la copertura dei task](/foundry/it/concepts/task-coverage/).
+La copertura si misura per task reale, non per asset. Vedi [Come si misura la copertura dei task](/it/concepts/task-coverage/).
 
 ## Stable e incubating
 
 Ogni manifest di plugin dichiara il proprio stato (ROADMAP §2.5):
 
 ```json
-"metadata": { "foundry": { "status": "stable" } }
+"metadata": { "emberdoor": { "status": "stable" } }
 ```
 
 `scripts/validate-assets.mjs` fallisce quando:
 
-- un plugin non ha `metadata.foundry.status`, o ha un valore diverso da `stable` o `incubating`;
+- un plugin non ha `metadata.emberdoor.status`, o ha un valore diverso da `stable` o `incubating`;
 - la descrizione nel marketplace di un plugin incubating non inizia con `[incubating]`;
 - un plugin incubating non mantiene `defaultEnabled: false`;
 - la descrizione di un plugin stable inizia con `[incubating]`.
 
-Tutti i plugin tranne `foundry-workflow` sono `stable`, come stabilisce il §2.5; quello è `incubating`. Prima della `1.0.0`,
+Tutti i plugin tranne `emberdoor-workflow` sono `stable`, come stabilisce il §2.5; quello è `incubating`. Prima della `1.0.0`,
 «stable» significa *dentro il perimetro del congelamento*, non *collaudato*. Ogni plugin che la
 roadmap aggiunge parte come `incubating`.

@@ -1,26 +1,26 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-settings.json",
   "extraKnownMarketplaces": {
-    "foundry": {
+    "emberdoor": {
       "source": {
         "source": "github",
-        "repo": "fedcal/foundry"
+        "repo": "fedcal/emberdoor"
       }
     }
   },
   "enabledPlugins": {
-    "foundry-core@foundry": true,
-    "foundry-oss@foundry": true,
-    "foundry-dev@foundry": true,
-    "foundry-quality@foundry": true,
-    "foundry-ops@foundry": true,
-    "foundry-pmo@foundry": true,
-    "foundry-legal@foundry": true,
-    "foundry-research@foundry": true,
-    "foundry-ai@foundry": true,
-    "foundry-data@foundry": true,
-    "foundry-economics@foundry": true,
-    "foundry-growth@foundry": true
+    "emberdoor-core@emberdoor": true,
+    "emberdoor-oss@emberdoor": true,
+    "emberdoor-dev@emberdoor": true,
+    "emberdoor-quality@emberdoor": true,
+    "emberdoor-ops@emberdoor": true,
+    "emberdoor-pmo@emberdoor": true,
+    "emberdoor-legal@emberdoor": true,
+    "emberdoor-research@emberdoor": true,
+    "emberdoor-ai@emberdoor": true,
+    "emberdoor-data@emberdoor": true,
+    "emberdoor-economics@emberdoor": true,
+    "emberdoor-growth@emberdoor": true
   },
   "permissions": {
     "allow": [

@@ -6,19 +6,19 @@ sidebar:
 last_reviewed: "2026-12-24"
 ---
 
-Use this page when you bring Foundry into a repository that already exists. You need Node.js 22 or later
-and a project where `foundry init` has run. The command makes no network request, calls no model and runs
+Use this page when you bring Emberdoor into a repository that already exists. You need Node.js 22 or later
+and a project where `emberdoor init` has run. The command makes no network request, calls no model and runs
 nothing it reads.
 
-The examples write `foundry`; see the [CLI reference](/foundry/en/reference/cli/) for the full command.
+The examples write `emberdoor`; see the [CLI reference](/en/reference/cli/) for the full command.
 
 ## Build the inventory
 
 ```bash
-foundry inventory build
+emberdoor inventory build
 ```
 
-It writes `.foundry/inventory/inventory.json`, in a folder that git ignores. Every path git tracks, and
+It writes `.emberdoor/inventory/inventory.json`, in a folder that git ignores. Every path git tracks, and
 every untracked path git does not ignore, has one entry. So has each ignored environment file, such as
 `.env`. An entry is `scanned`, or `skipped` with its reason. Other ignored paths are a separate list, with
 one line for a whole folder. Links, submodules and repositories inside this one are listed and not followed.
@@ -33,9 +33,9 @@ With no git the command walks the folders, and says that it does not know what g
 ## See what it found
 
 ```bash
-foundry inventory show modules
-foundry inventory show env
-foundry inventory show files
+emberdoor inventory show modules
+emberdoor inventory show env
+emberdoor inventory show files
 ```
 
 - `modules` lists each folder with a manifest of a known stack, its entry points, its test, build and run
@@ -53,7 +53,7 @@ one, the inventory also stores no size and no hash.
 A model cannot read a whole repository in one go. Give a budget in estimated tokens:
 
 ```bash
-foundry inventory build --budget 60000
+emberdoor inventory build --budget 60000
 ```
 
 The list takes instructions for agents first, then the README, decision records, contribution rules,
@@ -61,12 +61,12 @@ manifests, entry points, and the rest. It stops at the budget, and names every f
 the reason. A file that holds a value or looks like it holds a credential is never on the list.
 
 There is no default budget. Without one, the command prints an estimate and makes no list. To keep a
-budget, set [`inventory.readingBudget`](/foundry/en/reference/configuration/) in `.foundry/config.json`.
+budget, set [`inventory.readingBudget`](/en/reference/configuration/) in `.emberdoor/config.json`.
 
 ## Check that it is still true
 
 ```bash
-foundry inventory status
+emberdoor inventory status
 ```
 
 | Exit | Meaning |

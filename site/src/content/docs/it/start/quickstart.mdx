@@ -8,7 +8,7 @@ last_reviewed: "2026-12-08"
 
 import { Steps, Aside } from '@astrojs/starlight/components';
 
-Fallo su un progetto su cui lavori davvero. Su una directory vuota Foundry non ha nulla da
+Fallo su un progetto su cui lavori davvero. Su una directory vuota Emberdoor non ha nulla da
 mostrare: ogni meccanismo qui opera su fatti relativi a un codice reale.
 
 L'esempio presuppone un servizio Spring Boot con frontend Angular, ma nessuno dei passi dipende da
@@ -16,13 +16,13 @@ quello stack.
 
 ## Impostare il comando una volta
 
-Non esiste un comando `foundry` nudo (vedi [Eseguire il comando foundry](/foundry/it/start/installation/#eseguire-il-comando-foundry)). Ogni comando qui sotto usa una variabile di shell che punta alla CLI del kernel. Sostituisci il percorso con quello di `foundry-core` sulla tua macchina; in un checkout del repository è `plugins/foundry-core/bin/foundry.mjs`.
+Non esiste un comando `emberdoor` nudo (vedi [Eseguire il comando emberdoor](/it/start/installation/#eseguire-il-comando-emberdoor)). Ogni comando qui sotto usa una variabile di shell che punta alla CLI del kernel. Sostituisci il percorso con quello di `emberdoor-core` sulla tua macchina; in un checkout del repository è `plugins/emberdoor-core/bin/emberdoor.mjs`.
 
 ```bash
-CLI=/path/to/plugins/foundry-core/bin/foundry.mjs
+CLI=/path/to/plugins/emberdoor-core/bin/emberdoor.mjs
 ```
 
-Gli output catturati mostrano `$ foundry <comando>` come abbreviazione di `node "$CLI" <comando>`.
+Gli output catturati mostrano `$ emberdoor <comando>` come abbreviazione di `node "$CLI" <comando>`.
 
 ## Quanto ci vuole
 
@@ -32,12 +32,12 @@ durata da 0,025 a 0,028 s.
 
 | Passo | Misurato | Note |
 |---|---|---|
-| 1. `foundry init` | da 0,027 a 0,028 s | |
+| 1. `emberdoor init` | da 0,027 a 0,028 s | |
 | 2. Seminare un fatto | da 0,026 a 0,027 s | Misurato con la chiamata di libreria dietro `memory_write`, non tramite un agente |
-| 3. `foundry memory index` | da 0,025 a 0,028 s | |
-| 4. `foundry memory search database` | da 0,025 a 0,026 s | Il prompt che attiva l'hook non è stato cronometrato |
-| 6. `foundry tokens` | 0,026 s | |
-| 7. `foundry doctor` | da 0,025 a 0,027 s | |
+| 3. `emberdoor memory index` | da 0,025 a 0,028 s | |
+| 4. `emberdoor memory search database` | da 0,025 a 0,026 s | Il prompt che attiva l'hook non è stato cronometrato |
+| 6. `emberdoor tokens` | 0,026 s | |
+| 7. `emberdoor doctor` | da 0,025 a 0,027 s | |
 | Totale dei comandi sopra | da 0,196 a 0,200 s | |
 
 Non cronometrati: l'installazione dei plugin (i comandi `/plugin` richiedono l'interfaccia
@@ -55,15 +55,15 @@ impieghi qui è quello di leggere e di scegliere i tuoi fatti.
    ```
 
    ```
-   Initialised Foundry state in .foundry
-   Next: seed memory with the `foundry-init` skill, then run `foundry doctor`.
+   Initialised Emberdoor state in .emberdoor
+   Next: seed memory with the `emberdoor-init` skill, then run `emberdoor doctor`.
    ```
 
-   Quel singolo comando crea `.foundry/{scratch,memory/facts,runbooks,blackboard,metrics}`, scrive
-   un `config.json` di default e un `overrides.json` vuoto, aggiunge `.foundry/scratch/` e
-   `.foundry/metrics/` al `.gitignore` e genera un `INDEX.md` vuoto.
+   Quel singolo comando crea `.emberdoor/{scratch,memory/facts,runbooks,blackboard,metrics}`, scrive
+   un `config.json` di default e un `overrides.json` vuoto, aggiunge `.emberdoor/scratch/` e
+   `.emberdoor/metrics/` al `.gitignore` e genera un `INDEX.md` vuoto.
 
-   È idempotente. Rieseguirlo su un progetto esistente stampa `Repaired Foundry state in .foundry`
+   È idempotente. Rieseguirlo su un progetto esistente stampa `Repaired Emberdoor state in .emberdoor`
    e non sovrascrive mai un `config.json` o un `overrides.json` già presente — il che significa
    anche che modificarli a mano è sicuro.
 
@@ -73,11 +73,11 @@ impieghi qui è quello di leggere e di scegliere i tuoi fatti.
    la configurazione CI, e propone i fatti che trova:
 
    ```
-   /foundry-core:foundry-init
+   /emberdoor-core:emberdoor-init
    ```
 
    Oppure scrivi i fatti direttamente. Questo è lo strumento `memory_write` del server MCP
-   `foundry`, così come lo chiamerebbe un agente:
+   `emberdoor`, così come lo chiamerebbe un agente:
 
    ```
    memory_write(
@@ -105,7 +105,7 @@ impieghi qui è quello di leggere e di scegliere i tuoi fatti.
 
    <Aside type="caution" title="I fatti decision e risk richiedono il motivo">
    Per `type: "decision"` e `type: "risk"` il corpo deve contenere letteralmente una riga
-   `**Why:**`. `foundry doctor` cerca esattamente quella stringa e fallisce se manca.
+   `**Why:**`. `emberdoor doctor` cerca esattamente quella stringa e fallisce se manca.
    </Aside>
 
 3. ### Controllare quanto costa l'indice
@@ -116,13 +116,13 @@ impieghi qui è quello di leggere e di scegliere i tuoi fatti.
 
    {/* gen:index */}
    ```text
-   $ foundry memory index
+   $ emberdoor memory index
    1/1 facts listed, ~76 tokens, 0 omitted.
    [exit 0]
    ```
    {/* /gen:index */}
 
-   La riga ha la forma `<elencati>/<attivi> facts listed, ~<token> tokens, <omessi> omitted.` Senza fatti stampa `0/0 facts listed, ~49 tokens, 0 omitted.` I token sono una stima di 4 caratteri per token. `omitted` conta i fatti scartati per restare sotto `indexTokenBudget`, che vale 4000 di default e tra 2500 e 6000 nei profili. Un valore diverso da zero significa che dei fatti restano fuori da ogni sessione; vedi [Memoria](/foundry/it/concepts/memory/).
+   La riga ha la forma `<elencati>/<attivi> facts listed, ~<token> tokens, <omessi> omitted.` Senza fatti stampa `0/0 facts listed, ~49 tokens, 0 omitted.` I token sono una stima di 4 caratteri per token. `omitted` conta i fatti scartati per restare sotto `indexTokenBudget`, che vale 4000 di default e tra 2500 e 6000 nei profili. Un valore diverso da zero significa che dei fatti restano fuori da ogni sessione; vedi [Memoria](/it/concepts/memory/).
 
 4. ### Fare una domanda che colpisce la memoria
 
@@ -146,7 +146,7 @@ impieghi qui è quello di leggere e di scegliere i tuoi fatti.
 
    {/* gen:search */}
    ```text
-   $ foundry memory search database
+   $ emberdoor memory search database
    fact-0001  [decision/high]  PostgreSQL 16 is the only supported database
    [exit 0]
    ```
@@ -166,13 +166,13 @@ impieghi qui è quello di leggere e di scegliere i tuoi fatti.
    L'hook `PreToolUse` ispeziona la scrittura prima che avvenga e la nega:
 
    ```
-   Foundry blocked this write: it contains what looks like a database URL with inline password.
+   Emberdoor blocked this write: it contains what looks like a database URL with inline password.
    Move the value to an environment variable or a secret manager and reference it by name.
    If this is a placeholder, make it obviously fake (e.g. "REDACTED") or use a .example file.
    ```
 
    Non è stato scritto nulla. Il blocco viene registrato come una riga in
-   `.foundry/metrics/events.jsonl`.
+   `.emberdoor/metrics/events.jsonl`.
 
    <Aside type="caution" title="Le chiavi di esempio della documentazione AWS non funzionano come demo">
    `AKIAIOSFODNN7EXAMPLE`, `AKIAI44QH8DHBEXAMPLE` e la chiave segreta di esempio AWS corrispondente
@@ -185,17 +185,17 @@ impieghi qui è quello di leggere e di scegliere i tuoi fatti.
    regola e l'override:
 
    ```
-   Foundry gate `git-push-force` blocked this command.
+   Emberdoor gate `git-push-force` blocked this command.
    Force push rewrites shared history. Use --force-with-lease, and never on the default branch.
 
-   If it is genuinely required, add an override to `.foundry/overrides.json`:
+   If it is genuinely required, add an override to `.emberdoor/overrides.json`:
    {"overrides":[{"gate":"git-push-force","reason":"<why>","expires":"<YYYY-MM-DD>"}]}
    ```
 
    <Aside type="note">
    Nel codice i rilevatori di segreti non hanno alcuna via di override: negano sia con enforcement
    `gate` sia con `warn`. I file che finiscono in `.example`, `.sample` o `.template` sono esclusi
-   dalla scansione. Matrice completa in [Gate](/foundry/it/concepts/gates/).
+   dalla scansione. Matrice completa in [Gate](/it/concepts/gates/).
    </Aside>
 
 6. ### Leggere il report dei token
@@ -206,8 +206,8 @@ impieghi qui è quello di leggere e di scegliere i tuoi fatti.
 
    {/* gen:tokens */}
    ```text
-   $ foundry tokens
-   Foundry token accounting
+   $ emberdoor tokens
+   Emberdoor token accounting
 
      memory index (always loaded)   ~76 tokens  (budget 4000) [estimated]
      facts, retrieved on demand     ~61 tokens across 1 facts [estimated]
@@ -220,19 +220,19 @@ impieghi qui è quello di leggere e di scegliere i tuoi fatti.
      index-first costs              ~76 tokens per session [estimated]
      saving                         ~0 tokens per session (-25%) [estimated]
 
-     The saving above is about memory only. Foundry would add at most ~21888 tokens [estimated]
+     The saving above is about memory only. Emberdoor would add at most ~21888 tokens [estimated]
      of plugin surface to every session; disable the verticals you are not using.
 
    Estimates use ~4 characters per token. For billed usage see /cost and /usage.
 
    Measured usage (from OpenTelemetry metrics or transcripts you ingested)
      none recorded, so every figure above is [estimated]. Collect real counts with the file exporter in
-     docs/reference/token-accounting, then run: foundry usage ingest <file>
+     docs/reference/token-accounting, then run: emberdoor usage ingest <file>
    [exit 0]
    ```
    {/* /gen:tokens */}
 
-   Con un solo fatto l'indice costa più del fatto stesso, quindi il risparmio è negativo (`-25%`). Il rapporto diventa positivo con l'accumularsi dei fatti, perché l'indice resta limitato. Ogni cifra è una stima da un conteggio di caratteri: usala per confrontare configurazioni. `/cost` e `/usage` danno le cifre fatturate. Il blocco `Measured usage` resta vuoto finché non esegui `foundry usage ingest`; vedi [`foundry usage ingest`](/foundry/it/reference/cli/#foundry-usage-ingest).
+   Con un solo fatto l'indice costa più del fatto stesso, quindi il risparmio è negativo (`-25%`). Il rapporto diventa positivo con l'accumularsi dei fatti, perché l'indice resta limitato. Ogni cifra è una stima da un conteggio di caratteri: usala per confrontare configurazioni. `/cost` e `/usage` danno le cifre fatturate. Il blocco `Measured usage` resta vuoto finché non esegui `emberdoor usage ingest`; vedi [`emberdoor usage ingest`](/it/reference/cli/#emberdoor-usage-ingest).
 
 7. ### Confermare che lo stato sia sano
 
@@ -243,11 +243,11 @@ impieghi qui è quello di leggere e di scegliere i tuoi fatti.
 
    {/* gen:doctor */}
    ```text
-   $ foundry doctor
+   $ emberdoor doctor
      ok   node runtime vXX.Y.Z on PATH (Node 22 is the tested floor)
             <path to node> — the gate hooks run this binary; if `node` cannot start, every gated call is blocked: disable the plugin with /plugin to recover
      ok   project state directory exists
-            /home/me/acme-api/.foundry
+            /home/me/acme-api/.emberdoor
      ok   config.json present and parses as JSON
      ok   every setting in config.json has the right type
      ok   enforcement level is valid ("gate")
@@ -255,10 +255,10 @@ impieghi qui è quello di leggere e di scegliere i tuoi fatti.
      ok   protection active: a gate that outlasts its timeout or cannot start denies the call (`onFailure: "block"`) — Claude Code 2.1.295 or later
      ok   protection active: shell commands that a skill injects while it loads are checked by guard-bash (`PreSkillShellCommand`) — Claude Code 2.1.332 or later
      ok   protection active: in headless mode (`claude -p`) a gate that asks for confirmation is answered with a denial — Claude Code 2.1.337 or later
-    note  inventory: none; `foundry inventory build` records what is in this repository
-    note  scale: not set; resolves to "solo" (run `foundry profile <id> --scale solo|sme|enterprise`)
+    note  inventory: none; `emberdoor inventory build` records what is in this repository
+    note  scale: not set; resolves to "solo" (run `emberdoor profile <id> --scale solo|sme|enterprise`)
      ok   adversarial-verification: opus/xhigh; no scale override can change it
-     ok   nothing under .foundry is a link Foundry would have to write through
+     ok   nothing under .emberdoor is a link Emberdoor would have to write through
      ok   1 active facts (0 expired or superseded)
      ok   index within budget (~76/4000 tokens)
      ok   no duplicate fact titles
@@ -266,13 +266,13 @@ impieghi qui è quello di leggere e di scegliere i tuoi fatti.
      ok   0 runbooks, all mutating ones document rollback
      ok   no expired gate overrides still in the file
      ok   no blackboard artifacts to validate (0 checked — nothing was measured)
-     ok   hook integrity: match (foundry-core: 62 files, 18 entries)
-     ok   MCP server "foundry" answers: 9 tools
+     ok   hook integrity: match (emberdoor-core: 62 files, 18 entries)
+     ok   MCP server "emberdoor" answers: 9 tools
             memory_search, memory_write, memory_index, runbook_list, runbook_get, contract_validate, blackboard_write, blackboard_read, token_report
      ok   connector tiers: Tier 1 available through 1 healthy server(s); 0 Tier 2 tool(s), each gated with ask
-            foundry: Tier 1 reads 0, local 9, Tier 2 outward 0, irreversible 0
+            emberdoor: Tier 1 reads 0, local 9, Tier 2 outward 0, irreversible 0
      ok   no hook event overlaps another plugin or settings layer (0 other plugins read)
-     ok   no rule files found (looked in /tmp/foundry-docs/home/.claude/rules, /home/me/acme-api/.claude/rules)
+     ok   no rule files found (looked in /tmp/emberdoor-docs/home/.claude/rules, /home/me/acme-api/.claude/rules)
 
    All checks passed.
    $ echo $?
@@ -280,15 +280,15 @@ impieghi qui è quello di leggere e di scegliere i tuoi fatti.
    ```
    {/* /gen:doctor */}
 
-   Il codice di uscita `0` significa che ogni controllo è passato. `1` significa che un controllo è fallito, `2` che uno non ha potuto misurare. Una riga `note` non cambia mai il codice di uscita. Il numero di controlli dipende da scala, server MCP e plugin installati. Per ogni errore vedi [Risolvere un errore di Foundry](/foundry/it/how-to/troubleshooting/).
+   Il codice di uscita `0` significa che ogni controllo è passato. `1` significa che un controllo è fallito, `2` che uno non ha potuto misurare. Una riga `note` non cambia mai il codice di uscita. Il numero di controlli dipende da scala, server MCP e plugin installati. Per ogni errore vedi [Risolvere un errore di Emberdoor](/it/how-to/troubleshooting/).
 
 </Steps>
 
 ## Che cosa leggere dopo
 
-- [Profili](/foundry/it/start/profiles/) — scegli plugin e livello di enforcement per questo tipo
+- [Profili](/it/start/profiles/) — scegli plugin e livello di enforcement per questo tipo
   di progetto invece di assemblarli a mano.
-- [Memoria](/foundry/it/concepts/memory/) — i quattro livelli, la deduplicazione, le catene di
+- [Memoria](/it/concepts/memory/) — i quattro livelli, la deduplicazione, le catene di
   supersedes e perché i fatti scadono invece di essere cancellati.
-- [Gate](/foundry/it/concepts/gates/) — ogni gate, che cosa blocca e la via documentata per
+- [Gate](/it/concepts/gates/) — ogni gate, che cosa blocca e la via documentata per
   superarlo.
