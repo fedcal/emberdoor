@@ -136,7 +136,7 @@ test('every state that a page can be in has its words, in both languages', async
     ...['absent', 'unreadable', 'newer'].map((state) => ({ 'delivery.read': { ...readDelivery(null), state } })),
     { 'delivery.read': { ...ANSWERS['delivery.read'], pages: [], environments: ['development', 'other', 'their-own'].map((role) => ({ id: role, name: role, role, approval: 'ticket', url: '', opens: false })) } },
     { 'delivery.read': { ...ANSWERS['delivery.read'], environments: [] } },
-    ...['new', 'proposed', 'saved', 'more', 'migrated', 'unreadable', 'newer'].map((state) => ({ 'config.load': { state, config: emptyConfig() } })),
+    ...['new', 'proposed', 'saved', 'more', 'aside', 'migrated', 'unreadable', 'newer'].map((state) => ({ 'config.load': { state, config: emptyConfig() } })),
     ...['passed', 'failed', 'not-measured', 'unreadable'].map((verdict) => ({ 'project.inspect': { claude: found, foundry: found, node: found }, 'project.doctor': { verdict, checks: ['ok', 'fail', 'cnm', 'note'].map((status) => ({ status, label: status, detail: '' })), unparsed: [], examined: { folder: '/work/above', here: false } } })),
     { 'project.doctor': { verdict: 'passed', checks: [], unparsed: [], examined: null } },
     ...['disabled', 'other-marketplace'].map((reason) => ({ 'project.doctor': { verdict: 'not-run', reason, checks: [], unparsed: [], examined: null } })),

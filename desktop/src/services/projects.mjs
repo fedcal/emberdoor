@@ -28,12 +28,14 @@ export function createProjects(store) {
   });
 
   /**
-   * `{ state: 'new' | 'saved' | 'more' | 'migrated' | 'unreadable' | 'newer', config }`. Nothing is hidden and nothing is
-   * written. `more` has something this version does not know.
+   * `{ state: 'new' | 'saved' | 'more' | 'migrated' | 'unreadable' | 'newer' | 'aside', config }`. Nothing is hidden and nothing is
+   * written. `more` has something this version does not know; `aside` is the last one that was set aside, when there
+   * is no other.
    */
   async function load(project) {
-    const { state, value, migrated } = await records.load(project);
+    const { state, value, migrated, aside } = await records.load(project);
     if (state !== 'found') return { state: STATES[state], config: emptyConfig() };
+    if (aside) return { state: 'aside', config: withoutWrong(value) };
     if (migrated) return { state: 'migrated', config: withoutWrong(value) };
     const { value: config } = validateConfig(value);
     return config ? { state: isWhole(value) ? 'saved' : 'more', config } : { state: 'unreadable', config: withoutWrong(value) };

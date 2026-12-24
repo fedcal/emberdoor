@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { constants } from 'node:fs';
-import { access, mkdir, readFile, realpath, rename, stat, unlink, writeFile } from 'node:fs/promises';
+import { access, copyFile, mkdir, open, readFile, realpath, rename, stat, unlink } from 'node:fs/promises';
 import path from 'node:path';
 
 export async function isFile(file) {
@@ -30,15 +30,40 @@ export async function samePlace(one, other) {
   return a === b;
 }
 
-/** Readable by this person only, and never half written: a new file that replaces the old one. */
-export async function writeJson(file, value) {
+const DISK = Object.freeze({ copyFile, rename });
+
+/** On the disk, and not only in the system's memory, before anything takes the place of the old one. */
+async function writeWhole(file, text) {
+  const opened = await open(file, 'wx', 0o600);
+  try { await opened.writeFile(text); await opened.sync(); } finally { await opened.close(); }
+}
+
+/** A copy of `file`, so that there is a document at every moment. One that may not be read can still be moved: then `true`. */
+async function setAside(file, beside, disk) {
+  try { await disk.copyFile(file, beside); return false; } catch (error) {
+    if (error.code === 'ENOENT') return false;
+    if (!['EACCES', 'EPERM'].includes(error.code)) throw error;
+  }
+  await disk.rename(file, beside);
+  return true;
+}
+
+/**
+ * Readable by this person only, and never half written: a new file that replaces the old one. With `beside`, the
+ * old one stays there. When anything fails, the old one is where it was and nothing else is left.
+ */
+export async function writeJson(file, value, { beside = null, disk = DISK } = {}) {
   await mkdir(path.dirname(file), { recursive: true, mode: 0o700 });
   const partial = `${file}.${randomUUID()}.part`;
+  let moved = false;
   try {
-    await writeFile(partial, `${JSON.stringify(value, null, 2)}\n`, { mode: 0o600 });
-    await rename(partial, file);
+    await writeWhole(partial, `${JSON.stringify(value, null, 2)}\n`);
+    if (beside) moved = await setAside(file, beside, disk);
+    await disk.rename(partial, file);
   } catch (error) {
     await unlink(partial).catch(() => {});
+    if (moved) await disk.rename(beside, file).catch(() => {});
+    else if (beside) await unlink(beside).catch(() => {});
     throw error;
   }
 }
