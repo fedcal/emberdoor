@@ -1,0 +1,145 @@
+{
+  "_comment": "The one source of the rename. To use another name change \"to\" alone: $to and $To stand for it below. rename.mjs reads it for the inventory, the rewrite and the stray-name check. Rules are tried in order; the first that covers a match decides. Every path is relative to the repository root.",
+  "from": "foundry",
+  "to": "emberdoor",
+  "classes": {
+    "rename": "becomes the new name",
+    "history": "says what was true then; keeps the old name",
+    "third-party": "somebody else's product, or the word as a word",
+    "compat": "keeps the old name on purpose, so that existing installs go on working",
+    "frozen": "inside a published contract schema, never edited",
+    "vnext": "the name is part of what a published schema accepts: needs vN+1"
+  },
+  "neverTouch": [
+    "^\\.foundry/(?:config|overrides|approvals)\\.json$",
+    "^scripts/rename/"
+  ],
+  "publishedSchemas": [
+    "adr.v1", "check-result.v1", "compliance-check.v1", "estimate.v1", "fact.v1", "finding.v1",
+    "handoff.v1", "handoff.v2", "pack.v2", "plan.v1", "requirement.v1", "review.v1", "risk.v1",
+    "strike.v1", "tracker-item.v1"
+  ],
+  "releasedPlugins": ["ai", "business", "core", "data", "dev", "economics", "growth", "legal", "ops", "oss", "pmo", "quality", "research"],
+  "historyPaths": [
+    "^docs/adr/",
+    "^docs/research/",
+    "^docs/reviews/",
+    "^docs/superpowers/",
+    "^docs/validation/(?:results|privacy-review-[\\d-]+)\\.md$",
+    "^\\.foundry/memory/",
+    "^\\.claude/agent-memory/",
+    "^evals/perf/results/",
+    "^evals/lateral-strike/dataset\\.",
+    "^site/src/content/docs/(?:en|it)/project/(?:decisions|story)\\.mdx?$"
+  ],
+  "historySections": [
+    { "path": "^CHANGELOG\\.md$", "from": "^## \\[\\d" },
+    { "path": "^site/src/content/docs/(?:en|it)/project/changelog\\.md$", "from": "^## \\[\\d" },
+    { "path": "^ROADMAP\\.md$", "from": "^## 11\\. Revision log" }
+  ],
+  "rules": [
+    { "id": "third-party-names", "class": "third-party", "kind": "third-party product", "re": "\\bfoundry-rs(?:/foundry)?\\b|\\b(?:Microsoft|Azure AI|Palantir|Cloud) Foundry\\b|\\bllm-foundry\\b|\\bFoundry VTT\\b|\\b(?:CLAUDE_CODE_USE|ANTHROPIC)_FOUNDRY\\w*" },
+    { "id": "schema-address", "class": "compat", "kind": "schema id", "re": "https://fedcal\\.github\\.io/foundry/schemas/(?:$PUBLISHED)\\.schema\\.json" },
+    { "id": "released-tag", "class": "history", "kind": "released tag", "re": "\\bfoundry-[a-z]+--v\\d+\\.\\d+\\.\\d+" },
+    { "id": "state-folder", "class": "compat", "kind": ".foundry/ folder", "re": "(?<![\\w\\])?])\\.foundry(?!-)\\b" },
+    { "id": "environment", "class": "compat", "kind": "environment variable", "re": "\\bFOUNDRY_(?:PROJECT_DIR|PROFILES_DIR|WAVE|BENCH_SCRATCH|PLUGINS|LIB_URL|TOOLS|CHECK_CRASH|ENVIRONMENT|COMPONENT|HARNESS|ARTIFACT)\\b" },
+    { "id": "gate-id", "class": "compat", "kind": "gate id", "re": "\\bfoundry-config(?:-write)?\\b" },
+    { "id": "profile-key", "class": "compat", "kind": "config key", "re": "\\bfoundryConfig\\b" },
+    { "id": "marketplace-id", "class": "compat", "kind": "marketplace id", "re": "@foundry\\b(?![/-])|\\bextraKnownMarketplaces(?:\\?)?\\.foundry\\b|\\bextraKnownMarketplaces \\\\?\"foundry\\\\?\"|\\bmarketplace (?:update|remove) foundry\\b|[\"']?\\bfoundry[\"']?: \\{ [\"']?source[\"']?: \\{" },
+    { "id": "marketplace-name", "class": "compat", "kind": "marketplace id", "path": "^\\.claude-plugin/marketplace\\.json$", "re": "^  \"name\": \"foundry\"" },
+    { "id": "renames-map-key", "class": "compat", "kind": "old plugin name in the renames map", "path": "^\\.claude-plugin/marketplace\\.json$", "re": "\"foundry-[a-z]+\": \"$to-[a-z]+\"" },
+    { "id": "marketplace-settings", "class": "compat", "kind": "marketplace id", "path": "^\\.claude/settings\\.json$", "re": "\"foundry\": \\{" },
+    { "id": "mcp-tool", "class": "rename", "kind": "MCP tool name", "re": "\\bmcp__(?:plugin_foundry-core_)?foundry__\\w*" },
+    { "id": "mcp-uri", "class": "rename", "kind": "MCP resource address", "re": "\\bfoundry:(?:\\\\?/){2}" },
+    { "id": "repository-url", "class": "rename", "kind": "repository address", "re": "\\bfedcal/foundry\\b" },
+    { "id": "site-url", "class": "rename", "kind": "site address", "re": "\\bfedcal\\.github\\.io/foundry\\b" },
+    { "id": "site-base", "class": "rename", "kind": "site address", "re": "(?<![\\w.}>*])/foundry(?=/(?:en|it|og|apple|favicon|_astro|\\$\\{)|['\"`])" },
+    { "id": "asset-ref", "class": "rename", "kind": "skill, agent or command reference", "re": "\\bfoundry-[a-z]+:[a-z][\\w-]*" },
+    { "id": "metadata-key", "class": "rename", "kind": "manifest key", "re": "\\bfoundry\\.(?:vertical|io|contracts|status)\\b|\\bmetadata\\.foundry\\b" },
+    { "id": "kernel-file", "class": "rename", "kind": "file or folder path", "re": "\\bfoundry\\.(?:mjs|css)\\b|\\bplugins/foundry-[a-z]+" },
+    { "id": "plugin-name", "class": "rename", "kind": "plugin name", "re": "\\bfoundry-(?:core|research|dev|quality|ops|pmo|business|economics|legal|oss|ai|data|growth)\\b" },
+    { "id": "hyphenated", "class": "rename", "kind": "other hyphenated name", "re": "\\bfoundry-[a-z<$*{]" },
+    { "id": "command", "class": "rename", "kind": "command", "re": "\\bfoundry (?:init|doctor|status|memory|profile|uninstall|repair|usage|index|gates|routing|wave|corrections|validate|scan|eol|worktrees|token|check|packs?|help|metrics|scale|integrity|runbooks?|contracts?|blackboard)\\b" },
+    { "id": "identifier", "class": "rename", "kind": "identifier in code", "re": "[a-z]Foundry\\w*|\\bfoundry[A-Z]\\w*|\\w*FOUNDRY_\\w+|\\bFoundry[A-Z]\\w*" },
+    { "id": "italian-text", "class": "rename", "kind": "visible text, Italian", "path": "^site/src/content/docs/it/|\\.it\\.md$", "re": "Foundry" },
+    { "id": "visible-text", "class": "rename", "kind": "visible text, English and code comments", "re": "Foundry" },
+    { "id": "bare", "class": "rename", "kind": "bare lower-case name", "re": "foundry", "flags": "gi" }
+  ],
+  "articles": {
+    "_comment": "Applied only when the new name starts with a vowel. English only: Italian 'a' and 'un' before a proper name stay.",
+    "skipPath": "^site/src/content/docs/it/(?!.*(?:changelog|authoring)\\.md$)|\\.it\\.md$",
+    "skipLine": "\\b(?:il|lo|gli|della|delle|degli|che|sono|appartengono|perché|quando|nel|viene|è)\\b"
+  },
+  "paths": {
+    "_comment": "A path segment that holds the old name is renamed, except these. A history file keeps its own name but follows its plugin or agent folder.",
+    "keep": ["^\\.foundry$", "^foundry-config(?:-write)?\\.md$", "^\\d{4}-\\d{2}-\\d{2}-"]
+  },
+  "edits": [
+    {
+      "id": "renames-map",
+      "why": "Claude Code follows this map and moves an existing install to the new plugin names (code.claude.com/docs/en/plugins/host-marketplace.md).",
+      "path": "^\\.claude-plugin/marketplace\\.json$",
+      "do": "marketplace-renames"
+    },
+    {
+      "id": "uninstall-knows-both",
+      "why": "An install record written before the rename holds the old plugin names; uninstall and repair must still accept them.",
+      "path": "^plugins/[a-z]+-core/lib/install-record\\.mjs$",
+      "from": "/^$to(?:-[a-z0-9]+)*$/",
+      "to": "/^(?:$to|foundry)(?:-[a-z0-9]+)*$/"
+    },
+    {
+      "id": "uninstall-knows-both-keys",
+      "why": "Same, for the enabledPlugins keys.",
+      "path": "^plugins/[a-z]+-core/lib/install-record\\.mjs$",
+      "from": "/^$to(?:-[a-z0-9]+)*@foundry$/",
+      "to": "/^(?:$to|foundry)(?:-[a-z0-9]+)*@foundry$/"
+    },
+    {
+      "id": "uninstall-knows-both-hooks",
+      "why": "Same, for the hook paths of a local install.",
+      "path": "^plugins/[a-z]+-core/lib/install-record\\.mjs$",
+      "from": "plugins[\\\\/]+$to(?:-[a-z0-9]+)*[\\\\/]+hooks",
+      "to": "plugins[\\\\/]+(?:$to|foundry)(?:-[a-z0-9]+)*[\\\\/]+hooks"
+    },
+    {
+      "id": "cli-rule-knows-both",
+      "why": "The rule that stops a loosening profile or uninstall names the command; both names must match.",
+      "path": "^plugins/[a-z]+-core/lib/switchboard-write\\.mjs$",
+      "from": "= /$to(?:\\.mjs)?[\"']?",
+      "to": "= /(?:$to|foundry)(?:\\.mjs)?[\"']?"
+    },
+    {
+      "id": "coexistence-knows-both",
+      "why": "The doctor must report an old and a new copy installed together, since both would run their hooks.",
+      "path": "^plugins/[a-z]+-core/lib/coexistence\\.mjs$",
+      "from": "/^$to-/.test(name)",
+      "to": "/^(?:$to|foundry)-/.test(name)"
+    },
+    {
+      "id": "readme-en-not-foundry-rs",
+      "why": "The sentence that told the old name apart from foundry-rs makes no sense with the new one.",
+      "path": "^README\\.md$",
+      "from": "$To is not [foundry-rs](https://github.com/foundry-rs/foundry), the Ethereum toolkit.",
+      "to": "This project was called Foundry until January 2027."
+    },
+    {
+      "id": "readme-it-not-foundry-rs",
+      "why": "Same sentence, Italian.",
+      "path": "^README\\.it\\.md$",
+      "from": "$To non è [foundry-rs](https://github.com/foundry-rs/foundry), il toolkit per Ethereum.",
+      "to": "Fino a gennaio 2027 questo progetto si chiamava Foundry."
+    }
+  ],
+  "editsAllow": "This project was called Foundry until January 2027|Fino a gennaio 2027 questo progetto si chiamava Foundry|\\(\\?:$to\\|foundry\\)",
+  "regenerate": [
+    { "run": ["node", "scripts/hook-integrity.mjs", "--write"], "why": "hook files changed; read the hook diff first" },
+    { "run": ["node", "scripts/gen-plugin-readmes.mjs"], "why": "plugin READMEs are generated" },
+    { "run": ["npm", "run", "gen"], "cwd": "site", "why": "site pages are generated; run again after committing, because dates come from history" }
+  ],
+  "byHand": [
+    { "what": "site/public/og.png, site/public/apple-touch-icon.png, site/public/favicon.svg, site/src/assets/mark.svg", "why": "they draw the old name or its initial; need the approved artwork" },
+    { "what": ".foundry/config.json, overrides.json, approvals.json", "why": "a script never writes the files that decide whether the gates are on" },
+    { "what": "stubs at the old hook and command paths", "why": "local installs hold absolute paths to plugins/foundry-*/hooks; see the ADR draft" }
+  ]
+}
