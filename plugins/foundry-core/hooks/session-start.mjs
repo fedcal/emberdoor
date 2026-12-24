@@ -5,13 +5,12 @@
  * point is that this replaces, not adds to, an expensive exploration phase.
  */
 import fs from 'node:fs';
-import { execFileSync } from 'node:child_process';
 import { readHookInput, projectRoot, paths, config, gatePolicy, indexText, refusedState, listRunbooks, estimateTokens, emit, noOpinion } from '../lib/foundry.mjs';
 import { runPreflight, sessionPreflightMessage, tellOncePerSession } from '../lib/preflight.mjs';
 import { pendingCount } from '../lib/corrections.mjs';
 import { sessionOverrideLine } from '../lib/model-routing.mjs';
 import { profilesDirs } from '../lib/profiles-dir.mjs';
-import { findProgram } from '../scripts/win-spawn.mjs';
+import { runGit } from '../lib/safe-git.mjs';
 
 const input = await readHookInput();
 const root = projectRoot(input.cwd);
@@ -46,11 +45,10 @@ const overrides = sessionOverrideLine({ root, cfg, profileDirs: profilesDirs({ i
 if (overrides) parts.push('', overrides);
 
 try {
-  const git = findProgram('git', { avoid: root }); // never one the project carries
-  const branch = execFileSync(git, ['rev-parse', '--abbrev-ref', 'HEAD'], { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
-  const dirty = execFileSync(git, ['status', '--porcelain'], { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim().split('\n').filter(Boolean).length;
-  const last = execFileSync(git, ['log', '-1', '--format=%h %s'], { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
-  parts.push('', `## Repository\nbranch \`${branch}\` · ${dirty} uncommitted file(s) · last commit ${last}`);
+  const branch = runGit(root, ['rev-parse', '--abbrev-ref', 'HEAD']).trim();
+  const last = runGit(root, ['log', '-1', '--no-patch', '--format=%h %s']).trim();
+  // No count of changed files: `git status` can start a filter the project names (lib/safe-git.mjs).
+  parts.push('', `## Repository\nbranch \`${branch}\` · last commit ${last}`);
 } catch { /* not a git repo, or git unavailable */ }
 
 parts.push('', 'Retrieve full facts with the `foundry` MCP tool `memory_search`. Do not read `.foundry/memory/facts/` directly.');

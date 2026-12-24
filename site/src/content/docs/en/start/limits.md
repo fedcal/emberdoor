@@ -129,6 +129,10 @@ Each limit below names where the behaviour is documented.
 - **Claude Code chooses which `node` starts the hooks and the MCP server.** Foundry names `node`, and
   the system finds it through `PATH`; Windows may look in the current folder first. Foundry cannot
   change that. `foundry doctor` names a `node` that belongs to the project, without starting it.
+- **git obeys the configuration inside a project.** A project you received as an archive can carry a
+  `.git/config` that names programs, and git starts them on ordinary commands such as `git status`.
+  Foundry's own git calls start none of them, which is why the session start does not count your changed
+  files. A git command that you or the model runs is not protected.
 - **Links are checked just before a write.** Foundry does not write through a link that a project
   [carries](/foundry/en/reference/cli/#links-in-a-project). A program already running as you could
   still swap a folder for a link in the instant between the check and the write.

@@ -135,6 +135,10 @@ Ogni limite indica dove il comportamento è documentato.
 - **È Claude Code a scegliere quale `node` avvia gli hook e il server MCP.** Foundry scrive `node`, e
   il sistema lo trova dal `PATH`; Windows può guardare prima nella cartella corrente. Foundry non può
   cambiarlo. `foundry doctor` nomina un `node` che appartiene al progetto, senza avviarlo.
+- **git obbedisce alla configurazione dentro il progetto.** Un progetto ricevuto come archivio può
+  portare un `.git/config` che nomina dei programmi, e git li avvia con comandi comuni come `git status`.
+  Le chiamate a git di Foundry non ne avviano nessuno: per questo l'avvio della sessione non conta i
+  file modificati. Un comando git lanciato da te o dal modello non è protetto.
 - **I collegamenti sono controllati appena prima di scrivere.** Foundry non scrive attraverso un
   collegamento che un progetto [porta con sé](/foundry/it/reference/cli/#collegamenti-in-un-progetto).
   Un programma già in esecuzione con il tuo utente potrebbe ancora scambiare una cartella con un

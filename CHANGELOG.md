@@ -18,6 +18,9 @@ lockstep: one release number, one tag `vX.Y.Z`.
 - **Foundry no longer starts a `git`, `node` or `claude` that belongs to the project.** It looks them up
   outside it. `foundry doctor` still says which `node` the hooks find, and names one that belongs to the
   project without starting it.
+- **Foundry's git calls no longer start programs that a project's own git configuration names.** Opening
+  a session in a project received as an archive, or in a folder that holds its own git data, could start
+  one. The session start still says the branch and the last commit, and no longer counts changed files.
 - **The gates recognise Foundry's own files under names that macOS treats as the same.** macOS opens
   some look-alike characters as the plain letter. The checks on `config.json`, `overrides.json` and
   `approvals.json`, and on `protectedPaths` where the system ignores case, now compare names the same way.
