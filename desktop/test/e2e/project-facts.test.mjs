@@ -74,6 +74,25 @@ describe('a project that has a delivery file', () => {
     assert.match(await s.page.locator('#foot').innerText(), /Project file read at \d/);
   });
 
+  test('a check starts only from its button, and its end is what the card says', { skip: process.platform === 'win32' }, async () => {
+    // A stand-in, first on the PATH of the test: the real program would use the account of who runs this.
+    const answers = async (code) => { await writeFile(path.join(s.home, 'bin', 'gh'), `#!/bin/sh\necho "$*" >> "$HOME/gh.txt"\nexit ${code}\n`, { mode: 0o755 }); };
+    await answers(0);
+    await s.page.locator('#view-connect').click();
+    const card = s.page.locator('[data-platform=github]');
+    assert.equal(await card.getAttribute('data-connection'), 'unchecked');
+    await assert.rejects(readFile(path.join(s.home, 'gh.txt')), 'opening the page starts nothing');
+    await s.page.locator('#check-github').press('Enter');
+    await s.page.locator('[data-platform=github][data-connection=connected]').waitFor();
+    assert.equal(await s.page.locator('#check-github').evaluate((e) => e === document.activeElement), true, 'focus stayed on the button');
+    assert.equal(await readFile(path.join(s.home, 'gh.txt'), 'utf8'), 'auth status\n');
+    await answers(1);
+    await s.page.locator('#check-github').click();
+    await s.page.locator('[data-platform=github][data-connection=not-connected]').waitFor();
+    assert.match(await card.innerText(), /did not pass[\s\S]*Checked on/);
+    assert.equal(await s.page.locator('#check-jira').count(), 0);
+  });
+
   test('no WCAG 2.2 AA problem that a program can find with the facts of a project, in the usual look and in the plainest', async () => {
     await loadAxe(s);
     const check = async (look) => {

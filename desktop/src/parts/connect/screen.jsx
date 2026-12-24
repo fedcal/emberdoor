@@ -1,5 +1,7 @@
-import { connectionOf } from '../../core/connection.mjs';
+import { useState } from 'react';
+import { checkOf, connectionOf } from '../../core/connection.mjs';
 import { setupOf } from '../../core/setup.mjs';
+import { when } from '../../core/when.mjs';
 import { Badge, Button, Code, Facts, Frame, Heading, Link, List, Message, Panel, Panels, Section, Stack, Words } from '../../ui/kit.jsx';
 import { useInterface } from '../../ui/platform.mjs';
 
@@ -20,16 +22,30 @@ function Commands({ commands }) {
   ));
 }
 
-/** A titled list of items: sentences, then the commands or names to copy, which are never translated. */
-function Part({ part, items, level }) {
+/** A page that stands behind a sentence. Its title is the one the page has, so it is not translated. */
+function Source({ id, page }) {
+  const { t, session } = useInterface();
+  return <Link id={id} name={t('connect.source.name', { title: page.title })} onPress={() => session.openGuidePage(page.id)}>{page.title}</Link>;
+}
+
+/** A titled list of items: sentences, then the commands or names to copy, which are never translated, and the pages that say so. */
+function Part({ part, items, level, owner }) {
   const { t } = useInterface();
   const say = useSay();
   if (items.length === 0) return null;
-  const content = ({ texts, code, commands }) => <>{texts.map((text) => <Words key={text.en}>{say(text)}</Words>)}{code.map((line) => <Code key={line} framed>{line}</Code>)}<Commands commands={commands} /></>;
+  const content = ({ texts, label, code, commands, links }, i) => (
+    <>
+      {label && <Words label>{label}</Words>}
+      {texts.map((text) => <Words key={text.en}>{say(text)}</Words>)}
+      {code.map((line) => <Code key={line} framed>{line}</Code>)}
+      <Commands commands={commands} />
+      {links.map((id) => <Source key={id} id={`source-${owner.id}-${part}-${i}-${id}`} page={owner.links.find((page) => page.id === id)} />)}
+    </>
+  );
   return (
     <Stack space="tight" data={{ part }}>
       <Heading level={level}>{t(`connect.part.${part}`)}</Heading>
-      <List kind={part === 'steps' ? 'numbers' : 'bullets'} items={items.map((item, i) => ({ key: i, content: content(item) }))} />
+      <List kind={part === 'steps' ? 'numbers' : 'bullets'} items={items.map((item, i) => ({ key: i, content: content(item, i) }))} />
     </Stack>
   );
 }
@@ -47,7 +63,7 @@ function GuideBody({ guide }) {
   });
   return (
     <Stack id={`guide-${guide.id}`}>
-      {guide.sections.map((section) => <Part key={section.part} {...section} level={4} />)}
+      {guide.sections.map((section) => <Part key={section.part} {...section} level={4} owner={guide} />)}
       {guide.links.length > 0 && <Stack space="tight"><Heading level={4}>{t('connect.links')}</Heading><List items={guide.links.map(link)} /></Stack>}
     </Stack>
   );
@@ -75,11 +91,29 @@ function Written({ guide, name }) {
   );
 }
 
+/** The check that the app can make for a guide. It uses the network, so it starts only here, and shows the command first. */
+function Check({ guide, name, checkedAt }) {
+  const { t, session, state: { settings: { language }, project } } = useInterface();
+  const [asked, setAsked] = useState(false);
+  const command = checkOf(guide);
+  if (!command || !project) return null;
+  const check = async () => { setAsked(true); await session.checkConnection(guide.id); setAsked(false); };
+  const time = checkedAt && when(checkedAt, language);
+  return (
+    <Frame well data={{ check: guide.id }}>
+      <Words quiet>{t('connect.check.explain')}</Words>
+      <Code framed>{command}</Code>
+      <Button id={`check-${guide.id}`} name={t('connect.check.name', { name })} starts={asked ? 'connections.check' : undefined} onPress={check}>{t('connect.check')}</Button>
+      {time && <Words quiet>{t('connect.checked.at', { time })}</Words>}
+    </Frame>
+  );
+}
+
 function PlatformCard({ guide }) {
   const { t, session, state } = useInterface();
   const say = useSay();
   const open = state.openGuide === guide.id;
-  const { state: connection, why } = connectionOf(guide.id, state);
+  const { state: connection, why, checkedAt } = connectionOf(guide.id, state);
   const name = say(guide.name);
   const verb = open ? 'connect.hide' : 'connect.show';
   return (
@@ -88,6 +122,7 @@ function PlatformCard({ guide }) {
       <Badge tone={TONE[connection]}>{t(`connect.state.${connection}`)}</Badge>
       <Words quiet>{t(`connect.why.${why}`)}</Words>
       <Words>{say(guide.summary)}</Words>
+      <Check guide={guide} name={name} checkedAt={checkedAt} />
       <Written guide={guide.id} name={name} />
       <Button id={`toggle-${guide.id}`} expanded={open} name={t(`${verb}.name`, { name })} meaning={{ controls: open ? `guide-${guide.id}` : undefined }}
         onPress={() => session.toggleGuide(guide.id)}>{t(verb)}</Button>
@@ -112,7 +147,7 @@ export default function ConnectScreen() {
           <Section id="unavailable" title={t('connect.unavailable')}><List kind="lines" items={guides.unavailable.map(missing)} /></Section>
         </Panel>
       </Panels>
-      <Section id="before" title={t('connect.before')}>{guides.common.sections.map((section) => <Part key={section.part} {...section} level={3} />)}</Section>
+      <Section id="before" title={t('connect.before')}>{guides.common.sections.map((section) => <Part key={section.part} {...section} level={3} owner={guides.common} />)}</Section>
       <Words quiet>{t('connect.checkedOn', { date: guides.checkedOn })}</Words>
     </>
   );

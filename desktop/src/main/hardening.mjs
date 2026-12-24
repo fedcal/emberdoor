@@ -4,17 +4,16 @@
  */
 import { ORIGIN } from './protocol.mjs';
 
+export const SELF_CHECK = '--self-check';
+
 /**
- * A finished app is started with nothing but `--self-check`. Any other switch is refused, by a rule and not
- * by a list of bad ones: many of Chromium's drive, read or weaken the window. Chromium also reads a single
- * dash and, on Windows, a slash. Old versions of macOS add `-psn_`. The answer is the name of the switch, or
- * the whole argument when it has none, and null only when nothing is refused.
+ * The first argument that a finished app does not accept, or null. It accepts one, exactly as it is written, and
+ * what old versions of macOS add. There is no way to tell the others apart from here: Chromium has hundreds of
+ * switches that drive, read or weaken the window, and finds them under spaces, with one dash or with a slash.
  */
-export function refusedSwitch(argv, platform) {
-  const start = platform === 'win32' ? /^(?:--?|\/)/ : /^--?/;
-  const added = (a) => platform === 'darwin' && /^-psn_[\d_]+$/.test(a);
-  const odd = argv.slice(1).find((a) => start.test(a) && a !== '--self-check' && !added(a));
-  return odd === undefined ? null : odd.replace(start, '').split('=')[0] || odd;
+export function refusedArgument(argv, platform) {
+  const accepted = (a) => a === SELF_CHECK || (platform === 'darwin' && /^-psn_\d+_\d+$/.test(a));
+  return argv.slice(1).find((a) => !accepted(a)) ?? null;
 }
 
 /** `commands` and `news` are the names the window may use; the preload script reads them. */

@@ -106,7 +106,7 @@ test('the result goes away with the project, and is asked for only when a person
   await session.chooseProject();
   assert.ok(!asked.includes('connections.check'));
   await session.checkConnection('github');
-  assert.deepEqual([connectionOf('github', session.getState()).state, session.getState().status.key], ['connected', 'connect.checked']);
+  assert.deepEqual([connectionOf('github', session.getState()).state, session.getState().status.key], ['connected', 'connect.checked.connected']);
   await session.chooseProject();
   assert.equal(connectionOf('github', session.getState()).why, 'check-not-made');
 });

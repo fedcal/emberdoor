@@ -33,7 +33,12 @@ step() {
   if [ "$code" -eq 0 ]; then echo "ok    $what"; else echo "FAIL  $what (exit $code)"; wrong+=("$what"); fi
   return "$code"
 }
-needed() { step "$@" || finish; }
+# Not `step … || finish`: bash ignores `set -e` in whatever stands before `||`, and a wrong line would pass unseen.
+needed() {
+  local before=${#wrong[@]}
+  step "$@"
+  [ "${#wrong[@]}" -eq "$before" ] || finish
+}
 finish() {
   echo
   if [ "${#wrong[@]}" -eq 0 ]; then echo "all as expected on $(uname -m)"; exit 0; fi
@@ -49,8 +54,13 @@ rules() { npm run licences; npm run vulnerabilities; npm run test:coverage; }
 package() { npm run package; rm -f out/*.deb; node scripts/release/deb.mjs; }
 
 install_package() {
+  local closed
   sudo apt-get update -qq
   sudo apt-get install -y ./out/*.deb
+  # This person is not root: what they cannot read, they cannot start.
+  closed=$(dpkg -L "$APP_SLUG" | while read -r file; do [ -r "$file" ] || echo "$file"; done)
+  if [ -n "$closed" ]; then echo 'an ordinary person cannot read these:'; head -5 <<<"$closed"; return 1; fi
+  command -v "$APP_SLUG"
   # Before anything else is installed: what the package asks for has to be enough by itself.
   if ldd "$INSTALLED/$APP_NAME" | grep 'not found'; then echo 'the package does not ask for these'; return 1; fi
   [ "$(stat -c '%U %a' "$INSTALLED/chrome-sandbox")" = 'root 4755' ]

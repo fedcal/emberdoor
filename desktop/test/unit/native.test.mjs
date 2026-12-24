@@ -138,6 +138,27 @@ test('a connection says what is written and what is not, and never that it works
   assert.doesNotMatch(page, /<x-textinput|role="textbox"/i, 'there is nowhere to type a credential');
 });
 
+test('the check of a platform is offered only where the app can make it, and shows its command first', async () => {
+  const shared = guidesFor(readGuides(JSON.parse(await readFile(at('../../../plugins/foundry-core/data/integrations.json'), 'utf8'))), 'windows');
+  const checked = { id: 'github', state: 'not-connected', why: 'check-failed', checkedAt: '2026-12-24T15:00:00.000Z' };
+  const answer = async (command) => ({ ok: true, data: { ...ANSWERS, 'guides.read': shared, 'connections.check': checked }[command] });
+  const session = createSession({ ask: answer, parts: PARTS });
+  await session.start();
+  session.show('connect');
+  assert.doesNotMatch(drawing.draw(session, answer), /id="check-/, 'the result belongs to an open project');
+  await session.chooseProject();
+  const before = drawing.draw(session, answer);
+  assert.deepEqual([...before.matchAll(/id="check-([a-z]+)"/g)].map((m) => m[1]), ['github', 'gitlab']);
+  assert.match(before, /gh auth status[\s\S]*id="check-github"/);
+  assert.doesNotMatch(before, /Checked on/);
+  await session.checkConnection('github');
+  session.toggleGuide('github');
+  const after = drawing.draw(session, answer);
+  assert.match(after, /The check of the guide did not pass[\s\S]*Checked on Dec 24, 2026/);
+  assert.match(after, /id="source-github-paid-0-/, 'a sentence about a plan has its page beside it');
+  assert.equal(new Set([...after.matchAll(/ id="([^"]+)"/g)].map((m) => m[1])).size, [...after.matchAll(/ id="([^"]+)"/g)].length, 'no id is there twice');
+});
+
 test('the names a team gives to its environments, stages and tests are shown as they are', async () => {
   const { promotions: [first] } = ANSWERS['cycle.read'];
   const own = { source: 'forge', tasks: [{ id: 'T-1', title: 'one', assignee: 'x', stage: 'security-review' }], promotions: [{ ...first, from: 'pre-production', to: 'live-eu', evidence: [{ kind: 'load', result: 'passed' }, { kind: 'chaos', result: 'half-done' }] }] };
@@ -154,9 +175,9 @@ test('every state that a page can be in has its words, in both languages', async
   const drawn = [];
   const states = [
     ...['absent', 'unreadable', 'newer'].map((state) => ({ 'delivery.read': { ...readDelivery(null), state } })),
-    { 'delivery.read': { ...ANSWERS['delivery.read'], pages: [], environments: ['development', 'other', 'their-own'].map((role) => ({ id: role, name: role, role, approval: 'ticket', url: '', opens: false })) } },
+    { 'delivery.read': { ...ANSWERS['delivery.read'], pages: [], environments: ['development', 'other', 'their-own'].map((role) => ({ id: role, name: role, role, approval: 'ticket', url: 'https://xn--gthub-n2e.com/', opens: true, unusual: true })) } },
     { 'delivery.read': { ...ANSWERS['delivery.read'], environments: [] } },
-    ...['new', 'proposed', 'saved', 'more', 'migrated', 'unreadable', 'newer'].map((state) => ({ 'config.load': { state, config: emptyConfig() } })),
+    ...['new', 'proposed', 'saved', 'more', 'aside', 'migrated', 'unreadable', 'newer'].map((state) => ({ 'config.load': { state, config: emptyConfig() } })),
     ...['passed', 'failed', 'not-measured', 'unreadable'].map((verdict) => ({ 'project.inspect': { claude: found, foundry: found, node: found }, 'project.doctor': { verdict, checks: ['ok', 'fail', 'cnm', 'note'].map((status) => ({ status, label: status, detail: '' })), unparsed: [], examined: { folder: '/work/above', here: false } } })),
     { 'project.doctor': { verdict: 'passed', checks: [], unparsed: [], examined: null } },
     ...['disabled', 'other-marketplace'].map((reason) => ({ 'project.doctor': { verdict: 'not-run', reason, checks: [], unparsed: [], examined: null } })),
@@ -179,6 +200,7 @@ test('every state that a page can be in has its words, in both languages', async
   }
   assert.equal(drawn.length, 2 * states.length * (VIEWS.length + MORE_VIEWS.length));
   assert.match(drawn.join(), /their-own/);
+  assert.match(drawn.join(), /has letters that can look like others/);
   assert.match(drawn.join(), /All checks passed, but on another folder: \/work\/above\./);
 });
 

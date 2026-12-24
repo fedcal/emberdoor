@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { access, readFile, realpath } from 'node:fs/promises';
 import path from 'node:path';
 import { APP } from '../../src/core/identity.mjs';
-import { launch } from './launch.mjs';
+import { goTo, launch } from './launch.mjs';
 
 const { hosts, feedBase } = JSON.parse(await readFile(new URL('../../src/data/update.json', import.meta.url), 'utf8'));
 
@@ -17,7 +17,8 @@ describe('the updater in the app', { skip: process.platform === 'win32' && 'the 
     const used = await realpath(await s.app.evaluate(({ app }) => app.getPath('userData')));
     assert.equal(path.basename(used), APP.id);
     assert.ok(used.startsWith(s.home + path.sep), used);
-    await s.page.locator('#theme').selectOption('dark');
+    await goTo(s.page, 'settings');
+    await s.page.locator('#theme-dark').click();
     await s.page.locator('html[data-theme=dark]').waitFor();
     assert.match(await readFile(path.join(used, 'settings.json'), 'utf8'), /"dark"/);
     await assert.rejects(access(path.join(path.dirname(used), APP.name)), 'no second folder with the name');

@@ -2,7 +2,7 @@
 import { after, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdir, mkdtemp, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readdir, readFile, rename, rm, stat, unlink, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { createJsonStore } from '../../src/computer/json-store.mjs';
@@ -25,6 +25,7 @@ function createFiles() {
   return {
     directory, store: createJsonStore(directory),
     async plant(collection, id, text) { await mkdir(path.dirname(fileOf(collection, id)), { recursive: true }); await writeFile(fileOf(collection, id), text); },
+    lose: (collection, id) => unlink(fileOf(collection, id)),
     raw: (collection, id) => readFile(fileOf(collection, id), 'utf8').catch(() => null),
     aside: async () => Promise.all((await readdir(directory, { recursive: true })).filter((name) => name.endsWith('.kept')).map((name) => readFile(path.join(directory, name), 'utf8'))),
   };
@@ -165,6 +166,39 @@ for (const [name, create] of Object.entries(STORES)) {
       }
     });
 
+    test('when only the one left beside is there, it is said and offered, and never shown as new and empty', async () => {
+      const { store, plant, lose } = create();
+      const good = { ...emptyConfig(), tenant: { name: 'Pay', id: 'pay' } };
+      await plant('projects', '/p', JSON.stringify({ format: 2, id: '/p', value: { ...good, region: 'eu' } }));
+      const projects = createProjects(store);
+      await projects.save('/p', { ...good, tenant: { name: 'Later', id: 'later' } });
+      await lose('projects', '/p');
+      assert.deepEqual(await projects.load('/p'), { state: 'aside', config: good });
+      assert.deepEqual(await projects.save('/p', good), { errors: [], kept: false }, 'there is nothing in its place to keep');
+      assert.equal((await projects.load('/p')).state, 'saved');
+      await store.remove('projects', '/p');
+      assert.equal((await projects.load('/p')).state, 'new', 'what a person deletes is gone with what was beside it');
+    });
+
+    test('a file that another program changed is not replaced without a copy', async () => {
+      const { store, plant, aside } = create();
+      const good = { ...emptyConfig(), tenant: { name: 'Pay', id: 'pay' } };
+      const written = (name) => JSON.stringify({ format: 2, id: '/p', value: { ...good, tenant: { name, id: 'pay' } } });
+      const projects = createProjects(store);
+      await projects.save('/p', good);
+      await projects.load('/p');
+      assert.deepEqual(await projects.save('/p', good), { errors: [], kept: false });
+      await plant('projects', '/p', written('By hand'));
+      assert.deepEqual([await projects.save('/p', good), await aside()], [{ errors: [], kept: true }, [written('By hand')]]);
+      await plant('projects', '/p', written('Before this app was started'));
+      assert.equal((await createProjects(store).save('/p', good)).kept, true, 'and when it was never read');
+      await plant('settings', undefined, '{"format":2,"id":null,"value":{"language":"it","theme":"dark","font":"large"}}');
+      const settings = createSettings(store, 'en-US');
+      await settings.load();
+      await settings.change({ theme: 'light' });
+      assert.equal((await aside()).some((text) => text.includes('large')), true);
+    });
+
     test('language and theme of the first version are kept, and unknown ones are not used', async () => {
       const { store, plant } = create();
       await plant('settings', undefined, '{"language":"it","theme":"dark"}');
@@ -194,4 +228,22 @@ test('files are readable by this person only, and their names say nothing', { sk
   const [name] = await readdir(path.join(directory, 'projects'));
   assert.match(name, /^[0-9a-f]{32}\.json$/);
   assert.equal((await stat(path.join(directory, 'projects', name))).mode & 0o777, 0o600);
+});
+
+test('when the disk is full, or refuses, the saved document stays where it was and nothing else is left', async () => {
+  const full = async () => { throw Object.assign(new Error('no room'), { code: 'ENOSPC' }); };
+  const real = { copyFile: async (from, to) => writeFile(to, await readFile(from)), rename };
+  let renames = 0;
+  const failing = {
+    'the copy': { ...real, copyFile: async (from, to) => { await writeFile(to, 'half'); return full(); } },
+    'the last step': { ...real, rename: full },
+    'the last step, after a move': { copyFile: async () => { throw Object.assign(new Error('no'), { code: 'EACCES' }); }, rename: async (...names) => { renames += 1; return renames === 2 ? full() : rename(...names); } },
+  };
+  for (const [what, disk] of Object.entries(failing)) {
+    const { directory, plant, raw } = createFiles();
+    const store = createJsonStore(directory, { disk });
+    await plant('things', 'a', '{"old":true}');
+    await assert.rejects(store.write('things', 'a', { old: false }, { keep: true }), { code: 'ENOSPC' }, what);
+    assert.deepEqual([await raw('things', 'a'), (await readdir(path.join(directory, 'things'))).length], ['{"old":true}', 1], what);
+  }
 });

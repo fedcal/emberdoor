@@ -19,7 +19,7 @@ export default definePart({
     /** Only when a person asks: it uses the network, through a program of theirs. */
     checkConnection: (id) => kit.act('connections.check', { id }, ({ id: checked, ...result }) => {
       kit.change({ connections: { ...kit.get().connections, [checked]: result } });
-      kit.say('connect.checked');
+      kit.say(`connect.checked.${result.state}`);
     }),
   }),
 });

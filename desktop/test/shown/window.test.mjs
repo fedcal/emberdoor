@@ -35,9 +35,12 @@ describe('on the screen', () => {
   });
 
   test('Escape closes an open list of choices and leaves full screen alone', async () => {
+    await s.chooseFolder(s.project);
+    await s.page.locator('#choose').click();
+    await s.page.locator('#view-config').click();
     await full(s, true);
     await until(() => first(s, 'isFullScreen'), true);
-    await s.page.locator('#theme').click();
+    await s.page.locator('[id="tools.repository.credential.store"]').click();
     await s.page.keyboard.press('Escape');
     await new Promise((resolve) => { setTimeout(resolve, 1500); });
     assert.equal(await first(s, 'isFullScreen'), true);

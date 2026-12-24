@@ -1,13 +1,14 @@
 import { PAGE_IDS } from '../../core/about.mjs';
+import { when } from '../../core/when.mjs';
 import { Button, Code, Facts, List, Panel, Panels, Pieces, Section, Words } from '../../ui/kit.jsx';
 import { useInterface } from '../../ui/platform.mjs';
 
 /** What the app did, kept on this computer only: how each operation ended, and nothing about the project. */
 function Log() {
-  const { t, session, state: { log } } = useInterface();
+  const { t, session, state: { log, settings: { language } } } = useInterface();
   const entry = ({ at, operation, outcome, reason }, i) => ({
     key: `${at}-${i}`, data: { log: outcome },
-    content: <><Words>{`${t(`log.${operation}`)}: ${t(`log.${outcome}`)}`}</Words><Code>{[at, reason].filter(Boolean).join('  ')}</Code></>,
+    content: <><Words>{`${t(`log.${operation}`)}: ${t(`log.${outcome}`)}`}</Words><Words quiet>{when(at, language, 'exact')}</Words>{reason && <Code>{reason}</Code>}</>,
   });
   return (
     <Section id="log" focusable title={t('log.title')}>

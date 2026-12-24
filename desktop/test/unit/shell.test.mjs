@@ -6,7 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { claudeLink } from '../../src/computer/claude-link.mjs';
 import { createAskPerson } from '../../src/main/confirm.mjs';
-import { isAllowedRequest, isTrustedSender, lockContents, lockSession, NOWHERE, refusedSwitch, resolverRules, windowPreferences } from '../../src/main/hardening.mjs';
+import { isAllowedRequest, isTrustedSender, lockContents, lockSession, NOWHERE, refusedArgument, resolverRules, windowPreferences } from '../../src/main/hardening.mjs';
 import { menuTemplate } from '../../src/main/menu.mjs';
 import { startOf } from '../../src/main/start.mjs';
 import { CONTENT_SECURITY_POLICY, createPageHandler, PAGES } from '../../src/main/protocol.mjs';
@@ -19,17 +19,19 @@ test('the window is isolated and has no Node.js', () => {
   assert.deepEqual([p.nodeIntegration, p.webviewTag, p.spellcheck, p.devTools], [false, false, false, false]);
 });
 
-test('a finished app accepts no switch but its own check, with every prefix Chromium reads', () => {
-  for (const argument of ['--remote-debugging-port=9222', '-remote-debugging-port=0', '--inspect', '--no-sandbox', '--user-data-dir=/x', '--renderer-cmd-prefix=/bin/sh', '--host-rules=x', '--a-switch-nobody-knows', '--self-check=1']) {
-    for (const platform of ['darwin', 'linux', 'win32']) assert.notEqual(refusedSwitch(['/app', argument], platform), null, argument);
+test('a finished app accepts no argument but its own check, however it is written', () => {
+  const systems = ['darwin', 'linux', 'win32'];
+  const switches = ['--remote-debugging-port=9222', '-remote-debugging-port=0', '/REMOTE-DEBUGGING-PORT=1', '--inspect', '--no-sandbox', '--user-data-dir=/x', '--a-switch-nobody-knows', '--self-check=1', '--SELF-CHECK', '-', '--', '--=', ''];
+  // Chromium takes these away from around an argument before it reads it.
+  const spaced = switches.flatMap((one) => [' ', '\t', '\n', '\r', '\v', '\f', '\u00a0', '\ufeff'].flatMap((space) => [`${space}${one}`, `${one}${space}`]));
+  for (const argument of [...switches, ...spaced, ' --self-check', '--self-check ', '/Users/maria/project', 'https://example.com', '-psn_0_1 --inspect']) {
+    for (const platform of systems) assert.equal(refusedArgument(['/app', '--self-check', argument], platform), argument, JSON.stringify(argument));
   }
-  assert.equal(refusedSwitch(['C:\\app', '/REMOTE-DEBUGGING-PORT=1'], 'win32'), 'REMOTE-DEBUGGING-PORT');
-  for (const argument of ['-', '--', '--=', '-=', '-=x']) for (const platform of ['darwin', 'linux', 'win32']) {
-    assert.equal(refusedSwitch(['/app', argument, '--self-check'], platform), argument, 'what is only dashes is refused too, and has a name to show');
+  for (const platform of systems) {
+    assert.equal(refusedArgument(['--inspect'], platform), null, 'the first item is the program itself');
+    assert.equal(refusedArgument(['/app', '--self-check'], platform), null);
+    assert.equal(refusedArgument(['/app', '-psn_0_12345'], platform), platform === 'darwin' ? null : '-psn_0_12345');
   }
-  assert.equal(refusedSwitch(['C:\\app', '/'], 'win32'), '/');
-  assert.equal(refusedSwitch(['--inspect'], 'linux'), null, 'the first item is the program itself');
-  assert.equal(refusedSwitch(['/app', '--self-check', '/Users/maria/project', '-psn_0_1'], 'darwin'), null);
 });
 
 test('a finished app is alone, takes no folder from its surroundings and refuses switches; one being built does not', () => {
