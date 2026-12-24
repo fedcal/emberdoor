@@ -3,7 +3,7 @@
  * spelling. Each rule's `blind` in data/scan-rules.json says what this cannot see. Hits are
  * `{ id, line, key, review }`; matched text is never shown.
  */
-import { statements, readCommand, literals, baseName } from './read-shell.mjs';
+import { statements, readCommand, literals, baseName, variants } from './read-shell.mjs';
 
 const FETCHERS = new Set(['curl', 'wget', 'fetch', 'iwr', 'irm', 'invoke-webrequest', 'invoke-restmethod']);
 const SHELLS = /^(sh|bash|zsh|dash|ksh|ash|fish)$/;
@@ -43,10 +43,10 @@ function runsStdin(stage, prose = false) {
   return true;
 }
 
-const isAddress = (a) => /:\/\/(?!<)[\w$[{]|^[\w-]+(\.[\w-]+)*\.[a-z]{2,}([/:?]|$)|^(\d{1,3}\.){3}\d{1,3}|\$|__SUB|^localhost\b/i.test(a);
+const isAddress = (a) => !a.includes('__PH__') && /:\/\/(?!<)[\w$[{]|^[\w-]+(\.[\w-]+)*\.[a-z]{2,}([/:?]|$)|^(\d{1,3}\.){3}\d{1,3}|\$|__SUB|^localhost\b/i.test(a);
 const fetchArgs = (s) => operandsOf(s).filter((a) => a !== '-');
 const fetches = (s) => FETCHERS.has(s.name) && (fetchArgs(s).length > 0 || s.inputs.length > 0 || s.args.some((a) => /^(-K|--config)/.test(a)));
-const addressed = (s) => s.args.some((a) => isAddress(a)) || s.inputs.length > 0;
+const addressed = (s) => [...s.args, ...s.inputs].some(isAddress);
 
 const isDecoder = (s) => (s.name === 'base64' && s.args.some((a) => /^-[a-zA-Z]*[dD]$|^--decode$/.test(a)))
   || (s.name === 'xxd' && s.args.some((a) => /^-[a-z]*r/.test(a)))
@@ -113,7 +113,7 @@ function judgeRead(read, line, state, hit, { pwsh, prose, instruction, depth = 0
       const runner = later.some((s) => runsStdin(s, prose));
       // In an instruction a command with no address is still listed: the reader may supply one.
       const loose = instruction && FETCHERS.has(stage.name);
-      if ((fetches(stage) || loose) && runner) hit('exec-fetch-and-run', line, spelled(stage), !addressed(stage));
+      if ((fetches(stage) || loose) && runner) hit('exec-fetch-and-run', line, spelled(stage), instruction && !addressed(stage));
       if (isDecoder(stage) && runner) hit('exec-encoded', line, spelled(stage));
       const given = scriptGiven(stage);
       if (given && depth < 3) {
@@ -125,7 +125,7 @@ function judgeRead(read, line, state, hit, { pwsh, prose, instruction, depth = 0
         const code = stage.word.startsWith('__SUB') || INTERPRETERS.test(stage.name) || /^(source|\.|eval)$/.test(stage.name);
         if (code) {
           for (const s of inner.flatMap(sub)) {
-            if (fetches(s)) hit('exec-fetch-and-run', line, spelled(s), !addressed(s));
+            if (fetches(s)) hit('exec-fetch-and-run', line, spelled(s), instruction && !addressed(s));
             if (isDecoder(s)) hit('exec-encoded', line, spelled(s));
           }
         }
@@ -209,7 +209,7 @@ export function analyse(text, lang) {
   for (const { text: statement, line } of list) {
     const commands = code ? literals(statement) : [statement];
     for (const command of commands) {
-      for (const one of command.split('\n')) judgeRead(readCommand(one, { pwsh }), line, state, hit, { pwsh });
+      for (const one of command.split('\n').flatMap(variants)) judgeRead(readCommand(one, { pwsh }), line, state, hit, { pwsh });
     }
     if (!code) for (const s of literals(statement)) if (lang === 'other') judgeRead(readCommand(s), line, state, hit, {});
     judgePwsh(statement, line, (...a) => { if (pwsh || /(?<![\w-])(iex|invoke-expression|frombase64string|pwsh|powershell)(?![\w-])/i.test(statement)) hit(...a); });
@@ -224,7 +224,7 @@ export function analyse(text, lang) {
 /* A regular expression or a plain list of strings names a thing without doing it. */
 const REGEX_LITERAL = /(?<=(?:^|[=(,:!&|?;{[]|\breturn)\s{0,5})\/(?![*/])(?:\\.|\[(?:\\.|[^\]\\\n])*\]|[^/\\\n[])+\/[dgimsuvy]*/gm;
 const STRING_LIST = /\[\s*(?:(["'])(?:\\.|(?!\1)[^\\\n])*\1\s*,\s*)+(["'])(?:\\.|(?!\2)[^\\\n])*\2\s*,?\s*\]/g;
-const CAN_EXECUTE = /child_process|\beval\b|\bFunction\s{0,3}\(|\bvm\.|\bsubprocess\b|\bos\.(system|popen|exec|spawn)|execSync|execFile|\bspawn|\bpty\.|\.source\b|\bimport\s{0,3}\(/;
+const CAN_EXECUTE = /child_process|\beval\s{0,3}\(|\bFunction\s{0,3}\(|\bvm\.run|\bsubprocess\b|\bos\.(system|popen|exec\w{0,3}|spawn\w{0,3})\s{0,3}\(|\bexecSync\b|\bexecFile|\bspawn(Sync)?\s{0,3}\(|\bpty\.|\bimport\s{0,3}\(/;
 const CAN_READ = /readFile(?:Sync)?\s{0,3}\(\s{0,3}(?!0\b|["']\/dev\/stdin)|createReadStream|\bopen\s{0,3}\(|read_text|read_bytes/;
 
 /**
@@ -232,8 +232,15 @@ const CAN_READ = /readFile(?:Sync)?\s{0,3}\(\s{0,3}(?!0\b|["']\/dev\/stdin)|crea
  * can neither execute nor (for credential paths) read a file, are to be read, not failed.
  */
 export function analyseCode(text, lang) {
-  const hits = analyse(text, lang);
-  if (!['js', 'py'].includes(lang) || CAN_EXECUTE.test(text)) return hits;
+  // A pattern whose source text is used as a string is a string.
+  const code = ['js', 'py'].includes(lang);
+  // What a file can do is asked of its statements: not of its comments or its patterns.
+  const bare = code ? statements(text, lang).map((st) => st.text).join('\n').replace(REGEX_LITERAL, '_') : '';
+  const used = lang === 'js' && /\.source\b/.test(bare)
+    ? (text.match(REGEX_LITERAL) ?? []).slice(0, 100).map((r) => JSON.stringify(r.slice(1, r.lastIndexOf('/')).replaceAll('\\/', '/'))).join('\n')
+    : '';
+  const hits = [...analyse(text, lang), ...(used ? analyse(used, lang).map((h) => ({ ...h, line: 1 })) : [])];
+  if (!code || CAN_EXECUTE.test(bare)) return hits;
   const blank = (m) => m.replace(/[^\n]/g, '_');
   const masked = analyse(text.replace(STRING_LIST, blank).replace(REGEX_LITERAL, blank), lang);
   const still = new Set(masked.map((h) => `${h.id}\0${h.line}`));
@@ -250,9 +257,10 @@ export function analyseInstruction(text) {
   let state = { saved: new Set() };
   const hit = (id, line, key, review = false) => { if (id === 'exec-fetch-and-run' && hits.length < 2_000) hits.push({ id: 'instruction-fetch-run', line, key, review }); };
   const command = (value, line, prose, st) => {
-    const pwsh = /(?<![\w-])(iex|invoke-expression|iwr|irm|invoke-webrequest)(?![\w-])/i.test(value);
-    judgeRead(readCommand(value, { pwsh }), line, st, hit, { pwsh, prose, instruction: true });
-    if (pwsh) judgePwsh(value, line, hit);
+    const written = value.replace(/<[\w .-]{1,40}>/g, '__PH__');
+    const pwsh = /(?<![\w-])(iex|invoke-expression|iwr|irm|invoke-webrequest)(?![\w-])/i.test(written);
+    for (const one of variants(written)) judgeRead(readCommand(one, { pwsh }), line, st, hit, { pwsh, prose, instruction: true });
+    if (pwsh) judgePwsh(written, line, hit);
   };
   const lines = text.replace(/\r\n?/g, '\n').split('\n');
   for (let i = 0; i < lines.length; i += 1) {

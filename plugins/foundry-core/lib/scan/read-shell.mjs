@@ -187,6 +187,19 @@ export function readCommand(line, { pwsh = false, depth = 0 } = {}) {
   };
 }
 
+/**
+ * A line with an odd quote may close a string opened on an earlier line or in an earlier
+ * sentence: what follows the quote is then command text, so it is read that way too.
+ */
+export function variants(line) {
+  const out = [line];
+  for (const quote of ['"', "'"]) {
+    const at = line.indexOf(quote);
+    if (at !== -1 && (line.split(quote).length - 1) % 2 === 1) out.push(line.slice(at + 1));
+  }
+  return out;
+}
+
 /** Quoted strings of a code statement, and each list of strings joined as an argument vector. */
 export function literals(statement) {
   const out = [];

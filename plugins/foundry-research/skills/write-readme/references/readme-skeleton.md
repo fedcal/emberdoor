@@ -5,7 +5,7 @@ not a gap to paper over with adjectives.
 
 ---
 
-```markdown
+````markdown
 # <Name>
 
 <Name> is a <category the reader already knows> that <does what> for <whom>.
@@ -22,22 +22,22 @@ not a gap to paper over with adjectives.
 
 ## Install
 
-​```bash
+```bash
 <one command>
-​```
+```
 
 Requires <runtime> <minimum version, verified from <file>>.
 Verified on <platforms actually tested>.
 
 ## First success
 
-​```bash
+```bash
 <one command producing a visible, correct result>
-​```
+```
 
-​```
+```
 <the actual output, pasted from a real run>
-​```
+```
 
 <One sentence: what just happened and what it generalises to.>
 
@@ -57,7 +57,7 @@ Measured at <N> s on <clean container image>, excluding install.
 - Supported versions: <policy>. Security reports: SECURITY.md.
 - Licence: <SPDX-Identifier> — see LICENSE.
 - Questions: <where>. Realistic response: <what>.
-```
+````
 
 ---
 
