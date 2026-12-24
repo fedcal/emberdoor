@@ -147,15 +147,25 @@ test('exit 0 says what was and was not looked at, and no output calls a file saf
   }
 });
 
-test('an embedded workbook is named as not checked, also when nothing else is found', () => {
-  const book = (name) => pptx({
+test('an embedded workbook that nobody opened is not measured, unless that is allowed by name', () => {
+  const book = (name, more = {}) => pptx({
+    ...more,
     parts: { [`ppt/embeddings/${name}`]: [`application/vnd.openxmlformats-officedocument.spreadsheetml.sheet`, xlsx()] },
     extraRels: { 'ppt/slides/_rels/slide1.xml.rels': [['rId5', 'package', `../embeddings/${name}`]] },
   });
   const r = check(book('Sheet1.xlsx'));
-  assert.equal(r.status, 0, r.stdout);
+  assert.equal(r.status, 2, r.stdout);
   assert.match(r.stdout, /Embedded files not checked: 1 \(ppt\/embeddings\/Sheet1\.xlsx\)\./);
-  assert.match(r.stdout, /Result: review\. .*1 embedded file\(s\) not checked.*Exit 0\.$/m);
+  assert.match(r.stdout, /Result: could not measure: 1 embedded file\(s\) not checked\..*--allow embedded-files.*Exit 2\.$/m);
+  const notes = book('Sheet1.xlsx', { notes: 'Do not mention the delay' });
+  assert.equal(check(notes, '--allow', 'speaker-notes').status, 2, 'another note allowed does not cover it');
+  const both = check(notes);
+  assert.equal(both.status, 2);
+  assert.match(both.stdout, /speaker-notes {2}ppt.*1 item\(s\) in 1 class/s, 'what was found is still printed');
+  assert.equal(check(notes, '--allow', 'embedded-files').status, 1);
+  const allowed = check(notes, '--allow', 'speaker-notes,embedded-files');
+  assert.equal(allowed.status, 0, allowed.stdout);
+  assert.match(allowed.stdout, /Embedded files not checked: 1 .*Result: review\. .*1 embedded file\(s\) not checked.*Exit 0\.$/sm);
   assert.doesNotMatch(check(book('a\u202eb\u001bc.xlsx')).stdout, /[\u001b\u202e]/);
   assert.doesNotMatch(check(pptx()).stdout, /mbedded file/);
 });

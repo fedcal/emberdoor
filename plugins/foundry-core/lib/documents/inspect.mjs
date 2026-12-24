@@ -26,6 +26,8 @@ export const CLASSES = Object.freeze({
   'speaker-notes': 'speaker notes (PowerPoint)',
   'hidden-slides': 'hidden slides (PowerPoint)',
 });
+/** What the check leaves unread and names. Not a finding: it is could-not-measure until a person allows it by name. */
+export const NOTES = Object.freeze({ 'embedded-files': 'files embedded in the document, not opened' });
 const COMMON = ['author', 'custom-properties', 'comments', 'local-links', 'macros', 'placeholders'];
 export const CLASSES_OF = Object.freeze({
   word: [...COMMON, 'tracked-changes', 'hidden-text'],

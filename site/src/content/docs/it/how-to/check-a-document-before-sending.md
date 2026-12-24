@@ -25,7 +25,7 @@ foundry document check offerta.docx
 |---|---|
 | `0` | Nelle classi controllate non è stato trovato nulla, nelle parti che il comando legge (vedi sotto). L'esito è **review** (da rivedere): il file va comunque letto |
 | `1` | È stato trovato qualcosa. Ogni riga indica la classe, la parte del file e la posizione |
-| `2` | Il file non è stato controllato. Non significa che il file sia pulito |
+| `2` | Il file, o un file incorporato in esso, non è stato controllato. Non significa che il file sia pulito |
 
 L'uscita `2` copre: un PDF, i vecchi formati `.doc`, `.xls` e `.ppt`, il formato `.xlsb`, un file protetto
 da password; un archivio troncato o danneggiato; byte nell'archivio che il suo indice non giustifica, compreso
@@ -52,11 +52,14 @@ e un'esecuzione interrotta dopo 60 secondi.
 | Note del relatore | `speaker-notes` | PowerPoint |
 | Diapositive nascoste | `hidden-slides` | PowerPoint |
 
+`--allow` accetta un altro nome, `embedded-files`: vedi la sezione seguente.
+
 ## Che cosa non guarda
 
 - Testo bianco su bianco, testo dentro le immagini e tutto ciò che è coperto da un'altra forma.
 - Dati dentro oggetti incorporati, per esempio la cartella di lavoro dietro un grafico. L'output indica
-  ogni file incorporato come non controllato e il codice di uscita non cambia: se conta, controllalo da solo.
+  ogni file incorporato come non controllato e il controllo esce con `2`; quanto trovato nel resto resta elencato.
+  Controlla da solo ogni file incorporato, poi accettali con `--allow embedded-files`.
 - Metadati delle immagini, comprese le immagini in formato SVG.
 - Disegni VML, il tipo più vecchio di forma, e i dati che altri programmi conservano come XML personalizzato.
 - Le copie dei valori conservate da grafici e tabelle pivot.

@@ -6,13 +6,14 @@
  *        [--placeholder <text>]... [--placeholders <list file>] [--show]
  *
  * Exit 0: nothing found in the classes looked at (the runner records `review`, never `pass`).
- * Exit 1: something found. Exit 2: could not measure. It reads the file and writes nothing.
+ * Exit 1: something found. Exit 2: could not measure, or a file embedded in it was not opened and
+ * `--allow embedded-files` was not given; what was found is still printed. It writes nothing.
  */
 import fs from 'node:fs';
-import { inspectDocument, CLASSES } from '../lib/documents/inspect.mjs';
+import { inspectDocument, CLASSES, NOTES } from '../lib/documents/inspect.mjs';
 import { DEFAULT_PLACEHOLDERS } from '../lib/documents/common.mjs';
 import { LIMITS } from '../lib/documents/zip.mjs';
-import { report, printable } from '../lib/documents/report.mjs';
+import { report, printable, exitCode } from '../lib/documents/report.mjs';
 import { decodeText } from '../lib/parse/text.mjs';
 
 function parse(argv) {
@@ -33,8 +34,9 @@ function parse(argv) {
     else if (a.startsWith('--')) throw new Error(`unknown option ${a}`);
     else options.files.push(a);
   }
-  const unknown = options.allow.find((c) => !Object.hasOwn(CLASSES, c));
-  if (unknown !== undefined) throw new Error(`unknown class "${unknown}"; the classes are ${Object.keys(CLASSES).join(', ')}`);
+  const names = Object.keys({ ...CLASSES, ...NOTES });
+  const unknown = options.allow.find((c) => !names.includes(c));
+  if (unknown !== undefined) throw new Error(`unknown class "${unknown}"; the classes are ${names.join(', ')}`);
   if (options.files.length !== 1) throw new Error('give exactly one file');
   return options;
 }
@@ -67,7 +69,7 @@ function main() {
     return 2;
   }
   console.log(report(result.value, { show: options.show, allow: options.allow }));
-  return result.value.findings.length ? 1 : 0;
+  return exitCode(result.value, options.allow);
 }
 
 try {
