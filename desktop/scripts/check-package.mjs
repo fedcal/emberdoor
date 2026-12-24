@@ -16,7 +16,8 @@ import { isShipped, outputDirectory, PAPERS, programIn, resourcesDirectory, star
 const BUDGET_MS = 60_000;
 /** Limits a change should not pass unseen. Measured on macOS arm64, 2026-12-24, with room for the other systems. */
 const MAX_INSTALLED_MIB = 400;
-const MAX_OWN_KIB = 1024;
+/** Measured with the real guides and contributors: 1032 KiB, half of it the window's script. Room for one more part. */
+const MAX_OWN_KIB = 1280;
 const MAX_START_MS = 15_000;
 const program = programIn(outputDirectory());
 const run = (args, env) => startPackage(args, { env, budgetMs: BUDGET_MS });
