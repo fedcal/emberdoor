@@ -40,7 +40,7 @@ Prepare the LinkedIn post for the release as a package, with its video and subti
 
 <!-- gen:example:start -->
 ```text
-/foundry-marketing:prepare-post social/post-2027-01-10
+/foundry-marketing:prepare-post social/post-2027-01-12
 ```
 
 Declared input → output: `brief and sources -> post package, checked`.

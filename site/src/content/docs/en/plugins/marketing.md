@@ -11,7 +11,8 @@ looked at. It does not publish, schedule or send anything, and it contains no ge
 video or voice.
 
 Every check ends the same way: **0** the checks that ran passed, **1** there are defects, **2**
-something could not be measured. Each run prints what it does not cover. A clean run does not mean
+something could not be measured. When there are both, the result is **2** and the
+defects are still printed. Each run prints what it does not cover. A clean run does not mean
 that a piece is lawful, true or good. This is not legal or professional advice.
 
 ## A post a person can publish
@@ -98,7 +99,7 @@ Install and enable it with the three lines below. The plugin ships `defaultEnabl
 | Skill | Invocation | Example |
 |---|---|---|
 | `design-image-set` | `/foundry-marketing:design-image-set [image set folder]` | `/foundry-marketing:design-image-set social/release-card` |
-| `prepare-post` | `/foundry-marketing:prepare-post [package folder]` | `/foundry-marketing:prepare-post social/post-2027-01-10` |
+| `prepare-post` | `/foundry-marketing:prepare-post [package folder]` | `/foundry-marketing:prepare-post social/post-2027-01-12` |
 | `prepare-video` | `/foundry-marketing:prepare-video [video folder or subtitle file]` | `/foundry-marketing:prepare-video social/demo-video` |
 
 | Skill | Use it when | Input → output |

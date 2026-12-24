@@ -140,15 +140,15 @@ describe('who pays and how it was made', () => {
   const paid = (p) => ({ ...p, paid: 'yes' });
   test('paid without wording at the start', () => expect(checkPost(postPackage({ text: 'Look at this. ADV', change: paid })), 1, /does not open with accepted wording/));
   test('paid with wording passes', () => expect(checkPost(postPackage({ text: 'ADV Look at this.', change: paid })), 0));
-  test('"in collaborazione con" alone quotes AGCOM', () => {
-    expect(checkPost(postPackage({ text: 'In collaborazione con Example: guarda.', change: paid })), 1, /non sono considerate diciture idonee/);
+  test('"in collaborazione con" alone names the AGCOM answer', () => {
+    expect(checkPost(postPackage({ text: 'In collaborazione con Example: guarda.', change: paid })), 1, /AGCOM does not accept "in collaborazione con"/);
   });
   test('unknown payer exits 2', () => expect(checkPost(postPackage({ change: (p) => ({ ...p, paid: 'unknown' }) })), 2, /who pays is not known/));
   test('madeWith missing exits 2', () => expect(checkPost(postPackage({ change: withMedia({ madeWith: undefined }) })), 2, /"madeWith" must be/));
   for (const channel of ['youtube', 'tiktok']) {
     test(`realistic AI content with no label planned for ${channel}`, () => {
       const change = (p) => withPost({ channel })(withMedia({ madeWith: 'ai-generated', realistic: true })(p));
-      expect(checkPost(postPackage({ change, approve: false })), 1, new RegExp(`no label planned for ${channel}.*require creators`));
+      expect(checkPost(postPackage({ change, approve: false })), 2, new RegExp(`no label planned for ${channel}.*asks creators`));
     });
   }
 });

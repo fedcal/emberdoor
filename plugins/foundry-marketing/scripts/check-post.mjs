@@ -3,7 +3,8 @@
 //
 //   node check-post.mjs <folder> [--root <project>] [--on YYYY-MM-DD] [--json] [--fingerprint]
 //
-// Exit 0 ready as far as the checks go, 1 defects, 2 something could not be measured.
+// Exit 0 ready as far as the checks go, 1 defects, 2 something could not be measured
+// (2 wins over 1; the defects found are still printed).
 // On 0 it writes <folder>/publish/<channel>.txt, ready to paste.
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';

@@ -57,6 +57,7 @@ that differs from the approved script is a defect; other words that differ are l
 node ${CLAUDE_PLUGIN_ROOT}/scripts/check-video.mjs <folder>
 ```
 
-Exit 0 passed, 1 defects, 2 not measured. Loudness has no default target: with
+Exit 0 passed, 1 defects, 2 not measured. 2 wins
+over 1: with 2, read the defects printed too. Loudness has no default target: with
 `marketing.loudnessTarget` set and no ffmpeg on the machine the answer is 2, and installing it is the
 person's choice. Quote the `Not covered` line. This is not legal or professional advice.

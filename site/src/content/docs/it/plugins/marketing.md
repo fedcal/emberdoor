@@ -11,7 +11,8 @@ progetto per essere guardati. Non pubblica, non programma e non invia nulla, e n
 generatore di immagini, video o voce.
 
 Ogni controllo finisce allo stesso modo: **0** i controlli eseguiti sono passati, **1** ci sono
-difetti, **2** qualcosa non si è potuto misurare. Ogni esecuzione stampa che cosa non copre. Un
+difetti, **2** qualcosa non si è potuto misurare. Quando ci sono entrambi, l'esito è **2** e i difetti vengono
+comunque stampati. Ogni esecuzione stampa che cosa non copre. Un
 esito pulito non significa che un contenuto sia lecito, vero o buono. Questa non è una consulenza
 legale o professionale. I messaggi dei controlli sono in inglese.
 
@@ -100,7 +101,7 @@ Installalo e abilitalo con le tre righe qui sotto. Il plugin ha `defaultEnabled:
 | Skill | Invocazione | Esempio |
 |---|---|---|
 | `design-image-set` | `/foundry-marketing:design-image-set [image set folder]` | `/foundry-marketing:design-image-set social/release-card` |
-| `prepare-post` | `/foundry-marketing:prepare-post [package folder]` | `/foundry-marketing:prepare-post social/post-2027-01-10` |
+| `prepare-post` | `/foundry-marketing:prepare-post [package folder]` | `/foundry-marketing:prepare-post social/post-2027-01-12` |
 | `prepare-video` | `/foundry-marketing:prepare-video [video folder or subtitle file]` | `/foundry-marketing:prepare-video social/demo-video` |
 
 | Skill | Quando usarlo | Input → output |

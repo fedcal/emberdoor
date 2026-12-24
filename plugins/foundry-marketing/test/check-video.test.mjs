@@ -59,12 +59,12 @@ describe('subtitles', () => {
     assert.equal(parseSubtitles('WEBVTT\n\n00:01.000 --> 00:02.500 align:start\n<v A>Hi</v>\n').cues[0].lines[0], 'Hi');
     expect(run('check-subtitles.mjs', [put(tmp(), 'b.srt', 'hello')]), 2, /without a time line/);
   });
-  test('the English figures are not applied to another language: exit 2, overlaps still found', () => {
+  test('the English figures are not applied to another language: exit 2, overlaps still printed', () => {
     const long = srt(['00,000', '04,000', 'a'.repeat(60)]);
     const italian = (v) => ({ ...v, subtitles: [{ file: 'v.srt', language: 'it' }], script: undefined });
     expect(check(folder({ subtitles: long, change: italian })), 2, /no limit for "it"/);
     const bad = srt(['00,000', '05,000', 'uno'], ['04,000', '06,000', 'due']);
-    expect(check(folder({ subtitles: bad, change: italian })), 1, /overlaps cue 2/);
+    expect(check(folder({ subtitles: bad, change: italian })), 2, /overlaps cue 2/);
     const dir = folder({ subtitles: long, change: italian });
     put(dir, '.foundry/config.json', { marketing: { maxLineChars: 80, maxLines: 2, maxCps: 20 } });
     expect(check(dir), 0);
@@ -93,7 +93,7 @@ describe('what travels with it', () => {
   });
   test('realistic AI on YouTube without a label', () => {
     const change = (v) => ({ ...v, channel: 'youtube', madeWith: 'ai-generated', realistic: true });
-    expect(check(folder({ change })), 1, /no label planned for youtube/);
+    expect(check(folder({ change })), 2, /no label planned for youtube/);
   });
 });
 

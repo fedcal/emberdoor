@@ -4,7 +4,8 @@
 //
 //   node check-video.mjs <folder> [--root <project>] [--on YYYY-MM-DD] [--json] [--ffmpeg <path>]
 //
-// Exit 0 passed, 1 defects, 2 something could not be measured.
+// Exit 0 passed, 1 defects, 2 something could not be measured
+// (2 wins over 1; the defects found are still printed).
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';

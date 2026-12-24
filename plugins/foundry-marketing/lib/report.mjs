@@ -1,6 +1,6 @@
 // Shared by the checks of this plugin. Node standard library only.
 // Exit 0: every check that ran passed. 1: defects. 2: something could not be measured.
-// Defects and unmeasured items together exit 1, and both are printed.
+// 2 wins over 1, as in the kernel's register engine; the defects found are still printed.
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -10,7 +10,7 @@ export const defect = (report, where, message) => report.findings.push({ where, 
 export const unmeasured = (report, where, message) => report.unmeasured.push({ where, message });
 export const note = (report, message) => report.notes.push(message);
 
-export const exitCode = (report) => (report.findings.length ? 1 : report.unmeasured.length ? 2 : 0);
+export const exitCode = (report) => (report.unmeasured.length ? 2 : report.findings.length ? 1 : 0);
 
 export function print(report, { title, notCovered, json = false }) {
   const code = exitCode(report);

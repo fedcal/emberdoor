@@ -10,7 +10,7 @@ export const toLinear = (c) => {
 /** WCAG relative luminance of an sRGB colour given as three channels, 0 to 255. */
 export const luminance = ([r, g, b]) => 0.2126 * toLinear(r) + 0.7152 * toLinear(g) + 0.0722 * toLinear(b);
 
-/** WCAG contrast ratio. Never rounded: "4.499:1 would not meet the 4.5:1 threshold" (Understanding SC 1.4.3). */
+/** WCAG contrast ratio, never rounded before it is compared with a threshold. */
 export function contrastRatio(fg, bg) {
   const a = luminance(fg);
   const b = luminance(bg);

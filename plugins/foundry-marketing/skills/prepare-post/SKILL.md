@@ -33,7 +33,7 @@ Ask, and do not assume:
 ## The folder
 
 ```text
-post-2027-01-10/
+post-2027-01-12/
   post.json
   asset-rights.json      (or the project's .foundry/registers/asset-rights.json)
   text/linkedin.txt
@@ -79,7 +79,7 @@ node ${CLAUDE_PLUGIN_ROOT}/scripts/check-post.mjs <folder>
 |---|---|---|
 | 0 | the checks that ran passed, and `publish/<channel>.txt` is written | hand the files to the person, with the `Not covered` line |
 | 1 | defects | fix the cause with the person; never change a claim, a date or a declaration to silence a line |
-| 2 | something could not be measured | say what is missing and ask; never call it ready |
+| 2 | something could not be measured; it wins over 1, and any defects are still printed | say what is missing and ask; fix the printed defects; never call it ready |
 
 **A limit that is missing or old** (90 days unless `marketing.limitMaxAgeDays` says otherwise): open
 the page the check prints, today, and change the row's `value` and `readOn` only to what the page
