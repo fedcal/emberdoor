@@ -57,7 +57,8 @@ as it is, then drives the same `app.asar` with the Electron it was built from.
 The end-to-end tests never take the keyboard, the Dock or the front from who is using the computer, and one of
 them checks it. `test/quiet` holds how. Full screen and maximised are pretended there; what only a shown window can
 prove is listed at the top of `test/shown/window.test.mjs`. On Linux a window that is not shown hears of everything two
-seconds late once its page has changed, so there the tests need a display that nobody sees: `UNSEEN_DISPLAY=1 xvfb-run npm run test:e2e`.
+seconds late once its page has changed, so there the tests need a display that nobody sees: `env -u WAYLAND_DISPLAY UNSEEN_DISPLAY=1
+xvfb-run npm run test:e2e`. The variable shows nothing on any other display (`test/quiet/unseen.cjs`).
 
 ## Releases and updates
 
