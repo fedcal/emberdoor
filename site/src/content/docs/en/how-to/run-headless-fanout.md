@@ -1,7 +1,7 @@
 ---
 title: Run a headless fan-out
 description: Run one separate Claude Code process per item of a work list with plugins/foundry-core/scripts/fanout.mjs, and read the results file and exit code.
-last_reviewed: "2026-12-08"
+last_reviewed: "2026-12-24"
 ---
 
 Use this when a list of items is too large for one session's context, or when CI must run the same prompt over many files. Each item gets its own `claude -p` process, its own context and a tool allowlist. Results go to a JSON file, never back into a parent conversation.
@@ -67,5 +67,5 @@ The script exits 1 if any item failed, otherwise 0. A dry run exits 0 and writes
 ## Limits
 
 - Items are independent. There is no retry, no timeout and no shared state between processes.
-- Foundry's gates run inside each child process the same way they do in a session, but there is nobody to answer an `ask`: in `claude -p` the connector gate's confirmation becomes a denial (see [connector](/foundry/en/reference/gates/connector/)).
+- Foundry's gates run inside each child process the same way they do in a session, but there is nobody to answer an `ask`: in `claude -p` the connector gate's confirmation becomes a denial (measured on Claude Code 2.1.337, `default` and `dontAsk` permission modes; see [connector](/foundry/en/reference/gates/connector/)).
 - Keep the allowlist minimal. The default is read-only; add `Write` or `Bash` only for items you trust.

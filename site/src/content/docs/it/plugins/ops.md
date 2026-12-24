@@ -6,7 +6,7 @@ sidebar:
 last_reviewed: "2026-12-08"
 ---
 
-`foundry-ops` copre tutto ciò che sta fra un commit fuso e un sistema in esecuzione: la pipeline,
+`foundry-ops` copre tutto ciò che sta fra il merge di un commit e un sistema in esecuzione: la pipeline,
 l'immagine, il cluster, il codice dell'infrastruttura, il target di deployment e il treno dei
 rilasci.
 
