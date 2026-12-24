@@ -19,6 +19,10 @@ export const pieces = (text) => {
   return out;
 };
 const MAX_DEPTH = 3;
+export const TOO_DEEP = `commands nested more than ${MAX_DEPTH} deep; what lies deeper was not judged`;
+export const TOO_LONG = `a statement continues over more than ${JOIN_LINES} lines or ${JOIN_CHARS} characters; it was not judged whole`;
+/** A continued statement in code matters when it starts or sends something; a long literal does not. */
+const ACTS = /\b(exec\w{0,8}|spawn\w{0,8}|system|popen|Popen|run|eval|Function|fetch|request|post|put|patch|urlopen)\s{0,3}\(/;
 
 const EXT = { js: 'js', mjs: 'js', cjs: 'js', ts: 'js', jsx: 'js', mts: 'js', cts: 'js', tsx: 'js', py: 'py', sh: 'sh', bash: 'sh', zsh: 'sh', ps1: 'pwsh', psm1: 'pwsh', cmd: 'pwsh', bat: 'pwsh' };
 
@@ -68,6 +72,8 @@ function depthChange(line) {
   return depth;
 }
 
+const STRINGS = /(["'`])(?:\\.|(?!\1)[^\\])*\1/g;
+
 /** [{ text, line }]: one entry per statement, with the line it starts on. */
 export function statements(text, lang) {
   const lines = blankComments(text.replace(/\r\n?/g, '\n').split('\n'), lang);
@@ -78,7 +84,7 @@ export function statements(text, lang) {
     let joined = lines[i];
     // Only calls are joined in code: a block opened by `{` is not one statement.
     let open = code ? depthChange(joined) : 0;
-    for (let n = 0; n < JOIN_LINES && i + 1 < lines.length && joined.length < JOIN_CHARS; n += 1) {
+    for (let n = 0; i + 1 < lines.length; n += 1) {
       const end = joined.trimEnd();
       let next = null;
       if (!code && /(\\|`)$/.test(end) && !(lang === 'sh' && end.endsWith('`'))) next = end.slice(0, -1);
@@ -86,6 +92,11 @@ export function statements(text, lang) {
       else if (!code && /(\||&&)$/.test(end)) next = end;
       else if (code && open > 0 && /[([,=+:.{]$|["'`)\]}]$|\w$/.test(end) && !/\)\s*\{$|=>\s*\{$/.test(end)) next = end;
       if (next === null) break;
+      if (n >= JOIN_LINES || joined.length >= JOIN_CHARS) {
+        // A call written inside a string of the literal is data, not something the statement does.
+        if (!code || ACTS.test(joined.slice(0, JOIN_CHARS).replace(STRINGS, '""'))) out.cut = TOO_LONG;
+        break;
+      }
       i += 1;
       open += code ? depthChange(lines[i]) : 0;
       joined = `${next} ${lines[i].trimStart()}`;
@@ -171,7 +182,9 @@ export function stageOf(words) {
   return { name: baseName(word), word, args: rest.slice(at + 1), outputs, inputs, wrappers };
 }
 
-const unescape = (w, pwsh) => (pwsh ? w.replace(/\\/g, '/') : w.replace(/\\(.)/g, '$1')).split(QUOTED_GT).join('>');
+/* The word splitting has already read `\\"` and `\\\\` inside double quotes: stripping them again would
+ * take one level from the script handed to a nested shell. */
+const unescape = (w, pwsh) => (pwsh ? w.replace(/\\/g, '/') : w.replace(/\\([^"\\$`])/g, '$1')).split(QUOTED_GT).join('>');
 
 /** Pipelines of one line: each a list of stages. A `(`, `;`, `&&` or `||` ends a pipeline. */
 export function pipelines(line, pwsh = false) {
@@ -191,9 +204,11 @@ export function pipelines(line, pwsh = false) {
  */
 export function readCommand(line, { pwsh = false, depth = 0 } = {}) {
   const lifted = pwsh ? { text: line, parts: [] } : substitutions(line);
+  const subs = depth >= MAX_DEPTH ? [] : lifted.parts.map((p) => readCommand(p, { pwsh, depth: depth + 1 }));
   return {
     pipes: pipelines(lifted.text, pwsh),
-    subs: depth >= MAX_DEPTH ? [] : lifted.parts.map((p) => readCommand(p, { pwsh, depth: depth + 1 })),
+    subs,
+    cut: (depth >= MAX_DEPTH && lifted.parts.length > 0) || subs.some((r) => r.cut),
   };
 }
 

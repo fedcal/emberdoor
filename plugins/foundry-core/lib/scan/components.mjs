@@ -75,7 +75,7 @@ export function declared(ctx, base, files, place) {
 /** Language servers and monitors are commands the harness starts. */
 export function judgeLsp(ctx, servers, at, dirs) {
   for (const server of Object.values(servers ?? {})) {
-    if (typeof server?.command === 'string') judgeCommand(ctx, server, at, dirs, 'language server');
+    if (typeof server?.command === 'string') judgeCommand(ctx, server, at, dirs, 'language server', server);
     else ctx.cnm(at, 'a language server entry has no command and was not analysed');
   }
 }

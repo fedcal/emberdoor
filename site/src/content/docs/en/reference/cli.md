@@ -62,7 +62,8 @@ foundry — Foundry for Claude Code
   foundry packs check <ref>     run its checks[] into check-result.v1 (exit 0 clean, 1 failed,
                                 2 could-not-measure) [--control <id>] [--plugins-dir <dir>]
   foundry scan                  what the agent configuration lets code do, read offline; --path <dir> for a
-                                repository or plugin not yet installed (exit 0 clean, 1 findings, 2 could-not-measure)
+                                repository or plugin not yet installed (exit 0 no known pattern found,
+                                1 findings, 2 could-not-measure)
   foundry runbooks              list available runbooks
   foundry validate <id> <file>  validate a JSON artifact against a contract
   foundry profile [name]        list or apply a project profile
@@ -179,7 +180,7 @@ repository or plugin that is not installed. Options: `--scope user|project|all`,
 `review.v1`), `--check-result` (writes `check-result.v1`) and `--list-rules`. Each entry of `findings` wraps
 a `finding.v1` with its rule id, fingerprint, layer and source kind.
 
-Exit 0 is clean, 1 a finding at or above the threshold, 2 could not measure: something was skipped or
+Exit 0 says no known pattern was found and nothing met was left unread, not that the tree is safe; 1 is a finding at or above the threshold, 2 could not measure: something was skipped or
 unreadable, nothing to scan was found, or the command could not run, a usage error included. Decision
 files of the scanned project apply only when named with `--config`, `--baseline` or `--suppressions`.
 The scanner is a first slice (M96): no `doctor --security`, no tested SARIF schema validation, no run on

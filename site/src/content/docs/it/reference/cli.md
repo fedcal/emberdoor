@@ -53,7 +53,8 @@ foundry — Foundry for Claude Code
   foundry packs check <ref>     run its checks[] into check-result.v1 (exit 0 clean, 1 failed,
                                 2 could-not-measure) [--control <id>] [--plugins-dir <dir>]
   foundry scan                  what the agent configuration lets code do, read offline; --path <dir> for a
-                                repository or plugin not yet installed (exit 0 clean, 1 findings, 2 could-not-measure)
+                                repository or plugin not yet installed (exit 0 no known pattern found,
+                                1 findings, 2 could-not-measure)
   foundry runbooks              list available runbooks
   foundry validate <id> <file>  validate a JSON artifact against a contract
   foundry profile [name]        list or apply a project profile
@@ -169,7 +170,8 @@ Riporta che cosa la configurazione dell'agente permette di fare al codice, senza
 `--list-rules`. Ogni voce di `findings` racchiude un `finding.v1` con id della regola, impronta, livello e
 tipo di sorgente.
 
-Uscita 0 significa pulito, 1 un rilievo pari o superiore alla soglia, 2 non misurabile: qualcosa è stato
+Uscita 0 significa che non è stato trovato alcuno schema noto e che nulla di incontrato è rimasto non
+letto, non che l'albero sia sicuro; 1 indica un rilievo pari o superiore alla soglia, 2 non misurabile: qualcosa è stato
 saltato o è illeggibile, non c'era nulla da analizzare, oppure il comando non è potuto girare, compreso un
 errore d'uso. I file di decisioni del progetto analizzato valgono solo se indicati con `--config`,
 `--baseline` o `--suppressions`. Lo scanner è una prima parte (M96): non c'è `doctor --security`, la

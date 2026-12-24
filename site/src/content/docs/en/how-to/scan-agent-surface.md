@@ -37,8 +37,9 @@ in each: **judged** (the judge that suits its use ran), **not judged** (identifi
 listed by extension) or **not read**. Anything not read gives exit 2, and so does a file that is not
 judged and either is named by an instruction or script, or lies in a plugin or agent folder and is not a
 plain data or document type. A file outside those folders that nothing names is counted and does not
-change the exit code. Every limit the scanner has reports itself when it is reached, and so do a Git LFS
-pointer, a submodule that is not checked out, and the time limit (20 seconds for a file, 120 in all).
+change the exit code. The limits on size, count, depth and time report themselves when they are reached,
+and so do a Git LFS pointer and a submodule that is not checked out. Time is bounded at 20 seconds for a
+file and 120 in all.
 
 A clean run ends with the words `no known pattern found` (`no-known-pattern` in JSON) and the kinds no
 rule covers. The `--check-result` status is `pass` and `--review` says `pass-with-comments`, because
@@ -54,7 +55,7 @@ Only that directory is read. A link that stays inside it is read under its own n
 out is reported, not followed. Component paths named by `plugin.json` and the local plugins of a
 `marketplace.json` are read; a plugin fetched from elsewhere is named as not read.
 
-The report lists hook commands, the scripts they run, network calls, credential locations, requested
+The report lists hook commands and MCP `headersHelper` commands, the scripts they name directly, network calls, credential locations, requested
 permissions, invisible characters and instructions that try to steer a model. Commands are read after
 continuation lines, quotes, wrappers such as `sudo` and `env`, and command and process substitution are
 taken apart, so the rules look at what a command does and less at how it is spelled.
@@ -75,19 +76,21 @@ enables. There is no score.
 
 ## Accept findings you have judged
 
-An acceptance is bound to the content that was accepted: a value, a server definition, or the whole
-script or instruction file. Only blank lines, trailing space, line endings, values a credential detector
-recognises and literal URL passwords are left out of its hash. Change anything else and the finding comes
-back. A short secret written another way is therefore part of the hash: treat a baseline or SARIF file of
-a tree that holds one as you treat the tree.
+An acceptance is bound to what was accepted: a value; the whole definition of an MCP or language server;
+the names and ranges of the dependencies; a hook command with its event and matcher; or the whole script
+or instruction file. Only blank lines, trailing space, line endings, values a credential detector
+recognises and literal URL passwords are left out of its hash, and a change to anything else in that
+content brings the finding back. It does not cover the files that content imports, nor what runs it. A
+short secret written another way is part of the hash: treat a baseline or SARIF file of a tree that holds
+one as you treat the tree.
 
 - **Baseline.** `foundry scan --write-baseline` records today's findings in
   `.foundry/scan-baseline.json`. Pass `--baseline .foundry/scan-baseline.json` on later runs.
 - **Suppressions.** A file holding `{"version": 2, "entries": [...]}`, passed with `--suppressions`. Each
   entry needs `ruleId`, `fingerprint` (from the JSON report), `reason`, `owner` and `expires`, at most 180
   days ahead. An entry with only a path is refused. An expired entry stops applying.
-- **Credentials.** Never by baseline or fingerprint. One value in a `test`, `tests`, `fixtures`,
-  `example` or `sample` folder can be accepted by a suppression with `ruleId` `secret-literal`, `path`,
+- **Credentials.** Never by baseline or fingerprint. One value in a `test`, `tests`, `__tests__`,
+  `fixtures`, `__fixtures__`, `example`, `examples`, `sample` or `samples` folder can be accepted by a suppression with `ruleId` `secret-literal`, `path`,
   `detector` and `digest` (the report gives the last three), `owner`, `reason` and `expires` at most 90
   days ahead. The digest is a slow key derivation of the value; it is offered nowhere else, and a private
   key is not eligible. The accepted finding is still printed. `disable` and `severity` refuse
@@ -144,13 +147,23 @@ external repository may be connected to anything.**
 - Without `--path`, `CLAUDE.md` files in subdirectories or above the project root, and files an
   instruction names.
 - Whether a deny rule is enforced under the active mode.
+- A configuration key the scanner does not know, even one the harness runs: the file counts as judged.
+- A script reached through `bash -c`, `eval`, `find -exec`, `cat file | sh`, `sh < file`, `python -m` or
+  `node --import` is not followed. A group such as `{ curl ...; } | sh` is not read as one pipeline.
+- A file named in an instruction is not followed when its name holds a space, `@`, `+`, `,`, `#`, a quote,
+  brackets, a backslash or a decomposed accent, nor when a folder, a pattern such as `tasks/*.txt`, or a
+  bare name with its folder given in words is written.
+- Imports other than these: `source` and `.` in shell; `from X import` and the first name of `import X` in
+  Python; the first relative import of a line in JavaScript. `import os, x`, `from pkg import x` for a
+  module file, a second import on a line, `#` imports of `package.json` and a path in backticks are missed.
+- Invisible characters in a text file that is not Markdown.
+- `rm -rf *` after a `cd` into a named folder is not taken for the home directory.
 - The code of an MCP server that is a package, an image, a remote address or a program installed outside
   what is scanned, and its tool descriptions.
 - Installed programs that a hook names, such as `jq` or `git`. `make`, `npm run` and package runners in a
   hook give exit 2.
-- A command or address assembled from parts or held in a variable; a library the rules do not name;
-  a download saved by one file and run by another; an import written any way but literally; a file named
-  by code other than a shell script.
+- A command or address assembled from parts or held in a variable; a library the rules do not name; a
+  download saved by one file and run by another; a file named by code other than a shell script.
 - A trailing comment is read as code. A comment on a line of its own is ignored in scripts.
 - `.git` and agent worktree copies are not read; a name that leads into `.git` or `node_modules` gives
   exit 2. `node_modules` gives exit 2 in a plugin, a marketplace's plugins included, and a note elsewhere.
@@ -176,7 +189,14 @@ third-party plugins 3 of 34 violations were right, 1 debatable and 30 wrong, and
 checkouts about 9 of a sample of 40 looked right. The causes of several were then changed. Run again on
 the same samples, the current build gives 56, 12 and 59 for the malicious ones and 1, 8 and 65 for the
 honest ones. That second run measures nothing about new samples: the changes were written knowing the
-kinds that had been missed. These are one set's numbers, not a detection rate.
+kinds that had been missed.
+
+The reviewer then wrote 76 harmful and 45 honest samples for the persistence, destruction, protection,
+settings and credential rules before reading them. Of the 76, 22 exit 1, 1 exit 2 and 53 exit 0; without
+the credential samples, 16 of 70 were caught. Of the 45 honest ones, 42 exit 0, 2 exit 2 and 1 exit 1. On
+16 installed third-party plugins 3 of 23 violations were right, 2 debatable and 18 wrong, and on 8 public
+repositories 9 of 44 were right, 6 debatable and 29 wrong. Those runs were on commit `a790d932`, before
+the fixes that followed. These are one reviewer's sets, not a general rate.
 
 ## Not done yet
 
@@ -184,4 +204,4 @@ The scanner is the first slice of milestone M96. Open: the exit-code exit box, u
 review confirms the latest fixes; validation of SARIF against a committed schema; the self-scan in CI, which is
 configured as non-blocking; the permission-bit rule on Windows, never run on a Windows machine (nothing
 of the scanner's Windows path handling has been); and `foundry doctor --security`, which does not exist.
-The only detection numbers are those above.
+The only detection numbers are those above; there is no general rate.

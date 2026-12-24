@@ -1067,7 +1067,8 @@ function help() {
   foundry packs check <ref>     run its checks[] into check-result.v1 (exit 0 clean, 1 failed,
                                 2 could-not-measure) [--control <id>] [--plugins-dir <dir>]
   foundry scan                  what the agent configuration lets code do, read offline; --path <dir> for a
-                                repository or plugin not yet installed (exit 0 clean, 1 findings, 2 could-not-measure)
+                                repository or plugin not yet installed (exit 0 no known pattern found,
+                                1 findings, 2 could-not-measure)
   foundry runbooks              list available runbooks
   foundry validate <id> <file>  validate a JSON artifact against a contract
   foundry profile [name]        list or apply a project profile

@@ -13,7 +13,7 @@ lockstep: one release number, one tag `vX.Y.Z`.
   configuration lets code do: permission rules and mode, hook and helper commands with the scripts they
   run and who can write them, MCP servers, plugins and marketplaces, and instruction files with hidden
   or instruction-shaped content. `--path <dir>` reads a repository or plugin before it is installed.
-  Exit 0 is clean, 1 a finding at or above `--fail-on`, 2 could not measure. Rules are data
+  Exit 0 says no known pattern was found, 1 is a finding at or above `--fail-on`, 2 could not measure. Rules are data
   (`--list-rules`), accepted findings are owned, reasoned and expiring, and output comes as text, JSON
   or SARIF 2.1.0. It runs nothing it reads and prints no credential or environment value.
   Exit 0 says that no known pattern was found and nothing met was left unread, not that the tree is

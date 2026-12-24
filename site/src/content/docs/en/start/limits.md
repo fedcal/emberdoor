@@ -148,8 +148,8 @@ code is harmless: on one reviewer's set of 127 malicious samples, an earlier bui
   give exit 0 when nothing names them and they are data, documents or outside the agent folders.
 - The first slice is not finished (M96): the exit-code box awaits an independent review; SARIF is not
   validated against a committed schema; the self-scan in CI is non-blocking; nothing has run on Windows;
-  there is no `foundry doctor --security`. No detection or false-positive rate has been measured on code
-  the rule authors had not seen.
+  there is no `foundry doctor --security`. There is no general detection or false-positive rate: one
+  reviewer's samples are the only measure, and on those written for the newer rules 16 of 70 were caught.
 
 The full list is on [the scan page](/foundry/en/how-to/scan-agent-surface/#what-it-does-not-see).
 

@@ -15,7 +15,8 @@ export const USAGE = `usage: foundry scan [--path <dir>] [--scope user|project|a
        [--fail-on ${SEVERITIES.join('|')}] [--fail-on-templates] [--rules ${PRESETS.join('|')}]
        [--config <file>] [--baseline <file>] [--no-baseline] [--write-baseline] [--suppressions <file>]
        [--out <file>] [--review <file>] [--check-result <file>] [--today YYYY-MM-DD] | --list-rules [--json]
-exit 0 clean, 1 a finding at or above the threshold, 2 could not measure`;
+exit 0 no known pattern found (not a statement that the tree is safe), 1 a finding at or above the
+threshold, 2 could not measure`;
 
 const VALUES = {
   '--path': 'target', '--scope': 'scope', '--format': 'format', '--fail-on': 'failOn', '--rules': 'preset', '--config': 'configFile',

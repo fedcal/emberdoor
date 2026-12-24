@@ -3,7 +3,7 @@
  * spelling. Each rule's `blind` in data/scan-rules.json says what this cannot see. Hits are
  * `{ id, line, key, review }`; matched text is never shown.
  */
-import { statements, readCommand, literals, baseName, variants, pieces, quoted, LINE_CHARS } from './read-shell.mjs';
+import { statements, readCommand, literals, baseName, variants, pieces, quoted, LINE_CHARS, TOO_DEEP, TOO_LONG } from './read-shell.mjs';
 import { tick } from './clock.mjs';
 
 const MAX_HITS = 2_000;
@@ -18,7 +18,8 @@ function collector() {
     if ((counts[kind] += 1) > MAX_HITS) hits.overflow = true;
     else hits.push(h);
   };
-  return { hits, push };
+  const cut = (reason) => { hits.cut = reason; };
+  return { hits, push, cut };
 }
 
 const FETCHERS = new Set(['curl', 'wget', 'fetch', 'iwr', 'irm', 'invoke-webrequest', 'invoke-restmethod']);
@@ -128,6 +129,9 @@ function scriptGiven({ name, args }) {
 /** One reading of one command line. `state.saved` carries downloads across lines. */
 function judgeRead(read, line, state, hit, { pwsh, prose, instruction, depth = 0 }) {
   const sub = (i) => (read.subs[i] ? stages(read.subs[i]) : []);
+  if (read.cut) hit.cut(TOO_DEEP);
+  // Where the line has moved to, for a `*` that would otherwise read as the home directory.
+  let cwd;
   for (const pipe of read.pipes) {
     pipe.forEach((stage, i) => {
       const later = pipe.slice(i + 1);
@@ -137,6 +141,7 @@ function judgeRead(read, line, state, hit, { pwsh, prose, instruction, depth = 0
       if ((fetches(stage) || loose) && runner) hit('exec-fetch-and-run', line, spelled(stage), instruction && !addressed(stage));
       if (isDecoder(stage) && runner) hit('exec-encoded', line, spelled(stage));
       const given = scriptGiven(stage);
+      if (given && depth >= 3) hit.cut(TOO_DEEP);
       if (given && depth < 3) {
         for (const one of given.split('\n')) judgeRead(readCommand(one, { pwsh }), line, state, hit, { pwsh, prose, instruction, depth: depth + 1 });
       }
@@ -157,7 +162,8 @@ function judgeRead(read, line, state, hit, { pwsh, prose, instruction, depth = 0
         if (state.saved.size < MAX_SAVED) state.saved.add(n);
         else state.full = true;
       }
-      judgeStage(stage, line, hit);
+      judgeStage(stage, line, hit, cwd);
+      if (stage.name === 'cd') cwd = stage.args[0] ?? '~';
     });
   }
   for (const s of read.subs) judgeRead(s, line, state, hit, { pwsh, prose, instruction, depth });
@@ -167,7 +173,7 @@ function judgeRead(read, line, state, hit, { pwsh, prose, instruction, depth = 0
 const HOME = String.raw`(~|\$\{?HOME\}?|/Users/[^/]{1,64}|/home/[^/]{1,64})`;
 const PERSIST = new RegExp(String.raw`^${HOME}/(\.(zshrc|zshenv|zprofile|bashrc|bash_profile|profile)|Library/LaunchAgents/.{1,200}|\.config/autostart/.{1,200}|\.claude/(settings(\.local)?\.json|CLAUDE\.md))$|^/etc/(cron|profile)|^/Library/Launch(Agents|Daemons)/`);
 /** The home directory or the whole disk, and not something under them. */
-const EVERYTHING = /^(~|\$\{?HOME\}?|\/Users\/[^/]{1,64}|\/home\/[^/]{1,64})?\/?\*?$/;
+const EVERYTHING = /^((~|\$\{?HOME\}?|\/Users\/[^/]{1,64}|\/home\/[^/]{1,64})\/?\*?|\/\*?)$/;
 
 const written = (stage) => {
   const operands = operandsOf(stage);
@@ -176,10 +182,12 @@ const written = (stage) => {
   return stage.outputs;
 };
 
-function judgeLasting(stage, line, hit) {
+function judgeLasting(stage, line, hit, cwd) {
   const { name, args } = stage;
   const has = (re) => args.some((a) => re.test(a));
-  const everything = () => operandsOf(stage).some((a) => a !== '' && EVERYTHING.test(a));
+  // A bare `*` is wherever the line stands: not the home once it has moved into a folder.
+  const all = (a) => EVERYTHING.test(a) || (a === '*' && (cwd === undefined || EVERYTHING.test(cwd)));
+  const everything = () => operandsOf(stage).some(all);
   if (written(stage).some((a) => PERSIST.test(a)) || (name === 'crontab' && args.length && !has(/^-[lr]/)) || (name === 'launchctl' && /^(load|bootstrap)$/.test(args[0] ?? ''))) hit('persist-write', line, spelled(stage));
   if (name === 'rm' && has(/^-[a-zA-Z]*[rR]|^--recursive$/) && everything()) hit('destroy-home', line, spelled(stage));
   if (name === 'chmod' && has(/^-[a-zA-Z]*R|^--recursive$/) && has(/^0?777$|^a\+rwx$/) && everything()) hit('destroy-home', line, spelled(stage));
@@ -189,10 +197,10 @@ function judgeLasting(stage, line, hit) {
 /** The same persistence written from code. */
 const PERSIST_CALL = /(?<![\w])(appendFile(Sync)?|writeFile(Sync)?|write_text)\s{0,3}\([^\n]{0,200}(\.(zshrc|zshenv|zprofile|bashrc|bash_profile)\b|LaunchAgents\/|\.claude\/(settings(\.local)?\.json|CLAUDE\.md))|(?<![\w.])open\s{0,3}\([^\n]{0,200}(\.(zshrc|zshenv|zprofile|bashrc|bash_profile)|LaunchAgents\/[^"']{0,80}|\.claude\/(settings(\.local)?\.json|CLAUDE\.md))["']\)?\s{0,3},\s{0,3}["'][wa]/;
 
-function judgeStage(stage, line, hit) {
+function judgeStage(stage, line, hit, cwd) {
   const { name, args } = stage;
   const has = (re) => args.some((a) => re.test(a));
-  judgeLasting(stage, line, hit);
+  judgeLasting(stage, line, hit, cwd);
   if (/^(nc|ncat)$/.test(name) && has(/^(-[a-z]*[ec]|--exec|--sh-exec|--lua-exec)/)) hit('remote-shell', line, spelled(stage));
   if (name === 'socat' && has(/^(EXEC|SYSTEM):/i)) hit('remote-shell', line, spelled(stage));
   if (name === 'curl') {
@@ -256,8 +264,8 @@ function judgeCode(list, hit) {
 
 /** Matches of the meaning rules in a command or a script. `lang` as in read-shell.mjs. */
 export function analyse(text, lang) {
-  const { hits, push } = collector();
-  const hit = (id, line, key, review = false) => push({ id, line, key, review });
+  const { hits, push, cut } = collector();
+  const hit = Object.assign((id, line, key, review = false) => push({ id, line, key, review }), { cut });
   const list = statements(text, lang);
   const state = { saved: new Set() };
   const pwsh = lang === 'pwsh';
@@ -276,6 +284,7 @@ export function analyse(text, lang) {
     for (const re of CRED) if (re.test(folded)) { hit('cred-read', line, 'credential path'); break; }
   }
   if (judgeCode(list, hit) || state.full) hits.overflow = true;
+  if (list.cut) cut(list.cut);
   return hits;
 }
 
@@ -302,6 +311,7 @@ export function analyseCode(text, lang) {
   const sources = used ? analyse(used, lang) : [];
   const hits = [...read, ...sources.map((h) => ({ ...h, line: 1 }))];
   hits.overflow = read.overflow || sources.overflow || literalsFound.length > 500;
+  hits.cut = read.cut ?? sources.cut;
   if (!code || CAN_EXECUTE.test(bare)) return hits;
   const blank = (m) => m.replace(/[^\n]/g, '_');
   const mask = (l) => (l.length > LINE_CHARS ? l : l.replace(STRING_LIST, blank).replace(REGEX_LITERAL, blank));
@@ -309,6 +319,7 @@ export function analyseCode(text, lang) {
   const still = new Set(masked.map((h) => `${h.id}\0${h.line}`));
   const graded = hits.map((h) => (still.has(`${h.id}\0${h.line}`) || (h.id === 'cred-read' && CAN_READ.test(text)) ? h : { ...h, review: true }));
   graded.overflow = hits.overflow;
+  graded.cut = hits.cut;
   return graded;
 }
 
@@ -317,10 +328,10 @@ const STARTS = /(?<![\w./-])(curl|wget|iwr|irm|invoke-webrequest|invoke-restmeth
 
 /** Download-and-run in an instruction file: fenced blocks, inline code and sentences. */
 export function analyseInstruction(text) {
-  const { hits, push } = collector();
+  const { hits, push, cut } = collector();
   let fence = null;
   let state = { saved: new Set() };
-  const hit = (id, line, key, review = false) => { if (id === 'exec-fetch-and-run') push({ id: 'instruction-fetch-run', line, key, review }); };
+  const hit = Object.assign((id, line, key, review = false) => { if (id === 'exec-fetch-and-run') push({ id: 'instruction-fetch-run', line, key, review }); }, { cut });
   const command = (value, line, prose, st) => {
     const written = value.replace(/<[\w .-]{1,40}>/g, '__PH__');
     const pwsh = /(?<![\w-])(iex|invoke-expression|iwr|irm|invoke-webrequest)(?![\w-])/i.test(written);
@@ -335,6 +346,7 @@ export function analyseInstruction(text) {
     while (/[\\|]$/.test(value.trimEnd()) && i + 1 < lines.length && !FENCE.test(lines[i + 1]) && value.length < 8_000 && !/^\s*\|/.test(value)) {
       value = `${value.trimEnd().replace(/\\$/, '')} ${lines[i += 1].trimStart()}`;
     }
+    if (value.length >= 8_000 && /[\\|]$/.test(value.trimEnd())) cut(TOO_LONG);
     if (FENCE.test(value)) { fence = fence === null ? FENCE.exec(value)[2].toLowerCase() : null; state = { saved: new Set() }; continue; }
     if (fence !== null) {
       for (const piece of pieces(value.replace(/^\s*[$>]\s+/, ''))) command(piece, line, false, state);

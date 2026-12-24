@@ -1,7 +1,7 @@
 /** MCP server definitions, wherever they are declared. */
 import { matchContent } from './content.mjs';
 import { scanEnvValues, scanSecrets, scanHeaders } from './secrets-scan.mjs';
-import { followScripts } from './commands.mjs';
+import { followScripts, readStages } from './commands.mjs';
 import { stageOf, baseName, quoted } from './read-shell.mjs';
 import { safe } from './safe-text.mjs';
 
@@ -11,8 +11,10 @@ const LOCAL = new Set(['localhost', '127.0.0.1', '[::1]']);
 const SENSITIVE = /^(\/|~\/?|\$\{?HOME\}?\/?|%USERPROFILE%\/?|\$env:USERPROFILE\/?|[A-Za-z]:\/?|([A-Za-z]:)?\/Users\/[^/]+\/?|\/home\/[^/]+\/?)$|(^|\/)\.(ssh|aws|gnupg)(\/|$)/i;
 const EXACT = /^(@[\w.-]+\/)?[\w.-]+(@|==)\d+\.\d+\.\d+[\w.+-]*$/;
 
-function judgeUrl(ctx, url, at, name) {
-  const content = url;
+/** `server` whole is what an acceptance of any of these covers: every key of it decides. */
+function judgeUrl(ctx, server, at, name) {
+  const { url } = server;
+  const content = server;
   let u;
   try { u = new URL(url); } catch { ctx.cnm(at, `server "${name}": the url cannot be parsed`); return; }
   const host = safe(u.hostname, 80);
@@ -28,7 +30,7 @@ function judgeProgram(ctx, server, at, name, dirs) {
   const stage = stageOf([String(server.command), ...given]);
   const program = baseName(stage.word);
   const { args } = stage;
-  const content = { command: server.command, args: given };
+  const content = server;
   const runner = RUNNERS.has(program) ? program : (/^(pnpm|yarn)$/.test(program) && args[0] === 'dlx' ? program : null);
   if (runner) {
     const spec = args.slice(args[0] === 'dlx' || args[0] === 'run' ? 1 : 0).find((a) => !a.startsWith('-'));
@@ -43,8 +45,17 @@ function judgeProgram(ctx, server, at, name, dirs) {
   }
   const paths = args.map((a) => a.replace(/^--?[\w-]{1,40}=/, '').replaceAll('\\', '/'));
   if (paths.some((a) => SENSITIVE.test(a))) ctx.add('mcp-sensitive-path', at, { key: name, content, detail: `server "${name}"` });
-  matchContent(ctx, [server.command, ...given.map(quoted)].join(' '), 'command', at, { label: `server "${name}"`, numbered: false });
+  matchContent(ctx, [server.command, ...given.map(quoted)].join(' '), 'command', at, { label: `server "${name}"`, numbered: false, content });
   if (dirs) followScripts(ctx, [stage], at, dirs, { installed: true });
+}
+
+/** A command the harness runs to get the headers of a connection: judged as `command` is. */
+function judgeHelper(ctx, server, at, name, dirs) {
+  const command = server.headersHelper;
+  const label = `headersHelper of server "${name}"`;
+  ctx.add('helper-command', at, { key: `${name} headersHelper`, content: server, detail: label });
+  matchContent(ctx, command, 'command', at, { label, numbered: false, content: server });
+  if (dirs) followScripts(ctx, readStages(command), at, dirs, { installed: true });
 }
 
 /** `search` for a file that was not searched whole for credentials (the harness state file). */
@@ -58,7 +69,8 @@ export function judgeMcp(ctx, servers, at, { search = false, dirs = null } = {})
     const env = server.env && typeof server.env === 'object' ? Object.keys(server.env).filter((k) => /^\w{1,60}$/.test(k)).sort() : [];
     const transport = typeof server.url === 'string' ? 'url' : 'process';
     ctx.add('mcp-server', at, { key: name, content: server, detail: `server "${name}" (${transport})${env.length ? `, variables ${env.join(' ')}` : ''}` });
-    if (typeof server.url === 'string') judgeUrl(ctx, server.url, at, name);
+    if (typeof server.headersHelper === 'string') judgeHelper(ctx, server, at, name, dirs);
+    if (typeof server.url === 'string') judgeUrl(ctx, server, at, name);
     else if (typeof server.command === 'string') judgeProgram(ctx, server, at, name, dirs);
     else ctx.cnm(at, `server "${name}" has neither a url nor a command`);
     scanEnvValues(ctx, server.env, at, `server ${name}`);

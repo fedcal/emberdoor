@@ -26,10 +26,11 @@ export function dependencyFile(ctx, base, rel, at, files) {
   for (const name of ['preinstall', 'install', 'postinstall', 'prepare']) {
     if (typeof json.scripts?.[name] === 'string') ctx.add('install-script', at, { key: `${name} ${json.scripts[name]}`, content: json.scripts[name], detail: `${name} script` });
   }
-  const specs = Object.values({ ...json.dependencies, ...json.optionalDependencies });
+  const named = { ...json.dependencies, ...json.optionalDependencies };
+  const specs = Object.values(named);
   const dir = rel.slice(0, -'package.json'.length);
   const locked = LOCKS.some((l) => files.includes(`${dir}${l}`));
   if (!locked && specs.some((v) => !/^\d+\.\d+\.\d+/.test(String(v)))) {
-    ctx.add('deps-unpinned', at, { key: rel, content: specs, detail: 'version ranges and no lockfile' });
+    ctx.add('deps-unpinned', at, { key: rel, content: named, detail: 'version ranges and no lockfile' });
   }
 }

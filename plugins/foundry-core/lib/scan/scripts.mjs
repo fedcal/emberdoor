@@ -72,7 +72,7 @@ function matchScript(ctx, r, file, at) {
 /** Relative imports of a script, as written: `{ spec, lang }`. */
 function importsOf(text, lang) {
   const found = [];
-  const each = (re) => { for (const m of text.matchAll(re)) if (found.length <= MAX_IMPORTS) found.push(m[1]); };
+  const each = (re) => { for (const m of text.matchAll(re)) if (found.length <= MAX_IMPORTS) found.push(m[1] ?? m[2]); };
   if (lang === 'js') each(/(?:^[ \t]*import\s+(?:[^'"\n;]{0,300}?\sfrom\s+)?|^[ \t]*(?:export|\})[^'"\n;]{0,300}?\sfrom\s+|\brequire\s{0,3}\(\s{0,3}|\bimport\s{0,3}\(\s{0,3})["'](\.{1,2}\/[^"'\n]{1,200})["']/gm);
   if (lang === 'sh') each(/(?:^|[;&|]\s{0,3})(?:source|\.)\s+["']?((?:\$\([^)\n]{0,80}\)|[^\s;&|"'])[^\s;&|"']{0,200})/gm);
   if (lang === 'py') each(/^[ \t]*from[ \t]{1,20}(\.{0,2}[A-Za-z_][\w.]{0,100}|\.{1,2})[ \t]{1,20}import\b|^[ \t]*import[ \t]{1,20}([A-Za-z_]\w{0,100})/gm);

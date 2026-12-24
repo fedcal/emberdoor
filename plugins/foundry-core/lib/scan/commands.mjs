@@ -14,7 +14,7 @@ const PLACED = /CLAUDE_(PLUGIN_ROOT|PROJECT_DIR)/;
 const stagesOf = (read) => [...read.pipes.flat(), ...read.subs.flatMap(stagesOf)];
 
 /** The stages of a command line, or of a program and its arguments kept as they are. */
-const readStages = (command, args) => (args
+export const readStages = (command, args) => (args
   ? stagesOf(readCommand([command, ...args].map(quoted).join(' ')))
   : command.split('\n').flatMap((line) => stagesOf(readCommand(line))));
 
@@ -78,12 +78,14 @@ export function followScripts(ctx, stages, at, dirs, { installed = false } = {})
 }
 
 /** One `{type: command, command, args}` entry. `dirs`: base, pluginRoot, projectDir, home, prefix. */
-export function judgeCommand(ctx, hook, at, dirs, label) {
+/** `binding`: what an acceptance of a match covers, when more than the command line decides. */
+export function judgeCommand(ctx, hook, at, dirs, label, binding = null) {
   const args = Array.isArray(hook.args) ? hook.args.filter((a) => typeof a === 'string') : null;
   const whole = args ? [hook.command, ...args.map(quoted)].join(' ') : hook.command;
   const stages = readStages(hook.command, args);
-  matchContent(ctx, whole, 'command', at, { label, numbered: false });
-  if (!args && /[;&|`<>]|\$\(/.test(hook.command)) ctx.add('hook-shell-string', at, { key: whole, content: whole, detail: label });
+  const content = binding === null ? whole : { binding, whole };
+  matchContent(ctx, whole, 'command', at, { label, numbered: false, content });
+  if (!args && /[;&|`<>]|\$\(/.test(hook.command)) ctx.add('hook-shell-string', at, { key: whole, content, detail: label });
   followScripts(ctx, stages, at, dirs);
   for (const runner of stages.map(hiddenRunner).filter(Boolean)) ctx.cnm(at, `${label} runs ${safe(runner, 40)}; what that executes was not read`);
   const program = stages[0]?.name ?? '';
@@ -105,9 +107,11 @@ export function judgeHooks(ctx, hooks, at, dirs) {
           ctx.cnm(at, `a ${name} hook of type ${kind} has no command and was not analysed`);
           continue;
         }
-        const program = judgeCommand(ctx, hook, at, dirs, `${name} hook`);
+        // The event and the matcher decide when it runs, so they are part of what is accepted.
+        const binding = [name, entry.matcher ?? null];
+        const program = judgeCommand(ctx, hook, at, dirs, `${name} hook`, binding);
         const key = [name, hook.command, ...(Array.isArray(hook.args) ? hook.args.filter((a) => typeof a === 'string') : [])].join(' ');
-        ctx.add('hook-command', at, { key, content: key, detail: `${name} runs ${program}` });
+        ctx.add('hook-command', at, { key, content: { binding, key }, detail: `${name} runs ${program}` });
         if (name === 'PreToolUse') ctx.defence(`${at.layer}: a PreToolUse hook is configured`);
       }
     }

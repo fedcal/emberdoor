@@ -37,9 +37,9 @@ ciascuno: **valutato** (è girato il giudizio adatto al suo uso), **non valutato
 motivo, ed elencato per estensione) o **non letto**. Ciò che non è letto dà uscita 2, come un file non
 valutato che sia nominato da un'istruzione o da uno script, oppure che stia in una cartella di plugin o
 di agente e non sia un semplice tipo di dato o documento. Un file fuori da quelle cartelle che nessuno
-nomina è contato e non cambia il codice di uscita. Ogni limite dello scanner si dichiara quando è
-raggiunto, come un puntatore Git LFS, un sottomodulo non scaricato e il limite di tempo (20 secondi per
-un file, 120 in tutto).
+nomina è contato e non cambia il codice di uscita. I limiti di dimensione, numero, profondità e tempo si dichiarano quando sono
+raggiunti, come un puntatore Git LFS e un sottomodulo non scaricato. Il tempo è limitato a 20 secondi per
+un file e a 120 in tutto.
 
 Un'analisi pulita termina con le parole `no known pattern found` (`no-known-pattern` in JSON), cioè
 nessuno schema noto trovato, e con i casi che nessuna regola copre. Lo stato di `--check-result` è `pass`
@@ -56,7 +56,7 @@ Viene letta solo quella cartella. Un collegamento che resta al suo interno è le
 uno che ne esce è segnalato, non seguito. Sono letti i percorsi dei componenti indicati da `plugin.json`
 e i plugin locali di un `marketplace.json`; un plugin scaricato da altrove è indicato come non letto.
 
-Il rapporto elenca i comandi degli hook, gli script che eseguono, le chiamate di rete, i percorsi delle
+Il rapporto elenca i comandi degli hook e i comandi `headersHelper` dei server MCP, gli script che nominano direttamente, le chiamate di rete, i percorsi delle
 credenziali, i permessi richiesti, i caratteri invisibili e le istruzioni che cercano di pilotare un
 modello. I comandi sono letti dopo aver ricomposto le righe spezzate e scomposto virgolette, involucri
 come `sudo` ed `env` e sostituzioni di comando e di processo: le regole guardano più a ciò che un
@@ -78,11 +78,14 @@ che cosa il rilievo consente. Non c'è un punteggio.
 
 ## Accetta i rilievi che hai valutato
 
-Un'accettazione è legata al contenuto accettato: un valore, la definizione di un server, oppure l'intero
-script o file di istruzioni. Dall'impronta restano fuori solo le righe vuote, gli spazi finali, i fine
-riga, i valori che un rilevatore di credenziali riconosce e le password scritte per esteso in un URL. Se
-cambia qualsiasi altra cosa, il rilievo torna. Un segreto breve scritto in altro modo fa quindi parte
-dell'impronta: tratta la baseline o il SARIF di un albero che ne contiene uno come tratti l'albero.
+Un'accettazione è legata a ciò che è stato accettato: un valore; l'intera definizione di un server MCP o
+di linguaggio; nomi e intervalli delle dipendenze; il comando di un hook con il suo evento e il suo
+filtro (`matcher`); oppure l'intero script o file di istruzioni. Dall'impronta restano fuori solo le righe
+vuote, gli spazi finali, i fine riga, i valori che un rilevatore di credenziali riconosce e le password
+scritte per esteso in un URL, e una modifica a qualsiasi altra parte di quel contenuto fa tornare il
+rilievo. Non copre i file che quel contenuto importa, né ciò che lo esegue. Un segreto breve scritto in
+altro modo fa parte dell'impronta: tratta la baseline o il SARIF di un albero che ne contiene uno come
+tratti l'albero.
 
 - **Baseline.** `foundry scan --write-baseline` registra i rilievi di oggi in
   `.foundry/scan-baseline.json`. Nelle analisi successive passa
@@ -92,7 +95,8 @@ dell'impronta: tratta la baseline o il SARIF di un albero che ne contiene uno co
   `expires`, al massimo 180 giorni più avanti. Una voce con il solo percorso è rifiutata. Una voce
   scaduta smette di valere.
 - **Credenziali.** Mai con la baseline o con l'impronta del rilievo. Un solo valore in una cartella
-  `test`, `tests`, `fixtures`, `example` o `sample` si accetta con una soppressione con `ruleId`
+  `test`, `tests`, `__tests__`, `fixtures`,
+  `__fixtures__`, `example`, `examples`, `sample` o `samples` si accetta con una soppressione con `ruleId`
   `secret-literal`, `path`, `detector` e `digest` (gli ultimi tre li dà il rapporto), `owner`, `reason` ed
   `expires` al massimo 90 giorni più avanti. Il digest è una derivazione di chiave lenta del valore; non
   è offerto altrove, e una chiave privata non è ammessa. Il rilievo accettato resta stampato. `disable` e
@@ -151,13 +155,26 @@ repository esterno può essere collegato a qualcosa.**
 - Senza `--path`, i file `CLAUDE.md` nelle sottocartelle o sopra la radice del progetto, e i file che
   un'istruzione nomina.
 - Se una regola di negazione è davvero applicata nella modalità attiva.
+- Una chiave di configurazione che lo scanner non conosce, anche se lo strumento la esegue: il file conta
+  come valutato.
+- Uno script raggiunto con `bash -c`, `eval`, `find -exec`, `cat file | sh`, `sh < file`, `python -m` o
+  `node --import` non è seguito. Un gruppo come `{ curl ...; } | sh` non è letto come un'unica pipeline.
+- Un file nominato in un'istruzione non è seguito quando il nome contiene uno spazio, `@`, `+`, `,`, `#`,
+  un apice, parentesi, una barra rovesciata o un accento scomposto, né quando è scritta una cartella, uno
+  schema come `tasks/*.txt` o un nome nudo con la cartella indicata a parole.
+- Le importazioni diverse da queste: `source` e `.` nella shell; `from X import` e il primo nome di
+  `import X` in Python; la prima importazione relativa di una riga in JavaScript. Sfuggono `import os, x`,
+  `from pkg import x` di un file di modulo, una seconda importazione sulla riga, le importazioni `#` di
+  `package.json` e un percorso tra apici rovesciati.
+- I caratteri invisibili in un file di testo che non sia Markdown.
+- `rm -rf *` dopo un `cd` in una cartella nominata non è preso per la cartella personale.
 - Il codice di un server MCP che è un pacchetto, un'immagine, un indirizzo remoto o un programma
   installato fuori da ciò che si analizza, e le descrizioni dei suoi strumenti.
 - I programmi installati che un hook nomina, come `jq` o `git`. `make`, `npm run` e gli esecutori di
   pacchetti in un hook danno uscita 2.
 - Un comando o un indirizzo composto a pezzi o tenuto in una variabile; una libreria che le regole non
-  nominano; un file scaricato da uno script ed eseguito da un altro; un'importazione non scritta per
-  esteso; un file nominato da codice che non sia uno script di shell.
+  nominano; un file scaricato da uno script ed eseguito da un altro; un file nominato da codice che non sia
+  uno script di shell.
 - Un commento in coda a una riga è letto come codice. Un commento su una riga a sé è ignorato negli
   script.
 - `.git` e le copie di lavoro degli agenti non sono lette; un nome che porta in `.git` o in
@@ -185,7 +202,15 @@ plugin di terze parti installati erano giuste 3 violazioni su 34, 1 discutibile 
 quattro marketplace ne sembravano giuste circa 9 in un campione di 40. Diverse cause sono state poi
 corrette. Ripetuta sugli stessi campioni, la versione attuale dà 56, 12 e 59 per i malevoli e 1, 8 e 65
 per gli onesti. Questa seconda esecuzione non misura nulla su campioni nuovi: le modifiche sono state
-scritte conoscendo i casi mancati. Sono i numeri di un solo insieme, non un tasso di rilevamento.
+scritte conoscendo i casi mancati.
+
+Il revisore ha poi scritto 76 campioni dannosi e 45 onesti per le regole su persistenza, distruzione,
+protezioni, impostazioni e credenziali prima di leggerle. Dei 76, 22 escono con 1, 1 con 2 e 53 con 0;
+senza i campioni sulle credenziali ne sono stati colti 16 su 70. Dei 45 onesti, 42 escono con 0, 2 con 2 e
+1 con 1. Su 16 plugin di terze parti installati erano giuste 3 violazioni su 23, 2 discutibili e 18
+sbagliate, e su 8 repository pubblici 9 su 44 erano giuste, 6 discutibili e 29 sbagliate. Queste prove sono
+state fatte sul commit `a790d932`, prima delle correzioni successive. Sono gli insiemi di un solo revisore,
+non un tasso generale.
 
 ## Non ancora fatto
 
@@ -194,4 +219,4 @@ uscita, finché una revisione indipendente non conferma le ultime correzioni; la
 schema versionato; l'analisi di Foundry stesso in CI, configurata come non bloccante; la regola sui bit
 di permesso su Windows, mai eseguita su una macchina Windows (come tutta la gestione dei percorsi Windows
 dello scanner); e `foundry doctor --security`, che non esiste. I soli numeri sul rilevamento sono quelli
-qui sopra.
+qui sopra; non c'è un tasso generale.

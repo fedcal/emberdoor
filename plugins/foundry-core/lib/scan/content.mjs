@@ -50,6 +50,7 @@ export function matchContent(ctx, text, kind, at, { offset = 0, label = '', numb
   const read = kind === 'instruction' ? analyseInstruction(text) : analyseCode(text, lang);
   const hits = [...read, ...patternHits(ctx, kind === 'instruction' ? [{ text }] : statements(text, lang), kind)];
   hits.overflow = read.overflow;
+  if (read.cut) ctx.cnm(at, read.cut);
   if (hits.overflow) ctx.cnm(at, 'more matches than the scanner follows; the rest was not judged');
   for (const h of hits) {
     const line = numbered ? h.line + offset : null;
