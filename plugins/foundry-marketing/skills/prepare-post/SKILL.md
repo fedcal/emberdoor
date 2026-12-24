@@ -66,6 +66,8 @@ Also: `alt` on every image; `aiLabel: true` on a post to a channel where you wil
 
 One rights row per file, in the `asset-rights` register: `foundry register example asset-rights`
 gives a starting file, `foundry register check asset-rights` checks the register's own rules.
+Where the kernel has no `register` command yet, write the rows by hand with the fields of
+`${CLAUDE_PLUGIN_ROOT}/registers/asset-rights.json`.
 
 ## Check
 
