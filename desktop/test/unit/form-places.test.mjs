@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { replaceAt } from '../../src/core/at.mjs';
 import { FORM } from '../../src/core/delivery-fields.mjs';
-import { openForm } from '../../src/core/delivery-form.mjs';
+import { checkForm, openForm } from '../../src/core/delivery-form.mjs';
 import { fieldsInUse, mayBeRepeated, placeOf, platformsIn, standing, titleOf } from '../../src/core/form-places.mjs';
 import { translator } from '../../src/locales/index.mjs';
 
@@ -44,6 +44,23 @@ test('an error about one value goes when that value is right, and the others sta
   assert.deepEqual(left(replaceAt(EMPTY, 'tenant', 'Not good')), ['tenant', 'tracker.provider', 'components', '']);
   assert.deepEqual(left(replaceAt(replaceAt(EMPTY, 'tenant', 'rooms'), 'tracker.provider', 'jira')), ['components', '']);
   assert.deepEqual(standing([{ field: 'environments.0.role', code: 'one-production' }], { ...EMPTY, environments: [{ role: 'production' }] }).length, 1);
+});
+
+test('no error goes away before something is changed, whatever it is about', () => {
+  const secret = ['ghp', 'A1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6Q7r8'].join('_');
+  const environment = (id, role) => ({ id, label: '', role, url: '', approval: '', forgeEnvironment: '', from: null });
+  const component = (id, stack) => ({ id, path: '.', stack, artifact: '', from: null });
+  const drafts = [
+    EMPTY,
+    { ...EMPTY, tenant: 'x', components: [component('a', 'node'), component('a', 'custom')], environments: [environment('live', 'production'), environment('live', 'production')] },
+    replaceAt(replaceAt(EMPTY, 'tracker.site', 'https://a.example'), 'forge.credentials.token', secret),
+    { ...EMPTY, components: Array.from({ length: 51 }, (_, i) => component(`c${i}`, 'node')) },
+  ];
+  const all = drafts.flatMap((draft) => { const errors = checkForm(draft, {}, { writing: true }); assert.deepEqual(standing(errors, draft), errors); return errors; });
+  assert.deepEqual([...new Set(all.map(({ code }) => code))].sort(), ['at-least-one', 'custom', 'duplicate', 'many', 'one-production', 'required', 'secret']);
+  const opened = openForm(JSON.stringify({ schema: 'tenant.v1', tenant: 'rooms', forge: { provider: 'github', credentials: { token: secret } } }));
+  assert.ok(opened.errors.some(({ code }) => code === 'secret'));
+  assert.deepEqual(standing(opened.errors, opened.draft), opened.errors, 'a credential in the file is said when it opens');
 });
 
 test('a value that looks like a password is not repeated away from its field', () => {

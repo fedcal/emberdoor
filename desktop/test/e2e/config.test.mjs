@@ -118,7 +118,10 @@ describe('a project without the file', () => {
     assert.equal(await s.page.locator('#run-doctor').getAttribute('aria-busy'), 'true', 'the checks were going on all the time');
     await goOn();
     await s.page.locator('#view-config').click();
-    await s.page.locator('main [data-check]').first().waitFor({ timeout: 70_000 });
+    const said = s.page.locator('main [data-check]');
+    await said.waitFor({ timeout: 70_000 });
+    assert.equal(await said.getAttribute('data-check'), 'not-checked', 'the plugin of these tests has no such check');
+    assert.match(await said.innerText(), /Not checked: /);
     await s.page.locator('#review-form').click();
     await status(s, 'There is nothing to change');
   });
@@ -173,6 +176,16 @@ describe('a project with the file', () => {
     await s.page.locator('#view-connect').click();
     await s.page.locator('#complete-github').click();
     await s.page.locator('#review-form').waitFor();
+  });
+
+  test('two items with the same identifier are said, not passed over in silence', async () => {
+    const [first, second] = [field(s, 'environments.0.id'), field(s, 'environments.1.id')];
+    const own = await second.inputValue();
+    await second.fill(await first.inputValue());
+    await s.page.locator('#review-form').click();
+    await focused(s, 'config-errors');
+    assert.equal(await second.getAttribute('aria-invalid'), 'true');
+    await second.fill(own);
   });
 
   test('a file that another program changed is never written over', async () => {
