@@ -27,7 +27,7 @@ Per chi scrive, parla o fa un video su Emberdoor. Ogni testo di questa pagina si
 
 ## Scarica il kit
 
-[Scarica il kit](/emberdoor/press/brand-kit.zip), uno zip di circa 10 MB: loghi, icone dell’app, immagini per i social, pezzi per un video, il carattere e questa scheda.
+[Scarica il kit](/press/brand-kit.zip), uno zip di circa 10 MB: loghi, icone dell’app, immagini per i social, pezzi per un video, il carattere e questa scheda.
 
 | Cartella | Che cosa contiene |
 | --- | --- |
