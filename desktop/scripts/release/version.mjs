@@ -21,7 +21,7 @@ export const notesFile = (version, language, app = APP) => path.join(app, 'relea
 export function readNotes(version, app = APP) {
   return Object.fromEntries(['en', 'it'].map((language) => {
     let text = '';
-    try { text = readFileSync(notesFile(version, language, app), 'utf8').trim().replaceAll('{name}', IDENTITY.name); } catch { /* reported below */ }
+    try { text = readFileSync(notesFile(version, language, app), 'utf8').trim().replaceAll('{name}', IDENTITY.name).replaceAll('{id}', IDENTITY.id); } catch { /* reported below */ }
     if (!text) throw new Broken(`release-notes/${version}.${language}.md is missing or empty`);
     return [language, text];
   }));
