@@ -18,8 +18,14 @@ import { createVerify } from './verify.mjs';
 const FIRST_CHECK_MS = 30_000;
 const EVERY_MS = 4 * 60 * 60 * 1000;
 
-/** `{ hosts, feedBase, downloadBase, page, keys }`. Read before the app is ready too, because the hosts are then fixed. */
-export const readUpdateConfig = (source) => JSON.parse(readFileSync(path.join(source, 'data', 'update.json'), 'utf8'));
+/**
+ * `{ hosts, feedBase, downloadBase, page, keys }`. The hosts are those of the two addresses and those in `sentTo`, where a
+ * download is sent on, so an address that moves takes its host with it. Read before the app is ready too: they are then fixed.
+ */
+export function readUpdateConfig(source) {
+  const { sentTo, ...config } = JSON.parse(readFileSync(path.join(source, 'data', 'update.json'), 'utf8'));
+  return { ...config, hosts: [config.feedBase, config.downloadBase].map((address) => new URL(address).hostname).concat(sentTo ?? []) };
+}
 
 /** The names that have to be looked up: none in an app that asks nobody. */
 export const reachable = ({ keys, hosts }) => (keys.length < SIGNATURES ? [] : hosts);

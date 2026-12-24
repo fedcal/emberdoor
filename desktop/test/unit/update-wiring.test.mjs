@@ -4,13 +4,14 @@ import assert from 'node:assert/strict';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { squirrelFeed } from '../../src/computer/update/squirrel.mjs';
 import { createBucket, organisationFile, organisationForbids, replaceable } from '../../src/computer/update/system.mjs';
 import { allowHosts } from '../../src/computer/update/transport.mjs';
 import { createVerify } from '../../src/computer/update/verify.mjs';
 import { offReason } from '../../src/core/update/off.mjs';
 import { TEXTS } from '../../src/locales/index.mjs';
-import { installMode, reachable } from '../../src/computer/update/assemble.mjs';
+import { installMode, reachable, readUpdateConfig } from '../../src/computer/update/assemble.mjs';
 import { createUpdateStore, updateCommands } from '../../src/parts/updates/computer.mjs';
 import updates from '../../src/parts/updates/part.mjs';
 import { createSession } from '../../src/core/session.mjs';
@@ -141,7 +142,7 @@ test('the Mac feed names the verified file on this disk', () => {
 });
 
 test('what is shipped points at this repository over https, and its keys can be read', async () => {
-  const config = JSON.parse(await source('data/update.json'));
+  const config = readUpdateConfig(fileURLToPath(new URL('../../src/', import.meta.url)));
   const allow = allowHosts(config.hosts);
   for (const address of [config.feedBase, config.downloadBase, config.page]) assert.ok(allow(address), address);
   assert.match(config.downloadBase, /github\.com\/fedcal\/foundry\/releases\/download\/$/);

@@ -98,7 +98,7 @@ async function build() {
   const maintainer = process.env.DEB_MAINTAINER ?? '';
   if (!/^[^<>\n]+ <[^<>\s@]+@[^<>\s@]+>$/.test(maintainer)) throw new Error('DEB_MAINTAINER is not `Name <address>`');
   const { version } = JSON.parse(readFileSync(path.join(APP, 'package.json'), 'utf8'));
-  const root = await mkdtemp(path.join(os.tmpdir(), 'foundry-deb-'));
+  const root = await mkdtemp(path.join(os.tmpdir(), `${IDENTITY.slug}-deb-`));
   try {
     await layOut({ built, root, version, maintainer });
     const out = path.join(APP, 'out', `${IDENTITY.slug}_${version}_${debArchitecture()}.deb`);

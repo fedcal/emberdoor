@@ -63,7 +63,7 @@ export function appxManifest({ version, env }) {
     <Resource Language="it-it" />
   </Resources>
   <Applications>
-    <Application Id="Foundry" Executable="${IDENTITY_OF_APP.name}.exe" EntryPoint="Windows.FullTrustApplication">
+    <Application Id="App" Executable="${IDENTITY_OF_APP.name}.exe" EntryPoint="Windows.FullTrustApplication">
       <uap:VisualElements DisplayName="${IDENTITY_OF_APP.name}" Description="Configure a project and approve its delivery cycle"
         BackgroundColor="transparent" Square150x150Logo="Assets\\Square150x150Logo.png" Square44x44Logo="Assets\\Square44x44Logo.png" />
     </Application>

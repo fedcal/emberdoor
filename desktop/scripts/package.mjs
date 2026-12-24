@@ -94,7 +94,7 @@ function quietCopy(directory) {
  * how long it ran, without what was prepared for it. Its temporary files go to a folder of their own, which is removed afterwards.
  */
 export async function startPackage(args, { env = {}, budgetMs }) {
-  const temporary = await mkdtemp(path.join(os.tmpdir(), 'foundry-desktop-package-'));
+  const temporary = await mkdtemp(path.join(os.tmpdir(), `${APP_IDENTITY.slug}-desktop-package-`));
   const program = startsCopy ? quietCopy(temporary) : programIn(outputDirectory());
   const from = Date.now();
   const code = await new Promise((resolve) => {

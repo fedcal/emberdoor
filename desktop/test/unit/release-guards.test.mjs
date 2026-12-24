@@ -15,6 +15,7 @@ import { PACKAGES } from '../../src/core/update/packages.mjs';
 import { readNotes } from '../../scripts/release/version.mjs';
 import { createVerify } from '../../src/computer/update/verify.mjs';
 import { readManifest } from '../../src/core/update/manifest.mjs';
+import { readUpdateConfig } from '../../src/computer/update/assemble.mjs';
 import { dataDirectory, organisationFile } from '../../src/computer/update/system.mjs';
 import { allowHosts, createTransport } from '../../src/computer/update/transport.mjs';
 import { APP } from '../../src/core/identity.mjs';
@@ -33,7 +34,7 @@ const HOSTS = ['fedcal.github.io', 'github.com'];
 async function started(t, { keys = [], policy = null } = {}) {
   const root = await temporary(t);
   await mkdir(path.join(root, 'data'));
-  await writeFile(path.join(root, 'data', 'update.json'), JSON.stringify({ hosts: HOSTS, keys, feedBase: 'https://fedcal.github.io/x/', downloadBase: 'https://github.com/x/', page: 'https://github.com/x' }));
+  await writeFile(path.join(root, 'data', 'update.json'), JSON.stringify({ keys, feedBase: 'https://fedcal.github.io/x/', downloadBase: 'https://github.com/x/', page: 'https://github.com/x' }));
   await writeFile(path.join(root, 'data', 'build.json'), '{"release":true,"distribution":"direct"}');
   const organisationPath = path.join(root, 'policy.json');
   if (policy) await writeFile(organisationPath, policy);
@@ -220,22 +221,21 @@ test('with nothing said otherwise, the organisation’s file is the system’s o
 
 /** The addresses installed copies will keep: a repository renamed and not followed here would cut them off. */
 function addressesOf(repository) {
-  const [owner, name] = repository.split('/');
   return {
-    feedBase: `https://${owner.toLowerCase()}.github.io/${name}/desktop/`,
-    downloadBase: `https://github.com/${owner}/${name}/releases/download/`,
-    page: `https://github.com/${owner}/${name}/releases?q=desktop-v`,
+    feedBase: `${HERE.documentation}desktop/`,
+    downloadBase: `https://github.com/${repository}/releases/download/`,
+    page: `https://github.com/${repository}/releases?q=desktop-v`,
   };
 }
 
 test('the updater’s addresses are those of this repository', () => {
-  const config = JSON.parse(text('src/data/update.json'));
+  const config = readUpdateConfig(fileURLToPath(new URL('../../src/', import.meta.url)));
   const declared = new URL(JSON.parse(readFileSync(inKernel('.claude-plugin/plugin.json'), 'utf8')).repository).pathname.slice(1);
   // In CI GitHub says where this runs, which a rename changes before any file does.
   for (const repository of [declared, process.env.GITHUB_REPOSITORY].filter(Boolean)) {
     const { feedBase, downloadBase, page } = config;
     assert.deepEqual({ feedBase, downloadBase, page }, addressesOf(repository), repository);
-    assert.ok(config.hosts.includes(new URL(feedBase).hostname));
+    assert.deepEqual(config.hosts, [new URL(feedBase).hostname, 'github.com', 'release-assets.githubusercontent.com']);
     assert.equal(HERE.source, `https://github.com/${repository}`);
   }
 });

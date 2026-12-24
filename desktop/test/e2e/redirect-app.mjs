@@ -55,7 +55,7 @@ async function start() {
   await mkdir(path.join(source, 'data'), { recursive: true });
   await mkdir(path.dirname(executable), { recursive: true });
   await writeFile(path.join(source, 'data', 'build.json'), JSON.stringify({ release: true, distribution: 'direct', install: 'auto' }));
-  await writeFile(path.join(source, 'data', 'update.json'), JSON.stringify({ hosts: [FEED, DOWNLOADS, ASSETS], feedBase: `https://${FEED}/`, downloadBase: `https://${DOWNLOADS}/`, page: `https://${DOWNLOADS}/`, keys: pairs.map(({ publicKey }) => publicKey.export({ format: 'der', type: 'spki' }).toString('base64')) }));
+  await writeFile(path.join(source, 'data', 'update.json'), JSON.stringify({ sentTo: [ASSETS], feedBase: `https://${FEED}/`, downloadBase: `https://${DOWNLOADS}/`, page: `https://${DOWNLOADS}/`, keys: pairs.map(({ publicKey }) => publicKey.export({ format: 'der', type: 'spki' }).toString('base64')) }));
   for (const [index, [name, answers]] of Object.entries(CASES).entries()) {
     [special, heard] = [answers, []];
     const nothingKept = { read: async () => null, write: async () => {} };

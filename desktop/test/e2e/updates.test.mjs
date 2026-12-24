@@ -3,10 +3,12 @@ import { after, before, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { access, readFile, realpath } from 'node:fs/promises';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { readUpdateConfig } from '../../src/computer/update/assemble.mjs';
 import { APP } from '../../src/core/identity.mjs';
 import { goTo, launch } from './launch.mjs';
 
-const { hosts, feedBase, keys } = JSON.parse(await readFile(new URL('../../src/data/update.json', import.meta.url), 'utf8'));
+const { hosts, feedBase, keys } = readUpdateConfig(fileURLToPath(new URL('../../src/', import.meta.url)));
 
 describe('the updater in the app', { skip: process.platform === 'win32' && 'the folder of a person cannot be moved there' }, () => {
   let s;
