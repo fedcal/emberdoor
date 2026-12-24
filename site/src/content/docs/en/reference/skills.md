@@ -6,7 +6,7 @@ sidebar:
 last_reviewed: "2026-12-24"
 ---
 
-112 skills ship with the plugins. This page is generated from the frontmatter of each `plugins/<plugin>/skills/<name>/SKILL.md` and from `site/scripts/data/skill-examples.json`; do not edit it by hand. Regenerate with `node site/scripts/gen-skills.mjs`; CI runs it with `--check`.
+114 skills ship with the plugins. This page is generated from the frontmatter of each `plugins/<plugin>/skills/<name>/SKILL.md` and from `site/scripts/data/skill-examples.json`; do not edit it by hand. Regenerate with `node site/scripts/gen-skills.mjs`; CI runs it with `--check`.
 
 A skill is invoked as `/<plugin>:<skill> <arguments>`. In the invocation column, `<x>` is required and `[x]` is optional. Skills that do not set `model` or `effort` inherit them from the session.
 
@@ -391,6 +391,27 @@ Claude Code reads `agent` together with `context: fork`. Where the Forks column 
 | `cash-forecast` | `sonnet` | `medium` | you or Claude | all tools |  | no |
 | `estimate-project` | `opus` | `high` | you or Claude | all tools | `foundry-economics:cost-engineer` | no |
 | `tco-model` | `opus` | `high` | you or Claude | all tools | `foundry-economics:cost-engineer` | no |
+
+Claude Code reads `agent` together with `context: fork`. Where the Forks column says no, the skill only names the agent in its own text.
+
+## foundry-accounting
+
+2 skills. [Plugin page](/foundry/en/plugins/accounting/)
+
+| Skill | Invocation | Example |
+|---|---|---|
+| `close-period` | `/foundry-accounting:close-period <period, for example 2026-01>` | `/foundry-accounting:close-period 2026-01` |
+| `keep-journal` | `/foundry-accounting:keep-journal [folder of documents, or an export]` | `/foundry-accounting:keep-journal invoices/2026-01` |
+
+| Skill | Use it when | Input → output |
+|---|---|---|
+| `close-period` | Use when someone asks "close January", "is the month ready for the accountant", "reconcile the bank", or "why does the trial balance differ". Every sum is made by a tested script, never by the model. | journal + trial-balance + account-reconciliations registers -> a closed period in journal-seals |
+| `keep-journal` | Use when someone asks "record these invoices", "check my bookkeeping before I send it to the accountant", "why does this not balance", "correct this entry", or hands over a pile of receipts. Every sum is made by a tested script, never by the model. | documents or an export -> journal + chart-of-accounts + accounting-periods registers |
+
+| Skill | Model | Effort | Invoked by | Tools | Declared agent | Forks |
+|---|---|---|---|---|---|---|
+| `close-period` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash(foundry.mjs`, `register`, `show`, `*)`, `Bash(foundry.mjs`, `register`, `check`, `*)`, `Bash(foundry.mjs`, `register`, `example`, `*)`; Disallowed tools: `mcp__*` |  | no |
+| `keep-journal` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash(foundry.mjs`, `register`, `show`, `*)`, `Bash(foundry.mjs`, `register`, `check`, `*)`, `Bash(foundry.mjs`, `register`, `example`, `*)`; Disallowed tools: `mcp__*` |  | no |
 
 Claude Code reads `agent` together with `context: fork`. Where the Forks column says no, the skill only names the agent in its own text.
 

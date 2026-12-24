@@ -116,6 +116,9 @@ un'impostazione sconosciuta, e lo è anche una chiave dichiarata il cui plugin �
 <!-- gen:pluginKeys -->
 | Chiave | Tipo | Dichiarata da | Letta da | Messaggio per un tipo sbagliato (valore di prova: `null`) |
 |---|---|---|---|---|
+| `accounting.currency` | `string` | `foundry-accounting` | `scripts/check-journal.mjs`, `scripts/check-close.mjs`, `scripts/seal-journal.mjs` | `config.json: "accounting.currency" must be a string, got null — declared by foundry-accounting` |
+| `accounting.decimals` | `number` | `foundry-accounting` | `scripts/check-journal.mjs`, `scripts/check-close.mjs`, `scripts/seal-journal.mjs` | `config.json: "accounting.decimals" must be a number, got null — declared by foundry-accounting` |
+| `accounting.tolerances` | `object` | `foundry-accounting` | `scripts/check-close.mjs`, `scripts/seal-journal.mjs` | `config.json: "accounting.tolerances" must be an object, got null — declared by foundry-accounting` |
 | `business.actionLedger` | `boolean` | `foundry-business` | `hooks/action-ledger.mjs` | `config.json: "business.actionLedger" must be true or false, got null — declared by foundry-business` |
 | `business.actionClasses` | `object` | `foundry-business` | `hooks/action-ledger.mjs` | `config.json: "business.actionClasses" must be an object, got null — declared by foundry-business` |
 | `business.authorisation` | `string or object` | `foundry-business` | `hooks/action-ledger.mjs` | `config.json: "business.authorisation" must be a string or an object, got null — declared by foundry-business` |

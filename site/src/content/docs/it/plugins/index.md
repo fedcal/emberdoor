@@ -6,7 +6,7 @@ sidebar:
 last_reviewed: "2026-12-24"
 ---
 
-Foundry include 25 plugin. Ciascuno è un reparto: un insieme di agenti e skill per un tipo di lavoro. `foundry-core` è il kernel condiviso dagli altri. Questa pagina è generata dal `plugin.json` e dall'albero di directory di ogni plugin.
+Foundry include 26 plugin. Ciascuno è un reparto: un insieme di agenti e skill per un tipo di lavoro. `foundry-core` è il kernel condiviso dagli altri. Questa pagina è generata dal `plugin.json` e dall'albero di directory di ogni plugin.
 
 ## Kernel
 
@@ -39,6 +39,7 @@ Calcolano i costi, pianificano e governano il lavoro.
 | Plugin | Che cosa copre | Stato | Abilitato all'installazione | Agenti | Skill |
 |---|---|---|---|---|---|
 | [`foundry-economics`](/foundry/it/plugins/economics/) | Previsione di cassa, ingegneria dei costi, business case, spesa per l'AI e finanziamenti. | stabile | no | 5 | 6 |
+| [`foundry-accounting`](/foundry/it/plugins/accounting/) | Contabilità controllata al centesimo prima che la veda il commercialista. Non presenta nulla. | in incubazione | no | 0 | 2 |
 | [`foundry-tax`](/foundry/it/plugins/tax/) | Fisco: i fatti, i testi datati, le scadenze e le domande da portare al consulente. Non dà pareri fiscali. | in incubazione | no | 0 | 1 |
 | [`foundry-deals`](/foundry/it/plugins/deals/) | Prepara una vendita, un acquisto o una raccolta: la data room, con una risposta per ogni documento. | in incubazione | no | 0 | 1 |
 | [`foundry-pmo`](/foundry/it/plugins/pmo/) | Gestione dei progetti: roadmap, backlog, requisiti, rischio, metriche di flusso e reportistica. | stabile | no | 10 | 12 |

@@ -44,6 +44,8 @@
   "foundry-dev:write-adr": "\"Use UUIDv7 for primary keys\" --status proposed",
   "foundry-dev:write-migration": "\"add orders.currency\" --table orders --phase expand",
   "foundry-deals:build-data-room": "sale",
+  "foundry-accounting:keep-journal": "invoices/2026-01",
+  "foundry-accounting:close-period": "2026-01",
   "foundry-tax:prepare-tax-questions": "2026",
   "foundry-economics:ai-spend-report": "--since 2026-11-01 --until 2026-11-30",
   "foundry-economics:budget-tracking": "review --period 2026-11",
