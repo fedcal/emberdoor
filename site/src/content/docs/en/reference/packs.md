@@ -12,7 +12,7 @@ The kernel loader (`plugins/foundry-core/lib/packs.mjs`) reads the `packs/` dire
 
 | Pack | Plugin | Format | Controls | Parent | Last reviewed | Sources |
 |---|---|---|---|---|---|---|
-| `eu` | foundry-legal | pack.v1 | 39 |  | not set | 16 |
+| `eu` | foundry-legal | pack.v1 | 39 |  | not set | 17 |
 | `global-baseline` | foundry-legal | pack.v1 | 40 |  | not set | 7 |
 | `it` | foundry-legal | pack.v1 | 16 |  | not set | 2 |
 | `north-america` | foundry-legal | pack.v1 | 26 |  | not set | 4 |
@@ -49,7 +49,7 @@ Controls by severity: critical 21, high 15, medium 3, low 0. Themes: `accessibil
 | `eu-gdpr-44-49-transfers` | privacy | critical | GDPR Chapter V (Art. 44 to 49) — transfers of personal data to third countries | all of `data.personal`; any of `transfers.outside-eea`, `transfers.to-us`, `transfers.to-china`, `deployment.multi-region` |
 | `eu-eprivacy-terminal-access` | privacy | critical | ePrivacy Directive 2002/58/EC Art. 5(3) as transposed nationally — storing or accessing information on terminal equipment | any of `product.web-ui`, `product.mobile-app` |
 | `eu-aiact-prohibited` | ai | critical | EU AI Act (Regulation (EU) 2024/1689 as amended by Regulation (EU) 2026/1744) Art. 5 — prohibited AI practices | any of `product.ai-system`, `product.genai-feature`, `product.biometric-identification` |
-| `eu-aiact-classification` | ai | critical | EU AI Act (Regulation (EU) 2024/1689 as amended by Regulation (EU) 2026/1744) Art. 6 and Art. 25 — risk classification and role determination | any of `product.ai-system`, `product.genai-feature` |
+| `eu-aiact-classification` | ai | critical | EU AI Act (Regulation (EU) 2024/1689 as amended by Regulation (EU) 2026/1744) Art. 2, 6 and 25 — risk classification and role determination | any of `product.ai-system`, `product.genai-feature` |
 | `eu-aiact-risk-management` | ai | critical | EU AI Act (Regulation (EU) 2024/1689 as amended by Regulation (EU) 2026/1744) Art. 9 — risk management system for high-risk AI | any of `product.ai-decisions-about-people`, `product.automated-employment-decisions`, `product.credit-scoring`, `product.biometric-identification` |
 | `eu-aiact-data-governance` | ai | critical | EU AI Act (Regulation (EU) 2024/1689 as amended by Regulation (EU) 2026/1744) Art. 10 — data and data governance for high-risk AI | any of `product.ai-decisions-about-people`, `product.automated-employment-decisions`, `product.credit-scoring`, `product.biometric-identification` |
 | `eu-aiact-technical-documentation` | ai | high | EU AI Act (Regulation (EU) 2024/1689 as amended by Regulation (EU) 2026/1744) Art. 11, 12, 18 and 19 — technical documentation and record-keeping for high-risk AI | any of `product.ai-decisions-about-people`, `product.automated-employment-decisions`, `product.credit-scoring`, `product.biometric-identification` |
@@ -64,9 +64,9 @@ Controls by severity: critical 21, high 15, medium 3, low 0. Themes: `accessibil
 | `eu-dora-resilience-testing` | resilience | high | DORA (Regulation (EU) 2022/2554) Art. 24 to 27 — digital operational resilience testing | all of `markets.eu`; any of `sector.finance`, `sector.insurance`, `org.financial-entity` |
 | `eu-cra-essential-requirements` | security | critical | Cyber Resilience Act (Regulation (EU) 2024/2847) Art. 13 and Annex I, Part I — essential cybersecurity requirements for products with digital elements | all of `markets.eu`; any of `product.connected-device`, `product.binary-distributed`, `supplychain.distributes-software` |
 | `eu-cra-vulnerability-handling` | security | critical | Cyber Resilience Act (Regulation (EU) 2024/2847) Art. 13, Art. 14 and Annex I, Part II — vulnerability handling and reporting | all of `markets.eu`; any of `product.connected-device`, `product.binary-distributed`, `supplychain.distributes-software` |
-| `eu-eaa-accessibility` | accessibility | high | European Accessibility Act (Directive (EU) 2019/882) Art. 2, 4, 7 and 13 as transposed nationally | all of `markets.eu`; any of `product.web-ui`, `product.mobile-app` |
+| `eu-eaa-accessibility` | accessibility | high | European Accessibility Act (Directive (EU) 2019/882) Art. 2, 4, 7, 13 and 14 as transposed nationally | all of `markets.eu`; any of `product.web-ui`, `product.mobile-app` |
 | `eu-en301549-conformance` | accessibility | high | EN 301 549 — accessibility requirements for ICT products and services | all of `markets.eu`; any of `product.web-ui`, `product.mobile-app`, `product.desktop-app`, `org.sells-to-eu-public-sector` |
-| `eu-wad-public-sector` | accessibility | high | Web Accessibility Directive (EU) 2016/2102 Art. 4, 7 and 9 — public sector websites and mobile applications | all of `markets.eu`; any of `org.public-body`, `org.sells-to-eu-public-sector`, `users.public-sector` |
+| `eu-wad-public-sector` | accessibility | high | Web Accessibility Directive (EU) 2016/2102 Art. 4, 5, 7, 9 and 12 — public sector websites and mobile applications | all of `markets.eu`; any of `org.public-body`, `org.sells-to-eu-public-sector`, `users.public-sector` |
 
 ## global-baseline
 
