@@ -39,6 +39,7 @@ function frontmatter(ctx, text, at) {
   const block = /^---\r?\n([\s\S]*?)\r?\n---/.exec(text)?.[1];
   if (!block) return;
   const granted = parseFrontmatter(text).data['allowed-tools'];
+  if (String(granted ?? '').length > 4_000) return ctx.cnm(at, 'allowed-tools is too long to read');
   const tools = Array.isArray(granted) ? granted : String(granted ?? '').split(/,(?![^(]*\))/);
   if (tools.map((t) => String(t).trim()).some((t) => /^(Bash|PowerShell)(\((\*|:\*)?\))?$/.test(t))) {
     ctx.add('asset-grants-shell', at, { key: 'allowed-tools', detail: 'allowed-tools grants an unrestricted shell' });

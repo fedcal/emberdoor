@@ -159,6 +159,19 @@ Il codice di uscita è `1` se un controllo è fallito, `2` se nulla è fallito m
 è stato misurabile (`CNM`), `0` altrimenti, e in quel caso l'ultima riga è `All checks passed.` Una
 `note` non cambia mai il codice di uscita.
 
+## `foundry scan`
+
+Riporta che cosa la configurazione dell'agente permette di fare al codice, senza rete e in sola lettura.
+`--path <dir>` legge un repository o un plugin non installato. Opzioni: `--scope user|project|all`,
+`--format text|json|sarif`, `--json`, `--fail-on <severity>`, `--fail-on-templates`,
+`--rules baseline|strict|minimal`, `--config`, `--baseline`, `--no-baseline`, `--write-baseline`,
+`--suppressions`, `--out`, `--review` (scrive `review.v1`), `--check-result` (scrive `check-result.v1`) e
+`--list-rules`. Ogni voce di `findings` racchiude un `finding.v1` con id della regola, impronta, livello e
+tipo di sorgente.
+
+Uscita 0 significa pulito, 1 un rilievo pari o superiore alla soglia, 2 non misurabile, compreso un errore
+d'uso. Vedi [Analizza la configurazione del tuo agente](/foundry/it/how-to/scan-agent-surface/).
+
 ## `foundry memory`
 
 ```

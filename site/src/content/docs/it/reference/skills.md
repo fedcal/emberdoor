@@ -16,7 +16,7 @@ Una skill si invoca come `/<plugin>:<skill> <argomenti>`. Nella colonna Invocazi
 
 | Skill | Invocazione | Esempio |
 |---|---|---|
-| `audit-agent-surface` | `/foundry-core:audit-agent-surface [--scope user\|project\|all] [--fix] [--json]` | `/foundry-core:audit-agent-surface --scope project --json` |
+| `audit-agent-surface` | `/foundry-core:audit-agent-surface [--scope user\|project\|all] [--path <dir>] [--fix] [--json]` | `/foundry-core:audit-agent-surface --scope project --json` |
 | `contracts` | `/foundry-core:contracts list \| validate <schema> <path> \| new <name>` | `/foundry-core:contracts validate adr.v1 .foundry/blackboard/w1/solution-architect.json` |
 | `foundry-init` | `/foundry-core:foundry-init [profile]` | `/foundry-core:foundry-init angular-spring-enterprise` |
 | `handoff` | `/foundry-core:handoff` (nessun argomento) | `/foundry-core:handoff` |
@@ -27,7 +27,7 @@ Una skill si invoca come `/<plugin>:<skill> <argomenti>`. Nella colonna Invocazi
 
 | Skill | Quando usarlo | Input → output |
 |---|---|---|
-| `audit-agent-surface` | Use before trusting a machine with autonomous work, after installing a plugin or MCP server from anywhere, when permission mode has been loosened, or as a periodic check. Not for auditing application code, dependencies or infrastructure. | agent configuration -> finding.v1[] + review.v1 |
+| `audit-agent-surface` | Use before trusting a machine with autonomous work, before or after installing a plugin or MCP server from anywhere, when permission mode has been loosened, or as a periodic check. Not for auditing application code, dependencies or infrastructure. | agent configuration -> finding.v1[] + review.v1 |
 | `contracts` | Use when writing to the blackboard, when a contract validation error appears, or when designing a new agent's output. | artifact -> validation result |
 | `foundry-init` | Use when a project has no .foundry directory yet, when `foundry doctor` reports missing state, or when the user asks to set up Foundry here. | project -> .foundry state |
 | `handoff` | Use when finishing a delegated task, ending a wave, or pausing work that someone else will resume. | work -> handoff.v2 |

@@ -11,8 +11,11 @@ export const escapeText = (text) => String(text).replace(UNSAFE, (c) => `\\u{${c
 
 const GLOBAL_SECRETS = SECRETS.map((s) => ({ id: s.id, re: new RegExp(s.re.source, `${s.re.flags.replace('g', '')}g`) }));
 
+/** Some shared patterns are quadratic on hostile text, and nothing longer than this is ever shown. */
+const WINDOW = 4_000;
+
 export function redact(text) {
-  let out = String(text);
+  let out = String(text).slice(0, WINDOW);
   for (const s of GLOBAL_SECRETS) out = out.replace(s.re, `[REDACTED:${s.id}]`);
   return redactUrlCredentials(out)
     .replace(/(https?:\/\/[^\s?#"']{0,500})[?#][^\s"']*/g, `$1?${REDACTED}`)

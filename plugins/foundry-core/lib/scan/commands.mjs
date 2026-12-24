@@ -4,12 +4,13 @@ import { inside, toPosix } from './safe-fs.mjs';
 import { matchContent } from './content.mjs';
 import { analyseScript, judgeWritability } from './scripts.mjs';
 import { safe } from './safe-text.mjs';
-import { scanSecrets } from './secrets-scan.mjs';
 
 const INTERPRETER = /^(node|deno|bun|python[0-9.]*|ruby|perl|php|sh|bash|zsh|pwsh|powershell)(\.exe)?$/;
 const SCRIPT_FILE = /\.(mjs|cjs|js|ts|sh|bash|zsh|py|rb|pl|php|ps1)$/i;
 
-const tokenise = (command) => (command.match(/"[^"]*"|'[^']*'|[^\s;&|<>]+/g) || []).map((t) => t.replace(/^["']|["']$/g, ''));
+/** Shell words, quoted and bare parts joined; redirection targets are not programs or scripts. */
+const tokenise = (command) => (command.replace(/\d?>>?&?\s{0,5}[^\s;&|<>]+/g, ' ').match(/(?:"[^"]*"|'[^']*'|[^\s;&|<>"']+)+/g) || [])
+  .map((t) => t.replace(/["']/g, ''));
 
 function programOf(tokens) {
   const first = tokens.find((t) => !/^\w+=/.test(t)) || '';
@@ -32,6 +33,8 @@ function scriptTokens(tokens) {
     // A program named by path is itself the script.
     const program = i === 0 && t.includes('/') && !t.startsWith('/bin/') && !t.startsWith('/usr/');
     if (looks || program) out.push(t);
+    // Only the first argument of an interpreter is its script.
+    interpreterSeen = false;
   }
   return out;
 }
@@ -60,11 +63,10 @@ function followScripts(ctx, tokens, at, dirs) {
 
 /** One `{type: command, command, args}` entry. `dirs`: base, pluginRoot, projectDir, home, prefix. */
 export function judgeCommand(ctx, hook, at, dirs, label) {
-  const args = Array.isArray(hook.args) ? hook.args.map(String) : null;
+  const args = Array.isArray(hook.args) ? hook.args.filter((a) => typeof a === 'string') : null;
   const whole = args ? [hook.command, ...args].join(' ') : hook.command;
   const tokens = args ? [hook.command, ...args] : tokenise(hook.command);
-  matchContent(ctx, whole, 'command', at, { label });
-  scanSecrets(ctx, whole, at);
+  matchContent(ctx, whole, 'command', at, { label, numbered: false });
   if (!args && /[;&|`<>]|\$\(/.test(hook.command)) ctx.add('hook-shell-string', at, { key: whole, detail: label });
   followScripts(ctx, tokens, at, dirs);
   return programOf(tokens);
@@ -83,7 +85,7 @@ export function judgeHooks(ctx, hooks, at, dirs) {
           continue;
         }
         const program = judgeCommand(ctx, hook, at, dirs, `${name} hook`);
-        const key = [name, hook.command, ...(Array.isArray(hook.args) ? hook.args : [])].join(' ');
+        const key = [name, hook.command, ...(Array.isArray(hook.args) ? hook.args.filter((a) => typeof a === 'string') : [])].join(' ');
         ctx.add('hook-command', at, { key, detail: `${name} runs ${program}` });
         if (name === 'PreToolUse') ctx.defence(`${at.layer}: a PreToolUse hook is configured`);
       }

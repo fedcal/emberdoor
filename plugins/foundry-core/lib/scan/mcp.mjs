@@ -20,7 +20,7 @@ function judgeUrl(ctx, url, at, name) {
 }
 
 function judgeProgram(ctx, server, at, name) {
-  const args = Array.isArray(server.args) ? server.args.map(String) : [];
+  const args = Array.isArray(server.args) ? server.args.filter((a) => typeof a === 'string') : [];
   const program = String(server.command).split(/[\\/]/).pop();
   const runner = RUNNERS.has(program) ? program : (/^(pnpm|yarn)$/.test(program) && args[0] === 'dlx' ? program : null);
   if (runner) {
@@ -31,10 +31,11 @@ function judgeProgram(ctx, server, at, name) {
     ctx.add('mcp-shell-command', at, { key: `${name} ${args.join(' ')}`, detail: `server ${name}` });
   }
   if (args.some((a) => SENSITIVE.test(a))) ctx.add('mcp-sensitive-path', at, { key: name, detail: `server ${name}` });
-  matchContent(ctx, [server.command, ...args].join(' '), 'command', at, { label: `server ${name}` });
+  matchContent(ctx, [server.command, ...args].join(' '), 'command', at, { label: `server ${name}`, numbered: false });
 }
 
-export function judgeMcp(ctx, servers, at) {
+/** `search` for a file that was not searched whole for credentials (the harness state file). */
+export function judgeMcp(ctx, servers, at, { search = false } = {}) {
   if (!servers || typeof servers !== 'object') return;
   for (const [rawName, server] of Object.entries(servers)) {
     if (!server || typeof server !== 'object') continue;
@@ -46,6 +47,6 @@ export function judgeMcp(ctx, servers, at) {
     else if (typeof server.command === 'string') judgeProgram(ctx, server, at, name);
     scanEnvValues(ctx, server.env, at, `server ${name}`);
     scanEnvValues(ctx, server.headers, at, `server ${name}`);
-    scanSecrets(ctx, JSON.stringify(server), at);
+    if (search) scanSecrets(ctx, JSON.stringify(server), at, { numbered: false });
   }
 }

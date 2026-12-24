@@ -19,6 +19,18 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
 
 ## [Unreleased]
 
+### Added
+
+- **`foundry scan`** (M96, first slice): an offline, read-only scanner that reports what a coding-agent
+  configuration lets code do: permission rules and mode, hook and helper commands with the scripts they
+  run and who can write them, MCP servers, plugins and marketplaces, and instruction files with hidden
+  or instruction-shaped content. `--path <dir>` reads a repository or plugin before it is installed.
+  Exit 0 is clean, 1 a finding at or above `--fail-on`, 2 could not measure. Rules are data
+  (`--list-rules`), accepted findings are owned, reasoned and expiring, and output comes as text, JSON
+  or SARIF 2.1.0. It runs nothing it reads and prints no credential or environment value.
+- The `audit-agent-surface` skill now runs the scanner and interprets its report.
+- A how-to page, "Scan your agent configuration", in English and Italian.
+
 ## [0.3.4] — 2026-12-18
 
 ### Added

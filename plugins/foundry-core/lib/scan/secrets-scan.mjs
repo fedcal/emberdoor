@@ -1,16 +1,31 @@
 /** Credential literals in a text, by detector (lib/secrets.mjs, shared with the write gate). */
 import { SECRETS, DOCUMENTED_EXAMPLES } from '../secrets.mjs';
-import { lineAt } from './content.mjs';
 
-export function scanSecrets(ctx, text, at) {
-  for (const s of SECRETS) {
-    const re = new RegExp(s.re.source, `${s.re.flags.replace('g', '')}g`);
-    let n = 0;
-    for (let m = re.exec(text); m && n < 20; m = re.exec(text)) {
-      if (DOCUMENTED_EXAMPLES.some((x) => m[0].includes(x))) continue;
-      n += 1;
-      // The key names the detector and the occurrence, never the value.
-      ctx.add('secret-literal', at, { line: lineAt(text, m.index), key: `${s.id}#${n}`, detail: s.label });
+const PIECE = 2_000;
+const OVERLAP = 500;
+
+/** Lines cut into overlapping pieces: some detectors are quadratic on a long hostile line. */
+function* pieces(text) {
+  let number = 0;
+  for (const line of text.split('\n')) {
+    number += 1;
+    for (let i = 0; i === 0 || i < line.length - OVERLAP; i += PIECE - OVERLAP) yield [number, i, line.slice(i, i + PIECE)];
+  }
+}
+
+/** `numbered: false` for a string that is not a file, where a line number would mislead. */
+export function scanSecrets(ctx, text, at, { numbered = true } = {}) {
+  const detectors = SECRETS.map((s) => ({ ...s, re: new RegExp(s.re.source, `${s.re.flags.replace('g', '')}g`), seen: new Set() }));
+  for (const [line, offset, piece] of pieces(text)) {
+    for (const s of detectors) {
+      s.re.lastIndex = 0;
+      for (let m = s.re.exec(piece); m && s.seen.size < 20; m = s.re.exec(piece)) {
+        const where = `${line}:${offset + m.index}`;
+        if (s.seen.has(where) || DOCUMENTED_EXAMPLES.some((x) => m[0].includes(x))) continue;
+        s.seen.add(where);
+        // The key names the detector and the occurrence, never the value.
+        ctx.add('secret-literal', at, { line: numbered ? line : null, key: `${s.id}#${s.seen.size}`, detail: s.label });
+      }
     }
   }
 }

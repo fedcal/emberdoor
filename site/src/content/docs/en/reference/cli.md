@@ -170,6 +170,18 @@ Exit code is `1` when any check failed, `2` when nothing failed but at least one
 measure (`CNM`), and `0` otherwise, in which case the final line is `All checks passed.` A `note`
 never changes the exit code.
 
+## `foundry scan`
+
+Reports what the agent configuration lets code do, offline and read-only. `--path <dir>` reads a
+repository or plugin that is not installed. Options: `--scope user|project|all`, `--format text|json|sarif`,
+`--json`, `--fail-on <severity>`, `--fail-on-templates`, `--rules baseline|strict|minimal`, `--config`,
+`--baseline`, `--no-baseline`, `--write-baseline`, `--suppressions`, `--out`, `--review` (writes
+`review.v1`), `--check-result` (writes `check-result.v1`) and `--list-rules`. Each entry of `findings` wraps
+a `finding.v1` with its rule id, fingerprint, layer and source kind.
+
+Exit 0 is clean, 1 a finding at or above the threshold, 2 could not measure, including a usage error.
+See [Scan your agent configuration](/foundry/en/how-to/scan-agent-surface/).
+
 ## `foundry memory`
 
 ```

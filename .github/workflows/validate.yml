@@ -40,6 +40,11 @@ jobs:
         # Exit 1 when a tasks.json entry points at an asset or test that no longer exists, 2 when
         # nothing could be measured. Plugins without a catalogue are listed, not failed.
         run: node scripts/task-coverage.mjs
+      - name: Agent-surface scan of this repository (ROADMAP M96), reported, not blocking
+        # The log carries the result. It does not fail the run yet: the matches still open are in
+        # documentation and in comments, and accepting them is an owned, dated decision for a person.
+        continue-on-error: true
+        run: node plugins/foundry-core/bin/foundry.mjs scan --path .
       # Unit tests moved to the `test` job below: they run on every OS x Node line, not only here.
       - name: Syntax check every executable asset
         run: |

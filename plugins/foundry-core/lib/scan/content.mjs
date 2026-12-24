@@ -14,7 +14,7 @@ export const lineAt = (text, index) => {
 };
 
 /** `kind` is command, script or instruction. `offset` shifts line numbers for an excerpt. */
-export function matchContent(ctx, text, kind, at, { offset = 0, label = '' } = {}) {
+export function matchContent(ctx, text, kind, at, { offset = 0, label = '', numbered = true } = {}) {
   for (const rule of ctx.rules.values()) {
     if (!rule.patterns || !rule.appliesTo.includes(kind)) continue;
     let hits = 0;
@@ -22,7 +22,7 @@ export function matchContent(ctx, text, kind, at, { offset = 0, label = '' } = {
       re.lastIndex = 0;
       for (let m = re.exec(text); m && hits < 20; m = re.exec(text)) {
         hits += 1;
-        const line = lineAt(text, m.index) + offset;
+        const line = numbered ? lineAt(text, m.index) + offset : null;
         ctx.add(rule.id, at, { line, key: m[0], detail: label });
       }
     }

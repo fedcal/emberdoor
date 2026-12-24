@@ -65,6 +65,7 @@ export function walk(base) {
       } else if (e.isDirectory()) {
         if (e.name === '.git') continue;
         if (e.name === 'node_modules') gaps.push({ path: rel, reason: 'vendored node_modules is not inspected', vendored: true });
+        else if (rel.endsWith('.claude/worktrees')) gaps.push({ path: rel, reason: 'agent worktrees are copies and are not inspected', vendored: true });
         else if (depth >= LIMITS.depth) gaps.push({ path: rel, reason: `deeper than ${LIMITS.depth} directories; not read` });
         else visit(full, depth + 1);
       } else if (e.isFile()) files.push(rel);

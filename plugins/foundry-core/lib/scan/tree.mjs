@@ -5,7 +5,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { walk, readBounded } from './safe-fs.mjs';
-import { settingsFile, mcpFile, instructionFile, foundryConfig, readJson, readText } from './sources.mjs';
+import { settingsFile, mcpFile, instructionFile, foundryConfig, readJson, readText, guarded } from './sources.mjs';
 import { judgeHooks } from './commands.mjs';
 import { judgeMcp } from './mcp.mjs';
 import { analyseScript, isBinary } from './scripts.mjs';
@@ -115,6 +115,6 @@ export function scanTree(ctx, target) {
   for (const rel of CONFIG_PATHS) {
     if (fs.existsSync(path.join(base, rel)) && fs.statSync(path.join(base, rel)).isDirectory()) ctx.cnm(placeOf(ctx, rel, candidate), 'is not a regular file');
   }
-  for (const rel of files) judgeFile(ctx, base, rel, info);
+  for (const rel of files) guarded(ctx, placeOf(ctx, rel, candidate), () => judgeFile(ctx, base, rel, info));
   return { candidate };
 }

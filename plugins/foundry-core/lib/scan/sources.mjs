@@ -8,6 +8,11 @@ import { judgeInstruction } from './instructions.mjs';
 import { scanSecrets } from './secrets-scan.mjs';
 import { LIMITS } from './limits.mjs';
 
+/** A file whose shape breaks a rule is could-not-measure, never a crash or a pass. */
+export function guarded(ctx, at, judge) {
+  try { return judge(); } catch { ctx.cnm(at, 'could not be analysed'); return null; }
+}
+
 /** Text of a file, or null after recording why it is not there. */
 export function readText(ctx, file, base, at, max = LIMITS.fileBytes) {
   const r = readBounded(file, base, max);
@@ -20,9 +25,11 @@ export function readText(ctx, file, base, at, max = LIMITS.fileBytes) {
 }
 
 /** A JSON object. The parser's message is dropped on purpose: it quotes the file. */
-export function readJson(ctx, file, base, at, max) {
+export function readJson(ctx, file, base, at, { max, secrets = true } = {}) {
   const text = readText(ctx, file, base, at, max);
   if (text === null) return null;
+  // The raw text, so that the line is right and what cannot be parsed is still searched.
+  if (secrets) scanSecrets(ctx, text, at);
   try {
     const value = JSON.parse(text);
     if (value && typeof value === 'object' && !Array.isArray(value)) return value;
@@ -30,8 +37,6 @@ export function readJson(ctx, file, base, at, max) {
   } catch {
     ctx.cnm(at, 'is not valid JSON');
   }
-  // What cannot be parsed can still hold a credential.
-  scanSecrets(ctx, text, at);
   return null;
 }
 
@@ -42,7 +47,6 @@ export function settingsFile(ctx, file, base, at, dirs) {
   judgeHooks(ctx, settings.hooks, at, dirs);
   judgeHelpers(ctx, settings, at, dirs);
   judgeMcp(ctx, settings.mcpServers, at);
-  scanSecrets(ctx, JSON.stringify(settings), at);
   judgeMarketplaces(ctx, settings.extraKnownMarketplaces, at);
   ctx.settingsSeen.push({ ...seen, at });
   return settings;

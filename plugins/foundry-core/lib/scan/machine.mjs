@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { walk, toPosix, inside } from './safe-fs.mjs';
-import { settingsFile, mcpFile, instructionFile, foundryConfig, readJson } from './sources.mjs';
+import { settingsFile, mcpFile, instructionFile, foundryConfig, readJson, guarded } from './sources.mjs';
 import { judgeHooks } from './commands.mjs';
 import { judgeMcp } from './mcp.mjs';
 import { judgeMarketplaces } from './marketplaces.mjs';
@@ -34,6 +34,9 @@ function projectLayers(ctx) {
   const project = { layer: 'project', sourceKind: 'active' };
   const local = { layer: 'local', sourceKind: 'project-local' };
   const dirs = { base: root, projectDir: root, home: ctx.home };
+  for (const [name, rel] of [['project', 'settings.json'], ['local', 'settings.local.json']]) {
+    if (!fs.existsSync(path.join(root, '.claude', rel))) ctx.layer(name, `.claude/${rel}`, 'absent');
+  }
   const shared = settingsFile(ctx, path.join(root, '.claude', 'settings.json'), root, { ...project, path: '.claude/settings.json' }, dirs);
   const mine = settingsFile(ctx, path.join(root, '.claude', 'settings.local.json'), root, { ...local, path: '.claude/settings.local.json' }, dirs);
   mcpFile(ctx, path.join(root, '.mcp.json'), root, { ...project, path: '.mcp.json' });
@@ -50,12 +53,13 @@ function userLayer(ctx) {
   const home = ctx.home;
   const claude = path.join(home, '.claude');
   const dirs = { base: home, projectDir: ctx.root, home, prefix: '~/' };
+  if (!fs.existsSync(path.join(claude, 'settings.json'))) ctx.layer('user', '~/.claude/settings.json', 'absent');
   const settings = settingsFile(ctx, path.join(claude, 'settings.json'), home, { ...at, path: '~/.claude/settings.json' }, dirs);
   instructionFile(ctx, path.join(claude, 'CLAUDE.md'), home, { ...at, path: '~/.claude/CLAUDE.md' });
   for (const name of ASSET_DIRS) markdownUnder(ctx, path.join(claude, name), home, 'user', 'active', `~/.claude/${name}/`);
-  const state = readJson(ctx, path.join(home, '.claude.json'), home, { ...at, path: '~/.claude.json' }, LIMITS.stateBytes);
-  judgeMcp(ctx, state?.mcpServers, { ...at, path: '~/.claude.json' });
-  judgeMcp(ctx, state?.projects?.[ctx.root]?.mcpServers, { layer: 'local', sourceKind: 'project-local', path: '~/.claude.json' });
+  const state = readJson(ctx, path.join(home, '.claude.json'), home, { ...at, path: '~/.claude.json' }, { max: LIMITS.stateBytes, secrets: false });
+  judgeMcp(ctx, state?.mcpServers, { ...at, path: '~/.claude.json' }, { search: true });
+  judgeMcp(ctx, state?.projects?.[ctx.root]?.mcpServers, { layer: 'local', sourceKind: 'project-local', path: '~/.claude.json' }, { search: true });
   return settings;
 }
 
@@ -97,7 +101,8 @@ function plugins(ctx, settingsLayers) {
 
 export function scanMachine(ctx, scope) {
   const layers = [];
-  if (scope !== 'project') layers.push(userLayer(ctx));
-  if (scope !== 'user') layers.push(...projectLayers(ctx));
-  if (scope !== 'project') plugins(ctx, layers);
+  const machine = { layer: 'user', path: '~/.claude' };
+  if (scope !== 'project') layers.push(guarded(ctx, machine, () => userLayer(ctx)));
+  if (scope !== 'user') layers.push(...(guarded(ctx, { layer: 'project', path: '.claude' }, () => projectLayers(ctx)) ?? []));
+  if (scope !== 'project') guarded(ctx, machine, () => plugins(ctx, layers));
 }

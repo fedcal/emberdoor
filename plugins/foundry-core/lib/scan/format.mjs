@@ -28,6 +28,8 @@ export function toText(report) {
     out.push('', `Could not measure (${report.couldNotMeasure.length})`);
     for (const c of report.couldNotMeasure) out.push(`  [${c.layer}] ${c.path}: ${c.reason}`);
   }
+  const absent = report.layers.filter((l) => l.status === 'absent');
+  if (absent.length) out.push('', `Layers not present: ${absent.map((l) => l.layer).join(', ')}`);
   if (report.defences.length) out.push('', 'Defences seen (they change no severity)', ...report.defences.map((d) => `  ${d}`));
   if (report.notes.length) out.push('', 'Notes', ...report.notes.map((n) => `  ${n}`));
   out.push('', `verdict: ${report.verdict} (exit ${report.exitCode})`);

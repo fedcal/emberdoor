@@ -78,10 +78,12 @@ const glob = (pattern) => new RegExp(`^${pattern.split(/(\*\*|\*)/).map((p) => (
 
 const covers = (e, f) => e.ruleId === f.ruleId && (e.fingerprint ? e.fingerprint === f.fingerprint : e.path.length <= 200 && glob(e.path).test(f.path));
 
+const RUNNING_LAYERS = new Set(['active', 'project-local', 'plugin-installed']);
+
 /** The suppression or baseline entry that accepts a finding, if any. */
 export function accepted(finding, { suppressions, baseline, today }) {
-  const running = finding.sourceKind === 'active';
-  const entry = suppressions.find((e) => covers(e, finding) && e.expires >= today && !(finding.ruleId === 'secret-literal' && running));
+  if (finding.ruleId === 'secret-literal' && RUNNING_LAYERS.has(finding.sourceKind)) return null;
+  const entry = suppressions.find((e) => covers(e, finding) && e.expires >= today);
   if (entry) return { status: 'suppressed', suppression: { reason: safe(entry.reason), owner: safe(entry.owner), expires: entry.expires } };
   const known = baseline?.entries.find((e) => e.fingerprint === finding.fingerprint);
   return known ? { status: 'baselined', firstSeen: safe(known.firstSeen ?? baseline.created ?? '') } : null;
