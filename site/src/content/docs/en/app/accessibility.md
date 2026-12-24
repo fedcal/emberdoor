@@ -11,7 +11,7 @@ This page lists what the app provides. No conformance to a standard is claimed. 
 ## Use the keyboard
 
 - Move with Tab and Shift+Tab. Every control has a visible outline when it has the focus.
-- Press Enter or Space on a button.
+- Press Enter on a button.
 - The first Tab stop, **Skip to the content**, jumps to the title of the page.
 - Press Enter in a Configuration field to save.
 - When you change page, the focus moves to its title. When a save fails, it moves to the list of problems.

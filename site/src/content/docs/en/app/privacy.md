@@ -35,7 +35,9 @@ The app looks at your computer when you open a project, press **Look again** or 
 - It runs `foundry doctor` when you press **Run the checks**.
 - It opens Claude Code when you press the button, with the folder and no prompt.
 
-These programs receive a short list of environment variables. Keys and tokens in the app's own environment are not passed on. The app opens no file that holds a credential.
+The checks start other programs in turn. `foundry doctor` asks `claude` for its version and starts the MCP server of the Foundry plugin. Whether `claude --version` and `claude plugin list` use the network was not measured.
+
+The programs the app starts directly receive a short list of environment variables. Keys and tokens in the app's own environment are not passed on to them. Claude Code opened with the button is started by your system, from a link, so this list does not apply to it. The app opens no file that holds a credential.
 
 ## What leaves your computer
 
@@ -47,7 +49,7 @@ A release with update keys asks `fedcal.github.io` for a signed list of versions
 
 GitHub sees your internet address, the time, that the request comes from Emberdoor, and which file is asked for. [GitHub Pages logs the visitor's address](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages). The app sends no identifier, no data about you or your projects, and removes the language header.
 
-To switch it off, choose **No, only when I ask** in About, or [switch it off for the whole computer](/foundry/en/app/install/#switch-updates-off-for-a-whole-computer). The first choice still checks when you press the button.
+In a release with keys, to switch it off, choose **No, only when I ask** in About, or [switch it off for the whole computer](/foundry/en/app/install/#switch-updates-off-for-a-whole-computer). The first choice still checks when you press the button.
 
 ### Links you press
 

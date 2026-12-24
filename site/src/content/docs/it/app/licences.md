@@ -18,4 +18,4 @@ Contiene Electron, con Chromium e Node.js, e alcuni pacchetti JavaScript. Ognuno
 
 Ogni rilascio ha anche l'elenco dei componenti in formato CycloneDX, un file `.cdx.json`.
 
-Foundry ed Emberdoor sono un progetto indipendente, non affiliato né approvato da Anthropic o dalle piattaforme citate in questa documentazione.
+Emberdoor è un progetto indipendente, non affiliato né approvato da Anthropic o dalle piattaforme citate in questa documentazione.

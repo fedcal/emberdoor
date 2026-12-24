@@ -72,7 +72,7 @@ Per aggiornare:
 
 Le tue impostazioni restano. Non fanno parte del pacchetto.
 
-In **Informazioni**, sotto **Aggiornamenti**, puoi anche premere **Controlla ora**, scegliere **Stabili** o **Beta** e spegnere il controllo automatico.
+In un rilascio con le chiavi di aggiornamento, in **Informazioni**, sotto **Aggiornamenti**, ci sono anche **Controlla ora**, la scelta tra **Stabili** e **Beta** e quella per spegnere il controllo automatico. Un rilascio senza chiavi mostra solo il motivo e **Apri la pagina di download**.
 
 ### Spegnere gli aggiornamenti per tutto il computer
 

@@ -35,7 +35,9 @@ L'app guarda il computer quando apri un progetto, premi **Controlla di nuovo** o
 - Esegue `foundry doctor` quando premi **Esegui i controlli**.
 - Apre Claude Code quando premi il pulsante, con la cartella e senza messaggi.
 
-Questi programmi ricevono un elenco ristretto di variabili d'ambiente. Chiavi e token presenti nell'ambiente dell'app non vengono passati. L'app non apre nessun file che contiene una credenziale.
+I controlli avviano a loro volta altri programmi. `foundry doctor` chiede a `claude` la versione e avvia il server MCP del plugin Foundry. Non è stato misurato se `claude --version` e `claude plugin list` usano la rete.
+
+I programmi che l'app avvia direttamente ricevono un elenco ristretto di variabili d'ambiente. Chiavi e token presenti nell'ambiente dell'app non vengono passati. Claude Code aperto con il pulsante viene avviato dal sistema, da un collegamento, quindi questo elenco non lo riguarda. L'app non apre nessun file che contiene una credenziale.
 
 ## Che cosa esce dal tuo computer
 
@@ -47,7 +49,7 @@ Un rilascio con le chiavi chiede a `fedcal.github.io` un elenco firmato delle ve
 
 GitHub vede il tuo indirizzo internet, l'ora, che la richiesta viene da Emberdoor e quale file viene chiesto. [GitHub Pages registra l'indirizzo del visitatore](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages). L'app non invia identificativi né dati su di te o sui tuoi progetti, e toglie l'intestazione con la lingua.
 
-Per spegnerlo scegli **No, solo quando lo chiedo** in Informazioni, oppure [spegnilo per tutto il computer](/foundry/it/app/install/#spegnere-gli-aggiornamenti-per-tutto-il-computer). La prima scelta controlla ancora quando premi il pulsante.
+In un rilascio con le chiavi, per spegnerlo scegli **No, solo quando lo chiedo** in Informazioni, oppure [spegnilo per tutto il computer](/foundry/it/app/install/#spegnere-gli-aggiornamenti-per-tutto-il-computer). La prima scelta controlla ancora quando premi il pulsante.
 
 ### I collegamenti che premi
 

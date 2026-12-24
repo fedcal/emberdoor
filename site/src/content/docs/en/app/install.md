@@ -72,7 +72,7 @@ To update:
 
 Your settings stay. They are not part of the package.
 
-In **About**, under **Updates**, you can also press **Check now**, choose **Stable** or **Beta**, and turn the automatic check off.
+In a release with update keys, **About**, under **Updates**, also has **Check now**, the choice between **Stable** and **Beta**, and the choice to turn the automatic check off. A release without keys shows only the reason and **Open the download page**.
 
 ### Switch updates off for a whole computer
 

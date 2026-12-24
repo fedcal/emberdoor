@@ -11,7 +11,7 @@ Questa pagina elenca ciò che l'app offre. Non dichiara la conformità a nessuno
 ## Usare la tastiera
 
 - Spostati con Tab e Maiusc+Tab. Ogni comando ha un contorno visibile quando è selezionato.
-- Premi Invio o Spazio su un pulsante.
+- Premi Invio su un pulsante.
 - La prima fermata di Tab, **Vai al contenuto**, porta al titolo della pagina.
 - Premi Invio in un campo della Configurazione per salvare.
 - Quando cambi pagina, la selezione passa al titolo. Quando un salvataggio fallisce, passa all'elenco dei problemi.
