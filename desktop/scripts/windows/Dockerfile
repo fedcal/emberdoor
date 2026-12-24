@@ -13,7 +13,7 @@ RUN apt-get update -qq \
   && apt-get install -y --no-install-recommends ca-certificates git unzip xvfb xauth x11-utils x11-apps imagemagick \
        libatomic1 libfontconfig1 libfreetype6 libgnutls30t64 libxcomposite1 libxcursor1 libxfixes3 libxi6 \
        libxinerama1 libxrandr2 libxrender1 libdbus-1-3 fonts-dejavu-core wine64=10.0~repack-6 libwine=10.0~repack-6 \
-  && ln -s /usr/lib/wine/wine64 /usr/local/bin/wine \
+  && printf '#!/bin/sh\nexec /usr/lib/wine/wine64 "$@"\n' > /usr/local/bin/wine && chmod 755 /usr/local/bin/wine \
   && ln -s /usr/lib/wine/wineserver64 /usr/local/bin/wineserver \
   && printf '#!/bin/sh\nexec wine wineboot "$@"\n' > /usr/local/bin/wineboot && chmod 755 /usr/local/bin/wineboot \
   && test -x /usr/local/bin/wine && test -x /usr/local/bin/wineserver \
