@@ -9,6 +9,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { paths } from '../foundry.mjs';
 import { walk } from '../scan/safe-fs.mjs';
 
 export class CouldNotMeasure extends Error {}
@@ -18,7 +19,10 @@ const GIT_TIMEOUT_MS = 60_000;
 const SUBMODULE = '160000';
 const ENVIRONMENT_FILES = [':(glob)**/.env', ':(glob)**/.env.*', ':(glob)**/*.env', ':(glob)**/.envrc', ':(exclude,glob)**/node_modules/**'];
 /** State this program writes for itself; without git there are no ignore rules to leave it out. */
-const OWN_STATE = /^\.foundry\/(inventory|scratch|metrics|blackboard)(\/|$)/;
+const STATE = path.basename(paths(HERE).base);
+const OWN_STATE = ['inventory', 'scratch', 'metrics', 'blackboard'].map((d) => `${STATE}/${d}/`);
+/** The folder this command writes to, as a prefix of a listed path. */
+export const OUTPUT = OWN_STATE[0];
 
 function insideGitTree(root) {
   for (let dir = root; ; dir = path.dirname(dir)) {
@@ -72,7 +76,7 @@ function fromFileSystem(root) {
     ...files.map((rel) => ({ path: rel, kind: 'file' })),
     ...links.map((l) => ({ path: l.rel, kind: 'file' })), // a link is recognised as one when it is inspected
     ...gaps.filter((g) => /not a regular file|loops back/.test(g.reason)).map((g) => ({ path: g.path, kind: 'file' })),
-  ].filter((f) => !OWN_STATE.test(f.path));
+  ].filter((f) => !OWN_STATE.some((dir) => `${f.path}/`.startsWith(dir)));
   return {
     basis: 'file system',
     files: rows.sort((a, b) => byCode(a.path, b.path)),

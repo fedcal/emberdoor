@@ -86,6 +86,9 @@ change.
 - Reads of a variable are found by matching text, so a mention in a comment counts, and a name made while
   the program runs is listed as a dynamic read. When there is one, both mismatch lists are marked as
   possibly incomplete.
+- A default written in the code, such as `process.env.PORT || 3000`, counts as a value. The file that
+  holds it stays off the reading list, even when it is an entry point.
+- With no git, a project of more than 5,000 files gives exit 2 and no inventory.
 - Environment files inside `node_modules` or inside another repository are not listed.
 - The reading list is a list. No agent reads it for you yet, and a reading pass cannot be continued later.
 - The rule about values binds this command. An agent can still open a `.env` file with its own tools.

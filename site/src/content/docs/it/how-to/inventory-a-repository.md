@@ -89,6 +89,9 @@ come una modifica.
 - Le letture di una variabile sono trovate confrontando il testo: conta anche una citazione in un
   commento, e un nome composto durante l'esecuzione è elencato come lettura dinamica. Quando ce n'è una,
   i due elenchi delle differenze sono segnati come forse incompleti.
+- Un valore predefinito scritto nel codice, come `process.env.PORT || 3000`, conta come un valore. Il file
+  che lo contiene resta fuori dall'elenco di lettura, anche quando è un punto di ingresso.
+- Senza git, un progetto con più di 5.000 file dà uscita 2 e nessun inventario.
 - I file d'ambiente dentro `node_modules` o dentro un altro repository non sono elencati.
 - L'elenco di lettura è un elenco: nessun agente lo legge ancora per te, e una lettura interrotta non si
   può riprendere.
