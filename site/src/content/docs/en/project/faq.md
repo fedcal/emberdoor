@@ -31,7 +31,7 @@ No. Emberdoor is self-contained: test-first, debugging, design, planning, review
 Because agents and documentation have different readers.
 
 Rule 1 of the authoring contract is *English only in every asset* — agents, skills, hooks,
-commands, workflows, code comments. Fourteen plugins written by different authors have to behave like
+commands, workflows, code comments. Fifteen plugins written by different authors have to behave like
 one system, and a mixed-language corpus of agent descriptions makes routing worse: the
 `description` field is the retrieval key that decides which agent Claude delegates to.
 

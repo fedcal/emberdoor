@@ -8,15 +8,15 @@
     "revised": "2026-12-24"
   },
   "tests": {
-    "passed": 5883,
+    "passed": 6136,
     "failed": 0,
     "date": "2026-12-24",
     "platform": "macOS",
     "node": "v26.13.1",
-    "seconds": 180
+    "seconds": 218
   },
   "gates": 21,
-  "pluginCount": 14,
+  "pluginCount": 15,
   "plugins": [
     {
       "id": "emberdoor-ai",
@@ -53,6 +53,15 @@
       "defaultEnabled": false,
       "agents": 4,
       "skills": 4
+    },
+    {
+      "id": "emberdoor-delivery",
+      "slug": "delivery",
+      "version": "0.3.5",
+      "status": "incubating",
+      "defaultEnabled": false,
+      "agents": 0,
+      "skills": 1
     },
     {
       "id": "emberdoor-dev",

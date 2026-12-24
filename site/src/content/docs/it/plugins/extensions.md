@@ -42,5 +42,6 @@ Ogni pagina di plugin elenca i suoi agenti (modello, effort, limite di turni, re
 | [`emberdoor-legal`](/it/plugins/legal/) | motore di compliance e jurisdiction pack |
 | [`emberdoor-growth`](/it/plugins/growth/) | posizionamento, lancio, pubblico, narrativa per i finanziatori |
 | [`emberdoor-oss`](/it/plugins/oss/) | governance, processo RFC, triage, versionamento semantico, advisory di sicurezza |
+| [`emberdoor-delivery`](/it/plugins/delivery/) | in incubazione: un controllo della consegna che le tue piattaforme eseguono |
 
 `node scripts/validate-assets.mjs` controlla la struttura di agenti e skill delle estensioni, non come si comportano. Vedi i [Limiti](/it/start/limits/).

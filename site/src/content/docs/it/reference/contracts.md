@@ -1,6 +1,6 @@
 ---
 title: Schemi dei contratti
-description: I diciannove schemi JSON versionati con cui gli agenti si passano il lavoro, con i campi obbligatori e un esempio valido per ciascuno.
+description: I ventuno schemi JSON versionati con cui gli agenti si passano il lavoro, con i campi obbligatori e un esempio valido per ciascuno.
 sidebar:
   order: 4
 last_reviewed: "2026-12-08"
@@ -30,7 +30,7 @@ Puoi validare qualsiasi cosa in qualsiasi momento:
 node plugins/emberdoor-core/bin/emberdoor.mjs validate finding.v1 .emberdoor/blackboard/audit/appsec-reviewer.json
 ```
 
-## I diciannove contratti
+## I ventuno contratti
 
 | Contratto | Scopo | Produttore tipico |
 |---|---|---|
@@ -49,6 +49,8 @@ node plugins/emberdoor-core/bin/emberdoor.mjs validate finding.v1 .emberdoor/bla
 | `check-result.v1` | Un'esecuzione di un controllo deterministico, con il codice di uscita tradotto in uno stato | il runner dei controlli del kernel, `lib/checks.mjs` |
 | `pack.v2` | Un pacchetto di giurisdizione, fiscale o di standard: controlli, forza normativa, corrispondenze, controlli eseguibili, dati per i validatori | la cartella `packs/` di qualunque plugin, letta dal loader del kernel `lib/packs.mjs` |
 | `strike.v1` | La traccia di un passaggio "Scan wide, strike narrow"; pilota opzionale, spento per default | un agente pilota, con `blackboard_write` sotto `<agente>.strike` |
+| `tenant.v1` | Il file di consegna di un progetto | una persona; lo legge `emberdoor-delivery` |
+| `environment.v1` | Un ambiente dentro `tenant.v1` | una persona; lo legge `emberdoor-delivery` |
 
 ---
 
@@ -625,6 +627,48 @@ La traccia di un passaggio "Scan wide, strike narrow" (`plugins/emberdoor-core/r
 }
 ```
 
+## `tenant.v1`
+
+Il file di consegna di un progetto, `.emberdoor/delivery.json`. Lo scrive una persona e lo legge `emberdoor delivery check`;
+nessun agente lo produce, quindi non ha `producedBy`. Obbligatori: `schema`, `tenant`, `components`, `environments`. `credentials` contiene nomi
+di variabili, mai valori. Le regole tra campi (al massimo un ambiente di produzione, nessun id o ordine ripetuto, un motivo per ogni
+esclusione) stanno in `plugins/emberdoor-delivery/lib/tenant.mjs`, perché il validatore non implementa parole chiave condizionali.
+
+Dove un elenco di valori può crescere (un fornitore, un formato dei risultati, un tipo di artefatto, un tipo di approvazione, un modo per
+tornare indietro), il contratto accetta qualsiasi nome e il controllo dice quali conosce. Un campo che il contratto non ha va in `extra`: nulla
+lo legge, vi si cercano comunque le credenziali, e il controllo ne elenca le chiavi. `notUsed` dice di quali ruoli il progetto fa a meno, e perché.
+
+```json
+{
+  "schema": "tenant.v1",
+  "tenant": "orders",
+  "components": [{ "id": "api", "path": "backend", "stack": "maven" }],
+  "environments": [
+    { "schema": "environment.v1", "id": "development", "role": "development", "order": 1 }
+  ]
+}
+```
+
+## `environment.v1`
+
+Un ambiente dentro `tenant.v1`. Obbligatori: `schema`, `id`, `role`, `order`. Un comando è un elenco di argomenti, mai una riga
+per una shell. `label` è il nome che gli dà il progetto.
+`approvers` contiene id di account, mai nomi. Ciò che serve in più a un ruolo (un ambiente di accettazione richiede `forgeEnvironment`, `commands` e un modo per fare le prove)
+viene segnalato da `emberdoor delivery check`, e non rifiutato qui.
+
+```json
+{
+  "schema": "environment.v1",
+  "id": "production",
+  "role": "production",
+  "order": 3,
+  "forgeEnvironment": "production",
+  "commands": { "deploy": ["node", "deploy/deploy.mjs"], "observe": ["node", "deploy/observe.mjs"] },
+  "approval": "platform",
+  "credentials": ["PROD_DEPLOY_ROLE"]
+}
+```
+
 ## Aggiungere un contratto
 
 1. Aggiungi `<sostantivo>.v<major>.schema.json` a `plugins/emberdoor-core/schemas/`, JSON Schema
@@ -649,6 +693,7 @@ tutti gli schemi della directory; `handoff.v1` resta valido accanto a `handoff.v
 | `compliance-check.v1` | `schemas/compliance-check.v1.schema.json` | `schema`, `producedBy`, `controlId`, `jurisdiction`, `instrument`, `requirement`, `status`, `rationale`, `assessedOn`, `disclaimer` | 13 |
 | `debug.v1` | `schemas/debug.v1.schema.json` | `schema`, `producedBy`, `symptom`, `reproduction`, `hypotheses`, `status` | 10 |
 | `design.v1` | `schemas/design.v1.schema.json` | `schema`, `producedBy`, `intent`, `why`, `size`, `goals`, `approaches` | 15 |
+| `environment.v1` | `schemas/environment.v1.schema.json` | `schema`, `id`, `role`, `order` | 17 |
 | `estimate.v1` | `schemas/estimate.v1.schema.json` | `schema`, `producedBy`, `scope`, `items`, `assumptions` | 9 |
 | `fact.v1` | `schemas/fact.v1.schema.json` | `schema`, `producedBy`, `id`, `type`, `scope`, `title`, `body`, `confidence`, `source`, `created` | 14 |
 | `finding.v1` | `schemas/finding.v1.schema.json` | `schema`, `producedBy`, `id`, `severity`, `title`, `summary`, `failureScenario`, `confidence` | 15 |
@@ -662,6 +707,7 @@ tutti gli schemi della directory; `handoff.v1` resta valido accanto a `handoff.v
 | `review.v2` | `schemas/review.v2.schema.json` | `schema`, `producedBy`, `author`, `target`, `base`, `head`, `dimension`, `mergeVerdict`, `findings`, `declinedToJudge`, `summary` | 12 |
 | `risk.v1` | `schemas/risk.v1.schema.json` | `schema`, `producedBy`, `id`, `title`, `category`, `probability`, `impactEur`, `mitigation`, `owner`, `status` | 14 |
 | `strike.v1` | `schemas/strike.v1.schema.json` | `schema`, `producedBy`, `mode`, `class`, `why` | 13 |
+| `tenant.v1` | `schemas/tenant.v1.schema.json` | `schema`, `tenant`, `components`, `environments` | 14 |
 | `tracker-item.v1` | `schemas/tracker-item.v1.schema.json` | `schema`, `producedBy`, `provider`, `sourceId`, `title`, `type`, `state`, `nativeState` | 21 |
 <!-- /gen:index -->
 
@@ -771,6 +817,30 @@ proprietà aggiuntive rifiutate.
 | `openQuestions` | `array<string>` | no | — |
 | `approval` | `object` | no | — |
 | `draft` | `boolean` | no | — |
+
+### `environment.v1` campi
+
+proprietà aggiuntive rifiutate.
+
+| Campo | Tipo | Obbligatorio | Vincoli |
+|---|---|---|---|
+| `schema` | `const "environment.v1"` | sì | — |
+| `id` | `string` | sì | pattern `^[a-z0-9][a-z0-9-]{0,62}$` |
+| `label` | `string` | no | pattern `^[^\u0000-\u001f\u007f]+$`; length 1–60 |
+| `role` | `string` | sì | `development` \| `acceptance` \| `production` \| `other` |
+| `order` | `integer` | sì | 1–99 |
+| `components` | `array<string>` | no | items 1–50 |
+| `url` | `string` | no | pattern `^https?://[A-Za-z0-9.-]+(:[0-9]{1,5})?(/[A-Za-z0-9._~/-]*)?$`; length 0–300 |
+| `forgeEnvironment` | `string` | no | pattern `^(?!\.{1,2}$)[^\u0000-\u001f\u007f]+$`; length 1–255 |
+| `commands` | `object` | no | — |
+| `timeoutMinutes` | `integer` | no | 1–1440 |
+| `observationMinutes` | `integer` | no | 0–10080 |
+| `functional` | `object` | no | — |
+| `credentials` | `array<string>` | no | items 0–30 |
+| `approval` | `string` | no | pattern `^[a-z0-9][a-z0-9-]{0,62}$` |
+| `approvers` | `array<object>` | no | items 1–20 |
+| `rollback` | `object` | no | — |
+| `extra` | `object` | no | — |
 
 ### `estimate.v1` campi
 
@@ -1007,6 +1077,27 @@ proprietà aggiuntive rifiutate.
 | `rejected` | `array<object>` | no | items 0–6 |
 | `invertChecks` | `array<object>` | no | items 0–5 |
 | `reScans` | `integer` | no | 0–1 |
+
+### `tenant.v1` campi
+
+proprietà aggiuntive rifiutate.
+
+| Campo | Tipo | Obbligatorio | Vincoli |
+|---|---|---|---|
+| `schema` | `const "tenant.v1"` | sì | — |
+| `tenant` | `string` | sì | pattern `^[a-z0-9][a-z0-9-]{0,62}$` |
+| `tracker` | `object` | no | — |
+| `chat` | `array<object>` | no | items 0–10 |
+| `forge` | `object` | no | — |
+| `ci` | `object` | no | — |
+| `components` | `array<object>` | sì | items 1–50 |
+| `endToEnd` | `object` | no | — |
+| `environments` | `array<$ref environment.v1>` | sì | items 0–50 |
+| `notUsed` | `array<object>` | no | items 0–3 |
+| `limits` | `object` | no | — |
+| `tasks` | `object` | no | — |
+| `stateLabels` | `array<object>` | no | items 0–60 |
+| `extra` | `object` | no | — |
 
 ### `tracker-item.v1` campi
 

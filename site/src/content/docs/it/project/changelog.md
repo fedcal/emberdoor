@@ -68,6 +68,16 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
 - A how-to page, "Give a site a direction before the code", in English and Italian.
 - A tutorial for people who are not designers, "From 'I want a site' to a checked page", in English and
   Italian. A test runs its example files and compares each output it prints.
+- **`emberdoor-delivery`**, an incubating plugin, off by default. `emberdoor delivery check` reads
+  `.emberdoor/delivery.json` and says which parts of the way to production are configured, what is missing, what the
+  user's platform does not enforce and what costs money. `--online` asks GitHub, with the user's own read-only token,
+  whether an environment has a rule that holds a job until a person approves. It exits 0 when the file is complete,
+  1 when there is something to fix and 2 when something could not be measured; 2 is never a pass. It tries nothing and
+  writes nothing. Every sentence of `--json` has a code, so that a program can show it in another language. The delivery
+  cycle itself is not available.
+- Two contracts, `tenant.v1` and `environment.v1`: the delivery file of a project and its environments.
+- A write to `.emberdoor/delivery.json`, by a file tool or by a shell command that names it, is always asked. A project's
+  own `protectedPaths` cannot leave it out, and an override for `protected-path` does not cover it.
 - `scripts/run-box-tests.mjs` runs the tests that prove an exit box of the roadmap. It says that the box
   holds only when the runner's own summary shows that every named file ran to its end and passed. It exits 2 when
   no test ran, one was skipped or expected to fail, a suite failed, or a file stopped early, where Node's own runner
@@ -93,6 +103,42 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
 - **`github-setup` and `github-operator` no longer start every ruleset in `evaluate` mode**, which GitHub
   offers only with GitHub Enterprise. Elsewhere a new ruleset starts `disabled`, the open pull requests
   it would stop are listed, then it is set `active`; an existing ruleset keeps its enforcement (#387).
+- `emberdoor profile` and `scripts/install.mjs` wrote plugin ids ending in `@emberdoor` also on a computer
+  where the marketplace is still registered under the former marketplace name, where Claude Code does not find
+  them. There they now write each id under both names, so a shared project works on updated and on new
+  computers, and say so. The price: Claude Code registers the second marketplace on the updated computer
+  too, and a computer without the former name logs a failed install of it at every session. If another
+  marketplace has the name `emberdoor` there, they write the former name only. On all other computers they
+  write `emberdoor` only. When the name cannot be established they write nothing and exit 2 (#379).
+
+  **What to run on such a computer:** `emberdoor profile <id>` again, which adds the ids that work and keeps
+  the ones that are there. Then, for each plugin of the profile that is not installed yet:
+
+  ```bash
+  claude plugin install <name>@foundry --scope project
+  ```
+
+- A plugin that a project switched off, under either name, is no longer turned on by `emberdoor profile` or
+  the installer. The output names it. What one person switched off in `.claude/settings.local.json` changes
+  nothing for the others: the output says what stays off for that person only, and which line keeps it off
+  under both names (#388).
+- `emberdoor profile` and the installer name each plugin that a person has off in their user settings and that
+  the project turns on for them, and give the lines that keep it off there, for their own
+  `.claude/settings.local.json`. They write neither file. User settings that cannot be read are named (#389).
+- The installer brings ids of a former plugin name up to date and leaves the marketplace after the `@` as it
+  is. An entry of the project for our marketplace is no longer overwritten, and only its address and `ref`
+  are copied from Claude Code's registry. `emberdoor uninstall` removes only the marketplace names the
+  installer added, and finds an id that Claude Code renamed after the install.
+- **The installer no longer replaces a file it cannot read.** With a JSON mistake in `.claude/settings.json`,
+  `.mcp.json` or the project's `config.json` it stops before the first write, names the file and exits 2; in
+  marketplace mode also for `.claude/settings.local.json`. `emberdoor profile` stops for `config.json` and
+  `settings.local.json` too, with exit 1 (#381).
+- The `emberdoor-init` skill no longer writes plugin ids by hand: they come from `emberdoor profile`.
+- `emberdoor repair` and `emberdoor uninstall` work on a project set up in local mode also when they run from
+  a plugin installed from the marketplace; they refused every recorded file. They use only the plugins of
+  the same marketplace and version, and say so when one is not installed (#384).
+- `emberdoor packs list` says why there is no pack, and which plugin to enable or install. It printed
+  nothing (#385).
 
 ## [0.3.5] — 2026-12-24
 

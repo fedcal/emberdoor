@@ -39,7 +39,7 @@ claude plugin update emberdoor-dev@emberdoor     # one command per installed plu
 ```
 
 Claude Code installs a new copy **only when the `version` in that plugin's `plugin.json` changed**.
-Emberdoor bumps all fourteen plugins to the release number on every release, so every installed
+Emberdoor bumps all fifteen plugins to the release number on every release, so every installed
 plugin has a new version after each release. If you run the command and get
 `... is already at the latest version`, you already have it.
 
@@ -90,7 +90,7 @@ relative-path sources, so those tags live in `fedcal/emberdoor`, beside the rele
 | Tag | Meaning |
 |---|---|
 | `vX.Y.Z` | The release of the whole repository. The identity of a release; never moved. |
-| `emberdoor-core--vX.Y.Z` (and one per plugin, fourteen in all) | The same commit, named so a dependency range can find it. |
+| `emberdoor-core--vX.Y.Z` (and one per plugin, fifteen in all) | The same commit, named so a dependency range can find it. |
 
 What the documentation says happens, and why the tags matter:
 
