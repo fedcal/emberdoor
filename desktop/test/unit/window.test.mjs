@@ -199,10 +199,17 @@ describe('the window and its commands', () => {
     assert.deepEqual(did, [['minimum', 911, 485], ['bounds', SMALL]]);
   });
 
-  test('it opens large or in full screen again', () => {
-    const { control, window } = setup({ saved: { maximized: true, fullScreen: true } });
+  test('it opens large or in full screen again, also when the system says that it moved before it is shown', () => {
+    const { control, window, handlers, memory } = setup({ saved: { maximized: true, fullScreen: true } });
     control.attach(window);
+    handlers.move();
+    handlers.resize();
+    assert.equal(memory().maximized, true);
     control.restore();
     assert.deepEqual([window.large, window.full], [true, true]);
+    window.full = false;
+    window.large = false;
+    handlers.unmaximize();
+    assert.equal(memory().maximized, false, 'what a person does is kept');
   });
 });

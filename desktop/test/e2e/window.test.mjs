@@ -86,7 +86,9 @@ describe('the window', { skip: WINDOWS }, () => {
     assert.ok(bounds.x >= area.x && bounds.y >= area.y && bounds.x + bounds.width <= area.x + area.width && bounds.y + bounds.height <= area.y + area.height);
   });
 
-  test('the keys, the wheel and a pinch change the zoom by the same steps', async () => {
+  test('the keys, the wheel and a pinch change the zoom by the same steps', async (t) => {
+    // A key left down by a test that failed would change what Tab does in the next ones.
+    t.after(() => s.page.keyboard.up('Control'));
     const width = () => s.script('innerWidth');
     const usual = await width();
     await type(s, 'Plus');

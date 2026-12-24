@@ -50,6 +50,19 @@ async function useEnglish(page) {
 }
 
 /**
+ * The real checks, which wait before their first line until the function that this returns is called: a test that
+ * needs them to go on cannot trust their speed, because they take a tenth of a second here and seconds there.
+ */
+async function holdChecks(installed) {
+  const [program, held] = ['foundry.mjs', 'held'].map((name) => path.join(installed, 'bin', name));
+  const [first, ...rest] = (await readFile(program, 'utf8')).split('\n');
+  const wait = "{ const { existsSync } = await import('node:fs'); while (existsSync(new URL('held', import.meta.url))) await new Promise((go) => { setTimeout(go, 20); }); }";
+  await writeFile(held, '');
+  if (rest[0] !== wait) await writeFile(program, [first, wait, ...rest].join('\n'));
+  return () => rm(held, { force: true });
+}
+
+/**
  * Closes the app and says how long it took, or null when it had to be stopped: this one process,
  * nothing else. The limit is wide because on a busy computer a healthy app took over 5 seconds.
  */
@@ -71,21 +84,23 @@ async function stopApp(app, child) {
  * that was stopped, to start it a second time. No window is shown (test/quiet) unless `shown` asks for it: a
  * real window takes the keyboard from who is using the computer. `usualData` leaves the app to choose its folder for
  * data: where the system has a place for it, which is in the temporary home too, and on Windows cannot be moved.
+ * `surroundings` are variables to add, or to take away with undefined.
  */
-export async function launch({ claude = true, code = APP, foundry = '99.0.0', again = null, shown = false, usualData = false } = {}) {
+export async function launch({ claude = true, code = APP, foundry = '99.0.0', again = null, shown = false, usualData = false, surroundings = {} } = {}) {
   const home = again ?? await realpath(await mkdtemp(path.join(os.tmpdir(), 'foundry-desktop-e2e-')));
   const [bin, project, data] = ['bin', 'payments', 'data'].map((name) => path.join(home, name));
   for (const directory of [bin, project, data]) await mkdir(directory, { recursive: true });
+  const installed = path.join(home, '.claude', 'plugins', 'cache', 'foundry', 'foundry-core', '0.0.1');
   if (claude && !again) {
-    const installed = path.join(home, '.claude', 'plugins', 'cache', 'foundry', 'foundry-core', '0.0.1');
     await cp(PLUGIN, installed, { recursive: true, filter: (file) => path.basename(file) !== 'test' });
     await writeClaude(bin, home, installed, foundry);
   }
   const { HOME, USERPROFILE, CLAUDE_CONFIG_DIR, ELECTRON_RUN_AS_NODE, SHELL, PATH, Path, ...rest } = process.env;
   const place = { HOME: home, USERPROFILE: home, CFFIXED_USER_HOME: home, XDG_CONFIG_HOME: path.join(home, '.config'), ...(usualData ? {} : { FOUNDRY_DESKTOP_DATA: data }) };
-  const env = { ...rest, GITHUB_TOKEN: PLANTED, ANTHROPIC_API_KEY: PLANTED, FOUNDRY_PLANTED: PLANTED, SSLKEYLOGFILE: path.join(home, 'keys.txt'), ...place, PATH: claude ? [bin, path.dirname(process.execPath)].join(path.delimiter) : bin };
+  const env = { ...rest, GITHUB_TOKEN: PLANTED, ANTHROPIC_API_KEY: PLANTED, FOUNDRY_PLANTED: PLANTED, SSLKEYLOGFILE: path.join(home, 'keys.txt'), ...place, PATH: claude ? [bin, path.dirname(process.execPath)].join(path.delimiter) : bin, ...surroundings };
+  // Without its name a computer with Wayland would show the window there, whatever DISPLAY says.
   // The mock keychain keeps macOS from asking about a keychain that a temporary home does not have.
-  const app = await _electron.launch({ executablePath: shown ? usualEngine() : await quietEngine(), args: [...(shown ? [] : ['-r', QUIET]), code, '--use-mock-keychain', '--lang=en-US'], env });
+  const app = await _electron.launch({ executablePath: shown ? usualEngine() : await quietEngine(), args: [...(shown ? [] : ['-r', QUIET]), code, '--use-mock-keychain', '--lang=en-US', ...(process.platform === 'linux' ? ['--ozone-platform=x11'] : [])], env });
   const child = app.process();
   // No test may open anything on the computer it runs on: `opened()` says what would have been.
   await app.evaluate(({ shell }) => { globalThis.opened = []; shell.openExternal = async (url) => { globalThis.opened.push(url); }; });
@@ -107,6 +122,7 @@ export async function launch({ claude = true, code = APP, foundry = '99.0.0', ag
     }, response),
     asked: () => app.evaluate(() => globalThis.asked ?? null),
     chooseFolder: (folder) => app.evaluate(({ dialog }, f) => { dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [f] }); }, folder),
+    holdChecks: () => holdChecks(installed),
     given: () => readFile(path.join(home, 'given.txt'), 'utf8'),
     questions: async () => (await readFile(path.join(home, 'asked.txt'), 'utf8').catch(() => '')).trim().split('\n').filter(Boolean),
     stop: () => stopApp(app, child),
