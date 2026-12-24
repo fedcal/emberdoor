@@ -323,13 +323,26 @@ function spellings(word) {
   return [...new Set([toPosix(word), word.replace(/\\(.)/g, '$1')])].map(withSubst);
 }
 
+/** `${NAME` up to its operator: `:-`, `=`, `%`, `/` and the others, also of zsh. The text after it can be the name. */
+const EXPANSION = /\$\{(?:\([^()\s]{0,64}\))?[!#^=~+]{0,2}(?:\w{0,256}|[@*?$-])(?:\[[^\][\s]{0,64}\])?(?:::=|:?[-=?+]|:?[#%|*^]{1,2}|\/[/#%]?|:)?/g;
+/** The same after an inner expansion: `${${NAME}:-`. */
+const AFTER_INNER = /\}(?:::=|:?[-=?+#%])/g;
+/** The text with what stands inside `${…}` as words of their own. A caller reads it beside the typed text, never instead of it. */
+export const openedExpansions = (text) => (text.includes('${') ? text.replace(EXPANSION, ' ').replace(AFTER_INNER, ' ').replace(/[{}]/g, ' ') : text);
+
 /**
  * Does free text (an interpreter's argument, the whole command) name the switchboard? Split into
  * path-like tokens; only those spelling `.f…` or `emberdoor` are judged, so code such as `/.*\/`
  * is not mistaken for a glob of `.emberdoor`.
  */
 export function namesSwitchboard(text) {
-  for (const raw of String(text).split(/[\s'"`,;()=+<>|&:]+/)) {
+  const typed = String(text);
+  const opened = openedExpansions(typed);
+  return hasSwitchboardPath(typed) || (opened !== typed && hasSwitchboardPath(opened));
+}
+
+function hasSwitchboardPath(text) {
+  for (const raw of text.split(/[\s'"`,;()=+<>|&:]+/)) {
     if (!raw || !DIR_HINT.test(raw)) continue;
     if (spellings(raw).some((t) => isSwitchboardPath(path.posix.normalize(t)))) return true;
   }

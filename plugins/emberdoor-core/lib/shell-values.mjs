@@ -6,7 +6,8 @@
  * a name count, wherever they are given: a loop or a function can run in another order than it is
  * written. Read as values: `X=v`, also after `export`, `local`, `readonly` and their kin, `X+=v`,
  * `X=(a b)`, the words of `for X in a b`, and `$X = v` in PowerShell. A value that comes from a command
- * is not known, and the word stays as it is typed.
+ * is not known, and the word stays as it is typed. The text inside `${X:-v}`, `${X:=v}` and `${X:+v}` is
+ * one more value; `${X:=v}` also gives it to the name.
  *
  * A caller adds what it learns here to what it reads as typed, so this can only find more. At most
  * MAX_VALUES values per name and MAX_FILLED names per word; linear in the command's length.
@@ -17,18 +18,43 @@ const NAME = /^\$?([A-Za-z_]\w*)$/;
 const REFERENCE = /\$(?:\{([A-Za-z_]\w*)(?:\[[^\]]*\])?\}|([A-Za-z_]\w*))/g;
 /** A command's output or a list: not one known text. `￾` is the tokenizer's mark for `$(`. */
 const NOT_KNOWN = /[`{￾]|\$[({]?$/;
+/** `${X:-v}`: the text the shell can put there. `v` may hold a plain `$Y` or `${Y}`. */
+const DEFAULT = /\$\{(?:\w+|[@*#?$!-])(?:\[[^\][\s]{0,64}\])?:?[-=+]((?:[^{}]|\$\{\w+\})*)\}/g;
+const GIVEN = /\$\{([A-Za-z_]\w*):?=([^{}]*)\}/g;
 const MAX_VALUES = 8;
 const MAX_FILLED = 16;
 const MAX_ROUNDS = 6;
 const MAX_CHARS = 1024;
 
 const references = (text) => [...text.matchAll(REFERENCE)].map((m) => ({ at: m.index, end: m.index + m[0].length, name: m[1] ?? m[2] }));
+/** The word with the text inside its expansions in their place, null when there is none. */
+function withDefaults(word) {
+  if (!word.includes('${') || word.length > MAX_CHARS) return null;
+  let text = word;
+  for (let round = 0; round < MAX_ROUNDS; round += 1) {
+    const next = text.replace(DEFAULT, (_, value) => value);
+    if (next === text) break;
+    text = next;
+  }
+  return text === word ? null : text;
+}
 const put = (text, { at, end }, value) => text.slice(0, at) + value + text.slice(end);
+
+/** For a map of values, the same map with the texts of `${X:-v}` among them. Apart, so that they push no other value out. */
+const withDefaultsOf = new WeakMap();
 
 /** @returns {Map<string, string[]>} from the segments and `meta` of tokenize() */
 export function valuesOf(segments, meta) {
+  const values = collect(segments, meta, false);
+  withDefaultsOf.set(values, collect(segments, meta, true));
+  return values;
+}
+
+function collect(segments, meta, defaults) {
   const values = new Map();
   const add = (name, value) => {
+    const inside = defaults ? withDefaults(value) : null;
+    if (inside !== null) add(name, inside);
     if (value === '' || value.length > MAX_CHARS || NOT_KNOWN.test(value.replace(REFERENCE, ''))) return;
     const before = values.get(name) ?? [];
     const own = references(value).find((r) => r.name === name);
@@ -37,6 +63,7 @@ export function valuesOf(segments, meta) {
   };
   segments.forEach((ws, i) => {
     ws.forEach((word, k) => {
+      if (defaults && word.includes('=') && word.length <= MAX_CHARS) for (const g of word.matchAll(GIVEN)) add(g[1], g[2]);
       const m = word.length <= MAX_CHARS * 2 && ASSIGNED.exec(word);
       if (m && m[2]) for (const v of values.get(m[1]) ?? []) add(m[1], v + m[3]);
       else if (m) add(m[1], m[3]);
@@ -50,7 +77,12 @@ export function valuesOf(segments, meta) {
 }
 
 /** Both maps in one. */
-export const withValues = (a, b) => new Map([...new Set([...a.keys(), ...b.keys()])].map((k) => [k, [...new Set([...(a.get(k) ?? []), ...(b.get(k) ?? [])])].slice(-MAX_VALUES)]));
+const joined = (a, b) => new Map([...new Set([...a.keys(), ...b.keys()])].map((k) => [k, [...new Set([...(a.get(k) ?? []), ...(b.get(k) ?? [])])].slice(-MAX_VALUES)]));
+export function withValues(a, b) {
+  const values = joined(a, b);
+  withDefaultsOf.set(values, joined(withDefaultsOf.get(a) ?? a, withDefaultsOf.get(b) ?? b));
+  return values;
+}
 
 const filled = new WeakMap();
 
@@ -58,8 +90,16 @@ const filled = new WeakMap();
 export function filledIn(word, values) {
   if (!filled.has(values)) filled.set(values, new Map());
   const known = filled.get(values);
-  if (!known.has(word)) known.set(word, fillIn(word, values));
+  if (!known.has(word)) known.set(word, [...new Set([...fillIn(word, values), ...fromDefaults(word, withDefaultsOf.get(values) ?? values)])]);
   return known.get(word);
+}
+
+/** `${X:-v}` is `v`, or what `X` holds. */
+function fromDefaults(word, values) {
+  const inside = withDefaults(word);
+  if (inside === null) return fillIn(word, values);
+  const named = word.replace(DEFAULT, (all) => `${/^\$\{\w*/.exec(all)[0]}}`);
+  return [inside, ...fillIn(inside, values), ...fillIn(named, values)].filter(Boolean);
 }
 
 function fillIn(word, values) {

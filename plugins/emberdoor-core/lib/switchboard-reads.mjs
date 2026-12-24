@@ -26,7 +26,7 @@ import { scan } from './heredoc-data.mjs';
 import { readsByOptions } from './run-options.mjs';
 import { withoutComments, withoutPwshComments } from './shell-comments.mjs';
 import { isOtherProgram, nameStaysPut, otherLanguage } from './switchboard-carry.mjs';
-import { STATE_DIRS, SUBST, expandBraces, isSwitchboardPath, namesSwitchboard, toPosix, withSubst } from './switchboard-write.mjs';
+import { STATE_DIRS, SUBST, expandBraces, isSwitchboardPath, namesSwitchboard, openedExpansions, toPosix, withSubst } from './switchboard-write.mjs';
 
 /* ------------------------------------------------------------------ naming it */
 
@@ -68,7 +68,7 @@ export function mentionsSwitchboard(typed, cwd = '') {
     ...[...bare.matchAll(JOINED)].map((m) => bare.slice(m.index + 1, m.index + LONGEST_NAME)),
     ...[...bare.matchAll(/(?:^|[\s;|&()])\w+=([^\s;|&<>()]*[^\s;|&<>()*?\]}/])(?=[\s;|&<>()]|$)/g)].map((m) => `${m[1]}${SUBST}`), // the start of a longer name
   ]);
-  return comesBack(foldName(bare)) || inSomeFolder(bare) || [...forms].some((t) => namesSwitchboard(t)
+  return comesBack(foldName(bare)) || inSomeFolder(bare) || inSomeFolder(openedExpansions(bare)) || [...forms].some((t) => namesSwitchboard(t)
     || t.split(PIECES).some((w) => DOT_PATTERN.test(w) && !w.includes('$') && isSwitchboardPath(w)));
 }
 
