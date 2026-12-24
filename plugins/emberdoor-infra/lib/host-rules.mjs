@@ -65,12 +65,17 @@ const limitsOf = ({ port, only, except }) => [
 
 function letsSshIn(s, f, exported) {
   if (!s.installed) return kept(NO_SSH);
-  const rules = f.active ? f.rules : readAdded(exported.lines('ufw-added.txt') ?? []);
-  if (!rules) throw new NotMeasured('ufw-added.txt does not look like the output of ufw show added');
+  const rows = f.active ? f.rows : readAdded(exported.lines('ufw-added.txt') ?? []);
+  if (!rows) throw new NotMeasured('ufw-added.txt does not look like the output of ufw show added');
   // A firewall that is off closes everything else the moment it is turned on.
-  const answers = s.ports.map((port) => ({ port, ...portAnswer(rules, port, f.active ? f.incoming : 'deny') }));
+  const incoming = f.active ? f.incoming : 'deny';
+  const ask = (family) => s.ports.map((port) => ({ port, ...portAnswer(rows, Number(port), incoming, family) }));
+  // The verdict is about IPv4, the way a person comes back in. IPv6 is answered apart, and said.
+  const answers = ask('v4');
   const open = answers.find((a) => a.open);
-  if (open) return kept(`port ${open.port} is let in from anywhere`);
+  const six = ask('v6');
+  const over6 = six.some((a) => a.open) ? 'let in over IPv6 too' : six.some((a) => a.open === null) ? 'over IPv6 it is not known' : 'no rule lets it in over IPv6';
+  if (open) return kept(`port ${open.port} is let in from anywhere over IPv4; ${over6}`);
   const ports = s.ports.join(', ');
   if (answers.some((a) => a.open === null)) {
     throw new NotMeasured(answers.map(limitsOf).find(Boolean) ?? `a ufw rule could not be read, so it is not known whether SSH on port ${ports} is let in`);
@@ -95,9 +100,9 @@ function passwordLogin(s) {
   return yesNo(s, keywords, 'a password opens SSH') ?? kept(`passwords are refused, from ${s.from('passwordauthentication')}`);
 }
 
-function closedByDefault({ incoming, rules }) {
+function closedByDefault({ incoming, rows }) {
   if (!['deny', 'reject'].includes(incoming)) return finding(`incoming is ${incoming} by default`);
-  const { open, unread, limited } = openness(rules);
+  const { open, unread, limited } = openness(rows);
   const doubts = [
     ...(unread ? ['a ufw rule could not be read, so it may open every port'] : []),
     ...(limited.length ? [`rules limited ${limited.join(', and ')} open every port there, and it is not known how much that is`] : []),
