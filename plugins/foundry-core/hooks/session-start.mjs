@@ -32,7 +32,7 @@ if (books.length) {
 
 const pending = pendingCount(root);
 if (pending > 0) {
-  parts.push('', `## Correction candidates\n${pending} candidates pending review. Dispatch the \`memory-curator\` agent to judge them (\`foundry memory candidates\` lists them). Nothing here is memory yet: it becomes memory when the agent keeps it, or by itself when the same instruction is given in the number of sessions set by \`learning.correctionSessions\`.`);
+  parts.push('', `## Correction candidates\n${pending} candidates pending review. None of them is memory. Dispatch the \`memory-curator\` agent to sort them (\`foundry memory candidates\` lists them), show the user each one it returns in its own words, and send back only those that got their explicit yes. One that holds a secret or weakens a protection is never written: name it as dropped, without repeating the secret. Only a harmless preference (language, format, naming, tool) is written without a yes, by a hook, after the number of sessions set by \`learning.correctionSessions\`.`);
 }
 
 // This hook only speaks in an initialised project, where the scale matrix is the shipped one:

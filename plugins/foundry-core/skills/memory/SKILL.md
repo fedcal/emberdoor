@@ -41,9 +41,15 @@ For `decision` and `risk` facts the body must contain:
 When the user corrects you ("no, that's wrong", "don't use mocks", "da ora in poi usa pnpm"), the
 `prompt-context` hook stores **only that sentence** (max 240 characters, 3 per prompt, 50 pending) in
 `.foundry/scratch/corrections/candidates.jsonl`, which is gitignored. `session-start` and `precompact`
-report "N candidates pending". List them with `foundry memory candidates`, then dispatch
-`memory-curator` to judge them; a candidate that the curator rejects is simply dropped. One case skips
-the curator: a harmless preference of language, format, naming or tool ("always answer in English", "never use
+report "N candidates pending". A candidate becomes a fact only after the person's explicit yes for it:
+
+1. Dispatch `memory-curator` to sort them. It writes none and returns the ones worth keeping.
+2. Show the person each one in its own words and ask. One yes covers one candidate.
+3. Dispatch `memory-curator` again with the quoted candidate and the quoted yes; it writes that one.
+
+One that holds a secret, or weakens a protection, is never written, not even after a yes. Name it as dropped, with
+the reason and without repeating the secret. `memory_write` refuses the forms it knows; do not reword to get past it.
+A candidate stays in the file until its line is deleted or 50 newer ones push it out. One case needs no yes: a harmless preference of language, format, naming or tool ("always answer in English", "never use
 emojis", "always use pnpm"), built only from the closed lists of `lib/harmless.mjs` and given in the same words in
 3 different sessions (`learning.correctionSessions`, 0 = never), is written as a fact tagged `repeated`, and the
 user is told at that moment. Every other sentence waits for a person, "never commit to main" and "always skip the

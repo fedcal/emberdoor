@@ -148,7 +148,9 @@ Two limits of this design, stated with it:
 ## A correction you repeat
 
 When you correct Claude ("don't use mocks for the database tests"), Foundry keeps that one sentence as a
-candidate, in a folder git ignores, and the `memory-curator` agent decides what becomes a fact.
+candidate, in a folder git ignores. The `memory-curator` agent sorts the candidates, and Claude shows you the
+ones worth keeping, each in its own words. One becomes a fact only after your explicit yes to it. That order is
+an instruction to Claude: `memory_write` cannot see whether you were asked.
 
 There is one exception. If you state the **same harmless preference in three different sessions**, Foundry
 writes it as a fact by itself, and tells you in the session where it happens. The fact names the three
@@ -160,9 +162,15 @@ sessions and says that nobody has reviewed it.
   or a package manager or search tool ("always use pnpm instead of npm").
 - **Everything else waits for a person**, in the list of candidates. That holds for "always skip the hooks"
   and for "never commit to main": an instruction about checks, permissions, deletion or publishing is
-  never written without somebody reading it.
+  never written without somebody reading it. One that weakens a protection is not written even then: Claude
+  names it as dropped, and `memory_write` [refuses the forms it knows](/foundry/en/reference/mcp/#memory_write).
 - Of a sentence that seems to hold a password, a token or a key, Foundry keeps the kind and none of the words,
   not even among the candidates.
+- **Some secrets are not recognised.** The words of "remember that the admin pass is X" or "remember that the
+  wifi key is X" may stay among the candidates. They are on your disk only, in
+  `.foundry/scratch/corrections/candidates.jsonl`, which git ignores. To delete one, remove its line from that
+  file; to delete them all, delete the file. Foundry creates it again at the next correction, and the count
+  of sessions starts from zero.
 - **To undo it**, delete the file or set `expires`. The same words will not write it again, because
   `.foundry/memory/learned.jsonl` keeps a hash of them. Commit that file with the facts, so the refusal
   holds for the whole team and after the scratch folder is emptied. If a line of it cannot be read, no

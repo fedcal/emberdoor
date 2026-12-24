@@ -31,7 +31,7 @@ const text =
   'Preserve any commitment made to the user, including anything deferred to a stated time.\n' +
   'Then state, as the final line of the summary, which of those are not yet written to Foundry memory, ' +
   'so the next turn can hand them to the `memory-curator` agent, which alone persists facts with `memory_write`. ' +
-  `${pendingCount(root)} candidates pending review from user corrections (kept in scratch, not in memory). ` +
+  `${pendingCount(root)} candidates pending review from user corrections (kept in scratch, not in memory): one becomes a fact only after the user\'s explicit yes to it, shown in its own words. ` +
   'Facts survive compaction; the transcript does not.';
 
 // Plain text, synchronously, then exit: process.exit does not flush an async pipe.

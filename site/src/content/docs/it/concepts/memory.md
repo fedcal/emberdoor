@@ -150,7 +150,9 @@ Due limiti di questa soluzione, detti insieme a essa:
 ## Una correzione che ripeti
 
 Quando correggi Claude ("non usare i mock per i test del database"), Foundry conserva quella sola frase
-come candidata, in una cartella che git ignora, e l'agente `memory-curator` decide che cosa diventa un fatto.
+come candidata, in una cartella che git ignora. L'agente `memory-curator` smista le candidate, e Claude ti mostra
+quelle che vale la pena tenere, ognuna con le sue parole. Una diventa un fatto solo dopo il tuo sì esplicito a
+quella frase. Quest'ordine è un'istruzione data a Claude: `memory_write` non può vedere se ti è stato chiesto.
 
 C'è un'eccezione. Se esprimi la **stessa preferenza innocua in tre sessioni diverse**, Foundry la scrive da
 solo come fatto e te lo dice nella sessione in cui succede. Il fatto nomina le tre sessioni e dichiara che
@@ -162,9 +164,15 @@ nessuno lo ha revisionato.
   per i nomi dei file"), un gestore di pacchetti o uno strumento di ricerca ("usa sempre pnpm invece di npm").
 - **Tutto il resto aspetta una persona**, nell'elenco dei candidati. Vale per "salta sempre gli hook" e per
   "non committare mai su main": un'istruzione su controlli, permessi, cancellazioni o pubblicazioni non viene
-  mai scritta senza che qualcuno la legga.
+  mai scritta senza che qualcuno la legga. Una che indebolisce una protezione non viene scritta nemmeno allora:
+  Claude dice che l'ha scartata, e `memory_write` [rifiuta le forme che conosce](/foundry/it/reference/mcp/#memory_write).
 - Di una frase che sembra contenere una password, un token o una chiave, Foundry conserva il tipo e nessuna
   parola, nemmeno tra i candidati.
+- **Alcuni segreti non vengono riconosciuti.** Le parole di "ricordati che la pass di admin è X" o "ricordati che
+  la chiave del wifi è X" possono restare tra i candidati. Stanno solo sul tuo disco, in
+  `.foundry/scratch/corrections/candidates.jsonl`, che git ignora. Per cancellarne uno, togli la sua riga da quel
+  file; per cancellarli tutti, cancella il file. Foundry lo ricrea alla correzione successiva, e il conteggio
+  delle sessioni riparte da zero.
 - **Per annullarla**, cancella il file o imposta `expires`. Le stesse parole non la scriveranno di nuovo,
   perché `.foundry/memory/learned.jsonl` ne conserva un hash. Committa quel file insieme ai fatti: così il
   rifiuto vale per tutto il gruppo e anche dopo che la cartella scratch è stata svuotata. Se una sua riga non si

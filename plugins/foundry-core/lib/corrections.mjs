@@ -8,7 +8,7 @@
  * before a sentence is judged or stored; of a sentence that still looks like it carries a credential
  * (`secretKind`) only the kind is kept, "password" or "API key", and none of its words. The ids of the
  * sessions that said it are kept with it. Nothing here writes a fact: the `memory-curator` agent turns a
- * candidate into one, through `memory_write`, and lib/learning.mjs does so for a harmless preference
+ * candidate into one after the person's yes, through `memory_write`, and lib/learning.mjs does so for a harmless preference
  * repeated in enough distinct sessions (D72).
  *
  * MATCHING RULES (English and Italian). A sentence counts only if it is a statement (not a question),
@@ -81,7 +81,7 @@ const NAMED_SECRETS = [
   ['PIN', '(?<=\\b(?:the|a|my|your|our|with|as|il|un|mio|tuo|con|come)\\s)pin|pin(?=\\s+(?:(?:is|code|è)\\s+)?\\d{3,})'],
   ['API key', '(?:api|access|private|secret|license)[ _-]?keys?|chiav[ei]\\s+(?:api|privat[ae]|segret[ae]|di accesso)'],
   ['token', '(?<!\\b(?:design|css|colou?r|spacing)\\s)tokens?(?!\\s+(?:budgets?|counts?|limits?|usage|costs?)\\b)'],
-  ['credential', 'secrets?|credentials?|segret[oi]|credenzial[ei]|(?<!\\b(?:status|error|exit|http|response)\\s)(?:key|code|codice|chiave)(?=\\s+\\S*\\d{3})'],
+  ['credential', 'secrets?|credentials?|segret[oi]|credenzial[ei]|(?<!\\b(?:status|error|exit|http|response)\\s)(?:key|code|codice|chiave)(?!\\s+v?\\d+\\.\\d+\\.\\d)(?=\\s+\\S*\\d{3})'],
 ].map(([kind, names]) => [kind, names, new RegExp(`\\b(?:${names})(?!\\w)`, 'iu')]);
 // After its name, a word of this list says that no value follows: "never print the password in the logs".
 const NO_VALUE = `(?:in|into|for|from|on|onto|at|of|and|or|nor|when|where|while|that|which|who|if|unless|by|anywhere|ever|again|here|there|directly|to\\s+(?:the|a|any|anyone|git|disk)
