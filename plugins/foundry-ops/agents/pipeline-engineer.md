@@ -128,7 +128,7 @@ concurrency:
 
 Cancelling a deploy mid-apply is how you get a half-migrated database or a Terraform state lock
 that outlives the run. The rule is absolute: `cancel-in-progress: true` on validation,
-`false` on anything that mutates a real system.
+`false` with `queue: max` on anything that mutates a real system.
 
 `queue: max` keeps waiting runs, with limits to state to the caller: 100 pending per group (the
 additional ones are cancelled), ordering not guaranteed, a person can still cancel by hand, an

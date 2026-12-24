@@ -148,7 +148,8 @@ permissions:
 | Job does | Needs |
 |---|---|
 | Checkout, build, test | `contents: read` |
-| Upload SARIF to code scanning | `security-events: write` |
+| Upload SARIF to code scanning | `security-events: write`, plus `actions: read` in a private repository |
+| Attach an attestation next to a container image (`push-to-registry`) | `packages: write` |
 | Comment on a PR | `pull-requests: write` |
 | Push a container image to GHCR | `packages: write` |
 | Mint an OIDC token | `id-token: write` |
@@ -314,11 +315,28 @@ compliance obligation requires provenance, `unavailable` does not meet it.
 **Approval.** A workflow that names an environment which does not exist creates it, with no
 protection rules. Writing `environment: production` therefore asks for no approval by itself. The
 `gate` job of `reusable-deploy.yml` reads the rules; with no required reviewer, only the
-environments in `UNATTENDED_ENVIRONMENTS` deploy on their own, and the others are started by a
-person with "Run workflow". That start is not a review: the same person may have written the
-change, and the workflow cannot tell a person's click from a script using that person's token.
-Anyone who can edit the workflow can remove the gate. On a private repository on Free there are
-also no environment secrets; keep the cloud role narrow.
+environments in `UNATTENDED_ENVIRONMENTS` deploy on their own. For the others a person opens
+Actions > `deploy` > "Run workflow", and types the digest in `confirm-digest`, which must equal
+the digest being deployed. That input exists only on the manual start of `deploy.yml`, so a call
+from another workflow is refused, including a release that was itself started by hand
+([inputs context](https://docs.github.com/en/actions/reference/workflows-and-actions/contexts#inputs-context)).
+That start is not a review: the same person may have written the change, and the workflow cannot
+tell a person's click from a script using that person's token. Anyone who can edit the workflow
+can remove the gate. On a private repository on Free there are also no environment secrets; keep
+the cloud role narrow.
+
+**Who can switch verification off.** `ATTESTATIONS` is a repository variable: a collaborator with
+write access can create or change it through the API
+([variables](https://docs.github.com/en/rest/actions/variables)), an organisation variable of the
+same name applies too, and nothing of this shows in git. On a private repository `unavailable`
+lets any digest typed into a manual start be deployed as NOT PROVEN. Where that matters, replace
+`vars.ATTESTATIONS` with a literal in the workflow file, so the change is reviewed.
+
+**What a verification covers.** The templates require the signer to be
+`.github/workflows/release.yml` of the same repository, at any ref: an image attested by that
+file on a feature branch passes. Add `--source-ref` if only one ref may ship
+([manual](https://cli.github.com/manual/gh_attestation_verify)). The one-line commands elsewhere
+in this plugin check the repository only.
 
 One case the `gate` job cannot see: GitHub documents that when a public repository is made private
 on Free, its protection rules are ignored. Whether the API still lists them then was not checked.

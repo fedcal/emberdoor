@@ -19,6 +19,7 @@ permissions:
 # Release: NEVER cancel in flight. A cancelled publish leaves a partial manifest.
 # `queue: max` keeps a second run for the same ref waiting instead of letting a third replace
 # it. Its limits (100 waiting, no guaranteed order) are in references/pinning-and-oidc.md.
+# Not documented for GitHub Enterprise Server: if it rejects the key, remove the line.
 concurrency:
   group: release-${{ github.ref }}
   cancel-in-progress: false
@@ -121,7 +122,10 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    # Uploading SARIF: security-events: write, and actions: read in a private repository.
+    # https://docs.github.com/en/code-security/code-scanning/integrating-with-code-scanning/uploading-a-sarif-file-to-github
     permissions:
+      actions: read
       contents: read
       packages: read
       security-events: write
@@ -160,9 +164,12 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    # `push-to-registry` writes the attestation next to the image: GitHub's container image
+    # example grants packages: write.
+    # https://docs.github.com/en/actions/how-tos/secure-your-work/use-artifact-attestations/use-artifact-attestations
     permissions:
       contents: read
-      packages: read
+      packages: write
       id-token: write
       attestations: write
     steps:
@@ -220,9 +227,9 @@ jobs:
           set -euo pipefail
           case "$PROVENANCE" in
             attested)
-              gh attestation verify "$REF" --repo "$GITHUB_REPOSITORY"
+              gh attestation verify "$REF" --repo "$GITHUB_REPOSITORY" --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release.yml"
               # The SBOM is a separate attestation with its own predicate type.
-              gh attestation verify "$REF" --repo "$GITHUB_REPOSITORY" --predicate-type https://cyclonedx.org/bom
+              gh attestation verify "$REF" --repo "$GITHUB_REPOSITORY" --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release.yml" --predicate-type https://cyclonedx.org/bom
               echo "Provenance and SBOM verified for $DIGEST." >> "$GITHUB_STEP_SUMMARY" ;;
             not-proven)
               echo "::warning::provenance NOT PROVEN: this repository declares that attestations are unavailable"
@@ -248,4 +255,4 @@ jobs:
       environment: staging
       image: ${{ needs.build.outputs.image }}
       digest: ${{ needs.build.outputs.digest }}
-    secrets: inherit           # replace with named secrets when caller and callee diverge
+    # No `secrets:`: deploy.yml uses only GITHUB_TOKEN and OIDC. Name any secret it comes to need.

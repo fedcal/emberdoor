@@ -106,8 +106,8 @@ Questo plugin non registra hook.
 ## Template di deployment: cosa dipende dal tuo piano GitHub
 
 I workflow copiati da `scaffold-pipeline` si comportano in modo diverso secondo il piano. Letto il
-2026-12-24 nella documentazione GitHub e verificato con test sui template, non con un'esecuzione su
-GitHub.
+2026-12-24 nella documentazione GitHub e verificato con test sui template. **Non sono mai stati
+eseguiti su GitHub.**
 
 - **Deployment in attesa.** I gruppi di deploy e pubblicazione impostano `queue: max`, quindi
   un'esecuzione più recente non sostituisce quella in attesa. Possono attendere fino a 100
@@ -121,13 +121,20 @@ GitHub.
   ([fonte](https://docs.github.com/en/actions/how-tos/secure-your-work/use-artifact-attestations/use-artifact-attestations)).
   In quei repository imposta la variabile `ATTESTATIONS` a `enterprise-cloud` o `unavailable`; se
   manca, l'esecuzione si ferma. Con `unavailable` la pipeline compila, scansiona e distribuisce, e
-  dichiara la provenienza **NOT PROVEN** (non dimostrata).
+  dichiara la provenienza **NOT PROVEN** (non dimostrata). Chiunque abbia accesso in scrittura può
+  cambiare quella variabile tramite API, vale anche una variabile di organizzazione con lo stesso
+  nome, e git non registra né l'una né l'altra.
 - **Approvazione.** Con i piani Free, Pro e Team i revisori obbligatori esistono solo nei
   repository pubblici
   ([fonte](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments)).
   Se l'ambiente non ne ha, si distribuisce da solo soltanto `staging` (l'elenco
-  `UNATTENDED_ENVIRONMENTS`); la produzione la avvia a mano una persona con **Run workflow**. Non è
-  una seconda revisione.
+  `UNATTENDED_ENVIRONMENTS`). Per la produzione una persona apre **Actions**, `deploy`, **Run
+  workflow** e scrive in `confirm-digest` il digest da distribuire. Una chiamata da un altro
+  workflow viene rifiutata, anche se quell'esecuzione l'ha avviata una persona. Non è una seconda
+  revisione.
+- **Un repository pubblico reso privato con il piano Free.** GitHub ignora allora le regole di
+  protezione. Cancellale dall'ambiente: non è stato verificato se l'API le elenchi ancora, e in tal
+  caso il workflow crederebbe che un revisore venga interpellato.
 
 ## Interazione con gli hook di guardia
 

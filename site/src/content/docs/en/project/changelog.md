@@ -36,9 +36,11 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
 - **`foundry-ops` deployment templates no longer drop a waiting deployment or need a paid plan
   silently** (#302). Deploy and publish groups set `queue: max`; `ATTESTATIONS` says what a
   private repository can attest, and without it provenance is reported as NOT PROVEN; where no
-  required reviewer is enforced, production starts only by hand; `deploy-staging` now grants the
-  permissions the called workflow asks for. Checked by tests on the templates and their scripts,
-  not by a run on GitHub.
+  required reviewer is enforced, production needs a manual start of `deploy` with the digest typed
+  in `confirm-digest`, and a call from another workflow is refused; `deploy-staging` now grants the
+  permissions the called workflow asks for, and `sbom` and `scan` the ones GitHub documents.
+  Verification requires `release.yml` as the signer. Checked by tests on the templates and their
+  scripts; never run on GitHub.
 - The script that puts roadmap issues on the Projects board is now `scripts/project-fill.mjs`, tracked
   and tested instead of living in ignored scratch. It is a dry run unless `--apply` is given, keeps the
   values already on the board and names the labels that have no Phase option (#226).

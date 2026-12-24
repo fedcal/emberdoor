@@ -9,8 +9,9 @@
 # - Required reviewers: on GitHub Free, Pro and Team, only in public repositories. The `gate`
 #   job reads the environment's protection rules; where none requires a reviewer, only the
 #   environments in UNATTENDED_ENVIRONMENTS deploy on their own. Every other one has to be
-#   started by a person with "Run workflow". That is one person with write access deciding,
-#   not a second person reviewing.
+#   started by a person: Actions > deploy > "Run workflow" (this file), typing the digest in
+#   `confirm-digest`. A call from another workflow is refused, even when that run was itself
+#   started by hand. That is one person with write access deciding, not a second reviewer.
 # - Attestations: private and internal repositories need GitHub Enterprise Cloud. See the
 #   `provenance` step.
 # A caller must grant the deploy job's permissions plus `actions: read`, or the run is refused.
@@ -37,6 +38,13 @@ on:
       image:       { required: true,  type: string }
       digest:      { required: true,  type: string }
       namespace:   { required: false, type: string, default: default }
+      # Only here, never under workflow_call: a caller cannot pass it. In a called workflow
+      # `inputs` holds what `jobs.<job_id>.with` passed, and an absent property is empty.
+      # https://docs.github.com/en/actions/reference/workflows-and-actions/contexts#inputs-context
+      confirm-digest:
+        description: "No required reviewer on this environment? Type the digest that goes there."
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -52,7 +60,7 @@ permissions:
 # - A waiting run can still be cancelled by hand. An approval can be waited on for 30 days,
 #   and a whole run lasts at most 35 days.
 # - `queue` is documented for GitHub Free, Pro, Team and Enterprise Cloud, not for GitHub
-#   Enterprise Server.
+#   Enterprise Server: if it rejects the key, remove the line.
 concurrency:
   group: deploy-${{ inputs.environment }}
   cancel-in-progress: false
@@ -75,7 +83,8 @@ jobs:
       provenance: ${{ steps.provenance.outputs.mode }}
       approval: ${{ steps.approval.outputs.approval }}
     steps:
-      - name: Refuse anything that is not a digest
+      - id: digest
+        name: Refuse anything that is not a digest
         env:
           DIGEST: ${{ inputs.digest }}
         run: |
@@ -89,6 +98,8 @@ jobs:
           EVENT_NAME: ${{ github.event_name }}
           SENDER_TYPE: ${{ github.event.sender.type }}
           ACTOR: ${{ github.triggering_actor }}
+          DIGEST: ${{ inputs.digest }}
+          CONFIRM_DIGEST: ${{ inputs.confirm-digest }}
         run: |
           set -euo pipefail
           encoded=${TARGET_ENVIRONMENT//%/%25}
@@ -104,11 +115,12 @@ jobs:
           elif [[ " $UNATTENDED_ENVIRONMENTS " == *" $name "* ]]; then
             approval=not-required
             note="listed in UNATTENDED_ENVIRONMENTS, no approval asked"
-          elif [[ "$EVENT_NAME" == workflow_dispatch && "$SENDER_TYPE" == User && "$ACTOR" != *"[bot]" ]]; then
+          elif [[ "$EVENT_NAME" == workflow_dispatch && "$SENDER_TYPE" == User && "$ACTOR" != *"[bot]" \
+                  && -n "$CONFIRM_DIGEST" && "$CONFIRM_DIGEST" == "$DIGEST" ]]; then
             approval=manual-start
-            note="NOT enforced by GitHub: no required reviewer here; started by hand by $ACTOR"
+            note="NOT enforced by GitHub: no required reviewer here; $ACTOR started it and typed $DIGEST"
           else
-            echo "::error::no required reviewer is enforced on '$TARGET_ENVIRONMENT'. A person must start it: Actions, this workflow, Run workflow."
+            echo "::error::no required reviewer is enforced on '$TARGET_ENVIRONMENT'. A person must start it: Actions > deploy > Run workflow (.github/workflows/deploy.yml), with the digest typed again in confirm-digest. A call from another workflow cannot."
             exit 1
           fi
           echo "approval=$approval" >> "$GITHUB_OUTPUT"
@@ -167,6 +179,7 @@ jobs:
 
       # --- refuse to deploy an unverified artefact -------------------------
       # `gh` needs a registry login to resolve an oci:// reference in a private registry.
+      # GITHUB_TOKEN authenticates to ghcr.io only; another registry needs its own login.
       - uses: docker/login-action@<SHA> # <TAG>
         with:
           registry: <REGISTRY>
@@ -184,7 +197,7 @@ jobs:
           set -euo pipefail
           case "$PROVENANCE" in
             attested)
-              gh attestation verify "$REF" --repo "$GITHUB_REPOSITORY"
+              gh attestation verify "$REF" --repo "$GITHUB_REPOSITORY" --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release.yml"
               echo "Provenance verified for $DIGEST." >> "$GITHUB_STEP_SUMMARY" ;;
             not-proven)
               echo "::warning::provenance NOT PROVEN: this repository declares that attestations are unavailable"

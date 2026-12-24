@@ -103,7 +103,7 @@ This plugin registers no hooks.
 ## Deployment templates: what depends on your GitHub plan
 
 The workflows `scaffold-pipeline` copies behave differently by plan. Read on 2026-12-24 in GitHub's
-documentation, and checked by tests on the templates, not by a run on GitHub.
+documentation and checked by tests on the templates. **They have never been run on GitHub.**
 
 - **Waiting deployments.** Deploy and publish groups set `queue: max`, so a newer run does not
   replace one that is waiting. Up to 100 runs wait per group and the additional ones are
@@ -116,12 +116,17 @@ documentation, and checked by tests on the templates, not by a run on GitHub.
   ([source](https://docs.github.com/en/actions/how-tos/secure-your-work/use-artifact-attestations/use-artifact-attestations)).
   There, set the repository variable `ATTESTATIONS` to `enterprise-cloud` or `unavailable`; left
   unset, the run stops. With `unavailable` the pipeline builds, scans and deploys, and reports
-  provenance as **NOT PROVEN**.
+  provenance as **NOT PROVEN**. Anyone with write access can change that variable through the API,
+  an organisation variable of the same name applies too, and git records neither.
 - **Approval.** On Free, Pro and Team, required reviewers exist only in public repositories
   ([source](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments)).
   Where the environment has none, only `staging` deploys on its own (the
-  `UNATTENDED_ENVIRONMENTS` list); production is started by a person with **Run workflow**. That
-  is not a second review.
+  `UNATTENDED_ENVIRONMENTS` list). For production, a person opens **Actions**, `deploy`, **Run
+  workflow** and types the digest to deploy in `confirm-digest`. A call from another workflow is
+  refused, also when a person started that run. This is not a second review.
+- **A public repository made private on Free.** GitHub then ignores the protection rules. Delete
+  them from the environment: whether the API still lists them was not checked, and if it does the
+  workflow would believe a reviewer is asked.
 
 ## Interaction with the guard hooks
 

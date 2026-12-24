@@ -110,7 +110,8 @@ Ask before writing, and record the answers
   the run. With `unavailable`, provenance is **NOT PROVEN** and the summary of the scaffold says
   so.
 - **Required reviewers:** on Free, Pro and Team, public repositories only. Elsewhere production
-  is started by a person by hand, and the summary says no approval is enforced.
+  is started by a person on `deploy` itself, typing the digest, and the summary says no approval
+  is enforced.
 - **Code scanning upload:** private repositories need GitHub Code Security; set `CODE_SCANNING`
   to `enabled` there, otherwise the SARIF is kept as a run artefact.
 
@@ -140,7 +141,8 @@ bypassed gate protects nothing. Record suppressions with an owner and an expiry 
 - `environment: <name>` with required reviewers configured on the GitHub environment — that is
   where the approval lives, not in an `if:` condition. Where the plan has none (outside public
   repositories on Free, Pro, Team), the template's `gate` job lets only the environments in
-  `UNATTENDED_ENVIRONMENTS` deploy unattended; the rest need "Run workflow" by a person.
+  `UNATTENDED_ENVIRONMENTS` deploy unattended; for the rest a person runs `deploy` with "Run
+  workflow" and types the digest in `confirm-digest`. A call from another workflow is refused.
 - Concurrency: `group: deploy-<env>`, `cancel-in-progress: false`, `queue: max`. Cancelling a
   deploy mid-apply is how you get a half-migrated database; without the queue option a waiting one
   is replaced. The queue holds 100, does not guarantee order, and does not stop a cancel by hand
