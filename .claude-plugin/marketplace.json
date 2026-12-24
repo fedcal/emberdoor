@@ -192,6 +192,36 @@
         "triage",
         "semver"
       ]
+    },
+    {
+      "name": "foundry-security",
+      "source": "./plugins/foundry-security",
+      "description": "[incubating] Defensive security operations: an alert queue where each alert ends in one disposition and each escalation is complete.",
+      "category": "security",
+      "tags": [
+        "security-operations",
+        "alert-triage"
+      ]
+    },
+    {
+      "name": "foundry-service",
+      "source": "./plugins/foundry-service",
+      "description": "[incubating] Service management: what each running service promises, and a readiness review before it is declared in service.",
+      "category": "service",
+      "tags": [
+        "service-management",
+        "readiness-review"
+      ]
+    },
+    {
+      "name": "foundry-platforms",
+      "source": "./plugins/foundry-platforms",
+      "description": "[incubating] Vendor platforms: which ones a project touches, whose tenants they are, and every customisation with its upgrade impact.",
+      "category": "platforms",
+      "tags": [
+        "enterprise-platforms",
+        "customisations"
+      ]
     }
   ]
 }

@@ -1,0 +1,13 @@
+{
+  "_comment": "The .foundry/config.json keys this plugin reads.",
+  "namespace": "architecture",
+  "keys": {
+    "deployableUnits": {
+      "type": "array",
+      "readBy": [
+        "registers/landscape.json"
+      ],
+      "description": "Globs of the files that each mark something deployed; every one must be named by a row of the landscape register."
+    }
+  }
+}

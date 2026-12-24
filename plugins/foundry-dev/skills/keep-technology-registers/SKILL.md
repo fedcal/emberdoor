@@ -1,0 +1,45 @@
+---
+name: keep-technology-registers
+description: Record the systems a project runs (owner, lifecycle, disposition, interfaces) and its technical debt (evidence, monthly cost, review date) in two registers that a check keeps honest. Use when somebody maintains more than one system, before modernising or retiring one, or when a shortcut is being accepted. Not for choosing a new technology (use evaluate-technology) or for one architecture decision (use write-adr).
+allowed-tools: Read Grep Glob Bash Write Edit
+user-invocable: true
+model: sonnet
+effort: medium
+metadata:
+  foundry.vertical: dev
+  foundry.io: "repository and owner answers -> landscape and tech-debt registers"
+license: Apache-2.0
+---
+
+# Keep the landscape and debt registers
+
+Two registers in `.foundry/registers/`: `landscape` (one row per system) and `tech-debt` (one row per shortcut).
+`foundry register show <id>` prints fields and rules; `foundry register example <id>` prints a starting file.
+Replace every example row and keep none.
+
+## Landscape
+
+1. Find what is deployed: container files, deploy workflows, infrastructure files. Propose the globs. The check reads
+   them from the key `architecture.deployableUnits`, which the user sets in their own editor: do not edit Foundry's
+   configuration for them. Without it the check answers 2.
+2. One row per system. Each `disposition` points at evidence: a file, or a command with its output and the day.
+   The user chooses it; you may recommend, and say so.
+3. `runsOn` holds what the repository declares. For end of support dates use `foundry eol` when `foundry help` lists
+   it (`foundry eol check`, `foundry eol query node 22`) and copy the date, the source address and the day it was read
+   into `supportEnds` and `supportSource`. Without it, read the vendor's own page today or leave both empty.
+4. `foundry register check landscape`
+
+## Debt
+
+One row per shortcut the team knows about. `hoursPerMonth` is an estimate: `basis` says where it comes from.
+Then `foundry register check tech-debt`.
+
+## Read the result
+
+| Exit | Meaning | What to do |
+|---|---|---|
+| 0 | the rows keep every rule | say so, with the number of rows and the boundary sentence |
+| 1 | findings, one per line | fix the row with the user, or report it. Never edit a row or a date to silence a rule |
+| 2 | could not measure | say what is missing and ask. Never call it clean |
+
+A disposition is a recommendation with its evidence, never a guarantee that a migration is safe.

@@ -16,7 +16,7 @@
         "en": "Build, test, ship and run the software.",
         "it": "Costruiscono, collaudano, rilasciano e fanno funzionare il software."
       },
-      "plugins": ["dev", "quality", "ops", "ai", "data"]
+      "plugins": ["dev", "quality", "ops", "ai", "data", "security", "service", "platforms"]
     },
     {
       "id": "economic",
@@ -54,6 +54,18 @@
     "dev": {
       "en": "Engineering: architecture, API design, security, integrations, UX and accessibility.",
       "it": "Ingegneria: architettura, progettazione delle API, sicurezza, integrazioni, UX e accessibilità."
+    },
+    "security": {
+      "en": "Defensive security operations: the alert queue and its escalations.",
+      "it": "Sicurezza operativa difensiva: la coda degli allarmi e le escalation."
+    },
+    "service": {
+      "en": "Service management: service definitions and the readiness review.",
+      "it": "Gestione dei servizi: definizioni di servizio e revisione di prontezza."
+    },
+    "platforms": {
+      "en": "Vendor platforms: platform profile and customisation register.",
+      "it": "Piattaforme dei fornitori: profilo della piattaforma e registro delle personalizzazioni."
     },
     "quality": {
       "en": "Test strategy, contract and end-to-end testing, performance, observability and reliability.",

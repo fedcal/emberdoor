@@ -76,6 +76,7 @@ Declared input → output: `repository -> plan.v1 | review.v1`.
 | `/foundry-research:docs-site [--audit \| --bootstrap] [--path docs/]` | Bootstrap or audit a documentation site for an open source project — Diátaxis structure, navigation, search, versioning, translation, ownership and the CI pipeline that fails when docs rot. | repository -> plan.v1 \| review.v1 |
 | `/foundry-research:evaluate-technology <decision to make> [--candidates a,b,c] [--budget-searches N]` | Compare candidate technologies end to end and emit an adr.v1 recommendation. | requirement.v1 -> adr.v1 + fact.v1[constraint] |
 | `/foundry-research:research-domain <domain or research question> [--jurisdiction XX] [--budget-searches N]` | Run a disciplined multi-source sweep of an unfamiliar business domain before design starts. | research question -> domain brief + fact.v1[] |
+| `/foundry-research:technology-roadmap` | Sequence what a project adopts, holds and retires, by month, each entry pointing at the decision behind it and at a dated source for any end of support. | accepted ADRs -> technology-roadmap register |
 | `/foundry-research:write-readme [path/to/README.md] [--audit]` | Write or repair a README that actually works — one-sentence what, who it is for, honest non-goals, install, a 60-second first success, then links out. | repository -> README.md + review.v1 |
 <!-- gen:skills:end -->
 

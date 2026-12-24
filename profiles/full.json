@@ -15,7 +15,10 @@
     "foundry-economics",
     "foundry-legal",
     "foundry-growth",
-    "foundry-oss"
+    "foundry-oss",
+    "foundry-security",
+    "foundry-service",
+    "foundry-platforms"
   ],
   "foundryConfig": {
     "enforcement": "gate",

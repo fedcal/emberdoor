@@ -301,5 +301,80 @@
       "`foundry doctor` type-checks `growth.claimGuard` only while this plugin is enabled; with it disabled, `growth` in `config.json` is reported as an unknown setting."
     ],
     "config": { "keys": ["growth.claimGuard"], "note": "`growth.claimGuard: false` or `enforcement: \"off\"` disables the claim gate; a time-boxed entry in `.foundry/overrides.json` overrides it once." }
+  },
+  "foundry-security": {
+    "summary": "foundry-security is a plugin for defensive security operations. Its first part is an alert queue where every alert ends in one disposition and every escalation is complete.",
+    "forWho": [
+      "Alerts arrive from a host, a pipeline or a provider and nobody can tell the ignored ones from the judged ones.",
+      "The same rule fires wrongly again and again.",
+      "An escalation reaches somebody who has to ask everything again."
+    ],
+    "notFor": [
+      "Offensive testing of any kind: this plugin ships none.",
+      "Watching a system. It reads what you saved and runs when you ask.",
+      "Reviewing application code. `foundry-dev:security-review` does that."
+    ],
+    "example": {
+      "skill": "foundry-security:triage-alerts",
+      "text": "Bring the alerts of the week to a disposition. The skill asks you to judge each one and writes what was looked at."
+    },
+    "limits": [
+      "A clean check does not say that a disposition is correct or that every alert reached the queue.",
+      "It reads saved alerts and logs only, and never claims a system is secure.",
+      "The age limit has no default: until you choose one the check answers 2."
+    ],
+    "config": {
+      "keys": [
+        "security.alertQueue"
+      ],
+      "note": "`maxOpenAgeHours` inside it is the number of hours an alert may stay open."
+    }
+  },
+  "foundry-service": {
+    "summary": "foundry-service is a plugin for service management: what each running service promises, and a readiness review before it is declared in service.",
+    "forWho": [
+      "Other people rely on a system you run and no page says what it promises.",
+      "A service is about to be announced and nobody listed what is missing.",
+      "An incident starts with finding out who answers and how to restore."
+    ],
+    "notFor": [
+      "Writing objectives. `foundry-quality:define-slo` does that.",
+      "Deploying, monitoring or running an incident.",
+      "Stating an availability figure."
+    ],
+    "example": {
+      "skill": "foundry-service:transition-to-run",
+      "text": "Take one system into operation: its definition, then seven readiness lines, each with evidence or a recorded gap."
+    },
+    "limits": [
+      "A clean check does not say the evidence is good enough.",
+      "It needs the landscape register of `foundry-dev`.",
+      "No change record, problem record, service report or live check yet."
+    ],
+    "config": {
+      "keys": []
+    }
+  },
+  "foundry-platforms": {
+    "summary": "foundry-platforms is a plugin for projects that sit on a vendor platform: which platforms, whose tenants, and every customisation with its upgrade impact.",
+    "forWho": [
+      "A project works on SAP, Oracle, Salesforce, ServiceNow, Workday or Microsoft business applications and nothing says which tenant is whose.",
+      "Nobody knows what has to be retested when the vendor releases a new version."
+    ],
+    "notFor": [
+      "Signing in to a tenant or calling its API.",
+      "Licence, roadmap or support terms of a vendor."
+    ],
+    "example": {
+      "skill": "foundry-platforms:record-platform",
+      "text": "Record the environments of the platform and each departure from the standard product."
+    },
+    "limits": [
+      "The register is not compared with the tenant or with the files changed in a branch.",
+      "No access check, release plan or regression pack yet."
+    ],
+    "config": {
+      "keys": []
+    }
   }
 }
