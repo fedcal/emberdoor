@@ -1,20 +1,21 @@
 # Contract proposals for the delivery cycle (2026-12-24)
 
-Text only. **No schema file exists for any of these**, and none is added until
-[ADR-0009](../adr/0009-record-and-check-delivery-on-the-users-platforms.md) is accepted. Each becomes a new file in
-`plugins/foundry-core/schemas/` (fact-0015), JSON Schema 2020-12, `additionalProperties: false`, in the
-slice named. No published schema is edited (fact-0003).
+Text only. **No schema file for any of these is on `main`, and none is published** until the first release of the cycle, after the
+closing trial and once [ADR-0009](../adr/0009-record-and-check-delivery-on-the-users-platforms.md) is accepted. Each slice
+writes its own on the branch of the cycle (`release/delivery`, `ROADMAP.md` §5.21), where it can still change: a new file in
+`plugins/foundry-core/schemas/` (fact-0015), JSON Schema 2020-12, `additionalProperties: false`. No published
+schema is edited (fact-0003).
 
 ## Overlap with what exists
 
 | Proposal | Slice | Nearest contract | Why that one is not enough |
 |---|---|---|---|
-| `tenant.v1` | DC-1 | `.foundry/tracker.json` (named in prose, no schema, no reader); the *engagement* of M110 | the first holds a provider and a state map only, and is absorbed. The engagement says who asked for the work and who accepts it; it may point to a tenant by id |
-| `environment.v1` | DC-1 | none | a part of `tenant.v1` with its own id, so that a promotion can point to it |
-| `delivery-step.v1` | DC-2 | `.foundry/audit/actions.jsonl` (fact-0013) | the audit file records what a session did on one machine. A step is one transition, shared, in order |
-| `promotion.v1` | DC-3 | `receipt.v1` (`wave1/m94`), `check-result.v1` | the receipt has no digest, environment or approval. Check results are referenced, not copied |
+| `tenant.v1` | M152 | `.foundry/tracker.json` (named in prose, no schema, no reader); the *engagement* of M110 | the first holds a provider and a state map only, and is absorbed. The engagement says who asked for the work and who accepts it; it may point to a tenant by id |
+| `environment.v1` | M152 | none | a part of `tenant.v1` with its own id, so that a promotion can point to it |
+| `delivery-step.v1` | M153 | `.foundry/audit/actions.jsonl` (fact-0013) | the audit file records what a session did on one machine. A step is one transition, shared, in order |
+| `promotion.v1` | M154 | `receipt.v1` (`wave1/m94`), `check-result.v1` | the receipt has no digest, environment or approval. Check results are referenced, not copied |
 | `message.v1` | **withdrawn** | `handoff.v2` | Foundry sends no message (A10). See below |
-| `tracker-item.v2` | DC-6 | `tracker-item.v1` | closed (`additionalProperties: false`), no Azure DevOps, no revision. M63 already lists a v2, so there must be **one** v2, decided there |
+| `tracker-item.v2` | M157 | `tracker-item.v1` | closed (`additionalProperties: false`), no Azure DevOps, no revision. M63 already lists a v2, so there must be **one** v2, decided there |
 
 `signal.v1` and `change-impact.v1` (M15), `workpaper.v1` (M113) and `loop.v1` (M101) were checked
 in the roadmap and describe other things.
@@ -148,7 +149,8 @@ One file of the record. The state names are those of ADR-0009, sections 4 and 5.
 
 `subject.kind` is `task`, `release` or `environment`. `actor.kind` is `engine` or `person`; a person
 has an `accountId`. `previous` is the hash of the step before, `null` for `seq` 1. `cause.ref` names the
-fact on the platform that holds it.
+fact on the platform that holds it. For a rehearsal and for the end of a halt, which only the record holds, it names the CI run that did it,
+and the promotion check reads that run (REQ-DELIV-040).
 
 ## promotion.v1
 
@@ -218,7 +220,7 @@ kept here as the starting point, and no schema is written for it:
 `event` would be `action-needed`, `failure`, `released` or `halted`; the link always leads to a platform of the tenant, and
 there is no field for a reply, because an answer in a chat never counts.
 
-It comes back only if DC-0 shows that a refusal by Foundry does not reach the chat through the vendor's app. What
+It comes back only if the closing trial (M164) shows that a refusal by Foundry does not reach the chat through the vendor's app. What
 stays is a rule on text, checked by REQ-DELIV-050 and -052: a run's title says what a person must do, in at most 150
 characters, and its summary holds no secret, name or unescaped markup.
 
@@ -235,7 +237,7 @@ Everything in v1, with these changes. v1 stays valid, and readers accept both.
 | `requirement` (id) beside `tracesTo` | an exact link, not a text trace |
 | no delivery state | the delivery state is computed in the record. Two copies would drift |
 
-If M63 is not decided when DC-6 starts, the adapter returns v1 and keeps `revision` and `accountId`
+If M63 is not decided when M157 starts, the adapter returns v1 and keeps `revision` and `accountId`
 in a side file of the record keyed by provider and `sourceId`. Nothing then blocks on M63.
 
 ## Evolution

@@ -15,7 +15,7 @@ Foundry installs as a Claude Code plugin marketplace. Nothing is downloaded at r
 
 | Requirement | Version | Why |
 |---|---|---|
-| Claude Code | **2.1.352** recommended | Foundry uses `dependencies` in `plugin.json`, `workflows/`, hook exec form (`command` + `args`) with `statusMessage`, and the `SubagentStop` and `PreCompact` events. Only the versions listed there were ever checked; see [Compatibility](/foundry/en/reference/compatibility/). |
+| Claude Code | **2.1.358** recommended | Foundry uses `dependencies` in `plugin.json`, `workflows/`, hook exec form (`command` + `args`) with `statusMessage`, and the `SubagentStop` and `PreCompact` events. Only the versions listed there were ever checked; see [Compatibility](/foundry/en/reference/compatibility/). |
 | Node.js | **22+** | The CLI, the MCP server and every hook are ES modules using `node:fs`, `node:path`, `node:crypto` and top-level `await`. |
 | git | optional | The `SessionStart` hook reports branch, dirty-file count and last commit. Without git it skips that block silently. |
 

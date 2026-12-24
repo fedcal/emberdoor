@@ -34,6 +34,11 @@ is its own commit.
 - The start-now table in §5.14.1 (one row per milestone id, a fixed state vocabulary) is the one
   machine-readable place for what is current work; regenerate it by script from the headings.
 - Run `node scripts/github-roadmap-sync.mjs ROADMAP.md` (dry run) before the last commit and
-  report its ISSUES and WRITES lines; the workflow's write ceiling is 60, the script default 25.
+  report its ISSUES and WRITES lines; the workflow's write ceiling is 300 (D96), the script default 25.
 - Boxes added to a milestone that has not started are prefixed "Added by revision <id>";
   milestones where work has started are not extended (trigger T2).
+- In a "**Depends on:**" line every milestone id outside parentheses becomes a dependency on the
+  site. Put ids named in passing inside parentheses, list ranges id by id, and check the new
+  edges for cycles by script (2026-12-24: a passing mention had made a loop on the site).
+- A search that finds nothing proves nothing: `git grep -E '\b...'` matched no id at all on this
+  macOS. Always include an id that must match as a control.

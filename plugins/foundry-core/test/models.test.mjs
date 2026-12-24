@@ -112,8 +112,34 @@ describe('registry file', () => {
     assert.match(registry.aliases.sonnet.caveat, /claude-sonnet-4-5-20250929/);
   });
 
+  test('an alias that moved to 5.6 states its minimum Claude Code version and its exceptions', () => {
+    for (const k of ['opus', 'sonnet']) {
+      const a = registry.aliases[k];
+      assert.equal(a.minClaudeCode, '2.1.354', k);
+      assert.match(a.caveat, /Claude Code before 2\.1\.354/, k);
+      for (const w of ['Bedrock', 'gateway', 'Enterprise']) assert.ok(a.caveat.includes(w), `${k} ${w}`);
+    }
+  });
+
+  test('the superseded 5.5 models are legacy and hold no alias', () => {
+    for (const id of ['claude-opus-5-5', 'claude-sonnet-5-5']) {
+      const m = registry.models.find((x) => x.id === id);
+      assert.equal(m.status, 'legacy', id);
+      assert.equal(m.claudeCodeAlias, null, id);
+    }
+  });
+
+  test('both 5.6 models default to medium effort on the API and in Claude Code', () => {
+    for (const id of ['claude-opus-5-6', 'claude-sonnet-5-6']) {
+      const m = registry.models.find((x) => x.id === id);
+      assert.deepEqual([m.effortDefaultApi, m.effortDefaultClaudeCode], ['medium', 'medium'], id);
+    }
+  });
+
   test('resolveModel: alias, pinned, alias-id, inherit and unknown', () => {
-    assert.equal(resolveModel(registry, 'opus').entry.id, 'claude-opus-5-5');
+    assert.equal(resolveModel(registry, 'opus').entry.id, 'claude-opus-5-6');
+    assert.equal(resolveModel(registry, 'sonnet').entry.id, 'claude-sonnet-5-6');
+    assert.equal(resolveModel(registry, 'best').entry.id, 'claude-opus-5-6');
     assert.equal(resolveModel(registry, 'claude-haiku-4-5').entry.id, 'claude-haiku-4-5-20251001');
     assert.equal(resolveModel(registry, 'claude-opus-5-5').kind, 'pinned');
     assert.equal(resolveModel(registry, 'inherit').kind, 'inherit');

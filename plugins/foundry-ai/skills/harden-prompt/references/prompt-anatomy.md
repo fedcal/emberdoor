@@ -92,8 +92,8 @@ caching, do not keep an awkward ordering that buys nothing.
   and a validator.
 - Politeness padding repeated in every request.
 - A rule restated in three sections with three wordings.
-- A demand for step-by-step reasoning in a response whose consumer is a parser: give reasoning its
-  own field, or drop it, and check whether the model tier already reasons before answering rather
-  than pasting the instruction in by habit.
+- A request to write the model's reasoning into the response, a `reasoning` field included: current
+  Claude models can refuse it (`reasoning_extraction`, vendor docs, 2026-12-24). Ask for evidence or
+  a short justification instead.
 - Anything nobody can point at an eval item for. If no test would notice its removal, remove it
   and let the suite confirm.
