@@ -596,10 +596,11 @@ continue is not documented: [UNVERIFIED].
 - A subagent that reports through `SubagentHandback` can be blocked by a `SubagentStop` hook (2.1.353).
   What `last_assistant_message` holds for it is stated two ways: the 2.1.353 changelog says the report,
   the hooks reference says the closing text only, with the report in `tool_input.message` of a
-  `PreToolUse` or `PostToolUse` hook on `SubagentHandback`. Observed once on 2.1.358 (2026-12-24, a real
-  session): the hook received the report, 776 estimated tokens in both the transcript and the metric the
-  hook wrote, while the agent's last text was 37. The changelog matches. Blocking was not observed, and a
-  gate must still not take an empty value as a short or clean report.
+  `PreToolUse` or `PostToolUse` hook on `SubagentHandback`. Observed on 2.1.358 (2026-12-24, one real
+  session, three reports): the hook received the report, not the closing text, and its `deny` stopped the
+  delivery of one report until the agent sent a shorter one. The changelog matches. A gate must still not
+  take an empty value as a short or clean report. In the same session `SubagentStop` also fired, with an
+  empty `agent_type`, for the summary written at each of two context compactions.
 - 2.1.354 reverted letting `SubagentStop` block structured output or read it in `last_assistant_message`;
   the changelog points to `PreToolUse` on `StructuredOutput`.
 - An `mcp_tool` hook can block the guarded action when its server connection or session is lost (2.1.353);
