@@ -1,5 +1,5 @@
 {
-  "_": "Stack detection as data (ROADMAP M94). markers: file names at the project root, or *.ext. profile: per kind, the first entry whose `when` holds is the project's verify command; a kind with no entry that holds is absent, never guessed. recognise: per kind, the shell commands that count as that kind when they appear in a transcript. A pattern is the command name followed by its first operands in order; an option token (--test) may sit anywhere; `*` stands for any operands; an operand also matches with a `:suffix` (test:unit). An entry is a string, or {cmd, runner} when the runner's output can be parsed (runners). wrappers are stripped before matching. lib/stacks.mjs reads this file. This file is optional precision, not a requirement: a project declares its own commands in verify.profiles, or a whole stack in verify.stacks (.foundry/config.json, same shape as an entry of `stacks`), and both come before this data. neutral: the rule for a project with no recognised stack and nothing declared — a step a CI workflow runs is a check the project itself defines; `ignore` lists the set-up commands that are not checks, `kindWords` the words that tell a test from a lint or a build, `notChecks` the words that make a step something other than a check (deploy, init, configure, apply…), and a step no word names is of kind `check`: it is recorded, and it never verifies a claim — what it proves is unknown, so a claim backed by nothing else is reported with a warning, not verified. A CI step that only asks a tool for its version or its help, or installs something, is set-up too. neutralisers: options that make a recognised command run no check or ignore its failures (help, version, dry run, collect only, skip tests, ignore failures) — `patterns` (regular expressions on the option name, for every tool: no list names every tool), `any` for every command, `by` per command name (a string is an option or a word, `{re}` a pattern on the whole word, `{option, value}` an option whose value says it, glued or not), `filterOption`/`filterNothing` a test filter that matches no test; a run that carries one never counts. `maySkip`: options that allow a run to execute no test; such a run counts only when its output is not empty. An option set to false, 0, no or off is not set. environment: variables that change which program runs (`program`), that hold options of a tool (`optionVariables`, and any name matching `optionName`), and the directories where tools are installed (`toolDirs`), so that `PATH=/opt/homebrew/bin:$PATH npm test` counts and `PATH=/tmp/x:$PATH npm test` does not. noTests: lines that say no test ran; they contradict a pass only when the output shows no test that ran. A runner may set `anchored` (its summary can be read when the runner is not known, as for `npm test`), `alwaysPrints` (an empty output is not a pass), `sum` (one summary per unit, added up), `summary` (one pattern with named groups total, failed, errors, skipped) and `ran` (a line that shows tests ran). extensions (of a stack): the languages its tests speak for; a stack without them may test everything. testsRan: lines that show a test ran and passed, for a script whose runner is not known. programs: tools that may change files the gate does not see: always (`tasks`), or unless the subcommand only reads (`tools`, `reads`). valueOptions: per command, the options that take a value, so `pnpm --filter web test` is read as `pnpm test`. docExtensions, nonCodeExtensions, nonCodeNames: files whose edit is not a claim that code is done. rewriters: commands that rewrite files they are not given by name (formatters, fixers); such a run is an edit of files not known, unless it carries --check, --diff or a dry-run option. Runner patterns are written to run in linear time: bounded digit runs, no \\s after ^, no lazy dot.",
+  "_": "Stack detection as data (ROADMAP M94). markers: file names at the project root, or *.ext. profile: per kind, the first entry whose `when` holds is the project's verify command; a kind with no entry that holds is absent, never guessed: the stack is recognised and nothing proves its tests (a Go workspace with no module at its root, an app known by its Podfile). recognise: per kind, the shell commands that count as that kind when they appear in a transcript. A pattern is the command name followed by its first operands in order; an option token (--test) may sit anywhere; `*` stands for any operands; an operand also matches with a `:suffix` (test:unit). An entry is a string, or {cmd, runner} when the runner's output can be parsed (runners). wrappers are stripped before matching. lib/stacks.mjs reads this file. This file is optional precision, not a requirement: a project declares its own commands in verify.profiles, or a whole stack in verify.stacks (.foundry/config.json, same shape as an entry of `stacks`), and both come before this data. neutral: the rule for a project with no recognised stack and nothing declared — a step a CI workflow runs is a check the project itself defines; `ignore` lists the set-up commands that are not checks, `kindWords` the words that tell a test from a lint or a build, `notChecks` the words that make a step something other than a check (deploy, init, configure, apply…), and a step no word names is of kind `check`: it is recorded, and it never verifies a claim — what it proves is unknown, so a claim backed by nothing else is reported with a warning, not verified. A CI step that only asks a tool for its version or its help, or installs something, is set-up too. neutralisers: options that make a recognised command run no check or ignore its failures (help, version, dry run, collect only, skip tests, ignore failures) — `patterns` (regular expressions on the option name, for every tool: no list names every tool), `any` for every command, `by` per command name (a string is an option or a word, `{re}` a pattern on the whole word, `{option, value}` an option whose value says it, glued or not), `filterOption`/`filterNothing` a test filter that matches no test; a run that carries one never counts. `maySkip`: options that allow a run to execute no test; such a run counts only when its output is not empty. An option set to false, 0, no or off is not set. environment: variables that change which program runs (`program`), that hold options of a tool (`optionVariables`, and any name matching `optionName`), and the directories where tools are installed (`toolDirs`), so that `PATH=/opt/homebrew/bin:$PATH npm test` counts and `PATH=/tmp/x:$PATH npm test` does not. noTests: lines that say no test ran; they contradict a pass only when the output shows no test that ran. A runner may set `anchored` (its summary can be read when the runner is not known, as for `npm test`), `alwaysPrints` (an empty output is not a pass), `sum` (one summary per unit, added up), `summary` (one pattern with named groups total, failed, errors, skipped) and `ran` (a line that shows tests ran). extensions (of a stack): the languages its tests speak for; a stack without them may test everything. testsRan: lines that show a test ran and passed, for a script whose runner is not known. programs: tools that may change files the gate does not see: always (`tasks`), or unless the subcommand only reads (`tools`, `reads`). valueOptions: per command, the options that take a value, so `pnpm --filter web test` is read as `pnpm test`. docExtensions, nonCodeExtensions, nonCodeNames: files whose edit is not a claim that code is done. rewriters: commands that rewrite files they are not given by name (formatters, fixers); such a run is an edit of files not known, unless it carries --check, --diff or a dry-run option. Runner patterns are written to run in linear time: bounded digit runs, no \\s after ^, no lazy dot.",
   "version": 1,
   "kinds": [
     "test",
@@ -460,22 +460,32 @@
       "extensions": ["go"],
       "name": "Go",
       "markers": [
-        "go.mod"
+        "go.mod",
+        "go.work"
       ],
       "profile": {
         "test": [
           {
-            "cmd": "go test ./..."
+            "cmd": "go test ./...",
+            "when": {
+              "file": "go.mod"
+            }
           }
         ],
         "build": [
           {
-            "cmd": "go build ./..."
+            "cmd": "go build ./...",
+            "when": {
+              "file": "go.mod"
+            }
           }
         ],
         "lint": [
           {
-            "cmd": "go vet ./..."
+            "cmd": "go vet ./...",
+            "when": {
+              "file": "go.mod"
+            }
           }
         ]
       },
@@ -688,6 +698,7 @@
       "name": ".NET",
       "markers": [
         "*.sln",
+        "*.slnx",
         "*.csproj",
         "*.fsproj",
         "*.vbproj"
@@ -723,12 +734,24 @@
       "extensions": ["rb", "erb", "rake"],
       "name": "Ruby",
       "markers": [
-        "Gemfile"
+        "Gemfile",
+        "*.gemspec"
       ],
+      "vars": {
+        "exec": {
+          "default": "",
+          "when": [
+            {
+              "file": "Gemfile",
+              "value": "bundle exec "
+            }
+          ]
+        }
+      },
       "profile": {
         "test": [
           {
-            "cmd": "bundle exec rspec",
+            "cmd": "{exec}rspec",
             "when": {
               "any": [
                 {
@@ -741,7 +764,7 @@
             }
           },
           {
-            "cmd": "bundle exec rake test",
+            "cmd": "{exec}rake test",
             "when": {
               "file": "Rakefile"
             }
@@ -749,7 +772,7 @@
         ],
         "lint": [
           {
-            "cmd": "bundle exec rubocop",
+            "cmd": "{exec}rubocop",
             "when": {
               "file": ".rubocop.yml"
             }
@@ -782,17 +805,24 @@
       "extensions": ["swift"],
       "name": "Swift",
       "markers": [
-        "Package.swift"
+        "Package.swift",
+        "Podfile"
       ],
       "profile": {
         "test": [
           {
-            "cmd": "swift test"
+            "cmd": "swift test",
+            "when": {
+              "file": "Package.swift"
+            }
           }
         ],
         "build": [
           {
-            "cmd": "swift build"
+            "cmd": "swift build",
+            "when": {
+              "file": "Package.swift"
+            }
           }
         ]
       },
@@ -807,6 +837,123 @@
         ],
         "lint": [
           "swiftlint"
+        ]
+      }
+    },
+    {
+      "id": "dart",
+      "extensions": ["dart"],
+      "name": "Dart",
+      "markers": [
+        "pubspec.yaml"
+      ],
+      "vars": {
+        "tool": {
+          "default": "dart",
+          "when": [
+            {
+              "line": "pubspec.yaml",
+              "matches": "^[ \\t]+sdk:[ \\t]*flutter\\b",
+              "value": "flutter"
+            }
+          ]
+        }
+      },
+      "profile": {
+        "test": [
+          {
+            "cmd": "{tool} test",
+            "when": {
+              "file": "test"
+            }
+          }
+        ],
+        "lint": [
+          {
+            "cmd": "{tool} analyze"
+          }
+        ]
+      },
+      "recognise": {
+        "test": [
+          {
+            "cmd": "dart test",
+            "runner": "dart-test"
+          },
+          {
+            "cmd": "flutter test",
+            "runner": "dart-test"
+          }
+        ],
+        "build": [
+          "dart compile",
+          "flutter build"
+        ],
+        "lint": [
+          "dart analyze",
+          "flutter analyze"
+        ]
+      }
+    },
+    {
+      "id": "cpp",
+      "extensions": ["c", "cc", "cpp", "cxx", "c++", "h", "hh", "hpp", "hxx", "inl", "ipp", "cu", "m", "mm", "s", "f", "f90", "cmake", "build"],
+      "name": "C and C++",
+      "markers": [
+        "CMakeLists.txt",
+        "meson.build"
+      ],
+      "profile": {
+        "test": [
+          {
+            "cmd": "ctest --test-dir build",
+            "when": {
+              "line": "CMakeLists.txt",
+              "matches": "^[ \\t]*(?:enable_testing|ENABLE_TESTING)[ \\t]*\\(|^[ \\t]*(?:include|INCLUDE)[ \\t]*\\([ \\t]*CTest\\b"
+            }
+          },
+          {
+            "cmd": "meson test -C build",
+            "when": {
+              "line": "meson.build",
+              "matches": "^[ \\t]*test[ \\t]*\\("
+            }
+          }
+        ],
+        "build": [
+          {
+            "cmd": "cmake --build build",
+            "when": {
+              "file": "CMakeLists.txt"
+            }
+          },
+          {
+            "cmd": "meson compile -C build",
+            "when": {
+              "file": "meson.build"
+            }
+          }
+        ]
+      },
+      "recognise": {
+        "test": [
+          {
+            "cmd": "ctest",
+            "runner": "ctest"
+          },
+          {
+            "cmd": "meson test",
+            "runner": "meson-test"
+          },
+          "ninja * test"
+        ],
+        "build": [
+          "cmake --build",
+          "meson compile"
+        ],
+        "lint": [
+          "clang-tidy",
+          "cppcheck"
         ]
       }
     },
@@ -1016,8 +1163,7 @@
           "make * check",
           "make * verify",
           "just test",
-          "task test",
-          "ctest"
+          "task test"
         ],
         "build": [
           "make * build",
@@ -1102,6 +1248,23 @@
       "anchored": true,
       "alwaysPrints": true,
       "failedTest": "^\\[ERROR\\][ \\t]+(\\S+\\.\\S+:\\d+)"
+    },
+    "ctest": {
+      "summary": "^\\d{1,3}% tests passed(?:, (?<failed>\\d{1,9}) tests failed)? out of (?<total>\\d{1,9})[ \\t]*$",
+      "anchored": true,
+      "alwaysPrints": true
+    },
+    "meson-test": {
+      "passed": "^Ok:[ \\t]{1,40}(\\d{1,9})[ \\t]*$",
+      "failed": "^Fail:[ \\t]{1,40}(\\d{1,9})[ \\t]*$",
+      "skipped": "^Skipped:[ \\t]{1,40}(\\d{1,9})[ \\t]*$",
+      "alwaysPrints": true
+    },
+    "dart-test": {
+      "passed": "^\\d{2}:\\d{2} \\+(\\d{1,9})(?: ~\\d{1,9})?(?: -\\d{1,9})?: (?:All tests passed!|Some tests failed\\.)",
+      "failed": "^\\d{2}:\\d{2} \\+\\d{1,9}(?: ~\\d{1,9})? -(\\d{1,9}): Some tests failed\\.",
+      "skipped": "^\\d{2}:\\d{2} \\+\\d{1,9} ~(\\d{1,9})(?: -\\d{1,9})?: (?:All tests passed!|Some tests failed\\.|All tests skipped\\.)",
+      "alwaysPrints": true
     }
   },
   "neutral": {
@@ -1356,6 +1519,15 @@
           "re": "^(?:SHELL|MAKESHELL)="
         }
       ],
+      "ctest": [
+        "-N",
+        "--show-only",
+        "--print-labels"
+      ],
+      "ninja": [
+        "-n",
+        "-t"
+      ],
       "gradle": [
         "-m",
         {
@@ -1513,6 +1685,16 @@
       "--file",
       "-j"
     ],
+    "ninja": [
+      "-C",
+      "-f",
+      "-j",
+      "-k",
+      "-l"
+    ],
+    "meson": [
+      "-C"
+    ],
     "gradle": [
       "-p",
       "--project-dir"
@@ -1667,6 +1849,22 @@
       "format"
     ],
     [
+      "dart",
+      "format"
+    ],
+    [
+      "dart",
+      "fix"
+    ],
+    [
+      "clang-format",
+      "-i"
+    ],
+    [
+      "clang-tidy",
+      "--fix"
+    ],
+    [
       "npm",
       "format"
     ],
@@ -1756,7 +1954,7 @@
   ],
   "programs": {
     "tasks": ["make", "gmake", "just", "task", "rake", "ant", "ninja", "turbo", "nx", "lerna"],
-    "tools": ["npm", "pnpm", "yarn", "bun", "npx", "bunx", "deno", "tsx", "ts-node", "cmake", "bazel", "bazelisk", "mvn", "mvnw", "gradle", "gradlew", "pip", "pip3", "pipx", "pipenv", "poetry", "uv", "pdm", "hatch", "bundle", "gem", "composer", "mix", "cargo", "go", "dotnet", "swift", "flutter", "dart", "sbt"],
+    "tools": ["npm", "pnpm", "yarn", "bun", "npx", "bunx", "deno", "tsx", "ts-node", "cmake", "bazel", "bazelisk", "mvn", "mvnw", "gradle", "gradlew", "pip", "pip3", "pipx", "pipenv", "poetry", "uv", "pdm", "hatch", "bundle", "gem", "composer", "mix", "cargo", "go", "dotnet", "swift", "flutter", "dart", "sbt", "meson", "pod"],
     "reads": ["ls", "list", "ll", "la", "why", "info", "show", "view", "search", "outdated", "licenses", "help", "env", "tree", "metadata", "freeze", "whoami", "ping", "root", "prefix", "bin", "login", "query", "vet"]
   },
   "noTests": [

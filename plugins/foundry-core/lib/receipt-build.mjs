@@ -122,6 +122,14 @@ function why(requires, runs, lastEdit) {
   return `no ${requires.join(' or ')} command ran in this turn${others.length ? ` (\`${others[0].command}\` is a ${others[0].kind === 'check' ? 'step of the CI whose kind is not known' : `${others[0].kind} command`})` : ''}`;
 }
 
+/** Why nothing here can back a claim of these kinds. A stack may be recognised and still not say how it is tested. */
+function nothingKnown(profile, needed) {
+  if (profile.status === 'not-detected') return 'the project declares no verification command and none could be derived';
+  const kinds = needed.join(' or ');
+  if (profile.stacks.length) return `${profile.stacks.join(', ')} is recognised here, and nothing says which ${kinds} command proves the work`;
+  return `nothing here is known to be a ${kinds} command — no stack was recognised, and no step of the CI names one`;
+}
+
 /** The checkout the receipt is about: that of the check that decided, else of the last edit. `others`: the rest of those edited. */
 function whereOf(claim, decision, events, data) {
   const edited = events.filter((e) => e.type === 'edit' && !e.soft && typeof e.checkout === 'string' && !isDoc(e.file, data)).map((e) => e.checkout);
@@ -306,9 +314,7 @@ export function evaluate({ input, root, cfg, now = new Date(), git = true, tddLe
       // Past that the gate cannot tell a check from any other command: it warns, it does not block.
       state = 'completed';
       degraded = true;
-      note = profile.status === 'not-detected'
-        ? 'the project declares no verification command and none could be derived'
-        : `nothing here is known to be a ${needed.join(' or ')} command — no stack was recognised, and no step of the CI names one`;
+      note = nothingKnown(profile, needed);
       limitations.push(`The claim could not be verified: ${note}. It is reported, not verified.`);
     } else if (!blocking.length || disclaimer) {
       // Nothing to refuse: a run that cannot be read, a failure nobody claimed away, or the honest

@@ -33,7 +33,7 @@ function words() {
     passingLine: new RegExp(raw.passingLine, 'gm'),
     mustShow: new Set(raw.mustShow),
     failsWithoutTests: new Set(raw.failsWithoutTests),
-    languages: new Map(Object.entries(raw.languages)),
+    buildDirs: { runners: new Set(raw.buildDirs.runners), names: new RegExp(raw.buildDirs.names, 'i') },
     neutralFormats: new Set(raw.neutralFormats),
     neutralNames: new Set(raw.neutralNames),
   };
@@ -53,17 +53,26 @@ function toolOf(command, data) {
 /** The file extensions a test command speaks for; null when they may be all. */
 function extensionsOf(command, data) {
   const { tool } = toolOf(command, data);
-  const { languages } = words();
-  if (languages.has(tool)) return new Set(languages.get(tool));
   const ids = new Set(data.patterns.filter((p) => p.kind === 'test' && p.name === tool).map((p) => p.stack));
   const stacks = data.stacks.filter((s) => ids.has(s.id));
   if (!stacks.length || stacks.some((s) => !Array.isArray(s.extensions))) return null;
   return new Set(stacks.flatMap((s) => s.extensions));
 }
 
+/** The directory whose code a run tests: `cd build && ctest` tests the project around `build`. */
+function testedDir(run, data) {
+  if (!run.dir || run.dir === run.checkout) return '';
+  const { runners, names } = words().buildDirs;
+  const parts = run.dir.split('/');
+  if (!names.test(parts.at(-1)) || !runners.has(toolOf(run.command, data).tool)) return run.dir;
+  const around = parts.slice(0, -1).join('/');
+  return around === run.checkout ? '' : around;
+}
+
 /** Can this run have tested this file: its directory holds the file, and its stack knows the file's language? */
 export function reaches(run, edit, data = loadStacks()) {
-  if (run.dir && run.dir !== run.checkout && typeof edit.rel === 'string' && !edit.rel.startsWith(`${run.dir}/`)) return false;
+  const dir = testedDir(run, data);
+  if (dir && typeof edit.rel === 'string' && !edit.rel.startsWith(`${dir}/`)) return false;
   const name = String(edit.rel ?? edit.file ?? '');
   if (run.kind !== 'test' || run.declared || !name || name.endsWith('/')) return true; // `git apply`: which files is not known
   const known = extensionsOf(run.command, data);

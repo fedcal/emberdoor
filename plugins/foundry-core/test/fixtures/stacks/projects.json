@@ -150,6 +150,60 @@
       ]
     }
   },
+  "dart": {
+    "files": {
+      "pubspec.yaml": "name: x\nenvironment:\n  sdk: ^3.0.0\n",
+      "test/a_test.dart": "void main() {}\n"
+    },
+    "expect": {
+      "test": [
+        "dart test"
+      ],
+      "lint": [
+        "dart analyze"
+      ]
+    }
+  },
+  "flutter": {
+    "files": {
+      "pubspec.yaml": "name: x\ndependencies:\n  flutter:\n    sdk: flutter\n",
+      "test/a_test.dart": "void main() {}\n"
+    },
+    "expect": {
+      "test": [
+        "flutter test"
+      ],
+      "lint": [
+        "flutter analyze"
+      ]
+    }
+  },
+  "cpp": {
+    "files": {
+      "CMakeLists.txt": "project(x C)\nenable_testing()\nadd_test(NAME a COMMAND a)\n"
+    },
+    "expect": {
+      "test": [
+        "ctest --test-dir build"
+      ],
+      "build": [
+        "cmake --build build"
+      ]
+    }
+  },
+  "cpp-meson": {
+    "files": {
+      "meson.build": "project('x', 'c')\ntest('a', exe)\n"
+    },
+    "expect": {
+      "test": [
+        "meson test -C build"
+      ],
+      "build": [
+        "meson compile -C build"
+      ]
+    }
+  },
   "bazel": {
     "files": {
       "MODULE.bazel": "\n"
