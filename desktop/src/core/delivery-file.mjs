@@ -7,9 +7,10 @@
  * An environment is { id, name, role, approval, url, opens }: `approval` is null when the file names none, and
  * `opens` is true when its address may be opened. `pages` are those of the project on its platform.
  */
+import { PRODUCT } from './identity.mjs';
 import { plain } from './plain.mjs';
 
-export const DELIVERY_FILE = '.foundry/delivery.json';
+export const DELIVERY_FILE = `${PRODUCT.folder}/delivery.json`;
 /** The values the app has a word for. Any other one is shown as it is. */
 export const ROLES = Object.freeze(['development', 'acceptance', 'production', 'other']);
 export const APPROVALS = Object.freeze(['platform', 'manual', 'ticket']);

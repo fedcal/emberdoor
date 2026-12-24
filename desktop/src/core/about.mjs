@@ -1,8 +1,10 @@
 /** The addresses of the About page and of the contributors, and the part of the notices the window shows. */
+import { AUTHOR, PRODUCT } from './identity.mjs';
+
 const PAGES = Object.freeze({
-  author: () => 'https://federicocalo.dev/',
-  source: () => 'https://github.com/fedcal/foundry',
-  documentation: (language) => `https://fedcal.github.io/foundry/${language}/`,
+  author: () => AUTHOR.page,
+  source: () => PRODUCT.source,
+  documentation: (language) => `${PRODUCT.documentation}${language}/`,
 });
 export const PAGE_IDS = Object.freeze(Object.keys(PAGES));
 const END_OF_INSIDE = '\n## What builds and tests it';

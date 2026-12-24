@@ -1,6 +1,7 @@
 export default {
   'language.name': 'Italiano',
-  'app.name': 'Foundry Desktop',
+  'app.name': '{app}',
+  'app.line': 'L’app di {product}',
   'app.skip': 'Vai al contenuto',
   'app.views': 'Viste',
   'app.more': 'Su questa app',

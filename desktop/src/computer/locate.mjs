@@ -6,6 +6,7 @@
  */
 import path from 'node:path';
 import { searchDirectories } from './environment.mjs';
+import { PRODUCT } from '../core/identity.mjs';
 
 const VERSION_BUDGET_MS = 10_000;
 const VERSION = /(\d{1,6}\.\d{1,6}\.\d{1,6})/;
@@ -61,8 +62,11 @@ export async function locateClaude(machine) {
   return version ? { state: 'found', version, program: null } : unknown('no-version');
 }
 
+/** How Claude Code names our plugin, before the name of the marketplace. */
+const INSTALLED = `${PRODUCT.plugin}@`;
+
 function chooseInstall(list, project) {
-  const mine = list.filter((p) => p && typeof p === 'object' && /^foundry-core@/.test(p.id ?? '') && typeof p.installPath === 'string');
+  const mine = list.filter((p) => p && typeof p === 'object' && String(p.id ?? '').startsWith(INSTALLED) && typeof p.installPath === 'string');
   return mine.find((p) => p.projectPath === project) ?? mine.find((p) => p.enabled === true) ?? mine[0] ?? null;
 }
 
@@ -79,8 +83,8 @@ export async function locateFoundry(machine, claude, project) {
   if (result.code !== 0 || !Array.isArray(list)) return unknown(result.reason ?? 'no-list');
   const install = chooseInstall(list, project);
   if (!install) return absent();
-  const cli = await machine.files.resolveInside(machine.pluginsDirectory, path.join(install.installPath, 'bin', 'foundry.mjs'));
+  const cli = await machine.files.resolveInside(machine.pluginsDirectory, path.join(install.installPath, 'bin', `${PRODUCT.command}.mjs`));
   if (!cli) return unknown('no-cli');
   const enabled = install.enabled === true || install.projectEnabled === true;
-  return { state: 'found', version: VERSION.exec(install.version ?? '')?.[1] ?? '', enabled, marketplace: install.id.slice('foundry-core@'.length), cli };
+  return { state: 'found', version: VERSION.exec(install.version ?? '')?.[1] ?? '', enabled, marketplace: install.id.slice(INSTALLED.length), cli };
 }

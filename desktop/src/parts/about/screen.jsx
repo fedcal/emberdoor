@@ -24,6 +24,7 @@ export default function AboutScreen() {
   const { t, session, state: { about, version, openNotices } } = useInterface();
   return (
     <>
+      <Words strong>{t('app.line')}</Words>
       <Words>{t('about.independent')}</Words>
       <Facts pairs={[[t('about.version'), version], [t('about.licence'), t('about.licence.name')]]} />
       <Section id="links" title={t('about.links')}>

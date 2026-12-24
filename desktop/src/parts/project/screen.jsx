@@ -1,11 +1,11 @@
 import { doctorSummary } from '../../core/doctor-output.mjs';
+import { PRODUCT } from '../../core/identity.mjs';
 import { isWorking } from '../../core/session.mjs';
 import { Badge, Button, Code, Facts, Frame, Heading, List, Message, Row, Section, Stack, Words } from '../../ui/kit.jsx';
 import { useInterface } from '../../ui/platform.mjs';
 
 const STATE_TONE = { found: 'success', old: 'warning', absent: 'warning', unknown: 'neutral' };
 /** The name this repository gives its marketplace. Anybody can use the same name, so it is a hint and no proof. */
-const USUAL_MARKETPLACE = 'foundry';
 const FIRST = ['fail', 'cnm', 'note', 'ok'];
 const VERDICT_TONE = { passed: 'success', failed: 'danger', 'not-measured': 'warning', unreadable: 'warning', 'not-run': 'neutral' };
 const CHECK_TONE = { ok: 'success', fail: 'danger', cnm: 'warning', note: 'info' };
@@ -21,7 +21,7 @@ function Program({ name, found, children }) {
       <Row><Badge tone={STATE_TONE[found.state]}>{t(`project.state.${found.state}`)}</Badge>{found.version && <Words>{t('project.version', { version: found.version })}</Words>}</Row>
       {help && <Words quiet>{help}</Words>}
       {found.marketplace && <Words quiet>{t('project.foundry.marketplace', { marketplace: found.marketplace })}</Words>}
-      {found.marketplace && found.marketplace !== USUAL_MARKETPLACE && <Message tone="warning">{t('project.foundry.other-marketplace')}</Message>}
+      {found.marketplace && found.marketplace !== PRODUCT.marketplace && <Message tone="warning">{t('project.foundry.other-marketplace')}</Message>}
       {children}
     </Frame>
   );
