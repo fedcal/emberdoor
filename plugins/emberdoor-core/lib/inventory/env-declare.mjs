@@ -39,10 +39,13 @@ function quotedValue(lines, i, value) {
 
 const oddQuotes = (s) => ['"', '`', "'"].some((q) => (s.replace(/\\./g, '').replace(/(?<=\w)'(?=\w)/g, '').split(q).length - 1) % 2 === 1);
 
+/** A command, a list or an object that goes on below: `A=$(cat <<EOF`, `A={`. */
+const staysOpen = (s) => /<</.test(s) || ['()', '{}', '[]'].some(([open, close]) => s.split(open).length > s.split(close).length);
+
 /**
  * `.env` files. After a line that is no pair the reader waits for a blank line or a comment: the
- * lines below may be the rest of a value somebody pasted. After an open quote or a key without its
- * end it takes nothing more from the file.
+ * lines below may be the rest of a value somebody pasted. After an open quote or bracket, or a key without its
+ * end, it takes nothing more from the file.
  */
 export function dotenv(text) {
   const out = result();
@@ -76,7 +79,7 @@ export function dotenv(text) {
     if (/-----BEGIN /.test(value)) {
       while (i < lines.length && !/-----END /.test(lines[i])) i += 1;
       if (i >= lines.length) { out.unread.push(at); break; }
-    } else if (oddQuotes(bare)) { out.unread.push(at); break; }
+    } else if (oddQuotes(bare) || staysOpen(bare)) { out.unread.push(at); break; }
     // `export A=1 B=2` is a line of a shell, with more names than one.
     else if (/\s/.test(bare) && (exported || /\s[A-Za-z_]\w*=/.test(bare))) { out.malformed.push(at); continue; }
     out.names.push({ name, line: at, value: stateOf(bare) });
