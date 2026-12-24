@@ -1,0 +1,88 @@
+name: Desktop app manifest
+
+# Changes who is offered a released version of the desktop app: a larger share of a staged release, or a
+# withdrawal. With neither, it only moves the dates on: the app does not believe a list older than 60 days,
+# so this has to run at least that often. It edits the manifest published on the site, signs it again and
+# hands it back as an artefact. A person reads it, adds the second signature on their own computer, and opens
+# a pull request: nothing reaches anybody until that is merged.
+
+on:
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: 'Which manifest'
+        required: true
+        type: choice
+        options: [stable, beta]
+      rollout:
+        description: 'New share of installations, 0 to 100 (empty: unchanged)'
+        required: false
+        type: string
+      withdraw:
+        description: 'Version to withdraw, e.g. 0.2.0 (empty: none)'
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-manifest
+  cancel-in-progress: false
+
+jobs:
+  guard:
+    name: Approval and branches of the environment
+    # As in desktop-release.yml: the protection is checked before any job names the environment.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read # to read the protection of the environment
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: Check the environment
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node desktop/scripts/release/guard.mjs environment
+
+  sign:
+    name: Change and sign the manifest
+    needs: guard
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: desktop-release
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: Change and sign
+        env:
+          CHANNEL: ${{ inputs.channel }}
+          ROLLOUT: ${{ inputs.rollout }}
+          WITHDRAW: ${{ inputs.withdraw }}
+          DESKTOP_UPDATE_SIGNING_KEY: ${{ secrets.DESKTOP_UPDATE_SIGNING_KEY }}
+        run: |
+          set -euo pipefail
+          manifest="site/public/desktop/$CHANNEL.json"
+          change=()
+          [ -n "$ROLLOUT" ] && change+=(--rollout "$ROLLOUT")
+          [ -n "$WITHDRAW" ] && change+=(--withdraw "$WITHDRAW")
+          node desktop/scripts/release/manifest.mjs change "$manifest" ${change[@]+"${change[@]}"}
+          node desktop/scripts/release/sign.mjs "$manifest"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: manifest-${{ inputs.channel }}
+          path: |
+            site/public/desktop/${{ inputs.channel }}.json
+            site/public/desktop/${{ inputs.channel }}.json.sig
+          if-no-files-found: error
