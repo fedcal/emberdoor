@@ -25,6 +25,13 @@ under its old name and old version: install it under the new name if you want it
 
 - Do not remove the marketplace to add it again: that deletes the data your plugins saved.
 
+A new computer starts from the new address:
+
+```bash
+claude plugin marketplace add fedcal/emberdoor
+claude plugin install emberdoor-core@emberdoor
+```
+
 ## Type `@foundry`, not `@emberdoor`
 
 The marketplace stays registered on your computer as `foundry`, because Claude Code keeps the name it
@@ -38,13 +45,6 @@ claude plugin install emberdoor-research@foundry
 
 Wherever this site writes `@emberdoor` or `marketplace update emberdoor`, type `foundry` instead. With
 `emberdoor`, Claude Code answers that the marketplace or the plugin is not found.
-
-A new computer starts from the new address:
-
-```bash
-claude plugin marketplace add fedcal/emberdoor
-claude plugin install emberdoor-core@emberdoor
-```
 
 ## What keeps working
 

@@ -86,8 +86,10 @@ five, described in [Profiles](/en/start/profiles/).
 
 Run it from the root of your repository, from the copy of the marketplace that Claude Code keeps. The
 copy inside an installed plugin has no `profiles/` folder and answers `No profiles directory found`.
-If you added the marketplace when the project was called Foundry, replace `marketplaces/emberdoor/`
-with `marketplaces/foundry/`.
+If you added the marketplace when the project was called Foundry, the folder is
+`marketplaces/foundry/`. The command still writes `@emberdoor` names, which do not match your
+installed `@foundry` plugins (tried on 2026-12-24). Install and enable each plugin it names under
+`@foundry`.
 
 ```bash
 node ~/.claude/plugins/marketplaces/emberdoor/plugins/emberdoor-core/bin/emberdoor.mjs profile angular-spring-enterprise

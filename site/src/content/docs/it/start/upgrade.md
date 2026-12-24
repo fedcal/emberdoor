@@ -25,6 +25,13 @@ Claude Code 2.1.358 e un marketplace aggiunto come repository.
 
 - Non rimuovere il marketplace per aggiungerlo di nuovo: cancelleresti i dati salvati dai plugin.
 
+Un computer nuovo parte dal nuovo indirizzo:
+
+```bash
+claude plugin marketplace add fedcal/emberdoor
+claude plugin install emberdoor-core@emberdoor
+```
+
 ## Scrivi `@foundry`, non `@emberdoor`
 
 Sul tuo computer il marketplace resta registrato come `foundry`, perché Claude Code conserva il nome
@@ -38,13 +45,6 @@ claude plugin install emberdoor-research@foundry
 
 Dove questo sito scrive `@emberdoor` o `marketplace update emberdoor`, scrivi `foundry`. Con
 `emberdoor` Claude Code risponde che il marketplace o il plugin non si trova.
-
-Un computer nuovo parte dal nuovo indirizzo:
-
-```bash
-claude plugin marketplace add fedcal/emberdoor
-claude plugin install emberdoor-core@emberdoor
-```
 
 ## Che cosa continua a funzionare
 

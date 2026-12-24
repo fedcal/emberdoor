@@ -90,8 +90,10 @@ Ce ne sono cinque, descritti in [Profili](/it/start/profiles/).
 
 Eseguilo dalla radice del repository, dalla copia del marketplace che Claude Code conserva. La copia
 dentro un plugin installato non ha la cartella `profiles/` e risponde `No profiles directory found`.
-Se hai aggiunto il marketplace quando il progetto si chiamava Foundry, sostituisci
-`marketplaces/emberdoor/` con `marketplaces/foundry/`.
+Se hai aggiunto il marketplace quando il progetto si chiamava Foundry, la cartella è
+`marketplaces/foundry/`. Il comando scrive comunque nomi `@emberdoor`, che non corrispondono ai tuoi
+plugin `@foundry` installati (provato il 2026-12-24). Installa e abilita con `@foundry` ogni plugin che
+elenca.
 
 ```bash
 node ~/.claude/plugins/marketplaces/emberdoor/plugins/emberdoor-core/bin/emberdoor.mjs profile angular-spring-enterprise
@@ -265,7 +267,7 @@ fatti attivi e fatti scaduti o superati.
 
 | Che cosa vedi | Causa | Rimedio |
 |---|---|---|
-| `/plugin install` non risolve `emberdoor-core@emberdoor` | Il marketplace non è stato aggiunto, o è stato aggiunto con un altro nome | Riesegui `/plugin marketplace add fedcal/emberdoor` |
+| `/plugin install` non risolve `emberdoor-core@emberdoor` | Il marketplace non è mai stato aggiunto, oppure è stato aggiunto quando il progetto si chiamava Foundry e si chiama ancora `foundry` | Nel secondo caso scrivi `@foundry` ([perché](/it/start/upgrade/)); altrimenti esegui `/plugin marketplace add fedcal/emberdoor` |
 | Gli hook non scattano mai, `/mcp` non elenca `emberdoor` | La sessione è iniziata prima dell'installazione del plugin | Riavvia Claude Code oppure esegui `/reload-plugins` |
 | `emberdoor: command not found` | Non esiste un comando `emberdoor` nudo: Claude Code aggiunge la directory `bin/`, non un alias | Chiama `node <radice-plugin>/bin/emberdoor.mjs`, oppure crea un alias |
 | ` FAIL  project state directory exists` | Il progetto non è mai stato inizializzato | Esegui `emberdoor init` |
