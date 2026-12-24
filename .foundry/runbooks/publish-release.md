@@ -432,8 +432,8 @@ claude plugin update <plugin>@emberdoor          # once per installed plugin, e.
 **Do this only when no agent or session is using the plugins.** A marketplace added from a folder is
 read live: moving that checkout to a new version (here the fast-forward) removes the hooks that running
 sessions are using. Wait until no agent is running, update, then restart Claude Code. On a machine
-that added the marketplace before the rename to Emberdoor, it is still registered as `foundry`: use
-that name in these commands (`site/src/content/docs/en/start/updating.md`). This step was **not run**
+that added the marketplace before the rename to Emberdoor, it is still registered under the earlier
+name: `claude plugin marketplace list` shows it. Use that name in these commands (`site/src/content/docs/en/start/updating.md`). This step was **not run**
 for 0.3.5 on the day of the release, for this reason.
 
 Expected: the fast-forward succeeds; the update prints the new version for each plugin (12 went
