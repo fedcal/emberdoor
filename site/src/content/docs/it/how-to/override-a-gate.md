@@ -50,7 +50,8 @@ un id di override.
    voce con data precedente a oggi è scaduta e non viene onorata, e `foundry doctor` fallisce con
    `no expired gate overrides still in the file`.
 3. Riesegui il comando bloccato. Il gate lo lascia passare. Per una regola Bash registra anche un
-   evento `gate_override_used` in `.foundry/metrics/events.jsonl`.
+   evento `gate_override_used` in `.foundry/metrics/events.jsonl`, con la lunghezza e un hash del
+   tuo motivo, mai il testo.
 4. Cancella la voce quando hai finito. Progetti annidati: l'override deve essere attivo in ogni
    directory `.foundry/` tra la directory di lavoro e la cima della catena di policy, quindi un
    override nel solo progetto interno non libera un gate che il progetto esterno applica.

@@ -11,7 +11,7 @@ last_reviewed: "2026-12-08"
 essa.
 
 Non contiene competenza di dominio. Contiene il meccanismo su cui le verticali si appoggiano: i
-livelli di memoria, i quindici schemi JSON che gli agenti si passano, gli hook che bloccano le
+livelli di memoria, i diciannove schemi JSON che gli agenti si passano, gli hook che bloccano le
 affermazioni non verificate e i ritorni sovradimensionati dei subagent, il server MCP che rende
 economico il recupero della memoria, e la riga di comando `foundry`.
 
@@ -68,6 +68,7 @@ Tutti e quattro possono cercare e leggere pagine web (`WebSearch`, `WebFetch`) e
 |---|---|---|
 | `audit-agent-surface` | `/foundry-core:audit-agent-surface [--scope user\|project\|all] [--fix] [--json]` | `/foundry-core:audit-agent-surface --scope project --json` |
 | `contracts` | `/foundry-core:contracts list \| validate <schema> <path> \| new <name>` | `/foundry-core:contracts validate adr.v1 .foundry/blackboard/w1/solution-architect.json` |
+| `diagnose-session` | `/foundry-core:diagnose-session <transcript.jsonl> [--excerpts] [--json] [--out <file>]` | `/foundry-core:diagnose-session ~/.claude/projects/my-project/session.jsonl --json` |
 | `foundry-init` | `/foundry-core:foundry-init [profile]` | `/foundry-core:foundry-init angular-spring-enterprise` |
 | `handoff` | `/foundry-core:handoff` (nessun argomento) | `/foundry-core:handoff` |
 | `memory` | `/foundry-core:memory capture \| recall <query> \| prune \| index` | `/foundry-core:memory recall retry policy` |
@@ -79,6 +80,7 @@ Tutti e quattro possono cercare e leggere pagine web (`WebSearch`, `WebFetch`) e
 |---|---|---|
 | `audit-agent-surface` | Use before trusting a machine with autonomous work, after installing a plugin or MCP server from anywhere, when permission mode has been loosened, or as a periodic check. Not for auditing application code, dependencies or infrastructure. | agent configuration -> finding.v1[] + review.v1 |
 | `contracts` | Use when writing to the blackboard, when a contract validation error appears, or when designing a new agent's output. | artifact -> validation result |
+| `diagnose-session` | Use when a session was slow, expensive, stuck or ignored its plan. Not for debugging code or billing; nothing leaves the machine. | transcript.jsonl + metrics log -> review.v1 with file:line evidence |
 | `foundry-init` | Use when a project has no .foundry directory yet, when `foundry doctor` reports missing state, or when the user asks to set up Foundry here. | project -> .foundry state |
 | `handoff` | Use when finishing a delegated task, ending a wave, or pausing work that someone else will resume. | work -> handoff.v2 |
 | `memory` | Use when a decision or constraint has just been established, when you need to know what was decided before, or when the memory index exceeds its token budget. | session -> fact.v1 |
@@ -90,6 +92,7 @@ Tutti e quattro possono cercare e leggere pagine web (`WebSearch`, `WebFetch`) e
 |---|---|---|---|---|---|---|
 | `audit-agent-surface` | `sonnet` | `medium` | tu o Claude | tutti gli strumenti |  | no |
 | `contracts` | `haiku` | `low` | tu o Claude | tutti gli strumenti |  | no |
+| `diagnose-session` | `sonnet` | `medium` | tu o Claude | tutti gli strumenti |  | no |
 | `foundry-init` | ereditato | ereditato | solo tu | tutti gli strumenti |  | no |
 | `handoff` | `haiku` | `low` | tu o Claude | tutti gli strumenti |  | no |
 | `memory` | ereditato | ereditato | tu o Claude | tutti gli strumenti |  | no |
@@ -109,7 +112,7 @@ Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice n
 |---|---|---|---|---|---|
 | `SessionStart` | `startup\|resume\|clear\|compact\|fork` | `session-start.mjs` | 15 s |  | Inietta l'indice di memoria, l'elenco dei runbook, il numero di candidati di correzione in attesa, gli override di modello attivi e branch, file modificati e ultimo commit. Esegue prima il preflight di compatibilità: quando una protezione attiva non è in funzione o non è stata misurata sulla versione di Claude Code in esecuzione, o la versione non può essere letta, lo dice all'utente una volta per sessione e a Claude a ogni avvio; non blocca mai. |
 | `UserPromptSubmit` | (ogni occorrenza) | `prompt-context.mjs` | 20 s |  | Recupera solo i fatti che corrispondono al prompt e segnala il runbook il cui trigger corrisponde; basato su parole chiave e offline. |
-| `PreToolUse` | `Bash` | `guard-bash.mjs` | 15 s | `block` | Blocca i comandi che distruggono lavoro o storia; ogni blocco nomina la regola e la via d'uscita documentata. |
+| `PreToolUse` | `Bash\|Monitor` | `guard-bash.mjs` | 15 s | `block` | Blocca i comandi che distruggono lavoro o storia; ogni blocco nomina la regola e la via d'uscita documentata. |
 | `PreToolUse` | `PowerShell` | `guard-bash.mjs` | 15 s | `block` | Blocca i comandi che distruggono lavoro o storia; ogni blocco nomina la regola e la via d'uscita documentata. |
 | `PreToolUse` | `Write\|Edit\|NotebookEdit` | `guard-write.mjs` | 15 s | `block` | Tre gate sulle scritture: nega le credenziali scritte in file tracciati, chiede conferma sui percorsi protetti, chiede conferma alla prima scrittura su un file esistente che la sessione non ha mai letto. |
 | `PreToolUse` | `mcp__.*` | `connector-gate.mjs` | 15 s | `block` | Chiede conferma prima di uno strumento MCP che `data/outward-tools.json` classifica `outward` o `irreversible`; un nome non presente nella tabella conta come outward. |
@@ -124,15 +127,16 @@ Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice n
 | `PreCompact` | (ogni occorrenza) | `precompact-persist.mjs` | 20 s |  | Orienta il riassunto di compattazione a conservare ciò che la sessione ha imparato; non blocca. |
 | `SessionEnd` | (ogni occorrenza) | `session-end.mjs` | 5 s |  | Registra una riga di telemetria in locale; nessuna rete. |
 | `PostModelSwitch` | (ogni occorrenza) | `model-switch.mjs` | 5 s |  | Registra una metrica `model_switch`; non blocca e non stampa mai. |
+| `PermissionDenied` | (ogni occorrenza) | `permission-denied.mjs` | 10 s |  | Registra come evento `gate_decision` che il classificatore della modalità auto ha negato una chiamata a uno strumento (solo la categoria, mai il comando). Non stampa nulla e non blocca mai. |
 <!-- gen:hooks:end -->
 
 ## Che cos'altro contiene
 
 ### Contratti
 
-Quindici file JSON Schema 2020-12 in `plugins/foundry-core/schemas/`: `adr.v1`, `check-result.v1`,
+Diciannove file JSON Schema 2020-12 in `plugins/foundry-core/schemas/`: `adr.v1`, `check-result.v1`,
 `compliance-check.v1`, `estimate.v1`, `fact.v1`, `finding.v1`, `handoff.v1`, `handoff.v2`, `pack.v2`,
-`plan.v1`, `requirement.v1`, `review.v1`, `risk.v1`, `strike.v1` e `tracker-item.v1`. Gli agenti
+`plan.v1`, `requirement.v1`, `review.v1`, `risk.v1`, `strike.v1`, `tracker-item.v1`, `design.v1`, `plan.v2`, `debug.v1` e `review.v2`. Gli agenti
 `context-broker` e `foundry-orchestrator` restituiscono `handoff.v2`; gli altri agenti del core
 scrivono voci `fact.v1` o un file di runbook. L'elenco dei campi è in
 [Contratti](/foundry/it/reference/contracts/).
@@ -148,6 +152,15 @@ protocollo `2025-06-18`, zero dipendenze. Nove strumenti e un elenco di risorse.
 `bin/foundry.mjs`. Claude Code mette la directory `bin/` del plugin su PATH ma non crea alcuno shim,
 quindi il comando è `foundry.mjs`, non `foundry`: chiamalo come
 `node "${CLAUDE_PLUGIN_ROOT}/bin/foundry.mjs"`. Vedi [CLI](/foundry/it/reference/cli/).
+
+### Date di supporto
+
+`foundry eol check|query|list` dice se una versione è ancora supportata, e fino a quando. La sua tabella,
+`data/stack-lifecycle.json`, ha 23 voci: runtime, framework, strumenti di build e minimi degli store. Ogni voce
+indica la pagina del produttore e il giorno in cui è stata letta, e scade dopo 90 giorni. Sta nel kernel perché
+ogni plugin interroghi la stessa tabella. Aggiunge al plugin circa 112 KB, di cui 45 KB di tabella, e nulla al
+contesto di una sessione: nessun hook o skill la carica. Vedi
+[come controllare un progetto](/foundry/it/how-to/check-runtime-support/).
 
 ### Workflow
 
@@ -215,6 +228,7 @@ viene conservata ma segnalata come `unknown setting`. La tabella è generata da 
 | `lateral` | { "enabled": boolean } | `{"enabled":false}` | Attiva la card "Scan wide, strike narrow" iniettata nei subagent pilota. |
 | `lateralStrike` | "off" \| "warn" \| "block" | `"off"` | Cosa fa `strike-check` quando la risposta di un agente pilota non ha la riga `STRIKE:`. |
 | `runtime` | object { unsupported: "warn" \| "block" } | `{"unsupported":"warn"}` | Cosa succede quando la versione di Claude Code in esecuzione non esegue una protezione che il progetto ha attivato (il [preflight di compatibilità](/foundry/it/reference/compatibility/#il-preflight)). `warn`, il valore predefinito, lo dice una volta per sessione e in `foundry doctor`. `block` in più nega ogni chiamata Bash, PowerShell, di scrittura file e MCP finché Claude Code non viene aggiornato o una persona non registra un override con scadenza per `runtime-unsupported`; nega anche quando la versione non può essere letta. `enforcement: "warn"` non lo attenua; `enforcement: "off"` lo spegne insieme a ogni altro gate. Tra più directory `.foundry/` che governano, un solo `block` vince. |
+| `hookTiming` | boolean | `true` | Scrive un evento hook_timing per ogni esecuzione di un hook (solo nome dell'hook, nome dello strumento, codice di uscita e durata; nessun comando, nessun percorso). Attivo per impostazione predefinita dopo foundry init. |
 | `scale` | scale id | — | L'asse di scala (`solo`, `sme`, `enterprise`; vedi `profiles/scales.json`). Nessun default: una scala non impostata viene segnalata da `foundry doctor`, mai inventata. |
 | `connectors` | { gate, toolClasses } | `{}` | `gate: false` disattiva il connector gate; `toolClasses` associa `local`, `read`, `outward` e `irreversible` a espressioni regolari sui nomi completi `mcp__` degli strumenti. |
 <!-- gen:config:end -->

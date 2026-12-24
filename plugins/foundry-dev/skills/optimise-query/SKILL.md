@@ -102,8 +102,11 @@ For a write, keep it harmless:
 BEGIN; EXPLAIN (ANALYZE, BUFFERS) <the update>; ROLLBACK;
 ```
 
+Connect by service name, never with an address that holds a password: see
+`${CLAUDE_PLUGIN_ROOT}/references/postgres-connection.md`.
+
 ```bash
-psql "$DATABASE_URL" -f query.sql > .foundry/scratch/$SESSION/plan-before.txt
+psql service=app_dev -f query.sql > .foundry/scratch/$SESSION/plan-before.txt
 ```
 
 Read it in this order — the order matters, because fixing the wrong layer first wastes the
@@ -170,7 +173,7 @@ that change and rebuild.
 Same statement, same parameters, same dataset, same warm/cold state.
 
 ```bash
-psql "$DATABASE_URL" -f query.sql > .foundry/scratch/$SESSION/plan-after.txt
+psql service=app_dev -f query.sql > .foundry/scratch/$SESSION/plan-after.txt
 diff -u .foundry/scratch/$SESSION/plan-before.txt .foundry/scratch/$SESSION/plan-after.txt
 ```
 

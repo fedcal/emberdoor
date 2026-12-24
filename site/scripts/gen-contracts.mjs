@@ -12,7 +12,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { CORE, run, table } from './lib/b3.mjs';
+import { CORE, code, run, table } from './lib/b3.mjs';
 
 const dir = path.join(CORE, 'schemas');
 const files = fs.readdirSync(dir).filter((f) => f.endsWith('.schema.json')).sort();
@@ -26,7 +26,7 @@ const KEYWORDS = [...kw[1].matchAll(/'([^']+)'/g)].map((m) => m[1]);
 const FORMATS = [...fm[1].matchAll(/^\s+'?([\w-]+)'?:/gm)].map((m) => m[1]);
 
 const typeOf = (p) => {
-  if (p.$ref) return `$ref ${p.$ref}`;
+  if (p.$ref) return `$ref ${p.$ref.replace(/^https:.*\/|\.schema\.json$/g, '')}`; // finding.v1
   if (p.const !== undefined) return `const ${JSON.stringify(p.const)}`;
   const t = Array.isArray(p.type) ? p.type.join('\\|') : p.type ?? 'any';
   return p.type === 'array' && p.items ? `${t}<${typeOf(p.items)}>` : t;
@@ -34,7 +34,7 @@ const typeOf = (p) => {
 const constraints = (p) => {
   const o = [];
   if (p.enum) o.push(p.enum.map((v) => `\`${v}\``).join(' \\| '));
-  if (p.pattern) o.push(`pattern \`${p.pattern.replace(/\|/g, '\\|')}\``);
+  if (p.pattern) o.push(`pattern ${code(p.pattern)}`);
   if (p.format) o.push(`format ${p.format}`);
   if (p.minLength !== undefined || p.maxLength !== undefined) o.push(`length ${p.minLength ?? 0}–${p.maxLength ?? '∞'}`);
   if (p.minItems !== undefined || p.maxItems !== undefined) o.push(`items ${p.minItems ?? 0}–${p.maxItems ?? '∞'}`);

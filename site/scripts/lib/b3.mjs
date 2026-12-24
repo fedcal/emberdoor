@@ -14,6 +14,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { codeCell } from './table-cell.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const REPO = path.resolve(HERE, '..', '..', '..');
@@ -31,8 +32,8 @@ const triple = (v) => v.split('.').map(Number);
 export const byVersion = (a, b) => { const [x, y] = [triple(a), triple(b)]; return x[0] - y[0] || x[1] - y[1] || x[2] - y[2]; };
 export const SESSION_AI_AGENT = `claude-code_${RUNTIME_SUPPORT.protections.map((p) => p.floor).sort(byVersion).pop().replace(/\./g, '-')}_harness`;
 
-export const esc = (s) => String(s).replace(/\|/g, '\\|').replace(/\n/g, ' ');
-export const code = (s) => '`' + String(s).replace(/\|/g, '\\|') + '`';
+/** Literal text as inline code in a table cell. */
+export const code = codeCell;
 
 /** Markdown table. Cells are escaped here; pass already-formatted inline markdown. */
 export function table(headers, rows) {

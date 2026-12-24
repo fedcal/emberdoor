@@ -9,6 +9,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { emit, yamlString, reviewDate } from './lib/gen-util.mjs';
+import { codeCell } from './lib/table-cell.mjs';
 
 const REVIEWED = reviewDate(['plugins/foundry-core']);
 import { extractAll } from './lib/extract-strings.mjs';
@@ -20,12 +21,6 @@ const { doctor, config, bash } = extractAll();
 // A string with nested template literals is cut at the inner backtick; do not publish half a string.
 const whole = (s) => (s.match(/\$\{/g) || []).length === (s.match(/\}/g) || []).length && !s.endsWith('(');
 const rows = (list) => list.filter((x) => whole(x.text));
-
-// Inline code that itself contains backticks needs a longer delimiter.
-const code = (t) => {
-  const esc = t.replace(/\|/g, '\\|');
-  return t.includes('`') ? '`` ' + esc + ' ``' : '`' + esc + '`';
-};
 
 const problems = [];
 function fixFor(kind, text) {
@@ -41,7 +36,7 @@ const table = (kind, list, lang) => {
     const f = fixFor(kind, r.text);
     if (!f) continue;
     used.add(`${kind}:${f.match}`);
-    out.push(`| ${code(r.text)} | ${f[lang]} |`);
+    out.push(`| ${codeCell(r.text)} | ${f[lang]} |`);
   }
   return out.join('\n');
 };
@@ -49,7 +44,7 @@ const bashTable = (lang) => bash.map((r) => {
   const f = fixes.bash[r.id];
   if (!f) { problems.push(`no fix for bash rule ${r.id}`); return ''; }
   used.add(`bash:${r.id}`);
-  return `| \`${r.id}\` | ${code(r.text)} | ${f[lang]} |`;
+  return `| \`${r.id}\` | ${codeCell(r.text)} | ${f[lang]} |`;
 }).join('\n');
 
 const en = {
