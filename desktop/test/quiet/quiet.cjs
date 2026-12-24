@@ -46,7 +46,11 @@ Object.assign(BrowserWindow.prototype, {
 });
 
 // A dialog of the system would be shown: a test that needs one puts its own answer in place of these.
-for (const name of ['showMessageBox', 'showOpenDialog', 'showSaveDialog']) dialog[name] = async () => { throw new Error(`${name}: no test has answered this dialog`); };
+const unanswered = (name) => { throw new Error(`${name}: no test has answered this dialog`); };
+for (const name of ['showMessageBox', 'showOpenDialog', 'showSaveDialog']) {
+  dialog[name] = async () => unanswered(name);
+  dialog[`${name}Sync`] = () => unanswered(`${name}Sync`);
+}
 dialog.showErrorBox = (title) => console.error(`error box: ${title}`);
 
 app.on('browser-window-created', (_event, window) => window.webContents.setBackgroundThrottling(false));

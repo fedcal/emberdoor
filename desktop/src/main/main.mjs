@@ -24,7 +24,7 @@ import { createLog } from '../services/log.mjs';
 import { createProjects } from '../services/projects.mjs';
 import { createSettings } from '../services/settings.mjs';
 import { createWindowMemory } from '../services/window-memory.mjs';
-import { createAskPerson } from './confirm.mjs';
+import { createAskPerson, createMayLeave } from './confirm.mjs';
 import { isTrustedSender, lockContents, lockSession, resolverRules, windowPreferences } from './hardening.mjs';
 import { menuTemplate } from './menu.mjs';
 import { createPageHandler, START_PAGE } from './protocol.mjs';
@@ -111,7 +111,7 @@ async function start() {
   const memory = createWindowMemory(store, { onProblem: (error) => console.error(`window: ${error.name}: ${error.code ?? 'no code'}`) });
   await memory.load();
   onQuit(memory.flush);
-  const appWindow = createWindowControl({ screen, memory, platform: process.platform, tell: () => tell('display') });
+  const appWindow = createWindowControl({ screen, memory, platform: process.platform, tell: () => tell('display'), mayLeave: createMayLeave({ dialog, translate }) });
   const applySettings = () => {
     nativeTheme.themeSource = settings.get().theme;
     Menu.setApplicationMenu(Menu.buildFromTemplate(menuTemplate(translate(), { platform: process.platform, developerTools, zoom: (request) => appWindow.change({ zoom: request }) })));

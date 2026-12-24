@@ -145,6 +145,51 @@ describe('the window', { skip: WINDOWS }, () => {
   }
 });
 
+describe('closing with changes that are not saved', { skip: WINDOWS }, () => {
+  test('asks first; staying keeps what was written and the window goes on working, leaving closes the app', async () => {
+    const s = await launch({ claude: false });
+    try {
+      await s.chooseFolder(s.project);
+      await s.page.locator('#choose').click();
+      await s.page.locator('#view-config').click();
+      const name = s.page.locator('[id="tenant.name"]');
+      const windows = () => s.app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().length);
+      await name.click();
+      await s.page.keyboard.type('Payments');
+      await s.answerClosing(0);
+      await ask(s, { fullScreen: true });
+      for (const close of ['window', 'app']) {
+        await s.app.evaluate(({ app, BrowserWindow }, what) => { globalThis.asked = null; if (what === 'app') app.quit(); else BrowserWindow.getAllWindows()[0].close(); }, close);
+        await until(async () => (await s.asked())?.message, 'Close without saving?');
+        assert.deepEqual([await windows(), await name.inputValue()], [1, 'Payments'], close);
+      }
+      const { defaultId, cancelId, buttons } = await s.asked();
+      assert.deepEqual([defaultId, cancelId, buttons], [0, 0, ['Go back', 'Close without saving']]);
+      await ask(s, { fullScreen: false });
+      await fullScreenIs(s, false);
+      await ask(s, { zoom: 125 });
+      await zoomIs(s, 125);
+      await s.answerClosing(1);
+      await s.app.evaluate(({ app }) => { setTimeout(() => app.quit(), 50); });
+      assert.equal(await s.left(), 0);
+    } finally { await s.close(); }
+  });
+
+  test('a saved configuration closes with no question', async () => {
+    const s = await launch({ claude: false });
+    try {
+      await s.chooseFolder(s.project);
+      await s.page.locator('#choose').click();
+      await s.page.locator('#view-config').click();
+      for (const [id, text] of [['tenant.name', 'Payments'], ['tenant.id', 'payments']]) { await s.page.locator(`[id="${id}"]`).click(); await s.page.keyboard.type(text); }
+      await s.page.locator('#save').click();
+      await until(async () => (await s.script("window.foundry.ask('config.load')")).data.state, 'saved');
+      await s.app.evaluate(({ app }) => { setTimeout(() => app.quit(), 50); });
+      assert.equal(await s.left(), 0, 'an unanswered question would have kept it open');
+    } finally { await s.close(); }
+  });
+});
+
 describe('the window after the app was closed', { skip: WINDOWS }, () => {
   const place = (s) => inWindow(s, (w) => ({ bounds: w.getNormalBounds(), full: w.isFullScreen(), large: w.isMaximized() }));
 
