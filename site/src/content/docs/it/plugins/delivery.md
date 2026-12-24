@@ -129,7 +129,7 @@ se per te conta, fallo vietare dalla piattaforma.
 |---|---|---|
 | è fallito | 1 | un'esecuzione completa successiva dello stesso test |
 | ha saltato un test, non ne ha eseguito nessuno o non si è potuto misurare | 2 | un'esecuzione completa successiva dello stesso test |
-| non è più sulla tua piattaforma com'era | 2 | nulla |
+| non è più sulla tua piattaforma com'era | 2 | nulla, per l'attività o il rilascio a cui appartiene |
 
 Fino ad allora un rilascio non diventa `live`, un'attività non diventa `mergeable` e il controllo sul commit non è `success`. Uno stato raggiunto prima resta nel registro. Un'esecuzione completa non salta nessun test e ne esegue almeno uno. Deve essere lo stesso test nello stesso
 ambiente: per un rilascio sugli stessi digest, per un'attività sullo stesso commit o su uno successivo della sua modifica. Conta anche un test che il file della consegna non nomina.
@@ -142,9 +142,9 @@ albero dei sorgenti che la piattaforma ha dato dopo. Se chiudi una modifica senz
 All'altra modifica `success` può solo essere tolto: per unirla dopo un risultato negativo, riaprila come modifica nuova.
 
 **Quando un rilascio è in produzione e un suo risultato non è buono,** le sue attività restano `in_release` e non diventano `delivered`. Un'attività che era già `delivered` resta così, e il suo controllo non è più `success`.
-Lo rimediano due cose:
+Per l'attività lo rimediano due cose:
 
-- un'esecuzione completa successiva dello stesso test sugli stessi digest;
+- un'esecuzione completa successiva dello stesso test sugli stessi digest, a meno che il risultato sia stato eliminato;
 - un rilascio più recente che contiene la modifica dell'attività ed è in produzione, con ogni risultato richiesto positivo e nessuno saltato o non misurato. L'attività diventa allora `delivered` con quello più recente.
 
 Il risultato negativo resta nel registro. `status` lo mostra nella storia dell'attività, per esempio `release 1.5.0 failed verify in production (run/1200); delivered with release 1.5.1`. Il vecchio rilascio risponde ancora con il codice di uscita 1 o 2 quando lo indichi.
@@ -158,7 +158,9 @@ Il risultato negativo resta nel registro. `status` lo mostra nella storia dell'a
 | non la contiene: la modifica è stata annullata, o il rilascio viene da un altro branch | resta `in_release` | quello del vecchio rilascio: 1 se lì un test è fallito, altrimenti 2 |
 | non si può leggere: c'è solo una parte della modifica, o il tuo clone non ha il commit | resta `in_release` | 2 |
 
-Per questo esegui `reconcile` in un clone con tutta la storia e con il commit del rilascio. Una modifica che hai copiato su un altro branch, per esempio con `git cherry-pick`, per git è un commit diverso, quindi non viene riconosciuta.
+Quando un'attività ha più di una modifica unita, il rilascio più recente deve contenerle tutte. Se annulli la prima e rifai il lavoro in un altro modo, l'attività resta `in_release`: nessuno può distinguerla da un'attività a cui manca una parte.
+
+Per questo esegui `reconcile` in un clone con tutta la storia e con il commit del rilascio, fatto senza `--depth` e senza `--filter`. Una modifica che hai copiato su un altro branch, per esempio con `git cherry-pick`, per git è un commit diverso, quindi non viene riconosciuta.
 
 Un rilascio più vecchio, che non è più l'ultimo andato in produzione, viene guardato solo se lo indichi, o finché una sua attività non è `delivered`.
 

@@ -80,6 +80,16 @@ describe('place by place', () => {
   for (const [title, first, change, later, expected] of rows) test(`${title}: ${expected}`, () => assert.equal(after2(first, change, later), expected));
 });
 
+test('a partial clone is not asked, because an old git would bring what is missing from the network', () => {
+  const partial = path.join(tempDir(), 'clone');
+  git(path.dirname(partial), ['clone', '-q', p.remote, partial]);
+  git(partial, ['config', 'remote.origin.promisor', 'true']);
+  const asked = [];
+  const real = createGit({ root: partial });
+  assert.equal(createContains((args, more) => { asked.push(args[0]); return real(args, more); })(commits.repaired, commits.merge), 'unknown');
+  assert.deepEqual(asked, ['config']);
+});
+
 test('a clone that holds a part of the history says that it cannot tell', () => {
   const shallow = path.join(tempDir(), 'clone');
   git(path.dirname(shallow), ['clone', '-q', '--depth', '1', '--no-single-branch', pathToFileURL(p.remote).href, shallow]);

@@ -11,7 +11,7 @@ import { cleanTemps, tempDir } from './fixtures/project.mjs';
 import { git, platform } from './fixtures/platform.mjs';
 import { at, releaseFacts, sha } from './fixtures/history.mjs';
 import { resultOf } from './fixtures/results-table.mjs';
-import { look, newerFacts, sourceIn, taskOf } from './fixtures/newer-release.mjs';
+import { SECOND, look, newerFacts, secondChangeIn, sourceIn, taskOf } from './fixtures/newer-release.mjs';
 
 let p;
 let root;
@@ -111,6 +111,35 @@ describe('which of the newer releases answers', () => {
     assert.notEqual(report.exitCode, 0, JSON.stringify(report));
     assert.deepEqual(taskIn(report).added, []);
   });
+});
+
+describe('a second change of the task, merged after the first release went wrong', () => {
+  const EXIT = { failed: { yes: 0, no: 1, unknown: 2 }, deleted: { yes: 0, no: 2, unknown: 2 } };
+  for (const [n, [name, first]] of SECOND.flatMap((s) => Object.keys(EXIT).map((f) => [s, f])).entries()) {
+    test(`it ${name}; in the first release a result was ${first}`, async () => {
+      // Every story needs commits of its own, so it has a platform of its own.
+      const own = await platform();
+      try {
+        const [source] = sourceIn(own.remote);
+        const { second, from, answer } = secondChangeIn(own.remote, source)[name];
+        const clone = own.clone();
+        const [id, one, two] = [`ORD-${9100 + n}`, `r-${930 + 2 * n}`, `r-${931 + 2 * n}`];
+        const result = (f) => { f.tests.push(inProduction(200, first === 'failed' ? { status: 'fail' } : {})); };
+        await look(own, clone, { release: one, facts: oldFacts(one, id, source) });
+        await look(own, clone, { release: one, facts: oldFacts(one, id, source, result) });
+        if (first === 'deleted') await look(own, clone, { release: one, facts: oldFacts(one, id, source) });
+        const facts = taskOf(source, (f) => {
+          f.id = id;
+          f.changes.push({ at: at(210), ref: 'change/400', closed: null, heads: [{ commit: sha('second'), at: at(210) }], bases: [{ tree: sha('tree-second'), at: at(210) }], merged: { commit: second, at: at(220) } });
+        });
+        await look(own, clone, { release: two, facts: newerFacts({ id: two, commit: from }) });
+        for (const _ of [1, 2]) {
+          const report = await look(own, clone, { task: id, facts });
+          assert.deepEqual([report.exitCode, taskIn(report).state], [EXIT[first][answer], answer === 'yes' ? 'delivered' : 'in_release'], JSON.stringify(report));
+        }
+      } finally { await own.close(); }
+    });
+  }
 });
 
 test('a release that went back sends nowhere a task that is in production with another one', async () => {

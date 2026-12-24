@@ -17,6 +17,8 @@
  * task = { id, project, items[], branches[], changes[], candidates[], tests[], deployments[], observations[] }
  *   items        { state, assignee: account|null }         state is one of ITEM_STATES, or `unmapped`
  *   changes      { heads: [{ commit, at }], bases: [{ tree, at }], merged: { commit, at }|null, closed: { at }|null }
+ *                `merged.commit`: the commit whose difference from its first parent is the whole change. After a
+ *                merge that puts several commits on the branch without one of its own, git compares only that one
  *                `bases`: the source tree the merge would give, each time it changed, so also when another
  *                change was merged first: only this shows that a test of one change ran on the other as well
  *   candidates   { commit, tree, digests }

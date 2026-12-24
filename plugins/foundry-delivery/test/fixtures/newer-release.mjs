@@ -167,6 +167,36 @@ export function newerRows(commitsOf) {
   return [...rows, ...listed].map((row, n) => rowOf(row, n, commitsOf(n)));
 }
 
+/**
+ * A second change of the same task, merged after the first release went wrong, and what the newer release
+ * was built from. All that the task merged counts: that one change took the other one back on purpose, or
+ * that a part of the task is missing, looks the same from outside.
+ */
+export function secondChangeIn(remote, first) {
+  const { write, run, on } = sourceClone(remote);
+  const merged = (name, start, files) => {
+    on(`${name}-change`, start);
+    write(files);
+    on(name, start);
+    run('merge', '-q', '--no-ff', '-m', 'merge', `${name}-change`);
+    const merge = run('rev-parse', 'HEAD');
+    run('push', '-q', 'origin', name);
+    return merge;
+  };
+  const repair = merged('second-repair', first.merge, { 'order.txt': withLines({ ...CHANGE, 5: 'the change, repaired' }) });
+  const other = merged('second-other', first.reverted, { 'other.txt': 'done in another way\n' });
+  const again = merged('second-again', first.reverted, { 'order.txt': withLines(CHANGE), 'new.txt': 'new\n', 'other.txt': 'and more\n' });
+  const oneBack = merged('second-one-back', first.merge, { 'order.txt': withLines({ 5: 'the change, repaired' }) });
+  return {
+    'repairs the first': { second: repair, from: repair, answer: 'yes' },
+    'brings the first again after a revert': { second: again, from: again, answer: 'yes' },
+    'does it in another way after a revert': { second: other, from: other, answer: 'no' },
+    'takes one place of the first back': { second: oneBack, from: oneBack, answer: 'unknown' },
+    'is not in the newer release': { second: repair, from: first.repaired, answer: 'no' },
+  };
+}
+export const SECOND = ['repairs the first', 'brings the first again after a revert', 'does it in another way after a revert', 'takes one place of the first back', 'is not in the newer release'];
+
 export async function look(p, root, { release, task, facts }) {
   if (release && facts) p.state.releases[release] = facts;
   if (task && facts) p.state.tasks[task] = facts;

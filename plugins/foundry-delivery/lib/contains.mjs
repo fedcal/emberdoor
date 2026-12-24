@@ -11,15 +11,15 @@
  *   unknown  everything else: only some places are back, lines of the change were taken out, a file is
  *            gone, a binary file changed again, or this clone has not the commits
  *
- * Nothing is fetched. A change that was brought to another branch as a copy is a different commit, so it is
+ * Nothing is fetched, so a clone that left files out (`git clone --filter`) always gets `unknown`. A change that was brought to another branch as a copy is a different commit, so it is
  * not recognised. When a merge puts several commits on the branch without a commit of its own, only the
  * places of the last one are looked at.
  */
 import { shallowAt } from './record-git.mjs';
 
 const COMMIT = /^[a-f0-9]{40,64}$/;
-/** A missing file of a partial clone is not brought from the network, and no local replacement is believed. */
-const HERE = { env: { GIT_NO_LAZY_FETCH: '1', GIT_NO_REPLACE_OBJECTS: '1' } };
+/** No local replacement of a commit is believed. */
+const HERE = { env: { GIT_NO_REPLACE_OBJECTS: '1' } };
 const ABSENT = '000000';
 const isFile = ({ mode }) => mode.startsWith('100');
 /** Bytes as text and back without loss: neither a file nor its name has to be UTF-8. */
@@ -98,8 +98,12 @@ function fileNow(git, { before, after }, now) {
   return own && later ? own.map((h) => placeNow(h, later)) : ['unknown'];
 }
 
+/** A clone that left files out brings each one from the network when it is asked for, and not every git can be told not to. */
+const isPartial = (git) => git(['config', '--get-regexp', '^(extensions\\.partialclone|remote\\..*\\.promisor)$'], HERE).status !== 1;
+
 function look(git, commit, merged) {
-  if (![commit, merged].every((c) => COMMIT.test(c ?? '') && git(['cat-file', '-e', `${c}^{commit}`], HERE).ok)) return 'unknown';
+  if (![commit, merged].every((c) => COMMIT.test(c ?? '')) || isPartial(git)) return 'unknown';
+  if (![commit, merged].every((c) => git(['cat-file', '-e', `${c}^{commit}`], HERE).ok)) return 'unknown';
   const cut = shallowAt(git);
   const { status } = git(['merge-base', '--is-ancestor', merged, commit], HERE);
   if (status === 1) return cut.length ? 'unknown' : 'no';

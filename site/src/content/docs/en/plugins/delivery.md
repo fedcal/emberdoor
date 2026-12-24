@@ -128,7 +128,7 @@ if that matters, let the platform forbid it.
 |---|---|---|
 | failed | 1 | a later complete run of the same test |
 | skipped a test, ran none, or could not be measured | 2 | a later complete run of the same test |
-| is no longer on your platform as it was | 2 | nothing |
+| is no longer on your platform as it was | 2 | nothing, for the task or release that it belongs to |
 
 Until then a release does not become `live`, a task does not become `mergeable`, and the check on the commit is not `success`. A state that was reached before stays in the record. A complete run skips no test and runs at least one. It has to be the same test in the same
 environment: for a release on the same digests, for a task on the same commit or a later one of its change. A test that the delivery file does not name counts too.
@@ -141,9 +141,9 @@ that the platform gave after it. When you close a change without merging it, a l
 On the other change `success` is only ever taken away, so to merge that one after a bad result, open it again as a new change.
 
 **When a release is live and one of its results is bad,** its tasks stay `in_release` and do not become `delivered`. A task that was `delivered` before stays so, and its check is not `success` any more.
-Two things make up for it:
+For the task, two things make up for it:
 
-- a later complete run of the same test on the same digests;
+- a later complete run of the same test on the same digests, unless the result was deleted;
 - a newer release that holds the change of the task and is live, with every required result passed and none skipped or not measured. The task is then `delivered` with the newer one.
 
 The bad result stays in the record. `status` shows it in the history of the task, for example `release 1.5.0 failed verify in production (run/1200); delivered with release 1.5.1`. The old release still answers with exit code 1 or 2 when you name it.
@@ -157,7 +157,9 @@ The bad result stays in the record. `status` shows it in the history of the task
 | does not hold it: the change was reverted, or it comes from another branch | stays `in_release` | the one of the old release: 1 when a test failed there, otherwise 2 |
 | cannot be read: only a part of the change is there, or your clone has not the commit | stays `in_release` | 2 |
 
-For this, run `reconcile` in a clone with the whole history and with the commit of the release. A change that you copied to another branch, for example with `git cherry-pick`, is a different commit for git, so it is not recognised.
+When a task has more than one merged change, the newer release has to hold all of them. If you revert the first one and do the work in another way, the task stays `in_release`: nobody can tell that from a task with a part missing.
+
+For this, run `reconcile` in a clone with the whole history and with the commit of the release, made without `--depth` and without `--filter`. A change that you copied to another branch, for example with `git cherry-pick`, is a different commit for git, so it is not recognised.
 
 An older release that is no longer the last one to go live is looked at only when you name it, or while one of its tasks is not `delivered`.
 
