@@ -29,7 +29,9 @@
  *  - `find` with -exec/-delete/-fprint, `awk` with an output redirection, system() or -i,
  *    `xargs` running a writer, and a double-quoted `$(…)` or backtick: when the command names the
  *    switchboard;
- *  - a target built only from a substitution (`> $OUT`): when the command names the switchboard.
+ *  - a target built only from a substitution (`> $OUT`): when the command names the switchboard;
+ *  - a target with a variable in it is judged with the values the command gives it (lib/shell-values.mjs),
+ *    and as one of the files when the command holds the start of its name and the target can be the rest.
  * Not covered: a name assembled from pieces in an interpreter (`'.fou'+'ndry'`), a script file
  * or Makefile that writes it, an archive or patch extracted at the project root whose members
  * name `.foundry/…`, git commands that rewrite tracked files wholesale (checkout of a
@@ -41,10 +43,14 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { SETTINGS_FILES, hardLinkedSettings } from './settings-link.mjs';
+import { foldName } from './fold-name.mjs';
+import { PRODUCT_NAMES, STATE_DIRS, envNames } from './names.mjs';
+import { filledIn, valuesOf } from './shell-values.mjs';
 
 export const CD = new Set(['cd', 'pushd', 'chdir', 'set-location', 'sl', 'push-location']);
 const PREFIX = new Set(['sudo', 'command', 'builtin', 'exec', 'nohup', 'time', 'env', 'doas',
-  '{', '}', '!', 'then', 'do', 'else', 'elif', 'if', 'while', 'until']);
+  'coproc', '{', '}', '!', 'then', 'do', 'else', 'elif', 'if', 'while', 'until']);
 export const DEST_LAST = new Set(['cp', 'install', 'ln', 'rsync', 'scp', 'ditto', 'copy-item', 'cpi', 'copy', 'cpp']);
 const ALL_OPERANDS = new Set(['mv', 'tee', 'touch', 'truncate', 'rm', 'unlink', 'shred', 'rmdir', 'mkdir', 'ed', 'red', 'ex',
   'move-item', 'mi', 'move', 'set-content', 'sc', 'add-content', 'ac', 'out-file', 'new-item', 'ni',
@@ -59,10 +65,22 @@ const INTERPRETERS = new Set(['python', 'python3', 'python2', 'node', 'nodejs', 
   'sh', 'bash', 'zsh', 'dash', 'ksh', 'fish', 'pwsh', 'powershell', 'cmd', 'invoke-expression', 'iex', 'start-process']);
 const WRITERS = new Set([...DEST_LAST, ...ALL_OPERANDS, ...IN_PLACE, ...INTERPRETERS, ...Object.keys(OUTPUT_OPTION),
   'dd', 'uniq', 'split', 'cpio', 'tar', 'unzip', 'git']);
-const SWITCHBOARD_FILES = ['config.json', 'overrides.json', 'approvals.json'];
+// STATE_DIRS (lib/names.mjs): the folders that hold the switchboard, one per name the product has had.
+// Every rule here and in lib/switchboard-reads.mjs is built from that list.
+export { STATE_DIRS };
+const SWITCHBOARD_FILES = SETTINGS_FILES;
+const DIR_NAMES = STATE_DIRS.map((d) => d.slice(1)).join('|');
+/** The start of such a folder's name, or its name without the dot: a word worth looking at. */
+const DIR_START = STATE_DIRS.map((d, i) => `${i ? '(?<![\\w-])' : ''}\\.${d[1]}`).join('|');
+/** Where a `cd` that cannot be followed may lead. `~/site.example` is no start of a newer folder name. */
+const CD_HINT = new RegExp(STATE_DIRS.map((d, i) => `${i ? '(?<![\\w-])' : ''}\\.${d[1]}`).join('|'), 'i');
+const DIR_HINT = new RegExp(`${DIR_START}|${DIR_NAMES}`, 'i');
+const PROPERTY_ACCESS = new RegExp(`([)\\]]\\??)\\.(?=${DIR_NAMES})`, 'gi');
 const SWITCHBOARD_WORD = /config|overrides|approvals/i;
 const MAX_CWD = 1024;
 const MAX_REALPATH = 64;
+// The names made from the values of variables have a budget of their own: several values make several names.
+const MAX_REALPATH_FILLED = 256;
 const MAX_BRACE_GROUPS = 8;
 const MAX_BRACE_EXPANSIONS = 256;
 // Expanding 256 copies of a 99,000-character word is 25 MB of work for nothing: past this, judge
@@ -173,7 +191,7 @@ export function tokenize(cmd, { dqEscapes = false } = {}) {
       if (ch === '(' && cur.endsWith('$')) cur += SUBST; // `> $(…)/x` keeps a target word
       endSegment(ch);
     } else if (ch === '|') {
-      if (cmd[i - 1] === '>') cur += ch;
+      if (cmd[i - 1] === '>' || (cmd[i - 1] === '&' && cmd[i - 2] === '>')) cur += ch; // `>|`, `>&|`
       else if (cmd[i + 1] === '|') { endSegment('||'); i += 1; } else endSegment('|');
     } else if (ch === '&') {
       if (cmd[i + 1] === '&') { endSegment('&&'); i += 1; }
@@ -231,7 +249,8 @@ export function expandBraces(component) {
  * leading dot must be literal, as in bash); SUBST matches anything; letters fold case (macOS and
  * Windows file systems do). A DP over pattern x name: linear in the pattern, `name` is short.
  */
-export function globCouldBe(pattern, name) {
+export function globCouldBe(word, name) {
+  const pattern = foldName(word);
   const tokens = [];
   let fixed = 0;
   for (let i = 0; i < pattern.length; i += 1) {
@@ -248,10 +267,10 @@ export function globCouldBe(pattern, name) {
       if (last && last.star) { last.dot = last.dot || t.dot; continue; }
       tokens.push(t);
     } else if (ch === '?') { tokens.push({ any: 1 }); fixed += 1; }
-    else if (ch === '\\' && i + 1 < pattern.length) { tokens.push({ lit: pattern[i + 1].toLowerCase() }); fixed += 1; i += 1; }
-    else { tokens.push({ lit: ch.toLowerCase() }); fixed += 1; }
+    else if (ch === '\\' && i + 1 < pattern.length) { tokens.push({ lit: pattern[i + 1] }); fixed += 1; i += 1; }
+    else { tokens.push({ lit: ch }); fixed += 1; }
   }
-  const n = name.toLowerCase();
+  const n = foldName(name);
   if (fixed > n.length) return false;
   if (n.startsWith('.') && tokens.length && !tokens[0].lit && !tokens[0].dot) return false;
   let row = new Array(n.length + 1).fill(false);
@@ -269,7 +288,7 @@ export function globCouldBe(pattern, name) {
 }
 
 function componentCouldBe(component, name) {
-  if (component.toLowerCase() === name) return true;
+  if (foldName(component) === name) return true;
   if (!/[*?[{\\]/.test(component) && !component.includes(SUBST)) return false;
   const expansions = expandBraces(component);
   if (expansions === null) return true;
@@ -278,14 +297,16 @@ function componentCouldBe(component, name) {
 
 const pureSubst = (c) => c.length > 0 && [...c].every((ch) => ch === SUBST);
 
+const couldBeStateDir = (component) => STATE_DIRS.some((d) => componentCouldBe(component, d));
+
 /** Is a normalised posix path `.foundry` itself, or a switchboard file directly in it? */
-function isSwitchboardPath(p) {
+export function isSwitchboardPath(p) {
   const parts = p.split('/').filter((x) => x && x !== '.');
   const n = parts.length;
   if (!n) return false;
   const last = parts[n - 1];
-  if (!pureSubst(last) && componentCouldBe(last, '.foundry')) return true;
-  return n >= 2 && componentCouldBe(parts[n - 2], '.foundry')
+  if (!pureSubst(last) && couldBeStateDir(last)) return true;
+  return n >= 2 && couldBeStateDir(parts[n - 2])
     && SWITCHBOARD_FILES.some((f) => componentCouldBe(last, f));
 }
 
@@ -309,7 +330,7 @@ function spellings(word) {
  */
 export function namesSwitchboard(text) {
   for (const raw of String(text).split(/[\s'"`,;()=+<>|&:]+/)) {
-    if (!raw || !/\.f|foundry/i.test(raw)) continue;
+    if (!raw || !DIR_HINT.test(raw)) continue;
     if (spellings(raw).some((t) => isSwitchboardPath(path.posix.normalize(t)))) return true;
   }
   return false;
@@ -322,7 +343,7 @@ export function namesSwitchboard(text) {
  * never a `)` or a `]`. Only for programs that are not shells: in `sh -c "…"` the text is shell,
  * where `$(pwd).foundry` could be a path (issue #166).
  */
-const withoutPropertyAccess = (code) => String(code).replace(/([)\]]\??)\.(?=foundry)/gi, '$1 ');
+const withoutPropertyAccess = (code) => String(code).replace(PROPERTY_ACCESS, '$1 ');
 const SHELL_PROGRAMS = new Set(['sh', 'bash', 'zsh', 'dash', 'ksh', 'fish', 'pwsh', 'powershell', 'cmd', 'invoke-expression', 'iex', 'start-process']);
 
 /* ------------------------------------------------------------------ resolution */
@@ -336,11 +357,11 @@ function danglingTarget(p) {
 
 /**
  * The path a write to `abs` really lands on, or null past MAX_REALPATH distinct lookups: an
- * unresolved target counts as protected rather than letting the 65th one through unread.
+ * unresolved target counts as protected rather than letting the next one through unread.
  */
 function realResolve(abs, state) {
   if (state.real.has(abs)) return state.real.get(abs);
-  if (state.real.size >= MAX_REALPATH) return null;
+  if (state.real.size >= state.maxReal) return null;
   const out = realLookup(abs);
   state.real.set(abs, out);
   return out;
@@ -369,7 +390,9 @@ function realLookup(abs) {
 
 function realIsSwitchboard(abs, state) {
   const real = realResolve(abs, state);
-  return real === null || isSwitchboardPath(real);
+  if (real === null || isSwitchboardPath(real)) return true;
+  if (!state.hardLinked.has(real)) state.hardLinked.set(real, hardLinkedSettings(real, state.start));
+  return state.hardLinked.get(real);
 }
 
 export function resolveAgainst(cwd, t) {
@@ -377,18 +400,39 @@ export function resolveAgainst(cwd, t) {
   return path.posix.normalize(path.posix.join(cwd || '.', t));
 }
 
+/** `.foundry/con`: the folder, and the start of the name of one of the files in it. */
+function startsSwitchboardName(text) {
+  if (!DIR_HINT.test(text)) return false;
+  return text.split(/[\s=:,;|&<>(){}'"`\uffff]+/).some((word) => word.includes('/') && spellings(word).some((t) => {
+    const [dir, last] = path.posix.normalize(t).split('/').slice(-2);
+    return Boolean(last) && !dir.includes(SUBST) && couldBeStateDir(dir)
+      && SWITCHBOARD_FILES.some((f) => f !== foldName(last) && f.startsWith(foldName(last)));
+  }));
+}
+
+/** The text after the last variable, when what is before it can be a folder and a start of a name; else null. */
+function restOfName(t) {
+  const first = t.indexOf(SUBST);
+  const rest = t.slice(t.lastIndexOf(SUBST) + 1);
+  return first === -1 || !/(?:^|\/)$/.test(t.slice(0, first)) || rest.includes('/') ? null : foldName(rest);
+}
+/** Can `t` be the start of a name the command holds, with the rest of it? `$X.json`, `$A$B`. */
+const finishesName = (t) => { const rest = restOfName(t); return rest !== null && (/[*?[{\\]/.test(rest) || SWITCHBOARD_FILES.some((f) => f.endsWith(rest))); };
+/** `${P}config.json`: the whole name of a file, after a value that can be the folder. */
+const wholeNameAfterValue = (t) => SWITCHBOARD_FILES.includes(restOfName(t));
+
 /** Is the write target `target`, from directory `cwd` (or the tracked one), the switchboard? */
 function isProtected(target, state, cwd = state.cwd) {
   if (!target || target === '/dev/null' || /^nul$/i.test(target)) return false;
   return spellings(target).some((t) => {
     // Built only from a substitution (`$OUT`, `$(…)`): nothing to read but the rest of the command.
-    if (pureSubst(t.replace(/\/+$/, ''))) return state.mentionsSwitchboard;
-    if (t.includes(SUBST) && state.mentionsSwitchboard) return true;
+    if (pureSubst(t.replace(/\/+$/, ''))) return state.mentionsSwitchboard || state.startsName;
+    if (t.includes(SUBST) && (state.mentionsSwitchboard || wholeNameAfterValue(t) || (state.startsName && finishesName(t)))) return true;
     if (isAbsolute(t)) return isSwitchboardPath(path.posix.normalize(t)) || realIsSwitchboard(t, state);
     if (cwd === null) {
       // After a `cd` that cannot be followed ($VAR, -, ~, or a path past MAX_CWD).
       return state.cdMentionedFoundry || isSwitchboardPath(path.posix.normalize(t))
-        || (!t.includes('/') && (SWITCHBOARD_WORD.test(t) || /[*?[{]/.test(t)));
+        || (!t.includes('/') && (SWITCHBOARD_WORD.test(foldName(t)) || /[*?[{]/.test(t)));
     }
     const resolved = resolveAgainst(cwd, t);
     if (isSwitchboardPath(resolved)) return true;
@@ -397,7 +441,7 @@ function isProtected(target, state, cwd = state.cwd) {
 }
 
 export function changeDirectory(arg, state) {
-  if (arg && /\.f/i.test(arg)) state.cdMentionedFoundry = true;
+  if (arg && CD_HINT.test(arg)) state.cdMentionedFoundry = true;
   if (!arg || arg === '-' || arg.startsWith('~') || /[$`￾]/.test(arg)) { state.cwd = null; return; }
   const a = toPosix(arg.replace(/\\(?=[^\\/])/g, ''));
   if (state.cwd === null && !isAbsolute(a)) return;
@@ -409,7 +453,7 @@ export function changeDirectory(arg, state) {
 function cwdPlace(state) {
   if (state.cwd === null) return state.cdMentionedFoundry ? 'below' : null;
   const parts = state.cwd.split('/').filter((x) => x && x !== '.');
-  const i = parts.findIndex((c) => componentCouldBe(c, '.foundry'));
+  const i = parts.findIndex(couldBeStateDir);
   if (i === -1) return null;
   return i === parts.length - 1 ? 'at' : 'below';
 }
@@ -425,12 +469,14 @@ export function parse(ws) {
   const rest = [];
   for (let i = 0; i < ws.length; i += 1) {
     const w = ws[i];
-    if (w.startsWith('<>')) { const t = w.slice(2) || ws[(i += 1)]; if (t) found.push(t); continue; }
+    const both = /^(?:\d*|\{\w+\})<>(.*)$/s.exec(w);
+    if (both) { const t = both[1] || ws[(i += 1)]; if (t) found.push(t); continue; }
     if (w.startsWith('<')) { if (/^<+-?$/.test(w)) i += 1; continue; }
     const m = /^(?:\d*|&)>{1,2}[|!]?(.*)$/.exec(w);
     if (m && w.includes('>')) {
       let t = m[1];
       if (t === '' || t === '&') { t = (t === '&' ? '&' : '') + (ws[i + 1] ?? ''); i += 1; }
+      if (/^&[|!]/.test(t)) t = t.slice(2) || ws[(i += 1)] || '';
       if (t.startsWith('&')) { t = t.slice(1); if (t === '' || /^\d+-?$|^-$/.test(t)) continue; }
       found.push(t);
       continue;
@@ -443,7 +489,10 @@ export function parse(ws) {
     rest.push(w);
   }
   let k = 0;
-  while (k < rest.length && (/^[A-Za-z_][\w]*=/.test(rest[k]) || PREFIX.has(commandName(rest[k])))) k += 1;
+  while (k < rest.length && (/^[A-Za-z_][\w]*=/.test(rest[k]) || PREFIX.has(commandName(rest[k])))) {
+    // `coproc NAME { … }`: the word after it is a name when a block follows.
+    k += rest[k] === 'coproc' && rest[k + 2] === '{' ? 2 : 1;
+  }
   const name = commandName(rest[k] || '');
   const args = rest.slice(k + 1);
   const operands = args.filter((a) => !isOption(a) && a !== '--');
@@ -481,6 +530,16 @@ export function gitParts(args, state) {
   return { cwd, sub, rest, operands: rest.filter((a) => !isOption(a) && a !== '--') };
 }
 
+/** `sort -uo FILE`, `-uoFILE`, `--outp=FILE`: the output option in a group or shortened. */
+function sortOutputs(args) {
+  return args.flatMap((a, i) => {
+    const m = /^-[bcCdfghiMmnRrsuVz]+o(.*)$/s.exec(a) ?? /^--o(?:u(?:t(?:p(?:ut?)?)?)?)?(?:=(.*))?$/s.exec(a);
+    // `$O`, `-$O`: it may be that option, and then a later word is the file.
+    if (!m && /^-?[$￾]/.test(a)) return args.slice(i + 1).filter((t) => !isOption(t));
+    return m ? [m[1] || args[i + 1]].filter(Boolean) : [];
+  });
+}
+
 /** Every (target, cwd) pair a segment names as written. */
 export function writeTargets(seg, state) {
   const { name, args, operands, found } = seg;
@@ -504,7 +563,8 @@ export function writeTargets(seg, state) {
   if (ALL_OPERANDS.has(name)) for (const t of operands) add(t);
   if (IN_PLACE.has(name) && args.some((a) => /^-[A-Za-z]*i/.test(a) || a.startsWith('--in-place'))) for (const t of operands) add(t);
   if (name === 'dd') for (const a of args) if (a.startsWith('of=')) add(a.slice(3));
-  if (OUTPUT_OPTION[name]) for (const t of optionValues(args, OUTPUT_OPTION[name])) add(t);
+  if (Object.hasOwn(OUTPUT_OPTION, name)) for (const t of optionValues(args, OUTPUT_OPTION[name])) add(t);
+  if (name === 'sort' || name === 'gsort') for (const t of sortOutputs(args)) add(t);
   if (name === 'uniq' && operands.length >= 2) add(operands[1]);
   if (name === 'split' && operands.length >= 2) add(operands[operands.length - 1]);
   if (name === 'cpio' && args.some((a) => /^-[A-Za-z]*p/.test(a) || a === '--pass-through') && operands.length) add(operands[operands.length - 1]);
@@ -560,7 +620,7 @@ function opaqueWrite(seg, state) {
     if (fromStdin && state.mentionsSwitchboard) return true;
     if (args.some((a) => namesSwitchboard(SHELL_PROGRAMS.has(name) ? a : withoutPropertyAccess(a)))) return true;
     const place = cwdPlace(state);
-    return (place === 'at' || place === 'below') && args.some((a) => SWITCHBOARD_WORD.test(a) || (place === 'at' && /[*?]/.test(a) && !isOption(a)));
+    return (place === 'at' || place === 'below') && args.some((a) => SWITCHBOARD_WORD.test(foldName(a)) || (place === 'at' && /[*?]/.test(a) && !isOption(a)));
   }
   if (!state.mentionsSwitchboard) return false;
   if (name === 'find') return args.some((a) => /^-(exec|execdir|ok|okdir|delete|fprint|fprint0|fprintf|fls)$/.test(a));
@@ -579,7 +639,10 @@ function opaqueWrite(seg, state) {
 // defence in depth only, and are known to miss a CLI reached through a symlink, a variable, a
 // glob or an escape; no test may rely on them.
 // `foundry.mjs profile`, and the argv-list spelling `'foundry.mjs', 'profile'` of a wrapper.
-const FOUNDRY_CLI = /foundry(?:\.mjs)?["']?[\s,"'\]\[]+(?:profile|uninstall)\b/i;
+// `migrate --apply` adds a person's own allow rules, so it is judged the same way.
+const foundryCli = (verbs) => new RegExp(String.raw`(?:${PRODUCT_NAMES.join('|')})(?:\.mjs)?["']?[\s,"'\]\[]+(?:${verbs})\b`, 'i');
+const FOUNDRY_CLI = foundryCli('profile|uninstall');
+const MIGRATE = foundryCli('migrate');
 const CLEARS_CLAUDECODE = new RegExp([
   String.raw`\bCLAUDECODE=(?:''|""|(?=[\s;&|)]|$))`, // CLAUDECODE= node …
   String.raw`\bunset\b[^;&|\n]*\bCLAUDECODE\b`,
@@ -594,10 +657,22 @@ const CLEARS_CLAUDECODE = new RegExp([
 
 // A caller-chosen profile, --force (no longer an option; a sign of the old bypass), or a
 // pseudo-terminal wrapper of the kind that once satisfied a TTY check.
-const LOOSENS_FOUNDRY_CLI = /\bFOUNDRY_PROFILES_DIR\b|(?:^|\s)--force\b|\b(?:script|unbuffer|expect|socat|ptyexec|pexpect|winpty|conpty)\b|\bpty\.(?:spawn|fork|openpty)|node-pty/i;
+const LOOSENS_FOUNDRY_CLI = new RegExp([
+  String.raw`\b(?:${envNames('PROFILES_DIR').join('|')})\b`,
+  String.raw`(?:^|\s)--force\b|\b(?:script|unbuffer|expect|socat|ptyexec|pexpect|winpty|conpty)\b|\bpty\.(?:spawn|fork|openpty)|node-pty`,
+].join('|'), 'i');
 
+/**
+ * `git commit -m '…'`, the message in quotes with nothing for the shell to fill in. It starts its own command and no
+ * quote comes before it, so the quotes read here are the ones the shell reads.
+ */
+const COMMIT_MESSAGE = /^((?:[^"'`$\\#<(]*[;&|\n])?[ \t]*git[ \t]+commit)(?:[ \t]+(?:-[A-Za-z]+|"[^"$`\\]*"|'[^'$`\\]*'))+/;
 function clearsClaudeCodeForFoundryCli(text) {
-  return FOUNDRY_CLI.test(text) && (CLEARS_CLAUDECODE.test(text) || LOOSENS_FOUNDRY_CLI.test(text));
+  const loosens = (t) => CLEARS_CLAUDECODE.test(t) || LOOSENS_FOUNDRY_CLI.test(t);
+  if (FOUNDRY_CLI.test(text) && loosens(text)) return true;
+  // `migrate` is an ordinary word of a commit message.
+  const run = text.replace(COMMIT_MESSAGE, '$1');
+  return MIGRATE.test(run) && loosens(run);
 }
 
 /**
@@ -614,18 +689,31 @@ export function writesSwitchboard(cmd, cwd = '') {
 
 function readingWritesSwitchboard(text, cwd, reading) {
   const start = cwd ? toPosix(cwd) : '';
-  const { segments, dqSubst } = tokenize(text, reading);
+  const { segments, dqSubst, meta } = tokenize(text, reading);
+  const values = valuesOf(segments, meta);
   const state = {
     cwd: start.length > MAX_CWD ? null : start,
+    start,
+    hardLinked: new Map(),
     cdMentionedFoundry: false,
     real: new Map(),
+    maxReal: MAX_REALPATH,
     mentionsSwitchboard: namesSwitchboard(text) || segments.some((ws) => ws.some(namesSwitchboard)),
+    startsName: startsSwitchboardName(text) || segments.some((ws) => ws.some(startsSwitchboardName)),
   };
+  // Read through to `state`, so it follows its `cd`.
+  const filledState = Object.create(state, { real: { value: new Map() }, maxReal: { value: MAX_REALPATH_FILLED } });
   if (dqSubst && state.mentionsSwitchboard) return true;
+  // The commands in a double-quoted string are not parsed here: the rest of the name in one is enough.
+  if (dqSubst && state.startsName && segments.some((ws) => ws.some((w) => w.includes('$')
+    && w.split(/[\s;|&<>()\uffff"'`=]+/).map(withSubst).some((t) => restOfName(t) && finishesName(t))))) return true;
   for (const ws of segments) {
     const seg = parse(ws);
     if (CD.has(seg.name)) changeDirectory(seg.operands[0], state);
-    if (writeTargets(seg, state).some(([t, c]) => isProtected(t, state, c === undefined ? state.cwd : c))) return true;
+    if (writeTargets(seg, state).some(([t, c]) => {
+      const from = c === undefined ? state.cwd : c;
+      return isProtected(t, state, from) || filledIn(t, values).some((name) => isProtected(name, filledState, from));
+    })) return true;
     if (linksSwitchboard(seg, state)) return true;
     if (opaqueWrite(seg, state)) return true;
   }

@@ -78,7 +78,7 @@ Declared input → output: `session -> fact.v1`.
 |---|---|---|---|
 | `SessionStart` | `startup\|resume\|clear\|compact\|fork` | `session-start.mjs` | Injects the memory index, the runbook list, the count of pending correction candidates, the active model overrides and the branch, dirty-file count and last commit. Runs the compatibility preflight first: when a protection that is on is not active or not measured on the running Claude Code version, or the version cannot be read, it says so to the user once per session and to Claude on every start; it never blocks. |
 | `UserPromptSubmit` | (every occurrence) | `prompt-context.mjs` | Retrieves only the facts that match the prompt and flags a runbook whose trigger matches; keyword-based and offline. |
-| `PreToolUse` | `Bash` | `guard-bash.mjs` | Blocks the commands that destroy work or history; every block names its rule and the documented way out. |
+| `PreToolUse` | `Bash\|Monitor` | `guard-bash.mjs` | Blocks the commands that destroy work or history; every block names its rule and the documented way out. |
 | `PreToolUse` | `PowerShell` | `guard-bash.mjs` | Blocks the commands that destroy work or history; every block names its rule and the documented way out. |
 | `PreToolUse` | `Write\|Edit\|NotebookEdit` | `guard-write.mjs` | Three gates on writes: denies credentials written into tracked files, asks before protected paths, asks on the first write to an existing file this session never read. |
 | `PreToolUse` | `mcp__.*` | `connector-gate.mjs` | Asks before an MCP tool that `data/outward-tools.json` classifies as `outward` or `irreversible`; a tool name the table does not know counts as outward. |

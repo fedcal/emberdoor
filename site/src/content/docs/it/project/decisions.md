@@ -148,7 +148,7 @@ Questa pagina è generata dalla sezione 7.2 di [`ROADMAP.md`](https://github.com
 
 ## Registri delle decisioni architetturali
 
-6 registri su 8 sono accettati. Ogni registro è un file in [`docs/adr/`](https://github.com/fedcal/foundry/tree/main/docs/adr); un registro accettato non si modifica se non nella riga di stato.
+6 registri su 9 sono accettati. Ogni registro è un file in [`docs/adr/`](https://github.com/fedcal/foundry/tree/main/docs/adr); un registro accettato non si modifica se non nella riga di stato.
 
 | Registro | Titolo | Stato | Data | Sostituisce |
 | --- | --- | --- | --- | --- |
@@ -160,6 +160,7 @@ Questa pagina è generata dalla sezione 7.2 di [`ROADMAP.md`](https://github.com
 | [0006](https://github.com/fedcal/foundry/blob/main/docs/adr/0006-configuration-layers.md) | <span lang="en">Resolve configuration from global, team and local layers; local wins unless the team locks the key</span> | accepted | 2026-12-08 | — |
 | [0007](https://github.com/fedcal/foundry/blob/main/docs/adr/0007-version-roll-over-and-phase-names.md) | <span lang="en">Roll version numbers over after patch 10 and stop using them to mark phases</span> | accepted | 2026-12-08 | <span lang="en">— (ADR-0001, in part)</span> |
 | [0009](https://github.com/fedcal/foundry/blob/main/docs/adr/0009-record-and-check-delivery-on-the-users-platforms.md) | <span lang="en">Let the user's platforms run the delivery; Foundry keeps one record and refuses untested promotions</span> | proposed | 2026-12-24 | — |
+| [0012](https://github.com/fedcal/foundry/blob/main/docs/adr/0012-rename-the-product-and-read-both-names.md) | <span lang="en">Rename the product to Emberdoor and read both names</span> | proposed | 2026-12-24 | — |
 
 ## Domande aperte
 

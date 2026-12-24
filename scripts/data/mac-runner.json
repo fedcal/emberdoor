@@ -1,0 +1,8 @@
+{
+  "source": "https://api.github.com/repos/actions/runner/releases/latest",
+  "retrieved": "2026-12-24",
+  "version": "2.339.1",
+  "url": "https://github.com/actions/runner/releases/download/v2.339.1/actions-runner-osx-arm64-2.339.1.tar.gz",
+  "sha256": "7858ee3f0b31047857e4d2a5ab1858ac57dc585152033cc3c806434376826962",
+  "updateRule": "Automatic updates are off. GitHub stops queuing jobs to a runner more than 63 days behind a newer release: re-read the release and change version, url and sha256 together."
+}

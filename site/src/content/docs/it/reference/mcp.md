@@ -110,6 +110,10 @@ Senza risultati: `No stored fact matches "<query>". Memory holds N active facts.
 Memorizza un fatto durevole atomico. Deduplica rispetto ai fatti esistenti, assegna l'id e mantiene le catene
 `supersedes`. **Non scrivere mai i file di memoria a mano.** Non usarlo per lo stato transitorio della sessione.
 
+Un fatto è un file di cui fai il commit, quindi un testo che contiene una credenziale è rifiutato, con lo
+stesso controllo del gate [secrets](/foundry/it/reference/gates/secrets/). La risposta nomina il tipo di
+credenziale, non il valore.
+
 <!-- gen:tool-memory_write -->
 | Campo | Tipo | Obbligatorio | Valori / limiti | Descrizione |
 |---|---|---|---|---|
@@ -225,7 +229,8 @@ vedi [Errori](#errori).
 
 Scrive un artefatto di wave e lo valida rispetto al contratto in un solo passo. È così che un agente passa il
 lavoro alla wave successiva. `data` è un oggetto, oppure un array quando il contratto di output è un elenco;
-ogni elemento dell'array è validato separatamente e il file resta un array JSON di primo livello.
+ogni elemento dell'array è validato separatamente e il file resta un array JSON di primo livello. Un artefatto che contiene una
+credenziale è rifiutato, come in `memory_write`.
 
 <!-- gen:tool-blackboard_write -->
 | Campo | Tipo | Obbligatorio | Valori / limiti | Descrizione |

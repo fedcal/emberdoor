@@ -30,7 +30,7 @@ writes them. Edit the file in your editor or in a reviewed commit.
 | `protectedPaths` | `string[]` | 41 globs, [listed below](#default-protected-paths) | an array of glob strings (note the plural: ["**/*.lock"], not "**/*.lock") | guard-write hook (protected-path gate) |
 | `readBeforeWrite` | `boolean` | `true` | true or false | guard-write hook (read-before-write gate) |
 | `hookTiming` | `boolean` | `true` | true or false | every hook (hook_timing event, lib/foundry.mjs) |
-| `secretScan` | `boolean` | `true` | true or false | guard-write hook (secret scan of written text). Not read by guard-bash |
+| `secretScan` | `boolean` | `true` | true or false | guard-write and guard-bash hooks, `memory_write`, `blackboard_write` (the search for credentials) |
 | `verifyOnStop` | `boolean` | `true` | true or false | stop-verify hook |
 | `memoryRetrieval` | `object` | `{"maxFacts":8,"minScore":1,"promptMinScore":3}` | an object; sub-keys `maxFacts` (a positive number), `minScore` (a number >= 0), `promptMinScore` (a number >= 0) | `maxFacts`: prompt-context hook, `memory_search`. `minScore`: `memory_search` only. `promptMinScore`: prompt-context hook only |
 | `tokenBudgets` | `object` | `{}` | `{ "<wave or workflow>": { "tokens": <positive number>, "mode": "warn", "scope": "wave"|"workflow" } }` | session-end hook (warn only) |
@@ -125,7 +125,7 @@ unknown setting, and so is a declared key whose plugin is disabled.
 `protectedPaths` replaces this list when you set it, so copy the entries you want to keep. The three
 `.foundry/` files are asked about regardless of the list. Globs support `*` (within one path segment), `**`
 (across segments), and `?`. There is no brace expansion, so write one glob per line. On macOS and Windows the
-match ignores case.
+match ignores case, and reads look-alike characters that macOS treats as plain letters as those letters.
 
 <!-- gen:protected -->
 ```
@@ -171,6 +171,8 @@ db/migrations/**
 **/vitest.config.*
 **/karma.conf.*
 ```
+
+The three files of the state folder are protected even when your list leaves them out, under every name the folder has had.
 <!-- /gen:protected -->
 
 ## What `foundry init` writes
