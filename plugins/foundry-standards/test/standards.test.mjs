@@ -82,7 +82,7 @@ test('every law points at controls that exist, and never says what they say', ()
   }
 });
 
-test('a withdrawn or superseded edition names the one that came after, which is current', () => {
+test('an edition that is not the current one names the one that came after, which is current', () => {
   const byId = new Map(shipped.map((r) => [r.id, r]));
   for (const row of shipped.filter((r) => r.status !== 'current')) assert.equal(byId.get(row.replacedBy)?.status, 'current', row.id);
 });
@@ -99,9 +99,14 @@ test('no file cites one -> 0; a line that says it was withdrawn is listed apart'
   assert.deepEqual([r.exit, r.namedAsOld.length], [0, 2]);
 });
 
-test('a superseded edition is shown and is not a finding', () => {
-  const r = search({ 'a.md': 'EXAMPLE 1:2015' }, { rows: [example[0], { ...example[1], status: 'superseded' }, { ...example[1], id: 'gone', edition: '1999', citedAs: ['EXAMPLE 1:1999'] }] });
-  assert.deepEqual([r.exit, r.superseded.length], [0, 1]);
+test('an old edition that is not withdrawn is shown and is not a finding', () => {
+  const r = search({ 'a.md': 'EXAMPLE 1:2015' }, { rows: [example[0], { ...example[1], status: 'newer-exists' }, { ...example[1], id: 'gone', edition: '1999', citedAs: ['EXAMPLE 1:1999'] }] });
+  assert.deepEqual([r.exit, r.newerExists.length], [0, 1]);
+});
+
+test('--all says which file and line cites each entry, the current ones too', () => {
+  const r = search({ 'a.md': 'EXAMPLE 1:2024', 'docs/b.md': '\nEXAMPLE 1:2015 was withdrawn.' }, { more: ['--all'] });
+  assert.deepEqual(r.cited.map((c) => [c.id, c.file, c.line]), [['example-1-2024', 'a.md', 1], ['example-1-2015', 'docs/b.md', 2]]);
 });
 
 test('what could not be measured is 2, even with a finding', () => {
@@ -126,6 +131,6 @@ test('a spelling is found whole, across a line break, and not inside a longer on
 });
 
 test('no file of this plugin cites a withdrawn edition, apart from the catalogue itself', () => {
-  const r = spawnSync(process.execPath, [SEARCH, '--root', path.dirname(PLUGINS), '--on', DAY, '--json', 'plugins/foundry-standards'], { encoding: 'utf8' });
+  const r = spawnSync(process.execPath, [SEARCH, '--root', path.dirname(PLUGINS), '--on', DAY, '--json', path.relative(path.dirname(PLUGINS), PLUGIN)], { encoding: 'utf8' });
   assert.deepEqual([r.status, json(r).findings], [0, []]);
 });

@@ -59,7 +59,7 @@ For each entry past its day, open the address in `official` and compare the edit
 
 The shipped list changes with the plugin. To keep your own, save a copy as
 `.foundry/registers/standards.json`, edit it there, and pass it with `--catalogue`. Use
-`withdrawn` only when the publisher's page says it; a newer edition alone is `superseded`.
+`withdrawn` only when the publisher's page says it; a newer edition alone is `newer-exists`.
 
 ## What this does not do
 

@@ -82,16 +82,16 @@ export function run(argv) {
   const withStatus = seen.cited.map((c) => ({ ...c, status: byId.get(c.id).status, now: byId.get(byId.get(c.id).replacedBy)?.citedAs?.[0] ?? null }));
   const findings = withStatus.filter((c) => c.status === 'withdrawn' && !c.saysOld);
   const namedAsOld = withStatus.filter((c) => c.status === 'withdrawn' && c.saysOld);
-  const superseded = withStatus.filter((c) => c.status === 'superseded' && !c.saysOld);
+  const newerExists = withStatus.filter((c) => c.status === 'newer-exists' && !c.saysOld);
   const unmeasured = [...args.problems, ...catalogueProblems, ...fileProblems, ...seen.problems];
   const code = unmeasured.length ? 2 : findings.length ? 1 : 0;
   if (args.json) {
-    console.log(JSON.stringify({ code, read: seen.read, findings, namedAsOld, superseded, ...(args.all ? { cited: withStatus } : {}), unmeasured, boundary: BOUNDARY }, null, 2));
+    console.log(JSON.stringify({ code, read: seen.read, findings, namedAsOld, newerExists, ...(args.all ? { cited: withStatus } : {}), unmeasured, boundary: BOUNDARY }, null, 2));
     return code;
   }
   const say = (label, c) => console.log(`${label}: ${c.file}:${c.line} cites ${c.text}${c.now ? `; the newer edition is ${c.now}` : ''}`);
   for (const c of findings) say('withdrawn', c);
-  for (const c of superseded) say('newer edition exists, not a finding', c);
+  for (const c of newerExists) say('newer edition exists, not a finding', c);
   for (const c of namedAsOld) console.log(`named as old, not a finding: ${c.file}:${c.line} ${c.text}`);
   if (args.all) for (const c of withStatus.filter((x) => x.status === 'current')) console.log(`current: ${c.file}:${c.line} ${c.text}`);
   for (const u of unmeasured) console.log(`could not measure: ${u}`);

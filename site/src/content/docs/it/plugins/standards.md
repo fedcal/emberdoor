@@ -29,6 +29,8 @@ non sono segnalazioni:
 - **Nominata come vecchia.** La riga stessa dice che l'edizione è stata ritirata, o nomina quella che l'ha
   sostituita.
 
+Aggiungi `--all` per vedere chi cita ogni voce dell'elenco, comprese le edizioni in vigore.
+
 Un'edizione nuova è un altro documento. I numeri dei punti cambiano, quindi correggere solo l'anno può rendere
 sbagliato un testo.
 

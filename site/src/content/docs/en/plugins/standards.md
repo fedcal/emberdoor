@@ -28,6 +28,8 @@ are not findings:
   the Web Accessibility Directive.
 - **Named as old.** The line itself says that the edition was withdrawn, or names the one that replaced it.
 
+Add `--all` to see who cites each entry of the list, the current editions too.
+
 A newer edition is another document. Clause numbers move, so changing the year alone can make a text wrong.
 
 ## The list

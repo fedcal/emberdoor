@@ -13,7 +13,7 @@
     "kind": { "type": "choice", "about": "A standard or another published document, or a law.", "required": true, "values": ["standard", "law"] },
     "publisher": { "type": "text", "about": "Who publishes it.", "required": true },
     "domains": { "type": "list", "about": "What it is about.", "required": true, "min": 1, "of": { "type": "choice", "values": ["software", "information-security", "assurance", "cloud", "security-operations", "continuity-and-risk", "service-management", "quality-and-audit", "ai", "data", "accessibility", "mobile", "finance", "sales", "marketing", "support", "people", "procurement", "law-and-contracts", "integrity", "product", "strategy", "operations", "sustainability", "eu-acts"] } },
-    "status": { "type": "choice", "about": "current: the newest edition. superseded: a newer edition exists and the publisher has not withdrawn this one. withdrawn: the publisher says so.", "required": true, "values": ["current", "superseded", "withdrawn"] },
+    "status": { "type": "choice", "about": "current: the newest edition. newer-exists: there is a newer edition and the publisher has not withdrawn this one. withdrawn: the publisher says so.", "required": true, "values": ["current", "newer-exists", "withdrawn"] },
     "replacedBy": { "type": "ref", "to": "standards", "about": "The entry of the edition that came after this one." },
     "official": { "type": "link", "about": "The publisher's page of this edition.", "required": true },
     "source": { "type": "source", "about": "What was read to fill this row, and the day it was read.", "required": true },
@@ -26,7 +26,7 @@
     { "id": "not-read-again-in-time", "kind": "due", "field": "expires", "why": "The day to read the publisher's page again has passed, so the edition and the status may no longer be true." },
     { "id": "same-edition-twice", "kind": "unique", "fields": ["designation", "edition"], "why": "Two rows for one edition can disagree." },
     { "id": "two-current-editions", "kind": "count", "by": ["designation"], "when": { "status": "current" }, "max": 1, "why": "Only one edition can be the newest." },
-    { "id": "superseded-by-nothing", "kind": "need", "when": { "status": "superseded" }, "fields": ["replacedBy"], "why": "Superseded means a newer edition exists: name it." },
+    { "id": "newer-edition-not-named", "kind": "need", "when": { "status": "newer-exists" }, "fields": ["replacedBy"], "why": "The entry says that a newer edition exists: name it." },
     { "id": "withdrawn-but-not-searchable", "kind": "need", "when": { "status": "withdrawn" }, "fields": ["citedAs"], "why": "Without the words people write, nobody can find who still cites it." },
     { "id": "law-without-control", "kind": "need", "when": { "kind": "law" }, "fields": ["legalLinks"], "why": "A law is held by a jurisdiction pack; this list only points at it." }
   ],
