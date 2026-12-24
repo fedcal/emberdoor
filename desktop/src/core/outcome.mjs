@@ -6,7 +6,7 @@ const CODE = /^[a-z][a-z-]{0,40}$/;
 const refused = (reason) => ({ outcome: 'refused', reason: CODE.test(reason ?? '') ? reason : 'no-reason' });
 const UNKNOWN = Object.freeze({ outcome: 'unknown', reason: null });
 /** What a command answers when it did not do what was asked, though nothing broke. */
-const REFUSALS = ['cancelled', 'not-ready', 'folder', 'newer'];
+const REFUSALS = ['cancelled', 'not-ready', 'folder', 'newer', 'changed'];
 
 export function outcomeOf(reply) {
   if (!reply?.ok) return !reply || reply.error === 'unexpected' ? UNKNOWN : refused(reply.error);

@@ -141,9 +141,9 @@ describe('a project that has a delivery file', () => {
     const [name] = await readdir(folder);
     const old = JSON.parse(await readFile(path.join(folder, name), 'utf8'));
     await writeFile(path.join(folder, name), JSON.stringify({ ...old, value: { ...old.value, region: 'eu' } }));
-    const loaded = await s.script("window.foundry.ask('config.load')");
+    const loaded = await s.configuration();
     assert.equal(loaded.data.state, 'more');
-    const reply = await s.script("window.foundry.ask('config.load').then((r) => window.foundry.ask('config.save', r.data.config))");
+    const reply = await s.script(`window.foundry.ask('app.state').then((r) => window.foundry.ask('config.save', { project: r.data.project.path, config: ${JSON.stringify(loaded.data.config)} }))`);
     assert.deepEqual(reply.data, { errors: [], kept: true });
     const kept = (await readdir(folder)).filter((n) => n.endsWith('.kept'));
     assert.equal(kept.length, 1);

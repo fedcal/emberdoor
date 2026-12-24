@@ -11,6 +11,7 @@ import { createDemoCycle } from '../core/demo-cycle.mjs';
 import { APP } from '../core/identity.mjs';
 import { createConnections } from '../computer/connections.mjs';
 import { createDelivery } from '../computer/delivery-file.mjs';
+import { createDeliveryWriter } from '../computer/delivery-writer.mjs';
 import * as files from '../computer/files.mjs';
 import { guidesFor, readGuides, systemOf } from '../core/guides.mjs';
 import { createJsonStore } from '../computer/json-store.mjs';
@@ -25,7 +26,7 @@ import { createLog } from '../services/log.mjs';
 import { createProjects } from '../services/projects.mjs';
 import { createSettings } from '../services/settings.mjs';
 import { createWindowMemory } from '../services/window-memory.mjs';
-import { createAskPerson, createMayLeave } from './confirm.mjs';
+import { createAskPerson, createAskToWrite, createMayLeave } from './confirm.mjs';
 import { isTrustedSender, lockContents, lockSession, resolverRules, windowPreferences } from './hardening.mjs';
 import { menuTemplate } from './menu.mjs';
 import { createPageHandler, START_PAGE } from './protocol.mjs';
@@ -134,6 +135,8 @@ async function start() {
     onSettings: applySettings,
     store: createProjects(store),
     delivery: createDelivery(),
+    writer: createDeliveryWriter(),
+    askToWrite: createAskToWrite({ dialog, window: () => window, translate }),
     log,
     workbench,
     connections: createConnections({ describe: workbench.describe, env: process.env }),

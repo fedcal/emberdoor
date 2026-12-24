@@ -83,8 +83,9 @@ test('one place answers the window, one tells it, and one writes the data of the
   const named = (pattern, folder = 'src') => sources(path.join(APP, folder)).filter((f) => pattern.test(withoutComments(readFileSync(f, 'utf8')))).map((f) => path.relative(path.join(APP, 'src'), f).split(path.sep).join('/')).sort();
   assert.deepEqual(named(/ipcMain\.(?:handle|on)|\bipc\.(?:handle|on)\(/), ['main/wiring.mjs']);
   assert.deepEqual(named(/webContents\.send\(/), ['main/main.mjs']);
-  // The updater leaves a note for the system beside the package it downloaded: it is not data of the app.
-  assert.deepEqual(named(/\bwriteFile\b|\bwriteJson\b/), ['computer/files.mjs', 'computer/json-store.mjs', 'computer/update/squirrel.mjs']);
+  // The updater leaves a note for the system beside the package it downloaded: it is not data of the app. Neither is the
+  // delivery file of a project, the only thing written there: its writer keeps its modes and refuses links.
+  assert.deepEqual(named(/\bwriteFile\b|\bwriteJson\b/), ['computer/delivery-writer.mjs', 'computer/files.mjs', 'computer/json-store.mjs', 'computer/update/squirrel.mjs']);
 });
 
 test('the logic and the screens name nothing that only a browser, Electron or Node.js has', () => {

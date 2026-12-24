@@ -1,6 +1,6 @@
 /**
- * The fields of the form on `.foundry/delivery.json`, as data. A new field is one line here and its texts: `form.<name>`,
- * `form.<name>.hint` when it needs one, and `form.<name>.<choice>`. The screen, the checks and what is written follow from it.
+ * The fields of the form on the delivery file of a project, as data. A new field is one line here and its texts, named by
+ * `wordsOf`. The screen, the checks and what is written follow from it.
  *
  * The forms and the limits are those of the contracts tenant.v1 and environment.v1; a test compares them. A credential is
  * only ever the name of a variable: the value stays on the person's platform.
@@ -68,7 +68,17 @@ export const NEEDS = Object.freeze({
   forge: { github: ['repository', 'defaultBranch'], gitlab: ['repository', 'defaultBranch'], 'azure-devops': ['repository', 'defaultBranch'] },
 });
 
-export const listOf = (id) => FORM.find((group) => group.id === id && group.list);
+/**
+ * The texts of a field, as keys. In a list the label has a place for `{number}`. `hint` is null for a choice; `choice`
+ * gives the text of one of them, and `form.none` is that of an empty one.
+ */
+export function wordsOf(group, { id, kind, known }) {
+  const name = group.list ? `${group.id.split('.')[0]}.${id}` : id;
+  const isChoice = kind === 'choice' || kind === 'yes-no';
+  return { label: `form.${name}`, hint: isChoice ? null : `form.hint.${kind}`, choice: (one) => `form.${known ? 'platform' : kind === 'yes-no' ? kind : id}.${one}` };
+}
+
+export const listOf =(id) => FORM.find((group) => group.id === id && group.list);
 /** An item that is not in the file yet. `from` is the place in the file of one that is. */
 export const emptyItem = (id) => ({ ...Object.fromEntries(listOf(id).fields.map((one) => [one.id, ''])), from: null });
 

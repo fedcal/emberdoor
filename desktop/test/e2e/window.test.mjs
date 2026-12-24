@@ -190,7 +190,7 @@ describe('closing with changes that are not saved', { skip: WINDOWS }, () => {
       await s.page.locator('#view-config').click();
       for (const [id, text] of [['tenant.name', 'Payments'], ['tenant.id', 'payments']]) { await s.page.locator(`[id="${id}"]`).click(); await s.page.keyboard.type(text); }
       await s.page.locator('#save').click();
-      await until(async () => (await s.script("window.foundry.ask('config.load')")).data.state, 'saved');
+      await until(async () => (await s.configuration()).data.state, 'saved');
       await s.app.evaluate(({ app }) => { setTimeout(() => app.quit(), 50); });
       assert.equal(await s.left(), 0, 'an unanswered question would have kept it open');
     } finally { await s.close(); }

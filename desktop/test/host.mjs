@@ -13,6 +13,7 @@ export const testHost = (more = {}) => ({
   store: { load: async () => ({}), save: async () => ({ errors: [] }) },
   appWindow: { read: () => ({ zoom: 100 }), change: (request) => (request?.zoom === 125 ? { zoom: 125 } : null) },
   delivery: { read: async () => readDelivery(null) },
+  writer: { read: async () => ({ text: null, problem: null }), write: async () => 'changed' }, askToWrite: async () => false,
   workbench: { inspect: async (p) => p, doctor: async (p) => p },
   connections: { check: async () => null },
   log: { read: async () => [], clear: async () => {} },

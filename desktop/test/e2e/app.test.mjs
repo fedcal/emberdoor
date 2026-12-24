@@ -93,7 +93,7 @@ describe('a project, from opening it to a decision', () => {
     await s.page.getByText('Saved.', { exact: true }).waitFor();
     await s.page.locator('#view-approvals').click();
     assert.equal(await s.page.locator('#status').innerText(), '', 'nothing of it stays on another page');
-    const loaded = await s.script("window.foundry.ask('config.load')");
+    const loaded = await s.configuration();
     assert.equal(loaded.data.state, 'saved');
     assert.equal(loaded.data.config.environments[2].url, 'https://pay.example.com');
     assert.deepEqual(await readdir(s.project), [], 'nothing was written in the project');
@@ -130,7 +130,7 @@ describe('a project, from opening it to a decision', () => {
     await s.page.getByLabel('Name', { exact: true }).first().fill('Payments by card');
     await s.page.locator('#save').click();
     await s.page.locator('#status', { hasText: 'Saved' }).waitFor();
-    assert.equal((await s.script("window.foundry.ask('config.load')")).data.config.tenant.name, 'Payments by card');
+    assert.equal((await s.configuration()).data.config.tenant.name, 'Payments by card');
     await s.page.locator('#view-project').click();
     await s.page.locator('#run-doctor:not([aria-busy])').waitFor();
     assert.equal(await s.page.locator('#doctor-result').getAttribute('data-verdict') !== null, true);
