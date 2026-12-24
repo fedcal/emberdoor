@@ -4,6 +4,9 @@ Foundry has one maintainer, Federico Calò (`@fedcal`), who decides everything. 
 the same content in more detail, is
 [Governance](https://fedcal.github.io/foundry/en/project/governance/).
 
+Changes reach `main` through a pull request with green checks. No second person has to approve one,
+and the maintainer can merge before the checks end.
+
 ## What is not defined
 
 - **Succession.** There is no succession plan and no second person with commit rights. The

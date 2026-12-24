@@ -13,7 +13,7 @@ Chiede conferma per scrivere su workflow CI, lockfile, migrazioni applicate o co
 | | |
 |---|---|
 | Script dell'hook | `guard-write.mjs`, `guard-bash.mjs` |
-| Registrato su | `PreToolUse` (matcher `Write\|Edit\|NotebookEdit`, 15 s); `PreToolUse` (matcher `Bash`, 15 s); `PreToolUse` (matcher `PowerShell`, 15 s); `PreSkillShellCommand` (matcher `Bash`, 15 s); `PreSkillShellCommand` (matcher `PowerShell`, 15 s) |
+| Registrato su | `PreToolUse` (matcher `Write\|Edit\|NotebookEdit`, 15 s); `PreToolUse` (matcher `Bash\|Monitor`, 15 s); `PreToolUse` (matcher `PowerShell`, 15 s); `PreSkillShellCommand` (matcher `Bash`, 15 s); `PreSkillShellCommand` (matcher `PowerShell`, 15 s) |
 | Decisione | ask con `gate` e con `warn` |
 | Id di override | `protected-path` in `.foundry/overrides.json`, con motivo e data di scadenza |
 | Chiave di configurazione | `protectedPaths: []` |

@@ -31,6 +31,7 @@ Install and enable it with the three lines below. The plugin ships `defaultEnabl
 
 ## When to install it
 
+- A landing page shows numbers, quotations, logos or ratings and nobody can say where each comes from ([how-to](/foundry/en/how-to/check-a-page/)).
 - The project works and nobody knows it exists.
 - Your description of it could describe three other projects, and no two people on the team answer
   "who is this for" the same way.
@@ -86,6 +87,7 @@ Install and enable it with the three lines below. The plugin ships `defaultEnabl
 |---|---|---|
 | `audit-personal-brand` | `/foundry-growth:audit-personal-brand [--for hiring\|clients\|collaborators\|speaking]` | `/foundry-growth:audit-personal-brand --for speaking` |
 | `build-audience` | `/foundry-growth:build-audience [--hours-per-week N] [--horizon 12w] [--no-list]` | `/foundry-growth:build-audience --hours-per-week 4 --horizon 12w` |
+| `check-claim-sources` | `/foundry-growth:check-claim-sources <file or folder> [--sources claims.json]` | `/foundry-growth:check-claim-sources dist --sources claims.json` |
 | `find-collaborators` | `/foundry-growth:find-collaborators [--gap skill\|capacity\|credibility\|access] [--trial]` | `/foundry-growth:find-collaborators --gap capacity --trial` |
 | `plan-launch` | `/foundry-growth:plan-launch [--date YYYY-MM-DD] [--channel <name>,<name>]` | `/foundry-growth:plan-launch --date 2027-02-10 --channel hackernews,devto` |
 | `position-project` | `/foundry-growth:position-project [--against <alternative>] [--audience <segment>]` | `/foundry-growth:position-project --against "a shell script" --audience "solo maintainers"` |
@@ -95,6 +97,7 @@ Install and enable it with the three lines below. The plugin ships `defaultEnabl
 |---|---|---|
 | `audit-personal-brand` | Use before a job search, a funding round, a CFP submission or a collaboration approach, when what a stranger finds no longer matches what you can do, or when your best work is invisible. Produces docs/growth/personal-brand.md. | requirement.v1 -> review.v1 + docs/growth/personal-brand.md |
 | `build-audience` | Use when a project has shipped and nobody knows it exists, when publishing started and then stopped, when someone asks what to write about, or when nobody can say which number would prove the publishing is working. Produces docs/growth/audience-plan.md and plan.v1. | adr.v1 (positioning) -> plan.v1 + docs/growth/audience-plan.md |
+| `check-claim-sources` | Use before a landing page is published, when a page or template was filled with sample figures or testimonials, or when asked whether the site invents numbers or reviews. Not for judging whether a claim is true, legal advice or outbound text as it is written (the guard-claims hook). | built page or sources + claims.json -> unsourced claims with their place + empty slots for the owner |
 | `find-collaborators` | Use when a project has outgrown one person, when a needed skill is missing, when looking for a co-founder, co-maintainer, co-author or research partner, before sending any outreach, or when a previous collaboration ended badly and the next one must not. Produces docs/growth/collaborators.md. Refuses scraped lists and mass identical messages, and hands contracts, IP assignment and employment classification to foundry-legal. | requirement.v1 -> plan.v1 + docs/growth/collaborators.md |
 | `plan-launch` | Use when a launch date is being discussed, before anything is announced publicly, after a previous launch landed flat, or when someone asks where to post this. Produces docs/growth/launch-plan.md and plan.v1. Concludes "not ready, postpone" when the gate is red. | adr.v1 (positioning) -> plan.v1 + docs/growth/launch-plan.md |
 | `position-project` | Use before a landing page, launch, pitch or README rewrite, when the current description would fit three other projects, or when two people on the team answer "who is this for" differently. Produces docs/growth/positioning.md and an adr.v1. | repository + requirement.v1 -> adr.v1 + docs/growth/positioning.md |
@@ -104,6 +107,7 @@ Install and enable it with the three lines below. The plugin ships `defaultEnabl
 |---|---|---|---|---|---|---|
 | `audit-personal-brand` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit`, `WebFetch`, `WebSearch`, `mcp:blackboard_write`, `mcp:contract_validate`, `mcp:memory_search`, `mcp:memory_write` | `foundry-growth:personal-brand-strategist` | no |
 | `build-audience` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit`, `WebFetch`, `WebSearch`, `mcp:blackboard_write`, `mcp:contract_validate`, `mcp:memory_search`, `mcp:memory_write`, `mcp:runbook_list`, `mcp:runbook_get` | `foundry-growth:audience-builder` | no |
+| `check-claim-sources` | `sonnet` | `medium` | you or Claude | all tools |  | no |
 | `find-collaborators` | `sonnet` | `medium` | you or Claude | all tools | `foundry-growth:collaborator-scout` | no |
 | `plan-launch` | `sonnet` | `medium` | you or Claude | all tools | `foundry-growth:launch-strategist` | no |
 | `position-project` | `sonnet` | `medium` | you or Claude | all tools | `foundry-growth:positioning-strategist` | no |

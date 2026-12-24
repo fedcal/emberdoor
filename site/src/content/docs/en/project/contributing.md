@@ -14,6 +14,8 @@ Contributions are welcome. Two documents govern them:
 - [`CONTRIBUTING.md`](https://github.com/fedcal/foundry/blob/main/CONTRIBUTING.md) — the process:
   branches, commits, pull requests, review.
 
+Who has contributed, and how a contribution is recognised, is on [Contributors](/foundry/en/project/contributors/).
+
 ## The three local checks
 
 Run all three before opening a pull request. They are the same checks CI runs. CI runs the unit tests on every supported Node LTS line (listed in `scripts/data/node-lts.json`) on Linux, macOS and Windows. The oldest line is the floor, so use 22 or later.
@@ -34,6 +36,18 @@ cd site && npm ci && npm run build                  # the documentation site
 
 Only the third needs `npm`. The first two use the Node.js standard library, because Foundry itself
 has zero runtime dependencies and the tooling holds itself to the same rule.
+
+## What GitHub does with your pull request
+
+- If you are not a maintainer of the repository, the workflows on your pull request do not start
+  until a maintainer approves them. Expect no check results before that.
+- `main` accepts changes only through a pull request with green checks, the unit tests on every
+  operating system and Node line included. A macOS job can end as `cancelled` when GitHub has no
+  runner free. A maintainer re-runs it; you do not need to push again.
+- Only actions owned by GitHub may run in a workflow, each pinned by full commit SHA with the version
+  in a trailing comment. A third-party action is refused.
+- GitHub deletes the branch in this repository when the pull request is merged. A branch in your fork
+  is yours to delete.
 
 ## The quality bar
 

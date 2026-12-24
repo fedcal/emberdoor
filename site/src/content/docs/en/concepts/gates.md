@@ -147,14 +147,14 @@ An entry names the gate id, a reason and an expiry date:
 ```
 
 - Overridable ids: eight of the nine Bash rule ids (all but `foundry-config-write`), `protected-path` (one id for the whole list) and `read-before-write`. `foundry-config-write`, secrets, `foundry-config`, `verify-before-claiming`, `subagent-firewall`, the connector gate, `command-too-long` and `unreadable-input` have no override id; each page names its config switch.
-- The first entry for an id wins. An entry whose `expires` is past, or missing, does not apply: a permanent override is not expressible.
+- The first entry for an id wins. An entry whose `expires` is past, missing, or not a `YYYY-MM-DD` date does not apply: a permanent override is not expressible.
 - An override counts only when every governing `.foundry/` has it active.
-- Using one for a Bash rule records `gate_override_used` with your reason. `foundry doctor` fails on expired entries still in the file.
+- Using one for a Bash rule records `gate_override_used` with the length and a hash of your reason, never its text. `foundry doctor` fails on expired entries still in the file.
 - `overrides.json` is itself guarded: a Bash write to it is denied by `foundry-config-write` and an Edit asks via `foundry-config`, so an agent cannot grant itself an override. Edit it yourself or in a reviewed commit.
 
 ## What is recorded
 
-Each decision appends one line to `.foundry/metrics/events.jsonl` (gitignored; nothing leaves the machine): `gate_blocked` with the gate id and tool, `gate_escalated` with the file or tool, `gate_override_used` with the reason. Count them per gate:
+Each decision appends one line to `.foundry/metrics/events.jsonl` (gitignored; nothing leaves the machine): `gate_blocked` with the gate id and tool, `gate_escalated` and `gate_warned` with a hash of the file path or the tool, `gate_override_used` with the reason's length and hash, and `gate_decision` when the auto-mode classifier denies a call. Tool and agent names keep letters, digits and `_.:-` only. Hook timings go to `timings.jsonl` beside it, so they never push gate events out of the log. If `events.jsonl` is not a regular file (a link, a FIFO), nothing is written to it and no hook waits. Count them per gate:
 
 ```bash
 node plugins/foundry-core/bin/foundry.mjs gates report [--json]

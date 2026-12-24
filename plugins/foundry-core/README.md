@@ -60,8 +60,9 @@ Declared input → output: `session -> fact.v1`.
 <!-- gen:skills:start -->
 | Invocation | What it does | Input → output |
 |---|---|---|
-| `/foundry-core:audit-agent-surface [--scope user\|project\|all] [--fix] [--json]` | Audit the coding agent's own configuration as an attack surface — permission rules and mode, every hook command and the writability of the script it executes, MCP servers and what they expose, installed plugins and marketplace provenance, and credentials reachable from any of them. Treats settings.json, hooks.json and .mcp.json as executable configuration rather than preferences, because each one runs code the user did not type. | agent configuration -> finding.v1[] + review.v1 |
+| `/foundry-core:audit-agent-surface [--scope user\|project\|all] [--path <dir>] [--fix] [--json]` | Audit the coding agent's own configuration as an attack surface — permission rules and mode, every hook command and the writability of the script it executes, MCP servers and what they expose, installed plugins and marketplace provenance, and credentials reachable from any of them. Treats settings.json, hooks.json and .mcp.json as executable configuration rather than preferences, because each one runs code the user did not type. | agent configuration -> finding.v1[] + review.v1 |
 | `/foundry-core:contracts list \| validate <schema> <path> \| new <name>` | Work with Foundry I/O contracts — validate an artifact, choose the right schema for a handoff, or add a new contract version. | artifact -> validation result |
+| `/foundry-core:diagnose-session <transcript.jsonl> [--excerpts] [--json] [--out <file>]` | Diagnose one finished Claude Code session from its local transcript and Foundry's metrics log. Reports the first failing tool call, the last step that worked, gate decisions, measured cost, repeated calls and unverified completion claims, each citing a file:line; unmeasurable dimensions are listed as not measured, and no transcript text is printed unless you ask for it. | transcript.jsonl + metrics log -> review.v1 with file:line evidence |
 | `/foundry-core:foundry-init [profile]` | Bootstrap Foundry in a project — create the .foundry state directory, wire settings and CLAUDE.md, pick a profile, and seed memory from what already exists. | project -> .foundry state |
 | `/foundry-core:handoff` | Hand work from one agent or session to the next without dumping context — write the artifact, summarise inside budget, and state what is unresolved. | work -> handoff.v2 |
 | `/foundry-core:memory capture \| recall <query> \| prune \| index` | Capture, recall, curate and prune Foundry project memory. | session -> fact.v1 |
@@ -77,7 +78,7 @@ Declared input → output: `session -> fact.v1`.
 |---|---|---|---|
 | `SessionStart` | `startup\|resume\|clear\|compact\|fork` | `session-start.mjs` | Injects the memory index, the runbook list, the count of pending correction candidates, the active model overrides and the branch, dirty-file count and last commit. Runs the compatibility preflight first: when a protection that is on is not active or not measured on the running Claude Code version, or the version cannot be read, it says so to the user once per session and to Claude on every start; it never blocks. |
 | `UserPromptSubmit` | (every occurrence) | `prompt-context.mjs` | Retrieves only the facts that match the prompt and flags a runbook whose trigger matches; keyword-based and offline. |
-| `PreToolUse` | `Bash` | `guard-bash.mjs` | Blocks the commands that destroy work or history; every block names its rule and the documented way out. |
+| `PreToolUse` | `Bash\|Monitor` | `guard-bash.mjs` | Blocks the commands that destroy work or history; every block names its rule and the documented way out. |
 | `PreToolUse` | `PowerShell` | `guard-bash.mjs` | Blocks the commands that destroy work or history; every block names its rule and the documented way out. |
 | `PreToolUse` | `Write\|Edit\|NotebookEdit` | `guard-write.mjs` | Three gates on writes: denies credentials written into tracked files, asks before protected paths, asks on the first write to an existing file this session never read. |
 | `PreToolUse` | `mcp__.*` | `connector-gate.mjs` | Asks before an MCP tool that `data/outward-tools.json` classifies as `outward` or `irreversible`; a tool name the table does not know counts as outward. |
@@ -92,6 +93,7 @@ Declared input → output: `session -> fact.v1`.
 | `PreCompact` | (every occurrence) | `precompact-persist.mjs` | Steers the compaction summariser to keep what the session learned; does not block. |
 | `SessionEnd` | (every occurrence) | `session-end.mjs` | Records one telemetry line locally; no network. |
 | `PostModelSwitch` | (every occurrence) | `model-switch.mjs` | Records one `model_switch` metric; never blocks and never prints. |
+| `PermissionDenied` | (every occurrence) | `permission-denied.mjs` | Records that the auto-mode classifier denied a tool call as a `gate_decision` event (category only, never the command). Never prints and never blocks. |
 <!-- gen:hooks:end -->
 
 ## Configuration
@@ -113,6 +115,7 @@ Declared input → output: `session -> fact.v1`.
 | `lateral` | { "enabled": boolean } | `{"enabled":false}` | Opt in to the "Scan wide, strike narrow" card injected into pilot subagents. |
 | `lateralStrike` | "off" \| "warn" \| "block" | `"off"` | What `strike-check` does when a pilot agent's reply lacks the `STRIKE:` line. |
 | `runtime` | object { unsupported: "warn" \| "block" } | `{"unsupported":"warn"}` | What happens when the running Claude Code version does not run a protection this project has switched on (the [compatibility preflight](/foundry/en/reference/compatibility/#the-preflight)). `warn`, the default, tells you once per session and in `foundry doctor`. `block` also denies every Bash, PowerShell, file-write and MCP call until Claude Code is upgraded or a person records a dated override for `runtime-unsupported`; it also denies when the version cannot be read. `enforcement: "warn"` does not soften it; `enforcement: "off"` switches it off with every other gate. Across governing `.foundry/` directories one `block` wins. |
+| `hookTiming` | boolean | `true` | Write one hook_timing event per hook run (hook name, tool name, exit code and duration only; no command, no path). On by default after foundry init. |
 | `scale` | scale id | — | The scale axis (`solo`, `sme`, `enterprise`; see `profiles/scales.json`). No default: an unset scale is reported by `foundry doctor`, never invented. |
 | `connectors` | { gate, toolClasses } | `{}` | `gate: false` switches the connector gate off; `toolClasses` maps `local`, `read`, `outward` and `irreversible` to regular expressions over full `mcp__` tool names. |
 <!-- gen:config:end -->

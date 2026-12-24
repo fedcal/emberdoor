@@ -10,8 +10,13 @@ import fs from 'node:fs';
 import { validateTokenBudgets } from './token-budgets.mjs';
 import path from 'node:path';
 import { validConnectors } from './outward-tools.mjs';
+import { envValue } from './names.mjs';
+import { NEW_STATE_DIR, hasState, stateBase, stateFiles } from './state-folders.mjs';
+import { strictest } from './strictest.mjs';
 import { fileURLToPath } from 'node:url';
 import crypto from 'node:crypto';
+import { safeWrite, safeAppend, safeMkdir, checkWritable, refusedWrites, readPlain, readInside, realInside } from './safe-write.mjs';
+import { secretIn, secretReason } from './write-rules.mjs';
 
 /* ------------------------------------------------------------------ paths */
 
@@ -20,7 +25,7 @@ export function projectRoot(cwd) {
   const start = cwd || process.env.CLAUDE_PROJECT_DIR || process.cwd();
   let dir = path.resolve(start);
   for (;;) {
-    if (fs.existsSync(path.join(dir, '.foundry')) || fs.existsSync(path.join(dir, '.git'))) return dir;
+    if (hasState(dir) || fs.existsSync(path.join(dir, '.git'))) return dir;
     const parent = path.dirname(dir);
     if (parent === dir) return path.resolve(start);
     dir = parent;
@@ -43,7 +48,8 @@ export function projectRoot(cwd) {
  * value could name two different directories.
  */
 export function resolveProjectRoot({ env = process.env, cwd = process.cwd() } = {}) {
-  if (env.FOUNDRY_PROJECT_DIR) return path.resolve(env.FOUNDRY_PROJECT_DIR);
+  const pinned = envValue(env, 'PROJECT_DIR');
+  if (pinned) return path.resolve(pinned);
   return projectRoot(env.CLAUDE_PROJECT_DIR || cwd);
 }
 
@@ -65,22 +71,24 @@ export function policyChain(cwd) {
     ancestors.push(dir);
     if (path.dirname(dir) === dir) break;
   }
-  const hasFoundry = (d) => fs.existsSync(path.join(d, '.foundry'));
   let top = -1;
   ancestors.forEach((d, i) => { if (fs.existsSync(path.join(d, '.git'))) top = i; });
   if (top === -1) {
-    const nearest = ancestors.find(hasFoundry);
+    const nearest = ancestors.find(hasState);
     return nearest ? [nearest] : [];
   }
-  return ancestors.slice(0, top + 1).filter(hasFoundry);
+  return ancestors.slice(0, top + 1).filter(hasState);
 }
 
-const STRICTNESS = { off: 0, warn: 1, gate: 2 };
-const stricter = (a, b) => ((STRICTNESS[a] ?? 2) >= (STRICTNESS[b] ?? 2) ? a : b);
+/** The settings every governing project level votes on; the others are the nearest level's own. */
+const GATE_SETTINGS = ['enforcement', 'protectedPaths', 'secretScan', 'readBeforeWrite', 'connectors', 'runtime', 'scale'];
 
 /**
  * What a gate enforces at `cwd`: `{ root, top, chain, cfg }`, or null when no `.foundry/` governs
  * it (the project never ran `foundry init`, so the gate stays silent).
+ *
+ * One level may hold several state folders (lib/state-folders.mjs); config(), activeOverride() and
+ * the approvals reader already answer for all of them, so a level has one vote here.
  *
  * THE INVARIANT: merging several `.foundry/` directories never weakens any gate. Anything below an
  * initialised project could have been planted there (`mkdir -p sub/.foundry`, a cloned repository,
@@ -107,29 +115,12 @@ const stricter = (a, b) => ((STRICTNESS[a] ?? 2) >= (STRICTNESS[b] ?? 2) ? a : b
 export function gatePolicy(cwd) {
   const chain = policyChain(cwd);
   if (!chain.length) return null;
+  // stateBase() prefers a folder with a config.json, so paths(d).config exists when any does.
   const configured = chain.filter((d) => fs.existsSync(paths(d).config));
   const root = configured[0] || chain[0];
   const cfgs = chain.map((d) => config(d));
-  const own = cfgs[chain.indexOf(root)];
-  const onSomewhere = (get) => cfgs.some((c) => get(c) !== false);
-  const classesOf = (c, cls) => (Array.isArray(c.connectors?.toolClasses?.[cls]) ? c.connectors.toolClasses[cls] : []);
-  const union = (cls) => [...new Set(cfgs.flatMap((c) => classesOf(c, cls)))];
-  const everywhere = (cls) => classesOf(cfgs[0], cls).filter((p) => cfgs.every((c) => classesOf(c, cls).includes(p)));
-  const toolClasses = { outward: union('outward'), irreversible: union('irreversible'), read: everywhere('read'), local: everywhere('local') };
-  const scales = [...new Set(cfgs.map((c) => c.scale).filter((v) => typeof v === 'string'))];
-  const merged = {
-    ...own,
-    enforcement: cfgs.map((c) => c.enforcement).reduce(stricter),
-    protectedPaths: [...new Set(cfgs.flatMap((c) => (Array.isArray(c.protectedPaths) ? c.protectedPaths : [])))],
-    secretScan: onSomewhere((c) => c.secretScan),
-    readBeforeWrite: onSomewhere((c) => c.readBeforeWrite),
-    connectors: { gate: onSomewhere((c) => c.connectors?.gate), toolClasses },
-    runtime: { unsupported: cfgs.some((c) => c.runtime?.unsupported === 'block') ? 'block' : 'warn' },
-  };
-  if (scales.length === 1) merged.scale = scales[0];
-  else if (scales.length > 1) merged.scale = 'conflicting-scales';
-  else delete merged.scale;
-  return { root, top: chain[chain.length - 1], chain, cfg: merged };
+  const cfg = strictest(cfgs, cfgs[chain.indexOf(root)], GATE_SETTINGS);
+  return { root, top: chain[chain.length - 1], chain, cfg };
 }
 
 /**
@@ -142,8 +133,9 @@ export function policyOverride(policy, gateId, today = null) {
   return entries.every(Boolean) ? entries[0] : null;
 }
 
+/** The places of the project state, in the folder this project has (lib/state-folders.mjs). */
 export function paths(root) {
-  const base = path.join(root, '.foundry');
+  const base = stateBase(root);
   return {
     root,
     base,
@@ -163,9 +155,21 @@ export function paths(root) {
 export function ensureDirs(root) {
   const p = paths(root);
   for (const d of [p.base, p.scratch, p.memory, p.facts, p.runbooks, p.blackboard, p.metrics]) {
-    fs.mkdirSync(d, { recursive: true });
+    if (!fs.existsSync(d)) safeMkdir(root, d);
   }
   return p;
+}
+
+/**
+ * Why Foundry's own writes under `.foundry/` would be refused, one line per link; [] when none
+ * would. Reads only (lib/safe-write.mjs).
+ */
+export function refusedState(root) {
+  const p = paths(root);
+  const inFolder = [p.facts, p.scratch, p.runbooks, p.blackboard].map((d) => path.join(d, 'any'));
+  return refusedWrites(root, [
+    p.index, ...inFolder, path.join(p.metrics, 'events.jsonl'), path.join(p.base, 'audit', 'actions.jsonl'), p.config, p.overrides,
+  ]);
 }
 
 function isPlainObject(v) {
@@ -181,8 +185,9 @@ function isPlainObject(v) {
  */
 export const DEFAULT_PROTECTED_PATHS = Object.freeze([
   '.github/workflows/**', '**/*.lock', 'package-lock.json', 'db/migrations/**',
-  // Foundry's own switchboard: an edit here can turn every gate off (always protected, see guard-write).
-  '**/.foundry/config.json', '**/.foundry/overrides.json', '**/.foundry/approvals.json',
+  // Foundry's own switchboard: an edit here can turn every gate off. Listed for the reader of a new
+  // config; the protection, under every name, is ALWAYS_PROTECTED in write-rules.mjs.
+  ...['config', 'overrides', 'approvals'].map((file) => `**/${NEW_STATE_DIR}/${file}.json`),
   // lint
   '**/.eslintrc', '**/.eslintrc.*', '**/eslint.config.*', '**/.stylelintrc', '**/.stylelintrc.*',
   '**/stylelint.config.*', '**/ruff.toml', '**/.ruff.toml', '**/.flake8', '**/.pylintrc',
@@ -214,6 +219,8 @@ function configDefaults() {
     // switched on (lib/preflight.mjs). 'warn' tells the user at session start and in doctor;
     // 'block' also denies every gated call. The default is 'warn'.
     runtime: { unsupported: 'warn' }, // 'warn' | 'block'
+    // M100: write a `hook_timing` event (duration only, no command, no path) per hook run.
+    hookTiming: true,
   };
 }
 
@@ -240,6 +247,7 @@ const CONFIG_RULES = {
     expected: 'an array of glob strings (note the plural: ["**/*.lock"], not "**/*.lock")',
   },
   readBeforeWrite: bool,
+  hookTiming: bool,
   secretScan: bool,
   verifyOnStop: bool,
   memoryRetrieval: { check: isPlainObject, expected: 'an object' },
@@ -256,6 +264,15 @@ const CONFIG_RULES = {
   // M17: the Tier 2 connector gate. Absent means on; only `gate: false` (or enforcement "off")
   // switches it off (fact-0009). toolClasses maps a class to expressions over full mcp__ names.
   connectors: { check: validConnectors, expected: 'an object { "gate": true|false, "toolClasses": { "local"|"read"|"outward"|"irreversible": ["<regex>", ...] } }' },
+  // M100: `foundry transcript`. `maxFieldChars` caps every excerpt it prints (and the whole of a
+  // `slice` line); `export` is false until the person switches it on, and only then may a
+  // diagnosis be written to a file. An unknown sub-key is refused, as for `lateral`.
+  diagnose: {
+    check: (v) => isPlainObject(v) && Object.keys(v).every((k) => k === 'maxFieldChars' || k === 'export')
+      && (v.maxFieldChars === undefined || (Number.isInteger(v.maxFieldChars) && v.maxFieldChars >= 100 && v.maxFieldChars <= 2000))
+      && (v.export === undefined || typeof v.export === 'boolean'),
+    expected: 'an object of the form { "maxFieldChars": 500, "export": false } (maxFieldChars an integer from 100 to 2000)',
+  },
   // M95: the compatibility preflight. An unknown sub-key is refused, as for `lateral`: a typo
   // beside `unsupported` must not look like a setting that is in force.
   runtime: {
@@ -290,6 +307,9 @@ const MEMORY_RETRIEVAL_RULES = {
   promptMinScore: { check: (v) => typeof v === 'number' && Number.isFinite(v) && v >= 0, expected: 'a number >= 0' },
 };
 
+/** The rule for a setting. A key such as `constructor`, which every object inherits, has none. */
+const ownRule = (rules, key) => (Object.hasOwn(rules, key) ? rules[key] : undefined);
+
 /**
  * The effective configuration plus every reason it differs from the file on disk.
  * Unknown keys are kept — dropping them would lose data on the next `foundry profile`
@@ -301,12 +321,12 @@ const MEMORY_RETRIEVAL_RULES = {
  * never pass it: it only changes what is REPORTED, so it stays off the hook path, and the kernel
  * knows no plugin's keys. `foundry doctor` builds it with loadPluginConfigKeys() (issue #164).
  */
-export function readConfig(root, { pluginIssues = null } = {}) {
+export function readConfig(root, { pluginIssues = null, file = paths(root).config } = {}) {
   const defaults = configDefaults();
   const issues = [];
   let raw;
   try {
-    raw = JSON.parse(fs.readFileSync(paths(root).config, 'utf8'));
+    raw = JSON.parse(readPlain(file));
   } catch (err) {
     if (err.code === 'ENOENT') return { config: defaults, issues };
     issues.push(err instanceof SyntaxError
@@ -321,6 +341,7 @@ export function readConfig(root, { pluginIssues = null } = {}) {
 
   const merged = { ...defaults };
   for (const [key, value] of Object.entries(raw)) {
+    if (key === '__proto__') continue; // it would set the prototype: settings nobody validated
     if (key.startsWith('_')) { merged[key] = value; continue; } // by convention a comment, as in overrides.json
     if (key === 'memoryRetrieval') continue; // handled below, sub-key by sub-key
     if (key === 'tokenBudgets') {
@@ -330,7 +351,7 @@ export function readConfig(root, { pluginIssues = null } = {}) {
       issues.push(...v.issues);
       continue;
     }
-    const rule = CONFIG_RULES[key];
+    const rule = ownRule(CONFIG_RULES, key);
     if (!rule) {
       merged[key] = value;
       const owned = pluginIssues ? pluginIssues(key, value) : null;
@@ -351,9 +372,9 @@ export function readConfig(root, { pluginIssues = null } = {}) {
       issues.push(`config.json: "memoryRetrieval" must be an object, got ${JSON.stringify(raw.memoryRetrieval)} — using the built-in default instead`);
     } else {
       for (const [key, value] of Object.entries(raw.memoryRetrieval)) {
-        const rule = MEMORY_RETRIEVAL_RULES[key];
+        const rule = ownRule(MEMORY_RETRIEVAL_RULES, key);
         if (!rule) {
-          merged.memoryRetrieval[key] = value;
+          if (key !== '__proto__') merged.memoryRetrieval[key] = value;
           issues.push(`config.json: unknown setting "memoryRetrieval.${key}" — Foundry reads none of it`);
           continue;
         }
@@ -369,30 +390,41 @@ export function readConfig(root, { pluginIssues = null } = {}) {
   return { config: merged, issues };
 }
 
-/** Foundry configuration with defaults. `.foundry/config.json` overrides, if it type-checks. */
+/**
+ * Foundry configuration with defaults. `.foundry/config.json` overrides, if it type-checks. With
+ * several state folders in `root`, the strictest vote for each kernel setting (lib/strictest.mjs);
+ * what a file itself says is readConfig().
+ */
 export function config(root) {
-  return readConfig(root).config;
+  const files = stateFiles(root, 'config.json');
+  if (files.length < 2) return readConfig(root).config;
+  const cfgs = files.map((file) => readConfig(root, { file }).config);
+  return strictest(cfgs, cfgs[0]);
 }
 
-/** Every setting in `.foundry/config.json` that is being ignored, and why. */
+/** Every setting in `.foundry/config.json` that is being ignored, and why; with several folders, in which. */
 export function configIssues(root, opts = {}) {
-  return readConfig(root, opts).issues;
+  const files = stateFiles(root, 'config.json');
+  if (files.length < 2) return readConfig(root, opts).issues;
+  return files.flatMap((file) => readConfig(root, { ...opts, file }).issues.map((issue) => `${path.basename(path.dirname(file))}/${issue}`));
 }
 
 /**
  * "absent" | "ok" | "unreadable". config() falls back to defaults on both absent and
  * unreadable, which silently discarded a project's protectedPaths and secretScan while
- * doctor reported the file as healthy.
+ * doctor reported the file as healthy. With several state folders, one unreadable file is enough.
  */
 export function configState(root) {
-  const file = paths(root).config;
-  if (!fs.existsSync(file)) return 'absent';
-  try {
-    JSON.parse(fs.readFileSync(file, 'utf8'));
-    return 'ok';
-  } catch {
-    return 'unreadable';
-  }
+  const states = stateFiles(root, 'config.json').map((file) => {
+    if (!fs.existsSync(file)) return 'absent';
+    try {
+      JSON.parse(readPlain(file));
+      return 'ok';
+    } catch {
+      return 'unreadable';
+    }
+  });
+  return ['unreadable', 'ok'].find((state) => states.includes(state)) ?? 'absent';
 }
 
 /* ------------------------------------------------------------- permissions */
@@ -530,8 +562,9 @@ export function listFacts(root) {
   return fs
     .readdirSync(p.facts)
     .filter((f) => f.endsWith('.md'))
-    .map((f) => {
-      const source = fs.readFileSync(path.join(p.facts, f), 'utf8');
+    .map((f) => [f, readInside(root, path.join(p.facts, f))])
+    .filter(([, source]) => source !== null)
+    .map(([f, source]) => {
       const { data, body } = parseFrontmatter(source);
       return { file: path.join(p.facts, f), ...data, body: body.trim() };
     })
@@ -590,8 +623,9 @@ function sleepSync(ms) {
   Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
 }
 
-function withFactLock(p, fn) {
+function withFactLock(root, p, fn) {
   const lock = path.join(p.memory, '.write.lock');
+  checkWritable(root, path.join(lock, 'any')); // an old lock is deleted below: only one of this project
   const deadline = Date.now() + LOCK_WAIT_MS;
   let held = false;
   while (Date.now() < deadline) {
@@ -614,9 +648,24 @@ function withFactLock(p, fn) {
   }
 }
 
+/**
+ * Throw when `value` holds what looks like a credential, exactly as the write gate would refuse it
+ * in a file. Every string in `value` is read as it is, and once more as the JSON it is stored in.
+ * The message names the kind of credential, never the text.
+ */
+export function refuseSecret(root, tool, subject, value) {
+  const strings = [];
+  const json = JSON.stringify(value, (_key, v) => { if (typeof v === 'string') strings.push(v); return v; }, 2);
+  const secret = secretIn(gatePolicy(root)?.cfg ?? config(root), [...strings, json].join('\n'));
+  if (!secret) return;
+  recordMetric(root, { kind: 'gate_blocked', gate: `secret:${secret.id}`, tool });
+  throw new Error(secretReason(secret, subject));
+}
+
 export function writeFact(root, fact, today = null, schemaDir = null, { idFloor = 0 } = {}) {
+  refuseSecret(root, 'memory_write', 'this fact', fact);
   const p = ensureDirs(root);
-  return withFactLock(p, () => writeFactLocked(root, fact, today, schemaDir, p, idFloor));
+  return withFactLock(root, p, () => writeFactLocked(root, fact, today, schemaDir, p, idFloor));
 }
 
 function writeFactLocked(root, fact, today, schemaDir, p, idFloor = 0) {
@@ -669,21 +718,14 @@ function writeFactLocked(root, fact, today, schemaDir, p, idFloor = 0) {
   // of each. Last write still wins, which is the intended semantics for an update.
   let file = path.join(p.facts, `${data.id}.md`);
   if (sameTitle) {
-    const tmp = `${file}.${process.pid}.${crypto.randomUUID()}.tmp`;
-    try {
-      fs.writeFileSync(tmp, stringifyFrontmatter(data, fact.body));
-      fs.renameSync(tmp, file);
-    } catch (err) {
-      try { fs.unlinkSync(tmp); } catch { /* the temp file may never have been created */ }
-      throw err;
-    }
+    safeWrite(root, file, stringifyFrontmatter(data, fact.body));
   } else {
     for (let attempt = 0; ; attempt += 1) {
       try {
         // Serialise inside the loop: on a collision the id changes, and writing
         // content built from the previous id would store a file whose frontmatter
         // id no longer matches its own filename.
-        fs.writeFileSync(file, stringifyFrontmatter(data, fact.body), { flag: 'wx' });
+        safeWrite(root, file, stringifyFrontmatter(data, fact.body), { exclusive: true });
         break;
       } catch (err) {
         if (err.code !== 'EEXIST' || attempt >= 50) throw err;
@@ -724,13 +766,16 @@ export function searchFacts(root, query, { limit = 8, type = null, minScore = 1 
     .map((r) => ({ ...r.fact, score: Number(r.score.toFixed(2)) }));
 }
 
-/** Rebuild INDEX.md. Enforces the token budget by truncating lowest-value entries. */
 function truncationFooter(dropped, max) {
   return `> ${dropped} entries omitted to stay inside the ${max}-token index budget. Consolidate or expire facts: \`foundry memory prune\`.`;
 }
 
-export function buildIndex(root, { budget } = {}) {
-  const p = ensureDirs(root);
+/**
+ * Rebuild INDEX.md. Enforces the token budget by truncating lowest-value entries. With
+ * `write: false` nothing is written or created: the result carries the text as `content`.
+ */
+export function buildIndex(root, { budget, write = true } = {}) {
+  const p = write ? ensureDirs(root) : paths(root);
   const cfg = config(root);
   const max = budget ?? cfg.indexTokenBudget;
   const facts = activeFacts(root);
@@ -766,19 +811,36 @@ export function buildIndex(root, { budget } = {}) {
   }
 
   const dropped = all.length - listed;
-  fs.writeFileSync(p.index, content);
+  if (write) safeWrite(root, p.index, content);
   // The footer and `foundry doctor` both send the operator to `foundry memory prune`, which
   // knew only about expired, superseded and malformed facts — none of which shrink a healthy
   // index — so the remediation loop never closed. Naming the facts that fell outside the
   // budget is what makes the advice actionable.
   return {
     path: p.index,
+    content,
     facts: facts.length,
     listed,
     dropped,
     tokens: estimateTokens(content),
     omitted: facts.slice(listed).map((f) => ({ id: f.id, type: f.type, title: f.title })),
   };
+}
+
+/**
+ * The index as text, for a session. INDEX.md is read only when it is a regular file inside the
+ * project: a link could bring any file of the person into the session. Otherwise the text is computed, and stored when
+ * nothing is there and the place is safe.
+ */
+export function indexText(root) {
+  const p = paths(root);
+  let now = null;
+  try { now = fs.lstatSync(p.index); } catch { /* not there */ }
+  const stored = now?.isFile() ? readInside(root, p.index) : null;
+  if (stored !== null) return stored;
+  const { content } = buildIndex(root, { write: false });
+  if (!now) { try { safeWrite(root, p.index, content); } catch { /* the session still gets the text */ } }
+  return content;
 }
 
 /* -------------------------------------------------------------- runbooks */
@@ -789,8 +851,10 @@ export function listRunbooks(root) {
   return fs
     .readdirSync(p.runbooks)
     .filter((f) => f.endsWith('.md'))
-    .map((f) => {
-      const { data } = parseFrontmatter(fs.readFileSync(path.join(p.runbooks, f), 'utf8'));
+    .map((f) => [f, readInside(root, path.join(p.runbooks, f))])
+    .filter(([, source]) => source !== null)
+    .map(([f, source]) => {
+      const { data } = parseFrontmatter(source);
       return { slug: f.replace(/\.md$/, ''), title: data.title || f, trigger: data.trigger || '', file: path.join(p.runbooks, f) };
     });
 }
@@ -811,22 +875,138 @@ const METRICS_MAX_BYTES = 5 * 1024 * 1024;
 export function metricsFiles(root) {
   const p = paths(root);
   return [path.join(p.metrics, 'events.jsonl'), path.join(p.metrics, 'events.1.jsonl')]
-    .filter((f) => fs.existsSync(f));
+    .filter((f) => realInside(root, f)); // names in it can reach a session
+}
+
+/* ------------------------------------------------------------ M100 event context */
+
+/**
+ * The join keys of the hook run in progress, set when the payload is read. A gate event carries
+ * them so it can be joined to a transcript line without guessing from timestamps. Strings only,
+ * bounded: a payload field is third-party text. Never a prompt, never a command.
+ */
+let eventContext = { session: '', agentType: '', toolUseId: '', hookEvent: '', tool: '', cwd: '' };
+let lastMetricsRoot = '';
+/**
+ * What a name in the metrics log may look like. A value is kept whole or stored as `other`. Removing
+ * characters would keep the letters of whatever it held (re-review N5) and invent names such as
+ * `claude-x-11m` for `claude-x-1[1m]`, in a log that cannot be corrected (third review B3).
+ *
+ * Two rules, because only a model name needs `/`, `@` or `[1m]`, and those are also what e-mail
+ * addresses and paths are made of (B4, CWE-359):
+ *  - NAME (tool, agent, hook, skill, plugin, session, tool-use id, wave, workflow): `/` and `@` only
+ *    as `@scope/name`. A leading `-` or `C--` is refused: that is how Claude Code names a project folder.
+ *  - MODEL (model, from, to): `/` only after `anthropic`, `@` only before a date, `default` or `latest`.
+ * No pattern sees an address or a folder already rewritten with allowed characters (`anna.rossi`).
+ * foundry-growth's guard-claims.mjs holds a copy of NAME; its test compares the two.
+ */
+const NAME = /^(?:@[a-z0-9][a-z0-9._-]{0,63}\/)?(?!-|[A-Za-z]--)[A-Za-z0-9_][A-Za-z0-9._:-]{0,127}$/;
+const MODEL = /^(?:(?!-|[A-Za-z]--)[A-Za-z0-9][A-Za-z0-9._:-]{0,127}|(?:anthropic\/)?claude-[a-z0-9.-]{1,80}(?:@(?:[0-9]{8}|default|latest))?)(?:\[[0-9]{1,4}[km]\])?$/;
+export const isName = (v) => typeof v === 'string' && NAME.test(v);
+export const isModelName = (v) => typeof v === 'string' && MODEL.test(v);
+const ctxText = (v) => (typeof v !== 'string' || v === '' ? '' : isName(v) ? v : 'other');
+
+export function setEventContext(input) {
+  if (!isPlainObject(input)) return;
+  eventContext = {
+    session: ctxText(input.session_id),
+    agentType: ctxText(input.agent_type),
+    toolUseId: ctxText(input.tool_use_id),
+    hookEvent: ctxText(input.hook_event_name),
+    tool: ctxText(input.tool_name),
+    cwd: typeof input.cwd === 'string' ? input.cwd : '',
+  };
+}
+
+let rulesetVersionCache = '';
+/** `foundry-core@<manifest version>`: gate events across a release are not comparable otherwise. */
+export function rulesetVersion() {
+  if (rulesetVersionCache) return rulesetVersionCache;
+  try {
+    const manifest = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '.claude-plugin', 'plugin.json');
+    rulesetVersionCache = `foundry-core@${JSON.parse(fs.readFileSync(manifest, 'utf8')).version}`;
+  } catch {
+    rulesetVersionCache = 'foundry-core@unknown';
+  }
+  return rulesetVersionCache;
+}
+
+/** The five join keys of REQ-BENCH-E-001, each non-empty. `none` means the payload had no value. */
+function joinKeys(root) {
+  let enforcement = 'unknown';
+  try { enforcement = config(root).enforcement; } catch { /* keep unknown */ }
+  return {
+    session: eventContext.session || 'none',
+    agentType: eventContext.agentType || 'main',
+    toolUseId: eventContext.toolUseId || 'none',
+    rulesetVersion: rulesetVersion(),
+    enforcement,
+  };
+}
+
+// M100 review F15: `hook_timing` lines go to their own file, so a busy session's timings never
+// roll gate events out of `events.jsonl`. Both files keep one rolled generation.
+const TIMINGS_FILE = 'timings.jsonl';
+const NAME_FIELDS = ['tool', 'agentType', 'agent', 'hook', 'session', 'skill', 'plugin', 'toolUseId', 'wave', 'workflow'];
+const MODEL_FIELDS = ['model', 'from', 'to'];
+const shortHash = (s) => crypto.createHash('sha256').update(String(s)).digest('hex').slice(0, 16);
+/** A name field as it is stored: a name whole, `other` for anything else, `none` when empty. */
+export const idText = (v) => (v === '' ? 'none' : isName(v) ? v : 'other');
+export const modelText = (v) => (v === '' ? 'none' : isModelName(v) ? v : 'other');
+
+/**
+ * Counts and ids only (M100 review F4): a name field is a name or `other`, also when the payload sent an object; on a gate event a
+ * path becomes `fileHash`, and an override reason becomes its length and hash.
+ */
+function sanitiseEvent(event) {
+  const out = { ...event };
+  for (const k of NAME_FIELDS) if (out[k] !== undefined && out[k] !== null) out[k] = idText(out[k]);
+  for (const k of MODEL_FIELDS) if (out[k] !== undefined && out[k] !== null) out[k] = modelText(out[k]);
+  if (typeof out.kind === 'string' && out.kind.startsWith('gate_')) {
+    if (typeof out.file === 'string') { out.fileHash = shortHash(out.file); delete out.file; }
+    if (typeof out.reason === 'string') { out.reasonLength = out.reason.length; out.reasonHash = shortHash(out.reason); delete out.reason; }
+  }
+  return out;
 }
 
 export function recordMetric(root, event) {
   try {
-    const p = ensureDirs(root);
-    const file = path.join(p.metrics, 'events.jsonl');
-    try {
-      if (fs.statSync(file).size >= METRICS_MAX_BYTES) fs.renameSync(file, path.join(p.metrics, 'events.1.jsonl'));
-    } catch { /* no log yet, or another process rolled it first */ }
-    const line = JSON.stringify({ ts: new Date().toISOString(), ...event });
-    fs.appendFileSync(file, line + '\n');
+    lastMetricsRoot = root;
+    const keys = typeof event.kind === 'string' && event.kind.startsWith('gate_') ? joinKeys(root) : {};
+    const line = JSON.stringify(sanitiseEvent({ ts: new Date().toISOString(), ...keys, ...event }));
+    // safeAppend follows no link below the state folder, never waits on a pipe and writes only to a
+    // plain file (M100 review F7, N6). What it refuses is lost: the hook never waits.
+    const name = event.kind === 'hook_timing' ? TIMINGS_FILE : 'events.jsonl';
+    safeAppend(root, path.join(paths(root).metrics, name), `${line}\n`, { maxBytes: METRICS_MAX_BYTES, rolled: name.replace(/\.jsonl$/, '.1.jsonl') });
   } catch {
     /* telemetry must never break a session */
   }
 }
+
+/**
+ * Hook runtime cost (M100): every hook script that imports this module times itself, from
+ * process start (Node start-up included, which is what a tool call pays) to exit, and writes one
+ * `hook_timing` event: `{ hook, event, tool, exit, duration_ms }`. The event holds a hook name
+ * (the script's file name) and a tool NAME; it never holds a command, a path or text. Silent
+ * before `foundry init` and when `hookTiming` is false.
+ */
+function installHookTimer() {
+  const script = process.argv[1];
+  if (!script || path.basename(path.dirname(script)) !== 'hooks') return;
+  const hook = path.basename(script).replace(/\.mjs$/, '');
+  process.once('exit', (code) => {
+    try {
+      const duration = Math.round(performance.now() * 10) / 10;
+      const root = lastMetricsRoot || projectRoot(eventContext.cwd || undefined);
+      if (!foundryInitialised(root) || config(root).hookTiming === false) return;
+      recordMetric(root, {
+        kind: 'hook_timing', hook, event: eventContext.hookEvent || 'unknown', tool: eventContext.tool || 'none',
+        exit: typeof code === 'number' ? code : 0, duration_ms: duration,
+      });
+    } catch { /* telemetry must never break a session */ }
+  });
+}
+installHookTimer();
 
 /* ------------------------------------------------------ schema validation */
 
@@ -950,16 +1130,16 @@ export function validate(schema, data, { schemaDir = null, pointer = '#', seen =
 
   if (data && typeof data === 'object' && !Array.isArray(data)) {
     for (const req of schema.required || []) {
-      if (!(req in data)) fail(`missing required property "${req}"`);
+      if (!Object.hasOwn(data, req)) fail(`missing required property "${req}"`);
     }
     if (schema.properties) {
       for (const [key, sub] of Object.entries(schema.properties)) {
-        if (key in data) errors.push(...validate(sub, data[key], { schemaDir, pointer: `${pointer}/${key}`, seen, audited: audit }));
+        if (Object.hasOwn(data, key)) errors.push(...validate(sub, data[key], { schemaDir, pointer: `${pointer}/${key}`, seen, audited: audit }));
       }
     }
     if (schema.additionalProperties === false && schema.properties) {
       for (const key of Object.keys(data)) {
-        if (!(key in schema.properties)) fail(`unexpected property "${key}"`);
+        if (!Object.hasOwn(schema.properties, key)) fail(`unexpected property "${key}"`);
       }
     }
   }
@@ -1079,6 +1259,7 @@ export async function readHookInput() {
     // `null`, an array or a scalar parse fine and then crash the first `input.cwd`: exit 1 with
     // a stack trace on stderr. A non-object is as unreadable as invalid JSON.
     const parsed = JSON.parse(raw);
+    setEventContext(parsed);
     return isPlainObject(parsed) ? parsed : {};
   } catch {
     return {};
@@ -1111,6 +1292,7 @@ export async function readGateInput() {
     const kind = parsed === null ? 'null' : Array.isArray(parsed) ? 'an array' : `a ${typeof parsed}`;
     return { input: {}, problem: `stdin is JSON ${kind}, not an object` };
   }
+  setEventContext(parsed);
   return { input: parsed, problem: null };
 }
 
@@ -1191,11 +1373,22 @@ export function failClosed(root, gate, problem, input) {
   decide('PreToolUse', 'deny', unreadableReason(gate, problem, input));
 }
 
+const CONTROL = /[\u0000-\u0008\u000b-\u001f\u007f-\u009f\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/g;
+
+/**
+ * `text` without the characters that move a cursor, colour, or turn the reading direction. Titles,
+ * names and settings come from the project: they may be shown, not obeyed. Lines and tabs stay.
+ */
+export const printable = (text) => String(text).replace(CONTROL, '');
+
+/** As printable, on one line: for a name placed inside a sentence of Foundry's. */
+export const oneLine = (text) => printable(text).replace(/\s+/g, ' ').trim();
+
 export function emit(payload) {
   // process.stdout to a pipe is asynchronous on macOS and process.exit() does not wait
   // for pending writes: a long permissionDecisionReason could be truncated or lost,
   // and a gate whose output never arrives fails open. writeSync cannot be cut short.
-  const out = JSON.stringify(payload);
+  const out = JSON.stringify(payload, (_key, v) => (typeof v === 'string' ? printable(v) : v));
   try {
     fs.writeSync(1, out);
   } catch {
@@ -1242,7 +1435,7 @@ const BLOCK_VIA_DECISION = new Set(['Stop', 'SubagentStop']);
  * `ask` has no exit-code form, so it stays exit 0 with hookSpecificOutput.
  */
 function denyByExit2(reason) {
-  const text = `${String(reason)}\n`;
+  const text = `${printable(reason)}\n`;
   try {
     fs.writeSync(2, text);
   } catch {
@@ -1271,16 +1464,32 @@ export function addContext(hookEventName, additionalContext) {
   emit({ hookSpecificOutput: { hookEventName, additionalContext } });
 }
 
-/** Active, non-expired override for a given gate id. */
+/** A `YYYY-MM-DD` date that exists. */
+export function isCalendarDate(v) {
+  if (typeof v !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(v)) return false;
+  const at = Date.parse(v); // 31 February parses, as 3 March
+  return !Number.isNaN(at) && new Date(at).toISOString().startsWith(v);
+}
+
+/**
+ * Active, non-expired override for a given gate id. With several state folders it is active only
+ * when every folder has it active; otherwise the state is that of the first folder that does not.
+ */
 export function overrideStatus(root, gateId, today = null) {
+  const found = stateFiles(root, 'overrides.json').map((file) => overrideIn(file, gateId, today));
+  return found.find((o) => o.state !== 'active') ?? found[0];
+}
+
+function overrideIn(file, gateId, today) {
   const now = today || new Date().toISOString().slice(0, 10);
   try {
-    const all = JSON.parse(fs.readFileSync(paths(root).overrides, 'utf8'));
+    const all = JSON.parse(readPlain(file));
     const entry = (all.overrides || []).find((o) => o.gate === gateId);
     if (!entry) return { state: 'none', entry: null };
     // An override with no expiry never expired, which is exactly the case SECURITY.md
     // puts out of scope on the grounds that overrides are "explicit, recorded and expiring".
-    if (!entry.expires) return { state: 'invalid', entry };
+    // Nor did one whose expiry was no date ("never", true): the comparison below is on text.
+    if (!isCalendarDate(entry.expires)) return { state: 'invalid', entry };
     if (entry.expires < now) return { state: 'expired', entry };
     return { state: 'active', entry };
   } catch {

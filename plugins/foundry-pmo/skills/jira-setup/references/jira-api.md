@@ -14,18 +14,27 @@ the most common first-hour mistake.
 
 HTTP Basic, email plus an API token created from the Atlassian account page. Never a password.
 
+A credential never goes on the command line, where the process list shows it: `-u` and `-H
+"Authorization: ..."` are not used. `printf` is a shell builtin, `sed` escapes backslashes and
+quotes on the way, and `curl --config -` reads the result on standard input. The command stops before `curl`
+when a variable is not set or `sed` fails; otherwise its exit status is the one of `curl`. A command that sends a body from standard input (`--data @-`) cannot
+use this form: send the body from a file.
+
 ```bash
-curl -sS -u "$JIRA_EMAIL:$JIRA_API_TOKEN" "$JIRA_BASE_URL/rest/api/3/myself"
+: "${JIRA_EMAIL:?not set}" "${JIRA_API_TOKEN:?not set}" && cfg=$(printf '%s:%s' "$JIRA_EMAIL" "$JIRA_API_TOKEN" | LC_ALL=C sed 's/[\\"]/\\&/g; s/.*/user = "&"/') && printf '%s\n' "$cfg" | curl -sS --config - "$JIRA_BASE_URL/rest/api/3/myself"
 ```
 
-The token carries the full permissions of that user. There is no scoping mechanism for a personal
-token, so a migration or bulk operation run with an admin's token can do anything that admin can.
-Use the least-privileged account that works, and say which account performed a change.
+An API token can be created **with scopes** or without. Without scopes it can do whatever its
+user can do, so prefer a scoped token with only what the task needs. Tokens expire: 1 to 365
+days. A scoped token is used on another base address, `https://api.atlassian.com/ex/jira/{cloudId}`
+(the `cloudId` is returned by `https://<site>.atlassian.net/_edge/tenant_info`), so set
+`JIRA_BASE_URL` to that address; the paths below stay the same. A scope never adds to the user's
+permissions: use the least-privileged account that works, and say which account performed a change.
 
 ## Project style decides what is possible
 
 ```bash
-curl -sS -u "$JIRA_EMAIL:$JIRA_API_TOKEN" "$JIRA_BASE_URL/rest/api/3/project/$KEY"
+: "${JIRA_EMAIL:?not set}" "${JIRA_API_TOKEN:?not set}" && cfg=$(printf '%s:%s' "$JIRA_EMAIL" "$JIRA_API_TOKEN" | LC_ALL=C sed 's/[\\"]/\\&/g; s/.*/user = "&"/') && printf '%s\n' "$cfg" | curl -sS --config - "$JIRA_BASE_URL/rest/api/3/project/$KEY"
 ```
 
 `style` is `classic` (company-managed) or `next-gen` (team-managed).
@@ -68,7 +77,7 @@ Per-instance ids. `customfield_10016` is story points on one instance and someth
 the next, and the API returns a value either way — so the failure is silent.
 
 ```bash
-curl -sS -u "$JIRA_EMAIL:$JIRA_API_TOKEN" "$JIRA_BASE_URL/rest/api/3/field"
+: "${JIRA_EMAIL:?not set}" "${JIRA_API_TOKEN:?not set}" && cfg=$(printf '%s:%s' "$JIRA_EMAIL" "$JIRA_API_TOKEN" | LC_ALL=C sed 's/[\\"]/\\&/g; s/.*/user = "&"/') && printf '%s\n' "$cfg" | curl -sS --config - "$JIRA_BASE_URL/rest/api/3/field"
 ```
 
 Resolve `Story Points` (company-managed) or `Story point estimate` (team-managed) and `Sprint` by
@@ -77,16 +86,26 @@ name, at runtime, every run. Cache within a run, never across runs.
 ## Search and pagination
 
 ```bash
-curl -sS -u "$JIRA_EMAIL:$JIRA_API_TOKEN" -G "$JIRA_BASE_URL/rest/api/3/search" \
+: "${JIRA_EMAIL:?not set}" "${JIRA_API_TOKEN:?not set}" && cfg=$(printf '%s:%s' "$JIRA_EMAIL" "$JIRA_API_TOKEN" | LC_ALL=C sed 's/[\\"]/\\&/g; s/.*/user = "&"/') && printf '%s\n' "$cfg" | curl -sS --config - -G "$JIRA_BASE_URL/rest/api/3/search/jql" \
   --data-urlencode "jql=project = $KEY ORDER BY created ASC" \
-  --data-urlencode "startAt=0" --data-urlencode "maxResults=100"
+  --data-urlencode "fields=summary,status" --data-urlencode "maxResults=100"
 ```
+
+`/rest/api/3/search` is being removed. The replacement needs a bounded JQL, returns only ids
+unless `fields` says otherwise, pages with `nextPageToken` (absent on the last page) and returns
+no total. Never present a read as complete while a `nextPageToken` is still pending.
 
 Always `ORDER BY` a stable field. Without it, a paginated read over changing data returns
 duplicates and skips items — quietly, and the counts look plausible.
 
-`maxResults` is capped server-side, often below what is requested. Read the value Jira returns
-rather than the one that was sent.
+`maxResults` is capped server-side, often below what is requested, and the answer does not say the
+value used: count `issues`. An answer can carry `warnings` about a truncated result: treat such a
+read as partial.
+
+**An empty result is not proof of an empty board.** A wrong or expired token can get `200` with
+`"issues": []`. Before reporting anything about the issues, require `/myself` and
+`/project/{key}` to answer 200 with the same address and token, or read through
+the script named in the `sync-tracker` skill (`scripts/jira-read.mjs`), which does both. Otherwise report "could not read".
 
 ## Errors
 
