@@ -1,19 +1,29 @@
 {
   "kind": "foundry.stack-version-resolver",
-  "resolverVersion": 1,
+  "resolverVersion": 2,
   "license": "Apache-2.0",
   "verifiedOn": null,
+  "verifiedBy": null,
   "_comment": [
-    "This file contains NO version numbers by design. Foundry never hardcodes a version it has",
-    "not verified: a marketplace asset outlives the release it was written against, and a stale",
-    "pinned number is worse than no number because it is confidently wrong.",
-    "Instead this file is a RESOLVER. It tells an agent (a) how to read the versions the project",
-    "actually uses from files on disk, and (b) which upstream endpoint to query when the question",
-    "is 'what is current/supported today'.",
-    "'verifiedOn' stays null until a human or a CI job records a date on which the whole matrix",
-    "was checked against upstream. An agent that finds verifiedOn === null MUST treat every",
-    "'current release' claim as unknown and resolve it live before asserting it to the user."
+    "This file is a RESOLVER and contains no version numbers. It tells an agent (a) how to read the",
+    "versions the project actually uses from files on disk ('detect'), and (b) which upstream page to",
+    "query when the question is 'what is the current release' ('upstream').",
+    "'Is this version still supported, and until when?' is answered by a second file, named in",
+    "'lifecycle' below, in foundry-core. There every entry carries the vendor's page, the day it was read and the day",
+    "that reading expires. Ask `foundry.mjs eol`, which that plugin puts on PATH; do not load the whole table.",
+    "'verifiedOn' is the day a CI run read every source of that table again, and 'verifiedBy' is the run.",
+    "Both stay null until such a run is merged; nobody writes them by hand. While verifiedOn is null, an",
+    "agent MUST treat every 'current release' claim as unknown and resolve it live before asserting it.",
+    "A support date from the table may be quoted before that, with its source and the day it was read, and only",
+    "until the entry expires; after that, open the vendor's page."
   ],
+  "lifecycle": {
+    "table": "data/stack-lifecycle.json in the foundry-core plugin",
+    "check": "foundry.mjs eol check --json",
+    "query": "foundry.mjs eol query <product> <version> --json",
+    "products": "foundry.mjs eol list",
+    "exitCodes": "0 supported, 1 support ended or below a store minimum, 2 could not measure"
+  },
   "policy": {
     "onMissingEvidence": "state-unknown",
     "neverDo": [
@@ -89,6 +99,15 @@
         }
       ]
     },
+    "php": {
+      "sources": [
+        {
+          "file": "composer.json",
+          "how": "Read require.php, a range, and config.platform.php, the version packages are resolved for.",
+          "command": "grep -nE '\"php\" *:' composer.json"
+        }
+      ]
+    },
     "postgresql": {
       "sources": [
         {
@@ -131,6 +150,93 @@
         { "file": "resolved", "how": "Lockfile beats manifest ranges.", "command": "npm ls @angular/core --depth=0 2>/dev/null" }
       ]
     },
+    "react": {
+      "sources": [
+        { "file": "package.json", "how": "Read react in dependencies; next and react-native constrain it.", "command": "grep -nE '\"react(-dom)?\"' package.json" },
+        { "file": "resolved", "how": "Lockfile beats manifest ranges.", "command": "npm ls react --depth=0 2>/dev/null" }
+      ]
+    },
+    "nextjs": {
+      "sources": [
+        { "file": "package.json", "how": "Read next in dependencies.", "command": "grep -nE '\"next\"' package.json" },
+        { "file": "resolved", "how": "Lockfile beats manifest ranges.", "command": "npm ls next --depth=0 2>/dev/null" }
+      ]
+    },
+    "reactNative": {
+      "sources": [
+        { "file": "package.json", "how": "Read react-native in dependencies; its release line is the minor (0.NN).", "command": "grep -nE '\"react-native\"' package.json" }
+      ]
+    },
+    "flutter": {
+      "sources": [
+        { "file": ".fvmrc", "how": "Flutter version pinned with FVM.", "command": "cat .fvmrc 2>/dev/null" },
+        { "file": "pubspec.yaml", "how": "Read environment.flutter; it is a constraint, not the version in use.", "command": "grep -nA4 '^environment:' pubspec.yaml" }
+      ]
+    },
+    "dart": {
+      "sources": [
+        { "file": "pubspec.yaml", "how": "Read environment.sdk; it is a constraint, not the version in use.", "command": "grep -nA4 '^environment:' pubspec.yaml" }
+      ]
+    },
+    "go": {
+      "sources": [
+        { "file": "go.mod", "how": "The go line is the oldest Go release allowed; the toolchain line is the suggested one.", "command": "grep -nE '^(go|toolchain) ' go.mod" }
+      ]
+    },
+    "dotnet": {
+      "sources": [
+        { "file": "*.csproj | Directory.Build.props", "how": "Read TargetFramework or TargetFrameworks.", "command": "grep -rnE '<TargetFrameworks?>' --include='*.csproj' --include='*.props' ." },
+        { "file": "global.json", "how": "Read sdk.version; the SDK that builds, not the runtime that is targeted.", "command": "cat global.json 2>/dev/null" }
+      ]
+    },
+    "python": {
+      "sources": [
+        { "file": "pyproject.toml", "how": "Read project.requires-python, or python under tool.poetry.dependencies.", "command": "grep -nE '^(requires-python|python) *=' pyproject.toml" },
+        { "file": ".python-version", "how": "Pin for the developer shell.", "command": "cat .python-version 2>/dev/null" }
+      ]
+    },
+    "kotlin": {
+      "sources": [
+        { "file": "build.gradle.kts | gradle/libs.versions.toml | pom.xml", "how": "Read the Kotlin plugin version.", "command": "grep -rnE 'org\\.jetbrains\\.kotlin|kotlin\\(|^kotlin *=|<kotlin.version>' build.gradle build.gradle.kts gradle/libs.versions.toml pom.xml 2>/dev/null" }
+      ]
+    },
+    "gradle": {
+      "sources": [
+        { "file": "gradle/wrapper/gradle-wrapper.properties", "how": "Read the version in distributionUrl.", "command": "grep -n distributionUrl gradle/wrapper/gradle-wrapper.properties" }
+      ]
+    },
+    "maven": {
+      "sources": [
+        { "file": ".mvn/wrapper/maven-wrapper.properties", "how": "Read the version in distributionUrl.", "command": "grep -n distributionUrl .mvn/wrapper/maven-wrapper.properties" }
+      ]
+    },
+    "quarkus": {
+      "sources": [
+        { "file": "pom.xml | gradle.properties", "how": "Read quarkus.platform.version, or quarkusPlatformVersion.", "command": "grep -rnE 'quarkus.platform.version|quarkusPlatformVersion' pom.xml gradle.properties 2>/dev/null" }
+      ]
+    },
+    "agp": {
+      "sources": [
+        { "file": "build.gradle(.kts) | gradle/libs.versions.toml", "how": "Read the com.android.application plugin version.", "command": "grep -rnE 'com\\.android\\.(application|library|tools\\.build)|^agp *=' build.gradle build.gradle.kts gradle/libs.versions.toml 2>/dev/null" }
+      ]
+    },
+    "androidTargetSdk": {
+      "sources": [
+        { "file": "app/build.gradle(.kts)", "how": "Read targetSdk. An expression or a catalogue reference is not a value: resolve it or report it unknown.", "command": "grep -rnE 'targetSdk(Version)?' --include='build.gradle*' ." }
+      ]
+    },
+    "xcode": {
+      "sources": [
+        { "file": ".xcode-version", "how": "Version pin read by several CI tools.", "command": "cat .xcode-version 2>/dev/null" },
+        { "file": "runtime", "how": "The Xcode selected on this machine.", "command": "xcodebuild -version 2>/dev/null | head -1" }
+      ]
+    },
+    "iosDeploymentTarget": {
+      "sources": [
+        { "file": "*.xcodeproj/project.pbxproj", "how": "Read every IPHONEOS_DEPLOYMENT_TARGET; targets may differ.", "command": "grep -rhoE 'IPHONEOS_DEPLOYMENT_TARGET = [0-9.]+' --include=project.pbxproj . | sort -u" },
+        { "file": "Podfile", "how": "Read platform :ios.", "command": "grep -nE '^ *platform +:ios' Podfile 2>/dev/null" }
+      ]
+    },
     "containerBase": {
       "sources": [
         { "file": "Dockerfile", "how": "Base image tag and digest; a floating tag is a finding.", "command": "grep -nE '^FROM' Dockerfile*" }
@@ -162,7 +268,7 @@
     }
   },
   "upstream": {
-    "_comment": "Use these only when the question is 'what is current or still supported'. Fetch, quote the fetch date, and never cache the answer into an asset file.",
+    "_comment": "Use these when the question is 'what is the current release'. Fetch, quote the fetch date, and never copy the answer into an asset file. For 'is it still supported' ask the lifecycle table first: it names the vendor page of each of its products, so those are not repeated here.",
     "java": [
       "https://endoflife.date/api/java.json",
       "https://adoptium.net/temurin/releases/",
