@@ -480,6 +480,41 @@ Un'installazione in modalità marketplace non copia file, quindi il suo registro
 
 ---
 
+## `foundry migrate`
+
+Porta al nome attuale ciò che un progetto conserva sotto un nome precedente del plugin, o sotto il
+percorso di un checkout che si è spostato. È un'anteprima finché non passi `--apply`.
+
+```
+foundry migrate [--dry-run | --apply]
+```
+
+Con `--apply` scrive, mai attraverso un link:
+
+- ogni regola `deny`, `ask` e `allow` su un nostro strumento, skill, agente o comando riceve una
+  regola uguale con il nome attuale, nello stesso file di impostazioni: `settings.json` e
+  `settings.local.json` del progetto, e il tuo `settings.json` personale. La regola vecchia resta e
+  non viene aggiunto alcun carattere jolly;
+- le cartelle di memoria degli agenti vengono rinominate; se esistono entrambi i nomi, nessuna delle
+  due viene toccata;
+- le voci di hook, MCP e `CLAUDE.md` di un'installazione locale puntano a questo checkout.
+
+Le regole `allow` arrivano per ultime. Una viene trattenuta, con il motivo, finché una regola `deny`
+o `ask` dello stesso tipo non ha un equivalente, perché la copia potrebbe scavalcarla. Dentro una
+sessione di Claude Code non viene scritta alcuna regola `allow`: esegui il comando nel tuo terminale.
+
+Solo elencati: le impostazioni gestite, le regole che contengono un percorso, i nomi in
+`config.json`, `overrides.json` e `approvals.json`, e la cartella di stato, che continua a funzionare
+con il suo nome.
+
+| Uscita | Significato |
+|---|---|
+| `0` | non resta niente da fare |
+| `1` | c'è qualcosa da fare, o qualcosa non è stato fatto |
+| `2` | uso sbagliato |
+
+---
+
 ## `foundry profile [nome]`
 
 Senza argomento elenca i profili trovati in `profiles/` con l'id allineato a 26 caratteri:
