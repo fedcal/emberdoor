@@ -35,7 +35,7 @@ Pick one of these. You do not need to write code.
 2. **Report a problem.** Use the [bug form](https://github.com/fedcal/emberdoor/issues/new?template=bug.yml), [documentation is wrong](https://github.com/fedcal/emberdoor/issues/new?template=docs-wrong.yml) or [documentation is missing](https://github.com/fedcal/emberdoor/issues/new?template=docs-missing.yml).
 3. **Fix a translation.** The site is in English and Italian. Edit a page under `site/src/content/docs/it/` and open a pull request.
 4. **Take an open task.** Choose from the [open bugs](https://github.com/fedcal/emberdoor/issues?q=is%3Aissue%20is%3Aopen%20label%3Abug) and comment on it before you start. On 2026-12-24 no open issue carried the `good first issue` label.
-5. **Send code.** Read [Contributing](/en/project/contributing/) and run the three local checks before you open the pull request.
+5. **Send code.** Read [Contributing](/en/project/contributing/) and run the four local checks before you open the pull request.
 
 ## How a contribution is recognised
 

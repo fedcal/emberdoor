@@ -1,8 +1,8 @@
 {
   "items": [
     { "key": "docs", "label": { "en": "Docs", "it": "Documentazione" }, "path": "start/", "topic": "docs" },
-    { "key": "reference", "label": { "en": "Reference", "it": "Riferimento" }, "path": "reference/", "topic": "reference" },
     { "key": "plugins", "label": { "en": "Plugins", "it": "Plugin" }, "path": "plugins/", "topic": "plugins" },
+    { "key": "reference", "label": { "en": "Reference", "it": "Riferimento" }, "path": "reference/", "topic": "reference" },
     { "key": "roadmap", "label": { "en": "Roadmap", "it": "Roadmap" }, "path": "project/roadmap/", "topic": "roadmap" },
     { "key": "project", "label": { "en": "Project", "it": "Progetto" }, "path": "project/", "topic": "project" }
   ],
@@ -14,7 +14,7 @@
     "project": ["project"]
   },
   "strings": {
-    "en": { "main": "Main", "menu": "Menu", "versionLabel": "Version {v}, open the changelog" },
-    "it": { "main": "Principale", "menu": "Menu", "versionLabel": "Versione {v}, apri il registro delle modifiche" }
+    "en": { "main": "Site sections", "menu": "Menu", "versionLabel": "Version {v}, open the changelog" },
+    "it": { "main": "Sezioni del sito", "menu": "Menu", "versionLabel": "Versione {v}, apri il registro delle modifiche" }
   }
 }

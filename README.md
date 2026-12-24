@@ -149,10 +149,11 @@ The test count was measured on 2026-12-24 (macOS, Node v26.13.1, 218 s). CI runs
 
 ## Contributing
 
-Reports and translations count as code does: see [Contributors](https://emberdoor.federicocalo.dev/en/project/contributors/) for the list and how to make your first contribution. Read [AUTHORING.md](./AUTHORING.md) first: it is normative, and CI enforces it. Then [CONTRIBUTING.md](./CONTRIBUTING.md). Before a commit, all three must pass:
+Reports and translations count as code does: see [Contributors](https://emberdoor.federicocalo.dev/en/project/contributors/) for the list and how to make your first contribution. Read [AUTHORING.md](./AUTHORING.md) first: it is normative, and CI enforces it. Then [CONTRIBUTING.md](./CONTRIBUTING.md). Before a commit, all four must pass:
 
 ```bash
 node scripts/validate-assets.mjs
+node scripts/rename/rename.mjs --check
 node --test 'plugins/*/test/*.test.mjs'
 cd site && npm ci && npm run build
 ```

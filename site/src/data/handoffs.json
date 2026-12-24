@@ -1,0 +1,8 @@
+[
+  { "from": "pmo", "writer": "requirements-analyst", "to": "dev", "reader": "solution-architect" },
+  { "from": "dev", "writer": "solution-architect", "to": "business", "reader": "decision-steward" },
+  { "from": "pmo", "writer": "roadmap-planner", "to": "economics", "reader": "cost-engineer" },
+  { "from": "quality", "writer": "performance-engineer", "to": "research", "reader": "evidence-verifier" },
+  { "from": "ops", "writer": "release-engineer", "to": "legal", "reader": "compliance-engine" },
+  { "from": "pmo", "writer": "requirements-analyst", "to": "growth", "reader": "positioning-strategist" }
+]

@@ -20,10 +20,13 @@ const TOOL_USE = 'toolu_01TEST';
 const AGENT = 'reviewer-agent-id';
 const SECRET_FREE_COMMAND = 'rm -rf build-output-never-logged';
 
-const EMPTY_TRANSCRIPT = path.join(os.tmpdir(), 'emberdoor-telemetry-empty-transcript.jsonl');
+// A folder of this process only. The file had one name for every run on the machine, so the end of one
+// run removed it under another, and stop-verify says nothing about a transcript it cannot read.
+const TRANSCRIPTS = fs.mkdtempSync(path.join(os.tmpdir(), 'emberdoor-telemetry-transcript-'));
+const EMPTY_TRANSCRIPT = path.join(TRANSCRIPTS, 'empty.jsonl');
 fs.writeFileSync(EMPTY_TRANSCRIPT, '');
-const roots = [];
-after(() => { fs.rmSync(EMPTY_TRANSCRIPT, { force: true }); for (const r of roots) fs.rmSync(r, { recursive: true, force: true }); });
+const roots = [TRANSCRIPTS];
+after(() => { for (const r of roots) fs.rmSync(r, { recursive: true, force: true }); });
 
 function project(cfg = {}) {
   const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'emberdoor-telemetry-')));
