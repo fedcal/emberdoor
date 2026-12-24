@@ -171,7 +171,9 @@ Fixes from the independent review of M100, before release:
 - **`deny` and `ask` rules on the earlier tool names still apply** to the plugins' own tools. The new
   command `migrate` previews what a project keeps under the earlier name; with `--apply`, run by a
   person outside a Claude Code session, it adds one equal rule per `allow`, `ask` and `deny`, in the
-  same file and never wider.
+  same file and never wider. An `allow` rule is copied only when no `deny` or `ask` rule that could
+  cover the same call was left behind; rules it cannot translate are listed first. It copies the memory
+  of our agents and keeps the original, and keeps the former content beside each file it changes.
 - The earlier command and variables work until 0.5.0.
 - **Documentation brought in step with the code**: the site in English and Italian, the READMEs, the root
   files and the runbooks. The counts gate of `validate-assets` now also checks the table rows of each

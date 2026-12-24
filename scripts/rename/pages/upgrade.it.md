@@ -43,9 +43,17 @@ claude plugin install emberdoor-core@emberdoor
 | Il comando `foundry` nel suo percorso in un checkout, e le variabili `FOUNDRY_*` | Funzionano fino alla 0.5.0, accanto a `emberdoor` e `EMBERDOOR_*` |
 | Le regole `deny` e `ask` sui nomi precedenti degli strumenti | Il plugin continua ad applicarle ai propri strumenti |
 | Le regole `allow` sui nomi precedenti degli strumenti | Claude Code può chiederti di nuovo il permesso, finché non le porti con te |
+| I nostri strumenti con i nomi precedenti, in un'installazione locale | Sono trattati come strumenti che agiscono fuori dal tuo computer, quindi chiedono conferma, finché non esegui `emberdoor migrate --apply` |
 
-Un progetto nuovo riceve la cartella `.emberdoor/`. Non rinominare a mano la cartella di un progetto
-esistente: un collega o un job di CI fermo a una versione precedente cerca solo `.foundry/`, e
+Se una variabile o un'impostazione di profilo è presente con entrambi i nomi, conta il nome nuovo. Due
+variabili non hanno più il nome precedente: `FOUNDRY_WAVE` ora è `EMBERDOOR_WAVE` e
+`FOUNDRY_BENCH_SCRATCH` ora è `EMBERDOOR_BENCH_SCRATCH`. Nessun gate le legge.
+
+Un progetto nuovo riceve la cartella `.emberdoor/`, che una versione precedente non vede: chi lavora
+su quel progetto deve avere la 0.3.5 o una successiva, altrimenti lavora senza gate e senza alcun
+messaggio.
+
+Non rinominare a mano la cartella di un progetto esistente: un collega o un job di CI fermo a una versione precedente cerca solo `.foundry/`, e
 perderebbe ogni gate senza alcun messaggio. Se un progetto si ritrova con entrambe, vengono lette
 tutte e due, vale il valore più severo di ogni impostazione e una deroga conta solo se è in entrambe.
 
@@ -67,9 +75,21 @@ emberdoor migrate --apply
 - Ogni regola `deny`, `ask` e `allow` su un nostro strumento, skill, agente o comando riceve una
   regola uguale con il nuovo nome, nello stesso file di impostazioni. Non è mai più ampia, e quella
   vecchia resta.
+- Le regole `deny` e `ask` che non si possono tradurre, come `Edit(.foundry/**)` o `Bash(found*)`,
+  sono elencate per prime e restano come sono. Aggiungi tu la stessa regola con il nuovo nome.
+- Una regola `allow` non viene copiata finché una di quelle potrebbe riguardare la stessa chiamata, o
+  finché uno dei tuoi file di impostazioni non si può leggere. Il comando nomina entrambe le regole.
+- Conta solo ciò che forniscono i nostri plugin. Un tuo server chiamato `foundry` non viene toccato, e
+  nemmeno le sue regole.
 - Valgono le tue impostazioni e quelle del progetto. Le impostazioni gestite dalla tua organizzazione
   sono solo elencate: manda l'elenco a chi le gestisce.
-- Le regole che contengono un percorso, come `Edit(.foundry/**)`, sono elencate e restano come sono.
+- Una regola `allow` nelle tue impostazioni personali vale in ogni progetto. Esegui il comando anche
+  negli altri, così vengono portate con te anche le loro regole `deny`.
+- La memoria dei nostri agenti viene copiata con il nuovo nome. L'originale resta, perché un collega
+  fermo a una versione precedente la legge ancora.
+- Ogni file modificato viene sostituito per intero, e il contenuto di prima resta accanto con
+  `.before-migrate` alla fine del nome. Può contenere gli stessi segreti: cancellalo quando non ti
+  serve più.
 - Dentro una sessione di Claude Code il comando non aggiunge mai una regola `allow`: lo fai solo tu.
 
 Un plugin non può leggere le regole distribuite da un server di gestione, da un profilo del

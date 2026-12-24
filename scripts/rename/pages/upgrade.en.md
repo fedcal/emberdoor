@@ -43,8 +43,16 @@ claude plugin install emberdoor-core@emberdoor
 | The `foundry` command at its path in a checkout, and the `FOUNDRY_*` variables | Work until 0.5.0, beside `emberdoor` and `EMBERDOOR_*` |
 | `deny` and `ask` rules on the earlier tool names | The plugin goes on applying them to its own tools |
 | `allow` rules on the earlier tool names | Claude Code may ask you again, until you carry them over |
+| Our tools under their earlier names, in a local install | Treated as tools that act outside your computer, so they ask, until you run `emberdoor migrate --apply` |
 
-A new project gets an `.emberdoor/` folder. Do not rename the folder of an existing one by hand:
+When a variable or a profile setting is present under both names, the new name counts. Two variables
+have no earlier name any more: `FOUNDRY_WAVE` is now `EMBERDOOR_WAVE`, and `FOUNDRY_BENCH_SCRATCH` is
+now `EMBERDOOR_BENCH_SCRATCH`. No gate reads them.
+
+A new project gets an `.emberdoor/` folder, and an earlier release does not see it: everybody who
+works on that project needs 0.3.5 or later, or runs without gates and without a message.
+
+Do not rename the folder of an existing project by hand:
 a colleague or a CI job still on an earlier release looks for `.foundry/` only, and would lose every
 gate without a message. If a project ends up with both, both are read, the stricter value of each
 setting applies, and an override counts only when both have it.
@@ -66,9 +74,21 @@ emberdoor migrate --apply
 
 - Each `deny`, `ask` and `allow` rule on one of our tools, skills, agents or commands gets one equal
   rule under the new name, in the same settings file. It is never wider, and the old rule stays.
+- `deny` and `ask` rules that cannot be translated, such as `Edit(.foundry/**)` or `Bash(found*)`,
+  are listed first and left as they are. Add the same rule under the new name yourself.
+- An `allow` rule is not copied while one of those could cover the same call, or while one of your
+  settings files cannot be read. The command names both rules.
+- Only what our plugins provide counts. A server of your own called `foundry` is left alone, with its
+  rules.
 - It covers your own settings and the project's. Settings managed by your organisation are only
   listed: send the list to whoever manages them.
-- Rules that hold a path, such as `Edit(.foundry/**)`, are listed and left as they are.
+- An `allow` rule in your own settings holds in every project. Run the command in the others too, so
+  that their `deny` rules are carried over as well.
+- The memory of our agents is copied to the new name. The original stays, because a colleague on an
+  earlier release still reads it.
+- Each file it changes is replaced whole, and its former content stays beside it with
+  `.before-migrate` at the end of the name. It may hold the same secrets: delete it when you no
+  longer need it.
 - Inside a Claude Code session the command never adds an `allow` rule: only you do.
 
 Rules delivered by a management server, a device profile or the command line cannot be read by a

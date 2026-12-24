@@ -278,12 +278,12 @@ describe('migrate', () => {
     assert.equal(snapshot(dir), before);
   });
 
-  test('--apply moves the memory and gives every rule its equivalent under the present name', () => {
+  test('--apply copies the memory and gives every rule its equivalent under the present name', () => {
     const dir = old();
     const r = migrate(dir, '--apply');
     assert.equal(r.status, 0, r.stdout + r.stderr);
     assert.equal(fs.readFileSync(path.join(memory(dir, `${NOW}-dev-spring-engineer`), 'MEMORY.md'), 'utf8'), 'mine');
-    assert.ok(!fs.existsSync(memory(dir, `${OTHER}-dev-spring-engineer`)));
+    assert.equal(fs.readFileSync(path.join(memory(dir, `${OTHER}-dev-spring-engineer`), 'MEMORY.md'), 'utf8'), 'mine', 'the original stays');
     assert.ok(fs.existsSync(memory(dir, 'acme-dev-x')));
     const p = read(settingsFile(dir)).permissions;
     assert.deepEqual(p.deny, [tool(OTHER), 'Bash(rm *)', tool(NOW)], 'the old rule stays');
@@ -299,9 +299,10 @@ describe('migrate', () => {
   test('leaves both memory folders alone when both exist', () => {
     const dir = old();
     put(path.join(memory(dir, `${NOW}-dev-spring-engineer`), 'MEMORY.md'), 'newer');
+    put(path.join(memory(dir, `${OTHER}-dev-spring-engineer`), 'only-here.md'), 'x');
     const r = migrate(dir, '--apply');
-    assert.equal(r.status, 1);
-    assert.match(r.stdout, /both exist/);
+    assert.equal(r.status, 0, r.stdout);
+    assert.match(r.stdout, /both exist.*only-here\.md/);
     assert.equal(fs.readFileSync(path.join(memory(dir, `${NOW}-dev-spring-engineer`), 'MEMORY.md'), 'utf8'), 'newer');
     assert.equal(fs.readFileSync(path.join(memory(dir, `${OTHER}-dev-spring-engineer`), 'MEMORY.md'), 'utf8'), 'mine');
   });

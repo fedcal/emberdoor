@@ -25,7 +25,7 @@
     "handoff.v1", "handoff.v2", "pack.v2", "plan.v1", "requirement.v1", "review.v1", "risk.v1",
     "strike.v1", "tracker-item.v1"
   ],
-  "releasedPlugins": ["ai", "business", "core", "data", "dev", "economics", "growth", "legal", "ops", "oss", "pmo", "quality", "research"],
+  "releasedPlugins": ["ai", "business", "core", "data", "dev", "economics", "growth", "legal", "ops", "oss", "pmo", "quality", "research", "workflow"],
   "historyPaths": [
     "^evals/perf/results/",
     "^evals/lateral-strike/dataset\\."
