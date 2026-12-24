@@ -1032,7 +1032,7 @@ proprietà aggiuntive rifiutate.
 | `limits` | `object` | no | — |
 | `tasks` | `object` | no | — |
 | `stateLabels` | `array<object>` | no | items 0–60 |
-| `statements` | `array<object>` | no | items 0–200 |
+| `reconciliations` | `array<object>` | no | items 0–200 |
 
 ### `tracker-item.v1` campi
 
