@@ -103,7 +103,7 @@ const squeeze = (s) => decode(s).replace(/\s+/g, ' ').trim();
 /** All the text under an element, code left out, and without what stands in the tags of `leave`. */
 export function textOf(element, leave = new Set()) {
   const parts = [];
-  const out = (n) => { for (let p = n.parent; p; p = p.parent) { if (leave.has(p.tag)) return true; if (p === element) return false; } return false; };
+  const out = (n) => { for (let p = n.parent; p && p !== element; p = p.parent) if (leave.has(p.tag)) return true; return false; };
   walk(element, (n) => {
     if (n.text !== undefined && !OPAQUE.has(n.parent.tag) && !(leave.size && out(n))) parts.push(n.text);
   });

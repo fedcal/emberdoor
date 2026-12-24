@@ -197,7 +197,9 @@ describe('what was not read is said', () => {
     assert.match(none.all, /folders not read:.*dist.*node_modules/);
     const root = path.join(dir, `${n}`);
     fs.writeFileSync(path.join(root, 'dist', 'site.css'), 'p{max-width:200ch}');
-    assert.equal(lines(run(root, path.join(root, 'dist')), 'LINE LENGTH').length, 1);
+    const named = run(root, path.join(root, 'dist'));
+    assert.equal(lines(named, 'LINE LENGTH').length, 1);
+    assert.doesNotMatch(named.all, /NOT MEASURED .*dist|not read:.*dist/);
   });
 });
 

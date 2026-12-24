@@ -96,7 +96,8 @@ claims to prove and of empty slots.
   ("up to 500 users") and a price, discount, tax, date, hour, telephone or version number are not proof.
 - A logo is found only in a box or section named or titled as customers or partners. Elsewhere it is missed.
 - A quotation is found in `blockquote`, `q`, a testimonial or review box, or in quotation marks signed with a dash.
-  In a box, a heading, and fewer than five words with no full stop, are taken for a title or a name.
+  In a box, a heading, and fewer than five words with no full stop, are taken for a title or a name. In `cite`,
+  `footer` and `figcaption`, so are capitalised words followed by a comma and a role, with no full stop.
 - **Proof in other forms is missed**: "9 out of 10 customers", "98% would recommend us", "thousands of customers",
   a number with a space in it ("2 000"), a score with the name of a site, star emoji, a prize, reviews in a box
   whose class does not say so. Read the page for these.

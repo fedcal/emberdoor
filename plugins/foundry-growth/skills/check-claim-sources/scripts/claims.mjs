@@ -96,18 +96,31 @@ function elements(root) {
 }
 
 const under = (e, outer) => { for (let p = e; p; p = p.parent) if (outer.has(p)) return true; return false; };
-const signedBy = (e) => { for (let p = e; p; p = p.parent) if (SIGNER.has(p.tag)) return true; return false; };
+/** The outermost `cite`, `footer` or `figcaption` inside a box that holds an element; null when there is none. */
+const signerOf = (e, box) => { let found = null; for (let p = e; p && p !== box; p = p.parent) if (SIGNER.has(p.tag)) found = p; return found; };
+// One to four capitalised words, then nothing, or a comma, a dash or a bracket and a role.
+const NAME = /^(?:—|–|-)?\s*\p{Lu}[\p{L}.'’-]{0,40}(?:\s+(?:(?:de|di|da|van|von|of)\s+)?\p{Lu}[\p{L}.'’-]{0,40}){0,3}\s*(?:$|[,(—–-])/u;
+/** Whether the text in the place of a name is a review: a sentence, or five words that do not start like a name. */
+const speaks = (text) => SHORT_REVIEW.test(text) || (words(text) >= 5 && !NAME.test(text));
 
 /**
  * Each paragraph of a quotation box is judged by itself, so that the source of one review never stands for the one
- * beside it. Names and headings are left out; a box with nothing longer is judged whole.
+ * beside it. Headings are left out, and so is the place of the name, unless a review stands there; a box with nothing
+ * longer is judged whole.
  */
 function quotesIn(box) {
   const claim = (match, at, element) => ({ kind: 'quotation', what: 'a quotation', match, at, element });
-  if (['q', 'span'].includes(box.tag)) return [claim(textOf(box, SIGNER), box.at, box)].filter((f) => words(f.match) >= 5);
-  const parts = blocksOf(box).filter((b) => !signedBy(b.element)).map((b) => {
+  const signers = elements(box).filter((e) => e !== box && signerOf(e, box) === e).flatMap((e) => blocksOf(e));
+  const signed = signers.filter((b) => speaks(b.text)).map((b) => claim(b.text, b.at, b.element));
+  const whole = () => {
+    const own = claim(textOf(box, SIGNER), box.at, box);
+    if (words(own.match) >= 5) return [own, ...signed];
+    return signed.length ? signed : signers.filter((b) => words(b.text) >= 5).map((b) => claim(b.text, b.at, b.element));
+  };
+  if (['q', 'span'].includes(box.tag)) return whole();
+  const parts = blocksOf(box).filter((b) => !signerOf(b.element, box)).map((b) => {
     const signer = b.element.children.filter((c) => SIGNER.has(c.tag)).map((c) => textOf(c)).find((s) => s && b.text.endsWith(s));
-    const text = (signer ? b.text.slice(0, -signer.length) : b.text).replace(SIGNATURE, '').trim();
+    const text = (signer ? b.text.slice(0, -signer.length) : b.text).replace(SIGNATURE, (s) => (speaks(s.replace(/^[\s—–-]+/, '')) ? s : '')).trim();
     const [q, more] = b.element.children.filter((c) => c.tag === 'q').map((c) => textOf(c));
     const marked = q && !more ? text.replace(q, () => `“${q}”`) : text;
     return { ...b, text: MARKED.exec(marked)?.[1].trim() ?? text };
@@ -115,8 +128,7 @@ function quotesIn(box) {
   const said = parts.filter((b) => words(b.text) >= 5 || SHORT_REVIEW.test(b.text));
   const plain = said.filter((b) => !/^h[1-6]$/.test(b.element.tag));
   const chosen = plain.length ? plain : said;
-  if (chosen.length) return chosen.map((b) => claim(b.text, b.at, b.element));
-  return [claim(textOf(box, SIGNER), box.at, box)].filter((f) => words(f.match) >= 5);
+  return chosen.length ? [...chosen.map((b) => claim(b.text, b.at, b.element)), ...signed] : whole();
 }
 
 function quotations(boxes) {

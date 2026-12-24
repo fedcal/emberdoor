@@ -125,6 +125,33 @@ describe('the sources file', () => {
     assert.match(r.all, /Best plumbers ever/);
     assert.equal(one('<div class="testimonials"><p>Best plumbers ever</p><p>So kind and quick</p></div>').code, 1);
   });
+  test('a review in the place of the name is judged, alone and beside one with a source', () => {
+    const invented = 'Best bakery in the whole country, my family of nine loves it.';
+    const real = 'They fixed our boiler in one morning.';
+    const row = sources([real, 'e-mail of Anna, 2026-11-02']);
+    for (const text of [invented, invented.slice(0, -1)]) {
+      for (const body of [
+        `<figure class="testimonial"><img src="a.jpg" alt=""><figcaption>${text}</figcaption></figure>`,
+        `<blockquote><cite>${text}</cite></blockquote>`,
+        `<blockquote><footer>${text}</footer></blockquote>`,
+        `<div class="testimonial"><cite>${text}</cite><p>Anna B.</p></div>`,
+        `<div class="testimonial"><footer><q>${text}</q></footer></div>`,
+        `<span class="testimonial"><cite>${text}</cite></span>`,
+        `<footer><div class="testimonial"><p>${text}</p></div></footer>`,
+        `<footer class="testimonial">${text}</footer>`,
+        ...['figcaption', 'footer', 'cite'].map((tag) => `<div class="testimonial"><p>${real}</p><${tag}>${text}</${tag}></div>`),
+        `<blockquote>${real} — ${text}</blockquote>`,
+      ]) {
+        const r = run({ 'index.html': page(body), 'claims.json': row });
+        assert.equal(r.code, 1, body + r.all);
+        assert.match(r.all, /Best bakery in the whole country/);
+      }
+    }
+    for (const name of ['Anna B.', 'Anna Rossi, nurse at the hospital of Bari', 'Dr. Anna De Rossi (Forno Rossi, Milan)', 'Owner, Forno Rossi']) {
+      for (const tag of ['figcaption', 'footer', 'cite']) assert.equal(run({ 'index.html': page(`<blockquote><p>${real}</p><${tag}>${name}</${tag}></blockquote>`), 'claims.json': row }).code, 0, `${tag} ${name}`);
+    }
+  });
+  test('a box called "reviews" is a review box', () => assert.equal(one('<div class="reviews"><p>The best bread in the whole valley</p></div>').code, 1));
   test('the source covers the whole quotation, not a part of it', () => {
     const said = 'They fixed our boiler in one morning.';
     const with1 = (body, claim = said) => run({ 'index.html': page(body), 'claims.json': sources([claim, 'e-mail, 2026-11-02']) });

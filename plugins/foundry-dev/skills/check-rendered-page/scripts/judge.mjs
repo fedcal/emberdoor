@@ -55,13 +55,16 @@ export function movedAway(asked, final) {
   return place(a) !== place(b) || (route(a) !== '' && route(a) !== route(b)) || [...a.searchParams].some(([k, v]) => !b.searchParams.getAll(k).includes(v));
 }
 
+const shown = (address) => clean(address.replace(/^https:\/\/page\.invalid/, ''), 300);
+const addresses = (open, most) => `${unique(open.map((u) => clean(u, 100))).slice(0, most).join(', ')}${unique(open).length > most ? ` and ${unique(open).length - most} more` : ''}`;
+
 /** What stops one width from being called clean. Every reason goes through here: "clean" is said only of what was measured. */
 function unmeasuredIn(facts, events, moved) {
   const blocked = events.filter((e) => e.kind === 'blocked').map((e) => clean(e.url, 100));
   const open = facts.open ?? [];
   return [
-    ...(moved ? [`the address changed to ${clean(facts.final.replace(/^https:\/\/page\.invalid/, ''), 300)}: the pictures show that page, not the one asked for. If it is the one you mean, run the check on that address`] : []),
-    ...(open.length && !facts.stillLoading ? [`the page was still loading: ${open.length} request(s) still open when the wait ended, ${unique(open.map((u) => clean(u, 100))).slice(0, 3).join(', ')}. If the page never stops asking, say why with --still-loading`] : []),
+    ...(moved ? [`the address changed to ${shown(facts.final)}: the pictures show that page, not the one asked for. If it is the one you mean, run the check on that address`] : []),
+    ...(open.length && !facts.stillLoading ? [`the page was still loading: ${open.length} request(s) still open when the wait ended, ${addresses(open, 3)}. If the page never stops asking, say why with --still-loading`] : []),
     ...(blocked.length ? [`refused, because a file opened without --root gets no network: ${unique(blocked).join(', ')}. Read what the page asked for. Use --root only for a build you trust: the page can then read that folder and reach the network`] : []),
     ...counted(facts.notMeasured),
   ];
@@ -82,7 +85,8 @@ export function judgeWidth(facts, events = []) {
   // Small frames and web components are never read and the skill says so; one that fills the window is the page.
   notes.push(...counted(facts.notRead).map((what) => `not read: ${what}`));
   const elsewhere = movedAway(facts.asked, facts.final);
-  const stillLoading = facts.open?.length && facts.stillLoading ? [{ kind: 'still-loading', element: 'the page', excuse: `--still-loading: ${clean(facts.stillLoading, 120)}` }] : [];
+  if (!elsewhere && facts.asked && facts.final && new URL(facts.asked).href !== new URL(facts.final).href) notes.push(`the address became ${shown(facts.final)}: if that is another page, such as a login, the one you asked for was not measured`);
+  const stillLoading = facts.open?.length && facts.stillLoading ? [{ kind: 'still-loading', element: 'the page', excuse: `--still-loading: ${clean(facts.stillLoading, 120)}. Not waited for: ${addresses(facts.open, 20)}` }] : [];
   return {
     unmeasured: unmeasuredIn(facts, events, elsewhere),
     elsewhere,

@@ -97,7 +97,7 @@ async function until(done, ms) {
 }
 
 /** Opens the page, waits for quiet and gives the addresses still being asked for when it stopped waiting. */
-async function open(client, sessionId, spec, watched, { loadMs, quietMs }) {
+async function load(client, sessionId, spec, watched, { loadMs, quietMs }) {
   const moved = await client.send('Page.navigate', { url: spec.url }, sessionId, loadMs);
   if (moved.errorText) throw new Error(`the page did not load: ${moved.errorText}`);
   if (!await until(() => watched.state.loaded, loadMs)) throw new Error(`the page did not finish loading in ${Math.round(loadMs / 1000)} s`);
@@ -138,19 +138,24 @@ export async function measure(client, spec, size, { allow, out, loadMs = 30_000,
     const watched = watch(client, sessionId, { site: spec });
     try {
       await prepare(client, sessionId, spec, size);
-      const stillOpen = await open(client, sessionId, spec, watched, { loadMs, quietMs });
+      const stillOpen = await load(client, sessionId, spec, watched, { loadMs, quietMs });
       const { frameTree } = await client.send('Page.getFrameTree', {}, sessionId);
       const world = await client.send('Page.createIsolatedWorld', { frameId: frameTree.frame.id, worldName: 'foundry' }, sessionId);
-      const answer = await client.send('Runtime.evaluate', {
+      const read = () => client.send('Runtime.evaluate', {
         expression: `(${collect.toString()})(${JSON.stringify({ width: size.width, allow })})`,
         contextId: world.executionContextId, awaitPromise: true, returnByValue: true,
       }, sessionId, 90_000);
+      let answer = await read();
+      // Scrolling can make a page ask for more. What arrives in time is looked at in a second reading.
+      const { inflight } = watched.state;
+      if (inflight.size && !stillOpen.length && await until(() => inflight.size === 0, quietMs)) answer = await read();
+      const open = stillOpen.length || !inflight.size ? stillOpen : watched.waiting();
       if (answer.exceptionDetails || !answer.result?.value) throw new Error(`the page could not be measured: ${answer.exceptionDetails?.exception?.description?.slice(0, 200) ?? 'no result'}`);
       const measured = { ...answer.result.value, mobile: size.mobile };
       const shot = await picture(client, sessionId, size, measured, path.join(out, `${size.label}-${size.width}.png`));
       const { frameTree: { frame } } = await client.send('Page.getFrameTree', {}, sessionId);
       if (frame.loaderId !== frameTree.frame.loaderId) throw new Error(`the page was replaced while it was measured, by ${frame.url}`);
-      const facts = { ...measured, asked: spec.url, final: `${frame.url}${frame.urlFragment ?? ''}`, open: stillOpen, stillLoading };
+      const facts = { ...measured, asked: spec.url, final: `${frame.url}${frame.urlFragment ?? ''}`, open, stillLoading };
       return { facts, events: [...watched.events], picture: shot };
     } finally {
       watched.stop();

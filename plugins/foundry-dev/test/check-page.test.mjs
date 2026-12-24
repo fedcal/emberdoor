@@ -104,6 +104,26 @@ describe('judging the measurements', () => {
       ['https://a.example/prices#list', 'https://a.example/prices'],
     ]) assert.equal(at(asked, final).code, 0, final);
   });
+  test('an address that only gained a part is printed, whatever it is', () => {
+    for (const final of ['https://a.example/#/login', 'https://a.example/?view=login', 'https://a.example/#prices']) {
+      const r = judgeWidth(facts({ asked: 'https://a.example/', final }));
+      assert.equal(verdict([{ label: 'phone 390', result: r }]).code, 0);
+      assert.ok(r.notes.some((l) => l.includes(final)), final);
+    }
+    assert.deepEqual(judgeWidth(facts({ asked: 'https://a.example', final: 'https://a.example/' })).notes, []);
+  });
+  test('a page replaced while it is measured is not measured', async () => {
+    const heard = [];
+    let trees = 0;
+    const answers = {
+      'Target.createBrowserContext': () => ({ browserContextId: 'c' }), 'Target.createTarget': () => ({ targetId: 't' }), 'Target.attachToTarget': () => ({ sessionId: 's' }),
+      'Page.navigate': () => { heard.forEach((h) => h({ sessionId: 's', method: 'Page.loadEventFired', params: {} })); return {}; },
+      'Page.getFrameTree': () => ({ frameTree: { frame: { id: 'f', url: 'https://a.example/', loaderId: `loader${trees += 1}` } } }),
+      'Page.createIsolatedWorld': () => ({ executionContextId: 1 }), 'Runtime.evaluate': () => ({ result: { value: facts() } }), 'Page.captureScreenshot': () => ({ data: '' }),
+    };
+    const client = { send: async (method) => answers[method]?.() ?? {}, on: (h) => { heard.push(h); return () => {}; } };
+    await assert.rejects(measure(client, { url: 'https://a.example/' }, { label: 'phone', width: 390, height: 844, mobile: true }, { allow: [], out: tmp }), /replaced while it was measured/);
+  });
   test('a page that is still loading is 2, unless the person says why it never ends', () => {
     const open = ['https://a.example/api/prices'];
     const waiting = judgeWidth(facts({ open }));
@@ -111,7 +131,7 @@ describe('judging the measurements', () => {
     assert.equal(verdict([{ label: 'phone 390', result: waiting }]).code, 2);
     const polls = judgeWidth(facts({ open, stillLoading: 'the stock is asked again every second' }));
     assert.deepEqual(polls.unmeasured, []);
-    assert.match(JSON.stringify(polls.excused), /every second/);
+    assert.match(JSON.stringify(polls.excused), /every second.*api\/prices/, 'the request it excuses is named');
   });
   test('a page only partly walked is not clean; frames that fill the window are not a pass', () => {
     const w = (notMeasured) => [{ label: 'phone 390', result: judgeWidth(facts({ notMeasured })) }];
@@ -450,6 +470,24 @@ describe('what cannot be measured is 2', { skip }, () => {
       server.closeAllConnections?.();
     }
   });
+  test('data asked for while the page is scrolled: waited for and looked at, or not measured', async () => {
+    const body = (url) => doc(`<div style="height:2600px"></div><p id="list">Loading</p><script>let asked = false; addEventListener('scroll', async () => { if (asked) return; asked = true; await fetch('${url}'); document.querySelector('#list').innerHTML = '<b style="display:block;width:2000px">Prices</b>'; });</script>`);
+    const server = http.createServer((q, res) => {
+      const send = (type, text) => { res.writeHead(200, { 'Content-Type': type }); res.end(text); };
+      if (q.url === '/never') return;
+      if (q.url === '/late') setTimeout(() => send('text/plain', 'x'), 2500);
+      else send('text/html', body(q.url === '/a' ? '/late' : '/never'));
+    });
+    await new Promise((r) => { server.listen(0, '127.0.0.1', r); });
+    try {
+      const seen = async (url, quietMs) => { const m = await measure(browser.client, { url: `http://127.0.0.1:${server.address().port}${url}` }, PHONE, { allow: [], out: tmp, quietMs }); return judgeWidth(m.facts, m.events); };
+      assert.deepEqual((await seen('/a', 5000)).findings.map((f) => f.kind), ['sideways-scroll']);
+      assert.match((await seen('/b', 900)).unmeasured.join(), /still open.*\/never/);
+    } finally {
+      server.close();
+      server.closeAllConnections?.();
+    }
+  });
   test('a frame, or a web component, that is the whole page; not one the person allows', async () => {
     const css = 'iframe,x-app{display:block;width:100%;height:800px;border:0}';
     const files = { 'inner.html': doc('<p>Inside</p>') };
@@ -489,6 +527,19 @@ describe('the command, end to end', { skip }, () => {
       assert.deepEqual(served.events.filter((e) => e.kind !== 'console').map((e) => e.kind), ['blocked'], 'the folder is still served');
     } finally {
       await offline.close();
+      server.close();
+      server.closeAllConnections?.();
+    }
+  });
+  test('--still-loading reaches the check, and the request it excuses is printed', async () => {
+    const server = http.createServer((q, res) => { if (q.url === '/') { res.writeHead(200, { 'Content-Type': 'text/html' }); res.end(doc('<p>Prices</p><script>fetch("/stream")</script>')); } });
+    await new Promise((r) => { server.listen(0, '127.0.0.1', r); });
+    try {
+      const r = await run([`http://127.0.0.1:${server.address().port}/`, '--widths', '390', '--out', path.join(tmp, 'still-out'), '--still-loading', 'an event stream']);
+      assert.equal(r.code, 0, r.all);
+      assert.match(r.all, /excused .*an event stream.*\/stream/);
+      assert.match(fs.readFileSync(path.join(tmp, 'still-out', 'report.json'), 'utf8'), /an event stream.*\/stream/);
+    } finally {
       server.close();
       server.closeAllConnections?.();
     }

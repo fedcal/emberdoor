@@ -44,13 +44,13 @@ node "${CLAUDE_SKILL_DIR}/scripts/check-page.mjs" dist/index.html --root dist --
 | `--out <folder>` | where the pictures and `report.json` go; a new temporary folder when absent |
 | `--widths 320,390` | other widths; 320 CSS pixels is the width of WCAG 2.2 SC 1.4.10 (reflow) |
 | `--allow 'selector=reason'` | a claimed exception; it is listed as excused, never dropped |
-| `--still-loading 'reason'` | for a page that never stops asking for data; listed as excused |
+| `--still-loading 'reason'` | for a page that never stops asking for data; listed as excused, with the requests that were not waited for. Read them: a price list that never came is not a stream |
 | `--browser <path>` | or `FOUNDRY_BROWSER`; Chrome, Chromium, Edge or Brave |
 | `--timeout <seconds>` | limit for the whole run, 180 by default |
 
 Exit 0 clean, 1 findings, 2 could not measure. **2 is not a pass.** It covers: no browser, a browser
 that does not start, a page that does not load or answers with an error, one that stays blank, that was
-still asking for data after five seconds, or that sent the browser to **another address** (a login, a
+still asking for data after five seconds, at the start or after the scroll, or that sent the browser to **another address** (a login, a
 language), a frame or web component that fills most of the window, and a page too long or too large to be
 walked to the end. When the other address is the one you mean, run the check on it; `report.json` holds the
 address of each width.
@@ -123,6 +123,9 @@ data. Pictures and `report.json` stay in the folder printed at the end until som
 - A headless browser at a set width is not a real phone: touch, browser bars, fonts and the keyboard differ.
 - Content inside frames and web components is not read. The run says how many there were, but a component
   with a closed shadow root cannot be counted.
+- When the address only gains a part, such as `#/login` or `?view=login`, the run prints it as a note and can
+  still exit 0: it cannot tell a login from the page you asked for. Read that line.
+- What a worker of the page asks for is not waited for, so data that comes through one may be missing.
 - What a timer does later is not seen: text added, or another page opened, after the page became quiet.
 - Only the light version is opened. If the styles have a dark one (`prefers-color-scheme`), look at it by hand.
 - Behind a login, a cookie wall or a click, nothing is measured. Only the state at rest is.
