@@ -3,17 +3,17 @@
   "releaseDate": "2026-12-18",
   "preRelease": true,
   "roadmap": {
-    "ticked": 87,
+    "ticked": 89,
     "total": 1007,
     "revised": "2026-12-24"
   },
   "tests": {
-    "passed": 2946,
+    "passed": 3174,
     "failed": 0,
     "date": "2026-12-24",
     "platform": "macOS",
     "node": "v26.13.1",
-    "seconds": 147
+    "seconds": 60
   },
   "gates": 20,
   "pluginCount": 13,
