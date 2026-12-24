@@ -16,6 +16,26 @@ const read = (page) => page.evaluate(() => [document.title, document.body.innerT
   ...[...document.querySelectorAll('[aria-label], [title], [alt], [placeholder]')].flatMap((e) => ['aria-label', 'title', 'alt', 'placeholder'].map((name) => e.getAttribute(name) ?? '')),
 ].join('\n'));
 
+test('a plugin that was not updated is shown as it was found, with how to update it, and nothing else has its name', async () => {
+  const s = await launch({ foundry: '0.3.4', former: true });
+  try {
+    const file = path.join(s.project, FORMER.folder, 'delivery.json');
+    await mkdir(path.dirname(file), { recursive: true });
+    await cp(FIXTURE, file);
+    await s.chooseFolder(s.project);
+    await s.page.locator('#choose').click();
+    await s.page.locator('[data-program=foundry][data-state=found]').waitFor();
+    const update = `claude plugin marketplace update ${FORMER.marketplace}`;
+    const found = [update, FORMER.plugin, FORMER.folder, `“${FORMER.marketplace}”`];
+    const project = await read(s.page);
+    for (const one of [update, FORMER.plugin]) assert.ok(project.includes(one), one);
+    for (const view of [...VIEWS, ...MORE_VIEWS]) {
+      await s.page.locator(`#view-${view}`).click();
+      assert.doesNotMatch(found.reduce((text, one) => text.replaceAll(one, ''), await read(s.page)), EARLIER_NAME, view);
+    }
+  } finally { await s.close(); }
+});
+
 describe('the name', () => {
   let s;
   before(async () => {

@@ -21,13 +21,14 @@ const CHECK_TONE = { ok: 'success', fail: 'danger', cnm: 'unmeasured', note: 'in
 function Origin({ found: { marketplace, plugin, former, version } }) {
   const { t } = useInterface();
   if (!marketplace) return null;
-  const ours = MARKETPLACES.includes(marketplace);
+  // The same pairs that the computer side accepts: a plugin with its earlier name was never in the present marketplace.
+  const ours = former ? marketplace === FORMER.marketplace : MARKETPLACES.includes(marketplace);
   return (
     <>
       {(former || !ours) && <Words quiet>{t('project.foundry.marketplace', { marketplace: visible(marketplace) })}</Words>}
       {/* Anybody can give a marketplace the usual name, so this is a hint and no proof. */}
       {!ours && <Message tone="warning">{t('project.foundry.other-marketplace')}</Message>}
-      {former && marketplace === FORMER.marketplace && !isNewEnough(version) && <><Words quiet>{t('project.foundry.former', { found: visible(plugin) })}</Words><Code framed>{`claude plugin marketplace update ${FORMER.marketplace}`}</Code></>}
+      {former && ours && !isNewEnough(version) && <><Words quiet>{t('project.foundry.former', { found: visible(plugin) })}</Words><Code framed>{`claude plugin marketplace update ${FORMER.marketplace}`}</Code></>}
     </>
   );
 }

@@ -296,6 +296,9 @@ test('the earlier name is read only for what was found under it, with how to upd
     const rest = [update, FORMER.plugin, FORMER.folder, `“${FORMER.marketplace}”`, `«${FORMER.marketplace}»`].reduce((text, one) => text.replaceAll(one, ''), all(old));
     assert.doesNotMatch(rest, EARLIER_NAME, `${language}: only as something found`);
     assert.doesNotMatch(all(await pages(language, updated, PRODUCT.folder, null)), EARLIER_NAME, `${language}: an updated plugin, still in the marketplace it was added with`);
+    const { project: strange } = await pages(language, { ...earlier, marketplace: PRODUCT.marketplace }, FORMER.folder, null);
+    assert.match(strange, /not the usual marketplace|Non è il marketplace abituale/, 'the checks refuse this pair, so the page warns about it');
+    assert.ok(!strange.includes(update), 'an update from there would not be ours');
     const both = await pages(language, updated, PRODUCT.folder, FORMER.folder);
     for (const view of ['config', 'cycle']) assert.match(both[view], new RegExp(`delivery\\.json (?:in|anche in) \\${FORMER.folder}\\b[^\\n]*(?:not read|Non viene letto)`), view);
   }
