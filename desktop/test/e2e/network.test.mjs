@@ -65,9 +65,12 @@ describe('the network and the sandbox', () => {
   });
 
   test('a call made by the page reaches nobody', async (t) => {
-    const why = unheard(await unprotected());
-    if (why) return t.skip(why);
-    Object.assign(heard, { udp: 0, tcp: 0 });
+    // Elsewhere the control comes after this one, so that nothing of it can still arrive here.
+    if (process.platform === 'win32') {
+      const why = unheard(await unprotected());
+      if (why) return t.skip(why);
+      Object.assign(heard, { udp: 0, tcp: 0 });
+    }
     assert.equal(await s.script(CALL(ports)), true);
     assert.deepEqual(heard, { udp: 0, tcp: 0 });
     return undefined;

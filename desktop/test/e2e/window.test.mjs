@@ -6,6 +6,7 @@ import path from 'node:path';
 import { MORE_VIEWS, VIEWS } from '../../src/parts/index.mjs';
 import { WIDTHS } from '../../src/ui/layout.mjs';
 import { goTo, launch } from './launch.mjs';
+import { NO_STAND_IN } from './start.mjs';
 
 const KEY = process.platform === 'darwin' ? 'meta' : 'control';
 const ANY_ACTION = '#page [role=main] [role=button], #page [role=main] button';
@@ -77,7 +78,7 @@ describe('the window', () => {
     s = await launch();
     await s.chooseFolder(s.project);
     await s.page.locator('#choose').click();
-    await s.page.locator('[data-program=claude][data-state=found]').waitFor();
+    await s.page.locator(`[data-program=${NO_STAND_IN ? 'claude' : 'emberdoor'}][data-state=found]`).waitFor();
   });
   after(() => s?.close());
 
