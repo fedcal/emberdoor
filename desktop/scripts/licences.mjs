@@ -8,7 +8,7 @@
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { APP, AUTHOR, PRODUCT } from '../src/core/identity.mjs';
+import { APP, AUTHOR, COPYRIGHT, PRODUCT } from '../src/core/identity.mjs';
 import { packagesInside } from './window.mjs';
 
 const at = (name) => fileURLToPath(new URL(`../${name}`, import.meta.url));
@@ -57,7 +57,7 @@ ${rows.join('\n')}
 
 /** Only what is in the package that people get. No package inside the window carries a NOTICE of its own. */
 const notice = `${APP.name}, the desktop app
-Copyright 2026 ${manifest.author.name}
+${COPYRIGHT}
 
 This product includes software developed by ${manifest.author.name} (${AUTHOR.page}).
 

@@ -9,6 +9,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { copyOf, SOURCE } from './bundle-contributors.mjs';
+import { COPYRIGHT } from '../src/core/identity.mjs';
 import { PAGES } from '../src/main/protocol.mjs';
 import { isShipped, outputDirectory, PAPERS, programIn, resourcesDirectory, startPackage, startsCopy, strays } from './package.mjs';
 
@@ -50,6 +51,13 @@ expect('the window inside is the one just built', extractFile(archive, path.join
 if (process.platform === 'darwin') {
   const list = JSON.parse(execFileSync('/usr/bin/plutil', ['-convert', 'json', '-o', '-', path.join(resources, '..', 'Info.plist')], { encoding: 'utf8' }));
   expect('it asks macOS for no camera, microphone, Bluetooth or open network', Object.keys(list).filter((k) => /UsageDescription$|TransportSecurity$/.test(k)).join(' '), '');
+  expect('macOS says whose it is', list.NSHumanReadableCopyright, COPYRIGHT);
+}
+if (process.platform === 'win32') {
+  // Windows keeps the texts of a program in it, two bytes a character.
+  const bytes = readFileSync(program);
+  const says = (text) => bytes.includes(Buffer.from(text, 'utf16le'));
+  expect('Windows says whose it is, and does not name the makers of Electron', says(COPYRIGHT) && !says('GitHub, Inc.'), true);
 }
 const people = copyOf(SOURCE);
 const inside = files.includes('/src/data/contributors.json') ? extractFile(archive, path.join('src', 'data', 'contributors.json')).toString('utf8') : null;
@@ -57,6 +65,8 @@ expect('the contributors inside are those of the shared file', inside === people
 expect('nobody who asked to be left out is inside', Boolean(inside?.includes('leftOut')), false);
 expect('no runtime dependency inside', JSON.parse(extractFile(archive, 'package.json').toString('utf8')).dependencies, undefined);
 for (const file of ['LICENSE', 'LICENSES.chromium.html', ...PAPERS.map(([, name]) => name)]) expect(`${file} is beside the app`, existsSync(path.join(outputDirectory(), file)), true);
+
+expect('NOTICE.txt says whose it is', readFileSync(path.join(outputDirectory(), 'NOTICE.txt'), 'utf8').includes(COPYRIGHT), true);
 
 /** Links are not followed: a macOS framework points at its own files, and they would count twice. */
 const sizeOf = (directory) => readdirSync(directory, { withFileTypes: true }).reduce((sum, entry) => {

@@ -11,7 +11,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import * as ResEdit from 'resedit';
-import { APP } from '../../src/core/identity.mjs';
+import { APP, COPYRIGHT } from '../../src/core/identity.mjs';
 import { systemIcon } from '../icons.mjs';
 import { isShipped, PAPERS, strays } from '../package.mjs';
 
@@ -85,6 +85,7 @@ function looksAtResources(bytes, headerHash) {
   expect('the product has its name', strings.ProductName === APP.name, strings.ProductName);
   expect('the description is the name', strings.FileDescription === APP.name, strings.FileDescription);
   expect('the version is that of package.json', strings.ProductVersion?.startsWith(manifest.version.split('-')[0]), `${strings.ProductVersion}, file ${strings.FileVersion}, packaged ${manifest.version}`);
+  expect('the copyright is ours', strings.LegalCopyright === COPYRIGHT, strings.LegalCopyright);
   const borrowed = Object.entries(strings).filter(([, value]) => /electron|github/i.test(value));
   expect('no text still speaks of Electron or GitHub', borrowed.length === 0, borrowed.map(([k, v]) => `${k}=${v}`).join('; '));
 

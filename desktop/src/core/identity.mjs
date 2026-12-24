@@ -23,6 +23,8 @@ export const FORMER = Object.freeze({ name: 'Foundry', plugin: 'foundry-core', m
 /** The marketplaces that are ours, under either name. */
 export const MARKETPLACES = Object.freeze([PRODUCT.marketplace, FORMER.marketplace]);
 export const AUTHOR = Object.freeze({ name: 'federicocalo.dev', page: 'https://federicocalo.dev/' });
+/** As in NOTICE, which is made with it, and in what the system shows about the program. */
+export const COPYRIGHT = 'Copyright 2026 Federico Calò';
 
 /** What the texts can name without being given it. */
 export const NAMES = Object.freeze({ app: APP.name, product: PRODUCT.name, plugin: PRODUCT.plugin, command: PRODUCT.command, folder: PRODUCT.folder, author: AUTHOR.name });
