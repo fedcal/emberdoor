@@ -173,17 +173,28 @@ export const secretReason = (detector, subject = 'this write') =>
   `Emberdoor blocked ${subject}: it contains what looks like ${article(detector.label)} ${detector.label}.\n${SECRET_ADVICE}`;
 
 /**
- * The first protected glob one of `names` matches, or null. ALWAYS_PROTECTED comes first and does
- * not depend on `globs`, which a project may shorten, mistype or leave out.
+ * Files whose writes are always asked: a project's own `protectedPaths` cannot leave them out, and an
+ * override for `protected-path` does not cover them (REQ-DELIV-008). The delivery tenant file names
+ * the programs a pipeline runs and the people who approve a release. It is asked and not denied,
+ * unlike the switchboard above: a person edits it as part of the work.
+ */
+export const ALWAYS_ASKED = Object.freeze(STATE_DIRS.map((dir) => `**/${dir}/delivery.json`));
+export const isAlwaysAsked = (glob) => ALWAYS_ASKED.includes(glob);
+
+/**
+ * The first protected glob one of `names` matches, or null. An always-asked file comes first, then
+ * ALWAYS_PROTECTED; neither depends on `globs`, which a project may shorten, mistype or leave out.
  */
 export const protectedGlob = (globs, names) =>
-  [...ALWAYS_PROTECTED, ...(Array.isArray(globs) ? globs : [])].find((g) => names.some((n) => globMatch(g, n, FOLD_CASE))) ?? null;
+  [...ALWAYS_ASKED, ...ALWAYS_PROTECTED, ...(Array.isArray(globs) ? globs : [])].find((g) => names.some((n) => globMatch(g, n, FOLD_CASE))) ?? null;
 
 /** The reason for a protected-path escalation: the path, where it really lands, and the pattern. */
 export function protectedReason({ rel, realRel, hit }) {
   const shown = realRel && realRel !== rel ? `\`${rel}\` (resolves to \`${realRel}\`)` : `\`${rel}\``;
   return `${shown} matches the protected pattern \`${hit}\`.\n` +
-    'Changes here affect CI, dependency integrity, applied migrations or the checks that judge the code (lint, format, coverage thresholds). Confirm this is intended.';
+    (isAlwaysAsked(hit)
+      ? 'This file names the programs a pipeline runs, the environments they reach and the people who approve, so a change to it is always confirmed by a person. Confirm only if you asked for this change.'
+      : 'Changes here affect CI, dependency integrity, applied migrations or the checks that judge the code (lint, format, coverage thresholds). Confirm this is intended.');
 }
 
 /** The reason for the always-asked, never-overridable switchboard escalation of guard-write. */

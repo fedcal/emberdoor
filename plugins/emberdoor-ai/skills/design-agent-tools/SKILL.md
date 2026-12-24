@@ -101,7 +101,7 @@ Rules:
   latency and cost win in most agent systems.
 - For large artefacts, **write to a store and return a reference** (path plus a bounded summary).
   This is the same context-firewall discipline Emberdoor applies to its own agents
-  (AUTHORING.md §2).
+  ([AUTHORING.md](https://github.com/fedcal/emberdoor/blob/main/AUTHORING.md) §2).
 - State the cap in the tool description so the model knows the result is partial and can page.
 
 ## Step 5 — classify effects and enforce the class in the runtime

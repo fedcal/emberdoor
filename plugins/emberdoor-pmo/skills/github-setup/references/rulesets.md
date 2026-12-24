@@ -15,7 +15,7 @@ restrictive wins, which is rarely what someone expected).
 {
   "name": "default-branch-protection",
   "target": "branch",
-  "enforcement": "evaluate",
+  "enforcement": "disabled",
   "conditions": {
     "ref_name": { "include": ["~DEFAULT_BRANCH"], "exclude": [] }
   },
@@ -83,18 +83,96 @@ gh api repos/{owner}/{repo}/rulesets/<id> --jq '{enforcement, rules: [.rules[].t
 `required_linear_history` combined with `allowed_merge_methods: ["merge"]` is contradictory —
 the merge will always be refused. Pick squash or rebase when linear history is required.
 
-## Enforcement levels
+## Enforcement levels and plans
 
-| Level | Behaviour | Use |
+| Level | Behaviour | Who has it |
 |---|---|---|
-| `disabled` | ruleset ignored | parked configuration |
-| `evaluate` | violations recorded, nothing blocked | **always start here** on a repository with open PRs |
-| `active` | violations blocked | after reviewing what `evaluate` would have blocked |
+| `disabled` | the ruleset is not enforced | every plan that has rulesets |
+| `evaluate` | not enforced; what would have been blocked is recorded | **GitHub Enterprise only** |
+| `active` | the ruleset is enforced | every plan that has rulesets |
 
-Review the evaluation results in the repository's ruleset insights before promoting. Going
-straight to `active` on a busy repository strands every in-flight PR that predates the rule, and
-the first reaction is invariably to add a bypass actor — which permanently weakens the control
-for a temporary problem.
+Rulesets exist on public repositories on GitHub Free, and on public and private repositories on
+Pro, Team and Enterprise Cloud. Sources, read on 2026-12-24:
+[about rulesets](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets),
+[REST: rules, parameter `enforcement`](https://docs.github.com/en/rest/repos/rules).
+
+**A ruleset that already exists keeps its enforcement.** Read it before a `PUT`: sending the file
+above over an `active` ruleset switches the protection off. Put the level it has into the file.
+
+### Turning a new ruleset on, without GitHub Enterprise
+
+Going straight to `active` on a busy repository stops pull requests that predate the rule, and the
+usual answer is a bypass actor, which weakens the control for good. So look first.
+
+1. Create it `disabled`, and confirm that nothing applies yet:
+
+   ```bash
+   ID=$(gh api repos/{owner}/{repo}/rulesets -X POST --input .github/rulesets/main.json --jq .id)
+   gh api repos/{owner}/{repo}/rulesets/$ID --jq .enforcement     # disabled
+   BASE=$(gh repo view --json defaultBranchRef --jq .defaultBranchRef.name)
+   gh api repos/{owner}/{repo}/rules/branches/$BASE --jq "[.[] | select(.ruleset_id == $ID) | .type]"   # []
+   ```
+
+2. List the open pull requests it would stop:
+
+   ```bash
+   REPO=$(gh repo view --json nameWithOwner --jq .nameWithOwner)
+   BASE=$(gh repo view --json defaultBranchRef --jq .defaultBranchRef.name)
+   export REQUIRED='["build","test","lint"]'   # the contexts main.json requires
+   gh api graphql --paginate -F owner="${REPO%/*}" -F name="${REPO#*/}" -F base="$BASE" -f query='
+   query($owner: String!, $name: String!, $base: String!, $endCursor: String) {
+     repository(owner: $owner, name: $name) {
+       pullRequests(states: OPEN, baseRefName: $base, first: 50, after: $endCursor) {
+         pageInfo { hasNextPage endCursor }
+         nodes {
+           number headRefOid
+           latestOpinionatedReviews(first: 50, writersOnly: true) { nodes { state commit { oid } } }
+           reviewThreads(first: 100) { nodes { isResolved } }
+           commits(last: 1) { nodes { commit { statusCheckRollup { contexts(first: 100) { nodes {
+             ... on CheckRun { name conclusion }
+             ... on StatusContext { context state }
+           } } } } } }
+         }
+       }
+     }
+   }' --jq '
+     .data.repository.pullRequests.nodes[]
+     | . as $pr
+     | [.commits.nodes[].commit.statusCheckRollup.contexts.nodes[]?
+        | select([.conclusion, .state] | any(. == "SUCCESS" or . == "NEUTRAL" or . == "SKIPPED"))
+        | .name // .context] as $green
+     | [ (if any(.latestOpinionatedReviews.nodes[]; .state == "APPROVED" and .commit.oid == $pr.headRefOid)
+          then empty else "no approval on the last commit" end),
+         (if any(.reviewThreads.nodes[]; .isResolved | not) then "unresolved conversation" else empty end),
+         (env.REQUIRED | fromjson | .[] | select(IN($green[]) | not) | "check not green: \(.)") ] as $why
+     | "\(.number)\t\(.headRefOid)\t\($why | join("; "))"' |
+   while IFS=$(printf '\t') read -r number sha why; do
+     behind=$(gh api "repos/$REPO/compare/$BASE...$sha" --jq .behind_by) || behind=unknown
+     [ "$behind" = 0 ] || why="${why:+$why; }behind $BASE: $behind"
+     [ -z "$why" ] || printf '#%s  %s\n' "$number" "$why"
+   done
+   ```
+
+   One line per pull request with the reason; no output means none was found. It is an estimate
+   for the baseline above, not GitHub's own evaluation: it does not judge code owners or who made
+   the last push, it reads the first 100 conversations and checks, and it names a pull request
+   whose only approval is on an earlier commit. Change `REQUIRED` with the file.
+
+3. Show the list to the user. When they accept it, set `"enforcement": "active"` in the file, send
+   it, and confirm that the rules now apply:
+
+   ```bash
+   gh api repos/{owner}/{repo}/rulesets/$ID -X PUT --input .github/rulesets/main.json --jq .enforcement   # active
+   gh api repos/{owner}/{repo}/rules/branches/$BASE --jq "[.[] | select(.ruleset_id == $ID) | .type]"
+   ```
+
+### With GitHub Enterprise
+
+Create it with `"enforcement": "evaluate"`, read what would have been blocked, then set `active`:
+
+```bash
+gh api "repos/{owner}/{repo}/rulesets/rule-suites?evaluate_status=evaluate&rule_suite_result=fail&time_period=week"
+```
 
 ## Required checks: the trap
 
@@ -152,9 +230,9 @@ gh api repos/{owner}/{repo}/branches/main/protection -X PUT --input - <<'JSON'
 JSON
 ```
 
-`PUT` replaces the whole document, so it is idempotent in the same way. Note there is no
-`evaluate` equivalent: classic protection is immediately enforcing. On a busy repository, apply
-it during a quiet window and tell the team first.
+`PUT` replaces the whole document, so it is idempotent in the same way. Classic protection has no
+`disabled` state: it is enforced as soon as it is written. On a busy repository, list the open pull
+requests first, apply it during a quiet window and tell the team.
 
 Read back:
 

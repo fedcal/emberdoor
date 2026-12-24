@@ -91,8 +91,8 @@ check exists to exclude. Record the failing command and its stderr, and treat th
 until a pristine tree can be produced.
 
 Then execute every blocking check in `references/readiness-checklist.md` against `$tmp` and
-record, per check, the exact command, its exit status and the observed output — for this
-repository that includes `node scripts/validate-assets.mjs`, `node --test
+record, per check, the exact command, its exit status and the observed output — for the
+Emberdoor repository that includes `node scripts/validate-assets.mjs`, `node --test
 'plugins/*/test/*.test.mjs'`, `(cd site && npm run build)`, the presence of `LICENSE`,
 `NOTICE`, `SECURITY.md` and `.github/ISSUE_TEMPLATE/`, and running the install command extracted
 verbatim from `README.md` rather than the one you remember writing.
@@ -217,7 +217,7 @@ machine-checkable `gate` — and return to the caller only that path plus a summ
 tokens. `outOfScope` must name what this launch deliberately does not attempt (channels rejected,
 audiences not addressed, claims cut). If the `emberdoor` MCP server is unreachable, say so, write
 the same JSON to that path by hand, and validate it against
-`plugins/emberdoor-core/schemas/plan.v1.schema.json` before claiming the step is done.
+`schemas/plan.v1.schema.json` of the `emberdoor-core` plugin before claiming the step is done.
 
 ## Exit criteria
 
@@ -264,7 +264,7 @@ the same JSON to that path by hand, and validate it against
   and record the dependency in the plan.
 - **No audience evidence at all** (first-ever launch) → say so, pick at most two channels, treat
   the launch as a measurement rather than a result, and set the thresholds accordingly.
-- **Working method** → apply Emberdoor's completion discipline (AUTHORING.md section 7) before the
+- **Working method** → apply Emberdoor's completion discipline ([AUTHORING.md](https://github.com/fedcal/emberdoor/blob/main/AUTHORING.md) section 7) before the
   readiness verdict is written; the gate is a claim of completeness and must be evidenced. No
   check is green until its command output has been read in this session, and the plan records
   what was read.

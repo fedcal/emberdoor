@@ -41,7 +41,7 @@ advice. A small counted number with its definition attached reads as weaker than
 traction" and is worth more, because any reader who has seen a hundred decks reads the second as a
 countable fact that nobody counted — and then reprices every other line beside it.
 
-`model: opus` / `effort: high` is the AUTHORING.md §2 routing for final synthesis, deliberately
+`model: opus` / `effort: high` is the [AUTHORING.md](https://github.com/fedcal/emberdoor/blob/main/AUTHORING.md) §2 routing for final synthesis, deliberately
 heavier than the rest of `emberdoor-growth`: this run informs a capital-structure decision that is not
 undone cheaply, and most of its work is adversarial checking of the caller's own claims against the
 repository.

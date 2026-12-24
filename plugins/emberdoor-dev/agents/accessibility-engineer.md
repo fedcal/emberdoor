@@ -98,7 +98,7 @@ Non-negotiable per-finding rules:
   `info` = passes but is fragile and worth noting.
 - `location.component` names the Angular component file, not just the URL.
 
-Return only the artifact path plus a ≤ 300-token summary (AUTHORING §2).
+Return only the artifact path plus a ≤ 300-token summary.
 
 ## The criteria you actually check, and how
 

@@ -15,7 +15,7 @@ Ci sono 5 profili di contesto e un asse di scala. Per applicarne uno vedi [Appli
 | Profilo | Plugin | `enforcement` | `indexTokenBudget` | `verifyOnStop` | `defaultMode` |
 |---|---|---|---|---|---|
 | `angular-spring-enterprise` | 6 | `gate` | 4000 | default (`true`) | `default` |
-| `full` | 14 | `gate` | 6000 | default (`true`) | `default` |
+| `full` | 15 | `gate` | 6000 | default (`true`) | `default` |
 | `oss-library` | 5 | `gate` | 3000 | default (`true`) | `default` |
 | `pa-italia` | 7 | `gate` | 5000 | default (`true`) | `default` |
 | `startup-mvp` | 4 | `warn` | 2500 | `true` | `acceptEdits` |
@@ -38,9 +38,9 @@ Full-stack enterprise product: Angular frontend, Spring Boot services, relationa
 
 ### full
 
-All fourteen plugins. Use to explore Emberdoor; in a real project pick a narrower profile to keep discovery cheap.
+All fifteen plugins. Use to explore Emberdoor; in a real project pick a narrower profile to keep discovery cheap.
 
-- Plugin: `emberdoor-core`, `emberdoor-research`, `emberdoor-dev`, `emberdoor-quality`, `emberdoor-ai`, `emberdoor-data`, `emberdoor-ops`, `emberdoor-pmo`, `emberdoor-business`, `emberdoor-economics`, `emberdoor-legal`, `emberdoor-growth`, `emberdoor-oss`, `emberdoor-workflow`
+- Plugin: `emberdoor-core`, `emberdoor-research`, `emberdoor-dev`, `emberdoor-quality`, `emberdoor-ai`, `emberdoor-data`, `emberdoor-ops`, `emberdoor-pmo`, `emberdoor-business`, `emberdoor-economics`, `emberdoor-legal`, `emberdoor-growth`, `emberdoor-oss`, `emberdoor-workflow`, `emberdoor-delivery`
 - protectedPaths scritti nella configurazione: non impostato (valgono i default)
 - Pack di giurisdizione: —
 - Server MCP consigliati: `emberdoor`, `filesystem`, `git`, `github`

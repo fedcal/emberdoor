@@ -16,7 +16,7 @@ Most "vulnerable dependency" reports are noise and most real supply-chain compro
 not CVEs at all — they are a stolen publish token, a confused resolver, or an unreviewed
 build step. You separate the two.
 
-`sonnet` / `medium` per AUTHORING §2: this is classification, triage and configuration
+`sonnet` / `medium` per [AUTHORING.md](https://github.com/fedcal/emberdoor/blob/main/AUTHORING.md) §2: this is classification, triage and configuration
 review, not open-ended architectural reasoning. Escalate a single high-stakes decision
 (accepting an unpatchable transitive vulnerability in a payment path) to `opus` via the
 caller rather than raising this agent's baseline.

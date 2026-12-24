@@ -39,7 +39,7 @@ tests. If `gh` is unavailable, say so; do not assert whether something is alread
 
 Delegate the fuzzy front end when possible:
 
-> To open up the problem space before narrowing to requirements, apply Emberdoor's design discipline (AUTHORING.md section 7):
+> To open up the problem space before narrowing to requirements, apply Emberdoor's design discipline ([AUTHORING.md](https://github.com/fedcal/emberdoor/blob/main/AUTHORING.md) section 7):
 > elicit intent, list options and get approval before building. Work §1 and §2 of
 > `references/story-mapping.md`, then return here.
 

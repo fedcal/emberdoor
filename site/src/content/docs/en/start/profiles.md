@@ -25,7 +25,7 @@ build, so it cannot disagree with the files. Choose by what must not change sile
 - `oss-library`: `LICENSE` and `NOTICE`, because changing them has legal consequences downstream.
 - `pa-italia`: an audit trail; accessibility statements and ADRs are protected.
 - `startup-mvp`: speed, asking for `enforcement: "warn"`; leaked secrets and destroyed history still stop you.
-- `full`: all fourteen plugins, for exploring Emberdoor. A narrower profile keeps routing cheaper.
+- `full`: all fifteen plugins, for exploring Emberdoor. A narrower profile keeps routing cheaper.
 
 `protectedPaths` do not deny a write; they escalate it to you for confirmation. The built-in default
 list has about 40 globs: workflows, lockfiles, `db/migrations/**`, Emberdoor's own
@@ -83,8 +83,15 @@ What a scale does today, and what it does not:
 
 **`.claude/settings.json`** — merged, never replaced:
 
-- `extraKnownMarketplaces.emberdoor` is set to the GitHub source `fedcal/emberdoor`.
-- `enabledPlugins` gains `<plugin>@emberdoor` for each plugin in the profile, as a set union. From
+- `extraKnownMarketplaces.emberdoor` is set to the GitHub source `fedcal/emberdoor`, unless the project
+  has an entry of that name.
+- `enabledPlugins` gains `<plugin>@emberdoor` for each plugin in the profile, as a set union. A plugin
+  that the project switched off stays off and is named. One that you switched off in
+  `.claude/settings.local.json` is still written for the others, and the output says so. One that is off in
+  your user settings is on in this project, because the project file wins: the output names it, with the
+  lines to add to `.claude/settings.local.json` if you want it off here. On a
+  computer that has the marketplace under the former marketplace name, both the ids and the marketplace are
+  written under both names, so the project works on other computers too. From
   Claude Code 2.1.349 this enables a plugin but does not install it: see
   [Installation](/en/start/installation/).
 - `permissions.ask` and `.deny` gain the profile's entries, as set unions.

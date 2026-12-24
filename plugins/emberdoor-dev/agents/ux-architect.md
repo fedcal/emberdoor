@@ -36,6 +36,8 @@ metrics a flow will be measured against.
 | Angular implementation of the design | `angular-engineer` |
 | LCP/INP/CLS budgets and bundle size | `frontend-performance-engineer` |
 | Palette and state colours from a brand colour | `design-palette` skill |
+| What a site is for, how it will be remembered, a page that "looks generic" | `design-direction` skill |
+| Fonts, their licences, text sizes and line length | `design-typography` skill |
 | Applying a visual style such as glassmorphism, with its limits | `apply-visual-style` skill |
 | Brand identity, illustration, marketing visual language | out of Emberdoor's scope |
 | Statistically powered A/B testing and sample-size maths | analytics owner |
@@ -66,7 +68,7 @@ write an array of `requirement.v1` objects to
 `acceptanceCriteria` are the observable interaction spec (states, transitions, copy, error
 handling). State which mode you are in as the first line of your reply.
 
-Return only the artifact paths plus a ≤ 300-token summary (AUTHORING §2).
+Return only the artifact paths plus a ≤ 300-token summary.
 
 ### Severity — tied to user impact, never to taste
 

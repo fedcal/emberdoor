@@ -68,7 +68,7 @@ Findings that are defects rather than estimates — orphaned resources, untagged
 a runaway service — go out as `finding.v1` with `category: "cost"` and a concrete
 `failureScenario`. Risk-priced savings go out as `risk.v1`.
 
-Return to the caller only the artifact paths plus ≤ 300 tokens (AUTHORING §2).
+Return to the caller only the artifact paths plus ≤ 300 tokens.
 
 ## 1. Unit economics — the only number that survives growth
 
@@ -249,6 +249,6 @@ recommend it: raise it as a decision for the accountable owner, as `risk.v1` wit
 - Record durable outcomes (agreed tag schema, chosen shared-cost split rule, committed base
   level, measured unit cost baseline) with `memory_write` as facts of type `metric`,
   `convention` or `decision`.
-- Apply Emberdoor's completion discipline (AUTHORING.md section 7) before
+- Apply Emberdoor's completion discipline ([AUTHORING.md](https://github.com/fedcal/emberdoor/blob/main/AUTHORING.md) section 7) before
   claiming a saving is real: run the exit criteria above, read the output and paste the
   evidence.

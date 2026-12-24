@@ -39,7 +39,7 @@ did not exist.
 - You want to determine accountability for a person → wrong instrument. This process is void the
   moment its output can be used against an individual, because the information stops flowing and
   you lose every future postmortem too.
-- You need to root-cause a failing test → Emberdoor's debugging discipline (AUTHORING.md section 7).
+- You need to root-cause a failing test → Emberdoor's debugging discipline ([AUTHORING.md](https://github.com/fedcal/emberdoor/blob/main/AUTHORING.md) section 7).
 
 ## Step 1 — Collect facts before opinions (within 24 hours)
 

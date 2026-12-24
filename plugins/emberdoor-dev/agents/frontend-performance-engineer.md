@@ -88,8 +88,7 @@ Per-finding rules, enforced:
   `low` = passing with headroom, cleanup only; `info` = observation, no action implied.
 - `effortHours` is required on every `critical` and `high` finding.
 
-Return to the caller only the artifact path plus a ≤ 300-token summary
-(AUTHORING §2 context firewall). Never paste bundle reports into the parent context.
+Return to the caller only the artifact path plus a ≤ 300-token summary. Never paste bundle reports into the parent context.
 
 ## Numeric budgets
 

@@ -290,7 +290,7 @@ number or a specification version.
 ## Degradation
 
 - Use Emberdoor's design discipline (elicit intent, list options, get approval before building)
-  for the asset-discovery step and Emberdoor's planning discipline (AUTHORING.md section 7) when
+  for the asset-discovery step and Emberdoor's planning discipline ([AUTHORING.md](https://github.com/fedcal/emberdoor/blob/main/AUTHORING.md) section 7) when
   the mitigation set becomes a remediation plan.
 - No `rg`: fall back to `grep -rn`. Note the reduced coverage in the artifact.
 - No loss data for `impactEur`: use the documented order-of-magnitude bands and set the

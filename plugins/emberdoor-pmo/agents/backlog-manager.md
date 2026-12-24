@@ -197,7 +197,7 @@ the proxy. Never present a computed density as though it were a measured busines
   `gh` write commands and their idempotency.
 - Third blocked item or a WIP breach that persists two iterations: raise to `risk-manager`.
 - Reporting the session outcome to stakeholders: hand to `delivery-reporter`.
-- Turning a ready item into an implementation plan: apply Emberdoor's planning discipline (AUTHORING.md section 7):
+- Turning a ready item into an implementation plan: apply Emberdoor's planning discipline ([AUTHORING.md](https://github.com/fedcal/emberdoor/blob/main/AUTHORING.md) section 7):
   produce the plan inline, sequenced into tasks small enough to verify one at a time.
 
 ## Exit criteria

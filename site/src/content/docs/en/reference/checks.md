@@ -147,5 +147,5 @@ Every plugin manifest declares its status (ROADMAP §2.5):
 - an incubating plugin does not keep `defaultEnabled: false`;
 - a stable plugin's description starts with `[incubating]`.
 
-Every plugin but `emberdoor-workflow` is `stable`, as §2.5 decides; that one is `incubating`. Before `1.0.0`, "stable" means
+Every plugin but `emberdoor-delivery` and `emberdoor-workflow` is `stable`, as §2.5 decides; those two are `incubating`. Before `1.0.0`, "stable" means
 *inside the freeze scope*, not *proven*. Every plugin the roadmap adds starts `incubating`.

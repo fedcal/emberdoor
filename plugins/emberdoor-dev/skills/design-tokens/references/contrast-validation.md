@@ -142,10 +142,13 @@ Record the method used in the manifest as a comment field; automated tools repor
 
 ## CI wiring
 
+The plugin is not installed on a CI runner. Copy the script into the project first, as `tools/check-token-contrast.mjs`:
+it is one file with no import outside Node.
+
 ```yaml
 - name: Design token contrast
   run: |
-    node plugins/emberdoor-dev/skills/design-tokens/scripts/check-token-contrast.mjs \
+    node ./tools/check-token-contrast.mjs \
       src/styles/tokens.css --json contrast-report.json
 ```
 
@@ -154,8 +157,6 @@ Or as an npm script the whole team can run locally:
 ```json
 { "scripts": { "tokens:contrast": "node ./tools/check-token-contrast.mjs src/styles/tokens.css" } }
 ```
-
-The script is one file with no import outside Node, so copying it into `./tools/` is enough.
 
 Make it a **required** check. A contrast gate that can be merged past is a contrast gate that
 will be merged past, and the failures it catches are exactly the ones that are cheap now and

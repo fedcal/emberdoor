@@ -56,7 +56,7 @@ A zero from a directory that should exist is `UNKNOWN`, not "no work of that kin
 
 ## Step 1 — Settle intent
 
-Apply Emberdoor's design discipline (AUTHORING.md section 7) to settle the functions
+Apply Emberdoor's design discipline ([AUTHORING.md](https://github.com/fedcal/emberdoor/blob/main/AUTHORING.md) section 7) to settle the functions
 and their boundaries before any role shape is drawn: `references/brainstorm-fallback.md` states
 the reduced intent procedure.
 

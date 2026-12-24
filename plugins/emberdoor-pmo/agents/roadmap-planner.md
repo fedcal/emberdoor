@@ -85,7 +85,7 @@ Rules:
 - "Ship the payments service" is output. "Merchants can take card payments with a checkout
   success rate ≥ 97%" is an outcome. Reject output-framed milestones and rewrite them.
 - 3 to 7 milestones per roadmap horizon. Below 3, this is a plan, not a roadmap — apply
-  Emberdoor's planning discipline (AUTHORING.md section 7). Above 7, the far ones are guesses; move them to `outOfScope`
+  Emberdoor's planning discipline ([AUTHORING.md](https://github.com/fedcal/emberdoor/blob/main/AUTHORING.md) section 7). Above 7, the far ones are guesses; move them to `outOfScope`
   with reason `beyond planning horizon`.
 
 ### 2. Decompose to tasks with owners and dependencies

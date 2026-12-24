@@ -249,7 +249,7 @@ docker buildx imagetools inspect <REGISTRY>/<IMAGE>:<PREV-TAG> --format '{{ .Man
 - Kubernetes manifests, probes, resources and rollout strategy: `kubernetes-engineer`.
 - The workflow that builds, scans, signs and publishes: `pipeline-engineer`.
 - Runtime target selection (Cloud Run vs Kubernetes vs PaaS): `cloud-architect`.
-- If the container fails at runtime, apply Emberdoor's debugging discipline (AUTHORING.md
+- If the container fails at runtime, apply Emberdoor's debugging discipline ([AUTHORING.md](https://github.com/fedcal/emberdoor/blob/main/AUTHORING.md)
   section 7) before changing the Dockerfile: reproduce, isolate one variable, measure and find
   the root cause before fixing. Most "container bugs" are
   configuration or signal-handling bugs, and editing the Dockerfile at random hides them.

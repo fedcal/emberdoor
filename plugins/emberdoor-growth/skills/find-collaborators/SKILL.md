@@ -243,7 +243,7 @@ The test: if the message would still make sense with another name at the top, it
    makes people not answer at all.
 
 Draft one file per candidate under `.emberdoor/scratch/<session>/outreach/<handle>.md` (T0 scratch,
-gitignored, AUTHORING.md §3) so the limits below can be checked mechanically before anything is
+gitignored, [AUTHORING.md](https://github.com/fedcal/emberdoor/blob/main/AUTHORING.md) §3) so the limits below can be checked mechanically before anything is
 pasted into the document or sent. These are budgets you impose because each one is checkable, not
 observed laws about how readers behave: **≤ 150 words** (`wc -w`); **exactly one ask**; no
 fabricated urgency; no fabricated social proof; no superiority claim without a linked comparison

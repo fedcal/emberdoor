@@ -3,7 +3,8 @@
  *
  * `auditModels` compares what every agent DECLARES (`model:`, `effort:`) with the registry in
  * data/models.json and the work class in data/agent-classes.json. It reads data files only: no
- * model name, alias, retirement date or effort level is a constant in this module (AUTHORING 2.3).
+ * model name, alias, retirement date or effort level is a constant in this module (AUTHORING.md section 2.3:
+ * https://github.com/fedcal/emberdoor/blob/main/AUTHORING.md).
  *
  * Exit convention (2.3): 1 when anything failed, else 2 when anything could not be measured, else 0.
  * A missing, unparseable or expired registry, an agent with no class and a root with no agents are
@@ -169,7 +170,7 @@ export function auditModels({ registry, classes, agents, today, settings = [] })
     }
     if (a.model === 'haiku') haikuAlias += 1;
     if (a.model === 'fable' && !just) {
-      fail.push({ agent: id, rule: 'fable-unjustified', message: '"fable" is opt-in: declare it only with a one-line justification (AUTHORING.md 2)' });
+      fail.push({ agent: id, rule: 'fable-unjustified', message: '"fable" is opt-in: declare it only with a one-line justification (https://github.com/fedcal/emberdoor/blob/main/AUTHORING.md, section 2)' });
     }
 
     const clsName = classes.agents[a.name];

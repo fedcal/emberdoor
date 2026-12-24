@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "emberdoor-delivery",
+  "displayName": "Emberdoor Delivery",
+  "version": "0.3.5",
+  "description": "Checks the delivery that your own platforms run: what is missing, what is not enforced, what costs money.",
+  "author": {
+    "name": "Federico Calò",
+    "url": "https://federicocalo.dev"
+  },
+  "homepage": "https://emberdoor.federicocalo.dev",
+  "repository": "https://github.com/fedcal/emberdoor",
+  "license": "Apache-2.0",
+  "keywords": ["claude-code", "emberdoor", "delivery", "environments", "approvals", "promotion", "audit-trail"],
+  "metadata": {
+    "emberdoor.vertical": "delivery",
+    "emberdoor.contracts": "v1",
+    "emberdoor": {
+      "status": "incubating"
+    }
+  },
+  "dependencies": [
+    {
+      "name": "emberdoor-core",
+      "version": "^0.3.0"
+    }
+  ],
+  "defaultEnabled": false
+}

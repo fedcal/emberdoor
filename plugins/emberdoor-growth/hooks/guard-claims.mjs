@@ -41,8 +41,8 @@
  *  - It does NOT give a legal opinion, and deliberately asserts no statute or article number.
  *    Marketing-consent, GDPR for a contact list, advertising-claims law, endorsement and
  *    sponsorship disclosure go to emberdoor-legal — flag and hand over, never improvise. The
- *    standard this file actually enforces is in-repository: AUTHORING.md §5 and the honesty
- *    rules stated in the emberdoor-growth skills (no unverifiable external assertion, no
+ *    standard this file actually enforces is the honesty rules
+ *    stated in the emberdoor-growth skills (no unverifiable external assertion, no
  *    fabricated social proof, every claim cites an artifact).
  *  - It does NOT read README, the documentation site or technical writing (emberdoor-research),
  *    CONTRIBUTING, governance or ADRs (emberdoor-oss, emberdoor-pmo), or roadmap and delivery

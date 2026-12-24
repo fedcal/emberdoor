@@ -8,7 +8,7 @@
  *   emberdoor packs check <ref> [--control <id>]          run the controls' checks[]: check-result.v1 JSON
  *
  * Exit codes: 0 clean, 1 problems (a pack not loaded, an [UNVERIFIED] crosswalk, a check that failed),
- * 2 could not measure (no pack found, an unknown ref, an unreadable profile, a check that could not measure).
+ * 2 could not measure (no pack found, with the reason on standard error, an unknown ref, an unreadable profile, a check that could not measure).
  * <ref> is "kind/id", or "id" when only one kind has it. --plugins-dir overrides discovery.
  */
 
@@ -18,6 +18,8 @@ import path from 'node:path';
 import {
   loadEnabledPacks, findPack, resolvePack, controlsOf, applicability, allowedStatuses, runControlChecks,
 } from './packs.mjs';
+import { pluginNamed } from './names.mjs';
+import { currentProduct, packSources } from './plugins.mjs';
 
 function parse(args) {
   const opt = { sub: 'list', ref: null, json: false, profile: null, control: null, pluginsDir: null };
@@ -34,6 +36,15 @@ function parse(args) {
   return opt;
 }
 
+/** Why there is no pack, and what to do about it. */
+function noPacks(pluginsDir) {
+  if (pluginsDir) return `No plugin in ${pluginsDir} has packs.`;
+  const off = [...new Set(packSources().map((s) => s.plugin))];
+  return `No enabled plugin has packs. ${off.length
+    ? `${off.join(', ')} is installed but not enabled in this project: enable it`
+    : `Install and enable ${pluginNamed(currentProduct(), 'legal')}`}, then run this command again.`;
+}
+
 /** Run the subcommand; returns the exit code. `out` and `errOut` take one string each. */
 export async function packsCommand(args, { root, out = console.log, errOut = console.error } = {}) {
   const opt = parse(args);
@@ -46,7 +57,10 @@ export async function packsCommand(args, { root, out = console.log, errOut = con
       for (const r of rows) out(`${r.key.padEnd(32)} ${r.format}  ${String(r.controls).padStart(3)} controls  ${r.plugin}${r.parent ? `  parent ${r.parent}` : ''}`);
       for (const p of loaded.problems) out(`${p.level}: ${p.file}: ${p.message}`);
     }
-    if (!loaded.packs.length) return 2;
+    if (!loaded.packs.length) {
+      if (!loaded.problems.length) errOut(noPacks(opt.pluginsDir));
+      return 2;
+    }
     return notLoaded.length ? 1 : 0;
   }
   if (!['show', 'check'].includes(opt.sub) || !opt.ref) {

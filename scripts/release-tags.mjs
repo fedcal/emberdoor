@@ -5,7 +5,7 @@
 // named `<plugin-name>--v<version>` on the repository that hosts the plugin (Claude Code docs,
 // https://code.claude.com/docs/en/plugins/dependencies, retrieved 2026-12-07). This marketplace
 // uses relative-path sources, so those tags live in this repository, next to the `vX.Y.Z` tag.
-// `vX.Y.Z` itself is not this script's job; the thirteen `<plugin>--vX.Y.Z` tags are.
+// `vX.Y.Z` itself is not this script's job; the fifteen `<plugin>--vX.Y.Z` tags are.
 //
 // Usage:
 //   node scripts/release-tags.mjs --check [--tag vX.Y.Z] [--commit <sha>]

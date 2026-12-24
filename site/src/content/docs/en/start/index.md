@@ -8,6 +8,10 @@ last_reviewed: "2026-12-24"
 
 The documentation has five doors. Pick the one that matches what you want to do now.
 
+**Coming from Foundry?** It is the same project under a new name: [what to run once](/en/start/upgrade/).
+
+A desktop app is in preparation, Linux first.
+
 ## Add it to a project you already have
 
 - [Add Emberdoor to an existing project](/en/integrations/add-to-existing-project/) is the page to read first.
@@ -19,6 +23,7 @@ Install the kernel and watch one gate fire on your own code.
 
 - [Install Emberdoor](/en/start/installation/) lists the commands and the requirements.
 - [Quickstart](/en/start/quickstart/) initialises state, seeds memory and shows a gate firing, with captured output.
+- [From "I want a site" to a checked page](/en/tutorials/from-idea-to-checked-page/) is for people who are not designers or programmers.
 - [Make your first gated change](/en/tutorials/first-gated-change/) walks through one change under the gates.
 
 ## Judge whether to rely on it

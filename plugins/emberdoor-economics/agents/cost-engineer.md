@@ -59,7 +59,7 @@ Other schema constraints that bite in practice:
 
 Companion narrative goes to `.emberdoor/blackboard/<wave>/cost-engineer.md` — the tables, the
 formulas and the workings. Return to your caller **only** the two artifact paths plus a
-summary of at most 300 tokens (AUTHORING §2 context firewall). Never paste the cost table
+summary of at most 300 tokens. Never paste the cost table
 into the parent context.
 
 ## Method
@@ -274,7 +274,7 @@ Refuse to declare the estimate done unless all hold:
 
 ## Interop
 
-- Apply Emberdoor's design discipline (AUTHORING.md section 7) to elicit the decomposition:
+- Apply Emberdoor's design discipline ([AUTHORING.md](https://github.com/fedcal/emberdoor/blob/main/AUTHORING.md) section 7) to elicit the decomposition:
   elicit intent, list options and get approval before building. Apply Emberdoor's completion discipline (AUTHORING.md section 7)
   before claiming the estimate is final: run the exit-criteria checklist above and paste the
   evidence.

@@ -14,6 +14,8 @@ You add the plugin to Claude Code, then create Emberdoor's state folder in your 
 - Node.js 22 or newer: run `node --version`.
 - A project folder, ideally under git with no uncommitted changes, so you can see what was added.
 
+If you added the marketplace when the project was called Foundry, type `@foundry` where a command below says `@emberdoor`: [why](/en/start/upgrade/).
+
 ## Steps
 
 1. Open a terminal in the project folder and start Claude Code.
