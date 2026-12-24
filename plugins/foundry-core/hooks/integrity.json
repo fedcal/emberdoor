@@ -4,7 +4,7 @@
   "files": {
     "hooks/connector-gate.mjs": "42f514a3a0719b2ed6c0253fda3808616978139299f24daaec53ba631f61010b",
     "hooks/guard-bash.mjs": "50870ca7f391b735aa590d23c31348a306311820aeae8b0b132f2c1a44327b95",
-    "hooks/guard-write.mjs": "70c0bce0c9a3229778a108afdf72f45dafe113829ac884d9e0de09d5372e9a74",
+    "hooks/guard-write.mjs": "bb42cd1e97673619d3488b59b228d11dcf369998939fc7aa51936fea9173d0d4",
     "hooks/hooks.json": "8f988f46693d2e24277750ac683962c8b8d977cb187975cd16c7739e8f586592",
     "hooks/lateral-inject.mjs": "4fca5d4358a5c242d51144b3639954720d5420b075b5ab97fe31860ef7882770",
     "hooks/model-switch.mjs": "872b4f8304b72921a26a697f458918f520c1c679d605b5910a8758ecc8bbfe5d",
@@ -24,7 +24,7 @@
     "lib/connector-tiers.mjs": "22b8a6239c58190e6ed6be22cf5985c365f33cac475620e4d91491c48bc3628c",
     "lib/corrections.mjs": "ad491ed2400c52065e247ba59cddebf3e473ffc08060783758c24382852b3a93",
     "lib/doctor-checks.mjs": "6552cc9900df7c4510b848aa74d02054fd957b4ffe2d32b8525e2101e3f68975",
-    "lib/foundry.mjs": "66069e0b0fa39eb1f5cfc8fda7dac897abfded504f40969495c93dfdd68d1ae5",
+    "lib/foundry.mjs": "3195a427a61415de8e286ef5e1a26064fe2fb1a936f4f4f9a19a12127a7b043e",
     "lib/heredoc-data.mjs": "f3b230a08b3fd2835fb57983d6779ca72a1b01cfb694d69dd394c1345dc1600a",
     "lib/integrity.mjs": "e0bf5d008d31c6a901308c346a42aa2923a871915c06cde0b4e5216afd95e902",
     "lib/lateral.mjs": "7a51852638aa1cc49984f9f6bb3d956cac09ec519475beac1a64eee58657b456",
@@ -44,7 +44,7 @@
     "lib/strike.mjs": "46114c2c380c0c143d5decff349ca81f9ecf086077330c7febca2e67c3756411",
     "lib/switchboard-write.mjs": "0d05372187de670ee53f84174b4f20210d64fe630f2d03839ff0379a40185930",
     "lib/token-budgets.mjs": "2d3ca8874c9c953056168d1bab5b0192db759f73b5437e621c66aea01b5979fe",
-    "lib/usage.mjs": "2699a77d626bb3d8d09061021666bf90f8d1c2b5dfa46b304f8cf0dc4bd4f8bb",
+    "lib/usage.mjs": "4c8c8318dbf21678934f286e60ce34c3016c6c4675b3607e03638e4307a708bd",
     "lib/write-rules.mjs": "d7873aebbf8e2ceb30e17e8e1a8b497b944778d077280442267d76f9035844f6",
     "scripts/win-spawn.mjs": "a7ffc3997513da4efca99db2b7ed7a0447ac2945ec9a00ec93cfbbd56f6ad80f"
   },

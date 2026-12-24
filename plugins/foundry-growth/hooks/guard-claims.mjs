@@ -462,10 +462,10 @@ function claimPolicy(cwd) {
 
 // M100 join keys, as foundry-core's recordMetric adds them (REQ-BENCH-E-001); self-contained twin.
 let joinContext = {};
-// Ids only (M100 review F4). Anything else is `other`, never its remaining letters (re-review N5).
+// The identifier rule of foundry-core's recorder: a name is kept whole, or stored as `other`.
 const joinText = (v) => {
-  if (typeof v !== 'string') return '';
-  return /[^\w:.\-]/.test(v) ? 'other' : v.slice(0, 120);
+  if (typeof v !== 'string' || v === '') return '';
+  return /^[A-Za-z0-9._:\/\[\]@-]{1,128}$/.test(v) ? v : 'other';
 };
 function joinKeys(root) {
   let enforcement = 'unknown';

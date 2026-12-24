@@ -32,7 +32,7 @@ import { paths, config } from './foundry.mjs';
 import { BUILT_IN_GATES, REPORTED_KINDS, RULE_ID } from './gates-report.mjs';
 import { parseTranscript } from './usage.mjs';
 import { scanJsonl, contentBlocks, resultTexts, resultText, MAX_LINE_BYTES, MAX_FILE_BYTES } from './transcript-scan.mjs';
-import { toolLabel, programsOf, isVerificationCommand, ruleIdIn, isTimestamp, failureFacts, REFUSAL_CLASSES } from './diagnose-facts.mjs';
+import { toolLabel, programsOf, isVerificationCommand, ruleIdIn, isTimestamp, failureFacts, errorClass, REFUSAL_CLASSES } from './diagnose-facts.mjs';
 import { cutSafe, flatten, redactString, redactBlocks, redactTree, printableName } from './diagnose-redact.mjs';
 import { auditOutput, withheldIfUnsafe, WITHHELD } from './diagnose-audit.mjs';
 
@@ -63,6 +63,8 @@ const NOT_MEASURED_TEXT = Object.freeze({
   'no-events-for-session': 'no gate event in the metrics log carries this session id. The log may predate the session, telemetry may have been off, or no gate fired. This is not a clean result.',
   'no-usage-records': 'no assistant record carries token usage, so cost cannot be reported. This is not a zero.',
   'no-tool-results': 'the transcript holds no tool result, so no step could be classified as succeeded or failed.',
+  'context-window-unknown': 'the transcript does not say how large the context window of the model is, so how close the session came to it is not measured. The largest prompt is in the findings.',
+  'no-prompt-sizes': 'no assistant record carries token usage, so the size of the prompts, and how close they came to the context window, is not measured.',
   'no-plan-record': 'Foundry keeps no plan record that a transcript can be compared with, so plan adherence is not measured.',
 });
 
@@ -108,7 +110,9 @@ const TEXT_WARNING = 'WARNING: some credentials may still print below. Do not sh
  * The last choke point: the audit runs on the finished string. null means it must not be emitted.
  * Gate ids are masked, so a rule named after a credential does not read as one.
  */
-const finish = (text) => (auditOutput(text.replace(GATE_ID_MASK, 'gate-id').replaceAll(TEXT_WARNING, '')) === 0 ? text : null);
+// Only the test of this last check replaces it, through the `finalAudit` option of transcriptCommand.
+let finalAudit = auditOutput;
+const finish = (text) => (finalAudit(text.replace(GATE_ID_MASK, 'gate-id').replaceAll(TEXT_WARNING, '')) === 0 ? text : null);
 
 // The name a citation uses. Claude Code names a transcript by a UUID; any other name was chosen by a
 // person and may say anything, so it prints as `transcript.jsonl`.
@@ -237,7 +241,7 @@ function emptyState() {
   return {
     sessionId: null, failing: 0, failureClasses: new Map(), toolUses: [], byId: new Map(), results: 0, failures: [], firstFailure: null, lastOk: null,
     usage: [], usageLines: [], repeats: new Map(), claims: [], lastEdit: 0, lastVerified: 0, verifyIds: new Map(),
-    types: new Map(), assistantMessages: 0,
+    types: new Map(), assistantMessages: 0, compactions: [], apiErrors: [], apiErrorClasses: new Map(), largestPrompt: { tokens: 0, line: 0 },
   };
 }
 
@@ -251,8 +255,9 @@ function onToolUse(state, block, line, timestamp) {
   const use = { line, id: typeof block.id === 'string' ? block.id : null, name, programs: programsOf(shell), timestamp };
   state.toolUses.push(use);
   if (use.id) state.byId.set(use.id, use);
-  const key = inputHash([block.name, block.input]);
-  const rep = state.repeats.get(key) ?? { use, lines: [] };
+  // The command alone: its `description` changes at every attempt (third review F11).
+  const key = inputHash([block.name, shell || block.input]);
+  const rep = state.repeats.get(key) ?? { use, same: shell ? 'the same command' : 'identical input', lines: [] };
   rep.lines.push(line);
   state.repeats.set(key, rep);
   if (EDIT_TOOLS.test(name)) state.lastEdit = line;
@@ -284,6 +289,8 @@ function onAssistant(state, rec, line) {
     // Reduced to what parseTranscript reads, so its "last line per message id wins" rule is the one applied.
     state.usage.push(JSON.stringify({ type: 'assistant', sessionId: 's', uuid: `l${line}`, message: { id: rec.message.id, model: rec.message.model, usage: u } }));
     state.usageLines.push(line);
+    const tokens = [u.input_tokens, u.cache_read_input_tokens, u.cache_creation_input_tokens].reduce((sum, v) => sum + (Number.isSafeInteger(v) && v > 0 ? v : 0), 0);
+    if (tokens > state.largestPrompt.tokens) state.largestPrompt = { tokens, line };
     state.assistantMessages += 1;
   }
   for (const b of contentBlocks(rec)) {
@@ -294,12 +301,22 @@ function onAssistant(state, rec, line) {
   }
 }
 
+/** What shows that a session ran out of context: compactions, and records of a failed API call. */
+function onSessionRecord(state, rec, line) {
+  if (rec.type === 'system' && rec.subtype === 'compact_boundary') state.compactions.push(line);
+  if (rec.isApiErrorMessage !== true) return;
+  state.apiErrors.push(line);
+  const cls = errorClass(contentBlocks(rec).map((b) => (typeof b.text === 'string' ? b.text : '')).join('\n'));
+  state.apiErrorClasses.set(cls, (state.apiErrorClasses.get(cls) ?? 0) + 1);
+}
+
 function collect(file, evidenceMax) {
   const state = emptyState();
   const scan = scanJsonl(file, (rec, line) => {
     const t = recordType(rec);
     state.types.set(t, (state.types.get(t) ?? 0) + 1);
     if (!state.sessionId && typeof rec.sessionId === 'string' && SAFE_ID.test(rec.sessionId)) state.sessionId = rec.sessionId;
+    onSessionRecord(state, rec, line);
     if (rec.type === 'assistant') onAssistant(state, rec, line);
     for (const b of contentBlocks(rec)) {
       if (b.type === 'tool_use') onToolUse(state, b, line, rec.timestamp);
@@ -349,6 +366,15 @@ function factsText(f) {
     `error class ${f.errorClass}`, ...(f.exitCode === null ? [] : [`exit code ${f.exitCode}`]), plural(f.resultLines, 'line'), plural(f.resultChars, 'character'),
     ...(f.elapsedMs === null ? [] : [`${(f.elapsedMs / 1000).toFixed(1)} s after the call`]),
   ].join(', ');
+}
+
+/** One contained step. A call that was refused, stopped, or failed for no known reason is not advised again. */
+function recoveryAdvice({ rule, useName, line, errorClass: cls }) {
+  const read = `(foundry transcript slice <file> ${line}, which prints text; some credentials may still print)`;
+  if (rule) return `Review why rule ${rule} refused the ${useName} call ${read}, then change the approach or ask the user. Do not repeat the same call. Do not override the gate.`;
+  if (REFUSAL_CLASSES.includes(cls)) return `The ${useName} result reads as a refusal or an interruption. Review the reason at line ${line} ${read}, then change the approach or ask the user. Do not repeat the same call.`;
+  if (cls === 'unclassified') return `The ${useName} result matches no known kind of failure. Read it at line ${line} ${read}. Do not repeat the same call until you know why it failed; it may have been refused.`;
+  return `Read the result at line ${line} ${read} and fix the cause it names before running the ${useName} call again, once and alone.`;
 }
 
 /** One gate event as a sentence. `gate_decision` has no gate id: the classifier decided. */
@@ -408,7 +434,6 @@ function buildClaims(name, scan, state, gate) {
     const REFUSALS = ['gate_blocked', 'gate_escalated', 'gate_decision'];
     const event = ff.use?.id ? gate.events?.find((e) => e.toolUseId === ff.use.id && REFUSALS.includes(e.kind)) : null;
     const rule = event && event.gate !== 'other' ? event.gate : ff.rule;
-    const denied = Boolean(event) || REFUSAL_CLASSES.includes(ff.facts.errorClass);
     if (event) cites.push({ file: event.file, line: event.line });
     claims.push({
       severity: 'high', category: 'first-failing-step', title: 'First failing tool call', confidence: 'high', cites,
@@ -432,11 +457,7 @@ function buildClaims(name, scan, state, gate) {
     }
     claims.push({
       severity: 'info', category: 'recovery', title: 'Proposed contained recovery', confidence: 'medium', cites: [T(ff.line)],
-      statement: rule
-        ? `Review why rule ${rule} refused the ${useName} call (read it in full with: foundry transcript slice <file> ${ff.line}), then change the approach or ask the user. Do not repeat the same call. Do not override the gate.`
-        : denied
-          ? `The ${useName} result reads as a refusal. Review the reason at line ${ff.line} (foundry transcript slice <file> ${ff.line}), then change the approach or ask the user. Do not repeat the same call.`
-          : `Read the result at line ${ff.line} in full (foundry transcript slice <file> ${ff.line}) and fix the cause it names before running the ${useName} call again, once and alone.`,
+      statement: recoveryAdvice({ rule, useName, line: ff.line, errorClass: event ? 'refused' : ff.facts.errorClass }),
       scenario: 'A wider retry repeats every step that already worked and hides which call failed.',
     });
     if (state.failures.length > 1) {
@@ -494,12 +515,29 @@ function buildClaims(name, scan, state, gate) {
     });
   } else nm('cost', 'no-usage-records');
 
+  const { compactions, largestPrompt, apiErrors } = state;
+  if (compactions.length || largestPrompt.line) {
+    claims.push({
+      severity: compactions.length ? 'medium' : 'info', category: 'context', title: compactions.length ? 'Conversation compacted' : 'Largest prompt', confidence: 'high',
+      cites: [...(compactions.length ? [T(compactions[0])] : []), ...(largestPrompt.line ? [T(largestPrompt.line)] : [])],
+      statement: `${compactions.length ? `The conversation was compacted ${plural(compactions.length, 'time')} (first at line ${compactions[0]}).` : 'No compaction is recorded.'}${largestPrompt.line ? ` The largest prompt was ${largestPrompt.tokens} tokens, at line ${largestPrompt.line}.` : ''}`,
+      scenario: 'After a compaction the model works from a summary, and what the summary left out is gone.',
+    });
+  }
+  if (apiErrors.length) {
+    claims.push({
+      severity: 'high', category: 'api-error', title: 'API errors', confidence: 'high', cites: apiErrors.slice(0, 5).map(T),
+      statement: `${plural(apiErrors.length, 'API error record')}, first at line ${apiErrors[0]}. By error class: ${listCounts(state.apiErrorClasses)}.`,
+      scenario: 'A turn that ended in an API error produced no work, and no tool result shows it.',
+    });
+  }
+
   const repeated = [...state.repeats.values()].filter((r) => r.lines.length >= REPEAT_MIN).sort((a, b) => b.lines.length - a.lines.length);
   for (const rep of repeated.slice(0, 5)) {
     claims.push({
       severity: 'medium', category: 'repeated-work', title: 'Identical tool call repeated', confidence: 'high',
       cites: rep.lines.slice(0, 5).map(T),
-      statement: `${callName(rep.use)} was called ${rep.lines.length} times with identical input (lines ${rep.lines.slice(0, 5).join(', ')}${rep.lines.length > 5 ? ', ...' : ''}).`,
+      statement: `${callName(rep.use)} was called ${rep.lines.length} times with ${rep.same} (lines ${rep.lines.slice(0, 5).join(', ')}${rep.lines.length > 5 ? ', ...' : ''}).`,
       scenario: 'Repeating a call with the same input returns the same answer and spends the same tokens.',
     });
   }
@@ -528,6 +566,7 @@ function buildClaims(name, scan, state, gate) {
   }
 
   nm('plan-adherence', 'no-plan-record');
+  nm('context-limit', largestPrompt.line ? 'context-window-unknown' : 'no-prompt-sizes');
   return { claims, notMeasured };
 }
 
@@ -544,15 +583,18 @@ export function buildReport(file, root, settings = diagnoseSettings(root), { exc
   const report = {
     schema: 'review.v1', producedBy: PRODUCER, target: name, dimension: 'session-diagnosis',
     verdict: findings.some((f) => f.severity !== 'info') || notMeasured.length ? 'pass-with-comments' : 'pass',
-    findings,
+    // Before the findings, so the warning is read before any text (third review F5).
+    summary: `${excerpts ? `${TEXT_WARNING} ` : ''}${plural(findings.length, 'cited finding')} from ${plural(scan.lines, 'line')}; ${notMeasured.length} dimension${notMeasured.length === 1 ? '' : 's'} not measured (listed apart, not clean).`,
     metrics: {
-      sessionId: state.sessionId ? 'present' : 'absent', excerpts: excerpts ? { included: true, warning: TEXT_WARNING } : { included: false }, lines: scan.lines, bytes: scan.bytes, linesNotParsed: scan.malformed.count + scan.oversize.count,
+      excerpts: excerpts ? { included: true, warning: TEXT_WARNING } : { included: false },
+      sessionId: state.sessionId ? 'present' : 'absent', lines: scan.lines, bytes: scan.bytes, linesNotParsed: scan.malformed.count + scan.oversize.count,
       toolCalls: state.toolUses.length, toolResults: state.results, failingResults: state.failing,
       firstFailure: state.firstFailure?.facts ?? null, failureClasses: Object.fromEntries(state.failureClasses),
+      context: { compactions: state.compactions.length, largestPromptTokens: state.largestPrompt.tokens, largestPromptLine: state.largestPrompt.line },
       gateEventsForSession: gate.events?.length ?? 0,
       notMeasured,
     },
-    summary: `${plural(findings.length, 'cited finding')} from ${plural(scan.lines, 'line')}; ${notMeasured.length} dimension${notMeasured.length === 1 ? '' : 's'} not measured (listed apart, not clean).`,
+    findings,
   };
   return { ok: true, report };
 }
@@ -607,7 +649,7 @@ function diagnose(file, flags, { root, out, errOut }) {
   if (text === null) return couldNot('audit-failed', out);
   if (flags.out) {
     // `wx` refuses an existing path, a symlink included: a diagnosis must never replace a file.
-    try { fs.writeFileSync(flags.out, `${text}\n`, { flag: 'wx' }); } catch (e) {
+    try { fs.writeFileSync(flags.out, `${text}\n`, { flag: 'wx', mode: 0o600 }); } catch (e) {
       errOut(`could-not-measure: ${e?.code === 'EEXIST' ? 'the export file already exists; name a new one.' : 'the export file could not be written.'}`);
       return 2;
     }
@@ -623,7 +665,7 @@ function parseDiagnoseFlags(rest) {
   for (let i = 0; i < rest.length; i += 1) {
     if (rest[i] === '--json') flags.json = true;
     else if (rest[i] === '--excerpts') flags.excerpts = true;
-    else if (rest[i] === '--out' && typeof rest[i + 1] === 'string') { flags.out = rest[i + 1]; i += 1; }
+    else if (rest[i] === '--out' && typeof rest[i + 1] === 'string' && !rest[i + 1].startsWith('--')) { flags.out = rest[i + 1]; i += 1; }
     else return null;
   }
   return flags;
@@ -635,9 +677,10 @@ const lineNo = (s) => (/^[1-9][0-9]{0,9}$/.test(String(s)) ? Number(s) : null);
  * Run `foundry transcript <args>`; returns the exit code. `out` and `errOut` take one string each.
  * An unplanned failure becomes a fixed could-not-measure line: an error message names paths.
  */
-export function transcriptCommand(args, { root, out = console.log, errOut = console.error, redactor = DEFAULT_REDACTOR } = {}) {
+export function transcriptCommand(args, { root, out = console.log, errOut = console.error, redactor = DEFAULT_REDACTOR, finalAudit: check = auditOutput } = {}) {
   const [sub, file, ...rest] = Array.isArray(args) ? args : [];
   R = redactor;
+  finalAudit = check;
   try {
     if (typeof file !== 'string' || !file) { errOut(USAGE); return 1; }
     if (sub === 'stats' && rest.length === 0) return stats(file, { out });
@@ -658,6 +701,7 @@ export function transcriptCommand(args, { root, out = console.log, errOut = cons
     return couldNot('internal-error', out);
   } finally {
     R = DEFAULT_REDACTOR;
+    finalAudit = auditOutput;
   }
 }
 

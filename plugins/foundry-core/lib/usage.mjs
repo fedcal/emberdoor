@@ -14,7 +14,7 @@
  */
 import fs from 'node:fs';
 import crypto from 'node:crypto';
-import { metricsFiles, recordMetric } from './foundry.mjs';
+import { isIdentifier, metricsFiles, recordMetric } from './foundry.mjs';
 export { validateTokenBudgets, budgetWarnings, STOP_UNENFORCEABLE } from './token-budgets.mjs';
 
 export const USAGE_KEYS = ['session', 'agent', 'skill', 'plugin', 'model', 'source', 'wave', 'workflow',
@@ -23,8 +23,6 @@ export const MODEL_SWITCH_KEYS = ['session', 'from', 'to', 'via'];
 const COUNT_KEYS = ['input', 'output', 'cacheRead', 'cacheCreation'];
 const SOURCES = ['otel', 'transcript'];
 const SWITCH_VIA = ['command', 'picker', 'sdk', 'auto', 'resume'];
-// An identifier, never prose: this is what keeps a prompt that lands in a name field out.
-const IDENT = /^[A-Za-z0-9._:\/\[\]@-]{1,128}$/;
 
 function pick(raw, keys) {
   const out = {};
@@ -41,7 +39,7 @@ export function toUsageEvent(raw) {
     if (v === undefined) continue;
     if (COUNT_KEYS.includes(k)) {
       if (Number.isFinite(v) && v >= 0) out[k] = Math.round(v);
-    } else if (typeof v === 'string' && IDENT.test(v) && (k !== 'source' || SOURCES.includes(v))) {
+    } else if (isIdentifier(v) && (k !== 'source' || SOURCES.includes(v))) {
       out[k] = v;
     }
   }
@@ -54,7 +52,7 @@ export function toModelSwitchEvent(input) {
   const out = { kind: 'model_switch' };
   for (const k of MODEL_SWITCH_KEYS) {
     const v = raw[k];
-    if (typeof v !== 'string' || !IDENT.test(v)) continue;
+    if (!isIdentifier(v)) continue;
     if (k === 'via' && !SWITCH_VIA.includes(v)) continue;
     out[k] = v;
   }

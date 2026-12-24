@@ -829,12 +829,15 @@ export function metricsFiles(root) {
  */
 let eventContext = { session: '', agentType: '', toolUseId: '', hookEvent: '', tool: '', cwd: '' };
 let lastMetricsRoot = '';
-const CONTEXT_MAX = 120;
-// Ids only (M100 review F4). Anything else is `other`, never its remaining letters (re-review N5).
-const ctxText = (v) => {
-  if (typeof v !== 'string') return '';
-  return /[^\w:.\-]/.test(v) ? 'other' : v.slice(0, CONTEXT_MAX);
-};
+/**
+ * An identifier, never prose: the one rule for every name the metrics log stores (tool, agent, hook,
+ * model, session). A value is kept whole or not at all. Removing characters would keep the letters of
+ * whatever it held (re-review N5) and invent names such as `claude-x-11m` for `claude-x-1[1m]`, in a
+ * log that cannot be corrected (third review B3).
+ */
+const IDENT = /^[A-Za-z0-9._:\/\[\]@-]{1,128}$/;
+export const isIdentifier = (v) => typeof v === 'string' && IDENT.test(v);
+const ctxText = (v) => (typeof v !== 'string' || v === '' ? '' : isIdentifier(v) ? v : 'other');
 
 export function setEventContext(input) {
   if (!isPlainObject(input)) return;
@@ -877,20 +880,10 @@ function joinKeys(root) {
 // M100 review F15: `hook_timing` lines go to their own file, so a busy session's timings never
 // roll gate events out of `events.jsonl`. Both files keep one rolled generation.
 const TIMINGS_FILE = 'timings.jsonl';
-const NAME_FIELDS = ['tool', 'agentType', 'agent', 'hook'];
+const NAME_FIELDS = ['tool', 'agentType', 'agent', 'hook', 'model'];
 const shortHash = (s) => crypto.createHash('sha256').update(String(s)).digest('hex').slice(0, 16);
-/**
- * A tool, agent or hook name as an id: `[A-Za-z0-9_.:-]`, at most 80 characters (review F4). A name
- * with any other character is not an id: it is stored as `other`, because removing the characters
- * would keep the letters of whatever it held (re-review N5).
- */
-export const idText = (v) => {
-  const text = String(v);
-  if (text === '') return 'none';
-  return /[^A-Za-z0-9_.:-]/.test(text) ? 'other' : text.slice(0, 80);
-};
-/** A model id may carry a bracketed suffix (`[1m]`), so its characters are filtered instead. */
-const modelText = (v) => v.replace(/[^A-Za-z0-9_.:-]/g, '').slice(0, 80) || 'none';
+/** A name field as it is stored: an identifier whole, `other` for anything else, `none` when empty. */
+export const idText = (v) => (v === '' ? 'none' : isIdentifier(v) ? v : 'other');
 
 /**
  * Counts and ids only (M100 review F4): a name field is an id or `other`; on a gate event a
@@ -899,7 +892,6 @@ const modelText = (v) => v.replace(/[^A-Za-z0-9_.:-]/g, '').slice(0, 80) || 'non
 function sanitiseEvent(event) {
   const out = { ...event };
   for (const k of NAME_FIELDS) if (typeof out[k] === 'string') out[k] = idText(out[k]);
-  if (typeof out.model === 'string') out.model = modelText(out.model);
   if (typeof out.kind === 'string' && out.kind.startsWith('gate_')) {
     if (typeof out.file === 'string') { out.fileHash = shortHash(out.file); delete out.file; }
     if (typeof out.reason === 'string') { out.reasonLength = out.reason.length; out.reasonHash = shortHash(out.reason); delete out.reason; }

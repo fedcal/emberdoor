@@ -162,7 +162,7 @@ describe('F10: the recovery line never repeats a denied call', () => {
     const root = project();
     const f = transcript(root, [call('t1', 'Bash', { command: 'npm test' }), res('t1', '3 tests failed', true)]);
     const line = run(transcriptCommand, ['diagnose', f], root).out.split('\n').find((l) => l.includes('recovery:'));
-    assert.match(line, /Read the result at line 2 in full/);
+    assert.match(line, /Read the result at line 2 .*running the Bash call again/);
     assert.doesNotMatch(line, /same input/i);
   });
 });
@@ -209,8 +209,8 @@ describe('F14: verification is a runner, not a word', () => {
 
 test('F10 follow-up: a warning on the same call does not make an ordinary failure a refusal', () => {
   const root = project(`${ev({ kind: 'gate_warned', gate: 'read-before-write', tool: 'Edit' })}\n`);
-  const f = transcript(root, [call('t1', 'Edit', { file_path: 'x' }), res('t1', 'old_string not found in file', true)]);
+  const f = transcript(root, [call('t1', 'Edit', { file_path: 'x' }), res('t1', 'String to replace not found in file.', true)]);
   const line = run(transcriptCommand, ['diagnose', f], root).out.split('\n').find((l) => l.includes('recovery:'));
-  assert.match(line, /Read the result at line 2 in full/);
+  assert.match(line, /Read the result at line 2 .*running the Edit call again/);
   assert.doesNotMatch(line, /refused/);
 });

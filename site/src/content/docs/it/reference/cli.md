@@ -409,7 +409,8 @@ foundry transcript slice <file> <from> [<to>]
 foundry transcript diagnose <file> [--excerpts] [--json] [--out <file>]
 ```
 
-Legge una trascrizione locale di Claude Code. Non trasmette nulla.
+Legge una trascrizione locale di Claude Code. Il comando non trasmette nulla; il testo che Claude legge con
+`slice` o `--excerpts` entra però nel suo contesto e arriva al modello.
 
 **`stats` e `diagnose` non stampano testo della trascrizione.** Stampano riferimenti a righe, nomi presi da
 elenchi chiusi e numeri:
@@ -425,22 +426,30 @@ elenchi chiusi e numeri:
 | strumento | uno strumento integrato di Claude Code; `other (MCP)` per lo strumento di un server MCP; `other` per tutto il resto |
 | programma | la prima parola di ogni parte di un comando di shell, quando è in un elenco chiuso; altrimenti `other`. Mai un argomento |
 | classe di errore | una voce di un elenco chiuso, scelta per parole chiave. È un indizio, non un giudizio |
-| codice di uscita, dimensioni, secondi, token, conteggi | numeri |
+| codice di uscita, dimensioni, secondi, token, conteggi, compattazioni | numeri |
 | regola di guardia | l'id di un gate integrato |
+
+Quando una chiamata risulta rifiutata o interrotta, o il suo errore non rientra in nessuna classe nota, il passo di
+recupero non propone mai di ripeterla. **Non verificato:** le formule di un rifiuto vengono dalla documentazione
+pubblica, da una segnalazione di bug e, in alcuni casi, solo dalla conoscenza del prodotto. Non sono state
+confrontate con sessioni registrate; la skill `diagnose-session` indica l'origine di ciascuna. Quanto una sessione si
+sia avvicinata al limite del contesto è elencato tra le cose non misurate, perché la trascrizione non dice quanto
+è grande la finestra.
 
 **`slice` e `diagnose --excerpts` stampano testo.** Il testo passa da un redattore che oscura le credenziali, ma
 **oscurato non vuol dire sicuro**: il redattore trova le forme che conosce.
 
 | Credenziali inventate | Ancora stampate con `--excerpts` |
 |---|---|
-| Mai usate per provare o correggere il redattore | 7 su 52 |
+| Mai usate per provarlo o correggerlo, scelte dal suo autore | 7 su 52 |
+| Mai usate per provarlo o correggerlo, scelte da un revisore indipendente | 10 su 24 |
 | Usate per costruirlo: i casi di un revisore | 1 su 136 |
 
-I due comandi iniziano con un avviso, e `--json` lo riporta in `metrics.excerpts`. Leggi l'output prima di
+I due comandi iniziano con un avviso, e `--json` lo riporta in `summary` e in `metrics.excerpts`, prima dei risultati. Leggi l'output prima di
 condividerlo. Può ancora comparire un valore senza un nome accanto, una parola comune dopo «the password is»
 o un nome in un'altra lingua.
 
-`--out` scrive un file solo quando `diagnose.export` è `true` nella configurazione, e non ne sostituisce mai uno.
+`--out` scrive un file solo quando `diagnose.export` è `true` nella configurazione, e non ne sostituisce mai uno. Il file è leggibile solo dal proprietario (su Windows non è garantito).
 
 | Uscita | Significato |
 |---|---|

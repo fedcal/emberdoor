@@ -191,7 +191,7 @@ describe('the default output is still useful: facts computed from the text', () 
       'rate-limit': 'HTTP 429 Too Many Requests', 'version-control-conflict': ' ! [rejected] main -> main (non-fast-forward)', 'command-not-found': 'zsh: command not found: foo',
       'out-of-resources': 'ENOSPC: no space left on device', 'module-not-found': "Error: Cannot find module 'x'", 'syntax-or-type-error': 'a.ts(1,2): error TS2322: no', 'test-failure': 'Tests: 2 failed, 5 passed',
       'file-not-found': 'cat: x: No such file or directory', 'file-permission': 'bash: ./x.sh: Permission denied', refused: 'Permission for this action has been denied.',
-      'invalid-input': 'InputValidationError: file_path is missing', 'nonzero-exit': 'Exit code 3', unclassified: 'boom',
+      'context-limit': 'Prompt is too long', 'invalid-input': 'InputValidationError: file_path is missing', 'nonzero-exit': 'Exit code 3', unclassified: 'boom',
     };
     assert.deepEqual(Object.keys(EXAMPLES).sort(), [...ERROR_CLASSES].sort());
     for (const [cls, text] of Object.entries(EXAMPLES)) assert.equal(errorClass(text), cls, text);

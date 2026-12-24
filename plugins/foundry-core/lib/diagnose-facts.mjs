@@ -28,37 +28,118 @@ export function toolLabel(name) {
   return name.startsWith('mcp__') ? 'other (MCP)' : 'other';
 }
 
-/* ----------------------------------------------------------------- commands */
+/* ----------------------------------------------------------------- patterns */
 
-// M100 review F14: a verification is a RUNNER at the start of a command segment, not a command that
-// contains the word "test" (`ls test/` ran nothing). Env assignments and wrappers are skipped first.
-const SEGMENT_SPLIT = /&&|\|\||[;|\n]/;
-// Wrappers that run the command after them (re-review N8): `uv run`, `bundle exec`, `timeout 60`,
-// `docker compose run app`.
-const SEGMENT_PREFIX = new RegExp(`^(?:(?:${[
-  String.raw`[A-Za-z_][A-Za-z0-9_]*=\S*`, 'sudo', 'time', 'env', 'nice', 'command', 'exec', 'xvfb-run',
-  String.raw`(?:uv|poetry|pipenv|pdm|rye|hatch)\s+run`, String.raw`bundle\s+exec`,
-  String.raw`timeout(?:\s+-[ks]\s+\S+|\s+--?[\w-]+(?:=\S+)?)*\s+[0-9.]+[smhd]?`,
-  String.raw`docker[ -]compose\s+(?:run|exec)(?:\s+--?[\w-]+(?:=\S+)?)*\s+[\w.-]+`,
-].join('|')})\\s+)*`);
 // Flags a package manager takes before the script name.
 const PM_FLAGS = String.raw`(?:\s+(?:(?:--prefix|--workspace|--filter|--dir|--cwd|-C|-F|-w)(?:=|\s+)\S+|-r|--recursive|--silent|-s))*`;
-const ASKS_FOR_HELP = /\s--(?:help|version)(?:\s|$)/;
-const RUNNER = new RegExp([
-  String.raw`(?:npm|pnpm|yarn|bun)${PM_FLAGS}\s+(?:run\s+|run-script\s+)?(?:test|t|lint|check|build|verify|typecheck|type-check|e2e|ci|validate)(?![\w-])`,
-  String.raw`(?:npx|bunx|pnpm\s+exec|pnpm\s+dlx|yarn\s+dlx)\s+(?:jest|vitest|mocha|playwright|eslint|tsc|prettier\s+--check|biome|stylelint|ava|tap)\b`,
-  String.raw`(?:jest|vitest|mocha|playwright\s+test|eslint|tsc|pytest|tox|nox|ruff|mypy|flake8|pylint|rspec|phpunit|golangci-lint|clippy-driver|shellcheck|hadolint|ctest)\b`,
-  String.raw`node\s+--test\b`, String.raw`node\s+\S*(?:validate|verify|check|lint|test)[\w-]*\.m?[jt]s\b`,
-  String.raw`python[0-9.]*\s+-m\s+(?:pytest|unittest|mypy|ruff|tox)\b`,
-  String.raw`(?:go\s+(?:test|vet|build)|cargo\s+(?:test|clippy|check|build|nextest)|dotnet\s+(?:test|build)|swift\s+(?:test|build)|deno\s+(?:test|check|lint)|bun\s+test|ng\s+(?:test|lint|build))\b`,
-  String.raw`(?:mvn|\.\/mvnw|gradle|\.\/gradlew)\b[^\n]{0,120}?\b(?:test|verify|check|build|package|install)\b`,
-  String.raw`rake\s+(?:test|spec|lint|check)\b`,
-  String.raw`make\s+(?:-\S+\s+)*(?:test|tests|check|lint|build|verify|ci)\b`,
-].map((r) => `^(?:${r})`).join('|'), 'i');
+
+/**
+ * Every pattern this module applies to a transcript. They are in one table because the transcript is
+ * untrusted: test/diagnose-review3.test.mjs runs each of them on hostile text with a time budget, and
+ * fails when a pattern is written anywhere else in the file. A pattern that repeats must read any
+ * character in one way only (third review B1: `-k` read as two kinds of flag made a 281-byte
+ * transcript run for minutes).
+ */
+export const PATTERNS = Object.freeze({
+  // Commands. M100 review F14: a verification is a RUNNER at the start of a command segment, not a
+  // command that contains the word "test" (`ls test/` ran nothing).
+  segment: /&&|\|\||[;|\n]/,
+  space: /\s+/,
+  assignment: /^[A-Za-z_][A-Za-z0-9_]*=/,
+  duration: /^[0-9.]{1,16}[smhd]?$/,
+  service: /^[\w.-]{1,128}$/,
+  asksForHelp: /\s--(?:help|version)(?:\s|$)/,
+  checkScript: /(?:validate|verify|check|lint|test)[\w-]{0,64}\.m?[jt]s$/i,
+  runner: new RegExp([
+    String.raw`(?:npm|pnpm|yarn|bun)${PM_FLAGS}\s+(?:run\s+|run-script\s+)?(?:test|t|lint|check|build|verify|typecheck|type-check|e2e|ci|validate)(?![\w-])`,
+    String.raw`(?:npx|bunx|pnpm\s+exec|pnpm\s+dlx|yarn\s+dlx)\s+(?:jest|vitest|mocha|playwright|eslint|tsc|prettier\s+--check|biome|stylelint|ava|tap)\b`,
+    String.raw`(?:jest|vitest|mocha|playwright\s+test|eslint|tsc|pytest|tox|nox|ruff|mypy|flake8|pylint|rspec|phpunit|golangci-lint|clippy-driver|shellcheck|hadolint|ctest)\b`,
+    String.raw`node\s+--test\b`,
+    String.raw`python[0-9.]{0,8}\s+-m\s+(?:pytest|unittest|mypy|ruff|tox)\b`,
+    String.raw`(?:go\s+(?:test|vet|build)|cargo\s+(?:test|clippy|check|build|nextest)|dotnet\s+(?:test|build)|swift\s+(?:test|build)|deno\s+(?:test|check|lint)|bun\s+test|ng\s+(?:test|lint|build))\b`,
+    String.raw`(?:mvn|\.\/mvnw|gradle|\.\/gradlew)\b[^\n]{0,120}?\b(?:test|verify|check|build|package|install)\b`,
+    String.raw`rake\s+(?:test|spec|lint|check)\b`,
+    String.raw`make\s+(?:-\S+\s+)*(?:test|tests|check|lint|build|verify|ci)\b`,
+  ].map((r) => `^(?:${r})`).join('|'), 'i'),
+  // Results.
+  exitCode: /^\s{0,8}(?:Error: )?Exit code ([0-9]{1,3})(?![0-9])/i,
+  foundryGate: /\bfoundry gate\b/i,
+  denial: /\b(?:denied|blocked|not allowed|disallowed|refused|rejected)\b/i,
+  // Words of a refusal that name something else: `bash: ./x.sh: Permission denied` is the operating
+  // system refusing a file, `Connection refused` a server, `[rejected]` git, `(publickey)` SSH.
+  fileError: /^(?!error:)[^\n:]{1,64}:[^\n]{1,512}: permission denied[ \t]{0,8}$|^zsh: permission denied: /gim,
+  otherRefusal: /\bconnection refused\b|\[(?:remote )?rejected\]|\bpermission denied \([^)\n]{1,80}\)|\b(?:EACCES|EPERM)\b[:,]? ?(?:permission denied|operation not permitted)?/gi,
+  // What Claude Code says when a call did not run. Where each wording comes from: SKILL.md.
+  harnessRefusal: /\bpermission to use\b|\bhook error:|\b(?:haven['\u2019]t|have not) granted it yet\b|\brequires approval\b|\bwas not reviewed and did not run\b|\bauto mode\b/i,
+  'user-rejected': /\bdoes(?:n['\u2019]t| not) want to proceed\b|\btool use was rejected\b/i,
+  interrupted: /\brequest interrupted\b/i,
+  'context-limit': /\bprompt is too long\b|\bexceeded (?:the )?context window\b/i,
+  'not-read-yet': /\bfile has not been read yet\b/i,
+  'edit-mismatch': /\bstring to replace not found\b|\bfile has been (?:modified|unexpectedly modified)\b/i,
+  authentication: /\bpermission denied \((?:publickey|password|keyboard)|\bauthentication failed\b|\binvalid credentials\b|\b401 unauthorized\b|\bcould not read username\b/i,
+  network: /\bconnection (?:refused|reset|closed)\b|\b(?:ECONNREFUSED|ECONNRESET|ENOTFOUND|EAI_AGAIN)\b|\bcould not resolve host\b|\bnetwork is unreachable\b/i,
+  'rate-limit': /\btoo many requests\b|\brate limit(?:ed)?\b/i,
+  'version-control-conflict': /! \[(?:remote )?rejected\]|\bnon-fast-forward\b|\bCONFLICT \(/,
+  timeout: /\btimed out\b|\bETIMEDOUT\b/i,
+  'command-not-found': /\bcommand not found\b|\bis not recognized as (?:an internal|the name)\b/i,
+  'out-of-resources': /\b(?:ENOSPC|ENOMEM|EMFILE)\b|\bno space left\b|\bout of memory\b/i,
+  'module-not-found': /\bcannot find module\b|\bERR_MODULE_NOT_FOUND\b|\bModuleNotFoundError\b|\bno module named\b/i,
+  'syntax-or-type-error': /\bSyntaxError\b|\bTypeError\b|\berror TS[0-9]{1,6}\b|\bparse error\b/i,
+  'test-failure': /(?<![0-9])[1-9][0-9]{0,6} (?:tests? )?(?:failed|failing|failures?)\b|\bfail [1-9]|^FAIL\b|\bAssertionError\b/im,
+  'file-not-found': /\bENOENT\b|\bno such file or directory\b|\bfile does not exist\b/i,
+  'file-permission': /\b(?:EACCES|EPERM)\b|\bpermission denied\b|\boperation not permitted\b/i,
+  'invalid-input': /\bInputValidationError\b|\b(?:unknown|invalid|unrecognized) (?:option|argument|flag)\b/i,
+  timestamp: /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,3})?Z$/,
+});
+// end of PATTERNS
+
+/* ----------------------------------------------------------------- commands */
+
+const PASS_THROUGH = new Set(['sudo', 'time', 'env', 'nice', 'command', 'exec', 'xvfb-run']);
+const RUN_WRAPPERS = new Set(['uv', 'poetry', 'pipenv', 'pdm', 'rye', 'hatch']);
+const TIMEOUT_VALUE_FLAGS = new Set(['-k', '-s']);
+const RUNNER_CHARS = 512;
+
+/** The index after a run of flags from `i`; a flag in `withValue` also takes the next word. */
+function skipFlags(words, i, withValue = new Set()) {
+  let k = i;
+  while (words[k]?.startsWith('-')) k += withValue.has(words[k]) ? 2 : 1;
+  return k;
+}
+
+/** The index after the wrapper that starts at `i` and runs the command behind it, or `i`. */
+function afterWrapper(words, i) {
+  const [word, next] = [words[i], words[i + 1]];
+  if (PASS_THROUGH.has(word) || PATTERNS.assignment.test(word)) return i + 1;
+  if ((RUN_WRAPPERS.has(word) && next === 'run') || (word === 'bundle' && next === 'exec')) return i + 2;
+  if (word === 'timeout') {
+    const k = skipFlags(words, i + 1, TIMEOUT_VALUE_FLAGS);
+    return PATTERNS.duration.test(words[k] ?? '') ? k + 1 : i;
+  }
+  const verb = word === 'docker-compose' ? i + 1 : word === 'docker' && next === 'compose' ? i + 2 : -1;
+  if (verb !== -1 && (words[verb] === 'run' || words[verb] === 'exec')) {
+    const k = skipFlags(words, verb + 1);
+    return PATTERNS.service.test(words[k] ?? '') ? k + 1 : i;
+  }
+  return i;
+}
+
+/** The words of a command segment without the assignments and wrappers in front. One pass. */
+function commandWords(segment) {
+  const words = segment.trim().split(PATTERNS.space);
+  let i = 0;
+  for (let next = afterWrapper(words, 0); next !== i && next < words.length; next = afterWrapper(words, i)) i = next;
+  return words.slice(i);
+}
 
 /** True when some segment of `command` starts with a test, build, lint or check runner. */
 export function isVerificationCommand(command) {
-  return String(command).split(SEGMENT_SPLIT).some((seg) => !ASKS_FOR_HELP.test(seg) && RUNNER.test(seg.trim().replace(SEGMENT_PREFIX, '')));
+  return String(command).split(PATTERNS.segment).some((seg) => {
+    if (PATTERNS.asksForHelp.test(seg)) return false;
+    const words = commandWords(seg);
+    if (words[0] === 'node' && PATTERNS.checkScript.test((words[1] ?? '').slice(-RUNNER_CHARS))) return true;
+    return PATTERNS.runner.test(words.join(' ').slice(0, RUNNER_CHARS));
+  });
 }
 
 const KNOWN_PROGRAMS = new Set([
@@ -77,10 +158,9 @@ export function programsOf(command) {
   const heredoc = text.indexOf('<<');
   const end = heredoc === -1 ? -1 : text.indexOf('\n', heredoc);
   const found = [];
-  for (const seg of (end === -1 ? text : text.slice(0, end)).split(SEGMENT_SPLIT)) {
-    const rest = seg.trim().replace(SEGMENT_PREFIX, '');
-    if (!rest || rest.startsWith('#')) continue;
-    const word = /^\S{1,32}(?=\s|$)/.exec(rest)?.[0] ?? '';
+  for (const seg of (end === -1 ? text : text.slice(0, end)).split(PATTERNS.segment)) {
+    const [word] = commandWords(seg);
+    if (!word || word.startsWith('#')) continue;
     const label = KNOWN_PROGRAMS.has(word) ? word : 'other';
     if (!found.includes(label)) found.push(label);
     if (found.length === PROGRAMS_MAX) break;
@@ -90,69 +170,64 @@ export function programsOf(command) {
 
 /* ------------------------------------------------------------------ results */
 
-const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-const GATE_PATTERNS = BUILT_IN_GATES.map((g) => [g, new RegExp(`(?:^|[^A-Za-z0-9:-])${escapeRe(g)}(?![A-Za-z0-9-])`)]);
-
-/** The built-in guard rule a result names, or null. */
+/** The built-in guard rule a result names, or null. Plain search: a gate id is a fixed string. */
 export function ruleIdIn(text) {
   const t = String(text);
-  return GATE_PATTERNS.find(([, re]) => re.test(t))?.[0] ?? null;
+  return BUILT_IN_GATES.find((id) => {
+    for (let at = t.indexOf(id); at !== -1; at = t.indexOf(id, at + 1)) {
+      if (!isIdChar(t[at - 1], ':') && !isIdChar(t[at + id.length])) return true;
+    }
+    return false;
+  }) ?? null;
 }
+const ID_CHARS = new Set('ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-');
+const isIdChar = (c, also) => c !== undefined && (ID_CHARS.has(c) || c === also);
 
 /** The exit code Claude Code writes at the start of a failed command's result, or null. */
 export function exitCodeOf(text) {
-  const m = /^\s{0,8}(?:Error: )?Exit code ([0-9]{1,3})(?![0-9])/i.exec(String(text).slice(0, 64));
+  const m = PATTERNS.exitCode.exec(String(text).slice(0, 64));
   return m && Number(m[1]) <= 255 ? Number(m[1]) : null;
 }
 
-// M100 review F10: result text that says the call was refused, not that it ran and failed.
-const DENIAL_TEXT = /\b(?:denied|blocked|not allowed|disallowed|refused|rejected)\b/i;
-// `bash: ./x.sh: Permission denied` is the operating system refusing a file, not a person or a gate.
-const FILE_ERROR = /^(?!error:)[^\n:]{1,64}:[^\n]{1,512}: permission denied[ \t]*$|^zsh: permission denied: /gim;
+/** The classes that mean the call was refused or stopped: repeating it is the wrong advice. */
+export const REFUSAL_CLASSES = Object.freeze(['user-rejected', 'interrupted', 'blocked-by-guard', 'refused']);
+// What went wrong in a call that ran, or that failed on its own. First match wins.
+const CAUSES = Object.freeze(['context-limit', 'not-read-yet', 'edit-mismatch', 'authentication', 'network', 'rate-limit', 'version-control-conflict', 'timeout', 'command-not-found',
+  'out-of-resources', 'module-not-found', 'syntax-or-type-error', 'test-failure', 'file-not-found', 'file-permission', 'invalid-input']);
+export const ERROR_CLASSES = Object.freeze([...REFUSAL_CLASSES, ...CAUSES, 'nonzero-exit', 'unclassified']);
+
+// Only the phrase goes: `Blocked by policy: EACCES: permission denied` is still a refusal.
+const withoutPhrase = (m) => m.toLowerCase().replace('permission denied', '');
 
 /**
- * In order: the first test that matches names the class. What Claude Code or a gate says about the
- * call itself comes first, then causes with a wording of their own, then a refusal in general, so a
- * refused connection is not read as a refused call. A keyword match, not a judgement.
+ * The refusal class of a result, or null. Asked before any cause, because a refusal often quotes the
+ * command or the reason, and their words name other classes (third review B2). A result that starts
+ * with `Exit code N` ran, so its words are the program's, unless a Foundry gate or the user stopped it.
  */
-const CLASS_TESTS = [
-  ['user-rejected', /does(?:n['\u2019]t| not) want to proceed|tool use was rejected/i],
-  ['blocked-by-guard', { test: (t) => ruleIdIn(t) !== null && DENIAL_TEXT.test(t) }],
-  ['interrupted', /\brequest interrupted\b/i],
-  ['not-read-yet', /\bfile has not been read yet\b/i],
-  ['edit-mismatch', /\bstring to replace not found\b|\bfile has been (?:modified|unexpectedly modified)\b/i],
-  ['authentication', /permission denied \((?:publickey|password|keyboard)|\bauthentication failed\b|\binvalid credentials\b|\b401 unauthorized\b|\bcould not read username\b/i],
-  ['network', /\bconnection (?:refused|reset|closed)\b|\b(?:ECONNREFUSED|ECONNRESET|ENOTFOUND|EAI_AGAIN)\b|\bcould not resolve host\b|\bnetwork is unreachable\b/i],
-  ['rate-limit', /\btoo many requests\b|\brate limit(?:ed)?\b/i],
-  ['version-control-conflict', /! \[(?:remote )?rejected\]|\bnon-fast-forward\b|\bCONFLICT \(/],
-  ['timeout', /\btimed out\b|\bETIMEDOUT\b/i],
-  ['refused', { test: (t) => DENIAL_TEXT.test(t.replace(FILE_ERROR, '').replace(/\b(?:EACCES|EPERM)\b[^\n]{0,256}/g, '')) }],
-  ['command-not-found', /\bcommand not found\b|\bis not recognized as (?:an internal|the name)\b/i],
-  ['out-of-resources', /\b(?:ENOSPC|ENOMEM|EMFILE)\b|\bno space left\b|\bout of memory\b/i],
-  ['module-not-found', /\bcannot find module\b|\bERR_MODULE_NOT_FOUND\b|\bModuleNotFoundError\b|\bno module named\b/i],
-  ['syntax-or-type-error', /\bSyntaxError\b|\bTypeError\b|\berror TS[0-9]{1,6}\b|\bparse error\b/i],
-  ['test-failure', /(?<![0-9])[1-9][0-9]{0,6} (?:tests? )?(?:failed|failing|failures?)\b|\bfail [1-9]|^FAIL\b|\bAssertionError\b/im],
-  ['file-not-found', /\bENOENT\b|\bno such file or directory\b|\bfile does not exist\b/i],
-  ['file-permission', /\b(?:EACCES|EPERM)\b|\bpermission denied\b|\boperation not permitted\b/i],
-  ['invalid-input', /\bInputValidationError\b|\b(?:unknown|invalid|unrecognized) (?:option|argument|flag)\b/i],
-  ['nonzero-exit', { test: (t) => (exitCodeOf(t) ?? 0) > 0 }],
-];
-export const ERROR_CLASSES = Object.freeze([...CLASS_TESTS.map(([c]) => c), 'unclassified']);
-/** The classes that mean the call was refused rather than run: repeating it is the wrong advice. */
-export const REFUSAL_CLASSES = Object.freeze(['user-rejected', 'blocked-by-guard', 'refused']);
+function refusalClass(t, ran) {
+  if (PATTERNS['user-rejected'].test(t)) return 'user-rejected';
+  if (PATTERNS.interrupted.test(t)) return 'interrupted';
+  const denied = PATTERNS.denial.test(t);
+  if (denied && ruleIdIn(t) !== null && (!ran || PATTERNS.foundryGate.test(t))) return 'blocked-by-guard';
+  if (ran) return null;
+  if (PATTERNS.harnessRefusal.test(t)) return 'refused';
+  const rest = t.replace(PATTERNS.fileError, withoutPhrase).replace(PATTERNS.otherRefusal, '');
+  return denied && PATTERNS.denial.test(rest) ? 'refused' : null;
+}
 
+/** One word of ERROR_CLASSES for a failing result. A keyword match, not a judgement. */
 export function errorClass(text) {
   const t = String(text);
-  return CLASS_TESTS.find(([, re]) => re.test(t))?.[0] ?? 'unclassified';
+  const code = exitCodeOf(t);
+  return refusalClass(t, code !== null) ?? CAUSES.find((c) => PATTERNS[c].test(t)) ?? (code ? 'nonzero-exit' : 'unclassified');
 }
 
 /* --------------------------------------------------------------------- time */
 
-const TIMESTAMP = /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,3})?Z$/;
 const DAY_MS = 86_400_000;
 
 /** A timestamp in the one form Claude Code writes that is also a real date. */
-export const isTimestamp = (v) => typeof v === 'string' && TIMESTAMP.test(v) && Number.isFinite(Date.parse(v));
+export const isTimestamp = (v) => typeof v === 'string' && PATTERNS.timestamp.test(v) && Number.isFinite(Date.parse(v));
 
 /** Milliseconds from `from` to `to`, or null without two real timestamps in order within a week. */
 export function elapsedMs(from, to) {

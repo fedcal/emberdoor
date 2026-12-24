@@ -100,6 +100,17 @@ describe('read-before-write: exit criteria (ROADMAP M08)', () => {
     assert.doesNotMatch(log, /"kind":"gate_escalated","gate":"read-before-write"/);
   });
 
+  test('F8: an Edit that can touch text it does not name still asks: replace_all, or an empty old_string', () => {
+    const edit = (input) => {
+      const root = initRoot();
+      return decision(runHook('guard-write.mjs', { hook_event_name: 'PreToolUse', session_id: SESSION, tool_name: 'Edit', tool_input: { file_path: existing(root, 'src/a.ts'), new_string: 'y', ...input } }, root));
+    };
+    assert.equal(edit({ old_string: 'e', replace_all: true }), 'ask');
+    assert.equal(edit({ old_string: '' }), 'ask');
+    assert.equal(edit({}), 'ask');
+    assert.equal(edit({ old_string: 'const a = 1', replace_all: false }), undefined);
+  });
+
   test('M100 replay of the two definite misses: Read then Edit across roots, Write then Edit across roots', () => {
     const main = initRoot();
     const sibling = initRoot();

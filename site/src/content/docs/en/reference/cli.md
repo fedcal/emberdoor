@@ -415,7 +415,8 @@ foundry transcript slice <file> <from> [<to>]
 foundry transcript diagnose <file> [--excerpts] [--json] [--out <file>]
 ```
 
-Reads one local Claude Code transcript. Nothing is transmitted.
+Reads one local Claude Code transcript. The command transmits nothing; text that Claude reads with `slice` or
+`--excerpts` enters its context and goes to the model.
 
 **`stats` and `diagnose` print no text of the transcript.** They print line references, names from
 closed lists, and numbers:
@@ -431,22 +432,29 @@ closed lists, and numbers:
 | tool | a built-in Claude Code tool; `other (MCP)` for a tool of an MCP server; `other` for anything else |
 | program | the first word of each part of a shell command, when it is in a closed list; otherwise `other`. Never an argument |
 | error class | one of a closed list, chosen by keywords. A hint, not a judgement |
-| exit code, sizes, seconds, tokens, counts | numbers |
+| exit code, sizes, seconds, tokens, counts, compactions | numbers |
 | guard rule | a built-in gate id |
+
+When a call reads as refused or interrupted, or its failure matches no known class, the recovery step never
+proposes to run it again. **Not verified:** the wordings of a refusal come from the public documentation, a bug
+report and, for some, only from knowledge of the product. They were not checked against captured sessions; the
+`diagnose-session` skill lists which is which. How close a session came to the context window is listed as not
+measured, because a transcript does not say how large the window is.
 
 **`slice` and `diagnose --excerpts` print text.** It is redacted, and **redacted does not mean safe**: a
 redactor finds the shapes it knows.
 
 | Made-up credentials | Still printed with `--excerpts` |
 |---|---|
-| Never used to test or tune the redactor | 7 of 52 |
+| Never used to test or tune it, chosen by its author | 7 of 52 |
+| Never used to test or tune it, chosen by an independent reviewer | 10 of 24 |
 | Used to build it: a reviewer's cases | 1 of 136 |
 
-Both commands start with a warning, and `--json` carries it in `metrics.excerpts`. Read the output before
+Both commands start with a warning, and `--json` carries it in `summary` and `metrics.excerpts`, before the findings. Read the output before
 you share it. What still prints includes a value with no name beside it, a plain word after "the password
 is", and a name in another language.
 
-`--out` writes a file only when `diagnose.export` is `true` in the configuration, and never replaces one.
+`--out` writes a file only when `diagnose.export` is `true` in the configuration, and never replaces one. The file is readable by its owner only (not enforced on Windows).
 
 | Exit | Meaning |
 |---|---|

@@ -117,8 +117,11 @@ if (cfg.readBeforeWrite !== false && sessionDirName(input.session_id)) {
   if (exists && !isKnownAnywhere(stateRoot, input.session_id, target) && !policyOverride(policy, 'read-before-write')) {
     // M100: an Edit replaces only an exact `old_string` the agent supplied, so content it never
     // saw cannot be overwritten by it; the question is worth asking only for a whole-file Write.
-    // An Edit is a warning in the model's context, recorded as `gate_warned`, never an `ask`.
-    if (tool === 'Edit') {
+    // Such an Edit is a warning in the model's context, recorded as `gate_warned`, never an `ask`.
+    // `replace_all` also changes places the agent did not see, and an empty `old_string` names no
+    // text at all, so those two are asked about like a Write (third review F8).
+    const namesItsText = (e) => typeof e?.old_string === 'string' && e.old_string !== '' && (e.replace_all === undefined || e.replace_all === false);
+    if (tool === 'Edit' && (editEntries ?? [ti]).every(namesItsText)) {
       recordMetric(root, { kind: 'gate_warned', gate: 'read-before-write', file: rel });
       addContext('PreToolUse', `Foundry gate \`read-before-write\`: \`${rel}\` was not read in this session. This Edit replaces only the exact text it names, so it proceeds; read the file first if you are unsure of its content.`);
     }

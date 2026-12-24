@@ -2,7 +2,7 @@
  * M100 review F4, F7 and F15: what the metrics log may hold, what it may be, and what may evict it.
  *
  *  - F4: gate events hold counts and ids only. A path becomes a hash, a tool or agent name keeps
- *    `[A-Za-z0-9_.:-]` (80 at most) or becomes `other` (re-review N5), an override reason is stored as its length and hash.
+ *    its identifier form (IDENT, 128 at most) or becomes `other` (re-review N5, B3), an override reason is stored as its length and hash.
  *  - F7: a FIFO or a link in place of `events.jsonl` is never written through and never blocks a
  *    hook; telemetry is skipped (POSIX only).
  *  - F15: `hook_timing` goes to its own file, so timing lines never evict gate events.
@@ -16,6 +16,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 import { recordMetric } from '../lib/foundry.mjs';
+import { toUsageEvent } from '../lib/usage.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const GUARD_BASH = path.join(HERE, '..', 'hooks', 'guard-bash.mjs');
@@ -83,6 +84,25 @@ describe('review F4: gate events hold counts and ids only', () => {
     assert.ok(events.some((e) => e.kind === 'gate_blocked' && e.agentType === 'other'));
     assert.ok(events.some((e) => e.kind === 'gate_decision' && e.tool === 'other'));
     assert.ok(!JSON.stringify([events, lines(metric(root, 'timings.jsonl'))]).includes('CANARY'));
+  });
+
+  test('B3: a name that is an identifier is stored whole, model and agent included; the rest is `other`', () => {
+    const root = project();
+    const KEEP = ['claude-x-1[1m]', 'vendor/model@2026', 'team/reviewer', 'us.vendor.model-v1:0'];
+    for (const v of KEEP) recordMetric(root, toUsageEvent({ model: v, agent: v, skill: v, input: 1 }));
+    recordMetric(root, { kind: 'model_switch', from: KEEP[0], to: KEEP[1] });
+    recordMetric(root, { kind: 'usage', model: 'CANARY free text', agent: 'CANARY text', input: 1 });
+    const all = lines(metric(root, 'events.jsonl'));
+    assert.deepEqual(all.slice(0, 4).map((e) => [e.model, e.agent, e.skill]), KEEP.map((v) => [v, v, v]));
+    assert.deepEqual([all[4].from, all[4].to], KEEP.slice(0, 2));
+    assert.deepEqual([all[5].model, all[5].agent], ['other', 'other']);
+  });
+
+  test('B3: a name too long to be an identifier is `other`, never a cut one', () => {
+    const root = project();
+    recordMetric(root, { kind: 'gate_blocked', gate: 'db-drop', tool: 'a'.repeat(128) });
+    recordMetric(root, { kind: 'gate_blocked', gate: 'db-drop', tool: 'a'.repeat(129) });
+    assert.deepEqual(lines(metric(root, 'events.jsonl')).map((e) => e.tool), ['a'.repeat(128), 'other']);
   });
 
   test('twin: a plain tool name and an id are kept as they are', () => {
