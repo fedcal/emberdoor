@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // check-assets.mjs [project folder] [--credits <file.md>] [--on YYYY-MM-DD] [--json]
 // 0: every asset is accounted for and every res:// path exists. 1: defects. 2: could not measure.
+// A permission that has ended today stays ended for an --on in the past; one that ends before --on is found too.
 // Reads files only. --credits writes the credits page, and only when the answer is 0.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -64,8 +65,12 @@ function writeCredits(report, target, assets) {
   note(report, `credits written to ${target}`);
 }
 
+const realDay = () => new Date().toISOString().slice(0, 10);
+
 export function check(root, { on }) {
   const report = createReport();
+  const now = realDay();
+  if (on !== now) note(report, `this answer is about ${on}, not about today`);
   const settings = readSettings(report, root);
   if (!settings) return { report, assets: [] };
   const { files, links } = listFiles(root, settings.exclude.map((e) => e.path));
@@ -84,7 +89,7 @@ export function check(root, { on }) {
   const refused = refusedList(report, settings.refusedLicences);
   // With an unreadable list of declarations, "nobody recorded it" would be a guess.
   const readable = !rights.error && !errors.length;
-  const assets = readable ? found.map((a) => judgeAsset(report, a, { root, tomls, rows: rights.rows, refused, today: on })) : [];
+  const assets = readable ? found.map((a) => judgeAsset(report, a, { root, tomls, rows: rights.rows, refused, today: on > now ? on : now })) : [];
   if (readable) rowCase(report, rights.rows, files);
   checkReferences(report, root, files, settings.builtPaths);
   if (!found.length) unmeasured(report, root, 'no asset was found: there is nothing to account for');
@@ -95,7 +100,7 @@ export function check(root, { on }) {
 export function main(argv) {
   const args = parseArgs(argv, { values: ['credits', 'on'], flags: ['json'] });
   const root = path.resolve(args._[0] ?? '.');
-  const on = args.on ?? new Date().toISOString().slice(0, 10);
+  const on = args.on ?? realDay();
   const bad = args.unknown.length || !/^\d{4}-\d{2}-\d{2}$/.test(on);
   const { report, assets } = bad ? { report: createReport(), assets: [] } : check(root, { on });
   if (bad) unmeasured(report, 'arguments', args.unknown.length ? `unknown option ${args.unknown.join(' ')}` : '--on takes YYYY-MM-DD');

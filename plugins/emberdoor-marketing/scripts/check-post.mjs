@@ -14,7 +14,7 @@ import { checkClaimRows, checkClaims } from '../lib/claims.mjs';
 import { checkMadeWith, checkPaid, NOTICE } from '../lib/disclosure.mjs';
 import { isVideo, readMedia } from '../lib/media.mjs';
 import { context } from '../lib/publication.mjs';
-import { createReport, defect, exitCode, inside, note, parseArgs, print, program, readJson, unmeasured } from '../lib/report.mjs';
+import { createReport, defect, exitCode, inside, note, parseArgs, print, program, readJson, today, unmeasured } from '../lib/report.mjs';
 import { checkRights, loadRights } from '../lib/rights.mjs';
 import { COUNTERS, normalise } from '../lib/text.mjs';
 import { startedDirectly } from '../lib/entry.mjs';
@@ -124,14 +124,15 @@ function fingerprint(dir, pack, texts, media, rights) {
 }
 
 function checkApproval(ctx, approval, print_) {
-  const { report, config, on } = ctx;
-  const how = `read the package, then write "approval": { "by": "<your name>", "on": "${on}", "fingerprint": "${print_}" }`;
+  const { report, config } = ctx;
+  const now = today(); // an approval is judged on the real day, whatever --on says
+  const how = `read the package, then write "approval": { "by": "<your name>", "on": "${now}", "fingerprint": "${print_}" }`;
   if (!approval?.by || !approval.fingerprint) return defect(report, 'approval', `nobody has approved this package: ${how}`);
   if (approval.fingerprint !== print_) return defect(report, 'approval', `the package changed after it was approved: ${how}`);
   if (Array.isArray(config.approvers) && config.approvers.length && !config.approvers.includes(approval.by)) {
     defect(report, 'approval', `"${approval.by}" is not in marketing.approvers`);
   }
-  if (!approval.on || approval.on > on) defect(report, 'approval', 'approval.on is missing or in the future');
+  if (!approval.on || approval.on > now) defect(report, 'approval', 'approval.on is missing or in the future');
   return note(report, 'a name in a file does not prove who approved');
 }
 

@@ -5,7 +5,8 @@
 //
 // With no path: every file git knows in the project; what git ignores is left out and named. A path is
 // taken from the project's folder and read whole. --all also lists who cites every other edition.
-// Without --on the day is today in UTC. --allow images accepts that images are not read; they are still named,
+// Without --on the day is today in UTC. --on chooses the day the editions are judged on, and the last line says
+// when it is another day than today; an exception is always judged on the real day. --allow images accepts that images are not read; they are still named,
 // and a finding stays a finding.
 // Whatever stands beside it, a withdrawn edition that is cited is a finding. Only a person excuses one, in the
 // project's .emberdoor/overrides.json (lib/exceptions.mjs); the last line counts what was excused.
@@ -27,10 +28,11 @@ const SHIPPED = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..',
 const BOUNDARY = 'Boundary: this finds the spellings the catalogue lists, on one line or across a line break. It does not see an edition cited without its year, a standard the catalogue does not hold, text packed inside another format, or whether a text agrees with what it cites.';
 const SHOWN = 40;
 const CAN_ALLOW = ['images'];
+const today = () => new Date().toISOString().slice(0, 10);
 const real = (p) => { try { return fs.realpathSync.native(p); } catch { return path.resolve(p); } };
 
 export function parseArgs(argv) {
-  const out = { root: process.cwd(), catalogue: SHIPPED, on: new Date().toISOString().slice(0, 10), allow: [], json: false, all: false, paths: [], problems: [] };
+  const out = { root: process.cwd(), catalogue: SHIPPED, on: today(), allow: [], json: false, all: false, paths: [], problems: [] };
   for (let i = 0; i < argv.length; i += 1) {
     const a = argv[i];
     if (a === '--json' || a === '--all') out[a.slice(2)] = true;
@@ -66,7 +68,8 @@ function scan(root, files, entries, { catalogue, allow }) {
 function measure(args) {
   const root = real(args.root);
   const { rows, problems } = readCatalogue(path.resolve(args.catalogue), args.on);
-  const exceptions = readExceptions(root, rows, args.on);
+  const now = today();
+  const exceptions = readExceptions(root, rows, now);
   const listed = listFiles(root, args.paths);
   const seen = scan(root, listed.files, searchable(rows), { catalogue: real(args.catalogue), allow: args.allow });
   const newest = new Map(rows.map((r) => [r.id, r.citedAs[0] ?? null]));
@@ -78,6 +81,7 @@ function measure(args) {
   return {
     code: unmeasured.length ? 2 : findings.length ? 1 : 0,
     on: args.on,
+    aboutToday: args.on === now,
     read: seen.read,
     findings,
     excused: old.filter((c) => exceptions.byId.has(c.id)).map((c) => ({ ...c, ...exceptions.byId.get(c.id) })),
@@ -113,6 +117,7 @@ function asText(r, all) {
       ...(r.allowed.length ? [`allowed, not read: ${some(r.allowed, 'images')}`] : []),
       ...(r.leftOut.length ? [`outside the scope, not read: ${some(r.leftOut, 'that git ignores')}`] : []),
       ...(r.excused.length ? [`excused by hand: ${r.excused.length}`] : []),
+      ...(r.aboutToday ? [] : [`this answer is about ${r.on}, not about today`]),
     ].join('; '),
   ];
 }

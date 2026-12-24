@@ -163,8 +163,8 @@ whether it is filled.
 | `kind` | Keys | A finding when |
 |---|---|---|
 | `need` | `when`, `fields` | a matching row leaves one of the fields empty |
-| `forbid` | `when` | a row matches |
-| `due` | `field`, `when` | the date is before today |
+| `forbid` | `when`, `permission` | a row matches |
+| `due` | `field`, `when`, `permission` | the date is before today |
 | `age` | `field`, `max`, `unit`, `when` | the row is older than the limit in `days` or `hours` |
 | `compare` | `field`, `is`, `than`, `when` | the comparison does not hold; `<`, `<=`, `>` and `>=` need numbers or dates on both sides |
 | `unique` | `fields`, `when` | two rows carry the same values |
@@ -175,7 +175,9 @@ whether it is filled.
 | `files` | `match`, `field` | a file that matches the globs is named by no row; a row may name a folder. Every glob must match something |
 
 Every rule has an `id`, printed as the reason, and a `why`, the sentence the person reads. A limit is a
-value, or `{ "setting": "name" }`; `than` also takes `{ "field": "name" }`. A rule that could never fire is
+value, or `{ "setting": "name" }`; `than` also takes `{ "field": "name" }`. `"permission": true` says that the
+date ends something a person allowed: once that day has passed, `--on` with an earlier day does not bring it
+back. A rule that could never fire is
 refused when the description loads, and `emberdoor register list` says why.
 
 ## Limits

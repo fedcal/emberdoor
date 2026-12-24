@@ -15,7 +15,7 @@
     "expiresOn": { "type": "date", "about": "The last day the exception counts. After it the port is a finding again.", "required": true }
   },
   "rules": [
-    { "id": "exception-ended", "kind": "due", "field": "expiresOn", "why": "The exception has ended: decide again, or close the port." }
+    { "id": "exception-ended", "kind": "due", "field": "expiresOn", "permission": true, "why": "The exception has ended: decide again, or close the port." }
   ],
   "example": [
     {

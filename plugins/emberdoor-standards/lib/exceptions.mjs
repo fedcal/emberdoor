@@ -15,15 +15,16 @@ import { realPathOf, textOf } from './files.mjs';
 const PLACE = '.emberdoor/overrides.json';
 const PREFIX = 'old-edition:';
 
-function wrongWith(entry, row, on) {
+function wrongWith(entry, row, today) {
   if (row?.status !== 'withdrawn') return 'the catalogue holds no withdrawn edition with this id';
   if (typeof entry.reason !== 'string' || !entry.reason.trim()) return 'it gives no reason';
   if (!isDay(entry.expires)) return 'it needs its last day, "expires", as YYYY-MM-DD';
-  return entry.expires < on ? `it ended on ${entry.expires}` : null;
+  return entry.expires < today ? `it ended on ${entry.expires}` : null;
 }
 
-/** { byId, unused, problems }: the exceptions in force on the day `on`, those that are not and why, and why the file could not be read. */
-export function readExceptions(root, rows, on) {
+/** { byId, unused, problems }: the exceptions in force, those that are not and why, and why the file could not
+ * be read. `today` is the real day, never the one of --on: a day in the past brings no ended exception back. */
+export function readExceptions(root, rows, today) {
   const none = { byId: new Map(), unused: [], problems: [] };
   try { fs.lstatSync(path.join(root, PLACE)); } catch (e) { if (e?.code === 'ENOENT') return none; }
   const place = realPathOf(root, PLACE);
@@ -36,7 +37,7 @@ export function readExceptions(root, rows, on) {
   const first = new Map();
   for (const e of entries) if (typeof e?.gate === 'string' && e.gate.startsWith(PREFIX) && !first.has(e.gate)) first.set(e.gate, e);
   const judged = [...first.values()].map((e) => ({ e, id: e.gate.slice(PREFIX.length), row: rowOf.get(e.gate.slice(PREFIX.length)) }))
-    .map((x) => ({ ...x, wrong: wrongWith(x.e, x.row, on) }));
+    .map((x) => ({ ...x, wrong: wrongWith(x.e, x.row, today) }));
   return {
     byId: new Map(judged.filter((x) => !x.wrong).map((x) => [x.id, { reason: x.e.reason.trim(), expires: x.e.expires }])),
     unused: judged.filter((x) => x.wrong).map((x) => `${x.e.gate}: ${x.wrong}`),

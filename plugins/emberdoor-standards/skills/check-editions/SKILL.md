@@ -42,9 +42,10 @@ A person who wants to keep a citation writes an exception in `.emberdoor/overrid
 ```
 
 The id after `old-edition:` is the one of the entry in the list. It holds for every citation of that edition in
-the project until the last day. Show the line to write; do not write it, and do not propose a reason.
+the project until the last day, judged on the real day even when `--on` asks about another one. Show the line to write; do not write it, and do not propose a reason.
 
 Only plain text is read. Word, PDF and image files give a 2: ask for a text copy, or have a person search them.
+With `--on` and another day than today, the last line says which day the answer is about: repeat that.
 When the person says that the images need no search, add `--allow images`. The answer can then be 0, and the
 last line still says how many images were not read: repeat that. Never add it on your own. TIFF images stay a 2.
 
