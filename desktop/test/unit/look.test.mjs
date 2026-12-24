@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ELEVATION, GLASS, LIGHT, MOST_BLURRED_LAYERS, MOTION, NO_MOTION, ON_GLASS, RADIUS, SPACE, TARGET, TYPE } from '../../src/ui/look.mjs';
+import { CONTROL, DENSITY, ELEVATION, FEEDBACK, GLASS, LIGHT, MENU, MOST_BLURRED_LAYERS, MOTION, NO_MOTION, ON_GLASS, RADIUS, SPACE, TARGET, TYPE } from '../../src/ui/look.mjs';
 import { PALETTE } from '../../src/ui/palette.mjs';
 import { worstRatio } from '../../../plugins/foundry-dev/skills/apply-visual-style/scripts/check-glass.mjs';
 import { composite, contrastRatio, parseCssColor } from '../../../plugins/foundry-dev/skills/design-tokens/scripts/check-token-contrast.mjs';
@@ -49,5 +49,9 @@ test('sizes are ones a person can read and press', () => {
   assert.ok(TARGET.main >= 44 && TARGET.least >= 24);
   for (const [name, { size, line }] of Object.entries(TYPE)) assert.ok(size >= 14 && line >= size, name);
   for (const scale of [RADIUS, SPACE]) { const steps = Object.values(scale); assert.deepEqual(steps, [...steps].sort((a, b) => a - b)); }
+  for (const [name, { control }] of Object.entries(DENSITY)) assert.ok(control >= TARGET.least, name);
+  assert.equal(DENSITY.comfortable.control, TARGET.main);
+  assert.ok(CONTROL.ring >= 2 && MENU.least >= TARGET.main && MENU.most > MENU.least);
+  assert.ok(FEEDBACK.answer <= 100 && FEEDBACK.wait < FEEDBACK.explain && MOTION.quick <= FEEDBACK.wait);
   assert.equal(ELEVATION.flat.opacity, 0);
 });

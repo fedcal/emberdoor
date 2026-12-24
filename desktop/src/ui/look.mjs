@@ -46,5 +46,15 @@ export const NO_MOTION = Object.freeze({ quick: 0, normal: 0, enter: 0, pulse: 0
 
 /** Smallest sides of what is pressed: the main ones, and the least WCAG 2.2 SC 2.5.8 allows. */
 export const TARGET = Object.freeze({ main: 44, least: 24 });
+/** `control` is the height of a button or a field, `row` the space above and below a line of a list, `card` inside a card. */
+export const DENSITY = Object.freeze({
+  comfortable: { control: TARGET.main, row: 12, card: 20, gap: 18 }, compact: { control: 32, row: 7, card: 14, gap: 12 },
+});
+/** Buttons, fields and dropdown menus. `ring` is the mark of the keyboard focus, `ringGap` the space between it and the control. */
+export const CONTROL = Object.freeze({ side: 16, icon: 20, iconGap: 8, edge: 1, ring: 3, ringGap: 2, labelGap: 6, between: 12 });
+/** `searchFrom` is the number of choices from which a menu shows a search field; `gap` stands between the button and its list. */
+export const MENU = Object.freeze({ least: 240, most: 420, height: 340, gap: 6, margin: 8, searchFrom: 9, typing: 700 });
+/** Every press is answered within `answer`. A wait is named after `wait`, stays at least `hold` so it does not flash, and is explained after `explain`. */
+export const FEEDBACK = Object.freeze({ answer: 100, wait: 300, hold: 400, explain: 10000 });
 /** Widths of the window where the arrangement changes. */
 export const BREAKPOINTS = Object.freeze({ menu: 760, compact: 1120 });
