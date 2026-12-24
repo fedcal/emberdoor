@@ -401,7 +401,7 @@ scrittura di una metrica non fa mai fallire un hook.
 | Script | Legge | Scrive |
 |---|---|---|
 | `session-start.mjs` | `.foundry/memory/INDEX.md`, i runbook, il numero di candidati di correzione, `profiles/scales.json` (per la riga di override del modello), branch, stato e ultimo commit di `git` | `INDEX.md` solo se manca; contesto su stdout |
-| `prompt-context.mjs` | il prompt (ignorato sotto i 12 caratteri), i fatti di memoria, i trigger dei runbook | candidati di correzione in `.foundry/scratch/corrections/candidates.jsonl` (la frase corrispondente e gli id delle sessioni che l'hanno detta); un fatto, quando la stessa istruzione permanente è stata data in `learning.correctionSessions` sessioni; contesto su stdout |
+| `prompt-context.mjs` | il prompt (ignorato sotto i 12 caratteri), i fatti di memoria, i trigger dei runbook | candidati di correzione in `.foundry/scratch/corrections/candidates.jsonl` (la frase corrispondente e gli id delle sessioni che l'hanno detta); un fatto, quando la stessa istruzione permanente è stata data in `learning.correctionSessions` sessioni, e un hash delle sue parole in `.foundry/memory/learned.jsonl`; contesto su stdout |
 | `guard-bash.mjs` | il comando, `.foundry/config.json` e `overrides.json` di ogni `.foundry/` che governa | metriche `gate_blocked`, `gate_override_used` |
 | `guard-write.mjs` | il testo scritto, il percorso di destinazione, `.foundry/config.json` e `overrides.json`, il registro di lettura della sessione | metriche `gate_blocked`, `gate_escalated`, `gate_override_used` |
 | `connector-gate.mjs` | il nome dello strumento MCP (mai il suo input), `data/outward-tools.json`, `profiles/scales.json`, `.foundry/approvals.json` | metriche `gate_escalated`, `gate_blocked` |

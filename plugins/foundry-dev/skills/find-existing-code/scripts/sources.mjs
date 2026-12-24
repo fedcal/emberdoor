@@ -119,9 +119,9 @@ export function readSources(root, { exclude = [], includeFixtures = false } = {}
       if (!kind.lang && !kind.unread) continue;
       if (skip) { out.left[skip] += 1; continue; }
       if (kind.unread) { unread(kind.unread, file); continue; }
+      if (GENERATED_HEAD.test(head(full, 600).toString('utf8').split('\n').filter((l) => /^\s*(\/\/|\/\*|\*|#|<!--)/.test(l)).join('\n'))) { out.left.generated += 1; continue; }
       if (stat.size > MAX_BYTES) { unread('over 1 MB', file); continue; }
       const text = readFileSync(full, 'utf8').replace(/\r\n/g, '\n');
-      if (GENERATED_HEAD.test(text.slice(0, 600).split('\n').filter((l) => /^\s*(\/\/|\/\*|\*|#|<!--)/.test(l)).join('\n'))) { out.left.generated += 1; continue; }
       out.files.push({ file, lang: kind.lang, text });
     } catch { if (skip) out.left[skip] += 1; else unread('could not be opened', file); }
   }

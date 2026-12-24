@@ -396,7 +396,7 @@ Paths are relative to the project root. "Metric" means one line appended to `.fo
 | Script | Reads | Writes |
 |---|---|---|
 | `session-start.mjs` | `.foundry/memory/INDEX.md`, runbooks, the correction-candidate count, `profiles/scales.json` (for the model-override line), `git` branch, status and last commit | `INDEX.md` only when it is missing; context on stdout |
-| `prompt-context.mjs` | the prompt (ignored under 12 characters), memory facts, runbook triggers | correction candidates to `.foundry/scratch/corrections/candidates.jsonl` (the matched sentence and the ids of the sessions that said it); a fact, once the same standing instruction was given in `learning.correctionSessions` sessions; context on stdout |
+| `prompt-context.mjs` | the prompt (ignored under 12 characters), memory facts, runbook triggers | correction candidates to `.foundry/scratch/corrections/candidates.jsonl` (the matched sentence and the ids of the sessions that said it); a fact, once the same standing instruction was given in `learning.correctionSessions` sessions, and a hash of its words in `.foundry/memory/learned.jsonl`; context on stdout |
 | `guard-bash.mjs` | the command, `.foundry/config.json` and `overrides.json` of every governing `.foundry/` | metrics `gate_blocked`, `gate_override_used` |
 | `guard-write.mjs` | the written text, the target path, `.foundry/config.json` and `overrides.json`, the session read ledger | metrics `gate_blocked`, `gate_escalated`, `gate_override_used` |
 | `connector-gate.mjs` | the MCP tool name (never its input), `data/outward-tools.json`, `profiles/scales.json`, `.foundry/approvals.json` | metrics `gate_escalated`, `gate_blocked` |

@@ -141,10 +141,11 @@ function countUses(read, { name, file }) {
   return { uses, usedIn: files.size };
 }
 
-/** The answer as lines of text. "Nothing found" is said only when everything was read. */
+/** The answer as lines of text. "Nothing found" is said only when everything was read and no file has the words. */
 function describe(r, sources, blind) {
   const asked = r.query.join(', ');
-  const lines = [r.candidates.length ? `${r.total} possible matches for: ${asked}` : blind ? `No match in the part that was read, for: ${asked}` : `Nothing found for: ${asked}`];
+  const none = blind ? 'No match in the part that was read, for' : r.mentioned.length ? 'No definition found for' : 'Nothing found for';
+  const lines = [r.candidates.length ? `${r.total} possible matches for: ${asked}` : `${none}: ${asked}`];
   for (const c of r.candidates) lines.push(`  ${c.file}:${c.line}  ${c.name}${c.params ? `(${c.params.slice(0, 80)})` : ''}${c.shared ? '  [shared]' : ''}${c.test ? '  [test]' : ''}\n      its name appears ${c.uses} more times, in ${c.usedIn} files; ${c.why.join('; ')}`);
   if (r.total > r.candidates.length) lines.push(`  and ${r.total - r.candidates.length} weaker ones (--top)`);
   if (r.notRead.length) {

@@ -138,6 +138,9 @@ export function definitions({ file = '', lang, text }, tokens = tokenise(text, l
   return [...found.values()].sort((a, b) => a.at - b.at);
 }
 
+/** Calls whose quoted argument is the name of something new. In any other call a quoted word is a value. */
+const GIVES_A_NAME = /define|register|declare|provide|install|component|directive|filter|helper|factory|service|mixin|macro|command|export/i;
+
 /**
  * Names in code that belong to no definition: [{ name, line }]. Left out, because they define nothing: imports
  * and the names they bring in, a member that is only used (`api.formatDate(x)`), and annotations. A name may
@@ -151,13 +154,14 @@ export function leftovers({ lang, text }, tokens, defs) {
   const spans = defs.map((d) => [d.from, d.end]).sort((a, b) => a[0] - b[0])
     .reduce((all, s) => { const last = all.at(-1); if (last && s[0] <= last[1]) last[1] = Math.max(last[1], s[1]); else all.push([...s]); return all; }, []);
   const inside = (at) => { const s = spans[lastAtMost(spans, at, (x) => x[0])]; return Boolean(s) && at < s[1]; };
-  const out = []; let note = 0; let depth = 0; // `note`: how many brackets of an annotation are open
+  const out = []; const calls = []; let note = 0; let depth = 0; // `note`: how many brackets of an annotation are open
   for (let i = 0; i < code.length; i += 1) {
     const t = code[i]; const before = code[i - 1]?.text; const next = code[i + 1]?.text;
     if (note) { if ('([{'.includes(t.text)) note += 1; else if (')]}'.includes(t.text)) note -= 1; continue; }
     if (t.text === '{') depth += 1; else if (t.text === '}') depth -= 1;
     if ((t.text === '#' && lang === 'rust') || (t.text === '[' && lang === 'csharp' && code[i - 1]?.line !== t.line)) { note = lang === 'rust' ? 0 : 1; if (lang === 'rust' && next === '[') { note = 1; i += 1; } continue; }
-    const quoted = t.kind === 'string' && (next === ',' || next === ':') ? /^["'`]([\p{L}_$][\p{L}\p{N}_$-]*)["'`]$/u.exec(t.text)?.[1] : null;
+    if (t.text === '(') calls.push(before ?? ''); else if (t.text === ')') calls.pop();
+    const quoted = t.kind === 'string' && (next === ':' || GIVES_A_NAME.test(calls.at(-1) ?? '')) ? /^["'`]([\p{L}_$][\p{L}\p{N}_$-]*)["'`]$/u.exec(t.text)?.[1] : null;
     if (quoted && lang !== 'css' && !inside(t.at)) { out.push({ name: quoted, line: t.line }); continue; }
     if (t.kind !== 'name' || imports.has(t.line) || inside(t.at) || brought.has(t.text)) continue;
     if (before === '@' && lang !== 'css') { if (next === '(') { note = 1; i += 1; } continue; }
