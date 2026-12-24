@@ -14,7 +14,7 @@ lockstep: one release number, one tag `vX.Y.Z`.
   at every call; a rule blocks or warns, and never releases a built-in gate. A file that cannot be read
   denies writes and shell commands with the exact problem. `foundry rules check`, `rules list` and
   `rules example`; `foundry gates report --rules` counts them. Agents are asked before they change the file.
-- **`foundry security`** (M97, slice 0 of [ADR-0005](docs/adr/0005-security-levels-as-category-decisions.md)):
+- **`foundry security`** (M97, slice 0 of [ADR-0005](https://github.com/fedcal/foundry/blob/main/docs/adr/0005-security-levels-as-category-decisions.md)):
   one screen that says, for six categories, what the gates deny, ask and miss, and which setting decided
   it. The levels follow `enforcement`; no gate reads a level, and a test compares the table with the real
   hooks.

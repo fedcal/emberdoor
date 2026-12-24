@@ -1,12 +1,12 @@
 ---
 title: foundry-config-write
-description: "Blocca un comando di shell che scrive la configurazione di Foundry: .foundry/config.json, overrides.json, approvals.json, rules.json o la stessa cartella .foundry."
+description: "Blocca un comando di shell che scrive la configurazione di Foundry: .foundry/config.json, overrides.json, approvals.json, rules.json o la cartella .foundry."
 sidebar:
   order: 2
 last_reviewed: "2026-12-24"
 ---
 
-Blocca un comando di shell che scrive la configurazione di Foundry: `.foundry/config.json`, `overrides.json`, `approvals.json`, `rules.json` o la stessa cartella `.foundry`.
+Blocca un comando di shell che scrive la configurazione di Foundry: `.foundry/config.json`, `overrides.json`, `approvals.json`, `rules.json` o la cartella `.foundry`.
 
 ## In breve
 
