@@ -503,3 +503,15 @@ describe('one build for every environment (#316)', () => {
     ]) assert.notEqual(result.status, 0, why);
   });
 });
+
+describe('what has not been tried', () => {
+  test('each place a person copies from says it was never run on GitHub', () => {
+    for (const f of [DEPLOY, RELEASE, 'skills/scaffold-pipeline/SKILL.md', `${REFS}/pinning-and-oidc.md`, `${REFS}/runtime-settings.md`]) {
+      assert.match(read(f), /never\s+(?:#\s+)?been\s+(?:#\s+)?run\s+(?:#\s+)?on\s+(?:#\s+)?GitHub/i, f);
+    }
+  });
+
+  test('a moved build is named as something the signer check must follow', () => {
+    for (const f of [DEPLOY, RELEASE, `${REFS}/pinning-and-oidc.md`]) assert.match(read(f), /_build\.yml/, f);
+  });
+});

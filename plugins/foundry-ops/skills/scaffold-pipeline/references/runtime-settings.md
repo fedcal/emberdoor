@@ -4,7 +4,7 @@ Development, acceptance and production run **the same bytes**. What differs betw
 when the application starts, never compiled in. A second build for production ships something
 nobody tried.
 
-Nothing here has been run on GitHub.
+Nothing here has ever been run: it has never been run on GitHub, only checked by tests.
 
 ## Browser application (Angular and other single-page apps)
 

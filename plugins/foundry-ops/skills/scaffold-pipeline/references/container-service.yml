@@ -1,4 +1,7 @@
 # Containerised service: build once, scan, SBOM, attest, publish BY DIGEST.
+# This template has never been run on GitHub: it is checked by tests on the file and its scripts.
+# `verify` and deploy.yml require release.yml (this file) as the signer of the attestations. If
+# you move the build into a reusable _build.yml, that file is the signer: change both.
 # Resolve every <PLACEHOLDER>:
 #   SHA    -> gh api repos/<OWNER>/<REPO>/commits/<TAG> --jq '.sha'
 #   DIGEST -> docker buildx imagetools inspect <IMAGE>:<TAG> --format '{{ .Manifest.Digest }}'

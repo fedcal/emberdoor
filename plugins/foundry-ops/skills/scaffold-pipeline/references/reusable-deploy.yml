@@ -5,6 +5,10 @@
 # Approval lives on the GitHub environment (required reviewers), NOT in an `if:`
 # condition - one edit to a condition and you have shipped from a fork.
 #
+# This template has never been run on GitHub: it is checked by tests on the file and its scripts.
+# The signer check below names release.yml. If the build that attests moves to another workflow
+# (a reusable _build.yml), name that file instead, or every verification fails.
+#
 # PLAN LIMITS - read before copying (GitHub documentation, read 2026-12-24):
 # - Required reviewers: on GitHub Free, Pro and Team, only in public repositories. The `gate`
 #   job reads the environment's protection rules; where none requires a reviewer, only the
@@ -39,7 +43,8 @@ on:
       digest:      { required: true,  type: string }
       namespace:   { required: false, type: string, default: default }
       # Only here, never under workflow_call: a caller cannot pass it. In a called workflow
-      # `inputs` holds what `jobs.<job_id>.with` passed, and an absent property is empty.
+      # `inputs` holds what `jobs.<job_id>.with` passed, and a nonexistent property evaluates to
+      # an empty string (same page). Not tried: that GitHub accepts this reference in a called run.
       # https://docs.github.com/en/actions/reference/workflows-and-actions/contexts#inputs-context
       confirm-digest:
         description: "No required reviewer on this environment? Type the digest that goes there."
@@ -184,7 +189,7 @@ jobs:
         with:
           registry: <REGISTRY>
           username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
+          password: ${{ github.token }}
 
       # The label says which happened: a green "verify" step must mean something was verified.
       - name: ${{ needs.gate.outputs.provenance == 'attested' && 'Verify provenance before applying' || 'Provenance NOT PROVEN' }}

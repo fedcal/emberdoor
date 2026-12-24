@@ -294,7 +294,8 @@ gh api repos/<OWNER>/<REPO>/branches/<BRANCH>/protection --jq '.required_status_
 
 ## 8. What depends on the plan
 
-Read on 2026-12-24 in GitHub's documentation. Check again before relying on it.
+Read on 2026-12-24 in GitHub's documentation. Check again before relying on it. The templates
+have never been run on GitHub.
 
 | Feature | Public repository | Private or internal repository |
 |---|---|---|
@@ -334,7 +335,9 @@ lets any digest typed into a manual start be deployed as NOT PROVEN. Where that 
 
 **What a verification covers.** The templates require the signer to be
 `.github/workflows/release.yml` of the same repository, at any ref: an image attested by that
-file on a feature branch passes. Add `--source-ref` if only one ref may ship
+file on a feature branch passes. A reusable workflow that attests is itself the signer: if the
+build moves to `_build.yml`, name that file in `--signer-workflow` in both templates, or every
+verification fails. Add `--source-ref` if only one ref may ship
 ([manual](https://cli.github.com/manual/gh_attestation_verify)). The one-line commands elsewhere
 in this plugin check the repository only.
 

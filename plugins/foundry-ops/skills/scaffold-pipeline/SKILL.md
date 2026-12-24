@@ -116,7 +116,9 @@ Ask before writing, and record the answers
 - **Code scanning upload:** private repositories need GitHub Code Security; set `CODE_SCANNING`
   to `enabled` there, otherwise the SARIF is kept as a run artefact.
 
-Detail and sources: `references/pinning-and-oidc.md`, sections 5 and 8.
+Detail and sources: `references/pinning-and-oidc.md`, sections 5 and 8. The reference workflows
+have never been run on GitHub: say so, and let Step 7 be their first run. If you split the build
+into `_build.yml`, change `--signer-workflow` to that file.
 
 ## Step 4 — The five gates
 
