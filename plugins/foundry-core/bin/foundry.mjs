@@ -36,6 +36,8 @@ import { packsCommand } from '../lib/packs-cli.mjs';
 import { gatesCommand } from '../lib/gates-report.mjs';
 import { registerCommand } from '../lib/registers-cli.mjs';
 import { noticeCommand } from '../lib/notice-cli.mjs';
+import { decideCommand, decisionsCommand, signoffCommand } from '../lib/decisions-cli.mjs';
+import { departmentsCommand } from '../lib/departments.mjs';
 import {
   loadRegistry, loadClasses, readAgentDirs, defaultAgentDirs, readSettings, auditModels, isoToday, REGISTRY_FILE, CLASSES_FILE,
   ADVERSARIAL_CLASS,
@@ -75,6 +77,10 @@ const commands = {
   packs: async (args) => { process.exitCode = await packsCommand(args, { root: ROOT }); },
   gates: (args) => { process.exitCode = gatesCommand(args, { root: ROOT }); },
   register: (args) => { process.exitCode = registerCommand(args, { root: ROOT }); },
+  departments: (args) => { process.exitCode = departmentsCommand(args, { root: ROOT }); },
+  decisions: (args) => { process.exitCode = decisionsCommand(args, { root: ROOT }); },
+  signoff: (args) => { process.exitCode = signoffCommand(args, { root: ROOT }); },
+  decide: async (args) => { process.exitCode = await decideCommand(args, { root: ROOT }); },
   notice: (args) => { process.exitCode = noticeCommand(args, { root: process.cwd() }); },
   validateCmd,
   profile,
@@ -1074,6 +1080,11 @@ function help() {
                                 2 could-not-measure) [--file <path>] [--on YYYY-MM-DD] [--json]
   foundry notice check <file>   find phrases only a professional may write, and missing notices
                                 [--acts <id>,...]; 'stamp' adds the notices, 'list' names the acts
+  foundry decisions             what waits for you (exit 0 nothing, 1 something, 2 could-not-measure) [--json]
+  foundry decide <id>           record your own answer, in your own terminal; an agent is refused
+                                --choose <answer> --by "Your Name" [--reason "..."] [--expires YYYY-MM-DD]
+  foundry signoff check [file]  was each document put forward signed by a person, as it is now?
+  foundry departments           the departments, and which are on in this project [--json]
   foundry runbooks              list available runbooks
   foundry validate <id> <file>  validate a JSON artifact against a contract
   foundry profile [name]        list or apply a project profile
