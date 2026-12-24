@@ -1,6 +1,6 @@
 ---
 title: Forecast your cash
-description: See week by week how long the money in the bank lasts, which week is the lowest and how much of the receipts may be missing, from a bank export and the payments you expect.
+description: See week by week how long the money in the bank lasts, and how much of the receipts may be missing, from a bank export and the payments you expect.
 sidebar:
   order: 4
 last_reviewed: "2026-12-24"

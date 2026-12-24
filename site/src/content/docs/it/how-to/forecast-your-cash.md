@@ -1,6 +1,6 @@
 ---
 title: Prevedere la cassa
-description: Vedi settimana per settimana quanto durano i soldi in banca, qual è la settimana più bassa e quanti incassi possono mancare, da un estratto conto e dai pagamenti che ti aspetti.
+description: "Settimana per settimana: quanto durano i soldi in banca e quanti incassi possono mancare, da un estratto conto e dai pagamenti che ti aspetti."
 sidebar:
   order: 4
 last_reviewed: "2026-12-24"
