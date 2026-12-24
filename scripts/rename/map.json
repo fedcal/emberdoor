@@ -79,7 +79,8 @@
   },
   "requires": [
     { "path": "^plugins/[a-z]+-core/lib/switchboard-write\\.mjs$", "has": "names.mjs", "why": "it must read the folder and command names from the compatibility module; with one name spelled in it, the rename would leave the other folder unprotected" },
-    { "path": "^plugins/[a-z]+-core/lib/stored-text\\.mjs$", "has": "names.mjs", "why": "same, for the scratch folder" }
+    { "path": "^plugins/[a-z]+-core/lib/stored-text\\.mjs$", "has": "names.mjs", "why": "same, for the scratch folder" },
+    { "path": "^plugins/[a-z]+-[a-z]+/(?:lib|hooks)/safe-write\\.mjs$", "has": "names.mjs", "why": "same, for the folder below which no link is followed" }
   ],
   "creates": [
     { "path": "site/src/content/docs/en/start/upgrade.md", "beside": "site/src/content/docs/en/start/index.md", "from": "pages/upgrade.en.md", "why": "the one page that says the earlier name, for people who already use it" },
