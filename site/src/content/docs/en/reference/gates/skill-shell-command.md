@@ -3,7 +3,7 @@ title: skill-shell-command
 description: "Applies the Bash rules to a shell command a skill injects while it loads."
 sidebar:
   order: 12
-last_reviewed: "2026-12-18"
+last_reviewed: "2026-12-24"
 ---
 
 Applies the Bash rules to a shell command a skill injects while it loads.

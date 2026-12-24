@@ -3,7 +3,7 @@ title: foundry-config
 description: "Chiede sempre conferma prima che una Write, Edit o NotebookEdit tocchi .foundry/config.json, overrides.json o approvals.json."
 sidebar:
   order: 17
-last_reviewed: "2026-12-18"
+last_reviewed: "2026-12-24"
 ---
 
 Chiede sempre conferma prima che una Write, Edit o NotebookEdit tocchi `.foundry/config.json`, `overrides.json` o `approvals.json`.
