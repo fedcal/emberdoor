@@ -32,7 +32,7 @@ Constraints treated as fixed (not decided here):
 
 - No sign-in, credential or session token passes through the application. The program is unmodified, and each
   person signs in to it by themselves (S6; the coordinator's hard rule).
-- Only a person's click allows a call, and what Foundry's gates refuse stays refused.
+- Only a person's click answers a request of the program, and what Foundry's gates refuse stays refused.
 - The application has no runtime dependency beyond its window (ADR-0010).
 - One stream of events, the one of milestone M66.
 
@@ -43,7 +43,7 @@ Constraints treated as fixed (not decided here):
 | # | Driver (source → stimulus → response measure) | 25010 characteristic | Weight |
 |---|---|---|---|
 | D1 | A person who does not use a terminal writes to a session → commands typed in a terminal = 0 | Interaction capability | 20 |
-| D2 | An agent asks to run a call → calls allowed without a person's click = 0, gates switched off = 0 | Security | 25 |
+| D2 | The program asks whether a call may run → requests answered without a person's click = 0, gates switched off = 0 | Security | 25 |
 | D3 | Anthropic reads what the application does → open questions about the terms = 0 | Compatibility | 15 |
 | D4 | Claude Code is updated → undocumented options relied on = 0 | Maintainability | 10 |
 | D5 | The application is built on three systems → runtime packages added = 0, native modules = 0 | Maintainability | 15 |
@@ -107,6 +107,9 @@ not a score: A is dropped. B passes A only if a non-open runtime package becomes
   if the program reports another mode, or if `foundry-core` is missing or did not load.
 - Starting a session needs a yes in a dialog of the system that says what will run. So does each call that asks.
   The window can only ask for the question to be put, and there is no "always".
+- **Not every call asks.** Claude Code lets a call go without a request when it only reads, or when an allow rule in the
+  settings of the person or of the project already covers it (S5). Without a screen, the rules of a project count without
+  a question about trust. The dialog at the start says so. Showing those rules before the start is proposed, not built.
 - A call that cannot be shown whole cannot be allowed there. For the tools that write a file, a long text is
   given by its length, and is whole in the window.
 - A message for one agent is refused. It is not sent to the conversation in its place.
@@ -133,6 +136,8 @@ documented and refuses whatever would ask. The maintainer can choose it from the
 - **Bad (maintainability):** the adapter follows a program that changes often. It refuses versions older than 2.1.302.
 - **Bad (interaction capability):** a person whose key is only in an environment variable is not signed in, because
   the application passes no key on.
+- **Risk:** a project brings allow rules that let its agents run calls that nobody sees. Detection: the list of rules the
+  program can give (`list_permission_rules`, in the types of the SDK). Owner: maintainer, before the first version.
 - **Risk:** `--bare`, which skips hooks, is announced as the future default without a screen (S1). Detection: the
   session is stopped because Foundry's gates are missing. Owner: maintainer.
 
@@ -185,7 +190,7 @@ Read on 2026-12-24.
 | S4 | the list of sessions | <https://code.claude.com/docs/en/agent-view> |
 | S5 | what runs before a folder is trusted | <https://code.claude.com/docs/en/permissions> |
 | S6 | the terms for products, credentials, names, and whom to ask | <https://code.claude.com/docs/en/legal-and-compliance> |
-| S7 | `stdio` as the name of the permission tool | <https://github.com/anthropics/claude-agent-sdk-python>, `src/claude_agent_sdk/_internal/permissions.py` |
+| S7 | `stdio` as the name of the permission tool, also in the code of the TypeScript package 0.3.358 | <https://github.com/anthropics/claude-agent-sdk-python>, `src/claude_agent_sdk/_internal/permissions.py` |
 | S8 | the note on claude.ai login; the licence is in the package `@anthropic-ai/claude-agent-sdk` 0.3.358 | <https://code.claude.com/docs/en/agent-sdk/overview> |
 | S9 | one session in two places | <https://code.claude.com/docs/en/sessions> |
 | S10 | automated access, terms effective 2025-10-08 | <https://www.anthropic.com/legal/consumer-terms> |
