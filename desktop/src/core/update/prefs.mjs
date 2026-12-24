@@ -4,11 +4,11 @@
  */
 import { CHANNELS } from './manifest.mjs';
 
-export function createPrefs(store) {
-  let current = { enabled: true, channel: 'stable', seen: {} };
+export function createPrefs(store, first = 'stable') {
+  let current = { enabled: true, channel: first, seen: {} };
   let loaded = null;
   const load = () => (loaded ??= store.read().then((kept) => {
-    current = { enabled: kept?.enabled !== false, channel: CHANNELS.includes(kept?.channel) ? kept.channel : 'stable', seen: kept?.seen ?? {} };
+    current = { enabled: kept?.enabled !== false, channel: CHANNELS.includes(kept?.channel) ? kept.channel : first, seen: kept?.seen ?? {} };
   }));
   const keep = async (next) => { current = { ...current, ...next }; await store.write(current); };
   return Object.freeze({ load, keep, get: () => current });

@@ -7,7 +7,7 @@ import { UpdateProblem } from './problem.mjs';
 async function readFeed({ feed, verify }, prefs, channel) {
   let answer;
   try { answer = await feed(channel); } catch (error) {
-    if (channel === 'beta' && error.reason === 'unavailable') return null;
+    if (error.reason === 'unavailable') return null;
     throw error;
   }
   if (!verify(answer.text, answer.signature)) throw new UpdateProblem('bad-signature');
@@ -21,7 +21,9 @@ async function readFeed({ feed, verify }, prefs, channel) {
 async function readFeeds(ports, prefs) {
   const manifests = [];
   for (const channel of prefs.get().channel === 'beta' ? CHANNELS : ['stable']) manifests.push(await readFeed(ports, prefs, channel));
-  return manifests.filter(Boolean);
+  const read = manifests.filter(Boolean);
+  if (read.length === 0) throw new UpdateProblem('unavailable');
+  return read;
 }
 
 export async function runCheck(ports, prefs, { manual, set }) {
@@ -35,6 +37,8 @@ export async function runCheck(ports, prefs, { manual, set }) {
     return null;
   }
   const about = { version: offer.version, notes: offer.notes, withdrawn: installedWithdrawn };
+  // Until builds are signed the app only says that there is a newer version: the person downloads it.
+  if (install.mode === 'notice') { set({ ...about, phase: 'available' }); return null; }
   const blocked = await install.blocked();
   if (blocked) { set({ ...about, phase: 'blocked', reason: blocked }); return null; }
   set({ ...about, phase: 'downloading' });

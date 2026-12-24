@@ -110,7 +110,9 @@ jobs:
       # Windows is delivered by the Store only, which updates it: that is fixed into the build here.
       - name: Mark the build as a release, and say who delivers it
         if: needs.guard.outputs.release == 'true'
-        run: node scripts/release/mark.mjs "$([ "$RUNNER_OS" = Windows ] && echo store || echo direct)"
+        env:
+          AUTO_INSTALL: ${{ vars.DESKTOP_AUTO_INSTALL == 'true' && 'auto' || 'notice' }}
+        run: node scripts/release/mark.mjs "$([ "$RUNNER_OS" = Windows ] && echo store || echo direct)" "$AUTO_INSTALL"
       - name: Build the package and set its fuses
         run: npm run package -- --distribute
       - name: Start the package and check its hardening, then use it screen by screen

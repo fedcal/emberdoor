@@ -10,7 +10,7 @@ import { allowHosts } from '../../src/computer/update/transport.mjs';
 import { createVerify } from '../../src/computer/update/verify.mjs';
 import { offReason } from '../../src/core/update/off.mjs';
 import { updateWords, UPDATE_TEXTS } from '../../src/locales/updates.mjs';
-import { countRunning, updateCommands } from '../../src/main/updates.mjs';
+import { countRunning, installMode, updateCommands } from '../../src/main/updates.mjs';
 
 const source = (name) => readFile(new URL(`../../src/${name}`, import.meta.url), 'utf8');
 
@@ -76,6 +76,12 @@ test('the share of an installation stays the same for a release and is a number 
   assert.equal(first(['1.0.0']), again(['1.0.0']));
   assert.ok(first(['1.0.0']) >= 0 && first(['1.0.0']) < 100);
   await rm(directory, { recursive: true, force: true });
+});
+
+test('a build installs by itself only when it was built to', () => {
+  assert.equal(installMode({ release: true }, true), 'notice');
+  assert.equal(installMode({ install: 'auto' }, true), 'restart');
+  assert.equal(installMode({ install: 'auto' }, false), 'manual');
 });
 
 test('the Mac feed names the verified file on this disk', () => {

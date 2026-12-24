@@ -11,7 +11,8 @@ const EMPTY = Object.freeze({ phase: 'idle', reason: null, version: null, notes:
 
 export function createUpdater(ports) {
   const { current, off, busy, store, install, log } = ports;
-  const prefs = createPrefs(store);
+  // A beta build follows the beta channel until the person chooses.
+  const prefs = createPrefs(store, ports.current.includes('-') ? 'beta' : 'stable');
   let result = EMPTY;
   let ready = null;
   let running = null;

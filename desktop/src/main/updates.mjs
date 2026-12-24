@@ -38,6 +38,9 @@ export function updateCommands(updater, { openPage, showFile }) {
   };
 }
 
+/** Downloading and installing is turned on in the build, once signed updates have been tried. */
+export const installMode = (build, mac) => (build?.install !== 'auto' ? 'notice' : mac ? 'restart' : 'manual');
+
 /** A session of its own: the window's stays closed to the network. */
 function lockedFetch(session, allow) {
   const own = session.fromPartition('foundry-updates', { cache: false });
@@ -64,7 +67,7 @@ async function assembleUpdater({ app, session, autoUpdater, source, busy }) {
     feed: transport.feed, verify: createVerify(config.keys),
     downloads: createDownloads({ directory: path.join(data, 'updates'), open: transport.open }),
     install: {
-      mode: mac ? 'restart' : 'manual',
+      mode: installMode(build, mac),
       blocked: async () => (mac && !(await replaceable(app.getPath('exe'))) ? 'read-only' : null),
       apply: (zip, version) => installWithSquirrel({ autoUpdater, zip, version }),
     },

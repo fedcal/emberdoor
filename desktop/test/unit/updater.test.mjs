@@ -9,11 +9,11 @@ const manifest = (over = {}) => ({
   files: { 'darwin-arm64': { name: 'app-1.2.0.zip', size: 10, sha256: 'a'.repeat(64) } }, ...over,
 });
 
-function setup({ feeds = { stable: manifest() }, good = true, off = null, mode = 'restart', blocked = null, busy = false, prefs = null, fail = null } = {}) {
+function setup({ feeds = { stable: manifest() }, good = true, off = null, mode = 'restart', blocked = null, busy = false, prefs = null, fail = null, current = '1.1.0' } = {}) {
   const calls = { fetched: [], downloaded: [], applied: [], cleared: 0 };
   let stored = prefs;
   const updater = createUpdater({
-    current: '1.1.0', target: 'darwin-arm64',
+    current, target: 'darwin-arm64',
     off: () => off,
     busy: () => busy,
     bucket: () => 0,
@@ -114,6 +114,22 @@ test('restarting is refused while something is running or not saved, and before 
   assert.deepEqual([...idle.calls.applied, ...working.calls.applied], []);
   assert.deepEqual(await idle.updater.restart({ unsaved: false }), { refused: null });
   assert.deepEqual(idle.calls.applied, ['/d/app-1.2.0.zip']);
+});
+
+test('before signing, a newer version is only announced: nothing is downloaded', async () => {
+  const { updater, calls } = setup({ mode: 'notice' });
+  await updater.check();
+  assert.deepEqual([updater.state().phase, updater.state().version, calls.downloaded.length], ['available', '1.2.0', 0]);
+});
+
+test('a beta build follows the beta channel, and a channel with nothing published is skipped', async () => {
+  const beta = manifest({ channel: 'beta', version: '1.2.0-beta.2' });
+  const { updater, calls } = setup({ feeds: { beta }, current: '1.2.0-beta.1' });
+  await updater.check();
+  assert.deepEqual([calls.fetched, updater.state().channel, updater.state().phase], [['stable', 'beta'], 'beta', 'ready']);
+  const nothing = setup({ feeds: {} });
+  await nothing.updater.check();
+  assert.deepEqual([nothing.updater.state().phase, nothing.updater.state().reason], ['failed', 'unavailable']);
 });
 
 test('where the app cannot install by itself the verified file is only kept', async () => {

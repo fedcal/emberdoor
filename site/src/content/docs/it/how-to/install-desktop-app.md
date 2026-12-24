@@ -53,6 +53,10 @@ spctl --assess --type execute -vv "/Applications/Foundry Desktop.app"
 
 ## Aggiornarla
 
+Le prime versioni di anteprima si limitano a dirti che ce n'è una più recente: **Informazioni** ne mostra il
+numero e le note, e **Apri la pagina di download** ti porta lì. Il download e l'installazione automatici,
+descritti sotto, arrivano quando i rilasci saranno firmati.
+
 Su macOS e Linux l'app cerca una nuova versione all'avvio e ogni quattro ore. La scarica in sottofondo e la
 controlla con una firma incorporata nell'app. **Non si riavvia mai da sola** e non torna mai a una versione
 precedente.
