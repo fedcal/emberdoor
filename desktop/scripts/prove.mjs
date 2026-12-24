@@ -39,7 +39,7 @@ function report(problems, what, found) {
 async function startAndClose() {
   if (!existsSync(programIn(outputDirectory())) || !existsSync(ARCHIVE)) throw new CannotMeasure('there is no built app: run `npm run package`');
   if (process.platform === 'linux' && !process.env.DISPLAY && !process.env.WAYLAND_DISPLAY) throw new CannotMeasure('there is no display: use xvfb-run');
-  const code = await startPackage(['--self-check'], { budgetMs: SELF_CHECK_MS });
+  const { code } = await startPackage(['--self-check'], { budgetMs: SELF_CHECK_MS });
   if (typeof code === 'string') throw new CannotMeasure(`the built app could not be started: ${code}`);
   assert.equal(code, 0, 'the finished app starts, shows its page and closes');
   say('ok', 'the finished app starts, shows its page and closes by itself');

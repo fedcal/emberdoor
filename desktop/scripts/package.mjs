@@ -82,20 +82,22 @@ function quietCopy(directory) {
 }
 
 /**
- * Starts the finished app and answers with its exit code: null when it had to be stopped, text when it
- * did not start. Its temporary files go to a folder of their own, which is removed afterwards.
+ * Starts the finished app. `code` is how it ended: null when it had to be stopped, text when it did not start; `ms` is
+ * how long it ran, without what was prepared for it. Its temporary files go to a folder of their own, which is removed afterwards.
  */
 export async function startPackage(args, { env = {}, budgetMs }) {
   const temporary = await mkdtemp(path.join(os.tmpdir(), 'foundry-desktop-package-'));
   const program = startsCopy ? quietCopy(temporary) : programIn(outputDirectory());
+  const from = Date.now();
   const code = await new Promise((resolve) => {
     const child = spawn(program, args, { env: { ...process.env, TMPDIR: temporary, TEMP: temporary, TMP: temporary, ...env }, stdio: 'ignore' });
     const timer = setTimeout(() => child.kill('SIGKILL'), budgetMs);
     child.on('error', (error) => { clearTimeout(timer); resolve(error.code); });
     child.on('exit', (exit) => { clearTimeout(timer); resolve(exit); });
   });
+  const ms = Date.now() - from;
   await rm(temporary, { recursive: true, force: true, maxRetries: 5 });
-  return code;
+  return { code, ms };
 }
 
 /** Removed before the fuses are set, because that signs the app again. */
