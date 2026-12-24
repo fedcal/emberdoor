@@ -80,7 +80,7 @@ test('a project without the file gets one only when a person says so', async () 
   const s = await open(null, { answers: [false, true] });
   assert.deepEqual([s.form().state, s.form().errors, s.now().unsaved], ['absent', [], false]);
   await s.session.reviewForm();
-  assert.deepEqual([s.focus(), s.form().errors.map(({ field }) => field), s.form().review], ['config-errors', ['tenant', 'components', 'environments'], null]);
+  assert.deepEqual([s.focus(), s.form().errors.map(({ field }) => field), s.form().review], ['config-errors', ['tenant', 'components'], null]);
   s.session.setFormField('tenant', 'pay');
   s.session.addFormItem('components');
   assert.equal(s.focus(), 'components.0.id');
@@ -187,10 +187,10 @@ test('a disk that says no is said, and what was typed is still there', async () 
 test('no credential reaches the window, and none reaches the disk', async () => {
   const s = await open(HAND.replace('FORGE_TOKEN', TOKEN), { answers: [true] });
   assert.deepEqual(s.form().errors, [{ field: 'forge.credentials.token', code: 'secret' }]);
-  s.session.setFormField('chat.channel', TOKEN);
+  s.session.setFormField('chat.0.channel', TOKEN);
   await s.session.reviewForm();
-  assert.deepEqual(s.form().errors, [{ field: 'chat.channel', code: 'secret' }]);
-  s.session.setFormField('chat.channel', '#pay');
+  assert.deepEqual(s.form().errors, [{ field: 'chat.0.channel', code: 'secret' }]);
+  s.session.setFormField('chat.0.channel', '#pay');
   s.session.setFormField('forge.credentials.token', 'FORGE_TOKEN');
   await s.session.reviewForm();
   await s.session.writeForm();

@@ -177,6 +177,24 @@ describe('a project with the file', () => {
     await s.page.locator('#review-form').waitFor();
   });
 
+  test('an environment has its own approvers, and there can be more than one channel', async () => {
+    await field(s, 'environments.1.approvers.add').click();
+    await focused(s, 'environments.1.approvers.0.provider');
+    await s.page.locator('#review-form').click();
+    await focused(s, 'config-errors');
+    await s.page.locator('#config-errors').getByRole('link', { name: 'Environment 2, Approver 1: Id of the account' }).click();
+    await focused(s, 'environments.1.approvers.0.accountId');
+    await field(s, 'environments.1.approvers.0.provider').selectOption('github');
+    await fill(s, { 'environments.1.approvers.0.accountId': '4242' });
+    for (const [number, provider] of [[0, 0], [1, 1]]) {
+      await field(s, 'chat.add').click();
+      await s.page.locator(`[id="chat.${number}.provider"] input`).nth(provider).check();
+      await fill(s, { [`chat.${number}.channel`]: `#team-${number}` });
+    }
+    await s.page.getByRole('button', { name: 'Remove: Channel 1' }).click();
+    assert.equal(await field(s, 'chat.0.channel').inputValue(), '#team-1');
+  });
+
   test('two items with the same identifier are said, not passed over in silence', async () => {
     const [first, second] = [field(s, 'environments.0.id'), field(s, 'environments.1.id')];
     const own = await second.inputValue();
@@ -227,6 +245,9 @@ describe('a project with the file', () => {
       assert.ok(wide <= 0, `${what}: ${wide} too wide`);
     };
     const window = (width, height, zoom) => s.app.evaluate(({ BrowserWindow }, [w, h, z]) => { const [one] = BrowserWindow.getAllWindows(); one.setContentSize(w, h); one.webContents.setZoomFactor(z); }, [width, height, zoom]);
+    const account = 'environments.0.approvers.0.accountId';
+    await field(s, 'environments.0.approvers.add').click();
+    await field(s, 'environments.0.approvers.0.provider').selectOption('github');
     for (const [width, height, zoom] of [[1280, 800, 1], [960, 640, 1], [960, 640, 2]]) for (const theme of ['light', 'dark']) {
       const what = `${theme} ${width}x${height} at ${zoom * 100}%`;
       await window(width, height, 1);
@@ -234,11 +255,11 @@ describe('a project with the file', () => {
       await s.page.locator(`#theme-${theme}`).click();
       await s.page.locator('#view-config').click();
       await window(width, height, zoom);
-      await fill(s, { tenant: 'Not Good', 'environments.0.url': 'nowhere' });
+      await fill(s, { tenant: 'Not Good', 'environments.0.url': 'nowhere', [account]: '' });
       await s.page.locator('#review-form').click();
       await focused(s, 'config-errors');
       await look(`errors, ${what}`);
-      await fill(s, { tenant: 'rooms', 'environments.0.url': `https://rooms.example.com/${'a-long-address-'.repeat(8)}` });
+      await fill(s, { tenant: 'rooms', 'environments.0.url': `https://rooms.example.com/${'a-long-address-'.repeat(8)}`, [account]: '4242' });
       await review(s);
       await look(`difference, ${what}`);
       await s.page.locator('#close-review').click();

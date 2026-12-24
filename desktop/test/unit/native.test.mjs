@@ -182,9 +182,9 @@ test('every item of a list has its own fields, and no id is there twice', async 
   await session.start();
   await session.chooseProject();
   await session.show('config');
-  for (const list of ['approvers.acceptance', 'approvers.production']) session.addFormItem(list);
+  for (const list of ['chat', 'environments.0.approvers', 'environments.1.approvers']) session.addFormItem(list);
   const page = drawing.draw(session, ask);
-  for (const id of ['item-environments.1', 'environments.1.url-label', 'environments.1.url', 'approvers.production.0.accountId']) assert.ok(page.includes(`id="${id}"`), id);
+  for (const id of ['item-environments.1', 'environments.1.url-label', 'environments.1.url', 'chat.0.channel', 'environments.1.approvers.0.accountId']) assert.ok(page.includes(`id="${id}"`), id);
   const ids = [...page.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]);
   assert.deepEqual(ids.filter((id, i) => ids.indexOf(id) !== i), []);
 });

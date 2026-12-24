@@ -8,8 +8,8 @@
  * Every value of a draft is a text. An item of a list has `from`, its place in the file, or null when it is new. A
  * file that the form cannot take whole is not opened in part, so that nothing is ever written over what was not read.
  */
-import { replaceAt, valueAt } from './at.mjs';
-import { emptyItem, FORM, fromFile, isCoveredIn, isOfKind, isSecretIn, listOf, NEEDS, problemOf } from './delivery-fields.mjs';
+import { putAt, replaceAt, valueAt } from './at.mjs';
+import { emptyItem, FORM, fromFile, IMAGE, isCoveredIn, isOfKind, isSecretIn, KIND_AT, listOf, NEEDS, platformsNamed, problemOf } from './delivery-fields.mjs';
 import { firstOf } from './first-of.mjs';
 import { JsonProblem, linesOf, readText, valueOf } from './json-text.mjs';
 import { plain } from './plain.mjs';
@@ -53,19 +53,20 @@ function needShape(holder, fields, prefix = '') {
 }
 
 /** More items than a delivery file may have are not read one by one, nor drawn: a page with thousands of fields stops. */
-function needList(file, { id, fields, ordered, most }) {
-  const [parent, inner] = id.split('.');
-  if (inner && file[parent] !== undefined && !isRecord(file[parent])) throw new Unusable('shape', parent);
-  const list = inFile(file, id);
+function needList(holder, { id, fields, ordered, most, lists = [] }, prefix = '') {
+  const name = `${prefix}${id}`;
+  const list = inFile(holder, id);
   if (list === undefined) return;
-  if (!Array.isArray(list)) throw new Unusable('shape', id);
-  if (list.length > most) throw new Unusable('many', id, 'unreadable', { count: list.length, most });
+  if (!Array.isArray(list)) throw new Unusable('shape', name);
+  if (list.length > most) throw new Unusable('many', name, 'unreadable', { count: list.length, most });
   list.forEach((item, i) => {
-    if (!isRecord(item)) throw new Unusable('shape', `${id}.${i}`);
-    needShape(item, fields, `${id}.${i}.`);
+    const inside = `${name}.${i}.`;
+    if (!isRecord(item)) throw new Unusable('shape', `${name}.${i}`);
+    needShape(item, fields, inside);
+    lists.forEach((inner) => needList(item, inner, inside));
     if (!ordered) return;
-    if (item.order !== undefined && !Number.isInteger(item.order)) throw new Unusable('shape', `${id}.${i}.order`);
-    needFormat(item.schema, FORMATS[id], `${id}.${i}.schema`);
+    if (item.order !== undefined && !Number.isInteger(item.order)) throw new Unusable('shape', `${inside}order`);
+    needFormat(item.schema, FORMATS[id], `${inside}schema`);
   });
 }
 
@@ -82,20 +83,18 @@ function shown(holder, { id, kind }) {
   return isCoveredIn(kind, text) ? '' : text;
 }
 
-const put = (draft, name, value) => {
-  const [first, ...rest] = name.split('.');
-  return { ...draft, [first]: rest.length === 0 ? value : put(draft[first] ?? {}, rest.join('.'), value) };
-};
-
 /** The items of a list in the order in which a version goes through them, each with its place in the file. */
-function itemsOf(file, { id, ordered }) {
-  const items = (inFile(file, id) ?? []).map((item, from) => ({ item, from }));
+function itemsOf(holder, { id, ordered }) {
+  const items = (inFile(holder, id) ?? []).map((item, from) => ({ item, from }));
   return ordered ? items.toSorted((a, b) => (a.item.order ?? 0) - (b.item.order ?? 0)) : items;
 }
 
-const draftOf = (file) => FORM.reduce((draft, group) => (group.list
-  ? put(draft, group.id, itemsOf(file, group).map(({ item, from }) => ({ ...Object.fromEntries(group.fields.map((field) => [field.id, shown(item, field)])), from })))
-  : group.fields.reduce((next, field) => put(next, field.id, shown(file, field)), draft)), {});
+const withFields = (draft, holder, fields) => fields.reduce((next, field) => putAt(next, field.id, shown(holder, field)), draft);
+const withList = (draft, holder, list) => ({
+  ...draft,
+  [list.id]: itemsOf(holder, list).map(({ item, from }) => (list.lists ?? []).reduce((next, inner) => withList(next, item, inner), withFields({ from }, item, list.fields))),
+});
+const draftOf = (file) => FORM.reduce((draft, group) => (group.list ? withList(draft, file, group) : withFields(draft, file, group.fields)), {});
 
 /** The names under `value` that no field shows, as `tracker.stateMap`. */
 function unknownIn(value, fields, known, prefix) {
@@ -108,24 +107,29 @@ function unknownIn(value, fields, known, prefix) {
   });
 }
 
-/** What the file has and the form does not show: `[{ group, from, name }]`. */
+/** The same in the items of a list, and in the lists that they have. `before` is the way there: by place, and by name. */
+const hiddenItems = (holder, list, before = { at: '', name: '' }) => itemsOf(holder, list).flatMap(({ item, from }) => {
+  const [at, shown] = [`${before.at}${list.id}.${from}`, `${before.name}${list.id}.${nameOf(item, from)}.`];
+  const lists = list.lists ?? [];
+  const ours = [...(list.ordered ? ['schema', 'order'] : []), ...lists.map(({ id }) => id)];
+  const own = unknownIn(item, list.fields, ours, { shown, inside: '' }).map((name) => ({ at, name }));
+  return [...own, ...lists.flatMap((inner) => hiddenItems(item, inner, { at: `${at}.`, name: shown }))];
+});
+
+/** What the file has and the form does not show: `[{ at, name }]`. `at` is the item or the group that has it, by its place in the file. */
 export function hiddenIn(file) {
   const known = new Set(['schema', ...FORM.flatMap(({ id, list, fields }) => (list ? [id] : fields.map((field) => field.id))).map((id) => id.split('.')[0])]);
-  const own = Object.keys(file).filter((key) => !known.has(key)).map((key) => ({ group: null, from: null, name: covered(key) }));
+  const own = Object.keys(file).filter((key) => !known.has(key)).map((key) => ({ at: '', name: covered(key) }));
   return [...own, ...FORM.flatMap((group) => {
-    if (!group.list) {
-      const [key] = group.fields[0].id.split('.');
-      return isRecord(file[key]) ? unknownIn(file[key], group.fields, [], { shown: '', inside: key }).map((name) => ({ group: group.id, from: null, name })) : [];
-    }
-    const ours = group.ordered ? ['schema', 'order'] : [];
-    return itemsOf(file, group).flatMap(({ item, from }) => unknownIn(item, group.fields, ours, { shown: `${group.id}.${nameOf(item, from)}.`, inside: '' }).map((name) => ({ group: group.id, from, name })));
+    if (group.list) return hiddenItems(file, group);
+    const [key] = group.fields[0].id.split('.');
+    return isRecord(file[key]) ? unknownIn(file[key], group.fields, [], { shown: '', inside: key }).map((name) => ({ at: key, name })) : [];
   })];
 }
 
-/** Every field by its general place, as `environments.*.url`, and how many parts the longest one has. */
-const FIELDS = new Set(FORM.flatMap(({ id, list, fields }) => fields.map((field) => (list ? `${id}.*.${field.id}` : field.id))));
-const DEEPEST = Math.max(...[...FIELDS].map((place) => place.split('.').length));
-const isField = (way) => way.length <= DEEPEST && FIELDS.has(way.map(({ key, isItem }) => (isItem ? '*' : key)).join('.'));
+/** How many parts the longest place of a field has. */
+const DEEPEST = Math.max(...[...KIND_AT.keys()].map((place) => place.split('.').length));
+const isField = (way) => way.length <= DEEPEST && KIND_AT.has(way.map(({ key, isItem }) => (isItem ? '*' : key)).join('.'));
 
 /**
  * Credentials where no field shows them, `{ errors, more }`: in a value, in a key, in a comment. They are not the form's to
@@ -197,9 +201,6 @@ export function openForm(text) {
   };
 }
 
-/** The part of the file that a field of the draft came from. */
-const holderOf = (file, group, item) => (group.list ? inFile(file ?? {}, group.id)?.[item.from] : file) ?? {};
-
 /**
  * What is wrong with one field: with what was typed, or with what the file had already. A credential in the file is said
  * when it opens. Its field is empty, so writing takes it out, and there it is no error unless the field is required.
@@ -214,40 +215,50 @@ function checkField(field, text, holder, writing) {
   return problemOf(field, text, !untouched);
 }
 
-function checkItems(group, items, file, writing) {
+/** What is wrong with a field beside the others of its item, or null. */
+function besideOthers({ id, with: other }, item, holder) {
+  const value = valueAt(item, id);
+  if (other && value === '' && valueAt(item, other) !== '') return 'required';
+  if (id === 'artifact.name' && valueAt(item, 'artifact.kind') === 'container' && value !== '' && !IMAGE.test(value.trim())) return 'container';
+  // What it needs besides is a list of commands, which the form does not show.
+  return id === 'stack' && value === 'custom' && holder.verify === undefined ? 'custom' : null;
+}
+
+/** `before` are the items as the file has them, and `name` is the dotted name of the list. */
+function checkItems(list, items, before, name, writing) {
   const errors = [];
-  const fail = (name, code) => { if (!errors.some(({ field }) => field === name)) errors.push({ field: name, code }); };
+  const fail = (field, code) => { if (!errors.some((one) => one.field === field)) errors.push({ field, code }); };
   const ids = new Set();
   let productions = 0;
   items.forEach((item, i) => {
-    const holder = holderOf(file, group, item);
-    for (const field of group.fields) {
-      const code = checkField(field, item[field.id], holder, writing);
-      if (code) fail(`${group.id}.${i}.${field.id}`, code);
+    const holder = before[item.from] ?? {};
+    for (const field of list.fields) {
+      const code = checkField(field, valueAt(item, field.id), holder, writing) ?? besideOthers(field, item, holder);
+      if (code) fail(`${name}.${i}.${field.id}`, code);
     }
-    if (item.id && ids.has(item.id)) fail(`${group.id}.${i}.id`, 'duplicate');
+    if (item.id && ids.has(item.id)) fail(`${name}.${i}.id`, 'duplicate');
     ids.add(item.id);
-    productions += group.ordered && item.role === 'production' ? 1 : 0;
-    if (group.ordered && item.role === 'production' && productions > 1) fail(`${group.id}.${i}.role`, 'one-production');
-    // What it needs besides is a list of commands, which the form does not show.
-    if (item.stack === 'custom' && holder.verify === undefined) fail(`${group.id}.${i}.stack`, 'custom');
+    productions += list.ordered && item.role === 'production' ? 1 : 0;
+    if (list.ordered && item.role === 'production' && productions > 1) fail(`${name}.${i}.role`, 'one-production');
+    for (const inner of list.lists ?? []) errors.push(...checkList(inner, item, holder, writing, `${name}.${i}.`));
   });
   return errors;
 }
 
 /** `from` comes from the window: a place that is in the file, and each once. */
-function placesAreGood(group, items, file) {
-  const count = (inFile(file ?? {}, group.id) ?? []).length;
+function placesAreGood(items, { length }) {
   const from = items.map((item) => item?.from).filter((place) => place !== null);
-  return items.every(isRecord) && from.every((place) => Number.isInteger(place) && place >= 0 && place < count) && new Set(from).size === from.length;
+  return items.every(isRecord) && from.every((place) => Number.isInteger(place) && place >= 0 && place < length) && new Set(from).size === from.length;
 }
 
-function checkList(group, draft, file, writing) {
-  const items = valueAt(draft, group.id);
-  if (!Array.isArray(items) || !placesAreGood(group, items, file)) return [{ field: group.id, code: 'type' }];
-  if (items.length < group.least) return [{ field: group.id, code: 'at-least-one' }];
-  if (items.length > group.most) return [{ field: group.id, code: 'many' }];
-  return checkItems(group, items, file, writing);
+function checkList(list, draft, file, writing, prefix = '') {
+  const name = `${prefix}${list.id}`;
+  const items = valueAt(draft, list.id);
+  const before = inFile(file ?? {}, list.id) ?? [];
+  if (!Array.isArray(items) || !placesAreGood(items, before)) return [{ field: name, code: 'type' }];
+  if (items.length < list.least) return [{ field: name, code: 'at-least-one' }];
+  if (items.length > list.most) return [{ field: name, code: 'many' }];
+  return checkItems(list, items, before, name, writing);
 }
 
 function checkGroup(group, draft, file, writing) {
@@ -277,11 +288,11 @@ export const removeItem = (draft, list, index) => replaceAt(draft, list, valueAt
  * `mayBeRepeated` (form-places.mjs) first.
  */
 export function writtenFor(platform, draft) {
-  const groups = Object.keys(NEEDS).filter((id) => draft && valueAt(draft, `${id}.provider`) === platform);
-  if (groups.length === 0) return null;
-  const names = FORM.filter(({ id }) => groups.includes(id)).flatMap(({ fields }) => fields.filter(({ known }) => !known).map(({ id }) => id));
+  const named = draft ? platformsNamed(draft).filter(({ provider }) => provider === platform) : [];
+  if (named.length === 0) return null;
+  const names = named.flatMap(({ group, at }) => group.fields.filter(({ known }) => !known).map(({ id }) => (group.list ? `${at}.${id}` : id)));
   return {
     written: names.map((field) => ({ field, value: valueAt(draft, field) })).filter(({ value }) => value !== ''),
-    missing: groups.flatMap((id) => NEEDS[id][platform].map((name) => `${id}.${name}`)).filter((field) => valueAt(draft, field) === ''),
+    missing: named.flatMap(({ group, at }) => (NEEDS[group.id][platform] ?? []).map((name) => `${at}.${name}`)).filter((field) => valueAt(draft, field) === ''),
   };
 }

@@ -8,7 +8,7 @@
  * A review is { creates, added, removed, lines, lost }. `lost` names what goes away without being a field that a person
  * emptied: `[{ kind: 'field' | 'comment' | 'secret', name }]`. A credential is never in it, nor in the lines.
  */
-import { valueAt } from './at.mjs';
+import { putAt, valueAt } from './at.mjs';
 import { coveredComment, coveredText } from './covered-text.mjs';
 import { FORM, fromFile, isCoveredIn, toFile } from './delivery-fields.mjs';
 import { checkForm, covered, FORMATS, hiddenIn, hiddenSecrets, inFile, nameOf, readForm } from './delivery-form.mjs';
@@ -30,8 +30,8 @@ function applied(value, { path: [key, ...rest], value: next }) {
 /** A place as a person reads it, with the items of a list by their id: as they were in the file, or as the new one has it. */
 function placeName(file, { path, value }) {
   let part = file;
-  return path.map((key) => {
-    part = typeof key === 'number' && typeof value === 'object' ? value : part?.[key];
+  return path.map((key, i) => {
+    part = i === path.length - 1 && typeof key === 'number' && typeof value === 'object' ? value : part?.[key];
     return typeof key === 'number' ? nameOf(part, key) : covered(key);
   }).join('.');
 }
@@ -80,41 +80,47 @@ function ordersOf(items, before) {
   return orders.every((order, i) => order > (orders[i - 1] ?? 0) && order <= most) ? orders : items.map((_, i) => i + 1);
 }
 
-function newItem(group, item, order) {
-  const values = group.fields.filter(({ id }) => item[id].trim() !== '').map(({ id, kind }) => [id, toFile(kind, item[id].trim())]);
-  if (!group.ordered) return Object.fromEntries(values);
-  const role = values.findIndex(([id]) => id === 'role') + 1;
-  return Object.fromEntries([['schema', FORMATS[group.id]], ...values.slice(0, role), ['order', order], ...values.slice(role)]);
+function newItem({ id: name, fields, ordered, lists = [] }, item, order) {
+  const own = fields.reduce((next, { id, kind }) => {
+    const text = valueAt(item, id).trim();
+    const filled = text === '' ? next : putAt(next, id, toFile(kind, text));
+    return ordered && id === 'role' ? { ...filled, order } : filled;
+  }, ordered ? { schema: FORMATS[name] } : {});
+  return lists.reduce((next, inner) => (item[inner.id].length === 0 ? next : { ...next, [inner.id]: item[inner.id].map((one) => newItem(inner, one)) }), own);
 }
 
-/** Fields by their place in the file first, then removals from the last one, then new items: no place moves before it is used. */
-function editList(edit, group, draft, file) {
-  const path = group.id.split('.');
-  const before = inFile(file, group.id) ?? [];
-  const items = valueAt(draft, group.id);
-  const orders = group.ordered ? ordersOf(items, before) : [];
-  items.forEach((item, i) => {
-    if (item.from === null) return;
-    group.fields.forEach((field) => editField(edit, field, item[field.id], before[item.from], [...path, item.from]));
-    if (!group.ordered) return;
-    edit.set([...path, item.from, 'schema'], FORMATS[group.id]);
-    edit.set([...path, item.from, 'order'], orders[i]);
+/**
+ * What an item has first, by its place in the file, then removals from the last one, then new items: no place moves before
+ * it is used. It answers the places in the file of what goes away, as `environments.1` or `environments.0.approvers.2`.
+ */
+function editList(edit, list, draft, file, way = []) {
+  const path = [...way, list.id];
+  const before = inFile(file, list.id) ?? [];
+  const items = valueAt(draft, list.id);
+  const orders = list.ordered ? ordersOf(items, before) : [];
+  const inside = items.flatMap((item, i) => {
+    if (item.from === null) return [];
+    const [at, holder] = [[...path, item.from], before[item.from]];
+    list.fields.forEach((field) => editField(edit, field, valueAt(item, field.id), holder, at));
+    if (list.ordered) { edit.set([...at, 'schema'], FORMATS[list.id]); edit.set([...at, 'order'], orders[i]); }
+    return (list.lists ?? []).flatMap((inner) => editList(edit, inner, item, holder, at));
   });
   const gone = before.map((_, from) => from).filter((from) => !items.some((item) => item.from === from));
-  // A list that is emptied goes away with its key: the contract has no empty lists.
-  if (gone.length > 0 && items.length === 0) edit.remove(path);
-  else gone.toReversed().forEach((from) => edit.remove([...path, from]));
-  items.forEach((item, i) => { if (item.from === null) edit.set([...path, (edit.at(path) ?? []).length], newItem(group, item, orders[i])); });
-  return gone;
+  // A list that is emptied goes away with its key, unless the contract wants the key.
+  if (items.length > 0) gone.toReversed().forEach((from) => edit.remove([...path, from]));
+  else if (list.always && (gone.length > 0 || edit.at(path) === undefined)) edit.set(path, []);
+  else if (gone.length > 0) edit.remove(path);
+  items.forEach((item, i) => { if (item.from === null) edit.set([...path, (edit.at(path) ?? []).length], newItem(list, item, orders[i])); });
+  return [...inside, ...gone.map((from) => [...path, from].join('.'))];
 }
 
-/** Every credential that is in a field of the file: `{ name, value, stays }`. */
-function secretsIn(file) {
-  return FORM.flatMap((group) => {
-    const holders = group.list ? (inFile(file, group.id) ?? []).map((item, i) => ({ holder: item, prefix: `${group.id}.${nameOf(item, i)}.` })) : [{ holder: file, prefix: '' }];
-    return holders.flatMap(({ holder, prefix }) => group.fields
+/** Every credential that is in a field of the file: `{ name, value, kind }`. */
+function secretsIn(file, groups = FORM, before = '') {
+  return groups.flatMap((group) => {
+    const holders = group.list ? (inFile(file, group.id) ?? []).map((item, i) => ({ holder: item, prefix: `${before}${group.id}.${nameOf(item, i)}.` })) : [{ holder: file, prefix: before }];
+    return holders.flatMap(({ holder, prefix }) => [...group.fields
       .map((field) => ({ name: `${prefix}${field.id}`, value: inFile(holder, field.id), kind: field.kind }))
-      .filter(({ value, kind }) => typeof value === 'string' && isCoveredIn(kind, value)));
+      .filter(({ value, kind }) => typeof value === 'string' && isCoveredIn(kind, value)), ...secretsIn(holder, group.lists ?? [], prefix)]);
   });
 }
 
@@ -129,11 +135,9 @@ function commentsLost(before, after) {
 function change(text, file, draft) {
   const edit = editor(file);
   edit.set(['schema'], FORMATS.file);
-  const hidden = hiddenIn(file);
-  const lost = FORM.flatMap((group) => {
-    const gone = (group.list ? editList : editGroup)(edit, group, draft, file);
-    return hidden.filter((one) => one.group === group.id && (group.list ? gone.includes(one.from) : gone.length > 0));
-  });
+  const gone = new Set(FORM.flatMap((group) => (group.list ? editList : editGroup)(edit, group, draft, file)));
+  // A place goes with any that it is in. Asked by its own few parts: a file can have thousands of names, and of places that go.
+  const lost = hiddenIn(file).filter(({ at }) => at.split('.').some((_, i, keys) => gone.has(keys.slice(0, i + 1).join('.'))));
   const edited = edit.edits.reduce((rest, { path, value }) => (value === undefined ? removeAt(rest, path) : setAt(rest, path, value)), text);
   const next = draft.dropComments === true ? withoutComments(edited).text : edited;
   if (!isSame(valueOf(readText(next).root), edit.value())) throw new Error('The new text does not say what the form says. Nothing was written.');

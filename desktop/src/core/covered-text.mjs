@@ -5,11 +5,9 @@
  * What a field shows follows the rule of the field. For what no field shows, and for comments, this is a help and not a
  * guarantee: it knows the shapes of credentials, and the names that people give them.
  */
-import { FORM, isCoveredIn } from './delivery-fields.mjs';
+import { isCoveredIn, KIND_AT } from './delivery-fields.mjs';
 import { readText } from './json-text.mjs';
 import { COVER, isNamedSecret, saysSecret, withoutTokens } from './secrets.mjs';
-
-const KIND_AT = new Map(FORM.flatMap(({ id, list, fields }) => fields.map((field) => [list ? `${id}.*.${field.id}` : field.id, field.kind])));
 
 /** The values under `node` to cover, `{ start, end, text }`. `name` is its place, with `*` for each item of a list. */
 function valuesIn(node, name, named) {

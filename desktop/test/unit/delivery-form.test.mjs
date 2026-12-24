@@ -3,8 +3,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { FORM, emptyItem } from '../../src/core/delivery-fields.mjs';
-import { moveItem, openForm, writtenFor } from '../../src/core/delivery-form.mjs';
+import { addItem, moveItem, openForm, removeItem, writtenFor } from '../../src/core/delivery-form.mjs';
 import { reviewOf } from '../../src/core/delivery-review.mjs';
+import { withoutComments } from '../../src/core/json-text.mjs';
 import { changesIn } from '../../src/core/line-changes.mjs';
 import { replaceAt, valueAt } from '../../src/core/at.mjs';
 
@@ -18,6 +19,11 @@ const TOKEN = `gh${'p'}_${'a1B2c3D4e5F6g7H8i9J0'}${'k1L2'}`;
 const edit = (draft, changes) => Object.entries(changes).reduce((next, [name, value]) => replaceAt(next, name, value), draft);
 const codes = ({ errors }) => errors.map(({ field, code }) => `${field}: ${code}`);
 const changed = (text, changes) => reviewOf(text, edit(openForm(text).draft, changes));
+/** Every field with a value in HAND, `[name, field]`. Only its second environment has approvers. */
+const NAMES = FORM.flatMap(({ id, list, fields, lists = [] }) => [
+  ...fields.map((field) => [list ? `${id}.0.${field.id}` : field.id, field]),
+  ...lists.flatMap((inner) => inner.fields.map((field) => [`${id}.1.${inner.id}.0.${field.id}`, field])),
+]);
 
 test('a file written by hand opens, and says what it has that the form does not show', () => {
   const { state, draft, comments, strict, kept, errors, problem } = openForm(HAND);
@@ -47,9 +53,8 @@ test('one change is one line, and everything else stays as it was typed', () => 
 test('every field of the form can be changed, and the file then says what the form says', () => {
   const VALUES = { slug: 'new-one', variable: 'NEW_TOKEN', site: 'https://new.example', url: 'https://new.example/app', repository: 'new/one', branch: 'release/1', project: 'NEW', text: 'New name', channel: '#new', environment: 'new env', path: 'new/place', artifact: 'registry.example/new', account: '712020:0a1b2c3d-1111-2222-3333-444455556666', amount: '7.5', 'yes-no': 'no' };
   const { draft } = openForm(HAND);
-  const names = FORM.flatMap(({ id, list, fields }) => (list ? fields.map((field) => [`${id}.0.${field.id}`, field]) : fields.map((field) => [field.id, field])));
-  assert.ok(names.length >= 25);
-  for (const [name, { kind, choices }] of names) {
+  assert.ok(NAMES.length >= 25);
+  for (const [name, { kind, choices }] of NAMES) {
     const value = choices ? choices.find((choice) => choice !== valueAt(draft, name) && choice !== 'production') : VALUES[kind];
     const { errors, next } = changed(HAND, { [name]: value });
     assert.deepEqual(errors, [], name);
@@ -96,17 +101,53 @@ test('a project with no file starts empty, with nothing invented, and gets a who
   const texts = (value) => (typeof value === 'string' ? [value] : Object.values(value ?? {}).flatMap(texts));
   assert.deepEqual(new Set(texts(draft)), new Set(['']));
   assert.deepEqual(errors, [], 'a new form does not begin with reproaches');
-  assert.deepEqual(codes(reviewOf(null, draft)), ['tenant: required', 'components: at-least-one', 'environments: at-least-one']);
+  assert.deepEqual(codes(reviewOf(null, draft)), ['tenant: required', 'components: at-least-one']);
   const filled = { ...draft, tenant: 'pay', components: [{ ...emptyItem('components'), id: 'app', path: '.', stack: 'node' }], environments: [{ ...emptyItem('environments'), id: 'live', role: 'production', url: 'https://pay.example', approval: 'platform' }] };
   const { next, review } = reviewOf(null, filled);
   assert.deepEqual(JSON.parse(next), { schema: 'tenant.v1', tenant: 'pay', components: [{ id: 'app', path: '.', stack: 'node' }], environments: [{ schema: 'environment.v1', id: 'live', role: 'production', order: 1, url: 'https://pay.example', approval: 'platform' }] });
   assert.deepEqual([review.creates, review.removed, review.lines.every(({ kind }) => kind === 'added'), next.endsWith('}\n')], [true, 0, true, true]);
+  assert.deepEqual(JSON.parse(reviewOf(null, { ...filled, environments: [] }).next).environments, [], 'the format wants the list, also with nothing in it');
+});
+
+test('what is inside an item is changed there, and goes where the item goes', () => {
+  const { draft } = openForm(HAND);
+  const APPROVERS = '"approvers": [{ "provider": "github", "accountId": "1002" }], ';
+  assert.equal(reviewOf(HAND, removeItem(draft, 'environments.1.approvers', 0)).next, HAND.replace(APPROVERS, ''), 'a list with nothing left goes away with its name');
+  const two = edit(addItem(draft, 'environments.1.approvers'), { 'environments.1.approvers.1.provider': 'gitlab', 'environments.1.approvers.1.accountId': '7' });
+  const added = reviewOf(HAND, two);
+  assert.deepEqual([added.next, added.places], [HAND.replace('"1002" }]', '"1002" }, { "provider": "gitlab", "accountId": "7" }]'), ['environments.live.approvers.7']]);
+  const first = reviewOf(HAND, edit(addItem(draft, 'environments.0.approvers'), { 'environments.0.approvers.0.provider': 'jira', 'environments.0.approvers.0.accountId': '9' }));
+  assert.deepEqual(openForm(first.next).draft.environments.map(({ approvers }) => approvers.map(({ accountId }) => accountId)), [['9'], ['1002']]);
+  const moved = openForm(reviewOf(HAND, moveItem(two, 'environments', 1)).next).draft.environments;
+  assert.deepEqual(moved.map(({ id, approvers }) => [id, approvers.length]), [['live', 2], ['dev', 0]]);
+  const NOTED = HAND.replace('"accountId": "1002" }', '"accountId": "1002", "note": "in the office" }');
+  assert.ok(openForm(NOTED).kept.includes('environments.live.approvers.1002.note'));
+  assert.deepEqual(reviewOf(NOTED, removeItem(openForm(NOTED).draft, 'environments.1.approvers', 0)).review.lost, [{ kind: 'field', name: 'environments.live.approvers.1002.note' }]);
+  assert.deepEqual(reviewOf(NOTED, removeItem(openForm(NOTED).draft, 'environments', 1)).review.lost.map(({ name }) => name), ['environments.live.commands', 'environments.live.approvers.1002.note']);
+  const none = reviewOf(HAND, { ...draft, environments: [] });
+  assert.deepEqual([JSON.parse(withoutComments(none.next).text).environments, none.review.lost.filter(({ kind }) => kind === 'field').length], [[], 2]);
+});
+
+test('what a build makes is said whole or not at all, and only an image needs its registry', () => {
+  const [kind, name] = ['components.0.artifact.kind', 'components.0.artifact.name'];
+  assert.deepEqual(codes(changed(HAND, { [name]: '' })), [`${name}: required`]);
+  assert.deepEqual(codes(changed(HAND, { [kind]: '' })), [`${kind}: required`]);
+  assert.doesNotMatch(changed(HAND, { [kind]: '', [name]: '' }).next, /artifact/);
+  for (const wrong of ['My App', 'pay-api', 'ghcr.io/example/Pay', 'ghcr.io/example/pay:1.0']) assert.deepEqual(codes(changed(HAND, { [name]: wrong })), [`${name}: container`], wrong);
+  assert.deepEqual(codes(changed(HAND, { [kind]: 'package', [name]: '@example/Pay' })), []);
+});
+
+test('a platform of an approver that this version does not know stays, and cannot be typed', () => {
+  const other = HAND.replace('"provider": "github", "accountId"', '"provider": "bitbucket", "accountId"');
+  assert.deepEqual([openForm(other).errors, openForm(other).draft.environments[1].approvers[0].provider], [[], 'bitbucket']);
+  assert.equal(changed(other, { tenant: 'cards' }).next, other.replace('"payments"', '"cards"'));
+  assert.deepEqual(codes(changed(HAND, { 'environments.1.approvers.0.provider': 'bitbucket' })), ['environments.1.approvers.0.provider: choice']);
+  assert.deepEqual(codes(openForm(HAND.replace('"provider": "slack"', '"provider": "irc"'))), ['chat.0.provider: choice'], 'of the messages the command line knows them all');
 });
 
 test('a value shaped like a secret is refused in every field, and is never repeated', () => {
   const secrets = [TOKEN, `glpat-${'x7Y8z9A1b2C3d4E5f6G7'}`, `xoxb-${'1234567890'}-abcdefghij`, `AKIA${'IOSFODNN7ABCDEFG'}`, 'https://maria:hunter2@example.com', `-----BEGIN ${'PRIVATE'} KEY-----`];
-  for (const { id, list, fields } of FORM) for (const field of fields) for (const secret of secrets) {
-    const name = list ? `${id}.0.${field.id}` : field.id;
+  for (const [name] of NAMES) for (const secret of secrets) {
     const refused = changed(HAND, { [name]: secret });
     assert.ok(refused.errors.some((error) => error.field === name), `${name}: ${secret.slice(0, 6)}`);
     assert.equal(refused.next, undefined);
@@ -137,9 +178,10 @@ test('what is wrong or missing is said by field', () => {
     [{ 'tracker.site': 'http://a.example' }, 'tracker.site: site'], [{ 'environments.0.url': 'https://a.example/?token=1' }, 'environments.0.url: secret'], [{ 'environments.0.url': 'a.example' }, 'environments.0.url: address'],
     [{ 'environments.0.id': 'live' }, 'environments.1.id: duplicate'], [{ 'environments.0.role': 'production' }, 'environments.1.role: one-production'], [{ 'environments.0.role': '' }, 'environments.0.role: required'],
     [{ 'components.0.path': '../secret' }, 'components.0.path: path'], [{ 'components.0.stack': 'custom' }, 'components.0.stack: custom'], [{ 'limits.modelUsdPerRun': '-1' }, 'limits.modelUsdPerRun: amount'], [{ 'limits.modelUsdPerRun': '0' }, 'limits.modelUsdPerRun: amount'], [{ 'limits.modelUsdPerRun': '10001' }, 'limits.modelUsdPerRun: amount'],[{ 'limits.modelUsdPerRun': '5,5' }, 'limits.modelUsdPerRun: amount'],
-    [{ 'chat.channel': 'pay\u202Eyap' }, 'chat.channel: characters'], [{ 'chat.channel': 'x'.repeat(101) }, 'chat.channel: long'], [{ 'chat.channel': 7 }, 'chat.channel: type'], [{ 'approvers.production.0.accountId': 'maria@example.com' }, 'approvers.production.0.accountId: account'],
+    [{ 'chat.0.channel': 'pay\u202Eyap' }, 'chat.0.channel: characters'], [{ 'chat.0.channel': 'x'.repeat(101) }, 'chat.0.channel: long'], [{ 'chat.0.channel': 7 }, 'chat.0.channel: type'], [{ 'chat.0.provider': '' }, 'chat.0.provider: required'],
+    [{ 'environments.1.approvers.0.accountId': 'maria@example.com' }, 'environments.1.approvers.0.accountId: account'], [{ 'environments.1.approvers': 'x' }, 'environments.1.approvers: type'], [{ 'environments.0.approvers': [{ provider: 'github', accountId: '1', from: 0 }] }, 'environments.0.approvers: type'], [{ 'environments.0.forgeEnvironment': '..' }, 'environments.0.forgeEnvironment: environment'],
   ]) assert.deepEqual(codes(reviewOf(HAND, edit(draft, changes))), [expected], JSON.stringify(changes).slice(0, 80));
-  const many = { ...draft, environments: Array.from({ length: 21 }, (_, i) => ({ ...emptyItem('environments'), id: `e${i}`, role: 'other' })) };
+  const many = { ...draft, environments: Array.from({ length: 51 }, (_, i) => ({ ...emptyItem('environments'), id: `e${i}`, role: 'other' })) };
   assert.deepEqual(codes(reviewOf(HAND, many)), ['environments: many']);
   for (const odd of [{ ...draft, environments: [{ ...draft.environments[0], from: 9 }] }, { ...draft, environments: [draft.environments[0], { ...draft.environments[0], id: 'two' }] }, { ...draft, components: 'x' }, null, 'x', {}]) assert.ok(reviewOf(HAND, odd).errors.length > 0, 'whatever the window sends');
 });
@@ -148,7 +190,8 @@ test('a file that the form cannot take whole is not opened in part', () => {
   for (const [text, state, code, line, field] of [
     ['{', 'unreadable', 'syntax', 1, null], ['', 'unreadable', 'syntax', 1, null], [HAND.replace('"tenant": "payments"', '"tenant": "a",\n  "tenant": "b"'), 'unreadable', 'twice', 5, null],
     ['[]', 'unreadable', 'shape', 1, ''], [STRICT.replace('"room-booking"', '5'), 'unreadable', 'shape', 3, 'tenant'], [STRICT.replace('"order": 3', '"order": "3"'), 'unreadable', 'shape', 7, 'environments.0.order'],
-    ['{"schema":"other.v1"}', 'unreadable', 'schema', 1, 'schema'], ['{"environments":[1]}', 'unreadable', 'shape', 1, 'environments.0'], ['{"approvers":[]}', 'unreadable', 'shape', 1, 'approvers'],
+    ['{"schema":"other.v1"}', 'unreadable', 'schema', 1, 'schema'], ['{"environments":[1]}', 'unreadable', 'shape', 1, 'environments.0'], ['{"chat":{}}', 'unreadable', 'shape', 1, 'chat'],
+    ['{"components":[{"artifact":"x"}]}', 'unreadable', 'shape', 1, 'components.0.artifact'], ['{"environments":[{"approvers":{}}]}', 'unreadable', 'shape', 1, 'environments.0.approvers'], ['{"environments":[{"approvers":[{"accountId":1}]}]}', 'unreadable', 'shape', 1, 'environments.0.approvers.0.accountId'],
   ]) {
     const opened = openForm(text);
     assert.deepEqual([opened.state, opened.problem, opened.draft], [state, { code, line, field }, null], text.slice(0, 40));
@@ -170,6 +213,9 @@ test('what a platform needs and the file does not have is said, and only for the
   assert.deepEqual(writtenFor('github', draft).missing, ['forge.defaultBranch']);
   assert.deepEqual(writtenFor('jira', draft).written.map(({ field }) => field), ['tracker.site', 'tracker.project', 'tracker.credentials.user', 'tracker.credentials.token']);
   for (const guide of ['gitlab', 'linear', 'foundry']) assert.equal(writtenFor(guide, draft), null, guide);
+  const second = edit(addItem(draft, 'chat'), { 'chat.1.provider': 'slack', 'chat.1.channel': '#ops' });
+  assert.deepEqual([writtenFor('slack', second).written.map(({ field }) => field), writtenFor('slack', second).missing], [['chat.0.channel', 'chat.0.connectedBy', 'chat.1.channel'], ['chat.1.connectedBy']]);
+  assert.deepEqual(writtenFor('slack', edit(draft, { 'forge.provider': 'slack' })).missing, [], 'a platform in the wrong place needs nothing there');
   assert.equal(writtenFor('github', null), null);
 });
 

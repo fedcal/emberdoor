@@ -13,16 +13,21 @@ const idsOf = (id, draft) => fieldsInUse(group(id), draft).map((field) => field.
 test('every field of the form is found by its name, and nothing else is', () => {
   for (const { id, list, fields } of FORM) for (const field of fields) {
     const found = placeOf(list ? `${id}.12.${field.id}` : field.id);
-    assert.deepEqual([found.group.id, found.field.id, found.index], [id, field.id, list ? 12 : null]);
+    assert.deepEqual([found.group.id, found.field.id, found.index, found.owners], [id, field.id, list ? 12 : null, []]);
   }
   assert.deepEqual([placeOf('components').field, placeOf('components').group.id], [null, 'components']);
-  for (const other of ['', 'nowhere', 'environments.x.id', 'environments.1', 'environments.1.nothing', 'constructor']) assert.equal(placeOf(other), null, other);
+  const inside = placeOf('environments.1.approvers.3.accountId');
+  assert.deepEqual([inside.group.id, inside.field.id, inside.index, inside.owners.map((one) => [one.group.id, one.index])], ['approvers', 'accountId', 3, [['environments', 1]]]);
+  assert.deepEqual([placeOf('environments.1.approvers').field, placeOf('environments.1.approvers').group.id], [null, 'approvers']);
+  for (const other of ['', 'nowhere', 'environments.x.id', 'environments.1', 'environments.1.nothing', 'environments.1.approvers.0', 'components.1.approvers.0.accountId', 'approvers', 'constructor']) assert.equal(placeOf(other), null, other);
 });
 
 test('away from its group a field says which item it is of, in both languages', () => {
   const [en, it] = ['en', 'it'].map((language) => translator(language));
   assert.equal(titleOf(en, 'environments.1.url'), 'Environment 2: Address');
-  assert.equal(titleOf(it, 'approvers.production.0.accountId'), 'Chi approva la produzione, 1: Id dell’account');
+  assert.equal(titleOf(en, 'environments.1.approvers.0.accountId'), 'Environment 2, Approver 1: Id of the account');
+  assert.equal(titleOf(it, 'environments.1.approvers.0.accountId'), 'Ambiente 2, Approvatore 1: Id dell’account');
+  assert.equal(titleOf(en, 'environments.1.approvers'), 'Environment 2, Approvers');
   assert.equal(titleOf(en, 'components'), 'Components');
   assert.equal(titleOf(en, 'tenant'), 'Project: Identifier');
   assert.equal(titleOf(en, 'something.else'), 'something.else');
@@ -43,21 +48,24 @@ test('an error about one value goes when that value is right, and the others sta
   const left = (draft) => standing(wrong, draft).map(({ field }) => field);
   assert.deepEqual(left(replaceAt(EMPTY, 'tenant', 'Not good')), ['tenant', 'tracker.provider', 'components', '']);
   assert.deepEqual(left(replaceAt(replaceAt(EMPTY, 'tenant', 'rooms'), 'tracker.provider', 'jira')), ['components', '']);
+  const made = (kind) => ({ ...EMPTY, components: [{ id: 'a', path: '.', stack: 'node', artifact: { kind, name: '' }, from: null }] });
+  const half = [{ field: 'components.0.artifact.name', code: 'required' }];
+  assert.deepEqual([standing(half, made('file')).length, standing(half, made('')).length], [1, 0], 'asked only for the sake of the field beside it');
   assert.deepEqual(standing([{ field: 'environments.0.role', code: 'one-production' }], { ...EMPTY, environments: [{ role: 'production' }] }).length, 1);
 });
 
 test('no error goes away before something is changed, whatever it is about', () => {
   const secret = ['ghp', 'A1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6Q7r8'].join('_');
-  const environment = (id, role) => ({ id, label: '', role, url: '', approval: '', forgeEnvironment: '', from: null });
-  const component = (id, stack) => ({ id, path: '.', stack, artifact: '', from: null });
+  const environment = (id, role) => ({ id, label: '', role, url: '', approval: '', forgeEnvironment: '', approvers: [], from: null });
+  const component = (id, stack, artifact = { kind: '', name: '' }) => ({ id, path: '.', stack, artifact, from: null });
   const drafts = [
     EMPTY,
-    { ...EMPTY, tenant: 'x', components: [component('a', 'node'), component('a', 'custom')], environments: [environment('live', 'production'), environment('live', 'production')] },
+    { ...EMPTY, tenant: 'x', components: [component('a', 'node'), component('a', 'custom'), component('b', 'node', { kind: 'container', name: 'pay' }), component('c', 'node', { kind: 'file', name: '' })], environments: [environment('live', 'production'), environment('live', 'production')] },
     replaceAt(replaceAt(EMPTY, 'tracker.site', 'https://a.example'), 'forge.credentials.token', secret),
     { ...EMPTY, components: Array.from({ length: 51 }, (_, i) => component(`c${i}`, 'node')) },
   ];
   const all = drafts.flatMap((draft) => { const errors = checkForm(draft, {}, { writing: true }); assert.deepEqual(standing(errors, draft), errors); return errors; });
-  assert.deepEqual([...new Set(all.map(({ code }) => code))].sort(), ['at-least-one', 'custom', 'duplicate', 'many', 'one-production', 'required', 'secret']);
+  assert.deepEqual([...new Set(all.map(({ code }) => code))].sort(), ['at-least-one', 'container', 'custom','duplicate', 'many', 'one-production', 'required', 'secret']);
   const opened = openForm(JSON.stringify({ schema: 'tenant.v1', tenant: 'rooms', forge: { provider: 'github', credentials: { token: secret } } }));
   assert.ok(opened.errors.some(({ code }) => code === 'secret'));
   assert.deepEqual(standing(opened.errors, opened.draft), opened.errors, 'a credential in the file is said when it opens');
@@ -65,10 +73,10 @@ test('no error goes away before something is changed, whatever it is about', () 
 
 test('a value that looks like a password is not repeated away from its field', () => {
   const secret = ['ghp', 'A1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6Q7r8'].join('_');
-  for (const [name, value, may] of [['forge.credentials.token', secret, false], ['forge.credentials.token', 'HUNTER2', false], ['forge.credentials.token', 'GITHUB_READ_TOKEN', true], ['chat.channel', secret, false], ['chat.channel', '#payments', true], ['nowhere', 'x', false]]) assert.equal(mayBeRepeated(name, value), may, name);
+  for (const [name, value, may] of [['forge.credentials.token', secret, false], ['forge.credentials.token', 'HUNTER2', false], ['forge.credentials.token', 'GITHUB_READ_TOKEN', true], ['chat.0.channel', secret, false], ['chat.0.channel', '#payments', true], ['nowhere', 'x', false]]) assert.equal(mayBeRepeated(name, value), may, name);
 });
 
 test('the platforms of the file are named once each', () => {
   assert.deepEqual(platformsIn(EMPTY), []);
-  assert.deepEqual(platformsIn(replaceAt(replaceAt(replaceAt(EMPTY, 'forge.provider', 'github'), 'tracker.provider', 'github'), 'chat.provider', 'slack')), ['github', 'slack']);
+  assert.deepEqual(platformsIn(replaceAt(replaceAt(replaceAt(EMPTY, 'forge.provider', 'github'), 'tracker.provider', 'github'), 'chat', [{ provider: 'slack' }, { provider: '' }, { provider: 'slack' }])), ['github', 'slack']);
 });
