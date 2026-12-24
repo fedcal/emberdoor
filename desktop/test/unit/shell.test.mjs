@@ -61,6 +61,7 @@ test('permissions, downloads, navigation and new windows are denied', () => {
 
   const contents = { handlers: {}, setWebRTCIPHandlingPolicy: (policy) => { contents.policy = policy; }, on: (name, f) => { contents.handlers[name] = f; }, setWindowOpenHandler: (f) => { contents.open = f; } };
   lockContents(contents);
+  assert.deepEqual(Object.keys(contents.handlers).sort(), ['will-attach-webview', 'will-frame-navigate', 'will-navigate', 'will-redirect'], 'a page, a frame in it, an answer that sends elsewhere, and a page inside a page');
   for (const handler of [session.handlers['will-download'], ...Object.values(contents.handlers)]) {
     let prevented = false;
     handler({ preventDefault: () => { prevented = true; } });

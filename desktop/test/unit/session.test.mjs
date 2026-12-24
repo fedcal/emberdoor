@@ -8,6 +8,9 @@ import { connect } from '../../src/main/wiring.mjs';
 import { strictTranslator } from '../strict-texts.mjs';
 import { PARTS } from '../../src/parts/index.mjs';
 
+/** Long enough for every answer that is there to be used. */
+const turn = () => new Promise((resolve) => { setTimeout(resolve, 5); });
+
 /** A window's logic with scripted answers; `asked` is every question it put. */
 function setup(answers = {}, parts = PARTS) {
   const asked = [];
@@ -169,6 +172,46 @@ test('an answer about a project that is no longer open is dropped, and the new o
   answers[0]({ verdict: 'failed', checks: [] });
   await checks;
   assert.deepEqual([state().doctor, state().busy, state().status], [null, false, null]);
+});
+
+test('what is read for one project is never shown under the next, not even until its own is there', async () => {
+  const cases = {
+    'config.load': { late: { state: 'saved', config: emptyConfig() }, shown: (state) => state.saved, begin: (session) => session.chooseProject() },
+    'delivery.read': { late: { state: 'found', of: '/one' }, shown: (state) => state.delivery, begin: (session) => session.chooseProject() },
+    'delivery.read again': { late: { state: 'found', of: '/one' }, shown: (state) => state.delivery, begin: async (session, answers) => { const opening = session.chooseProject(); await turn(); answers.shift()({ state: 'absent' }); await opening; return session.show('approvals'); } },
+  };
+  for (const [name, { late, shown, begin }] of Object.entries(cases)) {
+    const answers = [];
+    let path = '/one';
+    const { session, state } = setup({ 'project.choose': () => ({ name: 'x', path }), [name.split(' ')[0]]: () => new Promise((resolve) => { answers.push(resolve); }) });
+    await session.start();
+    const first = begin(session, answers);
+    await turn();
+    path = '/two';
+    const second = session.chooseProject();
+    await turn();
+    assert.equal(state().project.path, '/two', name);
+    answers.shift()(late);
+    await turn();
+    assert.equal(shown(state()), null, name);
+    answers.shift()({ state: 'new', config: emptyConfig() });
+    await Promise.all([first, second]);
+    assert.notEqual(shown(state()), null, `${name}: its own is shown`);
+  }
+});
+
+test('a problem with a project that is no longer open is not said', async () => {
+  let refuse;
+  let path = '/one';
+  const { session, state } = setup({ 'project.choose': () => ({ name: 'x', path }), 'project.doctor': () => new Promise((resolve) => { refuse = () => resolve({ error: 'unexpected' }); }) });
+  await session.start();
+  await session.chooseProject();
+  const checks = session.runDoctor();
+  path = '/two';
+  await session.chooseProject();
+  refuse();
+  await checks;
+  assert.equal(state().status, null);
 });
 
 test('what is typed while a save is going on is still to be saved', async () => {

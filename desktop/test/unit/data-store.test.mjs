@@ -244,3 +244,11 @@ test('when the disk is full, or refuses, the saved document stays where it was a
     assert.deepEqual([await raw('things', 'a'), (await readdir(path.join(directory, 'things'))).length], ['{"old":true}', 1], what);
   }
 });
+
+test('a file that may be moved and not copied is moved beside, and the new one takes its place', async () => {
+  const { directory, plant, raw, aside } = createFiles();
+  const store = createJsonStore(directory, { disk: { copyFile: async () => { throw Object.assign(new Error('no'), { code: 'EACCES' }); }, rename } });
+  await plant('things', 'a', '{"old":true}');
+  await store.write('things', 'a', { old: false }, { keep: true });
+  assert.deepEqual([JSON.parse(await raw('things', 'a')), await aside()], [{ old: false }, ['{"old":true}']]);
+});

@@ -1,7 +1,8 @@
 import { after, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
-import { mkdir, mkdtemp, realpath, rm, symlink, writeFile } from 'node:fs/promises';
+import { constants, existsSync, readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { mkdir, mkdtemp, open, realpath, rm, symlink, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { createDelivery } from '../../src/computer/delivery-file.mjs';
@@ -99,6 +100,13 @@ test('the file is read only when it is a plain file inside the project', { skip:
   const [folder, place] = await make('folder');
   await mkdir(place);
   assert.equal((await read(folder)).state, 'unreadable');
+  const [piped, pipe] = await make('piped');
+  execFileSync('mkfifo', [pipe]);
+  const answer = read(piped).then(({ state }) => state);
+  const first = await Promise.race([answer, new Promise((resolve) => { setTimeout(resolve, 2000, 'it waits for ever'); })]);
+  // Whoever waits to read it goes on, so that the test can end when it fails.
+  await (await open(pipe, constants.O_RDWR | constants.O_NONBLOCK)).close();
+  assert.equal(first, 'unreadable', 'a pipe, which would hold the app up');
 });
 
 test('an address is opened as it was shown, and not after another project is opened', async () => {
