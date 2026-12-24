@@ -3,12 +3,12 @@ title: Economia dei token
 description: "Sette meccanismi che riducono il costo di una sessione, in ordine di impatto, ciascuno col codice che lo implementa, e come viene calcolata la stima."
 sidebar:
   order: 3
-last_reviewed: "2026-12-08"
+last_reviewed: "2026-12-24"
 ---
 
 Il controllo dei costi è un problema di ingegneria con leve misurabili, non un atteggiamento.
-Foundry ne implementa sette. Sei sono imposte dal codice; la settima è una pratica, e questa pagina
-lo dice.
+Foundry ne implementa sette nel codice. Il settimo si limita a ricordare all'agente che cosa fare, e
+questa pagina lo dice.
 
 ## I sette meccanismi, in ordine di impatto
 
@@ -22,10 +22,11 @@ subagente. Oltre tre volte `handoffSummaryTokenBudget` — 900 token con il defa
 ritorno viene negato e all'agente viene detto di scrivere un artefatto sul blackboard e rispondere
 con il percorso, un riassunto dentro il budget e le eventuali domande bloccanti.
 
-Il gate gira solo con `enforcement: gate`. Con `warn` o `off` non fa nulla, quindi un profilo che
-abbassa l'enforcement disattiva anche il risparmio più grande.
+Il gate è attivo a ogni livello di enforcement tranne `off`: con `warn` nega esattamente come con
+`gate`. Si regola con `handoffSummaryTokenBudget`, non con `enforcement`, quindi un profilo che
+abbassa l'enforcement (come `startup-mvp`) conserva il risparmio più grande.
 
-### 2. Memoria a indice prima
+### 2. Prima l'indice della memoria
 
 **Meccanismo:** `buildIndex()` scrive una riga per fatto in `.foundry/memory/INDEX.md`, limitata da
 `indexTokenBudget`. L'hook `SessionStart` inietta quel file e nient'altro dalla memoria. Il testo
@@ -46,10 +47,14 @@ tabella di routing di `AUTHORING.md` §2 — `haiku`/`low` per estrazione e form
 le stesse due opzioni a ogni chiamata `agent()`, così `audit-sweep.js` delimita l'ambito con
 `haiku`, verifica con `sonnet` e tenta la confutazione con `opus`.
 
+Gli alias non sono versioni: `plugins/foundry-core/data/models.json` registra a che cosa si risolve
+ciascuno, per provider e versione di Claude Code, e `foundry models audit` controlla ogni agente su
+quella base.
+
 Un agente che fa lavoro economico su un modello costoso è un difetto da correggere, e
 `scripts/validate-assets.mjs` controlla che entrambe le dichiarazioni siano presenti e valide.
 
-### 4. Letture del blackboard per riassunto
+### 4. Letture del blackboard a partire dal riassunto
 
 **Meccanismo:** `blackboard_read` restituisce metadati più una riga di riassunto troncata per
 artefatto. L'artefatto intero viene restituito solo se il chiamante passa `full: true`. Un
@@ -67,7 +72,7 @@ skill scatta; i reference si caricano solo se la skill ne ha davvero bisogno.
 ### 6. Recupero mirato al momento del prompt
 
 **Meccanismo:** l'hook `UserPromptSubmit` `prompt-context.mjs` cerca in memoria con le parole
-dell'utente e inietta al massimo cinque fatti con punteggio 3 o superiore, più ogni runbook il cui
+dell'utente e inietta al massimo cinque fatti con punteggio pari almeno a `memoryRetrieval.promptMinScore` (default 3), più ogni runbook il cui
 trigger compare nel prompt. I prompt più corti di 12 caratteri vengono ignorati, e quando nulla
 raggiunge la soglia l'hook termina senza produrre alcun output.
 

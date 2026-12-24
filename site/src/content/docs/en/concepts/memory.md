@@ -3,7 +3,7 @@ title: Memory
 description: Four tiers, the fact schema, deduplication and supersedes chains, expiry instead of deletion, and what happens when the index exceeds its token budget.
 sidebar:
   order: 2
-last_reviewed: "2026-12-08"
+last_reviewed: "2026-12-24"
 ---
 
 A capable agent that forgets last week's decision is not a colleague. Foundry's memory exists to
@@ -34,6 +34,8 @@ A fact is a markdown file whose frontmatter carries the metadata and whose body 
 
 ```markdown
 ---
+schema: fact.v1
+producedBy: foundry
 id: fact-0004
 type: decision
 scope: project
@@ -70,11 +72,10 @@ Bodies should stay around 120 words. Facts of type `decision` and `risk` must co
 convention a `**How to apply:**` line, so that a recorded decision changes behaviour rather than
 just existing.
 
-:::note[The fact.v1 schema is not the file format]
-The schema `fact.v1` requires `schema` and `producedBy`, which `memory_write` does not put in
-frontmatter. It describes a fact as a **blackboard artifact**, not the file under
-`.foundry/memory/facts/`. Validating a fact file against `fact.v1` reports two missing required
-properties, and that is expected.
+:::note[Facts are validated on write]
+`memory_write` stamps `schema` and `producedBy` into the frontmatter and validates the frontmatter
+plus the body against `fact.v1` before writing. A title over 80 characters or a body over 900 is
+refused. The file is markdown, so `foundry validate`, which reads JSON, cannot check it.
 :::
 
 ## Why only the index is loaded
@@ -111,7 +112,7 @@ facts.
 | Fact type is `decision` or `constraint` | × 1.2 |
 | Confidence `high` / `medium` / `low` | × 1.15 / × 1.0 / × 0.8 |
 
-Matching is by substring: a term matches when the lower-cased title, tags or body contain it, so `auth` also matches `authentication`. Terms of two characters or fewer are dropped, and the term alphabet is `a-z`, `0-9`, `à-ÿ`, `_`, `.` and `-`. The default limit is 8 facts with a minimum score of 1 (`memoryRetrieval.maxFacts` and `memoryRetrieval.minScore` in `.foundry/config.json`). The `UserPromptSubmit` hook is stricter and ignores `memoryRetrieval.minScore`: it takes at most 5 facts (or `maxFacts` if lower) scoring 3 or more, the 3 being hard-coded in `hooks/prompt-context.mjs`.
+Matching is by substring: a term matches when the lower-cased title, tags or body contain it, so `auth` also matches `authentication`. Terms of two characters or fewer are dropped, and the term alphabet is `a-z`, `0-9`, `à-ÿ`, `_`, `.` and `-`. The default limit is 8 facts with a minimum score of 1 (`memoryRetrieval.maxFacts` and `memoryRetrieval.minScore` in `.foundry/config.json`). The `UserPromptSubmit` hook is stricter: it takes at most 5 facts (or `maxFacts` if lower) scoring at least `memoryRetrieval.promptMinScore` (default 3). It does not read `minScore`.
 
 The consequence is worth stating plainly: **synonyms do not match**. A query about "our data store"
 will not find a fact titled "PostgreSQL 16 …" unless one of those words is in the title, tags or
@@ -168,6 +169,9 @@ Prune candidates (nothing is deleted automatically):
 Retire a fact by setting `expires`, not by deleting it: the history of a decision is part of its value.
 ```
 
+When they apply, the report also has a `duplicate titles` section and one listing the facts that
+fell outside the index budget.
+
 Set `expires` when you record a fact that already has a horizon: a dependency pin awaiting an
 upgrade, a workaround for a bug that will be fixed, a performance target for one quarter. A fact
 that expires on its own never becomes the stale claim nobody dares delete.
@@ -197,8 +201,7 @@ Three things to know about the cap:
 
 - `foundry doctor` fails when anything was dropped, so an over-budget index is a visible error, not
   a silent truncation.
-- The omission notice is appended after the budget check, so the finished file can exceed the
-  budget by a few tokens. The cap controls growth; it is not a hard ceiling on the file.
+- The budget is measured on the finished file, header and omission note included.
 - Raising the budget is almost always the wrong fix. Consolidating six narrow facts into one broad
   one costs an hour once; a larger index costs tokens on every session forever.
 

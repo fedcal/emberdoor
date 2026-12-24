@@ -100,6 +100,50 @@ Claude Code reads `agent` together with `context: fork`. Where the Forks column 
 This plugin registers no hooks.
 <!-- gen:hooks:end -->
 
+## Deployment templates: what depends on your GitHub plan
+
+The workflows `scaffold-pipeline` copies behave differently by plan. Read on 2026-12-24 in GitHub's
+documentation and checked by tests on the templates. **They have never been run on GitHub.**
+
+- **Waiting deployments.** Deploy and publish groups set `queue: max`, so a newer run does not
+  replace one that is waiting. Up to 100 runs wait per group and the additional ones are
+  cancelled; order is not guaranteed, so check the digest before you approve; a person can still
+  cancel a run; an approval is waited on for at most 30 days.
+  [Concurrency](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency),
+  [limits](https://docs.github.com/en/actions/reference/limits). GitHub does not document `queue`
+  for Enterprise Server.
+- **Attestations.** Private and internal repositories have them only on GitHub Enterprise Cloud
+  ([source](https://docs.github.com/en/actions/how-tos/secure-your-work/use-artifact-attestations/use-artifact-attestations)).
+  There, set the repository variable `ATTESTATIONS` to `enterprise-cloud` or `unavailable`; left
+  unset, the run stops. With `unavailable` the pipeline builds, scans and deploys, and reports
+  provenance as **NOT PROVEN**. Anyone with write access can change that variable through the API,
+  an organisation variable of the same name applies too, and git records neither.
+- **Approval.** On Free, Pro and Team, required reviewers exist only in public repositories
+  ([source](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments)).
+  Where the environment has none, only `staging` deploys on its own (the
+  `UNATTENDED_ENVIRONMENTS` list). For production, a person opens **Actions**, `deploy`, **Run
+  workflow** and types the digest to deploy in `confirm-digest`. A call from another workflow is
+  refused, also when a person started that run. This is not a second review.
+- **A public repository made private on Free.** GitHub then ignores the protection rules. Delete
+  them from the environment: whether the API still lists them was not checked, and if it does the
+  workflow would believe a reviewer is asked.
+
+## One build, several environments
+
+The Node and Angular template builds once, packs the result into `app.tar` and records its
+digest. The `runtime-settings.md` reference of `scaffold-pipeline` shows the rest:
+
+- A browser application fetches `/config.json` before it starts; each environment serves its own
+  copy from outside the artefact. A Node server reads `process.env` at startup and exits if a
+  value is missing.
+- Never in a file the browser can read: client secrets, keys or tokens that grant anything,
+  passwords, connection strings, private keys, internal host names.
+- Acceptance writes `release.json` with the digest after its smoke tests pass, and a step in the
+  production job refuses any other build. You add that step to your deploy job: the deploy
+  template does not include it. It shows what acceptance runs, not that a person approved it.
+
+Never run on GitHub.
+
 ## Interaction with the guard hooks
 
 `foundry-core` escalates a write to a protected path to a confirmation prompt (`PreToolUse`,

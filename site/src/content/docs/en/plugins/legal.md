@@ -9,8 +9,8 @@ last_reviewed: "2026-12-08"
 :::caution[Automated technical assessment. Not legal advice.]
 A jurisdiction pack is a machine-readable checklist written by engineers. It is not a statement of
 law, it is not exhaustive, and it is not a substitute for a qualified lawyer or a data protection
-officer. Every pack in this repository ships with `lastReviewed: null` and an empty `sources`
-array, and the engine is required to surface that in every report.
+officer. Every pack in this repository ships with `lastReviewed: null`: no one has confirmed its
+controls against the official texts, and the engine is required to surface that in every report.
 :::
 
 `foundry-legal` separates **data** from **reasoning**. The controls live in JSON packs; the
@@ -141,7 +141,7 @@ crosswalks with sources, runnable `checks[]`, evidence scope, validator `data`, 
 | `name` | human label |
 | `scope` | who it applies to **and** what it deliberately excludes |
 | `lastReviewed` | `null` in this repository; a fork that verifies against official texts sets the date and fills `sources` |
-| `sources` | empty until someone verifies; entries are `{ instrument, url, consultedOn }` |
+| `sources` | entry points for a verifier, `{ instrument, url, checkedOn }`; `checkedOn` records that the URL was reachable, not that any control was verified |
 | `verificationRequired` | mandatory warning sentence, present in every pack |
 
 | Control field | Required | Notes |
@@ -190,8 +190,8 @@ not certain, name the instrument only and set `unverifiedCitation: true`.
 
 ## Limits
 
-- Every pack shipped here is **unverified**: `lastReviewed` is `null` and `sources` is empty.
-  Citations may be wrong or out of date, and the engine says so in every report.
+- Every pack shipped here is **unverified**: `lastReviewed` is `null`. The `sources` arrays say where
+  to check, not that anyone has. Citations may be wrong or out of date, and the engine says so in every report.
 - Coverage is uneven by design. The EU and global baseline packs are the deepest; APAC and LATAM
   are grouped into a single pack of 26 controls and are not comprehensive.
 - The engine assesses evidence in the repository. Obligations discharged outside the codebase —

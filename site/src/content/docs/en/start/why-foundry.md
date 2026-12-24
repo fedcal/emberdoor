@@ -3,7 +3,7 @@ title: Why Foundry
 description: Why Foundry enforces rules with hooks and schemas instead of prompts, how that relates to other plugins, and what is and is not measured.
 sidebar:
   order: 4
-last_reviewed: "2026-12-08"
+last_reviewed: "2026-12-24"
 ---
 
 This page answers one question: why enforce rules with hooks instead of asking for them in a
@@ -42,7 +42,7 @@ Measured:
 
 - Asset counts and review dates on this site. `node scripts/validate-assets.mjs` fails when a
   figure drifts.
-- The machinery. The repository's test suite held 2910 passing tests and 0 failures on 2026-12-24
+- The machinery. The repository's test suite held 2946 passing tests and 0 failures on 2026-12-24
   (`node --test 'plugins/*/test/*.test.mjs'`, macOS). That says the gates do what they are coded to
   do. It says nothing about whether they help.
 - CI runs on Linux, Windows and macOS (`.github/workflows/validate.yml`).

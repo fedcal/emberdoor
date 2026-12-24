@@ -90,13 +90,35 @@ Non-negotiables in everything you write — see `references/pinning-and-oidc.md`
 1. Top-level `permissions: { contents: read }`, elevated per job only where needed.
 2. Every third-party action pinned to a 40-character SHA with the tag in a comment.
 3. `concurrency` group per workflow: `cancel-in-progress: true` on validation,
-   **`false` on anything that deploys**.
+   **`false` with `queue: max` on anything that deploys or publishes**, or a newer run cancels the
+   one still waiting.
 4. Cloud authentication via OIDC (`permissions: id-token: write`); zero long-lived keys.
 5. Untrusted context values (`github.event.*.title`, `.body`, branch names) passed through `env:`
    before use in `run:`, never interpolated directly.
 6. `timeout-minutes` on every job — the default is 6 hours of billed runner time.
-7. Deploy jobs carry `environment: <name>` so approvals and environment secrets apply.
-8. Artefacts flow by **digest**, from one build, to every downstream job.
+7. Deploy jobs carry `environment: <name>` so protection rules and environment secrets apply
+   where the plan has them (next section).
+8. Artefacts flow by **digest**, from one build, to every downstream job and environment;
+   settings are read at start (`references/runtime-settings.md`), never built in per environment.
+
+### What the plan allows
+
+Ask before writing, and record the answers
+(`gh repo view --json visibility,isInOrganization`; the user says which plan).
+
+- **Attestations:** public repositories, or GitHub Enterprise Cloud. Set the repository variable
+  `ATTESTATIONS` to `enterprise-cloud` or `unavailable` on a private or internal one; unset stops
+  the run. With `unavailable`, provenance is **NOT PROVEN** and the summary of the scaffold says
+  so.
+- **Required reviewers:** on Free, Pro and Team, public repositories only. Elsewhere production
+  is started by a person on `deploy` itself, typing the digest, and the summary says no approval
+  is enforced.
+- **Code scanning upload:** private repositories need GitHub Code Security; set `CODE_SCANNING`
+  to `enabled` there, otherwise the SARIF is kept as a run artefact.
+
+Detail and sources: `references/pinning-and-oidc.md`, sections 5 and 8. The reference workflows
+have never been run on GitHub: say so, and let Step 7 be their first run. If you split the build
+into `_build.yml`, change `--signer-workflow` to that file.
 
 ## Step 4 — The five gates
 
@@ -108,7 +130,7 @@ The pipeline is not scaffolded until all five exist and can fail.
 | Test | unit + integration | any failure; coverage below the project threshold |
 | Quality | lint, format check, type check, static analysis | any error-level finding |
 | Security | dependency audit, secret scan, container scan if applicable | any **fixable** HIGH/CRITICAL |
-| Supply chain | SBOM produced, provenance attested, both verified | artefact published without either |
+| Supply chain | SBOM produced, provenance attested, both verified | artefact published without either, or, where attestations are unavailable, without saying NOT PROVEN |
 
 Thresholds come from the repository if it has them (`jest.config`, `jacoco` rules,
 `sonar-project.properties`); if it does not, propose a number, say it is a proposal, and put it
@@ -120,12 +142,18 @@ bypassed gate protects nothing. Record suppressions with an owner and an expiry 
 ## Step 5 — Deploy job (only if `--deploy` is not `none`)
 
 - `environment: <name>` with required reviewers configured on the GitHub environment — that is
-  where the approval lives, not in an `if:` condition.
-- Concurrency: `group: deploy-<env>`, `cancel-in-progress: false`. Cancelling a deploy mid-apply
-  is how you get a half-migrated database.
+  where the approval lives, not in an `if:` condition. Where the plan has none (outside public
+  repositories on Free, Pro, Team), the template's `gate` job lets only the environments in
+  `UNATTENDED_ENVIRONMENTS` deploy unattended; for the rest a person runs `deploy` with "Run
+  workflow" and types the digest in `confirm-digest`. A call from another workflow is refused.
+- Concurrency: `group: deploy-<env>`, `cancel-in-progress: false`, `queue: max`. Cancelling a
+  deploy mid-apply is how you get a half-migrated database; without the queue option a waiting one
+  is replaced. The queue holds 100, does not guarantee order, and does not stop a cancel by hand
+  or an approval expiring.
 - The job consumes `needs.build.outputs.digest`. It never rebuilds.
 - It verifies provenance before applying:
-  `gh attestation verify oci://<REGISTRY>/<IMAGE>@sha256:<DIGEST> --repo <OWNER>/<REPO>`.
+  `gh attestation verify oci://<REGISTRY>/<IMAGE>@sha256:<DIGEST> --repo <OWNER>/<REPO>`
+  (public repository or Enterprise Cloud; otherwise it reports NOT PROVEN).
 - It ends with a smoke check and a **stated rollback command** printed into the job summary.
 
 ## Step 6 — Make the checks required
@@ -179,6 +207,8 @@ The pipeline is production for the development team.
 - `references/java-gradle.yml` — Gradle CI with the build cache and configuration cache notes.
 - `references/container-service.yml` — build, scan, SBOM, provenance, push by digest.
 - `references/reusable-deploy.yml` — `workflow_call` deploy with environment gate and rollback.
+- `references/runtime-settings.md` — one build for several environments: settings read at start,
+  what a browser must never get, and the check that production takes what acceptance runs.
 - `references/pinning-and-oidc.md` — resolving SHAs, OIDC trust policies per cloud, permission
   matrix, script-injection safe patterns.
 
@@ -198,9 +228,12 @@ The pipeline is production for the development team.
       documented first-party exceptions.
 - [ ] Zero long-lived cloud credentials in repository or environment secrets.
 - [ ] Every job has `timeout-minutes`; every workflow has a top-level `permissions:` block.
-- [ ] Deploy jobs: `environment:` set, `cancel-in-progress: false`, digest consumed from `needs`.
+- [ ] Deploy jobs: `environment:` set, `cancel-in-progress: false` with `queue: max`, digest
+      consumed from `needs`.
+- [ ] Production: an enforced required reviewer, or a start by hand that the summary names as such.
 - [ ] p50 time to all required checks **< 10 min** over at least five runs, recorded.
 - [ ] Cache hit observed in the log on the second run.
-- [ ] SBOM and provenance published and verified from a clean shell.
+- [ ] SBOM and provenance published and verified from a clean shell, or reported as NOT PROVEN
+      with the plan as the reason; this box is then unchecked.
 - [ ] Required checks configured, verified through `gh api`, and the skip trap tested.
 - [ ] Every unresolved placeholder is listed in the summary with the command that resolves it.
