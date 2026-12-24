@@ -23,7 +23,7 @@
     {"channel": "x", "limit": "video.maxRatio", "value": 3, "unit": "width/height", "route": "X API", "url": "https://docs.x.com/x-api/media/quickstart/best-practices", "readOn": "2026-12-24"},
     {"channel": "mastodon", "limit": "text.max", "value": 500, "unit": "mastodon", "route": "by hand", "url": "https://docs.joinmastodon.org/user/posting/", "readOn": "2026-12-24", "note": "The default. Each server may set its own."},
     {"channel": "mastodon", "limit": "image.maxBytes", "value": 16000000, "unit": "bytes", "route": "by hand", "url": "https://docs.joinmastodon.org/user/posting/", "readOn": "2026-12-24"},
-    {"channel": "mastodon", "limit": "image.types", "value": ["png", "jpeg", "webp"], "unit": "types", "route": "by hand", "url": "https://docs.joinmastodon.org/user/posting/", "readOn": "2026-12-24", "note": "The page also lists HEIF and AVIF, which cannot be measured here."},
+    {"channel": "mastodon", "limit": "image.types", "value": ["png", "jpeg", "webp", "gif"], "unit": "types", "route": "by hand", "url": "https://docs.joinmastodon.org/user/posting/", "readOn": "2026-12-24", "note": "The page also lists HEIF and AVIF, which cannot be measured here."},
     {"channel": "mastodon", "limit": "image.maxCount", "value": 4, "unit": "files", "route": "by hand", "url": "https://docs.joinmastodon.org/user/posting/", "readOn": "2026-12-24"},
     {"channel": "mastodon", "limit": "video.types", "value": ["mp4", "mov"], "unit": "types", "route": "by hand", "url": "https://docs.joinmastodon.org/user/posting/", "readOn": "2026-12-24"},
     {"channel": "mastodon", "limit": "video.maxBytes", "value": 99000000, "unit": "bytes", "route": "by hand", "url": "https://docs.joinmastodon.org/user/posting/", "readOn": "2026-12-24"},

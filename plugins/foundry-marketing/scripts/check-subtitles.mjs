@@ -5,7 +5,7 @@
 //   node check-subtitles.mjs <file.srt|.vtt> [--script <file>] [--duration <seconds>]
 //        [--language <code>] [--root <project>] [--json]
 import fs from 'node:fs';
-import { createReport, defect, note, parseArgs, print, readConfig, unmeasured } from '../lib/report.mjs';
+import { createReport, defect, note, parseArgs, print, program, readConfig, unmeasured } from '../lib/report.mjs';
 import { measureCues, parseSubtitles, wordDifferences } from '../lib/subtitles.mjs';
 import { startedDirectly } from '../lib/entry.mjs';
 
@@ -45,18 +45,20 @@ export function checkSubtitleFile(report, file, { config = {}, duration, script,
 }
 
 if (startedDirectly(import.meta.url)) {
-  const args = parseArgs(process.argv.slice(2), ['json']);
-  const file = args._[0];
-  if (!file) {
-    process.stderr.write('usage: check-subtitles.mjs <file.srt|.vtt> [--script <file>] [--duration <seconds>] [--language <code>] [--root <project>] [--json]\n');
-    process.exit(2);
-  }
-  const report = createReport();
-  const config = readConfig(report, args.root ?? process.cwd());
-  let script;
-  if (args.script) {
-    try { script = fs.readFileSync(args.script, 'utf8'); } catch { unmeasured(report, args.script, 'the script cannot be read'); }
-  }
-  checkSubtitleFile(report, file, { config, script, language: args.language, duration: args.duration === undefined ? undefined : Number(args.duration) });
-  process.exit(print(report, { title: `subtitles ${file}`, notCovered: NOT_COVERED, json: args.json }));
+  program(() => {
+    const args = parseArgs(process.argv.slice(2), ['json'], ['root', 'script', 'duration', 'language']);
+    const file = args._[0];
+    if (!file) {
+      process.stderr.write('usage: check-subtitles.mjs <file.srt|.vtt> [--script <file>] [--duration <seconds>] [--language <code>] [--root <project>] [--json]\n');
+      return 2;
+    }
+    const report = createReport();
+    const config = readConfig(report, args.root ?? process.cwd());
+    let script;
+    if (args.script) {
+      try { script = fs.readFileSync(args.script, 'utf8'); } catch { unmeasured(report, args.script, 'the script cannot be read'); }
+    }
+    checkSubtitleFile(report, file, { config, script, language: args.language, duration: args.duration === undefined ? undefined : Number(args.duration) });
+    return print(report, { title: `subtitles ${file}`, notCovered: NOT_COVERED, json: args.json });
+  });
 }

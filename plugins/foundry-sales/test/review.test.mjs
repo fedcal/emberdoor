@@ -50,3 +50,16 @@ test('too many offers that stack answer 2 instead of running for a long time', (
   const r = floor(project({ prices: [mug], offers: many, sales: { promotions: { percentCombination: 'added' } } }));
   assert.equal(r.status, 2, `${r.status} ${r.signal}`);
 });
+
+test('M12: an offer that is already over is left out', () => {
+  const offers = [offer('a', { value: 60, starts: '2026-01-01', ends: '2026-01-31' })];
+  const r = floor(project({ prices: [mug], offers, sales: {} }));
+  assert.equal(r.status, 0, r.stdout);
+});
+
+test('M12: a register kept as .csv cannot be read here: 2', () => {
+  const dir = project({ prices: [mug], offers: [], sales: {}, files: { '.foundry/registers/promotions.csv': 'id\n' } });
+  const r = floor(dir);
+  assert.equal(r.status, 2, r.stdout);
+  assert.match(r.stdout, /promotions\.csv/);
+});

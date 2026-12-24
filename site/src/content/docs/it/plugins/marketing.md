@@ -16,6 +16,9 @@ comunque stampati. Ogni esecuzione stampa che cosa non copre. Un
 esito pulito non significa che un contenuto sia lecito, vero o buono. Questa non è una consulenza
 legale o professionale. I messaggi dei controlli sono in inglese.
 
+Un'impostazione di tipo sbagliato, un'opzione sconosciuta, un file che non si capisce o un elemento SVG che il
+controllo non legge danno esito 2.
+
 ## Un post che una persona può pubblicare
 
 Skill `prepare-post`. Un post è una cartella con `post.json`, un testo per canale, i file

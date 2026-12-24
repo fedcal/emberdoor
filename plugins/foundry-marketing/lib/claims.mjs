@@ -17,12 +17,15 @@ const NOT_CLAIMS = [
   new RegExp(`\\b(?:${MONTHS})\\s+(?:\\d{1,2}(?:st|nd|rd|th)?,?\\s+)?\\d{4}\\b`, 'giu'),
   new RegExp(`\\b(?:${MONTHS})\\s+\\d{1,2}(?:st|nd|rd|th)?\\b`, 'giu'),
   /\bv\d+(?:\.\d+)+\b/giu,
-  /\b\d+\.\d+\.\d+\b/gu,
+  // A version number; three-digit groups such as 1.000.000 are a number.
+  /\b(?!\d{1,3}(?:\.\d{3})+\b)\d+\.\d+\.\d+\b/gu,
   /\b(?:version|versione)\s+\d+(?:\.\d+)*/giu,
   // A digit inside a name: Apache-2.0, ES2022, MP4, H.264, GPT-4.
-  /\b[\p{L}]+[-.]?\d+(?:\.\d+)*[\p{L}]*\b/gu,
+  // Not a name: "No.1", "USD500", or a figure with a unit after it, as in "up-to-70%" and "sub-50ms".
+  /\b(?!(?:no|usd|eur|gbp|chf)\.?\s?\d)[\p{L}]+[-.]?\d+(?:\.\d+)*(?![\d.]*\s?(?:%|ms\b|[x×](?![\p{L}])|per ?cent))[\p{L}]*\b/giu,
   /^[ \t]*\d{1,2}[.)](?=\s)/gmu,
-  /#[\p{L}\p{N}_]+/gu,
+  // A hashtag needs a letter: "#1" is a rank.
+  /#(?=[\p{N}_]*\p{L})[\p{L}\p{N}_]+/gu,
 ];
 
 const PATTERNS = [

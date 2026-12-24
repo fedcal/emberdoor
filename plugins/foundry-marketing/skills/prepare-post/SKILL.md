@@ -96,3 +96,8 @@ makes the approval stale.
 
 That the post is true, good or lawful, that the declarations in it are true, or that the platform
 will show it. Quote the `Not covered` line to the person. This is not legal or professional advice.
+
+## Names of people
+
+This package names people (who approved it), so it stays out of git unless the user decides otherwise. Say so before
+writing it, and give them the line for their ignore file: the package folder itself, for example `release-post/`. Never edit their ignore file unasked.

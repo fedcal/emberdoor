@@ -61,3 +61,8 @@ Exit 0 passed, 1 defects, 2 not measured. 2 wins
 over 1: with 2, read the defects printed too. Loudness has no default target: with
 `marketing.loudnessTarget` set and no ffmpeg on the machine the answer is 2, and installing it is the
 person's choice. Quote the `Not covered` line. This is not legal or professional advice.
+
+## Names of people
+
+This package names people (who appears in it, where each consent is kept, and who approved it), so it stays out of git unless the user decides otherwise. Say so before
+writing it, and give them the line for their ignore file: the video folder itself, for example `release-video/`. Never edit their ignore file unasked.

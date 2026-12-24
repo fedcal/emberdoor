@@ -14,7 +14,7 @@ import { checkMadeWith, checkPaid, NOTICE } from '../lib/disclosure.mjs';
 import { measureLoudness } from '../lib/loudness.mjs';
 import { isVideo, readMedia } from '../lib/media.mjs';
 import { context } from '../lib/publication.mjs';
-import { createReport, defect, inside, note, parseArgs, print, readJson, unmeasured } from '../lib/report.mjs';
+import { createReport, defect, inside, note, parseArgs, print, program, readJson, unmeasured } from '../lib/report.mjs';
 import { checkRights, loadRights } from '../lib/rights.mjs';
 import { checkSubtitleFile } from './check-subtitles.mjs';
 import { startedDirectly } from '../lib/entry.mjs';
@@ -125,11 +125,13 @@ export function checkVideo(dir, args = {}) {
 }
 
 if (startedDirectly(import.meta.url)) {
-  const args = parseArgs(process.argv.slice(2), ['json']);
-  const dir = args._[0];
-  if (!dir) {
-    process.stderr.write('usage: check-video.mjs <folder with video.json> [--root <project>] [--on YYYY-MM-DD] [--json] [--ffmpeg <path>]\n');
-    process.exit(2);
-  }
-  process.exit(print(checkVideo(dir, args), { title: `video ${dir}`, notCovered: NOT_COVERED, json: args.json }));
+  program(() => {
+    const args = parseArgs(process.argv.slice(2), ['json'], ['root', 'on', 'channels', 'ffmpeg']);
+    const dir = args._[0];
+    if (!dir) {
+      process.stderr.write('usage: check-video.mjs <folder with video.json> [--root <project>] [--on YYYY-MM-DD] [--json] [--ffmpeg <path>]\n');
+      return 2;
+    }
+    return print(checkVideo(dir, args), { title: `video ${dir}`, notCovered: NOT_COVERED, json: args.json });
+  });
 }

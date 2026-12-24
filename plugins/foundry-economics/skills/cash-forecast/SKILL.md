@@ -42,7 +42,8 @@ Ask for these. A missing one stays a question; never fill it with a usual value.
 5. **Money in several currencies**: one plan per currency. The script does not convert.
 
 A bank export names other people. Before writing anything, check that git will not take it:
-`git check-ignore <the export> .foundry/economics/cash-plan.json`. If a path is not printed, say so and
+`git check-ignore <the export> .foundry/economics/cash-plan.json .foundry/economics/cash-forecast.json .foundry/economics/cash-forecast.md`
+(the two files the forecast writes repeat the client names). If a path is not printed, say so and
 ask whether to add it to `.gitignore`. Send none of it to a web page.
 
 ## 2. Write the plan

@@ -10,9 +10,9 @@ export function parseEbur128(log) {
   return integrated === undefined || peak === undefined ? null : { integrated: Number(integrated), truePeak: Number(peak) };
 }
 
-export function measureLoudness(file, command = 'ffmpeg') {
+export function measureLoudness(file, command = 'ffmpeg', timeout = 120000) {
   const r = spawnSync(command, ['-hide_banner', '-nostats', '-i', file, '-vn', '-filter_complex', 'ebur128=peak=true', '-f', 'null', '-'],
-    { encoding: 'utf8', timeout: 120000, maxBuffer: 32 * 1024 * 1024 });
+    { encoding: 'utf8', timeout, maxBuffer: 32 * 1024 * 1024 });
   if (r.error) return { error: r.error.code === 'ENOENT' ? 'ffmpeg is not installed here; loudness needs it' : `ffmpeg did not run: ${r.error.message}` };
   if (r.status !== 0) return { error: `ffmpeg ended with status ${r.status}` };
   return parseEbur128(r.stderr) ?? { error: 'ffmpeg printed no loudness summary' };

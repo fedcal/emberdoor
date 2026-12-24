@@ -15,7 +15,7 @@ import { contrastRatio, showRatio } from '../lib/contrast.mjs';
 import { NOTICE } from '../lib/disclosure.mjs';
 import { readMedia } from '../lib/media.mjs';
 import { context } from '../lib/publication.mjs';
-import { createReport, defect, inside, note, parseArgs, print, readJson, unmeasured } from '../lib/report.mjs';
+import { createReport, defect, inside, note, parseArgs, print, program, readJson, unmeasured } from '../lib/report.mjs';
 import { checkRights, loadRights } from '../lib/rights.mjs';
 import { colour, parseSvg, property, scaleOf, textOf } from '../lib/svg.mjs';
 import { startedDirectly } from '../lib/entry.mjs';
@@ -31,12 +31,24 @@ const CONTRAST = { normal: 4.5, large: 3 };
 const LARGE_PX = { regular: 24, bold: 18.66 };
 const GENERIC_FONTS = new Set(['serif', 'sans-serif', 'monospace', 'system-ui', 'cursive', 'fantasy', 'ui-sans-serif', 'ui-serif', 'ui-monospace', 'inherit']);
 
+/** Elements whose content and appearance this check reads, or that draw no text and hide none. */
+const UNDERSTOOD = new Set(['svg', 'g', 'a', 'text', 'tspan', 'image', 'style', 'use', 'defs', 'title', 'desc', 'metadata', 'rect', 'circle',
+  'ellipse', 'line', 'path', 'polygon', 'polyline', 'linearGradient', 'radialGradient', 'stop', 'clipPath']);
+
+/** `0.5` or `50%`; anything else is NaN. */
+const alpha = (value) => {
+  const found = /^\s*(\d*\.?\d+)\s*(%?)\s*$/.exec(String(value));
+  return found ? Number(found[1]) / (found[2] ? 100 : 1) : NaN;
+};
+
 const sha = (data) => createHash('sha256').update(data).digest('hex');
 
 /** Every text run and embedded image of the drawing, with what it inherits. */
 function walk(node, inherited, out) {
   const scale = scaleOf(node.attrs.transform);
-  const opacity = Number(property(node, 'opacity') ?? 1) * Number(property(node, 'fill-opacity') ?? 1);
+  const given = ['opacity', 'fill-opacity'].map((name) => [name, property(node, name)]).filter(([, v]) => v !== undefined);
+  for (const [name, v] of given) if (Number.isNaN(alpha(v))) out.unread.add(`${name} "${v}" is not a number`);
+  const opacity = given.reduce((all, [, v]) => all * alpha(v), 1);
   const now = {
     scale: inherited.scale === null || scale === null ? null : inherited.scale * scale,
     size: property(node, 'font-size') ?? inherited.size,
@@ -48,6 +60,7 @@ function walk(node, inherited, out) {
     hidden: inherited.hidden || node.tag === 'defs' || property(node, 'display') === 'none',
   };
   if (now.hidden) return out;
+  if (!UNDERSTOOD.has(node.tag)) out.unread.add(`<${node.tag}> draws content this check does not read`);
   if (node.tag === 'image') out.images.push(node.attrs.href ?? node.attrs['xlink:href'] ?? '');
   if (node.tag === 'style') out.styled = true;
   if (node.tag === 'use') out.used = true;
@@ -151,7 +164,8 @@ function checkFormat(ctx, dir, format) {
   if (box.length !== 4 || box[2] !== format.width || box[3] !== format.height || box[0] || box[1]) {
     defect(report, where, `viewBox "${svg.attrs.viewBox ?? 'missing'}" does not match the format 0 0 ${format.width} ${format.height}`);
   }
-  const seen = walk(svg, { scale: 1, size: undefined, fill: undefined, opacity: 1, hidden: false }, { runs: [], images: [] });
+  const seen = walk(svg, { scale: 1, size: undefined, fill: undefined, opacity: 1, hidden: false }, { runs: [], images: [], unread: new Set() });
+  for (const why of seen.unread) unmeasured(report, where, why);
   if (seen.styled) unmeasured(report, where, 'a <style> block sets appearance this check does not read: use attributes or style=""');
   if (seen.used) unmeasured(report, where, '<use> draws content this check does not follow');
   const texts = Array.isArray(format.texts) ? format.texts : [];
@@ -212,16 +226,18 @@ export function checkImageSet(dir, args = {}) {
 }
 
 if (startedDirectly(import.meta.url)) {
-  const args = parseArgs(process.argv.slice(2), ['json', 'stamp']);
-  const dir = args._[0];
-  if (!dir) {
-    process.stderr.write('usage: check-image-set.mjs <folder with image-set.json> [--root <project>] [--on YYYY-MM-DD] [--json] [--stamp]\n');
-    process.exit(2);
-  }
-  if (args.stamp) {
-    const r = stamp(dir);
-    process.stdout.write(r.error ? `image-set.json: ${r.error}\n` : `recorded the source of ${r.stamped} export(s)\n`);
-    process.exit(r.error ? 2 : 0);
-  }
-  process.exit(print(checkImageSet(dir, args), { title: `image set ${dir}`, notCovered: NOT_COVERED, json: args.json }));
+  program(() => {
+    const args = parseArgs(process.argv.slice(2), ['json', 'stamp'], ['root', 'on', 'channels']);
+    const dir = args._[0];
+    if (!dir) {
+      process.stderr.write('usage: check-image-set.mjs <folder with image-set.json> [--root <project>] [--on YYYY-MM-DD] [--json] [--stamp]\n');
+      return 2;
+    }
+    if (args.stamp) {
+      const r = stamp(dir);
+      process.stdout.write(r.error ? `image-set.json: ${r.error}\n` : `recorded the source of ${r.stamped} export(s)\n`);
+      return r.error ? 2 : 0;
+    }
+    return print(checkImageSet(dir, args), { title: `image set ${dir}`, notCovered: NOT_COVERED, json: args.json });
+  });
 }

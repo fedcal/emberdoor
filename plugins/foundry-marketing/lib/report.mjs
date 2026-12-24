@@ -29,16 +29,33 @@ export function print(report, { title, notCovered, json = false }) {
   return code;
 }
 
-/** `--name value` and `--flag`; the first bare word is the target. */
-export function parseArgs(argv, flags = []) {
+/**
+ * `--name value` and `--flag`; the first bare word is the target. An option nobody knows, a missing
+ * value, a day or a number that does not parse throws: a run that ignored it would look complete.
+ */
+export function parseArgs(argv, flags = [], values = []) {
   const out = { _: [] };
   for (let i = 0; i < argv.length; i += 1) {
     const a = argv[i];
-    if (!a.startsWith('--')) out._.push(a);
-    else if (flags.includes(a.slice(2))) out[a.slice(2)] = true;
-    else out[a.slice(2)] = argv[(i += 1)];
+    if (!a.startsWith('--')) { out._.push(a); continue; }
+    const name = a.slice(2);
+    if (flags.includes(name)) out[name] = true;
+    else if (values.includes(name) && argv[i + 1] !== undefined) out[name] = argv[(i += 1)];
+    else throw new Error(`unknown option, or one with no value: ${a}`);
   }
+  if (out.on !== undefined && !isDay(out.on)) throw new Error('--on takes a day written YYYY-MM-DD');
+  if (out.duration !== undefined && !(Number(out.duration) > 0)) throw new Error('--duration takes a number of seconds');
   return out;
+}
+
+/** Runs a check as a program. Whatever stops it answers 2: it is never read as "defects". */
+export function program(work) {
+  try {
+    process.exitCode = work();
+  } catch (e) {
+    process.stderr.write(`could not measure: ${e.message}\n`);
+    process.exitCode = 2;
+  }
 }
 
 export const today = () => new Date().toISOString().slice(0, 10);
@@ -79,5 +96,22 @@ export function readConfig(report, root) {
   if (!fs.existsSync(file)) return {};
   const r = readJson(file);
   if (r.error) { unmeasured(report, '.foundry/config.json', r.error); return {}; }
-  return r.value.marketing ?? {};
+  return typed(report, r.value.marketing ?? {});
+}
+
+const KEYS = JSON.parse(fs.readFileSync(new URL('../data/config-keys.json', import.meta.url), 'utf8')).keys;
+const IS = {
+  number: (v) => Number.isFinite(v),
+  array: (v) => Array.isArray(v) && v.every((x) => typeof x === 'string'),
+};
+
+/** A setting of the wrong type is reported and left out: "360px" must not switch a measure off. */
+function typed(report, block) {
+  if (typeof block !== 'object' || Array.isArray(block)) { unmeasured(report, 'marketing', 'must be an object of settings'); return {}; }
+  return Object.fromEntries(Object.entries(block).filter(([name, value]) => {
+    const type = KEYS[name]?.type;
+    if (!type || IS[type](value)) return true;
+    unmeasured(report, `marketing.${name}`, `must be ${type === 'array' ? 'a list of texts' : 'a number, without a unit'}`);
+    return false;
+  }));
 }

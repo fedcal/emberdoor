@@ -14,7 +14,7 @@ import { checkClaimRows, checkClaims } from '../lib/claims.mjs';
 import { checkMadeWith, checkPaid, NOTICE } from '../lib/disclosure.mjs';
 import { isVideo, readMedia } from '../lib/media.mjs';
 import { context } from '../lib/publication.mjs';
-import { createReport, defect, exitCode, inside, note, parseArgs, print, readJson, unmeasured } from '../lib/report.mjs';
+import { createReport, defect, exitCode, inside, note, parseArgs, print, program, readJson, unmeasured } from '../lib/report.mjs';
 import { checkRights, loadRights } from '../lib/rights.mjs';
 import { COUNTERS, normalise } from '../lib/text.mjs';
 import { startedDirectly } from '../lib/entry.mjs';
@@ -136,7 +136,7 @@ function checkApproval(ctx, approval, print_) {
 }
 
 /** Removes what an earlier clean run wrote, and writes again only when this run is clean. */
-function writeTexts(report, dir, texts, clean) {
+export function writeTexts(report, dir, texts, clean) {
   const out = path.join(dir, 'publish');
   const stat = fs.lstatSync(out, { throwIfNoEntry: false });
   if (stat && !stat.isDirectory()) return unmeasured(report, 'publish', 'publish is not a plain folder; nothing was written there');
@@ -184,13 +184,15 @@ export function checkPost(dir, args = {}) {
 }
 
 if (startedDirectly(import.meta.url)) {
-  const args = parseArgs(process.argv.slice(2), ['json', 'fingerprint']);
-  const dir = args._[0];
-  if (!dir) {
-    process.stderr.write('usage: check-post.mjs <folder with post.json> [--root <project>] [--on YYYY-MM-DD] [--json] [--fingerprint]\n');
-    process.exit(2);
-  }
-  const { report, fingerprint: print_ } = checkPost(dir, args);
-  if (args.fingerprint && print_) note(report, `fingerprint ${print_}`);
-  process.exit(print(report, { title: `post package ${dir}`, notCovered: NOT_COVERED, json: args.json }));
+  program(() => {
+    const args = parseArgs(process.argv.slice(2), ['json', 'fingerprint'], ['root', 'on', 'channels']);
+    const dir = args._[0];
+    if (!dir) {
+      process.stderr.write('usage: check-post.mjs <folder with post.json> [--root <project>] [--on YYYY-MM-DD] [--json] [--fingerprint]\n');
+      return 2;
+    }
+    const { report, fingerprint: print_ } = checkPost(dir, args);
+    if (args.fingerprint && print_) note(report, `fingerprint ${print_}`);
+    return print(report, { title: `post package ${dir}`, notCovered: NOT_COVERED, json: args.json });
+  });
 }

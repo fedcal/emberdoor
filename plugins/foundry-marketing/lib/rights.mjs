@@ -31,9 +31,10 @@ export function checkRights(report, where, { rights, ref, file, use, commercial,
   const at = `rights row ${ref}`;
   if (row.file && file && path.basename(row.file) !== path.basename(file)) defect(report, at, `the row is for ${row.file}, not for ${path.basename(file)}`);
   if (row.origin !== 'made-here' && !row.licence) defect(report, at, 'no licence recorded for work that was not made here');
-  if (row.expires !== undefined && row.expires !== '') {
-    if (!isDay(row.expires)) unmeasured(report, at, `expires is not a day: ${row.expires}`);
-    else if (row.expires < on) defect(report, at, `expired on ${row.expires}`);
+  for (const expires of [row.expires, row.licence?.expires]) {
+    if (expires === undefined || expires === '') continue;
+    if (!isDay(expires)) unmeasured(report, at, `expires is not a day: ${expires}`);
+    else if (expires < on) defect(report, at, `expired on ${expires}`);
   }
   if (!Array.isArray(row.channels) || !row.channels.includes(use)) defect(report, at, `the permitted channels do not include "${use}"`);
   if (commercial === false) return undefined;
