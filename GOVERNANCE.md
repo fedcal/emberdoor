@@ -19,7 +19,7 @@ the same content in more detail, is
 | ADRs | [`docs/adr/`](./docs/adr/README.md) | Never edited after acceptance, except the status line. A change is a new record that supersedes the old one. |
 | Roadmap revisions | `ROADMAP.md` section 11 | Nothing is deleted or renumbered. |
 
-The re-planning triggers T1 to T20 in `ROADMAP.md` section 8 say what reopens a decision.
+The re-planning triggers (`T1` onwards) in `ROADMAP.md` section 8 say what reopens a decision.
 
 ## How to propose a change
 

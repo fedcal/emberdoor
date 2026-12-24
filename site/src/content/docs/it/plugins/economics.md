@@ -119,6 +119,6 @@ conteggi di token e segna ogni valore monetario come `<<UNPRICED>>` finché non 
   macchina a meno che tu non lo raccolga deliberatamente.
 - La valuta predefinita è l'euro in `estimate.v1` e in `risk.v1` (`impactEur`). Altre valute sono
   esprimibili in `estimate.v1` tramite `currency`, ma il campo di esposizione dello schema dei
-  rischi è nominato in euro.
+  rischi ha l'euro nel nome.
 - Le regole di finanziamento cambiano per programma e per bando. `funding-analyst` produce la
   struttura delle evidenze e la meccanica di budget; non certifica l'ammissibilità.

@@ -12,6 +12,10 @@ Questa pagina confronta Foundry con [superpowers](https://github.com/obra/superp
 
 I fatti su superpowers vengono da due fonti. La prima è il plugin stesso, versione 7.0.2, letto il 2026-12-08 dalla cache locale dei plugin: tutti i quindici file `SKILL.md`, i file di supporto, `hooks/`, `scripts/`, `AGENTS.md`, `README.md` e `RELEASE-NOTES.md`. La seconda è l'analisi di parità in `docs/research/parity/superpowers.md`, di cui questa pagina riusa gli id dei requisiti e i verdetti. I fatti su Foundry vengono dai file indicati in ogni riga, elencati e letti nella stessa data.
 
+:::note[Cambiato dopo questo conteggio]
+La milestone M92 è stata pubblicata con la release 0.3.1. Nessun asset sotto `plugins/` nomina più una skill `superpowers:` (`grep -rn 'superpowers:' plugins | wc -l` ha stampato 0 il 2026-12-24) e Foundry non delega più a quel plugin. Il resto della pagina è il confronto contato il 2026-12-08 e non è stato ricontato.
+:::
+
 ## La risposta
 
 Foundry ha adottato come propri tutti i requisiti funzionali di superpowers. L'analisi ha registrato quindici skill, 39 meccanismi e file di supporto, e 31 requisiti con id della forma `REQ-SP-nnn`. Ogni requisito ha una sola sede in `ROADMAP.md`: una milestone, oppure un rifiuto dichiarato. <!-- count-exempt -->
