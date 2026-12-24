@@ -113,7 +113,7 @@ This page is generated from section 7.2 of [`ROADMAP.md`](https://github.com/fed
 
 ## Architecture decision records
 
-6 of 8 records are accepted. Each record is a file in [`docs/adr/`](https://github.com/fedcal/foundry/tree/main/docs/adr); an accepted record is never edited except for its status line.
+6 of 9 records are accepted. Each record is a file in [`docs/adr/`](https://github.com/fedcal/foundry/tree/main/docs/adr); an accepted record is never edited except for its status line.
 
 | Record | Title | Status | Date | Supersedes |
 | --- | --- | --- | --- | --- |
@@ -125,6 +125,7 @@ This page is generated from section 7.2 of [`ROADMAP.md`](https://github.com/fed
 | [0006](https://github.com/fedcal/foundry/blob/main/docs/adr/0006-configuration-layers.md) | Resolve configuration from global, team and local layers; local wins unless the team locks the key | accepted | 2026-12-08 | — |
 | [0007](https://github.com/fedcal/foundry/blob/main/docs/adr/0007-version-roll-over-and-phase-names.md) | Roll version numbers over after patch 10 and stop using them to mark phases | accepted | 2026-12-08 | — (ADR-0001, in part) |
 | [0010](https://github.com/fedcal/foundry/blob/main/docs/adr/0010-write-the-desktop-interface-in-react-native.md) | Write the desktop interface once in React Native, and show it in one Electron window | proposed | 2026-12-24 | — |
+| [0011](https://github.com/fedcal/foundry/blob/main/docs/adr/0011-start-the-persons-own-claude-code.md) | Talk to agents by starting the person's own Claude Code, behind a port | proposed | 2026-12-24 | — |
 
 ## Open questions
 

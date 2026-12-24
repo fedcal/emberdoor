@@ -113,7 +113,7 @@ Questa pagina è generata dalla sezione 7.2 di [`ROADMAP.md`](https://github.com
 
 ## Registri delle decisioni architetturali
 
-6 registri su 8 sono accettati. Ogni registro è un file in [`docs/adr/`](https://github.com/fedcal/foundry/tree/main/docs/adr); un registro accettato non si modifica se non nella riga di stato.
+6 registri su 9 sono accettati. Ogni registro è un file in [`docs/adr/`](https://github.com/fedcal/foundry/tree/main/docs/adr); un registro accettato non si modifica se non nella riga di stato.
 
 | Registro | Titolo | Stato | Data | Sostituisce |
 | --- | --- | --- | --- | --- |
@@ -125,6 +125,7 @@ Questa pagina è generata dalla sezione 7.2 di [`ROADMAP.md`](https://github.com
 | [0006](https://github.com/fedcal/foundry/blob/main/docs/adr/0006-configuration-layers.md) | <span lang="en">Resolve configuration from global, team and local layers; local wins unless the team locks the key</span> | accepted | 2026-12-08 | — |
 | [0007](https://github.com/fedcal/foundry/blob/main/docs/adr/0007-version-roll-over-and-phase-names.md) | <span lang="en">Roll version numbers over after patch 10 and stop using them to mark phases</span> | accepted | 2026-12-08 | <span lang="en">— (ADR-0001, in part)</span> |
 | [0010](https://github.com/fedcal/foundry/blob/main/docs/adr/0010-write-the-desktop-interface-in-react-native.md) | <span lang="en">Write the desktop interface once in React Native, and show it in one Electron window</span> | proposed | 2026-12-24 | — |
+| [0011](https://github.com/fedcal/foundry/blob/main/docs/adr/0011-start-the-persons-own-claude-code.md) | <span lang="en">Talk to agents by starting the person's own Claude Code, behind a port</span> | proposed | 2026-12-24 | — |
 
 ## Domande aperte
 
