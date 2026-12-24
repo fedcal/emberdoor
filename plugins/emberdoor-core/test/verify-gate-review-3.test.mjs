@@ -5,6 +5,7 @@ import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { loadStacks } from '../lib/stack-data.mjs';
 import { project, tempDir, user, say, call, edit, sh, notification, stop, verdictOn, runHook, writeTranscript, receiptOf, receiptFileOf, countOf, cleanUp, CLAIMS_LEVEL, CLAIM, NEUTRAL, SILENT, BUDGET_MS } from './gate-harness.mjs';
 
 after(cleanUp);
@@ -55,7 +56,9 @@ describe('another checkout of the same repository is another project', () => {
     assert.equal(stop(root, CLAIM, [...base(root), sh('cd ../feature && npm test')]).unproved, true);
     const r = stop(root, NEUTRAL, [user('x'), edit(path.join(sibling, 'src', 'a.js'))]);
     assert.equal(r.refused, false);
-    assert.ok(countOf(root, 'gate_edits_outside_project') >= 1);
+    // Where the temporary folder of the system is /tmp, as on Linux, the sibling is scratch and is not counted at all.
+    const scratch = loadStacks().scratchPrefixes.some((p) => sibling.startsWith(p));
+    assert.equal(countOf(root, 'gate_edits_outside_project') >= 1, !scratch);
   });
   test('a declared command made of several, run from another directory, is elsewhere', () => {
     const root = project({ cfg: { verify: { profiles: { test: ['npm run lint && npm run unit'] } } } });

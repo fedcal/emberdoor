@@ -227,7 +227,8 @@ describe('N2 (#262): one place, however it is spelled', () => {
   });
   test('honest twin: a file of another project is not this one\'s, and the metric says edits were left out', () => {
     const root = project();
-    const other = tempDir();
+    // Not a temporary folder: on Linux that is /tmp, and what is written there is scratch.
+    const other = path.join(path.parse(root).root, 'another-project');
     const r = stop(root, NEUTRAL, [user('x'), edit(path.join(other, 'src', 'a.js'))]);
     assert.equal(r.refused, false);
     assert.equal(r.receipt, null);
