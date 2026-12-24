@@ -168,6 +168,17 @@ describe('a file of the project that is not a readable JSON object', () => {
       }
     });
   }
+  test('a folder where the file belongs stops the installer the same way', () => {
+    for (const file of files) {
+      const dir = project();
+      fs.mkdirSync(path.join(dir, file), { recursive: true });
+      const before = tree(dir);
+      const r = start([INSTALL, '--target', dir], dir, envOf(homeWith()));
+      assert.equal(r.status, 2, r.all);
+      assert.ok(r.stderr.includes(path.join(dir, file)), r.stderr);
+      assert.deepEqual(tree(dir), before);
+    }
+  });
   test('a file it may not read stops it too', { skip: process.platform === 'win32' || process.getuid?.() === 0 }, () => {
     const dir = project({ mine: 1 });
     const file = path.join(dir, '.claude', 'settings.json');

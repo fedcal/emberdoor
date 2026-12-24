@@ -92,6 +92,12 @@ If no profile was named, run the command without a name: it lists the profiles a
 the user choose one, or none. With none, `.claude/settings.json` gets no plugin id, and the plugins
 the user has installed go on working.
 
+If it answers `No profiles directory found`, this installation does not carry the profiles; the
+marketplace's own copy does. Run `claude plugin marketplace list --json`, take the `installLocation`
+of our marketplace, and run the same command, from the project, with
+`<installLocation>/plugins/emberdoor-core/bin/emberdoor.mjs`. If that file is not there, tell the user
+and write no plugin id.
+
 Relay what it prints about the marketplace and any plugin it `left off`. A plugin that somebody
 switched off stays off: do not turn it on yourself.
 

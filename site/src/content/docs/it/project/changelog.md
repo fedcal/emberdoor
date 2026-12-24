@@ -25,7 +25,8 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
   where the marketplace is still registered under its former name, `foundry`, where Claude Code does not find
   them. There they now write each id under both names, so a shared project works on updated and on new
   computers, and say so. The price: Claude Code registers the second marketplace on the updated computer
-  too, and a computer without `foundry` logs a failed install of it at every session. Everywhere else they
+  too, and a computer without `foundry` logs a failed install of it at every session. If another
+  marketplace has the name `emberdoor` there, they write `foundry` only. On all other computers they
   write `emberdoor` only. When the name cannot be established they write nothing and exit 2 (#379).
 
   **What to run on such a computer:** `emberdoor profile <id>` again, which adds the ids that work and keeps

@@ -104,10 +104,11 @@ if (args['dry-run']) {
 
 const claudeDir = path.join(target, '.claude');
 const settingsPath = path.join(claudeDir, 'settings.json');
-// Before the first write, so a link in the target leaves nothing half installed.
 const mcpPath = path.join(target, '.mcp.json');
 const configPath = path.join(stateBase(target), 'config.json');
+// Before the first write, so a link in the target leaves nothing half installed.
 for (const f of [settingsPath, mcpPath, configPath]) {
+  if (fs.lstatSync(f, { throwIfNoEntry: false })?.isDirectory()) readOrStop(f); // a folder is no link: it is a file nobody can read
   try { checkWritable(target, f); } catch (err) {
     if (err.code !== REFUSED) throw err;
     console.error(`refusing to install: ${err.message} Nothing was written.`);
