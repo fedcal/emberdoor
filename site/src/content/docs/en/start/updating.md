@@ -80,7 +80,7 @@ that the tag installs. To change the pin, remove the marketplace with
 
 ## What the per-plugin tags are for
 
-Twelve of the thirteen plugins declare a dependency on the kernel with a version range:
+Every plugin but the kernel declares a dependency on the kernel with a version range:
 `foundry-core` `^0.3.0`. Claude Code resolves a range against git tags named
 `<plugin-name>--v<version>` on the repository that hosts the plugin. Foundry's plugins use
 relative-path sources, so those tags live in `fedcal/foundry`, beside the release tag `vX.Y.Z`:
