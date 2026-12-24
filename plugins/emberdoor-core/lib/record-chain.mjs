@@ -20,9 +20,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
-import { execFileSync } from 'node:child_process';
 import { paths } from './emberdoor.mjs';
 import { stateFiles } from './state-folders.mjs';
+import { runGit } from './safe-git.mjs';
 import { confined, mkdirConfined } from './install-record.mjs';
 
 const DOMAIN = 'record-chain.1';
@@ -259,11 +259,9 @@ export function checkAnchor(links, text) {
 /** Is the chain as committed at `rev` still the start of the chain here? Git is read only when asked. */
 export function checkCommittedAnchor(root, rev) {
   if (!/^[A-Za-z0-9_][A-Za-z0-9_./~^@{}-]*$/.test(String(rev))) return { status: 'unreadable', why: 'that is not a commit, tag or branch name' };
-  const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^GIT_/i.test(k)));
   let then;
   try {
-    then = execFileSync('git', ['--no-replace-objects', 'show', `${rev}:./${chainRel(root)}`],
-      { cwd: root, env, maxBuffer: MAX_BYTES, stdio: ['ignore', 'pipe', 'ignore'] });
+    then = Buffer.from(runGit(root, ['--no-replace-objects', 'show', `${rev}:./${chainRel(root)}`], { maxBuffer: MAX_BYTES }), 'utf8');
   } catch {
     return { status: 'unreadable', why: `git cannot read ${chainRel(root)} at ${rev}` };
   }
