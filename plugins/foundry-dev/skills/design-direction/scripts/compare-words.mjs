@@ -8,13 +8,14 @@
 // aria-label and the page description. Classes, wrappers, styles and scripts are not words. Words that a
 // script or a server adds later are not seen.
 //
-// Exit codes: 0 the same words, 1 some words are gone or new, 2 there was no text to compare.
+// Exit codes: 0 the same words, 1 some words are gone or new, 2 there was no text to compare, or a folder with
+// pages was skipped.
 
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { relative } from 'node:path';
 import process from 'node:process';
 import { isMain } from '../../design-tokens/scripts/check-token-contrast.mjs';
-import { attribute, filesOf, isMarkup, partsOf } from './read-sources.mjs';
+import { attribute, filesOf, isMarkup, leftOut, partsOf } from './read-sources.mjs';
 
 const SPOKEN = ['alt', 'title', 'placeholder', 'aria-label'];
 const squash = (s) => s.split(/\s/).filter(Boolean).join(' ');
@@ -62,7 +63,10 @@ function main(argv) {
     }
     if (pieces === 0) throw new Error('no text was found on either side');
     console.log(changed ? `${changed} pieces of text are gone or new` : 'the words are the same');
-    return changed ? 1 : 0;
+    const { notes, unmeasured } = leftOut([before, after], isMarkup, 'pages');
+    notes.forEach((n) => console.log(`note: ${n}`));
+    unmeasured.forEach((u) => console.error(`NOT MEASURED  ${u}`));
+    return changed ? 1 : unmeasured.length ? 2 : 0;
   } catch (e) {
     console.error(`could not measure: ${e.message}`);
     return 2;

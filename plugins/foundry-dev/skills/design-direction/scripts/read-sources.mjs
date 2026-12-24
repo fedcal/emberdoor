@@ -2,12 +2,14 @@
 // Apache-2.0. Node >= 22, standard library only. Used by the direction and typography checks.
 
 import { readFileSync, readdirSync, statSync } from 'node:fs';
-import { extname, join } from 'node:path';
+import { extname, join, resolve } from 'node:path';
 import { extractDeclarations } from '../../design-tokens/scripts/check-token-contrast.mjs';
 
 const MARKUP = new Set(['.html', '.htm', '.xhtml', '.jsx', '.tsx', '.vue', '.svelte', '.astro', '.mdx', '.php', '.twig', '.erb', '.ejs', '.hbs', '.liquid', '.njk', '.j2', '.jinja', '.cshtml', '.razor', '.jsp', '.ftl', '.heex', '.templ']);
 const STYLES = new Set(['.css', '.scss', '.less']);
-const SKIP = new Set(['node_modules', 'dist', 'build', 'coverage', 'vendor', 'out', '__pycache__']);
+const BUILT = new Set(['dist', 'build', 'vendor', 'out']); // often a copy of the sources, sometimes the files visitors get
+const TOOLS = new Set(['node_modules', 'coverage', '__pycache__']);
+const skips = (name) => name.startsWith('.') || BUILT.has(name) || TOOLS.has(name);
 const MAX_BYTES = 4 * 1024 * 1024;
 const READ_WHOLE = new Set(['script', 'style']);
 
@@ -15,9 +17,36 @@ const READ_WHOLE = new Set(['script', 'style']);
 export function filesOf(root) {
   if (statSync(root).isFile()) return [root];
   return readdirSync(root, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : 1)).flatMap((e) => {
-    if (e.isDirectory()) return e.name.startsWith('.') || SKIP.has(e.name) ? [] : filesOf(join(root, e.name));
+    if (e.isDirectory()) return skips(e.name) ? [] : filesOf(join(root, e.name));
     return e.isFile() ? [join(root, e.name)] : [];
   });
+}
+
+/** The folders under a path that `filesOf` leaves out. */
+function skippedUnder(root) {
+  if (statSync(root).isFile()) return [];
+  return readdirSync(root, { withFileTypes: true }).filter((e) => e.isDirectory())
+    .flatMap((e) => (skips(e.name) ? [{ path: join(root, e.name), built: BUILT.has(e.name) }] : skippedUnder(join(root, e.name))));
+}
+
+function holds(folder, wanted) {
+  try {
+    return readdirSync(folder, { withFileTypes: true }).some((e) => (e.isDirectory() ? !TOOLS.has(e.name) && !e.name.startsWith('.') && holds(join(folder, e.name), wanted) : e.isFile() && wanted(e.name)));
+  } catch { return true; } // a folder that cannot be opened is not known to be empty
+}
+
+/**
+ * What was left out: `notes` names every folder, `unmeasured` the build folders that hold files of the wanted kind
+ * and that nobody named. A check that read past them cannot be called clean.
+ */
+export function leftOut(roots, wanted, kind) {
+  const named = new Set(roots.map((r) => resolve(r)));
+  const folders = roots.flatMap(skippedUnder).filter((f) => !named.has(resolve(f.path)));
+  const held = folders.filter((f) => f.built && holds(f.path, wanted));
+  return {
+    notes: folders.length ? [`folders not read: ${folders.map((f) => f.path).join(', ')}`] : [],
+    unmeasured: held.map((f) => `the folder ${f.path} holds ${kind} and was skipped: name it too if visitors get it, or name only the folder of your sources`),
+  };
 }
 
 export const isMarkup = (file) => MARKUP.has(extname(file).toLowerCase());
@@ -100,17 +129,18 @@ function inlineStyles(parts) {
 
 /**
  * Everything the checks read.
- * @returns {{ declarations:object[], pages:{file:string,parts:object[]}[], stylesheets:{file:string,text:string}[], unreadable:string[] }}
+ * @returns {{ declarations:object[], pages:{file:string,parts:object[]}[], stylesheets:{file:string,text:string}[], notes:string[], unmeasured:string[] }}
+ * `unmeasured` is everything that should have been read and was not: a check that has any never exits 0.
  */
 export function readSources(roots) {
   const files = [...new Set(roots.flatMap(filesOf))].filter((f) => isMarkup(f) || isStyle(f));
-  const out = { declarations: [], pages: [], stylesheets: [], unreadable: [] };
+  const out = { declarations: [], pages: [], stylesheets: [], ...leftOut(roots, isStyle, 'stylesheets') };
   for (const file of files) {
     let text;
     try {
       if (statSync(file).size > MAX_BYTES) throw new Error(`larger than ${MAX_BYTES / 1024 / 1024} MB`);
       text = readFileSync(file, 'utf8');
-    } catch (e) { out.unreadable.push(`${file} (${e.code ?? e.message})`); continue; }
+    } catch (e) { out.unmeasured.push(`could not read ${file} (${e.code ?? e.message})`); continue; }
     if (isStyle(file)) {
       out.stylesheets.push({ file, text });
       out.declarations.push(...extractDeclarations(text, { lineComments: extname(file).toLowerCase() !== '.css' }).map((d) => ({ ...d, file })));

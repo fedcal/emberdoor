@@ -55,17 +55,18 @@ controllo risponde:
 
 ```text
 approved by Maria Rossi on 2026-12-20: "sì, quella con l'orologio"
-five answers, each with something concrete. Whether they are the right ones is for a person to say.
+five answers, none empty. Whether they are concrete, and the right ones, is for a person to say.
 ```
 
-Vuol dire: approvata da una persona, con cinque risposte concrete. Se siano quelle giuste lo dice una persona, non
-lo script. Prima di questo punto non si scrive nessuna pagina. Altro in
+Vuol dire: approvata da una persona, con cinque risposte, nessuna vuota. Se siano concrete e giuste lo dice una
+persona, non lo script. Prima di questo punto non si scrive nessuna pagina. Altro in
 [Dare una direzione a un sito](/foundry/it/how-to/give-a-site-a-direction/).
 
 ## 2. Scegli i colori e il testo
 
 Se hai un logo o un colore del tuo marchio, parti da lì:
-[Scegliere e verificare una palette](/foundry/it/how-to/choose-a-palette/). Poi il testo:
+[Scegliere e verificare una palette](/foundry/it/how-to/choose-a-palette/). Se non ne hai, chiedi due colori presi
+dalla tua direzione, come la crosta o il furgone, e scegline uno. Poi il testo:
 
 ```text title="Prompt di Claude Code"
 /foundry-dev:design-typography
@@ -77,7 +78,8 @@ preferisci un altro, ti verrà chiesto dov'è la sua licenza.
 ## 3. Fatti fare la pagina
 
 ```text title="Prompt di Claude Code"
-Costruisci la pagina iniziale da docs/direction.md. Non mettere numeri, recensioni o loghi che non ti ho dato.
+Costruisci la pagina iniziale da docs/direction.md. Siamo aperti dal lunedì al sabato, dalle 7:00 alle 19:00. Il pane di segale costa 6 euro, quello bianco 3.
+Non mettere fatti, numeri, recensioni o loghi che non ti ho dato.
 ```
 
 Intanto Claude controlla il testo della pagina. Nel forno la prima versione non limitava la lunghezza delle
@@ -108,8 +110,8 @@ Dopo la correzione:
 result: clean: no breakage measured. Measurements do not say how the page looks: open the pictures.
 ```
 
-Vuol dire: nessun guasto misurato; che aspetto abbia la pagina lo dicono le immagini. **Apri tu le tre immagini.**
-Un agente tende ad approvare la pagina che ha costruito. Poi apri la pagina sul tuo telefono: un browser a una
+Vuol dire: nessun guasto misurato; che aspetto abbia la pagina lo dicono le immagini. **Apri tu le tre immagini,**
+tenendo accanto le tue cinque risposte: ci sono tutte nella pagina? Un agente tende ad approvare la pagina che ha costruito. Poi apri la pagina sul tuo telefono: un browser a una
 larghezza fissa non è un telefono vero.
 
 ## 5. Di' da dove viene ogni numero
@@ -121,14 +123,14 @@ larghezza fissa non è un telefono vero.
 La prima versione della pagina diceva "Oltre 2.000 clienti soddisfatti". Nessuno li aveva contati:
 
 ```text
-FINDING  no source  site/index.html:21:8 <p>  a count of people or things: "2.000 clienti"
+FINDING  no source  site/index.html:22:8 <p>  a count of people or things: "2.000 clienti"
 ```
 
 Se il numero è vero, di' da dove viene e finisce in un file. Se non lo è, si toglie. Dove manca ancora una frase
 vera, la pagina tiene un posto vuoto e visibile, e il controllo te lo ricorda:
 
 ```text
-EMPTY SLOT  site/index.html:21:5  for the owner: "[vuoto: la frase di un cliente]"
+EMPTY SLOT  site/index.html:22:5  for the owner: "[vuoto: la frase di un cliente]"
 ```
 
 Un posto vuoto non fa fallire il controllo. **Riempilo o toglilo prima di pubblicare.** Altro in
@@ -151,7 +153,9 @@ larghezze e nessun numero, citazione, logo o voto che il controllo abbia trovato
 
 - **la pagina è bella, o giusta per te.** Lo giudichi tu;
 - **quello che dice è vero.** Il controllo cerca una fonte, non la legge;
-- **tutti possono usarla.** Per tastiera, lettore di schermo e contrasto chiedi `/foundry-dev:audit-accessibility`;
+- **tutti possono usarla.** Nessun passo ha misurato se il testo si distingue dallo sfondo. Per questo, per la tastiera
+  e per il lettore di schermo chiedi `/foundry-dev:audit-accessibility`;
+- **la sua versione scura funziona.** È stata aperta solo quella chiara;
 - **è veloce, in regola con la legge o pubblicata.** Per la velocità c'è `/foundry-quality:perf-budget`, in un altro plugin. Per privacy
   e condizioni chiedi a un avvocato. La pubblicazione è un passo a parte.
 
@@ -192,7 +196,7 @@ Un'app di consegne, o un'enoteca con le pareti nere.
 
 ## L'elemento da ricordare
 
-L'orologio del forno in alto, che dice quando escono i prossimi pani.
+L'orologio del forno in alto, che dice quando escono i pani: 7:30 e 11:30.
 
 ## Scelte volute
 
@@ -210,11 +214,12 @@ L'orologio del forno in alto, che dice quando escono i prossimi pani.
 </head>
 <body>
   <main>
-    <p class="clock">I prossimi pani escono alle 11:30</p>
-    <h1>Il pane di tre poderi che vedi dalla bottega</h1>
+    <p class="clock">I pani escono dal forno alle 7:30 e alle 11:30</p>
+    <h1>Il pane con la farina di tre poderi vicini</h1>
     <p>Il forno è acceso dal 1961. Chiama prima delle sei di sera e il tuo pane ti aspetta alle sette.</p>
     <p><a class="button" href="tel:+390000000000">Chiama per ordinare</a></p>
-    <h2>I pani di oggi</h2>
+    <p>Aperto dal lunedì al sabato, dalle 7:00 alle 19:00.</p>
+    <h2>I nostri pani</h2>
     <table>
       <tr><td>Pane di segale, un chilo</td><td>6 euro</td></tr>
       <tr><td>Pane bianco, mezzo chilo</td><td>3 euro</td></tr>

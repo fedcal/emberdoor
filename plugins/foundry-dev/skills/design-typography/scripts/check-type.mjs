@@ -117,7 +117,7 @@ function judgeHeadings({ headings }) {
     .map((g) => `HEADING SPACE  ${g.places}: ${g.text}, with the paragraphs around it. A heading belongs to the text under it, so give it more space above`) };
 }
 
-const judgeLineHeight = ({ lineHeights }, limits) => ({ findings: grouped(lineHeights.filter((h) => h.value < limits.lineHeight), (h) => `${Math.round(h.value * 100) / 100}`).map((g) => `LINE HEIGHT  ${g.places}: ${g.text}, at least ${limits.lineHeight} for text that is read in lines`) });
+const judgeLineHeight = ({ lineHeights, noLineHeight = [] }, limits) => ({ unmeasured: noLineHeight.length ? [`line height: ${noLineHeight.slice(0, 4).join(', ')}${noLineHeight.length > 4 ? ` and ${noLineHeight.length - 4} more` : ''} ${noLineHeight.length > 1 ? 'have' : 'has'} none that can be read here, and a browser then uses about 1.2. Set a number on the body`] : [], findings: grouped(lineHeights.filter((h) => h.value < limits.lineHeight), (h) => `${Math.round(h.value * 100) / 100}`).map((g) => `LINE HEIGHT  ${g.places}: ${g.text}, at least ${limits.lineHeight} for text that is read in lines`) });
 
 const judgeZoom = ({ zoom }) => ({ findings: zoom.map((z) => `ZOOM  ${z.where}: font-size ${z.value} follows the window only, so zooming may not enlarge it; add a part in rem  [likely failure of WCAG 2.2 SC 1.4.4 Resize Text (AA), technique F94]`) });
 
@@ -164,7 +164,7 @@ function readModel(paths, manifest) {
   const sources = readSources(paths);
   if (sources.pages.length + sources.stylesheets.length === 0) throw new Error('no stylesheet or template was read');
   const model = modelFromSources(sources, Array.isArray(manifest.reading) ? manifest.reading : null);
-  return { ...model, unmeasured: [...model.unmeasured, ...sources.unreadable.map((f) => `could not read ${f}`)] };
+  return { ...model, notes: [...model.notes, ...sources.notes], unmeasured: [...model.unmeasured, ...sources.unmeasured] };
 }
 
 function main(argv) {

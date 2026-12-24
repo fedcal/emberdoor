@@ -46,16 +46,23 @@ async function serve(client, sessionId, { root, base }, params) {
   await client.send('Fetch.fulfillRequest', { requestId: params.requestId, ...answer }, sessionId);
 }
 
+const ICON = /\/favicon\.ico$/;
+/**
+ * Requests whose end is never told here, so nobody waits for them: video and sound stream while they play, the site
+ * icon may stay open, and the document of a frame or the script of a worker (no loader) ends in another process.
+ */
+const endsElsewhere = ({ type, request, frameId, loaderId }, mainFrame) => type === 'Media' || ICON.test(request.url.split('?')[0]) || !loaderId || (type === 'Document' && frameId !== mainFrame);
+
 /** Record script errors, failed requests and the main document's status, and keep count of what is in flight. */
 export function watch(client, sessionId, { site }) {
   const outside = (url) => site.offline && !url.startsWith(LOCAL_ORIGIN) && /^(https?|wss?):/i.test(url);
   const events = [];
   const requests = new Map();
-  const state = { loaded: false, status: null, inflight: new Set(), last: Date.now() };
+  const state = { loaded: false, status: null, main: null, inflight: new Set(), last: Date.now() };
   const push = (event) => { if (events.length < MAX_EVENTS) events.push(event); };
   const failed = (id, reason) => {
     const request = requests.get(id);
-    if (!request || /\/favicon\.ico$/.test(request.url.split('?')[0]) || request.url.startsWith('data:')) return;
+    if (!request || ICON.test(request.url.split('?')[0]) || request.url.startsWith('data:')) return;
     push({ kind: outside(request.url) ? 'blocked' : 'resource', url: request.url.replace(LOCAL_ORIGIN, ''), type: request.type, reason });
   };
   const on = {
@@ -64,7 +71,7 @@ export function watch(client, sessionId, { site }) {
     'Fetch.requestPaused': (p) => { serve(client, sessionId, site, p).catch(() => {}); },
     'Runtime.exceptionThrown': ({ exceptionDetails: d }) => push({ kind: 'script', message: d.exception?.description ?? d.exception?.value ?? d.text, where: `${(d.url ?? '').replace(LOCAL_ORIGIN, '')}:${d.lineNumber + 1}` }),
     'Runtime.consoleAPICalled': (p) => { if (p.type === 'error') push({ kind: 'console', message: p.args.map((a) => a.value ?? a.description ?? '').join(' ') }); },
-    'Network.requestWillBeSent': (p) => { requests.set(p.requestId, { url: p.request.url, type: p.type }); state.inflight.add(p.requestId); state.last = Date.now(); },
+    'Network.requestWillBeSent': (p) => { requests.set(p.requestId, { url: p.request.url, type: p.type }); state.main ??= p.frameId; if (!endsElsewhere(p, state.main)) { state.inflight.add(p.requestId); state.last = Date.now(); } },
     'Network.loadingFinished': (p) => { state.inflight.delete(p.requestId); state.last = Date.now(); },
     'Network.loadingFailed': (p) => { state.inflight.delete(p.requestId); state.last = Date.now(); if (!p.canceled) failed(p.requestId, p.blockedReason ?? p.errorText); },
     'Network.responseReceived': (p) => {
@@ -73,7 +80,9 @@ export function watch(client, sessionId, { site }) {
     },
   };
   const stop = client.on((m) => { if (m.sessionId === sessionId) on[m.method]?.(m.params); });
-  return { events, state, stop };
+  /** What is still being asked for; a page that asks again and again may have nothing open at this instant. */
+  const waiting = () => [...(state.inflight.size ? state.inflight : [...requests.keys()].slice(-1))].map((id) => requests.get(id).url.replace(LOCAL_ORIGIN, ''));
+  return { events, state, stop, waiting };
 }
 
 const wait = (ms) => new Promise((r) => { setTimeout(r, ms); });
@@ -87,13 +96,15 @@ async function until(done, ms) {
   return true;
 }
 
-async function open(client, sessionId, spec, watched, loadMs) {
+/** Opens the page, waits for quiet and gives the addresses still being asked for when it stopped waiting. */
+async function open(client, sessionId, spec, watched, { loadMs, quietMs }) {
   const moved = await client.send('Page.navigate', { url: spec.url }, sessionId, loadMs);
   if (moved.errorText) throw new Error(`the page did not load: ${moved.errorText}`);
   if (!await until(() => watched.state.loaded, loadMs)) throw new Error(`the page did not finish loading in ${Math.round(loadMs / 1000)} s`);
   if (watched.state.status >= 400) throw new Error(`the page did not load: HTTP ${watched.state.status}`);
-  // Quiet for half a second, or five seconds at most: a page that polls is never quiet.
-  await until(() => watched.state.inflight.size === 0 && Date.now() - watched.state.last > 500, 5000);
+  // Quiet for half a second. A page that is not quiet in time is measured as it is, and the run says so.
+  const quiet = await until(() => watched.state.inflight.size === 0 && Date.now() - watched.state.last > 500, quietMs);
+  return quiet ? [] : watched.waiting();
 }
 
 async function prepare(client, sessionId, spec, size) {
@@ -118,7 +129,7 @@ async function picture(client, sessionId, size, facts, file) {
 }
 
 /** Facts, events and the picture for one width. Throws when the page cannot be measured. */
-export async function measure(client, spec, size, { allow, out, loadMs = 30_000 }) {
+export async function measure(client, spec, size, { allow, out, loadMs = 30_000, quietMs = 5000, stillLoading = null }) {
   const { browserContextId } = await client.send('Target.createBrowserContext', { disposeOnDetach: true });
   try {
     await client.send('Browser.setDownloadBehavior', { behavior: 'deny', browserContextId });
@@ -127,7 +138,7 @@ export async function measure(client, spec, size, { allow, out, loadMs = 30_000 
     const watched = watch(client, sessionId, { site: spec });
     try {
       await prepare(client, sessionId, spec, size);
-      await open(client, sessionId, spec, watched, loadMs);
+      const stillOpen = await open(client, sessionId, spec, watched, { loadMs, quietMs });
       const { frameTree } = await client.send('Page.getFrameTree', {}, sessionId);
       const world = await client.send('Page.createIsolatedWorld', { frameId: frameTree.frame.id, worldName: 'foundry' }, sessionId);
       const answer = await client.send('Runtime.evaluate', {
@@ -135,8 +146,11 @@ export async function measure(client, spec, size, { allow, out, loadMs = 30_000 
         contextId: world.executionContextId, awaitPromise: true, returnByValue: true,
       }, sessionId, 90_000);
       if (answer.exceptionDetails || !answer.result?.value) throw new Error(`the page could not be measured: ${answer.exceptionDetails?.exception?.description?.slice(0, 200) ?? 'no result'}`);
-      const facts = { ...answer.result.value, mobile: size.mobile };
-      const shot = await picture(client, sessionId, size, facts, path.join(out, `${size.label}-${size.width}.png`));
+      const measured = { ...answer.result.value, mobile: size.mobile };
+      const shot = await picture(client, sessionId, size, measured, path.join(out, `${size.label}-${size.width}.png`));
+      const { frameTree: { frame } } = await client.send('Page.getFrameTree', {}, sessionId);
+      if (frame.loaderId !== frameTree.frame.loaderId) throw new Error(`the page was replaced while it was measured, by ${frame.url}`);
+      const facts = { ...measured, asked: spec.url, final: `${frame.url}${frame.urlFragment ?? ''}`, open: stillOpen, stillLoading };
       return { facts, events: [...watched.events], picture: shot };
     } finally {
       watched.stop();

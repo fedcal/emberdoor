@@ -78,14 +78,14 @@ After the build, Foundry can list a few signs that many generated pages share, s
 emoji in the place of icons. Each sign comes with a reason, its sources and a question for you:
 
 ```text
-LOOK  side-stripe: a coloured band down one side of a rounded box
+LOOK  side-stripe: a coloured band along one edge of a box with round corners
       where: src/s.css .card
       why: It looks like a message or a selected item, and here it marks neither, so the emphasis is spent on nothing.
       ask: Does the band say something, such as "urgent" or "open today"? If not, take it away.
 ```
 
 It is advice, and it never makes a build fail. Each rule has an expiry date, because these signs change; after
-that day it is no longer applied. If the sign is part of your brand, write it under "Kept on purpose" with the
+that day it is no longer applied, and the run says so. If the sign is part of your brand, write it under "Kept on purpose" with the
 reason, and the rule is switched off.
 
 ## Exit codes
@@ -94,11 +94,11 @@ reason, and the rule is switched off.
 |---|---|---|
 | 0 | everything was measured and passes | the files were read, whatever was found |
 | 1 | at least one finding | never |
-| 2 | something could not be measured; treat it as a failure in CI | nothing could be read, or every rule has expired |
+| 2 | something could not be measured; treat it as a failure in CI | some files could not be read, or were skipped |
 
 ## Limits
 
-- The check finds an empty or a generic answer. It cannot tell a good answer from a poor one, or a true one
+- The check finds an empty answer, and one made only of the generic words it knows. It cannot tell a good answer from a poor one, or a true one
   from an invented one.
 - It records an approval. It does not stop anybody from writing code first, and it does not know who typed the
   name.

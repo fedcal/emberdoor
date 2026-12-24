@@ -84,14 +84,14 @@ Dopo la costruzione, Foundry può elencare alcuni segnali comuni a molte pagine 
 viola o le emoji al posto delle icone. Ogni segnale ha un motivo, le sue fonti e una domanda per te:
 
 ```text
-LOOK  side-stripe: a coloured band down one side of a rounded box
+LOOK  side-stripe: a coloured band along one edge of a box with round corners
       where: src/s.css .card
       why: It looks like a message or a selected item, and here it marks neither, so the emphasis is spent on nothing.
       ask: Does the band say something, such as "urgent" or "open today"? If not, take it away.
 ```
 
 È un consiglio e non fa mai fallire una build. Ogni regola ha una data di scadenza, perché questi segnali
-cambiano; dopo quel giorno non viene più applicata. Se il segnale fa parte del tuo brand, scrivilo sotto
+cambiano; dopo quel giorno non viene più applicata, e lo script lo dice. Se il segnale fa parte del tuo brand, scrivilo sotto
 "Scelte volute" con il motivo, e la regola viene spenta.
 
 ## Codici di uscita
@@ -100,11 +100,11 @@ cambiano; dopo quel giorno non viene più applicata. Se il segnale fa parte del 
 |---|---|---|
 | 0 | tutto è stato misurato e va bene | i file sono stati letti, qualunque cosa sia stata trovata |
 | 1 | almeno un problema | mai |
-| 2 | qualcosa non si è potuto misurare; in CI trattalo come un errore | nulla da leggere, oppure tutte le regole sono scadute |
+| 2 | qualcosa non si è potuto misurare; in CI trattalo come un errore | alcuni file non si sono potuti leggere, o sono stati saltati |
 
 ## Limiti
 
-- Il controllo trova una risposta vuota o generica. Non distingue una buona risposta da una debole, né una
+- Il controllo trova una risposta vuota, o fatta solo delle parole generiche che conosce. Non distingue una buona risposta da una debole, né una
   vera da una inventata.
 - Registra un'approvazione. Non impedisce a nessuno di scrivere prima il codice e non sa chi ha digitato il
   nome.

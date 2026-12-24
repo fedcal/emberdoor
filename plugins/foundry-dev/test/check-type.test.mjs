@@ -13,6 +13,7 @@ after(() => fs.rmSync(dir, { recursive: true, force: true }));
 let n = 0;
 const run = (...args) => {
   const r = spawnSync(process.execPath, [path.join(SKILL, 'scripts', 'check-type.mjs'), ...args], { encoding: 'utf8' });
+  assert.ok(!(r.status === 0 && /NOT MEASURED/.test(r.stdout + r.stderr)), `clean, with something not measured: ${r.stderr}`);
   return { code: r.status, all: r.stdout + r.stderr };
 };
 /** Writes the files in one new folder and checks that folder. */
@@ -174,6 +175,32 @@ describe('line height of reading text', () => {
   });
 });
 
+describe('what was not read is said', () => {
+  test('reading text with no line height, or with "normal", is not measured', () => {
+    for (const css of [GOOD.replace(';line-height:1.6', ''), GOOD.replace('line-height:1.6', 'line-height:normal'), GOOD.replace('line-height:1.6', 'line-height:var(--none)')]) {
+      const r = good(css);
+      assert.equal(r.code, 2, r.all);
+      assert.match(r.all, /NOT MEASURED {2}line height/);
+    }
+    assert.match(good(`${GOOD.replace(';line-height:1.6', '')}\n.prose p{line-height:1.6}\nli{color:red}`).all, /NOT MEASURED {2}line height.*\bli\b/);
+    assert.match(good(`${GOOD}\n.story{line-height:normal}`).all, /NOT MEASURED {2}line height.*\.story/);
+    assert.equal(good(`${GOOD.replace(';line-height:1.6', '')}\np{line-height:1.6}`).code, 0);
+  });
+  test('a skipped folder that holds stylesheets is not measured; one named by the person is read', () => {
+    for (const name of ['build', 'dist', 'out', 'vendor']) {
+      const r = check({ 's.css': GOOD, [`public/${name}/a/site.css`]: 'p{max-width:200ch}', 'type.manifest.json': FONTS });
+      assert.equal(r.code, 2, r.all);
+      assert.match(r.all, new RegExp(`NOT MEASURED .*${name}`));
+    }
+    const none = check({ 's.css': GOOD, 'dist/app.js': 'x', 'node_modules/a/b.css': 'p{max-width:200ch}', 'type.manifest.json': FONTS });
+    assert.equal(none.code, 0, none.all);
+    assert.match(none.all, /folders not read:.*dist.*node_modules/);
+    const root = path.join(dir, `${n}`);
+    fs.writeFileSync(path.join(root, 'dist', 'site.css'), 'p{max-width:200ch}');
+    assert.equal(lines(run(root, path.join(root, 'dist')), 'LINE LENGTH').length, 1);
+  });
+});
+
 describe('any stack', () => {
   test('SCSS, a style block in a template, and tokens in @theme', () => {
     assert.equal(check({ 's.scss': `// h2 { margin: 0 }\n${GOOD}`, 'type.manifest.json': FONTS }).code, 0);
@@ -195,7 +222,7 @@ describe('any stack', () => {
     assert.equal(lines(app({ headings: [{ name: 'section title', above: 8, below: 12 }] }), 'HEADING SPACE').length, 1);
     assert.equal(lines(app({}, []), 'LICENCE').length, 1);
   });
-  test('a value left out is not measured', () => assert.equal(app({ lineLength: undefined }).code, 2));
+  test('a value left out is not measured', () => { for (const name of ['lineLength', 'lineHeight']) assert.equal(app({ [name]: undefined }).code, 2, name); });
 });
 
 describe('limits are house rules a project can change', () => {

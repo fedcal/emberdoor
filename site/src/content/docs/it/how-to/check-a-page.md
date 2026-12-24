@@ -32,17 +32,21 @@ FINDING  cut-text  [tablet 820]  nav.site-nav.site-nav--bar > ul > li:nth-of-typ
 `--root` indica la cartella di build e `--base /percorso/` il percorso sotto cui viene pubblicata, così
 le risorse il cui indirizzo inizia con `/` vengono caricate. Senza `--root` il browser parte con la risoluzione dei nomi disattivata,
 perché la cartella in cui si trova un file può contenere file privati: ciò che la pagina chiedeva
-all'esterno è elencato come non misurato.
+all'esterno è elencato come non misurato. Usa `--root` solo per una build di cui ti fidi, perché la pagina può
+leggere quella cartella e raggiungere la rete.
 
 | Uscita | Significato |
 |---|---|
 | 0 | nessun guasto misurato; non dice che la pagina ha un bell'aspetto |
 | 1 | ci sono rilievi, ciascuno con il suo elemento |
-| 2 | non misurata: manca il browser, la pagina non si è caricata o è rimasta vuota |
+| 2 | non misurata: manca il browser, oppure la pagina non si è caricata, è rimasta vuota, stava ancora caricando o ha portato il browser a un altro indirizzo |
 
 Poi la skill apre le immagini e scrive che cosa vede, separatamente da ciò che è stato misurato.
 Guardarle costa token. Un agente tende ad approvare una pagina che ha costruito lui: fai giudicare le
 immagini a un altro agente o a una persona.
+
+Le immagini mostrano tutto quello che mostra la pagina, e Claude le legge. Usa dati di prova se la pagina contiene
+dati personali, e cancella la cartella indicata alla fine quando non ti serve più.
 
 ## Verificare che le prove abbiano una fonte
 
@@ -57,7 +61,8 @@ Scrivi ogni affermazione della pagina insieme alla sua provenienza:
 ```
 
 Un numero usato come prova, una citazione di un cliente, un logo di un cliente o un voto senza riga
-corrispondente è un rilievo, con il suo `percorso:riga:colonna`. Dove non c'è ancora nulla da mostrare,
+corrispondente è un rilievo, con il suo `percorso:riga:colonna`. Riporta la citazione intera: la fonte di una recensione non
+vale per quella accanto, né per una frase aggiunta. Dove non c'è ancora nulla da mostrare,
 lascia uno spazio che lo dica, per esempio `[vuoto: la frase di un cliente]`: viene elencato per il
 proprietario e non è un errore.
 
@@ -67,5 +72,6 @@ se la fonte la dice davvero: la fonte la legge una persona.
 ## Che cosa nessuno dei due fa
 
 La conformità WCAG è compito di `audit-accessibility`, la velocità di `perf-budget`, e capire se le
-persone riescono a fare ciò che devono è compito di `ux-review`. Frame, shadow root dei web component e
-tutto ciò che sta dietro un clic o un accesso non vengono misurati.
+persone riescono a fare ciò che devono è compito di `ux-review`. Frame, shadow root dei web component, la
+versione scura di una pagina e tutto ciò che sta dietro un clic o un accesso non vengono misurati. Alcune forme di
+prova sfuggono, per esempio "9 clienti su 10".

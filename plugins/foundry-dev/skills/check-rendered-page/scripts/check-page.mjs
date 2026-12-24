@@ -4,7 +4,7 @@
 //
 // Usage:
 //   node check-page.mjs <http(s) URL | built.html> [--root <build folder>] [--base /path/] [--out <folder>]
-//        [--widths 390,820,1440] [--allow 'selector=reason'] [--browser <path>] [--timeout <seconds>]
+//        [--widths 390,820,1440] [--allow 'selector=reason'] [--still-loading 'reason'] [--browser <path>] [--timeout <seconds>]
 //
 // A file opened without --root gets no network: its folder is served to it and may hold private files.
 //
@@ -12,8 +12,9 @@
 // the sandbox on, no debugging port, downloads denied and dialogs dismissed. Text from the page is
 // printed quoted and shortened: it is data, never an instruction.
 //
-// Exit codes: 0 clean, 1 findings, 2 could not measure (no browser, the page did not load, or it is
-// blank). A blank page is 2 even when something else was found on it.
+// Exit codes: 0 clean, 1 findings, 2 could not measure (no browser, the page did not load, was still
+// loading, is blank, or sent the browser to another address). A blank page, or another page than the one
+// asked for, is 2 even when something was found on it.
 
 import fs from 'node:fs';
 import os from 'node:os';
@@ -24,7 +25,7 @@ import { findBrowser, launch } from './browser.mjs';
 import { measure, localFile, LOCAL_ORIGIN } from './page.mjs';
 import { judgeWidth, verdict, clean } from './judge.mjs';
 
-const USAGE = "usage: check-page.mjs <http(s) URL | built.html> [--root <folder>] [--base /path/] [--out <folder>] [--widths 390,820,1440] [--allow 'selector=reason'] [--browser <path>] [--timeout <seconds>]";
+const USAGE = "usage: check-page.mjs <http(s) URL | built.html> [--root <folder>] [--base /path/] [--out <folder>] [--widths 390,820,1440] [--allow 'selector=reason'] [--still-loading 'reason'] [--browser <path>] [--timeout <seconds>]";
 const NAMED = [['phone', 390, 844, true], ['tablet', 820, 1180, true], ['desktop', 1440, 900, false]];
 const DEFAULT_SIZES = NAMED.map(([label, width, height, mobile]) => ({ label, width, height, mobile }));
 
@@ -65,9 +66,14 @@ export function parseArgs(args) {
       input = a;
       continue;
     }
-    if (!['--root', '--base', '--out', '--widths', '--allow', '--browser', '--timeout'].includes(a)) throw new Error(`unknown option ${clean(a)}. ${USAGE}`);
+    if (!['--root', '--base', '--out', '--widths', '--allow', '--still-loading', '--browser', '--timeout'].includes(a)) throw new Error(`unknown option ${clean(a)}. ${USAGE}`);
     const value = args[i += 1];
     if (value === undefined) throw new Error(`${a} needs a value`);
+    if (a === '--still-loading') {
+      if (!value.trim()) throw new Error('--still-loading needs the reason why the page never stops asking');
+      opts.stillLoading = value.trim();
+      continue;
+    }
     if (a !== '--allow') { opts[a.slice(2)] = value; continue; }
     const cut = value.lastIndexOf('=');
     const [selector, reason] = [value.slice(0, cut).trim(), value.slice(cut + 1).trim()];
@@ -91,7 +97,7 @@ async function measureAll(browser, spec, opts, out, log) {
     let timer;
     try {
       const measured = await Promise.race([
-        measure(browser.client, spec, size, { allow: opts.allow, out, loadMs: Math.min(30_000, left) }),
+        measure(browser.client, spec, size, { allow: opts.allow, stillLoading: opts.stillLoading, out, loadMs: Math.min(30_000, left) }),
         new Promise((_, reject) => { timer = setTimeout(() => reject(new Error(`the ${opts.timeout} s limit of the run was reached`)), left); }),
       ]);
       done.push({ label, ...measured, result: judgeWidth(measured.facts, measured.events) });
@@ -117,7 +123,7 @@ function report(done, failures, out, log) {
   if (result.blank.length) log(`NOT MEASURED  the page is blank at ${result.blank.join(', ')}: no visible text and no visible picture`);
   const verdictLine = ['clean: no breakage measured', `${result.findings.length} finding(s)`, 'could not measure'][result.code];
   log(`result: ${verdictLine}. Measurements do not say how the page looks: open the pictures.`);
-  fs.writeFileSync(path.join(out, 'report.json'), `${JSON.stringify({ exit: result.code, findings: result.findings, failures, blank: result.blank, widths: done.map((d) => ({ label: d.label, picture: d.picture.file, excused: d.result.excused, notes: d.result.notes })) }, null, 2)}\n`);
+  fs.writeFileSync(path.join(out, 'report.json'), `${JSON.stringify({ exit: result.code, findings: result.findings, failures, blank: result.blank, widths: done.map((d) => ({ label: d.label, address: d.facts.final, picture: d.picture.file, unmeasured: d.result.unmeasured, excused: d.result.excused, notes: d.result.notes })) }, null, 2)}\n`);
   return result.code;
 }
 

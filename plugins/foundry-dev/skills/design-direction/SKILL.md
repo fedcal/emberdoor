@@ -56,7 +56,7 @@ git show HEAD:index.html > before.html
 node "${CLAUDE_SKILL_DIR}/scripts/compare-words.mjs" before.html index.html
 ```
 
-Exit 0 the same words, 1 some are gone or new, 2 no text to compare. Delete `before.html` afterwards.
+Exit 0 the same words, 1 some are gone or new, 2 no text to compare or a build folder with pages was skipped. Delete `before.html` afterwards.
 
 ## Step 2 — Fill the record from what was already said
 
@@ -87,7 +87,8 @@ screen of the site in words:
 
 1. the real headline, and the words on the one button;
 2. what is in the picture, or that there is none. No number, quotation or rating they did not give you;
-3. where the main colour goes, and what the text looks like;
+3. where the main colour goes, and what the text looks like. With no brand colour, propose two taken from what
+   the direction names, such as the crust or the van, and let the person pick;
 4. the memorable element, and what it does.
 
 Both serve the same visitor and the same action. They differ in the memorable element and in the
@@ -106,7 +107,7 @@ node "${CLAUDE_SKILL_DIR}/scripts/check-direction.mjs" docs/direction.md
 | Line | Meaning |
 |---|---|
 | `EMPTY` | no answer, or a placeholder |
-| `GENERIC` | every word would fit any business |
+| `GENERIC` | every word is on a short list of words that fit any business. Many empty phrases still pass: judge them yourself |
 | `MORE THAN ONE` | several actions or several memorable elements |
 | `SAME ANSWER` | two answers say the same thing |
 | `NOT APPROVED` | no person, past date and words after "Approved by:" |
@@ -125,7 +126,8 @@ node "${CLAUDE_SKILL_DIR}/scripts/check-look.mjs" . --direction docs/direction.m
 ```
 
 It names a few signs that many generated pages share. Each rule has a reason, a source and an expiry
-date. **No sign changes the exit code**: 0 means that the files were read, 2 that they were not.
+date. **No sign changes the exit code**, and no expired rule does: 0 means that the files were read, 2 that some
+were not, such as stylesheets in a `dist` folder that nobody named.
 
 - Pass on the question printed with the sign. Do not remove anything because the script named it.
 - A choice of the brand wins. A violet brand switches the violet rule off by itself; for the others, add

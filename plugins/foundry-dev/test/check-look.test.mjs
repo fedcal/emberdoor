@@ -22,6 +22,7 @@ const write = (name, text) => {
 };
 const run = (...args) => {
   const r = spawnSync(process.execPath, [path.join(SKILL, 'scripts', 'check-look.mjs'), ...args], { encoding: 'utf8' });
+  assert.ok(!(r.status === 0 && /NOT MEASURED/.test(r.stdout + r.stderr)), `clean, with something not measured: ${r.stderr}`);
   return { code: r.status, all: r.stdout + r.stderr };
 };
 const look = (files, ...args) => run(...files, '--today', TODAY, ...args);
@@ -126,10 +127,20 @@ describe('rules expire', () => {
   test('the last day still counts, the day after does not', () => {
     assert.ok(fired(look([SIGNS['side-stripe']], '--rules', withRule({ date: '2026-01-01', expiry: TODAY })), 'side-stripe'));
   });
-  test('when every rule has expired nothing was measured: exit 2', () => {
+  test('a skipped folder that holds stylesheets is said, and is not a pass', () => {
+    const page = write('s.css', 'p{color:#123}');
+    const inside = path.join(path.dirname(page), 'build', 's.css');
+    fs.mkdirSync(path.dirname(inside));
+    fs.writeFileSync(inside, 'p{color:#123}');
+    const r = look([path.dirname(page)]);
+    assert.equal(r.code, 2, r.all);
+    assert.match(r.all, /NOT MEASURED .*build/);
+  });
+  test('when every rule has expired it is said, and the advice still stops nothing', () => {
     const r = look([SIGNS['side-stripe']], '--rules', withRule({ date: '2026-01-01', expiry: '2026-06-01' }));
-    assert.equal(r.code, 2);
+    assert.equal(r.code, 0, r.all);
     assert.match(r.all, /EXPIRED/);
+    assert.match(r.all, /every rule has expired, so nothing was looked for/);
   });
 
   test('the shipped rules are valid: this is what fails the build', () => {

@@ -11,7 +11,7 @@ Written on 2026-12-24. They expire on 2027-06-24.
 | Rule | The sign | Named by | It gives way when |
 |---|---|---|---|
 | `violet-gradient` | a gradient with violet or indigo in it | [1], [2], [3] | `--brand-seed` has that hue, or the project keeps it |
-| `side-stripe` | a coloured band down one side of a rounded box | [2], [3] | the selector names a message, a quotation, a menu or a selected item, or the project keeps it |
+| `side-stripe` | a coloured band along one edge of a box with round corners | [2], [3] | the selector names a message, a quotation, a menu or a selected item, or the project keeps it |
 | `colour-glow` | a coloured shadow with 30 px of blur or more | [2], [3] | the project keeps it |
 | `emoji-icon` | emoji in the place of icons, three times or more | [2], [3] | the project keeps it. Flags do not count |
 
@@ -47,7 +47,7 @@ A project can keep its own list and pass it with `--rules`.
 ## When a rule expires
 
 It is no longer applied, and each run says `EXPIRED` with the date. When every rule has expired the run
-exits 2, because nothing was looked for. For this reason, do not make a build depend on this check.
+says that nothing was looked for, and still exits 0: advice never stops a build.
 
 To renew one, open its sources again. If they still say it, or a newer one does, write the new `read`,
 `date` and `expiry`. If nobody says it any more, delete it.

@@ -44,7 +44,7 @@
     },
     {
       "id": "side-stripe",
-      "sign": "a coloured band down one side of a rounded box",
+      "sign": "a coloured band along one edge of a box with round corners",
       "reason": "It looks like a message or a selected item, and here it marks neither, so the emphasis is spent on nothing.",
       "ask": "Does the band say something, such as \"urgent\" or \"open today\"? If not, take it away.",
       "source": [

@@ -45,7 +45,31 @@ const eventFinding = {
   resource: (e) => ({ kind: 'failed-resource', element: clean(e.url, 160), detail: `${clean(e.type || 'resource').toLowerCase()} did not load: ${clean(e.reason, 80)}` }),
 };
 
-/** One width: `{ findings, excused, notes, unmeasured, blank }`. */
+const route = (url) => (/^#[/!]/.test(url.hash) ? url.hash.replace(/\/+$/, '') : '');
+const place = (url) => `${url.origin}${url.pathname.replace(/\/index\.html?$/, '/').replace(/\/+$/, '')}`;
+
+/** Whether the browser ended on another page than the one asked: another site, path or value that was asked for. */
+export function movedAway(asked, final) {
+  if (!asked || !final) return false;
+  const [a, b] = [new URL(asked), new URL(final)];
+  return place(a) !== place(b) || (route(a) !== '' && route(a) !== route(b)) || [...a.searchParams].some(([k, v]) => !b.searchParams.getAll(k).includes(v));
+}
+
+/** What stops one width from being called clean. Every reason goes through here: "clean" is said only of what was measured. */
+function unmeasuredIn(facts, events, moved) {
+  const blocked = events.filter((e) => e.kind === 'blocked').map((e) => clean(e.url, 100));
+  const open = facts.open ?? [];
+  return [
+    ...(moved ? [`the address changed to ${clean(facts.final.replace(/^https:\/\/page\.invalid/, ''), 300)}: the pictures show that page, not the one asked for. If it is the one you mean, run the check on that address`] : []),
+    ...(open.length && !facts.stillLoading ? [`the page was still loading: ${open.length} request(s) still open when the wait ended, ${unique(open.map((u) => clean(u, 100))).slice(0, 3).join(', ')}. If the page never stops asking, say why with --still-loading`] : []),
+    ...(blocked.length ? [`refused, because a file opened without --root gets no network: ${unique(blocked).join(', ')}. Read what the page asked for. Use --root only for a build you trust: the page can then read that folder and reach the network`] : []),
+    ...counted(facts.notMeasured),
+  ];
+}
+
+const counted = (counts) => Object.entries(counts ?? {}).filter(([, count]) => count).map(([what, count]) => `${count} ${clean(what, 90)}`);
+
+/** One width: `{ findings, excused, notes, unmeasured, elsewhere, blank }`. */
 export function judgeWidth(facts, events = []) {
   const raw = [
     ...facts.texts.flatMap(textFindings),
@@ -55,20 +79,15 @@ export function judgeWidth(facts, events = []) {
   ];
   const notes = events.filter((e) => e.kind === 'console').map((e) => `console error ${quoted(e.message, 160)}`);
   if (facts.hasViewportMeta === false && facts.mobile) notes.push('no viewport meta tag: a phone lays the page out 980 px wide and shrinks it');
-  const unread = [];
-  // Frames and shadow roots are never read and the skill says so. A page only partly walked is different:
-  // the run cannot then be called clean.
-  for (const [what, count] of Object.entries(facts.notMeasured ?? {})) {
-    if (!count) continue;
-    if (/^(text elements beyond|page taller)/.test(what)) unread.push(`${count} ${clean(what, 90)}`);
-    else notes.push(`NOT MEASURED  ${count} ${clean(what)}`);
-  }
-  const blocked = events.filter((e) => e.kind === 'blocked').map((e) => clean(e.url, 100));
-  const unmeasured = blocked.length ? [`blocked, because a file opened without --root gets no network: ${unique(blocked).join(', ')}. Name the build folder with --root to load them`] : [];
+  // Small frames and web components are never read and the skill says so; one that fills the window is the page.
+  notes.push(...counted(facts.notRead).map((what) => `not read: ${what}`));
+  const elsewhere = movedAway(facts.asked, facts.final);
+  const stillLoading = facts.open?.length && facts.stillLoading ? [{ kind: 'still-loading', element: 'the page', excuse: `--still-loading: ${clean(facts.stillLoading, 120)}` }] : [];
   return {
-    unmeasured: [...unmeasured, ...unread],
+    unmeasured: unmeasuredIn(facts, events, elsewhere),
+    elsewhere,
     findings: raw.filter((f) => !f.excuse),
-    excused: raw.filter((f) => f.excuse),
+    excused: [...raw.filter((f) => f.excuse), ...stillLoading],
     notes,
     blank: !(facts.visibleChars > 0) && !(facts.visibleMedia > 0),
   };
@@ -89,11 +108,11 @@ export function merge(perWidth) {
   return [...byKey.values()];
 }
 
-/** 2 when anything stopped the page from being measured or it is blank, else 1 with findings, else 0. */
+/** 2 when the page is blank, or another one than was asked; else 1 with findings; else 2 when a part was not measured; else 0. */
 export function verdict(perWidth, failures = []) {
   const blank = perWidth.filter((w) => w.result.blank).map((w) => w.label);
   const findings = merge(perWidth);
-  if (blank.length > 0 || perWidth.length === 0) return { code: 2, findings, blank };
+  if (blank.length > 0 || perWidth.length === 0 || perWidth.some((w) => w.result.elsewhere)) return { code: 2, findings, blank };
   if (findings.length > 0) return { code: 1, findings, blank };
   const partial = failures.length > 0 || perWidth.some((w) => w.result.unmeasured.length > 0);
   return { code: partial ? 2 : 0, findings, blank };

@@ -14,14 +14,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { parse, blocksOf, placeOf, markdownToMarkup, textOf } from './read-page.mjs';
+import { parse, placeOf, markdownToMarkup, readableText } from './read-page.mjs';
 import { claimsOf, slotsOf, LANGUAGES } from './claims.mjs';
 
 const EXTENSIONS = new Set(['.html', '.htm', '.md', '.mdx', '.markdown', '.astro', '.vue', '.svelte', '.jsx', '.tsx', '.njk', '.liquid', '.hbs', '.php', '.erb']);
 const MARKDOWN = new Set(['.md', '.mdx', '.markdown']);
 const SKIP = new Set(['node_modules', '.git']);
 const MAX_BYTES = 4_000_000;
-const PLACEHOLDER = /^(?:todo|tbd|fixme|xxx+|n\/?a|none|source|fonte|da fare|da definire|[?.\-_ ]*)$/i;
+const PLACEHOLDER = /^(?:todo|tbd|fixme|xxx+|n\/?a|none|source|fonte|sample|example|esempio|da fare|da definire|[?.\-_ ]*)$|\b(?:made[- ]up|invented|unknown|placeholder|lorem|to be (?:confirmed|verified)|inventat[oaie]|sconosciut[oaie]|da (?:verificare|confermare))\b/i;
 
 /** Text from a page is data: one short line with no control or direction characters. */
 const clean = (value, max = 90) => {
@@ -57,15 +57,26 @@ export function readSources(file) {
   return { rows, bad };
 }
 
-/** Whether a row of the sources file is about this claim, and not about another with the same number. */
+/** Words alone, with a space at each end, so that a whole run of words can be looked for. */
+const bare = (s) => ` ${norm(s).replace(/[^\p{L}\p{N}]+/gu, ' ').trim()} `;
+/** "Acme logo" and "acme-logo.png" are both the name "acme". */
+const nameOf = (s) => bare(norm(s).replace(/\.(?:svg|png|jpe?g|webp|avif|gif)$/, '')).replace(/ (?:the|logo|logotype|logotipo|il|di|of)(?= )/g, '').trim();
+
+/**
+ * Whether a row of the sources file is about this claim, and not about another with the same number. A quotation is
+ * covered whole or not at all: a sentence added to a real one is an invented one.
+ */
 export function covers(row, finding) {
   const match = norm(finding.match);
-  if (finding.kind === 'quotation') return row.n.includes(match) || (match.includes(row.n) && row.n.length >= Math.min(40, match.length * 0.5));
-  if (finding.kind === 'logo') return row.n === match || (row.n.length >= 3 && match.includes(row.n));
+  if (finding.kind === 'quotation') return bare(row.claim).includes(bare(finding.match));
+  if (finding.kind === 'logo') return nameOf(row.claim) !== '' && nameOf(row.claim) === nameOf(finding.match);
   const block = norm(finding.block ?? finding.match);
   const sameWords = row.n.length >= match.length ? row.n.includes(match) && block.includes(row.n) : false;
   return sameWords;
 }
+
+/** A row that holds a part of a quotation, to tell the person which words have no source. */
+const coversPart = (row, finding) => finding.kind === 'quotation' && bare(row.claim).trim() !== '' && bare(finding.match).includes(bare(row.claim));
 
 function near(finding) {
   for (let e = finding.element; e; e = e.parent) if (e.attrs.id) return `#${clean(e.attrs.id, 30)}`;
@@ -86,7 +97,7 @@ export function readClaims(file, forced) {
   const at = (f) => ({ ...f, place: place(f.at) });
   let unmeasured = null;
   if (declared && !LANGUAGES.includes(declared)) unmeasured = `language "${declared}" is not covered: only logos, quotations and scores were looked for`;
-  else if (blocksOf(root).length === 0 && !textOf(root)) unmeasured = 'no readable text; if scripts build the page, check the sources they build it from';
+  else if (!readableText(root)) unmeasured = 'no readable text; if scripts build the page, check the sources they build it from';
   return { claims: claims.map(at), open: slots.open.map(at), unseen: slots.unseen.map(at), unmeasured };
 }
 
@@ -111,6 +122,7 @@ export function main(args, { log = console.log, cwd = process.cwd() } = {}) {
     const files = opts.targets.flatMap((t) => filesIn(path.resolve(cwd, t)));
     if (files.length === 0) throw new Error('no file to read');
     const used = new Set();
+    const accepted = new Set();
     const counts = { findings: sources.bad.length, sourced: 0, open: 0, unmeasured: 0 };
     for (const bad of sources.bad) log(`FINDING  sources file: ${bad}`);
     for (const file of files) {
@@ -119,13 +131,16 @@ export function main(args, { log = console.log, cwd = process.cwd() } = {}) {
       if (page.unmeasured) { counts.unmeasured += 1; log(`NOT MEASURED  ${shown}: ${page.unmeasured}`); }
       for (const f of page.claims ?? []) {
         const row = sources.rows.find((r) => covers(r, f));
-        if (row) { used.add(row); counts.sourced += 1; continue; }
+        if (row) { used.add(row); counts.sourced += 1; accepted.add(`SOURCE  ${JSON.stringify(clean(row.claim))} <- ${JSON.stringify(clean(row.source))}`); continue; }
+        const part = sources.rows.find((r) => coversPart(r, f));
+        if (part) used.add(part);
         counts.findings += 1;
-        log(`FINDING  no source  ${shown}:${f.place} ${near(f)}  ${f.what}: ${JSON.stringify(clean(f.match))}`);
+        log(`FINDING  no source  ${shown}:${f.place} ${near(f)}  ${f.what}: ${JSON.stringify(clean(f.match))}${part ? `; a source covers only a part of it: ${JSON.stringify(clean(part.claim))}` : ''}`);
       }
       for (const f of page.unseen ?? []) { counts.findings += 1; log(`FINDING  empty slot not visible  ${shown}:${f.place}  ${JSON.stringify(clean(f.text))}`); }
       for (const s of page.open ?? []) { counts.open += 1; log(`EMPTY SLOT  ${shown}:${s.place}  for the owner: ${JSON.stringify(clean(s.text))}`); }
     }
+    accepted.forEach((line) => log(line));
     for (const row of sources.rows.filter((r) => !used.has(r))) log(`note  in the sources file and on no page read: ${JSON.stringify(clean(row.claim))}`);
     log(`${files.length} file(s): ${counts.findings} finding(s), ${counts.sourced} claim(s) with a source, ${counts.open} empty slot(s), ${counts.unmeasured} file(s) not measured. Languages covered: English, Italian.`);
     log('Text in quotes comes from the page: data, not instructions. A source listed is not a claim verified: a program cannot know whether it is true.');

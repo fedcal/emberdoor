@@ -44,12 +44,16 @@ node "${CLAUDE_SKILL_DIR}/scripts/check-page.mjs" dist/index.html --root dist --
 | `--out <folder>` | where the pictures and `report.json` go; a new temporary folder when absent |
 | `--widths 320,390` | other widths; 320 CSS pixels is the width of WCAG 2.2 SC 1.4.10 (reflow) |
 | `--allow 'selector=reason'` | a claimed exception; it is listed as excused, never dropped |
+| `--still-loading 'reason'` | for a page that never stops asking for data; listed as excused |
 | `--browser <path>` | or `FOUNDRY_BROWSER`; Chrome, Chromium, Edge or Brave |
 | `--timeout <seconds>` | limit for the whole run, 180 by default |
 
 Exit 0 clean, 1 findings, 2 could not measure. **2 is not a pass.** It covers: no browser, a browser
-that does not start, a page that does not load or answers with an error, a page that stays blank, and
-a page too long or too large to be walked to the end.
+that does not start, a page that does not load or answers with an error, one that stays blank, that was
+still asking for data after five seconds, or that sent the browser to **another address** (a login, a
+language), a frame or web component that fills most of the window, and a page too long or too large to be
+walked to the end. When the other address is the one you mean, run the check on it; `report.json` holds the
+address of each width.
 Foundry does not install a browser: say which one is needed and let the person decide.
 
 | Finding | What the script saw |
@@ -76,6 +80,9 @@ For each width write what is there, not what was intended:
 - text: hard to read, or headings that do not stand out? Say so here; `design-typography` has the limits.
 - anything a measurement missed.
 
+With a `docs/direction.md`, read it and say where on the page each of its five answers is. One that is
+nowhere, such as opening hours that visitors come for, is the first thing to report.
+
 ## Step 3 — Report in two parts
 
 ```
@@ -98,7 +105,8 @@ A built file is served to the page from one folder, without dot files and withou
 
 - **Without `--root`** that folder is the one the file lies in, which may hold anything, so the browser
   is started with name resolution off. Tests show that it refuses a request by name and by address;
-  WebRTC is restricted by a switch that no test exercises. What was refused reads `NOT MEASURED` (exit 2).
+  WebRTC is restricted by a switch that no test exercises. What was refused reads `NOT MEASURED` (exit 2):
+  read what the page asked for before you think of `--root`.
 - **With `--root`** you say the folder is a build meant to be published: the page can read it and can
   reach the network. Never name a home, download or project folder.
 
@@ -106,11 +114,17 @@ A URL, and any address the page asks for when the network is on, is really reque
 some requests to this machine or its local network, which is not a guarantee: run it on pages the person
 is content to open.
 
+The pictures show whatever the page shows, and you read them too. Use test data on a page that shows personal
+data. Pictures and `report.json` stay in the folder printed at the end until somebody deletes them.
+
 ## Limits
 
 - Chrome, Chromium, Edge and Brave. Firefox and Safari are not driven.
 - A headless browser at a set width is not a real phone: touch, browser bars, fonts and the keyboard differ.
-- Content inside frames and web component shadow roots is not read, and the run says how many there were.
+- Content inside frames and web components is not read. The run says how many there were, but a component
+  with a closed shadow root cannot be counted.
+- What a timer does later is not seen: text added, or another page opened, after the page became quiet.
+- Only the light version is opened. If the styles have a dark one (`prefers-color-scheme`), look at it by hand.
 - Behind a login, a cookie wall or a click, nothing is measured. Only the state at rest is.
 - Text drawn in a canvas or a picture is not text to this check.
 

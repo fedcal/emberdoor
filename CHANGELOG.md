@@ -13,11 +13,11 @@ lockstep: one release number, one tag `vX.Y.Z`.
   desktop widths in a Chromium-family browser already on the machine, and hidden, covered or cut text,
   broken images, script errors, failed requests and sideways scroll are named with their element. One
   picture per width is saved and the skill writes what it sees apart from what was measured. Exit 0 clean,
-  1 findings, 2 not measured. Nothing is installed and no debugging port is opened. See the
+  1 findings, 2 not measured: also when the page was still loading or sent the browser to another address. Nothing is installed and no debugging port is opened. See the
   [how-to](https://fedcal.github.io/foundry/en/how-to/check-a-page/).
 - `foundry-growth`: the `check-claim-sources` skill. A number offered as proof, a customer quotation, a
   customer logo or a rating that `claims.json` does not cover is a finding with its place, in English and
-  Italian; marked empty slots are listed for the owner. It does not verify that a claim is true.
+  Italian; each review needs a source of its own, and marked empty slots are listed for the owner. It does not verify that a claim is true.
 - **`/foundry-dev:design-direction`** settles what a site or page is for before any code: who it serves, the
   one action, what only this business can say, what it must not look like, one memorable element. It asks only
   for what the person has not said, in one message, and offers two concrete directions.
@@ -28,7 +28,7 @@ lockstep: one release number, one tag `vX.Y.Z`.
   sources, a date and an expiry. An expired rule is reported and not applied, a rule with no source or no
   expiry fails the build, a project switches one off with a reason, and no sign changes the exit code.
 - **`/foundry-dev:design-typography`** and **`check-type.mjs`** set and measure type on any stack: at most two
-  families, visible steps between sizes, line length in characters, more space above a heading than below, and
+  families, visible steps between sizes, line length in characters, headings close to their own text, and
   a licence row for each font sent to visitors. System fonts are a complete choice. The limits are house rules
   that a project can change, and each run says what stays a matter of taste.
 - A how-to page, "Give a site a direction before the code", in English and Italian.

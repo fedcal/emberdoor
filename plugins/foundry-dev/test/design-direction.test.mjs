@@ -39,6 +39,8 @@ describe('check-direction: the record', () => {
     const r = check(record());
     assert.equal(r.code, 0, r.all);
     assert.match(r.all, /Maria Rossi/);
+    assert.match(r.all, /five answers, none empty/);
+    assert.doesNotMatch(r.all, /each with something concrete/);
   });
   for (const field of Object.keys(FIELDS)) {
     test(`an empty "${field}" is a finding and brings its question`, () => {
@@ -56,7 +58,7 @@ describe('check-direction: the record', () => {
     }
   });
   test('a field made only of generic words is a finding; one concrete word is enough to pass', () => {
-    for (const v of ['Modern and clean.', 'A modern, professional and user-friendly website for our customers', 'High quality, 100% innovative, 24/7']) {
+    for (const v of ['Modern and clean.', 'A modern, professional and user-friendly website for our customers', 'High quality, 100% innovative, 24/7', 'Quality and professionalism at your service']) {
       const r = check(record({ 'The one memorable element': v }));
       assert.equal(r.code, 1, v);
       assert.match(r.all, /GENERIC {2}The one memorable element/);
@@ -172,6 +174,14 @@ describe('compare-words: a refinement keeps the words', () => {
     const r = run('compare-words.mjs', a, b);
     assert.equal(r.code, 1);
     assert.match(r.all, /two\.html/);
+  });
+  test('a skipped folder that holds pages is said, and is not a pass', () => {
+    const at = path.dirname(write('one.html', page('<p>One</p>')));
+    fs.mkdirSync(path.join(at, 'dist'));
+    fs.writeFileSync(path.join(at, 'dist', 'two.html'), page('<p>Two</p>'));
+    const r = run('compare-words.mjs', at, at);
+    assert.equal(r.code, 2, r.all);
+    assert.match(r.all, /NOT MEASURED .*dist/);
   });
   test('nothing to read is 2', () => {
     assert.equal(compare('<div></div>', '<div></div>').code, 2);

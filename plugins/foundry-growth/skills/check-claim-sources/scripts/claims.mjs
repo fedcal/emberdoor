@@ -78,10 +78,16 @@ export function inText(text) {
 
 const words = (s) => s.split(/\s+/).filter((w) => /\p{L}/u.test(w)).length;
 const label = (e) => `${e.attrs.class ?? ''} ${e.attrs.id ?? ''}`;
-const QUOTE_BOX = /(?:^|[-_ ])(?:testimonials?|testimonianz[ae]|recension[ei]|customer[-_]?quotes?|review[-_]?(?:card|quote|item|text))(?:$|[-_ ])/i;
+const QUOTE_BOX = /(?:^|[-_ ])(?:testimonials?|testimonianz[ae]|recension[ei]|customer[-_]?quotes?|reviews|review[-_]?(?:card|quote|item|text))(?:$|[-_ ])/i;
 const LOGO_BOX = /logo[-_]?(?:wall|strip|grid|cloud|list|bar|row|s\b)|(?:^|[-_ ])(?:clients?|customers?|partners?|trusted(?:[-_]by)?|as[-_]seen(?:[-_](?:in|on))?|clienti|partners)(?:$|[-_ ])|(?:client|customer|partner|brand)[-_]?logos?/i;
 const LOGO_HEADING = /trusted by|our (?:clients|customers|partners)|as seen (?:in|on)|featured in|used by|i nostri (?:clienti|partner)|hanno scelto|dicono di noi|si fidano di noi|scelto da|chi ci ha scelto/i;
-const SIGNED = /[“"«][^“”"«»]{25,400}[”"»]\s*(?:—|–|--)\s*\p{Lu}[\p{L}.' -]{1,40}/u;
+const SIGNED = /[“"«]([^“”"«»]{25,400})[”"»]\s*(?:—|–|--)\s*\p{Lu}[\p{L}.' -]{1,40}/gu;
+const SIGNATURE = /\s*(?:—|–|--)\s*\p{Lu}[\p{L}\p{N}.,&' -]{1,60}$/u;
+// Words in quotation marks, then at most a name: no word of it starts with a small letter.
+const MARKED = /^[“"«]([^“”"«»]{1,2000})[”"»]\s*(?!.*(?:^|\s)\p{Ll}).{0,60}$/u;
+const SIGNER = new Set(['cite', 'footer', 'figcaption']);
+// A few words that end like a sentence are a review ("Best plumbers ever!"); a name or a role is not.
+const SHORT_REVIEW = /(?:^|\s)\p{Ll}[\p{L}'’]*.*[.!?…][”"»]?$/u;
 
 function elements(root) {
   const out = [];
@@ -89,13 +95,33 @@ function elements(root) {
   return out;
 }
 
-function quotations(all) {
-  const boxes = all.filter((e) => ['blockquote', 'q'].includes(e.tag) || QUOTE_BOX.test(label(e)));
-  const inside = (e, outer) => { for (let p = e.parent; p; p = p.parent) if (p === outer) return true; return false; };
-  return boxes
-    .filter((e) => !boxes.some((other) => other !== e && inside(other, e)))
-    .map((e) => ({ kind: 'quotation', what: 'a quotation', match: textOf(e), at: e.at, element: e }))
-    .filter((f) => words(f.match) >= 5);
+const under = (e, outer) => { for (let p = e; p; p = p.parent) if (outer.has(p)) return true; return false; };
+const signedBy = (e) => { for (let p = e; p; p = p.parent) if (SIGNER.has(p.tag)) return true; return false; };
+
+/**
+ * Each paragraph of a quotation box is judged by itself, so that the source of one review never stands for the one
+ * beside it. Names and headings are left out; a box with nothing longer is judged whole.
+ */
+function quotesIn(box) {
+  const claim = (match, at, element) => ({ kind: 'quotation', what: 'a quotation', match, at, element });
+  if (['q', 'span'].includes(box.tag)) return [claim(textOf(box, SIGNER), box.at, box)].filter((f) => words(f.match) >= 5);
+  const parts = blocksOf(box).filter((b) => !signedBy(b.element)).map((b) => {
+    const signer = b.element.children.filter((c) => SIGNER.has(c.tag)).map((c) => textOf(c)).find((s) => s && b.text.endsWith(s));
+    const text = (signer ? b.text.slice(0, -signer.length) : b.text).replace(SIGNATURE, '').trim();
+    const [q, more] = b.element.children.filter((c) => c.tag === 'q').map((c) => textOf(c));
+    const marked = q && !more ? text.replace(q, () => `“${q}”`) : text;
+    return { ...b, text: MARKED.exec(marked)?.[1].trim() ?? text };
+  });
+  const said = parts.filter((b) => words(b.text) >= 5 || SHORT_REVIEW.test(b.text));
+  const plain = said.filter((b) => !/^h[1-6]$/.test(b.element.tag));
+  const chosen = plain.length ? plain : said;
+  if (chosen.length) return chosen.map((b) => claim(b.text, b.at, b.element));
+  return [claim(textOf(box, SIGNER), box.at, box)].filter((f) => words(f.match) >= 5);
+}
+
+function quotations(boxes) {
+  const all = new Set(boxes);
+  return boxes.filter((e) => !under(e.parent, all)).flatMap(quotesIn);
 }
 
 const imageName = (e) => {
@@ -159,8 +185,7 @@ function textClaims(root, all) {
     if (found.length === 0 && block.joined && !OFFER.test(block.text) && words(block.text) >= 1) {
       out.push({ kind: 'number', what: 'a large figure with a label', match: block.text, block: block.text, at: block.at, element: block.element });
     }
-    const signed = SIGNED.exec(block.text);
-    if (signed) out.push({ kind: 'quotation', what: 'a signed quotation', match: signed[0], block: block.text, at: block.at, element: block.element });
+    for (const signed of block.text.matchAll(SIGNED)) out.push({ kind: 'quotation', what: 'a signed quotation', match: signed[1].trim(), block: block.text, at: block.at, element: block.element });
   }
   for (const e of all) {
     const texts = [e.tag === 'meta' ? e.attrs.content : null, e.attrs.alt, e.attrs['aria-label']].filter(Boolean).map(decode);
@@ -172,10 +197,10 @@ function textClaims(root, all) {
 /** Every claim in a parsed page, in page order. */
 export function claimsOf(root) {
   const all = elements(root);
-  const quoted = quotations(all);
-  const within = (e, list) => { for (let p = e; p; p = p.parent) if (list.some((q) => q.element === p)) return true; return false; };
-  const fromText = textClaims(root, all).filter((f) => f.kind !== 'quotation' || !within(f.element, quoted));
-  return [...quoted, ...logos(all), ...structured(all), ...fromText].sort((a, b) => a.at - b.at);
+  const boxes = all.filter((e) => ['blockquote', 'q'].includes(e.tag) || QUOTE_BOX.test(label(e)));
+  const inBox = new Set(boxes);
+  const fromText = textClaims(root, all).filter((f) => f.kind !== 'quotation' || !under(f.element, inBox));
+  return [...quotations(boxes), ...logos(all), ...structured(all), ...fromText].sort((a, b) => a.at - b.at);
 }
 
 const SLOT_TEXT = /\[\s*(?:empty|proof needed|vuoto|prova da fornire)\s*(?::\s*([^\]]*))?\]/gi;

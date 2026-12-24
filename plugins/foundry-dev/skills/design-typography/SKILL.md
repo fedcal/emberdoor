@@ -1,6 +1,6 @@
 ---
 name: design-typography
-description: Choose the fonts and set the text of a site or app by rule — at most two families, sizes with visible steps, a readable line length, more space above a heading than below it, a licence row for each font, and system fonts as a sound first choice — then measure the stylesheet, on any stack, and say plainly what stays a matter of taste. Use when fonts must be chosen or paired, when text is tiring to read or its lines are too long, when headings do not stand out, or when nobody knows whether a font may be used.
+description: Choose the fonts and set the text of a site or app by rule — at most two families, sizes with visible steps, a readable line length, headings set close to their own text, a licence row for each font, and system fonts as a sound first choice — then measure the stylesheet, on any stack, and say plainly what stays a matter of taste. Use when fonts must be chosen or paired, when text is tiring to read or its lines are too long, when headings do not stand out, or when nobody knows whether a font may be used.
 user-invocable: true
 argument-hint: "[--check styles.css] [--manifest type.manifest.json]"
 model: sonnet
@@ -77,18 +77,18 @@ This sheet uses system fonts and passes the check. Change the values, keep the r
 ```css
 :root {
   --font-text: system-ui, -apple-system, "Segoe UI", sans-serif;
-  --size-small: 0.875rem;
-  --size-body: 1.0625rem;
-  --size-3: 1.3125rem;
-  --size-2: 1.625rem;
-  --size-1: clamp(2rem, 1.5rem + 2.5vw, 3rem);
+  --text-small: 0.875rem;
+  --text-body: 1.0625rem;
+  --text-heading-3: 1.3125rem;
+  --text-heading-2: 1.625rem;
+  --text-title: clamp(2rem, 1.5rem + 2.5vw, 3rem);
 }
-body { font-family: var(--font-text); font-size: var(--size-body); line-height: 1.55; }
-small { font-size: var(--size-small); }
+body { font-family: var(--font-text); font-size: var(--text-body); line-height: 1.55; }
+small { font-size: var(--text-small); }
 p { margin: 0 0 1em; max-width: 62ch; }
-h1 { font-size: var(--size-1); line-height: 1.1; margin: 0 0 1rem; }
-h2 { font-size: var(--size-2); line-height: 1.2; margin: 2.5rem 0 0.75rem; }
-h3 { font-size: var(--size-3); line-height: 1.3; margin: 2rem 0 0.5rem; }
+h1 { font-size: var(--text-title); line-height: 1.1; margin: 0 0 1rem; }
+h2 { font-size: var(--text-heading-2); line-height: 1.2; margin: 2.5rem 0 0.75rem; }
+h3 { font-size: var(--text-heading-3); line-height: 1.3; margin: 2rem 0 0.5rem; }
 ```
 
 | Rule | House limit | Why |
@@ -118,7 +118,7 @@ node "${CLAUDE_SKILL_DIR}/scripts/check-type.mjs" src/styles
 Give it the CSS that visitors receive. With utility classes, styles written in script, or a preprocessor
 with loops, that means the built folder. A product with no stylesheet lists its values in the manifest
 (`references/measures.md`). Exit 0 clean, 1 findings, 2 could not measure. Treat 2 as red: a line length
-that could not be read is not a good one.
+or a line height that could not be read is not a good one.
 
 | Line | What to do |
 |---|---|
@@ -129,7 +129,7 @@ that could not be read is not a good one.
 | `LINE LENGTH` | a narrower `max-width` on the text, not on the page |
 | `HEADING SPACE` | move space from below the heading to above it |
 | `LINE HEIGHT` | raise it on the reading text only |
-| `NOT MEASURED` | name the reading text under `"reading"`, or give the missing file |
+| `NOT MEASURED` | name the reading text under `"reading"`, set the missing line height, or give the missing file. A folder called `build`, `dist`, `out` or `vendor` is read only when you name it |
 
 ## Step 6 — Say what no script judged
 

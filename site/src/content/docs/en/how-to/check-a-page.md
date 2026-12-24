@@ -31,16 +31,20 @@ FINDING  cut-text  [tablet 820]  nav.site-nav.site-nav--bar > ul > li:nth-of-typ
 
 `--root` names the build folder, and `--base /path/` the path it is published under, so that assets
 whose address starts with `/` load. Without `--root` the browser starts with name resolution off, because the folder a
-file lies in may hold private files: what the page asked for outside is listed as not measured.
+file lies in may hold private files: what the page asked for outside is listed as not measured. Use `--root` only for
+a build you trust, because the page can then read that folder and reach the network.
 
 | Exit | Meaning |
 |---|---|
 | 0 | no breakage measured; it does not say that the page looks right |
 | 1 | findings, each with its element |
-| 2 | not measured: no browser, the page did not load, or it stayed blank |
+| 2 | not measured: no browser, or the page did not load, stayed blank, was still loading, or sent the browser to another address |
 
 Then the skill reads the pictures and writes what it sees, apart from what was measured. Looking costs
 tokens. An agent tends to approve a page it built, so let a different agent or a person judge the pictures.
+
+The pictures show whatever the page shows, and Claude reads them. Use test data if the page shows personal data, and
+delete the folder printed at the end when you no longer need it.
 
 ## Check that the proof has a source
 
@@ -55,7 +59,8 @@ Write each claim the page makes with where it comes from:
 ```
 
 A number offered as proof, a customer quotation, a customer logo or a rating with no row is a finding,
-with its `path:line:column`. Where there is nothing to show yet, leave a slot that says so, such as
+with its `path:line:column`. Give the whole quotation: a source for one review does not cover the next one, or a sentence
+added to it. Where there is nothing to show yet, leave a slot that says so, such as
 `[empty: a quote from a customer]`: it is listed for the owner and is not a failure.
 
 The check reads English and Italian. **A program cannot know whether a claim is true**, or whether the
@@ -64,4 +69,5 @@ source says it: a person reads the source.
 ## What neither check does
 
 WCAG conformance is `audit-accessibility`, speed is `perf-budget`, and whether people can do their task
-is `ux-review`. Frames, web component shadow roots, and anything behind a click or a login are not measured.
+is `ux-review`. Frames, web component shadow roots, the dark version of a page, and
+anything behind a click or a login are not measured. Some forms of proof are missed, such as "9 out of 10 customers".

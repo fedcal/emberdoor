@@ -202,6 +202,18 @@ function headingSpace(rules, sizeOf, root) {
   });
 }
 
+const BASE = new Set(['*', 'body', 'html', ':root']);
+const INHERITS = new Set(['inherit', 'unset', 'revert', 'revert-layer']);
+
+/** The reading text whose line height nobody can tell: its own is "normal" or unknown, or nothing around it sets one. */
+function withoutHeight(reading, declared, readable) {
+  const unknown = [...declared.keys()].filter((s) => !readable.has(s));
+  const given = (s) => readable.has(s) || readable.has(tagOf(s)) || [...readable].some((h) => BASE.has(h) || s.startsWith(`${h} `));
+  const bare = reading.filter((s) => !declared.has(s) && !given(s));
+  const all = [...unknown, ...bare];
+  return all.length || readable.size ? all : ['the reading text'];
+}
+
 /** Everything the rules need, read from stylesheets and templates. */
 export function modelFromSources(sources, reading = null) {
   const notes = [];
@@ -249,7 +261,8 @@ export function modelFromSources(sources, reading = null) {
   const mono = familyOf(named('font-family').get('body') ?? '')?.kind === 'code';
   const widths = rules.filter((d) => d.name === 'max-width' || d.name === 'max-inline-size')
     .map((d) => ({ where: d.selector, characters: charactersIn(d.value, sizeOf(d.selector) ?? body, root, mono) })).filter((w) => w.characters);
-  const heights = new Map([...named('line-height')].filter(([s]) => isReading(s) || s === 'body' || s === 'html' || s === ':root'));
+  const heights = new Map([...named('line-height')].filter(([s, v]) => (isReading(s) || BASE.has(s)) && !INHERITS.has(v)));
+  const lineHeights = [...heights].map(([where, v]) => ({ where, value: /^\d{0,3}\.?\d{1,6}$/.test(v) ? Number(v) : /^\d{1,4}(?:\.\d{0,3})?%$/.test(v) ? parseFloat(v) / 100 : (toPx(v, sizeOf(where) ?? body, root) ?? NaN) / (sizeOf(where) ?? body) })).filter((h) => h.value > 0);
 
   return {
     families, ...shippedOf(sources), sizes, body, notes, unmeasured,
@@ -257,7 +270,8 @@ export function modelFromSources(sources, reading = null) {
     widths: widths.filter((w) => isReading(w.where)),
     pageWidths: widths.filter((w) => PAGE_BOXES.has(tagOf(w.where))),
     headings: headingSpace(rules, sizeOf, root),
-    lineHeights: [...heights].map(([where, v]) => ({ where, value: /^\d{0,3}\.?\d{1,6}$/.test(v) ? Number(v) : /^\d{1,4}(?:\.\d{0,3})?%$/.test(v) ? parseFloat(v) / 100 : (toPx(v, sizeOf(where) ?? body, root) ?? NaN) / (sizeOf(where) ?? body) })).filter((h) => h.value > 0),
+    lineHeights,
+    noLineHeight: withoutHeight([...new Set(rules.map((d) => d.selector).filter(isReading))], heights, new Set(lineHeights.map((h) => h.where))),
   };
 }
 
@@ -280,6 +294,7 @@ export function modelFromValues(values) {
     widths: Number.isFinite(values.lineLength) ? [{ where: 'reading text', characters: { least: values.lineLength, about: values.lineLength } }] : [],
     pageWidths: [],
     headings: list(values.headings).map((h) => ({ name: h.name ?? 'heading', above: h.above ?? null, below: h.below ?? null })),
+    noLineHeight: Number.isFinite(values.lineHeight) ? [] : ['the reading text'],
     lineHeights: Number.isFinite(values.lineHeight) ? [{ where: 'reading text', value: values.lineHeight }] : [],
     notes: [],
     unmeasured: [],

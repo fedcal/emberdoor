@@ -54,7 +54,7 @@ check answers:
 
 ```text
 approved by Maria Rossi on 2026-12-20: "yes, the one with the clock"
-five answers, each with something concrete. Whether they are the right ones is for a person to say.
+five answers, none empty. Whether they are concrete, and the right ones, is for a person to say.
 ```
 
 No page is written before this. More in [Give a site a direction](/foundry/en/how-to/give-a-site-a-direction/).
@@ -62,7 +62,7 @@ No page is written before this. More in [Give a site a direction](/foundry/en/ho
 ## 2. Choose the colours and the text
 
 If you have a logo or a brand colour, start from it: [Choose and check a palette](/foundry/en/how-to/choose-a-palette/).
-Then the text:
+If you have none, ask for two colours taken from your direction, such as the crust or the van, and pick one. Then the text:
 
 ```text title="Claude Code prompt"
 /foundry-dev:design-typography
@@ -74,7 +74,8 @@ font, you will be asked where its licence is.
 ## 3. Get the page made
 
 ```text title="Claude Code prompt"
-Build the home page from docs/direction.md. Put no number, review or logo I did not give you.
+Build the home page from docs/direction.md. We open Monday to Saturday, 7:00 to 19:00. The rye loaf is 6 euros, the white one 3.
+Put no fact, number, review or logo I did not give you.
 ```
 
 Claude checks the text of the page as it goes. In the bakery, the first version did not limit the length of
@@ -104,7 +105,8 @@ After the fix:
 result: clean: no breakage measured. Measurements do not say how the page looks: open the pictures.
 ```
 
-**Open the three pictures yourself.** An agent tends to approve a page it built. Then open the page on your own
+**Open the three pictures yourself,** with your five answers beside you: is each one on the page? An agent tends to
+approve a page it built. Then open the page on your own
 phone: a browser at a set width is not a real phone.
 
 ## 5. Say where each number comes from
@@ -116,14 +118,14 @@ phone: a browser at a set width is not a real phone.
 The first version of the bakery page said "Loved by over 2,000 customers". Nobody had counted them:
 
 ```text
-FINDING  no source  site/index.html:21:8 <p>  a count of people or things: "2,000 customers"
+FINDING  no source  site/index.html:22:8 <p>  a count of people or things: "2,000 customers"
 ```
 
 If the number is true, say where it comes from and it goes in a file. If not, it goes away. Where a real quote is
 still missing, the page keeps a visible empty place, and the check reminds you:
 
 ```text
-EMPTY SLOT  site/index.html:21:5  for the owner: "[empty: a quote from a customer]"
+EMPTY SLOT  site/index.html:22:5  for the owner: "[empty: a quote from a customer]"
 ```
 
 An empty place does not fail the check. **Fill it or take it away before you publish.** More in
@@ -146,7 +148,9 @@ quotation, logo or rating that the check found without a source. It does **not**
 
 - **the page is beautiful, or right for you.** You are the judge of that;
 - **what it says is true.** The check looks for a source; it does not read it;
-- **everyone can use it.** For keyboard, screen reader and contrast ask for `/foundry-dev:audit-accessibility`;
+- **everyone can use it.** No step here measured whether the text stands out from its background. For that, the keyboard
+  and the screen reader ask for `/foundry-dev:audit-accessibility`;
+- **its dark version works.** Only the light one was opened;
 - **it is fast, legal or online.** Speed is `/foundry-quality:perf-budget`, in another plugin. For privacy and terms ask a lawyer.
   Publishing is a separate step.
 
@@ -187,7 +191,7 @@ A delivery app, or a wine bar with black walls.
 
 ## The one memorable element
 
-The oven clock at the top, showing when the next loaves come out.
+The oven clock at the top, showing when the loaves come out: 7:30 and 11:30.
 
 ## Kept on purpose
 
@@ -205,11 +209,12 @@ The oven clock at the top, showing when the next loaves come out.
 </head>
 <body>
   <main>
-    <p class="clock">Next loaves out of the oven at 11:30</p>
-    <h1>Bread from three farms you can see from the shop</h1>
+    <p class="clock">Loaves come out of the oven at 7:30 and 11:30</p>
+    <h1>Bread made with flour from three farms nearby</h1>
     <p>The oven has been lit since 1961. Call before six in the evening and your loaf waits for you at seven.</p>
     <p><a class="button" href="tel:+390000000000">Call to order</a></p>
-    <h2>Loaves of today</h2>
+    <p>Open Monday to Saturday, 7:00 to 19:00.</p>
+    <h2>Our loaves</h2>
     <table>
       <tr><td>Rye loaf, one kilo</td><td>6 euros</td></tr>
       <tr><td>White loaf, half a kilo</td><td>3 euros</td></tr>

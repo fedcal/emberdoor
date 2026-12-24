@@ -100,14 +100,20 @@ export function walk(root, visit) {
 
 const squeeze = (s) => decode(s).replace(/\s+/g, ' ').trim();
 
-/** All the text under an element, code left out. */
-export function textOf(element) {
+/** All the text under an element, code left out, and without what stands in the tags of `leave`. */
+export function textOf(element, leave = new Set()) {
   const parts = [];
+  const out = (n) => { for (let p = n.parent; p; p = p.parent) { if (leave.has(p.tag)) return true; if (p === element) return false; } return false; };
   walk(element, (n) => {
-    if (n.text !== undefined && !OPAQUE.has(n.parent.tag)) parts.push(n.text);
+    if (n.text !== undefined && !OPAQUE.has(n.parent.tag) && !(leave.size && out(n))) parts.push(n.text);
   });
   return squeeze(parts.join(' '));
 }
+
+const NOT_ON_THE_PAGE = new Set(['title', 'noscript']);
+
+/** The text a visitor reads on the page: not its title, not what is there for a browser without scripts. */
+export const readableText = (root) => textOf(root, NOT_ON_THE_PAGE);
 
 /** One block per element that is not inline: its own words and those of its inline children. */
 export function blocksOf(root) {

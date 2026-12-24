@@ -8,7 +8,7 @@
 //   --words   more words, or another language: { "de": { "function": [...], "generic": [...] } }
 //   --today   the day to judge dates by, for tests (YYYY-MM-DD)
 //
-// It finds an empty answer, an answer made only of generic words, more than one action or memorable
+// It finds an empty answer, an answer made only of the generic words it knows, more than one action or memorable
 // element, the same answer given twice, and a record that no person approved. It cannot tell a good
 // answer from a poor one, and it cannot know who typed the approval.
 //
@@ -74,7 +74,7 @@ function main(argv) {
     unmeasured.forEach((u) => console.error(`NOT MEASURED  ${u}`));
     if (!approval && opts.draft) console.log(missing);
     if (approval) console.log(`approved by ${approval.person} on ${approval.date}: ${approval.words}`);
-    if (!findings.length && !unmeasured.length) console.log('five answers, each with something concrete. Whether they are the right ones is for a person to say.');
+    if (!findings.length && !unmeasured.length) console.log('five answers, none empty. Whether they are concrete, and the right ones, is for a person to say.');
     return findings.length ? 1 : unmeasured.length ? 2 : 0;
   } catch (e) {
     console.error(`could not measure: ${e.message}`);

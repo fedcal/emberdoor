@@ -63,8 +63,8 @@ Run it on the built pages when there are some: that is what a visitor reads. Sou
 }
 ```
 
-`claim` is the words as the page shows them: the number with what it counts, the quotation, the name of
-the logo. `source` says where it comes from: a file, a counted list, a permission. `10,000 customers`
+`claim` is the words as the page shows them: the number with what it counts, the **whole** quotation,
+the whole name on the logo. Each review needs its own source: one does not cover the review beside it. `source` says where it comes from: a file, a counted list, a permission. `10,000 customers`
 does not cover `10,000 downloads`. Only the person can write `source`: **never make one up to turn a run
 green**. Ask.
 
@@ -72,7 +72,8 @@ green**. Ask.
 
 | Line | Meaning | What to do |
 |---|---|---|
-| `FINDING  no source` | a claim and its `path:line:column` | ask the person for the source, or remove the claim and leave a marked slot |
+| `SOURCE` | the source accepted for a claim | read it to the person: the script takes any words |
+| `FINDING  no source` | a claim and its `path:line:column`; for a quotation, also the part that a source does cover | ask the person for the source, or remove the claim and leave a marked slot |
 | `FINDING  sources file` | a row with no claim or no source | the person completes it or it goes |
 | `FINDING  empty slot not visible` | a marked slot that is hidden or says nothing | make it show what is missing |
 | `EMPTY SLOT` | a slot waiting for the owner; not a failure | list every one in the report |
@@ -89,13 +90,19 @@ claims to prove and of empty slots.
 - **Covered languages: English and Italian.** A page that declares another `lang` exits 2; only logos,
   quotations and scores are looked for there. A page with **no** `lang` is read with the English and
   Italian rules and can exit 0 in any language: declare it, or pass `--lang`.
-- It reads words and markup. A number in a picture, a video, a chart or text built by scripts is not seen.
+- It reads words and markup. A number in a picture, a video, a chart or text built by scripts is not seen. A page
+  whose body has no text exits 2, whatever its title says.
 - It flags counts from 100 up, or marked with `+` or "over": "5 clients" passes. A plan's limit
   ("up to 500 users") and a price, discount, tax, date, hour, telephone or version number are not proof.
 - A logo is found only in a box or section named or titled as customers or partners. Elsewhere it is missed.
 - A quotation is found in `blockquote`, `q`, a testimonial or review box, or in quotation marks signed with a dash.
+  In a box, a heading, and fewer than five words with no full stop, are taken for a title or a name.
+- **Proof in other forms is missed**: "9 out of 10 customers", "98% would recommend us", "thousands of customers",
+  a number with a space in it ("2 000"), a score with the name of a site, star emoji, a prize, reviews in a box
+  whose class does not say so. Read the page for these.
+- A page that quotes a claim as an example is a finding. Any words are accepted as a source, except a few such
+  as "made up" or "to be verified", and a file it names is not looked for.
 - A `blockquote` that quotes a document is a finding too: give its source, or use another element.
-- Silence means nothing matched, not that the page is substantiated.
 
 ## Exit criteria
 

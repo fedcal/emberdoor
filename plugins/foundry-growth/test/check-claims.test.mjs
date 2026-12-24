@@ -27,6 +27,7 @@ function run(files, ...args) {
   }
   fs.mkdirSync(dir, { recursive: true });
   const r = spawnSync(process.execPath, [SCRIPT, ...(args.length ? args : ['.'])], { cwd: dir, encoding: 'utf8' });
+  assert.ok(!(r.status === 0 && /NOT MEASURED/.test(r.stdout)), `clean, with something not measured: ${r.stdout}`);
   return { code: r.status, all: r.stdout + r.stderr, findings: r.stdout.split('\n').filter((l) => l.startsWith('FINDING')) };
 }
 const page = (body, lang = 'en') => `<!doctype html><html lang="${lang}"><head><title>A shop</title></head><body>${body}</body></html>`;
@@ -96,7 +97,50 @@ describe('the sources file', () => {
     const r = run({ 'index.html': body, 'claims.json': sources(...all) });
     assert.equal(r.code, 0, r.all);
     assert.match(r.all, /3 claim\(s\) with a source/);
+    assert.match(r.all, /SOURCE {2}"10,000 happy customers" <- "CRM export/);
     assert.match(r.all, /cannot know whether it is true/);
+  });
+  test('one review with a source does not cover the invented ones beside it', () => {
+    const real = 'They fixed our boiler in one morning.';
+    const others = ['The best plumbers in the whole city, I tell everyone.', 'I would trust them with my own house any day.'];
+    const row = { 'claims.json': sources([real, 'e-mail of Anna, 2026-11-02']) };
+    for (const wrap of [
+      (t) => `<div class="card"><p>${t}</p><cite>Anna Bianchi</cite></div>`,
+      (t) => `<div class="testimonial"><p>${t}</p></div>`,
+      (t) => `<blockquote>${t}<footer>Anna</footer></blockquote>`,
+      (t) => `<p>${t}</p>`,
+      (t) => `<p><q>${t}</q> Anna</p>`,
+    ]) {
+      const all = page(`<section class="testimonials"><h2>What our customers say about us</h2>${[real, ...others].map(wrap).join('')}</section>`);
+      const r = run({ 'index.html': all, ...row });
+      assert.equal(r.code, 1, r.all);
+      assert.equal(r.findings.length, 2, r.all);
+      assert.match(r.all, /1 claim\(s\) with a source/);
+      assert.equal(run({ 'index.html': all, 'claims.json': sources(...[real, ...others].map((c) => [c, 'e-mail, 2026-11-02'])) }).code, 0);
+    }
+  });
+  test('a short invented review counts too', () => {
+    const r = run({ 'index.html': page('<div class="testimonials"><p>They fixed our boiler in one morning.</p><p>Best plumbers ever!</p><p>Anna B.</p></div>'), 'claims.json': sources(['They fixed our boiler in one morning.', 'e-mail, 2026-11-02']) });
+    assert.equal(r.findings.length, 1, r.all);
+    assert.match(r.all, /Best plumbers ever/);
+    assert.equal(one('<div class="testimonials"><p>Best plumbers ever</p><p>So kind and quick</p></div>').code, 1);
+  });
+  test('the source covers the whole quotation, not a part of it', () => {
+    const said = 'They fixed our boiler in one morning.';
+    const with1 = (body, claim = said) => run({ 'index.html': page(body), 'claims.json': sources([claim, 'e-mail, 2026-11-02']) });
+    for (const body of [`<blockquote><p>${said} The best company in the whole country.</p></blockquote>`, `<p>“${said} The best company in the country.” — Anna Rossi</p>`]) {
+      const r = with1(body);
+      assert.equal(r.code, 1, r.all);
+      assert.match(r.all, /a source covers only a part/);
+    }
+    for (const body of [`<blockquote>${said} <cite>Anna Rossi, Milan</cite></blockquote>`, `<blockquote>“${said}” — Anna Rossi</blockquote>`, `<p>“${said}” — Anna Rossi</p>`]) assert.equal(with1(body).code, 0, body);
+    assert.equal(with1('<blockquote><p>They came at once.</p><p>They fixed our boiler in one morning.</p></blockquote>', 'They came at once. They fixed our boiler in one morning.').code, 0);
+    assert.equal(run({ 'index.html': page(`<p>“${said}” — Anna Rossi. “Nobody else in town is as good as they are.” — Luca Verdi</p>`), 'claims.json': sources([said, 'e-mail, 2026-11-02']) }).code, 1);
+  });
+  test('the name of a logo is matched whole', () => {
+    const wall = page('<div class="logo-wall"><img src="acme-logo.png"><img src="beta-logo.png"></div>');
+    assert.equal(run({ 'index.html': wall, 'claims.json': sources(['logo', 'permission, 2026-11-02']) }).findings.length, 2);
+    assert.equal(run({ 'index.html': wall, 'claims.json': sources(['Acme', 'permission, 2026-11-02']) }).findings.length, 1);
   });
   test('a source for one number is not a source for another, or for the same number of something else', () => {
     for (const claim of ['20,000 happy customers', '10,000 downloads', '10,000']) {
@@ -106,7 +150,7 @@ describe('the sources file', () => {
     }
   });
   test('a row with no source is a finding', () => {
-    for (const source of ['', 'TODO', '???', undefined]) {
+    for (const source of ['', 'TODO', '???', undefined, 'made up', 'invented sample figure', 'unknown', 'placeholder', 'da verificare', 'inventato']) {
       const r = run({ 'index.html': page('<p>Join 10,000 happy customers.</p>'), 'claims.json': sources(['10,000 happy customers', source]) });
       assert.equal(r.code, 1, r.all);
       assert.match(r.all, /has no source/);
@@ -171,6 +215,14 @@ describe('could not measure is 2, never 0', () => {
     assert.equal(run({ 'index.html': '<!doctype html><div id="root"></div><script src="app.js"></script>' }).code, 2);
     assert.equal(run({}, 'nowhere').code, 2);
     assert.equal(run({ 'a.html': '<p>x</p>' }, 'a.html', '--strict').code, 2);
+  });
+  test('a page that scripts build, whatever its title and its noscript say', () => {
+    const app = '<div id="root"></div><script src="app.js"></script>';
+    for (const html of [`<!doctype html><html lang="en"><head><title>Forno Rossi</title></head><body>${app}</body></html>`, `<title>Forno Rossi</title>${app}`, `<noscript>Enable JavaScript to read this page</noscript>${app}`]) {
+      const r = run({ 'index.html': html });
+      assert.equal(r.code, 2, r.all);
+      assert.match(r.all, /NOT MEASURED .*no readable text/);
+    }
   });
   test('a language that is not covered, unless something was still found', () => {
     assert.equal(one('<p>Plus de 10 000 clients satisfaits</p>', 'fr').code, 2);

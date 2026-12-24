@@ -90,10 +90,20 @@ export async function collect(options) {
     return null;
   };
 
-  const elements = [...document.body?.querySelectorAll('*') ?? []]
-    .filter((el) => !['script', 'style', 'noscript', 'template', 'option'].includes(el.localName) && !(el instanceof SVGElement))
-    .filter((el) => ownText(el).length > 0);
-  const watched = elements.slice(0, maxElements).map((el) => ({ el, seen: false, shown: false, how: '', clear: new Map(), coveredBy: null }));
+  const watched = [];
+  const known = new Set();
+  /** Starts to watch the elements with text that are new since the last call, and says how many there were. */
+  const gather = () => {
+    const fresh = [...document.body?.querySelectorAll('*') ?? []]
+      .filter((el) => !known.has(el) && !['script', 'style', 'noscript', 'template', 'option'].includes(el.localName) && !(el instanceof SVGElement))
+      .filter((el) => ownText(el).length > 0);
+    for (const el of fresh) {
+      known.add(el);
+      if (watched.length < maxElements) watched.push({ el, seen: false, shown: false, how: '', clear: new Map(), coveredBy: null });
+    }
+    return fresh.length;
+  };
+  gather();
 
   /** The part of a line that its clipping and scrolling ancestors let through, or null when none. */
   const painted = (el, line) => chain(el).reduce((part, n) => {
@@ -137,13 +147,18 @@ export async function collect(options) {
 
   const scrollTo = async (y) => { window.scrollTo({ top: y, left: 0, behavior: 'instant' }); await wait(settleMs); };
   const step = Math.max(200, Math.floor(height() * 0.6));
-  let steps = 0;
-  for (let y = 0; steps < maxSteps; y += step, steps += 1) {
-    await scrollTo(y);
-    watched.forEach(look);
-    if (y + height() >= root.scrollHeight) break;
-  }
-  const tooTall = steps >= maxSteps ? 1 : 0;
+  /** Down the page once; false when it is too long to reach the end. */
+  const walk = async () => {
+    for (let y = 0, steps = 0; steps < maxSteps; y += step, steps += 1) {
+      await scrollTo(y);
+      watched.forEach(look);
+      if (y + height() >= root.scrollHeight) return true;
+    }
+    return false;
+  };
+  let whole = await walk();
+  // Some pages add their text while they are scrolled: what the first walk brought in is looked at in a second.
+  if (whole && gather() > 0) whole = await walk();
 
   // A slow transition is not a defect: go back to each suspect, wait longer and look again.
   const suspects = watched.filter((i) => (i.seen && !i.shown) || isCovered(i)).slice(0, 40);
@@ -234,6 +249,14 @@ export async function collect(options) {
   }).length;
   probe.remove();
 
+  const fills = (el) => {
+    const r = el.getBoundingClientRect();
+    return Math.min(r.width, width) * Math.min(r.height, height()) > width * height() * 0.5;
+  };
+  const frames = [...document.querySelectorAll('iframe, frame')].filter((el) => !allowedBy(el));
+  const components = [...document.querySelectorAll('*')].filter((el) => el.shadowRoot && !allowedBy(el));
+  const [large, small] = [(list) => list.filter(fills).length, (list) => list.filter((el) => !fills(el)).length];
+
   return {
     viewportWidth: width, scrollWidth, scrollHeight: root.scrollHeight,
     hasViewportMeta: Boolean(document.querySelector('meta[name="viewport"]')),
@@ -241,10 +264,11 @@ export async function collect(options) {
     visibleChars: watched.filter((i) => i.shown).reduce((n, i) => n + ownText(i.el).reduce((m, t) => m + t.textContent.trim().length, 0), 0),
     visibleMedia,
     notMeasured: {
-      'embedded frames (their content is not read)': document.querySelectorAll('iframe').length,
-      'shadow roots (web component content is not read)': [...document.querySelectorAll('*')].filter((e) => e.shadowRoot).length,
-      'text elements beyond the first 4000': Math.max(0, elements.length - maxElements),
-      'page taller than the walk (the lower part was not looked at)': tooTall,
+      'embedded frames that fill most of the window (their content is not read)': large(frames),
+      'web components that fill most of the window (their content is not read)': large(components),
+      'text elements beyond the first 4000': known.size - watched.length,
+      'page taller than the walk (the lower part was not looked at)': whole ? 0 : 1,
     },
+    notRead: { 'embedded frames': small(frames), 'web components': small(components) },
   };
 }

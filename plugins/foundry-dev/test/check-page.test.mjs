@@ -27,7 +27,9 @@ const write = (name, text) => {
 const run = async (args, deps = {}) => {
   const lines = [];
   const code = await main(args, { log: (l) => lines.push(l), error: (l) => lines.push(l), ...deps });
-  return { code, all: lines.join('\n') };
+  const all = lines.join('\n');
+  assert.ok(!(code === 0 && /NOT MEASURED/.test(all)), `clean, with something not measured: ${all}`);
+  return { code, all };
 };
 
 // ---------- the judge, on facts, with no browser ----------
@@ -83,11 +85,42 @@ describe('judging the measurements', () => {
     assert.equal(verdict([]).code, 2);
     assert.equal(verdict(w(facts())).code, 0);
   });
-  test('a page only partly walked is not clean; frames that are never read stay a note', () => {
+  test('another address than the one asked is 2, with the address, also when something was found there', () => {
+    const at = (asked, final, over) => verdict([{ label: 'phone 390', result: judgeWidth(facts({ asked, final, ...over })) }]);
+    for (const [asked, final] of [
+      ['https://a.example/prices', 'https://a.example/login'],
+      ['https://a.example/prices', 'https://b.example/prices'],
+      ['https://a.example/?page=prices', 'https://a.example/?page=login'],
+      ['https://a.example/#/prices', 'https://a.example/#/login'],
+    ]) {
+      assert.equal(at(asked, final).code, 2, final);
+      assert.equal(at(asked, final, { scrollWidth: 900 }).code, 2, final);
+      assert.ok(judgeWidth(facts({ asked, final })).unmeasured[0].includes(final));
+    }
+    for (const [asked, final] of [
+      ['https://a.example/prices', 'https://a.example/prices/'],
+      ['https://a.example/index.html', 'https://a.example/'],
+      ['https://a.example/prices', 'https://a.example/prices?from=home#list'],
+      ['https://a.example/prices#list', 'https://a.example/prices'],
+    ]) assert.equal(at(asked, final).code, 0, final);
+  });
+  test('a page that is still loading is 2, unless the person says why it never ends', () => {
+    const open = ['https://a.example/api/prices'];
+    const waiting = judgeWidth(facts({ open }));
+    assert.match(waiting.unmeasured[0], /1 request.*still open.*api\/prices/);
+    assert.equal(verdict([{ label: 'phone 390', result: waiting }]).code, 2);
+    const polls = judgeWidth(facts({ open, stillLoading: 'the stock is asked again every second' }));
+    assert.deepEqual(polls.unmeasured, []);
+    assert.match(JSON.stringify(polls.excused), /every second/);
+  });
+  test('a page only partly walked is not clean; frames that fill the window are not a pass', () => {
     const w = (notMeasured) => [{ label: 'phone 390', result: judgeWidth(facts({ notMeasured })) }];
     assert.equal(verdict(w({ 'page taller than the walk (the lower part was not looked at)': 1 })).code, 2);
     assert.equal(verdict(w({ 'text elements beyond the first 4000': 12 })).code, 2);
-    assert.equal(verdict(w({ 'embedded frames (their content is not read)': 2 })).code, 0);
+    assert.equal(verdict(w({ 'embedded frames that fill most of the window': 1 })).code, 2);
+    const small = judgeWidth(facts({ notRead: { 'embedded frames': 2 } }));
+    assert.equal(verdict([{ label: 'phone 390', result: small }]).code, 0);
+    assert.match(small.notes[0], /^not read: 2 embedded frames/);
   });
   test('the same defect on three widths is one finding that names them', () => {
     const result = judgeWidth(facts({ scrollWidth: 2000 }));
@@ -138,7 +171,7 @@ describe('the browser is found, never installed', () => {
   test('a blocked request is not a broken page, and the run is not clean', () => {
     const r = judgeWidth(facts(), [{ kind: 'blocked', url: 'https://fonts.example/f.css' }]);
     assert.equal(r.findings.length, 0);
-    assert.match(r.unmeasured[0], /--root/);
+    assert.match(r.unmeasured[0], /refused.*fonts\.example.*--root only for a build you trust/);
     assert.equal(verdict([{ label: 'phone', result: r }]).code, 2);
   });
   test('the protocol client splits on NUL, matches ids, times out and fails when the pipe ends', async () => {
@@ -247,7 +280,8 @@ describe('a built file is served from one folder', () => {
     assert.deepEqual(parseArgs(['a.html']).sizes.map((s) => s.width), [390, 820, 1440]);
     assert.deepEqual(parseArgs(['a.html', '--widths', '320']).sizes, [{ label: 'width', width: 320, height: 700, mobile: true }]);
     assert.deepEqual(parseArgs(['a.html', '--allow', 'a[href="x=1"]=on purpose']).allow, [{ selector: 'a[href="x=1"]', reason: 'on purpose' }]);
-    for (const bad of [['a.html', '--allow', '.x'], ['a.html', '--width', '1'], [], ['a.html', 'b.html'], ['a.html', '--widths', 'wide']]) assert.throws(() => parseArgs(bad), undefined, bad.join(' '));
+    assert.equal(parseArgs(['a.html', '--still-loading', 'it polls']).stillLoading, 'it polls');
+    for (const bad of [['a.html', '--still-loading', ' '], ['a.html', '--allow', '.x'], ['a.html', '--width', '1'], [], ['a.html', 'b.html'], ['a.html', '--widths', 'wide']]) assert.throws(() => parseArgs(bad), undefined, bad.join(' '));
   });
 });
 
@@ -269,14 +303,14 @@ const DESKTOP = { label: 'desktop', width: 1440, height: 900, mobile: false };
 const doc = (body, css = '') => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0;padding:8px;font:16px/1.5 sans-serif}${css}</style></head><body><h1>A fixture page</h1>${body}</body></html>`;
 const SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"><rect width="40" height="40" fill="green"/></svg>';
 let n = 0;
-async function look(html, { size = PHONE, allow = [], files = {} } = {}) {
+async function look(html, { size = PHONE, allow = [], files = {}, ...more } = {}) {
   n += 1;
   const dir = `page${n}`;
   const page = write(`${dir}/index.html`, html);
   for (const [name, content] of Object.entries(files)) write(`${dir}/${name}`, content);
   const out = path.join(tmp, `${dir}-out`);
   fs.mkdirSync(out);
-  const measured = await measure(browser.client, target(page), size, { allow, out, loadMs: 20_000 });
+  const measured = await measure(browser.client, target(page), size, { allow, out, loadMs: 20_000, ...more });
   const result = judgeWidth(measured.facts, measured.events);
   return { ...verdict([{ label: size.label, result }]), result, picture: measured.picture.file };
 }
@@ -309,6 +343,10 @@ describe('a planted defect is found and named', { skip }, () => {
   });
   test('a menu that wraps out of the top of a fixed bar', async () => {
     found1(await look(doc('<header><nav><a href="#">Documentation</a></nav></header>', 'header{position:fixed;top:-10px;left:0;right:0;height:40px;background:#eee}')), 'cut-text', /a$|nav/);
+  });
+  test('text that is only added while the page is scrolled', async () => {
+    const add = 'let done = false; addEventListener("scroll", () => { if (done || scrollY < 900) return; done = true; document.querySelector("#late").innerHTML = "<p class=\'ghost\'>Words added on the way down</p>"; });';
+    found1(await look(doc(`<div style="height:300px"></div><div id="late"></div><div style="height:2600px"></div><p>End</p><script>${add}</script>`, '.ghost{opacity:0}')), 'hidden-text', /p\.ghost/);
   });
   test('a broken image', async () => found1(await look(doc('<img src="gone.png" alt="our shop">')), 'broken-image', /img/));
   test('a script error', async () => found1(await look(doc('<script>undefinedThing.run();</script>')), 'script-error', /index\.html:\d+/));
@@ -382,6 +420,47 @@ describe('a clean page with things that only look like defects', { skip }, () =>
 describe('what cannot be measured is 2', { skip }, () => {
   test('a page that stays blank', async () => assert.equal((await look('<!doctype html><body><div id="root"></div></body>')).code, 2));
   test('a page whose text is all invisible', async () => assert.equal((await look(doc('', 'body{opacity:0}'))).code, 2));
+  test('a page that sends the visitor to another one', async () => {
+    const other = { 'login.html': doc('<p>Sign in</p>') };
+    for (const [how, body] of Object.entries({
+      'meta refresh': '<meta http-equiv="refresh" content="0;url=login.html"><p>Prices</p>',
+      'at once': '<p>Prices</p><script>location.href = "login.html";</script>',
+      'a moment later': '<p>Prices</p><script>setTimeout(() => { location.href = "login.html"; }, 300);</script>',
+      'a form': '<form action="login.html"></form><script>document.forms[0].submit();</script>',
+      'the history': '<p>Prices</p><script>history.replaceState(null, "", "/login.html");</script>',
+    })) {
+      let r;
+      try { r = await look(doc(body), { files: other }); } catch (e) { assert.match(e.message, /could not be measured|replaced|navigat|context/i, how); continue; }
+      assert.equal(r.code, 2, how);
+      assert.match(r.result.unmeasured.join(), /address changed to .*login\.html/, how);
+    }
+  });
+  test('a page whose data has not arrived', async () => {
+    const server = http.createServer((q, res) => { if (q.url === '/') { res.writeHead(200, { 'Content-Type': 'text/html' }); res.end(doc('<p>Loading</p><iframe src="http://localhost:PORT/frame"></iframe><script>new Worker("/worker.js"); fetch("/slow");</script>').replace('PORT', server.address().port)); } else if (q.url !== '/slow') { res.writeHead(200, { 'Content-Type': q.url === '/frame' ? 'text/html' : 'text/javascript' }); res.end(); } });
+    await new Promise((r) => { server.listen(0, '127.0.0.1', r); });
+    const { measure: seen } = { measure: (more) => measure(browser.client, { url: `http://127.0.0.1:${server.address().port}/` }, PHONE, { allow: [], out: tmp, quietMs: 900, ...more }) };
+    try {
+      const slow = await seen({});
+      assert.match(judgeWidth(slow.facts, slow.events).unmeasured.join(), /still open.*\/slow/);
+      assert.equal(slow.facts.open.length, 1, 'a frame of another site and a worker are not waited for');
+      const polls = await seen({ stillLoading: 'it polls' });
+      assert.deepEqual(judgeWidth(polls.facts, polls.events).unmeasured, []);
+    } finally {
+      server.close();
+      server.closeAllConnections?.();
+    }
+  });
+  test('a frame, or a web component, that is the whole page; not one the person allows', async () => {
+    const css = 'iframe,x-app{display:block;width:100%;height:800px;border:0}';
+    const files = { 'inner.html': doc('<p>Inside</p>') };
+    const frame = doc('<iframe src="inner.html"></iframe>', css);
+    assert.equal((await look(frame, { files })).code, 2);
+    assert.equal((await look(frame, { files, allow: [{ selector: 'iframe', reason: 'a map, checked by hand' }] })).code, 0);
+    assert.equal((await look(doc('<x-app></x-app><script>document.querySelector("x-app").attachShadow({ mode: "open" }).innerHTML = "<p>Inside</p>";</script>', css))).code, 2);
+    const small = await look(doc('<iframe src="inner.html" style="height:90px"></iframe>', css), { files });
+    assert.equal(small.code, 0);
+    assert.match(small.result.notes.join(), /not read: 1 embedded frames/);
+  });
   test('a page that does not load', async () => {
     await assert.rejects(measure(browser.client, { url: 'https://page.invalid/none.html', root: tmp, base: '/' }, PHONE, { allow: [], out: tmp }), /HTTP 404/);
     await assert.rejects(measure(browser.client, { url: 'http://127.0.0.1:1/' }, PHONE, { allow: [], out: tmp }), /did not load/);
@@ -420,6 +499,7 @@ describe('the command, end to end', { skip }, () => {
     const r = await run([page, '--out', out]);
     assert.equal(r.code, 1, r.all);
     assert.match(r.all, /FINDING {2}broken-image {2}\[phone 390, tablet 820, desktop 1440\]/);
+    assert.match(JSON.parse(fs.readFileSync(path.join(out, 'report.json'), 'utf8')).widths[0].address, /page\.invalid\/index\.html$/);
     assert.deepEqual(fs.readdirSync(out).sort(), ['desktop-1440.png', 'phone-390.png', 'report.json', 'tablet-820.png']);
   });
 });

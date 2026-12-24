@@ -13,7 +13,7 @@
 // The rules are data: id, reason, source, date, expiry, advisory. A rule past its expiry is not applied and
 // is reported. A colour rule gives way to a brand colour of the same hue (`--brand-seed`).
 //
-// Exit codes: 0 the sources were read, whatever was found; 2 they were not, or no rule was still valid.
+// Exit codes: 0 the sources were read, whatever was found and even when every rule has expired; 2 they were not.
 // A sign is an opinion, so it never gives 1. Only --validate does, for a rule with no source, no expiry or
 // another part missing.
 
@@ -89,11 +89,11 @@ function look(opts, today) {
   if (faults.length) throw new Error(`the rule file is not valid\n${faults.join('\n')}`);
   const { off, refused } = readKept(opts.direction, rules);
   const sources = readSources(opts.paths);
-  if (sources.pages.length + sources.stylesheets.length === 0) throw new Error(`no template or stylesheet was read${sources.unreadable.length ? `: ${sources.unreadable.join(', ')}` : ''}`);
+  if (sources.pages.length + sources.stylesheets.length === 0) throw new Error(`no template or stylesheet was read${sources.unmeasured.length ? `: ${sources.unmeasured.join('; ')}` : ''}`);
   const tokens = buildThemes(sources.declarations.filter((d) => d.name.startsWith('--'))).themes.get('default');
   const seed = resolve(tokens, '--brand-seed').value;
 
-  const lines = [...refused];
+  const lines = [...refused, ...sources.notes.map((n) => `note: ${n}`)];
   let applied = 0;
   let found = 0;
   let past = 0;
@@ -107,11 +107,8 @@ function look(opts, today) {
   }
   lines.push(`read ${sources.pages.length} templates and ${sources.stylesheets.length} stylesheets; ${applied} of ${rules.length} rules applied, ${found} signs found`);
   lines.push('These are opinions with a date, not faults. A page with none of them can still be dull, and one with all of them can be right.');
-  const unmeasured = [
-    ...sources.unreadable.map((f) => `could not read ${f}`),
-    ...(past === rules.length ? ['every rule has expired, so nothing was looked for'] : []),
-  ];
-  return { lines, unmeasured };
+  if (past === rules.length) lines.push('every rule has expired, so nothing was looked for: this run says nothing about the look');
+  return { lines, unmeasured: sources.unmeasured };
 }
 
 function parseArgs(args) {
