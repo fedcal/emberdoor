@@ -1,12 +1,12 @@
 ---
-title: foundry-delivery
+title: emberdoor-delivery
 description: "In incubazione. Controlla la consegna che le tue piattaforme eseguono: cosa è configurato, cosa manca, cosa la tua piattaforma non impone e cosa costa."
 sidebar:
   order: 6.5
 last_reviewed: "2026-12-24"
 ---
 
-`foundry-delivery` risponde in un solo posto a una domanda: prima della produzione viene davvero chiesto a una persona? È per un gruppo che
+`emberdoor-delivery` risponde in un solo posto a una domanda: prima della produzione viene davvero chiesto a una persona? È per un gruppo che
 ha già un tracker, una chat, una pipeline e degli ambienti. Li descrivi in un file. Un comando dice che cosa è configurato, che cosa manca,
 che cosa la tua piattaforma non impone e che cosa costa.
 
@@ -18,29 +18,29 @@ Questo plugin è spento per impostazione predefinita, e oggi è un controllo. Il
 ## Attivarlo
 
 <!-- gen:enable:start -->
-Installalo e abilitalo con le tre righe qui sotto. Il plugin ha `defaultEnabled: false`: finché non esegui `/plugin enable` non carica nulla, e dipende da `foundry-core`, che l'installazione porta con sé. Poi riavvia Claude Code o esegui `/reload-plugins`.
+Installalo e abilitalo con le tre righe qui sotto. Il plugin ha `defaultEnabled: false`: finché non esegui `/plugin enable` non carica nulla, e dipende da `emberdoor-core`, che l'installazione porta con sé. Poi riavvia Claude Code o esegui `/reload-plugins`.
 
 ```text title="Prompt di Claude Code"
-/plugin marketplace add fedcal/foundry
-/plugin install foundry-delivery@foundry
-/plugin enable foundry-delivery@foundry
+/plugin marketplace add fedcal/emberdoor
+/plugin install emberdoor-delivery@emberdoor
+/plugin enable emberdoor-delivery@emberdoor
 ```
 <!-- gen:enable:end -->
 
 ## Che cosa fa oggi
 
-- Legge `.foundry/delivery.json`, la descrizione della tua consegna. Rifiuta una chiave sconosciuta, due ambienti di produzione e un
+- Legge `.emberdoor/delivery.json`, la descrizione della tua consegna. Rifiuta una chiave sconosciuta, due ambienti di produzione e un
   valore che sembra una credenziale, senza mostrarlo. Riconosce i tipi di credenziale noti, non tutti.
 - Guarda se le cartelle, gli script e i runbook indicati nel file sono nel progetto, e se il file nomina il repository da cui viene
   questa cartella. Non esegue nulla.
-- Elenca ogni parte con il suo stato e con chi la svolge: la tua piattaforma, Foundry, una persona o nessuno.
+- Elenca ogni parte con il suo stato e con chi la svolge: la tua piattaforma, Emberdoor, una persona o nessuno.
 - Dice quale piano del tuo fornitore offre ciò che manca, con la pagina che lo afferma e il giorno in cui è stata letta.
 - Con `--online` legge da GitHub se un ambiente ha una regola che ferma un job finché una persona non approva. Fa chiamate di sola
   lettura, con il tuo token. Non legge i tuoi workflow: aspetta solo un job che nomina l'ambiente.
-- Chiede conferma prima che Claude scriva `.foundry/delivery.json` con uno strumento per i file o con un comando che nomina il file. Un
+- Chiede conferma prima che Claude scriva `.emberdoor/delivery.json` con uno strumento per i file o con un comando che nomina il file. Un
   override non elimina la domanda. [Alcuni modi non vengono visti](#hook).
 
-[Controllare una consegna](/foundry/it/how-to/check-a-delivery/) lo spiega passo per passo.
+[Controllare una consegna](/it/how-to/check-a-delivery/) lo spiega passo per passo.
 
 ## Che cosa non fa ancora
 
@@ -55,7 +55,7 @@ Installalo e abilitalo con le tre righe qui sotto. Il plugin ha `defaultEnabled:
 
 Sono le tue piattaforme a eseguire la consegna, sui tuoi account e a tue spese. Il plugin non pubblica, non approva, non
 fa merge, non sposta un ticket e non invia messaggi. Non ha un proprio account né una chiave condivisa, e non chiama alcun
-server di Foundry.
+server di Emberdoor.
 
 ## Agenti
 
@@ -68,7 +68,7 @@ Questo plugin non ha agenti.
 <!-- gen:skills:start -->
 | Skill | Invocazione | Esempio |
 |---|---|---|
-| `check-delivery` | `/foundry-delivery:check-delivery [--online]` | `/foundry-delivery:check-delivery --online` |
+| `check-delivery` | `/emberdoor-delivery:check-delivery [--online]` | `/emberdoor-delivery:check-delivery --online` |
 
 | Skill | Quando usarlo | Input → output |
 |---|---|---|
@@ -87,15 +87,15 @@ Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice n
 Questo plugin non registra hook.
 <!-- gen:hooks:end -->
 
-La domanda su `.foundry/delivery.json` arriva dai gate di scrittura di
-[`foundry-core`](/foundry/it/plugins/core/), quindi funziona anche quando questo plugin è spento. Quei gate leggono il testo di un
+La domanda su `.emberdoor/delivery.json` arriva dai gate di scrittura di
+[`emberdoor-core`](/it/plugins/core/), quindi funziona anche quando questo plugin è spento. Quei gate leggono il testo di un
 comando: non chiedono quando un programma scrive il file da sé (`node -e`, `python -c`), quando il nome del file arriva da una variabile o
 da un altro comando, o quando lo cambia git (`git apply`, `git checkout`). Rivedi il file in una pull request come ogni altro.
 
 ## Contratti
 
 Il file segue `tenant.v1` e ogni suo ambiente segue `environment.v1`. I campi sono in
-[Contratti](/foundry/it/reference/contracts/). Entrambi sono pubblicati: una modifica è una nuova versione. Per un campo che non hanno,
+[Contratti](/it/reference/contracts/). Entrambi sono pubblicati: una modifica è una nuova versione. Per un campo che non hanno,
 usa `extra`: nulla lo legge, e il controllo lo nomina. Un esempio per Spring Boot, Angular e tre ambienti è in
-`plugins/foundry-delivery/examples/spring-boot-angular/delivery.json`. L'output di `--json` è descritto in
-`plugins/foundry-delivery/references/json-output.md`.
+`plugins/emberdoor-delivery/examples/spring-boot-angular/delivery.json`. L'output di `--json` è descritto in
+`plugins/emberdoor-delivery/references/json-output.md`.

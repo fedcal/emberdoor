@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "emberdoor-ai",
+  "displayName": "Emberdoor AI",
+  "version": "0.3.4",
+  "description": "AI engineering: retrieval pipelines, LLM evaluation, prompt engineering and agent system design.",
+  "author": {
+    "name": "Federico Calò",
+    "url": "https://federicocalo.dev"
+  },
+  "homepage": "https://emberdoor.federicocalo.dev",
+  "repository": "https://github.com/fedcal/emberdoor",
+  "license": "Apache-2.0",
+  "keywords": [
+    "claude-code",
+    "emberdoor",
+    "rag",
+    "retrieval",
+    "evaluation",
+    "prompt-engineering",
+    "agents",
+    "llm"
+  ],
+  "metadata": {
+    "emberdoor.vertical": "ai",
+    "emberdoor.contracts": "v1",
+    "emberdoor": {
+      "status": "stable"
+    }
+  },
+  "dependencies": [
+    {
+      "name": "emberdoor-core",
+      "version": "^0.3.0"
+    }
+  ],
+  "defaultEnabled": false
+}

@@ -12,7 +12,7 @@
 
 import { SOURCES } from './lifecycle-sources.mjs';
 import { ShapeError } from './lifecycle-parse.mjs';
-import { KIND, FORMAT_VERSION, addDays, isDay, lifecycleProblems } from '../../plugins/foundry-core/lib/eol/lifecycle.mjs';
+import { KIND, FORMAT_VERSION, addDays, isDay, lifecycleProblems } from '../../plugins/emberdoor-core/lib/eol/lifecycle.mjs';
 
 export const SOON_DAYS = 180;
 export const VALID_DAYS = 90;
@@ -24,7 +24,7 @@ const COMMENT = [
   'notBefore: support lasts at least until then, and no end is published. released: first release of the line.',
   'state: what the source said on the day it was read. retrieved: that day. expires: after it, read the source again.',
   'type floor: a store or a tool sets a minimum version, with the day it starts (since).',
-  'Ask it with: foundry eol query <product> <version>',
+  'Ask it with: emberdoor eol query <product> <version>',
 ];
 
 export const sourceUrls = () => [...new Set(Object.values(SOURCES).flatMap((s) => s.urls))];

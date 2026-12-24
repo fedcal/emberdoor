@@ -9,10 +9,10 @@ last_reviewed: "2026-12-24"
 
 Read a Jira project into one common format and configure it, through Jira's REST API with your own API token.
 
-## What Foundry can do
+## What Emberdoor can do
 
-- Read issues with their history and normalise them (`/foundry-pmo:sync-tracker`).
-- Propose and apply project configuration, dry run first (`/foundry-pmo:jira-setup`).
+- Read issues with their history and normalise them (`/emberdoor-pmo:sync-tracker`).
+- Propose and apply project configuration, dry run first (`/emberdoor-pmo:jira-setup`).
 
 ## What it cannot do
 
@@ -22,16 +22,16 @@ Read a Jira project into one common format and configure it, through Jira's REST
 
 ## How it connects
 
-- **API**: Jira Cloud REST API, called with curl, and by a Node script of Foundry's to read issues. This is what Foundry's instructions use.
-- **MCP**: Atlassian also offers a remote MCP server (see sources). Foundry's Jira instructions do not use it; if you add it, the connector gate applies to its tools.
+- **API**: Jira Cloud REST API, called with curl, and by a Node script of Emberdoor's to read issues. This is what Emberdoor's instructions use.
+- **MCP**: Atlassian also offers a remote MCP server (see sources). Emberdoor's Jira instructions do not use it; if you add it, the connector gate applies to its tools.
 
 ## Before you start
 
-- Foundry added to your project, with these plugins installed and enabled. Each installs switched off until you enable it. [Add Foundry to an existing project](/foundry/en/integrations/add-to-existing-project/).
+- Emberdoor added to your project, with these plugins installed and enabled. Each installs switched off until you enable it. [Add Emberdoor to an existing project](/en/integrations/add-to-existing-project/).
 
   ```text title="Claude Code prompt"
-  /plugin install foundry-pmo@foundry
-  /plugin enable foundry-pmo@foundry
+  /plugin install emberdoor-pmo@emberdoor
+  /plugin enable emberdoor-pmo@emberdoor
   /reload-plugins
   ```
 
@@ -42,7 +42,7 @@ Read a Jira project into one common format and configure it, through Jira's REST
   ```
 
 - A Jira Cloud site and an account that can see the project (Jira now calls a project a "space" on some pages). To see that it is there: open the project in the browser.
-- Node.js 22 or newer: Foundry reads the board through a script. To see that it is there: `node --version`.
+- Node.js 22 or newer: Emberdoor reads the board through a script. To see that it is there: `node --version`.
 - curl, which macOS and most Linux systems include. The Windows steps use PowerShell instead. To see that it is there: `curl --version`.
 - On Windows, PowerShell 7.1 or newer, needed to type the token unseen. To see that it is there: `$PSVersionTable.PSVersion`.
 - Project administrator permission, only for configuration changes.
@@ -55,7 +55,7 @@ Read a Jira project into one common format and configure it, through Jira's REST
 | `read:jira-user` | Read your own profile, used by the connection check. |
 | `read:board-scope:jira-software, read:project:jira, read:sprint:jira-software` | Only to read boards and sprints. |
 
-Read [where a token goes](/foundry/en/integrations/#where-a-token-goes) before you create one.
+Read [where a token goes](/en/integrations/#where-a-token-goes) before you create one.
 
 ## Steps
 
@@ -67,7 +67,7 @@ Read [where a token goes](/foundry/en/integrations/#where-a-token-goes) before y
    https://your-site.atlassian.net/_edge/tenant_info
    ```
 
-3. Open a terminal and go to your project folder: a new terminal opens elsewhere, where Foundry is not set up and its gates stay silent. Do the steps that follow in this same window.
+3. Open a terminal and go to your project folder: a new terminal opens elsewhere, where Emberdoor is not set up and its gates stay silent. Do the steps that follow in this same window.
 
    ```bash title="Terminal"
    cd "/path/to/your/project"
@@ -118,8 +118,8 @@ Read [where a token goes](/foundry/en/integrations/#where-a-token-goes) before y
    ```
 
    ```text title="Claude Code prompt"
-   /foundry-pmo:sync-tracker --provider jira --dry-run
-   /foundry-pmo:sync-tracker --provider jira
+   /emberdoor-pmo:sync-tracker --provider jira --dry-run
+   /emberdoor-pmo:sync-tracker --provider jira
    ```
 
 ## Disconnect and revoke
@@ -146,7 +146,7 @@ On the Free plan, permissions, roles and work-level security are limited, and au
 
 | What you see | What to do |
 |---|---|
-| The search returns an empty list | Run the check again. A wrong or expired token, or the site address with a scoped token, can give an empty list and no error. Foundry reports "could not read" when the check fails. |
+| The search returns an empty list | Run the check again. A wrong or expired token, or the site address with a scoped token, can give an empty list and no error. Emberdoor reports "could not read" when the check fails. |
 | 401 | The email does not match the token, or the token was revoked or expired. |
 | 401 or 403 with a new scoped token | `JIRA_BASE_URL` must be the `api.atlassian.com` address, and the scope must be on the token. |
 | 404 for a project you know exists | Jira hides what your account cannot see. |
@@ -174,4 +174,4 @@ On the Free plan, permissions, roles and work-level security are limited, and au
 - [JRACLOUD-97088: wrong token, 200 and no issues](https://jira.atlassian.com/browse/JRACLOUD-97088), read on 2026-12-24
 - [PowerShell: Invoke-RestMethod](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/invoke-restmethod), read on 2026-12-24
 
-Foundry is an independent project. It is not an official product of, or endorsed by, any provider named here. This page is generated from `plugins/foundry-core/data/integrations.json`; do not edit it by hand.
+Emberdoor is an independent project. It is not an official product of, or endorsed by, any provider named here. This page is generated from `plugins/emberdoor-core/data/integrations.json`; do not edit it by hand.

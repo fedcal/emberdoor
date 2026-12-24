@@ -1,0 +1,21 @@
+{
+  "_comment": "Every call an adapter makes names one of these operations; the HTTP client refuses a name that is not here. tier: read, outward or irreversible (the tiers of the kernel's connector gate). performedBy: engine (Emberdoor), session (a Claude session, under the connector gate) or platform (the user's own platform). writes: what an engine operation changes; this version changes nothing.",
+  "operations": [
+    {
+      "id": "repository.read",
+      "tier": "read",
+      "performedBy": "engine",
+      "timeoutMs": 10000,
+      "writes": null,
+      "what": "visibility and default branch of the repository"
+    },
+    {
+      "id": "environment.read",
+      "tier": "read",
+      "performedBy": "engine",
+      "timeoutMs": 10000,
+      "writes": null,
+      "what": "protection rules of one environment"
+    }
+  ]
+}

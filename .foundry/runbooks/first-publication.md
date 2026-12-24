@@ -1,14 +1,14 @@
 ---
-title: Publish Foundry to a new GitHub repository for the first time
-trigger: first publication, initial publication, create the github repository, git init foundry, enable github pages, publish to a new repository, republish from scratch
+title: Publish Emberdoor to a new GitHub repository for the first time
+trigger: first publication, initial publication, create the github repository, git init emberdoor, enable github pages, publish to a new repository, republish from scratch
 owner: maintainer
 lastVerified: 2026-09-03
 risk: high
 ---
 
-# Publish Foundry to a new GitHub repository for the first time
+# Publish Emberdoor to a new GitHub repository for the first time
 
-This is the procedure that put `fedcal/foundry` on GitHub for 0.1.0 (executed 2026-09-03). It
+This is the procedure that put `fedcal/emberdoor` on GitHub for 0.1.0 (executed 2026-09-03). It
 **never happens again** for this repository, which exists, is public and has Pages enabled. It is kept
 because a fork, a mirror or a rebuilt repository needs it, and because its traps are real.
 
@@ -27,7 +27,7 @@ that with `runbook_get`, name `publish-release`.
 - Documentation-only edits: they deploy through `.github/workflows/docs.yml` when their pull request
   is merged into `main`.
 
-The direct pushes below apply to a new repository, which has no protections yet. `fedcal/foundry` has
+The direct pushes below apply to a new repository, which has no protections yet. `fedcal/emberdoor` has
 had them since 2026-12-24 (see `publish-release`): it takes no direct push to `main`, and it refuses
 to move or delete a release tag.
 
@@ -35,14 +35,14 @@ to move or delete a release tag.
 
 | Name | Value |
 |---|---|
-| `REPO` | `fedcal/foundry` (or the fork being created) |
+| `REPO` | `fedcal/emberdoor` (or the fork being created) |
 | `VERSION` | the tag of the first release, e.g. `v0.1.0` |
-| `PAGES_URL` | `https://fedcal.github.io/foundry` |
+| `PAGES_URL` | `https://emberdoor.federicocalo.dev` |
 
 Set them in every shell that runs a step; shell state does not carry between tool calls:
 
 ```bash
-REPO=fedcal/foundry; VERSION=v0.1.0; PAGES_URL=https://fedcal.github.io/foundry
+REPO=fedcal/emberdoor; VERSION=v0.1.0; PAGES_URL=https://emberdoor.federicocalo.dev
 ```
 
 ## Preconditions
@@ -76,7 +76,7 @@ site build ends with "Complete!". If any of the three fails, stop (Gate 1).
 ```bash
 git init -b main
 git add -A
-git commit -m "feat: Foundry 0.1.0 — senior-engineering stack for Claude Code"
+git commit -m "feat: Emberdoor 0.1.0 — senior-engineering stack for Claude Code"
 ```
 
 Expected: the commit lists roughly 400+ files. Check `git show --stat HEAD | tail -1`.
@@ -86,7 +86,7 @@ Expected: the commit lists roughly 400+ files. Check `git show --stat HEAD | tai
 ```bash
 gh repo create "$REPO" --public --source=. --remote=origin \
   --description "The senior-engineering stack for Claude Code: agents, skills, hooks, MCP, governed memory and deploy practice." \
-  --homepage "https://fedcal.github.io/foundry"
+  --homepage "https://emberdoor.federicocalo.dev"
 ```
 
 If it fails with "is not a git repository", see trap 2. If the repository already exists, do not
@@ -134,9 +134,9 @@ five minutes. A `404` on `/` alone is trap 3.
 ### 8. Tag and release
 
 ```bash
-git tag -a "$VERSION" -m "Foundry $VERSION"
+git tag -a "$VERSION" -m "Emberdoor $VERSION"
 git push origin "$VERSION"
-gh release create "$VERSION" --repo "$REPO" --title "Foundry $VERSION" --notes-file CHANGELOG.md
+gh release create "$VERSION" --repo "$REPO" --title "Emberdoor $VERSION" --notes-file CHANGELOG.md
 ```
 
 Whole-file `--notes-file CHANGELOG.md` was acceptable for the very first release only, when the file
@@ -149,11 +149,11 @@ in `publish-release` step 10.
 In a Claude Code session, in a scratch directory:
 
 ```
-/plugin marketplace add fedcal/foundry
-/plugin install foundry-core@foundry
+/plugin marketplace add fedcal/emberdoor
+/plugin install emberdoor-core@emberdoor
 ```
 
-Expected: the marketplace lists thirteen plugins and `foundry-core` installs. This is the only step
+Expected: the marketplace lists thirteen plugins and `emberdoor-core` installs. This is the only step
 that proves the artifact works for a user, and the one most likely to be skipped. It was not done by
 hand for 0.1.0: `/plugin` is an interface command, so the automated check only confirmed that the
 manifest resolves over raw.githubusercontent and that all twelve `plugin.json` files return 200. Since
@@ -200,7 +200,7 @@ and archives all copy it within minutes. A secret pushed here must be rotated, n
    (the exact URL passed to `--homepage`) returns 404 while `/en/` and `/it/` return 200. The
    definition of done missed this for a whole release because it only checked the two locale roots.
    Fix: `site/public/index.html`, copied verbatim by Astro, holding
-   `<meta http-equiv="refresh" content="0; url=/foundry/en/">`; the base path belongs in that URL
+   `<meta http-equiv="refresh" content="0; url=/en/">`; the base path belongs in that URL
    like in every other internal link. The file exists in the tree today; if `/` 404s, check it first.
 4. **Astro Starlight 0.39 or later changed the sidebar API.** Autogenerated groups must be
    `{ label, items: [{ autogenerate: { directory } }] }`; the older `{ label, autogenerate }` shape
@@ -215,7 +215,7 @@ and archives all copy it within minutes. A secret pushed here must be rotated, n
 - `$PAGES_URL/`, `$PAGES_URL/en/` and `$PAGES_URL/it/` all return 200. The bare `$PAGES_URL/` is the
   one advertised as the repository homepage and the one a static-site generator is most likely to
   leave unbuilt: check it first, not last.
-- `/plugin marketplace add fedcal/foundry` lists thirteen plugins in a real session.
+- `/plugin marketplace add fedcal/emberdoor` lists thirteen plugins in a real session.
 - The tag exists on `origin`, and the release exists with notes.
 
 ## Changelog

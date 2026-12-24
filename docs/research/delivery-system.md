@@ -6,7 +6,7 @@ statement about how people work is capped at medium confidence. This is an engin
 published texts, not legal advice.
 
 The question, in the words of the task: what does the non-technical half of an analysis say about
-Foundry running a project's whole delivery, from the analysis to production, through Jira, Slack and
+Emberdoor running a project's whole delivery, from the analysis to production, through Jira, Slack and
 Teams, with one tenant per project, a desktop app for configuration and approvals, and a person who
 approves production? The architecture and the design of the app are in other documents.
 
@@ -133,7 +133,7 @@ found** [A4].
 infrastructure, opens a draft pull request on GitHub and reports back on the ticket. The team keeps
 "complete control over code review, verification, and final merging". It needs a paid Jira plan with
 Rovo, an Anthropic API key and a GitHub service account [A2]. **This is the closest thing to the
-Foundry pilot.**
+Emberdoor pilot.**
 
 **Anthropic's own products.** Claude Ship reviews pull requests, fixes failing checks and applies an
 approval policy kept in a file of the repository, on Team and Enterprise plans [C1]. Claude Approvals
@@ -183,14 +183,14 @@ with a catalogue and templates, which the user hosts and builds on [B14].
 agents, shows proof of work and lands the pull request; it calls itself an "engineering preview for
 testing in trusted environments" [B15]. Cyrus (Apache-2.0) runs Claude Code and others from Linear,
 Slack, GitHub and GitLab, with a worktree per issue; Jira is not on its page [B16]. ApexYard (MIT)
-keeps the merge closed "until a named person approves the exact commit" [B17]; Foundry's
+keeps the merge closed "until a named person approves the exact commit" [B17]; Emberdoor's
 [competitor refresh](parity/2026-12-17-refresh.md) already analyses it.
 
 ### 3.3 Where building would only repeat the platform
 
 Inference from the pages above, for a team on Jira, Slack and GitHub:
 
-| Part of the Foundry idea | Already given by | Verdict |
+| Part of the Emberdoor idea | Already given by | Verdict |
 |---|---|---|
 | Give a Jira task to an agent, get a pull request | Claude Agent for Jira, Copilot, Jira's own agent | repeats |
 | Show the agent's progress on the ticket | the same three | repeats |
@@ -209,7 +209,7 @@ All inference. None of it was confirmed by a user.
 |---|---|---|
 | One record across vendors: ticket, commit, artefact digest, tests, approver, environment | each platform logs its own part; GitLab's survey reports fragmented tools as a cause of poor traceability for 40% [S5] | a consultancy that already produces this record in an hour |
 | The same rules for clients on different platforms | every product above enforces rules inside its own platform | consultancies answering that each client dictates the process anyway |
-| Gates on the developer's machine, before anything reaches the platform | hosted products act on the pull request; Foundry's hooks act before the command runs | Claude Code settings and policies covering the same cases |
+| Gates on the developer's machine, before anything reaches the platform | hosted products act on the pull request; Emberdoor's hooks act before the command runs | Claude Code settings and policies covering the same cases |
 | Analysis before the first ticket (phase 1) | the weakest column of the table | Jira's planning feature leaving its waiting list |
 | Mixed estates, such as Jira with GitLab and Teams | the pairings read are mostly fixed: Jira with GitHub, Azure Boards with GitHub | connectors for the pair already on a marketplace |
 
@@ -345,7 +345,7 @@ prevented them.
 
 ## 7. Privacy and labour law
 
-This section reports what the texts say. **It does not say whether they apply to Foundry or to a user
+This section reports what the texts say. **It does not say whether they apply to Emberdoor or to a user
 of it.** That is for a lawyer.
 
 ### 7.1 Italy
@@ -472,11 +472,11 @@ test, not after it.
 
 ### 1. The user's platforms already do most of it, and they move faster (the strongest)
 
-Section 3.3 lists eight parts that would be repeated. Anthropic, on whose runtime Foundry depends,
+Section 3.3 lists eight parts that would be repeated. Anthropic, on whose runtime Emberdoor depends,
 sells several of them. A volunteer project cannot win a race on features against them.
 
 - **Evidence that settles it.** Take one real ticket of a small Spring Boot and Angular project. Run
-  it with Claude Agent for Jira, GitHub environments and the GitHub app for Slack, with no Foundry
+  it with Claude Agent for Jira, GitHub environments and the GitHub app for Slack, with no Emberdoor
   code. Write down every step still done by hand.
 - **Cost.** About one day, plus a month of paid Jira and some API use.
 - **Stop if** the steps left are two or fewer, or if each one is a setting of a platform.

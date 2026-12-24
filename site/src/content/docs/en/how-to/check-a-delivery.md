@@ -7,9 +7,9 @@ last_reviewed: "2026-12-24"
 ---
 
 Use this page to find out whether the way from a task to production is described completely, before the first release or
-when nobody is sure who approves it. It needs the plugin [`foundry-delivery`](/foundry/en/plugins/delivery/), which is incubating.
+when nobody is sure who approves it. It needs the plugin [`emberdoor-delivery`](/en/plugins/delivery/), which is incubating.
 
-Prerequisites: a project with `.foundry/` (run `foundry init`) and the plugin installed and enabled. The offline check needs
+Prerequisites: a project with `.emberdoor/` (run `emberdoor init`) and the plugin installed and enabled. The offline check needs
 no account and no network.
 
 Two words used here: the **code platform** is where your repository lives, such as GitHub; an **environment** is a place where your
@@ -17,9 +17,9 @@ application runs, such as a test server.
 
 ## 1. Write the file
 
-Create `.foundry/delivery.json`. This is the smallest file that is accepted; it is not complete, and the check will say so:
+Create `.emberdoor/delivery.json`. This is the smallest file that is accepted; it is not complete, and the check will say so:
 
-```json title=".foundry/delivery.json"
+```json title=".emberdoor/delivery.json"
 {
   "schema": "tenant.v1",
   "tenant": "orders",
@@ -31,8 +31,8 @@ Create `.foundry/delivery.json`. This is the smallest file that is accepted; it 
 ```
 
 A complete one, for Spring Boot, Angular and three environments, is in
-`plugins/foundry-delivery/examples/spring-boot-angular/delivery.json`. You can also run the skill
-`/foundry-delivery:check-delivery`: it reads the repository and asks for what it does not find.
+`plugins/emberdoor-delivery/examples/spring-boot-angular/delivery.json`. You can also run the skill
+`/emberdoor-delivery:check-delivery`: it reads the repository and asks for what it does not find.
 
 **Your environments.** There can be any number, with any name, and each can have a `label` in your own language. What counts is the
 `role`: `development`, `acceptance` (where people try a release), `production`, or `other`. Several environments may have the
@@ -50,7 +50,7 @@ stays in the secret store of your platform.
 ## 2. Run the check
 
 ```bash
-foundry delivery check
+emberdoor delivery check
 ```
 
 | Exit code | Meaning |
@@ -76,7 +76,7 @@ Offline, an approval is only what the file says. To read the real rule, on GitHu
 1. Create a fine-grained personal access token, limited to this repository, with the read-only permissions **Metadata** and
    **Actions**.
 2. Put it in a variable of your terminal or of your pipeline, and write the **name** of the variable in `forge.credentials.token`.
-3. Run `foundry delivery check --online`.
+3. Run `emberdoor delivery check --online`.
 
 The command makes one call for the repository and one for each environment that needs an approval. It writes nothing. The report names
 the host, the repository and the variable it used. A variable that does not hold a GitHub credential is not sent.
@@ -92,7 +92,7 @@ ticket. The check then keeps showing it, and stops counting it as something to f
 
 ## 4. Read what costs money
 
-The last part lists what is paid, and on whose account: pipeline minutes and what the vendor's own agents use. Foundry pays
+The last part lists what is paid, and on whose account: pipeline minutes and what the vendor's own agents use. Emberdoor pays
 nothing and counts no minutes. Set a budget that stops usage on the platform, at the page the check links. `--plans` adds what the
 vendors' plans offer, each with its page and the day it was read.
 
@@ -101,9 +101,9 @@ vendors' plans offer, each with its page and the day it was read.
 The tracker, the chat, the code platform and their plans are yours. For a part that is missing, the check names the account to
 create and links to the vendor's page. The tracker and the chat are optional.
 
-For the chat, install your vendor's own app and send the subscription command that the check prints. Foundry sends no message.
+For the chat, install your vendor's own app and send the subscription command that the check prints. Emberdoor sends no message.
 
 ## For another program
 
-`foundry delivery check --json` prints the same report as one JSON document. Every sentence in it has a code, so that a program
-can show it in another language. The fields and the codes are in `plugins/foundry-delivery/references/json-output.md`.
+`emberdoor delivery check --json` prints the same report as one JSON document. Every sentence in it has a code, so that a program
+can show it in another language. The fields and the codes are in `plugins/emberdoor-delivery/references/json-output.md`.

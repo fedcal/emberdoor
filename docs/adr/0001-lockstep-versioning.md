@@ -16,7 +16,7 @@
 
 The repository ships 13 plugins and one marketplace entry. Until `0.2.0` each plugin carried its
 own version: at the `0.2.0` commit the kernel was `0.2.0` while the verticals were still `0.1.1`,
-and the verticals declared `foundry-core` `^0.1.0`, which the `0.2.0` kernel does not satisfy
+and the verticals declared `emberdoor-core` `^0.1.0`, which the `0.2.0` kernel does not satisfy
 (`CHANGELOG.md`, `[0.2.1]`, "Fixed"). `ROADMAP.md` now schedules 20 patch targets in Phase 1 alone
 (`0.2.2` to `0.2.21`, §5.3) and adds 11 plugins over later phases (§3.3), so the release mechanics
 have to be fixed before that volume of releases starts.
@@ -41,9 +41,9 @@ by the maintainer.
 
 | # | Driver (source → stimulus → response measure) | 25010 characteristic | Weight |
 |---|---|---|---|
-| D1 | A user or a bug report quotes one version number → it must identify the version of every installed Foundry plugin → distinct version strings across the 13 manifests plus the marketplace `metadata.version`: exactly 1 | Compatibility | 35 |
+| D1 | A user or a bug report quotes one version number → it must identify the version of every installed Emberdoor plugin → distinct version strings across the 13 manifests plus the marketplace `metadata.version`: exactly 1 | Compatibility | 35 |
 | D2 | The maintainer cuts a release → the bump is mechanical and checkable → 14 version fields set by one checklist and verified by 1 command, 0 per-plugin judgement calls | Maintainability | 25 |
-| D3 | A patch ships → vertical dependency ranges stay valid → edits to the 12 `foundry-core` ranges per patch release: 0 | Compatibility | 20 |
+| D3 | A patch ships → vertical dependency ranges stay valid → edits to the 12 `emberdoor-core` ranges per patch release: 0 | Compatibility | 20 |
 | D4 | A reader looks at a version → it says how far the roadmap has gone → 1 patch per milestone, 1 minor per completed phase | Interaction capability | 10 |
 | D5 | A release is tagged → one tag names the whole repository → tags per release: 1 (`vX.Y.Z`) | Maintainability | 10 |
 | | | **Total** | **100** |
@@ -56,7 +56,7 @@ by the maintainer.
 
 Every `plugins/*/.claude-plugin/plugin.json` and the marketplace `metadata.version` carry the same
 number under one tag. Each milestone or verified improvement is a patch; a minor ships only when all
-of a phase's exit criteria hold, and that minor rewrites every `foundry-core` range in the same
+of a phase's exit criteria hold, and that minor rewrites every `emberdoor-core` range in the same
 commit.
 
 - **Pros:**
@@ -130,7 +130,7 @@ score by one gives A 455, C 250, B 50: the winner does not change. The decision 
 We will version every plugin and the marketplace in lockstep under one tag, with a patch per
 milestone and a minor only when a whole phase's exit criteria hold, because one number must identify
 the full installed set (D1: exactly one distinct version) without a patch ever invalidating a
-vertical's `foundry-core` range (D3: zero range edits per patch).
+vertical's `emberdoor-core` range (D3: zero range edits per patch).
 
 ## Consequences
 
@@ -155,7 +155,7 @@ vertical's `foundry-core` range (D3: zero range edits per patch).
 | Risk | Detection signal | Mitigation | Owner |
 |---|---|---|---|
 | A release bumps some manifests and not others | the fitness function prints more than one version | run it before tagging; add it to `validate-assets` | maintainer |
-| A minor bump forgets to rewrite a `foundry-core` range | the range grep prints more than one line | the §2.4 check is part of every phase gate | maintainer |
+| A minor bump forgets to rewrite an `emberdoor-core` range | the range grep prints more than one line | the §2.4 check is part of every phase gate | maintainer |
 | Users read maturity from the version before the status marker exists (M11) | a plugin is described as stable because of its number | land the §2.5 marker in M11 | maintainer |
 
 ## Fitness function
@@ -175,7 +175,7 @@ if (versions.size !== 1 || !versions.has(market)) {
 
 Wired into: not yet in CI. Until the M02 counts gate in `scripts/validate-assets.mjs` absorbs it, run
 it by hand before every release and at every phase gate. Failure means: set every manifest and the
-marketplace to the release number, and rewrite every `foundry-core` range to the same minor.
+marketplace to the release number, and rewrite every `emberdoor-core` range to the same minor.
 
 ## Implementation notes
 

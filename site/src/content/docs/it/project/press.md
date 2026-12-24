@@ -27,7 +27,7 @@ Per chi scrive, parla o fa un video su Emberdoor. Ogni testo di questa pagina si
 
 ## Scarica il kit
 
-[Scarica il kit](/foundry/press/brand-kit.zip), uno zip di circa 10 MB: loghi, icone dell’app, immagini per i social, pezzi per un video, il carattere e questa scheda.
+[Scarica il kit](/emberdoor/press/brand-kit.zip), uno zip di circa 10 MB: loghi, icone dell’app, immagini per i social, pezzi per un video, il carattere e questa scheda.
 
 | Cartella | Che cosa contiene |
 | --- | --- |
@@ -49,7 +49,7 @@ Ogni numero è letto dal repository quando la pagina viene generata.
 | Ultima versione del framework | 0.3.4, prima della 1.0 | 18 dicembre 2026 | [`CHANGELOG.md`](https://github.com/fedcal/emberdoor/blob/main/CHANGELOG.md) |
 | Licenza | Apache-2.0 | 18 dicembre 2026 | [`LICENSE`](https://github.com/fedcal/emberdoor/blob/main/LICENSE) |
 | Plugin | 14 | 24 dicembre 2026 | [`.claude-plugin/marketplace.json`](https://github.com/fedcal/emberdoor/blob/main/.claude-plugin/marketplace.json) |
-| Controlli su ciò che fa l’agente | 21 | 24 dicembre 2026 | [elenco dei controlli](/foundry/it/reference/gates/) |
+| Controlli su ciò che fa l’agente | 21 | 24 dicembre 2026 | [elenco dei controlli](/it/reference/gates/) |
 | Test automatici | 4424 superati, 0 falliti, su macOS | 24 dicembre 2026 | [`site/scripts/data/test-count.json`](https://github.com/fedcal/emberdoor/blob/main/site/scripts/data/test-count.json) |
 | Funziona con | solo Claude Code | 24 dicembre 2026 | [`README.md`](https://github.com/fedcal/emberdoor/blob/main/README.md) |
 | App desktop | Prima versione. Non c’è ancora un pacchetto da scaricare: è previsto prima per Linux, poi per Mac. Finora è stata provata solo su un Mac. | 24 dicembre 2026 | [`desktop/README.md`](https://github.com/fedcal/emberdoor/blob/main/desktop/README.md) |
@@ -71,12 +71,12 @@ Che cosa **non** fanno:
 
 - l’app non avvia agenti e non rilascia niente; le approvazioni sono una demo con dati inventati;
 - il framework non trasforma il testo del tuo `CLAUDE.md` in regole;
-- i controlli non sono una sandbox e non vedono tutto: [i limiti sono scritti](/foundry/it/start/limits/);
+- i controlli non sono una sandbox e non vedono tutto: [i limiti sono scritti](/it/start/limits/);
 - nessuno ha ancora misurato se migliorano il risultato di un progetto.
 
 ## Chi lo fa
 
-Creato da [federicocalo.dev](https://federicocalo.dev/it/), con l’aiuto dell’IA. Lo mantiene una persona, e [il progetto è aperto a chi vuole contribuire](/foundry/it/project/contributing/).
+Creato da [federicocalo.dev](https://federicocalo.dev/it/), con l’aiuto dell’IA. Lo mantiene una persona, e [il progetto è aperto a chi vuole contribuire](/it/project/contributing/).
 
 - **Contatto per la stampa:** Da completare: lo fornisce il maintainer.
 - **Breve biografia:** Da completare: lo fornisce il maintainer.
@@ -116,7 +116,7 @@ Non è stato misurato, quindi il progetto non lo promette.
 
 ### Ho trovato un problema di sicurezza. Dove scrivo?
 
-Non in pubblico: segui [la pagina sulla sicurezza](/foundry/it/project/security/).
+Non in pubblico: segui [la pagina sulla sicurezza](/it/project/security/).
 
 ## Il logo
 
