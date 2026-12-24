@@ -20,7 +20,9 @@ import { cutsUnknown, sameWork, withCuts } from './shell-cuts.mjs';
 const ASSIGNED = /^\$?([A-Za-z_]\w*)(\+?)=(.*)$/s;
 const NAME = /^\$?([A-Za-z_]\w*)$/;
 const REFERENCE = /\$(?:\{([A-Za-z_]\w*)(?:\[[^\]]*\])?\}|([A-Za-z_]\w*))/g;
-/** A command's output or a list: not one known text. `￾` is the tokenizer's mark for `$(`. */
+/** The tokenizer's mark for `$(`: any text. */
+const SUBST = '￾';
+/** A command's output or a list: not one known text. */
 const NOT_KNOWN = /[`{￾]|\$[({]?$/;
 /** `${X:-v}`: the text the shell can put there. `v` may hold a plain `$Y` or `${Y}`. */
 const DEFAULT = /\$\{(?:\w+|[@*#?$!-])(?:\[[^\][\s]{0,64}\])?:?[-=+]((?:[^{}]|\$\{\w+\})*)\}/g;
@@ -51,13 +53,113 @@ const put = (text, { at, end }, value) => text.slice(0, at) + value + text.slice
  */
 const withDefaultsOf = new WeakMap();
 const withCutsOf = new WeakMap();
+/**
+ * For a map of values, the names whose value the command does not say, each with the texts it can be, what is not
+ * known in them as SUBST; null when it can be any text. ALL is there when any name can.
+ */
+const openOf = new WeakMap();
+const ALL = '*';
+const GIVES_NAMES = new Set(['read', 'mapfile', 'readarray', 'getopts', 'select', 'vared']);
+const RUNS_TEXT = new Set(['eval', 'source', '.']);
 
 /** @returns {Map<string, string[]>} from the segments and `meta` of tokenize(). `from`: the values of the text that holds this one. */
 export function valuesOf(segments, meta, from = new Map()) {
   const values = collect(segments, meta, from);
+  openOf.set(values, openNames(segments, meta));
   withDefaultsOf.set(values, collect(segments, meta, from, { defaults: true }));
   withCutsOf.set(values, collect(segments, meta, from, { defaults: true, cuts: true }));
   return values;
+}
+
+/** The names a text gives a value that it does not say, or more values than are kept. */
+function openNames(segments, meta) {
+  const open = new Map();
+  const counts = new Map();
+  const shapes = new Map();
+  const any = (name) => open.set(name, null);
+  /** `X=a/$(date).md` is known in part: the folder and the end. */
+  const give = (name, value, glued = '') => {
+    if (!counts.has(name)) { counts.set(name, new Set()); shapes.set(name, new Set()); }
+    counts.get(name).add(value);
+    if (value.length > MAX_CHARS || counts.get(name).size > MAX_VALUES || references(value).some((r) => r.name === name)) any(name);
+    else if (NOT_KNOWN.test(value.replace(REFERENCE, ''))) { shapes.get(name).add(value + glued); if (open.get(name) !== null) open.set(name, shapes.get(name)); }
+  };
+  segments.forEach((ws, i) => {
+    step(ws.length);
+    const cut = meta[i].end === '`';
+    ws.forEach((word, k) => {
+      const last = k === ws.length - 1;
+      const m = ASSIGNED.exec(word);
+      if (m) give(m[1], m[3], last ? meta[i].rest : '');
+      if (m && (m[2] || (cut && last))) any(m[1]);
+      for (const g of word.includes('=') ? word.matchAll(GIVEN) : []) any(g[1]);
+      if (word === 'for' && ws[k + 1] !== undefined) {
+        if (ws[k + 2] !== 'in' || cut) any(ws[k + 1]);
+        else for (const v of ws.slice(k + 3)) { give(ws[k + 1], v); if (NOT_KNOWN.test(v.replace(REFERENCE, ''))) any(ws[k + 1]); }
+      }
+      if (GIVES_NAMES.has(word) || (word === 'printf' && ws[k + 1] === '-v')) for (const name of ws.slice(k + 1)) if (NAME.test(name)) any(name.replace('$', ''));
+      if (RUNS_TEXT.has(word) && !last && (k === 0 || word === 'eval')) any(ALL);
+      if (/^(?:declare|local|typeset)$/.test(word) && /^-[A-Za-z]*n/.test(ws[k + 1] ?? '')) any(ALL);
+    });
+    const list = /^([A-Za-z_]\w*)\+?=$/.exec(ws[ws.length - 1]);
+    if (list && meta[i].end === '(') for (const v of segments[i + 1] ?? []) { give(list[1], v); if (NOT_KNOWN.test(v)) any(list[1]); }
+    // PowerShell: `$X = v` is a value, `$X = Get-Content n` is what a command gives.
+    if (NAME.test(ws[0]) && ws[0].startsWith('$') && ws[1] === '=') {
+      give(ws[0].slice(1), ws[2] ?? '');
+      if (ws.length !== 3 || /^[A-Za-z]+-[A-Za-z]+$/.test(ws[2]) || meta[i].end === '(') any(ws[0].slice(1));
+    }
+  });
+  return open;
+}
+
+/**
+ * Every text that `word` can be, with SUBST for a value the command does not say: `a/￾.md` for `$F` after
+ * `F=a/$(date).md`. The word with SUBST for each of its names when there are too many.
+ */
+export function shapesOf(word, values) {
+  if (word.length > MAX_CHARS) return [word];
+  const open = openOf.get(values);
+  const texts = (name) => {
+    const shapes = open?.get(name);
+    if (open?.has(ALL) || shapes === null || (!shapes && !values.has(name))) return [SUBST];
+    return [...(values.get(name) ?? []), ...(shapes ?? [])];
+  };
+  const unknown = [word.replace(REFERENCE, SUBST)];
+  const done = new Set();
+  let left = [word];
+  for (let round = 0; round < MAX_ROUNDS && left.length; round += 1) {
+    const next = new Set();
+    for (const text of left) {
+      step(text.length * MAX_VALUES);
+      const ref = references(text)[0];
+      if (!ref) done.add(text);
+      else for (const value of texts(ref.name)) next.add(put(text, ref, value));
+    }
+    left = [...next];
+    if (left.length + done.size > MAX_FILLED || left.some((t) => t.length > MAX_CHARS)) return unknown;
+  }
+  return left.length ? unknown : [...done];
+}
+
+/** Is every text `word` can be among those filledIn() gives? A caller that needs to rule something out asks this. */
+export function surelyKnown(word, values) {
+  const open = openOf.get(values);
+  const seen = new Set();
+  const known = (text) => {
+    step(text.length);
+    const names = [];
+    const rest = text.replace(/\$(?:\{([A-Za-z_]\w*)([^{}$`]*)\}|([A-Za-z_]\w*))/g, (_, a, cut, b) => { names.push(a ?? b); return /^:?[-=+?]/.test(cut ?? '') ? '$' : ''; });
+    if (/[$`\ufffe]/.test(rest)) return false;
+    return names.every((name) => {
+      if (seen.has(name)) return true;
+      seen.add(name);
+      return !open?.has(ALL) && !open?.has(name) && values.has(name) && values.get(name).every(known);
+    });
+  };
+  if (word.length > MAX_CHARS || !known(word)) return false;
+  if (!word.includes('$')) return true;
+  const all = filledIn(word, values);
+  return all.length > 0 && all.length < MAX_FILLED && all.every((t) => !t.includes('$'));
 }
 
 function collect(segments, meta, from, { defaults = false, cuts = false } = {}) {
@@ -106,6 +208,8 @@ function collect(segments, meta, from, { defaults = false, cuts = false } = {}) 
 const joined = (a, b) => step(MAX_VALUES * (a.size + b.size)) ?? new Map([...new Set([...a.keys(), ...b.keys()])].map((k) => [k, [...new Set([...(a.get(k) ?? []), ...(b.get(k) ?? [])])].slice(-MAX_VALUES)]));
 export function withValues(a, b) {
   const values = sameWork(joined(a, b), a);
+  const [x, y] = [openOf.get(a) ?? NONE, openOf.get(b) ?? NONE];
+  openOf.set(values, new Map([...x, ...y].map(([name]) => [name, x.get(name) === null || y.get(name) === null ? null : new Set([...(x.get(name) ?? []), ...(y.get(name) ?? [])])])));
   for (const more of [withDefaultsOf, withCutsOf]) more.set(values, sameWork(joined(more.get(a) ?? a, more.get(b) ?? b), a));
   return values;
 }

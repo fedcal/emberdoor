@@ -32,14 +32,13 @@
  *  - a target built only from a substitution (`> $OUT`): when the command names the switchboard;
  *  - a target with a variable in it is judged with the values the command gives it (lib/shell-values.mjs),
  *    and as one of the files when the command holds the start of its name and the target can be the rest.
- * Not covered: a name assembled from pieces in an interpreter (`'.fou'+'ndry'`), a script file
- * or Makefile that writes it, an archive or patch extracted at the project root whose members
- * name `.emberdoor/…`, git commands that rewrite tracked files wholesale (checkout of a
- * branch, reset, stash, `git clean` with no path), and any command that deletes or moves a
- * directory CONTAINING `.emberdoor` without naming it (`rm -r` of the project root, `find . -delete`).
- * Linear in the command's length; the glob matcher is a DP over the (short) target name, the
- * tracked cwd is capped at MAX_CWD characters, and at most MAX_REALPATH distinct targets touch the
- * disk (past that, a target counts as protected).
+ * Not covered: a name assembled from pieces in an interpreter (`'.fou'+'ndry'`), a script file or Makefile that
+ * writes it, an archive or patch extracted at the project root whose members name `.emberdoor/…`, git commands that
+ * rewrite tracked files wholesale (checkout of a branch, reset, stash, `git clean` with no path), and any command that
+ * deletes or moves a directory CONTAINING `.emberdoor` without naming it (`rm -r` of the project root; a command that
+ * walks the folders is asked, lib/walked-files.mjs). Linear in the command's length; the glob matcher is a DP over the
+ * (short) target name, the tracked cwd is capped at MAX_CWD characters, and at most MAX_REALPATH distinct targets touch
+ * the disk (past that, a target counts as protected).
  */
 import { deletedByFind } from './find-delete.mjs';
 import { step } from './judge-budget.mjs';
@@ -101,13 +100,16 @@ export const SUBST = '￾';
 /* ------------------------------------------------------------------ tokenizer */
 
 // What a backslash escapes inside a double-quoted bash string.
-const DQ_ESCAPABLE = new Set(['"', '\\', '$', '`', '\n']);
+const DQ_ESCAPABLE = new Set('"\\$`\n');
 
 /**
  * The tokenizer options to judge a command under: one reading when no backslash escape can
  * change where a double-quoted string ends, otherwise both (see `tokenize`).
  */
 export const quoteReadings = (cmd) => (/\\["\\$`\n]/.test(String(cmd)) ? [{ dqEscapes: false }, { dqEscapes: true }] : [{ dqEscapes: false }]);
+
+/** The letters that follow a `$( … )` at once, with SUBST for what is not a plain letter among them. */
+const GLUED = (cmd, at) => /^[^\s;|&()<>$`'"\\]*[$`'"\\]?/.exec(cmd.slice(at, at + 256))[0].replace(/[$`'"\\]$/, SUBST);
 
 /** Decode the body of an ANSI-C `$'…'` string. */
 function decodeAnsiC(body) {
@@ -140,8 +142,9 @@ function decodeAnsiC(body) {
  * text (a sentinel keeps it out of the redirection parser). `$'…'` is decoded, `$''` and `$""`
  * are nothing. A `$(` or backtick inside double quotes is recorded: its command is not parsed.
  * `meta` runs parallel to `segments` (ROADMAP M82): the separator that ended each one (`|` for
- * a pipe), the `(` and `)` met since the segment before it, and whether it opens with a quoted
- * string. writesSwitchboard() does not read it.
+ * a pipe), the `(` and `)` met since the segment before it, whether it opens with a quoted
+ * string, and `rest`, what stands glued behind a `$( … )` that ends it: `.log` in `> $(date).log`.
+ * writesSwitchboard() does not read it.
  *
  * `dqEscapes` reads a backslash inside double quotes as bash does: `\"`, `\\`, `\$`, `` \` `` and
  * a backslash-newline are escapes, so `"\""` is one string holding a quote. Without it the
@@ -155,16 +158,12 @@ export function tokenize(cmd, { dqEscapes = false } = {}) {
   const out = [];
   let ws = [];
   let cur = '';
-  let quote = null;
-  let started = false;
-  let dqSubst = false;
-  const meta = [];
-  let pre = '';
-  let literal = false;
+  let [quote, started, dqSubst, literal, pre] = [null, false, false, false, ''];
+  const [meta, opened] = [[], []]; // `opened`: for each `(`, the segment before it when that is a `$(`
   const endWord = () => { if (started || cur) ws.push(cur); cur = ''; started = false; };
   const endSegment = (sep = '') => {
     endWord();
-    if (ws.length) { out.push(ws); meta.push({ end: sep, pre, literal }); pre = ''; }
+    if (ws.length) { out.push(ws); meta.push({ end: sep, pre, literal, rest: '' }); pre = ''; }
     if (sep === '(' || sep === ')') pre += sep;
     ws = [];
     literal = false;
@@ -196,8 +195,11 @@ export function tokenize(cmd, { dqEscapes = false } = {}) {
     } else if (ch === '\\' && i + 1 < cmd.length) {
       cur += ch + cmd[i + 1]; started = true; i += 1; // kept: spellings() reads it both ways
     } else if (ch === ';' || ch === '\n' || ch === '(' || ch === ')' || ch === '`') {
-      if (ch === '(' && cur.endsWith('$')) cur += SUBST; // `> $(…)/x` keeps a target word
+      const output = ch === '(' && cur.endsWith('$');
+      if (output) cur += SUBST; // `> $(…)/x` keeps a target word
       endSegment(ch);
+      if (ch === '(') opened.push(output ? meta.length - 1 : -1);
+      if (ch === ')') { const at = opened.pop() ?? -1; if (at !== -1) meta[at].rest = GLUED(cmd, i + 1); }
     } else if (ch === '|') {
       if (cmd[i - 1] === '>' || (cmd[i - 1] === '&' && cmd[i - 2] === '>')) cur += ch; // `>|`, `>&|`
       else if (cmd[i + 1] === '|') { endSegment('||'); i += 1; } else endSegment('|');

@@ -52,7 +52,7 @@ import { PWSH_TWINS, normalisePwsh, isPwshMentionOnly } from '../lib/shell-pwsh.
 import { writesSwitchboard } from '../lib/switchboard-write.mjs';
 import { namesWithoutProof } from '../lib/switchboard-reads.mjs';
 import { judgeShellWrites } from '../lib/shell-writes.mjs';
-import { isAlwaysAsked, isSwitchboardFile, secretReason, protectedReason } from '../lib/write-rules.mjs';
+import { ALWAYS_PROTECTED, isAlwaysAsked, isSwitchboardFile, secretReason, protectedReason } from '../lib/write-rules.mjs';
 import { secondFolderReason } from '../lib/state-folder-rules.mjs';
 import { stateName } from '../lib/state-folders.mjs';
 import { commandRulesText } from '../lib/heredoc-data.mjs';
@@ -351,8 +351,10 @@ const dialect = tool === POWERSHELL ? 'powershell' : 'bash';
 const stateRoot = projectRoot(payloadCwd(input));
 const writeVerdicts = [...new Set([full, command])].map((reading) => judgeShellWrites(reading, { policy, stateRoot, cwd: sessionCwd, dialect }));
 const secretWrite = writeVerdicts.map((v) => v.secret).find(Boolean) ?? null;
-/** Of the readings' answers, one on a file that no override covers before the others. */
-const strictest = (list) => list.find((w) => isAlwaysAsked(w?.hit)) ?? list.find(Boolean) ?? null;
+/** The files that no override covers: the tenant file and the settings. */
+const noOverride = (hit) => isAlwaysAsked(hit) || ALWAYS_PROTECTED.includes(hit);
+/** Of the readings' answers, one on such a file before the others. */
+const strictest = (list) => list.find((w) => isAlwaysAsked(w?.hit)) ?? list.find((w) => noOverride(w?.hit)) ?? list.find(Boolean) ?? null;
 const protectedWrite = strictest(writeVerdicts.map((v) => v.protected));
 const heldWrite = strictest(writeVerdicts.map((v) => v.held));
 const uncheckedWrite = writeVerdicts.some((v) => v.unchecked);
@@ -377,22 +379,24 @@ if (second) {
 
 /** Escalate a write to a protected path as guard-write does; returns when there is nothing to ask. */
 function escalateProtectedWrite() {
-  // An override covers all but the files that are always asked, written by name or held.
+  // An override covers all but the files that are always asked, written by name or held. What was not judged whole
+  // is asked all the same: nothing says which file the override would let through.
   const covered = Boolean(policyOverride(policy, 'protected-path'));
-  const left = [protectedWrite, heldWrite].filter((w) => w && (!covered || isAlwaysAsked(w.hit)));
-  const unchecked = uncheckedWrite && !covered;
-  if (!left.length && !unchecked) return;
+  const left = [protectedWrite, heldWrite].filter((w) => w && (!covered || noOverride(w.hit)));
+  if (!left.length && !uncheckedWrite) return;
   const asked = strictest(left);
-  const always = isAlwaysAsked(asked?.hit);
+  const always = noOverride(asked?.hit);
   recordMetric(root, { kind: 'gate_escalated', gate: 'protected-path', tool, ...(asked === protectedWrite && asked && { file: asked.rel }), ...skillFields });
-  const why = asked && asked === protectedWrite
+  const why = asked?.possible
+    ? `This shell command writes to a file whose name cannot be told before it runs, and it can be a protected one: ${protectedReason(asked)}\nWrite the file's name out in the command, or confirm that it is another file.`
+    : asked && asked === protectedWrite
     ? `This shell command writes to a protected path, so it is judged as a Write to that file is.\n${protectedReason(protectedWrite)}`
-    : asked && (always || !unchecked)
+    : asked && (always || !uncheckedWrite)
       ? `This shell command writes to a file whose name cannot be told before it runs, and it holds the name of a protected one: \`${asked.name}\`. Write the file's name out in the command, or confirm that it is another file.`
       : UNCHECKED_WRITE;
   if (!fromSkill) decide('PreToolUse', 'ask', `Emberdoor gate \`protected-path\`: ${why}`);
   decide('PreToolUse', 'deny',
-    `Emberdoor gate \`protected-path\` blocked a shell command that skill \`${skill}\` injected while loading.\n${why}\n${CANNOT_PROMPT}${always ? '' : `\n\n${overrideHint('protected-path')}`}`);
+    `Emberdoor gate \`protected-path\` blocked a shell command that skill \`${skill}\` injected while loading.\n${why}\n${CANNOT_PROMPT}${always || uncheckedWrite ? '' : `\n\n${overrideHint('protected-path')}`}`);
 }
 const finish = () => { escalateProtectedWrite(); noOpinion(); };
 // A rule with no entry in the twin table still runs its Bash test on the normalised text;

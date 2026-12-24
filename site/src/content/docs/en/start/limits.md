@@ -87,7 +87,8 @@ It is not judged when the command string does not say what is written:
 - **A child process.** `npm install`, `make`, a script, an interpreter running a file
   (`node scripts/gen-workflows.js`), a container. No hook sees what they write.
 - **Another program's inline code**, such as `python3 -c`, `node -e`, `awk`, `find -exec`,
-  `xargs` or `eval`.
+  `xargs` or `eval`. For the files of the state folder that are always asked, `find` and `xargs` are
+  read: see the [protected-path gate](/en/reference/gates/protected-path/).
 - **A target or content held in a variable or produced by a command**, such as `> "$OUT"` or
   `echo "$CONTENT" > file`.
 - **Files that are not named**: a recursive copy, an archive, a patch, a rename of a directory.
