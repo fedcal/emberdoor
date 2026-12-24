@@ -11323,7 +11323,7 @@ are questions, and neither is the other. Always write the letter.
 | # | Question | Blocks | The planner's view, if asked |
 |---|---|---|---|
 | Q149 | What is the name of the data-engineering plugin (D86)? Plugin names are never renamed. | M115, §3.3 | No name is offered here; the maintainer's word |
-| Q150 | What is the name of the tax plugin (D99)? Plugin names are never renamed. | M123, §3.3 | No name is offered here; the maintainer's word |
+| Q150 | What is the name of the tax plugin (D99)? Plugin names are never renamed. | M123, §3.3 | **`foundry-tax`**, decided by the coordinating agent on 2026-12-24 at the integration of the department streams. The maintainer can object until the first release that carries it |
 | Q151 | What is the new name of M34's signed authorization for offensive work, now that "engagement" names the firm's work record (D94)? | M34, §4.6, M110 | No name is offered here; decide before either contract is published |
 | Q152 | M135 and M136 are added by revision 2i with no start. Do they start now, as D39 starts everything else, or after the milestones they depend on (M95, M101, M111)? | M135, M136, §5.14.1 | The register reconciliation of M135 now; anything paid, outward or unattended after M95 and M111 |
 | Q153 | D53 names eleven departments in its build order. Where do enterprise platforms (M118), people and change (M120), operations and sustainability (M121), risk (M125), deals (M126), customer experience (M130) and research (M131) sit? | §5.14.1, M118 to M131 | Each with the service line D41 puts it in |
