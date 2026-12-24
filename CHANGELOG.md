@@ -9,6 +9,9 @@ lockstep: one release number, one tag `vX.Y.Z`.
 
 ### Fixed
 
+- `foundry-pmo` (`flow-analyst`, `forecast-delivery`) reports the five software delivery metrics DORA
+  publishes, grouped into throughput and instability, instead of the earlier four keys, and cites the
+  [guide](https://dora.dev/guides/dora-metrics/) (dated 2026-01-05) with its access date (#291).
 - `validate-assets` now parses every workflow as the Workflow tool runs it, as the body of an async
   function, so a workflow with a syntax error fails the check. The `Illegal return statement` that
   `node --check` reports on a shipped workflow is not a defect: a top-level `return` is legal there (#225).
