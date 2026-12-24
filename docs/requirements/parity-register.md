@@ -80,10 +80,10 @@ Home types:
 
 - Requirement rows: **338** (14 from the second comparison of 2026-12-17 (revision 2l), and the 324 of revisions 2e and 2f: 234 from the eight parity and competitor documents and the measurement benchmark, 8 from the performance benchmark, 33 from the graphify analysis and 29 issued by this register for the capabilities that analysis declined and the maintainer accepted (D32), 14 REQ-EXT including REQ-EXT-CFG-001, 3 REQ-DOC and 3 REQ-ORCH).
 - Clusters after deduplication: **74**.
-- By home type: new milestone **251** (added since revision 2e), existing milestone extended **74**, declined (§9) **13**.
+- By home type: new milestone **252** (added since revision 2e), existing milestone extended **74**, declined (§9) **12**. Revision 2o moved REQ-ECCS-029 from §9 to M148.
 - By priority: P0 59, P1 148, P2 131 (source priorities kept verbatim; "planner-assigned" marks the ones the roadmap revisions set).
 - By id family: REQ-SP 31, REQ-ECCA 17, REQ-ECCS 25, REQ-ECCP 36, REQ-ECCX 32, REQ-K410E 27, REQ-K410B 33, REQ-MKT 15, REQ-BENCH-E 18, REQ-GRAPH 62, REQ-EXT 13, REQ-DOC 3, REQ-ORCH 3, REQ-BENCH-P 8, REQ-EXT-CFG 1, REQ-CMP 14.
-- By home: M109 29, M93 28, M103 20, M108 19, M96 19, M101 17, M100 16, M107 14, §9 13, M97 13, M94 12, M95 11, M25 10, M84 10, M102 9, M66 9, M105 8, M98 8, M88 7, M104 6, M89 6, M106 5, M92 5, M140 4, M24 4, M32 4, M90 3, M91 3, M99 3, M115 2, M136 2, M27 2, M28 2, M31 2, M83 2, M85 2, E1 1, E2 1, M112 1, M26 1, M29 1, M33 1, M39 1, M60 1, M71 1.
+- By home: M109 29, M93 28, M103 20, M108 19, M96 19, M101 17, M100 16, M107 14, M97 13, §9 12, M94 12, M95 11, M25 10, M84 10, M102 9, M66 9, M105 8, M98 8, M88 7, M104 6, M89 6, M106 5, M92 5, M140 4, M24 4, M32 4, M90 3, M91 3, M99 3, M115 2, M136 2, M27 2, M28 2, M31 2, M83 2, M85 2, E1 1, E2 1, M112 1, M148 1, M26 1, M29 1, M33 1, M39 1, M60 1, M71 1.
 
 ## 2. Clusters
 
@@ -142,7 +142,7 @@ A cluster groups requirements that state the same need, or interlocking parts of
 | CL-49 | Regulatory clocks beyond M39 | M39 | 1 | K410B-025 | — |
 | CL-50 | Catalogue rows for unlisted sector schemes | M71 | 1 | K410B-028 | — |
 | CL-51 | Unattended runs: governed scheduling, stop path and heartbeat | M136 | 2 | K410B-029, ECCX-020 | ECCX-020 is the supervision half of K410B-029 |
-| CL-52 | Engineering and research breadth deferred: epic coordination, regulated-domain reviewers, code-level impact ledger, post-deploy checks, cited research and literature review, visual UI review, feature flags, chaos, tech debt, data pipelines | §9 | 11 | ECCA-013, ECCA-014, ECCS-012, ECCS-017, ECCS-020, ECCS-029, K410E-020, K410E-021, K410E-023, K410E-024, K410B-031 | — |
+| CL-52 | Engineering and research breadth deferred: epic coordination, regulated-domain reviewers, code-level impact ledger, post-deploy checks, cited research and literature review, visual UI review, feature flags, chaos, tech debt, data pipelines | §9 (ECCS-029: M148) | 11 | ECCA-013, ECCA-014, ECCS-012, ECCS-017, ECCS-020, ECCS-029, K410E-020, K410E-021, K410E-023, K410E-024, K410B-031 | — |
 | CL-53 | Runtime cost, measured and gated: hook timing, a bench command, a latency budget on three OSes, regression history, MCP latency, cold start | M100 | 7 | ECCP-005, BENCH-P-001, BENCH-P-002, BENCH-P-003, BENCH-P-004, BENCH-P-007, BENCH-P-008 | ECCP-005 = BENCH-P-003 (one hook latency budget on three operating systems); the performance benchmark proposed these as "M92 · Runtime cost, measured and gated" — M92 is the independence milestone in revision 2e, so they land in M100 |
 | CL-54 | Memory that stays fast as it grows (recall and writes not linear in fact count) | M102 | 1 | BENCH-P-005 | BENCH-P-005 fixes defects D1-D3 of the performance benchmark |
 | CL-55 | Configuration for teams: defaults, global, team (tracked) and local (untracked) layers, team locks, visible loosening | M95 | 1 | EXT-CFG-001 | keeps fact-0026 ("strictest wins") through team locks and fact-0025 (the CLI never widens permissions automatically); it changes fact-0026's scope, so it needs an ADR |
@@ -243,7 +243,7 @@ Source paths are under `docs/research/` unless stated. "§9" homes carry the all
 | REQ-ECCS-022 | Voice profile as data, plus outbound-copy lint | parity/ecc-skills.md | P2 | CL-46 | M25 |
 | REQ-ECCS-023 | Approval ledger for agent-drafted outbound messages | parity/ecc-skills.md | P2 | CL-46 | M25 |
 | REQ-ECCS-024 | Evidence-based failure report for an agent run | parity/ecc-skills.md | P2 | CL-21 | M100 |
-| REQ-ECCS-029 | Visual UI review with screenshot evidence | parity/ecc-skills.md | P2 | CL-52 | §9: insufficient evidence of value; revisit when a Phase 4 web stack milestone opens and a user asks for screenshot evidence |
+| REQ-ECCS-029 | Visual UI review with screenshot evidence | parity/ecc-skills.md | P2 | CL-52 | M148 (D130, revision 2o; §9 until then) |
 | REQ-ECCS-025 | Published limits for every declined domain | parity/ecc-skills.md | P0 | CL-34 | M89 |
 | REQ-ECCP-001 | Every hook and gate is listed from one registry with its effective state | parity/ecc-platform.md | P1 | CL-13 | M95 |
 | REQ-ECCP-002 | Users add their own mechanical rules as data, enforced by the kernel | parity/ecc-platform.md | P1 | CL-18 | M98 |

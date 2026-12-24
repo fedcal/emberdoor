@@ -4,16 +4,16 @@
   "preRelease": true,
   "roadmap": {
     "ticked": 92,
-    "total": 863,
-    "revised": "2026-12-17"
+    "total": 1007,
+    "revised": "2026-12-24"
   },
   "tests": {
-    "passed": 3007,
+    "passed": 3073,
     "failed": 0,
     "date": "2026-12-24",
     "platform": "macOS",
     "node": "v26.13.1",
-    "seconds": 88
+    "seconds": 117
   },
   "gates": 20,
   "pluginCount": 13,
