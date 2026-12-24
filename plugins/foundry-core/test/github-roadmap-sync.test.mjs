@@ -351,7 +351,7 @@ describe('R1 trusted authors', () => {
   const trusted = ['fedcal', 'github-actions'];
   const mk = (issues) => ({ ...normaliseExisting({ milestones: [], labels: [], issues }), trusted });
   const own = (n, title, extra = {}) => ({ number: n, title, state: 'OPEN', body: '', labels: [{ name: 'roadmap' }], author: { login: 'fedcal' }, ...extra });
-  const out = (n, title, extra = {}) => ({ number: n, title, state: 'OPEN', body: '', labels: [], author: { login: 'mallory' }, ...extra });
+  const out = (n, title, extra = {}) => ({ number: n, title, state: 'OPEN', body: '', labels: [{ name: 'roadmap' }], author: { login: 'mallory' }, ...extra });
 
   test('author names are normalised: app/github-actions, github-actions[bot] and case', () => {
     assert.equal(isTrustedAuthor('app/github-actions', ['github-actions']), true);

@@ -83,7 +83,8 @@ Order: milestones (create, retitle), labels (`--force`), issues (create, edit, c
 rows, then milestones that must close. Calls are sequential with a 400 ms pause (`--delay`), and a
 rate-limit error is retried with backoff. A failed step is printed and the run continues; it exits 1
 and lists the failures. **Re-running resumes**: the plan is recomputed from GitHub each time and
-issues are matched by the id at the start of the title, so nothing is duplicated.
+the sync's own issues are matched by the id at the start of the title (see "Which issues are the
+sync's own"), so nothing is duplicated.
 
 ### 3. Verify, twice
 
