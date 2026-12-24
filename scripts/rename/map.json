@@ -17,6 +17,7 @@
   ],
   "compatPaths": [
     "/names\\.mjs$",
+    "^desktop/src/core/identity\\.mjs$",
     "^site/src/content/docs/(?:en|it)/start/upgrade\\.md$"
   ],
   "publishedSchemas": [
@@ -82,8 +83,7 @@
   ],
   "creates": [
     { "path": "site/src/content/docs/en/start/upgrade.md", "beside": "site/src/content/docs/en/start/index.md", "from": "pages/upgrade.en.md", "why": "the one page that says the earlier name, for people who already use it" },
-    { "path": "site/src/content/docs/it/start/upgrade.md", "beside": "site/src/content/docs/it/start/index.md", "from": "pages/upgrade.it.md", "why": "same" },
-    { "path": "site/public/CNAME", "beside": "site/astro.config.mjs", "text": "$to.federicocalo.dev\n", "why": "the site's own domain; its DNS record must resolve before this is published" }
+    { "path": "site/src/content/docs/it/start/upgrade.md", "beside": "site/src/content/docs/it/start/index.md", "from": "pages/upgrade.it.md", "why": "same" }
   ],
   "edits": [
     {
@@ -153,7 +153,7 @@
       "why": "Same.",
       "path": "^site/astro\\.config\\.mjs$",
       "from": "// Published to GitHub Pages as a project site. To move to a custom domain,\n// put the hostname in site/public/CNAME and set `site` to it with base '/'.",
-      "to": "// Published to GitHub Pages on its own domain: site/public/CNAME holds the hostname, `site`\n// repeats it and the base path is '/'."
+      "to": "// Published to GitHub Pages on its own domain, which is set in the repository's Pages settings: `site`\n// repeats it and the base path is '/'. A CNAME file would be ignored, because a workflow publishes."
     },
     {
       "id": "site-root-page",
@@ -167,7 +167,7 @@
       "why": "The section told how to move to a custom domain; the move is made.",
       "path": "^site/README\\.md$",
       "from": "## Moving to a custom domain\n\nThe site is published at `https://$to.federicocalo.dev` as a project site. To serve it from a\nsubdomain instead:\n\n1. Add a DNS `CNAME` record pointing your subdomain (for example `docs.federicocalo.dev`) at\n   `fedcal.github.io`.\n2. Create `site/public/CNAME` containing only that hostname.\n3. In `astro.config.mjs`, set `site` to `https://<your-subdomain>` and change `base` to `'/'`.\n4. Update the internal links, which currently include the `` base — a repository-wide\n   search for `/$to/` finds them.\n5. Push. GitHub Pages picks up the `CNAME` file from the built artifact and issues a certificate,\n   which can take up to an hour on first setup.\n\nDo not add `public/CNAME` before the DNS record resolves: Pages will serve the site on a hostname\nthat does not exist yet, and the default `github.io` URL stops working in the meantime.",
-      "to": "## The domain\n\nThe site is published at `https://$to.federicocalo.dev`. Three things must agree: the DNS `CNAME`\nrecord of that host, which points at `fedcal.github.io`; `site/public/CNAME`, which holds only the\nhostname; and `site` in `astro.config.mjs`, with `base` at `'/'`.\n\nTo change the host, add the DNS record first and wait until it resolves: Pages answers on the new host\nas soon as `public/CNAME` is published. GitHub then issues a certificate, which can take up to an hour."
+      "to": "## The domain\n\nThe site is published at `https://$to.federicocalo.dev`. Three things must agree: the custom\ndomain in the repository's Pages settings; the DNS `CNAME` record of that host, which points at\n`fedcal.github.io`; and `site` in `astro.config.mjs`, with `base` at `'/'`. There is no `CNAME` file:\na workflow publishes the site, and GitHub ignores the file then.\n\nTo change the host, set the domain in the settings **before** the DNS record: a record that points at\nGitHub with no repository claiming it lets somebody else publish there. DNS and the certificate can\ntake up to 24 hours each. The runbook `rename-the-product` has the steps and the way back."
     },
     {
       "id": "site-readme-links",

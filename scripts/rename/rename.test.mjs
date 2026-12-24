@@ -145,12 +145,18 @@ test('refuses while a file that protects the old folder still spells one name', 
   apply(dir, plan(dir, map));
 });
 
-test('writes the domain file of the site once', (t) => {
-  const dir = repo({ 'site/astro.config.mjs': 'x\n' });
+test('writes the upgrade page once, in both languages, and no domain file', (t) => {
+  const dir = repo({ 'site/astro.config.mjs': 'x\n', 'site/src/content/docs/en/start/index.md': 'x\n', 'site/src/content/docs/it/start/index.md': 'x\n' });
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   apply(dir, plan(dir, map));
-  assert.equal(fs.readFileSync(path.join(dir, 'site/public/CNAME'), 'utf8'), 'emberdoor.federicocalo.dev\n');
+  for (const l of ['en', 'it']) assert.match(fs.readFileSync(path.join(dir, `site/src/content/docs/${l}/start/upgrade.md`), 'utf8'), /marketplace update foundry/);
+  assert.equal(fs.existsSync(path.join(dir, 'site/public/CNAME')), false, 'a workflow publishes the site: GitHub ignores the file');
   assert.deepEqual(plan(dir, map).files, []);
+});
+
+test('leaves the file where the desktop application keeps both names', () => {
+  const both = "export const PRODUCT = { plugin: 'emberdoor-core' };\nexport const FORMER = { plugin: 'foundry-core', folder: '.foundry' };\n";
+  assert.equal(text(both, 'desktop/src/core/identity.mjs'), both);
 });
 
 test('refuses the whole move when both names exist', (t) => {

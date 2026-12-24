@@ -147,7 +147,7 @@ and an existing project goes on working in the folder, with the rules and with t
 | A deny or ask rule on an old MCP tool stops applying in Claude Code (measured) | session-start line that counts old rules | our hook applies old rules to the new names; `migrate` adds equal ones | maintainer |
 | A copied allow goes past a deny that has no equivalent | the preview says which copy is held back and why | the copy is held back; only a person applies it | maintainer |
 | A local install holds the path of a hook that moved (measured) | hook error at every call; `doctor` | stubs at the old paths | maintainer |
-| The site address is published before its DNS record resolves | the page does not open | the `CNAME` file goes in after the record resolves | maintainer |
+| The DNS record points at GitHub before the repository claims the domain, and somebody else publishes there | the address shows a page that is not ours | domain verified in the account, then set in the Pages settings, and only then the DNS record | maintainer |
 | Somebody creates a repository with the old name and GitHub's redirects end | `git ls-remote` on the old address fails | never reuse the name | maintainer |
 
 ## Fitness function
