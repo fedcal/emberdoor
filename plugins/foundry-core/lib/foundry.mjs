@@ -10,8 +10,8 @@ import fs from 'node:fs';
 import { validateTokenBudgets } from './token-budgets.mjs';
 import path from 'node:path';
 import { validConnectors } from './outward-tools.mjs';
-import { STATE_DIRS, envValue } from './names.mjs';
-import { hasState, stateBase, stateFiles } from './state-folders.mjs';
+import { envValue } from './names.mjs';
+import { NEW_STATE_DIR, hasState, stateBase, stateFiles } from './state-folders.mjs';
 import { strictest } from './strictest.mjs';
 import { fileURLToPath } from 'node:url';
 import crypto from 'node:crypto';
@@ -171,8 +171,9 @@ function isPlainObject(v) {
  */
 export const DEFAULT_PROTECTED_PATHS = Object.freeze([
   '.github/workflows/**', '**/*.lock', 'package-lock.json', 'db/migrations/**',
-  // Foundry's own switchboard: an edit here can turn every gate off (always protected, see guard-write).
-  ...STATE_DIRS.flatMap((dir) => ['config', 'overrides', 'approvals'].map((file) => `**/${dir}/${file}.json`)),
+  // Foundry's own switchboard: an edit here can turn every gate off. Listed for the reader of a new
+  // config; the protection, under every name, is ALWAYS_PROTECTED in write-rules.mjs.
+  ...['config', 'overrides', 'approvals'].map((file) => `**/${NEW_STATE_DIR}/${file}.json`),
   // lint
   '**/.eslintrc', '**/.eslintrc.*', '**/eslint.config.*', '**/.stylelintrc', '**/.stylelintrc.*',
   '**/stylelint.config.*', '**/ruff.toml', '**/.ruff.toml', '**/.flake8', '**/.pylintrc',

@@ -33,6 +33,10 @@ export const FOLD_CASE = process.platform === 'darwin' || process.platform === '
 const STATE_DIR = STATE_DIRS.map((dir) => dir.replace('.', '\\.')).join('|');
 export const SWITCHBOARD = new RegExp(`(^|[\\\\/])(?:${STATE_DIR})[\\\\/]+(?:config|overrides|approvals)\\.json$`, 'i');
 
+/** The same files as globs, one per name and file: protected by the code, whatever a config lists. */
+export const ALWAYS_PROTECTED = Object.freeze(
+  STATE_DIRS.flatMap((dir) => ['config', 'overrides', 'approvals'].map((file) => `**/${dir}/${file}.json`)));
+
 const EXAMPLE_FILE = /\.(example|sample|template)$/;
 const MAX_SYMLINK_HOPS = 40;
 
@@ -158,9 +162,12 @@ const article = (label) => (/^[aeiou]/i.test(label) ? 'an' : 'a');
 export const secretReason = (detector, subject = 'this write') =>
   `Foundry blocked ${subject}: it contains what looks like ${article(detector.label)} ${detector.label}.\n${SECRET_ADVICE}`;
 
-/** The first protected glob one of `names` matches, or null. */
+/**
+ * The first protected glob one of `names` matches, or null. ALWAYS_PROTECTED comes first and does
+ * not depend on `globs`, which a project may shorten, mistype or leave out.
+ */
 export const protectedGlob = (globs, names) =>
-  (Array.isArray(globs) ? globs : []).find((g) => names.some((n) => globMatch(g, n, FOLD_CASE))) ?? null;
+  [...ALWAYS_PROTECTED, ...(Array.isArray(globs) ? globs : [])].find((g) => names.some((n) => globMatch(g, n, FOLD_CASE))) ?? null;
 
 /** The reason for a protected-path escalation: the path, where it really lands, and the pattern. */
 export function protectedReason({ rel, realRel, hit }) {

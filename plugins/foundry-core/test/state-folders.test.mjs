@@ -23,7 +23,8 @@ import {
   KERNEL_CONFIG_KEYS, DEFAULT_PROTECTED_PATHS, activeOverride, config, configIssues, configState, gatePolicy, paths,
   policyOverride, projectRoot,
 } from '../lib/foundry.mjs';
-import { SWITCHBOARD } from '../lib/write-rules.mjs';
+import { SWITCHBOARD, protectedGlob } from '../lib/write-rules.mjs';
+import { judgeShellWrites } from '../lib/shell-writes.mjs';
 import { highestFactNumber } from '../lib/worktrees.mjs';
 
 const PLUGINS = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -231,12 +232,19 @@ describe('finding the folder', () => {
 describe('every folder is protected, whether it exists or not', () => {
   const FILES = ['config.json', 'overrides.json', 'approvals.json'];
 
-  test('by the configuration rule and by the default protected paths', () => {
+  const LINES = STATE_DIRS.flatMap((name) => FILES.map((f) => `**/${name}/${f}`));
+  // What a project may list: nothing, the wrong type, no key, only other paths, one name, every name.
+  const LISTS = { empty: [], 'wrong type': 'x', absent: undefined, others: ['docs/**'], ...Object.fromEntries(STATE_DIRS.map((n, i) => [`only name ${i}`, LINES.filter((l) => l.includes(`/${n}/`))])) };
+
+  test('by the configuration rule and by the code, whatever a list says', () => {
     for (const name of STATE_DIRS) {
       for (const f of FILES) {
         assert.match(`${name}/${f}`, SWITCHBOARD);
         assert.match(`sub\\${name}\\${f}`, SWITCHBOARD);
-        assert.ok(DEFAULT_PROTECTED_PATHS.includes(`**/${name}/${f}`), `${name}/${f}`);
+        for (const [what, list] of Object.entries(LISTS)) {
+          assert.equal(protectedGlob(list, [`${name}/${f}`]), `**/${name}/${f}`, `${what}: ${name}/${f}`);
+          assert.equal(protectedGlob(list, [`sub/${name}/${f}`]), `**/${name}/${f}`, `${what}: sub/${name}/${f}`);
+        }
       }
       assert.doesNotMatch(`${name}x/config.json`, SWITCHBOARD);
       assert.doesNotMatch(`x${name}/config.json`, SWITCHBOARD);
@@ -259,13 +267,60 @@ describe('every folder is protected, whether it exists or not', () => {
     }
   });
 
-  test('init ignores the session-local files of every folder', () => {
+  test('a config without the lines protects as much as one with all of them, for every tool', () => {
+    const answers = (root, dir, f) => {
+      const file = path.join(root, dir, f);
+      const ask = (script, tool_name, tool_input) => {
+        const out = hook(CORE, script, root, { hook_event_name: 'PreToolUse', tool_name, tool_input });
+        return [out.status, /"permissionDecision":\s*"(\w+)"/.exec(out.stdout)?.[1] ?? null];
+      };
+      const { protected: hit } = judgeShellWrites(`echo '{}' > ${dir}/${f}`, { policy: gatePolicy(root), stateRoot: root, cwd: root });
+      return {
+        Write: ask('guard-write.mjs', 'Write', { file_path: file, content: '{}' }),
+        Edit: ask('guard-write.mjs', 'Edit', { file_path: file, old_string: 'a', new_string: 'b' }),
+        redirect: ask('guard-bash.mjs', 'Bash', { command: `echo '{}' > ${dir}/${f}` }),
+        copy: ask('guard-bash.mjs', 'Bash', { command: `cp other.json ${file}` }),
+        shell: hit?.hit ?? null,
+      };
+    };
+    const set = (root, dir, list) => write(path.join(root, dir), { enforcement: 'gate', protectedPaths: list });
+    for (const folders of [[STATE_DIRS[0]], [STATE_DIRS[1]], STATE_DIRS]) {
+      const root = project();
+      const table = () => STATE_DIRS.map((dir) => FILES.map((f) => answers(root, dir, f)));
+      for (const dir of folders) set(root, dir, LINES);
+      const all = table();
+      for (const row of all.flat()) for (const [status, decision] of [row.Write, row.Edit, row.redirect, row.copy]) assert.ok(status === 2 || decision === 'ask', JSON.stringify(row));
+      for (const [what, list] of Object.entries(LISTS)) {
+        for (const dir of folders) set(root, dir, list);
+        assert.deepEqual(table(), all, `${folders}: ${what}`);
+      }
+    }
+  });
+
+  test('init writes the name of one folder only, in every file of a new project', () => {
     const root = project();
     const out = cli(root, ['init']);
     assert.equal(out.status, 0, out.stderr);
-    const ignored = fs.readFileSync(path.join(root, '.gitignore'), 'utf8').split('\n');
-    for (const name of STATE_DIRS) {
-      for (const f of ['scratch/', 'metrics/', 'blackboard/', 'install-state.json']) assert.ok(ignored.includes(`${name}/${f}`), `${name}/${f}`);
+    const others = STATE_DIRS.filter((n) => n !== NEW_STATE_DIR);
+    assert.deepEqual(DEFAULT_PROTECTED_PATHS.filter((g) => others.some((n) => g.includes(n))), []);
+    for (const rel of fs.readdirSync(root, { recursive: true, withFileTypes: true }).filter((e) => e.isFile()).map((e) => path.join(e.parentPath ?? e.path, e.name))) {
+      const text = `${path.relative(root, rel)}\n${fs.readFileSync(rel, 'utf8')}`;
+      for (const n of others) assert.ok(!text.includes(n), `${rel} names ${n}`);
+    }
+  });
+
+  test('init ignores the session-local files of the folders a project has, and keeps its lines', () => {
+    const LOCAL = ['scratch/', 'metrics/', 'blackboard/', 'install-state.json'];
+    const ignored = (root) => fs.readFileSync(path.join(root, '.gitignore'), 'utf8').split('\n');
+    for (const folders of [[], [STATE_DIRS[0]], [STATE_DIRS[1]], STATE_DIRS]) {
+      const root = project(Object.fromEntries(folders.map((n) => [n, 'mixed'])));
+      const mine = STATE_DIRS.map((n) => `${n}/scratch/`);
+      if (folders.length === 1) fs.writeFileSync(path.join(root, '.gitignore'), `${mine.join('\n')}\n`);
+      const out = cli(root, ['init']);
+      assert.equal(out.status, 0, out.stderr);
+      const lines = ignored(root);
+      for (const n of folders.length ? folders : [NEW_STATE_DIR]) for (const f of LOCAL) assert.ok(lines.includes(`${n}/${f}`), `${folders}: ${n}/${f}`);
+      if (folders.length === 1) for (const l of mine) assert.ok(lines.includes(l), `the project's own line ${l} stays`);
     }
   });
 });

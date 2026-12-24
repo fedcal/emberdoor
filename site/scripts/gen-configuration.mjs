@@ -16,7 +16,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { CORE, code, fence, run, table } from './lib/b3.mjs';
 import { readConfig, DEFAULT_PROTECTED_PATHS, KERNEL_CONFIG_KEYS } from '../../plugins/foundry-core/lib/foundry.mjs';
-import { MARKETPLACE_ID, STATE_DIRS } from '../../plugins/foundry-core/lib/names.mjs';
+import { STATE_DIRS } from '../../plugins/foundry-core/lib/names.mjs';
+import { ALWAYS_PROTECTED } from '../../plugins/foundry-core/lib/write-rules.mjs';
 import { loadPluginConfigKeys } from '../../plugins/foundry-core/lib/plugin-config.mjs';
 
 const read = (rel) => fs.readFileSync(path.join(CORE, rel), 'utf8');
@@ -205,15 +206,12 @@ function pluginKeysBlock(lang) {
     : ['Key', 'Type', 'Declared by', 'Read by', 'Message for a wrong type (probe value: `null`)'], rows);
 }
 
-/** The globs of the present folder name; those of every other name follow in one sentence. */
+/** The default list; that the state folder's files need no line in it is said only while it is true. */
 function protectedBlock(lang) {
-  const others = STATE_DIRS.filter((dir) => dir !== `.${MARKETPLACE_ID}`);
-  const shown = DEFAULT_PROTECTED_PATHS.filter((glob) => !others.some((dir) => glob.includes(`/${dir}/`)));
-  if (shown.length === DEFAULT_PROTECTED_PATHS.length) throw new Error('gen-configuration: the state folders under other names are no longer protected');
-  const n = DEFAULT_PROTECTED_PATHS.length - shown.length;
-  return `${fence(shown.join('\n'))}\n\n${lang === 'it'
-    ? `Altri ${n} glob proteggono gli stessi file in una cartella di stato che porta un altro nome del plugin.`
-    : `Another ${n} globs protect the same files in a state folder that carries another name of the plugin.`}`;
+  if (ALWAYS_PROTECTED.length !== STATE_DIRS.length * 3) throw new Error('gen-configuration: the state folder is no longer protected under every name');
+  return `${fence(DEFAULT_PROTECTED_PATHS.join('\n'))}\n\n${lang === 'it'
+    ? 'I tre file della cartella di stato sono protetti anche se il tuo elenco non li contiene, con ogni nome che la cartella ha avuto.'
+    : 'The three files of the state folder are protected even when your list leaves them out, under every name the folder has had.'}`;
 }
 
 /** `foundry init` writes this file; capture it by reading the literal from bin/foundry.mjs behaviour. */

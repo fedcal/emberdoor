@@ -33,7 +33,8 @@ import { listCandidates } from '../lib/corrections.mjs';
 import { ingestUsageFile, readEvents, summarizeUsage } from '../lib/usage.mjs';
 import { enabledPluginNames as enabledPluginsIn, pluginFolders } from '../lib/plugins.mjs';
 import { migrateCommand } from '../lib/migrate.mjs';
-import { STATE_DIRS, profileConfig } from '../lib/names.mjs';
+import { profileConfig } from '../lib/names.mjs';
+import { stateBases } from '../lib/state-folders.mjs';
 import { packsCommand } from '../lib/packs-cli.mjs';
 import { eolCommand } from '../lib/eol-cli.mjs';
 import { gatesCommand } from '../lib/gates-report.mjs';
@@ -134,8 +135,8 @@ function init() {
   // Wave artefacts hold intermediate output — code excerpts, security findings —
   // and were committed by default. The install record is machine-local, and a committed one is
   // an input someone else wrote that `foundry uninstall` and `repair` would act on.
-  // For the state folder under every name: a second one must not end up in git either.
-  const entries = STATE_DIRS.flatMap((dir) => ['scratch/', 'metrics/', 'blackboard/', 'install-state.json'].map((f) => `${dir}/${f}`));
+  // One block per state folder the project has: the one just made, and a second one if it is there.
+  const entries = stateBases(ROOT).flatMap((base) => ['scratch/', 'metrics/', 'blackboard/', 'install-state.json'].map((f) => `${path.basename(base)}/${f}`));
   const current = fs.existsSync(gitignore) ? fs.readFileSync(gitignore, 'utf8') : '';
   const missing = entries.filter((e) => !current.includes(e));
   if (missing.length) {
