@@ -24,6 +24,11 @@ node node_modules/electron/install.js   # downloads Electron and checks it
 npm start
 ```
 
+These steps were tried from a fresh clone on macOS arm64 only. They have not been tried on Windows or
+on Linux. On a Linux that restricts user namespaces (Ubuntu 24.04), Electron's sandbox helper needs
+`sudo chown root:root node_modules/electron/dist/chrome-sandbox` and `sudo chmod 4755` on the same
+file; never start the app with `--no-sandbox`.
+
 ## Test and build
 
 ```bash

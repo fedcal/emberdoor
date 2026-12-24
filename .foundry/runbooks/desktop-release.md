@@ -50,6 +50,8 @@ certificate, key or password.
    Put **both** public lines in `keys` of `desktop/src/data/update.json` (pull request). Put
    `primary.pem` in the environment secret `DESKTOP_UPDATE_SIGNING_KEY`. Move `backup.pem` to an
    encrypted removable disk and delete both files from the computer. The backup key is never put online.
+   With no key pinned a release still goes out, without an update manifest: its notes say that this
+   version does not tell about newer ones, and the copies already installed never will.
 4. **Secrets of the environment** `desktop-release` (names only; never write a value anywhere else):
    `DESKTOP_UPDATE_SIGNING_KEY`, and for macOS `MACOS_CERTIFICATE_P12_BASE64`,
    `MACOS_CERTIFICATE_PASSWORD`, `APPLE_API_KEY_P8_BASE64`, `APPLE_API_KEY_ID`, `APPLE_API_ISSUER_ID`.
@@ -59,6 +61,20 @@ certificate, key or password.
    `MSIX_PUBLISHER_NAME` (copied from Partner Center).
 6. **Privacy and security pages** for the app, linked from the download page.
 
+## Apple and Windows facts that decide the steps
+
+- A Developer ID certificate from Apple's current authority lasts one year. Choose the G2 Sub-CA; renew
+  before it expires and try the new one first (up to five can exist).
+  <https://developer.apple.com/help/account/certificates/create-developer-id-certificates/>
+- Notarisation needs a **Team** key of the App Store Connect API: individual keys cannot use `notarytool`.
+  <https://developer.apple.com/documentation/appstoreconnectapi/creating-api-keys-for-app-store-connect-api>
+- The app asks for one entitlement, `com.apple.security.cs.allow-jit`
+  (`desktop/scripts/release/sign-mac.mjs`). Tried with an ad-hoc signature and the hardened runtime on
+  macOS arm64, with library validation off only for that trial. Never tried with a real certificate.
+- The Store number cannot start with 0 and has no pre-releases: `msix.mjs` turns `X.Y.Z-beta.N` into
+  `(X+1).Y.(Z*100+N).0` and `X.Y.Z` into `(X+1).Y.(Z*100+99).0`.
+- The Store package needs three logos in `desktop/store-assets/`, which do not exist yet.
+
 ## Preconditions of each release
 
 - `main` is green (`Validate`, `Desktop app`).
@@ -67,7 +83,7 @@ certificate, key or password.
 - `LAST_TOO_OLD` in `desktop/src/core/foundry-version.mjs` still says which plugin versions are too old.
 - `node desktop/scripts/rehearse-update.mjs` exits 0. Exit 2 means nothing was measured: do not go on.
 - The real integration guides and contributors file are on `main` (`npm run package -- --distribute`
-  refuses the examples).
+  refuses the examples). A dry run does not need them.
 
 ## Steps
 
@@ -187,3 +203,4 @@ the channel and the new share, approve, download the artefact `manifest-<channel
 ## Changelog
 
 - 2026-12-24 - Written with the workflow and the updater. Nothing executed against GitHub or a vendor.
+- 2026-12-24 - Added the signing facts, the keyless release and the version of the Store package.
