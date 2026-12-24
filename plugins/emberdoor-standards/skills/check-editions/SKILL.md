@@ -21,17 +21,21 @@ license: Apache-2.0
 node ${CLAUDE_PLUGIN_ROOT}/scripts/find-old-editions.mjs --root . docs
 ```
 
-Give the folders the person asked about, or none for the whole project. Only files git knows are read.
+Give the folders the person asked about, or none for the whole project. A folder you name is read whole. For
+the whole project, what git ignores is left out, and the output names it.
 
 | Result | Do this |
 |---|---|
-| 0 | Say which folders were searched, and that nothing there cites a withdrawn edition the list holds. |
+| 0 | Say which folders were searched, that nothing there cites a withdrawn edition the list holds, and what was left out. Show the lines "named as old" too: the next sentence can say that it is still used. |
 | 1 | List each file and line with the newer edition. Then go to step 2. |
-| 2 | Say what is missing. If entries are past their day, do step 3 first. A 2 is never a pass. |
+| 2 | Name every file that was not read and why, next to what was found. If entries are past their day, do step 3 first. A 2 is never a pass. |
 
 The output has two more groups, and neither is a finding. "Newer edition exists" means that the publisher has
 not withdrawn the older one, so it may still be the right one: a law or a contract can name it. "Named as
-old" means that the line itself says so.
+old" means that the sentence says so right beside the citation: "withdrawn", "replaced by", "from ... to ...".
+A sentence with a "not", a "but" or a "still" is a finding, so look at the line before you call it wrong.
+
+Only plain text is read. Word, PDF and image files give a 2: ask for a text copy, or have a person search them.
 
 ## 2. Propose, do not swap
 
@@ -65,3 +69,4 @@ The shipped list changes with the plugin. To keep your own, save a copy as
 
 - It does not say that a standard applies, that somebody meets one, or that somebody is certified.
 - It does not see an edition cited without its year, or a standard the list does not hold.
+- It does not open a file above 16 MB, a repository inside the project, or a link that leads out of it. It names them.

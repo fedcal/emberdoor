@@ -20,14 +20,20 @@ Skill `/emberdoor-standards:check-editions`, oppure solo lo script, dalla radice
 node <cartella del plugin>/scripts/find-old-editions.mjs --root . docs
 ```
 
-Legge i file che git conosce e stampa il file, la riga e l'edizione più recente. Due gruppi vengono stampati e
-non sono segnalazioni:
+Stampa il file, la riga e l'edizione più recente. Una cartella che indichi viene letta tutta. Senza cartella legge
+i file del progetto che git conosce, e nomina quelli lasciati fuori perché git li ignora.
+
+Legge solo testo semplice, in UTF-8 o UTF-16. Ogni altro file viene nominato e la risposta è 2: file Word, PDF e
+immagini, file oltre 16 MB, un repository dentro il progetto, un collegamento che porta fuori, un file che non c'è più.
+
+Due gruppi vengono stampati e non sono segnalazioni:
 
 - **Esiste un'edizione più recente.** L'editore non ha ritirato la precedente, e una legge o un contratto può
   nominarla. Un esempio è EN 301 549 V3.2.1: la V4.1.1 è pubblicata, e la Gazzetta ufficiale nomina ancora la
   V3.2.1 per la direttiva sull'accessibilità dei siti web.
-- **Nominata come vecchia.** La riga stessa dice che l'edizione è stata ritirata, o nomina quella che l'ha
-  sostituita.
+- **Nominata come vecchia.** La frase lo dice proprio accanto alla citazione: "ritirata", "sostituita da" quella
+  più recente, oppure "da" quella vecchia "a" quella più recente. Con un "non", un "ma" o un "ancora" nella frase
+  è una segnalazione.
 
 Aggiungi `--all` per vedere chi cita ogni voce dell'elenco, comprese le edizioni in vigore.
 
@@ -109,6 +115,7 @@ Questo plugin non registra hook.
 ## Che cosa non fa
 
 - Non dice che una norma si applica a te, che la rispetti o che sei certificato.
-- Non vede un'edizione citata senza l'anno, né una norma che l'elenco non contiene.
+- Non vede un'edizione citata senza l'anno, una norma che l'elenco non contiene o un testo racchiuso in un altro
+  formato.
 - Non legge da solo le pagine degli editori: le apre una persona, o la skill quando glielo chiedi.
 - L'elenco parte dalle norme che Emberdoor stesso cita. Non è completo per nessun settore.
