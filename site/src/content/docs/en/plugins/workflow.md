@@ -38,7 +38,17 @@ At `solo` scale, the default, a small change may skip the written plan and the h
 
 ## Two scripts
 
-`request-review` runs `review-package.mjs`, which writes one file holding a commit range and refuses a range whose base is not an ancestor of its head. `finish-branch` runs `review-status.mjs`, which exits 1 while a finding is open, a commit of the branch was in no reviewed range, or the review of the current commit says `not-ready` with nothing serious to fix, and 2 when it cannot tell. Both read what is in the repository and the review files; neither runs your tests.
+`request-review` runs `review-package.mjs`. It writes one file holding a commit range, refuses a range whose base is not an ancestor of its head, and names the directory for this review round, so that no round overwrites an earlier one.
+
+`finish-branch` runs `review-status.mjs` over the files of every round. It exits 0 when nothing is left, and 1 while any of these holds:
+
+- A finding is open. A disposition closes it only with its evidence, and only when it comes from the finding's own round or a later one on a commit that contains it. A critical or high finding can be parked only by a human and cannot be deferred.
+- The current commit, or a commit of the branch, is in no reviewed range. Merge commits count. A merge of the base branch passes without a review only when its content equals Git's automatic merge; a resolved conflict, a hand edit or a merge of another branch needs one.
+- A review lists something it did not judge, or says `not-ready` without any finding. This lasts until a later review covering the same commits lists nothing, whatever happens to the findings.
+
+A person's comments add findings, but they do not count as a review of any commit.
+
+It exits 2 when it cannot tell: a file it cannot read, a round that was not passed to it, two commits in one round directory, no commit between base and head, or a Git older than 2.38 where a merge has to be recomputed. It reads what is in the repository and the review files. It runs none of your tests. To recompute a merge, Git writes tree objects and runs any merge driver the repository configures.
 
 ## Agents
 

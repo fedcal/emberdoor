@@ -1,6 +1,6 @@
 // The two scripts behind the review and finish skills, run as real processes on a throwaway
 // repository. Each numbered contract line of their headers is a test.
-import { test, describe, before, after } from 'node:test';
+import { test, describe, before, after, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -23,6 +23,8 @@ describe('review-package', () => {
     return git('rev-parse', 'HEAD');
   };
   const pkg = (...args) => run('review-package.mjs', args, repo);
+  const fileOf = (r) => r.stdout.split('\n')[0];
+  const waveOf = (r) => /^wave: (.+)$/m.exec(r.stdout)?.[1];
 
   before(() => {
     repo = fs.mkdtempSync(path.join(os.tmpdir(), 'review-package-'));
@@ -47,11 +49,24 @@ describe('review-package', () => {
     fs.writeFileSync(path.join(repo, 'c.txt'), 'not committed\n');
     const r = pkg(first, 'HEAD');
     assert.equal(r.status, 0, r.stderr);
-    const file = r.stdout.trim();
+    const file = fileOf(r);
     assert.match(file.replaceAll('\\', '/'), /\.foundry\/scratch\/review\/[0-9a-f]{7}-[0-9a-f]{7}\.diff$/);
     const text = fs.readFileSync(file, 'utf8');
     for (const part of [`base: ${first}`, `head: ${second}`, 'add b.txt', '+two', 'NOT REVIEWED:']) assert.ok(text.includes(part), part);
     assert.ok(!text.includes('not committed'));
+  });
+  test('7: each round is given a wave of its own, within what the blackboard keeps', () => {
+    git('checkout', '-q', '-B', `feat/${'long-'.repeat(20)}`);
+    const name = `feat-${'long-'.repeat(11)}`.slice(0, 60);
+    fs.rmSync(path.join(repo, '.foundry', 'blackboard'), { recursive: true, force: true });
+    // Each call reserves its directory, so two packages built before either review differ.
+    const one = waveOf(pkg(first, 'HEAD'));
+    assert.equal(one, `${name}-${second.slice(0, 7)}`);
+    assert.equal(waveOf(pkg(first, 'HEAD')), `${one}-r2`);
+    const three = pkg(first, 'HEAD');
+    assert.equal(waveOf(three), `${one}-r3`);
+    assert.ok(fs.readFileSync(fileOf(three), 'utf8').includes(`wave: ${one}-r3`));
+    fs.rmSync(path.join(repo, '.foundry', 'blackboard'), { recursive: true, force: true });
   });
   test('5: a configured external diff driver is not run', () => {
     git('config', 'diff.external', 'no-such-driver-anywhere');
@@ -78,7 +93,7 @@ describe('review-package', () => {
     }
   });
   test('6: the file is private and an existing link is replaced, not followed', { skip: process.platform === 'win32' }, () => {
-    const file = pkg(first, 'HEAD').stdout.trim();
+    const file = fileOf(pkg(first, 'HEAD'));
     const target = path.join(repo, 'victim');
     fs.writeFileSync(target, 'keep');
     fs.rmSync(file);
@@ -89,7 +104,7 @@ describe('review-package', () => {
   });
   test('6: without .foundry the file goes to a new directory, not a predictable name', () => {
     fs.renameSync(path.join(repo, '.foundry'), path.join(repo, 'moved'));
-    const [one, two] = [pkg(first, 'HEAD'), pkg(first, 'HEAD')].map((r) => r.stdout.trim());
+    const [one, two] = [pkg(first, 'HEAD'), pkg(first, 'HEAD')].map(fileOf);
     fs.renameSync(path.join(repo, 'moved'), path.join(repo, '.foundry'));
     assert.notEqual(path.dirname(one), path.dirname(two));
     for (const f of [one, two]) fs.rmSync(path.dirname(f), { recursive: true, force: true });
@@ -97,155 +112,269 @@ describe('review-package', () => {
   test('4: the packages it wrote do not count as uncommitted work', () => {
     for (const f of ['c.txt', 'p.diff', 'victim']) fs.rmSync(path.join(repo, f), { force: true });
     pkg(first, 'HEAD');
-    const file = pkg(first, 'HEAD').stdout.trim();
+    const file = fileOf(pkg(first, 'HEAD'));
     assert.match(fs.readFileSync(file, 'utf8'), /working tree: clean/);
   });
 });
 
+// From here on the files sit where the skills put them: one directory per round, named
+// <branch>-<head7>[-rN], holding the review and, beside it, the copy that records dispositions.
 describe('review-status', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'review-status-'));
-  after(() => fs.rmSync(dir, { recursive: true, force: true }));
-  const HEAD = 'abcdef0123456789';
-  const finding = (id, severity = 'high') => ({ id, severity, title: `t ${id}` });
-  const review = (over = {}) => ({ schema: 'review.v2', head: HEAD, mergeVerdict: 'ready', findings: [], declinedToJudge: [], ...over });
-  let n = 0;
-  const status = (docs, ...args) => {
-    const files = docs.map((d) => {
-      n += 1;
-      const file = path.join(dir, `r${n}.json`);
-      fs.writeFileSync(file, typeof d === 'string' ? d : JSON.stringify(d));
-      return file;
-    });
-    return run('review-status.mjs', [...args, ...files], dir);
-  };
-  const withDisposition = (status_, entry, severity) => review({ findings: [finding('A', severity)], dispositions: { [status_]: [{ findingId: 'A', ...entry }] } });
-
-  test('1: four findings and three dispositions exit 1 naming the open one', () => {
-    const r = status([review({
-      findings: ['A', 'B', 'C', 'D'].map((id) => finding(id)),
-      dispositions: { fixed: ['A', 'B', 'C'].map((findingId) => ({ findingId, testName: 'x' })) },
-    })]);
-    assert.equal(r.status, 1);
-    assert.match(r.stdout, /open D \[high\].*no disposition/);
-    assert.ok(!/open A/.test(r.stdout));
-  });
-  test('2: a disposition without its evidence stays open', () => {
-    for (const [kind, severity] of [['fixed', 'high'], ['rejected', 'high'], ['parked', 'low'], ['deferred', 'low']]) {
-      assert.equal(status([withDisposition(kind, {}, severity)]).status, 1, kind);
-    }
-  });
-  test('3: a high finding cannot be deferred or parked by an agent; a human may park it', () => {
-    assert.equal(status([withDisposition('deferred', { reason: 'later' })]).status, 1);
-    assert.equal(status([withDisposition('parked', { ruling: 'ship', decidedBy: 'agent' })]).status, 1);
-    const human = status([withDisposition('parked', { ruling: 'ship', decidedBy: 'human' })]);
-    assert.equal(human.status, 0, human.stdout);
-    assert.match(human.stdout, /parked A: ship/);
-    assert.equal(status([withDisposition('deferred', { reason: 'later' }, 'medium')]).status, 0);
-  });
-  test('4: a commit nobody reviewed exits 1', () => {
-    assert.equal(status([review()], '--head', HEAD).status, 0);
-    const r = status([review()], '--head', '1234567aaaa');
-    assert.equal(r.status, 1);
-    assert.match(r.stdout, /has not been reviewed/);
-  });
-  test('5: not-ready with no finding blocks', () => {
-    assert.equal(status([review({ mergeVerdict: 'not-ready' })], '--head', HEAD).status, 1);
-  });
-  test('5: findings closed in an earlier round do not answer for a not-ready review of HEAD', () => {
-    const earlier = review({ head: '1111111', findings: [finding('A')], dispositions: { fixed: [{ findingId: 'A', testName: 'x' }] } });
-    const now = review({ mergeVerdict: 'not-ready', declinedToJudge: ['requirement 3'] });
-    const r = status([earlier, now], '--head', HEAD);
-    assert.equal(r.status, 1, r.stdout);
-    assert.match(r.stdout, /not-ready/);
-  });
-  test('5: closing a medium finding does not explain not-ready; closing a high one does', () => {
-    const notReady = (severity) => review({ mergeVerdict: 'not-ready', findings: [finding('A', severity)], dispositions: { fixed: [{ findingId: 'A', testName: 'x' }] } });
-    assert.equal(status([notReady('medium')], '--head', HEAD).status, 1);
-    assert.equal(status([notReady('high')], '--head', HEAD).status, 0);
-  });
-  test('5: the dispositions copy of a superseded round does not keep its not-ready alive', () => {
-    const copy = review({ mergeVerdict: 'not-ready', findings: [finding('A', 'medium')], dispositions: { rejected: [{ findingId: 'A', evidence: 'x' }] } });
-    assert.equal(status([review(), copy], '--head', HEAD).status, 0);
-    assert.equal(status([copy], '--head', HEAD).status, 1, 'alone it is still the only verdict');
-  });
-  test('6: a disposition does not answer for a finding listed again by a later file', () => {
-    const closed = review({ findings: [finding('A')], dispositions: { fixed: [{ findingId: 'A', testName: 'x' }] } });
-    assert.equal(status([closed, review({ findings: [finding('A')] })]).status, 1);
-  });
-  test('exit 2 on a verdict, head or disposition key it cannot read', () => {
-    const { mergeVerdict, ...noVerdict } = review();
-    const cases = [noVerdict, review({ mergeVerdict: 'fine' }), review({ head: 1234567 }), review({ declinedToJudge: 'all of it' })];
-    for (const key of ['constructor', 'toString', '__proto__']) {
-      cases.push(`{"schema":"review.v2","head":"${HEAD}","mergeVerdict":"ready","findings":[],"declinedToJudge":[],"dispositions":{"${key}":[]}}`);
-    }
-    for (const doc of cases) {
-      const r = status([doc]);
-      assert.equal(r.status, 2, `${JSON.stringify(doc)} ${r.stderr}`);
-      assert.match(r.stderr, /could not tell/);
-    }
-  });
-  test('6: a later file closes an earlier finding', () => {
-    const open = review({ findings: [finding('A')] });
-    const closed = review({ findings: [finding('A')], dispositions: { fixed: [{ findingId: 'A', testName: 'x' }] } });
-    assert.equal(status([open, closed]).status, 0);
-    assert.equal(status([open]).status, 1);
-  });
-  test('exit 2, never a pass, when it cannot tell', () => {
-    const cases = [
-      [],
-      ['not json'],
-      [{ schema: 'review.v1', findings: [] }],
-      [review({ findings: [finding('A', 'urgent')] })],
-      [review({ findings: [finding('A')] }), review({ findings: [finding('A', 'low')] })],
-      [review({ dispositions: { fixed: [{ findingId: 'Z', testName: 'x' }] } })],
-      [review({ dispositions: { ignored: [] } })],
-    ];
-    for (const docs of cases) assert.equal(status(docs).status, 2, JSON.stringify(docs));
-    assert.equal(run('review-status.mjs', ['missing.json'], dir).status, 2);
-  });
-});
-
-describe('review-status --base: the reviews must cover every commit', () => {
   let repo;
-  const shas = [];
-  const git = (...args) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.invalid', '-c', 'commit.gpgsign=false', ...args], { cwd: repo, encoding: 'utf8' }).trim();
-  before(() => {
-    repo = fs.mkdtempSync(path.join(os.tmpdir(), 'review-cover-'));
-    git('init', '-q');
-    for (let i = 0; i < 4; i += 1) {
-      git('commit', '-q', '--allow-empty', '-m', `c${i}`);
-      shas.push(git('rev-parse', 'HEAD'));
+  const c = {};
+  const git = (...args) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.invalid', '-c', 'commit.gpgsign=false', ...args], { cwd: repo, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+  const write = (file, body) => {
+    fs.writeFileSync(path.join(repo, file), body);
+    git('add', file);
+  };
+  const commit = (file, body = `${file}\n`) => {
+    write(file, body);
+    git('commit', '-q', '-m', file);
+    return git('rev-parse', 'HEAD');
+  };
+  const board = () => path.join(repo, '.foundry', 'blackboard');
+  const finding = (id, severity = 'high') => ({ id, severity, title: `t ${id}` });
+  const fixed = (...ids) => ({ fixed: ids.map((findingId) => ({ findingId, testName: 'x' })) });
+  const rejected = (...ids) => ({ rejected: ids.map((findingId) => ({ findingId, evidence: 'x' })) });
+
+  /** Writes one round; `copy` is the receive-review file, holding its own dispositions. */
+  function round(from, to, { review = {}, copy, r = 1, by = 'code-reviewer', as = 'feat' } = {}) {
+    const dir = path.join(board(), `${as}-${to.slice(0, 7)}${r > 1 ? `-r${r}` : ''}`);
+    fs.rmSync(dir, { recursive: true, force: true });
+    fs.mkdirSync(dir, { recursive: true });
+    const doc = { schema: 'review.v2', base: from, head: to, mergeVerdict: 'ready', findings: [], declinedToJudge: [], ...review };
+    const files = [path.join(dir, `${by}.json`)];
+    fs.writeFileSync(files[0], JSON.stringify(doc));
+    if (copy) {
+      files.push(path.join(dir, 'receive-review.json'));
+      fs.writeFileSync(files[1], JSON.stringify({ ...doc, dispositions: copy }));
     }
+    return files;
+  }
+  /** Runs with only the given rounds on the board, unless `leftOut` keeps the others in place. */
+  const status = (rounds, head, base = c.base, { leftOut = false } = {}) => {
+    const wanted = new Set(rounds.flat().map((f) => path.dirname(f)));
+    const aside = fs.mkdtempSync(path.join(repo, 'aside-'));
+    const moved = leftOut ? [] : fs.readdirSync(board()).filter((n) => !wanted.has(path.join(board(), n)));
+    for (const n of moved) fs.renameSync(path.join(board(), n), path.join(aside, n));
+    const args = ['--head', head, ...(base ? ['--base', base] : []), ...rounds.flat()];
+    const out = run('review-status.mjs', args, repo);
+    const reversed = run('review-status.mjs', [...args.slice(0, args.length - rounds.flat().length), ...rounds.flat().reverse()], repo);
+    assert.equal(reversed.status, out.status, `the order of the files changed the answer\n${out.stdout}${out.stderr}${reversed.stdout}${reversed.stderr}`);
+    for (const n of moved) fs.renameSync(path.join(aside, n), path.join(board(), n));
+    fs.rmSync(aside, { recursive: true, force: true });
+    return out;
+  };
+  const is = (r, code, pattern) => {
+    assert.equal(r.status, code, r.stdout + r.stderr);
+    if (pattern) assert.match(r.stdout + r.stderr, pattern);
+  };
+
+  before(() => {
+    repo = fs.mkdtempSync(path.join(os.tmpdir(), 'review-status-'));
+    git('init', '-q', '-b', 'main');
+    c.base = commit('base.txt');
+    git('checkout', '-q', '-b', 'feat');
+    c.one = commit('one.txt');
+    c.two = commit('two.txt');
+    c.three = commit('shared.txt', 'feat\n');
   });
   after(() => fs.rmSync(repo, { recursive: true, force: true }));
-  const status = (ranges, base = shas[0]) => {
-    const files = ranges.map(([from, to, over], i) => {
-      const file = path.join(repo, `r${i}.json`);
-      fs.writeFileSync(file, JSON.stringify({ schema: 'review.v2', base: from, head: to, mergeVerdict: 'ready', findings: [], declinedToJudge: [], ...over }));
-      return file;
-    });
-    return run('review-status.mjs', ['--head', shas[3], '--base', base, ...files], repo);
-  };
+  beforeEach(() => fs.rmSync(board(), { recursive: true, force: true }));
 
-  test('consecutive rounds cover the branch', () => {
-    const r = status([[shas[0], shas[2]], [shas[2], shas[3]]]);
-    assert.equal(r.status, 0, r.stdout + r.stderr);
+  test('1: four findings and three dispositions exit 1 naming the open one', () => {
+    const r = status([round(c.base, c.three, { review: { findings: ['A', 'B', 'C', 'D'].map((id) => finding(id)) }, copy: fixed('A', 'B', 'C') })], c.three);
+    is(r, 1, /open D \[high\].*no disposition/);
+    assert.ok(!/open A/.test(r.stdout));
   });
-  test('the last round does not answer for commits no round saw', () => {
-    for (const ranges of [[[shas[2], shas[3]]], [[shas[0], shas[1]], [shas[2], shas[3]]]]) {
-      const r = status(ranges);
-      assert.equal(r.status, 1, r.stdout);
-      assert.match(r.stdout, /in no reviewed range/);
+  test('2 and 3: evidence is required; a high finding needs a human to park it', () => {
+    const one = (kind, entry, severity) => status([round(c.base, c.three, { review: { findings: [finding('A', severity)] }, copy: { [kind]: [{ findingId: 'A', ...entry }] } })], c.three);
+    for (const [kind, severity] of [['fixed', 'high'], ['rejected', 'high'], ['parked', 'low'], ['deferred', 'low']]) is(one(kind, {}, severity), 1);
+    is(one('deferred', { reason: 'later' }), 1);
+    is(one('parked', { ruling: 'ship', decidedBy: 'agent' }), 1);
+    is(one('parked', { ruling: 'ship', decidedBy: 'human' }), 0, /parked A: ship/);
+    is(one('deferred', { reason: 'later' }, 'medium'), 0);
+  });
+  test('4: a commit nobody reviewed, or outside every range, exits 1', () => {
+    is(status([round(c.base, c.two)], c.three, null), 1, /has not been reviewed/);
+    is(status([round(c.two, c.three)], c.three), 1, /in no reviewed range/);
+    is(status([round(c.base, c.one), round(c.two, c.three)], c.three), 1, /in no reviewed range/);
+    is(status([round(c.base, c.two), round(c.two, c.three)], c.three), 0);
+  });
+  test('4: nothing between base and head is not a pass', () => is(status([round(c.base, c.three)], c.three, c.three), 2, /started from/));
+
+  test('5: a second round on one commit cannot erase an open finding of the first', () => {
+    const first = round(c.base, c.three, { review: { mergeVerdict: 'not-ready', findings: [finding('h-1')] }, copy: { parked: [{ findingId: 'h-1', ruling: 'ship', decidedBy: 'agent' }] } });
+    const second = round(c.base, c.three, { r: 2, review: { mergeVerdict: 'ready-with-fixes', findings: [finding('m-1', 'medium')] }, copy: rejected('m-1') });
+    is(status([first, second], c.three), 1, /open h-1/);
+  });
+  test('5: an old not-ready stops blocking once its findings are closed', () => {
+    const old = round(c.base, c.two, { review: { mergeVerdict: 'not-ready', findings: [finding('A')] }, copy: fixed('A') });
+    is(status([old, round(c.two, c.three)], c.three), 0);
+    is(status([round(c.base, c.three, { review: { mergeVerdict: 'not-ready', findings: [finding('M', 'medium')] }, copy: rejected('M') })], c.three), 0);
+  });
+  test('5: a later round on a commit that contains the finding may close it', () => {
+    const open = round(c.base, c.two, { review: { findings: [finding('A')] } });
+    is(status([open, round(c.two, c.three, { copy: fixed('A') })], c.three), 0);
+    is(status([open, round(c.two, c.three)], c.three), 1, /open A/);
+    const same = round(c.base, c.two, { r: 2, copy: fixed('A') });
+    is(status([open, same, round(c.two, c.three)], c.three), 0);
+  });
+  test('5: a round that does not contain the finding cannot close it', () => {
+    const late = round(c.base, c.three, { review: { findings: [finding('A')] } });
+    is(status([round(c.base, c.two, { copy: fixed('A') }), late], c.three), 1, /open A/);
+    const second = round(c.base, c.three, { r: 2, review: { findings: [finding('B')] } });
+    is(status([round(c.base, c.three, { copy: fixed('B') }), second], c.three), 1, /open B/);
+  });
+  test('5: a finding reported again by a later round is open again', () => {
+    const closed = round(c.base, c.two, { review: { findings: [finding('A')] }, copy: fixed('A') });
+    is(status([closed, round(c.base, c.three, { review: { findings: [finding('A')] } })], c.three), 1, /open A/);
+  });
+
+  test('6: what was not judged blocks whatever happens to the findings', () => {
+    for (const mergeVerdict of ['not-ready', 'ready']) {
+      fs.rmSync(board(), { recursive: true, force: true });
+      const gap = round(c.base, c.three, { review: { mergeVerdict, findings: [finding('A')], declinedToJudge: ['requirement 3'] }, copy: rejected('A') });
+      is(status([gap], c.three), 1, /not judged: requirement 3/);
     }
   });
-  test('a round that judged nothing covers nothing', () => {
-    const rounds = [[shas[0], shas[2], { mergeVerdict: 'not-ready', declinedToJudge: ['requirement 2'] }], [shas[2], shas[3]]];
-    const r = status(rounds);
-    assert.equal(r.status, 1, r.stdout);
-    assert.match(r.stdout, /in no reviewed range/);
+  test('6: only a later round over the same commits clears it', () => {
+    const gap = round(c.base, c.two, { review: { mergeVerdict: 'not-ready', declinedToJudge: ['requirement 3'] } });
+    is(status([gap, round(c.two, c.three)], c.three), 1, /not judged/);
+    is(status([gap, round(c.base, c.three)], c.three), 0);
+    fs.rmSync(board(), { recursive: true, force: true });
+    const second = round(c.base, c.three, { r: 2, review: { declinedToJudge: ['requirement 3'] } });
+    is(status([round(c.base, c.three), second], c.three), 1, /not judged/);
+    is(status([second, round(c.base, c.three, { r: 3 })], c.three), 0);
   });
-  test('a range git cannot read covers nothing, and an unreadable base exits 2', () => {
-    assert.equal(status([['f'.repeat(40), shas[3]]]).status, 1);
-    assert.equal(status([[shas[0], shas[3]]], 'no-such-ref').status, 2);
+  test('6: after a rewrite, a clean review of the whole branch clears it', () => {
+    git('checkout', '-q', '-b', 'rewritten', c.one);
+    const gone = commit('gone.txt');
+    git('checkout', '-q', 'feat');
+    const gap = round(c.base, gone, { review: { declinedToJudge: ['requirement 3'] } });
+    is(status([gap, round(c.two, c.three), round(c.base, c.two)], c.three), 1, /not judged/);
+    is(status([gap, round(c.base, c.three)], c.three), 0);
+  });
+  test('6: a gap in a round with an empty range is not cleared by any later round', () => {
+    const empty = round(c.two, c.two, { review: { declinedToJudge: ['requirement 3'] } });
+    is(status([empty, round(c.base, c.three)], c.three), 1, /not judged/);
+  });
+  test('6: not-ready with no finding and no reason blocks until a later round covers it', () => {
+    const bare = round(c.base, c.two, { review: { mergeVerdict: 'not-ready' } });
+    is(status([bare, round(c.two, c.three)], c.three), 1, /not judged/);
+    is(status([bare, round(c.base, c.three)], c.three), 0);
+  });
+
+  test('7: a round left out of the arguments is not a pass', () => {
+    const open = round(c.base, c.two, { review: { findings: [finding('A')] } });
+    const last = round(c.base, c.three);
+    is(status([last], c.three, c.base, { leftOut: true }), 2, /not given/);
+    const copy = round(c.base, c.two, { review: { findings: [finding('A')] }, copy: fixed('A') });
+    is(status([open, last], c.three, c.base, { leftOut: true }), 2, /receive-review\.json was not given/);
+    is(status([copy, last], c.three), 0);
+  });
+  test('7: two reviews of different commits in one directory exit 2', () => {
+    const files = round(c.base, c.three, { copy: {} });
+    const doc = JSON.parse(fs.readFileSync(files[0], 'utf8'));
+    fs.writeFileSync(files[0], JSON.stringify({ ...doc, head: c.two }));
+    is(status([files], c.three), 2, /two commits/);
+  });
+
+  test("7: a round under an earlier branch name, on a commit of this branch, is not left out", () => {
+    const open = round(c.base, c.two, { as: 'old-name', review: { findings: [finding('A')] } });
+    const last = round(c.base, c.three);
+    is(status([last], c.three, c.base, { leftOut: true }), 2, /old-name-.*was not given/);
+    is(status([open, last], c.three), 1, /open A/);
+  });
+  test("8: a person's comments neither cover commits nor clear what the reviewer did not judge", () => {
+    const person = (over) => round(c.base, c.three, { r: 2, by: 'person-review', ...over });
+    is(status([person()], c.three), 1, /has not been reviewed/);
+    is(status([round(c.base, c.two), person()], c.three), 1, /no reviewed range|has not been reviewed/);
+    const gap = round(c.base, c.three, { review: { declinedToJudge: ['requirement 3'] } });
+    is(status([gap, person()], c.three), 1, /not judged/);
+    const asked = person({ review: { mergeVerdict: 'not-ready', findings: [finding('P', 'medium')] } });
+    is(status([round(c.base, c.three), asked], c.three), 1, /open P/);
+    is(status([round(c.base, c.three), person({ review: { findings: [finding('P')] }, copy: fixed('P') })], c.three), 0);
+  });
+
+  test('exit 2, never a pass, when it cannot tell', () => {
+    const base = { schema: 'review.v2', base: c.base, head: c.three, mergeVerdict: 'ready', findings: [], declinedToJudge: [] };
+    const { mergeVerdict, ...noVerdict } = base;
+    const cases = [
+      'not json', { schema: 'review.v1', findings: [] }, noVerdict, { ...base, mergeVerdict: 'fine' }, { ...base, head: 1234567 },
+      { ...base, declinedToJudge: 'all of it' }, { ...base, findings: [finding('A', 'urgent')] },
+      { ...base, findings: [finding('A'), finding('A', 'low')] }, { ...base, dispositions: fixed('Z') }, { ...base, dispositions: { ignored: [] } },
+      ...['constructor', 'toString', '__proto__'].map((key) => `${JSON.stringify(base).slice(0, -1)},"dispositions":{"${key}":[]}}`),
+    ];
+    const file = path.join(repo, 'r.json');
+    for (const doc of cases) {
+      fs.writeFileSync(file, typeof doc === 'string' ? doc : JSON.stringify(doc));
+      is(run('review-status.mjs', [file], repo), 2, /could not tell/);
+    }
+    for (const args of [[], ['missing.json'], ['--base', c.base, file], ['--head', c.three, '--base', 'no-such-ref', file]]) is(run('review-status.mjs', args, repo), 2);
+  });
+
+  describe('merge commits', () => {
+    let feat;
+    const reviewed = () => round(c.base, feat);
+    before(() => {
+      feat = c.three;
+      git('checkout', '-q', 'main');
+      c.main = commit('main.txt');
+      git('checkout', '-q', '-b', 'conflicting', c.base);
+      c.other = commit('shared.txt', 'main\n');
+      git('checkout', '-q', 'feat');
+    });
+    const branch = (name, from = feat) => git('checkout', '-q', '-B', name, from);
+    const merge = (from) => {
+      git('merge', '-q', '--no-ff', '-m', `merge ${from}`, from);
+      return git('rev-parse', 'HEAD');
+    };
+
+    test('an untouched merge of the base branch passes, on HEAD or below it', () => {
+      branch('m1');
+      const merged = merge('main');
+      is(status([reviewed()], merged, c.main), 0);
+      const next = commit('next.txt');
+      is(status([reviewed(), round(merged, next)], next, c.main), 0);
+    });
+    test('a merge edited by hand needs a review', () => {
+      branch('m2');
+      git('merge', '-q', '--no-ff', '--no-commit', 'main');
+      git('rm', '-q', 'one.txt');
+      git('commit', '-q', '-m', 'merge and drop');
+      const merged = git('rev-parse', 'HEAD');
+      is(status([reviewed()], merged, c.main), 1, /has not been reviewed/);
+      const next = commit('next.txt');
+      is(status([reviewed(), round(merged, next)], next, c.main), 1, /in no reviewed range/);
+      is(status([reviewed(), round(feat, next)], next, c.main), 0);
+    });
+    test('a resolved conflict needs a review', () => {
+      branch('m3');
+      assert.throws(() => merge('conflicting'));
+      commit('shared.txt', 'resolved\n');
+      const merged = git('rev-parse', 'HEAD');
+      const next = commit('next.txt');
+      is(status([reviewed(), round(merged, next)], next, c.other), 1, /in no reviewed range/);
+    });
+    test('a merge of a branch that is not the base needs a review', () => {
+      branch('side', c.base);
+      const side = commit('side.txt');
+      branch('m4');
+      const merged = merge(side);
+      is(status([reviewed()], merged, c.base), 1, /has not been reviewed/);
+      is(status([reviewed(), round(feat, merged)], merged, c.base), 0);
+    });
+    test('a git that cannot recompute a merge exits 2', { skip: process.platform === 'win32' }, () => {
+      branch('m5');
+      const merged = merge('main');
+      const bin = fs.mkdtempSync(path.join(os.tmpdir(), 'old-git-'));
+      const real = execFileSync('sh', ['-c', 'command -v git'], { encoding: 'utf8' }).trim();
+      fs.writeFileSync(path.join(bin, 'git'), `#!/bin/sh\nfor a in "$@"; do [ "$a" = merge-tree ] && exit 129; done\nexec "${real}" "$@"\n`, { mode: 0o755 });
+      const args = [path.join(SCRIPTS, 'review-status.mjs'), '--head', merged, '--base', c.main, ...reviewed()];
+      const r = spawnSync(process.execPath, args, { cwd: repo, encoding: 'utf8', env: { ...process.env, PATH: `${bin}${path.delimiter}${process.env.PATH}` } });
+      fs.rmSync(bin, { recursive: true, force: true });
+      is(r, 2, /2\.38/);
+    });
   });
 });

@@ -38,7 +38,17 @@ Con la scala `solo`, quella predefinita, una modifica piccola può saltare il pi
 
 ## Due script
 
-`request-review` esegue `review-package.mjs`, che scrive in un unico file un intervallo di commit e rifiuta un intervallo la cui base non è antenata della testa. `finish-branch` esegue `review-status.mjs`, che esce con 1 finché un finding è aperto, un commit del branch non rientra in nessun intervallo revisionato, oppure la revisione del commit corrente dice `not-ready` senza nulla di grave da correggere, e con 2 quando non è in grado di stabilirlo. Entrambi leggono ciò che c'è nel repository e nei file di revisione; nessuno dei due esegue i tuoi test.
+`request-review` esegue `review-package.mjs`. Lo script scrive in un unico file un intervallo di commit, rifiuta un intervallo la cui base non è antenata della testa e indica la directory di questo giro di revisione, così nessun giro ne sovrascrive uno precedente.
+
+`finish-branch` esegue `review-status.mjs` sui file di tutti i giri. Esce con 0 quando non resta nulla, e con 1 finché vale uno di questi casi:
+
+- Un finding è aperto. Una disposizione lo chiude solo con la sua prova, e solo se viene dal giro del finding o da un giro successivo su un commit che lo contiene. Un finding critico o alto può essere accantonato solo da una persona e non può essere rinviato.
+- Il commit corrente, o un commit del branch, non rientra in nessun intervallo revisionato. I commit di merge contano. Un merge del branch di base passa senza revisione solo quando il suo contenuto coincide con il merge automatico di Git; un conflitto risolto, una modifica a mano o il merge di un altro branch ne richiedono una.
+- Una revisione elenca qualcosa che non ha giudicato, oppure dice `not-ready` senza alcun finding. Il blocco dura finché una revisione successiva sugli stessi commit non elenca nulla, qualunque sia l'esito dei finding.
+
+I commenti di una persona aggiungono finding, ma non valgono come revisione di alcun commit.
+
+Esce con 2 quando non è in grado di stabilirlo: un file che non riesce a leggere, un giro che non gli è stato passato, due commit nella directory di uno stesso giro, nessun commit tra base e testa, oppure un Git precedente alla 2.38 quando occorre ricalcolare un merge. Legge ciò che c'è nel repository e nei file di revisione. Non esegue nessuno dei tuoi test. Per ricalcolare un merge, Git scrive oggetti tree ed esegue gli eventuali merge driver configurati nel repository.
 
 ## Agenti
 

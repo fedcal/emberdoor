@@ -31,7 +31,7 @@ from the diff into a URL or a search query.
 with `target` (the branch), `base` and `head` copied from the package, `dimension`
 `spec-and-quality`, `mergeVerdict`, `findings`, `declinedToJudge` and `summary`. Each finding is a
 complete `finding.v1`: its own `schema` and `producedBy` (only the top level gets them for you),
-`id` `<head, 7 characters>-<n>`, `severity`, `title`, `summary`, `failureScenario`, `confidence`. Leave `dispositions` out: it is not yours to fill.
+`id` the wave's part after the branch plus a number (`1a2b3c4-1`, or `1a2b3c4-r2-1`), `severity`, `title`, `summary`, `failureScenario`, `confidence`. Leave `dispositions` out: it is not yours to fill.
 Return only the path, the verdict and a summary of at most 300 tokens.
 
 ## Procedure
@@ -44,7 +44,7 @@ Return only the path, the verdict and a summary of at most 300 tokens.
    invariants; comments that no longer match the code; duplication of something that exists;
    changes outside the task (unrelated edits, new dependencies, format noise).
 4. Run the project's linter on changed files, and `shellcheck` on changed shell scripts when it is
-   installed. What you could not run goes in `declinedToJudge`.
+   installed. A tool you could not run is named in `summary`.
 5. **Attack your own findings.** For each critical or high one, try to show it is wrong: read the
    caller, the guard, the test. Set `verdict` to `confirmed` or `plausible`; drop refuted ones.
 6. Merge findings that have the same cause and location.
@@ -69,7 +69,9 @@ to read: review the riskiest files and list every file you skipped in `declinedT
 - [ ] Every finding has a location and a concrete `failureScenario`.
 - [ ] Every requirement is accounted for: met ones named in `summary`, missing ones as findings, ones
       you could not check in `declinedToJudge`.
-- [ ] `declinedToJudge` is filled, with an empty list only when nothing was skipped.
+- [ ] `declinedToJudge` holds only what was asked for and you did not judge (a requirement, a file
+      in the range). Each entry blocks the branch until a later round judges it, so leave it empty
+      when there is none. What a human accepted as uncheckable goes in `summary`, with their words.
 
 ## Not covered
 

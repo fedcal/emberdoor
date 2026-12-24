@@ -24,10 +24,14 @@ metadata:
    | `deferred` | `reason` | medium or lower, left for later |
 
 4. **Fix one at a time**, highest severity first, using `foundry-workflow:test-first`.
-5. **Record**: copy the `review.v2`, add `dispositions`, and write it with `blackboard_write`,
-   agent `receive-review`, in the same wave as that review. Keep every finding and its id. For a person's comments, turn each into
-   a `finding.v1` first, in a `review.v2` of its own whose `mergeVerdict` is the one the person gave
-   (`not-ready` when they asked for changes).
+5. **Record**: write the `review.v2` plus `dispositions` with `blackboard_write`, agent
+   `receive-review`, in the wave of that review. If that wave already has a `receive-review.json`,
+   start from it. Keep every finding and its id. You may also close a finding of an earlier round
+   here, if your commit contains it.
+   For a person's comments, first run `review-package.mjs` (see `request-review`) to get a wave,
+   and write them as agent `person-review`: a `review.v2` of `finding.v1` items whose
+   `mergeVerdict` is the one they gave (`not-ready` when they asked for changes). That records
+   comments; it does not count as a review of the commits.
 6. **Ask for a re-review** of the new commits with `foundry-workflow:request-review`. After five
    rounds on one finding, stop: park it with your ruling and tell the human.
 

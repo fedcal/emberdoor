@@ -11,20 +11,21 @@ metadata:
 
 1. **Verify now**: run the project's tests, build and lint on the committed tree. Earlier output
    does not count. List anything uncommitted.
-2. **Close the review**, passing every `review.v2` of this branch
-   (`.foundry/blackboard/<branch>-???????/`, the branch part as `request-review` writes it), each
-   review before the dispositions that answer it:
+2. **Close the review**. Pass every `code-reviewer.json`, `person-review.json` and
+   `receive-review.json` under `.foundry/blackboard/<branch>-???????*/` (the branch part as the
+   waves spell it):
 
    ```bash
    node "${CLAUDE_PLUGIN_ROOT}/scripts/review-status.mjs" --head "$(git rev-parse HEAD)" \
      --base "$(git merge-base <base-branch> HEAD)" <review.json>...
    ```
 
-   Exit 1 means open findings, unreviewed commits or a `not-ready` review: report them and offer no
-   merge. A `not-ready` with no critical or high finding means something could not be checked:
-   supply it and run `foundry-workflow:request-review` again. Exit 2 means it could not tell,
-   which is not a pass. With no review at all, offer `request-review` first; a small change at
-   `solo` scale may go on as "not reviewed".
+   On the default branch itself, give `--base` the commit the work started from. Exit 1 means open
+   findings, commits or hand-made merges nobody reviewed, or something not judged: report them and
+   offer no merge. For the last two, run `foundry-workflow:request-review` again, with the same
+   `base` for what was not judged. Exit 2 means it could not tell, which is not a pass. With no
+   review at all, offer `request-review` first; a small change at `solo` scale may go on as
+   "not reviewed".
 3. **Test the merged result**: merge into the base in a temporary detached worktree and run the
    tests there. If you cannot, say so.
 4. **State the verdict**: `READY` or `NOT READY`, with each command and its result.
