@@ -123,5 +123,5 @@ a named owner, not an observation.
 - **What are we not looking at?** Which category has had no new risk in three reviews? Either it
   is genuinely stable, or nobody is looking there. Say which.
 
-For the pre-mortem, apply Emberdoor's design discipline (AUTHORING.md section 7): elicit intent and list options
+For the pre-mortem, apply Emberdoor's design discipline ([AUTHORING.md](https://github.com/fedcal/emberdoor/blob/main/AUTHORING.md) section 7): elicit intent and list options
 divergently before converging, rather than working down a checklist.

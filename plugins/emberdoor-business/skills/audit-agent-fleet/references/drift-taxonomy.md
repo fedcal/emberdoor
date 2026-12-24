@@ -30,7 +30,7 @@ with each figure.
 
 | Class | Detector | Audited evidence | Unmeasurable when |
 |---|---|---|---|
-| **F1 Discarded frontmatter keys** — `permissionMode`, `mcpServers`, `hooks` on plugin agents | lint check 7; M8 | In this repository's own agents, before its validator existed: 70 agents declared `permissionMode` and 40 declared `mcpServers`. Both are discarded, with a warning on every load (AUTHORING §1.3) | — |
+| **F1 Discarded frontmatter keys** — `permissionMode`, `mcpServers`, `hooks` on plugin agents | lint check 7; M8 | In this repository's own agents, before its validator existed: 70 agents declared `permissionMode` and 40 declared `mcpServers`. Both are discarded, with a warning on every load ([AUTHORING.md](https://github.com/fedcal/emberdoor/blob/main/AUTHORING.md) §1.3) | — |
 | **F2 Missing model or effort** | M10 | Not counted in the audited fleet. The field is required by this repository's routing rule, so the check is cheap to run | — |
 | **F3 Template incompleteness** — a required section missing | M7, on a sample (Step 5 of the SKILL) | 119 of 121 files carried all thirteen template elements by title. The two deviations were one missing "Deliverables" heading and one retitled "Metrics" heading (n=121) | — |
 | **F4 Heading-count validators miss real sections** — numbered headings inside a deliverable template | count `^## [0-9]+\.` against the template | Two files embedded output templates as numbered headings, which broke a heading-count check (n=121) | — |

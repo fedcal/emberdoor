@@ -82,6 +82,15 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
   another figure.
 - `npm run refresh:tests` prints the name, the place and the error of each test that failed.
 
+### Fixed
+
+- **An installed plugin now holds everything its files point to.** Claude Code installs only the folder of
+  a plugin, so each one now contains the licence text, and the links in its README and to `AUTHORING.md`
+  are full addresses (#386). Commands in agents and skills that worked only inside this repository now
+  start the script that ships with the plugin (#383).
+- `validate-assets` fails when a plugin lacks the licence or has another text than the root file, or when a
+  shipped file points to something an installed plugin does not have. Each message says what to write instead.
+
 ## [0.3.5] — 2026-12-24
 
 ### Changed

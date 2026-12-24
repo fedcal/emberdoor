@@ -152,7 +152,7 @@ holding `sizeBytes`, `layers`, `buildSecondsCold`, `buildSecondsWarm`, `fixableC
 `fixableHigh`, and one `finding.v1` per remaining defect citing the CIS Docker Benchmark or
 NIST SP 800-190 section it breaks.
 
-If the container misbehaves at runtime, apply Emberdoor's debugging discipline (AUTHORING.md
+If the container misbehaves at runtime, apply Emberdoor's debugging discipline ([AUTHORING.md](https://github.com/fedcal/emberdoor/blob/main/AUTHORING.md)
 section 7) before editing the Dockerfile: reproduce, isolate one variable, measure and find the
 root cause. Most "container bugs" are configuration or signal-handling bugs, and random
 Dockerfile edits hide them.

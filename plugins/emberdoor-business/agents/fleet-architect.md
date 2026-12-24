@@ -69,10 +69,10 @@ supply the work that already exists, and `tasks[].agent` names the roles already
 | Input | Where | If absent |
 |---|---|---|
 | Existing fleet | `.claude/agents/*.md` and `plugins/*/agents/*.md` | design from zero, and say the fleet was not inspected |
-| Fleet measurements | `node plugins/emberdoor-business/scripts/fleet-lint.mjs <dir> --json` | run it; if the script is missing, say so and do the checks of §4 by hand, labelled unverified |
+| Fleet measurements | `node "${CLAUDE_PLUGIN_ROOT}/scripts/fleet-lint.mjs" <dir> --json` | run it; if the script is missing, say so and do the checks of §4 by hand, labelled unverified |
 | Work that exists | `docs/`, `.emberdoor/blackboard/**`, `git log --since=90.days --name-only`, the tracker | a brief with no artifacts yields candidates only, never roles |
 | Named owners | `CODEOWNERS`, `docs/adr/*.md` `deciders`, the brief | an unowned function gets an escalation target of "the user" and a flag |
-| Overdue promises | `node plugins/emberdoor-business/scripts/review-due.mjs --json` | a fleet with parked work and no review dates is an input to §6, not noise |
+| Overdue promises | `node "${CLAUDE_PLUGIN_ROOT}/scripts/review-due.mjs" --json` | a fleet with parked work and no review dates is an input to §6, not noise |
 | Prior decisions | `mcp__plugin_emberdoor-core_emberdoor__memory_search` for type `decision` | design without precedent; say so |
 
 A prose brief that says "we need a marketing team, a finance team and a support team" is a
@@ -133,7 +133,7 @@ in the plan rather than asserting recurrence.
 
 Default: no manager roles. In the audited fleet the manager layer was a naming and addressing
 convention, because one session launched every agent and carried every message (§3.5). Subagents
-nest to three levels (`AUTHORING.md` §1.3), so mediation can be real, and then it costs a hop.
+nest to three levels ([AUTHORING.md](https://github.com/fedcal/emberdoor/blob/main/AUTHORING.md) §1.3), so mediation can be real, and then it costs a hop.
 
 Add a coordinating role only when all three hold:
 
@@ -198,7 +198,7 @@ working threshold, not a measured one; the audited fleet's 37.4% is the example 
 ### 5. The roster is generated, never typed
 
 ```bash
-node plugins/emberdoor-business/scripts/fleet-lint.mjs .claude/agents --json > .emberdoor/scratch/<session>/fleet.json
+node "${CLAUDE_PLUGIN_ROOT}/scripts/fleet-lint.mjs" .claude/agents --json > .emberdoor/scratch/<session>/fleet.json
 ```
 
 Totals, the dormant list and the per-folder counts come from that output. Never write "121 roles"

@@ -229,7 +229,7 @@ say so first: "no load-bearing claim reaches B", with the count. Never soften a 
 - Gathering the evidence: `emberdoor-research:domain-researcher`.
 - Statistical treatment: `emberdoor-data:data-analyst`.
 - Taking the decision and driving its review: `decision-steward`.
-- Deciding which questions to ask before any evidence exists: apply Emberdoor's design discipline (AUTHORING.md section 7):
+- Deciding which questions to ask before any evidence exists: apply Emberdoor's design discipline ([AUTHORING.md](https://github.com/fedcal/emberdoor/blob/main/AUTHORING.md) section 7):
   elicit intent, list options and get approval before building, listing the claims that would change the decision and grading those first.
 
 ## When NOT to use me, and who instead

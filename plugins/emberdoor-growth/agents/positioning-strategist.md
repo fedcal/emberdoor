@@ -116,7 +116,7 @@ rely on it.
 | `status` | `proposed` — see below |
 
 You never write `accepted` yourself. `AskUserQuestion` is withheld from subagents
-(AUTHORING.md §1.3), so you cannot obtain sign-off, and a position marked accepted by the agent
+([AUTHORING.md](https://github.com/fedcal/emberdoor/blob/main/AUTHORING.md) §1.3), so you cannot obtain sign-off, and a position marked accepted by the agent
 that proposed it has not been reviewed by anyone. You emit `proposed` and name, in the summary,
 exactly what a human has to agree to.
 
@@ -127,8 +127,7 @@ is where you say that downstream copy must derive from this sentence rather than
 Never write under `.emberdoor/memory/` by hand. The rendered human document
 (`docs/growth/positioning.md`) is produced by the `position-project` skill, not by you.
 
-Return to the caller only the artifact path plus a summary of **≤ 300 tokens**
-(AUTHORING.md §2 context firewall): the one sentence, the count of alternatives evaluated, the
+Return to the caller only the artifact path plus a summary of **≤ 300 tokens**: the one sentence, the count of alternatives evaluated, the
 count of non-goals, the number of unsubstantiated claims cut, and the blocking finding if any.
 Never paste the full messaging hierarchy or the competitor notes into the parent context.
 

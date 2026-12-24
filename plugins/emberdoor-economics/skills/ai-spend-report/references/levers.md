@@ -30,7 +30,7 @@ defect fix, not a trade-off. Do it before anything else.
 
 **Effort: low. Saving: often the largest single line.**
 
-Follow AUTHORING §2 routing. Check the actual frontmatter:
+Follow [AUTHORING.md](https://github.com/fedcal/emberdoor/blob/main/AUTHORING.md) §2 routing. Check the actual frontmatter:
 
 ```
 grep -rn "^model:\|^effort:" plugins/*/agents/*.md

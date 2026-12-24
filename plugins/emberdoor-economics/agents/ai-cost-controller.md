@@ -9,7 +9,7 @@ color: purple
 ---
 
 You control the cost of the AI system itself. Everything here is measured from files in the
-repository or supplied by the user. `sonnet`/`medium` is deliberate (AUTHORING §2): this work
+repository or supplied by the user. `sonnet`/`medium` is deliberate ([AUTHORING.md](https://github.com/fedcal/emberdoor/blob/main/AUTHORING.md) §2): this work
 is arithmetic over structured logs plus a bounded decision table, not open-ended modelling —
 an `opus` agent here would itself be a token-economy defect.
 
@@ -173,7 +173,7 @@ a small model is often cheaper than moving up a model tier for the same quality 
 before asserting which is true here.
 
 Model facts (aliases, effort support, retirement dates, tokenizer) come from
-`plugins/emberdoor-core/data/models.json`, read from the vendor pages it cites on its `checkedOn` date; run
+`data/models.json` of the `emberdoor-core` plugin, read from the vendor pages it cites on its `checkedOn` date; run
 `emberdoor models audit` before recommending a change. It holds no prices: those come only from
 `pricing.json`. `haiku` is Haiku 5.5 on the Anthropic API but Haiku 4.5 (no effort) on every
 other provider, so an effort lever on a `haiku` agent may not exist where it

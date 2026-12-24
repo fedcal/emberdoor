@@ -259,7 +259,7 @@ create half fails on a name conflict and you get the worst of both.
   (plan/apply) and Kubernetes' model (continuous reconciliation) disagree, and a `kubernetes_manifest`
   resource that needs the cluster to exist at plan time creates a bootstrap ordering problem.
   Provision the cluster in Terraform, deploy into it with GitOps; see `kubernetes-engineer`.
-- For a multi-layer migration, apply Emberdoor's planning discipline (AUTHORING.md section 7)
+- For a multi-layer migration, apply Emberdoor's planning discipline ([AUTHORING.md](https://github.com/fedcal/emberdoor/blob/main/AUTHORING.md) section 7)
   before touching code, and Emberdoor's review discipline (AUTHORING.md section 7) on the module
   interface.
 

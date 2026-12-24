@@ -5,9 +5,9 @@
 > exhaustive, and nothing in it replaces a qualified professional.
 
 `pack.v2` sits beside `pack.v1` ([`PACK-FORMAT.md`](./PACK-FORMAT.md)), which is frozen and still
-loads (ADR-0003). The JSON Schema is `plugins/emberdoor-core/schemas/pack.v2.schema.json`; the rules the
-schema subset cannot express are in `plugins/emberdoor-core/lib/pack-rules.mjs` (`packProblems()`).
-Packs are read by the kernel loader, `plugins/emberdoor-core/lib/packs.mjs`, from the `packs/`
+loads (ADR-0003). The files named here belong to the `emberdoor-core`
+plugin. The JSON Schema is `schemas/pack.v2.schema.json`; the rules the schema subset cannot express
+are in `lib/pack-rules.mjs` (`packProblems()`). Packs are read by the kernel loader, `lib/packs.mjs`, from the `packs/`
 directory of **every enabled plugin**, so `emberdoor-legal`, `emberdoor-accounting` and
 `emberdoor-standards` can each ship packs with no cross-plugin dependency. Agents read them with
 `emberdoor packs list|show|check`.
@@ -99,5 +99,5 @@ fact evaluates as unknown.) Unknown never collapses into false.
 ## 6. Adding a pack
 
 1. Write it under your plugin's `packs/`, `lastReviewed: null`, fictitious nothing, invented nothing.
-2. Run `node scripts/validate-assets.mjs` and `emberdoor packs list`; both must be clean.
+2. Run `emberdoor packs list` and, in the Emberdoor repository, `node scripts/validate-assets.mjs`; both must be clean.
 3. State per control whether the citation was confirmed against the official text.

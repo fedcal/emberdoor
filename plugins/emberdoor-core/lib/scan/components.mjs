@@ -1,6 +1,6 @@
 /**
  * What a plugin manifest and a marketplace name: component paths, inline servers and hooks, and
- * the plugins a marketplace installs from this tree (AUTHORING.md §1.1).
+ * the plugins a marketplace installs from this tree.
  */
 import fs from 'node:fs';
 import path from 'node:path';

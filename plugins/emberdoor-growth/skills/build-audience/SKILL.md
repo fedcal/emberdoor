@@ -320,7 +320,7 @@ Emit `plan.v1` to `.emberdoor/blackboard/<wave>/audience-builder.json` via the M
 machine-checkable `gate` (a count of pieces shipped, a named file that must exist, a metric read
 from a named tool's output). Put the hours cost of each task in `waves[].tasks[].estimateHours`:
 that is what makes the budget check in exit criterion 2 arithmetic rather than opinion. Return to
-the caller only that path plus a summary of at most 300 tokens (AUTHORING.md §2 context firewall);
+the caller only that path plus a summary of at most 300 tokens;
 never paste the backlog or draft copy into the parent context.
 
 `outOfScope[]` must name, verbatim, every refused tactic: engagement bait,
@@ -392,7 +392,7 @@ observed baselines, `type: risk` for what nearly went wrong). Never write memory
 - **`emberdoor` MCP server unavailable** → runbook and memory mining are skipped and recorded as
   skipped; write the artifact to the blackboard path directly and state in the summary that it was
   not schema-validated.
-- **Working method** → apply Emberdoor's planning discipline (AUTHORING.md section 7) to structure the waves and
+- **Working method** → apply Emberdoor's planning discipline ([AUTHORING.md](https://github.com/fedcal/emberdoor/blob/main/AUTHORING.md) section 7) to structure the waves and
   Emberdoor's design discipline (AUTHORING.md section 7) to widen the inventory **before** cutting it to the hours budget. Use
   the step order above unchanged and cut with the step 3 gates.
 

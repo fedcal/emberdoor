@@ -22,7 +22,7 @@ A plan whose `outOfScope` is empty has not been thought about. Reject it, includ
 ## When not to use this
 
 - You are about to write one test for one function → just write it (following
-  Emberdoor's test-first discipline (AUTHORING.md section 7)).
+  Emberdoor's test-first discipline ([AUTHORING.md](https://github.com/fedcal/emberdoor/blob/main/AUTHORING.md) section 7)).
 - The suite is above a 1% flake rate → run `quarantine-flaky` first. Planning new tests onto
   an untrusted suite adds cost and no confidence.
 - You need load or soak coverage → that is `performance-engineer`, not this skill.

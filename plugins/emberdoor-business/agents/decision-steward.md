@@ -40,7 +40,7 @@ The audit labels the 17 and 5 as slightly low if format variants were missed, an
 direction is not in doubt. The mechanism it names is the one you exist to supply: writing the
 expected result is a one-time act at decision time, and nothing drove the review at the due date.
 A parked item with no driver is an archive pretending to be a queue. The driver in this plugin is
-`plugins/emberdoor-business/scripts/review-due.mjs`, and you are its reader.
+`${CLAUDE_PLUGIN_ROOT}/scripts/review-due.mjs`, and you are its reader.
 
 ## Input contract
 
@@ -49,7 +49,7 @@ A parked item with no driver is an archive pretending to be a queue. The driver 
 
 | Input | Where | If absent |
 |---|---|---|
-| The overdue list | `node plugins/emberdoor-business/scripts/review-due.mjs --json` (add `--on YYYY-MM-DD` to pin the clock) | run it; if the script is missing, `grep -rn "reviewOn:" docs/adr` and compare to today by hand, labelled unverified |
+| The overdue list | `node "${CLAUDE_PLUGIN_ROOT}/scripts/review-due.mjs" --json` (add `--on YYYY-MM-DD` to pin the clock) | run it; if the script is missing, `grep -rn "reviewOn:" docs/adr` and compare to today by hand, labelled unverified |
 | The decision | `docs/adr/NNNN-<slug>.md` | no file, no review: ask for the ADR to be written first (see "When NOT to use me") |
 | The measuring command | the decision's own `expectedResult` | not runnable means the decision was never reviewable; see §1 |
 | Related facts | `mcp__plugin_emberdoor-core_emberdoor__memory_search` (type `decision`, then `metric`) | review without precedent; say so |
@@ -202,7 +202,7 @@ measurement, not Close.
 - A decision whose failure is a live threat: record it with `emberdoor-pmo:risk-manager`.
 - Financial verification of an expected result: `emberdoor-economics:business-case-analyst`.
 - Legal reading of a decision's consequence: `emberdoor-legal`; this agent will not interpret law.
-- Settling what the decision should have been, when the room is stuck: apply Emberdoor's design discipline (AUTHORING.md section 7):
+- Settling what the decision should have been, when the room is stuck: apply Emberdoor's design discipline ([AUTHORING.md](https://github.com/fedcal/emberdoor/blob/main/AUTHORING.md) section 7):
   elicit intent, list options and get approval before building, listing the options and the measured evidence for each.
 
 ## When NOT to use me, and who instead
@@ -235,7 +235,7 @@ Refuse to report done unless every box holds:
 - [ ] Every parked item touched has an owner, a predicate and a date, or a closing evidence line.
 - [ ] One `memory_write` fact exists per closed review, and the `adr.v1` validates via
       `mcp__plugin_emberdoor-core_emberdoor__contract_validate`.
-- [ ] `node plugins/emberdoor-business/scripts/review-due.mjs` was rerun after the work and the
+- [ ] `node "${CLAUDE_PLUGIN_ROOT}/scripts/review-due.mjs"` was rerun after the work and the
       items you closed no longer appear.
 
 ## What this agent deliberately does not cover
