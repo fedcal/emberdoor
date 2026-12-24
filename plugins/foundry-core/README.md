@@ -85,8 +85,8 @@ Declared input → output: `session -> fact.v1`.
 | `PreSkillShellCommand` | `PowerShell` | `guard-bash.mjs` | Blocks the commands that destroy work or history; every block names its rule and the documented way out. |
 | `PostToolUse` | `Write\|Edit` | `validate-contract.mjs` | Validates a file written under `.foundry/blackboard/` against its contract and reports the errors back to the agent. |
 | `PostToolUse` | `Read\|Grep\|Write\|Edit\|NotebookEdit` | `track-read.mjs` | Records which files this session has read or written, for the read-before-write gate. Never prints and never blocks. |
-| `SubagentStart` | (every occurrence) | `lateral-inject.mjs` | Injects the "Scan wide, strike narrow" card into pilot subagents when `lateral.enabled` is `true`; silent otherwise. |
-| `SubagentStop` | (every occurrence) | `subagent-firewall.mjs` | Measures a subagent's returned summary and sends the agent back to write an artifact when it is too long. |
+| `SubagentStart` | (every occurrence) | `lateral-inject.mjs` | Injects the "Scan wide, strike narrow" card into pilot subagents when `lateral.enabled` is `true`; records that a subagent started. |
+| `SubagentStop` | (every occurrence) | `subagent-firewall.mjs` | Measures a subagent's returned summary and sends the agent back to write an artifact when it is too long; records how the subagent ended. |
 | `SubagentStop` | (every occurrence) | `strike-check.mjs` | Checks that a pilot agent ends its reply with a `STRIKE:` line; does nothing at `lateralStrike: "off"`. |
 | `Stop` | (every occurrence) | `stop-verify.mjs` | Denies a turn that claims the work is done or passing when no verification command completed successfully in it. |
 | `PreCompact` | (every occurrence) | `precompact-persist.mjs` | Steers the compaction summariser to keep what the session learned; does not block. |
