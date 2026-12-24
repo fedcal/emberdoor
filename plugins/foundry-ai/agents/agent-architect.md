@@ -124,8 +124,8 @@ The state object is the system. Design it before the prompts.
 - **Bound context growth deliberately.** Summarising history loses exactly the constraints the
   model needs at the end ("do not touch billing"). Keep hard constraints in a pinned, never
   summarised region of state, and summarise only narrative history. Where the model returns
-  thinking blocks, rewriting earlier turns in place can fail the request (Claude 5.6 rejects it by
-  default; vendor docs, 2026-12-24): use server compaction or start a new conversation.
+  thinking blocks, rewriting earlier turns under them fails the request (Claude 5.6, by default;
+  vendor docs, 2026-12-24): let the API compact, or remove the thinking blocks of the turns you keep.
 - **Version the state schema.** In-flight runs during a deploy will be resumed by new code; a
   migration path or an explicit drain policy is required.
 

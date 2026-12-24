@@ -56,7 +56,7 @@
       "context": 1000000, "maxOutput": 128000, "effort": ["low", "medium", "high", "xhigh", "max"], "effortDefaultApi": "medium", "effortDefaultClaudeCode": "medium",
       "claudeCodeAlias": "opus", "minClaudeCode": "2.1.354", "tokenizer": "newer tokenizer, about 30% more tokens than models before Claude 4.7 (S33)",
       "caveats": ["Thinking cannot be disabled: thinking types disabled and between_tools return 400 (S36).", "Rejects forced tool use (tool_choice any or tool), temperature, top_p, top_k, assistant prefill and thinking budgets with 400 (S36).", "Editing anything before a returned thinking block (system prompt, tools, earlier messages) returns 400 by default (S36).", "Structured outputs and strict tools: a new stop_reason schema_enforcement_failed, and 400 for most keywords outside JSON Schema (S36).", "Requires 30-day data retention unless the organisation is eligible for zero data retention with it (S31).", "Fast mode is not on the Claude API; it is on Claude Models on Google Cloud (S23)."],
-      "source": "S1, S2, S22, S29, S31, S36 (https://platform.claude.com/docs/en/models/opus-5-6/overview)", "checkedOn": "2026-12-24", "expires": "2027-02-28"
+      "source": "S1, S2, S22, S29, S31, S36 (https://platform.claude.com/docs/en/models/opus-5-6/migration-guide)", "checkedOn": "2026-12-24", "expires": "2027-02-28"
     },
     {
       "id": "claude-opus-5-5", "family": "opus", "status": "legacy", "released": "2026-09-22", "retirementFloor": "2027-09-22",
@@ -70,7 +70,7 @@
       "context": 1000000, "maxOutput": 128000, "effort": ["low", "medium", "high", "xhigh", "max"], "effortDefaultApi": "medium", "effortDefaultClaudeCode": "medium",
       "claudeCodeAlias": "sonnet", "minClaudeCode": "2.1.354", "tokenizer": "newer tokenizer, about 30% more tokens than models before Claude 4.7 (S33)",
       "caveats": ["Thinking cannot be disabled: thinking types disabled and between_tools return 400 (S37).", "Rejects forced tool use (tool_choice any or tool), temperature, top_p, top_k, assistant prefill and thinking budgets with 400 (S37).", "Editing anything before a returned thinking block (system prompt, tools, earlier messages) returns 400 by default (S37).", "Structured outputs and strict tools: a new stop_reason schema_enforcement_failed, and 400 for most keywords outside JSON Schema (S37)."],
-      "source": "S1, S2, S22, S29, S32, S37 (https://platform.claude.com/docs/en/models/sonnet-5-6/overview)", "checkedOn": "2026-12-24", "expires": "2027-02-28"
+      "source": "S1, S2, S22, S29, S32, S37 (https://platform.claude.com/docs/en/models/sonnet-5-6/migration-guide)", "checkedOn": "2026-12-24", "expires": "2027-02-28"
     },
     {
       "id": "claude-sonnet-5-5", "family": "sonnet", "status": "legacy", "released": "2026-09-28", "retirementFloor": "2027-09-28",

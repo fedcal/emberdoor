@@ -155,8 +155,9 @@ more context than the accuracy they buy.
   reserve — and enforce the budget in code. Assemble with a deterministic truncation policy that
   **can never drop the instructions or the hard constraints**; drop history first, then the
   lowest-ranked context, and log every truncation. In a multi-turn conversation that sends
-  thinking blocks back, do not drop or rewrite earlier turns: Claude 5.6 rejects the request by
-  default (vendor docs, 2026-12-24). Append, start a new conversation or use server compaction.
+  thinking blocks back, rewriting or trimming earlier turns under the kept thinking fails: Claude
+  5.6 rejects the request by default (vendor docs, 2026-12-24). Append only, let the API compact,
+  or remove the thinking blocks of the turns you keep.
 - **Order for prefix caching.** Put the stable content (role, constraints, examples) first and
   the volatile content (retrieved data, user turn) last. Changing a single character early in
   the prompt invalidates any prefix cache for every subsequent request — a large, easily avoided

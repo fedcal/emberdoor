@@ -111,9 +111,10 @@ answerable ones. Tuning one without watching the other produces a system that de
   reserve. Enforce it in code, not by hoping.
 - The truncation policy **can never drop instructions or hard constraints**. Drop history first,
   then the lowest-ranked context. Log every truncation with the section and the amount — silent
-  truncation is how a system degrades without a single error in the logs. Exception: a multi-turn
-  conversation that sends thinking blocks back must not drop or rewrite earlier turns (Claude 5.6
-  rejects it by default; vendor docs, 2026-12-24).
+  truncation is how a system degrades without a single error in the logs. In a multi-turn
+  conversation, if you trim or rewrite earlier turns, also remove the thinking blocks of the turns
+  you keep, or let the API compact (Claude 5.6 rejects the request otherwise; vendor docs,
+  2026-12-24).
 - Order stable content first (role, constraints, examples) and volatile content last, so a prefix
   cache can survive between requests; a one-character change early in the prompt invalidates it
   for every subsequent request. Confirm your provider's caching semantics before relying on this,

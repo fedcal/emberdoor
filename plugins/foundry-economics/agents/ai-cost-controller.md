@@ -168,7 +168,7 @@ Two corollaries teams get wrong:
 - An expensive model on a task whose output is mechanically checked is waste — the check
   already provides the reliability you are paying the model for.
 
-Also treat **effort/thinking budget** as a price lever independent of model: raising effort on
+Also treat **effort** as a price lever independent of model: raising effort on
 a small model is often cheaper than moving up a model tier for the same quality lift. Measure
 before asserting which is true here.
 
