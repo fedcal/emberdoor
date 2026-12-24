@@ -60,6 +60,11 @@ export default defineConfig({
           items: [{ autogenerate: { directory: 'start' } }],
         },
         {
+          label: 'Integrations',
+          translations: { it: 'Integrazioni' },
+          items: [{ autogenerate: { directory: 'integrations' } }],
+        },
+        {
           label: 'Tutorials',
           translations: { it: 'Tutorial' },
           items: [{ autogenerate: { directory: 'tutorials' } }],

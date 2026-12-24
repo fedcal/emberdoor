@@ -1,12 +1,17 @@
 ---
 title: Panoramica della documentazione
-description: "Quattro modi di entrare nella documentazione di Foundry, secondo ciò che vuoi fare: provarlo, valutarlo, svolgere un compito o capire come funziona."
+description: "Cinque modi di entrare nella documentazione di Foundry, secondo ciò che vuoi fare: provarlo, valutarlo, svolgere un compito o capire come funziona."
 sidebar:
   order: 0
 last_reviewed: "2026-12-08"
 ---
 
-La documentazione ha quattro porte. Scegli quella che corrisponde a ciò che vuoi fare adesso.
+La documentazione ha cinque porte. Scegli quella che corrisponde a ciò che vuoi fare adesso.
+
+## Aggiungerlo a un progetto che hai già
+
+- [Aggiungere Foundry a un progetto esistente](/foundry/it/integrations/add-to-existing-project/) è la pagina da leggere per prima.
+- [Integrazioni](/foundry/it/integrations/) mostra come collegare GitHub, Jira Cloud, Slack, GitLab e Linear.
 
 ## Provarlo su un progetto
 
