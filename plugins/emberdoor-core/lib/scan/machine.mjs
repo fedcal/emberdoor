@@ -11,6 +11,7 @@ import { judgeMarketplaces } from './marketplaces.mjs';
 import { safe } from './safe-text.mjs';
 import { LIMITS } from './limits.mjs';
 import { stateBases } from '../state-folders.mjs';
+import { isOwnPluginKey, pluginAliases } from '../names.mjs';
 
 const ASSET_DIRS = ['rules', 'agents', 'skills', 'commands', 'output-styles'];
 
@@ -91,6 +92,13 @@ function pluginLayer(ctx, name, install) {
   }
 }
 
+/** An enabled plugin as the registry may spell it: one of ours under each of its names, in the same marketplace. */
+function spellings(key) {
+  if (!isOwnPluginKey(key)) return [key];
+  const [plugin, marketplace] = key.split('@');
+  return [key, ...pluginAliases(plugin).map((name) => `${name}@${marketplace}`)];
+}
+
 /** Installed plugins that are enabled by the merged `enabledPlugins`, later layers winning. */
 function plugins(ctx, settingsLayers) {
   const dir = path.join(ctx.home, '.claude', 'plugins');
@@ -99,11 +107,16 @@ function plugins(ctx, settingsLayers) {
   judgeMarketplaces(ctx, known, at('known_marketplaces.json'));
   const installed = readJson(ctx, path.join(dir, 'installed_plugins.json'), ctx.home, at('installed_plugins.json'));
   const enabled = Object.assign({}, ...settingsLayers.map((s) => s?.enabledPlugins ?? {}));
-  for (const [key, on] of Object.entries(enabled).sort()) {
-    if (on !== true) continue;
+  const installOf = (key) => [installed?.plugins?.[key]].flat().filter(Boolean)
+    .find((e) => !e.projectPath || path.resolve(e.projectPath) === ctx.root);
+  // Every installed copy that may be the one that runs is read, unless it is switched off by its own name.
+  const running = Object.entries(enabled).filter(([, on]) => on === true).flatMap(([key]) => {
+    const copies = spellings(key).filter((k) => installOf(k)?.installPath && enabled[k] !== false);
+    return copies.length ? copies : [key];
+  });
+  for (const key of [...new Set(running)].sort()) {
     const name = safe(key.split('@')[0], 60);
-    const entry = [installed?.plugins?.[key]].flat().filter(Boolean)
-      .find((e) => !e.projectPath || path.resolve(e.projectPath) === ctx.root);
+    const entry = installOf(key);
     if (!entry?.installPath) ctx.cnm({ layer: `plugin:${name}`, path: name }, 'enabled, but no installed copy was found');
     else pluginLayer(ctx, name, path.resolve(entry.installPath));
   }

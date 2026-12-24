@@ -31,8 +31,9 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
   days. The scanned project's decision files apply only when named.
   On Windows mode bits do not say who may write or run a file: the report says once that file
   permissions were not checked, and exits 2.
-  A project set up under the earlier name is scanned the same way: `.foundry/` and `.emberdoor/` are both
-  read when both exist, and each finding names its folder.
+  A project set up before the change of name is scanned the same way: its state folder is read under either
+  name, both when both exist, and each finding names its folder.
+  A plugin enabled under its earlier name is read where it is installed under the present one.
   Limits: see the how-to and the Limits page. Not done in this slice (M96): the exit-code box awaits an
   independent review, SARIF is not validated against a committed schema, the self-scan in CI is
   non-blocking, nothing has run on Windows, and there is no `emberdoor doctor --security`.

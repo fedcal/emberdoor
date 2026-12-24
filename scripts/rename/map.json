@@ -40,7 +40,8 @@
     { "path": "^docs/adr/README\\.md$", "re": "0012-", "why": "the decision about the name" },
     { "path": "^(?:CHANGELOG\\.md|site/src/content/docs/(?:en|it)/project/changelog\\.md)$", "re": "is the new name of", "why": "the changelog entry of the rename, on one line" },
     { "path": "^ROADMAP\\.md$", "re": "^\\| R25 \\|", "why": "the risk is the old name" },
-    { "path": "^docs/research/parity/competitors-and-communication\\.md$", "re": "gh search repos foundry", "why": "a search for the old name, and what it found" }
+    { "path": "^docs/research/parity/competitors-and-communication\\.md$", "re": "gh search repos foundry", "why": "a search for the old name, and what it found" },
+    { "path": "^site/src/content/docs/(?:en|it)/how-to/scan-agent-surface\\.md$", "re": "\\.foundry/`", "why": "tells a person with a project of before which folder the scanner reads" }
   ],
   "rules": [
     { "id": "third-party-names", "class": "third-party", "kind": "third-party product", "re": "\\bfoundry-rs(?:/foundry)?\\b|\\b(?:Microsoft|Azure AI|Palantir|Cloud) Foundry\\b|\\bllm-foundry\\b|\\bFoundry VTT\\b|\\b(?:CLAUDE_CODE_USE|ANTHROPIC)_FOUNDRY\\w*" },
