@@ -37,6 +37,7 @@ import { enabledPluginNames as enabledPluginsIn, pluginFolders } from '../lib/pl
 import { migrateCommand } from '../lib/migrate.mjs';
 import { profileConfig } from '../lib/names.mjs';
 import { stateBases } from '../lib/state-folders.mjs';
+import { MarketplaceUnknown, declareMarketplace, marketplaceInUse, marketplaceLines, offForPerson, offLines, pluginIdsToAdd } from '../lib/marketplace.mjs';
 import { packsCommand } from '../lib/packs-cli.mjs';
 import { eolCommand } from '../lib/eol-cli.mjs';
 import { gatesCommand } from '../lib/gates-report.mjs';
@@ -699,12 +700,11 @@ function profilesDir({ allowOverride = !projectInitialised() } = {}) {
  * back to the manifest while `false` is a deliberate off switch. Dropping it re-enabled a
  * plugin the user had turned off — the opposite of the set union the docs promise.
  */
-function mergeEnabledPlugins(current, plugins) {
+function mergeEnabledPlugins(current, ids) {
   const kept = Array.isArray(current)
     ? Object.fromEntries(current.map((k) => [k, true]))
     : { ...(current || {}) };
-  for (const p of plugins) kept[`${p}@emberdoor`] = true;
-  return kept;
+  return { ...kept, ...Object.fromEntries(ids.map((id) => [id, true])) };
 }
 
 function profile(args) {
@@ -829,16 +829,27 @@ function profile(args) {
   // hooks, statusLine, env, model and every permission rule, while the docs promise the file is
   // "merged, never replaced". A file we cannot read is a file we must not overwrite. Claude Code
   // itself rejects a settings file with a trailing comma, so this is a state users really reach.
-  let current = {};
-  if (fs.existsSync(settingsPath)) {
-    const parsed = readJson(settingsPath);
-    if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) {
-      console.error(`Refusing to apply a profile: ${settingsPath} is not a JSON object.`);
-      console.error('Applying the profile now would replace its contents. Fix the file, then re-run.');
-      process.exitCode = 1;
-      return;
-    }
-    current = parsed;
+  // The same holds for config.json. settings.local.json is only asked what to tell this person.
+  const localPath = path.join(ROOT, '.claude', 'settings.local.json');
+  for (const file of [settingsPath, localPath, P.config].filter((f) => fs.existsSync(f))) {
+    const parsed = readJson(file);
+    if (parsed !== null && typeof parsed === 'object' && !Array.isArray(parsed)) continue;
+    console.error(`Refusing to apply a profile: ${file} is not a JSON object.`);
+    console.error(file === localPath
+      ? 'It may say which plugins you switched off. Nothing was written. Fix the file, then re-run.'
+      : 'Applying the profile now would replace its contents. Nothing was written. Fix the file, then re-run.');
+    process.exitCode = 1;
+    return;
+  }
+  const current = readJson(settingsPath) ?? {};
+
+  // An id is found only under the name the marketplace has on this computer (lib/marketplace.mjs).
+  let marketplace;
+  try { marketplace = marketplaceInUse({ plugin: 'emberdoor-core' }); } catch (err) {
+    if (!(err instanceof MarketplaceUnknown)) throw err;
+    console.error(`could-not-measure: ${err.message}. The name of the marketplace on this computer is not known, so nothing was written.`);
+    process.exitCode = 2;
+    return;
   }
 
   // `emberdoor profile` is documented as the safe one-command way to configure a project, so
@@ -848,16 +859,15 @@ function profile(args) {
   const guardedPerms = guardPermissions(prof.permissions, current.permissions);
   const { permissions, notices } = mergePermissions(current.permissions || {}, guardedPerms.permissions);
 
+  const { ids, off } = pluginIdsToAdd(plugins, marketplace.names, current.enabledPlugins);
+  const person = offForPerson(plugins.filter((p) => !off.includes(p)), marketplace.names, readJson(localPath)?.enabledPlugins);
   const merged = {
     ...current,
-    extraKnownMarketplaces: {
-      ...(current.extraKnownMarketplaces || {}),
-      emberdoor: { source: { source: 'github', repo: 'fedcal/emberdoor' } },
-    },
+    extraKnownMarketplaces: declareMarketplace(current.extraKnownMarketplaces, marketplace),
     // Claude Code stores enabledPlugins as a record {"<plugin>@<marketplace>": bool}.
     // Spreading that object into an array threw "is not iterable" on every project
     // that already had plugins enabled — which is every real project.
-    enabledPlugins: mergeEnabledPlugins(current.enabledPlugins, plugins),
+    enabledPlugins: mergeEnabledPlugins(current.enabledPlugins, ids),
     permissions,
   };
   safeWrite(ROOT, settingsPath, JSON.stringify(merged, null, 2) + '\n');
@@ -878,6 +888,7 @@ function profile(args) {
 
   console.log(`Applied profile "${prof.id}".`);
   console.log(`  plugins:  ${plugins.join(', ')}`);
+  for (const line of [...marketplaceLines(marketplace), ...offLines(off, person)]) console.log(`  ${line}`);
   console.log(`  settings: ${path.relative(ROOT, settingsPath)}`);
   for (const line of notices) console.log(`  ${line}`);
   console.log(`  config:   ${path.relative(ROOT, P.config)} (enforcement: ${cfg.enforcement})`);

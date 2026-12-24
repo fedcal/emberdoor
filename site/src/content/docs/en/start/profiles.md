@@ -83,8 +83,13 @@ What a scale does today, and what it does not:
 
 **`.claude/settings.json`** — merged, never replaced:
 
-- `extraKnownMarketplaces.emberdoor` is set to the GitHub source `fedcal/emberdoor`.
-- `enabledPlugins` gains `<plugin>@emberdoor` for each plugin in the profile, as a set union. From
+- `extraKnownMarketplaces.emberdoor` is set to the GitHub source `fedcal/emberdoor`, unless the project
+  has an entry of that name.
+- `enabledPlugins` gains `<plugin>@emberdoor` for each plugin in the profile, as a set union. A plugin
+  that the project switched off stays off and is named. One that you switched off in
+  `.claude/settings.local.json` is still written for the others, and the output says so. On a
+  computer that has the marketplace under its earlier name, `foundry`, both the ids and the marketplace are
+  written under both names, so the project works on other computers too. From
   Claude Code 2.1.349 this enables a plugin but does not install it: see
   [Installation](/en/start/installation/).
 - `permissions.ask` and `.deny` gain the profile's entries, as set unions.

@@ -89,6 +89,34 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
 - **`github-setup` and `github-operator` no longer start every ruleset in `evaluate` mode**, which GitHub
   offers only with GitHub Enterprise. Elsewhere a new ruleset starts `disabled`, the open pull requests
   it would stop are listed, then it is set `active`; an existing ruleset keeps its enforcement (#387).
+- `emberdoor profile` and `scripts/install.mjs` wrote plugin ids ending in `@emberdoor` also on a computer
+  where the marketplace is still registered under its former name, `foundry`, where Claude Code does not find
+  them. There they now write each id under both names, so a shared project works on updated and on new
+  computers, and say so. The price: Claude Code registers the second marketplace on the updated computer
+  too, and a computer without `foundry` logs a failed install of it at every session. If another
+  marketplace has the name `emberdoor` there, they write `foundry` only. On all other computers they
+  write `emberdoor` only. When the name cannot be established they write nothing and exit 2 (#379).
+
+  **What to run on such a computer:** `emberdoor profile <id>` again, which adds the ids that work and keeps
+  the ones that are there. Then, for each plugin of the profile that is not installed yet:
+
+  ```bash
+  claude plugin install <name>@foundry --scope project
+  ```
+
+- A plugin that a project switched off, under either name, is no longer turned on by `emberdoor profile` or
+  the installer. The output names it. What one person switched off in `.claude/settings.local.json` changes
+  nothing for the others: the output says what stays off for that person only, and which line keeps it off
+  under both names (#388).
+- The installer brings ids of a former plugin name up to date and leaves the marketplace after the `@` as it
+  is. An entry of the project for our marketplace is no longer overwritten, and only its address and `ref`
+  are copied from Claude Code's registry. `emberdoor uninstall` removes only the marketplace names the
+  installer added, and finds an id that Claude Code renamed after the install.
+- **The installer no longer replaces a file it cannot read.** With a JSON mistake in `.claude/settings.json`,
+  `.mcp.json` or the project's `config.json` it stops before the first write, names the file and exits 2; in
+  marketplace mode also for `.claude/settings.local.json`. `emberdoor profile` stops for `config.json` and
+  `settings.local.json` too, with exit 1 (#381).
+- The `emberdoor-init` skill no longer writes plugin ids by hand: they come from `emberdoor profile`.
 
 ## [0.3.5] — 2026-12-24
 

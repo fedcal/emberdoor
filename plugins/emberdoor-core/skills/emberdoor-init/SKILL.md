@@ -75,18 +75,11 @@ Retrieve full facts with the `emberdoor` MCP tool `memory_search`. Do not read `
 Before any recurring or error-prone task, check `runbook_list`.
 ```
 
-Add to `.claude/settings.json` (merge, never overwrite):
+Never write a plugin id or a marketplace into `.claude/settings.json` by hand. An id works only under
+the name the marketplace is registered under, which on an updated computer may be an earlier one.
+Step 6 finds that name and writes both.
 
-```json
-{
-  "extraKnownMarketplaces": {
-    "emberdoor": { "source": { "source": "github", "repo": "fedcal/emberdoor" } }
-  },
-  "enabledPlugins": { "emberdoor-core@emberdoor": true }
-}
-```
-
-### 6. Apply a profile if one was named
+### 6. Apply a profile
 
 Profiles live in `profiles/*.json` in the Emberdoor repository and select the plugin set, permissions
 and MCP servers for a kind of project. Run:
@@ -94,6 +87,19 @@ and MCP servers for a kind of project. Run:
 ```bash
 node "${CLAUDE_PLUGIN_ROOT}/bin/emberdoor.mjs" profile <name>
 ```
+
+If no profile was named, run the command without a name: it lists the profiles and writes nothing. Let
+the user choose one, or none. With none, `.claude/settings.json` gets no plugin id, and the plugins
+the user has installed go on working.
+
+If it answers `No profiles directory found`, this installation does not carry the profiles; the
+marketplace's own copy does. Run `claude plugin marketplace list --json`, take the `installLocation`
+of our marketplace, and run the same command, from the project, with
+`<installLocation>/plugins/emberdoor-core/bin/emberdoor.mjs`. If that file is not there, tell the user
+and write no plugin id.
+
+Relay what it prints about the marketplace and any plugin it `left off`. A plugin that somebody
+switched off stays off: do not turn it on yourself.
 
 The profile applies only what tightens the project, in any project: it never adds `allow` rules,
 never sets a looser `defaultMode` and never lowers `enforcement`, so the project stays at `gate`.

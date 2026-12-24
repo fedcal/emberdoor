@@ -278,13 +278,18 @@ export function revertMerges(root, state, apply) {
     // removed, never another plugin, a person's own hook or another MCP server (re-review of 03a6e37).
     for (const key of m.settings.enabledPlugins || []) {
       if (!isOwnPluginKey(key)) { actions.push(`settings.json: refused enabledPlugins "${key}" (not an Emberdoor plugin)`); continue; }
-      if (next.enabledPlugins && key in next.enabledPlugins) {
-        delete next.enabledPlugins[key];
-        actions.push(`settings.json: remove enabledPlugins "${key}"`);
+      // Claude Code renames an id after a plugin changed its name, and the record does not follow:
+      // the same plugin in the same marketplace is then the entry that was added.
+      const [name, marketplace] = key.split('@');
+      const there = [key, ...pluginAliases(name).map((alias) => `${alias}@${marketplace}`)].find((k) => next.enabledPlugins && Object.hasOwn(next.enabledPlugins, k));
+      if (there) {
+        delete next.enabledPlugins[there];
+        actions.push(`settings.json: remove enabledPlugins "${there}"`);
       }
     }
-    // The record says only that the installer added one; under which name depends on its release.
-    for (const id of m.settings.marketplace ? PRODUCT_NAMES : []) {
+    // The names the installer added. `true`, written up to 0.3.5, does not say which.
+    const added = m.settings.marketplace;
+    for (const id of PRODUCT_NAMES.filter((n) => added === true || (Array.isArray(added) && added.includes(n)))) {
       if (!next.extraKnownMarketplaces?.[id]) continue;
       delete next.extraKnownMarketplaces[id];
       actions.push(`settings.json: remove extraKnownMarketplaces "${id}"`);
