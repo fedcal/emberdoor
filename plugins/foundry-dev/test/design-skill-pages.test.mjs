@@ -1,0 +1,113 @@
+/** The design skills: who answers which request, and whether the commands and examples on the pages work. */
+import { test, describe, after } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+const PLUGINS = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+const SKILLS = path.join(PLUGINS, 'foundry-dev', 'skills');
+const read = (f) => fs.readFileSync(f, 'utf8').replace(/\r\n/g, '\n');
+const page = (rel) => read(path.join(SKILLS, rel));
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'foundry-design-pages-'));
+after(() => fs.rmSync(tmp, { recursive: true, force: true }));
+
+const descriptions = fs.readdirSync(PLUGINS).flatMap((plugin) => {
+  const root = path.join(PLUGINS, plugin, 'skills');
+  return fs.existsSync(root) ? fs.readdirSync(root).filter((s) => fs.existsSync(path.join(root, s, 'SKILL.md')))
+    .map((s) => ({ skill: `${plugin}:${s}`, text: /^description: (.*)$/m.exec(read(path.join(root, s, 'SKILL.md')))?.[1].toLowerCase() ?? '' })) : [];
+});
+
+describe('one request, one skill', () => {
+  for (const [phrase, owner] of [
+    ['something modern', 'design-direction'],
+    ['looks generic', 'design-direction'],
+    ['made by ai', 'design-direction'],
+    ['new site', 'design-direction'],
+    ['redesign is about to start', 'design-direction'],
+    ['fonts must be chosen', 'design-typography'],
+    ['line length', 'design-typography'],
+    ['headings do not stand out', 'design-typography'],
+    ['frosted glass', 'apply-visual-style'],
+    ['alert or status colours', 'design-palette'],
+  ]) test(`"${phrase}" is claimed by ${owner} alone`, () => {
+    assert.deepEqual(descriptions.filter((d) => d.text.includes(phrase)).map((d) => d.skill), [`foundry-dev:${owner}`]);
+  });
+  test('no design skill but the direction one answers a wish for a modern look', () => {
+    for (const s of ['apply-visual-style', 'design-palette', 'design-tokens', 'design-typography']) assert.doesNotMatch(descriptions.find((d) => d.skill === `foundry-dev:${s}`).text, /modern/);
+  });
+  test('the neighbours name the new owners', () => {
+    for (const rel of ['apply-visual-style/SKILL.md', 'design-tokens/SKILL.md', '../agents/ux-architect.md']) for (const s of ['`design-direction`', '`design-typography`']) assert.ok(page(rel).includes(s), `${rel} ${s}`);
+  });
+});
+
+/** Runs a printed command the way it is written, without a shell: `node "<script>" args`. */
+function runPrinted(skill, line, cwd) {
+  const words = [...line.matchAll(/"([^"]*)"|(\S+)/g)].map((m) => (m[1] ?? m[2]).replace('${CLAUDE_SKILL_DIR}', path.join(SKILLS, skill)));
+  assert.equal(words[0], 'node');
+  return spawnSync(process.execPath, words.slice(1), { cwd, encoding: 'utf8' });
+}
+const commands = (text) => [...text.matchAll(/```bash\n([\s\S]*?)```/g)].flatMap((m) => m[1].split('\n')).filter((l) => l.startsWith('node '));
+const blocks = (text, kind) => [...text.matchAll(new RegExp(`\`\`\`${kind}\\n([\\s\\S]*?)\`\`\``, 'g'))].map((m) => m[1]);
+
+describe('design-direction, as printed', () => {
+  const [form, example] = blocks(page('design-direction/references/record.md'), 'markdown');
+  const at = (record) => {
+    const root = fs.mkdtempSync(path.join(tmp, 'd-'));
+    fs.mkdirSync(path.join(root, 'docs'));
+    fs.writeFileSync(path.join(root, 'docs', 'direction.md'), record);
+    for (const f of ['before.html', 'index.html']) fs.writeFileSync(path.join(root, f), '<h1>Bread</h1>');
+    return root;
+  };
+  test('every command runs on the example record and exits 0', () => {
+    const lines = [...commands(page('design-direction/SKILL.md')), ...commands(page('design-direction/references/look-rules.md'))];
+    assert.equal(lines.length, 5);
+    for (const line of lines) { const r = runPrinted('design-direction', line, at(example)); assert.equal(r.status, 0, `${line}\n${r.stdout}${r.stderr}`); }
+  });
+  test('the empty form asks all five questions and is not approved', () => {
+    const r = runPrinted('design-direction', commands(page('design-direction/SKILL.md')).at(-2), at(form));
+    assert.equal(r.status, 1);
+    assert.equal((r.stderr.match(/^EMPTY/gm) ?? []).length, 5, r.stderr);
+    assert.match(r.stderr, /NOT APPROVED/);
+  });
+  test('the page lists every line the check can print, and every rule that ships', () => {
+    const source = page('design-direction/scripts/check-direction.mjs');
+    const tags = new Set([...source.matchAll(/[`'"]([A-Z][A-Z ]{3,20}[A-Z]) {2}/g)].map((m) => m[1]));
+    tags.delete('NOT MEASURED');
+    assert.ok(tags.size >= 5);
+    for (const t of tags) assert.ok(page('design-direction/SKILL.md').includes(`\`${t}\``), t);
+    const rules = JSON.parse(page('design-direction/data/look-rules.json')).rules;
+    const text = page('design-direction/references/look-rules.md');
+    for (const r of rules) { assert.ok(text.includes(`\`${r.id}\``), r.id); assert.ok(text.includes(r.expiry)); for (const s of r.source) assert.ok(text.includes(s.url), s.url); }
+  });
+});
+
+describe('design-typography, as printed', () => {
+  test('its command and the manifests of its pages run', () => {
+    const root = fs.mkdtempSync(path.join(tmp, 't-'));
+    fs.mkdirSync(path.join(root, 'src', 'styles'), { recursive: true });
+    fs.writeFileSync(path.join(root, 'src', 'styles', 's.css'), blocks(page('design-typography/SKILL.md'), 'css')[0]);
+    const [line] = commands(page('design-typography/SKILL.md'));
+    assert.equal(runPrinted('design-typography', line, root).status, 0);
+    const values = blocks(page('design-typography/references/measures.md'), 'json').find((b) => b.includes('"values"'));
+    fs.writeFileSync(path.join(root, 'app.json'), values);
+    const r = runPrinted('design-typography', 'node "${CLAUDE_SKILL_DIR}/scripts/check-type.mjs" --manifest app.json', root);
+    assert.equal(r.status, 0, r.stderr);
+    for (const b of [...blocks(page('design-typography/SKILL.md'), 'json'), ...blocks(page('design-typography/references/measures.md'), 'json')]) assert.doesNotThrow(() => JSON.parse(b));
+  });
+  test('the limits on the page are those of the script', async () => {
+    const { LIMITS } = await import('../skills/design-typography/scripts/check-type.mjs');
+    const table = /\| Rule \| House limit[\s\S]*?\n\n/.exec(page('design-typography/SKILL.md'))[0];
+    for (const [name, row] of [['families', 'Text families'], ['step', 'Step between'], ['range', 'Largest size'], ['lineLength', 'Line of reading'], ['lineHeight', 'Line height']]) {
+      assert.match(table, new RegExp(`\\| ${row}[^|]*\\| ${String(LIMITS[name]).replace('.', '\\.')}\\b`), name);
+    }
+  });
+  test('the page explains every line the check can print', () => {
+    const tags = new Set([...page('design-typography/scripts/check-type.mjs').matchAll(/[`']([A-Z][A-Z ]{2,20}[A-Z]) {2}/g)].map((m) => m[1]));
+    tags.delete('LIMIT');
+    assert.ok(tags.size >= 8, [...tags].join());
+    for (const t of tags) assert.ok(page('design-typography/SKILL.md').includes(`\`${t}\``), t);
+  });
+});

@@ -7,6 +7,28 @@ lockstep: one release number, one tag `vX.Y.Z`.
 
 ## [Unreleased]
 
+### Added
+
+- **`/foundry-dev:design-direction`** settles what a site or page is for before any code: who it serves, the
+  one action, what only this business can say, what it must not look like, one memorable element. It asks only
+  for what the person has not said, in one message, and offers two concrete directions.
+  `check-direction.mjs` finds an empty answer, an answer made only of generic words (English and Italian; a
+  project can add a language), more than one action, and a record that no person approved. On an existing page
+  the skill first says how much must change, and `compare-words.mjs` shows that a refinement kept the words.
+- **`check-look.mjs`** lists four signs of a default generated look as advice. The rules are data with a reason,
+  sources, a date and an expiry. An expired rule is reported and not applied, a rule with no source or no
+  expiry fails the build, a project switches one off with a reason, and no sign changes the exit code.
+- **`/foundry-dev:design-typography`** and **`check-type.mjs`** set and measure type on any stack: at most two
+  families, visible steps between sizes, line length in characters, more space above a heading than below, and
+  a licence row for each font sent to visitors. System fonts are a complete choice. The limits are house rules
+  that a project can change, and each run says what stays a matter of taste.
+- A how-to page, "Give a site a direction before the code", in English and Italian.
+
+### Changed
+
+- `apply-visual-style` answers a named effect only. "Something modern" now starts with `design-direction`.
+  `design-tokens`, `ux-review` and `ux-architect` name the new owners.
+
 ### Fixed
 
 - The script that puts roadmap issues on the Projects board is now `scripts/project-fill.mjs`, tracked

@@ -6,7 +6,7 @@ sidebar:
 last_reviewed: "2026-12-08"
 ---
 
-`foundry-dev` serve a chi prende o rivede decisioni di progetto e poi le implementa: confini dei componenti, contratti API, modifiche di schema, autenticazione, threat model, codice Angular e Spring Boot. Contiene 19 agenti e 19 skill. Presuppone Angular sul frontend e Spring Boot 3 con PostgreSQL sul backend; gli agenti di architettura, sicurezza, identità e API, la palette e gli stili visivi non presuppongono uno stack.
+`foundry-dev` serve a chi prende o rivede decisioni di progetto e poi le implementa: confini dei componenti, contratti API, modifiche di schema, autenticazione, threat model, codice Angular e Spring Boot. Contiene 19 agenti e 21 skill. Presuppone Angular sul frontend e Spring Boot 3 con PostgreSQL sul backend; gli agenti di architettura, sicurezza, identità e API, la palette e gli stili visivi non presuppongono uno stack.
 
 ## Abilitarlo
 
@@ -22,6 +22,7 @@ Installalo e abilitalo con le tre righe qui sotto. Il plugin ha `defaultEnabled:
 
 ## Quando installarlo
 
+- Si sta per costruire un sito o una pagina, e nessuno ha scritto che cosa distingue questa attività o quali caratteri può usare ([guida](/foundry/it/how-to/give-a-site-a-direction/)).
 - Un prodotto ha il colore del brand e gli serve il resto: testo, pulsanti e ogni avviso, in tema chiaro, scuro e ad alto contrasto, con il contrasto misurato e una verifica per chi vede i colori in modo diverso ([guida](/foundry/it/how-to/choose-a-palette/)).
 - Una decisione costa cara da invertire (confini, modello di consistenza, topologia, build o buy) e serve un `adr.v1` con due opzioni reali, non una preferenza.
 - Stai per scrivere un controller, un'entità, un componente Angular o una migrazione e vuoi che le convenzioni già presenti nel codice vengano rilevate prima (standalone o NgModule, signal o decorator, Flyway o Liquibase).
@@ -105,8 +106,10 @@ Ogni regola separa un agente dal vicino più prossimo.
 | `audit-accessibility` | `/foundry-dev:audit-accessibility <url-or-route> [--pages routes.txt] [--level AA] [--out .foundry/blackboard/<wave>]` | `/foundry-dev:audit-accessibility /checkout --level AA` |
 | `decompose-service` | `/foundry-dev:decompose-service <candidate-module> [--since 12.months]` | `/foundry-dev:decompose-service src/billing --since 12.months` |
 | `design-api-contract` | `/foundry-dev:design-api-contract [http\|async] <service-name> [--from contracts/<file>]` | `/foundry-dev:design-api-contract http orders-service --from contracts/orders.yaml` |
+| `design-direction` | `/foundry-dev:design-direction [what the site is for \| --check direction.md \| --refine page]` | `/foundry-dev:design-direction "a site for a bakery that takes orders by phone"` |
 | `design-palette` | `/foundry-dev:design-palette [--seed '#rrggbb'] [--check tokens.css] [--state error=#rrggbb]` | `/foundry-dev:design-palette --seed '#0b5fff'` |
 | `design-tokens` | `/foundry-dev:design-tokens [--audit \| --establish \| --refactor] [--themes light,dark,hc] [--src src/]` | `/foundry-dev:design-tokens --audit --themes light,dark --src src/` |
+| `design-typography` | `/foundry-dev:design-typography [--check styles.css] [--manifest type.manifest.json]` | `/foundry-dev:design-typography --check src/styles` |
 | `evolve-schema` | `/foundry-dev:evolve-schema <contract-file> [--change "<what you want to change>"]` | `/foundry-dev:evolve-schema contracts/orders.yaml --change "add an optional currency field to Order"` |
 | `harden-headers` | `/foundry-dev:harden-headers <app path or URL> [--audit] [--rollout]` | `/foundry-dev:harden-headers https://staging.example.com --audit` |
 | `optimise-query` | `/foundry-dev:optimise-query <endpoint \| query file \| test name> [--target-ms <n>]` | `/foundry-dev:optimise-query GET /orders --target-ms 200` |
@@ -123,12 +126,14 @@ Ogni regola separa un agente dal vicino più prossimo.
 |---|---|---|
 | `angular-component` | Use whenever creating a new Angular component, or when a component must be brought in line with house style. It detects; it never assumes. | component name + target path -> component, spec, optional story, matching project conventions |
 | `api-deprecation` | Use when an endpoint, field, parameter, status code or whole API version must be withdrawn. | adr.v1 -> plan.v1 + headers + telemetry |
-| `apply-visual-style` | Use when someone asks for frosted glass, blur, translucent panels or "a more modern look", or when text on a translucent surface is hard to read. | product, audience and devices -> chosen style -> tokens + CSS + check result |
+| `apply-visual-style` | Use when someone asks for frosted glass, blur or translucent panels by name, or when text on a translucent surface is hard to read. | product, audience and devices -> chosen style -> tokens + CSS + check result |
 | `audit-accessibility` | Use before shipping UI, for a conformance evidence pack, or when an audit must be reproducible by someone else. | route list -> review.v1 with WCAG 2.2 SC-mapped findings |
 | `decompose-service` | Use before any "let's make it a microservice" conversation. | codebase + git history -> review.v1 + adr.v1 (+ plan.v1 if splitting) |
 | `design-api-contract` | Use before writing any handler, client or producer. Not for internal module interfaces or database schemas. | requirement.v1 -> contracts/**/*.yaml + review.v1 |
+| `design-direction` | Use when a new site, landing page or redesign is about to start, when someone asks for "something modern" or "a fresh look", or when a page looks generic, made by AI or like every other site. | request, brief or existing page -> approved direction record + check result |
 | `design-palette` | Use when a product has a logo and no palette, when alert or status colours must be chosen, when dark mode needs its own colours, or when someone asks whether red and green can be told apart. | seed colour or existing tokens -> options -> chosen palette (CSS, JSON, manifest) + check report |
 | `design-tokens` | Use when colours and spacing are hard-coded, when dark mode is being added, when a design system is drifting, or when a rebrand must not become a find-and-replace. | stylesheets -> token layer + theme files + contrast report |
+| `design-typography` | Use when fonts must be chosen or paired, when text is tiring to read or its lines are too long, when headings do not stand out, or when nobody knows whether a font may be used. | direction, content and stylesheets -> type choice + CSS + licence rows + check report |
 | `evolve-schema` | Use before editing any published OpenAPI, AsyncAPI, JSON Schema, Avro, Protobuf or event-store schema. Not for internal DTOs nobody else consumes. | schema change -> review.v1 + expand-contract plan.v1 + deprecation entries |
 | `harden-headers` | Use when adding security headers, when a review flags a missing or weak header, or when a CSP has been stuck in report-only or weakened with unsafe-inline. | app config -> header policy + report-only rollout plan + tests |
 | `optimise-query` | Use when an endpoint is slow, a query times out, a table scan appears in a plan, or statement count scales with row count. | finding.v1 -> review.v1 + fact.v1(metric) |
@@ -149,8 +154,10 @@ Ogni regola separa un agente dal vicino più prossimo.
 | `audit-accessibility` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit` |  | no |
 | `decompose-service` | ereditato | ereditato | tu o Claude | tutti gli strumenti |  | no |
 | `design-api-contract` | ereditato | ereditato | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Write`, `Edit`, `Bash` |  | no |
+| `design-direction` | `sonnet` | `medium` | tu o Claude | tutti gli strumenti |  | no |
 | `design-palette` | `sonnet` | `medium` | tu o Claude | tutti gli strumenti |  | no |
 | `design-tokens` | `sonnet` | `medium` | tu o Claude | tutti gli strumenti |  | no |
+| `design-typography` | `sonnet` | `medium` | tu o Claude | tutti gli strumenti |  | no |
 | `evolve-schema` | ereditato | ereditato | tu o Claude | tutti gli strumenti |  | no |
 | `harden-headers` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit`, `TodoWrite` |  | no |
 | `optimise-query` | `sonnet` | `medium` | tu o Claude | tutti gli strumenti | `foundry-dev:persistence-engineer` | no |
@@ -239,6 +246,7 @@ sbagliato con sicurezza.
 - `database-architect`, `migration-engineer` e `optimise-query` presuppongono PostgreSQL. Comportamento dei lock, output di `EXPLAIN` e DDL cambiano altrove.
 - `audit-accessibility` esegue prima un passaggio automatico; l'automazione non decide la maggior parte dei criteri WCAG. La checklist manuale richiede una persona o una sessione di browser.
 - `design-palette` e `apply-visual-style` leggono token e fogli di stile, non la pagina renderizzata. Il controllo sulla visione dei colori è un modello, e il risultato per la visione tritan è un'approssimazione. L'unico stile visivo con una ricetta è il glassmorphism.
+- `design-direction` trova una risposta vuota o generica, non una risposta debole, e i suoi segnali dell'aspetto generato sono opinioni datate che non fanno mai fallire una build. `design-typography` misura i fogli di stile; i suoi limiti sono regole di Foundry, e il gusto resta a una persona.
 - `supply-chain-guardian` richiede nell'ambiente un generatore di SBOM e una fonte di vulnerabilità. Ne dichiara l'assenza invece di indovinare.
 - Su un codebase senza Angular né Spring, gli agenti Angular e Spring perdono quasi tutto il loro valore.
 - `security-review` e `threat-model` sono difensivi: producono classi di debolezza, rilevamenti e mitigazioni, mai codice di exploit.
