@@ -5,12 +5,12 @@
 //
 // The files are the ones git knows, limited to the paths you give. --all also lists who cites every other edition.
 // Exit 0 no file cites a withdrawn edition, 1 at least one does, 2 something could not be measured.
-import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { citationsIn, searchable } from '../lib/citations.mjs';
 import { startedDirectly } from '../lib/entry.mjs';
+import { runGit } from '../lib/safe-git.mjs';
 
 const SHIPPED = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'data', 'standards.json');
 const BOUNDARY = 'Boundary: this finds the spellings the catalogue lists, on one line or across a line break. It does not see an edition cited without its year, a standard the catalogue does not hold, or whether a text agrees with what it cites.';
@@ -46,9 +46,13 @@ function readCatalogue(file, on) {
 }
 
 function projectFiles(root, paths) {
-  const git = spawnSync('git', ['-C', root, 'ls-files', '-z', '--cached', '--others', '--exclude-standard', '--', ...(paths.length ? paths : ['.'])], { encoding: 'utf8', maxBuffer: 1 << 28 });
-  if (git.error || git.status !== 0) return { files: [], problems: [`git could not list the files of ${root}`] };
-  const files = [...new Set(git.stdout.split('\0').filter(Boolean))];
+  let out;
+  try {
+    out = runGit(root, ['ls-files', '-z', '--cached', '--others', '--exclude-standard', '--', ...(paths.length ? paths : ['.'])], { maxBuffer: 1 << 28 });
+  } catch {
+    return { files: [], problems: [`git could not list the files of ${root}`] };
+  }
+  const files = [...new Set(out.split('\0').filter(Boolean))];
   return { files, problems: files.length ? [] : ['git lists no file there'] };
 }
 
