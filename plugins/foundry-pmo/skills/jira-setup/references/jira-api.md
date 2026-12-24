@@ -18,9 +18,12 @@ HTTP Basic, email plus an API token created from the Atlassian account page. Nev
 curl -sS -u "$JIRA_EMAIL:$JIRA_API_TOKEN" "$JIRA_BASE_URL/rest/api/3/myself"
 ```
 
-The token carries the full permissions of that user. There is no scoping mechanism for a personal
-token, so a migration or bulk operation run with an admin's token can do anything that admin can.
-Use the least-privileged account that works, and say which account performed a change.
+An API token can be created **with scopes** or without. Without scopes it can do whatever its
+user can do, so prefer a scoped token with only what the task needs. Tokens expire: 1 to 365
+days. A scoped token is used on another base address, `https://api.atlassian.com/ex/jira/{cloudId}`
+(the `cloudId` is returned by `https://<site>.atlassian.net/_edge/tenant_info`), so set
+`JIRA_BASE_URL` to that address; the paths below stay the same. A scope never adds to the user's
+permissions: use the least-privileged account that works, and say which account performed a change.
 
 ## Project style decides what is possible
 
@@ -77,10 +80,14 @@ name, at runtime, every run. Cache within a run, never across runs.
 ## Search and pagination
 
 ```bash
-curl -sS -u "$JIRA_EMAIL:$JIRA_API_TOKEN" -G "$JIRA_BASE_URL/rest/api/3/search" \
+curl -sS -u "$JIRA_EMAIL:$JIRA_API_TOKEN" -G "$JIRA_BASE_URL/rest/api/3/search/jql" \
   --data-urlencode "jql=project = $KEY ORDER BY created ASC" \
-  --data-urlencode "startAt=0" --data-urlencode "maxResults=100"
+  --data-urlencode "fields=summary,status" --data-urlencode "maxResults=100"
 ```
+
+`/rest/api/3/search` is being removed. The replacement needs a bounded JQL, returns only ids
+unless `fields` says otherwise, pages with `nextPageToken` (absent on the last page) and returns
+no total. Never present a read as complete while a `nextPageToken` is still pending.
 
 Always `ORDER BY` a stable field. Without it, a paginated read over changing data returns
 duplicates and skips items — quietly, and the counts look plausible.

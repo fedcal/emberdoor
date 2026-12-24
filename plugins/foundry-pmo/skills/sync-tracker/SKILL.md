@@ -70,13 +70,18 @@ Transitions come from the timeline endpoint per issue; that is one call per item
 **Jira**
 
 ```bash
-curl -sS -u "$JIRA_EMAIL:$JIRA_API_TOKEN" -G "$JIRA_BASE_URL/rest/api/3/search" \
+curl -sS -u "$JIRA_EMAIL:$JIRA_API_TOKEN" -G "$JIRA_BASE_URL/rest/api/3/search/jql" \
   --data-urlencode "jql=project = $JIRA_PROJECT_KEY AND updated >= -90d ORDER BY created ASC" \
+  --data-urlencode "fields=summary,status,issuetype,resolution,assignee,labels,created,updated,resolutiondate" \
   --data-urlencode "expand=changelog" \
   --data-urlencode "maxResults=100"
 ```
 
-Page with `startAt` until `startAt + maxResults >= total`. Resolve custom fields by **name**
+`fields` is required in practice: the endpoint returns only ids by default. The JQL must be
+bounded (it needs a restriction such as `project = X`). While the response carries
+`nextPageToken`, repeat the call adding `--data-urlencode "nextPageToken=<value>"`; the last page
+has none. The response gives **no total**: if you stop before the last page, set `status: partial`
+and say the board was truncated. Resolve custom fields by **name**
 through `/rest/api/3/field` — never hardcode `customfield_10016`, which differs per instance.
 
 **Linear** — GraphQL at `https://api.linear.app/graphql`, `Authorization: $LINEAR_API_KEY`,
@@ -118,7 +123,8 @@ the non-blocking `PostToolUse` validator, after the invalid file already exists.
 Self-checks before reporting success:
 
 - every item has `sourceId`, `sourceUrl`, `nativeState`;
-- the count matches what the provider reported as total;
+- every page was read to the end (Jira: the last response had no `nextPageToken`; elsewhere: the
+  count matches the provider's total) and no key appears twice;
 - no item has `state: done` with `closedAt` absent;
 - no token, cookie or auth header appears anywhere in the output.
 

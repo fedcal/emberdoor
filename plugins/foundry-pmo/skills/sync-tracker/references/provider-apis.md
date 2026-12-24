@@ -32,15 +32,18 @@ Auth: HTTP Basic with email and API token. REST v3 for issues, Agile 1.0 for boa
 two different base paths, a routine source of 404s.
 
 ```bash
-curl -sS -u "$JIRA_EMAIL:$JIRA_API_TOKEN" -G "$JIRA_BASE_URL/rest/api/3/search" \
+curl -sS -u "$JIRA_EMAIL:$JIRA_API_TOKEN" -G "$JIRA_BASE_URL/rest/api/3/search/jql" \
   --data-urlencode "jql=project = $KEY AND updated >= -90d ORDER BY created ASC" \
+  --data-urlencode "fields=summary,status,issuetype,resolution,assignee,labels,created,updated,resolutiondate" \
   --data-urlencode "expand=changelog" \
-  --data-urlencode "maxResults=100" \
-  --data-urlencode "startAt=0"
+  --data-urlencode "maxResults=100"
 ```
 
-Paginate on `startAt` until `startAt + maxResults >= total`. **Order by a stable field** — an
-unordered paginated query can return duplicates and skip items when the data changes mid-read.
+The older `/rest/api/3/search` (with `startAt` and `total`) is being removed by Atlassian. On the
+new endpoint, pass `fields` (the default is ids only) and use a bounded JQL. Paginate with
+`nextPageToken` until a response has none; there is no total, so a read that stopped early is
+reported as truncated, never as complete. **Order by a stable field** — an unordered paginated
+query can return duplicates and skip items when the data changes mid-read.
 
 History comes from `changelog.histories[]`, filtered to `items[].field == "status"`. Note that
 `expand=changelog` truncates on very long histories; the per-issue
