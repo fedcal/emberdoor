@@ -80,6 +80,7 @@ In a receipt of `verify-before-claiming` (`hooks/stop-verify.mjs`), `verified` m
 - **Turns split by a message.** A plain user message recorded in the middle of a turn is read as the start of a new turn, so edits made before it are not judged. A task notification does not split a turn.
 - **A result it cannot read.** When a check certainly started and shows no failure, but the line hides its result or sends it to a file, the receipt says `not-verified`. A log that a later command prints is not read as the result. The same happens when a run failed and the message claims nothing in words. With `verify.warnings` on, where the runtime shows the warning for a subagent is not documented; the parent agent is told.
 - **Programs it has no data for.** A removal, an install, a script or a subagent after a passing run puts that run in doubt. A program with a name of its own, such as `protoc`, `terraform fmt` or `docker run`, does not, and the pass stands.
+- **Meson and Ninja with `-C`.** For `meson test -C build` or `ninja -C build test` the receipt says `partly`, a part of the checks, even when it was the whole suite.
 - **Who wrote the receipt.** It is a plain file under `.emberdoor/`; nothing in it proves that the hook wrote it.
 - **Edits whose directory the line does not name.** `$D/a.js`, with D computed, claims nothing by itself. It only leaves earlier passes stale.
 - **Large outputs.** It judges the preview the transcript keeps, not an output Claude Code saved to a file.

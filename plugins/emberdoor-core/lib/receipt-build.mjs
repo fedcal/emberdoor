@@ -207,8 +207,8 @@ export function evaluate({ input, root, cfg, now = new Date(), git = true, tddLe
   const read = (t) => turnEvents(t.lines, { data, profiles: profile.commands, checks: profile.checks, root, cwd: typeof input.cwd === 'string' ? input.cwd : null });
   const settings = cfg.verify ?? {};
   const requiresOf = { ...DEFAULT_CLAIM_REQUIRES, ...(settings.claims ?? {}) };
-  /** The checks the project names itself, whole as they are: declared, or a step of its CI. Those of its stack are `profile.declared`. */
-  const ownCommands = [...profile.configured.flatMap((k) => profile.commands[k]), ...profile.checks.map((c) => [c.raw, ...c.args].join(' '))];
+  /** The checks the project names itself, whole as they are: declared, of its stack, or a step of its CI. */
+  const ownCommands = [...KINDS.flatMap((k) => profile.commands[k]), ...profile.checks.map((c) => [c.raw, ...c.args].join(' '))];
   /** The claim of a turn and what backs it, from its events alone. */
   const judge = ({ events, turnKey }) => {
     // The last edit that can change what a check checks: code, or a branch switch. Documentation
@@ -225,7 +225,7 @@ export function evaluate({ input, root, cfg, now = new Date(), git = true, tddLe
     // What may have changed the tree after a run puts its pass in doubt; it is no edit, and no pass is stale for it.
     const changedAfter = (e, i) => events.findLast((x, j) => x.type === 'change' && j > i && together(x.checkout, e.checkout)) ?? null;
     const byProfile = (e) => profile.configured.includes(e.kind) && profile.commands[e.kind].some((c) => e.command === c || e.command.startsWith(`${c} `));
-    const runsAfter = (own) => events.map((e, i) => (e.type === 'run' ? { ...e, startedAfterLastEdit: !own.some((x) => x.i > i && together(x.checkout, e.checkout)), changedBy: changedAfter(e, i), declared: byProfile(e), whole: isWhole(e, ownCommands, profile.declared) } : null)).filter(Boolean);
+    const runsAfter = (own) => events.map((e, i) => (e.type === 'run' ? { ...e, startedAfterLastEdit: !own.some((x) => x.i > i && together(x.checkout, e.checkout)), changedBy: changedAfter(e, i), declared: byProfile(e), whole: isWhole(e, ownCommands) } : null)).filter(Boolean);
     const runs = runsAfter(edits);
     // `check`: a step of the CI whose kind nothing names. It is recorded, and never backs a claim (review finding N5).
     const decide = (own) => decideClaim(claim, requiresOf, runsAfter(own), own, data);

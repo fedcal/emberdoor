@@ -153,16 +153,18 @@ function stackCommands(root, stack) {
   for (const [name, spec] of Object.entries(stack.vars ?? {})) {
     vars[name] = (spec.when ?? []).find((w) => holds(root, w))?.value ?? spec.default;
   }
-  // Every entry that holds here is a command of the stack; the first of a kind is the one proposed.
-  return Object.entries(stack.profile ?? {}).flatMap(([kind, entries]) => entries.filter((e) => holds(root, e.when))
-    .map((e) => ({ kind, cmd: e.cmd.replace(/\{(\w+)\}/g, (_, v) => vars[v] ?? `{${v}}`) })));
+  const out = {};
+  for (const [kind, entries] of Object.entries(stack.profile ?? {})) {
+    const entry = entries.find((e) => holds(root, e.when));
+    if (entry) out[kind] = entry.cmd.replace(/\{(\w+)\}/g, (_, v) => vars[v] ?? `{${v}}`);
+  }
+  return out;
 }
 
 /**
  * What "verified" means in this project, in the order it is decided:
  *   1. `verify.profiles.<kind>`: the commands the project declares. They replace anything detected.
- *   2. a recognised stack: one of `verify.stacks`, then one of data/stacks.json. `declared` holds
- *      every command of it whose condition holds here, `commands` the one of each kind to propose.
+ *   2. a recognised stack: one of `verify.stacks`, then one of data/stacks.json.
  *   3. neither ("project-checks"): the commands the project's CI runs (projectChecks).
  *   4. none of those ("not-detected"): the gate cannot say what a check is here. It warns and
  *      records could-not-measure; it does not block and it does not pass in silence.
@@ -172,14 +174,8 @@ export function verifyProfile(root, cfg = {}, base = loadStacks()) {
   const data = stacksFor(cfg, base);
   const stacks = detectStacks(root, data);
   const commands = Object.fromEntries(KINDS.map((k) => [k, []]));
-  const declared = [];
   for (const stack of stacks) {
-    const all = stackCommands(root, stack).filter((c) => KINDS.includes(c.kind));
-    declared.push(...all);
-    for (const kind of KINDS) {
-      const first = all.find((c) => c.kind === kind)?.cmd;
-      if (first && !commands[kind].includes(first)) commands[kind].push(first);
-    }
+    for (const [kind, cmd] of Object.entries(stackCommands(root, stack))) if (KINDS.includes(kind) && !commands[kind].includes(cmd)) commands[kind].push(cmd);
   }
   const configured = [];
   const profiles = isObject(cfg?.verify?.profiles) ? cfg.verify.profiles : {};
@@ -189,7 +185,7 @@ export function verifyProfile(root, cfg = {}, base = loadStacks()) {
   // The stack-neutral rule applies only where nothing else says what a check is.
   const checks = !stacks.length && !configured.length ? projectChecks(root, data) : [];
   const status = stacks.length ? 'detected' : configured.length ? 'configured' : checks.length ? 'project-checks' : 'not-detected';
-  return { status, stacks: stacks.map((s) => s.id), commands, configured, checks, data, declared: declared.filter((c) => !configured.includes(c.kind)) };
+  return { status, stacks: stacks.map((s) => s.id), commands, configured, checks, data };
 }
 
 /* ------------------------------------------------------------------ doctor */
