@@ -3,7 +3,7 @@ title: Contribuire
 description: L'asticella di qualità per un asset Foundry e i tre controlli da eseguire in locale prima di aprire una pull request.
 sidebar:
   order: 1
-last_reviewed: "2026-12-08"
+last_reviewed: "2026-12-24"
 ---
 
 I contributi sono benvenuti. Due documenti li governano:
@@ -19,9 +19,9 @@ I contributi sono benvenuti. Due documenti li governano:
 Eseguili tutti e tre prima di aprire una pull request. Sono gli stessi controlli che esegue la CI. La CI esegue i test unitari su ogni linea LTS di Node supportata (elencate in `scripts/data/node-lts.json`) su Linux, macOS e Windows. La linea più vecchia è il minimo, quindi usa la 22 o successiva.
 
 ```bash
-node scripts/validate-assets.mjs                    # every asset against AUTHORING.md
+node scripts/validate-assets.mjs                    # ogni asset rispetto ad AUTHORING.md
 node --test 'plugins/*/test/*.test.mjs'  # test unitari, tutti i plugin
-cd site && npm ci && npm run build                  # the documentation site
+cd site && npm ci && npm run build                  # il sito di documentazione
 ```
 
 | Controllo | Che cosa intercetta |
@@ -83,15 +83,11 @@ mantengono nomi di file e `sidebar.order` identici; viene tradotto solo il conte
 
 ## Template di issue
 
-Il repository include quattro percorsi di ingresso sotto `.github/ISSUE_TEMPLATE/`: una segnalazione
-di bug, una proposta di asset, una proposta di pacchetto di giurisdizione, e una configurazione che
-instrada tutto il resto.
+Il repository include sette file sotto `.github/ISSUE_TEMPLATE/`: `bug.yml`, `asset.yml` (proposta di asset), `jurisdiction.yml` (proposta di pack di giurisdizione), `docs-wrong.yml` e `docs-missing.yml` (documentazione), `tester-feedback.yml` (riscontro di chi prova Foundry) e `config.yml`, che instrada tutto il resto.
 
 Usa il template delle giurisdizioni per un pacchetto di conformità: chiede, controllo per controllo,
 se la citazione è stata confermata su un testo ufficiale — la domanda che decide se
 `unverifiedCitation` resta `true`.
-
-Il repository include cinque file sotto `.github/ISSUE_TEMPLATE/`: `bug.yml`, `asset.yml` (proposta di asset), `jurisdiction.yml` (proposta di pack di giurisdizione), `tester-feedback.yml` (riscontro di chi prova Foundry) e `config.yml`, che instrada tutto il resto.
 
 Codici di uscita attesi dei tre controlli locali: `node scripts/validate-assets.mjs` esce con `0` se pulito (gli avvisi, compresi i marcatori italiani, escono comunque con `0`; solo `--strict` fallisce) e con un codice diverso da zero su un errore; `node --test` esce con `0` se ogni test passa e con `1` altrimenti; `npm run build` esce con `0` e stampa `Complete`. `npm run gen:check` e `npm run check:links` escono con `1` su una deriva o un link rotto.
 

@@ -12,7 +12,7 @@ Foundry è nato come un framework che riproduce tutti i dipartimenti di una gran
 
 ## Che cosa significa in concreto
 
-Ogni dipartimento è un plugin con i propri agenti e le proprie skill. Oggi ne esistono tredici, elencati in [Il progetto Foundry](/foundry/it/project/). Quattro meccanismi li fanno lavorare come un'unica organizzazione invece che come tredici insiemi di strumenti scollegati:
+Ogni dipartimento è un plugin con i propri agenti e le proprie skill. Quelli di oggi sono elencati in [Il progetto Foundry](/foundry/it/project/). Quattro meccanismi li fanno lavorare come un'unica organizzazione invece che come insiemi di strumenti scollegati:
 
 - **Contratti.** Un agente passa il lavoro a un altro come artefatto verificato contro uno schema JSON versionato. Un artefatto che non rispetta lo schema non viene scritto. Vedi [Contratti](/foundry/it/concepts/contracts/).
 - **Passaggi di consegne e blackboard.** Gli agenti si scambiano riassunti brevi e mettono l'artefatto completo su una blackboard condivisa, una directory per ondata di lavoro. Vedi [Orchestrazione](/foundry/it/concepts/orchestration/).

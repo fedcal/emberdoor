@@ -70,7 +70,7 @@ Dentro una sessione di Claude Code:
 /plugin enable  foundry-dev@foundry
 ```
 
-`foundry-core` è il kernel ed è abilitato all'installazione. Ogni altro plugin ha `defaultEnabled: false`: installalo e poi abilitalo, altrimenti nessuno dei suoi agenti e skill viene caricato. Requisiti: Node.js 22 o successivo e Claude Code 2.1.358, la versione più recente su cui Foundry è stato controllato (vedi [Requisiti](#requisiti)).
+`foundry-core` è il kernel ed è abilitato all'installazione. Ogni altro plugin ha `defaultEnabled: false`: installalo e poi abilitalo, altrimenti nessuno dei suoi agenti e skill viene caricato. Requisiti: Claude Code e Node.js 22 o successivo. Non si dichiara una versione minima di Claude Code (vedi [Requisiti](#requisiti)).
 
 ## Primo successo
 
