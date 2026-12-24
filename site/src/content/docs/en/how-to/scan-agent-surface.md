@@ -10,12 +10,12 @@ Use this page before you leave an agent working on its own, before you install a
 open a repository you did not write. You need Node.js 22 or later. The scanner makes no network request,
 calls no model, runs nothing it reads and changes no permission.
 
-The examples write `foundry`; see the [CLI reference](/foundry/en/reference/cli/) for the full command.
+The examples write `emberdoor`; see the [CLI reference](/en/reference/cli/) for the full command.
 
 ## Scan this machine and project
 
 ```bash
-foundry scan
+emberdoor scan
 ```
 
 It reads the user settings, the project and local settings, `.mcp.json`, instruction files, memory and
@@ -50,7 +50,7 @@ those formats are fixed; both carry the same words.
 ## Check something before installing it
 
 ```bash
-foundry scan --path ./some-plugin --rules strict
+emberdoor scan --path ./some-plugin --rules strict
 ```
 
 Only that directory is read. A link that stays inside it is read under its own name; a link that leads
@@ -68,8 +68,8 @@ named by the finding as data.
 ## See which rules run
 
 ```bash
-foundry scan --list-rules
-foundry scan --list-rules --json
+emberdoor scan --list-rules
+emberdoor scan --list-rules --json
 ```
 
 The first command prints the count and each rule with its severity. The second also prints, for the
@@ -86,8 +86,8 @@ a change to anything else in that content brings the finding back. It does not c
 content imports, nor what runs it. A short secret written another way is part of the hash: treat a
 baseline or SARIF file of a tree that holds one as you treat the tree.
 
-- **Baseline.** `foundry scan --write-baseline` records today's findings in
-  `.foundry/scan-baseline.json`. Pass `--baseline .foundry/scan-baseline.json` on later runs.
+- **Baseline.** `emberdoor scan --write-baseline` records today's findings in
+  `.emberdoor/scan-baseline.json`. Pass `--baseline .emberdoor/scan-baseline.json` on later runs.
 - **Suppressions.** A file holding `{"version": 2, "entries": [...]}`, passed with `--suppressions`. Each
   entry needs `ruleId`, `fingerprint` (from the JSON report), `reason`, `owner` and `expires`, at most 180
   days ahead. An entry with only a path is refused. An expired entry stops applying.
@@ -107,8 +107,8 @@ baseline or SARIF file of a tree that holds one as you treat the tree.
 | File | Applied |
 |---|---|
 | Named on the command line | Yes, to every layer |
-| `~/.foundry/scan.json`, `scan-baseline.json`, `scan-suppressions.json` | Yes, when the flag for that kind is absent |
-| `.foundry/` of the project or directory being scanned | Only when named on the command line |
+| `~/.emberdoor/scan.json`, `scan-baseline.json`, `scan-suppressions.json` | Yes, when the flag for that kind is absent |
+| `.emberdoor/` of the project or directory being scanned | Only when named on the command line |
 
 A repository you cloned therefore cannot accept findings about itself or about your own settings. When
 it holds a decision file that was not named, the report says so. Name one only for a checkout you trust:
@@ -117,14 +117,14 @@ rule is printed beside the verdict. Read it there: `preset: minimal` and `failOn
 run that found a credential pass.
 
 Files written by an earlier build of the scanner (`"version": 1`) stop the scan with exit 2: review the
-findings and write them again. No released version of Foundry wrote them.
+findings and write them again. No released version of Emberdoor wrote them.
 
 An invalid file stops the scan with exit 2 before any rule runs.
 
 ## Use it in CI
 
 ```bash
-foundry scan --path . --baseline "$RUNNER_TEMP/scan-baseline.json" --format sarif --out agent-surface.sarif
+emberdoor scan --path . --baseline "$RUNNER_TEMP/scan-baseline.json" --format sarif --out agent-surface.sarif
 ```
 
 Take the baseline from outside the tree being scanned, for example from the base branch, written to a
@@ -210,5 +210,5 @@ the fixes that followed. These are one reviewer's sets, not a general rate.
 The scanner is the first slice of milestone M96. Open: the exit-code exit box, until an independent
 review confirms the latest fixes; validation of SARIF against a committed schema; the self-scan in CI, which is
 configured as non-blocking; the permission-bit rule on Windows, never run on a Windows machine (nothing
-of the scanner's Windows path handling has been); and `foundry doctor --security`, which does not exist.
+of the scanner's Windows path handling has been); and `emberdoor doctor --security`, which does not exist.
 The only detection numbers are those above; there is no general rate.

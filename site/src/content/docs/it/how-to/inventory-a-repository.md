@@ -6,19 +6,19 @@ sidebar:
 last_reviewed: "2026-12-24"
 ---
 
-Usa questa pagina quando porti Foundry in un repository che esiste già. Servono Node.js 22 o successivo e
-un progetto in cui è già stato eseguito `foundry init`. Il comando non fa richieste di rete, non chiama
+Usa questa pagina quando porti Emberdoor in un repository che esiste già. Servono Node.js 22 o successivo e
+un progetto in cui è già stato eseguito `emberdoor init`. Il comando non fa richieste di rete, non chiama
 modelli e non esegue nulla di ciò che legge.
 
-Gli esempi scrivono `foundry`; il comando completo è nel [riferimento della CLI](/foundry/it/reference/cli/).
+Gli esempi scrivono `emberdoor`; il comando completo è nel [riferimento della CLI](/it/reference/cli/).
 
 ## Crea l'inventario
 
 ```bash
-foundry inventory build
+emberdoor inventory build
 ```
 
-Scrive `.foundry/inventory/inventory.json`, in una cartella che git ignora. Ogni percorso tracciato da
+Scrive `.emberdoor/inventory/inventory.json`, in una cartella che git ignora. Ogni percorso tracciato da
 git, e ogni percorso non tracciato che git non ignora, ha una voce. Ne ha una anche ogni file d'ambiente
 ignorato, come `.env`. Una voce è `scanned` (letta) oppure `skipped` (saltata), con il motivo. Gli altri
 percorsi ignorati sono in un elenco a parte, con una riga per un'intera cartella. I collegamenti, i
@@ -34,9 +34,9 @@ Senza git il comando percorre le cartelle, e dichiara di non sapere che cosa git
 ## Guarda che cosa ha trovato
 
 ```bash
-foundry inventory show modules
-foundry inventory show env
-foundry inventory show files
+emberdoor inventory show modules
+emberdoor inventory show env
+emberdoor inventory show files
 ```
 
 - `modules` elenca ogni cartella con il manifesto di uno stack noto, i suoi punti di ingresso, gli script
@@ -54,7 +54,7 @@ contiene uno, l'inventario non conserva nemmeno la dimensione e l'hash.
 Un modello non può leggere un intero repository in una volta. Indica un budget in token stimati:
 
 ```bash
-foundry inventory build --budget 60000
+emberdoor inventory build --budget 60000
 ```
 
 L'elenco prende prima le istruzioni per gli agenti, poi il README, i registri delle decisioni, le regole
@@ -63,13 +63,13 @@ file lasciato fuori, con il motivo. Un file che contiene un valore, o che sembra
 credenziale, non è mai nell'elenco.
 
 Non esiste un budget predefinito. Se manca, il comando mostra una stima e non crea l'elenco. Per
-conservarne uno, imposta [`inventory.readingBudget`](/foundry/it/reference/configuration/) in
-`.foundry/config.json`.
+conservarne uno, imposta [`inventory.readingBudget`](/it/reference/configuration/) in
+`.emberdoor/config.json`.
 
 ## Controlla che sia ancora vero
 
 ```bash
-foundry inventory status
+emberdoor inventory status
 ```
 
 | Uscita | Significato |

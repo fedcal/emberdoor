@@ -1,12 +1,12 @@
 ---
-title: foundry-economics
+title: emberdoor-economics
 description: Project cost engineering, TCO and business cases, cloud FinOps, AI and token spend control, grant funding.
 sidebar:
   order: 7
 last_reviewed: "2026-12-08"
 ---
 
-`foundry-economics` puts numbers on decisions: what work will cost, what a system costs to run,
+`emberdoor-economics` puts numbers on decisions: what work will cost, what a system costs to run,
 what running the AI itself costs, and whether the thing is worth building at all.
 
 Every estimate it produces is a three-point range with the assumptions written down, because a
@@ -15,12 +15,12 @@ single number presented without assumptions is a guess wearing a suit.
 ## Enable it
 
 <!-- gen:enable:start -->
-Install and enable it with the three lines below. The plugin ships `defaultEnabled: false`, so nothing loads until `/plugin enable` runs, and it depends on `foundry-core`, which the install pulls in. Restart Claude Code or run `/reload-plugins` afterwards.
+Install and enable it with the three lines below. The plugin ships `defaultEnabled: false`, so nothing loads until `/plugin enable` runs, and it depends on `emberdoor-core`, which the install pulls in. Restart Claude Code or run `/reload-plugins` afterwards.
 
 ```text title="Claude Code prompt"
-/plugin marketplace add fedcal/foundry
-/plugin install foundry-economics@foundry
-/plugin enable foundry-economics@foundry
+/plugin marketplace add fedcal/emberdoor
+/plugin install emberdoor-economics@emberdoor
+/plugin enable emberdoor-economics@emberdoor
 ```
 <!-- gen:enable:end -->
 
@@ -37,7 +37,7 @@ Install and enable it with the three lines below. The plugin ships `defaultEnabl
 
 - These are engineering estimates, not accounting. Nothing here is an audited financial statement
   or tax advice.
-- It does not sequence work — that is `roadmap-planner` in `foundry-pmo`.
+- It does not sequence work — that is `roadmap-planner` in `emberdoor-pmo`.
 - Cloud cost analysis needs billing data. Without it, `finops-analyst` reasons about architecture,
   not about your actual bill.
 
@@ -54,11 +54,11 @@ Install and enable it with the three lines below. The plugin ships `defaultEnabl
 
 | Agent | Use it when | Writes |
 |---|---|---|
-| `ai-cost-controller` | Use when asked "what is Claude Code costing us", "which model should this agent use", "is prompt caching worth it", "what token budget should this workflow get", or "is the Foundry memory system paying for itself". Attributes token spend per session, per feature and per agent from real metrics, treats model choice as an economic decision, computes cache break-even, and measures the memory system's saving. Reads prices only from pricing.json — never from memory. | `estimate.v1` → `.foundry/blackboard/<wave>/ai-cost-controller.json` |
-| `business-case-analyst` | Use when deciding whether to build something, when a funding or board paper needs numbers, or when asked "is this worth it", "when do we break even", "what is the NPV", "what does a customer cost us to acquire and what are they worth". Builds P&L projection, cash flow, break-even, unit economics (CAC, LTV, payback, contribution margin), NPV/IRR at a stated discount rate, scenarios and a sensitivity table — and names the assumption that would most change the conclusion if wrong. | `estimate.v1` → `.foundry/blackboard/<wave>/business-case-analyst.json` |
-| `cost-engineer` | Use when someone asks "how much will this cost", "how long will this take", "what is the TCO", "are we on budget", or wants a build-vs-buy number. Decomposes work into costed items, runs three-point PERT with explicit ranges, applies a reference-class sanity check against the project's own history, prices cost of delay, models multi-year TCO, and tracks consumption against budget with earned-value maths. Produces estimate.v1. | `estimate.v1` → `.foundry/blackboard/<wave>/cost-engineer.json` |
-| `finops-analyst` | Use when the bill is rising, when someone asks "why is our cloud spend up", "what does a request cost us", "should we buy reserved capacity", "can we cut this environment", or when cost per tenant is needed for pricing. Builds unit economics, identifies the real cost drivers per service class, evaluates commitment vs on-demand, detects waste, sets up tagging and showback, and prices the operational risk that each saving buys. | `estimate.v1` → `.foundry/blackboard/<wave>/finops-analyst.json` |
-| `funding-analyst` | Use when preparing a grant budget, structuring a project for a public call, setting up timesheets and evidence, planning milestone reporting, preparing for audit, or assessing whether work plausibly meets an R&D-type definition. Covers eligible vs ineligible cost structure, co-funding and aid intensity, audit trail and record retention. States the general principles and the questions to ask — never the current rates, thresholds or deadlines of any specific programme. | `compliance-check.v1` → `.foundry/blackboard/<wave>/funding-analyst.json` |
+| `ai-cost-controller` | Use when asked "what is Claude Code costing us", "which model should this agent use", "is prompt caching worth it", "what token budget should this workflow get", or "is the Emberdoor memory system paying for itself". Attributes token spend per session, per feature and per agent from real metrics, treats model choice as an economic decision, computes cache break-even, and measures the memory system's saving. Reads prices only from pricing.json — never from memory. | `estimate.v1` → `.emberdoor/blackboard/<wave>/ai-cost-controller.json` |
+| `business-case-analyst` | Use when deciding whether to build something, when a funding or board paper needs numbers, or when asked "is this worth it", "when do we break even", "what is the NPV", "what does a customer cost us to acquire and what are they worth". Builds P&L projection, cash flow, break-even, unit economics (CAC, LTV, payback, contribution margin), NPV/IRR at a stated discount rate, scenarios and a sensitivity table — and names the assumption that would most change the conclusion if wrong. | `estimate.v1` → `.emberdoor/blackboard/<wave>/business-case-analyst.json` |
+| `cost-engineer` | Use when someone asks "how much will this cost", "how long will this take", "what is the TCO", "are we on budget", or wants a build-vs-buy number. Decomposes work into costed items, runs three-point PERT with explicit ranges, applies a reference-class sanity check against the project's own history, prices cost of delay, models multi-year TCO, and tracks consumption against budget with earned-value maths. Produces estimate.v1. | `estimate.v1` → `.emberdoor/blackboard/<wave>/cost-engineer.json` |
+| `finops-analyst` | Use when the bill is rising, when someone asks "why is our cloud spend up", "what does a request cost us", "should we buy reserved capacity", "can we cut this environment", or when cost per tenant is needed for pricing. Builds unit economics, identifies the real cost drivers per service class, evaluates commitment vs on-demand, detects waste, sets up tagging and showback, and prices the operational risk that each saving buys. | `estimate.v1` → `.emberdoor/blackboard/<wave>/finops-analyst.json` |
+| `funding-analyst` | Use when preparing a grant budget, structuring a project for a public call, setting up timesheets and evidence, planning milestone reporting, preparing for audit, or assessing whether work plausibly meets an R&D-type definition. Covers eligible vs ineligible cost structure, co-funding and aid intensity, audit trail and record retention. States the general principles and the questions to ask — never the current rates, thresholds or deadlines of any specific programme. | `compliance-check.v1` → `.emberdoor/blackboard/<wave>/funding-analyst.json` |
 <!-- gen:agents:end -->
 
 ## Skills
@@ -66,11 +66,11 @@ Install and enable it with the three lines below. The plugin ships `defaultEnabl
 <!-- gen:skills:start -->
 | Skill | Invocation | Example |
 |---|---|---|
-| `ai-spend-report` | `/foundry-economics:ai-spend-report [--since YYYY-MM-DD] [--until YYYY-MM-DD] [--model <id>]` | `/foundry-economics:ai-spend-report --since 2026-11-01 --until 2026-11-30` |
-| `budget-tracking` | `/foundry-economics:budget-tracking [setup\|review] [--period YYYY-MM]` | `/foundry-economics:budget-tracking review --period 2026-11` |
-| `business-plan` | `/foundry-economics:business-plan [venture or product name] [--horizon 5] [--rate 0.12]` | `/foundry-economics:business-plan "Acme Invoicing" --horizon 5 --rate 0.12` |
-| `estimate-project` | `/foundry-economics:estimate-project [scope or path to plan.v1] [--class order-of-magnitude\|budgetary\|definitive]` | `/foundry-economics:estimate-project docs/scope.md --class budgetary` |
-| `tco-model` | `/foundry-economics:tco-model [system or option name] [--horizon 5] [--rate 0.08]` | `/foundry-economics:tco-model "self-hosted Postgres" --horizon 5 --rate 0.08` |
+| `ai-spend-report` | `/emberdoor-economics:ai-spend-report [--since YYYY-MM-DD] [--until YYYY-MM-DD] [--model <id>]` | `/emberdoor-economics:ai-spend-report --since 2026-11-01 --until 2026-11-30` |
+| `budget-tracking` | `/emberdoor-economics:budget-tracking [setup\|review] [--period YYYY-MM]` | `/emberdoor-economics:budget-tracking review --period 2026-11` |
+| `business-plan` | `/emberdoor-economics:business-plan [venture or product name] [--horizon 5] [--rate 0.12]` | `/emberdoor-economics:business-plan "Acme Invoicing" --horizon 5 --rate 0.12` |
+| `estimate-project` | `/emberdoor-economics:estimate-project [scope or path to plan.v1] [--class order-of-magnitude\|budgetary\|definitive]` | `/emberdoor-economics:estimate-project docs/scope.md --class budgetary` |
+| `tco-model` | `/emberdoor-economics:tco-model [system or option name] [--horizon 5] [--rate 0.08]` | `/emberdoor-economics:tco-model "self-hosted Postgres" --horizon 5 --rate 0.08` |
 
 | Skill | Use it when | Input → output |
 |---|---|---|
@@ -82,11 +82,11 @@ Install and enable it with the three lines below. The plugin ships `defaultEnabl
 
 | Skill | Model | Effort | Invoked by | Tools | Declared agent | Forks |
 |---|---|---|---|---|---|---|
-| `ai-spend-report` | `sonnet` | `medium` | you or Claude | all tools | `foundry-economics:ai-cost-controller` | yes |
-| `budget-tracking` | `opus` | `high` | you or Claude | all tools | `foundry-economics:cost-engineer` | no |
-| `business-plan` | `opus` | `high` | you or Claude | all tools | `foundry-economics:business-case-analyst` | no |
-| `estimate-project` | `opus` | `high` | you or Claude | all tools | `foundry-economics:cost-engineer` | no |
-| `tco-model` | `opus` | `high` | you or Claude | all tools | `foundry-economics:cost-engineer` | no |
+| `ai-spend-report` | `sonnet` | `medium` | you or Claude | all tools | `emberdoor-economics:ai-cost-controller` | yes |
+| `budget-tracking` | `opus` | `high` | you or Claude | all tools | `emberdoor-economics:cost-engineer` | no |
+| `business-plan` | `opus` | `high` | you or Claude | all tools | `emberdoor-economics:business-case-analyst` | no |
+| `estimate-project` | `opus` | `high` | you or Claude | all tools | `emberdoor-economics:cost-engineer` | no |
+| `tco-model` | `opus` | `high` | you or Claude | all tools | `emberdoor-economics:cost-engineer` | no |
 
 Claude Code reads `agent` together with `context: fork`. Where the Forks column says no, the skill only names the agent in its own text.
 <!-- gen:skills:end -->
@@ -99,14 +99,14 @@ This plugin registers no hooks.
 
 ## The AI-cost loop
 
-`ai-cost-controller` and `ai-spend-report` read what `foundry-core` records in
-`.foundry/metrics/events.jsonl`. The kernel appends one line per event, with these kinds:
+`ai-cost-controller` and `ai-spend-report` read what `emberdoor-core` records in
+`.emberdoor/metrics/events.jsonl`. The kernel appends one line per event, with these kinds:
 `memory_search`, `memory_write`, `blackboard_write`, `contract_valid`, `contract_violation`,
 `gate_blocked`, `gate_escalated`, `gate_override_used`, `subagent_return`, `strike_trace`,
-`model_switch`, `usage` and `session_end`. The `token_report` MCP tool and `foundry tokens`
-summarise them; `foundry usage ingest <file>` adds measured counts (the `usage` kind).
+`model_switch`, `usage` and `session_end`. The `token_report` MCP tool and `emberdoor tokens`
+summarise them; `emberdoor usage ingest <file>` adds measured counts (the `usage` kind).
 
-Prices never come from the model's memory. The agent looks for `.foundry/economics/pricing.json`,
+Prices never come from the model's memory. The agent looks for `.emberdoor/economics/pricing.json`,
 then `pricing.json` in the project root. When neither exists it reports token counts only and marks
 every monetary value `<<UNPRICED>>` until you create the file.
 
@@ -114,7 +114,7 @@ every monetary value `<<UNPRICED>>` until you create the file.
 
 - Token figures are estimated at roughly four characters per token. They are consistent enough to
   compare agents against each other; for billed amounts use `/cost` and `/usage`.
-- `.foundry/metrics/` is gitignored by `foundry init`, so the history is local to a machine unless
+- `.emberdoor/metrics/` is gitignored by `emberdoor init`, so the history is local to a machine unless
   you deliberately collect it.
 - Currency defaults to EUR in `estimate.v1` and `risk.v1` (`impactEur`). Other currencies are
   expressible in `estimate.v1` via `currency`, but the risk schema's exposure field is EUR-named.

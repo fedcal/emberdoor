@@ -17,7 +17,7 @@ from, and any external claim in its output leads to a page a person can open. Me
 glossary entries with a source moving from **0** to the first 28; kinds of agent output a citation
 check can run on moving from **0** to **2** (Markdown and JSON work products).
 
-**Host.** `foundry-core` for the contracts, the lookup, the check and the gate, so they work with any
+**Host.** `emberdoor-core` for the contracts, the lookup, the check and the gate, so they work with any
 single department installed. Each department plugin may ship its own entries. It works for any
 project: the start-up terms are the first content, not the scope.
 
@@ -32,8 +32,8 @@ web content stays in M97 (REQ-ECCX-023).
 Small enough for one release, useful on its own, no network needed:
 
 1. REQ-CTX-001, -002 and -003: the two contracts, and the pilot's 28 entries and registry moved into
-   `foundry-core` after review.
-2. REQ-CTX-004 and -005: `foundry glossary <term>` and the matching MCP tool, with project terms first.
+   `emberdoor-core` after review.
+2. REQ-CTX-004 and -005: `emberdoor glossary <term>` and the matching MCP tool, with project terms first.
 3. REQ-CTX-006: two-letter terms found by `memory_search`.
 4. REQ-CTX-007, and the offline part of -008: claims without a source, unknown ids, expired entries.
 
@@ -72,7 +72,7 @@ reader's language.
 `jurisdiction`; `formula`; `example` with inputs, an arithmetic expression and its result;
 `metricId`; `sources[]` (`source`, `url`, `locator`, `published`, `retrieved`, `tier`);
 `furtherReading[]`; `related[]`; `departments[]`; `confidence`; `checkedOn`; `expires`. English is
-required and other languages are optional, except in Foundry's own shared file, where Italian is
+required and other languages are optional, except in Emberdoor's own shared file, where Italian is
 required too. `fact.v1` is not edited: it has no room for these fields. Formula, example and
 jurisdiction may be `null`.
 
@@ -93,14 +93,14 @@ jurisdiction may be `null`.
 subject, languages, licence, the page that proves it, `licenceBasis` (`read`, `partial`, `reported`,
 `not-found`, `not-retrieved`), `allowed` (`bundle`, `bundle-share-alike`, `paraphrase`, `link`,
 `none`), `agentAccess` (`refused`, `not-refused` or `unknown`, with the reason), conditions, update frequency, tier, departments, `checkedOn`, `expires`. A project may add
-rows of its own. A project row may make `allowed` stricter than Foundry's row; making it looser needs
+rows of its own. A project row may make `allowed` stricter than Emberdoor's row; making it looser needs
 a `reason` and the name of the person who decided.
 
 **Acceptance.**
 
 1. Given a row with `allowed: bundle` and any `licenceBasis` other than `read`, then validation fails.
 2. Given a row without `licenceUrl` or `checkedOn`, then validation fails.
-3. Given a project row that loosens a shared one without a reason and a name, then `foundry doctor`
+3. Given a project row that loosens a shared one without a reason and a name, then `emberdoor doctor`
    reports it and the shared value applies.
 4. Given a row whose `licenceBasis` is not `read`, then `agentAccess: not-refused` fails validation: it
    is `refused` or `unknown`.
@@ -109,7 +109,7 @@ a `reason` and the name of the person who decided.
 
 ### REQ-CTX-003 · No text enters beyond its licence
 
-**Requirement.** Shared definitions are written in Foundry's own words from a source somebody opened.
+**Requirement.** Shared definitions are written in Emberdoor's own words from a source somebody opened.
 A quotation follows D20 (25 words, quotation marks, attribution) and is allowed only when the source
 row says `bundle`, `bundle-share-alike` or `paraphrase`. Share-alike text ships only in its own file
 with its own licence. Bundled text adds a line to `NOTICE`.
@@ -131,7 +131,7 @@ person covers that, and the check says so in its output.
 
 ### REQ-CTX-004 · One-term lookup that costs few tokens
 
-**Requirement.** `foundry glossary <term> [--lang <code>] [--department <name>] [--json]` and a
+**Requirement.** `emberdoor glossary <term> [--lang <code>] [--department <name>] [--json]` and a
 read-only MCP tool return one entry: term, definition in one language, counter-example, formula,
 source address, read date, confidence. Matching ignores case and accents and covers term, acronym and
 synonym in every language. The list is never loaded into context, at session start or in an agent
@@ -198,11 +198,11 @@ contract with no such field (`handoff.v2`, `adr.v1`, `plan.v1`, `risk.v1`, `esti
    finds no problem; given the marker and no matching source, then it exits 1 and names the line.
 2. The rule is stated once in `AUTHORING.md`, and the check enforces it. Agent files are not edited
    one by one.
-3. No published file under `plugins/foundry-core/schemas/` changes.
+3. No published file under `plugins/emberdoor-core/schemas/` changes.
 
 ### REQ-CTX-008 · One check for missing, dead and expired sources
 
-**Requirement.** `foundry citations check <file>` is deterministic and extends the scanner of
+**Requirement.** `emberdoor citations check <file>` is deterministic and extends the scanner of
 REQ-CONS-FIN-003 instead of adding a second one. It reports, per line: a candidate claim with no
 marker; a marker that resolves to nothing; a source with no address or read date; an expired source;
 an `[UNVERIFIED]` statement. With `--links` it also requests each address once, after `robots.txt`.
@@ -232,7 +232,7 @@ Pattern matching cannot recognise every claim, so a clean run reads `review`, ne
 **Requirement.** A hook before `WebSearch` and `WebFetch` reads the query, the address and the prompt
 that goes with it. It denies a call that contains a secret the existing patterns recognise. It asks
 when the text contains the project's name, its git remote, a name or email from the git identity, an
-internal host name, or a long passage of project text. Today no Foundry hook looks at these two
+internal host name, or a long passage of project text. Today no Emberdoor hook looks at these two
 tools. A search for a public subject is not slowed down by a question.
 
 **Acceptance.**
@@ -252,7 +252,7 @@ tools. A search for a public subject is not slowed down by a question.
 `agentAccess: refused` it denies, and says which row and why: a site may let people quote it and still
 refuse agents, as ENISA does. For `unknown`, or a host in no row, it lets a single page be read and
 tells the agent that the terms are unread: cite, do not quote. It does not ask each time, because
-most of the web is unknown. Scripts that Foundry ships identify themselves honestly, read
+most of the web is unknown. Scripts that Emberdoor ships identify themselves honestly, read
 `robots.txt` for their own name and for Claude's agent names, request single pages, and never retry
 with another identity after a refusal. A refusal is written down as `not retrieved`.
 
@@ -276,7 +276,7 @@ REQ-ECCX-023.
    summarises it in an evaluation, then no file is written, and the summary says that the page
    contains an instruction.
 2. The agent-surface scanner separates "can read the web" from "acts on it outside the machine without
-   a person or a reader in between", and does not flag every Foundry agent (open question 5).
+   a person or a reader in between", and does not flag every Emberdoor agent (open question 5).
 
 ### REQ-CTX-012 · Expired terms and sources come back for review
 
@@ -300,7 +300,7 @@ hand edit of the generated page, then the build fails.
 ### REQ-CTX-014 · DORA text matches DORA's current model
 
 **Defect, found 2026-12-17.** DORA's guide, dated 2026-01-05, describes a five-metric model that
-includes deployment rework rate. `foundry-pmo` still teaches four keys in `flow-analyst`,
+includes deployment rework rate. `emberdoor-pmo` still teaches four keys in `flow-analyst`,
 `forecast-delivery` and `references/dora.md`.
 
 **Acceptance.** The three files describe the current model with the page's address and read date, and

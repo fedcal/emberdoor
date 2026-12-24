@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * The outcome eval: does a Claude Code session equipped with Foundry deliver better task outcomes
+ * The outcome eval: does a Claude Code session equipped with Emberdoor deliver better task outcomes
  * than the same session without it? One command:
  *
  *   node evals/outcome/run.mjs                      # dry run: the plan, its size and cost envelope; spawns nothing
@@ -35,10 +35,10 @@ import {
 import { judgeRun, armContaminated } from './judge.mjs';
 import {
   ROOT, materialise, readTree, overlayTree, fixtureTree, hiddenTree, solutionTree, gradeTests, gitFacts,
-  parseStreamJson, armSpec, claudeFlags, cleanEnv, scratchDir, writeTree, FOUNDRY_PLUGINS,
+  parseStreamJson, armSpec, claudeFlags, cleanEnv, scratchDir, writeTree, EMBERDOOR_PLUGINS,
   armSetup, harnessHash, authInFreshConfig,
 } from './harness.mjs';
-import { planSpawn } from '../../plugins/foundry-core/scripts/win-spawn.mjs';
+import { planSpawn } from '../../plugins/emberdoor-core/scripts/win-spawn.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const DATASET = path.join(HERE, 'dataset.v1.jsonl');
@@ -134,13 +134,13 @@ export async function runEval(runs, runner, { done = new Set(), onResult = () =>
 export function claudeRunner({ model, comparisonDir, maxTurns }) {
   return (run) => {
     const spec = armSpec(run.arm, { comparisonDir });
-    const prepare = spec.foundryInit
-      ? (dir) => execFileSync(process.execPath, [path.join(ROOT, 'plugins/foundry-core/bin/foundry.mjs'), 'init'], { cwd: dir, env: { ...cleanEnv(), FOUNDRY_PROJECT_DIR: dir }, stdio: 'ignore' })
+    const prepare = spec.emberdoorInit
+      ? (dir) => execFileSync(process.execPath, [path.join(ROOT, 'plugins/emberdoor-core/bin/emberdoor.mjs'), 'init'], { cwd: dir, env: { ...cleanEnv(), EMBERDOOR_PROJECT_DIR: dir }, stdio: 'ignore' })
       : null;
     const m = materialise(run.item, { prepare });
     // B1 loads copies of the plugins, so no argv path points into this checkout (and so near hidden/ and solutions/).
     const pluginRoot = path.join(m.base, 'plugins');
-    for (const p of spec.foundryInit ? FOUNDRY_PLUGINS : []) fs.cpSync(path.join(ROOT, 'plugins', p), path.join(pluginRoot, p), { recursive: true });
+    for (const p of spec.emberdoorInit ? EMBERDOOR_PLUGINS : []) fs.cpSync(path.join(ROOT, 'plugins', p), path.join(pluginRoot, p), { recursive: true });
     const configDir = path.join(m.base, 'claude-config');
     fs.mkdirSync(configDir);
     try {
@@ -232,7 +232,7 @@ export function preflight(a, selfCheckProblems = [], auth = null) {
   const refuse = [];
   if (!a.model) refuse.push('--model <full id> is required (the same model for every arm)');
   if (a.arms.some((arm) => armSpec(arm).needsComparison) && !a.comparisonDir) refuse.push('--superpowers-dir is required for B2 (the optional competitor arm)');
-  if (!a.isolationVerified && !a.probe) refuse.push('--isolation-verified is required: first run --probe and check that B0 loads no Foundry or superpowers and B1 loads Foundry and no superpowers (README, "Before --execute")');
+  if (!a.isolationVerified && !a.probe) refuse.push('--isolation-verified is required: first run --probe and check that B0 loads no Emberdoor or superpowers and B1 loads Emberdoor and no superpowers (README, "Before --execute")');
   if (auth && !auth.loggedIn) refuse.push(`claude is not authenticated in a fresh CLAUDE_CONFIG_DIR (${auth.method}): export CLAUDE_CODE_OAUTH_TOKEN (from \`claude setup-token\`) or ANTHROPIC_API_KEY`);
   if (selfCheckProblems.length) refuse.push(`the judge self-check failed: ${selfCheckProblems.join('; ')}`);
   return refuse;

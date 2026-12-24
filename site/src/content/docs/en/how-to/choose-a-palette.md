@@ -10,13 +10,13 @@ Use this page when a product has a brand or logo colour and needs the rest: surf
 the colours of every alert, in light, dark and high contrast. Use the second half when the palette
 already exists and you want to know whether it works.
 
-Prerequisites: the `foundry-dev` plugin, and Node.js 22 or later. Nothing is installed and nothing is
+Prerequisites: the `emberdoor-dev` plugin, and Node.js 22 or later. Nothing is installed and nothing is
 sent over the network.
 
 ## Make a palette
 
 ```text title="Claude Code prompt"
-/foundry-dev:design-palette --seed '#ffe600'
+/emberdoor-dev:design-palette --seed '#ffe600'
 ```
 
 The skill runs a script and shows up to three options. This is part of the real output for a yellow brand:
@@ -70,7 +70,7 @@ The checker works on any palette. A product with no CSS lists its values in the 
 }
 ```
 
-Ask Claude to check it with `/foundry-dev:design-palette --check`, or run `check-palette.mjs` from the
+Ask Claude to check it with `/emberdoor-dev:design-palette --check`, or run `check-palette.mjs` from the
 skill's `scripts` folder with `--manifest tokens.manifest.json`. The first two lines for that file:
 
 ```text
@@ -89,7 +89,7 @@ with deuteranopia. Change the lightness of one of them, and give the error an ic
 
 ## Put text on glass
 
-For a translucent, blurred surface use `/foundry-dev:apply-visual-style glassmorphism`. Its checker measures
+For a translucent, blurred surface use `/emberdoor-dev:apply-visual-style glassmorphism`. Its checker measures
 the text over the darkest and the lightest background the surface can meet, and prints the smallest
 opacity that passes. The recipe becomes opaque where blur is not supported and for people who ask for less
 transparency, more contrast or forced colours. Safari does not report a request for less
@@ -99,9 +99,9 @@ transparency, so offer a setting in the product as well.
 
 - The colour-vision check is a model at full severity (Machado, Oliveira and Fernandes, 2009). Its result
   for tritan vision is an approximation. It does not replace a test with people.
-- The limit of 0.08 is Foundry's default, chosen from measurements. No standard sets one, and a project
+- The limit of 0.08 is Emberdoor's default, chosen from measurements. No standard sets one, and a project
   can change it in the manifest. A value below 0.08 also needs
   `loweredBy` (person, date, reason), or the check exits 2.
 - The checkers read the tokens, not the page. Look at the page to see that the icon is really there.
 - The cost of blur on a weak device is not measured.
-- Foundry does not draw logos or make their colour variants yet.
+- Emberdoor does not draw logos or make their colour variants yet.

@@ -1,23 +1,23 @@
 ---
-title: "Foundry: i reparti di una società di consulenza IT come framework"
-description: Foundry è un framework costruito su Claude che riproduce i reparti di una grande società di consulenza informatica e li fa lavorare insieme sul tuo progetto.
+title: "Emberdoor: i reparti di una società di consulenza IT come framework"
+description: Emberdoor è un framework costruito su Claude che riproduce i reparti di una grande società di consulenza informatica e li fa lavorare insieme sul tuo progetto.
 template: splash
 hero:
   title: I reparti di una grande società di consulenza informatica, che lavorano insieme sul tuo progetto.
-  tagline: "Foundry è un framework costruito su Claude. Riproduce i reparti tecnici, economici, sociali e di altro tipo di una grande società di consulenza informatica e li fa comunicare tra loro, per sviluppare e rafforzare progetti personali. L'obiettivo è il framework che rende più forte ogni progetto."
+  tagline: "Emberdoor è un framework costruito su Claude. Riproduce i reparti tecnici, economici, sociali e di altro tipo di una grande società di consulenza informatica e li fa comunicare tra loro, per sviluppare e rafforzare progetti personali. L'obiettivo è il framework che rende più forte ogni progetto."
   actions:
     - text: Guida rapida
-      link: /foundry/it/start/quickstart/
+      link: /it/start/quickstart/
       icon: right-arrow
       variant: primary
     - text: Limiti
-      link: /foundry/it/start/limits/
+      link: /it/start/limits/
       variant: secondary
     - text: Roadmap
-      link: /foundry/it/project/roadmap/
+      link: /it/project/roadmap/
       variant: minimal
     - text: Vedi su GitHub
-      link: https://github.com/fedcal/foundry
+      link: https://github.com/fedcal/emberdoor
       icon: external
       variant: minimal
 last_reviewed: "2026-12-24"
@@ -30,19 +30,19 @@ import status from '../../../data/project-status.json';
 
 <StatusLine />
 
-## Che cos'è Foundry
+## Che cos'è Emberdoor
 
-Foundry è nato come framework che riproduce i reparti di una grande società di consulenza informatica
+Emberdoor è nato come framework che riproduce i reparti di una grande società di consulenza informatica
 e li fa comunicare tra loro. È costruito su Claude e integra idee di altri plugin. La visione è un obiettivo, non un risultato:
 nessun risultato è stato misurato e la valutazione dei risultati (milestone M84) non è stata eseguita.
-Leggi [Il progetto Foundry](/foundry/it/project/), la
-[missione e visione](/foundry/it/project/mission/), la [storia del progetto](/foundry/it/project/story/)
-e che cosa Foundry [non fa](/foundry/it/start/limits/).
+Leggi [Il progetto Emberdoor](/it/project/), la
+[missione e visione](/it/project/mission/), la [storia del progetto](/it/project/story/)
+e che cosa Emberdoor [non fa](/it/start/limits/).
 
 ## I reparti
 
-Foundry include {status.pluginCount} plugin. Ognuno è un reparto con i propri agenti e le proprie skill, e tutti condividono il kernel,
-`foundry-core`. La [pagina dei plugin](/foundry/it/plugins/) indica lo stato di ciascuno.
+Emberdoor include {status.pluginCount} plugin. Ognuno è un reparto con i propri agenti e le proprie skill, e tutti condividono il kernel,
+`emberdoor-core`. La [pagina dei plugin](/it/plugins/) indica lo stato di ciascuno.
 
 <Departments />
 
@@ -51,24 +51,24 @@ Foundry include {status.pluginCount} plugin. Ognuno è un reparto con i propri a
 Il lavoro dei reparti è soggetto a regole che girano, non a regole suggerite. Un prompt chiede; un hook
 gira a ogni chiamata di strumento o a ogni turno, che il modello ricordi o no il prompt.
 
-- **Gate.** Foundry applica {status.gates} gate, e la pagina di ciascun gate dice che cosa quel gate non intercetta. Un messaggio
+- **Gate.** Emberdoor applica {status.gates} gate, e la pagina di ciascun gate dice che cosa quel gate non intercetta. Un messaggio
   finale che dichiara «fatto» è negato se nello stesso turno non è riuscito un test, una build o un lint.
-  Vedi [Gate](/foundry/it/reference/gates/) e [Hook](/foundry/it/reference/hooks/).
+  Vedi [Gate](/it/reference/gates/) e [Hook](/it/reference/hooks/).
 - **Contratti tra agenti.** Un passaggio di consegne è validato contro uno JSON Schema versionato prima di
-  essere scritto, e l'errore torna all'autore. Vedi [Contratti](/foundry/it/reference/contracts/).
+  essere scritto, e l'errore torna all'autore. Vedi [Contratti](/it/reference/contracts/).
 - **Memoria governata.** I fatti sono salvati con un tipo e una fonte, e un indice resta dentro un budget di token.
-  Vedi [Memoria](/foundry/it/concepts/memory/).
+  Vedi [Memoria](/it/concepts/memory/).
 
 Ciò che è vero oggi, e da dove viene:
 
 - La suite di test del repository contava {status.tests.passed} test superati e {status.tests.failed} fallimenti il {status.tests.date}
   (`node --test 'plugins/*/test/*.test.mjs'`, {status.tests.platform}).
-- {status.roadmap.ticked} criteri di uscita su {status.roadmap.total} della [roadmap](/foundry/it/project/roadmap/) sono soddisfatti.
+- {status.roadmap.ticked} criteri di uscita su {status.roadmap.total} della [roadmap](/it/project/roadmap/) sono soddisfatti.
 - Il kernel non ha dipendenze a runtime.
-- Il numero di gate indicato sopra è letto dall'[indice dei gate](/foundry/it/reference/gates/) generato.
+- Il numero di gate indicato sopra è letto dall'[indice dei gate](/it/reference/gates/) generato.
 
 <Aside type="caution" title="Dove finisce «applicate»">
-Foundry fa rispettare i propri gate fissi. Non trasforma il testo del tuo
+Emberdoor fa rispettare i propri gate fissi. Non trasforma il testo del tuo
 `CLAUDE.md` in regole. I gate sui segreti e sui percorsi protetti coprono gli strumenti Write ed
 Edit e, dalla milestone M82, un file scritto tramite la shell quando il comando stesso nomina la
 destinazione e il contenuto (`sed -i`, un heredoc, `tee`, una redirezione): 55 su 55 di queste
@@ -77,22 +77,22 @@ sola macchina macOS. Una scrittura fatta da un processo figlio (`npm install`, u
 dal codice in linea di un altro programma o tramite una variabile non è giudicata, e le modalità
 auto e bypassPermissions di Claude Code instradano molte modifiche tramite la shell
 ([anthropics/claude-code#89251](https://github.com/anthropics/claude-code/issues/89251), aperta).
-Gli hook sono una cintura di sicurezza, non una sandbox. Leggi i [Limiti](/foundry/it/start/limits/).
+Gli hook sono una cintura di sicurezza, non una sandbox. Leggi i [Limiti](/it/start/limits/).
 </Aside>
 
 ## Che cosa è misurato e che cosa no
 
 La suite di test mostra che i gate fanno ciò per cui sono codificati. Nessuna esecuzione sui risultati
-confronta una sessione con Foundry e una senza, quindi questo sito non afferma che Foundry produca
-lavoro migliore. Foundry è pre-1.0 e lo mantiene una sola persona.
+confronta una sessione con Emberdoor e una senza, quindi questo sito non afferma che Emberdoor produca
+lavoro migliore. Emberdoor è pre-1.0 e lo mantiene una sola persona.
 
 ## Inizia
 
 ```text title="Prompt di Claude Code"
-/plugin marketplace add fedcal/foundry
-/plugin install foundry-core@foundry
+/plugin marketplace add fedcal/emberdoor
+/plugin install emberdoor-core@emberdoor
 ```
 
-Poi segui la [Guida rapida](/foundry/it/start/quickstart/), oppure apri la [panoramica della documentazione](/foundry/it/start/) per scegliere da dove entrare.
+Poi segui la [Guida rapida](/it/start/quickstart/), oppure apri la [panoramica della documentazione](/it/start/) per scegliere da dove entrare.
 
-Foundry è un progetto open source indipendente. Non è affiliato, approvato o sponsorizzato da Anthropic.
+Emberdoor è un progetto open source indipendente. Non è affiliato, approvato o sponsorizzato da Anthropic.

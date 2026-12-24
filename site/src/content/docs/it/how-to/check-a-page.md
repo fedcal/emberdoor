@@ -8,16 +8,16 @@ last_reviewed: "2026-12-24"
 
 Usa questa pagina quando una pagina web sta per essere dichiarata finita. Vale per qualunque stack:
 entrambi i controlli leggono una pagina compilata o un indirizzo, non un framework. I passi precedenti sono in
-[Da "voglio un sito" alla pagina controllata](/foundry/it/tutorials/from-idea-to-checked-page/).
+[Da "voglio un sito" alla pagina controllata](/it/tutorials/from-idea-to-checked-page/).
 
-Prerequisiti: Node.js 22 o successivo. Il primo controllo richiede `foundry-dev` e un browser della
-famiglia Chromium già presente sulla macchina (Chrome, Chromium, Edge o Brave); Foundry non ne installa.
-Il secondo richiede `foundry-growth` e nessun browser.
+Prerequisiti: Node.js 22 o successivo. Il primo controllo richiede `emberdoor-dev` e un browser della
+famiglia Chromium già presente sulla macchina (Chrome, Chromium, Edge o Brave); Emberdoor non ne installa.
+Il secondo richiede `emberdoor-growth` e nessun browser.
 
 ## Guardare la pagina vera
 
 ```text title="Prompt di Claude Code"
-/foundry-dev:check-rendered-page dist/index.html --root dist
+/emberdoor-dev:check-rendered-page dist/index.html --root dist
 ```
 
 Lo script apre la pagina a 390, 820 e 1440 pixel CSS, nomina ciò che è rotto e salva un'immagine per
@@ -25,7 +25,7 @@ larghezza. Questa è una parte dell'output reale sulla home page italiana di que
 documentazione, compilato il 2026-12-24, a 820 pixel:
 
 ```text
-FINDING  cut-text  [tablet 820]  div.header > ... > a.site-title.sl-flex > span: text "Foundry" is cut by ... (sideways, 44 px outside)
+FINDING  cut-text  [tablet 820]  div.header > ... > a.site-title.sl-flex > span: text "Emberdoor" is cut by ... (sideways, 44 px outside)
 FINDING  cut-text  [tablet 820]  nav.site-nav.site-nav--bar > ul > li:nth-of-type(1) > a: text "Documentazione" is cut by the top of the window (above, 9 px outside)
 ```
 
@@ -51,7 +51,7 @@ dati personali, e cancella la cartella indicata alla fine quando non ti serve pi
 ## Verificare che le prove abbiano una fonte
 
 ```text title="Prompt di Claude Code"
-/foundry-growth:check-claim-sources dist --sources claims.json
+/emberdoor-growth:check-claim-sources dist --sources claims.json
 ```
 
 Scrivi ogni affermazione della pagina insieme alla sua provenienza:

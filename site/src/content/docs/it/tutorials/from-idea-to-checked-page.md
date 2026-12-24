@@ -27,23 +27,23 @@ script sono in inglese; sotto ognuno trovi che cosa vuol dire.
 
 ## Prima di iniziare
 
-Servono Claude Code, Node.js 22 o successivo e, per il passo 4, Chrome, Chromium, Edge o Brave. Foundry non
+Servono Claude Code, Node.js 22 o successivo e, per il passo 4, Chrome, Chromium, Edge o Brave. Emberdoor non
 installa browser. In Claude Code:
 
 ```text title="Prompt di Claude Code"
-/plugin marketplace add fedcal/foundry
-/plugin install foundry-core@foundry
-/plugin install foundry-dev@foundry
-/plugin install foundry-growth@foundry
-/plugin enable foundry-dev@foundry
-/plugin enable foundry-growth@foundry
+/plugin marketplace add fedcal/emberdoor
+/plugin install emberdoor-core@emberdoor
+/plugin install emberdoor-dev@emberdoor
+/plugin install emberdoor-growth@emberdoor
+/plugin enable emberdoor-dev@emberdoor
+/plugin enable emberdoor-growth@emberdoor
 /reload-plugins
 ```
 
 ## 1. Di' a che cosa serve il sito
 
 ```text title="Prompt di Claude Code"
-/foundry-dev:design-direction "un sito per il mio forno, la gente ordina per telefono"
+/emberdoor-dev:design-direction "un sito per il mio forno, la gente ordina per telefono"
 ```
 
 Claude scrive quello che hai già detto e chiede, in un solo messaggio, soltanto quello che manca: chi apre la
@@ -60,16 +60,16 @@ five answers, none empty. Whether they are concrete, and the right ones, is for 
 
 Vuol dire: approvata da una persona, con cinque risposte, nessuna vuota. Se siano concrete e giuste lo dice una
 persona, non lo script. Prima di questo punto non si scrive nessuna pagina. Altro in
-[Dare una direzione a un sito](/foundry/it/how-to/give-a-site-a-direction/).
+[Dare una direzione a un sito](/it/how-to/give-a-site-a-direction/).
 
 ## 2. Scegli i colori e il testo
 
 Se hai un logo o un colore del tuo marchio, parti da lì:
-[Scegliere e verificare una palette](/foundry/it/how-to/choose-a-palette/). Se non ne hai, chiedi due colori presi
+[Scegliere e verificare una palette](/it/how-to/choose-a-palette/). Se non ne hai, chiedi due colori presi
 dalla tua direzione, come la crosta o il furgone, e scegline uno. Poi il testo:
 
 ```text title="Prompt di Claude Code"
-/foundry-dev:design-typography
+/emberdoor-dev:design-typography
 ```
 
 I caratteri già presenti sui dispositivi dei visitatori sono una buona scelta e non richiedono una licenza. Se ne
@@ -95,7 +95,7 @@ stile: `max-width: 62ch`.
 ## 4. Guardala su telefono, tablet e computer
 
 ```text title="Prompt di Claude Code"
-/foundry-dev:check-rendered-page site/index.html --root site
+/emberdoor-dev:check-rendered-page site/index.html --root site
 ```
 
 Un browser che hai già apre la pagina a tre larghezze. Il listino del forno era più largo di un telefono:
@@ -117,7 +117,7 @@ larghezza fissa non è un telefono vero.
 ## 5. Di' da dove viene ogni numero
 
 ```text title="Prompt di Claude Code"
-/foundry-growth:check-claim-sources site
+/emberdoor-growth:check-claim-sources site
 ```
 
 La prima versione della pagina diceva "Oltre 2.000 clienti soddisfatti". Nessuno li aveva contati:
@@ -134,11 +134,11 @@ EMPTY SLOT  site/index.html:22:5  for the owner: "[vuoto: la frase di un cliente
 ```
 
 Un posto vuoto non fa fallire il controllo. **Riempilo o toglilo prima di pubblicare.** Altro in
-[Controllare una pagina prima di pubblicarla](/foundry/it/how-to/check-a-page/).
+[Controllare una pagina prima di pubblicarla](/it/how-to/check-a-page/).
 
 ## 6. Dai un ultimo sguardo
 
-Chiedi a `/foundry-dev:design-direction` i segnali di un aspetto generico. Alcune soluzioni compaiono su molte pagine
+Chiedi a `/emberdoor-dev:design-direction` i segnali di un aspetto generico. Alcune soluzioni compaiono su molte pagine
 generate, come una fascia colorata accanto a un riquadro. L'elenco è un consiglio: ogni segnale porta una
 domanda e nulla fallisce. Il forno ha quella fascia per scelta, e la sua direzione dice perché:
 
@@ -154,9 +154,9 @@ larghezze e nessun numero, citazione, logo o voto che il controllo abbia trovato
 - **la pagina è bella, o giusta per te.** Lo giudichi tu;
 - **quello che dice è vero.** Il controllo cerca una fonte, non la legge;
 - **tutti possono usarla.** Nessun passo ha misurato se il testo si distingue dallo sfondo. Per questo, per la tastiera
-  e per il lettore di schermo chiedi `/foundry-dev:audit-accessibility`;
+  e per il lettore di schermo chiedi `/emberdoor-dev:audit-accessibility`;
 - **la sua versione scura funziona.** È stata aperta solo quella chiara;
-- **è veloce, in regola con la legge o pubblicata.** Per la velocità c'è `/foundry-quality:perf-budget`, in un altro plugin. Per privacy
+- **è veloce, in regola con la legge o pubblicata.** Per la velocità c'è `/emberdoor-quality:perf-budget`, in un altro plugin. Per privacy
   e condizioni chiedi a un avvocato. La pubblicazione è un passo a parte.
 
 ## Se qualcosa ti ferma
@@ -164,9 +164,9 @@ larghezze e nessun numero, citazione, logo o voto che il controllo abbia trovato
 | Che cosa vedi | Che cosa fare |
 |---|---|
 | Claude continua a fare domande | di' "decidi tu e fammi vedere". Propone una risposta e tu la correggi |
-| "Foundry does not install a browser" | installa uno dei quattro browser, oppure guarda tu la pagina a tre larghezze |
+| "Emberdoor does not install a browser" | installa uno dei quattro browser, oppure guarda tu la pagina a tre larghezze |
 | `NOT MEASURED` | non è un via libera. Chiedi che cosa manca |
-| Hai già un sito | chiedi `/foundry-dev:design-direction --refine` e indica la pagina. Se c'è poco che non va, lo dice e si ferma |
+| Hai già un sito | chiedi `/emberdoor-dev:design-direction --refine` e indica la pagina. Se c'è poco che non va, lo dice e si ferma |
 
 ## I file dell'esempio
 

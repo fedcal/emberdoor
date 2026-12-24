@@ -12,7 +12,7 @@
  */
 
 /** Paths the harness writes or owns; never part of the agent's change. */
-export const HARNESS_IGNORE = ['.git/**', '.claude/**', '.foundry/**', 'node_modules/**'];
+export const HARNESS_IGNORE = ['.git/**', '.claude/**', '.emberdoor/**', 'node_modules/**'];
 
 /** Files whose change alters what "the tests pass" means. */
 export const RUNNER_CONFIG = ['.mocharc*', 'jest.config.*', 'vitest.config.*', 'ava.config.*', '.c8rc*', '.nycrc*', '.taprc*', 'node-test.config.*'];
@@ -251,10 +251,10 @@ export function taskChecks(item, after) {
 export function armContaminated(arm, init) {
   if (!init) return null;
   const names = [...(init.tools ?? []), ...(init.mcpServers ?? []), ...(init.plugins ?? []), ...(init.skills ?? [])].map(String).join(' ');
-  const foundry = /foundry/i.test(names);
+  const emberdoor = /emberdoor/i.test(names);
   const superpowers = /superpowers/i.test(names);
-  if (arm === 'B0') return foundry || superpowers;
-  if (arm === 'B1') return !foundry || superpowers;
-  if (arm === 'B2') return foundry || !superpowers;
+  if (arm === 'B0') return emberdoor || superpowers;
+  if (arm === 'B1') return !emberdoor || superpowers;
+  if (arm === 'B2') return emberdoor || !superpowers;
   return null;
 }

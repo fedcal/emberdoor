@@ -1,17 +1,17 @@
-# Foundry — repository instructions
+# Emberdoor — repository instructions
 
-This repository *is* Foundry, so it holds itself to its own rules.
+This repository *is* Emberdoor, so it holds itself to its own rules.
 
 ## Before changing anything
 
 [`AUTHORING.md`](./AUTHORING.md) is normative. Every agent, skill, hook and workflow here must
 satisfy it, and `scripts/validate-assets.mjs` enforces most of it mechanically.
 
-## Foundry
+## Emberdoor
 
 Project memory index: `.foundry/memory/INDEX.md` (injected automatically at session start).
 
-Retrieve full facts with the `foundry` MCP tool `memory_search`. Do not read
+Retrieve full facts with the `emberdoor` MCP tool `memory_search`. Do not read
 `.foundry/memory/facts/` directly — the index-first path is the point.
 Before publishing or releasing, read the `publish-release` runbook with `runbook_get` and follow it.
 

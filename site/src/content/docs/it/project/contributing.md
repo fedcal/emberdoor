@@ -1,6 +1,6 @@
 ---
 title: Contribuire
-description: L'asticella di qualità per un asset Foundry e i tre controlli da eseguire in locale prima di aprire una pull request.
+description: L'asticella di qualità per un asset Emberdoor e i tre controlli da eseguire in locale prima di aprire una pull request.
 sidebar:
   order: 1
 last_reviewed: "2026-12-24"
@@ -8,13 +8,13 @@ last_reviewed: "2026-12-24"
 
 I contributi sono benvenuti. Due documenti li governano:
 
-- [`AUTHORING.md`](https://github.com/fedcal/foundry/blob/main/AUTHORING.md) — **normativo**, e
+- [`AUTHORING.md`](https://github.com/fedcal/emberdoor/blob/main/AUTHORING.md) — **normativo**, e
   fatto rispettare dalla CI. Leggilo per primo. Una lettura discorsiva è in
-  [Scrivere asset](/foundry/it/reference/authoring/).
-- [`CONTRIBUTING.md`](https://github.com/fedcal/foundry/blob/main/CONTRIBUTING.md) — il processo:
+  [Scrivere asset](/it/reference/authoring/).
+- [`CONTRIBUTING.md`](https://github.com/fedcal/emberdoor/blob/main/CONTRIBUTING.md) — il processo:
   branch, commit, pull request, revisione.
 
-Chi ha contribuito, e come viene riconosciuto un contributo, è in [Collaboratori](/foundry/it/project/contributors/).
+Chi ha contribuito, e come viene riconosciuto un contributo, è in [Collaboratori](/it/project/contributors/).
 
 ## I tre controlli in locale
 
@@ -34,7 +34,7 @@ cd site && npm ci && npm run build                  # il sito di documentazione
 | `npm run gen:check` (in `site/`) | Una pagina generata (changelog, profili, risoluzione errori) diversa da ciò che produce il suo generatore. Correggi con `npm run gen`. |
 | `npm run check:links` (in `site/`, dopo la build) | Link e ancore interni rotti nel sito costruito; exit 1 in caso di errore. |
 
-Solo il terzo richiede `npm`. I primi due usano la libreria standard di Node.js, perché Foundry
+Solo il terzo richiede `npm`. I primi due usano la libreria standard di Node.js, perché Emberdoor
 stesso ha zero dipendenze a runtime e la sua toolchain si tiene alla stessa regola.
 
 ## Che cosa fa GitHub con la tua pull request
@@ -76,7 +76,7 @@ di partenza.
 |---|---|
 | Solo inglese dentro i plugin | `validate-assets.mjs` avvisa sui marcatori italiani (exit 0); fallisce solo con `--strict`, che la CI non passa |
 | Nessun contenuto di terze parti incorporato | PR respinta; tutto qui è lavoro originale Apache-2.0 |
-| Non richiedere, invocare né rilevare un altro plugin | PR respinta. Foundry è autosufficiente; il validatore fallisce su un asset che ne nomina uno |
+| Non richiedere, invocare né rilevare un altro plugin | PR respinta. Emberdoor è autosufficiente; il validatore fallisce su un asset che ne nomina uno |
 | Zero dipendenze a runtime | PR respinta; solo libreria standard |
 | Hook multipiattaforma, solo forma exec | PR respinta; niente pipeline di shell |
 | Non modificare mai uno schema `*.v1` in modo rompente | Aggiungi `*.v2` |
@@ -85,11 +85,11 @@ di partenza.
 
 | Contributo | Posizione |
 |---|---|
-| Un nuovo agente | `plugins/foundry-<verticale>/agents/<dominio>-<ruolo>.md` |
-| Una nuova skill | `plugins/foundry-<verticale>/skills/<verbo>-<oggetto>/SKILL.md` |
+| Un nuovo agente | `plugins/emberdoor-<verticale>/agents/<dominio>-<ruolo>.md` |
+| Una nuova skill | `plugins/emberdoor-<verticale>/skills/<verbo>-<oggetto>/SKILL.md` |
 | Materiale di riferimento per una skill | `references/` accanto al `SKILL.md`, caricato su richiesta |
-| Un nuovo contratto | `plugins/foundry-core/schemas/<sostantivo>.v<major>.schema.json` |
-| Una nuova giurisdizione | `plugins/foundry-legal/packs/<id>.json` — vedi il formato in [foundry-legal](/foundry/it/plugins/legal/) |
+| Un nuovo contratto | `plugins/emberdoor-core/schemas/<sostantivo>.v<major>.schema.json` |
+| Una nuova giurisdizione | `plugins/emberdoor-legal/packs/<id>.json` — vedi il formato in [emberdoor-legal](/it/plugins/legal/) |
 | Documentazione | `site/src/content/docs/{en,it}/…`, entrambe le lingue |
 
 La documentazione è bilingue EN/IT e vive in `site/`, mai dentro un plugin. Le pagine italiane
@@ -97,7 +97,7 @@ mantengono nomi di file e `sidebar.order` identici; viene tradotto solo il conte
 
 ## Template di issue
 
-Il repository include sette file sotto `.github/ISSUE_TEMPLATE/`: `bug.yml`, `asset.yml` (proposta di asset), `jurisdiction.yml` (proposta di pack di giurisdizione), `docs-wrong.yml` e `docs-missing.yml` (documentazione), `tester-feedback.yml` (riscontro di chi prova Foundry) e `config.yml`, che instrada tutto il resto.
+Il repository include sette file sotto `.github/ISSUE_TEMPLATE/`: `bug.yml`, `asset.yml` (proposta di asset), `jurisdiction.yml` (proposta di pack di giurisdizione), `docs-wrong.yml` e `docs-missing.yml` (documentazione), `tester-feedback.yml` (riscontro di chi prova Emberdoor) e `config.yml`, che instrada tutto il resto.
 
 Usa il template delle giurisdizioni per un pacchetto di conformità: chiede, controllo per controllo,
 se la citazione è stata confermata su un testo ufficiale — la domanda che decide se
@@ -108,5 +108,5 @@ Codici di uscita attesi dei tre controlli locali: `node scripts/validate-assets.
 ## Licenza
 
 Apache-2.0. Contribuendo accetti che il tuo contributo sia rilasciato sotto tale licenza. Vedi
-[`LICENSE`](https://github.com/fedcal/foundry/blob/main/LICENSE) e
-[`NOTICE`](https://github.com/fedcal/foundry/blob/main/NOTICE).
+[`LICENSE`](https://github.com/fedcal/emberdoor/blob/main/LICENSE) e
+[`NOTICE`](https://github.com/fedcal/emberdoor/blob/main/NOTICE).
