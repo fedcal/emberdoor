@@ -47,6 +47,12 @@ describe('record-check', () => {
     const canonical = '{"list":[2,{"a":"é","b":1}],"schema":"design.v1","why":"w"}';
     assert.equal(run(doc, '--hash').stdout.trim(), `sha256:${crypto.createHash('sha256').update(canonical).digest('hex')}`);
   });
+  test('2: line breaks and Unicode form inside values do not change the hash', () => {
+    const hash = (why) => run(design({ why }), '--hash').stdout.trim();
+    assert.equal(hash('caf\u00e9\nsecond line'), hash('cafe\u0301\r\nsecond line'));
+    assert.equal(hash('a\nb'), hash('a\rb'));
+    assert.notEqual(hash('a\nb'), hash('a b'));
+  });
   test('3: an approval holds for the content it was given for and no other', () => {
     const doc = approved(design());
     is(run(doc, '--approved'), 0);

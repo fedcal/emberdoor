@@ -63,7 +63,7 @@ Esce con 2 quando non è in grado di stabilirlo: un file che non riesce a legger
 
 ### Che cosa copre un'approvazione
 
-Un'approvazione registra chi, quando, il branch o il commit se noti, e `contentHash`. L'hash è lo SHA-256, scritto `sha256:<hex>`, del design senza i campi di primo livello `approval` e `producedBy`, serializzato come JSON UTF-8 senza spazi, con le chiavi degli oggetti ordinate per unità di codice UTF-16 a ogni livello e gli array nel loro ordine. `record-check.mjs --hash` lo stampa. `record-check.mjs --approved` passa solo finché il contenuto ha ancora quell'hash, il design non è una bozza e, con `--branch`, il branch coincide. Un design modificato dopo l'approvazione non è approvato. Nessuno esegue il controllo al posto tuo: nessun hook legge il record.
+Un'approvazione registra chi, quando, il branch o il commit se noti, e `contentHash`. L'hash è lo SHA-256, scritto `sha256:<hex>`, del design senza i campi di primo livello `approval` e `producedBy`, serializzato come JSON UTF-8 senza spazi, con le chiavi degli oggetti ordinate per unità di codice UTF-16 a ogni livello, gli array nel loro ordine e le stringhe e i numeri scritti come li scrive `JSON.stringify` di ECMAScript. Prima di questo, in ogni stringa CRLF e CR diventano LF e il testo viene portato in forma Unicode NFC, così le stesse parole scritte su un altro sistema conservano l'hash. `record-check.mjs --hash` lo stampa. `record-check.mjs --approved` passa solo finché il contenuto ha ancora quell'hash, il design non è una bozza e, con `--branch`, il branch coincide. Un design modificato dopo l'approvazione non è approvato. Nessuno esegue il controllo al posto tuo: nessun hook legge il record.
 
 ## Agenti
 
@@ -125,6 +125,7 @@ Questo plugin non registra hook.
 - Nessun prompt viene indirizzato a una skill, nessuna scrittura è confrontata con un record di design e nulla conta le correzioni fallite.
 - Non esiste un'impostazione di livello per singola disciplina. Per non usare le skill, disabilita il plugin.
 - Una disposizione è ciò che il file dichiara. `review-status.mjs` non esegue il test nominato in una voce `fixed`.
+- `author.kind`, `decidedBy`, il `by` di un'approvazione e `failedBeforeFix` sono ciò che ha scritto chi ha compilato il record. Un agente può scrivere ciascuno di questi, `human` compreso, e nulla controlla chi ha scritto un record. Dichiarano, non dimostrano.
 - `review-status.mjs` si fida di `base` e `head` come li dichiara ciascun file di revisione.
 - Un giro cancellato dal disco non viene rilevato.
 - Un giro omesso non viene rilevato se il suo branch è stato sia rinominato sia riscritto.

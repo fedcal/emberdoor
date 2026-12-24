@@ -349,6 +349,14 @@ describe('review-status', () => {
     is(one({ deferred: [{ findingId: 'u1', reason: 'later' }] }), 1, /not judged u1/);
     is(one({ fixed: [{ findingId: 'u1' }] }), 1, /without testName/);
   });
+  test('two unjudged items under one id exit 2', () => {
+    const twice = [unjudged('u1', 'requirement 3'), unjudged('u1', 'requirement 4')];
+    is(status([round(c.base, c.three, { review: { declinedToJudge: twice }, copy: { held: [{ findingId: 'u1', evidence: 'x' }] } })], c.three), 2, /share the id u1/);
+    const files = round(c.base, c.three, { review: { declinedToJudge: [twice[0]] }, copy: {} });
+    const doc = JSON.parse(fs.readFileSync(files[1], 'utf8'));
+    fs.writeFileSync(files[1], JSON.stringify({ ...doc, declinedToJudge: [twice[1]] }));
+    is(status([files], c.three), 2, /share the id u1/);
+  });
   test("6: an agent's rejection of an unjudged item does not close the round", () => {
     const gap = round(c.base, c.three, { review: { mergeVerdict: 'not-ready', declinedToJudge: [unjudged('u1', 'requirement 3')] }, copy: rejected('u1') });
     is(status([gap], c.three), 1, /NOT CLOSED/);

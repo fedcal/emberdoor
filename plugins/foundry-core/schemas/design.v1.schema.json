@@ -160,7 +160,7 @@
           "type": "string",
           "minLength": 1,
           "pattern": "^[^@]+$",
-          "description": "who approved: a name or a role, never a private address"
+          "description": "who approved: a name or a role, never a private address. This is what the writer put; nothing checks who wrote the record: it states, it does not prove."
         },
         "at": {
           "type": "string",
@@ -169,7 +169,7 @@
         "contentHash": {
           "type": "string",
           "pattern": "^sha256:[0-9a-f]{64}$",
-          "description": "sha256 of the design without approval and producedBy, as compact JSON with object keys sorted"
+          "description": "sha256 of the design without its top-level approval and producedBy, as UTF-8 JSON with no white space, object keys sorted by UTF-16 code unit, arrays in order, strings and numbers written as ECMAScript JSON.stringify writes them; before that, in every string, CRLF and CR become LF and the text is put in Unicode NFC"
         },
         "branch": {
           "type": "string",

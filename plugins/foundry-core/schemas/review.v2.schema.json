@@ -23,7 +23,8 @@
             "reviewer",
             "person",
             "self"
-          ]
+          ],
+          "description": "This is what the writer put; nothing checks who wrote the record: it states, it does not prove."
         },
         "name": {
           "type": "string",
@@ -107,6 +108,14 @@
               "testName": {
                 "type": "string",
                 "minLength": 1
+              },
+              "decidedBy": {
+                "type": "string",
+                "enum": [
+                  "human",
+                  "agent"
+                ],
+                "description": "This is what the writer put; nothing checks who wrote the record: it states, it does not prove."
               }
             },
             "required": [
@@ -134,7 +143,8 @@
                 "enum": [
                   "human",
                   "agent"
-                ]
+                ],
+                "description": "This is what the writer put; nothing checks who wrote the record: it states, it does not prove."
               }
             },
             "required": [
@@ -162,7 +172,8 @@
                 "enum": [
                   "human",
                   "agent"
-                ]
+                ],
+                "description": "This is what the writer put; nothing checks who wrote the record: it states, it does not prove."
               }
             },
             "required": [
@@ -185,6 +196,14 @@
               "reason": {
                 "type": "string",
                 "minLength": 1
+              },
+              "decidedBy": {
+                "type": "string",
+                "enum": [
+                  "human",
+                  "agent"
+                ],
+                "description": "This is what the writer put; nothing checks who wrote the record: it states, it does not prove."
               }
             },
             "required": [
@@ -206,6 +225,14 @@
               "evidence": {
                 "type": "string",
                 "minLength": 1
+              },
+              "decidedBy": {
+                "type": "string",
+                "enum": [
+                  "human",
+                  "agent"
+                ],
+                "description": "This is what the writer put; nothing checks who wrote the record: it states, it does not prove."
               }
             },
             "required": [

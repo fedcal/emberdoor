@@ -12,7 +12,8 @@
  *      behaviour keep, change or drop.
  *   2. --hash prints "sha256:<hex>" of the design without its top-level approval and producedBy,
  *      as JSON with no white space, object keys sorted by UTF-16 code unit at every level, arrays
- *      in their order, encoded as UTF-8.
+ *      in their order, strings and numbers as JSON.stringify writes them, encoded as UTF-8. In every
+ *      string, CRLF and CR become LF and the text is put in Unicode NFC first.
  *   3. --approved passes only when the approval holds that hash, the design is not a draft and,
  *      when both name a branch, the branch is the same.
  *   4. A run or verify step of a plan has a command and what is expected.
@@ -30,7 +31,11 @@ const unknown = (message) => {
 const filled = (v) => typeof v === 'string' && v.trim() !== '';
 const list = (v, name) => (Array.isArray(v) ? v : unknown(`${name} is not a list`));
 
+// The same text typed on another system must hash the same.
+const normal = (text) => text.replace(/\r\n?/g, '\n').normalize('NFC');
+
 function canonical(value) {
+  if (typeof value === 'string') return JSON.stringify(normal(value));
   if (Array.isArray(value)) return `[${value.map(canonical).join(',')}]`;
   if (value === null || typeof value !== 'object') return JSON.stringify(value);
   return `{${Object.keys(value).sort().map((k) => `${JSON.stringify(k)}:${canonical(value[k])}`).join(',')}}`;

@@ -124,7 +124,8 @@
           "minLength": 1
         },
         "failedBeforeFix": {
-          "type": "boolean"
+          "type": "boolean",
+          "description": "This is what the writer put; nothing checks who wrote the record: it states, it does not prove."
         }
       },
       "required": [

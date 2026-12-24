@@ -63,7 +63,7 @@ It exits 2 when it cannot tell: a file it cannot read, a round that was not pass
 
 ### What an approval covers
 
-An approval records who, when, the branch or commit when known, and `contentHash`. The hash is the SHA-256, written `sha256:<hex>`, of the design without its top-level `approval` and `producedBy`, serialised as UTF-8 JSON with no white space, object keys sorted by UTF-16 code unit at every level and arrays in their order. `record-check.mjs --hash` prints it. `record-check.mjs --approved` passes only while the content still has that hash, the design is not a draft and, with `--branch`, the branch matches. A design edited after approval is not approved. Nothing runs this check for you: no hook reads the record.
+An approval records who, when, the branch or commit when known, and `contentHash`. The hash is the SHA-256, written `sha256:<hex>`, of the design without its top-level `approval` and `producedBy`, serialised as UTF-8 JSON with no white space, object keys sorted by UTF-16 code unit at every level, arrays in their order, and strings and numbers written as ECMAScript `JSON.stringify` writes them. Before that, in every string, CRLF and CR become LF and the text is put in Unicode NFC, so the same words typed on another system keep the hash. `record-check.mjs --hash` prints it. `record-check.mjs --approved` passes only while the content still has that hash, the design is not a draft and, with `--branch`, the branch matches. A design edited after approval is not approved. Nothing runs this check for you: no hook reads the record.
 
 ## Agents
 
@@ -125,6 +125,7 @@ This plugin registers no hooks.
 - No prompt is routed to a skill, no write is checked against a design record and nothing counts failed fixes.
 - There is no per-discipline level setting. To stop using the skills, disable the plugin.
 - A disposition is what the file says. `review-status.mjs` does not run the test a `fixed` entry names.
+- `author.kind`, `decidedBy`, the `by` of an approval and `failedBeforeFix` are what the writer put. An agent can write any of them, `human` included, and nothing checks who wrote a record. They state, they do not prove.
 - `review-status.mjs` trusts `base` and `head` as each review file states them.
 - A round deleted from disk is not detected.
 - A round is not detected as left out after its branch was both renamed and rewritten.

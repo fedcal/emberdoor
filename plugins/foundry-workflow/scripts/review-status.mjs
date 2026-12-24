@@ -106,7 +106,16 @@ function roundsOf(files) {
     if (docs.some((d) => !sameCommit(d.head, docs[0].head))) unknown(`${name} holds reviews of two commits: one was overwritten or misplaced`);
     if (docs.some((d) => d.author.kind !== docs[0].author.kind)) unknown(`${name} holds two kinds of author: one round, one author`);
     const ranges = docs.map((d) => (isSha(d.base) ? attempt('rev-list', `${d.base}..${d.head}`) : null));
-    const declined = [...new Map(docs.flatMap((d) => d.declinedToJudge ?? []).map((d) => [d.id, d])).values()];
+    // One id is one item: two under it would let one disposition close both.
+    const items = new Map();
+    for (const listed of docs.map((d) => d.declinedToJudge ?? [])) {
+      for (const item of listed) {
+        const twice = listed.filter((o) => o.id === item.id).length > 1;
+        if (twice || (items.get(item.id)?.what ?? item.what) !== item.what) unknown(`two different entries share the id ${item.id}`);
+        items.set(item.id, item);
+      }
+    }
+    const declined = [...items.values()];
     const bare = !declined.length && docs.some((d) => d.mergeVerdict === 'not-ready') && !docs.some((d) => d.findings.length);
     return {
       name,
