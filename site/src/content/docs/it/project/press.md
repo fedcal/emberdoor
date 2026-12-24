@@ -114,10 +114,6 @@ Oggi no: è fatto per Claude Code.
 
 Non è stato misurato, quindi il progetto non lo promette.
 
-### Aveva un altro nome?
-
-Sì. Fino a gennaio 2027 questo progetto si chiamava Foundry. Non è collegato ad altri prodotti con un nome simile.
-
 ### Ho trovato un problema di sicurezza. Dove scrivo?
 
 Non in pubblico: segui [la pagina sulla sicurezza](/foundry/it/project/security/).

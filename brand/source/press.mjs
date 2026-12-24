@@ -7,6 +7,8 @@ import { MARK } from './marks.mjs';
 
 /** The day a person last read these texts against what the project does. */
 export const REVIEWED = '2026-12-24';
+/** The day the maintainer approved these texts, the terms of use included. A change of meaning needs a new yes. */
+export const APPROVED = '2026-12-24';
 /** Megabytes of the zip, rounded. The generator refuses to publish a zip that weighs something else. */
 export const ZIP_MB = 9;
 /**
@@ -86,7 +88,6 @@ const TEXT = {
       ['Does it send data anywhere?', `The app needs no account and sends nothing about you or your projects. ${BRAND.name} has no telemetry. Claude Code follows the terms of its supplier.`],
       ['Does it work with other agents?', 'Not today: it is built for Claude Code.'],
       ['Does it make code better?', 'It has not been measured, so the project does not claim it.'],
-      ['Did it have another name?', 'Yes. This project was called Foundry until January 2027. It is not connected to other products with a similar name.'],
       ['I found a security problem. Where do I write?', `Not in public: follow [the security page](${SITE}/en/project/security/).`]]],
   }),
   it: (f, d) => ({
@@ -126,7 +127,6 @@ const TEXT = {
       ['Manda dati da qualche parte?', `L’app non richiede un account e non invia nulla su di te o sui tuoi progetti. ${BRAND.name} non ha telemetria. Claude Code segue le condizioni del suo fornitore.`],
       ['Funziona con altri agenti?', 'Oggi no: è fatto per Claude Code.'],
       ['Migliora il codice?', 'Non è stato misurato, quindi il progetto non lo promette.'],
-      ['Aveva un altro nome?', 'Sì. Fino a gennaio 2027 questo progetto si chiamava Foundry. Non è collegato ad altri prodotti con un nome simile.'],
       ['Ho trovato un problema di sicurezza. Dove scrivo?', `Non in pubblico: segui [la pagina sulla sicurezza](${SITE}/it/project/security/).`]]],
   }),
 };

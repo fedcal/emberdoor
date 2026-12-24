@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import sharp from 'sharp';
 import { FONT } from '../../brand/source/brand.mjs';
-import { waiting, ZIP_MB } from '../../brand/source/press.mjs';
+import { APPROVED, waiting, ZIP_MB } from '../../brand/source/press.mjs';
 import { document } from './brand/art.mjs';
 import { icns, ico, icoSizes, zip } from './brand/encode.mjs';
 import { worstContrast } from './brand/measure.mjs';
@@ -28,6 +28,9 @@ const EXTRA = [[FONT.file, 'fonts/Sora.ttf', 'Il carattere del kit'], [FONT.lice
 const COMMITTED = /^(app-icons|tray|web)\//;
 /** The pictures of the site are copies of files of the kit. */
 const SITE = [['web/favicon.svg', 'site/public/favicon.svg'], ['web/favicon.svg', 'site/src/assets/mark.svg'], ['web/icon-180.png', 'site/public/apple-touch-icon.png'], ['web/og-1200x630.png', 'site/public/og.png']];
+/** Pictures the maintainer said yes to, by content: a picture drawn again and different is no longer approved. */
+const yes = JSON.parse(fs.readFileSync(path.join(SOURCE, 'approved.json'), 'utf8'));
+const approved = (f) => (f.group === 'Stampa' ? APPROVED : yes.files[f.path] === f.sha256 ? yes.date : null);
 const sha = (data) => crypto.createHash('sha256').update(data).digest('hex');
 const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(dir, e.name)) : [path.join(dir, e.name)])).sort();
 const all = () => pieces(loadFont(path.join(SOURCE, FONT.file)), readFacts(ROOT));
@@ -66,7 +69,7 @@ async function draws() {
     files.push({ path: p.path, group: p.group, purpose: p.purpose, ...(p.w ? { width: p.w, height: p.h } : {}), ...(p.sizes ? { sizes: p.sizes } : {}), bytes: data.length, sha256: sha(data), named: p.named === true, ...(p.back ? { back: p.back } : {}), ...(textContrast ? { textContrast } : {}) });
   }
   for (const [from, to, purpose] of EXTRA) { const data = fs.readFileSync(path.join(SOURCE, from)); done.set(to, data); files.push({ path: to, group: 'Carattere', purpose, bytes: data.length, sha256: sha(data), named: false }); }
-  return { done, files, packed: zip([...done].map(([name, data]) => [`brand-kit/${name}`, data])) };
+  return { done, files: files.map((f) => ({ ...f, approved: approved(f) })), packed: zip([...done].map(([name, data]) => [`brand-kit/${name}`, data])) };
 }
 async function make(out) {
   const { done, files, packed } = await draws();

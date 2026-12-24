@@ -114,10 +114,6 @@ Not today: it is built for Claude Code.
 
 It has not been measured, so the project does not claim it.
 
-### Did it have another name?
-
-Yes. This project was called Foundry until January 2027. It is not connected to other products with a similar name.
-
 ### I found a security problem. Where do I write?
 
 Not in public: follow [the security page](/foundry/en/project/security/).
