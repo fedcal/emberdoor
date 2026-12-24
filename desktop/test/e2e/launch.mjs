@@ -14,6 +14,7 @@ import { _electron } from 'playwright-core';
 import { APP as NAMED, FORMER, PRODUCT } from '../../src/core/identity.mjs';
 import { QUIET, quietEngine, usualEngine } from '../quiet/engine.mjs';
 import { HERE } from '../repository.mjs';
+import { endApp, whyNotStarted, withoutSecrets, wordsFor } from './start.mjs';
 
 const APP = fileURLToPath(new URL('../../', import.meta.url));
 const PLUGIN = path.join(APP, '..', 'plugins', HERE.plugin);
@@ -80,7 +81,7 @@ async function holdChecks(installed, { command }) {
  * Follows a process that has just been started. `explain` adds to an error whether the app had ended, with which code or
  * signal, and the last of what it wrote: "the page was closed" alone does not say whether the app or the test did it.
  */
-export function watch(child) {
+export function watch(child, env = {}) {
   let written = '';
   child.stderr?.on('data', (text) => { written = (written + text).slice(-WRITTEN); });
   return {
@@ -88,26 +89,44 @@ export function watch(child) {
       // The page is lost a moment before the system says how the process ended.
       if (child.exitCode === null && child.signalCode === null) await Promise.race([once(child, 'exit'), new Promise((resolve) => { setTimeout(resolve, ENDING_MS); })]);
       const how = child.signalCode ? `ended by ${child.signalCode}` : child.exitCode === null ? 'still running' : `ended with code ${child.exitCode}`;
-      return new Error(`the app did not open: ${error.message}\nthe app: ${how}\nit wrote: ${written.trim() || 'nothing'}`, { cause: error });
+      return new Error(withoutSecrets(`the app did not open: ${error.message}\nthe app: ${how}\nit wrote: ${written.trim() || 'nothing'}`, env), { cause: error });
     },
   };
 }
 
 /**
- * Closes the app and says how long it took, or null when it had to be stopped: this one process,
+ * Closes the app and says how long it took, or null when it had to be stopped: this one app,
  * nothing else. The limit is wide because on a busy computer a healthy app took over 5 seconds.
  */
 async function stopApp(app, child) {
   if (child.exitCode !== null) return 0;
-  // What a test left unsaved is lost, as a person would answer; the test of that question closes by itself.
-  await app.evaluate(({ dialog }) => { dialog.showMessageBoxSync = () => 1; }).catch(() => {});
   const from = Date.now();
   let timer;
   const late = new Promise((resolve) => { timer = setTimeout(resolve, CLOSE_MS, false); });
-  const closed = await Promise.race([app.close().then(() => true, () => false), late]);
+  // What a test left unsaved is lost, as a person would answer; the test of that question closes by itself.
+  const leaving = app.evaluate(({ dialog }) => { dialog.showMessageBoxSync = () => 1; }).catch(() => {}).then(() => app.close());
+  const closed = await Promise.race([leaving.then(() => true, () => false), late]);
   clearTimeout(timer);
-  if (!closed && child.exitCode === null) child.kill('SIGKILL');
+  if (!closed && child.exitCode === null) endApp(child);
   return closed ? Date.now() - from : null;
+}
+
+/** On Windows the programs of an app that has just ended may hold its files for some seconds more. */
+const removeHome = (home) => rm(home, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+
+/** The app with its first page. One that does not open is stopped: a test file with an app that still goes would not end. */
+async function start({ shown, code, env }) {
+  // On Linux the display is named: a computer with Wayland would show the window there, whatever DISPLAY says.
+  const app = await _electron.launch({ executablePath: shown ? usualEngine() : await quietEngine(), args: wordsFor({ code, quiet: shown ? null : QUIET }), env })
+    .catch((error) => { throw whyNotStarted(error, env); });
+  const child = app.process();
+  const watched = watch(child, env);
+  const page = await opened(app).catch(async (error) => {
+    const told = await watched.explain(error);
+    await stopApp(app, child);
+    throw told;
+  });
+  return { app, child, page };
 }
 
 /** The first page, ready and in English. No test may open anything on the computer it runs on: `opened()` says what would have been. */
@@ -141,12 +160,7 @@ export async function launch({ claude = true, code = APP, emberdoor = '99.0.0', 
   const { HOME, USERPROFILE, CLAUDE_CONFIG_DIR, ELECTRON_RUN_AS_NODE, SHELL, PATH, Path, ...rest } = process.env;
   const place = { HOME: home, USERPROFILE: home, CFFIXED_USER_HOME: home, XDG_CONFIG_HOME: path.join(home, '.config'), ...(usualData ? {} : { EMBERDOOR_DESKTOP_DATA: data }) };
   const env = { ...rest, GITHUB_TOKEN: PLANTED, ANTHROPIC_API_KEY: PLANTED, EMBERDOOR_PLANTED: PLANTED, SSLKEYLOGFILE: path.join(home, 'keys.txt'), ...place, PATH: claude ? [bin, path.dirname(process.execPath)].join(path.delimiter) : bin, ...surroundings };
-  // Without its name a computer with Wayland would show the window there, whatever DISPLAY says.
-  // The mock keychain keeps macOS from asking about a keychain that a temporary home does not have.
-  const app = await _electron.launch({ executablePath: shown ? usualEngine() : await quietEngine(), args: [...(shown ? [] : ['-r', QUIET]), code, '--use-mock-keychain', '--lang=en-US', ...(process.platform === 'linux' ? ['--ozone-platform=x11'] : [])], env });
-  const child = app.process();
-  const watched = watch(child);
-  const page = await opened(app).catch(async (error) => { throw await watched.explain(error); });
+  const { app, child, page } = await start({ shown, code, env }).catch(async (error) => { if (!again) await removeHome(home).catch(() => {}); throw error; });
 
   const script = (code) => app.evaluate(({ BrowserWindow }, text) => BrowserWindow.getAllWindows()[0].webContents.executeJavaScript(text), code);
   return {
@@ -168,7 +182,7 @@ export async function launch({ claude = true, code = APP, emberdoor = '99.0.0', 
     stop: () => stopApp(app, child),
     /** The code it leaves with, for a test that closes it in a way of its own. */
     left: () => new Promise((resolve) => { if (child.exitCode === null) child.once('exit', resolve); else resolve(child.exitCode); }),
-    remove: () => rm(home, { recursive: true, force: true, maxRetries: 5 }),
+    remove: () => removeHome(home),
     async close() { await this.stop(); await this.remove(); },
   };
 }

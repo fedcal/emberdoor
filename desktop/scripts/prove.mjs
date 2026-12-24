@@ -175,7 +175,7 @@ async function picture({ page }, name, mask) {
 
 async function useTheApp(problems) {
   const { launch } = await import('../test/e2e/launch.mjs').catch((error) => { throw new CannotMeasure(`the test tools are not installed: ${error.message}`); });
-  const s = await launch({ code: ARCHIVE }).catch((error) => { throw new CannotMeasure(`the app could not be driven: ${error.message.split('\n')[0]}`); });
+  const s = await launch({ code: ARCHIVE }).catch((error) => { throw new CannotMeasure(`the app could not be driven: ${error.message}`); });
   try {
     s.page.setDefaultTimeout(STEP_MS);
     const watched = await watch(s);
@@ -199,8 +199,9 @@ async function useTheApp(problems) {
     if (took === null) problems.push('closing');
     say(took === null ? 'FAIL' : 'ok', took === null ? 'the app had to be stopped' : `the app closed when asked, in ${(took / 1000).toFixed(1)} s`);
     // After closing, because a browser engine writes files while it shuts down.
-    const { searched, holding } = await filesHolding(s.home, CANARY);
+    const { searched, holding, unread } = await filesHolding(s.home, CANARY);
     report(problems, `the refused secret, in the ${searched} files it left`, holding.map((f) => path.relative(s.home, f)));
+    report(problems, 'files it left that could not be searched', unread.map((f) => path.relative(s.home, f)));
     await s.remove();
     if (existsSync(s.home)) problems.push('the temporary home was not removed');
   }

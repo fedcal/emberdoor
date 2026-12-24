@@ -6,11 +6,11 @@ import path from 'node:path';
 import { PRODUCT } from '../../src/core/identity.mjs';
 import { loadAxe, runAxe } from './axe.mjs';
 import { goTo, launch } from './launch.mjs';
+import { NO_STAND_IN } from './start.mjs';
 
-const WINDOWS = process.platform === 'win32';
 const CORE = `${PRODUCT.plugin}@${PRODUCT.marketplace}`;
 
-describe('the plugins of Claude Code', { skip: WINDOWS && 'the stand-in is a shell script' }, () => {
+describe('the plugins of Claude Code', { skip: NO_STAND_IN }, () => {
   let s;
   const main = () => s.page.locator('main').innerText();
   const listIs = (list) => writeFile(path.join(s.home, 'plugins.json'), typeof list === 'string' ? list : JSON.stringify(list));
@@ -55,7 +55,7 @@ describe('the plugins of Claude Code', { skip: WINDOWS && 'the stand-in is a she
   });
 });
 
-describe('the plugin on Home', { skip: WINDOWS && 'the stand-in is a shell script' }, () => {
+describe('the plugin on Home', { skip: NO_STAND_IN }, () => {
   let s;
   before(async () => { s = await launch(); });
   after(() => s?.close());

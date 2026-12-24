@@ -8,6 +8,7 @@ import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { DELIVERY_FILE } from '../../src/core/delivery-file.mjs';
 import { launch } from './launch.mjs';
+import { NO_STAND_IN } from './start.mjs';
 
 const HAND = await readFile(new URL('../delivery.hand.jsonc', import.meta.url), 'utf8');
 const [CANCEL, WRITE] = [0, 1];
@@ -66,6 +67,7 @@ describe('the delivery file of a project', () => {
     assert.deepEqual([data.outcome, data.form.draft.tenant], ['written', 'cards']);
     assert.equal(await readFile(file, 'utf8'), HAND.replace('"payments"', '"cards"'));
     assert.deepEqual(await readdir(path.dirname(file)), [path.basename(file)], 'nothing is left beside it');
-    assert.deepEqual(await ask('config.check', { project }), { ok: true, data: { verdict: 'not-checked', reason: 'no-check', count: 0 } });
+    // On Windows the plugin itself is not known, because the stand-in for Claude Code cannot be asked.
+    assert.deepEqual(await ask('config.check', { project }), { ok: true, data: { verdict: 'not-checked', reason: NO_STAND_IN ? 'cannot-ask' : 'no-check', count: 0 } });
   });
 });

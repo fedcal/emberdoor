@@ -24,6 +24,18 @@ the first Windows version, each line below needs a real computer, and an answer 
 - [ ] A project deeper than 260 characters, on a network drive, and in WSL.
 - [ ] `projectPath` of `claude plugin list` against the folder that the dialog gives: same letters, same slashes?
 
+## What the window tests do not measure there
+
+They run on GitHub's Windows machine (`npm run test:e2e`), with no window shown. Each one left out says why in the log.
+
+- The stand-ins for `claude` and `gh` are shell scripts, so nothing that needs their answer is measured: the list of
+  plugins, the checks, reading from the platform. A stand-in that is an `.exe` would close this gap.
+- A call that leaves the page over WebRTC, where not even a window without the protections is heard at 127.0.0.1.
+- What the app does when Windows refuses to replace a file: the unit tests pretend the refusal.
+
+The app is started through a shell there, by the test tool. A word that ends with a backslash takes in the words after
+it, so `test/e2e/start.mjs` refuses such a word.
+
 ## Where things are kept
 
 - [ ] Data and downloaded packages are under the roaming folder, which a company may copy between computers. Packages

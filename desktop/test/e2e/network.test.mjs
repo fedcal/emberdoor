@@ -33,6 +33,22 @@ describe('the network and the sandbox', () => {
   });
   after(async () => { await s?.close(); udp.close(); tcp.close(); });
 
+  /** What is heard of the same call from a window without the protections. Asked once: silence says nothing where this one is not heard either. */
+  let control;
+  const unprotected = () => (control ??= (async () => {
+    Object.assign(heard, { udp: 0, tcp: 0 });
+    await s.app.evaluate(async ({ BrowserWindow }, call) => {
+      const other = new BrowserWindow({ show: false, webPreferences: { partition: 'unprotected' } });
+      other.webContents.setWebRTCIPHandlingPolicy('default');
+      await other.loadURL('data:text/html,x');
+      await other.webContents.executeJavaScript(call);
+      other.destroy();
+    }, CALL(ports));
+    return { ...heard };
+  })());
+  /** Windows may not let what is sent from the address of its network card arrive at 127.0.0.1. */
+  const unheard = ({ udp: count }) => process.platform === 'win32' && count === 0 && 'not measured: on this Windows not even a window without the protections is heard at 127.0.0.1';
+
   test('the keys of its connections are written nowhere, whatever it was started with', async () => {
     assert.equal(await s.app.evaluate(() => process.env.SSLKEYLOGFILE), undefined);
     assert.equal(existsSync(path.join(s.home, 'keys.txt')), false);
@@ -48,22 +64,26 @@ describe('the network and the sandbox', () => {
     assert.ok(!(await Promise.all(closed)).includes('was there'));
   });
 
-  test('a call made by the page reaches nobody', async () => {
+  test('a call made by the page reaches nobody', async (t) => {
+    // Elsewhere the control comes after this one, so that nothing of it can still arrive here.
+    if (process.platform === 'win32') {
+      const why = unheard(await unprotected());
+      if (why) return t.skip(why);
+      Object.assign(heard, { udp: 0, tcp: 0 });
+    }
     assert.equal(await s.script(CALL(ports)), true);
     assert.deepEqual(heard, { udp: 0, tcp: 0 });
+    return undefined;
   });
 
-  test('the same call from a window without the protections is heard, so the test above can fail', async () => {
-    await s.app.evaluate(async ({ BrowserWindow }, call) => {
-      const other = new BrowserWindow({ show: false, webPreferences: { partition: 'unprotected' } });
-      other.webContents.setWebRTCIPHandlingPolicy('default');
-      await other.loadURL('data:text/html,x');
-      await other.webContents.executeJavaScript(call);
-      other.destroy();
-    }, CALL(ports));
-    assert.ok(heard.udp > 0, JSON.stringify(heard));
+  test('the same call from a window without the protections is heard, so the test above can fail', async (t) => {
+    const without = await unprotected();
+    const why = unheard(without);
+    if (why) return t.skip(why);
+    assert.ok(without.udp > 0, JSON.stringify(without));
     // The rule about names is for the whole app: without it this window is heard over TCP too.
-    assert.equal(heard.tcp, 0);
+    assert.equal(without.tcp, 0);
+    return undefined;
   });
 
   test('a window that asks to be outside the sandbox is inside it all the same', { skip: process.platform === 'linux' && 'the system does not say it there' }, async () => {

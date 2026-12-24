@@ -50,7 +50,7 @@ describe('the tests leave the computer to who is using it', () => {
     assert.deepEqual(await shownWith({ UNSEEN_DISPLAY: '1' }), [UNSEEN]);
   });
 
-  test('a display that somebody else started may be a person\'s: the variable shows nothing there', { skip: !UNSEEN }, async () => {
+  test('a display that somebody else started may be a person\'s: the variable shows nothing there', { skip: !UNSEEN && 'only beside a display that xvfb-run has started for the tests' }, async () => {
     const other = spawn('Xvfb', [':77'], { stdio: 'ignore' });
     try {
       for (let i = 0; i < 100 && !existsSync('/tmp/.X11-unix/X77'); i += 1) await new Promise((resolve) => { setTimeout(resolve, 50); });

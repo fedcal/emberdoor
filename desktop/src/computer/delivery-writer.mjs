@@ -8,14 +8,16 @@
  *                    folder keeps the state of the project now: then nothing was done
  *
  * The new text goes into a file beside the old one, which takes its place whole. Just before that the old one is read
- * again. Between the two something else could still write: there is no lock that an editor would know. A link is
- * refused, because behind it may be a file of something else.
+ * again, also at each new attempt when Windows says that a program holds it (replace.mjs). Between the two something
+ * else could still write: there is no lock that an editor would know. A link is refused, because behind it may be a file
+ * of something else.
  */
 import { randomUUID } from 'node:crypto';
 import { constants } from 'node:fs';
 import { access, chmod, lstat, mkdir, open, readFile, rename, rmdir, unlink } from 'node:fs/promises';
 import path from 'node:path';
 import { DELIVERY_NAME } from '../core/delivery-file.mjs';
+import { createReplace } from './replace.mjs';
 import { placeOf } from './state-folder.mjs';
 
 const MAX_BYTES = 256 * 1024;
@@ -49,8 +51,8 @@ async function besides(partial, text, mode) {
   if (mode !== null) await chmod(partial, mode & 0o777);
 }
 
-/** `beforeReplacing` is for the tests: the last moment at which something else can change the file. */
-export function createDeliveryWriter({ beforeReplacing = () => {} } = {}) {
+/** For the tests: `beforeReplacing` is the last moment at which something else can change the file, and `disk` stands in for the system. */
+export function createDeliveryWriter({ beforeReplacing = () => {}, disk: { rename: renameFile = rename, ...system } = {} } = {}) {
   const isStill = async (project, { folder, before }) => { const now = await read(project); return now.problem === null && now.folder === folder && now.text === before; };
 
   async function write(project, { folder: name, before, next }) {
@@ -62,14 +64,18 @@ export function createDeliveryWriter({ beforeReplacing = () => {} } = {}) {
     if (before !== null) await access(file, constants.W_OK);
     const made = await mkdir(folder).then(() => true, (error) => { if (error.code === 'EEXIST') return false; throw error; });
     const partial = `${file}.${randomUUID()}.part`;
+    const replace = createReplace({ ...system, rename: async (from, to) => {
+      if (!await isStill(project, expected)) return 'changed';
+      await renameFile(from, to);
+      return 'written';
+    } });
     let done = false;
     try {
       await besides(partial, next, before === null ? null : (await lstat(file)).mode);
       await beforeReplacing();
-      if (!await isStill(project, expected)) return 'changed';
-      await rename(partial, file);
-      done = true;
-      return 'written';
+      const outcome = await replace(partial, file);
+      done = outcome === 'written';
+      return outcome;
     } finally {
       if (!done) await unlink(partial).catch(() => {});
       if (!done && made) await rmdir(folder).catch(() => {});

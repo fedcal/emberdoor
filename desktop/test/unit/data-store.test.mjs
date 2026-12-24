@@ -199,7 +199,7 @@ for (const [name, create] of Object.entries(STORES)) {
   });
 }
 
-test('files are readable by this person only, and their names say nothing', { skip: process.platform === 'win32' }, async () => {
+test('files are readable by this person only, and their names say nothing', { skip: process.platform === 'win32' && 'not measured on Windows: it has no such modes' }, async () => {
   const { store, directory } = createFiles();
   await store.write('projects', '/work/secret-customer', {});
   const [name] = await readdir(path.join(directory, 'projects'));

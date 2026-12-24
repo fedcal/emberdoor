@@ -4,6 +4,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { loadAxe, runAxe } from './axe.mjs';
 import { goTo, launch, PLANTED } from './launch.mjs';
+import { NO_STAND_IN } from './start.mjs';
 import { SOURCE as CONTRIBUTORS } from '../../scripts/bundle-contributors.mjs';
 import { DELIVERY_FILE } from '../../src/core/delivery-file.mjs';
 import { commandsOf } from '../../src/core/part.mjs';
@@ -18,7 +19,9 @@ describe('a project, from opening it to a decision', () => {
   before(async () => { s = await launch(); });
   after(() => s?.close());
 
-  test('opens a folder and finds Claude Code and Emberdoor', async () => {
+  test('opens a folder and finds Claude Code and Emberdoor', async (t) => {
+    // Many sizes depend on it, and on a computer that nobody sees it is in no other place.
+    t.diagnostic(await s.app.evaluate(({ screen }) => { const { bounds, workArea, scaleFactor } = screen.getPrimaryDisplay(); return `the screen: ${JSON.stringify({ bounds, workArea, scaleFactor })}`; }));
     await s.chooseFolder(s.project);
     await s.page.locator('#choose').click();
     await s.page.locator('[data-program=claude][data-state=found]').waitFor();
@@ -27,11 +30,11 @@ describe('a project, from opening it to a decision', () => {
     assert.equal(await s.page.locator('h1').evaluate((e) => e === document.activeElement), true, 'focus went to the title');
   });
 
-  test('runs the real emberdoor doctor and shows its checks', async () => {
+  test('runs the real emberdoor doctor and shows its checks', async (t) => {
     await s.page.locator('#run-doctor').click();
     await s.page.locator('#doctor-result').waitFor({ timeout: 70_000 });
     const verdict = await s.page.locator('#doctor-result').getAttribute('data-verdict');
-    if (WINDOWS) { assert.equal(verdict, 'not-run'); return; }
+    if (NO_STAND_IN) { assert.equal(verdict, 'not-run'); return t.skip(NO_STAND_IN); }
     assert.ok(['passed', 'failed', 'not-measured'].includes(verdict), verdict);
     assert.ok((await s.page.locator('[data-check]').count()) > 3);
     const said = await s.page.locator('#doctor-result').innerText();
@@ -39,7 +42,7 @@ describe('a project, from opening it to a decision', () => {
     assert.deepEqual([...new Set(await s.questions())].sort(), ['--version', 'plugin list --json'], 'Claude Code was asked nothing else');
   });
 
-  test('the programs it starts are given no token of the app', { skip: WINDOWS }, async () => {
+  test('the programs it starts are given no token of the app', { skip: NO_STAND_IN }, async () => {
     const given = await s.given();
     assert.match(given, /^PATH=\//m, 'the environment was written down');
     assert.ok(!given.includes(PLANTED));
@@ -268,7 +271,7 @@ describe('without Claude Code, Emberdoor and Node.js', () => {
   });
 });
 
-describe('with an Emberdoor plugin that is too old for the checks', { skip: WINDOWS }, () => {
+describe('with an Emberdoor plugin that is too old for the checks', { skip: NO_STAND_IN }, () => {
   let s;
   before(async () => { s = await launch({ emberdoor: '0.3.4', former: true }); });
   after(() => s?.close());
