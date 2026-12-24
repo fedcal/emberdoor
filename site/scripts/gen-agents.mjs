@@ -16,14 +16,14 @@ const T = {
   en: {
     title: 'Agents',
     description: 'Every Emberdoor agent: model, effort, turn limit, tool restrictions, output contract and blackboard path, generated from the agent files.',
-    intro: (n) => `${n} agents ship in the fourteen plugins. This page is generated from the frontmatter and the "Output contract" section of each \`plugins/<plugin>/agents/*.md\`; do not edit it by hand. Regenerate with \`node site/scripts/gen-agents.mjs\`; CI runs it with \`--check\`.`,
+    intro: (n) => `${n} agents ship with the plugins. This page is generated from the frontmatter and the "Output contract" section of each \`plugins/<plugin>/agents/*.md\`; do not edit it by hand. Regenerate with \`node site/scripts/gen-agents.mjs\`; CI runs it with \`--check\`.`,
     how: 'Agents write their artifact with the `blackboard_write` tool of the `emberdoor` MCP server, which validates it against the contract before the file lands at `.emberdoor/blackboard/<wave>/<agent>.json`. Contracts are listed in [Contracts](/en/reference/contracts/). "Max turns" is the `maxTurns` value in the file at generation time.',
     count: (n) => `${n} agent${n === 1 ? '' : 's'}.`, plug: 'Plugin page',
   },
   it: {
     title: 'Agenti',
     description: 'Ogni agente Emberdoor: modello, effort, limite di turni, strumenti, contratto di output e percorso sulla blackboard, generati dai file degli agenti.',
-    intro: (n) => `${n} agenti sono distribuiti nei quattordici plugin. Questa pagina è generata dal frontmatter e dalla sezione "Output contract" di ogni \`plugins/<plugin>/agents/*.md\`; non modificarla a mano. Rigenerala con \`node site/scripts/gen-agents.mjs\`; la CI la esegue con \`--check\`.`,
+    intro: (n) => `${n} agenti sono distribuiti con i plugin. Questa pagina è generata dal frontmatter e dalla sezione "Output contract" di ogni \`plugins/<plugin>/agents/*.md\`; non modificarla a mano. Rigenerala con \`node site/scripts/gen-agents.mjs\`; la CI la esegue con \`--check\`.`,
     how: 'Gli agenti scrivono l\'artefatto con lo strumento `blackboard_write` del server MCP `emberdoor`, che lo valida contro il contratto prima che il file arrivi in `.emberdoor/blackboard/<wave>/<agent>.json`. I contratti sono elencati in [Contratti](/it/reference/contracts/). "Turni max" è il valore `maxTurns` del file al momento della generazione.',
     count: (n) => `${n} agent${n === 1 ? 'e' : 'i'}.`, plug: 'Pagina del plugin',
   },

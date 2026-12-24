@@ -208,7 +208,7 @@ describe('only what one of our plugins provides', () => {
     const shipped = fs.readdirSync(plugins).filter((d) => d.startsWith(`${NOW}-`) && fs.existsSync(path.join(plugins, d, '.claude-plugin', 'plugin.json')));
     assert.deepEqual([...OWN_PLUGINS].sort(), shipped.map((d) => d.slice(NOW.length + 1)).sort());
     const agents = (d) => { try { return fs.readdirSync(path.join(plugins, d, 'agents')).filter((f) => f.endsWith('.md')); } catch { return []; } };
-    const real = Object.fromEntries(shipped.map((d) => [d.slice(NOW.length + 1), agents(d).map((f) => f.slice(0, -3).replace(new RegExp(`^${NOW}-`), '')).sort()]));
+    const real = Object.fromEntries(shipped.filter((d) => agents(d).length).map((d) => [d.slice(NOW.length + 1), agents(d).map((f) => f.slice(0, -3).replace(new RegExp(`^${NOW}-`), '')).sort()]));
     assert.deepEqual(Object.fromEntries(Object.entries(OWN_AGENTS).map(([k, v]) => [k, [...v].sort()])), real);
   });
 });

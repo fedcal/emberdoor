@@ -25,7 +25,7 @@ build, so it cannot disagree with the files. Choose by what must not change sile
 - `oss-library`: `LICENSE` and `NOTICE`, because changing them has legal consequences downstream.
 - `pa-italia`: an audit trail; accessibility statements and ADRs are protected.
 - `startup-mvp`: speed, asking for `enforcement: "warn"`; leaked secrets and destroyed history still stop you.
-- `full`: all fourteen plugins, for exploring Emberdoor. A narrower profile keeps routing cheaper.
+- `full`: every stable plugin and `emberdoor-workflow`, for exploring Emberdoor; the other incubating ones are enabled one by one. A narrower profile keeps routing cheaper.
 
 `protectedPaths` do not deny a write; they escalate it to you for confirmation. The built-in default
 list has about 40 globs: workflows, lockfiles, `db/migrations/**`, Emberdoor's own

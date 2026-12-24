@@ -27,32 +27,44 @@ L'elenco viene dal [README](https://github.com/fedcal/emberdoor/blob/main/README
 
 ## Che cosa esiste oggi
 
-Sono distribuiti quattordici plugin, ciascuno un dipartimento con i propri agenti e le proprie skill. Ogni plugin dipende dal kernel, `emberdoor-core`, che contiene i gate, i contratti tra agenti e la memoria governata. Conteggio del 2026-12-24, dalla radice del repository:
+Sono distribuiti 26 plugin, ciascuno un dipartimento: 13 stabili e 13 in incubazione. Quelli stabili e `emberdoor-workflow` hanno agenti di ruolo. Ogni plugin dipende dal kernel, `emberdoor-core`, che contiene i gate, i contratti tra agenti e la memoria governata. Conteggio del 2026-12-24, dalla radice del repository:
 
 ```bash
-ls plugins | wc -l                # 14
+ls plugins | wc -l                # 26
 ls -d plugins/*/agents/* | wc -l  # 82
-ls -d plugins/*/skills/* | wc -l  # 94
+ls -d plugins/*/skills/* | wc -l  # 121
 ```
 
 | Plugin | Dipartimento | Agenti | Skill |
 |---|---|---|---|
-| `emberdoor-core` | Kernel: memoria governata, contratti, gate, orchestrazione | 4 | 9 |
-| `emberdoor-dev` | Ingegneria: architettura, revisione di sicurezza, Angular, Spring Boot, database, API | 19 | 19 |
+| `emberdoor-core` | Kernel: memoria governata, contratti, gate, orchestrazione | 4 | 10 |
+| `emberdoor-dev` | Ingegneria: architettura, revisione di sicurezza, Angular, Spring Boot, database, API | 19 | 20 |
 | `emberdoor-quality` | Qualità: strategia di test, test di contratto e end-to-end, prestazioni, osservabilità, SRE | 6 | 5 |
 | `emberdoor-workflow` | Flusso di lavoro: design, piano, test prima del codice, debug, revisione, chiusura del branch (in incubazione) | 1 | 7 |
-| `emberdoor-research` | Ricerca e documentazione: ricerca di dominio, scouting tecnico, ingegneria della documentazione | 5 | 5 |
+| `emberdoor-research` | Ricerca e documentazione: ricerca di dominio, scouting tecnico, ingegneria della documentazione | 5 | 7 |
 | `emberdoor-ai` | Ingegneria dell'IA: retrieval, valutazione, prompt, progettazione di agenti | 4 | 4 |
 | `emberdoor-data` | Data science: analisi, addestramento, valutazione, operazioni ML | 4 | 4 |
 | `emberdoor-ops` | Consegna: pipeline, container, Kubernetes, infrastructure as code, rilasci | 6 | 5 |
 | `emberdoor-pmo` | PMO e consegna agile: roadmap, backlog, requisiti, rischio, previsioni | 10 | 12 |
-| `emberdoor-economics` | Economia: ingegneria dei costi, business case, costo dell'IA, finanziamenti pubblici | 5 | 5 |
-| `emberdoor-legal` | Legale: motore di conformità con pacchetti per giurisdizione, licenze, proprietà intellettuale | 5 | 4 |
+| `emberdoor-economics` | Economia: ingegneria dei costi, business case, costo dell'IA, finanziamenti pubblici | 5 | 6 |
+| `emberdoor-legal` | Legale: motore di conformità con pacchetti per giurisdizione, licenze, proprietà intellettuale | 5 | 5 |
 | `emberdoor-oss` | Open source: flusso dei contributi, RFC, triage, rilasci | 4 | 5 |
 | `emberdoor-growth` | Crescita: posizionamento, lancio, pubblico, raccolta fondi, reputazione | 6 | 6 |
-| `emberdoor-business` | Governance per un'azienda gestita come flotta di agenti | 3 | 4 |
+| `emberdoor-business` | Governance per un'azienda gestita come flotta di agenti | 3 | 7 |
+| `emberdoor-security` | Sicurezza operativa difensiva: la coda degli allarmi e le escalation. (in incubazione) | 0 | 1 |
+| `emberdoor-service` | Gestione dei servizi: definizioni di servizio e revisione di prontezza. (in incubazione) | 0 | 1 |
+| `emberdoor-platforms` | Piattaforme dei fornitori: profilo della piattaforma e registro delle personalizzazioni. (in incubazione) | 0 | 1 |
+| `emberdoor-people` | Competenze e ore: che cosa serve a un piano, chi può mostrarlo, che cosa manca. Non valuta mai una persona. (in incubazione) | 0 | 1 |
+| `emberdoor-tax` | Fisco: i fatti, i testi datati, le scadenze e le domande da portare al consulente. Non dà pareri fiscali. (in incubazione) | 0 | 1 |
+| `emberdoor-deals` | Prepara una vendita, un acquisto o una raccolta: la data room, con una risposta per ogni documento. (in incubazione) | 0 | 1 |
+| `emberdoor-assurance` | Il fascicolo per una verifica: richieste, prove sui controlli, piano di audit. (in incubazione) | 0 | 3 |
+| `emberdoor-risk` | Rischi, obblighi e continuità dell'intera attività. (in incubazione) | 0 | 3 |
+| `emberdoor-sales` | Controlla prezzi e offerte rispetto al minimo che scegli. non decide nessun prezzo. (in incubazione) | 0 | 1 |
+| `emberdoor-support` | Indicatori di soddisfazione dalle risposte grezze, con la loro base. non parla con nessun cliente. (in incubazione) | 0 | 1 |
+| `emberdoor-marketing` | Controlli su post, immagini e video prima che una persona li pubblichi. (in incubazione) | 0 | 3 |
+| `emberdoor-games` | Controlli per un gioco Godot: un avvio a cui si può credere e una licenza per ogni risorsa. (in incubazione) | 0 | 1 |
 
-La tabella conta i file per directory; la pagina di ogni plugin sotto [Plugin](/it/plugins/extensions/) li elenca. Altri dieci dipartimenti sono pianificati e non costruiti: contabilità, marketing, vendite, supporto, persone, acquisti, sicurezza, infrastruttura, mobile e standard. Aspettano il gate della Track V e sono descritti nella sezione 3.3 della [roadmap](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md).
+La tabella conta i file per directory; la pagina di ogni plugin sotto [Plugin](/it/plugins/extensions/) li elenca. Altri undici dipartimenti sono pianificati e non costruiti: contabilità, acquisti, infrastruttura, mobile, standard, ufficio, grafo, flussi di lavoro, sostenibilità, industrie e robotica, più uno di ingegneria dei dati che non ha ancora un nome. Sono descritti nella sezione 3.3 della [roadmap](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md).
 
 ## Stato
 

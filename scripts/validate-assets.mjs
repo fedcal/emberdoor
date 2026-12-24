@@ -28,6 +28,7 @@ import { KERNEL_CONFIG_KEYS } from '../plugins/emberdoor-core/lib/emberdoor.mjs'
 import { pluginFolders } from '../plugins/emberdoor-core/lib/plugins.mjs';
 import { workflowSyntaxError } from './lib/workflow-syntax.mjs';
 import { loadModelRules, checkModelDeclaration } from './lib/model-gate.mjs';
+import { checkSurfaces } from './lib/surfaces.mjs';
 import { checkIntegrity, compareToCommitted, readCommittedManifest, MANIFEST } from '../plugins/emberdoor-core/lib/integrity.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -691,6 +692,10 @@ function frontmatter(source) {
 function readJson(file) {
   try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return null; }
 }
+
+// The table of where Emberdoor works: every cell has a source and a date, and no plugin is refused by
+// a declared target (the known refusal on the other surfaces is shown on the site page, not here).
+errors.push(...checkSurfaces(ROOT));
 
 console.log('Emberdoor asset validation\n');
 console.log(`  ${stats.plugins} plugins · ${stats.agents} agents · ${stats.skills} skills · ${stats.hooks} hooks · ${stats.workflows} workflows · ${stats.schemas} schemas · ${stats.outputStyles} output styles\n`);

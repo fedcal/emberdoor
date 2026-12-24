@@ -1,0 +1,14 @@
+{
+  "_": "Which files of a project are assets that need a source, an author and a licence, and which are not. A type in neither list makes the check answer 2: name it in games.assets.otherTypes, or add it here.",
+  "assets": {
+    "image": ["png", "jpg", "jpeg", "webp", "svg", "bmp", "tga", "exr", "hdr", "gif", "dds", "ktx", "kra", "psd", "xcf", "aseprite"],
+    "sound": ["wav", "ogg", "mp3", "flac", "opus"],
+    "font": ["ttf", "otf", "ttc", "woff", "woff2", "fnt", "fon"],
+    "model": ["glb", "gltf", "fbx", "obj", "dae", "blend", "stl"],
+    "video": ["ogv", "mp4", "webm", "mov"]
+  },
+  "notAssets": ["gd", "cs", "gdshader", "gdshaderinc", "tscn", "scn", "tres", "res", "escn", "material", "mesh", "anim", "theme", "shape", "godot", "cfg", "import", "uid", "remap", "gdextension", "json", "csv", "tsv", "po", "pot", "translation", "mo", "md", "markdown", "txt", "rst", "license", "toml", "yml", "yaml", "xml", "html", "css", "js", "mjs", "ts", "py", "sh", "bat", "ps1", "csproj", "sln", "mtl", "lock", "editorconfig"],
+  "notAssetNames": ["LICENSE", "LICENCE", "COPYING", "NOTICE", "README", "CHANGELOG", "AUTHORS", "CREDITS", "Makefile"],
+  "scanned": ["tscn", "tres", "gd", "cs", "godot", "gdshader", "cfg", "escn", "theme"],
+  "binaryResources": ["scn", "res", "mesh", "material", "anim", "shape"]
+}

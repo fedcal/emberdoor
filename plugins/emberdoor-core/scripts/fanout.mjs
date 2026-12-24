@@ -151,6 +151,13 @@ function parseArgs(argv) {
   return out;
 }
 
-function quote(s) {
-  return /[\s"']/.test(s) ? JSON.stringify(s) : s;
+/**
+ * One literal word for sh, bash and zsh: bare or in double quotes when nothing in it is special there, else in
+ * single quotes. Control characters other than a line break and a tab are shown as a space.
+ */
+function quote(value) {
+  const s = value.replace(/[^\P{Cc}\n\t]+/gu, ' ');
+  if (/^[\w./:,@%+-][\w./:,@%+=-]*$/.test(s)) return s;
+  if (/^[^\\"$`!\n\t]+$/.test(s)) return `"${s}"`;
+  return `'${s.replaceAll("'", "'\\''")}'`;
 }

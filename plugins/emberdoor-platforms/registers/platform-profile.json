@@ -1,0 +1,124 @@
+{
+  "format": "register.1",
+  "id": "platform-profile",
+  "title": "Platform profile",
+  "purpose": "Which vendor platforms does this project touch, in which environments, and whose are they?",
+  "boundary": "A clean check says each environment is described and no production tenant of somebody else lacks an authorisation record. It does not say the authorisation is valid, or anything about the licence or terms of the vendor.",
+  "requirements": [
+    "REQ-CONS-TECH-060"
+  ],
+  "fields": {
+    "family": {
+      "type": "choice",
+      "about": "The platform family. Write not-known rather than guess.",
+      "required": true,
+      "values": [
+        "sap",
+        "oracle",
+        "salesforce",
+        "servicenow",
+        "workday",
+        "microsoft-business",
+        "not-known"
+      ]
+    },
+    "vendor": {
+      "type": "text",
+      "about": "The vendor.",
+      "required": true
+    },
+    "product": {
+      "type": "text",
+      "about": "The product, as the vendor names it.",
+      "required": true
+    },
+    "edition": {
+      "type": "text",
+      "about": "The edition or version in use.",
+      "required": true
+    },
+    "environment": {
+      "type": "text",
+      "about": "The name of the environment.",
+      "required": true
+    },
+    "purpose": {
+      "type": "choice",
+      "about": "What the environment is for.",
+      "required": true,
+      "values": [
+        "development",
+        "test",
+        "production"
+      ]
+    },
+    "tenantOwner": {
+      "type": "text",
+      "about": "Who the tenant belongs to.",
+      "required": true
+    },
+    "tenantIsMine": {
+      "type": "boolean",
+      "about": "true when the tenant belongs to you or your organisation.",
+      "required": true
+    },
+    "exportTool": {
+      "type": "text",
+      "about": "The tool that exports configuration from it.",
+      "required": true
+    },
+    "authorisation": {
+      "type": "evidence",
+      "about": "The record that lets you work on a tenant of somebody else."
+    },
+    "factSource": {
+      "type": "source",
+      "about": "Where product and edition were read, and the day."
+    }
+  },
+  "rules": [
+    {
+      "id": "unknown-platform",
+      "kind": "forbid",
+      "when": {
+        "family": "not-known"
+      },
+      "why": "The platform is not identified: nothing about it may be assumed."
+    },
+    {
+      "id": "no-authorisation-for-client-tenant",
+      "kind": "need",
+      "when": {
+        "purpose": "production",
+        "tenantIsMine": false
+      },
+      "fields": [
+        "authorisation"
+      ],
+      "why": "A production tenant that is not yours is touched only with a written permission."
+    },
+    {
+      "id": "one-row-per-environment",
+      "kind": "unique",
+      "fields": [
+        "product",
+        "environment"
+      ],
+      "why": "Two rows for one environment can disagree."
+    }
+  ],
+  "example": [
+    {
+      "id": "crm-test",
+      "family": "salesforce",
+      "vendor": "Salesforce",
+      "product": "Sales Cloud",
+      "edition": "as shown in your tenant",
+      "environment": "uat",
+      "purpose": "test",
+      "tenantOwner": "Example Company",
+      "tenantIsMine": true,
+      "exportTool": "the export command your team uses"
+    }
+  ]
+}

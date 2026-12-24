@@ -11,7 +11,7 @@ works. To find which gate fired, search the message in [Troubleshoot an Emberdoo
 
 Prerequisites: a project with `.emberdoor/` (run `emberdoor init`), and a text editor. You make every
 change below yourself. Emberdoor's `emberdoor-config-write` rule blocks Claude from writing
-`.emberdoor/config.json`, `overrides.json` and `approvals.json` through Bash, and the write gate
+`.emberdoor/config.json`, `overrides.json`, `approvals.json` and `decisions.jsonl` through Bash, and the write gate
 escalates an Edit of them to you as a prompt.
 
 ## Choose an option
