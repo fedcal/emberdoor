@@ -173,7 +173,7 @@ async function start() {
 }
 
 if (refused !== null) {
-  console.error(`refused: ${refused}`);
+  console.error(`refused: ${JSON.stringify(refused)}`);
   app.exit(REFUSED);
 } else if (alone && !app.requestSingleInstanceLock()) {
   app.exit(0);
