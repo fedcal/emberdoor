@@ -301,7 +301,7 @@
     {
       "name": "emberdoor-security",
       "source": "./plugins/emberdoor-security",
-      "description": "[incubating] Defensive security operations: an alert queue where each alert ends in one disposition and each escalation is complete.",
+      "description": "[incubating] Defensive security operations: the alert queue, vulnerability triage, the record of an incident and a check of the written permission for an active test.",
       "category": "security",
       "tags": [
         "security-operations",

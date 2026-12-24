@@ -1,0 +1,347 @@
+{
+  "format": "register.1",
+  "id": "test-authorisations",
+  "title": "Authorisations for active security tests",
+  "purpose": "Who gave written permission to test which systems, with which activities, from when until when, and who is called when something goes wrong?",
+  "boundary": "A clean check says each permission is complete, its signed document has not changed and none in force has expired. It does not say the signature is genuine, that the signer had the right to sign, or that a test is lawful.",
+  "requirements": [
+    "REQ-CONS-TECH-056"
+  ],
+  "regulated": [
+    "legal-advice"
+  ],
+  "exampleOn": "2026-12-24",
+  "fields": {
+    "client": {
+      "type": "text",
+      "about": "Who owns the systems. Your own name or company when they are yours.",
+      "required": true
+    },
+    "authoriser": {
+      "type": "person",
+      "about": "The person who signed.",
+      "required": true
+    },
+    "authoriserRole": {
+      "type": "text",
+      "about": "The role that lets this person give the permission.",
+      "required": true
+    },
+    "document": {
+      "type": "evidence",
+      "about": "The signed document: its path in the project and its sha256, so that a later change shows.",
+      "required": true
+    },
+    "signedOn": {
+      "type": "date",
+      "about": "The day it was signed.",
+      "required": true,
+      "notFuture": true
+    },
+    "validFrom": {
+      "type": "time",
+      "about": "The first moment of the permission, with its zone.",
+      "required": true
+    },
+    "validTo": {
+      "type": "time",
+      "about": "The last moment of the permission, with its zone. There is always one.",
+      "required": true
+    },
+    "timeZone": {
+      "type": "text",
+      "about": "The zone the hours below are in: the area and the city, for example Europe/Rome, or UTC. A short form such as BST means different places.",
+      "required": true
+    },
+    "allowedHours": {
+      "type": "text",
+      "about": "The hours of the day a test may run, for example 09:00-18:00, or 22:00-06:00 for a night, or 00:00-24:00 for any hour.",
+      "required": true,
+      "pattern": "([01][0-9]|2[0-3]):[0-5][0-9]-(([01][0-9]|2[0-3]):[0-5][0-9]|24:00)"
+    },
+    "allowedDays": {
+      "type": "list",
+      "about": "The days a test may run. A night belongs to the day it begins on.",
+      "required": true,
+      "min": 1,
+      "of": {
+        "type": "choice",
+        "values": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri",
+          "sat",
+          "sun"
+        ]
+      }
+    },
+    "inScope": {
+      "type": "list",
+      "about": "What may be tested, one by one: an address or a block (192.0.2.0/28), a full host name, or a web address that stands for everything below it. No wildcards.",
+      "required": true,
+      "min": 1,
+      "of": {
+        "type": "text"
+      }
+    },
+    "outOfScope": {
+      "type": "list",
+      "about": "What must not be touched. Each begins with what it is: host:shop.example.com (and the names below it), address:192.0.2.10, range:192.0.2.8/29, path:/payments (on any web target) or path:https://shop.example.com/payments. It wins over what is in scope.",
+      "of": {
+        "type": "text"
+      }
+    },
+    "addresses": {
+      "type": "list",
+      "about": "The owner's reply, needed when a name and an address cannot be compared: a name or an address, =, and every other address it has. For example shop.example.com = 192.0.2.3, 2001:db8::3, or 2001:db8::/64 = none. For an excluded name, also the addresses of the names below it.",
+      "of": {
+        "type": "text"
+      }
+    },
+    "addressesConfirmedBy": {
+      "type": "person",
+      "about": "Who gave that reply for the owner."
+    },
+    "addressesReply": {
+      "type": "evidence",
+      "about": "The saved reply."
+    },
+    "allowedActivities": {
+      "type": "list",
+      "about": "The kinds of activity the document names. A kind that is not here is not permitted.",
+      "required": true,
+      "min": 1,
+      "of": {
+        "type": "choice",
+        "values": [
+          "network-scanning",
+          "web-scanning",
+          "credential-testing",
+          "exploitation",
+          "wireless-testing",
+          "post-exploitation"
+        ]
+      }
+    },
+    "prohibited": {
+      "type": "text",
+      "about": "What the document forbids in words, for example no test that can stop a service. Systems, ranges and paths go in outOfScope: named only here they give a doubt, never a clean answer."
+    },
+    "haltingCriteria": {
+      "type": "text",
+      "about": "What makes the testers stop at once.",
+      "required": true
+    },
+    "ownerContact": {
+      "type": "person",
+      "about": "Who answers for the systems during the test.",
+      "required": true
+    },
+    "ownerReach": {
+      "type": "text",
+      "about": "How to reach that person while the test runs.",
+      "required": true
+    },
+    "emergencyContact": {
+      "type": "person",
+      "about": "Who is called first if something breaks.",
+      "required": true
+    },
+    "emergencyReach": {
+      "type": "text",
+      "about": "How to reach that person at any allowed hour.",
+      "required": true
+    },
+    "testerContact": {
+      "type": "person",
+      "about": "Who leads the test and can stop it.",
+      "required": true
+    },
+    "testerReach": {
+      "type": "text",
+      "about": "How to reach that person.",
+      "required": true
+    },
+    "testers": {
+      "type": "list",
+      "about": "Who else may run a test, beside the person who leads it.",
+      "of": {
+        "type": "person"
+      }
+    },
+    "hosting": {
+      "type": "choice",
+      "about": "Do the systems run on your own machines, or at a provider?",
+      "required": true,
+      "values": [
+        "own",
+        "third-party"
+      ]
+    },
+    "provider": {
+      "type": "text",
+      "about": "The hosting or cloud provider."
+    },
+    "providerNotice": {
+      "type": "evidence",
+      "about": "The provider's answer, or the page of its rules on testing."
+    },
+    "dataHandling": {
+      "type": "text",
+      "about": "Where results are kept, who sees them and when they are deleted.",
+      "required": true
+    },
+    "state": {
+      "type": "choice",
+      "about": "Where the permission stands.",
+      "required": true,
+      "values": [
+        "in-force",
+        "ended",
+        "withdrawn"
+      ]
+    },
+    "withdrawnOn": {
+      "type": "date",
+      "about": "The day it was taken back. Once it is filled the permission covers nothing.",
+      "notFuture": true
+    }
+  },
+  "rules": [
+    {
+      "id": "authorisation-expired",
+      "kind": "forbid",
+      "when": {
+        "state": "in-force",
+        "validTo": {
+          "past": true
+        }
+      },
+      "why": "The permission has run out. Ask for a new one, or write that it has ended."
+    },
+    {
+      "id": "window-reversed",
+      "kind": "compare",
+      "field": "validTo",
+      "is": ">",
+      "than": {
+        "field": "validFrom"
+      },
+      "why": "The permission ends before it begins."
+    },
+    {
+      "id": "signed-after-start",
+      "kind": "compare",
+      "field": "signedOn",
+      "is": "<=",
+      "than": {
+        "field": "validFrom"
+      },
+      "why": "A permission signed after its first day does not cover what happened before."
+    },
+    {
+      "id": "provider-not-told",
+      "kind": "need",
+      "when": {
+        "hosting": "third-party"
+      },
+      "fields": [
+        "provider",
+        "providerNotice"
+      ],
+      "why": "The owner of the system cannot give permission for the provider's machines."
+    },
+    {
+      "id": "withdrawn-without-date",
+      "kind": "need",
+      "when": {
+        "state": "withdrawn"
+      },
+      "fields": [
+        "withdrawnOn"
+      ],
+      "why": "What was done before that day was permitted, what was done after it was not."
+    },
+    {
+      "id": "withdrawn-but-in-force",
+      "kind": "forbid",
+      "when": {
+        "state": "in-force",
+        "withdrawnOn": {
+          "filled": true
+        }
+      },
+      "why": "A permission taken back is not in force: correct the state."
+    },
+    {
+      "id": "addresses-without-reply",
+      "kind": "need",
+      "when": {
+        "addresses": {
+          "filled": true
+        }
+      },
+      "fields": [
+        "addressesConfirmedBy",
+        "addressesReply"
+      ],
+      "why": "Only the owner knows which name and which address are one machine."
+    }
+  ],
+  "example": [
+    {
+      "id": "auth-2027-01",
+      "client": "Example Shop",
+      "authoriser": "Ada Example",
+      "authoriserRole": "managing director",
+      "document": {
+        "path": "docs/security/authorisation-2027-01.pdf",
+        "sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+      },
+      "signedOn": "2026-12-20",
+      "validFrom": "2027-01-11T08:00:00Z",
+      "validTo": "2027-01-15T17:00:00Z",
+      "timeZone": "Europe/Rome",
+      "allowedHours": "09:00-18:00",
+      "allowedDays": [
+        "mon",
+        "tue",
+        "wed",
+        "thu",
+        "fri"
+      ],
+      "inScope": [
+        "192.0.2.0/28",
+        "https://staging.example.com/shop"
+      ],
+      "outOfScope": [
+        "address:192.0.2.10",
+        "path:https://staging.example.com/shop/payments"
+      ],
+      "addresses": [
+        "staging.example.com = 192.0.2.3"
+      ],
+      "addressesConfirmedBy": "Ada Example",
+      "addressesReply": "https://example.com/reply-2027-01",
+      "allowedActivities": [
+        "network-scanning",
+        "web-scanning"
+      ],
+      "prohibited": "Nothing that can stop a service, no message to real customers.",
+      "haltingCriteria": "A service stops answering, or real customer data appears.",
+      "ownerContact": "Ada Example",
+      "ownerReach": "ada@example.com",
+      "emergencyContact": "Grace Example",
+      "emergencyReach": "oncall@example.com",
+      "testerContact": "Alan Example",
+      "testerReach": "alan@example.com",
+      "hosting": "third-party",
+      "provider": "Example Hosting",
+      "providerNotice": "https://example.com/testing-policy",
+      "dataHandling": "Kept in the encrypted project folder, seen by the three people named here, deleted 30 days after the report.",
+      "state": "in-force"
+    }
+  ]
+}
