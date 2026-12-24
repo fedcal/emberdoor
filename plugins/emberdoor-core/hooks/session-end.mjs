@@ -47,3 +47,4 @@ function dirTokens(dir) {
   }
   return total;
 }
+noOpinion();

@@ -91,6 +91,29 @@ describe('an ending is final', () => {
   });
 });
 
+describe('a gate that fails before its input ends', () => {
+  test('it refuses and ends although stdin is still open', async () => {
+    const root = fs.mkdtempSync(path.join(DIR, 'armed-'));
+    for (const dir of ['.git', '.emberdoor']) fs.mkdirSync(path.join(root, dir));
+    const file = path.join(root, 'gate.mjs');
+    fs.writeFileSync(file, `import * as e from '${LIB}';\ne.failClosedOnCrash('probe');\nsetTimeout(() => { throw new Error('early'); }, 100);\nawait e.readGateInput();\ne.noOpinion();\n`);
+    // stdin is a pipe that is never closed.
+    const child = spawn(process.execPath, [file], { cwd: root, stdio: ['pipe', 'ignore', 'ignore'] });
+    assert.equal(await new Promise((resolve) => child.on('close', resolve)), 2);
+  });
+});
+
+/** The text of the block that opens at the first `{` from `at`, and where it ends. */
+function block(src, at) {
+  let i = src.indexOf('{', at);
+  const from = i;
+  for (let depth = 0; i < src.length; i += 1) {
+    if (src[i] === '{') depth += 1;
+    else if (src[i] === '}' && (depth -= 1) === 0) break;
+  }
+  return { text: src.slice(from, i + 1), end: i + 1 };
+}
+
 describe('every hook ends this way', () => {
   const plugins = fs.readdirSync(PLUGINS).filter((p) => fs.existsSync(path.join(PLUGINS, p, 'hooks', 'hooks.json')));
 
@@ -103,6 +126,33 @@ describe('every hook ends this way', () => {
     const calls = files.filter((f) => path.basename(f) !== 'check-preload.mjs')
       .filter((f) => /^(?!\s*(?:\*|\/\/)).*process\.(?:really)?[eE]xit\s*\(/m.test(fs.readFileSync(f, 'utf8')));
     assert.deepEqual(calls, []);
+  });
+
+  test('a catch around a call that can end the hook passes the ending on', () => {
+    const swallowing = [];
+    for (const plugin of plugins) {
+      const dir = path.join(PLUGINS, plugin, 'hooks');
+      for (const name of fs.readdirSync(dir).filter((f) => f.endsWith('.mjs') && f !== 'hook-end.mjs')) {
+        const src = fs.readFileSync(path.join(dir, name), 'utf8');
+        const enders = new Set(['endHook', 'emit', 'decide', 'noOpinion', 'addContext', 'failClosed']);
+        const calls = (text) => [...enders].some((f) => new RegExp(`(?<![.\\w])${f}\\(`).test(text));
+        // A function of the hook that can end it counts as an ending call too.
+        for (let size = 0; size !== enders.size;) {
+          size = enders.size;
+          for (const m of src.matchAll(/^(?:async )?function (\w+)\([^)]*\)/gm)) {
+            if (calls(block(src, m.index + m[0].length).text)) enders.add(m[1]);
+          }
+        }
+        for (const m of src.matchAll(/\btry \{/g)) {
+          const tried = block(src, m.index);
+          const caught = /^\s*catch(?: \((\w+)\))? \{/.exec(src.slice(tried.end));
+          if (!caught || !calls(tried.text)) continue;
+          const body = block(src, tried.end).text;
+          if (!new RegExp(`^\\{\\s*if \\(isHookEnd\\(${caught[1]}\\)\\) throw ${caught[1]};`).test(body)) swallowing.push(`${plugin}/${name}`);
+        }
+      }
+    }
+    assert.deepEqual(swallowing, []);
   });
 
   test('the copy in the growth plugin is byte-identical', () => {

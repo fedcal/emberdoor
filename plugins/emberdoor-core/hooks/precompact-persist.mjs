@@ -37,3 +37,4 @@ const text =
 
 // Plain text, not a decision object.
 writeAll(1, text);
+noOpinion();

@@ -1,11 +1,6 @@
 /**
- * How a hook ends: by setting the exit code and running out of work, never by `process.exit`.
- *
- * `process.exit` joins V8's background threads from inside a JavaScript call. A background compile
- * that is waiting for the main thread to collect garbage then waits for ever, and so does the join:
- * the hook has decided and the process does not end (nodejs/node#64274, #67596). The same program
- * ending by itself did not hang in any run. nodejs/node#54918 reports a rarer hang on that path too,
- * so this lowers the risk and does not remove it; the time limit in hooks.json stays the last word.
+ * How a hook ends: it sets the exit code and ends by itself, so that its answer is always written.
+ * The time limit in hooks.json stays the last word.
  *
  * `endHook` still never returns: it throws a marker that nothing else handles. A `catch` around a
  * call that can end the hook MUST pass it on (`if (isHookEnd(err)) throw err;`). The first ending

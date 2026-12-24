@@ -703,5 +703,7 @@ try {
 } catch {
   // Fail open and silent: an unwritable directory, a payload shape nobody foresaw.
 }
-// No process.exit: it can hang on the way out (emberdoor-core lib/hook-end.mjs). Exit 0 is the
-// status of a process that runs out of work.
+// The hook ends by itself (as emberdoor-core lib/hook-end.mjs). What fails from here on, such as a
+// reader that has gone away, does not change that.
+process.exitCode = 0;
+process.on('uncaughtException', () => {});

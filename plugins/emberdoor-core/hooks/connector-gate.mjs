@@ -59,6 +59,7 @@ import { fileURLToPath } from 'node:url';
 import {
   readGateInput, failClosedOnCrash, setGateCwd, payloadCwd, failClosed, gatePolicy, projectRoot, decide, noOpinion, recordMetric, oneLine,
 } from '../lib/emberdoor.mjs';
+import { isHookEnd } from '../lib/hook-end.mjs';
 import { gateRuntimeBlock } from '../lib/preflight.mjs';
 import { loadOutwardTools, classifyTool, compileToolClasses, findApproval, readApprovals } from '../lib/outward-tools.mjs';
 import { toolAliases } from '../lib/names.mjs';
@@ -199,6 +200,7 @@ if (unreadable) failClosed(root, 'connector-gate', unreadable, input);
 try {
   gate(input, root, cfg, policy.chain);
 } catch (e) {
+  if (isHookEnd(e)) throw e;
   decide('PreToolUse', 'ask',
     `Emberdoor connector gate (Tier 2): ${input.tool_name} could not be classified (${e && e.message}), so it is treated as outward. Confirm it only if you meant it. ${headless(root)}`);
 }

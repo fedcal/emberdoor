@@ -12,3 +12,4 @@ const root = projectRoot(input.cwd);
 if (!emberdoorInitialised(root)) noOpinion();
 const event = toModelSwitchEvent(input);
 if (event.from || event.to) recordMetric(root, event);
+noOpinion();

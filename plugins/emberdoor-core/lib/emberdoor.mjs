@@ -1355,11 +1355,13 @@ export function failClosedOnCrash(gate) {
     } catch {
       armed = true;
     }
-    if (!armed) return settleHook(0);
+    // Stdin may still be open here, and an open stdin would keep the process from ending.
+    if (!armed) { settleHook(0); process.stdin.destroy(); return; }
     const name = String((err && err.name) || 'Error').replace(/[^\w]/g, '').slice(0, 40);
     writeReason(`Emberdoor gate \`${gate}\` failed (${name}) while checking this call, so it denied it instead of letting it through.\n` +
       `This is a defect in the gate. Tell the person running this session; see ${GATE_DOCS_URL}.`);
     settleHook(2);
+    process.stdin.destroy();
   };
   process.on('uncaughtException', handler);
   process.on('unhandledRejection', handler);
@@ -1383,7 +1385,6 @@ export const printable = (text) => String(text).replace(CONTROL, '');
 export const oneLine = (text) => printable(text).replace(/\s+/g, ' ').trim();
 
 export function emit(payload) {
-  // A decision that does not arrive whole leaves a gate open: see writeAll.
   writeAll(1, JSON.stringify(payload, (_key, v) => (typeof v === 'string' ? printable(v) : v)));
   endHook(0);
 }
