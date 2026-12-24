@@ -29,6 +29,8 @@ what to install and enable.
 
 ## Update
 
+If you added the marketplace when the project was called Foundry, type `foundry` wherever these commands say `emberdoor` after `@` or after `marketplace update` ([why](/en/start/upgrade/)).
+
 An update is not automatic. Run, in your shell:
 
 ```bash

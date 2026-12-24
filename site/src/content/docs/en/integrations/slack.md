@@ -27,6 +27,8 @@ Decide which events deserve a Slack message, design it and post it with your own
 
 ## Before you start
 
+If you added the marketplace when the project was called Foundry, type `@foundry` where a command below says `@emberdoor`: [why](/en/start/upgrade/).
+
 - Emberdoor added to your project, with these plugins installed and enabled. Each installs switched off until you enable it. [Add Emberdoor to an existing project](/en/integrations/add-to-existing-project/).
 
   ```text title="Claude Code prompt"

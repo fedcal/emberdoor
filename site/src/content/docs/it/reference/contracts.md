@@ -549,6 +549,27 @@ Le regole che il sottoinsieme del validatore non esprime sono applicate da `pack
 
 L'esempio valido è lo stesso della pagina inglese.
 
+```json
+{
+  "schema": "pack.v2",
+  "pack": {
+    "id": "fx-std", "kind": "standard", "name": "Fixture standard (fictitious)",
+    "scope": "Test fixture only.", "lastReviewed": null, "sources": [],
+    "verificationRequired": "Fictitious fixture.", "edition": "2026",
+    "appliesWhen": { "allOf": ["adopts.fx-std"] }
+  },
+  "controls": [{
+    "controlId": "std-fxstd-2026-g1-advice", "theme": "quality",
+    "instrument": "Fixture Standard 0000:2026 guidance G1 (fictitious)",
+    "requirement": "Fixture guidance: keep a changelog.",
+    "appliesWhen": { "allOf": ["adopts.fx-std"] },
+    "evidenceHints": ["doc: CHANGELOG.md", "ask: is a changelog kept elsewhere"],
+    "severity": "low", "normative": "guidance", "repoObservable": "none",
+    "checks": [{ "id": "changelog", "kind": "glob", "target": "CHANGELOG.md" }]
+  }]
+}
+```
+
 ## `check-result.v1`
 
 Un'esecuzione di un controllo deterministico da parte del runner del kernel,

@@ -29,6 +29,8 @@ Read Linear issues and their history into one common format, through Linear's AP
 
 ## Before you start
 
+If you added the marketplace when the project was called Foundry, type `@foundry` where a command below says `@emberdoor`: [why](/en/start/upgrade/).
+
 - Emberdoor added to your project, with these plugins installed and enabled. Each installs switched off until you enable it. [Add Emberdoor to an existing project](/en/integrations/add-to-existing-project/).
 
   ```text title="Claude Code prompt"

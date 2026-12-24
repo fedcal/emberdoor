@@ -52,7 +52,6 @@ Not measured, as of 2026-12-05:
 - Task outcomes. No run compares an Emberdoor session with a session without it. The outcome
   evaluation is designed and has not been run. This is the strongest argument against Emberdoor.
 - Adoption. No outside user has been measured.
-- The quickstart's "ten minutes" on a clean machine for each operating system.
 
 ## Weaknesses
 

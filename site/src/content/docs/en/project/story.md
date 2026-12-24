@@ -24,6 +24,9 @@ Retrieve the fact with `node plugins/emberdoor-core/bin/emberdoor.mjs memory sea
 
 ## Timeline
 
+Until release 0.3.5 the product was called Foundry and its plugin and command names began with
+`foundry`; the rows use today's names.
+
 Dates are the git tag dates (`git tag --sort=creatordate`). Each row gives the one change a user would notice, taken from `CHANGELOG.md`. The repository has no commit between 2026-09-03 and 2026-11-29.
 
 | Date | Release | What it changed for a user |
