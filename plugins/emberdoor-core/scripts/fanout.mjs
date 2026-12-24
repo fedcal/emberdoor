@@ -64,6 +64,7 @@ let cursor = 0;
 let failures = 0;
 
 console.error(`fanout: ${items.length} items, concurrency ${concurrency}, tools "${allowedTools}"`);
+if (args['dry-run']) console.error('[dry-run] quoted for sh, bash and zsh; not for PowerShell or cmd.exe');
 
 await Promise.all(Array.from({ length: Math.min(concurrency, items.length) }, worker));
 
@@ -151,6 +152,15 @@ function parseArgs(argv) {
   return out;
 }
 
-function quote(s) {
-  return /[\s"']/.test(s) ? JSON.stringify(s) : s;
+/**
+ * One literal word for sh, bash and zsh. Inside single quotes nothing is special; a quote is written
+ * outside them, and so is a control or formatting character, by its bytes, so that none reaches the
+ * terminal. A line break stays as it is: command substitution would drop it.
+ */
+function quote(value) {
+  const s = String(value);
+  if (/^[\w./:,@%+-][\w./:,@%+=-]*$/.test(s)) return s;
+  const octal = (c) => [...Buffer.from(c, 'utf8')].map((b) => `\\${b.toString(8).padStart(3, '0')}`).join('');
+  const inner = s.replace(/'|(?:(?!\n)[\p{Cc}\p{Cf}\u2028\u2029])+/gu, (m) => (m === "'" ? "'\\''" : `'"$(printf '${octal(m)}')"'`));
+  return `'${inner}'`;
 }
