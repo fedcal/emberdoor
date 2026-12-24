@@ -26,10 +26,11 @@ which the real window passes its test, moving from **0** to **3**. Today: 1, mac
 
 - [x] The end-to-end test passes on macOS arm64, and the package passes its checks there (-003, -006, -014, -016).
 - [ ] `.github/workflows/desktop.yml` passes on Windows, macOS and Linux (-019).
+- [x] `npm run prove` exits 0 on macOS arm64, with nine pictures (-038).
 - [ ] ADR-0010 is accepted, and `CLAUDE.md` allows `npm` under `desktop/`.
 - [ ] A person does the three tasks with a screen reader, and the result is written down (-012).
 
-**Carries:** -001 to -012, -014 to -020.
+**Carries:** -001 to -012, -014 to -020, -038.
 
 #### DA-2 · Connect · target: unassigned
 

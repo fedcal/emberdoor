@@ -6,8 +6,10 @@
  */
 import { flipFuses, FuseV1Options, FuseVersion } from '@electron/fuses';
 import { packager } from '@electron/packager';
+import { spawn } from 'node:child_process';
 import { readFileSync } from 'node:fs';
-import { cp } from 'node:fs/promises';
+import { cp, mkdtemp, rm } from 'node:fs/promises';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -34,6 +36,27 @@ export function programIn(directory, platform = process.platform) {
 }
 
 export const outputDirectory = () => path.join(APP, 'out', `${manifest.productName}-${process.platform}-${process.arch}`);
+
+export function resourcesDirectory() {
+  const beside = path.dirname(programIn(outputDirectory()));
+  return process.platform === 'darwin' ? path.join(beside, '..', 'Resources') : path.join(beside, 'resources');
+}
+
+/**
+ * Starts the finished app and answers with its exit code: null when it had to be stopped, text when it
+ * did not start. Its temporary files go to a folder of their own, which is removed afterwards.
+ */
+export async function startPackage(args, { env = {}, budgetMs }) {
+  const temporary = await mkdtemp(path.join(os.tmpdir(), 'foundry-desktop-package-'));
+  const code = await new Promise((resolve) => {
+    const child = spawn(programIn(outputDirectory()), args, { env: { ...process.env, TMPDIR: temporary, TEMP: temporary, TMP: temporary, ...env }, stdio: 'ignore' });
+    const timer = setTimeout(() => child.kill('SIGKILL'), budgetMs);
+    child.on('error', (error) => { clearTimeout(timer); resolve(error.code); });
+    child.on('exit', (exit) => { clearTimeout(timer); resolve(exit); });
+  });
+  await rm(temporary, { recursive: true, force: true, maxRetries: 5 });
+  return code;
+}
 
 async function build() {
   const [directory] = await packager({

@@ -112,7 +112,7 @@ function form(app) {
       group(t('config.tenant'), null, field('tenant.name', { hint: t('config.tenant.name.hint'), required: true }), field('tenant.id', { hint: t('config.tenant.id.hint'), required: true })),
       group(t('config.environments'), null, ENVIRONMENTS.map((name) => [field(`environments.${name}.url`), field(`environments.${name}.credential`)])),
       approvers(app, field),
-      group(t('config.tools'), t('config.tools.explain'), TOOL_FIELDS.map((name) => field(`tools.${name}`))),
+      group(t('config.tools'), t('config.tools.explain'), TOOL_FIELDS.map((name) => field(`tools.${name}`, name === 'teams.channel' ? { hint: t('config.tools.teams.hint') } : {}))),
       h('button', { type: 'submit', id: 'save', class: 'primary' }, t('config.save'))),
   ];
 }

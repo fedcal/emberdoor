@@ -28,7 +28,12 @@ npm run test:e2e                  # starts the real app in a temporary home
 npm run licences                  # THIRD-PARTY-NOTICES.md is up to date
 npm run package                   # an unsigned app for this system, in out/
 node scripts/check-package.mjs    # starts the package and checks its hardening
+npm run prove                     # builds, starts, uses and closes the app; pictures in out/proof/
 ```
+
+`npm run prove` exits with 0 when all is well, 1 when something is wrong, and 2 when it could not
+measure. The finished app refuses to be driven by another program, so the script starts and closes it
+as it is, then drives the same `app.asar` with the Electron it was built from.
 
 ## Where things are
 

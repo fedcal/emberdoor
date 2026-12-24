@@ -5,23 +5,14 @@
  */
 import { extractFile, listPackage } from '@electron/asar';
 import { FuseState, FuseV1Options, getCurrentFuseWire } from '@electron/fuses';
-import { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
-import { outputDirectory, programIn } from './package.mjs';
+import { outputDirectory, programIn, resourcesDirectory, startPackage } from './package.mjs';
 
 const BUDGET_MS = 60_000;
 const program = programIn(outputDirectory());
-const resources = process.platform === 'darwin' ? path.join(path.dirname(program), '..', 'Resources') : path.join(path.dirname(program), 'resources');
-
-function start(args, env = {}) {
-  return new Promise((resolve) => {
-    const child = spawn(program, args, { env: { ...process.env, ...env }, stdio: 'ignore' });
-    const timer = setTimeout(() => child.kill('SIGKILL'), BUDGET_MS);
-    child.on('error', (error) => { clearTimeout(timer); resolve(error.code); });
-    child.on('exit', (code) => { clearTimeout(timer); resolve(code); });
-  });
-}
+const start = (args, env) => startPackage(args, { env, budgetMs: BUDGET_MS });
+const resources = resourcesDirectory();
 
 const problems = [];
 const expect = (what, actual, expected) => {

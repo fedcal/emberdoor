@@ -77,3 +77,9 @@ jobs:
       - name: Start the packaged app and check its hardening (macOS and Windows)
         if: runner.os != 'Linux'
         run: node scripts/check-package.mjs
+      - name: Use the built app, screen by screen (Linux, virtual display)
+        if: runner.os == 'Linux'
+        run: xvfb-run --auto-servernum node scripts/prove.mjs
+      - name: Use the built app, screen by screen (macOS and Windows)
+        if: runner.os != 'Linux'
+        run: node scripts/prove.mjs

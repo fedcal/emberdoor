@@ -23,7 +23,9 @@
     "guides": "node scripts/bundle-guides.mjs",
     "prestart": "npm run -s guides",
     "pretest:e2e": "npm run -s guides",
-    "prepackage": "npm run -s guides"
+    "prepackage": "npm run -s guides",
+    "preprove": "npm run -s package",
+    "prove": "node scripts/prove.mjs"
   },
   "devDependencies": {
     "@electron/asar": "4.3.4",

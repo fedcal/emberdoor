@@ -120,6 +120,7 @@ export default {
   'config.tools.slack.channel': 'Slack channel',
   'config.tools.slack.credential': 'Slack credential: where it is kept',
   'config.tools.teams.channel': 'Microsoft Teams channel',
+  'config.tools.teams.hint': 'Foundry has no Teams integration yet. This is only kept for later.',
   'config.tools.teams.credential': 'Teams credential: where it is kept',
   'config.tools.repository.url': 'Repository address',
   'config.tools.repository.credential': 'Repository credential: where it is kept',

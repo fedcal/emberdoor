@@ -15,7 +15,7 @@ The maintainer, 2026-12-24, relayed by the coordinator:
 
 ## Counts
 
-37 requirements. By slice: DA-1 19, DA-2 5, DA-3 3, DA-4 3, DA-5 6, DA-6 1. By priority: 34 `must`, 2 `should`, 1 `could`. Built and tested on macOS arm64: 19; built with a limit that its state names, or written and not run: 6; planned: 12.
+38 requirements. By slice: DA-1 20, DA-2 5, DA-3 3, DA-4 3, DA-5 6, DA-6 1. By priority: 35 `must`, 2 `should`, 1 `could`. Built and tested on macOS arm64: 19; built with a limit that its state names, or written and not run: 7; planned: 12.
 
 ## What is an assumption, and whose
 
@@ -351,3 +351,13 @@ Priority: should · Slice: DA-4 · State: planned
 As a consultant, I want to change customer without mixing them.
 
 - **Given** two projects, **when** the person changes from one to the other, **then** each is read alone, and nothing of the first is shown.
+
+### REQ-DESK-038 · One command uses the built app and shows what it did
+
+Priority: must · Slice: DA-1 · State: built, run on macOS arm64 only
+
+As the maintainer, I want proof that I can repeat, not a claim.
+
+- **Given** the sources, **when** `npm run prove` runs, **then** it builds the app, starts it, opens a project, the guides, the form and the approvals, saves a picture of each screen, closes it, and stops nothing else.
+- **Given** an error in the console, a request outside the app, a refused secret found in a file, or an app that does not close, **when** the command ends, **then** its exit code is 1.
+- **Given** no build, no display, or a planted problem that is not seen, **when** the command ends, **then** its exit code is 2.
