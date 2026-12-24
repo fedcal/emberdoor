@@ -6,8 +6,8 @@ import { test } from 'node:test';
 import { checkRows } from '../../foundry-core/lib/registers.mjs';
 
 const ON = '2026-12-24';
-const load = (id) => JSON.parse(fs.readFileSync(new URL(`../registers/${id}.json`, import.meta.url), 'utf8'));
-const [PROCESSES, STEPS] = ['processes', 'process-steps'].map(load);
+const load = (file) => JSON.parse(fs.readFileSync(new URL(`../registers/${file}`, import.meta.url), 'utf8'));
+const [PROCESSES, STEPS] = ['processes.json', 'process-steps.json'].map(load);
 const OTHERS = { processes: PROCESSES.example, 'process-steps': STEPS.example };
 
 const check = (d, rows, more = {}) => checkRows(d, rows, { on: ON, files: false, settings: { runbookAbove: 4 }, others: OTHERS, ...more });

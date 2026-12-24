@@ -4,14 +4,18 @@
  * registers-shipped.test.mjs); here only what these descriptions promise is tested.
  */
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
 
 import { checkRows } from '../../foundry-core/lib/registers.mjs';
 
 const ON = '2026-12-24';
-const load = (id) => JSON.parse(fs.readFileSync(new URL(`../registers/${id}.json`, import.meta.url), 'utf8'));
-const [CASES, OPTIONS, SCORES] = ['strategy-cases', 'strategy-options', 'strategy-scores'].map(load);
+const load = (file) => JSON.parse(fs.readFileSync(new URL(`../registers/${file}`, import.meta.url), 'utf8'));
+const [CASES, OPTIONS, SCORES] = ['strategy-cases.json', 'strategy-options.json', 'strategy-scores.json'].map(load);
 const OTHERS = { 'strategy-cases': CASES.example, 'strategy-options': OPTIONS.example, 'strategy-scores': SCORES.example };
 const agents = new Set(fs.readdirSync(new URL('../agents/', import.meta.url)).map((f) => f.replace(/\.md$/, '')));
 
@@ -128,4 +132,23 @@ test('each option is scored once per criterion, with something behind the score'
   assert.deepEqual(rulesOf(check(SCORES, SCORES.example.filter((r) => r.option !== 'first-market-same'))), ['option-not-scored']);
   assert.deepEqual(rulesOf(check(SCORES, SCORES.example.map((r) => (r.id === 'same-hours' ? without(r, 'claim') : r)))), ['missing-field']);
   assert.ok(rulesOf(check(SCORES, [...SCORES.example, { ...SCORES.example[0], id: 'again' }])).includes('scored-twice'));
+});
+
+test('by command, in a project: 2 with no limit chosen, 1 with too few options, 0 when the rows hold', (t) => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'strategy-case-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const plugins = fileURLToPath(new URL('../../', import.meta.url));
+  const dir = path.join(root, '.foundry', 'registers');
+  fs.mkdirSync(dir, { recursive: true });
+  for (const d of [CASES, OPTIONS]) fs.writeFileSync(path.join(dir, `${d.id}.json`), JSON.stringify({ register: d.id, rows: d.example }));
+  const run = (limit) => {
+    fs.writeFileSync(path.join(root, '.foundry', 'config.json'), JSON.stringify(limit ? { business: { strategyMinOptions: limit } } : {}));
+    const bin = path.join(plugins, 'foundry-core', 'bin', 'foundry.mjs');
+    return spawnSync(process.execPath, [bin, 'register', 'check', 'strategy-options', '--on', ON, '--plugins-dir', plugins], { cwd: root, encoding: 'utf8' });
+  };
+  assert.equal(run(null).status, 2);
+  const short = run(4);
+  assert.equal(short.status, 1, short.stderr);
+  assert.match(short.stdout, /too-few-options/);
+  assert.equal(run(3).status, 0);
 });

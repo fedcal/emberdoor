@@ -3,7 +3,7 @@
   "id": "strategy-cases",
   "title": "Strategy cases",
   "purpose": "Which choices are open, who decides each one, by when, and how will we know it worked?",
-  "boundary": "A clean check says each case has a named person, options on file and a review date. It does not say the choice is right.",
+  "boundary": "A clean check says each case has a named person and a day to decide by, and each decided one a reason and a day to look at the result. It does not say the choice is right.",
   "requirements": ["REQ-CONS-STRAT-021", "REQ-CONS-STRAT-010"],
   "fields": {
     "question": { "type": "text", "about": "The choice, as one question that can be answered with one of the options.", "required": true },

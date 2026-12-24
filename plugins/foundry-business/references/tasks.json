@@ -1,6 +1,6 @@
 {
   "plugin": "foundry-business",
-  "updated": "2026-11-30",
+  "updated": "2026-12-24",
   "coverageRule": "A task is covered when a check or a skill exists for it and a listed test exercises it on a fixture (ROADMAP 2.2, strict reading: a hook alone does not cover a task). Uncovered tasks stay listed with a reason.",
   "tasks": [
     {
@@ -110,6 +110,58 @@
           "type": "skill",
           "path": "skills/grade-evidence/SKILL.md"
         }
+      ]
+    },
+    {
+      "id": "frame-strategic-choice",
+      "title": "Lay out a strategic choice as options with criteria fixed before the scores, and record who chose what and why",
+      "driver": "H",
+      "source": "docs/research/consulting/strategy-management.md, REQ-CONS-STRAT-021",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "registers/strategy-cases.json"
+        },
+        {
+          "type": "check",
+          "path": "registers/strategy-options.json"
+        },
+        {
+          "type": "check",
+          "path": "registers/strategy-scores.json"
+        },
+        {
+          "type": "skill",
+          "path": "skills/frame-strategy/SKILL.md"
+        }
+      ],
+      "tests": [
+        "test/strategy-registers.test.mjs"
+      ]
+    },
+    {
+      "id": "map-recurring-process",
+      "title": "Map a recurring process with its hand-offs, waits and waste, and say whether it needs a runbook",
+      "driver": "H",
+      "source": "docs/research/consulting/strategy-management.md, REQ-CONS-STRAT-033",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "registers/processes.json"
+        },
+        {
+          "type": "check",
+          "path": "registers/process-steps.json"
+        },
+        {
+          "type": "skill",
+          "path": "skills/map-process/SKILL.md"
+        }
+      ],
+      "tests": [
+        "test/process-registers.test.mjs"
       ]
     }
   ]
