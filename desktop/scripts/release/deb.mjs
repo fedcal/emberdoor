@@ -13,17 +13,18 @@ import { chmod, cp, mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promi
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { APP as IDENTITY } from '../../src/core/identity.mjs';
 import { outputDirectory } from '../package.mjs';
 
 const APP = fileURLToPath(new URL('../../', import.meta.url));
-export const INSTALL_DIRECTORY = '/opt/foundry-desktop';
+export const INSTALL_DIRECTORY = `/opt/${IDENTITY.slug}`;
 /** What Electron's Linux binary links to, by Debian's names. Checked by installing it in the workflow. */
 const DEPENDS = 'libgtk-3-0, libnss3, libasound2, libgbm1, libxss1, libxtst6, libatk-bridge2.0-0, xdg-utils';
 
 /** Debian puts a beta before its release with `~`, as the app does. */
 export const debVersion = (version) => version.replace('-', '~');
 
-export const control = (version, installedKib, maintainer) => `Package: foundry-desktop
+export const control = (version, installedKib, maintainer) => `Package: ${IDENTITY.slug}
 Version: ${debVersion(version)}
 Architecture: amd64
 Maintainer: ${maintainer}
@@ -38,8 +39,8 @@ Description: Configure a Foundry project and see its delivery cycle
 
 export const DESKTOP_ENTRY = `[Desktop Entry]
 Type=Application
-Name=Foundry Desktop
-Exec="${INSTALL_DIRECTORY}/Foundry Desktop"
+Name=${IDENTITY.name}
+Exec="${INSTALL_DIRECTORY}/${IDENTITY.name}"
 Terminal=false
 Categories=Development;
 `;
@@ -63,12 +64,12 @@ async function build() {
     await mkdir(path.join(root, 'DEBIAN'), { recursive: true });
     await mkdir(path.join(root, 'usr/share/applications'), { recursive: true });
     await mkdir(path.join(root, 'usr/bin'), { recursive: true });
-    await symlink(`${INSTALL_DIRECTORY}/Foundry Desktop`, path.join(root, 'usr/bin/foundry-desktop'));
-    await writeFile(path.join(root, 'usr/share/applications/foundry-desktop.desktop'), DESKTOP_ENTRY);
+    await symlink(`${INSTALL_DIRECTORY}/${IDENTITY.name}`, path.join(root, 'usr/bin', IDENTITY.slug));
+    await writeFile(path.join(root, `usr/share/applications/${IDENTITY.slug}.desktop`), DESKTOP_ENTRY);
     const kib = execFileSync('du', ['-sk', path.join(root, 'opt')], { encoding: 'utf8' }).split('\t')[0];
     await writeFile(path.join(root, 'DEBIAN/control'), control(version, kib, maintainer));
     await writeFile(path.join(root, 'DEBIAN/postinst'), POSTINST, { mode: 0o755 });
-    const out = path.join(APP, 'out', `foundry-desktop_${version}_amd64.deb`);
+    const out = path.join(APP, 'out', `${IDENTITY.slug}_${version}_amd64.deb`);
     execFileSync('dpkg-deb', ['--build', '--root-owner-group', root, out], { stdio: 'inherit' });
     console.log(path.relative(APP, out));
   } finally { await rm(root, { recursive: true, force: true }); }

@@ -33,11 +33,14 @@ certificate, key or password.
 
 1. **Protect the environment.** Settings, Environments, New: `desktop-release`. Add yourself as
    required reviewer. Leave "Prevent self-review" off (with one maintainer nothing could ever be
-   approved). Under deployment branches and tags allow the tags `desktop-v*` and the branch `main`
-   (for `desktop-manifest.yml`). The `guard` job refuses to go on without a required reviewer, because a
-   workflow that names a missing environment creates an unprotected one.
-2. **Protect the tags.** A tag ruleset for `desktop-v*` that blocks updates and deletions.
-3. **Make two update keys**, on your own computer, not in CI, with the network off if you can:
+   approved). Clear "Allow administrators to bypass configured protection rules". Under deployment
+   branches and tags allow the tags `desktop-v*` and the branch `main`. A release refuses to go on
+   without a required reviewer; a dry run skips the job that needs the environment.
+2. **Tags.** The ruleset `release-tags` is active since 2026-12-24 and blocks updating and deleting
+   `v*`, `*--v*` and `desktop-v*`. Creating a tag stays open to anyone with write access: before
+   approving a run, check that its commit is on `main`.
+3. **Make two update keys**, on your own computer, in one sitting (the temporary folder can be
+   emptied by a restart, and new keys would not match the pins):
 
    ```bash
    cd "$(mktemp -d)"
@@ -45,13 +48,16 @@ certificate, key or password.
    for (const n of ["primary","backup"]) { const k=g("ed25519");
      w(n+".pem", k.privateKey.export({format:"pem",type:"pkcs8"}), {mode:0o600});
      console.log(n, k.publicKey.export({format:"der",type:"spki"}).toString("base64")) }'
+   gh secret set DESKTOP_UPDATE_SIGNING_KEY --env desktop-release --repo fedcal/foundry < primary.pem
+   cp backup.pem /Volumes/<encrypted disk>/backup.pem
+   # before deleting: this must print the same text as the "backup" line above
+   node -e 'const c=require("node:crypto"),f=require("node:fs");console.log(c.createPublicKey(f.readFileSync(process.argv[1])).export({format:"der",type:"spki"}).toString("base64"))' /Volumes/<encrypted disk>/backup.pem
    ```
 
-   Put **both** public lines in `keys` of `desktop/src/data/update.json` (pull request). Put
-   `primary.pem` in the environment secret `DESKTOP_UPDATE_SIGNING_KEY`. Move `backup.pem` to an
-   encrypted removable disk and delete both files from the computer. The backup key is never put online.
-   With no key pinned a release still goes out, without an update manifest: its notes say that this
-   version does not tell about newer ones, and the copies already installed never will.
+   Put both public keys, the base64 part only, in `keys` of `desktop/src/data/update.json` (pull
+   request). Then `rm primary.pem backup.pem`. Never use the clipboard for a private key. With no key
+   pinned a release still goes out, without an update manifest: its notes say that this version does
+   not tell about newer ones, and the copies already installed never will.
 4. **Secrets of the environment** `desktop-release` (names only; never write a value anywhere else):
    `DESKTOP_UPDATE_SIGNING_KEY`, and for macOS `MACOS_CERTIFICATE_P12_BASE64`,
    `MACOS_CERTIFICATE_PASSWORD`, `APPLE_API_KEY_P8_BASE64`, `APPLE_API_KEY_ID`, `APPLE_API_ISSUER_ID`.
@@ -74,6 +80,17 @@ certificate, key or password.
 - The Store number cannot start with 0 and has no pre-releases: `msix.mjs` turns `X.Y.Z-beta.N` into
   `(X+1).Y.(Z*100+N).0` and `X.Y.Z` into `(X+1).Y.(Z*100+99).0`.
 - The Store package needs three logos in `desktop/store-assets/`, which do not exist yet.
+
+## Name, platforms, dry run
+
+- The app's name is in `desktop/src/core/identity.mjs` (and repeated in `desktop/package.json`, held
+  together by a test). The id `dev.federicocalo.foundry` names the bundle and the data folder and never
+  changes after the first release. A new name also means updating the site page and release notes text.
+- The first preview is Linux only. macOS comes later, after the Apple enrolment; before the first signed
+  macOS build, the open points of the macOS signing review are closed.
+- A dry run (Actions, "Desktop app release", "Run workflow") makes the tag checks on a local tag it never
+  pushes, and, once the environment has a reviewer, goes through the draft job up to the point where a
+  release would be drafted. It signs only with a throwaway key and publishes nothing.
 
 ## Preconditions of each release
 
@@ -105,7 +122,8 @@ certificate, key or password.
    ```bash
    gh release download desktop-vX.Y.Z --repo fedcal/foundry --dir check && cd check
    shasum -a 256 -c SHA256SUMS                  # Linux: sha256sum -c SHA256SUMS
-   gh attestation verify <package> --repo fedcal/foundry
+   gh attestation verify <package> --repo fedcal/foundry \
+     --signer-workflow fedcal/foundry/.github/workflows/desktop-release.yml
    ```
 
    Install and start each package. macOS: it opens with no warning beyond "downloaded from the
@@ -203,4 +221,5 @@ the channel and the new share, approve, download the artefact `manifest-<channel
 ## Changelog
 
 - 2026-12-24 - Written with the workflow and the updater. Nothing executed against GitHub or a vendor.
+- 2026-12-24 - Dry run through the tag checks and the draft job; tag ruleset active; Linux only preview.
 - 2026-12-24 - Added the signing facts, the keyless release and the version of the Store package.

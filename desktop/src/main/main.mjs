@@ -1,5 +1,5 @@
 import { app, autoUpdater, BrowserWindow, dialog, ipcMain, Menu, nativeTheme, protocol, session, shell } from 'electron';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
@@ -12,6 +12,7 @@ import * as files from '../computer/files.mjs';
 import { guidesFor, readGuides, systemOf } from '../core/guides.mjs';
 import { createJsonStore } from '../computer/json-store.mjs';
 import { run } from '../computer/run.mjs';
+import { dataDirectory } from '../computer/update/system.mjs';
 import { createWorkbench } from '../computer/workbench.mjs';
 import { translator } from '../locales/index.mjs';
 import { createLog } from '../services/log.mjs';
@@ -35,7 +36,9 @@ const developerTools = !app.isPackaged;
 function chooseDataDirectory() {
   const test = app.isPackaged ? undefined : process.env.FOUNDRY_DESKTOP_DATA;
   const directory = checking ? mkdtempSync(path.join(os.tmpdir(), 'foundry-desktop-check-')) : test;
-  if (directory) app.setPath('userData', directory);
+  const chosen = directory ?? dataDirectory(app.getPath('appData'));
+  mkdirSync(chosen, { recursive: true });
+  app.setPath('userData', chosen);
   // The system empties its temporary folder later where a file is still in use.
   if (checking) process.on('exit', () => { try { rmSync(directory, { recursive: true, force: true }); } catch { /* as above */ } });
 }

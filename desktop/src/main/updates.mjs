@@ -10,6 +10,7 @@ import { createBucket, organisationFile, organisationForbids, replaceable } from
 import { allowHosts, createTransport } from '../computer/update/transport.mjs';
 import { createVerify } from '../computer/update/verify.mjs';
 import { readJson, writeJson } from '../computer/files.mjs';
+import { APP } from '../core/identity.mjs';
 import { offReason } from '../core/update/off.mjs';
 import { createUpdater } from '../core/update/updater.mjs';
 
@@ -45,18 +46,20 @@ export const installMode = (build, mac) => (build?.install !== 'auto' ? 'notice'
 function lockedFetch(session, allow) {
   const own = session.fromPartition('foundry-updates', { cache: false });
   own.setPermissionRequestHandler((_contents, _permission, callback) => callback(false));
-  own.setUserAgent('FoundryDesktop');
+  own.setUserAgent(APP.name.replaceAll(' ', ''));
+  // Chromium adds the computer's language to every request: it says something about the person.
+  own.webRequest.onBeforeSendHeaders(({ requestHeaders }, callback) => callback({ requestHeaders: Object.fromEntries(Object.entries(requestHeaders).filter(([name]) => name.toLowerCase() !== 'accept-language')) }));
   own.webRequest.onBeforeRequest(({ url }, callback) => callback({ cancel: !allow(url) }));
   return (url, init) => own.fetch(url, init);
 }
 
-async function assembleUpdater({ app, session, autoUpdater, source, busy }) {
+async function assembleUpdater({ app, session, autoUpdater, source, busy, organisationPath }) {
   const config = await readJson(path.join(source, 'data', 'update.json'));
   const build = await readJson(path.join(source, 'data', 'build.json'));
   const data = app.getPath('userData');
   const allow = allowHosts(config.hosts);
   const transport = createTransport({ fetch: lockedFetch(session, allow), feedBase: config.feedBase, downloadBase: config.downloadBase, allow });
-  const organisation = await organisationForbids(organisationFile(process.platform, process.env));
+  const organisation = await organisationForbids(organisationPath ?? organisationFile(process.platform, process.env));
   const off = offReason({ organisation, packaged: app.isPackaged, store: build?.distribution === 'store' || Boolean(process.windowsStore || process.mas), release: build?.release === true, keys: config.keys });
   const settings = path.join(data, 'updates.json');
   const mac = process.platform === 'darwin';
@@ -78,8 +81,8 @@ async function assembleUpdater({ app, session, autoUpdater, source, busy }) {
 }
 
 /** `ipc` is handed to the other commands through `countRunning`; `isTrusted` is the same test they use. */
-export async function startUpdates({ app, ipc, session, shell, autoUpdater, source, checking, busy, isTrusted }) {
-  const { updater, config, off } = await assembleUpdater({ app, session, autoUpdater, source, busy });
+export async function startUpdates({ app, ipc, session, shell, autoUpdater, source, checking, busy, isTrusted, organisationPath }) {
+  const { updater, config, off } = await assembleUpdater({ app, session, autoUpdater, source, busy, organisationPath });
   const commands = updateCommands(updater, { openPage: () => shell.openExternal(config.page), showFile: (file) => shell.showItemInFolder(file) });
   for (const [name, command] of Object.entries(commands)) {
     ipc.handle(name, async (event, input) => {

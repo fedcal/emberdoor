@@ -46,7 +46,7 @@ test('no value from outside is pasted into a command: it arrives in the environm
 test('the release is a draft, is never the latest one, and needs the approval to exist first', () => {
   assert.match(release, /flags=\(--draft --verify-tag --latest=false\)/);
   assert.doesNotMatch(release, /--draft=false|make_latest|gh release edit/);
-  assert.match(jobs(release).guard, /required_reviewers/);
+  assert.match(jobs(release).guard, /guard\.mjs/);
   assert.match(release, /tags: \['desktop-v\*'\]/);
 });
 
@@ -54,12 +54,10 @@ test('the plugins release workflow does not start on a tag of the app', () => {
   assert.match(read('release.yml'), /tags: \['v\*\.\*\.\*'\]/);
 });
 
-test('the workflow keeps the names that the manifest offers', () => {
-  for (const [, nameOf] of PACKAGES) {
-    const [before, after] = nameOf('#').split('#');
-    const written = before.startsWith('foundry-desktop_') ? release.includes('out/*.deb') : release.includes(`${before}$VERSION${after}`);
-    assert.ok(written, nameOf('#'));
-  }
+test('the workflow takes the app’s name from one place, and keeps the names that the manifest offers', () => {
+  assert.doesNotMatch(release.replace(/^\s*#.*$/gm, ''), /Foundry Desktop|Foundry-Desktop|foundry-desktop/);
+  assert.ok(release.includes('out/$APP_FILE-$VERSION-mac-arm64.zip') && release.includes('out/*.deb'));
+  assert.equal(PACKAGES.length, 2);
 });
 
 test('a dry run needs no real data files, and a release refuses the examples', () => {
@@ -67,9 +65,12 @@ test('a dry run needs no real data files, and a release refuses the examples', (
   assert.match(build, /if \[ "\$RELEASE" = true \]; then\n +npm run package -- --distribute\n +else\n +npm run package\n/);
 });
 
-test('with no update key pinned the release goes out without a manifest, and says so', () => {
-  const draft = jobs(release).draft;
-  assert.match(draft, /require\('\.\/src\/data\/update\.json'\)\.keys\.length/);
-  assert.match(draft, /if \[ "\$keys" -gt 0 \]; then\n +node scripts\/release\/manifest\.mjs new[^\n]*\n +node scripts\/release\/sign\.mjs/);
-  assert.match(draft, /does not tell you about newer versions/);
+test('a dry run goes through the guard and the draft job, and neither signs nor publishes there', () => {
+  const { guard, draft } = jobs(release);
+  assert.match(guard, /node desktop\/scripts\/release\/guard\.mjs > said\.txt\n/);
+  assert.match(draft, /needs\.guard\.outputs\.approval == 'true'/);
+  assert.doesNotMatch(draft.split('\n    if:')[1].split('\n')[0], /release == 'true' &&/);
+  assert.match(draft, /if: needs\.guard\.outputs\.release == 'true' && steps\.assemble/);
+  assert.match(draft, /if \[ "\$RELEASE" != true \]; then\n.*\n +ls desktop\/release\n +exit 0\n/);
+  assert.equal(draft.match(/secrets\./g).length, 1);
 });

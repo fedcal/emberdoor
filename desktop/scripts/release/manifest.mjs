@@ -12,14 +12,15 @@ import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { hashFile } from '../../src/computer/update/downloads.mjs';
+import { APP } from '../../src/core/identity.mjs';
 import { LAST_TOO_OLD } from '../../src/core/foundry-version.mjs';
 import { readManifest } from '../../src/core/update/manifest.mjs';
 import { Broken, readNotes } from './version.mjs';
 
 /** The only names a release may offer to the updater, by system. */
 export const PACKAGES = Object.freeze([
-  ['darwin-arm64', (v) => `Foundry-Desktop-${v}-mac-arm64.zip`],
-  ['linux-x64', (v) => `foundry-desktop_${v}_amd64.deb`],
+  ['darwin-arm64', (v) => `${APP.file}-${v}-mac-arm64.zip`],
+  ['linux-x64', (v) => `${APP.slug}_${v}_amd64.deb`],
 ]);
 
 export async function newManifest({ version, folder, rollout = 100, now = new Date(), notes = readNotes(version) }) {

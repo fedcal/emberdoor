@@ -1,7 +1,7 @@
 /** The texts of the updates panel, apart from the others. Release notes come with the release, in both languages. */
 const en = {
   title: 'Updates',
-  'what-is-sent': 'When it looks for a new version, this app asks fedcal.github.io and, to download, github.com. GitHub sees your internet address, the time, that this is Foundry Desktop, and which file is asked for. The app sends no identifier, no data about you or your projects, and no statistics.',
+  'what-is-sent': 'When it looks for a new version, this app asks fedcal.github.io and, to download, github.com. GitHub sees your internet address, the time, that this is {name}, and which file is asked for. The app sends no identifier, no data about you or your projects, and no statistics.',
   installed: 'Installed version: {version}',
   automatic: 'Look for updates by itself',
   'automatic.yes': 'Yes, at start and every four hours',
@@ -34,6 +34,7 @@ const en = {
   'failed.bad-signature': 'The update information does not carry a valid signature, so it was ignored. Nothing was installed.',
   'failed.bad-manifest': 'The update information could not be understood. Nothing was installed.',
   'failed.stale': 'The server sent older update information than before. It was ignored.',
+  'failed.clock': 'The update information is dated in the future, and was ignored. Check the date of this computer.',
   'failed.address': 'The download pointed to a place this app does not trust. Nothing was installed.',
   'failed.damaged': 'The downloaded file did not match and was removed. Nothing was installed.',
   'failed.interrupted': 'The download was interrupted. It will be tried again.',
@@ -47,7 +48,7 @@ const en = {
 
 const it = {
   title: 'Aggiornamenti',
-  'what-is-sent': 'Quando cerca una nuova versione, l’app chiede a fedcal.github.io e, per scaricare, a github.com. GitHub vede il tuo indirizzo internet, l’ora, che si tratta di Foundry Desktop e quale file viene chiesto. L’app non invia identificativi, dati su di te o sui tuoi progetti, né statistiche.',
+  'what-is-sent': 'Quando cerca una nuova versione, l’app chiede a fedcal.github.io e, per scaricare, a github.com. GitHub vede il tuo indirizzo internet, l’ora, che si tratta di {name} e quale file viene chiesto. L’app non invia identificativi, dati su di te o sui tuoi progetti, né statistiche.',
   installed: 'Versione installata: {version}',
   automatic: 'Cerca gli aggiornamenti da sola',
   'automatic.yes': 'Sì, all’avvio e ogni quattro ore',
@@ -80,6 +81,7 @@ const it = {
   'failed.bad-signature': 'Le informazioni sull’aggiornamento non hanno una firma valida e sono state ignorate. Non è stato installato nulla.',
   'failed.bad-manifest': 'Le informazioni sull’aggiornamento non sono comprensibili. Non è stato installato nulla.',
   'failed.stale': 'Il server ha inviato informazioni più vecchie di quelle già viste. Sono state ignorate.',
+  'failed.clock': 'Le informazioni sull’aggiornamento hanno una data futura e sono state ignorate. Controlla la data di questo computer.',
   'failed.address': 'Il download puntava a un luogo di cui l’app non si fida. Non è stato installato nulla.',
   'failed.damaged': 'Il file scaricato non corrispondeva ed è stato rimosso. Non è stato installato nulla.',
   'failed.interrupted': 'Il download si è interrotto. Verrà ripetuto.',

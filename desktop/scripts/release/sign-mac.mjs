@@ -16,6 +16,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { APP as IDENTITY } from '../../src/core/identity.mjs';
 import { isVersion } from '../../src/core/update/version.mjs';
 import { Broken } from './version.mjs';
 
@@ -81,7 +82,7 @@ export async function signMac({ version, env = process.env, run = defaultRun, si
   const secrets = readSecrets(env);
   const command = quietly(run);
   const out = path.join(APP, 'out');
-  const app = path.join(out, 'Foundry Desktop-darwin-arm64', 'Foundry Desktop.app');
+  const app = path.join(out, `${IDENTITY.name}-darwin-arm64`, `${IDENTITY.name}.app`);
   const folder = await mkdtemp(path.join(os.tmpdir(), 'foundry-signing-'));
   let keychain;
   try {
@@ -91,7 +92,7 @@ export async function signMac({ version, env = process.env, run = defaultRun, si
     await notarise(command, { folder, app, secrets });
     command('xcrun', ['stapler', 'staple', app]);
     command('spctl', ['--assess', '--type', 'execute', app]);
-    command('ditto', ['-c', '-k', '--keepParent', app, path.join(out, `Foundry-Desktop-${version}-mac-arm64.zip`)]);
+    command('ditto', ['-c', '-k', '--keepParent', app, path.join(out, `${IDENTITY.file}-${version}-mac-arm64.zip`)]);
   } finally {
     if (keychain) command('security', ['delete-keychain', keychain]);
     await rm(folder, { recursive: true, force: true });

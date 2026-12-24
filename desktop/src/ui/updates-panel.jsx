@@ -3,6 +3,7 @@
  * bridge as every screen; the release notes are shown as plain text.
  */
 import { useEffect, useState } from 'react';
+import { APP } from '../core/identity.mjs';
 import { updateWords } from '../locales/updates.mjs';
 import { Button, Choice, Row, Section, Words } from './kit.jsx';
 import { useInterface } from './platform.mjs';
@@ -51,7 +52,7 @@ export function UpdatesPanel() {
   return (
     <Section id="updates" title={t('title')}>
       <Words>{t('installed', { version: updates.current })}</Words>
-      <Words quiet>{t('what-is-sent')}</Words>
+      <Words quiet>{t('what-is-sent', { name: APP.name })}</Words>
       <Found t={t} updates={updates} language={language} />
       {refused && <Words tone="danger">{t(`refused.${refused}`)}</Words>}
       {phase !== 'off' && (

@@ -18,11 +18,11 @@ gratuita e non richiede un proprio account. Non serve per usare i plugin di Foun
 
 | Sistema | Dove | Che cosa devi vedere |
 |---|---|---|
-| macOS (Apple silicon) | `Foundry-Desktop-<versione>-mac-arm64.zip` dalla [pagina dei rilasci](https://github.com/fedcal/foundry/releases?q=desktop-v) | macOS dice che è stata scaricata da internet e nomina lo sviluppatore |
+| macOS (Apple silicon) | più avanti: arriva quando l’app sarà firmata e notarizzata da Apple | per ora non c’è niente da scaricare |
 | Windows | Microsoft Store | la installa lo Store |
 | Linux (Debian, Ubuntu, 64 bit) | `foundry-desktop_<versione>_amd64.deb` dalla pagina dei rilasci | si installa con il gestore dei pacchetti |
 
-Su macOS apri lo zip e sposta **Foundry Desktop** nella cartella Applicazioni. Su Linux:
+Quando ci sarà la versione per macOS: apri lo zip e sposta **Foundry Desktop** nella cartella Applicazioni. Su Linux:
 
 ```bash
 sudo apt install ./foundry-desktop_<versione>_amd64.deb
@@ -40,7 +40,8 @@ costruito ciascun file. Nella cartella del download:
 
 ```bash
 shasum -a 256 -c SHA256SUMS --ignore-missing     # Linux: sha256sum -c SHA256SUMS --ignore-missing
-gh attestation verify <file> --repo fedcal/foundry
+gh attestation verify <file> --repo fedcal/foundry \
+  --signer-workflow fedcal/foundry/.github/workflows/desktop-release.yml
 ```
 
 Il primo dice che il file è quello del rilascio. Il secondo dice che è stato costruito dal flusso di lavoro
@@ -109,8 +110,8 @@ restano: non fanno parte dell'app. Controlla nei rilasci se una versione è indi
 
 | Sistema | L'app | Impostazioni, elenco di ciò che ha fatto, aggiornamenti scaricati |
 |---|---|---|
-| macOS | spostala da Applicazioni nel Cestino | `~/Library/Application Support/Foundry Desktop` |
+| macOS | spostala da Applicazioni nel Cestino | `~/Library/Application Support/dev.federicocalo.foundry` |
 | Windows | Impostazioni, App, App installate, Disinstalla | rimossi con il pacchetto dello Store |
-| Linux | `sudo apt remove foundry-desktop` | `~/.config/Foundry Desktop` |
+| Linux | `sudo apt remove foundry-desktop` | `~/.config/dev.federicocalo.foundry` |
 
 Rimuovere l'app non cambia niente nei tuoi progetti né in Claude Code.

@@ -14,6 +14,7 @@ function setup({ feeds = { stable: manifest() }, good = true, off = null, mode =
   let stored = prefs;
   const updater = createUpdater({
     current, target: 'darwin-arm64',
+    now: () => Date.parse('2027-01-02T12:00:00Z'),
     off: () => off,
     busy: () => busy,
     bucket: () => 0,
@@ -92,7 +93,7 @@ test('the beta channel reads both files and lives without a beta one', async () 
 });
 
 test('a manifest older than one already seen is refused', async () => {
-  const { updater } = setup({ prefs: { seen: { stable: '2027-03-01T00:00:00Z' } } });
+  const { updater } = setup({ prefs: { seen: { stable: '2027-01-03T00:00:00Z' } } });
   await updater.check();
   assert.deepEqual([updater.state().phase, updater.state().reason], ['failed', 'stale']);
 });
@@ -139,4 +140,18 @@ test('where the app cannot install by itself the verified file is only kept', as
   assert.equal((await updater.restart()).refused, 'not-ready');
   assert.equal(updater.file(), '/d/app-1.2.0.zip');
   assert.deepEqual(calls.applied, []);
+});
+
+test('a manifest dated in the future is refused, and never becomes the newest one seen', async () => {
+  const feeds = { stable: manifest({ released: '9999-01-01T00:00:00Z' }) };
+  const { updater, stored } = setup({ feeds });
+  await updater.check();
+  assert.deepEqual([updater.state().phase, updater.state().reason], ['failed', 'clock']);
+  assert.equal(stored()?.seen?.stable, undefined);
+});
+
+test('a date in the future already stored does not block the honest ones', async () => {
+  const { updater } = setup({ prefs: { seen: { stable: '9999-01-01T00:00:00Z' } } });
+  await updater.check();
+  assert.equal(updater.state().phase, 'ready');
 });

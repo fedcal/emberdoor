@@ -13,6 +13,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readGuides } from '../src/core/guides.mjs';
+import { APP as APP_IDENTITY } from '../src/core/identity.mjs';
 
 const APP = fileURLToPath(new URL('../', import.meta.url));
 const manifest = JSON.parse(readFileSync(path.join(APP, 'package.json'), 'utf8'));
@@ -83,7 +84,7 @@ async function build() {
   const [directory] = await packager({
     dir: APP, out: path.join(APP, 'out'), overwrite: true, asar: true, prune: true, quiet: true,
     platform: process.platform, arch: process.arch, name: manifest.productName, executableName: manifest.productName,
-    appBundleId: 'io.github.fedcal.foundry-desktop', electronVersion: manifest.devDependencies.electron,
+    appBundleId: APP_IDENTITY.id, electronVersion: manifest.devDependencies.electron,
     ignore: (file) => !isShipped(file),
   });
   if (process.platform === 'darwin') askForLess(directory);

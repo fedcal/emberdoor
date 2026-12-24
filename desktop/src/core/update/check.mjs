@@ -3,8 +3,14 @@ import { CHANNELS, readManifest } from './manifest.mjs';
 import { offerFrom } from './policy.mjs';
 import { UpdateProblem } from './problem.mjs';
 
-/** Signature first, then the content; an older file than one already seen is not believed. */
-async function readFeed({ feed, verify }, prefs, channel) {
+/** How far ahead of this computer's clock a manifest may be dated. */
+const AHEAD_MS = 48 * 60 * 60 * 1000;
+
+/**
+ * Signature first, then the content; an older file than one already seen is not believed. One dated in
+ * the future is refused too, or it would make every honest one after it look old, for good.
+ */
+async function readFeed({ feed, verify, now = Date.now }, prefs, channel) {
   let answer;
   try { answer = await feed(channel); } catch (error) {
     if (error.reason === 'unavailable') return null;
@@ -13,7 +19,10 @@ async function readFeed({ feed, verify }, prefs, channel) {
   if (!verify(answer.text, answer.signature)) throw new UpdateProblem('bad-signature');
   const manifest = readManifest(answer.text, channel);
   const { seen } = prefs.get();
-  if (Date.parse(manifest.released) < Date.parse(seen[channel] ?? 0)) throw new UpdateProblem('stale');
+  const latest = now() + AHEAD_MS;
+  if (Date.parse(manifest.released) > latest) throw new UpdateProblem('clock');
+  const newest = Date.parse(seen[channel] ?? 0);
+  if (Date.parse(manifest.released) < newest && newest <= latest) throw new UpdateProblem('stale');
   await prefs.keep({ seen: { ...seen, [channel]: manifest.released } });
   return manifest;
 }

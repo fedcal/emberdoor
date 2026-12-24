@@ -31,7 +31,7 @@ const [RELEASE, STRANGER] = [keyPair(), keyPair()];
 
 function release(over = {}) {
   return JSON.stringify({
-    schema: 1, channel: 'stable', version: NEXT, released: '2027-01-02T00:00:00Z', rollout: 100, withdrawn: [],
+    schema: 1, channel: 'stable', version: NEXT, released: new Date().toISOString(), rollout: 100, withdrawn: [],
     plugins: { after: '0.3.4' }, notes: { en: 'A rehearsal.', it: 'Una prova.' },
     files: { [TARGET]: { name: NAME, size: PACKAGE.length, sha256: createHash('sha256').update(PACKAGE).digest('hex') } }, ...over,
   });

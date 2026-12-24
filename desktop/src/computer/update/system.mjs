@@ -3,13 +3,17 @@ import { createHash, randomUUID } from 'node:crypto';
 import { constants } from 'node:fs';
 import { access, readFile } from 'node:fs/promises';
 import path from 'node:path';
+import { APP } from '../../core/identity.mjs';
 import { readJson, writeJson } from '../files.mjs';
+
+/** Where the person's data lives. It follows the app's id, not its name, which may change. */
+export const dataDirectory = (appData) => path.join(appData, APP.id);
 
 /** The file an administrator writes to switch updates off for everybody on a computer. */
 export function organisationFile(platform, env) {
-  if (platform === 'darwin') return '/Library/Application Support/Foundry Desktop/policy.json';
-  if (platform === 'win32') return path.win32.join(env.ProgramData ?? env.PROGRAMDATA ?? 'C:\\ProgramData', 'Foundry Desktop', 'policy.json');
-  return '/etc/foundry-desktop/policy.json';
+  if (platform === 'darwin') return `/Library/Application Support/${APP.name}/policy.json`;
+  if (platform === 'win32') return path.win32.join(env.ProgramData ?? env.PROGRAMDATA ?? 'C:\\ProgramData', APP.name, 'policy.json');
+  return `/etc/${APP.slug}/policy.json`;
 }
 
 /** It can only switch updates off. A file that is there and cannot be understood switches them off too. */

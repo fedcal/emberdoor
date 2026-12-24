@@ -12,6 +12,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { cp, mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { APP as IDENTITY_OF_APP } from '../../src/core/identity.mjs';
 import { isVersion } from '../../src/core/update/version.mjs';
 import { Broken } from './version.mjs';
 
@@ -49,7 +50,7 @@ export function appxManifest({ version, env }) {
   IgnorableNamespaces="uap rescap">
   <Identity Name="${name}" Publisher="${publisher}" Version="${storeVersion(version)}" ProcessorArchitecture="x64" />
   <Properties>
-    <DisplayName>Foundry Desktop</DisplayName>
+    <DisplayName>${IDENTITY_OF_APP.name}</DisplayName>
     <PublisherDisplayName>${shown}</PublisherDisplayName>
     <Logo>Assets\\StoreLogo.png</Logo>
   </Properties>
@@ -61,8 +62,8 @@ export function appxManifest({ version, env }) {
     <Resource Language="it-it" />
   </Resources>
   <Applications>
-    <Application Id="Foundry" Executable="Foundry Desktop.exe" EntryPoint="Windows.FullTrustApplication">
-      <uap:VisualElements DisplayName="Foundry Desktop" Description="Configure a Foundry project and approve its delivery cycle"
+    <Application Id="Foundry" Executable="${IDENTITY_OF_APP.name}.exe" EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements DisplayName="${IDENTITY_OF_APP.name}" Description="Configure a Foundry project and approve its delivery cycle"
         BackgroundColor="transparent" Square150x150Logo="Assets\\Square150x150Logo.png" Square44x44Logo="Assets\\Square44x44Logo.png" />
     </Application>
   </Applications>
@@ -98,8 +99,8 @@ async function main() {
   try {
     const { version } = JSON.parse(readFileSync(path.join(APP, 'package.json'), 'utf8'));
     const out = path.join(APP, 'out', 'msix');
-    await layOut({ version, env: process.env, app: path.join(APP, 'out', 'Foundry Desktop-win32-x64'), assets: path.join(APP, 'store-assets'), out });
-    execFileSync(makeAppx(), ['pack', '/o', '/d', out, '/p', path.join(APP, 'out', `Foundry-Desktop-${version}.msix`)], { stdio: 'inherit' });
+    await layOut({ version, env: process.env, app: path.join(APP, 'out', `${IDENTITY_OF_APP.name}-win32-x64`), assets: path.join(APP, 'store-assets'), out });
+    execFileSync(makeAppx(), ['pack', '/o', '/d', out, '/p', path.join(APP, 'out', `${IDENTITY_OF_APP.file}-${version}.msix`)], { stdio: 'inherit' });
     return 0;
   } catch (error) {
     console.error(error.message);

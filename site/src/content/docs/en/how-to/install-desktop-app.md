@@ -18,11 +18,11 @@ needs no account of its own. You do not need it to use Foundry's plugins.
 
 | System | Where | What you should see |
 |---|---|---|
-| macOS (Apple silicon) | `Foundry-Desktop-<version>-mac-arm64.zip` from the [release page](https://github.com/fedcal/foundry/releases?q=desktop-v) | macOS says it was downloaded from the internet and names the developer |
+| macOS (Apple silicon) | later: it comes when the app is signed and notarised by Apple | nothing to download yet |
 | Windows | the Microsoft Store | the Store installs it |
 | Linux (Debian, Ubuntu, 64-bit) | `foundry-desktop_<version>_amd64.deb` from the release page | installed with your package manager |
 
-Open the zip on macOS and move **Foundry Desktop** to the Applications folder. On Linux:
+When there is a macOS version: open the zip and move **Foundry Desktop** to the Applications folder. On Linux:
 
 ```bash
 sudo apt install ./foundry-desktop_<version>_amd64.deb
@@ -40,7 +40,8 @@ In the folder where you downloaded:
 
 ```bash
 shasum -a 256 -c SHA256SUMS --ignore-missing     # Linux: sha256sum -c SHA256SUMS --ignore-missing
-gh attestation verify <file> --repo fedcal/foundry
+gh attestation verify <file> --repo fedcal/foundry \
+  --signer-workflow fedcal/foundry/.github/workflows/desktop-release.yml
 ```
 
 The first says that the file is the one in the release. The second says that it was built by this
@@ -108,8 +109,8 @@ are kept: they are not part of the app. Check the releases for a note saying tha
 
 | System | The app | Its settings, its list of what it did, downloaded updates |
 |---|---|---|
-| macOS | move it from Applications to the Bin | `~/Library/Application Support/Foundry Desktop` |
+| macOS | move it from Applications to the Bin | `~/Library/Application Support/dev.federicocalo.foundry` |
 | Windows | Settings, Apps, Installed apps, Uninstall | removed with the Store package |
-| Linux | `sudo apt remove foundry-desktop` | `~/.config/Foundry Desktop` |
+| Linux | `sudo apt remove foundry-desktop` | `~/.config/dev.federicocalo.foundry` |
 
 Removing the app changes nothing in your projects and nothing in Claude Code.

@@ -30,7 +30,10 @@ async function small(body, address) {
 }
 
 export function createTransport({ fetch, feedBase, downloadBase, allow, patienceMs = PATIENCE_MS }) {
-  /** A response of an allowed address, followed or not; `signal` ends a connection that goes silent. */
+  /**
+   * A response from an allowed address; `signal` ends a connection that goes silent. Electron leaves
+   * `response.url` empty after a redirect: there the session's own filter is what stops another host.
+   */
   async function get(address, signal) {
     if (!allow(address)) throw new UpdateProblem('address');
     let response;

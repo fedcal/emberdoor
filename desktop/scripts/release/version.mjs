@@ -8,6 +8,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { APP as IDENTITY } from '../../src/core/identity.mjs';
 import { compareVersions, isVersion } from '../../src/core/update/version.mjs';
 
 export const PREFIX = 'desktop-v';
@@ -20,7 +21,7 @@ export const notesFile = (version, language, app = APP) => path.join(app, 'relea
 export function readNotes(version, app = APP) {
   return Object.fromEntries(['en', 'it'].map((language) => {
     let text = '';
-    try { text = readFileSync(notesFile(version, language, app), 'utf8').trim(); } catch { /* reported below */ }
+    try { text = readFileSync(notesFile(version, language, app), 'utf8').trim().replaceAll('{name}', IDENTITY.name); } catch { /* reported below */ }
     if (!text) throw new Broken(`release-notes/${version}.${language}.md is missing or empty`);
     return [language, text];
   }));
