@@ -3,7 +3,7 @@
   "releaseDate": "2026-12-24",
   "preRelease": true,
   "roadmap": {
-    "ticked": 95,
+    "ticked": 100,
     "total": 1106,
     "revised": "2026-12-24"
   },
@@ -61,7 +61,7 @@
       "status": "stable",
       "defaultEnabled": false,
       "agents": 19,
-      "skills": 19
+      "skills": 22
     },
     {
       "id": "emberdoor-economics",
@@ -79,7 +79,7 @@
       "status": "stable",
       "defaultEnabled": false,
       "agents": 6,
-      "skills": 6
+      "skills": 7
     },
     {
       "id": "emberdoor-legal",
