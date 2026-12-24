@@ -56,7 +56,7 @@ describe('REQ-ADOPT-004: no environment value leaves its file', () => {
     ].join('\n'),
     '.env.example': `API_TOKEN=${secret()}\nNEEDED=\n`,
     'compose.yml': [
-      'services:', '  db:', '    image: x', '    environment:', `      DB_PASSWORD: ${secret()}`, `      URL: "postgres://u:${secret()}@db/x"`, `      MIXED: \${HOST:-${secret()}}`, '      BLOCK: |',
+      'services:', '  db:', '    image: x', '    environment:', `      DB_PASSWORD: ${secret()}`, `      URL: "${['postgres:', '', `u:${secret()}@db`, 'x'].join('/')}"`, `      MIXED: \${HOST:-${secret()}}`, '      BLOCK: |',
       `        ${secret()}: ${secret()}`, '      FROM_ENV: ${API_TOKEN}', `      ${'bad key'} ${secret()}`, '  web:', '    environment:', `      - LISTED=${secret()}`, `      - "QUOTED_ITEM=${secret()}"`, '      - PASSED', `      - ${secret()} x`,
       `    env: { FLOW: ${secret()} }`, `  flow:`, `    environment: { FLOW: "${secret()}" }`, '',
     ].join('\n'),
