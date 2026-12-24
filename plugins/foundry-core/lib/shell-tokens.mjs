@@ -6,7 +6,7 @@
  * it returns. Node standard library only.
  */
 import path from 'node:path';
-import { plainLetters } from './fold-name.mjs';
+import { foldName, plainLetters } from './fold-name.mjs';
 
 const PREFIX = new Set(['sudo', 'command', 'builtin', 'exec', 'nohup', 'time', 'env', 'doas',
   '{', '}', '!', 'then', 'do', 'else', 'elif', 'if', 'while', 'until']);
@@ -182,7 +182,8 @@ export function expandBraces(component) {
  * leading dot must be literal, as in bash); SUBST matches anything; letters fold case (macOS and
  * Windows file systems do). A DP over pattern x name: linear in the pattern, `name` is short.
  */
-export function globCouldBe(pattern, name) {
+export function globCouldBe(word, name) {
+  const pattern = foldName(word);
   const tokens = [];
   let fixed = 0;
   for (let i = 0; i < pattern.length; i += 1) {
@@ -199,10 +200,10 @@ export function globCouldBe(pattern, name) {
       if (last && last.star) { last.dot = last.dot || t.dot; continue; }
       tokens.push(t);
     } else if (ch === '?') { tokens.push({ any: 1 }); fixed += 1; }
-    else if (ch === '\\' && i + 1 < pattern.length) { tokens.push({ lit: pattern[i + 1].toLowerCase() }); fixed += 1; i += 1; }
-    else { tokens.push({ lit: ch.toLowerCase() }); fixed += 1; }
+    else if (ch === '\\' && i + 1 < pattern.length) { tokens.push({ lit: pattern[i + 1] }); fixed += 1; i += 1; }
+    else { tokens.push({ lit: ch }); fixed += 1; }
   }
-  const n = name.toLowerCase();
+  const n = foldName(name);
   if (fixed > n.length) return false;
   if (n.startsWith('.') && tokens.length && !tokens[0].lit && !tokens[0].dot) return false;
   let row = new Array(n.length + 1).fill(false);

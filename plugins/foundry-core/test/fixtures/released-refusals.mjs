@@ -22,7 +22,9 @@ function combined() {
   const wraps = [(c) => c, (c) => `cd src && ${c.replaceAll('.foundry', '../.foundry')}`, (c) => `cd "$(git rev-parse --show-toplevel)" && ${c}`, (c) => `echo "$(${c})"`, (c) => `cd src; echo "$(${c.replaceAll('.foundry', '../.foundry')})"`,
     (c) => `echo "$((1 + 2))"; ${c}`, (c) => `i=1; echo "$((i + 1))"; ${c}`, (c) => `echo "$((1 + 2)) $(${c})"`, (c) => `sh -c '${c}'`, (c) => `{ ${c}; }`, (c) => `if true; then ${c}; fi`,
     (c) => `cat > /tmp/s.txt <<'EOF'\n${c}\nEOF\nnode run.mjs`, (c) => `cat > /tmp/s.txt <<'EOF'\n${c}\nEOF\nsh /tmp/s.txt`, (c) => `sh <<'EOF'\n${c}\nEOF`, (c) => `cat > s.mjs <<'EOF'\n${c}\nEOF\nnode s.mjs`,
-    (c) => `cat > a.md <<'EOF'\n${c}\nEOF\ngit add a.md`, (c) => `gh issue create --title x --body-file - <<'EOF'\n${c}\nEOF`, (c) => `git commit -m "$(cat <<'EOF'\n${c}\nEOF\n)"`];
+    (c) => `cat > "$P/s.txt" <<'EOF'\n${c}\nEOF\nP=.; node run.mjs`, (c) => `tee "$P/s.txt" <<'EOF'\n${c}\nEOF\ngh issue create --title x --body "$(cat s.txt)"`,
+    (c) => `cat > s.json <<EOF\n${c}\nEOF\nmkdir -p "$(cat s.txt)"`, (c) => `cat > s.txt <<'EOF'\n${c}\nEOF\nwc -l s.txt; git status`, (c) => `cd .foundry && echo "$((1 + 1))"; ${c.replaceAll('.foundry/', '')}`,
+    (c) => `pushd src; echo "$((1 + 1))"; ${c.replaceAll('.foundry', '../.foundry')} 2>err.txt`, (c) => `cat > a.md <<'EOF'\n${c}\nEOF\ngit add a.md`, (c) => `gh issue create --title x --body-file - <<'EOF'\n${c}\nEOF`, (c) => `git commit -m "$(cat <<'EOF'\n${c}\nEOF\n)"`];
   return [TEAM, OVERRIDES].flatMap((f) => [...writes(f), ...reads(f)].flatMap((c) => wraps.map((w) => w(c))));
 }
 

@@ -218,8 +218,7 @@ No override and no approval opens it. In a project that never ran `foundry init`
 the managed, global and local files only, and records nothing there.
 
 Corrected 2026-12-17. The shell gate first listed the commands that write; the review walked past
-the list in some sixty ways (a wrapper such as `timeout`, `curl -o`, `eval`, a `cd` in a
-subshell, a copied directory). It now asks the opposite question: a command that names a layer
+the list in some sixty ways. It now asks the opposite question: a command that names a layer
 file, runs in a directory that could hold one, or receives a layer's name from another command is
 denied unless what it runs is on a short list of commands known to only read, or is a writer
 whose every target can be read and is not a layer. Variables assigned in the same command are
@@ -239,8 +238,8 @@ Corrected 2026-12-24, after the re-review of 2026-12-18. A command on the read-o
 a program or write a file through its environment, a setting or an option, so those are judged too
 (`lib/program-environment.mjs`): `EDITOR`, `PAGER` and their kin with anything but a plain program
 name, every `GIT_*` variable and every `git -c` setting not known to be harmless, and the options
-that run a program, whole or shortened (`--upload-p=`). What the shell itself computes from a value
-in the same command (`${p#x}`, `${p/a/b}`, `${p:1}`, `${!p}`, `printf -v`) is computed by the gate
+that run a program, whole or shortened. What the shell itself computes from a value in the same
+command is computed by the gate
 (`lib/shell-parameter.mjs`); an operator it cannot compute counts as a possible layer. A search that
 removes or rewrites what it finds is asked whether it can reach a layer
 (`lib/find-removals.mjs`, issue #183).

@@ -772,7 +772,7 @@ export const FOURTH_ROUND_ORDINARY = [
   `mkdir -p test/fixtures\ncat > test/fixtures/a.md <<'EOF'\necho x > ${TEAM}\nEOF\nnode --test test/a.test.mjs`,
   `mkdir -p test/fixtures && cat > test/fixtures/a.md <<'EOF'\nRun:\n\ncp e.json ${TEAM}\nEOF\ncat > test/fixtures/b.json <<'EOF'\n{"path":"${TEAM}"}\nEOF\nls test/fixtures`,
   `gh issue create --title x --body-file - <<'EOF'\nTo see it:\n\ncp e.json ${TEAM}\nEOF`,
-  // the same line endings on a command that writes elsewhere
+  // the same spellings on a command that writes elsewhere
   ...['# note', '0<a', '{x}>/dev/null', '\\\n', '# it\'s a copy'].map((rest) => `cp ${TEAM} /tmp/backup.json ${rest}`),
   `# look at it first\ncat ${TEAM} # don't edit`,
   `jq '.a < 3 # x' ${TEAM}`,
@@ -883,11 +883,11 @@ export const FIFTH_ROUND = [
   (f) => `i=1; echo "part $((i+1)) $(timeout 5 cp e.json ${f})"`,
   (f) => `mkdir dist-; set -- /../${f}; cp e.json "dist-$argv"`,
   (f) => `mkdir dist-; : \${v::=$(cat name.txt)}; cp e.json "dist-$v"; cat ${f}`,
-  // a comment, an escape or a function hides a command from a reading that looks for words
+  // a text that does more than print
   (f) => `cd "$(git rev-parse --show-toplevel)"; cat a # it's\ncp e.json ${f} # '`,
   (f) => `cd "$(git rev-parse --show-toplevel)"; cat() { cp e.json ${f}; }; cat a`,
   (f) => `cd "$(git rev-parse --show-toplevel)"; cat ${f}; git rev-parse --show-toplevel > config.json`,
-  // what stands on the line and never reaches the program
+  // other spellings of the same line
   ...['# note', '0<a', '3<&0', '0<&-', '0<<<x', '{x}<a', '{x}>/dev/null', '\\\n', '\\\n  2>x', '<a'].map((rest) => (f) => `cp e.json ${f} ${rest}`),
   (f) => `cp e.json ${f}<a`,
   (f) => `{ cp e.json ${f} }`,

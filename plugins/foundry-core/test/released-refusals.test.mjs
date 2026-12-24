@@ -24,7 +24,7 @@ const letThrough = fixture('released-refusals-let-through.json');
 
 /** Why each group is safe. "On its own" means as a separate call, which the released gate allows. */
 const REASONS = {
-  'stored-text': 'Text goes into a data file and a script named beside it runs. Each half is allowed on its own, so together they reach nothing new.',
+  'stored-text': 'Text goes into a file and nothing in the call runs that file. With any other text in its place the released gate allows the same command.',
   'message-text': 'The text is the body of an issue or a commit message: the program stores it and runs none of it.',
   'only-prints': 'Every command only prints, wherever it runs, and the text has no variable, redirection or escape (onlyPrints).',
   'plain-numbers': 'The arithmetic holds digits and operators only. With the result written in its place the command is allowed on its own.',
@@ -46,7 +46,7 @@ test(`${refused.length} commands the released gate refused: each one let through
   assert.deepEqual(named.filter((c) => !now.includes(c)), [], 'named, and refused again: take it off the list');
 });
 
-test('what is refused stays refused with a comment after it, or with a mark in a name that a volume leaves out', () => {
+test('what is refused stays refused in its other spellings', () => {
   const root = projectAt(path.join(base, 'again'));
   const named = new Set(Object.values(letThrough).flat());
   const passes = (c) => writesLayer(commandRulesText(c), root, { governing: [root] }) === false;

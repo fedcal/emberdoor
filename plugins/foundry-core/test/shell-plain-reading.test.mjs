@@ -3,6 +3,7 @@ import './fixtures/own-home.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { plainReading } from '../lib/shell-plain-reading.mjs';
+import { onlyPrints } from '../lib/read-only-commands.mjs';
 
 const same = (...list) => { for (const c of list) assert.equal(plainReading(c), c); };
 
@@ -41,4 +42,10 @@ test('reading twice changes nothing more, and a long text is read in one pass', 
   plainReading(unit.repeat(20_000));
   const { user, system } = process.cpuUsage(from);
   assert.ok((user + system) / 1e6 < 3, `${(user + system) / 1e3} ms of processor time`);
+});
+
+test('onlyPrints: a text it does not fully understand does more than print', () => {
+  for (const c of ['cat a', 'cd "$(git rev-parse --show-toplevel)" && cat a | head -5', 'echo "$(jq . a 2>/dev/null)"; ls']) assert.equal(onlyPrints(c), true, c);
+  for (const c of ['cat a # b', 'cat "$v"', 'v=1', 'cat a > b', 'cat a 2>b', 'cat `ls`', 'cat a\\ b', 'cat() { ls; }', 'cat *(b)', 'echo $((1))', 'cat <(ls)', 'cat a\u00a0b', 'git diff', 'git rev-parse HEAD', 'git -c a.b=c rev-parse --show-toplevel',
+    'sed -n 1p a', 'echo "$(npm test)"', '$(echo ls) a', '"$(echo ls)" a', 'cat a > /dev/null"/../b"']) assert.equal(onlyPrints(c), false, c);
 });

@@ -247,9 +247,10 @@ describe('item 3: foundry-config-write resolves write targets, cd included', () 
     for (const command of WRITES) assert.ok(writesSwitchboard(command), command);
     for (const command of READS) assert.ok(!writesSwitchboard(command), command);
     const long = `${'echo a; cd x; '.repeat(7000)}cat .foundry/config.json`;
-    const t0 = process.hrtime.bigint();
+    const t0 = process.cpuUsage(); // processor time: other work on the machine is not the gate's
     assert.equal(writesSwitchboard(long), false);
-    assert.ok(Number(process.hrtime.bigint() - t0) / 1e6 < 500, 'scan took over 500 ms');
+    const { user, system } = process.cpuUsage(t0);
+    assert.ok((user + system) / 1000 < 500, `scan took ${(user + system) / 1000} ms of processor time`);
   });
 });
 
