@@ -22,6 +22,7 @@ import { isNonCode, ignoredTarget, opaqueWrite, powershellTarget, hasExtension, 
 import { plainLine } from './shell-line.mjs';
 import { projectPlaces, expandPath } from './project-paths.mjs';
 import { shownCommand } from './shown-command.mjs';
+import { shownOutput } from './hidden-exit.mjs';
 
 // Commands that change what a later word means or what the line's exit status is.
 /** How deep a substitution or a `bash -c` is followed; deeper, it is a write of files not known. */
@@ -174,8 +175,8 @@ function writesOf(seg, state, data) {
   if (IN_PLACE.has(seg.name)) {
     // The script of `sed -i 's/a/b/' file` is an operand too, and not a file.
     const at = seg.args.findIndex((a) => /^-[A-Za-z]*[ef]$/.test(a) || a === '--expression' || a === '--file');
-    const script = at >= 0 ? seg.args[at + 1] : seg.operands[0];
-    files = files.filter((t) => t !== script);
+    const script = at >= 0 ? seg.args[at + 1] : seg.operands.find((t) => t !== ''); // macOS: `sed -i '' 's/a/b/' file`
+    files = files.filter((t) => t !== script && t !== '');
   }
   // `awk -i inplace '…' file`, `npm pkg set`, `npm version`: they rewrite files they do not name as targets.
   if ((seg.name === 'awk' || seg.name === 'gawk') && seg.args.some((a, i) => (a === '-i' || a === '--include') && seg.args[i + 1] === 'inplace')) files = [...files, ...seg.operands.slice(1)];
@@ -232,6 +233,8 @@ export function commandEvents(line, ctx = {}) {
   const inProject = (dir) => dir !== null && (!places || places.place(dir, null, { directory: true }).inside);
   const events = [];
   let body = 0; // the next here-document body
+  const kinds = new Map(); // segment -> kind of the verification command it is
+  const hiddenRuns = []; // test runs whose exit code the line hides, judged when the whole line is read
   const placed = (file) => (file === UNKNOWN_FILE ? UNKNOWN_FILE : isAbsolute(toPosix(file)) || state.cwd === null ? toPosix(file) : path.posix.join(state.cwd, toPosix(file)));
   const pushWrites = (files, soft) => {
     const seen = new Set();
@@ -306,6 +309,7 @@ export function commandEvents(line, ctx = {}) {
         }
         const v = classify(seg, { data, profiles, checks, places, cwd: state.cwd });
         if (v) {
+          kinds.set(k, v.kind);
           const env = [...state.env, ...head.variables];
           const away = seg.args.some((a, n) => {
             const m = AWAY.exec(a);
@@ -336,11 +340,18 @@ export function commandEvents(line, ctx = {}) {
         const own = construct ? 'construct' : listReason(lists, l, p, v.at, segs, state);
         const by = v.inner ? v.maskedBy ?? own : v.hidden ?? own;
         const { at, hidden, inner, rewrites, ...rest } = v;
-        events.push({ ...rest, type: 'verify', masked: by !== null, maskedBy: by });
+        const event = { ...rest, type: 'verify', masked: by !== null, maskedBy: by };
+        events.push(event);
+        if (inner) kinds.set(at, 'test'); // a `bash -c` beside it may print a summary of its own
+        else if (by === 'list' && v.kind === 'test' && v.ownOutput && v.flaw === null) hiddenRuns.push([event, at]);
       }
       // What the same pipeline wrote ran beside the check, so it comes after it; the check's own log is output, not an edit.
       pushWrites(written.filter((w) => w === UNKNOWN_FILE || !(isNonCode(w, data) || (OUTPUT_FILE.test(w) && !BUILD_READS.test(toPosix(w))))), softWrite);
     }
+  }
+  for (const [event, at] of hiddenRuns) {
+    const shown = construct || plain.inner.length ? null : shownOutput(lists, segs, kinds, at);
+    if (shown) event.shown = shown;
   }
   // A substitution runs before its command; where that falls among the checks is not read, so its writes come last.
   for (const text of plain.inner) for (const e of commandEvents(text, { ...ctx, places, depth: depth + 1, cwd: state.cwd })) if (e.type === 'write') events.push(e);

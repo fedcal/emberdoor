@@ -23,6 +23,7 @@ import fs from 'node:fs';
 import { createHash } from 'node:crypto';
 import { commandEvents, ignoredTarget, failedTestIds } from './stacks.mjs';
 import { outputVerdict, NO_OUTPUT } from './run-output.mjs';
+import { hiddenVerdict } from './hidden-exit.mjs';
 import { projectPlaces } from './project-paths.mjs';
 
 // Small on purpose: a claim that the window already backs is decided from it alone, and anything
@@ -215,12 +216,16 @@ export function turnEvents(lines, { data, profiles = null, checks = null, root =
     }
     for (const part of parts) {
       if (part.type === 'write') { events.push({ type: 'edit', tool: call.name, file: part.file === null ? null : fileName(part.file), at, ...(part.soft ? { soft: true } : {}) }); continue; }
-      const verdict = part.masked || end.exitCode !== 0 ? { tests: null, problem: null } : outputVerdict(part, end.output, data);
-      const unproved = part.masked ? part.maskedBy : end.unproved ?? (verdict.problem ? 'contradicted' : null);
+      // The exit code of the line is not the test run's, but the summary its runner printed is (review of 2026-12-24, B3).
+      const hidden = part.shown && end.exitCode === 0 && !end.unproved ? hiddenVerdict(part, end.output, data) : null;
+      const verdict = hidden ? { tests: hidden.tests, problem: null } : part.masked || end.exitCode !== 0 ? { tests: null, problem: null } : outputVerdict(part, end.output, data);
+      const unproved = hidden?.verdict === 'passed' ? null : part.masked ? part.maskedBy : end.unproved ?? (verdict.problem ? 'contradicted' : null);
       events.push({
         type: 'run', kind: part.kind, runner: part.runner, command: part.command, masked: unproved !== null, maskedBy: unproved, at,
         exitCode: part.masked || end.unproved || verdict.unknown ? null : end.exitCode,
         contradiction: verdict.problem,
+        ...(hidden?.verdict === 'passed' ? { provedBy: 'output' } : {}),
+        ...(hidden?.verdict === 'failed' || verdict.counts?.failed > 0 ? { failedOutput: true } : {}),
         env: part.env ?? [],
         tests: part.runner ? verdict.tests ?? null : null,
         failed: failedTestIds(part.runner, end.output, data),

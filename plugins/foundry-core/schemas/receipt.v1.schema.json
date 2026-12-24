@@ -245,6 +245,11 @@
             ],
             "description": "null when no result was recorded for the command; null is never read as 0"
           },
+          "provedBy": {
+            "type": "string",
+            "enum": ["output"],
+            "description": "present when a pipe hid the exit code (exitCode is null) and the summary printed by a known test runner shows that the run passed"
+          },
           "startedAt": {
             "type": [
               "string",

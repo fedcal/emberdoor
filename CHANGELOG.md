@@ -36,6 +36,13 @@ lockstep: one release number, one tag `vX.Y.Z`.
   ids, a sibling worktree or a planted `.git` taken for the project, paths compared without case or drive
   letter.
 - A secret in a command or a "not verified" statement was stored in the receipt; values are now masked.
+- A failing run after a passing one was still called verified. The latest conclusive run decides, and a narrower
+  pass never clears a wider failure.
+- Honest reports refused: "2 tests still fail", "Not tested.", "Step 1 of 3", a closing question about the work.
+- `npm test 2>&1 | tail -20` was refused although it showed the runner's passing summary. A complete summary
+  of a known runner now counts, and the receipt says `provedBy: output` with no exit code.
+- "The handler did not run on retry" no longer waives a claim: the statement must be about the checks.
+- `sed -i '' … README.md` and a one-liner that only prints were taken for edits of code.
 - A claim and a long message no longer take quadratic time; every claim match in the message is read.
 
 ## [0.3.4] — 2026-12-18

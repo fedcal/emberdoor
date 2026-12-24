@@ -19,6 +19,9 @@ const each = (re, text) => (re ? [...tailOf(text).matchAll(re)] : []);
 const last = (re, text) => each(re, text).at(-1) ?? null;
 const add = (a, b) => (a ?? 0) + (b ?? 0);
 
+/** Marks counts whose output said how many failed, rather than leaving it out. Not part of the record. */
+const seen = (counts, failedShown) => Object.defineProperty(counts, 'failedShown', { value: failedShown, enumerable: false });
+
 /** `{passed, failed, skipped}` from one runner's summary; null when it printed none. */
 function countsOf(spec, output) {
   if (spec.summary) {
@@ -32,7 +35,7 @@ function countsOf(spec, output) {
       failed += add(Number(g.failed ?? 0), Number(g.errors ?? 0));
       skipped += Number(g.skipped ?? 0);
     }
-    return { passed: Math.max(0, total - failed - skipped), failed, skipped };
+    return seen({ passed: Math.max(0, total - failed - skipped), failed, skipped }, true);
   }
   if (!(spec.passed || spec.failed || spec.skipped)) return null;
   const pick = (re) => {
@@ -43,7 +46,7 @@ function countsOf(spec, output) {
   };
   const counts = { passed: pick(spec.passed), failed: pick(spec.failed), skipped: pick(spec.skipped) };
   if (counts.passed === null && counts.failed === null && counts.skipped === null) return null; // "4 skipped" alone is a summary too
-  return { passed: counts.passed ?? 0, failed: counts.failed ?? 0, skipped: counts.skipped ?? 0 };
+  return seen({ passed: counts.passed ?? 0, failed: counts.failed ?? 0, skipped: counts.skipped ?? 0 }, counts.failed !== null);
 }
 
 /** `{passed, failed, skipped}` from a known runner's summary; null when the runner is unknown or printed none. */
@@ -67,7 +70,8 @@ export function failedTestIds(runner, output, data = loadStacks()) {
 /**
  * Does the output take the credit of an exit status 0 away?
  * @param {{runner: string|null, flaw: string|null, ownOutput: boolean}} run
- * @returns {{tests: object|null, problem: string|null}} problem: why the output contradicts a pass
+ * @returns {{tests: object|null, problem: string|null, counts?: object|null, positive?: boolean}} problem: why the
+ * output contradicts a pass; counts: as `tests`, also from a runner the command does not name; positive: tests ran and passed
  */
 export function outputVerdict({ runner, flaw = null, ownOutput = true }, output, data = loadStacks()) {
   const text = String(output ?? '');
@@ -83,7 +87,7 @@ export function outputVerdict({ runner, flaw = null, ownOutput = true }, output,
     }
   }
   const failedPackages = spec?.failedPackage ? each(spec.failedPackage, text).length : 0;
-  if (counts?.failed > 0) return { tests, problem: `its output reports ${counts.failed} failed test${counts.failed === 1 ? '' : 's'}` };
+  if (counts?.failed > 0) return { tests, counts, problem: `its output reports ${counts.failed} failed test${counts.failed === 1 ? '' : 's'}` };
   if (failedPackages) return { tests, problem: 'its output reports a failed package' };
   const ranLines = Object.values(spec ? { spec } : data.runnerPatterns).some((s) => s.ran && last(s.ran, text));
   const positive = (counts?.passed ?? 0) > 0 || ranLines;
@@ -91,5 +95,5 @@ export function outputVerdict({ runner, flaw = null, ownOutput = true }, output,
   if (!positive && data.noTests_.some((re) => re.test(tailOf(text)))) return { tests, problem: 'its output reports that no test ran' };
   if (empty && spec?.alwaysPrints) return { tests, problem: 'it printed nothing, and this runner always prints a summary', unknown: true };
   if (flaw === 'may-skip' && !positive) return { tests, problem: 'it was allowed to run no test, and its output does not show a test that ran' };
-  return { tests, problem: null };
+  return { tests, counts, positive, problem: null };
 }

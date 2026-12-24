@@ -10,6 +10,7 @@
  *                          never block (maintainer decision, 2026-12-08).
  *   defectRecords(text, proof)  defect ids named in the turn, each with the failing-first test id
  */
+import { failed } from './run-verdict.mjs';
 
 const posix = (file) => String(file ?? '').replace(/\\/g, '/');
 const SOURCE_EXT = new Set(['js', 'mjs', 'cjs', 'jsx', 'ts', 'mts', 'cts', 'tsx', 'vue', 'svelte', 'py', 'go', 'rs', 'java', 'kt', 'scala',
@@ -30,8 +31,8 @@ export function isSourceFile(file) {
 }
 
 const isTestRun = (e) => e.type === 'run' && e.kind === 'test';
-const failedRun = (e) => isTestRun(e) && Number.isInteger(e.exitCode) && e.exitCode !== 0;
-const passedRun = (e) => isTestRun(e) && e.exitCode === 0;
+const failedRun = (e) => isTestRun(e) && failed(e);
+const passedRun = (e) => isTestRun(e) && (e.exitCode === 0 || e.provedBy === 'output');
 const sourceEdits = (events) => events.map((e, i) => (e.type === 'edit' && isSourceFile(e.file) ? i : -1)).filter((i) => i >= 0);
 
 /**
