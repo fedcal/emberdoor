@@ -13,6 +13,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { PRODUCT_NAMES } from '../lib/names.mjs';
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const read = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));
@@ -20,6 +21,8 @@ const write = (file, text) => { fs.mkdirSync(path.dirname(file), { recursive: tr
 const V = read(path.join(REPO, 'plugins', 'emberdoor-core', '.claude-plugin', 'plugin.json')).version;
 const OLD = '0.0.1';
 const NEW = '999.0.0';
+/** Variables that would point a run at this session instead of the test's own home. */
+const SESSION_VARS = new RegExp(`^(${[...PRODUCT_NAMES, 'claude'].join('|').toUpperCase()})`);
 let top; let home; let cache; let dir;
 
 const copyOf = (name, { marketplace = 'emberdoor', version = V } = {}) => path.join(cache, marketplace, name, version);
@@ -30,7 +33,7 @@ function strayCopy(name, where, agent) {
   write(path.join(root, 'agents', agent), `${agent}\n`);
 }
 function run(script, args) {
-  const env = { ...Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^(EMBERDOOR|FOUNDRY|CLAUDE)/.test(k))), HOME: home, USERPROFILE: home };
+  const env = { ...Object.fromEntries(Object.entries(process.env).filter(([k]) => !SESSION_VARS.test(k))), HOME: home, USERPROFILE: home };
   const r = spawnSync(process.execPath, [script, ...args], { cwd: dir, env, encoding: 'utf8' });
   return { status: r.status, out: r.stdout, err: r.stderr, all: r.stdout + r.stderr };
 }

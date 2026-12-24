@@ -94,7 +94,7 @@ Che cosa fa oggi una scala, e che cosa non fa:
   `.claude/settings.local.json` viene comunque scritto per gli altri, e l'output lo dice. Uno
   disattivato nelle tue impostazioni utente è attivo in questo progetto, perché prevale il file del progetto:
   l'output lo indica, con le righe da aggiungere a `.claude/settings.local.json` se qui lo vuoi spento. Su un
-  computer che ha il marketplace con il nome precedente, `foundry`, gli id e il marketplace vengono scritti con entrambi i nomi, così il progetto funziona anche sugli altri computer.
+  computer che ha il marketplace registrato con il nome precedente, gli id e il marketplace vengono scritti con entrambi i nomi, così il progetto funziona anche sugli altri computer.
   Dalla 2.1.349 di Claude Code questo abilita un plugin ma non lo installa: vedi
   [Installazione](/it/start/installation/).
 - `permissions.ask` e `.deny` acquisiscono le voci del profilo, come unioni insiemistiche.

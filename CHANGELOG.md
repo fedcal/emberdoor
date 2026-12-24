@@ -82,11 +82,11 @@ lockstep: one release number, one tag `vX.Y.Z`.
   offers only with GitHub Enterprise. Elsewhere a new ruleset starts `disabled`, the open pull requests
   it would stop are listed, then it is set `active`; an existing ruleset keeps its enforcement (#387).
 - `emberdoor profile` and `scripts/install.mjs` wrote plugin ids ending in `@emberdoor` also on a computer
-  where the marketplace is still registered under its former name, `foundry`, where Claude Code does not find
+  where the marketplace is still registered under the former marketplace name, where Claude Code does not find
   them. There they now write each id under both names, so a shared project works on updated and on new
   computers, and say so. The price: Claude Code registers the second marketplace on the updated computer
-  too, and a computer without `foundry` logs a failed install of it at every session. If another
-  marketplace has the name `emberdoor` there, they write `foundry` only. On all other computers they
+  too, and a computer without the former name logs a failed install of it at every session. If another
+  marketplace has the name `emberdoor` there, they write the former name only. On all other computers they
   write `emberdoor` only. When the name cannot be established they write nothing and exit 2 (#379).
 
   **What to run on such a computer:** `emberdoor profile <id>` again, which adds the ids that work and keeps

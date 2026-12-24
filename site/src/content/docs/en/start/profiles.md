@@ -90,7 +90,7 @@ What a scale does today, and what it does not:
   `.claude/settings.local.json` is still written for the others, and the output says so. One that is off in
   your user settings is on in this project, because the project file wins: the output names it, with the
   lines to add to `.claude/settings.local.json` if you want it off here. On a
-  computer that has the marketplace under its earlier name, `foundry`, both the ids and the marketplace are
+  computer that has the marketplace under the former marketplace name, both the ids and the marketplace are
   written under both names, so the project works on other computers too. From
   Claude Code 2.1.349 this enables a plugin but does not install it: see
   [Installation](/en/start/installation/).
