@@ -11,6 +11,8 @@ import { runPreflight, sessionPreflightMessage, tellOncePerSession } from '../li
 import { pendingCount } from '../lib/corrections.mjs';
 import { sessionOverrideLine } from '../lib/model-routing.mjs';
 import { profilesDirs } from '../lib/profiles-dir.mjs';
+import { currentProduct } from '../lib/plugins.mjs';
+import { permissionRules, renamedRulesMessage, settingsFiles } from '../lib/renamed-rules.mjs';
 
 const input = await readHookInput();
 const root = projectRoot(input.cwd);
@@ -62,6 +64,13 @@ try {
 } catch (err) {
   preflightText = `Foundry preflight: the check could not run (${err.message}), so Foundry cannot confirm that this project's protections are working on this Claude Code version.\nWhat to do: run \`foundry doctor\`.`;
 }
+// Permission rules a rename left behind (lib/renamed-rules.mjs): said on the same channel.
+let rulesText = null;
+try {
+  const files = settingsFiles({ cwd: input.cwd || root, projectDir: process.env.CLAUDE_PROJECT_DIR || null });
+  rulesText = renamedRulesMessage(permissionRules(files), currentProduct());
+} catch { /* the connector gate reads the same rules on every call and asks when it cannot */ }
+preflightText = [preflightText, rulesText].filter(Boolean).join('\n\n') || null;
 const preflightBlock = preflightText
   ? `${preflightText}\nIf the user has not been told this in this session, tell them before starting work.\n\n`
   : '';

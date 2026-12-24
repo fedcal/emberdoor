@@ -12,6 +12,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { pluginFolders } from './plugins.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const DATA_DIR = path.join(HERE, '..', 'data');
@@ -233,7 +234,7 @@ export function defaultAgentDirs(root) {
   const dirs = [];
   const plugins = path.join(root, 'plugins');
   try {
-    for (const p of fs.readdirSync(plugins).sort()) dirs.push(path.join(plugins, p, 'agents'));
+    for (const p of pluginFolders(plugins)) dirs.push(path.join(plugins, p, 'agents'));
   } catch { /* no plugins/ directory */ }
   dirs.push(path.join(root, '.claude', 'agents'));
   return dirs.filter((d) => { try { return fs.statSync(d).isDirectory(); } catch { return false; } });

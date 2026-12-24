@@ -23,8 +23,13 @@ import { resolveMacros } from './lib/macros.mjs';
 import { guardConfig, guardPermissions, withheldEdits, unsafeProjectRoot } from '../plugins/foundry-core/lib/profile-guard.mjs';
 import { DEFAULT_PROTECTED_PATHS, gatePolicy } from '../plugins/foundry-core/lib/foundry.mjs';
 import {
-  STATE_VERSION, STATE_REL, readState, sha256, toPosix, confined,
+  STATE_VERSION, STATE_REL, readState, sha256, toPosix, confined, inspectFile, pruneEmptyDirs,
 } from '../plugins/foundry-core/lib/install-record.mjs';
+import { MARKETPLACE_ID, ownPlugin, pluginNamed } from '../plugins/foundry-core/lib/names.mjs';
+import {
+  currentProduct, hookKey, hookLocator, instructionsBlock, ownHook, presentPluginKeys, recordedPathNamed,
+  repointHooks, repointRecord, repointServers, rewireInstructions,
+} from '../plugins/foundry-core/lib/own-entries.mjs';
 
 // Set by runFoundry when a step fails, so the installer cannot end on "Done." after an error.
 let failed = false;
@@ -48,7 +53,12 @@ if (path.resolve(target) === REPO) usage(1, 'refusing to install Foundry into th
 // Initialised means any governing .foundry/, as in the CLI, decided before this run creates one.
 const initialised = fs.existsSync(path.join(target, '.foundry')) || gatePolicy(target) !== null;
 
-const previous = readState(target).state || null;
+// The name this checkout ships under, and where each hook script of ours is now. An earlier run may
+// have written another checkout's path or another name of ours (lib/own-entries.mjs).
+const PRODUCT = currentProduct();
+const locateHook = hookLocator(path.join(REPO, 'plugins'), PRODUCT);
+const recorded = readState(target).state || null;
+const previous = recorded ? repointRecord(recorded, { product: PRODUCT, locate: locateHook }) : null;
 // What this run added to files it does not own, kept for `foundry uninstall` (M06).
 const merged = {
   settings: { created: false, enabledPlugins: [], marketplace: false, hooks: [], permissions: [] },
@@ -56,9 +66,13 @@ const merged = {
   claudeMd: false,
 };
 const recordedFiles = new Map();
+/** Recorded paths of a former name whose file is gone, dropped from the record. */
+const retired = new Set();
 
 const profile = args.profile ? readProfile(args.profile) : null;
-const plugins = (args.plugins ? String(args.plugins).split(',') : profile?.plugins || ['foundry-core']).map((p) => p.trim());
+// A plugin of ours may be asked for by a former name; it is installed under the present one.
+const presentPlugin = (name) => (ownPlugin(name) === null ? name : pluginNamed(PRODUCT, ownPlugin(name)));
+const plugins = unique((args.plugins ? String(args.plugins).split(',') : profile?.plugins || ['foundry-core']).map((p) => presentPlugin(p.trim())));
 
 for (const p of plugins) {
   if (!fs.existsSync(path.join(REPO, 'plugins', p))) usage(1, `unknown plugin "${p}"`);
@@ -87,14 +101,12 @@ if (mode === 'marketplace') {
     ...(settings.extraKnownMarketplaces || {}),
     foundry: { source: { source: 'github', repo: 'fedcal/foundry' } },
   };
-  // Same record-vs-array mismatch as the CLI: read either shape, write the record.
-  const alreadyEnabled = Array.isArray(settings.enabledPlugins)
-    ? settings.enabledPlugins
-    : Object.entries(settings.enabledPlugins || {}).filter(([, on]) => on).map(([k]) => k);
-  merged.settings.enabledPlugins = plugins.map((p) => `${p}@foundry`).filter((k) => !alreadyEnabled.includes(k));
-  settings.enabledPlugins = Object.fromEntries(
-    unique([...alreadyEnabled, ...plugins.map((p) => `${p}@foundry`)]).map((k) => [k, true]),
-  );
+  // Same record-vs-array mismatch as the CLI: read either shape, write the record. A plugin the
+  // project switched off stays off, unless this run was asked to install it.
+  const enabled = presentPluginKeys(settings.enabledPlugins, PRODUCT);
+  const wanted = plugins.map((p) => `${p}@${MARKETPLACE_ID}`);
+  merged.settings.enabledPlugins = wanted.filter((k) => !enabled[k]);
+  settings.enabledPlugins = { ...enabled, ...Object.fromEntries(wanted.map((k) => [k, true])) };
 } else {
   installLocally();
 }
@@ -220,10 +232,18 @@ function installLocally() {
     const mcpPath = path.join(target, '.mcp.json');
     merged.mcp.created = !fs.existsSync(mcpPath);
     const existing = readJson(mcpPath) || {};
-    merged.mcp.servers = Object.keys(mcpServers).filter((name) => !(name in (existing.mcpServers || {})));
-    writeJson(mcpPath, { ...existing, mcpServers: { ...(existing.mcpServers || {}), ...mcpServers } });
+    const { servers, added, renamed, conflicts } = repointServers(existing.mcpServers, mcpServers);
+    merged.mcp.servers = [...added, ...renamed.map(([, to]) => to)];
+    writeJson(mcpPath, { ...existing, mcpServers: servers });
     console.log(`  wrote ${path.relative(target, mcpPath)}`);
+    for (const [from, to] of renamed) console.log(`  MCP server "${from}" of an earlier install is now "${to}"`);
+    for (const name of conflicts) {
+      console.error(`  ✗ .mcp.json already has a server named "${name}" that is not ours: it was left as it is, and ours was not added.`);
+      console.error('    Rename that server, then run this again.');
+      failed = true;
+    }
   }
+  retireFormerCopies();
 
   console.log(`  copied ${agents} agents and ${skills} skills into ${path.relative(target, claudeDir)}`);
   console.log('  note: local mode pins this copy. Re-run the installer to update.');
@@ -237,21 +257,30 @@ function installLocally() {
  * array with Foundry's. A project that had its own audit, lint or secret-scanning hook on a shared
  * event lost it silently — the exact class of thing this repository exists to protect.
  *
- * Entries are deduped on the (command, args) pair so re-running the installer stays idempotent.
+ * Entries are deduped on event, matcher, command and args, so re-running the installer stays
+ * idempotent and a script registered for two matchers keeps both.
+ *
+ * Our own entries of an earlier run are first pointed at this checkout, so a moved checkout or a
+ * changed name replaces them instead of adding a second set beside; they also gain the fields
+ * shipped since, while a value the person changed is kept.
  */
 function mergeHooks(settings, incoming) {
-  const existingHooks = settings.hooks || {};
+  const entryId = (matcher, hook) => JSON.stringify([matcher ?? '', hookKey(hook)]);
+  const { hooks: existingHooks, changes, stale } = repointHooks(settings.hooks, locateHook);
   const out = { ...existingHooks };
   const kept = [];
-  const addedRecords = [];
+  const addedRecords = changes.map((c) => ({ event: c.event, key: c.to }));
   for (const [event, entries] of Object.entries(incoming)) {
-    const before = Array.isArray(existingHooks[event]) ? existingHooks[event] : [];
-    const seen = new Set(before.flatMap((e) => (e.hooks || []).map(hookKey)));
+    const shipped = new Map(entries.flatMap((e) => (e.hooks || []).map((h) => [entryId(e.matcher, h), h])));
+    const before = (Array.isArray(existingHooks[event]) ? existingHooks[event] : []).map((e) => (Array.isArray(e?.hooks)
+      ? { ...e, hooks: e.hooks.map((h) => (ownHook(h) ? { ...shipped.get(entryId(e.matcher, h)), ...h } : h)) }
+      : e));
+    const seen = new Set(before.flatMap((e) => (e?.hooks || []).map((h) => entryId(e.matcher, h))));
     const added = [];
     for (const entry of entries) {
-      const fresh = (entry.hooks || []).filter((h) => !seen.has(hookKey(h)));
+      const fresh = (entry.hooks || []).filter((h) => !seen.has(entryId(entry.matcher, h)));
       if (!fresh.length && (entry.hooks || []).length) continue; // already installed
-      for (const h of fresh) { seen.add(hookKey(h)); addedRecords.push({ event, key: hookKey(h) }); }
+      for (const h of fresh) { seen.add(entryId(entry.matcher, h)); addedRecords.push({ event, key: hookKey(h) }); }
       added.push((entry.hooks || []).length ? { ...entry, hooks: fresh } : entry);
     }
     out[event] = [...before, ...added];
@@ -259,33 +288,51 @@ function mergeHooks(settings, incoming) {
   }
   settings.hooks = out;
   merged.settings.hooks = addedRecords;
+  if (changes.length) console.log(`  ${changes.length} hook(s) of an earlier install now start the scripts in ${REPO}`);
+  if (stale.length) {
+    console.log(`  ${stale.length} hook(s) of an earlier install start a script this checkout does not have, left as they are:`);
+    for (const s of stale) console.log(`    - ${s.event}: ${s.hook.args[0]}`);
+  }
   if (kept.length) {
     console.log(`  hooks merged into events that already had entries (${kept.length}):`);
     for (const line of kept) console.log(`    + ${line}`);
   }
 }
 
-function hookKey(hook) {
-  return JSON.stringify([hook.type, hook.command, hook.args || []]);
+/**
+ * Remove an agent or skill file an earlier run copied under a former name of ours, once the same
+ * file has been copied under the present one. Only a recorded file with its recorded bytes goes; a
+ * changed one stays and is named, because the change is the person's.
+ */
+function retireFormerCopies() {
+  for (const entry of previous?.files || []) {
+    const now = recordedPathNamed(PRODUCT, entry.path);
+    if (now === entry.path || !recordedFiles.has(now)) continue;
+    const { status, full } = entry.preexisting ? { status: 'preexisting' } : inspectFile(target, entry);
+    if (status === 'ok') {
+      fs.rmSync(full, { force: true });
+      pruneEmptyDirs(path.dirname(full), claudeDir);
+      console.log(`  removed ${entry.path}: it is ${now} now`);
+    } else if (status !== 'missing') {
+      console.log(`  kept ${entry.path} beside ${now}: it was changed or was there before the install. Delete it when you no longer need it`);
+      continue;
+    }
+    retired.add(entry.path);
+  }
 }
 
 function wireClaudeMd() {
   const file = path.join(target, 'CLAUDE.md');
-  const block = [
-    '## Foundry',
-    '',
-    // No @import: the SessionStart hook already injects the index, so an import here
-    // made every session pay for the same file twice.
-    'Project memory index: `.foundry/memory/INDEX.md` (injected automatically at session start).',
-    '',
-    'Retrieve full facts with the `foundry` MCP tool `memory_search`. Do not read `.foundry/memory/facts/` directly.',
-    'Before any recurring or error-prone task, check `runbook_list` and follow the runbook if one applies.',
-    'Hand work between agents with `blackboard_write`, returning only the artifact path and a short summary.',
-  ].join('\n');
-
+  const block = instructionsBlock(PRODUCT);
   const current = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
-  if (current.includes('## Foundry')) {
-    console.log('  CLAUDE.md already references Foundry, left unchanged');
+  const wired = rewireInstructions(current, PRODUCT);
+  if (wired.state === 'replaced') {
+    fs.writeFileSync(file, wired.text);
+    console.log(`  updated the section of an earlier install in ${path.relative(target, file)}`);
+    return;
+  }
+  if (wired.state !== 'absent') {
+    console.log(`  CLAUDE.md already references Foundry, left unchanged${wired.state === 'edited' ? ' (the section was edited: check that the names in it are the present ones)' : ''}`);
     return;
   }
   fs.writeFileSync(file, current ? `${current.trimEnd()}\n\n${block}\n` : `${block}\n`);
@@ -353,7 +400,7 @@ function writeInstallState() {
     return [...seen.values()];
   };
   const pm = previous?.merged || {};
-  const kept = (previous?.files || []).filter((f) => !recordedFiles.has(f.path));
+  const kept = (previous?.files || []).filter((f) => !recordedFiles.has(f.path) && !retired.has(f.path));
   const state = {
     version: STATE_VERSION,
     installedAt: new Date().toISOString(),

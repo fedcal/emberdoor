@@ -28,6 +28,10 @@
  *  - off under `enforcement: "off"` and under `connectors.gate: false`, and nothing else;
  *    `enforcement: "warn"` still asks — `ask` is already the soft form of this gate.
  *
+ * A deny or ask rule of the person's own that names one of our tools under an earlier or later name
+ * of the product is applied here (lib/renamed-rules.mjs), because Claude Code stops matching it.
+ * That rule belongs to the person, not to this gate, so none of the switches above turns it off.
+ *
  * Fail closed: if anything below throws once the call is known to be a connector call in an
  * initialised project, the gate asks. A PreToolUse hook that crashes lets the call through.
  *
@@ -44,7 +48,10 @@
  *     deny channel of lib/foundry.mjs decide()), the reason naming
  *     `.foundry/approvals.json` and the attestation's state; with one: `ask`, naming the approver.
  *  6. A missing or malformed outward-tools.json: every `mcp__` name is asked, Foundry's own too.
- *  7. No part of `tool_input` appears in the output or in any file this hook writes.
+ *  7. A person's deny or ask rule that covers one of our tools only under another name of ours:
+ *     `deny`, or `ask` unless this gate has a stricter answer; also without `.foundry/` and with
+ *     the gate off. An allow rule is never read.
+ *  8. No part of `tool_input` appears in the output or in any file this hook writes.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -54,6 +61,8 @@ import {
 } from '../lib/foundry.mjs';
 import { gateRuntimeBlock } from '../lib/preflight.mjs';
 import { loadOutwardTools, classifyTool, compileToolClasses, findApproval, readApprovals } from '../lib/outward-tools.mjs';
+import { toolAliases } from '../lib/names.mjs';
+import { matchRenamedRule, permissionRules, settingsFiles } from '../lib/renamed-rules.mjs';
 import { profilesDirs } from '../lib/profiles-dir.mjs';
 import { SCALES_FILENAME, loadScales, resolveScale, tier2Requirements, evaluateTier2Action } from '../lib/scales.mjs';
 
@@ -93,11 +102,25 @@ const HEADLESS = 'In headless mode (claude -p) this confirmation cannot be shown
   + 'run it in an interactive session, or, if this tool only reads, classify it under '
   + 'connectors.toolClasses.read in .foundry/config.json, a change reviewed in git.';
 
+/** The person's own rule on this tool under another of our names, or null. Throws nothing. */
+function renamedRule(input) {
+  if (!toolAliases(input.tool_name).length) return null;
+  try {
+    const files = settingsFiles({ cwd: payloadCwd(input) || process.cwd(), projectDir: process.env.CLAUDE_PROJECT_DIR || null });
+    return matchRenamedRule(input.tool_name, input.tool_input, permissionRules(files));
+  } catch (e) {
+    return { decision: 'ask', rule: `(the permission rules could not be read: ${e && e.message})` };
+  }
+}
+
+const renamedReason = (v, name) => `Foundry: your permission rule ${String(v.rule).slice(0, 200)} was written for this tool under another name of Foundry, `
+  + `and Claude Code no longer matches it. It is applied here to ${name}. Run \`foundry migrate\` to see the rule to add under the present name.`;
+
 function gate(input, root, cfg, chain) {
   const name = input.tool_name;
   const table = loadOutwardTools(TABLE_FILE);
   const v = classifyTool(name, table.table || null, compileToolClasses(cfg.connectors?.toolClasses));
-  if (!v || !v.gated) noOpinion();
+  if (!v || !v.gated) pass();
 
   const why = v.basis === 'no-table'
     ? `the connector table could not be read (${table.error}), so every connector call is treated as outward`
@@ -140,13 +163,21 @@ const { input, problem } = await readGateInput();
 setGateCwd(payloadCwd(input));
 const unreadable = problem || (typeof input.tool_name === 'string' ? null : 'tool_name is missing or not a string');
 if (!unreadable && !input.tool_name.startsWith('mcp__')) noOpinion();
+// Before every switch below: the rule is the person's own, and they did not switch it off.
+const renamed = unreadable ? null : renamedRule(input);
+if (renamed?.decision === 'deny') decide('PreToolUse', 'deny', renamedReason(renamed, input.tool_name));
+/** End without an answer of this gate: the person's own `ask`, when there is one, still stands. */
+function pass() {
+  if (renamed) decide('PreToolUse', 'ask', renamedReason(renamed, input.tool_name));
+  noOpinion();
+}
 // The policy root, not projectRoot(): a nested `.git` must not switch the gate off (gatePolicy).
 let policy;
 try { policy = gatePolicy(payloadCwd(input)); } catch { policy = { root: projectRoot(payloadCwd(input)), cfg: {} }; }
-if (!policy) noOpinion();
+if (!policy) pass();
 const { root } = policy;
 const cfg = policy.cfg || {};
-if (cfg.enforcement === 'off') noOpinion();
+if (cfg.enforcement === 'off') pass();
 // M95: at `runtime.unsupported: "block"` a Claude Code version that does not run a protection
 // this project switched on denies every gated call (lib/preflight.mjs). `enforcement: "warn"`
 // does not soften it (fact-0009); at the default "warn" this line does nothing and starts nothing.
@@ -156,7 +187,7 @@ if (runtimeBlock) {
   recordMetric(root, { kind: 'gate_blocked', gate: 'runtime-unsupported', tool: String(input.tool_name || 'mcp').slice(0, 200) });
   decide('PreToolUse', 'deny', runtimeBlock.reason);
 }
-if (cfg.connectors && cfg.connectors.gate === false) noOpinion();
+if (cfg.connectors && cfg.connectors.gate === false) pass();
 // Fail closed (Hazard H1, 2026-12-05): a call whose tool name cannot be read cannot be
 // classified, and this hook only runs for mcp__ calls. Deny, not ask: an `ask` needs the JSON
 // channel, which a harness sending a foreign payload may not read either.

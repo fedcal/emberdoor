@@ -31,7 +31,8 @@ import { runPreflight, doctorPreflightChecks } from '../lib/preflight.mjs';
 const NODE_FLOOR = 22;
 import { listCandidates } from '../lib/corrections.mjs';
 import { ingestUsageFile, readEvents, summarizeUsage } from '../lib/usage.mjs';
-import { enabledPluginNames as enabledPluginsIn } from '../lib/plugins.mjs';
+import { enabledPluginNames as enabledPluginsIn, pluginFolders } from '../lib/plugins.mjs';
+import { migrateCommand } from '../lib/migrate.mjs';
 import { packsCommand } from '../lib/packs-cli.mjs';
 import { gatesCommand } from '../lib/gates-report.mjs';
 import {
@@ -76,6 +77,7 @@ const commands = {
   profile,
   uninstall: () => installRecord('uninstall'),
   repair: () => installRecord('repair'),
+  migrate: (args) => { process.exitCode = migrateCommand(args, { root: ROOT }); },
   help,
 };
 
@@ -473,9 +475,8 @@ function pluginSurface() {
   let skills = 0;
   let total = 0;
   let counted = 0;
-  for (const name of fs.readdirSync(pluginsDir)) {
+  for (const name of pluginFolders(pluginsDir)) {
     const dir = path.join(pluginsDir, name);
-    if (!fs.statSync(dir).isDirectory()) continue;
     if (enabled && !enabled.has(name)) continue;
     counted += 1;
     const agentDir = path.join(dir, 'agents');
@@ -1070,6 +1071,8 @@ function help() {
                                 [--scale solo|sme|enterprise] sets the scale axis (profiles/scales.json)
   foundry uninstall [--apply]   remove the files install.mjs recorded (dry run unless --apply; --apply only once every gate is off)
   foundry repair [--apply]      restore deleted recorded files; modified ones are reported as drift
+  foundry migrate [--apply]     bring rules, agent memory and local install entries written under a former name
+                                or checkout path to the present one (preview unless --apply)
 
 Project root: ${ROOT}`);
 }
