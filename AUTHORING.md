@@ -32,7 +32,7 @@ Checked on **2026-12-24** against Claude Code **2.1.358**, a narrower round: `cl
 passes on every plugin and on the marketplace (its only warnings come from the plugin-directory checks, which
 do not change the result), and `claude --help` lists the same `--effort` choices. The changelog entries from
 2.1.353 to 2.1.358 were read, with the model configuration page and parts of the hooks, sub-agents, skills and
-settings pages. No hook was run on it and no paid session was started.
+settings pages. No hook test was run on it; one `SubagentStop` observation from a real session is in §1.5.
 
 The earlier baseline was 2.1.250 on 2026-08-28. §2 (model and effort
 routing) is maintained separately. Do not author against memory of older schemas, and do
@@ -490,8 +490,10 @@ continue is not documented: [UNVERIFIED].
 - A subagent that reports through `SubagentHandback` can be blocked by a `SubagentStop` hook (2.1.353).
   What `last_assistant_message` holds for it is stated two ways: the 2.1.353 changelog says the report,
   the hooks reference says the closing text only, with the report in `tool_input.message` of a
-  `PreToolUse` or `PostToolUse` hook on `SubagentHandback`. [UNVERIFIED] which is true: a gate that reads
-  `last_assistant_message` must not take an empty value as a short or clean report.
+  `PreToolUse` or `PostToolUse` hook on `SubagentHandback`. Observed once on 2.1.358 (2026-12-24, a real
+  session): the hook received the report, 776 estimated tokens in both the transcript and the metric the
+  hook wrote, while the agent's last text was 37. The changelog matches. Blocking was not observed, and a
+  gate must still not take an empty value as a short or clean report.
 - 2.1.354 reverted letting `SubagentStop` block structured output or read it in `last_assistant_message`;
   the changelog points to `PreToolUse` on `StructuredOutput`.
 - An `mcp_tool` hook can block the guarded action when its server connection or session is lost (2.1.353);
