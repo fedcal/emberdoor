@@ -31,6 +31,14 @@ export function strays(inside, tracked) {
 }
 /** Put beside the app: from here, and with which name there. Electron adds its own LICENSE and LICENSES.chromium.html. */
 export const PAPERS = Object.freeze([['../LICENSE', `LICENSE.${APP_IDENTITY.slug}.txt`], ['NOTICE', 'NOTICE.txt'], ['THIRD-PARTY-NOTICES.md', 'THIRD-PARTY-NOTICES.md']]);
+/** The system the app is built for: this computer's, or `--platform=win32 --arch=x64`. Only a Mac can build for a Mac. */
+function targetOf(argv) {
+  const given = (name, usual) => argv.find((one) => one.startsWith(`--${name}=`))?.slice(name.length + 3) ?? usual;
+  const target = { platform: given('platform', process.platform), arch: given('arch', process.arch) };
+  if (!['darwin', 'linux', 'win32'].includes(target.platform) || !['x64', 'arm64'].includes(target.arch)) throw new Error(`no app is built for ${target.platform} ${target.arch}`);
+  return Object.freeze(target);
+}
+export const TARGET = targetOf(process.argv);
 /** What Electron's own app asks macOS for, and this one never uses. */
 const NOT_NEEDED = ['NSAppTransportSecurity', 'NSAudioCaptureUsageDescription', 'NSBluetoothAlwaysUsageDescription', 'NSBluetoothPeripheralUsageDescription', 'NSCameraUsageDescription', 'NSMicrophoneUsageDescription'];
 
@@ -52,17 +60,17 @@ const FUSES = {
 };
 
 /** The file the fuses live in, and what a person starts. */
-export function programIn(directory, platform = process.platform) {
+export function programIn(directory, platform = TARGET.platform) {
   const name = manifest.productName;
   if (platform === 'darwin') return path.join(directory, `${name}.app`, 'Contents', 'MacOS', name);
   return path.join(directory, platform === 'win32' ? `${name}.exe` : name);
 }
 
-export const outputDirectory = () => path.join(APP, 'out', `${manifest.productName}-${process.platform}-${process.arch}`);
+export const outputDirectory = () => path.join(APP, 'out', `${manifest.productName}-${TARGET.platform}-${TARGET.arch}`);
 
 export function resourcesDirectory() {
   const beside = path.dirname(programIn(outputDirectory()));
-  return process.platform === 'darwin' ? path.join(beside, '..', 'Resources') : path.join(beside, 'resources');
+  return TARGET.platform === 'darwin' ? path.join(beside, '..', 'Resources') : path.join(beside, 'resources');
 }
 
 /**
@@ -121,13 +129,13 @@ async function build() {
   if (process.argv.includes('--distribute') && !existsSync(path.join(APP, 'src', 'data', 'contributors.json'))) throw new Error('the real list of contributors is not here');
   const [directory] = await packager({
     dir: APP, out: path.join(APP, 'out'), overwrite: true, asar: true, prune: true, quiet: true,
-    platform: process.platform, arch: process.arch, name: manifest.productName, executableName: manifest.productName,
+    platform: TARGET.platform, arch: TARGET.arch, name: manifest.productName, executableName: manifest.productName,
     appBundleId: APP_IDENTITY.id, electronVersion: manifest.devDependencies.electron,
-    icon: systemIcon(process.platform), ignore: (file) => !isShipped(file),
+    icon: systemIcon(TARGET.platform), ignore: (file) => !isShipped(file),
   });
-  if (process.platform === 'darwin') askForLess(directory);
+  if (TARGET.platform === 'darwin') askForLess(directory);
   await flipFuses(programIn(directory), { ...FUSES, resetAdHocDarwinSignature: false });
-  if (process.platform === 'darwin') signAgain(directory);
+  if (TARGET.platform === 'darwin') signAgain(directory);
   for (const [from, to] of PAPERS) await cp(path.join(APP, from), path.join(directory, to));
   console.log(`built ${path.relative(APP, directory)}, unsigned`);
 }

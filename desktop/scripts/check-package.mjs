@@ -77,6 +77,7 @@ expect('it refuses a debugger port', await start(['--remote-debugging-port=0', '
 expect('it refuses a switch that nobody listed', await start(['--a-switch-nobody-knows', '--self-check']), 3);
 expect('it refuses the same with one dash', await start(['-remote-debugging-port=0', '--self-check']), 3);
 expect('it refuses a dash alone', await start(['-', '--self-check']), 3);
+for (const argument of [' --remote-debugging-port=0', '\t--a-switch-nobody-knows', ' --no-sandbox', '--no-sandbox', 'a-file']) expect(`it refuses ${JSON.stringify(argument)}`, await start([argument, '--self-check']), 3);
 expect('it does not run as plain Node.js', await start(['--self-check'], { ELECTRON_RUN_AS_NODE: '1' }), 0);
 
 if (problems.length > 0) { console.error(`${problems.length} problem(s)`); process.exitCode = 1; }

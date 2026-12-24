@@ -147,6 +147,7 @@ function Form() {
       {state.saved === 'proposed' && !state.unsaved && <Message tone="info">{t('config.proposed')}</Message>}
       <OtherNames />
       {state.saved === 'more' && <Message tone="warning">{t('config.more')}</Message>}
+      {state.saved === 'aside' && <Message tone="warning">{t('config.aside')}</Message>}
       {state.saved === 'migrated' && <Message tone="info">{t('config.migrated')}</Message>}
       {state.errors.length > 0 && <ErrorSummary />}
       <Stack id="config" role="form" labelledBy="title">

@@ -9,13 +9,13 @@
  */
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
-import { chmod, cp, mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises';
+import { chmod, cp, mkdir, mkdtemp, readdir, rm, symlink, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { APP as IDENTITY, PRODUCT } from '../../src/core/identity.mjs';
 import { LINUX_ICONS } from '../icons.mjs';
-import { outputDirectory } from '../package.mjs';
+import { outputDirectory, TARGET } from '../package.mjs';
 
 const APP = fileURLToPath(new URL('../../', import.meta.url));
 export const INSTALL_DIRECTORY = `/opt/${IDENTITY.slug}`;
@@ -23,7 +23,7 @@ export const INSTALL_DIRECTORY = `/opt/${IDENTITY.slug}`;
 const DEPENDS = 'libgtk-3-0t64 | libgtk-3-0, libnss3, libasound2t64 | libasound2, libgbm1, libxss1, libxtst6, libatk-bridge2.0-0t64 | libatk-bridge2.0-0, xdg-utils';
 
 /** People get the x64 one, from the release workflow. The other is for a check on a computer with an ARM processor. */
-export const debArchitecture = (arch = process.arch) => ({ x64: 'amd64', arm64: 'arm64' })[arch] ?? arch;
+export const debArchitecture = (arch = TARGET.arch) => ({ x64: 'amd64', arm64: 'arm64' })[arch] ?? arch;
 
 /** Debian puts a beta before its release with `~`, as the app does. */
 export const debVersion = (version) => version.replace('-', '~');
@@ -58,6 +58,23 @@ chown root:root ${INSTALL_DIRECTORY}/chrome-sandbox
 chmod 4755 ${INSTALL_DIRECTORY}/chrome-sandbox
 `;
 
+/** What can be started, and the helper, which works only when it is root's. Everything else is only read. */
+const PROGRAMS = { [IDENTITY.name]: 0o755, 'chrome_crashpad_handler': 0o755, 'chrome-sandbox': 0o4755 };
+
+/**
+ * Every mode is set here and none is taken from this computer: a folder that only its builder may read would be
+ * installed like that, and nobody else could start the app.
+ */
+async function setModes(root) {
+  await chmod(root, 0o755);
+  for (const entry of await readdir(root, { recursive: true, withFileTypes: true })) {
+    const file = path.join(entry.parentPath, entry.name);
+    if (entry.isDirectory()) await chmod(file, 0o755);
+    else if (entry.isFile()) await chmod(file, entry.parentPath === path.join(root, INSTALL_DIRECTORY) ? PROGRAMS[entry.name] ?? 0o644 : 0o644);
+  }
+  await chmod(path.join(root, 'DEBIAN/postinst'), 0o755);
+}
+
 /** Everything the package puts on a computer, in `root`, with the files that dpkg-deb reads. */
 export async function layOut({ built, root, version, maintainer }) {
   const entry = path.join(root, 'usr/share/applications', `${IDENTITY.id}.desktop`);
@@ -71,7 +88,8 @@ export async function layOut({ built, root, version, maintainer }) {
   await writeFile(entry, DESKTOP_ENTRY);
   const kib = execFileSync('du', ['-sk', path.join(root, 'opt')], { encoding: 'utf8' }).split('\t')[0];
   await writeFile(path.join(root, 'DEBIAN/control'), control(version, kib, maintainer));
-  await writeFile(path.join(root, 'DEBIAN/postinst'), POSTINST, { mode: 0o755 });
+  await writeFile(path.join(root, 'DEBIAN/postinst'), POSTINST);
+  await setModes(root);
 }
 
 async function build() {
@@ -82,7 +100,6 @@ async function build() {
   const { version } = JSON.parse(readFileSync(path.join(APP, 'package.json'), 'utf8'));
   const root = await mkdtemp(path.join(os.tmpdir(), 'foundry-deb-'));
   try {
-    await chmod(root, 0o755);
     await layOut({ built, root, version, maintainer });
     const out = path.join(APP, 'out', `${IDENTITY.slug}_${version}_${debArchitecture()}.deb`);
     execFileSync('dpkg-deb', ['--build', '--root-owner-group', root, out], { stdio: 'inherit' });

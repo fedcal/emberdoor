@@ -4,16 +4,22 @@
  * have a folder, where the name of a file says nothing about the project it is for.
  */
 import { createHash, randomUUID } from 'node:crypto';
-import { copyFile, readdir, readFile, rename, unlink } from 'node:fs/promises';
+import { readdir, readFile, stat, unlink } from 'node:fs/promises';
 import path from 'node:path';
 import { writeJson } from './files.mjs';
 
 const missing = (error) => error.code === 'ENOENT';
 
-/** A copy, so that there is a document at every moment. One that may not be read can still be moved. */
-const leaveBeside = (file, kept) => copyFile(file, kept).catch(() => rename(file, kept));
+/** The old documents that were left beside `file`, the last one first. */
+async function keptOf(file) {
+  const [directory, start] = [path.dirname(file), `${path.basename(file)}.`];
+  const names = await readdir(directory).catch((error) => { if (missing(error)) return []; throw error; });
+  const files = names.filter((name) => name.startsWith(start) && name.endsWith('.kept')).map((name) => path.join(directory, name));
+  const dated = await Promise.all(files.map(async (name) => ({ name, at: (await stat(name)).mtimeMs })));
+  return dated.toSorted((a, b) => b.at - a.at).map(({ name }) => name);
+}
 
-export function createJsonStore(directory) {
+export function createJsonStore(directory, { disk } = {}) {
   const listeners = new Set();
   const tell = (change) => { for (const listener of listeners) listener(change); };
   const fileOf = (collection, id) => (id === undefined ? path.join(directory, `${collection}.json`) : path.join(directory, collection, `${createHash('sha256').update(id).digest('hex').slice(0, 32)}.json`));
@@ -31,15 +37,23 @@ export function createJsonStore(directory) {
   }
 
   return {
-    read: (collection, id) => readDocument(fileOf(collection, id)),
+    async read(collection, id) {
+      const file = fileOf(collection, id);
+      const here = await readDocument(file);
+      const [kept] = here.state === 'absent' ? await keptOf(file) : [];
+      if (!kept) return here;
+      const old = await readDocument(kept);
+      return old.state === 'found' ? { ...old, aside: true } : old;
+    },
     async write(collection, id, content, { keep = false } = {}) {
       const file = fileOf(collection, id);
-      if (keep || (await readDocument(file)).state === 'damaged') await leaveBeside(file, `${file}.${randomUUID()}.kept`);
-      await writeJson(file, content);
+      const beside = keep || (await readDocument(file)).state === 'damaged' ? `${file}.${randomUUID()}.kept` : null;
+      await writeJson(file, content, { beside, disk });
       tell({ collection, id });
     },
     async remove(collection, id) {
-      await unlink(fileOf(collection, id)).catch((error) => { if (!missing(error)) throw error; });
+      const file = fileOf(collection, id);
+      for (const one of [...await keptOf(file), file]) await unlink(one).catch((error) => { if (!missing(error)) throw error; });
       tell({ collection, id });
     },
     async list(collection) {

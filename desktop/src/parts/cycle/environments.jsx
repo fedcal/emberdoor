@@ -1,20 +1,23 @@
 import { hostOf } from '../../core/approvals.mjs';
 import { APPROVALS, ROLES } from '../../core/delivery-file.mjs';
 import { placesOf } from '../../core/release.mjs';
-import { Button, Facts, Frame, Place, Row, Tiles, Words } from '../../ui/kit.jsx';
+import { Button, Facts, Frame, Message, Place, Row, Tiles, Words } from '../../ui/kit.jsx';
 import { useInterface } from '../../ui/platform.mjs';
 
 /** The app has a word for some; any other is the project's own, and is shown as it is. */
 const wordFor = (t, kind, known, value) => (known.includes(value) ? t(`delivery.${kind}.${value}`) : value);
 
-function Address({ environment: { id, name, url, opens } }) {
+function Address({ environment: { id, name, url, opens, unusual } }) {
   const { t, session } = useInterface();
   if (url === '') return <Words>{t('delivery.address.none')}</Words>;
   return (
-    <Row>
-      <Words>{url}</Words>
-      {opens && <Button id={`open-${id}`} name={t('delivery.open.name', { name: `${name}, ${hostOf(url)}` })} onPress={() => session.openDeliveryPage(`environment.${id}`)}>{t('delivery.open')}</Button>}
-    </Row>
+    <>
+      <Row>
+        <Words>{url}</Words>
+        {opens && <Button id={`open-${id}`} name={t('delivery.open.name', { name: `${name}, ${hostOf(url)}` })} onPress={() => session.openDeliveryPage(`environment.${id}`)}>{t('delivery.open')}</Button>}
+      </Row>
+      {unusual && <Message tone="warning">{t('delivery.address.unusual')}</Message>}
+    </>
   );
 }
 
