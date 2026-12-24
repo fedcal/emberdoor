@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { checkOf, connectionOf } from '../../core/connection.mjs';
 import { FIRST } from '../../core/guides.mjs';
 import { writtenFor } from '../../core/delivery-form.mjs';
-import { titleOf } from '../../core/form-places.mjs';
+import { mayBeRepeated, titleOf } from '../../core/form-places.mjs';
 import { when } from '../../core/when.mjs';
 import { Badge, Button, Code, Facts, Frame, Heading, Link, List, Message, Panel, Panels, Section, Stack, Words } from '../../ui/kit.jsx';
 import { useInterface } from '../../ui/platform.mjs';
@@ -81,7 +81,7 @@ function Written({ guide, name }) {
   /** The difference takes the place of the form, so it is closed first: what was typed stays. */
   const complete = async () => { if (form.review) session.closeReview(); await session.show('config'); session.moveTo(missing[0] ?? written[0].field); };
   const pairs = [
-    ...written.map(({ field, value }) => [nameOf(field), value]),
+    ...written.map(({ field, value }) => [nameOf(field), mayBeRepeated(field, value) ? value : t('connect.not-repeated')]),
     ...(missing.length > 0 ? [[t('connect.missing'), missing.map(nameOf).join(', ')]] : []),
   ];
   return (

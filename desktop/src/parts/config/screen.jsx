@@ -1,15 +1,10 @@
 import { FORM } from '../../core/delivery-fields.mjs';
-import { fieldsInUse, placeOf } from '../../core/form-places.mjs';
+import { fieldsInUse, placeOf, standing } from '../../core/form-places.mjs';
 import { Button, Choice, Message, OpenProject, Panel, Panels, Section, Stack, Words } from '../../ui/kit.jsx';
 import { useInterface } from '../../ui/platform.mjs';
-import { Contents, NotChecked, Plans } from './beside.jsx';
+import { Check, Contents, NotChecked, Plans, ReadAgain } from './beside.jsx';
 import { ErrorSummary, FormGroup } from './fields.jsx';
 import { Review } from './review.jsx';
-
-function ReadAgain({ primary }) {
-  const { t, session } = useInterface();
-  return <Button id="load-form" primary={primary} starts="config.open" onPress={session.loadForm}>{t('form.again')}</Button>;
-}
 
 /** The file cannot be a form. It says why, and nothing here changes it. */
 function NoForm({ form: { state, problem } }) {
@@ -56,26 +51,27 @@ function targetIn(draft) {
 
 function Form({ form }) {
   const { t, session } = useInterface();
-  const { state, draft, errors, kept, changed, unsaved } = form;
+  const { state, draft, kept, changed, unsaved } = form;
+  const errors = standing(form.errors, draft);
   return (
     <Panels>
       <Panel as="main">
         <Stack>
           <Words>{t('form.explain')}</Words>
           {state === 'absent' && <Message tone="info">{t('form.absent')}</Message>}
-          {changed ? <Changed /> : errors.length > 0 && <ErrorSummary shows={targetIn(draft)} />}
+          {changed ? <Changed /> : errors.length > 0 && <ErrorSummary errors={errors} shows={targetIn(draft)} />}
           <Comments {...form} />
-          {kept.length > 0 && <Words quiet>{t('form.kept', { names: kept.join(', ') })}</Words>}
         </Stack>
         <Stack id="config" role="form" labelledBy="title">
           {FORM.map((group) => <FormGroup key={group.id} group={group} />)}
           <Section bare id="finish" title={t('form.finish')}>
             <Words quiet>{t(unsaved ? 'form.unsaved' : 'form.finish.explain')}</Words>
+            {kept.length > 0 && <Words quiet>{t('form.kept', { names: kept.join(', ') })}</Words>}
             <Button id="review-form" primary starts="config.review" disabled={changed} onPress={session.reviewForm}>{t('form.review')}</Button>
           </Section>
         </Stack>
       </Panel>
-      <Panel as="side"><Contents /><NotChecked /><Plans /></Panel>
+      <Panel as="side"><Contents /><Check /><NotChecked /><Plans /></Panel>
     </Panels>
   );
 }

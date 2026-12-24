@@ -1,6 +1,6 @@
 /** Where a field of the form on the delivery file stands, and what is said of it. The fields are in delivery-fields.mjs. */
 import { valueAt } from './at.mjs';
-import { FORM, NEEDS, wordsOf } from './delivery-fields.mjs';
+import { FORM, NEEDS, problemOf, wordsOf } from './delivery-fields.mjs';
 
 const itemName = /^(\d+)\.(.+)$/;
 
@@ -15,14 +15,13 @@ export function placeOf(name) {
   return null;
 }
 
-/** The whole name of a field, for where its group is not in sight: "Environment 2: Address". */
+/** The whole name of a field, for where its group is not in sight: "Environment 2: Address", "Tasks: Site". */
 export function titleOf(t, name) {
   const place = placeOf(name);
   if (!place) return name;
   const { group, field, index } = place;
-  if (!field) return t(`form.group.${group.id}`);
-  const label = t(wordsOf(group, field).label);
-  return index === null ? label : `${t(`form.item.${group.id}`, { number: index + 1 })}: ${label}`;
+  const owner = index === null ? t(`form.group.${group.id}`) : t(`form.item.${group.id}`, { number: index + 1 });
+  return field ? `${owner}: ${t(wordsOf(group, field).label)}` : owner;
 }
 
 /**
@@ -40,6 +39,17 @@ export function fieldsInUse(group, draft) {
   };
   return group.fields.filter(({ id }) => id === provider.id || valueAt(draft, id) !== '' || wanted(id));
 }
+
+/** The errors that still stand. One about a single value goes as soon as that value is right; the others when all is looked at again. */
+export const standing = (errors, draft) => errors.filter(({ field: name, code }) => {
+  const field = placeOf(name)?.field;
+  if (!field || code === 'custom' || code === 'one-production') return true;
+  const value = valueAt(draft, name) ?? '';
+  return problemOf(field, value) !== null || (code === 'required' && value.trim() === '');
+});
+
+/** Whether a value may be shown away from its field. What looks like a password, or is wrong in another way, is seen only there. */
+export const mayBeRepeated = (name, value) => { const field = placeOf(name)?.field; return Boolean(field) && problemOf(field, value) === null; };
 
 /** The platforms that the file names, each once. */
 export const platformsIn = (draft) => [...new Set(FORM.filter(({ list }) => !list).flatMap(({ fields }) => fields.filter(({ known }) => known)).map(({ id }) => valueAt(draft, id)).filter(Boolean))];

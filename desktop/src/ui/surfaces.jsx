@@ -73,11 +73,11 @@ export function Badge({ tone, children, data }) {
 }
 
 /** `children` of a message is one text, or `body` holds more than a sentence. */
-export function Message({ tone, children, body, id, role, labelledBy, focusable }) {
+export function Message({ tone, children, body, id, role, labelledBy, focusable, data }) {
   const { platform, colour, styles } = useInterface();
   const { box, text } = toned(colour, tone);
   return (
-    <View id={id} role={role} aria-labelledby={labelledBy} {...platform.semantics({ focusable })} style={[styles.message, box, tone === 'demo' && styles.dashed]}>
+    <View id={id} role={role} aria-labelledby={labelledBy} {...platform.semantics({ focusable, data })} style={[styles.message, box, tone === 'demo' && styles.dashed]}>
       <Mark tone={tone} />
       {body ? <View style={styles.itemBody}>{body}</View> : <Text style={[styles.text, text]}>{children}</Text>}
     </View>

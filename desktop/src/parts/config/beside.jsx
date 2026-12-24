@@ -1,7 +1,8 @@
+import { checkSummary } from '../../core/delivery-check.mjs';
 import { FORM } from '../../core/delivery-fields.mjs';
-import { placeOf, platformsIn } from '../../core/form-places.mjs';
+import { placeOf, platformsIn, standing } from '../../core/form-places.mjs';
 import { plansOf } from '../../core/guides.mjs';
-import { Badge, Link, List, Section, Words } from '../../ui/kit.jsx';
+import { Badge, Button, Link, List, Message, Section, Words } from '../../ui/kit.jsx';
 import { useInterface } from '../../ui/platform.mjs';
 
 /** The form looks at how a value is written, and at nothing behind it. This says so before somebody counts on it. */
@@ -14,12 +15,34 @@ export function NotChecked() {
   );
 }
 
+export function ReadAgain({ primary }) {
+  const { t, session } = useInterface();
+  return <Button id="load-form" primary={primary} starts="config.open" onPress={session.loadForm}>{t('form.again')}</Button>;
+}
+
+const CHECK_TONE = { ready: 'success', findings: 'warning', 'not-checked': 'unmeasured' };
+
+/** What the command line says of the file on the disk. It is asked for here, and after a write it comes by itself. */
+export function Check() {
+  const { t, session, state: { form: { state, check, changed, unsaved } } } = useInterface();
+  if (state !== 'found') return null;
+  return (
+    <Section id="check" title={t('form.check.title')}>
+      {check && <Message tone={CHECK_TONE[check.verdict]} data={{ check: check.verdict }}>{t(...checkSummary(check))}</Message>}
+      <Words quiet>{t('form.check.explain')}</Words>
+      <Button id="check-form" starts="config.check" onPress={session.checkForm}>{t('form.check')}</Button>
+      {/* When the file has changed, the button to read it stands with that message. */}
+      {!changed && <><ReadAgain />{unsaved && <Words quiet>{t('form.again.loses')}</Words>}</>}
+    </Section>
+  );
+}
+
 /** The parts of a long form, with how many things are to put right in each. Only where it stands beside the form. */
 export function Contents() {
-  const { t, session, state: { form: { errors } }, widthClass } = useInterface();
+  const { t, session, state: { form }, widthClass } = useInterface();
   if (widthClass !== 'wide' && widthClass !== 'widest') return null;
   const item = ({ id }) => {
-    const wrong = errors.filter(({ field }) => placeOf(field)?.group.id === id).length;
+    const wrong = standing(form.errors, form.draft).filter(({ field }) => placeOf(field)?.group.id === id).length;
     return { key: id, content: <><Link onPress={() => session.moveTo(`group-${id}`)}>{t(`form.group.${id}`)}</Link>{wrong > 0 && <Words tone="danger" small>{t('form.errors', { count: wrong })}</Words>}</> };
   };
   return <Section id="contents" title={t('form.contents')}><List items={FORM.map(item)} /></Section>;

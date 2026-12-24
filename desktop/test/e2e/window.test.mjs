@@ -11,7 +11,7 @@ const WINDOWS = process.platform === 'win32';
 const KEY = process.platform === 'darwin' ? 'meta' : 'control';
 const ANY_ACTION = '#page [role=main] [role=button], #page [role=main] button';
 /** What a person comes to a page to do, where it is not the first button there. A new page needs nothing here. */
-const PRIMARY = { project: '#run-doctor', connect: '[id^=toggle-]', config: '#save', approvals: '#open-example', cycle: '#open-example' };
+const PRIMARY = { project: '#run-doctor', connect: '[id^=toggle-]', config: '#review-form', approvals: '#open-example', cycle: '#open-example' };
 
 const inWindow = (s, f, value) => s.app.evaluate(({ BrowserWindow, screen }, [text, v]) => new Function('window', 'screen', 'value', `return (${text})(window, screen, value)`)(BrowserWindow.getAllWindows()[0], screen, v), [String(f), value]);
 const ask = (s, request) => s.script(`window.foundry.ask('display.change', ${JSON.stringify(request)})`);
@@ -159,7 +159,7 @@ describe('closing with changes that are not saved', { skip: WINDOWS }, () => {
       await s.chooseFolder(s.project);
       await s.page.locator('#choose').click();
       await s.page.locator('#view-config').click();
-      const name = s.page.locator('[id="tenant.name"]');
+      const name = s.page.locator('#tenant');
       const windows = () => s.app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().length);
       await name.click();
       await s.page.keyboard.type('Payments');
@@ -182,15 +182,22 @@ describe('closing with changes that are not saved', { skip: WINDOWS }, () => {
     } finally { await s.close(); }
   });
 
-  test('a saved configuration closes with no question', async () => {
+  test('a written configuration closes with no question', async () => {
     const s = await launch({ claude: false });
     try {
       await s.chooseFolder(s.project);
       await s.page.locator('#choose').click();
       await s.page.locator('#view-config').click();
-      for (const [id, text] of [['tenant.name', 'Payments'], ['tenant.id', 'payments']]) { await s.page.locator(`[id="${id}"]`).click(); await s.page.keyboard.type(text); }
-      await s.page.locator('#save').click();
-      await until(async () => (await s.configuration()).data.state, 'saved');
+      await s.page.locator('#tenant').fill('payments');
+      for (const [list, item] of [['components', { id: 'app', path: '.', stack: 'node' }], ['environments', { id: 'live' }]]) {
+        await s.page.locator(`[id="${list}.add"]`).click();
+        for (const [name, text] of Object.entries(item)) await s.page.locator(`[id="${list}.0.${name}"]`).fill(text);
+      }
+      await s.page.locator('[id="environments.0.role"] input').first().check();
+      await s.page.locator('#review-form').click();
+      await s.answerDialogs(1);
+      await s.page.locator('#write-form').click();
+      await s.page.locator('#status', { hasText: 'Written.' }).waitFor();
       await s.app.evaluate(({ app }) => { setTimeout(() => app.quit(), 50); });
       assert.equal(await s.left(), 0, 'an unanswered question would have kept it open');
     } finally { await s.close(); }

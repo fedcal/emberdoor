@@ -1,6 +1,6 @@
 import { valueAt } from '../../core/at.mjs';
 import { wordsOf } from '../../core/delivery-fields.mjs';
-import { fieldsInUse, titleOf } from '../../core/form-places.mjs';
+import { fieldsInUse, standing, titleOf } from '../../core/form-places.mjs';
 import { Button, Choice, Field, Fields, Frame, Heading, Link, List, Message, Problem, Row, Section, Words } from '../../ui/kit.jsx';
 import { useInterface } from '../../ui/platform.mjs';
 
@@ -8,7 +8,7 @@ import { useInterface } from '../../ui/platform.mjs';
 const IN_SIGHT = 4;
 const useProblem = () => {
   const { t, state: { form } } = useInterface();
-  return (name) => { const found = form.errors.find(({ field }) => field === name); return found && t(`invalid.${found.code}`, { line: found.line }); };
+  return (name) => { const found = standing(form.errors, form.draft).find(({ field }) => field === name); return found && t(`invalid.${found.code}`, { line: found.line }); };
 };
 
 /** One field, drawn from what it is. `within` is the heading that says which item of a list it belongs to. */
@@ -74,8 +74,8 @@ function ItemList({ group }) {
 export const FormGroup = ({ group }) => (group.list ? <ItemList group={group} /> : <Group group={group} />);
 
 /** Every problem in one place, each a link to its field (WCAG 2.2 SC 3.3.1). A place that no field shows has no link. */
-export function ErrorSummary({ shows }) {
-  const { t, session, state: { form: { errors } } } = useInterface();
+export function ErrorSummary({ errors, shows }) {
+  const { t, session } = useInterface();
   const item = ({ field, code, line }, i) => {
     const says = t(`invalid.${code}`, { line });
     const target = shows(field);

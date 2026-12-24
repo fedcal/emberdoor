@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { replaceAt } from '../../src/core/at.mjs';
 import { FORM } from '../../src/core/delivery-fields.mjs';
 import { openForm } from '../../src/core/delivery-form.mjs';
-import { fieldsInUse, placeOf, platformsIn, titleOf } from '../../src/core/form-places.mjs';
+import { fieldsInUse, mayBeRepeated, placeOf, platformsIn, standing, titleOf } from '../../src/core/form-places.mjs';
 import { translator } from '../../src/locales/index.mjs';
 
 const { draft: EMPTY } = openForm(null);
@@ -24,6 +24,7 @@ test('away from its group a field says which item it is of, in both languages', 
   assert.equal(titleOf(en, 'environments.1.url'), 'Environment 2: Address');
   assert.equal(titleOf(it, 'approvers.production.0.accountId'), 'Chi approva la produzione, 1: Id dell’account');
   assert.equal(titleOf(en, 'components'), 'Components');
+  assert.equal(titleOf(en, 'tenant'), 'Project: Identifier');
   assert.equal(titleOf(en, 'something.else'), 'something.else');
 });
 
@@ -35,6 +36,19 @@ test('only the platform is asked until there is one, then what it needs, and a v
   assert.ok(idsOf('tracker', replaceAt(github, 'tracker.site', 'https://a.example')).includes('tracker.site'));
   assert.ok(idsOf('forge', replaceAt(EMPTY, 'forge.provider', 'github')).includes('forge.credentials.token'), 'one that no platform has to have is asked for all');
   assert.deepEqual(idsOf('limits', EMPTY), group('limits').fields.map(({ id }) => id));
+});
+
+test('an error about one value goes when that value is right, and the others stay until all is looked at again', () => {
+  const wrong = [['tenant', 'slug'], ['tracker.provider', 'required'], ['components', 'at-least-one'], ['', 'hidden-secret']].map(([field, code]) => ({ field, code }));
+  const left = (draft) => standing(wrong, draft).map(({ field }) => field);
+  assert.deepEqual(left(replaceAt(EMPTY, 'tenant', 'Not good')), ['tenant', 'tracker.provider', 'components', '']);
+  assert.deepEqual(left(replaceAt(replaceAt(EMPTY, 'tenant', 'rooms'), 'tracker.provider', 'jira')), ['components', '']);
+  assert.deepEqual(standing([{ field: 'environments.0.role', code: 'one-production' }], { ...EMPTY, environments: [{ role: 'production' }] }).length, 1);
+});
+
+test('a value that looks like a password is not repeated away from its field', () => {
+  const secret = ['ghp', 'A1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6Q7r8'].join('_');
+  for (const [name, value, may] of [['forge.credentials.token', secret, false], ['forge.credentials.token', 'HUNTER2', false], ['forge.credentials.token', 'GITHUB_READ_TOKEN', true], ['chat.channel', secret, false], ['chat.channel', '#payments', true], ['nowhere', 'x', false]]) assert.equal(mayBeRepeated(name, value), may, name);
 });
 
 test('the platforms of the file are named once each', () => {

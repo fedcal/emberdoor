@@ -1,9 +1,9 @@
-import { timeOf } from '../../core/time.mjs';
 import { doctorSummary } from '../../core/doctor-output.mjs';
 import { PRODUCT } from '../../core/identity.mjs';
 import { canBeDecided } from '../../core/release.mjs';
 import { visible } from '../../core/plain.mjs';
 import { isWorking } from '../../core/session.mjs';
+import { when } from '../../core/when.mjs';
 import { Badge, Button, Code, ExampleNote, ExampleOffer, Frame, Heading, Link, List, Message, NotRead, OpenProject, Panel, Panels, ReleaseWay, Row, Section, Stack, Tiles, Words } from '../../ui/kit.jsx';
 import { useInterface } from '../../ui/platform.mjs';
 
@@ -50,7 +50,7 @@ function Programs() {
 }
 
 function DoctorResult({ doctor }) {
-  const { t } = useInterface();
+  const { t, state: { settings: { language } } } = useInterface();
   const line = ({ status, label, detail }, i) => ({
     key: i, data: { check: status },
     content: <><Badge tone={CHECK_TONE[status]}>{t(`doctor.${status}`)}</Badge><Words meaning={{ language: 'en' }}>{label}</Words>{detail && <Code>{detail}</Code>}</>,
@@ -59,7 +59,7 @@ function DoctorResult({ doctor }) {
     <Stack id="doctor-result" data={{ verdict: doctor.verdict }}>
       <Message tone={VERDICT_TONE[doctor.verdict]}>{t(...doctorSummary(doctor))}</Message>
       {doctor.verdict !== 'not-run' && <Words quiet>{doctor.examined ? t('doctor.examined', { folder: doctor.examined.folder }) : t('doctor.examined.unknown')}</Words>}
-      {doctor.at && <Words quiet>{t('doctor.at', { time: timeOf(doctor.at) })}</Words>}
+      {doctor.at && <Words quiet>{t('doctor.at', { time: when(doctor.at, language, 'hour') })}</Words>}
       {doctor.checks.length > 0 && <><Words quiet>{t('doctor.english')}</Words><List kind="lines" items={doctor.checks.toSorted((a, b) => FIRST.indexOf(a.status) - FIRST.indexOf(b.status)).map(line)} /></>}
       {doctor.unparsed.length > 0 && <><Heading level={3}>{t('doctor.unparsed')}</Heading><Code>{doctor.unparsed.join('\n')}</Code></>}
     </Stack>

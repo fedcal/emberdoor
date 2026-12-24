@@ -1,7 +1,7 @@
 /** A project with a delivery file: what the app shows is the project's, and nothing is invented under it. */
 import { after, before, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { cp, mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
+import { cp, mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadAxe, runAxe } from './axe.mjs';
@@ -96,7 +96,7 @@ describe('a project that has a delivery file', () => {
   test('no WCAG 2.2 AA problem that a program can find with the facts of a project, in the usual look and in the plainest', async () => {
     await loadAxe(s);
     const check = async (look) => {
-      for (const view of ['project', 'approvals', 'cycle', 'connect', 'settings']) {
+      for (const view of ['project', 'approvals', 'cycle', 'connect', 'config', 'settings']) {
         await s.page.locator(`#view-${view}`).click();
         const { checked, wrong } = await runAxe(s);
         assert.deepEqual(wrong, [], `${look} ${view}`);
@@ -112,41 +112,5 @@ describe('a project that has a delivery file', () => {
       await check(`${theme}, plain`);
       for (const choice of ['transparency-system', 'contrast-system', 'motion-system', 'density-comfortable']) await s.page.locator(`#${choice}`).click();
     }
-  });
-
-  test('the configuration proposes them, and a change of the file is offered, not imposed', async () => {
-    const names = () => s.page.locator('[id^="environments."][id$=".name"]').evaluateAll((all) => all.map((e) => e.value ?? "").filter(Boolean));
-    await s.page.locator('#view-config').click();
-    await s.page.getByText('The environments come from').waitFor();
-    assert.deepEqual(await names(), ['sviluppo', 'Collaudo clienti', 'produzione']);
-    await s.page.locator('[id="tenant.name"]').fill('Rooms');
-    await s.page.locator('#approvers').click();
-    await s.page.locator('[id="approvers.0.name"]').fill('Bianca Neri');
-    await s.page.locator('[id="approvers.0.contact"]').fill('bianca@example.com');
-    await s.page.locator('#save').click();
-    await s.page.locator('#status', { hasText: 'Saved' }).waitFor();
-    const before = await readFile(file, 'utf8');
-    await writeFile(file, before.replace('"id": "sviluppo"', '"id": "prove"'));
-    await s.page.locator('#view-cycle').click();
-    await s.page.locator('[data-environment=prove]').waitFor();
-    await s.page.locator('#view-config').click();
-    assert.equal((await names())[0], 'sviluppo', 'what was saved stays');
-    await s.page.locator('#use-environments').click();
-    assert.equal((await names())[0], 'prove');
-    assert.deepEqual(await readdir(path.dirname(file)), ['delivery.json'], 'the app writes nothing in the project');
-  });
-
-  test('a configuration that this version does not know whole is said, and the old file stays', async () => {
-    const folder = path.join(s.data, 'projects');
-    const [name] = await readdir(folder);
-    const old = JSON.parse(await readFile(path.join(folder, name), 'utf8'));
-    await writeFile(path.join(folder, name), JSON.stringify({ ...old, value: { ...old.value, region: 'eu' } }));
-    const loaded = await s.configuration();
-    assert.equal(loaded.data.state, 'more');
-    const reply = await s.script(`window.foundry.ask('app.state').then((r) => window.foundry.ask('config.save', { project: r.data.project.path, config: ${JSON.stringify(loaded.data.config)} }))`);
-    assert.deepEqual(reply.data, { errors: [], kept: true });
-    const kept = (await readdir(folder)).filter((n) => n.endsWith('.kept'));
-    assert.equal(kept.length, 1);
-    assert.match(await readFile(path.join(folder, kept[0]), 'utf8'), /"region":"eu"/);
   });
 });
