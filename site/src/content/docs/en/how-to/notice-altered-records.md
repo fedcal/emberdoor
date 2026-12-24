@@ -32,7 +32,12 @@ you want to keep, for example before a commit.
 |---|---|
 | 0 | every link holds and every sealed record is as it was |
 | 1 | something does not hold; the line `BREAKS` names the first link, the file and the line |
-| 2 | it could not be measured: no chain, an unreadable file, a bad argument |
+| 2 | it could not be measured: no chain, something that could not be read, a chain in a second state folder, a bad argument. `BREAKS` lines can be printed too |
+
+A link or a folder where a record should be is never passed over: it is `BREAKS` if the path was sealed and
+`UNREAD` if it was not. A record that may not be read is `UNREAD`. A project has one chain. If another state folder holds a
+second one, `check` names it and answers 2, and `seal` seals nothing until you have looked at why there are
+two. In a project that still has an older state folder, `seal` prints the path of the chain: use that one.
 
 Records with no link are listed as `not covered`. That is not a failure: an existing project stays
 valid, and with no chain at all the check answers 2, never 0.
@@ -51,11 +56,24 @@ The earlier digest stays in the chain. An altered or removed **line** of a ledge
 this way. If you find one, find out what happened; to start over, you have to move the chain file away
 yourself, and an anchor you kept will show that you did.
 
+## Where the check works
+
+The check compares the chain with the records themselves, so it works only where the records are. In a copy
+of the project that has the chain and not a sealed record, such as a clone, the record reads as gone and
+`check` answers 1. Check on the machine that holds the records, or commit the ledger and the approvals
+together with the chain: read the ledger first, it records commands and can hold secrets. Receipts live in
+`.emberdoor/scratch/`, which `init` keeps out of git, so once a receipt is sealed, check on that machine.
+Do not run `seal --accept-changed` in a copy: it can record the missing files as removed.
+
 ## Keep an anchor outside
 
 The chain sits next to the records. Somebody who can write both can change a record, delete the chain
-and seal again, or cut the last links of the chain: a plain `check` passes. Only a copy kept where that
-person cannot write shows it.
+and seal again, or cut the last links of the chain: a plain `check` passes. That includes the agent whose
+actions are recorded: no gate protects the ledger or the chain from its shell commands. Only a copy kept
+where that person cannot write shows it.
+
+An anchor, or a signature, covers its own link and those before it. The links after the anchored or signed
+one can still be cut or rewritten, and the check passes. Take a new anchor after each seal.
 
 ```bash
 emberdoor records anchor                       # prints <link number>:<hash>
@@ -66,11 +84,13 @@ Or commit the chain and compare with a commit. Git is read only when you ask:
 
 ```bash
 git add .emberdoor/audit/chain.jsonl && git commit -m "record anchor"
-emberdoor records check --anchor-commit HEAD
+git rev-parse HEAD                                       # keep this id somewhere else
+emberdoor records check --anchor-commit <commit id you kept>
 ```
 
-A local commit can be rewritten by whoever can write the repository. A commit already pushed to a
-branch that refuses force pushes, or the printed line stored in another system, is a stronger anchor.
+Give the id of the commit, kept elsewhere: a branch name or `HEAD` follows whoever can commit, who can
+rewrite the chain and commit it again without rewriting any history. A commit that exists only locally can
+also be discarded; if git can no longer read it, `check` answers 2.
 
 ## Signature: verification only
 
@@ -92,6 +112,6 @@ yet. The command warns when the public key is inside the project.
 - That a record was true. A line written falsely is chained as faithfully as a true one.
 - Anything about a change made before the record was sealed.
 - Anything about lines added after the last seal: they are reported as not covered.
-- Without an anchor, that the chain was not rewritten or cut.
+- Without an anchor, that the chain was not rewritten or cut; with one, anything about the links after it.
 - That something happened at all if no record of it was written.
 - Anything about the hooks or the release you installed. For that see [Limits](/en/start/limits/).
