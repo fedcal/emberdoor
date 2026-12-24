@@ -44,8 +44,9 @@ So the states of all the deployments of an environment are read, up to thirty: o
 - one has no success left among its states, and the last known success is itself older than 90 days;
 - one has more states than were read.
 
-Then no version is shown, and `later` is null too. With `more` false, `last` null means that none succeeded. `later` is the newest one that
-did not succeed, when it was made after the last one or when none succeeded.
+Then no version is shown, and `later` is null too. With `more` false, `last` null means that none counts as succeeded: one that
+succeeded and was then reported as failed counts as failed. `later` is the newest one that does not count as succeeded, when it was made
+after the last one or when there is no last one.
 
 ## When something goes wrong
 
