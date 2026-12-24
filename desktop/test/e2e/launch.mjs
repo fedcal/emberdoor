@@ -1,7 +1,9 @@
 /**
  * Starts the real app, unpackaged, in a computer of its own: a temporary home, data directory and
  * PATH. `claude` is a stand-in that answers two questions and writes down every question it is
- * asked. The Foundry plugin is a copy of this repository's, so the real `foundry doctor` runs.
+ * asked and the environment it was given. The Foundry plugin is a copy of this repository's, so the real
+ * `foundry doctor` runs. It is presented as a later version, because the app runs the checks
+ * only of a plugin that is new enough.
  */
 import { chmod, cp, mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
@@ -15,9 +17,11 @@ const APP = fileURLToPath(new URL('../../', import.meta.url));
 const PLUGIN = path.join(APP, '..', 'plugins', 'foundry-core');
 const WINDOWS = process.platform === 'win32';
 const CLOSE_MS = 60_000;
+/** Put in the app's environment under three names; no program it starts may see it. */
+export const PLANTED = 'planted-value-of-the-app-environment';
 
-async function writeClaude(bin, home, installed) {
-  await writeFile(path.join(home, 'plugins.json'), JSON.stringify([{ id: 'foundry-core@foundry', version: '0.0.1', enabled: true, installPath: installed }]));
+async function writeClaude(bin, home, installed, version) {
+  await writeFile(path.join(home, 'plugins.json'), JSON.stringify([{ id: 'foundry-core@foundry', version, enabled: true, installPath: installed }]));
   if (WINDOWS) {
     const manifest = path.join(bin, 'node_modules', '@anthropic-ai', 'claude-code');
     await mkdir(manifest, { recursive: true });
@@ -26,24 +30,26 @@ async function writeClaude(bin, home, installed) {
     return;
   }
   const program = path.join(bin, 'claude');
-  await writeFile(program, `#!/bin/sh\necho "$*" >> "$HOME/asked.txt"\ncase "$*" in\n  --version) echo "9.8.7 (stand-in)";;\n  "plugin list --json") /bin/cat "$HOME/plugins.json";;\n  *) exit 1;;\nesac\n`);
+  await writeFile(program, `#!/bin/sh\necho "$*" >> "$HOME/asked.txt"\n/usr/bin/env >> "$HOME/given.txt"\ncase "$*" in\n  --version) echo "9.8.7 (stand-in)";;\n  "plugin list --json") /bin/cat "$HOME/plugins.json";;\n  *) exit 1;;\nesac\n`);
   await chmod(program, 0o755);
 }
 
 /** `code` is what Electron runs: this folder, or the archive of a finished build. */
-export async function launch({ claude = true, code = APP } = {}) {
+export async function launch({ claude = true, code = APP, foundry = '99.0.0' } = {}) {
   const home = await realpath(await mkdtemp(path.join(os.tmpdir(), 'foundry-desktop-e2e-')));
   const [bin, project, data] = ['bin', 'payments', 'data'].map((name) => path.join(home, name));
   for (const directory of [bin, project, data]) await mkdir(directory);
   if (claude) {
     const installed = path.join(home, '.claude', 'plugins', 'cache', 'foundry', 'foundry-core', '0.0.1');
     await cp(PLUGIN, installed, { recursive: true, filter: (file) => path.basename(file) !== 'test' });
-    await writeClaude(bin, home, installed);
+    await writeClaude(bin, home, installed, foundry);
   }
   const { HOME, USERPROFILE, CLAUDE_CONFIG_DIR, ELECTRON_RUN_AS_NODE, SHELL, PATH, Path, ...rest } = process.env;
-  const env = { ...rest, HOME: home, USERPROFILE: home, FOUNDRY_DESKTOP_DATA: data, PATH: claude ? [bin, path.dirname(process.execPath)].join(path.delimiter) : bin };
+  const env = { ...rest, GITHUB_TOKEN: PLANTED, ANTHROPIC_API_KEY: PLANTED, FOUNDRY_PLANTED: PLANTED, HOME: home, USERPROFILE: home, FOUNDRY_DESKTOP_DATA: data, PATH: claude ? [bin, path.dirname(process.execPath)].join(path.delimiter) : bin };
   // The mock keychain keeps macOS from asking about a keychain that a temporary home does not have.
   const app = await _electron.launch({ executablePath: require('electron'), args: [code, '--use-mock-keychain', '--lang=en-US'], env });
+  // No test may open anything on the computer it runs on: `opened()` says what would have been.
+  await app.evaluate(({ shell }) => { globalThis.opened = []; shell.openExternal = async (url) => { globalThis.opened.push(url); }; });
   const page = await app.firstWindow();
   await page.locator('h1').waitFor();
   if ((await page.locator('#language').inputValue()) !== 'en') await page.locator('#language').selectOption('en');
@@ -51,12 +57,14 @@ export async function launch({ claude = true, code = APP } = {}) {
   const script = (code) => app.evaluate(({ BrowserWindow }, text) => BrowserWindow.getAllWindows()[0].webContents.executeJavaScript(text), code);
   return {
     app, page, home, project, data, script,
+    opened: () => app.evaluate(() => globalThis.opened),
     /** Answers the next dialogs of the system in place of a person; `asked()` is what they said. */
     answerDialogs: (response) => app.evaluate(({ dialog }, r) => {
       dialog.showMessageBox = async (_window, options) => { globalThis.asked = options; return { response: r }; };
     }, response),
     asked: () => app.evaluate(() => globalThis.asked ?? null),
     chooseFolder: (folder) => app.evaluate(({ dialog }, f) => { dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [f] }); }, folder),
+    given: () => readFile(path.join(home, 'given.txt'), 'utf8'),
     questions: async () => (await readFile(path.join(home, 'asked.txt'), 'utf8').catch(() => '')).trim().split('\n').filter(Boolean),
     /**
      * Closes the app and says how long it took, or null when it had to be stopped: this one process,

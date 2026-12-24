@@ -19,10 +19,10 @@ const semantics = ({ level, describedBy, invalid, required, current, controls, l
 });
 
 /** React Native has no list of choices, so each platform brings its own: here, the browser's. */
-function Select({ id, labelledBy, value, options, onChange, colour }) {
+function Select({ id, labelledBy, describedBy, value, options, onChange, colour }) {
   const look = { color: colour('text-default'), backgroundColor: colour('surface-raised'), borderColor: colour('border-strong') };
   return (
-    <select id={id} aria-labelledby={labelledBy} value={value} style={look} onChange={(event) => onChange(event.target.value)}>
+    <select id={id} aria-labelledby={labelledBy} aria-describedby={describedBy} aria-invalid={describedBy ? true : undefined} value={value} style={look} onChange={(event) => onChange(event.target.value)}>
       {options.map((option) => <option key={option.value} value={option.value} lang={option.language}>{option.text}</option>)}
     </select>
   );

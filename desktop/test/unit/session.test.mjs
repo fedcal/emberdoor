@@ -34,6 +34,49 @@ test('opening a project loads its configuration, looks for the programs and move
   assert.deepEqual([state().project.name, state().saved, state().programs, state().focus.id], ['payments', 'new', { claude: { state: 'absent' } }, 'title']);
 });
 
+test('a new window of an app with a project already open shows all of it', async () => {
+  const { session, state } = setup({ 'app.state': { settings: { language: 'en', theme: 'system' }, person: 'maria', project: { name: 'payments', path: '/work/payments' } } });
+  await session.start();
+  assert.deepEqual([state().saved, state().programs, state().busy, state().status], ['new', { claude: { state: 'absent' } }, false, null]);
+});
+
+test('what was said on one page does not follow to the next', async () => {
+  const { session, state } = setup({ 'config.save': { errors: [] } });
+  await session.start();
+  await session.chooseProject();
+  await session.save();
+  assert.equal(state().status.key, 'config.saved');
+  session.show('approvals');
+  assert.equal(state().status, null);
+});
+
+test('changes that were not saved are lost only when asked twice', async () => {
+  let path = '/one';
+  const { session, asked, state } = setup({ 'project.choose': () => ({ name: 'x', path }) });
+  await session.start();
+  await session.chooseProject();
+  session.setStore('tools.jira.credential', 'env');
+  session.setField('tools.jira.credential.name', 'JIRA_TOKEN');
+  session.setStore('tools.jira.credential', '');
+  assert.deepEqual([valueAt(state().draft, 'tools.jira.credential'), state().unsaved], [{ store: '', name: '' }, true]);
+  path = '/two';
+  const before = asked.length;
+  await session.chooseProject();
+  assert.deepEqual([asked.length, state().status.key, state().project.path], [before, 'config.lose', '/one']);
+  await session.chooseProject();
+  assert.deepEqual([state().project.path, state().unsaved], ['/two', false]);
+});
+
+test('the language can be changed while a check is running', async () => {
+  let finish;
+  const { session, state } = setup({ 'project.doctor': () => new Promise((resolve) => { finish = resolve; }), 'settings.change': (s) => s });
+  const running = session.runDoctor();
+  await session.changeSetting('language', 'it');
+  assert.deepEqual([state().settings.language, state().busy], ['it', true]);
+  finish({ verdict: 'passed' });
+  await running;
+});
+
 test('a problem is said, and an answer that never comes back is a problem too', async () => {
   const { session, state } = setup({ 'project.doctor': { error: 'no-project' }, 'project.startClaude': () => { throw new Error('gone'); } });
   await session.runDoctor();

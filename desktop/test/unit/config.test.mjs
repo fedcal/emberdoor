@@ -1,19 +1,21 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { emptyConfig, validateConfig, looksLikeSecret } from '../../src/core/config.mjs';
+import { emptyConfig, looksLikeSecret, STORES, validateConfig } from '../../src/core/config.mjs';
+import { replaceAt } from '../../src/core/session.mjs';
 
+const none = { store: '', name: '' };
 const good = () => ({
   tenant: { name: 'Acme Payments', id: 'acme-payments' },
   tools: {
-    jira: { site: 'https://acme.atlassian.net', project: 'PAY', credential: 'keychain:jira' },
-    slack: { channel: '#pay-delivery', credential: '' },
-    teams: { channel: '', credential: '' },
-    repository: { url: 'https://github.com/acme/payments', credential: 'env:GITHUB_TOKEN' },
+    jira: { site: 'https://acme.atlassian.net', project: 'PAY', credential: { store: 'keychain', name: 'jira-token' } },
+    slack: { channel: '#pay-delivery', credential: none },
+    teams: { channel: '', credential: none },
+    repository: { url: 'https://github.com/acme/payments', credential: { store: 'env', name: 'GITHUB_TOKEN' } },
   },
   environments: {
-    development: { url: 'http://localhost:8080', credential: '' },
-    acceptance: { url: 'https://uat.acme.example', credential: 'vault:kv/uat' },
-    production: { url: 'https://acme.example', credential: 'op://prod/deploy/token' },
+    development: { url: 'http://localhost:8080', credential: none },
+    acceptance: { url: 'https://uat.acme.example', credential: { store: 'vault', name: 'kv/uat' } },
+    production: { url: 'https://acme.example', credential: { store: 'op', name: 'Prod vault/deploy/token' } },
   },
   approvers: [{ name: 'Bianca Neri', contact: 'bianca@acme.example' }],
 });
@@ -57,7 +59,7 @@ test('acceptance and production need https; http is accepted only for this compu
   const env = (development, acceptance, production) => codes(validateConfig({
     ...good(),
     environments: {
-      development: { url: development, credential: '' }, acceptance: { url: acceptance, credential: '' }, production: { url: production, credential: '' },
+      development: { url: development, credential: none }, acceptance: { url: acceptance, credential: none }, production: { url: production, credential: none },
     },
   }));
   assert.deepEqual(env('http://127.0.0.1:3000', 'https://a.example', 'https://b.example'), {});
@@ -89,35 +91,61 @@ test('approvers need a name, and the same person cannot be listed twice', () => 
   assert.equal(codes(r)['approvers.2.contact'], 'duplicate');
 });
 
-test('a credential is a reference to where it is kept, never the credential', () => {
-  const c = good();
-  c.environments.production.credential = 'hunter2';
-  assert.equal(codes(validateConfig(c))['environments.production.credential'], 'reference');
+test('a credential is a place from the list and a name in the form of that place', () => {
+  const said = (credential) => { const c = good(); c.tools.jira.credential = credential; return codes(validateConfig(c)); };
+  for (const [store, name] of [['env', 'JIRA_TOKEN'], ['keychain', 'jira-token'], ['op', 'Team vault/Jira/token'], ['vault', 'kv/uat/jira'], ['aws-sm', 'prod/JiraToken2'], ['azure-kv', 'jira-token'], ['gcp-sm', 'jira_token']]) assert.deepEqual(said({ store, name }), {}, `${store} ${name}`);
+  assert.deepEqual(said({ store: 'env', name: 'jira token' }), { 'tools.jira.credential.name': 'variable' });
+  assert.deepEqual(said({ store: 'keychain', name: 'hunter2' }), { 'tools.jira.credential.name': 'entry' });
+  assert.deepEqual(said({ store: 'op', name: 'token' }), { 'tools.jira.credential.name': 'item' });
+  assert.deepEqual(said({ store: 'keychain', name: '' }), { 'tools.jira.credential.name': 'required' });
+  for (const [store, code] of [['', 'store'], ['a file', 'store'], ['constructor', 'store']]) assert.equal(said({ store, name: 'jira-token' })['tools.jira.credential.store'], code, store);
+  assert.deepEqual(STORES, ['keychain', 'env', 'op', 'vault', 'aws-sm', 'azure-kv', 'gcp-sm']);
 });
 
-// Built by concatenation: the credential scan in CI reads every tracked file, this one included.
-const SECRETS = [
-  'gh' + 'p_' + 'a'.repeat(36), 'github_' + 'pat_' + 'A1'.repeat(20), 'xo' + 'xb-' + '1234567890-abcdef', 'AK' + 'IA' + 'ABCDEFGHIJKLMNOP',
-  'sk-' + 'ant-' + 'x'.repeat(24), 'ATA' + 'TT3' + 'x'.repeat(30), '-----BEGIN ' + 'PRIVATE KEY-----', 'eyJ' + 'hbGciOiJI.eyJ' + 'zdWIiOiIx.c2lnbmF0dXJl',
-];
+// Built from parts: the credential scan in CI reads every tracked file, this one included.
+const join = (...parts) => parts.join('');
+const MIX = 'a8Kd03LmQz7Vb2Xn5Rt9Yw1P';
+const SECRETS = {
+  GitHub: join('gh', 'p_', MIX, MIX), 'GitHub, fine-grained': join('github_', 'pat_', MIX), Slack: join('xo', 'xb-', '1234567890-abcdef'), 'Slack app': join('xa', 'pp-1-', MIX), 'AWS key id': join('AK', 'IA', 'ABCDEFGHIJKLMNOP'),
+  'AWS secret key': join('wJalrXUtnF', 'EMI/K7MDENG/bPxRfi', 'CYz9Qa3Lp0Ks8D'), Anthropic: join('sk-', 'ant-', 'x'.repeat(24)), Atlassian: join('ATA', 'TT3', 'x'.repeat(30)), 'private key': join('-----BEGIN ', 'PRIVATE KEY-----'),
+  'signed token': join('eyJ', 'hbGciOiJI.eyJ', 'zdWIiOiIx.c2lnbmF0dXJl'), Stripe: join('sk_', 'live_', MIX), Google: join('AI', 'za', MIX, 'abcdefghijk'), npm: join('np', 'm_', MIX, 'abcdefgh'), 'GitLab deploy': join('gl', 'dt-', MIX),
+  Vault: join('hv', 's.', MIX), header: join('Authorization: Bea', 'rer ', MIX), 'Slack webhook': join('https://hooks.', 'slack.com/services/T0AAAAAAA/B0BBBBBBB/', MIX), 'Teams webhook': join('https://acme.', 'webhook.office.com/webhookb2/', MIX),
+  'Discord webhook': join('https://discord.com/api/', 'webhooks/123/', MIX), 'address with a token': join('https://acme.example/?access_', 'token=abc'), 'signed address': join('https://acme.blob.core.windows.net/c/f?si', 'g=abc'), 'address with a user': 'https://me:pw@acme.example',
+  'random letters and digits': MIX, 'random, lower case': MIX.toLowerCase(), identifier: '1b4e28ba-2fa1-41d2-883f-0016d3cca427',
+};
+const NAMES = ['tools.jira', 'tools.slack', 'tools.teams', 'tools.repository', 'environments.development', 'environments.acceptance', 'environments.production'].map((at) => `${at}.credential.name`);
+const TEXTS = ['tenant.name', 'tenant.id', 'tools.jira.site', 'tools.jira.project', 'tools.slack.channel', 'tools.teams.channel', 'tools.repository.url', 'environments.development.url', 'environments.acceptance.url', 'environments.production.url', 'approvers.0.name', 'approvers.0.contact'];
+const typed = (field, text, store = 'keychain') => {
+  const c = NAMES.includes(field) ? replaceAt(good(), field.replace(/name$/, 'store'), store) : good();
+  return validateConfig(replaceAt(c, field, text));
+};
 
-test('something that looks like a credential is refused in every text field', () => {
-  for (const s of SECRETS) {
-    assert.equal(looksLikeSecret(s), true, s.slice(0, 8));
-    const c = good();
-    c.tenant.name = s;
-    c.tools.slack.channel = s;
-    c.environments.production.credential = `keychain:${s}`;
-    const got = codes(validateConfig(c));
-    assert.equal(got['tenant.name'], 'secret');
-    assert.equal(got['tools.slack.channel'], 'secret');
-    assert.equal(got['environments.production.credential'], 'secret');
+test('no real credential fits in any field, in any place a credential can be kept', () => {
+  for (const [what, secret] of Object.entries(SECRETS)) {
+    for (const field of TEXTS) assert.notEqual(codes(typed(field, secret))[field], undefined, `${what} in ${field}`);
+    for (const field of NAMES) for (const store of STORES) for (const text of [secret, `${store}:${secret}`]) assert.notEqual(codes(typed(field, text, store))[field], undefined, `${what} as ${store} in ${field}`);
   }
-  assert.equal(looksLikeSecret('Bianca Neri'), false);
+});
+
+test('the form of a name alone refuses what the detector does not know', () => {
+  for (const secret of ['hunter2', 'Summer2024!', 'P@ss-word1', 'k3j9-x2m4-q7p1', 'correct horse battery', 'abc:def', 'tr0ub4dor-3']) {
+    assert.equal(looksLikeSecret(secret), false, `${secret} is not known`);
+    for (const store of STORES) assert.notEqual(codes(typed(NAMES[0], secret, store))[NAMES[0]], undefined, `${secret} in ${store}`);
+  }
+});
+
+test('the detector alone knows every shape in the table that is not an address', () => {
+  for (const [what, secret] of Object.entries(SECRETS)) if (!secret.startsWith('https:')) assert.equal(looksLikeSecret(secret), true, what);
+  for (const plain of ['Bianca Neri', 'jira-token', 'Team vault/Jira/token', '#pay-delivery', 'https://github.com/acme/payments', 'C0123ABCDEF', 'production2024backup']) assert.equal(looksLikeSecret(plain), false, plain);
+});
+
+test('an address is only an address, and a channel is never one', () => {
+  assert.deepEqual(['https://a.example/?x=1', 'https://a.example/#x', 'https://a.example/?'].map((u) => codes(typed('tools.jira.site', u))['tools.jira.site']), Array(3).fill('address-only'));
+  assert.equal(codes(typed('tools.slack.channel', 'https://acme.slack.com/archives/C0123ABCD'))['tools.slack.channel'], 'channel-address');
+  for (const name of ['pay-delivery', '#pagamenti-è', 'C0123ABCDEF']) assert.deepEqual(typed('tools.slack.channel', name).errors, [], name);
+  assert.deepEqual(typed('tools.teams.channel', 'Release Payments').errors, []);
 });
 
 test('an error never repeats the value that was typed', () => {
-  const c = good();
-  c.tools.jira.credential = SECRETS[0];
-  assert.ok(!JSON.stringify(validateConfig(c)).includes(SECRETS[0]));
+  for (const secret of Object.values(SECRETS)) for (const field of [...TEXTS, ...NAMES]) assert.ok(!JSON.stringify(typed(field, secret)).includes(secret), field);
 });

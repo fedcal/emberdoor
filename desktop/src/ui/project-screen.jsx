@@ -2,7 +2,10 @@ import { doctorSummary } from '../core/session.mjs';
 import { Badge, Button, Code, Facts, Frame, Heading, List, Message, Row, Section, Stack, Words } from './kit.jsx';
 import { useInterface } from './platform.mjs';
 
-const STATE_TONE = { found: 'success', absent: 'warning', unknown: 'neutral' };
+const STATE_TONE = { found: 'success', old: 'warning', absent: 'warning', unknown: 'neutral' };
+/** The name this repository gives its marketplace. Anybody can use the same name, so it is a hint and no proof. */
+const USUAL_MARKETPLACE = 'foundry';
+const FIRST = ['fail', 'cnm', 'note', 'ok'];
 const VERDICT_TONE = { passed: 'success', failed: 'danger', 'not-measured': 'warning', unreadable: 'warning', 'not-run': 'neutral' };
 const CHECK_TONE = { ok: 'success', fail: 'danger', cnm: 'warning', note: 'info' };
 const CARD = { flexGrow: 1, flexShrink: 1, flexBasis: 256, width: 'auto' };
@@ -10,20 +13,23 @@ const CARD = { flexGrow: 1, flexShrink: 1, flexBasis: 256, width: 'auto' };
 function Program({ name, found, children }) {
   const { t } = useInterface();
   const off = name === 'foundry' && found.state === 'found' && !found.enabled;
-  const help = found.state === 'found' ? off && t('project.foundry.disabled') : t(`project.${name}.${found.state}`);
+  const cannotAsk = found.reason === 'cannot-ask' ? 'cannot-ask' : found.state;
+  const help = found.state === 'found' ? off && t('project.foundry.disabled') : t(`project.${name}.${cannotAsk}`);
   return (
     <Frame role="listitem" raised space="tight" style={CARD} data={{ program: name, state: found.state }}>
       <Heading level={3}>{t(`project.${name}`)}</Heading>
       <Row><Badge tone={STATE_TONE[found.state]}>{t(`project.state.${found.state}`)}</Badge>{found.version && <Words>{t('project.version', { version: found.version })}</Words>}</Row>
       {help && <Words quiet>{help}</Words>}
+      {found.marketplace && <Words quiet>{t('project.foundry.marketplace', { marketplace: found.marketplace })}</Words>}
+      {found.marketplace && found.marketplace !== USUAL_MARKETPLACE && <Message tone="warning">{t('project.foundry.other-marketplace')}</Message>}
       {children}
     </Frame>
   );
 }
 
 function Programs() {
-  const { t, session, state: { programs } } = useInterface();
-  if (!programs) return <Words quiet>{t('project.looking')}</Words>;
+  const { t, session, state: { programs, busy } } = useInterface();
+  if (!programs) return busy ? <Words quiet>{t('project.looking')}</Words> : <Button id="look-again" onPress={session.look}>{t('project.look')}</Button>;
   return (
     <>
       <Stack role="list" space="cards">
@@ -47,7 +53,7 @@ function DoctorResult({ doctor }) {
   return (
     <Stack id="doctor-result" data={{ verdict: doctor.verdict }}>
       <Message tone={VERDICT_TONE[doctor.verdict]}>{t(doctorSummary(doctor))}</Message>
-      {doctor.checks.length > 0 && <><Words quiet>{t('doctor.english')}</Words><List kind="lines" items={doctor.checks.map(line)} /></>}
+      {doctor.checks.length > 0 && <><Words quiet>{t('doctor.english')}</Words><List kind="lines" items={doctor.checks.toSorted((a, b) => FIRST.indexOf(a.status) - FIRST.indexOf(b.status)).map(line)} /></>}
       {doctor.unparsed.length > 0 && <><Heading level={3}>{t('doctor.unparsed')}</Heading><Code>{doctor.unparsed.join('\n')}</Code></>}
     </Stack>
   );

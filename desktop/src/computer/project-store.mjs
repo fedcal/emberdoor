@@ -5,7 +5,7 @@
  * doctor` reports keys no plugin declares. When the delivery cycle defines its own project file
  * (branch work/delivery-cycle), this module is the one that changes.
  */
-import { createHash } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { readFile, rename } from 'node:fs/promises';
 import path from 'node:path';
 import { emptyConfig, validateConfig } from '../core/config.mjs';
@@ -32,7 +32,7 @@ export function createProjectStore(directory) {
     const { value, errors } = validateConfig(input);
     if (!value) return { errors };
     const file = fileOf(project);
-    if ((await load(project)).state === 'unreadable') await rename(file, `${file}.unreadable`);
+    if ((await load(project)).state === 'unreadable') await rename(file, `${file}.${randomUUID()}.unreadable`);
     await writeJson(file, { project, config: value });
     return { errors: [] };
   }

@@ -24,6 +24,9 @@ const DOCTOR_MS = 70_000;
 /** The shape of a token, invented here and put together so that no scanner mistakes this file for a leak. */
 const CANARY = ['ghp', 'Pr00fPr00fPr00fPr00fPr00fPr00fPr00fPr00f'].join('_');
 
+/** This name exists nowhere, so failing is not enough: the app itself has to be what stopped the request. */
+const PLANTED_ADDRESS = 'https://planted.invalid/';
+
 class CannotMeasure extends Error {}
 const say = (word, text) => console.log(`${word.padEnd(5)}${text}`);
 
@@ -47,21 +50,19 @@ async function watch(s) {
   s.page.on('console', (m) => { if (m.type() === 'error') seen.errors.push(m.text()); });
   s.page.on('pageerror', (e) => seen.errors.push(e.message));
   s.page.on('request', (r) => { if (!r.url().startsWith('app://desktop/')) seen.requests.push(r.url()); });
-  await s.app.evaluate(({ session, shell }) => {
+  await s.app.evaluate(({ session }) => {
     globalThis.stopped = [];
-    globalThis.opened = [];
-    session.defaultSession.webRequest.onErrorOccurred(({ url }) => { globalThis.stopped.push(url); });
-    shell.openExternal = async (url) => { globalThis.opened.push(url); };
+    session.defaultSession.webRequest.onErrorOccurred(({ url, error }) => { globalThis.stopped.push(`${url} ${error}`); });
   });
   const stopped = () => s.app.evaluate(() => globalThis.stopped);
 
   const planted = path.join(s.home, 'planted.txt');
   await writeFile(planted, CANARY);
   await s.script("console.error('planted'); fetch('https://planted.invalid/').catch(() => 0)");
-  await s.app.evaluate(({ session }) => session.defaultSession.fetch('https://planted.invalid/').then(() => 0, () => 0));
+  await s.app.evaluate(({ session }, address) => session.defaultSession.fetch(address).then(() => 0, () => 0), PLANTED_ADDRESS);
   await new Promise((resolve) => { setTimeout(resolve, 300); });
   const { holding } = await filesHolding(s.home, CANARY);
-  if (seen.errors.length < 2 || (await stopped()).length === 0 || holding.length !== 1) {
+  if (seen.errors.length < 2 || !(await stopped()).some((line) => line.startsWith(PLANTED_ADDRESS) && line.endsWith('ERR_BLOCKED_BY_CLIENT')) || holding.length !== 1) {
     throw new CannotMeasure(`a planted problem was not seen (errors ${seen.errors.length}, requests ${(await stopped()).length}, files ${holding.length})`);
   }
   await rm(planted);
@@ -69,7 +70,7 @@ async function watch(s) {
   seen.requests.length = 0;
   await s.app.evaluate(() => { globalThis.stopped.length = 0; });
   say('ok', 'a planted error, a planted request and a planted secret were all seen');
-  return { errors: () => seen.errors, requests: async () => [...seen.requests, ...await stopped()], opened: () => s.app.evaluate(() => globalThis.opened) };
+  return { errors: () => seen.errors, requests: async () => [...seen.requests, ...await stopped()], opened: s.opened };
 }
 
 /** The screens, in the order a person meets them. Each has a picture, taken after its check. */
@@ -102,19 +103,20 @@ function screens(s, watched) {
       await view('config');
       await field('tenant.name').fill('Payments');
       await field('tenant.id').fill('payments');
-      await field('tools.repository.credential').fill(CANARY);
+      await field('tools.repository.credential.store').selectOption('env');
+      await field('tools.repository.credential.name').fill(CANARY);
       await page.locator('#save').click();
       await page.locator('#config-errors').waitFor();
-    }, () => [field('tools.repository.credential')]],
+    }, () => [field('tools.repository.credential.name')]],
     ['form-saved', async () => {
-      await field('tools.repository.credential').fill('env:GITHUB_TOKEN');
+      await field('tools.repository.credential.name').fill('GITHUB_TOKEN');
       await page.locator('#save').click();
       await page.locator('#config-errors').waitFor({ state: 'detached' });
       assert.equal((await s.script("window.foundry.ask('config.load')")).data.state, 'saved');
     }],
     ['approvals', async () => {
       await view('approvals');
-      assert.equal(await page.locator('article .demo').count(), await page.locator('article').count(), 'each card says demo');
+      assert.equal(await page.locator('article [data-demo]').count(), await page.locator('article').count(), 'each card says demo');
     }],
     ['approval-refused', async () => {
       assert.equal(await page.locator('[data-promotion=promo-4] [data-decision=approve]').isDisabled(), true);
@@ -133,6 +135,15 @@ function screens(s, watched) {
   ];
 }
 
+/** The page scrolls inside the window, so for the picture the window is made as tall as the page. */
+async function picture({ page }, name, mask) {
+  const usual = await page.evaluate(() => ({ width: innerWidth, height: innerHeight }));
+  const height = await page.evaluate(() => document.getElementById('page').scrollHeight + document.getElementById('status').offsetHeight);
+  await page.setViewportSize({ width: usual.width, height: Math.max(usual.height, height) });
+  await page.screenshot({ path: path.join(PICTURES, `${name}.png`), mask });
+  await page.setViewportSize(usual);
+}
+
 async function useTheApp(problems) {
   const { launch } = await import('../test/e2e/launch.mjs').catch((error) => { throw new CannotMeasure(`the test tools are not installed: ${error.message}`); });
   const s = await launch({ code: ARCHIVE }).catch((error) => { throw new CannotMeasure(`the app could not be driven: ${error.message.split('\n')[0]}`); });
@@ -147,7 +158,7 @@ async function useTheApp(problems) {
         problems.push(name);
         say('FAIL', `${name}: ${error.message.split('\n')[0]}`);
       }
-      await s.page.screenshot({ path: path.join(PICTURES, `${String(i + 1).padStart(2, '0')}-${name}.png`), fullPage: true, mask: hidden() });
+      await picture(s, `${String(i + 1).padStart(2, '0')}-${name}`, hidden());
     }
     report(problems, 'errors in the console', watched.errors());
     report(problems, 'requests outside the app', await watched.requests());

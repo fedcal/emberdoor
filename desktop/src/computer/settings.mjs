@@ -14,6 +14,12 @@ export function createSettings(file, systemLocale) {
   return {
     get: () => current,
     async load() { current = clean(await readJson(file), defaults); return current; },
-    async change(raw) { current = clean(raw, current); await writeJson(file, current); return current; },
+    /** Written first: when the disk refuses, nothing has changed. */
+    async change(raw) {
+      const next = clean(raw, current);
+      await writeJson(file, next);
+      current = next;
+      return next;
+    },
   };
 }

@@ -41,6 +41,19 @@ test('on Windows an npm shim is never started: its version is read from the pack
   assert.deepEqual(m.started, []);
 });
 
+test('on Windows the real program of the npm package is started, by its full path', async () => {
+  const program = 'C:\\npm\\node_modules\\@anthropic-ai\\claude-code\\bin\\claude.exe';
+  const m = machine({ platform: 'win32', searchPath: 'C:\\npm', present: ['C:\\npm\\claude.cmd', program], answers: { '--version': reply('2.1.358') } });
+  assert.equal((await locateClaude(m)).program, program);
+  assert.deepEqual(m.started, [[program, '--version', '/h']]);
+  assert.deepEqual(await locateFoundry(m, { state: 'found', version: '2.1.0', program: null }, 'C:\\p'), { state: 'unknown', reason: 'cannot-ask' });
+});
+
+test('a Node.js older than the checks need is found and is not good', async () => {
+  const node = async (version) => (await locateNode(machine({ present: ['/a/node'], answers: { '--version': reply(version) } }))).state;
+  assert.deepEqual([await node('v16.20.2'), await node('v22.0.0')], ['old', 'found']);
+});
+
 const claude = { state: 'found', version: '2.1.358', program: '/a/claude' };
 const list = (...plugins) => ({ 'plugin list --json': reply(JSON.stringify(plugins)) });
 const core = (over = {}) => ({ id: 'foundry-core@foundry', version: '0.3.4-02e2', enabled: true, installPath: '/h/.claude/plugins/cache/foundry', ...over });
@@ -48,7 +61,7 @@ const core = (over = {}) => ({ id: 'foundry-core@foundry', version: '0.3.4-02e2'
 test('Foundry is found through the list Claude Code gives, asked in the project folder', async () => {
   const m = machine({ answers: list({ id: 'other@x', installPath: '/x' }, core()) });
   assert.deepEqual(await locateFoundry(m, claude, '/project'), {
-    state: 'found', version: '0.3.4', enabled: true, cli: '/h/.claude/plugins/cache/foundry/bin/foundry.mjs',
+    state: 'found', version: '0.3.4', enabled: true, marketplace: 'foundry', cli: '/h/.claude/plugins/cache/foundry/bin/foundry.mjs',
   });
   assert.deepEqual(m.started, [['/a/claude', 'plugin', 'list', '--json', '/project']]);
 });

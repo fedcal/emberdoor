@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { constants } from 'node:fs';
 import { access, mkdir, readFile, realpath, rename, stat, unlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -26,7 +27,7 @@ export async function resolveInside(directory, file) {
 /** Readable by this person only, and never half written: a new file that replaces the old one. */
 export async function writeJson(file, value) {
   await mkdir(path.dirname(file), { recursive: true, mode: 0o700 });
-  const partial = `${file}.${process.pid}.part`;
+  const partial = `${file}.${randomUUID()}.part`;
   try {
     await writeFile(partial, `${JSON.stringify(value, null, 2)}\n`, { mode: 0o600 });
     await rename(partial, file);

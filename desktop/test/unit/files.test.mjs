@@ -43,7 +43,12 @@ test('a damaged file is reported and kept when a new one is saved', async (t) =>
   assert.equal((await store.load('/p')).state, 'unreadable');
   await store.save('/p', config());
   assert.equal((await store.load('/p')).state, 'saved');
-  assert.deepEqual((await readdir(dir)).sort(), [file, `${file}.unreadable`]);
+  await writeFile(path.join(dir, file), 'damaged again');
+  await store.load('/p');
+  await store.save('/p', config());
+  const kept = (await readdir(dir)).filter((name) => name !== file);
+  assert.equal(kept.length, 2, 'each damaged file is kept');
+  for (const name of kept) assert.ok(name.startsWith(file) && name.endsWith('.unreadable'), name);
 });
 
 test('a path is accepted inside the directory only, links followed', async (t) => {

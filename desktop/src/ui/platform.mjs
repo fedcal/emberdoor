@@ -7,7 +7,8 @@
  *                        `describedBy`, `invalid`, `required`, `current`, `controls`, `language`,
  *                        `focusable`, and `data`, the names that tests look for
  *   focus(id)            moves the keyboard and the screen reader to the element with that id
- *   Select               one choice out of a few: `{ id, labelledBy, value, options, onChange, colour }`
+ *   Select               one choice out of a few: `{ id, labelledBy, describedBy, value,
+ *                        options, onChange, colour }`; `describedBy` is there only for a problem
  *   describe(window)     tells the system the title, the language and the theme in use
  *   useMoreContrast()    true when the person asked the system for more contrast
  *   monospace            the font for commands

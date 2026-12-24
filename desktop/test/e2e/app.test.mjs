@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readdir, readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import path from 'node:path';
-import { launch } from './launch.mjs';
+import { launch, PLANTED } from './launch.mjs';
 
 const WINDOWS = process.platform === 'win32';
 const AXE = await readFile(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
@@ -36,6 +36,12 @@ describe('a project, from opening it to a decision', () => {
     assert.deepEqual([...new Set(await s.questions())].sort(), ['--version', 'plugin list --json'], 'Claude Code was asked nothing else');
   });
 
+  test('the programs it starts are given no token of the app', { skip: WINDOWS }, async () => {
+    const given = await s.given();
+    assert.match(given, /^PATH=\//m, 'the environment was written down');
+    assert.ok(!given.includes(PLANTED));
+  });
+
   test('the Connect view shows a state for each platform, and a guide with every part', async () => {
     await s.page.locator('#view-connect').click();
     assert.equal(await s.page.locator('[data-platform=foundry]').getAttribute('data-connection'), WINDOWS ? 'unchecked' : 'not-connected', 'the doctor failed in this empty project');
@@ -46,37 +52,44 @@ describe('a project, from opening it to a decision', () => {
     assert.equal(await platform.getAttribute('data-connection'), 'unchecked');
     assert.equal(await s.page.locator('#toggle-foundry').evaluate((e) => e === document.activeElement), true, 'focus stayed on the button');
     assert.equal(await s.page.locator('main input').count(), 0, 'no field asks for a value');
-    await s.app.evaluate(({ shell }) => { shell.openExternal = async (url) => { globalThis.opened = url; }; });
     await s.page.locator('[id^=link-foundry-]').first().click();
-    assert.match(await s.app.evaluate(() => globalThis.opened), /^https:\/\//);
+    assert.match((await s.opened()).at(-1), /^https:\/\//);
     await platform.locator('[aria-expanded]').click();
     for (const part of ['steps', 'permissions', 'check', 'disconnect', 'paid', 'missing']) await platform.locator(`[data-part=${part}]`).waitFor();
     assert.ok((await s.page.locator('[data-unavailable]').count()) > 0);
   });
 
   test('a password in a credential field is refused and is written nowhere', async () => {
+    const credential = '[id="tools.repository.credential.name"]';
     const secret = ['ghp', 'A1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6Q7r8'].join('_');
     await s.page.locator('#view-config').click();
     await s.page.locator('[id="tenant.name"]').fill('Payments');
     await s.page.locator('[id="tenant.id"]').fill('payments');
-    await s.page.locator('[id="tools.repository.credential"]').fill(secret);
+    await s.page.locator('[id="tools.repository.credential.store"]').selectOption('keychain');
+    await s.page.locator(credential).fill(secret);
+    await s.page.locator('[id="tools.slack.channel"]').fill('https://hooks.slack.com/services/T0/B0/x');
     await s.page.locator('[id="environments.production.url"]').fill('http://example.com');
     await s.page.locator('#save').click();
     await s.page.locator('#config-errors').waitFor();
     assert.equal(await s.page.locator('#config-errors').evaluate((e) => e === document.activeElement), true, 'focus went to the errors');
-    assert.equal(await s.page.locator('[id="tools.repository.credential"]').getAttribute('aria-invalid'), 'true');
+    assert.equal(await s.page.locator(credential).getAttribute('aria-invalid'), 'true');
     assert.doesNotMatch(await s.page.locator('#config-errors').innerText(), /ghp_/);
+    assert.match(await s.page.locator('#config-errors').innerText(), /Slack channel: This is a web address/);
     assert.doesNotMatch(await readAll(path.join(s.data, 'projects')).catch(() => ''), /ghp_/);
   });
 
   test('a corrected configuration is saved and loaded again', async () => {
-    await s.page.locator('[id="tools.repository.credential"]').fill('env:GITHUB_TOKEN');
+    await s.page.locator('[id="tools.repository.credential.store"]').selectOption('env');
+    await s.page.locator('[id="tools.repository.credential.name"]').fill('GITHUB_TOKEN');
+    await s.page.locator('[id="tools.slack.channel"]').fill('#payments');
     await s.page.locator('[id="environments.production.url"]').fill('https://pay.example.com');
     await s.page.locator('#approvers').click();
     await s.page.locator('[id="approvers.0.name"]').fill('Bianca Neri');
     await s.page.locator('[id="approvers.0.contact"]').fill('bianca@example.com');
     await s.page.locator('#save').click();
     await s.page.getByText('Saved.', { exact: true }).waitFor();
+    await s.page.locator('#view-approvals').click();
+    assert.equal(await s.page.locator('#status').innerText(), '', 'nothing of it stays on another page');
     const loaded = await s.script("window.foundry.ask('config.load')");
     assert.equal(loaded.data.state, 'saved');
     assert.equal(loaded.data.config.environments.production.url, 'https://pay.example.com');
@@ -84,6 +97,7 @@ describe('a project, from opening it to a decision', () => {
   });
 
   test('the configuration says what needs a paid plan, and names no price', async () => {
+    await s.page.locator('#view-config').click();
     const text = await s.page.locator('section[aria-labelledby=limits]').innerText();
     assert.match(text, /Required reviewers on a private repository need GitHub Enterprise/);
     assert.doesNotMatch(text, /[$€£]\s?\d/);
@@ -92,7 +106,7 @@ describe('a project, from opening it to a decision', () => {
   test('invented data is marked as a demo, and a decision as not enforced', async () => {
     await s.page.locator('#view-approvals').click();
     const cards = await s.page.locator('article').count();
-    assert.equal(await s.page.locator('article .demo').count(), cards);
+    assert.equal(await s.page.locator('article [data-demo]').count(), cards);
     assert.equal(await s.page.locator('article [data-enforced=false]').count(), cards - 1);
     assert.equal(await s.page.locator('[data-promotion=promo-5] [data-decision]').count(), 0, 'what a platform holds is decided there');
     assert.equal(await s.page.locator('[data-promotion=promo-4] [data-decision=approve]').isDisabled(), true);
@@ -113,6 +127,26 @@ describe('a project, from opening it to a decision', () => {
     await s.page.locator('[data-promotion=promo-3] [data-decision=approve]').click();
     await s.page.locator('[data-promotion=promo-3][data-status=approved]').waitFor();
     assert.match(await s.page.locator('[data-promotion=promo-3]').innerText(), /Approval noted: .+Not enforced/s);
+  });
+
+  test('a message from another window is refused, though it shows the same page with the same bridge', async () => {
+    await s.answerDialogs(1);
+    const reply = await s.app.evaluate(async ({ app, BrowserWindow }) => {
+      const other = new BrowserWindow({ show: false, webPreferences: { preload: `${app.getAppPath()}/src/preload/preload.cjs`, sandbox: true, contextIsolation: true } });
+      await other.loadURL('app://desktop/index.html');
+      const said = await other.webContents.executeJavaScript("Promise.all([window.foundry.ask('app.state'), window.foundry.ask('cycle.ask', { id: 'promo-4', decision: 'reject' })])");
+      other.destroy();
+      return said;
+    });
+    assert.deepEqual(reply, [{ ok: false, error: 'unexpected' }, { ok: false, error: 'unexpected' }]);
+    assert.equal(await s.page.locator('[data-promotion=promo-4]').getAttribute('data-status'), 'waiting');
+  });
+
+  test('the session itself stops requests and permissions, whatever the policy of the page says', async () => {
+    const stopped = await s.app.evaluate(({ session }) => session.defaultSession.fetch('https://example.com/').then(() => 'reached', (error) => error.message));
+    assert.match(stopped, /ERR_BLOCKED_BY_CLIENT/);
+    assert.equal(await s.script('Notification.requestPermission()'), 'denied');
+    assert.equal(await s.script("navigator.permissions.query({ name: 'geolocation' }).then((p) => p.state)"), 'denied');
   });
 
   test('the page cannot reach the network, navigate or open a window', async () => {
@@ -164,7 +198,7 @@ describe('without Claude Code, Foundry and Node.js', () => {
         for (const view of VIEWS) {
           await s.page.locator(`#view-${view}`).click();
           if (view === 'config') { await s.page.locator('#save').click(); await s.page.locator('#config-errors').waitFor(); }
-          if (view === 'connect' && !(await s.page.locator('.guide').count())) await s.page.locator('[id^=toggle-]').nth(1).click();
+          if (view === 'connect' && !(await s.page.locator('[id^=guide-]').count())) await s.page.locator('[id^=toggle-]').nth(1).click();
           const found = await s.script(`axe.run(document, { runOnly: ${JSON.stringify(TAGS)} }).then((r) => ({ checked: r.passes.length, wrong: r.violations.map((v) => v.id + ': ' + v.nodes.map((n) => n.target).join(' ')) }))`);
           assert.deepEqual(found.wrong, [], `${language} ${theme} ${view}`);
           assert.ok(found.checked > 10);
@@ -177,8 +211,59 @@ describe('without Claude Code, Foundry and Node.js', () => {
     await s.app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].setContentSize(320, 640));
     for (const view of VIEWS) {
       await s.page.locator(`#view-${view}`).click();
-      const { width, content } = await s.script('({ width: innerWidth, content: document.documentElement.scrollWidth })');
-      assert.ok(width <= 340 && content <= width, `${view}: ${content} in ${width}`);
+      const { width, room, content } = await s.script("(() => { const p = document.getElementById('page'); return { width: innerWidth, room: p.clientWidth, content: p.scrollWidth }; })()");
+      assert.ok(width <= 340 && content <= room, `${view}: ${content} in ${room}`);
     }
+  });
+
+  test('nothing covers what has the focus, at 100% and at 200%, while something is being said', async () => {
+    await s.app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].setContentSize(1100, 700));
+    await s.page.locator('#language').selectOption('en');
+    await s.page.locator('html[lang=en]').waitFor();
+    await s.page.locator('#view-config').click();
+    for (const zoom of [1, 2]) {
+      await s.app.evaluate(({ BrowserWindow }, factor) => BrowserWindow.getAllWindows()[0].webContents.setZoomFactor(factor), zoom);
+      await s.page.locator('#approvers').click();
+      await s.page.getByRole('button', { name: 'Remove approver 1' }).click();
+      await s.page.getByText('Approver removed', { exact: false }).waitFor();
+      await s.script("document.getElementById('page').focus()");
+      const seen = new Set();
+      for (let i = 0; i < 60; i += 1) {
+        await s.page.keyboard.press('Tab');
+        const at = await s.script(`(() => {
+          const e = document.activeElement, r = e.getBoundingClientRect(), y = Math.min(r.bottom, innerHeight) - 2;
+          const top = document.elementFromPoint(r.left + r.width / 2, y);
+          return { id: e.id || e.textContent.slice(0, 30), free: r.top < innerHeight && r.bottom > 0 && (top === e || e.contains(top)) && r.bottom <= document.getElementById('status').getBoundingClientRect().top + 1 };
+        })()`);
+        assert.ok(at.free, `${at.id} at ${zoom * 100}%`);
+        seen.add(at.id);
+      }
+      assert.ok(seen.size > 20, `${seen.size} controls`);
+    }
+  });
+});
+
+describe('with a Foundry plugin that is too old for the checks', { skip: WINDOWS }, () => {
+  let s;
+  before(async () => { s = await launch({ foundry: '0.3.4' }); });
+  after(() => s?.close());
+
+  test('the checks are not run, and the person is told to update', async () => {
+    await s.chooseFolder(s.project);
+    await s.page.locator('#choose').click();
+    await s.page.locator('[data-program=foundry][data-state=found]').waitFor();
+    await s.page.locator('#run-doctor').click();
+    await s.page.locator('#doctor-result[data-verdict=not-run]').waitFor();
+    assert.match(await s.page.locator('#doctor-result').innerText(), /too old for the checks[\s\S]*Update it/);
+  });
+
+  test('on macOS a window that is closed and opened again shows the project, not an endless wait', { skip: process.platform !== 'darwin' }, async () => {
+    const again = s.app.waitForEvent('window');
+    await s.app.evaluate(({ app, BrowserWindow }) => { BrowserWindow.getAllWindows()[0].close(); setTimeout(() => app.emit('activate'), 300); });
+    const page = await again;
+    await page.locator('[data-program=claude][data-state=found]').waitFor();
+    await page.locator('#view-config').click();
+    await page.locator('#config').waitFor();
+    assert.equal(await page.locator('#status').innerText(), '');
   });
 });

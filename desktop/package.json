@@ -19,7 +19,7 @@
     "test": "node --test \"test/unit/*.test.mjs\"",
     "test:e2e": "node --test \"test/e2e/*.test.mjs\"",
     "package": "node scripts/package.mjs",
-    "licences": "node scripts/licences.mjs --check",
+    "licences": "npm run -s window && node scripts/licences.mjs --check",
     "guides": "node scripts/bundle-guides.mjs",
     "prestart": "npm run -s guides && npm run -s window",
     "pretest:e2e": "npm run -s guides && npm run -s window",

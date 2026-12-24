@@ -4,17 +4,16 @@
  */
 import { ORIGIN } from './protocol.mjs';
 
-/** Switches that let another program drive, read or weaken the window from the command line. */
-const REFUSED_SWITCHES = [
-  'remote-debugging-port', 'remote-debugging-pipe', 'remote-allow-origins', 'inspect', 'inspect-brk', 'inspect-port', 'js-flags',
-  'load-extension', 'disable-extensions-except', 'disable-web-security', 'disable-site-isolation-trials', 'user-data-dir', 'no-sandbox',
-  'enable-automation', 'test-type',
-];
-
-export function refusedSwitch(argv) {
-  // Chromium also reads a single dash and, on Windows, a slash.
-  const names = argv.slice(1).filter((a) => /^(--?|\/)/.test(a)).map((a) => a.replace(/^(--?|\/)/, '').split('=')[0].toLowerCase());
-  return REFUSED_SWITCHES.find((name) => names.includes(name)) ?? null;
+/**
+ * A finished app is started with nothing but `--self-check`. Any other switch is refused, by a rule and not
+ * by a list of bad ones: many of Chromium's drive, read or weaken the window. Chromium also reads a single
+ * dash and, on Windows, a slash. Old versions of macOS add `-psn_`.
+ */
+export function refusedSwitch(argv, platform) {
+  const start = platform === 'win32' ? /^(?:--?|\/)/ : /^--?/;
+  const added = (a) => platform === 'darwin' && /^-psn_[\d_]+$/.test(a);
+  const odd = argv.slice(1).find((a) => start.test(a) && a !== '--self-check' && !added(a));
+  return odd === undefined ? null : odd.replace(start, '').split('=')[0];
 }
 
 export const windowPreferences = (preload, { developerTools }) => ({

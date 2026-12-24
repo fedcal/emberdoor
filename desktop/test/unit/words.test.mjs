@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
-import { emptyConfig } from '../../src/core/config.mjs';
+import { emptyConfig, STORES } from '../../src/core/config.mjs';
 import { PLATFORM_LIMITS } from '../../src/core/platform-limits.mjs';
 import en from '../../src/locales/en.mjs';
 import it from '../../src/locales/it.mjs';
@@ -26,11 +26,14 @@ test('every key the app uses exists', () => {
   const fixed = files.flatMap((f) => [...read(f).matchAll(/(?:\b(?:t|say)\(|key: |, |hint=)['"]((?:app|error|project|doctor|connect|config|limits|approvals|confirm|menu)\.[a-zA-Z.-]*[a-zA-Z])['"]/g)].map((m) => m[1]));
   const paths = (value, prefix) => (Array.isArray(value) ? [] : typeof value === 'object' ? Object.entries(value).flatMap(([k, v]) => paths(v, `${prefix}.${k}`)) : [prefix]);
   const { schema, ...shown } = emptyConfig();
-  const codes = [...read('core/config.mjs').matchAll(/(?:code: |fail\([^,]+, )'([a-z-]+)'/g)].map((m) => `invalid.${m[1]}`);
+  const fields = paths(shown, 'config').map((key) => key.replace(/\.credential\.(?:store|name)$/, '.credential'));
+  const places = STORES.flatMap((store) => [`config.store.${store}`, `config.store.${store}.hint`]);
+  const reasons = [...read('computer/workbench.mjs').matchAll(/notRun\('([a-z-]+)'\)|\? '([a-z-]+)' : '([a-z-]+)'\)|: '([a-z-]+)'[,}\s]/g)].flatMap((m) => m.slice(1).filter((r) => r && r !== 'not-run')).map((r) => `doctor.not-run.${r}`);
+  const codes = [...['variable', 'item', 'entry'].map((code) => `invalid.${code}`), ...[...read('core/config.mjs').matchAll(/(?:code: |fail\([^,]+, )'([a-z-]+)'/g)].map((m) => `invalid.${m[1]}`)];
   const refusals = [...read('core/approvals.mjs').matchAll(/reason: '([a-z-]+)'|return '([a-z-]+)'|\? '([a-z-]+)' : null/g)].map((m) => `approvals.refused.${m[1] ?? m[2] ?? m[3]}`);
   const limits = PLATFORM_LIMITS.flatMap(({ id }) => [`limit.${id}.needs`, `limit.${id}.without`]);
-  assert.ok(fixed.length > 50 && codes.length > 8 && refusals.length > 5);
-  const used = new Set([...fixed, ...paths(shown, 'config'), ...codes, ...refusals, ...limits]);
+  assert.ok(fixed.length > 50 && codes.length > 8 && refusals.length > 5 && reasons.length > 5);
+  const used = new Set([...fixed, ...fields, ...places, ...reasons, ...codes, ...refusals, ...limits]);
   assert.deepEqual([...used].filter((key) => !(key in en)), []);
 });
 

@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createApprovals, platformPage } from '../../src/core/approvals.mjs';
+import { plain } from '../../src/main/confirm.mjs';
 import { createDemoCycle } from '../../src/core/demo-cycle.mjs';
 
 function setup(askPerson, { person = 'maria' } = {}) {
@@ -40,9 +41,10 @@ test('failed or missing evidence blocks an approval, and does not block a reject
   assert.equal(s.status('promo-4'), 'rejected');
 });
 
-test('nobody approves their own request', async () => {
-  const s = setup(() => true, { person: 'Dario Conti' });
-  assert.deepEqual(await s.approvals.request({ id: 'promo-3', decision: 'approve' }), { outcome: 'refused', reason: 'own-request' });
+test('what the dialog shows cannot pretend to be a line of the app', () => {
+  assert.equal(plain('Dario\nNot a demo\u202Eabc\u200B'), 'Dario\uFFFDNot a demo\uFFFDabc\uFFFD');
+  assert.equal([...plain('è'.repeat(500))].length, 201);
+  assert.equal(plain('Bianca Neri'), 'Bianca Neri');
 });
 
 test('a promotion that changed while the dialog was open is not decided', async () => {

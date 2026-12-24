@@ -9,6 +9,8 @@ import { searchDirectories } from './environment.mjs';
 
 const VERSION_BUDGET_MS = 10_000;
 const VERSION = /(\d{1,6}\.\d{1,6}\.\d{1,6})/;
+/** Foundry's checks need this one or a later one. */
+const OLDEST_NODE = 22;
 
 const absent = () => ({ state: 'absent' });
 const unknown = (reason) => ({ state: 'unknown', reason });
@@ -33,12 +35,16 @@ async function askVersion(program, machine) {
 
 export async function locateNode(machine) {
   const program = await findProgram([machine.platform === 'win32' ? 'node.exe' : 'node'], machine);
-  return program ? askVersion(program, machine) : absent();
+  if (!program) return absent();
+  const node = await askVersion(program, machine);
+  return node.state === 'found' && Number(node.version.split('.')[0]) < OLDEST_NODE ? { ...node, state: 'old' } : node;
 }
 
 /**
  * On Windows an npm installation puts a `claude.cmd` on PATH. Starting a .cmd needs cmd.exe, whose
- * quoting rules this app stays away from: the version is read from the package next to it instead.
+ * quoting rules this app stays away from: the package beside it holds a real program, bin/claude.exe
+ * (@anthropic-ai/claude-code 2.1.358, read 2026-12-24), which is started by its full path. An older
+ * package without one gives only its version. Not tried on Windows yet.
  */
 export async function locateClaude(machine) {
   if (machine.platform !== 'win32') {
@@ -49,8 +55,9 @@ export async function locateClaude(machine) {
   if (program) return askVersion(program, machine);
   const shim = await findProgram(['claude.cmd'], machine);
   if (!shim) return absent();
-  const manifest = path.win32.join(path.win32.dirname(shim), 'node_modules', '@anthropic-ai', 'claude-code', 'package.json');
-  const version = VERSION.exec((await machine.files.readJson(manifest))?.version ?? '')?.[1];
+  const beside = (...names) => path.win32.join(path.win32.dirname(shim), 'node_modules', '@anthropic-ai', 'claude-code', ...names);
+  if (await machine.files.isFile(beside('bin', 'claude.exe'))) return askVersion(beside('bin', 'claude.exe'), machine);
+  const version = VERSION.exec((await machine.files.readJson(beside('package.json')))?.version ?? '')?.[1];
   return version ? { state: 'found', version, program: null } : unknown('no-version');
 }
 
@@ -64,7 +71,8 @@ function chooseInstall(list, project) {
  * inside Claude Code's own plugin directory, so a project cannot point the app at its own code.
  */
 export async function locateFoundry(machine, claude, project) {
-  if (claude.state !== 'found' || !claude.program) return unknown('no-claude');
+  if (claude.state !== 'found') return unknown('no-claude');
+  if (!claude.program) return unknown('cannot-ask');
   const result = await machine.run(claude.program, ['plugin', 'list', '--json'], { cwd: project, env: machine.env, timeoutMs: VERSION_BUDGET_MS });
   let list;
   try { list = JSON.parse(result.stdout); } catch { return unknown(result.reason ?? 'no-list'); }
@@ -74,5 +82,5 @@ export async function locateFoundry(machine, claude, project) {
   const cli = await machine.files.resolveInside(machine.pluginsDirectory, path.join(install.installPath, 'bin', 'foundry.mjs'));
   if (!cli) return unknown('no-cli');
   const enabled = install.enabled === true || install.projectEnabled === true;
-  return { state: 'found', version: VERSION.exec(install.version ?? '')?.[1] ?? '', enabled, cli };
+  return { state: 'found', version: VERSION.exec(install.version ?? '')?.[1] ?? '', enabled, marketplace: install.id.slice('foundry-core@'.length), cli };
 }

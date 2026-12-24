@@ -6,8 +6,8 @@
  */
 import { flipFuses, FuseV1Options, FuseVersion } from '@electron/fuses';
 import { packager } from '@electron/packager';
-import { spawn } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { execFileSync, spawn } from 'node:child_process';
+import { existsSync, readFileSync } from 'node:fs';
 import { cp, mkdtemp, rm } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
@@ -15,17 +15,27 @@ import { fileURLToPath } from 'node:url';
 
 const APP = fileURLToPath(new URL('../', import.meta.url));
 const manifest = JSON.parse(readFileSync(path.join(APP, 'package.json'), 'utf8'));
-/** Only these go into the package; everything else in desktop/ stays out. */
-const SHIPPED = /^$|^\/package\.json$|^\/src($|\/)/;
+/** Only these go into the package; everything else in desktop/ stays out. The screens are in build/window. */
+const SHIPPED = /^$|^\/(?:package\.json|THIRD-PARTY-NOTICES\.md|src|build)$|^\/src\/(?:main|preload|core|computer|locales|data)($|\/)|^\/build\/window($|\/)/;
+export const isShipped = (file) => SHIPPED.test(file);
+/** What Electron's own app asks macOS for, and this one never uses. */
+const NOT_NEEDED = ['NSAppTransportSecurity', 'NSAudioCaptureUsageDescription', 'NSBluetoothAlwaysUsageDescription', 'NSBluetoothPeripheralUsageDescription', 'NSCameraUsageDescription', 'NSMicrophoneUsageDescription'];
 
 const FUSES = {
   version: FuseVersion.V1,
+  // A fuse that a later Electron adds has to be decided here before the app can be built.
+  strictlyRequireAllFuses: true,
   [FuseV1Options.RunAsNode]: false,
   [FuseV1Options.EnableNodeOptionsEnvironmentVariable]: false,
   [FuseV1Options.EnableNodeCliInspectArguments]: false,
   [FuseV1Options.EnableEmbeddedAsarIntegrityValidation]: true,
   [FuseV1Options.OnlyLoadAppFromAsar]: true,
   [FuseV1Options.GrantFileProtocolExtraPrivileges]: false,
+  // The app keeps no cookies, and encrypting none would still ask for the system's keychain.
+  [FuseV1Options.EnableCookieEncryption]: false,
+  [FuseV1Options.LoadBrowserProcessSpecificV8Snapshot]: false,
+  // Electron's own setting: WebAssembly checks its memory with the processor's help.
+  [FuseV1Options.WasmTrapHandlers]: true,
 };
 
 /** The file the fuses live in, and what a person starts. */
@@ -58,13 +68,22 @@ export async function startPackage(args, { env = {}, budgetMs }) {
   return code;
 }
 
+/** Removed before the fuses are set, because that signs the app again. */
+function askForLess(directory) {
+  const list = path.join(directory, `${manifest.productName}.app`, 'Contents', 'Info.plist');
+  for (const key of NOT_NEEDED) execFileSync('/usr/bin/plutil', ['-remove', key, list]);
+}
+
+/** `--distribute` refuses to build with the example guides: they are for development. */
 async function build() {
+  if (process.argv.includes('--distribute') && !existsSync(path.join(APP, 'src', 'data', 'guides.json'))) throw new Error('the real integration guides are not here: only examples would be inside');
   const [directory] = await packager({
     dir: APP, out: path.join(APP, 'out'), overwrite: true, asar: true, prune: true, quiet: true,
     platform: process.platform, arch: process.arch, name: manifest.productName, executableName: manifest.productName,
     appBundleId: 'io.github.fedcal.foundry-desktop', electronVersion: manifest.devDependencies.electron,
-    ignore: (file) => !SHIPPED.test(file),
+    ignore: (file) => !isShipped(file),
   });
+  if (process.platform === 'darwin') askForLess(directory);
   // On Apple silicon a changed binary needs a new ad-hoc signature, or the system will not start it.
   await flipFuses(programIn(directory), { ...FUSES, resetAdHocDarwinSignature: process.platform === 'darwin' && process.arch === 'arm64' });
   for (const [from, to] of [['../LICENSE', 'LICENSE.foundry.txt'], ['THIRD-PARTY-NOTICES.md', 'THIRD-PARTY-NOTICES.md']]) await cp(path.join(APP, from), path.join(directory, to));

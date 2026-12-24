@@ -3,38 +3,47 @@
  * The CLI that runs is the installed plugin's, never a copy inside the project being looked at.
  */
 import path from 'node:path';
-import { childEnvironment, resolveSearchPath } from './environment.mjs';
+import { isNewEnough } from '../core/foundry-version.mjs';
+import { childEnvironment, readShell } from './environment.mjs';
 import { parseDoctor } from '../core/doctor-output.mjs';
 import { locateClaude, locateFoundry, locateNode } from './locate.mjs';
 
 const DOCTOR_BUDGET_MS = 60_000;
+const notRun = (reason) => ({ verdict: 'not-run', reason, checks: [], unparsed: [] });
+/** Why a started program gave no result; anything else means that it never started. */
+const UNFINISHED = { timeout: 'timeout', ERR_CHILD_PROCESS_STDIO_MAXBUFFER: 'too-much', stopped: 'stopped' };
 
 export function createWorkbench({ env, platform, home, files, run }) {
-  async function describeMachine() {
-    const searchPath = await resolveSearchPath({ env, platform, home, run });
-    const pluginsDirectory = path.join(env.CLAUDE_CONFIG_DIR || path.join(home, '.claude'), 'plugins');
-    return { env: childEnvironment(env, searchPath), searchPath, platform, home, files, run, pluginsDirectory };
+  let shell = null;
+
+  /** The login shell can take seconds, so it is asked when the person looks for programs, and remembered. */
+  async function describeMachine({ again }) {
+    if (again || !shell) shell = await readShell({ env, platform, home, run });
+    const { searchPath, claudeDirectory } = shell;
+    const passed = childEnvironment(claudeDirectory ? { ...env, CLAUDE_CONFIG_DIR: claudeDirectory } : env, searchPath, platform);
+    return { env: passed, searchPath, platform, home, files, run, pluginsDirectory: path.join(claudeDirectory ?? path.join(home, '.claude'), 'plugins') };
   }
 
-  async function look(project) {
-    const machine = await describeMachine();
+  async function look(project, { again }) {
+    const machine = await describeMachine({ again });
     const [node, claude] = await Promise.all([locateNode(machine), locateClaude(machine)]);
     return { machine, node, claude, foundry: await locateFoundry(machine, claude, project) };
   }
 
   /** What the window shows: states and versions, no paths. */
   async function inspect(project) {
-    const { node, claude, foundry } = await look(project);
-    const show = ({ state, version, reason, enabled }) => ({ state, version, reason, enabled });
+    const { node, claude, foundry } = await look(project, { again: true });
+    const show = ({ state, version, reason, enabled, marketplace }) => ({ state, version, reason, enabled, marketplace });
     return { node: show(node), claude: show(claude), foundry: show(foundry) };
   }
 
   async function doctor(project) {
-    const { machine, node, foundry } = await look(project);
-    if (foundry.state !== 'found') return { verdict: 'not-run', reason: 'foundry', checks: [], unparsed: [] };
-    if (node.state !== 'found') return { verdict: 'not-run', reason: 'node', checks: [], unparsed: [] };
+    const { machine, node, foundry } = await look(project, { again: false });
+    if (foundry.state !== 'found') return notRun(foundry.reason === 'cannot-ask' ? 'cannot-ask' : 'foundry');
+    if (!isNewEnough(foundry.version)) return notRun('too-old');
+    if (node.state !== 'found') return notRun(node.state === 'old' ? 'node-old' : 'node');
     const result = await run(node.program, [foundry.cli, 'doctor'], { cwd: project, env: machine.env, timeoutMs: DOCTOR_BUDGET_MS });
-    if (result.reason) return { verdict: 'not-run', reason: result.reason === 'timeout' ? 'timeout' : 'failed', checks: [], unparsed: [] };
+    if (result.reason) return notRun(UNFINISHED[result.reason] ?? 'failed');
     return parseDoctor(result);
   }
 

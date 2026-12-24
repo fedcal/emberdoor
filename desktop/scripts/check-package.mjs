@@ -5,9 +5,11 @@
  */
 import { extractFile, listPackage } from '@electron/asar';
 import { FuseState, FuseV1Options, getCurrentFuseWire } from '@electron/fuses';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import path from 'node:path';
-import { outputDirectory, programIn, resourcesDirectory, startPackage } from './package.mjs';
+import { PAGES } from '../src/main/protocol.mjs';
+import { isShipped, outputDirectory, programIn, resourcesDirectory, startPackage } from './package.mjs';
 
 const BUDGET_MS = 60_000;
 const program = programIn(outputDirectory());
@@ -25,16 +27,25 @@ const wire = await getCurrentFuseWire(program);
 for (const [name, state] of [
   ['RunAsNode', FuseState.DISABLE], ['EnableNodeOptionsEnvironmentVariable', FuseState.DISABLE], ['EnableNodeCliInspectArguments', FuseState.DISABLE],
   ['GrantFileProtocolExtraPrivileges', FuseState.DISABLE], ['OnlyLoadAppFromAsar', FuseState.ENABLE], ['EnableEmbeddedAsarIntegrityValidation', FuseState.ENABLE],
+  ['EnableCookieEncryption', FuseState.DISABLE], ['LoadBrowserProcessSpecificV8Snapshot', FuseState.DISABLE], ['WasmTrapHandlers', FuseState.ENABLE],
 ]) expect(`fuse ${name}`, wire[FuseV1Options[name]], state);
 
 const archive = path.join(resources, 'app.asar');
-const extra = listPackage(archive, {}).map((f) => f.replaceAll('\\', '/')).filter((f) => f !== '/package.json' && f !== '/src' && !f.startsWith('/src/'));
-expect('only src/ and package.json are inside', extra.join(' '), '');
+const files = listPackage(archive, {}).map((f) => f.replaceAll('\\', '/'));
+expect('only the files on the list are inside', files.filter((f) => !isShipped(f)).join(' '), '');
+expect('the window has its own files and no other', files.filter((f) => f.startsWith('/build/window/')).map((f) => f.slice('/build/window'.length)).sort().join(' '), [...PAGES].sort().join(' '));
+const built = readFileSync(new URL('../build/window/app.js', import.meta.url));
+expect('the window inside is the one just built', extractFile(archive, path.join('build', 'window', 'app.js')).equals(built), true);
+if (process.platform === 'darwin') {
+  const list = JSON.parse(execFileSync('/usr/bin/plutil', ['-convert', 'json', '-o', '-', path.join(resources, '..', 'Info.plist')], { encoding: 'utf8' }));
+  expect('it asks macOS for no camera, microphone, Bluetooth or open network', Object.keys(list).filter((k) => /UsageDescription$|TransportSecurity$/.test(k)).join(' '), '');
+}
 expect('no runtime dependency inside', JSON.parse(extractFile(archive, 'package.json').toString('utf8')).dependencies, undefined);
 for (const file of ['LICENSE', 'LICENSES.chromium.html', 'LICENSE.foundry.txt', 'THIRD-PARTY-NOTICES.md']) expect(`${file} is beside the app`, existsSync(path.join(outputDirectory(), file)), true);
 
 expect('it starts, shows its page and leaves', await start(['--self-check']), 0);
 expect('it refuses a debugger port', await start(['--remote-debugging-port=0', '--self-check']), 3);
+expect('it refuses a switch that nobody listed', await start(['--a-switch-nobody-knows', '--self-check']), 3);
 expect('it refuses the same with one dash', await start(['-remote-debugging-port=0', '--self-check']), 3);
 expect('it does not run as plain Node.js', await start(['--self-check'], { ELECTRON_RUN_AS_NODE: '1' }), 0);
 

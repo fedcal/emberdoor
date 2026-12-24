@@ -8,7 +8,7 @@
 import { emptyConfig } from './config.mjs';
 
 export const VIEWS = Object.freeze(['project', 'connect', 'config', 'approvals']);
-const NEW_PROJECT = Object.freeze({ programs: null, doctor: null, draft: null, saved: null, errors: [] });
+const NEW_PROJECT = Object.freeze({ programs: null, doctor: null, draft: null, saved: null, unsaved: false, leaving: false, errors: [] });
 const START = Object.freeze({
   ready: false, busy: false, status: null, focus: null, view: 'project', settings: { language: 'en', theme: 'system' }, person: '',
   project: null, cycle: null, limits: [], guides: null, openGuide: null, ...NEW_PROJECT,
@@ -44,13 +44,22 @@ export function createSession(ask) {
     if (reply.ok) await use(reply.data);
   }
 
-  const look = () => { change({ programs: null }); return act('project.inspect', undefined, (programs) => change({ programs }), 'project.looking'); };
+  const look = () => act('project.inspect', undefined, (programs) => change({ programs }), 'project.looking');
   async function loadCycle() {
     const reply = await request('cycle.read');
     if (reply.ok) change({ cycle: reply.data });
   }
+  /** Everything known about a project. The only way in, for one just chosen and for one that was open already. */
+  async function loadProject(project) {
+    change({ project, ...NEW_PROJECT });
+    if (!project) return;
+    const loaded = await request('config.load');
+    if (loaded.ok) change({ draft: loaded.data.config, saved: loaded.data.state });
+    await look();
+  }
+  const edit = (draft, next) => change({ draft, unsaved: true, leaving: false, ...next });
   const setApprovers = (next, focus) => {
-    change({ draft: { ...state.draft, approvers: next(state.draft.approvers) }, errors: [] });
+    edit({ ...state.draft, approvers: next(state.draft.approvers) }, { errors: [] });
     moveTo(focus);
   };
 
@@ -60,22 +69,32 @@ export function createSession(ask) {
 
     async start() {
       const [about, limits, guides] = await Promise.all(['app.state', 'limits.read', 'guides.read'].map((name) => request(name)));
-      if (about.ok) change({ settings: about.data.settings, person: about.data.person, project: about.data.project });
+      if (about.ok) change({ settings: about.data.settings, person: about.data.person });
       change({ limits: limits.ok ? limits.data : [], guides: guides.ok ? guides.data : null, ready: true });
+      moveTo('page');
       await loadCycle();
+      // The app outlives its window on macOS, so a new window can find a project open already.
+      if (about.ok) await loadProject(about.data.project);
     },
-    show(view) { change({ view }); moveTo('title'); },
+    /** What was said about the page before is gone; work that is still going on is said again. */
+    show(view) { change({ view, status: state.busy ? { key: 'app.working' } : null }); moveTo('title'); },
     moveTo,
-    changeSetting: (name, value) => act('settings.change', { ...state.settings, [name]: value }, (settings) => change({ settings })),
+    /** Not held up by other work: a check can take a minute, and the language is needed to read it. */
+    async changeSetting(name, value) {
+      const reply = await request('settings.change', { ...state.settings, [name]: value });
+      if (reply.ok) change({ settings: reply.data });
+      else say(`error.${reply.error}`);
+    },
 
-    chooseProject: () => act('project.choose', undefined, async (project) => {
-      if (!project || project.path === state.project?.path) return;
-      change({ project, ...NEW_PROJECT });
-      moveTo('title');
-      const loaded = await request('config.load');
-      if (loaded.ok) change({ draft: loaded.data.config, saved: loaded.data.state });
-      await look();
-    }),
+    /** Changes that were not saved are lost only when the person asks twice. */
+    async chooseProject() {
+      if (state.unsaved && !state.leaving) { change({ leaving: true }); say('config.lose'); return; }
+      await act('project.choose', undefined, async (project) => {
+        if (!project || project.path === state.project?.path) return;
+        moveTo('title');
+        await loadProject(project);
+      });
+    },
     look,
     runDoctor: () => act('project.doctor', undefined, (doctor) => { change({ doctor }); say(doctorSummary(doctor)); }, 'doctor.running'),
     openClaude: () => act('project.startClaude', undefined, ({ outcome }) => say(`project.claude.${outcome}`)),
@@ -84,11 +103,13 @@ export function createSession(ask) {
     openGuidePage: (id) => act('guides.open', { id }),
     openLimitPage: (id) => act('limits.open', { id }),
 
-    setField: (name, text) => change({ draft: replaceAt(state.draft, name, text) }),
+    setField: (name, text) => edit(replaceAt(state.draft, name, text)),
+    /** Without a place the name means nothing, and it would stay in the file unseen. */
+    setStore: (name, store) => edit(replaceAt(state.draft, name, { store, name: store === '' ? '' : valueAt(state.draft, `${name}.name`) })),
     addApprover: () => setApprovers((list) => [...list, { name: '', contact: '' }], `approvers.${state.draft.approvers.length}.name`),
     removeApprover: (index) => { setApprovers((list) => list.filter((_, i) => i !== index), 'approvers'); say('config.approvers.removed'); },
     save: () => act('config.save', { ...emptyConfig(), ...state.draft }, ({ errors }) => {
-      change({ errors, saved: errors.length === 0 ? 'saved' : state.saved });
+      change({ errors, saved: errors.length === 0 ? 'saved' : state.saved, unsaved: errors.length > 0 });
       if (errors.length === 0) say('config.saved');
       else moveTo('config-errors');
     }),

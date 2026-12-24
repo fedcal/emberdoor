@@ -1,12 +1,13 @@
-import { ENVIRONMENTS } from '../core/config.mjs';
+import { ENVIRONMENTS, STORES } from '../core/config.mjs';
 import { valueAt } from '../core/session.mjs';
-import { Button, Field, Frame, Heading, InnerLink, List, Message, Problem, Section, Stack, Words } from './kit.jsx';
+import { Button, Choice, Field, Frame, Heading, InnerLink, List, Message, Problem, Section, Stack, Words } from './kit.jsx';
 import { useInterface } from './platform.mjs';
 
 const TOOL_FIELDS = [
   'repository.url', 'repository.credential', 'jira.site', 'jira.project', 'jira.credential',
   'slack.channel', 'slack.credential', 'teams.channel', 'teams.credential',
 ];
+const isCredential = (name) => name.endsWith('.credential');
 
 const problemOf = (state, field) => state.errors.find((e) => e.field === field)?.code;
 
@@ -14,12 +15,28 @@ const problemOf = (state, field) => state.errors.find((e) => e.field === field)?
 function Setting({ name, label, hint, required = false }) {
   const { t, session, state } = useInterface();
   const code = problemOf(state, name);
-  const help = hint ?? (name.endsWith('.credential') ? 'config.credential.hint' : null);
   return (
-    <Field name={name} label={label ?? t(`config.${name}`)} hint={help && t(help)} problem={code && t(`invalid.${code}`)} required={required}
+    <Field name={name} label={label ?? t(`config.${name}`)} hint={hint && t(hint)} problem={code && t(`invalid.${code}`)} required={required}
       value={valueAt(state.draft, name)} onChange={(text) => session.setField(name, text)} onSubmit={session.save} />
   );
 }
+
+/** Where a credential is kept, and its name there. There is no field for the credential itself. */
+function Credential({ name }) {
+  const { t, session, state } = useInterface();
+  const credential = t(`config.${name}`);
+  const store = valueAt(state.draft, `${name}.store`);
+  const code = problemOf(state, `${name}.store`);
+  const options = [{ value: '', text: t('config.store.none') }, ...STORES.map((value) => ({ value, text: t(`config.store.${value}`) }))];
+  return (
+    <>
+      <Choice name={`${name}.store`} label={t('config.credential.store', { credential })} problem={code && t(`invalid.${code}`)} value={store} options={options} onChange={(value) => session.setStore(name, value)} />
+      {store !== '' && <Setting name={`${name}.name`} label={t('config.credential.name', { credential })} hint={`config.store.${store}.hint`} required />}
+    </>
+  );
+}
+
+const Any = ({ name, hint }) => (isCredential(name) ? <Credential name={name} /> : <Setting name={name} hint={hint} />);
 
 function Fieldset({ id, title, help, children }) {
   return <Frame role="group" labelledBy={`group-${id}`}><Heading level={2} id={`group-${id}`}>{title}</Heading>{help && <Words quiet>{help}</Words>}{children}</Frame>;
@@ -72,7 +89,9 @@ function ErrorSummary() {
   const { t, session, state } = useInterface();
   const nameOf = (field) => {
     const person = /^approvers\.(\d+)\.(name|contact)$/.exec(field);
-    return person ? t(`config.approvers.${person[2]}`, { number: Number(person[1]) + 1 }) : t(`config.${field}`);
+    if (person) return t(`config.approvers.${person[2]}`, { number: Number(person[1]) + 1 });
+    const [, credential, part] = /^(.+\.credential)\.(store|name)$/.exec(field) ?? [];
+    return credential ? t(`config.credential.${part}`, { credential: t(`config.${credential}`) }) : t(`config.${field}`);
   };
   const item = ({ field, code }) => ({ key: field, content: <InnerLink tone="danger" onPress={() => session.moveTo(field)}>{`${nameOf(field)}: ${t(`invalid.${code}`)}`}</InnerLink> });
   return (
@@ -88,6 +107,8 @@ function Form() {
   return (
     <>
       <Words>{t('config.explain')}</Words>
+      <Words quiet>{t('config.guard')}</Words>
+      {state.unsaved && <Message tone="info">{t('config.unsaved')}</Message>}
       {state.saved === 'unreadable' && <Message tone="warning">{t('config.unreadable')}</Message>}
       {state.errors.length > 0 && <ErrorSummary />}
       <Stack id="config" role="form" labelledBy="title">
@@ -96,11 +117,11 @@ function Form() {
           <Setting name="tenant.id" hint="config.tenant.id.hint" required />
         </Fieldset>
         <Fieldset id="environments" title={t('config.environments')}>
-          {ENVIRONMENTS.flatMap((name) => ['url', 'credential'].map((part) => <Setting key={name + part} name={`environments.${name}.${part}`} />))}
+          {ENVIRONMENTS.flatMap((name) => ['url', 'credential'].map((part) => <Any key={name + part} name={`environments.${name}.${part}`} />))}
         </Fieldset>
         <Approvers />
         <Fieldset id="tools" title={t('config.tools')} help={t('config.tools.explain')}>
-          {TOOL_FIELDS.map((name) => <Setting key={name} name={`tools.${name}`} hint={name === 'teams.channel' ? 'config.tools.teams.hint' : undefined} />)}
+          {TOOL_FIELDS.map((name) => <Any key={name} name={`tools.${name}`} hint={name === 'teams.channel' ? 'config.tools.teams.hint' : undefined} />)}
         </Fieldset>
         <Button id="save" primary onPress={session.save}>{t('config.save')}</Button>
       </Stack>

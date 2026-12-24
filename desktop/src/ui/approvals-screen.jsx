@@ -1,4 +1,5 @@
-import { isEnforced } from '../core/approvals.mjs';
+import { hostOf, isEnforced } from '../core/approvals.mjs';
+import { valueAt } from '../core/session.mjs';
 import { Badge, Button, Facts, Frame, Heading, List, Message, Row, Section, Table, Words } from './kit.jsx';
 import { useInterface } from './platform.mjs';
 
@@ -22,12 +23,16 @@ function Decisions({ item, names }) {
 }
 
 /** A platform holds the release: the decision is taken there, and this app only opens the page. */
-function OnPlatform({ item, names }) {
-  const { t, session } = useInterface();
+function OnPlatform({ item, names, demo }) {
+  const { t, session, state } = useInterface();
   const platform = item.enforcedBy;
+  const host = hostOf(item.page);
+  const repository = hostOf(valueAt(state.draft, 'tools.repository.url'));
   return (
     <>
       <Words>{t('approvals.onPlatform', { platform })}</Words>
+      <Words quiet>{t(demo ? 'approvals.host.demo' : 'approvals.host', { host })}</Words>
+      {!demo && repository !== '' && repository !== host && <Message tone="warning">{t('approvals.other-host', { host, repository })}</Message>}
       <Button primary name={t('approvals.openPlatform.name', { platform, ...names })} meaning={{ data: { openPlatform: 'true' } }}
         onPress={() => session.openPlatform(item.id)}>{t('approvals.openPlatform', { platform })}</Button>
     </>
@@ -64,7 +69,7 @@ function Promotion({ item, demo }) {
         [t('approvals.tasks'), item.tasks.join(', ')], [t('approvals.requestedBy'), item.requestedBy],
         [t('approvals.approvers'), item.approvers.join(', ')], [t('approvals.evidence'), <List items={evidence} />],
       ]} />
-      {item.status === 'waiting' && <Ask item={item} names={names} />}
+      {item.status === 'waiting' && <Ask item={item} names={names} demo={demo} />}
     </Frame>
   );
 }

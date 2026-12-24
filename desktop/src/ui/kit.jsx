@@ -11,7 +11,7 @@ const MARKS = { success: '✓', danger: '✕', warning: '!', info: 'i', neutral:
 const HEADING_SIZES = { 1: 28, 2: 20, 3: 16, 4: 16 };
 
 const styles = StyleSheet.create({
-  text: { fontSize: 16, lineHeight: 24, flexShrink: 1 },
+  text: { fontSize: 16, lineHeight: 24, flexShrink: 1, maxWidth: '100%' },
   small: { fontSize: 15, lineHeight: 22 },
   strong: { fontWeight: '700' },
   label: { fontWeight: '600' },
@@ -178,6 +178,18 @@ export function Field({ name, label, hint, problem, required, value, onChange, o
       <TextInput id={name} aria-labelledby={`${name}-label`} value={value} onChangeText={onChange} onSubmitEditing={onSubmit} submitBehavior="submit"
         autoComplete="off" autoCapitalize="none" autoCorrect={false} spellCheck={false} {...platform.semantics({ describedBy, invalid: Boolean(problem), required })}
         style={[styles.input, { color: colour('text-default'), backgroundColor: colour('surface-raised'), borderColor: colour(problem ? 'border-danger' : 'border-strong') }, problem && { borderWidth: 2 }]} />
+    </View>
+  );
+}
+
+/** One choice out of a few, with its label above it. */
+export function Choice({ name, label, problem, value, options, onChange }) {
+  const { platform, colour } = useInterface();
+  return (
+    <View style={[styles.stack, styles.close]}>
+      <Words id={`${name}-label`} label>{label}</Words>
+      {problem && <Problem id={`${name}-error`}>{problem}</Problem>}
+      <platform.Select id={name} labelledBy={`${name}-label`} describedBy={problem ? `${name}-error` : undefined} value={value} options={options} onChange={onChange} colour={colour} />
     </View>
   );
 }

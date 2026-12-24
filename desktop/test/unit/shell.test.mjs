@@ -18,12 +18,13 @@ test('the window is isolated and has no Node.js', () => {
   assert.deepEqual([p.nodeIntegration, p.webviewTag, p.spellcheck, p.devTools], [false, false, false, false]);
 });
 
-test('switches that open the window to another program are refused, with every prefix Chromium reads', () => {
-  for (const argument of ['--remote-debugging-port=9222', '-remote-debugging-port=0', '/REMOTE-DEBUGGING-PORT=1', '--inspect', '--no-sandbox', '--user-data-dir=/x']) {
-    assert.notEqual(refusedSwitch(['/app', argument]), null, argument);
+test('a finished app accepts no switch but its own check, with every prefix Chromium reads', () => {
+  for (const argument of ['--remote-debugging-port=9222', '-remote-debugging-port=0', '--inspect', '--no-sandbox', '--user-data-dir=/x', '--renderer-cmd-prefix=/bin/sh', '--host-rules=x', '--a-switch-nobody-knows', '--self-check=1']) {
+    for (const platform of ['darwin', 'linux', 'win32']) assert.notEqual(refusedSwitch(['/app', argument], platform), null, argument);
   }
-  assert.equal(refusedSwitch(['--inspect']), null, 'the first item is the program itself');
-  assert.equal(refusedSwitch(['/app', '--self-check', '/Users/maria/project', '-psn_0_1']), null);
+  assert.equal(refusedSwitch(['C:\\app', '/REMOTE-DEBUGGING-PORT=1'], 'win32'), 'REMOTE-DEBUGGING-PORT');
+  assert.equal(refusedSwitch(['--inspect'], 'linux'), null, 'the first item is the program itself');
+  assert.equal(refusedSwitch(['/app', '--self-check', '/Users/maria/project', '-psn_0_1'], 'darwin'), null);
 });
 
 test('only the pages of the app are reachable', () => {

@@ -52,7 +52,7 @@ function SkipLink() {
   );
 }
 
-function Choice({ name, options }) {
+function Preference({ name, options }) {
   const { t, session, state, platform, colour } = useInterface();
   return (
     <View style={styles.choice}>
@@ -69,8 +69,8 @@ function Header() {
       <View style={styles.bar}>
         <Words strong>{t('app.name')}</Words>
         <View style={styles.choices}>
-          <Choice name="language" options={LANGUAGES} />
-          <Choice name="theme" options={['system', 'light', 'dark'].map((value) => ({ value, text: t(`app.theme.${value}`) }))} />
+          <Preference name="language" options={LANGUAGES} />
+          <Preference name="theme" options={['system', 'light', 'dark'].map((value) => ({ value, text: t(`app.theme.${value}`) }))} />
         </View>
       </View>
       <View role="navigation" aria-label={t('app.views')} style={styles.nav}>

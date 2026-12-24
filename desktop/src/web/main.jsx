@@ -5,4 +5,4 @@ import { platform } from './platform.jsx';
 
 const session = createSession(platform.ask);
 createRoot(document.getElementById('root')).render(<App session={session} platform={platform} />);
-session.start().then(() => platform.focus('page'));
+session.start();

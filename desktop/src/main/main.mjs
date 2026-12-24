@@ -1,10 +1,9 @@
 import { app, BrowserWindow, dialog, ipcMain, Menu, nativeTheme, protocol, session, shell } from 'electron';
-import { mkdtempSync } from 'node:fs';
+import { mkdtempSync, rmSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createApprovals } from '../core/approvals.mjs';
 import { claudeLink } from '../computer/claude-link.mjs';
 import { createDemoCycle } from '../core/demo-cycle.mjs';
 import * as files from '../computer/files.mjs';
@@ -14,12 +13,12 @@ import { run } from '../computer/run.mjs';
 import { createSettings } from '../computer/settings.mjs';
 import { createWorkbench } from '../computer/workbench.mjs';
 import { translator } from '../locales/index.mjs';
-import { answer, createCommands } from './commands.mjs';
 import { createAskPerson } from './confirm.mjs';
 import { isTrustedSender, lockContents, lockSession, refusedSwitch, windowPreferences } from './hardening.mjs';
 import { menuTemplate } from './menu.mjs';
 import { createPageHandler, START_PAGE } from './protocol.mjs';
 import { selfCheck } from './self-check.mjs';
+import { assemble, connect } from './wiring.mjs';
 
 const SOURCE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const WINDOW = path.join(SOURCE, '..', 'build', 'window');
@@ -32,6 +31,8 @@ function chooseDataDirectory() {
   const test = app.isPackaged ? undefined : process.env.FOUNDRY_DESKTOP_DATA;
   const directory = checking ? mkdtempSync(path.join(os.tmpdir(), 'foundry-desktop-check-')) : test;
   if (directory) app.setPath('userData', directory);
+  // The system empties its temporary folder later where a file is still in use.
+  if (checking) process.on('exit', () => { try { rmSync(directory, { recursive: true, force: true }); } catch { /* as above */ } });
 }
 
 function createWindow() {
@@ -78,14 +79,14 @@ async function start() {
 
   let window = null;
   const person = os.userInfo().username;
-  const { read, decide } = createDemoCycle();
-  const commands = createCommands({
+  const commands = assemble({
+    cycle: createDemoCycle(),
+    person,
+    askPerson: createAskPerson({ dialog, window: () => window, translate }),
     about: { version: app.getVersion(), person },
     settings,
     onSettings: applySettings,
     store: createProjectStore(path.join(app.getPath('userData'), 'projects')),
-    cycle: { read },
-    approvals: createApprovals({ read, decide, person, askPerson: createAskPerson({ dialog, window: () => window, translate }) }),
     workbench: createWorkbench({ env: process.env, platform: process.platform, home: os.homedir(), files, run }),
     openClaude,
     guides: await loadGuides(),
@@ -95,12 +96,12 @@ async function start() {
       return chosen.canceled ? null : chosen.filePaths[0] ?? null;
     },
   });
-  for (const [name, command] of Object.entries(commands)) {
-    ipcMain.handle(name, (event, input) => {
-      if (!window || !isTrustedSender(event, window.webContents)) return { ok: false, error: 'unexpected' };
-      return answer(command, input, (error) => console.error(`${name}: ${error.name}: ${error.code ?? 'no code'}`));
-    });
-  }
+  connect({
+    ipc: ipcMain,
+    commands,
+    isTrusted: (event) => Boolean(window) && isTrustedSender(event, window.webContents),
+    log: (name, error) => console.error(`${name}: ${error.name}: ${error.code ?? 'no code'}`),
+  });
 
   const open = async () => {
     window = createWindow();
@@ -120,7 +121,7 @@ async function start() {
   return undefined;
 }
 
-const refused = app.isPackaged ? refusedSwitch(process.argv) : null;
+const refused = app.isPackaged ? refusedSwitch(process.argv, process.platform) : null;
 if (refused) {
   console.error(`refused: --${refused}`);
   app.exit(REFUSED);
