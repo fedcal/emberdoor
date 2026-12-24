@@ -275,7 +275,7 @@ function installLocally() {
  */
 function mergeHooks(settings, incoming) {
   const entryId = (matcher, hook) => JSON.stringify([matcher ?? '', hookKey(hook)]);
-  const { hooks: existingHooks, changes, stale } = repointHooks(settings.hooks, locateHook);
+  const { hooks: existingHooks, changes, dropped, stale } = repointHooks(settings.hooks, locateHook);
   const out = { ...existingHooks };
   const kept = [];
   const addedRecords = changes.map((c) => ({ event: c.event, key: c.to }));
@@ -298,6 +298,7 @@ function mergeHooks(settings, incoming) {
   settings.hooks = out;
   merged.settings.hooks = addedRecords;
   if (changes.length) console.log(`  ${changes.length} hook(s) of an earlier install now start the scripts in ${REPO}`);
+  for (const d of dropped) console.log(`  removed a second ${d.event} entry for ${path.basename(d.hook.args[0])}: the one that stays covers every call it did`);
   if (stale.length) {
     console.log(`  ${stale.length} hook(s) of an earlier install start a script this checkout does not have, left as they are:`);
     for (const s of stale) console.log(`    - ${s.event}: ${s.hook.args[0]}`);

@@ -12,6 +12,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { PRODUCT_NAMES, STATE_DIRS, idNamed, isOwnPluginKey, ownPlugin, pluginNamed, MARKETPLACE_ID } from './names.mjs';
+import { readPlain } from './safe-write.mjs';
 export { currentProduct } from './plugins.mjs';
 
 const ABSOLUTE = /^(?:[A-Za-z]:)?[\\/]/;
@@ -38,6 +39,17 @@ export function ownServer(name, server) {
   return PRODUCT_NAMES.includes(name) && m !== null && ownPlugin(m[1]) === 'core';
 }
 
+/**
+ * Does the project declare our server under one of our names, and nobody else's under another? Only
+ * then is a rule on `mcp__<name>__...` a rule on something of ours.
+ */
+export function projectServerIsOurs(root) {
+  let servers = null;
+  try { servers = JSON.parse(readPlain(path.join(root, '.mcp.json')).replace(/^\uFEFF/, '')).mcpServers; } catch { return false; }
+  const named = PRODUCT_NAMES.filter((n) => isObj(servers) && Object.hasOwn(servers, n));
+  return named.length > 0 && named.every((n) => ownServer(n, servers[n]));
+}
+
 /** `(short, file) => path` of a shipped hook script under `pluginsDir`, or null when there is none. */
 export function hookLocator(pluginsDir, product, shorts = null) {
   return (short, file) => {
@@ -46,6 +58,11 @@ export function hookLocator(pluginsDir, product, shorts = null) {
     return fs.existsSync(full) ? full : null;
   };
 }
+
+const sorted = (v) => (Array.isArray(v) ? v.map(sorted) : isObj(v) ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, sorted(v[k])])) : v);
+
+/** Everything an entry says except its condition: its group without the hooks, and its own fields. */
+const entryKey = ({ hooks, ...group }, { if: condition, ...hook }) => JSON.stringify(sorted([{ ...group, matcher: group.matcher ?? '' }, hook]));
 
 /** One of our hooks with its script at the present path; null when there is no such script. */
 function repointed(hook, locate) {
@@ -56,16 +73,21 @@ function repointed(hook, locate) {
 
 /**
  * Point every hook of ours at the script `locate` gives. Matcher, order, timeout and every other
- * field stay as they are. Two entries that become the same one (event, matcher and command) are
- * kept once. Returns { hooks, changes: [{ event, from, to }], stale: [{ event, hook }] }; a stale
- * entry has no script here and is left as it was.
+ * field stay as they are. Two entries that become equal are kept once. Of two that differ only in
+ * their condition (`if`), one having none, the one without stays, because it covers every call the
+ * other does. Two that differ in anything else both stay: neither may switch the other off.
+ * Returns { hooks, changes: [{ event, from, to }], dropped: [{ event, hook }],
+ * stale: [{ event, hook }] }; a stale entry has no script here and is left as it was.
  */
 export function repointHooks(hooks, locate) {
   const changes = [];
   const stale = [];
+  const dropped = [];
   const event = ([name, groups]) => {
     if (!Array.isArray(groups)) return [name, groups];
     const seen = new Set();
+    const always = new Set(groups.flatMap((g) => (Array.isArray(g?.hooks) ? g.hooks : []).filter((h) => ownHook(h) && !h.if)
+      .map((h) => entryKey(g, repointed(h, locate) || h))));
     const next = groups.flatMap((group) => {
       if (!isObj(group) || !Array.isArray(group.hooks) || !group.hooks.some(ownHook)) return [group];
       const kept = group.hooks.flatMap((hook) => {
@@ -74,8 +96,9 @@ export function repointHooks(hooks, locate) {
         if (!now) stale.push({ event: name, hook });
         const result = now || hook;
         if (now && hookKey(now) !== hookKey(hook)) changes.push({ event: name, from: hookKey(hook), to: hookKey(now) });
-        const id = JSON.stringify([group.matcher ?? '', hookKey(result)]);
-        if (seen.has(id)) return [];
+        const key = entryKey(group, result);
+        const id = JSON.stringify([key, result.if || null]);
+        if (seen.has(id) || (result.if && always.has(key))) { dropped.push({ event: name, hook: result }); return []; }
         seen.add(id);
         return [result];
       });
@@ -83,7 +106,7 @@ export function repointHooks(hooks, locate) {
     });
     return [name, next];
   };
-  return { hooks: Object.fromEntries(Object.entries(isObj(hooks) ? hooks : {}).map(event)), changes, stale };
+  return { hooks: Object.fromEntries(Object.entries(isObj(hooks) ? hooks : {}).map(event)), changes, dropped, stale };
 }
 
 /**
@@ -116,8 +139,10 @@ export function presentPluginKeys(enabled, product) {
   const entries = Array.isArray(enabled) ? enabled.map((k) => [k, true]) : Object.entries(isObj(enabled) ? enabled : {});
   const present = (key) => (isOwnPluginKey(key) ? `${pluginNamed(product, ownPlugin(key.slice(0, key.lastIndexOf('@'))))}@${MARKETPLACE_ID}` : key);
   const own = new Set(entries.map(([k]) => k));
-  // A key already spelled the present way wins over the same plugin under a former name.
-  return Object.fromEntries(entries.filter(([k]) => present(k) === k || !own.has(present(k))).map(([k, on]) => [present(k), on]));
+  const off = new Set(entries.filter(([k, on]) => on === false && isOwnPluginKey(k)).map(([k]) => present(k)));
+  // A key already spelled the present way wins over the same plugin under a former name, except that
+  // a plugin the person switched off under either stays off.
+  return Object.fromEntries(entries.filter(([k]) => present(k) === k || !own.has(present(k))).map(([k, on]) => [present(k), off.has(present(k)) ? false : on]));
 }
 
 /* --------------------------------------------------------------- CLAUDE.md */
