@@ -10,6 +10,7 @@ import { fileURLToPath } from 'node:url';
 
 import * as ip from '../../foundry-core/lib/parse/index.mjs';
 import { kernelPlaces, loadKernel } from '../lib/kernel.mjs';
+import { judge as judgeOne } from '../lib/authorisation.mjs';
 import { judgeTargets, parseTarget } from '../lib/targets.mjs';
 import { run } from '../scripts/check-test-authorisation.mjs';
 
@@ -49,11 +50,15 @@ async function check(setup = {}, { now = BEFORE, args = [], root = project(setup
   return { code, report, rules: [...new Set(report.results.flatMap((r) => r.reasons.map((x) => x.rule)))].sort(), text };
 }
 /** Refused, for exactly this reason. */
-async function refused(rule, setup, opts) {
+async function refused(rule, setup, { code = 1, ...opts } = {}) {
   const r = await check(setup, opts);
-  assert.equal(r.code, 1, r.text);
+  assert.equal(r.code, code, r.text);
   assert.deepEqual(r.rules, [rule], r.text);
+  assert.ok(r.report.results.some((x) => !x.covered), r.text);
+  return r;
 }
+/** Nobody could tell: 2, for exactly this reason. */
+const unsure = (rule, setup, opts) => refused(rule, setup, { code: 2, ...opts });
 
 test('a test inside a complete permission is covered, before its time and during it', async () => {
   const early = await check();
@@ -109,8 +114,25 @@ test('hours and days are those of the place, across midnight and a change of clo
   await refused('outside-allowed-hours', at('2027-01-13T21:00:00Z', '2027-01-13T22:00:00Z'));
   // Closed hours in the middle of a sitting that begins and ends in allowed ones.
   await refused('outside-allowed-hours', { tests: [planned({ endsAt: '2027-01-13T09:00:00Z' })] });
-  await refused('time-zone-unknown', { auths: [auth({ timeZone: 'Europe/Nowhere' })] });
-  await refused('hours-not-clear', { auths: [auth({ allowedHours: '09:00-09:00' })] });
+  await unsure('hours-not-clear', { auths: [auth({ allowedHours: '09:00-09:00' })] });
+});
+
+test('a time zone is an area and a city, or UTC: a short form answers 2', async () => {
+  for (const timeZone of ['BST', 'IST', 'EST', 'CET', 'GMT', 'EST5EDT', 'Etc/GMT+1', 'Etc/UTC', 'US/Eastern', 'Europe/Nowhere', 'europe/rome']) {
+    await unsure('time-zone-not-clear', { auths: [auth({ timeZone })] });
+  }
+  // The case of the review: 04:00 in London, with hours that open at 09:00.
+  const july = { validTo: '2027-07-30T17:00:00Z' };
+  const tests = [planned({ startsAt: '2027-07-13T03:00:00Z', endsAt: '2027-07-13T04:00:00Z' })];
+  await unsure('time-zone-not-clear', { auths: [auth({ ...july, timeZone: 'BST' })], tests });
+  await refused('outside-allowed-hours', { auths: [auth({ ...july, timeZone: 'Europe/London' })], tests });
+  for (const timeZone of ['UTC', 'America/Argentina/Buenos_Aires']) assert.equal((await check({ auths: [auth({ timeZone, allowedHours: '00:00-24:00' })] })).code, 0, timeZone);
+});
+
+test('a sitting longer than seven days is refused, also when every hour is allowed', async () => {
+  const auths = [auth({ validTo: '2027-02-28T17:00:00Z', allowedHours: '00:00-24:00', allowedDays: AUTH.fields.allowedDays.of.values })];
+  assert.equal((await check({ auths, tests: [planned({ endsAt: '2027-01-19T09:00:00Z' })] })).code, 0, 'seven days');
+  await refused('sitting-too-long', { auths, tests: [planned({ endsAt: '2027-01-19T09:00:01Z' })] });
 });
 
 test('the signed document must be there, unchanged and with its fingerprint', async () => {
@@ -126,6 +148,10 @@ test('an activity the document does not name is refused', () => refused('activit
 test('a withdrawn or ended permission covers nothing, and a test already done is not planned', async () => {
   await refused('not-in-force', { auths: [auth({ state: 'withdrawn', withdrawnOn: '2027-01-07' })] });
   await refused('not-in-force', { auths: [auth({ state: 'ended' })] });
+  // A withdrawal date closes the permission whatever the state says, on its own day too.
+  for (const withdrawnOn of ['2027-01-07', '2027-01-08']) await refused('withdrawn-but-in-force', { auths: [auth({ withdrawnOn })] });
+  const alone = judgeOne({ test: planned(), authorisation: auth({ withdrawnOn: '2027-01-07' }), now: BEFORE }, await loadKernel());
+  assert.deepEqual(alone.reasons.map((r) => r.rule), ['not-in-force'], 'also without the rule of the register');
   await refused('not-planned', { tests: [planned({ state: 'done' })] }, { args: ['--test', 'test-1'] });
 });
 
@@ -140,6 +166,35 @@ test('every contact, the stop rule and the last day are required, and the provid
 
 test('two permissions with one name cover nothing', () => refused('duplicate-id', { auths: [auth(), auth({ allowedActivities: ['credential-testing'] })] }));
 
+test('one document recorded twice, or two names that differ in letter case, do not give a second life', async () => {
+  for (const other of [{ state: 'withdrawn', withdrawnOn: '2027-01-07' }, { state: 'ended' }]) {
+    await refused('not-in-force', { auths: [auth({ id: 'old', ...other, document: { path: DOC, sha256: sha(SIGNED).toUpperCase() } }), auth()] });
+  }
+  assert.equal((await check({ auths: [auth({ id: 'copy' }), auth()] })).code, 0, 'both in force');
+  const second = 'docs/second.pdf';
+  await unsure('authorisation-ambiguous', { auths: [auth(), auth({ id: 'AUTH-2027-01', document: { path: second, sha256: sha('b') } })], files: { [second]: 'b' } });
+});
+
+test('an empty document signs nothing, and only a named tester runs the test', async () => {
+  await refused('document-empty', { auths: [auth({ document: { path: DOC, sha256: sha('') } })], files: { [DOC]: '' } });
+  await refused('tester-not-named', { tests: [planned({ tester: 'Mallory Example' })] });
+  assert.equal((await check({ auths: [auth({ testers: ['Mallory Example'] })], tests: [planned({ tester: 'mallory  example' })] })).code, 0);
+});
+
+test('the stop rule, the emergency contact, the prohibitions and the exclusions are printed, also with --json', async () => {
+  const { report } = await check();
+  assert.deepEqual(report.results[0].respect, {
+    stopWhen: 'A service stops answering, or real customer data appears.', emergencyContact: 'Grace Example', emergencyReach: 'oncall@example.com',
+    prohibited: 'Nothing that can stop a service, no message to real customers.', outOfScope: AUTH.example[0].outOfScope,
+  });
+  let text = '';
+  await run(['--root', project()], { now: BEFORE, out: (s) => { text += s; } });
+  for (const line of [/stop at once when: A service stops/, /if something breaks call Grace Example/, /forbidden in words.*: Nothing that can stop/, /not to be touched: address:192\.0\.2\.10/]) assert.match(text, line);
+  const open = await check({ auths: [auth({ outOfScope: undefined, prohibited: undefined })] });
+  assert.equal(open.report.results[0].respect.prohibited, null);
+  assert.match(open.report.results[0].notes.join(), /Nothing is written as out of scope/);
+});
+
 test('a row of the wrong shape is refused and never judged further', async () => {
   for (const change of [{ inScope: 'https://staging.example.com' }, { allowedHours: 'always' }, { allowedDays: ['every day'] }, { validTo: '2099' }]) {
     await refused('wrong-value', { auths: [auth(change)] });
@@ -153,7 +208,7 @@ test('one uncovered test among several makes the answer 1, and --test asks about
   assert.equal((await check({ tests }, { args: ['--test', 'test-1'] })).code, 0);
 });
 
-const judge = (inScope, outOfScope, target) => judgeTargets({ inScope, outOfScope, targets: [target] }, ip).reasons.map((r) => r.rule);
+const judge = (inScope, outOfScope, target, more = {}) => judgeTargets({ inScope, outOfScope, targets: [target], ...more }, ip).reasons.map((r) => r.rule);
 
 test('a target is covered only when all of it is inside something written', () => {
   const covered = [
@@ -176,21 +231,48 @@ test('a target is covered only when all of it is inside something written', () =
 
 test('an exclusion wins, in both directions and whatever the scheme, port or letter case', () => {
   const cases = [
-    [['192.0.2.0/24'], ['192.0.2.10'], '192.0.2.10'], [['192.0.2.0/24'], ['192.0.2.10'], '192.0.2.0/28'],
-    [['192.0.2.0/24'], ['192.0.2.8/29'], 'http://192.0.2.10/'],
-    [['a.example.com'], ['https://a.example.com/admin'], 'http://a.example.com:8080/ADMIN/users'],
-    [['a.example.com'], ['https://a.example.com/admin/'], 'https://a.example.com/admin'],
-    [['a.example.com'], ['https://a.example.com/admin'], 'a.example.com'],
-    [['https://a.example.com'], ['https://a.example.com/admin'], 'https://a.example.com/'],
-    [['a.example.com'], ['a.example.com'], 'https://a.example.com/x'],
-    [['192.0.2.0/24'], ['http://192.0.2.10/admin'], '192.0.2.0/24'],
+    [['192.0.2.0/24'], ['address:192.0.2.10'], '192.0.2.10'], [['192.0.2.0/24'], ['address: 192.0.2.10'], '192.0.2.0/28'],
+    [['192.0.2.0/24'], ['range:192.0.2.8/29'], 'http://192.0.2.10/'],
+    [['a.example.com'], ['path:https://a.example.com/admin'], 'http://a.example.com:8080/ADMIN/users'],
+    [['a.example.com'], ['path:https://a.example.com/admin/'], 'https://a.example.com/admin'],
+    [['a.example.com'], ['path:https://a.example.com/admin'], 'https://a.example.com/admin./x'],
+    [['a.example.com'], ['path:https://a.example.com/admin'], 'a.example.com'],
+    [['https://a.example.com'], ['path:https://a.example.com/admin'], 'https://a.example.com/'],
+    [['a.example.com'], ['host:a.example.com'], 'https://a.example.com/x'],
+    [['192.0.2.0/24'], ['path:http://192.0.2.10/admin'], '192.0.2.0/24'],
+    // The case of the review: a path in words, on whatever web target.
+    [['a.example.com'], ['path:/payments'], 'https://a.example.com/payments'], [['a.example.com'], ['path:/payments'], 'https://a.example.com/'],
+    [['a.example.com'], ['path:/payments'], 'a.example.com'],
+    // An excluded name takes the names below it along.
+    [['www.example.com'], ['host:example.com'], 'www.example.com'], [['www.example.com'], ['path:https://example.com/admin'], 'https://www.example.com/admin'],
   ];
   for (const [scope, out, target] of cases) assert.deepEqual(judge(scope, out, target), ['target-excluded'], `${target} against ${out}`);
-  assert.deepEqual(judge(['a.example.com'], ['https://a.example.com/admin'], 'https://a.example.com/administration'), []);
+  assert.deepEqual(judge(['a.example.com'], ['path:https://a.example.com/admin'], 'https://a.example.com/administration'), []);
+  assert.deepEqual(judge(['a.example.com'], ['path:/payments'], 'https://a.example.com/shop'), []);
+  assert.deepEqual(judge(['example.com'], ['host:www.example.com', 'host:other-example.com'], 'example.com'), []);
 });
 
-test('what can be read in two ways is refused as a target and as a scope', () => {
+test('an excluded path does not stop a scan of ports, and the person is told', () => {
+  const scan = (activity) => judgeTargets({ inScope: ['192.0.2.0/28'], outOfScope: ['path:/payments'], targets: ['192.0.2.0/28'], activity }, ip);
+  assert.deepEqual(scan('network-scanning').reasons, []);
+  assert.match(scan('network-scanning').notes.join(), /must send none/);
+  for (const activity of ['web-scanning', 'credential-testing', 'exploitation', 'post-exploitation']) assert.equal(scan(activity).reasons[0].rule, 'target-excluded', activity);
+});
+
+test('an exclusion says what it is, and is written that way', () => {
+  const wrong = [
+    'payments', '192.0.2.10', 'a.example.com', 'https://a.example.com/admin', 'name:a.example.com', 'host:', 'host:payments', 'host:192.0.2.10', 'host:https://a.example.com/',
+    'address:192.0.2.8/29', 'address:a.example.com', 'range:192.0.2.10', 'range:192.0.2.1-20', 'path:payments', 'path:a.example.com', 'path:/a/../b', 'path:/%61', 'path:/a?b=1', 'path:/a*', 'path:https://a.example.com/x?y=1',
+  ];
+  for (const x of wrong) assert.deepEqual(judge(['192.0.2.0/24'], [x], '192.0.2.1'), ['scope-not-clear'], x);
+});
+
+test('what can be read in two ways answers 2, as a target and as a scope', async () => {
   const odd = [
+    // Hosts that a reader turns into another address: decimal, octal, hexadecimal, short, percent-encoded, with a user part.
+    'http://192.0.2.010/', 'http://3221225985/', 'http://0xC0.0.2.1/', 'http://0xc0000201/', 'http://192.0.513/', 'http://192.0.2.1%30/', 'https://a%2eexample.com/', 'http://192.0.2.1@a.example.com/',
+    'http://192.0.2.10./', 'http://a.example.com:/', 'http://[::ffff:192.0.2.1]/', 'http://[2002:c000:20a::1]/', '2002:c000:20a::1', '2002::/16', 'intranet', 'http://localhost:3000/',
+    'https://a.example.com/%c0%ae%c0%ae/admin', 'https://a.example.com/%ef%bc%8e%ef%bc%8e/admin',
     '*.example.com', '192.0.2.1-20', '192.0.2.*', '192.0.2.5/24', '0.0.0.0/0', '::/0', '010.0.0.1', '3221225985', '0x7f000001', '127.1',
     '::ffff:192.0.2.1', '64:ff9b::192.0.2.1', 'example.com:8443', 'ftp://example.com/', 'https://user@example.com/', 'example.com, example.org',
     'https://a.example.com/app/../admin', 'https://a.example.com/app/%2e%2e/admin', 'https://a.example.com/%61dmin', 'https://a.example.com/app//x',
@@ -200,15 +282,53 @@ test('what can be read in two ways is refused as a target and as a scope', () =>
     assert.ok(parseTarget(text, ip).unclear, `${text} must not be read as one thing`);
     assert.ok(judge(['192.0.2.0/24', 'a.example.com'], [], text).includes('target-not-clear'), text);
     assert.ok(judge([text], [], '192.0.2.1').includes('scope-not-clear'), text);
-    assert.ok(judge(['192.0.2.0/24'], [text], '192.0.2.1').includes('scope-not-clear'), `an exclusion nobody can read: ${text}`);
+    for (const kind of ['host', 'address', 'range', 'path']) assert.ok(judge(['192.0.2.0/24'], [`${kind}:${text}`], '192.0.2.1').includes('scope-not-clear'), `an exclusion nobody can read: ${kind}:${text}`);
   }
   assert.deepEqual(judge(['https://a.example.com/app?x=1'], [], 'https://a.example.com/app'), ['scope-not-clear', 'target-not-in-scope']);
+  assert.deepEqual(judge(['a.example.com'], [], 'https://a.example.com/caf%C3%A9'), [], 'an accent is not a doubt');
+  await unsure('target-not-clear', { auths: [auth({ inScope: ['192.0.2.0/24'] })], tests: [planned({ targets: ['http://192.0.2.010/'] })] });
+  await unsure('scope-not-clear', { auths: [auth({ outOfScope: ['payments'] })] });
 });
 
-test('a name against an excluded address is a question for a person, not a silent pass', () => {
-  const r = judgeTargets({ inScope: ['a.example.com'], outOfScope: ['192.0.2.10'], targets: ['a.example.com'] }, ip);
-  assert.deepEqual(r.reasons, []);
-  assert.match(r.notes.join(), /Names are not looked up/);
+test('a name and an excluded address answer 2 until the reply of the owner is recorded', async () => {
+  const base = { inScope: ['a.example.com'], outOfScope: ['address:192.0.2.10'], addresses: undefined };
+  const tests = [planned({ targets: ['https://a.example.com/x'] })];
+  const asked = await unsure('same-machine-not-known', { auths: [auth(base)], tests });
+  assert.match(asked.text, /Ask the owner and record the reply in addresses/);
+  const told = await check({ auths: [auth({ ...base, addresses: ['a.example.com = 192.0.2.3, 2001:db8::3'] })], tests });
+  assert.equal(told.code, 0, told.text);
+  assert.match(told.report.results[0].notes.join(), /Addresses as stated by Ada Example/);
+  await refused('target-excluded', { auths: [auth({ ...base, addresses: ['a.example.com = 192.0.2.10'] })], tests });
+  for (const field of ['addressesConfirmedBy', 'addressesReply']) await refused('addresses-without-reply', { auths: [auth({ ...base, addresses: ['a.example.com = 192.0.2.3'], [field]: undefined })], tests });
+  await unsure('scope-not-clear', { auths: [auth({ ...base, addresses: ['a.example.com = 192.0.2.3', 'b.example.com is elsewhere'] })], tests });
+});
+
+test('what cannot be compared is a doubt in every direction, and the reply settles it', () => {
+  const [name, four, six] = ['a.example.com', '192.0.2.0/28', '2001:db8::/64'];
+  const cases = [
+    // [scope and target, exclusion, a reply that keeps them apart, a reply that joins them]
+    [name, 'address:192.0.2.10', 'a.example.com = 192.0.2.3', 'a.example.com = 192.0.2.8/29'],
+    [four, 'host:b.example.com', 'b.example.com = 198.51.100.1', 'b.example.com = 192.0.2.3'],
+    [four, 'path:https://b.example.com/admin', 'b.example.com = 198.51.100.1', 'b.example.com = 192.0.2.3'],
+    [six, 'address:198.51.100.10', '2001:db8::/64 = none', '2001:db8::/48 = 198.51.100.0/24'],
+    [four, 'address:2001:db8::7', '2001:db8::7 = none', '2001:DB8::7 = 192.0.2.5'],
+  ];
+  for (const [target, out, apart, joined] of cases) {
+    const at = (addresses) => judge([target], [out], target, { addresses });
+    assert.deepEqual(at([]), ['same-machine-not-known'], `${target}, ${out}`);
+    assert.deepEqual(at([apart]), [], `${apart}`);
+    assert.deepEqual(at([joined]), ['target-excluded'], `${joined}`);
+    assert.deepEqual(at(['c.example.com = 192.0.2.99']), ['same-machine-not-known'], 'a reply about something else');
+  }
+  // Two names: apart by default with a note, and joined when the owner says they share an address.
+  const two = (addresses) => judgeTargets({ inScope: [name], outOfScope: ['host:b.example.com'], targets: [name], addresses }, ip);
+  assert.deepEqual(two([]).reasons, []);
+  assert.match(two([]).notes.join(), /Two different names are taken as two different systems/);
+  assert.equal(two(['a.example.com = 192.0.2.3', 'b.example.com = 192.0.2.3']).reasons[0].rule, 'target-excluded');
+  assert.deepEqual(judge([name], ['path:http://192.0.2.10/admin'], 'https://a.example.com/shop'), [], 'different pages, whatever the machine');
+  for (const reply of ['a.example.com = none', 'a.example.com =', '= 192.0.2.3', 'a.example.com = b.example.com', 'https://a.example.com/ = 192.0.2.3', 'a.example.com = 010.0.0.1']) {
+    assert.deepEqual(judge([name], [], name, { addresses: [reply] }), ['scope-not-clear'], reply);
+  }
 });
 
 test('both registers name the same kinds of activity', () => {

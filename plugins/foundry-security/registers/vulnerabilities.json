@@ -234,6 +234,7 @@
         "reachability": "not-reachable",
         "state": [
           "open",
+          "accepted",
           "not-affected"
         ]
       },

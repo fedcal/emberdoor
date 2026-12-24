@@ -27,15 +27,16 @@ const entry = (cveID, more = {}) => ({ cveID, vendorProject: 'Example', product:
 const kevFile = (list = [entry('CVE-2099-0001')], more = {}) => ({ catalogVersion: '2026.12.22', dateReleased: '2026-12-22T15:00:00.000Z', count: list.length, vulnerabilities: list, ...more });
 const EPSS = '#model_version:v1,score_date:2026-12-24T00:00:00+0000\ncve,epss,percentile\nCVE-2099-0001,0.42,0.97\nCVE-2099-0002,0.0004,0.12\nCVE-2099-0009,0.1,0.9\n';
 const copies = (change = {}) => ['kev', 'epss'].map((list) => ({
-  id: list, list, file: { kev: 'kev.json', epss: 'epss.csv' }[list], source: { title: list, url: 'https://example.com/', checkedOn: '2026-12-24' }, downloadedOn: '2026-12-24', expires: '2026-12-31', ...(change[list] ?? {}),
+  id: list, list, file: { kev: 'kev.json', epss: 'epss.csv.gz' }[list], source: { title: list, url: 'https://example.com/', checkedOn: '2026-12-24' }, downloadedOn: '2026-12-24', expires: '2026-12-31', ...(change[list] ?? {}),
 }));
 
+/** `epss` is the text of the list and is packed here, as it is published. A Buffer is written as it is. */
 function project({ rows = [reachable(), unreachable(), unknown()], snapshots = copies(), kev = kevFile(), epss = EPSS, files = {} } = {}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'vuln-'));
   made.push(root);
   const all = {
     'fw.txt': 'allow any 443', 'report.json': '{}',
-    ...(kev === null ? {} : { 'kev.json': kev }), ...(epss === null ? {} : { 'epss.csv': epss }),
+    ...(kev === null ? {} : { 'kev.json': kev }), 'epss.csv.gz': Buffer.isBuffer(epss) ? epss : gzipSync(epss),
     ...(rows ? { '.foundry/registers/vulnerabilities.json': { register: 'vulnerabilities', rows } } : {}),
     ...(snapshots ? { '.foundry/registers/vulnerability-snapshots.json': { register: 'vulnerability-snapshots', rows: snapshots } } : {}),
     ...files,
@@ -69,12 +70,56 @@ test('an answer needs evidence, a day, and for "not reachable" a reason and a da
 });
 
 test('"not reachable" with evidence that is missing, gone or too old is counted as not determined', async () => {
-  const cases = [{ reachabilityEvidence: undefined }, { reachabilityEvidence: 'deleted.txt' }, { reachabilityEvidence: { path: 'fw.txt', sha256: 'a'.repeat(64) } }, { reviewBy: '2026-12-23' }, { notReachableBecause: undefined }];
+  const cases = [{ reachabilityEvidence: undefined }, { reachabilityEvidence: 'deleted.txt' }, { reachabilityEvidence: { path: 'fw.txt', sha256: 'a'.repeat(64) } }, { reviewBy: '2026-12-23' }, { notReachableBecause: undefined }, { reachabilityCheckedOn: undefined }];
   for (const change of cases) {
     const r = await check({ rows: [unreachable(change)] });
     assert.equal(r.code, 1, JSON.stringify(change));
     assert.deepEqual([ids(r.report.groups.undetermined), ids(r.report.groups.unreachable)], [['vuln-2'], []], JSON.stringify(change));
   }
+});
+
+test('an old "not reachable" counts for nothing also when somebody accepted the risk', async () => {
+  const accepted = { state: 'accepted', acceptedBy: 'Ada Example', acceptedUntil: '2027-02-01', notes: 'replaced in January' };
+  const kev = kevFile([entry('CVE-2099-0002', { knownRansomwareCampaignUse: 'Known' })]);
+  assert.deepEqual((await check({ rows: [unreachable(accepted)], kev })).code, 0);
+  const old = await check({ rows: [unreachable({ ...accepted, reviewBy: '2020-01-01' })], kev });
+  assert.equal(old.code, 1);
+  assert.deepEqual(rulesOf(old), ['exploited-and-nobody-looked', 'unreachable-review-overdue']);
+  assert.deepEqual(ids(old.report.groups.undetermined), ['vuln-2']);
+});
+
+test('a row that cannot be read stops the comparison, and gives no groups', async () => {
+  for (const change of [{ reachability: 'maybe' }, { vulnerability: undefined }]) {
+    const r = await check({ rows: [reachable(), unreachable(change)] });
+    assert.deepEqual([r.code, r.report.groups, r.report.findingV1], [1, null, []]);
+  }
+  assert.match((await check({ rows: [unreachable({ reachability: 'maybe' })] }, { json: false })).text, /No groups: a row holds a value that cannot be read/);
+});
+
+test('two rows for one problem are found also in other letters, and when they disagree "not reachable" does not count', async () => {
+  const twin = (change) => reachable({ id: 'vuln-9', vulnerability: 'cve-2099-0002', asset: 'WEB host', component: 'example-lib 3.4', ...change });
+  const r = await check({ rows: [unreachable(), twin()] });
+  assert.equal(r.code, 1);
+  assert.deepEqual(rulesOf(r), ['reported-twice']);
+  assert.deepEqual([ids(r.report.groups.undetermined), ids(r.report.groups.unreachable)], [['vuln-2'], []]);
+  assert.deepEqual((await check({ rows: [unreachable(), twin({ vulnerability: 'CVE-2099-0002', asset: 'web host' })] })).report.findings.map((f) => f.rule), ['reported-twice'], 'said once');
+});
+
+test('what looks like a CVE number and is not one is a finding, and small letters are the same number', async () => {
+  for (const vulnerability of ['CVE-2099-0001.', '2099-0001', 'CVE-2099-00001', 'CVE-2099-001', 'CVE_2099_0001', 'CVE2099-0001']) {
+    assert.deepEqual(rulesOf(await check({ rows: [reachable({ vulnerability })] })), ['not-a-cve-number'], vulnerability);
+  }
+  const small = await check({ rows: [reachable({ vulnerability: 'cve-2099-0001' })] });
+  assert.equal(small.code, 0);
+  assert.equal(small.report.groups.reachable[0].exploitation.kev, 'listed');
+  assert.equal((await check({ rows: [reachable({ vulnerability: 'CVE-2099-10001' })] })).code, 0);
+});
+
+test('a severity that says what the list does not, or makes little of a listed one, is a finding', async () => {
+  const because = { severityBecause: ['known-exploited'] };
+  assert.equal((await check({ rows: [reachable(because)] })).code, 0);
+  assert.deepEqual(rulesOf(await check({ rows: [reachable({ ...because, vulnerability: 'CVE-2099-0002' })] })), ['not-on-the-list']);
+  assert.deepEqual(rulesOf(await check({ rows: [reachable({ severity: 'info' })] })), ['exploited-and-only-info']);
 });
 
 test('nobody has looked yet is allowed with a person and a day, and not once the day has passed', async () => {
@@ -101,11 +146,43 @@ test('a stale copy of either list is 2, and nothing is compared with it', async 
   assert.equal((await check({ snapshots: copies({ kev: { expires: '2026-12-24' } }) })).code, 0, 'the last day still counts');
 });
 
+test('the date inside a list counts, not the day of its download: more than seven days is 2', async () => {
+  const kevOf = (day) => ({ kev: kevFile(undefined, { dateReleased: `${day}T15:00:00Z` }) });
+  const epssOf = (day) => ({ epss: EPSS.replace('2026-12-24', day) });
+  for (const [name, of] of Object.entries({ kev: kevOf, epss: epssOf })) {
+    assert.equal((await check(of('2026-12-17'))).code, 0, `${name}: seven days`);
+    for (const day of ['2026-12-16', '2021-01-01', '2019-01-01']) {
+      const r = await check(of(day));
+      assert.equal(r.code, 2, `${name} ${day}`);
+      assert.match(r.report.unmeasured.join(), /download a fresh copy/);
+      assert.equal(r.report.groups, null);
+    }
+  }
+  // A copy trusted for decades does not live longer than its list.
+  const later = await check({ snapshots: copies({ kev: { expires: '2099-01-01' }, epss: { expires: '2099-01-01' } }) }, { now: new Date('2031-06-01T12:00:00Z') });
+  assert.equal(later.code, 2);
+  const set = (vulnerabilityLists) => ({ files: { '.foundry/config.json': { security: { vulnerabilityLists } } } });
+  assert.equal((await check({ ...kevOf('2026-12-10'), ...set({ maxKevAgeDays: 14 }) })).code, 0, 'the limit is a setting');
+  assert.equal((await check({ ...kevOf('2026-12-22'), ...set({ maxKevAgeDays: 1 }) })).code, 2);
+  assert.equal((await check({ ...epssOf('2026-12-22'), ...set({ maxEpssAgeDays: 1 }) })).code, 2);
+  for (const wrong of ['14', -1, {}]) assert.equal((await check(set({ maxKevAgeDays: wrong }))).code, 2, JSON.stringify(wrong));
+});
+
+test('the example of the lists is expired, so nobody starts from a copy that is trusted', () => {
+  for (const row of shipped('vulnerability-snapshots').example) {
+    assert.equal(row.expires, row.downloadedOn, row.id);
+    assert.match(row.notes, /expired on purpose: download a fresh copy/);
+  }
+});
+
 test('an absent, cut, unreadable or misdated list is 2', async () => {
   const cases = {
     'no register of copies': { snapshots: null }, 'one list only': { snapshots: [copies()[0]] }, 'the file is gone': { kev: null },
     'kev not JSON': { kev: '{ "vulnerabilities": [' }, 'kev cut': { kev: kevFile(undefined, { count: 9 }) }, 'kev empty': { kev: kevFile([]) },
     'kev from after its download': { kev: kevFile(undefined, { dateReleased: '2026-12-30T00:00:00Z' }) },
+    'kev with no date': { kev: kevFile(undefined, { dateReleased: undefined }) }, 'kev with an impossible date': { kev: kevFile(undefined, { dateReleased: '2026-99-99' }) },
+    'kev entry with no number': { kev: kevFile([entry('CVE-2099-0001'), entry('')]) }, 'kev entry with no day': { kev: kevFile([entry('CVE-2099-0001', { dateAdded: '' })]) },
+    'epss with no date': { epss: EPSS.replace(/^#.*\n/, '') }, 'epss unpacked': { epss: Buffer.from(EPSS) }, 'epss packed and cut': { epss: gzipSync(EPSS).subarray(0, -9) },
     'epss with other columns': { epss: 'a,b,c\n1,2,3\n' }, 'epss with no rows': { epss: 'cve,epss,percentile\n' },
     'epss cut in its last line': { epss: `${EPSS}CVE-2099-0010,0.` }, 'epss out of range': { epss: EPSS.replace('0.42', '42') },
     'epss is a web page': { epss: '<html></html>\n<p>no</p>\n' }, 'no rows': { rows: [] }, 'no register': { rows: null },
@@ -114,7 +191,7 @@ test('an absent, cut, unreadable or misdated list is 2', async () => {
 });
 
 test('the packed EPSS file is read as it is downloaded', async () => {
-  const r = await check({ epss: null, files: { 'epss.csv.gz': gzipSync(EPSS) }, snapshots: copies({ epss: { file: 'epss.csv.gz' } }) });
+  const r = await check();
   assert.equal(r.code, 0, r.text);
   assert.deepEqual(r.report.groups.reachable[0].exploitation.epss, { probability: 0.42, percentile: 0.97 });
 });
@@ -164,6 +241,23 @@ test('the order is exploitation and exposure, never the CVSS score', async () =>
     make(9, { cvssScore: 4, publiclyExposed: true }), make(1, { cvssScore: 2, publiclyExposed: false }),
   ];
   assert.deepEqual(ids((await check({ rows })).report.groups.reachable), ['v-1', 'v-9', 'v-2', 'v-5']);
+  // Exposure goes before a higher probability, and no score goes before a low one.
+  const exposed = [make(9, { publiclyExposed: false }), make(2, { publiclyExposed: true })];
+  assert.deepEqual(ids((await check({ rows: exposed })).report.groups.reachable), ['v-2', 'v-9']);
+  const unscored = [make(9, { publiclyExposed: true }), make(5, { publiclyExposed: true })];
+  assert.deepEqual(ids((await check({ rows: unscored })).report.groups.reachable), ['v-5', 'v-9']);
+});
+
+test('use in ransomware is said, and only for a list entry that says so', async () => {
+  const text = async (use) => (await check({ rows: [reachable()], kev: kevFile([entry('CVE-2099-0001', { knownRansomwareCampaignUse: use })]) }, { json: false })).text;
+  assert.match(await text('Known'), /used in ransomware campaigns/);
+  assert.doesNotMatch(await text('Unknown'), /ransomware/);
+});
+
+test('finding.v1 is made only for what is open and complete', async () => {
+  const accepted = { state: 'accepted', acceptedBy: 'Ada Example', acceptedUntil: '2027-02-01', notes: 'replaced in January' };
+  const count = async (change) => (await check({ rows: [reachable(change)] })).report.findingV1.length;
+  assert.deepEqual([await count({}), await count(accepted), await count({ owner: undefined })], [1, 0, 0]);
 });
 
 test('what is reachable needs its factors, and a decision to live with it needs a person, a reason and an end', async () => {

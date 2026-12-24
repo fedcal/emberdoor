@@ -50,9 +50,8 @@
     },
     "timeZone": {
       "type": "text",
-      "about": "The zone the hours below are in, for example Europe/Rome.",
-      "required": true,
-      "pattern": "[A-Za-z]+(/[A-Za-z0-9_+-]+)*"
+      "about": "The zone the hours below are in: the area and the city, for example Europe/Rome, or UTC. A short form such as BST means different places.",
+      "required": true
     },
     "allowedHours": {
       "type": "text",
@@ -89,10 +88,25 @@
     },
     "outOfScope": {
       "type": "list",
-      "about": "What must not be touched, written the same way. It wins over what is in scope.",
+      "about": "What must not be touched. Each begins with what it is: host:shop.example.com (and the names below it), address:192.0.2.10, range:192.0.2.8/29, path:/payments (on any web target) or path:https://shop.example.com/payments. It wins over what is in scope.",
       "of": {
         "type": "text"
       }
+    },
+    "addresses": {
+      "type": "list",
+      "about": "The owner's reply, needed when a name and an address cannot be compared: a name or an address, =, and every other address it has. For example shop.example.com = 192.0.2.3, 2001:db8::3, or 2001:db8::/64 = none. For an excluded name, also the addresses of the names below it.",
+      "of": {
+        "type": "text"
+      }
+    },
+    "addressesConfirmedBy": {
+      "type": "person",
+      "about": "Who gave that reply for the owner."
+    },
+    "addressesReply": {
+      "type": "evidence",
+      "about": "The saved reply."
     },
     "allowedActivities": {
       "type": "list",
@@ -150,6 +164,13 @@
       "about": "How to reach that person.",
       "required": true
     },
+    "testers": {
+      "type": "list",
+      "about": "Who else may run a test, beside the person who leads it.",
+      "of": {
+        "type": "person"
+      }
+    },
     "hosting": {
       "type": "choice",
       "about": "Do the systems run on your own machines, or at a provider?",
@@ -184,7 +205,7 @@
     },
     "withdrawnOn": {
       "type": "date",
-      "about": "The day it was taken back.",
+      "about": "The day it was taken back. Once it is filled the permission covers nothing.",
       "notFuture": true
     }
   },
@@ -242,6 +263,31 @@
         "withdrawnOn"
       ],
       "why": "What was done before that day was permitted, what was done after it was not."
+    },
+    {
+      "id": "withdrawn-but-in-force",
+      "kind": "forbid",
+      "when": {
+        "state": "in-force",
+        "withdrawnOn": {
+          "filled": true
+        }
+      },
+      "why": "A permission taken back is not in force: correct the state."
+    },
+    {
+      "id": "addresses-without-reply",
+      "kind": "need",
+      "when": {
+        "addresses": {
+          "filled": true
+        }
+      },
+      "fields": [
+        "addressesConfirmedBy",
+        "addressesReply"
+      ],
+      "why": "Only the owner knows which name and which address are one machine."
     }
   ],
   "example": [
@@ -271,9 +317,14 @@
         "https://staging.example.com/shop"
       ],
       "outOfScope": [
-        "192.0.2.10",
-        "https://staging.example.com/shop/payments"
+        "address:192.0.2.10",
+        "path:https://staging.example.com/shop/payments"
       ],
+      "addresses": [
+        "staging.example.com = 192.0.2.3"
+      ],
+      "addressesConfirmedBy": "Ada Example",
+      "addressesReply": "https://example.com/reply-2027-01",
       "allowedActivities": [
         "network-scanning",
         "web-scanning"

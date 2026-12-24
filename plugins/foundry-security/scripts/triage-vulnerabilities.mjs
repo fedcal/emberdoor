@@ -43,7 +43,7 @@ function lines({ row, exploitation: x, cvss }) {
     'not-listed': 'not on the saved KEV list',
     'not-comparable': 'no CVE number, so the lists cannot be asked',
   }[x.kev];
-  const score = x.epss ? `EPSS probability ${percent(x.epss.probability)}, percentile ${percent(x.epss.percentile)}` : x.kev === 'not-comparable' ? null : 'no EPSS score';
+  const score = x.epss ? `EPSS probability ${percent(x.epss.probability)}, percentile ${percent(x.epss.percentile)}` : x.kev === 'not-comparable' ? null : 'no EPSS score, so it stands before those that have one';
   const cvssText = cvss && `${cvss.nomenclature} ${cvss.score}${cvss.version ? ` (version ${cvss.version})` : ''}${cvss.assumed ? ', read as Base because it does not say' : ''}`;
   const factors = row.reachability === 'reachable' ? `publicly exposed: ${row.publiclyExposed ? 'yes' : 'no'}, automatable: ${row.automatable}, technical impact: ${row.technicalImpact}` : null;
   const next = row.state === 'accepted' ? `accepted by ${row.acceptedBy} until ${row.acceptedUntil}` : row.owner ? `${row.owner} by ${row.due}` : null;
@@ -73,6 +73,18 @@ function render({ groups, lists, findings, unmeasured, code }) {
   return out.map(plain).join('\n');
 }
 
+const MAX_AGE_DAYS = 7;
+const SETTINGS = { kev: 'maxKevAgeDays', epss: 'maxEpssAgeDays' };
+
+/** How old each list may be, in days: the user's number, or 7. A number nobody can use is a question, never the default. */
+function ageLimits(cfg) {
+  const mine = cfg.security?.vulnerabilityLists ?? {};
+  const limits = Object.fromEntries(Object.entries(SETTINGS).map(([list, key]) => [list, mine[key] ?? MAX_AGE_DAYS]));
+  const problems = Object.entries(SETTINGS).filter(([list]) => !(typeof limits[list] === 'number' && limits[list] >= 0))
+    .map(([, key]) => `security.vulnerabilityLists.${key} in .foundry/config.json is not a number of days`);
+  return { limits, problems };
+}
+
 export async function run(argv, { now = new Date(), out = console.log, env = process.env } = {}) {
   const args = parse(argv);
   const stop = (message) => { out(`could not measure: ${message}`); return 2; };
@@ -87,12 +99,14 @@ export async function run(argv, { now = new Date(), out = console.log, env = pro
     ...copies.unmeasured.map((u) => `vulnerability-snapshots: ${u}`),
     ...copies.findings.map((f) => `vulnerability-snapshots: ${f.id ?? ''} ${f.rule}: ${f.field ?? ''} ${f.message}`),
   ];
+  const { limits, problems } = ageLimits(kernel.config(root));
+  unmeasured.push(...problems);
   const wrongShape = reported.findings.some((f) => ['wrong-value', 'missing-field'].includes(f.rule));
   let groups = null;
   let lists = null;
   if (!unmeasured.length && !wrongShape) {
     const wanted = new Set(reported.rows.map((r) => r.vulnerability.toUpperCase()));
-    lists = loadSnapshots(copies.rows, { root, wanted, parseCsv: kernel.parseCsv });
+    lists = loadSnapshots(copies.rows, { root, wanted, parseCsv: kernel.parseCsv, today: kernel.today(now), limits });
     if (lists.problems.length) unmeasured.push(...lists.problems);
     else groups = triage(reported.rows, lists, new Set(reported.findings.filter((f) => ANSWER_FIELDS.includes(f.field)).map((f) => f.id)));
   }
