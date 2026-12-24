@@ -6,13 +6,12 @@
  * only of a plugin that is new enough.
  */
 import { chmod, cp, mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises';
-import { createRequire } from 'node:module';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { _electron } from 'playwright-core';
+import { QUIET, quietEngine, usualEngine } from '../quiet/engine.mjs';
 
-const require = createRequire(import.meta.url);
 const APP = fileURLToPath(new URL('../../', import.meta.url));
 const PLUGIN = path.join(APP, '..', 'plugins', 'foundry-core');
 const WINDOWS = process.platform === 'win32';
@@ -34,12 +33,16 @@ async function writeClaude(bin, home, installed, version) {
   await chmod(program, 0o755);
 }
 
-/** `code` is what Electron runs: this folder, or the archive of a finished build. */
-export async function launch({ claude = true, code = APP, foundry = '99.0.0' } = {}) {
-  const home = await realpath(await mkdtemp(path.join(os.tmpdir(), 'foundry-desktop-e2e-')));
+/**
+ * `code` is what Electron runs: this folder, or the archive of a finished build. `again` is the home of an app
+ * that was stopped, to start it a second time. No window is shown (test/quiet) unless `shown` asks for it: a
+ * real window takes the keyboard from who is using the computer.
+ */
+export async function launch({ claude = true, code = APP, foundry = '99.0.0', again = null, shown = false } = {}) {
+  const home = again ?? await realpath(await mkdtemp(path.join(os.tmpdir(), 'foundry-desktop-e2e-')));
   const [bin, project, data] = ['bin', 'payments', 'data'].map((name) => path.join(home, name));
-  for (const directory of [bin, project, data]) await mkdir(directory);
-  if (claude) {
+  for (const directory of [bin, project, data]) await mkdir(directory, { recursive: true });
+  if (claude && !again) {
     const installed = path.join(home, '.claude', 'plugins', 'cache', 'foundry', 'foundry-core', '0.0.1');
     await cp(PLUGIN, installed, { recursive: true, filter: (file) => path.basename(file) !== 'test' });
     await writeClaude(bin, home, installed, foundry);
@@ -47,7 +50,7 @@ export async function launch({ claude = true, code = APP, foundry = '99.0.0' } =
   const { HOME, USERPROFILE, CLAUDE_CONFIG_DIR, ELECTRON_RUN_AS_NODE, SHELL, PATH, Path, ...rest } = process.env;
   const env = { ...rest, GITHUB_TOKEN: PLANTED, ANTHROPIC_API_KEY: PLANTED, FOUNDRY_PLANTED: PLANTED, HOME: home, USERPROFILE: home, FOUNDRY_DESKTOP_DATA: data, PATH: claude ? [bin, path.dirname(process.execPath)].join(path.delimiter) : bin };
   // The mock keychain keeps macOS from asking about a keychain that a temporary home does not have.
-  const app = await _electron.launch({ executablePath: require('electron'), args: [code, '--use-mock-keychain', '--lang=en-US'], env });
+  const app = await _electron.launch({ executablePath: shown ? usualEngine() : await quietEngine(), args: [...(shown ? [] : ['-r', QUIET]), code, '--use-mock-keychain', '--lang=en-US'], env });
   // No test may open anything on the computer it runs on: `opened()` says what would have been.
   await app.evaluate(({ shell }) => { globalThis.opened = []; shell.openExternal = async (url) => { globalThis.opened.push(url); }; });
   const page = await app.firstWindow();
