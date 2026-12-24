@@ -1,0 +1,14 @@
+{
+  "algorithm": "sha256",
+  "normalisation": "CRLF to LF before hashing; bytes otherwise exact",
+  "files": {
+    "hooks/guard-claims.mjs": "be6b86d1e709c26bebe0a099a1d5bfc62bd67a95e790a4c7e9beaaf36d706cdf",
+    "hooks/hooks.json": "11cc9d9126b7800d210200d55e3478164b4fccce4fb05a5e5154794d61000543",
+    "hooks/names.mjs": "f88f8682ffae2695cd02a3cf94b60fd392138c65bbf2d6639279f1a73bc5ef9a",
+    "hooks/safe-write.mjs": "71e0da21f5769fe0f03ead81a6802040e8fa75b276423a022fdc360aa3904717",
+    "hooks/state-folders.mjs": "b88feee34c6c4b1aa91327b10f78ccad00e6fa8a88b34e146afc68d7e6872a28"
+  },
+  "entries": {
+    "PreToolUse#0.0": "b7b34471fd3567d66f731f37ce0b290f1631548eb18d28dc3155f4cbaf00413e"
+  }
+}

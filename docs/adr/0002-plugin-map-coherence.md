@@ -8,14 +8,14 @@
 - **Decision class:** one-way door (plugin names are public surface and are never renamed)
 - **Supersedes:** —
 - **Superseded by:** —
-- **Review by:** the `0.6.0` gate, where the size risk of `foundry-dev` (R13) is re-tested
+- **Review by:** the `0.6.0` gate, where the size risk of `emberdoor-dev` (R13) is re-tested
 
 ## Context
 
 <!-- adr.v1: context -->
 
 The tree holds 13 plugins, each listed in `.claude-plugin/marketplace.json`, and every vertical
-depends on `foundry-core` alone. `ROADMAP.md` revision 2 expands Foundry toward accounting, finance,
+depends on `emberdoor-core` alone. `ROADMAP.md` revision 2 expands Emberdoor toward accounting, finance,
 sales, support, people, procurement, security, infrastructure, mobile, standards and a session
 viewer. Each new domain must either join an existing plugin or become a new one, and the roadmap
 plans 11 new plugins, which would take the map to 24 (§3.3). Without a rule, each of those placements
@@ -29,8 +29,8 @@ create any of the new plugins, which arrive with their milestones.
 Constraints treated as fixed (not decided here):
 
 - Every new plugin is `incubating` and `defaultEnabled: false`, in lockstep (§2.5, §3.3, ADR-0001).
-- Gates that must survive a vertical being disabled live in `foundry-core` (§3.2, `foundry-core` row).
-- Decision D4 (`ROADMAP.md` §7.2): `foundry-support` is a separate plugin.
+- Gates that must survive a vertical being disabled live in `emberdoor-core` (§3.2, `emberdoor-core` row).
+- Decision D4 (`ROADMAP.md` §7.2): `emberdoor-support` is a separate plugin.
 
 ## Decision drivers
 
@@ -45,7 +45,7 @@ by the maintainer.
 | D2 | A plugin absorbs a neighbouring domain → installed users keep working → renames or removals of the 13 existing plugin names: 0 | Compatibility | 30 |
 | D3 | A user disables a vertical → kernel gates stay in force → gates removed by disabling any vertical: 0 | Safety | 20 |
 | D4 | The roadmap adds a department → it lands without touching other plugins' surfaces → existing plugin names or descriptions that must change per new plugin: 0 | Flexibility | 10 |
-| D5 | A plugin ships packs or checks → it needs no other vertical → plugin dependencies naming anything other than `foundry-core`: 0 | Maintainability | 10 |
+| D5 | A plugin ships packs or checks → it needs no other vertical → plugin dependencies naming anything other than `emberdoor-core`: 0 | Maintainability | 10 |
 | | | **Total** | **100** |
 
 ## Considered options
@@ -73,15 +73,15 @@ neatness (§3.1).
 
 ### Option B — Keep the 13 plugins and fold every new domain into the nearest one
 
-Accounting goes into `foundry-economics`, marketing into `foundry-growth`, standards into
-`foundry-legal`, offensive security into `foundry-dev`, and so on. No new plugin names are added.
+Accounting goes into `emberdoor-economics`, marketing into `emberdoor-growth`, standards into
+`emberdoor-legal`, offensive security into `emberdoor-dev`, and so on. No new plugin names are added.
 
 - **Pros:**
   - No new names, manifests or marketplace entries.
   - Nothing to rename, so D2 holds trivially.
 - **Cons:**
-  - Plugins end up serving several owners: `foundry-economics` says of itself "Not a general
-    ledger, not month-end close, not accruals" (`plugins/foundry-economics/skills/budget-tracking/SKILL.md:202`).
+  - Plugins end up serving several owners: `emberdoor-economics` says of itself "Not a general
+    ledger, not month-end close, not accruals" (`plugins/emberdoor-economics/skills/budget-tracking/SKILL.md:202`).
   - Every campaign check would point at a founder's personal-brand plugin (§3.4, marketing row).
   - Standards need `edition`, `normative` and `mapsTo` fields that law packs do not (§3.4).
 - **Cost:** build: none for structure · run: growing plugins whose descriptions must keep changing ·
@@ -89,7 +89,7 @@ Accounting goes into `foundry-economics`, marketing into `foundry-growth`, stand
 
 ### Option C — Consolidate by function into fewer, broader plugins
 
-For example a single `foundry-finance` for accounting, controlling and procurement, and one customer
+For example a single `emberdoor-finance` for accounting, controlling and procurement, and one customer
 plugin for sales and support (§3.4, rows 1 and 3).
 
 - **Pros:**
@@ -98,13 +98,13 @@ plugin for sales and support (§3.4, rows 1 and 3).
 - **Cons:**
   - Three owners in one plugin: the period lock, the variance and the renewal sweep are different
     jobs with different gates (§3.4).
-  - Absorbing controlling would retire or rename `foundry-economics`, breaking D2.
+  - Absorbing controlling would retire or rename `emberdoor-economics`, breaking D2.
   - Different clocks in one plugin: pipeline stage ageing versus SLA breach (§3.4; D4 decided).
-- **Cost:** build: as A for the new plugins, plus a migration of `foundry-economics` · run: fewer
+- **Cost:** build: as A for the new plugins, plus a migration of `emberdoor-economics` · run: fewer
   manifests · reverse: splitting a merged plugin is a rename-plus-deprecation.
 
-The other rows of §3.4 (standards inside `foundry-legal`, the engagement gate inside
-`foundry-security`, splitting `foundry-dev` now, a `foundry-operations` plugin) are applications of
+The other rows of §3.4 (standards inside `emberdoor-legal`, the engagement gate inside
+`emberdoor-security`, splitting `emberdoor-dev` now, an `emberdoor-operations` plugin) are applications of
 these three options and were rejected for the reasons that table gives.
 
 ## Scoring
@@ -122,9 +122,9 @@ Scores 0–5 are the author's assessment. 4 and 5 carry an evidence pointer.
 
 Evidence: D1/A: every row of the §3.2 and §3.3 tables names a single owner or department · D2/A and
 D2/B: the fitness function below exits 0 on the `0.2.2` tree with all 13 names present · D3/A:
-§3.2 places every gate in `foundry-core`, and §3.4 rejects housing the engagement gate in
-`foundry-security` for exactly this reason · D5/A: 12 of 12 vertical manifests declare a dependency
-on `foundry-core` only, and §4.7 moves the pack loader into the kernel so packs need no cross-plugin
+§3.2 places every gate in `emberdoor-core`, and §3.4 rejects housing the engagement gate in
+`emberdoor-security` for exactly this reason · D5/A: 12 of 12 vertical manifests declare a dependency
+on `emberdoor-core` only, and §4.7 moves the pack loader into the kernel so packs need no cross-plugin
 dependency · D1/B: `budget-tracking/SKILL.md:202` · D1/C and D2/C: §3.4 rows 1 and 3.
 
 **Sensitivity:** D1 and D2 tie for the top weight, so moving one onto the other changes nothing;
@@ -154,7 +154,7 @@ with two owners) without ever renaming one of the 13 existing plugins (D2: zero 
 
 - We accept Maintainability at "up to 24 plugins to version, document and keep coherent" in exchange
   for Maintainability and Compatibility at "one owner per plugin and zero renames".
-- A large single-owner plugin is tolerated rather than split; `foundry-dev` carries risk R13.
+- A large single-owner plugin is tolerated rather than split; `emberdoor-dev` carries risk R13.
 - In small organisations one person may need several plugins enabled to do one person's work.
 
 **Risks**
@@ -162,7 +162,7 @@ with two owners) without ever renaming one of the 13 existing plugins (D2: zero 
 | Risk | Detection signal | Mitigation | Owner |
 |---|---|---|---|
 | A new plugin is added without earning its place | a plugin row whose owner duplicates another row's | apply the §3.1 owner test in the milestone that adds it; "no new plugin" is an acceptable outcome (§3.3, M33) | maintainer |
-| `foundry-dev` outgrows one owner | agent count, and whether a single owner uses them (R13, `ROADMAP.md` §7.1) | re-test the split at `0.6.0` with `decompose-service` | maintainer |
+| `emberdoor-dev` outgrows one owner | agent count, and whether a single owner uses them (R13, `ROADMAP.md` §7.1) | re-test the split at `0.6.0` with `decompose-service` | maintainer |
 | A plugin is renamed or removed to tidy the map | the fitness function names the missing plugin | deprecate first; a rename needs a superseding ADR | maintainer |
 
 ## Fitness function
@@ -172,21 +172,21 @@ The check that fails when this decision is silently violated (run from the repos
 ```bash
 node -e '
 const fs = require("fs");
-const frozen = ["foundry-core","foundry-research","foundry-dev","foundry-quality","foundry-ai",
-  "foundry-data","foundry-ops","foundry-pmo","foundry-business","foundry-economics",
-  "foundry-legal","foundry-growth","foundry-oss"];
+const frozen = ["emberdoor-core","emberdoor-research","emberdoor-dev","emberdoor-quality","emberdoor-ai",
+  "emberdoor-data","emberdoor-ops","emberdoor-pmo","emberdoor-business","emberdoor-economics",
+  "emberdoor-legal","emberdoor-growth","emberdoor-oss"];
 const dirs = fs.readdirSync("plugins").sort();
 const listed = JSON.parse(fs.readFileSync(".claude-plugin/marketplace.json", "utf8")).plugins.map(p => p.name).sort();
 const fail = m => { console.error(m); process.exit(1); };
 if (dirs.join() !== listed.join()) fail("plugins/ and marketplace differ: " + dirs + " vs " + listed);
 for (const n of frozen) if (!dirs.includes(n)) fail("renamed or removed: " + n);
 for (const d of dirs) for (const dep of JSON.parse(fs.readFileSync(`plugins/${d}/.claude-plugin/plugin.json`, "utf8")).dependencies || [])
-  if (dep.name !== "foundry-core") fail(d + " depends on " + dep.name);'
+  if (dep.name !== "emberdoor-core") fail(d + " depends on " + dep.name);'
 ```
 
 Wired into: not yet in CI; proposed for `scripts/validate-assets.mjs` alongside the M02 counts gate.
 Failure means: restore the frozen name (or supersede this ADR), list every plugin directory in the
-marketplace, and move a shared capability into `foundry-core` instead of depending on a vertical.
+marketplace, and move a shared capability into `emberdoor-core` instead of depending on a vertical.
 
 ## Implementation notes
 

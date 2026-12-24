@@ -55,8 +55,8 @@ from **2** to **1**.
 
 **Exit criteria:**
 
-- [ ] `foundry doctor --json` exists, and the reader of prose is deleted (-013).
-- [ ] A change made in the app shows its difference and passes `foundry delivery check` (-027).
+- [ ] `emberdoor doctor --json` exists, and the reader of prose is deleted (-013).
+- [ ] A change made in the app shows its difference and passes `emberdoor delivery check` (-027).
 - [ ] A program can be chosen by hand (-026).
 
 **Carries:** -013, -026, -027.
@@ -96,7 +96,7 @@ Store, a certificate, or SignPath Foundation.
 
 #### DA-6 · Agents at work · target: unassigned
 
-**Outcome.** By DA-6, the app shows the activity M66 records, measured by event streams in Foundry,
+**Outcome.** By DA-6, the app shows the activity M66 records, measured by event streams in Emberdoor,
 staying at **1**.
 
 **Exit criteria:**

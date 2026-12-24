@@ -5,13 +5,13 @@ import { FIRST, linkOf, readGuides } from '../../src/core/guides.mjs';
 import en from '../../src/locales/en.mjs';
 import { connectionOf } from '../../src/core/connection.mjs';
 
-const SHARED = new URL('../../../plugins/foundry-core/data/integrations.json', import.meta.url);
+const SHARED = new URL('../../../plugins/emberdoor-core/data/integrations.json', import.meta.url);
 const load = (url) => JSON.parse(readFileSync(url, 'utf8'));
 const fixture = () => load(new URL('../../src/data/guides.fixture.json', import.meta.url));
 const broken = (change) => { const raw = fixture(); change(raw.platforms[0], raw); return () => readGuides(raw); };
 
 function checkGuides(guides) {
-  assert.equal(guides.guides[0].id, FIRST, 'the first guide is how to add Foundry to an existing project');
+  assert.equal(guides.guides[0].id, FIRST, 'the first guide is how to add Emberdoor to an existing project');
   for (const { id, sections } of [...guides.guides, { id: 'common', sections: guides.common.sections }]) {
     for (const { part, items } of sections) {
       assert.ok(`connect.part.${part}` in en, part);
@@ -30,7 +30,7 @@ test('the fixture has every part, and says that it is a fixture', () => {
   assert.equal(guides.fixture, true);
 });
 
-test('the shared file can be shown whole', { skip: existsSync(SHARED) ? false : 'plugins/foundry-core/data/integrations.json does not exist here' }, () => {
+test('the shared file can be shown whole', { skip: existsSync(SHARED) ? false : 'plugins/emberdoor-core/data/integrations.json does not exist here' }, () => {
   const guides = readGuides(load(SHARED));
   checkGuides(guides);
   assert.equal(guides.fixture, false);
@@ -56,13 +56,13 @@ test('only https addresses are links, and only those in the file open', () => {
 });
 
 test('a platform is connected only after a check that passed', () => {
-  const at = (foundry, doctor = null) => connectionOf('foundry', { project: {}, programs: { foundry }, doctor }).state;
+  const at = (emberdoor, doctor = null) => connectionOf('emberdoor', { project: {}, programs: { emberdoor }, doctor }).state;
   const on = { state: 'found', enabled: true };
   assert.deepEqual([at({ state: 'found', enabled: false }), at({ state: 'absent' }), at({ state: 'unknown' })], ['not-connected', 'not-connected', 'unchecked']);
   assert.equal(at(on), 'unchecked', 'an installed plugin is not yet a project that uses it');
   assert.deepEqual(['passed', 'failed', 'not-measured', 'unreadable', 'not-run'].map((verdict) => at(on, { verdict })), ['connected', 'not-connected', 'unchecked', 'unchecked', 'unchecked']);
-  assert.equal(connectionOf('foundry', { project: null, programs: null }).state, 'unchecked');
-  assert.deepEqual(connectionOf('jira', { project: {}, programs: { foundry: on }, doctor: { verdict: 'passed' } }), { state: 'unchecked', why: 'no-check' });
+  assert.equal(connectionOf('emberdoor', { project: null, programs: null }).state, 'unchecked');
+  assert.deepEqual(connectionOf('jira', { project: {}, programs: { emberdoor: on }, doctor: { verdict: 'passed' } }), { state: 'unchecked', why: 'no-check' });
 });
 
 test('every reason has its words', () => {

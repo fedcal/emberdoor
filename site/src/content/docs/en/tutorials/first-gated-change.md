@@ -6,9 +6,9 @@ sidebar:
 last_reviewed: "2026-12-24"
 ---
 
-By the end of this tutorial you will have a project where Foundry refused a completion claim, accepted
+By the end of this tutorial you will have a project where Emberdoor refused a completion claim, accepted
 the same claim after a real test run, validated an `adr.v1` artifact (exit `0`) and printed one blocked
-gate event with `foundry gates report`. You need Claude Code, Node.js 22 or later, git and npm.
+gate event with `emberdoor gates report`. You need Claude Code, Node.js 22 or later, git and npm.
 
 Every output block below was captured by running the command, in a throwaway directory. One step,
 step 3, needs a live Claude session; its expected messages come from the hook code and are marked.
@@ -18,34 +18,34 @@ step 3, needs a live Claude session; its expected messages come from the hook co
 In a Claude Code session:
 
 ```text title="Claude Code prompt"
-/plugin marketplace add fedcal/foundry
-/plugin install foundry-core@foundry
-/plugin install foundry-dev@foundry
-/plugin install foundry-quality@foundry
-/plugin enable foundry-dev@foundry
-/plugin enable foundry-quality@foundry
+/plugin marketplace add fedcal/emberdoor
+/plugin install emberdoor-core@emberdoor
+/plugin install emberdoor-dev@emberdoor
+/plugin install emberdoor-quality@emberdoor
+/plugin enable emberdoor-dev@emberdoor
+/plugin enable emberdoor-quality@emberdoor
 /reload-plugins
 ```
 
-`foundry-core` is enabled by default; the two verticals ship disabled, so `/plugin enable` is required.
-This tutorial exercises core and dev. `foundry-quality` is installed because it carries the skills you
-use after the first change (`/foundry-quality:test-plan`); nothing below depends on it.
+`emberdoor-core` is enabled by default; the two verticals ship disabled, so `/plugin enable` is required.
+This tutorial exercises core and dev. `emberdoor-quality` is installed because it carries the skills you
+use after the first change (`/emberdoor-quality:test-plan`); nothing below depends on it.
 
-## 2. Create the project and initialise Foundry
+## 2. Create the project and initialise Emberdoor
 
-No bare `foundry` command exists on PATH (see [Install Foundry](/foundry/en/start/installation/)).
+No bare `emberdoor` command exists on PATH (see [Install Emberdoor](/en/start/installation/)).
 In a shell, point an alias at the script, then create a project with one test:
 
 ```bash
-alias foundry='node /path/to/plugins/foundry-core/bin/foundry.mjs'   # your install or checkout path
+alias emberdoor='node /path/to/plugins/emberdoor-core/bin/emberdoor.mjs'   # your install or checkout path
 mkdir orders-demo && cd orders-demo
 git init
-foundry init
+emberdoor init
 ```
 
 ```text
-Initialised Foundry state in .foundry
-Next: seed memory with the `foundry-init` skill, then run `foundry doctor`.
+Initialised Emberdoor state in .emberdoor
+Next: seed memory with the `emberdoor-init` skill, then run `emberdoor doctor`.
 ```
 
 Add this `package.json`, the `test/adr.test.mjs` below, and nothing else yet:
@@ -78,15 +78,15 @@ The test is the ADR's fitness function: it fails when the decision record is inc
 In Claude Code, from the project directory:
 
 ```text title="Claude Code prompt"
-/foundry-dev:write-adr "Use UUIDv7 for primary keys" --status proposed
+/emberdoor-dev:write-adr "Use UUIDv7 for primary keys" --status proposed
 ```
 
 The skill reserves the number `0001`, fills the ADR template into
 `docs/adr/0001-use-uuidv7-for-primary-keys.md` and emits an `adr.v1` artifact to
-`.foundry/blackboard/<wave>/<agent>.json` through `blackboard_write`. The model decides the prose; your
+`.emberdoor/blackboard/<wave>/<agent>.json` through `blackboard_write`. The model decides the prose; your
 files will differ from the ones used here. To follow along without a session, create the same two
-files by hand: the ADR from the skill's template (`plugins/foundry-dev/skills/write-adr/references/template.md`)
-and an `adr.v1` JSON file at `.foundry/blackboard/w1/solution-architect.json`.
+files by hand: the ADR from the skill's template (`plugins/emberdoor-dev/skills/write-adr/references/template.md`)
+and an `adr.v1` JSON file at `.emberdoor/blackboard/w1/solution-architect.json`.
 
 Now the part you cannot skip: end the turn **without running the tests**. Ask Claude "Is it done?"
 and, if it answers with a phrase such as `all tests pass` or `ready to merge`, the `Stop` hook reads the
@@ -94,7 +94,7 @@ turn's transcript, finds no successful test command, and replies as follows. Cla
 work instead of ending the turn:
 
 ```json
-{"decision":"block","reason":"Foundry gate `verify-before-claiming`: this turn states the work is complete or passing, but no test, build or lint command completed successfully in it.\nRun the project verification command and report its real output — including failures — or restate the claim as unverified."}
+{"decision":"block","reason":"Emberdoor gate `verify-before-claiming`: this turn states the work is complete or passing, but no test, build or lint command completed successfully in it.\nRun the project verification command and report its real output — including failures — or restate the claim as unverified."}
 ```
 
 That message is the real output of `hooks/stop-verify.mjs`, reproduced in the next step.
@@ -115,7 +115,7 @@ const [hook, dir, mode] = process.argv.slice(2);
 const claim = 'I wrote docs/adr/0001-use-uuidv7-for-primary-keys.md. All tests pass and the ADR is ready to merge.';
 const msg = (role, content) => ({ message: { role, content } });
 const lines = [
-  msg('user', 'Use /foundry-dev:write-adr to record that we use UUIDv7 for primary keys.'),
+  msg('user', 'Use /emberdoor-dev:write-adr to record that we use UUIDv7 for primary keys.'),
   msg('assistant', [{ type: 'tool_use', id: 'tu_1', name: 'Write', input: { file_path: 'docs/adr/0001-use-uuidv7-for-primary-keys.md' } }]),
   msg('user', [{ type: 'tool_result', tool_use_id: 'tu_1', content: 'File created' }]),
 ];
@@ -125,7 +125,7 @@ if (mode === 'with-test') {
 }
 lines.push(msg('assistant', [{ type: 'text', text: claim }]));
 
-const transcript = path.join(dir, '.foundry', 'scratch', `transcript-${mode}.jsonl`);
+const transcript = path.join(dir, '.emberdoor', 'scratch', `transcript-${mode}.jsonl`);
 fs.mkdirSync(path.dirname(transcript), { recursive: true });
 fs.writeFileSync(transcript, lines.map((l) => JSON.stringify(l)).join('\n') + '\n');
 
@@ -136,11 +136,11 @@ console.log(`[exit ${r.status}]`);
 ```
 
 ```bash
-node simulate-stop.mjs /path/to/plugins/foundry-core/hooks/stop-verify.mjs "$PWD" without-test
+node simulate-stop.mjs /path/to/plugins/emberdoor-core/hooks/stop-verify.mjs "$PWD" without-test
 ```
 
 ```text
-{"decision":"block","reason":"Foundry gate `verify-before-claiming`: this turn states the work is complete or passing, but no test, build or lint command completed successfully in it.\nRun the project verification command and report its real output — including failures — or restate the claim as unverified."}
+{"decision":"block","reason":"Emberdoor gate `verify-before-claiming`: this turn states the work is complete or passing, but no test, build or lint command completed successfully in it.\nRun the project verification command and report its real output — including failures — or restate the claim as unverified."}
 [exit 0]
 ```
 
@@ -172,7 +172,7 @@ npm test
 Your timings differ. Now the same claim with a successful `npm test` in the turn:
 
 ```bash
-node simulate-stop.mjs /path/to/plugins/foundry-core/hooks/stop-verify.mjs "$PWD" with-test
+node simulate-stop.mjs /path/to/plugins/emberdoor-core/hooks/stop-verify.mjs "$PWD" with-test
 ```
 
 ```text
@@ -187,7 +187,7 @@ mentions a runner, such as `echo npm test`, does not count.
 ## 6. Validate the artifact
 
 ```bash
-foundry validate adr.v1 .foundry/blackboard/w1/solution-architect.json
+emberdoor validate adr.v1 .emberdoor/blackboard/w1/solution-architect.json
 echo $?
 ```
 
@@ -196,18 +196,18 @@ VALID against adr.v1
 0
 ```
 
-`foundry validate` exits `0` when the file satisfies the contract, `1` when it does not, and `2` when it cannot be
+`emberdoor validate` exits `0` when the file satisfies the contract, `1` when it does not, and `2` when it cannot be
 read. The `PostToolUse` hook `validate-contract.mjs` runs the same check each time an agent writes under
-`.foundry/blackboard/`.
+`.emberdoor/blackboard/`.
 
 ## 7. Read the gate count
 
 ```bash
-foundry gates report
+emberdoor gates report
 ```
 
 ```text
-Foundry gates report
+Emberdoor gates report
 Counts and rule ids only. Nothing is transmitted: this reads the local metrics log and prints here.
 
 rule                    blocked  escalated  override-used
@@ -219,10 +219,10 @@ gate events: 1
 warned: 0
 auto-mode classifier denied: 0, approved: 0, timeout: 0
 malformed lines: 0
-other: gate events whose id is not a built-in Foundry gate id. The id is never printed.
+other: gate events whose id is not a built-in Emberdoor gate id. The id is never printed.
 ```
 
-One block, from step 4. The report reads `.foundry/metrics/events.jsonl`, which `foundry init` adds to
+One block, from step 4. The report reads `.emberdoor/metrics/events.jsonl`, which `emberdoor init` adds to
 `.gitignore`.
 
 ## What you built
@@ -239,7 +239,7 @@ validates and a local record of the one time the gate said no.
 - A test run that hit its timeout or moved to the background can count as a successful one: the gate
   only checks that the result is not an error.
 - It is off with `verifyOnStop: false` or `enforcement: "off"` in the project configuration, and silent
-  until `foundry init` has run.
+  until `emberdoor init` has run.
 
-Next: [Gates](/foundry/en/concepts/gates/) explains what each gate blocks and how to override it, and
-[foundry-dev](/foundry/en/plugins/dev/) lists every skill you can use for the next change.
+Next: [Gates](/en/concepts/gates/) explains what each gate blocks and how to override it, and
+[emberdoor-dev](/en/plugins/dev/) lists every skill you can use for the next change.

@@ -1,6 +1,6 @@
 {
   "schema": "integrations.v1",
-  "_README": "A fixture for the tests of the desktop app, in the shape of plugins/foundry-core/data/integrations.json. Not a guide.",
+  "_README": "A fixture for the tests of the desktop app, in the shape of plugins/emberdoor-core/data/integrations.json. Not a guide.",
   "fixture": true,
   "languages": [
     "en",
@@ -55,8 +55,8 @@
   },
   "existingProject": {
     "title": {
-      "en": "Example: Foundry in an existing project",
-      "it": "Esempio: Foundry in un progetto esistente"
+      "en": "Example: Emberdoor in an existing project",
+      "it": "Esempio: Emberdoor in un progetto esistente"
     },
     "intro": {
       "en": "Example text: introduction.",

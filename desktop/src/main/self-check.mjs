@@ -8,7 +8,7 @@ const LOOK = `(() => ({
   heading: document.querySelector('h1')?.textContent ?? '',
   views: document.querySelectorAll('nav button').length,
   language: document.documentElement.lang,
-  bridge: Object.keys(window.foundry ?? {}),
+  bridge: Object.keys(window.emberdoor ?? {}),
   node: typeof require + ',' + typeof process,
 }))()`;
 const BUDGET_MS = 20_000;

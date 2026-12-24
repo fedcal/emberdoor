@@ -31,7 +31,7 @@ const archive = path.join(resources, 'app.asar');
 const extra = listPackage(archive, {}).map((f) => f.replaceAll('\\', '/')).filter((f) => f !== '/package.json' && f !== '/src' && !f.startsWith('/src/'));
 expect('only src/ and package.json are inside', extra.join(' '), '');
 expect('no runtime dependency inside', JSON.parse(extractFile(archive, 'package.json').toString('utf8')).dependencies, undefined);
-for (const file of ['LICENSE', 'LICENSES.chromium.html', 'LICENSE.foundry.txt', 'THIRD-PARTY-NOTICES.md']) expect(`${file} is beside the app`, existsSync(path.join(outputDirectory(), file)), true);
+for (const file of ['LICENSE', 'LICENSES.chromium.html', 'LICENSE.emberdoor.txt', 'THIRD-PARTY-NOTICES.md']) expect(`${file} is beside the app`, existsSync(path.join(outputDirectory(), file)), true);
 
 expect('it starts, shows its page and leaves', await start(['--self-check']), 0);
 expect('it refuses a debugger port', await start(['--remote-debugging-port=0', '--self-check']), 3);

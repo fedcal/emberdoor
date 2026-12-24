@@ -1,7 +1,7 @@
 /**
  * Where a project's configuration is kept: one file per project in the app's own data directory.
  *
- * It is deliberately not `.foundry/config.json`: that file switches Foundry's gates, and `foundry
+ * It is deliberately not `.emberdoor/config.json`: that file switches Emberdoor's gates, and `emberdoor
  * doctor` reports keys no plugin declares. When the delivery cycle defines its own project file
  * (branch work/delivery-cycle), this module is the one that changes.
  */

@@ -45,7 +45,7 @@ for (const lang of ['en', 'it']) {
 
   // The compiler drops a line break between text and an element, so words and links end up joined.
   const page = read(join(dist, lang, 'index.html'));
-  const line = page.match(/<p class="foundry-footer__main"[^>]*>([\s\S]*?)<\/p>/)?.[1];
+  const line = page.match(/<p class="emberdoor-footer__main"[^>]*>([\s\S]*?)<\/p>/)?.[1];
   if (line === undefined) problems.push(`${lang}: the footer line is not in the built home page`);
   else if (/[^\s>]<(a|span)\b|<\/(a|span)>(?=[^\s])/.test(line)) problems.push(`${lang}: words in the footer line are joined with no space`);
 }

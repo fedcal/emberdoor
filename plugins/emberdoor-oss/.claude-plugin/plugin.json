@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "emberdoor-oss",
+  "displayName": "Emberdoor OSS Governance",
+  "version": "0.3.4",
+  "description": "Open source governance: contribution workflow, RFC process, issue triage, security policy, semantic versioning and release communication.",
+  "author": {
+    "name": "Federico Calò",
+    "url": "https://federicocalo.dev"
+  },
+  "homepage": "https://emberdoor.federicocalo.dev",
+  "repository": "https://github.com/fedcal/emberdoor",
+  "license": "Apache-2.0",
+  "keywords": [
+    "claude-code",
+    "emberdoor",
+    "open-source",
+    "governance",
+    "rfc",
+    "triage",
+    "semver"
+  ],
+  "metadata": {
+    "emberdoor.vertical": "governance",
+    "emberdoor.contracts": "v1",
+    "emberdoor": {
+      "status": "stable"
+    }
+  },
+  "dependencies": [
+    {
+      "name": "emberdoor-core",
+      "version": "^0.3.0"
+    }
+  ],
+  "defaultEnabled": false
+}

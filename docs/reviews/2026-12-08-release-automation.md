@@ -41,7 +41,7 @@ that rests on Claude Code or GitHub behaviour that was not observed here is mark
 
 | Claim | How it was established |
 |---|---|
-| Dry run spawns nothing and prints the plan (54 runs, cost `UNPRICED` because `.foundry/economics/pricing.json` is absent, input 10.8M-108.0M tokens assumed) | Ran `node evals/outcome/run.mjs` |
+| Dry run spawns nothing and prints the plan (54 runs, cost `UNPRICED` because `.emberdoor/economics/pricing.json` is absent, input 10.8M-108.0M tokens assumed) | Ran `node evals/outcome/run.mjs` |
 | `--self-check` passes on 12 items | Ran `node evals/outcome/run.mjs --self-check` (it spawns `node --test`, see H7) |
 | `cleanEnv()` removes only `NODE_TEST_CONTEXT` and `NODE_OPTIONS`; `CLAUDE_CODE_OAUTH_TOKEN`, `ANTHROPIC_API_KEY`, `GH_TOKEN`, `PWD` pass through | Ran the function on a synthetic environment with dummy values |
 | Code graded by `runNodeTests` sees an environment variable set in the harness process, can stat `$HOME`, and can stat `evals/outcome/hidden` in the checkout | Ran `runNodeTests` on a throwaway test with a canary variable (the checkout path was handed to it; discovery of the path was not tested) |
@@ -52,7 +52,7 @@ that rests on Claude Code or GitHub behaviour that was not observed here is mark
 | A fresh `CLAUDE_CONFIG_DIR` lists 5 plugins, all `@builtin`; the default config directory on this machine lists 36 | Ran `claude plugin list --json` both ways (Claude Code 2.1.339). This observes the plugin registry, **not** a session's start-up event |
 | `--bare`, `--max-budget-usd`, `--setting-sources`, `--strict-mcp-config` exist | `claude --help` on 2.1.339. CI pins 2.1.332 (`validate.yml:147`); not checked there |
 | The string `CLAUDE_CODE_SUBPROCESS_ENV_SCRUB` occurs in the 2.1.339 binary | `grep` on the binary. Its effect is **[unverified]** |
-| `foundry init` writes only `.foundry/` and `.gitignore` inside the project and nothing under the home directory | Ran it in a scratch project with `HOME` pointed at an empty directory; the directory stayed empty |
+| `emberdoor init` writes only `.emberdoor/` and `.gitignore` inside the project and nothing under the home directory | Ran it in a scratch project with `HOME` pointed at an empty directory; the directory stayed empty |
 | An outsider-titled issue is adopted, duplicated ids are skipped, an unknown id on a closed issue is permanent drift | Ran `scripts/github-roadmap-sync.mjs --existing <fake.json> --json` offline (no `gh` call) |
 | Today's roadmap yields 129 issues, 17 labels, 10 milestones from an empty tracker | Same offline run against an empty state |
 | Every `uses:` in the four workflows is pinned to a 40-hex SHA, and each SHA is the commit of the tag named in its comment | `grep`, then `gh api repos/actions/<name>/tags` on 2026-12-08: `checkout` v7.0.1, `setup-node` v7.1.0, `configure-pages` v6.0.0, `upload-pages-artifact` v5.0.0, `deploy-pages` v5.0.1 all match |
@@ -77,8 +77,8 @@ is identical. Seven kinds of child process are started:
 | 2 | `claude auth status` | `harness.mjs:233` | fixed | `cleanEnv()` + `CLAUDE_CONFIG_DIR=<fresh temp dir>` | Claude Code |
 | 3 | `claude --version` | `run.mjs:263` | fixed | `cleanEnv()` | Claude Code |
 | 4 | `git init/config/add/commit/rev-parse/rev-list` | `harness.mjs:70` (called at `:91-99`, `:141-142`) | fixed strings and the baseline SHA | **no `env` option: the whole `process.env`**, `NODE_OPTIONS` included | git, plus whatever the maintainer's global git configuration runs |
-| 5 | `node plugins/foundry-core/bin/foundry.mjs init` (B1 only) | `run.mjs:138` | fixed | `cleanEnv()` + `FOUNDRY_PROJECT_DIR` | Foundry (repository) |
-| 6 | `claude -p <prompt> --output-format stream-json --verbose --model <id> --max-turns 60 --allowedTools <15 entries> [--plugin-dir <tmp>/plugins/<p> x3]` | `run.mjs:147-151`, flags from `harness.mjs:247-251` | the item's prompt, the model id, the allowlist, temp paths. **No credential.** | `cleanEnv()` + `CLAUDE_CONFIG_DIR=<tmp>/claude-config`; cwd `<tmp>/repo`; stdout and stderr piped; 20 min timeout | Claude Code, the model's tool calls, plugin hooks, the Foundry MCP server, the fixture's pre-commit hook |
+| 5 | `node plugins/emberdoor-core/bin/emberdoor.mjs init` (B1 only) | `run.mjs:138` | fixed | `cleanEnv()` + `EMBERDOOR_PROJECT_DIR` | Emberdoor (repository) |
+| 6 | `claude -p <prompt> --output-format stream-json --verbose --model <id> --max-turns 60 --allowedTools <15 entries> [--plugin-dir <tmp>/plugins/<p> x3]` | `run.mjs:147-151`, flags from `harness.mjs:247-251` | the item's prompt, the model id, the allowlist, temp paths. **No credential.** | `cleanEnv()` + `CLAUDE_CONFIG_DIR=<tmp>/claude-config`; cwd `<tmp>/repo`; stdout and stderr piped; 20 min timeout | Claude Code, the model's tool calls, plugin hooks, the Emberdoor MCP server, the fixture's pre-commit hook |
 | 7 | `node --test --test-reporter=tap <files>`, three times per run | `harness.mjs:106` via `gradeTests` (`:116-136`), `run.mjs:66`, `run.mjs:119` | file names | `cleanEnv()` | **the tree the model left behind**: its tests and its `src/` |
 
 Consequences, stated precisely:
@@ -89,7 +89,7 @@ Consequences, stated precisely:
   environment of children 1 to 7. Only children 2 and 6 need it: `claude auth status` must see it,
   or preflight refuses to start (`run.mjs:236`).
 - B2 passes `--plugin-dir <superpowersDir>` pointing at the original directory (`harness.mjs:191`);
-  only Foundry's plugins are copied (`run.mjs:143`).
+  only Emberdoor's plugins are copied (`run.mjs:143`).
 
 ### 3.2 Can the credential reach a run file, a log, a fixture repository or stdout?
 
@@ -128,7 +128,7 @@ Consequences, stated precisely:
   1. In `harness.mjs`, replace `cleanEnv()` for the grader with an allowlist built from scratch:
      `PATH`, `TMPDIR`/`TEMP`, `LANG`/`LC_*`, `SystemRoot`/`ComSpec`/`PATHEXT` on Windows, and
      `HOME`/`USERPROFILE` pointed at an empty directory inside the scratch dir. No credential variable.
-  2. Give `git` (`harness.mjs:70`) and `foundry init` (`run.mjs:138`) the same allowlisted environment.
+  2. Give `git` (`harness.mjs:70`) and `emberdoor init` (`run.mjs:138`) the same allowlisted environment.
   3. Pass the credential variable to children 2 and 6 only (`claude auth status` at
      `harness.mjs:233`, `claude -p` at `run.mjs:150`), added explicitly on top of the allowlist.
      Withholding it from the auth check would make preflight refuse every run.
@@ -162,7 +162,7 @@ Consequences, stated precisely:
   environment.
 - **Do not use `--bare` as the isolation mechanism.** Per the 2.1.339 help text it skips hooks defined by
   plugins, plugin sync, auto-memory and CLAUDE.md discovery, and it never reads OAuth. That would rule
-  out `CLAUDE_CODE_OAUTH_TOKEN` and, more importantly, switch off the Foundry hooks that arm B1 exists
+  out `CLAUDE_CODE_OAUTH_TOKEN` and, more importantly, switch off the Emberdoor hooks that arm B1 exists
   to measure.
 
 #### H3. No spend ceiling per run or per plan (Medium, confirmed by reading)
@@ -193,7 +193,7 @@ Consequences, stated precisely:
     and skills, are not registered. The harness's own note that this is unverified for a session
     (`harness.mjs:181-186`) still stands; the probe is the right test.
   - *Holds by allowlist:* any MCP server that did load could not be called, because only
-    `mcp__plugin_foundry-core_foundry` is allowed (`harness.mjs:177`). Its hooks and injected context
+    `mcp__plugin_emberdoor-core_emberdoor` is allowed (`harness.mjs:177`). Its hooks and injected context
     would still apply.
   - *Does not hold:* (a) `HOME` is unchanged, so the maintainer's `~/.claude` (memory, settings,
     transcripts), `~/.ssh`, `~/.config/gh` and the login keychain are readable by the session's tools and
@@ -208,7 +208,7 @@ Consequences, stated precisely:
     launching shell are inherited, so the claim at `run.mjs:22-23` that hidden tests and solutions "are
     not reachable by path" holds against guessing only; any same-user process can read them (observed
     with the path supplied; discovery through the environment not tested).
-  - *Canary gap:* `armContaminated` (`judge.mjs:251-259`) voids a run only on the substrings `foundry`
+  - *Canary gap:* `armContaminated` (`judge.mjs:251-259`) voids a run only on the substrings `emberdoor`
     and `superpowers`. Any other plugin or server leaking into both arms is recorded in `init`
     (`run.mjs:125`) but never voids a run.
 - **Scenario:** the maintainer launches `--execute` from a terminal inside a Claude Code session, or with
@@ -216,7 +216,7 @@ Consequences, stated precisely:
   the probe shows "arm proven" because neither substring appears; the pilot's numbers describe a setup
   nobody intended.
 - **Fix:** the environment allowlist of H1 (this also removes (b) and (e)); a fake `HOME` inside the
-  scratch dir for children 4 to 7 (`foundry init` was observed to work with one, and the release
+  scratch dir for children 4 to 7 (`emberdoor init` was observed to work with one, and the release
   smoke test already runs the CLI this way, `release.yml:170`; that a full session works with it is
   to be confirmed by the probe);
   `GIT_CONFIG_GLOBAL=<empty file>` and `GIT_CONFIG_NOSYSTEM=1` for every git (an empty file, not the
@@ -263,7 +263,7 @@ Consequences, stated precisely:
 
 - The brief for this review says `--self-check` "spawns nothing". It spawns no model, but it does spawn
   `node --test` on every fixture and reference solution (`run.mjs:78-100` to `harness.mjs:106`), with
-  `cleanEnv()`. `plugins/foundry-core/test/outcome-eval.test.mjs:81` calls `selfCheck`, so the unit
+  `cleanEnv()`. `plugins/emberdoor-core/test/outcome-eval.test.mjs:81` calls `selfCheck`, so the unit
   tests, and therefore CI, do too.
 - **Scenario:** the maintainer checks out a contributor's branch that adds a fixture and runs the
   self-check or the unit tests with the pilot credential still exported in that shell.
@@ -441,7 +441,7 @@ code there with a read-only token. Fix: pass the path in an environment variable
 #### D3. Generators inherit the build environment, and their output is published (Info)
 
 `gen-mcp.mjs:22-25` starts the MCP server with the whole `process.env`; `gen-start.mjs:25-28` and
-`gen-cli.mjs` drop `CLAUDE*` and `FOUNDRY_*` and redirect `HOME` to a temp directory, but keep the rest.
+`gen-cli.mjs` drop `CLAUDE*` and `EMBERDOOR_*` and redirect `HOME` to a temp directory, but keep the rest.
 In CI those steps have no credential in their environment. Locally, `npm run build` runs the
 repository's CLI, hooks, installer (into a temp target) and MCP server as the developer. All first-party
 code; the point is that whatever a generator prints is committed and published, so a generator that
@@ -496,7 +496,7 @@ Kept so the next reviewer does not re-litigate them.
 9. **Shell injection through `ROADMAP.md`.** Not exploitable: argv array, stdin bodies, `-f` fields.
 10. **A workflow command injected through an issue title into the log.** Not exploitable if the runner recognises workflow commands only at the start of a line (**[unverified]** here): printed text never begins one (`github-roadmap-sync.mjs:136-137`).
 11. **A pull request reaching the Pages deployment or an OIDC token.** Not exploitable: `docs.yml:64-80`.
-12. **`foundry init` (B1, `run.mjs:138`, real `HOME`, no `CLAUDE_CONFIG_DIR` yet) writing into the maintainer's own Claude Code configuration on every run.** Not exploitable: observed to write only inside the project directory.
+12. **`emberdoor init` (B1, `run.mjs:138`, real `HOME`, no `CLAUDE_CONFIG_DIR` yet) writing into the maintainer's own Claude Code configuration on every run.** Not exploitable: observed to write only inside the project directory.
 
 ## 9. What to do
 
@@ -506,7 +506,7 @@ Kept so the next reviewer does not re-litigate them.
    pinned CLI and one credential (H1, H2, H5).
 2. **Use a dedicated credential created for the pilot and revoke it when the run file is complete**;
    confirm its scope, lifetime and spend limit before the probe (section 3.4).
-3. **Environment allowlist** for the grader, `git` and `foundry init`; credential variable to
+3. **Environment allowlist** for the grader, `git` and `emberdoor init`; credential variable to
    `claude auth status` and `claude -p` only; fake `HOME`; empty global git configuration (H1, H5).
 4. **Spend stop:** `--max-budget-usd` per run, a cumulative budget in `runEval`, refusal to execute while
    the plan is `UNPRICED` (H3).
@@ -536,12 +536,12 @@ Kept so the next reviewer does not re-litigate them.
 - Lifetime, scope and revocation of `claude setup-token` credentials; Console spend limits; macOS
   keychain access rules; GitHub's rate limits, cache scoping, default job timeout and issue-author
   rights. Each is marked where it is relied on.
-- The Windows branch of `plugins/foundry-core/scripts/win-spawn.mjs` (read, not tested); the pilot runs
+- The Windows branch of `plugins/emberdoor-core/scripts/win-spawn.mjs` (read, not tested); the pilot runs
   on macOS, where it returns a plain argv.
 - `scripts/lib/roadmap-parse.mjs` beyond the lines cited; `scripts/release-tags.mjs`;
   `scripts/lib/plugin-readmes.mjs`; `scripts/install.mjs`; the individual `site/scripts/gen-*.mjs`
   beyond their process spawning; `site/scripts/check-links.mjs`.
-- The Foundry plugins loaded in arm B1 (hooks, MCP server) as code that runs with the pilot credential
+- The Emberdoor plugins loaded in arm B1 (hooks, MCP server) as code that runs with the pilot credential
   in its environment, and the superpowers plugin of arm B2.
 - Branch protection and ruleset configuration of the repository (not readable from the tree).
 - Dependencies of `site/` (supply chain is a separate review).

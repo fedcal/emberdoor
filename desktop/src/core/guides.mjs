@@ -1,7 +1,7 @@
 /**
  * The integration guides: the only place that knows the format of their file, `integrations.v1`.
  *
- * The content is written once, in plugins/foundry-core/data/integrations.json, which also generates
+ * The content is written once, in plugins/emberdoor-core/data/integrations.json, which also generates
  * the documentation site. scripts/bundle-guides.mjs copies it into the app when it is built; where it
  * does not exist yet, the app uses a fixture that says so, and the window says so too.
  *
@@ -11,7 +11,7 @@
  */
 const LANGUAGES = ['en', 'it'];
 const ID = /^[a-z0-9]+(-[a-z0-9]+)*$/;
-export const FIRST = 'foundry';
+export const FIRST = 'emberdoor';
 
 function fields(value, at, names, optional = []) {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) throw new Error(`${at}: expected an object`);

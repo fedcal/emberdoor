@@ -63,7 +63,7 @@ test('a command is taken only from our own page in the main frame of our own win
 });
 
 test('every page of the list is served with the policy, and nothing else is', async (t) => {
-  const directory = mkdtempSync(path.join(os.tmpdir(), 'foundry-pages-'));
+  const directory = mkdtempSync(path.join(os.tmpdir(), 'emberdoor-pages-'));
   t.after(() => rmSync(directory, { recursive: true }));
   for (const page of [...PAGES, '/other.js']) writeFileSync(path.join(directory, page), page);
   const get = createPageHandler(directory);

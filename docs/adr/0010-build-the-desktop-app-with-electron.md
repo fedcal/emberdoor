@@ -18,7 +18,7 @@ Numbers 0008 and 0009 are taken by records on branches not merged when this was 
 
 On 2026-12-24 the maintainer asked for a desktop application, distributed on Windows, macOS and
 Linux, in which a person configures a project and its platforms, then sees the delivery cycle and
-decides. Foundry today is a set of plugins and a Node command line. The cycle is specified
+decides. Emberdoor today is a set of plugins and a Node command line. The cycle is specified
 separately (ADR-0009, proposed).
 
 Constraints treated as fixed (not decided here):
@@ -81,7 +81,7 @@ The app uses the system's web view. The main process is Rust.
 
 ### Option C — A local page served by the command line, installable from the browser
 
-`foundry desktop` starts a server on 127.0.0.1; Chrome, Edge and Safari can install the page (S8).
+`emberdoor desktop` starts a server on 127.0.0.1; Chrome, Edge and Safari can install the page (S8).
 
 - **Pros:** nothing to package, sign or update; no dependency; close to the browser renderer planned in M66.
 - **Cons:** the window is a web page, so an approval needs a second, non-web way to ask; a port is open to every program of the computer; Node.js and a terminal are needed to start it; Firefox installs it only with an extension.
@@ -139,7 +139,7 @@ option that keeps programs away from the decision without adding a language to t
    runs the installed plugin's command line, with the person's own Node.js, and reads its output.
 2. **Three layers.** `src/core` is plain Node, tested without Electron. `src/main` wires it to the
    system. `src/renderer` has no Node, no network and no HTML parsing; it reaches the app through one
-   function and a fixed list of commands. The integration guides are data of `foundry-core`, copied in
+   function and a fixed list of commands. The integration guides are data of `emberdoor-core`, copied in
    when the app is built, so the app and the site show the same text and the view works offline.
 3. **Approval.** The page sends an id and a word. The dialog's text comes from the cycle, its default
    is Cancel, and a change while it is open cancels it. No port, link or argument can open a project
@@ -167,7 +167,7 @@ option that keeps programs away from the decision without adding a language to t
 
 - D1: no command of the window decides; a test calls every one of them and finds the promotions still waiting.
 - D2: no new language, and 0 runtime dependencies; 56 development packages, all from the npm registry.
-- D4 and D5: the real window is driven by a test in 3 seconds on this machine, with the real `foundry doctor`.
+- D4 and D5: the real window is driven by a test in 3 seconds on this machine, with the real `emberdoor doctor`.
 - D7: configuration and approvals work with Claude Code and Node.js absent, and the page says what is missing.
 
 **Negative**
@@ -175,7 +175,7 @@ option that keeps programs away from the decision without adding a language to t
 - We accept Performance efficiency at 114 MiB to download and 258 MB on disk (macOS arm64, measured) in exchange for Security at zero decisions a program can take through the app, with no second language.
 - We accept an obligation: ship an Electron update at least every 24 weeks, and sooner for a security fix. **This is the strongest argument against the choice.** A maintainer who stops for six months leaves people with an unsupported browser engine; with Tauri, Windows and macOS would keep updating theirs.
 - The person recorded for a decision is the name of the computer's account. The app cannot verify it.
-- `foundry doctor` has no `--json`, so its text is parsed. A new format shows as "could not be read", never as passed.
+- `emberdoor doctor` has no `--json`, so its text is parsed. A new format shows as "could not be read", never as passed.
 
 **Risks**
 
@@ -196,7 +196,7 @@ Read on 2026-12-24. Prices are here for the maintainer's decision, not in the ap
 | Windows, Store | an MSIX package, signed by Microsoft (S12) | a developer account, free. An individual account is only for people who do not act for a business |
 | Windows, direct | Azure Artifact Signing, about 9.99 USD a month. **As an individual, only in the United States and Canada** | an individual in Italy cannot use it; a registered organisation in the EU can (S12) |
 | Windows, direct | an OV certificate, 150 to 300 USD a year, on a hardware key or HSM (S12) | a certificate authority. An EV certificate no longer skips SmartScreen; reputation grows with downloads |
-| Windows, direct | SignPath Foundation, free for open source that qualifies (S12) | an application; whether Foundry qualifies was not checked |
+| Windows, direct | SignPath Foundation, free for open source that qualifies (S12) | an application; whether Emberdoor qualifies was not checked |
 | Linux | no paid account. Ubuntu 24.04 needs a package that installs the sandbox helper or an AppArmor profile | nobody; the package format is open |
 | Updates | update.electronjs.org serves macOS and Windows from public GitHub releases, signed on macOS; not Linux (S5) | nothing |
 
@@ -208,7 +208,7 @@ the newer one (2026-11-10) and describes its own system.
 1. Does opening the person's own installed Claude Code count as "running Claude Code in your products
    or services", which requires the Commercial Terms (S1)?
 2. Is a sentence such as "opens your Claude Code" acceptable in the app and on its page?
-3. Is the existing name "Foundry for Claude Code" acceptable? The app does not use it, and no product
+3. Is the existing name "Emberdoor for Claude Code" acceptable? The app does not use it, and no product
    name may carry Anthropic's names or logos.
 4. What must the page say about the app not being made or endorsed by Anthropic?
 

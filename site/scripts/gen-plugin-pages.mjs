@@ -5,7 +5,7 @@
  *   gen:agents   agent runtime table and "use it when / writes" table
  *   gen:skills   invocation, example, input/output and runtime tables
  *   gen:hooks    hook registrations from hooks/hooks.json
- *   gen:config   (foundry-core only) config keys and defaults
+ *   gen:config   (emberdoor-core only) config keys and defaults
  * The text outside the markers is hand-written. `--check` exits 1 on drift.
  */
 import fs from 'node:fs';
@@ -15,7 +15,7 @@ import { REPO, DOCS, LOCALES, pluginNames, loadAgents, loadSkills, emitRegion, f
 import { renderAgents, renderSkills, renderHooks, renderEnable } from './lib/render.mjs';
 
 const KEYS = JSON.parse(fs.readFileSync(path.join(REPO, 'site', 'scripts', 'data', 'config-keys.json'), 'utf8'));
-const { config } = await import(path.join(REPO, 'plugins', 'foundry-core', 'lib', 'foundry.mjs'));
+const { config } = await import(path.join(REPO, 'plugins', 'emberdoor-core', 'lib', 'emberdoor.mjs'));
 
 const H = {
   en: { key: 'Key', type: 'Type', def: 'Default', eff: 'Effect', n: (c) => `${c} globs` },
@@ -23,7 +23,7 @@ const H = {
 };
 
 function renderConfig(lang) {
-  const empty = fs.mkdtempSync(path.join(os.tmpdir(), 'foundry-gen-'));
+  const empty = fs.mkdtempSync(path.join(os.tmpdir(), 'emberdoor-gen-'));
   const defaults = config(empty);
   fs.rmSync(empty, { recursive: true, force: true });
   const names = [...Object.keys(defaults), 'scale', 'connectors'].filter((k, i, a) => a.indexOf(k) === i);
@@ -41,7 +41,7 @@ function renderConfig(lang) {
 }
 
 for (const plugin of pluginNames()) {
-  const short = plugin.replace('foundry-', '');
+  const short = plugin.replace('emberdoor-', '');
   const agents = loadAgents(plugin);
   const skills = loadSkills(plugin);
   for (const lang of LOCALES) {
@@ -50,7 +50,7 @@ for (const plugin of pluginNames()) {
     emitRegion(file, 'agents', renderAgents(agents, lang));
     emitRegion(file, 'skills', renderSkills(skills, lang));
     emitRegion(file, 'hooks', renderHooks(plugin, lang));
-    if (plugin === 'foundry-core') emitRegion(file, 'config', renderConfig(lang));
+    if (plugin === 'emberdoor-core') emitRegion(file, 'config', renderConfig(lang));
   }
 }
 finish('gen-plugin-pages');

@@ -17,7 +17,7 @@ function setup({ says = false, folder = '/work/payments' } = {}) {
     cycle: { read: cycle.read },
     approvals: createApprovals({ ...cycle, person: 'maria', askPerson: async () => says }),
     workbench: { inspect: async (p) => p, doctor: async (p) => p },
-    guides: { fixture: true, guides: [{ id: 'foundry', links: [{ id: 'page', url: 'https://example.com/' }] }] },
+    guides: { fixture: true, guides: [{ id: 'emberdoor', links: [{ id: 'page', url: 'https://example.com/' }] }] },
     openClaude: async () => ({ outcome: 'opened' }),
     openPage: async (page) => { opened.push(page); },
     chooseFolder: async () => folder,

@@ -19,7 +19,7 @@ let directory;
 let drawing;
 
 before(async () => {
-  directory = await mkdtemp(path.join(os.tmpdir(), 'foundry-native-'));
+  directory = await mkdtemp(path.join(os.tmpdir(), 'emberdoor-native-'));
   const bundle = await rolldown({ input: at('../native/entry.jsx'), platform: 'node', resolve: { alias: { 'react-native': at('../native/react-native.mjs') } }, onLog: () => {} });
   await bundle.write({ file: path.join(directory, 'entry.mjs'), format: 'esm' });
   await bundle.close();
@@ -32,7 +32,7 @@ const found = { state: 'found', version: '1.0', enabled: true };
 const ANSWERS = {
   'app.state': { settings: { language: 'en', theme: 'system' }, person: 'maria', project: null }, 'limits.read': PLATFORM_LIMITS, 'guides.read': guides,
   'cycle.read': cycle.read(), 'project.choose': { name: 'payments', path: '/work/payments' }, 'config.load': { state: 'unreadable', config: { ...emptyConfig(), approvers: [{ name: '', contact: '' }] } },
-  'project.inspect': { claude: found, foundry: { state: 'found', enabled: false }, node: { state: 'absent' } },
+  'project.inspect': { claude: found, emberdoor: { state: 'found', enabled: false }, node: { state: 'absent' } },
   'project.doctor': { verdict: 'failed', checks: [{ status: 'fail', label: 'one', detail: 'more' }], unparsed: ['odd'] },
   'config.save': { errors: [{ field: 'approvers.0.name', code: 'required' }, { field: 'approvers', code: 'approver-needed' }, { field: 'tenant.id', code: 'slug' }] },
 };

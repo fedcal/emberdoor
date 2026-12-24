@@ -1,8 +1,8 @@
-# ECC skills catalogue (328 SKILL.md): parity requirements for Foundry (REQ-ECCS)
+# ECC skills catalogue (328 SKILL.md): parity requirements for Emberdoor (REQ-ECCS)
 
 Status: requirements analysis. Everything here is **proposed, not decided**. Written 2026-12-08 on
 branch `research/parity-ecc-skills`, part of the parity programme of 2026-12-08. That programme turns
-superpowers, ECC and claude-skills into Foundry's own requirements. They become neither
+superpowers, ECC and claude-skills into Emberdoor's own requirements. They become neither
 dependencies nor copied text. It reverses fact-0004.
 
 ## 1 Header
@@ -15,8 +15,8 @@ dependencies nor copied text. It reverses fact-0004.
 | Licence | MIT (`LICENSE`, "Copyright (c) 2026 Affaan Mustafa"). No source text is reproduced here. Behaviour is described in our own words, and only skill names are used as identifiers |
 | Scope | `skills/*/SKILL.md`: 328 directories, each with exactly one `SKILL.md` (by command, see §3.1). Supporting files are counted where they decide whether something is enforced or only advised (§2) |
 | Out of scope (cross-reference only) | ECC agents, commands and rules are covered on branch `research/parity-ecc` (`docs/research/parity/ecc-agents-commands-rules.md`, prefix REQ-ECCA). The ECC security surface and the AgentShield scanner are on branch `research/parity-ecc-security` (`docs/research/parity/ecc-security-scanner.md`, prefix REQ-ECCX). The ECC platform (memory, hook runtime, installer, instincts) is on branch `research/parity-ecc-platform` (`docs/research/parity/ecc-platform.md`, prefix REQ-ECCP). The superpowers analysis (TDD, debugging, planning) is on branch `research/parity-superpowers` (`docs/research/parity/superpowers.md`, prefix REQ-SP). Sibling prefixes and file names were checked with `git ls-tree` on 2026-12-08 |
-| Foundry baseline | This worktree at `8faf139`, a branch of `phase1/integration`, plus `ROADMAP.integration.md` as copied to the parity scratch directory on 2026-12-08 |
-| Analyst | `foundry-pmo:requirements-analyst` |
+| Emberdoor baseline | This worktree at `8faf139`, a branch of `phase1/integration`, plus `ROADMAP.integration.md` as copied to the parity scratch directory on 2026-12-08 |
+| Analyst | `emberdoor-pmo:requirements-analyst` |
 | Date | 2026-12-08 |
 | REQ prefix | `REQ-ECCS-NNN` |
 
@@ -148,7 +148,7 @@ Most skills stand alone. A few form families:
 | `skill-comply` | **On demand, costs model calls.** Generates a behavioural spec and scenarios at three prompt-strictness levels, runs `claude -p`, and classifies tool-call traces **with an LLM**, ordering them deterministically | `skill-comply/SKILL.md` |
 
 In short, ECC's skill catalogue is almost entirely advisory. Its quality machinery exists, but it
-warns rather than fails, or it is not wired in. The strongest ideas Foundry can take are
+warns rather than fails, or it is not wired in. The strongest ideas Emberdoor can take are
 mechanisms ECC already prototyped and left unenforced:
 
 - trigger and routing evaluation;
@@ -293,13 +293,13 @@ Phases 2 to 5.
   - `prompt-optimizer`;
   - the collisions measured in §6 (W-01, W-04, W-05).
 - **User problem.** When two installed skills claim the same request, the user cannot predict which
-  one runs. Foundry beside ECC or claude-skills makes this the normal case.
-- **Requirement.** Foundry ships a deterministic routing check over every installed skill and agent
+  one runs. Emberdoor beside ECC or claude-skills makes this the normal case.
+- **Requirement.** Emberdoor ships a deterministic routing check over every installed skill and agent
   description: its own, other plugins' and user-level ones. It improves on the source in four ways:
-  1. **Enforced.** For Foundry's own assets, `validate-assets` fails on a collision. For the rest,
+  1. **Enforced.** For Emberdoor's own assets, `validate-assets` fails on a collision. For the rest,
      `doctor` reports it, extending M07 coexistence.
   2. **Measured.** It reports collisions per asset pair against a committed routing corpus. Every
-     Foundry skill contributes at least one positive prompt and one near-miss prompt that must
+     Emberdoor skill contributes at least one positive prompt and one near-miss prompt that must
      *not* route to it.
   3. **Detected two ways.** One is name equality across namespaces: built-ins, plugin skills,
      commands and agents. The other is the share of trigger phrases each pair has in common. It
@@ -310,13 +310,13 @@ Phases 2 to 5.
 - **Configuration.**
   - `catalogue.collision.minSharedTriggers` (placeholder; §7 Q1);
   - `catalogue.collision.genericPhraseDocFreq` (placeholder);
-  - `catalogue.collision.scope`: `foundry` or `installed`;
-  - per-pair suppressions in `.foundry/overrides.json`, each with an expiry and a reason.
+  - `catalogue.collision.scope`: `emberdoor` or `installed`;
+  - per-pair suppressions in `.emberdoor/overrides.json`, each with an expiry and a reason.
 - **Acceptance criteria.**
-  - Given a fixture with two Foundry skills whose descriptions share the configured number of
+  - Given a fixture with two Emberdoor skills whose descriptions share the configured number of
     trigger phrases, when `node scripts/validate-assets.mjs` runs, then it exits 1 and names both
     files and the shared phrases.
-  - Given a fixture user skill named `security-review` beside Foundry's `security-review`, when
+  - Given a fixture user skill named `security-review` beside Emberdoor's `security-review`, when
     `doctor` runs, then it reports one `name-collision` line with both sources, and exits 0. This
     is a report, not a gate, for third-party assets.
   - Given the committed routing corpus, when the routing check runs in CI, then every
@@ -324,8 +324,8 @@ Phases 2 to 5.
     printed with its denominator.
   - Given a suppression past its expiry date, when validation runs, then the suppression is ignored
     and the collision is reported again.
-- **Home.** `scripts/validate-assets.mjs` for Foundry's own assets; `doctor` for installed
-  assets, extending M07; corpus under `plugins/foundry-core/test/fixtures/routing/`.
+- **Home.** `scripts/validate-assets.mjs` for Emberdoor's own assets; `doctor` for installed
+  assets, extending M07; corpus under `plugins/emberdoor-core/test/fixtures/routing/`.
 - **Phase / track:** Phase 1 (beside M07 coexistence).
 - **Depends on:** REQ-ECCS-006.
 - **Priority: P1.** Coexistence (M07) is already on the critical path. Collisions grow with every
@@ -339,7 +339,7 @@ Phases 2 to 5.
     Python 3.10 in examples, and "iOS 26" and "Next.js 16+" guidance.
 - **User problem.** A skill that teaches a version, a price or a deadline goes stale silently, and
   the user acts on a fact that stopped being true.
-- **Requirement.** Every dated or version-bound claim in a Foundry asset lives in a data file entry
+- **Requirement.** Every dated or version-bound claim in an Emberdoor asset lives in a data file entry
   with `retrieved`, `expires` and `source` fields, as M44 already requires for stack lifecycle data.
   Assets cite the entry; they do not restate the fact. Assets that encode behaviour about named
   files (runbooks, skills that cite a script) declare **anchors**. The check reports **stale** when
@@ -362,7 +362,7 @@ Phases 2 to 5.
   `stack-versions.json` shape. Proposed as an extension of M02 (drift gates).
 - **Phase / track:** Phase 1 (extension of M02, after M11).
 - **Depends on:** M11, M44.
-- **Priority: P1.** Foundry's rule "never assert a version, price, SHA or legal citation that was
+- **Priority: P1.** Emberdoor's rule "never assert a version, price, SHA or legal citation that was
   not verified" (repository `CLAUDE.md`) has no mechanism behind it for assets today.
 
 #### REQ-ECCS-003 · Asset lifecycle states and supersession
@@ -372,7 +372,7 @@ Phases 2 to 5.
   reports unreferenced skills but never acts.
 - **User problem.** A deprecated skill stays in the listing and can still be picked, so the user can
   receive the behaviour the maintainer withdrew.
-- **Requirement.** Every Foundry asset declares `metadata.foundry.status`, one of:
+- **Requirement.** Every Emberdoor asset declares `metadata.emberdoor.status`, one of:
   - `incubating`;
   - `stable`;
   - `deprecated`, with `supersededBy` and `removeAfter` (a version);
@@ -396,7 +396,7 @@ Phases 2 to 5.
   `incubating`/`stable` marker from M11.
 - **Phase / track:** Phase 6 stabilisation (freeze of asset states).
 - **Depends on:** M11.
-- **Priority: P2.** Foundry has few deprecated assets today, so the cost of waiting is low.
+- **Priority: P2.** Emberdoor has few deprecated assets today, so the cost of waiting is low.
 
 #### REQ-ECCS-004 · Per-project asset selection from repository evidence
 
@@ -405,34 +405,34 @@ Phases 2 to 5.
   328 skills (§2.1).
 - **User problem.** A user wants only the assets their repository can use to load. Otherwise the
   listing costs tokens on every turn and widens collisions.
-- **Requirement.** `foundry select` (or `foundry-init --select`) inspects repository evidence:
+- **Requirement.** `emberdoor select` (or `emberdoor-init --select`) inspects repository evidence:
   - manifests and lockfiles;
   - framework configs;
   - CI files;
   - file extensions.
 
-  It then proposes, per Foundry plugin and skill, `load` or `library`, and cites the evidence file
-  for every `load`. The decision is written to `.foundry/config.json` and applied through
+  It then proposes, per Emberdoor plugin and skill, `load` or `library`, and cites the evidence file
+  for every `load`. The decision is written to `.emberdoor/config.json` and applied through
   plugin enablement and skill `disable-model-invocation` where the runtime allows it. Where it does
   not, the limit is stated. It improves on the source in three ways:
   - it is applied, not proposed;
   - the listing token cost is **measured** before and after, through M88's method;
   - it is reversible through the M06 install record.
 
-  A companion `foundry explain <task>` answers "which asset does this, in what order, and when do I
+  A companion `emberdoor explain <task>` answers "which asset does this, in what order, and when do I
   stop" by reading the live catalogue. It never answers from model memory.
 - **Configuration.**
   - `selection.mode`: `all`, `evidence` or `manual`;
   - a per-asset pin of `load` or `library`;
   - `selection.reviewOnDependencyChange`: `true` or `false`.
 - **Acceptance criteria.**
-  - Given a fixture repository with only `pom.xml`, when `foundry select --dry-run` runs, then
+  - Given a fixture repository with only `pom.xml`, when `emberdoor select --dry-run` runs, then
     `spring-endpoint` is `load` with `pom.xml` cited, and `angular-component` is `library`.
   - Given the selection is applied, when the M88 overhead measurement runs, then the report shows
     the listing token count before and after, both measured.
-  - Given an applied selection, when `foundry uninstall --dry-run` runs, then the selection's writes
+  - Given an applied selection, when `emberdoor uninstall --dry-run` runs, then the selection's writes
     appear in the install record.
-- **Home.** `foundry-core` CLI, extending M16 (scale profiles) and M88 (overhead).
+- **Home.** `emberdoor-core` CLI, extending M16 (scale profiles) and M88 (overhead).
 - **Phase / track:** Track V-adjacent (after M88), else Phase 1.
 - **Depends on:** M06, M16, M88.
 - **Priority: P1.** It directly lowers measured overhead (M88), but M88 must exist first.
@@ -443,7 +443,7 @@ Phases 2 to 5.
   classification); `skill-stocktake`; `agent-self-evaluation`, declined as self-grading.
 - **User problem.** Users and the maintainer cannot tell whether a skill or rule actually changes
   what the agent does, or only reads well.
-- **Requirement.** For every rule a Foundry gate enforces, and for each skill on the showcase list
+- **Requirement.** For every rule an Emberdoor gate enforces, and for each skill on the showcase list
   (D23), a scenario set runs at three prompt-strictness levels. The result is a compliance rate with
   its denominator and an interval. It improves on the source in four ways:
   - **Ordering is checked deterministically** from the tool-call sequence.
@@ -463,7 +463,7 @@ Phases 2 to 5.
     model id.
   - Given a skill below the floor, when `validate-assets` runs, then it exits 1 unless the skill's
     description contains the advisory label or the skill is wired to a hook.
-- **Home.** `foundry-ai` (`build-eval-suite`) plus a kernel runner; it is the per-asset
+- **Home.** `emberdoor-ai` (`build-eval-suite`) plus a kernel runner; it is the per-asset
   complement of M83 (rule-enforcement proof).
 - **Phase / track:** Track V-adjacent (extends M83), else Phase 1.
 - **Depends on:** M83, M69.
@@ -479,10 +479,10 @@ Phases 2 to 5.
   - the §6 findings W-02 (42 bodies over 500 lines), W-03 (5 descriptions and 4 bodies containing
     CJK text), W-07 (5 unresolved "Related" references), W-09 (15 files with two activation
     headings), W-10 (256 without "when not to use") and W-09 (18 descriptions with no "when"
-    clause by Foundry's own regex).
+    clause by Emberdoor's own regex).
 - **User problem.** A catalogue that only warns accumulates defects that users then meet as
   misrouting and context bloat.
-- **Requirement.** `validate-assets` fails, not warns, on each of the following for Foundry assets:
+- **Requirement.** `validate-assets` fails, not warns, on each of the following for Emberdoor assets:
   - body over the `AUTHORING.md` cap, which today is only an authoring rule;
   - non-English text outside `site/src/content/docs/it/`;
   - a cross-reference to an asset id that resolves nowhere;
@@ -492,17 +492,17 @@ Phases 2 to 5.
   A periodic `catalogue-audit` skill reports the same checks over *installed* third-party assets as
   a `review.v1`, without changing them.
 - **Configuration.** Each check can be set to `fail`, `warn` or `off` for third-party audit only.
-  Foundry's own assets are always `fail`.
+  Emberdoor's own assets are always `fail`.
 - **Acceptance criteria.**
   - Given a fixture skill whose body exceeds the cap, when validation runs, then it exits 1.
   - Given a fixture with a backticked reference to `nonexistent-skill` in a "Related" section, when
     validation runs, then it exits 1.
   - Given an installed third-party plugin with the same defects, when `catalogue-audit` runs, then
     it emits one finding per defect and exits 0.
-- **Home.** `scripts/validate-assets.mjs`; `foundry-core` skill `catalogue-audit`.
+- **Home.** `scripts/validate-assets.mjs`; `emberdoor-core` skill `catalogue-audit`.
 - **Phase / track:** Phase 1 (validate-assets only; no new runtime).
 - **Depends on:** none.
-- **Priority: P1.** It is cheap, and it keeps Foundry from repeating ECC's catalogue debt.
+- **Priority: P1.** It is cheap, and it keeps Emberdoor from repeating ECC's catalogue debt.
 
 #### REQ-ECCS-007 · Machine-readable external-dependency declaration
 
@@ -511,8 +511,8 @@ Phases 2 to 5.
   `codehealth-mcp`, `nutrient-document-processing` and `social-publisher`.
 - **User problem.** A user cannot tell before invoking a skill that it needs a paid service, a
   credential or network egress. They find out mid-task.
-- **Requirement.** Every Foundry asset that can use something outside the machine declares it
-  in `metadata.foundry.requires`, as a list of `{kind: mcp|cli|env|network|paid, id, optional}`.
+- **Requirement.** Every Emberdoor asset that can use something outside the machine declares it
+  in `metadata.emberdoor.requires`, as a list of `{kind: mcp|cli|env|network|paid, id, optional}`.
   The declaration is checked against the M70 connector catalogue. `doctor` reports which declared
   requirements are absent on this machine. An asset with a non-optional requirement must name its
   degraded path, a quality-bar item that becomes checked. It improves on the source in two ways:
@@ -543,7 +543,7 @@ Phases 2 to 5.
   - candidate dependencies already in the manifest;
   - installed assets that overlap, found with REQ-ECCS-001's matcher.
 
-  Creating a new Foundry asset requires the same search, recorded in the pull request. It
+  Creating a new Emberdoor asset requires the same search, recorded in the pull request. It
   improves on the source because the search is a recorded artefact that the gate checks, where the
   source only advises it.
 - **Configuration.** `reuse.requiredFromTier`, one of `standard` or `large`; `reuse.remoteSearch`
@@ -553,7 +553,7 @@ Phases 2 to 5.
     gate is evaluated, then it is refused with "reuse search missing".
   - Given a pull request adding `plugins/*/skills/<new>/SKILL.md` whose description collides with
     an existing asset, when CI runs, then the job exits 1 and names the existing asset.
-- **Home.** `foundry-core` orchestrate playbooks; `validate-assets`.
+- **Home.** `emberdoor-core` orchestrate playbooks; `validate-assets`.
 - **Phase / track:** Phase 1, after REQ-ECCS-010.
 - **Depends on:** REQ-ECCS-001, REQ-ECCS-010.
 - **Priority: P2.**
@@ -570,7 +570,7 @@ Phases 2 to 5.
 - **User problem.** "Add a feature", "change a behaviour", "fix a defect" and "refactor" need
   different first moves. One generic flow either over-ceremonialises a one-line fix or
   under-specifies a cross-cutting change.
-- **Requirement.** `foundry-core` ships five playbooks: feature, change, fix, refactor and
+- **Requirement.** `emberdoor-core` ships five playbooks: feature, change, fix, refactor and
   bootstrap-from-spec. They share:
   1. **A size classifier with a stated rule.** It records the tier and the signal that set it, and
      the user can override it. A change that touches a protected path, a contract file or a
@@ -599,7 +599,7 @@ Phases 2 to 5.
     is evaluated, then it is refused unless an override with a reason is recorded.
   - Given a one-file, one-function change, when the classifier runs, then it records `small` and
     the signal values.
-- **Home.** `foundry-core` (`orchestrate` skill plus `workflows/`), beside the existing
+- **Home.** `emberdoor-core` (`orchestrate` skill plus `workflows/`), beside the existing
   `feature-delivery.js`.
 - **Phase / track:** Phase 1, after the superpowers absorption is decided.
 - **Depends on:** REQ-ECCS-011, REQ-ECCS-026, and the superpowers-absorption requirements on
@@ -615,7 +615,7 @@ Phases 2 to 5.
     `springboot-verification`;
   - `plankton-code-quality`;
   - `delivery-gate`;
-  - Foundry's own `hooks/stop-verify.mjs`, whose comments state that it cannot recognise bazel,
+  - Emberdoor's own `hooks/stop-verify.mjs`, whose comments state that it cannot recognise bazel,
     tox, rspec or `swift test`.
 - **User problem.** "No done passes without a test run that passes" (D22) holds only for the
   runners a fixed regex knows about. On a Ruby, Bazel or tox project, a truthful completion claim is
@@ -627,13 +627,13 @@ Phases 2 to 5.
      dependency-audit commands, and the exit codes that mean pass, fail and could-not-measure. The
      profiles ship for the eleven mission stacks. Other stacks add theirs as stack packs
      (REQ-ECCS-018).
-  2. **A `foundry verify` runner.** It detects the stack from repository evidence, runs the
+  2. **An `emberdoor verify` runner.** It detects the stack from repository evidence, runs the
      profile, and emits one `check-result.v1` per phase.
   3. **A Stop gate keyed on those results.** It reads them instead of pattern-matching the
      transcript, and it accepts a completion claim only when the latest results in the session are
      `pass` for the configured phases.
 
-  This improves on the source and on Foundry today in three ways:
+  This improves on the source and on Emberdoor today in three ways:
   - it is data-driven: a new stack is added as a profile file, with no code change;
   - pass is judged by the exit code, not by the presence of a command;
   - unknown stacks are reported as `could-not-measure` rather than silently passing.
@@ -651,8 +651,8 @@ Phases 2 to 5.
     `verify.onUnknownStack`.
   - Given the eleven shipped profiles, when the hook test suite runs, then each profile has a pass,
     fail and exit-2 fixture.
-- **Home.** `foundry-core` (the hook plus a `verify` script) and profile data under
-  `plugins/foundry-core/data/`. Proposed as a Track V-adjacent hardening of `stop-verify`, beside
+- **Home.** `emberdoor-core` (the hook plus a `verify` script) and profile data under
+  `plugins/emberdoor-core/data/`. Proposed as a Track V-adjacent hardening of `stop-verify`, beside
   M82 and M83.
 - **Phase / track:** Track V (beside M82 and M83); see Q10.
 - **Depends on:** M11 (the check runner and `check-result.v1`).
@@ -665,15 +665,15 @@ Phases 2 to 5.
 - **User problem.** A change to module A is verified on A while its consumers B and C break
   silently. The impact plan written before the change is never compared with the diff that
   shipped.
-- **Requirement.** Foundry extends `change-impact.v1` (M15) from departments to code in three
+- **Requirement.** Emberdoor extends `change-impact.v1` (M15) from departments to code in three
   parts:
   1. **A declared impact.** Before a change classed standard or large (REQ-ECCS-010), it names
      entry points, consumers, contracts, data, tests and rollback, each with evidence (an import,
      a route, a schema or a command output) or marked `unverified`.
-  2. **A regression ledger** (`.foundry/regression.json`, validated). Each module lists its
+  2. **A regression ledger** (`.emberdoor/regression.json`, validated). Each module lists its
      downstream consumers, the reproducible command that derived them, and an acceptance command.
   3. **A post-diff alignment check.** It reports the files changed outside the declared impact,
-     and it runs the acceptance command of every affected consumer through `foundry verify`.
+     and it runs the acceptance command of every affected consumer through `emberdoor verify`.
 
   The verdict is the exit code (source invariant kept). This improves on the source in two ways:
   - the ledger is a validated contract, not a Markdown file;
@@ -688,12 +688,12 @@ Phases 2 to 5.
     reports `scope-drift` with the file list.
   - Given a module with no acceptance command, when the audit runs, then it reports a `ledger-gap`,
     never a pass.
-- **Home.** `foundry-core` contracts (`change-impact.v1` extension or v2, per the never-edit rule)
-  and `foundry-quality` (`test-strategist`).
+- **Home.** `emberdoor-core` contracts (`change-impact.v1` extension or v2, per the never-edit rule)
+  and `emberdoor-quality` (`test-strategist`).
 - **Phase / track:** Phase 1 extension of M15.
 - **Depends on:** M15, REQ-ECCS-011.
 - **Priority: P2.** It is valuable in larger repositories. Its value has not yet been shown on
-  Foundry's target users.
+  Emberdoor's target users.
 
 #### REQ-ECCS-015 · Bounded loop contract
 
@@ -707,7 +707,7 @@ Phases 2 to 5.
   - `recursive-decision-ledger`.
 - **User problem.** A loop that iterates until "done" can spin, game its own verifier or run a wrong
   goal to completion, and it burns budget while doing so.
-- **Requirement.** Any Foundry workflow or playbook that iterates declares a `loop.v1` block
+- **Requirement.** Any Emberdoor workflow or playbook that iterates declares a `loop.v1` block
   containing:
   - a machine-decidable done criterion, a command whose exit code decides;
   - boundary conditions the loop must not violate, such as files it may not edit, including its own
@@ -728,7 +728,7 @@ Phases 2 to 5.
     hit, then it stops, writes a handoff with the last failure, and exits non-zero.
   - Given a loop whose builder modifies a file listed as a boundary, when the next judge step runs,
     then the iteration is rejected and recorded.
-- **Home.** `foundry-core` contracts plus the orchestrator; `foundry-ai` (`agent-architect`)
+- **Home.** `emberdoor-core` contracts plus the orchestrator; `emberdoor-ai` (`agent-architect`)
   documents the design.
 - **Phase / track:** Phase 1 (with M69).
 - **Depends on:** M69.
@@ -737,7 +737,7 @@ Phases 2 to 5.
 #### REQ-ECCS-016 · Measured improvement loop
 
 - **Derives from:** `benchmark-optimization-loop`, `data-throughput-accelerator`, and the shape of
-  Foundry's existing `optimise-query`.
+  Emberdoor's existing `optimise-query`.
 - **User problem.** Claims that a change is an improvement are made without a baseline, or with
   several variables changed at once.
 - **Requirement.** It generalises the `optimise-query` discipline (reproduce, measure, one
@@ -754,7 +754,7 @@ Phases 2 to 5.
   - Given a variant whose improvement is within the baseline's measured spread, when the promotion
     gate runs, then the variant is not promoted, and the record says "within noise".
   - Given a variant that changes two parameters, when it is registered, then it is refused.
-- **Home.** `foundry-quality`.
+- **Home.** `emberdoor-quality`.
 - **Phase / track:** Phase 4 (beside stack packs) or later.
 - **Depends on:** REQ-ECCS-015.
 - **Priority: P2.**
@@ -776,13 +776,13 @@ Phases 2 to 5.
   upload to third parties. This improves on the source because it is contract-backed, runs without a
   browser MCP, and is honest about what it could not measure.
 - **Configuration.** Routes, thresholds and the watch window (placeholders; §7 Q7), plus baseline
-  storage under `.foundry/`.
+  storage under `.emberdoor/`.
 - **Acceptance criteria.**
   - Given a local fixture server returning 500 on one configured route, when the check runs, then
     it exits 1 and names the route.
   - Given no browser connector, when the console-error check runs, then its result is
     `could-not-measure` with exit 2, never `pass`.
-- **Home.** `foundry-quality`, linked to `foundry-ops` `deploy-strategy`.
+- **Home.** `emberdoor-quality`, linked to `emberdoor-ops` `deploy-strategy`.
 - **Phase / track:** Phase 3 (operations) or Phase 4.
 - **Depends on:** M11, M17.
 - **Priority: P2.**
@@ -794,7 +794,7 @@ Phases 2 to 5.
   tests).
 - **User problem.** A fixed defect comes back, because the fix left no test or the test is not
   linked to the defect.
-- **Requirement.** Foundry extends `write-requirements` traceability (`@REQ-NNNN` tags) to
+- **Requirement.** Emberdoor extends `write-requirements` traceability (`@REQ-NNNN` tags) to
   defects:
   - a fix playbook (REQ-ECCS-010) records a defect id;
   - it adds a test tagged with that id;
@@ -811,7 +811,7 @@ Phases 2 to 5.
     commit gate runs, then it is refused.
   - Given a test tagged with an id that no longer exists, when the traceability check runs, then it
     is reported as an orphan with its path.
-- **Home.** `foundry-pmo` (`write-requirements`) plus `foundry-quality` (`test-plan`).
+- **Home.** `emberdoor-pmo` (`write-requirements`) plus `emberdoor-quality` (`test-plan`).
 - **Phase / track:** Phase 1 (with REQ-ECCS-010).
 - **Depends on:** REQ-ECCS-010.
 - **Priority: P1.**
@@ -832,7 +832,7 @@ Phases 2 to 5.
 
   The hook machinery is owned by the platform analysis on `research/parity-ecc-platform`.
 - **User problem.** Agents drift from a repository's unwritten conventions. Rules written in prose
-  in `CLAUDE.md` are then ignored, which is the headline problem Foundry exists to solve.
+  in `CLAUDE.md` are then ignored, which is the headline problem Emberdoor exists to solve.
 - **Requirement.** A `capture-conventions` skill samples the codebase along declared dimensions:
   - file anatomy;
   - naming;
@@ -842,16 +842,16 @@ Phases 2 to 5.
   It presents each strong conflict as one question with evidence paths, and writes the result as
   **two artefacts**: prose guidance, and the subset that can be checked as **user rules** in a
   validated `rules.v1` file. Each rule has an event, a match condition, an action (`warn`, `ask` or
-  `block`) and a message. Foundry's existing guards evaluate those rules, so a captured convention
+  `block`) and a message. Emberdoor's existing guards evaluate those rules, so a captured convention
   is enforced by the same hook path as `protectedPaths`. Promotion of a principle that recurs
   across assets is proposed through `memory-curator` and never written automatically (the M09
   rule). This improves on the source in three ways:
-  - the enforceable subset is a contract run by Foundry's hooks, not a Markdown rules file the
+  - the enforceable subset is a contract run by Emberdoor's hooks, not a Markdown rules file the
     model may ignore;
   - every rule is covered by an M83-style compliance fixture (REQ-ECCS-005);
   - every rule carries the evidence paths it was derived from.
 - **Configuration.**
-  - `rules.file` (default `.foundry/rules.json`);
+  - `rules.file` (default `.emberdoor/rules.json`);
   - a per-rule action;
   - `conventions.sampling`, a tier by source-file count (placeholder; §7 Q8);
   - `conventions.weakSignal` suppression (placeholder).
@@ -863,11 +863,11 @@ Phases 2 to 5.
     such a line, then `guard-write` blocks with the rule's message and id.
   - Given a malformed `rules.v1` file, when a session starts, then `doctor` reports it and the
     guards fail closed for that rule set, per the existing fail-closed policy.
-- **Home.** `foundry-core` (the `rules.v1` contract, plus evaluation in `guard-write` and
-  `guard-bash`) and a `foundry-dev` skill for the capture.
+- **Home.** `emberdoor-core` (the `rules.v1` contract, plus evaluation in `guard-write` and
+  `guard-bash`) and an `emberdoor-dev` skill for the capture.
 - **Phase / track:** Phase 1, after M82 and M83.
 - **Depends on:** M08, M82, REQ-ECCS-005.
-- **Priority: P1.** It extends the headline from Foundry's built-in rules to the user's own rules.
+- **Priority: P1.** It extends the headline from Emberdoor's built-in rules to the user's own rules.
   It is P1 rather than P0 because M82 and M83 must land first.
 
 #### REQ-ECCS-018 · Stack packs: extending stacks as data, with a published boundary
@@ -898,11 +898,11 @@ Phases 2 to 5.
 - **Acceptance criteria.**
   - Given a fixture pack missing `expires` on a lifecycle entry, when the loader runs, then it
     exits 1.
-  - Given a repository with `Cargo.toml` and no Rust pack installed, when `foundry verify` runs,
+  - Given a repository with `Cargo.toml` and no Rust pack installed, when `emberdoor verify` runs,
     then it reports "stack rust: no pack installed" with exit 2.
-  - Given the Go pack, when `foundry verify` runs on a fixture Go module whose tests fail, then the
+  - Given the Go pack, when `emberdoor verify` runs on a fixture Go module whose tests fail, then the
     test phase is `fail`.
-- **Home.** Kernel pack loader (M12), `foundry-dev`, and the Phase 4 milestones (M44–M53) as the
+- **Home.** Kernel pack loader (M12), `emberdoor-dev`, and the Phase 4 milestones (M44–M53) as the
   first-party packs.
 - **Phase / track:** Phase 4 (M44–M54 become the first-party packs).
 - **Depends on:** M12, M44, REQ-ECCS-011.
@@ -929,9 +929,9 @@ Phases 2 to 5.
 - **Acceptance criteria.**
   - Given `en.json` with `{count}` and `it.json` with `{conteggio}` for the same key, when the
     check runs, then it exits 1 and names the key.
-  - Given Foundry's own `site/` English and Italian trees, when the check runs in CI, then
+  - Given Emberdoor's own `site/` English and Italian trees, when the check runs in CI, then
     every English page without an Italian counterpart is listed.
-- **Home.** `foundry-dev` check. It is also dogfooded on Foundry's bilingual site.
+- **Home.** `emberdoor-dev` check. It is also dogfooded on Emberdoor's bilingual site.
 - **Phase / track:** Phase 4 (frontend stack work), dogfooded earlier on site/.
 - **Depends on:** M11.
 - **Priority: P2.**
@@ -961,7 +961,7 @@ Phases 2 to 5.
     source has a retrieval date and the query that found it.
   - Given an adapter whose API is unreachable, when the run executes, then that adapter is listed
     as unavailable and the run continues.
-- **Home.** `foundry-research`.
+- **Home.** `emberdoor-research`.
 - **Phase / track:** Phase 2 (research support for departments).
 - **Depends on:** REQ-ECCS-007.
 - **Priority: P2.**
@@ -973,7 +973,7 @@ Phases 2 to 5.
 - **User problem.** Founders compare themselves with competitors chosen by convenience and scored
   by taste. `research-domain` explicitly excludes competitor analysis, and
   `positioning-strategist` covers only alternatives.
-- **Requirement.** A `map-competitors` skill in `foundry-growth` works in five steps:
+- **Requirement.** A `map-competitors` skill in `emberdoor-growth` works in five steps:
   1. fix the inclusion rules and the scoring dimensions, with weights, before any competitor is
      scored;
   2. score each dimension from cited public evidence;
@@ -989,7 +989,7 @@ Phases 2 to 5.
     generated, then it states the change and its timestamp.
   - Given a score with no cited evidence, when the report is validated, then that cell is marked
     `unsupported`.
-- **Home.** `foundry-growth`.
+- **Home.** `emberdoor-growth`.
 - **Phase / track:** Phase 2 (with M25 marketing).
 - **Depends on:** REQ-ECCS-020.
 - **Priority: P2.**
@@ -1000,7 +1000,7 @@ Phases 2 to 5.
   (their banned-pattern lists).
 - **User problem.** Generated copy drifts from the author's voice and repeats patterns the author
   has banned. The bans live in prompts the model may ignore.
-- **Requirement.** A `voice.v1` data file (`.foundry/voice.json`) holds two kinds of content:
+- **Requirement.** A `voice.v1` data file (`.emberdoor/voice.json`) holds two kinds of content:
   - descriptive traits derived from cited samples;
   - a list of banned patterns, each a regex or a phrase.
 
@@ -1014,7 +1014,7 @@ Phases 2 to 5.
     exits 1 with the line and the pattern.
   - Given a Tier 2 publish (M26) of a draft that fails the lint with action `block`, when it is
     attempted, then the connector gate refuses it.
-- **Home.** `foundry-growth`; consumed by M25 and M26.
+- **Home.** `emberdoor-growth`; consumed by M25 and M26.
 - **Phase / track:** Phase 2 (with M25 and M26).
 - **Depends on:** M17, M26.
 - **Priority: P2.**
@@ -1032,7 +1032,7 @@ Phases 2 to 5.
   - delivery writes a receipt row;
   - filing receipts go only to a configured internal destination.
 
-  Foundry does not operate mailboxes. It gates sends made through any configured connector.
+  Emberdoor does not operate mailboxes. It gates sends made through any configured connector.
 - **Configuration.** The internal destination, `outbound.requireApproval` per channel class, and
   the approver identity rules under `scale: enterprise` (preparer ≠ approver, as M54 already
   states).
@@ -1041,7 +1041,7 @@ Phases 2 to 5.
     attempted, then the gate refuses with "approval epoch mismatch".
   - Given two concurrent send attempts for one approval, when both reach the gate, then exactly one
     receipt row exists afterwards.
-- **Home.** `foundry-core` (`connector-gate.mjs`, M17 ledger).
+- **Home.** `emberdoor-core` (`connector-gate.mjs`, M17 ledger).
 - **Phase / track:** Phase 2 (with the M17 connectors used by M24–M27).
 - **Depends on:** M17.
 - **Priority: P2.** It matters once Phase 2 connectors exist, which follows D24.
@@ -1052,7 +1052,7 @@ Phases 2 to 5.
   evidence-based subset is kept here.
 - **User problem.** When a delegated agent run fails, the user gets a retry or a self-assessment,
   not a diagnosis they can act on.
-- **Requirement.** A `diagnose-run` skill reads a session transcript and Foundry's hook and metric
+- **Requirement.** A `diagnose-run` skill reads a session transcript and Emberdoor's hook and metric
   records, and produces a `review.v1` containing:
   - the last successful step;
   - the first failing tool call with its output;
@@ -1068,7 +1068,7 @@ Phases 2 to 5.
   - Given a fixture transcript where a guard blocked a write, when the report is generated, then
     its first failing step cites the guard rule id.
   - Given a report statement with no citation, when it is validated, then validation fails.
-- **Home.** `foundry-core`.
+- **Home.** `emberdoor-core`.
 - **Phase / track:** Phase 1 (after M69 metrics).
 - **Depends on:** M69 (session metrics).
 - **Priority: P2.**
@@ -1077,8 +1077,8 @@ Phases 2 to 5.
 
 - **Derives from:** `make-interfaces-feel-better`, `frontend-design-direction`, `ui-canvas`.
 - **User problem.** Visual inconsistencies (spacing, hierarchy, hit areas, text wrapping) are
-  outside `ux-architect`'s declared scope. No Foundry asset reviews them with evidence.
-- **Requirement.** A `visual-review` skill in `foundry-dev` reviews a page or component against the
+  outside `ux-architect`'s declared scope. No Emberdoor asset reviews them with evidence.
+- **Requirement.** A `visual-review` skill in `emberdoor-dev` reviews a page or component against the
   project's design tokens (`design-tokens`). Each finding cites three things:
   - a screenshot region, when a browser connector exists;
   - the token it violates;
@@ -1091,7 +1091,7 @@ Phases 2 to 5.
   - Given a component using a hard-coded colour absent from the token file, when the review runs,
     then one finding cites the line and the nearest token.
   - Given no browser connector, when the review runs, then its header states "source-only review".
-- **Home.** `foundry-dev`.
+- **Home.** `emberdoor-dev`.
 - **Phase / track:** Phase 4 (frontend stack work).
 - **Depends on:** REQ-ECCS-007.
 - **Priority: P2.**
@@ -1102,7 +1102,7 @@ Phases 2 to 5.
 
 - **Derives from:** every DECLINE row in Appendix A (total in §3.2). The brief turns "no weak points" into an
   explicit list.
-- **User problem.** A user cannot tell before installing whether Foundry covers their sector, stack
+- **User problem.** A user cannot tell before installing whether Emberdoor covers their sector, stack
   or channel. ECC's breadth suggests coverage that is often only prose.
 - **Requirement.** The M89 limits page gains one line per declined **domain** (not per skill), with
   the reason class (out of mission, sector, unsafe, single vendor, multi-harness deferred) and the
@@ -1115,7 +1115,7 @@ Phases 2 to 5.
   - game engines and desktop UI automation;
   - languages outside the stack list, until a pack exists (REQ-ECCS-018);
   - HIPAA, absent from the US pack;
-  - deep-learning training, since `foundry-data` covers classical ML.
+  - deep-learning training, since `emberdoor-data` covers classical ML.
 
   Each line links to the row in this document or to the roadmap §9 row it inherits. A test asserts
   that the page lists every domain in a committed data file. This improves on the source, which
@@ -1133,11 +1133,11 @@ Phases 2 to 5.
 
 ## 5 Puzzle fit: how these requirements interlock
 
-### 5.1 With Foundry's kernel
+### 5.1 With Emberdoor's kernel
 
 | Kernel piece | Requirements that plug into it | How |
 |---|---|---|
-| **Gates** (`guard-write`, `guard-bash`, `stop-verify`, `connector-gate`) | 011, 014, 023, 010 | 011 replaces `stop-verify`'s runner regex with verify profiles and `check-result.v1`, so the Stop gate judges an exit code instead of a mention. 014 adds user `rules.v1` evaluated by the guards Foundry already has. No second hook path is created. 023 extends `connector-gate`'s Tier 2 ledger with text-hash epochs. 010's commit gate reads the results of 011 and 026 |
+| **Gates** (`guard-write`, `guard-bash`, `stop-verify`, `connector-gate`) | 011, 014, 023, 010 | 011 replaces `stop-verify`'s runner regex with verify profiles and `check-result.v1`, so the Stop gate judges an exit code instead of a mention. 014 adds user `rules.v1` evaluated by the guards Emberdoor already has. No second hook path is created. 023 extends `connector-gate`'s Tier 2 ledger with text-hash epochs. 010's commit gate reads the results of 011 and 026 |
 | **Check runner and `check-result.v1`** (M11) | 002, 011, 017, 018, 019 | Every new check exits 0, 1 or 2 and counts toward real-task coverage (§2.2 of the roadmap). `could-not-measure` is exit 2 everywhere, so honesty about missing evidence is uniform |
 | **Contracts** | 012 (`change-impact` extension), 014 (`rules.v1`), 015 (`loop.v1`), 018 (`pack.v2` `kind: stack`), 022 (`voice.v1`) | New nouns become versioned schemas. Published schemas are never edited (repository rule). 012 must therefore be `change-impact.v2` if it changes a field |
 | **Pack loader** (M12) | 018, 002 | A stack pack is a pack. Lifecycle data with `expires` is the M44 shape. The freshness check (002) reads the same fields |
@@ -1170,14 +1170,14 @@ The walking skeleton is the thinnest slice that delivers the headline end to end
 - **REQ-006** prevents new catalogue debt.
 
 Everything else layers on these. 010 and 026 depend on 011. 018 extends 011 to more stacks. 014
-extends the gates from Foundry's rules to the user's. 005 proves that each of them changes
+extends the gates from Emberdoor's rules to the user's. 005 proves that each of them changes
 behaviour.
 
 ### 5.3 Story map (user time order)
 
 | Activity → | Install and select | Start a change | Implement | Prove done | Ship and watch | Maintain the catalogue |
 |---|---|---|---|---|---|---|
-| **Walking skeleton** | (existing `foundry-init`) | (existing `orchestrate`) | (existing agents) | **011** verify runner and Stop gate | (existing `deploy-strategy`) | **006** lint, **025** limits |
+| **Walking skeleton** | (existing `emberdoor-init`) | (existing `orchestrate`) | (existing agents) | **011** verify runner and Stop gate | (existing `deploy-strategy`) | **006** lint, **025** limits |
 | **Next** | 004 selection, 007 dependencies | 010 playbooks, 008 reuse | 014 conventions to rules, 015 loops | 026 defect tests, 012 regression ledger | 017 post-deploy check | 001 collisions, 002 freshness, 005 compliance |
 | **Later** | — | 024 failure report | 016 measured improvement, 018 non-mission stacks, 019 locale check, 029 visual review | — | 023 approval ledger | 003 lifecycle |
 | **Outside engineering** | — | 020 research, 021 competitors | 022 voice lint | — | — | — |
@@ -1193,33 +1193,33 @@ scan described in §1.2 unless another source is stated.
 |---|---|---|---|
 | W-01 | **Trigger collisions are unmeasured.** Lexical similarity misses them. Over all 53,628 skill pairs, description Jaccard similarity is ≥ 0.50 for 2 pairs, 0.40–0.49 for 3, 0.30–0.39 for 4, 0.20–0.29 for 36, and < 0.20 for 53,583. The top pairs are template twins across stacks (`golang-patterns`/`kotlin-patterns` 0.50, `ito-inference`/`ito-training` 0.61), which do not collide in practice. The semantic collisions do not show lexically. Examples: `deep-research` / `research-ops` / `market-research` / `exa-search`; `council` / `dev-team` / `santa-method`; `tdd-workflow` versus each `*-tdd` and `*-testing`; `verification-loop` versus each `*-verification`; `security-review` versus six framework `*-security` skills; `content-engine` / `crosspost`; `benchmark` (web performance) versus `benchmark-methodology` (competitor scoring), two unrelated meanings of one word | pairwise scan; §3.3 | R: REQ-ECCS-001 (trigger phrases plus a routing corpus, not lexical similarity) |
 | W-02 | **Size cap not enforced.** 42 `SKILL.md` files exceed 500 lines and 6 exceed 800; the largest is 950 (`laravel-security`). The source's own 500/800 caps only warn | line counts; `validate-skill-host-compat.js` | R: REQ-ECCS-006 |
-| W-03 | **Language mix.** 5 descriptions contain CJK text (`generating-python-installer`, `living-docs-governance`, `loop-design-check`, `openclaw-persona-forge`, `prompt-optimizer`). Two bodies are largely non-English: `generating-python-installer` with 287 CJK lines and `openclaw-persona-forge` with 163 | CJK line scan | R: REQ-ECCS-006 (Foundry assets English only) |
+| W-03 | **Language mix.** 5 descriptions contain CJK text (`generating-python-installer`, `living-docs-governance`, `loop-design-check`, `openclaw-persona-forge`, `prompt-optimizer`). Two bodies are largely non-English: `generating-python-installer` with 287 CJK lines and `openclaw-persona-forge` with 163 | CJK line scan | R: REQ-ECCS-006 (Emberdoor assets English only) |
 | W-04 | **Generic trigger phrases.** "use when writing" appears in 33 descriptions, "use when building" in 29, "use when a" in 22, "when building or" in 19 and "writing or reviewing" in 16. These phrases match almost any coding request | trigram document frequency | R: REQ-ECCS-001 (generic-phrase rule) |
-| W-05 | **Namespace collisions.** 13 skill names equal ECC command names (`ecc-guide`, `issue-review`, `marketing-campaign`, five `orch-*`, `plan-canvas`, `security-scan`, `skill-host-compat`, `token-card`, `ui-canvas`). `security-review` equals both a Claude Code built-in command and a Foundry skill | name join across `skills/`, `commands/`, built-ins and `foundry-assets.txt` | R: REQ-ECCS-001; for Foundry, `doctor` reports it |
+| W-05 | **Namespace collisions.** 13 skill names equal ECC command names (`ecc-guide`, `issue-review`, `marketing-campaign`, five `orch-*`, `plan-canvas`, `security-scan`, `skill-host-compat`, `token-card`, `ui-canvas`). `security-review` equals both a Claude Code built-in command and an Emberdoor skill | name join across `skills/`, `commands/`, built-ins and `emberdoor-assets.txt` | R: REQ-ECCS-001; for Emberdoor, `doctor` reports it |
 | W-06 | **Undated, version-bound claims.** 42 skills mention a year from 2023 to 2027. A "Pricing Reference (2026)" table lists per-token prices for model names (`cost-aware-llm-pipeline`), and a pinned model id appears as a code constant (`cost-aware-llm-pipeline`, `regex-vs-llm-structured-text`). CI examples use runtimes the roadmap records as past end of life: `node-version: 20` (`e2e-testing:240`, `healthcare-eval-harness:113`, Node 20 EOL 2026-04-30 per M44) and "Python 3.10+" as the floor (`jira-integration:28`, CPython 3.10 EOL 2026-10-01 per M44). The prices and model names were **not verified** here, and are reported only as undated | grep; roadmap M44 | R: REQ-ECCS-002 |
 | W-07 | **Dangling references.** 5 skills name related assets that exist nowhere in the repository: `delivery-gate`→`self-audit`; `inherit-legacy-style`→`init` and `simplify`, which are host built-ins and not ECC assets; `mailtrap-email-integration`→3 names; `story-lifecycle`→`implement` and `review`; `vue-patterns`→`typescript` | "Related"/"See also" sections resolved against skills, commands and agents | R: REQ-ECCS-006 |
 | W-08 | **Provenance without review state.** 27 skills carry no `origin`. 52 are `community`, and 3 are "salvaged" from stale pull requests. No field says whether a skill was reviewed, by whom, or when | frontmatter scan | R: REQ-ECCS-003 (lifecycle), REQ-ECCS-002 (`lastVerified`) |
-| W-09 | **Duplicated activation headings.** 15 skills carry both "When to Activate" and "When to Use". 18 descriptions fail Foundry's own when-to-use regex (`validate-assets.mjs:390`); some use a "TRIGGER when:" form the regex does not read | heading and regex scan | R: REQ-ECCS-006 |
+| W-09 | **Duplicated activation headings.** 15 skills carry both "When to Activate" and "When to Use". 18 descriptions fail Emberdoor's own when-to-use regex (`validate-assets.mjs:390`); some use a "TRIGGER when:" form the regex does not read | heading and regex scan | R: REQ-ECCS-006 |
 | W-10 | **No negative triggers.** 256 of 328 skills never state when not to use them. That is the main input a router needs to separate neighbouring skills | regex scan | R: REQ-ECCS-001 (near-miss corpus), REQ-ECCS-006 |
 | W-11 | **Deprecated assets still shipped and loaded.** `continuous-learning` is marked deprecated, and `autonomous-loops` is "retained for compatibility only". Both remain in the plugin listing, because the plugin loads `./skills/` wholesale | descriptions; `plugin.json` | R: REQ-ECCS-003 |
 | W-12 | **Block-scalar descriptions break flat inventories.** 6 skills use the `>-` folded scalar. The shared parity inventory recorded `>-` as their description, and ECC's own validator rejects only literal block scalars | inventory rows 26, 38, 56, 193, 194, 238 | R: REQ-ECCS-006 (descriptions as single-line scalars) |
 | W-13 | **Hidden external dependencies.** 31 skills require or reference an MCP server, 57 mention API keys, and 42 contain network calls. These dependencies are not declared in machine-readable form | content scan | R: REQ-ECCS-007 |
 | W-14 | **Profiles do not reach the plugin path.** All 328 skills load on a Claude Code plugin install. The `lean@1` trimming profile is "proposed", and trigger data covers 43 of 328 | §2.1 | R: REQ-ECCS-004 |
 | W-15 | **Quality machinery is not enforcing.** Frontmatter validation warns by default, the checklist warns, the reference report exits 0, and the routing gate is not in CI | §2.4 | R: REQ-ECCS-001, -005 and -006 (fail, not warn) |
-| W-16 | **Advisory core.** 303 of 328 skills are prose only. The skills that describe gates depend on a separate hook runtime that users can switch off with `hooks_enabled` | §2.4 | Foundry's principle "mechanisms over prompts". R: REQ-ECCS-011 and -014 |
+| W-16 | **Advisory core.** 303 of 328 skills are prose only. The skills that describe gates depend on a separate hook runtime that users can switch off with `hooks_enabled` | §2.4 | Emberdoor's principle "mechanisms over prompts". R: REQ-ECCS-011 and -014 |
 | W-17 | **Unsafe authority in shipped skills.** Several skills give an agent payment authority (`agent-payment-x402`, `roundhouse-x402`), read personal one-time codes (`messages-ops`), or scrape and enrich people (`lead-intelligence`, `data-scraper-agent`) | descriptions and skims | L: declined (Appendix A), and published under REQ-ECCS-025 |
 | W-18 | **Self-grading presented as evaluation.** `agent-self-evaluation` rates the producing model's own output, and `dev-team` simulates independent reviewers inside one context | skims | Declined. The evidence-based subset is REQ-ECCS-024. Independence is required by REQ-ECCS-015 |
 
-### 6.2 Weaknesses of Foundry in this area
+### 6.2 Weaknesses of Emberdoor in this area
 
 | Id | Weakness | Evidence | Answer |
 |---|---|---|---|
-| F-01 | **The Stop gate recognises a fixed runner list.** It does reject runs that errored (`is_error`), but runners outside the regex (its own comments name bazel, tox, rspec and `swift test`) are never recognised. A claim on such a project is blocked once and then passes on the forced continuation. The phases that ran are not recorded | `plugins/foundry-core/hooks/stop-verify.mjs` header | R: REQ-ECCS-011 (P0) |
-| F-02 | **No trigger-collision or freshness gate for Foundry's own assets.** `validate-assets` checks that a description carries a "when" clause and that packs carry `lastReviewed`. Nothing checks overlap between skills or expiry of facts inside a skill | `validate-assets.mjs` lines 389–391 and 593 | R: REQ-ECCS-001, -002 |
+| F-01 | **The Stop gate recognises a fixed runner list.** It does reject runs that errored (`is_error`), but runners outside the regex (its own comments name bazel, tox, rspec and `swift test`) are never recognised. A claim on such a project is blocked once and then passes on the forced continuation. The phases that ran are not recorded | `plugins/emberdoor-core/hooks/stop-verify.mjs` header | R: REQ-ECCS-011 (P0) |
+| F-02 | **No trigger-collision or freshness gate for Emberdoor's own assets.** `validate-assets` checks that a description carries a "when" clause and that packs carry `lastReviewed`. Nothing checks overlap between skills or expiry of facts inside a skill | `validate-assets.mjs` lines 389–391 and 593 | R: REQ-ECCS-001, -002 |
 | F-03 | **Stack breadth is checks without idioms or verify profiles.** M47 and M48 name no stack agent, M52 and M53 ship checks only, and nothing covers stacks outside the eleven, without saying so | roadmap M44–M54 | R: REQ-ECCS-018, -025 |
-| F-04 | **The user's own rules are not first-class.** `protectedPaths` and the built-in rules are enforced. A user convention ("no `console.log` in `src/`") can only be written in prose | `.foundry/config.json` keys | R: REQ-ECCS-014 |
+| F-04 | **The user's own rules are not first-class.** `protectedPaths` and the built-in rules are enforced. A user convention ("no `console.log` in `src/`") can only be written in prose | `.emberdoor/config.json` keys | R: REQ-ECCS-014 |
 | F-05 | **No per-asset proof that a skill changes behaviour.** M83 measures rule enforcement overall; no measurement exists per skill | roadmap M83 | R: REQ-ECCS-005 |
-| F-06 | **Change types share one flow.** `feature-delivery.js` is the only delivery workflow, and fix, refactor and change have no first-move rule | `plugins/foundry-core/workflows/` | R: REQ-ECCS-010 |
+| F-06 | **Change types share one flow.** `feature-delivery.js` is the only delivery workflow, and fix, refactor and change have no first-move rule | `plugins/emberdoor-core/workflows/` | R: REQ-ECCS-010 |
 | F-07 | **Defect regression evidence is not linked.** Traceability tags exist for requirements (`@REQ-NNNN`), not for defects | `write-requirements` Step 7 | R: REQ-ECCS-026 |
 | F-08 | **Nothing checks a deployed target.** `deploy-strategy` plans rollouts, but no check reads a live URL after deploy | asset list | R: REQ-ECCS-017 |
 | F-09 | **AUTHORING.md §7 still encodes the superpowers dependency** that the maintainer reversed on 2026-12-08. REQ-ECCS-010 and -024 assume the reversal | `AUTHORING.md` §7 | Flagged as a dependency; owned by `research/parity-superpowers` |
@@ -1243,44 +1243,44 @@ requirement treats a placeholder as decided.
 | Q9 | REQ-ECCS-019 | Which Unicode normalisation form is the default (NFC is the common choice; not decided)? | maintainer | 2026-12-08 |
 | Q10 | REQ-ECCS-011 | Should REQ-ECCS-011 join Track V beside M82 and M83, because M83 measures the very rule it hardens? Or should it wait for the Phase 1 check runner (M11)? | maintainer | 2026-12-08 |
 | Q11 | REQ-ECCS-018 | Is "stacks as packs" acceptable, letting community packs cover Rust, PHP, Ruby, C++ and Vue without first-party agents? Or should non-mission stacks stay declined and only be published as limits? | maintainer | 2026-12-08 |
-| Q12 | REQ-ECCS-025 | Should HIPAA be a published limit, or a research task for the US pack? It was declined here because no US healthcare research exists | maintainer, with `foundry-legal` | 2026-12-08 |
+| Q12 | REQ-ECCS-025 | Should HIPAA be a published limit, or a research task for the US pack? It was declined here because no US healthcare research exists | maintainer, with `emberdoor-legal` | 2026-12-08 |
 | Q13 | Appendix A | Are the PLANNED verdicts on M35 (`osint-investigation`, `security-bounty-hunter`, `web-perimeter-owasp-2025-audit`) acceptable? The security sibling (REQ-ECCX) decides offensive breadth, and these rows should be reconciled with it before either document is decided | maintainer | 2026-12-08 |
 
 ## Appendix A — Per-skill verdicts (328 rows)
 
 | # | Skill | Domain | Verdict | Evidence / reference | Reason |
 |---:|---|---|---|---|---|
-| 1 | `accessibility` | D12 | EXISTS | `plugins/foundry-dev/skills/audit-accessibility/SKILL.md` | WCAG 2.2 AA audit with manual checks; native iOS/Android parts fall to M51/M52 |
-| 2 | `agent-architecture-audit` | D05 | EXISTS | `plugins/foundry-ai/agents/agent-architect.md` | agent-architect audits loops, state, tool contracts and budgets |
-| 3 | `agent-eval` | D05 | DECLINE | — | head-to-head comparison of rival coding agents is multi-harness work, deferred (roadmap §9, D24); M84 answers only with versus without Foundry |
-| 4 | `agent-harness-construction` | D05 | EXISTS | `plugins/foundry-ai/skills/design-agent-tools/SKILL.md` | tool and action-space design with contracts |
-| 5 | `agent-introspection-debugging` | D05 | GAP | REQ-ECCS-024 | no Foundry asset turns a failed agent run into a reproducible failure report from the transcript |
+| 1 | `accessibility` | D12 | EXISTS | `plugins/emberdoor-dev/skills/audit-accessibility/SKILL.md` | WCAG 2.2 AA audit with manual checks; native iOS/Android parts fall to M51/M52 |
+| 2 | `agent-architecture-audit` | D05 | EXISTS | `plugins/emberdoor-ai/agents/agent-architect.md` | agent-architect audits loops, state, tool contracts and budgets |
+| 3 | `agent-eval` | D05 | DECLINE | — | head-to-head comparison of rival coding agents is multi-harness work, deferred (roadmap §9, D24); M84 answers only with versus without Emberdoor |
+| 4 | `agent-harness-construction` | D05 | EXISTS | `plugins/emberdoor-ai/skills/design-agent-tools/SKILL.md` | tool and action-space design with contracts |
+| 5 | `agent-introspection-debugging` | D05 | GAP | REQ-ECCS-024 | no Emberdoor asset turns a failed agent run into a reproducible failure report from the transcript |
 | 6 | `agent-payment-x402` | D16 | DECLINE | — | gives an agent spending authority over wallets; unsafe and outside mission; published limit via REQ-ECCS-025 |
-| 7 | `agent-runtime-gateway-smoke-test` | D07 | DECLINE | — | tests one vendor's agent gateway tunnel; no Foundry user problem |
-| 8 | `agent-security-hardening` | D08 | EXISTS | `plugins/foundry-ai/agents/agent-architect.md` | safety envelope and side-effect classes; injection resistance in harden-prompt; also analysed in REQ-ECCX (research/parity-ecc-security) |
-| 9 | `agent-self-evaluation` | D05 | DECLINE | — | self-rating by the producing model is the failure mode Foundry's evidence-verifier exists to avoid; see REQ-ECCS-024 for evidence-based reports |
+| 7 | `agent-runtime-gateway-smoke-test` | D07 | DECLINE | — | tests one vendor's agent gateway tunnel; no Emberdoor user problem |
+| 8 | `agent-security-hardening` | D08 | EXISTS | `plugins/emberdoor-ai/agents/agent-architect.md` | safety envelope and side-effect classes; injection resistance in harden-prompt; also analysed in REQ-ECCX (research/parity-ecc-security) |
+| 9 | `agent-self-evaluation` | D05 | DECLINE | — | self-rating by the producing model is the failure mode Emberdoor's evidence-verifier exists to avoid; see REQ-ECCS-024 for evidence-based reports |
 | 10 | `agent-sort` | D07 | GAP | REQ-ECCS-004 | evidence-backed DAILY vs LIBRARY selection of catalogue assets per repository |
-| 11 | `agentic-engineering` | D05 | EXISTS | `plugins/foundry-core/agents/foundry-orchestrator.md` | decomposition into waves with gates; eval-first in llm-evaluator; model routing per agent (M68 adds policy) |
-| 12 | `agentic-os` | D04 | DECLINE | — | builds a parallel agent operating system on Claude Code; Foundry is that kernel already (foundry-core) |
-| 13 | `ai-first-engineering` | D05 | DECLINE | — | an operating-model essay with no artefact; Foundry delivers the equivalent as gates (stop-verify, guard-write) and fleet audit |
+| 11 | `agentic-engineering` | D05 | EXISTS | `plugins/emberdoor-core/agents/emberdoor-orchestrator.md` | decomposition into waves with gates; eval-first in llm-evaluator; model routing per agent (M68 adds policy) |
+| 12 | `agentic-os` | D04 | DECLINE | — | builds a parallel agent operating system on Claude Code; Emberdoor is that kernel already (emberdoor-core) |
+| 13 | `ai-first-engineering` | D05 | DECLINE | — | an operating-model essay with no artefact; Emberdoor delivers the equivalent as gates (stop-verify, guard-write) and fleet audit |
 | 14 | `ai-regression-testing` | D02 | GAP | REQ-ECCS-026 | defect fixes must leave an executable regression test tied to an id |
-| 15 | `android-clean-architecture` | D01 | PLANNED | M51 | M51 adds a new incubating mobile agent in foundry-mobile |
-| 16 | `angular-developer` | D01 | EXISTS | `plugins/foundry-dev/agents/angular-engineer.md` | modern Angular: signals, control flow, SSR, zoneless |
+| 15 | `android-clean-architecture` | D01 | PLANNED | M51 | M51 adds a new incubating mobile agent in emberdoor-mobile |
+| 16 | `angular-developer` | D01 | EXISTS | `plugins/emberdoor-dev/agents/angular-engineer.md` | modern Angular: signals, control flow, SSR, zoneless |
 | 17 | `api-connector-builder` | D09 | GAP | REQ-ECCS-008 | match the repository's existing integration pattern before inventing a second one; folded into reuse-before-build |
-| 18 | `api-design` | D09 | EXISTS | `plugins/foundry-dev/skills/design-api-contract/SKILL.md` | contract-first OpenAPI with RFC 9457 errors, pagination, versioning |
-| 19 | `architecture-decision-records` | D09 | EXISTS | `plugins/foundry-dev/skills/write-adr/SKILL.md` | validated adr.v1 plus rendered docs/adr file and index |
+| 18 | `api-design` | D09 | EXISTS | `plugins/emberdoor-dev/skills/design-api-contract/SKILL.md` | contract-first OpenAPI with RFC 9457 errors, pagination, versioning |
+| 19 | `architecture-decision-records` | D09 | EXISTS | `plugins/emberdoor-dev/skills/write-adr/SKILL.md` | validated adr.v1 plus rendered docs/adr file and index |
 | 20 | `article-writing` | D13 | GAP | REQ-ECCS-022 | long-form writing in a supplied voice with banned-pattern gate |
-| 21 | `automation-audit-ops` | D07 | EXISTS | `plugins/foundry-core/skills/audit-agent-surface/SKILL.md` | inventory of hooks, MCP servers and plugins as executable surface |
-| 22 | `autonomous-agent-harness` | D04 | DECLINE | — | persistent autonomous agent with scheduling and computer use; Foundry keeps a human at gates; platform side in research/parity-ecc-platform |
-| 23 | `autonomous-loops` | D04 | GAP | REQ-ECCS-015 | loop pattern catalogue (deprecated in source); Foundry needs a bounded loop contract instead |
+| 21 | `automation-audit-ops` | D07 | EXISTS | `plugins/emberdoor-core/skills/audit-agent-surface/SKILL.md` | inventory of hooks, MCP servers and plugins as executable surface |
+| 22 | `autonomous-agent-harness` | D04 | DECLINE | — | persistent autonomous agent with scheduling and computer use; Emberdoor keeps a human at gates; platform side in research/parity-ecc-platform |
+| 23 | `autonomous-loops` | D04 | GAP | REQ-ECCS-015 | loop pattern catalogue (deprecated in source); Emberdoor needs a bounded loop contract instead |
 | 24 | `backend-patterns` | D01 | GAP | REQ-ECCS-018 | M46 ships Node/TS checks and a pipeline, not backend idioms; idiom and verify profile belong in the Node/TS stack pack |
 | 25 | `benchmark-methodology` | D13 | GAP | REQ-ECCS-021 | weighted competitor scoring with bias controls |
 | 26 | `benchmark-optimization-loop` | D04 | GAP | REQ-ECCS-016 | baseline, one-hypothesis variants, promotion gate with reproducible commands |
 | 27 | `benchmark` | D03 | GAP | REQ-ECCS-017 | before/after CWV and API latency baselines on a deployed target |
 | 28 | `bengali-nlp` | D12 | DECLINE | — | single-language NLP guidance; locale structure is covered by REQ-ECCS-019, linguistics is out of mission |
 | 29 | `blender-motion-state-inspection` | D14 | DECLINE | — | 3D animation inspection; outside mission |
-| 30 | `blueprint` | D04 | EXISTS | `plugins/foundry-pmo/skills/roadmap/SKILL.md` | objective to dependency-ordered, PR-sized steps; roadmap plus orchestrate waves |
-| 31 | `brand-discovery` | D13 | EXISTS | `plugins/foundry-growth/skills/position-project/SKILL.md` | structured positioning interview; personal brand side in audit-personal-brand |
+| 30 | `blueprint` | D04 | EXISTS | `plugins/emberdoor-pmo/skills/roadmap/SKILL.md` | objective to dependency-ordered, PR-sized steps; roadmap plus orchestrate waves |
+| 31 | `brand-discovery` | D13 | EXISTS | `plugins/emberdoor-growth/skills/position-project/SKILL.md` | structured positioning interview; personal brand side in audit-personal-brand |
 | 32 | `brand-voice` | D13 | GAP | REQ-ECCS-022 | source-derived voice profile reused across outbound content |
 | 33 | `brownfield-retrospective` | D09 | GAP | REQ-ECCS-014 | retroactive gap register on an existing slice; feeds convention capture |
 | 34 | `browser-qa` | D03 | GAP | REQ-ECCS-017 | post-deploy UI smoke with console errors and CWV |
@@ -1289,33 +1289,33 @@ requirement treats a placeholder as decided.
 | 37 | `carrier-relationship-management` | D16 | DECLINE | — | freight carrier management; sector outside mission (roadmap §9 sector row); REQ-ECCS-025 limit |
 | 38 | `change-impact` | D09 | GAP | REQ-ECCS-012 | code-level pre-change impact and post-diff alignment; M15 change-impact.v1 covers departments, not code paths |
 | 39 | `cisco-ios-patterns` | D11 | DECLINE | — | network device configuration; mission covers servers, not network gear; REQ-ECCS-025 limit |
-| 40 | `ck` | D06 | EXISTS | `plugins/foundry-core/skills/memory/SKILL.md` | per-project persistent memory with session-start injection; platform comparison in REQ-ECCP (research/parity-ecc-platform) |
+| 40 | `ck` | D06 | EXISTS | `plugins/emberdoor-core/skills/memory/SKILL.md` | per-project persistent memory with session-start injection; platform comparison in REQ-ECCP (research/parity-ecc-platform) |
 | 41 | `click-path-audit` | D02 | GAP | REQ-ECCS-012 | behavioural trace of UI handlers for state undone by side effects |
 | 42 | `clickhouse-io` | D10 | GAP | REQ-ECCS-018 | analytical database outside database-architect's PostgreSQL-first scope; stack-pack candidate |
 | 43 | `code-tour` | D09 | GAP | REQ-ECCS-014 | persona-targeted walkthroughs anchored to file and line |
-| 44 | `codebase-onboarding` | D09 | EXISTS | `plugins/foundry-core/agents/context-broker.md` | compact orientation briefing; convention capture part is REQ-ECCS-014 |
-| 45 | `codehealth-mcp` | D03 | DECLINE | — | depends on a commercial CodeScene MCP server; Foundry checks stay vendor-free |
+| 44 | `codebase-onboarding` | D09 | EXISTS | `plugins/emberdoor-core/agents/context-broker.md` | compact orientation briefing; convention capture part is REQ-ECCS-014 |
+| 45 | `codehealth-mcp` | D03 | DECLINE | — | depends on a commercial CodeScene MCP server; Emberdoor checks stay vendor-free |
 | 46 | `coding-standards` | D09 | GAP | REQ-ECCS-014 | generic conventions only become useful once captured from the repository and enforced |
 | 47 | `competitive-platform-analysis` | D13 | GAP | REQ-ECCS-021 | competitor set selection and tiering; research-domain explicitly excludes competitors |
 | 48 | `competitive-report-structure` | D13 | GAP | REQ-ECCS-021 | decision-grade competitive report |
 | 49 | `compose-multiplatform-patterns` | D01 | DECLINE | — | Kotlin Multiplatform is on the roadmap's Not now list (§9) until M49 and M53 are stable |
-| 50 | `config-gc` | D06 | EXISTS | `plugins/foundry-core/lib/doctor-checks.mjs` | doctor coexistence (M07, released 0.2.8) reports overlapping hooks and orphaned rule references |
-| 51 | `config-health` | D06 | EXISTS | `plugins/foundry-core/lib/doctor-checks.mjs` | config drift and hook wiring via doctor and hooks/integrity.json (M07, released); see REQ-ECCP (research/parity-ecc-platform) |
-| 52 | `configure-ecc` | D07 | EXISTS | `plugins/foundry-core/skills/foundry-init/SKILL.md` | setup wizard; profile choice is M16 scale profiles |
+| 50 | `config-gc` | D06 | EXISTS | `plugins/emberdoor-core/lib/doctor-checks.mjs` | doctor coexistence (M07, released 0.2.8) reports overlapping hooks and orphaned rule references |
+| 51 | `config-health` | D06 | EXISTS | `plugins/emberdoor-core/lib/doctor-checks.mjs` | config drift and hook wiring via doctor and hooks/integrity.json (M07, released); see REQ-ECCP (research/parity-ecc-platform) |
+| 52 | `configure-ecc` | D07 | EXISTS | `plugins/emberdoor-core/skills/emberdoor-init/SKILL.md` | setup wizard; profile choice is M16 scale profiles |
 | 53 | `connections-optimizer` | D13 | DECLINE | — | pruning and messaging a personal social graph; privacy risk and outside mission |
 | 54 | `content-engine` | D13 | PLANNED | M26 | content calendar lint and confirmed publishing per platform |
 | 55 | `content-hash-cache-pattern` | D10 | DECLINE | — | a single caching idiom; too narrow for a catalogue asset |
-| 56 | `context-and-decisions` | D09 | EXISTS | `plugins/foundry-core/skills/memory/SKILL.md` | glossary facts and ADR routing exist (fact.v1 glossary, write-adr) |
-| 57 | `context-budget` | D06 | EXISTS | `plugins/foundry-core/skills/token-budget/SKILL.md` | context and token measurement; M69 adds measured budgets |
+| 56 | `context-and-decisions` | D09 | EXISTS | `plugins/emberdoor-core/skills/memory/SKILL.md` | glossary facts and ADR routing exist (fact.v1 glossary, write-adr) |
+| 57 | `context-budget` | D06 | EXISTS | `plugins/emberdoor-core/skills/token-budget/SKILL.md` | context and token measurement; M69 adds measured budgets |
 | 58 | `continuous-agent-loop` | D04 | GAP | REQ-ECCS-015 | loops with quality gates and recovery need a bounded contract |
 | 59 | `continuous-learning-v2` | D06 | DECLINE | — | instinct learning from observed sessions; roadmap §9 rejects it as privacy and injection risk; M09 is the reviewed alternative; see REQ-ECCP |
 | 60 | `continuous-learning` | D06 | DECLINE | — | deprecated in source; automatic skills from logged prompts rejected by roadmap §9 (instincts row); M09 keeps reviewed candidates |
-| 61 | `contract-first` | D09 | EXISTS | `plugins/foundry-quality/agents/contract-tester.md` | single machine-checkable contract plus consumer-driven verification |
+| 61 | `contract-first` | D09 | EXISTS | `plugins/emberdoor-quality/agents/contract-tester.md` | single machine-checkable contract plus consumer-driven verification |
 | 62 | `conventional-commit-review` | D15 | DECLINE | — | drafting a commit message has no enforceable artefact; Conventional Commits are already consumed by version-bump |
-| 63 | `cost-aware-llm-pipeline` | D05 | EXISTS | `plugins/foundry-economics/agents/ai-cost-controller.md` | model choice as economics, cache break-even, prices from pricing.json; M68 routing |
+| 63 | `cost-aware-llm-pipeline` | D05 | EXISTS | `plugins/emberdoor-economics/agents/ai-cost-controller.md` | model choice as economics, cache break-even, prices from pricing.json; M68 routing |
 | 64 | `cost-tracking` | D06 | PLANNED | M69 | measured token accounting per session, agent and model |
 | 65 | `council-multi-model` | D04 | DECLINE | — | adds an external Codex invocation; multi-harness is deferred (roadmap §9) |
-| 66 | `council` | D04 | EXISTS | `plugins/foundry-business/agents/decision-steward.md` | structured decisions driven to a measured outcome; adversarial attack in evidence-verifier |
+| 66 | `council` | D04 | EXISTS | `plugins/emberdoor-business/agents/decision-steward.md` | structured decisions driven to a measured outcome; adversarial attack in evidence-verifier |
 | 67 | `counterparty-channel-discipline` | D15 | GAP | REQ-ECCS-023 | agents in shared channels with outsiders need mention gating and approval |
 | 68 | `cpp-coding-standards` | D01 | GAP | REQ-ECCS-018 | C++ outside the eleven stacks; stack-pack candidate |
 | 69 | `cpp-testing` | D02 | GAP | REQ-ECCS-018 | C++ test runner profile belongs in a stack pack |
@@ -1324,58 +1324,58 @@ requirement treats a placeholder as decided.
 | 72 | `customer-billing-ops` | D15 | PLANNED | M27 | support-side billing questions; Stripe writes would be Tier 2 under M17 |
 | 73 | `customs-trade-compliance` | D16 | DECLINE | — | customs and tariff classification; sector outside mission |
 | 74 | `dart-flutter-patterns` | D01 | GAP | REQ-ECCS-018 | M53 ships Flutter checks, not idiom guidance |
-| 75 | `dashboard-builder` | D11 | EXISTS | `plugins/foundry-quality/agents/observability-engineer.md` | operator-question dashboards, RED/USE metrics, actionable alerts |
+| 75 | `dashboard-builder` | D11 | EXISTS | `plugins/emberdoor-quality/agents/observability-engineer.md` | operator-question dashboards, RED/USE metrics, actionable alerts |
 | 76 | `data-scraper-agent` | D16 | DECLINE | — | scheduled scraping with a third-party LLM and storage; legal and privacy exposure, outside mission |
 | 77 | `data-throughput-accelerator` | D10 | GAP | REQ-ECCS-016 | bottleneck isolation and benchmarked variants for data movement |
-| 78 | `database-migrations` | D10 | EXISTS | `plugins/foundry-dev/agents/migration-engineer.md` | expand/contract, concurrent indexes, batched backfills; skill write-migration |
+| 78 | `database-migrations` | D10 | EXISTS | `plugins/emberdoor-dev/agents/migration-engineer.md` | expand/contract, concurrent indexes, batched backfills; skill write-migration |
 | 79 | `deep-research` | D17 | GAP | REQ-ECCS-020 | cited multi-source research report with confidence levels |
 | 80 | `deepseek-harness-setup` | D07 | DECLINE | — | installs ECC on another harness; multi-harness deferred (roadmap §9, D24) |
 | 81 | `defi-amm-security` | D16 | DECLINE | — | Solidity AMM audit checklist; sector outside mission |
-| 82 | `delivery-gate` | D03 | EXISTS | `plugins/foundry-core/hooks/stop-verify.mjs` | Stop hook blocks completion claims without a verification run; runner coverage gap is REQ-ECCS-011 |
-| 83 | `deployment-patterns` | D11 | EXISTS | `plugins/foundry-ops/skills/deploy-strategy/SKILL.md` | rollout, health checks, rollback; pipelines in scaffold-pipeline |
-| 84 | `design-system` | D12 | EXISTS | `plugins/foundry-dev/skills/design-tokens/SKILL.md` | token extraction, three tiers, contrast validation |
-| 85 | `dev-team` | D04 | DECLINE | — | role personas answering in one context give the appearance of review without independence; Foundry dispatches real specialists |
-| 86 | `devfleet` | D04 | EXISTS | `plugins/foundry-core/skills/orchestrate/SKILL.md` | parallel agents in isolated worktrees with structured reports |
+| 82 | `delivery-gate` | D03 | EXISTS | `plugins/emberdoor-core/hooks/stop-verify.mjs` | Stop hook blocks completion claims without a verification run; runner coverage gap is REQ-ECCS-011 |
+| 83 | `deployment-patterns` | D11 | EXISTS | `plugins/emberdoor-ops/skills/deploy-strategy/SKILL.md` | rollout, health checks, rollback; pipelines in scaffold-pipeline |
+| 84 | `design-system` | D12 | EXISTS | `plugins/emberdoor-dev/skills/design-tokens/SKILL.md` | token extraction, three tiers, contrast validation |
+| 85 | `dev-team` | D04 | DECLINE | — | role personas answering in one context give the appearance of review without independence; Emberdoor dispatches real specialists |
+| 86 | `devfleet` | D04 | EXISTS | `plugins/emberdoor-core/skills/orchestrate/SKILL.md` | parallel agents in isolated worktrees with structured reports |
 | 87 | `django-celery` | D01 | GAP | REQ-ECCS-018 | Django is not in M50's scope; stack-pack candidate |
 | 88 | `django-patterns` | D01 | GAP | REQ-ECCS-018 | Django idioms beyond python-engineer and fastapi-engineer |
 | 89 | `django-security` | D08 | GAP | REQ-ECCS-018 | framework-specific security checks belong in a stack pack; generic review in security-review |
 | 90 | `django-tdd` | D02 | GAP | REQ-ECCS-018 | pytest-django verify profile |
 | 91 | `django-verification` | D03 | GAP | REQ-ECCS-011 | per-stack verification phases become a verify profile |
-| 92 | `dmux-workflows` | D04 | DECLINE | — | tmux pane manager across harnesses; Foundry uses native worktrees and subagents |
-| 93 | `docker-patterns` | D11 | EXISTS | `plugins/foundry-ops/agents/container-engineer.md` | Dockerfile hardening, non-root, signals; skill containerise |
-| 94 | `docs-governance` | D09 | EXISTS | `plugins/foundry-research/skills/docs-site/SKILL.md` | documentation audit with owners and CI gates |
-| 95 | `documentation-lookup` | D17 | DECLINE | — | routes to a third-party docs MCP (Context7); Foundry reads versioned data with retrieved dates instead (M44) |
+| 92 | `dmux-workflows` | D04 | DECLINE | — | tmux pane manager across harnesses; Emberdoor uses native worktrees and subagents |
+| 93 | `docker-patterns` | D11 | EXISTS | `plugins/emberdoor-ops/agents/container-engineer.md` | Dockerfile hardening, non-root, signals; skill containerise |
+| 94 | `docs-governance` | D09 | EXISTS | `plugins/emberdoor-research/skills/docs-site/SKILL.md` | documentation audit with owners and CI gates |
+| 95 | `documentation-lookup` | D17 | DECLINE | — | routes to a third-party docs MCP (Context7); Emberdoor reads versioned data with retrieved dates instead (M44) |
 | 96 | `dotnet-patterns` | D01 | GAP | REQ-ECCS-018 | M48 ships checks and names no .NET agent |
 | 97 | `dynamic-workflow-mode` | D04 | GAP | REQ-ECCS-015 | task-local harness with eval gates; folded into the loop contract |
-| 98 | `e2e-testing` | D02 | EXISTS | `plugins/foundry-quality/agents/e2e-engineer.md` | deterministic journeys, state waits, artefacts, quarantine |
+| 98 | `e2e-testing` | D02 | EXISTS | `plugins/emberdoor-quality/agents/e2e-engineer.md` | deterministic journeys, state waits, artefacts, quarantine |
 | 99 | `ecc-contribution-review` | D07 | EXISTS | `scripts/validate-assets.mjs` | contribution checks are validate-assets plus AUTHORING.md |
 | 100 | `ecc-guide` | D07 | GAP | REQ-ECCS-004 | answer "what is installed and what does it do" from the live surface, not memory |
 | 101 | `ecc-recipes` | D07 | GAP | REQ-ECCS-004 | map a described workflow to the right asset with run order and stop condition |
 | 102 | `ecc-tools-cost-audit` | D07 | DECLINE | — | audits ECC's own hosted GitHub App billing; not a user problem |
 | 103 | `email-ops` | D15 | GAP | REQ-ECCS-023 | mailbox drafting and send verification need an approval ledger |
 | 104 | `energy-procurement` | D16 | DECLINE | — | energy tariff procurement; sector outside mission |
-| 105 | `enterprise-agent-ops` | D05 | EXISTS | `plugins/foundry-ai/agents/agent-architect.md` | safety envelope: budgets, kill switch, termination, tracing |
+| 105 | `enterprise-agent-ops` | D05 | EXISTS | `plugins/emberdoor-ai/agents/agent-architect.md` | safety envelope: budgets, kill switch, termination, tracing |
 | 106 | `error-handling` | D09 | DECLINE | — | generic multi-language error idioms; the stack agents already carry them (spring RFC 9457, python-engineer) |
 | 107 | `esign-field-placement` | D15 | DECLINE | — | drives one e-signature web composer by coordinates; brittle, vendor-specific |
-| 108 | `eval-harness` | D05 | EXISTS | `plugins/foundry-ai/skills/build-eval-suite/SKILL.md` | frozen datasets, tiered graders, judge calibration, CI gating |
+| 108 | `eval-harness` | D05 | EXISTS | `plugins/emberdoor-ai/skills/build-eval-suite/SKILL.md` | frozen datasets, tiered graders, judge calibration, CI gating |
 | 109 | `evm-token-decimals` | D16 | DECLINE | — | EVM token precision; sector outside mission |
 | 110 | `exa-search` | D17 | DECLINE | — | single vendor search MCP; covered by provider-neutral REQ-ECCS-020 |
 | 111 | `fal-ai-media` | D14 | DECLINE | — | paid media generation API; outside mission |
-| 112 | `fastapi-patterns` | D01 | EXISTS | `plugins/foundry-dev/agents/fastapi-engineer.md` | FastAPI structure, Pydantic v2, DI, testing; skill python-service |
-| 113 | `finance-billing-ops` | D15 | DECLINE | — | ECC's own revenue and billing truth workflow; Foundry finance is M23 controlling |
+| 112 | `fastapi-patterns` | D01 | EXISTS | `plugins/emberdoor-dev/agents/fastapi-engineer.md` | FastAPI structure, Pydantic v2, DI, testing; skill python-service |
+| 113 | `finance-billing-ops` | D15 | DECLINE | — | ECC's own revenue and billing truth workflow; Emberdoor finance is M23 controlling |
 | 114 | `flox-environments` | D11 | DECLINE | — | one vendor's Nix-based environment manager; low value as a catalogue asset |
 | 115 | `flutter-dart-code-review` | D01 | GAP | REQ-ECCS-018 | Flutter review checklist as stack-pack content beside M53 checks |
 | 116 | `foundation-models-on-device` | D05 | DECLINE | — | one platform's on-device LLM API; too narrow |
-| 117 | `frontend-a11y` | D12 | EXISTS | `plugins/foundry-dev/agents/accessibility-engineer.md` | keyboard, focus, ARIA patterns, screen readers |
+| 117 | `frontend-a11y` | D12 | EXISTS | `plugins/emberdoor-dev/agents/accessibility-engineer.md` | keyboard, focus, ARIA patterns, screen readers |
 | 118 | `frontend-design-direction` | D12 | GAP | REQ-ECCS-029 | visual direction is outside ux-architect's declared scope |
-| 119 | `frontend-patterns` | D01 | PLANNED | M45 | M45 adds a React/Next agent inside foundry-dev |
+| 119 | `frontend-patterns` | D01 | PLANNED | M45 | M45 adds a React/Next agent inside emberdoor-dev |
 | 120 | `frontend-slides` | D14 | DECLINE | — | presentation authoring; outside mission |
 | 121 | `fsharp-testing` | D02 | DECLINE | — | F# is a small share of the .NET stack; revisit through REQ-ECCS-018 on demand |
 | 122 | `gan-style-harness` | D04 | GAP | REQ-ECCS-015 | generator-evaluator iteration needs the independent judge and stop rules of the loop contract |
-| 123 | `gateguard` | D03 | EXISTS | `plugins/foundry-core/hooks/guard-write.mjs` | read-before-write escalation shipped by M08 (track-read plus guard-write); see REQ-ECCP and REQ-ECCX |
-| 124 | `generating-python-installer` | D11 | DECLINE | — | Windows desktop installer packaging, body mostly Chinese; outside mission and fails Foundry's English rule |
+| 123 | `gateguard` | D03 | EXISTS | `plugins/emberdoor-core/hooks/guard-write.mjs` | read-before-write escalation shipped by M08 (track-read plus guard-write); see REQ-ECCP and REQ-ECCX |
+| 124 | `generating-python-installer` | D11 | DECLINE | — | Windows desktop installer packaging, body mostly Chinese; outside mission and fails Emberdoor's English rule |
 | 125 | `git-workflow` | D15 | DECLINE | — | generic git guidance; no enforceable artefact |
-| 126 | `github-ops` | D15 | EXISTS | `plugins/foundry-pmo/agents/github-operator.md` | exact idempotent gh commands for repository operations |
+| 126 | `github-ops` | D15 | EXISTS | `plugins/emberdoor-pmo/agents/github-operator.md` | exact idempotent gh commands for repository operations |
 | 127 | `godot-patterns` | D01 | DECLINE | — | game engine; outside the mission's stacks |
 | 128 | `godot-testing` | D02 | DECLINE | — | game engine; outside the mission's stacks |
 | 129 | `golang-patterns` | D01 | GAP | REQ-ECCS-018 | M47 ships Go checks and names no Go agent |
@@ -1386,7 +1386,7 @@ requirement treats a placeholder as decided.
 | 134 | `healthcare-emr-patterns` | D16 | DECLINE | — | EMR development; sector-specific (roadmap §9) |
 | 135 | `healthcare-eval-harness` | D16 | DECLINE | — | patient-safety eval gating; sector-specific (roadmap §9) |
 | 136 | `healthcare-phi-compliance` | D16 | DECLINE | — | PHI handling; sector-specific, a US pack would need legal research first |
-| 137 | `hermes-imports` | D07 | DECLINE | — | imports one external operator system into ECC; no Foundry user problem |
+| 137 | `hermes-imports` | D07 | DECLINE | — | imports one external operator system into ECC; no Emberdoor user problem |
 | 138 | `hexagonal-architecture` | D09 | DECLINE | — | a fixed architecture style; solution-architect forces two real options instead of prescribing one |
 | 139 | `hipaa-compliance` | D16 | DECLINE | — | HIPAA is not in the US jurisdiction pack scope; record as published limit (REQ-ECCS-025) |
 | 140 | `homelab-network-readiness` | D11 | DECLINE | — | home networks; mission covers servers; REQ-ECCS-025 limit |
@@ -1397,33 +1397,33 @@ requirement treats a placeholder as decided.
 | 145 | `hookify-rules` | D06 | GAP | REQ-ECCS-014 | user-authored rules matched on events and enforced as warn or block |
 | 146 | `i18n-sync` | D12 | GAP | REQ-ECCS-019 | locale files: missing keys, placeholders, structure |
 | 147 | `inherit-legacy-style` | D09 | GAP | REQ-ECCS-014 | scan implicit conventions, resolve conflicts one at a time, write enforceable rules |
-| 148 | `intent-driven-development` | D09 | EXISTS | `plugins/foundry-pmo/skills/write-requirements/SKILL.md` | observable acceptance criteria with depth chosen by risk |
+| 148 | `intent-driven-development` | D09 | EXISTS | `plugins/emberdoor-pmo/skills/write-requirements/SKILL.md` | observable acceptance criteria with depth chosen by risk |
 | 149 | `inventory-demand-planning` | D16 | DECLINE | — | retail demand planning; sector outside mission |
-| 150 | `investor-materials` | D13 | EXISTS | `plugins/foundry-growth/skills/prepare-fundraise/SKILL.md` | data room, pitch argument; financial model in business-plan |
-| 151 | `investor-outreach` | D13 | EXISTS | `plugins/foundry-growth/agents/fundraising-strategist.md` | consent-respecting outreach sequence |
+| 150 | `investor-materials` | D13 | EXISTS | `plugins/emberdoor-growth/skills/prepare-fundraise/SKILL.md` | data room, pitch argument; financial model in business-plan |
+| 151 | `investor-outreach` | D13 | EXISTS | `plugins/emberdoor-growth/agents/fundraising-strategist.md` | consent-respecting outreach sequence |
 | 152 | `ios-icon-gen` | D14 | DECLINE | — | icon asset generation; outside mission |
-| 153 | `issue-review` | D15 | EXISTS | `plugins/foundry-oss/skills/triage-inbox/SKILL.md` | reproducibility, duplicates, labels, polite closure |
-| 154 | `iterative-retrieval` | D05 | EXISTS | `plugins/foundry-core/agents/context-broker.md` | minimum-context retrieval for subagents |
+| 153 | `issue-review` | D15 | EXISTS | `plugins/emberdoor-oss/skills/triage-inbox/SKILL.md` | reproducibility, duplicates, labels, polite closure |
+| 154 | `iterative-retrieval` | D05 | EXISTS | `plugins/emberdoor-core/agents/context-broker.md` | minimum-context retrieval for subagents |
 | 155 | `ito-baskets` | D16 | DECLINE | — | prediction-market data product; finance sector, outside mission |
 | 156 | `ito-compute` | D16 | DECLINE | — | GPU procurement through one vendor; outside mission |
 | 157 | `ito-inference` | D16 | DECLINE | — | vendor serving handoff; outside mission |
 | 158 | `ito-training` | D16 | DECLINE | — | vendor training handoff; outside mission |
-| 159 | `java-coding-standards` | D01 | EXISTS | `plugins/foundry-dev/agents/spring-engineer.md` | Spring conventions; Quarkus side planned in M49 |
-| 160 | `jira-integration` | D15 | EXISTS | `plugins/foundry-pmo/agents/tracker-operator.md` | provider-neutral tracker operations including Jira; skill jira-setup |
-| 161 | `jpa-patterns` | D10 | EXISTS | `plugins/foundry-dev/agents/persistence-engineer.md` | fetch strategies, N+1, locking, batching |
-| 162 | `knowledge-ops` | D06 | EXISTS | `plugins/foundry-core/agents/memory-curator.md` | dedupe, retire and budget project memory |
+| 159 | `java-coding-standards` | D01 | EXISTS | `plugins/emberdoor-dev/agents/spring-engineer.md` | Spring conventions; Quarkus side planned in M49 |
+| 160 | `jira-integration` | D15 | EXISTS | `plugins/emberdoor-pmo/agents/tracker-operator.md` | provider-neutral tracker operations including Jira; skill jira-setup |
+| 161 | `jpa-patterns` | D10 | EXISTS | `plugins/emberdoor-dev/agents/persistence-engineer.md` | fetch strategies, N+1, locking, batching |
+| 162 | `knowledge-ops` | D06 | EXISTS | `plugins/emberdoor-core/agents/memory-curator.md` | dedupe, retire and budget project memory |
 | 163 | `kotlin-coroutines-flows` | D01 | GAP | REQ-ECCS-018 | M49 concurrency advice is Java (JEP 444, JEP 491), not coroutines; stack-pack content |
 | 164 | `kotlin-exposed-patterns` | D10 | DECLINE | — | one Kotlin ORM; too narrow until M49 lands |
 | 165 | `kotlin-ktor-patterns` | D01 | GAP | REQ-ECCS-018 | M49 names Kotlin guidance but no Ktor scope; stack-pack content |
 | 166 | `kotlin-patterns` | D01 | PLANNED | M49 | Kotlin idioms; spring-engineer stops excluding Kotlin |
 | 167 | `kotlin-testing` | D02 | GAP | REQ-ECCS-018 | Kotest/MockK verify profile; M49 covers build checks, not tests |
-| 168 | `kubernetes-patterns` | D11 | EXISTS | `plugins/foundry-ops/agents/kubernetes-engineer.md` | requests and limits, probes, rollout and rollback |
+| 168 | `kubernetes-patterns` | D11 | EXISTS | `plugins/emberdoor-ops/agents/kubernetes-engineer.md` | requests and limits, probes, rollout and rollback |
 | 169 | `laravel-patterns` | D01 | GAP | REQ-ECCS-018 | PHP is outside the eleven stacks |
 | 170 | `laravel-plugin-discovery` | D01 | DECLINE | — | package search through one marketplace MCP |
 | 171 | `laravel-security` | D08 | GAP | REQ-ECCS-018 | framework security checks for a stack pack |
 | 172 | `laravel-tdd` | D02 | GAP | REQ-ECCS-018 | PHPUnit/Pest verify profile |
 | 173 | `laravel-verification` | D03 | GAP | REQ-ECCS-011 | stack verify phases as a profile |
-| 174 | `latency-critical-systems` | D10 | EXISTS | `plugins/foundry-quality/agents/performance-engineer.md` | percentile budgets, profiling before optimising, regression gate |
+| 174 | `latency-critical-systems` | D10 | EXISTS | `plugins/emberdoor-quality/agents/performance-engineer.md` | percentile budgets, profiling before optimising, regression gate |
 | 175 | `lead-intelligence` | D13 | DECLINE | — | enrichment of people for outreach replaces data brokers; privacy exposure; M24 owns sales pipeline checks |
 | 176 | `leanrea` | D08 | DECLINE | — | reverse engineering of shipped binaries is not in M35/M36 scope; outside the mission as written |
 | 177 | `liquid-glass-design` | D12 | DECLINE | — | one platform design material; too narrow |
@@ -1436,15 +1436,15 @@ requirement treats a placeholder as decided.
 | 184 | `manim-video` | D14 | DECLINE | — | animated explainers; outside mission |
 | 185 | `market-research` | D17 | GAP | REQ-ECCS-020 | market sizing with source attribution; competitor part in REQ-ECCS-021 |
 | 186 | `marketing-campaign` | D13 | PLANNED | M25 | campaign files, UTM lint, consent basis per segment |
-| 187 | `master-agreement-generator` | D15 | DECLINE | — | drafting agreements is legal drafting; M30 builds registers and foundry-legal declines to draft contracts |
-| 188 | `mcp-dependency-review` | D08 | EXISTS | `plugins/foundry-core/skills/audit-agent-surface/SKILL.md` | MCP servers as executable configuration; also analysed in REQ-ECCX |
-| 189 | `mcp-server-patterns` | D05 | EXISTS | `plugins/foundry-ai/skills/design-agent-tools/SKILL.md` | tool contracts, side-effect classes, validation |
+| 187 | `master-agreement-generator` | D15 | DECLINE | — | drafting agreements is legal drafting; M30 builds registers and emberdoor-legal declines to draft contracts |
+| 188 | `mcp-dependency-review` | D08 | EXISTS | `plugins/emberdoor-core/skills/audit-agent-surface/SKILL.md` | MCP servers as executable configuration; also analysed in REQ-ECCX |
+| 189 | `mcp-server-patterns` | D05 | EXISTS | `plugins/emberdoor-ai/skills/design-agent-tools/SKILL.md` | tool contracts, side-effect classes, validation |
 | 190 | `messages-ops` | D15 | DECLINE | — | reads personal texts and one-time codes; unsafe |
-| 191 | `ml-adoption-playbook` | D10 | EXISTS | `plugins/foundry-data/agents/ml-engineer.md` | baseline first, leakage-safe pipelines |
-| 192 | `mle-workflow` | D10 | EXISTS | `plugins/foundry-data/agents/mlops-engineer.md` | versioning, reproducible training, monitoring, rollback |
+| 191 | `ml-adoption-playbook` | D10 | EXISTS | `plugins/emberdoor-data/agents/ml-engineer.md` | baseline first, leakage-safe pipelines |
+| 192 | `mle-workflow` | D10 | EXISTS | `plugins/emberdoor-data/agents/mlops-engineer.md` | versioning, reproducible training, monitoring, rollback |
 | 193 | `module-governance` | D09 | GAP | REQ-ECCS-014 | per-module instructions and interface ownership |
 | 194 | `module-regression` | D09 | GAP | REQ-ECCS-012 | regression ledger with downstream consumers and exit-code verdicts |
-| 195 | `motion-advanced` | D12 | DECLINE | — | animation library guidance; outside Foundry's UI scope |
+| 195 | `motion-advanced` | D12 | DECLINE | — | animation library guidance; outside Emberdoor's UI scope |
 | 196 | `motion-foundations` | D12 | DECLINE | — | animation tokens; reduced-motion is in accessibility-engineer |
 | 197 | `motion-patterns` | D12 | DECLINE | — | animation recipes; outside scope |
 | 198 | `mybatis-patterns` | D10 | DECLINE | — | one Java mapper; persistence-engineer covers when to leave JPA for SQL |
@@ -1461,7 +1461,7 @@ requirement treats a placeholder as decided.
 | 209 | `nutrient-document-processing` | D15 | DECLINE | — | one vendor document API |
 | 210 | `nuxt4-patterns` | D01 | GAP | REQ-ECCS-018 | Vue/Nuxt outside the eleven stacks |
 | 211 | `openclaw-persona-forge` | D07 | DECLINE | — | persona generator for another agent product; body in Chinese |
-| 212 | `opensource-pipeline` | D15 | EXISTS | `plugins/foundry-dev/skills/secret-hygiene/SKILL.md` | sanitise before making a repository public; packaging in bootstrap-oss |
+| 212 | `opensource-pipeline` | D15 | EXISTS | `plugins/emberdoor-dev/skills/secret-hygiene/SKILL.md` | sanitise before making a repository public; packaging in bootstrap-oss |
 | 213 | `operator-approval-loop` | D15 | GAP | REQ-ECCS-023 | hashed drafts, epoch-keyed approvals, at-most-once delivery ledger |
 | 214 | `orch-add-feature` | D04 | GAP | REQ-ECCS-010 | change-type playbook: new feature |
 | 215 | `orch-build-mvp` | D04 | GAP | REQ-ECCS-010 | change-type playbook: MVP from a spec |
@@ -1470,7 +1470,7 @@ requirement treats a placeholder as decided.
 | 218 | `orch-pipeline` | D04 | GAP | REQ-ECCS-010 | shared size classifier and two human gates |
 | 219 | `orch-refine-code` | D04 | GAP | REQ-ECCS-010 | change-type playbook: behaviour-preserving refactor |
 | 220 | `osint-investigation` | D08 | PLANNED | M35 | reconnaissance belongs inside the red-team process under the engagement gate (M34) |
-| 221 | `parallel-execution-optimizer` | D04 | EXISTS | `plugins/foundry-core/skills/orchestrate/SKILL.md` | waves, isolated worktrees, gates between stages |
+| 221 | `parallel-execution-optimizer` | D04 | EXISTS | `plugins/emberdoor-core/skills/orchestrate/SKILL.md` | waves, isolated worktrees, gates between stages |
 | 222 | `perl-patterns` | D01 | DECLINE | — | Perl outside the mission's stacks; revisit via REQ-ECCS-018 on demand |
 | 223 | `perl-security` | D08 | DECLINE | — | Perl outside the mission's stacks |
 | 224 | `perl-testing` | D02 | DECLINE | — | Perl outside the mission's stacks |
@@ -1478,20 +1478,20 @@ requirement treats a placeholder as decided.
 | 226 | `plan-orchestrate` | D04 | GAP | REQ-ECCS-010 | plan steps mapped to the right playbook with scope carried |
 | 227 | `plankton-code-quality` | D03 | GAP | REQ-ECCS-011 | write-time format and lint results feed the verify runner |
 | 228 | `platform-factory` | D11 | DECLINE | — | one vendor CLI for OCI images; SBOM and provenance are in supply-chain-guardian |
-| 229 | `postgres-patterns` | D10 | EXISTS | `plugins/foundry-dev/agents/database-architect.md` | PostgreSQL schema, indexes, RLS, EXPLAIN-driven |
+| 229 | `postgres-patterns` | D10 | EXISTS | `plugins/emberdoor-dev/agents/database-architect.md` | PostgreSQL schema, indexes, RLS, EXPLAIN-driven |
 | 230 | `prediction-market-oracle-research` | D16 | DECLINE | — | prediction markets; outside mission |
 | 231 | `prediction-market-risk-review` | D16 | DECLINE | — | prediction markets; outside mission |
 | 232 | `prisma-patterns` | D10 | GAP | REQ-ECCS-018 | ORM traps for Node stack pack |
-| 233 | `product-capability` | D09 | EXISTS | `plugins/foundry-pmo/agents/requirements-analyst.md` | constraints, invariants and open questions before implementation; touches list in M31 |
-| 234 | `product-lens` | D13 | EXISTS | `plugins/foundry-growth/agents/positioning-strategist.md` | validate the why, real user versus imagined |
+| 233 | `product-capability` | D09 | EXISTS | `plugins/emberdoor-pmo/agents/requirements-analyst.md` | constraints, invariants and open questions before implementation; touches list in M31 |
+| 234 | `product-lens` | D13 | EXISTS | `plugins/emberdoor-growth/agents/positioning-strategist.md` | validate the why, real user versus imagined |
 | 235 | `production-audit` | D03 | GAP | REQ-ECCS-017 | local-evidence production readiness audit |
 | 236 | `production-scheduling` | D16 | DECLINE | — | manufacturing scheduling; sector outside mission |
-| 237 | `project-flow-ops` | D15 | EXISTS | `plugins/foundry-pmo/skills/sync-tracker/SKILL.md` | cross-tracker sync and normalisation |
-| 238 | `prompt-caching-strategy` | D05 | EXISTS | `plugins/foundry-economics/agents/ai-cost-controller.md` | cache break-even computed from pricing.json |
+| 237 | `project-flow-ops` | D15 | EXISTS | `plugins/emberdoor-pmo/skills/sync-tracker/SKILL.md` | cross-tracker sync and normalisation |
+| 238 | `prompt-caching-strategy` | D05 | EXISTS | `plugins/emberdoor-economics/agents/ai-cost-controller.md` | cache break-even computed from pricing.json |
 | 239 | `prompt-optimizer` | D05 | DECLINE | — | rewrites the user's prompt to route to ECC assets; advisory and low value; routing quality is REQ-ECCS-001 |
-| 240 | `python-patterns` | D01 | EXISTS | `plugins/foundry-dev/agents/python-engineer.md` | typing, packaging, async, error architecture |
-| 241 | `python-testing` | D02 | EXISTS | `plugins/foundry-dev/agents/python-engineer.md` | pytest test design |
-| 242 | `pytorch-patterns` | D10 | DECLINE | — | deep-learning training is outside foundry-data, whose ml-engineer is classical ML; published as a limit (REQ-ECCS-025) |
+| 240 | `python-patterns` | D01 | EXISTS | `plugins/emberdoor-dev/agents/python-engineer.md` | typing, packaging, async, error architecture |
+| 241 | `python-testing` | D02 | EXISTS | `plugins/emberdoor-dev/agents/python-engineer.md` | pytest test design |
+| 242 | `pytorch-patterns` | D10 | DECLINE | — | deep-learning training is outside emberdoor-data, whose ml-engineer is classical ML; published as a limit (REQ-ECCS-025) |
 | 243 | `quality-nonconformance` | D16 | DECLINE | — | regulated manufacturing CAPA; sector (roadmap §9 medical-device and aerospace rows) |
 | 244 | `quarkus-patterns` | D01 | PLANNED | M49 | Quarkus guidance under JVM beyond Spring |
 | 245 | `quarkus-security` | D08 | GAP | REQ-ECCS-018 | M49 gives Quarkus version-aware guidance, not framework security checks; stack-pack content, generic review in security-review |
@@ -1501,7 +1501,7 @@ requirement treats a placeholder as decided.
 | 249 | `rails-security` | D08 | GAP | REQ-ECCS-018 | framework security checks for a stack pack |
 | 250 | `ralphinho-rfc-pipeline` | D04 | GAP | REQ-ECCS-015 | RFC split into a DAG with merge queue needs the loop contract's stop rules |
 | 251 | `react-native-patterns` | D01 | GAP | REQ-ECCS-018 | M53 ships RN checks, not idioms |
-| 252 | `react-patterns` | D01 | PLANNED | M45 | React/Next agent in foundry-dev |
+| 252 | `react-patterns` | D01 | PLANNED | M45 | React/Next agent in emberdoor-dev |
 | 253 | `react-performance` | D12 | PLANNED | M45 | M45 widens frontend-performance-engineer and perf-budget beyond Angular |
 | 254 | `react-testing` | D02 | PLANNED | M45 | React agent; test boundary with e2e-engineer |
 | 255 | `recsys-pipeline-architect` | D10 | DECLINE | — | recommendation pipelines; too specialised |
@@ -1516,8 +1516,8 @@ requirement treats a placeholder as decided.
 | 264 | `rules-distill` | D06 | GAP | REQ-ECCS-014 | principles found in two or more assets proposed as rules after review (M09 rule: never automatic) |
 | 265 | `rust-patterns` | D01 | GAP | REQ-ECCS-018 | Rust outside the eleven stacks |
 | 266 | `rust-testing` | D02 | GAP | REQ-ECCS-018 | cargo test verify profile |
-| 267 | `safety-guard` | D03 | EXISTS | `plugins/foundry-core/hooks/guard-bash.mjs` | destructive command rules and protected paths, fail-closed; also analysed in REQ-ECCX |
-| 268 | `santa-method` | D04 | EXISTS | `plugins/foundry-research/agents/evidence-verifier.md` | independent refutation before output ships; audit-sweep verifies every finding |
+| 267 | `safety-guard` | D03 | EXISTS | `plugins/emberdoor-core/hooks/guard-bash.mjs` | destructive command rules and protected paths, fail-closed; also analysed in REQ-ECCX |
+| 268 | `santa-method` | D04 | EXISTS | `plugins/emberdoor-research/agents/evidence-verifier.md` | independent refutation before output ships; audit-sweep verifies every finding |
 | 269 | `scientific-db-openalex-database` | D17 | GAP | REQ-ECCS-020 | scholarly source adapter with reproducible search log |
 | 270 | `scientific-db-pubmed-database` | D17 | GAP | REQ-ECCS-020 | biomedical literature adapter |
 | 271 | `scientific-db-uspto-database` | D17 | GAP | REQ-ECCS-020 | patent and trademark record lookup |
@@ -1526,8 +1526,8 @@ requirement treats a placeholder as decided.
 | 274 | `scientific-thinking-scholar-evaluation` | D17 | GAP | REQ-ECCS-020 | whole-document scholarly evaluation; evidence-verifier takes one claim at a time |
 | 275 | `search-first` | D09 | GAP | REQ-ECCS-008 | search dependencies, registries and existing assets before writing code |
 | 276 | `security-bounty-hunter` | D08 | PLANNED | M35 | offensive hunting only under the engagement gate (M34) and the red-team process; also in REQ-ECCX |
-| 277 | `security-review` | D08 | EXISTS | `plugins/foundry-dev/skills/security-review/SKILL.md` | ASVS-mapped review with verification gate; name collides with Foundry and the built-in (REQ-ECCS-001) |
-| 278 | `security-scan` | D08 | EXISTS | `plugins/foundry-core/skills/audit-agent-surface/SKILL.md` | configuration as attack surface; the AgentShield scanner is analysed in REQ-ECCX |
+| 277 | `security-review` | D08 | EXISTS | `plugins/emberdoor-dev/skills/security-review/SKILL.md` | ASVS-mapped review with verification gate; name collides with Emberdoor and the built-in (REQ-ECCS-001) |
+| 278 | `security-scan` | D08 | EXISTS | `plugins/emberdoor-core/skills/audit-agent-surface/SKILL.md` | configuration as attack surface; the AgentShield scanner is analysed in REQ-ECCX |
 | 279 | `seo` | D12 | PLANNED | M25 | SEO lint on built HTML under marketing |
 | 280 | `short-video-distribution` | D13 | PLANNED | M26 | per-platform limits and confirmed publishing |
 | 281 | `skill-comply` | D07 | GAP | REQ-ECCS-005 | measure whether an asset changes behaviour under supportive, neutral and competing prompts |
@@ -1536,12 +1536,12 @@ requirement treats a placeholder as decided.
 | 284 | `skill-stocktake` | D07 | GAP | REQ-ECCS-006 | periodic quality audit of the installed catalogue |
 | 285 | `social-graph-ranker` | D13 | DECLINE | — | ranks people for warm intros; privacy exposure |
 | 286 | `social-publisher` | D13 | PLANNED | M26 | publishing through Tier 2 only, never without confirmation |
-| 287 | `springboot-patterns` | D01 | EXISTS | `plugins/foundry-dev/agents/spring-engineer.md` | Spring Boot 3 structure and transactions |
-| 288 | `springboot-security` | D08 | EXISTS | `plugins/foundry-dev/skills/security-review/SKILL.md` | ASVS review; identity in identity-engineer, headers in harden-headers |
-| 289 | `springboot-tdd` | D02 | EXISTS | `plugins/foundry-dev/skills/spring-endpoint/SKILL.md` | endpoint with Testcontainers integration test |
+| 287 | `springboot-patterns` | D01 | EXISTS | `plugins/emberdoor-dev/agents/spring-engineer.md` | Spring Boot 3 structure and transactions |
+| 288 | `springboot-security` | D08 | EXISTS | `plugins/emberdoor-dev/skills/security-review/SKILL.md` | ASVS review; identity in identity-engineer, headers in harden-headers |
+| 289 | `springboot-tdd` | D02 | EXISTS | `plugins/emberdoor-dev/skills/spring-endpoint/SKILL.md` | endpoint with Testcontainers integration test |
 | 290 | `springboot-verification` | D03 | GAP | REQ-ECCS-011 | Maven/Gradle verify profile feeding the runner |
-| 291 | `story-lifecycle` | D15 | DECLINE | — | a file-based tracker would be a fifth provider; Foundry works against the real tracker (tracker-operator, run-sprint) |
-| 292 | `strategic-compact` | D06 | EXISTS | `plugins/foundry-core/hooks/precompact-persist.mjs` | state persisted before compaction by the PreCompact hook |
+| 291 | `story-lifecycle` | D15 | DECLINE | — | a file-based tracker would be a fifth provider; Emberdoor works against the real tracker (tracker-operator, run-sprint) |
+| 292 | `strategic-compact` | D06 | EXISTS | `plugins/emberdoor-core/hooks/precompact-persist.mjs` | state persisted before compaction by the PreCompact hook |
 | 293 | `swift-actor-persistence` | D01 | GAP | REQ-ECCS-018 | M52 ships iOS checks, not Swift idioms |
 | 294 | `swift-concurrency-6-2` | D01 | GAP | REQ-ECCS-018 | version-specific Swift guidance with a dated fact |
 | 295 | `swift-protocol-di-testing` | D02 | GAP | REQ-ECCS-018 | Swift test profile |
@@ -1551,22 +1551,22 @@ requirement treats a placeholder as decided.
 | 299 | `taste` | D14 | DECLINE | — | music-video aesthetics; outside mission |
 | 300 | `tasteforge-video` | D14 | DECLINE | — | multimodal asset workflow; outside mission |
 | 301 | `tdd-workflow` | D02 | GAP | REQ-ECCS-010 | test-first is absorbed from superpowers (REQ-SP, research/parity-superpowers); here it is the implement phase of every playbook |
-| 302 | `team-agent-orchestration` | D04 | EXISTS | `plugins/foundry-core/agents/foundry-orchestrator.md` | work items with owners, isolation and merge gates |
-| 303 | `team-builder` | D04 | DECLINE | — | user picks personas for one prompt; Foundry routes by description and playbook |
+| 302 | `team-agent-orchestration` | D04 | EXISTS | `plugins/emberdoor-core/agents/emberdoor-orchestrator.md` | work items with owners, isolation and merge gates |
+| 303 | `team-builder` | D04 | DECLINE | — | user picks personas for one prompt; Emberdoor routes by description and playbook |
 | 304 | `terminal-opener` | D07 | DECLINE | — | opens terminal windows; harness convenience |
-| 305 | `terminal-ops` | D03 | EXISTS | `plugins/foundry-core/hooks/stop-verify.mjs` | proof of what was executed before claiming success |
-| 306 | `terraform-patterns` | D11 | EXISTS | `plugins/foundry-ops/agents/iac-engineer.md` | module boundaries, remote state, plan discipline |
+| 305 | `terminal-ops` | D03 | EXISTS | `plugins/emberdoor-core/hooks/stop-verify.mjs` | proof of what was executed before claiming success |
+| 306 | `terraform-patterns` | D11 | EXISTS | `plugins/emberdoor-ops/agents/iac-engineer.md` | module boundaries, remote state, plan discipline |
 | 307 | `test-collaboration` | D02 | GAP | REQ-ECCS-026 | test registry linking requirements, rules and defects to stable ids and evidence |
 | 308 | `tinystruct-patterns` | D01 | DECLINE | — | one small Java framework |
 | 309 | `token-budget-advisor` | D06 | DECLINE | — | asks the user to pick a response length; M88 measures overhead instead |
 | 310 | `token-card` | D06 | DECLINE | — | usage badge committed to the repository; vanity |
 | 311 | `typescript-patterns` | D01 | GAP | REQ-ECCS-018 | M46 checks tsconfig strict; idioms belong in the Node/TS stack pack |
 | 312 | `ui-canvas` | D12 | GAP | REQ-ECCS-029 | human edits a mockup in a local canvas; fold into visual review |
-| 313 | `ui-demo` | D14 | DECLINE | — | demo video recording; M86 is Foundry's own demo, not a user feature |
+| 313 | `ui-demo` | D14 | DECLINE | — | demo video recording; M86 is Emberdoor's own demo, not a user feature |
 | 314 | `ui-to-vue` | D12 | DECLINE | — | screenshot to Vue conversion through a third-party API key |
 | 315 | `uncloud` | D11 | DECLINE | — | one small cluster tool |
-| 316 | `unified-memory` | D06 | EXISTS | `plugins/foundry-core/skills/handoff/SKILL.md` | handoff between agents and sessions; cross-harness vault deferred with multi-harness |
-| 317 | `unified-notifications-ops` | D15 | EXISTS | `plugins/foundry-pmo/agents/slack-operator.md` | which events deserve a message; alert fatigue measured |
+| 316 | `unified-memory` | D06 | EXISTS | `plugins/emberdoor-core/skills/handoff/SKILL.md` | handoff between agents and sessions; cross-harness vault deferred with multi-harness |
+| 317 | `unified-notifications-ops` | D15 | EXISTS | `plugins/emberdoor-pmo/agents/slack-operator.md` | which events deserve a message; alert fatigue measured |
 | 318 | `verification-loop` | D03 | GAP | REQ-ECCS-011 | build, types, lint, tests, security and diff as one stack-aware runner |
 | 319 | `video-editing` | D14 | DECLINE | — | video editing pipeline; outside mission |
 | 320 | `videodb` | D14 | DECLINE | — | vendor video SDK; outside mission |

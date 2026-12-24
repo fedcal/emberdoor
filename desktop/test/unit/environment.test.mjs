@@ -20,12 +20,12 @@ const shellSays = (stdout) => async () => ({ code: 0, stdout, stderr: '', reason
 const base = { env: { SHELL: '/bin/zsh', PATH: '/usr/bin' }, platform: 'darwin', home: '/h' };
 
 test('the login shell supplies the PATH, whatever its start-up files print', async () => {
-  const run = shellSays('welcome!\n__foundry_path__\n/opt/node/bin:/usr/bin\n__foundry_path__\nbye\n');
+  const run = shellSays('welcome!\n__emberdoor_path__\n/opt/node/bin:/usr/bin\n__emberdoor_path__\nbye\n');
   assert.equal(await resolveSearchPath({ ...base, run }), '/opt/node/bin:/usr/bin');
 });
 
 test('a shell that answers nothing useful leaves the PATH of the app', async () => {
-  for (const out of ['', '__foundry_path__\n__foundry_path__', '__foundry_path__\na\nb\n__foundry_path__']) {
+  for (const out of ['', '__emberdoor_path__\n__emberdoor_path__', '__emberdoor_path__\na\nb\n__emberdoor_path__']) {
     assert.equal(await resolveSearchPath({ ...base, run: shellSays(out) }), '/usr/bin', JSON.stringify(out));
   }
 });

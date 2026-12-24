@@ -5,8 +5,8 @@
  * (no shell), so the same code runs on Linux, macOS and Windows.
  *
  * The steps are the ones the "How long it takes" section of the quickstart lists:
- *   1 foundry init   2 seed one fact (the library call behind memory_write)   3 foundry memory index
- *   4 foundry memory search database   6 foundry tokens   7 foundry doctor
+ *   1 emberdoor init   2 seed one fact (the library call behind memory_write)   3 emberdoor memory index
+ *   4 emberdoor memory search database   6 emberdoor tokens   7 emberdoor doctor
  * Not timed, for the reasons the quickstart gives: the /plugin commands and the agent turns.
  *
  * Usage: node scripts/quickstart-timing.mjs [--runs N]
@@ -22,17 +22,17 @@ import { performance } from 'node:perf_hooks';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-export const CLI = path.join(REPO, 'plugins', 'foundry-core', 'bin', 'foundry.mjs');
-const LIB = path.join(REPO, 'plugins', 'foundry-core', 'lib', 'foundry.mjs');
-const FLOORS = JSON.parse(fs.readFileSync(path.join(REPO, 'plugins', 'foundry-core', 'data', 'runtime-support.json'), 'utf8')).protections.map((p) => p.floor);
+export const CLI = path.join(REPO, 'plugins', 'emberdoor-core', 'bin', 'emberdoor.mjs');
+const LIB = path.join(REPO, 'plugins', 'emberdoor-core', 'lib', 'emberdoor.mjs');
+const FLOORS = JSON.parse(fs.readFileSync(path.join(REPO, 'plugins', 'emberdoor-core', 'data', 'runtime-support.json'), 'utf8')).protections.map((p) => p.floor);
 const byTriple = (a, b) => { const [x, y] = [a, b].map((v) => v.split('.').map(Number)); return x[0] - y[0] || x[1] - y[1] || x[2] - y[2]; };
 const SESSION_AI_AGENT = `claude-code_${[...FLOORS].sort(byTriple).pop().replace(/\./g, '-')}_harness`;
 
 // The memory_write call from the quickstart, as the library function the MCP tool wraps. Root and library
 // location arrive through the environment, so no path is ever interpolated into source code.
 const SEED = `
-  const { writeFact, buildIndex } = await import(process.env.FOUNDRY_LIB_URL);
-  const root = process.env.FOUNDRY_PROJECT_DIR;
+  const { writeFact, buildIndex } = await import(process.env.EMBERDOOR_LIB_URL);
+  const root = process.env.EMBERDOOR_PROJECT_DIR;
   writeFact(root, {
     type: 'decision', scope: 'project', confidence: 'high', source: 'adr-0004', expires: null,
     title: 'PostgreSQL 16 is the only supported database',
@@ -43,24 +43,24 @@ const SEED = `
 `;
 
 export const STEPS = [
-  { id: 1, name: 'foundry init', args: [CLI, 'init'] },
+  { id: 1, name: 'emberdoor init', args: [CLI, 'init'] },
   { id: 2, name: 'seed a fact (library call)', args: ['--input-type=module', '-e', SEED] },
-  { id: 3, name: 'foundry memory index', args: [CLI, 'memory', 'index'] },
-  { id: 4, name: 'foundry memory search database', args: [CLI, 'memory', 'search', 'database'] },
-  { id: 6, name: 'foundry tokens', args: [CLI, 'tokens'] },
-  { id: 7, name: 'foundry doctor', args: [CLI, 'doctor'] },
+  { id: 3, name: 'emberdoor memory index', args: [CLI, 'memory', 'index'] },
+  { id: 4, name: 'emberdoor memory search database', args: [CLI, 'memory', 'search', 'database'] },
+  { id: 6, name: 'emberdoor tokens', args: [CLI, 'tokens'] },
+  { id: 7, name: 'emberdoor doctor', args: [CLI, 'doctor'] },
 ];
 
 /** One pass over every step in a new temp directory. Returns [{ id, name, seconds, stdout }]. */
 export function runOnce({ steps = STEPS, execPath = process.execPath } = {}) {
   // realpath: macOS reports the temp directory as /var/... for /private/var/...; Windows can hand back an
   // 8.3 short name. The CLI canonicalises its root, so the directory we pin must be the canonical one.
-  const dir = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'foundry-quickstart-')));
+  const dir = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'emberdoor-quickstart-')));
   try {
-    // `foundry doctor` exits 2 when it cannot read the Claude Code version (M95 preflight). A person
+    // `emberdoor doctor` exits 2 when it cannot read the Claude Code version (M95 preflight). A person
     // following the quickstart runs it inside Claude Code, which sets AI_AGENT; a CI runner has no
     // Claude Code at all, so this states the version a session would: the highest floor in the data.
-    const env = { ...process.env, AI_AGENT: SESSION_AI_AGENT, FOUNDRY_PROJECT_DIR: dir, FOUNDRY_LIB_URL: pathToFileURL(LIB).href };
+    const env = { ...process.env, AI_AGENT: SESSION_AI_AGENT, EMBERDOOR_PROJECT_DIR: dir, EMBERDOOR_LIB_URL: pathToFileURL(LIB).href };
     return steps.map((step) => {
       const t0 = performance.now();
       const r = spawnSync(execPath, step.args, { cwd: dir, env, encoding: 'utf8' });

@@ -29,8 +29,8 @@ const developerTools = !app.isPackaged;
 
 /** Tests use their own data directory; a packaged app does not read this variable. */
 function chooseDataDirectory() {
-  const test = app.isPackaged ? undefined : process.env.FOUNDRY_DESKTOP_DATA;
-  const directory = checking ? mkdtempSync(path.join(os.tmpdir(), 'foundry-desktop-check-')) : test;
+  const test = app.isPackaged ? undefined : process.env.EMBERDOOR_DESKTOP_DATA;
+  const directory = checking ? mkdtempSync(path.join(os.tmpdir(), 'emberdoor-desktop-check-')) : test;
   if (directory) app.setPath('userData', directory);
 }
 

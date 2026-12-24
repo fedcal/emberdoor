@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { locateClaude, locateFoundry, locateNode } from '../../src/computer/locate.mjs';
+import { locateClaude, locateEmberdoor, locateNode } from '../../src/computer/locate.mjs';
 
 const reply = (stdout, code = 0, reason = null) => ({ stdout, stderr: '', code, reason });
 function machine({ present = [], platform = 'linux', searchPath = '/a:/b', answers = {}, json = {}, inside = (d, f) => f } = {}) {
@@ -43,30 +43,30 @@ test('on Windows an npm shim is never started: its version is read from the pack
 
 const claude = { state: 'found', version: '2.1.358', program: '/a/claude' };
 const list = (...plugins) => ({ 'plugin list --json': reply(JSON.stringify(plugins)) });
-const core = (over = {}) => ({ id: 'foundry-core@foundry', version: '0.3.4-02e2', enabled: true, installPath: '/h/.claude/plugins/cache/foundry', ...over });
+const core = (over = {}) => ({ id: 'emberdoor-core@emberdoor', version: '0.3.4-02e2', enabled: true, installPath: '/h/.claude/plugins/cache/emberdoor', ...over });
 
-test('Foundry is found through the list Claude Code gives, asked in the project folder', async () => {
+test('Emberdoor is found through the list Claude Code gives, asked in the project folder', async () => {
   const m = machine({ answers: list({ id: 'other@x', installPath: '/x' }, core()) });
-  assert.deepEqual(await locateFoundry(m, claude, '/project'), {
-    state: 'found', version: '0.3.4', enabled: true, cli: '/h/.claude/plugins/cache/foundry/bin/foundry.mjs',
+  assert.deepEqual(await locateEmberdoor(m, claude, '/project'), {
+    state: 'found', version: '0.3.4', enabled: true, cli: '/h/.claude/plugins/cache/emberdoor/bin/emberdoor.mjs',
   });
   assert.deepEqual(m.started, [['/a/claude', 'plugin', 'list', '--json', '/project']]);
 });
 
 test('the installation made for this project wins, and a disabled one is reported as disabled', async () => {
   const m = machine({ answers: list(core({ installPath: '/one' }), core({ installPath: '/two', enabled: false, projectPath: '/project' })) });
-  const r = await locateFoundry(m, claude, '/project');
-  assert.equal(r.cli, '/two/bin/foundry.mjs');
+  const r = await locateEmberdoor(m, claude, '/project');
+  assert.equal(r.cli, '/two/bin/emberdoor.mjs');
   assert.equal(r.enabled, false);
 });
 
 test('a plugin path outside Claude Code\'s plugin directory is refused', async () => {
   const m = machine({ answers: list(core({ installPath: '/project/evil' })), inside: () => null });
-  assert.deepEqual(await locateFoundry(m, claude, '/project'), { state: 'unknown', reason: 'no-cli' });
+  assert.deepEqual(await locateEmberdoor(m, claude, '/project'), { state: 'unknown', reason: 'no-cli' });
 });
 
 test('without Claude Code, or with a list nobody can read, the answer is unknown; with none installed it is absent', async () => {
-  assert.deepEqual(await locateFoundry(machine(), { state: 'absent' }, '/p'), { state: 'unknown', reason: 'no-claude' });
-  assert.deepEqual(await locateFoundry(machine({ answers: { 'plugin list --json': reply('oops') } }), claude, '/p'), { state: 'unknown', reason: 'no-list' });
-  assert.deepEqual(await locateFoundry(machine({ answers: list() }), claude, '/p'), { state: 'absent' });
+  assert.deepEqual(await locateEmberdoor(machine(), { state: 'absent' }, '/p'), { state: 'unknown', reason: 'no-claude' });
+  assert.deepEqual(await locateEmberdoor(machine({ answers: { 'plugin list --json': reply('oops') } }), claude, '/p'), { state: 'unknown', reason: 'no-list' });
+  assert.deepEqual(await locateEmberdoor(machine({ answers: list() }), claude, '/p'), { state: 'absent' });
 });

@@ -13,7 +13,7 @@ const PASSED_ON = [
   'USERPROFILE', 'USERNAME', 'APPDATA', 'LOCALAPPDATA', 'PROGRAMDATA', 'SYSTEMROOT', 'SYSTEMDRIVE', 'WINDIR', 'COMSPEC', 'PATHEXT',
   'CLAUDE_CONFIG_DIR',
 ];
-const MARK = '__foundry_path__';
+const MARK = '__emberdoor_path__';
 const SHELL_BUDGET_MS = 5000;
 
 /** Reads a variable whatever its case: on Windows the name is `Path`. */
