@@ -27,7 +27,7 @@ Per chi scrive, parla o fa un video su Emberdoor. Ogni testo di questa pagina si
 
 ## Scarica il kit
 
-[Scarica il kit](/emberdoor/press/brand-kit.zip), uno zip di circa 10 MB: loghi, icone dell’app, immagini per i social, pezzi per un video, il carattere e questa scheda.
+[Scarica il kit](/press/brand-kit.zip), uno zip di circa 10 MB: loghi, icone dell’app, immagini per i social, pezzi per un video, il carattere e questa scheda.
 
 | Cartella | Che cosa contiene |
 | --- | --- |
@@ -46,11 +46,11 @@ Ogni numero è letto dal repository quando la pagina viene generata.
 
 | Dato | Valore | Data | Fonte |
 | --- | --- | --- | --- |
-| Ultima versione del framework | 0.3.4, prima della 1.0 | 18 dicembre 2026 | [`CHANGELOG.md`](https://github.com/fedcal/emberdoor/blob/main/CHANGELOG.md) |
-| Licenza | Apache-2.0 | 18 dicembre 2026 | [`LICENSE`](https://github.com/fedcal/emberdoor/blob/main/LICENSE) |
+| Ultima versione del framework | 0.3.5, prima della 1.0 | 24 dicembre 2026 | [`CHANGELOG.md`](https://github.com/fedcal/emberdoor/blob/main/CHANGELOG.md) |
+| Licenza | Apache-2.0 | 24 dicembre 2026 | [`LICENSE`](https://github.com/fedcal/emberdoor/blob/main/LICENSE) |
 | Plugin | 14 | 24 dicembre 2026 | [`.claude-plugin/marketplace.json`](https://github.com/fedcal/emberdoor/blob/main/.claude-plugin/marketplace.json) |
 | Controlli su ciò che fa l’agente | 21 | 24 dicembre 2026 | [elenco dei controlli](/it/reference/gates/) |
-| Test automatici | 4424 superati, 0 falliti, su macOS | 24 dicembre 2026 | [`site/scripts/data/test-count.json`](https://github.com/fedcal/emberdoor/blob/main/site/scripts/data/test-count.json) |
+| Test automatici | 5218 superati, 0 falliti, su macOS | 24 dicembre 2026 | [`site/scripts/data/test-count.json`](https://github.com/fedcal/emberdoor/blob/main/site/scripts/data/test-count.json) |
 | Funziona con | solo Claude Code | 24 dicembre 2026 | [`README.md`](https://github.com/fedcal/emberdoor/blob/main/README.md) |
 | App desktop | Prima versione. Non c’è ancora un pacchetto da scaricare: è previsto prima per Linux, poi per Mac. Finora è stata provata solo su un Mac. | 24 dicembre 2026 | [`desktop/README.md`](https://github.com/fedcal/emberdoor/blob/main/desktop/README.md) |
 
@@ -65,7 +65,7 @@ I test mostrano che i controlli fanno quello per cui sono scritti, non che i pro
 - rifiuta la risposta che dichiara, in inglese, che i test passano, se in quel turno nessun test, build o lint è riuscito;
 - controlla il formato dei passaggi di consegne tra agenti.
 
-**Emberdoor Desktop, l’app**, apre un progetto, mostra che cosa è installato, tiene la configurazione sul computer e lancia i controlli del framework. I controlli chiedono un plugin più recente della 0.3.4, l’ultima uscita: funzioneranno dalla prossima versione.
+**Emberdoor Desktop, l’app**, apre un progetto, mostra che cosa è installato, tiene la configurazione sul computer e lancia i controlli del framework.
 
 Che cosa **non** fanno:
 
