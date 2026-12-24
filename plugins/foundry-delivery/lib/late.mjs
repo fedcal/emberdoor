@@ -22,7 +22,7 @@ const KINDS = {
 };
 const isObject = (v) => v !== null && typeof v === 'object';
 const isNamed = (late, ref, at) => late.some((l) => l.ref === ref && l.at === at);
-const releaseRef = (id) => `release/${id}`;
+export const releaseRef = (id) => `release/${id}`;
 
 /** Every fact below the root. The root itself, a release, is what the record is about and cannot be late. */
 function walk(value, ref, field, root) {

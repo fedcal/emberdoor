@@ -102,6 +102,13 @@ export async function platform({ tenant = example(), tasks = {}, releases = {} }
       git(work, ['commit', '-q', '-a', '-m', 'change']);
       git(work, ['push', '-q', remote, 'main']);
     },
+    /** From now on a rule of the remote refuses every push, or no longer does. */
+    refusePushes(on) {
+      const hook = path.join(remote, 'hooks', 'pre-receive');
+      if (!on) { fs.rmSync(hook, { force: true }); return; }
+      fs.mkdirSync(path.dirname(hook), { recursive: true });
+      fs.writeFileSync(hook, '#!/bin/sh\nexit 1\n', { mode: 0o755 });
+    },
     close: () => server.close(),
   };
 }

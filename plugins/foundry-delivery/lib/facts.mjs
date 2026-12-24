@@ -17,7 +17,8 @@
  * task = { id, project, items[], branches[], changes[], candidates[], tests[], deployments[], observations[] }
  *   items        { state, assignee: account|null }         state is one of ITEM_STATES, or `unmapped`
  *   changes      { heads: [{ commit, at }], bases: [{ tree, at }], merged: { commit, at }|null, closed: { at }|null }
- *                `bases`: the source tree the merge would give, each time it changed
+ *                `bases`: the source tree the merge would give, each time it changed, so also when another
+ *                change was merged first: only this shows that a test of one change ran on the other as well
  *   candidates   { commit, tree, digests }
  *   tests        { kind, status, ran, skipped, commit, tree?, environment?, digests? }
  *                `kind` is the project's own name; with an `environment` it ran against what is deployed

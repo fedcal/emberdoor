@@ -132,7 +132,20 @@ se per te conta, fallo vietare dalla piattaforma.
 | non è più sulla tua piattaforma com'era | 2 | nulla |
 
 Fino ad allora un rilascio non diventa `live`, un'attività non diventa `mergeable` e il controllo sul commit non è `success`. Uno stato raggiunto prima resta nel registro. Un'esecuzione completa non salta nessun test e ne esegue almeno uno. Deve essere lo stesso test nello stesso
-ambiente: per un rilascio sugli stessi digest, per un'attività sullo stesso commit o su uno successivo della sua modifica. Conta anche un test che il file della consegna non nomina. Perciò un'attività con gli ultimi test falliti termina con codice di uscita 1, anche mentre qualcuno ci sta ancora lavorando.
+ambiente: per un rilascio sugli stessi digest, per un'attività sullo stesso commit o su uno successivo della sua modifica. Conta anche un test che il file della consegna non nomina.
+
+**Il codice di uscita 1 per un'attività aperta vuol dire che un suo test è fallito.** Il comando ha funzionato: ha letto e registrato tutto. Succede anche mentre qualcuno sta ancora lavorando all'attività.
+Se non indichi un'attività o un rilascio, basta un'attività aperta con un test fallito per avere il codice di uscita 1.
+
+**Quando un'attività ha due modifiche,** un esito positivo su una vale per un risultato dell'altra solo dopo che l'altra è stata unita, e solo se è stato eseguito su codice che contiene quell'unione: su un'unione successiva, o su un
+albero dei sorgenti che la piattaforma ha dato dopo. Se chiudi una modifica senza unirla, basta un esito positivo successivo sull'altra. Il controllo dell'attività segue la modifica aperta per ultima.
+All'altra modifica `success` può solo essere tolto: per unirla dopo un risultato negativo, riaprila come modifica nuova.
+
+**Quando un rilascio è in produzione e un suo risultato non è buono,** le sue attività restano `in_release` e non diventano `delivered`. Un'attività che era già `delivered` resta così, e il suo controllo non è più `success`.
+Lo rimedia un'esecuzione completa successiva sugli stessi digest. Un rilascio più vecchio, che non è più l'ultimo andato in produzione, viene guardato solo se lo indichi, o finché una sua attività non è `delivered`.
+
+**Quando il registro non si può scrivere o usare,** nessun controllo diventa `success`. Chi era `success` lo perde se un risultato non è buono, e lo perde sempre se il registro è stato modificato, riscritto o è presente solo in parte.
+La successiva esecuzione con il registro intero lo restituisce. Se non indichi un'attività e il branch del registro non c'è più, `reconcile` non conosce le attività: indicale.
 
 Un caso è più severo. Prima della produzione, un'esecuzione fallita di un test nominato nel file della consegna rende il rilascio `rejected`, e ne serve uno nuovo. Dopo un'esecuzione che ha saltato un test, o che non si è potuta misurare, il rilascio va accettato e approvato di nuovo sul nuovo esito positivo.
 Un'esecuzione che qualcuno elimina prima che `reconcile` la veda non lascia traccia.

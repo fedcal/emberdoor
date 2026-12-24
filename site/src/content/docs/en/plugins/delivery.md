@@ -131,7 +131,20 @@ if that matters, let the platform forbid it.
 | is no longer on your platform as it was | 2 | nothing |
 
 Until then a release does not become `live`, a task does not become `mergeable`, and the check on the commit is not `success`. A state that was reached before stays in the record. A complete run skips no test and runs at least one. It has to be the same test in the same
-environment: for a release on the same digests, for a task on the same commit or a later one of its change. A test that the delivery file does not name counts too. So a task whose last tests are red ends with exit code 1, also while somebody is still working on it.
+environment: for a release on the same digests, for a task on the same commit or a later one of its change. A test that the delivery file does not name counts too.
+
+**Exit code 1 for an open task means that a test of it is red.** The command itself worked: it read and recorded everything. It is so also while somebody is still working on the task.
+With no task or release named, one open task with a red test is enough for exit code 1.
+
+**When a task has two changes,** a pass on one counts for a result of the other only after the other was merged, and only when it ran on code that holds that merge: on a later merge, or on a source tree
+that the platform gave after it. When you close a change without merging it, a later pass on the other change is enough. The check of the task follows the change that was opened last.
+On the other change `success` is only ever taken away, so to merge that one after a bad result, open it again as a new change.
+
+**When a release is live and one of its results is bad,** its tasks stay `in_release` and do not become `delivered`. A task that was `delivered` before stays so, and its check is not `success` any more.
+What makes up for it is a later complete run on the same digests. An older release that is no longer the last one to go live is looked at only when you name it, or while one of its tasks is not `delivered`.
+
+**When the record cannot be written or used,** no check becomes `success`. One that said `success` loses it when a result is bad, and always when the record was changed, was rewritten or is there only in part.
+The next run with the whole record gives it back. If you name no task and the branch of the record is gone, `reconcile` does not know the tasks: name them.
 
 One case is stricter. Before production, a failed run of a test that the delivery file names makes the release `rejected`, and you need a new one. After a run that skipped a test, or could not be measured, the release has to be accepted and approved again on the new pass.
 A run that somebody deletes before `reconcile` saw it leaves no trace.

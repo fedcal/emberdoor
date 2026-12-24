@@ -8,9 +8,11 @@
  * It may be started twice, late, out of order, or be killed: it always reads the present facts, and
  * its two writes (the record, then the check) are made only when they are not there yet.
  *
- * Every result it reads is recorded, also when the steps are refused (lib/results.mjs).
+ * Every result it reads is recorded, also when the steps are refused (lib/results.mjs). When the record
+ * cannot be written, no check gets better, and one that said `success` and is not proven now loses it.
  *
- * Exit: 0 written or nothing to write; 1 refused, or a test is red; 2 could not measure, also when a
+ * Exit: 0 written or nothing to write; 1 refused, or a test is red (the command itself worked, and one
+ * open task with a red test is enough when it looks at everything); 2 could not measure, also when a
  * result proves nothing, or was recorded and is not there any more. A subject whose facts could not be
  * read adds nothing to the record. Exit 0 is never the permission to go to production: it is also the
  * answer for a release that is `rejected`.
@@ -84,11 +86,14 @@ function twinOf(ledger, kind, id) {
 /** Settle the releases first, then the tasks they carry. */
 async function plan({ wanted, ledger, tenant, fileOf, readFacts, seams, actor }) {
   const stopped = ({ outcome, reason }, steps) => ({ outcome, reason, added: [], steps, unconfirmed: [], canReconcile: null });
-  const nothing = (r, steps) => ({ ...stopped(r, steps), results: [], problems: [], facts: null });
-  /** Facts that were read always go through `standing`, whatever the steps are worth: it records the results. */
+  const nothing = (r, steps) => ({ ...stopped(r, steps), results: [], problems: [], facts: null, trusted: false });
+  /**
+   * Facts that were read always go through `standing`, whatever the steps are worth: it records the results.
+   * `trusted` says that the steps are what the platforms give, also when a result stands against the end.
+   */
   const judge = (kind, id, facts, steps, { releases = [], doubt = null } = {}) => {
     const settled = doubt ? stopped(doubt, steps) : settle({ kind, id, tenant, fileOf, facts, steps, releases, seams, actor });
-    return { facts, ...standing({ kind, id, tenant, facts, kept: ledger.results[kind].get(id) ?? [], steps }, settled) };
+    return { facts, trusted: settled.outcome === 'ok', ...standing({ kind, id, tenant, facts, kept: ledger.results[kind].get(id) ?? [], steps, releases }, settled) };
   };
   const releases = new Map();
   const release = async (id) => {
@@ -107,9 +112,10 @@ async function plan({ wanted, ledger, tenant, fileOf, readFacts, seams, actor })
     const carriers = [];
     for (const [rid, s] of ledger.subjects.release) if (carries(s, id)) carriers.push(await release(rid));
     for (const r of releases.values()) if (!carriers.includes(r) && carries(r.steps, id)) carriers.push(r);
-    const doubtful = carriers.find((r) => r.outcome !== 'ok');
+    // Without its steps nobody knows where the task is. What its results say is for the one rule.
+    const doubtful = carriers.find((r) => !r.trusted);
     const doubt = doubtful ? { outcome: doubtful.outcome, reason: `release ${doubtful.id}: ${doubtful.reason}` } : null;
-    return { kind: 'task', id, ...judge('task', id, read.facts, steps, { doubt, releases: carriers.map((r) => ({ id: r.id, steps: r.steps })) }) };
+    return { kind: 'task', id, ...judge('task', id, read.facts, steps, { doubt, releases: carriers.map((r) => ({ id: r.id, steps: r.steps, problems: r.problems })) }) };
   };
   for (const id of wanted.release) await release(id);
   const tasks = [];
@@ -137,14 +143,14 @@ const PUSH_REASON = {
   moved: `another run kept moving ${RECORD_BRANCH}`,
 };
 
-/** The record as it is at one tip, or why nothing may be added to it. A file that was taken out shows only in the history. */
+/** The record as it is at one tip, and why nothing may be added to it. A file that was taken out shows only in the history. */
 function readRecord(record, tip, tenant, kernel) {
   const ledger = readLedger(record.files(tip), { tenant: tenant.tenant, kernel });
   const history = tip ? record.history(tip) : { complete: true, problems: [] };
   const problems = [...ledger.problems, ...history.problems];
-  if (problems.length) return { stop: { outcome: 'refused', reason: 'the record has problems: run foundry delivery verify-ledger', problems } };
-  if (!history.complete) return { stop: { outcome: 'could-not-measure', reason: 'this clone holds only a part of the history of the record: fetch the branch in full', problems } };
-  return { ledger };
+  if (problems.length) return { ledger, stop: { outcome: 'refused', reason: 'the record has problems: run foundry delivery verify-ledger', problems } };
+  if (!history.complete) return { ledger, stop: { outcome: 'could-not-measure', reason: 'this clone holds only a part of the history of the record: fetch the branch in full', problems } };
+  return { ledger, stop: null };
 }
 
 /** Compute and push; when another run was faster, read again and compute again. Never merge. */
@@ -153,7 +159,7 @@ async function writeRecord({ record, tenant, fileOf: tenantAt, kernel, options, 
   let pushes = 0;
   for (;;) {
     const { ledger, stop } = readRecord(record, tip, tenant, kernel);
-    if (stop) return { ...stop, results: [], tip, pushes };
+    if (stop) return { ...stop, results: [], tip, pushes, unusable: ledger };
     const results = await plan({ wanted: chosen(options, ledger), ledger, tenant, fileOf: tenantAt, readFacts, seams, actor });
     const files = results.flatMap((r) => [...r.added.map(fileOf), ...r.results.map(resultFileOf)]);
     const done = (outcome, reason, at = tip) => ({ outcome, reason, problems: [], results, tip: at, pushes });
@@ -171,6 +177,14 @@ async function writeRecord({ record, tenant, fileOf: tenantAt, kernel, options, 
 }
 const REWRITTEN = 'the branch of the record was rewritten or removed since this clone last read it: run foundry delivery verify-ledger';
 
+const EMPTY = { subjects: { task: new Map(), release: new Map() }, results: { task: new Map(), release: new Map() } };
+/** The record could not be fetched, or is not the one this clone knew: what `writeRecord` gives when it stops. Null when all is well. */
+function unusableTip({ status, reason, tip = null, rewritten }, read) {
+  if (status === 'ok' && !rewritten) return null;
+  const stop = status === 'ok' ? { outcome: 'refused', reason: REWRITTEN } : { outcome: 'could-not-measure', reason };
+  return { ...stop, problems: [], results: [], tip: null, pushes: 0, unusable: tip ? read(tip) : EMPTY };
+}
+
 /**
  * What the check on the last commit of a task says: its state, and what it waits for. It is never
  * `success` when this run could not say so again: another run may have written that before.
@@ -187,17 +201,46 @@ export function checkFor({ steps, outcome = 'ok', problems = [] }) {
   return { conclusion, summary: waits ? `${to}: waits for ${waits.needs}` : to };
 }
 
-/** Set the check on the last commit of a task, only when it does not say so already. */
-async function writeCheck(adapter, r) {
-  const change = r.facts && r.steps.length ? lastOf(r.facts.changes) : null;
-  const head = change && lastOf(change.heads);
-  if (!head) return { status: 'none' };
-  const wanted = checkFor(r);
-  const present = await adapter.readCheck(head.commit);
+/** Make the check on one commit say `wanted`. With `onlyLower` it does nothing but take a `success` away. */
+async function setCheck(adapter, commit, wanted, onlyLower) {
+  const present = await adapter.readCheck(commit);
   if (present.status !== 'ok') return { status: 'could-not-measure', reason: present.reason ?? 'the check on the commit was not found' };
+  if (onlyLower && (present.check?.conclusion !== 'success' || wanted.conclusion === 'success')) return { status: 'none' };
   if (present.check?.conclusion === wanted.conclusion && present.check?.summary === wanted.summary) return { status: 'unchanged' };
-  const written = await adapter.writeCheck(head.commit, wanted);
+  const written = await adapter.writeCheck(commit, wanted);
   return written.status === 'ok' ? { status: 'written' } : { status: 'could-not-measure', reason: written.reason ?? 'the check could not be written' };
+}
+
+const NOT_RECORDED = 'not proven now: the last run could not write the record';
+
+/**
+ * The checks on the commits of a task. The one on its last commit says what the record says, so it is
+ * written only when the record is. A `success` is taken away also without the record, and from the last
+ * commit of the other changes of the task too: each of them can be merged on its own.
+ */
+async function writeChecks(adapter, r, recorded) {
+  if (!r.facts || (recorded && !r.steps.length)) return { status: 'none' };
+  const last = lastOf(r.facts.changes);
+  const wanted = r.steps.length ? checkFor(r) : { conclusion: 'pending', summary: NOT_RECORDED };
+  const said = recorded ? wanted : { ...wanted, summary: NOT_RECORDED };
+  const good = r.outcome === 'ok' && !r.problems.length;
+  const head = last && lastOf(last.heads);
+  const others = good ? [] : r.facts.changes.filter((c) => c !== last).map((c) => lastOf(c.heads)).filter((h) => h && h.commit !== head?.commit);
+  const done = head ? [await setCheck(adapter, head.commit, said, !recorded)] : [];
+  for (const commit of new Set(others.map((h) => h.commit))) done.push(await setCheck(adapter, commit, said, true));
+  return ['could-not-measure', 'written', 'unchanged'].map((s) => done.find((d) => d.status === s)).find(Boolean) ?? { status: 'none' };
+}
+
+/** A record that nothing may be added to proves nothing either: no task that can still be merged keeps its `success`. */
+async function withoutRecord(adapter, readFacts, { outcome, reason }, ids) {
+  const found = [];
+  for (const id of ids) {
+    const { facts = null } = await readFacts('task', id);
+    const r = { kind: 'task', id, outcome, reason, facts, steps: [], added: [], results: [], problems: [], unconfirmed: [], canReconcile: null };
+    const check = await writeChecks(adapter, r, false);
+    if (check.status !== 'none') found.push([r, check]);
+  }
+  return found;
 }
 
 function shown(r, check, tenant) {
@@ -224,20 +267,21 @@ export async function reconcile(ctx, options = {}) {
   const { tenant } = from;
   const opened = openAdapter('facts', tenant, ctx);
   if (!opened.adapter) return end(opened.status, opened.reason, { tenant: tenant.tenant });
+  const readFacts = factReader(opened.adapter, tenant);
   const first = record.refresh(now);
-  if (first.status !== 'ok') return end('could-not-measure', first.reason, { tenant: tenant.tenant });
-  if (first.rewritten) return end('refused', REWRITTEN, { tenant: tenant.tenant });
-
   const run = opened.adapter.runRef?.(ctx.env) ?? null;
   const actor = { kind: 'engine', ...(run ? { run } : {}), tenantFileCommit: from.commit };
   const tenantAt = pastFiles({ record, head: from.commit, kernel: ctx.kernel });
-  const w = await writeRecord({ record, tenant, fileOf: tenantAt, kernel: ctx.kernel, options, readFacts: factReader(opened.adapter, tenant), seams: ctx.seams, actor, now }, first.tip);
+  const w = unusableTip(first, (tip) => readRecord(record, tip, tenant, ctx.kernel).ledger)
+    ?? await writeRecord({ record, tenant, fileOf: tenantAt, kernel: ctx.kernel, options, readFacts, seams: ctx.seams, actor, now }, first.tip);
+  const recorded = w.outcome === 'ok';
   const subjects = [];
   for (const r of w.results) {
-    // Without the record, no check: the check never says more than the record does.
-    const check = w.outcome === 'ok' && r.kind === 'task' ? await writeCheck(opened.adapter, r) : { status: 'none' };
-    subjects.push(shown(w.outcome === 'ok' ? r : { ...r, added: [], results: [] }, check, tenant));
+    const check = r.kind === 'task' ? await writeChecks(opened.adapter, r, recorded) : { status: 'none' };
+    // What was not written is not shown as the state of the record.
+    subjects.push(shown(recorded ? r : { ...r, steps: r.steps.slice(0, r.steps.length - r.added.length), added: [], results: [] }, check, tenant));
   }
+  if (w.unusable) for (const [r, check] of await withoutRecord(opened.adapter, readFacts, w, chosen(options, w.unusable).task)) subjects.push(shown(r, check, tenant));
   const push = w.pushes ? [{ operation: 'record.push', host: null, method: 'git push', path: `refs/heads/${RECORD_BRANCH}`, attempts: w.pushes, outcome: w.outcome }] : [];
   return end(worst([w.outcome, ...subjects.map((s) => s.outcome), ...problemOutcomes(subjects)]), w.reason, {
     tenant: tenant.tenant, record: { branch: RECORD_BRANCH, tip: w.tip }, problems: w.problems, subjects, calls: [...opened.client.log(), ...push],

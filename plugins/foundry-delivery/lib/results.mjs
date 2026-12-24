@@ -16,13 +16,15 @@
  *   gone       can no longer be read on the platform as it was recorded: nothing makes up for it
  *   failed     is red
  *   unproven   skipped a test, ran none, or could not be measured
- * and, for the last two, no later complete run of the same test in the same place made up for it. `gone`
- * and `unproven` are "could not measure", `failed` is a finding. It asks nothing else: a test that the
- * delivery file does not name counts too.
+ * and, for the last two, no later complete run of the same test in the same place made up for it, on
+ * something that holds what the result was about. `gone` and `unproven` are "could not measure", `failed`
+ * says that a test is red. It asks nothing else: a test that the delivery file does not name counts too.
+ * For a task the results of its release count as well, from the moment it is in one: it is not `delivered`.
  */
 import { createHash } from 'node:crypto';
 import { digestsKey, isAfter, passed, problemInTest, verdictOf } from './facts.mjs';
-import { isHeld } from './history.mjs';
+import { counting, isHeld } from './history.mjs';
+import { releaseRef } from './late.mjs';
 import { isFinal } from './states.mjs';
 
 /** The states that say that all went well. Nothing enters them against the rule. */
@@ -58,31 +60,53 @@ export function entriesOf(kind, facts, subject) {
   return [...new Map(all.map((e) => [entryId(e), e])).values()];
 }
 
-/** The commits that the changes of a task went through, in order: where one stands, and in which change. */
+/** The commits that the changes of a task went through, in order, and where the last one of each change stands. */
 function lineOf(facts) {
-  const line = facts.changes.flatMap((c, change) => {
-    const open = !c.merged && !c.closed;
-    return [...c.heads.map((h) => ({ ...h, change, open, head: true })), ...(c.merged ? [{ ...c.merged, change, open }] : [])];
-  }).sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0));
-  const built = new Map(facts.candidates.map((c) => [digestOf(c.digests), c.commit]));
-  const commitOf = (e) => e.commit ?? built.get(e.digests) ?? null;
-  const placeOf = (commit) => line.findLastIndex((m) => m.commit === commit);
-  return { line, commitOf, placeOf, lastHead: line.findLastIndex((m) => m.head) };
+  const line = facts.changes.flatMap((c, change) => [...c.heads.map((h) => ({ ...h, change })), ...(c.merged ? [{ ...c.merged, change, merge: true }] : [])])
+    .sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0));
+  const built = new Map(facts.candidates.map((c) => [digestOf(c.digests), c]));
+  const lastHead = (change) => line.findLastIndex((m) => m.change === change && !m.merge);
+  return {
+    line, tips: facts.changes.map((_, change) => lastHead(change)),
+    commitOf: (e) => e.commit ?? built.get(e.digests)?.commit ?? null,
+    treeOf: (e) => e.tree ?? built.get(e.digests)?.tree ?? null,
+    placeOf: (commit) => line.findLastIndex((m) => m.commit === commit),
+  };
 }
 
-/** Whether a pass is about all that the other result was about: the same build, or the same commit or a later one. */
+/** The source trees that a change had after another one was merged. Two in that very second: which came last is not known. */
+function treesAfter({ bases }, merged) {
+  const then = bases.filter((b) => b.at === merged.at);
+  return [...(then.length === 1 ? then : []), ...bases.filter((b) => b.at > merged.at)].map((b) => b.tree);
+}
+
+/**
+ * Whether what a pass ran on holds the commit `there`, as far as the facts show it. In one change, a later
+ * commit holds the ones before. Another change is held only once it was merged, by a later merge or by a
+ * source tree of after its merge: that one change began or was tested later says nothing. Nothing of a
+ * change that was closed without a merge goes on, so there any later commit will do.
+ */
+function holds(facts, { line, treeOf }, pass, here, there) {
+  if (there < 0) return false;
+  const [mine, theirs] = [line[here], line[there]];
+  if (mine.commit === theirs.commit) return true;
+  const { merged, closed } = facts.changes[theirs.change];
+  if (mine.change === theirs.change || (closed && !merged)) return here > there;
+  if (!merged || (!theirs.merge && theirs.at > merged.at)) return false;
+  return mine.merge ? mine.at > merged.at : treesAfter(facts.changes[mine.change], merged).includes(treeOf(pass));
+}
+
+/** Whether a pass is about all that the other result was about: the same build, or a commit that holds the other one. */
 function coverage(kind, facts) {
   if (kind === 'release') { const own = digestOf(facts.digests); return (pass) => pass.digests !== null && pass.digests === own; }
-  const { line, commitOf, placeOf, lastHead } = lineOf(facts);
+  const known = lineOf(facts);
   return (pass, other) => {
-    const [mine, theirs] = [commitOf(pass), commitOf(other)];
+    const [mine, theirs] = [known.commitOf(pass), known.commitOf(other)];
     if (mine && mine === theirs) return true;
-    const [here, there] = [placeOf(mine), placeOf(theirs)];
+    const [here, there] = [known.placeOf(mine), known.placeOf(theirs)];
     if (here < 0) return false;
-    // Nobody knows where that commit stands: only the last one is surely not before it.
-    if (there < 0) return here >= lastHead;
-    // Another change that is still open is not contained in this one.
-    return here > there && (line[here].change === line[there].change || !line[there].open);
+    // Nobody knows where that commit stands, so the pass has to hold the last one of every change.
+    return there < 0 ? known.tips.every((tip) => holds(facts, known, pass, here, tip)) : holds(facts, known, pass, here, there);
   };
 }
 
@@ -97,39 +121,49 @@ export function problemsIn(kind, facts, kept, steps = []) {
   const covers = coverage(kind, facts);
   const madeUp = (e) => present.some((p) => passed(p) && p.test === e.test && p.environment === e.environment && isAfter(p, e) && covers(p, e));
   const open = present.filter((e) => !passed(e) && !madeUp(e));
-  const named = (code, list) => list.map(({ test, environment, ref, at }) => ({ code, test, environment, ref, at }))
+  const named = (code, list) => list.map(({ test, environment, ref, at }) => ({ code, release: null, test, environment, ref, at }))
     .sort((a, b) => (`${a.at} ${a.ref} ${a.test}` < `${b.at} ${b.ref} ${b.test}` ? -1 : 1));
   return [...named('failed', open.filter((e) => e.status === 'fail')), ...named('gone', gone), ...named('unproven', open.filter((e) => e.status !== 'fail'))];
 }
 
+/** What stands against the release that a task is in, or was delivered by, stands against the end of the task too. */
+function ofItsRelease(kind, steps, releases) {
+  const last = kind === 'task' ? counting(steps).at(-1) : null;
+  if (!last || !['in_release', 'delivered'].includes(last.to)) return [];
+  const carrier = releases.find((r) => releaseRef(r.id) === last.cause.ref);
+  return (carrier?.problems ?? []).map((p) => ({ ...p, release: carrier.id }));
+}
+
 /** Which of the new steps may be written. What a task went through before the last one is history, and stays. */
-function allowedOf(kind, added, problems) {
-  if (!problems.length) return added;
+function allowedOf(kind, added, own, itsRelease) {
   // Without what is gone nothing can be judged, but a subject may always end without success.
-  if (problems.some((p) => p.code === 'gone')) return endedOtherwise(kind, added.at(-1)?.to) ? added : [];
-  return added.slice(0, added.findLastIndex((s) => !isSuccess(kind, s.to)) + 1);
+  if (own.some((p) => p.code === 'gone')) return endedOtherwise(kind, added.at(-1)?.to) ? added : [];
+  if (own.length) return added.slice(0, added.findLastIndex((s) => !isSuccess(kind, s.to)) + 1);
+  // That a release carries the task is so whatever its results say. Only the end needs them.
+  return itsRelease.length ? added.filter((s) => s.to !== 'delivered') : added;
 }
 
 /**
- * `input` = { kind, id, tenant, facts, kept, steps }: `kept` are the entries of the record, `steps` its
- * steps. Gives back `settled` with
+ * `input` = { kind, id, tenant, facts, kept, steps, releases }: `kept` are the entries of the record, `steps`
+ * its steps, `releases` the ones that carry a task, each with its own `problems`. Gives back `settled` with
  *   results    the entries to add: they are written whatever the outcome is
- *   problems   what the rule found
+ *   problems   what the rule found; `release` names the release for one that is not of the subject itself
  *   added, steps, outcome, reason    changed where the rule forbids what the steps alone would allow
  */
-export function standing({ kind, id, tenant, facts, kept, steps }, settled) {
+export function standing({ kind, id, tenant, facts, kept, steps, releases = [] }, settled) {
   const known = new Set(kept.map(entryId));
   const results = entriesOf(kind, facts, { tenant: tenant.tenant, kind, id }).filter((e) => !known.has(entryId(e)));
   const found = problemsIn(kind, facts, [...kept, ...results], steps);
-  const added = allowedOf(kind, settled.added, found);
+  const itsRelease = ofItsRelease(kind, settled.steps, releases);
+  const added = allowedOf(kind, settled.added, found, itsRelease);
   const after = [...steps, ...added];
-  const problems = endedOtherwise(kind, after.at(-1)?.to) ? found.filter((p) => p.code === 'gone') : found;
-  const out = { ...settled, added, steps: after, results, problems };
+  const own = endedOtherwise(kind, after.at(-1)?.to) ? found.filter((p) => p.code === 'gone') : found;
+  const out = { ...settled, added, steps: after, results, problems: [...own, ...itsRelease] };
   // A record that the facts contradict stays refused, unless what arrived late explains it.
   if (settled.outcome !== 'ok' && !settled.canReconcile) return out;
-  const gone = problems.find((p) => p.code === 'gone');
+  const gone = own.find((p) => p.code === 'gone');
   if (gone) return { ...out, outcome: 'could-not-measure', reason: `${gone.ref} is in the record, and the platform does not give it any more as it was` };
-  const unproven = problems.length > 0 && !problems.some((p) => p.code === 'failed');
+  const unproven = own.length > 0 && !own.some((p) => p.code === 'failed');
   return settled.outcome === 'refused' && unproven ? { ...out, outcome: 'could-not-measure' } : out;
 }
 

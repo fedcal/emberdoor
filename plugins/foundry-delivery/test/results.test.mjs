@@ -51,6 +51,71 @@ describe('what is recorded', () => {
     const r = await reconcile(p.ctx(root), { task: 'ORD-142' });
     assert.deepEqual([r.exitCode, r.subjects.find((s) => s.kind === 'task').newResults], [2, 5], JSON.stringify(r));
   });
+
+  test('and then the task gets no step, when it is the steps of the release that are not given again', async () => {
+    const root = await open({ tasks: { 'ORD-142': taskFacts() }, releases: { 'r-7': releaseFacts() } });
+    await reconcile(p.ctx(root), release);
+    p.state.releases['r-7'] = releaseFacts((f) => { f.decisions = []; });
+    const r = await reconcile(p.ctx(root), { task: 'ORD-142' });
+    const task = r.subjects.find((s) => s.kind === 'task');
+    assert.deepEqual([r.exitCode, task.outcome, task.added, task.newResults], [2, 'could-not-measure', [], 5], JSON.stringify(r));
+    assert.match(task.reason, /^release r-7: /);
+  });
+});
+
+describe('a record that cannot be used', () => {
+  const task = { task: 'ORD-142' };
+  const good = () => SUBJECTS.task.early();
+  const said = () => p.state.checks[sha('two')];
+  /** A commit on the branch of the record by somebody else. */
+  const spoil = (args) => {
+    const dir = path.join(tempDir(), 'mallory');
+    git(path.dirname(dir), ['clone', '-q', '-b', RECORD_BRANCH, p.remote, dir]);
+    fs.writeFileSync(path.join(dir, 'notes.txt'), 'hello');
+    git(dir, ['add', '-A']);
+    git(dir, ['commit', '-q', ...args, '-m', 'x']);
+    git(dir, ['push', '-q', '--force', 'origin', RECORD_BRANCH]);
+  };
+  const ways = { 'has a file that is no step': () => spoil([]), 'was rewritten': () => spoil(['--amend']) };
+
+  for (const [name, spoiled] of Object.entries(ways)) {
+    for (const asked of [task, {}]) {
+      test(`because it ${name}: the check loses its success, when ${asked.task ? 'the task' : 'everything'} is asked for`, async () => {
+        const root = await open({ tasks: { 'ORD-142': good() } });
+        assert.equal((await reconcile(p.ctx(root), task)).exitCode, 0);
+        assert.equal(said().conclusion, 'success');
+        spoiled();
+        const r = await reconcile(p.ctx(root), asked);
+        assert.deepEqual([r.exitCode, said().conclusion, r.subjects.map((s) => [s.state, s.check])], [1, 'pending', [[null, 'written']]], JSON.stringify(r));
+        assert.match(renderReconcile(r), /task ORD-142: no state to show {2}\[refused\]/);
+        const again = await reconcile(p.ctx(root), asked);
+        assert.deepEqual([again.exitCode, again.subjects], [1, []], 'and it is not written twice');
+      });
+    }
+  }
+
+  test('a clone with a part of the history takes a success away, and a whole one gives it back', async () => {
+    const root = await open({ tasks: { 'ORD-142': good() } });
+    await reconcile(p.ctx(root), task);
+    p.state.tasks['ORD-142'] = SUBJECTS.task.early((f) => { f.tests.push(resultOf('task', 75)); });
+    await reconcile(p.ctx(root), task);
+    const part = path.join(tempDir(), 'part');
+    git(path.dirname(part), ['clone', '-q', '--depth', '1', '--no-single-branch', `file://${p.remote}`, part]);
+    assert.equal((await reconcile(p.ctx(part), task)).exitCode, 2);
+    assert.equal(said().conclusion, 'pending');
+    assert.equal((await reconcile(p.ctx(root), task)).exitCode, 0);
+    assert.equal(said().conclusion, 'success');
+  });
+
+  test('a push that is refused shows the state of the record, not the one that was not written', async () => {
+    const root = await open({ tasks: { 'ORD-142': good() } });
+    await reconcile(p.ctx(root), task);
+    p.state.tasks['ORD-142'] = SUBJECTS.task.early((f) => { f.tests.push(resultOf('task', 75, { status: 'fail' })); });
+    p.refusePushes(true);
+    const r = await reconcile(p.ctx(root), task);
+    assert.deepEqual([r.exitCode, r.subjects[0].state, r.subjects[0].added, said().conclusion], [1, 'mergeable', [], 'failure'], JSON.stringify(r));
+    assert.doesNotMatch(said().summary, /in_development/);
+  });
 });
 
 describe('beside the table', () => {
@@ -114,13 +179,18 @@ describe('which later run makes up for a result', () => {
     assert.deepEqual(task([two], [redOn(30, 'one'), greenOn(50, 'unknown')]), ['failed run/30']);
   });
 
-  test('of a task with two changes: the first one, once merged or closed, and not while both are open', () => {
+  // Every combination is in results-stories. Here is what does not fit in that table.
+  test('of a task with two changes: a merge is held only by what came after it, for sure', () => {
     const merged = change(20, 'one', { merged: { commit: sha('merge'), at: at(45) } });
-    const second = change(60, 'three');
-    assert.deepEqual(task([merged, second], [redOn(30, 'one'), greenOn(70, 'three')]), []);
-    assert.deepEqual(task([change(20, 'one', { closed: { at: at(45) } }), second], [redOn(30, 'one'), greenOn(70, 'three')]), []);
-    assert.deepEqual(task([change(20, 'one'), second], [redOn(30, 'one'), greenOn(70, 'three')]), ['failed run/30']);
-    assert.deepEqual(task([merged, second], [redOn(65, 'three'), greenOn(70, 'merge')]), ['failed run/65'], 'the merge of the first change does not hold the second');
+    const trees = (...minutes) => change(60, 'three', { bases: minutes.map((n, i) => ({ tree: sha(`tree-${i}`), at: at(n) })) });
+    const greenOnTree = (i) => greenOn(70, 'three', { tree: sha(`tree-${i}`) });
+    assert.deepEqual(task([merged, trees(60)], [redOn(30, 'one'), greenOn(70, 'three')]), ['failed run/30'], 'begun later, and no word on what it was tested on');
+    assert.deepEqual(task([merged, trees(44, 45)], [redOn(30, 'one'), greenOnTree(1)]), [], 'the merge itself gave this tree');
+    assert.deepEqual(task([merged, trees(45, 45)], [redOn(30, 'one'), greenOnTree(1)]), ['failed run/30'], 'one of the two is of before the merge');
+    assert.deepEqual(task([merged, trees(60)], [redOn(65, 'three'), greenOn(70, 'merge')]), ['failed run/65'], 'the merge of the first change does not hold the second');
+    assert.deepEqual(task([merged, change(30, 'three', { merged: { commit: sha('other'), at: at(45) } })], [redOn(30, 'one'), greenOn(70, 'other')]), ['failed run/30'], 'two merges in the same second');
+    const pushedLater = change(20, 'one', { ...merged, heads: [...merged.heads, { commit: sha('late'), at: at(50) }] });
+    assert.deepEqual(task([pushedLater, trees(60)], [redOn(55, 'late'), greenOnTree(0)]), ['failed run/55'], 'what was pushed after the merge is not in it');
   });
 
   test('of a release: on exactly its digests, in the same environment', () => {
@@ -246,6 +316,20 @@ describe('the text', () => {
     assert.match(text, /problem: run\/1126 \(lint\) failed/);
     p.state.releases['r-7'] = releaseFacts();
     assert.match(renderReconcile(await reconcile(p.ctx(root), release)), /problem: run\/1125 \(functional in acceptance\) is in the record, and the platform does not give it/);
+  });
+
+  test('says of an open task with a red test that the test is red, and that the command worked', async () => {
+    const root = await open({ tasks: { 'ORD-142': SUBJECTS.task.early((f) => { f.tests.push(resultOf('task', 75, { status: 'fail' })); }) } });
+    const r = await reconcile(p.ctx(root), { task: 'ORD-142' });
+    assert.equal(r.exitCode, 1);
+    assert.match(renderReconcile(r), /A test is red, and no later complete run made up for it\. The command itself worked: .* \(exit 1\)$/);
+  });
+
+  test('names the release whose result holds a task', async () => {
+    const root = await open({ tasks: { 'ORD-142': taskFacts() }, releases: { 'r-7': releaseFacts() } });
+    await reconcile(p.ctx(root), release);
+    p.state.releases['r-7'] = releaseFacts((f) => { f.tests.push(resultOf('release', 200, { kind: 'verify', environment: 'production', status: 'fail' })); });
+    assert.match(renderReconcile(await reconcile(p.ctx(root), { task: 'ORD-142' })), /task ORD-142: in_release[^]*problem: release r-7, run\/1200 \(verify in production\) failed/);
   });
 
   test('opens with a rejection and what caused it, by reconcile and by status, which only read: exit 0', async () => {
