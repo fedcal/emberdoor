@@ -49,7 +49,6 @@ import {
   parse, optionValues, quotedSubstitutions, GIT_EXCLUDE,
 } from './shell-tokens.mjs';
 import { foldName } from './fold-name.mjs';
-import { plainReading } from './shell-plain-reading.mjs';
 import { withoutFindExclusions } from './find-removals.mjs';
 import { findReads, isJsonTool, onlyAsksAbout, onlyPrints, onlyUnstages } from './read-only-commands.mjs';
 
@@ -505,9 +504,7 @@ export function writesSwitchboard(cmd, cwd = '', { scope = 'all', governing = []
     const personal = personalContext();
     // Either reading of the quotes that finds a write is a write.
     const outer = { governing: scope === 'personal' ? [] : governing.filter((d) => typeof d === 'string' && d) };
-    // So is one that shows only without what the shell does not hand to a program.
-    return [...new Set([text, plainReading(text)])]
-      .some((t) => quoteReadings(t).some((reading) => readingWritesSwitchboard(t, cwd, reading, personal, outer)));
+    return quoteReadings(text).some((reading) => readingWritesSwitchboard(text, cwd, reading, personal, outer));
   } finally {
     ACTIVE = EVERYTHING;
   }

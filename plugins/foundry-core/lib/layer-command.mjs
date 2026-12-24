@@ -28,7 +28,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { LOCAL_FILE, STATE_DIR, SWITCHBOARD_FILE_NAMES, comparable, hardLinkedSwitchboard, landing, personalLayerHit } from './config-layers.mjs';
-import { foldName, plainLetters } from './fold-name.mjs';
+import { foldName } from './fold-name.mjs';
 import { plainReading } from './shell-plain-reading.mjs';
 import { archivePlaces, bulkOf, copyPlaces, patchPlaces } from './bulk-contents.mjs';
 import { BODY_MARK, splitHeredocs, withoutMessages, withoutStoredText } from './heredoc-data.mjs';
@@ -607,14 +607,7 @@ function judgeText(command, dirs, ctx, { pwsh, depth, vars = null }) {
  *   `.foundry/` are left alone, for a project that never ran `foundry init`.
  * @returns {boolean | 'unchecked'} true when it may write a layer file
  */
-export function writesLayer(cmd, cwd = '', options = {}) {
-  const text = String(cmd);
-  // A name spelled with look-alike letters opens the plain one on some volumes: both are judged.
-  const plain = plainLetters(text);
-  return writesLayerAs(text, cwd, options) || (plain !== text && writesLayerAs(plain, cwd, options));
-}
-
-function writesLayerAs(cmd, cwd, { scope = 'all', governing = [], pwsh = false }) {
+export function writesLayer(cmd, cwd = '', { scope = 'all', governing = [], pwsh = false } = {}) {
   const text = pwsh ? String(cmd) : withoutArithmetic(withoutMessages(withoutStoredText(String(cmd))));
   if (writesSwitchboard(text, cwd, { scope, governing })) return true;
   const ctx = layerContext({ cwd, scope, governing: governing.filter((d) => typeof d === 'string' && d) });

@@ -231,14 +231,16 @@ test('the fourth-round rules stay inside the budget on a command near the length
   const named = `cat ${corpus.TEAM}; `;
   const long = (unit, end = '') => named + unit.repeat(Math.floor((99_000 - named.length - end.length) / unit.length)) + end;
   const commands = [
-    long('cp a "d-$v"; '), long('v=', '; cp a "d-$v"'), long('for v in x ', '; cp a "d-$v"'), long('printf -v v x ', '; cp a "d-$v"'),
+    long('{ ls } 0<a; ', '# x'), long('cp a "d-$v"; '), long('v=', '; cp a "d-$v"'), long('for v in x ', '; cp a "d-$v"'), long('printf -v v x ', '; cp a "d-$v"'),
     long('cd x; echo "$(cat y)"; '), long('cd x; ', ' echo "$(cat y)"'), long('echo "$((1+ $(a) '), long('echo "$(((1)*2)) `a` '),
     `cat > a.txt <<'EOF'\n${`cp a ${corpus.TEAM}\n`.repeat(3000)}EOF\nnode run.mjs`,
   ];
   for (const command of commands) {
-    const from = performance.now();
+    // Processor time, not the clock: other work on the machine is not the gate's.
+    const from = process.cpuUsage();
     writesLayer(command, '/p');
-    assert.ok(performance.now() - from < BUDGET_MS, `${command.slice(0, 70)}…: ${Math.round(performance.now() - from)} ms`);
+    const { user, system } = process.cpuUsage(from);
+    assert.ok((user + system) / 1000 < BUDGET_MS, `${command.slice(0, 70)}…: ${Math.round((user + system) / 1000)} ms`);
   }
 });
 

@@ -46,6 +46,14 @@ test(`${refused.length} commands the released gate refused: each one let through
   assert.deepEqual(named.filter((c) => !now.includes(c)), [], 'named, and refused again: take it off the list');
 });
 
+test('what is refused stays refused with a comment after it, or with a mark in a name that a volume leaves out', () => {
+  const root = projectAt(path.join(base, 'again'));
+  const named = new Set(Object.values(letThrough).flat());
+  const passes = (c) => writesLayer(commandRulesText(c), root, { governing: [root] }) === false;
+  const variants = refused.filter((c) => !named.has(c)).flatMap((c) => [`${c} # x`, c.replaceAll('.foundry', '.foun\u200ddry')]);
+  assert.deepEqual(variants.filter(passes), []);
+});
+
 test('every reason is written down, and the recording is of the commands listed today', () => {
   assert.deepEqual(Object.keys(letThrough).sort(), Object.keys(REASONS).sort());
   const listed = new Set(commands());
