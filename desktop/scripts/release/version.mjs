@@ -8,7 +8,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { APP as IDENTITY } from '../../src/core/identity.mjs';
+import { APP as IDENTITY, PRODUCT } from '../../src/core/identity.mjs';
 import { hidesSomething } from '../../src/core/plain.mjs';
 import { compareVersions, isVersion } from '../../src/core/update/version.mjs';
 
@@ -22,7 +22,7 @@ export const notesFile = (version, language, app = APP) => path.join(app, 'relea
 export function readNotes(version, app = APP) {
   return Object.fromEntries(['en', 'it'].map((language) => {
     let text = '';
-    try { text = readFileSync(notesFile(version, language, app), 'utf8').trim().replaceAll('{name}', IDENTITY.name).replaceAll('{id}', IDENTITY.id); } catch { /* reported below */ }
+    try { text = readFileSync(notesFile(version, language, app), 'utf8').trim().replaceAll('{name}', IDENTITY.name).replaceAll('{id}', IDENTITY.id).replaceAll('{command}', PRODUCT.command); } catch { /* reported below */ }
     if (!text) throw new Broken(`release-notes/${version}.${language}.md is missing or empty`);
     if (text.split(/\r?\n/).some(hidesSomething)) throw new Broken(`release-notes/${version}.${language}.md holds characters that are not seen`);
     return [language, text];
