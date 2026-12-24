@@ -8,9 +8,15 @@ import { inKernel, untilRenamed } from '../repository.mjs';
 const ROOT = new URL('../../../', import.meta.url);
 const read = (file) => readFileSync(new URL(file, ROOT), 'utf8');
 
-test('the About page leads to the source, the author and the documentation, and nowhere else', () => {
-  const all = LANGUAGES.flatMap((language) => PAGE_IDS.map((id) => addressOf(id, { language })));
-  assert.deepEqual([...new Set(all)].sort(), ['https://emberdoor.federicocalo.dev/en/', 'https://emberdoor.federicocalo.dev/it/', 'https://federicocalo.dev/', 'https://github.com/fedcal/emberdoor']);
+test('the About page leads to the source, the author, the documentation and where a problem is reported, and nowhere else', () => {
+  const opened = (language) => Object.fromEntries(PAGE_IDS.map((id) => [id, addressOf(id, { language })]));
+  assert.deepEqual(LANGUAGES, ['en', 'it']);
+  for (const language of LANGUAGES) {
+    assert.deepEqual(opened(language), {
+      author: `https://federicocalo.dev/${language}/`, source: 'https://github.com/fedcal/emberdoor',
+      documentation: `https://emberdoor.federicocalo.dev/${language}/`, problem: 'https://github.com/fedcal/emberdoor/issues/new/choose',
+    });
+  }
   const screen = read('desktop/src/parts/about/screen.jsx');
   assert.doesNotMatch(screen, /https?:/, 'a screen has no address');
 });

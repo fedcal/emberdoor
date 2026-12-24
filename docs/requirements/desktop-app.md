@@ -26,7 +26,8 @@ The maintainer, 2026-12-24, relayed by the coordinator:
 |---|---|
 | The weights in ADR-0010: no terminal first, then upkeep and openness to other platforms | architect |
 | Electron as the shell, until the trial or the statement that ADR-0010 asks for | coordinator |
-| Until the delivery cycle defines its file, the configuration is kept by the app, outside the project | architect |
+| The configuration is the project's own delivery file, which the app writes after showing the difference. Before, it was kept by the app, outside the project | architect; the maintainer has not confirmed it yet |
+| A project has at most 20 environments, the limit of the delivery file. This document said 50 | architect; the maintainer has not confirmed it yet |
 | The recorded person is the account of the computer, and the app says that it cannot verify it | architect |
 | "Connected" is shown only after a check; a value entered by a person is not a check | architect |
 | The colour comes from the documentation site's accent, `#a8481c`, with Foundry's palette tool | architect |
@@ -73,8 +74,9 @@ Priority: must · Slice: DA-1 · State: built
 
 As a project lead, I want to enter the tenant, tools, environments and approvers and learn what is wrong at once.
 
-- **Given** two environments with the same address, or an environment that needs an approval and has no approver, **when** the person saves, **then** nothing is saved, and each problem links to its field.
-- **Given** a valid form, **when** it is saved and the project is opened again, **then** the same values are shown, and nothing was written in the project.
+- **Given** two environments with the same id, or a required field left empty, **when** the person asks to save, **then** nothing is written, and each problem links to its field.
+- **Given** a valid form, **when** the person asks to save, **then** the app shows the difference first, and writes the project's delivery file only after a yes in a dialog of the system.
+- **Given** a form that was written, **when** the project is opened again, **then** the same values are shown.
 - **Given** changes not saved, **when** the person opens another folder, **then** the app asks before losing them. Closing the window does not ask yet.
 
 ### REQ-DESK-005 · The app holds names of credentials, never values
@@ -188,13 +190,15 @@ As a user, I want the app I install to refuse to be driven by others.
 - **Given** a built package, **when** it is checked, **then** its fuses are set, only the app is inside, it starts, and it refuses every switch but its own check.
 - **Given** a built package, **when** it is checked, **then** its size and the time to start are under their limits.
 
-### REQ-DESK-017 · Nothing is sent anywhere
+### REQ-DESK-017 · No data about use is collected or sent
 
 Priority: must · Slice: DA-1 · State: built
 
 As a user, I want no telemetry.
 
 - **Given** the app in use, **when** its page makes any request outside the app, **then** it is cancelled.
+
+The person's own programs, such as `gh` and `claude`, speak to their services when the person asks for a reading or a check.
 
 ### REQ-DESK-018 · The app and the plugins are separate
 
@@ -394,7 +398,7 @@ Priority: must · Slice: DA-1 · State: built
 As a team with its own tools, we want the app to follow us.
 
 - **Given** a new platform, **when** its entry and its texts are added, **then** its fields are shown, checked and saved with no change to a screen.
-- **Given** a project, **when** its environments are entered, **then** they can be any number up to 50, with any names, in the order a version goes through them, and each says whether a person approves first.
+- **Given** a project, **when** its environments are entered, **then** they can be any number up to 20, with any names, in the order a version goes through them, and each says whether a person approves first.
 
 ### REQ-DESK-041 · Every operation says how it ended
 
@@ -413,7 +417,7 @@ Priority: must · Slice: DA-1 · State: built
 As a visitor, I want to know whose work this is.
 
 - **Given** any page, **when** it is read to its foot, **then** it says "Created by federicocalo.dev" or "Creata da federicocalo.dev".
-- **Given** the About page, **when** it is opened, **then** it has the version, the licence, the licences of the software inside, the line that the project is not affiliated with or endorsed by Anthropic, and the ways to the repository, the author's site, the contributors and the documentation in the language of the app.
+- **Given** the About page, **when** it is opened, **then** it has the version, the licence, the licences of the software inside, the line that the project is not affiliated with or endorsed by Anthropic, and the ways to the repository, the contributors, the place to report a problem, and the author's site and the documentation in the language of the app.
 - **Given** one of those addresses, **when** the tests run, **then** it is on the app's list, and the documentation is a page the site has.
 
 ### REQ-DESK-043 · All the contributors have a page
