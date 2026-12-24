@@ -40,7 +40,7 @@ Go through eight areas of the business one question at a time, write each risk w
 
 <!-- gen:example:start -->
 ```text
-/foundry-risk:keep-risk-register --review
+/foundry-risk:enterprise-risk-register --review
 ```
 
 Declared input → output: `the owner's answers + project files -> .foundry/registers/enterprise-risks.json, checked`.
@@ -57,7 +57,7 @@ This plugin ships no agents.
 <!-- gen:skills:start -->
 | Invocation | What it does | Input → output |
 |---|---|---|
-| `/foundry-risk:keep-risk-register [--review]` | Build or review the register of what could hurt the business as a whole (money, law, suppliers, people, reputation), with a cause that is true today, an owner, a treatment and a review day a check can read. | the owner's answers + project files -> .foundry/registers/enterprise-risks.json, checked |
+| `/foundry-risk:enterprise-risk-register [--review]` | Build or review the register of what could hurt the business as a whole (money, law, suppliers, people, reputation), with a cause that is true today, an owner, a treatment and a review day a check can read. | the owner's answers + project files -> .foundry/registers/enterprise-risks.json, checked |
 | `/foundry-risk:map-obligations [law, contract or area]` | Tie each rule a business must follow (law, contract, standard) to what it does about it, who answers for it and what shows it, and list the rules with nothing behind them. | sources read today + the owner's answers -> .foundry/registers/obligation-controls.json, checked |
 | `/foundry-risk:plan-continuity [activity]` | Record what a business cannot stop doing, how fast each activity must come back, what it depends on, what people do meanwhile, and when somebody last tried a real recovery. | the owner's answers + exercise records -> .foundry/registers/critical-activities.json, checked |
 <!-- gen:skills:end -->

@@ -13,9 +13,12 @@ Each list is a file in your project, `.foundry/registers/<name>.json`, or a `.cs
 Every check ends the same way: **0** every rule holds, **1** there is something to look at, **2** it could
 not be measured. A 2 is never a pass.
 
+The name on your PATH is `foundry.mjs`. [How to run the command](/foundry/en/start/installation/#running-the-foundry-command)
+shows the path and the alias.
+
 ## What could hurt the business
 
-Skill `/foundry-risk:keep-risk-register`, list `enterprise-risks`.
+Skill `/foundry-risk:enterprise-risk-register`, list `enterprise-risks`.
 
 ```bash
 foundry register check enterprise-risks

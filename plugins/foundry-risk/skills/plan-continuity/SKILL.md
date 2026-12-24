@@ -47,6 +47,9 @@ for a number and who decided it, and write it:
 foundry register check critical-activities
 ```
 
+The command comes from `foundry-core`. If `foundry` is not found, call it as `foundry.mjs` with the same words. If it
+does not know `register`, `foundry-core` is too old: say so and stop, because nothing was checked.
+
 | Result | Do this |
 |---|---|
 | 0 | Give each activity, its objective and the day of its last exercise. |

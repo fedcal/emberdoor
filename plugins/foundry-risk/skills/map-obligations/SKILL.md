@@ -27,7 +27,8 @@ This map has no due dates. A rule with a date also gets a row in the one calenda
 2. Ask which sources to start from: the contracts signed, the laws their adviser named, the standards they
    chose. Start with one source and finish it.
 3. Open the source today. For a law, use the official publication of that country or of the EU, never a
-   summary. For a contract, the signed file. Record the address or path, the day, and the `place`: article
+   summary. Search for the rule only: never put the business's name, a customer or words of a contract in a query.
+   For a contract, the signed file. Record the address or path, the day, and the `place`: article
    or clause. If you cannot open the official text, say so and write no row from memory.
 4. One row is one thing to do. Keep close to the source's words, in your own short sentence, and do not copy
    long passages. A standard sold under licence is cited by number only.
@@ -42,6 +43,9 @@ This map has no due dates. A rule with a date also gets a row in the one calenda
 ```bash
 foundry register check obligation-controls
 ```
+
+The command comes from `foundry-core`. If `foundry` is not found, call it as `foundry.mjs` with the same words. If it
+does not know `register`, `foundry-core` is too old: say so and stop, because nothing was checked.
 
 | Result | Do this |
 |---|---|

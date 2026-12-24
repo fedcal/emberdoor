@@ -1,5 +1,5 @@
 ---
-name: keep-risk-register
+name: enterprise-risk-register
 description: Build or review the register of what could hurt the business as a whole (money, law, suppliers, people, reputation), with a cause that is true today, an owner, a treatment and a review day a check can read. Use when someone asks "what could go wrong with the company", before a board meeting, a loan, an insurance renewal or a new market, and when a review day has passed. Not for the risks of one project's delivery (foundry-pmo risk-review), for security threats in a system (foundry-dev threat-model) or for deciding whether a law applies.
 allowed-tools: Read Grep Glob Bash Write Edit
 disallowed-tools: mcp__*
@@ -43,6 +43,9 @@ treatment and a day.
 ```bash
 foundry register check enterprise-risks
 ```
+
+The command comes from `foundry-core`. If `foundry` is not found, call it as `foundry.mjs` with the same words. If it
+does not know `register`, `foundry-core` is too old: say so and stop, because nothing was checked.
 
 | Result | Do this |
 |---|---|

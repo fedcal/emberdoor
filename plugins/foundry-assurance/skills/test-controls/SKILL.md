@@ -51,6 +51,9 @@ Do not drop a case and take another because its record is missing.
 foundry register check control-tests
 ```
 
+The command comes from `foundry-core`. If `foundry` is not found, call it as `foundry.mjs` with the same words. If it
+does not know `register`, `foundry-core` is too old: say so and stop, because nothing was checked.
+
 | Result | Do this |
 |---|---|
 | 0 | Give, for each control, the cases looked at out of the population, and the exceptions. |

@@ -53,6 +53,9 @@ for each item. `foundry register example audit-requests` prints the shape: repla
 foundry register check audit-requests
 ```
 
+The command comes from `foundry-core`. If `foundry` is not found, call it as `foundry.mjs` with the same words. If it
+does not know `register`, `foundry-core` is too old: say so and stop, because nothing was checked.
+
 | Result | Do this |
 |---|---|
 | 0 | Say how many items are ready and how many do not apply. The file can go to the examiner when the person sends it. |

@@ -48,6 +48,9 @@ examiners have: ask, and do not fill the calendar without that number.
 foundry register check audit-units
 ```
 
+The command comes from `foundry-core`. If `foundry` is not found, call it as `foundry.mjs` with the same words. If it
+does not know `register`, `foundry-core` is too old: say so and stop, because nothing was checked.
+
 | Result | Do this |
 |---|---|
 | 0 | Show the plan in date order, then the units left out with their reasons. |

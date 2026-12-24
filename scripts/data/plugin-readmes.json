@@ -291,7 +291,7 @@
       "Security threats in a system (`foundry-dev`)."
     ],
     "example": {
-      "skill": "foundry-risk:keep-risk-register",
+      "skill": "foundry-risk:enterprise-risk-register",
       "text": "Go through eight areas of the business one question at a time, write each risk with its cause, its owner and the day to look again, then check the list."
     },
     "limits": [

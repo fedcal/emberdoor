@@ -18,6 +18,8 @@ Ogni elenco è un file del tuo progetto, `.foundry/registers/<nome>.json`, oppur
 foglio di calcolo. Ogni controllo finisce allo stesso modo: **0** tutte le regole sono rispettate, **1** c'è
 qualcosa da guardare, **2** non è stato possibile misurare. Un 2 non vale mai come un esito positivo.
 
+Il nome nel PATH è `foundry.mjs`. [Come lanciare il comando](/foundry/it/start/installation/) mostra il percorso e l'alias.
+
 ## I documenti chiesti da chi controlla
 
 Skill `/foundry-assurance:prepare-audit-file`, elenco `audit-requests`.

@@ -13,9 +13,11 @@ Ogni elenco è un file del tuo progetto, `.foundry/registers/<nome>.json`, oppur
 foglio di calcolo. Ogni controllo finisce allo stesso modo: **0** tutte le regole sono rispettate, **1** c'è
 qualcosa da guardare, **2** non è stato possibile misurare. Un 2 non vale mai come un esito positivo.
 
+Il nome nel PATH è `foundry.mjs`. [Come lanciare il comando](/foundry/it/start/installation/) mostra il percorso e l'alias.
+
 ## Che cosa può danneggiare l'attività
 
-Skill `/foundry-risk:keep-risk-register`, elenco `enterprise-risks`.
+Skill `/foundry-risk:enterprise-risk-register`, elenco `enterprise-risks`.
 
 ```bash
 foundry register check enterprise-risks

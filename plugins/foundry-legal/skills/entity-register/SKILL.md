@@ -38,7 +38,8 @@ For each entity that is not dissolved:
 
 1. Ask the officer, or their accountant or lawyer, which filings it makes. Propose no list from memory.
 2. For each one, open the official page today: the public register, the authority or the official law
-   portal of that country. A blog, a firm's article or an AI answer is not a source. If you find no
+   portal of that country. Search for the rule only: never put the entity's name, number, officers or address in a
+   query or an address you open. A blog, a firm's article or an AI answer is not a source. If you find no
    official page, say "not found" and leave the row out.
 3. Add a row to `.foundry/registers/obligations.json`:
    - `obligation`: **the entity first**, for example `Example S.r.l.: deposit the yearly accounts`. Two
@@ -59,6 +60,9 @@ the dates below come only from the pages listed". The check does not see this.
 foundry register check legal-entities
 foundry register check obligations
 ```
+
+The command comes from `foundry-core`. If `foundry` is not found, call it as `foundry.mjs` with the same words. If it
+does not know `register`, `foundry-core` is too old: say so and stop, because nothing was checked.
 
 | Result | Do this |
 |---|---|
