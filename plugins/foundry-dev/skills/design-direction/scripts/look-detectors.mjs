@@ -8,12 +8,14 @@ import { linearSrgbToOklab, parseCssColor, toLinear } from '../../design-tokens/
 import { attribute, splitList } from './read-sources.mjs';
 
 const MAX_VALUE = 20000;
+const MAX_TOKEN = 2000; // a longer token is an embedded picture, not a colour or a size
 
 /** A value with its var() references replaced, as far as the tokens are known. */
 export function expand(value, tokens) {
+  const known = (name) => { const t = tokens.get(name); return t && t.length <= MAX_TOKEN ? t : undefined; };
   let v = value;
   for (let round = 0; round < 10 && v.includes('var(') && v.length < MAX_VALUE; round += 1) {
-    v = v.replace(/var\(\s{0,8}(--[\w-]{1,120})\s{0,8}(?:,([^()]{0,400}))?\)/g, (_, name, fallback) => tokens.get(name) ?? fallback ?? 'unknown');
+    v = v.replace(/var\(\s{0,8}(--[\w-]{1,120})\s{0,8}(?:,([^()]{0,400}))?\)/g, (_, name, fallback) => known(name) ?? fallback ?? 'unknown');
   }
   return v.slice(0, MAX_VALUE);
 }

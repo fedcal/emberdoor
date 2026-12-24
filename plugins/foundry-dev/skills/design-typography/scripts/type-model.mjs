@@ -1,7 +1,7 @@
 // Foundry: what stylesheets, or a manifest, say about type: families, sizes, widths, heading space.
 // Apache-2.0. Node >= 22, standard library only. Used by check-type.mjs.
 //
-// Only rules outside a media query are read, so the model is the page before any breakpoint. A size in
+// Only rules outside a condition such as @media are read, so the model is the page before any breakpoint. A size in
 // clamp() is read at both ends.
 
 import { buildThemes } from '../../design-tokens/scripts/check-token-contrast.mjs';
@@ -51,7 +51,7 @@ function ends(value, em, root) {
   return { small: px, large: px };
 }
 
-/** On the body, a percentage and an em are both relative to the root; elsewhere the parent is not known. */
+/** A percentage and an em are the same thing in a font size. */
 const inEm = (value) => value.replace(/^(\d{1,4}(?:\.\d{0,4})?)%$/, (_, n) => `${n / 100}em`);
 
 /** Splits on spaces outside parentheses and quotes. */
@@ -159,16 +159,26 @@ const sideOf = (box, name, value) => {
  * grid container margins do not collapse.
  */
 function headingSpace(rules, sizeOf, root) {
-  const sidesIn = (box) => rules.map((d) => ({ d, sides: sideOf(box, d.name, d.value) })).filter((x) => x.sides);
+  /** For each selector, the sides it declares, in order. */
+  const sidesIn = (box) => {
+    const bySelector = new Map();
+    for (const d of rules) {
+      const sides = sideOf(box, d.name, d.value);
+      if (!sides) continue;
+      if (!bySelector.has(d.selector)) bySelector.set(d.selector, []);
+      bySelector.get(d.selector).push(sides);
+    }
+    return bySelector;
+  };
   const margins = sidesIn('margin');
   const paddings = sidesIn('padding');
-  const targets = [...new Set(margins.map((x) => x.d.selector).filter((s) => /^h[2-6]$/.test(tagOf(s))))];
+  const targets = [...margins.keys()].filter((s) => /^h[2-6]$/.test(tagOf(s)));
   const space = (selector, declared, initial) => {
     const tag = tagOf(selector);
     const size = sizeOf(selector) ?? sizeOf(tag) ?? (sizeOf('body') ?? root) * BROWSER[tag][1];
     const sides = [initial(tag) * size, initial(tag) * size];
     for (const from of ['*', tag, selector]) {
-      for (const { sides: s } of declared.filter((x) => x.d.selector === from)) s.forEach((v, i) => { if (v !== null) sides[i] = toPx(v, size, root); });
+      for (const s of declared.get(from) ?? []) s.forEach((v, i) => { if (v !== null) sides[i] = toPx(v, size, root); });
     }
     return sides;
   };
@@ -194,19 +204,23 @@ export function modelFromSources(sources, reading = null) {
     .flatMap((d) => splitList(d.selector).map((selector) => ({ ...d, selector: simpleSelector(selector) })));
   const named = (name) => new Map(rules.filter((d) => d.name === name).map((d) => [d.selector, d.value]));
   const inMedia = read.filter((d) => d.conditions.length > 0 && /^(?:font|max-width|margin)/.test(d.name)).length;
-  if (inMedia) notes.push(`${inMedia} declarations about type inside media queries were not read; run this on the page at each width to see them`);
+  if (inMedia) notes.push(`${inMedia} declarations about type inside a condition (@media, @supports, @container) were not read`);
 
   const sizeRules = named('font-size');
   const rootRule = sizeRules.get(':root') ?? sizeRules.get('html') ?? '';
   const percent = /^(\d{1,4}(?:\.\d{0,4})?)%$/.exec(rootRule);
   const root = percent ? (ROOT_PX * Number(percent[1])) / 100 : toPx(rootRule, ROOT_PX) || ROOT_PX;
-  const sizes = [...sizeRules].filter(([s]) => s !== ':root' && s !== 'html' && !SMALL_PRINT.has(tagOf(s))).map(([where, value]) => ({ where, value, ...(where === 'body' ? ends(inEm(value), root, root) : ends(value, undefined, root)) }));
+  // A plain `h1` or `p` is taken to sit in the body; any other element may sit in text of another size.
+  const bodySize = ends(inEm(sizeRules.get('body') ?? '1em'), root, root).small ?? root;
+  const parentOf = (where) => (where === 'body' ? root : /^(?:p|h[1-6])$/.test(where) ? bodySize : undefined);
+  const sizes = [...sizeRules].filter(([s]) => s !== ':root' && s !== 'html' && !SMALL_PRINT.has(tagOf(s))).map(([where, value]) => ({ where, value, ...ends(inEm(value), parentOf(where), root) }));
   for (const [name, value] of tokens) {
     if (!/^--(?:font-size|text)-[a-z0-9-]{1,60}$/.test(name) || name.includes('--', 2)) continue;
     const e = ends(expand(value, tokens), undefined, root);
     if (e.small >= 8 && e.large >= 8) sizes.push({ where: name, value, ...e });
   }
-  const sizeOf = (selector) => sizes.find((s) => s.where === selector)?.small ?? undefined;
+  const smallest = new Map(sizes.map((s) => [s.where, s.small]));
+  const sizeOf = (selector) => smallest.get(selector) ?? undefined;
   const body = sizeOf('body') ?? sizeOf('p') ?? root;
   const skipped = sizes.filter((s) => (s.small === null || s.large === null) && !KEYWORDS.has(s.value) && !ONLY_VIEWPORT(s.value));
   if (skipped.length) notes.push(`${skipped.length} sizes were not compared, because they depend on another size (em, %, calc): ${skipped.slice(0, 4).map((s) => `${s.where} ${s.value}`).join(', ')}`);

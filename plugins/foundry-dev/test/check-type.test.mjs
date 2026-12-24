@@ -116,6 +116,11 @@ describe('scale', () => {
     assert.doesNotMatch(r.all, /SCALE/);
     assert.match(r.all, /not compared.*em/);
   });
+  test('plain headings in em are read from the body, as in a sheet written by hand', () => {
+    const r = check({ 's.css': 'body{font-size:125%}h1{font-size:2em}h2{font-size:105%}' });
+    assert.match(lines(r, 'SCALE')[0], /20px \(body\) and 21px \(h2\)/);
+    assert.doesNotMatch(r.all, /not compared/);
+  });
   test('text sized only by the window is a likely failure of SC 1.4.4', () => {
     const r = good(GOOD.replace('font-size:2.5rem', 'font-size:6vw'));
     assert.equal(r.code, 1);
@@ -262,6 +267,10 @@ describe('could not measure', () => {
   test('hostile input ends', () => {
     const r = check({ 's.css': `p{font-family:${'"a'.repeat(30000)}` });
     assert.equal(r.code, 2);
+    const wide = Array.from({ length: 20000 }, (_, i) => `h2.a${i}{margin:0 0 1px;font-size:${16 + i}px}`).join('');
+    assert.equal(check({ 's.css': wide }).code, 1);
+    const doubling = Array.from({ length: 30 }, (_, i) => `--t${i}:var(--t${i + 1}) var(--t${i + 1});`).join('');
+    assert.equal(check({ 's.css': `:root{${doubling}--t30:${'x'.repeat(100000)}}p{font-family:var(--t0)}` }).code, 2);
   });
 });
 

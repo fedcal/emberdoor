@@ -41,8 +41,8 @@ is not a finding, because the text in it may be narrower: it is reported as not 
 
 - Each different font size is compared with the next one. A size in `clamp()` counts at both ends, and small
   and large screens are judged apart.
-- Not compared, and listed in a note: sizes in `em` or `%`, which depend on a parent, and `calc()`. On `body`
-  they are read.
+- A size in `em` or `%` depends on the text around it. On `body`, and on a plain `p` or `h1` to `h6`, it is read,
+  taking the heading to sit in the body. Elsewhere it is not compared and a note lists it, like `calc()`.
 - Code, superscript and subscript are left out: they are a little smaller on purpose.
 - Tokens named `--text-…` or `--font-size-…` count as sizes.
 
@@ -100,7 +100,7 @@ platform:
 
 ## What the check does not see
 
-- Rules inside media queries. It counts them and says so.
+- Rules inside `@media`, `@supports` or `@container`. It counts them and says so.
 - Which rule wins on a given element. It reads each selector by itself.
 - Styles made by a script while the page runs.
 - Anything about taste.
