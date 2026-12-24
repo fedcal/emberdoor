@@ -100,6 +100,29 @@ Claude Code reads `agent` together with `context: fork`. Where the Forks column 
 This plugin registers no hooks.
 <!-- gen:hooks:end -->
 
+## Deployment templates: what depends on your GitHub plan
+
+The workflows `scaffold-pipeline` copies behave differently by plan. Read on 2026-12-24 in GitHub's
+documentation, and checked by tests on the templates, not by a run on GitHub.
+
+- **Waiting deployments.** Deploy and publish groups set `queue: max`, so a newer run does not
+  replace one that is waiting. Up to 100 runs wait per group and the additional ones are
+  cancelled; order is not guaranteed, so check the digest before you approve; a person can still
+  cancel a run; an approval is waited on for at most 30 days.
+  [Concurrency](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency),
+  [limits](https://docs.github.com/en/actions/reference/limits). GitHub does not document `queue`
+  for Enterprise Server.
+- **Attestations.** Private and internal repositories have them only on GitHub Enterprise Cloud
+  ([source](https://docs.github.com/en/actions/how-tos/secure-your-work/use-artifact-attestations/use-artifact-attestations)).
+  There, set the repository variable `ATTESTATIONS` to `enterprise-cloud` or `unavailable`; left
+  unset, the run stops. With `unavailable` the pipeline builds, scans and deploys, and reports
+  provenance as **NOT PROVEN**.
+- **Approval.** On Free, Pro and Team, required reviewers exist only in public repositories
+  ([source](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments)).
+  Where the environment has none, only `staging` deploys on its own (the
+  `UNATTENDED_ENVIRONMENTS` list); production is started by a person with **Run workflow**. That
+  is not a second review.
+
 ## Interaction with the guard hooks
 
 `foundry-core` escalates a write to a protected path to a confirmation prompt (`PreToolUse`,

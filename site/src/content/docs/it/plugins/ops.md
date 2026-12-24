@@ -103,6 +103,32 @@ Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice n
 Questo plugin non registra hook.
 <!-- gen:hooks:end -->
 
+## Template di deployment: cosa dipende dal tuo piano GitHub
+
+I workflow copiati da `scaffold-pipeline` si comportano in modo diverso secondo il piano. Letto il
+2026-12-24 nella documentazione GitHub e verificato con test sui template, non con un'esecuzione su
+GitHub.
+
+- **Deployment in attesa.** I gruppi di deploy e pubblicazione impostano `queue: max`, quindi
+  un'esecuzione più recente non sostituisce quella in attesa. Possono attendere fino a 100
+  esecuzioni per gruppo e quelle in più vengono annullate; l'ordine non è garantito, perciò
+  controlla il digest prima di approvare; una persona può comunque annullare un'esecuzione;
+  un'approvazione si attende al massimo 30 giorni.
+  [Concorrenza](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency),
+  [limiti](https://docs.github.com/en/actions/reference/limits). GitHub non documenta `queue` per
+  Enterprise Server.
+- **Attestazioni.** I repository privati e interni le hanno solo con GitHub Enterprise Cloud
+  ([fonte](https://docs.github.com/en/actions/how-tos/secure-your-work/use-artifact-attestations/use-artifact-attestations)).
+  In quei repository imposta la variabile `ATTESTATIONS` a `enterprise-cloud` o `unavailable`; se
+  manca, l'esecuzione si ferma. Con `unavailable` la pipeline compila, scansiona e distribuisce, e
+  dichiara la provenienza **NOT PROVEN** (non dimostrata).
+- **Approvazione.** Con i piani Free, Pro e Team i revisori obbligatori esistono solo nei
+  repository pubblici
+  ([fonte](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments)).
+  Se l'ambiente non ne ha, si distribuisce da solo soltanto `staging` (l'elenco
+  `UNATTENDED_ENVIRONMENTS`); la produzione la avvia a mano una persona con **Run workflow**. Non è
+  una seconda revisione.
+
 ## Interazione con gli hook di guardia
 
 `foundry-core` trasforma la scrittura su un percorso protetto in una richiesta di conferma

@@ -96,7 +96,7 @@ The token's `sub` claim identifies *what* is asking. Constrain it as tightly as 
 
 | `sub` value | Use for | Verdict |
 |---|---|---|
-| `repo:<ORG>/<REPO>:environment:production` | Deploy roles | Strongest. Combine with required reviewers on the environment. |
+| `repo:<ORG>/<REPO>:environment:production` | Deploy roles | Strongest. Combine with required reviewers where the plan has them (section 8). |
 | `repo:<ORG>/<REPO>:ref:refs/heads/<DEFAULT-BRANCH>` | Build/publish roles | Acceptable |
 | `repo:<ORG>/<REPO>:ref:refs/tags/v*` | Release roles | Acceptable if tags are protected |
 | `repo:<ORG>/<REPO>:pull_request` | Read-only plan roles | Acceptable, read-only only |
@@ -153,6 +153,8 @@ permissions:
 | Push a container image to GHCR | `packages: write` |
 | Mint an OIDC token | `id-token: write` |
 | Attach provenance / SBOM attestations | `attestations: write` |
+| Verify attestations of a private repository | `attestations: read` |
+| Read an environment's protection rules | `actions: read` |
 | Create a tag or a GitHub release | `contents: write` |
 | Update a deployment status | `deployments: write` |
 
@@ -214,11 +216,34 @@ concurrency:
 concurrency:
   group: deploy-${{ inputs.environment }}
   cancel-in-progress: false
+  queue: max
 ```
 
 The rule is absolute. A cancelled deploy can leave a half-applied migration, an orphaned
 Terraform state lock, or a partially pushed multi-arch manifest. The compute saved is never worth
 it.
+
+`cancel-in-progress: false` protects only the run that is **in progress**. By default one run may
+be `pending` in a group, and a newer one cancels and replaces it, so a deployment that was waiting
+disappears. `queue: max` keeps the waiting runs. It does not guarantee that every one of them
+deploys, or in which order:
+
+- 100 runs can be pending per group. When the queue is full, the additional runs are cancelled.
+- Runs are taken first in, first out by the time each started waiting on the group, not by
+  dispatch time, and ordering is not guaranteed. An older digest can land after a newer one:
+  check the digest before approving or starting.
+- Anyone with write access can still cancel a waiting run by hand.
+- An environment approval is waited on for at most 30 days, and a run is cancelled after
+  35 days, waiting included. A deployment that hits either limit does not happen.
+- The documentation read for this page does not say whether a run waiting for approval holds the
+  group or counts as pending. With `queue: max` neither case is replaced by a newer run.
+- `queue` is documented for GitHub.com (Free, Pro, Team) and Enterprise Cloud only. It is not
+  documented for GitHub Enterprise Server.
+- `queue: max` with `cancel-in-progress: true` is a validation error.
+
+Sources, read 2026-12-24:
+[concurrency](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency),
+[limits](https://docs.github.com/en/actions/reference/limits).
 
 ---
 
@@ -263,3 +288,44 @@ gh api repos/<OWNER>/<REPO>/branches/<BRANCH>/protection --jq '.required_status_
   job, the "nothing to do" branch must produce an explicit success, otherwise the gate is
   bypassable by touching only excluded files. Test this deliberately with a docs-only PR.
 - Add a tag ruleset that blocks tag updates and deletions, so a release tag can never move.
+
+---
+
+## 8. What depends on the plan
+
+Read on 2026-12-24 in GitHub's documentation. Check again before relying on it.
+
+| Feature | Public repository | Private or internal repository |
+|---|---|---|
+| Artifact attestations | all current plans | GitHub Enterprise Cloud only |
+| Environments and environment secrets | all current plans | Pro, Team, Enterprise (not Free) |
+| Required reviewers, wait timers | all current plans | not on Free, Pro or Team |
+| Code scanning (SARIF upload) | yes | organisation repositories with GitHub Code Security |
+
+**Attestations.** A workflow cannot read the plan, so `reusable-deploy.yml` and
+`container-service.yml` take it from the repository variable `ATTESTATIONS`
+(`gh variable set ATTESTATIONS --body enterprise-cloud` or `--body unavailable`). Public
+repositories are always attested and verified with `gh attestation verify`. A private one with
+`unavailable` still builds, scans, publishes and deploys, and reports provenance as **NOT
+PROVEN**: the digest fixes which bytes are deployed, nothing shows who built them or from which
+commit, and the SBOM is an unsigned file. With the variable unset, the run stops. If a
+compliance obligation requires provenance, `unavailable` does not meet it.
+
+**Approval.** A workflow that names an environment which does not exist creates it, with no
+protection rules. Writing `environment: production` therefore asks for no approval by itself. The
+`gate` job of `reusable-deploy.yml` reads the rules; with no required reviewer, only the
+environments in `UNATTENDED_ENVIRONMENTS` deploy on their own, and the others are started by a
+person with "Run workflow". That start is not a review: the same person may have written the
+change, and the workflow cannot tell a person's click from a script using that person's token.
+Anyone who can edit the workflow can remove the gate. On a private repository on Free there are
+also no environment secrets; keep the cloud role narrow.
+
+One case the `gate` job cannot see: GitHub documents that when a public repository is made private
+on Free, its protection rules are ignored. Whether the API still lists them then was not checked.
+After such a change, delete the environment's rules.
+
+Sources:
+[attestations plans](https://docs.github.com/en/actions/how-tos/secure-your-work/use-artifact-attestations/use-artifact-attestations),
+[deployments and environments](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments),
+[managing environments](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments),
+[code scanning](https://docs.github.com/en/code-security/code-scanning/introduction-to-code-scanning/about-code-scanning).

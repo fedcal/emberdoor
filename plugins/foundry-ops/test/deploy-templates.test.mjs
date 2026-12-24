@@ -281,6 +281,17 @@ describe('approval that the plan cannot enforce', () => {
     for (const [scope, level] of asked) assert.equal(caller.permissions?.[scope], level, `deploy-staging does not grant ${scope}: ${level}`);
   });
 
+  test('a job reads outputs only from jobs it needs', () => {
+    for (const path of [DEPLOY, RELEASE]) {
+      for (const [name, job] of Object.entries(template(path).jobs)) {
+        const needed = [job.needs ?? []].flat();
+        for (const [, other] of JSON.stringify(job).matchAll(/needs\.([\w-]+)\./g)) {
+          assert.ok(needed.includes(other), `${path}: ${name} reads needs.${other} without needing it`);
+        }
+      }
+    }
+  });
+
   test('no file of the plugin promises required reviewers without the plan limit', () => {
     const silent = prose().filter((f) => /required reviewers|require reviewers|combine with required/i.test(read(f))
       && !/public repositor/i.test(read(f)));
