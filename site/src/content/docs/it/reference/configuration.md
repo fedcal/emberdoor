@@ -14,7 +14,7 @@ Le tabelle di questa pagina sono generate da `plugins/foundry-core/lib/foundry.m
 che coincidano ancora con il codice.
 
 :::caution[Claude Code chiede conferma prima di scrivere questo file]
-Una scrittura su `.foundry/config.json`, `overrides.json` o `approvals.json` da una sessione di Claude Code
+Una scrittura su `.foundry/config.json`, `overrides.json`, `approvals.json` o `decisions.jsonl` da una sessione di Claude Code
 è sempre confermata da una persona, e la regola `foundry-config-write` di `guard-bash` nega un comando di
 shell che li scrive. Modifica il file nel tuo editor o in un commit rivisto.
 :::

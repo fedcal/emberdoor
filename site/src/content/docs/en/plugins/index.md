@@ -14,7 +14,7 @@ The shared base every department runs on.
 
 | Plugin | What it covers | Status | Enabled on install | Agents | Skills |
 |---|---|---|---|---|---|
-| [`foundry-core`](/foundry/en/plugins/core/) | The kernel: the gates, the contracts between agents, governed memory and the `foundry` command. | stable | yes | 4 | 8 |
+| [`foundry-core`](/foundry/en/plugins/core/) | The kernel: the gates, the contracts between agents, governed memory and the `foundry` command. | stable | yes | 4 | 9 |
 
 ## Technical departments
 

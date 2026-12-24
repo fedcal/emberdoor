@@ -3,7 +3,7 @@
   "releaseDate": "2026-12-18",
   "preRelease": true,
   "roadmap": {
-    "ticked": 87,
+    "ticked": 88,
     "total": 1007,
     "revised": "2026-12-24"
   },
@@ -43,7 +43,7 @@
       "status": "stable",
       "defaultEnabled": true,
       "agents": 4,
-      "skills": 8
+      "skills": 9
     },
     {
       "id": "foundry-data",

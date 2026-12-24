@@ -11,7 +11,7 @@ works. To find which gate fired, search the message in [Troubleshoot a Foundry e
 
 Prerequisites: a project with `.foundry/` (run `foundry init`), and a text editor. You make every
 change below yourself. Foundry's `foundry-config-write` rule blocks Claude from writing
-`.foundry/config.json`, `overrides.json` and `approvals.json` through Bash, and the write gate
+`.foundry/config.json`, `overrides.json`, `approvals.json` and `decisions.jsonl` through Bash, and the write gate
 escalates an Edit of them to you as a prompt.
 
 ## Choose an option

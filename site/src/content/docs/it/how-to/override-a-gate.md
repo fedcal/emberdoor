@@ -12,7 +12,7 @@ stretta che funziona. Per scoprire quale gate è scattato cerca il messaggio in
 
 Prerequisiti: un progetto con `.foundry/` (esegui `foundry init`) e un editor di testo. Ogni modifica
 qui sotto la fai tu. La regola `foundry-config-write` impedisce a Claude di scrivere
-`.foundry/config.json`, `overrides.json` e `approvals.json` tramite Bash, e il gate di scrittura ti
+`.foundry/config.json`, `overrides.json`, `approvals.json` e `decisions.jsonl` tramite Bash, e il gate di scrittura ti
 passa come richiesta una Edit su questi file.
 
 ## Scegli un'opzione

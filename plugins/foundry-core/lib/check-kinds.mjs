@@ -104,7 +104,7 @@ export function specProblem(spec) {
 }
 
 /** Files under root matching the glob. { files, overflow, rootMissing }. */
-function matchFiles(root, glob) {
+export function matchFiles(root, glob) {
   try { if (!fs.statSync(root).isDirectory()) return { files: [], rootMissing: true }; } catch { return { files: [], rootMissing: true }; }
   if (!WILDCARD.test(glob)) {
     try { return { files: fs.lstatSync(path.join(root, ...glob.split('/'))).isFile() ? [glob] : [] }; } catch { return { files: [] }; }

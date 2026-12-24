@@ -17,7 +17,7 @@
     "hooks/subagent-firewall.mjs": "a04d4738103c44b1f63e2f02b5bd68f0ccdc5f85b7bc1ef6da38932217c2e5f1",
     "hooks/track-read.mjs": "7327b907114e42e813f2ba30a3c47748a66c6abb90eb71da35d60dee3d08c6b1",
     "hooks/validate-contract.mjs": "62ab08d980367d31e5ac5437632c6c72213bd06f3158befced851fc45d1bfb94",
-    "lib/check-kinds.mjs": "682caea468f1e32361b33f9e0bc7e724f748b66e655ec42d7a8d9e3b82080784",
+    "lib/check-kinds.mjs": "a153dfce0f959b2c339dadc69ed934c5b9b6dc2954beec7a980a5d8bccf5bec2",
     "lib/checks.mjs": "957fa68185e245c980fe19d483a0a4b5d8f53fd03696d251be5ace71db058577",
     "lib/coexistence.mjs": "3bf6c618f13faadb764356a7eb78c4a189d41a379e586687983ca3caf80f9742",
     "lib/connector-tiers.mjs": "22b8a6239c58190e6ed6be22cf5985c365f33cac475620e4d91491c48bc3628c",
@@ -41,10 +41,10 @@
     "lib/shell-pwsh.mjs": "4f200b74bdd05c21349562f86a9da776dc593686d86f35bc4da9089813ff8011",
     "lib/shell-writes.mjs": "821ccf2cd07dba8446959272dcf6f9fe1a01dacd094a596a0ff358af086be7e3",
     "lib/strike.mjs": "46114c2c380c0c143d5decff349ca81f9ecf086077330c7febca2e67c3756411",
-    "lib/switchboard-write.mjs": "0d05372187de670ee53f84174b4f20210d64fe630f2d03839ff0379a40185930",
+    "lib/switchboard-write.mjs": "b546506983aad72c2a00992b5dcd0b791da493cf278464dc43966ec5f50a8c93",
     "lib/token-budgets.mjs": "2d3ca8874c9c953056168d1bab5b0192db759f73b5437e621c66aea01b5979fe",
     "lib/usage.mjs": "2699a77d626bb3d8d09061021666bf90f8d1c2b5dfa46b304f8cf0dc4bd4f8bb",
-    "lib/write-rules.mjs": "cba14edd21e58bae09da80992ab5230300b87bf8ecb493e7d10d6643ecaddf2c",
+    "lib/write-rules.mjs": "b9b1081ba2467659f6af3dc5278e6ab5fcb17a9fec2ba2c563d52bb482d7df11",
     "scripts/win-spawn.mjs": "a7ffc3997513da4efca99db2b7ed7a0447ac2945ec9a00ec93cfbbd56f6ad80f"
   },
   "entries": {
