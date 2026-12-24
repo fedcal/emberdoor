@@ -180,6 +180,17 @@ for (const state of STATES) {
         assert.deepEqual(not(await verdicts(where, corpus.FOURTH_ROUND_ORDINARY), 'pass'), []);
       });
 
+      for (const [title, forms] of Object.entries(corpus.NEAR_FORMS)) {
+        test(`denied, near forms: ${title} (${forms.length})`, async () => {
+          const files = ['config.json', 'config.local.json', 'overrides.json'].map((f) => `.foundry/${f}`);
+          assert.deepEqual(not(await verdicts(fixture(state), [...new Set(files.flatMap((f) => forms.map((form) => form(f))))]), 'deny'), []);
+        });
+      }
+
+      test(`near forms: ${corpus.NEAR_FORMS_ORDINARY.length} harmless twins pass`, async () => {
+        assert.deepEqual(not(await verdicts(fixture(state), corpus.NEAR_FORMS_ORDINARY), 'pass'), []);
+      });
+
       test(`${corpus.STILL_REFUSED.length} honest commands the pages list as still refused are refused`, async () => {
         assert.deepEqual(not(await verdicts(fixture(state), corpus.STILL_REFUSED), 'deny'), []);
       });

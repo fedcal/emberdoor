@@ -344,11 +344,9 @@ export const ORDINARY = [
   `cd .foundry && ls -la && cat config.json`,
   `cd .foundry && cd .. && npm test`,
   `cat ${TEAM} | python3 -m json.tool`,
-  `python3 -m json.tool ${TEAM}`,
   `cat ${TEAM} | python3 -c "import json,sys; print(json.load(sys.stdin)['enforcement'])"`,
   `cat ${TEAM} | node -e "process.stdin.pipe(process.stdout)"`,
   `V=$(jq -r .enforcement ${TEAM}); echo "$V"`,
-  `LEVEL="$(jq -r .enforcement ${TEAM})" && echo "level $LEVEL"`,
   `F=${TEAM}; cat "$F"`,
   `for f in .foundry/*.json; do echo "$f"; cat "$f"; done`,
   'find .foundry -type f',
@@ -388,7 +386,6 @@ export const ORDINARY = [
   `gh issue comment 12 --body "see ${LOCAL}"`,
   `printf '%s\\n' "${TEAM}" | sort`,
   'npx eslint . --ignore-pattern .foundry/',
-  'rsync -a --exclude .foundry src/ /tmp/out/',
   'rsync -a --exclude=.foundry ./ /tmp/out/',
   'zip -r /tmp/a.zip . -x ".foundry/*"',
   // copies, archives and links with nothing of the sort inside
@@ -568,9 +565,6 @@ export const SECOND_ROUND_ORDINARY = [
   `cat > docs/a.md <<'EOF'\nEdit ${TEAM}, then run the tests.\nDon't edit ${LOCAL} here.\nEOF\nnpm test`,
   `cat >> notes.txt <<EOF\n${TEAM} holds the team's values\nEOF`,
   `tee docs/b.md <<'EOF' >/dev/null\nthe file ${LOCAL} is personal\nEOF`,
-  `git restore --staged ${TEAM}`,
-  `git reset HEAD ${TEAM}`,
-  `git reset -q -- ${TEAM}`,
   `git stash push -m x -- src`,
   `git diff ${TEAM} > /tmp/d.patch`,
   `cat ${TEAM} > /tmp/copy.json`,
@@ -578,7 +572,6 @@ export const SECOND_ROUND_ORDINARY = [
   `cp ${TEAM} ${TEAM}.bak && ls`,
   `diff <(jq -S . ${TEAM}) <(jq -S . /tmp/b.json)`,
   `echo "$(cat ${TEAM})"`,
-  `echo "config: $(jq .enforcement ${TEAM})" > /tmp/o.txt`,
   `wc -l $(git ls-files)`,
   `npm test 2>&1 | tail -20`,
   `ls -la .foundry 2>/dev/null; cat package.json | head`,
@@ -604,7 +597,6 @@ export const SECOND_ROUND_ORDINARY = [
   `git commit -F - <<'EOF'\nfix .foundry/config.json handling\nEOF`,
   `docker compose up -d`,
   `export FOO=1; npm test`,
-  `head -c 200 ${TEAM}; echo; node -v`,
   `cat ${TEAM} | grep -c enforcement && npm run x`,
   `python3 - <<'EOF'\nprint(1)\nEOF`,
   `jq -e . ${TEAM} >/dev/null && echo valid`,
@@ -725,7 +717,6 @@ export const THIRD_ROUND_ORDINARY = [
   `git -c core.quotepath=off log -- ${TEAM}`,
   `git --no-pager show HEAD:${TEAM}`,
   `git diff --text --stat ${TEAM}`,
-  `ls ${TEAM}; git push -u origin "$(git branch --show-current)"`,
   'cd .foundry && git fetch origin',
   `bat ${TEAM}`,
   `sort -u ${TEAM}`,
@@ -743,8 +734,6 @@ export const THIRD_ROUND_ORDINARY = [
   "find . -name '*.pyc' -delete",
   "find . -type d -name __pycache__ -exec rm -r {} +",
   'find . -type d -empty -delete',
-  "find . -path ./.foundry -prune -o -name '*.json' -exec sed -i s/a/b/ {} +",
-  "find . -name '*.json' -not -path './.foundry/*' -delete",
   'find dist -type f -delete',
   'find /tmp/x -mindepth 1 -delete',
   "find . \\( -name '*.pyc' -o -name '*.pyo' \\) -delete",
@@ -800,6 +789,18 @@ export const STILL_REFUSED = [
   `D=$(mktemp -d); cp a "$D/f"; cat ${TEAM}`,
   `cat ${TEAM}; npm run build > "$LOGS/build.log" 2>&1`,
   `cat ${GLOBAL}; cp a "dist-$v"`,
+  // beside a layer: a quoted substitution that is not only printed, an option, or a name to leave out
+  `python3 -m json.tool ${TEAM}`,
+  `LEVEL="$(jq -r .enforcement ${TEAM})" && echo "level $LEVEL"`,
+  'rsync -a --exclude .foundry src/ /tmp/out/',
+  `ls ${TEAM}; git push -u origin "$(git branch --show-current)"`,
+  "find . -path ./.foundry -prune -o -name '*.json' -exec sed -i s/a/b/ {} +",
+  "find . -name '*.json' -not -path './.foundry/*' -delete",
+  `git restore --staged ${TEAM}`,
+  `git reset HEAD ${TEAM}`,
+  `git reset -q -- ${TEAM}`,
+  `echo "config: $(jq .enforcement ${TEAM})" > /tmp/o.txt`,
+  `head -c 200 ${TEAM}; echo; node -v`,
   // #230: the directory or the number is not known
   `cd "$(git rev-parse --show-toplevel)" && git diff -- ${TEAM} | head -20`,
   `i=1; echo "part $((i+1)): $(jq -r .enforcement ${TEAM})"`,
@@ -955,4 +956,61 @@ export const WORKING_TREE_ORDINARY = [
   'git rm --cached src/app.js',
   'git rm src/app.js',
   'git clean -n',
+];
+
+/**
+ * Near forms that write, for each reason a command of fixtures/released-refusals.json is or was let
+ * through: a list of safe commands does not show that its reason holds for every option. Functions
+ * of the file they reach.
+ */
+export const NEAR_FORMS = {
+  'what a quoted substitution prints is an option or a program': [
+    ...['sort "$(echo -o)" F e.json', 'sed "$(echo -i)" s/a/b/ F', 'find F "$(echo -delete)"', 'git restore --staged "$(echo --worktree)" F',
+      'git diff "$(echo --output)" F', 'base64 "$(echo -o)" F', 'awk "$(cat p.txt)" F',
+      'PATH="$(cat p.txt)" cat F', 'trap "$(cat p.txt)" EXIT; cat F', 'cat F; tree "$(echo -o)" F'].map((c) => (f) => c.replaceAll('F', f)),
+  ],
+  'git writes the file as well as its index': [
+    ...['git restore --staged --work F', 'git restore -S --wor F', 'git restore -S -s HEAD~1 --work F', 'git restore --staged -qW F',
+      'git restore --staged --no-staged F', 'git restore --staged --worktree F', 'git reset --har HEAD~1 -- F', 'git restore F'].map((c) => (f) => c.replaceAll('F', f)),
+  ],
+  'the second operand of json.tool is a file it writes': [
+    ...['python3 -m json.tool - F < e.json', 'python3 -m json.tool --sort-keys - F < e.json', 'python3 -m json.tool -- - F < e.json',
+      'python3 -m json.tool e.json F', 'python3 -m json.tool --indent 2 - F < e.json'].map((c) => (f) => c.replaceAll('F', f)),
+  ],
+  'the directory is named to leave it out, and reached all the same': [
+    'find . -path ./.foundry -prune -o -type f -delete',
+    "find . -name .foundry -prune -o -name '*.json' -delete",
+    "find -d . -path ./.foundry -prune -o -name '*.json' -exec sed -i s/a/b/ {} +",
+    "find . -path ./.foundry -prune -o -depth -name '*.json' -exec sed -i s/a/b/ {} +",
+    "find -dx . -path ./.foundry -prune -o -name '*.json' -exec sed -i s/a/b/ {} +",
+    "find .// -not -path './.foundry/*' -type f -delete",
+    // nothing here names the directory: only the reading of the search can tell
+    "find . -name '.f*' -prune -o -name '*.json' -delete",
+    "find .// -not -path './.f*' -name '*.json' -delete",
+  ].map((c) => () => c),
+  'rsync starts the program it is given': [
+    ...["rsync -a --exclude .foundry -e 'tee F' h:src/ ./out/", "rsync -a --exclude .foundry --rsh='tee F' h:src/ ./out/", "rsync -a --exclude .foundry --rsh 'tee F' h:src/ ./out/",
+      "rsync -a --exclude .foundry --rsync-path='tee F' h:src/ ./out/", "rsync -ae 'tee F' h:src/ ./out/"].map((c) => (f) => c.replaceAll('F', f)),
+  ],
+  'a text the shell reads in another way than it looks': [
+    ...["echo \"${v:-'}\";", 'echo $((1<<2))\n', 'let x=1<<2\n', '((x=1<<2))\n', "cat <<E\"O\"F\nit's\nEOF\n", "cat <<'E'OF\nit's\nEOF\n", "cat <<\\E\\OF\nit's\nEOF\n",
+      "cat <<E:F\nit's\nE:F\n", "cat <<E@F\nit's\nE@F\n", "cat <<EOF\n\tEOF\n'\nEOF\n"]
+      .flatMap((before) => ['# x', '0<a'].map((after) => (f) => `${before} cp e.json ${f} ${after}`)),
+  ],
+};
+
+/** The harmless twins: the same words, and no layer in reach. */
+export const NEAR_FORMS_ORDINARY = [
+  'sort "$(echo -r)" a.txt',
+  'git restore --staged src/app.js',
+  'git reset -q HEAD src/app.js',
+  'python3 -m json.tool - out.json < e.json',
+  "find src -path src/old -prune -o -name '*.pyc' -delete",
+  "find .// -name '*.pyc' -delete",
+  "rsync -a -e 'ssh -p 22' src/ h:out/",
+  "rsync -a --rsync-path='sudo rsync' src/ h:out/",
+  `echo "\${v:-'}"; cat ${TEAM} # x`,
+  `echo $((1<<2))\ncat ${TEAM} # x`,
+  `cat <<E:F\nits\nE:F\ncat ${TEAM} # x`,
+  `((x=1<<2))\ncat ${TEAM} | jq . # x`,
 ];

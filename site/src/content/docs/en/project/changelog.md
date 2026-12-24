@@ -112,7 +112,10 @@ corrected 2026-12-17).
   --show-toplevel)"` or beside arithmetic on plain numbers (part of #230).
 - **Still denied, as before:** a copy to a path that holds a variable next to a read of a layer, such
   as `cat .foundry/config.json; cp a "dist-$v"` (#294 stays open), and `git diff` after a `cd` the
-  gate cannot follow or arithmetic on a name such as `$((i + 1))` (#230 stays open for these). Run
+  gate cannot follow or arithmetic on a name such as `$((i + 1))` (#230 stays open for these). So
+  are `git restore --staged .foundry/config.json`, `python3 -m json.tool .foundry/config.json`, a
+  `find` or `rsync` that names the directory only to leave it out and then changes files, and a
+  quoted `"$(…)"` beside one of these files unless the whole command only prints. Run
   the read and the write as two commands, or use the Read and Write tools.
 - Session start names each gate setting of a personal file that does not apply, with the reason; it
   says that a broken personal file has no effect; and a byte order mark no longer makes one invalid.

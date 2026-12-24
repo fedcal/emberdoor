@@ -43,7 +43,10 @@ const VALUED = {
   'read-tree': ['--prefix', '--index-output', '--exclude-per-directory'],
 };
 
-/** Flags, option values, the words before `--` and the words after it. */
+/**
+ * Flags, option values, the words before `--` and the words after it. Git accepts a long option
+ * shortened to any unique beginning, and the value of a short one glued to it.
+ */
 function options(args, valued = []) {
   const shorts = new Set();
   const longs = new Set();
@@ -54,15 +57,22 @@ function options(args, valued = []) {
   for (; i < args.length; i += 1) {
     const a = args[i];
     if (a === '--') { after.push(...args.slice(i + 1)); break; }
-    const [name, glued] = a.startsWith('--') ? a.split(/=(.*)/s) : [a, undefined];
+    const [typed, glued] = a.startsWith('--') ? a.split(/=(.*)/s) : [a, undefined];
+    const name = valued.includes(typed) || typed.length < 4 ? typed : valued.find((v) => v.startsWith('--') && v.startsWith(typed)) ?? typed;
     if (valued.includes(name)) { values.set(name, glued ?? args[i + 1] ?? ''); if (glued === undefined) i += 1; continue; }
     if (a.startsWith('--')) longs.add(name.slice(2));
-    else if (isOption(a)) for (const c of a.slice(1)) shorts.add(c);
+    else if (isOption(a)) {
+      const at = [...a].findIndex((c, k) => k > 0 && valued.includes(`-${c}`));
+      for (const c of at === -1 ? a.slice(1) : a.slice(1, at)) shorts.add(c);
+      if (at !== -1) { values.set(`-${a[at]}`, a.slice(at + 1) || (args[i + 1] ?? '')); if (at === a.length - 1) i += 1; }
+    }
     else positional.push(a);
   }
-  const has = (...names) => names.some((n) => (n.length === 1 ? shorts.has(n) : longs.has(n)));
+  const has = (...names) => names.some((n) => (n.length === 1 ? shorts.has(n) : [...longs].some((l) => l && n.startsWith(l))));
+  // For an option that makes a command harmless: `--no-…` later on takes it back.
+  const keeps = (...names) => has(...names) && ![...longs].some((l) => /^no-./.test(l) && names.some((n) => `no-${n}`.startsWith(l)));
   const value = (...names) => names.map((n) => values.get(n)).find((v) => v !== undefined);
-  return { has, value, positional, after, dashdash: i < args.length };
+  return { has, keeps, value, positional, after, dashdash: i < args.length };
 }
 
 const stashRef = (word) => (word === undefined ? 'stash@{0}' : /^\d+$/.test(word) ? `stash@{${word}}` : word);
@@ -88,7 +98,7 @@ export function treeWrite(sub, rest) {
     case 'switch':
       return o.has('f', 'force', 'discard-changes') ? { source: 'rev', rev: o.positional[0] ?? 'HEAD', specs: null, overlay: false } : null;
     case 'restore': {
-      const staged = o.has('S', 'staged');
+      const staged = o.keeps('S', 'staged');
       const worktree = o.has('W', 'worktree');
       if ((staged && !worktree) || !paths.length) return null;
       const rev = o.value('-s', '--source') ?? (staged ? 'HEAD' : undefined);
@@ -108,9 +118,9 @@ export function treeWrite(sub, rest) {
       return null;
     }
     case 'clean':
-      return o.has('n', 'dry-run') ? null : { source: 'clean', ignored: o.has('x'), onlyIgnored: o.has('X'), specs: paths.length ? paths : null };
+      return o.keeps('n', 'dry-run') ? null : { source: 'clean', ignored: o.has('x'), onlyIgnored: o.has('X'), specs: paths.length ? paths : null };
     case 'rm':
-      return o.has('cached', 'n', 'dry-run') || !paths.length ? null : { source: 'rm', specs: paths };
+      return o.keeps('cached') || o.keeps('n', 'dry-run') || !paths.length ? null : { source: 'rm', specs: paths };
     case 'checkout-index':
       return o.has('stdin') ? { source: 'unknown', specs: null } : { source: 'index', specs: o.has('a', 'all') ? null : paths };
     case 'read-tree':

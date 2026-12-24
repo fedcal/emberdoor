@@ -389,7 +389,9 @@ export function withoutStoredText(command) {
   if (!written.every((t) => NOT_A_FILE.test(t) || (named.test(t) && !t.includes('$()')))) return command;
   let text = '';
   let from = 0;
-  for (const h of heredocs) { text += command.slice(from, h.bodyStart); from = h.bodyEnd; }
+  // The end word stays: without it the next reader would take what follows for the body.
+  const lastLine = (h) => command.slice(h.bodyStart, h.bodyEnd).replace(/\n$/, '').split('\n').pop();
+  for (const h of heredocs) { text += `${command.slice(from, h.bodyStart)}${lastLine(h)}\n`; from = h.bodyEnd; }
   return text + command.slice(from);
 }
 

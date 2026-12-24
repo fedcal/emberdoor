@@ -46,24 +46,13 @@ const TRANSPORT = /^[\w+.-]+::/;
 /** git: the subcommand reads, or records what is already there. `parts` is gitParts() of the same words. */
 function gitReads(args, parts) {
   const dryRun = parts.sub === 'clean' && parts.rest.some((a) => /^(?:--dry-run|-[A-Za-z]*n[A-Za-z]*)$/.test(a));
-  if (!GIT_READS.has(parts.sub) && !dryRun && !onlyUnstages(parts)) return false;
+  if (!GIT_READS.has(parts.sub) && !dryRun) return false;
   if (parts.rest.some((a) => abbreviates(a, GIT_ACTS, ['--text']))) return false;
   if (parts.sub === 'grep' && parts.rest.some((a) => /^-[A-Za-z]*O/.test(a))) return false;
   if ((parts.sub === 'fetch' || parts.sub === 'push') && parts.rest.some((a) => TRANSPORT.test(a))) return false;
   const global = args.slice(0, args.length - parts.rest.length - 1);
   if (global.some((a) => /^--(?:exec-path=|config-env)/.test(a))) return false;
   return optionValues(global, ['-c']).every(harmlessSetting);
-}
-
-/**
- * `git reset -- FILE` and `git restore --staged FILE` take a file out of the next commit and leave
- * the file alone. True when every path named is one of the team files: for the local file the
- * index is what says it is tracked.
- */
-export function onlyUnstages({ sub, rest, operands }) {
-  const index = (sub === 'reset' && !rest.some((a) => /^--(?:hard|merge|keep)$/.test(a)))
-    || (sub === 'restore' && rest.some((a) => a === '--staged' || a === '-S') && !rest.some((a) => a === '--worktree' || a === '-W'));
-  return index && operands.every((o) => !/foundry/i.test(o) || /(?:^|\/)\.foundry\/(?:config|overrides|approvals)\.json$/.test(o));
 }
 
 const awkWrites = (args) => args.some((a) => a.includes(QUOTED_GT) || /system\s*\(|\|\s*(?:getline|")|"\s*\||^-i$|^-[A-Za-z]*f|inplace/.test(a));
@@ -110,20 +99,12 @@ export function readsOnly({ name, args, operands }, { git = null, pwsh = false, 
     case 'xargs': return yes(PLAIN_READERS.has(xargsCommand(args)) || xargsCommand(args) === 'echo');
     case 'tar': case 'gtar': case 'bsdtar': return tarReads(args);
     case 'zip': return args.some((a) => /^-[A-Za-z]*[mTO]|^-l[fa]$/.test(a) || abbreviates(a, ['--move', '--unzip-command', '--output-file', '--logfile-path'])) ? null : { writes: operands.slice(0, 1) };
-    case 'python': case 'python3': return yes(isJsonTool(args));
     default: return null;
   }
 }
 
 /** Every argument asks for a version or a help text: the program does nothing else. */
 export const onlyAsksAbout = (args) => args.length > 0 && args.every((a) => /^(?:-v|-V|-h|--version|--help)$/.test(a));
-
-/** `python3 -m json.tool [options] [FILE]`: a second operand is the file it writes. */
-export function isJsonTool(args) {
-  if (args[0] !== '-m' || args[1] !== 'json.tool') return false;
-  const rest = args.slice(2);
-  return rest.filter((a, i) => !a.startsWith('-') && rest[i - 1] !== '--indent').length <= 1;
-}
 
 /** find without -delete, without a file it writes, and whose -exec runs a plain reader. */
 export function findReads(args) {

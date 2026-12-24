@@ -136,7 +136,8 @@ describe('git commands that rewrite the working tree, against a real repository'
     assert.deepEqual(not(await verdicts(where, [
       'git checkout -- .', 'git checkout -- .foundry', 'cd src && git checkout -- ..', 'git checkout HEAD -- .',
       "git checkout -- '*.json'", 'git checkout -- :/', "git checkout -- ':(top,icase).FOUNDRY'", 'git restore .',
-      'git restore --worktree --staged .', 'git reset --hard', 'git reset --merge', 'git stash', 'git stash -u',
+      'git restore --worktree --staged .', 'git restore --staged --work .', 'git restore -S --wor .', 'git restore --staged -qW .', 'git restore --staged --no-staged .',
+      'git restore -sSTABLE .', 'git reset --har', 'git reset --mer', 'git switch --disc other', 'git checkout --forc other', 'git reset --hard', 'git reset --merge', 'git stash', 'git stash -u',
       'git stash push', 'git stash save wip', 'git checkout -f other', 'git switch --discard-changes other',
       'git -C src checkout -- ..', 'git checkout-index -a -f',
     ]), 'deny'), []);

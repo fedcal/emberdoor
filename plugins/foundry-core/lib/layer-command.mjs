@@ -29,7 +29,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { LOCAL_FILE, STATE_DIR, SWITCHBOARD_FILE_NAMES, comparable, hardLinkedSwitchboard, landing, personalLayerHit } from './config-layers.mjs';
 import { foldName, plainLetters } from './fold-name.mjs';
-import { plainReading } from './shell-plain-reading.mjs';
+import { readShell } from './shell-plain-reading.mjs';
 import { archivePlaces, bulkOf, copyPlaces, patchPlaces } from './bulk-contents.mjs';
 import { BODY_MARK, splitHeredocs, withoutMessages, withoutStoredText } from './heredoc-data.mjs';
 import { rewritesLayerTree } from './git-tree-writes.mjs';
@@ -41,10 +41,11 @@ import {
   SUBST, QUOTED_GT, commandName, isAbsolute, isOption, parse, quoteReadings, quotedSubstitutions, looseSubstitutions, withoutArithmetic, toPosix, tokenize, withSubst, withoutExclusions,
 } from './shell-tokens.mjs';
 import {
-  CD, INTERPRETERS, SHELL_PROGRAMS, componentCouldBe, gitParts, patternCouldBe, personalContext, pureSubst, removesContainer,
+  CD, INTERPRETERS, SHELL_PROGRAMS, componentCouldBe, gitParts, mentionsPersonal, namesSwitchboard, patternCouldBe, personalContext, pureSubst, removesContainer,
   withoutPropertyAccess, writeTargets, writesSwitchboard,
 } from './switchboard-write.mjs';
 
+const LOCAL_NAMED = /config\.local\.json/i;
 const MAX_DIRS = 32;
 const MAX_FORMS = 32;
 const MAX_ROUNDS = 8;
@@ -510,11 +511,15 @@ function judgeSegment(ws, dirs, env, { piped, pwsh, afterParen }) {
   return { deny: targets.some(([t]) => counted(touches(t, here, env))), flows };
 }
 
-/** The commands a word holds as text: the string of `sh -c`, the words of `eval`. */
+/** The commands a word holds as text: the string of `sh -c`, the words of `eval`, the programs `rsync` starts. */
 function nestedCommands(ws, pwsh) {
   const { words } = unwrap(parse(ws).words, pwsh);
   const name = commandName(words[0] ?? '');
   if (name === 'eval') return [words.slice(1).join(' ').replaceAll(QUOTED_GT, '>')];
+  if (name === 'rsync') return words.flatMap((w, i) => {
+    const value = /^--(?:rsh|rsync-path)(?:=([\s\S]*))?$/.exec(w) ?? /^-[A-Za-z]*?e([\s\S]*)$/.exec(w);
+    return value ? [(value[1] || words[i + 1] || '').replace(/^=/, '').replaceAll(QUOTED_GT, '>')] : [];
+  });
   if (!SHELL_PROGRAMS.has(name)) return [];
   const at = words.findIndex((w) => /^-[A-Za-z]*c(?:ommand)?$/i.test(w) || /^\/c$/i.test(w));
   return at === -1 || words[at + 1] === undefined ? [] : [words[at + 1].replaceAll(QUOTED_GT, '>')];
@@ -536,8 +541,10 @@ function bodiesWrite(bodies, segments, dirs, ctx, { depth, vars }) {
 
 /** The text as typed, and with only the words the shell hands on: a write in either is a write. */
 function judge(command, dirs, ctx, options) {
-  const plain = plainReading(command, options);
+  const { text: plain, lost } = readShell(command, options);
   if (judgeText(command, dirs, ctx, options)) return true;
+  // A quote or a heredoc that never ends: what follows it may be a command or a text.
+  if (lost && !options.pwsh && (mentionsPersonal(command, ctx.personal) || (ctx.all && namesSwitchboard(command)) || LOCAL_NAMED.test(command))) return true;
   if (plain === command) return false;
   if (options.depth === 0) Object.assign(ctx, { comparisons: 0, lookups: 0 }); // the same names again: not twice as many
   return judgeText(plain, dirs, ctx, options);
@@ -617,6 +624,9 @@ export function writesLayer(cmd, cwd = '', options = {}) {
 function writesLayerAs(cmd, cwd, { scope = 'all', governing = [], pwsh = false }) {
   const text = pwsh ? String(cmd) : withoutArithmetic(withoutMessages(withoutStoredText(String(cmd))));
   if (writesSwitchboard(text, cwd, { scope, governing })) return true;
+  // A comment or `0<file` after the command hides which word is its last.
+  const plain = pwsh ? text : readShell(text).text;
+  if (plain !== text && writesSwitchboard(plain, cwd, { scope, governing })) return true;
   const ctx = layerContext({ cwd, scope, governing: governing.filter((d) => typeof d === 'string' && d) });
   try {
     return judge(text, new Set([ctx.start ?? UNKNOWN_DIR]), ctx, { pwsh, depth: 0 });

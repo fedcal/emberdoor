@@ -5,7 +5,8 @@
  * fixtures/released-refusals.json holds the commands that the released kernel refused, recorded by
  * fixtures/released-refusals.mjs. A change that lets one more of them pass fails this test: name
  * the command in fixtures/released-refusals-let-through.json under a reason that proves it safe,
- * or keep the refusal.
+ * and add forms near it that write to NEAR_FORMS (fixtures/layer-command-corpus.mjs), or keep the
+ * refusal.
  */
 import './fixtures/own-home.mjs';
 import { test, after } from 'node:test';
@@ -28,10 +29,6 @@ const REASONS = {
   'message-text': 'The text is the body of an issue or a commit message: the program stores it and runs none of it.',
   'only-prints': 'Every command only prints, wherever it runs, and the text has no variable, redirection or escape (onlyPrints).',
   'plain-numbers': 'The arithmetic holds digits and operators only. With the result written in its place the command is allowed on its own.',
-  'substitution-reads': 'The commands inside the quoted substitution are judged one by one, and each is a read that is allowed on its own.',
-  reader: 'The program and these arguments only read.',
-  'index-only': "Git changes its index and leaves the file on disk, for a file that is not Foundry's local one.",
-  'left-out': 'The command names the directory only to leave it out.',
   'only-variables': 'The target is variables alone and nothing names a layer. The same write as a redirection to a variable is allowed on its own.',
 };
 

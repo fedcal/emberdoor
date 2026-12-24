@@ -2,7 +2,7 @@
 import './fixtures/own-home.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { plainReading } from '../lib/shell-plain-reading.mjs';
+import { plainReading, readShell } from '../lib/shell-plain-reading.mjs';
 import { onlyPrints } from '../lib/read-only-commands.mjs';
 
 const same = (...list) => { for (const c of list) assert.equal(plainReading(c), c); };
@@ -28,6 +28,27 @@ test('what the shell takes away from a command is not one of its words', () => {
 test('a heredoc body is not read as shell', () => {
   assert.equal(plainReading("cat <<'EOF'\nit's # x\nEOF\nls # y"), "cat  <<'EOF'\nit's # x\nEOF\nls ");
   assert.equal(plainReading("cat <<-E\n\tit's\n\tE\nls a # x"), "cat  <<-E\n\tit's\n\tE\nls a ");
+});
+
+test('the end word of a heredoc is read as the shell reads a word', () => {
+  assert.equal(plainReading("cat <<E\"O\"F\nit's\nEOF\nls # y"), "cat  <<'EOF'\nit's\nEOF\nls ");
+  assert.equal(plainReading("cat <<\\E\\OF\nit's\nEOF\nls # y"), "cat  <<'EOF'\nit's\nEOF\nls ");
+  assert.equal(plainReading("cat <<E:F\nit's\nE:F\nls # y"), "cat  <<END_1\nit's\nEND_1\nls ");
+  assert.equal(plainReading("cat <<E:F\nEND_1\nE:F\nls # y"), 'cat  <<END_2\nEND_1\nEND_2\nls ', 'a name the text does not hold');
+  assert.equal(plainReading("cat <<EOF\n\tEOF\n'\nEOF\nls # y"), "cat  <<EOF\n\tEOF\n'\nEOF\nls ", 'only <<- takes the tabs away');
+});
+
+test('arithmetic holds no heredoc and no comment, and two subshells are not arithmetic', () => {
+  assert.equal(plainReading('echo $((1<<2))\nls # y'), 'echo $((1<<2))\nls ');
+  assert.equal(plainReading('((x=1<<2))\nls # y'), '((x=1<<2))\nls ');
+  assert.equal(plainReading('((ls a); ls b # y\n)'), '((ls a); ls b \n)');
+  same('echo $((16#ff))', 'echo $(( (1+2)<<3 ))');
+});
+
+test('inside "${…}" a single quote is a character, and what never ends is said', () => {
+  assert.equal(plainReading("echo \"${v:-'}\"; ls # y"), "echo \"${v:-'}\"; ls ");
+  for (const c of ["ls # y\necho 'a", 'cat <<EOF\na', 'cat <<EOF', "cat <<$'E'\na\nE", 'echo $((1 # y', 'echo ${v']) assert.equal(readShell(c).lost, true, c);
+  for (const c of ['ls # y', 'cat <<EOF\na\nEOF', 'echo $((1)) ${v}', "case x in a) ls;; esac # y"]) assert.equal(readShell(c).lost, false, c);
 });
 
 test('PowerShell: a backslash escapes nothing and a backtick opens nothing', () => {

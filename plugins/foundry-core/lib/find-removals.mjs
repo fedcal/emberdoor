@@ -78,6 +78,8 @@ export function findReaches(args, files, resolve, reads) {
   const list = branches(expression);
   if (list !== null && !list.some((b) => b.some(acts))) return false;
   if (list === null && !expression.some((a) => a === '-delete' || RUNS.test(a))) return false;
+  // `-prune` does nothing where find works depth first, which `-delete` implies.
+  const depthFirst = args.some((a) => a === '-delete' || a === '-depth' || /^-[HLPEXsx]*d[HLPEXdsx]*$/.test(a));
   // Depth limits hold for the whole expression, wherever they are written.
   const limits = (list ?? []).flat().filter((e) => /^-(?:max|min)depth$/.test(e.test));
 
@@ -88,11 +90,13 @@ export function findReaches(args, files, resolve, reads) {
         if (file !== top && !file.startsWith(top === '/' ? '/' : `${top}/`)) continue;
         if (list === null) return true;
         const parts = file.slice(top.length).split('/').filter(Boolean);
-        const candidates = Array.from({ length: parts.length + 1 }, (_, depth) => {
+        // `find .//` shows `.//a`, and some versions `./a`: a pattern must leave the file out in both.
+        const shownAs = [`${start.replace(/\/+$/, '')}/`, start.endsWith('/') ? start : `${start}/`];
+        const candidates = shownAs.map((prefix) => Array.from({ length: parts.length + 1 }, (_, depth) => {
           const below = parts.slice(0, depth).join('/');
-          return { abs: below ? path.posix.join(top, below) : top, shown: below ? `${start.replace(/\/+$/, '') || '/'}/${below}` : start, depth, dir: depth < parts.length };
-        });
-        for (const c of candidates) {
+          return { abs: below ? path.posix.join(top, below) : top, shown: below ? prefix + below : start, depth, dir: depth < parts.length };
+        }));
+        for (const [c, above] of candidates.flatMap((list1) => list1.map((x) => [x, list1.slice(0, x.depth + 1)]))) {
           if (limits.some((e) => holds(e.test, e.value, c) === false)) continue;
           let pruned = false;
           for (const branch of list) {
@@ -102,7 +106,7 @@ export function findReaches(args, files, resolve, reads) {
               const h = holds(e.test, e.value, cand);
               return h === null ? strict : (e.negated ? h : !h);
             });
-            if (prunes) { if (candidates.slice(0, c.depth + 1).some((up) => !rulesOut(up, true))) pruned = true; continue; }
+            if (prunes) { if (!depthFirst && above.some((up) => !rulesOut(up, true))) pruned = true; continue; }
             const action = branch.find(acts);
             if (!action || pruned || rulesOut(c, false)) continue;
             // -delete leaves a directory that is not empty: only the file itself counts.
