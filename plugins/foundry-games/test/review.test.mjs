@@ -6,6 +6,7 @@ import path from 'node:path';
 import { describe, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { runEngine } from '../lib/engine.mjs';
+import { consentAsk } from '../scripts/run-game.mjs';
 import { ASSETS, RUN, game, script, tempDir, write } from './helpers.mjs';
 
 const lib = (f) => new URL(`../lib/${f}`, import.meta.url).href;
@@ -49,6 +50,35 @@ describe('H2: a licence nobody can act on is not an accounted asset', () => {
       assert.match(r.out, /is not a day written YYYY-MM-DD/);
     }
   });
+  const dated = (own, licence) => ({ expires: own, licence: { title: 'CC-BY-4.0', url: 'https://example.com/l', expires: licence } });
+  test('a permission that ended is found whichever of the two dates says so, the earliest first', () => {
+    const cases = [['2030-01-01', '2020-01-01', '2020-01-01'], ['2020-01-01', '2030-01-01', '2020-01-01'],
+      [undefined, '2020-01-01', '2020-01-01'], ['2021-01-01', '2020-01-01', '2020-01-01'], ['2020-01-01', '2021-01-01', '2020-01-01']];
+    for (const [own, licence, ended] of cases) {
+      const r = check(project({ row: dated(own, licence) }));
+      assert.equal(r.code, 1, `${own} / ${licence}: ${r.out}`);
+      assert.match(r.out, new RegExp(`the permission ended on ${ended}`));
+    }
+    const r = check(project({ row: dated('2030-01-01', '2031-01-01') }));
+    assert.equal(r.code, 0, r.out);
+  });
+  test('the same in a CSV register', () => {
+    const root = project({ files: { '.foundry/registers/asset-rights.csv': 'id,file,origin,holder,licence.title,licence.url,licence.expires,expires\nhero,art/hero.png,licensed,Example,CC-BY-4.0,https://example.com/l,2020-01-01,2030-01-01\n' } });
+    fs.rmSync(path.join(root, '.foundry/registers/asset-rights.json'));
+    const r = check(root);
+    assert.equal(r.code, 1, r.out);
+    assert.match(r.out, /the permission ended on 2020-01-01/);
+  });
+  test('one unreadable date of the two cannot be measured, and an ended one is still printed', () => {
+    for (const [own, licence] of [['2030-01-01', 'next spring'], ['next spring', '2030-01-01'], ['2030-01-01', 20200101], [20200101, undefined], [['2030-01-01'], undefined], [[], undefined]]) {
+      const r = check(project({ row: dated(own, licence) }));
+      assert.equal(r.code, 2, `${own} / ${licence}: ${r.out}`);
+      assert.match(r.out, /is not a day written YYYY-MM-DD/);
+    }
+    const r = check(project({ row: dated('next spring', '2020-01-01') }));
+    assert.equal(r.code, 2, r.out);
+    assert.match(r.out, /the permission ended on 2020-01-01/);
+  });
 });
 
 describe('M7: the printed command cannot carry a second command', () => {
@@ -69,6 +99,56 @@ describe('M7: the printed command cannot carry a second command', () => {
     fs.renameSync(g.root, spaced);
     const r = script(RUN, [spaced], { home: g.home });
     assert.match(r.out, /node "[^"]*run-game\.mjs" "[^"]*my game" --engine "[^"]*fake-godot\.mjs" --allow-this-project/);
+  });
+  // What each shell hands to `node` when a person pastes the line. `node` is a function that prints.
+  const SHELLS = [['sh'], ['dash'], ['bash', '--noprofile', '--norc'], ['zsh', '-f']]
+    .filter(([name]) => process.platform !== 'win32' && !spawnSync(name, ['-c', ':']).error);
+  const lineOf = (message) => message.match(/node .*--allow-this-project$/s)?.[0] ?? null;
+  const literal = (paths) => {
+    const line = lineOf(consentAsk(...paths, 'linux'));
+    if (line === null) return false;
+    for (const [name, ...options] of SHELLS) {
+      const r = spawnSync(name, [...options, '-c', `node() { printf '%s\\n' "$@"; }\n${line}`], { encoding: 'utf8', timeout: 5000 });
+      assert.deepEqual([r.status, r.stdout.split('\n')], [0, [paths[0], paths[1], '--engine', paths[2], '--allow-this-project', '']], `${name}: ${line}\n${r.stderr}`);
+    }
+    return true;
+  };
+  test('a backslash in a path never reaches a shell', (t) => {
+    if (!SHELLS.length) return t.skip('no such shell here');
+    const plain = ['/a/run-game.mjs', '/b/my game', '/c/godot'];
+    for (const at of [0, 1, 2]) {
+      for (const bad of ['/x/end\\', '/x/two\\\\', '/x/a\\b', '/x/a\\ b\\']) {
+        assert.equal(literal(plain.map((p, i) => (i === at ? bad : p))), false, `${bad} is printed at ${at}`);
+      }
+    }
+    assert.equal(literal(plain.map((p) => `${p}\\`)), false);
+    return undefined;
+  });
+  test('every other character that is let through stays one literal argument', (t) => {
+    if (!SHELLS.length) return t.skip('no such shell here');
+    for (let code = 32; code < 127; code += 1) {
+      const c = String.fromCharCode(code);
+      if (c !== '/') literal([`/a/${c}x/run-game.mjs`, `/b/x${c}y ${c}`, `/c/${c}${c}`]);
+    }
+    assert.equal(literal(['/a/run-game.mjs', "/b/l'été (2) [x] =(a) ~", '/c/godot']), false);
+    assert.equal(literal(['/a/run-game.mjs', "/b/l'été (2) [x] =(a), @b+c", '/c/=godot']), true);
+    return undefined;
+  });
+  test('on Windows a backslash separates folders, and only a path that ends in one is refused', () => {
+    const paths = ['C:\\p\\run-game.mjs', 'C:\\my game', 'C:\\godot.exe'];
+    assert.match(consentAsk(...paths, 'win32'), /node "C:\\p\\run-game\.mjs" "C:\\my game" --engine "C:\\godot\.exe" --allow-this-project$/);
+    assert.equal(lineOf(consentAsk(paths[0], 'C:\\', paths[2], 'win32')), null);
+  });
+  test('a project folder that ends in a backslash gets a clear refusal', (t) => {
+    if (process.platform === 'win32') return t.skip('a name cannot hold a backslash here');
+    const g = game({ allow: false });
+    const bad = path.join(tempDir(), 'game\\');
+    fs.renameSync(g.root, bad);
+    const r = script(RUN, [bad], { home: g.home });
+    assert.equal(r.code, 2, r.out);
+    assert.doesNotMatch(r.out, /node .*--allow-this-project/);
+    assert.match(r.out, /a shell would read.*rename the folder/);
+    return undefined;
   });
 });
 

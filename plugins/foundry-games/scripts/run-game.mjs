@@ -15,12 +15,18 @@ import { startedDirectly } from '../lib/entry.mjs';
 const NOT_LOOKED_AT = 'whether the game is right, finished or fun; anything drawn on screen (headless draws nothing); paths through the game that this run did not take.';
 const DEFAULT_TIMEOUT = 600;
 
-/** Inside double quotes a shell reads none of these; a path with anything else is not put in a command. */
+/** Inside double quotes a shell reads none of these but the backslash, see isPlain. Nothing else is put in a command. */
 const PLAIN_PATH = /^[\p{L}\p{N}_./\\: +@,=()'[\]-]+$/u;
 
-export function consentAsk(program, root, engine) {
+/**
+ * A backslash is only a folder separator on Windows. Elsewhere it is part of a name and a shell reads it,
+ * and at the end of a path it takes away the closing quote, on every system.
+ */
+const isPlain = (p, platform) => PLAIN_PATH.test(p) && !p.endsWith('\\') && (platform === 'win32' || !p.includes('\\'));
+
+export function consentAsk(program, root, engine, platform = process.platform) {
   const paths = [program, root, engine];
-  if (!paths.every((p) => PLAIN_PATH.test(p))) {
+  if (!paths.every((p) => isPlain(p, platform))) {
     return 'a path holds characters a shell would read, so no command is printed: rename the folder or the engine, then run the check again';
   }
   const [script, project, godot] = paths.map((p) => `"${p}"`);

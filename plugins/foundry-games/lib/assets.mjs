@@ -6,6 +6,11 @@ import { defect, note, unmeasured } from './report.mjs';
 
 const isDay = (s) => /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s)) && new Date(s).toISOString().startsWith(s);
 
+/** The two ends a permission can have, the row's and the licence's. Only a missing or empty one is absent. */
+const endsOf = (row) => [...new Set([row.expires, row.licence?.expires]
+  .filter((v) => v !== undefined && v !== null && !(typeof v === 'string' && !v.trim()))
+  .map((v) => (typeof v === 'string' ? v.trim() : JSON.stringify(v))))];
+
 const text = (v) => (typeof v === 'string' && v.trim() ? v.trim() : null);
 
 // The register's `licence.title` is a free title ("Licence page" in its own example). It is read as a
@@ -27,7 +32,8 @@ function fromRow(row, reuse) {
     own,
     notCommercial: row.commercialUse === 'not-allowed',
     attribution: text(row.attribution),
-    expires: text(row.expires) ?? text(row.licence?.expires),
+    expires: endsOf(row).filter(isDay).sort()[0] ?? null,
+    unreadableEnds: endsOf(row).filter((end) => !isDay(end)),
     conflict: licence && reuse.licences.length && !reuse.licences.some((l) => identifiers(l).includes(licence.toLowerCase()))
       ? `the register says ${licence} and the REUSE files say ${reuse.licences.join(', ')}` : null,
     ai: generated ? 'yes' : reuse.ai ?? 'not stated',
@@ -46,6 +52,7 @@ const fromReuse = (reuse) => ({
   notCommercial: false,
   attribution: null,
   expires: null,
+  unreadableEnds: [],
   conflict: null,
   ai: reuse.ai ?? 'not stated',
   aiConflict: false,
@@ -80,8 +87,8 @@ export function judgeAsset(report, asset, { root, tomls, rows, refused, today })
   if (!d.source) say('no source in the register: the page or file that gives the permission');
   if (d.conflict) say(d.conflict);
   if (d.aiConflict) say('the register says it was generated and the side file says AI-Made: no');
-  if (d.expires && !isDay(d.expires)) unmeasured(report, asset.file, `the end of the permission, "${d.expires}", is not a day written YYYY-MM-DD`);
-  else if (d.expires && d.expires < today) say(`the permission ended on ${d.expires}`);
+  for (const end of d.unreadableEnds) unmeasured(report, asset.file, `the end of the permission, "${end}", is not a day written YYYY-MM-DD`);
+  if (d.expires && d.expires < today) say(`the permission ended on ${d.expires}`);
   if (d.notCommercial) note(report, `${asset.file}: recorded as not for commercial use`);
   judgeRefused(report, asset.file, d, refused);
   return { ...asset, ...d };
