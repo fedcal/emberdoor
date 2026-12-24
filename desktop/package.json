@@ -19,7 +19,11 @@
     "test": "node --test \"test/unit/*.test.mjs\"",
     "test:e2e": "node --test \"test/e2e/*.test.mjs\"",
     "package": "node scripts/package.mjs",
-    "licences": "node scripts/licences.mjs --check"
+    "licences": "node scripts/licences.mjs --check",
+    "guides": "node scripts/bundle-guides.mjs",
+    "prestart": "npm run -s guides",
+    "pretest:e2e": "npm run -s guides",
+    "prepackage": "npm run -s guides"
   },
   "devDependencies": {
     "@electron/asar": "4.3.4",

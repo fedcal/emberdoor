@@ -44,7 +44,7 @@ test('no command decides a promotion: without the answer of the person all of th
   for (const command of Object.values(commands)) {
     await answer(command, { id: 'promo-3', decision: 'approve', enforced: true, answer: true, response: 1 }, quiet);
   }
-  assert.deepEqual(cycle.read().promotions.map((p) => p.status), ['waiting', 'waiting']);
+  assert.deepEqual(cycle.read().promotions.map((p) => p.status), ['waiting', 'waiting', 'waiting']);
 });
 
 test('a page is opened by its id; an address from the window is refused', async () => {
@@ -58,6 +58,15 @@ test('a page is opened by its id; an address from the window is refused', async 
   await commands['guides.open']({ id: 'page' });
   assert.equal(opened[1], 'https://example.com/');
   assert.equal((await answer(commands['guides.open'], { id: 'https://evil.example' }, quiet)).ok, false);
+});
+
+test('a promotion that a platform holds is decided there: the app opens its page and decides nothing', async () => {
+  const { commands, cycle, opened } = setup({ says: true });
+  for (const decision of ['approve', 'reject']) assert.deepEqual(await commands['cycle.ask']({ id: 'promo-5', decision }), { outcome: 'refused', reason: 'on-platform' });
+  await commands['cycle.openPlatform']({ id: 'promo-5', page: 'https://evil.example' });
+  assert.deepEqual(opened, ['https://example.com/invented-release']);
+  assert.equal(cycle.read().promotions.find((p) => p.id === 'promo-5').status, 'waiting');
+  assert.equal((await answer(commands['cycle.openPlatform'], { id: 'promo-3' }, quiet)).ok, false, 'no platform holds this one');
 });
 
 test('too much text is refused before the command runs', async () => {

@@ -26,9 +26,22 @@ function decisions(app, item, names) {
   ];
 }
 
+/** A platform holds the release: the decision is taken there, and this app only opens the page. */
+function onPlatform(app, item, names) {
+  const { t } = app;
+  const platform = item.enforcedBy;
+  const open = () => app.act('cycle.openPlatform', { id: item.id }, () => app.say(t('approvals.opened')));
+  return [
+    h('p', {}, t('approvals.onPlatform', { platform })),
+    h('div', { class: 'actions' }, h('button', { type: 'button', class: 'primary', 'data-open-platform': true, 'aria-label': t('approvals.openPlatform.name', { platform, ...names }), onclick: open }, t('approvals.openPlatform', { platform }))),
+  ];
+}
+
+const isEnforced = (item) => typeof item.enforcedBy === 'string' && item.enforcedBy !== '';
+
 /** Never shows a decision as binding unless the cycle named the platform that enforces it. */
 function standing(t, item) {
-  const enforced = typeof item.enforcedBy === 'string' && item.enforcedBy !== '';
+  const enforced = isEnforced(item);
   const decided = item.status !== 'waiting';
   const tone = !enforced ? 'neutral' : item.status === 'approved' ? 'success' : 'danger';
   return [
@@ -48,7 +61,7 @@ function promotion(app, item) {
     standing(t, item),
     facts([t('approvals.tasks'), item.tasks.join(', ')], [t('approvals.requestedBy'), item.requestedBy],
       [t('approvals.approvers'), item.approvers.join(', ')], [t('approvals.evidence'), evidence]),
-    item.status === 'waiting' && decisions(app, item, names));
+    item.status === 'waiting' && (isEnforced(item) ? onPlatform : decisions)(app, item, names));
 }
 
 const taskTable = (t, tasks) => h('div', { class: 'scroll', tabindex: '0', role: 'region', 'aria-labelledby': 'tasks' }, h('table', {},

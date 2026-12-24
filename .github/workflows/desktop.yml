@@ -2,14 +2,15 @@ name: Desktop app
 
 # Builds and tests Foundry Desktop (desktop/) on the three systems it is meant for.
 # It publishes nothing: no release, no uploaded artefact, no signing identity, no secret.
+# The end-to-end test runs the real `foundry doctor`, so a change of the kernel starts it too.
 # Actions are pinned by commit SHA: a moving tag is a supply-chain hole.
 
 on:
   push:
     branches: [main]
-    paths: ['desktop/**', '.github/workflows/desktop.yml']
+    paths: ['desktop/**', 'plugins/foundry-core/**', '.github/workflows/desktop.yml']
   pull_request:
-    paths: ['desktop/**', '.github/workflows/desktop.yml']
+    paths: ['desktop/**', 'plugins/foundry-core/**', '.github/workflows/desktop.yml']
   workflow_dispatch:
 
 permissions:

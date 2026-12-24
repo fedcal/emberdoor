@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createApprovals } from '../../src/core/approvals.mjs';
+import { createApprovals, platformPage } from '../../src/core/approvals.mjs';
 import { createDemoCycle } from '../../src/core/demo-cycle.mjs';
 
 function setup(askPerson, { person = 'maria' } = {}) {
@@ -76,4 +76,12 @@ test('what the window reads is a copy', () => {
   const cycle = createDemoCycle();
   cycle.read().promotions[0].status = 'approved';
   assert.equal(cycle.read().promotions[0].status, 'waiting');
+});
+
+test('only an https page of a platform that holds the release is opened', () => {
+  const at = (page, enforcedBy = 'GitHub') => platformPage({ page, enforcedBy });
+  assert.equal(at('https://github.com/a/b'), 'https://github.com/a/b');
+  for (const page of ['http://github.com/a', 'javascript:alert(1)', 'file:///etc/passwd', 'https://a:b@github.com', 'nowhere', null]) assert.equal(at(page), null, String(page));
+  assert.equal(at('https://github.com/a/b', null), null);
+  assert.equal(platformPage(undefined), null);
 });

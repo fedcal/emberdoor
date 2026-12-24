@@ -38,7 +38,9 @@ platforms with a complete guide from the shared file, moving from **0** to **all
 
 **Exit criteria:**
 
-- [ ] The app is built from the file that generates the site's pages; the fixture is no longer in the package (-023).
+- [x] The reader takes the real shape of the shared file and refuses what it would not show (-023).
+- [ ] The shared file is on the same branch, the app is built from it, and the fixture is no longer in the package (-023).
+- [ ] The guides' text is reviewed by its owners.
 - [ ] A test opens each guide in both languages with no network (-021, -022).
 - [ ] The list of paid plans in the configuration comes from the same file, and `platform-limits.mjs` is deleted (-009).
 - [ ] No platform is "connected" without a check that a test can make fail (-021).

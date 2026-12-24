@@ -15,7 +15,7 @@ The maintainer, 2026-12-24, relayed by the coordinator:
 
 ## Counts
 
-37 requirements. By slice: DA-1 19, DA-2 5, DA-3 3, DA-4 3, DA-5 6, DA-6 1. By priority: 34 `must`, 2 `should`, 1 `could`. Built and tested on macOS arm64: 19; in part, on a fixture, or written and not run: 4; planned: 14.
+37 requirements. By slice: DA-1 19, DA-2 5, DA-3 3, DA-4 3, DA-5 6, DA-6 1. By priority: 34 `must`, 2 `should`, 1 `could`. Built and tested on macOS arm64: 19; built with a limit that its state names, or written and not run: 6; planned: 12.
 
 ## What is an assumption, and whose
 
@@ -212,16 +212,17 @@ As a Claude Code user, I want it opened in my project with my own sign-in.
 
 ### REQ-DESK-021 · The Connect view lists the platforms with their state
 
-Priority: must · Slice: DA-2 · State: built on a fixture
+Priority: must · Slice: DA-2 · State: built; the app can check only Foundry
 
 As a project lead, I want to see what is connected.
 
 - **Given** a platform, **when** it is listed, **then** its state is "not connected", "connected" or "could not be checked".
 - **Given** a platform the app cannot ask, **when** it is listed, **then** the state is never "connected", and the reason is given.
+- **Given** the Foundry plugin installed, **when** its checks failed or were not run in this project, **then** the state is not "connected".
 
 ### REQ-DESK-022 · Each platform has a complete guide
 
-Priority: must · Slice: DA-2 · State: built on a fixture
+Priority: must · Slice: DA-2 · State: built, read from the shared file when it is present
 
 As a project lead, I want to connect a platform without searching elsewhere.
 
@@ -230,7 +231,7 @@ As a project lead, I want to connect a platform without searching elsewhere.
 
 ### REQ-DESK-023 · The guides have one source
 
-Priority: must · Slice: DA-2 · State: planned
+Priority: must · Slice: DA-2 · State: built; the shared file is on another branch
 
 As the maintainer, I want to write each step once.
 
@@ -281,7 +282,7 @@ As a project lead, I want to see tasks, evidence and releases.
 
 ### REQ-DESK-029 · An enforced approval is given on its platform
 
-Priority: must · Slice: DA-4 · State: planned
+Priority: must · Slice: DA-4 · State: built on invented data; reading the result back is planned
 
 As an approver, I want to decide where the decision counts.
 

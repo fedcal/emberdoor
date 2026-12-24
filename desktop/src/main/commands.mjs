@@ -37,7 +37,7 @@ export function createCommands({ about, settings, store, cycle, approvals, workb
     'config.save': async (config) => store.save(needProject(), config),
     'guides.read': async () => guides,
     'guides.open': async (request) => {
-      const page = linkOf(guides, request?.id);
+      const page = guides && linkOf(guides, request?.id);
       if (!page) throw new CommandError('unexpected');
       await openPage(page);
     },
@@ -48,6 +48,11 @@ export function createCommands({ about, settings, store, cycle, approvals, workb
       await openPage(page);
     },
     'cycle.read': async () => cycle.read(),
+    'cycle.openPlatform': async (request) => {
+      const page = approvals.pageOf(request?.id);
+      if (!page) throw new CommandError('unexpected');
+      await openPage(page);
+    },
     'cycle.ask': async (request) => approvals.request({ id: request?.id, decision: request?.decision }),
   });
 }

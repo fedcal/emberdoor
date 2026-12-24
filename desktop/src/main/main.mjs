@@ -42,6 +42,17 @@ function createWindow() {
   return window;
 }
 
+/** The guides copied by scripts/bundle-guides.mjs, or the fixture. Null leaves the rest of the app working. */
+async function loadGuides() {
+  const read = async (name) => readGuides(JSON.parse(await readFile(path.join(SOURCE, 'data', name), 'utf8')));
+  try {
+    return await read('guides.json').catch((error) => { if (error.code === 'ENOENT') return read('guides.fixture.json'); throw error; });
+  } catch (error) {
+    console.error(`guides: ${error.message}`);
+    return null;
+  }
+}
+
 /** Opens the person's own Claude Code through its own link. `not-ready` when no program answers the link. */
 async function openClaude(project) {
   const link = claudeLink(project, process.platform);
@@ -76,7 +87,7 @@ async function start() {
     approvals: createApprovals({ read, decide, person, askPerson: createAskPerson({ dialog, window: () => window, translate }) }),
     workbench: createWorkbench({ env: process.env, platform: process.platform, home: os.homedir(), files, run }),
     openClaude,
-    guides: readGuides(JSON.parse(await readFile(path.join(SOURCE, 'data', 'guides.json'), 'utf8'))),
+    guides: await loadGuides(),
     openPage: (page) => shell.openExternal(page),
     async chooseFolder() {
       const chosen = await dialog.showOpenDialog(window, { title: translate()('project.choose'), properties: ['openDirectory'] });

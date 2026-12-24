@@ -113,7 +113,7 @@ This page is generated from section 7.2 of [`ROADMAP.md`](https://github.com/fed
 
 ## Architecture decision records
 
-6 of 7 records are accepted. Each record is a file in [`docs/adr/`](https://github.com/fedcal/foundry/tree/main/docs/adr); an accepted record is never edited except for its status line.
+6 of 8 records are accepted. Each record is a file in [`docs/adr/`](https://github.com/fedcal/foundry/tree/main/docs/adr); an accepted record is never edited except for its status line.
 
 | Record | Title | Status | Date | Supersedes |
 | --- | --- | --- | --- | --- |
@@ -124,6 +124,7 @@ This page is generated from section 7.2 of [`ROADMAP.md`](https://github.com/fed
 | [0005](https://github.com/fedcal/foundry/blob/main/docs/adr/0005-security-levels-as-category-decisions.md) | Set security strictness per category at one of four named levels, as decisions over the registered gates | accepted | 2026-12-08 | — |
 | [0006](https://github.com/fedcal/foundry/blob/main/docs/adr/0006-configuration-layers.md) | Resolve configuration from global, team and local layers; local wins unless the team locks the key | accepted | 2026-12-08 | — |
 | [0007](https://github.com/fedcal/foundry/blob/main/docs/adr/0007-version-roll-over-and-phase-names.md) | Roll version numbers over after patch 10 and stop using them to mark phases | accepted | 2026-12-08 | — (ADR-0001, in part) |
+| [0010](https://github.com/fedcal/foundry/blob/main/docs/adr/0010-build-the-desktop-app-with-electron.md) | Build the desktop app with Electron, in its own directory, and decide only in a system dialog | proposed | 2026-12-24 | — |
 
 ## Open questions
 

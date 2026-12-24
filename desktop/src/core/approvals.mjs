@@ -14,12 +14,20 @@ export const DECISIONS = Object.freeze(['approve', 'reject']);
 /** True only when the cycle names the platform; anything else counts as not enforced. */
 export const isEnforced = (promotion) => typeof promotion.enforcedBy === 'string' && promotion.enforcedBy !== '';
 
+/** Where a person decides on a promotion that a platform holds: an https address, or null. */
+export function platformPage(promotion) {
+  if (!promotion || !isEnforced(promotion) || typeof promotion.page !== 'string' || !URL.canParse(promotion.page)) return null;
+  const url = new URL(promotion.page);
+  return url.protocol === 'https:' && !url.username && !url.password ? url.href : null;
+}
+
 export function createApprovals({ read, decide, askPerson, person }) {
   let open = false;
   const waiting = (id) => read().promotions.find((p) => p.id === id && p.status === 'waiting');
 
   function refusal(promotion, decision) {
     if (!promotion) return 'not-waiting';
+    if (isEnforced(promotion)) return 'on-platform';
     if (decision !== 'approve') return null;
     if (promotion.blockers.length > 0) return 'blocked';
     return promotion.requestedBy === person ? 'own-request' : null;
@@ -34,12 +42,15 @@ export function createApprovals({ read, decide, askPerson, person }) {
     if (reason) return { outcome: 'refused', reason };
     open = true;
     try {
-      if ((await askPerson({ promotion: shown, decision, person, enforced: isEnforced(shown), demo: read().source === 'demo' })) !== true) return { outcome: 'cancelled' };
+      if ((await askPerson({ promotion: shown, decision, person, demo: read().source === 'demo' })) !== true) return { outcome: 'cancelled' };
       if (waiting(id)?.revision !== shown.revision) return { outcome: 'refused', reason: 'changed' };
       await decide({ id, revision: shown.revision, decision, person });
       return { outcome: 'decided' };
     } finally { open = false; }
   }
 
-  return { request };
+  /** The page of a waiting promotion. Opening it decides nothing. */
+  const pageOf = (id) => platformPage(waiting(id));
+
+  return { request, pageOf };
 }

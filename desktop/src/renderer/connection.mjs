@@ -1,12 +1,19 @@
 /**
  * The state of a platform, `{ state, why }`. "Connected" needs a check that was made: a value typed
- * in the configuration is not one. Today the app can check only the Foundry plugin.
+ * in the configuration is not one. Today the app can check only Foundry: the plugin has to be there
+ * and on, and `foundry doctor` has to pass in this project.
  */
-export function connectionOf(id, { project, programs }) {
+const AFTER_CHECKS = {
+  passed: { state: 'connected', why: 'checks-passed' },
+  failed: { state: 'not-connected', why: 'checks-failed' },
+};
+
+export function connectionOf(id, { project, programs, doctor }) {
   if (id !== 'foundry') return { state: 'unchecked', why: 'no-check' };
   if (!project || !programs) return { state: 'unchecked', why: 'no-project' };
   const { state, enabled } = programs.foundry;
   if (state === 'absent') return { state: 'not-connected', why: 'plugin-absent' };
   if (state !== 'found') return { state: 'unchecked', why: 'no-claude' };
-  return enabled ? { state: 'connected', why: 'plugin-found' } : { state: 'not-connected', why: 'plugin-off' };
+  if (!enabled) return { state: 'not-connected', why: 'plugin-off' };
+  return AFTER_CHECKS[doctor?.verdict] ?? { state: 'unchecked', why: doctor ? 'checks-unclear' : 'checks-not-run' };
 }

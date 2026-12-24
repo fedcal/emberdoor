@@ -33,7 +33,7 @@ The project folder is untrusted: it can come from anyone. The page is treated as
 | T9 | A secret typed by mistake is saved, shown or logged | known shapes are refused, the value is not repeated in the error, only references are accepted. **Left over:** a secret with no known shape, typed in a free text field such as a name | e2e "a password in a credential field…" |
 | T10 | The app's own environment leaks keys to child programs | an allow-list of variables | `environment.test.mjs` |
 | T11 | The page sends data out | every request that is not the app's own page is cancelled; `default-src 'none'` | e2e "cannot reach the network" |
-| T12 | A look-alike address is opened in the browser | the page gives an id, never an address; addresses are https and in our own list | `commands.test.mjs` "a page is opened by its id" |
+| T12 | A look-alike address is opened in the browser | the page gives an id, never an address; addresses are https, and come from the guides' file or from the cycle. **Left over:** the host of a release's page is not yet compared with the project's repository | `commands.test.mjs` "a page is opened by its id" |
 | T13 | The app is changed after it is built | the archive's hash is checked at start (macOS and Windows). **Left over:** builds are unsigned, so nothing proves who made them. No public download until they are signed | `check-package.mjs` reads the fuse, not a tampered archive |
 | T14 | A dependency carries hostile code | none is shipped; those that build are pinned with checksums and installed without their scripts. **Left over:** Electron itself is trusted | `licences.mjs --check` |
 

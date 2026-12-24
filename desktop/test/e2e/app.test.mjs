@@ -38,15 +38,20 @@ describe('a project, from opening it to a decision', () => {
 
   test('the Connect view shows a state for each platform, and a guide with every part', async () => {
     await s.page.locator('#view-connect').click();
-    assert.equal(await s.page.locator('[data-platform=foundry]').getAttribute('data-connection'), WINDOWS ? 'unchecked' : 'connected');
-    assert.equal(await s.page.locator('[data-connection=connected]').count(), WINDOWS ? 0 : 1);
+    assert.equal(await s.page.locator('[data-platform=foundry]').getAttribute('data-connection'), WINDOWS ? 'unchecked' : 'not-connected', 'the doctor failed in this empty project');
+    assert.equal(await s.page.locator('[data-connection=connected]').count(), 0);
     await s.page.locator('#toggle-foundry').press('Enter');
-    assert.equal(await s.page.locator('#guide-foundry h4').count(), 7);
+    for (const part of ['steps', 'check', 'disconnect']) await s.page.locator(`#guide-foundry [data-part=${part}]`).waitFor();
+    const platform = s.page.locator('[data-platform]:not([data-platform=foundry])').first();
+    assert.equal(await platform.getAttribute('data-connection'), 'unchecked');
     assert.equal(await s.page.locator('#toggle-foundry').evaluate((e) => e === document.activeElement), true, 'focus stayed on the button');
     assert.equal(await s.page.locator('main input').count(), 0, 'no field asks for a value');
     await s.app.evaluate(({ shell }) => { shell.openExternal = async (url) => { globalThis.opened = url; }; });
-    await s.page.locator('#link-foundry-page').click();
-    assert.equal(await s.app.evaluate(() => globalThis.opened), 'https://example.com/');
+    await s.page.locator('[id^=link-foundry-]').first().click();
+    assert.match(await s.app.evaluate(() => globalThis.opened), /^https:\/\//);
+    await platform.locator('[aria-expanded]').click();
+    for (const part of ['steps', 'permissions', 'check', 'disconnect', 'paid', 'missing']) await platform.locator(`[data-part=${part}]`).waitFor();
+    assert.ok((await s.page.locator('[data-unavailable]').count()) > 0);
   });
 
   test('a password in a credential field is refused and is written nowhere', async () => {
@@ -88,7 +93,8 @@ describe('a project, from opening it to a decision', () => {
     await s.page.locator('#view-approvals').click();
     const cards = await s.page.locator('article').count();
     assert.equal(await s.page.locator('article .demo').count(), cards);
-    assert.equal(await s.page.locator('article [data-enforced=false]').count(), cards);
+    assert.equal(await s.page.locator('article [data-enforced=false]').count(), cards - 1);
+    assert.equal(await s.page.locator('[data-promotion=promo-5] [data-decision]').count(), 0, 'what a platform holds is decided there');
     assert.equal(await s.page.locator('[data-promotion=promo-4] [data-decision=approve]').isDisabled(), true);
   });
 
@@ -144,7 +150,7 @@ describe('without Claude Code, Foundry and Node.js', () => {
     await press('view-config');
     await s.page.locator('#config').waitFor();
     await press('view-approvals');
-    assert.equal(await s.page.locator('article').count(), 2);
+    assert.equal(await s.page.locator('article').count(), 3);
   });
 
   test('no WCAG 2.2 AA problem that a program can find, in both languages and both themes', async () => {
@@ -158,7 +164,7 @@ describe('without Claude Code, Foundry and Node.js', () => {
         for (const view of VIEWS) {
           await s.page.locator(`#view-${view}`).click();
           if (view === 'config') { await s.page.locator('#save').click(); await s.page.locator('#config-errors').waitFor(); }
-          if (view === 'connect' && !(await s.page.locator('.guide').count())) await s.page.locator('#toggle-example').click();
+          if (view === 'connect' && !(await s.page.locator('.guide').count())) await s.page.locator('[id^=toggle-]').nth(1).click();
           const found = await s.script(`axe.run(document, { runOnly: ${JSON.stringify(TAGS)} }).then((r) => ({ checked: r.passes.length, wrong: r.violations.map((v) => v.id + ': ' + v.nodes.map((n) => n.target).join(' ')) }))`);
           assert.deepEqual(found.wrong, [], `${language} ${theme} ${view}`);
           assert.ok(found.checked > 10);

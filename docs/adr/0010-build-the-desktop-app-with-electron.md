@@ -102,27 +102,28 @@ test or a primary source, 5 with headroom.
 |---|---|---|---|---|---|
 | D1 only a person decides | 25 | 4 | 3 | 1 | 1 |
 | D2 upkeep | 20 | 3 | 3 | 4 | 5 |
-| D3 one source, starts alone | 15 | 4 | 3 | 1 | 1 |
-| D4 the real window is tested | 10 | 4 | 1 | 4 | 5 |
+| D3 one source, starts alone | 15 | 3 | 3 | 1 | 1 |
+| D4 the real window is tested | 10 | 3 | 1 | 4 | 5 |
 | D5 accessibility | 10 | 4 | 3 | 3 | 1 |
 | D6 size | 10 | 0 | 3 | 5 | 5 |
 | D7 without Claude Code | 10 | 4 | 3 | 1 | 1 |
-| **Weighted total** | **100** | **340** | **280** | **250** | **260** |
+| **Weighted total** | **100** | **315** | **280** | **250** | **260** |
 
 Evidence for each 4 and 5. A: D1 `desktop/test/e2e/app.test.mjs`, "neither a script in the page nor
-a cancelled dialog approves"; D3 a package was built and started on macOS arm64, and Electron
-publishes the three systems (S4), but **Windows and Linux were not run**; D4 the same tests, run on
-macOS arm64 only; D5 axe-core, 0 violations in 12 combinations; D7 the end-to-end test without
+a cancelled dialog approves"; D5 axe-core, 0 violations in 16 combinations; D7 the end-to-end test without
 Claude Code and Node.js. C: D2, D4, D6 no runtime is shipped, and Playwright drives browsers. D: D2,
-D4, D6 `plugins/*/test`, run on three systems by `.github/workflows/validate.yml`.
+D4, D6 `plugins/*/test`, run on three systems by `.github/workflows/validate.yml`. A has 3 on D3 and D4: the package and
+the tests ran on macOS arm64 only. Three systems passing would make both a 4, and the total 340.
 
 **Sensitivity.**
 
-- *All the weight of D1 moved to D2:* D 360, C 325, A 315, B 280. **The winner changes.** If
+- *All the weight of D1 moved to D2:* D 360, C 325, A 290, B 280. **The winner changes.** If
   approvals need no protection from programs, the command line is the better product.
-- *One point less for every 3:* A 320, D 260, C 240, B 190. The order of the first does not change.
+- *One point less for every 3:* A 270, D 260, C 240, B 190. A stays first, by less than 10%.
+  Between those two the maintainer's request decides: D leaves out the people the app is for.
 - *A fair handicap for B.* A was built and B was not, so A collects the 4s. If a Tauri prototype
-  reached 4 on D1, D3, D6 and D7, B would score 340: a **tie**. A tie is decided by the cost to undo.
+  reached 4 on D1, D3, D6 and D7, B would score 340: more than A today, and a **tie** with A once
+  three systems pass. A tie is decided by the cost to undo.
   Leaving A keeps the window and moves tested JavaScript; leaving B means first having written Rust.
 
 ## Decision outcome
@@ -138,21 +139,25 @@ option that keeps programs away from the decision without adding a language to t
    runs the installed plugin's command line, with the person's own Node.js, and reads its output.
 2. **Three layers.** `src/core` is plain Node, tested without Electron. `src/main` wires it to the
    system. `src/renderer` has no Node, no network and no HTML parsing; it reaches the app through one
-   function and a fixed list of commands.
+   function and a fixed list of commands. The integration guides are data of `foundry-core`, copied in
+   when the app is built, so the app and the site show the same text and the view works offline.
 3. **Approval.** The page sends an id and a word. The dialog's text comes from the cycle, its default
    is Cancel, and a change while it is open cancels it. No port, link or argument can open a project
    or a dialog; the packaged app refuses debugger switches.
-4. **Enforced or only noted.** The cycle names the platform that was seen to hold the release. With
-   no name the app says "Not enforced", the button says "Note my approval", and the result is "Approval
-   noted". The real authority for production is the forge's own approval, by a signed-in account.
-5. **The cycle's data** comes through two functions, `read` and `decide`
+4. **Enforced or only noted.** The cycle names the platform that was seen to hold the release. Then the
+   app takes no decision: it opens that platform's page, where a signed-in account decides. With no
+   name the app says "Not enforced", its dialog offers "Note my approval", and the result is "Approval
+   noted".
+5. **A gap left open.** Until the delivery cycle's tenant file exists, the configuration is kept by
+   the app, so REQ-DELIV-055 ("the same files as the command line") is not met yet. REQ-DESK-027 closes it.
+6. **The cycle's data** comes through two functions, `read` and `decide`
    (`desktop/src/core/demo-cycle.mjs`). Today they return invented data, marked as a demo on the page,
    on each card and in the dialog.
-6. **Repository rule to change.** `CLAUDE.md` allows `npm` only under `site/`. This decision needs
+7. **Repository rule to change.** `CLAUDE.md` allows `npm` only under `site/`. This decision needs
    `desktop/` added there; that edit is the maintainer's and was not made with this record.
-7. **Claude Code** is opened by its documented link with the folder and no prompt (S9). Nothing is
+8. **Claude Code** is opened by its documented link with the folder and no prompt (S9). Nothing is
    read from its files, and it is asked two questions: its version and its list of plugins.
-8. **Agent activity**, when it comes, is read from the event stream of M66. There is no second one.
+9. **Agent activity**, when it comes, is read from the event stream of M66. There is no second one.
 
 ## Consequences
 

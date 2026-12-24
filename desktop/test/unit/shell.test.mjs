@@ -84,7 +84,7 @@ const promotion = { version: '1.8.0', from: 'acceptance', to: 'production', task
 async function askWith(response, over = {}) {
   let shown;
   const dialog = { showMessageBox: async (_window, options) => { shown = options; return { response }; } };
-  const yes = await createAskPerson({ dialog, window: () => null, translate: () => translator('en') })({ promotion, decision: 'approve', person: 'maria', enforced: false, demo: true, ...over });
+  const yes = await createAskPerson({ dialog, window: () => null, translate: () => translator('en') })({ promotion, decision: 'approve', person: 'maria', demo: true, ...over });
   return { yes, shown };
 }
 
@@ -96,14 +96,14 @@ test('the dialog names the promotion, defaults to Cancel, and only its second bu
   assert.equal((await askWith(0)).yes, false);
 });
 
-test('the dialog says when data is invented and when nothing enforces the decision', async () => {
+test('the dialog says when data is invented, and always that nothing enforces the decision', async () => {
   const loose = (await askWith(0)).shown;
   assert.match(loose.detail, /^Demo:/);
   assert.match(loose.detail, /Not enforced: no platform holds this release/);
   assert.equal(loose.buttons[1], 'Note my approval');
-  const held = (await askWith(0, { enforced: true, demo: false })).shown;
-  assert.doesNotMatch(held.detail, /Demo|Not enforced/);
-  assert.equal(held.buttons[1], 'Approve for production');
+  const real = (await askWith(0, { demo: false })).shown;
+  assert.doesNotMatch(real.detail, /Demo/);
+  assert.match(real.detail, /Not enforced/);
 });
 
 test('the link to Claude Code carries a folder and no prompt', () => {

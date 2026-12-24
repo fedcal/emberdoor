@@ -10,7 +10,8 @@
  * `revision` changes whenever what a person was shown changes; `decide` refuses an old one.
  * `blockers` are the cycle's own reasons why a promotion cannot be approved yet.
  * `enforcedBy` names the platform that was seen to hold the release until a person approves, or is
- * null. It is null here: nothing enforces a decision taken in this app.
+ * null; `page` is then the https address where that person decides. A decision taken in this app is
+ * never enforced, so `decide` is not called for a promotion that a platform holds.
  */
 const TASKS = [
   { id: 'PAY-41', title: 'Refund a card payment', assignee: 'Dario Conti', stage: 'acceptance' },
@@ -25,12 +26,13 @@ const evidence = (unit, endToEnd, functional) => [
 const PROMOTIONS = [
   { id: 'promo-3', version: '1.8.0', tasks: ['PAY-41'], from: 'acceptance', to: 'production', requestedBy: 'Dario Conti', approvers: ['Bianca Neri'], evidence: evidence('passed', 'passed', 'passed') },
   { id: 'promo-4', version: '1.9.0', tasks: ['PAY-44', 'PAY-47'], from: 'development', to: 'acceptance', requestedBy: 'Elisa Fontana', approvers: ['Bianca Neri', 'Carlo Riva'], evidence: evidence('passed', 'failed', 'missing') },
+  { id: 'promo-5', version: '1.7.4', tasks: ['PAY-39'], from: 'acceptance', to: 'production', requestedBy: 'Dario Conti', approvers: ['Bianca Neri'], enforcedBy: 'GitHub', page: 'https://example.com/invented-release', evidence: evidence('passed', 'passed', 'passed') },
 ];
 
 const blockersOf = (promotion) => promotion.evidence.filter((e) => e.result !== 'passed').map((e) => e.kind);
 
 export function createDemoCycle({ now = () => new Date().toISOString() } = {}) {
-  let promotions = PROMOTIONS.map((p) => ({ ...p, revision: 1, status: 'waiting', enforcedBy: null, decidedBy: null, decidedAt: null }));
+  let promotions = PROMOTIONS.map((p) => ({ enforcedBy: null, page: null, ...p, revision: 1, status: 'waiting', decidedBy: null, decidedAt: null }));
 
   const read = () => structuredClone({ source: 'demo', tasks: TASKS, promotions: promotions.map((p) => ({ ...p, blockers: blockersOf(p) })) });
 
