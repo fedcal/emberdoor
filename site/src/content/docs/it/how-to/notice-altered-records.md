@@ -32,9 +32,9 @@ viene sigillato solo se lo indichi con `--include <file>`; una volta nella caten
 
 | Uscita | Significato |
 |---|---|
-| 0 | ogni anello tiene e ogni record sigillato è com'era |
+| 0 | ogni anello tiene e ogni record sigillato è com'era, a parte i fine riga (vedi l'ultima sezione) |
 | 1 | qualcosa non tiene; la riga `BREAKS` indica il primo anello, il file e la riga |
-| 2 | non è stato possibile misurare: nessuna catena, qualcosa che non si è potuto leggere, un file sigillato che non è su questo computer, nessuna risposta da git, una catena in una seconda cartella di stato, un argomento errato. Possono comparire anche righe `BREAKS` |
+| 2 | non è stato possibile misurare: nessuna catena, qualcosa che non si è potuto leggere, un file sigillato che non è su questo computer, per `seal` nessuna risposta da git, una catena in una seconda cartella di stato, un argomento errato. Possono comparire anche righe `BREAKS` |
 
 Un collegamento o una cartella dove dovrebbe esserci un record non viene mai ignorato: è `BREAKS` se il
 percorso era sigillato e `UNREAD` se non lo era. Un record che non si ha il permesso di leggere è `UNREAD`. Un progetto ha una sola catena. Se un'altra
@@ -66,14 +66,20 @@ il commit del registro delle azioni e delle approvazioni insieme alla catena: pr
 contiene comandi e può contenere segreti. Un record tracciato che manca è segnalato come sparito, e `check`
 risponde 1.
 
-Un file sigillato che manca ed è ignorato da git, come una ricevuta che qualcuno ha indicato, nella copia non
-è mai arrivato: `check` scrive `not on this computer` e risponde 2. `seal` aggiunge comunque ciò che c'è. Non
-c'è modo di accettare un file così come rimosso, quindi una catena che ne contiene uno risponde 2 ovunque il
-file manchi, anche sul tuo computer se lo cancelli. Un file indicato da te che git non traccia e non ignora
-in una copia risulta sparito: fanne il commit, oppure non indicarlo.
+Ogni anello dice se il file era tracciato da git quando è stato sigillato, e l'hash dell'anello copre questa
+nota. Un file che manca viene giudicato dalla nota, non da ciò che git dice oggi: ignorarlo o toglierlo da git
+in seguito non cambia nulla. Un file che era tracciato in almeno uno dei suoi sigilli e manca è sparito, e
+`check` risponde 1.
 
-Per rispondere a queste due domande `check` e `seal` interrogano git. Dove git non può rispondere, come in una
-cartella che non è un repository, rispondono 2; `seal` prende comunque i file che indichi.
+Un file che git non tracciava in nessuno dei suoi sigilli, come una ricevuta che qualcuno ha indicato, quando
+manca è `not on this computer`: `check` e `anchor` rispondono 2, e `anchor` non stampa alcuna ancora. `seal`
+aggiunge comunque ciò che c'è, e risponde 2 anche lui. Non c'è modo di accettare un file così come rimosso,
+quindi una catena che ne contiene uno risponde 2 ovunque il file manchi, anche sul tuo computer se lo cancelli.
+
+`check` non chiede nulla a git per giudicare un record; legge da git solo per `--anchor-commit`. `seal` chiede a
+git quali record traccia. Dove git non può rispondere, come in una cartella che non è un repository, `seal` non
+sigilla nulla e risponde 2, a meno che ogni record che prenderebbe sia già nella catena o indicato con
+`--include`. Un file sigillato lì non porta la nota ed è giudicato come tracciato.
 
 ## Tenere un'ancora all'esterno
 
@@ -122,6 +128,8 @@ rilascio. Il comando avvisa se la chiave pubblica si trova dentro il progetto.
 
 - Che un record fosse vero. Una riga scritta falsamente viene concatenata fedelmente come una vera.
 - Nulla su una modifica fatta prima che il record fosse sigillato.
+- Un cambio dei fine riga. CRLF e LF sono letti come uguali, anche in un file binario indicato con
+  `--include`, e così l'ultimo ritorno a capo di un registro.
 - Nulla sulle righe aggiunte dopo l'ultimo sigillo: sono segnalate come non coperte.
 - Senza un'ancora, che la catena non sia stata riscritta o tagliata; con un'ancora, nulla sugli anelli successivi.
 - Che qualcosa sia successo, se non ne è stato scritto alcun record.

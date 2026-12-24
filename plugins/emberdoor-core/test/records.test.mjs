@@ -419,13 +419,13 @@ test('an anchor or a signature says nothing about later links, and the output sa
 const PAGES = {
   en: {
     later: [/links after the anchored or signed one can still be cut or rewritten/i, /new anchor after each seal/i],
-    copy: [/seals only the records that git tracks/i, /not on this computer/i, /--include/],
+    copy: [/seals only the records that git tracks/i, /tracked by git when it was sealed/i, /not on this computer/i, /line ends/i, /--include/],
     moving: [/a branch name or `HEAD` follows whoever can commit/i],
     agent: [/the agent whose actions are recorded/i],
   },
   it: {
     later: [/gli anelli successivi a quello ancorato o firmato si possono ancora tagliare o riscrivere/i, /nuova ancora dopo ogni sigillo/i],
-    copy: [/sigilla solo i record che git traccia/i, /not on this computer/i, /--include/],
+    copy: [/sigilla solo i record che git traccia/i, /tracciato da git quando è stato sigillato/i, /not on this computer/i, /fine riga/i, /--include/],
     moving: [/un nome di ramo o `HEAD` segue chiunque possa fare commit/i],
     agent: [/l'agente di cui si registrano le azioni/i],
   },
@@ -437,6 +437,7 @@ for (const [lang, claims] of Object.entries(PAGES)) {
     for (const claim of Object.values(claims).flat()) assert.match(text, claim);
     assert.doesNotMatch(text, /--anchor-commit (HEAD|main)\b/);
     assert.doesNotMatch(text, /once a receipt is sealed|quando una ricevuta è sigillata|Git is read only when you ask|Git viene letto solo se lo chiedi/i);
+    assert.doesNotMatch(text, /never in the copy|non è mai arrivato|still takes the files you name|prende comunque i file che indichi/i);
   });
 }
 
@@ -477,7 +478,7 @@ test('seal takes what git tracks, says what it left out and why, and takes an ig
   write(dir, 'note.json', '{}\n');
   assert.equal(run(dir, 'seal', '--include', 'note.json').code, 0);
   fs.rmSync(path.join(dir, 'note.json'));
-  assert.equal(run(dir, 'check').code, 1, 'neither tracked nor ignored, and absent: gone');
+  unread(run(dir, 'check'), 'note.json'); // local when it was sealed
 });
 
 test('with nothing tracked, nothing is sealed or created, and the reason is given', (t) => {
@@ -501,10 +502,12 @@ test('a copy of the project passes on what it holds, and says which sealed files
   assert.match(r.out, /not on this computer/);
   assert.doesNotMatch(r.out, /BREAKS|is gone/);
   fs.appendFileSync(path.join(other, LEDGER), `${row(3)}\n`);
-  assert.equal(run(other, 'seal', '--accept-changed').code, 0, 'the rest can still be sealed');
+  const more = run(other, 'seal', '--accept-changed');
+  assert.equal(more.code, 2, more.out);
+  assert.match(more.out, /Sealed 1 new link/, 'the rest is still sealed');
   assert.doesNotMatch(read(other, CHAIN), /"gone"/);
   assert.equal(run(other, 'check').code, 2);
-  assert.equal(run(other, 'anchor').code, 0);
+  unread(run(other, 'anchor'), RECEIPT);
 
   fs.rmSync(path.join(other, APPROVALS));
   const gone = run(other, 'check');
@@ -518,11 +521,9 @@ test('when git cannot answer, the answer is 2', (t) => {
   assert.match(refused.out, /git cannot say .*--include/);
   assert.equal(fs.existsSync(path.join(dir, '.emberdoor', 'audit')), false);
   assert.equal(run(dir, 'seal', '--include', APPROVALS).code, 0, 'a named file needs no git');
-  assert.equal(run(dir, 'check').code, 0, 'nor does a check that finds every sealed file');
+  assert.equal(run(dir, 'check').code, 0);
   fs.rmSync(path.join(dir, APPROVALS));
-  const r = run(dir, 'check');
-  unread(r, APPROVALS);
-  assert.match(r.out, /git cannot say/);
+  assert.equal(run(dir, 'check').code, 1, 'a check asks git nothing: without the note, missing is gone');
 });
 
 test('a break together with something unread is 2 for every command, with the break still printed', (t) => {
@@ -541,8 +542,7 @@ test('control characters in the chain do not reach the terminal', (t) => {
   const dir = sealed(t, { [APPROVALS]: '{}\n' });
   const link = JSON.parse(read(dir, CHAIN));
   const l = { ...link, at: '\u001b[2J\u202e' };
-  const hash = createHash('sha256').update(`record-chain.1\n${JSON.stringify([l.v, l.seq, l.at, l.prev, l.path, l.kind, l.row, l.digest])}`).digest('hex');
-  write(dir, CHAIN, `${JSON.stringify({ ...l, hash })}\n`);
+  write(dir, CHAIN, `${JSON.stringify({ ...l, hash: hashOf(l) })}\n`);
   write(dir, APPROVALS, '{"x":1}\n');
   for (const args of [['check'], ['seal'], ['seal', '--accept-changed']]) {
     const r = run(dir, ...args);
@@ -566,5 +566,102 @@ test('a renamed state folder is named, with the way to put it right', (t) => {
   assert.equal(r.code, 1, r.out);
   assert.match(r.out, /the chain expects the folder \.emberdoor\/.*rename \.foundry\/ back to \.emberdoor\//);
   fs.renameSync(path.join(dir, '.foundry'), path.join(dir, '.emberdoor'));
+  assert.equal(run(dir, 'check').code, 0);
+});
+
+// ---- A missing sealed file is judged by what the seal wrote down, not by git today -------------------
+
+/** The hash of a link, the note about git included when the link has one. */
+function hashOf(l) {
+  const fields = [l.v, l.seq, l.at, l.prev, l.path, l.kind, l.row, l.digest, ...(l.held === undefined ? [] : [l.held])];
+  return createHash('sha256').update(`record-chain.1\n${JSON.stringify(fields)}`).digest('hex');
+}
+const linksIn = (dir) => read(dir, CHAIN).split('\n').filter(Boolean).map((line) => JSON.parse(line));
+const ignore = (dir, rel, file = '.gitignore') => fs.appendFileSync(path.join(dir, file), `${rel}\n`);
+const untrack = (dir, rel) => git(dir, 'rm', '-q', '--cached', rel);
+
+/** Delete `rel` and ask all three commands: 1 each, the break named, and no link added. */
+function isGone(dir, rel) {
+  const before = read(dir, CHAIN);
+  fs.rmSync(path.join(dir, rel), { force: true });
+  for (const command of ['check', 'anchor', 'seal']) {
+    const r = run(dir, command);
+    assert.equal(r.code, 1, `${command}: ${r.out}`);
+    assert.match(r.out, new RegExp(`BREAKS .*${literal(rel)}`));
+    assert.doesNotMatch(r.out, /not on this computer/);
+  }
+  assert.equal(read(dir, CHAIN), before);
+}
+
+const LATER = {
+  'nothing else': () => {},
+  'an ignore rule': (dir, rel) => ignore(dir, rel),
+  untracked: (dir, rel) => untrack(dir, rel),
+  'untracked and ignored': (dir, rel) => { untrack(dir, rel); ignore(dir, rel); git(dir, 'add', '.gitignore'); git(dir, 'commit', '-qm', 'ignore'); },
+  'untracked and excluded': (dir, rel) => { untrack(dir, rel); ignore(dir, rel, '.git/info/exclude'); },
+  'git cannot answer': (dir) => fs.renameSync(path.join(dir, '.git'), path.join(dir, 'moved-git')),
+};
+for (const [name, change] of Object.entries(LATER)) {
+  test(`sealed as tracked, then ${name}, then deleted: still a break`, (t) => {
+    for (const rel of [LEDGER, APPROVALS]) {
+      const dir = initialised(t, { [LEDGER]: ledger(1, 2), [APPROVALS]: '{}\n' });
+      git(dir, 'commit', '-qm', 'records');
+      assert.equal(run(dir, 'seal').code, 0);
+      change(dir, rel);
+      isGone(dir, rel);
+    }
+  });
+}
+
+test('a sealed file that was renamed is gone from its name', (t) => {
+  const dir = initialised(t, { 'note.json': '{}\n' });
+  assert.equal(run(dir, 'seal', '--include', 'note.json').code, 0);
+  git(dir, 'mv', '-f', 'note.json', 'other.json');
+  isGone(dir, 'note.json');
+});
+
+test('a file sealed as local is not on this computer, and no command answers 0', (t) => {
+  const dir = initialised(t, { [LEDGER]: ledger(1) });
+  write(dir, 'note.json', '{}\n');
+  assert.equal(run(dir, 'seal', '--include', 'note.json').code, 0);
+  assert.deepEqual(linksIn(dir).map((l) => l.held), ['tracked', 'local']);
+  ignore(dir, 'note.json');
+  fs.rmSync(path.join(dir, 'note.json'));
+  for (const command of ['check', 'anchor', 'seal']) unread(run(dir, command), 'note.json');
+});
+
+test('one link sealed while tracked is enough for a missing file to be gone', (t) => {
+  const dir = initialised(t, { 'note.json': '{}\n' });
+  assert.equal(run(dir, 'seal', '--include', 'note.json').code, 0);
+  untrack(dir, 'note.json');
+  ignore(dir, 'note.json');
+  write(dir, 'note.json', '{"x":1}\n');
+  assert.equal(run(dir, 'seal', '--accept-changed').code, 0);
+  assert.deepEqual(linksIn(dir).map((l) => l.held), ['tracked', 'local']);
+  isGone(dir, 'note.json');
+});
+
+test('the note about git is inside the hash, and a link without one counts as tracked', (t) => {
+  const dir = initialised(t, {});
+  write(dir, 'note.json', '{}\n');
+  assert.equal(run(dir, 'seal', '--include', 'note.json').code, 0);
+  const [link] = linksIn(dir);
+  const { held, ...older } = link;
+  assert.equal(held, 'local');
+  for (const edited of [older, { ...link, held: 'tracked' }]) {
+    write(dir, CHAIN, `${JSON.stringify(edited)}\n`);
+    assert.match(run(dir, 'check').out, /its own hash does not match/);
+  }
+  write(dir, CHAIN, `${JSON.stringify({ ...older, hash: hashOf(older) })}\n`);
+  fs.rmSync(path.join(dir, 'note.json'));
+  const r = run(dir, 'check');
+  assert.equal(r.code, 1, r.out);
+  assert.match(r.out, /BREAKS .*note\.json: the file sealed on .* is gone/);
+});
+
+test('line ends are the one change read as no change, in a named binary file too', (t) => {
+  const dir = initialised(t, { 'blob.bin': '\u0000a\r\nb\u0000' });
+  assert.equal(run(dir, 'seal', '--include', 'blob.bin').code, 0);
+  write(dir, 'blob.bin', '\u0000a\nb\u0000');
   assert.equal(run(dir, 'check').code, 0);
 });

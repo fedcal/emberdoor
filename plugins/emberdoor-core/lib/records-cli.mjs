@@ -2,8 +2,9 @@
  * `records seal | check | anchor` over lib/record-chain.mjs.
  *
  * Exit: 0 every link holds and every sealed record is as it was; 1 something does not hold, and the
- * first place is named; 2 it could not be measured (no chain, unreadable, a bad argument). As for
- * registers, 2 wins over 1 and the findings are still printed.
+ * first place is named; 2 it could not be measured (no chain, unreadable, a sealed file that is not
+ * on this computer, a bad argument). As for registers, 2 wins over 1 and the findings are still printed.
+ * `seal` still adds links when a sealed file is not on this computer, and answers 2.
  */
 import path from 'node:path';
 import { foldName } from './fold-name.mjs';
@@ -114,11 +115,13 @@ function sealCommand(root, options, out, errOut) {
   const links = [...r.state.links, ...r.added];
   printLeftOut(r.state, out);
   if (!links.length) { errOut('could not measure: there is no record to seal. A record that git tracks is taken (action ledger, decisions, approvals, receipts); --include names any file.'); return 2; }
-  for (const u of r.state.away ?? []) out(`not checked  ${printable(u.path)}: ${printable(u.why)}`);
+  for (const u of r.state.away ?? []) out(`UNREAD  ${printable(u.path)}: ${printable(u.why)}`);
   for (const b of r.state.breaks) out(`accepted  ${where(b)}: ${printable(b.why)}`);
   out(`Sealed ${times(r.added.length, 'new link')}; ${times(links.length, 'link')} in ${chainRel(root)}.`);
   out(`Anchor: ${anchorOf(links)}`);
-  return 0;
+  if (!r.state.away?.length) return 0;
+  errOut('could not measure: a sealed file is not on this computer, so not every sealed record was checked.');
+  return 2;
 }
 
 export function recordsCommand(args, { root, out = console.log, errOut = console.error }) {
@@ -130,10 +133,11 @@ export function recordsCommand(args, { root, out = console.log, errOut = console
     if (sub === 'seal') return sealCommand(root, options, out, errOut);
     if (sub === 'check') return check(root, options, out);
     const state = verify(root);
-    if (state.breaks.length || state.unreadable.length || !state.links.length) {
+    const unmeasured = state.unreadable.length + state.away.length;
+    if (state.breaks.length || unmeasured || !state.links.length) {
       printState(state, out);
       errOut('could not measure: there is no chain that holds to take an anchor from.');
-      return state.unreadable.length || !state.breaks.length ? 2 : 1;
+      return unmeasured || !state.breaks.length ? 2 : 1;
     }
     out(anchorOf(state.links));
     return 0;

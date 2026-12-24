@@ -19,8 +19,10 @@
  *
  * BY DEFAULT ONLY WHAT GIT TRACKS IS SEALED, so that a copy of the project does not fail over files
  * that never left one computer. A file git does not track is sealed when it is named, or when the
- * chain already holds it. A sealed file that is absent and ignored by git is "not on this computer",
- * not removed. Git is asked only these two questions, and no answer is "not read".
+ * chain already holds it. Each link says, inside its hash, whether git tracked the file when it was
+ * sealed (`held`), and a missing file is judged by that alone: never tracked is "not on this
+ * computer", anything else (a link with no note included) is removed. What git says today decides
+ * nothing: whoever deletes a record can untrack and ignore it first. Only `seal` asks git.
  *
  * WHAT THIS CANNOT PROVE. Somebody who can write the chain can rewrite a record and then the whole
  * chain, or cut its last links; both verify. Only a copy of a link kept somewhere that person
@@ -46,7 +48,11 @@ const SECOND_CHAIN = 'a second chain, in another state folder: it is not checked
 const posix = (p) => p.split(path.sep).join('/');
 const sha = (data) => createHash('sha256').update(data).digest('hex');
 const lf = (buffer) => Buffer.from(buffer.toString('latin1').replace(/\r\n/g, '\n'), 'latin1');
-const linkHash = (l) => sha(`${DOMAIN}\n${JSON.stringify([l.v, l.seq, l.at, l.prev, l.path, l.kind, l.row, l.digest])}`);
+// A link with no `held` hashes as it did before the field existed.
+const linkHash = (l) => sha(`${DOMAIN}\n${JSON.stringify([l.v, l.seq, l.at, l.prev, l.path, l.kind, l.row, l.digest, ...(l.held === undefined ? [] : [l.held])])}`);
+const HELD = [undefined, 'tracked', 'local'];
+/** Was git not tracking this file at every seal since its last accepted removal? */
+const sealedLocal = (links) => links.slice(links.findLastIndex((l) => l.kind === 'gone') + 1).every((l) => l.held === 'local');
 const isRows = (rel) => rel.endsWith('.jsonl');
 
 export const chainFile = (root) => path.join(paths(root).base, 'audit', 'chain.jsonl');
@@ -129,7 +135,7 @@ function tracked(root, rel) {
   try { return runGit(root, ['--literal-pathspecs', 'ls-files', '-z', '--', rel]) !== ''; } catch { return null; }
 }
 
-/** Does git ignore this path? A tracked file is never ignored. null when git cannot say. */
+/** Does git ignore this path? Only says why a seal left a file out. null when git cannot say. */
 function ignored(root, rel) {
   try {
     runGit(root, ['check-ignore', '-q', '--', `./${rel}`]);
@@ -149,7 +155,7 @@ function renamedFolder(root, rel) {
 
 const shapeProblem = (l, seq, prev) => {
   if (l === null || typeof l !== 'object' || l.v !== 1 || !['row', 'file', 'gone'].includes(l.kind)
-    || typeof l.path !== 'string' || !l.path || typeof l.hash !== 'string') return 'it is not a link of this format';
+    || typeof l.path !== 'string' || !l.path || typeof l.hash !== 'string' || !HELD.includes(l.held)) return 'it is not a link of this format';
   if (l.seq !== seq) return `its number is ${JSON.stringify(l.seq)} where ${seq} is expected: links were removed, added or moved`;
   if (l.prev !== prev) return 'it does not follow the link before it: links were removed, replaced or moved';
   if (linkHash(l) !== l.hash) return 'its own hash does not match its content: the link was edited';
@@ -214,11 +220,9 @@ export function verify(root, { include = [] } = {}) {
       continue;
     }
     if (record.state === 'absent' && !links.length) { result.unreadable.push({ path: rel, why: 'there is no such file' }); continue; }
-    if (record.state === 'absent' && links.at(-1).kind !== 'gone') {
-      const local = ignored(root, rel);
-      if (local === null) result.unreadable.push({ path: rel, why: 'it is not here, and git cannot say whether it was ever on this computer' });
-      else if (local) result.away.push({ path: rel, why: `not on this computer: git ignores it, so it was not checked${renamedFolder(root, rel)}` });
-      if (local !== false) continue;
+    if (record.state === 'absent' && links.at(-1).kind !== 'gone' && sealedLocal(links)) {
+      result.away.push({ path: rel, why: `not on this computer: git did not track it when it was sealed, so it was not checked${renamedFolder(root, rel)}` });
+      continue;
     }
     if (isRows(rel)) checkRows(rel, links, record, result);
     else checkFile(rel, links, record, result);
@@ -276,8 +280,17 @@ function choose(root, state, include) {
 function newLinks(root, state, { include, acceptChanged, at }) {
   const add = [];
   let prev = state.links.at(-1)?.hash ?? GENESIS;
+  const notes = new Map();
+  // What git says of the file now, written down once. No answer, no note: it counts as tracked.
+  const note = (rel) => {
+    if (!notes.has(rel)) {
+      const is = tracked(root, rel);
+      notes.set(rel, is === null ? {} : { held: is ? 'tracked' : 'local' });
+    }
+    return notes.get(rel);
+  };
   const push = (rel, kind, row, digest) => {
-    const link = { v: 1, seq: state.links.length + add.length + 1, at, prev, path: rel, kind, row, digest };
+    const link = { v: 1, seq: state.links.length + add.length + 1, at, prev, path: rel, kind, row, digest, ...(kind === 'gone' ? {} : note(rel)) };
     const full = { ...link, hash: linkHash(link) };
     add.push(full);
     prev = full.hash;
