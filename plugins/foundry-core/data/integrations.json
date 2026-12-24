@@ -305,8 +305,8 @@
       "it": "Aggiungere Foundry a un progetto esistente"
     },
     "intro": {
-      "en": "You add the plugin to Claude Code, then create Foundry's state folder in your project. Your code is not changed. Connecting a platform comes afterwards, one at a time.",
-      "it": "Aggiungi il plugin a Claude Code, poi crea nel progetto la cartella di stato di Foundry. Il codice non viene modificato. Il collegamento delle piattaforme viene dopo, una alla volta."
+      "en": "You add the plugin to Claude Code, then create Foundry's state folder in your project. Your source code is not changed: a few lines are added to .gitignore, CLAUDE.md and the project's Claude Code settings, which you can review. Connecting a platform comes afterwards, one at a time.",
+      "it": "Aggiungi il plugin a Claude Code, poi crea nel progetto la cartella di stato di Foundry. Il codice sorgente non viene modificato: si aggiungono poche righe a .gitignore, CLAUDE.md e alle impostazioni di Claude Code del progetto, che puoi controllare. Il collegamento delle piattaforme viene dopo, una alla volta."
     },
     "prerequisites": [
       {
@@ -417,8 +417,8 @@
       },
       {
         "text": {
-          "en": "Delete the .foundry folder if you no longer want the project's memory, and remove the Foundry section from CLAUDE.md.",
-          "it": "Elimina la cartella .foundry se non vuoi più la memoria del progetto, e rimuovi la sezione Foundry da CLAUDE.md."
+          "en": "Delete the .foundry folder if you no longer want the project's memory, and remove what Foundry added to CLAUDE.md, .gitignore and .claude/settings.json.",
+          "it": "Elimina la cartella .foundry se non vuoi più la memoria del progetto, e rimuovi ciò che Foundry ha aggiunto a CLAUDE.md, .gitignore e .claude/settings.json."
         }
       }
     ],
