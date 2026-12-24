@@ -1,3 +1,4 @@
+import { timeOf } from '../../core/time.mjs';
 import { doctorSummary } from '../../core/doctor-output.mjs';
 import { PRODUCT } from '../../core/identity.mjs';
 import { visible } from '../../core/plain.mjs';
@@ -56,6 +57,7 @@ function DoctorResult({ doctor }) {
     <Stack id="doctor-result" data={{ verdict: doctor.verdict }}>
       <Message tone={VERDICT_TONE[doctor.verdict]}>{t(...doctorSummary(doctor))}</Message>
       {doctor.verdict !== 'not-run' && <Words quiet>{doctor.examined ? t('doctor.examined', { folder: doctor.examined.folder }) : t('doctor.examined.unknown')}</Words>}
+      {doctor.at && <Words quiet>{t('doctor.at', { time: timeOf(doctor.at) })}</Words>}
       {doctor.checks.length > 0 && <><Words quiet>{t('doctor.english')}</Words><List kind="lines" items={doctor.checks.toSorted((a, b) => FIRST.indexOf(a.status) - FIRST.indexOf(b.status)).map(line)} /></>}
       {doctor.unparsed.length > 0 && <><Heading level={3}>{t('doctor.unparsed')}</Heading><Code>{doctor.unparsed.join('\n')}</Code></>}
     </Stack>

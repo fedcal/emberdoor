@@ -11,11 +11,11 @@ import { parseDoctor } from '../core/doctor-output.mjs';
 import { locateClaude, locateFoundry, locateNode } from './locate.mjs';
 
 const DOCTOR_BUDGET_MS = 60_000;
-const notRun = (reason) => ({ verdict: 'not-run', reason, checks: [], unparsed: [], examined: null });
+const notRun = (reason) => ({ verdict: 'not-run', reason, checks: [], unparsed: [], examined: null, at: null });
 /** Why a started program gave no result; anything else means that it never started. */
 const UNFINISHED = { timeout: 'timeout', ERR_CHILD_PROCESS_STDIO_MAXBUFFER: 'too-much', stopped: 'stopped' };
 
-export function createWorkbench({ env, platform, home, files, run }) {
+export function createWorkbench({ env, platform, home, files, run, now = () => new Date().toISOString() }) {
   let shell = null;
 
   /** The login shell can take seconds, so it is asked when the person looks for programs, and remembered. */
@@ -57,7 +57,7 @@ export function createWorkbench({ env, platform, home, files, run }) {
     const result = await run(node.program, [foundry.cli, 'doctor'], { cwd: project, env: machine.env, timeoutMs: DOCTOR_BUDGET_MS });
     if (result.reason) return notRun(UNFINISHED[result.reason] ?? 'failed');
     const { stateFolder, ...parsed } = parseDoctor(result);
-    return { ...parsed, examined: await examinedBy(stateFolder, project) };
+    return { ...parsed, examined: await examinedBy(stateFolder, project), at: now() };
   }
 
   return { inspect, doctor };
