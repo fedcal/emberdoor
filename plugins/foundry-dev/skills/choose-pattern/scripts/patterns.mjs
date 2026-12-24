@@ -32,15 +32,28 @@ function sourceProblems(s, today) {
   return out;
 }
 
-/** True when `plugin:name` is a skill or an agent beside this plugin; null when that plugin is not installed here. */
+const OWN_ROOT = path.join(HERE, '..', '..', '..');
+const PLUGINS_DIR = path.join(OWN_ROOT, '..');
+const ownName = () => readJson(path.join(OWN_ROOT, '.claude-plugin', 'plugin.json')).data?.name;
+
+/** True when `plugin:name` is a skill or an agent of this plugin or of one beside it; null when that plugin is not here. */
 function assetExists(id, pluginsDir) {
   const [plugin, name] = id.split(':');
-  const dir = path.join(pluginsDir, plugin);
+  const dir = plugin === ownName() ? OWN_ROOT : path.join(pluginsDir, plugin);
   if (!name || !existsSync(dir)) return null;
   return existsSync(path.join(dir, 'agents', `${name}.md`)) || existsSync(path.join(dir, 'skills', name, 'SKILL.md'));
 }
 
-export function checkCatalogue(data, { today = new Date().toISOString().slice(0, 10), pluginsDir = path.join(HERE, '..', '..', '..', '..') } = {}) {
+/** The owners nobody could check, because their plugin is not installed beside this one. */
+export const uncheckedOwners = (patterns, pluginsDir = PLUGINS_DIR) => patterns.filter((p) => 'owner' in p && assetExists(String(p.owner), pluginsDir) === null).map((p) => p.owner);
+
+/** Null for a catalogue whose entries can be read, otherwise what is wrong with the file. An object with no list is an empty one. */
+function shapeProblem(data) {
+  const object = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+  return object(data) && (data.patterns === undefined || (Array.isArray(data.patterns) && data.patterns.every(object))) ? null : 'is not a catalogue: it needs { "patterns": [ { ... } ] }';
+}
+
+export function checkCatalogue(data, { today = new Date().toISOString().slice(0, 10), pluginsDir = PLUGINS_DIR } = {}) {
   const problems = []; const seen = new Set();
   const patterns = Array.isArray(data?.patterns) ? data.patterns : [];
   for (const p of patterns) {
@@ -102,12 +115,16 @@ export function main(argv, out = console.log, err = console.error) {
   const option = at < 0 ? null : { name: argv[at], value: argv[at + 1] };
   const [command, ...names] = at < 0 ? argv : argv.filter((_, i) => i !== at && i !== at + 1);
   if (option && !option.value) { err(`${option.name} needs a value`); return 2; }
-  const { data, error } = readJson(option?.name === '--file' ? option.value : CATALOGUE);
+  const source = option?.name === '--file' ? option.value : CATALOGUE;
+  const { data, error } = readJson(source);
   if (error) { err(error); return 2; }
+  if (shapeProblem(data)) { err(`${source} ${shapeProblem(data)}`); return 2; }
   const patterns = data.patterns ?? [];
   if (command === 'check') {
     const problems = checkCatalogue(data);
+    const unchecked = uncheckedOwners(patterns);
     out(problems.length ? `${problems.length} problems:\n${problems.map((p) => `  ${p}`).join('\n')}` : `${patterns.length} patterns in ${FAMILIES.length} families; ${patterns.filter((p) => p.owner).length} of them point to another skill or agent.`);
+    if (unchecked.length) out(`${unchecked.length} of these could not be checked, because their plugin is not installed beside this one: ${unchecked.join(', ')}`);
     return problems.length ? 1 : 0;
   }
   if (command === 'list') {

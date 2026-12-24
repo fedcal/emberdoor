@@ -150,16 +150,19 @@ Two limits of this design, stated with it:
 When you correct Claude ("don't use mocks for the database tests"), Foundry keeps that one sentence as a
 candidate, in a folder git ignores, and the `memory-curator` agent decides what becomes a fact.
 
-There is one exception. If you give the **same standing instruction in three different sessions**, Foundry
+There is one exception. If you give the **same lasting instruction in three different sessions**, Foundry
 writes it as a fact by itself, and tells you in the session where it happens. The fact names the three
 sessions and says that nobody has reviewed it.
 
 - **Same** means the same words. Capital letters, spacing and the final full stop do not matter.
-- **Standing** means it still makes sense tomorrow: "never", "don't", "from now on", "next time". "That's
-  wrong", "don't do that" and "actually, use pnpm" stay with the curator.
+- **Lasting** means that the words say so: "always use pnpm", "never commit to main", "from now on answer
+  in English". A plain "don't use mocks" stays with the curator, and so does any sentence that names a
+  moment ("yet", "today", "the last message"), one pull request, or something running, such as a server.
 - A sentence with an e-mail address, or one that held a credential, never becomes a fact on its own,
   because fact files are meant to be committed.
-- **To undo it**, delete the file or set `expires`. The same words will not write it again.
+- **To undo it**, delete the file or set `expires`. The same words will not write it again, because
+  `.foundry/memory/learned.jsonl` keeps a hash of them. Commit that file with the facts, so the refusal
+  holds for the whole team and after the scratch folder is emptied.
 
 `foundry memory candidates` shows how many sessions each one has reached. The number of sessions is
 [`learning.correctionSessions`](/foundry/en/reference/configuration/#learning); `0` switches this off.

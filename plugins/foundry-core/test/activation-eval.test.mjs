@@ -193,8 +193,43 @@ describe('verdicts', () => {
       runTrial: () => [call('Skill', { skill: 'foundry-core:memory' }), done].join('\n'), save: (d) => saved.push(d.complete),
     });
     assert.deepEqual(saved, [false, false, false, false, false, true]);
-    assert.equal(rows[0].verdict, 'FIRES');
+    assert.equal(rows[0].verdict, 'OVERFIRES', 'it loads for everything, so loading says nothing');
     assert.deepEqual([rows[0].falseFires.x, rows[0].falseFires.n], [2, 2]);
+  });
+  test('an asset that also loads on its near miss is a finding, never FIRES', () => {
+    const near = (fired) => r(fired, { expect: 'near-miss' });
+    assert.equal(verdict([r(['p:one']), r(['p:one']), near(['p:one'])]).verdict, 'OVERFIRES');
+    assert.equal(verdict([r(['p:one']), r([]), near(['p:one'])]).verdict, 'OVERFIRES');
+    assert.equal(verdict([r(['p:one']), near(['p:two'])]).verdict, 'FIRES');
+  });
+});
+
+describe('the exit code of a report', () => {
+  const row = (verdict, over = {}) => ({ asset: 'p:one', verdict, fires: { x: 2, n: 2, p: 1, low: 0.34, high: 1 }, falseFires: { x: 0, n: 1, p: 0, low: 0, high: 0.8 }, siblings: [], void: 0, ...over });
+  const report = (data) => { const f = path.join(tmp(), 'run.json'); fs.writeFileSync(f, typeof data === 'string' ? data : JSON.stringify(data)); return cli(['--report', f]); };
+  test('0 only for a finished run in which each asset loaded, and only when it should', () => {
+    assert.equal(report({ complete: true, assets: [row('FIRES')] }).status, 0);
+    for (const v of ['OVERFIRES', 'FLAKY', 'SILENT', 'SIBLING']) assert.equal(report({ complete: true, assets: [row('FIRES'), row(v)] }).status, 1, v);
+  });
+  test('2 when nothing was measured: no rows, not finished, missing or not a report', () => {
+    assert.equal(report({ complete: true, assets: [] }).status, 2);
+    assert.equal(report({ complete: false, assets: [row('FIRES')] }).status, 2);
+    for (const bad of ['null', '{}', '{']) { const r = report(bad); assert.equal(r.status, 2, bad); assert.doesNotMatch(r.stderr, /\n\s+at /); }
+    const r = cli(['--report', path.join(tmp(), 'missing.json')]);
+    assert.equal(r.status, 2); assert.match(r.stderr, /missing\.json/); assert.doesNotMatch(r.stderr, /\n\s+at /);
+  });
+});
+
+describe('a mistyped command', () => {
+  for (const [what, argv, says] of [
+    ['an unknown option', ['--asset', 'foundry-core:memory'], /unknown option --asset/],
+    ['a stray word', ['foundry-core:memory'], /unknown option foundry-core:memory/],
+    ['an option without its value', ['--assets', '--execute'], /--assets needs a value/],
+    ['a name that no asset has', ['--assets', `foundry-core:memory,${['foundry-core', 'memroy'].join(':')}`], /is called \S+:memroy/],
+    ['no trials', ['--trials', '0'], /--trials must be a whole number/],
+  ]) test(`${what} is exit 2 with a sentence, and plans nothing`, () => {
+    const r = cli(argv);
+    assert.equal(r.status, 2, r.stdout); assert.match(r.stderr, says); assert.doesNotMatch(r.stderr, /\n\s+at /); assert.doesNotMatch(r.stdout, /Runs:/);
   });
 });
 

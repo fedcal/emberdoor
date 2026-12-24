@@ -9,7 +9,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { definitions, tokenise } from '../skills/find-existing-code/scripts/lexer.mjs';
+import { definitions } from '../skills/find-existing-code/scripts/definitions.mjs';
+import { tokenise } from '../skills/find-existing-code/scripts/lexer.mjs';
 import { findDuplicates, main as duplicates } from '../skills/find-existing-code/scripts/find-duplicates.mjs';
 import { main as existing } from '../skills/find-existing-code/scripts/find-existing.mjs';
 import { pathMatcher, readSources } from '../skills/find-existing-code/scripts/sources.mjs';
@@ -76,7 +77,7 @@ describe('find-existing: what already does this', () => {
     const mixed = repo({ 'a.js': 'export function formatDate(d) { return d; }\n', 'b.rb': 'def format_date(d)\nend\n' });
     const r = run(existing, mixed, 'format a date');
     assert.equal(r.code, 2);
-    assert.match(r.out, /NOT SEARCHED, no reader for the language: 1 Ruby/);
+    assert.match(r.out, /NOT SEARCHED: 1 Ruby \(b\.rb\)/);
     const without = run(existing, mixed, 'format a date', '--exclude', '*.rb');
     assert.equal(without.code, 0);
     assert.match(without.out, /Left out: 1 excluded/);
@@ -98,13 +99,177 @@ describe('find-existing: what already does this', () => {
   });
 });
 
+/** The word is there: the answer is a candidate, or "not read" with the place and exit 2. Never "nothing found". */
+describe('find-existing: every form in which code gets a name', () => {
+  const FORMS = {
+    'a wrapped component': ['Button.tsx', 'export const Button = forwardRef<HTMLButtonElement, Props>((props, ref) => {\n  return <button ref={ref} {...props} />;\n});\n', 'button', 'Button'],
+    'a wrapped named function': ['Dialog.tsx', 'export const Dialog = memo(function Inner(props) { return null; });\n', 'dialog', 'Dialog'],
+    'a wrapped arrow': ['Tooltip.jsx', 'const Tooltip = memo((props) => <span>{props.text}</span>);\n', 'tooltip', 'Tooltip'],
+    'module.exports.x': ['money.js', 'module.exports.formatMoney = function (cents) { return cents / 100; };\n', 'format money', 'formatMoney'],
+    'exports.x': ['money.js', 'exports.formatMoney = (cents) => cents / 100;\n', 'format money', 'formatMoney'],
+    'an exported value': ['money.js', 'exports.formatMoney = curry(format, "EUR");\n', 'format money', 'formatMoney'],
+    'a function in an object': ['helpers.js', 'export const helpers = {\n  formatDate: (d) => d.toISOString(),\n  parseDay(d) { return new Date(d); },\n};\n', 'format date', 'formatDate'],
+    'a method in an object': ['helpers.js', 'module.exports = { parseDay(d) { return new Date(d); } };\n', 'parse day', 'parseDay'],
+    'a type': ['types.ts', 'export type Order = { id: string } | { draft: true };\n', 'order', 'Order'],
+    'an interface': ['types.ts', 'interface Customer {\n  id: string;\n}\n', 'customer', 'Customer'],
+    'an enum': ['types.ts', 'export const enum Currency { EUR, USD }\n', 'currency', 'Currency'],
+    'a declared type': ['types.d.ts', 'declare interface Customer { id: string }\n', 'customer', 'Customer'],
+    'a default export without a name': ['invoice-total.js', 'export default (lines) => lines.length;\n', 'invoice total', 'invoice-total'],
+    'a prototype method': ['old.js', 'Basket.prototype.netPrice = function () { return 1; };\n', 'net price', 'netPrice'],
+    'a class field': ['store.ts', 'export class Store {\n  #netPrice = async (a: number) => a;\n}\n', 'net price', '#netPrice'],
+    'names taken out of a call': ['api.ts', 'export const { useGetOrdersQuery } = createApi({});\n', 'get orders', '{ useGetOrdersQuery }'],
+    'a constant': ['c.ts', 'export const DATE_PATTERN: string = "yyyy";\nfunction x() {}\n', 'date pattern', 'DATE_PATTERN'],
+    'a Java method without a modifier': ['DateLabels.java', 'class DateLabels {\n  String formatInvoice(Date d) throws IOException {\n    return "";\n  }\n}\n', 'format invoice', 'formatInvoice'],
+    'a Java interface method': ['Labels.java', 'interface Labels {\n  String formatInvoice(Date d);\n}\n', 'format invoice', 'formatInvoice'],
+    'a C# method without a modifier': ['Labels.cs', 'class Labels {\n  string FormatInvoice(DateTime d) => d.ToString();\n}\n', 'format invoice', 'FormatInvoice'],
+    'a Python name for a function': ['dates.py', 'format_date = partial(render, "iso")\n', 'format date', 'format_date'],
+    'a Go variable': ['dates.go', 'package dates\nvar FormatDate = func(t time.Time) string { return "" }\n', 'format date', 'FormatDate'],
+    'a Kotlin value': ['Dates.kt', 'val formatDate = { d: Date -> d.toString() }\n', 'format date', 'formatDate'],
+    'a Rust constant': ['dates.rs', 'pub const DATE_FORMAT: &str = "iso";\n', 'date format', 'DATE_FORMAT'],
+    'a PHP closure': ['dates.php', '<?php\n$formatDate = function ($d) { return $d; };\n', 'format date', '$formatDate'],
+    'a CSS class': ['a.css', '.price-tag:hover, .x {\n  color: red;\n}\n', 'price tag', '.price-tag'],
+    'a Sass mixin': ['a.scss', '@mixin price-tag($c) {\n  color: $c;\n}\n', 'price tag', 'price-tag'],
+  };
+  for (const [what, [file, text, query, name]] of Object.entries(FORMS)) {
+    test(what, () => {
+      const r = run(existing, repo({ [file]: text }), query);
+      assert.equal(r.code, 0, r.out + r.err);
+      const first = r.out.split('\n')[1];
+      assert.ok(first.includes(`  ${name}`), r.out);
+      assert.ok(!/Nothing found|No code here/.test(r.out), r.out);
+    });
+  }
+
+  const NOT_READ = {
+    'a list of Go variables': ['dates.go', 'package dates\nvar (\n\tformatDate = isoLayout\n)\n', 'format date', 3],
+    'a macro': ['dates.js', 'defineHelper(formatDate, "iso");\n', 'format date', 1],
+    'a name given as a string': ['dates.js', 'Object.defineProperty(exports, "formatDate", { value: make() });\n', 'format date', 1],
+    'a custom element': ['tag.js', "customElements.define('price-tag', class extends HTMLElement {});\n", 'price tag', 1],
+    'a name passed on from a library': ['index.js', 'export { format as formatDate } from "some-library";\n', 'format date', 1],
+    'a name passed on over several lines': ['index.js', 'export {\n  formatDate,\n} from "some-library";\n', 'format date', 2],
+    'code inside a handler': ['server.js', 'app.get("/x", (req, res) => {\n  const formatDate = req.query.d;\n  res.send(formatDate);\n});\n', 'format date', 2],
+  };
+  for (const [what, [file, text, query, line]] of Object.entries(NOT_READ)) {
+    test(`not recognised, so said with its place: ${what}`, () => {
+      const r = run(existing, repo({ [file]: text }), query);
+      assert.equal(r.code, 2, r.out);
+      assert.match(r.out, new RegExp(`NOT READ[^\\n]*\\n {2}${file.replace('.', '\\.')}:${line} `));
+      assert.ok(!/Nothing found/.test(r.out), r.out);
+    });
+  }
+  test('a call of something that is defined here, or imported, is a use and not a form that was missed', () => {
+    const r = run(existing, repo({ 'a.js': 'import { formatDate } from "x";\nregister(formatDate);\napi.parseDate("x");\n', 'b.js': 'export function printDay() {}\nstart(printDay);\n' }), 'print day');
+    assert.equal(r.code, 0, r.out);
+    assert.ok(!r.out.includes('NOT READ'));
+  });
+  test('what the language itself brings is a use, and one name is listed once per file, tests last', () => {
+    const inside = 'run(() => {\n  const dayLabel = JSON.parse(x);\n  show(dayLabel, new Date());\n  clearInterval(dayLabel);\n});\n';
+    const root = repo({ 'a.test.js': inside, 'b.js': inside, Dockerfile: 'FROM scratch\n', 'x.Dockerfile': 'FROM scratch\n' });
+    assert.deepEqual(JSON.parse(run(existing, root, 'day', '--json').out).notRead, [{ file: 'b.js', line: 2, name: 'dayLabel' }, { file: 'a.test.js', line: 2, name: 'dayLabel' }]);
+    assert.equal(run(existing, root, 'json interval').code, 0);
+  });
+  test('a word that is only in text or in an import is shown with its place, not called absent', () => {
+    const r = run(existing, repo({ 'a.js': 'import tooltip from "tooltip-lib";\nexport function f() {}\n' }), 'tooltip');
+    assert.match(r.out, /"tooltip" is in a\.js:1, but nothing here is defined with it/);
+    assert.ok(!r.out.includes('No code here uses'));
+  });
+  test('an apostrophe in the text of a page does not hide the rest of the line', () => {
+    const r = run(existing, repo({ 'a.jsx': 'export default function Page() {\n  return <p>Don\'t {formatPrice(1)}</p>;\n}\n' }), 'format price');
+    assert.match(r.out, /a\.jsx:1 {2}Page/);
+  });
+  test('a type or a class is not shown with the parameters of its first method', () => {
+    const r = run(existing, repo({ 'A.java': 'class DateLabels {\n  int x(Date d) { return 1; }\n}\n' }), 'date labels');
+    assert.match(r.out.split('\n')[1], /DateLabels$/);
+  });
+  test('a function longer than 6000 characters is read to its end', () => {
+    const r = run(existing, repo({ 'a.js': `export function big() {\n${'  step();\n'.repeat(900)}  return makeInvoice();\n}\n` }), 'make invoice');
+    assert.match(r.out, /a\.js:1 {2}big/);
+  });
+  test('a megabyte of small functions is read in seconds, not in minutes', () => {
+    const many = Array.from({ length: 6000 }, (_, i) => `/** ${i} */\nexport function f${i}(a) {\n  return a + ${i};\n}\n`).join('');
+    const from = process.cpuUsage().user;
+    assert.equal(definitions({ lang: 'js', text: many }).length, 6000);
+    assert.ok(process.cpuUsage(undefined).user - from < 5e6, 'processor time, so a busy machine does not matter');
+  });
+});
+
+/** A file that git lists and nobody read is not an empty file. */
+describe('what was not read is said, and is never exit 0', () => {
+  const both = (files, prepare = () => {}) => {
+    const root = repo({ 'a.js': BASKET, ...files }); prepare(root);
+    return [run(existing, root, 'format a date'), run(duplicates, root)];
+  };
+  const refused = (results, name) => { for (const r of results) { assert.equal(r.code, 2, r.out + r.err); assert.match(r.out + r.err, name); assert.match(r.out + r.err, /NOT SEARCHED/); } };
+
+  for (const ext of ['kts', 'pyi', 'zig', 'vb', 'sol', 'jl', 'ipynb', 'razor', 'erb', 'erl', 'ml', 'proto', 'somethingnew']) {
+    test(`.${ext}`, () => refused(both({ [`x.${ext}`]: 'fun formatDate() {}\n' }), new RegExp(`x\\.${ext}`)));
+  }
+  test('a script without an extension is read when its first line names a language we know, and named when not', () => {
+    const [found] = both({ 'bin/tool': '#!/usr/bin/env python3\ndef format_date(d):\n    return d\n' });
+    assert.equal(found.code, 0, found.out); assert.match(found.out, /bin\/tool:2 {2}format_date/);
+    refused(both({ 'bin/tool': '#!/bin/sh\nformat_date() { :; }\n' }), /Shell.*bin\/tool/);
+    refused(both({ Rakefile: 'task :x\n' }), /Rakefile/);
+  });
+  test('a file over the size limit', () => refused(both({ 'big.js': `export function formatDate() {}\n${'// x\n'.repeat(260000)}` }), /over 1 MB.*big\.js/));
+  test('a page with a script inside', () => refused(both({ 'p.html': '<script>function formatDate() {}</script>' }), /p\.html/));
+  test('a git submodule or a repository inside this one', () => {
+    const git = (cwd, ...a) => assert.equal(spawnSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.com', ...a], { cwd }).status, 0, a.join(' '));
+    refused(both({}, (root) => {
+      const inner = path.join(root, 'libs', 'dates'); fs.mkdirSync(inner, { recursive: true });
+      fs.writeFileSync(path.join(inner, 'd.js'), 'export function formatDate() {}\n');
+      git(inner, 'init', '-q'); git(inner, 'add', '.'); git(inner, 'commit', '-qm', 'x');
+      git(root, 'init', '-q'); git(root, 'add', '.');
+    }), /repository.*libs\/dates/);
+  });
+  const locked = process.platform === 'win32' || process.getuid?.() === 0;
+  test('a file that may not be opened: no stack trace, exit 2, and its name', { skip: locked }, () => {
+    refused(both({ 'secret.js': BASKET }, (root) => fs.chmodSync(path.join(root, 'secret.js'), 0o000)), /could not be opened.*secret\.js/);
+  });
+  test('a folder that may not be opened', { skip: locked }, () => {
+    let dir;
+    refused(both({ 'closed/b.js': BASKET }, (root) => { dir = path.join(root, 'closed'); fs.chmodSync(dir, 0o000); }), /could not be opened.*closed/);
+    fs.chmodSync(dir, 0o700);
+    refused(both({ 'closed/b.js': BASKET }, (root) => { spawnSync('git', ['init', '-q', root]); dir = path.join(root, 'closed'); fs.chmodSync(dir, 0o000); }), /could not be opened.*closed/);
+    fs.chmodSync(dir, 0o700);
+  });
+  test('a link that leads out of the repository', { skip: process.platform === 'win32' }, () => {
+    const away = repo({ 'd.js': 'export function formatDate() {}\n' });
+    refused(both({}, (root) => fs.symlinkSync(path.join(away, 'd.js'), path.join(root, 'd.js'))), /link.*d\.js/);
+  });
+  test('--root that is a file is exit 2 for both, with a sentence', () => {
+    const root = repo({ 'a.js': BASKET });
+    for (const main of [existing, duplicates]) {
+      const err = []; const code = main([...(main === existing ? ['format'] : []), '--root', path.join(root, 'a.js')], () => {}, (l) => err.push(l));
+      assert.equal(code, 2); assert.match(err.join(), /is not a folder/);
+    }
+  });
+  test('documents, pictures and data are not source code', () => {
+    const [a, b] = both({ 'README.md': '# x', LICENSE: 'x', '.gitignore': 'x', 'p.png': '\0', 'd.json': '{}', 'c.yml': 'a: 1', 'p.html': '<p>x</p>', 'blob.xyz': 'a\0b' });
+    assert.equal(a.code, 0, a.out); assert.equal(b.code, 0, b.out);
+  });
+  test('a length that no file reaches compares nothing, and says so', () => {
+    const r = run(duplicates, repo({ 'a.js': BASKET, 'b.js': BASKET }), '--min-tokens', '100000');
+    assert.equal(r.code, 2); assert.match(r.out, /Nothing was compared/);
+    assert.equal(run(duplicates, repo({ 'README.md': '# x' })).code, 2);
+  });
+  test('style sheets are compared too, and only the very same rules are a copy', () => {
+    const css = `.card {\n${Array.from({ length: 24 }, (_, i) => `  --p${i}: ${i}px;`).join('\n')}\n}\n`;
+    assert.equal(run(duplicates, repo({ 'a.css': css, 'b.css': css })).code, 1);
+    assert.equal(run(duplicates, repo({ 'a.css': css, 'b.css': css.replace(/(\d+)px/g, '9$1px') })).code, 0);
+  });
+  test('a call that starts on the line of a require or an import() is code, not an import', () => {
+    const wrap = (s) => `const x = require("y")(() => {\n${s.replace('export ', '')}});\n`;
+    assert.equal(run(duplicates, repo({ 'a.js': wrap(BASKET), 'b.js': wrap(BASKET) })).code, 1);
+  });
+});
+
 describe('definitions, one language at a time', () => {
   const names = (lang, text) => definitions({ lang, text }).map((d) => `${d.name}:${d.line}`);
   const cases = {
-    js: ['// function no() {}\nconst s = "function no() {}";\nexport async function one<T>(a: T) {}\nexport const two = async (a = f(1)) => a;\nclass Three {\n  static four(x) { return x; }\n  if (x) { }\n}\nconst five = 5;\n', ['one:3', 'two:4', 'Three:5', 'four:6']],
+    js: ['// function no() {}\nconst s = "function no() {}";\nexport async function one<T>(a: T) {}\nexport const two = async (a = f(1)) => a;\nclass Three {\n  static four(x) { return x; }\n  if (x) { }\n}\nconst five = 5;\n', ['s:2', 'one:3', 'two:4', 'Three:5', 'four:6', 'five:9']],
     python: ['# def no(): pass\nclass One:\n    async def two(self, a=(1, 2)):\n        """def no()"""\n        return a\n', ['One:2', 'two:3']],
     go: ['type One struct{}\nfunc (o *One) Two(a int) int { return a }\nfunc Three() {}\n', ['One:1', 'Two:2', 'Three:3']],
-    java: ['public final class One {\n  private static <T> List<T> two(List<T> a) { return a; }\n  public One(int a) { this.a = a; }\n  void x() { return two(a); }\n}\n', ['One:1', 'two:2', 'One:3']],
+    java: ['public final class One {\n  private static <T> List<T> two(List<T> a) { return a; }\n  public One(int a) { this.a = a; }\n  void x() { return two(a); }\n}\n', ['One:1', 'two:2', 'One:3', 'x:4']],
     csharp: ['public record One(int A);\ninternal class Two {\n  public async Task<int> Three(int a) => a;\n}\n', ['One:1', 'Two:2', 'Three:3']],
     kotlin: ['data class One(val a: Int)\nfun String.two(): String = this\nsuspend fun <T> three(a: T) {}\n', ['One:1', 'two:2', 'three:3']],
     rust: ["pub struct One<'a> { a: &'a str }\npub async fn two<'a>(a: &'a str) -> &'a str { a }\n", ['One:1', 'two:2']],

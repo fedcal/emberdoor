@@ -202,8 +202,7 @@ export function namedAgents(text) {
 function agentNamesIn(dir, pluginName) {
   const out = [];
   for (const file of markdownFiles(dir)) {
-    const m = /^name:\s*["']?([^"'\r\n]+)/m.exec(fs.readFileSync(file, 'utf8'));
-    const name = (m ? m[1] : path.basename(file, '.md')).trim();
+    const name = readName(file, path.basename(file, '.md'));
     out.push(name);
     if (pluginName) out.push(`${pluginName}:${name}`);
   }
@@ -240,39 +239,72 @@ export function ruleFileAgents({ home, projectRoot, pluginRoots }) {
 
 /* --------------------------------------------------------- shared names */
 
+/** The `name` of the front matter. The same word further down is text, and names nothing. */
 const readName = (file, fallback) => {
-  const head = fs.readFileSync(file, 'utf8').split(/\r?\n/, 40).join('\n');
-  return (/^name:\s*["']?([^"'\r\n]+)/m.exec(head)?.[1] ?? fallback).trim();
+  const front = /^\uFEFF?---[ \t]*\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/.exec(fs.readFileSync(file, 'utf8'))?.[1] ?? '';
+  return (/^name:\s*["']?([^"'\r\n]+)/m.exec(front)?.[1] ?? fallback).trim();
 };
+
+function skillsUnder(dir) {
+  if (fs.existsSync(path.join(dir, 'SKILL.md'))) return [{ kind: 'skill', name: readName(path.join(dir, 'SKILL.md'), path.basename(dir)), file: path.join(dir, 'SKILL.md') }];
+  return fs.readdirSync(dir).map((name) => ({ kind: 'skill', name, file: path.join(dir, name, 'SKILL.md') }))
+    .filter((s) => fs.existsSync(s.file)).map((s) => ({ ...s, name: readName(s.file, s.name) }));
+}
+const pagesUnder = (at, kind) => (fs.statSync(at).isDirectory() ? markdownFiles(at) : [at])
+  .map((file) => ({ kind, name: readName(file, path.basename(file, '.md')), file }));
 
 /** The skills, commands and agents under one directory: [{ kind, name, file }]. */
 export function assetsIn(dir) {
-  const skillsDir = path.join(dir, 'skills');
-  const skills = !fs.existsSync(skillsDir) ? [] : fs.readdirSync(skillsDir)
-    .map((name) => ({ kind: 'skill', name, file: path.join(skillsDir, name, 'SKILL.md') }))
-    .filter((s) => fs.existsSync(s.file)).map((s) => ({ ...s, name: readName(s.file, s.name) }));
-  const flat = (sub, kind) => markdownFiles(path.join(dir, sub))
-    .map((file) => ({ kind, name: readName(file, path.basename(file, '.md')), file }));
-  return [...skills, ...flat('commands', 'command'), ...flat('agents', 'agent')];
+  const at = (sub, read) => (fs.existsSync(path.join(dir, sub)) ? read(path.join(dir, sub)) : []);
+  return [...at('skills', skillsUnder), ...at('commands', (d) => pagesUnder(d, 'command')), ...at('agents', (d) => pagesUnder(d, 'agent'))];
+}
+
+/**
+ * The assets of a plugin: its usual folders and the paths its manifest declares. Throws when a declared
+ * path cannot be read, or is written in a form this reader does not know.
+ */
+export function pluginAssets(root) {
+  const file = path.join(root, '.claude-plugin', 'plugin.json');
+  const manifest = fs.existsSync(file) ? readJson(file) : { value: {} };
+  if (manifest.error) throw new Error(`plugin.json does not parse: ${manifest.error}`);
+  const declared = (key, read) => [manifest.value?.[key] ?? []].flat().flatMap((ref) => {
+    if (typeof ref !== 'string') throw new Error(`plugin.json declares "${key}" in a form that is not a path`);
+    return read(path.resolve(root, ref));
+  });
+  const all = [...assetsIn(root), ...declared('skills', skillsUnder), ...declared('commands', (p) => pagesUnder(p, 'command')), ...declared('agents', (p) => pagesUnder(p, 'agent'))];
+  return [...new Map(all.map((a) => [a.file, a])).values()];
+}
+
+/** Ours by its manifest: anybody may publish a plugin whose name starts like ours. */
+export function isOwnPlugin({ name, root }) {
+  return isFoundry(name) && Boolean(readJson(path.join(root, '.claude-plugin', 'plugin.json')).value?.metadata?.['foundry.vertical']);
 }
 
 /**
  * Names a Foundry skill or agent shares with one installed from somewhere else (ROADMAP M103,
  * REQ-ECCS-001). A report, never a gate: another author's asset is allowed to have the same name.
  * Commands built into Claude Code are not compared, because no file on disk lists them.
- * @returns {{ name: string, foundry: string[], others: string[] }[]} one entry per shared name
+ * `unread` names the plugins whose assets could not be read, and why; `absent` the ones whose folder is
+ * gone, so that nothing of theirs is loaded either.
+ * @returns {{ shared: { name: string, foundry: string[], others: string[] }[], unread: string[], absent: string[] }}
  */
 export function nameCollisions({ home, projectRoot, foundryRoots, otherPlugins }) {
   const ours = new Map();
   for (const { name: plugin, root } of foundryRoots) {
     for (const a of assetsIn(root)) ours.set(a.name, [...(ours.get(a.name) ?? []), `${plugin}:${a.name} (${a.kind})`]);
   }
+  const unread = [];
+  const absent = otherPlugins.filter((p) => !fs.existsSync(p.root)).map((p) => `${p.id}: ${p.root}`);
+  const ofPlugin = ({ id, name, root }) => {
+    try { return pluginAssets(root).map((a) => ({ ...a, from: `${name}:${a.name} (${a.kind})` })); } catch (e) { unread.push(`${id}: ${e.message}`); return []; }
+  };
   const theirs = [
     ...assetsIn(path.join(home, '.claude')).map((a) => ({ ...a, from: `your own ${a.kind} ${a.file}` })),
     ...(same(home, projectRoot) ? [] : assetsIn(path.join(projectRoot, '.claude')).map((a) => ({ ...a, from: `this project's ${a.kind} ${a.file}` }))),
-    ...otherPlugins.flatMap(({ name, root }) => assetsIn(root).map((a) => ({ ...a, from: `${name}:${a.name} (${a.kind})` }))),
+    ...otherPlugins.filter((p) => fs.existsSync(p.root)).flatMap(ofPlugin),
   ];
-  return [...ours].map(([name, foundry]) => ({
+  const shared = [...ours].map(([name, foundry]) => ({
     name, foundry: [...new Set(foundry)], others: [...new Set(theirs.filter((t) => t.name === name).map((t) => t.from))],
   })).filter((c) => c.others.length).sort((a, b) => a.name.localeCompare(b.name));
+  return { shared, unread, absent };
 }

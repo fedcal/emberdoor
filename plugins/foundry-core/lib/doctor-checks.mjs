@@ -16,7 +16,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { checkIntegrity } from './integrity.mjs';
 import { declaredServers, probeServer } from './mcp-probe.mjs';
-import { installedPlugins, hookOverlaps, ruleFileAgents, nameCollisions } from './coexistence.mjs';
+import { installedPlugins, hookOverlaps, ruleFileAgents, nameCollisions, isOwnPlugin } from './coexistence.mjs';
 import { connectorTierCheck, defaultFiles } from './connector-tiers.mjs';
 
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
@@ -90,17 +90,23 @@ function ruleCheck(ctx) {
 }
 
 /** One `name-collision` line per name (M103): two assets with one name, and the user picks blind. */
-function nameChecks(ctx) {
+function nameChecks({ inventory, ...ctx }) {
   let found;
   try { found = nameCollisions(ctx); } catch (e) {
     return [{ status: 'cnm', label: `name-collision: could-not-measure — ${e.message}` }];
   }
-  if (!found.length) return [{ status: 'ok', label: 'no other installed skill, command or agent has the name of a Foundry one (built-in commands are not compared)' }];
-  return found.map((c) => ({
+  const notes = found.shared.map((c) => ({
     status: 'note',
     label: `name-collision: "${c.name}" is ${c.foundry.join(' and ')} and also ${c.others.length === 1 ? 'something else' : `${c.others.length} other things`}`,
     detail: [...c.others, `Use the full name, ${c.foundry[0].split(' ')[0]}, when you want Foundry's.`].join('\n'),
   }));
+  const blind = [...(['ok', 'absent'].includes(inventory.status) ? [] : [inventory.reason]), ...found.unread];
+  if (blind.length) return [...notes, { status: 'cnm', label: `name-collision: could-not-measure — ${blind.join('; ')}` }];
+  if (notes.length) return notes;
+  return [{
+    status: 'ok', label: 'no other installed skill, command or agent has the name of a Foundry one (built-in commands are not compared)',
+    detail: found.absent.length ? `not compared, because the folder is missing and nothing of it is loaded: ${found.absent.join(', ')}` : '',
+  }];
 }
 
 /**
@@ -128,6 +134,6 @@ export async function coexistenceChecks({ pluginRoot, projectRoot, home, enabled
     connectorTierCheck({ results: probed, cfg, ...defaultFiles(pluginRoot) }),
     coexistenceCheck({ pluginRoot, foundryName, inventory, home, projectRoot }),
     ruleCheck({ home, projectRoot, pluginRoots }),
-    ...nameChecks({ home, projectRoot, foundryRoots, otherPlugins: inventory.plugins.filter((p) => !/^foundry-/.test(p.name) && fs.existsSync(p.root)) }),
+    ...nameChecks({ inventory, home, projectRoot, foundryRoots: foundryRoots.filter((p) => p.root === pluginRoot || isOwnPlugin(p)), otherPlugins: inventory.plugins.filter((p) => p.name !== foundryName && !isOwnPlugin(p)) }),
   ];
 }

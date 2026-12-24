@@ -1,6 +1,6 @@
 ---
 name: choose-pattern
-description: Choose how to structure code inside one program, or decide that no pattern is needed. Starts from the forces and a number, compares each option with a plain function or module, and names the price, the warning signs and the idiom in Python, Go and TypeScript. Covers object, functional, concurrency, architectural, distributed, data, front-end state and AI-agent patterns, and hands over what another agent owns. Use when someone asks which design pattern fits, how to organise a module, how to stop a growing if/else or switch, whether to add an interface, a repository or a state machine, or when a review finds an abstraction with one implementation.
+description: Choose how to structure code inside one program, or decide that no pattern is needed. Starts from the forces and a number, compares each option with a plain function or module, and names the price, the warning signs and the idiom in Python, Go and TypeScript. Covers object, functional, concurrency, architectural, distributed, data, front-end state and AI-agent patterns, and hands over what another agent owns. Use when deciding which design pattern fits, how to organise a module, how to stop a growing if/else or switch, whether to add an interface, a repository or a state machine, or when a review finds an abstraction with one implementation.
 user-invocable: true
 argument-hint: "[the problem, or the pattern someone proposed]"
 model: opus

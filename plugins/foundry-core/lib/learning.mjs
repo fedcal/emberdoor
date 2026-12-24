@@ -6,13 +6,15 @@
  *
  *  - the same words, in `learning.correctionSessions` DISTINCT sessions (default 3, 0 = never).
  *    "Same" ignores case, spacing, the kind of apostrophe and the final full stop, nothing else;
- *  - a STANDING instruction only ("don't use mocks", "from now on ..."). A reaction ("that's wrong",
- *    "I meant the other file") or one that points at something on screen ("don't do that") means
- *    nothing in the next session, so it stays a candidate for the curator;
+ *  - an instruction whose words LAST ("never use mocks", "from now on ..."), as lib/lasting.mjs decides.
+ *    A plain "don't ...", a reaction ("that's wrong") or anything about this moment stays a candidate
+ *    for the curator, and a person approves it;
  *  - never a sentence holding an e-mail address or a redacted credential: the fact file is meant to be
  *    committed, the candidate store is not;
- *  - once. A rule a person deleted, replaced or let expire is not written again: the words are kept in
- *    `rules.jsonl` beside the candidates, and any fact that ever carried the title counts too.
+ *  - once. A rule a person deleted, replaced or let expire is not written again. The memory keeps the
+ *    refusal in `learned.jsonl`, beside the facts and committed with them, so emptying the scratch
+ *    folder does not bring the rule back. It holds a hash and no words: whoever deletes a rule for
+ *    what it says finds nothing left. Any fact that ever carried the title counts too.
  *
  * lib/corrections.mjs captures and counts, and still never writes a fact. This module writes.
  */
@@ -21,53 +23,39 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { paths, listFacts, writeFact, buildIndex, recordMetric } from './foundry.mjs';
 import { listCandidates, removeCandidates, correctionKey } from './corrections.mjs';
+import { isLasting } from './lasting.mjs';
 import { checkoutInfo, highestFactNumber } from './worktrees.mjs';
 
 const TITLE_MAX = 80; // fact.v1
 
-const STANDING = [
-  /^(don'?t|do not|never|stop)\s+\S+\s+\S+/i,
-  /^(from now on|next time|going forward|in future)\b/i,
-  /^(please )?remember (that|to)\b/i,
-  /^(non|mai)\s+(usare|fare|toccare|cancellare|modificare|aggiungere|committare|scrivere|lanciare|eseguire)\b/i,
-  /^(smetti|evita|basta)\s+(di|con)\b/i,
-  /^(da ora in poi|d'ora in poi|la prossima volta|ricorda(ti)?\s+(che|di))\b/i,
-];
-/** "Don't do that again.", "Never touch this file.", "Non fare così." — true only where it was said. */
-const POINTS_AT_THE_SCREEN = [
-  /^(don'?t|do not|never|stop)\s+\w+\s+(that|this|it|these|those)\b/i,
-  /^(non|mai)\s+\w+\s+(così|questo|questa|quello|quella|questi|queste|quelli|quelle)(?!\p{L})/iu,
-];
 const PERSONAL = [/[\w.+-]+@[\w-]+\.\w/, /\[REDACTED\]/];
 
-/** Whether a sentence still means something in another session. */
-export function isStandingInstruction(sentence) {
-  const s = String(sentence).replace(/[’‘]/g, "'");
-  return STANDING.some((r) => r.test(s)) && !POINTS_AT_THE_SCREEN.some((r) => r.test(s)) && !PERSONAL.some((r) => r.test(s));
-}
+/** Whether a sentence may become a rule with nobody asked: it lasts, and it names nobody. */
+export const isStandingInstruction = (sentence) => isLasting(sentence) && !PERSONAL.some((r) => r.test(String(sentence)));
 
-const rulesFile = (root) => path.join(paths(root).scratch, 'corrections', 'rules.jsonl');
+const hashOf = (sentence) => crypto.createHash('sha256').update(correctionKey(sentence)).digest('hex');
+const learnedFile = (root) => path.join(paths(root).memory, 'learned.jsonl');
 
-/** The words already turned into a rule once: [{ key, fact, at }]. */
-export function writtenRules(root) {
-  try {
-    return fs.readFileSync(rulesFile(root), 'utf8').split('\n').filter(Boolean).flatMap((l) => {
-      try { const r = JSON.parse(l); return typeof r.key === 'string' ? [r] : []; } catch { return []; }
-    });
-  } catch { return []; }
+/**
+ * The hashes of what was a rule once. No file means none yet. A line that cannot be read (a merge marker)
+ * is skipped, the others hold. A file that cannot be opened throws: guessing "none" would undo an undo.
+ */
+function learnedBefore(root) {
+  let text;
+  try { text = fs.readFileSync(learnedFile(root), 'utf8'); } catch (e) { if (e.code === 'ENOENT') return new Set(); throw e; }
+  return new Set(text.split('\n').flatMap((l) => { try { return [JSON.parse(l).words]; } catch { return []; } }).filter((h) => typeof h === 'string'));
 }
 
 /** The sentences that have not been a rule before: saying one again is not a new candidate. */
 export function notYetRules(root, sentences) {
-  const done = new Set(writtenRules(root).map((r) => r.key));
-  return sentences.filter((s) => !done.has(correctionKey(s)));
+  const done = learnedBefore(root);
+  return sentences.filter((s) => !done.has(hashOf(s)));
 }
 
 function titleOf(sentence) {
   if (sentence.length <= TITLE_MAX) return sentence;
   // Two long corrections may share their first words; a short hash keeps their titles apart.
-  const tag = crypto.createHash('sha256').update(correctionKey(sentence)).digest('hex').slice(0, 6);
-  return `${sentence.slice(0, TITLE_MAX - 12).trimEnd()}... (${tag})`;
+  return `${sentence.slice(0, TITLE_MAX - 12).trimEnd()}... (${hashOf(sentence).slice(0, 6)})`;
 }
 
 function bodyOf(candidate, sessions, today) {
@@ -78,7 +66,7 @@ function bodyOf(candidate, sessions, today) {
     `**Why:** the user gave this same correction in ${sessions.length} different sessions, so Foundry wrote it down on ${today} without asking. Nobody has reviewed it.`,
     `**Sessions:** ${seen}.`,
     '**How to apply:** follow it. If it contradicts a newer fact or the request at hand, say so before acting.',
-    '**To undo:** delete this file, or set `expires`. The same words will not write it again.',
+    '**To undo:** delete this file, or set `expires`. The same words will not write it again as long as `.foundry/memory/learned.jsonl` is kept.',
   ].join('\n');
 }
 
@@ -92,21 +80,20 @@ export function promoteRepeated(root, minSessions, now = new Date()) {
   if (!ready.length) return [];
 
   const today = now.toISOString().slice(0, 10);
-  const done = new Set(writtenRules(root).map((r) => r.key));
+  const done = learnedBefore(root);
   const titles = new Set(listFacts(root).map((f) => String(f.title)));
   const written = [];
   const settled = [];
   for (const c of ready) {
-    const key = correctionKey(c.sentence);
-    settled.push(key);
+    settled.push(correctionKey(c.sentence));
     const title = titleOf(c.sentence);
-    if (done.has(key) || titles.has(title)) continue;
+    if (done.has(hashOf(c.sentence)) || titles.has(title)) continue;
     const idFloor = checkoutInfo(root).others.reduce((max, w) => Math.max(max, highestFactNumber(w.path)), 0);
     const res = writeFact(root, {
       title, body: bodyOf(c, c.sessions, today), type: 'convention', tags: ['correction', 'repeated'],
       confidence: 'medium', source: `the same correction in ${c.sessions.length} sessions`,
     }, today, null, { idFloor });
-    fs.appendFileSync(rulesFile(root), JSON.stringify({ key, fact: res.id, at: now.toISOString() }) + '\n');
+    fs.appendFileSync(learnedFile(root), `${JSON.stringify({ words: hashOf(c.sentence), fact: res.id, on: today })}\n`);
     recordMetric(root, { kind: 'correction_rule', id: res.id, sessions: c.sessions.length });
     written.push({ id: res.id, title, sessions: c.sessions.map((s) => s.id) });
   }

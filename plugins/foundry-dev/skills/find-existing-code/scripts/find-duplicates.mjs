@@ -7,38 +7,29 @@
 //
 // Two stretches match when their symbols and keywords are the same and their names correspond one to
 // one: `total + tax` matches `sum + vat`, and does not match `total + total`. Comments, blank lines and
-// imports do not count. A list of plain values is not reported: see MIN_KINDS.
+// imports do not count. A list of plain values is not reported: see MIN_KINDS. In a style sheet only the
+// very same rules match, because changing the values is what a style sheet is for.
 //
-// Exit codes: 0 no copies, 1 copies found, 2 none found but some source code could not be read.
-import { existsSync } from 'node:fs';
+// Exit codes: 0 no copies, 1 copies found, 2 none found but some code was not read or nothing was compared.
 import process from 'node:process';
-import { tokenise } from './lexer.mjs';
-import { describeSources, isMain, isTest, parseOptions, readSources } from './sources.mjs';
+import { importLines, tokenise } from './lexer.mjs';
+import { describeSources, exitWith, isBlind, isMain, isTest, parseOptions, readSources, rootProblem } from './sources.mjs';
 
 export const MIN_TOKENS = 80;
 /** A stretch needs this many different symbols and keywords, or it is a table of data and not logic. */
 const MIN_KINDS = 10;
-const IMPORT = /^\s*(import\b|from\s+\S+\s+import\b|using\s+[\w.]+\s*;|use\s+[\w\\:]+|package\b|export\s+(\*|\{[^}]*\})\s+from\b|(const|let|var)\s+[^=]+=\s*require\()/;
 
 /** The code tokens of a file without comments and imports. */
 function codeTokens({ file, lang, text }) {
-  if (lang === 'css') return []; // equal declarations are normal in CSS; design-tokens looks after values
-  const lines = text.split('\n');
-  let inImport = 0; // a bracketed import that spans lines
-  const skip = new Set();
-  lines.forEach((l, i) => {
-    if (inImport || IMPORT.test(l)) {
-      skip.add(i + 1);
-      inImport += (l.match(/[({]/g) ?? []).length - (l.match(/[)}]/g) ?? []).length;
-      if (inImport < 0) inImport = 0;
-    }
-  });
+  const skip = lang === 'css' ? new Set() : importLines(text);
   return tokenise(text, lang).filter((t) => t.kind !== 'comment' && !skip.has(t.line)).map((t) => ({ ...t, file, lang }));
 }
 
 /** One text for a window: names become "how far back this name was last seen", values become their kind. */
 function shape(tokens, from, size) {
-  const seen = new Map(); const parts = [tokens[from].lang]; const kinds = new Set();
+  const { lang } = tokens[from];
+  if (lang === 'css') return `css ${tokens.slice(from, from + size).map((t) => t.text).join(' ')}`;
+  const seen = new Map(); const parts = [lang]; const kinds = new Set();
   for (let i = 0; i < size; i += 1) {
     const t = tokens[from + i];
     if (t.kind === 'name') { parts.push(seen.has(t.text) ? `~${i - seen.get(t.text)}` : '~'); seen.set(t.text, i); }
@@ -48,9 +39,10 @@ function shape(tokens, from, size) {
   return kinds.size >= MIN_KINDS ? parts.join(' ') : null;
 }
 
-/** [{ kind: exact | changed, tokens, lines, tests, places: [{ file, from, to }] }], the most repeated code first and test code last. */
-export function findDuplicates(files, { minTokens = MIN_TOKENS } = {}) {
-  const all = files.flatMap(codeTokens);
+/** { duplicates, compared }: `compared` counts the files long enough to hold one stretch. */
+function compare(files, minTokens) {
+  const streams = files.map(codeTokens);
+  const all = streams.flat();
   const windows = new Map();
   for (let i = 0; i + minTokens <= all.length; i += 1) {
     if (all[i].file !== all[i + minTokens - 1].file) continue;
@@ -67,8 +59,11 @@ export function findDuplicates(files, { minTokens = MIN_TOKENS } = {}) {
     if (last && q - p === last.q - last.p && p === last.p + last.n && all[p].file === all[last.p].file && all[q].file === all[last.q].file && last.p + last.n + minTokens <= last.q) last.n += 1;
     else runs.push({ p, q, n: 1 });
   }
-  return group(runs.map((r) => ({ a: r.p, b: r.q, size: r.n + minTokens - 1 })), all);
+  return { duplicates: group(runs.map((r) => ({ a: r.p, b: r.q, size: r.n + minTokens - 1 })), all), compared: streams.filter((s) => s.length >= minTokens).length };
 }
+
+/** [{ kind: exact | changed, tokens, lines, tests, places: [{ file, from, to }] }], the most repeated code first and test code last. */
+export const findDuplicates = (files, { minTokens = MIN_TOKENS } = {}) => compare(files, minTokens).duplicates;
 
 /** Copies of the same stretch become one finding with all its places. */
 function group(pairs, all) {
@@ -87,21 +82,28 @@ function group(pairs, all) {
   }).filter((g) => g.places.length > 1).sort((x, y) => x.tests - y.tests || y.tokens * y.places.length - x.tokens * x.places.length);
 }
 
+function headline(found, compared, min) {
+  if (found.length) return `${found.length} stretches of code exist more than once (${min} tokens or longer); ${found.filter((g) => g.tests).length} of them only in tests, listed last.`;
+  return compared ? `No copies of ${min} tokens or longer in the ${compared} files that are long enough to hold one.` : `Nothing was compared: no file that was read has ${min} tokens of code.`;
+}
+
 export function main(argv, out = console.log, err = console.error) {
   let o;
   try { o = parseOptions(argv, { values: { root: '.', 'min-tokens': MIN_TOKENS, top: 20 }, lists: ['exclude'], flags: ['json'] }); } catch (e) { err(e.message); return 2; }
-  if (!Number.isInteger(o['min-tokens']) || o['min-tokens'] < 20) { err('--min-tokens must be a whole number of 20 or more: below that, ordinary code matches by chance'); return 2; }
-  if (o.rest.length || !existsSync(o.root)) { err(o.rest.length ? `unexpected "${o.rest[0]}"; use --root for the folder` : `${o.root} does not exist`); return 2; }
+  const min = o['min-tokens'];
+  if (!Number.isInteger(min) || min < 20) { err('--min-tokens must be a whole number of 20 or more: below that, ordinary code matches by chance'); return 2; }
+  const problem = o.rest.length ? `unexpected "${o.rest[0]}"; use --root for the folder` : rootProblem(o.root);
+  if (problem) { err(problem); return 2; }
   const sources = readSources(o.root, { exclude: o.exclude });
-  const found = findDuplicates(sources.files, { minTokens: o['min-tokens'] });
-  if (o.json) out(JSON.stringify({ duplicates: found, searched: sources.files.length, leftOut: sources.left, notSearched: sources.unread }, null, 2));
+  const { duplicates: found, compared } = compare(sources.files, min);
+  if (o.json) out(JSON.stringify({ duplicates: found, searched: sources.files.length, compared, leftOut: sources.left, notSearched: sources.unread }, null, 2));
   else {
-    out(found.length ? `${found.length} stretches of code exist more than once (${o['min-tokens']} tokens or longer); ${found.filter((g) => g.tests).length} of them only in tests, listed last.` : `No copies of ${o['min-tokens']} tokens or longer.`);
+    out(headline(found, compared, min));
     for (const g of found.slice(0, o.top)) out(`  ${g.places.length} places, ${g.lines} lines, ${g.kind === 'exact' ? 'the same' : 'the same with other names or values'}\n${g.places.map((p) => `      ${p.file}:${p.from}-${p.to}`).join('\n')}`);
     if (found.length > o.top) out(`  and ${found.length - o.top} more (--top)`);
     for (const l of describeSources(sources)) out(l);
   }
-  return found.length ? 1 : Object.keys(sources.unread).length || !sources.files.length ? 2 : 0;
+  return found.length ? 1 : isBlind(sources) || !compared ? 2 : 0;
 }
 
-if (isMain(import.meta.url)) process.exitCode = main(process.argv.slice(2));
+if (isMain(import.meta.url)) exitWith(main);

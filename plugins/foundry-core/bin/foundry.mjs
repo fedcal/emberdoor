@@ -434,11 +434,11 @@ function memory([sub = 'index', ...args]) {
     console.log(`${list.length} candidates pending (review with the memory-curator agent):`);
     list.forEach((c, i) => {
       const n = (c.sessions || []).length;
-      const count = !need ? '' : isStandingInstruction(c.sentence) ? `  [said in ${n} of ${need} sessions]` : '  [reviewed only: it means nothing out of its session]';
+      const count = !need ? '' : isStandingInstruction(c.sentence) ? `  [said in ${n} of ${need} sessions]` : '  [reviewed only: its words do not say that it lasts]';
       console.log(`  ${i + 1}. ${c.at.slice(0, 10)}  ${c.sentence}${count}`);
     });
     console.log(need
-      ? `\nA standing instruction given in ${need} different sessions becomes a rule without a review (learning.correctionSessions; 0 switches this off).`
+      ? `\nA standing instruction ("always ...", "never ...", "from now on ...") given in ${need} different sessions becomes a rule without a review (learning.correctionSessions; 0 switches this off).`
       : '\nNothing becomes a rule without a review (learning.correctionSessions is 0).');
     return;
   }

@@ -12,7 +12,9 @@ export { wilson };
 export const DEFAULT_TRIALS = 5;
 /** ASSUMED, NOT MEASURED: one short turn that ends when an asset is chosen. Replace with the first run's `usage`. */
 export const ASSUMED_TOKENS_PER_TRIAL = Object.freeze({ inputLow: 25_000, inputHigh: 90_000, outputLow: 100, outputHigh: 2_000 });
-export const VERDICTS = ['FIRES', 'FLAKY', 'SILENT', 'SIBLING'];
+export const VERDICTS = ['FIRES', 'OVERFIRES', 'FLAKY', 'SILENT', 'SIBLING'];
+/** The verdicts that are a finding: exit 1. */
+export const FINDINGS = VERDICTS.filter((v) => v !== 'FIRES');
 
 const sha256 = (s) => crypto.createHash('sha256').update(s).digest('hex');
 
@@ -122,10 +124,12 @@ export function summarise(results, assetIds) {
     const near = valid.filter((r) => r.expect === 'near-miss');
     const hits = pos.filter((r) => r.fired.includes(id)).length;
     const siblings = pos.filter((r) => !r.fired.includes(id) && r.fired.some((f) => names.has(f) && f.startsWith(`${plugin}:`)));
-    const verdict = !pos.length ? 'NOT_MEASURED' : hits === pos.length ? 'FIRES' : hits > 0 ? 'FLAKY' : siblings.length ? 'SIBLING' : 'SILENT';
+    const over = near.filter((r) => r.fired.includes(id)).length;
+    // An asset that also loads where it should not is never good, however often it loads.
+    const verdict = !pos.length ? 'NOT_MEASURED' : over && hits ? 'OVERFIRES' : hits === pos.length ? 'FIRES' : hits > 0 ? 'FLAKY' : siblings.length ? 'SIBLING' : 'SILENT';
     const cases = new Map(mine.map((r) => [r.id, r.origin]));
     return {
-      asset: id, verdict, fires: wilson(hits, pos.length), falseFires: wilson(near.filter((r) => r.fired.includes(id)).length, near.length),
+      asset: id, verdict, fires: wilson(hits, pos.length), falseFires: wilson(over, near.length),
       siblings: [...new Set(siblings.flatMap((r) => r.fired))].filter((f) => f !== id).sort(), void: mine.length - valid.length,
       cases: { reviewed: [...cases.values()].filter((o) => o === 'reviewed').length, generated: [...cases.values()].filter((o) => o === 'generated').length },
     };

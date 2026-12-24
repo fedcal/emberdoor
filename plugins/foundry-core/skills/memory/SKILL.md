@@ -43,9 +43,11 @@ When the user corrects you ("no, that's wrong", "don't use mocks", "da ora in po
 `.foundry/scratch/corrections/candidates.jsonl`, which is gitignored. `session-start` and `precompact`
 report "N candidates pending". List them with `foundry memory candidates`, then dispatch
 `memory-curator` to judge them; a candidate that the curator rejects is simply dropped. One case skips
-the curator: a standing instruction ("don't ...", "from now on ...") given in the same words in 3
-different sessions (`learning.correctionSessions`, 0 = never) is written as a fact tagged `repeated`, and
-the user is told at that moment. Deleting the file undoes it for good. Questions, quoted lines, code fences, prompts over 4000 characters
+the curator: a lasting instruction ("always use ...", "never commit ...", "from now on ...") given in the
+same words in 3 different sessions (`learning.correctionSessions`, 0 = never) is written as a fact tagged
+`repeated`, and the user is told at that moment. A plain "don't ...", or one that names a moment, a pull
+request or something running, waits for the curator. Deleting the fact undoes it: `.foundry/memory/learned.jsonl`
+remembers a hash of the words, so commit it with the facts. Questions, quoted lines, code fences, prompts over 4000 characters
 and sentences that look like credentials are never captured; the user:password part of a URL is replaced by `[REDACTED]` first.
 
 | Rule | English | Italian |
@@ -53,6 +55,7 @@ and sentences that look like credentials are never captured; the user:password p
 | Rejection at sentence start | "No, ...", "That's not / wrong ...", "Actually, ..." | "No, ...", "Non è ...", "Hai sbagliato ..." |
 | Prohibition at sentence start | "Don't / Never / Stop <verb> <object>" | "Non / Mai usare, fare, toccare ...", "Smetti / Evita di ..." |
 | Standing preference | "From now on", "Next time", "Going forward", "Remember to" | "Da ora in poi", "La prossima volta", "Ricordati di" |
+| Lasting instruction at sentence start | "Always / Never <verb> <object>" | "Usa sempre ...", "Non usare mai ..." |
 | Restated intent (anywhere) | "I told you", "I meant", "That's not what I asked" | "Ti avevo detto", "Intendevo", "Non è quello che volevo" |
 
 ## recall

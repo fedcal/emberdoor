@@ -28,14 +28,17 @@ candidati migliori. La ricerca stampa questo:
   src/orders.js:2  row(o)
       its name appears 0 more times, in 0 files; "pretty" in its body (for "format"); "day" in its body (for "date")
 Read 3 files (3 .js).
-Looked at 3 functions, types and design tokens.
+Looked at 3 functions, types, named values and design tokens.
 ```
 
 Un candidato è un punto da leggere, non una prova. Due o tre parole funzionano meglio di una frase.
 
-Se una riga comincia con `NOT SEARCHED`, il repository contiene un linguaggio che la ricerca non sa
-leggere e il comando esce con 2. In quel caso «non trovato» non vale per quei file. Legge JavaScript,
-TypeScript, Python, Go, Java, Kotlin, C#, Rust, PHP e le proprietà personalizzate CSS.
+La ricerca legge JavaScript, TypeScript, Python, Go, Java, Kotlin, C#, Rust, PHP, CSS e SCSS. Quando non
+ha potuto leggere tutto esce con 2 e dice dove guardare a mano:
+
+- `NOT SEARCHED` indica i file che nessuno ha letto: un altro linguaggio, un file oltre 1 MB, uno che non si
+  può aprire, un altro repository dentro questo. Con `--exclude` li lasci fuori di proposito.
+- `NOT READ` indica le righe in cui le tue parole compaiono in codice di forma che la ricerca non riconosce.
 
 ## Trova le copie
 
@@ -44,8 +47,8 @@ TypeScript, Python, Go, Java, Kotlin, C#, Rust, PHP e le proprietà personalizza
 ```
 
 Riporta i tratti di almeno 80 token, circa otto righe, che sono uguali, anche quando nomi o valori sono
-stati cambiati. I file generati, quelli di terze parti e i dati di prova sono esclusi e contati. Il CSS non
-viene confrontato.
+stati cambiati. I file generati, quelli di terze parti e i dati di prova sono esclusi e contati. I fogli
+di stile coincidono solo quando le regole sono identiche.
 
 ## Decidi
 

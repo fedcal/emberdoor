@@ -27,14 +27,17 @@ The skill runs a search over the repository and opens the best candidates. The s
   src/orders.js:2  row(o)
       its name appears 0 more times, in 0 files; "pretty" in its body (for "format"); "day" in its body (for "date")
 Read 3 files (3 .js).
-Looked at 3 functions, types and design tokens.
+Looked at 3 functions, types, named values and design tokens.
 ```
 
 A candidate is a place to read, not a proof. Two or three words work better than a sentence.
 
-If a line starts with `NOT SEARCHED`, the repository holds a language the search cannot read, and the
-command exits with 2. "Nothing found" is then not an answer for those files. It reads JavaScript,
-TypeScript, Python, Go, Java, Kotlin, C#, Rust, PHP and CSS custom properties.
+The search reads JavaScript, TypeScript, Python, Go, Java, Kotlin, C#, Rust, PHP, CSS and SCSS. When it
+could not read everything it exits with 2 and says where to look by hand:
+
+- `NOT SEARCHED` names files nobody read: another language, a file over 1 MB, one that may not be opened,
+  or another repository inside this one. `--exclude` leaves them out on purpose.
+- `NOT READ` names lines where your words stand in code whose form the search does not recognise.
 
 ## Find copies
 
@@ -43,7 +46,8 @@ TypeScript, Python, Go, Java, Kotlin, C#, Rust, PHP and CSS custom properties.
 ```
 
 It reports stretches of 80 tokens or more, about eight lines, that are the same, also when names or values
-were changed. Generated, vendored and fixture files are left out and counted. CSS is not compared.
+were changed. Style sheets match only when the rules are the very same. Generated, vendored and fixture
+files are left out and counted.
 
 ## Decide
 

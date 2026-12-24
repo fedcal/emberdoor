@@ -9830,8 +9830,8 @@ published package.
 
 **Exit criteria:**
 
-- [x] A date formatter planted under another name is in the list with `path:line`; with no match the output says what was searched; an unreadable language exits 2 (REQ-CRAFT-050, -051)
-      (`plugins/foundry-dev/test/find-existing-code.test.mjs`; the files are read each time, so no index is kept and none can be out of date).
+- [x] A date formatter planted under another name is in the list with `path:line`; with no match the output says what was searched; an unreadable language exits 2 (REQ-CRAFT-050)
+      (`plugins/foundry-dev/test/find-existing-code.test.mjs`; code whose form is not recognised is named with its place, also exit 2. REQ-CRAFT-051 is not part of this box: no index is built, it waits for M137 or M107).
 - [x] An exact copy and a copy with renamed identifiers are found, two unrelated functions are not, and generated and vendored files are counted apart (REQ-CRAFT-052)
       (`plugins/foundry-dev/test/find-existing-code.test.mjs`).
 - [ ] On six written cases, three to extract and three to leave, the skill gives the expected answer with its reason (REQ-CRAFT-053, -054).

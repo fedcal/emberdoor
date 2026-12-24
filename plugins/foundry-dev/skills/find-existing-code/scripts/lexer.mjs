@@ -4,6 +4,7 @@
 
 const HASH_COMMENT = new Set(['python', 'php']);
 const NAME_START = /[\p{L}_$]/u;
+const LETTER = /[\p{L}\p{N}]/u;
 const NAME = /[\p{L}\p{N}_$]+/uy;
 const NUMBER = /\d[\w.]*/y;
 const REGEX = /\/(?![*/])(?:\\.|\[(?:\\.|[^\]\\\n])*\]|[^/\\\n[])+\/[a-z]*/y;
@@ -33,6 +34,8 @@ function stringEnd(s, i, lang) {
 }
 
 const regexMayStart = (prev) => !prev || (prev.kind === 'symbol' && !')]}'.includes(prev.text)) || (prev.kind === 'keyword' && !['this', 'super', 'null', 'true', 'false'].includes(prev.text));
+/** The apostrophe of "Don't" in the text of a page: it touches the word before it, and that word is no keyword. */
+const inWord = (prev, source, i) => source[i] === "'" && prev?.kind === 'name' && prev.at + prev.text.length === i && LETTER.test(source[i + 1] ?? '');
 
 /** [{ kind: name | keyword | string | number | symbol | comment, text, at, line }] */
 export function tokenise(source, lang) {
@@ -42,10 +45,12 @@ export function tokenise(source, lang) {
     if (c === '\n') { line += 1; i += 1; continue; }
     if (/\s/.test(c)) { i += 1; continue; }
     const block = c === '/' && source[i + 1] === '*';
-    const lineComment = (c === '/' && source[i + 1] === '/' && lang !== 'python') || (c === '#' && HASH_COMMENT.has(lang) && source[i + 1] !== '[');
+    const url = lang === 'css' && source[i - 1] === ':'; // url(http://...) in a style sheet
+    const lineComment = (c === '/' && source[i + 1] === '/' && lang !== 'python' && !url) || (c === '#' && HASH_COMMENT.has(lang) && source[i + 1] !== '[');
     if (block) { const e = source.indexOf('*/', i + 2); end = e < 0 ? source.length : e + 2; kind = 'comment'; }
     else if (lineComment) { const e = source.indexOf('\n', i); end = e < 0 ? source.length : e; kind = 'comment'; }
     else if (lang === 'rust' && c === "'" && /^'[\p{L}_]\w*(?!')/u.test(source.slice(i, i + 40))) { end = i + /^'\w+/u.exec(source.slice(i, i + 40))[0].length; kind = 'symbol'; } // a lifetime
+    else if (lang === 'js' && inWord(prev, source, i)) { end = i + 1; kind = 'symbol'; }
     else if (c === '"' || c === "'" || (c === '`' && (lang === 'js' || lang === 'go'))) { end = stringEnd(source, i, lang); kind = 'string'; }
     else if (c === '/' && lang === 'js' && regexMayStart(prev) && ((REGEX.lastIndex = i), REGEX.test(source))) { end = REGEX.lastIndex; kind = 'string'; }
     else if (/\d/.test(c)) { NUMBER.lastIndex = i; NUMBER.test(source); end = NUMBER.lastIndex; kind = 'number'; }
@@ -64,86 +69,26 @@ export function tokenise(source, lang) {
 
 /** The source with comments and strings blanked, so a pattern never matches inside them. Same length. */
 export function blank(source, tokens) {
-  let out = ''; let from = 0;
+  const parts = []; let from = 0;
   for (const t of tokens) {
     if (t.kind !== 'comment' && t.kind !== 'string') continue;
-    out += source.slice(from, t.at) + t.text.replace(/[^\n]/g, ' ');
+    parts.push(source.slice(from, t.at), t.text.replace(/[^\n]/g, ' '));
     from = t.at + t.text.length;
   }
-  return out + source.slice(from);
+  return parts.join('') + source.slice(from);
 }
 
-const NOT_A_METHOD = '(?!(?:if|for|while|switch|catch|return|function|with|using|lock|foreach|new|else|do|try|await|throw|yield|super|typeof)\\b)';
-const TYPED = `^[ \\t]*(?:@\\w+[ \\t]+)*(?:(?:public|private|protected|internal|static|final|abstract|virtual|override|async|sealed|synchronized)[ \\t]+)+(?:[\\w<>\\[\\],.? ]+[ \\t]+)?${NOT_A_METHOD}(\\w+)[ \\t]*(?:<[^>()]*>)?\\(`;
-const CLASS = '^[ \\t]*(?:[\\w]+[ \\t]+)*(?:class|interface|record|struct|object|trait|enum)[ \\t]+(\\w+)';
-/** Each pattern captures the name; `m` so that `^` is a line. They run on blanked text. */
-const DEFINITIONS = {
-  js: ['\\bfunction\\b\\s*\\*?\\s*([\\w$]+)\\s*(?:<[^>()]*>)?\\(', '^[ \\t]*(?:export[ \\t]+)?(?:const|let|var)[ \\t]+([\\w$]+)[^=\\n;]*=[ \\t]*(?:async[ \\t]*)?(?:function\\b|<[^>()]*>\\(|\\([^()]*(?:\\([^()]*\\)[^()]*)*\\)[^=;{\\n]*=>|[\\w$]+[ \\t]*=>)', `^[ \\t]+(?:(?:public|private|protected|static|async|readonly|override)[ \\t]+|\\*[ \\t]*)*${NOT_A_METHOD}([\\w$]+)[ \\t]*(?:<[^>()]*>)?\\([^()]*(?:\\([^()]*\\)[^()]*)*\\)[^=;{}\\n()]*\\{`, '^[ \\t]*(?:export[ \\t]+)?(?:default[ \\t]+)?(?:abstract[ \\t]+)?class[ \\t]+([\\w$]+)'],
-  python: ['^[ \\t]*(?:async[ \\t]+)?def[ \\t]+(\\w+)', '^[ \\t]*class[ \\t]+(\\w+)'],
-  go: ['^func[ \\t]+(?:\\([^)]*\\)[ \\t]*)?(\\w+)', '^type[ \\t]+(\\w+)[ \\t]+(?:struct|interface)'],
-  java: [TYPED, CLASS],
-  csharp: [TYPED, CLASS],
-  kotlin: ['\\bfun[ \\t]+(?:<[^>]*>[ \\t]*)?(?:[\\w<>?]+\\.)?(\\w+)', CLASS],
-  rust: ['\\bfn[ \\t]+(\\w+)', '^[ \\t]*(?:pub(?:\\([^)]*\\))?[ \\t]+)?(?:struct|enum|trait)[ \\t]+(\\w+)'],
-  php: ['\\bfunction[ \\t]+&?(\\w+)', CLASS],
-  css: ['(--[\\w-]+)[ \\t]*:'],
-};
-const MAX_BODY = 6000;
+const IMPORT = /^\s*(import\b(?!\s*\()|from\s+\S+\s+import\b|using\s+[\w.]+\s*;|use\s+[\w\\:]+|package\b|export\s+(\*|\{[^}]*\})\s+from\b)/;
+const REQUIRE = /^\s*(const|let|var)\s+[^=]+=\s*require\(/;
+const balance = (line) => (line.match(/[({]/g) ?? []).length - (line.match(/[)}]/g) ?? []).length;
 
-/** The end of the definition that starts at `at`: its matching brace, its indented block, or its statement. */
-function bodyEnd(code, at, lang) {
-  const limit = Math.min(code.length, at + MAX_BODY);
-  if (lang === 'css') { const e = code.slice(at, limit).search(/[;}]/); return e < 0 ? limit : at + e; }
-  if (lang === 'python') {
-    const start = code.lastIndexOf('\n', at) + 1;
-    const indent = /^[ \t]*/.exec(code.slice(start))[0].length;
-    let depth = 0; let pos = start; let first = true;
-    for (const l of code.slice(start, limit).split('\n')) {
-      if (!first && depth <= 0 && l.trim() && /^[ \t]*/.exec(l)[0].length <= indent) return pos;
-      for (const c of l) depth += '([{'.includes(c) ? 1 : ')]}'.includes(c) ? -1 : 0;
-      first = false; pos += l.length + 1;
-    }
-    return limit;
-  }
-  let round = 0; let curly = 0;
-  for (let i = at; i < limit; i += 1) {
-    const c = code[i];
-    if (c === '(' || c === '[') round += 1;
-    else if (c === ')' || c === ']') { round -= 1; if (round < 0) return i; }
-    else if (c === '{' && round === 0) curly += 1;
-    else if (c === '}' && round === 0) { curly -= 1; if (curly <= 0) return i + 1; }
-    else if (c === ';' && round === 0 && curly === 0) return i;
-  }
-  return limit;
-}
-
-/** [{ name, line, params, doc, body, tokens }]: what a reader would call a function, a type or a design token. */
-export function definitions({ lang, text }, tokens = tokenise(text, lang)) {
-  const code = blank(text, tokens);
-  const lineOf = (at) => { let n = 1; for (let i = 0; i < at; i += 1) if (code.charCodeAt(i) === 10) n += 1; return n; };
-  const found = new Map();
-  for (const source of DEFINITIONS[lang] ?? []) {
-    for (const m of code.matchAll(new RegExp(source, 'gmu'))) {
-      const at = m.index + m[0].lastIndexOf(m[1]);
-      if (found.has(at)) continue;
-      const end = bodyEnd(code, at, lang);
-      const open = code.indexOf('(', at);
-      const close = open < 0 ? -1 : code.indexOf(')', open);
-      const params = open >= 0 && open < end && close > 0 && close < end ? text.slice(open + 1, close).replace(/\s+/g, ' ').trim() : '';
-      found.set(at, { name: m[1], at, end, line: lineOf(at), params, doc: docOf(text, tokens, m.index, end, lang), body: text.slice(at, end) });
-    }
-  }
-  return [...found.values()].sort((a, b) => a.at - b.at);
-}
-
-/** The comment right above, or a Python docstring. */
-function docOf(text, tokens, at, end, lang) {
-  let doc = ''; let edge = at;
-  for (let i = tokens.findLastIndex((t) => t.at < at + 1 && t.kind === 'comment' && t.at + t.text.length <= at + 1); i >= 0 && tokens[i].kind === 'comment'; i -= 1) {
-    const t = tokens[i];
-    if (/\S/.test(text.slice(t.at + t.text.length, edge)) || /\n[ \t]*\n/.test(text.slice(t.at + t.text.length, edge))) break;
-    doc = `${t.text} ${doc}`; edge = t.at;
-  }
-  if (lang === 'python') doc += tokens.find((t) => t.at > at && t.at < end && t.kind === 'string' && /^("""|''')/.test(t.text))?.text ?? '';
-  return doc.replace(/[/*#"'\s]+/g, ' ').trim();
+/** The numbers of the lines that only bring in names. A `require` whose line opens a block is code. */
+export function importLines(text) {
+  const found = new Set(); let open = 0;
+  text.split('\n').forEach((l, i) => {
+    if (!open && !IMPORT.test(l) && !(REQUIRE.test(l) && balance(l) === 0)) return;
+    found.add(i + 1);
+    open = Math.max(0, open + balance(l));
+  });
+  return found;
 }

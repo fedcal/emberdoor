@@ -14,11 +14,13 @@
  * MATCHING RULES (English and Italian). A sentence counts only if it is a statement (not a question),
  * is 12..MAX_SENTENCE_CHARS long, sits outside code fences and `>` quotes, comes from a prompt of at
  * most MAX_PROMPT_CHARS (longer prompts are pasted material, not corrections), and begins with or
- * contains one of the anchored cues in RULES. See skills/memory/SKILL.md for the table.
+ * contains one of the anchored cues below, or is a lasting instruction ("always use ...",
+ * lib/lasting.mjs). See skills/memory/SKILL.md for the table.
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import { paths } from './foundry.mjs';
+import { isLasting } from './lasting.mjs';
 import { SECRETS, redactUrlCredentials } from './secrets.mjs';
 
 export const MAX_SENTENCE_CHARS = 240;
@@ -94,7 +96,7 @@ export function extractCorrections(prompt) {
     if (s.endsWith('?')) continue;
     if (/^["'“‘`]/.test(s)) continue;
     if (looksSecret(s)) continue;
-    if (!START.some((r) => r.test(s)) && !ANYWHERE.some((r) => r.test(s))) continue;
+    if (!START.some((r) => r.test(s)) && !ANYWHERE.some((r) => r.test(s)) && !isLasting(s)) continue;
     if (!out.includes(s)) out.push(s);
     if (out.length >= MAX_PER_PROMPT) break;
   }

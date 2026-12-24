@@ -152,16 +152,20 @@ Due limiti di questa soluzione, detti insieme a essa:
 Quando correggi Claude ("non usare i mock per i test del database"), Foundry conserva quella sola frase
 come candidata, in una cartella che git ignora, e l'agente `memory-curator` decide che cosa diventa un fatto.
 
-C'è un'eccezione. Se dai la **stessa istruzione permanente in tre sessioni diverse**, Foundry la scrive da
+C'è un'eccezione. Se dai la **stessa istruzione duratura in tre sessioni diverse**, Foundry la scrive da
 solo come fatto e te lo dice nella sessione in cui succede. Il fatto nomina le tre sessioni e dichiara che
 nessuno lo ha revisionato.
 
 - **Stessa** vuol dire le stesse parole. Maiuscole, spazi e punto finale non contano.
-- **Permanente** vuol dire che ha senso anche domani: "non usare", "smetti di", "da ora in poi", "la
-  prossima volta". "Hai sbagliato" e "non fare così" restano al curatore.
+- **Duratura** vuol dire che lo dicono le parole: "usa sempre pnpm", "non committare mai su main", "da ora in
+  poi rispondi in italiano". Un semplice "non usare i mock" resta al curatore, e così ogni frase che nomina un
+  momento ("ancora", "oggi", "l'ultimo messaggio"), una singola pull request o qualcosa in esecuzione, come un
+  server.
 - Una frase con un indirizzo e-mail, o che conteneva una credenziale, non diventa mai un fatto da sola,
   perché i file dei fatti sono fatti per essere committati.
-- **Per annullarla**, cancella il file o imposta `expires`. Le stesse parole non la scriveranno di nuovo.
+- **Per annullarla**, cancella il file o imposta `expires`. Le stesse parole non la scriveranno di nuovo,
+  perché `.foundry/memory/learned.jsonl` ne conserva un hash. Committa quel file insieme ai fatti: così il
+  rifiuto vale per tutto il gruppo e anche dopo che la cartella scratch è stata svuotata.
 
 `foundry memory candidates` mostra quante sessioni ha raggiunto ognuna. Il numero di sessioni è
 [`learning.correctionSessions`](/foundry/it/reference/configuration/#learning); con `0` la funzione è spenta.

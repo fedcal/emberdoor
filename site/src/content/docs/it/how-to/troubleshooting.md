@@ -51,6 +51,7 @@ Una riga `FAIL` è un fallimento; `CNM` significa could-not-measure; `note` è u
 | `rule files name agents that are not installed — a rule that routes work to them will not find them` | Nota: un file `rules/*.md` indirizza il lavoro ad agenti che nessun plugin installato fornisce. Installa il plugin che li ha o modifica la regola. |
 | `${n} rule files load beside Foundry; every agent they name is installed` | Informativa. |
 | `name-collision: could-not-measure — ${e.message}` | Non è stato possibile leggere i plugin installati o le tue cartelle `.claude`, quindi i nomi in comune non sono stati confrontati. Il motivo segue il trattino: correggilo e riesegui `foundry doctor`. |
+| `name-collision: could-not-measure — ${blind.join('; ')}` | Non è stato possibile leggere i plugin installati o le tue cartelle `.claude`, quindi i nomi in comune non sono stati confrontati. Il motivo segue il trattino: correggilo e riesegui `foundry doctor`. |
 | `no other installed skill, command or agent has the name of a Foundry one (built-in commands are not compared)` | Informativa. Quando un nome è in comune, una riga `name-collision` dice dove si trova l'altro: chiama quello di Foundry con il nome completo, per esempio `/foundry-core:memory`. |
 | `every blackboard artifact validates against its contract (${scan.checked} checked)` | Un artefatto non soddisfa il suo schema. Esegui `foundry validate <schema-id> <file>` per vedere le violazioni riga per riga. |
 

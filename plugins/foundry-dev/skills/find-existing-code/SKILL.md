@@ -1,6 +1,6 @@
 ---
 name: find-existing-code
-description: Look for code that already does the job before writing a component, function, hook or design token, find copies even when their names were changed, and decide whether to share them or leave them apart. Lists each candidate with its place, its uses and the reason it matches, says what could not be searched, and leaves a note of what was not reused and why. Use before writing a new component, helper or token, when the same logic seems to exist twice, when someone asks to remove duplication or extract a shared library, or when a shared function has grown flags for single callers.
+description: Look for code that already does the job before writing a component, function, hook or design token, find copies even when their names were changed, and decide whether to share them or leave them apart. Lists each candidate with its place, its uses and the reason it matches, says what could not be searched, and leaves a note of what was not reused and why. Use before writing a new component, helper or token, when the same logic seems to exist twice, before removing duplication or extracting a shared library, or when a shared function has grown flags for single callers.
 user-invocable: true
 argument-hint: "[what the code should do | --copies]"
 model: sonnet
@@ -42,16 +42,21 @@ node "${CLAUDE_SKILL_DIR}/scripts/find-existing.mjs" "formatDate(value: Date): s
 ```
 
 Use the language the code is written in. It reads JavaScript, TypeScript, Python, Go, Java, Kotlin, C#,
-Rust, PHP and CSS custom properties. Options: `--shared <folder>` puts shared code first,
+Rust, PHP, CSS and SCSS. Options: `--shared <folder>` puts shared code first,
 `--exclude <folder or pattern>` leaves something out, `--top <n>`, `--json`.
 
 | Exit | Meaning | What to do |
 |---|---|---|
 | 0 | everything was searched | go on, with or without candidates |
 | 1 | the request has no usable words | say what the code does |
-| 2 | a language was not searched, or there was no code | search those files by hand, and say so |
+| 2 | some code was not read, or there was no code | open the places it names, and say so |
 
-Exit 2 with no candidates is **not** "nothing exists".
+Two lines explain an exit 2, and either may stand next to good candidates:
+
+- `NOT SEARCHED`: files nobody read, because of their language, their size (over 1 MB), a permission, or
+  because they are another repository inside this one.
+- `NOT READ`: lines where the words of the request stand in code whose form the search does not recognise.
+  It is not a parser. Open those lines before you say that nothing exists.
 
 ## Step 2 — Open the candidates
 
@@ -72,7 +77,8 @@ node "${CLAUDE_SKILL_DIR}/scripts/find-duplicates.mjs" --root .
 
 It finds stretches of 80 tokens or more (about eight lines; change it with `--min-tokens`) that are the
 same, or the same with other names or values. Generated, vendored and fixture files are left out and
-counted. Exit 0 none, 1 found, 2 none found but something could not be read. CSS is not compared.
+counted. Exit 0 none, 1 found, 2 none found but some code was not read, or no file was long enough to
+compare. Style sheets match only when the rules are the very same.
 
 A copy is a question and not a defect. Take it to Step 4.
 

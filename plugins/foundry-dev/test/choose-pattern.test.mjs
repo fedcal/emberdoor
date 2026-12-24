@@ -49,6 +49,23 @@ describe('the catalogue', () => {
   test('a broken file is exit 2, not a clean catalogue', () => {
     assert.equal(run('check', '--file', file('broken.json', '{')).code, 2);
     assert.equal(run('check', '--file', file('empty.json', '{}')).code, 1);
+    for (const [i, bad] of [null, 3, [], { patterns: [null] }, { patterns: ['x'] }, { patterns: {} }].entries()) {
+      const r = run('check', '--file', file(`bad-${i}.json`, JSON.stringify(bad)));
+      assert.equal(r.code, 2, JSON.stringify(bad)); assert.match(r.out, /is not a catalogue/);
+    }
+  });
+  test('installed alone, it finds its own assets and says how many owners it could not check', () => {
+    const home = path.join(tmp, 'market', 'foundry-dev', '9.9.9');
+    for (const d of ['.claude-plugin', 'agents', 'skills']) fs.cpSync(path.join(PLUGIN, d), path.join(home, d), { recursive: true });
+    const check = (...argv) => spawnSync(process.execPath, [path.join(home, 'skills', 'choose-pattern', 'scripts', 'patterns.mjs'), 'check', ...argv], { encoding: 'utf8' });
+    const others = data.patterns.filter((p) => p.owner && !p.owner.startsWith('foundry-dev:')).length;
+    assert.ok(others > 0);
+    const r = check();
+    assert.equal(r.status, 0, r.stdout + r.stderr);
+    assert.match(r.stdout, new RegExp(`${others} of these could not be checked`));
+    assert.ok(!/could not be checked/.test(run('check').out), 'in the repository every owner is there');
+    const wrong = check('--file', file('own.json', withEntry('saga', (p) => ({ ...p, owner: ['foundry-dev', 'nobody'].join(':') }))));
+    assert.equal(wrong.status, 1); assert.match(wrong.stdout, /does not exist/);
   });
 });
 

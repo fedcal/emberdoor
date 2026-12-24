@@ -279,6 +279,54 @@ describe('shared names (M103, REQ-ECCS-001)', () => {
     assert.match(lines(r)[0], /3 other things/);
     assert.match(r.stdout, /other:memory \(skill\)/);
   });
+  test('a plugin list that cannot be read is could-not-measure, and what was found elsewhere is still said', () => {
+    const ctx = setup();
+    write(path.join(ctx.home, '.claude', 'plugins', 'installed_plugins.json'), '{"version": 2, "plugins": ');
+    const r = doctor(ctx);
+    assert.equal(r.status, 2, r.stdout);
+    assert.match(r.stdout, /CNM\s+name-collision: could-not-measure — .*does not parse/);
+    assert.doesNotMatch(r.stdout, /no other installed skill, command or agent/);
+    write(path.join(ctx.home, '.claude', 'skills', 'memory', 'SKILL.md'), skill('memory'));
+    assert.match(doctor(ctx).stdout, /note\s+name-collision: "memory"/);
+  });
+  test('an installed plugin whose folder is missing is named', () => {
+    const ctx = setup();
+    fs.rmSync(installFixture(ctx.home, 'gone@market', {}), { recursive: true });
+    const r = doctor(ctx);
+    const at = r.stdout.indexOf('no other installed skill, command or agent');
+    assert.ok(at > 0 && /not compared[^\n]*\n?[^\n]*gone@market/.test(r.stdout.slice(at)), r.stdout);
+  });
+  test('a plugin of somebody else is compared even when its name starts like ours', () => {
+    const ctx = setup();
+    installFixture(ctx.home, 'foundry-tools@market', {}, { 'skills/memory/SKILL.md': skill('memory') });
+    assert.match(doctor(ctx).stdout, /foundry-tools:memory \(skill\)/);
+  });
+  test('the other plugins of Foundry are not', () => {
+    const ctx = setup();
+    const manifest = JSON.parse(fs.readFileSync(path.join(CORE, '..', 'foundry-growth', '.claude-plugin', 'plugin.json'), 'utf8'));
+    installFixture(ctx.home, 'foundry-growth@foundry', {}, { '.claude-plugin/plugin.json': manifest, 'skills/memory/SKILL.md': skill('memory') });
+    assert.match(doctor(ctx).stdout, /no other installed skill, command or agent/);
+  });
+  test('folders that a manifest declares are read too, and one that cannot be read is could-not-measure', () => {
+    const ctx = setup();
+    installFixture(ctx.home, 'moved@market', {}, {
+      '.claude-plugin/plugin.json': { name: 'moved', version: '1.0.0', skills: './abilities', commands: ['./cmd/token-budget.md'] },
+      'abilities/memory/SKILL.md': skill('memory'), 'cmd/token-budget.md': 'Do it.',
+    });
+    const r = doctor(ctx);
+    assert.equal(lines(r).length, 2, r.stdout);
+    installFixture(ctx.home, 'moved@market', {}, { '.claude-plugin/plugin.json': { name: 'moved', version: '1.0.0', skills: './nowhere' } });
+    const blind = doctor(ctx);
+    assert.equal(blind.status, 2, blind.stdout);
+    assert.match(blind.stdout, /CNM\s+name-collision: could-not-measure[^\n]*moved@market/);
+  });
+  test('a name is read from the front matter only, not from the text', () => {
+    const ctx = setup();
+    write(path.join(ctx.home, '.claude', 'commands', 'deploy.md'), '# Deploy\n\nname: memory\n');
+    write(path.join(ctx.home, '.claude', 'commands', 'ship.md'), '---\ndescription: x\n---\n\nname: memory\n');
+    write(path.join(ctx.home, '.claude', 'agents', 'a.md'), 'Text.\nname: memory-curator\n');
+    assert.equal(lines(doctor(ctx)).length, 0);
+  });
   test('with nothing in common the line is ok and says what was not compared', () => {
     const ctx = setup();
     write(path.join(ctx.home, '.claude', 'skills', 'my-own', 'SKILL.md'), skill('my-own'));

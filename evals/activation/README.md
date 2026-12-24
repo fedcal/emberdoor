@@ -20,7 +20,8 @@ Tools that run commands, change files or open the network are withheld, and each
 
 | Verdict | Meaning |
 |---|---|
-| `FIRES` | it loaded every time |
+| `FIRES` | it loaded every time, and never on its near miss |
+| `OVERFIRES` | it also loaded on its near miss, so its loading says little |
 | `FLAKY` | it loaded some of the times |
 | `SIBLING` | another asset of the same plugin loaded instead |
 | `SILENT` | nothing of that plugin loaded |

@@ -10,7 +10,8 @@
  *   node evals/activation/run.mjs --report <run.json>  # print a finished run
  *
  * --execute is refused until a `decision` fact in this project's memory names the plan's hash.
- * Exit codes: 0 done, 1 a finding (no case, or an asset that did not load), 2 refused or not measured.
+ * Exit codes: 0 done, 1 a finding (no case, or an asset that did not load, or loaded where it should not),
+ * 2 refused, mistyped or not measured.
  */
 import fs from 'node:fs';
 import os from 'node:os';
@@ -23,7 +24,7 @@ import { writeRunFile } from '../outcome/run.mjs';
 import { planSpawn } from '../../plugins/foundry-core/scripts/win-spawn.mjs';
 import { activeFacts } from '../../plugins/foundry-core/lib/foundry.mjs';
 import {
-  ASSUMED_TOKENS_PER_TRIAL, DEFAULT_TRIALS, coverage, finished, firedAssets, inventory, loadCases, matchAssets, offered, planHash, planTrials, sharedPhrases, summarise, worstHalfWidth,
+  ASSUMED_TOKENS_PER_TRIAL, DEFAULT_TRIALS, FINDINGS, coverage, finished, firedAssets, inventory, loadCases, matchAssets, offered, planHash, planTrials, sharedPhrases, summarise, worstHalfWidth,
 } from './lib.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -33,10 +34,23 @@ const TRIAL_TIMEOUT_MS = 5 * 60 * 1000;
 /** Choosing an asset needs none of these; without them a trial cannot change or fetch anything. */
 const DENIED = ['Bash', 'PowerShell', 'Edit', 'Write', 'NotebookEdit', 'WebFetch', 'WebSearch'];
 
+const FLAGS = ['--inventory', '--phrases', '--execute'];
+const VALUES = ['--report', '--assets', '--trials', '--model', '--cap', '--approval', '--pricing', '--out'];
+
+/** The options, or an error for one that does not exist: a mistyped option must not plan something else. */
 export function args(argv) {
-  const opt = (n, d = null) => (argv.includes(n) ? argv[argv.indexOf(n) + 1] : d);
+  const given = new Map();
+  for (let i = 0; i < argv.length; i += 1) {
+    const n = argv[i];
+    if (FLAGS.includes(n)) { given.set(n, true); continue; }
+    if (!VALUES.includes(n)) throw new Error(`unknown option ${n}; there are ${[...FLAGS, ...VALUES].join(', ')}`);
+    i += 1;
+    if (argv[i] === undefined || argv[i].startsWith('--')) throw new Error(`${n} needs a value`);
+    given.set(n, argv[i]);
+  }
+  const opt = (n, d = null) => given.get(n) ?? d;
   return {
-    inventory: argv.includes('--inventory'), phrases: argv.includes('--phrases'), execute: argv.includes('--execute'), report: opt('--report'),
+    inventory: given.has('--inventory'), phrases: given.has('--phrases'), execute: given.has('--execute'), report: opt('--report'),
     assets: opt('--assets', '*'), trials: Number(opt('--trials', DEFAULT_TRIALS)), model: opt('--model'), cap: Number(opt('--cap', NaN)),
     approval: opt('--approval'), pricing: opt('--pricing'), out: opt('--out'),
   };
@@ -44,6 +58,8 @@ export function args(argv) {
 
 export function describePlan(a, { root = ROOT, cases = loadCases(CASES) } = {}) {
   const { assets } = inventory(root);
+  const unknown = a.assets.split(',').filter((p) => !matchAssets(p, assets.map((x) => x.id)).length);
+  if (unknown.length) throw new Error(`no shipped asset that the model may choose is called ${unknown.join(', ')}`);
   const ids = matchAssets(a.assets, assets.map((x) => x.id)).filter((id) => cases.some((c) => c.asset === id));
   const chosen = assets.filter((x) => ids.includes(x.id));
   const plan = planTrials(cases, { assets: ids, trials: a.trials });
@@ -117,13 +133,20 @@ export function execute({ plan, ids }, a, header, { runTrial = claudeTrial, save
 
 const pct = (w) => (w.p === null ? 'not measured' : `${w.x} of ${w.n} (95% ${Math.round(w.low * 100)}-${Math.round(w.high * 100)}%)`);
 export const reportLines = (rows) => rows.map((r) => `${r.verdict.padEnd(12)} ${r.asset}: loaded ${pct(r.fires)}; on a near miss ${pct(r.falseFires)}${r.siblings.length ? `; instead: ${r.siblings.join(', ')}` : ''}${r.void ? `; ${r.void} void` : ''}`);
-const verdictCode = (rows) => (rows.some((r) => ['SILENT', 'SIBLING', 'FLAKY'].includes(r.verdict)) ? 1 : rows.some((r) => r.verdict === 'NOT_MEASURED' || r.void) ? 2 : 0);
+const verdictCode = (rows) => (rows.some((r) => FINDINGS.includes(r.verdict)) ? 1 : !rows.length || rows.some((r) => r.verdict !== 'FIRES' || r.void) ? 2 : 0);
+
+function report(file) {
+  const run = JSON.parse(fs.readFileSync(file, 'utf8'));
+  if (!Array.isArray(run?.assets)) throw new Error(`${file} is not the report of a run`);
+  console.log(run.assets.length ? reportLines(run.assets).join('\n') : 'The report holds no asset: nothing was measured.');
+  return run.complete ? verdictCode(run.assets) : 2;
+}
 
 function main(argv) {
   const a = args(argv);
+  if (a.report) return report(a.report);
   const { assets, commandOnly } = inventory(ROOT);
   const cases = loadCases(CASES);
-  if (a.report) { const run = JSON.parse(fs.readFileSync(a.report, 'utf8')); console.log(reportLines(run.assets).join('\n')); return run.complete ? verdictCode(run.assets) : 2; }
   if (a.inventory) {
     const c = coverage(assets, cases);
     console.log(`${c.covered}/${c.total} assets have cases; ${commandOnly.length} more are started only by the user.`);
@@ -154,4 +177,6 @@ function main(argv) {
   return verdictCode(rows);
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) process.exitCode = main(process.argv.slice(2));
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  try { process.exitCode = main(process.argv.slice(2)); } catch (e) { console.error(e.message); process.exitCode = 2; }
+}

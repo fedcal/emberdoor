@@ -8,12 +8,14 @@
 //
 // It reads the files each time, so its answer is never out of date. It compares words: the names,
 // comments, parameters and bodies of what is defined. A match is a place to read, not a proof.
+// It is no parser. Where the words stand in code whose form it does not recognise, it says NOT READ
+// with the place: that is not "nothing found".
 //
-// Exit codes: 0 everything was searched, 1 the request is unusable, 2 some source code could not be read.
-import { existsSync } from 'node:fs';
+// Exit codes: 0 everything was searched, 1 the request is unusable, 2 some code was not read.
 import process from 'node:process';
-import { definitions, tokenise } from './lexer.mjs';
-import { describeSources, isMain, isTest, parseOptions, pathMatcher, readSources } from './sources.mjs';
+import { definitions, leftovers } from './definitions.mjs';
+import { tokenise } from './lexer.mjs';
+import { describeSources, exitWith, isBlind, isMain, isTest, parseOptions, pathMatcher, readSources, rootProblem } from './sources.mjs';
 
 const FILLER = new Set('a an the of to for in on with and or from by as is it its that this one any some new given into value string number boolean void int float const let function def func return returns when which'.split(' '));
 /** Words that programmers use for the same thing. Short on purpose: each line widens the answer. */
@@ -26,6 +28,9 @@ const WEIGHT = { name: 8, comment: 3, parameters: 2, body: 1 };
 const SYNONYM = 0.7;
 /** A definition is listed when it covers this share of the weight of the request. Tuned by hand on this repository. */
 const MIN_SHARE = 0.3;
+const PLACES_SHOWN = 10;
+/** `Date`, `JSON`, `clearInterval`: names that JavaScript brings, so nobody here defines them. */
+const BUILT_IN = new Set(Object.getOwnPropertyNames(globalThis));
 
 /** `formatterFor` -> [format, formatter], [for, for]: each word of a text with its ending dropped, and as written. */
 function wordPairs(text) {
@@ -59,10 +64,41 @@ function hits(def, query) {
   });
 }
 
+const sum = (list) => list.reduce((a, b) => a + b, 0);
+
+/**
+ * Places where the words of the request stand in code that belongs to no recognised definition. A name that
+ * is defined somewhere in the repository is a use of it, and is not listed.
+ */
+function unrecognised(read, asked, rarity, definitionCount) {
+  const defined = new Set(read.flatMap((f) => f.defs.map((d) => d.name)));
+  const weight = rarity.map((r) => r || Math.log(2 + definitionCount));
+  const seen = new Set();
+  const isUse = (f, l) => defined.has(l.name) || (f.lang === 'js' && BUILT_IN.has(l.name));
+  return read.flatMap((f) => leftovers(f, f.tokens, f.defs).filter((l) => !isUse(f, l)).map((l) => {
+    const words = new Set(wordPairs(l.name).map(([s]) => s));
+    const covers = asked.map((q) => words.has(q.stem) || [...q.same].some((w) => words.has(w)));
+    return { file: f.file, line: l.line, name: l.name, share: sum(weight.filter((_, i) => covers[i])) / sum(weight), covers };
+  })).filter((l) => {
+    const key = `${l.file}:${l.name}`;
+    if (l.share < MIN_SHARE || seen.has(key)) return false;
+    seen.add(key); return true;
+  }).sort((a, b) => isTest(a.file) - isTest(b.file) || b.share - a.share || a.file.localeCompare(b.file) || a.line - b.line);
+}
+
+/** The first place where a word stands anywhere: an import, a comment, a string. Null when it is in no file. */
+function firstMention(read, wanted) {
+  for (const f of read) {
+    const t = f.tokens.find((x) => /\p{L}/u.test(x.text) && wordPairs(x.text).some(([s]) => s === wanted));
+    if (t) return { file: f.file, line: t.line };
+  }
+  return null;
+}
+
 /**
  * Candidates, best first. A rare word counts more than a common one: "frontmatter" says more than "read".
- * A definition is listed when what it matches is at least MIN_SHARE of that weight. A word that no code uses
- * is reported and does not count against anybody.
+ * A definition is listed when what it matches is at least MIN_SHARE of that weight. A word that no
+ * definition uses is reported and does not count against anybody.
  */
 export function search(sources, text, { shared = [], top = 10 } = {}) {
   const asked = queryWords(text);
@@ -70,31 +106,55 @@ export function search(sources, text, { shared = [], top = 10 } = {}) {
   const read = sources.files.map((f) => { const tokens = tokenise(f.text, f.lang); return { ...f, tokens, defs: definitions(f, tokens) }; });
   const all = read.flatMap((f) => f.defs.map((d) => ({ d, f, h: hits(d, asked) })));
   const rarity = asked.map((_, i) => { const n = all.filter((x) => x.h[i]).length; return n ? Math.log(1 + all.length / n) : 0; });
-  const total = rarity.reduce((a, b) => a + b, 0);
+  const total = sum(rarity);
   const found = all.map((x) => {
-    const covered = x.h.reduce((n, h, i) => n + (h ? rarity[i] : 0), 0);
+    const covered = sum(x.h.map((h, i) => (h ? rarity[i] : 0)));
     const share = total ? covered / total : 0;
     if (!covered || share < MIN_SHARE) return null;
     const isShared = inShared.some((t) => t(x.f.file));
-    const score = x.h.reduce((n, h, i) => n + (h ? h.score * rarity[i] : 0), 0) * (isShared ? 1.25 : 1) * (isTest(x.f.file) ? 0.5 : 1);
+    const score = sum(x.h.map((h, i) => (h ? h.score * rarity[i] : 0))) * (isShared ? 1.25 : 1) * (isTest(x.f.file) ? 0.5 : 1);
     return { name: x.d.name, file: x.f.file, line: x.d.line, params: x.d.params, shared: isShared, test: isTest(x.f.file), score, why: x.h.filter(Boolean).map((h) => h.why) };
   }).filter(Boolean).sort((a, b) => b.score - a.score || a.file.localeCompare(b.file) || a.line - b.line);
+  const notRead = unrecognised(read, asked, rarity, all.length);
+  const undefinedWords = asked.filter((_, i) => !rarity[i] && !notRead.some((l) => l.covers[i])).map((q) => ({ word: q.word, at: firstMention(read, q.stem) }));
   return {
-    query: asked.map((q) => q.word), unknown: asked.filter((_, i) => !rarity[i]).map((q) => q.word), total: found.length, definitions: all.length,
+    query: asked.map((q) => q.word), total: found.length, definitions: all.length,
+    unknown: undefinedWords.filter((w) => !w.at).map((w) => w.word), mentioned: undefinedWords.filter((w) => w.at),
+    notRead: notRead.map(({ file, line, name }) => ({ file, line, name })),
     candidates: found.slice(0, top).map((c) => ({ ...c, ...countUses(read, c) })),
   };
 }
 
+const escaped = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
 /** Places where the name appears, other than where it is defined. By name: two things with one name are counted together. */
 function countUses(read, { name, file }) {
+  const names = /^[{[]/.test(name) ? name.match(/[\w$]+/g) ?? [] : [name.replace(/^[.#]/, '')];
+  const inText = names.filter((n) => n.includes('-')).map((n) => new RegExp(`(?<![\\w-])${escaped(n)}(?![\\w-])`, 'g'));
+  const asToken = new Set(names.filter((n) => !n.includes('-')));
   let uses = 0; const files = new Set();
   for (const f of read) {
-    const n = name.startsWith('--') ? (f.text.match(new RegExp(`${name}(?![\\w-])`, 'g')) ?? []).length
-      : f.tokens.filter((t) => t.kind === 'name' && t.text === name).length;
-    const own = f.file === file ? 1 : 0;
+    const n = sum(inText.map((re) => (f.text.match(re) ?? []).length)) + (asToken.size ? f.tokens.filter((t) => t.kind === 'name' && asToken.has(t.text)).length : 0);
+    const own = f.file === file ? names.length : 0;
     if (n - own > 0) { uses += n - own; files.add(f.file); }
   }
   return { uses, usedIn: files.size };
+}
+
+/** The answer as lines of text. "Nothing found" is said only when everything was read. */
+function describe(r, sources, blind) {
+  const asked = r.query.join(', ');
+  const lines = [r.candidates.length ? `${r.total} possible matches for: ${asked}` : blind ? `No match in the part that was read, for: ${asked}` : `Nothing found for: ${asked}`];
+  for (const c of r.candidates) lines.push(`  ${c.file}:${c.line}  ${c.name}${c.params ? `(${c.params.slice(0, 80)})` : ''}${c.shared ? '  [shared]' : ''}${c.test ? '  [test]' : ''}\n      its name appears ${c.uses} more times, in ${c.usedIn} files; ${c.why.join('; ')}`);
+  if (r.total > r.candidates.length) lines.push(`  and ${r.total - r.candidates.length} weaker ones (--top)`);
+  if (r.notRead.length) {
+    lines.push(`NOT READ: these words also stand in code whose form was not recognised. Open it (${r.notRead.length}):`);
+    for (const p of r.notRead.slice(0, PLACES_SHOWN)) lines.push(`  ${p.file}:${p.line}  ${p.name}`);
+    if (r.notRead.length > PLACES_SHOWN) lines.push(`  and ${r.notRead.length - PLACES_SHOWN} more (--json lists all)`);
+  }
+  for (const { word, at } of r.mentioned) lines.push(`"${word}" is in ${at.file}:${at.line}, but nothing here is defined with it.`);
+  if (r.unknown.length) lines.push(`${blind ? 'No code that was read uses' : 'No code here uses'}: ${r.unknown.join(', ')}. Try another word for it.`);
+  return [...lines, ...describeSources(sources), `Looked at ${r.definitions} functions, types, named values and design tokens.`];
 }
 
 export function main(argv, out = console.log, err = console.error) {
@@ -103,20 +163,14 @@ export function main(argv, out = console.log, err = console.error) {
   const text = o.rest.join(' ');
   if (!queryWords(text).length) { err('Say what the code should do, or give its signature: node find-existing.mjs "format a date"'); return 1; }
   if (!Number.isInteger(o.top) || o.top < 1) { err('--top must be a whole number of 1 or more'); return 1; }
-  if (!existsSync(o.root)) { err(`${o.root} does not exist`); return 2; }
+  const problem = rootProblem(o.root);
+  if (problem) { err(problem); return 2; }
   const sources = readSources(o.root, { exclude: o.exclude });
   const r = search(sources, text, o);
-  const blind = Object.keys(sources.unread).length > 0 || !sources.files.length;
+  const blind = isBlind(sources) || r.notRead.length > 0;
   if (o.json) out(JSON.stringify({ ...r, searched: sources.files.length, leftOut: sources.left, notSearched: sources.unread }, null, 2));
-  else {
-    out(r.candidates.length ? `${r.total} possible matches for: ${r.query.join(', ')}` : `Nothing found for: ${r.query.join(', ')}`);
-    for (const c of r.candidates) out(`  ${c.file}:${c.line}  ${c.name}${c.params ? `(${c.params.slice(0, 80)})` : ''}${c.shared ? '  [shared]' : ''}${c.test ? '  [test]' : ''}\n      its name appears ${c.uses} more times, in ${c.usedIn} files; ${c.why.join('; ')}`);
-    if (r.total > r.candidates.length) out(`  and ${r.total - r.candidates.length} weaker ones (--top)`);
-    if (r.unknown.length) out(`No code here uses: ${r.unknown.join(', ')}. Try another word for it.`);
-    for (const l of describeSources(sources)) out(l);
-    out(`Looked at ${r.definitions} functions, types and design tokens.`);
-  }
+  else for (const l of describe(r, sources, blind)) out(l);
   return blind ? 2 : 0;
 }
 
-if (isMain(import.meta.url)) process.exitCode = main(process.argv.slice(2));
+if (isMain(import.meta.url)) exitWith(main);
