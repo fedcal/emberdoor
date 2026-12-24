@@ -1081,7 +1081,7 @@ function help() {
   foundry notice check <file>   find phrases only a professional may write, and missing notices
                                 [--acts <id>,...]; 'stamp' adds the notices, 'list' names the acts
   foundry decisions             what waits for you (exit 0 nothing, 1 something, 2 could-not-measure) [--json]
-  foundry decide <id>           record your own answer, in your own terminal; an agent is refused
+  foundry decide <id>           record your own answer; refused where there is no terminal
                                 --choose <answer> --by "Your Name" [--reason "..."] [--expires YYYY-MM-DD]
   foundry signoff check [file]  was each document put forward signed by a person, as it is now?
   foundry departments           the departments, and which are on in this project [--json]
