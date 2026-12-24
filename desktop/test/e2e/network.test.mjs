@@ -1,0 +1,65 @@
+/** Nothing of the window leaves the computer, by any way that Chromium has. Only this computer is asked, never another. */
+import { after, before, describe, test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createSocket } from 'node:dgram';
+import { once } from 'node:events';
+import { createServer } from 'node:net';
+import { launch } from './launch.mjs';
+
+/** Asks WebRTC to find its way through a server on this computer, over UDP and over TCP. */
+const CALL = ({ udp, tcp }) => `(async () => {
+  const call = new RTCPeerConnection({ iceServers: [{ urls: 'stun:127.0.0.1:${udp}' }, { urls: ['turn:127.0.0.1:${udp}', 'turn:127.0.0.1:${tcp}?transport=tcp'], username: 'a', credential: 'b' }] });
+  call.createDataChannel('x');
+  await call.setLocalDescription(await call.createOffer());
+  await new Promise((resolve) => { setTimeout(resolve, 3000); });
+  call.close();
+  return true;
+})()`;
+
+describe('the network', () => {
+  let s;
+  let ports;
+  const heard = { udp: 0, tcp: 0 };
+  const udp = createSocket('udp4', () => { heard.udp += 1; });
+  const tcp = createServer((socket) => { heard.tcp += 1; socket.on('error', () => {}); socket.destroy(); });
+  before(async () => {
+    udp.bind(0, '127.0.0.1');
+    tcp.listen(0, '127.0.0.1');
+    await Promise.all([once(udp, 'listening'), once(tcp, 'listening')]);
+    ports = { udp: udp.address().port, tcp: tcp.address().port };
+    s = await launch({ claude: false });
+  });
+  after(async () => { await s?.close(); udp.close(); tcp.close(); });
+
+  test('a call made by the page reaches nobody', async () => {
+    assert.equal(await s.script(CALL(ports)), true);
+    assert.deepEqual(heard, { udp: 0, tcp: 0 });
+  });
+
+  test('the same call from a window without the protections is heard, so the test above can fail', async () => {
+    await s.app.evaluate(async ({ BrowserWindow }, call) => {
+      const other = new BrowserWindow({ show: false, webPreferences: { partition: 'unprotected' } });
+      other.webContents.setWebRTCIPHandlingPolicy('default');
+      await other.loadURL('data:text/html,x');
+      await other.webContents.executeJavaScript(call);
+      other.destroy();
+    }, CALL(ports));
+    assert.ok(heard.udp > 0, JSON.stringify(heard));
+    // The rule about names is for the whole app: without it this window is heard over TCP too.
+    assert.equal(heard.tcp, 0);
+  });
+
+  test('even without its filter the session goes nowhere, and no name is looked up', async () => {
+    const before = heard.tcp;
+    const seen = await s.app.evaluate(async ({ session }, port) => {
+      const own = session.defaultSession;
+      const proxy = await own.resolveProxy(`http://127.0.0.1:${port}/`);
+      const name = await own.resolveHost('example.com').then(() => 'found', (error) => error.message);
+      own.webRequest.onBeforeRequest(null);
+      const reached = await own.fetch(`http://127.0.0.1:${port}/`).then(() => 'reached', () => 'blocked');
+      return { proxy, name, reached };
+    }, ports.tcp);
+    assert.deepEqual([seen.proxy, seen.reached, heard.tcp], ['PROXY 127.0.0.1:9', 'blocked', before]);
+    assert.match(seen.name, /ERR_NAME_NOT_RESOLVED/);
+  });
+});

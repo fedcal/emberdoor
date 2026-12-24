@@ -6,7 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { claudeLink } from '../../src/computer/claude-link.mjs';
 import { createAskPerson } from '../../src/main/confirm.mjs';
-import { isAllowedRequest, isTrustedSender, lockContents, lockSession, refusedSwitch, windowPreferences } from '../../src/main/hardening.mjs';
+import { isAllowedRequest, isTrustedSender, lockContents, lockSession, NOWHERE, refusedSwitch, resolverRules, windowPreferences } from '../../src/main/hardening.mjs';
 import { menuTemplate } from '../../src/main/menu.mjs';
 import { CONTENT_SECURITY_POLICY, createPageHandler, PAGES } from '../../src/main/protocol.mjs';
 import { translator } from '../../src/locales/index.mjs';
@@ -23,17 +23,22 @@ test('a finished app accepts no switch but its own check, with every prefix Chro
     for (const platform of ['darwin', 'linux', 'win32']) assert.notEqual(refusedSwitch(['/app', argument], platform), null, argument);
   }
   assert.equal(refusedSwitch(['C:\\app', '/REMOTE-DEBUGGING-PORT=1'], 'win32'), 'REMOTE-DEBUGGING-PORT');
+  for (const argument of ['-', '--', '--=', '-=', '-=x']) for (const platform of ['darwin', 'linux', 'win32']) {
+    assert.equal(refusedSwitch(['/app', argument, '--self-check'], platform), argument, 'what is only dashes is refused too, and has a name to show');
+  }
+  assert.equal(refusedSwitch(['C:\\app', '/'], 'win32'), '/');
   assert.equal(refusedSwitch(['--inspect'], 'linux'), null, 'the first item is the program itself');
   assert.equal(refusedSwitch(['/app', '--self-check', '/Users/maria/project', '-psn_0_1'], 'darwin'), null);
 });
 
 test('only the pages of the app are reachable', () => {
   assert.equal(isAllowedRequest('app://desktop/app.js'), true);
+  assert.deepEqual([isAllowedRequest('devtools://devtools/x.js', { developerTools: true }), isAllowedRequest('devtools://devtools/x.js', { developerTools: false }), isAllowedRequest('devtools://devtools/x.js')], [true, false, false]);
   for (const url of ['https://example.com/', 'http://127.0.0.1/', 'file:///etc/passwd', 'app://desktop.evil/', 'ws://example.com/', 'data:text/html,x']) assert.equal(isAllowedRequest(url), false, url);
 });
 
 test('permissions, downloads, navigation and new windows are denied', () => {
-  const session = { handlers: {}, webRequest: { onBeforeRequest: (f) => { session.request = f; } }, on: (name, f) => { session.handlers[name] = f; } };
+  const session = { handlers: {}, setProxy: async (proxy) => { session.proxy = proxy; }, webRequest: { onBeforeRequest: (f) => { session.request = f; } }, on: (name, f) => { session.handlers[name] = f; } };
   for (const name of ['setPermissionRequestHandler', 'setPermissionCheckHandler', 'setDevicePermissionHandler']) session[name] = (f) => { session[name].given = f; };
   lockSession(session);
   let allowed;
@@ -42,7 +47,7 @@ test('permissions, downloads, navigation and new windows are denied', () => {
   session.request({ url: 'https://example.com/' }, (v) => { allowed = v; });
   assert.deepEqual(allowed, { cancel: true });
 
-  const contents = { handlers: {}, on: (name, f) => { contents.handlers[name] = f; }, setWindowOpenHandler: (f) => { contents.open = f; } };
+  const contents = { handlers: {}, setWebRTCIPHandlingPolicy: (policy) => { contents.policy = policy; }, on: (name, f) => { contents.handlers[name] = f; }, setWindowOpenHandler: (f) => { contents.open = f; } };
   lockContents(contents);
   for (const handler of [session.handlers['will-download'], ...Object.values(contents.handlers)]) {
     let prevented = false;
@@ -50,6 +55,9 @@ test('permissions, downloads, navigation and new windows are denied', () => {
     assert.equal(prevented, true);
   }
   assert.deepEqual(contents.open({ url: 'https://example.com' }), { action: 'deny' });
+  assert.equal(contents.policy, 'disable_non_proxied_udp');
+  assert.deepEqual(session.proxy, NOWHERE);
+  assert.deepEqual([resolverRules(), resolverRules(['github.com', 'example.org'])], ['MAP * ~NOTFOUND', 'MAP * ~NOTFOUND, EXCLUDE github.com, EXCLUDE example.org']);
 });
 
 test('a command is taken only from our own page in the main frame of our own window', () => {

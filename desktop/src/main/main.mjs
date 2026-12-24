@@ -22,7 +22,7 @@ import { createProjects } from '../services/projects.mjs';
 import { createSettings } from '../services/settings.mjs';
 import { createWindowMemory } from '../services/window-memory.mjs';
 import { createAskPerson } from './confirm.mjs';
-import { isTrustedSender, lockContents, lockSession, refusedSwitch, windowPreferences } from './hardening.mjs';
+import { isTrustedSender, lockContents, lockSession, refusedSwitch, resolverRules, windowPreferences } from './hardening.mjs';
 import { menuTemplate } from './menu.mjs';
 import { createPageHandler, START_PAGE } from './protocol.mjs';
 import { selfCheck } from './self-check.mjs';
@@ -94,7 +94,7 @@ function createLeaving() {
 
 async function start() {
   protocol.handle('app', createPageHandler(WINDOW));
-  lockSession(session.defaultSession);
+  await lockSession(session.defaultSession, { developerTools });
 
   const store = createJsonStore(app.getPath('userData'));
   const log = createLog(store);
@@ -168,14 +168,15 @@ async function start() {
 }
 
 const refused = app.isPackaged ? refusedSwitch(process.argv, process.platform) : null;
-if (refused) {
-  console.error(`refused: --${refused}`);
+if (refused !== null) {
+  console.error(`refused: ${refused}`);
   app.exit(REFUSED);
 } else if (!checking && app.isPackaged && !app.requestSingleInstanceLock()) {
   app.exit(0);
 } else {
   chooseDataDirectory();
   app.enableSandbox();
+  app.commandLine.appendSwitch('host-resolver-rules', resolverRules());
   protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: true, secure: true } }]);
   app.on('web-contents-created', (_event, contents) => lockContents(contents));
   app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
