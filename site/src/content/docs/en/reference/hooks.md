@@ -3,7 +3,7 @@ title: Hooks and gates
 description: Every Foundry hook — event, matcher, what it blocks, the exact message it returns and the documented override path.
 sidebar:
   order: 3
-last_reviewed: "2026-12-08"
+last_reviewed: "2026-12-24"
 ---
 
 <!-- gen:summary -->
@@ -12,7 +12,9 @@ last_reviewed: "2026-12-08"
 
 All entries use hook *exec form* (`command` + `args`, never a shell pipeline), so they run unmodified on Linux, macOS and Windows.
 
-Five of them can block. The rest inject context or record a metric.
+Six of them can block: the three gates above, `subagent-firewall.mjs`, `stop-verify.mjs` and
+`strike-check.mjs`, the last only when `lateralStrike` is `block`. The rest inject context or record a
+metric.
 
 ## All hooks
 
@@ -188,7 +190,7 @@ a `.example` file; if it is real, it should not be in a tracked file at all.
 
 ### Protected paths — escalate
 
-Paths matching `config.protectedPaths` escalate to the user rather than denying. The defaults are the full list in [Configuration](/foundry/en/reference/configuration/#default-protected-paths): CI workflows, lockfiles, applied migrations, lint, formatter and coverage-threshold configs, and Foundry's own switchboard. Those three Foundry files Foundry files are always
+Paths matching `config.protectedPaths` escalate to the user rather than denying. The defaults are the full list in [Configuration](/foundry/en/reference/configuration/#default-protected-paths): CI workflows, lockfiles, applied migrations, lint, formatter and coverage-threshold configs, and Foundry's own switchboard. Those three Foundry files are always
 asked, even when a project's own `protectedPaths` leaves them out or a `protected-path` override is
 active: they decide whether every gate is on and what it lets through.
 
@@ -318,7 +320,8 @@ Violations are recorded as a `contract_violation` metric; a clean artifact recor
 ### `SessionStart`
 
 Matcher `startup|resume|clear|compact|fork`. Does nothing if `.foundry/` does not exist. Otherwise injects, in
-this order: the memory index; the list of runbooks with their triggers and the instruction to
+this order: the compatibility warning, when a protection that is on is not active or not measured on
+your Claude Code version; the memory index; the list of runbooks with their triggers and the instruction to
 follow rather than improvise; the git branch, the number of uncommitted files and the last commit;
 and a closing line telling the model to retrieve full facts through `memory_search` rather than
 reading `.foundry/memory/facts/`.
@@ -435,7 +438,8 @@ Rule-based gates read `.foundry/overrides.json`, created by `foundry init`:
 - Writing `overrides.json` is always confirmed on Write and Edit, and denied from the shell by
   `foundry-config-write`.
 
-Overridable gate ids: the nine Bash rules, `protected-path` and `read-before-write`.
+Overridable gate ids in `foundry-core`: the nine Bash rules, `protected-path`, `read-before-write` and
+`runtime-unsupported`.
 
 Not overridable per rule: credential detection (fix the value instead), the context firewall
 (raise `handoffSummaryTokenBudget`), and `verify-before-claiming` (set `verifyOnStop: false`).
@@ -451,7 +455,7 @@ Not overridable per rule: credential detection (fix the value instead), the cont
 | Different protected paths | replace `protectedPaths` |
 | Larger subagent returns | raise `handoffSummaryTokenBudget` |
 
-`enforcement: off` disables all four guards. `warn` softens only the Bash rules, and only for
+`enforcement: off` disables every gate. `warn` softens only the Bash rules, and only for
 Bash tool calls — a skill-injected command cannot prompt, so it is still denied; it does not
 switch off the completion check or the context firewall, because those have their own settings and
 a level called "warn" should not silently disable a gate whose own flag says it is on. Context
