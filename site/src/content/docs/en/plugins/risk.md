@@ -78,9 +78,9 @@ Install and enable it with the three lines below. The plugin ships `defaultEnabl
 
 | Skill | Model | Effort | Invoked by | Tools | Declared agent | Forks |
 |---|---|---|---|---|---|---|
-| `enterprise-risk-register` | `opus` | `high` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash(foundry.mjs`, `register`, `show`, `*)`, `Bash(foundry.mjs`, `register`, `check`, `*)`, `Bash(foundry.mjs`, `register`, `example`, `*)`; Disallowed tools: `mcp__*` |  | no |
-| `map-obligations` | `opus` | `high` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash(foundry.mjs`, `register`, `show`, `*)`, `Bash(foundry.mjs`, `register`, `check`, `*)`, `Bash(foundry.mjs`, `register`, `example`, `*)`; Disallowed tools: `mcp__*` |  | no |
-| `plan-continuity` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash(foundry.mjs`, `register`, `show`, `*)`, `Bash(foundry.mjs`, `register`, `check`, `*)`, `Bash(foundry.mjs`, `register`, `example`, `*)`; Disallowed tools: `mcp__*` |  | no |
+| `enterprise-risk-register` | `opus` | `high` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash(foundry.mjs register show *)`, `Bash(foundry.mjs register check *)`, `Bash(foundry.mjs register example *)`; Disallowed tools: `mcp__*` |  | no |
+| `map-obligations` | `opus` | `high` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash(foundry.mjs register show *)`, `Bash(foundry.mjs register check *)`, `Bash(foundry.mjs register example *)`; Disallowed tools: `mcp__*` |  | no |
+| `plan-continuity` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash(foundry.mjs register show *)`, `Bash(foundry.mjs register check *)`, `Bash(foundry.mjs register example *)`; Disallowed tools: `mcp__*` |  | no |
 
 Claude Code reads `agent` together with `context: fork`. Where the Forks column says no, the skill only names the agent in its own text.
 <!-- gen:skills:end -->

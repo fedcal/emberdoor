@@ -85,9 +85,9 @@ Install and enable it with the three lines below. The plugin ships `defaultEnabl
 | `api-reference` | `sonnet` | `medium` | you or Claude | all tools |  | no |
 | `docs-site` | `sonnet` | `medium` | you or Claude | all tools |  | no |
 | `evaluate-technology` | `opus` | `high` | you or Claude | Disallowed tools: `Write`, `Edit`, `NotebookEdit` |  | no |
-| `report-survey` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash(foundry.mjs`, `register`, `show`, `*)`, `Bash(foundry.mjs`, `register`, `check`, `*)`, `Bash(foundry.mjs`, `register`, `example`, `*)`; Disallowed tools: `mcp__*` |  | no |
+| `report-survey` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash(foundry.mjs register show *)`, `Bash(foundry.mjs register check *)`, `Bash(foundry.mjs register example *)`; Disallowed tools: `mcp__*` |  | no |
 | `research-domain` | `opus` | `high` | you or Claude | Disallowed tools: `Write`, `Edit`, `NotebookEdit` | `foundry-research:domain-researcher` | yes |
-| `technology-roadmap` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash(foundry.mjs`, `register`, `show`, `*)`, `Bash(foundry.mjs`, `register`, `check`, `*)`, `Bash(foundry.mjs`, `register`, `example`, `*)` |  | no |
+| `technology-roadmap` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash(foundry.mjs register show *)`, `Bash(foundry.mjs register check *)`, `Bash(foundry.mjs register example *)` |  | no |
 | `write-readme` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit` |  | no |
 
 Claude Code reads `agent` together with `context: fork`. Where the Forks column says no, the skill only names the agent in its own text.

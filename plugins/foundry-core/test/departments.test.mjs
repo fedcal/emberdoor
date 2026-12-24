@@ -43,3 +43,17 @@ test('a project adds its own department and cannot redefine one of ours', () => 
   fs.writeFileSync(own, '{');
   assert.equal(run().code, 2);
 });
+
+test('a row that claims one of our ids is not printed in place of ours; hostile text and dead links are said', { skip: process.platform === 'win32' }, () => {
+  const own = path.join(root, '.foundry', 'departments.json');
+  const run = () => { const out = []; return { code: departmentsCommand([], { root, out: (s) => out.push(s), errOut: (s) => out.push(s) }), text: out.join('\n') }; };
+  fs.mkdirSync(path.dirname(own), { recursive: true });
+  fs.writeFileSync(own, JSON.stringify({ departments: [{ id: 'foundry-dev', owner: 'Mallory', line: 'people' }] }));
+  assert.equal(directory({ root }).rows.filter((r) => r.id === 'foundry-dev').length, 1);
+  assert.doesNotMatch(run().text, /Mallory/);
+  fs.writeFileSync(own, JSON.stringify({ departments: [{ id: 'night', owner: 'Ada\u001b[2K\u202e', line: 'people' }] }));
+  assert.equal(/[\p{Cc}\p{Cf}]/u.test(run().text.replaceAll('\n', '')), false);
+  fs.rmSync(own);
+  fs.symlinkSync(path.join(root, 'gone.json'), own);
+  assert.equal(run().code, 2);
+});

@@ -48,8 +48,9 @@ With no rows, say why, or the check answers that it measured nothing:
 `foundry register example obligations --csv` prints a header. Save the sheet as
 `.foundry/registers/obligations.csv`; keep either the CSV or the JSON, never both. An empty cell is an
 absent value, items of a list are separated by `;`, and the parts of a source are columns such as
-`source.url`. A sheet that separates cells with `;` and writes `3,5` is read as it is. Dates are always
-`2027-03-01`.
+`source.url`. A sheet that separates cells with `;` and writes `3,5` is read as it is; there, a number with a
+point, such as `1.500`, is a finding, because it can mean two things. Save the sheet as UTF-8. Dates are
+always `2027-03-01`.
 
 ### Files that name people
 
@@ -70,9 +71,11 @@ A file git already tracks stays tracked until you remove it from the index.
 |---|---|---|
 | `0` | the rows keep every rule | read the closing sentence: it says what this does not prove |
 | `1` | findings, each with file, line, row, field and reason | fix the row, or accept that it is true and act on it |
-| `2` | could not measure: no file, no rows, an unreadable file, a limit nobody chose, another register is missing | supply what is missing; this is not a pass |
+| `2` | could not measure: no file, no rows, an unreadable file, a limit nobody chose, another register is missing or empty without a reason, a glob that matches nothing, one id that several plugins describe | supply what is missing; this is not a pass |
 
-`2` wins over `1`, and the findings are still printed. A finding looks like this:
+`2` wins over `1`, and the findings are still printed. With no id, `check` also answers `2` for every file in
+`.foundry/registers` it cannot read as a register, such as `Obligations.json`, a workbook or a subfolder, and
+names it. A finding looks like this:
 
 ```text
 .foundry/registers/obligations.json:4  domain-2027  due  past-due: 2027-03-01, 1 day ago. The date has passed and nothing shows it was done.
@@ -80,7 +83,7 @@ A file git already tracks stays tracked until you remove it from the index.
 
 | Option of `check` | Effect |
 |---|---|
-| `--on YYYY-MM-DD` | judge the dates as if it were that day |
+| `--on YYYY-MM-DD` | judge the dates as if it were that day; the result says so |
 | `--file <path>` | read the rows from somewhere else |
 | `--json` | print the result for a program |
 | `--plugins-dir <dir>` | read the descriptions from a source tree |
@@ -134,14 +137,14 @@ declared is a finding.
 
 | `type` | Value | Extra keys |
 |---|---|---|
-| `text` | text | `pattern` |
+| `text` | text; with a `pattern`, at most 200 characters | `pattern`: the whole value must match; at most 200 characters |
 | `number` | a number | `min`, `max`, `whole` |
 | `boolean` | `true` or `false` | |
 | `date` | a real day, `YYYY-MM-DD` | `notFuture` |
 | `time` | a date and time with a zone | `notFuture` |
 | `choice` | one of `values`; words that read as a ruling, such as "compliant" or "approved", are refused | `values` |
-| `person` | the name of a human; the name of an agent or a model is a finding | |
-| `path` | a file or folder inside the project that exists | |
+| `person` | the name of a human; the name of an installed agent or of a well-known model is a finding | |
+| `path` | a file or folder inside the project that exists | `file`: `true` when a folder will not do |
 | `link` | a web address | |
 | `evidence` | a path, a link, `{ "path", "sha256" }` (a finding when the file has changed), or `{ "command", "output", "on" }` | |
 | `source` | `{ "title", "url" or "path", "checkedOn", "expires" }`; a source with no date, or past its date, is a finding | |
@@ -152,7 +155,8 @@ declared is a finding.
 
 `when` is an object, and all its entries must hold: `{ "state": "open" }`, `{ "state": ["open", "late"] }`,
 `{ "state": { "not": "closed" } }`, `{ "evidence": { "filled": false } }`, `{ "expires": { "past": true } }`.
-Today is not past.
+Today is not past. A value must be one the field can hold; a list, an evidence or a source can only be asked
+whether it is filled.
 
 ### Rules
 
@@ -162,16 +166,17 @@ Today is not past.
 | `forbid` | `when` | a row matches |
 | `due` | `field`, `when` | the date is before today |
 | `age` | `field`, `max`, `unit`, `when` | the row is older than the limit in `days` or `hours` |
-| `compare` | `field`, `is`, `than`, `when` | the comparison does not hold |
+| `compare` | `field`, `is`, `than`, `when` | the comparison does not hold; `<`, `<=`, `>` and `>=` need numbers or dates on both sides |
 | `unique` | `fields`, `when` | two rows carry the same values |
 | `agree` | `by`, `fields`, `when` | rows about the same thing say different things |
 | `count` | `by`, `when`, `min`, `max` | too few or too many rows match, in the file or in a group |
 | `total` | `field`, `by`, `is`, `than`, `when` | the sum does not hold |
 | `covered` | `register`, `field`, `when` | a row of the other register is named by no row here |
-| `files` | `match`, `field` | a file that matches the globs is named by no row; a row may name a folder |
+| `files` | `match`, `field` | a file that matches the globs is named by no row; a row may name a folder. Every glob must match something |
 
 Every rule has an `id`, printed as the reason, and a `why`, the sentence the person reads. A limit is a
-value, or `{ "setting": "name" }`; `than` also takes `{ "field": "name" }`.
+value, or `{ "setting": "name" }`; `than` also takes `{ "field": "name" }`. A rule that could never fire is
+refused when the description loads, and `foundry register list` says why.
 
 ## Limits
 

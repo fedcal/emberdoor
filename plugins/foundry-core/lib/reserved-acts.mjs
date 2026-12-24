@@ -7,7 +7,10 @@
  *   actIds()                  every act id.
  *   noticesFor(ids)           the notice of each act, without repeats.
  *   findClaims(text, acts)    [{ line, act, phrase, excerpt }]: phrases, never a judgement.
- *   stampNotices(text, ids)   the text with the missing notices at the top. Running it twice adds nothing.
+ *   claimsInFile(text, ext, acts)   the same, also through the tags of a web page or of Markdown.
+ *   missingNotices(text, ids, ext)  the notices a reader of the file does not see.
+ *   stampNotices(text, ids, ext)    the text with those at the top. Running it twice adds nothing.
+ *   A style sheet can still hide a notice from a reader: this reads a file, not a screen.
  */
 
 import fs from 'node:fs';
@@ -105,13 +108,45 @@ export function findClaims(text, acts = loadActs().acts) {
   return hits.sort((x, y) => x.line - y.line || x.act.localeCompare(y.act));
 }
 
-export function stampNotices(text, ids) {
-  const have = flatten(text).out;
-  const missing = noticesFor(ids).filter((n) => !have.includes(flat(n)));
+/** How a file is shown: what a reader sees of a web page or of Markdown is less than what is written in it. */
+const kindOf = (ext) => (/^\.html?$/.test(ext) ? 'html' : /^\.(mdx?|markdown)$/.test(ext) ? 'markdown' : 'plain');
+/** Takes a part out and keeps its line breaks, so that the line numbers stay true. */
+const drop = (text, re, fill = '') => text.replace(re, (m) => m.replace(/[^\n]+/g, '') || fill);
+const FRONT_MATTER = /^\uFEFF?---\r?\n[\s\S]*?\r?\n---[ \t]*(\r?\n)+/;
+const COMMENT = /<!--[\s\S]*?(?:-->|$)/g;
+const LINK_DEFINITION = /^ {0,3}\[[^\]\n]+\]:.*$/gm;
+const UNSEEN = /<(script|style|template)\b[\s\S]*?(?:<\/\1\s*>|$)/gi;
+const TAG = /<[a-z/!?][^<>]*>/gi;
+
+/** The text without its tags, twice: a tag may stand inside a word, or be the only space between two. */
+const untagged = (text) => ['', ' '].map((fill) => drop(text, TAG, fill).replace(/&nbsp;|&#160;/g, ' '));
+
+/** What a reader sees, in the readings to look a notice up in. */
+function visible(text, kind) {
+  if (kind === 'plain') return [text];
+  const shown = drop(text, COMMENT);
+  return kind === 'html' ? untagged(drop(shown, UNSEEN)) : [drop(drop(shown, FRONT_MATTER), LINK_DEFINITION)];
+}
+
+/** findClaims for a file: a claim is said wherever it stands, and a tag in the middle does not hide it. */
+export function claimsInFile(text, ext, acts) {
+  const readings = kindOf(ext) === 'plain' ? [text] : [text, ...untagged(text)];
+  const all = readings.flatMap((t) => findClaims(t, acts));
+  return [...new Map(all.map((c) => [`${c.line} ${c.act} ${c.phrase}`, c])).values()].sort((x, y) => x.line - y.line || x.act.localeCompare(y.act));
+}
+
+/** The notices a reader of the file does not see: a comment, front matter or an attribute shows nothing. */
+export function missingNotices(text, ids, ext = '.md') {
+  const have = visible(text, kindOf(ext)).map((t) => flatten(t).out);
+  return noticesFor(ids).filter((n) => !have.some((h) => h.includes(flat(n))));
+}
+
+export function stampNotices(text, ids, ext = '.md') {
+  const missing = missingNotices(text, ids, ext);
   if (!missing.length) return text;
   const eol = text.includes('\r\n') ? '\r\n' : '\n';
   const block = missing.map((n) => `> **Notice.** ${n}${eol}`).join(`>${eol}`) + eol;
   // Front matter must stay the first thing in the file.
-  const head = /^\uFEFF?---\r?\n[\s\S]*?\r?\n---[ \t]*(\r?\n)+/.exec(text)?.[0] ?? (text.startsWith('\uFEFF') ? '\uFEFF' : '');
+  const head = FRONT_MATTER.exec(text)?.[0] ?? (text.startsWith('\uFEFF') ? '\uFEFF' : '');
   return head + block + text.slice(head.length);
 }

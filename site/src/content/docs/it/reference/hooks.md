@@ -115,7 +115,7 @@ Claude Code 2.1.332; nelle versioni precedenti i comandi iniettati girano senza 
 <!-- gen:rules -->
 | Id regola | Motivo mostrato al modello | Pagina del gate |
 |---|---|---|
-| `foundry-config-write` | Writes Foundry's own configuration (.foundry/config.json, overrides.json or approvals.json, or the .foundry directory itself), which decides whether every gate is on and what it lets through. Change it yourself, in an editor or in a reviewed commit. | [pagina del gate](/foundry/it/reference/gates/foundry-config-write/) |
+| `foundry-config-write` | Writes Foundry's own configuration (.foundry/config.json, overrides.json or approvals.json, or the .foundry directory itself), which decides whether every gate is on and what it lets through, or .foundry/decisions.jsonl, which only a person's own command writes. Change it yourself, in an editor or in a reviewed commit. | [pagina del gate](/foundry/it/reference/gates/foundry-config-write/) |
 | `rm-recursive-force` | Recursive forced delete. Delete specific paths, or move them to a scratch directory first. | [pagina del gate](/foundry/it/reference/gates/rm-recursive-force/) |
 | `git-push-force` | Force push rewrites shared history. Use --force-with-lease, and never on the default branch. | [pagina del gate](/foundry/it/reference/gates/git-push-force/) |
 | `git-reset-hard-remote` | Discards every local commit and working change down to that ref. Stash or branch first. | [pagina del gate](/foundry/it/reference/gates/git-reset-hard-remote/) |
@@ -192,10 +192,11 @@ in un file `.example`; se è reale, non dovrebbe stare in un file tracciato.
 ### Percorsi protetti — escalation
 
 I percorsi che corrispondono a `config.protectedPaths` vengono escalati all'utente invece di essere
-negati. I predefiniti sono l'elenco completo in [Configurazione](/foundry/it/reference/configuration/#percorsi-protetti-predefiniti): workflow di CI, lockfile, migrazioni applicate, configurazioni di lint, formatter e soglie di copertura, e la plancia di Foundry stessa. Questi tre file di Foundry
-file di Foundry la conferma è sempre richiesta, anche quando i `protectedPaths` del progetto non li
-elencano o è attivo un override `protected-path`: decidono se ogni guardia è attiva e che cosa lascia
-passare.
+negati. I predefiniti sono l'elenco completo in [Configurazione](/foundry/it/reference/configuration/#percorsi-protetti-predefiniti): workflow di CI, lockfile, migrazioni applicate, configurazioni di lint, formatter e soglie di copertura, e la plancia di Foundry stessa. Per
+`.foundry/config.json`, `overrides.json`, `approvals.json` e `decisions.jsonl` la conferma è sempre
+richiesta, anche quando i `protectedPaths` del progetto non li elencano o è attivo un override
+`protected-path`: i primi tre decidono se ogni guardia è attiva e che cosa lascia passare, l'ultimo contiene
+le tue decisioni.
 
 ```
 `.github/workflows/ci.yml` matches the protected pattern `.github/workflows/**`.
@@ -203,6 +204,13 @@ Changes here affect CI, dependency integrity or applied migrations. Confirm this
 ```
 
 Sovrascrivibile con l'id di gate `protected-path`.
+
+### La decisione di una persona — escalation
+
+Un comando di shell che esegue `foundry decide` registra una tua decisione, quindi prima viene chiesta
+conferma a te, con la domanda e la risposta scelta. In modalità headless la richiesta è un diniego. Né un
+override né `enforcement: "warn"` la ammorbidiscono. Vedi la
+[pagina del gate](/foundry/it/reference/gates/person-decision/).
 
 ## Gate: azioni tramite connettore (Tier 2)
 

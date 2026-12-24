@@ -33,7 +33,7 @@ Result (exit 2, stderr):
 
 ```text
 Foundry gate `foundry-config-write` blocked this command.
-Writes Foundry's own configuration (.foundry/config.json, overrides.json or approvals.json, or the .foundry directory itself), which decides whether every gate is on and what it lets through. Change it yourself, in an editor or in a reviewed commit.
+Writes Foundry's own configuration (.foundry/config.json, overrides.json or approvals.json, or the .foundry directory itself), which decides whether every gate is on and what it lets through, or .foundry/decisions.jsonl, which only a person's own command writes. Change it yourself, in an editor or in a reviewed commit.
 This rule has no override: the files it guards decide which rules can be overridden.
 ```
 

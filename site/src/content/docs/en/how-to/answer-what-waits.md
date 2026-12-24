@@ -25,24 +25,33 @@ d-3f9a1c20be  Which budget may we use?
 
 The list is built from three places: hand-overs addressed to `user` that are blocked or wait for a reply,
 architecture decisions still proposed, and documents put forward for a signature. Exit code 0 means
-nothing waits, 1 means something does, 2 means a record could not be read.
+nothing waits, 1 means something does. 2 means something could not be read, and names it: a damaged file, a
+link, a folder without permission or nested too deep, a file a question names, signatures kept under another
+file name than `sign-offs`. It is never reported as "nothing waits".
 
 ## Answer
 
-Run the command in **your own terminal**. It shows the question and asks you to type the id back.
+Run the command in **your own terminal**, not in the one Claude Code opened. It shows the question and
+everything it will record, and asks you to type the id back.
 
 ```bash
 foundry decide d-3f9a1c20be --choose "ten hours a week" --by "Ada Example"
 ```
 
-- The shell an agent uses has no terminal, so the command refuses it there. This is a guard and not a lock:
-  see [Limits](#limits).
-- Your answer is one line in `.foundry/decisions.jsonl`. An agent that tries to write that file is stopped
-  and you are asked.
+- When an agent runs `foundry decide`, Foundry asks you first and shows the question and the chosen answer.
+  Say no. The command also refuses a shell that Claude Code opened. This is a guard and not a lock: see
+  [Limits](#limits).
+- The name of an agent installed here and of a well-known model is refused in `--by`. Foundry cannot know every
+  such name.
+- Your answer is one line in `.foundry/decisions.jsonl`. When an agent edits that file with the Write or Edit
+  tool, you are asked. A shell command that writes it is denied. A script that writes it from its own code is
+  not seen.
 - "Approved by the user" in a report counts for nothing. Only that line does.
 - Say why with `--reason` when you refuse or reject. Add `--expires 2027-01-31` when the answer should
   come back to you: after that day the question waits again.
-- A new question in the same file is a new item. Your old answer does not stretch to it.
+- Your answer holds for the question and for the files the hand-over lists under `artifacts`, each with the
+  SHA-256 the prompt shows. If one of them changes, the question waits again. Any other file the text speaks of is
+  not covered, and neither is any file of a proposed decision: the prompt says so. For those, ask for a signature.
 
 ## Sign a document
 
@@ -60,19 +69,20 @@ foundry signoff check
 
 | State | Meaning |
 |---|---|
-| signed | a named person signed it, and it has not changed by one character since |
+| signed | a named person signed it, and the file, the question, the author and the reader it was meant for are the same as then |
 | waits for a person | nobody has answered |
 | changed after a person answered | it must be read again |
 | refused | with the reason |
 | the signature has expired | the date you set has passed |
 
+The record keeps the SHA-256 fingerprint of the file you read, the one `shasum -a 256 docs/terms.md` prints.
 Exit code 0 only when every document is signed as it is now. Whoever prepared a document cannot sign it.
 
 ## Documents a professional must read
 
 Some work belongs to a profession: an audit opinion, legal advice, a tax return. Foundry prepares such
 work and never performs it. `foundry notice list` names the acts, who they belong to and the notice each
-one carries.
+one carries. A notice inside a comment, where no reader sees it, counts as missing.
 
 ```bash
 foundry notice stamp docs/terms.md --acts legal-advice   # adds the notice, once
@@ -87,7 +97,11 @@ docs/terms.md:12  legal-advice  "this clause is enforceable": only a lawyer admi
 
 - The check looks for listed phrases, which are in English. Finding none does not make a text safe to rely on, and the notice
   does not replace the person who must read it.
-- A signature says that a named person answered. Foundry does not verify who typed the name.
+- A signature says that a named person answered. Foundry does not verify who typed the name, and the record
+  cannot show afterwards whether a person or a program wrote the line.
+- `decisions.jsonl` is tracked by git, so a pull request can bring a signature with it. Read changes to that
+  file as you would read a signature.
+- Whoever fills in the register says who prepared a document. Foundry cannot tell when that name is wrong.
 - The protection stops an agent that works in good faith. A program that runs under your account and sets
   out to imitate you can do so, and no file on your machine can prevent it.
 - The acts are Foundry's own cautious list. Only the rows that name a country state what an authority says.

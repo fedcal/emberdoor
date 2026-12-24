@@ -96,7 +96,7 @@ All four can search and fetch the web (`WebSearch`, `WebFetch`) and cite what th
 | `handoff` | `haiku` | `low` | you or Claude | all tools |  | no |
 | `memory` | inherited | inherited | you or Claude | all tools |  | no |
 | `orchestrate` | inherited | inherited | you or Claude | all tools |  | no |
-| `request-sign-off` | inherited | inherited | you or Claude | Allowed tools: `Read`, `Bash(foundry.mjs`, `notice`, `list)`, `Bash(foundry.mjs`, `notice`, `check`, `*)`, `Bash(foundry.mjs`, `register`, `check`, `*)`, `Bash(foundry.mjs`, `register`, `example`, `*)`, `Bash(foundry.mjs`, `signoff`, `check`, `*)`, `Bash(foundry.mjs`, `decisions)` |  | no |
+| `request-sign-off` | inherited | inherited | you or Claude | Allowed tools: `Read`, `Bash(foundry.mjs notice list)`, `Bash(foundry.mjs notice check *)`, `Bash(foundry.mjs register check *)`, `Bash(foundry.mjs register example *)`, `Bash(foundry.mjs signoff check *)`, `Bash(foundry.mjs decisions)`; Disallowed tools: `Bash(foundry decide *)`, `Bash(foundry.mjs decide *)` |  | no |
 | `runbook` | inherited | inherited | you or Claude | all tools |  | no |
 | `token-budget` | `haiku` | `low` | you or Claude | all tools |  | no |
 

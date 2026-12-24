@@ -8,6 +8,7 @@ import { after, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 import { decide, queue, signoffState } from '../lib/decisions.mjs';
+import { plainEnv } from './helpers/decision-project.mjs';
 
 const CORE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const CLI = path.join(CORE, 'bin', 'foundry.mjs');
@@ -33,7 +34,7 @@ function project({ handoff = true, adr = true, sign = true } = {}) {
 }
 const io = (typed, more = {}) => ({ interactive: true, now: NOW, ask: async () => typed, ...more });
 const only = (root) => queue(root, ON).items[0];
-const run = (root, ...args) => spawnSync(process.execPath, [CLI, ...args], { cwd: root, encoding: 'utf8', input: '', env: { ...process.env, FOUNDRY_PROJECT_DIR: root } });
+const run = (root, ...args) => spawnSync(process.execPath, [CLI, ...args], { cwd: root, encoding: 'utf8', input: '', env: plainEnv({ FOUNDRY_PROJECT_DIR: root }) });
 
 test('the queue holds what is addressed to the person, and nothing else', () => {
   const root = project();
@@ -55,9 +56,13 @@ test('the queue holds what is addressed to the person, and nothing else', () => 
 
 test('an agent has no terminal of its own, so it cannot record a decision', () => {
   const root = project({ adr: false, sign: false });
-  const r = run(root, 'decide', only(root).id, '--choose', 'ten hours', '--by', 'Ada Example');
+  const args = ['decide', only(root).id, '--choose', 'ten hours', '--by', 'Ada Example'];
+  const r = run(root, ...args);
   assert.equal(r.status, 2);
   assert.match(r.stderr, /only by a person, in a terminal/);
+  const agent = spawnSync(process.execPath, [CLI, ...args], { cwd: root, encoding: 'utf8', input: '', env: { ...plainEnv({ FOUNDRY_PROJECT_DIR: root }), CLAUDECODE: '1' } });
+  assert.equal(agent.status, 2);
+  assert.match(agent.stderr, /opened by an agent/);
   assert.equal(fs.existsSync(path.join(root, '.foundry/decisions.jsonl')), false);
 });
 

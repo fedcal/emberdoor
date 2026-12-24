@@ -96,7 +96,7 @@ Tutti e quattro possono cercare e leggere pagine web (`WebSearch`, `WebFetch`) e
 | `handoff` | `haiku` | `low` | tu o Claude | tutti gli strumenti |  | no |
 | `memory` | ereditato | ereditato | tu o Claude | tutti gli strumenti |  | no |
 | `orchestrate` | ereditato | ereditato | tu o Claude | tutti gli strumenti |  | no |
-| `request-sign-off` | ereditato | ereditato | tu o Claude | Strumenti consentiti: `Read`, `Bash(foundry.mjs`, `notice`, `list)`, `Bash(foundry.mjs`, `notice`, `check`, `*)`, `Bash(foundry.mjs`, `register`, `check`, `*)`, `Bash(foundry.mjs`, `register`, `example`, `*)`, `Bash(foundry.mjs`, `signoff`, `check`, `*)`, `Bash(foundry.mjs`, `decisions)` |  | no |
+| `request-sign-off` | ereditato | ereditato | tu o Claude | Strumenti consentiti: `Read`, `Bash(foundry.mjs notice list)`, `Bash(foundry.mjs notice check *)`, `Bash(foundry.mjs register check *)`, `Bash(foundry.mjs register example *)`, `Bash(foundry.mjs signoff check *)`, `Bash(foundry.mjs decisions)`; Strumenti vietati: `Bash(foundry decide *)`, `Bash(foundry.mjs decide *)` |  | no |
 | `runbook` | ereditato | ereditato | tu o Claude | tutti gli strumenti |  | no |
 | `token-budget` | `haiku` | `low` | tu o Claude | tutti gli strumenti |  | no |
 

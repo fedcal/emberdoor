@@ -2,6 +2,7 @@
 name: request-sign-off
 description: Put a finished document before the person who must sign it, with the notice a regulated text carries, and check that the signed text has not changed. Use when terms, a tax or legal draft or any outward text is ready, or when someone asks who approved a document. Not for code review.
 allowed-tools: Read Bash(foundry.mjs notice list) Bash(foundry.mjs notice check *) Bash(foundry.mjs register check *) Bash(foundry.mjs register example *) Bash(foundry.mjs signoff check *) Bash(foundry.mjs decisions)
+disallowed-tools: Bash(foundry decide *) Bash(foundry.mjs decide *)
 argument-hint: "<file>"
 metadata:
   foundry.vertical: core

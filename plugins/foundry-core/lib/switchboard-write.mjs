@@ -60,7 +60,7 @@ const INTERPRETERS = new Set(['python', 'python3', 'python2', 'node', 'nodejs', 
 const WRITERS = new Set([...DEST_LAST, ...ALL_OPERANDS, ...IN_PLACE, ...INTERPRETERS, ...Object.keys(OUTPUT_OPTION),
   'dd', 'uniq', 'split', 'cpio', 'tar', 'unzip', 'git']);
 const SWITCHBOARD_FILES = ['config.json', 'overrides.json', 'approvals.json', 'decisions.jsonl'];
-const SWITCHBOARD_WORD = /config|overrides|approvals|decisions/i;
+const SWITCHBOARD_WORD = /config|overrides|approvals|decisions\.jsonl/i;
 const MAX_CWD = 1024;
 const MAX_REALPATH = 64;
 const MAX_BRACE_GROUPS = 8;

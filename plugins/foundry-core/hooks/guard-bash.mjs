@@ -38,6 +38,11 @@
  * piped onward, or written to a file the same call can run, is judged in full, as is anything
  * that module cannot classify. The shell-write rules above still read the FULL command: where
  * a data heredoc writes, and what secret its body holds, are judged as before.
+ *
+ * A person's decision (REQ-CONS-ORG-020). `foundry decide` records what a person decided, so a
+ * command that runs it ESCALATES under the gate id `person-decision`, with the question and the
+ * chosen answer in the reason (lib/decide-call.mjs). No override and no enforcement level softens
+ * it, and it is asked together with a protected write in the same command, never instead of it.
  */
 import {
   readGateInput, failClosedOnCrash, setGateCwd, toolInputOf, payloadCwd, failClosed, gatePolicy, projectRoot, policyOverride, decide, noOpinion, recordMetric,
@@ -48,6 +53,8 @@ import { writesSwitchboard } from '../lib/switchboard-write.mjs';
 import { judgeShellWrites } from '../lib/shell-writes.mjs';
 import { secretReason, protectedReason } from '../lib/write-rules.mjs';
 import { commandRulesText } from '../lib/heredoc-data.mjs';
+import { decideCall, decideReason } from '../lib/decide-call.mjs';
+import { onlyReads } from '../lib/only-reads.mjs';
 
 // bash executes `r\m -rf x` as `rm -rf x`, so the escapes come out before anything matches.
 const unescape = (cmd) => cmd.replace(/\\(?=[A-Za-z])/g, '');
@@ -56,9 +63,9 @@ const unescape = (cmd) => cmd.replace(/\\(?=[A-Za-z])/g, '');
 const segments = (cmd) => unescape(cmd).split(/\|\||&&|[;|&\n]/);
 
 // Quoting and substitution punctuation is stripped per token, so `sh -c "rm -rf /"` and
-// `echo $(rm -rf /)` are both still read as the delete they are.
+// `echo $(rm -rf /)` are both still read as the delete they are, and so is `cat <(rm -rf /)`.
 const tokenise = (segment) =>
-  segment.split(/\s+/).filter(Boolean).map((t) => t.replace(/^[$('"`]+|[)'"`]+$/g, '')).filter(Boolean);
+  segment.split(/\s+/).filter(Boolean).map((t) => t.replace(/^[<>=](?=\()/, '').replace(/^[$('"`]+|[)'"`]+$/g, '')).filter(Boolean);
 
 const OPTION = /^-{1,2}[a-zA-Z][a-zA-Z-]*$/;
 const isCommandWord = (token, name) => new RegExp(`^(?:[\\w./-]*/)?${name}$`).test(token);
@@ -136,7 +143,10 @@ const maskSingleQuoted = (cmd) => cmd.replace(QUOTE_OR_ESCAPE, (m) => (m[0] === 
 const MENTIONS_ONLY = /^\s*(?:sudo\s+)?(?:grep|rg|ag|cat|less|more|head|tail|echo|printf|git\s+(?:grep|log|show|commit|tag)|gh\s+(?:issue|pr))\b/;
 const isMentionOnly = (cmd) => {
   // Quoted text is masked first: the `|` in `grep "a|b" .` is data, not a pipe.
-  const stages = segments(maskQuoted(cmd)).filter((s) => s.trim());
+  const bare = maskQuoted(cmd);
+  const stages = segments(bare).filter((s) => s.trim());
+  // `<(…)`, `>(…)` and zsh's `=(…)` run a command too; in quotes of either kind they are text.
+  if (/[<>=]\(/.test(bare)) return false;
   // Substitution is looked for with only SINGLE-quoted text masked out. `$(…)` and backticks
   // are literal inside `'…'` but bash still expands them inside `"…"`, so masking both quote
   // kinds here made `echo "$(rm -rf /)"` read as a bare echo and exempted it from every rule.
@@ -171,7 +181,7 @@ const RULES = [
     id: 'foundry-config-write',
     // The session's cwd seeds the walk: Claude Code keeps a `cd .foundry` across Bash calls.
     test: (c) => writesSwitchboard(c, sessionCwd),
-    why: 'Writes Foundry\'s own configuration (.foundry/config.json, overrides.json or approvals.json, or the .foundry directory itself), which decides whether every gate is on and what it lets through. Change it yourself, in an editor or in a reviewed commit.',
+    why: 'Writes Foundry\'s own configuration (.foundry/config.json, overrides.json or approvals.json, or the .foundry directory itself), which decides whether every gate is on and what it lets through, or .foundry/decisions.jsonl, which only a person\'s own command writes. Change it yourself, in an editor or in a reviewed commit.',
   },
   {
     id: 'rm-recursive-force',
@@ -329,19 +339,39 @@ if (secretWrite) {
     `The content a shell command writes${rel ? ` to \`${rel}\`` : ' to a file'} is scanned as a Write to that file is. This rule has no override.`);
 }
 
-/** Escalate a write to a protected path as guard-write does; returns when there is nothing to ask. */
-function escalateProtectedWrite() {
-  if (!protectedWrite && !uncheckedWrite) return;
-  if (policyOverride(policy, 'protected-path')) return;
-  recordMetric(root, { kind: 'gate_escalated', gate: 'protected-path', tool, ...(protectedWrite && { file: protectedWrite.rel }), ...skillFields });
+/** The protected write to ask about, or null: judged as guard-write judges a Write. */
+function protectedQuestion() {
+  if (!protectedWrite && !uncheckedWrite) return null;
+  if (policyOverride(policy, 'protected-path')) return null;
   const why = protectedWrite
     ? `This shell command writes to a protected path, so it is judged as a Write to that file is.\n${protectedReason(protectedWrite)}`
     : UNCHECKED_WRITE;
-  if (!fromSkill) decide('PreToolUse', 'ask', `Foundry gate \`protected-path\`: ${why}`);
-  decide('PreToolUse', 'deny',
-    `Foundry gate \`protected-path\` blocked a shell command that skill \`${skill}\` injected while loading.\n${why}\n${CANNOT_PROMPT}\n\n${PROTECTED_OVERRIDE}`);
+  recordMetric(root, { kind: 'gate_escalated', gate: 'protected-path', tool, ...(protectedWrite && { file: protectedWrite.rel }), ...skillFields });
+  return { gate: 'protected-path', why, wayOut: PROTECTED_OVERRIDE };
 }
-const finish = () => { escalateProtectedWrite(); noOpinion(); };
+
+/**
+ * The decision of a person this command would record, or null. Naming the command is not running it,
+ * and for bash that is judged on every command the call starts (lib/only-reads.mjs): in doubt, ask.
+ */
+function personQuestion() {
+  const call = decideCall(text);
+  if (!call || (tool === POWERSHELL ? mentionOnly : onlyReads(full))) return null;
+  recordMetric(root, { kind: 'gate_escalated', gate: 'person-decision', tool, ...skillFields });
+  return { gate: 'person-decision', why: decideReason(call, root), wayOut: 'This rule has no override: only the person can answer.' };
+}
+
+/** Everything a person must be asked about this command, in one question; ends the run when there is something. */
+function escalate(first = null) {
+  const questions = [personQuestion(), protectedQuestion()].filter(Boolean);
+  const asked = questions.map((q) => `Foundry gate \`${q.gate}\`: ${q.why}`);
+  if (first) asked.unshift(first);
+  if (!asked.length) return;
+  if (!fromSkill) decide('PreToolUse', 'ask', asked.join('\n\n'));
+  decide('PreToolUse', 'deny', questions.map((q) =>
+    `Foundry gate \`${q.gate}\` blocked a shell command that skill \`${skill}\` injected while loading.\n${q.why}\n${CANNOT_PROMPT}\n\n${q.wayOut}`).join('\n\n'));
+}
+const finish = () => { escalate(); noOpinion(); };
 // A rule with no entry in the twin table still runs its Bash test on the normalised text;
 // test/powershell-gate.test.mjs fails until the twin is written.
 const pwshTwin = (rule) => Boolean(PWSH_TWINS[rule.id]?.(text));
@@ -363,7 +393,8 @@ for (const rule of mentionOnly ? [CONFIG_RULE] : RULES) {
   recordMetric(root, { kind: 'gate_blocked', gate: rule.id, tool, ...skillFields });
   const warn = cfg.enforcement === 'warn';
   const reason = blockReason(rule, fromSkill, skill, warn);
-  if (warn && !fromSkill) decide('PreToolUse', 'ask', reason);
+  // Softened to a question: whatever else the command does is asked in the same one.
+  if (warn && !fromSkill) escalate(reason);
   decide('PreToolUse', 'deny', reason);
 }
 finish();
