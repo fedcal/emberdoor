@@ -49,12 +49,11 @@ Fixes from the independent review of M100, before release:
 - **Redaction could hang** (F2, high): three patterns were cubic or quadratic on hostile text; a
   32 KB transcript did not finish in 60 s. Every pattern is now linear; 64 KiB of adversarial input
   redacts and audits in under 500 ms.
-- **`foundry-config-write` let through commands 0.3.2 blocked** (F3, high), such as
-  `python3 patch.py -c .foundry/config.json`, `node -r ./x.cjs -e 1 …` and `ruby -i -p -e … `. Inline
-  code is exempt only as the interpreter's own code flag, first, with nothing after the code;
-  stdin code only as a heredoc in the command, and never when the shell expands anything inside it.
-  In the differential sweep, the only commands 0.3.2 blocked that now pass are inline code that
-  only prints (`python3 -c 'print(…)'`, `node -e 'console.log(…)'` and the like), by design.
+- **`foundry-config-write` let through commands 0.3.4 blocks** (F3 and N2, high). An exemption for
+  inline code that only prints the configuration path was added in M100, narrowed once, and still let
+  through code that writes the file. It is removed: verdicts for inline code are those of 0.3.4, so
+  `python3 -c 'print(…)'` naming that path is blocked again. `foundry gates corpus` counts it as one
+  false block in 40 and exits 1.
 - The metrics log holds ids only (F4): paths become a hash, an override reason its length and hash,
   names keep `[A-Za-z0-9_.:-]`, in foundry-core and in foundry-growth's `guard-claims`. A FIFO or link in place of `events.jsonl` is skipped, never followed
   and never waited on (F7). Hook timings have their own file, `timings.jsonl` (F15).

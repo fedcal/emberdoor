@@ -447,11 +447,7 @@ export function parse(ws) {
   const name = commandName(rest[k] || '');
   const args = rest.slice(k + 1);
   const operands = args.filter((a) => !isOption(a) && a !== '--');
-  // Where stdin comes from, as far as the words show it: a heredoc or here-string (`<<`, `<<<`)
-  // puts the code on this command line; `<file` does not.
-  const heredoc = ws.some((w) => w.startsWith('<<'));
-  const fileStdin = ws.some((w) => /^<(?![<>])/.test(w));
-  return { name, args, operands, found, heredoc, fileStdin };
+  return { name, args, operands, found };
 }
 
 /** Values of `opts` in args: `-o x`, `-ox`, `--output x`, `--output=x`. */
@@ -556,47 +552,13 @@ function linksSwitchboard(seg, state) {
   return sources.some((s) => isProtected(s, state));
 }
 
-// M100 (REQ-BENCH-E-002), narrowed after review F3. Interpreter code that merely CONTAINS a
-// switchboard path as a string, with no write-capable word anywhere in it, writes nothing:
-// `node -e 'console.log("x/config.json")'` and a python heredoc that prints a path were 2 of the
-// 11 dogfood blocks. The exemption holds only when ALL of these are true; anything else is judged
-// exactly as release 0.3.2 judged it (uncertain means block):
-//  - inline code: the interpreter's OWN code flag (INLINE_CODE_FLAGS) is its first argument, the
-//    code is that flag's operand, and nothing follows the code (no script file, no `-r` preload,
-//    no `-i` in-place edit, no argv that names the switchboard);
-//  - stdin code: stdin is a heredoc or here-string written in this command, not a file or a pipe.
-// The code must then contain no write-capable word. A script FILE is never exempt: its content is
-// not on the command line. Obfuscated spellings ('wr' + 'ite') are not caught, as namesSwitchboard()
-// already does not catch a split path; this gate is defence in depth, not the boundary (see the
-// note above FOUNDRY_CLI).
-const WRITE_CAPABLE = /write|append|rename|copy|unlink|remove|\brm\b|\bmv\b|\bcp\b|truncat|open|symlink|link|exec|spawn|system|popen|subprocess|shutil|\bos\b|\bfs\b|tee|sed|chmod|chown|\bdd\b|mkdir|touch|eval|import|require|\bFile\b|\bIO\b|Bun|Deno|>|put_contents|\bsh\b|curl|wget|\bgit\b|process|fork|socket|http/i;
-const NODE_CODE = ['-e', '--eval', '-p', '--print'];
-const INLINE_CODE_FLAGS = Object.freeze({
-  node: NODE_CODE, nodejs: NODE_CODE, bun: NODE_CODE,
-  python: ['-c'], python3: ['-c'], python2: ['-c'],
-  ruby: ['-e'], perl: ['-e', '-E'], php: ['-r'],
-});
-const inertCode = (code) => !WRITE_CAPABLE.test(code);
-
-/** `node -e '<code>'` with nothing else, the code inert: the only inline form that is exempt. */
-function inertInlineCode(seg) {
-  const flags = INLINE_CODE_FLAGS[seg.name];
-  return Boolean(flags) && seg.args.length === 2 && flags.includes(seg.args[0]) && inertCode(seg.args[1]);
-}
-
-/** A heredoc or here-string fed to the interpreter, no file on stdin, no argument beyond `-`. */
-function inertHeredocCode(seg, state) {
-  return Boolean(INLINE_CODE_FLAGS[seg.name]) && seg.heredoc && !seg.fileStdin
-    && seg.args.every((a) => a === '-') && inertCode(state.text);
-}
-
 /** Commands whose write targets are not on the command line. */
 function opaqueWrite(seg, state) {
   const { name, args, operands } = seg;
   if (INTERPRETERS.has(name)) {
     const fromStdin = !operands.length || operands[0] === '-';
-    if (fromStdin && state.mentionsSwitchboard && !inertHeredocCode(seg, state)) return true;
-    if (args.some((a) => namesSwitchboard(SHELL_PROGRAMS.has(name) ? a : withoutPropertyAccess(a))) && !inertInlineCode(seg)) return true;
+    if (fromStdin && state.mentionsSwitchboard) return true;
+    if (args.some((a) => namesSwitchboard(SHELL_PROGRAMS.has(name) ? a : withoutPropertyAccess(a)))) return true;
     const place = cwdPlace(state);
     return (place === 'at' || place === 'below') && args.some((a) => SWITCHBOARD_WORD.test(a) || (place === 'at' && /[*?]/.test(a) && !isOption(a)));
   }
@@ -657,7 +619,6 @@ function readingWritesSwitchboard(text, cwd, reading) {
     cwd: start.length > MAX_CWD ? null : start,
     cdMentionedFoundry: false,
     real: new Map(),
-    text,
     mentionsSwitchboard: namesSwitchboard(text) || segments.some((ws) => ws.some(namesSwitchboard)),
   };
   if (dqSubst && state.mentionsSwitchboard) return true;

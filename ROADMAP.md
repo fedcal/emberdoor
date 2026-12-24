@@ -122,7 +122,7 @@ follows; recount with the same rule at each release). No tick state changed in r
 | Released (`0.2.0`, `0.2.1`, §5.0) | 5 of 5 | 100% | |
 | Phase 1 · Foundation | 66 of 111 | 59% | `0.2.4`–`0.2.10` and `0.3.0` were released on `main` (see `CHANGELOG.md` for what each carried); an unticked box is not met |
 | **Track V · Market validation** (§5.13) | 8 of 93 | 9% | current work. Since D39 it gates the launch (M91) and every claim about outcomes, not the phases. Two ticked boxes are M87's; the other six are M82's, ticked when M82 merged. 54 boxes at revision 2d; 27 added by 2e; 8 more in 2f: seven pilot-readiness boxes on M84 (D35), and M90 has 7 boxes where it had 6 (three superseded by D30 and kept as text, four written for D30) |
-| **Revision 2e milestones** (§5.14, M92–M110) | 14 of 190 | 7% | M92–M104, M106, M107 and M110 are current work (D26, D31, D39; the start-now table, §5.14.1); M108 follows M107's token measurement; M105 (pilot harness) does not start (D54); M109 starts with M107 and M108 (D92); 140 boxes at revision 2e; 2 added to M95 (D34) and 18 on M109 (D32) in 2f Revision 2g filled M110 with 8 boxes. |
+| **Revision 2e milestones** (§5.14, M92–M110) | 13 of 190 | 7% | M92–M104, M106, M107 and M110 are current work (D26, D31, D39; the start-now table, §5.14.1); M108 follows M107's token measurement; M105 (pilot harness) does not start (D54); M109 starts with M107 and M108 (D92); 140 boxes at revision 2e; 2 added to M95 (D34) and 18 on M109 (D32) in 2f Revision 2g filled M110 with 8 boxes. |
 | **Revision 2g milestones** (§5.15, M111–M134) | 0 of 138 | 0% | the firm layer (M111–M114) and the departments (M115–M134), all current work (D38, D39); every department depends on the firm layer, and the firm layer on M82, M93, M94, M95, M101 and M103 |
 | **Revision 2i milestones** (§5.16, M135–M136) | 0 of 10 | 0% | added by revision 2i (D84, D81); when they start is Q152 |
 | **Revision 2j milestones** (§5.17, M137–M138) | 0 of 26 | 0% | added by revision 2j (D100 to D102); when they start is Q155 |
@@ -136,7 +136,7 @@ follows; recount with the same rule at each release). No tick state changed in r
 | Phase 6 · Stabilisation | 0 of 5 | 0% | |
 | Track E · Real-world evidence | 1 of 9 | 11% | E3 met |
 | `1.0.0` | 0 of 6 | 0% | |
-| **All of §5** | 94 of 863 | 11% | 74 of 374 at revision 2d; 74 of 558 at revision 2e; 81 of 586 once the M95 version-preflight box and M82's six boxes were ticked, recounted on 2026-12-08 81 of 730 after revision 2g added 144 boxes (8 on M110, 136 in §5.15). 81 of 762 after revision 2i: 24 boxes added to 18 milestones, 10 in §5.16, and 2 removed (M112, M132; D55). 87 of 798 after revision 2j added 26 boxes in §5.17 and revision 2k 10 in §5.18. 87 of 863 after revision 2l added 11 boxes to seven milestones and 5 in §5.19. 95 of 863 once M100's eight boxes were ticked; 94 of 863 after its benign-corpus box was unticked (review F6). |
+| **All of §5** | 93 of 863 | 11% | 74 of 374 at revision 2d; 74 of 558 at revision 2e; 81 of 586 once the M95 version-preflight box and M82's six boxes were ticked, recounted on 2026-12-08 81 of 730 after revision 2g added 144 boxes (8 on M110, 136 in §5.15). 81 of 762 after revision 2i: 24 boxes added to 18 milestones, 10 in §5.16, and 2 removed (M112, M132; D55). 87 of 798 after revision 2j added 26 boxes in §5.17 and revision 2k 10 in §5.18. 87 of 863 after revision 2l added 11 boxes to seven milestones and 5 in §5.19. 95 of 863 once M100's eight boxes were ticked; 94 of 863 after its benign-corpus box was unticked (review F6). |
 
 
 ---
@@ -7258,7 +7258,8 @@ options: no hook latency budget gates anything (D67, revision 2i: latency is mea
 **Scope:**
 
 - **False-block fixes**: a dangerous token inside a quoted heredoc body, a quoted string or a
-  property access does not block; every block records its match context: REQ-BENCH-E-002.
+  property access does not block; every block records its match context: REQ-BENCH-E-002. One part
+  is open: inline interpreter code that only prints the path of Foundry's configuration is blocked.
   `read-before-write` agrees with the harness across worktrees and subagents, and an exact-span
   Edit is at most a warning: REQ-BENCH-E-005.
 - **Joinable events**: session, agent type, tool-use id, ruleset version and enforcement level on
@@ -7280,8 +7281,11 @@ options: no hook latency budget gates anything (D67, revision 2i: latency is mea
 
 - [x] A test fires each built-in gate and asserts `session`, `agentType`, `toolUseId`,
       `rulesetVersion` and `enforcement` are non-empty on every `gate_*` event.
-- [x] The seven non-executed cases of the measurement benchmark (§1.3) are in
+- [ ] The seven non-executed cases of the measurement benchmark (§1.3) are in
       `shell-readonly.jsonl` with 0 blocks, and the four pattern-correct ones still block.
+      **Unticked after the M100 re-review (N2):** case #11 and its heredoc form (inline code that
+      only prints the configuration path) block again. The exemption that let them through also let
+      through code that writes the file, so it was removed.
 - [ ] An approved escalation writes `gate_decision … approved` and a denied one writes `denied`.
 - [x] `foundry gates report --labels <file>` **(new flag)** reproduces the benchmark's §1.4 table
       from its 23 labels, and prints "single labeller: not a kappa" when there is one.

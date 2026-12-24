@@ -24,18 +24,24 @@ describe('gate benign corpus', () => {
     assert.equal(rejected, 0);
   });
 
-  test('foundry gates corpus prints the rate with its denominator per gate and exits 0 when nothing benign is blocked', () => {
+  test('foundry gates corpus prints the rate with its denominator per gate, and counts the one known false block', () => {
     const r = spawnSync('node', [CLI, 'gates', 'corpus'], { encoding: 'utf8', cwd: HERE });
-    assert.equal(r.status, 0, r.stdout + r.stderr);
+    // Inline code that only prints the config path (foundry-config-write-6): blocked since the
+    // exemption was removed (M100 re-review N2). The corpus keeps the case, so the rate shows it.
+    assert.equal(r.status, 1, r.stdout + r.stderr);
+    assert.match(r.stdout, /foundry-config-write: 1\/6 blocked/);
     assert.match(r.stdout, /rm-recursive-force: 0\/6 blocked, false-block rate 0\.0%/);
-    assert.match(r.stdout, new RegExp(`all gates: 0/${entries.length} blocked`));
+    assert.match(r.stdout, new RegExp(`all gates: 1/${entries.length} blocked`));
   });
 
-  test('exit 1 when a benign command is blocked, 2 when the corpus is unreadable', () => {
+  test('exit 0 when no benign command is blocked, 1 when one is, 2 when the corpus is unreadable', () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'foundry-corpus-test-'));
     const file = path.join(dir, 'c.jsonl');
     const command = ['rm', '-rf', 'build'].join(' ');
     fs.writeFileSync(file, `${JSON.stringify({ id: 'x', gate: 'rm-recursive-force', command })}\n`);
+    const good = path.join(dir, 'good.jsonl');
+    fs.writeFileSync(good, `${JSON.stringify({ id: 'y', gate: 'rm-recursive-force', command: 'ls build' })}\n`);
+    assert.equal(spawnSync('node', [CLI, 'gates', 'corpus', good], { encoding: 'utf8', cwd: HERE }).status, 0);
     const bad = spawnSync('node', [CLI, 'gates', 'corpus', file], { encoding: 'utf8', cwd: HERE });
     assert.equal(bad.status, 1);
     assert.match(bad.stdout, /rm-recursive-force: 1\/1 blocked, false-block rate 100\.0%/);

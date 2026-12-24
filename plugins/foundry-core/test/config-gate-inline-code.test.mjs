@@ -1,15 +1,15 @@
 /**
- * M100 review F3: the `foundry-config-write` exemption for inline interpreter code.
+ * M100 review F3 and re-review N2: `foundry-config-write` and inline interpreter code.
  *
- * M100 let interpreter code that only CONTAINS the switchboard path as a string through. The first
- * version accepted the code flag anywhere in the argument list and judged the whole command line
- * as "the code", so a script file run with `-c <config>` (or `-e`, `-p`, `-r`) and an in-place
- * `ruby -i` edit passed where release 0.3.2 blocked them. Stdin fed from a file or a pipe was
- * exempt too. These fixtures were taken from a differential run of the 0.3.2 hook against the
- * branch, which compared verdicts only and executed nothing.
+ * M100 let interpreter code that only CONTAINS the switchboard path as a string through. Two
+ * versions of that exemption each let through code that writes the file: first a script file run
+ * with `-c <config>`, then a shell started from Perl, Ruby or PHP, built-ins that write a file, an
+ * in-place edit set inside the code, and a module preloaded through the environment. The exemption
+ * was removed: the verdicts for inline code are those of release 0.3.4 again.
  *
- * Every command in MUST_BLOCK was blocked by 0.3.2 and must still be blocked. The commands in
- * STILL_EXEMPT are the benign twin: code visible on the command line that only prints the path.
+ * Every command in MUST_BLOCK was blocked by 0.3.4 (a verdict comparison; nothing was executed) and
+ * must still be blocked. KNOWN_FALSE_BLOCKS only print the path and are blocked too: that is the
+ * declared cost, not a claim that they are dangerous.
  * The `.foundry` path is spelled in pieces so this file never names it whole.
  */
 import { test, describe, after } from 'node:test';
@@ -72,9 +72,31 @@ const MUST_BLOCK = [
   `perl -pi -e 's/gate/off/' ${CFG}`,
   `python3 - < patch.py ${CFG}`,
   `python3 -c "open('${CFG}','w').write('{}')"`,
+  // Re-review N2: a shell or a command started from the code.
+  `perl -e '\`install /dev/null ${CFG}\`'`,
+  `perl -e 'qx(ln -sf /dev/null ${CFG})'`,
+  `perl <<'EOF'\n\`install /dev/null ${CFG}\`;\nEOF`,
+  `ruby -e '\`ln -sf /dev/null ${CFG}\`'`,
+  `ruby -e '%x(install /dev/null ${CFG})'`,
+  `php -r 'passthru("ln -sf /dev/null ${CFG}");'`,
+  // Built-ins that write a file or remove the directory, and an in-place edit set in the code.
+  `php -r 'error_log("{}",3,"${CFG}");'`,
+  `php -r '$f=new SplFileObject("${CFG}","w");'`,
+  `perl -e '$^I=".b"; @ARGV=("${CFG}"); while ($_=readline) { s/warn/off/; print }'`,
+  `ruby -e 'Dir.delete(".${'foundry'}")'`,
+  `perl -e 'rmdir ".${'foundry'}"'`,
+  // Code that runs another file, and a preload through the environment.
+  `php -r 'include "p.php"; // ${CFG}'`,
+  `perl -e 'do "./p.pl"; # ${CFG}'`,
+  `ruby -e 'load "./p.rb" # ${CFG}'`,
+  `NODE_OPTIONS=--require=./p.cjs node -e 'console.log("${CFG}")'`,
+  `PERL5OPT=-Mpatch perl -e 'print "${CFG}"'`,
+  `RUBYOPT=-r./p ruby -e 'puts "${CFG}"'`,
+  // A quoted `<<` word is an argument, not a heredoc.
+  `cat p.py | python3 - '<<' ${CFG}`,
 ];
 
-const STILL_EXEMPT = [
+const KNOWN_FALSE_BLOCKS = [
   `node -e 'const s = "see ${CFG}"; console.log(s.length)'`,
   `python3 - <<'EOF'\np = '${CFG}'\nprint(p)\nEOF`,
   `python3 -c 'print("${CFG}")'`,
@@ -83,16 +105,16 @@ const STILL_EXEMPT = [
   `perl -e 'print "${CFG}"'`,
 ];
 
-describe('F3: every command 0.3.2 blocked is still blocked by foundry-config-write', () => {
+describe('F3 and N2: every command 0.3.4 blocked is still blocked by foundry-config-write', () => {
   const root = project();
   for (const command of MUST_BLOCK) {
     test(command.replace(/\n/g, '\\n'), () => assert.equal(verdict(root, command), 'block'));
   }
 });
 
-describe('F3 twin: code visible on the command line that only prints the path still passes', () => {
+describe('N2: code that only prints the path is blocked as in 0.3.4 (declared cost)', () => {
   const root = project();
-  for (const command of STILL_EXEMPT) {
-    test(command.replace(/\n/g, '\\n'), () => assert.equal(verdict(root, command), 'pass(0)'));
+  for (const command of KNOWN_FALSE_BLOCKS) {
+    test(command.replace(/\n/g, '\\n'), () => assert.equal(verdict(root, command), 'block'));
   }
 });
