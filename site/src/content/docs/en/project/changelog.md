@@ -23,9 +23,10 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
   with file, line and row, or 2 could not measure. An empty register is 2 unless someone writes why it is
   empty. The first two are the obligations calendar (`foundry-business`) and `sign-offs` (`foundry-core`).
 - **What waits for you** (`foundry decisions`, `foundry decide`). Questions addressed to the user and
-  proposed decisions are read from the blackboard. An answer is recorded only from a terminal with a person
-  at it; an agent is refused, and its direct write to `.foundry/decisions.jsonl` is asked like the rest of
-  Foundry's own configuration.
+  proposed decisions are read from the blackboard. An answer is recorded only from a terminal, where its
+  id is typed back. The shell of an agent has none and is refused, and a direct write to
+  `.foundry/decisions.jsonl` is asked like the rest of Foundry's own configuration. This is a guard, not a
+  lock: a program that fakes a terminal under your account can pass it.
 - **Signatures bound to the document** (`foundry signoff check`, skill `request-sign-off`). A signature
   answers for the text that was read: after any change the document waits again.
 - **Notices for reserved professional acts** (`foundry notice`). A register of 19 acts with the notice each

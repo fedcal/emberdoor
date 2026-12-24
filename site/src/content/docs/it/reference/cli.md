@@ -59,7 +59,7 @@ foundry — Foundry for Claude Code
   foundry notice check <file>   find phrases only a professional may write, and missing notices
                                 [--acts <id>,...]; 'stamp' adds the notices, 'list' names the acts
   foundry decisions             what waits for you (exit 0 nothing, 1 something, 2 could-not-measure) [--json]
-  foundry decide <id>           record your own answer, in your own terminal; an agent is refused
+  foundry decide <id>           record your own answer; refused where there is no terminal
                                 --choose <answer> --by "Your Name" [--reason "..."] [--expires YYYY-MM-DD]
   foundry signoff check [file]  was each document put forward signed by a person, as it is now?
   foundry departments           the departments, and which are on in this project [--json]
@@ -425,7 +425,7 @@ Che cosa aspetta una persona, la sua risposta e i documenti che ha firmato. I pa
 | Comando | Codici di uscita |
 |---|---|
 | `foundry decisions [--json]` | `0` non aspetta nulla, `1` qualcosa aspetta, `2` un file non si è potuto leggere |
-| `foundry decide <id> --choose <risposta> --by "Il tuo nome" [--reason "..."] [--expires YYYY-MM-DD]` | `0` registrata, `1` non confermata, `2` rifiutata: id sconosciuto, risposta mancante, o nessun terminale con una persona davanti |
+| `foundry decide <id> --choose <risposta> --by "Il tuo nome" [--reason "..."] [--expires YYYY-MM-DD]` | `0` registrata, `1` non confermata, `2` rifiutata: id sconosciuto, risposta mancante, o nessun terminale |
 | `foundry signoff check [<file>]` | `0` ogni documento è firmato così com'è ora, `1` uno non lo è, `2` nulla è stato presentato o un file non si è potuto leggere |
 
 ## `foundry notice`

@@ -68,7 +68,7 @@ foundry — Foundry for Claude Code
   foundry notice check <file>   find phrases only a professional may write, and missing notices
                                 [--acts <id>,...]; 'stamp' adds the notices, 'list' names the acts
   foundry decisions             what waits for you (exit 0 nothing, 1 something, 2 could-not-measure) [--json]
-  foundry decide <id>           record your own answer, in your own terminal; an agent is refused
+  foundry decide <id>           record your own answer; refused where there is no terminal
                                 --choose <answer> --by "Your Name" [--reason "..."] [--expires YYYY-MM-DD]
   foundry signoff check [file]  was each document put forward signed by a person, as it is now?
   foundry departments           the departments, and which are on in this project [--json]
@@ -430,7 +430,7 @@ What waits for a person, the person's own answer, and the documents they signed.
 | Command | Exit codes |
 |---|---|
 | `foundry decisions [--json]` | `0` nothing waits, `1` something waits, `2` a record could not be read |
-| `foundry decide <id> --choose <answer> --by "Your Name" [--reason "..."] [--expires YYYY-MM-DD]` | `0` recorded, `1` not confirmed, `2` refused: an unknown id, a missing answer, or no terminal with a person at it |
+| `foundry decide <id> --choose <answer> --by "Your Name" [--reason "..."] [--expires YYYY-MM-DD]` | `0` recorded, `1` not confirmed, `2` refused: an unknown id, a missing answer, or no terminal |
 | `foundry signoff check [<file>]` | `0` every document is signed as it is now, `1` one is not, `2` nothing was put forward or a record could not be read |
 
 ## `foundry notice`
