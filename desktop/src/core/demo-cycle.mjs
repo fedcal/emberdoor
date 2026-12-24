@@ -1,0 +1,44 @@
+/**
+ * The delivery cycle this window shows, with invented data.
+ *
+ * The real cycle is specified on branch work/delivery-cycle. Its adapter has to offer the same two
+ * functions, and nothing else in the app knows where the data comes from:
+ *
+ *   read()   -> { source, tasks[], promotions[] }        safe to give to the window
+ *   decide({ id, revision, decision, person }) -> promotion   given to core/approvals.mjs only
+ *
+ * `revision` changes whenever what a person was shown changes; `decide` refuses an old one.
+ * `blockers` are the cycle's own reasons why a promotion cannot be approved yet.
+ */
+const TASKS = [
+  { id: 'PAY-41', title: 'Refund a card payment', assignee: 'Dario Conti', stage: 'acceptance' },
+  { id: 'PAY-44', title: 'Show the refund in the statement', assignee: 'Elisa Fontana', stage: 'development' },
+  { id: 'PAY-47', title: 'Retry a failed settlement', assignee: 'Dario Conti', stage: 'review' },
+];
+
+const evidence = (unit, endToEnd, functional) => [
+  { kind: 'unit', result: unit }, { kind: 'end-to-end', result: endToEnd }, { kind: 'functional', result: functional },
+];
+
+const PROMOTIONS = [
+  { id: 'promo-3', version: '1.8.0', tasks: ['PAY-41'], from: 'acceptance', to: 'production', requestedBy: 'Dario Conti', approvers: ['Bianca Neri'], evidence: evidence('passed', 'passed', 'passed') },
+  { id: 'promo-4', version: '1.9.0', tasks: ['PAY-44', 'PAY-47'], from: 'development', to: 'acceptance', requestedBy: 'Elisa Fontana', approvers: ['Bianca Neri', 'Carlo Riva'], evidence: evidence('passed', 'failed', 'missing') },
+];
+
+const blockersOf = (promotion) => promotion.evidence.filter((e) => e.result !== 'passed').map((e) => e.kind);
+
+export function createDemoCycle({ now = () => new Date().toISOString() } = {}) {
+  let promotions = PROMOTIONS.map((p) => ({ ...p, revision: 1, status: 'waiting', decidedBy: null, decidedAt: null }));
+
+  const read = () => structuredClone({ source: 'demo', tasks: TASKS, promotions: promotions.map((p) => ({ ...p, blockers: blockersOf(p) })) });
+
+  function decide({ id, revision, decision, person }) {
+    const current = promotions.find((p) => p.id === id);
+    if (!current || current.status !== 'waiting' || current.revision !== revision) throw new Error('stale');
+    const decided = { ...current, status: decision === 'approve' ? 'approved' : 'rejected', revision: revision + 1, decidedBy: person, decidedAt: now() };
+    promotions = promotions.map((p) => (p.id === id ? decided : p));
+    return structuredClone(decided);
+  }
+
+  return { read, decide };
+}

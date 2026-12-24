@@ -1,0 +1,78 @@
+name: Desktop app
+
+# Builds and tests Foundry Desktop (desktop/) on the three systems it is meant for.
+# It publishes nothing: no release, no uploaded artefact, no signing identity, no secret.
+# Actions are pinned by commit SHA: a moving tag is a supply-chain hole.
+
+on:
+  push:
+    branches: [main]
+    paths: ['desktop/**', '.github/workflows/desktop.yml']
+  pull_request:
+    paths: ['desktop/**', '.github/workflows/desktop.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build and test, unsigned (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: bash
+        working-directory: desktop
+    strategy:
+      # The point is to learn which system breaks, not to stop at the first.
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+      - name: Install the locked dependencies without running their install scripts
+        run: npm ci --ignore-scripts
+      - name: Licences match the recorded list, and nothing ships as a runtime dependency
+        run: npm run licences
+      - name: Unit tests
+        run: npm test
+      - name: Fetch the Electron binary (checked against the checksums in the locked package)
+        run: node node_modules/electron/install.js
+      - name: Give Chromium's sandbox helper the owner and mode it needs (Linux)
+        # Ubuntu 24.04 restricts unprivileged user namespaces, so Chromium falls back to its setuid
+        # helper. The alternative, --no-sandbox, would test an app that is not the one that ships.
+        if: runner.os == 'Linux'
+        run: |
+          sudo chown root:root node_modules/electron/dist/chrome-sandbox
+          sudo chmod 4755 node_modules/electron/dist/chrome-sandbox
+      - name: End-to-end test of the unpackaged app (Linux, virtual display)
+        if: runner.os == 'Linux'
+        run: xvfb-run --auto-servernum npm run test:e2e
+      - name: End-to-end test of the unpackaged app (macOS and Windows)
+        if: runner.os != 'Linux'
+        run: npm run test:e2e
+      - name: Build the unsigned package and set its fuses
+        run: npm run package
+      - name: Sandbox helper of the packaged app (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo chown root:root out/*/chrome-sandbox
+          sudo chmod 4755 out/*/chrome-sandbox
+      - name: Start the packaged app and check its hardening (Linux, virtual display)
+        if: runner.os == 'Linux'
+        run: xvfb-run --auto-servernum node scripts/check-package.mjs
+      - name: Start the packaged app and check its hardening (macOS and Windows)
+        if: runner.os != 'Linux'
+        run: node scripts/check-package.mjs
