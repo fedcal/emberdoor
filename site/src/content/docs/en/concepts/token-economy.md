@@ -3,11 +3,11 @@ title: Token economy
 description: "Seven mechanisms that reduce what a session costs, in order of impact, each with the code behind it, and how the estimate is computed."
 sidebar:
   order: 3
-last_reviewed: "2026-12-08"
+last_reviewed: "2026-12-24"
 ---
 
 Cost control is an engineering problem with measurable levers, not an attitude. Foundry implements
-seven of them. Six are enforced by code; the seventh is a practice, and this page says so.
+seven of them in code. The seventh only reminds the agent, and this page says so.
 
 ## The seven mechanisms, in order of impact
 
@@ -45,6 +45,9 @@ for implementation and review, `opus`/`high` for architecture and legal analysis
 adversarial verification of a high-stakes finding. Workflows pass the same two options per `agent()`
 call, so `audit-sweep.js` scopes with `haiku`, audits with `sonnet` and refutes with `opus`.
 
+The aliases are not versions: `plugins/foundry-core/data/models.json` records what each one resolves
+to, per provider and Claude Code version, and `foundry models audit` checks every agent against it.
+
 An agent doing cheap work on an expensive model is a defect worth fixing, and
 `scripts/validate-assets.mjs` checks that the declarations are present.
 
@@ -66,7 +69,7 @@ references are loaded only if the skill actually needs them.
 ### 6. Targeted prompt-time retrieval
 
 **Mechanism:** the `UserPromptSubmit` hook `prompt-context.mjs` searches memory with the user's own
-words and injects at most five facts scoring 3 or higher, plus any runbook whose trigger appears in
+words and injects at most five facts scoring `memoryRetrieval.promptMinScore` (default 3) or higher, plus any runbook whose trigger appears in
 the prompt. Prompts shorter than 12 characters are ignored, and when nothing scores high enough the
 hook exits with no output at all.
 

@@ -1,8 +1,11 @@
 # Node / Angular CI.
+# This template has never been run on GitHub: it is checked by tests on the file.
 # Every <PLACEHOLDER> must be resolved before use:
 #   SHA        -> gh api repos/<OWNER>/<REPO>/commits/<TAG> --jq '.sha'
 #   NODE-MAJOR -> read from .nvmrc or package.json "engines.node"; do not guess
 # Angular-only steps are marked; delete them for a plain Node project.
+# One build serves every environment: how settings are read at start, and how production takes
+# only what acceptance runs, is in references/runtime-settings.md.
 name: ci
 
 on:
@@ -80,6 +83,8 @@ jobs:
     needs: install
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    outputs:
+      digest: ${{ steps.pack.outputs.digest }}
     steps:
       - uses: actions/checkout@<SHA> # <TAG>
         with: { persist-credentials: false }
@@ -94,10 +99,17 @@ jobs:
       # Angular: --configuration production. Plain Node: npm run build.
       - run: npm run build -- --configuration production
 
+      # One file with one digest: the identity every environment receives.
+      - id: pack
+        run: |
+          set -euo pipefail
+          tar -C dist -cf app.tar .
+          echo "digest=sha256:$(sha256sum app.tar | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+
       - uses: actions/upload-artifact@<SHA> # <TAG>
         with:
           name: dist
-          path: dist/
+          path: app.tar
           retention-days: 7      # always explicit; the default costs storage forever
 
   # ------------------------------------------------------------------- test
@@ -175,7 +187,8 @@ jobs:
       - uses: actions/checkout@<SHA> # <TAG>
         with: { persist-credentials: false }
       - uses: actions/download-artifact@<SHA> # <TAG>
-        with: { name: dist, path: dist/ }
+        with: { name: dist }
+      - run: mkdir -p dist && tar -xf app.tar -C dist
       # CycloneDX or SPDX, generated from the BUILT artefact plus the lockfile,
       # so it reflects what actually ships rather than what the manifest hoped for.
       - uses: <SBOM-ACTION-OWNER>/<SBOM-ACTION-REPO>@<SHA> # <TAG>

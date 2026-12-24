@@ -3,7 +3,7 @@ title: Choose and check a palette
 description: Turn one brand colour into a measured palette, choose among options, and check that alerts stay readable and distinct for people who see colour differently.
 sidebar:
   order: 3
-last_reviewed: "2026-12-17"
+last_reviewed: "2026-12-24"
 ---
 
 Use this page when a product has a brand or logo colour and needs the rest: surfaces, text, buttons and
@@ -24,7 +24,7 @@ The skill runs a script and shows up to three options. This is part of the real 
 ```text
 separated
   fills [light]: success #006f61  warning #bf8000  error #be270c  information #3993e6  neutral #908f87
-  closest states: information and neutral, 0.118 (tritan vision, light theme; the limit is 0.08)
+  closest states: error and neutral, 0.089 (protan vision, hc theme; the limit is 0.08)
   NOTE  the brand action colour is close to "warning" (0.064): a main button will look like that state, …
 
   ADAPTED  [light] --color-action-primary: #ffe600 reaches 1.18:1 against the surfaces, needs 3:1;
@@ -71,7 +71,7 @@ The checker works on any palette. A product with no CSS lists its values in the 
 ```
 
 Ask Claude to check it with `/foundry-dev:design-palette --check`, or run `check-palette.mjs` from the
-skill's `scripts` folder. The output for that file:
+skill's `scripts` folder with `--manifest tokens.manifest.json`. The first two lines for that file:
 
 ```text
 TOO CLOSE  [light] success and error, simulated deutan vision: 0.004 is below 0.08
@@ -92,14 +92,16 @@ with deuteranopia. Change the lightness of one of them, and give the error an ic
 For a translucent, blurred surface use `/foundry-dev:apply-visual-style glassmorphism`. Its checker measures
 the text over the darkest and the lightest background the surface can meet, and prints the smallest
 opacity that passes. The recipe becomes opaque where blur is not supported and for people who ask for less
-transparency, more contrast or forced colours.
+transparency, more contrast or forced colours. Safari does not report a request for less
+transparency, so offer a setting in the product as well.
 
 ## Limits
 
 - The colour-vision check is a model at full severity (Machado, Oliveira and Fernandes, 2009). Its result
   for tritan vision is an approximation. It does not replace a test with people.
 - The limit of 0.08 is Foundry's default, chosen from measurements. No standard sets one, and a project
-  can change it in the manifest.
+  can change it in the manifest. A value below 0.08 also needs
+  `loweredBy` (person, date, reason), or the check exits 2.
 - The checkers read the tokens, not the page. Look at the page to see that the icon is really there.
 - The cost of blur on a weak device is not measured.
 - Foundry does not draw logos or make their colour variants yet.
