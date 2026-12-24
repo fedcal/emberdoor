@@ -174,6 +174,8 @@ db/migrations/**
 **/vitest.config.*
 **/karma.conf.*
 ```
+
+Another 3 globs protect the same files in a state folder that carries another name of the plugin.
 <!-- /gen:protected -->
 
 ## What `foundry init` writes
