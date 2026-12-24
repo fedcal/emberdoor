@@ -11,6 +11,9 @@
  */
 export const DECISIONS = Object.freeze(['approve', 'reject']);
 
+/** True only when the cycle names the platform; anything else counts as not enforced. */
+export const isEnforced = (promotion) => typeof promotion.enforcedBy === 'string' && promotion.enforcedBy !== '';
+
 export function createApprovals({ read, decide, askPerson, person }) {
   let open = false;
   const waiting = (id) => read().promotions.find((p) => p.id === id && p.status === 'waiting');
@@ -31,7 +34,7 @@ export function createApprovals({ read, decide, askPerson, person }) {
     if (reason) return { outcome: 'refused', reason };
     open = true;
     try {
-      if ((await askPerson({ promotion: shown, decision, person })) !== true) return { outcome: 'cancelled' };
+      if ((await askPerson({ promotion: shown, decision, person, enforced: isEnforced(shown), demo: read().source === 'demo' })) !== true) return { outcome: 'cancelled' };
       if (waiting(id)?.revision !== shown.revision) return { outcome: 'refused', reason: 'changed' };
       await decide({ id, revision: shown.revision, decision, person });
       return { outcome: 'decided' };

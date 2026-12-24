@@ -9,6 +9,8 @@
  *
  * `revision` changes whenever what a person was shown changes; `decide` refuses an old one.
  * `blockers` are the cycle's own reasons why a promotion cannot be approved yet.
+ * `enforcedBy` names the platform that was seen to hold the release until a person approves, or is
+ * null. It is null here: nothing enforces a decision taken in this app.
  */
 const TASKS = [
   { id: 'PAY-41', title: 'Refund a card payment', assignee: 'Dario Conti', stage: 'acceptance' },
@@ -28,7 +30,7 @@ const PROMOTIONS = [
 const blockersOf = (promotion) => promotion.evidence.filter((e) => e.result !== 'passed').map((e) => e.kind);
 
 export function createDemoCycle({ now = () => new Date().toISOString() } = {}) {
-  let promotions = PROMOTIONS.map((p) => ({ ...p, revision: 1, status: 'waiting', decidedBy: null, decidedAt: null }));
+  let promotions = PROMOTIONS.map((p) => ({ ...p, revision: 1, status: 'waiting', enforcedBy: null, decidedBy: null, decidedAt: null }));
 
   const read = () => structuredClone({ source: 'demo', tasks: TASKS, promotions: promotions.map((p) => ({ ...p, blockers: blockersOf(p) })) });
 

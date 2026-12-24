@@ -74,6 +74,7 @@ async function start() {
     approvals: createApprovals({ read, decide, person, askPerson: createAskPerson({ dialog, window: () => window, translate }) }),
     workbench: createWorkbench({ env: process.env, platform: process.platform, home: os.homedir(), files, run }),
     openClaude,
+    openPage: (page) => shell.openExternal(page),
     async chooseFolder() {
       const chosen = await dialog.showOpenDialog(window, { title: translate()('project.choose'), properties: ['openDirectory'] });
       return chosen.canceled ? null : chosen.filePaths[0] ?? null;

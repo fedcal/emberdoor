@@ -1,0 +1,122 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readdirSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { claudeLink } from '../../src/core/claude-link.mjs';
+import { createAskPerson } from '../../src/main/confirm.mjs';
+import { isAllowedRequest, isTrustedSender, lockContents, lockSession, refusedSwitch, windowPreferences } from '../../src/main/hardening.mjs';
+import { menuTemplate } from '../../src/main/menu.mjs';
+import { CONTENT_SECURITY_POLICY, createPageHandler, PAGES } from '../../src/main/protocol.mjs';
+import { translator } from '../../src/locales/index.mjs';
+
+const SOURCE = fileURLToPath(new URL('../../src/', import.meta.url));
+const get = createPageHandler(SOURCE);
+
+test('the window is isolated and has no Node.js', () => {
+  const p = windowPreferences('/p.cjs', { developerTools: false });
+  assert.deepEqual([p.contextIsolation, p.sandbox, p.webSecurity], [true, true, true]);
+  assert.deepEqual([p.nodeIntegration, p.webviewTag, p.spellcheck, p.devTools], [false, false, false, false]);
+});
+
+test('switches that open the window to another program are refused, with every prefix Chromium reads', () => {
+  for (const argument of ['--remote-debugging-port=9222', '-remote-debugging-port=0', '/REMOTE-DEBUGGING-PORT=1', '--inspect', '--no-sandbox', '--user-data-dir=/x']) {
+    assert.notEqual(refusedSwitch(['/app', argument]), null, argument);
+  }
+  assert.equal(refusedSwitch(['--inspect']), null, 'the first item is the program itself');
+  assert.equal(refusedSwitch(['/app', '--self-check', '/Users/maria/project', '-psn_0_1']), null);
+});
+
+test('only the pages of the app are reachable', () => {
+  assert.equal(isAllowedRequest('app://desktop/app.mjs'), true);
+  for (const url of ['https://example.com/', 'http://127.0.0.1/', 'file:///etc/passwd', 'app://desktop.evil/', 'ws://example.com/', 'data:text/html,x']) assert.equal(isAllowedRequest(url), false, url);
+});
+
+test('permissions, downloads, navigation and new windows are denied', () => {
+  const session = { handlers: {}, webRequest: { onBeforeRequest: (f) => { session.request = f; } }, on: (name, f) => { session.handlers[name] = f; } };
+  for (const name of ['setPermissionRequestHandler', 'setPermissionCheckHandler', 'setDevicePermissionHandler']) session[name] = (f) => { session[name].given = f; };
+  lockSession(session);
+  let allowed;
+  session.setPermissionRequestHandler.given(null, 'media', (v) => { allowed = v; });
+  assert.deepEqual([allowed, session.setPermissionCheckHandler.given(), session.setDevicePermissionHandler.given()], [false, false, false]);
+  session.request({ url: 'https://example.com/' }, (v) => { allowed = v; });
+  assert.deepEqual(allowed, { cancel: true });
+
+  const contents = { handlers: {}, on: (name, f) => { contents.handlers[name] = f; }, setWindowOpenHandler: (f) => { contents.open = f; } };
+  lockContents(contents);
+  for (const handler of [session.handlers['will-download'], ...Object.values(contents.handlers)]) {
+    let prevented = false;
+    handler({ preventDefault: () => { prevented = true; } });
+    assert.equal(prevented, true);
+  }
+  assert.deepEqual(contents.open({ url: 'https://example.com' }), { action: 'deny' });
+});
+
+test('a command is taken only from our own page in the main frame of our own window', () => {
+  const mainFrame = { url: 'app://desktop/index.html' };
+  const contents = { mainFrame };
+  assert.equal(isTrustedSender({ sender: contents, senderFrame: mainFrame }, contents), true);
+  assert.equal(isTrustedSender({ sender: contents, senderFrame: { url: mainFrame.url } }, contents), false);
+  assert.equal(isTrustedSender({ sender: {}, senderFrame: mainFrame }, contents), false);
+  assert.equal(isTrustedSender({ sender: contents, senderFrame: null }, contents), false);
+  mainFrame.url = 'https://example.com/';
+  assert.equal(isTrustedSender({ sender: contents, senderFrame: mainFrame }, contents), false);
+});
+
+test('every page of the list is served with the policy, and nothing else is', async () => {
+  for (const page of Object.keys(PAGES)) {
+    const response = await get({ url: `app://desktop${page}`, method: 'GET' });
+    assert.deepEqual([response.status, response.headers.get('content-security-policy')], [200, CONTENT_SECURITY_POLICY], page);
+  }
+  for (const url of ['app://desktop/', 'app://desktop/../main/main.mjs', 'app://desktop/%2e%2e/main/main.mjs', 'app://desktop/constructor', 'app://other/index.html', 'nonsense']) {
+    assert.equal((await get({ url, method: 'GET' })).status, 404, url);
+  }
+  assert.equal((await get({ url: 'app://desktop/index.html', method: 'POST' })).status, 404);
+  assert.doesNotMatch(CONTENT_SECURITY_POLICY, /unsafe|http|\*/);
+});
+
+test('every file of the window is in the list of pages', () => {
+  const files = ['renderer', 'locales'].flatMap((d) => readdirSync(path.join(SOURCE, d)).map((f) => `${d}/${f}`));
+  assert.deepEqual(files.sort(), Object.values(PAGES).sort());
+});
+
+const promotion = { version: '1.8.0', from: 'acceptance', to: 'production', tasks: ['PAY-41'], requestedBy: 'Dario Conti' };
+async function askWith(response, over = {}) {
+  let shown;
+  const dialog = { showMessageBox: async (_window, options) => { shown = options; return { response }; } };
+  const yes = await createAskPerson({ dialog, window: () => null, translate: () => translator('en') })({ promotion, decision: 'approve', person: 'maria', enforced: false, demo: true, ...over });
+  return { yes, shown };
+}
+
+test('the dialog names the promotion, defaults to Cancel, and only its second button is a yes', async () => {
+  const { yes, shown } = await askWith(1);
+  assert.equal(yes, true);
+  assert.deepEqual([shown.defaultId, shown.cancelId, shown.buttons[0]], [0, 0, 'Cancel']);
+  assert.match(shown.message, /1\.8\.0 for production/);
+  assert.equal((await askWith(0)).yes, false);
+});
+
+test('the dialog says when data is invented and when nothing enforces the decision', async () => {
+  const loose = (await askWith(0)).shown;
+  assert.match(loose.detail, /^Demo:/);
+  assert.match(loose.detail, /Not enforced: no platform holds this release/);
+  assert.equal(loose.buttons[1], 'Note my approval');
+  const held = (await askWith(0, { enforced: true, demo: false })).shown;
+  assert.doesNotMatch(held.detail, /Demo|Not enforced/);
+  assert.equal(held.buttons[1], 'Approve for production');
+});
+
+test('the link to Claude Code carries a folder and no prompt', () => {
+  assert.equal(claudeLink('/work/a b&c', 'linux'), 'claude-cli://open?cwd=%2Fwork%2Fa%20b%26c');
+  assert.equal(claudeLink('C:\\work', 'win32'), 'claude-cli://open?cwd=C%3A%5Cwork');
+  for (const bad of ['work', '//server/share', '/work/../etc', '/work/\u202egnp', '/work/\n']) assert.equal(claudeLink(bad, 'linux'), null, JSON.stringify(bad));
+  assert.equal(claudeLink('\\\\server\\share', 'win32'), null);
+});
+
+test('zoom is in the menu on every system, and a package has no developer tools', () => {
+  for (const platform of ['darwin', 'win32', 'linux']) {
+    const text = JSON.stringify(menuTemplate(translator('it'), { platform, developerTools: false }));
+    assert.match(text, /"zoomIn"/);
+    assert.doesNotMatch(text, /toggleDevTools|"menu\./);
+  }
+});

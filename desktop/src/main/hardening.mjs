@@ -12,7 +12,8 @@ const REFUSED_SWITCHES = [
 ];
 
 export function refusedSwitch(argv) {
-  const names = argv.slice(1).filter((a) => /^(--|\/)/.test(a)).map((a) => a.replace(/^(--|\/)/, '').split('=')[0].toLowerCase());
+  // Chromium also reads a single dash and, on Windows, a slash.
+  const names = argv.slice(1).filter((a) => /^(--?|\/)/.test(a)).map((a) => a.replace(/^(--?|\/)/, '').split('=')[0].toLowerCase());
   return REFUSED_SWITCHES.find((name) => names.includes(name)) ?? null;
 }
 
