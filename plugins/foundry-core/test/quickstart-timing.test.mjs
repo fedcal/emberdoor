@@ -22,12 +22,18 @@ test('every scriptable quickstart step succeeds in a fresh temp directory', () =
   assert.match(rows.find((r) => r.id === 4).stdout, /PostgreSQL 16 is the only supported database/);
 });
 
-test('the temp directory is removed even when a step fails, and the failure names the step', () => {
-  const before = fs.readdirSync(os.tmpdir()).filter((n) => n.startsWith('foundry-quickstart-')).length;
+test('the temp directory is removed even when a step fails, and the failure names the step', (t) => {
+  // A temporary folder of its own: in the shared one, another run of this suite adds and removes the same names.
+  const own = fs.mkdtempSync(path.join(os.tmpdir(), 'qs-own-'));
+  t.after(() => fs.rmSync(own, { recursive: true, force: true }));
+  t.mock.method(os, 'tmpdir', () => own);
+  let ranIn = null;
   const broken = [STEPS[0], { id: 9, name: 'always fails', args: ['-e', 'process.exit(3)'] }];
+  const mkdtemp = fs.mkdtempSync;
+  t.mock.method(fs, 'mkdtempSync', (...args) => { const dir = mkdtemp(...args); ranIn ??= dir; return dir; });
   assert.throws(() => runOnce({ steps: broken }), /step 9 \(always fails\) failed: exit 3/);
-  const after = fs.readdirSync(os.tmpdir()).filter((n) => n.startsWith('foundry-quickstart-')).length;
-  assert.equal(after, before, 'no foundry-quickstart-* directory may be left behind');
+  assert.ok(ranIn?.startsWith(own), 'the run used the temporary folder this test looks at');
+  assert.deepEqual(fs.readdirSync(own), [], 'no directory may be left behind');
 });
 
 test('the first-gate step is a refusal, and a hook that lets the claim through fails the run', () => {
