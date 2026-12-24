@@ -145,7 +145,7 @@ nessuno ha dichiarato è una segnalazione.
 | `time` | data e ora con il fuso | `notFuture` |
 | `choice` | uno dei `values`; le parole che suonano come un verdetto, come "compliant" o "approved", sono rifiutate | `values` |
 | `person` | il nome di una persona; il nome di un agente installato o di un modello molto noto è una segnalazione | |
-| `path` | un file o una cartella del progetto che esiste | `file`: `true` quando una cartella non va bene |
+| `path` | un file o una cartella del progetto che esiste | `file`: `true` vuole un file leggibile e non vuoto |
 | `link` | un indirizzo web | |
 | `evidence` | un percorso, un indirizzo, `{ "path", "sha256" }` (segnalazione se il file è cambiato), oppure `{ "command", "output", "on" }` | |
 | `source` | `{ "title", "url" o "path", "checkedOn", "expires" }`; una fonte senza data, o scaduta, è una segnalazione | |
@@ -167,7 +167,7 @@ prova o di una fonte si può chiedere solo se è compilata.
 | `forbid` | `when`, `permission` | una riga corrisponde |
 | `due` | `field`, `when`, `permission` | la data è precedente a oggi |
 | `age` | `field`, `max`, `unit`, `when` | la riga è più vecchia del limite in `days` o `hours` |
-| `compare` | `field`, `is`, `than`, `when` | il confronto non vale; `<`, `<=`, `>` e `>=` vogliono numeri o date da entrambe le parti |
+| `compare` | `field`, `is`, `than`, `when` | il confronto non vale; `<`, `<=`, `>` e `>=` vogliono numeri o date da entrambe le parti. Due campi `path` sono uguali quando portano allo stesso file o a file con gli stessi byte |
 | `unique` | `fields`, `when` | due righe hanno gli stessi valori |
 | `agree` | `by`, `fields`, `when` | righe sulla stessa cosa dicono cose diverse |
 | `count` | `by`, `when`, `min`, `max` | le righe interessate sono troppo poche o troppe, nel file o in un gruppo |
