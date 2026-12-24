@@ -12,7 +12,7 @@ The kernel loader (`plugins/foundry-core/lib/packs.mjs`) reads the `packs/` dire
 
 | Pack | Plugin | Format | Controls | Parent | Last reviewed | Sources |
 |---|---|---|---|---|---|---|
-| `eu` | foundry-legal | pack.v1 | 39 |  | not set | 17 |
+| `eu` | foundry-legal | pack.v1 | 39 |  | not set | 18 |
 | `global-baseline` | foundry-legal | pack.v1 | 40 |  | not set | 7 |
 | `it` | foundry-legal | pack.v1 | 16 |  | not set | 2 |
 | `north-america` | foundry-legal | pack.v1 | 26 |  | not set | 4 |

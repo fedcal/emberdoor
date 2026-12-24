@@ -128,8 +128,8 @@ italiano della NIS2 vigilato dall'ACN.
 
 Un obbligo con una data di inizio futura non è applicabile prima di quella data, e fino ad allora nulla di ciò che manca è
 una lacuna. `pack.v1` non ha un campo per la data di inizio, perciò ogni controllo la dice in `requirement`. Un software ha
-letto questi articoli nei testi ufficiali il 2026-12-24; nessun avvocato li ha rivisti, e i controlli mantengono il flag
-`unverifiedCitation`.
+letto questi articoli nei testi ufficiali il 2026-12-24; nessun avvocato li ha rivisti, e nessun flag
+`unverifiedCitation` è stato tolto.
 
 | Obbligo | Chi | Da quando | Principali eccezioni e limiti |
 |---|---|---|---|
@@ -137,7 +137,7 @@ letto questi articoli nei testi ufficiali il 2026-12-24; nessun avvocato li ha r
 | AI Act, alfabetizzazione in materia di IA (art. 4) | fornitori e deployer | 2 febbraio 2025 (art. 113) | sistemi open source, salvo che siano ad alto rischio o ricadano negli art. 5 o 50 (art. 2, par. 12) |
 | AI Act, sistemi ad alto rischio (art. 6, da 9 a 15, 18, 19) | soprattutto i fornitori | **non ancora**: 2 dicembre 2027 per l'allegato III, 2 agosto 2028 per l'allegato I (art. 113) | allegato I, sezione B (art. 2, par. 2); art. 6, par. 3; sistemi già sul mercato, salvo modifiche significative della progettazione, ed entro il 2 agosto 2030 quelli per le autorità pubbliche (art. 111, par. 2) |
 | AI Act, trasparenza (art. 50) | fornitori per i par. 1 e 2, deployer per i par. 3 e 4 | 2 agosto 2026; marcatura per i sistemi precedenti 2 dicembre 2026 (art. 111, par. 4) | assistenza all'editing, testi sotto responsabilità editoriale, usi autorizzati dalla legge contro i reati |
-| AI Act, modelli per finalità generali (art. 53, 55) | fornitori del modello | 2 agosto 2025; modelli precedenti entro il 2 agosto 2027 (art. 111, par. 3) | modelli open source: solo le lettere a) e b), e non se c'è rischio sistemico (art. 53, par. 2) |
+| AI Act, modelli per finalità generali (art. 53, 55) | fornitori del modello | 2 agosto 2025; modelli precedenti entro il 2 agosto 2027 (art. 111, par. 3) | modelli open source senza rischio sistemico: l'art. 53, par. 1, lettere a) e b), non li vincola; le lettere c) e d) sì (art. 53, par. 2) |
 | NIS2, misure e notifiche (art. 20, 21, 23) | soggetti essenziali e importanti, per lo più medi o più grandi (art. 2) | tramite la legge nazionale, che gli Stati membri applicano dal 18 ottobre 2024 (art. 41) | notifiche: 24 e 72 ore da quando si viene a conoscenza dell'incidente, relazione finale un mese dopo la notifica; prestatori di servizi fiduciari 24 ore (art. 23, par. 4) |
 | DORA (art. da 5 a 16, da 24 a 30) | entità finanziarie (art. 2) | 17 gennaio 2025 (art. 64) | quadro semplificato (art. 16); le microimprese fanno i test senza un programma (art. 25, par. 3); diritti di audit e strategie di uscita solo per funzioni essenziali o importanti (art. 30, par. 3) |
 | Cyber Resilience Act, segnalazioni (art. 14) | fabbricanti | 11 settembre 2026, compresi i prodotti precedenti (art. 69, par. 3, e art. 71) | 24 e 72 ore da quando se ne viene a conoscenza; relazione finale 14 giorni dopo una misura correttiva o di attenuazione, o un mese dopo la notifica dell'incidente |

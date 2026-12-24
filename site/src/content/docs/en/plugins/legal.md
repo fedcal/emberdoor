@@ -127,8 +127,8 @@ contratti pubblici (D.Lgs. 36/2023) and the Italian NIS2 transposition supervise
 
 A duty with a later start date is not applicable before that date, and nothing missing for it is a
 gap until then. `pack.v1` has no field for a start date, so each control says it in `requirement`.
-Software read these articles in the official texts on 2026-12-24; no lawyer reviewed them, and the
-controls keep their `unverifiedCitation` flag.
+Software read these articles in the official texts on 2026-12-24; no lawyer reviewed them, and no
+`unverifiedCitation` flag was removed.
 
 | Duty | Who | From when | Main exceptions and limits |
 |---|---|---|---|
@@ -136,7 +136,7 @@ controls keep their `unverifiedCitation` flag.
 | AI Act, AI literacy (Art. 4) | providers and deployers | 2 February 2025 (Art. 113) | open-source systems, unless high-risk or under Art. 5 or 50 (Art. 2(12)) |
 | AI Act, high-risk systems (Art. 6, 9 to 15, 18, 19) | mainly providers | **not yet**: 2 December 2027 for Annex III, 2 August 2028 for Annex I (Art. 113) | Annex I, Section B (Art. 2(2)); Art. 6(3); systems already on the market, unless their design changes significantly, and by 2 August 2030 those for public authorities (Art. 111(2)) |
 | AI Act, transparency (Art. 50) | providers for (1) and (2), deployers for (3) and (4) | 2 August 2026; marking on older systems 2 December 2026 (Art. 111(4)) | assistive editing, text under editorial responsibility, uses authorised by law against crime |
-| AI Act, general-purpose models (Art. 53, 55) | providers of the model | 2 August 2025; older models by 2 August 2027 (Art. 111(3)) | open-source models: points (a) and (b) only, and not with systemic risk (Art. 53(2)) |
+| AI Act, general-purpose models (Art. 53, 55) | providers of the model | 2 August 2025; older models by 2 August 2027 (Art. 111(3)) | open-source models without systemic risk: Art. 53(1), points (a) and (b), do not bind them; points (c) and (d) still do (Art. 53(2)) |
 | NIS2, measures and reports (Art. 20, 21, 23) | essential and important entities, mostly medium-sized or larger (Art. 2) | through national law, which Member States apply since 18 October 2024 (Art. 41) | reports: 24 h and 72 h from awareness, final report one month after the notification; trust service providers 24 h (Art. 23(4)) |
 | DORA (Art. 5 to 16, 24 to 30) | financial entities (Art. 2) | 17 January 2025 (Art. 64) | simplified framework (Art. 16); microenterprises test without a programme (Art. 25(3)); audit rights and exit strategies only for critical or important functions (Art. 30(3)) |
 | Cyber Resilience Act, reports (Art. 14) | manufacturers | 11 September 2026, older products included (Art. 69(3), 71) | 24 h and 72 h from awareness; final report 14 days after a corrective or mitigating measure, or one month after the incident notification |
