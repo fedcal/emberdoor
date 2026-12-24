@@ -13,6 +13,8 @@ src/parts/updates/
 
 A long screen may be cut into more `.jsx` files in the same folder.
 
+This is the part that looks for newer versions, shortened; the whole one is in the folder.
+
 ## 1. `part.mjs`
 
 ```js

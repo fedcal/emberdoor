@@ -1,0 +1,7 @@
+{
+  "feedBase": "https://fedcal.github.io/foundry/desktop/",
+  "downloadBase": "https://github.com/fedcal/foundry/releases/download/",
+  "hosts": ["fedcal.github.io", "github.com", "release-assets.githubusercontent.com"],
+  "page": "https://github.com/fedcal/foundry/releases?q=desktop-v",
+  "keys": []
+}

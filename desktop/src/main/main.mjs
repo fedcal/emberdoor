@@ -1,5 +1,5 @@
 import * as electron from 'electron';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
@@ -8,11 +8,15 @@ import { claudeLink } from '../computer/claude-link.mjs';
 import { noticesInside } from '../core/about.mjs';
 import { readContributors } from '../core/contributors.mjs';
 import { createDemoCycle } from '../core/demo-cycle.mjs';
+import { APP } from '../core/identity.mjs';
+import { createConnections } from '../computer/connections.mjs';
 import { createDelivery } from '../computer/delivery-file.mjs';
 import * as files from '../computer/files.mjs';
 import { guidesFor, readGuides, systemOf } from '../core/guides.mjs';
 import { createJsonStore } from '../computer/json-store.mjs';
 import { run } from '../computer/run.mjs';
+import { readUpdateConfig } from '../computer/update/assemble.mjs';
+import { dataDirectory } from '../computer/update/system.mjs';
 import { createWorkbench } from '../computer/workbench.mjs';
 import { commandsOf, newsOf } from '../core/part.mjs';
 import { translator } from '../locales/index.mjs';
@@ -21,7 +25,7 @@ import { createLog } from '../services/log.mjs';
 import { createProjects } from '../services/projects.mjs';
 import { createSettings } from '../services/settings.mjs';
 import { createWindowMemory } from '../services/window-memory.mjs';
-import { createAskPerson } from './confirm.mjs';
+import { createAskPerson, createMayLeave } from './confirm.mjs';
 import { isTrustedSender, lockContents, lockSession, resolverRules, windowPreferences } from './hardening.mjs';
 import { menuTemplate } from './menu.mjs';
 import { createPageHandler, START_PAGE } from './protocol.mjs';
@@ -37,17 +41,18 @@ const REFUSED = 3;
 const { checking, refused, alone, data } = startOf({ argv: process.argv, env: process.env, platform: process.platform, packaged: app.isPackaged });
 const developerTools = !app.isPackaged;
 
-/** Its own for a self-check, and gone after it. */
+/** The person's own, which follows the app's id and not its name. Another for a self-check, gone after it. */
 function chooseDataDirectory() {
-  const directory = checking ? mkdtempSync(path.join(os.tmpdir(), 'foundry-desktop-check-')) : data;
-  if (directory) app.setPath('userData', directory);
+  const directory = checking ? mkdtempSync(path.join(os.tmpdir(), 'foundry-desktop-check-')) : data ?? dataDirectory(app.getPath('appData'));
+  mkdirSync(directory, { recursive: true });
+  app.setPath('userData', directory);
   // The system empties its temporary folder later where a file is still in use.
   if (checking) process.on('exit', () => { try { rmSync(directory, { recursive: true, force: true }); } catch { /* as above */ } });
 }
 
 function createWindow(control) {
   const window = new BrowserWindow({
-    ...control.opening(), show: false, title: app.getName(),
+    ...control.opening(), show: false, title: app.getName(), icon: path.join(SOURCE, '..', 'build', 'icon.png'),
     webPreferences: windowPreferences(path.join(SOURCE, 'preload', 'preload.cjs'), { developerTools, commands: commandsOf(PARTS), news: newsOf(PARTS) }),
   });
   control.attach(window);
@@ -107,7 +112,7 @@ async function start() {
   const memory = createWindowMemory(store, { onProblem: (error) => console.error(`window: ${error.name}: ${error.code ?? 'no code'}`) });
   await memory.load();
   onQuit(memory.flush);
-  const appWindow = createWindowControl({ screen, memory, platform: process.platform, tell: () => tell('display') });
+  const appWindow = createWindowControl({ screen, memory, platform: process.platform, tell: () => tell('display'), mayLeave: createMayLeave({ dialog, translate }) });
   const applySettings = () => {
     nativeTheme.themeSource = settings.get().theme;
     Menu.setApplicationMenu(Menu.buildFromTemplate(menuTemplate(translate(), { platform: process.platform, developerTools, zoom: (request) => appWindow.change({ zoom: request }) })));
@@ -116,6 +121,7 @@ async function start() {
 
   const running = new Set();
   const person = os.userInfo().username;
+  const workbench = createWorkbench({ env: process.env, platform: process.platform, home: os.homedir(), files, run });
   const commands = await assemble({
     // For a part that needs more than the services below: the system, a place for data, and the ways to the window.
     electron, dataStore: store, source: SOURCE, checking, translate, window: () => window, onQuit, tell, appWindow,
@@ -129,9 +135,10 @@ async function start() {
     store: createProjects(store),
     delivery: createDelivery(),
     log,
-    workbench: createWorkbench({ env: process.env, platform: process.platform, home: os.homedir(), files, run }),
+    workbench,
+    connections: createConnections({ describe: workbench.describe, env: process.env }),
     openClaude,
-    guides: await loadOwn(readGuidesHere, 'data/guides.json', 'data/guides.fixture.json'),
+    guides: await loadOwn(readGuidesHere, 'data/guides.json'),
     contributors: await loadOwn((text) => readContributors(JSON.parse(text)), 'data/contributors.json', 'data/contributors.fixture.json'),
     notices: await loadOwn(noticesInside, '../THIRD-PARTY-NOTICES.md'),
     openPage: (page) => shell.openExternal(page),
@@ -174,8 +181,10 @@ if (refused !== null) {
   app.exit(0);
 } else {
   chooseDataDirectory();
+  // How Linux finds the entry and the icon of the app for its window: the package installs them under this name.
+  if (process.platform === 'linux') app.setDesktopName(`${APP.id}.desktop`);
   app.enableSandbox();
-  app.commandLine.appendSwitch('host-resolver-rules', resolverRules());
+  app.commandLine.appendSwitch('host-resolver-rules', resolverRules(readUpdateConfig(SOURCE).hosts));
   protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: true, secure: true } }]);
   app.on('web-contents-created', (_event, contents) => lockContents(contents));
   app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });

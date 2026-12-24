@@ -9,6 +9,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { rolldown } from 'rolldown';
 import { NAMES } from '../src/core/identity.mjs';
+import { WINDOW_ICON } from './icons.mjs';
 
 const APP = fileURLToPath(new URL('../', import.meta.url));
 export const WINDOW = path.join(APP, 'build', 'window');
@@ -37,6 +38,8 @@ export async function buildWindow() {
   writeFileSync(LIST, `${JSON.stringify(names)}\n`);
   const page = (file) => path.join(APP, 'src', 'web', file);
   cpSync(page('base.css'), path.join(WINDOW, 'base.css'));
+  // Beside the window's own folder: the main process reads it, and the page cannot ask for it.
+  cpSync(WINDOW_ICON, path.join(APP, 'build', 'icon.png'));
   writeFileSync(path.join(WINDOW, 'index.html'), readFileSync(page('index.html'), 'utf8').replace('%APP%', NAMES.app));
   return { bytes: output[0].code.length, names };
 }

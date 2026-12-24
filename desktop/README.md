@@ -8,8 +8,10 @@ project's configuration, and shows the promotions that wait for a person.
 **State: a walking skeleton. It is not distributed.** Home and Cycle show what the
 project's own delivery file says, and say that its releases are not read. Decisions work only in an example with invented data, marked as such. It was run on macOS arm64; Windows and Linux are built only by a workflow that has not run yet.
 
-It needs no account. The app itself sends nothing; Claude Code is a separate program, with its own rules. You use your own accounts, plans and Claude Code; the
-app never asks for a sign-in or a token.
+It needs no account and sends no data about you. A released copy asks this repository's site and releases
+for a newer version, and can be told not to; a development copy, or one from a store, asks nobody. Claude Code
+is a separate program, with its own rules. You use your own accounts, plans and Claude Code; the app never asks
+for a sign-in or a token.
 
 Created by [federicocalo.dev](https://federicocalo.dev). It is an independent project, not affiliated with or
 endorsed by Anthropic.
@@ -24,6 +26,11 @@ npm ci --ignore-scripts
 node node_modules/electron/install.js   # downloads Electron and checks it
 npm start
 ```
+
+These steps were tried from a fresh clone on macOS arm64 only. They have not been tried on Windows or
+on Linux. On a Linux that restricts user namespaces (Ubuntu 24.04), Electron's sandbox helper needs
+`sudo chown root:root node_modules/electron/dist/chrome-sandbox` and `sudo chmod 4755` on the same
+file; never start the app with `--no-sandbox`.
 
 ## Test and build
 
@@ -47,6 +54,11 @@ as it is, then drives the same `app.asar` with the Electron it was built from.
 The end-to-end tests never take the keyboard, the Dock or the front from who is using the computer, and one of
 them checks it. `test/quiet` holds how. Full screen and maximised are pretended there; what only a shown window can
 prove is listed at the top of `test/shown/window.test.mjs`.
+
+## Releases and updates
+
+`node scripts/rehearse-update.mjs` rehearses an update on this computer: exit 0, 1, or 2 when nothing was
+measured. How a release is made, withdrawn and signed: `.foundry/runbooks/desktop-release.md`.
 
 ## Where things are
 

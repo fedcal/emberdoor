@@ -19,9 +19,10 @@ function fit(window, areas) {
 
 /**
  * Keeps what the person does to the window. In full screen the system may call the window maximised or not, so
- * what it was before is kept. While it closes the system takes it out of full screen: nobody chose that.
+ * what it was before is kept. While it closes the system takes it out of full screen: nobody chose that. The page
+ * can ask not to be closed (src/web/window.mjs); then `mayLeave()` asks the person, and here it goes on or not.
  */
-function follow(window, { kept, keep, full, gone }) {
+function follow(window, { kept, keep, full, gone, mayLeave }) {
   let closing = false;
   const place = () => ({ bounds: window.getNormalBounds(), maximized: window.isFullScreen() ? kept().maximized : window.isMaximized() });
   for (const name of ['resize', 'move', 'maximize', 'unmaximize']) window.on(name, () => { if (!closing && !window.isFullScreen()) keep(place()); });
@@ -30,8 +31,12 @@ function follow(window, { kept, keep, full, gone }) {
   window.on('close', () => {
     keep({ ...place(), fullScreen: window.isFullScreen() });
     closing = true;
-    gone();
   });
+  window.webContents.on('will-prevent-unload', (event) => {
+    if (mayLeave(window)) event.preventDefault();
+    else closing = false;
+  });
+  window.on('closed', gone);
 }
 
 /** The keys of the zoom go no further than this: neither the page nor the menu sees them. */
@@ -50,7 +55,7 @@ function openingFor({ bounds: saved }, areas) {
   return { ...bounds, minWidth: minimum.width, minHeight: minimum.height };
 }
 
-export function createWindowControl({ screen, memory, platform, tell }) {
+export function createWindowControl({ screen, memory, platform, tell, mayLeave }) {
   let window = null;
   let fullScreen = false;
 
@@ -83,7 +88,7 @@ export function createWindowControl({ screen, memory, platform, tell }) {
     window = opened;
     fullScreen = false;
     follow(opened, {
-      kept: () => memory.get(),
+      kept: () => memory.get(), mayLeave,
       keep: memory.change,
       full: (on) => { fullScreen = on; memory.change({ fullScreen: on }); changed(); if (!on) fit(opened, areasOf(screen)); },
       gone: () => { if (window === opened) window = null; },
