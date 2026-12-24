@@ -29,7 +29,7 @@ FINDING  cut-text  [tablet 820]  nav.site-nav.site-nav--bar > ul > li:nth-of-typ
 ```
 
 `--root` names the build folder, and `--base /path/` the path it is published under, so that assets
-whose address starts with `/` load. Without `--root` the browser has no network, because the folder a
+whose address starts with `/` load. Without `--root` the browser starts with name resolution off, because the folder a
 file lies in may hold private files: what the page asked for outside is listed as not measured.
 
 | Exit | Meaning |

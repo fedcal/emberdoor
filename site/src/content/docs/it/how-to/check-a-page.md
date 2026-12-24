@@ -29,7 +29,7 @@ FINDING  cut-text  [tablet 820]  nav.site-nav.site-nav--bar > ul > li:nth-of-typ
 ```
 
 `--root` indica la cartella di build e `--base /percorso/` il percorso sotto cui viene pubblicata, così
-le risorse il cui indirizzo inizia con `/` vengono caricate. Senza `--root` il browser non ha rete,
+le risorse il cui indirizzo inizia con `/` vengono caricate. Senza `--root` il browser parte con la risoluzione dei nomi disattivata,
 perché la cartella in cui si trova un file può contenere file privati: ciò che la pagina chiedeva
 all'esterno è elencato come non misurato.
 

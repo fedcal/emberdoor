@@ -83,6 +83,12 @@ describe('judging the measurements', () => {
     assert.equal(verdict([]).code, 2);
     assert.equal(verdict(w(facts())).code, 0);
   });
+  test('a page only partly walked is not clean; frames that are never read stay a note', () => {
+    const w = (notMeasured) => [{ label: 'phone 390', result: judgeWidth(facts({ notMeasured })) }];
+    assert.equal(verdict(w({ 'page taller than the walk (the lower part was not looked at)': 1 })).code, 2);
+    assert.equal(verdict(w({ 'text elements beyond the first 4000': 12 })).code, 2);
+    assert.equal(verdict(w({ 'embedded frames (their content is not read)': 2 })).code, 0);
+  });
   test('the same defect on three widths is one finding that names them', () => {
     const result = judgeWidth(facts({ scrollWidth: 2000 }));
     const r = verdict([{ label: 'phone 390', result }, { label: 'tablet 820', result }]);
@@ -234,7 +240,7 @@ describe('a built file is served from one folder', () => {
   test('a URL is opened as it is; other schemes and missing files are refused', () => {
     assert.equal(target('https://example.org/a').url, 'https://example.org/a');
     for (const bad of ['file:///etc/passwd', 'chrome://settings', 'javascript:alert(1)', 'data:text/html,x', path.join(tmp, 'none.html')]) assert.throws(() => target(bad), undefined, bad);
-    assert.equal(target(path.join(root, 'index.html'), { root, base: '/docs' }).url, 'http://page.invalid/docs/index.html');
+    assert.equal(target(path.join(root, 'index.html'), { root, base: '/docs' }).url, 'https://page.invalid/docs/index.html');
     assert.throws(() => target(path.join(tmp, 'outside.txt'), { root }), /inside --root/);
   });
   test('arguments: widths, an exception needs a reason, a typo stops the run', () => {
@@ -337,8 +343,10 @@ const CLEAN = doc(`
 <div style="height:600px"></div>
 <table class="narrow"><tr><td>Short</td><td>A cell in a narrow column whose words wrap onto a great many lines, so that more lines are on the screen at once than a first handful, and every one of them has to be found clear at some point of the walk down the page and not only while it passes under the bar at the top of the window, which stays where it is while the rest of the page moves past it.</td></tr></table>
 <div style="height:900px"></div>
+<p id="secure">An id is made here</p>
 <p>The last words of the page</p>
 </main>
+<script>document.querySelector('#secure').textContent = 'Order ' + crypto.randomUUID().slice(0, 8); crypto.subtle.digest('SHA-256', new Uint8Array(1));</script>
 <script>
 new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) e.target.classList.add('in'); })).observe(document.querySelector('.reveal'));
 alert('a dialog must not stop the run');
@@ -375,7 +383,7 @@ describe('what cannot be measured is 2', { skip }, () => {
   test('a page that stays blank', async () => assert.equal((await look('<!doctype html><body><div id="root"></div></body>')).code, 2));
   test('a page whose text is all invisible', async () => assert.equal((await look(doc('', 'body{opacity:0}'))).code, 2));
   test('a page that does not load', async () => {
-    await assert.rejects(measure(browser.client, { url: 'http://page.invalid/none.html', root: tmp, base: '/' }, PHONE, { allow: [], out: tmp }), /HTTP 404/);
+    await assert.rejects(measure(browser.client, { url: 'https://page.invalid/none.html', root: tmp, base: '/' }, PHONE, { allow: [], out: tmp }), /HTTP 404/);
     await assert.rejects(measure(browser.client, { url: 'http://127.0.0.1:1/' }, PHONE, { allow: [], out: tmp }), /did not load/);
   });
   test('the page cannot read another file of the machine', async () => {

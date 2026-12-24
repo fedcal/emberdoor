@@ -8,7 +8,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { collect } from './collect.mjs';
 
-export const LOCAL_ORIGIN = 'http://page.invalid';
+// https, so that the page is a secure context, as it will be where it is published. Requests are answered
+// before any connection is made, so no certificate is involved.
+export const LOCAL_ORIGIN = 'https://page.invalid';
 const MAX_EVENTS = 50;
 const MAX_PICTURE_HEIGHT = 8000;
 const TYPES = {

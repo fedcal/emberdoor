@@ -83,7 +83,8 @@ claims to prove and of empty slots.
 
 - **A program cannot know whether a claim is true**, or whether the source says it. A person reads the source.
 - **Covered languages: English and Italian.** A page that declares another `lang` exits 2; only logos,
-  quotations and scores are looked for there.
+  quotations and scores are looked for there. A page with **no** `lang` is read with the English and
+  Italian rules and can exit 0 in any language: declare it, or pass `--lang`.
 - It reads words and markup. A number in a picture, a video, a chart or text built by scripts is not seen.
 - It flags counts from 100 up, or marked with `+` or "over": "5 clients" passes. A plan's limit
   ("up to 500 users") and a price, discount, tax, date, hour, telephone or version number are not proof.

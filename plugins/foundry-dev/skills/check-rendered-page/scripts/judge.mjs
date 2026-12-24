@@ -55,11 +55,18 @@ export function judgeWidth(facts, events = []) {
   ];
   const notes = events.filter((e) => e.kind === 'console').map((e) => `console error ${quoted(e.message, 160)}`);
   if (facts.hasViewportMeta === false && facts.mobile) notes.push('no viewport meta tag: a phone lays the page out 980 px wide and shrinks it');
-  for (const [what, count] of Object.entries(facts.notMeasured ?? {})) if (count) notes.push(`NOT MEASURED  ${count} ${clean(what)}`);
+  const unread = [];
+  // Frames and shadow roots are never read and the skill says so. A page only partly walked is different:
+  // the run cannot then be called clean.
+  for (const [what, count] of Object.entries(facts.notMeasured ?? {})) {
+    if (!count) continue;
+    if (/^(text elements beyond|page taller)/.test(what)) unread.push(`${count} ${clean(what, 90)}`);
+    else notes.push(`NOT MEASURED  ${count} ${clean(what)}`);
+  }
   const blocked = events.filter((e) => e.kind === 'blocked').map((e) => clean(e.url, 100));
   const unmeasured = blocked.length ? [`blocked, because a file opened without --root gets no network: ${unique(blocked).join(', ')}. Name the build folder with --root to load them`] : [];
   return {
-    unmeasured,
+    unmeasured: [...unmeasured, ...unread],
     findings: raw.filter((f) => !f.excuse),
     excused: raw.filter((f) => f.excuse),
     notes,

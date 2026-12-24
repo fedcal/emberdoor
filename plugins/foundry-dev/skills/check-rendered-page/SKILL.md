@@ -28,7 +28,7 @@ what a script **measured**, and what was **seen** in the pictures.
 ## Step 1 — Measure
 
 ```bash
-node "${CLAUDE_SKILL_DIR}/scripts/check-page.mjs" https://localhost:4200/pricing
+node "${CLAUDE_SKILL_DIR}/scripts/check-page.mjs" http://localhost:4200/pricing
 node "${CLAUDE_SKILL_DIR}/scripts/check-page.mjs" dist/index.html --root dist --out .foundry/scratch/page-check
 ```
 
@@ -42,7 +42,8 @@ node "${CLAUDE_SKILL_DIR}/scripts/check-page.mjs" dist/index.html --root dist --
 | `--timeout <seconds>` | limit for the whole run, 180 by default |
 
 Exit 0 clean, 1 findings, 2 could not measure. **2 is not a pass.** It covers: no browser, a browser
-that does not start, a page that does not load or answers with an error, and a page that stays blank.
+that does not start, a page that does not load or answers with an error, a page that stays blank, and
+a page too long or too large to be walked to the end.
 Foundry does not install a browser: say which one is needed and let the person decide.
 
 | Finding | What the script saw |
@@ -90,7 +91,8 @@ denied and dialogs dismissed. The user's own profile and cookies are never used.
 A built file is served to the page from one folder, without dot files and without a server.
 
 - **Without `--root`** that folder is the one the file lies in, which may hold anything, so the browser
-  has **no network at all**. Whatever the page asked for outside is listed as `NOT MEASURED` (exit 2).
+  is started with name resolution off. Tests show that it refuses a request by name and by address;
+  WebRTC is restricted by a switch that no test exercises. What was refused reads `NOT MEASURED` (exit 2).
 - **With `--root`** you say the folder is a build meant to be published: the page can read it and can
   reach the network. Never name a home, download or project folder.
 
