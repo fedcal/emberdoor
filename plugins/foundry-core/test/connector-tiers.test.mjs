@@ -2,6 +2,7 @@
  * The M17 `foundry doctor` connector-tier line (lib/connector-tiers.mjs): ok, fail, cnm and note,
  * each on fixture probe results, so no MCP server is started here.
  */
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -56,7 +57,7 @@ describe('connector-tier doctor line', () => {
     delete env.CLAUDE_PROJECT_DIR;
     const cli = path.join(CORE, 'bin', 'foundry.mjs');
     spawnSync('node', [cli, 'init'], { cwd: proj, env, encoding: 'utf8' });
-    const r = spawnSync('node', [cli, 'doctor'], { cwd: proj, env, encoding: 'utf8', timeout: 60000 });
+    const r = spawnSync('node', [cli, 'doctor'], { cwd: proj, env, encoding: 'utf8', timeout: 3000 });
     assert.match(r.stdout, /connector tiers: /, r.stdout);
     assert.doesNotMatch(r.stdout, /FAIL\s+connector tiers/);
   });

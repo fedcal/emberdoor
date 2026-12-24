@@ -19,6 +19,7 @@
  * Node standard library only, matching the hook itself: foundry-growth may be installed
  * without foundry-core, so neither the hook nor its tests may import from a sibling plugin.
  */
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

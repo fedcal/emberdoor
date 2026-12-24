@@ -4,6 +4,7 @@
  * plugins and type-checks those keys. The kernel names no vertical plugin, and a key nobody
  * declares is still reported.
  */
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

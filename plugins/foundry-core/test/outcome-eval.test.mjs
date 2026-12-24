@@ -2,6 +2,7 @@
 // untouched start state fails, the reference solution passes cleanly), known-bad canaries, the
 // throwaway git repository with its hook ledger, stream-json parsing, arm argv and the dry run.
 // Nothing here spawns `claude`; the only child processes are git and node.
+import './fixtures/own-home.mjs';
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

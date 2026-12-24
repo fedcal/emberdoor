@@ -7,6 +7,7 @@
 // Every test pins HOME and USERPROFILE to a throwaway directory: the registry, settings and rule
 // files doctor reads live there, and the developer's own machine must not decide the result.
 // Tests that break the plugin (missing server, edited hook) run a copy of it, never the tree.
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

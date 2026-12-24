@@ -6,6 +6,7 @@
  * one, when a state is reported wrong, and when the table in the documentation differs from what
  * the registry generates. The CLI is spawned as a process, as a user runs it.
  */
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

@@ -1,5 +1,6 @@
 // The deterministic judge and the statistics of the outcome eval (evals/outcome). Every check is
 // exercised on synthetic before/after trees; nothing here spawns `claude`.
+import './fixtures/own-home.mjs';
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 // Built from parts: plugins/ never names the comparison plugin.

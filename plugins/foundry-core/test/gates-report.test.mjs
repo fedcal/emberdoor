@@ -10,6 +10,7 @@
  * Control bytes are written as escapes (AUTHORING 1.7), and the secret-shaped string is built by
  * concatenation so this file is not itself a finding for the credential scan.
  */
+import './fixtures/own-home.mjs';
 import * as gatesReport from '../lib/gates-report.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';

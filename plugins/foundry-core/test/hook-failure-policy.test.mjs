@@ -15,6 +15,7 @@
  *  - `context`, `record`: never an opinion.
  * A crash is induced by `fixtures/crash-preload.mjs`.
  */
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -50,7 +51,7 @@ function spawnHook(script, stdin, cwd, nodeArgs = []) {
   const env = { ...process.env };
   delete env.CLAUDE_PROJECT_DIR;
   delete env.FOUNDRY_PROJECT_DIR;
-  return spawnSync(process.execPath, [...nodeArgs, script], { input: stdin, encoding: 'utf8', cwd, env, timeout: 30_000 });
+  return spawnSync(process.execPath, [...nodeArgs, script], { input: stdin, encoding: 'utf8', cwd, env, timeout: 3000 });
 }
 
 /** Does the output block the call, ask about it, or send the turn back? */

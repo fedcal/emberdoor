@@ -11,6 +11,7 @@
  *
  * The classifier is called in process with a temporary home; #229 runs the real guard-bash.
  */
+import './fixtures/own-home.mjs';
 import { test, describe, after, before } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -204,7 +205,7 @@ describe('#229: a command over the length cap is denied unread wherever the laye
     const env = { ...process.env, HOME: HOME_WITHOUT, USERPROFILE: HOME_WITHOUT, APPDATA: path.join(HOME_WITHOUT, 'AppData', 'Roaming') };
     delete env.XDG_CONFIG_HOME; delete env.CLAUDE_PROJECT_DIR; delete env.FOUNDRY_PROJECT_DIR;
     const payload = JSON.stringify({ cwd, hook_event_name: 'PreToolUse', tool_name: 'Bash', tool_input: { command } });
-    return spawnSync(process.execPath, [GUARD_BASH], { input: payload, cwd, env, encoding: 'utf8', timeout: 30_000 });
+    return spawnSync(process.execPath, [GUARD_BASH], { input: payload, cwd, env, encoding: 'utf8', timeout: 3000 });
   }
 
   test('in a project that never ran foundry init: denied, and nothing is created there', () => {

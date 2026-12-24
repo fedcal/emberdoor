@@ -77,6 +77,28 @@ corrected 2026-12-17).
 - An unknown program that names a layer file, such as `npx prettier --check
   .foundry/config.local.json`, is denied. To look at a layer, use `cat`, `jq`, `grep`, `git diff`
   or the Read tool.
+- The hooks of `foundry-growth` and `foundry-business` take `enforcement` from every configuration
+  layer, like the gates of `foundry-core`, which they ask when it is installed beside them. Without
+  it the team file decides, as before (#248).
+
+### Fixed
+
+- **The gate on Foundry's configuration files denied commands that only mention one.** These pass
+  now: a copy to a path a variable spells in part, such as `cp a "dist-$v"` next to `cat
+  .foundry/config.json` (#294); a here-document that stores such text in a data file beside `node
+  script.mjs`, `node --test` or `gh issue create` (#272); and a reading command after `cd "$(git
+  rev-parse --show-toplevel)"`, or beside `$((i + 1))` (#230). The denial says to use the Write tool
+  for a file whose text mentions a layer. A target filled from another command's output, a script
+  read from standard input, and an argument of `node` or `python3` that names a layer are still
+  denied.
+- **The same gate missed two spellings.** `v=.foun; v+=dry/config.json; cp e.json "$v"`, and a
+  writing substitution next to an arithmetic one in the same quotes, are denied.
+- `install.mjs --dry-run --profile` prints the same configuration keys and the same "Not applied"
+  list as a real run in a project without a configuration (#252).
+- The key registry test finds a plugin that reads the configuration under any variable name, and
+  fails on a file it cannot follow (#251).
+- The tests start from an empty home directory, so a personal Foundry file on the machine changes
+  no result, and a managed file is named (#250).
 
 ## [0.3.4] — 2026-12-18
 

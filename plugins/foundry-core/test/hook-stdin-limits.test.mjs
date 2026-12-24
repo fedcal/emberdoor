@@ -10,6 +10,7 @@
  * Each hook of each plugin is spawned as a real process, with a pipe that is never closed and
  * with a payload one byte over its cap.
  */
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

@@ -3,6 +3,7 @@
 // Every test builds a throwaway git repository with two plugins; none touches the real tree or the
 // real remote. Subprocess budget is 3 s (runners took 540-660 ms at a 500 ms budget). Paths in the
 // output are matched with both separators, because the Windows leg may print either.
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

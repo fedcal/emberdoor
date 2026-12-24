@@ -3,6 +3,7 @@
  * `foundry models audit` (ROADMAP M68). Every audit test runs the real CLI as a subprocess against
  * a temporary agents directory and registry, never against this working copy's own agents.
  */
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

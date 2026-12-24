@@ -8,6 +8,7 @@
  * `enforcement: off`, under its own flag, under an override (expired or not), under `warn`, and
  * on the skill event, where an ask cannot be shown.
  */
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

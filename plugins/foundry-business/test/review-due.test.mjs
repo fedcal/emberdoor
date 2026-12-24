@@ -6,6 +6,7 @@
  * day late - is pinned here without waiting. The exit-2 "could not measure" cases are asserted
  * separately from exit 1: a project whose scanned paths moved must never read as green.
  */
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

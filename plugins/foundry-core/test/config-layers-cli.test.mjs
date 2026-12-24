@@ -6,6 +6,7 @@
  *   layer; a key the team does not lock is free, `enforcement: "off"` included; a local file git
  *   tracks is ignored and `foundry doctor` fails naming it.
  */
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -19,7 +20,7 @@ const CLI = path.join(HERE, '..', 'bin', 'foundry.mjs');
 const GUARD_BASH = path.join(HERE, '..', 'hooks', 'guard-bash.mjs');
 const SESSION_START = path.join(HERE, '..', 'hooks', 'session-start.mjs');
 const TMP = fs.realpathSync.native(os.tmpdir());
-const BUDGET_MS = 60_000;
+const BUDGET_MS = 3000;
 
 // In-process calls must not see the layers of the machine that runs the test.
 const EMPTY_HOME = fs.mkdtempSync(path.join(TMP, 'foundry-layers-empty-'));

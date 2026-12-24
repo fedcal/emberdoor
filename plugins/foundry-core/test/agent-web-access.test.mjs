@@ -1,6 +1,7 @@
 // Every Foundry agent can search the web and open a source it wants to cite (maintainer decision,
 // 2026-12-17). An explicit `tools:` list silently drops whatever it does not name, so the rule is
 // checked on the field, and then on every shipped agent.
+import './fixtures/own-home.mjs';
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

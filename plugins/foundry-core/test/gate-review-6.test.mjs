@@ -17,6 +17,7 @@
  * Every run uses a temporary HOME; the real one is never read or written. CLI and installer are
  * real processes (AUTHORING §1.7).
  */
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

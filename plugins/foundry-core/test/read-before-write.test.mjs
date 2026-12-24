@@ -7,6 +7,7 @@
  * (AUTHORING.md §1.7). The ledger key function is also unit-tested directly, because the
  * Windows path cases can only be exercised through `path.win32` on a POSIX runner.
  */
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { hookResult } from './hook-wire.mjs';

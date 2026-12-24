@@ -4,6 +4,7 @@
  * FOUNDRY_PROFILES_DIR is a caller's choice inherited by every hook of the session, so a hook
  * that honoured it let a caller-chosen scales.json relax the two-person rule the gate enforces.
  */
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

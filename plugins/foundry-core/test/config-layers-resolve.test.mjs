@@ -3,6 +3,7 @@
  * decisions of 2026-12-08): defaults < global < team < local, a team lock bounds a personal value,
  * the managed layer is above everything. No file is read here.
  */
+import './fixtures/own-home.mjs';
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { resolveLayers, parseLocks, LAYER_ORIGINS } from '../lib/config-layers.mjs';

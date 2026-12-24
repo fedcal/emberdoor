@@ -5,6 +5,7 @@
 // named; a Windows CRLF checkout of an unchanged tree still matches; and the validator, run on a
 // copy of this repository, fails naming the edited hook script. No test edits the real tree —
 // other suites spawn the real hook scripts in parallel.
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

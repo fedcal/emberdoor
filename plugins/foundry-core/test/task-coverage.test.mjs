@@ -3,6 +3,7 @@
 // when an entry points at an asset or test that does not exist (or breaks a rule), 2 when there is
 // nothing it can measure. Every test builds a throwaway tree, except the two that read the real
 // foundry-business catalogue — and those never write to it.
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

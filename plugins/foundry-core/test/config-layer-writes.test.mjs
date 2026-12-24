@@ -21,6 +21,7 @@
  * Every hook runs as a real process. HOME, USERPROFILE, APPDATA and XDG_CONFIG_HOME of the hook
  * point into a throwaway directory, so no test can touch the real personal file.
  */
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -366,7 +367,7 @@ describe('config layers: the gate is released before any layer is read', () => {
     return r.status === 0 ? r.stdout.split('\n').filter(Boolean)[0] ?? null : null;
   };
 
-  test('no module but lib/config-layers.mjs may read a layer, and its reader lands in a later commit than the gate', (t) => {
+  test('no module but lib/config-layers.mjs may read a layer, and its reader never lands before the gate', (t) => {
     const lib = 'plugins/foundry-core/lib/config-layers.mjs';
     const src = fs.readFileSync(path.join(REPO, lib), 'utf8');
     const readerBuilt = /export function resolveLayers\b/.test(src);
@@ -379,7 +380,8 @@ describe('config layers: the gate is released before any layer is read', () => {
     const gate = firstCommitWith('personalLayerHit', lib);
     const reader = firstCommitWith('export function resolveLayers', lib);
     if (!gate || !reader) { t.skip('could-not-measure: the commits that introduced the gate and the reader are not in this history'); return; }
-    assert.notEqual(gate, reader, 'the gate and the layer reader were introduced by the same commit');
+    // A squash merge leaves one commit for both: no version of the branch has the reader without the gate.
+    if (gate === reader) { t.diagnostic(`one commit (${gate.slice(0, 7)}) introduced both the gate and the reader`); return; }
     assert.equal(git(['merge-base', '--is-ancestor', gate, reader]).status, 0, `the gate (${gate.slice(0, 7)}) must be an ancestor of the layer reader (${reader.slice(0, 7)})`);
   });
 });

@@ -1,5 +1,6 @@
 // ROADMAP M92 (D28, D33): Foundry is self-contained. The name of the other plugin appears only in
 // comparison pages, the comparison arm of the outcome eval and one attribution line in NOTICE.
+import './fixtures/own-home.mjs';
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

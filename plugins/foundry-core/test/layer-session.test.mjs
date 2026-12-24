@@ -10,6 +10,7 @@
  *
  * HOME and every variable that locates a layer point into a throwaway directory.
  */
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -75,7 +76,7 @@ function fixture({ team = { enforcement: 'gate' }, local, global, repo = false, 
     gate.reason = r.stderr + r.stdout;
     return r.status === 2 ? 'deny' : r.stdout.trim() ? JSON.parse(r.stdout).hookSpecificOutput.permissionDecision : 'silent';
   };
-  const cli = (...args) => { const r = spawnSync(process.execPath, [CLI, ...args], { cwd: root, env, encoding: 'utf8', timeout: 60_000 }); return { code: r.status, out: r.stdout, err: r.stderr }; };
+  const cli = (...args) => { const r = spawnSync(process.execPath, [CLI, ...args], { cwd: root, env, encoding: 'utf8', timeout: 3000 }); return { code: r.status, out: r.stdout, err: r.stderr }; };
   const records = () => { const dir = sessionRecordsDir({ home }); return fs.existsSync(dir) ? fs.readdirSync(dir) : []; };
   return { root, home, env, localFile, globalFile, setLocal, setGlobal, run, start, gate, cli, records };
 }

@@ -2,6 +2,7 @@
  * M69 — measured token accounting. Fixtures are synthetic and carry planted prompt text so the
  * redaction tests can prove it never reaches events.jsonl.
  */
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

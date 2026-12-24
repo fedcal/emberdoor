@@ -7,6 +7,7 @@
  * them gets switched off. The commands are only read by the hook, never executed: the
  * repository, its commits and its stashes are built here with plumbing commands.
  */
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

@@ -13,6 +13,7 @@
  *
  * Every CLI run is a real process (AUTHORING §1.7).
  */
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -99,7 +100,7 @@ function underScript(root, shellCommand, extra = {}) {
   const argv = process.platform === 'darwin' || process.platform.endsWith('bsd')
     ? ['-q', '/dev/null', 'sh', '-c', shellCommand]
     : ['-q', '-e', '-c', `sh -c ${sh(shellCommand)}`, '/dev/null'];
-  return spawnSync(SCRIPT, argv, { cwd: root, encoding: 'utf8', env: env(root, extra), stdio: ['ignore', 'pipe', 'pipe'], timeout: 30_000 });
+  return spawnSync(SCRIPT, argv, { cwd: root, encoding: 'utf8', env: env(root, extra), stdio: ['ignore', 'pipe', 'pipe'], timeout: 3000 });
 }
 
 /** The same shell command without a terminal, as the Bash tool would run it. */

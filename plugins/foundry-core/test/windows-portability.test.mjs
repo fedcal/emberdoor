@@ -1,5 +1,6 @@
 // Windows portability, simulated so the regressions fail on any OS (ROADMAP M04).
 // Real Windows behaviour is only confirmed by the Windows CI legs.
+import './fixtures/own-home.mjs';
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 

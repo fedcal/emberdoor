@@ -2,6 +2,7 @@
  * The M17 connector table and its matcher (lib/outward-tools.mjs, data/outward-tools.json), and
  * the vendored copies foundry-business ships so its ledger classifies exactly as the gate does.
  */
+import './fixtures/own-home.mjs';
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

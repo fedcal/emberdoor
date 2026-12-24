@@ -1,6 +1,7 @@
 // Tests for site/scripts/gen-roadmap.mjs and gen-decisions.mjs: the parsers and renderers they share, run on a
 // small synthetic roadmap. Pure functions of text, so nothing here touches the real ROADMAP.md, a shell or a
 // POSIX-only path.
+import './fixtures/own-home.mjs';
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';

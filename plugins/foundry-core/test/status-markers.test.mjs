@@ -2,6 +2,7 @@
 // incubating; an incubating plugin's marketplace description starts with "[incubating]" and its
 // manifest keeps defaultEnabled false. Fixture trees for each rule, plus one copy of the real
 // repository proving validate-assets itself exits 1.
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

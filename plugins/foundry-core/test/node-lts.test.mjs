@@ -1,5 +1,6 @@
 // Node support data and the documented-floor gate (ROADMAP M04).
 // Every gate test builds a throwaway tree; the data-file tests read the real scripts/data/node-lts.json.
+import './fixtures/own-home.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

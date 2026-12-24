@@ -21,6 +21,7 @@
  * helper: every check re-derives the expectation from the Claude Code
  * protocol, not from Foundry's implementation of it.
  */
+import './fixtures/own-home.mjs';
 import { test, describe, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { hookResult } from './hook-wire.mjs';

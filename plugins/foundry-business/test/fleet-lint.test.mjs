@@ -7,6 +7,7 @@
  * One test per numbered check in the script header, run as a real subprocess against fixtures
  * written to a temporary directory.
  */
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

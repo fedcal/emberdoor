@@ -11,6 +11,7 @@
  *
  * Every hook is spawned as a real process: the wire format is the contract (AUTHORING §1.7).
  */
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

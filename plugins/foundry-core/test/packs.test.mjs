@@ -1,6 +1,7 @@
 // The kernel pack loader (ROADMAP M12, §4.7). pack.v1 keeps loading unchanged; pack.v2 adds kind,
 // layering, editions, normative force, owners, crosswalks, runnable checks, evidence scope, data,
 // dated changes and a rate-table pointer. The fixture packs are fictitious by construction.
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

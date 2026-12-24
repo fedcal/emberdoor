@@ -6,6 +6,7 @@
  * Every test here talks NDJSON over stdin/stdout to a spawned `node mcp/server.mjs`
  * exactly the way Claude Code does — no importing server internals, no mocking fs.
  */
+import './fixtures/own-home.mjs';
 import { test, describe, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

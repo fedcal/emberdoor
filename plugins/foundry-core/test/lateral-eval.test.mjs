@@ -1,5 +1,6 @@
 // The "Scan wide, strike narrow" eval harness (evals/lateral-strike, M13). Nothing here spawns
 // `claude`: the runner is injected. The dataset is frozen, so its hash is pinned.
+import './fixtures/own-home.mjs';
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

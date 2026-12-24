@@ -7,6 +7,7 @@
  *
  * Also here: the key registry covers every setting the reader validates, and nothing else.
  */
+import './fixtures/own-home.mjs';
 import { test, describe, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

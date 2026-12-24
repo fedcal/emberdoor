@@ -6,6 +6,7 @@
  * exit status, the (empty) output channels and the bytes of `.foundry/audit/actions.jsonl`.
  * Node standard library only: foundry-business may be installed without foundry-core.
  */
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
