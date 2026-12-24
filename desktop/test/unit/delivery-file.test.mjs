@@ -84,6 +84,7 @@ test('the pages of a platform exist only for a repository the app knows how to f
 
 test('the file is read only when it is a plain file inside the project', { skip: process.platform === 'win32' }, async () => {
   const { read } = createDelivery();
+  assert.equal((await read(path.join(os.tmpdir(), 'nowhere-at-all'))).state, 'gone', 'the folder itself is not there');
   const make = async (name) => { const project = path.join(root, name); await mkdir(path.join(project, '.foundry'), { recursive: true }); return [project, path.join(project, '.foundry', 'delivery.json')]; };
   const [plainOne, file] = await make('plain');
   assert.equal((await read(plainOne)).state, 'absent');

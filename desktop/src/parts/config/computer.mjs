@@ -15,8 +15,10 @@ async function load({ project, store, delivery }, request) {
 }
 
 /** Each of them is about the project that the page shows, which the request names. */
-export const commands = ({ project, store, delivery, writer, askToWrite, openListed }) => ({
+export const commands = ({ project, store, delivery, writer, askToWrite, workbench, openListed }) => ({
   ...formCommands({ project, delivery, writer, askToWrite }),
+  /** Apart from writing: a plugin without this check, or one that says something is missing, holds nothing up. */
+  'config.check': async (request) => workbench.checkDelivery(project.seen(request)),
   'config.load': (request) => load({ project, store, delivery }, request),
   'config.save': async (request) => store.save(project.seen(request), request.config),
   'limits.read': async () => PLATFORM_LIMITS.map(({ id, platform, read }) => ({ id, platform, read })),

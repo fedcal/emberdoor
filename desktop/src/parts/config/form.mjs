@@ -4,12 +4,13 @@
  * `config-errors` and `config-review`.
  */
 import { replaceAt, valueAt } from '../../core/at.mjs';
+import { checkSummary, notChecked } from '../../core/delivery-check.mjs';
 import { listOf } from '../../core/delivery-fields.mjs';
 import { addItem, closedForm, moveItem, removeItem } from '../../core/delivery-form.mjs';
 import { isWorking } from '../../core/session.mjs';
 
-/** Besides what was read: whether something was typed, the difference, and whether the file is another one by now. */
-const fresh = (read) => ({ ...read, unsaved: false, review: null, changed: false });
+/** Besides what was read: whether something was typed, the difference, whether the file is another one by now, and what the command line says of it. */
+const fresh = (read) => ({ ...read, unsaved: false, review: null, changed: false, check: null });
 const put = ({ get, change }, next) => change({ form: { ...get().form, ...next } });
 /** Every request says which project it is about: the one on the page. */
 const here = (kit) => ({ project: kit.get().project?.path });
@@ -26,7 +27,8 @@ function editing(kit) {
   function edit(next, more = {}) {
     if (!get().form?.draft) return false;
     if (isWorking(get(), 'config.write')) { say('error.busy'); return false; }
-    put(kit, { draft: next(get().form.draft), review: null, unsaved: true, ...more });
+    // A check is about the file, and what is on the page is not the file any more.
+    put(kit, { draft: next(get().form.draft), review: null, check: null, unsaved: true, ...more });
     change({ unsaved: true, leaving: false });
     return true;
   }
@@ -55,6 +57,13 @@ function show(kit, { outcome, errors, review }) {
   if (outcome === 'shown') { put(kit, { errors: [], review }); moveTo('config-review'); }
 }
 
+/** After writing, without a notice of its own: that the file was written is what the person waits for. */
+async function checkWritten(kit) {
+  const { form } = kit.get();
+  const reply = await kit.request('config.check', here(kit));
+  if (kit.get().form === form) put(kit, { check: reply.ok ? reply.data : notChecked('failed') });
+}
+
 export function formActions(kit) {
   const { get, change, moveTo, say, act } = kit;
   return {
@@ -70,11 +79,19 @@ export function formActions(kit) {
     async writeForm() {
       const id = get().form?.review?.id;
       if (id === undefined) return;
+      let written = false;
       await act('config.write', { ...here(kit), id }, (answer) => {
         if (answer.outcome === 'changed') { show(kit, answer); return; }
-        if (answer.outcome === 'written') { change({ form: fresh(answer.form), delivery: answer.delivery, unsaved: false }); moveTo('title'); }
+        written = answer.outcome === 'written';
+        if (written) { change({ form: fresh(answer.form), delivery: answer.delivery, unsaved: false }); moveTo('title'); }
         say(`form.${answer.outcome}`);
       });
+      if (written) await checkWritten(kit);
+    },
+    /** Asks the command line about the file on the disk, which is not what is typed here. */
+    async checkForm() {
+      const { form } = get();
+      if (form) await act('config.check', here(kit), (check) => { if (get().form === form) { put(kit, { check }); say(...checkSummary(check)); } });
     },
   };
 }

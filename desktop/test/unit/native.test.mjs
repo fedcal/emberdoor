@@ -214,14 +214,14 @@ test('the names a team gives to its environments, stages and tests are shown as 
 test('every state that a page can be in has its words, in both languages', async () => {
   const drawn = [];
   const states = [
-    ...['absent', 'unreadable', 'newer'].map((state) => ({ 'delivery.read': { ...readDelivery(null), state } })),
+    ...['absent', 'gone', 'unreadable', 'newer'].map((state) => ({ 'delivery.read': { ...readDelivery(null), state } })),
     { 'delivery.read': { ...ANSWERS['delivery.read'], pages: [], environments: ['development', 'other', 'their-own'].map((role) => ({ id: role, name: role, role, approval: 'ticket', url: 'https://xn--gthub-n2e.com/', opens: true, unusual: true })) } },
     { 'delivery.read': { ...ANSWERS['delivery.read'], environments: [] } },
     ...['absent', 'newer', 'failed'].map((state) => ({ 'config.open': state === 'absent' ? openForm(null) : closedForm(state) })),
     ...['syntax', 'twice', 'shape', 'schema', 'text', 'size', 'link'].map((code) => ({ 'config.open': closedForm('unreadable', { code, line: 3, field: 'forge' }) })),
     ...[{ comments: 2, strict: false }, { strict: false }, { kept: ['images', 'notes'] }].map((more) => ({ 'config.open': { ...opened, ...more } })),
     ...['passed', 'failed', 'not-measured', 'unreadable'].map((verdict) => ({ 'project.inspect': { claude: found, foundry: found, node: found }, 'project.doctor': { verdict, checks: ['ok', 'fail', 'cnm', 'note'].map((status) => ({ status, label: status, detail: '' })), unparsed: [], examined: { folder: '/work/above', here: false } } })),
-    { 'project.doctor': { verdict: 'passed', checks: [], unparsed: [], examined: null } },
+    { 'project.doctor': { verdict: 'passed', checks: [], unparsed: [], examined: null, at: '2026-12-24T10:00:00.000Z' } },
     ...['disabled', 'other-marketplace'].map((reason) => ({ 'project.doctor': { verdict: 'not-run', reason, checks: [], unparsed: [], examined: null } })),
     { 'project.doctor': { verdict: 'not-run', reason: 'too-old', checks: [], unparsed: [] }, 'project.inspect': { claude: { state: 'absent' }, foundry: { state: 'unknown' }, node: { state: 'old', version: '18.0.0' } } },
     { 'project.inspect': { claude: { state: 'unknown' }, foundry: { state: 'absent' }, node: { state: 'unknown' } } },

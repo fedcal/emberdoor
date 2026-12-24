@@ -39,7 +39,7 @@ test('every key the app uses exists', () => {
   const paths = (value, prefix) => (Array.isArray(value) ? [] : typeof value === 'object' ? Object.entries(value).flatMap(([k, v]) => paths(v, `${prefix}.${k}`)) : [prefix]);
   const fields = paths(emptyConfig(), 'config').map((key) => key.replace(/\.credential\.(?:store|name)$/, '.credential'));
   const places = STORES.flatMap((store) => [`config.store.${store}`, `config.store.${store}.hint`]);
-  const reasons = [...read('computer/workbench.mjs').matchAll(/notRun\('([a-z-]+)'\)|\? '([a-z-]+)' : '([a-z-]+)'\)|: '([a-z-]+)'[,}\s]/g)].flatMap((m) => m.slice(1).filter((r) => r && r !== 'not-run')).map((r) => `doctor.not-run.${r}`);
+  const reasons = [...read('computer/workbench.mjs').matchAll(/(?:return|\?\?) '([a-z-]+)'|\? '([a-z-]+)' : '([a-z-]+)';|: '([a-z-]+)'[,}\s]/g)].flatMap((m) => m.slice(1).filter((r) => r && r !== 'not-run')).map((r) => `doctor.not-run.${r}`);
   const codes = [...['variable', 'item', 'entry', ...Object.values(KINDS).flatMap(({ code }) => code ?? [])].map((code) => `invalid.${code}`), ...[...read('core/config.mjs').matchAll(/(?:code: |fail\([^,]+, )'([a-z-]+)'/g)].map((m) => `invalid.${m[1]}`)];
   const refusals = [...read('core/approvals.mjs').matchAll(/reason: '([a-z-]+)'|return '([a-z-]+)'|\? '([a-z-]+)' : null/g)].map((m) => `approvals.refused.${m[1] ?? m[2] ?? m[3]}`);
   const where = ['terminal', 'powershell', 'claude', 'browser'].map((place) => `connect.where.${place}`);

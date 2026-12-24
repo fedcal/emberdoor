@@ -239,3 +239,45 @@ test('every field, group, choice and mistake has its words in both languages', a
   }));
   for (const language of ['en', 'it']) assert.deepEqual([...fields, ...mistakes, ...problems].filter((key) => !TEXTS[language][key]), [], language);
 });
+
+test('only the last difference counts: a newer one, a refused one or reading again takes the place of the one in the question', async () => {
+  const last = async (s) => { s.session.setFormField('tenant', 'cards'); await s.session.reviewForm(); return s.form().review.id; };
+  const with_ = (s, tenant) => ({ ...s.form().draft, tenant });
+  for (const meanwhile of [(s) => s.ask('config.open', { project: s.folder }), (s) => s.ask('config.review', { project: s.folder, draft: with_(s, 'other') })]) {
+    const s = await open(HAND, { answers: [async () => { await meanwhile(s); return true; }] });
+    const id = await last(s);
+    assert.equal((await s.ask('config.write', { project: s.folder, id })).error, 'not-reviewed');
+    assert.deepEqual([s.asked.length, await s.text()], [1, HAND]);
+  }
+  const s = await open(HAND, { answers: [true] });
+  const id = await last(s);
+  assert.equal((await s.ask('config.review', { project: s.folder, draft: with_(s, 'Not A Slug') })).data.outcome, 'wrong');
+  assert.equal((await s.ask('config.write', { project: s.folder, id })).error, 'not-reviewed');
+  assert.deepEqual([s.asked.length, await s.text()], [0, HAND]);
+});
+
+test('a difference is used once, also when the disk said no', async () => {
+  const real = createDeliveryWriter();
+  let full = true;
+  const writer = { ...real, write: async (...given) => { if (full) throw Object.assign(new Error('full'), { code: 'ENOSPC' }); return real.write(...given); } };
+  const s = await open(HAND, { answers: [true, true], writer });
+  s.session.setFormField('tenant', 'cards');
+  await s.session.reviewForm();
+  const request = { project: s.folder, id: s.form().review.id };
+  assert.equal((await s.ask('config.write', request)).error, 'not-written');
+  full = false;
+  assert.equal((await s.ask('config.write', request)).error, 'not-reviewed');
+  assert.deepEqual([s.asked.length, await s.text()], [1, HAND]);
+});
+
+test('what is typed while the computer answers is neither lost nor taken for what was answered', async () => {
+  const s = await open(HAND, { answers: [async () => { await new Promise(setImmediate); s.session.setFormField('tenant', 'late'); assert.equal(s.said(), 'error.busy'); return true; }] });
+  s.session.setFormField('tenant', 'cards');
+  const asked = s.session.reviewForm();
+  s.session.setFormField('tenant', 'other');
+  await asked;
+  assert.deepEqual([s.form().review, s.form().draft.tenant], [null, 'other'], 'the difference was that of another draft');
+  await s.session.reviewForm();
+  await s.session.writeForm();
+  assert.deepEqual([s.said(), s.form().draft.tenant, await s.text()], ['form.written', 'other', HAND.replace('"payments"', '"other"')]);
+});
