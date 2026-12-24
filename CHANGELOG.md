@@ -7,8 +7,22 @@ lockstep: one release number, one tag `vX.Y.Z`.
 
 ## [Unreleased]
 
+### Added
+
+- **Roadmap revision 2o** (2026-12-24): milestones M152 to M174 for a delivery cycle run on the user's own
+  platforms, guides to connect them, a desktop application and a direction for type and look (§5.21 to
+  §5.23 of `ROADMAP.md`). Its inputs are ADR-0009, still `proposed`, the research in
+  `docs/research/delivery-system.md` and the requirements in `docs/requirements/delivery-cycle*.md`. No
+  plugin behaviour changes with it.
+
 ### Changed
 
+- **Documentation brought in step with the code**: the site in English and Italian, the READMEs, the root
+  files and the runbooks. The counts gate of `validate-assets` now also checks the table rows of each
+  plugin and the number of commands.
+- **Contributing and releasing under the new GitHub protections**: `CONTRIBUTING.md`, the release runbook
+  and the site say that `main` takes pull requests, that release tags cannot be moved or deleted and that
+  workflows from outside contributors wait for approval.
 - **The model registry resolves `opus` and `best` to Claude Opus 5.6 and `sonnet` to Claude Sonnet 5.6**
   (Claude Code 2.1.354 and later), with the providers and plans that still get an older model. Opus 5.5
   and Sonnet 5.5 are now `legacy`. Mythos 5 and 5.1 are listed, and the replacements for Opus 4.5 and
