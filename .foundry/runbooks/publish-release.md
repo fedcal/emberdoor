@@ -23,8 +23,8 @@ tagging it, and letting Pages, the per-plugin tags, the GitHub release and the s
 
 ## When not to use
 
-- Documentation-only edits that need no version: they deploy through `.github/workflows/docs.yml` on
-  push to `main`, with no tag.
+- Documentation-only edits that need no version: they deploy through `.github/workflows/docs.yml` when
+  their pull request is merged into `main`, with no tag.
 - The repository or its Pages site does not exist: that is `first-publication`.
 - Only the GitHub issues need to follow `ROADMAP.md`: that is `sync-roadmap-to-github`.
 - Local experiments: nothing here is reversible from the public side once someone has fetched it.
