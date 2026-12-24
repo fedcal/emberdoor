@@ -327,6 +327,17 @@
         "enterprise-platforms",
         "customisations"
       ]
+    },
+    {
+      "name": "foundry-standards",
+      "source": "./plugins/foundry-standards",
+      "description": "[incubating] A dated list of standards and EU acts, and a search for files that still cite a withdrawn edition.",
+      "category": "governance",
+      "tags": [
+        "standards",
+        "editions",
+        "register"
+      ]
     }
   ]
 }
