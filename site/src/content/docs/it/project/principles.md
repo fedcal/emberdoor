@@ -3,7 +3,7 @@ title: Principi
 description: "I principi che Foundry applica a sé stesso, ciascuno con il controllo, gate o job di CI che lo fa rispettare oggi, o l'indicazione che nessun meccanismo lo fa."
 sidebar:
   order: 4
-last_reviewed: "2026-12-24"
+last_reviewed: "2026-12-08"
 ---
 
 Foundry applica a sé stesso la propria regola: un principio conta come rispettato solo quando qualcosa che non è la memoria del maintainer lo fa rispettare. Questa pagina elenca ogni principio con quel qualcosa, indicato per nome. Dove nulla lo fa rispettare, la tabella lo dice.

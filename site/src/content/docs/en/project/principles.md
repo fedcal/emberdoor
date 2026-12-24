@@ -3,7 +3,7 @@ title: Principles
 description: The principles Foundry holds itself to, each with the check, gate or CI job that enforces it today, or a plain statement that no mechanism enforces it.
 sidebar:
   order: 4
-last_reviewed: "2026-12-24"
+last_reviewed: "2026-12-08"
 ---
 
 Foundry applies its own rule to itself: a principle counts as held only when something other than the maintainer's memory enforces it. This page lists each principle with that something, named. Where nothing enforces it, the table says so.

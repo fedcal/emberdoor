@@ -3,7 +3,7 @@ title: Mission and vision
 description: Why Foundry exists, how its departments work together, the aim it holds, what would show it works, and what it is not. No result has been measured yet.
 sidebar:
   order: 2
-last_reviewed: "2026-12-24"
+last_reviewed: "2026-12-08"
 ---
 
 ## Mission

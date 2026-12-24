@@ -3,7 +3,7 @@ title: Project history
 description: How Foundry started from an audit of an agent fleet, then a dated timeline of every release from 0.1.0 to 0.3.4 and the two turning points of December 2026.
 sidebar:
   order: 3
-last_reviewed: "2026-12-24"
+last_reviewed: "2026-12-08"
 ---
 
 ## Where it started
