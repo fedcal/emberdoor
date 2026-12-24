@@ -14,6 +14,16 @@
       "key": "security.alertQueue.maxOpenAgeHours",
       "type": "number",
       "ask": "How many hours may an alert stay open?"
+    },
+    "maxFalsePositives": {
+      "key": "security.alertQueue.maxFalsePositives",
+      "type": "number",
+      "ask": "How many false positives may one rule give with no change recorded?"
+    },
+    "escalationMaxHours": {
+      "key": "security.alertQueue.escalationMaxHours",
+      "type": "number",
+      "ask": "Within how many hours must an escalation have an incident record or be closed?"
     }
   },
   "fields": {
@@ -140,8 +150,10 @@
           "filled": false
         }
       },
-      "max": 2,
-      "why": "The same rule was wrong three times or more and no change to it is recorded."
+      "max": {
+        "setting": "maxFalsePositives"
+      },
+      "why": "The same rule was wrong more often than you allow and no change to it is recorded."
     },
     {
       "id": "escalation-incomplete",
@@ -162,7 +174,9 @@
       "id": "escalation-unanswered",
       "kind": "age",
       "field": "escalatedAt",
-      "max": 24,
+      "max": {
+        "setting": "escalationMaxHours"
+      },
       "unit": "hours",
       "when": {
         "disposition": "escalated",
@@ -173,7 +187,7 @@
           "filled": false
         }
       },
-      "why": "Escalated more than 24 hours ago, with no incident record and not closed."
+      "why": "Escalated longer ago than your limit, with no incident record and not closed."
     }
   ],
   "example": [

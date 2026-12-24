@@ -27,8 +27,8 @@ Esegui `/foundry-security:triage-alerts` con gli allarmi che hai salvato o incol
 `true-positive`, `benign-true-positive`, `false-positive`, `duplicate` o `escalated`, con una riga che dice cosa è
 stato guardato.
 
-Prima scegli per quante ore un allarme può restare aperto e scrivilo nella chiave
-`security.alertQueue.maxOpenAgeHours` della configurazione del progetto. Non esiste un valore predefinito. Poi:
+Prima scegli tre limiti sotto `security.alertQueue` nella configurazione del progetto: `maxOpenAgeHours`,
+`maxFalsePositives` ed `escalationMaxHours`. Non esiste un valore predefinito. Poi:
 
 ```bash
 foundry register check alert-queue
@@ -38,9 +38,9 @@ foundry register check alert-queue
 |---|---|
 | `open-too-long` | nessun esito entro il tuo limite |
 | `disposed-without-evidence` | chiuso senza nulla che dica perché |
-| `rule-needs-tuning` | la stessa regola è stata un falso positivo tre volte senza una modifica registrata |
+| `rule-needs-tuning` | la stessa regola è stata un falso positivo più volte del tuo limite, senza una modifica registrata |
 | `escalation-incomplete` | manca chi lo ha in carico, cosa è coinvolto, cosa è stato raccolto o cosa non è stato fatto |
-| `escalation-unanswered` | inoltrato da più di 24 ore, senza scheda di incidente e non chiuso |
+| `escalation-unanswered` | inoltrato da più tempo del tuo limite, senza scheda di incidente e non chiuso |
 
 Il controllo esce con 0 se è pulito, 1 con rilievi e 2 quando non può misurare.
 

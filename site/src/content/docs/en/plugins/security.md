@@ -26,8 +26,8 @@ Install and enable it with the three lines below. The plugin ships `defaultEnabl
 Run `/foundry-security:triage-alerts` with the alerts you saved or pasted. Each alert ends as `true-positive`,
 `benign-true-positive`, `false-positive`, `duplicate` or `escalated`, with one line saying what was looked at.
 
-First choose how many hours an alert may stay open and write it under `security.alertQueue.maxOpenAgeHours` in your
-project configuration. There is no default. Then:
+First choose three limits under `security.alertQueue` in your project configuration: `maxOpenAgeHours`,
+`maxFalsePositives` and `escalationMaxHours`. There is no default. Then:
 
 ```bash
 foundry register check alert-queue
@@ -37,9 +37,9 @@ foundry register check alert-queue
 |---|---|
 | `open-too-long` | no disposition within your limit |
 | `disposed-without-evidence` | closed with nothing that says why |
-| `rule-needs-tuning` | the same rule was a false positive three times with no change recorded |
+| `rule-needs-tuning` | the same rule was a false positive more often than your limit, with no change recorded |
 | `escalation-incomplete` | missing who has it, what is affected, what was collected or what was not done |
-| `escalation-unanswered` | escalated more than 24 hours ago, with no incident record and not closed |
+| `escalation-unanswered` | escalated longer ago than your limit, with no incident record and not closed |
 
 The check exits 0 when clean, 1 with findings and 2 when it cannot measure.
 

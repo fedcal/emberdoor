@@ -30,7 +30,7 @@ const rulesOf = (result) => [...new Set(result.findings.map((f) => f.rule))].sor
 /** The first example row with some fields changed; a value of undefined removes the field. */
 const row = (id, change = {}) => JSON.parse(JSON.stringify({ ...d(id).example[0], ...change }));
 const ID = 'alert-queue';
-const config = { '.foundry/config.json': { security: { alertQueue: { maxOpenAgeHours: 24 } } } };
+const config = { '.foundry/config.json': { security: { alertQueue: { maxOpenAgeHours: 24, maxFalsePositives: 2, escalationMaxHours: 24 } } } };
 const run = (rows, more = config) => checkRegister(ID, { root: project({ ...more, ...kept(ID, rows) }), loaded, on });
 const open = { id: 'a-open', source: 'ci', rule: 'secret-scan', receivedAt: '2026-12-20T10:00:00Z' };
 const wrong = (n, change = {}) => ({ id: `fp-${n}`, source: 'ci', rule: 'secret-scan', receivedAt: '2026-12-23T10:00:00Z', disposition: 'false-positive', evidence: 'a test value', ...change });
@@ -71,8 +71,18 @@ test('an escalation without what the next responder needs is a finding per missi
   assert.deepEqual(r.findings.map((x) => x.field).sort(), ['affectedAsset', 'collected', 'escalatedAt', 'escalatedTo', 'notDone']);
 });
 
-test('an escalation with no incident and not closed after 24 hours is a finding', () => {
+test('an escalation with no incident and not closed after the chosen hours is a finding', () => {
   const late = row(ID, { incident: undefined });
   assert.deepEqual(rulesOf(run([late])), ['escalation-unanswered']);
   assert.equal(run([{ ...late, closedAt: '2026-12-23T12:00:00Z' }]).code, 0);
+});
+
+test('each of the three limits left unchosen is 2: none has a default', () => {
+  const all = { maxOpenAgeHours: 24, maxFalsePositives: 2, escalationMaxHours: 24 };
+  for (const [key, ask] of [['maxFalsePositives', /false positives may one rule give/], ['escalationMaxHours', /Within how many hours must an escalation/]]) {
+    const less = Object.fromEntries(Object.entries(all).filter(([k]) => k !== key));
+    const r = run(d(ID).example, { '.foundry/config.json': { security: { alertQueue: less } } });
+    assert.equal(r.code, 2, key);
+    assert.match(r.unmeasured.join(), ask);
+  }
 });
