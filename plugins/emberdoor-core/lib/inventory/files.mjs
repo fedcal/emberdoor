@@ -9,7 +9,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { paths } from '../emberdoor.mjs';
+import { STATE_DIRS } from '../names.mjs';
 import { walk } from '../scan/safe-fs.mjs';
 
 export class CouldNotMeasure extends Error {}
@@ -19,10 +19,9 @@ const GIT_TIMEOUT_MS = 60_000;
 const SUBMODULE = '160000';
 const ENVIRONMENT_FILES = [':(glob)**/.env', ':(glob)**/.env.*', ':(glob)**/*.env', ':(glob)**/.envrc', ':(exclude,glob)**/node_modules/**'];
 /** State this program writes for itself; without git there are no ignore rules to leave it out. */
-const STATE = path.basename(paths(HERE).base);
-const OWN_STATE = ['inventory', 'scratch', 'metrics', 'blackboard'].map((d) => `${STATE}/${d}/`);
-/** The folder this command writes to, as a prefix of a listed path. */
-export const OUTPUT = OWN_STATE[0];
+const OWN_STATE = STATE_DIRS.flatMap((state) => ['inventory', 'scratch', 'metrics', 'blackboard'].map((d) => `${state}/${d}/`));
+/** Whether a listed path lies in a folder this command writes to, under any name of the state folder. */
+export const isOutput = (rel) => STATE_DIRS.some((state) => rel.startsWith(`${state}/inventory/`));
 
 /** The folder that holds `.git`, at or above `root`, or null. */
 function gitTop(root) {
