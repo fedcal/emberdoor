@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { spawnSync, execFileSync } from 'node:child_process';
+import { spawnSync, execFileSync } from './bounded-spawn.mjs';
 import { fileURLToPath } from 'node:url';
 import { loadPluginConfigKeys, PLUGIN_KEY_TYPES } from '../lib/plugin-config.mjs';
 import { readConfig, configIssues, KERNEL_CONFIG_KEYS } from '../lib/emberdoor.mjs';

@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { execFileSync, spawnSync } from 'node:child_process';
+import { execFileSync, spawnSync } from './bounded-spawn.mjs';
 import { fileURLToPath } from 'node:url';
 import { hookResult } from './hook-wire.mjs';
 import { checkIntegrity } from '../lib/integrity.mjs';

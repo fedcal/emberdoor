@@ -703,4 +703,7 @@ try {
 } catch {
   // Fail open and silent: an unwritable directory, a payload shape nobody foresaw.
 }
-process.exit(0);
+// The hook ends by itself (as emberdoor-core lib/hook-end.mjs). What fails from here on, such as a
+// reader that has gone away, does not change that.
+process.exitCode = 0;
+process.on('uncaughtException', () => {});

@@ -138,6 +138,8 @@ lockstep: one release number, one tag `vX.Y.Z`.
 - `fanout --dry-run` prints each command quoted for sh, bash and zsh, so that a pasted line gives `claude`
   the same arguments as a real run, and says that the quoting is not for PowerShell or cmd.exe.
 - On Windows the search for a program knows a project by its state folder under either name.
+- A hook sets its exit code and ends by itself, after its whole answer is written, also when the reader is
+  slow or the answer is long. The first ending counts: nothing after it adds a second decision.
 
 ## [0.3.5] — 2026-12-24
 

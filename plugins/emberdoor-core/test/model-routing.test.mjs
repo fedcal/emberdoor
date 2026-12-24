@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { spawnSync, execFileSync } from 'node:child_process';
+import { spawnSync, execFileSync } from './bounded-spawn.mjs';
 import { fileURLToPath } from 'node:url';
 import { loadSchema, validate } from '../lib/emberdoor.mjs';
 import { checkResultProblems } from '../lib/checks.mjs';
