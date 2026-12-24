@@ -41,6 +41,7 @@ jobs:
       digest: ${{ steps.push.outputs.digest }}
       image: ${{ env.REGISTRY }}/${{ github.repository }}
       provenance: ${{ steps.provenance.outputs.mode }}
+      visibility: ${{ steps.provenance.outputs.visibility }}
     steps:
       # Whether GitHub can attest and verify here. Public repositories: yes, on every
       # current plan. Private and internal ones: only on GitHub Enterprise Cloud, which a run
@@ -64,6 +65,7 @@ jobs:
               exit 1 ;;
           esac
           echo "mode=$mode" >> "$GITHUB_OUTPUT"
+          echo "visibility=$visibility" >> "$GITHUB_OUTPUT"
 
       - uses: actions/checkout@<SHA> # <TAG>
         with: { persist-credentials: false }
@@ -147,11 +149,11 @@ jobs:
       # GitHub Code Security: declare the latter in the repository variable CODE_SCANNING.
       # The scan above gates the build either way.
       - uses: github/codeql-action/upload-sarif@<SHA> # <TAG>
-        if: always() && (github.event.repository.visibility == 'public' || vars.CODE_SCANNING == 'enabled')
+        if: always() && (needs.build.outputs.visibility == 'public' || vars.CODE_SCANNING == 'enabled')
         with: { sarif_file: trivy.sarif }
 
       - uses: actions/upload-artifact@<SHA> # <TAG>
-        if: always() && github.event.repository.visibility != 'public' && vars.CODE_SCANNING != 'enabled'
+        if: always() && needs.build.outputs.visibility != 'public' && vars.CODE_SCANNING != 'enabled'
         with: { name: scan-sarif, path: trivy.sarif, retention-days: 90 }
 
   sbom:

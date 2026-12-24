@@ -328,4 +328,4 @@ Sources:
 [attestations plans](https://docs.github.com/en/actions/how-tos/secure-your-work/use-artifact-attestations/use-artifact-attestations),
 [deployments and environments](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments),
 [managing environments](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments),
-[code scanning](https://docs.github.com/en/code-security/code-scanning/introduction-to-code-scanning/about-code-scanning).
+[code scanning](https://docs.github.com/en/code-security/concepts/code-scanning/code-scanning).

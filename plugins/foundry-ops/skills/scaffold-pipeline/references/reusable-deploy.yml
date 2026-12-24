@@ -1,5 +1,6 @@
 # Reusable, environment-gated deploy. Called with an image DIGEST that some
-# upstream job already built, scanned and attested. It never builds anything.
+# upstream job already built and scanned, and attested where the plan allows (see below). It never builds
+# anything.
 #
 # Approval lives on the GitHub environment (required reviewers), NOT in an `if:`
 # condition - one edit to a condition and you have shipped from a fork.
@@ -135,6 +136,7 @@ jobs:
               exit 1 ;;
           esac
           echo "mode=$mode" >> "$GITHUB_OUTPUT"
+          echo "visibility=$visibility" >> "$GITHUB_OUTPUT"
 
   deploy:
     needs: gate
@@ -171,7 +173,8 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Verify provenance before applying
+      # The label says which happened: a green "verify" step must mean something was verified.
+      - name: ${{ needs.gate.outputs.provenance == 'attested' && 'Verify provenance before applying' || 'Provenance NOT PROVEN' }}
         env:
           GH_TOKEN: ${{ github.token }}
           PROVENANCE: ${{ needs.gate.outputs.provenance }}

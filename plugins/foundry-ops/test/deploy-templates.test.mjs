@@ -199,6 +199,15 @@ describe('provenance on a repository without attestations', () => {
     });
   }
 
+  test('no step or job label says "verify" for a run that verifies nothing', () => {
+    for (const path of [DEPLOY, RELEASE]) {
+      const { jobs } = template(path);
+      const labels = Object.values(jobs).flatMap((job) => [job.name, ...(job.steps ?? []).map((s) => s.name)]);
+      const claims = labels.filter((label) => /verif/i.test(label ?? '') && !/NOT PROVEN/.test(label));
+      assert.deepEqual(claims, [], path);
+    }
+  });
+
   test(`${RELEASE}: the SBOM attestation is verified too`, () => {
     const all = steps(template(RELEASE)).map((s) => s.run ?? '').join('\n');
     assert.match(all, /--predicate-type https:\/\/cyclonedx\.org\/bom/);
