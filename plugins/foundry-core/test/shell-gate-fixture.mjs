@@ -13,8 +13,9 @@ const HOOKS = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'hoo
 export const ROOT = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'shell-gate-')));
 after(() => fs.rmSync(ROOT, { recursive: true, force: true }));
 export const STATE = STATE_DIRS[0];
-for (const dir of ['.git', STATE, 'docs']) fs.mkdirSync(path.join(ROOT, dir));
-fs.writeFileSync(path.join(ROOT, STATE, 'config.json'), '{}');
+// The state folder under every name: with one of them, a write to the other is refused as a second folder.
+for (const dir of ['.git', ...STATE_DIRS, 'docs']) fs.mkdirSync(path.join(ROOT, dir));
+for (const dir of STATE_DIRS) fs.writeFileSync(path.join(ROOT, dir, 'config.json'), '{}');
 
 /** What a hook says about one tool call, '' for no opinion. */
 export const askHook = (script, input, cwd = ROOT) => new Promise((resolve) => {

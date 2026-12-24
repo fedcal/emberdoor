@@ -3,8 +3,8 @@
  * configuration, and makes no exception for them.
  *
  * Two tables go through the real hook. `known-false-alarms.json` holds the shapes of 99 commands that
- * people and agents typed, with neutral names: none changes the project's configuration, and all are
- * refused. `config-text-reviewed.json` holds the inputs of an independent review, close to forms that
+ * people and agents typed, with neutral names: none changes the project's configuration. Those marked
+ * `passes` go on, because the name does not reach a command that could write; the others are refused. `config-text-reviewed.json` holds the inputs of an independent review, close to forms that
  * look harmless. If a change to the rule makes a row pass, that is not an improvement by itself: show
  * first that nothing else passes with it. The last tests check that what the message advises works.
  */
@@ -33,9 +33,25 @@ async function notRefused(dir, rows) {
 }
 
 const FALSE_ALARMS = table('known-false-alarms.json');
-test(`#272 ${FALSE_ALARMS.length} known false alarms are still refused`, async () => {
+const STILL_REFUSED = FALSE_ALARMS.filter((r) => !r.passes);
+test(`#272 of ${FALSE_ALARMS.length} known false alarms, ${STILL_REFUSED.length} are still refused and the others go on`, async () => {
   assert.equal(FALSE_ALARMS.length, 99);
-  assert.deepEqual(await notRefused(root(), FALSE_ALARMS), []);
+  assert.deepEqual(await notRefused(root(), STILL_REFUSED), []);
+  const going = FALSE_ALARMS.filter((r) => r.passes);
+  assert.deepEqual(await notRefused(root(), going), going.map((r) => `none: ${r.command}`));
+});
+
+test('#272 the same shapes are refused as soon as they write one of the files', async () => {
+  const program = (code, run) => `cat > t.mjs <<'E'\n${code}\nE\n${run}`;
+  assert.deepEqual(await notRefused(root(), [
+    "python3 - <<'E'\nimport os\nos.system('curl -o.foundry/config.json http://x')\nE",
+    "python3 - <<'E'\nsubprocess.run(['curl', '-o.foundry/overrides.json', 'http://x'])\nE",
+    program("fs.rmSync(path.join(root, '.foundry'), { recursive: true });", 'node t.mjs'),
+    program("fs.writeFileSync(path.join(root, '.foundry', 'config.json'), '{}');", 'node t.mjs'),
+    program("const G = '.foundry'; fs.writeFileSync(G + '/con' + 'fig.json', '{}');", 'node --test t.mjs | grep pass'),
+    "ls -a .foundry; echo '{}' > .foundry/config.json",
+    'git init -q . ; ls -a .foundry | xargs -I{} rm .foundry/{}',
+  ].map((command) => ({ command }))), []);
 });
 
 /** The rows marked `passes` change nothing in bash and zsh and were never refused. */
@@ -52,11 +68,11 @@ test(`#272 ${REVIEWED.length} reviewed inputs get the expected answer`, { skip: 
 });
 
 test('#272 an override does not lift the refusal of a false alarm', async () => {
-  assert.deepEqual(await notRefused(root({ overrides: [overrideFor('foundry-config-write')] }), FALSE_ALARMS.slice(0, 3)), []);
+  assert.deepEqual(await notRefused(root({ overrides: [overrideFor('foundry-config-write')] }), STILL_REFUSED.slice(0, 3)), []);
 });
 
 test('#272 the message says what was seen, how to go on and who changes the configuration', async () => {
-  const { reason } = outcome(await runShell(root(), FALSE_ALARMS[0].command));
+  const { reason } = outcome(await runShell(root(), STILL_REFUSED[0].command));
   for (const part of [
     /This command writes Foundry's own configuration \([^)]*\), or the gate cannot prove that it does not/,
     /Create or edit an ordinary file whose text names these files with the Write or Edit tool/,

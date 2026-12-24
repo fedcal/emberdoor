@@ -346,6 +346,8 @@ const bodyNames = (c) => {
 /** Words of a program that writes, moves, removes or starts something. */
 const ACTS = /write|append|open\s*\(|rename|copy|\bcp|\brm|unlink|\bmv|move|remove|truncate|exec|spawn|system|popen|fork|subprocess|child_process|eval|import\s*\(|link|save|dump|shutil|chmod|extract/i;
 const SETTINGS_FILE = /(?:config|overrides|approvals)\.(?:\w+\.)?json/i;
+/** One of the files spelled out, whatever stands before it: `-o.foundry/config.json`. */
+const WHOLE_NAME = new RegExp(`${DIR}[\\\\/]+${SETTINGS_FILE.source}`, 'i');
 /** `path.join(root, '.foundry', 'memory')`: the folder, and the name of something else in it. */
 const ELSEWHERE = new RegExp(`(['"\`])${DIR}\\1\\s*,\\s*(['"\`])(?!config|overrides|approvals)[\\w-]+(?:[./][\\w./-]+)?\\2`, 'gi');
 /**
@@ -353,6 +355,7 @@ const ELSEWHERE = new RegExp(`(['"\`])${DIR}\\1\\s*,\\s*(['"\`])(?!config|overri
  * when it has the folder alone and no word that acts. With the name of a settings file it does.
  */
 function codeNames(code) {
+  if (WHOLE_NAME.test(foldName(code))) return true;
   if (!namesSwitchboard(code)) return false;
   return SETTINGS_FILE.test(foldName(code)) || (ACTS.test(code) && namesSwitchboard(code.replace(ELSEWHERE, ' ')));
 }

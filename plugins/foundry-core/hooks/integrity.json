@@ -58,7 +58,7 @@
     "lib/strictest.mjs": "d08f2872772e8f03108640415791c2c2e0763e85f390ff8c6bc29226b9796ee4",
     "lib/strike.mjs": "46114c2c380c0c143d5decff349ca81f9ecf086077330c7febca2e67c3756411",
     "lib/switchboard-carry.mjs": "80c4b936cf6248090e9fde3117783739c4066cfe02cce2f4f34f9f2f04dd2adc",
-    "lib/switchboard-reads.mjs": "9a86e69c31239e93e965dc23a66285039a945c879ed8e8a7a211b00da26dad36",
+    "lib/switchboard-reads.mjs": "b280653fb2ff10455679462fee412b01499859395f45e01db09352bf07e72798",
     "lib/switchboard-write.mjs": "eddcc1b23c453edf2cb704cc56ef590201237973c3a6929ed25e09be8e1757fa",
     "lib/token-budgets.mjs": "6f24f8dbb4948e3e31b69f3e32b12d54acad5a2565ebc895e3120c30b3c39548",
     "lib/usage.mjs": "3f555962dfc20e160120a9dda058fe416b74b202275da8a7243206db5679a123",
