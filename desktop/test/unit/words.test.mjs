@@ -23,7 +23,7 @@ test('a missing key shows itself, and an unknown language falls back to English'
 /** Every fixed key in the code, and the keys built from the values a field, a code or a state can have. */
 test('every key the app uses exists', () => {
   const files = [...readdirSync(new URL('../../src/ui/', import.meta.url)).filter((f) => f.endsWith('.jsx')).map((f) => `ui/${f}`), 'core/session.mjs', 'main/main.mjs', 'main/confirm.mjs', 'main/menu.mjs'];
-  const fixed = files.flatMap((f) => [...read(f).matchAll(/(?:\b(?:t|say)\(|key: |, |hint=)['"]((?:app|error|project|doctor|connect|config|limits|approvals|confirm|menu)\.[a-zA-Z.-]*[a-zA-Z])['"]/g)].map((m) => m[1]));
+  const fixed = files.flatMap((f) => [...read(f).matchAll(/(?:\b(?:t|say)\(|key: |, |hint=)['"]((?:app|error|project|doctor|connect|config|limits|approvals|about|contributors|confirm|menu)\.[a-zA-Z.-]*[a-zA-Z])['"]/g)].map((m) => m[1]));
   const paths = (value, prefix) => (Array.isArray(value) ? [] : typeof value === 'object' ? Object.entries(value).flatMap(([k, v]) => paths(v, `${prefix}.${k}`)) : [prefix]);
   const { schema, ...shown } = emptyConfig();
   const fields = paths(shown, 'config').map((key) => key.replace(/\.credential\.(?:store|name)$/, '.credential'));
@@ -35,7 +35,9 @@ test('every key the app uses exists', () => {
   const limits = PLATFORM_LIMITS.flatMap(({ id }) => [`limit.${id}.needs`, `limit.${id}.without`]);
   assert.ok(fixed.length > 50 && codes.length > 8 && refusals.length > 5 && reasons.length > 5);
   const used = new Set([...fixed, ...fields, ...places, ...reasons, ...codes, ...where, ...refusals, ...limits]);
-  assert.deepEqual([...used].filter((key) => !(key in en)), []);
+  // The session also names commands, which look like keys.
+  const commands = [...read('preload/preload.cjs').matchAll(/'([a-z]+\.[a-zA-Z]+)'/g)].map((m) => m[1]);
+  assert.deepEqual([...used].filter((key) => !(key in en) && !commands.includes(key)), []);
 });
 
 test('no price is written in the app', () => {

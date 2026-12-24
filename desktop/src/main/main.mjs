@@ -5,6 +5,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { claudeLink } from '../computer/claude-link.mjs';
+import { noticesInside } from '../core/about.mjs';
+import { readContributors } from '../core/contributors.mjs';
 import { createDemoCycle } from '../core/demo-cycle.mjs';
 import * as files from '../computer/files.mjs';
 import { guidesFor, readGuides, systemOf } from '../core/guides.mjs';
@@ -44,16 +46,20 @@ function createWindow() {
   return window;
 }
 
-/** The guides copied by scripts/bundle-guides.mjs, or the fixture. Null leaves the rest of the app working. */
-async function loadGuides() {
-  const read = async (name) => guidesFor(readGuides(JSON.parse(await readFile(path.join(SOURCE, 'data', name), 'utf8'))), systemOf(process.platform));
-  try {
-    return await read('guides.json').catch((error) => { if (error.code === 'ENOENT') return read('guides.fixture.json'); throw error; });
-  } catch (error) {
-    console.error(`guides: ${error.message}`);
-    return null;
+/** What `read` makes of a file of the app, or null: then the rest of the app goes on working. */
+async function loadOwn(read, ...names) {
+  for (const name of names) {
+    try {
+      return read(await readFile(path.join(SOURCE, name), 'utf8'));
+    } catch (error) {
+      if (error.code === 'ENOENT' && name !== names.at(-1)) continue;
+      console.error(`${name}: ${error.message}`);
+      return null;
+    }
   }
+  return null;
 }
+const readGuidesHere = (text) => guidesFor(readGuides(JSON.parse(text)), systemOf(process.platform));
 
 /** Opens the person's own Claude Code through its own link. `not-ready` when no program answers the link. */
 async function openClaude(project) {
@@ -89,7 +95,9 @@ async function start() {
     store: createProjectStore(path.join(app.getPath('userData'), 'projects')),
     workbench: createWorkbench({ env: process.env, platform: process.platform, home: os.homedir(), files, run }),
     openClaude,
-    guides: await loadGuides(),
+    guides: await loadOwn(readGuidesHere, 'data/guides.json', 'data/guides.fixture.json'),
+    contributors: await loadOwn((text) => readContributors(JSON.parse(text)), 'data/contributors.json', 'data/contributors.fixture.json'),
+    notices: await loadOwn(noticesInside, '../THIRD-PARTY-NOTICES.md'),
     openPage: (page) => shell.openExternal(page),
     async chooseFolder() {
       const chosen = await dialog.showOpenDialog(window, { title: translate()('project.choose'), properties: ['openDirectory'] });

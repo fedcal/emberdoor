@@ -8,7 +8,7 @@ import { launch, PLANTED } from './launch.mjs';
 const WINDOWS = process.platform === 'win32';
 const AXE = await readFile(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
-const VIEWS = ['project', 'connect', 'config', 'approvals'];
+const VIEWS = ['project', 'connect', 'config', 'approvals', 'contributors', 'about'];
 
 const readAll = async (directory) => (await Promise.all((await readdir(directory)).map((f) => readFile(path.join(directory, f), 'utf8')))).join('\n');
 
@@ -101,6 +101,18 @@ describe('a project, from opening it to a decision', () => {
     const text = await s.page.locator('section[aria-labelledby=limits]').innerText();
     assert.match(text, /Required reviewers on a private repository need GitHub Enterprise/);
     assert.doesNotMatch(text, /[$€£]\s?\d/);
+  });
+
+  test('the app says who made it, that it is independent, and whose software it contains, with no network', async () => {
+    await s.page.locator('#author').click();
+    assert.equal((await s.opened()).at(-1), 'https://federicocalo.dev/');
+    await s.page.locator('#view-about').click();
+    assert.match(await s.page.locator('main').innerText(), /not affiliated with Anthropic or endorsed by it[\s\S]*Apache License 2\.0/);
+    await s.page.locator('#toggle-notices').click();
+    await s.page.getByText('Permission is hereby granted').waitFor();
+    await s.page.locator('#view-contributors').click();
+    assert.match(await s.page.locator('main').innerText(), /these people are invented/);
+    assert.equal(await s.page.locator('img').count(), 0);
   });
 
   test('invented data is marked as a demo, and a decision as not enforced', async () => {

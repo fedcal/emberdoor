@@ -8,7 +8,6 @@ const USUAL_MARKETPLACE = 'foundry';
 const FIRST = ['fail', 'cnm', 'note', 'ok'];
 const VERDICT_TONE = { passed: 'success', failed: 'danger', 'not-measured': 'warning', unreadable: 'warning', 'not-run': 'neutral' };
 const CHECK_TONE = { ok: 'success', fail: 'danger', cnm: 'warning', note: 'info' };
-const CARD = { flexGrow: 1, flexShrink: 1, flexBasis: 256, width: 'auto' };
 
 function Program({ name, found, children }) {
   const { t } = useInterface();
@@ -16,7 +15,7 @@ function Program({ name, found, children }) {
   const cannotAsk = found.reason === 'cannot-ask' ? 'cannot-ask' : found.state;
   const help = found.state === 'found' ? off && t('project.foundry.disabled') : t(`project.${name}.${cannotAsk}`);
   return (
-    <Frame role="listitem" raised space="tight" style={CARD} data={{ program: name, state: found.state }}>
+    <Frame role="listitem" raised card space="tight" data={{ program: name, state: found.state }}>
       <Heading level={3}>{t(`project.${name}`)}</Heading>
       <Row><Badge tone={STATE_TONE[found.state]}>{t(`project.state.${found.state}`)}</Badge>{found.version && <Words>{t('project.version', { version: found.version })}</Words>}</Row>
       {help && <Words quiet>{help}</Words>}

@@ -1,0 +1,24 @@
+{
+  "schema": "contributors.v1",
+  "_README": "Invented people, for the tests and the screen of the desktop app until the shared file exists.",
+  "fixture": true,
+  "people": [
+    {
+      "id": "example-one",
+      "name": "Example Person",
+      "did": {
+        "en": "Example text: what this person did.",
+        "it": "Testo di esempio: che cosa ha fatto questa persona."
+      },
+      "page": "https://example.com/"
+    },
+    {
+      "id": "example-two",
+      "name": "Another Example",
+      "did": {
+        "en": "Example text: what this person did.",
+        "it": "Testo di esempio: che cosa ha fatto questa persona."
+      }
+    }
+  ]
+}

@@ -7,11 +7,11 @@
  */
 import { createElement, useState } from 'react';
 
-const ROLES = new Set(['article', 'banner', 'button', 'cell', 'columnheader', 'definition', 'form', 'group', 'heading', 'link', 'list', 'listitem', 'main', 'navigation', 'region', 'row', 'rowgroup', 'rowheader', 'status', 'table', 'term']);
+const ROLES = new Set(['article', 'banner', 'button', 'cell', 'columnheader', 'contentinfo', 'definition', 'form', 'group', 'heading', 'link', 'list', 'listitem', 'main', 'navigation', 'region', 'row', 'rowgroup', 'rowheader', 'status', 'table', 'term']);
 const SHARED = ['children', 'id', 'role', 'style', 'aria-label', 'aria-labelledby', 'aria-hidden', 'accessibilityLanguage'];
 const PROPS = {
   View: [...SHARED, 'aria-live', 'aria-busy', 'tabIndex'],
-  ScrollView: [...SHARED, 'aria-busy', 'tabIndex'],
+  ScrollView: [...SHARED, 'contentContainerStyle', 'aria-busy', 'tabIndex'],
   Text: [...SHARED, 'onPress'],
   Pressable: [...SHARED, 'aria-expanded', 'disabled', 'onPress', 'onHoverIn', 'onHoverOut', 'onFocus', 'onBlur'],
   TextInput: [...SHARED, 'value', 'onChangeText', 'onSubmitEditing', 'submitBehavior', 'autoComplete', 'autoCapitalize', 'autoCorrect', 'spellCheck'],

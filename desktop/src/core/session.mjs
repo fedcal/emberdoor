@@ -8,10 +8,12 @@
 import { emptyConfig } from './config.mjs';
 
 export const VIEWS = Object.freeze(['project', 'connect', 'config', 'approvals']);
+/** Pages about the app itself, reached from the foot of the page. */
+export const MORE_VIEWS = Object.freeze(['contributors', 'about']);
 const NEW_PROJECT = Object.freeze({ programs: null, doctor: null, draft: null, saved: null, unsaved: false, leaving: false, errors: [] });
 const START = Object.freeze({
   ready: false, busy: false, status: null, focus: null, view: 'project', settings: { language: 'en', theme: 'system' }, person: '',
-  project: null, cycle: null, limits: [], guides: null, openGuide: null, ...NEW_PROJECT,
+  project: null, cycle: null, limits: [], guides: null, openGuide: null, about: null, version: '', contributors: null, openNotices: false, ...NEW_PROJECT,
 });
 const DECISION_SAID = Object.freeze({ decided: 'approvals.done', cancelled: 'approvals.cancelled' });
 
@@ -68,13 +70,14 @@ export function createSession(ask) {
     subscribe(listener) { listeners.add(listener); return () => listeners.delete(listener); },
 
     async start() {
-      const [about, limits, guides] = await Promise.all(['app.state', 'limits.read', 'guides.read'].map((name) => request(name)));
-      if (about.ok) change({ settings: about.data.settings, person: about.data.person });
-      change({ limits: limits.ok ? limits.data : [], guides: guides.ok ? guides.data : null, ready: true });
+      const [app, limits, guides, about, contributors] = await Promise.all(['app.state', 'limits.read', 'guides.read', 'about.read', 'contributors.read'].map((name) => request(name)));
+      const given = (reply, otherwise = null) => (reply.ok ? reply.data : otherwise);
+      if (app.ok) change({ settings: app.data.settings, person: app.data.person, version: app.data.version });
+      change({ limits: given(limits, []), guides: given(guides), about: given(about), contributors: given(contributors), ready: true });
       moveTo('page');
       await loadCycle();
       // The app outlives its window on macOS, so a new window can find a project open already.
-      if (about.ok) await loadProject(about.data.project);
+      if (app.ok) await loadProject(app.data.project);
     },
     /** What was said about the page before is gone; work that is still going on is said again. */
     show(view) { change({ view, status: state.busy ? { key: 'app.working' } : null }); moveTo('title'); },
@@ -101,6 +104,8 @@ export function createSession(ask) {
 
     toggleGuide: (id) => change({ openGuide: state.openGuide === id ? null : id }),
     openGuidePage: (id) => act('guides.open', { id }),
+    toggleNotices: () => change({ openNotices: !state.openNotices }),
+    openAddress: (id) => act('about.open', { id }),
     openLimitPage: (id) => act('limits.open', { id }),
 
     setField: (name, text) => edit(replaceAt(state.draft, name, text)),

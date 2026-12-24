@@ -7,7 +7,7 @@ import { createSession, replaceAt, valueAt } from '../../src/core/session.mjs';
 function setup(answers = {}) {
   const asked = [];
   const defaults = {
-    'app.state': { settings: { language: 'en', theme: 'system' }, person: 'maria', project: null }, 'limits.read': [], 'guides.read': null, 'cycle.read': { promotions: [] },
+    'app.state': { settings: { language: 'en', theme: 'system' }, person: 'maria', project: null }, 'limits.read': [], 'guides.read': null, 'about.read': null, 'contributors.read': null, 'cycle.read': { promotions: [] },
     'project.choose': { name: 'payments', path: '/work/payments' }, 'config.load': { state: 'new', config: emptyConfig() }, 'project.inspect': { claude: { state: 'absent' } },
   };
   const session = createSession(async (command, input) => {

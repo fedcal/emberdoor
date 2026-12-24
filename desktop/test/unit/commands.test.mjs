@@ -18,6 +18,8 @@ function setup({ says = false, folder = '/work/payments' } = {}) {
     approvals: createApprovals({ ...cycle, person: 'maria', askPerson: async () => says }),
     workbench: { inspect: async (p) => p, doctor: async (p) => p },
     guides: { fixture: true, guides: [{ id: 'foundry', links: [{ id: 'page', url: 'https://example.com/' }] }] },
+    contributors: { people: [{ id: 'ada', page: 'https://ada.example/' }, { id: 'bo', page: null }] },
+    notices: 'licences',
     openClaude: async () => ({ outcome: 'opened' }),
     openPage: async (page) => { opened.push(page); },
     chooseFolder: async () => folder,
@@ -63,6 +65,13 @@ test('a page is opened by its id; an address from the window is refused', async 
   await commands['guides.open']({ id: 'page' });
   assert.equal(opened[1], 'https://example.com/');
   assert.equal((await answer(commands['guides.open'], { id: 'https://evil.example' }, quiet)).ok, false);
+});
+
+test('the author, the source and a contributor are opened by id, from the list only', async () => {
+  const { commands, opened } = setup();
+  for (const id of ['author', 'source', 'ada']) await commands['about.open']({ id });
+  assert.deepEqual(opened, ['https://federicocalo.dev/', 'https://github.com/fedcal/foundry', 'https://ada.example/']);
+  for (const id of ['bo', 'nobody', 'constructor', '__proto__', 'https://evil.example', undefined]) assert.equal((await answer(commands['about.open'], { id }, quiet)).ok, false, String(id));
 });
 
 test('a promotion that a platform holds is decided there: the app opens its page and decides nothing', async () => {

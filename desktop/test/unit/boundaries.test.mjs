@@ -56,6 +56,19 @@ test('the logic and the screens name nothing that only a browser, Electron or No
   for (const layer of ['core', 'locales', 'ui']) for (const file of sources(path.join(APP, 'src', layer))) assert.doesNotMatch(withoutComments(readFileSync(file, 'utf8')), FOREIGN, file);
 });
 
+test('how things look is in the theme only: a new design changes no screen and no logic', () => {
+  const NUMBER = /\b(?:gap|margin\w*|padding\w*|\w*[wW]idth|\w*[hH]eight|fontSize|borderRadius|flex\w*|top|left):\s*['\d-]|#[0-9a-f]{3,8}\b/;
+  assert.match("style={{ width: '100%' }}", NUMBER);
+  const ui = path.join(APP, 'src', 'ui');
+  for (const file of sources(ui)) {
+    const name = path.basename(file);
+    const text = withoutComments(readFileSync(file, 'utf8'));
+    if (!['theme.mjs', 'colours.mjs'].includes(name)) assert.doesNotMatch(text, NUMBER, name);
+    if (name === 'app.jsx' || name.endsWith('-screen.jsx')) assert.doesNotMatch(text, /\bstyles?\b|\bcolour\(/, name);
+    if (name !== 'theme.mjs') assert.doesNotMatch(text, /StyleSheet|colours\.mjs/, name);
+  }
+});
+
 test('nothing is installed at run time: what the window needs is built into it', () => {
   assert.equal(JSON.parse(readFileSync(path.join(APP, 'package.json'), 'utf8')).dependencies, undefined);
 });

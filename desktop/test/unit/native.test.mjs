@@ -8,9 +8,10 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { rolldown } from 'rolldown';
 import { createDemoCycle } from '../../src/core/demo-cycle.mjs';
 import { emptyConfig } from '../../src/core/config.mjs';
+import { readContributors } from '../../src/core/contributors.mjs';
 import { guidesFor, readGuides } from '../../src/core/guides.mjs';
 import { PLATFORM_LIMITS } from '../../src/core/platform-limits.mjs';
-import { createSession, VIEWS } from '../../src/core/session.mjs';
+import { createSession, MORE_VIEWS, VIEWS } from '../../src/core/session.mjs';
 import { PLATFORM_PARTS } from '../../src/ui/platform.mjs';
 
 const at = (name) => fileURLToPath(new URL(name, import.meta.url));
@@ -30,7 +31,7 @@ after(() => rm(directory, { recursive: true, force: true }));
 const cycle = createDemoCycle();
 const found = { state: 'found', version: '1.0', enabled: true };
 const ANSWERS = {
-  'app.state': { settings: { language: 'en', theme: 'system' }, person: 'maria', project: null }, 'limits.read': PLATFORM_LIMITS, 'guides.read': guides,
+  'app.state': { settings: { language: 'en', theme: 'system' }, person: 'maria', project: null }, 'limits.read': PLATFORM_LIMITS, 'guides.read': guides, 'about.read': { notices: 'MIT' }, 'contributors.read': readContributors(JSON.parse(await readFile(at('../../src/data/contributors.fixture.json'), 'utf8'))),
   'cycle.read': cycle.read(), 'project.choose': { name: 'payments', path: '/work/payments' }, 'config.load': { state: 'unreadable', config: { ...emptyConfig(), approvers: [{ name: '', contact: '' }] } },
   'project.inspect': { claude: found, foundry: { state: 'found', enabled: false }, node: { state: 'absent' } },
   'project.doctor': { verdict: 'failed', checks: [{ status: 'fail', label: 'one', detail: 'more' }], unparsed: ['odd'] },
@@ -63,9 +64,13 @@ test('every screen can be drawn with React Native alone, empty and full, in both
   pages.push(...look());
   await session.changeSetting('language', 'it');
   pages.push(...look());
+  session.toggleNotices();
+  for (const view of MORE_VIEWS) { session.show(view); pages.push(drawing.draw(session, ask)); }
+  assert.match(pages.at(-2), /persone sono inventate[\s\S]*Example Person/);
+  assert.match(pages.at(-1), /Non è affiliato ad Anthropic[\s\S]*Creata da federicocalo\.dev[\s\S]*MIT/);
   for (const page of pages) {
     assert.deepEqual(textsOutsideText(page), []);
-    assert.doesNotMatch(page, /\b(app|project|connect|config|approvals|doctor|invalid|error|limit)\.[a-z]+[\w.-]*\b(?=<)/, 'a missing text shows its key');
+    assert.doesNotMatch(page, /\b(app|project|connect|config|approvals|doctor|invalid|error|limit|about|contributors)\.[a-z]+[\w.-]*\b(?=<)/, 'a missing text shows its key');
   }
   assert.match(pages[7], /Version 1\.8\.0: acceptance to production/);
   assert.match(pages[10], /id="config-errors"/);
