@@ -24,7 +24,7 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
 - **`emberdoor records seal | check | anchor`** (M99, first part): a hash chain over the action ledger, the decisions, the approvals
   and the completion receipts in `.emberdoor/audit/chain.jsonl`. `check` answers 0, 1 with the first place where the chain breaks, or 2
   when it cannot measure. Records with no link stay valid and are listed as not covered. An anchor kept outside, a commit or a printed
-  line, is compared only when given. The verifying half of an Ed25519 signature over the chain is included; Emberdoor does not sign,
+  line, is compared only when given, and says nothing about links after the one it names. The verifying half of an Ed25519 signature over the chain is included; Emberdoor does not sign,
   creates no key, and no release is signed or attested by this.
 - **`emberdoor scan`** (M96, first slice): an offline, read-only scanner that reports what a coding-agent
   configuration lets code do: permission rules and mode, hook and helper commands with the scripts they

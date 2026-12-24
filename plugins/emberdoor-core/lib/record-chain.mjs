@@ -13,15 +13,20 @@
  * a link that is edited, removed or moved is found where it happens. Line ends are read as LF (a
  * checkout with core.autocrlf rewrites them, and the chain is meant to be kept in git).
  *
+ * ONE RULE for what stands where a record should be. Only nothing at all is passed over in silence.
+ * Anything else that is not a readable file (a link, a folder, a permission refused) is a break where
+ * a link names that path, and "not read" where none does. A chain in a second state folder is not
+ * verified, so it is "not read" too.
+ *
  * WHAT THIS CANNOT PROVE. Somebody who can write the chain can rewrite a record and then the whole
  * chain, or cut its last links; both verify. Only a copy of a link kept somewhere that person
- * cannot write (an anchor) shows it. And a record altered before it was sealed was never seen.
+ * cannot write (an anchor) shows it, and only up to the link it names. And a record altered before it was sealed was never seen.
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { paths } from './emberdoor.mjs';
-import { stateFiles } from './state-folders.mjs';
+import { STATE_DIRS } from './names.mjs';
 import { runGit } from './safe-git.mjs';
 import { confined, mkdirConfined } from './install-record.mjs';
 
@@ -30,7 +35,8 @@ export const GENESIS = '0'.repeat(64);
 export const MAX_BYTES = 64 * 1024 * 1024;
 export const LIMIT = 'This cannot show that a record was true when it was sealed, nor anything about rows not yet sealed. '
   + 'Somebody who can write the chain can rewrite a record and the whole chain, or cut its last links, and this check passes: '
-  + 'only an anchor kept where that person cannot write shows it.';
+  + 'only an anchor kept where that person cannot write shows it, and only up to the link it names: later links can still be cut or rewritten.';
+const SECOND_CHAIN = 'a second chain, in another state folder: it is not checked, and nothing is sealed while it is there';
 
 const posix = (p) => p.split(path.sep).join('/');
 const sha = (data) => createHash('sha256').update(data).digest('hex');
@@ -52,39 +58,65 @@ function lines(buffer) {
   return { rows, partial: start < buffer.length ? buffer.subarray(start) : null };
 }
 
+/** What stands at `rel`, without reading it: absent, there, not-a-file (a link on the way) or unreadable. */
+function standsAt(root, rel) {
+  const full = path.resolve(root, rel);
+  let stat = null;
+  try { stat = fs.lstatSync(full); } catch (err) {
+    if (err.code !== 'ENOENT' && err.code !== 'ENOTDIR') return { state: 'unreadable', why: err.code || err.message };
+  }
+  if (path.isAbsolute(rel) || !confined(root, full).ok) return { state: 'not-a-file', why: 'it is a link, goes through one, or is outside the project' };
+  return stat ? { state: 'there', stat, full } : { state: 'absent' };
+}
+
 /**
  * Read one file inside the project. `state`: ok, absent, not-a-file (a link or a directory stands
  * where the record was, or the path leaves the project) or unreadable.
  */
 export function readRecord(root, rel) {
-  const full = path.resolve(root, rel);
-  if (path.isAbsolute(rel) || !confined(root, full).ok) return { state: 'not-a-file', why: 'it is a link, goes through one, or is outside the project' };
+  const at = standsAt(root, rel);
+  if (at.state !== 'there') return at;
   try {
-    const stat = fs.lstatSync(full);
-    if (!stat.isFile()) return { state: 'not-a-file', why: 'it is not a regular file' };
-    if (stat.size > MAX_BYTES) return { state: 'unreadable', why: `it is larger than ${MAX_BYTES} bytes` };
-    return { state: 'ok', buffer: fs.readFileSync(full) };
+    if (!at.stat.isFile()) {
+      if (at.stat.isDirectory()) fs.readdirSync(at.full); // a folder nobody may list is "unreadable"
+      return { state: 'not-a-file', why: 'it is not a regular file' };
+    }
+    if (at.stat.size > MAX_BYTES) return { state: 'unreadable', why: `it is larger than ${MAX_BYTES} bytes` };
+    return { state: 'ok', buffer: fs.readFileSync(at.full) };
   } catch (err) {
-    if (err.code === 'ENOENT') return { state: 'absent' };
     return { state: 'unreadable', why: err.code || err.message };
   }
 }
 
-/** The records looked at without being named: the ones Emberdoor itself writes, in every state folder. */
+/**
+ * The records looked at without being named: the ones Emberdoor itself writes, in every state folder.
+ * A folder of receipts that cannot be walked is returned as a path itself, to be reported.
+ */
 export function defaultSources(root) {
-  const rel = (file) => posix(path.relative(root, file));
-  const found = [['audit', 'actions.jsonl'], ['decisions.jsonl'], ['approvals.json']].flatMap((parts) => stateFiles(root, ...parts).map(rel));
-  const list = (dir) => {
-    try { return fs.readdirSync(dir, { withFileTypes: true }); } catch (err) { if (err.code === 'ENOENT') return []; throw err; }
+  const found = [];
+  const list = (rel) => {
+    const at = standsAt(root, rel);
+    if (at.state === 'absent') return [];
+    if (at.state === 'there' && at.stat.isDirectory()) {
+      try { return fs.readdirSync(at.full, { withFileTypes: true }); } catch { /* reported below */ }
+    }
+    found.push(rel);
+    return [];
   };
-  for (const receipts of stateFiles(root, 'scratch', 'receipts')) {
-    for (const session of list(receipts).filter((e) => e.isDirectory())) {
-      for (const e of list(path.join(receipts, session.name))) {
-        if (e.isFile() && e.name.endsWith('.json')) found.push(rel(path.join(receipts, session.name, e.name)));
+  for (const dir of STATE_DIRS) {
+    for (const name of ['audit/actions.jsonl', 'decisions.jsonl', 'approvals.json']) {
+      if (standsAt(root, `${dir}/${name}`).state !== 'absent') found.push(`${dir}/${name}`);
+    }
+    const receipts = `${dir}/scratch/receipts`;
+    for (const session of list(receipts)) {
+      const rel = `${receipts}/${session.name}`;
+      if (session.isSymbolicLink()) found.push(rel);
+      else if (session.isDirectory()) {
+        for (const e of list(rel)) if (e.name.endsWith('.json')) found.push(`${rel}/${e.name}`);
       }
     }
   }
-  return found.filter((file) => fs.existsSync(path.join(root, file))).sort();
+  return found.sort();
 }
 
 const shapeProblem = (l, seq, prev) => {
@@ -126,6 +158,12 @@ export function parseChain(buffer) {
 export function verify(root, { include = [] } = {}) {
   const chain = readRecord(root, chainRel(root));
   const result = { exists: chain.state !== 'absent', links: [], breaks: [], uncovered: [], unreadable: [], covered: { rows: 0, files: 0 } };
+  for (const dir of STATE_DIRS) {
+    const rel = `${dir}/audit/chain.jsonl`;
+    if (rel === chainRel(root)) continue;
+    const at = standsAt(root, rel);
+    if (at.state !== 'absent') result.unreadable.push({ path: rel, why: at.state === 'there' ? SECOND_CHAIN : at.why });
+  }
   if (chain.state !== 'ok' && chain.state !== 'absent') {
     result.unreadable.push({ path: chainRel(root), why: chain.why });
     return result;
@@ -140,6 +178,12 @@ export function verify(root, { include = [] } = {}) {
     const links = byPath.get(rel) ?? [];
     const record = readRecord(root, rel);
     if (record.state === 'unreadable') { result.unreadable.push({ path: rel, why: record.why }); continue; }
+    if (record.state === 'not-a-file') {
+      // Something else stands where the record should be: sealed, it was removed; never sealed, it was not read.
+      if (links.length) result.breaks.push({ seq: (isRows(rel) ? links[0] : links.at(-1)).seq, path: rel, why: record.why });
+      else result.unreadable.push({ path: rel, why: record.why });
+      continue;
+    }
     if (record.state === 'absent' && !links.length) { result.unreadable.push({ path: rel, why: 'there is no such file' }); continue; }
     if (isRows(rel)) checkRows(rel, links, record, result);
     else checkFile(rel, links, record, result);
@@ -150,11 +194,6 @@ export function verify(root, { include = [] } = {}) {
 
 function checkRows(rel, links, record, result) {
   const sealed = links.filter((l) => l.kind === 'row');
-  if (record.state === 'not-a-file') {
-    const into = sealed.length ? result.breaks : result.unreadable;
-    into.push({ seq: sealed[0]?.seq, path: rel, why: record.why });
-    return;
-  }
   const { rows, partial } = record.state === 'ok' ? lines(record.buffer) : { rows: [], partial: null };
   const all = partial ? [...rows, partial] : rows;
   for (const [i, link] of sealed.entries()) {
@@ -175,13 +214,11 @@ function checkFile(rel, links, record, result) {
   const last = links.filter((l) => l.kind !== 'row').at(-1);
   if (!last || (last.kind === 'gone' && record.state === 'ok')) {
     if (record.state === 'ok') result.uncovered.push({ path: rel });
-    else if (record.state === 'not-a-file' && !last) result.unreadable.push({ path: rel, why: record.why });
     return;
   }
   if (last.kind === 'gone') return;
-  const changed = (why) => result.breaks.push({ seq: last.seq, path: rel, why, file: record.state !== 'not-a-file', gone: record.state === 'absent' });
+  const changed = (why) => result.breaks.push({ seq: last.seq, path: rel, why, file: true, gone: record.state === 'absent' });
   if (record.state === 'absent') changed(`the file sealed on ${last.at} is gone`);
-  else if (record.state === 'not-a-file') changed(record.why);
   else if (sha(lf(record.buffer)) !== last.digest) changed(`the file changed since it was sealed on ${last.at}`);
   else result.covered.files += 1;
 }
@@ -225,7 +262,8 @@ export function seal(root, { include = [], acceptChanged = false, at = new Date(
   if (!confined(root, file).ok) return { status: 'unreadable', added: [], state: { unreadable: [{ path: chainRel(root), why: 'the chain path is a link or leaves the project' }], breaks: [] } };
   // A project with nothing to seal is left as it was.
   const before = verify(root, { include });
-  if (!before.exists && !before.uncovered.length && !before.unreadable.length) return { status: 'sealed', added: [], state: before };
+  if (before.unreadable.length) return { status: 'unreadable', added: [], state: before };
+  if (!before.exists && !before.uncovered.length) return { status: 'sealed', added: [], state: before };
   mkdirConfined(root, path.dirname(file));
   const lock = `${file}.lock`;
   try { fs.writeFileSync(lock, '', { flag: 'wx' }); } catch (err) {

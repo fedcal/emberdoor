@@ -32,7 +32,13 @@ il lavoro che vuoi conservare, per esempio prima di un commit.
 |---|---|
 | 0 | ogni anello tiene e ogni record sigillato è com'era |
 | 1 | qualcosa non tiene; la riga `BREAKS` indica il primo anello, il file e la riga |
-| 2 | non è stato possibile misurare: nessuna catena, un file illeggibile, un argomento errato |
+| 2 | non è stato possibile misurare: nessuna catena, qualcosa che non si è potuto leggere, una catena in una seconda cartella di stato, un argomento errato. Possono comparire anche righe `BREAKS` |
+
+Un collegamento o una cartella dove dovrebbe esserci un record non viene mai ignorato: è `BREAKS` se il
+percorso era sigillato e `UNREAD` se non lo era. Un record che non si ha il permesso di leggere è `UNREAD`. Un progetto ha una sola catena. Se un'altra
+cartella di stato ne contiene una seconda, `check` la nomina e risponde 2, e `seal` non sigilla nulla finché
+non hai capito perché sono due. In un progetto che ha ancora una cartella di stato più vecchia, `seal` stampa
+il percorso della catena: usa quello.
 
 I record senza anello sono elencati come `not covered`. Non è un errore: un progetto esistente resta
 valido, e senza alcuna catena il controllo risponde 2, mai 0.
@@ -51,11 +57,26 @@ L'impronta precedente resta nella catena. Una **riga** di un registro alterata o
 accettata in questo modo. Se ne trovi una, scopri cosa è successo; per ricominciare devi spostare tu il
 file della catena, e un'ancora che hai conservato mostrerà che l'hai fatto.
 
+## Dove funziona il controllo
+
+Il controllo confronta la catena con i record stessi, quindi funziona solo dove si trovano i record. In una
+copia del progetto che ha la catena ma non un record sigillato, per esempio un clone, il record risulta
+sparito e `check` risponde 1. Controlla sulla macchina che conserva i record, oppure fai il commit del
+registro delle azioni e delle approvazioni insieme alla catena: prima leggi il registro, contiene comandi e
+può contenere segreti. Le ricevute stanno in `.emberdoor/scratch/`, che `init` tiene fuori da git: quando
+una ricevuta è sigillata, controlla su quella macchina. Non eseguire `seal --accept-changed` in una copia:
+può registrare i file mancanti come rimossi.
+
 ## Tenere un'ancora all'esterno
 
 La catena sta accanto ai record. Chi può scrivere entrambi può cambiare un record, cancellare la catena
-e sigillare di nuovo, oppure tagliare gli ultimi anelli: un `check` semplice passa. Lo mostra soltanto
-una copia conservata dove quella persona non può scrivere.
+e sigillare di nuovo, oppure tagliare gli ultimi anelli: un `check` semplice passa. Vale anche per
+l'agente di cui si registrano le azioni: nessun gate protegge il registro o la catena dai suoi comandi
+di shell. Lo mostra soltanto una copia conservata dove quella persona non può scrivere.
+
+Un'ancora, o una firma, copre il proprio anello e quelli precedenti. Gli anelli successivi a quello
+ancorato o firmato si possono ancora tagliare o riscrivere, e il controllo passa. Prendi una nuova ancora
+dopo ogni sigillo.
 
 ```bash
 emberdoor records anchor                       # stampa <numero anello>:<hash>
@@ -66,12 +87,13 @@ Oppure fai il commit della catena e confrontala con un commit. Git viene letto s
 
 ```bash
 git add .emberdoor/audit/chain.jsonl && git commit -m "record anchor"
-emberdoor records check --anchor-commit HEAD
+git rev-parse HEAD                                       # conserva questo id altrove
+emberdoor records check --anchor-commit <id del commit conservato>
 ```
 
-Un commit locale può essere riscritto da chi può scrivere nel repository. Un commit già inviato a un
-ramo che rifiuta i push forzati, oppure la riga stampata conservata in un altro sistema, è un'ancora
-più forte.
+Indica l'id del commit, conservato altrove: un nome di ramo o `HEAD` segue chiunque possa fare commit, che
+può riscrivere la catena e farne di nuovo il commit senza riscrivere la storia. Un commit che esiste solo in
+locale può anche essere scartato; se git non riesce più a leggerlo, `check` risponde 2.
 
 ## Firma: solo la verifica
 
@@ -93,6 +115,6 @@ rilascio. Il comando avvisa se la chiave pubblica si trova dentro il progetto.
 - Che un record fosse vero. Una riga scritta falsamente viene concatenata fedelmente come una vera.
 - Nulla su una modifica fatta prima che il record fosse sigillato.
 - Nulla sulle righe aggiunte dopo l'ultimo sigillo: sono segnalate come non coperte.
-- Senza un'ancora, che la catena non sia stata riscritta o tagliata.
+- Senza un'ancora, che la catena non sia stata riscritta o tagliata; con un'ancora, nulla sugli anelli successivi.
 - Che qualcosa sia successo, se non ne è stato scritto alcun record.
 - Nulla sugli hook o sul rilascio che hai installato. Per questo vedi [Limiti](/it/start/limits/).

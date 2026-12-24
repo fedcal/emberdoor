@@ -28,12 +28,16 @@ function parse(sub, args, root) {
     if (!ALLOWED[sub].includes(flag)) return { wrong: `unknown option ${flag}` };
     if (!VALUED.has(flag)) { options.acceptChanged = true; continue; }
     const value = args[++i];
-    if (value === undefined || value.startsWith('--')) return { wrong: `${flag} takes a value` };
+    if (value === undefined || value === '' || value.startsWith('--')) return { wrong: `${flag} takes a value` };
     if (flag === '--include') {
       const rel = path.relative(root, path.resolve(root, value)).split(path.sep).join('/');
       if (!rel || rel.startsWith('..') || path.isAbsolute(rel) || rel === chainRel(root)) return { wrong: `--include takes a file inside the project, not ${value}` };
       options.include.push(rel);
-    } else options[flag.slice(2).replace(/-(\w)/g, (_, c) => c.toUpperCase())] = value;
+    } else {
+      const key = flag.slice(2).replace(/-(\w)/g, (_, c) => c.toUpperCase());
+      if (key in options) return { wrong: `${flag} is given twice` };
+      options[key] = value;
+    }
   }
   return { options };
 }
@@ -59,30 +63,33 @@ function check(root, options, out) {
   let broken = state.breaks.length > 0;
   let unmeasured = state.unreadable.length > 0;
   const outside = [];
-  if (options.anchor) outside.push(['anchor', checkAnchor(state.links, options.anchor)]);
-  if (options.anchorCommit) outside.push([`chain committed at ${options.anchorCommit}`, checkCommittedAnchor(root, options.anchorCommit)]);
-  if (options.signature || options.publicKey) {
+  if (options.anchor !== undefined) outside.push(['anchor', checkAnchor(state.links, options.anchor)]);
+  if (options.anchorCommit !== undefined) outside.push([`chain committed at ${options.anchorCommit}`, checkCommittedAnchor(root, options.anchorCommit)]);
+  if (options.signature !== undefined || options.publicKey !== undefined) {
     outside.push(['signature', options.signature && options.publicKey
       ? checkSignature(state.links, { signatureFile: options.signature, publicKeyFile: options.publicKey, root })
       : { status: 'unreadable', why: '--signature and --public-key go together' }]);
   }
   for (const [name, r] of outside) {
     if (r.warning) out(`WARNING ${r.warning}`);
-    if (r.status === 'ok') out(`${name}: holds up to link ${r.seq}`);
+    if (r.status === 'ok') out(`${name}: holds up to link ${r.seq}; it says nothing about later links`);
     else out(`${r.status === 'mismatch' ? 'BREAKS ' : 'UNREAD '} ${name}: ${r.why}`);
     broken ||= r.status === 'mismatch';
     unmeasured ||= r.status === 'unreadable';
   }
   if (!state.exists || (!state.links.length && !broken)) {
-    const what = state.exists ? 'the chain is empty' : `there is no chain (${chainRel(root)})`;
-    out(`${broken ? '' : 'could not measure: '}${what}, so nothing here is covered. \`emberdoor records seal\` starts one.`);
+    const unread = state.unreadable.some((u) => u.path === chainRel(root));
+    const what = !state.exists ? `there is no chain (${chainRel(root)})` : unread ? 'the chain could not be read' : 'the chain is empty';
+    // With anything unread, `seal` refuses: do not send the person there.
+    const next = state.unreadable.length ? '' : ' `emberdoor records seal` starts one.';
+    out(`${broken ? '' : 'could not measure: '}${what}, so nothing here is covered.${next}`);
     unmeasured ||= !broken;
   } else {
     const head = anchorOf(state.links);
     out(`${times(state.links.length, 'link')}; as sealed: ${times(state.covered.rows, 'row')}, ${times(state.covered.files, 'file')}. Last good link ${head ?? 'none'}`);
   }
   out(LIMIT);
-  if (!outside.length) out('No anchor was given. Keep the line `emberdoor records anchor` prints somewhere else, or commit the chain, then pass --anchor or --anchor-commit.');
+  if (!outside.length) out('No anchor was given. Keep the line `emberdoor records anchor` prints, or the id of a commit that holds the chain, somewhere else, then pass --anchor or --anchor-commit.');
   return unmeasured ? 2 : broken ? 1 : 0;
 }
 

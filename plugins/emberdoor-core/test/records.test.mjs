@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { createPublicKey } from 'node:crypto';
+import { createPublicKey, generateKeyPairSync, sign } from 'node:crypto';
 import { spawnSync, execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { verifyBytes, checkSignature, signedBytes } from '../lib/record-signature.mjs';
@@ -278,3 +278,149 @@ test('the state folder is found under every name, and with several of them every
   assert.equal(run(both, 'seal').code, 0);
   assert.match(run(both, 'check').out, new RegExp(`${dirs.length} links; as sealed: ${dirs.length} rows`));
 });
+
+// ---- What was not checked, or was replaced, is never answered with 0 -------------------------------
+
+const WIN = process.platform === 'win32';
+const NO_MODES = WIN || process.getuid?.() === 0;
+const link = (dir, rel, target) => { fs.mkdirSync(path.dirname(path.join(dir, rel)), { recursive: true }); fs.symlinkSync(target, path.join(dir, rel)); };
+const literal = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const unread = (r, rel) => { assert.equal(r.code, 2, r.out); assert.match(r.out, new RegExp(`UNREAD +${literal(rel)}: `)); };
+
+test('an option given empty, or given twice, is an error and never a check that was skipped', (t) => {
+  const dir = sealed(t);
+  const anchor = anchorIn(dir);
+  for (const args of [['--anchor', ''], ['--anchor-commit', ''], ['--signature', '', '--public-key', ''], ['--include', ''],
+    ['--anchor', anchor, '--anchor', anchor], ['--anchor-commit', 'HEAD', '--anchor-commit', 'HEAD']]) {
+    const r = run(dir, 'check', ...args);
+    assert.equal(r.code, 2, `${JSON.stringify(args)}: ${r.out}`);
+    assert.match(r.out, /usage:/);
+  }
+});
+
+test('anything put where a record was removed is reported and cannot be accepted', { skip: WIN }, (t) => {
+  for (const put of [(dir) => link(dir, APPROVALS, path.join(dir, 'copy')), (dir) => fs.mkdirSync(path.join(dir, APPROVALS))]) {
+    const dir = sealed(t, { [APPROVALS]: '{}\n', copy: '{}\n' });
+    fs.rmSync(path.join(dir, APPROVALS));
+    assert.equal(run(dir, 'seal', '--accept-changed').code, 0);
+    assert.equal(run(dir, 'check').code, 0, 'the accepted removal');
+    put(dir);
+    const r = run(dir, 'check');
+    assert.equal(r.code, 1, r.out);
+    assert.match(r.out, /BREAKS {2}at link 2: \.emberdoor\/approvals\.json: /);
+    assert.equal(run(dir, 'seal').code, 1);
+    assert.equal(run(dir, 'seal', '--accept-changed').code, 1);
+    assert.equal(run(dir, 'check').code, 1);
+  }
+});
+
+test('a link where an unsealed record would be is listed as not read', { skip: WIN }, (t) => {
+  const cases = [
+    [APPROVALS, APPROVALS, 'nowhere'],
+    [RECEIPT, RECEIPT, 'copy'],
+    ['.emberdoor/scratch/receipts/s2', '.emberdoor/scratch/receipts/s2', '.'],
+    ['.emberdoor/scratch/receipts', '.emberdoor/scratch/receipts', 'empty'],
+    ['.emberdoor/audit', LEDGER, 'empty'],
+  ];
+  for (const [at, named, target] of cases) {
+    const dir = sealed(t, { [LEDGER]: ledger(1), copy: '{}\n', 'empty/.keep': '' });
+    if (at === '.emberdoor/audit') fs.renameSync(path.join(dir, at), path.join(dir, 'moved'));
+    link(dir, at, path.join(dir, target));
+    const r = run(dir, 'check');
+    assert.equal(r.code, 2, `${at}: ${r.out}`);
+    if (at !== '.emberdoor/audit') unread(r, named);
+  }
+  const dir = project(t, { '.foundry/audit/chain.jsonl': '', [LEDGER]: ledger(1) });
+  fs.rmSync(path.join(dir, '.foundry'), { recursive: true });
+  link(dir, '.foundry', path.join(dir, 'nowhere'));
+  unread(run(dir, 'check'), '.foundry/approvals.json');
+});
+
+test('a folder of records that cannot be listed or entered is listed as not read', { skip: NO_MODES }, (t) => {
+  for (const [locked, named] of [['.foundry/audit', '.foundry/audit/actions.jsonl'], ['.emberdoor/scratch/receipts/s1', '.emberdoor/scratch/receipts/s1'], ['.emberdoor/scratch', '.emberdoor/scratch/receipts']]) {
+    const dir = sealed(t, { [APPROVALS]: '{}\n' });
+    write(dir, '.emberdoor/config.json', '{}\n'); // stays the main folder, whatever is added
+    write(dir, `${locked}/${locked.endsWith('audit') ? 'actions.jsonl' : 'main.json'}`, ledger(1));
+    fs.chmodSync(path.join(dir, locked), 0o000);
+    try {
+      unread(run(dir, 'check'), named);
+    } finally {
+      fs.chmodSync(path.join(dir, locked), 0o700);
+    }
+  }
+});
+
+test('a chain in a second state folder stops the check and the seal, and is named', (t) => {
+  const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'records-')));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  write(dir, '.foundry/audit/actions.jsonl', ledger(1, 2, 3));
+  assert.equal(run(dir, 'seal').code, 0);
+  write(dir, '.foundry/audit/actions.jsonl', ledger(1, 9, 3));
+  write(dir, '.emberdoor/config.json', '{}\n');
+  const first = run(dir, 'check');
+  unread(first, '.foundry/audit/chain.jsonl');
+  assert.doesNotMatch(first.out, /records seal` starts one/);
+  const r = run(dir, 'seal');
+  unread(r, '.foundry/audit/chain.jsonl');
+  assert.match(r.out, /Nothing was sealed/);
+  assert.equal(fs.existsSync(path.join(dir, '.emberdoor', 'audit')), false, 'nothing is created');
+  assert.equal(run(dir, 'anchor').code, 2);
+  // With a chain of its own in the main folder, the other one is still not passed over.
+  write(dir, CHAIN, '');
+  unread(run(dir, 'check'), '.foundry/audit/chain.jsonl');
+});
+
+test('a chain that cannot be read is not called empty', { skip: NO_MODES }, (t) => {
+  const dir = sealed(t);
+  fs.chmodSync(path.join(dir, CHAIN), 0o000);
+  try {
+    const r = run(dir, 'check');
+    unread(r, CHAIN);
+    assert.doesNotMatch(r.out, /empty|starts one/);
+  } finally {
+    fs.chmodSync(path.join(dir, CHAIN), 0o600);
+  }
+});
+
+test('an anchor or a signature says nothing about later links, and the output says so', (t) => {
+  const dir = sealed(t);
+  const { privateKey, publicKey: pub } = generateKeyPairSync('ed25519');
+  const [seq, head] = anchorIn(dir).split(':');
+  const outside = project(t, {
+    'key.pem': pub.export({ type: 'spki', format: 'pem' }),
+    'sig.json': JSON.stringify({ v: 1, seq: Number(seq), head, algorithm: 'ed25519', signature: sign(null, signedBytes(Number(seq), head), privateKey).toString('base64') }),
+  });
+  fs.appendFileSync(path.join(dir, LEDGER), `${row(4)}\n${row(5)}\n`);
+  assert.equal(run(dir, 'seal').code, 0);
+  write(dir, CHAIN, `${read(dir, CHAIN).split('\n').slice(0, 3).join('\n')}\n`);
+  assert.equal(run(dir, 'check').code, 0, 'last links cut, no anchor: the stated limit');
+  write(dir, LEDGER, ledger(1, 2, 3, 9));
+  const r = run(dir, 'check', '--anchor', `${seq}:${head}`, '--signature', path.join(outside, 'sig.json'), '--public-key', path.join(outside, 'key.pem'));
+  assert.equal(r.code, 0, r.out);
+  assert.match(r.out, /anchor: holds up to link 3; it says nothing about later links/);
+  assert.match(r.out, /signature: holds up to link 3; it says nothing about later links/);
+  assert.match(r.out, /later links can still be cut or rewritten/);
+});
+
+const PAGES = {
+  en: {
+    later: [/links after the anchored or signed one can still be cut or rewritten/i, /new anchor after each seal/i],
+    copy: [/works only where the records are/i, /receipts/i],
+    moving: [/a branch name or `HEAD` follows whoever can commit/i],
+    agent: [/the agent whose actions are recorded/i],
+  },
+  it: {
+    later: [/gli anelli successivi a quello ancorato o firmato si possono ancora tagliare o riscrivere/i, /nuova ancora dopo ogni sigillo/i],
+    copy: [/funziona solo dove si trovano i record/i, /ricevute/i],
+    moving: [/un nome di ramo o `HEAD` segue chiunque possa fare commit/i],
+    agent: [/l'agente di cui si registrano le azioni/i],
+  },
+};
+for (const [lang, claims] of Object.entries(PAGES)) {
+  test(`the ${lang} page states the limits of an anchor`, () => {
+    const file = fileURLToPath(new URL(`../../../site/src/content/docs/${lang}/how-to/notice-altered-records.md`, import.meta.url));
+    const text = fs.readFileSync(file, 'utf8').replace(/\s+/g, ' ');
+    for (const claim of Object.values(claims).flat()) assert.match(text, claim);
+    assert.doesNotMatch(text, /--anchor-commit (HEAD|main)\b/);
+  });
+}
