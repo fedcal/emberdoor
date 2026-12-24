@@ -57,6 +57,7 @@ Used by scripts in a Foundry checkout and by CI. They do not affect an installed
 |---|---|---|---|
 | `FOUNDRY_LIB_URL` | repository CI and scripts | `scripts/quickstart-timing.mjs` | `scripts/quickstart-timing.mjs` passes the file URL of `lib/foundry.mjs` to its own child process. Repository tooling; not for users. |
 | `GITHUB_STEP_SUMMARY` | repository CI and scripts | `scripts/quickstart-timing.mjs` | GitHub Actions file that `scripts/quickstart-timing.mjs` appends its table to when set. |
+| `GITHUB_ACTIONS` | repository CI and scripts | `scripts/refresh-lifecycle.mjs` | Set by GitHub Actions. `scripts/refresh-lifecycle.mjs` records `verifiedOn` only when it is `true`, stores the address of the run (from `GITHUB_SERVER_URL`, `GITHUB_REPOSITORY` and `GITHUB_RUN_ID`), and prints its errors as annotations. |
 | `RUNNER_OS` | repository CI and scripts | `scripts/quickstart-timing.mjs` | GitHub Actions runner name used by `scripts/quickstart-timing.mjs` to label its table; falls back to `os.type()`. |
 <!-- /gen:internal -->
 

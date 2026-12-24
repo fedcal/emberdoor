@@ -3,7 +3,7 @@ title: Compatibilità
 description: Quale versione di Claude Code prende di mira Foundry, quali campi dello schema dei plugin usa e come verificare la propria installazione.
 sidebar:
   order: 6
-last_reviewed: "2026-12-17"
+last_reviewed: "2026-12-24"
 ---
 
 ## Requisiti
@@ -242,8 +242,8 @@ scritto sui tre valori originali prenda in silenzio il suo ramo di default.
 - **Un comando in background può sembrare finito.** Quando Claude Code sposta un comando in
   background, il risultato non riporta errori e dalla 2.1.349 un hook `PostToolUse` può vedere un successo
   vuoto (changelog, qui non catturato). L'hook `stop-verify.mjs` accetta allora un'esecuzione di test non ancora
-  finita, e il registro delle azioni di `foundry-business` segna il comando come `ok`. Vedi i
-  [Limiti](/foundry/it/start/limits/).
+  finita. Il registro delle azioni di `foundry-business` segna invece quel comando come `pending`, non `ok`.
+  Vedi i [Limiti](/foundry/it/start/limits/).
 - Il contratto degli hook di Foundry è stato riverificato sul binario della 2.1.332 il 2026-11-30
   (la prima verifica, sulla 2.1.250, è del 2026-08-28). Una versione più recente di Claude Code che
   cambiasse i nomi dei campi nel payload degli hook — `last_assistant_message`, `transcript_path`,

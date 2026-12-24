@@ -1,6 +1,6 @@
 ---
 title: About Foundry
-description: What Foundry is, who it is for and not for, the thirteen departments that exist today, and an honest status line with figures dated 2026-12-24.
+description: What Foundry is, who it is for and not for, the fourteen departments that exist today, and an honest status line with figures dated 2026-12-24.
 sidebar:
   order: 1
 last_reviewed: "2026-12-24"
@@ -27,19 +27,20 @@ The list comes from the [README](https://github.com/fedcal/foundry/blob/main/REA
 
 ## What exists today
 
-Thirteen plugins ship, each one a department with its own agents and skills. Every plugin depends on the kernel, `foundry-core`, which holds the gates, the contracts between agents and the governed memory. Counted on 2026-12-24 from the repository root:
+Fourteen plugins ship, each one a department with its own agents and skills. Every plugin depends on the kernel, `foundry-core`, which holds the gates, the contracts between agents and the governed memory. Counted on 2026-12-24 from the repository root:
 
 ```bash
-ls plugins | wc -l                # 13
-ls -d plugins/*/agents/* | wc -l  # 81
-ls -d plugins/*/skills/* | wc -l  # 86
+ls plugins | wc -l                # 14
+ls -d plugins/*/agents/* | wc -l  # 82
+ls -d plugins/*/skills/* | wc -l  # 94
 ```
 
 | Plugin | Department | Agents | Skills |
 |---|---|---|---|
-| `foundry-core` | Kernel: governed memory, contracts, gates, orchestration | 4 | 8 |
+| `foundry-core` | Kernel: governed memory, contracts, gates, orchestration | 4 | 9 |
 | `foundry-dev` | Engineering: architecture, security review, Angular, Spring Boot, databases, APIs | 19 | 19 |
 | `foundry-quality` | Quality: test strategy, contract and end-to-end testing, performance, observability, SRE | 6 | 5 |
+| `foundry-workflow` | Workflow: design, plan, test first, debugging, review, finishing a branch (incubating) | 1 | 7 |
 | `foundry-research` | Research and documentation: domain research, technical discovery, docs engineering | 5 | 5 |
 | `foundry-ai` | AI engineering: retrieval, evaluation, prompts, agent design | 4 | 4 |
 | `foundry-data` | Data science: analysis, model training, evaluation, ML operations | 4 | 4 |

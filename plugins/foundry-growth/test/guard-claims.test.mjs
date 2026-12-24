@@ -76,7 +76,9 @@ function spawnHook(stdin, cwd) {
   // Code session names the real, initialised repository rather than the temp project.
   const env = { ...process.env };
   delete env.CLAUDE_PROJECT_DIR;
-  return spawnSync('node', [HOOK], { input, encoding: 'buffer', cwd, env, maxBuffer: 64 * 1024 * 1024 });
+  // spawnSync ends stdin itself once `input` is written. It was seen once not to (the parent still
+  // held the pipe and the hook waited for its end), so a stall now fails here instead of hanging.
+  return spawnSync('node', [HOOK], { input, encoding: 'buffer', cwd, env, maxBuffer: 64 * 1024 * 1024, timeout: 30_000, killSignal: 'SIGKILL' });
 }
 
 /**
@@ -629,8 +631,36 @@ describe('item 6 — at most 5 fragments, each ≤96 chars, each with a named re
       .trim().split('\n').map((l) => JSON.parse(l));
     const escalation = events.find((e) => e.kind === 'gate_escalated' && e.gate === GATE);
     assert.ok(escalation, 'an escalation the operator cannot see in the metrics is one they cannot tune');
-    assert.equal(escalation.file, 'growth/landing.md');
+    // M100 review F4: a path is stored as a hash, never as text.
+    assert.equal(escalation.file, undefined);
+    assert.match(escalation.fileHash, /^[0-9a-f]{16}$/);
+    assert.ok(!JSON.stringify(events).includes('landing.md'));
     assert.ok(escalation.findings.includes('borrowed-credibility'));
+  });
+
+  // M100 re-review N5 and N6: the same two rules as foundry-core's recorder.
+  test('a tool or agent name that is not an id is recorded as "other"', () => {
+    const root = initRoot();
+    runHook({ ...write(root, 'growth/landing.md', 'Trusted by Acme'), agent_type: 'CANARY name /x' }, root);
+    const text = fs.readFileSync(path.join(root, '.foundry', 'metrics', 'events.jsonl'), 'utf8');
+    assert.ok(!text.includes('CANARY'), text);
+    assert.equal(JSON.parse(text.trim().split('\n')[0]).agentType, 'other');
+    // The same name rule as foundry-core: `team/reviewer` looks exactly like `Users/anna` (B4).
+    const other = initRoot();
+    runHook({ ...write(other, 'growth/landing.md', 'Trusted by Acme'), agent_type: 'team/reviewer' }, other);
+    assert.match(fs.readFileSync(path.join(other, '.foundry', 'metrics', 'events.jsonl'), 'utf8'), /"agentType":"other"/);
+    // This plugin cannot import foundry-core, so its copy of the rule must stay the same text.
+    const rule = String.raw`/^(?:@[a-z0-9][a-z0-9._-]{0,63}\/)?(?!-|[A-Za-z]--)[A-Za-z0-9_][A-Za-z0-9._:-]{0,127}$/`;
+    for (const rel of ['../hooks/guard-claims.mjs', '../../foundry-core/lib/foundry.mjs']) assert.ok(fs.readFileSync(new URL(rel, import.meta.url), 'utf8').includes(rule), rel);
+  });
+
+  test('a link in place of the metrics directory is not followed', { skip: process.platform === 'win32' }, () => {
+    const root = initRoot();
+    const outside = path.join(root, 'elsewhere');
+    fs.mkdirSync(outside);
+    fs.symlinkSync(outside, path.join(root, '.foundry', 'metrics'));
+    runHook(write(root, 'growth/landing.md', 'Trusted by Acme'), root);
+    assert.deepEqual(fs.readdirSync(outside), []);
   });
 
   test('an unwritable metrics path costs the metric, never the decision', () => {

@@ -6,14 +6,14 @@
 // Node standard library only.
 import { readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { emit, readRepo, repoRoot } from './lib/gen-util.mjs';
+import { emit, escapeRegExp, readRepo, repoRoot } from './lib/gen-util.mjs';
 import { countSections, newestRevisionDate } from './lib/roadmap-site.mjs';
 
 const core = JSON.parse(readRepo('plugins/foundry-core/.claude-plugin/plugin.json'));
 const version = core.version;
 
 // Release date: the CHANGELOG heading of the current version, "## [0.2.10] — 2026-12-08".
-const heading = readRepo('CHANGELOG.md').match(new RegExp(`^## \\[${version.replace(/\./g, '\\.')}\\] [—-] (\\d{4}-\\d{2}-\\d{2})`, 'm'));
+const heading = readRepo('CHANGELOG.md').match(new RegExp(`^## \\[${escapeRegExp(version)}\\] [—-] (\\d{4}-\\d{2}-\\d{2})`, 'm'));
 if (!heading) {
   console.error(`gen-status: CHANGELOG.md has no dated heading for ${version}`);
   process.exit(2);

@@ -12,7 +12,7 @@ This page is generated from [`ROADMAP.md`](https://github.com/fedcal/foundry/blo
 ## How to read this roadmap
 
 1. Foundry has one maintainer, and this page shows what the maintainer plans to build.
-2. A milestone is one deliverable with an id such as `M82`; phases and tracks group milestones (170 milestones today).
+2. A milestone is one deliverable with an id such as `M82`; phases and tracks group milestones (182 milestones today).
 3. A milestone lists its exit criteria as boxes. A box is ticked only when the work is merged on `main`.
 4. A milestone is done when every one of its boxes is ticked.
 5. A target such as `0.3.4` is the release a milestone is expected to ship in. It states an order, not a date.
@@ -20,14 +20,14 @@ This page is generated from [`ROADMAP.md`](https://github.com/fedcal/foundry/blo
 
 ### What ids, targets and boxes mean
 
-- **Milestone ids** (M01–M140, M145–M174) are stable: an id is never renumbered or reused. A milestone that dies moves to "Not now" with its reason. Ids that start with E and V name evidence items and validation tests, not milestones.
+- **Milestone ids** (M01–M140, M145–M186) are stable: an id is never renumbered or reused. A milestone that dies moves to "Not now" with its reason. Ids that start with E and V name evidence items and validation tests, not milestones.
 - **Targets** are version numbers (the minor rolls over after patch 10, and a version no longer marks a phase), an ordinal for Track V, or "unassigned" with the decision that orders the milestone. Each milestone reached is a patch release, so an unplanned fix shifts the targets after it. Cite a milestone by its id.
 - **Boxes** are lines that start with `- [x]` (met, with the figure or command output that met it) or `- [ ]` (not met). A partly met box says which part is done.
 - **Status** on this page comes only from a milestone's boxes and headings: done, in progress with the count, not started, or reserved while a milestone has no criteria yet.
 
 ## Progress
 
-87 of 1007 exit-criteria boxes are ticked (9%).
+95 of 1106 exit-criteria boxes are ticked (9%).
 
 The count follows the roadmap's own rule: every line that starts, after optional spaces, with `- [x]` or `- [ ]`, counted under the `### 5.n` heading it follows. Gate boxes belong to their section, so the milestone column is lower than the section column.
 
@@ -35,15 +35,15 @@ The count follows the roadmap's own rule: every line that starts, after optional
 | --- | --- | --- | --- | --- |
 | 5.0 Released | 5 | 5 | 100% | — |
 | 5.3 Phase 1: Foundation | 66 | 111 | 59% | 66 / 104 |
-| 5.4 Phase 2: Business departments | 0 | 79 | 0% | 0 / 73 |
+| 5.4 Phase 2: Business departments | 0 | 80 | 0% | 0 / 74 |
 | 5.5 Phase 3: Security and infrastructure | 0 | 38 | 0% | 0 / 33 |
-| 5.6 Phase 4: Stacks and mobile | 0 | 29 | 0% | 0 / 23 |
+| 5.6 Phase 4: Stacks and mobile | 2 | 29 | 7% | 2 / 23 |
 | 5.7 Phase 5: Standards | 0 | 61 | 0% | 0 / 53 |
 | 5.8 Phase 6: Stabilisation | 0 | 5 | 0% | 0 / 5 |
 | 5.9 Track E: real-world evidence (parallel; gates stable promotions and 1.0.0) | 1 | 9 | 11% | — |
 | 5.10 1.0.0: Declare stability | 0 | 6 | 0% | — |
 | 5.13 Track V: market validation (revision 2d; gates Phases 2–5, the standards work and multi-harness breadth) | 8 | 93 | 9% | 8 / 88 |
-| 5.14 Revision 2e milestones: owned disciplines, evidence and trust (M92–M110) | 7 | 192 | 4% | 7 / 192 |
+| 5.14 Revision 2e milestones: owned disciplines, evidence and trust (M92–M110) | 13 | 192 | 7% | 13 / 192 |
 | 5.15 Revision 2g milestones: the firm layer and the departments (M111–M134) | 0 | 138 | 0% | 0 / 138 |
 | 5.16 Revision 2i milestones: what the analyses declined, and unattended runs (M135–M136) | 0 | 10 | 0% | 0 / 10 |
 | 5.17 Revision 2j milestones: adopting an existing repository (M137–M138) | 0 | 26 | 0% | 0 / 26 |
@@ -51,19 +51,22 @@ The count follows the roadmap's own rule: every line that starts, after optional
 | 5.19 Revision 2l milestone: proof that a passing run means something (M140) | 0 | 5 | 0% | 0 / 5 |
 | 5.20 Revision 2n milestones: visual design and engineering craft (M145–M151) | 0 | 50 | 0% | 0 / 50 |
 | 5.21 Revision 2o milestones: the end-to-end delivery cycle (M152–M164) | 0 | 85 | 0% | 0 / 85 |
-| 5.22 Revision 2o milestones: the integration guides and the desktop application (M165–M171, M173, M174) | 0 | 50 | 0% | 0 / 50 |
+| 5.22 Revision 2o milestones: the integration guides and the desktop application (M165–M171, M173, M174) | 0 | 51 | 0% | 0 / 51 |
 | 5.23 Revision 2o milestones: a direction before the code, type, and the generated look (M172) | 0 | 5 | 0% | 0 / 5 |
-| **All of section 5** | **87** | **1007** | **9%** | **81 / 950** |
+| 5.24 Revision 2p milestones: the first preview of the application, and what follows it (M175–M178) | 0 | 36 | 0% | 0 / 36 |
+| 5.25 Revision 2p milestones: Foundry's own mark, and every detail of an interface (M179–M180) | 0 | 14 | 0% | 0 / 14 |
+| 5.26 Revision 2p milestones: posts, images, video, games, office files, and where Foundry works (M181–M186) | 0 | 47 | 0% | 0 / 47 |
+| **All of section 5** | **95** | **1106** | **9%** | **89 / 1049** |
 
 ## Being worked on now
 
-146 of 170 milestones are current work. The start-now table of ROADMAP.md (section 5.14.1) is the one place that says so; whether a milestone is finished is read from its boxes, not from that table.
+156 of 182 milestones are current work. The start-now table of ROADMAP.md (section 5.14.1) is the one place that says so; whether a milestone is finished is read from its boxes, not from that table.
 
 | Order | Milestones | Count |
 | --- | --- | --- |
-| current work | M01–M62, M66, M68–M104, M106, M107, M109–M134, M148, M152–M159, M162, M165–M169, M172–M174 | 146 |
-| later, ordered by its own gate or trigger | M63–M65, M67, M105, M160, M161, M163, M164, M170, M171 | 11 |
-| order is an open question | M135–M140, M145–M147, M149–M151 | 12 |
+| current work | M01–M62, M66, M68–M104, M106, M107, M109–M134, M148–M150, M152–M159, M162, M165–M169, M172–M176, M179–M181, M184–M186 | 156 |
+| later, ordered by its own gate or trigger | M63–M65, M67, M105, M160, M161, M163, M164, M170, M171, M177, M178, M182, M183 | 15 |
+| order is an open question | M135–M140, M145–M147, M151 | 10 |
 | after the token measurement of M107 | M108 | 1 |
 
 ### What orders the current work
@@ -81,13 +84,19 @@ The count follows the roadmap's own rule: every line that starts, after optional
 | D130 | M172 |
 | D135 | M174 |
 | D135, D136 | M173 |
+| D143 | M180 |
+| D143, D144 | M176 |
+| D145 | M179 |
+| D146, D150 | M175 |
 | D26, D28 | M93 |
 | D26, D28, D33 | M92 |
 | D26, D29, D34 | M95 |
 | D32, D92 | M109 |
+| D120, D148 | M149, M150 |
 | D26 | M94, M100 |
 | D123, D132, D134 | M157–M159 |
 | D123, D132 | M152–M155 |
+| D142, D148 | M181, M184–M186 |
 | D31 | M96–M99, M101–M103, M107 |
 | D24 | M82–M91 |
 | the roadmap's base order | M01–M17, M68–M70, M73 |
@@ -98,7 +107,7 @@ The P0 set, marked in the milestone headings: M92–M95, M100.
 
 ## Milestones
 
-170 milestones (M01–M140, M145–M174), grouped by the section of ROADMAP.md that holds them. The issue link searches GitHub issues whose title starts with the id; a milestone with no match has not been synced yet. The section link opens the milestone in ROADMAP.md.
+182 milestones (M01–M140, M145–M186), grouped by the section of ROADMAP.md that holds them. The issue link searches GitHub issues whose title starts with the id; a milestone with no match has not been synced yet. The section link opens the milestone in ROADMAP.md.
 
 ### 5.3 Phase 1: Foundation
 
@@ -131,11 +140,11 @@ The P0 set, marked in the milestone headings: M92–M95, M100.
 
 ### 5.4 Phase 2: Business departments
 
-17 milestones; 0 of 73 milestone boxes ticked.
+17 milestones; 0 of 74 milestone boxes ticked.
 
 | Id | Milestone | Status | Order | Target | Depends on | GitHub |
 | --- | --- | --- | --- | --- | --- | --- |
-| <a id="m66"></a>**M66** | Agent office | not started, 0 of 14 | current work | `0.4.2` | [M04](#m04), [M06](#m06), [M07](#m07) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M66+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m66--agent-office--target-042) |
+| <a id="m66"></a>**M66** | Agent office | not started, 0 of 15 | current work | `0.4.2` | [M04](#m04), [M06](#m06), [M07](#m07) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M66+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m66--agent-office--target-042) |
 | <a id="m18"></a>**M18** | Accounting core | not started, 0 of 3 | current work | `0.4.3` | [M11](#m11), [M12](#m12) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M18+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m18--accounting-core--target-043) |
 | <a id="m19"></a>**M19** | Accounting EU | not started, 0 of 3 | current work | `0.4.4` | [M18](#m18) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M19+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m19--accounting-eu--target-044) |
 | <a id="m20"></a>**M20** | Accounting Italy | not started, 0 of 4 | current work | `0.4.5` | [M19](#m19) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M20+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m20--accounting-italy--target-045) |
@@ -172,11 +181,11 @@ The P0 set, marked in the milestone headings: M92–M95, M100.
 
 ### 5.6 Phase 4: Stacks and mobile
 
-11 milestones; 0 of 23 milestone boxes ticked.
+11 milestones; 2 of 23 milestone boxes ticked.
 
 | Id | Milestone | Status | Order | Target | Depends on | GitHub |
 | --- | --- | --- | --- | --- | --- | --- |
-| <a id="m44"></a>**M44** | Stack lifecycle data | not started, 0 of 3 | current work | `0.6.7` | [M11](#m11) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M44+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m44--stack-lifecycle-data--target-067) |
+| <a id="m44"></a>**M44** | Stack lifecycle data | in progress, 2 of 3 | current work | `0.6.7` | [M11](#m11) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M44+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m44--stack-lifecycle-data--target-067) |
 | <a id="m45"></a>**M45** | React and Next.js | not started, 0 of 2 | current work | `0.6.8` | [M44](#m44) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M45+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m45--react-and-nextjs--target-068) |
 | <a id="m46"></a>**M46** | Node and TypeScript | not started, 0 of 2 | current work | `0.6.9` | [M44](#m44) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M46+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m46--node-and-typescript--target-069) |
 | <a id="m47"></a>**M47** | Go | not started, 0 of 2 | current work | `0.6.10` | [M44](#m44) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M47+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m47--go--target-0610) |
@@ -242,7 +251,7 @@ The P0 set, marked in the milestone headings: M92–M95, M100.
 
 ### 5.14 Revision 2e milestones: owned disciplines, evidence and trust (M92–M110)
 
-19 milestones; 7 of 192 milestone boxes ticked.
+19 milestones; 13 of 192 milestone boxes ticked.
 
 | Id | Milestone | Status | Order | Target | Depends on | GitHub |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -254,7 +263,7 @@ The P0 set, marked in the milestone headings: M92–M95, M100.
 | <a id="m97"></a>**M97** | Security levels per category, and the gates behind the strict cells | not started, 0 of 10 | current work | unassigned (D31: starts now) | [M82](#m82), [M95](#m95), [M100](#m100) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M97+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m97--security-levels-per-category-and-the-gates-behind-the-strict-cells--target-unassigned-d31-starts-now) |
 | <a id="m98"></a>**M98** | Your rules, enforced: user rules as data, and the CLAUDE.md enforcement audit | not started, 0 of 9 | current work | unassigned (D31: starts now) | [M82](#m82), [M95](#m95), [M83](#m83), [M09](#m09) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M98+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m98--your-rules-enforced-user-rules-as-data-and-the-claudemd-enforcement-audit--target-unassigned-d31-starts-now) |
 | <a id="m99"></a>**M99** | Signed provenance and tamper-evident records | not started, 0 of 5 | current work | unassigned (D31: starts now) | [M07](#m07), [M17](#m17) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M99+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m99--signed-provenance-and-tamper-evident-records--target-unassigned-d31-starts-now) |
-| <a id="m100"></a>**M100** | Gate telemetry and runtime cost, measured: "did the gate help?" | not started, 0 of 10 | current work | unassigned (D26: starts now) · P0 | [M87](#m87), [M04](#m04), [M69](#m69), [M83](#m83), [M93](#m93), [M97](#m97), `V4` | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M100+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m100--gate-telemetry-and-runtime-cost-measured-did-the-gate-help--target-unassigned-d26-starts-now--p0) |
+| <a id="m100"></a>**M100** | Gate telemetry and runtime cost, measured: "did the gate help?" | in progress, 6 of 10 | current work | unassigned (D26: starts now) · P0 | [M87](#m87), [M04](#m04), [M69](#m69), [M83](#m83), [M93](#m93), [M97](#m97), `V4` | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M100+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m100--gate-telemetry-and-runtime-cost-measured-did-the-gate-help--target-unassigned-d26-starts-now--p0) |
 | <a id="m101"></a>**M101** | Orchestration that stops safely: budgets, checkpoints, stop reasons, salvage | not started, 0 of 9 | current work | unassigned (D31: starts now) | [M69](#m69), [M100](#m100) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M101+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m101--orchestration-that-stops-safely-budgets-checkpoints-stop-reasons-salvage--target-unassigned-d31-starts-now) |
 | <a id="m102"></a>**M102** | Learning within the one memory model, and memory that stays fast | not started, 0 of 9 | current work | unassigned (D31: starts now) | [M09](#m09), [M69](#m69), [M100](#m100) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M102+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m102--learning-within-the-one-memory-model-and-memory-that-stays-fast--target-unassigned-d31-starts-now) |
 | <a id="m103"></a>**M103** | Catalogue quality gates: activation testing, collisions, freshness | not started, 0 of 8 | current work | unassigned (D31: starts now) | [M84](#m84), [M88](#m88), [M104](#m104), [M105](#m105) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M103+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m103--catalogue-quality-gates-activation-testing-collisions-freshness--target-unassigned-d31-starts-now) |
@@ -341,8 +350,8 @@ The P0 set, marked in the milestone headings: M92–M95, M100.
 | <a id="m146"></a>**M146** | The rest of colour: logos, briefs, chart series, domain states | not started, 0 of 8 | order is an open question | unassigned (D120; order: Q180) | [M145](#m145), [M94](#m94), [M128](#m128) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M146+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m146--the-rest-of-colour-logos-briefs-chart-series-domain-states--target-unassigned-d120-order-q180) |
 | <a id="m147"></a>**M147** | Visual styles as recipes, glassmorphism first | not started, 0 of 6 | order is an open question | unassigned (D120; order: Q180) | [M145](#m145) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M147+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m147--visual-styles-as-recipes-glassmorphism-first--target-unassigned-d120-order-q180) |
 | <a id="m148"></a>**M148** | Mobile first and responsive, checked on a page | not started, 0 of 7 | current work | unassigned (D120; order: Q180) | [M94](#m94), [M151](#m151) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M148+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m148--mobile-first-and-responsive-checked-on-a-page--target-unassigned-d120-order-q180) |
-| <a id="m149"></a>**M149** | Reuse before writing | not started, 0 of 6 | order is an open question | unassigned (D120; order: Q180) | [M94](#m94), [M137](#m137), [M107](#m107) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M149+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m149--reuse-before-writing--target-unassigned-d120-order-q180) |
-| <a id="m150"></a>**M150** | Choosing a software pattern | not started, 0 of 7 | order is an open question | unassigned (D120; order: Q180) | [M149](#m149) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M150+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m150--choosing-a-software-pattern--target-unassigned-d120-order-q180) |
+| <a id="m149"></a>**M149** | Reuse before writing | not started, 0 of 6 | current work | unassigned (D120, D148; order: Q180) | [M94](#m94), [M137](#m137), [M107](#m107) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M149+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m149--reuse-before-writing--target-unassigned-d120-d148-order-q180) |
+| <a id="m150"></a>**M150** | Choosing a software pattern | not started, 0 of 7 | current work | unassigned (D120, D148; order: Q180) | [M149](#m149) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M150+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m150--choosing-a-software-pattern--target-unassigned-d120-d148-order-q180) |
 | <a id="m151"></a>**M151** | The existing design and frontend assets, strengthened | not started, 0 of 8 | order is an open question | unassigned (D121; order: Q180) | [M147](#m147), [M150](#m150), [M94](#m94), [M104](#m104) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M151+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m151--the-existing-design-and-frontend-assets-strengthened--target-unassigned-d121-order-q180) |
 
 ### 5.21 Revision 2o milestones: the end-to-end delivery cycle (M152–M164)
@@ -367,7 +376,7 @@ The P0 set, marked in the milestone headings: M92–M95, M100.
 
 ### 5.22 Revision 2o milestones: the integration guides and the desktop application (M165–M171, M173, M174)
 
-9 milestones; 0 of 50 milestone boxes ticked.
+9 milestones; 0 of 51 milestone boxes ticked.
 
 | Id | Milestone | Status | Order | Target | Depends on | GitHub |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -376,8 +385,8 @@ The P0 set, marked in the milestone headings: M92–M95, M100.
 | <a id="m167"></a>**M167** | Connect a platform from the application | not started, 0 of 4 | current work | unassigned (D128, D129) | [M165](#m165), [M166](#m166), [M173](#m173) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M167+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m167--connect-a-platform-from-the-application--target-unassigned-d128-d129) |
 | <a id="m168"></a>**M168** | Set up a project by filling in a form | not started, 0 of 5 | current work | unassigned (D125, D128) | [M165](#m165), [M152](#m152), [M173](#m173) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M168+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m168--set-up-a-project-by-filling-in-a-form--target-unassigned-d125-d128) |
 | <a id="m169"></a>**M169** | See the cycle, and reach the page where an approval counts | not started, 0 of 5 | current work | unassigned (D126, D128) | [M168](#m168), [M153](#m153), [M162](#m162), [M173](#m173) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M169+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m169--see-the-cycle-and-reach-the-page-where-an-approval-counts--target-unassigned-d126-d128) |
-| <a id="m170"></a>**M170** | A download that opens without a warning, and stays up to date | not started, 0 of 9 | later, ordered by its own gate or trigger | unassigned (D128) | [M165](#m165), [M167](#m167), [M174](#m174), [M166](#m166) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M170+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m170--a-download-that-opens-without-a-warning-and-stays-up-to-date--target-unassigned-d128) |
-| <a id="m171"></a>**M171** | See which agents are working | not started, 0 of 2 | later, ordered by its own gate or trigger | unassigned (D128) | [M165](#m165), [M66](#m66), [M173](#m173) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M171+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m171--see-which-agents-are-working--target-unassigned-d128) |
+| <a id="m170"></a>**M170** | A download that opens without a warning, and stays up to date | not started, 0 of 10 | later, ordered by its own gate or trigger | unassigned (D128, D141) | [M165](#m165), [M167](#m167), [M174](#m174), [M166](#m166) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M170+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m170--a-download-that-opens-without-a-warning-and-stays-up-to-date--target-unassigned-d128-d141) |
+| <a id="m171"></a>**M171** | See which agents are working | not started, 0 of 2 | later, ordered by its own gate or trigger | unassigned (D128, D140) | [M165](#m165), [M66](#m66), [M173](#m173) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M171+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m171--see-which-agents-are-working--target-unassigned-d128-d140) |
 | <a id="m173"></a>**M173** | Every screen of the application, designed for the person and seen before it is built | not started, 0 of 7 | current work | unassigned (D135, D136) | none | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M173+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m173--every-screen-of-the-application-designed-for-the-person-and-seen-before-it-is-built--target-unassigned-d135-d136) |
 | <a id="m174"></a>**M174** | Who made Foundry, and everyone who contributed | not started, 0 of 5 | current work | unassigned (D135) | [M165](#m165) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M174+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m174--who-made-foundry-and-everyone-who-contributed--target-unassigned-d135) |
 
@@ -389,9 +398,42 @@ The P0 set, marked in the milestone headings: M92–M95, M100.
 | --- | --- | --- | --- | --- | --- | --- |
 | <a id="m172"></a>**M172** | A direction a person approves, rules for type, and dated advice on the generated look | not started, 0 of 5 | current work | unassigned (D130) | [M145](#m145) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M172+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m172--a-direction-a-person-approves-rules-for-type-and-dated-advice-on-the-generated-look--target-unassigned-d130) |
 
+### 5.24 Revision 2p milestones: the first preview of the application, and what follows it (M175–M178)
+
+4 milestones; 0 of 36 milestone boxes ticked.
+
+| Id | Milestone | Status | Order | Target | Depends on | GitHub |
+| --- | --- | --- | --- | --- | --- | --- |
+| <a id="m175"></a>**M175** | The first public preview of the application | not started, 0 of 12 | current work | unassigned (D146, D150) | none | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M175+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m175--the-first-public-preview-of-the-application--target-unassigned-d146-d150) |
+| <a id="m176"></a>**M176** | A window that fits the person: size, zoom, spacing, menus, footer | not started, 0 of 7 | current work | unassigned (D143, D144) | [M165](#m165), [M173](#m173) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M176+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m176--a-window-that-fits-the-person-size-zoom-spacing-menus-footer--target-unassigned-d143-d144) |
+| <a id="m177"></a>**M177** | The office of agents, and a conversation with them | not started, 0 of 9 | later, ordered by its own gate or trigger | unassigned (D140, D152) | [M165](#m165), [M173](#m173) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M177+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m177--the-office-of-agents-and-a-conversation-with-them--target-unassigned-d140-d152) |
+| <a id="m178"></a>**M178** | In the stores that can take the application | not started, 0 of 8 | later, ordered by its own gate or trigger | unassigned (D138, D141) | [M165](#m165) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M178+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m178--in-the-stores-that-can-take-the-application--target-unassigned-d138-d141) |
+
+### 5.25 Revision 2p milestones: Foundry's own mark, and every detail of an interface (M179–M180)
+
+2 milestones; 0 of 14 milestone boxes ticked.
+
+| Id | Milestone | Status | Order | Target | Depends on | GitHub |
+| --- | --- | --- | --- | --- | --- | --- |
+| <a id="m179"></a>**M179** | A logo, a press kit and a media kit for the application and for Foundry | not started, 0 of 7 | current work | unassigned (D145) | none | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M179+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m179--a-logo-a-press-kit-and-a-media-kit-for-the-application-and-for-foundry--target-unassigned-d145) |
+| <a id="m180"></a>**M180** | Menus, buttons, labels and feedback, checked on any built page | not started, 0 of 7 | current work | unassigned (D143) | none | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M180+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m180--menus-buttons-labels-and-feedback-checked-on-any-built-page--target-unassigned-d143) |
+
+### 5.26 Revision 2p milestones: posts, images, video, games, office files, and where Foundry works (M181–M186)
+
+6 milestones; 0 of 47 milestone boxes ticked.
+
+| Id | Milestone | Status | Order | Target | Depends on | GitHub |
+| --- | --- | --- | --- | --- | --- | --- |
+| <a id="m181"></a>**M181** | A post that a program can judge before a person publishes it | not started, 0 of 10 | current work | unassigned (D142, D148) | none | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M181+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m181--a-post-that-a-program-can-judge-before-a-person-publishes-it--target-unassigned-d142-d148) |
+| <a id="m182"></a>**M182** | One message as a set of images, each measured | not started, 0 of 6 | later, ordered by its own gate or trigger | unassigned (D142) | [M181](#m181) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M182+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m182--one-message-as-a-set-of-images-each-measured--target-unassigned-d142) |
+| <a id="m183"></a>**M183** | A video and its subtitles, checked before delivery | not started, 0 of 8 | later, ordered by its own gate or trigger | unassigned (D142) | [M181](#m181) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M183+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m183--a-video-and-its-subtitles-checked-before-delivery--target-unassigned-d142) |
+| <a id="m184"></a>**M184** | A game that is said to run, runs | not started, 0 of 9 | current work | unassigned (D142, D148) | [M94](#m94) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M184+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m184--a-game-that-is-said-to-run-runs--target-unassigned-d142-d148) |
+| <a id="m185"></a>**M185** | One page that says where Foundry works, and where it only advises | not started, 0 of 7 | current work | unassigned (D142, D148) | none | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M185+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m185--one-page-that-says-where-foundry-works-and-where-it-only-advises--target-unassigned-d142-d148) |
+| <a id="m186"></a>**M186** | What an office file still holds, before it is sent | not started, 0 of 7 | current work | unassigned (D142, D148) | [M11](#m11) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M186+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m186--what-an-office-file-still-holds-before-it-is-sent--target-unassigned-d142-d148) |
+
 ## Not now
 
-50 items are deliberately not planned now, each with its reason and the condition that reopens it, as section 9 of ROADMAP.md records them. A row marked as superseded says so in its own text.
+59 items are deliberately not planned now, each with its reason and the condition that reopens it, as section 9 of ROADMAP.md records them. A row marked as superseded says so in its own text.
 
 | Item | Not now because | Revisit when |
 | --- | --- | --- |
@@ -445,7 +487,16 @@ The P0 set, marked in the milestone headings: M92–M95, M100.
 | A phone application (revision 2o) | **insufficient evidence of value**: D133 makes it possible; approvals on a phone are the platforms' own applications today | T41 fires: a user of M169 names what the platform's page does not let them do on a phone |
 | The paid comparison of sites made with and without the direction, type and look rules (revision 2o) | **insufficient evidence of value**: it was not approved | the maintainer approves its cost; M84 has a verdict to build on |
 | Third-party skills and plugins for web design as dependencies or copied text (revision 2o) | **deliberately deferred trade** (D28): Foundry writes its own rules and copies none | never as a copy; a pinned tool the user installs is a guide of M166 |
+| A terminal inside the window of the application (revision 2p) | **blocked by unresolved dependency**: the stable version of the component, [`node-pty` 1.1.0](https://github.com/microsoft/node-pty/releases/tag/v1.1.0), has no ready build for Linux and is compiled by a script at installation, which this repository does not run (ADR-0011). Q202 asks the maintainer | its stable version has ready builds for the three systems, or Q202 is answered "inside the window" |
+| Writing to one agent from the application (revision 2p) | **blocked by unresolved dependency**: we found no way for another program in [Claude Code's documentation](https://code.claude.com/docs/en/sub-agents); it can be done in the terminal | its documentation describes one |
+| The Mac App Store, and the application on a phone's stores (revision 2p) | **blocked by unresolved dependency**: their closed environments do not let it run the programs it needs (our conclusion; the rules and their addresses are in M178) | a version that needs no program of the computer is wanted (T41) |
+| Snap, Flathub, the official Homebrew list, and the official Debian and Fedora lists (revision 2p) | **insufficient evidence of value**: each asks for a manual approval, a following the project does not have, or a build from their own packages (addresses in M178; Fedora not verified) | a user asks for one of them by name |
+| A generator of images, video, music or voices, inside Foundry or called by it (revision 2p) | **deliberately deferred trade** (our view, Q209): cost, rights and the rules of Anthropic's directory | Q209 is answered otherwise |
+| Publishing a post, an image or a video by program (revision 2p) | **deliberately deferred trade** (D134): a person publishes | the approval ledger of M25 has been used on real posts and a user asks for it |
+| Games for the web, Unity and Unreal (revision 2p) | **insufficient evidence of value**; for Unity and Unreal, their terms were not read by a lawyer | M184 has been used on one real game and a user names the engine |
+| Checking a PDF; filling office templates; matching the numbers of a document with their sources (revision 2p) | **blocked by unresolved dependency**: a program outside the kernel for the first; M106, M111 and M113 for the others | M186 has been used on real files and those milestones are closed |
+| A screen with the costs of a project in the application (revision 2p) | **insufficient evidence of value**: the platforms give no common figure, and the application meters nothing (D122) | a user of the preview asks for it, and one platform's figure can be read |
 
 ## Open questions
 
-80 questions are open. Each is stated as a question with the milestone it blocks; none is answered until the maintainer answers it. They are listed in [section 7.2 of ROADMAP.md](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#72-maintainer-decisions-and-remaining-open-questions).
+97 questions are open. Each is stated as a question with the milestone it blocks; none is answered until the maintainer answers it. They are listed in [section 7.2 of ROADMAP.md](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#72-maintainer-decisions-and-remaining-open-questions).

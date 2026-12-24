@@ -101,7 +101,7 @@ const TOOLS = [
   {
     name: 'contract_validate',
     description:
-      'Validate a JSON artifact against a Foundry contract schema (finding.v1, adr.v1, plan.v1, requirement.v1, risk.v1, estimate.v1, compliance-check.v1, review.v1, handoff.v2 (supersedes handoff.v1, which stays valid), handoff.v1, fact.v1, tracker-item.v1, check-result.v1, pack.v2, strike.v1). Returns the list of violations. To dry-run the artifact you are about to hand to blackboard_write, pass `agent` as well: the envelope fields blackboard_write injects for you (`schema`, `producedBy`) are then injected here too, so the dry run and the real write agree.',
+      'Validate a JSON artifact against a Foundry contract schema (finding.v1, adr.v1, plan.v1, requirement.v1, risk.v1, estimate.v1, compliance-check.v1, review.v1, handoff.v2 (supersedes handoff.v1, which stays valid), handoff.v1, fact.v1, tracker-item.v1, check-result.v1, pack.v2, strike.v1, design.v1, plan.v2, debug.v1, review.v2). Returns the list of violations. To dry-run the artifact you are about to hand to blackboard_write, pass `agent` as well: the envelope fields blackboard_write injects for you (`schema`, `producedBy`) are then injected here too, so the dry run and the real write agree.',
     annotations: READ_ONLY,
     inputSchema: {
       type: 'object',

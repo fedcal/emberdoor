@@ -60,6 +60,11 @@ export default defineConfig({
           items: [{ autogenerate: { directory: 'start' } }],
         },
         {
+          label: 'Integrations',
+          translations: { it: 'Integrazioni' },
+          items: [{ autogenerate: { directory: 'integrations' } }],
+        },
+        {
           label: 'Tutorials',
           translations: { it: 'Tutorial' },
           items: [{ autogenerate: { directory: 'tutorials' } }],
@@ -114,6 +119,7 @@ export default defineConfig({
               items: [
                 { slug: 'project/community' },
                 { slug: 'project/contributing' },
+                { slug: 'project/contributors' },
                 { slug: 'project/security' },
               ],
             },

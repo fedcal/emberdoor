@@ -60,7 +60,7 @@ L'`effort` nel frontmatter degli agenti accetta `low`, `medium`, `high`, `xhigh`
 
 ### Classi degli agenti
 
-81 agenti sono classificati in `data/agent-classes.json`: 38 architecture, 40 implementation, 2 extraction, 1 adversarial-verification. La seconda etichettatura cieca (`independentClass`) concorda con `class` per 63 su 81 agenti e differisce per 18.
+82 agenti sono classificati in `data/agent-classes.json`: 38 architecture, 41 implementation, 2 extraction, 1 adversarial-verification. La seconda etichettatura cieca (`independentClass`) concorda con `class` in 63 casi su 81 etichettati così e differisce per 18.
 
 <!-- gen:models:end -->
 
@@ -150,7 +150,7 @@ Ogni agente in `agent-classes.json` ha anche `independentClass`, una seconda eti
 senza le righe di modello ed effort e prima di leggere le dichiarazioni (62 su 81 concordano con modello
 ed effort dichiarati, kappa di Cohen 0,57, un solo etichettatore, non verità di riferimento). L'audit
 riporta quante differiscono da `class`; non blocca mai su questo. Una riga «pianificazione» per la tabella
-è proposta in `docs/proposals/m68-planning-row.md` e non è adottata.
+è stata decisa il 2026-12-08 e non è ancora applicata (`docs/proposals/m68-planning-row.md`).
 
 ## Cache e token
 
