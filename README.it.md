@@ -20,7 +20,7 @@ Emberdoor è un framework costruito su Claude. Riproduce i reparti tecnici, econ
 </div>
 
 
-Versione 0.3.4, pre-1.0, un solo maintainer.
+Versione 0.3.5, pre-1.0, un solo maintainer.
 
 ## I reparti
 
@@ -57,7 +57,7 @@ Regole applicate, non suggerite: così è garantito il lavoro dei reparti. I gat
 | [`subagent-firewall`](https://emberdoor.federicocalo.dev/it/reference/gates/subagent-firewall/) | La risposta di un subagente supera 900 token stimati (tre volte `handoffSummaryTokenBudget`, predefinito 300) | Una risposta sotto quella soglia, per quanto lunga sembri |
 | [Validazione dei contratti](https://emberdoor.federicocalo.dev/it/concepts/contracts/) | `blackboard_write` riceve un artefatto che non rispetta il suo JSON Schema versionato (ventuno schemi) | Se un artefatto valido è vero |
 
-Tutti i 20 gate sono elencati in [Gate](https://emberdoor.federicocalo.dev/it/reference/gates/). Leggi i [Limiti](https://emberdoor.federicocalo.dev/it/start/limits/) prima di affidarti a uno di essi: le regole Bash cercano nel testo grezzo del comando, e le modalità auto e bypassPermissions di Claude Code instradano molte modifiche tramite Bash ([anthropics/claude-code#89251](https://github.com/anthropics/claude-code/issues/89251), aperta). Un file scritto tramite la shell è giudicato dalle regole dei segreti e dei percorsi protetti solo quando il comando stesso nomina la destinazione e il contenuto (`sed -i`, un heredoc, `tee`, una redirezione, `cp`, `mv`); una scrittura fatta da un processo figlio (`npm install`, uno script, `make`), dal codice in linea di un altro programma o tramite una variabile non è giudicata.
+Tutti i 21 gate sono elencati in [Gate](https://emberdoor.federicocalo.dev/it/reference/gates/). Leggi i [Limiti](https://emberdoor.federicocalo.dev/it/start/limits/) prima di affidarti a uno di essi: le regole Bash cercano nel testo grezzo del comando, e le modalità auto e bypassPermissions di Claude Code instradano molte modifiche tramite Bash ([anthropics/claude-code#89251](https://github.com/anthropics/claude-code/issues/89251), aperta). Un file scritto tramite la shell è giudicato dalle regole dei segreti e dei percorsi protetti solo quando il comando stesso nomina la destinazione e il contenuto (`sed -i`, un heredoc, `tee`, una redirezione, `cp`, `mv`); una scrittura fatta da un processo figlio (`npm install`, uno script, `make`), dal codice in linea di un altro programma o tramite una variabile non è giudicata.
 
 ## Installazione
 
@@ -106,7 +106,7 @@ Non esiste un comando `emberdoor` nudo. Claude Code mette la directory `bin/` di
 
 ## Profili
 
-Un profilo abilita un insieme di plugin e può solo restringere le impostazioni. Dalla 0.2.9 non aggiunge mai regole `allow`, non imposta mai `defaultMode` e non abbassa mai `enforcement`; stampa come JSON la parte che allenta, da applicare tu nel tuo editor. I profili stanno nella directory `profiles/` del repository, non dentro un plugin installato, quindi un'installazione dal marketplace non li trova. Esegui il comando da un clone, dentro il tuo progetto:
+Un profilo abilita un insieme di plugin e può solo restringere le impostazioni. Dalla 0.2.9 non aggiunge mai regole `allow`, non imposta mai `defaultMode` e non abbassa mai `enforcement`; stampa come JSON la parte che allenta, da applicare tu nel tuo editor. I profili stanno nella directory `profiles/` del repository, non dentro un plugin installato. Dopo un'installazione dal marketplace, esegui la CLI dalla copia del marketplace che Claude Code conserva (vedi [Installazione](https://emberdoor.federicocalo.dev/it/start/installation/)), oppure da un clone, dentro il tuo progetto:
 
 ```bash
 node /path/to/emberdoor/plugins/emberdoor-core/bin/emberdoor.mjs profile oss-library
@@ -116,16 +116,16 @@ Senza nome elenca i cinque profili. Il comando rifiuta di girare fuori da un rep
 
 ## Che cosa c'è nel repository
 
-Quindici plugin, 82 agenti, 95 skill e ventuno schemi di contratto. La vetrina è `emberdoor-core` (kernel: gate, contratti, memoria governata, server MCP, CLI), `emberdoor-dev` e `emberdoor-quality`. Ogni altro plugin è un'estensione, elencata nella [pagina Estensioni](https://emberdoor.federicocalo.dev/it/plugins/extensions/). Ogni plugin dichiara `dependencies: [emberdoor-core]`.
+Quindici plugin, 82 agenti, 95 skill e ventuno schemi di contratto. `emberdoor-core` è il kernel: gate, contratti, memoria governata, server MCP e CLI. Gli altri sono reparti, elencati nella [pagina Plugin](https://emberdoor.federicocalo.dev/it/plugins/). Ogni plugin dichiara `dependencies: [emberdoor-core]`.
 
 Dalla radice del repository, ogni comando produce il numero accanto:
 
 ```bash
-ls plugins | wc -l                      # 15 plugins
+ls -d plugins/*/.claude-plugin | wc -l # 15 plugins
 ls -d plugins/*/agents/* | wc -l        # 82 agents
 ls -d plugins/*/skills/* | wc -l        # 95 skills
 ls plugins/emberdoor-core/schemas | wc -l # 21 schemas
-node --test 'plugins/*/test/*.test.mjs' # 4424 tests, 0 failures
+node --test 'plugins/*/test/*.test.mjs' # 5218 tests, 0 failures
 ```
 
 Il conteggio dei test è stato misurato il 2026-12-24 (macOS, Node v26.13.1, 100 s). La CI gira su Linux, Windows e macOS. I test che passano mostrano che i gate fanno ciò per cui sono scritti. Non mostrano che i gate migliorino gli esiti: non esiste alcuna esecuzione sugli esiti.

@@ -30,7 +30,7 @@ L'elenco viene dal [README](https://github.com/fedcal/emberdoor/blob/main/README
 Sono distribuiti quindici plugin, ciascuno un dipartimento con i propri agenti e le proprie skill. Ogni plugin dipende dal kernel, `emberdoor-core`, che contiene i gate, i contratti tra agenti e la memoria governata. Conteggio del 2026-12-24, dalla radice del repository:
 
 ```bash
-ls plugins | wc -l                # 14
+ls -d plugins/*/.claude-plugin | wc -l # 14
 ls -d plugins/*/agents/* | wc -l  # 82
 ls -d plugins/*/skills/* | wc -l  # 94
 ```
@@ -53,7 +53,7 @@ ls -d plugins/*/skills/* | wc -l  # 94
 | `emberdoor-business` | Governance per un'azienda gestita come flotta di agenti | 3 | 4 |
 | `emberdoor-delivery` | In incubazione. Un controllo della strada verso la produzione sulle piattaforme dell'utente | 0 | 1 |
 
-La tabella conta i file per directory; la pagina di ogni plugin sotto [Plugin](/it/plugins/extensions/) li elenca. Altri dieci dipartimenti sono pianificati e non costruiti: contabilità, marketing, vendite, supporto, persone, acquisti, sicurezza, infrastruttura, mobile e standard. Aspettano il gate della Track V e sono descritti nella sezione 3.3 della [roadmap](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md).
+La tabella conta i file per directory; la pagina di ogni plugin sotto [Plugin](/it/plugins/extensions/) li elenca. Altri dipartimenti sono pianificati e non costruiti, tra cui contabilità, marketing, vendite, supporto, persone, acquisti, sicurezza, infrastruttura, mobile e standard. Aspettano il gate della Track V e sono descritti nella sezione 3.3 della [roadmap](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md).
 
 ## Stato
 
@@ -61,7 +61,7 @@ Le cifre seguenti sono del 2026-12-24.
 
 | Fatto | Stato | Fonte |
 |---|---|---|
-| Versione | 0.3.4, taggata il 2026-12-18 | `plugins/emberdoor-core/.claude-plugin/plugin.json`, `git tag` |
+| Versione | 0.3.5, taggata il 2026-12-24 | `plugins/emberdoor-core/.claude-plugin/plugin.json`, `git tag` |
 | Stabilità | Pre-1.0. Le interfacce possono cambiare tra un rilascio e l'altro. | README |
 | Maintainer | Uno. La roadmap classifica la perdita del maintainer come rischio R1, «esistenziale». | `ROADMAP.md` sezione 7 |
 | Utenti esterni | Nessuno documentato. Il 2026-12-05 la roadmap registrava 0 stelle, 0 fork e ogni issue aperta dal maintainer. | `ROADMAP.md` sezione 5.13 |

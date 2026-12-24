@@ -50,6 +50,17 @@ for (const lang of ['en', 'it']) {
   else if (/[^\s>]<(a|span)\b|<\/(a|span)>(?=[^\s])/.test(line)) problems.push(`${lang}: words in the footer line are joined with no space`);
 }
 
+// One entry of the main menu is lit on each page: the page's own, or else the one of its section.
+for (const lang of ['en', 'it']) {
+  for (const [path, expected] of [['project/roadmap/', 'project/roadmap/'], ['project/changelog/', 'project/changelog/'], ['project/mission/', 'project/'], ['project/', 'project/'], ['start/quickstart/', 'start/']]) {
+    const page = read(join(dist, lang, path, 'index.html'));
+    for (const [menu] of page.matchAll(/<nav class="site-nav[\s\S]*?<\/nav>/g)) {
+      const lit = [...menu.matchAll(/<a\b[^>]*>/g)].map(([tag]) => tag).filter((tag) => tag.includes('aria-current=')).map((tag) => tag.match(/href="([^"]*)"/)?.[1]);
+      if (lit.join() !== `/${lang}/${expected}`) problems.push(`/${lang}/${path}: the menu lights ${lit.join(', ') || 'nothing'} instead of /${lang}/${expected}`);
+    }
+  }
+}
+
 if (problems.length) {
   console.error(`check-header: ${problems.length} problem(s)`);
   for (const p of problems) console.error(`  ${p}`);

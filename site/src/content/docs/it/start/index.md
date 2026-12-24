@@ -8,6 +8,10 @@ last_reviewed: "2026-12-24"
 
 La documentazione ha cinque porte. Scegli quella che corrisponde a ciò che vuoi fare adesso.
 
+**Arrivi da Foundry?** È lo stesso progetto con un nome nuovo: [che cosa eseguire una volta](/it/start/upgrade/).
+
+È in preparazione un'applicazione desktop, prima per Linux.
+
 ## Aggiungerlo a un progetto che hai già
 
 - [Aggiungere Emberdoor a un progetto esistente](/it/integrations/add-to-existing-project/) è la pagina da leggere per prima.
