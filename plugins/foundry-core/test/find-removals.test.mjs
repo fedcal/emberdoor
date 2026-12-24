@@ -1,4 +1,5 @@
 /** findReaches(): what a search that deletes or runs a program can reach (ROADMAP M95). */
+import './fixtures/own-home.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
