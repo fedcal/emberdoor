@@ -8,6 +8,7 @@ import { openForm } from '../../src/core/delivery-form.mjs';
 import { guidesFor, readGuides } from '../../src/core/guides.mjs';
 import { defaultPreferences } from '../../src/core/preferences.mjs';
 import { createSession } from '../../src/core/session.mjs';
+import { TEXTS } from '../../src/locales/index.mjs';
 import { PARTS } from '../../src/parts/index.mjs';
 import { bundleScreens, textsOutsideText } from '../native/bundle.mjs';
 
@@ -85,6 +86,29 @@ test('nothing waits is said only when all of it was read', async () => {
     assert.doesNotMatch(approvals, /Nothing waits/, JSON.stringify(part));
     assert.match(approvals, /I do not know whether a decision waits for you/);
   }
+});
+
+test('beside what waits it is said that nobody has seen a real one here, also when nothing waits', async () => {
+  const words = { en: /has not yet been tried with a release that really waits for approval\. Check on GitHub before you rely on this list\./, it: /non è ancora stata provata con un rilascio che aspetta davvero un’approvazione\. Prima di fidarti di questo elenco, controlla su GitHub\./ };
+  for (const [language, sentence] of Object.entries(words)) for (const answer of [EXAMPLE, withWaiting({ items: [], state: 'none' }), withWaiting({ items: [], more: true })]) {
+    const { project, approvals } = await pages(answer, { language });
+    assert.match(approvals, sentence, language);
+    assert.equal(sentence.test(project), answer === EXAMPLE, 'on Home beside the list, when there is one');
+  }
+  assert.doesNotMatch((await pages(null)).approvals, words.en, 'before a reading there is no list');
+});
+
+test('a reading asked too often is refused with how long to wait, and the one that is shown stays', async () => {
+  let refuse = false;
+  const session = createSession({ parts: PARTS, ask: async (command) => (command === 'remote.ask' && refuse ? { ok: false, error: 'too-often' } : { ok: true, data: { 'app.state': { settings: defaultPreferences('en'), person: '', version: '', project: null }, 'project.choose': { name: 'rooms', path: '/work/rooms' }, 'delivery.read': readDelivery(FILE), 'remote.ask': EXAMPLE }[command] }) });
+  await session.start();
+  await session.chooseProject();
+  await session.askRemote();
+  refuse = true;
+  await session.askRemote();
+  assert.deepEqual([session.getState().status.key, session.getState().remote], ['error.too-often', EXAMPLE]);
+  assert.match(TEXTS.en['error.too-often'], /a minute/);
+  assert.match(TEXTS.it['error.too-often'], /un minuto/);
 });
 
 test('a deployment that was replaced, one not found and one not read are three different things', async () => {

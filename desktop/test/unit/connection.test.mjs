@@ -65,6 +65,7 @@ test('the program starts by its full path, away from the project, with fixed wor
   assert.ok(timeoutMs > 0 && timeoutMs <= 60_000);
   assert.ok(!JSON.stringify(env).includes('planted'));
   assert.deepEqual([env.DBUS_SESSION_BUS_ADDRESS, env.XDG_RUNTIME_DIR], ['unix:path=/run/bus', '/run/user/1'], 'on Linux the program finds its own sign-in through these');
+  assert.equal(env.GH_TELEMETRY, 'false', 'the program does not tell its maker that this app used it');
   assert.ok(!JSON.stringify(result).includes('gho_'), 'what the program printed goes nowhere');
   const windows = computer({ programs: ['gh.exe'], platform: 'win32' });
   assert.equal((await windows.connections.check(guideOf('github'))).state, 'connected');

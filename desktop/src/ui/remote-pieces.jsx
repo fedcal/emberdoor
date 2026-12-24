@@ -146,6 +146,12 @@ function Held({ item, primary }) {
   );
 }
 
+/** Until somebody has seen one: no real release that waits was ever read. It is said also when nothing waits. */
+function Untried() {
+  const { say } = useRemote();
+  return <Message id="untried" tone="info">{say('untried')}</Message>;
+}
+
 /** On Home, before anything else: what this person may decide. Nothing is there when nothing is known to wait for them. */
 export function WaitsForYou() {
   const { session } = useInterface();
@@ -153,7 +159,7 @@ export function WaitsForYou() {
   const { mine } = heldIn(remote);
   if (mine.length === 0) return null;
   const items = mine.map((item) => ({ key: item.id, content: <Words>{say('held', { what: what(item), name: visible(item.name) })}</Words> }));
-  return <Section id="waits-for-you" lead calls title={say('decisions.yours')}><List items={items} /><RemoteFrom /><Button id="see-decisions" primary onPress={() => session.show('approvals')}>{say('see-decisions')}</Button></Section>;
+  return <Section id="waits-for-you" lead calls title={say('decisions.yours')}><List items={items} /><Untried /><RemoteFrom /><Button id="see-decisions" primary onPress={() => session.show('approvals')}>{say('see-decisions')}</Button></Section>;
 }
 
 /** The decisions of the project as the platform has them. `children` are the ways to its pages. */
@@ -171,6 +177,7 @@ export function RemoteDecisions({ children }) {
         {kind === 'nothing' && <Words>{say('decisions.nothing.explain')}</Words>}
         {first.map((item, i) => <Held key={item.id} item={item} primary={i === 0 && mine.length > 0} />)}
         {more && <Message tone="info">{say('decisions.more')}</Message>}
+        {remote.state === 'read' && <Untried />}
         <RemoteAnswer />
         <AskRemote primary={mine.length === 0} />
         {children}

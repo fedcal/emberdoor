@@ -6,9 +6,10 @@
  *
  * Who reads it from the disk adds `folder`, the name of that folder, and `other` (computer/state-folder.mjs).
  *
- * An environment is { id, name, role, approval, url, opens, unusual }: `approval` is null when the file names none,
- * `opens` is true when its address may be opened, and `unusual` when the name of the site has letters that can look
- * like others. `url` is then in the form that programs use, `xn--`. `pages` are those of the project on its platform.
+ * An environment is { id, name, remoteName, role, approval, url, opens, unusual }: `approval` is null when the file names
+ * none, `opens` is true when its address may be opened, and `unusual` when the name of the site has letters that can look
+ * like others. `url` is then in the form that programs use, `xn--`. `remoteName` is what its platform calls it: the
+ * file can say it, else it is the id. `pages` are those of the project on its platform, and `repository` its name there, or null.
  */
 import { PRODUCT } from './identity.mjs';
 import { plain } from './plain.mjs';
@@ -23,7 +24,10 @@ export const APPROVALS = Object.freeze(['platform', 'manual', 'ticket']);
 const FORMAT = 'tenant.v1';
 const MAX_ENVIRONMENTS = 50;
 const ID = /^[a-z0-9][a-z0-9-]{0,62}$/;
-const REPOSITORY = /^[A-Za-z0-9_-][\w.-]{0,99}\/[A-Za-z0-9_-][\w.-]{0,99}$/;
+/** Of an environment on its platform, as environment.v1 has it. */
+const LONGEST_NAME = 255;
+/** `owner/name`: neither begins with a dot, so no part of an address can be `..`. */
+export const REPOSITORY = /^[A-Za-z0-9_-][\w.-]{0,99}\/[A-Za-z0-9_-][\w.-]{0,99}$/;
 const LOCAL = new Set(['localhost', '127.0.0.1', '[::1]']);
 /** Pages of a project on a platform, by the name that the file gives to the platform. */
 const PLATFORM_PAGES = {
@@ -31,7 +35,7 @@ const PLATFORM_PAGES = {
 };
 
 const isRecord = (value) => typeof value === 'object' && value !== null && !Array.isArray(value);
-const nothing = (state) => ({ state, tenant: '', platform: null, environments: [], pages: [] });
+const nothing = (state) => ({ state, tenant: '', platform: null, repository: null, environments: [], pages: [] });
 
 /** An https page, or one on this computer; no user, no query, and nothing in it that is not seen. */
 function mayOpen(address) {
@@ -53,16 +57,17 @@ const textOr = (value, other) => (typeof value === 'string' && value !== '' ? va
 
 const orderOf = ({ order }) => (Number.isInteger(order) ? order : 0);
 
-function readEnvironment({ id, label, role, approval, url }) {
-  return { id, name: textOr(label, id), role: textOr(role, 'other'), approval: textOr(approval, null), ...trueAddress(url), opens: mayOpen(url) };
+function readEnvironment({ id, label, role, approval, url, forgeEnvironment }) {
+  const remoteName = textOr(forgeEnvironment, id);
+  return { id, name: textOr(label, id), remoteName: remoteName.length <= LONGEST_NAME ? remoteName : id, role: textOr(role, 'other'), approval: textOr(approval, null), ...trueAddress(url), opens: mayOpen(url) };
 }
 
 function pagesOf(forge) {
   const platform = isRecord(forge) && Object.hasOwn(PLATFORM_PAGES, forge.provider) ? PLATFORM_PAGES[forge.provider] : null;
-  if (!platform) return { platform: null, pages: [] };
+  if (!platform) return { platform: null, repository: null, pages: [] };
   const { site = platform.site, repository } = forge;
-  if (![platform.site, `${platform.site}/`].includes(site) || typeof repository !== 'string' || !REPOSITORY.test(repository)) return { platform: platform.name, pages: [] };
-  return { platform: platform.name, pages: Object.entries(platform.pages).map(([id, page]) => ({ id, url: `${platform.site}/${repository}${page}` })) };
+  if (![platform.site, `${platform.site}/`].includes(site) || typeof repository !== 'string' || !REPOSITORY.test(repository)) return { platform: platform.name, repository: null, pages: [] };
+  return { platform: platform.name, repository, pages: Object.entries(platform.pages).map(([id, page]) => ({ id, url: `${platform.site}/${repository}${page}` })) };
 }
 
 /** When the folder of the project itself is not there: this says nothing about its file. */
