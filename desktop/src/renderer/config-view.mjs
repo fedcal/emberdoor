@@ -68,7 +68,7 @@ function limits(app) {
   const item = ({ id, platform, read }) => {
     const needs = t(`limit.${id}.needs`);
     return h('li', { 'data-limit': id }, h('p', {}, h('strong', {}, needs)), h('p', {}, t(`limit.${id}.without`)),
-      h('button', { type: 'button', id: `limit-${id}`, onclick: () => app.act('limits.open', { id }, () => {}) }, t('limits.open', { platform, needs })),
+      h('button', { type: 'button', id: `limit-${id}`, 'aria-label': t('limits.open.name', { platform, needs }), onclick: () => app.act('limits.open', { id }, () => {}) }, t('limits.open', { platform })),
       h('p', { class: 'help' }, t('limits.read', { date: read })));
   };
   return h('section', { 'aria-labelledby': 'limits' }, h('h2', { id: 'limits' }, t('limits.title')), h('p', {}, t('limits.explain')), h('ul', { class: 'checks' }, state.limits.map(item)));
