@@ -34,6 +34,8 @@ import { ingestUsageFile, readEvents, summarizeUsage } from '../lib/usage.mjs';
 import { enabledPluginNames as enabledPluginsIn } from '../lib/plugins.mjs';
 import { packsCommand } from '../lib/packs-cli.mjs';
 import { gatesCommand } from '../lib/gates-report.mjs';
+import { registerCommand } from '../lib/registers-cli.mjs';
+import { noticeCommand } from '../lib/notice-cli.mjs';
 import {
   loadRegistry, loadClasses, readAgentDirs, defaultAgentDirs, readSettings, auditModels, isoToday, REGISTRY_FILE, CLASSES_FILE,
   ADVERSARIAL_CLASS,
@@ -72,6 +74,8 @@ const commands = {
   runbooks,
   packs: async (args) => { process.exitCode = await packsCommand(args, { root: ROOT }); },
   gates: (args) => { process.exitCode = gatesCommand(args, { root: ROOT }); },
+  register: (args) => { process.exitCode = registerCommand(args, { root: ROOT }); },
+  notice: (args) => { process.exitCode = noticeCommand(args, { root: process.cwd() }); },
   validateCmd,
   profile,
   uninstall: () => installRecord('uninstall'),
@@ -1064,6 +1068,12 @@ function help() {
   foundry packs show <ref>      one resolved pack as JSON [--profile <file>] [--control <id>]
   foundry packs check <ref>     run its checks[] into check-result.v1 (exit 0 clean, 1 failed,
                                 2 could-not-measure) [--control <id>] [--plugins-dir <dir>]
+  foundry register list         every register the enabled plugins describe, and which this project keeps
+  foundry register show|example <id>   its fields and rules, or a starting file [--csv]
+  foundry register check [id]   check the rows a project keeps (exit 0 every rule holds, 1 findings,
+                                2 could-not-measure) [--file <path>] [--on YYYY-MM-DD] [--json]
+  foundry notice check <file>   find phrases only a professional may write, and missing notices
+                                [--acts <id>,...]; 'stamp' adds the notices, 'list' names the acts
   foundry runbooks              list available runbooks
   foundry validate <id> <file>  validate a JSON artifact against a contract
   foundry profile [name]        list or apply a project profile

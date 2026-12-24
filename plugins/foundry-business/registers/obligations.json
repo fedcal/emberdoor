@@ -1,0 +1,130 @@
+{
+  "format": "register.1",
+  "id": "obligations",
+  "title": "Obligations calendar",
+  "purpose": "What falls due, when, who says so, and is it done?",
+  "boundary": "A clean check says no recorded date has passed without evidence. It does not say an obligation applies to you, or that the list is complete.",
+  "requirements": [
+    "REQ-CONS-FIN-044",
+    "REQ-CONS-FIN-003"
+  ],
+  "regulated": [
+    "legal-advice"
+  ],
+  "fields": {
+    "obligation": {
+      "type": "text",
+      "about": "What must be done, named the same way every time.",
+      "required": true
+    },
+    "department": {
+      "type": "text",
+      "about": "The plugin that wrote the row, for example foundry-legal.",
+      "required": true
+    },
+    "period": {
+      "type": "text",
+      "about": "The period it covers, for example 2026-Q4.",
+      "required": true
+    },
+    "due": {
+      "type": "date",
+      "about": "The last day to do it.",
+      "required": true
+    },
+    "source": {
+      "type": "source",
+      "about": "The page or document that gives the date, and the day it was read.",
+      "required": true
+    },
+    "owner": {
+      "type": "person",
+      "about": "Who does it.",
+      "required": true
+    },
+    "state": {
+      "type": "choice",
+      "about": "Where it stands.",
+      "required": true,
+      "values": [
+        "to-confirm",
+        "open",
+        "done",
+        "does-not-apply"
+      ]
+    },
+    "evidence": {
+      "type": "evidence",
+      "about": "The receipt, or the file that shows it was done."
+    },
+    "decidedBy": {
+      "type": "person",
+      "about": "Who decided that it does not apply."
+    }
+  },
+  "rules": [
+    {
+      "id": "past-due",
+      "kind": "due",
+      "field": "due",
+      "when": {
+        "state": [
+          "to-confirm",
+          "open"
+        ]
+      },
+      "why": "The date has passed and nothing shows it was done."
+    },
+    {
+      "id": "done-without-evidence",
+      "kind": "need",
+      "when": {
+        "state": "done"
+      },
+      "fields": [
+        "evidence"
+      ],
+      "why": "Done means there is something to show."
+    },
+    {
+      "id": "set-aside-by-nobody",
+      "kind": "need",
+      "when": {
+        "state": "does-not-apply"
+      },
+      "fields": [
+        "decidedBy",
+        "notes"
+      ],
+      "why": "Only a person can decide that an obligation does not apply, with a reason."
+    },
+    {
+      "id": "two-dates",
+      "kind": "agree",
+      "by": [
+        "obligation",
+        "period"
+      ],
+      "fields": [
+        "due"
+      ],
+      "why": "Two departments recorded different dates for the same obligation."
+    }
+  ],
+  "example": [
+    {
+      "id": "domain-2027",
+      "obligation": "Renew the domain example.com",
+      "department": "foundry-ops",
+      "period": "2027",
+      "due": "2099-03-01",
+      "source": {
+        "title": "Registrar page",
+        "url": "https://example.com/renewals",
+        "checkedOn": "2026-12-24"
+      },
+      "owner": "Ada Example",
+      "state": "open"
+    }
+  ]
+}
