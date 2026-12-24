@@ -5332,7 +5332,7 @@ Revision 2o adds these lines:
 ```
 M152 → M153 → M154 → M155 → M156 ;  M94 → M154 ;  M153 → M157 ;  M63 → M157 (or a side file) ;  M155 → M158, M159
 M153 + M154 → M162 ;  M156 → M160 ;  M156 + M157 → M161
-M165 + M166 → M167 ;  M165 + M152 → M168 ;  M168 + M153 + M162 → M169 ;  M165 → M170 ;  M165 + M66 → M171
+M165 + M166 → M167 ;  M165 + M152 → M168 ;  M168 + M153 + M162 → M169 ;  M165 + M167 → M170 ;  M165 + M66 → M171
 M152 to M159 + M162 → M163 → M164 → the first release of the cycle ;  M145 → M172
 M166 → the guides are published ;  M170 → the first public download of the application
 ```
@@ -6497,7 +6497,7 @@ Counted by the script that wrote the table: `now` 144, `later` 11, `open` 12, `a
 | M167 | now | D128, D129 | added by revision 2o; after M165 and M166 |
 | M168 | now | D128 | added by revision 2o; after M165 and M152 |
 | M169 | now | D128 | added by revision 2o; after M168, M153 and M162; its screens are marked demonstrations until then |
-| M170 | later | D128 | added by revision 2o; the application's own trial and signing; needs Q195 to Q197; does not wait for the cycle |
+| M170 | later | D128 | added by revision 2o; after M165 and M167; the application's own trial and signing; needs Q195 to Q197; does not wait for the cycle |
 | M171 | later | D128 | added by revision 2o; after M66 |
 | M172 | now | D130 | added by revision 2o; built on a branch |
 
@@ -10375,7 +10375,7 @@ cycle. **Until the cycle exists, every screen that needs it is marked as a demon
 `desktop/` is **(new)**: it exists only on the branches until they are merged.
 
 ```
-M165 → M167 ;  M166 → M167 ;  M165 + M152 → M168 ;  M168 + M153 + M162 → M169 ;  M165 → M170 → the first public download ;  M165 + M66 → M171 ;  M166 → the guides are published
+M165 → M167 ;  M166 → M167 ;  M165 + M152 → M168 ;  M168 + M153 + M162 → M169 ;  M165 + M167 → M170 → the first public download ;  M165 + M66 → M171 ;  M166 → the guides are published
 ```
 
 #### M165 · An application that opens on three systems · target: unassigned (D128, D132, D133)
@@ -10553,7 +10553,7 @@ installer, because every installed copy keeps it.
 
 **Agents:** `release-engineer`, `supply-chain-guardian`, `licence-analyst`, `runbook-author`.
 
-**Depends on:** M165. It does not wait for the cycle: the first download holds the parts of the application that are ready, and what needs the cycle stays a marked demonstration until it exists.
+**Depends on:** M165 and M167. The first download shows how to integrate Foundry, because the maintainer asked for that (D129), so it holds the *Connect* view and through it the guides of M166. It does not wait for the cycle: what needs the cycle stays a marked demonstration until it exists.
 
 **Carries:** REQ-DESK-031 to -036.
 
@@ -10891,7 +10891,7 @@ React Native interface runs inside Electron, and he raised no objection. That is
 
 **A ruling of the coordinator on releases (revision 2o, 2026-12-24).** The guides, the cycle and the application are released
 separately. The guides are published when their review is clean; the cycle after M163 and M164; the first public download of the
-application after its own trial and its signing (M170). The first text of this revision had made the cycle wait for all three.
+application after its own trial and its signing (M170), with the *Connect* view in it (M167). The first text of this revision had made the cycle wait for all three.
 
 **Rulings of the coordinator, not of the maintainer (revision 2o, 2026-12-24).** One of the two given that day stands: the
 stop rule of M164 cannot cancel the cycle in silence, and only the maintainer applies it (Q193). The other, that the test
