@@ -218,6 +218,30 @@ describe('installing again after a move and a rename', () => {
     assert.deepEqual([after2[0].hooks[0].onFailure, after2[0].hooks[0].timeout], ['block', 77]);
   });
 
+  test('a server the project refused stays refused under the present name', () => {
+    const dir = project();
+    install(dir);
+    age(dir);
+    put(settingsFile(dir), { ...read(settingsFile(dir)), disabledMcpjsonServers: [OTHER] });
+    assert.equal(install(dir).status, 0);
+    assert.deepEqual(read(settingsFile(dir)).disabledMcpjsonServers, [OTHER, NOW]);
+  });
+
+  test('a refusal in a file of the person is reported, and that file is not written', () => {
+    for (const content of [{ disabledMcpjsonServers: [OTHER] }, '{ not json']) {
+      const dir = project();
+      install(dir);
+      age(dir);
+      const local = path.join(dir, '.claude', 'settings.local.json');
+      put(local, content);
+      const before = fs.readFileSync(local, 'utf8');
+      const r = install(dir);
+      assert.equal(r.status, 1);
+      assert.match(r.stderr, /settings\.local\.json may refuse the server/);
+      assert.equal(fs.readFileSync(local, 'utf8'), before);
+    }
+  });
+
   test('a server of somebody else under our name is left, and the install says so and fails', () => {
     const dir = project();
     const theirs = { command: 'npx', args: ['their-server'] };

@@ -16,6 +16,7 @@
  */
 
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
@@ -28,6 +29,7 @@ import {
 } from '../plugins/foundry-core/lib/install-record.mjs';
 import { safeWrite, safeMkdir, checkWritable, REFUSED } from '../plugins/foundry-core/lib/safe-write.mjs';
 import { MARKETPLACE_ID, ownPlugin, pluginNamed, profileConfig } from '../plugins/foundry-core/lib/names.mjs';
+import { missingRejections, withRejections } from '../plugins/foundry-core/lib/rule-twins.mjs';
 import { hasState, stateBase, stateName } from '../plugins/foundry-core/lib/state-folders.mjs';
 import {
   currentProduct, hookKey, hookLocator, instructionsBlock, ownHook, presentPluginKeys, recordedPathNamed,
@@ -182,6 +184,22 @@ if (profile?.notes?.length) {
 
 /* --------------------------------------------------------------- functions */
 
+/** A server the project refused under its former name stays refused under the present one. */
+function keepRefusals() {
+  Object.assign(settings, withRejections(settings, PRODUCT));
+  const home = process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), '.claude');
+  // Files of the person: read, never written.
+  for (const file of [path.join(claudeDir, 'settings.local.json'), path.join(home, 'settings.json')]) {
+    if (!fs.existsSync(file)) continue;
+    const data = readJson(file);
+    const todo = data === null ? ['any list that refuses it (the file could not be read)'] : missingRejections(data, PRODUCT);
+    for (const key of todo) {
+      console.error(`  ✗ ${file} may refuse the server under its former name: add "${PRODUCT}" to ${key} there.`);
+      failed = true;
+    }
+  }
+}
+
 function installLocally() {
   const agentsDir = path.join(claudeDir, 'agents');
   const skillsDir = path.join(claudeDir, 'skills');
@@ -246,6 +264,7 @@ function installLocally() {
     writeJson(mcpPath, { ...existing, mcpServers: servers });
     console.log(`  wrote ${path.relative(target, mcpPath)}`);
     for (const [from, to] of renamed) console.log(`  MCP server "${from}" of an earlier install is now "${to}"`);
+    if (renamed.length) keepRefusals();
     for (const name of conflicts) {
       console.error(`  ✗ .mcp.json already has a server named "${name}" that is not ours: it was left as it is, and ours was not added.`);
       console.error('    Rename that server, then run this again.');
