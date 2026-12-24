@@ -101,7 +101,9 @@ describe('a project without the file', () => {
     assert.equal(await field(s, 'forge.repository').inputValue(), 'acme/payments', 'what was typed is still there');
   });
 
-  test('while the checks run it is written all the same, and the command line looks at it afterwards', async () => {
+  test('while the checks run it is written all the same, and the command line looks at it afterwards', async (t) => {
+    const goOn = await s.holdChecks();
+    t.after(goOn);
     await s.page.locator('#view-project').click();
     await s.page.locator('#run-doctor').click();
     await s.page.locator('#view-config').click();
@@ -112,6 +114,10 @@ describe('a project without the file', () => {
     const written = JSON.parse(await readFile(await fileOf(s), 'utf8'));
     assert.deepEqual([written.tenant, written.forge.repository, written.environments[0].role], ['payments', 'acme/payments', 'production']);
     assert.match((await s.asked()).detail, /delivery\.json/);
+    await s.page.locator('#view-project').click();
+    assert.equal(await s.page.locator('#run-doctor').getAttribute('aria-busy'), 'true', 'the checks were going on all the time');
+    await goOn();
+    await s.page.locator('#view-config').click();
     await s.page.locator('main [data-check]').first().waitFor({ timeout: 70_000 });
     await s.page.locator('#review-form').click();
     await status(s, 'There is nothing to change');
