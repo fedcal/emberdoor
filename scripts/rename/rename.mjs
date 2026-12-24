@@ -173,7 +173,7 @@ export function trackedFiles(root, { others = false } = {}) {
 /** Files the new name needs and the tree lacks: [{ rel, to, text }]. */
 const missingFiles = (root, map) => map.creates
   .filter((c) => fs.existsSync(path.join(root, c.beside)) && !fs.existsSync(path.join(root, c.path)))
-  .map((c) => ({ rel: c.path, to: c.path, text: c.text }));
+  .map((c) => ({ rel: c.path, to: c.path, text: c.text ?? fs.readFileSync(path.join(HERE, c.from), 'utf8') }));
 
 /**
  * What the rename does to a tree: { files, matches, binary, blocked, read }. Writes nothing.

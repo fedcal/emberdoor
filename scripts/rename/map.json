@@ -37,6 +37,7 @@
     { "path": "^\\.foundry/memory/facts/fact-0031\\.md$", "re": "", "why": "the fact is about the old name; the memory curator retires it" },
     { "path": "^\\.foundry/memory/INDEX\\.md$", "re": "fact-0031", "why": "same" },
     { "path": "^docs/adr/README\\.md$", "re": "0012-", "why": "the decision about the name" },
+    { "path": "^(?:CHANGELOG\\.md|site/src/content/docs/(?:en|it)/project/changelog\\.md)$", "re": "is the new name of", "why": "the changelog entry of the rename, on one line" },
     { "path": "^ROADMAP\\.md$", "re": "^\\| R25 \\|", "why": "the risk is the old name" },
     { "path": "^docs/research/parity/competitors-and-communication\\.md$", "re": "gh search repos foundry", "why": "a search for the old name, and what it found" }
   ],
@@ -52,6 +53,7 @@
     { "id": "mcp-uri", "class": "rename", "kind": "MCP resource address", "re": "\\bfoundry:(?:\\\\?/){2}" },
     { "id": "repository-url", "class": "rename", "kind": "repository address", "re": "\\bfedcal/foundry\\b" },
     { "id": "site-url", "class": "rename", "kind": "site address", "re": "\\bfedcal\\.github\\.io/foundry\\b", "with": "$to.federicocalo.dev" },
+    { "id": "site-url-pattern", "class": "rename", "kind": "site address", "re": "\\bfedcal\\\\\\.github\\\\\\.io\\\\/foundry\\b", "with": "$to\\.federicocalo\\.dev" },
     { "id": "site-dev", "class": "rename", "kind": "site address", "re": "(?<=localhost:4321)/foundry\\b", "with": "" },
     { "id": "site-base", "class": "rename", "kind": "site address", "re": "(?<![\\w.}>*~])/foundry(?=/(?:en|it|og|apple|favicon|_astro|\\$\\{)|['\"`])", "with": "" },
     { "id": "asset-ref", "class": "rename", "kind": "skill, agent or command reference", "re": "\\bfoundry-[a-z]+:[a-z][\\w-]*" },
@@ -79,6 +81,8 @@
     { "path": "^plugins/[a-z]+-core/lib/stored-text\\.mjs$", "has": "names.mjs", "why": "same, for the scratch folder" }
   ],
   "creates": [
+    { "path": "site/src/content/docs/en/start/upgrade.md", "beside": "site/src/content/docs/en/start/index.md", "from": "pages/upgrade.en.md", "why": "the one page that says the earlier name, for people who already use it" },
+    { "path": "site/src/content/docs/it/start/upgrade.md", "beside": "site/src/content/docs/it/start/index.md", "from": "pages/upgrade.it.md", "why": "same" },
     { "path": "site/public/CNAME", "beside": "site/astro.config.mjs", "text": "$to.federicocalo.dev\n", "why": "the site's own domain; its DNS record must resolve before this is published" }
   ],
   "edits": [

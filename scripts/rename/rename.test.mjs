@@ -34,6 +34,7 @@ test('renames the state folder, the variables, the gate ids, the profile key and
 });
 
 test('the site leaves the base folder for its own domain', () => {
+  assert.equal(text(String.raw`/fedcal\.github\.io\/foundry\/en\//`), String.raw`/emberdoor\.federicocalo\.dev\/en\//`);
   assert.equal(text("[a](/foundry/it/start/) `/foundry/${lang}/x` BASE = '/foundry'"), "[a](/it/start/) `/${lang}/x` BASE = ''");
   const config = "  site: 'https://fedcal.github.io',\n  base: '/foundry',\n";
   assert.equal(text(config, 'site/astro.config.mjs'), "  site: 'https://emberdoor.federicocalo.dev',\n  base: '/',\n");
