@@ -1,5 +1,5 @@
 // The files that carry no name: icons for the three systems, the bar of the system, the browser and the profiles.
-import { APP, SLATE as S } from '../../../brand/source/brand.mjs';
+import { BRAND, SLATE as S } from '../../../brand/source/brand.mjs';
 import { BODY, LINUX_SIZES, MACOS_POINTS, TRAY_ICO, WINDOWS_LOGOS, WINDOWS_SCALES, WINDOWS_TARGETS } from '../../../brand/source/sizes.mjs';
 import { appTile, document, finished, place, trayGlyph } from './art.mjs';
 
@@ -35,8 +35,8 @@ function windows() {
 function linux() {
   const g = 'Icona Linux'; const at = 'app-icons/linux/hicolor';
   return [
-    ...LINUX_SIZES.map((n) => image(g, `${at}/${n}x${n}/apps/${APP.id}.png`, `Linux, icona a ${n} px`, n, n, icon(n, { body: n <= SMALL ? 1 : BODY }))),
-    image(g, `${at}/scalable/apps/${APP.id}.svg`, 'Linux, icona che si ingrandisce senza perdere', 512, 512, icon(512, { body: BODY, id: 'ls' })),
+    ...LINUX_SIZES.map((n) => image(g, `${at}/${n}x${n}/apps/${BRAND.id}.png`, `Linux, icona a ${n} px`, n, n, icon(n, { body: n <= SMALL ? 1 : BODY }))),
+    image(g, `${at}/scalable/apps/${BRAND.id}.svg`, 'Linux, icona che si ingrandisce senza perdere', 512, 512, icon(512, { body: BODY, id: 'ls' })),
   ];
 }
 function tray() {

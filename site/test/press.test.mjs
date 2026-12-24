@@ -12,7 +12,7 @@ const made = { version: '0.9.8', released: '2020-02-03', plugins: 777, pluginsOn
 const words = (s, lang) => named(s, lang).trim().split(/\s+/).length;
 
 for (const lang of ['en', 'it']) {
-  const page = markdown(sheet(lang, facts), 9);
+  const page = markdown(sheet(lang, facts), { order: 9, base: '/docs/' });
   test(`${lang}: the descriptions keep their length`, () => {
     const { line, short, long } = DESCRIPTIONS[lang];
     assert.ok(words(line, lang) <= 25, `line: ${words(line, lang)}`); assert.ok(words(short, lang) >= 40 && words(short, lang) <= 50, `short: ${words(short, lang)}`); assert.ok(words(long, lang) >= 135 && words(long, lang) <= 150, `long: ${words(long, lang)}`);
@@ -21,8 +21,8 @@ for (const lang of ['en', 'it']) {
     for (const text of [page, html(sheet(lang, facts), lang)]) { assert.doesNotMatch(text, /\{\w+\}|undefined|\[object/); assert.doesNotMatch(text, /[\w.]+@[\w-]+\.\w|mailto:/); assert.doesNotMatch(text, /[®™]/); }
   });
   test(`${lang}: every figure follows the repository`, () => {
-    const text = markdown(sheet(lang, made), 9); for (const value of ['0.9.8', '2020', '777', '888', '999', 'Plan 9']) assert.ok(text.includes(value), value);
-    const told = /newer than|più recente della/; assert.doesNotMatch(text, told); assert.match(markdown(sheet(lang, { ...made, version: '0.3.4' }), 9), told);
+    const text = markdown(sheet(lang, made), { order: 9, base: '/docs/' }); for (const value of ['0.9.8', '2020', '777', '888', '999', 'Plan 9']) assert.ok(text.includes(value), value);
+    const told = /newer than|più recente della/; assert.doesNotMatch(text, told); assert.match(markdown(sheet(lang, { ...made, version: '0.3.4' }), { order: 9, base: '/docs/' }), told);
   });
   test(`${lang}: what is missing is visible, and keeps the page a draft`, () => {
     const missing = Object.values(SUPPLIED).filter((v) => v === undefined).length; const mark = lang === 'it' ? 'Da completare' : 'To be supplied';

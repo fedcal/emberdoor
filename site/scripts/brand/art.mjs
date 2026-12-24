@@ -1,6 +1,6 @@
 // Draws the mark, its tile, the lockups and the lit scenes behind the words. Pure functions: values in, SVG out.
 import { COPPER as C, SLATE as S, PALETTE } from '../../../brand/source/brand.mjs';
-import { FRAMEWORK_GLYPH, MARK, TILE_RADIUS } from '../../../brand/source/marks.mjs';
+import { MARK, TILE_RADIUS } from '../../../brand/source/marks.mjs';
 
 export const THEME = Object.freeze({
   dark: { tile: S[850], top: S[800], mid: S[850], low: PALETTE.dark['surface-sunken'], rim: [S[500], S[750], S[800]], ink: PALETTE.dark['text-default'], ball: [C[200], C[400], C[500]], stops: [0, 0.4, 1], reach: 2.3, node: C[400], text: PALETTE.dark['text-default'], muted: PALETTE.dark['text-muted'] },
@@ -38,11 +38,8 @@ export function appTile(id, theme, { small = false, square = false, inset = 0 } 
   const rim = square ? '' : `<rect x=".2" y=".2" width="31.600" height="31.600" rx="6.800" fill="none" stroke="url(#${id}-e)" stroke-width=".4"/>`;
   return `<defs>${tileDefs(id, t)}</defs><rect width="32" height="32" rx="${r}" fill="url(#${id}-t)"/>${rim}${finished(`${id}m`, theme)}`;
 }
-export const frameworkTile = () => `<rect width="32" height="32" rx="${TILE_RADIUS}" fill="${C[500]}"/><path d="${FRAMEWORK_GLYPH}" fill="${S[0]}"/>`;
-/** One ink: the shapes alone for the app, the letter cut out of its tile for the framework. */
-export const oneInk = (name, ink) => (name === 'framework'
-  ? `<path fill-rule="evenodd" d="M7 0h18a7 7 0 0 1 7 7v18a7 7 0 0 1-7 7H7a7 7 0 0 1-7-7V7a7 7 0 0 1 7-7z${FRAMEWORK_GLYPH}" fill="${ink}"/>`
-  : paint(MARK.ink, ink) + paint(MARK.node, ink));
+/** One ink: the shapes alone, with no tile. */
+export const oneInk = (ink) => paint(MARK.ink, ink) + paint(MARK.node, ink);
 
 /** The mark for the bar of the system, one ink, on a grid of 16. */
 export const trayGlyph = (ink) => paint(MARK.tray, ink);

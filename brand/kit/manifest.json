@@ -1,5 +1,5 @@
 {
- "source": "fdc62e298f614f583f37f56ac9f2a580bdb5633b8dc6aad9b3842a858274b525",
+ "source": "ed719e52bc58d7befe0a88072ab2a115067d2c2634a69ad57e384357bc0b2b85",
  "files": [
   {
    "path": "app-icons/macos/app.iconset/icon_16x16.png",
@@ -795,7 +795,7 @@
    "named": false
   },
   {
-   "path": "app-icons/linux/hicolor/16x16/apps/dev.federicocalo.foundry.png",
+   "path": "app-icons/linux/hicolor/16x16/apps/dev.federicocalo.emberdoor.png",
    "group": "Icona Linux",
    "purpose": "Linux, icona a 16 px",
    "width": 16,
@@ -805,7 +805,7 @@
    "named": false
   },
   {
-   "path": "app-icons/linux/hicolor/24x24/apps/dev.federicocalo.foundry.png",
+   "path": "app-icons/linux/hicolor/24x24/apps/dev.federicocalo.emberdoor.png",
    "group": "Icona Linux",
    "purpose": "Linux, icona a 24 px",
    "width": 24,
@@ -815,7 +815,7 @@
    "named": false
   },
   {
-   "path": "app-icons/linux/hicolor/32x32/apps/dev.federicocalo.foundry.png",
+   "path": "app-icons/linux/hicolor/32x32/apps/dev.federicocalo.emberdoor.png",
    "group": "Icona Linux",
    "purpose": "Linux, icona a 32 px",
    "width": 32,
@@ -825,7 +825,7 @@
    "named": false
   },
   {
-   "path": "app-icons/linux/hicolor/48x48/apps/dev.federicocalo.foundry.png",
+   "path": "app-icons/linux/hicolor/48x48/apps/dev.federicocalo.emberdoor.png",
    "group": "Icona Linux",
    "purpose": "Linux, icona a 48 px",
    "width": 48,
@@ -835,7 +835,7 @@
    "named": false
   },
   {
-   "path": "app-icons/linux/hicolor/64x64/apps/dev.federicocalo.foundry.png",
+   "path": "app-icons/linux/hicolor/64x64/apps/dev.federicocalo.emberdoor.png",
    "group": "Icona Linux",
    "purpose": "Linux, icona a 64 px",
    "width": 64,
@@ -845,7 +845,7 @@
    "named": false
   },
   {
-   "path": "app-icons/linux/hicolor/128x128/apps/dev.federicocalo.foundry.png",
+   "path": "app-icons/linux/hicolor/128x128/apps/dev.federicocalo.emberdoor.png",
    "group": "Icona Linux",
    "purpose": "Linux, icona a 128 px",
    "width": 128,
@@ -855,7 +855,7 @@
    "named": false
   },
   {
-   "path": "app-icons/linux/hicolor/256x256/apps/dev.federicocalo.foundry.png",
+   "path": "app-icons/linux/hicolor/256x256/apps/dev.federicocalo.emberdoor.png",
    "group": "Icona Linux",
    "purpose": "Linux, icona a 256 px",
    "width": 256,
@@ -865,7 +865,7 @@
    "named": false
   },
   {
-   "path": "app-icons/linux/hicolor/512x512/apps/dev.federicocalo.foundry.png",
+   "path": "app-icons/linux/hicolor/512x512/apps/dev.federicocalo.emberdoor.png",
    "group": "Icona Linux",
    "purpose": "Linux, icona a 512 px",
    "width": 512,
@@ -875,7 +875,7 @@
    "named": false
   },
   {
-   "path": "app-icons/linux/hicolor/scalable/apps/dev.federicocalo.foundry.svg",
+   "path": "app-icons/linux/hicolor/scalable/apps/dev.federicocalo.emberdoor.svg",
    "group": "Icona Linux",
    "purpose": "Linux, icona che si ingrandisce senza perdere",
    "width": 512,
@@ -1046,9 +1046,9 @@
    "purpose": "Cartello di apertura",
    "width": 1080,
    "height": 1350,
-   "bytes": 347567,
-   "sha256": "c7c0f1e5414e6c8f123118c901194a55f12b987bbce8a21f9acf412e86366788",
-   "named": false,
+   "bytes": 350661,
+   "sha256": "0973edfb247edcd2ed0b9d88a038815b376a3761f0a2b57bd26a470f39bb6047",
+   "named": true,
    "textContrast": 8.3
   },
   {
@@ -1079,9 +1079,9 @@
    "purpose": "Cartello finale",
    "width": 1080,
    "height": 1350,
-   "bytes": 340408,
-   "sha256": "be6a91744deb9e79d7d89ed9b9a8031aa9a33fdad6a3059d42c4839d9475024f",
-   "named": false,
+   "bytes": 341341,
+   "sha256": "35b33582d364baa2fead934cb56d0639516169bff4cdfa7edcf3b651a5c380cb",
+   "named": true,
    "textContrast": 6.43
   },
   {
@@ -1090,9 +1090,9 @@
    "purpose": "Copertina, uguale all’apertura",
    "width": 1080,
    "height": 1350,
-   "bytes": 347567,
-   "sha256": "c7c0f1e5414e6c8f123118c901194a55f12b987bbce8a21f9acf412e86366788",
-   "named": false,
+   "bytes": 350661,
+   "sha256": "0973edfb247edcd2ed0b9d88a038815b376a3761f0a2b57bd26a470f39bb6047",
+   "named": true,
    "textContrast": 8.3
   },
   {
@@ -1101,8 +1101,8 @@
    "purpose": "Targhetta con il nome, fondo trasparente",
    "width": 1080,
    "height": 140,
-   "bytes": 16508,
-   "sha256": "4a7e1ad1cf5b4a8dd7989d90eb894a167e0e9f5bee9763d802c454244f460a1b",
+   "bytes": 19511,
+   "sha256": "da56836c862f311e3ad2297daaf3a43826393590598733a1d7567db8bfa0eb96",
    "named": true,
    "back": "light",
    "textContrast": 9.89
@@ -1166,9 +1166,9 @@
    "named": false
   },
   {
-   "path": "logo/app/orizzontale-su-scuro.svg",
-   "group": "Logo dell’app",
-   "purpose": "Logo dell’app, orizzontale, su scuro",
+   "path": "logo/orizzontale-su-scuro.svg",
+   "group": "Logo",
+   "purpose": "Logo, orizzontale, su scuro",
    "width": 987,
    "height": 256,
    "bytes": 7832,
@@ -1177,9 +1177,9 @@
    "back": "dark"
   },
   {
-   "path": "logo/app/orizzontale-su-scuro.png",
-   "group": "Logo dell’app",
-   "purpose": "Logo dell’app, orizzontale, su scuro",
+   "path": "logo/orizzontale-su-scuro.png",
+   "group": "Logo",
+   "purpose": "Logo, orizzontale, su scuro",
    "width": 1974,
    "height": 512,
    "bytes": 69863,
@@ -1188,9 +1188,9 @@
    "back": "dark"
   },
   {
-   "path": "logo/app/orizzontale-su-chiaro.svg",
-   "group": "Logo dell’app",
-   "purpose": "Logo dell’app, orizzontale, su chiaro",
+   "path": "logo/orizzontale-su-chiaro.svg",
+   "group": "Logo",
+   "purpose": "Logo, orizzontale, su chiaro",
    "width": 987,
    "height": 256,
    "bytes": 7833,
@@ -1199,9 +1199,9 @@
    "back": "light"
   },
   {
-   "path": "logo/app/orizzontale-su-chiaro.png",
-   "group": "Logo dell’app",
-   "purpose": "Logo dell’app, orizzontale, su chiaro",
+   "path": "logo/orizzontale-su-chiaro.png",
+   "group": "Logo",
+   "purpose": "Logo, orizzontale, su chiaro",
    "width": 1974,
    "height": 512,
    "bytes": 62234,
@@ -1210,9 +1210,9 @@
    "back": "light"
   },
   {
-   "path": "logo/app/orizzontale-nero.svg",
-   "group": "Logo dell’app",
-   "purpose": "Logo dell’app, orizzontale, nero",
+   "path": "logo/orizzontale-nero.svg",
+   "group": "Logo",
+   "purpose": "Logo, orizzontale, nero",
    "width": 987,
    "height": 256,
    "bytes": 6186,
@@ -1221,9 +1221,9 @@
    "back": "light"
   },
   {
-   "path": "logo/app/orizzontale-nero.png",
-   "group": "Logo dell’app",
-   "purpose": "Logo dell’app, orizzontale, nero",
+   "path": "logo/orizzontale-nero.png",
+   "group": "Logo",
+   "purpose": "Logo, orizzontale, nero",
    "width": 1974,
    "height": 512,
    "bytes": 28076,
@@ -1232,9 +1232,9 @@
    "back": "light"
   },
   {
-   "path": "logo/app/orizzontale-bianco.svg",
-   "group": "Logo dell’app",
-   "purpose": "Logo dell’app, orizzontale, bianco",
+   "path": "logo/orizzontale-bianco.svg",
+   "group": "Logo",
+   "purpose": "Logo, orizzontale, bianco",
    "width": 987,
    "height": 256,
    "bytes": 6186,
@@ -1243,9 +1243,9 @@
    "back": "dark"
   },
   {
-   "path": "logo/app/orizzontale-bianco.png",
-   "group": "Logo dell’app",
-   "purpose": "Logo dell’app, orizzontale, bianco",
+   "path": "logo/orizzontale-bianco.png",
+   "group": "Logo",
+   "purpose": "Logo, orizzontale, bianco",
    "width": 1974,
    "height": 512,
    "bytes": 28531,
@@ -1254,9 +1254,9 @@
    "back": "dark"
   },
   {
-   "path": "logo/app/verticale-su-scuro.svg",
-   "group": "Logo dell’app",
-   "purpose": "Logo dell’app, verticale, su scuro",
+   "path": "logo/verticale-su-scuro.svg",
+   "group": "Logo",
+   "purpose": "Logo, verticale, su scuro",
    "width": 679,
    "height": 470,
    "bytes": 7779,
@@ -1265,9 +1265,9 @@
    "back": "dark"
   },
   {
-   "path": "logo/app/verticale-su-scuro.png",
-   "group": "Logo dell’app",
-   "purpose": "Logo dell’app, verticale, su scuro",
+   "path": "logo/verticale-su-scuro.png",
+   "group": "Logo",
+   "purpose": "Logo, verticale, su scuro",
    "width": 1358,
    "height": 940,
    "bytes": 75513,
@@ -1276,9 +1276,9 @@
    "back": "dark"
   },
   {
-   "path": "logo/app/verticale-su-chiaro.svg",
-   "group": "Logo dell’app",
-   "purpose": "Logo dell’app, verticale, su chiaro",
+   "path": "logo/verticale-su-chiaro.svg",
+   "group": "Logo",
+   "purpose": "Logo, verticale, su chiaro",
    "width": 679,
    "height": 470,
    "bytes": 7780,
@@ -1287,9 +1287,9 @@
    "back": "light"
   },
   {
-   "path": "logo/app/verticale-su-chiaro.png",
-   "group": "Logo dell’app",
-   "purpose": "Logo dell’app, verticale, su chiaro",
+   "path": "logo/verticale-su-chiaro.png",
+   "group": "Logo",
+   "purpose": "Logo, verticale, su chiaro",
    "width": 1358,
    "height": 940,
    "bytes": 68115,
@@ -1298,9 +1298,9 @@
    "back": "light"
   },
   {
-   "path": "logo/app/verticale-nero.svg",
-   "group": "Logo dell’app",
-   "purpose": "Logo dell’app, verticale, nero",
+   "path": "logo/verticale-nero.svg",
+   "group": "Logo",
+   "purpose": "Logo, verticale, nero",
    "width": 679,
    "height": 470,
    "bytes": 6133,
@@ -1309,9 +1309,9 @@
    "back": "light"
   },
   {
-   "path": "logo/app/verticale-nero.png",
-   "group": "Logo dell’app",
-   "purpose": "Logo dell’app, verticale, nero",
+   "path": "logo/verticale-nero.png",
+   "group": "Logo",
+   "purpose": "Logo, verticale, nero",
    "width": 1358,
    "height": 940,
    "bytes": 29499,
@@ -1320,9 +1320,9 @@
    "back": "light"
   },
   {
-   "path": "logo/app/verticale-bianco.svg",
-   "group": "Logo dell’app",
-   "purpose": "Logo dell’app, verticale, bianco",
+   "path": "logo/verticale-bianco.svg",
+   "group": "Logo",
+   "purpose": "Logo, verticale, bianco",
    "width": 679,
    "height": 470,
    "bytes": 6133,
@@ -1331,9 +1331,9 @@
    "back": "dark"
   },
   {
-   "path": "logo/app/verticale-bianco.png",
-   "group": "Logo dell’app",
-   "purpose": "Logo dell’app, verticale, bianco",
+   "path": "logo/verticale-bianco.png",
+   "group": "Logo",
+   "purpose": "Logo, verticale, bianco",
    "width": 1358,
    "height": 940,
    "bytes": 30130,
@@ -1342,9 +1342,9 @@
    "back": "dark"
   },
   {
-   "path": "logo/app/simbolo-su-scuro.svg",
-   "group": "Logo dell’app",
-   "purpose": "Logo dell’app, simbolo, su scuro",
+   "path": "logo/simbolo-su-scuro.svg",
+   "group": "Logo",
+   "purpose": "Logo, simbolo, su scuro",
    "width": 512,
    "height": 512,
    "bytes": 1988,
@@ -1353,9 +1353,9 @@
    "back": "dark"
   },
   {
-   "path": "logo/app/simbolo-su-scuro.png",
-   "group": "Logo dell’app",
-   "purpose": "Logo dell’app, simbolo, su scuro",
+   "path": "logo/simbolo-su-scuro.png",
+   "group": "Logo",
+   "purpose": "Logo, simbolo, su scuro",
    "width": 1024,
    "height": 1024,
    "bytes": 84479,
@@ -1364,9 +1364,9 @@
    "back": "dark"
   },
   {
-   "path": "logo/app/simbolo-su-chiaro.svg",
-   "group": "Logo dell’app",
-   "purpose": "Logo dell’app, simbolo, su chiaro",
+   "path": "logo/simbolo-su-chiaro.svg",
+   "group": "Logo",
+   "purpose": "Logo, simbolo, su chiaro",
    "width": 512,
    "height": 512,
    "bytes": 1989,
@@ -1375,9 +1375,9 @@
    "back": "light"
   },
   {
-   "path": "logo/app/simbolo-su-chiaro.png",
-   "group": "Logo dell’app",
-   "purpose": "Logo dell’app, simbolo, su chiaro",
+   "path": "logo/simbolo-su-chiaro.png",
+   "group": "Logo",
+   "purpose": "Logo, simbolo, su chiaro",
    "width": 1024,
    "height": 1024,
    "bytes": 73854,
@@ -1386,9 +1386,9 @@
    "back": "light"
   },
   {
-   "path": "logo/app/simbolo-nero.svg",
-   "group": "Logo dell’app",
-   "purpose": "Logo dell’app, simbolo, nero",
+   "path": "logo/simbolo-nero.svg",
+   "group": "Logo",
+   "purpose": "Logo, simbolo, nero",
    "width": 512,
    "height": 512,
    "bytes": 342,
@@ -1397,9 +1397,9 @@
    "back": "light"
   },
   {
-   "path": "logo/app/simbolo-nero.png",
-   "group": "Logo dell’app",
-   "purpose": "Logo dell’app, simbolo, nero",
+   "path": "logo/simbolo-nero.png",
+   "group": "Logo",
+   "purpose": "Logo, simbolo, nero",
    "width": 1024,
    "height": 1024,
    "bytes": 20215,
@@ -1408,9 +1408,9 @@
    "back": "light"
   },
   {
-   "path": "logo/app/simbolo-bianco.svg",
-   "group": "Logo dell’app",
-   "purpose": "Logo dell’app, simbolo, bianco",
+   "path": "logo/simbolo-bianco.svg",
+   "group": "Logo",
+   "purpose": "Logo, simbolo, bianco",
    "width": 512,
    "height": 512,
    "bytes": 342,
@@ -1419,277 +1419,13 @@
    "back": "dark"
   },
   {
-   "path": "logo/app/simbolo-bianco.png",
-   "group": "Logo dell’app",
-   "purpose": "Logo dell’app, simbolo, bianco",
+   "path": "logo/simbolo-bianco.png",
+   "group": "Logo",
+   "purpose": "Logo, simbolo, bianco",
    "width": 1024,
    "height": 1024,
    "bytes": 20777,
    "sha256": "2fb75980b5aed074f43ac545121b8ea650cf07e1cf1a56c0e7c67e1cb258b4cd",
-   "named": false,
-   "back": "dark"
-  },
-  {
-   "path": "logo/framework/orizzontale-su-scuro.svg",
-   "group": "Logo del framework",
-   "purpose": "Logo del framework, orizzontale, su scuro",
-   "width": 805,
-   "height": 256,
-   "bytes": 3666,
-   "sha256": "8f573772d543d32259c695aa97b2f923a3575351bff6ea15c481cd76d53e799b",
-   "named": false,
-   "back": "dark"
-  },
-  {
-   "path": "logo/framework/orizzontale-su-scuro.png",
-   "group": "Logo del framework",
-   "purpose": "Logo del framework, orizzontale, su scuro",
-   "width": 1610,
-   "height": 512,
-   "bytes": 24605,
-   "sha256": "55e8bb89aac687bb8cd69dc398a4e1d6be3ecb155eef91103659545a0977a06f",
-   "named": false,
-   "back": "dark"
-  },
-  {
-   "path": "logo/framework/orizzontale-su-chiaro.svg",
-   "group": "Logo del framework",
-   "purpose": "Logo del framework, orizzontale, su chiaro",
-   "width": 805,
-   "height": 256,
-   "bytes": 3666,
-   "sha256": "036cb31f4f40d6ad3a3a081a96fbf5c022b53d8064e3eb42ecd723d97cad6d8a",
-   "named": false,
-   "back": "light"
-  },
-  {
-   "path": "logo/framework/orizzontale-su-chiaro.png",
-   "group": "Logo del framework",
-   "purpose": "Logo del framework, orizzontale, su chiaro",
-   "width": 1610,
-   "height": 512,
-   "bytes": 24453,
-   "sha256": "f27cb283ca5e25f331d829564a7045484d686478bdab2a6e57c251b5c3a5c0db",
-   "named": false,
-   "back": "light"
-  },
-  {
-   "path": "logo/framework/orizzontale-nero.svg",
-   "group": "Logo del framework",
-   "purpose": "Logo del framework, orizzontale, nero",
-   "width": 805,
-   "height": 256,
-   "bytes": 3705,
-   "sha256": "e05d91351f5fdcc36f8601882f2358be807b8a696bf1a0d1a1f423fdc06e6b9c",
-   "named": false,
-   "back": "light"
-  },
-  {
-   "path": "logo/framework/orizzontale-nero.png",
-   "group": "Logo del framework",
-   "purpose": "Logo del framework, orizzontale, nero",
-   "width": 1610,
-   "height": 512,
-   "bytes": 19620,
-   "sha256": "1efeeaf8c66d905b8fd0306c0d5ca756923b892ae3529731c43b485540d3e09e",
-   "named": false,
-   "back": "light"
-  },
-  {
-   "path": "logo/framework/orizzontale-bianco.svg",
-   "group": "Logo del framework",
-   "purpose": "Logo del framework, orizzontale, bianco",
-   "width": 805,
-   "height": 256,
-   "bytes": 3705,
-   "sha256": "0a401e57a8283102341f912404504041613ea2ee0dd96339029c0ffaeaaa1f10",
-   "named": false,
-   "back": "dark"
-  },
-  {
-   "path": "logo/framework/orizzontale-bianco.png",
-   "group": "Logo del framework",
-   "purpose": "Logo del framework, orizzontale, bianco",
-   "width": 1610,
-   "height": 512,
-   "bytes": 19691,
-   "sha256": "e7634c7b572438fd352edbb525de7d204af527d7229a7257b6e8db08dae2f5f8",
-   "named": false,
-   "back": "dark"
-  },
-  {
-   "path": "logo/framework/verticale-su-scuro.svg",
-   "group": "Logo del framework",
-   "purpose": "Logo del framework, verticale, su scuro",
-   "width": 497,
-   "height": 470,
-   "bytes": 3615,
-   "sha256": "af604abb356a7bfe2c734ae489d92d269772fff7c0754b9e73e05ff61584ab3e",
-   "named": false,
-   "back": "dark"
-  },
-  {
-   "path": "logo/framework/verticale-su-scuro.png",
-   "group": "Logo del framework",
-   "purpose": "Logo del framework, verticale, su scuro",
-   "width": 994,
-   "height": 940,
-   "bytes": 24829,
-   "sha256": "3b38724c9e6206606e68aeabdeecfaa2679a9e085be8cad10ede390cbf7347fe",
-   "named": false,
-   "back": "dark"
-  },
-  {
-   "path": "logo/framework/verticale-su-chiaro.svg",
-   "group": "Logo del framework",
-   "purpose": "Logo del framework, verticale, su chiaro",
-   "width": 497,
-   "height": 470,
-   "bytes": 3615,
-   "sha256": "bc550eeac72a29dcbaf77bb2a4e5e4b5b3b0309c109466f2cc8ff0dd360924cc",
-   "named": false,
-   "back": "light"
-  },
-  {
-   "path": "logo/framework/verticale-su-chiaro.png",
-   "group": "Logo del framework",
-   "purpose": "Logo del framework, verticale, su chiaro",
-   "width": 994,
-   "height": 940,
-   "bytes": 24717,
-   "sha256": "a6357e34dedd580dddba3f03e09ebdd8e3ef3958946c309a0fb1e20faccdbf6e",
-   "named": false,
-   "back": "light"
-  },
-  {
-   "path": "logo/framework/verticale-nero.svg",
-   "group": "Logo del framework",
-   "purpose": "Logo del framework, verticale, nero",
-   "width": 497,
-   "height": 470,
-   "bytes": 3654,
-   "sha256": "b9cfa5bd8467cd0f16e1869db3e0864d141d70c41278e3ac1e65577ceaf048da",
-   "named": false,
-   "back": "light"
-  },
-  {
-   "path": "logo/framework/verticale-nero.png",
-   "group": "Logo del framework",
-   "purpose": "Logo del framework, verticale, nero",
-   "width": 994,
-   "height": 940,
-   "bytes": 20167,
-   "sha256": "1254572beef204bf750800da5f1139d79c5423dae4799eacdd56887a157ea0e5",
-   "named": false,
-   "back": "light"
-  },
-  {
-   "path": "logo/framework/verticale-bianco.svg",
-   "group": "Logo del framework",
-   "purpose": "Logo del framework, verticale, bianco",
-   "width": 497,
-   "height": 470,
-   "bytes": 3654,
-   "sha256": "d0e66c3a66138e23aac13733a8a2891f9c217431cc0d27ba7924e6fccfcdd39a",
-   "named": false,
-   "back": "dark"
-  },
-  {
-   "path": "logo/framework/verticale-bianco.png",
-   "group": "Logo del framework",
-   "purpose": "Logo del framework, verticale, bianco",
-   "width": 994,
-   "height": 940,
-   "bytes": 20299,
-   "sha256": "1ff814ecb8d73ed3cc80f173bca9a6914a0e778857a6e9618a28e774857de09a",
-   "named": false,
-   "back": "dark"
-  },
-  {
-   "path": "logo/framework/simbolo-su-scuro.svg",
-   "group": "Logo del framework",
-   "purpose": "Logo del framework, simbolo, su scuro",
-   "width": 512,
-   "height": 512,
-   "bytes": 247,
-   "sha256": "8b61e17d6f69ec1766b88bacf18df134b04bf6abcf9d4f5e3957e32d191a983c",
-   "named": false,
-   "back": "dark"
-  },
-  {
-   "path": "logo/framework/simbolo-su-scuro.png",
-   "group": "Logo del framework",
-   "purpose": "Logo del framework, simbolo, su scuro",
-   "width": 1024,
-   "height": 1024,
-   "bytes": 16218,
-   "sha256": "ff61a5c97a944647b77ec933ec84c55d3e15b6d09ac3f034b279565d12ef7e5c",
-   "named": false,
-   "back": "dark"
-  },
-  {
-   "path": "logo/framework/simbolo-su-chiaro.svg",
-   "group": "Logo del framework",
-   "purpose": "Logo del framework, simbolo, su chiaro",
-   "width": 512,
-   "height": 512,
-   "bytes": 247,
-   "sha256": "8b61e17d6f69ec1766b88bacf18df134b04bf6abcf9d4f5e3957e32d191a983c",
-   "named": false,
-   "back": "light"
-  },
-  {
-   "path": "logo/framework/simbolo-su-chiaro.png",
-   "group": "Logo del framework",
-   "purpose": "Logo del framework, simbolo, su chiaro",
-   "width": 1024,
-   "height": 1024,
-   "bytes": 16218,
-   "sha256": "ff61a5c97a944647b77ec933ec84c55d3e15b6d09ac3f034b279565d12ef7e5c",
-   "named": false,
-   "back": "light"
-  },
-  {
-   "path": "logo/framework/simbolo-nero.svg",
-   "group": "Logo del framework",
-   "purpose": "Logo del framework, simbolo, nero",
-   "width": 512,
-   "height": 512,
-   "bytes": 286,
-   "sha256": "0ba8ecb735ef574bb91be1607bc9e89ce1796a3bdfa1498634ceb307e4341328",
-   "named": false,
-   "back": "light"
-  },
-  {
-   "path": "logo/framework/simbolo-nero.png",
-   "group": "Logo del framework",
-   "purpose": "Logo del framework, simbolo, nero",
-   "width": 1024,
-   "height": 1024,
-   "bytes": 13014,
-   "sha256": "4aefa98255e6b76ca5d87e7c7cd92f99ad88efe1e2fa042a62a5922ea8e8509d",
-   "named": false,
-   "back": "light"
-  },
-  {
-   "path": "logo/framework/simbolo-bianco.svg",
-   "group": "Logo del framework",
-   "purpose": "Logo del framework, simbolo, bianco",
-   "width": 512,
-   "height": 512,
-   "bytes": 286,
-   "sha256": "5eaa31279c191bb3303613e109278ed7d4b42cbdd20a823c187ceccb54539c80",
-   "named": false,
-   "back": "dark"
-  },
-  {
-   "path": "logo/framework/simbolo-bianco.png",
-   "group": "Logo del framework",
-   "purpose": "Logo del framework, simbolo, bianco",
-   "width": 1024,
-   "height": 1024,
-   "bytes": 12961,
-   "sha256": "2fc25c6d78e7556c1ff260d2cc838a8692e1f186d95cdda7e8d19749087dac1e",
    "named": false,
    "back": "dark"
   },
@@ -1699,9 +1435,9 @@
    "purpose": "LinkedIn, immagine verticale del post",
    "width": 1080,
    "height": 1350,
-   "bytes": 347567,
-   "sha256": "c7c0f1e5414e6c8f123118c901194a55f12b987bbce8a21f9acf412e86366788",
-   "named": false,
+   "bytes": 350661,
+   "sha256": "0973edfb247edcd2ed0b9d88a038815b376a3761f0a2b57bd26a470f39bb6047",
+   "named": true,
    "textContrast": 8.3
   },
   {
@@ -1710,9 +1446,9 @@
    "purpose": "Immagine quadrata",
    "width": 1080,
    "height": 1080,
-   "bytes": 268526,
-   "sha256": "cca2466c7159d5d9d719e4e8b99495a3dc2263a66155708ccf5778fdd746eb7a",
-   "named": false,
+   "bytes": 271948,
+   "sha256": "d19ad4a236c2934cc226bdbedddfd1838c84337b3b1854fe97d73760b7a92099",
+   "named": true,
    "textContrast": 8.7
   },
   {
@@ -1721,9 +1457,9 @@
    "purpose": "Immagine alta, per storie e video brevi",
    "width": 1080,
    "height": 1920,
-   "bytes": 444367,
-   "sha256": "688de3d774f38b3f6769eac957850e2d484c97376aadb600aa00beb490216feb",
-   "named": false,
+   "bytes": 449168,
+   "sha256": "f6a0a7dcc2fb839142fe4ac5686d2d0e48200a833695a2c10a0f4134c55a229e",
+   "named": true,
    "textContrast": 6.79
   },
   {
@@ -1732,10 +1468,10 @@
    "purpose": "Quello che appare quando si incolla il link",
    "width": 1200,
    "height": 630,
-   "bytes": 268421,
-   "sha256": "85500d2a3397de701bc65afb2591e9e25b491faa68673fab82a34688226514c7",
-   "named": false,
-   "textContrast": 8.45
+   "bytes": 271010,
+   "sha256": "6acec1be0455a45700f50f0cc6fc6bfa2d3a7bab1f5f114d8fe370b44845bb61",
+   "named": true,
+   "textContrast": 8.43
   },
   {
    "path": "social/youtube-copertina-video-3840x2160.it.png",
@@ -1743,9 +1479,9 @@
    "purpose": "YouTube, copertina del video",
    "width": 3840,
    "height": 2160,
-   "bytes": 1128603,
-   "sha256": "99960aa2f8f2e21e2880d7d859b3998a65067076ba7916ce9b5743949cc41331",
-   "named": false,
+   "bytes": 1142659,
+   "sha256": "5416f2e4fcda816f1bfb845f52112bb185897959d4810ac45b1a97597a139fee",
+   "named": true,
    "textContrast": 8.35
   },
   {
@@ -1754,9 +1490,9 @@
    "purpose": "LinkedIn, immagine verticale del post",
    "width": 1080,
    "height": 1350,
-   "bytes": 346648,
-   "sha256": "54fe6f52b25c7777b6c83bf7e2276478a196c4f09794b31bfa959f4dc8fbb774",
-   "named": false,
+   "bytes": 350111,
+   "sha256": "e20c9fcc60c9728f26c9aeaa92df95ea9be6898d82227e4c1079c4bc5a9a88fd",
+   "named": true,
    "textContrast": 8.3
   },
   {
@@ -1765,9 +1501,9 @@
    "purpose": "Immagine quadrata",
    "width": 1080,
    "height": 1080,
-   "bytes": 267858,
-   "sha256": "7d46ac2b15fccf698866e3ec028d5124a7a2ae9f7748893173e725276abd80f8",
-   "named": false,
+   "bytes": 271566,
+   "sha256": "8a84908ccd60d2931d9c6812c5048a7e23386bd15f3e75061401ef0a35be3cb0",
+   "named": true,
    "textContrast": 8.7
   },
   {
@@ -1776,9 +1512,9 @@
    "purpose": "Immagine alta, per storie e video brevi",
    "width": 1080,
    "height": 1920,
-   "bytes": 443868,
-   "sha256": "8283df6ef81617d90f1e061812cf12d25c3eb0a84d2de140645270175e78044d",
-   "named": false,
+   "bytes": 448860,
+   "sha256": "b557d497766c3ac2fa341c1abc9acc2f314d05e4d7d21ced1f78cefaa8decec2",
+   "named": true,
    "textContrast": 6.79
   },
   {
@@ -1787,9 +1523,9 @@
    "purpose": "Quello che appare quando si incolla il link",
    "width": 1200,
    "height": 630,
-   "bytes": 267487,
-   "sha256": "d54efae23c9e4d8c063b8f4a0fdde8a11ecd4efc23eeba37feba83dcf3fecd0f",
-   "named": false,
+   "bytes": 270371,
+   "sha256": "a38cf3156c0f872a4ef73c94ff198034e5985fe6f6b4b37de5378fad9fb9d82a",
+   "named": true,
    "textContrast": 8.35
   },
   {
@@ -1798,9 +1534,9 @@
    "purpose": "YouTube, copertina del video",
    "width": 3840,
    "height": 2160,
-   "bytes": 1126804,
-   "sha256": "9fc0f7b3f65ad26349b085820e8484946bd290758c315e6a9f6f467438fcfaae",
-   "named": false,
+   "bytes": 1141689,
+   "sha256": "e60fd0afaad0ac38bc0dd9eab4bcc359f67342411cfb129f32099ae4c3f2ddc8",
+   "named": true,
    "textContrast": 8.34
   },
   {
@@ -1809,9 +1545,9 @@
    "purpose": "GitHub, immagine del repository",
    "width": 1280,
    "height": 640,
-   "bytes": 278369,
-   "sha256": "b2644c52cbb90e26d8e79db8fa5b1644e6daa096629691160bd27d1311f74c6d",
-   "named": false,
+   "bytes": 281397,
+   "sha256": "e7ee860e031fa8bc001bf143957693e5b09ff0f8b4c611fedcf9140b059e8386",
+   "named": true,
    "textContrast": 8.42
   },
   {
@@ -1820,25 +1556,36 @@
    "purpose": "YouTube, testata del canale",
    "width": 2560,
    "height": 1440,
-   "bytes": 474472,
-   "sha256": "6d1355d53b36f1f2c478173477338014e088d2bdbdb82fbd1a1c7f7465024bd7",
-   "named": false,
+   "bytes": 479182,
+   "sha256": "501b4435d89e482927171ecf48efa16d594c7779ce64c2e6c71eb43a7305bd50",
+   "named": true,
    "textContrast": 11.05
+  },
+  {
+   "path": "web/og-1200x630.png",
+   "group": "Browser e profili",
+   "purpose": "Quello che appare quando si condivide una pagina del sito",
+   "width": 1200,
+   "height": 630,
+   "bytes": 284292,
+   "sha256": "e652b7256585f2c5abc598aae571c2a03a83132d478af9a089c3f719e907b194",
+   "named": true,
+   "textContrast": 8.89
   },
   {
    "path": "press/scheda-stampa.it.html",
    "group": "Stampa",
    "purpose": "Scheda per la stampa e regole dei loghi, in italiano",
-   "bytes": 18339,
-   "sha256": "b28456432e1ef40ac7a11697c14120e12a7d26968f8b31bffe845d54f0474573",
+   "bytes": 17772,
+   "sha256": "1087cea615e9eff0f7e4f5906e959b2591a1fa0a58a5f7452703a541db4ed201",
    "named": true
   },
   {
    "path": "press/press-sheet.en.html",
    "group": "Stampa",
    "purpose": "La stessa scheda, in inglese",
-   "bytes": 18285,
-   "sha256": "9b26f3ef2f74301aa928ece8d90035f4eed9aecba74938419176b4af9b39f6d8",
+   "bytes": 17748,
+   "sha256": "8a7e8d560d5c0e7089c0bf905a0aa0e1abfd186a3648a1beacc6441b780d148a",
    "named": true
   },
   {

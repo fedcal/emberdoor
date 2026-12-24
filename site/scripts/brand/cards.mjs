@@ -1,32 +1,31 @@
 // The pictures with words on them. Each card returns what is under the words and the words apart, with their
 // boxes, so the generator can measure the contrast of every line and refuse a line that leaves the margin.
-import { APP, COPPER as C, FRAMEWORK, LINKS, SLATE as S, WORDS } from '../../../brand/source/brand.mjs';
-import { appTile, frameworkTile, glass, place, room, scene, THEME } from './art.mjs';
+import { BRAND, COPPER as C, LINKS, SLATE as S, WORDS } from '../../../brand/source/brand.mjs';
+import { appTile, glass, place, room, scene, THEME } from './art.mjs';
 import { block } from './text.mjs';
 
 const T = THEME.dark;
 const HEAD = 650;
 const BODY = 450;
-const say = (text) => text.replaceAll('{app}', APP.name).replaceAll('{framework}', FRAMEWORK.name);
 const card = (w, h, margin, under, blocks) => ({ w, h, margin, under, words: blocks.map((b) => b.svg).join(''), boxes: blocks.map((b) => b.box) });
-/** The framework's mark and its name, as a small signature. */
+/** The mark and the name, as a small signature. */
 const signature = (f, x, y, size) => { const s = size * 0.62; const cap = f.capHeight(s, HEAD);
-  return { tile: place(frameworkTile(), x, y, size), name: block(f, { text: FRAMEWORK.name, x: x + size * 1.32, y: y + (size - cap) / 2, size: s, weight: HEAD, fill: T.text }) }; };
+  return { tile: place(appTile(`sg${Math.round(size)}`, 'dark'), x, y, size), name: block(f, { text: BRAND.name, x: x + size * 1.32, y: y + (size - cap) / 2, size: s, weight: HEAD, fill: T.text }) }; };
 
 /** Headline, one line of explanation, the mark in its light. Portrait and square formats. */
 function portrait(f, words, w, h, { head, sub, size, margin, floor, foot, id, echoes = 3 }) {
   const max = w - margin * 2; const sig = signature(f, margin, margin, 76 * (w / 1080));
   const title = block(f, { text: words.promise, x: margin, y: margin + 150 * (w / 1080), size: head, weight: HEAD, max, leading: 1.1, balance: true, fill: T.text });
-  const what = block(f, { text: say(words.what), x: margin, y: title.bottom + head * 0.62, size: sub, weight: BODY, max, leading: 1.34, fill: T.muted });
+  const what = block(f, { text: words.what, x: margin, y: title.bottom + head * 0.62, size: sub, weight: BODY, max, leading: 1.34, fill: T.muted });
   const last = foot ? [block(f, { text: foot, x: margin, y: h - margin - f.capHeight(sub, BODY), size: sub, weight: BODY, fill: C[300] })] : [];
   const under = room(`${id}r`, w, h, { x: w / 2, y: floor - size * 0.25 }) + scene(`${id}s`, { cx: w / 2, floor, size, echoes, step: 1.2 }) + sig.tile;
   return card(w, h, margin, under, [sig.name, title, what, ...last]);
 }
 /** Words at the left, the mark at the right. Wide formats. */
-function wide(f, words, w, h, { id, margin, head, sub, size, foot = LINKS.code, text = words.promise, what = words.what }) {
+function wide(f, words, w, h, { id, margin, head, sub, size, foot = LINKS.code, text = words.promise, what = words.what, gap = 0.55 }) {
   const max = w * 0.56 - margin; const sig = signature(f, margin, margin, head * 0.74);
   const title = block(f, { text, x: margin, y: margin + head * 1.75, size: head, weight: HEAD, max, leading: 1.1, balance: true, fill: T.text });
-  const more = block(f, { text: say(what), x: margin, y: title.bottom + head * 0.55, size: sub, weight: BODY, max, leading: 1.36, fill: T.muted });
+  const more = block(f, { text: what, x: margin, y: title.bottom + head * gap, size: sub, weight: BODY, max, leading: 1.36, fill: T.muted });
   const last = block(f, { text: foot, x: margin, y: h - margin - f.capHeight(sub, BODY), size: sub, weight: BODY, fill: C[300] });
   const cx = w * 0.785; const floor = h * 0.5 + size * 0.36;
   return card(w, h, margin, room(`${id}r`, w, h, { x: cx, y: h * 0.5 }) + scene(`${id}s`, { cx, floor, size, echoes: 3, step: 1.23 }) + sig.tile, [sig.name, title, more, last]);
@@ -36,6 +35,8 @@ export const opening = (f, lang) => portrait(f, WORDS[lang], 1080, 1350, { id: '
 export const square = (f, lang) => portrait(f, WORDS[lang], 1080, 1080, { id: 'sq', head: 92, sub: 38, size: 400, margin: 76, floor: 980 });
 export const tall = (f, lang) => portrait(f, WORDS[lang], 1080, 1920, { id: 'ta', head: 95, sub: 46, size: 680, margin: 110, floor: 1580, foot: LINKS.code });
 export const linkPreview = (f, lang) => wide(f, WORDS[lang], 1200, 630, { id: 'li', margin: 64, head: 62, sub: 27, size: 330 });
+/** What appears when a page of the site is shared. */
+export const site = (f) => wide(f, WORDS.en, 1200, 630, { id: 'si', margin: 64, head: 50, sub: 27, size: 330, gap: 0.85, text: WORDS.en.departments, what: WORDS.en.departmentsSub, foot: LINKS.site });
 export const github = (f) => wide(f, WORDS.en, 1280, 640, { id: 'gh', margin: 64, head: 64, sub: 28, size: 340 });
 export const thumbnail = (f, lang) => wide(f, WORDS[lang], 1920, 1080, { id: 'yt', margin: 100, head: 104, sub: 46, size: 600, foot: LINKS.code });
 /** YouTube shows a different part of the banner on each device: words and mark stay in the middle. */
@@ -80,9 +81,8 @@ export function closing(f, lang) {
 }
 /** Transparent: only the plate and the words. The picture behind is the film, so the plate is nearly solid. */
 export function lowerThird(f, lang) {
-  const w = 1080; const h = 140; const name = block(f, { text: say(WORDS[lang].lowerThird), x: 190, y: 31, size: 38, weight: HEAD, fill: T.text });
-  const line = APP.under?.[lang]; const under_ = line ? `${line[0].toUpperCase()}${line.slice(1)}. ` : '';
-  const sub = block(f, { text: under_ + WORDS[lang].lowerThirdSub, x: 190, y: 82, size: 30, weight: 500, fill: C[300] }); const wide_ = Math.max(name.box.x + name.box.w, sub.box.x + sub.box.w) + 44 - 60;
+  const w = 1080; const h = 140; const name = block(f, { text: BRAND.name, x: 190, y: 31, size: 38, weight: HEAD, fill: T.text });
+  const sub = block(f, { text: WORDS[lang].lowerThirdSub, x: 190, y: 82, size: 30, weight: 500, fill: C[300] }); const wide_ = Math.max(name.box.x + name.box.w, sub.box.x + sub.box.w) + 44 - 60;
   const under = `<rect x="60" y="8" width="${wide_}" height="116" rx="26" fill="${S[900]}" fill-opacity=".96"/><rect x="61" y="9" width="${wide_ - 2}" height="114" rx="25" fill="none" stroke="${S[400]}" stroke-opacity=".6" stroke-width="2"/>${place(appTile('lt', 'dark'), 82, 26, 80)}`;
   return { ...card(w, h, 60, under, [name, sub]), clear: true, marginY: 0 };
 }

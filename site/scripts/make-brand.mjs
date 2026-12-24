@@ -21,10 +21,13 @@ import { loadFont } from './brand/text.mjs';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.join(HERE, '..', '..');
 const SOURCE = path.join(ROOT, 'brand', 'source');
+const KIT = path.join(ROOT, 'brand', 'kit');
 const MIN_CONTRAST = 4.5;
 const EXTRA = [[FONT.file, 'fonts/Sora.ttf', 'Il carattere del kit'], [FONT.licence, 'fonts/Sora-OFL.txt', 'La licenza del carattere, da tenere accanto al file']];
 /** What the app and the site are built from. The rest is made on demand: see brand/.gitignore. */
 const COMMITTED = /^(app-icons|tray|web)\//;
+/** The pictures of the site are copies of files of the kit. */
+const SITE = [['web/favicon.svg', 'site/public/favicon.svg'], ['web/favicon.svg', 'site/src/assets/mark.svg'], ['web/icon-180.png', 'site/public/apple-touch-icon.png'], ['web/og-1200x630.png', 'site/public/og.png']];
 const sha = (data) => crypto.createHash('sha256').update(data).digest('hex');
 const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(dir, e.name)) : [path.join(dir, e.name)])).sort();
 const all = () => pieces(loadFont(path.join(SOURCE, FONT.file)), readFacts(ROOT));
@@ -71,6 +74,7 @@ async function make(out) {
   for (const [name, data] of done) { const to = path.join(out, name); fs.mkdirSync(path.dirname(to), { recursive: true }); fs.writeFileSync(to, data); }
   fs.writeFileSync(path.join(out, 'manifest.json'), `${JSON.stringify({ source: fingerprint(), files }, null, 1)}\n`);
   fs.writeFileSync(path.join(out, 'brand-kit.zip'), packed);
+  if (out === KIT) for (const [from, to] of SITE) fs.writeFileSync(path.join(ROOT, to), done.get(from));
   console.log(`${files.length} files, ${(files.reduce((n, f) => n + f.bytes, 0) / 1e6).toFixed(1)} MB; zip ${(packed.length / 1e6).toFixed(1)} MB`);
 }
 /** The zip the press page links to. The page says its weight, so a zip of another weight is refused. */
@@ -91,10 +95,11 @@ export async function check(out, only = /./) {
     if (f.path.endsWith('.png')) { const m = await sharp(data).metadata().catch(() => ({})); if (m.width !== want?.w || m.height !== want?.h) wrong.push(`${f.path}: ${m.width}x${m.height}, expected ${want?.w}x${want?.h}`); }
     if (f.path.endsWith('.ico') && data.length > 6 && String(icoSizes(data)) !== String(want?.sizes)) wrong.push(`${f.path}: sizes ${icoSizes(data)}`);
   }
+  if (out === KIT) for (const [from, to] of SITE) { const f = kit.files.find((x) => x.path === from); if (!fs.existsSync(path.join(ROOT, to)) || sha(fs.readFileSync(path.join(ROOT, to))) !== f?.sha256) wrong.push(`${to}: not the same as ${from} of the kit`); }
   return wrong;
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const { values } = parseArgs({ options: { check: { type: 'boolean' }, committed: { type: 'boolean' }, out: { type: 'string' }, publish: { type: 'string' } } }); const out = path.resolve(values.out ?? path.join(ROOT, 'brand', 'kit'));
+  const { values } = parseArgs({ options: { check: { type: 'boolean' }, committed: { type: 'boolean' }, out: { type: 'string' }, publish: { type: 'string' } } }); const out = path.resolve(values.out ?? KIT);
   if (values.publish) await publish(path.resolve(values.publish)); else if (values.check) { const wrong = await check(out, values.committed ? COMMITTED : undefined); wrong.forEach((w) => console.error(w)); console.log(wrong.length ? `${wrong.length} problems` : 'the kit is whole and current'); process.exitCode = wrong.length ? 1 : 0; } else await make(out);
 }

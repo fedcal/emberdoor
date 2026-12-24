@@ -18,6 +18,4 @@ export const MARK = Object.freeze({
   lit: 'M10.200 26V16a5.800 5.800 0 0 1 11.600 0v10z', edge: 'M6.300 25.900V16a9.700 9.700 0 0 1 19.400 0v9.900', echo: { d: 'M6 26V16a10 10 0 0 1 20 0v10', x: 16, y: 26 },
 });
 
-/** The framework's mark, as in site/src/assets/mark.svg. It is not redrawn here, only used. */
-export const FRAMEWORK_GLYPH = 'M9 8h14v4h-9v4h7.500v4H14v8H9z';
 export const TILE_RADIUS = 7;

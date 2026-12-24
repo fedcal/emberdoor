@@ -5,9 +5,12 @@
 //   node site/scripts/gen-press.mjs --check   exit 1 if a committed page differs
 // Node standard library only.
 import { sheet, waiting } from '../../brand/source/press.mjs';
-import { emit, repoRoot } from './lib/gen-util.mjs';
+import { emit, readRepo, repoRoot } from './lib/gen-util.mjs';
 import { markdown, readFacts } from './brand/sheet.mjs';
 
 const facts = readFacts(repoRoot);
-emit('gen-press', Object.fromEntries(['en', 'it'].map((lang) => [`site/src/content/docs/${lang}/project/press.md`, markdown(sheet(lang, facts), 9)])), process.argv.slice(2));
+// The folder the site is served from, as Astro knows it.
+const folder = /^\s*base: '([^']*)'/m.exec(readRepo('site/astro.config.mjs'))?.[1] ?? '/';
+const base = folder.endsWith('/') ? folder : `${folder}/`;
+emit('gen-press', Object.fromEntries(['en', 'it'].map((lang) => [`site/src/content/docs/${lang}/project/press.md`, markdown(sheet(lang, facts), { order: 9, base })])), process.argv.slice(2));
 if (waiting().length > 0) console.log(`gen-press: draft, still waiting for: ${waiting().join(', ')}`);
