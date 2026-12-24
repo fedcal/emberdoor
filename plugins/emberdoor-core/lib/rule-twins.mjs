@@ -108,7 +108,7 @@ export function withRejections(data, product) {
   return added.length ? { ...data, ...Object.fromEntries(added) } : data;
 }
 
-/** What refuses something of ours under a former name in another way, for a person to translate: [{ key, text }]. */
+/** What refuses something of ours under a former name in another way, for a person to translate: [{ key, text }], a skill with its `name` and `value` too. */
 export function openRejections(data, product) {
   const servers = objects(data?.deniedMcpServers).filter((e) => !PRODUCT_NAMES.includes(e.serverName)).map((e) => JSON.stringify(e));
   // The one skill of ours with the product name in its own, as a local install copies it.
@@ -116,6 +116,6 @@ export function openRejections(data, product) {
   const hidden = formerNames(product).map((n) => `${n}-init`).filter((name) => Object.hasOwn(skills, name) && !Object.hasOwn(skills, `${product}-init`));
   return [
     ...servers.filter((t) => namesFormer(t, product, servers, { server: true, cut: false })).map((text) => ({ key: 'deniedMcpServers', text })),
-    ...hidden.map((name) => ({ key: 'skillOverrides', text: JSON.stringify(name) })),
+    ...hidden.map((name) => ({ key: 'skillOverrides', text: JSON.stringify(name), name, value: skills[name] })),
   ];
 }
