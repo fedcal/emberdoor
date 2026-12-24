@@ -12,6 +12,7 @@ import { PRODUCT } from '../../src/core/identity.mjs';
 import { createCommands } from '../../src/main/commands.mjs';
 import { PARTS } from '../../src/parts/index.mjs';
 import { testHost } from '../host.mjs';
+import { processorMs } from '../processor.mjs';
 
 const text = readFileSync(new URL('../delivery.fixture.json', import.meta.url), 'utf8');
 const change = (edit) => { const file = JSON.parse(text); edit(file); return readDelivery(JSON.stringify(file)); };
@@ -69,12 +70,12 @@ test('an address is shown as the one that opens, and marked when its letters can
 });
 
 test('a project cannot hold the app up with a very long name', () => {
-  const started = performance.now();
+  const started = process.cpuUsage();
   const file = JSON.parse(text);
   file.environments[0].label = 'eyJ-'.repeat(60_000);
   assert.equal(readDelivery(JSON.stringify(file)).environments.length, 3);
   assert.equal(openForm(JSON.stringify(file)).errors[0].code, 'long');
-  assert.ok(performance.now() - started < 200);
+  assert.ok(processorMs(started) < 200);
 });
 
 test('the pages of a platform exist only for a repository the app knows how to find', () => {
