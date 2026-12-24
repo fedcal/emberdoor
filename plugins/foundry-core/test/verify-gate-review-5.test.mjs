@@ -102,7 +102,7 @@ describe('B2: a pass clears a failure only for the same tool in the same directo
 });
 
 describe('B3: a summary is the test run\'s only when nothing unknown shares its line', () => {
-  const NEIGHBOURS = ['npm run unit', 'npm run anything', 'make unit', './scripts/unit.sh', 'node scripts/run-unit.mjs', 'npx tool', 'git log -1 --format=%b', 'git notes show', 'zcat a.gz', 'pbpaste', 'act', 'git stash show', 'mvn verify'];
+  const NEIGHBOURS = ['npm run unit', 'npm run anything', 'make unit', './scripts/unit.sh', 'node scripts/run-unit.mjs', 'npx tool', 'git log -1 --format=%b', 'git notes show', 'zcat a.gz', 'pbpaste', 'act', 'git stash show', 'git tag -l --format=x', 'mvn verify'];
   for (const n of NEIGHBOURS) {
     test(`npm test | tail; ${n}`, () => warned(turn(CLAIM, sh(`npm test 2>&1 | tail -3; ${n}`, `    at a.js:3\n${GREEN}`)), /npm test/));
   }

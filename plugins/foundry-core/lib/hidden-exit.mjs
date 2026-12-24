@@ -58,7 +58,7 @@ export function canPrint(seg, { first, script = null, codes = new Set(), data = 
   if (MATCHERS.has(seg.name) && seg.args.some((a) => /^-[A-Za-z]*[nclLqH]/.test(a))) return false;
   if (READERS.has(seg.name)) return first || script !== null;
   if (ECHOES.has(seg.name)) return echoPrints(seg, codes, data);
-  if (seg.name === 'git') return !(QUIET_GIT.has(seg.operands[0]) || (seg.operands[0] === 'log' && seg.args.includes('--oneline') && !seg.args.some((a) => /^--(?:format|pretty)/.test(a))));
+  if (seg.name === 'git') return seg.args.some((a) => /^--(?:format|pretty)/.test(a)) || !(QUIET_GIT.has(seg.operands[0]) || (seg.operands[0] === 'log' && seg.args.includes('--oneline')));
   if (INTERPRETERS.has(seg.name)) {
     if (script !== null) return scriptPrints(script, data);
     const inline = seg.args.findIndex((a) => /^-[A-Za-z]*[cep]$|^--(?:eval|print)$/i.test(a));

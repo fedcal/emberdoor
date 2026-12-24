@@ -29,7 +29,7 @@
     "lib/foundry.mjs": "7c9b641bb7e6e9dabe3859ba354f1eb70c8954cc3142b7cef249e32a8a112877",
     "lib/gate-decision.mjs": "7e9a126df034a02a044c6c5a4ebf5c60bd05d59352be567b9f3d980de25a2497",
     "lib/heredoc-data.mjs": "f3b230a08b3fd2835fb57983d6779ca72a1b01cfb694d69dd394c1345dc1600a",
-    "lib/hidden-exit.mjs": "fd2844af66d1ffba507539c9b539ea0248efcadacadbeb0b386fcd9a4a1c6c0f",
+    "lib/hidden-exit.mjs": "dbeed4747da7faf2bafeef17403df9d85691dd25a305b04aafa0e9f548580b95",
     "lib/integrity.mjs": "e0bf5d008d31c6a901308c346a42aa2923a871915c06cde0b4e5216afd95e902",
     "lib/lateral.mjs": "7a51852638aa1cc49984f9f6bb3d956cac09ec519475beac1a64eee58657b456",
     "lib/mcp-probe.mjs": "f1f92a0c46a31ae50cc3b8c86c5bb4af21e278940969261da360156c2d810339",
